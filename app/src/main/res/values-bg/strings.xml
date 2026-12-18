@@ -9,7 +9,6 @@
     <string name="nav_series">Сериали</string>
     <string name="nav_epg">Програма</string>
     <string name="nav_settings">Настройки</string>
-    <string name="nav_close_app">Затвори приложението</string>
 
 
     <string name="welcome_enter_app">Влезте в приложението</string>
@@ -21,10 +20,6 @@
     <string name="welcome_manage_hint">Сменете доставчик, обновете метаданните или добавете нов източник.</string>
 
 
-    <string name="hidden_categories_dialog_title">Скрити категории</string>
-    <string name="hidden_categories_dialog_subtitle">Изберете кои да възстановите.</string>
-    <string name="hidden_categories_dialog_unhide_all">Покажи всички</string>
-    <string name="hidden_categories_dialog_close">Затвори</string>
     <string name="home_recent_channels">Скорошни</string>
     <string name="home_last_channel">Последен канал</string>
     <string name="home_last_channel_label">Последен: %1$s</string>
@@ -41,10 +36,6 @@
     <string name="live_empty_hint_recent">Стартирайте възпроизвеждане на няколко канала и те ще се появят тук.</string>
     <string name="home_saved_subtitle">Любими и персонализирани групи на живо</string>
     <string name="home_saved_empty_hint">Добавете канал в Любими или в персонализирана група на живо, за да го закачите тук.</string>
-    <string name="home_delete_group_title">Изтриване на група?</string>
-    <string name="home_delete_group_body">Сигурни ли сте, че искате да изтриете \'%1$s\'? Така ще премахнете всички канали от тази група.</string>
-    <string name="home_delete_group_confirm">Изтрий</string>
-    <string name="home_delete_group_cancel">Отказ</string>
 
 
     <string name="dashboard_customize_home">Персонализиране на началото</string>
@@ -53,66 +44,21 @@
 
 
 
-    <string name="category_options_set_default">Задай като група по подразбиране</string>
-    <string name="category_options_rename">Преименувай група</string>
-    <string name="category_options_unlock">Отключи група</string>
-    <string name="category_options_lock">Заключи група</string>
-    <string name="category_options_delete">Изтрий група</string>
-    <string name="category_options_cancel">Отказ</string>
-    <string name="category_options_reorder">Пренареди елементи</string>
-    <string name="category_options_hide">Скрий категория</string>
-    <string name="category_options_hide_from_live_tv">Скрий от ТВ на живо</string>
-    <string name="category_options_clear_recent">Изчисти всички скорошни</string>
-    <string name="category_options_pin">Закачи категория</string>
-    <string name="category_options_unpin">Откачи категория</string>
-    <string name="m3u_organize_items">Организирай M3U елементи</string>
-    <string name="m3u_move_to_movies">Премести във Филми</string>
-    <string name="m3u_move_to_series">Премести в Сериали</string>
-    <string name="m3u_move_back_to_live">Върни в ТВ на живо</string>
-    <string name="m3u_series_name">Име на сериал</string>
-    <string name="m3u_episode_number">Номер на епизод</string>
-    <string name="m3u_season_number">Номер на сезон</string>
-    <string name="m3u_classify">Класифицирай</string>
     <string name="m3u_classification_saved">M3U класификацията е запазена</string>
-    <string name="m3u_category_rule_subtitle">Изберете стойност по подразбиране за тази M3U група. Отделните канали все още могат да бъдат променяни.</string>
-    <string name="m3u_keep_live">Запази като ТВ на живо</string>
-    <string name="m3u_series_review_title">Организирай сериали в %1$s</string>
-    <string name="m3u_series_review_subtitle">Прегледайте автоматичните предложения или задайте сериал, сезон и епизод за всеки запис.</string>
-    <string name="m3u_episode_unresolved">Номерът на епизода е неопределен — ще остане маркиран за корекция.</string>
 
-    <string name="add_group_manage_title">Управление: %1$s</string>
-    <string name="add_group_close_cd">Затвори</string>
-    <string name="add_group_name_hint">Име на група</string>
-    <string name="add_group_cancel">Отказ</string>
-    <string name="add_group_create">Създай</string>
-    <string name="add_group_rename">Преименувай</string>
-    <string name="add_group_remove_favorites">Премахни от Любими</string>
-    <string name="add_group_add_favorites">Добави в Любими</string>
-    <string name="channel_options_remove_from_recent">Премахни от скорошни</string>
     <string name="add_group_reorder_title">Пренареди</string>
     <string name="add_group_move_up">Премести нагоре</string>
     <string name="add_group_move_down">Премести надолу</string>
-    <string name="add_group_custom_groups_title">Персонализирани групи</string>
-    <string name="add_group_remove_btn">Премахни</string>
-    <string name="add_group_add_btn">Добави</string>
-    <string name="add_group_create_new_btn">Създай нова група</string>
 
     <!-- M4 hide individual channels -->
-    <string name="channel_action_hide">Скрий този канал</string>
-    <string name="hidden_channels_dialog_title">Скрити канали</string>
-    <string name="hidden_channels_dialog_subtitle">Изберете кои да възстановите.</string>
-    <string name="hidden_channels_dialog_unhide_all">Покажи всички</string>
-    <string name="hidden_channels_dialog_close">Затвори</string>
 
     <string name="card_live_badge">LIVE</string>
     <string name="card_locked">Заключено</string>
 
 
-    <string name="playlist_no_provider">Няма доставчик</string>
     <string name="live_source_label">ИЗТОЧНИК</string>
     <string name="live_source_filter_label">Филтър за плейлиста</string>
     <string name="live_source_filter_all">Всички източници</string>
-    <string name="live_source_unavailable_short">Недостъпен</string>
     <string name="live_source_empty_short">Празен</string>
 
 
@@ -147,7 +93,6 @@
 
     <string name="library_saved_title">Запазени</string>
     <string name="library_saved_subtitle">Любими и персонализирани групи</string>
-    <string name="library_saved_manage_hint">Задръжте запазена група за опции</string>
     <string name="library_lens_title">Изглед на библиотеката</string>
     <string name="library_filter_results">Показани %1$d от %2$d елемента</string>
     <string name="library_loaded_results">Заредени %1$d от %2$d елемента</string>
@@ -274,8 +219,6 @@
     <string name="player_live_timeshift_failed">Локалното превъртане назад е недостъпно за този поток.</string>
 
 
-    <string name="multiview_add_to_split">Добави в разделен екран</string>
-    <string name="multiview_queued">В разделен екран</string>
 
 
     <string name="settings_privacy_subtitle">Управлявайте историята на гледане и инкогнито режима.</string>
@@ -288,7 +231,6 @@
 
 
     <string name="label_provider">ДОСТАВЧИК</string>
-    <string name="label_selected">Избрано</string>
     <string name="label_no_schedule">Няма информация за програмата</string>
     <string name="label_slots_count">%1$d/4 слота</string>
     <string name="label_rating">★ %1$s/10</string>
@@ -399,4 +341,14 @@
     <string name="tv_input_setup_choose_source_title">Изберете източник</string>
     <string name="tv_input_setup_source_current">Текущ</string>
     <string name="tv_input_setup_done">Готово</string>
+    <string name="external_link_other_provider_named">Този елемент е от %1$s. Превключете към този доставчик, за да продължите.</string>
+    <string name="external_link_other_provider">Този елемент е от друг доставчик. Превключете към този доставчик, за да продължите.</string>
+    <string name="exit_press_back_again">Натиснете „Назад“ отново, за да излезете</string>
+    <string name="nav_close_app">Затваряне на приложението</string>
+    <string name="nav_live_tv_short">ТВ на живо</string>
+    <string name="nav_home_short">Начало</string>
+    <string name="nav_movies_short">Филми</string>
+    <string name="refresh_status_channels">Обновяване на каналите</string>
+    <string name="refresh_status_movies">Обновяване на филмите</string>
+    <string name="refresh_status_series">Обновяване на сериалите</string>
 </resources>

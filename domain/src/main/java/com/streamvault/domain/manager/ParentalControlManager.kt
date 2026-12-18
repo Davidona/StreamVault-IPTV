@@ -16,6 +16,11 @@ class ParentalControlManager @Inject constructor(
     val unlockedCategoriesByProvider: StateFlow<Map<Long, Set<Long>>> =
         _unlockedCategoriesByProvider.asStateFlow()
 
+    private val _clearGeneration = MutableStateFlow(0L)
+
+    /** Increments on every [clearUnlockedCategories], so holders of local unlock state can drop it too. */
+    val clearGeneration: StateFlow<Long> = _clearGeneration.asStateFlow()
+
     init {
         if (sessionStore.readSessionState().unlockedCategoryIdsByProvider.isNotEmpty()) {
             sessionStore.writeSessionState(ParentalControlSessionState())
@@ -25,9 +30,25 @@ class ParentalControlManager @Inject constructor(
     fun unlockedCategoriesForProvider(providerId: Long) =
         unlockedCategoriesByProvider.map { it[providerId] ?: emptySet() }
 
+    /**
+     * Unlocks [categoryId] for [providerId]. By design a provider has a single unlocked slot:
+     * unlocking a different category replaces the previous one (Live/Movies/Series call
+     * [retainUnlockedCategory] when the user navigates away, so at most one protected group is
+     * open at a time). Use [unlockCategories] when one action must unlock several categories.
+     */
     fun unlockCategory(providerId: Long, categoryId: Long) {
+        unlockCategories(providerId, setOf(categoryId))
+    }
+
+    /**
+     * Unlocks all of [categoryIds] for [providerId] at once. Like [unlockCategory] this replaces
+     * the provider's slot, but with the whole set, so none of the given categories re-locks
+     * another. An empty set leaves the current unlocks untouched.
+     */
+    fun unlockCategories(providerId: Long, categoryIds: Set<Long>) {
+        if (categoryIds.isEmpty()) return
         _unlockedCategoriesByProvider.update { current ->
-            (current + (providerId to setOf(categoryId)))
+            (current + (providerId to categoryIds.toSet()))
                 .filterValues { it.isNotEmpty() }
         }
         sessionStore.writeSessionState(ParentalControlSessionState())
@@ -57,6 +78,7 @@ class ParentalControlManager @Inject constructor(
         _unlockedCategoriesByProvider.update { current ->
             if (providerId == null) emptyMap() else current - providerId
         }
+        _clearGeneration.update { it + 1 }
         sessionStore.writeSessionState(ParentalControlSessionState())
     }
 }

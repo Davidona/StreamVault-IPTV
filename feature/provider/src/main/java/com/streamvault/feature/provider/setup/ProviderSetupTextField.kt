@@ -1,8 +1,7 @@
 package com.streamvault.feature.provider.setup
 
 import androidx.compose.foundation.*
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -17,6 +16,7 @@ import androidx.compose.ui.focus.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -24,12 +24,17 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.*
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.feature.provider.R
+import com.streamvault.core.ui.components.inputFieldColors
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.interaction.mouseClickable
-import com.streamvault.core.ui.design.browse.*
+import com.streamvault.core.ui.layout.currentAppLayout
+import com.streamvault.core.ui.design.BrowseColors
+import com.streamvault.core.ui.design.FocusSpec
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.streamvault.core.ui.design.browse.*
 
 @Composable
 internal fun ProviderTextField(
@@ -39,8 +44,13 @@ internal fun ProviderTextField(
     modifier: Modifier = Modifier,
     isPassword: Boolean = false,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    keyboardActions: KeyboardActions = KeyboardActions.Default
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    // Phone-only extras (ignored on TV and wide windows): a Paste button on URL fields, and the autofill kind of a
+    // username or password field.
+    isUrlField: Boolean = false,
+    autofill: ProviderFieldAutofill? = null
 ) {
+    val isPhoneLayout = currentAppLayout().isPhone
     val isTelevisionDevice = rememberIsTelevisionDevice()
     var hasContainerFocus by remember { mutableStateOf(false) }
     var hasInputFocus by remember { mutableStateOf(false) }
@@ -57,9 +67,12 @@ internal fun ProviderTextField(
     val inputFocusRequester = remember { FocusRequester() }
     val visibilityToggleFocusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
     val bringIntoViewRequester = remember { BringIntoViewRequester() }
     val coroutineScope = rememberCoroutineScope()
     val isFocused = hasContainerFocus || hasInputFocus
+    val browsePalette = com.streamvault.core.ui.design.BrowseColors.current
+    val colors = remember(browsePalette, isFocused) { inputFieldColors(browsePalette, isFocused) }
     val passwordVisibilityDescription = if (isPassword) {
         androidx.compose.ui.res.stringResource(
             if (isPasswordVisible) R.string.setup_hide_password else R.string.setup_show_password
@@ -90,7 +103,10 @@ internal fun ProviderTextField(
         }
     }
 
-    LaunchedEffect(value) {
+    // Keep the editor state in step with the owner's value in the same frame. This used to be a
+    // LaunchedEffect(value): the effect body ran later, captured a stale `value`, and reset the field
+    // to it, which dropped characters when the IME committed text quickly (e.g. `adb input text`).
+    SideEffect {
         if (value != fieldValue.text) {
             val coercedSelectionStart = fieldValue.selection.start.coerceIn(0, value.length)
             val coercedSelectionEnd = fieldValue.selection.end.coerceIn(0, value.length)
@@ -115,7 +131,7 @@ internal fun ProviderTextField(
         if (!isTelevisionDevice || !acceptsInput || !pendingInputActivation) {
             return@LaunchedEffect
         }
-        inputFocusRequester.requestFocus()
+        inputFocusRequester.requestFocusSafely()
         keyboardController?.show()
         coroutineScope.launch {
             delay(120)
@@ -147,9 +163,6 @@ internal fun ProviderTextField(
         if (revealedPasswordIndex == idx) revealedPasswordIndex = null
     }
 
-    val borderColor by animateColorAsState(if (isFocused) Primary else SurfaceHighlight, tween(150), label = "border")
-    val bgColor     by animateColorAsState(if (isFocused) Surface  else SurfaceElevated, tween(150), label = "bg")
-
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -162,8 +175,23 @@ internal fun ProviderTextField(
                     keyboardController?.hide()
                 }
             }
-            .mouseClickable(focusRequester = containerFocusRequester, onClick = ::activateInput)
-            .clickable(onClick = ::activateInput)
+            // On phones/tablets mouseClickable's pointerInteropFilter consumes the whole touch
+            // stream (returns true on ACTION_DOWN), which blocks the inner BasicTextField's
+            // long-press selection / paste toolbar. Touch devices rely on clickable + the field's
+            // own gestures; mouse-pointer handling is only needed on TV.
+            .then(
+                if (isTelevisionDevice) {
+                    Modifier.mouseClickable(focusRequester = containerFocusRequester, onClick = ::activateInput)
+                } else {
+                    Modifier
+                }
+            )
+            // No indication: its focus overlay lightens the fill, and the focus ring already marks focus.
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = ::activateInput
+            )
             .focusable()
             .padding(0.dp)
     ) {
@@ -186,11 +214,24 @@ internal fun ProviderTextField(
                     }
                 }
                 .onPreviewKeyEvent { event ->
+                    if (event.nativeKeyEvent.action == android.view.KeyEvent.ACTION_DOWN) {
+                        // A single-line field has nowhere to go with UP/DOWN, and a remote has no TAB:
+                        // move focus out of the field instead of swallowing the key.
+                        val direction = when (event.nativeKeyEvent.keyCode) {
+                            android.view.KeyEvent.KEYCODE_DPAD_DOWN -> FocusDirection.Down
+                            android.view.KeyEvent.KEYCODE_DPAD_UP -> FocusDirection.Up
+                            else -> null
+                        }
+                        if (direction != null) {
+                            return@onPreviewKeyEvent focusManager.moveFocus(direction)
+                        }
+                    }
                     if (!isTelevisionDevice || !acceptsInput || event.nativeKeyEvent.action != android.view.KeyEvent.ACTION_DOWN) {
                         return@onPreviewKeyEvent false
                     }
                     val cursor = fieldValue.selection.end
                     when (event.nativeKeyEvent.keyCode) {
+                        // Back leaves edit mode and restores the value from before the edit.
                         android.view.KeyEvent.KEYCODE_BACK -> {
                             fieldValue = TextFieldValue(
                                 text = editBaselineValue,
@@ -205,6 +246,10 @@ internal fun ProviderTextField(
                             containerFocusRequester.requestFocus()
                             true
                         }
+                        // Back only hides the keyboard on a TV, which leaves the field in edit mode with no way out
+                        // for Up and Down. Leaving by direction keeps the typed text (it is already committed).
+                        android.view.KeyEvent.KEYCODE_DPAD_UP -> focusManager.moveFocus(FocusDirection.Up)
+                        android.view.KeyEvent.KEYCODE_DPAD_DOWN -> focusManager.moveFocus(FocusDirection.Down)
                         android.view.KeyEvent.KEYCODE_DPAD_LEFT -> {
                             val nextCursor = (cursor - 1).coerceAtLeast(0)
                             fieldValue = fieldValue.copy(selection = TextRange(nextCursor))
@@ -232,23 +277,33 @@ internal fun ProviderTextField(
                     } else if (isTelevisionDevice) {
                         keyboardController?.hide()
                     }
-                },
+                }
+                .providerAutofill(if (isPhoneLayout) autofill else null),
             singleLine = true,
             readOnly = isTelevisionDevice && !acceptsInput,
             keyboardOptions = keyboardOptions,
             keyboardActions = keyboardActions,
-            textStyle = MaterialTheme.typography.bodyMedium.copy(color = OnBackground),
+            textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.text),
             visualTransformation = when {
                 !isPassword || isPasswordVisible -> VisualTransformation.None
                 else -> RevealingPasswordVisualTransformation(revealedPasswordIndex)
             },
-            cursorBrush = SolidColor(Primary),
+            cursorBrush = SolidColor(colors.cursor),
             decorationBox = { innerTextField ->
                 Row(
                     modifier = Modifier
-                        .background(bgColor, RoundedCornerShape(10.dp))
-                        .border(if (isFocused) 2.dp else 1.dp, borderColor, RoundedCornerShape(10.dp))
-                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                        // Phone: a field is at least a 48dp touch target.
+                        .then(if (isPhoneLayout) Modifier.heightIn(min = 48.dp) else Modifier)
+                        .background(colors.container, RoundedCornerShape(10.dp))
+                        .then(if (isFocused) Modifier.border(2.dp, FocusBorder, RoundedCornerShape(10.dp)) else Modifier)
+                        // Phone: a trailing 48dp button (password toggle, Paste) brings its own height.
+                        .then(
+                            if (isPhoneLayout && (isPassword || isUrlField)) {
+                                Modifier.padding(start = 16.dp, end = 4.dp)
+                            } else {
+                                Modifier.padding(horizontal = 16.dp, vertical = 14.dp)
+                            }
+                        ),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
@@ -256,7 +311,7 @@ internal fun ProviderTextField(
                         contentAlignment = Alignment.CenterStart
                     ) {
                         if (fieldValue.text.isEmpty()) {
-                            Text(text = placeholder, style = MaterialTheme.typography.bodyMedium, color = OnSurfaceDim)
+                            Text(text = placeholder, style = MaterialTheme.typography.bodyMedium, color = colors.placeholder)
                         }
                         innerTextField()
                     }
@@ -265,7 +320,7 @@ internal fun ProviderTextField(
                         Box(
                             modifier = Modifier
                                 .padding(start = 12.dp)
-                                .size(24.dp)
+                                .size(if (isPhoneLayout) 48.dp else 24.dp)
                                 .focusRequester(visibilityToggleFocusRequester)
                                 .focusProperties {
                                     canFocus = !isTelevisionDevice || acceptsInput
@@ -292,10 +347,14 @@ internal fun ProviderTextField(
                         ) {
                             PasswordVisibilityGlyph(
                                 isVisible = isPasswordVisible,
-                                tint = if (isFocused) Primary else OnSurfaceDim,
+                                tint = colors.icon,
                                 modifier = Modifier.align(Alignment.Center)
                             )
                         }
+                    }
+
+                    if (isPhoneLayout && isUrlField) {
+                        ProviderPasteButton(onPaste = onValueChange)
                     }
                 }
             }

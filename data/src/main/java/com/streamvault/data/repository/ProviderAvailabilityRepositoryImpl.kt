@@ -13,12 +13,14 @@ import com.streamvault.data.remote.stalker.StalkerApiError
 import com.streamvault.data.remote.xtream.XtreamAuthenticationException
 import com.streamvault.data.remote.xtream.XtreamNetworkException
 import com.streamvault.data.remote.xtream.XtreamRequestException
+import com.streamvault.domain.manager.ProviderSyncStateReader
 import com.streamvault.domain.model.JellyfinConfig
 import com.streamvault.domain.model.M3uConfig
 import com.streamvault.domain.model.ProviderAvailabilityResult
 import com.streamvault.domain.model.ProviderAvailabilityStatus
 import com.streamvault.domain.model.ProviderStatus
 import com.streamvault.domain.model.StalkerConfig
+import com.streamvault.domain.model.SyncState
 import com.streamvault.domain.model.XtreamConfig
 import com.streamvault.domain.provider.CapabilityResolution
 import com.streamvault.domain.repository.ProviderAvailabilityRepository
@@ -28,9 +30,11 @@ import java.io.IOException
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
+import javax.inject.Provider
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeoutOrNull
@@ -43,7 +47,9 @@ class ProviderAvailabilityRepositoryImpl @Inject constructor(
     private val snapshots: ProviderSnapshotRepository,
     private val clients: TypedProviderClientFactory,
     private val jellyfinProvider: JellyfinProvider,
-    okHttpClient: OkHttpClient
+    okHttpClient: OkHttpClient,
+    // Lazy: the sync graph is large and must not be built just to probe a provider.
+    private val syncStateReader: Provider<ProviderSyncStateReader>
 ) : ProviderAvailabilityRepository {
     private val probeClient = okHttpClient.newBuilder()
         .connectTimeout(PROBE_TIMEOUT_MILLIS, TimeUnit.MILLISECONDS)
@@ -76,18 +82,36 @@ class ProviderAvailabilityRepositoryImpl @Inject constructor(
     private suspend fun checkWithConfirmation(
         snapshot: com.streamvault.domain.model.ProviderSnapshot
     ): ProviderAvailabilityStatus {
-        val first = probeOnce(snapshot)
+        // A sync for this provider competes with the probe for the device, the network and the
+        // panel, so a slow answer then says nothing about an outage.
+        val syncBusy = isSyncBusy(snapshot.provider.id)
+        val timeoutMillis = if (syncBusy) BUSY_PROBE_TIMEOUT_MILLIS else PROBE_TIMEOUT_MILLIS
+        val first = probeOnce(snapshot, timeoutMillis, syncBusy)
         if (first != ProviderAvailabilityStatus.UNAVAILABLE) return first
 
         // A second independent failure avoids calling a transient timeout an outage.
         delay(RETRY_DELAY_MILLIS)
-        return probeOnce(snapshot)
+        return probeOnce(snapshot, timeoutMillis, syncBusy)
+    }
+
+    private suspend fun isSyncBusy(providerId: Long): Boolean = try {
+        val reader = syncStateReader.get()
+        reader.currentSyncState(providerId) is SyncState.Syncing ||
+            withTimeoutOrNull(BUSY_LOOKUP_TIMEOUT_MILLIS) {
+                reader.observeBackgroundIndexingActive(providerId).first()
+            } == true
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        false
     }
 
     private suspend fun probeOnce(
-        snapshot: com.streamvault.domain.model.ProviderSnapshot
+        snapshot: com.streamvault.domain.model.ProviderSnapshot,
+        timeoutMillis: Long,
+        syncBusy: Boolean
     ): ProviderAvailabilityStatus {
-        val status = withTimeoutOrNull(PROBE_TIMEOUT_MILLIS) {
+        val status = withTimeoutOrNull(timeoutMillis) {
             when (val configuration = snapshot.configuration) {
                 is XtreamConfig -> checkXtream(snapshot)
                 is StalkerConfig -> checkStalker(snapshot)
@@ -99,7 +123,7 @@ class ProviderAvailabilityRepositoryImpl @Inject constructor(
                 is M3uConfig -> checkM3u(configuration)
             }
         }
-        return status ?: ProviderAvailabilityStatus.UNAVAILABLE
+        return status ?: if (syncBusy) ProviderAvailabilityStatus.UNKNOWN else ProviderAvailabilityStatus.UNAVAILABLE
     }
 
     private suspend fun checkXtream(
@@ -260,6 +284,8 @@ class ProviderAvailabilityRepositoryImpl @Inject constructor(
 
     private companion object {
         const val PROBE_TIMEOUT_MILLIS = 4_000L
+        const val BUSY_PROBE_TIMEOUT_MILLIS = 12_000L
+        const val BUSY_LOOKUP_TIMEOUT_MILLIS = 500L
         const val RETRY_DELAY_MILLIS = 300L
         const val MAX_CONCURRENT_CHECKS = 2
     }

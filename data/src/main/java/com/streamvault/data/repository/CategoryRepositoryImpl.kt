@@ -1,5 +1,6 @@
 package com.streamvault.data.repository
 
+import com.streamvault.data.util.rethrowIfCancellation
 import com.streamvault.data.local.dao.*
 import com.streamvault.data.local.DatabaseTransactionRunner
 import com.streamvault.data.mapper.toDomain
@@ -55,6 +56,7 @@ class CategoryRepositoryImpl @Inject constructor(
         }
         Result.success(Unit)
     } catch (e: Exception) {
+        e.rethrowIfCancellation()
         Result.error("Failed to update category protection", e)
     }
 }

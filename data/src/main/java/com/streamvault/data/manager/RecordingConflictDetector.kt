@@ -42,7 +42,7 @@ internal fun Iterable<RecordingRunEntity>.findRecordingRunCapacityConflict(
     candidateEndMs: Long,
     candidateProviderId: Long,
     maxSimultaneousRecordings: Int,
-    providerMaxConnections: Int,
+    providerMaxConnections: Int?,
     statuses: Set<RecordingStatus>,
     ignoredRunId: String? = null
 ): RecordingRunEntity? {
@@ -55,7 +55,7 @@ internal fun Iterable<RecordingRunEntity>.findRecordingRunCapacityConflict(
     }
     if (overlapping.size >= maxSimultaneousRecordings) return overlapping.firstOrNull()
     val sameProvider = overlapping.filter { it.providerId == candidateProviderId }
-    if (sameProvider.size >= providerMaxConnections) return sameProvider.firstOrNull()
+    if (providerMaxConnections != null && sameProvider.size >= providerMaxConnections) return sameProvider.firstOrNull()
     return null
 }
 

@@ -27,6 +27,7 @@ import com.streamvault.domain.repository.EpgSourceRepository
 import com.streamvault.domain.repository.SyncMetadataRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
+import com.streamvault.domain.sync.SyncMessageCode
 
 /** Owns provider-neutral guide policy and the provider-specific XMLTV/native guide handoffs. */
 internal class ProviderEpgSyncExecutor(
@@ -58,7 +59,7 @@ internal class ProviderEpgSyncExecutor(
             (force || ContentCachePolicy.shouldRefresh(metadata.lastEpgSuccess, ContentCachePolicy.EPG_TTL_MILLIS, now))
         ) {
             try {
-                progress(provider.id, onProgress, "Downloading EPG...")
+                progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_DOWNLOADING_EPG))
                 val xmltvUrl = provider.epgUrl.ifBlank {
                     XtreamUrlFactory.buildXmltvUrl(
                         provider.serverUrl.trimEnd('/'),
@@ -74,13 +75,14 @@ internal class ProviderEpgSyncExecutor(
                 syncMetadataRepository.updateMetadata(
                     metadata.copy(lastEpgSync = now, lastEpgSuccess = now, epgCount = epgCount)
                 )
-                if (epgCount == 0) warnings += "EPG imported zero programs; live guide may require provider fallback."
+                if (epgCount == 0) warnings += syncMessage(SyncMessageCode.WARN_EPG_ZERO_PROGRAMS)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Log.e(TAG, "EPG sync failed (non-fatal): ${sanitizeThrowableMessage(e)}")
                 retryable = isRetryableEpgException(e)
-                warnings += "EPG XMLTV sync failed."
+                // The reason reaches the guide job's lastError, which Settings shows.
+                warnings += syncMessage(SyncMessageCode.WARN_EPG_XMLTV_FAILED, describeGuideFailure(e))
             }
         }
         retryable
@@ -100,10 +102,10 @@ internal class ProviderEpgSyncExecutor(
         ) {
             val validationError = UrlSecurityPolicy.validateOptionalEpgUrl(epgUrl)
             if (validationError != null) {
-                warnings += validationError
+                warnings += syncMessage(SyncMessageCode.WARN_EPG_URL_INVALID, validationError)
             } else {
                 try {
-                    progress(provider.id, onProgress, "Downloading EPG...")
+                    progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_DOWNLOADING_EPG))
                     xtreamSupport.retryTransient {
                         requireResult(epgRepository.refreshEpg(provider.id, epgUrl), "Failed to refresh EPG")
                     }
@@ -119,7 +121,7 @@ internal class ProviderEpgSyncExecutor(
                 } catch (e: Exception) {
                     Log.e(TAG, "EPG sync failed (non-fatal): ${sanitizeThrowableMessage(e)}")
                     retryable = isRetryableEpgException(e)
-                    warnings += "EPG sync failed"
+                    warnings += syncMessage(SyncMessageCode.WARN_EPG_SYNC_FAILED)
                 }
             }
         }
@@ -159,11 +161,11 @@ internal class ProviderEpgSyncExecutor(
             val epgValidationError = UrlSecurityPolicy.validateOptionalEpgUrl(currentEpgUrl)
             if (epgValidationError != null) {
                 Log.w(TAG, "Portal XMLTV URL invalid for provider ${provider.id}: $epgValidationError")
-                warnings.add("Portal XMLTV URL is invalid; using the Stalker portal guide instead.")
+                warnings.add(syncMessage(SyncMessageCode.WARN_PORTAL_XMLTV_INVALID))
                 shouldUseNativeGuide = true
             } else {
                 try {
-                    progress(provider.id, onProgress, "Downloading EPG...")
+                    progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_DOWNLOADING_EPG))
                     xtreamSupport.retryTransient {
                         requireResult(epgRepository.refreshEpg(provider.id, currentEpgUrl), "Failed to refresh EPG")
                     }
@@ -179,14 +181,16 @@ internal class ProviderEpgSyncExecutor(
                             )
                         }
                     } else {
-                        warnings.add("Portal XMLTV imported zero programs; using the Stalker portal guide instead.")
+                        warnings.add(syncMessage(SyncMessageCode.WARN_PORTAL_XMLTV_ZERO))
                         shouldUseNativeGuide = true
                     }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
                     Log.e(TAG, "Portal XMLTV sync failed for provider ${provider.id}: ${sanitizeThrowableMessage(e)}")
-                    warnings.add("Portal XMLTV sync failed; using the Stalker portal guide instead.")
+                    warnings.add(
+                        syncMessage(SyncMessageCode.WARN_PORTAL_XMLTV_FAILED, describeGuideFailure(e))
+                    )
                     shouldUseNativeGuide = true
                 }
             }
@@ -215,7 +219,7 @@ internal class ProviderEpgSyncExecutor(
             .mapNotNull(::toStalkerGuideRequest)
             .distinctBy(StalkerGuideRequest::channelKey)
         if (guideRequests.isEmpty()) {
-            return listOf("Stalker portal guide sync skipped because no valid guide channel IDs were available.")
+            return listOf(syncMessage(SyncMessageCode.WARN_STALKER_GUIDE_NO_CHANNEL_IDS))
         }
 
         val previousProgramCount = programDao.countByProvider(provider.id)
@@ -312,10 +316,12 @@ internal class ProviderEpgSyncExecutor(
         var ignorePerChannelGuide = false
         fallbackGuideRequests.forEachIndexed { index, request ->
             if (ignorePerChannelGuide) return@forEachIndexed
-            progress(provider.id, onProgress, "Downloading portal EPG... ${index + 1} of ${fallbackGuideRequests.size}")
+            progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_DOWNLOADING_PORTAL_EPG, index + 1, fallbackGuideRequests.size))
             runSuspendCatching {
                 var perChannelRecordCount = 0
                 val foreignChannelIds = HashSet<String>()
+                // Buffered locally so a broken (bulk-shaped) response is never committed under this channel.
+                val channelRows = ArrayList<com.streamvault.data.local.entity.ProgramEntity>()
                 val streamResult = stalkerRequestCoordinator.execute(
                     providerId = provider.id,
                     priority = StalkerRequestPriority.EPG,
@@ -328,7 +334,7 @@ internal class ProviderEpgSyncExecutor(
                     api.streamEpg(request.channelKey) { program ->
                         if (program.endTime <= program.startTime) return@streamEpg
                         if (program.channelId != request.channelKey) foreignChannelIds += program.channelId
-                        insertBuffer += program.copy(
+                        channelRows += program.copy(
                             providerId = provider.id,
                             channelId = request.channelKey
                         ).toEntity()
@@ -336,12 +342,13 @@ internal class ProviderEpgSyncExecutor(
                         if (perChannelRecordCount >= STALKER_PER_CHANNEL_RECORD_SANITY_CAP || foreignChannelIds.size > 1) {
                             throw StalkerBrokenPerChannelEpgException(request.channelName)
                         }
-                        if (insertBuffer.size >= STALKER_GUIDE_PROGRAM_BATCH_SIZE) flushPrograms()
                     }
                 }
                 if (streamResult is Result.Error) {
                     throw streamResult.exception ?: IllegalStateException(streamResult.message)
                 }
+                insertBuffer += channelRows
+                if (insertBuffer.size >= STALKER_GUIDE_PROGRAM_BATCH_SIZE) flushPrograms()
                 if (bulkEpgReturnedEmpty && perChannelRecordCount == 0) {
                     ignorePerChannelGuide = true
                     Log.w(
@@ -360,6 +367,7 @@ internal class ProviderEpgSyncExecutor(
                     )
                 } else if (error is StalkerBrokenPerChannelEpgException) {
                     ignorePerChannelGuide = true
+                    failedChannels += request.channelName
                     Log.w(
                         TAG,
                         "Stalker portal returned bulk-shaped payload for per-channel EPG request " +
@@ -406,23 +414,22 @@ internal class ProviderEpgSyncExecutor(
 
         val warnings = mutableListOf<String>()
         if (providerRateLimited) {
-            warnings.add("Stalker portal rate limit reached; remaining guide requests were cancelled.")
+            warnings.add(syncMessage(SyncMessageCode.WARN_STALKER_GUIDE_RATE_LIMITED))
         }
         if (perChannelGuideWindowed) {
             warnings.add(
-                "Portal EPG fallback was limited to $STALKER_PER_CHANNEL_EPG_REQUESTS_PER_RUN channels this run; " +
-                    "later background runs rotate through the remaining channels."
+                syncMessage(SyncMessageCode.WARN_STALKER_GUIDE_WINDOWED, STALKER_PER_CHANNEL_EPG_REQUESTS_PER_RUN)
             )
         }
-        if (epgCount == 0) warnings.add("Stalker portal guide import returned zero programs.")
+        if (epgCount == 0) warnings.add(syncMessage(SyncMessageCode.WARN_STALKER_GUIDE_ZERO))
         if (failedChannels.isNotEmpty()) {
             warnings.add(
-                "Stalker portal guide imported $epgCount programs, but ${failedChannels.size} channels failed (${summarizeChannelNames(failedChannels)})."
+                syncMessage(SyncMessageCode.WARN_STALKER_GUIDE_PARTIAL, epgCount, failedChannels.size, summarizeChannelNames(failedChannels))
             )
         }
         if (bulkGuideIncomplete || (!guideLooksHealthy && previousProgramCount >= STALKER_MIN_HEALTHY_EPG_PROGRAMS)) {
             warnings.add(
-                "Stalker portal guide import looked incomplete ($importedProgramCount programs across ${replacedChannelKeys.size} channels); preserved untouched prior guide data for the rest."
+                syncMessage(SyncMessageCode.WARN_STALKER_GUIDE_INCOMPLETE, importedProgramCount, replacedChannelKeys.size)
             )
         }
         return warnings
@@ -496,11 +503,11 @@ internal class ProviderEpgSyncExecutor(
         )
 
     suspend fun syncStalkerEpgOnly(provider: Provider, onProgress: ((String) -> Unit)?) {
-        progress(provider.id, onProgress, "Retrying EPG...")
+        progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_RETRYING_SECTION, syncSection("EPG")))
         val hiddenLiveCategoryIds = preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.LIVE).first()
         val guidePolicy = provider.guideSourcePolicy
         if (guidePolicy == GuideSourcePolicy.DISABLED) {
-            progress(provider.id, onProgress, "Guide data disabled for this provider.")
+            progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_GUIDE_DISABLED))
             epgSourceRepository.resolveForProvider(provider.id, hiddenLiveCategoryIds)
             return
         }
@@ -510,7 +517,7 @@ internal class ProviderEpgSyncExecutor(
         if (shouldUseExternalGuide(guidePolicy)) {
             refreshExternalGuide(provider, hiddenLiveCategoryIds, onProgress)
         } else {
-            progress(provider.id, onProgress, "Resolving provider EPG mappings...")
+            progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_RESOLVING_PROVIDER_EPG_MAPPINGS))
             epgSourceRepository.resolveForProvider(provider.id, hiddenLiveCategoryIds)
         }
     }
@@ -521,11 +528,11 @@ internal class ProviderEpgSyncExecutor(
         validateUrl: (String) -> String?,
         onProgress: ((String) -> Unit)?
     ) {
-        progress(provider.id, onProgress, "Retrying EPG...")
+        progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_RETRYING_SECTION, syncSection("EPG")))
         val hiddenLiveCategoryIds = preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.LIVE).first()
         val guidePolicy = provider.guideSourcePolicy
         if (guidePolicy == GuideSourcePolicy.DISABLED) {
-            progress(provider.id, onProgress, "Guide data disabled for this provider.")
+            progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_GUIDE_DISABLED))
             epgSourceRepository.resolveForProvider(provider.id, hiddenLiveCategoryIds)
             return
         }
@@ -550,7 +557,7 @@ internal class ProviderEpgSyncExecutor(
         if (shouldUseExternalGuide(guidePolicy)) {
             refreshExternalGuide(provider, hiddenLiveCategoryIds, onProgress)
         } else {
-            progress(provider.id, onProgress, "Resolving provider EPG mappings...")
+            progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_RESOLVING_PROVIDER_EPG_MAPPINGS))
             epgSourceRepository.resolveForProvider(provider.id, hiddenLiveCategoryIds)
         }
     }
@@ -572,11 +579,11 @@ internal class ProviderEpgSyncExecutor(
                 hasRetryableFailure = hasRetryableFailure || externalFailure
             }
             provider.guideSourcePolicy == GuideSourcePolicy.DISABLED -> {
-                progress(provider.id, onProgress, "Guide data disabled for this provider.")
+                progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_GUIDE_DISABLED))
                 epgSourceRepository.resolveForProvider(provider.id, hiddenLiveCategoryIds)
             }
             else -> {
-                progress(provider.id, onProgress, "Resolving provider EPG mappings...")
+                progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_RESOLVING_PROVIDER_EPG_MAPPINGS))
                 epgSourceRepository.resolveForProvider(provider.id, hiddenLiveCategoryIds)
             }
         }
@@ -606,7 +613,7 @@ internal class ProviderEpgSyncExecutor(
         // channels added since the last run) still need mappings, so always resolve afterwards.
         var refreshFailure: Exception? = null
         try {
-            progress(provider.id, onProgress, "Refreshing external EPG sources...")
+            progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_REFRESHING_EXTERNAL_EPG))
             xtreamSupport.retryTransient {
                 requireResult(epgSourceRepository.refreshAllForProvider(provider.id), "External EPG source refresh failed")
             }
@@ -618,7 +625,7 @@ internal class ProviderEpgSyncExecutor(
         }
         var resolutionFailure: Exception? = null
         try {
-            progress(provider.id, onProgress, "Resolving EPG mappings...")
+            progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_RESOLVING_EPG_MAPPINGS))
             epgSourceRepository.resolveForProvider(provider.id, hiddenLiveCategoryIds)
         } catch (e: CancellationException) {
             throw e
@@ -629,8 +636,8 @@ internal class ProviderEpgSyncExecutor(
         val failure = refreshFailure ?: resolutionFailure ?: return false
         if (refreshFailure != null && resolutionFailure != null) failure.addSuppressed(resolutionFailure)
         if (warnings == null) throw failure
-        if (refreshFailure != null) warnings.add("External EPG source refresh failed.")
-        if (resolutionFailure != null) warnings.add("External EPG resolution failed.")
+        if (refreshFailure != null) warnings.add(syncMessage(SyncMessageCode.WARN_EXTERNAL_EPG_REFRESH_FAILED))
+        if (resolutionFailure != null) warnings.add(syncMessage(SyncMessageCode.WARN_EXTERNAL_EPG_RESOLUTION_FAILED))
         return isRetryableEpgException(failure)
     }
 
@@ -647,6 +654,15 @@ internal class ProviderEpgSyncExecutor(
     private fun Throwable.hasStalkerRateLimit(): Boolean =
         generateSequence(this as Throwable?) { it.cause }
             .any { it is StalkerApiError.RateLimited }
+
+    /** Sanitized message plus the root cause type, e.g. "Failed to refresh EPG: timeout (SocketTimeoutException)". */
+    private fun describeGuideFailure(error: Throwable): String {
+        val message = sanitizeThrowableMessage(error)
+        val root = generateSequence(error) { it.cause }.take(MAX_CAUSE_DEPTH).last()
+        val rootType = root.javaClass.simpleName.takeIf { it.isNotBlank() && root !== error }
+        val described = if (rootType != null && !message.contains(rootType)) "$message ($rootType)" else message
+        return described.take(MAX_GUIDE_FAILURE_CHARS)
+    }
 
     private fun isRetryableEpgException(e: Exception): Boolean =
         e is java.io.IOException ||
@@ -675,6 +691,8 @@ internal class ProviderEpgSyncExecutor(
         const val STALKER_MIN_HEALTHY_EPG_PROGRAMS = 3
         const val STALKER_PER_CHANNEL_RECORD_SANITY_CAP = 5_000
         const val STALKER_PER_CHANNEL_EPG_REQUESTS_PER_RUN = 48
+        const val MAX_CAUSE_DEPTH = 8
+        const val MAX_GUIDE_FAILURE_CHARS = 300
     }
 }
 

@@ -22,6 +22,7 @@
     <string name="player_action_format">Format</string>
     <string name="player_action_group">Grupp</string>
     <string name="player_action_guide">Guide</string>
+    <string name="player_action_add_to_playlist">Lägg till i spellista</string>
     <string name="player_action_mute">Ljud av</string>
     <string name="player_action_pip">Bild-i-bild</string>
     <string name="player_action_playback">Uppspelning</string>
@@ -116,6 +117,7 @@
     <string name="player_jump_to_live">Hoppa till live</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Sista kanalen</string>
+    <string name="player_no_last_channel">Ingen tidigare kanal än</string>
     <string name="player_last_group_hint">Hoppa tillbaka till den senaste livegruppen du bläddrade i.</string>
     <string name="player_last_group_label">Senaste: %1$s</string>
     <string name="player_live_buffer_depth">Buffert %1$s</string>
@@ -409,4 +411,7 @@
     <string name="player_season_label">Säsong %1$d</string>
     <string name="player_episode_label">Avsnitt %1$d</string>
     <string name="player_vod_ends_at">Slutar kl. %1$s</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s är schemalagd, men Android kan starta inspelningen några minuter för sent. Tillåt alarm och påminnelser för exakt tid.</string>
+    <string name="player_allow_exact_alarms_action">Tillåt exakt tid</string>
+    <string name="player_single_stream_invalid_headers">Förfrågningshuvudena för den här streamen är ogiltiga.</string>
 </resources>

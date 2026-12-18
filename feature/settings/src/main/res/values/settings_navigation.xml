@@ -39,6 +39,7 @@
     <string name="settings_page_live_filters_description">Choose which shortcuts appear above your channels.</string>
     <string name="settings_page_timeshift">Live playback &amp; timeshift</string>
     <string name="settings_page_timeshift_description">Pause live TV, choose a stream format, and manage channel switching.</string>
+    <string name="settings_page_clock">Clock</string>
     <string name="settings_page_clock_description">Show a clock while watching and choose its position and style.</string>
     <string name="settings_page_multiview">Multiview</string>
     <string name="settings_page_multiview_description">Screen arrangement and provider connection limits.</string>

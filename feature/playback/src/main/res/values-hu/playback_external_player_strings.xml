@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_external_player_not_found_internal">Nem található külső lejátszó. Lejátszás a beépített lejátszóban.</string>
+    <string name="player_external_player_failed_internal">A külső lejátszót nem sikerült megnyitni. Lejátszás a beépített lejátszóban.</string>
+    <string name="player_external_player_not_found">Nem található külső lejátszó.</string>
+    <string name="player_external_player_failed">A külső lejátszót nem sikerült megnyitni.</string>
+</resources>

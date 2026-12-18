@@ -20,7 +20,8 @@ private val countries = Locale.getISOCountries().toSet() + "UK"
 private val countrySuffix = Regex("""\s*\(([A-Z]{2})\)\s*$""")
 private val titleYearSuffix = Regex("""\s*\(((?:19|20)\d{2})\)\s*$""")
 private val releaseYear = Regex("""^((?:19|20)\d{2})(?:$|-\d{2}-\d{2}(?:$|[ T]))""")
-private val latinMarks = Regex("""(\p{IsLatin})\p{M}+""")
+// Use the script property syntax shared by Android ICU and the JVM.
+private val latinMarks = Regex("""(\p{sc=Latin})\p{M}+""")
 private val titleSeparators = Regex("""[^\p{L}\p{N}\p{M}]+""")
 private val titleLetterOrNumber = Regex("""[\p{L}\p{N}]""")
 internal const val MAX_VOD_GROUP_MEMBERS = 12

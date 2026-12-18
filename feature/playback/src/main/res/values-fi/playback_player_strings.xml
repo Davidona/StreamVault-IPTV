@@ -22,6 +22,7 @@
     <string name="player_action_format">Muoto</string>
     <string name="player_action_group">ryhmä</string>
     <string name="player_action_guide">Opas</string>
+    <string name="player_action_add_to_playlist">Lisää soittolistaan</string>
     <string name="player_action_mute">Mykistä</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Toisto</string>
@@ -116,6 +117,7 @@
     <string name="player_jump_to_live">Hyppää LIVE:hen</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Viimeinen kanava</string>
+    <string name="player_no_last_channel">Edellistä kanavaa ei vielä ole</string>
     <string name="player_last_group_hint">Siirry takaisin edelliseen live-ryhmään, jota selaat.</string>
     <string name="player_last_group_label">Viimeisin: %1$s</string>
     <string name="player_live_buffer_depth">Puskuri %1$s</string>
@@ -409,4 +411,7 @@
     <string name="player_season_label">Kausi %1$d</string>
     <string name="player_episode_label">Jakso %1$d</string>
     <string name="player_vod_ends_at">Päättyy klo %1$s</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s on ajastettu, mutta Android voi käynnistää sen muutaman minuutin myöhässä. Salli hälytykset ja muistutukset tarkkaa ajoitusta varten.</string>
+    <string name="player_allow_exact_alarms_action">Salli tarkka ajoitus</string>
+    <string name="player_single_stream_invalid_headers">Tämän striimin pyyntöotsikot ovat virheellisiä.</string>
 </resources>

@@ -11,6 +11,13 @@ import com.streamvault.domain.model.RecordingFailureCategory
 internal const val STREAM_ENDED_EARLY_REASON =
     "The recording stream ended before the scheduled stop time."
 
+/**
+ * Persisted diagnostic reason for a start alarm that fired without exact-alarm access and whose
+ * foreground-service start Android refused (background start restriction on Android 12+).
+ */
+internal const val BACKGROUND_START_REFUSED_REASON =
+    "Android blocked the recording from starting in the background because exact alarms are not allowed."
+
 /** Maps a persisted failure to a localized notification body; the English reason stays a diagnostic detail. */
 @StringRes
 internal fun recordingFailureNotificationTextRes(
@@ -18,6 +25,7 @@ internal fun recordingFailureNotificationTextRes(
     reason: String?
 ): Int {
     if (reason == STREAM_ENDED_EARLY_REASON) return R.string.recording_failure_stream_ended
+    if (reason == BACKGROUND_START_REFUSED_REASON) return R.string.recording_failure_background_start
     return when (category) {
         RecordingFailureCategory.NETWORK -> R.string.recording_failure_network
         RecordingFailureCategory.STORAGE -> R.string.recording_failure_storage

@@ -25,6 +25,7 @@ import com.streamvault.player.DEVICE_SUBTITLE_TRACK_ID
 import com.streamvault.player.ONLINE_SUBTITLE_TRACK_ID
 import com.streamvault.player.PLAYER_TRACK_AUTO_ID
 import com.streamvault.player.PlayerTrack
+import com.streamvault.player.SIDECAR_SUBTITLE_TRACK_ID_PREFIX
 import com.streamvault.player.R
 import com.streamvault.player.getLocalizedPlayerString
 import com.streamvault.player.SubtitleTrackSource
@@ -45,6 +46,9 @@ internal fun externalSubtitleSourceOf(formatId: String?): SubtitleTrackSource? =
         STREMIO_SUBTITLE_TRACK_ID -> SubtitleTrackSource.STREMIO
         else -> null
     }
+
+internal fun isSidecarSubtitleFormatId(formatId: String?): Boolean =
+    formatId?.replace(MERGED_ID_PREFIX, "")?.startsWith(SIDECAR_SUBTITLE_TRACK_ID_PREFIX) == true
 
 class PlayerTrackController(
     private val context: Context
@@ -69,6 +73,8 @@ class PlayerTrackController(
     private var consentedVideoQualityIssues: Set<com.streamvault.domain.settings.VideoQualityIssue> = emptySet()
     private var vodTrackPreferences: VodTrackPreferences? = null
     private var pendingExternalSubtitleAutoSelect: SubtitleTrackSource? = null
+    /** The user chose "Off" this session; survives the per-stream reset of [vodTrackPreferences] (live channel zaps). */
+    private var sessionSubtitleOff: Boolean = false
     private var pinnedSubtitleLanguages: List<String> = emptyList()
 
     fun resetSelections(preserveVideoSelection: Boolean = false) {
@@ -96,7 +102,13 @@ class PlayerTrackController(
             .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false)
             .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, false)
             .setPreferredAudioLanguage(preferredAudioLanguageTag)
-            .applyPreferredTextTrackPolicy(resolvePreferredTextTrackPolicy(vodTrackPreferences))
+            .applyPreferredTextTrackPolicy(
+                resolvePreferredTextTrackPolicy(
+                    vodTrackPreferences ?: sessionOffPreferences(),
+                    context.areSystemCaptionsEnabled()
+                ),
+                context
+            )
             .setViewportSizeToPhysicalDisplaySize(true)
             .apply { applyVideoQualityLimit(qualityPolicy) }
             .build()
@@ -118,6 +130,9 @@ class PlayerTrackController(
         if (updated != player.trackSelectionParameters) player.trackSelectionParameters = updated
     }
 
+    private fun sessionOffPreferences(): VodTrackPreferences? =
+        if (sessionSubtitleOff) VodTrackPreferences(subtitle = VodTrackPreference(disabled = true)) else null
+
     fun setVodTrackPreferences(player: ExoPlayer?, preferences: VodTrackPreferences?) {
         vodTrackPreferences = preferences
         player?.let(::applyVodTrackPreferences)
@@ -127,7 +142,10 @@ class PlayerTrackController(
         val preferences = vodTrackPreferences ?: return
         val builder = player.trackSelectionParameters
             .buildUpon()
-            .applyPreferredTextTrackPolicy(resolvePreferredTextTrackPolicy(preferences))
+            .applyPreferredTextTrackPolicy(
+                resolvePreferredTextTrackPolicy(preferences, context.areSystemCaptionsEnabled()),
+                context
+            )
 
         preferences.audio?.let { preference ->
             val selected = resolvePreferredPlayerTrack(preference, _availableAudioTracks.value)
@@ -370,6 +388,7 @@ class PlayerTrackController(
     fun onTracksChanged(tracks: Tracks) {
         val audioTracks = mutableListOf<PlayerTrack>()
         val subtitleTracks = mutableListOf<PlayerTrack>()
+        val sidecarSubtitleTrackIds = mutableSetOf<String>()
         val videoTracks = mutableListOf<PlayerTrack>()
 
         for (group in tracks.groups) {
@@ -409,6 +428,7 @@ class PlayerTrackController(
                         videoHeight = format.height.takeIf { isVideo && it > 0 },
                         videoBitrateBps = format.bitrate.takeIf { isVideo && it > 0 }?.toLong(),
                     )
+                    if (isText && isSidecarSubtitleFormatId(format.id)) sidecarSubtitleTrackIds += id
                     when {
                         isAudio && group.isTrackSupported(index, false) -> audioTracks += track
                         isText && group.isTrackSupported(index, false) -> subtitleTracks += track
@@ -427,11 +447,13 @@ class PlayerTrackController(
         }
 
         _availableAudioTracks.value = audioTracks
+        // Files the user keeps beside the video come before embedded tracks; sortedBy is stable,
+        // so the pinned-language order is kept within each group.
         _availableSubtitleTracks.value = SubtitleLanguageOrdering.sortByPinned(
             pinnedTags = pinnedSubtitleLanguages,
             items = subtitleTracks,
             languageOf = PlayerTrack::language
-        )
+        ).sortedBy { it.id !in sidecarSubtitleTrackIds }
         _availableVideoTracks.value = when {
             videoTracks.size > 1 -> listOf(
                 PlayerTrack(
@@ -556,6 +578,7 @@ class PlayerTrackController(
 
     fun selectSubtitleTrack(player: ExoPlayer, trackId: String?) {
         if (trackId == null) {
+            sessionSubtitleOff = true
             vodTrackPreferences = (vodTrackPreferences ?: VodTrackPreferences()).copy(
                 subtitle = VodTrackPreference(disabled = true)
             )
@@ -567,6 +590,7 @@ class PlayerTrackController(
             return
         }
         val override = findOverride(player.currentTracks, C.TRACK_TYPE_TEXT, trackId) ?: return
+        sessionSubtitleOff = false
         val selectedTrack = _availableSubtitleTracks.value.firstOrNull { it.id == trackId }
         val currentPreferences = vodTrackPreferences ?: VodTrackPreferences()
         val preservedDownloadId = currentPreferences.subtitle
@@ -635,8 +659,34 @@ class PlayerTrackController(
         return null
     }
 
-    /** The connection class the quality policy is resolved against. */
+    @Volatile
+    private var cachedConnectionType: PlaybackConnectionType? = null
+
+    /**
+     * The connection class the quality policy is resolved against. Served from a cache kept current by the
+     * engine's default-network callback; only the first read (or one after [invalidateConnectionType])
+     * performs the synchronous ConnectivityManager Binder calls.
+     */
     fun currentPlaybackConnectionType(): PlaybackConnectionType {
+        cachedConnectionType?.let { return it }
+        return queryPlaybackConnectionType().also { cachedConnectionType = it }
+    }
+
+    /** Called from the default-network callback with the capabilities it was handed (no Binder call). */
+    fun onDefaultNetworkCapabilities(capabilities: NetworkCapabilities?) {
+        cachedConnectionType = classifyConnectionType(hasNetwork = capabilities != null, capabilities = capabilities)
+    }
+
+    fun onDefaultNetworkLost() {
+        cachedConnectionType = PlaybackConnectionType.OFFLINE
+    }
+
+    /** Forget the cached value (callback unregistered or state unknown); the next read queries once. */
+    fun invalidateConnectionType() {
+        cachedConnectionType = null
+    }
+
+    private fun queryPlaybackConnectionType(): PlaybackConnectionType {
         val connectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
         val network = connectivityManager?.activeNetwork
         val capabilities = if (connectivityManager != null && network != null) {
@@ -644,12 +694,17 @@ class PlayerTrackController(
         } else {
             null
         }
-        return when {
-            capabilities == null && network == null -> PlaybackConnectionType.OFFLINE
-            capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) == true -> PlaybackConnectionType.ETHERNET
-            capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true -> PlaybackConnectionType.WIFI
-            else -> PlaybackConnectionType.UNCLASSIFIED
-        }
+        return classifyConnectionType(hasNetwork = network != null, capabilities = capabilities)
+    }
+
+    private fun classifyConnectionType(
+        hasNetwork: Boolean,
+        capabilities: NetworkCapabilities?
+    ): PlaybackConnectionType = when {
+        capabilities == null && !hasNetwork -> PlaybackConnectionType.OFFLINE
+        capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) == true -> PlaybackConnectionType.ETHERNET
+        capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true -> PlaybackConnectionType.WIFI
+        else -> PlaybackConnectionType.UNCLASSIFIED
     }
 
     private fun resolveQualityPolicy(
@@ -765,6 +820,15 @@ class PlayerTrackController(
     }
 
     private fun buildTrackName(format: Format, trackType: Int, index: Int, captionNumber: Int?): String {
+        val name = buildBaseTrackName(format, trackType, index, captionNumber)
+        return if (trackType == C.TRACK_TYPE_TEXT && isSidecarSubtitleFormatId(format.id)) {
+            context.getString(R.string.player_track_external_subtitle, name)
+        } else {
+            name
+        }
+    }
+
+    private fun buildBaseTrackName(format: Format, trackType: Int, index: Int, captionNumber: Int?): String {
         if (trackType == C.TRACK_TYPE_VIDEO) return buildVideoTrackName(format, index)
 
         val explicitLabel = format.label

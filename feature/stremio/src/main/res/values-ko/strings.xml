@@ -160,4 +160,6 @@
     <string name="stremio_service_save">저장</string>
     <string name="stremio_parental_pin_not_set">자녀 보호 PIN이 설정되지 않았습니다. 보호된 콘텐츠를 열려면 설정 &gt; 개인정보에서 PIN을 만드세요.</string>
     <string name="stremio_parental_pin_locked_out">잘못된 PIN을 너무 많이 입력했습니다. %1$d분 후에 다시 시도하세요.</string>
+    <string name="stremio_more_actions">더보기</string>
+    <string name="stremio_open_link">브라우저에서 열기</string>
 </resources>

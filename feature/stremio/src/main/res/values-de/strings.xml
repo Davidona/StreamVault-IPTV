@@ -160,4 +160,6 @@
     <string name="stremio_service_save">Speichern</string>
     <string name="stremio_parental_pin_not_set">Es ist keine Jugendschutz-PIN festgelegt. Erstellen Sie eine unter Einstellungen &gt; Privatsphäre, um geschützte Inhalte zu öffnen.</string>
     <string name="stremio_parental_pin_locked_out">Zu viele falsche PIN-Eingaben. Versuchen Sie es in %1$d Min. erneut.</string>
+    <string name="stremio_more_actions">Weitere Aktionen</string>
+    <string name="stremio_open_link">Im Browser öffnen</string>
 </resources>

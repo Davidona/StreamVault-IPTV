@@ -10,6 +10,7 @@ import com.streamvault.core.navigation.NavigationActions
 import com.streamvault.core.navigation.NavigationOptions
 import com.streamvault.core.navigation.PlayerNavigationRequest
 import com.streamvault.feature.playback.api.PlaybackPlatformHost
+import com.streamvault.feature.playback.api.PlaybackSingleStreamSaveContent
 import com.streamvault.feature.playback.multiview.MultiViewPlannerDialog
 import com.streamvault.feature.playback.multiview.MultiViewScreen
 import com.streamvault.feature.playback.player.PlayerScreen
@@ -19,7 +20,8 @@ private const val PLAYBACK_NAVIGATION_TAG = "PlaybackNavigation"
 fun NavGraphBuilder.registerPlaybackGraph(
     actions: NavigationActions,
     platformHost: PlaybackPlatformHost?,
-    consumePlayerRequest: (NavBackStackEntry) -> PlayerNavigationRequest?
+    consumePlayerRequest: (NavBackStackEntry) -> PlayerNavigationRequest?,
+    singleStreamSaveContent: PlaybackSingleStreamSaveContent? = null
 ) {
     composable(PlaybackRoutePatterns.PLAYER) { backStackEntry ->
         val playerRequest = consumePlayerRequest(backStackEntry)
@@ -68,10 +70,13 @@ fun NavGraphBuilder.registerPlaybackGraph(
                 externalLaunchId = safePlayerRequest.externalLaunchId,
                 stremioPlaybackReference = safePlayerRequest.stremioPlaybackReference,
                 stremioMediaRequestHeaders = safePlayerRequest.stremioMediaRequestHeaders,
+                isSingleStream = safePlayerRequest.isSingleStream,
+                requestHeaders = safePlayerRequest.requestHeaders,
                 stremioInlineSubtitles = safePlayerRequest.stremioInlineSubtitles,
                 onBack = { actions.returnTo(safePlayerRequest.returnDestination) },
                 onPlaybackCompleted = { actions.returnTo(playbackCompletionDestination(safePlayerRequest)) },
                 playbackPlatformHost = platformHost,
+                singleStreamSaveContent = singleStreamSaveContent,
                 splitScreenPlanner = { pendingChannel, onDismiss, onLaunch ->
                     MultiViewPlannerDialog(
                         pendingChannel = pendingChannel,

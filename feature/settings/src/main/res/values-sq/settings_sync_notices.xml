@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="settings_sync_notice_m3u_insecure_streams">
+    <item quantity="one">U shpërfill %1$d URL e pasigurt e transmetimit të listës së luajtjes.</item>
+    <item quantity="other">U shpërfill %1$d URL të pasigurta të transmetimit të listës së luajtjes.</item>
+  </plurals>
+  <plurals name="settings_sync_notice_m3u_skipped_series_episodes">
+    <item quantity="one">Episodet e serialeve të anashkaluara: %1$d. Shtojeni këtë llogari si Xtream Codes për të parë serialet.</item>
+    <item quantity="other">Episodet e serialeve të anashkaluara: %1$d. Shtojeni këtë llogari si Xtream Codes për të parë serialet.</item>
+  </plurals>
+</resources>

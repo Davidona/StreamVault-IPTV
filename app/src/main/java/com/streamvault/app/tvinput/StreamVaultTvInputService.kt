@@ -2,19 +2,25 @@
 
 package com.streamvault.app.tvinput
 
-import android.content.ContentUris
 import android.content.Context
+import android.media.PlaybackParams
 import android.media.tv.TvContentRating
 import android.media.tv.TvInputManager
 import android.media.tv.TvInputService
+import android.media.tv.TvTrackInfo
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import android.view.Surface
+import android.view.View
 import androidx.media3.common.C
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.Timeline
+import androidx.media3.common.Tracks
+import androidx.media3.common.text.CueGroup
+import androidx.media3.ui.SubtitleView
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
@@ -45,6 +51,7 @@ import com.streamvault.player.playback.applyPlaybackTimestampInitializationPolic
 import com.streamvault.player.playback.applyPlaybackRenditionLoadingPolicy
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -84,7 +91,15 @@ class StreamVaultTvInputService : TvInputService() {
     private inner class StreamVaultSession(context: Context) : Session(context) {
         private val playbackOwner = Any()
         private var tunedProviderId: Long? = null
-        private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        // A TIF session runs inside the app process: an escaped exception here would kill it
+        // (and any running recording or download), so surface it as an unavailable video instead.
+        private val scope = CoroutineScope(
+            SupervisorJob() + Dispatchers.Main.immediate +
+                CoroutineExceptionHandler { _, error ->
+                    Log.e(TAG, "Unhandled TV input session error (${error.javaClass.simpleName})")
+                    runCatching { notifyVideoUnavailable(TvInputManager.VIDEO_UNAVAILABLE_REASON_UNKNOWN) }
+                }
+        )
         private val startupWatchdog = LiveStartupWatchdog()
         private val startupTransfers = PlaybackTransferTracker()
         private val startupRefreshGate = StartupRefreshGate()
@@ -98,11 +113,33 @@ class StreamVaultTvInputService : TvInputService() {
         private var outputSurface: Surface? = null
         private var startupTerminal = false
         private var tuneGeneration = 0L
+        private var subtitleView: SubtitleView? = null
+        private var lastTimeShiftAvailable: Boolean? = null
         private val player: ExoPlayer = ExoPlayer.Builder(context).build().apply {
+            // Subtitles stay off until the system enables captions or the user selects a subtitle track.
+            trackSelectionParameters = trackSelectionParameters.buildUpon()
+                .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+                .build()
             addListener(object : Player.Listener {
                 override fun onRenderedFirstFrame() { firstVideoFrame = true }
 
+                override fun onTracksChanged(tracks: Tracks) = guarded { publishTracks(tracks) }
+
+                override fun onTimelineChanged(timeline: Timeline, reason: Int) = guarded { updateTimeShiftStatus() }
+
+                override fun onCues(cueGroup: CueGroup) {
+                    subtitleView?.setCues(cueGroup.cues)
+                }
+
                 override fun onPlayerError(error: PlaybackException) {
+                    if (error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW && startupStream != null && !startupTerminal) {
+                        // Paused (time-shift) beyond the live window: rejoin the live edge.
+                        guarded {
+                            player.seekToDefaultPosition()
+                            player.prepare()
+                        }
+                        return
+                    }
                     if (Log.isLoggable(TAG, Log.DEBUG)) Log.d(TAG,
                         "lifecycle event=player-error code=${error.errorCode} surfaceValid=${outputSurface?.isValid} stream=${startupStream != null} terminal=$startupTerminal")
                     val info = startupStream ?: return
@@ -124,7 +161,10 @@ class StreamVaultTvInputService : TvInputService() {
 
                 override fun onPlaybackStateChanged(playbackState: Int) {
                     when (playbackState) {
-                        Player.STATE_READY -> notifyVideoAvailable()
+                        Player.STATE_READY -> {
+                            notifyVideoAvailable()
+                            guarded { updateTimeShiftStatus() }
+                        }
                         Player.STATE_BUFFERING -> notifyVideoUnavailable(TvInputManager.VIDEO_UNAVAILABLE_REASON_TUNING)
                         Player.STATE_ENDED -> handleStreamEnded()
                         Player.STATE_IDLE -> Unit
@@ -180,7 +220,7 @@ class StreamVaultTvInputService : TvInputService() {
                         )) {
                             StartupRefreshGate.Action.READY -> info?.let {
                                 Log.i(TAG, "surface-recovery transfers-drained refresh=1")
-                                prepareStream(it, preserveEpisode = true)
+                                safePrepareStream(it, preserveEpisode = true)
                             }
                             StartupRefreshGate.Action.GIVE_UP -> {
                                 Log.w(TAG, "surface-recovery abandoned reason=transfers-not-drained")
@@ -200,7 +240,7 @@ class StreamVaultTvInputService : TvInputService() {
                         )) {
                             StartupRefreshGate.Action.READY -> info?.let {
                                 Log.i(TAG, "live-ts-end transfers-drained refresh=1")
-                                prepareStream(it, preserveEpisode = true)
+                                safePrepareStream(it, preserveEpisode = true)
                             }
                             StartupRefreshGate.Action.GIVE_UP -> {
                                 Log.w(TAG, "live-ts-end refresh-abandoned reason=transfers-not-drained")
@@ -216,7 +256,7 @@ class StreamVaultTvInputService : TvInputService() {
                             canResume = info != null && !startupTerminal && player.playWhenReady && outputSurface?.isValid == true,
                             hasActiveTransfers = startupTransfers.hasActiveTransfers
                         )) {
-                            StartupRefreshGate.Action.READY -> info?.let { prepareStream(it, true) }
+                            StartupRefreshGate.Action.READY -> info?.let { safePrepareStream(it, true) }
                             StartupRefreshGate.Action.GIVE_UP -> failStartup()
                             StartupRefreshGate.Action.WAIT -> Unit
                         }
@@ -249,6 +289,11 @@ class StreamVaultTvInputService : TvInputService() {
 
         override fun onTune(channelUri: Uri): Boolean {
             val generation = ++tuneGeneration
+            guarded {
+                lastTimeShiftAvailable = false
+                notifyTimeShiftStatusChanged(TvInputManager.TIME_SHIFT_STATUS_UNAVAILABLE)
+                notifyTracksChanged(emptyList())
+            }
             startupStream = null
             startupTerminal = false
             startupWatchdog.reset()
@@ -283,7 +328,102 @@ class StreamVaultTvInputService : TvInputService() {
             player.volume = volume
         }
 
-        override fun onSetCaptionEnabled(enabled: Boolean) = Unit
+        override fun onSetCaptionEnabled(enabled: Boolean) = guarded { setSubtitlesEnabled(enabled) }
+
+        override fun onCreateOverlayView(): View? =
+            SubtitleView(this@StreamVaultTvInputService).apply {
+                setUserDefaultStyle()
+                setUserDefaultTextSize()
+                subtitleView = this
+            }
+
+        override fun onSelectTrack(type: Int, trackId: String?): Boolean {
+            return try {
+                val params = player.trackSelectionParameters
+                    .withTvTrackSelection(type, trackId, player.currentTracks) ?: return false
+                player.trackSelectionParameters = params
+                if (type == TvTrackInfo.TYPE_SUBTITLE) setOverlayEnabled(trackId != null)
+                notifyTrackSelected(type, trackId)
+                true
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                Log.w(TAG, "track selection failed (${error.javaClass.simpleName})")
+                false
+            }
+        }
+
+        override fun onTimeShiftPause() = guarded { player.playWhenReady = false }
+
+        override fun onTimeShiftResume() = guarded { player.playWhenReady = true }
+
+        override fun onTimeShiftSeekTo(timeMs: Long) = guarded {
+            currentTimeShiftWindow()?.let { player.seekTo(it.positionForUtc(timeMs)) }
+        }
+
+        override fun onTimeShiftSetPlaybackParams(params: PlaybackParams) = guarded {
+            tvPlaybackSpeed(params.speed)?.let { player.setPlaybackSpeed(it) }
+        }
+
+        override fun onTimeShiftGetStartPosition(): Long =
+            runCatching { currentTimeShiftWindow()?.startUtcMs }.getOrNull() ?: TvInputManager.TIME_SHIFT_INVALID_TIME
+
+        override fun onTimeShiftGetCurrentPosition(): Long =
+            runCatching { currentTimeShiftWindow()?.currentUtcMs }.getOrNull() ?: TvInputManager.TIME_SHIFT_INVALID_TIME
+
+        /** Player and system callbacks run on the main thread of the app process; never let one escape. */
+        private inline fun guarded(block: () -> Unit) {
+            try {
+                block()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                Log.w(TAG, "session callback failed (${error.javaClass.simpleName})")
+            }
+        }
+
+        private fun setSubtitlesEnabled(enabled: Boolean) {
+            player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+                .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !enabled)
+                .build()
+            setOverlayEnabled(enabled)
+        }
+
+        private fun setOverlayEnabled(enabled: Boolean) {
+            setOverlayViewEnabled(enabled)
+            if (!enabled) subtitleView?.setCues(emptyList())
+        }
+
+        private fun publishTracks(tracks: Tracks) {
+            val descriptors = describeTvTracks(tracks)
+            notifyTracksChanged(descriptors.map { it.toTvTrackInfo() })
+            notifyTrackSelected(TvTrackInfo.TYPE_AUDIO, selectedTvTrackId(descriptors, TvTrackInfo.TYPE_AUDIO))
+            notifyTrackSelected(TvTrackInfo.TYPE_SUBTITLE, selectedTvTrackId(descriptors, TvTrackInfo.TYPE_SUBTITLE))
+        }
+
+        /** The stream's seekable live window as the TIF time-shift buffer, or null when there is none. */
+        private fun currentTimeShiftWindow(): TvTimeShiftWindow? {
+            val timeline = player.currentTimeline
+            if (timeline.isEmpty) return null
+            val window = timeline.getWindow(player.currentMediaItemIndex, Timeline.Window())
+            return tvTimeShiftWindow(
+                isDynamic = window.isDynamic,
+                isSeekable = window.isSeekable,
+                windowStartTimeMs = window.windowStartTimeMs,
+                windowDurationMs = window.durationMs,
+                positionInWindowMs = player.currentPosition,
+                nowMs = System.currentTimeMillis()
+            )
+        }
+
+        private fun updateTimeShiftStatus() {
+            val available = currentTimeShiftWindow() != null
+            if (available == lastTimeShiftAvailable) return
+            lastTimeShiftAvailable = available
+            notifyTimeShiftStatusChanged(
+                if (available) TvInputManager.TIME_SHIFT_STATUS_AVAILABLE else TvInputManager.TIME_SHIFT_STATUS_UNAVAILABLE
+            )
+        }
 
         override fun onRelease() {
             if (Log.isLoggable(TAG, Log.DEBUG)) Log.d(TAG,
@@ -297,12 +437,40 @@ class StreamVaultTvInputService : TvInputService() {
             endRecovery.reset()
             endRecoveryGeneration = null
             scope.cancel()
+            subtitleView = null
             player.release()
             if (Log.isLoggable(TAG, Log.DEBUG)) Log.d(TAG,
                 "lifecycle event=release-end owned=${tunedProviderId?.let { AutomaticSyncActivity.isProviderPlaybackActive(it) } ?: false} globalOwned=${AutomaticSyncActivity.hasPlayback}")
         }
 
         private suspend fun tune(channelUri: Uri, generation: Long) {
+            try {
+                tuneUnguarded(channelUri, generation)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                Log.w(TAG, "tune failed (${error.javaClass.simpleName})")
+                if (generation == tuneGeneration) {
+                    startupTerminal = true
+                    AutomaticSyncActivity.stopped(playbackOwner)
+                    notifyVideoUnavailable(TvInputManager.VIDEO_UNAVAILABLE_REASON_UNKNOWN)
+                }
+            }
+        }
+
+        /** Health-loop entry point for [prepareStream]: a failed re-prepare ends startup instead of the process. */
+        private fun safePrepareStream(streamInfo: StreamInfo, preserveEpisode: Boolean) {
+            try {
+                prepareStream(streamInfo, preserveEpisode)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                Log.w(TAG, "prepare failed (${error.javaClass.simpleName})")
+                runCatching { failStartup() }
+            }
+        }
+
+        private suspend fun tuneUnguarded(channelUri: Uri, generation: Long) {
             val channelRef = withContext(Dispatchers.IO) { loadChannelRef(channelUri) }
             if (generation != tuneGeneration) return
             if (channelRef == null) {
@@ -360,6 +528,7 @@ class StreamVaultTvInputService : TvInputService() {
             // This player bypasses Media3PlayerEngine; own its background-sync signal
             // for the whole tune, including buffering and drain-safe source refreshes.
             AutomaticSyncActivity.started(playbackOwner, tunedProviderId)
+            player.setPlaybackSpeed(1f)
             player.setMediaSource(buildMediaSource(streamInfo))
             player.prepare()
             player.playWhenReady = true
@@ -432,20 +601,11 @@ class StreamVaultTvInputService : TvInputService() {
 
         private fun inferStreamType(streamInfo: StreamInfo): StreamType {
             if (streamInfo.streamType != StreamType.UNKNOWN) return streamInfo.streamType
-            val url = streamInfo.url.lowercase()
-            return when {
-                url.endsWith(".m3u8") -> StreamType.HLS
-                url.endsWith(".mpd") -> StreamType.DASH
-                url.contains(".isml/manifest") || url.contains(".ism/manifest") || url.endsWith(".ism") || url.endsWith(".isml") ->
-                    StreamType.SMOOTH_STREAMING
-                url.startsWith("rtsp") -> StreamType.RTSP
-                url.endsWith(".ts") -> StreamType.MPEG_TS
-                else -> StreamType.PROGRESSIVE
-            }
+            return inferTvInputStreamType(streamInfo.url)
         }
 
         private fun loadChannelRef(channelUri: Uri): ChannelRef? {
-            val resolvedUri = if (ContentUris.parseId(channelUri) > 0) channelUri else return null
+            val resolvedUri = if (parseTvInputChannelId(channelUri) != null) channelUri else return null
             return contentResolver.query(
                 resolvedUri,
                 arrayOf(CHANNEL_COLUMN_INTERNAL_PROVIDER_DATA),

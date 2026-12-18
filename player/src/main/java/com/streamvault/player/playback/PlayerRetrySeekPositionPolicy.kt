@@ -85,3 +85,16 @@ internal fun resolveScheduledRetrySeekPositionMs(
 private fun Long?.isFiniteMediaDuration(): Boolean {
     return this != null && this != C.TIME_UNSET && this > 0L
 }
+
+/** Healthy playback required before the whole-source retry counter is cleared. */
+internal const val RETRY_STABILITY_WINDOW_MS = 30_000L
+
+/**
+ * Clears the retry counter only after [windowMs] of continuous healthy playback; a READY that is
+ * followed by another failure within the window keeps counting toward the retry limit.
+ */
+internal fun resolveRetryAttemptAfterStablePlayback(
+    currentAttempt: Int,
+    healthyForMs: Long,
+    windowMs: Long = RETRY_STABILITY_WINDOW_MS
+): Int = if (currentAttempt > 0 && healthyForMs >= windowMs) 0 else currentAttempt

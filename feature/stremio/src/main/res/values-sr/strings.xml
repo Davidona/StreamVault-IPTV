@@ -160,4 +160,6 @@
     <string name="stremio_service_save">Сачувај</string>
     <string name="stremio_parental_pin_not_set">Родитељски PIN није подешен. Направите га у Подешавања &gt; Приватност да бисте отворили заштићени садржај.</string>
     <string name="stremio_parental_pin_locked_out">Превише нетачних PIN кодова. Покушајте поново за %1$d мин.</string>
+    <string name="stremio_more_actions">Више радњи</string>
+    <string name="stremio_open_link">Отвори у прегледачу</string>
 </resources>

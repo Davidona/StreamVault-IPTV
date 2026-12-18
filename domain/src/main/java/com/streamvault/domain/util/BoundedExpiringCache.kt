@@ -12,7 +12,7 @@ import java.util.LinkedHashMap
 class BoundedExpiringCache<K, V>(
     private val maxEntries: Int,
     private val ttlMillis: Long,
-    private val clock: () -> Long = System::currentTimeMillis
+    private val clock: () -> Long = ::monotonicMillis
 ) {
     private data class Entry<V>(val value: V, val storedAt: Long)
 
@@ -43,12 +43,20 @@ class BoundedExpiringCache<K, V>(
         return previous
     }
 
-    @Synchronized
+    /**
+     * Returns the cached value, or builds one with [factory] **outside** the monitor so a slow
+     * factory (e.g. client construction) does not serialize unrelated callers. If another caller
+     * stored a value for [key] meanwhile, that first stored value wins and is returned to all
+     * callers; the redundant one is discarded.
+     */
     fun getOrPut(key: K, factory: () -> V): V {
         get(key)?.let { return it }
-        val value = factory()
-        put(key, value)
-        return value
+        val created = factory()
+        synchronized(this) {
+            get(key)?.let { return it }
+            put(key, created)
+            return created
+        }
     }
 
     @Synchronized
@@ -115,3 +123,6 @@ class BoundedExpiringCache<K, V>(
         const val SWEEP_INTERVAL = 128
     }
 }
+
+/** Monotonic clock: immune to wall-clock (NTP/RTC) corrections, so TTLs cannot stretch or collapse. */
+private fun monotonicMillis(): Long = System.nanoTime() / 1_000_000L

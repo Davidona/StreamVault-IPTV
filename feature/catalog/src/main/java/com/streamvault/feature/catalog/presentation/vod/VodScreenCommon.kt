@@ -14,11 +14,12 @@ import com.streamvault.domain.trakt.TraktDiscoveryCategory
 import com.streamvault.domain.trakt.TraktDiscoveryKind
 import com.streamvault.domain.trakt.TraktDiscoveryMedia
 import com.streamvault.core.ui.components.dialogs.PinDialog
+import com.streamvault.core.ui.localization.providerCategoryName
 import kotlinx.coroutines.launch
 
 /**
  * Display text for a browse category. Reserved keys get a localized label; provider and
- * user categories show [label] (their own name) as-is.
+ * user categories show [label] (their own name), with the sync placeholder "Category <id>" localized.
  */
 @Composable
 fun vodCategoryDisplayName(key: VodCategoryKey, label: String?): String =
@@ -26,7 +27,7 @@ fun vodCategoryDisplayName(key: VodCategoryKey, label: String?): String =
         VodBrowseDefaults.FAVORITES_CATEGORY ->
             "★ " + stringResource(R.string.library_filter_option_favorites)
         VodBrowseDefaults.UNCATEGORIZED_CATEGORY -> stringResource(R.string.vod_category_uncategorized)
-        else -> label ?: ""
+        else -> label?.let { providerCategoryName(it) } ?: ""
     }
 
 /**
@@ -42,12 +43,15 @@ fun rememberVodCategoryNamer(
 ): (VodCategoryKey) -> String {
     val favoritesLabel = vodCategoryDisplayName(VodBrowseDefaults.FAVORITES_CATEGORY, null)
     val uncategorizedLabel = vodCategoryDisplayName(VodBrowseDefaults.UNCATEGORIZED_CATEGORY, null)
-    return remember(favoritesLabel, uncategorizedLabel, snapshotLabels, providerCategories, customCategories) {
+    val resources = LocalContext.current.resources
+    return remember(favoritesLabel, uncategorizedLabel, resources, snapshotLabels, providerCategories, customCategories) {
         { key ->
             when (key) {
                 VodBrowseDefaults.FAVORITES_CATEGORY -> favoritesLabel
                 VodBrowseDefaults.UNCATEGORIZED_CATEGORY -> uncategorizedLabel
-                else -> vodCategoryLabel(key, snapshotLabels, providerCategories, customCategories).orEmpty()
+                else -> vodCategoryLabel(key, snapshotLabels, providerCategories, customCategories)
+                    ?.let { providerCategoryName(resources, it) }
+                    .orEmpty()
             }
         }
     }
@@ -67,6 +71,18 @@ object VodBrowseDefaults {
     val TRAKT_TRENDING_SERIES = TraktDiscoveryCategory(TraktDiscoveryMedia.SHOW, TraktDiscoveryKind.TRENDING)
     val TRAKT_POPULAR_SERIES = TraktDiscoveryCategory(TraktDiscoveryMedia.SHOW, TraktDiscoveryKind.POPULAR)
     val FULL_LIBRARY_CATEGORY = VodCategoryKey("${VodCategoryKey.RESERVED_PREFIX}full_library")
+    private const val TRAKT_LIST_PREFIX = "${VodCategoryKey.RESERVED_PREFIX}trakt_list:"
+
+    /** Dynamic key for one of the connected account's Trakt custom lists. */
+    fun traktListCategory(listId: Long): VodCategoryKey = VodCategoryKey("$TRAKT_LIST_PREFIX$listId")
+
+    /** List id of a [traktListCategory] key, null for every other key or a malformed id. */
+    fun traktListId(key: VodCategoryKey?): Long? = key?.value
+        ?.takeIf { it.startsWith(TRAKT_LIST_PREFIX) }
+        ?.removePrefix(TRAKT_LIST_PREFIX)
+        ?.toLongOrNull()
+        ?.takeIf { it > 0L }
+
     const val PREVIEW_ROW_LIMIT = 18
     const val SELECTED_CATEGORY_PAGE_SIZE = 60
 

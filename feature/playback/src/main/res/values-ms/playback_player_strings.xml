@@ -56,6 +56,7 @@
     <string name="player_action_format">Format</string>
     <string name="player_action_group">Kumpulan</string>
     <string name="player_action_guide">Panduan</string>
+    <string name="player_action_add_to_playlist">Tambah ke senarai main</string>
     <string name="player_action_mute">Bisukan</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Main Balik</string>
@@ -172,6 +173,7 @@
     <string name="player_jump_to_live">Lompat ke Langsung</string>
     <string name="player_jump_to_live_short">LANGSUNG</string>
     <string name="player_last_channel_action">Saluran Terakhir</string>
+    <string name="player_no_last_channel">Belum ada saluran sebelumnya</string>
     <string name="player_last_group_hint">Lompat kembali ke kumpulan langsung terakhir yang anda layari.</string>
     <string name="player_last_group_label">Terakhir: %1$s</string>
     <string name="player_live_buffer_depth">Penimbal %1$s</string>
@@ -398,4 +400,7 @@
     <string name="player_season_label">Musim %1$d</string>
     <string name="player_episode_label">Episod %1$d</string>
     <string name="player_vod_ends_at">Tamat pada %1$s</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s telah dijadualkan, tetapi Android mungkin memulakannya lewat beberapa minit. Benarkan penggera dan peringatan untuk masa yang tepat.</string>
+    <string name="player_allow_exact_alarms_action">Benarkan masa tepat</string>
+    <string name="player_single_stream_invalid_headers">Pengepala permintaan untuk strim ini tidak sah.</string>
 </resources>

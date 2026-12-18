@@ -42,8 +42,8 @@ class ProgramReminderManagerImplTest {
     init {
         whenever(alarmScheduler.canScheduleExactAlarms()).thenReturn(true)
         whenever(alarmScheduler.schedule(org.mockito.kotlin.any(), org.mockito.kotlin.any())).thenReturn(Result.success(Unit))
-        whenever(notifier.showReminder(org.mockito.kotlin.any())).thenReturn(ReminderNotificationResult.Accepted)
         runBlocking {
+            whenever(notifier.showReminder(org.mockito.kotlin.any())).thenReturn(ReminderNotificationResult.Accepted)
             whenever(dao.claimDelivery(org.mockito.kotlin.any(), org.mockito.kotlin.any(), org.mockito.kotlin.any()))
                 .thenReturn(1)
             whenever(dao.markDelivered(org.mockito.kotlin.any(), org.mockito.kotlin.any(), org.mockito.kotlin.any()))
@@ -90,7 +90,7 @@ class ProgramReminderManagerImplTest {
     }
 
     @Test
-    fun `scheduleReminder fails when exact alarms are unavailable`() = runTest {
+    fun `scheduleReminder still arms the reminder when exact alarms are unavailable`() = runTest {
         val now = System.currentTimeMillis()
         val program = Program(
             channelId = "bbc1",
@@ -100,17 +100,15 @@ class ProgramReminderManagerImplTest {
             providerId = 7L
         )
         whenever(alarmScheduler.canScheduleExactAlarms()).thenReturn(false)
+        whenever(dao.getByProgram(7L, "bbc1", "World News", program.startTime)).thenReturn(null)
+        whenever(dao.insert(org.mockito.kotlin.any())).thenReturn(42L)
+        whenever(alarmScheduler.schedule(eq(42L), org.mockito.kotlin.any())).thenReturn(Result.success(Unit))
 
-        val result = manager.scheduleReminder(
-            providerId = 7L,
-            channelId = "bbc1",
-            channelName = "BBC One",
-            program = program
-        )
+        val result = manager.scheduleReminder(7L, "bbc1", "BBC One", program, 5)
 
-        assertThat(result).isInstanceOf(Result.Error::class.java)
-        verify(dao, never()).insert(org.mockito.kotlin.any())
-        verify(alarmScheduler, never()).schedule(org.mockito.kotlin.any(), org.mockito.kotlin.any())
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        verify(alarmScheduler).schedule(eq(42L), org.mockito.kotlin.any())
+        verify(dao).setExactAlarmArmed(42L, true)
     }
 
     @Test
@@ -388,7 +386,7 @@ class ProgramReminderManagerImplTest {
     }
 
     @Test
-    fun `restoreScheduledReminders persists unarmed state when permission is unavailable`() = runTest {
+    fun `restoreScheduledReminders re-arms with the fallback alarm when exact alarms are unavailable`() = runTest {
         val reminder = ProgramReminderEntity(
             id = 42L,
             providerId = 7L,
@@ -400,11 +398,12 @@ class ProgramReminderManagerImplTest {
         )
         whenever(alarmScheduler.canScheduleExactAlarms()).thenReturn(false)
         whenever(dao.getPendingActive(org.mockito.kotlin.any())).thenReturn(listOf(reminder))
+        whenever(alarmScheduler.schedule(eq(42L), org.mockito.kotlin.any())).thenReturn(Result.success(Unit))
 
         manager.restoreScheduledReminders()
 
-        verify(dao).setExactAlarmArmed(42L, false)
-        verify(alarmScheduler, never()).schedule(org.mockito.kotlin.any(), org.mockito.kotlin.any())
+        verify(alarmScheduler).schedule(eq(42L), org.mockito.kotlin.any())
+        verify(dao).setExactAlarmArmed(42L, true)
     }
 
     @Test

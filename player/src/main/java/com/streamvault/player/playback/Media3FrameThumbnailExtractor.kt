@@ -127,8 +127,18 @@ class Media3FrameThumbnailExtractor @Inject constructor(
             var keepSession = false
             try {
                 withTimeoutOrNull(EXTRACTION_TIMEOUT_MS) {
-                    val rawBitmap = session.frameAt(bucketPositionMs) ?: return@withTimeoutOrNull null
+                    val rawBitmap = session.frameAt(bucketPositionMs)
+                    // Finished without timing out: the session is healthy even when there is no frame here.
                     keepSession = true
+                    if (rawBitmap == null) {
+                        Log.d(
+                            TAG,
+                            "frame-thumbnail backend=media3 result=no-frame " +
+                                "streamType=${StreamTypeResolver.resolve(request.streamInfo)} " +
+                                "positionMs=$bucketPositionMs elapsedMs=${elapsedMs(startedAt)}"
+                        )
+                        return@withTimeoutOrNull null
+                    }
                     val scaledBitmap = rawBitmap.scaleDown(MAX_PREVIEW_WIDTH)
                     synchronized(bitmapCache) {
                         bitmapCache.put(cacheKey, scaledBitmap)
@@ -141,12 +151,15 @@ class Media3FrameThumbnailExtractor @Inject constructor(
                     )
                     scaledBitmap
                 } ?: run {
-                    Log.w(
-                        TAG,
-                        "frame-thumbnail backend=media3 result=timeout " +
-                            "streamType=${StreamTypeResolver.resolve(request.streamInfo)} " +
-                            "positionMs=$bucketPositionMs elapsedMs=${elapsedMs(startedAt)}"
-                    )
+                    // frameAt returned (null frame): keepSession is set, so only a real timeout logs here.
+                    if (!keepSession) {
+                        Log.w(
+                            TAG,
+                            "frame-thumbnail backend=media3 result=timeout " +
+                                "streamType=${StreamTypeResolver.resolve(request.streamInfo)} " +
+                                "positionMs=$bucketPositionMs elapsedMs=${elapsedMs(startedAt)}"
+                        )
+                    }
                     null
                 }
             } catch (error: CancellationException) {

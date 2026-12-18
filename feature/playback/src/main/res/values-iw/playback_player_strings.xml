@@ -23,6 +23,7 @@
     <string name="player_action_format">פורמט</string>
     <string name="player_action_group">קבוצה</string>
     <string name="player_action_guide">מדריך</string>
+    <string name="player_action_add_to_playlist">הוספה לרשימת השמעה</string>
     <string name="player_action_mute">השתק</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">השמעה</string>
@@ -117,6 +118,7 @@
     <string name="player_jump_to_live">קפוץ ל-LIVE</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">הערוץ האחרון</string>
+    <string name="player_no_last_channel">עדיין אין ערוץ קודם</string>
     <string name="player_last_group_hint">קפוץ חזרה לקבוצה החיה האחרונה שגלשתם.</string>
     <string name="player_last_group_label">אחרון: %1$s</string>
     <string name="player_live_buffer_depth">באפר %1$s</string>
@@ -156,7 +158,7 @@
     <string name="player_recording_scheduled_badge">מתוזמן</string>
     <string name="player_resolution_auto_label">אוטומטי: %1$s</string>
     <string name="player_restart">הפעל מחדש</string>
-    <string name="player_resume">קורות חיים</string>
+    <string name="player_resume">המשך</string>
     <string name="player_resume_desc">האם אתה רוצה להמשיך את %1$s מהמקום שבו הפסקת?</string>
     <string name="player_resume_start_over">התחל מחדש</string>
     <string name="player_resume_title">המשך השמעה</string>
@@ -410,4 +412,7 @@
     <string name="player_season_label">עונה %1$d</string>
     <string name="player_episode_label">פרק %1$d</string>
     <string name="player_vod_ends_at">מסתיים ב-%1$s</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s מתוזמן, אך Android עשוי להתחיל אותו באיחור של כמה דקות. יש לאפשר שעונים מעוררים ותזכורות לתזמון מדויק.</string>
+    <string name="player_allow_exact_alarms_action">אפשר תזמון מדויק</string>
+    <string name="player_single_stream_invalid_headers">כותרות הבקשה של השידור הזה אינן תקינות.</string>
 </resources>

@@ -8,6 +8,8 @@ import com.streamvault.app.BuildConfig
 import com.streamvault.data.local.StreamVaultDatabase
 import com.streamvault.data.local.StreamVaultDatabaseMigrationRegistry
 import com.streamvault.data.local.dao.*
+import com.streamvault.data.remote.jellyfin.FileJellyfinInstallIdProvider
+import com.streamvault.data.remote.jellyfin.JellyfinInstallIdProvider
 import com.streamvault.data.remote.jellyfin.JellyfinProvider
 import com.google.gson.Gson
 import okhttp3.OkHttpClient
@@ -48,7 +50,15 @@ object DatabaseModule {
             .build()
 
     @Provides @Singleton
-    fun provideJellyfinProvider(okHttpClient: OkHttpClient, gson: Gson): JellyfinProvider = JellyfinProvider(okHttpClient, gson)
+    fun provideJellyfinInstallIdProvider(@ApplicationContext context: Context): JellyfinInstallIdProvider =
+        FileJellyfinInstallIdProvider(context)
+
+    @Provides @Singleton
+    fun provideJellyfinProvider(
+        okHttpClient: OkHttpClient,
+        gson: Gson,
+        installIds: JellyfinInstallIdProvider
+    ): JellyfinProvider = JellyfinProvider(okHttpClient, gson, installIds)
 
     @Provides fun provideProviderDao(db: StreamVaultDatabase): ProviderDao = db.providerDao()
     @Provides fun provideProviderSnapshotDao(db: StreamVaultDatabase): ProviderSnapshotDao = db.providerSnapshotDao()
@@ -65,6 +75,7 @@ object DatabaseModule {
     @Provides fun provideUserContentBindingDao(db: StreamVaultDatabase): UserContentBindingDao = db.userContentBindingDao()
     @Provides fun provideVirtualGroupDao(db: StreamVaultDatabase): VirtualGroupDao = db.virtualGroupDao()
     @Provides fun providePlaybackHistoryDao(db: StreamVaultDatabase): PlaybackHistoryDao = db.playbackHistoryDao()
+    @Provides fun providePlaybackHistoryRemovalDao(db: StreamVaultDatabase): PlaybackHistoryRemovalDao = db.playbackHistoryRemovalDao()
     @Provides fun provideTmdbIdentityDao(db: StreamVaultDatabase): TmdbIdentityDao = db.tmdbIdentityDao()
     @Provides fun provideSearchHistoryDao(db: StreamVaultDatabase): SearchHistoryDao = db.searchHistoryDao()
     @Provides fun provideSearchDao(db: StreamVaultDatabase): SearchDao = db.searchDao()
@@ -73,6 +84,7 @@ object DatabaseModule {
     @Provides fun provideSeriesCategoryHydrationDao(db: StreamVaultDatabase): SeriesCategoryHydrationDao = db.seriesCategoryHydrationDao()
     @Provides fun provideVodCategoryHydrationDao(db: StreamVaultDatabase): VodCategoryHydrationDao = db.vodCategoryHydrationDao()
     @Provides fun provideVodCatalogEntryDao(db: StreamVaultDatabase): VodCatalogEntryDao = db.vodCatalogEntryDao()
+    @Provides fun provideVodGroupIndexDao(db: StreamVaultDatabase): VodGroupIndexDao = db.vodGroupIndexDao()
     @Provides fun provideEpgSourceDao(db: StreamVaultDatabase): EpgSourceDao = db.epgSourceDao()
     @Provides fun provideProviderEpgSourceDao(db: StreamVaultDatabase): ProviderEpgSourceDao = db.providerEpgSourceDao()
     @Provides fun provideEpgChannelDao(db: StreamVaultDatabase): EpgChannelDao = db.epgChannelDao()

@@ -16,7 +16,8 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface RecordingScheduleDao {
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    // ABORT, not REPLACE: REPLACE would delete the schedule row and cascade-delete its recording runs.
+    @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(schedule: RecordingScheduleEntity): Long
 
     @Update

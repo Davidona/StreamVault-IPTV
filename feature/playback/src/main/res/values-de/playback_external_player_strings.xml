@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_external_player_not_found_internal">Kein externer Player gefunden. Wiedergabe im integrierten Player.</string>
+    <string name="player_external_player_failed_internal">Der externe Player konnte nicht geöffnet werden. Wiedergabe im integrierten Player.</string>
+    <string name="player_external_player_not_found">Kein externer Player gefunden.</string>
+    <string name="player_external_player_failed">Der externe Player konnte nicht geöffnet werden.</string>
+</resources>

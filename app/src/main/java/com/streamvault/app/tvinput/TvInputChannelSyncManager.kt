@@ -1,5 +1,6 @@
 package com.streamvault.app.tvinput
 
+import com.streamvault.domain.util.runSuspendCatching
 import android.content.ComponentName
 import android.content.ContentProviderOperation
 import android.content.ContentUris
@@ -25,8 +26,28 @@ import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.domain.repository.EpgRepository
 import com.streamvault.domain.repository.ProviderRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicBoolean
+import okhttp3.OkHttpClient
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -42,8 +63,23 @@ class TvInputChannelSyncManager @Inject constructor(
     private val providerRepository: ProviderRepository,
     private val channelRepository: ChannelRepository,
     private val epgRepository: EpgRepository,
-    private val parentalGate: TvSurfaceParentalGate
+    private val parentalGate: TvSurfaceParentalGate,
+    okHttpClient: OkHttpClient
 ) {
+    private val logoPublisher = TvInputLogoPublisher(context, okHttpClient)
+
+    // Logos run outside syncMutex and outside the caller's coroutine: a dead logo host must neither
+    // keep the TV input setup on "Scanning" nor block the next refresh, and a cancelled refresh
+    // (WorkManager REPLACE) must not throw away logos that were already downloaded.
+    private val logoScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var logoJob: Job? = null
+
+    @Synchronized
+    private fun launchLogoPublish(run: TvLogoRun, rowIdsByKey: Map<String, Long>) {
+        // A run still in flight already covers these logos; the next sync picks up the rest.
+        if (logoJob?.isActive == true) return
+        logoJob = logoScope.launch { run.publish(rowIdsByKey) }
+    }
 
     /**
      * Background refresh used by app startup, provider sync and settings. It does nothing until
@@ -63,13 +99,15 @@ class TvInputChannelSyncManager @Inject constructor(
      * or channels of this input are already published. The setup activity passes false.
      */
     suspend fun refreshTvInputCatalogResult(onlyIfSetUp: Boolean = false): Result<Unit> = withContext(Dispatchers.IO) {
-        syncMutex.withLock {
-            runCatching {
+        var logoRun: TvLogoRun? = null
+        var logoRowIds: Map<String, Long> = emptyMap()
+        val result = syncMutex.withLock {
+            runSuspendCatching {
                 if (!context.isTelevisionDevice()) {
-                    return@runCatching
+                    return@runSuspendCatching
                 }
                 if (onlyIfSetUp && !isTvInputSetUp()) {
-                    return@runCatching
+                    return@runSuspendCatching
                 }
                 val provider = resolveTvInputProvider(
                     activeProvider = providerRepository.getActiveProvider().first(),
@@ -79,16 +117,51 @@ class TvInputChannelSyncManager @Inject constructor(
                 if (provider == null) {
                     deleteManagedChannels()
                     markTvInputSetUp(onlyIfSetUp)
-                    return@runCatching
+                    return@runSuspendCatching
                 }
 
                 // Channels are streamed page by page (never the whole catalogue at once) and
                 // diffed against TvProvider, so only changed rows are written.
-                publishChannels(provider)
+                val run = publishChannels(provider)
                 val publishedChannelIds = loadExistingChannels()
 
                 publishPrograms(provider, publishedChannelIds)
                 markTvInputSetUp(onlyIfSetUp)
+                logoRun = run
+                logoRowIds = publishedChannelIds
+            }
+        }
+        // Logos last and best effort, after the lock is released: a slow or dead logo host never
+        // delays or fails the guide or the setup.
+        if (result.isSuccess) logoRun?.let { launchLogoPublish(it, logoRowIds) }
+        result
+    }
+
+    private val visibilityObserverStarted = AtomicBoolean(false)
+
+    /**
+     * Republishes the catalog whenever the hidden or locked sets (hidden channels and categories,
+     * parental-locked categories, protection level) change, so hiding or locking something in
+     * the app also removes it from Live Channels. Call once after the startup publish: the
+     * initial state is skipped and later changes are debounced.
+     */
+    fun startObservingVisibilityChanges(
+        scope: CoroutineScope = CoroutineScope(
+            SupervisorJob() + Dispatchers.IO + CoroutineExceptionHandler { _, throwable ->
+                Log.w(TAG, "TV input visibility observer stopped", throwable)
+            }
+        )
+    ) {
+        if (!visibilityObserverStarted.compareAndSet(false, true)) return
+        val changes = tvInputTargetProviderIds(
+            active = providerRepository.getActiveProvider().map { it?.id },
+            picked = tvInputProviderIdFlow()
+        ).flatMapLatest { providerId ->
+            if (providerId == null) emptyFlow() else parentalGate.channelVisibility(providerId)
+        }
+        scope.launch {
+            republishOnVisibilityChange(changes, VISIBILITY_REPUBLISH_DEBOUNCE_MS) {
+                refreshTvInputCatalog()
             }
         }
     }
@@ -104,6 +177,17 @@ class TvInputChannelSyncManager @Inject constructor(
 
     fun tvInputProviderId(): Long? =
         setupPreferences().getLong(KEY_TV_INPUT_PROVIDER_ID, NO_PROVIDER_ID).takeIf { it != NO_PROVIDER_ID }
+
+    /** The picked provider id, re-emitted whenever [setTvInputProvider] changes it. */
+    private fun tvInputProviderIdFlow(): Flow<Long?> = callbackFlow {
+        val preferences = setupPreferences()
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == null || key == KEY_TV_INPUT_PROVIDER_ID) trySend(tvInputProviderId())
+        }
+        preferences.registerOnSharedPreferenceChangeListener(listener)
+        trySend(tvInputProviderId())
+        awaitClose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
 
     /**
      * Visits the provider's publishable channels one page at a time. Locked or hidden channels
@@ -158,14 +242,16 @@ class TvInputChannelSyncManager @Inject constructor(
      * TvProvider and only inserts and changed rows are written. Rows whose channel is gone are
      * deleted after the last page, so a failed page never deletes channels.
      */
-    private suspend fun publishChannels(provider: Provider) {
+    private suspend fun publishChannels(provider: Provider): TvLogoRun {
         val diff = TvChannelDiff(loadExistingChannelRows())
         val operations = OperationBatcher("channels")
+        val logoRun = logoPublisher.newRun()
         var unchanged = 0
         forEachPublishableChannelPage(provider) { channels ->
             channels.forEach { channel ->
                 val key = stableTvChannelKey(provider, channel)
-                when (val action = diff.classify(key, encodeChannelData(provider.id, channel))) {
+                val action = diff.classify(key, encodeChannelData(provider.id, channel))
+                when (action) {
                     TvChannelSyncAction.Insert ->
                         operations += ContentProviderOperation.newInsert(TvContract.Channels.CONTENT_URI)
                             .withValues(buildChannelValues(provider, channel))
@@ -177,6 +263,9 @@ class TvInputChannelSyncManager @Inject constructor(
                     TvChannelSyncAction.Unchanged -> unchanged++
                     TvChannelSyncAction.Duplicate -> Unit
                 }
+                if (action != TvChannelSyncAction.Duplicate) {
+                    logoRun.consider(key, channel.logoUrl, rowInserted = action == TvChannelSyncAction.Insert)
+                }
             }
         }
         diff.staleRowIds().forEach { rowId ->
@@ -186,6 +275,7 @@ class TvInputChannelSyncManager @Inject constructor(
         }
         operations.finish()
         Log.i(TAG, "TV input channels unchanged=$unchanged")
+        return logoRun
     }
 
     /**
@@ -205,9 +295,15 @@ class TvInputChannelSyncManager @Inject constructor(
         // channel pass just created.
         forEachPublishableChannelPage(provider) { channels ->
             channels.chunked(EPG_QUERY_CHUNK_SIZE).forEach { chunk ->
-                val programsByEpgId = loadPrograms(provider.id, chunk)
+                // A failed guide lookup must not look like "no programmes": skip the chunk so its
+                // channels keep what is already published instead of being wiped.
+                val programsByChannelId = runSuspendCatching { loadPrograms(provider.id, chunk) }
+                    .getOrElse { error ->
+                        Log.w(TAG, "TV input guide lookup failed; keeping existing programmes for ${chunk.size} channels", error)
+                        return@forEach
+                    }
                 chunk.forEach { channel ->
-                    val programs = programsByEpgId[channel.epgChannelId].orEmpty()
+                    val programs = programsByChannelId[channel.id].orEmpty()
                     if (!shouldReplaceTvPrograms(channel, programs)) return@forEach
                     val channelKey = stableTvChannelKey(provider, channel)
                     val tvChannelId = channelIds[channelKey] ?: return@forEach
@@ -320,19 +416,27 @@ class TvInputChannelSyncManager @Inject constructor(
         Log.i(TAG, "TV input $stage operations=${operations.size} took=${System.currentTimeMillis() - startedAt}ms")
     }
 
-    private suspend fun loadPrograms(providerId: Long, channels: List<Channel>): Map<String, List<Program>> {
-        val epgIds = channels.mapNotNull { it.epgChannelId?.takeIf(String::isNotBlank) }
-        if (epgIds.isEmpty()) return emptyMap()
-
+    /**
+     * Programmes per internal channel id, resolved exactly like the in-app guide (external EPG
+     * sources and mappings first, provider guide as fallback) for the export window.
+     */
+    private suspend fun loadPrograms(providerId: Long, channels: List<Channel>): Map<Long, List<Program>> {
         val now = System.currentTimeMillis()
         val start = now - PROGRAM_LOOKBACK_MS
         val end = now + PROGRAM_LOOKAHEAD_MS
-        val merged = mutableMapOf<String, List<Program>>()
-
-        epgIds.distinct().chunked(EPG_QUERY_CHUNK_SIZE).forEach { chunk ->
-            merged += epgRepository.getProgramsForChannelsSnapshot(providerId, chunk, start, end)
-        }
-        return merged
+        return resolveTvChannelPrograms(
+            channels = channels,
+            windowStart = start,
+            windowEnd = end,
+            loadResolved = { ids -> epgRepository.getResolvedProgramsForChannels(providerId, ids, start, end) },
+            loadProviderNative = { keys, fetchStart, fetchEnd ->
+                buildMap {
+                    keys.chunked(EPG_QUERY_CHUNK_SIZE).forEach { chunk ->
+                        putAll(epgRepository.getProgramsForChannelsSnapshot(providerId, chunk, fetchStart, fetchEnd))
+                    }
+                }
+            }
+        )
     }
 
     private fun loadExistingChannels(): Map<String, Long> {
@@ -504,4 +608,53 @@ private fun sha256Prefix(value: String, byteCount: Int = 12): String =
 internal fun shouldReplaceTvPrograms(channel: Channel, programs: List<Program>): Boolean {
     if (programs.isNotEmpty()) return true
     return channel.epgChannelId.isNullOrBlank()
+}
+
+private const val VISIBILITY_REPUBLISH_DEBOUNCE_MS = 1_500L
+
+/** The provider whose channels are published: the one picked for the TV input, else the active one. */
+internal fun tvInputTargetProviderIds(active: Flow<Long?>, picked: Flow<Long?>): Flow<Long?> =
+    combine(active, picked) { activeId, pickedId -> pickedId ?: activeId }.distinctUntilChanged()
+
+private const val VISIBILITY_OBSERVER_MAX_RESTARTS = 5
+private const val VISIBILITY_OBSERVER_RESTART_DELAY_MS = 5_000L
+
+/**
+ * Skips the initial state (startup already publishes) and debounces bursts of edits. A failing
+ * upstream flow (for example a Room error during a restore) is reported and resubscribed a few
+ * times with a growing delay instead of crashing the process; the resubscribed initial state
+ * republishes, so a change missed during the outage is not lost.
+ */
+@OptIn(FlowPreview::class)
+internal suspend fun republishOnVisibilityChange(
+    changes: Flow<Any?>,
+    debounceMs: Long,
+    onFailure: (Exception) -> Unit = {
+        Log.w("TvInputChannelSync", "Visibility-triggered TV input republish failed", it)
+    },
+    restartDelayMs: Long = VISIBILITY_OBSERVER_RESTART_DELAY_MS,
+    republish: suspend () -> Unit
+) {
+    var restarts = 0
+    while (true) {
+        try {
+            val source = if (restarts == 0) changes.drop(1) else changes
+            source.debounce(debounceMs).collect {
+                try {
+                    republish()
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (failure: Exception) {
+                    onFailure(failure)
+                }
+            }
+            return
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            onFailure(failure)
+            if (++restarts > VISIBILITY_OBSERVER_MAX_RESTARTS) return
+            delay(restartDelayMs * restarts)
+        }
+    }
 }

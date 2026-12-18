@@ -7,7 +7,7 @@ import org.junit.Test
 class FfmpegAudioFallbackPolicyTest {
 
     @Test
-    fun `auto with supported mime and available extension does not reprepare in software`() {
+    fun `auto with supported mime and available extension reprepares in software`() {
         assertThat(
             shouldAttemptFfmpegAudioFallback(
                 FfmpegAudioFallbackRequest(
@@ -15,6 +15,20 @@ class FfmpegAudioFallbackPolicyTest {
                     extensionAvailable = true,
                     supportedMimeTypes = listOf("audio/ac3"),
                     fallbackMode = DecoderMode.SOFTWARE
+                )
+            )
+        ).isTrue()
+    }
+
+    @Test
+    fun `fallback is skipped when budget already consumed`() {
+        assertThat(
+            shouldAttemptFfmpegAudioFallback(
+                FfmpegAudioFallbackRequest(
+                    requestedMode = DecoderMode.AUTO,
+                    extensionAvailable = true,
+                    supportedMimeTypes = listOf("audio/ac3"),
+                    fallbackMode = null
                 )
             )
         ).isFalse()

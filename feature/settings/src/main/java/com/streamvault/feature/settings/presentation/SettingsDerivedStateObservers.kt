@@ -11,6 +11,7 @@ import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.CategorySortMode
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.LegacyProvider as Provider
+import com.streamvault.domain.model.ManagedPlaylists
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.VodSyncMode
 import com.streamvault.domain.repository.CategoryRepository
@@ -184,7 +185,11 @@ private fun buildCapabilitySummary(application: Context, provider: Provider): St
 private fun Provider.sourceLabel(application: Context): String = application.getString(
     when (type) {
         ProviderType.XTREAM_CODES -> R.string.settings_provider_source_xtream
-        ProviderType.M3U -> R.string.settings_provider_source_m3u
+        ProviderType.M3U -> if (ManagedPlaylists.isManagedPlaylist(this)) {
+            R.string.settings_provider_source_playlist
+        } else {
+            R.string.settings_provider_source_m3u
+        }
         ProviderType.STALKER_PORTAL -> R.string.settings_provider_source_stalker
         ProviderType.JELLYFIN -> R.string.settings_provider_source_jellyfin
     }

@@ -5,21 +5,39 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.tv.material3.ClickableSurfaceDefaults
+import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.components.SearchInput
+import com.streamvault.core.ui.design.BrowseShapes
+import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.core.ui.design.browse.OnBackground
 import com.streamvault.core.ui.design.browse.OnSurface
+import com.streamvault.core.ui.design.secondarySurfaceColors
+import com.streamvault.core.ui.design.selectableFocusBorder
+import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.domain.model.ActiveLiveSource
 import com.streamvault.domain.model.ActiveLiveSourceOption
-import com.streamvault.domain.model.LiveTvQuickFilterVisibilityMode
-import com.streamvault.feature.live.presentation.components.LiveQuickFiltersPanel
+import com.streamvault.feature.live.R
 import com.streamvault.feature.live.presentation.components.LiveSourceSwitcher
 
 @Composable
@@ -33,32 +51,18 @@ fun LiveCategorySidebarHeader(
     onCategorySearchQueryChanged: (String) -> Unit,
     categorySearchFocusRequester: FocusRequester,
     categorySearchPlaceholder: String,
-    quickFilterVisibilityMode: LiveTvQuickFilterVisibilityMode,
-    savedCategoryFilters: List<String>,
-    activeCategoryFilter: String?,
-    hiddenCategoriesButtonLabel: String?,
-    hiddenChannelsButtonLabel: String?,
-    quickFiltersButtonTitle: String,
-    quickFiltersTitle: String,
-    quickFiltersShowLabel: String,
-    quickFiltersHideLabel: String,
-    quickFiltersShowingAllLabel: String,
-    quickFiltersActiveLabel: String,
-    quickFiltersManualSearchLabel: String,
-    quickFiltersAllLabel: String,
-    quickFiltersEmptyLabel: String,
-    quickFiltersAddChipLabel: String,
     noSourceLabel: String,
     selectedLabel: String,
     unavailableLabel: String,
     isReorderMode: Boolean,
-    onShowHiddenCategories: () -> Unit,
-    onShowHiddenChannels: () -> Unit,
-    onAddFilter: () -> Unit,
-    onAllSelected: () -> Unit,
-    onSavedFilterSelected: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    showQuickFilters: Boolean = false,
+    quickFilterActive: Boolean = false,
+    quickFiltersFocusRequester: FocusRequester? = null,
+    onQuickFilters: () -> Unit = {},
+    onSingleStream: (() -> Unit)? = null,
 ) {
+    var sourceListOpen by remember { mutableStateOf(false) }
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -68,26 +72,40 @@ fun LiveCategorySidebarHeader(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = 8.dp, start = 4.dp, end = 4.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                color = OnSurface,
-                maxLines = 1,
-                modifier = Modifier.weight(1f)
-            )
+            // With the source switcher on, the current source name stands in for the Categories title.
+            if (!showSourceSwitcher) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = OnSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            // Browsing sources is its own task: the open list takes the whole row, so Quick filters steps aside.
+            if (showQuickFilters && !(showSourceSwitcher && sourceListOpen)) {
+                LiveQuickFiltersButton(
+                    active = quickFilterActive,
+                    onClick = onQuickFilters,
+                    modifier = quickFiltersFocusRequester?.let { Modifier.focusRequester(it) } ?: Modifier
+                )
+            }
             if (showSourceSwitcher) {
-                Spacer(modifier = Modifier.width(8.dp))
                 LiveSourceSwitcher(
                     currentSource = currentSource,
                     options = sourceOptions,
                     onSourceSelected = onSourceSelected,
-                    compact = true,
+                    expanded = sourceListOpen,
+                    onExpandedChange = { sourceListOpen = it },
                     noSourceLabel = noSourceLabel,
                     selectedLabel = selectedLabel,
-                    unavailableLabel = unavailableLabel
+                    unavailableLabel = unavailableLabel,
+                    modifier = Modifier.weight(1f),
+                    onSingleStream = onSingleStream
                 )
             }
         }
@@ -99,38 +117,46 @@ fun LiveCategorySidebarHeader(
             modifier = Modifier.padding(bottom = 10.dp),
             enabled = !isReorderMode
         )
+    }
+}
 
-        val shouldShowQuickFiltersControl = when (quickFilterVisibilityMode) {
-            LiveTvQuickFilterVisibilityMode.HIDE -> false
-            LiveTvQuickFilterVisibilityMode.SHOW_WHEN_FILTERS_AVAILABLE -> savedCategoryFilters.isNotEmpty()
-            LiveTvQuickFilterVisibilityMode.ALWAYS_VISIBLE -> true
-        }
-        if (shouldShowQuickFiltersControl) {
-            val filterSubtitle = when {
-                categorySearchQuery.isBlank() -> quickFiltersShowingAllLabel
-                activeCategoryFilter != null -> quickFiltersActiveLabel
-                else -> quickFiltersManualSearchLabel
+/**
+ * Opens the quick filters dialog. Sits in the Categories header, as before the pill row, so it costs no extra row of
+ * height. An applied filter adds a check icon, not just a colour change.
+ */
+@Composable
+private fun LiveQuickFiltersButton(
+    active: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    TvClickableSurface(
+        onClick = onClick,
+        modifier = modifier.height(28.dp),
+        shape = ClickableSurfaceDefaults.shape(BrowseShapes.Control),
+        colors = secondarySurfaceColors(),
+        border = selectableFocusBorder(BrowseShapes.Control),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
+    ) {
+        Row(
+            modifier = Modifier.align(Alignment.Center).padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (active) {
+                Icon(
+                    imageVector = Icons.Default.Check,
+                    contentDescription = null,
+                    tint = OnBackground,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
             }
-            LiveQuickFiltersPanel(
-                savedFilters = savedCategoryFilters,
-                categorySearchQuery = categorySearchQuery,
-                activeFilter = activeCategoryFilter,
-                hiddenCategoriesButtonLabel = hiddenCategoriesButtonLabel,
-                hiddenChannelsButtonLabel = hiddenChannelsButtonLabel,
-                buttonTitle = quickFiltersButtonTitle,
-                chipTitle = quickFiltersTitle,
-                showLabel = quickFiltersShowLabel,
-                hideLabel = quickFiltersHideLabel,
-                filterSubtitle = filterSubtitle,
-                allLabel = quickFiltersAllLabel,
-                emptyLabel = quickFiltersEmptyLabel,
-                addChipLabel = quickFiltersAddChipLabel,
-                isReorderMode = isReorderMode,
-                onShowHiddenCategories = onShowHiddenCategories,
-                onShowHiddenChannels = onShowHiddenChannels,
-                onAddFilter = onAddFilter,
-                onAllSelected = onAllSelected,
-                onSavedFilterSelected = onSavedFilterSelected
+            Text(
+                text = stringResource(R.string.home_quick_filters_button),
+                style = MaterialTheme.typography.titleSmall,
+                color = OnBackground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }

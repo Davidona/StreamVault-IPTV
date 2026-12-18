@@ -22,6 +22,7 @@
     <string name="player_action_format">Formaat</string>
     <string name="player_action_group">Groep</string>
     <string name="player_action_guide">Gids</string>
+    <string name="player_action_add_to_playlist">Toevoegen aan playlist</string>
     <string name="player_action_mute">Dempen</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Afspelen</string>
@@ -116,6 +117,7 @@
     <string name="player_jump_to_live">Naar live gaan</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Laatste kanaal</string>
+    <string name="player_no_last_channel">Nog geen vorig kanaal</string>
     <string name="player_last_group_hint">Ga terug naar de laatste livegroep waar je doorheen bladerde.</string>
     <string name="player_last_group_label">Laatste: %1$s</string>
     <string name="player_live_buffer_depth">Buffer %1$s</string>
@@ -409,4 +411,7 @@
     <string name="player_season_label">Seizoen %1$d</string>
     <string name="player_episode_label">Aflevering %1$d</string>
     <string name="player_vod_ends_at">Eindigt om %1$s</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s is gepland, maar Android kan de opname enkele minuten te laat starten. Sta alarmen en herinneringen toe voor een exact tijdstip.</string>
+    <string name="player_allow_exact_alarms_action">Exacte timing toestaan</string>
+    <string name="player_single_stream_invalid_headers">De aanvraagheaders voor deze stream zijn ongeldig.</string>
 </resources>

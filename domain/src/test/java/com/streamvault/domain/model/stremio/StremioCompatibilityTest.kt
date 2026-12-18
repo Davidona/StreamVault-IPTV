@@ -65,6 +65,8 @@ class StremioCompatibilityTest {
         assertThat(meta.nextVideoAfter("custom:1", now)?.id).isEqualTo("custom:2")
         assertThat(meta.nextVideoAfter("custom:2", now)).isNull()
         assertThat(meta.nextVideoAfter("invented-id", now)).isNull()
-        assertThat(meta.copy(hasScheduledVideos = true).nextVideoAfter("custom:1", now)).isNull()
+        // Ongoing series (hasScheduledVideos) still advance; unreleased episodes stay blocked by release date.
+        assertThat(meta.copy(hasScheduledVideos = true).nextVideoAfter("custom:1", now)?.id).isEqualTo("custom:2")
+        assertThat(meta.copy(isLive = true).nextVideoAfter("custom:1", now)).isNull()
     }
 }

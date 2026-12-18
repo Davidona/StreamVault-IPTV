@@ -12,6 +12,7 @@ import kotlinx.coroutines.launch
 private const val DIAGNOSTICS_EXTRA_VISIBLE_MS = 10_000L
 
 fun PlayerViewModel.openChannelListOverlay(preserveCategoryBrowse: Boolean = false) {
+    if (isSingleStreamFlow.value) return
     clearNumericChannelInput()
     if (!preserveCategoryBrowse) endOverlayCategoryBrowse()
     showChannelListOverlayFlow.value = true
@@ -24,6 +25,7 @@ fun PlayerViewModel.openChannelListOverlay(preserveCategoryBrowse: Boolean = fal
 }
 
 fun PlayerViewModel.openCategoryListOverlay() {
+    if (isSingleStreamFlow.value) return
     if (currentProviderId <= 0 || availableCategoriesFlow.value.isEmpty()) return
     showCategoryListOverlayFlow.value = true
     showChannelListOverlayFlow.value = false
@@ -43,9 +45,11 @@ fun PlayerViewModel.selectCategoryFromOverlay(category: Category) {
 }
 
 fun PlayerViewModel.openEpgOverlay() {
+    if (isSingleStreamFlow.value) return
     clearNumericChannelInput()
     showEpgOverlayFlow.value = true
     showChannelListOverlayFlow.value = false
+    showCategoryListOverlayFlow.value = false
     showFullGuideOverlayFlow.value = false
     showChannelInfoOverlayFlow.value = false
     showControlsFlow.value = false
@@ -53,6 +57,7 @@ fun PlayerViewModel.openEpgOverlay() {
 }
 
 fun PlayerViewModel.openFullGuideOverlay() {
+    if (isSingleStreamFlow.value) return
     if (currentContentType != ContentType.LIVE) return
     clearNumericChannelInput()
     showFullGuideOverlayFlow.value = true
@@ -126,10 +131,18 @@ fun PlayerViewModel.playChannelFromGuideOverlay(
     closeOverlays()
 }
 
-fun PlayerViewModel.openChannelInfoOverlay() {
+/**
+ * [mode] is [ChannelInfoOverlayMode.PASSIVE] when the overlay only reports a channel change and
+ * [ChannelInfoOverlayMode.ACTIVE] when the viewer asked for it (OK, Info, a tap). A channel change
+ * always ends passive, even from an active overlay.
+ */
+fun PlayerViewModel.openChannelInfoOverlay(mode: ChannelInfoOverlayMode) {
     clearNumericChannelInput()
+    // Set the mode first: the screen must never see a visible overlay with the previous mode.
+    channelInfoOverlayModeFlow.value = mode
     showChannelInfoOverlayFlow.value = true
     showChannelListOverlayFlow.value = false
+    showCategoryListOverlayFlow.value = false
     showEpgOverlayFlow.value = false
     showFullGuideOverlayFlow.value = false
     showControlsFlow.value = false
@@ -217,6 +230,7 @@ internal fun PlayerViewModel.hideZapOverlayAfterDelay() {
 internal fun PlayerViewModel.hasVisibleTransientLiveOverlay(): Boolean =
     showChannelInfoOverlayFlow.value ||
         showChannelListOverlayFlow.value ||
+        showCategoryListOverlayFlow.value ||
         showEpgOverlayFlow.value
 
 internal fun PlayerViewModel.clearLiveOverlayAutoHide() {
@@ -241,6 +255,7 @@ internal fun PlayerViewModel.scheduleLiveOverlayAutoHide() {
         delay(liveOverlayTimeoutMs)
         showChannelInfoOverlayFlow.value = false
         showChannelListOverlayFlow.value = false
+        showCategoryListOverlayFlow.value = false
         showEpgOverlayFlow.value = false
     }
 }

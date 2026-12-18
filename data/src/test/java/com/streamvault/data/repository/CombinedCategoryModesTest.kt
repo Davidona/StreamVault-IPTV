@@ -1,0 +1,101 @@
+package com.streamvault.data.repository
+
+import com.google.common.truth.Truth.assertThat
+import com.streamvault.data.local.DatabaseTransactionRunner
+import com.streamvault.data.local.dao.CombinedM3uProfileDao
+import com.streamvault.data.local.dao.CombinedM3uProfileMemberDao
+import com.streamvault.data.local.entity.CombinedM3uProfileEntity
+import com.streamvault.data.local.entity.CombinedM3uProfileMemberWithProvider
+import com.streamvault.data.preferences.PreferencesRepository
+import com.streamvault.domain.model.Category
+import com.streamvault.domain.model.CombinedCategoryIdentity
+import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.repository.ChannelRepository
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.runTest
+import org.junit.Test
+import org.mockito.kotlin.mock
+import org.mockito.kotlin.whenever
+
+/** Combined Live categories are merged by name or listed per provider, depending on the profile option. */
+class CombinedCategoryModesTest {
+    private val profileDao: CombinedM3uProfileDao = mock()
+    private val memberDao: CombinedM3uProfileMemberDao = mock()
+    private val channelRepository: ChannelRepository = mock()
+    private val preferencesRepository: PreferencesRepository = mock()
+
+    private val repository = CombinedM3uRepositoryImpl(
+        profileDao = profileDao,
+        memberDao = memberDao,
+        channelRepository = channelRepository,
+        preferencesRepository = preferencesRepository,
+        providerRepository = mock(),
+        liveChannelOrders = mock(),
+        settings = mock(),
+        liveUsage = mock(),
+        transactionRunner = object : DatabaseTransactionRunner {
+            override suspend fun <T> inTransaction(block: suspend () -> T): T = block()
+        }
+    )
+
+    private fun arrange(mergeLiveCategories: Boolean) {
+        whenever(profileDao.getAll()).thenReturn(
+            flowOf(listOf(CombinedM3uProfileEntity(id = 7L, name = "Mix", mergeLiveCategories = mergeLiveCategories)))
+        )
+        // Provider 2 "B" has the higher priority (0); provider 1 "A" has priority 1.
+        whenever(memberDao.getForProfile(7L)).thenReturn(
+            flowOf(
+                listOf(
+                    CombinedM3uProfileMemberWithProvider(1L, 7L, providerId = 1L, priority = 1, enabled = true, providerName = "A"),
+                    CombinedM3uProfileMemberWithProvider(2L, 7L, providerId = 2L, priority = 0, enabled = true, providerName = "B")
+                )
+            )
+        )
+        whenever(channelRepository.getCategories(1L)).thenReturn(
+            flowOf(
+                listOf(
+                    Category(id = ChannelRepository.ALL_CHANNELS_ID, name = "All Channels"),
+                    Category(id = 10L, name = "Sports"),
+                    Category(id = 11L, name = "News"),
+                    Category(id = 12L, name = "Hidden")
+                )
+            )
+        )
+        whenever(channelRepository.getCategories(2L)).thenReturn(
+            flowOf(listOf(Category(id = 20L, name = "Zoo"), Category(id = 21L, name = "Sports")))
+        )
+        whenever(preferencesRepository.getHiddenCategoryIds(1L, ContentType.LIVE)).thenReturn(flowOf(setOf(12L)))
+        whenever(preferencesRepository.getHiddenCategoryIds(2L, ContentType.LIVE)).thenReturn(flowOf(emptySet()))
+    }
+
+    @Test
+    fun notMerged_listsEachMemberCategoryOnceWithProviderPrefix() = runTest {
+        arrange(mergeLiveCategories = false)
+
+        val categories = repository.getCombinedCategories(7L).first()
+
+        // Member priority first (B before A), then each member's own category order.
+        assertThat(categories.map { it.category.name })
+            .containsExactly("B \u203A Zoo", "B \u203A Sports", "A \u203A Sports", "A \u203A News").inOrder()
+        assertThat(categories.all { it.bindings.size == 1 }).isTrue()
+        assertThat(categories.map { it.bindings.single().providerId to it.bindings.single().categoryId })
+            .containsExactly(2L to 20L, 2L to 21L, 1L to 10L, 1L to 11L).inOrder()
+        categories.forEach {
+            assertThat(it.category.id).isEqualTo(CombinedCategoryIdentity.idForName(it.category.name))
+        }
+        assertThat(categories.map { it.category.id }.toSet()).hasSize(4)
+    }
+
+    @Test
+    fun merged_groupsSameNamedCategoriesAcrossMembers() = runTest {
+        arrange(mergeLiveCategories = true)
+
+        val categories = repository.getCombinedCategories(7L).first()
+
+        val sports = categories.single { it.category.name == "Sports" }
+        assertThat(sports.bindings.map { it.providerId }).containsExactly(2L, 1L)
+        assertThat(categories.map { it.category.name }).doesNotContain("A \u203A Sports")
+        assertThat(categories).hasSize(3)
+    }
+}

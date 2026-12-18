@@ -40,7 +40,6 @@
     <string name="home_locked_short">VERROUILLÉ</string>
     <string name="home_reorder_channels">Réorganiser les chaînes</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d emplacements</string>
-    <string name="live_preview_loading">Chargement de l’aperçu…</string>
     <string name="live_preview_no_epg">Aucune information sur les horaires</string>
     <string name="live_preview_open_hint">Appuyez à nouveau sur OK pour ouvrir cette chaîne</string>
     <string name="live_preview_placeholder_subtitle">En mode Pro, le premier clic prévisualise le flux et le second ouvre la lecture complète.</string>
@@ -238,6 +237,7 @@
     <string name="epg_view_scheduled_only_off">Toutes les chaînes chargées</string>
     <string name="epg_view_scheduled_only_on">Programmé uniquement</string>
     <string name="epg_watch_archive">Jouer au rattrapage</string>
+    <string name="epg_archive_rejected">Le replay n\'est plus disponible pour cette émission.</string>
     <string name="epg_watch_live">Regarder en direct</string>
     <string name="guide_shell_subtitle">Filtres de guidage, densité de planification et détails ciblés du programme dans une seule surface accessible à distance.</string>
     <string name="nav_epg">Guider</string>
@@ -368,9 +368,10 @@
     <string name="live_parental_pin_locked_out">Trop de codes PIN incorrects. Réessayez dans %1$d min.</string>
     <string name="epg_updated_just_now">Mis à jour à l’instant</string>
     <string name="epg_updated_minutes_ago">il y a %1$d min</string>
-    <string name="epg_source_combined_m3u">M3U combinée</string>
+    <string name="epg_source_combined_m3u">Source combinée</string>
     <string name="epg_source_m3u_playlist">Playlist M3U</string>
-    <string name="epg_archive_summary_combined">Les données du guide sont fusionnées à partir des sources EPG propres à chaque playlist membre.</string>
+    <string name="live_source_playlist">Playlist</string>
+    <string name="epg_archive_summary_combined">Les données du guide sont fusionnées à partir des sources EPG propres à chaque fournisseur membre.</string>
     <string name="epg_archive_summary_xtream">Le replay Xtream dépend de chaînes compatibles avec l’archive et d’identifiants de flux de replay valides fournis par le fournisseur.</string>
     <string name="epg_archive_summary_m3u_limited">Le replay M3U est limité : l’archive dépend des modèles du fournisseur et la couverture du guide est plus faible sans XMLTV.</string>
     <string name="epg_archive_summary_m3u">Le replay M3U dépend du modèle de rattrapage du fournisseur et de données de guide correspondantes.</string>
@@ -424,4 +425,23 @@
     <string name="live_sports_session_stage">Étape %1$d</string>
     <string name="live_sports_session_group_stage">Phase de groupes</string>
     <string name="live_epg_playlist_source_name">Guide de la playlist %1$d</string>
+    <string name="epg_recording_conflict_notice">L\'enregistrement est en conflit avec un enregistrement existant</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d résultat</item>
+        <item quantity="other">%d résultats</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d chaîne</item>
+        <item quantity="other">%d chaînes</item>
+    </plurals>
+    <string name="live_phone_all_categories">Toutes les catégories</string>
+    <string name="live_phone_pinned">Épinglé</string>
+    <string name="live_phone_sources_title">Source</string>
+    <string name="live_phone_multi_view">Multivue</string>
+    <string name="live_phone_move_up">Monter %1$s</string>
+    <string name="live_phone_move_down">Descendre %1$s</string>
+    <string name="live_phone_item_options">Options pour %1$s</string>
+    <string name="epg_phone_schedule_for_channel">Programme de %1$s</string>
+    <string name="live_order_editor_hint_phone">Touchez une ligne, puis déplacez-la avec les flèches. Enregistrez l’ordre lorsque vous avez terminé.</string>
+    <string name="live_source_single_stream">Flux unique</string>
 </resources>

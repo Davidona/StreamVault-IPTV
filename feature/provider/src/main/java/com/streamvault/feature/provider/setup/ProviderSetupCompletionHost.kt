@@ -27,6 +27,7 @@ internal fun ProviderSetupCompletionLayer(
     cleanupImportedFiles: suspend (java.io.File, Set<String>, Int) -> Unit = ::cleanupOldImportedM3uFilesAsync
 ) {
     val context = LocalContext.current
+    val savedSyncPendingMessage = stringResource(R.string.setup_provider_saved_resume)
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(uiState.onboardingCompletion, uiState.completionWarning, uiState.pendingCombinedAttachProfileId) {
         if (
@@ -34,22 +35,18 @@ internal fun ProviderSetupCompletionLayer(
             uiState.pendingCombinedAttachProfileId == null
         ) {
             if (uiState.completionWarning != null) {
-                Toast.makeText(
-                    context,
-                    context.getString(R.string.setup_provider_saved_resume),
-                    Toast.LENGTH_LONG
-                ).show()
+                Toast.makeText(context, savedSyncPendingMessage, Toast.LENGTH_LONG).show()
             }
             val previousLocal = uiState.m3uUrl.takeIf { it.startsWith("file://") }
             val selectedLocal = selectedM3uUrl.takeIf { it.startsWith("file://") }
             // Saved providers not loaded yet (null): skip cleanup rather than delete referenced files.
             if (knownLocalM3uUrls != null) {
-                val protectedUris = buildSet {
-                    knownLocalM3uUrls.forEach { knownUri ->
-                        if (knownUri != previousLocal || previousLocal == selectedLocal) add(knownUri)
-                    }
-                    selectedLocal?.let(::add)
-                }
+                val protectedUris = protectedLocalM3uUris(
+                    knownLocalM3uUrls = knownLocalM3uUrls,
+                    previousLocal = previousLocal,
+                    selectedLocal = selectedLocal,
+                    committed = uiState.onboardingCompletion == ProviderSetupViewModel.OnboardingCompletion.READY
+                )
                 cleanupImportedFiles(filesDir, protectedUris, 20)
             }
             lifecycle.awaitResumedForProviderSetup()

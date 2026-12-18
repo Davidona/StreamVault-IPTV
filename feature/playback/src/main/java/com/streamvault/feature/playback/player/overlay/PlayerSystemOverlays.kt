@@ -8,7 +8,6 @@ import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,11 +17,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -59,12 +58,15 @@ import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import com.streamvault.feature.playback.R
 import com.streamvault.core.ui.design.AppColors
-import com.streamvault.core.ui.design.requestFocusSafely
+import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.BrowseShapes
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.browsePrimaryButtonColors
 import com.streamvault.core.ui.design.focusRingButtonBorder
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.design.secondaryButtonColors
+import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.feature.playback.player.PlayerNoticeAction
 import com.streamvault.feature.playback.player.PlayerNoticeState
 import com.streamvault.feature.playback.player.PlayerAudioVideoOffsetUiState
@@ -91,6 +93,12 @@ import com.streamvault.player.PLAYER_TRACK_AUTO_ID
 import com.streamvault.player.TrackType
 import com.streamvault.feature.playback.player.StremioPlayerSubtitleOption
 import com.streamvault.feature.playback.player.StremioSubtitlePickerState
+import com.streamvault.feature.playback.player.phone.LocalPlayerPhoneState
+import com.streamvault.feature.playback.player.phone.NextEpisodeCountdownOverlayPhone
+import com.streamvault.feature.playback.player.phone.PlayerClosePlaybackConfirmationPhone
+import com.streamvault.feature.playback.player.phone.PlayerErrorOverlayPhone
+import com.streamvault.feature.playback.player.phone.PlayerNoticeBannerPhone
+import com.streamvault.feature.playback.player.phone.PlayerResumePromptPhone
 import com.streamvault.player.AUDIO_VIDEO_OFFSET_MAX_MS
 import com.streamvault.player.AUDIO_VIDEO_OFFSET_MIN_MS
 import com.streamvault.player.SUBTITLE_OFFSET_MAX_MS
@@ -108,52 +116,51 @@ fun PlayerNoticeBanner(
     onAction: (PlayerNoticeAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    if (notice == null) return
-
-    val (containerColor, focusedContainerColor) = when {
-        notice.isRetryNotice || notice.recoveryType == PlayerRecoveryType.NETWORK || notice.recoveryType == PlayerRecoveryType.CATCH_UP ->
-            Color(0xCC17314E) to Color(0xFF214C78)
-        notice.recoveryType == PlayerRecoveryType.SOURCE ||
-            notice.recoveryType == PlayerRecoveryType.BUFFER_TIMEOUT ||
-            notice.recoveryType == PlayerRecoveryType.DECODER ->
-            Color(0xCC4A3314) to Color(0xFF6D4A19)
-        notice.recoveryType == PlayerRecoveryType.DRM ->
-            Color(0xCC5B1F1F) to Color(0xFFE45757)
-        else -> SurfaceElevated.copy(alpha = 0.96f) to SurfaceHighlight
+    if (LocalPlayerPhoneState.current != null) {
+        PlayerNoticeBannerPhone(notice, onDismiss, onAction, modifier)
+        return
     }
+    if (notice == null) return
+    val spacing = LocalAppSpacing.current
 
     Box(
         modifier = modifier,
         contentAlignment = Alignment.TopCenter
     ) {
+        // Opaque themed panel limited to the text region, so the notice never sits directly on video.
         Column(
             modifier = Modifier
                 .widthIn(max = 760.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(containerColor)
-                .padding(horizontal = 18.dp, vertical = 12.dp)
+                .clip(BrowseShapes.Control)
+                .background(AppColors.Surface)
+                .padding(horizontal = spacing.lg, vertical = spacing.sm)
+                .focusGroup()
         ) {
             Text(
                 text = notice.message,
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.White
+                color = AppColors.TextPrimary,
+                maxLines = 4,
+                overflow = TextOverflow.Ellipsis
             )
             if (notice.actions.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Spacer(modifier = Modifier.height(spacing.sm))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     notice.actions.forEach { action ->
-                        TvClickableSurface(
+                        TvButton(
                             onClick = { onAction(action) },
-                            shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(8.dp)),
-                            colors = ClickableSurfaceDefaults.colors(
-                                containerColor = Color.White.copy(alpha = 0.12f),
-                                focusedContainerColor = focusedContainerColor
-                            )
+                            shape = ButtonDefaults.shape(BrowseShapes.Control),
+                            colors = secondaryButtonColors(),
+                            border = focusRingButtonBorder(BrowseShapes.Control),
+                            scale = ButtonDefaults.scale(focusedScale = 1.035f)
                         ) {
                             Text(
                                 text = playerNoticeActionLabel(action),
-                                color = Color.White,
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -173,6 +180,10 @@ fun PlayerErrorOverlay(
     onBack: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
+    if (LocalPlayerPhoneState.current != null) {
+        PlayerErrorOverlayPhone(playerError, contentType, hasAlternateStream, hasLastChannel, onAction, onBack, modifier)
+        return
+    }
     val fallbackMessage = when (playerError) {
         is PlayerError.NetworkError -> stringResource(R.string.player_error_network)
         is PlayerError.SourceError -> stringResource(R.string.player_error_source)
@@ -335,7 +346,7 @@ fun PlayerTrackSelectionDialog(
 ) {
     if (trackType == null) return
 
-    val firstItemFocusRequester = remember(trackType) { FocusRequester() }
+    val activeItemFocusRequester = remember(trackType) { FocusRequester() }
 
     val tracks = when (trackType) {
         TrackType.AUDIO -> audioTracks
@@ -349,15 +360,34 @@ fun PlayerTrackSelectionDialog(
         TrackType.TEXT -> stringResource(R.string.player_track_subs)
     }
 
-    LaunchedEffect(trackType, tracks.firstOrNull()?.id, isCastConnected) {
+    // Opens on the active option: the selected track, else Off or live translation for subtitles, else the first.
+    val subtitlesOffSelected = trackType == TrackType.TEXT && tracks.none { it.isSelected } && !liveTranslationActive
+    val translationFocused = trackType == TrackType.TEXT && liveTranslationAvailable && liveTranslationActive
+    val selectedTrackIndex = tracks.indexOfFirst {
+        it.isSelected && !(trackType == TrackType.TEXT && liveTranslationActive)
+    }
+    val initialTrackIndex = if (selectedTrackIndex >= 0) selectedTrackIndex else 0
+    val trackListState = rememberLazyListState()
+
+    LaunchedEffect(trackType, tracks.firstOrNull()?.id, isCastConnected, selectedTrackIndex, translationFocused) {
         if (trackType == TrackType.VIDEO && isCastConnected) return@LaunchedEffect
-        firstItemFocusRequester.requestFocusSafely(
+        // The active row must be composed before it can take focus; the subtitle list starts with an Off row.
+        val offRows = if (trackType == TrackType.TEXT) 1 else 0
+        val activeRow = when {
+            translationFocused -> offRows + tracks.size
+            subtitlesOffSelected -> 0
+            else -> offRows + initialTrackIndex
+        }
+        trackListState.scrollToItem(activeRow)
+        activeItemFocusRequester.requestFocusSafely(
             tag = "PlayerTrackSelectionDialog",
-            target = "First track option"
+            target = "Active track option"
         )
     }
 
     Dialog(
+        // The dialog draws its own full-screen scrim; the window dim would stack on it.
+        dimAmount = 0f,
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
@@ -403,7 +433,7 @@ fun PlayerTrackSelectionDialog(
                     )
                 }
 
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FocusSafeLazyColumn(state = trackListState, fadeBackdropAt = rememberPlayerFadeBackdrop(SurfaceElevated), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (trackType == TrackType.TEXT) {
                         item {
                             TrackSelectionItem(
@@ -413,7 +443,7 @@ fun PlayerTrackSelectionDialog(
                                     onSelectSubtitle(null)
                                     onDismiss()
                                 },
-                                modifier = Modifier.focusRequester(firstItemFocusRequester)
+                                modifier = if (subtitlesOffSelected) Modifier.focusRequester(activeItemFocusRequester) else Modifier
                             )
                         }
                     }
@@ -427,7 +457,7 @@ fun PlayerTrackSelectionDialog(
                             )
                         }
                     } else {
-                        items(tracks, key = { it.id }) { track ->
+                        itemsIndexed(tracks, key = { _, track -> track.id }) { index, track ->
                             TrackSelectionItem(
                                 name = if (track.id == PLAYER_TRACK_AUTO_ID) {
                                     stringResource(R.string.player_quality_mode_auto)
@@ -449,8 +479,8 @@ fun PlayerTrackSelectionDialog(
                                         videoSelectionRejected = trackType == TrackType.VIDEO
                                     }
                                 },
-                                modifier = if (trackType != TrackType.TEXT && track == tracks.firstOrNull()) {
-                                    Modifier.focusRequester(firstItemFocusRequester)
+                                modifier = if (!subtitlesOffSelected && !translationFocused && index == initialTrackIndex) {
+                                    Modifier.focusRequester(activeItemFocusRequester)
                                 } else {
                                     Modifier
                                 }
@@ -466,7 +496,8 @@ fun PlayerTrackSelectionDialog(
                                 onClick = {
                                     onSelectLiveTranslation()
                                     onDismiss()
-                                }
+                                },
+                                modifier = if (translationFocused) Modifier.focusRequester(activeItemFocusRequester) else Modifier
                             )
                         }
                     }
@@ -760,6 +791,8 @@ fun ChannelVariantSelectionDialog(
     }
 
     Dialog(
+        // The dialog draws its own full-screen scrim; the window dim would stack on it.
+        dimAmount = 0f,
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
@@ -807,7 +840,7 @@ fun ChannelVariantSelectionDialog(
                     ?.rawChannelId
                     ?: channel.variants.firstOrNull()?.rawChannelId
 
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FocusSafeLazyColumn(fadeBackdropAt = rememberPlayerFadeBackdrop(SurfaceElevated), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     itemsIndexed(variants, key = { _, variant -> variant.rawChannelId }) { index, variant ->
                         TrackSelectionItem(
                             name = buildVariantSelectionLabel(variant),
@@ -855,6 +888,8 @@ fun StreamFormatSelectionDialog(
     }
 
     Dialog(
+        // The dialog draws its own full-screen scrim; the window dim would stack on it.
+        dimAmount = 0f,
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
@@ -897,7 +932,7 @@ fun StreamFormatSelectionDialog(
                     modifier = Modifier.padding(top = 6.dp, bottom = 16.dp)
                 )
 
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FocusSafeLazyColumn(fadeBackdropAt = rememberPlayerFadeBackdrop(SurfaceElevated), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     itemsIndexed(formatOptions, key = { _, option -> option.url!! }) { index, option ->
                         TrackSelectionItem(
                             name = option.label,
@@ -928,17 +963,21 @@ fun PlayerSpeedSelectionDialog(
 ) {
     if (!visible) return
 
-    val firstItemFocusRequester = remember { FocusRequester() }
+    val activeItemFocusRequester = remember { FocusRequester() }
     val speedOptions = remember { PlayerViewModel.PLAYBACK_SPEED_OPTIONS }
+    // Opens on the current speed, else the first.
+    val initialSpeed = speedOptions.firstOrNull { it == selectedSpeed } ?: speedOptions.first()
 
     LaunchedEffect(visible) {
-        firstItemFocusRequester.requestFocusSafely(
+        activeItemFocusRequester.requestFocusSafely(
             tag = "PlayerSpeedSelectionDialog",
-            target = "First speed option"
+            target = "Current speed option"
         )
     }
 
     Dialog(
+        // The dialog draws its own full-screen scrim; the window dim would stack on it.
+        dimAmount = 0f,
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
@@ -976,7 +1015,7 @@ fun PlayerSpeedSelectionDialog(
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
 
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FocusSafeLazyColumn(fadeBackdropAt = rememberPlayerFadeBackdrop(SurfaceElevated), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(speedOptions, key = { it }) { speed ->
                         TrackSelectionItem(
                             name = formatPlaybackSpeedLabel(speed),
@@ -985,8 +1024,8 @@ fun PlayerSpeedSelectionDialog(
                                 onSelectSpeed(speed)
                                 onDismiss()
                             },
-                            modifier = if (speed == speedOptions.first()) {
-                                Modifier.focusRequester(firstItemFocusRequester)
+                            modifier = if (speed == initialSpeed) {
+                                Modifier.focusRequester(activeItemFocusRequester)
                             } else {
                                 Modifier
                             }
@@ -1008,17 +1047,21 @@ fun PlayerSleepTimerDialog(
 ) {
     if (!visible) return
 
-    val firstItemFocusRequester = remember { FocusRequester() }
+    val activeItemFocusRequester = remember { FocusRequester() }
     val options = remember { PlayerViewModel.PLAYBACK_TIMER_PRESETS_MINUTES.sorted() }
+    // Opens on the current preset, else the first.
+    val initialMinutes = options.firstOrNull { it == selectedMinutes } ?: options.first()
 
     LaunchedEffect(visible) {
-        firstItemFocusRequester.requestFocusSafely(
+        activeItemFocusRequester.requestFocusSafely(
             tag = "PlayerSleepTimerDialog",
-            target = "First timer option"
+            target = "Current timer option"
         )
     }
 
     Dialog(
+        // The dialog draws its own full-screen scrim; the window dim would stack on it.
+        dimAmount = 0f,
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
@@ -1056,14 +1099,14 @@ fun PlayerSleepTimerDialog(
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
 
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FocusSafeLazyColumn(fadeBackdropAt = rememberPlayerFadeBackdrop(SurfaceElevated), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(options, key = { it }) { minutes ->
                         TrackSelectionItem(
                             name = formatTimerPresetLabel(minutes),
                             isSelected = minutes == selectedMinutes,
                             onClick = { onSelectMinutes(minutes) },
-                            modifier = if (minutes == options.first()) {
-                                Modifier.focusRequester(firstItemFocusRequester)
+                            modifier = if (minutes == initialMinutes) {
+                                Modifier.focusRequester(activeItemFocusRequester)
                             } else {
                                 Modifier
                             }
@@ -1155,6 +1198,8 @@ fun PlayerAudioVideoOffsetDialog(
     }
 
     Dialog(
+        // The dialog draws its own full-screen scrim; the window dim would stack on it.
+        dimAmount = 0f,
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
@@ -1197,7 +1242,7 @@ fun PlayerAudioVideoOffsetDialog(
                     modifier = Modifier.padding(top = 6.dp, bottom = 16.dp)
                 )
 
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FocusSafeLazyColumn(fadeBackdropAt = rememberPlayerFadeBackdrop(SurfaceElevated), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     item {
                         TrackSelectionItem(
                             name = stringResource(R.string.player_av_sync_minus_50),
@@ -1281,6 +1326,8 @@ fun PlayerSubtitleOffsetDialog(
     }
 
     Dialog(
+        // The dialog draws its own full-screen scrim; the window dim would stack on it.
+        dimAmount = 0f,
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
@@ -1329,7 +1376,7 @@ fun PlayerSubtitleOffsetDialog(
                     modifier = Modifier.padding(top = 12.dp, bottom = 16.dp)
                 )
 
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FocusSafeLazyColumn(fadeBackdropAt = rememberPlayerFadeBackdrop(SurfaceElevated), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     item {
                         TrackSelectionItem(
                             name = stringResource(R.string.player_subtitle_delay_earlier, SUBTITLE_OFFSET_STEP_MS),
@@ -1460,12 +1507,42 @@ private fun TrackSelectionItem(
     }
 }
 
+private val resumePromptButtonShape = RoundedCornerShape(8.dp)
+
+/**
+ * One filled Brand primary. The label ink is derived from the brand fill (BrowseColors.OnPrimary): the
+ * raw palette onPrimary is only 2.4:1 on classic_blue. Focus keeps the fill; the ring and scale carry it.
+ */
+@Composable
+private fun resumePromptPrimaryColors() = ClickableSurfaceDefaults.colors(
+    containerColor = AppColors.Brand,
+    contentColor = BrowseColors.OnPrimary,
+    focusedContainerColor = AppColors.Brand,
+    focusedContentColor = BrowseColors.OnPrimary,
+    pressedContainerColor = AppColors.Brand,
+    pressedContentColor = BrowseColors.OnPrimary,
+)
+
+@Composable
+private fun resumePromptSecondaryColors() = ClickableSurfaceDefaults.colors(
+    containerColor = BrowseColors.ControlContainer,
+    contentColor = AppColors.TextPrimary,
+    focusedContainerColor = BrowseColors.ControlContainer,
+    focusedContentColor = AppColors.TextPrimary,
+    pressedContainerColor = BrowseColors.ControlContainer,
+    pressedContentColor = AppColors.TextPrimary,
+)
+
 @Composable
 fun PlayerResumePrompt(
     title: String,
     onStartOver: () -> Unit,
     onResume: () -> Unit
 ) {
+    if (LocalPlayerPhoneState.current != null) {
+        PlayerResumePromptPhone(title, onStartOver, onResume)
+        return
+    }
     val startOverFocusRequester = remember(title) { FocusRequester() }
     val resumeFocusRequester = remember(title) { FocusRequester() }
 
@@ -1485,7 +1562,7 @@ fun PlayerResumePrompt(
         Column(
             modifier = Modifier
                 .widthIn(max = 500.dp)
-                .background(SurfaceElevated, RoundedCornerShape(12.dp))
+                .background(AppColors.CanvasElevated, RoundedCornerShape(12.dp))
                 .focusGroup()
                 .onPreviewKeyEvent { event ->
                     if (event.nativeKeyEvent.action != KeyEvent.ACTION_DOWN) return@onPreviewKeyEvent false
@@ -1501,24 +1578,23 @@ fun PlayerResumePrompt(
             Text(
                 text = stringResource(R.string.player_resume_title),
                 style = MaterialTheme.typography.headlineMedium,
-                color = Color.White
+                color = AppColors.TextPrimary
             )
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = stringResource(R.string.player_resume_desc, title),
                 style = MaterialTheme.typography.bodyLarge,
-                color = TextSecondary,
+                color = AppColors.TextSecondary,
                 textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(32.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 TvClickableSurface(
                     onClick = onStartOver,
-                    shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(8.dp)),
-                    colors = ClickableSurfaceDefaults.colors(
-                        containerColor = SurfaceElevated,
-                        focusedContainerColor = SurfaceHighlight
-                    ),
+                    shape = ClickableSurfaceDefaults.shape(resumePromptButtonShape),
+                    colors = resumePromptSecondaryColors(),
+                    border = selectableFocusBorder(resumePromptButtonShape),
+                    scale = ClickableSurfaceDefaults.scale(focusedScale = 1.035f),
                     modifier = Modifier
                         .weight(1f)
                         .focusRequester(startOverFocusRequester)
@@ -1532,17 +1608,16 @@ fun PlayerResumePrompt(
                             .padding(vertical = 12.dp)
                             .fillMaxWidth(),
                         textAlign = TextAlign.Center,
-                        color = Color.White
+                        color = AppColors.TextPrimary
                     )
                 }
 
                 TvClickableSurface(
                     onClick = onResume,
-                    shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(8.dp)),
-                    colors = ClickableSurfaceDefaults.colors(
-                        containerColor = Primary,
-                        focusedContainerColor = PrimaryLight
-                    ),
+                    shape = ClickableSurfaceDefaults.shape(resumePromptButtonShape),
+                    colors = resumePromptPrimaryColors(),
+                    border = selectableFocusBorder(resumePromptButtonShape),
+                    scale = ClickableSurfaceDefaults.scale(focusedScale = 1.035f),
                     modifier = Modifier
                         .weight(1f)
                         .focusRequester(resumeFocusRequester)
@@ -1556,7 +1631,7 @@ fun PlayerResumePrompt(
                             .padding(vertical = 12.dp)
                             .fillMaxWidth(),
                         textAlign = TextAlign.Center,
-                        color = Color.White,
+                        color = BrowseColors.OnPrimary,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -1570,6 +1645,10 @@ fun PlayerClosePlaybackConfirmation(
     onConfirm: () -> Unit,
     onCancel: () -> Unit
 ) {
+    if (LocalPlayerPhoneState.current != null) {
+        PlayerClosePlaybackConfirmationPhone(onConfirm, onCancel)
+        return
+    }
     val confirmFocusRequester = remember { FocusRequester() }
     val cancelFocusRequester = remember { FocusRequester() }
 
@@ -1670,12 +1749,13 @@ fun PlayerClosePlaybackConfirmation(
 }
 
 @Composable
-private fun playerNoticeActionLabel(action: PlayerNoticeAction): String =
+internal fun playerNoticeActionLabel(action: PlayerNoticeAction): String =
     when (action) {
         PlayerNoticeAction.RETRY -> stringResource(R.string.player_retry)
         PlayerNoticeAction.LAST_CHANNEL -> stringResource(R.string.player_last_channel_action)
         PlayerNoticeAction.ALTERNATE_STREAM -> stringResource(R.string.player_try_alternate_stream)
         PlayerNoticeAction.OPEN_GUIDE -> stringResource(R.string.player_open_guide_action)
+        PlayerNoticeAction.ALLOW_EXACT_ALARMS -> stringResource(R.string.player_allow_exact_alarms_action)
     }
 
 @Composable
@@ -1687,7 +1767,14 @@ fun NextEpisodeCountdownOverlay(
     onCancel: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    if (LocalPlayerPhoneState.current != null) {
+        NextEpisodeCountdownOverlayPhone(nextEpisode, secondsRemaining, totalSeconds, onPlayNow, onCancel, modifier)
+        return
+    }
     val playNowFocusRequester = remember { FocusRequester() }
+    val cancelFocusRequester = remember { FocusRequester() }
+    val trackColor = BrowseColors.ControlContainer
+    val progressColor = AppColors.Brand
 
     LaunchedEffect(Unit) {
         playNowFocusRequester.requestFocusSafely(
@@ -1706,7 +1793,8 @@ fun NextEpisodeCountdownOverlay(
     Box(
         modifier = modifier
             .widthIn(max = 360.dp)
-            .background(Color.Black.copy(alpha = 0.90f), RoundedCornerShape(16.dp))
+            .background(AppColors.CanvasElevated, RoundedCornerShape(16.dp))
+            .focusGroup()
             .padding(20.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -1714,7 +1802,7 @@ fun NextEpisodeCountdownOverlay(
             Text(
                 text = stringResource(R.string.player_up_next),
                 style = MaterialTheme.typography.labelMedium,
-                color = Primary,
+                color = AppColors.TextSecondary,
                 fontWeight = FontWeight.Bold
             )
 
@@ -1727,14 +1815,14 @@ fun NextEpisodeCountdownOverlay(
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.size(60.dp)) {
                     Canvas(modifier = Modifier.fillMaxSize()) {
                         drawArc(
-                            color = Color.White.copy(alpha = 0.12f),
+                            color = trackColor,
                             startAngle = -90f,
                             sweepAngle = 360f,
                             useCenter = false,
                             style = Stroke(width = 4.dp.toPx())
                         )
                         drawArc(
-                            color = Primary,
+                            color = progressColor,
                             startAngle = -90f,
                             sweepAngle = animatedSweep,
                             useCenter = false,
@@ -1744,7 +1832,7 @@ fun NextEpisodeCountdownOverlay(
                     Text(
                         text = secondsRemaining.toString(),
                         style = MaterialTheme.typography.titleLarge,
-                        color = Color.White,
+                        color = AppColors.TextPrimary,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -1758,7 +1846,7 @@ fun NextEpisodeCountdownOverlay(
                     Text(
                         text = episodeLabel,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White,
+                        color = AppColors.TextPrimary,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
@@ -1766,7 +1854,7 @@ fun NextEpisodeCountdownOverlay(
                     Text(
                         text = stringResource(R.string.player_auto_play_countdown, secondsRemaining),
                         style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary
+                        color = AppColors.TextSecondary
                     )
                 }
 
@@ -1788,18 +1876,18 @@ fun NextEpisodeCountdownOverlay(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TvClickableSurface(
                     onClick = onPlayNow,
-                    shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(8.dp)),
-                    colors = ClickableSurfaceDefaults.colors(
-                        containerColor = Primary,
-                        focusedContainerColor = PrimaryLight
-                    ),
+                    shape = ClickableSurfaceDefaults.shape(resumePromptButtonShape),
+                    colors = resumePromptPrimaryColors(),
+                    border = selectableFocusBorder(resumePromptButtonShape),
+                    scale = ClickableSurfaceDefaults.scale(focusedScale = 1.035f),
                     modifier = Modifier
                         .weight(1f)
                         .focusRequester(playNowFocusRequester)
+                        .focusProperties { right = cancelFocusRequester }
                 ) {
                     Text(
                         text = stringResource(R.string.player_auto_play_play_now),
-                        color = Color.White,
+                        color = BrowseColors.OnPrimary,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier
                             .padding(vertical = 10.dp)
@@ -1809,16 +1897,18 @@ fun NextEpisodeCountdownOverlay(
                 }
                 TvClickableSurface(
                     onClick = onCancel,
-                    shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(8.dp)),
-                    colors = ClickableSurfaceDefaults.colors(
-                        containerColor = SurfaceElevated,
-                        focusedContainerColor = SurfaceHighlight
-                    ),
-                    modifier = Modifier.weight(1f)
+                    shape = ClickableSurfaceDefaults.shape(resumePromptButtonShape),
+                    colors = resumePromptSecondaryColors(),
+                    border = selectableFocusBorder(resumePromptButtonShape),
+                    scale = ClickableSurfaceDefaults.scale(focusedScale = 1.035f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .focusRequester(cancelFocusRequester)
+                        .focusProperties { left = playNowFocusRequester }
                 ) {
                     Text(
                         text = stringResource(R.string.player_auto_play_cancel),
-                        color = Color.White,
+                        color = AppColors.TextPrimary,
                         modifier = Modifier
                             .padding(vertical = 10.dp)
                             .fillMaxWidth(),

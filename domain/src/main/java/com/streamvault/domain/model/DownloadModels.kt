@@ -54,7 +54,9 @@ data class DownloadItem(
     val seriesId: Long? = null,
     val seasonNumber: Int? = null,
     val episodeNumber: Int? = null,
-    val sourceType: DownloadSourceType = DownloadSourceType.PROVIDER
+    val sourceType: DownloadSourceType = DownloadSourceType.PROVIDER,
+    /** Name of the series an episode belongs to; the Downloads screen groups episodes by it. */
+    val seriesName: String? = null
 ) {
     init {
         require(id.isNotBlank()) { "id must not be blank" }
@@ -80,7 +82,8 @@ data class DownloadRequest(
     val seasonNumber: Int? = null,
     val episodeNumber: Int? = null,
     val sourceType: DownloadSourceType = DownloadSourceType.PROVIDER,
-    val requestHeaders: Map<String, String> = emptyMap()
+    val requestHeaders: Map<String, String> = emptyMap(),
+    val seriesName: String? = null
 )
 
 /**

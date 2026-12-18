@@ -1,5 +1,6 @@
 package com.streamvault.data.repository
 
+import com.streamvault.data.util.rethrowIfCancellation
 import com.streamvault.data.local.DatabaseTransactionRunner
 import com.streamvault.data.local.dao.FavoriteDao
 import com.streamvault.data.local.dao.VirtualGroupDao
@@ -107,6 +108,7 @@ class FavoriteRepositoryImpl @Inject constructor(
         }
         Result.success(Unit)
     } catch (e: Exception) {
+        e.rethrowIfCancellation()
         Result.error("Failed to add favorite: ${e.message}", e)
     }
 
@@ -114,6 +116,7 @@ class FavoriteRepositoryImpl @Inject constructor(
         favoriteDao.delete(providerId, contentId, contentType.name, groupId)
         Result.success(Unit)
     } catch (e: Exception) {
+        e.rethrowIfCancellation()
         Result.error("Failed to remove favorite: ${e.message}", e)
     }
 
@@ -142,6 +145,7 @@ class FavoriteRepositoryImpl @Inject constructor(
         }
         Result.success(Unit)
     } catch (e: Exception) {
+        e.rethrowIfCancellation()
         Result.error("Failed to move favorite: ${e.message}", e)
         }
     }
@@ -180,6 +184,7 @@ class FavoriteRepositoryImpl @Inject constructor(
         }
         Result.success(Unit)
     } catch (e: Exception) {
+        e.rethrowIfCancellation()
         Result.error("Failed to merge groups: ${e.message}", e)
     }
 
@@ -191,6 +196,7 @@ class FavoriteRepositoryImpl @Inject constructor(
         }
         Result.success(Unit)
     } catch (e: Exception) {
+        e.rethrowIfCancellation()
         Result.error("Failed to reorder favorites: ${e.message}", e)
     }
 
@@ -248,6 +254,7 @@ class FavoriteRepositoryImpl @Inject constructor(
             )
         )
     } catch (e: Exception) {
+        e.rethrowIfCancellation()
         Result.error("Failed to create group: ${e.message}", e)
     }
 
@@ -270,6 +277,7 @@ class FavoriteRepositoryImpl @Inject constructor(
         }
         Result.success(Unit)
     } catch (e: Exception) {
+        e.rethrowIfCancellation()
         Result.error("Failed to delete group: ${e.message}", e)
     }
 
@@ -277,6 +285,7 @@ class FavoriteRepositoryImpl @Inject constructor(
         virtualGroupDao.rename(groupId, newName)
         Result.success(Unit)
     } catch (e: Exception) {
+        e.rethrowIfCancellation()
         Result.error("Failed to rename group: ${e.message}", e)
     }
 

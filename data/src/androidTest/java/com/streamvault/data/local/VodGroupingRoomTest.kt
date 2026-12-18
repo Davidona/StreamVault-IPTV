@@ -19,6 +19,7 @@ import com.streamvault.data.util.VodPresentationSettings
 import com.streamvault.data.util.buildPresentedMovies
 import com.streamvault.data.util.buildPresentedSeries
 import com.streamvault.data.util.findMovieGroups
+import com.streamvault.data.util.normalizeVodTitle
 import com.streamvault.data.util.pageVodGroups
 import com.streamvault.data.util.presentMovieGroup
 import com.streamvault.domain.model.ContentType
@@ -35,6 +36,16 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class VodGroupingRoomTest {
+    @Test
+    fun titleNormalizationFoldsOnlyLatinMarksOnAndroid() {
+        val qualityTokens = Regex("4K")
+
+        assertThat(normalizeVodTitle("Cafe", qualityTokens)).isEqualTo("cafe")
+        assertThat(normalizeVodTitle("Café", qualityTokens)).isEqualTo("cafe")
+        assertThat(normalizeVodTitle("Cafe\u0301", qualityTokens)).isEqualTo("cafe")
+        assertThat(normalizeVodTitle("α\u0301", qualityTokens)).isEqualTo("ά")
+    }
+
     @Test
     fun groupsSpanSortedPagesAndFtsProjectsIdentity() = runTest {
         val context = ApplicationProvider.getApplicationContext<Context>()

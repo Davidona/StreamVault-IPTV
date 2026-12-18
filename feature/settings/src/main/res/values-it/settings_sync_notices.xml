@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="settings_sync_notice_m3u_insecure_streams">
+    <item quantity="one">Ignorato %1$d URL di stream della playlist non sicuro.</item>
+    <item quantity="many">Ignorati %1$d di URL di stream della playlist non sicuri.</item>
+    <item quantity="other">Ignorati %1$d URL di stream della playlist non sicuri.</item>
+  </plurals>
+  <plurals name="settings_sync_notice_m3u_skipped_series_episodes">
+    <item quantity="one">Episodi di serie saltati: %1$d. Aggiungi questo account come Xtream Codes per vedere le serie.</item>
+    <item quantity="many">Episodi di serie saltati: %1$d. Aggiungi questo account come Xtream Codes per vedere le serie.</item>
+    <item quantity="other">Episodi di serie saltati: %1$d. Aggiungi questo account come Xtream Codes per vedere le serie.</item>
+  </plurals>
+</resources>

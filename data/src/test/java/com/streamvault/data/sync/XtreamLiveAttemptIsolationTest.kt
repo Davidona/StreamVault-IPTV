@@ -274,7 +274,7 @@ class XtreamLiveAttemptIsolationTest {
         val api = XtreamProvider(provider.id, http, provider.serverUrl, provider.username, provider.password)
         val policy = XtreamAdaptiveSyncPolicy()
         val support = SyncManagerXtreamSupport(policy, { false }, { it?.message.orEmpty() },
-            { _, _, _ -> }, 60_000, 60_000, "stopped")
+            { _, _, _ -> }, 60_000, 60_000)
         val fetcher = SyncManagerXtreamFetcher(http, http, support, { it?.message.orEmpty() })
         val failure = runCatching {
             fetcher.fetchLiveCategoryOutcome(provider, api, categories().first(), onAttemptReset = {
@@ -305,7 +305,8 @@ class XtreamLiveAttemptIsolationTest {
                 profile().copy(maxCategoryConcurrency = 2))
             assertThat(result.catalogResult).isInstanceOf(CatalogStrategyResult.Failure::class.java)
             if (categoryCount == 6) {
-                assertThat((result.catalogResult as CatalogStrategyResult.Failure).warnings).contains("Live TV stopped")
+                assertThat((result.catalogResult as CatalogStrategyResult.Failure).warnings.map(com.streamvault.domain.sync.SyncMessages::english))
+                    .contains("Live TV recovery stopped early after repeated provider stress signals; keeping recovered results.")
             }
             assertThat(requests.get()).isEqualTo(4)
             assertThat(totalStages()).isEqualTo(0)
@@ -329,7 +330,7 @@ class XtreamLiveAttemptIsolationTest {
         val (strategy, api) = engine(fetcherOverride = fetcher) { error("must not use HTTP") }
         val result = withTimeout(5_000) {
             strategy.loadXtreamLiveByCategory(provider, api, manyCategories(), { message ->
-                if (message == "Downloading Live TV by category 1/6...") authenticationProcessed.complete(Unit)
+                if (com.streamvault.domain.sync.SyncMessages.english(message) == "Downloading Live TV by category 1/6...") authenticationProcessed.complete(Unit)
             }, false, profile().copy(maxCategoryConcurrency = 2))
         }
         assertThat(result.catalogResult).isInstanceOf(CatalogStrategyResult.Failure::class.java)
@@ -415,7 +416,7 @@ class XtreamLiveAttemptIsolationTest {
         if (primeCategories) api.mapCategories(ContentType.LIVE, categories())
         val progress: (Long, ((String) -> Unit)?, String) -> Unit = { _, callback, label -> callback?.invoke(label) }
         val sanitize: (Throwable?) -> String = { it?.javaClass?.simpleName.orEmpty() }
-        val support = SyncManagerXtreamSupport(policy, shouldRememberStress, sanitize, progress, 60_000, 60_000, "stopped")
+        val support = SyncManagerXtreamSupport(policy, shouldRememberStress, sanitize, progress, 60_000, 60_000)
         val stager = SyncManagerCatalogStager(store, 1)
         return SyncManagerXtreamLiveStrategy(http, http, policy, support,
             fetcherOverride ?: SyncManagerXtreamFetcher(http, http, support, sanitize),

@@ -39,6 +39,7 @@
     <string name="settings_page_live_filters_description">Zgjidhni cilat shkurtore shfaqen mbi kanalet tuaja.</string>
     <string name="settings_page_timeshift">Luajtja drejtpërdrejt &amp; zhvendosja kohore</string>
     <string name="settings_page_timeshift_description">Ndaleni TV-në drejtpërdrejt, zgjidhni formatin e transmetimit dhe menaxhoni ndërrimin e kanaleve.</string>
+    <string name="settings_page_clock">Ora</string>
     <string name="settings_page_clock_description">Shfaqni një orë gjatë shikimit dhe zgjidhni pozicionin dhe stilin e saj.</string>
     <string name="settings_page_multiview">Pamje e shumëfishtë</string>
     <string name="settings_page_multiview_description">Rregullimi i ekranit dhe kufijtë e lidhjeve të ofruesit.</string>

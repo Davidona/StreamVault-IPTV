@@ -122,4 +122,44 @@ class AppLivePlaybackRequestMapperTest {
 
         assertThat(request).isNull()
     }
+
+    @Test
+    fun openArchivePlayback_reportsFalseAndDoesNotNavigateWhenRejected() {
+        val channel = Channel(id = 42L, name = "News", streamUrl = "https://example.test/news.m3u8", providerId = 7L)
+        val program = Program(
+            id = 99L, channelId = "news-epg", title = "The Briefing",
+            startTime = 1_700_000_000_000L, endTime = 1_700_000_600_000L, providerId = 7L,
+        )
+        var opened = 0
+
+        val accepted = LiveArchivePlaybackRequest(
+            channel = channel, program = program, categoryId = 12L, isVirtual = false,
+            combinedProfileId = null, returnRoute = null,
+        ).openArchivePlayback(openPlayer = { opened++ }, now = program.endTime + 1L)
+
+        assertThat(accepted).isFalse()
+        assertThat(opened).isEqualTo(0)
+    }
+
+    @Test
+    fun openArchivePlayback_reportsTrueAndNavigatesWhenAccepted() {
+        val channel = Channel(
+            id = 42L, name = "News", streamUrl = "https://example.test/news.m3u8", providerId = 7L,
+            epgChannelId = "news-epg", catchUpSupported = true, catchUpDays = 2,
+            catchUpSource = "https://example.test/archive/{start}/{end}",
+        )
+        val program = Program(
+            id = 99L, channelId = "news-epg", title = "The Briefing",
+            startTime = 1_700_000_000_000L, endTime = 1_700_000_600_000L, hasArchive = true, providerId = 7L,
+        )
+        var opened = 0
+
+        val accepted = LiveArchivePlaybackRequest(
+            channel = channel, program = program, categoryId = 12L, isVirtual = false,
+            combinedProfileId = null, returnRoute = null,
+        ).openArchivePlayback(openPlayer = { opened++ }, now = program.endTime + 1L)
+
+        assertThat(accepted).isTrue()
+        assertThat(opened).isEqualTo(1)
+    }
 }

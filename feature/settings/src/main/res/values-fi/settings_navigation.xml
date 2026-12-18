@@ -39,6 +39,7 @@
     <string name="settings_page_live_filters_description">Valitse, mitkä pikakuvakkeet näkyvät kanaviesi yläpuolella.</string>
     <string name="settings_page_timeshift">Live-toisto ja ajansiirto</string>
     <string name="settings_page_timeshift_description">Keskeytä live-TV, valitse suoratoistomuoto ja hallitse kanavan vaihtoa.</string>
+    <string name="settings_page_clock">Kello</string>
     <string name="settings_page_clock_description">Näytä kelloa katsellessasi ja valitse sen sijainti ja tyyli.</string>
     <string name="settings_page_multiview">Multiview</string>
     <string name="settings_page_multiview_description">Näytön järjestely ja palveluntarjoajan yhteysrajoitukset.</string>

@@ -47,6 +47,9 @@ private const val HLS_SHARED_POLL_INTERVAL_MS = 500L
 private const val MAX_HLS_RANGE_BYTES = 32 * 1024 * 1024L
 /** How long a recording waits for the player to start publishing its stream before using its own connection. */
 internal const val HANDOVER_WAIT_MS = 20_000L
+
+/** Monotonic milliseconds for elapsed/timeout math; immune to wall-clock (NTP) jumps. */
+private fun monotonicNowMs(): Long = System.nanoTime() / 1_000_000L
 private const val HANDOVER_POLL_MS = 100L
 /** HLS: with the player gone from the channel, shared data this stale means the recording must go direct. */
 private const val HLS_PLAYER_GONE_MS = 10_000L
@@ -131,13 +134,13 @@ internal class TransientRetryBudget(
 
 private fun checkRecordingResponse(response: okhttp3.Response, source: ResolvedRecordingSource) {
     if (response.isSuccessful) return
-    if (response.code == 403) {
+    if (response.code == 403 || response.code == 401) {
         val request = response.request
         val policyMode = source.networkProfile.playbackTransportPolicy?.mode?.name
             ?: if (source.networkProfile.allowInvalidSsl) "LEGACY_UNVERIFIED" else "STRICT"
         Log.w(
             RECORDING_CAPTURE_TAG,
-            "Upstream denied recording with HTTP 403 host=${request.url.host} type=${source.sourceType} " +
+            "Upstream denied recording with HTTP ${response.code} host=${request.url.host} type=${source.sourceType} " +
                 "ua=${request.header("User-Agent") != null} referer=${request.header("Referer") != null} " +
                 "cookie=${request.header("Cookie") != null} auth=${request.header("Authorization") != null} " +
                 "xua=${request.header("X-User-Agent") != null} proxy=${source.networkProfile.proxyHost.isNotBlank()} " +
@@ -259,8 +262,8 @@ class TsPassThroughCaptureEngine @Inject constructor(
                         if (session != null) {
                             // The player has taken the channel but is not publishing yet. Our own
                             // connection is closed (or never opened); do not open one while it connects.
-                            if (waitStartMs == 0L) waitStartMs = System.currentTimeMillis()
-                            if (System.currentTimeMillis() - waitStartMs < HANDOVER_WAIT_MS) {
+                            if (waitStartMs == 0L) waitStartMs = monotonicNowMs()
+                            if (monotonicNowMs() - waitStartMs < HANDOVER_WAIT_MS) {
                                 delay(HANDOVER_POLL_MS)
                                 continue
                             }
@@ -393,7 +396,7 @@ class HlsLiveCaptureEngine @Inject constructor(
         onProgress: suspend (CaptureProgress) -> Unit,
         maxVideoHeight: Int?
     ) {
-        val startMs = System.currentTimeMillis()
+        val startMs = monotonicNowMs()
         var bytesWritten = 0L
         var retryCount = 0
         val client = recordingHttpClientFactory.create(source.networkProfile)
@@ -501,11 +504,15 @@ class HlsLiveCaptureEngine @Inject constructor(
                         delay(HLS_SHARED_POLL_INTERVAL_MS)
                         continue
                     }
+                    var fetchedFinalUrl: String? = null
                     val playlistText = if (activeCapture != null) {
                         requireNotNull(sharedPlaylist).bytes.toString(Charsets.UTF_8)
                     } else {
                         try {
-                            fetchText(currentPlaylistUrl, headers, client, source, handover)
+                            fetchText(currentPlaylistUrl, headers, client, source, handover).let {
+                                fetchedFinalUrl = it.finalUrl
+                                it.text
+                            }
                         } catch (e: Throwable) {
                             if (handover?.isPreempted == true) continue
                             if (!isTransientFailure(e) || retryCount >= MAX_TRANSIENT_RETRIES) throw e
@@ -519,7 +526,7 @@ class HlsLiveCaptureEngine @Inject constructor(
                             continue
                         }
                     }
-                    val playlistBaseUrl = sharedPlaylist?.url ?: currentPlaylistUrl
+                    val playlistBaseUrl = sharedPlaylist?.url ?: fetchedFinalUrl ?: currentPlaylistUrl
                     val playlist = parsePlaylist(playlistBaseUrl, playlistText, maxVideoHeight, byteRangeState)
                     when (playlist) {
                         is ParsedHlsPlaylist.Master -> {
@@ -677,7 +684,7 @@ class HlsLiveCaptureEngine @Inject constructor(
                                 bytesWritten += payload.size
                                 newSegmentsThisRound = true
                                 lastDataAt = System.currentTimeMillis()
-                                val elapsedMs = (System.currentTimeMillis() - startMs).coerceAtLeast(1L)
+                                val elapsedMs = (monotonicNowMs() - startMs).coerceAtLeast(1L)
                                 onProgress(
                                     CaptureProgress(
                                         bytesWritten = bytesWritten,
@@ -719,7 +726,7 @@ class HlsLiveCaptureEngine @Inject constructor(
      * waits for it (up to [HANDOVER_WAIT_MS]) instead of letting the caller open its own connection.
      */
     private suspend fun attachSharedHls(identity: LivePlaybackIdentity, sourceFingerprint: String?): AttachedHls? {
-        val startMs = System.currentTimeMillis()
+        val startMs = monotonicNowMs()
         while (true) {
             val session = livePlaybackSessionRegistry.currentFor(identity)
                 ?.takeIf { it.streamKind == LivePlaybackStreamKind.HLS }
@@ -727,7 +734,7 @@ class HlsLiveCaptureEngine @Inject constructor(
             fingerprint?.let { livePlaybackByteTap.attachHls(identity, it) }?.let {
                 return AttachedHls(it, viaSession = session != null, sessionUrl = session?.url)
             }
-            if (session == null || System.currentTimeMillis() - startMs >= HANDOVER_WAIT_MS) return null
+            if (session == null || monotonicNowMs() - startMs >= HANDOVER_WAIT_MS) return null
             delay(HANDOVER_POLL_MS)
         }
     }
@@ -738,15 +745,19 @@ class HlsLiveCaptureEngine @Inject constructor(
         client: OkHttpClient,
         source: ResolvedRecordingSource,
         handover: DirectConnectionHandover?
-    ): String {
+    ): FetchedPlaylist {
         val request = Request.Builder().url(url).apply {
             headers.forEach { (key, value) -> header(key, value) }
         }.build()
         client.newCall(request).let { handover?.track(it) ?: it }.useCancellableResponse { response ->
             checkRecordingResponse(response, source)
-            return response.body?.string().orEmpty()
+            // response.request is the last request after redirects, so its URL is the correct
+            // base for resolving relative variant/segment URIs.
+            return FetchedPlaylist(response.body?.string().orEmpty(), response.request.url.toString())
         }
     }
+
+    private class FetchedPlaylist(val text: String, val finalUrl: String)
 
     private suspend fun fetchBytes(
         url: String,

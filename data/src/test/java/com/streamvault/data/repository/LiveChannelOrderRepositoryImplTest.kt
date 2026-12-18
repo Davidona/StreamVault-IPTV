@@ -43,6 +43,31 @@ class LiveChannelOrderRepositoryImplTest {
         assertThat(repository.observe(target).first().manualKeys).containsExactly("stream:1", "stream:2").inOrder()
     }
 
+    @Test fun `provider identity migration keeps manual order readable under new identity`() = runTest {
+        val store = PreferenceDataStoreFactory.create(scope = backgroundScope) { File(folder.root, "provider-edit.preferences_pb") }
+        val repository = LiveChannelOrderRepositoryImpl(store)
+        val old = LiveChannelOrderScope("provider:old", "live:7")
+        val edited = old.copy(sourceKey = "provider:new")
+        repository.initializeIfAbsent(old, LiveChannelOrder(LiveChannelOrderMode.MANUAL, listOf("stream:2", "stream:1")))
+        repository.migrateSourceIdentity(old.sourceKey, edited.sourceKey)
+        assertThat(repository.hasSavedOrder(edited)).isTrue()
+        assertThat(repository.observe(edited).first().manualKeys).containsExactly("stream:2", "stream:1").inOrder()
+    }
+
+    @Test fun `member identity migration rewrites combined keys only for the edited provider`() = runTest {
+        val store = PreferenceDataStoreFactory.create(scope = backgroundScope) { File(folder.root, "member-edit.preferences_pb") }
+        val repository = LiveChannelOrderRepositoryImpl(store)
+        val combined = LiveChannelOrderScope("combined:profile", "live:all")
+        repository.initializeIfAbsent(
+            combined,
+            LiveChannelOrder(LiveChannelOrderMode.MANUAL, listOf("provider:old|stream:1", "provider:other|stream:1", "provider:old|stream:2"))
+        )
+        repository.migrateMemberIdentity("provider:old", "provider:new")
+        repository.migrateMemberIdentity("provider:old", "provider:new")
+        assertThat(repository.observe(combined).first().manualKeys)
+            .containsExactly("provider:new|stream:1", "provider:other|stream:1", "provider:new|stream:2").inOrder()
+    }
+
     @Test fun `duplicate source copy preserves scopes and retry does not overwrite edits`() = runTest {
         val store = PreferenceDataStoreFactory.create(scope = backgroundScope) { File(folder.root, "duplicate-source.preferences_pb") }
         val repository = LiveChannelOrderRepositoryImpl(store)

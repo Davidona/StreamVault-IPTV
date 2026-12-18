@@ -11,6 +11,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Cast
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.text.font.FontWeight
+import androidx.tv.material3.ButtonDefaults
+import com.streamvault.core.ui.interaction.TvClickableSurface
+import com.streamvault.core.ui.interaction.TvIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,10 +50,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -65,6 +74,7 @@ import com.streamvault.core.ui.design.AppMotion
 import com.streamvault.core.ui.design.BrowseFocusSpec as FocusSpec
 import com.streamvault.core.ui.interaction.mouseClickable
 import com.streamvault.core.ui.interaction.rememberTvInteractionSounds
+import com.streamvault.core.ui.components.shell.BadgeScrimAlpha
 import com.streamvault.core.ui.components.shell.ContentMetadataStrip
 import com.streamvault.core.ui.components.shell.StatusPill
 import com.streamvault.domain.playback.archivePlaybackCapability
@@ -149,11 +159,11 @@ fun LiveChannelRowCard(
                 }
                 Text(
                     text = buildString {
-                        val numberLabel = channel.number.takeIf { it > 0 }?.toString()?.padStart(2, '0')
+                        val numberLabel = channel.displayNumber?.toString()?.padStart(2, '0')
                         if (numberLabel != null) {
                             append(numberLabel)
                             append("  ")
-                        } else if (channel.number == 0) {
+                        } else if (channel.numberVisible) {
                             append("--  ")
                         }
                         append(channel.name)
@@ -223,7 +233,7 @@ fun LiveChannelRowSurface(
     val hasUsableArchive = channel.archivePlaybackCapability().canBuildReplayCandidate
     val channelDescription = buildString {
         append(
-            channel.number.takeIf { it > 0 }?.let {
+            channel.displayNumber?.let {
                 stringResource(R.string.a11y_channel_with_number, it, channel.name)
             } ?: channel.name
         )
@@ -337,7 +347,7 @@ fun LiveChannelRowSurface(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(10.dp)
-                        .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(4.dp))
+                        .background(Color.Black.copy(alpha = BadgeScrimAlpha), RoundedCornerShape(4.dp))
                         .padding(4.dp)
                 ) {
                     Icon(
@@ -372,97 +382,212 @@ fun SeriesPosterCard(series: Series, modifier: Modifier = Modifier) {
     )
 }
 
+internal val EpisodeCardWidth = 280.dp
+private val EpisodeDownloadSize = 40.dp
+private val EpisodeDownloadInset = 10.dp
+private val EpisodeActionGap = 8.dp
+
+/**
+ * One episode in the series detail row: art with an episode badge, title, duration and an icon row (copy link and cast when wired,
+ * then download).
+ * The icon is a sibling of the card surface, not a child, so Down and Up move between two real focus targets
+ * (the icon is always composed: adding a control on focus change costs main-thread time on the TV).
+ */
 @Composable
-fun EpisodeRowCard(
+fun EpisodeCard(
     episode: Episode,
+    onClick: () -> Unit,
+    onDownload: () -> Unit,
     modifier: Modifier = Modifier,
-    fallbackImageUrl: String? = null
+    fallbackImageUrl: String? = null,
+    hasVersionRowBelow: Boolean = false,
+    onCopyUrl: (() -> Unit)? = null,
+    onCast: (() -> Unit)? = null,
+    isCasting: Boolean = false
 ) {
-    val screenWidth = LocalConfiguration.current.screenWidthDp.dp
-    val previewWidth = if (screenWidth < 700.dp) 116.dp else 154.dp
+    val cardFocus = remember { FocusRequester() }
+    val downloadFocus = remember { FocusRequester() }
+    val hasExtraActions = onCopyUrl != null || onCast != null
     val durationMs = episode.durationSeconds.toLong() * 1000L
     val showProgress = episode.watchProgress > 5000L && durationMs > 0L &&
         !isPlaybackComplete(episode.watchProgress, durationMs)
     val displayUrl = episode.coverUrl.takeIf { !it.isNullOrBlank() } ?: fallbackImageUrl
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(BrowseShapes.Panel)
-            .background(
-                Brush.horizontalGradient(
-                    listOf(AppColors.SurfaceElevated, AppColors.Surface)
+    Box(modifier = modifier.width(EpisodeCardWidth)) {
+        TvClickableSurface(
+            onClick = onClick,
+            modifier = Modifier
+                .fillMaxWidth()
+                .focusRequester(cardFocus)
+                .focusProperties { down = downloadFocus },
+            shape = ClickableSurfaceDefaults.shape(shape = BrowseShapes.Panel),
+            // Opaque fill that does not change on focus: the 3dp ring and the scale carry focus.
+            colors = ClickableSurfaceDefaults.colors(
+                containerColor = AppColors.SurfaceEmphasis,
+                contentColor = AppColors.TextPrimary,
+                focusedContainerColor = AppColors.SurfaceEmphasis,
+                focusedContentColor = AppColors.TextPrimary
+            ),
+            // SurfaceElevated sits only 1.07 to 1.4:1 off the page (1.12 on amoled_black), which left the card body
+            // melting into the background; SurfaceEmphasis is a step further. No stroke at rest (rule 14): the fill
+            // tells the card apart, and the focus ring is the only border.
+            border = ClickableSurfaceDefaults.border(
+                focusedBorder = Border(
+                    border = BorderStroke(FocusSpec.SelectableRingWidth, AppColors.Focus),
+                    shape = BrowseShapes.Panel
                 )
-            )
-            .border(1.dp, AppColors.Outline, BrowseShapes.Panel)
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment = Alignment.CenterVertically
+            ),
+            scale = ClickableSurfaceDefaults.scale(focusedScale = FocusSpec.FocusedScale)
         ) {
-            Box(
-                modifier = Modifier.width(previewWidth).aspectRatio(16f / 9f)
-                    .clip(BrowseShapes.Artwork)
-                    .background(AppColors.SurfaceEmphasis)
-                    .border(1.dp, AppColors.Outline, BrowseShapes.Artwork),
-                contentAlignment = Alignment.Center
-            ) {
-                if (displayUrl != null) {
-                    AsyncImage(
-                        model = rememberCrossfadeImageModel(displayUrl),
-                        contentDescription = episodeDisplayName(episode.title, episode.episodeNumber),
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop
-                    )
-                }
-                Text(
-                    text = stringResource(R.string.label_episode_full, episode.episodeNumber),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = AppColors.TextPrimary,
-                    modifier = Modifier.align(Alignment.TopStart)
-                        .padding(7.dp)
-                        .background(AppColors.HeroBottom.copy(alpha = 0.9f), RoundedCornerShape(6.dp))
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
-                )
-                if (showProgress) {
-                    LinearProgressIndicator(
-                        progress = { (episode.watchProgress.toFloat() / durationMs).coerceIn(0f, 1f) },
-                        modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(4.dp),
-                        color = AppColors.Brand,
-                        trackColor = AppColors.SurfaceEmphasis
-                    )
-                }
-            }
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(5.dp)
-            ) {
-                Text(
-                    text = episodeDisplayName(episode.title, episode.episodeNumber),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = AppColors.TextPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                episode.duration?.takeIf { it.isNotBlank() }?.let { duration ->
+            Column {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(16f / 9f)
+                        .background(AppColors.SurfaceAccent)
+                ) {
+                    if (displayUrl != null) {
+                        AsyncImage(
+                            model = rememberCrossfadeImageModel(displayUrl),
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
+                        )
+                    }
+                    // Scrim limited to the badge: the badge scrim keeps white text above 4.5:1 even over white art.
                     Text(
-                        duration,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = AppColors.Brand
+                        text = stringResource(R.string.label_episode, episode.episodeNumber),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.White,
+                        maxLines = 1,
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .padding(8.dp)
+                            .background(Color.Black.copy(alpha = BadgeScrimAlpha), RoundedCornerShape(6.dp))
+                            .padding(horizontal = 8.dp, vertical = 3.dp)
                     )
+                    if (showProgress) {
+                        LinearProgressIndicator(
+                            progress = { (episode.watchProgress.toFloat() / durationMs).coerceIn(0f, 1f) },
+                            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(4.dp),
+                            color = AppColors.Brand,
+                            trackColor = AppColors.SurfaceEmphasis,
+                            drawStopIndicator = {}
+                        )
+                    }
                 }
-                episode.plot?.takeIf { it.isNotBlank() }?.let { plot ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(
+                            start = 12.dp,
+                            // One action sits beside the duration line; three need their own strip under the text.
+                            end = if (hasExtraActions) 12.dp else EpisodeDownloadSize + EpisodeDownloadInset * 2,
+                            top = 10.dp,
+                            bottom = if (hasExtraActions) EpisodeDownloadSize + EpisodeDownloadInset + 12.dp else 12.dp
+                        ),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
                     Text(
-                        text = plot,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = AppColors.TextSecondary,
+                        text = episodeDisplayName(episode.title, episode.episodeNumber),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = AppColors.TextPrimary,
+                        // Provider titles often share a long prefix; two lines keep the episode part visible and
+                        // the minimum keeps every card the same height.
+                        minLines = 2,
                         maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = episode.duration?.takeIf { it.isNotBlank() }.orEmpty(),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = AppColors.TextSecondary,
+                        maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
             }
         }
+        val episodeName = episodeDisplayName(episode.title, episode.episodeNumber)
+        Row(
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                // A focused Surface is raised above its siblings, which would hide the icons behind the card.
+                .zIndex(1f)
+                .padding(end = EpisodeDownloadInset, bottom = EpisodeDownloadInset),
+            horizontalArrangement = Arrangement.spacedBy(EpisodeActionGap)
+        ) {
+            if (onCopyUrl != null) {
+                EpisodeActionIconButton(
+                    icon = Icons.Filled.ContentCopy,
+                    contentDescription = stringResource(R.string.series_episode_copy_cd, episodeName),
+                    onClick = onCopyUrl,
+                    cardFocus = cardFocus
+                )
+            }
+            if (onCast != null) {
+                EpisodeActionIconButton(
+                    icon = Icons.Filled.Cast,
+                    contentDescription = if (isCasting) {
+                        stringResource(R.string.cast_launching)
+                    } else {
+                        stringResource(R.string.series_episode_cast_cd, episodeName)
+                    },
+                    onClick = onCast,
+                    cardFocus = cardFocus,
+                    enabled = !isCasting
+                )
+            }
+            EpisodeActionIconButton(
+                icon = Icons.Filled.Download,
+                contentDescription = stringResource(R.string.series_episode_download_cd, episodeName),
+                onClick = onDownload,
+                cardFocus = cardFocus,
+                modifier = Modifier.focusRequester(downloadFocus),
+                hasVersionRowBelow = hasVersionRowBelow
+            )
+        }
+    }
+}
+
+@Composable
+private fun EpisodeActionIconButton(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    contentDescription: String,
+    onClick: () -> Unit,
+    cardFocus: FocusRequester,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    hasVersionRowBelow: Boolean = false
+) {
+    TvIconButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier
+            .size(EpisodeDownloadSize)
+            // Up returns to its card. Down stays put (rule 18) unless a version row sits below, which Down must reach.
+            .focusProperties {
+                up = cardFocus
+                if (!hasVersionRowBelow) down = FocusRequester.Cancel
+            },
+        scale = ButtonDefaults.scale(focusedScale = FocusSpec.FocusedScale),
+        shape = ButtonDefaults.shape(shape = CircleShape),
+        border = ButtonDefaults.border(
+            focusedBorder = Border(
+                border = BorderStroke(FocusSpec.SelectableRingWidth, AppColors.Focus),
+                shape = CircleShape
+            )
+        ),
+        colors = ButtonDefaults.colors(
+            containerColor = AppColors.ControlContainer,
+            contentColor = AppColors.TextPrimary,
+            focusedContainerColor = AppColors.SurfaceAccent,
+            focusedContentColor = AppColors.TextPrimary,
+            disabledContainerColor = AppColors.ControlContainer,
+            disabledContentColor = AppColors.TextDisabled
+        )
+    ) {
+        Icon(imageVector = icon, contentDescription = contentDescription)
     }
 }
 
@@ -515,8 +640,12 @@ private fun PosterCard(
                 .fillMaxHeight(0.52f)
                 .align(Alignment.BottomCenter)
                 .background(
+                    // Opaque over the lower part where the title sits: a plain two-stop fade leaves the text region half
+                    // transparent, so the artwork's own lettering showed through the title in light themes.
                     Brush.verticalGradient(
-                        colors = listOf(Color.Transparent, AppColors.HeroBottom)
+                        0f to Color.Transparent,
+                        0.45f to AppColors.HeroBottom,
+                        1f to AppColors.HeroBottom,
                     )
                 )
         )

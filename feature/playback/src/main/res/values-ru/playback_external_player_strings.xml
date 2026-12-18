@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_external_player_not_found_internal">Внешний плеер не найден. Воспроизведение во встроенном плеере.</string>
+    <string name="player_external_player_failed_internal">Не удалось открыть внешний плеер. Воспроизведение во встроенном плеере.</string>
+    <string name="player_external_player_not_found">Внешний плеер не найден.</string>
+    <string name="player_external_player_failed">Не удалось открыть внешний плеер.</string>
+</resources>

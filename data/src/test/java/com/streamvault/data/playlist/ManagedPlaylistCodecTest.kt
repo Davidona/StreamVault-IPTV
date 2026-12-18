@@ -1,0 +1,124 @@
+package com.streamvault.data.playlist
+
+import com.google.common.truth.Truth.assertThat
+import com.streamvault.data.parser.M3uParser
+import com.streamvault.domain.model.ManagedPlaylistEntry
+import com.streamvault.domain.model.ManagedPlaylistException
+import com.streamvault.domain.model.ManagedPlaylistIssue
+import org.junit.Assert.assertThrows
+import org.junit.Test
+
+class ManagedPlaylistCodecTest {
+
+    private val entries = listOf(
+        ManagedPlaylistEntry(name = "News, live", url = "https://news.example/live/index.m3u8"),
+        ManagedPlaylistEntry(
+            name = "Sport \"HD\" ✓",
+            url = "http://10.0.0.5:8080/stream.ts?token=ab",
+            userAgent = "Mozilla/5.0 (Linux)",
+            referer = "https://sport.example/"
+        ),
+        ManagedPlaylistEntry(name = "Camera", url = "rtsp://cam.local/live")
+    )
+
+    @Test
+    fun `encode then parse round-trips names, urls and headers`() {
+        val parsed = ManagedPlaylistCodec.parse(ManagedPlaylistCodec.encode(entries))
+
+        assertThat(parsed).isEqualTo(entries)
+    }
+
+    @Test
+    fun `encoded playlist is read by the real M3U parser with headers as playback metadata`() {
+        val encoded = ManagedPlaylistCodec.encode(entries)
+
+        val result = M3uParser().parse(encoded.byteInputStream())
+
+        assertThat(result.entries.map { it.name })
+            .containsExactly("News, live", "Sport \"HD\" ✓", "Camera").inOrder()
+        assertThat(result.entries.map { it.url }).containsExactly(
+            "https://news.example/live/index.m3u8",
+            "http://10.0.0.5:8080/stream.ts?token=ab",
+            "rtsp://cam.local/live"
+        ).inOrder()
+        val sport = result.entries[1].playbackMetadata
+        assertThat(sport?.userAgent).isEqualTo("Mozilla/5.0 (Linux)")
+        assertThat(sport?.referer).isEqualTo("https://sport.example/")
+        assertThat(result.entries[0].playbackMetadata?.userAgent).isNull()
+    }
+
+    @Test
+    fun `a pipe in a stream url is stored encoded so the parser does not read it as headers`() {
+        val clean = ManagedPlaylistCodec.sanitize(ManagedPlaylistEntry(name = "a", url = "https://h/x?k=a|b"))
+        assertThat(clean.url).isEqualTo("https://h/x?k=a%7Cb")
+
+        val parsed = M3uParser().parse(ManagedPlaylistCodec.encode(listOf(clean)).byteInputStream())
+        assertThat(parsed.entries.single().url).isEqualTo("https://h/x?k=a%7Cb")
+        assertThat(ManagedPlaylistCodec.sameStream("https://h/x?k=a|b", clean.url)).isTrue()
+    }
+
+    @Test
+    fun `parse tolerates blank lines, unknown directives and a missing title`() {
+        val content = """
+            #EXTM3U
+
+            #EXTINF:-1 tvg-name="x" group-title="A, B",
+            #EXTGRP:Ignored
+            https://host.example/a.m3u8
+
+            https://other.example/b.m3u8
+        """.trimIndent()
+
+        val parsed = ManagedPlaylistCodec.parse(content)
+
+        assertThat(parsed.map { it.name }).containsExactly("host.example", "other.example").inOrder()
+        assertThat(parsed.map { it.url })
+            .containsExactly("https://host.example/a.m3u8", "https://other.example/b.m3u8").inOrder()
+    }
+
+    @Test
+    fun `sanitize trims values and defaults the name to the host`() {
+        val clean = ManagedPlaylistCodec.sanitize(
+            ManagedPlaylistEntry(name = "  ", url = "  https://user@cdn.example:443/x.m3u8 ", userAgent = " UA ")
+        )
+
+        assertThat(clean.url).isEqualTo("https://user@cdn.example:443/x.m3u8")
+        assertThat(clean.name).isEqualTo("cdn.example")
+        assertThat(clean.userAgent).isEqualTo("UA")
+    }
+
+    @Test
+    fun `sanitize rejects line breaks, local files and unsupported schemes`() {
+        listOf(
+            ManagedPlaylistEntry(name = "a", url = "https://host/a\n#EXTINF:-1,evil"),
+            ManagedPlaylistEntry(name = "a\r\nb", url = "https://host/a"),
+            ManagedPlaylistEntry(name = "a", url = "https://host/a", referer = "x\ny"),
+            ManagedPlaylistEntry(name = "a", url = "file:///sdcard/a.ts"),
+            ManagedPlaylistEntry(name = "a", url = "content://media/1"),
+            ManagedPlaylistEntry(name = "a", url = "javascript:alert(1)"),
+            ManagedPlaylistEntry(name = "a", url = "https://"),
+            ManagedPlaylistEntry(name = "a", url = "https://host/with space"),
+            ManagedPlaylistEntry(name = "a", url = "")
+        ).forEach { entry ->
+            val error = assertThrows(ManagedPlaylistException::class.java) { ManagedPlaylistCodec.sanitize(entry) }
+            assertThat(error.issue).isEqualTo(ManagedPlaylistIssue.INVALID_INPUT)
+        }
+    }
+
+    @Test
+    fun `supported schemes match what the importer accepts for stream entries`() {
+        listOf(
+            "http://h/a", "https://h/a", "rtsp://h/a", "rtsps://h/a", "rtmp://h/live/a",
+            "udp://@239.0.0.1:1234", "rtp://239.0.0.1:5004"
+        ).forEach { url ->
+            assertThat(ManagedPlaylistCodec.isSupportedStreamUrl(url)).isTrue()
+            assertThat(com.streamvault.data.util.UrlSecurityPolicy.isAllowedStreamEntryUrl(url)).isTrue()
+        }
+    }
+
+    @Test
+    fun `sameStream ignores scheme and host case but not path case`() {
+        assertThat(ManagedPlaylistCodec.sameStream("HTTPS://Host.Example/Live", " https://host.example/Live ")).isTrue()
+        assertThat(ManagedPlaylistCodec.sameStream("https://host.example/Live", "https://host.example/live")).isFalse()
+    }
+}

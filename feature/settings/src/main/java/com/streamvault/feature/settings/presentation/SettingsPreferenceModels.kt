@@ -1,5 +1,6 @@
 package com.streamvault.feature.settings.presentation
 
+import com.streamvault.domain.model.LiveRemoteLayout
 import android.content.Context
 import com.streamvault.feature.settings.R
 import com.streamvault.domain.model.LiveTvChannelMode
@@ -63,6 +64,7 @@ data class SettingsPreferenceSnapshot(
     val playerMediaSessionEnabled: Boolean,
     val playerBackButtonVisibility: PlayerBackButtonVisibility,
     val playerConfirmClosePlayback: Boolean,
+    val showCloseButton: Boolean,
     val playerFastRetryOnTransientFailures: Boolean,
     val playerAudioDecoderMode: DecoderMode,
     val playerVideoDecoderMode: DecoderMode,
@@ -80,6 +82,8 @@ data class SettingsPreferenceSnapshot(
     val playerControlsTimeoutSeconds: Int,
     val playerLiveOverlayTimeoutSeconds: Int,
     val playerLiveClockEnabled: Boolean = false,
+    val playerMovieClockEnabled: Boolean = false,
+    val playerSeriesClockEnabled: Boolean = false,
     val playerLiveClockPosition: LiveClockPosition = LiveClockPosition.TOP_END,
     val playerLiveClockSize: LiveClockSize = LiveClockSize.MEDIUM,
     val playerLiveClockFont: LiveClockFont = LiveClockFont.DIGITAL_MONO,
@@ -140,7 +144,7 @@ data class SettingsPreferenceSnapshot(
     val playerRefreshRateMatchingEnabled: Boolean = true,
     val preventStandbyDuringPlayback: Boolean,
     val zapAutoRevert: Boolean,
-    val invertLiveZapDirection: Boolean = false,
+    val liveRemoteLayout: LiveRemoteLayout = LiveRemoteLayout.DEFAULT,
     val autoPlayNextEpisode: Boolean,
     val autoCheckAppUpdates: Boolean,
     val autoDownloadAppUpdates: Boolean,

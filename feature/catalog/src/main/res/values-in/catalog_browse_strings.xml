@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Filter chips -->
+  <string name="library_chip_all">Semua</string>
+  <string name="library_chip_favorites">Favorit</string>
+  <string name="library_chip_resume">Lanjutkan</string>
+  <string name="library_chip_unwatched">Belum ditonton</string>
+  <string name="library_chip_recent">Terbaru</string>
+  <string name="library_chip_updated">Diperbarui</string>
+  <string name="library_chip_top_rated">Nilai Tertinggi</string>
+
+  <!-- Sort chips -->
+  <string name="library_chip_sort_library_order">Urutan Perpustakaan</string>
+  <string name="library_chip_sort_title">A-Z</string>
+  <string name="library_chip_sort_newest">Terbaru</string>
+  <string name="library_chip_sort_recently_updated">Baru Diperbarui</string>
+  <string name="library_chip_sort_updated_short">Diperbarui</string>
+  <string name="library_chip_sort_rating">Peringkat</string>
+  <string name="library_chip_sort_recent_activity">Aktivitas Terbaru</string>
+
+  <!-- Counts under landing tiles and saved sections -->
+  <plurals name="library_count_saved_items">
+    <item quantity="other">%d item tersimpan</item>
+  </plurals>
+
+  <!-- Movies, series and group management messages -->
+  <string name="series_detail_error_load_failed">Gagal memuat detail serial</string>
+
+  <!-- Saved library messages and labels -->
+</resources>

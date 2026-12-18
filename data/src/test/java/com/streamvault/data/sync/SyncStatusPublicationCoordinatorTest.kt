@@ -49,6 +49,30 @@ class SyncStatusPublicationCoordinatorTest {
     }
 
     @Test
+    fun `guide progress reaches the guide lane run when no catalog run is active`() = runTest {
+        val coordinator = SyncStatusPublicationCoordinator(FakeSyncMetadataRepository(SyncMetadata(7L)), SyncProgressBus())
+        val guide = coordinator.beginStateSession(7L, SyncStateLane.GUIDE)
+        var callbackMessage: String? = null
+
+        coordinator.guideProgress(7L, { callbackMessage = it }, "Downloading portal EPG 1 of 3")
+
+        assertThat(coordinator.currentSyncState(7L)).isEqualTo(SyncState.Syncing("Downloading portal EPG 1 of 3"))
+        assertThat(callbackMessage).isEqualTo("Downloading portal EPG 1 of 3")
+        coordinator.finishStateSession(guide)
+    }
+
+    @Test
+    fun `guide progress without a guide run falls back to the catalog run`() = runTest {
+        val coordinator = SyncStatusPublicationCoordinator(FakeSyncMetadataRepository(SyncMetadata(7L)), SyncProgressBus())
+        val catalog = coordinator.beginStateSession(7L)
+
+        coordinator.guideProgress(7L, null, "Downloading EPG")
+
+        assertThat(coordinator.currentSyncState(7L)).isEqualTo(SyncState.Syncing("Downloading EPG"))
+        coordinator.finishStateSession(catalog)
+    }
+
+    @Test
     fun `partial movie publication preserves the known catalog count and marks it stale`() = runTest {
         val repository = FakeSyncMetadataRepository(
             SyncMetadata(
@@ -143,6 +167,43 @@ class SyncStatusPublicationCoordinatorTest {
 
         assertThat(coordinator.currentSyncState(9L)).isInstanceOf(SyncState.Success::class.java)
         coordinator.finishProgressSession(replacement)
+    }
+
+    @Test
+    fun `guide session finishing first does not hide catalog success`() {
+        val coordinator = SyncStatusPublicationCoordinator(
+            FakeSyncMetadataRepository(),
+            SyncProgressBus()
+        )
+        val catalog = coordinator.beginStateSession(9L)
+        coordinator.publish(9L, SyncState.Syncing("catalog"))
+        val guide = coordinator.beginStateSession(9L, SyncStateLane.GUIDE)
+        coordinator.publish(guide, SyncState.Syncing("guide"))
+
+        coordinator.publish(guide, SyncState.Partial("guide warnings", listOf("w")))
+        coordinator.finishStateSession(guide)
+        coordinator.publish(9L, SyncState.Success(1L))
+        coordinator.finishStateSession(catalog)
+
+        assertThat(coordinator.currentSyncState(9L)).isEqualTo(SyncState.Success(1L))
+    }
+
+    @Test
+    fun `resetting a guide run does not clear the catalog session`() {
+        val coordinator = SyncStatusPublicationCoordinator(
+            FakeSyncMetadataRepository(),
+            SyncProgressBus()
+        )
+        val catalog = coordinator.beginStateSession(9L)
+        coordinator.publish(9L, SyncState.Syncing("catalog"))
+        val guide = coordinator.beginStateSession(9L, SyncStateLane.GUIDE)
+        coordinator.publish(guide, SyncState.Syncing("guide"))
+
+        coordinator.resetRun(guide)
+        coordinator.publish(9L, SyncState.Success(2L))
+
+        assertThat(coordinator.currentSyncState(9L)).isEqualTo(SyncState.Success(2L))
+        coordinator.finishStateSession(catalog)
     }
 
     private class FakeSyncMetadataRepository(initial: SyncMetadata? = null) : SyncMetadataRepository {

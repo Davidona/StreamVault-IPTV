@@ -152,7 +152,7 @@ class SettingsBackupActionsTest {
         val ui = MutableStateFlow(SettingsUiState(
             pendingBackupUri = "content://backup", backupImportPlan = plan, pendingDriveCredentials = credentials
         ))
-        whenever(importBackup.confirm(org.mockito.kotlin.any())).thenReturn(ImportBackupResult.Error("unavailable"))
+        whenever(importBackup.confirm(org.mockito.kotlin.any())).thenReturn(ImportBackupResult.Error("unavailable", issue = com.streamvault.domain.manager.BackupImportIssue.FAILED))
         var followedUp = false
         SettingsBackupActions(exportBackup, importBackup, ui, appContext = fakeSettingsContext()).confirmBackupImport(this) { followedUp = true }
         advanceUntilIdle()
@@ -161,7 +161,8 @@ class SettingsBackupActionsTest {
         assertThat(ui.value.pendingDriveCredentials).isEqualTo(credentials)
         assertThat(ui.value.isImportingBackup).isFalse()
         assertThat(ui.value.isSyncing).isFalse()
-        assertThat(ui.value.userMessage).contains("unavailable")
+        assertThat(ui.value.userMessage).doesNotContain("unavailable")
+        assertThat(ui.value.userMessage).isNotEmpty()
         assertThat(followedUp).isFalse()
     }
 
@@ -235,6 +236,46 @@ class SettingsBackupActionsTest {
         assertThat(onSuccessCalled).isFalse()
     }
 
+    private fun driveCredentials() = listOf(
+        com.streamvault.domain.manager.ProviderCredentials(serverUrl = "https://example.com", username = "alice", password = "secret")
+    )
+
+    @Test
+    fun partialImport_passesDriveCredentialsInPlanAndKeepsThemForRetry() = runTest(StandardTestDispatcher()) {
+        val credentials = driveCredentials()
+        val uiState = MutableStateFlow(
+            SettingsUiState(pendingBackupUri = "content://backup", pendingDriveCredentials = credentials)
+        )
+        val actions = SettingsBackupActions(exportBackup, importBackup, uiState, appContext = fakeSettingsContext())
+        whenever(importBackup.confirm(org.mockito.kotlin.any())).thenReturn(
+            ImportBackupResult.Success(BackupImportResult(outcome = BackupRestoreOutcome.PARTIAL, failedSections = listOf("Preferences: x")))
+        )
+
+        actions.confirmBackupImport(this)
+        advanceUntilIdle()
+
+        val command = org.mockito.kotlin.argumentCaptor<com.streamvault.domain.usecase.ImportBackupCommand>()
+        org.mockito.kotlin.verify(importBackup).confirm(command.capture())
+        assertThat(command.firstValue.plan.providerCredentials).isEqualTo(credentials)
+        assertThat(uiState.value.pendingDriveCredentials).isEqualTo(credentials)
+    }
+
+    @Test
+    fun completeImport_dropsDriveCredentialsFromUiState() = runTest(StandardTestDispatcher()) {
+        val uiState = MutableStateFlow(
+            SettingsUiState(pendingBackupUri = "content://backup", pendingDriveCredentials = driveCredentials())
+        )
+        val actions = SettingsBackupActions(exportBackup, importBackup, uiState, appContext = fakeSettingsContext())
+        whenever(importBackup.confirm(org.mockito.kotlin.any())).thenReturn(
+            ImportBackupResult.Success(BackupImportResult(outcome = BackupRestoreOutcome.COMPLETE))
+        )
+
+        actions.confirmBackupImport(this)
+        advanceUntilIdle()
+
+        assertThat(uiState.value.pendingDriveCredentials).isNull()
+    }
+
     @Test
     fun completeImport_clearsSourceAndRunsFollowUp() = runTest(StandardTestDispatcher()) {
         val uiState = MutableStateFlow(
@@ -295,5 +336,71 @@ class SettingsBackupActionsTest {
         advanceUntilIdle()
 
         assertThat(uiState.value.pendingDriveCredentials).isNull()
+    }
+
+    private fun pinGatedActions(
+        ui: MutableStateFlow<SettingsUiState>,
+        verified: Set<String> = setOf("1234")
+    ) = SettingsBackupActions(
+        exportBackup, importBackup, ui, appContext = fakeSettingsContext(),
+        hasParentalPin = { true },
+        verifyParentalPin = { it in verified }
+    )
+
+    private fun pinnedState(plan: BackupImportPlan = BackupImportPlan()) = MutableStateFlow(
+        SettingsUiState(pendingBackupUri = "content://backup", backupPreview = preview(0), backupImportPlan = plan, hasParentalPin = true)
+    )
+
+    @Test
+    fun importWithPreferences_withoutPin_isRejectedAndNothingImported() = runTest {
+        val ui = pinnedState()
+        var rejected = 0
+        pinGatedActions(ui).confirmBackupImport(this, pin = null, onPinRejected = { rejected++ })
+        advanceUntilIdle()
+        assertThat(rejected).isEqualTo(1)
+        assertThat(ui.value.isImportingBackup).isFalse()
+        org.mockito.kotlin.verify(importBackup, org.mockito.kotlin.never()).confirm(org.mockito.kotlin.any())
+    }
+
+    @Test
+    fun importWithPreferences_wrongPin_isRejectedAndNothingImported() = runTest {
+        val ui = pinnedState()
+        var rejected = 0
+        pinGatedActions(ui).confirmBackupImport(this, pin = "0000", onPinRejected = { rejected++ })
+        advanceUntilIdle()
+        assertThat(rejected).isEqualTo(1)
+        org.mockito.kotlin.verify(importBackup, org.mockito.kotlin.never()).confirm(org.mockito.kotlin.any())
+    }
+
+    @Test
+    fun importWithPreferences_correctPin_importsWithParentalVerified() = runTest {
+        val ui = pinnedState()
+        whenever(importBackup.confirm(org.mockito.kotlin.any())).thenReturn(ImportBackupResult.Success(
+            BackupImportResult(outcome = BackupRestoreOutcome.COMPLETE)
+        ))
+        pinGatedActions(ui).confirmBackupImport(this, pin = "1234")
+        advanceUntilIdle()
+        val captor = org.mockito.kotlin.argumentCaptor<com.streamvault.domain.usecase.ImportBackupCommand>()
+        org.mockito.kotlin.verify(importBackup).confirm(captor.capture())
+        assertThat(captor.firstValue.plan.parentalVerified).isTrue()
+    }
+
+    @Test
+    fun importWithoutPreferences_needsNoPin_andIsNotVerified() = runTest {
+        val ui = pinnedState(BackupImportPlan(importPreferences = false))
+        whenever(importBackup.confirm(org.mockito.kotlin.any())).thenReturn(ImportBackupResult.Success(
+            BackupImportResult(outcome = BackupRestoreOutcome.COMPLETE)
+        ))
+        pinGatedActions(ui).confirmBackupImport(this)
+        advanceUntilIdle()
+        val captor = org.mockito.kotlin.argumentCaptor<com.streamvault.domain.usecase.ImportBackupCommand>()
+        org.mockito.kotlin.verify(importBackup).confirm(captor.capture())
+        assertThat(captor.firstValue.plan.parentalVerified).isFalse()
+    }
+
+    @Test
+    fun importRequiresPin_onlyWhenPreferencesSelectedAndDeviceHasPin() {
+        assertThat(pinGatedActions(pinnedState()).importRequiresPin()).isTrue()
+        assertThat(pinGatedActions(pinnedState(BackupImportPlan(importPreferences = false))).importRequiresPin()).isFalse()
     }
 }

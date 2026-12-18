@@ -6,9 +6,11 @@ import android.net.Uri
 import com.streamvault.app.MainActivity
 import com.streamvault.core.navigation.ExternalItemAction
 import com.streamvault.core.navigation.ExternalItemLink
+import com.streamvault.core.navigation.ExternalItemLinkUri
 import com.streamvault.core.navigation.ExternalItemType
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.PlaybackHistory
+import androidx.core.net.toUri
 
 /** Public URI contract; intentionally carries no playback URLs, headers, or credentials. */
 internal object ExternalItemLinkCodec {
@@ -35,10 +37,7 @@ internal object ExternalItemLinkCodec {
         ExternalItemLink(type, id, providerId, action)
     }.getOrNull()
 
-    fun encode(link: ExternalItemLink): Uri = Uri.Builder()
-        .scheme("streamvault").authority(link.type.path).appendPath(link.id.toString())
-        .appendQueryParameter("provider", link.providerId.toString())
-        .appendQueryParameter("action", link.action.parameter).build()
+    fun encode(link: ExternalItemLink): Uri = ExternalItemLinkUri.build(link).toUri()
 
     fun intent(context: Context, link: ExternalItemLink): Intent =
         Intent(context, MainActivity::class.java).setAction(Intent.ACTION_VIEW).setData(encode(link))

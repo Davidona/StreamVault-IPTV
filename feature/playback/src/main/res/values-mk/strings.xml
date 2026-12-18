@@ -24,4 +24,19 @@
     <string name="player_conn_sched_keep">Продолжи да гледаш %1$s</string>
     <string name="player_conn_sched_countdown">Префрлање за %1$d с</string>
     <string name="player_conn_other_channel">друг канал</string>
+    <string name="player_auto_revert_blocked_recording">Не може да се врати на претходниот канал бидејќи снимање ја користи вашата врска.</string>
+    <string name="player_stream_resolution_failed">Не може да се добие поток за репродукција за оваа ставка. Обидете се повторно.</string>
+    <string name="player_portal_playback_path_unsupported">Овој портал бара различна патека за репродукција од стандардната команда.</string>
+    <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
+    <string name="player_episode_code_format">S%1$dE%2$d</string>
+    <string name="player_phone_brightness_percent">Осветленост %1$d%%</string>
+    <string name="player_phone_volume_percent">Јачина на звук %1$d%%</string>
+    <string name="player_phone_unlock">Отклучи ги контролите</string>
+    <string name="player_phone_next_channel">Следен канал</string>
+    <string name="player_phone_previous_channel">Претходен канал</string>
+    <string name="player_phone_back">Назад</string>
+    <string name="player_phone_lock">Заклучи ги контролите</string>
+    <string name="player_phone_rotate">Ротирај го екранот</string>
+    <string name="player_phone_fullscreen">Цел екран</string>
+    <string name="player_phone_channels">Канали</string>
 </resources>

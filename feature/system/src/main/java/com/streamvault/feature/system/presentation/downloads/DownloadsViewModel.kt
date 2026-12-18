@@ -1,15 +1,18 @@
 package com.streamvault.feature.system.presentation.downloads
 
+import com.streamvault.domain.util.runSuspendCatching
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.DocumentsContract
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.streamvault.feature.system.R
+import com.streamvault.core.navigation.AppDestination
+import com.streamvault.core.navigation.PlayerNavigationRequest
 import com.streamvault.domain.model.DownloadItem
+import com.streamvault.domain.model.DownloadSourceType
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.TorrentCacheClearResult
 import com.streamvault.domain.repository.DownloadManager
@@ -28,7 +31,7 @@ import kotlinx.coroutines.cancel
 /**
  * ViewModel for the Downloads screen.
  *
- * Manages download state, playback intents, deletion, and storage folder configuration.
+ * Manages download state, playback requests, deletion, and storage folder configuration.
  */
 @HiltViewModel
 class DownloadsViewModel @Inject constructor(
@@ -60,22 +63,25 @@ class DownloadsViewModel @Inject constructor(
     }
 
     /**
-     * Returns an [Intent] for playing the downloaded file at [item]'s [DownloadItem.outputUri],
-     * or null if no activity can handle playback.
+     * Returns the request that plays [item]'s file in the app's player, or null if it has no file.
      */
-    fun playDownload(item: DownloadItem): Intent? {
-        val uri = item.outputUri ?: return null
-        downloadManager.onPlaybackStopped()
-        val intent = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(Uri.parse(uri), "video/*")
-            flags = Intent.FLAG_GRANT_READ_URI_PERMISSION
-        }
-        val pm = application.packageManager
-        return if (pm.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY) != null) {
-            intent
-        } else {
-            null
-        }
+    fun playbackRequest(item: DownloadItem): PlayerNavigationRequest? {
+        val uri = item.outputUri?.takeIf { it.isNotBlank() } ?: return null
+        // Only provider downloads point at the catalog, which resume and next episode need. A Stremio
+        // download holds an add-on id where the provider id goes.
+        val inCatalog = item.sourceType == DownloadSourceType.PROVIDER
+        return PlayerNavigationRequest(
+            streamUrl = uri,
+            title = item.contentName,
+            internalId = if (inCatalog) item.contentId else -1L,
+            providerId = item.providerId.takeIf { inCatalog },
+            contentType = item.contentType.name,
+            artworkUrl = item.posterUrl,
+            returnDestination = AppDestination.Downloads,
+            seriesId = item.seriesId?.takeIf { inCatalog },
+            seasonNumber = item.seasonNumber,
+            episodeNumber = item.episodeNumber
+        )
     }
 
     /**
@@ -174,9 +180,9 @@ class DownloadsViewModel @Inject constructor(
             it.copy(showClearTorrentCacheConfirm = false, isClearingTorrentCache = true)
         }
         viewModelScope.launch {
-            val result = runCatching { torrentCacheManager.clearCache() }
+            val result = runSuspendCatching { torrentCacheManager.clearCache() }
                 .getOrElse { TorrentCacheClearResult.FAILED }
-            val status = runCatching { torrentCacheManager.getStatus() }.getOrNull()
+            val status = runSuspendCatching { torrentCacheManager.getStatus() }.getOrNull()
             val message = when (result) {
                 TorrentCacheClearResult.CLEARED -> application.getString(R.string.torrent_cache_cleared)
                 TorrentCacheClearResult.PLAYBACK_ACTIVE -> application.getString(R.string.torrent_cache_active)
@@ -194,7 +200,7 @@ class DownloadsViewModel @Inject constructor(
 
     fun refreshTorrentCacheStatus() {
         viewModelScope.launch {
-            runCatching { torrentCacheManager.getStatus() }.getOrNull()?.let { status ->
+            runSuspendCatching { torrentCacheManager.getStatus() }.getOrNull()?.let { status ->
                 _uiState.update { it.copy(torrentCacheStatus = status) }
             }
         }

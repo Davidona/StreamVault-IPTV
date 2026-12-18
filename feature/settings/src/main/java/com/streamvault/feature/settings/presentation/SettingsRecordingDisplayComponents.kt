@@ -16,7 +16,7 @@ import androidx.tv.material3.Text
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.theme.ErrorColor
 import com.streamvault.core.ui.theme.OnBackground
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.theme.Secondary
 import com.streamvault.domain.model.RecordingItem
@@ -37,7 +37,7 @@ public fun RecordingMetricCard(
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
-            color = OnSurfaceDim
+            color = TextSecondary
         )
         Text(
             text = value,
@@ -82,5 +82,5 @@ public fun recordingStatusAccent(status: RecordingStatus): Color = when (status)
     RecordingStatus.SCHEDULED -> Secondary
     RecordingStatus.COMPLETED -> com.streamvault.core.ui.theme.AccentCyan
     RecordingStatus.FAILED -> ErrorColor
-    RecordingStatus.CANCELLED -> OnSurfaceDim
+    RecordingStatus.CANCELLED -> TextSecondary
 }

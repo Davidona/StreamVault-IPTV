@@ -39,6 +39,7 @@
     <string name="settings_page_live_filters_description">Виберіть, які ярлики відображатимуться над вашими каналами.</string>
     <string name="settings_page_timeshift">Живе відтворення та зміщення часу</string>
     <string name="settings_page_timeshift_description">Призупиняйте пряме телебачення, вибирайте формат трансляції та керуйте перемиканням каналів.</string>
+    <string name="settings_page_clock">Годинник</string>
     <string name="settings_page_clock_description">Покажіть годинник під час перегляду та виберіть його положення та стиль.</string>
     <string name="settings_page_multiview">Мультипрогляд</string>
     <string name="settings_page_multiview_description">Розташування екрану та обмеження підключення провайдера.</string>

@@ -39,6 +39,7 @@
     <string name="settings_page_live_filters_description">בחר אילו קיצורי דרך יופיעו מעל הערוצים שלך.</string>
     <string name="settings_page_timeshift">השמעה חיה והיסט זמן</string>
     <string name="settings_page_timeshift_description">השהה טלוויזיה בשידור חי, בחר פורמט סטרימינג ונהל את החלפת הערוצים.</string>
+    <string name="settings_page_clock">שעון</string>
     <string name="settings_page_clock_description">הצג שעון תוך כדי צפייה ובחר את המיקום והסגנון שלו.</string>
     <string name="settings_page_multiview">ריבוי צפיות</string>
     <string name="settings_page_multiview_description">סידור המסך ומגבלות חיבור לספק.</string>

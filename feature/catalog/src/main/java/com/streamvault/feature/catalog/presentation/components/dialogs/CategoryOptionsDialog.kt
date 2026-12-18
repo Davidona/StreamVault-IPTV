@@ -1,6 +1,10 @@
 package com.streamvault.feature.catalog.presentation.components.dialogs
 
+import com.streamvault.feature.catalog.presentation.components.localizedName
+import com.streamvault.core.ui.design.BrowseFocusSpec
 import com.streamvault.core.ui.design.focusRingButtonBorder
+import com.streamvault.core.ui.design.requestFocusSafely
+import com.streamvault.core.ui.design.secondaryButtonColors
 import com.streamvault.core.ui.design.BrowseShapes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -13,7 +17,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -58,7 +65,11 @@ fun CategoryOptionsDialog(
 ) {
     var canInteract by remember { mutableStateOf(false) }
     val blockOpenGesture = rememberDialogOpenGestureBlocker()
+    val actionsFocusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) {
+        // Every action is secondary, so initial focus goes to the first row. Requesting a focus group moves focus to
+        // its first focusable child, which spares tracking which of the optional rows is present (Cancel if none).
+        actionsFocusRequester.requestFocusSafely(tag = "CategoryOptionsDialog", target = "first action")
         delay(500)
         canInteract = true
     }
@@ -91,6 +102,8 @@ fun CategoryOptionsDialog(
         ) {
             Column(
                 modifier = Modifier
+                    .focusRequester(actionsFocusRequester)
+                    .focusGroup()
                     .background(
                         Brush.verticalGradient(
                             listOf(
@@ -103,7 +116,7 @@ fun CategoryOptionsDialog(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = category.name,
+                    text = category.localizedName(),
                     style = MaterialTheme.typography.headlineMedium,
                     color = OnSurface
                 )
@@ -209,14 +222,9 @@ fun CategoryOptionsDialog(
                     onClick = safeDismiss,
                     modifier = Modifier.mouseClickable(onClick = safeDismiss),
                     shape = ButtonDefaults.shape(BrowseShapes.Control),
-                    colors = ButtonDefaults.colors(
-                        containerColor = BrowseColors.SurfaceAccent,
-                        focusedContainerColor = BrowseColors.SurfaceAccent,
-                        contentColor = BrowseColors.TextPrimary,
-                        focusedContentColor = BrowseColors.TextPrimary
-                    ),
+                    colors = secondaryButtonColors(),
                     border = focusRingButtonBorder(BrowseShapes.Control),
-                    scale = ButtonDefaults.scale(focusedScale = 1f)
+                    scale = ButtonDefaults.scale(focusedScale = BrowseFocusSpec.FocusedScale)
                 ) {
                     Text(stringResource(R.string.category_options_cancel))
                 }
@@ -243,7 +251,8 @@ private fun PremiumDialogAction(
             focusedContentColor = if (destructive) MaterialTheme.colorScheme.onErrorContainer else BrowseColors.TextPrimary
         ),
         border = focusRingButtonBorder(BrowseShapes.Control),
-        scale = ButtonDefaults.scale(focusedScale = 1f)
+        // A destructive row keeps its fill on focus (a solid Live fill fell under 3:1 against the ring), so the scale carries it.
+        scale = ButtonDefaults.scale(focusedScale = 1.02f)
     ) {
         Text(label)
     }

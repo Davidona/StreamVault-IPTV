@@ -6,6 +6,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.streamvault.data.local.entity.CategoryImportStageEntity
+import com.streamvault.data.local.entity.ChannelCategoryImportStageEntity
 import com.streamvault.data.local.entity.ChannelImportStageEntity
 import com.streamvault.data.local.entity.MovieImportStageEntity
 import com.streamvault.data.local.entity.SeriesImportStageEntity
@@ -36,6 +37,61 @@ interface CatalogSyncDao {
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertM3uChannelStagesIgnoringConflicts(rows: List<ChannelImportStageEntity>): List<Long>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertChannelCategoryStages(rows: List<ChannelCategoryImportStageEntity>)
+
+    @Query(
+        """
+        DELETE FROM channel_category_import_stage
+        WHERE provider_id = :providerId AND session_id = :sessionId
+          AND stream_id = :streamId AND category_id = :categoryId
+        """
+    )
+    suspend fun deleteChannelCategoryStage(providerId: Long, sessionId: Long, streamId: Long, categoryId: Long)
+
+    @Query("DELETE FROM channel_category_import_stage WHERE provider_id = :providerId AND session_id = :sessionId")
+    suspend fun clearChannelCategoryStages(providerId: Long, sessionId: Long)
+
+    @Query("DELETE FROM channel_category_import_stage WHERE provider_id = :providerId")
+    suspend fun clearProviderChannelCategoryStages(providerId: Long)
+
+    @Query("SELECT * FROM channel_category_import_stage WHERE provider_id = :providerId AND session_id = :sessionId")
+    suspend fun getChannelCategoryStages(providerId: Long, sessionId: Long): List<ChannelCategoryImportStageEntity>
+
+    @Query("DELETE FROM channel_category_memberships WHERE provider_id = :providerId")
+    suspend fun clearChannelCategoryMemberships(providerId: Long)
+
+    /**
+     * Rebuilds the secondary memberships of [providerId] from the staged import. Run right after
+     * the channel rows are applied so every staged stream id resolves to its channel row.
+     */
+    @Query(
+        """
+        INSERT OR IGNORE INTO channel_category_memberships (channel_id, provider_id, category_id)
+        SELECT c.id, c.provider_id, s.category_id
+        FROM channel_category_import_stage AS s
+        JOIN channels AS c ON c.provider_id = s.provider_id AND c.stream_id = s.stream_id
+        WHERE s.session_id = :sessionId AND s.provider_id = :providerId
+          AND (c.category_id IS NULL OR c.category_id <> s.category_id)
+        """
+    )
+    suspend fun insertChannelCategoryMembershipsFromStage(providerId: Long, sessionId: Long)
+
+    /** Channels that gained a secondary membership in a protected live category become protected. */
+    @Query(
+        """
+        UPDATE channels SET is_user_protected = 1
+        WHERE provider_id = :providerId AND is_user_protected = 0
+          AND id IN (
+              SELECT m.channel_id FROM channel_category_memberships AS m
+              JOIN categories AS cat ON cat.provider_id = m.provider_id
+                AND cat.category_id = m.category_id AND cat.type = 'LIVE'
+              WHERE m.provider_id = :providerId AND cat.is_user_protected = 1
+          )
+        """
+    )
+    suspend fun protectChannelsInProtectedSecondaryCategories(providerId: Long)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertMovieStages(rows: List<MovieImportStageEntity>)
@@ -77,6 +133,9 @@ interface CatalogSyncDao {
 
     @Query("DELETE FROM category_import_stage WHERE provider_id = :providerId")
     suspend fun clearProviderCategoryStages(providerId: Long)
+
+    @Query("DELETE FROM category_import_stage WHERE provider_id = :providerId AND type = :type")
+    suspend fun clearProviderCategoryStagesOfType(providerId: Long, type: String)
 
     @Query("SELECT * FROM category_import_stage WHERE provider_id = :providerId AND session_id = :sessionId AND type = :type")
     suspend fun getCategoryStages(providerId: Long, sessionId: Long, type: String): List<CategoryImportStageEntity>
@@ -374,6 +433,13 @@ interface CatalogSyncDao {
                   AND stage.provider_id = :providerId
                   AND stage.stream_id = channels.stream_id
             ),
+            epg_shift_minutes = (
+                SELECT stage.epg_shift_minutes
+                FROM channel_import_stage AS stage
+                WHERE stage.session_id = :sessionId
+                  AND stage.provider_id = :providerId
+                  AND stage.stream_id = channels.stream_id
+            ),
             logical_group_id = (
                 SELECT stage.logical_group_id
                 FROM channel_import_stage AS stage
@@ -418,9 +484,13 @@ interface CatalogSyncDao {
                 AND stage.stream_id = channels.stream_id
                 AND channels.sync_fingerprint != stage.sync_fingerprint
           )
+          AND channels.stream_id BETWEEN :fromKey AND :toKey
         """
     )
-    suspend fun updateChangedChannelsFromStage(providerId: Long, sessionId: Long)
+    suspend fun updateChangedChannelsFromStageInRange(providerId: Long, sessionId: Long, fromKey: Long, toKey: Long)
+
+    suspend fun updateChangedChannelsFromStage(providerId: Long, sessionId: Long) =
+        updateChangedChannelsFromStageInRange(providerId, sessionId, Long.MIN_VALUE, Long.MAX_VALUE)
 
     @Query(
         """
@@ -439,6 +509,7 @@ interface CatalogSyncDao {
             catchUpSource,
             catch_up_type,
             catch_up_correction_seconds,
+            epg_shift_minutes,
             logical_group_id,
             error_count,
             provider_id,
@@ -462,6 +533,7 @@ interface CatalogSyncDao {
             stage.catchUpSource,
             stage.catch_up_type,
             stage.catch_up_correction_seconds,
+            stage.epg_shift_minutes,
             stage.logical_group_id,
             stage.error_count,
             stage.provider_id,
@@ -472,12 +544,23 @@ interface CatalogSyncDao {
                   AND category.category_id = stage.category_id
                   AND category.type = 'LIVE'
                   AND category.is_user_protected = 1
+            ) OR EXISTS (
+                SELECT 1 FROM channel_category_import_stage AS secondary
+                JOIN categories AS category
+                  ON category.provider_id = secondary.provider_id
+                 AND category.category_id = secondary.category_id
+                 AND category.type = 'LIVE'
+                WHERE secondary.session_id = stage.session_id
+                  AND secondary.provider_id = stage.provider_id
+                  AND secondary.stream_id = stage.stream_id
+                  AND category.is_user_protected = 1
             ) THEN 1 ELSE 0 END,
             stage.playback_metadata_json,
             stage.sync_fingerprint
         FROM channel_import_stage AS stage
         WHERE stage.session_id = :sessionId
           AND stage.provider_id = :providerId
+          AND stage.stream_id BETWEEN :fromKey AND :toKey
           AND NOT EXISTS (
               SELECT 1
               FROM channels AS existing
@@ -486,12 +569,16 @@ interface CatalogSyncDao {
           )
         """
     )
-    suspend fun insertMissingChannelsFromStage(providerId: Long, sessionId: Long)
+    suspend fun insertMissingChannelsFromStageInRange(providerId: Long, sessionId: Long, fromKey: Long, toKey: Long)
+
+    suspend fun insertMissingChannelsFromStage(providerId: Long, sessionId: Long) =
+        insertMissingChannelsFromStageInRange(providerId, sessionId, Long.MIN_VALUE, Long.MAX_VALUE)
 
     @Query(
         """
         DELETE FROM channels
         WHERE provider_id = :providerId
+          AND channels.stream_id BETWEEN :fromKey AND :toKey
           AND NOT EXISTS (
               SELECT 1
               FROM channel_import_stage AS stage
@@ -501,7 +588,10 @@ interface CatalogSyncDao {
           )
         """
     )
-    suspend fun deleteStaleChannelsForStage(providerId: Long, sessionId: Long)
+    suspend fun deleteStaleChannelsForStageInRange(providerId: Long, sessionId: Long, fromKey: Long, toKey: Long)
+
+    suspend fun deleteStaleChannelsForStage(providerId: Long, sessionId: Long) =
+        deleteStaleChannelsForStageInRange(providerId, sessionId, Long.MIN_VALUE, Long.MAX_VALUE)
 
     @Query(
         """
@@ -528,6 +618,13 @@ interface CatalogSyncDao {
         UPDATE movies
         SET name = (
                 SELECT stage.name
+                FROM movie_import_stage AS stage
+                WHERE stage.session_id = :sessionId
+                  AND stage.provider_id = :providerId
+                  AND stage.stream_id = movies.stream_id
+            ),
+            sort_name = (
+                SELECT stage.sort_name
                 FROM movie_import_stage AS stage
                 WHERE stage.session_id = :sessionId
                   AND stage.provider_id = :providerId
@@ -680,17 +777,22 @@ interface CatalogSyncDao {
               WHERE stage.session_id = :sessionId
                 AND stage.provider_id = :providerId
                 AND stage.stream_id = movies.stream_id
-                AND movies.sync_fingerprint != stage.sync_fingerprint
+                AND (movies.sync_fingerprint != stage.sync_fingerprint OR movies.sort_name != stage.sort_name)
           )
+          AND movies.stream_id BETWEEN :fromKey AND :toKey
         """
     )
-    suspend fun updateChangedMoviesFromStage(providerId: Long, sessionId: Long)
+    suspend fun updateChangedMoviesFromStageInRange(providerId: Long, sessionId: Long, fromKey: Long, toKey: Long)
+
+    suspend fun updateChangedMoviesFromStage(providerId: Long, sessionId: Long) =
+        updateChangedMoviesFromStageInRange(providerId, sessionId, Long.MIN_VALUE, Long.MAX_VALUE)
 
     @Query(
         """
         INSERT INTO movies (
             stream_id,
             name,
+            sort_name,
             poster_url,
             backdrop_url,
             category_id,
@@ -724,6 +826,7 @@ interface CatalogSyncDao {
         SELECT
             stage.stream_id,
             stage.name,
+            stage.sort_name,
             stage.poster_url,
             stage.backdrop_url,
             stage.category_id,
@@ -762,6 +865,7 @@ interface CatalogSyncDao {
         FROM movie_import_stage AS stage
         WHERE stage.session_id = :sessionId
           AND stage.provider_id = :providerId
+          AND stage.stream_id BETWEEN :fromKey AND :toKey
           AND NOT EXISTS (
               SELECT 1
               FROM movies AS existing
@@ -770,12 +874,16 @@ interface CatalogSyncDao {
           )
         """
     )
-    suspend fun insertMissingMoviesFromStage(providerId: Long, sessionId: Long)
+    suspend fun insertMissingMoviesFromStageInRange(providerId: Long, sessionId: Long, fromKey: Long, toKey: Long)
+
+    suspend fun insertMissingMoviesFromStage(providerId: Long, sessionId: Long) =
+        insertMissingMoviesFromStageInRange(providerId, sessionId, Long.MIN_VALUE, Long.MAX_VALUE)
 
     @Query(
         """
         DELETE FROM movies
         WHERE provider_id = :providerId
+          AND movies.stream_id BETWEEN :fromKey AND :toKey
           AND NOT EXISTS (
               SELECT 1
               FROM movie_import_stage AS stage
@@ -785,13 +893,23 @@ interface CatalogSyncDao {
           )
         """
     )
-    suspend fun deleteStaleMoviesForStage(providerId: Long, sessionId: Long)
+    suspend fun deleteStaleMoviesForStageInRange(providerId: Long, sessionId: Long, fromKey: Long, toKey: Long)
+
+    suspend fun deleteStaleMoviesForStage(providerId: Long, sessionId: Long) =
+        deleteStaleMoviesForStageInRange(providerId, sessionId, Long.MIN_VALUE, Long.MAX_VALUE)
 
     @Query(
         """
         UPDATE series
         SET name = (
                 SELECT stage.name
+                FROM series_import_stage AS stage
+                WHERE stage.session_id = :sessionId
+                  AND stage.provider_id = :providerId
+                  AND stage.provider_series_key = COALESCE(NULLIF(series.provider_series_id, ''), CAST(series.series_id AS TEXT))
+            ),
+            sort_name = (
+                SELECT stage.sort_name
                 FROM series_import_stage AS stage
                 WHERE stage.session_id = :sessionId
                   AND stage.provider_id = :providerId
@@ -923,11 +1041,16 @@ interface CatalogSyncDao {
               WHERE stage.session_id = :sessionId
                 AND stage.provider_id = :providerId
                 AND stage.provider_series_key = COALESCE(NULLIF(series.provider_series_id, ''), CAST(series.series_id AS TEXT))
-                AND series.sync_fingerprint != stage.sync_fingerprint
+                AND (series.sync_fingerprint != stage.sync_fingerprint OR series.sort_name != stage.sort_name)
           )
+          AND series.id BETWEEN :fromKey AND :toKey
         """
     )
-    suspend fun updateChangedSeriesFromStage(providerId: Long, sessionId: Long)
+    /** Range is over the live row's primary key (`series.id`); the stage key is a text expression. */
+    suspend fun updateChangedSeriesFromStageInRange(providerId: Long, sessionId: Long, fromKey: Long, toKey: Long)
+
+    suspend fun updateChangedSeriesFromStage(providerId: Long, sessionId: Long) =
+        updateChangedSeriesFromStageInRange(providerId, sessionId, Long.MIN_VALUE, Long.MAX_VALUE)
 
     @Query(
         """
@@ -935,6 +1058,7 @@ interface CatalogSyncDao {
             series_id,
             provider_series_id,
             name,
+            sort_name,
             poster_url,
             backdrop_url,
             category_id,
@@ -962,6 +1086,7 @@ interface CatalogSyncDao {
             stage.series_id,
             stage.provider_series_id,
             stage.name,
+            stage.sort_name,
             stage.poster_url,
             stage.backdrop_url,
             stage.category_id,
@@ -993,6 +1118,7 @@ interface CatalogSyncDao {
         FROM series_import_stage AS stage
         WHERE stage.session_id = :sessionId
           AND stage.provider_id = :providerId
+          AND stage.rowid BETWEEN :fromKey AND :toKey
           AND NOT EXISTS (
               SELECT 1
               FROM series AS existing
@@ -1001,12 +1127,17 @@ interface CatalogSyncDao {
           )
         """
     )
-    suspend fun insertMissingSeriesFromStage(providerId: Long, sessionId: Long)
+    /** Range is over the stage table's implicit rowid; the stage key is a text expression. */
+    suspend fun insertMissingSeriesFromStageInRange(providerId: Long, sessionId: Long, fromKey: Long, toKey: Long)
+
+    suspend fun insertMissingSeriesFromStage(providerId: Long, sessionId: Long) =
+        insertMissingSeriesFromStageInRange(providerId, sessionId, Long.MIN_VALUE, Long.MAX_VALUE)
 
     @Query(
         """
         DELETE FROM series
         WHERE provider_id = :providerId
+          AND series.id BETWEEN :fromKey AND :toKey
           AND NOT EXISTS (
               SELECT 1
               FROM series_import_stage AS stage
@@ -1016,7 +1147,39 @@ interface CatalogSyncDao {
           )
         """
     )
-    suspend fun deleteStaleSeriesForStage(providerId: Long, sessionId: Long)
+    /** Range is over the live row's primary key (`series.id`). */
+    suspend fun deleteStaleSeriesForStageInRange(providerId: Long, sessionId: Long, fromKey: Long, toKey: Long)
+
+    suspend fun deleteStaleSeriesForStage(providerId: Long, sessionId: Long) =
+        deleteStaleSeriesForStageInRange(providerId, sessionId, Long.MIN_VALUE, Long.MAX_VALUE)
+
+    // ── Batch boundaries (sorted key lists the batched apply splits into ranges) ──
+
+    @Query(
+        """
+        SELECT stream_id FROM channel_import_stage WHERE session_id = :sessionId AND provider_id = :providerId
+        UNION
+        SELECT stream_id FROM channels WHERE provider_id = :providerId
+        ORDER BY 1
+        """
+    )
+    suspend fun getChannelBatchKeys(providerId: Long, sessionId: Long): List<Long>
+
+    @Query(
+        """
+        SELECT stream_id FROM movie_import_stage WHERE session_id = :sessionId AND provider_id = :providerId
+        UNION
+        SELECT stream_id FROM movies WHERE provider_id = :providerId
+        ORDER BY 1
+        """
+    )
+    suspend fun getMovieBatchKeys(providerId: Long, sessionId: Long): List<Long>
+
+    @Query("SELECT id FROM series WHERE provider_id = :providerId ORDER BY id")
+    suspend fun getSeriesLiveBatchKeys(providerId: Long): List<Long>
+
+    @Query("SELECT rowid FROM series_import_stage WHERE session_id = :sessionId AND provider_id = :providerId ORDER BY rowid")
+    suspend fun getSeriesStageBatchKeys(providerId: Long, sessionId: Long): List<Long>
 
     // ── FTS bulk rebuild (call once after each bulk catalog write, outside the transaction) ──
 

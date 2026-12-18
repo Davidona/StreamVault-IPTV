@@ -79,4 +79,9 @@
     <string name="plugins_deactivating">Деактивиране на %1$s...</string>
     <string name="plugins_review_settings">Прегледайте маркираните настройки на добавката</string>
     <string name="plugins_operation_running">Операцията с добавката още се изпълнява</string>
+    <string name="downloads_section_movies">Филми</string>
+    <string name="downloads_section_other_episodes">Други епизоди</string>
+  <string name="welcome_phone_title">Премиум IPTV, където и да сте</string>
+  <string name="welcome_phone_subtitle">Гледайте телевизия на живо, филми и сериали от вашия доставчик. Добавете доставчик, за да започнете.</string>
+  <string name="welcome_loading_subtitle_slow">Вашата библиотека се обновява. Ще се отвори веднага щом е готова.</string>
 </resources>

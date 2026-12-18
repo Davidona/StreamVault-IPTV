@@ -215,7 +215,7 @@ class XtreamLiveSyncBenchmarkTest {
                                 ),
                                 onProgress = { label ->
                                     // Retain milestones, not every category label.
-                                    val phase = when (label) {
+                                    val phase = when (label.englishText) {
                                         "Loading Live TV channels..." -> "live-start"
                                         "Saving Live TV channels..." -> "commit-start"
                                         "Live TV ready." -> "live-committed"

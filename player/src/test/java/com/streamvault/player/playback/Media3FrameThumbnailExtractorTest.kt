@@ -73,7 +73,7 @@ class Media3FrameThumbnailExtractorTest {
     }
 
     @Test
-    fun `returns null and closes the session when extraction fails`() = runTest {
+    fun `returns null and keeps the session when there is no frame`() = runTest {
         val sessionFactory = RecordingFrameThumbnailSessionFactory(frame = null)
         val extractor = Media3FrameThumbnailExtractor(
             context = RuntimeEnvironment.getApplication(),
@@ -89,6 +89,8 @@ class Media3FrameThumbnailExtractorTest {
         )
 
         assertThat(extractor.loadFrame(request, positionMs = 0L)).isNull()
+        assertThat(sessionFactory.sessions.single().closeCount).isEqualTo(0)
+        extractor.closeIdleSession()
         assertThat(sessionFactory.sessions.single().closeCount).isEqualTo(1)
     }
 

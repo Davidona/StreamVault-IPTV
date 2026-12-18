@@ -24,4 +24,19 @@
     <string name="player_conn_sched_keep">Blijf %1$s kijken</string>
     <string name="player_conn_sched_countdown">Overschakelen over %1$d s</string>
     <string name="player_conn_other_channel">een ander kanaal</string>
+    <string name="player_auto_revert_blocked_recording">Kon niet terugkeren naar het vorige kanaal omdat een opname uw verbinding gebruikt.</string>
+    <string name="player_stream_resolution_failed">Kan geen afspeelbare stream voor dit item ophalen. Probeer het opnieuw.</string>
+    <string name="player_portal_playback_path_unsupported">Deze portal vereist een ander afspeelpad dan de standaardopdracht.</string>
+    <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
+    <string name="player_episode_code_format">S%1$dE%2$d</string>
+    <string name="player_phone_brightness_percent">Helderheid %1$d%%</string>
+    <string name="player_phone_volume_percent">Volume %1$d%%</string>
+    <string name="player_phone_unlock">Bediening ontgrendelen</string>
+    <string name="player_phone_next_channel">Volgende zender</string>
+    <string name="player_phone_previous_channel">Vorige zender</string>
+    <string name="player_phone_back">Terug</string>
+    <string name="player_phone_lock">Bediening vergrendelen</string>
+    <string name="player_phone_rotate">Scherm draaien</string>
+    <string name="player_phone_fullscreen">Volledig scherm</string>
+    <string name="player_phone_channels">Zenders</string>
 </resources>

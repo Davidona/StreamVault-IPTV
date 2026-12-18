@@ -22,6 +22,7 @@
     <string name="player_action_format">Formato</string>
     <string name="player_action_group">grupo</string>
     <string name="player_action_guide">Guía</string>
+    <string name="player_action_add_to_playlist">Añadir a la lista</string>
     <string name="player_action_mute">Silenciar</string>
     <string name="player_action_pip">imagen</string>
     <string name="player_action_playback">Reproducción</string>
@@ -116,6 +117,7 @@
     <string name="player_jump_to_live">Ir al directo</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Último canal</string>
+    <string name="player_no_last_channel">Aún no hay un canal anterior</string>
     <string name="player_last_group_hint">Vuelve al último grupo en vivo que estabas explorando.</string>
     <string name="player_last_group_label">Último: %1$s</string>
     <string name="player_live_buffer_depth">Búfer %1$s</string>
@@ -155,7 +157,7 @@
     <string name="player_recording_scheduled_badge">Programado</string>
     <string name="player_resolution_auto_label">Automático: %1$s</string>
     <string name="player_restart">Reiniciar</string>
-    <string name="player_resume">Currículum</string>
+    <string name="player_resume">Reanudar</string>
     <string name="player_resume_desc">¿Quieres reanudar %1$s desde donde lo dejaste?</string>
     <string name="player_resume_start_over">Empezar de nuevo</string>
     <string name="player_resume_title">Reanudar reproducción</string>
@@ -409,4 +411,7 @@
     <string name="player_season_label">Temporada %1$d</string>
     <string name="player_episode_label">Episodio %1$d</string>
     <string name="player_vod_ends_at">Termina a las %1$s</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s está programado, pero Android puede iniciarlo con unos minutos de retraso. Permite las alarmas y recordatorios para una hora exacta.</string>
+    <string name="player_allow_exact_alarms_action">Permitir hora exacta</string>
+    <string name="player_single_stream_invalid_headers">Los encabezados de solicitud de esta transmisión no son válidos.</string>
 </resources>

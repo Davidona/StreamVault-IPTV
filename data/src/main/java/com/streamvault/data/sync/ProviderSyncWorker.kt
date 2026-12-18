@@ -9,6 +9,7 @@ import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
+import androidx.work.ForegroundInfo
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
@@ -17,10 +18,13 @@ import androidx.work.WorkRequest
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.google.gson.Gson
+import com.streamvault.data.R
 import com.streamvault.data.local.dao.ProviderDao
 import com.streamvault.data.local.dao.ProviderConfigRevisionDao
 import com.streamvault.data.local.dao.ChannelDao
 import com.streamvault.data.local.dao.CategoryDao
+import com.streamvault.data.local.dao.MovieDao
+import com.streamvault.data.local.dao.SeriesDao
 import com.streamvault.data.local.dao.XtreamIndexJobDao
 import com.streamvault.data.local.dao.XtreamLiveOnboardingDao
 import com.streamvault.data.local.DatabaseTransactionRunner
@@ -46,6 +50,7 @@ import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.ProviderEpgSyncMode
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.SyncState
+import com.streamvault.domain.model.contentPolicy
 import com.streamvault.domain.repository.SyncMetadataRepository
 import com.streamvault.domain.util.PersistedTimestampPolicy
 import dagger.hilt.EntryPoint
@@ -57,6 +62,7 @@ import com.streamvault.domain.provider.ProviderSetupFailureKind
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 internal suspend fun reconcileTargetedProviderStatus(
@@ -68,8 +74,12 @@ internal suspend fun reconcileTargetedProviderStatus(
     provider: com.streamvault.data.local.entity.ProviderEntity,
     result: com.streamvault.domain.model.Result<Unit>,
     activateOnSuccess: Boolean = true,
-    currentTimeMillis: Long = System.currentTimeMillis()
+    currentTimeMillis: Long = System.currentTimeMillis(),
+    movieDao: MovieDao? = null,
+    seriesDao: SeriesDao? = null
 ) {
+    // Only targeted column writes below: `provider` was read before the sync started, so a
+    // full-row update would overwrite a rename/URL edit made while a long sync ran.
     when (result) {
         is com.streamvault.domain.model.Result.Success -> {
             val finalStatus = if (syncManager.currentSyncState(provider.id) is SyncState.Partial) {
@@ -84,34 +94,63 @@ internal suspend fun reconcileTargetedProviderStatus(
                     categoryDao,
                     syncMetadataRepository
                 )) {
-                providerDao.update(
-                    provider.copy(
-                        isActive = false,
-                        status = ProviderStatus.PARTIAL,
-                        lastSyncedAt = currentTimeMillis
-                    )
+                providerDao.updateStatusAndSyncTimeAndDeactivate(
+                    provider.id,
+                    ProviderStatus.PARTIAL,
+                    currentTimeMillis
                 )
                 return
             }
             val currentProvider = providerDao.getById(provider.id) ?: provider
-            providerDao.update(
-                provider.copy(
-                    // A periodic sync must never change the user's selected provider. The
-                    // explicit targeted-resume path may activate its provider, while all other
-                    // successful syncs retain the current persisted selection.
-                    isActive = activateOnSuccess || currentProvider.isActive,
-                    status = finalStatus,
-                    lastSyncedAt = currentTimeMillis
-                )
-            )
+            providerDao.updateStatusAndSyncTime(provider.id, finalStatus, currentTimeMillis)
+            // A periodic sync must never change the user's selected provider. The explicit
+            // targeted-resume path may activate its provider, while all other successful syncs
+            // retain the current persisted selection.
+            if (activateOnSuccess && !currentProvider.isActive) {
+                providerDao.setActive(provider.id)
+            }
         }
         is com.streamvault.domain.model.Result.Error -> {
-            if (provider.status != ProviderStatus.PARTIAL) {
-                providerDao.update(provider.copy(isActive = false, status = ProviderStatus.ERROR))
+            val currentProvider = providerDao.getById(provider.id) ?: provider
+            if (currentProvider.status != ProviderStatus.PARTIAL) {
+                if (hasCommittedCatalog(provider, channelDao, categoryDao, syncMetadataRepository, movieDao, seriesDao)) {
+                    // The previously committed catalog is intact: a transient failure (DNS, 5xx)
+                    // must not deselect the user's provider. Record the error status only.
+                    providerDao.updateStatus(provider.id, ProviderStatus.ERROR)
+                } else {
+                    // Never had a usable catalog: nothing to fall back to, so keep it out of the
+                    // selectable/active slot.
+                    providerDao.updateStatusAndDeactivate(provider.id, ProviderStatus.ERROR)
+                }
             }
         }
         is com.streamvault.domain.model.Result.Loading -> Unit
     }
+}
+
+/** True when the provider already has committed channels or VOD/series content to fall back on. */
+internal suspend fun hasCommittedCatalog(
+    provider: ProviderEntity,
+    channelDao: ChannelDao,
+    categoryDao: CategoryDao,
+    syncMetadataRepository: SyncMetadataRepository,
+    movieDao: MovieDao? = null,
+    seriesDao: SeriesDao? = null
+): Boolean {
+    if (channelDao.getCount(provider.id).first() > 0) return true
+    // Jellyfin and VOD-only M3U catalogs have movies/series but may have no channels.
+    if (movieDao != null && movieDao.getCount(provider.id).first() > 0) return true
+    if (seriesDao != null && seriesDao.getCount(provider.id).first() > 0) return true
+    if (provider.type != ProviderType.XTREAM_CODES && provider.type != ProviderType.STALKER_PORTAL) {
+        return false
+    }
+    return hasUsableLiveCatalogForActivation(
+        provider.id,
+        provider.type,
+        channelDao,
+        categoryDao,
+        syncMetadataRepository
+    )
 }
 
 internal fun isFreshRunningIndexJob(
@@ -128,6 +167,7 @@ internal fun shouldRunPersistedIndexJob(
 ): Boolean {
     if (job == null) return true
     if (job.state == "FAILED_PERMANENT") return false
+    if (job.state == XTREAM_INDEX_STATE_DISABLED) return false
     if (job.state in setOf("QUEUED", "PARTIAL", "STALE", "FAILED_RETRYABLE")) return true
     if (job.state == "RUNNING") {
         return !isFreshRunningIndexJob(job.updatedAt, now, staleRunningAfterMillis)
@@ -234,6 +274,8 @@ class ProviderSyncWorker(
         fun providerDao(): ProviderDao
         fun channelDao(): ChannelDao
         fun categoryDao(): CategoryDao
+        fun movieDao(): MovieDao
+        fun seriesDao(): SeriesDao
         fun syncCommands(): ProviderSyncCommands
         fun syncMetadataRepository(): SyncMetadataRepository
         fun providerConfigRevisionDao(): ProviderConfigRevisionDao
@@ -246,11 +288,32 @@ class ProviderSyncWorker(
         fun providerWorkflowRunner(): ProviderWorkflowRunner
         fun providerWorkflowCommitFence(): ProviderWorkflowCommitFence
         fun databaseTransactionRunner(): DatabaseTransactionRunner
+        fun sectionTransitions(): ProviderSectionTransitions
     }
 
-    override suspend fun doWork(): Result = kotlinx.coroutines.withContext(
-        AutomaticSyncExecution.idleSatisfied.asContextElement(inputData.getBoolean("idle_constraint", false))
-    ) { runProviderWork() }
+    override suspend fun doWork(): Result = coroutineScope {
+        val promotion = launch {
+            promoteToForegroundWhenLongRunning(
+                TAG,
+                PROVIDER_SYNC_FOREGROUND_NOTIFICATION_ID,
+                R.string.sync_notification_catalog_title
+            )
+        }
+        try {
+            kotlinx.coroutines.withContext(
+                AutomaticSyncExecution.idleSatisfied.asContextElement(inputData.getBoolean("idle_constraint", false))
+            ) { runProviderWork() }
+        } finally {
+            promotion.cancel()
+        }
+    }
+
+    /** Required for expedited work (and API < 31 expedited fallback). */
+    override suspend fun getForegroundInfo(): ForegroundInfo = buildSyncForegroundInfo(
+        applicationContext,
+        PROVIDER_SYNC_FOREGROUND_NOTIFICATION_ID,
+        R.string.sync_notification_catalog_title
+    )
 
     private suspend fun runProviderWork(): Result {
         return try {
@@ -467,6 +530,8 @@ class ProviderSyncWorker(
                 categoryDao = entryPoint.categoryDao(),
                 syncMetadataRepository = entryPoint.syncMetadataRepository(),
                 syncManager = entryPoint.syncCommands(),
+                movieDao = entryPoint.movieDao(),
+                seriesDao = entryPoint.seriesDao(),
                 provider = provider,
                 result = result,
                 activateOnSuccess = activateOnSuccess &&
@@ -526,6 +591,9 @@ class ProviderSyncWorker(
             decodedRevision.configurationGeneration
         }
 
+        // Taken before the commit: the committed configuration is still the one being replaced.
+        val previousPolicy = runCatching { entryPoint.sectionTransitions().currentPolicy(providerId) }.getOrNull()
+
         val result = withProviderConfigRevisionHeartbeat(revisionDao, providerId, revisionNumber) {
             entryPoint.syncCommands().syncWithProviderOverride(
             providerId = providerId,
@@ -577,6 +645,10 @@ class ProviderSyncWorker(
         )
         }
         val finalState = revisionDao.getState(providerId, revisionNumber)
+        if (finalState == ProviderConfigRevisionState.COMMITTED) {
+            // The recovered edit may have turned sections off: delete their data now the gate is closed.
+            entryPoint.sectionTransitions().apply(providerId, previousPolicy, candidate.contentPolicy())
+        }
         return when (result) {
             is com.streamvault.domain.model.Result.Success -> {
                 if (finalState != ProviderConfigRevisionState.COMMITTED) {
@@ -833,6 +905,8 @@ class ProviderSyncWorker(
             categoryDao = entryPoint.categoryDao(),
             syncMetadataRepository = entryPoint.syncMetadataRepository(),
             syncManager = entryPoint.syncCommands(),
+            movieDao = entryPoint.movieDao(),
+            seriesDao = entryPoint.seriesDao(),
             provider = provider,
             result = result
         )

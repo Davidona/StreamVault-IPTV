@@ -58,6 +58,7 @@
     <string name="player_action_format">Format</string>
     <string name="player_action_group">Grupa</string>
     <string name="player_action_guide">Vodič</string>
+    <string name="player_action_add_to_playlist">Dodaj na playlistu</string>
     <string name="player_action_mute">Isključi zvuk</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Reprodukcija</string>
@@ -174,6 +175,7 @@
     <string name="player_jump_to_live">Skoči na uživo</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Posljednji kanal</string>
+    <string name="player_no_last_channel">Još nema prethodnog kanala</string>
     <string name="player_last_group_hint">Vratite se na posljednju skupinu uživo koju ste pregledavali.</string>
     <string name="player_last_group_label">Posljednje: %1$s</string>
     <string name="player_live_buffer_depth">Međuspremnik %1$s</string>
@@ -400,4 +402,7 @@
     <string name="player_season_label">Sezona %1$d</string>
     <string name="player_episode_label">Epizoda %1$d</string>
     <string name="player_vod_ends_at">Završava u %1$s</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s je zakazan, ali ga Android može pokrenuti s nekoliko minuta kašnjenja. Dopustite alarme i podsjetnike za točno vrijeme.</string>
+    <string name="player_allow_exact_alarms_action">Dopusti točno vrijeme</string>
+    <string name="player_single_stream_invalid_headers">Zaglavlja zahtjeva za ovaj stream nisu valjana.</string>
 </resources>

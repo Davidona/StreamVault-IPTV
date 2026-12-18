@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">別の録画とこの録画が重複しています。</string>
     <string name="recording_failure_provider_limit">プロバイダーの接続数の上限に達しました。</string>
     <string name="recording_failure_unknown">予期しないエラーのため録画が停止しました。</string>
+    <string name="recording_failure_background_start">Android がこの録画のバックグラウンドでの開始をブロックしました。システム設定で StreamVault の正確なアラームを許可してください。</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">録画中: %1$d 件</string>
     <string name="recording_service_starting">録画サービスを開始しています</string>
@@ -25,4 +26,7 @@
     <string name="recording_time_limit_title">録画が途中で停止しました: %1$s</string>
     <string name="recording_time_limit_body_kept">バックグラウンド録画に対する Android の 1 日 6 時間の上限に達しました。ここまでに録画された部分は保存されています。</string>
     <string name="recording_time_limit_body_empty">何も録画される前に、バックグラウンド録画に対する Android の 1 日 6 時間の上限に達しました。</string>
+    <string name="sync_notification_channel_name">バックグラウンド同期</string>
+    <string name="sync_notification_catalog_title">チャンネルとプレイリストを更新しています</string>
+    <string name="sync_notification_guide_title">テレビ番組表を更新しています</string>
 </resources>

@@ -7,6 +7,7 @@ fun SettingsUiState.applyPreferenceSnapshot(
     val cachedAppUpdate = snapshot.toCachedAppUpdateUiModel(isRemoteVersionNewer)
     return copy(
         providers = snapshot.providers,
+        providersLoaded = true,
         activeProviderId = snapshot.activeProviderId,
         parentalControlLevel = snapshot.parentalControlLevel,
         hasParentalPin = snapshot.hasParentalPin,
@@ -20,6 +21,7 @@ fun SettingsUiState.applyPreferenceSnapshot(
         playerMediaSessionEnabled = snapshot.playerMediaSessionEnabled,
         playerBackButtonVisibility = snapshot.playerBackButtonVisibility,
         playerConfirmClosePlayback = snapshot.playerConfirmClosePlayback,
+        showCloseButton = snapshot.showCloseButton,
         playerFastRetryOnTransientFailures = snapshot.playerFastRetryOnTransientFailures,
         playerAudioDecoderMode = snapshot.playerAudioDecoderMode,
         playerVideoDecoderMode = snapshot.playerVideoDecoderMode,
@@ -37,6 +39,8 @@ fun SettingsUiState.applyPreferenceSnapshot(
         playerControlsTimeoutSeconds = snapshot.playerControlsTimeoutSeconds,
         playerLiveOverlayTimeoutSeconds = snapshot.playerLiveOverlayTimeoutSeconds,
         playerLiveClockEnabled = snapshot.playerLiveClockEnabled,
+        playerMovieClockEnabled = snapshot.playerMovieClockEnabled,
+        playerSeriesClockEnabled = snapshot.playerSeriesClockEnabled,
         playerLiveClockPosition = snapshot.playerLiveClockPosition,
         playerLiveClockSize = snapshot.playerLiveClockSize,
         playerLiveClockFont = snapshot.playerLiveClockFont,
@@ -101,7 +105,7 @@ fun SettingsUiState.applyPreferenceSnapshot(
         playerRefreshRateMatchingEnabled = snapshot.playerRefreshRateMatchingEnabled,
         preventStandbyDuringPlayback = snapshot.preventStandbyDuringPlayback,
         zapAutoRevert = snapshot.zapAutoRevert,
-        invertLiveZapDirection = snapshot.invertLiveZapDirection,
+        liveRemoteLayout = snapshot.liveRemoteLayout,
         autoPlayNextEpisode = snapshot.autoPlayNextEpisode,
         autoCheckAppUpdates = snapshot.autoCheckAppUpdates,
         autoDownloadAppUpdates = snapshot.autoDownloadAppUpdates,

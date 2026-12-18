@@ -11,7 +11,7 @@
 ### Contrast (WCAG relative luminance ratio)
 7. Text under 18sp regular (or 14sp bold): at least 4.5:1. Larger text: at least 3:1. Meaningful non-text UI (icons, borders, progress vs track, toggle state, focus ring): at least 3:1.
 8. Measure against the real background in resting, focused, pressed, and selected states. Must hold in all nine themes: `classic_blue`, `m3_purple`, `light`, `forest`, `sunset`, `ocean`, `rose`, `amoled_black`, `vintage`.
-9. Text over video or artwork needs a scrim of black at 55% alpha or more, limited to the text region. No new full-width translucent layer over video without a measured GPU frame time on the TCL TV.
+9. Text over video or artwork needs a scrim of black at 55% alpha or more, limited to the text region.
 10. Never convey state (live, error, selected, focused) by color alone. Add a label, icon, shape, or border.
 11. Compute ratios, don't judge by eye. Contrast-sensitive components get a unit test like `BrowsePaletteContrastTest`, iterating every palette id.
 

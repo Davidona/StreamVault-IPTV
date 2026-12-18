@@ -1,5 +1,9 @@
 package com.streamvault.data.remote.stalker
 
+import com.streamvault.domain.provider.ProviderSetupDetail
+import com.streamvault.domain.provider.ProviderSetupDetailException
+import com.streamvault.domain.provider.ProviderSetupProgress
+import com.streamvault.domain.provider.ProviderSetupStep
 import com.streamvault.domain.model.StalkerCompatibilityRegistry
 
 import android.util.Log
@@ -135,6 +139,9 @@ class OkHttpStalkerApiService @Inject constructor(
     ): Result<Pair<StalkerSession, StalkerProviderProfile>> {
         var lastError: Throwable? = null
         val failedHandshakeAttempts = mutableSetOf<String>()
+        // Once a portal asks for the full MAG identity, every later attempt of this login
+        // sends it too, so discovery does not re-learn the same rejection per recipe.
+        var derivedIdentityRequired = false
         val hintedLoadUrls = probePortalBaseHintCandidates(profile)
         val authModes = candidateAuthModes(profile)
         for (effectiveAuthMode in authModes) {
@@ -144,11 +151,12 @@ class OkHttpStalkerApiService @Inject constructor(
                 val attempt = attempts.removeFirst()
                 val recipeIndex = attempt.recipeIndex
                 val recipe = attempt.recipe
+                val deriveIdentity = attempt.deriveIdentity || derivedIdentityRequired
                 var loadUrl = attempt.loadUrl
                 var endpointFamily = endpointPreferenceFor(loadUrl).name
                 val profileLabel = StalkerCompatibilityRegistry.find(recipe.compatibilityProfileId)
                     ?.displayName ?: recipe.compatibilityProfileId
-                profile.onProgress?.invoke("Trying $profileLabel")
+                profile.onProgress?.invoke(ProviderSetupProgress.Step(ProviderSetupStep.TRYING_PROFILE, profileLabel))
                 StalkerTelemetry.authenticationAttempt(
                     profile.providerId,
                     recipe.compatibilityProfileId,
@@ -166,7 +174,8 @@ class OkHttpStalkerApiService @Inject constructor(
                     hashDiscoveryHeaderPolicy(profile),
                     profile.transportGrant?.origin?.authority.orEmpty(),
                     profile.transportGrant?.spkiSha256.orEmpty(),
-                    profile.transportGrant?.consentedAt?.toString().orEmpty()
+                    profile.transportGrant?.consentedAt?.toString().orEmpty(),
+                    deriveIdentity.toString()
                 ).joinToString("|")
                 if (handshakeAttemptKey in failedHandshakeAttempts) {
                     continue
@@ -174,7 +183,7 @@ class OkHttpStalkerApiService @Inject constructor(
                     var referer = StalkerUrlFactory.portalReferer(loadUrl)
                     val evidence = mutableListOf<String>()
                     val recipeEvidence = mutableListOf("recipe:${recipe.recipe.name}", "preset:${recipe.magPreset.name}")
-                    val attemptProfile = profile.withRecipe(recipe, effectiveAuthMode)
+                    val attemptProfile = profile.withRecipe(recipe, effectiveAuthMode, deriveIdentity)
                     val sessionScope = sessionScopeFor(attemptProfile)
                     sessionScope.cookieJar.clear()
                     sessionScope.restoredCookieHeader = ""
@@ -237,7 +246,7 @@ class OkHttpStalkerApiService @Inject constructor(
                         evidence += "endpoint_redirect"
                     }
                     evidence += "handshake"
-                    profile.onProgress?.invoke("Handshake accepted")
+                    profile.onProgress?.invoke(ProviderSetupProgress.Step(ProviderSetupStep.HANDSHAKE_ACCEPTED))
                     StalkerTelemetry.authenticationAttempt(
                         profile.providerId,
                         recipe.compatibilityProfileId,
@@ -248,7 +257,7 @@ class OkHttpStalkerApiService @Inject constructor(
 
                     if (recipe.authMode.requiresCredentials()) {
                         if (attemptProfile.username.isBlank()) {
-                            lastError = IOException("Portal requires account credentials for this connection.")
+                            lastError = ProviderSetupDetailException(ProviderSetupDetail.STALKER_CREDENTIALS_REQUIRED, "Portal requires account credentials for this connection.")
                             continue
                         }
                         val authPayload = runSuspendCatching {
@@ -310,7 +319,7 @@ class OkHttpStalkerApiService @Inject constructor(
                                 profile = attemptProfile,
                                 handshakeRandom = handshakeRandom
                             )
-                        )
+                        ).also { it.ensureNoPortalError() }
                     }.getOrElse { error ->
                         if (error is CancellationException) throw error
                         StalkerTelemetry.authenticationAttempt(
@@ -322,16 +331,35 @@ class OkHttpStalkerApiService @Inject constructor(
                         )
                         if (error.isTerminalStalkerDiscoveryFailure()) return Result.error(error.message.orEmpty(), error)
                         lastError = preferredAuthenticationFailure(lastError, error)
+                        // The portal wants the full MAG identity: retry this same attempt once
+                        // with serial/device IDs/hash derived from the MAC (user values win).
+                        if (error is StalkerApiError.DeviceIdentityRejected &&
+                            !error.invalidHash &&
+                            !attemptProfile.advancedOptions.macDerivedIdentity &&
+                            deriveStalkerIdentity(profile.macAddress) != null &&
+                            !derivedIdentityRequired
+                        ) {
+                            derivedIdentityRequired = true
+                            attempts.addFirst(attempt.copy(deriveIdentity = true))
+                            StalkerTelemetry.authenticationAttempt(
+                                profile.providerId,
+                                recipe.compatibilityProfileId,
+                                endpointFamily,
+                                "PROFILE",
+                                "DERIVED_IDENTITY_RETRY"
+                            )
+                        }
                         continue
                     }
-                    profilePayload.ensureNoPortalError()
                     evidence += "get_profile"
                     profile.onProgress?.invoke(
-                        if (profile.requireCatalogValidation) {
-                            "Profile accepted; checking catalog"
-                        } else {
-                            "Profile accepted"
-                        }
+                        ProviderSetupProgress.Step(
+                            if (profile.requireCatalogValidation) {
+                                ProviderSetupStep.PROFILE_ACCEPTED_CHECKING_CATALOG
+                            } else {
+                                ProviderSetupStep.PROFILE_ACCEPTED
+                            }
+                        )
                     )
                     StalkerTelemetry.authenticationAttempt(
                         profile.providerId,
@@ -450,7 +478,10 @@ class OkHttpStalkerApiService @Inject constructor(
                                         loadUrl = attempt.loadUrl
                                     )
                                     profile.onProgress?.invoke(
-                                        "Portal reports ${reportedProfile.displayName}; validating that profile"
+                                        ProviderSetupProgress.Step(
+                                            ProviderSetupStep.PORTAL_REPORTS_PROFILE,
+                                            reportedProfile.displayName
+                                        )
                                     )
                                     StalkerTelemetry.authenticationAttempt(
                                         profile.providerId,
@@ -466,7 +497,7 @@ class OkHttpStalkerApiService @Inject constructor(
                                     retriedPartialAuthorization.add(retryKey)
                                 ) {
                                     attempts.addFirst(attempt)
-                                    profile.onProgress?.invoke("Catalog authorization rejected; retrying fresh session")
+                                    profile.onProgress?.invoke(ProviderSetupProgress.Step(ProviderSetupStep.RETRYING_FRESH_SESSION))
                                     StalkerTelemetry.authenticationAttempt(
                                         profile.providerId,
                                         recipe.compatibilityProfileId,
@@ -492,7 +523,10 @@ class OkHttpStalkerApiService @Inject constructor(
                                 lastError = preferredAuthenticationFailure(lastError, error)
                                 if (profile.allowCompatibilityDiscovery) {
                                     profile.onProgress?.invoke(
-                                        "Catalog rejected $profileLabel; trying another compatibility profile"
+                                        ProviderSetupProgress.Step(
+                                            ProviderSetupStep.CATALOG_REJECTED_TRYING_OTHER_PROFILE,
+                                            profileLabel
+                                        )
                                     )
                                     continue
                                 }
@@ -539,11 +573,11 @@ class OkHttpStalkerApiService @Inject constructor(
                         attemptProfile.username.isNotBlank() &&
                         ambiguousState
                     ) {
-                        lastError = IOException("Portal partially accepted MAC identity; retrying credential-backed auth.")
+                        lastError = ProviderSetupDetailException(ProviderSetupDetail.STALKER_MAC_PARTIAL, "Portal partially accepted MAC identity; retrying credential-backed auth.")
                         continue
                     }
                     if (effectiveAuthMode == StalkerAuthMode.MAC_ONLY && credentialRequired) {
-                        lastError = IOException("Portal requires account credentials for this connection.")
+                        lastError = ProviderSetupDetailException(ProviderSetupDetail.STALKER_CREDENTIALS_REQUIRED, "Portal requires account credentials for this connection.")
                         continue
                     }
                     val fallbackRecipeUsed = recipeIndex > 0
@@ -603,6 +637,7 @@ class OkHttpStalkerApiService @Inject constructor(
                         ),
                         ambiguousState = ambiguousState,
                         compatibilityProfileId = recipe.compatibilityProfileId,
+                        macDerivedIdentity = attemptProfile.advancedOptions.macDerivedIdentity,
                         profileRevision = StalkerCompatibilityRegistry.REVISION,
                         profileVerification = StalkerCompatibilityRegistry.find(recipe.compatibilityProfileId)
                             ?.verification ?: com.streamvault.domain.model.StalkerProfileVerification.UNVERIFIED,
@@ -1310,7 +1345,7 @@ class OkHttpStalkerApiService @Inject constructor(
         seriesNumber: Int?,
         archiveStartSeconds: Long?,
         archiveEndSeconds: Long?
-    ): Result<String> = runApiCall("Failed to resolve playback link") {
+    ): Result<String> = runApiCall("Failed to resolve playback link", maxAttempts = 1) {
         val type = when (kind) {
             StalkerStreamKind.LIVE,
             StalkerStreamKind.ARCHIVE -> "itv"
@@ -1366,7 +1401,7 @@ class OkHttpStalkerApiService @Inject constructor(
             ?.trim()
             ?.takeIf { it.isNotBlank() }
             ?.let { resolved ->
-                val playbackUrl = if (kind == StalkerStreamKind.ARCHIVE) {
+                val rawPlaybackUrl = if (kind == StalkerStreamKind.ARCHIVE) {
                     appendArchiveWindow(
                         url = resolved,
                         startSeconds = archiveStartSeconds,
@@ -1375,6 +1410,9 @@ class OkHttpStalkerApiService @Inject constructor(
                 } else {
                     resolved
                 }
+                // Portals may return unescaped spaces/brackets; encode before validating so such
+                // links are kept instead of rejected.
+                val playbackUrl = StreamEntryUrlPolicy.encodeIllegalCharacters(rawPlaybackUrl)
                 if (!StreamEntryUrlPolicy.isAllowed(playbackUrl)) {
                     throw StalkerApiError.UnsupportedProtocol(
                         "Portal returned an unsupported playback URL scheme."
@@ -1427,6 +1465,7 @@ class OkHttpStalkerApiService @Inject constructor(
         val items = mutableListOf<StalkerItemRecord>()
         val zoneId = profile.timezone.toPortalZoneId()
         val fingerprints = mutableSetOf<String>()
+        val seenIds = HashSet<String>()
         var page = 1
         var advertisedTotalPages: Int? = null
         var pinnedPageSize: Int? = null
@@ -1450,32 +1489,26 @@ class OkHttpStalkerApiService @Inject constructor(
                 ).joinToString(":")
             }
             if (page > 1 && fingerprint.isNotEmpty() && !fingerprints.add(fingerprint)) {
-                throw StalkerApiError.Malformed(
-                    "Portal repeated a catalog page while loading page $page."
-                )
+                // Portal ignores `p` or loops: keep what was collected and report truncation.
+                break
             }
             if (fingerprint.isNotEmpty()) fingerprints += fingerprint
 
             if (pinnedPageSize == null) pinnedPageSize = pagePayload.pageSize(pageEntries.size).takeIf { it > 0 }
             val reportedTotalPages = pagePayload.advertisedTotalPages(pinnedPageSize)
-            if (advertisedTotalPages != null && reportedTotalPages != null &&
-                advertisedTotalPages != reportedTotalPages
-            ) {
-                throw StalkerApiError.Malformed(
-                    "Portal changed its advertised catalog page count while loading page $page."
-                )
-            }
-            advertisedTotalPages = advertisedTotalPages ?: reportedTotalPages
+            advertisedTotalPages = maxAdvertisedPages(advertisedTotalPages, reportedTotalPages)
             if (pageEntries.isEmpty() && reportedTotalPages != null && page < reportedTotalPages) {
                 throw StalkerApiError.Malformed(
                     "Portal returned an empty catalog page before its advertised end."
                 )
             }
 
-            items += pageEntries.mapNotNull { it.toItemRecord(zoneId) }
+            pageEntries.mapNotNull { it.toItemRecord(zoneId) }.forEach { item ->
+                if (item.id.isBlank() || seenIds.add(item.id)) items += item
+            }
             reachedEnd = when {
                 pageEntries.isEmpty() -> true
-                reportedTotalPages != null -> page >= reportedTotalPages
+                advertisedTotalPages != null -> page >= advertisedTotalPages
                 else -> false
             }
             if (reachedEnd) break
@@ -1488,6 +1521,13 @@ class OkHttpStalkerApiService @Inject constructor(
             reportCatalogTruncation(baseQuery, items.size, advertisedTotalPages)
         }
         return items
+    }
+
+    /** A portal may grow mid-read; keep the larger advertised page count rather than failing. */
+    private fun maxAdvertisedPages(current: Int?, reported: Int?): Int? = when {
+        current == null -> reported
+        reported == null -> current
+        else -> maxOf(current, reported)
     }
 
     /** Streams one category with the same page validation used by complete catalog reads. */
@@ -1504,6 +1544,7 @@ class OkHttpStalkerApiService @Inject constructor(
         var pinnedPageSize: Int? = null
         var reachedEnd = false
         var itemCount = 0
+        val seenIds = HashSet<String>()
 
         while (page <= MAX_PAGE_COUNT) {
             val payload = requestJson(
@@ -1523,29 +1564,26 @@ class OkHttpStalkerApiService @Inject constructor(
                 ).joinToString(":")
             }
             if (page > 1 && fingerprint.isNotEmpty() && !fingerprints.add(fingerprint)) {
-                throw StalkerApiError.Malformed("Portal repeated a catalog page while loading page $page.")
+                // Portal ignores `p` or loops: keep what was emitted and report truncation.
+                break
             }
             if (fingerprint.isNotEmpty()) fingerprints += fingerprint
 
             if (pinnedPageSize == null) pinnedPageSize = payload.pageSize(entries.size).takeIf { it > 0 }
             val reportedTotalPages = payload.advertisedTotalPages(pinnedPageSize)
-            if (advertisedTotalPages != null && reportedTotalPages != null &&
-                advertisedTotalPages != reportedTotalPages
-            ) {
-                throw StalkerApiError.Malformed("Portal changed its advertised catalog page count while loading page $page.")
-            }
-            advertisedTotalPages = advertisedTotalPages ?: reportedTotalPages
+            advertisedTotalPages = maxAdvertisedPages(advertisedTotalPages, reportedTotalPages)
             if (entries.isEmpty() && reportedTotalPages != null && page < reportedTotalPages) {
                 throw StalkerApiError.Malformed("Portal returned an empty catalog page before its advertised end.")
             }
 
             entries.mapNotNull { it.toItemRecord(zoneId) }.forEach { item ->
+                if (item.id.isNotBlank() && !seenIds.add(item.id)) return@forEach
                 onItem(item)
                 itemCount++
             }
             reachedEnd = when {
                 entries.isEmpty() -> true
-                reportedTotalPages != null -> page >= reportedTotalPages
+                advertisedTotalPages != null -> page >= advertisedTotalPages
                 else -> false
             }
             if (reachedEnd) break
@@ -1747,14 +1785,14 @@ class OkHttpStalkerApiService @Inject constructor(
 
     private suspend fun executeJsonRequest(request: Request, action: String?, profile: StalkerDeviceProfile): JsonElement {
         profile.discoveryRuntime.consumeRequest()
-        val startedAt = System.currentTimeMillis()
+        val startedAt = System.nanoTime()
         return withTransportAwareStalkerCall(request, profile) { response ->
             if (!response.isSuccessful) {
                 StalkerTelemetry.httpResponse(
                     providerId = profile.providerId,
                     endpointFamily = endpointFamily(request),
                     action = action,
-                    durationMillis = System.currentTimeMillis() - startedAt,
+                    durationMillis = (System.nanoTime() - startedAt) / 1_000_000L,
                     responseBytes = response.body?.contentLength()?.coerceAtLeast(0L) ?: 0L,
                     status = response.code,
                     outcome = "HTTP_ERROR"
@@ -1799,7 +1837,7 @@ class OkHttpStalkerApiService @Inject constructor(
                     providerId = profile.providerId,
                     endpointFamily = endpointFamily(request),
                     action = action,
-                    durationMillis = System.currentTimeMillis() - startedAt,
+                    durationMillis = (System.nanoTime() - startedAt) / 1_000_000L,
                     responseBytes = responseBody.contentLength().coerceAtLeast(0L),
                     status = response.code,
                     outcome = "SUCCESS"
@@ -1823,8 +1861,9 @@ class OkHttpStalkerApiService @Inject constructor(
                 providerId = profile.providerId,
                 endpointFamily = endpointFamily(request),
                 action = action,
-                durationMillis = System.currentTimeMillis() - startedAt,
-                responseBytes = raw.toByteArray(charset).size.toLong(),
+                durationMillis = (System.nanoTime() - startedAt) / 1_000_000L,
+                // Avoid re-encoding the whole body just for telemetry (large catalogs are several MB).
+                responseBytes = responseBody.contentLength().takeIf { it >= 0L } ?: raw.length.toLong(),
                 status = response.code,
                 outcome = "SUCCESS"
             )
@@ -1926,6 +1965,7 @@ class OkHttpStalkerApiService @Inject constructor(
         "get_categories", "get_live_categories"         -> 2L * 1024 * 1024    // 2 MB
         "get_ordered_list", "get_vod_list", "get_series",
         "get_seasons", "get_series_info", "get_vod_info" -> 8L * 1024 * 1024  // 8 MB
+        "get_all_channels"                              -> 16L * 1024 * 1024  // 16 MB, whole live catalog in one body
         else                                             -> 4L * 1024 * 1024   // 4 MB default
     }
 
@@ -1965,7 +2005,7 @@ class OkHttpStalkerApiService @Inject constructor(
         onItem: suspend (StalkerItemRecord) -> Unit
     ): Int {
         profile.discoveryRuntime.consumeRequest()
-        val startedAt = System.currentTimeMillis()
+        val startedAt = System.nanoTime()
         return withTransportAwareStalkerCall(request, profile) { response ->
             if (!response.isSuccessful) {
                 throw response.toStalkerHttpError()
@@ -1985,7 +2025,7 @@ class OkHttpStalkerApiService @Inject constructor(
                         providerId = profile.providerId,
                         endpointFamily = endpointFamily(request),
                         action = action,
-                        durationMillis = System.currentTimeMillis() - startedAt,
+                        durationMillis = (System.nanoTime() - startedAt) / 1_000_000L,
                         responseBytes = body.contentLength().coerceAtLeast(0L),
                         status = response.code,
                         outcome = if (itemCount > 0) "SUCCESS" else "EMPTY"
@@ -2243,12 +2283,14 @@ class OkHttpStalkerApiService @Inject constructor(
             ?: findString("xmltv_id")
             ?: findString("epg_id")
             ?: return null
-        val startMillis = findString("start_timestamp")?.toLongOrNull()?.times(1000L)
-            ?: findString("time")?.let { parseDateTime(it, zoneId) }
-            ?: return null
-        val endMillis = findString("stop_timestamp")?.toLongOrNull()?.times(1000L)
-            ?: findString("time_to")?.let { parseDateTime(it, zoneId) }
-            ?: (startMillis + (findString("duration")?.toLongOrNull()?.times(60_000L) ?: DEFAULT_PROGRAM_DURATION_MILLIS))
+        val (startMillis, endMillis) = resolveStalkerProgramTimes(
+            startTimestamp = findString("start_timestamp"),
+            time = findString("time"),
+            stopTimestamp = findString("stop_timestamp"),
+            timeTo = findString("time_to"),
+            duration = findString("duration"),
+            zoneId = zoneId
+        ) ?: return null
         val title = findString("name") ?: findString("title") ?: return null
         return StalkerProgramRecord(
             id = findString("id") ?: "$resolvedChannelId:$startMillis",
@@ -2393,6 +2435,7 @@ class OkHttpStalkerApiService @Inject constructor(
             .filter { it.isNotEmpty() }
             .joinToString(" ")
         val normalizedMsg = (msg ?: "").lowercase(Locale.ROOT)
+        val normalizedDetail = detail.lowercase(Locale.ROOT)
         return when {
             status == 2 -> StalkerApiError.DeviceNotRegistered(
                 message = "Portal does not recognize this device (registration is required). " +
@@ -2429,12 +2472,23 @@ class OkHttpStalkerApiService @Inject constructor(
                 normalizedMsg.contains("banned") ||
                 normalizedMsg.contains("not allowed") ->
                 StalkerApiError.AccountBlocked(detail, msg)
+            isDeviceIdentityRejection(normalizedDetail) -> StalkerApiError.DeviceIdentityRejected(
+                message = "Portal rejected the device identity: $detail",
+                reason = msg ?: blockMsg,
+                invalidHash = isInvalidHashMessage(normalizedDetail)
+            )
             else -> StalkerApiError.Authorization(
                 message = "Portal rejected the device profile: $detail",
                 portalReason = msg
             )
         }
     }
+
+    private fun isDeviceIdentityRejection(normalized: String): Boolean =
+        normalized.contains("hash") || normalized.contains("metrics") || normalized.contains("firmware")
+
+    private fun isInvalidHashMessage(normalized: String): Boolean =
+        normalized.contains("invalid hash") || normalized.contains("wrong hash") || normalized.contains("bad hash")
 
     private fun stripPortalHtml(raw: String): String {
         val withBreaks = raw.replace(Regex("<\\s*br\\s*/?\\s*>", RegexOption.IGNORE_CASE), " ")
@@ -2458,7 +2512,7 @@ class OkHttpStalkerApiService @Inject constructor(
         session: StalkerSession,
         profile: StalkerDeviceProfile
     ): List<String> {
-        profile.onProgress?.invoke("Validating Live TV categories")
+        profile.onProgress?.invoke(ProviderSetupProgress.Step(ProviderSetupStep.VALIDATING_LIVE_CATEGORIES))
         val categoriesPayload = runSuspendCatching {
             requestJson(
                 url = session.loadUrl,
@@ -2487,7 +2541,7 @@ class OkHttpStalkerApiService @Inject constructor(
             throw IOException("Portal accepted the profile but returned no live channel categories.")
         }
 
-        profile.onProgress?.invoke("Validating Live TV channel list")
+        profile.onProgress?.invoke(ProviderSetupProgress.Step(ProviderSetupStep.VALIDATING_LIVE_CHANNELS))
         var lastPageFailure: Throwable? = null
         var channels = emptyList<StalkerItemRecord>()
         val categoryStrategies = buildList<String?> {
@@ -2547,7 +2601,7 @@ class OkHttpStalkerApiService @Inject constructor(
             ?: playable.commandVariants.firstOrNull { it.cmd.isNotBlank() }?.cmd
             ?: playable.streamUrl.orEmpty()
 
-        profile.onProgress?.invoke("Validating Live TV playback link")
+        profile.onProgress?.invoke(ProviderSetupProgress.Step(ProviderSetupStep.VALIDATING_LIVE_PLAYBACK))
         val playbackEvidence = if (command.isResolvedPlaybackUrl()) {
             "playback:live:direct"
         } else {
@@ -2587,7 +2641,9 @@ class OkHttpStalkerApiService @Inject constructor(
     }
 
     private fun String.isResolvedPlaybackUrl(): Boolean {
-        val candidate = trim().substringAfter(' ', missingDelimiterValue = trim()).trim()
+        val candidate = StreamEntryUrlPolicy.encodeIllegalCharacters(
+            trim().substringAfter(' ', missingDelimiterValue = trim()).trim()
+        )
         if (!StreamEntryUrlPolicy.isAllowed(candidate)) return false
         val uri = runCatching { URI(candidate) }.getOrNull() ?: return false
         val host = uri.host.orEmpty().lowercase(Locale.ROOT)
@@ -2597,6 +2653,16 @@ class OkHttpStalkerApiService @Inject constructor(
 
     private fun authorizationMessage(raw: String): StalkerApiError.Authorization? {
         val normalized = raw.trim().lowercase(Locale.ROOT)
+        if (isDeviceIdentityRejection(normalized) &&
+            listOf("old firmware", "missing", "invalid", "wrong", "bad").any(normalized::contains)
+        ) {
+            val text = raw.trim()
+            return StalkerApiError.DeviceIdentityRejected(
+                message = "Portal rejected the device identity: $text",
+                reason = text,
+                invalidHash = isInvalidHashMessage(normalized)
+            )
+        }
         val isAuthorizationFailure = listOf(
             "authorization failed",
             "unauthorized",
@@ -2769,6 +2835,7 @@ class OkHttpStalkerApiService @Inject constructor(
 
     private fun authenticationFailureRank(error: Throwable): Int = when (error) {
         is StalkerApiError.DeviceConflict -> 115
+        is StalkerApiError.DeviceIdentityRejected -> 112
         is StalkerApiError.DeviceNotRegistered -> 110
         is StalkerApiError.ClockSkew -> 105
         is StalkerApiError.PartialAuthorization -> 100
@@ -2786,6 +2853,7 @@ class OkHttpStalkerApiService @Inject constructor(
 
     private fun authenticationFailureOutcome(error: Throwable): String = when (error) {
         is StalkerApiError.DeviceConflict -> "DEVICE_CONFLICT"
+        is StalkerApiError.DeviceIdentityRejected -> "DEVICE_IDENTITY_REJECTED"
         is StalkerApiError.DeviceNotRegistered -> "DEVICE_NOT_REGISTERED"
         is StalkerApiError.ClockSkew -> "CLOCK_SKEW"
         is StalkerApiError.PartialAuthorization -> "PARTIAL_AUTHORIZATION"
@@ -2910,30 +2978,7 @@ class OkHttpStalkerApiService @Inject constructor(
 
     private fun Response.isDirectMediaResponse(): Boolean {
         val prefix = runCatching { peekBody(CREATE_LINK_SNIFF_BYTES).bytes() }.getOrDefault(byteArrayOf())
-        val firstNonWhitespace = prefix.firstOrNull { byte ->
-            byte.toInt().toChar() !in setOf(' ', '\t', '\r', '\n')
-        }?.toInt()?.and(0xff)
-        // Incorrect application/octet-stream headers are common. JSON, XML, and HTML
-        // envelopes must still go through the semantic parser.
-        if (firstNonWhitespace in setOf('{'.code, '['.code, '<'.code)) return false
-
-        val mime = header("Content-Type").orEmpty().substringBefore(';').trim().lowercase(Locale.ROOT)
-        if (mime.startsWith("video/") || mime.startsWith("audio/") || mime in setOf(
-                "application/octet-stream",
-                "application/vnd.apple.mpegurl",
-                "application/x-mpegurl"
-            )
-        ) return true
-
-        fun startsWith(vararg expected: Int): Boolean = expected.indices.all { index ->
-            prefix.getOrNull(index)?.toInt()?.and(0xff) == expected[index]
-        }
-        val mpegProgramStream = startsWith(0x00, 0x00, 0x01, 0xba)
-        val matroska = startsWith(0x1a, 0x45, 0xdf, 0xa3)
-        val mp4 = prefix.size >= 8 && prefix.copyOfRange(4, 8).contentEquals("ftyp".toByteArray())
-        val transportStream = prefix.firstOrNull()?.toInt()?.and(0xff) == 0x47 &&
-            (prefix.getOrNull(188)?.toInt()?.and(0xff) == 0x47 || prefix.size < 189)
-        return mpegProgramStream || matroska || mp4 || transportStream
+        return isDirectMediaPayload(prefix, header("Content-Type"))
     }
 
     private fun stalkerHttpClientFor(profile: StalkerDeviceProfile, url: String): OkHttpClient {
@@ -2980,13 +3025,23 @@ class OkHttpStalkerApiService @Inject constructor(
             "device_id" to profile.deviceId,
             "device_id2" to profile.deviceId2,
             "signature" to profile.signature,
-            "auth_second_step" to if (profile.authMode.requiresCredentials()) "1" else "0",
+            // Portals that check the device hash skip that check on the second auth step.
+            // A MAC-derived identity cannot pass the hash check itself, so it uses step 1,
+            // as OTT Navigator does on every login.
+            "auth_second_step" to if (
+                profile.authMode.requiresCredentials() || profile.advancedOptions.macDerivedIdentity
+            ) "1" else "0",
             "hw_version" to hwVersion,
             "not_valid_token" to "0",
             "metrics" to metrics,
-            // Real MAG hardware computes this with gSTB.GetHashVersion1(metrics, random).
-            // An empty value is truthful; substituting the hardware version is not a valid hash.
-            "hw_version_2" to "",
+            // Real MAG firmware computes this with a secret function we cannot reproduce.
+            // Default is empty; providers flagged macDerivedIdentity send the SHA-1 of the
+            // MAC, the convention third-party MAG clients use and portals tend to accept.
+            "hw_version_2" to if (profile.advancedOptions.macDerivedIdentity) {
+                deriveStalkerIdentity(profile.macAddress)?.hardwareHash.orEmpty()
+            } else {
+                ""
+            },
             "timestamp" to timestamp,
             "api_signature" to preset.apiSignature,
             "prehash" to "false",
@@ -3304,8 +3359,8 @@ class OkHttpStalkerApiService @Inject constructor(
                 ?: payload?.findString("account")
                 ?: payload?.findString("login"),
             maxConnections = payload?.findString("max_online")
-                ?.toIntOrNull()
-                ?: payload?.findString("max_connections")?.toIntOrNull(),
+                ?.toIntOrNull()?.takeIf { it > 0 }
+                ?: payload?.findString("max_connections")?.toIntOrNull()?.takeIf { it > 0 },
             expirationDate = payload?.findString("expire_billing_date")
                 ?.let { parseExpirationDate(it, timezone.toPortalZoneId()) }
                 ?: payload?.findString("end_date")?.let { parseExpirationDate(it, timezone.toPortalZoneId()) },
@@ -3809,12 +3864,14 @@ class OkHttpStalkerApiService @Inject constructor(
         val zoneId = timezone.toPortalZoneId()
         return extractListElements().mapNotNull { entry ->
             val resolvedChannelId = channelId ?: entry.findProgramChannelId() ?: return@mapNotNull null
-            val startMillis = entry.findString("start_timestamp")?.toLongOrNull()?.times(1000L)
-                ?: entry.findString("time")?.let { parseDateTime(it, zoneId) }
-                ?: return@mapNotNull null
-            val endMillis = entry.findString("stop_timestamp")?.toLongOrNull()?.times(1000L)
-                ?: entry.findString("time_to")?.let { parseDateTime(it, zoneId) }
-                ?: startMillis + (entry.findString("duration")?.toLongOrNull()?.times(60_000L) ?: DEFAULT_PROGRAM_DURATION_MILLIS)
+            val (startMillis, endMillis) = resolveStalkerProgramTimes(
+                startTimestamp = entry.findString("start_timestamp"),
+                time = entry.findString("time"),
+                stopTimestamp = entry.findString("stop_timestamp"),
+                timeTo = entry.findString("time_to"),
+                duration = entry.findString("duration"),
+                zoneId = zoneId
+            ) ?: return@mapNotNull null
             StalkerProgramRecord(
                 id = entry.findString("id") ?: "$resolvedChannelId:$startMillis",
                 channelId = resolvedChannelId,
@@ -4296,7 +4353,9 @@ class OkHttpStalkerApiService @Inject constructor(
     private data class StalkerAuthAttempt(
         val recipeIndex: Int,
         val recipe: StalkerRecipeSpec,
-        val loadUrl: String
+        val loadUrl: String,
+        /** True for the one-shot retry that sends the MAC-derived device identity. */
+        val deriveIdentity: Boolean = false
     )
 
     private fun endpointPreferenceFor(loadUrl: String): StalkerEndpointPreference =
@@ -4379,15 +4438,8 @@ class OkHttpStalkerApiService @Inject constructor(
         }
     }
 
-    private fun extractContainerExtension(cmd: String?, fallback: String?): String? {
-        fallback?.trim()?.removePrefix(".")?.takeIf { it.isNotBlank() }?.let { return it.lowercase(Locale.ROOT) }
-        val path = runCatching { URI(cmd).path }.getOrNull() ?: cmd
-        val extension = path?.substringAfterLast('.', "")
-            ?.trim()
-            ?.takeIf { it.isNotBlank() }
-            ?: return null
-        return extension.lowercase(Locale.ROOT)
-    }
+    private fun extractContainerExtension(cmd: String?, fallback: String?): String? =
+        extractStalkerContainerExtension(cmd, fallback)
 
     private fun encode(value: String): String =
         URLEncoder.encode(value, Charsets.UTF_8.name()).replace("+", "%20")
@@ -4401,17 +4453,16 @@ class OkHttpStalkerApiService @Inject constructor(
         private const val MAX_OPERATION_ATTEMPTS = 3
         private const val MAX_RETRY_DELAY_MILLIS = 30_000L
         private const val HTML_ERROR_SNIFF_BYTES = 2_048L
-        private const val CREATE_LINK_SNIFF_BYTES = 512L
+        private const val CREATE_LINK_SNIFF_BYTES = 1_024L
         private const val PORTAL_BASE_HINT_TIMEOUT_MILLIS = 8_000L
         private const val SESSION_SCOPE_IDLE_MILLIS = 30 * 60_000L
-        private const val DEFAULT_PROGRAM_DURATION_MILLIS = 30 * 60_000L
         /** Hard ceiling for the streamed `get_epg_info` body; anything larger is treated as a portal fault. */
         private const val MAX_EPG_BYTES = 64L * 1024L * 1024L
         /** Records retained by the legacy buffered [getBulkEpg]/[getEpg] APIs to keep callers heap-safe. */
         private const val MAX_INLINE_EPG_RECORDS = 1500
         private val FORM_URL_ENCODED_MEDIA_TYPE = "application/x-www-form-urlencoded".toMediaType()
         private const val DEFAULT_VERSION_STRING =
-            "ImageDescription: 0.2.18-r19-pub-250; ImageDate: Mon Jun 12 11:04:49 EEST 2017; PORTAL version: 5.6.10; API Version: JS API version: 343; STB API version: 146; Player Engine version: 0x23"
+            "ImageDescription: 0.2.18-r14-pub-250; ImageDate: Fri Jan 15 15:20:44 EET 2016; PORTAL version: 5.6.0; API Version: JS API version: 328; STB API version: 134; Player Engine version: 0x566"
     }
 }
 
@@ -4501,7 +4552,7 @@ internal fun buildStalkerDeviceProfile(
     allowCompatibilityDiscovery: Boolean = true,
     discoveryBudget: DiscoveryBudget = DiscoveryBudget(),
     discoveryRuntime: StalkerDiscoveryRuntime = StalkerDiscoveryRuntime(discoveryBudget),
-    onProgress: ((String) -> Unit)? = null
+    onProgress: ((ProviderSetupProgress) -> Unit)? = null
 ): StalkerDeviceProfile {
     val advancedOptions = StalkerAdvancedOptionsCodec.decode(stalkerAdvancedOptionsJson)
     val requestedCompatibilityProfile = StalkerCompatibilityRegistry.find(requestedProfileId)
@@ -4524,6 +4575,7 @@ internal fun buildStalkerDeviceProfile(
     val normalizedTimezone = timezone.ifBlank { java.util.TimeZone.getDefault().id }
     val normalizedLocale = locale.ifBlank { Locale.getDefault().language.ifBlank { "en" } }
     val normalizedMac = macAddress.uppercase(Locale.ROOT)
+    val derivedIdentity = if (advancedOptions.macDerivedIdentity) deriveStalkerIdentity(normalizedMac) else null
     val normalizedUsername = username.trim()
     val normalizedHttpUserAgent = httpUserAgentOverride.trim()
     val normalizedHttpHeaders = httpHeadersOverride.trim()
@@ -4558,9 +4610,12 @@ internal fun buildStalkerDeviceProfile(
         deviceProfile = normalizedProfile,
         timezone = normalizedTimezone,
         locale = normalizedLocale,
-        serialNumber = serialNumberOverride.trim().uppercase(Locale.ROOT),
-        deviceId = deviceIdOverride.trim().uppercase(Locale.ROOT),
-        deviceId2 = deviceId2Override.trim().uppercase(Locale.ROOT),
+        serialNumber = serialNumberOverride.trim().uppercase(Locale.ROOT)
+            .ifBlank { derivedIdentity?.serialNumber.orEmpty() },
+        deviceId = deviceIdOverride.trim().uppercase(Locale.ROOT)
+            .ifBlank { derivedIdentity?.deviceId.orEmpty() },
+        deviceId2 = deviceId2Override.trim().uppercase(Locale.ROOT)
+            .ifBlank { derivedIdentity?.deviceId2.orEmpty() },
         signature = signatureOverride.trim().uppercase(Locale.ROOT),
         userAgent = apiUserAgent,
         playerUserAgent = playerUserAgent,
@@ -4612,7 +4667,8 @@ private fun sanitizeStalkerAuthMode(
 
 private fun StalkerDeviceProfile.withRecipe(
     recipe: StalkerRecipeSpec,
-    effectiveAuthMode: StalkerAuthMode
+    effectiveAuthMode: StalkerAuthMode,
+    deriveIdentity: Boolean = false
 ): StalkerDeviceProfile {
     return buildStalkerDeviceProfile(
         portalUrl = portalUrl,
@@ -4641,7 +4697,9 @@ private fun StalkerDeviceProfile.withRecipe(
         deviceIdOverride = deviceId,
         deviceId2Override = deviceId2,
         signatureOverride = signature,
-        stalkerAdvancedOptionsJson = StalkerAdvancedOptionsCodec.encode(advancedOptions),
+        stalkerAdvancedOptionsJson = StalkerAdvancedOptionsCodec.encode(
+            if (deriveIdentity) advancedOptions.copy(macDerivedIdentity = true) else advancedOptions
+        ),
         protocolPreference = protocolPreference,
         transportGrant = transportGrant,
         requestedProfileId = recipe.compatibilityProfileId,
@@ -4844,4 +4902,82 @@ internal class InMemoryStalkerCookieJar : CookieJar {
     fun clear() {
         store.clear()
     }
+}
+
+private const val STALKER_DEFAULT_PROGRAM_DURATION_MILLIS = 30 * 60_000L
+private val STALKER_EXTENSION_REGEX = Regex("[a-z0-9]{1,8}")
+private val STALKER_IGNORED_EXTENSIONS = setOf("php", "html", "htm", "cgi", "asp", "aspx", "jsp")
+
+internal fun extractStalkerContainerExtension(cmd: String?, fallback: String?): String? {
+    fallback?.trim()?.removePrefix(".")?.lowercase(Locale.ROOT)
+        ?.takeIf { STALKER_EXTENSION_REGEX.matches(it) }
+        ?.let { return it }
+    val raw = cmd?.trim()?.takeIf { it.isNotBlank() } ?: return null
+    // Portal commands look like "ffmpeg http://host/path" or "auto http://host/path".
+    val url = if (raw.contains(' ')) raw.substringAfter(' ').trim() else raw
+    val path = runCatching { URI(url.substringBefore('#').substringBefore('?')).path }.getOrNull()
+        ?: url.substringBefore('#').substringBefore('?').substringAfter("://", "").substringAfter('/', "")
+    val lastSegment = path.substringAfterLast('/')
+    if (!lastSegment.contains('.')) return null
+    val extension = lastSegment.substringAfterLast('.').trim().lowercase(Locale.ROOT)
+    return extension.takeIf { STALKER_EXTENSION_REGEX.matches(it) && it !in STALKER_IGNORED_EXTENSIONS }
+}
+
+/** Returns (startMillis, endMillis) or null when the row has no plausible start or end <= start. */
+internal fun resolveStalkerProgramTimes(
+    startTimestamp: String?,
+    time: String?,
+    stopTimestamp: String?,
+    timeTo: String?,
+    duration: String?,
+    zoneId: ZoneId
+): Pair<Long, Long>? {
+    val startMillis = startTimestamp?.toLongOrNull()?.takeIf { it > 0L }?.times(1000L)
+        ?: time?.let { parseDateTime(it, zoneId) }?.takeIf { it > 0L }
+        ?: return null
+    val explicitEnd = stopTimestamp?.toLongOrNull()?.takeIf { it > 0L }?.times(1000L)
+        ?: timeTo?.let { parseDateTime(it, zoneId) }?.takeIf { it > 0L }
+    val endMillis = explicitEnd
+        ?: (startMillis + (duration?.toLongOrNull()?.takeIf { it > 0L }?.times(1000L) ?: STALKER_DEFAULT_PROGRAM_DURATION_MILLIS))
+    return if (endMillis > startMillis) startMillis to endMillis else null
+}
+
+/**
+ * Decides whether a create_link response body is the media itself rather than an API envelope.
+ * Visible for testing.
+ */
+internal fun isDirectMediaPayload(prefix: ByteArray, contentTypeHeader: String?): Boolean {
+    var offset = 0
+    if (prefix.size >= 3 &&
+        (prefix[0].toInt() and 0xff) == 0xEF &&
+        (prefix[1].toInt() and 0xff) == 0xBB &&
+        (prefix[2].toInt() and 0xff) == 0xBF
+    ) {
+        offset = 3
+    }
+    val firstNonWhitespace = (offset until prefix.size)
+        .map { prefix[it].toInt() and 0xff }
+        .firstOrNull { it != 0x20 && it != 0x09 && it != 0x0d && it != 0x0a }
+    // Incorrect application/octet-stream headers are common. JSON, XML, and HTML
+    // envelopes must still go through the semantic parser.
+    if (firstNonWhitespace in setOf('{'.code, '['.code, '<'.code)) return false
+
+    val mime = contentTypeHeader.orEmpty().substringBefore(';').trim().lowercase(Locale.ROOT)
+    if (mime.startsWith("video/") || mime.startsWith("audio/") || mime in setOf(
+            "application/octet-stream",
+            "application/vnd.apple.mpegurl",
+            "application/x-mpegurl"
+        )
+    ) return true
+
+    fun startsWith(vararg expected: Int): Boolean = expected.indices.all { index ->
+        prefix.getOrNull(index)?.toInt()?.and(0xff) == expected[index]
+    }
+    val mpegProgramStream = startsWith(0x00, 0x00, 0x01, 0xba)
+    val matroska = startsWith(0x1a, 0x45, 0xdf, 0xa3)
+    val mp4 = prefix.size >= 8 && prefix.copyOfRange(4, 8).contentEquals("ftyp".toByteArray())
+    val transportStream = prefix.size >= 2 * 188 &&
+        (prefix[0].toInt() and 0xff) == 0x47 &&
+        (prefix[188].toInt() and 0xff) == 0x47
+    return mpegProgramStream || matroska || mp4 || transportStream
 }

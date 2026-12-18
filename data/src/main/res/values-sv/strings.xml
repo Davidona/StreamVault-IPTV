@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">En annan inspelning överlappar den här.</string>
     <string name="recording_failure_provider_limit">Leverantörens anslutningsgräns har nåtts.</string>
     <string name="recording_failure_unknown">Inspelningen stoppades på grund av ett oväntat fel.</string>
+    <string name="recording_failure_background_start">Android blockerade att den här inspelningen startade i bakgrunden. Tillåt exakta alarm för StreamVault i systeminställningarna.</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">Pågående inspelningar: %1$d</string>
     <string name="recording_service_starting">Startar inspelningstjänsten</string>
@@ -25,4 +26,7 @@
     <string name="recording_time_limit_title">Inspelningen stoppades i förtid: %1$s</string>
     <string name="recording_time_limit_body_kept">Androids dagliga gräns på 6 timmar för inspelning i bakgrunden har nåtts. Den del som spelats in hittills har sparats.</string>
     <string name="recording_time_limit_body_empty">Androids dagliga gräns på 6 timmar för inspelning i bakgrunden nåddes innan något spelades in.</string>
+    <string name="sync_notification_channel_name">Synkronisering i bakgrunden</string>
+    <string name="sync_notification_catalog_title">Uppdaterar kanaler och spellistor</string>
+    <string name="sync_notification_guide_title">Uppdaterar tv-guiden</string>
 </resources>

@@ -88,8 +88,8 @@ android {
         applicationId = "com.streamvaultiptv.app"
         minSdk = 25
         targetSdk = 36
-        versionCode = 29
-        versionName = "1.2.7"
+        versionCode = 31
+        versionName = "1.3.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "TRAKT_CLIENT_ID", buildStringLiteral(traktClientId))
         buildConfigField("String", "TRAKT_REDIRECT_URI", buildStringLiteral(traktRedirectUri))
@@ -395,6 +395,9 @@ abstract class MergeStartupRulesIntoBaselineProfileTask : DefaultTask() {
     testOptions {
         animationsDisabled = true
         unitTests.isIncludeAndroidResources = true
+        // ~490 tests, many Robolectric, share one JVM. The 512 MB default ran out of memory
+        // (WatchNextManagerTest, TvInput*Test) once the 1.2.9 TV input tests were added.
+        unitTests.all { it.maxHeapSize = "1g" }
     }
 
     lint {
@@ -538,6 +541,7 @@ dependencies {
     // Activity & Lifecycle
     implementation(libs.activity.compose)
     implementation(libs.lifecycle.runtime.ktx)
+    implementation(libs.lifecycle.process)
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.lifecycle.runtime.compose)
 

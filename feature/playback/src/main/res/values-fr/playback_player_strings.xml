@@ -22,6 +22,7 @@
     <string name="player_action_format">Format</string>
     <string name="player_action_group">Groupe</string>
     <string name="player_action_guide">Guider</string>
+    <string name="player_action_add_to_playlist">Ajouter à la playlist</string>
     <string name="player_action_mute">Muet</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Lecture</string>
@@ -116,6 +117,7 @@
     <string name="player_jump_to_live">Aller au direct</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Dernière chaîne</string>
+    <string name="player_no_last_channel">Pas encore de chaîne précédente</string>
     <string name="player_last_group_hint">Revenez au dernier groupe en direct que vous parcouriez.</string>
     <string name="player_last_group_label">Dernier : %1$s</string>
     <string name="player_live_buffer_depth">Tampon %1$s</string>
@@ -155,7 +157,7 @@
     <string name="player_recording_scheduled_badge">Planifié</string>
     <string name="player_resolution_auto_label">Automatique : %1$s</string>
     <string name="player_restart">Redémarrer</string>
-    <string name="player_resume">CV</string>
+    <string name="player_resume">Reprendre</string>
     <string name="player_resume_desc">Voulez-vous reprendre %1$s là où vous vous êtes arrêté ?</string>
     <string name="player_resume_start_over">Recommencer</string>
     <string name="player_resume_title">Reprendre la lecture</string>
@@ -409,4 +411,7 @@
     <string name="player_season_label">Saison %1$d</string>
     <string name="player_episode_label">Épisode %1$d</string>
     <string name="player_vod_ends_at">Se termine à %1$s</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s est programmé, mais Android peut le démarrer avec quelques minutes de retard. Autorisez les alarmes et rappels pour une heure exacte.</string>
+    <string name="player_allow_exact_alarms_action">Autoriser l’heure exacte</string>
+    <string name="player_single_stream_invalid_headers">Les en-têtes de requête de ce flux ne sont pas valides.</string>
 </resources>

@@ -29,7 +29,7 @@ class VodRepositoryInClauseChunkingTest {
     fun `observeInChunks returns empty list without querying for no ids`() = runTest {
         var queried = false
 
-        val rows = observeInChunks<String>(emptyList()) {
+        val rows = observeInChunks<Long, String>(emptyList()) {
             queried = true
             flowOf(emptyList())
         }.first()

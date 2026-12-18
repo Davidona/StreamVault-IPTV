@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Filter chips -->
+  <string name="library_chip_all">All</string>
+  <string name="library_chip_favorites">Favorites</string>
+  <string name="library_chip_resume">Resume</string>
+  <string name="library_chip_unwatched">Unwatched</string>
+  <string name="library_chip_recent">Recent</string>
+  <string name="library_chip_updated">Updated</string>
+  <string name="library_chip_top_rated">Top Rated</string>
+
+  <!-- Sort chips -->
+  <string name="library_chip_sort_library_order">Library Order</string>
+  <string name="library_chip_sort_title">A-Z</string>
+  <string name="library_chip_sort_newest">Newest</string>
+  <string name="library_chip_sort_recently_updated">Recently Updated</string>
+  <string name="library_chip_sort_updated_short">Updated</string>
+  <string name="library_chip_sort_rating">Rating</string>
+  <string name="library_chip_sort_recent_activity">Recent Activity</string>
+
+  <!-- Counts under landing tiles and saved sections -->
+  <plurals name="library_count_saved_items">
+    <item quantity="one">%d saved item</item>
+    <item quantity="other">%d saved items</item>
+  </plurals>
+
+  <!-- Movies, series and group management messages -->
+  <string name="series_detail_error_load_failed">Failed to load series details</string>
+
+  <!-- Saved library messages and labels -->
+</resources>

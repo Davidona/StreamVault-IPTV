@@ -24,7 +24,6 @@
     <string name="home_locked_short">ЗАКЉУЧАНО</string>
     <string name="home_reorder_channels">Преуреди канале</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d места</string>
-    <string name="live_preview_loading">Учитавање прегледа…</string>
     <string name="live_preview_no_epg">Нема информација о програму</string>
     <string name="live_preview_open_hint">Притисните OK поново да отворите овај канал</string>
     <string name="live_preview_placeholder_subtitle">У Pro режиму први клик приказује преглед тока, а други отвара пуну репродукцију.</string>
@@ -239,6 +238,7 @@
     <string name="epg_view_scheduled_only_off">Сви учитани канали</string>
     <string name="epg_view_scheduled_only_on">Само заказано</string>
     <string name="epg_watch_archive">Гледај уназад</string>
+    <string name="epg_archive_rejected">Гледање уназад више није доступно за ову емисију.</string>
     <string name="epg_watch_live">Гледај уживо</string>
     <string name="guide_shell_subtitle">Филтери водича, густина програма и детаљи одабраног програма на једном екрану прилагођеном даљинском управљачу.</string>
     <string name="nav_epg">Водич</string>
@@ -368,9 +368,10 @@
     <string name="live_parental_pin_locked_out">Превише нетачних PIN кодова. Покушајте поново за %1$d мин.</string>
     <string name="epg_updated_just_now">Управо ажурирано</string>
     <string name="epg_updated_minutes_ago">пре %1$d мин</string>
-    <string name="epg_source_combined_m3u">Комбиновани M3U</string>
+    <string name="epg_source_combined_m3u">Комбиновани извор</string>
     <string name="epg_source_m3u_playlist">M3U плејлиста</string>
-    <string name="epg_archive_summary_combined">Подаци водича се обједињују из сопствених EPG извора сваке плејлисте чланице.</string>
+    <string name="live_source_playlist">Плејлиста</string>
+    <string name="epg_archive_summary_combined">Подаци водича се обједињују из сопствених EPG извора сваког провајдера члана.</string>
     <string name="epg_archive_summary_xtream">Поновно гледање код Xtream-а зависи од канала с омогућеном архивом и важећих ИД-ова токова за поновно гледање од провајдера.</string>
     <string name="epg_archive_summary_m3u_limited">Поновно гледање код M3U-а је ограничено: архива зависи од шаблона провајдера, а без XMLTV-а покривеност водича је слабија.</string>
     <string name="epg_archive_summary_m3u">Поновно гледање код M3U-а зависи од catch-up шаблона провајдера и одговарајућих података водича.</string>
@@ -424,4 +425,25 @@
     <string name="live_sports_session_stage">%1$d. етапа</string>
     <string name="live_sports_session_group_stage">Групна фаза</string>
     <string name="live_epg_playlist_source_name">Водич плејлисте %1$d</string>
+    <string name="epg_recording_conflict_notice">Снимање је у сукобу са постојећим снимањем</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d поклапање</item>
+        <item quantity="few">%d поклапања</item>
+        <item quantity="other">%d поклапања</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d канал</item>
+        <item quantity="few">%d канала</item>
+        <item quantity="other">%d канала</item>
+    </plurals>
+    <string name="live_phone_all_categories">Све категорије</string>
+    <string name="live_phone_pinned">Закачено</string>
+    <string name="live_phone_sources_title">Извор</string>
+    <string name="live_phone_multi_view">Подељени екран</string>
+    <string name="live_phone_move_up">Помери %1$s нагоре</string>
+    <string name="live_phone_move_down">Помери %1$s надоле</string>
+    <string name="live_phone_item_options">Опције за %1$s</string>
+    <string name="epg_phone_schedule_for_channel">Програм за %1$s</string>
+    <string name="live_order_editor_hint_phone">Додирните ред, па га померите стрелицама. Сачувајте редослед када завршите.</string>
+    <string name="live_source_single_stream">Појединачни стрим</string>
 </resources>

@@ -304,7 +304,19 @@ data class PlayerStats(
     )
 }
 
-/** Why the engine reported an error, so callers never need to match on (possibly localized) message text. */
+/**
+ * Why the engine reported an error, so callers never need to match on (possibly localized) message text.
+ *
+ * Who must act:
+ * - [VIDEO_STALL]: the engine has stopped the stalled source and owns ONE delayed whole-source re-prepare
+ *   (bounded; a second stall ends in `PlaybackState.ERROR`). The caller must NOT re-prepare or call
+ *   `prepare`/`play` for the same source; it may only switch to an alternate stream or decoder mode
+ *   (which supersedes the engine's pending retry) or surface the notice/retry CTA on `PlaybackState.ERROR`.
+ * - [VIDEO_STALL_DEFERRED]: informational. The engine kept the current provider connection and did not
+ *   re-prepare; the caller must not reconnect either (it would open a second provider connection).
+ * - All other reasons accompany `PlaybackState.ERROR` (or an engine-owned retry shown via `retryStatus`);
+ *   the caller owns alternate-stream, fallback-channel and notice decisions.
+ */
 enum class PlayerErrorReason {
     TIMEOUT,
     SERVER_NOT_FOUND,
@@ -324,6 +336,7 @@ enum class PlayerErrorReason {
     VIDEO_STALL,
     VIDEO_STALL_DEFERRED,
     NO_AUDIO_DECODER,
+    NO_VIDEO_DECODER,
     UNKNOWN
 }
 

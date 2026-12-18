@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.*
 import com.streamvault.core.ui.design.FocusSpec
 import com.streamvault.core.ui.interaction.TvButton
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.core.ui.theme.*
 import com.streamvault.feature.settings.R
 import com.streamvault.domain.model.RecordingFailureCategory
@@ -28,7 +29,7 @@ public fun RecordingMetaPill(label: String, value: String) {
             .settingsDetailPanel()
             .padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
-        Text(text = label, style = MaterialTheme.typography.labelSmall, color = OnSurfaceDim)
+        Text(text = label, style = MaterialTheme.typography.labelSmall, color = TextSecondary)
         Text(text = value, style = MaterialTheme.typography.labelMedium, color = OnBackground, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -64,10 +65,16 @@ public fun RecordingActionButton(
 ) {
     TvButton(
         onClick = onClick,
-        modifier = Modifier
-            .widthIn(min = 168.dp, max = 220.dp)
-            .heightIn(min = 52.dp)
-            .then(modifier),
+        modifier = (
+            if (currentAppLayout().isPhone) {
+                // Phone: the caller sets the width (full width); 168dp would overflow a 360dp row of buttons.
+                Modifier.heightIn(min = 52.dp)
+            } else {
+                Modifier
+                    .widthIn(min = 168.dp, max = 220.dp)
+                    .heightIn(min = 52.dp)
+            }
+            ).then(modifier),
         shape = ButtonDefaults.shape(RoundedCornerShape(10.dp)),
         colors = ButtonDefaults.colors(
             containerColor = accent.copy(alpha = 0.14f),

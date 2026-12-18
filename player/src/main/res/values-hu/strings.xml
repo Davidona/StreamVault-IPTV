@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">A lejátszás nem indult el. Próbáljon másik adatfolyamot.</string>
     <string name="player_track_closed_captions">Zárt feliratok</string>
     <string name="player_track_closed_captions_numbered">Zárt feliratok %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (külső)</string>
     <string name="player_error_timeout">A kapcsolat időtúllépés miatt megszakadt.</string>
     <string name="player_error_server_not_found">A kiszolgáló nem található. Ellenőrizze a hálózati kapcsolatot.</string>
     <string name="player_error_connect_failed">Nem sikerült kapcsolódni a kiszolgálóhoz.</string>
@@ -29,6 +30,8 @@
     <string name="player_error_drm_provisioning_failed">A DRM-kiépítés sikertelen.</string>
     <string name="player_error_drm_generic">DRM-hiba. Ehhez a tartalomhoz licenc szükséges lehet.</string>
     <string name="player_error_no_audio_decoder">Ehhez az adatfolyamhoz (%1$s) nincs kompatibilis hangdekóder. A hangkodek nem támogatott ezen az eszközön.</string>
+    <string name="player_error_drm_keys_missing">Hiányoznak a DRM-kulcsok. Ez az adatfolyam titkosított, és ezen az eszközön nem fejthető vissza.</string>
+    <string name="player_error_no_video_decoder">Nincs kompatibilis videódekóder ehhez az adatfolyamhoz (%1$s). A videokodeket ez az eszköz nem támogatja.</string>
     <string name="player_error_video_stalled">A videólejátszás megakadt. Próbáljon másik adatfolyamot.</string>
     <string name="player_error_video_stalled_deferred">A videólejátszás megakadt. Az automatikus helyreállítást nem kísérelte meg, hogy ne nyisson újabb kapcsolatot a szolgáltatóhoz.</string>
     <string name="player_error_video_stalled_device">A videólejátszás megakadt ezen az eszközön. Próbáljon másik adatfolyamot, vagy nyissa meg a diagnosztikát.</string>

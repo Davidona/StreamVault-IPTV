@@ -276,7 +276,7 @@ class PlaybackBufferPoliciesTest {
     ): PlaybackBufferPolicy {
         val live = when (kind) {
             PlaybackContentKind.LIVE -> true
-            PlaybackContentKind.ON_DEMAND, PlaybackContentKind.CATCH_UP -> false
+            PlaybackContentKind.ON_DEMAND, PlaybackContentKind.CATCH_UP, PlaybackContentKind.TIMESHIFT_LOCAL -> false
             PlaybackContentKind.UNKNOWN -> resolvedType in setOf(
                 ResolvedStreamType.HLS,
                 ResolvedStreamType.SMOOTH_STREAMING,
@@ -329,7 +329,8 @@ class PlaybackBufferPoliciesTest {
                 rebufferMs = 6_000,
                 targetBufferBytes = -1,
                 prioritizeTimeOverSizeThresholds = false,
-                qualityReason = "user-medium"
+                qualityReason = "user-medium",
+                backBufferMs = vodBackBuffer(kind, resolvedType, 20_000)
             )
         }
         if (!live && mode == PlaybackBufferMode.LARGE) {
@@ -341,7 +342,8 @@ class PlaybackBufferPoliciesTest {
                 rebufferMs = 18_000,
                 targetBufferBytes = -1,
                 prioritizeTimeOverSizeThresholds = false,
-                qualityReason = "user-large"
+                qualityReason = "user-large",
+                backBufferMs = vodBackBuffer(kind, resolvedType, 30_000)
             )
         }
 
@@ -354,7 +356,8 @@ class PlaybackBufferPoliciesTest {
                 rebufferMs = if (lowMemory) 3_000 else 5_000,
                 targetBufferBytes = -1,
                 prioritizeTimeOverSizeThresholds = false,
-                qualityReason = "finite-content"
+                qualityReason = "finite-content",
+                backBufferMs = vodBackBuffer(kind, resolvedType, if (lowMemory) 10_000 else 30_000)
             )
         }
 
@@ -390,7 +393,8 @@ class PlaybackBufferPoliciesTest {
                 playbackBufferMs = 1_000,
                 rebufferMs = 3_000,
                 targetBufferBytes = -1,
-                prioritizeTimeOverSizeThresholds = false
+                prioritizeTimeOverSizeThresholds = false,
+                backBufferMs = if (live) 0 else vodBackBuffer(kind, resolvedType, 10_000)
             )
         }
 
@@ -412,10 +416,15 @@ class PlaybackBufferPoliciesTest {
                 playbackBufferMs = 8_000,
                 rebufferMs = 18_000,
                 targetBufferBytes = -1,
-                prioritizeTimeOverSizeThresholds = false
+                prioritizeTimeOverSizeThresholds = false,
+                backBufferMs = vodBackBuffer(kind, resolvedType, 30_000)
             )
         }
     }
+
+    /** Raw TS and local timeshift never keep played media; other on-demand routes do. */
+    private fun vodBackBuffer(kind: PlaybackContentKind, resolvedType: ResolvedStreamType, ms: Int): Int =
+        if (kind == PlaybackContentKind.TIMESHIFT_LOCAL || resolvedType == ResolvedStreamType.MPEG_TS_LIVE) 0 else ms
 
     @Test
     fun `normal live uses production live buffer baseline`() {
@@ -713,6 +722,64 @@ class PlaybackBufferPoliciesTest {
         assertThat(policy.minBufferMs).isEqualTo(43_000)
         assertThat(policy.maxBufferMs).isEqualTo(45_000)
         assertThat(policy.targetBufferBytes).isEqualTo(32 * 1024 * 1024)
+    }
+
+    @Test
+    fun `on-demand playback keeps a back buffer sized for its route`() {
+        fun backMs(
+            kind: PlaybackContentKind,
+            type: ResolvedStreamType,
+            lowMemory: Boolean = false,
+            mode: PlaybackBufferMode = PlaybackBufferMode.AUTO
+        ) = PlaybackBufferPolicies.forPlayback(
+            resolvedStreamType = type,
+            compatibilityMode = false,
+            lowMemoryDevice = lowMemory,
+            bufferMode = mode,
+            streamInfo = StreamInfo(url = "https://example.invalid/content", playbackContentKind = kind)
+        ).backBufferMs
+
+        val vod = PlaybackContentKind.ON_DEMAND
+        assertThat(backMs(vod, ResolvedStreamType.PROGRESSIVE)).isEqualTo(30_000)
+        assertThat(backMs(vod, ResolvedStreamType.HLS)).isEqualTo(30_000)
+        assertThat(backMs(vod, ResolvedStreamType.PROGRESSIVE, lowMemory = true)).isEqualTo(10_000)
+        assertThat(backMs(vod, ResolvedStreamType.HLS, lowMemory = true)).isEqualTo(10_000)
+        assertThat(backMs(vod, ResolvedStreamType.PROGRESSIVE, mode = PlaybackBufferMode.MEDIUM)).isEqualTo(20_000)
+        assertThat(backMs(vod, ResolvedStreamType.PROGRESSIVE, mode = PlaybackBufferMode.LARGE)).isEqualTo(30_000)
+        assertThat(backMs(PlaybackContentKind.CATCH_UP, ResolvedStreamType.HLS)).isEqualTo(30_000)
+    }
+
+    @Test
+    fun `live, raw TS and local timeshift never keep a back buffer`() {
+        for (mode in PlaybackBufferMode.entries) {
+            for (lowMemory in listOf(false, true)) {
+                for (type in ResolvedStreamType.entries) {
+                    for (kind in listOf(PlaybackContentKind.LIVE, PlaybackContentKind.TIMESHIFT_LOCAL)) {
+                        val policy = PlaybackBufferPolicies.forPlayback(
+                            resolvedStreamType = type,
+                            compatibilityMode = false,
+                            lowMemoryDevice = lowMemory,
+                            bufferMode = mode,
+                            streamInfo = StreamInfo(url = "https://example.invalid/content", playbackContentKind = kind)
+                        )
+                        assertEquals("$kind / $type / $mode / lowMemory=$lowMemory", 0, policy.backBufferMs)
+                    }
+                    if (type == ResolvedStreamType.MPEG_TS_LIVE) {
+                        val archive = PlaybackBufferPolicies.forPlayback(
+                            resolvedStreamType = type,
+                            compatibilityMode = false,
+                            lowMemoryDevice = lowMemory,
+                            bufferMode = mode,
+                            streamInfo = StreamInfo(
+                                url = "http://fixture.invalid/archive.ts",
+                                playbackContentKind = PlaybackContentKind.ON_DEMAND
+                            )
+                        )
+                        assertEquals("raw TS archive / $mode / lowMemory=$lowMemory", 0, archive.backBufferMs)
+                    }
+                }
+            }
+        }
     }
 
     @Test

@@ -1,7 +1,13 @@
 package com.streamvault.app
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.streamvault.core.ui.design.requestFocusSafely
+import com.streamvault.core.ui.platform.LocalCastAvailable
 import com.streamvault.domain.model.AppTextSize
 import android.content.Intent
+import com.streamvault.feature.playback.api.PlaybackPictureInPictureAction
+import com.streamvault.feature.playback.api.PlaybackPictureInPictureControl
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.os.Build
@@ -22,6 +28,10 @@ import com.streamvault.core.navigation.PlayerNavigationRequest
 import com.streamvault.core.navigation.ExternalNavigationRequest
 import com.streamvault.core.navigation.AppDestination
 import com.streamvault.feature.playback.cast.CastManager
+import com.streamvault.core.ui.interaction.ClearFocusWhenTouchModeStarts
+import com.streamvault.core.ui.layout.AppLayout
+import com.streamvault.core.ui.layout.LocalAppLayout
+import com.streamvault.core.ui.layout.rememberAppLayout
 import com.streamvault.core.ui.theme.StreamVaultTheme
 import com.streamvault.app.ui.time.LocalAppTimeFormat
 import com.streamvault.app.ui.time.toUiTimeFormat
@@ -37,6 +47,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -47,8 +58,13 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.BrowseVisualStyle
@@ -61,6 +77,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
@@ -89,9 +106,13 @@ import com.streamvault.app.navigation.playerNavigationRequest
 import com.streamvault.app.settings.AppSettingsBackupFileAdapter
 import com.streamvault.app.settings.AppSettingsPlatformHost
 import com.streamvault.domain.model.Result
+import com.streamvault.domain.util.rethrowIfCancellation
+import kotlinx.coroutines.delay
 import com.streamvault.feature.settings.api.SettingsPlatformHost
 import com.streamvault.feature.settings.api.SettingsRecordingPlaybackRequest
 import com.streamvault.feature.catalog.api.CatalogPlatformHost
+import android.view.WindowManager
+import com.streamvault.core.ui.design.AppPalette
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity(), CatalogPlatformHost {
@@ -100,14 +121,22 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
         const val EXTRA_PLAYER_REQUEST = "com.streamvault.app.extra.PLAYER_REQUEST"
         const val EXTRA_EXTERNAL_DESTINATION = "com.streamvault.app.extra.EXTERNAL_DESTINATION"
         const val EXTRA_EXTERNAL_ROUTE = "com.streamvault.app.extra.EXTERNAL_ROUTE"
+        private const val PIP_ACTION_BROADCAST = "com.streamvault.app.action.PIP_CONTROL"
+        private const val PIP_ACTION_EXTRA = "com.streamvault.app.extra.PIP_CONTROL_ACTION"
         private const val MAX_PIP_ASPECT_RATIO = 2.39f
         private const val MIN_PIP_ASPECT_RATIO = 1f / MAX_PIP_ASPECT_RATIO
+
+        // Process-level cache of the last loaded values so activity recreation (rotation, locale or
+        // theme config change) renders the right language/theme on its very first frame.
+        @Volatile private var cachedStartupLanguage: String? = null
+        @Volatile private var cachedStartupTheme: AppTheme? = null
     }
 
     private data class PlayerPictureInPictureState(
         val enabled: Boolean = false,
         val isPlaying: Boolean = false,
-        val aspectRatio: Rational? = null
+        val aspectRatio: Rational? = null,
+        val controls: List<PlaybackPictureInPictureControl> = emptyList()
     )
 
     @Inject
@@ -184,6 +213,30 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
 
     private var playerPictureInPictureState = PlayerPictureInPictureState()
 
+    private var pictureInPictureActionHandler: ((PlaybackPictureInPictureAction) -> Unit)? = null
+    private var pictureInPictureReceiverRegistered = false
+    private val pictureInPictureActionReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action != PIP_ACTION_BROADCAST) return
+            val action = PlaybackPictureInPictureAction.entries
+                .firstOrNull { it.name == intent.getStringExtra(PIP_ACTION_EXTRA) } ?: return
+            pictureInPictureActionHandler?.invoke(action)
+        }
+    }
+
+    private val startupLanguage = MutableStateFlow(cachedStartupLanguage)
+    private val startupTheme = MutableStateFlow(cachedStartupTheme)
+    private val startupTimedOut = MutableStateFlow(false)
+
+    // Set from a SideEffect once the composition has applied the loaded language and theme.
+    @Volatile private var startupUiComposed = false
+
+    private val isTvDevice by lazy { isTelevisionDevice() }
+
+    // Touch devices only: whether the current screen hides the system bars, and whether the bar icons are dark.
+    private var touchImmersive = false
+    private var touchLightSystemBars = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         if (BuildConfig.DEBUG) {
             StrictMode.setThreadPolicy(
@@ -200,6 +253,15 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         applyImmersiveSystemUi()
         _pictureInPictureModeFlow.value = isInPictureInPictureMode
+        if (supportsPictureInPicture()) {
+            androidx.core.content.ContextCompat.registerReceiver(
+                this,
+                pictureInPictureActionReceiver,
+                android.content.IntentFilter(PIP_ACTION_BROADCAST),
+                androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED
+            )
+            pictureInPictureReceiverRegistered = true
+        }
         if (shouldHandleLaunchIntent(savedInstanceState != null, intent?.flags ?: 0)) {
             handleExternalIntent(intent)
         }
@@ -208,11 +270,29 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
             // can freely rotate, but TV UI is designed for landscape only.
             requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         }
+        holdFirstDrawUntilStartupPreferencesApplied()
+        loadStartupPreferences()
         setContent {
-            val appLanguage by preferencesRepository.appLanguage.collectAsState(initial = "system")
+            val loadedLanguage by startupLanguage.collectAsState()
+            val loadedTheme by startupTheme.collectAsState()
+            val startupTimedOutState by startupTimedOut.collectAsState()
+            val startupReady = isStartupReady(
+                languageLoaded = loadedLanguage != null,
+                themeLoaded = loadedTheme != null,
+                timedOut = startupTimedOutState
+            )
+            SideEffect { if (startupReady) startupUiComposed = true }
+            // Nothing is drawn before the saved language and theme are known (the first draw is
+            // held too), so the UI never flashes in the system language or the default theme.
+            if (!startupReady) return@setContent
+            val appLanguage by preferencesRepository.appLanguage.collectAsState(initial = loadedLanguage ?: "system")
             val appTimeFormat by preferencesRepository.appTimeFormat.collectAsState(initial = com.streamvault.domain.model.AppTimeFormat.SYSTEM)
-            val appTheme by preferencesRepository.appTheme.collectAsState(initial = AppTheme.DEFAULT)
+            val appTheme by preferencesRepository.appTheme.collectAsState(initial = loadedTheme ?: AppTheme.DEFAULT)
             val databaseStartupState by databaseStartupCoordinator.state.collectAsState()
+            val showCloseButton by preferencesRepository.showCloseButton.collectAsState(initial = false)
+            // Checked once after the first frame, so loading the Cast framework stays off the startup path.
+            var castAvailable by remember { mutableStateOf(false) }
+            LaunchedEffect(Unit) { castAvailable = castManager.isSupported() }
             val currentContext = LocalContext.current
             
             val appTextSize by preferencesRepository.appTextSize.collectAsState(
@@ -260,7 +340,12 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
                 }
             }
 
+            // Resolved from the device configuration, not the text-scaled one, so the device class is the
+            // same at every text size.
+            val appLayout = rememberAppLayout()
+
             CompositionLocalProvider(
+                LocalAppLayout provides appLayout,
                 androidx.compose.ui.platform.LocalDensity provides textDensity,
                 LocalContext provides localizedContext,
                 LocalResources provides localizedContext.resources,
@@ -268,9 +353,15 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
                 LocalLayoutDirection provides layoutDirection,
                 LocalAppTimeFormat provides appTimeFormat,
                 LocalLiveTimeFormat provides appTimeFormat,
-                LocalUiTimeFormat provides appTimeFormat.toUiTimeFormat()
+                LocalUiTimeFormat provides appTimeFormat.toUiTimeFormat(),
+                LocalCastAvailable provides castAvailable
             ) {
                 StreamVaultTheme(themeId = appTheme.storageValue) {
+                    if (appLayout != AppLayout.Tv) {
+                        ClearFocusWhenTouchModeStarts()
+                        val lightBars = AppPalette.forTheme(appTheme.storageValue).isLight
+                        SideEffect { setTouchLightSystemBars(lightBars) }
+                    }
                     when (val state = databaseStartupState) {
                         DatabaseStartupState.Opening -> DatabaseStartupScreen(state = state)
                         is DatabaseStartupState.Failed -> DatabaseStartupScreen(
@@ -285,7 +376,9 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
                                 coordinator = appNavigationCoordinator,
                                 settingsPlatformHost = settingsPlatformHost,
                                 catalogPlatformHost = this@MainActivity,
-                                onCloseApp = ::closeApp
+                                onCloseApp = ::closeApp,
+                                showCloseButton = showCloseButton,
+                                onImmersiveRouteChanged = ::setTouchImmersive
                             )
                             LaunchedEffect(Unit) {
                                 dispatchPendingExternalNavigationRequests()
@@ -301,6 +394,45 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
             }
         }
         databaseStartupCoordinator.start()
+    }
+
+    /** Keeps the system starting window up until the first frame has the saved language and theme. */
+    private fun holdFirstDrawUntilStartupPreferencesApplied() {
+        val content = findViewById<View>(android.R.id.content)
+        content.viewTreeObserver.addOnPreDrawListener(object : android.view.ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                if (!startupUiComposed) return false
+                content.viewTreeObserver.removeOnPreDrawListener(this)
+                return true
+            }
+        })
+    }
+
+    private fun loadStartupPreferences() {
+        lifecycleScope.launch {
+            try {
+                preferencesRepository.appLanguage.collect { language ->
+                    cachedStartupLanguage = language
+                    startupLanguage.value = language
+                }
+            } catch (e: Exception) {
+                e.rethrowIfCancellation() // a failed read falls back to the timeout below
+            }
+        }
+        lifecycleScope.launch {
+            try {
+                preferencesRepository.appTheme.collect { theme ->
+                    cachedStartupTheme = theme
+                    startupTheme.value = theme
+                }
+            } catch (e: Exception) {
+                e.rethrowIfCancellation()
+            }
+        }
+        lifecycleScope.launch {
+            delay(STARTUP_PREFERENCES_TIMEOUT_MS)
+            startupTimedOut.value = true
+        }
     }
 
     override fun onResume() {
@@ -359,15 +491,29 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
         isPlaying: Boolean,
         videoWidth: Int,
         videoHeight: Int,
-        pixelWidthHeightRatio: Float = 1f
+        pixelWidthHeightRatio: Float = 1f,
+        controls: List<PlaybackPictureInPictureControl> = emptyList()
     ) {
         if (!supportsPictureInPicture()) return
         playerPictureInPictureState = PlayerPictureInPictureState(
             enabled = enabled,
             isPlaying = isPlaying,
-            aspectRatio = videoAspectRatioOrNull(videoWidth, videoHeight, pixelWidthHeightRatio)
+            aspectRatio = videoAspectRatioOrNull(videoWidth, videoHeight, pixelWidthHeightRatio),
+            controls = controls
         )
         applyPlayerPictureInPictureParams()
+    }
+
+    fun setPlayerPictureInPictureActionHandler(handler: ((PlaybackPictureInPictureAction) -> Unit)?) {
+        pictureInPictureActionHandler = handler
+    }
+
+    override fun onDestroy() {
+        if (pictureInPictureReceiverRegistered) {
+            pictureInPictureReceiverRegistered = false
+            runCatching { unregisterReceiver(pictureInPictureActionReceiver) }
+        }
+        super.onDestroy()
     }
 
     fun clearPlayerPictureInPictureState() {
@@ -388,6 +534,10 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
 
     @Suppress("DEPRECATION")
     private fun applyImmersiveSystemUi() {
+        if (!isTvDevice) {
+            applyTouchSystemBars()
+            return
+        }
         val decorView = window.decorView
         decorView.systemUiVisibility = (
             View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
@@ -402,6 +552,54 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
                 WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             hide(WindowInsetsCompat.Type.systemBars())
         }
+    }
+
+    /**
+     * Phones and tablets: the status and navigation bars stay visible while browsing and the app draws behind
+     * them. Only the player and multi-view hide them, and a swipe brings them back for a moment.
+     */
+    @Suppress("DEPRECATION")
+    private fun applyTouchSystemBars() {
+        // The window theme is fullscreen for TV; on a touch device the bars are part of the screen.
+        window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+        // The legacy window theme does not let the app paint behind the bars; without this they stay black.
+        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            val attributes = window.attributes
+            val shortEdges = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            if (attributes.layoutInDisplayCutoutMode != shortEdges) {
+                attributes.layoutInDisplayCutoutMode = shortEdges
+                window.attributes = attributes
+            }
+        }
+        window.statusBarColor = android.graphics.Color.TRANSPARENT
+        window.navigationBarColor = android.graphics.Color.TRANSPARENT
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isStatusBarContrastEnforced = false
+            window.isNavigationBarContrastEnforced = false
+        }
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            if (touchImmersive || isInPictureInPictureMode) {
+                hide(WindowInsetsCompat.Type.systemBars())
+            } else {
+                show(WindowInsetsCompat.Type.systemBars())
+            }
+            isAppearanceLightStatusBars = touchLightSystemBars
+            isAppearanceLightNavigationBars = touchLightSystemBars
+        }
+    }
+
+    private fun setTouchImmersive(immersive: Boolean) {
+        if (touchImmersive == immersive) return
+        touchImmersive = immersive
+        applyTouchSystemBars()
+    }
+
+    private fun setTouchLightSystemBars(light: Boolean) {
+        if (touchLightSystemBars == light) return
+        touchLightSystemBars = light
+        applyTouchSystemBars()
     }
 
     override fun openCastRouteChooser() {
@@ -452,24 +650,57 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
     @androidx.annotation.RequiresApi(Build.VERSION_CODES.O)
     private object PictureInPictureCompat {
         fun enter(activity: MainActivity, state: PlayerPictureInPictureState): Boolean {
-            val params = build(state)
+            val params = build(activity, state)
             activity.setPictureInPictureParams(params)
             return activity.enterPictureInPictureMode(params)
         }
 
         fun apply(activity: MainActivity, state: PlayerPictureInPictureState) {
-            activity.setPictureInPictureParams(build(state))
+            activity.setPictureInPictureParams(build(activity, state))
         }
 
         private fun build(
+            activity: MainActivity,
             state: PlayerPictureInPictureState
         ): android.app.PictureInPictureParams {
             val builder = android.app.PictureInPictureParams.Builder()
             state.aspectRatio?.let { builder.setAspectRatio(it) }
+            builder.setActions(buildActions(activity, state.controls))
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 builder.setAutoEnterEnabled(state.enabled && state.isPlaying)
             }
             return builder.build()
+        }
+
+        private fun buildActions(
+            activity: MainActivity,
+            controls: List<PlaybackPictureInPictureControl>
+        ): List<android.app.RemoteAction> {
+            return controls.take(activity.maxNumPictureInPictureActions.coerceAtLeast(0)).map { control ->
+                val iconRes = when (control.action) {
+                    PlaybackPictureInPictureAction.REWIND -> android.R.drawable.ic_media_rew
+                    PlaybackPictureInPictureAction.PLAY -> android.R.drawable.ic_media_play
+                    PlaybackPictureInPictureAction.PAUSE -> android.R.drawable.ic_media_pause
+                    PlaybackPictureInPictureAction.FORWARD -> android.R.drawable.ic_media_ff
+                    PlaybackPictureInPictureAction.PREVIOUS -> android.R.drawable.ic_media_previous
+                    PlaybackPictureInPictureAction.NEXT -> android.R.drawable.ic_media_next
+                }
+                val intent = Intent(PIP_ACTION_BROADCAST)
+                    .setPackage(activity.packageName)
+                    .putExtra(PIP_ACTION_EXTRA, control.action.name)
+                val pendingIntent = android.app.PendingIntent.getBroadcast(
+                    activity,
+                    control.action.ordinal,
+                    intent,
+                    android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT
+                )
+                android.app.RemoteAction(
+                    android.graphics.drawable.Icon.createWithResource(activity, iconRes),
+                    control.label,
+                    control.label,
+                    pendingIntent
+                )
+            }
         }
     }
 
@@ -518,7 +749,7 @@ private fun DatabaseStartupScreen(
     val isFailed = state is DatabaseStartupState.Failed
     LaunchedEffect(isFailed) {
         // Rule 17: initial focus goes to the primary CTA via an explicit requester.
-        if (isFailed) retryFocusRequester.requestFocus()
+        if (isFailed) retryFocusRequester.requestFocusSafely()
     }
     BrowseVisualStyle {
     Surface(modifier = Modifier.fillMaxSize()) {
@@ -527,6 +758,15 @@ private fun DatabaseStartupScreen(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            // The artwork carries its own navy ground, so the white wordmark stays legible in every theme.
+            Image(
+                painter = painterResource(R.drawable.startup_logo),
+                contentDescription = stringResource(R.string.app_name),
+                modifier = Modifier
+                    .width(StartupLogoWidth)
+                    .padding(bottom = spacing.xl)
+                    .clip(RoundedCornerShape(16.dp))
+            )
             when (state) {
                 DatabaseStartupState.Opening -> {
                     CircularProgressIndicator()
@@ -589,3 +829,5 @@ private fun DatabaseStartupScreen(
     }
     }
 }
+
+private val StartupLogoWidth = 300.dp

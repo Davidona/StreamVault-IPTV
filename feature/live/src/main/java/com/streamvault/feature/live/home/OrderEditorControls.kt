@@ -1,5 +1,8 @@
 package com.streamvault.feature.live.home
 
+import com.streamvault.feature.live.R
+import com.streamvault.core.ui.interaction.TvIconButton
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -8,6 +11,8 @@ import androidx.compose.runtime.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DragHandle
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.tv.material3.Icon
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,13 +29,17 @@ import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.design.AppColors
+import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.image.ChannelLogoBadge
 
 @Composable
 internal fun OrderEditorRow(name: String, position: Int, badge: String?, enabled: Boolean,
-    modifier: Modifier = Modifier, showLogo: Boolean = false, logoUrl: String? = null, onClick: () -> Unit) {
+    modifier: Modifier = Modifier, showLogo: Boolean = false, logoUrl: String? = null,
+    // Phone only: a picked-up row shows these two buttons, because a finger has no up and down keys. Null on a
+    // television and on rows that are not picked up, which keeps the drag handle and the badge.
+    onMoveUp: (() -> Unit)? = null, onMoveDown: (() -> Unit)? = null, onClick: () -> Unit) {
     val spacing = LocalAppSpacing.current
     val shape = RoundedCornerShape(spacing.xs)
     var focused by remember { mutableStateOf(false) }
@@ -54,9 +63,22 @@ internal fun OrderEditorRow(name: String, position: Int, badge: String?, enabled
             }
             Text(name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium,
                 color = AppColors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (badge != null) Text(badge, style = MaterialTheme.typography.labelLarge,
-                color = AppColors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Icon(Icons.Default.DragHandle, contentDescription = null, tint = AppColors.TextSecondary)
+            if (onMoveUp != null && onMoveDown != null) {
+                Row {
+                    TvIconButton(onClick = onMoveUp, enabled = enabled, modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.Default.KeyboardArrowUp,
+                            contentDescription = stringResource(R.string.live_phone_move_up, name))
+                    }
+                    TvIconButton(onClick = onMoveDown, enabled = enabled, modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.Default.KeyboardArrowDown,
+                            contentDescription = stringResource(R.string.live_phone_move_down, name))
+                    }
+                }
+            } else {
+                if (badge != null) Text(badge, style = MaterialTheme.typography.labelLarge,
+                    color = AppColors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Icon(Icons.Default.DragHandle, contentDescription = null, tint = AppColors.TextSecondary)
+            }
         }
     }
 }
@@ -104,11 +126,15 @@ internal fun OrderEditorAction(label: String, enabled: Boolean = true, emphasize
                 .border(2.dp, if (focused) AppColors.Focus else Color.Transparent, shape),
             shape = ClickableSurfaceDefaults.shape(shape),
             colors = ClickableSurfaceDefaults.colors(
-                containerColor = if (emphasized) AppColors.SurfaceAccent else AppColors.Surface,
-                focusedContainerColor = AppColors.SurfaceAccent),
+                containerColor = if (emphasized) BrowseColors.Brand else AppColors.Surface,
+                focusedContainerColor = if (emphasized) BrowseColors.Brand else AppColors.SurfaceAccent),
             scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)) {
-            Box(Modifier.padding(horizontal = spacing.md, vertical = spacing.sm), contentAlignment = Alignment.Center) {
-                Text(label, style = MaterialTheme.typography.labelLarge, color = AppColors.TextPrimary,
+            // The surface lays its content out top-start, so the box must claim the minimum height to center the label.
+            Box(Modifier.heightIn(min = 48.dp).padding(horizontal = spacing.md, vertical = spacing.sm),
+                contentAlignment = Alignment.Center) {
+                Text(label, style = MaterialTheme.typography.labelLarge,
+                    // BrowseColors.OnPrimary is picked for contrast against the brand; the raw palette onPrimary is not.
+                    color = if (emphasized) BrowseColors.OnPrimary else AppColors.TextPrimary,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }

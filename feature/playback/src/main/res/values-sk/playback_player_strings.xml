@@ -59,6 +59,7 @@
     <string name="player_action_format">Formát</string>
     <string name="player_action_group">Skupina</string>
     <string name="player_action_guide">Program</string>
+    <string name="player_action_add_to_playlist">Pridať do playlistu</string>
     <string name="player_action_mute">Stlmiť</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Prehrávanie</string>
@@ -175,6 +176,7 @@
     <string name="player_jump_to_live">Prejsť naživo</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Posledný kanál</string>
+    <string name="player_no_last_channel">Zatiaľ žiadny predchádzajúci kanál</string>
     <string name="player_last_group_hint">Vráťte sa do poslednej skupiny živého vysielania, ktorú ste prezerali.</string>
     <string name="player_last_group_label">Posledná: %1$s</string>
     <string name="player_live_buffer_depth">Vyrovnávacia pamäť %1$s</string>
@@ -401,4 +403,7 @@
     <string name="player_season_label">Séria %1$d</string>
     <string name="player_episode_label">Epizóda %1$d</string>
     <string name="player_vod_ends_at">Skončí o %1$s</string>
+    <string name="player_recording_scheduled_inexact_notice">Nahrávanie %1$s je naplánované, ale Android ho môže spustiť o niekoľko minút neskôr. Povoľte budíky a pripomenutia pre presné načasovanie.</string>
+    <string name="player_allow_exact_alarms_action">Povoliť presné načasovanie</string>
+    <string name="player_single_stream_invalid_headers">Hlavičky požiadavky pre tento stream sú neplatné.</string>
 </resources>

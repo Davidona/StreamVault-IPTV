@@ -14,8 +14,16 @@ sealed class SyncState {
     /** A sync is actively running. [phase] describes the current work (e.g. "Downloading Live TV…"). */
     data class Syncing(val phase: String = "") : SyncState()
 
-    /** The most recent sync completed successfully at [timestamp] (epoch millis). */
-    data class Success(val timestamp: Long = System.currentTimeMillis()) : SyncState()
+    /**
+     * The most recent sync completed successfully at [timestamp] (epoch millis).
+     *
+     * @param notices Encoded informational messages from a complete sync (for example skipped
+     *                entries). They are not degradations: the refresh finished in full.
+     */
+    data class Success(
+        val timestamp: Long = System.currentTimeMillis(),
+        val notices: List<String> = emptyList()
+    ) : SyncState()
 
     /**
      * The most recent sync completed but with non-fatal degradations.

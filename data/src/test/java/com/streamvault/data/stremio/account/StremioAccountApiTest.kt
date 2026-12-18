@@ -24,6 +24,23 @@ class StremioAccountApiTest {
             catch(error:StremioAccountApiException) { assertTrue(error.authentication) }
         }
     }
+    @Test fun stringErrorEnvelopeBecomesTypedApiException()=runBlocking {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setBody("""{"error":"boom"}"""))
+            val api=StremioAccountApi(OkHttpClient(),server.url("/api/").toString())
+            try { api.call("getUser",jsonObject("authKey" to "k")); fail("Expected failure") }
+            catch(error:StremioAccountApiException) { assertFalse(error.authentication) }
+        }
+    }
+    @Test fun nonNumericCodeOnPendingLinkIsTypedAndCode101StillPending()=runBlocking {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setBody("""{"error":{"code":"abc"}}"""))
+            server.enqueue(MockResponse().setBody("""{"error":{"code":"101"}}"""))
+            val api=StremioAccountApi(OkHttpClient(),server.url("/api/").toString(),server.url("/link/").toString())
+            try { api.readLink("c"); fail("Expected failure") } catch(_:StremioAccountApiException) {}
+            assertNull(api.readLink("c"))
+        }
+    }
     @Test fun inheritedInterceptorsNeverSeeAccountCredentialsAndRedirectsAreNotFollowed()=runBlocking {
         MockWebServer().use { server ->
             var intercepted=false

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="settings_sync_notice_m3u_insecure_streams">
+    <item quantity="one">Ignored %1$d insecure playlist stream URL.</item>
+    <item quantity="other">Ignored %1$d insecure playlist stream URLs.</item>
+  </plurals>
+  <plurals name="settings_sync_notice_m3u_skipped_series_episodes">
+    <item quantity="one">Series episodes skipped: %1$d. Add this account as Xtream Codes to see series.</item>
+    <item quantity="other">Series episodes skipped: %1$d. Add this account as Xtream Codes to see series.</item>
+  </plurals>
+</resources>

@@ -39,6 +39,7 @@
     <string name="settings_page_live_filters_description">Wählen Sie aus, welche Verknüpfungen über Ihren Kanälen angezeigt werden.</string>
     <string name="settings_page_timeshift">Live-Wiedergabe und Timeshift</string>
     <string name="settings_page_timeshift_description">Pausieren Sie Live-TV, wählen Sie ein Stream-Format und verwalten Sie den Kanalwechsel.</string>
+    <string name="settings_page_clock">Uhr</string>
     <string name="settings_page_clock_description">Zeigen Sie beim Zuschauen eine Uhr und wählen Sie deren Position und Stil.</string>
     <string name="settings_page_multiview">Multiview</string>
     <string name="settings_page_multiview_description">Bildschirmanordnung und Verbindungsbeschränkungen des Anbieters.</string>

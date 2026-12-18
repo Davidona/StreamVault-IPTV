@@ -24,4 +24,19 @@
     <string name="player_conn_sched_keep">%1$s देखते रहें</string>
     <string name="player_conn_sched_countdown">%1$d सेकंड में बदलाव</string>
     <string name="player_conn_other_channel">दूसरा चैनल</string>
+    <string name="player_auto_revert_blocked_recording">पिछले चैनल पर वापस नहीं लौट सके, क्योंकि एक रिकॉर्डिंग आपके कनेक्शन का उपयोग कर रही है।</string>
+    <string name="player_stream_resolution_failed">इस आइटम के लिए चलाने योग्य स्ट्रीम नहीं मिल सकी। फिर से कोशिश करें।</string>
+    <string name="player_portal_playback_path_unsupported">इस पोर्टल को डिफ़ॉल्ट कमांड से अलग प्लेबैक पथ की आवश्यकता है।</string>
+    <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
+    <string name="player_episode_code_format">S%1$dE%2$d</string>
+    <string name="player_phone_brightness_percent">चमक %1$d%%</string>
+    <string name="player_phone_volume_percent">वॉल्यूम %1$d%%</string>
+    <string name="player_phone_unlock">कंट्रोल अनलॉक करें</string>
+    <string name="player_phone_next_channel">अगला चैनल</string>
+    <string name="player_phone_previous_channel">पिछला चैनल</string>
+    <string name="player_phone_back">वापस</string>
+    <string name="player_phone_lock">कंट्रोल लॉक करें</string>
+    <string name="player_phone_rotate">स्क्रीन घुमाएं</string>
+    <string name="player_phone_fullscreen">फ़ुल स्क्रीन</string>
+    <string name="player_phone_channels">चैनल</string>
 </resources>

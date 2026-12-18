@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="navigation_menu">Μενού πλοήγησης</string>
+    <string name="navigation_more">Περισσότερα</string>
     <string name="season_number_label">Σεζόν %1$d</string>
     <string name="episode_number_label">Επεισόδιο %1$d</string>
+    <string name="pin_entry_backspace">Διαγραφή τελευταίου ψηφίου</string>
+    <string name="search_input_clear">Απαλοιφή αναζήτησης</string>
 </resources>

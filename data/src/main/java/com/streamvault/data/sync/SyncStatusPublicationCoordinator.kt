@@ -6,6 +6,7 @@ import com.streamvault.domain.model.SyncMetadata
 import com.streamvault.domain.model.SyncState
 import com.streamvault.domain.model.VodSyncMode
 import com.streamvault.domain.repository.SyncMetadataRepository
+import com.streamvault.domain.sync.SyncMessages
 import com.streamvault.domain.sync.SyncProgress
 import kotlinx.coroutines.flow.StateFlow
 import java.util.concurrent.ConcurrentHashMap
@@ -30,6 +31,7 @@ internal class SyncStatusPublicationCoordinator(
         get() = syncStateTracker.statesByProvider
 
     private val stateSessions = ConcurrentHashMap<Long, SyncStateSession>()
+    private val guideStateSessions = ConcurrentHashMap<Long, SyncStateSession>()
     private val progressSessions = ConcurrentHashMap<Long, SyncProgressSession>()
     private val progressStateSessions = ConcurrentHashMap<SyncProgressSession, SyncStateSession>()
 
@@ -87,23 +89,57 @@ internal class SyncStatusPublicationCoordinator(
         )
     }
 
+    /** Publishes for the provider's current catalog-lane run (used by catalog executor callbacks). */
     fun publish(providerId: Long, state: SyncState) {
         stateSessions[providerId]?.let { session ->
             syncStateTracker.publish(session, state)
         }
     }
 
+    /** Publishes for exactly the caller's run; a finished or replaced session is ignored. */
+    fun publish(session: SyncStateSession, state: SyncState) {
+        syncStateTracker.publish(session, state)
+    }
+
     fun progress(providerId: Long, callback: ((String) -> Unit)?, message: String) {
-        publish(providerId, SyncState.Syncing(message))
+        publish(providerId, SyncState.Syncing(SyncMessages.english(message)))
         callback?.invoke(message)
     }
 
-    fun beginStateSession(providerId: Long): SyncStateSession =
-        syncStateTracker.begin(providerId).also { stateSessions[providerId] = it }
+    /**
+     * Guide-lane progress ("Downloading portal EPG... n of m"): goes to the provider's current
+     * guide-lane run, or to its catalog-lane run when the guide step runs inside a catalog sync.
+     */
+    fun guideProgress(providerId: Long, callback: ((String) -> Unit)?, message: String) {
+        val session = guideStateSessions[providerId] ?: stateSessions[providerId]
+        session?.let { syncStateTracker.publish(it, SyncState.Syncing(SyncMessages.english(message))) }
+        callback?.invoke(message)
+    }
+
+    fun beginStateSession(
+        providerId: Long,
+        lane: SyncStateLane = SyncStateLane.CATALOG
+    ): SyncStateSession =
+        syncStateTracker.begin(providerId, lane).also {
+            if (lane == SyncStateLane.CATALOG) stateSessions[providerId] = it
+            else if (lane == SyncStateLane.GUIDE) guideStateSessions[providerId] = it
+        }
 
     fun finishStateSession(session: SyncStateSession) {
         stateSessions.remove(session.providerId, session)
+        guideStateSessions.remove(session.providerId, session)
         syncStateTracker.finish(session)
+    }
+
+    /** Clears only this run's state; the other lane's session and result stay intact. */
+    fun resetRun(session: SyncStateSession) {
+        stateSessions.remove(session.providerId, session)
+        guideStateSessions.remove(session.providerId, session)
+        syncStateTracker.reset(session)
+    }
+
+    fun resetRun(session: SyncProgressSession) {
+        progressStateSessions[session]?.let(::resetRun)
     }
 
     fun beginProgressSession(providerId: Long): SyncProgressSession {
@@ -127,10 +163,12 @@ internal class SyncStatusPublicationCoordinator(
     fun reset(providerId: Long? = null) {
         if (providerId == null) {
             stateSessions.clear()
+            guideStateSessions.clear()
             progressSessions.clear()
             progressStateSessions.clear()
         } else {
             stateSessions.remove(providerId)
+            guideStateSessions.remove(providerId)
             progressSessions.remove(providerId)
             progressStateSessions.keys.removeIf { it.providerId == providerId }
         }

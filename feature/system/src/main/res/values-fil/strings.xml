@@ -79,4 +79,9 @@
     <string name="plugins_deactivating">Dini-deactivate ang %1$s...</string>
     <string name="plugins_review_settings">Suriin ang mga naka-highlight na setting ng plugin</string>
     <string name="plugins_operation_running">Tumatakbo pa ang operasyon ng plugin</string>
+    <string name="downloads_section_movies">Mga Pelikula</string>
+    <string name="downloads_section_other_episodes">Iba pang episode</string>
+  <string name="welcome_phone_title">Premium IPTV, saan ka man naroroon</string>
+  <string name="welcome_phone_subtitle">Manood ng mga live na channel, pelikula, at serye mula sa sarili mong provider. Magdagdag ng provider para magsimula.</string>
+  <string name="welcome_loading_subtitle_slow">Nire-refresh ang iyong library. Magbubukas ito sa sandaling handa na.</string>
 </resources>

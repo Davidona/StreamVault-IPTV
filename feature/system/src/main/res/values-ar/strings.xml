@@ -79,4 +79,9 @@
     <string name="plugins_deactivating">جارٍ تعطيل %1$s...</string>
     <string name="plugins_review_settings">راجع إعدادات الإضافة المميّزة</string>
     <string name="plugins_operation_running">عملية الإضافة لا تزال قيد التشغيل</string>
+    <string name="downloads_section_movies">الأفلام</string>
+    <string name="downloads_section_other_episodes">حلقات أخرى</string>
+  <string name="welcome_phone_title">تلفزيون IPTV مميز أينما كنت</string>
+  <string name="welcome_phone_subtitle">شاهد القنوات المباشرة والأفلام والمسلسلات من مزوّدك الخاص. أضف مزوّدًا للبدء.</string>
+  <string name="welcome_loading_subtitle_slow">يتم تحديث مكتبتك. ستُفتح فور أن تصبح جاهزة.</string>
 </resources>

@@ -1,6 +1,10 @@
 package com.streamvault.data.repository
 
+import com.streamvault.data.util.runSuspendCatching
 import com.streamvault.data.local.dao.CategoryDao
+import com.streamvault.data.local.dao.SQL_IN_CHUNK_SIZE
+import com.streamvault.data.local.dao.chunkedQuery
+import com.streamvault.data.local.dao.observeChunked
 import com.streamvault.data.local.dao.MovieDao
 import com.streamvault.data.local.dao.SeriesDao
 import com.streamvault.data.local.dao.VodCatalogEntryDao
@@ -19,6 +23,7 @@ import com.streamvault.domain.model.VodCategoryHydration
 import com.streamvault.domain.model.VodCategoryHydrationRequest
 import com.streamvault.domain.model.VodCategoryLoadMode
 import com.streamvault.domain.model.VodSearchResult
+import com.streamvault.domain.model.contentPolicy
 import com.streamvault.domain.provider.CapabilityResolution
 import com.streamvault.domain.repository.VodRepository
 import javax.inject.Inject
@@ -132,21 +137,30 @@ class VodRepositoryImpl @Inject constructor(
     override suspend fun ensurePreview(
         providerId: Long,
         categoryId: Long
-    ): Result<Unit> = syncManager.hydrateUnifiedVodCategory(
-        providerId = providerId,
-        categoryId = categoryId,
-        request = VodCategoryHydrationRequest.OPEN
-    )
+    ): Result<Unit> {
+        // VOD switched off for this provider: nothing to hydrate, and that is not an error.
+        if (!vodEnabled(providerId)) return Result.success(Unit)
+        return syncManager.hydrateUnifiedVodCategory(
+            providerId = providerId,
+            categoryId = categoryId,
+            request = VodCategoryHydrationRequest.OPEN
+        )
+    }
 
     override suspend fun requestCategoryHydration(
         providerId: Long,
         categoryId: Long,
         request: VodCategoryHydrationRequest
     ): Result<Unit> {
+        if (!vodEnabled(providerId)) return Result.success(Unit)
         syncManager.prioritizeStalkerIndexCategory(providerId, ContentType.MOVIE, categoryId)
         val effectiveRequest = if (request == VodCategoryHydrationRequest.COMPLETE) VodCategoryHydrationRequest.OPEN else request
         return syncManager.hydrateUnifiedVodCategory(providerId, categoryId, effectiveRequest)
     }
+
+    /** True unless the provider is known and has switched off its VOD catalogue (read per call: it can change at runtime). */
+    private suspend fun vodEnabled(providerId: Long): Boolean =
+        capabilityResolver.snapshot(providerId)?.contentPolicy()?.vodEnabled != false
 
     override suspend fun hydrateCompletely(providerId: Long, categoryId: Long): Result<Unit> =
         requestCategoryHydration(providerId, categoryId, VodCategoryHydrationRequest.OPEN)
@@ -161,6 +175,10 @@ class VodRepositoryImpl @Inject constructor(
             VodSearchResult(emptyList(), totalCount = 0, page = page, pageSize = 0, hasMore = false)
         )
         if (page < 1) return Result.error("VOD search page must be positive")
+        // VOD switched off: no portal search, an empty result rather than an error.
+        if (!vodEnabled(providerId)) return Result.success(
+            VodSearchResult(emptyList(), totalCount = 0, page = page, pageSize = 0, hasMore = false)
+        )
 
         val snapshot = capabilityResolver.snapshot(providerId)
             ?: return Result.error("Provider $providerId has no typed configuration")
@@ -179,7 +197,7 @@ class VodRepositoryImpl @Inject constructor(
             is CapabilityResolution.Restricted -> return Result.error(resolution.reason)
         }
 
-        return when (val remote = runCatching { provider.searchVodPage(normalizedQuery, page) }.getOrElse {
+        return when (val remote = runSuspendCatching { provider.searchVodPage(normalizedQuery, page) }.getOrElse {
             Result.error(it.message ?: "VOD search failed", it)
         }) {
             is Result.Success -> {
@@ -228,7 +246,7 @@ class VodRepositoryImpl @Inject constructor(
         val movies = items.filterIsInstance<VodCatalogItem.MovieItem>().map { it.movie }
         val persistedMovieIds = mutableMapOf<Long, Long>()
         if (movies.isNotEmpty()) {
-            val existing = movieDao.getByStreamIds(providerId, movies.map { it.streamId })
+            val existing = chunkedQuery(movies.map { it.streamId }) { movieDao.getByStreamIds(providerId, it) }
                 .associateBy { it.streamId }
             movieDao.upsertCategoryPage(
                 providerId,
@@ -242,7 +260,7 @@ class VodRepositoryImpl @Inject constructor(
                     )
                 }
             )
-            movieDao.getByStreamIds(providerId, movies.map { it.streamId })
+            chunkedQuery(movies.map { it.streamId }) { movieDao.getByStreamIds(providerId, it) }
                 .forEach { persistedMovieIds[it.streamId] = it.id }
         }
         val series = items.filterIsInstance<VodCatalogItem.SeriesItem>().map { it.series }
@@ -252,7 +270,7 @@ class VodRepositoryImpl @Inject constructor(
             series.map { item -> item.toEntity() }
         )
         if (series.isNotEmpty()) {
-            seriesDao.getBySeriesIds(providerId, series.map { it.seriesId })
+            chunkedQuery(series.map { it.seriesId }) { seriesDao.getBySeriesIds(providerId, it) }
                 .forEach { persistedSeriesIds[it.seriesId] = it.id }
         }
         return items.map { item ->
@@ -298,14 +316,10 @@ class VodRepositoryImpl @Inject constructor(
  * SQLite before Android 12 caps bound variables at 999, so a category with more items than that
  * cannot be observed with one `IN (...)` query. Split the ids and merge the chunk results.
  */
-internal const val MAX_SQL_IN_CLAUSE_IDS = 900
+internal const val MAX_SQL_IN_CLAUSE_IDS = SQL_IN_CHUNK_SIZE
 
-internal fun <T> observeInChunks(
-    ids: List<Long>,
-    query: (List<Long>) -> Flow<List<T>>
-): Flow<List<T>> {
-    if (ids.isEmpty()) return flowOf(emptyList())
-    return ids.chunked(MAX_SQL_IN_CLAUSE_IDS)
-        .map(query)
-        .reduce { merged, next -> combine(merged, next) { left, right -> left + right } }
-}
+internal fun <K, T> observeInChunks(
+    ids: List<K>,
+    comparator: Comparator<T>? = null,
+    query: (List<K>) -> Flow<List<T>>
+): Flow<List<T>> = observeChunked(ids, comparator, query)

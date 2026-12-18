@@ -1,0 +1,35 @@
+package com.streamvault.feature.playback.player
+
+import com.google.common.truth.Truth.assertThat
+import com.streamvault.player.PlaybackState
+import org.junit.Test
+
+class PlayerBackgroundPolicyTest {
+    @Test
+    fun bufferingStreamIsResumedAfterBackground() {
+        assertThat(shouldResumeAfterBackground(false, false, PlaybackState.BUFFERING)).isTrue()
+    }
+
+    @Test
+    fun playingOrRetryingIsResumed() {
+        assertThat(shouldResumeAfterBackground(true, false, PlaybackState.READY)).isTrue()
+        assertThat(shouldResumeAfterBackground(false, true, PlaybackState.IDLE)).isTrue()
+    }
+
+    @Test
+    fun userPausedStreamStaysPaused() {
+        assertThat(shouldResumeAfterBackground(false, false, PlaybackState.READY)).isFalse()
+    }
+
+    @Test
+    fun flushDuringResolvingWindowIsNotAttributedToNewItem() {
+        // prepare() reset readySideEffectsRequestVersion; the engine still holds the old media.
+        assertThat(isEngineMediaForCurrentContent(null, 5L)).isFalse()
+        assertThat(isEngineMediaForCurrentContent(4L, 5L)).isFalse()
+    }
+
+    @Test
+    fun flushAfterPreparedMediaIsAllowed() {
+        assertThat(isEngineMediaForCurrentContent(5L, 5L)).isTrue()
+    }
+}

@@ -93,6 +93,11 @@ internal class DownloadTransferStateMachine(
             resetOutput = false,
             reason = "Download paused because Android exhausted the foreground-service time allowance."
         )
+        DownloadCancellationKind.HOST_LOST -> DownloadCancellationTransition(
+            status = DownloadStatus.PAUSED,
+            resetOutput = false,
+            reason = "Download paused because the download service was stopped."
+        )
     }
 }
 
@@ -104,7 +109,8 @@ internal enum class DownloadFailureKind {
 internal enum class DownloadCancellationKind {
     USER,
     PLAYBACK_STARTED,
-    FOREGROUND_SERVICE_TIMEOUT
+    FOREGROUND_SERVICE_TIMEOUT,
+    HOST_LOST
 }
 
 internal data class DownloadFailureTransition(

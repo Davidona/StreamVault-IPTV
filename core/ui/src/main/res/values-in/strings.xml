@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="navigation_menu">Menu navigasi</string>
+    <string name="navigation_more">Lainnya</string>
     <string name="season_number_label">Musim %1$d</string>
     <string name="episode_number_label">Episode %1$d</string>
+    <string name="pin_entry_backspace">Hapus digit terakhir</string>
+    <string name="search_input_clear">Hapus pencarian</string>
 </resources>

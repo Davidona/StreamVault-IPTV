@@ -10,22 +10,95 @@ import kotlinx.coroutines.launch
 private const val AUTO_PLAY_MIN_WATCHED_MS = 5_000L
 private const val AUTO_PLAY_COUNTDOWN_SECONDS = 10
 
+/**
+ * Accumulates real elapsed playing time for the current playback session, so seeking to the end
+ * or an item that ends immediately is not mistaken for a watched episode.
+ */
+internal class PlaybackWatchTimeTracker(
+    private val elapsedRealtimeMs: () -> Long = android.os.SystemClock::elapsedRealtime
+) {
+    private var accumulatedMs = 0L
+    private var playingSinceMs: Long? = null
+
+    @Synchronized
+    fun onPlayingChanged(isPlaying: Boolean) {
+        val since = playingSinceMs
+        if (isPlaying) {
+            if (since == null) playingSinceMs = elapsedRealtimeMs()
+        } else if (since != null) {
+            accumulatedMs += (elapsedRealtimeMs() - since).coerceAtLeast(0L)
+            playingSinceMs = null
+        }
+    }
+
+    @Synchronized
+    fun watchedMs(): Long {
+        val since = playingSinceMs ?: return accumulatedMs
+        return accumulatedMs + (elapsedRealtimeMs() - since).coerceAtLeast(0L)
+    }
+
+    @Synchronized
+    fun reset() {
+        accumulatedMs = 0L
+        playingSinceMs = null
+    }
+}
+
+internal fun hasWatchedEnoughForAutoPlay(watchedMs: Long): Boolean = watchedMs >= AUTO_PLAY_MIN_WATCHED_MS
+
+internal data class DeferredAutoPlay(val episode: Episode, val requestVersion: Long)
+
+/** A watched mark saved for the item of [requestVersion] while it was at [positionMs]. */
+internal data class PersistedCompletion(val requestVersion: Long, val positionMs: Long)
+
+/**
+ * Whether the progress save made when switching items would undo the watched mark just saved: the item is
+ * the one that was marked and playback has not gone back before the point where it was marked. A credits
+ * countdown marks an episode while it is short of the completion threshold, so saving that position again
+ * would bring the episode back as in progress (#411). After a seek back the user is re-watching, so the save
+ * goes ahead.
+ */
+internal fun isSwitchSaveCoveredByCompletion(
+    completion: PersistedCompletion?,
+    requestVersion: Long,
+    positionMs: Long
+): Boolean = completion != null &&
+    completion.requestVersion == requestVersion &&
+    positionMs >= completion.positionMs
+
+/**
+ * Duration to record when an item ends. VOD served without a duration (progressive TS, chunked
+ * HTTP) reports <= 0 / C.TIME_UNSET; the end position is then the best available length.
+ * Returns null when neither is usable, so nothing is recorded.
+ */
+internal fun resolveCompletionDurationMs(durationMs: Long, positionMs: Long): Long? = when {
+    durationMs > 0L -> durationMs
+    positionMs > 0L -> positionMs
+    else -> null
+}
+
 internal suspend fun PlayerViewModel.persistPlaybackCompletion() {
-    val durationMs = playerEngine.duration.value
+    // Live channels never end and must not get watched state or a resume point.
+    if (currentContentType == ContentType.LIVE) return
+    val requestVersion = prepareRequestVersion
+    val position = playerEngine.currentPosition.value
+    val durationMs = resolveCompletionDurationMs(playerEngine.duration.value, position) ?: return
     if (currentStremioPlaybackReference != null) {
         val history = buildStremioPlaybackHistorySnapshot(
-            positionMs = durationMs.coerceAtLeast(playerEngine.currentPosition.value),
+            positionMs = durationMs.coerceAtLeast(position),
             durationMs = durationMs,
             watched = true
         ) ?: return
+        val result = playbackHistoryCoordinator.saveStremioPlaybackHistory(history)
         logRepositoryFailure(
             operation = "Mark Stremio playback watched",
-            result = playbackHistoryCoordinator.saveStremioPlaybackHistory(history)
+            result = result
         )
+        if (result.isSuccess) persistedCompletion = PersistedCompletion(requestVersion, position)
         return
     }
     val completedHistory = buildPlaybackHistorySnapshot(
-        positionMs = durationMs.coerceAtLeast(playerEngine.currentPosition.value),
+        positionMs = durationMs.coerceAtLeast(position),
         durationMs = durationMs
     ) ?: return
     val result = playbackHistoryCoordinator.markAsWatched(completedHistory)
@@ -34,6 +107,7 @@ internal suspend fun PlayerViewModel.persistPlaybackCompletion() {
         result = result
     )
     if (result.isSuccess) {
+        persistedCompletion = PersistedCompletion(requestVersion, position)
         playbackHistoryCoordinator.refreshPlaybackSurfaces()
     }
 }
@@ -50,9 +124,7 @@ internal fun PlayerViewModel.handlePlaybackEnded() {
             } catch (_: Exception) {}
         }
         if (currentContentType == ContentType.SERIES_EPISODE) {
-            val position = playerEngine.currentPosition.value
-            val duration = playerEngine.duration.value
-            if (position > AUTO_PLAY_MIN_WATCHED_MS || duration > 0L) {
+            if (hasWatchedEnoughForAutoPlay(watchTimeTracker.watchedMs())) {
                 val next = nextEpisode.value
                 if (next != null && autoPlayNextEpisodeEnabled && !creditsAutoPlayTriggeredForSession) {
                     startAutoPlayCountdown(next)
@@ -70,6 +142,36 @@ internal fun PlayerViewModel.handleCreditsChapterObservation(
     observation: PlayerChapterObservation
 ) {
     if (readySideEffectsRequestVersion != prepareRequestVersion) {
+        return
+    }
+    if (shouldRearmEndOfEpisodeAutoPlay(
+            positionMs = observation.positionMs,
+            durationMs = observation.durationMs,
+            triggered = endOfEpisodeAutoPlayTriggered,
+            countdownActive = autoPlayCountdownJob?.isActive == true
+        )
+    ) {
+        endOfEpisodeAutoPlayTriggered = false
+        creditsAutoPlayTriggeredForSession = false
+    }
+    if (shouldStartEndOfEpisodeAutoPlay(
+            positionMs = observation.positionMs,
+            durationMs = observation.durationMs,
+            alreadyTriggered = creditsAutoPlayTriggeredForSession,
+            hasNextEpisode = observation.nextEpisode != null,
+            autoPlayEnabled = observation.autoPlayEnabled,
+            contentType = currentContentType,
+            hasWatchedEnough = hasWatchedEnoughForAutoPlay(watchTimeTracker.watchedMs())
+        )
+    ) {
+        val nextEpisode = observation.nextEpisode ?: return
+        creditsAutoPlayTriggeredForSession = true
+        endOfEpisodeAutoPlayTriggered = true
+        // Completion is persisted only when the countdown finishes (or playback ends), so cancelling keeps progress.
+        startAutoPlayCountdown(
+            episode = nextEpisode,
+            seconds = endOfEpisodeCountdownSeconds(observation.positionMs, observation.durationMs)
+        )
         return
     }
     val currentChapter = findCreditsChapter(
@@ -91,16 +193,17 @@ internal fun PlayerViewModel.handleCreditsChapterObservation(
     val nextEpisode = observation.nextEpisode ?: return
     lastTriggeredCreditsChapterStartMs = currentChapter?.startTimeMs
     creditsAutoPlayTriggeredForSession = true
-    playbackSessionScope()?.launch {
-        persistPlaybackCompletion()
-    }
     startAutoPlayCountdown(nextEpisode)
 }
 
-internal fun PlayerViewModel.startAutoPlayCountdown(episode: Episode) {
+internal fun PlayerViewModel.startAutoPlayCountdown(
+    episode: Episode,
+    seconds: Int = AUTO_PLAY_COUNTDOWN_SECONDS
+) {
     autoPlayCountdownJob?.cancel()
+    val requestVersion = prepareRequestVersion
     autoPlayCountdownJob = playbackSessionScope()?.launch {
-        for (remaining in AUTO_PLAY_COUNTDOWN_SECONDS downTo 1) {
+        for (remaining in seconds downTo 1) {
             _autoPlayCountdown.value = AutoPlayCountdownUiState(
                 episode = episode,
                 secondsRemaining = remaining
@@ -108,11 +211,18 @@ internal fun PlayerViewModel.startAutoPlayCountdown(episode: Episode) {
             delay(1_000L)
         }
         _autoPlayCountdown.value = null
+        if (!isAppInForeground) {
+            // Never start the next episode behind the Home screen; onAppForegrounded re-arms it.
+            deferredAutoPlay = DeferredAutoPlay(episode, requestVersion)
+            return@launch
+        }
+        persistPlaybackCompletion()
         playEpisode(episode, showResumePrompt = false)
     }
 }
 
 fun PlayerViewModel.cancelAutoPlay() {
+    deferredAutoPlay = null
     autoPlayCountdownJob?.cancel()
     autoPlayCountdownJob = null
     _autoPlayCountdown.value = null
@@ -120,6 +230,14 @@ fun PlayerViewModel.cancelAutoPlay() {
 
 fun PlayerViewModel.playNextEpisodeNow() {
     val episode = autoPlayCountdown.value?.episode ?: nextEpisode.value ?: return
+    val countdownWasRunning = autoPlayCountdown.value != null
     cancelAutoPlay()
+    if (countdownWasRunning) {
+        playbackSessionScope()?.launch {
+            persistPlaybackCompletion()
+            playEpisode(episode, showResumePrompt = false)
+        }
+        return
+    }
     playEpisode(episode, showResumePrompt = false)
 }

@@ -160,4 +160,6 @@
     <string name="stremio_service_save">Spremi</string>
     <string name="stremio_parental_pin_not_set">Roditeljski PIN nije postavljen. Izradite ga u Postavke &gt; Privatnost kako biste otvorili zaštićeni sadržaj.</string>
     <string name="stremio_parental_pin_locked_out">Previše netočnih PIN-ova. Pokušajte ponovno za %1$d min.</string>
+    <string name="stremio_more_actions">Više radnji</string>
+    <string name="stremio_open_link">Otvori u pregledniku</string>
 </resources>

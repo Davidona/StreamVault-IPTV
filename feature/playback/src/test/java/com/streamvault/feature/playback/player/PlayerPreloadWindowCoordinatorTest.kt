@@ -34,6 +34,7 @@ class PlayerPreloadWindowCoordinatorTest {
             )
         )
         val resolver = mock<PlayerContentResolver>()
+        whenever(resolver.episodePlaybackTitle(any())).thenAnswer { "Episode " + it.getArgument<Episode>(0).episodeNumber }
         val provider = mock<PlayerProviderCoordinator>()
         val preparation = mock<PlayerPreparationCoordinator>()
         whenever(
@@ -82,11 +83,14 @@ class PlayerPreloadWindowCoordinatorTest {
 
     @Test
     fun `catch up window skips an unresolved neighbor without failing current`() = runTest {
+        // Programs must be recent: archive eligibility now enforces the catch-up window.
+        val base = System.currentTimeMillis() - 3_600_000L
         val channel = archiveChannel()
-        val previous = program(1L, 30_000L, 40_000L)
-        val selected = program(2L, 50_000L, 60_000L)
-        val next = program(3L, 70_000L, 80_000L)
+        val previous = program(1L, base + 30_000L, base + 40_000L)
+        val selected = program(2L, base + 50_000L, base + 60_000L)
+        val next = program(3L, base + 70_000L, base + 80_000L)
         val resolver = mock<PlayerContentResolver>()
+        whenever(resolver.episodePlaybackTitle(any())).thenAnswer { "Episode " + it.getArgument<Episode>(0).episodeNumber }
         val provider = mock<PlayerProviderCoordinator>()
         val preparation = mock<PlayerPreparationCoordinator>()
         val requestedStreamIds = mutableListOf<Long>()
@@ -117,7 +121,7 @@ class PlayerPreloadWindowCoordinatorTest {
 
         val coordinator = PlayerPreloadWindowCoordinator(resolver, provider, preparation)
         val current = PlayerPreloadItem(
-            key = "catchup:7:1:50000:60000",
+            key = "catchup:7:1:${base + 50_000L}:${base + 60_000L}",
             streamInfo = StreamInfo("https://example.com/current.m3u8"),
             contentType = PlayerPreloadContentType.CATCH_UP
         )
@@ -132,7 +136,7 @@ class PlayerPreloadWindowCoordinatorTest {
         )
 
         assertThat(window?.items?.map(PlayerPreloadItem::key))
-            .containsExactly("catchup:7:1:50000:60000", "catchup:7:1:70000:80000")
+            .containsExactly("catchup:7:1:${base + 50_000L}:${base + 60_000L}", "catchup:7:1:${base + 70_000L}:${base + 80_000L}")
             .inOrder()
         assertThat(window?.currentIndex).isEqualTo(0)
         assertThat(requestedStreamIds).containsExactly(1L, 1L).inOrder()
@@ -148,6 +152,7 @@ class PlayerPreloadWindowCoordinatorTest {
             seasons = listOf(Season(seasonNumber = 1, episodes = listOf(previous, currentEpisode)))
         )
         val resolver = mock<PlayerContentResolver>()
+        whenever(resolver.episodePlaybackTitle(any())).thenAnswer { "Episode " + it.getArgument<Episode>(0).episodeNumber }
         val provider = mock<PlayerProviderCoordinator>()
         val preparation = mock<PlayerPreparationCoordinator>()
         var isCurrent = true
@@ -196,6 +201,7 @@ class PlayerPreloadWindowCoordinatorTest {
             seasons = listOf(Season(seasonNumber = 1, episodes = listOf(lastEpisode)))
         )
         val resolver = mock<PlayerContentResolver>()
+        whenever(resolver.episodePlaybackTitle(any())).thenAnswer { "Episode " + it.getArgument<Episode>(0).episodeNumber }
         val provider = mock<PlayerProviderCoordinator>()
         val preparation = mock<PlayerPreparationCoordinator>()
         val current = PlayerPreloadItem(
@@ -258,6 +264,7 @@ class PlayerPreloadWindowCoordinatorTest {
         val physical = PhysicalEpisodeSource(EpisodeSourceToken(1, 2),
             Series(20, "Drama 720p", providerId = 7), logical.copy(id = 22, seriesId = 20))
         val resolver = mock<PlayerContentResolver>()
+        whenever(resolver.episodePlaybackTitle(any())).thenAnswer { "Episode " + it.getArgument<Episode>(0).episodeNumber }
         val item = PlayerPreloadItem("current", StreamInfo("https://fixture.invalid/avc.mp4"), PlayerPreloadContentType.VOD)
         whenever(resolver.resolvePlaybackStream(any(), any(), any(), any(), any(), anyOrNull(), anyOrNull()))
             .thenReturn(PlayerPlaybackStreamResolution(null))
@@ -275,6 +282,7 @@ class PlayerPreloadWindowCoordinatorTest {
         val series = Series(10, "Drama", providerId = 7,
             seasons = listOf(Season(1, episodes = listOf(episode(1, 1), logical, episode(3, 3)))))
         val resolver = mock<PlayerContentResolver>()
+        whenever(resolver.episodePlaybackTitle(any())).thenAnswer { "Episode " + it.getArgument<Episode>(0).episodeNumber }
         whenever(resolver.resolvePlaybackStream(any(), any(), any(), any(), any(), anyOrNull(), anyOrNull()))
             .thenReturn(PlayerPlaybackStreamResolution(null))
         val item = PlayerPreloadItem("current", StreamInfo("https://fixture.invalid/hevc.mp4"), PlayerPreloadContentType.VOD)

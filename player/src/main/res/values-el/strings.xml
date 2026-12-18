@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">Δεν ήταν δυνατή η έναρξη της αναπαραγωγής. Δοκιμάστε άλλη ροή.</string>
     <string name="player_track_closed_captions">Κλειστές λεζάντες</string>
     <string name="player_track_closed_captions_numbered">Κλειστές λεζάντες %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (εξωτερικά)</string>
     <string name="player_error_timeout">Λήξη χρονικού ορίου σύνδεσης.</string>
     <string name="player_error_server_not_found">Δεν βρέθηκε ο διακομιστής. Ελέγξτε τη σύνδεση δικτύου σας.</string>
     <string name="player_error_connect_failed">Δεν ήταν δυνατή η σύνδεση με τον διακομιστή.</string>
@@ -29,6 +30,8 @@
     <string name="player_error_drm_provisioning_failed">Η παροχή DRM απέτυχε.</string>
     <string name="player_error_drm_generic">Σφάλμα DRM. Αυτό το περιεχόμενο ενδέχεται να απαιτεί άδεια.</string>
     <string name="player_error_no_audio_decoder">Δεν υπάρχει συμβατός αποκωδικοποιητής ήχου για αυτή τη ροή (%1$s). Ο κωδικοποιητής ήχου δεν υποστηρίζεται σε αυτήν τη συσκευή.</string>
+    <string name="player_error_drm_keys_missing">Λείπουν τα κλειδιά DRM. Αυτή η ροή είναι κρυπτογραφημένη και δεν μπορεί να αποκρυπτογραφηθεί σε αυτήν τη συσκευή.</string>
+    <string name="player_error_no_video_decoder">Δεν υπάρχει συμβατός αποκωδικοποιητής βίντεο για αυτήν τη ροή (%1$s). Ο κωδικοποιητής βίντεο δεν υποστηρίζεται σε αυτήν τη συσκευή.</string>
     <string name="player_error_video_stalled">Η αναπαραγωγή βίντεο κόλλησε. Δοκιμάστε άλλη ροή.</string>
     <string name="player_error_video_stalled_deferred">Η αναπαραγωγή βίντεο κόλλησε. Δεν επιχειρήθηκε αυτόματη ανάκτηση, ώστε να μην ανοίξει άλλη σύνδεση με τον πάροχο.</string>
     <string name="player_error_video_stalled_device">Η αναπαραγωγή βίντεο κόλλησε σε αυτήν τη συσκευή. Δοκιμάστε άλλη ροή ή ανοίξτε τη διάγνωση.</string>

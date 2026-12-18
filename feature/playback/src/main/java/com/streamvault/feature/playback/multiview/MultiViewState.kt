@@ -37,8 +37,7 @@ data class MultiViewPerformancePolicyUiModel(
     val tier: DevicePerformanceTier = DevicePerformanceTier.MID,
     val mode: MultiViewPerformanceMode = MultiViewPerformanceMode.AUTO,
     val maxActiveSlots: Int = 3,
-    val startupDelayMs: Long = 300L,
-    val summary: String = ""
+    val startupDelayMs: Long = 300L
 )
 
 data class MultiViewTelemetryUiModel(
@@ -91,7 +90,6 @@ data class MultiViewUiState(
 
 data class MultiViewPresetUiModel(
     val index: Int,
-    val label: String,
     val isPopulated: Boolean,
     val channelCount: Int
 )

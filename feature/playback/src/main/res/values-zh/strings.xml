@@ -21,4 +21,19 @@
     <string name="player_conn_sched_keep">继续观看 %1$s</string>
     <string name="player_conn_sched_countdown">%1$d 秒后切换</string>
     <string name="player_conn_other_channel">另一个频道</string>
+    <string name="player_auto_revert_blocked_recording">无法返回上一个频道，因为录制正在占用您的连接。</string>
+    <string name="player_stream_resolution_failed">无法获取此项目的可播放流。请重试。</string>
+    <string name="player_portal_playback_path_unsupported">此门户需要与默认命令不同的播放路径。</string>
+    <string name="player_episode_title_format">%1$s - 第%2$d季第%3$d集</string>
+    <string name="player_episode_code_format">第%1$d季第%2$d集</string>
+    <string name="player_phone_brightness_percent">亮度 %1$d%%</string>
+    <string name="player_phone_volume_percent">音量 %1$d%%</string>
+    <string name="player_phone_unlock">解锁控制</string>
+    <string name="player_phone_next_channel">下一个频道</string>
+    <string name="player_phone_previous_channel">上一个频道</string>
+    <string name="player_phone_back">返回</string>
+    <string name="player_phone_lock">锁定控制</string>
+    <string name="player_phone_rotate">旋转屏幕</string>
+    <string name="player_phone_fullscreen">全屏</string>
+    <string name="player_phone_channels">频道</string>
 </resources>

@@ -22,6 +22,7 @@
     <string name="player_action_format">Định dạng</string>
     <string name="player_action_group">Nhóm</string>
     <string name="player_action_guide">Hướng dẫn</string>
+    <string name="player_action_add_to_playlist">Thêm vào danh sách phát</string>
     <string name="player_action_mute">Tắt tiếng</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Phát lại</string>
@@ -116,6 +117,7 @@
     <string name="player_jump_to_live">Chuyển Đến Trực Tiếp</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Kênh trước</string>
+    <string name="player_no_last_channel">Chưa có kênh trước</string>
     <string name="player_last_group_hint">Quay lại nhóm trực tiếp cuối cùng bạn đã xem.</string>
     <string name="player_last_group_label">Gần nhất: %1$s</string>
     <string name="player_live_buffer_depth">Bộ đệm %1$s</string>
@@ -428,4 +430,7 @@
     <string name="player_season_label">Phần %1$d</string>
     <string name="player_episode_label">Tập %1$d</string>
     <string name="player_vod_ends_at">Kết thúc lúc %1$s</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s đã được lên lịch, nhưng Android có thể bắt đầu trễ vài phút. Hãy cho phép báo thức và lời nhắc để đúng giờ chính xác.</string>
+    <string name="player_allow_exact_alarms_action">Cho phép đúng giờ chính xác</string>
+    <string name="player_single_stream_invalid_headers">Tiêu đề yêu cầu của luồng này không hợp lệ.</string>
 </resources>

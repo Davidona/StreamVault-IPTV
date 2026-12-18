@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">Prehrávanie sa nepodarilo spustiť. Skúste iný stream.</string>
     <string name="player_track_closed_captions">Skryté titulky</string>
     <string name="player_track_closed_captions_numbered">Skryté titulky %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (externé)</string>
     <string name="player_error_timeout">Časový limit pripojenia vypršal.</string>
     <string name="player_error_server_not_found">Server sa nenašiel. Skontrolujte sieťové pripojenie.</string>
     <string name="player_error_connect_failed">Nepodarilo sa pripojiť k serveru.</string>
@@ -29,6 +30,8 @@
     <string name="player_error_drm_provisioning_failed">Zriadenie DRM zlyhalo.</string>
     <string name="player_error_drm_generic">Chyba DRM. Tento obsah môže vyžadovať licenciu.</string>
     <string name="player_error_no_audio_decoder">Pre tento stream (%1$s) nie je k dispozícii kompatibilný zvukový dekodér. Zvukový kodek toto zariadenie nepodporuje.</string>
+    <string name="player_error_drm_keys_missing">Chýbajú kľúče DRM. Tento stream je šifrovaný a na tomto zariadení ho nie je možné dešifrovať.</string>
+    <string name="player_error_no_video_decoder">Pre tento stream nie je k dispozícii kompatibilný video dekodér (%1$s). Video kodek toto zariadenie nepodporuje.</string>
     <string name="player_error_video_stalled">Prehrávanie videa sa zastavilo. Skúste iný stream.</string>
     <string name="player_error_video_stalled_deferred">Prehrávanie videa sa zastavilo. Automatická obnova sa nevyskúšala, aby sa neotváralo ďalšie pripojenie k poskytovateľovi.</string>
     <string name="player_error_video_stalled_device">Prehrávanie videa sa na tomto zariadení zastavilo. Skúste iný stream alebo otvorte diagnostiku.</string>

@@ -158,7 +158,7 @@ data class XtreamEpisodeInfo(
     @SerialName("bitrate") @Serializable(with = LenientIntSerializer::class) val bitrate: Int = 0
 )
 
-@Serializable
+@Serializable(with = XtreamVodInfoResponseSerializer::class)
 data class XtreamVodInfoResponse(
     @SerialName("info") val info: XtreamVodInfo? = null,
     @SerialName("movie_data") val movieData: XtreamVodMovieData? = null

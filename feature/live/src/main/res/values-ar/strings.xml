@@ -50,7 +50,6 @@
     <string name="home_locked_short">مقفل</string>
     <string name="home_reorder_channels">إعادة ترتيب القنوات</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d خانات</string>
-    <string name="live_preview_loading">جارٍ تحميل المعاينة…</string>
     <string name="live_preview_no_epg">لا توجد معلومات عن الجدول</string>
     <string name="live_preview_open_hint">اضغط «موافق» مرة أخرى لفتح هذه القناة</string>
     <string name="live_preview_placeholder_subtitle">في الوضع الاحترافي، النقرة الأولى تعرض معاينة البث، والنقرة الثانية تفتح التشغيل بكامل الشاشة.</string>
@@ -238,6 +237,7 @@
     <string name="epg_view_scheduled_only_off">كل القنوات المحمّلة</string>
     <string name="epg_view_scheduled_only_on">المجدول فقط</string>
     <string name="epg_watch_archive">تشغيل Catch-up</string>
+    <string name="epg_archive_rejected">لم يعد التشغيل المتأخر متاحًا لهذا البرنامج.</string>
     <string name="epg_watch_live">مشاهدة مباشرة</string>
     <string name="guide_shell_subtitle">فلاتر الدليل، وكثافة الجدول، وتفاصيل البرامج المركزة في واجهة واحدة مخصصة للريموت.</string>
     <string name="nav_epg">دليل البرامج</string>
@@ -368,9 +368,10 @@
     <string name="live_parental_pin_locked_out">محاولات PIN خاطئة كثيرة. حاول مرة أخرى بعد %1$d دقيقة.</string>
     <string name="epg_updated_just_now">تم التحديث للتو</string>
     <string name="epg_updated_minutes_ago">قبل %1$d د</string>
-    <string name="epg_source_combined_m3u">M3U مدمجة</string>
+    <string name="epg_source_combined_m3u">مصدر مدمج</string>
     <string name="epg_source_m3u_playlist">قائمة تشغيل M3U</string>
-    <string name="epg_archive_summary_combined">يتم دمج بيانات الدليل من مصادر EPG الخاصة بكل قائمة تشغيل عضو.</string>
+    <string name="live_source_playlist">قائمة تشغيل</string>
+    <string name="epg_archive_summary_combined">يتم دمج بيانات الدليل من مصادر EPG الخاصة بكل مزوّد عضو.</string>
     <string name="epg_archive_summary_xtream">تعتمد إعادة التشغيل في Xtream على القنوات التي تدعم الأرشيف ومعرّفات بث إعادة التشغيل الصالحة من المزوّد.</string>
     <string name="epg_archive_summary_m3u_limited">إعادة التشغيل في M3U محدودة: يعتمد الأرشيف على قوالب المزوّد، وتكون تغطية الدليل أضعف بدون XMLTV.</string>
     <string name="epg_archive_summary_m3u">تعتمد إعادة التشغيل في M3U على قالب catch-up الخاص بالمزوّد وبيانات الدليل المطابقة.</string>
@@ -424,4 +425,31 @@
     <string name="live_sports_session_stage">المرحلة %1$d</string>
     <string name="live_sports_session_group_stage">دور المجموعات</string>
     <string name="live_epg_playlist_source_name">دليل قائمة التشغيل %1$d</string>
+    <string name="epg_recording_conflict_notice">يتعارض التسجيل مع تسجيل موجود</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="zero">%d نتيجة</item>
+        <item quantity="one">%d نتيجة</item>
+        <item quantity="two">%d نتيجة</item>
+        <item quantity="few">%d نتائج</item>
+        <item quantity="many">%d نتيجة</item>
+        <item quantity="other">%d نتيجة</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="zero">%d قناة</item>
+        <item quantity="one">%d قناة</item>
+        <item quantity="two">%d قناة</item>
+        <item quantity="few">%d قنوات</item>
+        <item quantity="many">%d قناة</item>
+        <item quantity="other">%d قناة</item>
+    </plurals>
+    <string name="live_phone_all_categories">كل الفئات</string>
+    <string name="live_phone_pinned">مثبّت</string>
+    <string name="live_phone_sources_title">المصدر</string>
+    <string name="live_phone_multi_view">عرض متعدد</string>
+    <string name="live_phone_move_up">تحريك %1$s للأعلى</string>
+    <string name="live_phone_move_down">تحريك %1$s للأسفل</string>
+    <string name="live_phone_item_options">خيارات %1$s</string>
+    <string name="epg_phone_schedule_for_channel">جدول %1$s</string>
+    <string name="live_order_editor_hint_phone">انقر على صف ثم استخدم الأسهم لتحريكه. احفظ الترتيب عند الانتهاء.</string>
+    <string name="live_source_single_stream">بث واحد</string>
 </resources>

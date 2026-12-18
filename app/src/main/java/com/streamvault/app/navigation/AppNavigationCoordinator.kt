@@ -13,11 +13,17 @@ import com.streamvault.domain.model.AppTopLevelDestination
 import com.streamvault.domain.model.CatalogLayout
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.repository.ProviderRepository
+import com.streamvault.domain.repository.CombinedM3uRepository
+import com.streamvault.domain.model.ActiveLiveSource
+import com.streamvault.domain.model.LegacyProvider
+import com.streamvault.domain.model.contentPolicy
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.Lazy
 import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -44,11 +50,15 @@ class AppNavigationCoordinator @Inject constructor(
     private val startupResolver: StartupNavigationResolver,
     private val preferencesRepository: PreferencesRepository,
     private val providerRepository: ProviderRepository,
+    private val combinedM3uRepository: CombinedM3uRepository,
     private val externalItemResolver: Lazy<ExternalItemNavigationResolver>
 ) : ViewModel() {
     private val commandQueue = ArrayDeque<PendingNavigationCommand>()
     private val _pendingCommand = MutableStateFlow<PendingNavigationCommand?>(null)
     val pendingCommand: StateFlow<PendingNavigationCommand?> = _pendingCommand.asStateFlow()
+    private val foreignProviderNoticeChannel = Channel<ForeignProviderNotice>(Channel.BUFFERED)
+    /** One-off notices for external links that target a provider other than the active one (delivered once, even on cold start). */
+    val foreignProviderNotices: Flow<ForeignProviderNotice> = foreignProviderNoticeChannel.receiveAsFlow()
     private val _state = MutableStateFlow(AppNavigationState())
     val state: StateFlow<AppNavigationState> = _state.asStateFlow()
 
@@ -70,7 +80,17 @@ class AppNavigationCoordinator @Inject constructor(
             for (request in externalRequests) {
                 val command = try {
                     if (request is ExternalNavigationRequest.Item) withTimeout(15_000) {
-                        externalItemResolver.get().resolve(request.link)
+                        val resolver = externalItemResolver.get()
+                        val resolved = resolver.resolve(request.link)
+                        // Never let the notice lookup turn a resolved command into a Home fallback.
+                        try {
+                            resolver.foreignProviderNotice(request.link)
+                                ?.let { foreignProviderNoticeChannel.trySend(it) }
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                        }
+                        resolved
                     }
                     else requireNotNull(request.toNavigationCommand())
                 } catch (_: TimeoutCancellationException) {
@@ -92,21 +112,23 @@ class AppNavigationCoordinator @Inject constructor(
             combine(
                 preferencesRepository.appLandingDestination,
                 preferencesRepository.appTopLevelDestinations,
-                providerRepository.getActiveProvider()
-            ) { preferredLanding, topLevelDestinations, provider ->
+                activeProviderWithHiddenTabs()
+            ) { preferredLanding, topLevelDestinations, (provider, hidden) ->
                 StartupInputs(
                     preferredLanding = preferredLanding,
                     topLevelDestinations = topLevelDestinations,
                     providerId = provider?.id,
-                    catalogLayout = provider?.catalogLayout
+                    catalogLayout = provider?.catalogLayout,
+                    hiddenDestinations = hidden
                 )
             }
                 .distinctUntilChanged()
                 .collectLatest { inputs ->
                     activeProviderId = inputs.providerId
+                    // A tab the provider has no content for is not a landing choice: the next available one is used.
                     val landingDestination = AppTopLevelDestination.resolveLandingDestination(
                         preferred = inputs.preferredLanding,
-                        destinations = inputs.topLevelDestinations
+                        destinations = inputs.topLevelDestinations - inputs.hiddenDestinations
                     )
                     val resolutionKey = StartupResolutionKey(landingDestination)
                     val landingRoute = startupResolver.destinationFor(landingDestination)
@@ -118,12 +140,14 @@ class AppNavigationCoordinator @Inject constructor(
                             it.copy(
                                 startupTarget = StartupNavigationTarget(landingRoute),
                                 topLevelDestinations = inputs.topLevelDestinations,
-                                catalogLayout = inputs.catalogLayout
+                                catalogLayout = inputs.catalogLayout,
+                                hiddenTopLevelDestinations = inputs.hiddenDestinations
                             )
                         } else {
                             it.copy(
                                 topLevelDestinations = inputs.topLevelDestinations,
-                                catalogLayout = inputs.catalogLayout
+                                catalogLayout = inputs.catalogLayout,
+                                hiddenTopLevelDestinations = inputs.hiddenDestinations
                             )
                         }
                     }
@@ -141,6 +165,25 @@ class AppNavigationCoordinator @Inject constructor(
                 }
         }
     }
+
+    /**
+     * The active provider and the tabs its content switches hide. The Live TV source is read only when
+     * Live TV or the guide is off (a combined M3U profile keeps those tabs), so startup never waits on it.
+     */
+    private fun activeProviderWithHiddenTabs(): Flow<Pair<LegacyProvider?, Set<AppTopLevelDestination>>> =
+        providerRepository.getActiveProvider().flatMapLatest { provider ->
+            val policy = provider?.contentPolicy()
+            if (policy == null || !policy.sectionsSwitchable || (policy.liveEnabled && policy.guideEnabled)) {
+                flowOf(provider to hiddenTopLevelDestinations(policy, combinedLiveSource = false))
+            } else {
+                combinedM3uRepository.getActiveLiveSource().map { source ->
+                    provider to hiddenTopLevelDestinations(
+                        policy,
+                        combinedLiveSource = source is ActiveLiveSource.CombinedM3uSource
+                    )
+                }
+            }
+        }
 
     private fun observeCatalogState() {
         viewModelScope.launch {
@@ -263,7 +306,7 @@ class AppNavigationCoordinator @Inject constructor(
                     launchSingleTop = true,
                     restoreState = true,
                     saveState = true,
-                    popUpTo = AppDestination.Welcome
+                    popUpToRoot = true
                 )
             )
         )
@@ -294,7 +337,8 @@ class AppNavigationCoordinator @Inject constructor(
         val preferredLanding: AppLandingDestination,
         val topLevelDestinations: List<AppTopLevelDestination>,
         val providerId: Long?,
-        val catalogLayout: CatalogLayout?
+        val catalogLayout: CatalogLayout?,
+        val hiddenDestinations: Set<AppTopLevelDestination>
     )
 
     private data class StartupResolutionKey(

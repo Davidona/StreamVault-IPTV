@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">再生を開始できませんでした。別のストリームをお試しください。</string>
     <string name="player_track_closed_captions">クローズドキャプション</string>
     <string name="player_track_closed_captions_numbered">クローズドキャプション %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (外部)</string>
     <string name="player_error_timeout">接続がタイムアウトしました。</string>
     <string name="player_error_server_not_found">サーバーが見つかりません。ネットワーク接続を確認してください。</string>
     <string name="player_error_connect_failed">サーバーに接続できませんでした。</string>
@@ -29,6 +30,8 @@
     <string name="player_error_drm_provisioning_failed">DRM のプロビジョニングに失敗しました。</string>
     <string name="player_error_drm_generic">DRM エラーです。このコンテンツにはライセンスが必要な場合があります。</string>
     <string name="player_error_no_audio_decoder">このストリーム（%1$s）に対応するオーディオデコーダーがありません。このデバイスではオーディオコーデックがサポートされていません。</string>
+    <string name="player_error_drm_keys_missing">DRMキーがありません。このストリームは暗号化されており、このデバイスでは復号できません。</string>
+    <string name="player_error_no_video_decoder">このストリームに対応する動画デコーダーがありません（%1$s）。この動画コーデックはこのデバイスでサポートされていません。</string>
     <string name="player_error_video_stalled">動画の再生が停止しました。別のストリームをお試しください。</string>
     <string name="player_error_video_stalled_deferred">動画の再生が停止しました。プロバイダーへの接続が増えないよう、自動復旧は試行されませんでした。</string>
     <string name="player_error_video_stalled_device">このデバイスで動画の再生が停止しました。別のストリームをお試しいただくか、診断を開いてください。</string>

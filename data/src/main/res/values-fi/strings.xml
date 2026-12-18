@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">Toinen tallennus menee päällekkäin tämän kanssa.</string>
     <string name="recording_failure_provider_limit">Palveluntarjoajan yhteysraja saavutettiin.</string>
     <string name="recording_failure_unknown">Tallennus pysähtyi odottamattoman virheen vuoksi.</string>
+    <string name="recording_failure_background_start">Android esti tämän tallenteen käynnistymisen taustalla. Salli StreamVaultille tarkat herätykset järjestelmäasetuksissa.</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">Käynnissä olevat tallennukset: %1$d</string>
     <string name="recording_service_starting">Käynnistetään tallennuspalvelua</string>
@@ -25,4 +26,7 @@
     <string name="recording_time_limit_title">Tallennus päättyi ennenaikaisesti: %1$s</string>
     <string name="recording_time_limit_body_kept">Androidin päivittäinen 6 tunnin raja taustatallennukselle saavutettiin. Tähän mennessä tallennettu osa säilytettiin.</string>
     <string name="recording_time_limit_body_empty">Androidin päivittäinen 6 tunnin raja taustatallennukselle saavutettiin ennen kuin mitään tallennettiin.</string>
+    <string name="sync_notification_channel_name">Taustasynkronointi</string>
+    <string name="sync_notification_catalog_title">Päivitetään kanavia ja soittolistoja</string>
+    <string name="sync_notification_guide_title">Päivitetään TV-opasta</string>
 </resources>

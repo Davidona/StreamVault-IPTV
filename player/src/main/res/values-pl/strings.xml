@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">Nie udało się rozpocząć odtwarzania. Spróbuj innego strumienia.</string>
     <string name="player_track_closed_captions">Napisy dla niesłyszących</string>
     <string name="player_track_closed_captions_numbered">Napisy dla niesłyszących %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (zewnętrzne)</string>
     <string name="player_error_timeout">Przekroczono limit czasu połączenia.</string>
     <string name="player_error_server_not_found">Nie znaleziono serwera. Sprawdź połączenie sieciowe.</string>
     <string name="player_error_connect_failed">Nie można połączyć się z serwerem.</string>
@@ -29,6 +30,8 @@
     <string name="player_error_drm_provisioning_failed">Inicjowanie DRM nie powiodło się.</string>
     <string name="player_error_drm_generic">Błąd DRM. Ta treść może wymagać licencji.</string>
     <string name="player_error_no_audio_decoder">Brak zgodnego dekodera dźwięku dla tego strumienia (%1$s). Kodek audio nie jest obsługiwany na tym urządzeniu.</string>
+    <string name="player_error_drm_keys_missing">Brak kluczy DRM. Ten strumień jest zaszyfrowany i nie można go odszyfrować na tym urządzeniu.</string>
+    <string name="player_error_no_video_decoder">Brak zgodnego dekodera wideo dla tego strumienia (%1$s). Kodek wideo nie jest obsługiwany na tym urządzeniu.</string>
     <string name="player_error_video_stalled">Odtwarzanie wideo zawiesiło się. Spróbuj innego strumienia.</string>
     <string name="player_error_video_stalled_deferred">Odtwarzanie wideo zawiesiło się. Nie podjęto automatycznego przywracania, aby nie otwierać kolejnego połączenia z dostawcą.</string>
     <string name="player_error_video_stalled_device">Odtwarzanie wideo zawiesiło się na tym urządzeniu. Spróbuj innego strumienia lub otwórz diagnostykę.</string>

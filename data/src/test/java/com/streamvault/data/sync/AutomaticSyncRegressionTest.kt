@@ -108,7 +108,7 @@ class AutomaticSyncRegressionTest {
         val result = executor.syncM3uProviderEpg(provider, SyncMetadata(7L), 1000L, true, null)
 
         verify(sources).resolveForProvider(7L, setOf(3L))
-        assertThat(result.warnings).containsExactly("External EPG source refresh failed.")
+        assertThat(result.warnings.map(com.streamvault.domain.sync.SyncMessages::english)).containsExactly("External EPG source refresh failed.")
     }
 
     @Test fun `skipped provider guide still refreshes assigned external sources and re-resolves`() = runTest {
@@ -187,8 +187,7 @@ class AutomaticSyncRegressionTest {
                 sanitizeThrowableMessage = { it?.message.orEmpty() },
                 progress = { _, _, _ -> },
                 movieRequestTimeoutMillis = 1000L,
-                seriesRequestTimeoutMillis = 1000L,
-                recoveryAbortWarningSuffix = "Review probe"
+                seriesRequestTimeoutMillis = 1000L
             ),
             progress = { _, _, _ -> },
             sanitizeThrowableMessage = { it?.message.orEmpty() }

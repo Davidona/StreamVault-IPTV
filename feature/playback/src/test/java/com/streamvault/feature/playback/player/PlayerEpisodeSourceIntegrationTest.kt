@@ -17,7 +17,7 @@ class PlayerEpisodeSourceIntegrationTest {
         val physical = PhysicalEpisodeSource(EpisodeSourceToken(1, 2), series, episode)
         val info = StreamInfo("https://fixture.invalid/renewed-avc.mp4", title = "Drama S01E02 720p AVC")
         whenever(repository.getEpisodeStreamInfo(episode)).thenReturn(Result.success(info))
-        val resolver = PlayerContentResolver(mock(), mock(), repository, mock<PlayerPlaybackResolver>())
+        val resolver = PlayerContentResolver(mock(), mock(), repository, mock<PlayerPlaybackResolver>(), mock())
         val result = resolver.resolvePhysicalEpisodeStream(physical, "Logical Drama")
         assertThat(result.streamInfo?.url).isEqualTo(info.url)
         assertThat(result.streamInfo?.title).isEqualTo("Logical Drama")

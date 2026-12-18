@@ -39,6 +39,7 @@
     <string name="settings_page_live_filters_description">Wybierz, które skróty mają się pojawiać nad Twoimi kanałami.</string>
     <string name="settings_page_timeshift">Odtwarzanie na żywo i przesunięcie w czasie</string>
     <string name="settings_page_timeshift_description">Wstrzymaj telewizję na żywo, wybierz format strumienia i zarządzaj przełączaniem kanałów.</string>
+    <string name="settings_page_clock">Zegar</string>
     <string name="settings_page_clock_description">Podczas oglądania pokaż zegar i wybierz jego położenie oraz styl.</string>
     <string name="settings_page_multiview">Wiele widoków</string>
     <string name="settings_page_multiview_description">Układ ekranów i limity połączeń dostawcy.</string>

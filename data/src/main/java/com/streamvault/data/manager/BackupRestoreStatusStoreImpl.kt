@@ -34,6 +34,7 @@ class BackupRestoreStatusStoreImpl @Inject constructor(
                             pendingCount = providerItems.count { it.status == BackupRestoreItemEntity.STATUS_PENDING },
                             unresolvedCount = providerItems.count { it.status == BackupRestoreItemEntity.STATUS_UNRESOLVED },
                             failedCount = providerItems.count { it.status == BackupRestoreItemEntity.STATUS_FAILED_RETRYABLE },
+                            abandonedCount = providerItems.count { it.status == BackupRestoreItemEntity.STATUS_ABANDONED },
                             items = providerItems.map { item ->
                                 BackupRestoreItemStatus(
                                     id = item.id,
@@ -52,7 +53,7 @@ class BackupRestoreStatusStoreImpl @Inject constructor(
         }
 
     override suspend fun retryProviders(providerIds: Set<Long>) {
-        providerIds.forEach { coordinator.applyForProvider(it) }
+        providerIds.forEach { coordinator.applyForProvider(it, countAttempt = true) }
     }
 
     override suspend fun dismissItem(itemId: Long) {

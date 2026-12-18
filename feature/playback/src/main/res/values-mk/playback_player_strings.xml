@@ -57,6 +57,7 @@
     <string name="player_action_format">Формат</string>
     <string name="player_action_group">Група</string>
     <string name="player_action_guide">Водич</string>
+    <string name="player_action_add_to_playlist">Додај во плејлиста</string>
     <string name="player_action_mute">Исклучи звук</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Репродукција</string>
@@ -173,6 +174,7 @@
     <string name="player_jump_to_live">Префрли на живо</string>
     <string name="player_jump_to_live_short">ВО ЖИВО</string>
     <string name="player_last_channel_action">Последен канал</string>
+    <string name="player_no_last_channel">Сè уште нема претходен канал</string>
     <string name="player_last_group_hint">Вратете се на последната група во живо што ја разгледувавте.</string>
     <string name="player_last_group_label">Последно: %1$s</string>
     <string name="player_live_buffer_depth">Бафер %1$s</string>
@@ -418,4 +420,7 @@
     <string name="player_season_label">Сезона %1$d</string>
     <string name="player_episode_label">Епизода %1$d</string>
     <string name="player_vod_ends_at">Завршува во %1$s</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s е закажан, но Android може да го започне со задоцнување од неколку минути. Дозволете аларми и потсетници за точно време.</string>
+    <string name="player_allow_exact_alarms_action">Дозволи точно време</string>
+    <string name="player_single_stream_invalid_headers">Заглавијата на барањето за овој стрим се невалидни.</string>
 </resources>

@@ -35,6 +35,22 @@ class VodSettingsRowsTest {
     }
 
     @Test
+    fun pictureInPictureIsLeftOutWithoutSystemSupportButCastStays() {
+        val keys = buildVodSettingsRows(state(), pictureInPictureAvailable = false).map { it.key }
+
+        assertThat(keys).doesNotContain("pip")
+        assertThat(keys).contains("cast")
+    }
+
+    @Test
+    fun castIsLeftOutWhereGoogleCastCannotStartButPictureInPictureStays() {
+        val keys = buildVodSettingsRows(state(), castAvailable = false).map { it.key }
+
+        assertThat(keys).doesNotContain("cast")
+        assertThat(keys).contains("pip")
+    }
+
+    @Test
     fun rowsTheTitleCannotUseAreLeftOut() {
         val rows = buildVodSettingsRows(
             state(quality = false, external = false, avSync = false),

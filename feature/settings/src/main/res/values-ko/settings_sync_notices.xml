@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="settings_sync_notice_m3u_insecure_streams">
+    <item quantity="other">안전하지 않은 재생목록 스트림 URL %1$d개를 무시했습니다.</item>
+  </plurals>
+  <plurals name="settings_sync_notice_m3u_skipped_series_episodes">
+    <item quantity="other">건너뛴 시리즈 에피소드: %1$d개. 시리즈를 보려면 이 계정을 Xtream Codes로 추가하세요.</item>
+  </plurals>
+</resources>

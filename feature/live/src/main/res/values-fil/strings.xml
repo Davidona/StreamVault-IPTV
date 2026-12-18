@@ -24,7 +24,6 @@
     <string name="home_locked_short">NAKA-LOCK</string>
     <string name="home_reorder_channels">Isaayos muli ang mga Channel</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d na slot</string>
-    <string name="live_preview_loading">Naglo-load ng preview…</string>
     <string name="live_preview_no_epg">Walang impormasyon sa iskedyul</string>
     <string name="live_preview_open_hint">Pindutin muli ang OK para buksan ang channel na ito</string>
     <string name="live_preview_placeholder_subtitle">Sa Pro mode, ang unang click ay nagpi-preview ng stream at ang pangalawa ay nagbubukas ng full playback.</string>
@@ -239,6 +238,7 @@
     <string name="epg_view_scheduled_only_off">Lahat ng na-load na channel</string>
     <string name="epg_view_scheduled_only_on">Naka-schedule lang</string>
     <string name="epg_watch_archive">I-play ang Catch-up</string>
+    <string name="epg_archive_rejected">Hindi na available ang catch-up para sa programang ito.</string>
     <string name="epg_watch_live">Manood ng Live</string>
     <string name="guide_shell_subtitle">Mga filter ng gabay, density ng iskedyul, at nakatuong detalye ng programa sa isang surface na inuuna ang remote.</string>
     <string name="nav_epg">Gabay</string>
@@ -368,9 +368,10 @@
     <string name="live_parental_pin_locked_out">Masyadong maraming maling PIN. Subukang muli pagkalipas ng %1$d min.</string>
     <string name="epg_updated_just_now">Kaka-update lang</string>
     <string name="epg_updated_minutes_ago">%1$d min ang nakalipas</string>
-    <string name="epg_source_combined_m3u">Pinagsamang M3U</string>
+    <string name="epg_source_combined_m3u">Combined source</string>
     <string name="epg_source_m3u_playlist">M3U Playlist</string>
-    <string name="epg_archive_summary_combined">Pinagsasama ang data ng guide mula sa sariling EPG source ng bawat miyembrong playlist.</string>
+    <string name="live_source_playlist">Playlist</string>
+    <string name="epg_archive_summary_combined">Pinagsasama ang data ng guide mula sa sariling EPG source ng bawat miyembrong provider.</string>
     <string name="epg_archive_summary_xtream">Nakadepende ang Xtream replay sa mga channel na may archive at mga valid na replay stream ID mula sa provider.</string>
     <string name="epg_archive_summary_m3u_limited">Limitado ang M3U replay: nakadepende ang archive sa mga template ng provider at mas mahina ang saklaw ng guide kung walang XMLTV.</string>
     <string name="epg_archive_summary_m3u">Nakadepende ang M3U replay sa catch-up template ng provider at sa katugmang data ng guide.</string>
@@ -424,4 +425,23 @@
     <string name="live_sports_session_stage">Yugto %1$d</string>
     <string name="live_sports_session_group_stage">Yugto ng Grupo</string>
     <string name="live_epg_playlist_source_name">Gabay ng playlist %1$d</string>
+    <string name="epg_recording_conflict_notice">Nagbabanggaan ang recording sa isang umiiral na recording</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d tugma</item>
+        <item quantity="other">%d tugma</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d channel</item>
+        <item quantity="other">%d channel</item>
+    </plurals>
+    <string name="live_phone_all_categories">Lahat ng Kategorya</string>
+    <string name="live_phone_pinned">Naka-pin</string>
+    <string name="live_phone_sources_title">Source</string>
+    <string name="live_phone_multi_view">Multiview</string>
+    <string name="live_phone_move_up">Ilipat pataas ang %1$s</string>
+    <string name="live_phone_move_down">Ilipat pababa ang %1$s</string>
+    <string name="live_phone_item_options">Mga opsyon para sa %1$s</string>
+    <string name="epg_phone_schedule_for_channel">Iskedyul ng %1$s</string>
+    <string name="live_order_editor_hint_phone">I-tap ang isang row, pagkatapos ay gamitin ang mga arrow para ilipat ito. I-save ang pagkakasunod-sunod kapag tapos na.</string>
+    <string name="live_source_single_stream">Iisang stream</string>
 </resources>

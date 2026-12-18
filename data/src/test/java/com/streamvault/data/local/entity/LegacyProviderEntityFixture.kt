@@ -68,7 +68,6 @@ fun ProviderEntity(
     stalkerCatalogMode: StalkerCatalogMode = StalkerCatalogMode.ON_DEMAND,
     guideSourcePolicy: GuideSourcePolicy = GuideSourcePolicy.AUTO,
     channelLogoSourcePolicy: ChannelLogoSourcePolicy = ChannelLogoSourcePolicy.SUPPLIER_PREFERRED,
-    xtreamFastSyncEnabled: Boolean = false,
     xtreamLiveSyncMode: ProviderXtreamLiveSyncMode = ProviderXtreamLiveSyncMode.AUTO,
     m3uVodClassificationEnabled: Boolean = false,
     catalogLayout: CatalogLayout = CatalogLayout.SPLIT,

@@ -15,10 +15,11 @@ import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.theme.OnSurface
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.SurfaceElevated
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.model.contentPolicy
 import com.streamvault.domain.sync.*
 import com.streamvault.feature.settings.R
 import java.text.DateFormat
@@ -35,6 +36,8 @@ internal fun AutomaticSyncSettingsCard(
     val override = provider?.let { configuration.providers[it.id] }
     val policy = override ?: configuration.defaults
     val effectivePolicy = provider?.let { configuration.forProvider(it.id) } ?: policy
+    // The provider's content switches (Xtream and Stalker); null on the global card, where every section shows.
+    val sectionPolicy = provider?.contentPolicy()
     var expanded by remember(provider?.id) { mutableStateOf(false) }
     var showHistory by remember(provider?.id) { mutableStateOf(false) }
     var dialog by remember(provider?.id) { mutableStateOf<String?>(null) }
@@ -65,7 +68,7 @@ internal fun AutomaticSyncSettingsCard(
                 Text(
                     text = stringResource(R.string.settings_auto_sync_explanation),
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim,
+                    color = TextSecondary,
                 )
                 SwitchSettingsRow(
                     label = stringResource(R.string.settings_auto_sync_enabled),
@@ -94,7 +97,7 @@ internal fun AutomaticSyncSettingsCard(
                             configuration.defaults.epgHours,
                         ),
                         style = MaterialTheme.typography.bodySmall,
-                        color = OnSurfaceDim,
+                        color = TextSecondary,
                         modifier = Modifier.padding(horizontal = 16.dp),
                     )
                 } else {
@@ -155,39 +158,36 @@ internal fun AutomaticSyncSettingsCard(
                 )
                 if (showHistory) {
                     val never = stringResource(R.string.settings_auto_sync_never)
-                    if (provider.type != ProviderType.JELLYFIN) {
+                    if (provider.type != ProviderType.JELLYFIN && sectionPolicy?.liveEnabled != false) {
                         SettingsRow(
                             stringResource(R.string.settings_auto_sync_last_live),
                             timestamp(metadata?.lastLiveSuccess).ifBlank { never },
                         )
                     }
-                    SettingsRow(
-                        stringResource(R.string.settings_auto_sync_last_movies),
-                        timestamp(metadata?.lastMovieSuccess).ifBlank { never },
-                    )
-                    if (provider.type != ProviderType.M3U) {
+                    if (sectionPolicy?.moviesEnabled != false) {
+                        SettingsRow(
+                            stringResource(R.string.settings_auto_sync_last_movies),
+                            timestamp(metadata?.lastMovieSuccess).ifBlank { never },
+                        )
+                    }
+                    if (provider.type != ProviderType.M3U && sectionPolicy?.seriesSwitchShown() != false) {
                         SettingsRow(
                             stringResource(R.string.settings_auto_sync_last_series),
                             timestamp(metadata?.lastSeriesSuccess).ifBlank { never },
                         )
                     }
-                    if (provider.type != ProviderType.JELLYFIN) {
+                    if (provider.type != ProviderType.JELLYFIN && sectionPolicy?.guideEnabled != false) {
                         SettingsRow(
                             stringResource(R.string.settings_auto_sync_last_epg),
                             timestamp(metadata?.lastEpgSuccess).ifBlank { never },
                         )
                     }
                     val next = ProviderRefreshPlanner.plan(
-                        provider.type,
+                        provider.contentPolicy(),
                         metadata,
                         effectivePolicy,
                         System.currentTimeMillis(),
-                        epgAvailable = ProviderRefreshPlanner.guideWorkAvailable(
-                            provider.epgSyncMode,
-                            provider.guideSourcePolicy,
-                        ),
-                        unifiedVod = provider.catalogLayout ==
-                            com.streamvault.domain.model.CatalogLayout.UNIFIED_VOD,
+                        epgSyncMode = provider.epgSyncMode,
                     ).nextDueAt
                     if (next != null) {
                         SettingsRow(
@@ -247,30 +247,34 @@ internal fun AutomaticSyncSettingsCard(
                     color = OnSurface,
                     modifier = Modifier.padding(start = 16.dp, top = 6.dp),
                 )
-                if (provider?.type != ProviderType.JELLYFIN) {
+                // Sections the provider has turned off are not offered (the provider setting always wins).
+                if (provider?.type != ProviderType.JELLYFIN && sectionPolicy?.liveEnabled != false) {
                     SwitchSettingsRow(
                         stringResource(R.string.settings_auto_sync_live), "", policy.live,
                         { update(policy.copy(live = it)) }, enabled = editable,
                     )
                 }
-                SwitchSettingsRow(
-                    stringResource(R.string.settings_auto_sync_movies),
-                    if (provider?.type == ProviderType.M3U) {
-                        stringResource(R.string.settings_auto_sync_m3u_hint)
-                    } else "",
-                    policy.movies,
-                    { update(policy.copy(movies = it)) },
-                    enabled = editable,
-                )
+                if (sectionPolicy?.moviesEnabled != false) {
+                    SwitchSettingsRow(
+                        stringResource(R.string.settings_auto_sync_movies),
+                        if (provider?.type == ProviderType.M3U) {
+                            stringResource(R.string.settings_auto_sync_m3u_hint)
+                        } else "",
+                        policy.movies,
+                        { update(policy.copy(movies = it)) },
+                        enabled = editable,
+                    )
+                }
                 if (provider?.type != ProviderType.M3U &&
-                    provider?.catalogLayout != com.streamvault.domain.model.CatalogLayout.UNIFIED_VOD
+                    provider?.catalogLayout != com.streamvault.domain.model.CatalogLayout.UNIFIED_VOD &&
+                    sectionPolicy?.seriesSwitchShown() != false
                 ) {
                     SwitchSettingsRow(
                         stringResource(R.string.settings_auto_sync_series), "", policy.series,
                         { update(policy.copy(series = it)) }, enabled = editable,
                     )
                 }
-                if (provider?.type != ProviderType.JELLYFIN) {
+                if (provider?.type != ProviderType.JELLYFIN && sectionPolicy?.guideEnabled != false) {
                     SwitchSettingsRow(
                         stringResource(R.string.settings_auto_sync_epg),
                         stringResource(R.string.settings_auto_sync_epg_hint),
@@ -401,3 +405,7 @@ internal fun AutomaticSyncSettingsCard(
         }
     }
 }
+
+/** The Series row and history line follow the provider's Series switch. */
+private fun com.streamvault.domain.model.ProviderContentPolicy.seriesSwitchShown(): Boolean =
+    isEnabled(com.streamvault.domain.model.ProviderContentSection.SERIES)

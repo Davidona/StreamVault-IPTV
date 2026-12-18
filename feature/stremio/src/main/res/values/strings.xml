@@ -159,4 +159,6 @@
     <string name="stremio_service_save">Save</string>
     <string name="stremio_parental_pin_not_set">No parental PIN is set. Create one in Settings &gt; Privacy to open protected content.</string>
     <string name="stremio_parental_pin_locked_out">Too many incorrect PINs. Try again in %1$d min.</string>
+    <string name="stremio_more_actions">More actions</string>
+    <string name="stremio_open_link">Open in browser</string>
 </resources>

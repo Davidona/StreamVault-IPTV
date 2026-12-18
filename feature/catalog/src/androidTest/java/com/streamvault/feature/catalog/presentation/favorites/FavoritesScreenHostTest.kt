@@ -105,6 +105,8 @@ class FavoritesScreenHostTest {
             .thenReturn(flowOf(emptyList()))
         whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(any(), any()))
             .thenReturn(flowOf(emptyList()))
+        whenever(playbackHistoryRepository.getContinueWatchingCandidates(any(), any()))
+            .thenReturn(flowOf(emptyList()))
         val viewModel = FavoritesViewModel(
             appContext = appContext,
             favoriteRepository = favoriteRepository,

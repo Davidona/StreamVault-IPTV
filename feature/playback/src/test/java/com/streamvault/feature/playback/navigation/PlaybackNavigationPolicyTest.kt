@@ -79,6 +79,16 @@ class PlaybackNavigationPolicyTest {
     }
 
     @Test
+    fun `a catalog item played from Downloads returns to Downloads`() {
+        listOf("MOVIE", "SERIES_EPISODE").forEach { type ->
+            val request = PlayerNavigationRequest("content://downloads/1", "Fixture",
+                contentType = type, internalId = 42, seriesId = 73,
+                returnDestination = AppDestination.Downloads)
+            assertThat(playbackCompletionDestination(request)).isEqualTo(AppDestination.Downloads)
+        }
+    }
+
+    @Test
     fun `direct movie completion opens its detail and retains its parent destination`() {
         listOf("MOVIE", "VOD").forEach { type ->
             val request = PlayerNavigationRequest("file:///fixture.mp4", "Fixture",

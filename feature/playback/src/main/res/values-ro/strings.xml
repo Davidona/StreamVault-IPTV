@@ -27,4 +27,19 @@
     <string name="player_conn_sched_keep">Continuă să te uiți la %1$s</string>
     <string name="player_conn_sched_countdown">Comutare în %1$d s</string>
     <string name="player_conn_other_channel">alt canal</string>
+    <string name="player_auto_revert_blocked_recording">Nu s-a putut reveni la canalul anterior deoarece o înregistrare folosește conexiunea dvs.</string>
+    <string name="player_stream_resolution_failed">Nu s-a putut obține un flux redabil pentru acest element. Încercați din nou.</string>
+    <string name="player_portal_playback_path_unsupported">Acest portal necesită o altă cale de redare decât comanda implicită.</string>
+    <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
+    <string name="player_episode_code_format">S%1$dE%2$d</string>
+    <string name="player_phone_brightness_percent">Luminozitate %1$d %%</string>
+    <string name="player_phone_volume_percent">Volum %1$d %%</string>
+    <string name="player_phone_unlock">Deblochează comenzile</string>
+    <string name="player_phone_next_channel">Canalul următor</string>
+    <string name="player_phone_previous_channel">Canalul anterior</string>
+    <string name="player_phone_back">Înapoi</string>
+    <string name="player_phone_lock">Blochează comenzile</string>
+    <string name="player_phone_rotate">Rotește ecranul</string>
+    <string name="player_phone_fullscreen">Ecran complet</string>
+    <string name="player_phone_channels">Canale</string>
 </resources>

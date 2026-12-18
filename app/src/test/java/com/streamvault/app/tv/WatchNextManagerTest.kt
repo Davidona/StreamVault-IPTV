@@ -85,7 +85,7 @@ class WatchNextManagerTest {
         val manager = WatchNextManager(
             context = context,
             playbackHistoryRepository = mock<PlaybackHistoryRepository>(),
-            providerRepository = mock<ProviderRepository>(),
+            providerRepository = activeProvider(5L),
             stremioHistory = mock { whenever(it.observeHistory()).thenReturn(kotlinx.coroutines.flow.flowOf(emptyList())) },
             stremioAddons = mock { whenever(it.observeAddons()).thenReturn(kotlinx.coroutines.flow.flowOf(emptyList())) },
             preferences = mock { whenever(it.hideStremioAddons).thenReturn(kotlinx.coroutines.flow.flowOf(false)) },
@@ -142,7 +142,7 @@ class WatchNextManagerTest {
         val manager = WatchNextManager(
             context = context,
             playbackHistoryRepository = mock<PlaybackHistoryRepository>(),
-            providerRepository = mock<ProviderRepository>(),
+            providerRepository = activeProvider(5L),
             stremioHistory = mock { whenever(it.observeHistory()).thenReturn(kotlinx.coroutines.flow.flowOf(emptyList())) },
             stremioAddons = mock { whenever(it.observeAddons()).thenReturn(kotlinx.coroutines.flow.flowOf(emptyList())) },
             preferences = mock { whenever(it.hideStremioAddons).thenReturn(kotlinx.coroutines.flow.flowOf(false)) },
@@ -188,7 +188,7 @@ class WatchNextManagerTest {
         val manager = WatchNextManager(
             context = context,
             playbackHistoryRepository = mock<PlaybackHistoryRepository>(),
-            providerRepository = mock<ProviderRepository>(),
+            providerRepository = activeProvider(5L),
             stremioHistory = mock { whenever(it.observeHistory()).thenReturn(kotlinx.coroutines.flow.flowOf(emptyList())) },
             stremioAddons = mock { whenever(it.observeAddons()).thenReturn(kotlinx.coroutines.flow.flowOf(emptyList())) },
             preferences = mock { whenever(it.hideStremioAddons).thenReturn(kotlinx.coroutines.flow.flowOf(false)) },
@@ -201,6 +201,45 @@ class WatchNextManagerTest {
         verify(resolver).delete(any(), anyOrNull(), anyOrNull())
         verify(resolver, never()).update(any(), any(), anyOrNull(), anyOrNull())
         verify(resolver, never()).insert(any(), any())
+    }
+
+    private fun activeProvider(id: Long?): ProviderRepository = mock {
+        whenever(it.getActiveProvider()).thenReturn(
+            kotlinx.coroutines.flow.flowOf(id?.let { providerId ->
+                com.streamvault.domain.model.LegacyProvider(
+                    providerId, "TV", com.streamvault.domain.model.ProviderType.XTREAM_CODES, "https://provider.example"
+                )
+            })
+        )
+    }
+
+    @Test
+    fun `progress for a non-active provider is not published`() = runTest {
+        val context = mock<Context>()
+        val resolver = mock<ContentResolver>()
+        val packageManager = mock<PackageManager>()
+        val cursor = mock<Cursor>()
+        whenever(context.contentResolver).thenReturn(resolver)
+        whenever(context.packageManager).thenReturn(packageManager)
+        whenever(context.packageName).thenReturn("com.streamvault.app")
+        whenever(packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)).thenReturn(true)
+        whenever(resolver.query(any(), any(), anyOrNull(), anyOrNull(), anyOrNull())).thenReturn(cursor)
+
+        val manager = WatchNextManager(
+            context = context,
+            playbackHistoryRepository = mock<PlaybackHistoryRepository>(),
+            providerRepository = activeProvider(9L),
+            stremioHistory = mock { whenever(it.observeHistory()).thenReturn(kotlinx.coroutines.flow.flowOf(emptyList())) },
+            stremioAddons = mock { whenever(it.observeAddons()).thenReturn(kotlinx.coroutines.flow.flowOf(emptyList())) },
+            preferences = mock { whenever(it.hideStremioAddons).thenReturn(kotlinx.coroutines.flow.flowOf(false)) },
+            parental = com.streamvault.feature.stremio.presentation.NoopStremioCatalogParentalAccess,
+            parentalGate = allowAllGate()
+        )
+
+        manager.updateWatchNextProgress(history(contentId = 10L, providerId = 5L, lastWatchedAt = 2_000L))
+
+        verify(resolver, never()).insert(any(), any())
+        verify(resolver, never()).update(any(), any(), anyOrNull(), anyOrNull())
     }
 
     private fun allowAllGate(): TvSurfaceParentalGate = mock {

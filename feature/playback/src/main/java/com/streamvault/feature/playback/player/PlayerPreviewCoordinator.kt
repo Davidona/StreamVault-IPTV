@@ -9,6 +9,7 @@ import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.model.StreamType
 import com.streamvault.player.PlayerEngine
 import android.util.Log
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 
@@ -92,12 +93,26 @@ class PlayerPreviewCoordinator @Inject constructor(
         }
 
         val adoptedEngine = session.engine
+        // Read before any engine switch: a cancellation here must not leave a half-adopted engine behind.
+        val mediaSessionEnabled = try {
+            preferencesCoordinator.playerMediaSessionEnabled.first()
+        } catch (e: CancellationException) {
+            clear(adoptedEngine)
+            adoptedEngine.release()
+            adoptedHandoffSource = null
+            throw e
+        } catch (e: Exception) {
+            clear(adoptedEngine)
+            adoptedEngine.release()
+            adoptedHandoffSource = null
+            return false
+        }
         return runCatching {
             adoptedEngine.clearRenderBinding()
             engineCoordinator.mainEngine.setMediaSessionEnabled(false)
             engineCoordinator.switchTo(adoptedEngine)
             adoptedEngine.setAudioFocusBypassed(false)
-            adoptedEngine.setMediaSessionEnabled(preferencesCoordinator.playerMediaSessionEnabled.first())
+            adoptedEngine.setMediaSessionEnabled(mediaSessionEnabled)
             adoptedEngine.setResolutionConstrainedForMultiView(false)
             preparationCoordinator.applyPlaybackPreferences(
                 engine = adoptedEngine,
@@ -117,7 +132,8 @@ class PlayerPreviewCoordinator @Inject constructor(
                 adoptedHandoffSource = session.source
                 true
             }
-        }.getOrElse {
+        }.getOrElse { error ->
+            if (error is CancellationException) throw error
             clear(adoptedEngine)
             if (engineCoordinator.currentEngine === adoptedEngine) {
                 engineCoordinator.switchTo(engineCoordinator.mainEngine)

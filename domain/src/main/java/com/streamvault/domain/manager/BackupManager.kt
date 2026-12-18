@@ -127,7 +127,13 @@ data class ProviderBackupSnapshot(
     val xtreamConfig: XtreamConfig? = null,
     val m3uConfig: M3uConfig? = null,
     val stalkerConfig: StalkerConfig? = null,
-    val jellyfinConfig: JellyfinConfig? = null
+    val jellyfinConfig: JellyfinConfig? = null,
+    /**
+     * Optional text of a local playlist file (a managed playlist or an imported M3U file) the
+     * [m3uConfig] URL points at, split into short chunks to respect the per-string import limit.
+     * Absent in older backups; restore then keeps the URL as is.
+     */
+    val localPlaylistContent: List<String>? = null
 ) {
     fun configuration() = listOfNotNull(xtreamConfig, m3uConfig, stalkerConfig, jellyfinConfig)
         .singleOrNull()
@@ -285,7 +291,9 @@ data class PortableCombinedCategoryOrderBackup(
 
 data class PortableEpgTimeShiftReference(
     val provider: BackupProviderReference,
-    val minutes: Int
+    val minutes: Int,
+    /** Zone id for offset-less provider XMLTV timestamps; null means the default (UTC). */
+    val timezoneId: String? = null
 )
 
 data class PortableVariantSelectionReference(
@@ -413,7 +421,13 @@ data class CombinedM3uProfileBackup(
     val enabled: Boolean = true,
     val members: List<CombinedM3uProfileMemberBackup> = emptyList(),
     val createdAt: Long = 0L,
-    val updatedAt: Long = 0L
+    val updatedAt: Long = 0L,
+    /** Absent in backups created before combined source options: restored as merge on. */
+    val mergeLiveCategories: Boolean? = null,
+    /** Absent in older backups: restored as off. */
+    val includeMovies: Boolean? = null,
+    /** Absent in older backups: restored as off. */
+    val includeSeries: Boolean? = null
 )
 
 data class CombinedM3uProfileMemberBackup(
@@ -547,7 +561,21 @@ data class BackupImportPlan(
     val importMultiViewPresets: Boolean = true,
     val importRecordingSchedules: Boolean = true,
     val importStremioAddons: Boolean = importPreferences,
-    val conflictStrategy: BackupConflictStrategy = BackupConflictStrategy.KEEP_EXISTING
+    val conflictStrategy: BackupConflictStrategy = BackupConflictStrategy.KEEP_EXISTING,
+    /**
+     * True only when the caller verified the device's current parental PIN for this import.
+     * Without it a restore never removes the device PIN or lowers the protection level. Transient
+     * so it is neither serialized into restore keys nor persisted: a resumed restore fails safe.
+     */
+    @Transient
+    val parentalVerified: Boolean = false,
+    /**
+     * Cleartext provider credentials that travelled next to the backup (Google Drive bundle).
+     * They are applied inside the import whenever the Providers section was committed, whatever
+     * the overall outcome. Transient so they are never serialized into restore keys or persisted.
+     */
+    @Transient
+    val providerCredentials: List<ProviderCredentials> = emptyList()
 )
 
 data class BackupExportPlan(
@@ -623,7 +651,9 @@ data class BackupImportResult(
     val restoreJobId: String? = null,
     val pendingCount: Int = 0,
     val unresolvedCount: Int = 0,
-    val affectedProviders: List<BackupProviderReference> = emptyList()
+    val affectedProviders: List<BackupProviderReference> = emptyList(),
+    /** Bundled credentials that matched no restored provider (their passwords were not applied). */
+    val unmatchedCredentialCount: Int = 0
 )
 
 interface BackupManager {
@@ -653,6 +683,8 @@ data class BackupRestoreProviderStatus(
     val pendingCount: Int = 0,
     val unresolvedCount: Int = 0,
     val failedCount: Int = 0,
+    /** Items given up on after the retry cap or a Replace deadline; they are not retried. */
+    val abandonedCount: Int = 0,
     val items: List<BackupRestoreItemStatus> = emptyList()
 )
 

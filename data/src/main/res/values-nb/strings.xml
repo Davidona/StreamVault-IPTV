@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">Et annet opptak overlapper med dette.</string>
     <string name="recording_failure_provider_limit">Leverandørens tilkoblingsgrense er nådd.</string>
     <string name="recording_failure_unknown">Opptaket stoppet på grunn av en uventet feil.</string>
+    <string name="recording_failure_background_start">Android hindret at denne opptaket startet i bakgrunnen. Tillat nøyaktige alarmer for StreamVault i systeminnstillingene.</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">Pågående opptak: %1$d</string>
     <string name="recording_service_starting">Starter opptakstjenesten</string>
@@ -25,4 +26,7 @@
     <string name="recording_time_limit_title">Opptaket stoppet for tidlig: %1$s</string>
     <string name="recording_time_limit_body_kept">Androids daglige grense på 6 timer for opptak i bakgrunnen ble nådd. Delen som er tatt opp så langt, er beholdt.</string>
     <string name="recording_time_limit_body_empty">Androids daglige grense på 6 timer for opptak i bakgrunnen ble nådd før noe ble tatt opp.</string>
+    <string name="sync_notification_channel_name">Synkronisering i bakgrunnen</string>
+    <string name="sync_notification_catalog_title">Oppdaterer kanaler og spillelister</string>
+    <string name="sync_notification_guide_title">Oppdaterer TV-guiden</string>
 </resources>

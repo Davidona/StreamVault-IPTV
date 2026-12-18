@@ -24,7 +24,6 @@
     <string name="home_locked_short">قفل</string>
     <string name="home_reorder_channels">بازچینش کانال‌ها</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d جایگاه</string>
-    <string name="live_preview_loading">در حال بارگذاری پیش‌نمایش…</string>
     <string name="live_preview_no_epg">اطلاعات برنامه موجود نیست</string>
     <string name="live_preview_open_hint">برای باز کردن این کانال دوباره OK را فشار دهید</string>
     <string name="live_preview_placeholder_subtitle">در حالت Pro، کلیک اول پخش را پیش‌نمایش می‌دهد و کلیک دوم پخش کامل را باز می‌کند.</string>
@@ -239,6 +238,7 @@
     <string name="epg_view_scheduled_only_off">همه کانال‌های بارگذاری‌شده</string>
     <string name="epg_view_scheduled_only_on">فقط زمان‌بندی‌شده</string>
     <string name="epg_watch_archive">پخش تأخیری</string>
+    <string name="epg_archive_rejected">پخش تأخیری برای این برنامه دیگر در دسترس نیست.</string>
     <string name="epg_watch_live">تماشای زنده</string>
     <string name="guide_shell_subtitle">فیلترهای راهنما، تراکم برنامه و جزئیات متمرکز برنامه، همه در یک محیط مناسب کنترل از راه دور.</string>
     <string name="nav_epg">راهنما</string>
@@ -368,9 +368,10 @@
     <string name="live_parental_pin_locked_out">تعداد پین‌های نادرست بیش از حد است. %1$d دقیقه دیگر دوباره امتحان کنید.</string>
     <string name="epg_updated_just_now">همین الان به‌روزرسانی شد</string>
     <string name="epg_updated_minutes_ago">%1$d دقیقه پیش</string>
-    <string name="epg_source_combined_m3u">M3U ترکیبی</string>
+    <string name="epg_source_combined_m3u">منبع ترکیبی</string>
     <string name="epg_source_m3u_playlist">فهرست پخش M3U</string>
-    <string name="epg_archive_summary_combined">داده‌های راهنما از منابع EPG خود هر فهرست پخش عضو ادغام می‌شوند.</string>
+    <string name="live_source_playlist">لیست پخش</string>
+    <string name="epg_archive_summary_combined">داده‌های راهنما از منابع EPG خود هر ارائه‌دهنده عضو ادغام می‌شوند.</string>
     <string name="epg_archive_summary_xtream">پخش مجدد Xtream به کانال‌های دارای آرشیو و شناسه‌های معتبر جریان پخش مجدد از ارائه‌دهنده بستگی دارد.</string>
     <string name="epg_archive_summary_m3u_limited">پخش مجدد M3U محدود است: آرشیو به قالب‌های ارائه‌دهنده بستگی دارد و بدون XMLTV پوشش راهنما ضعیف‌تر است.</string>
     <string name="epg_archive_summary_m3u">پخش مجدد M3U به قالب catch-up ارائه‌دهنده و داده‌های راهنمای منطبق بستگی دارد.</string>
@@ -424,4 +425,23 @@
     <string name="live_sports_session_stage">مرحله %1$d</string>
     <string name="live_sports_session_group_stage">مرحله گروهی</string>
     <string name="live_epg_playlist_source_name">راهنمای فهرست پخش %1$d</string>
+    <string name="epg_recording_conflict_notice">این ضبط با یک ضبط موجود تداخل دارد</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d نتیجه</item>
+        <item quantity="other">%d نتیجه</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d کانال</item>
+        <item quantity="other">%d کانال</item>
+    </plurals>
+    <string name="live_phone_all_categories">همه دسته‌ها</string>
+    <string name="live_phone_pinned">سنجاق‌شده</string>
+    <string name="live_phone_sources_title">منبع</string>
+    <string name="live_phone_multi_view">نمایش چندگانه</string>
+    <string name="live_phone_move_up">انتقال %1$s به بالا</string>
+    <string name="live_phone_move_down">انتقال %1$s به پایین</string>
+    <string name="live_phone_item_options">گزینه‌های %1$s</string>
+    <string name="epg_phone_schedule_for_channel">برنامهٔ %1$s</string>
+    <string name="live_order_editor_hint_phone">روی یک ردیف ضربه بزنید و با پیکان‌ها آن را جابه‌جا کنید. پس از پایان، ترتیب را ذخیره کنید.</string>
+    <string name="live_source_single_stream">پخش تکی</string>
 </resources>

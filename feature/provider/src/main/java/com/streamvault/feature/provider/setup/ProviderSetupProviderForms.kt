@@ -1,7 +1,6 @@
 package com.streamvault.feature.provider.setup
 
 import com.streamvault.core.ui.design.BrowseShapes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,14 +15,16 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.Border
 import androidx.tv.material3.Surface as TvSurface
 import androidx.tv.material3.SurfaceDefaults
 import com.streamvault.feature.provider.R
+import com.streamvault.core.ui.design.MoreContentFadeHeight
+import com.streamvault.core.ui.design.ProvideClearOfFadeBringIntoView
+import com.streamvault.core.ui.design.fadeWhenMoreContentVertically
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.feature.provider.pairing.ProviderQrPairingState
 import com.streamvault.core.ui.design.browse.SurfaceElevated
-import com.streamvault.core.ui.design.browse.SurfaceHighlight
+import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.domain.model.ChannelLogoSourcePolicy
 import com.streamvault.domain.model.GuideSourcePolicy
 import com.streamvault.domain.model.ProviderEpgSyncMode
@@ -31,11 +32,11 @@ import com.streamvault.domain.model.ProviderXtreamLiveSyncMode
 import com.streamvault.domain.model.StalkerAuthMode
 import com.streamvault.domain.model.StalkerCatalogMode
 import com.streamvault.domain.model.StalkerCatalogLoadOrder
-import com.streamvault.domain.model.StalkerProtocolPreference
 
 @Composable
 internal fun ProviderFormContent(
     sourceType: SourceType,
+    firstFieldFocusRequester: FocusRequester,
     uiState: ProviderSetupState,
     pairingState: ProviderQrPairingState,
     name: String,
@@ -105,13 +106,15 @@ internal fun ProviderFormContent(
     onSelectEpgSyncMode: (ProviderEpgSyncMode) -> Unit,
     onSelectStalkerCatalogMode: (StalkerCatalogMode) -> Unit,
     onSelectStalkerCatalogLoadOrder: (StalkerCatalogLoadOrder) -> Unit = {},
-    onSelectStalkerProtocolPreference: (StalkerProtocolPreference) -> Unit,
     onSelectStalkerProfile: (String) -> Unit,
     onSelectXtreamLiveSyncMode: (ProviderXtreamLiveSyncMode) -> Unit,
     onSelectGuideSourcePolicy: (GuideSourcePolicy) -> Unit,
     onSelectChannelLogoSourcePolicy: (ChannelLogoSourcePolicy) -> Unit,
-    initialFocusRequester: FocusRequester? = null,
-    modifier: Modifier = Modifier
+    onSetContentSwitch: (ContentSwitch, Boolean) -> Unit = { _, _ -> },
+    modifier: Modifier = Modifier,
+    // True only from the phone layout: renders the unframed phone body (no phone-pairing card, no inline primary
+    // button, the keyboard inset handled by the screen) instead of the panel below. Never true on TV or wide windows.
+    phoneLayout: Boolean = false
 ) {
     val scrollState = rememberScrollState()
     val isTelevisionDevice = rememberIsTelevisionDevice()
@@ -169,102 +172,132 @@ internal fun ProviderFormContent(
         stalkerRequestRules = stalkerRequestRules,
         onAddStalkerRequestRule = onAddStalkerRequestRule,
         onUpdateStalkerRequestRule = onUpdateStalkerRequestRule,
-        onRemoveStalkerRequestRule = onRemoveStalkerRequestRule
+        onRemoveStalkerRequestRule = onRemoveStalkerRequestRule,
+        onSetContentSwitch = onSetContentSwitch
     )
+
+    if (phoneLayout) {
+        ProviderFormPhoneBody(
+            sourceType = sourceType,
+            isTelevisionDevice = isTelevisionDevice,
+            firstFieldFocusRequester = firstFieldFocusRequester,
+            uiState = uiState,
+            name = name,
+            onNameChange = onNameChange,
+            serverUrl = serverUrl,
+            onServerUrlChange = onServerUrlChange,
+            username = username,
+            onUsernameChange = onUsernameChange,
+            password = password,
+            onPasswordChange = onPasswordChange,
+            m3uUrl = m3uUrl,
+            onM3uUrlChange = onM3uUrlChange,
+            stalkerMacAddress = stalkerMacAddress,
+            onStalkerMacAddressChange = onStalkerMacAddressChange,
+            stalkerAuthMode = stalkerAuthMode,
+            fileImportError = fileImportError,
+            onFilePick = onFilePick,
+            onRepairStalker = onRepairStalker,
+            quickConnectCode = quickConnectCode,
+            onQuickConnectRequest = onQuickConnectRequest,
+            onSelectStalkerProfile = onSelectStalkerProfile,
+            options = advancedOptions,
+            modifier = modifier
+        )
+        return
+    }
 
     TvSurface(
         modifier = modifier,
         shape = BrowseShapes.Panel,
-        border = Border(
-            border = BorderStroke(1.dp, SurfaceHighlight),
-            shape = BrowseShapes.Panel
-        ),
-        colors = SurfaceDefaults.colors(containerColor = SurfaceElevated.copy(alpha = 0.95f))
+        // Panel sits on `surface` so the filled `surfaceElevated` inputs stand out; no stroke.
+        colors = SurfaceDefaults.colors(containerColor = BrowseColors.Surface)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(scrollState)
-                .imePadding()
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            ProviderTextField(
-                value = name,
-                onValueChange = onNameChange,
-                placeholder = stringResource(R.string.setup_name_hint),
-                modifier = if (initialFocusRequester != null) Modifier.focusRequester(initialFocusRequester) else Modifier
-            )
-            if (!uiState.isEditing) {
-                PhonePairingCard(
-                    pairingState = pairingState,
-                    onStart = onStartPhonePairing,
-                    onStop = onStopPhonePairing
+        // Scroll a focused field clear of the fade so the fade never covers the field being edited.
+        ProvideClearOfFadeBringIntoView(MoreContentFadeHeight) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .fadeWhenMoreContentVertically(scrollState, MoreContentFadeHeight)
+                    .verticalScroll(scrollState)
+                    .imePadding()
+                    .padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                ProviderTextField(
+                    modifier = Modifier.focusRequester(firstFieldFocusRequester),
+                    value = name,
+                    onValueChange = onNameChange,
+                    placeholder = stringResource(R.string.setup_name_hint)
                 )
-            }
-            HorizontalDivider(color = SurfaceHighlight.copy(alpha = 0.6f))
+                if (!uiState.isEditing) {
+                    PhonePairingCard(
+                        pairingState = pairingState,
+                        onStart = onStartPhonePairing,
+                        onStop = onStopPhonePairing
+                    )
+                }
+                HorizontalDivider(color = BrowseColors.SurfaceAccent)
 
-            when (sourceType) {
-                SourceType.XTREAM -> XtreamProviderForm(
-                    uiState = uiState,
-                    isTelevisionDevice = isTelevisionDevice,
-                    serverUrl = serverUrl,
-                    onServerUrlChange = onServerUrlChange,
-                    username = username,
-                    onUsernameChange = onUsernameChange,
-                    password = password,
-                    onPasswordChange = onPasswordChange,
-                    options = advancedOptions,
-                    onLogin = onLoginXtream
-                )
-                SourceType.STALKER -> StalkerProviderForm(
-                    uiState = uiState,
-                    isTelevisionDevice = isTelevisionDevice,
-                    serverUrl = serverUrl,
-                    onServerUrlChange = onServerUrlChange,
-                    stalkerMacAddress = stalkerMacAddress,
-                    onStalkerMacAddressChange = onStalkerMacAddressChange,
-                    stalkerAuthMode = stalkerAuthMode,
-                    options = advancedOptions,
-                    onLogin = onLoginStalker,
-                    onRepair = onRepairStalker,
-                    onSelectProtocol = onSelectStalkerProtocolPreference,
-                    onSelectProfile = onSelectStalkerProfile
-                )
-                SourceType.M3U_URL -> M3uProviderForm(
-                    uiState = uiState,
-                    m3uUrl = m3uUrl,
-                    onM3uUrlChange = onM3uUrlChange,
-                    fileImportError = fileImportError,
-                    isFile = false,
-                    onFilePick = onFilePick,
-                    options = advancedOptions,
-                    onAdd = onAddM3u
-                )
-                SourceType.M3U_FILE -> M3uProviderForm(
-                    uiState = uiState,
-                    m3uUrl = m3uUrl,
-                    onM3uUrlChange = onM3uUrlChange,
-                    fileImportError = fileImportError,
-                    isFile = true,
-                    onFilePick = onFilePick,
-                    options = advancedOptions,
-                    onAdd = onAddM3u
-                )
-                SourceType.JELLYFIN -> JellyfinProviderSetupForm(
-                    uiState = uiState,
-                    serverUrl = serverUrl,
-                    onServerUrlChange = onServerUrlChange,
-                    username = username,
-                    onUsernameChange = onUsernameChange,
-                    password = password,
-                    onPasswordChange = onPasswordChange,
-                    name = name,
-                    onNameChange = onNameChange,
-                    quickConnectCode = quickConnectCode,
-                    onQuickConnectRequest = onQuickConnectRequest,
-                    onLogin = onLoginJellyfin
-                )
+                when (sourceType) {
+                    SourceType.XTREAM -> XtreamProviderForm(
+                        uiState = uiState,
+                        isTelevisionDevice = isTelevisionDevice,
+                        serverUrl = serverUrl,
+                        onServerUrlChange = onServerUrlChange,
+                        username = username,
+                        onUsernameChange = onUsernameChange,
+                        password = password,
+                        onPasswordChange = onPasswordChange,
+                        options = advancedOptions,
+                        onLogin = onLoginXtream
+                    )
+                    SourceType.STALKER -> StalkerProviderForm(
+                        uiState = uiState,
+                        isTelevisionDevice = isTelevisionDevice,
+                        serverUrl = serverUrl,
+                        onServerUrlChange = onServerUrlChange,
+                        stalkerMacAddress = stalkerMacAddress,
+                        onStalkerMacAddressChange = onStalkerMacAddressChange,
+                        stalkerAuthMode = stalkerAuthMode,
+                        options = advancedOptions,
+                        onLogin = onLoginStalker,
+                        onRepair = onRepairStalker,
+                        onSelectProfile = onSelectStalkerProfile
+                    )
+                    SourceType.M3U_URL -> M3uProviderForm(
+                        uiState = uiState,
+                        m3uUrl = m3uUrl,
+                        onM3uUrlChange = onM3uUrlChange,
+                        fileImportError = fileImportError,
+                        isFile = false,
+                        onFilePick = onFilePick,
+                        options = advancedOptions,
+                        onAdd = onAddM3u
+                    )
+                    SourceType.M3U_FILE -> M3uProviderForm(
+                        uiState = uiState,
+                        m3uUrl = m3uUrl,
+                        onM3uUrlChange = onM3uUrlChange,
+                        fileImportError = fileImportError,
+                        isFile = true,
+                        onFilePick = onFilePick,
+                        options = advancedOptions,
+                        onAdd = onAddM3u
+                    )
+                    SourceType.JELLYFIN -> JellyfinProviderSetupForm(
+                        uiState = uiState,
+                        serverUrl = serverUrl,
+                        onServerUrlChange = onServerUrlChange,
+                        username = username,
+                        onUsernameChange = onUsernameChange,
+                        password = password,
+                        onPasswordChange = onPasswordChange,
+                        quickConnectCode = quickConnectCode,
+                        onQuickConnectRequest = onQuickConnectRequest,
+                        onLogin = onLoginJellyfin
+                    )
+                }
             }
         }
     }

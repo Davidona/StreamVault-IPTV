@@ -9,7 +9,6 @@
     <string name="nav_series">Mga Serye</string>
     <string name="nav_epg">Gabay</string>
     <string name="nav_settings">Mga Setting</string>
-    <string name="nav_close_app">Isara ang app</string>
 
 
     <string name="welcome_enter_app">Pumasok sa App</string>
@@ -21,10 +20,6 @@
     <string name="welcome_manage_hint">Palitan ang provider, i-refresh ang metadata, o magdagdag ng bagong source.</string>
 
 
-    <string name="hidden_categories_dialog_title">Mga nakatagong kategorya</string>
-    <string name="hidden_categories_dialog_subtitle">Piliin ang mga ibabalik.</string>
-    <string name="hidden_categories_dialog_unhide_all">Ibalik lahat</string>
-    <string name="hidden_categories_dialog_close">Isara</string>
     <string name="home_recent_channels">Kamakailan</string>
     <string name="home_last_channel">Huling Channel</string>
     <string name="home_last_channel_label">Huli: %1$s</string>
@@ -41,10 +36,6 @@
     <string name="live_empty_hint_recent">I-play ang ilang channel at lalabas ang mga ito dito.</string>
     <string name="home_saved_subtitle">Mga Favorites at custom na live group</string>
     <string name="home_saved_empty_hint">I-favorite ang isang channel o idagdag ito sa custom na live group para ma-pin dito.</string>
-    <string name="home_delete_group_title">Burahin ang Grupo?</string>
-    <string name="home_delete_group_body">Sigurado ka bang gusto mong burahin ang \'%1$s\'? Aalisin nito ang lahat ng channel sa grupong ito.</string>
-    <string name="home_delete_group_confirm">Burahin</string>
-    <string name="home_delete_group_cancel">Kanselahin</string>
 
 
     <string name="dashboard_customize_home">I-customize ang Home</string>
@@ -53,66 +44,21 @@
 
 
 
-    <string name="category_options_set_default">Itakda bilang Default na Grupo</string>
-    <string name="category_options_rename">Palitan ang Pangalan ng Grupo</string>
-    <string name="category_options_unlock">I-unlock ang Grupo</string>
-    <string name="category_options_lock">I-lock ang Grupo</string>
-    <string name="category_options_delete">Burahin ang Grupo</string>
-    <string name="category_options_cancel">Kanselahin</string>
-    <string name="category_options_reorder">Isaayos ang mga Item</string>
-    <string name="category_options_hide">Itago ang Kategorya</string>
-    <string name="category_options_hide_from_live_tv">Itago sa Live TV</string>
-    <string name="category_options_clear_recent">I-clear ang Lahat ng Kamakailan</string>
-    <string name="category_options_pin">I-pin ang Kategorya</string>
-    <string name="category_options_unpin">I-unpin ang Kategorya</string>
-    <string name="m3u_organize_items">Isaayos ang mga M3U Item</string>
-    <string name="m3u_move_to_movies">Ilipat sa Mga Pelikula</string>
-    <string name="m3u_move_to_series">Ilipat sa Mga Serye</string>
-    <string name="m3u_move_back_to_live">Ibalik sa Live TV</string>
-    <string name="m3u_series_name">Pangalan ng serye</string>
-    <string name="m3u_episode_number">Numero ng episode</string>
-    <string name="m3u_season_number">Numero ng season</string>
-    <string name="m3u_classify">I-classify</string>
     <string name="m3u_classification_saved">Nai-save ang M3U classification</string>
-    <string name="m3u_category_rule_subtitle">Pumili ng default para sa M3U group na ito. Maaari pa ring i-override ang bawat channel.</string>
-    <string name="m3u_keep_live">Panatilihin bilang Live TV</string>
-    <string name="m3u_series_review_title">Isaayos ang serye sa %1$s</string>
-    <string name="m3u_series_review_subtitle">Suriin ang mga awtomatikong suhestiyon o italaga ang bawat entry sa serye, season, at episode.</string>
-    <string name="m3u_episode_unresolved">Hindi matukoy ang numero ng episode — mananatili itong naka-flag para sa pagwawasto.</string>
 
-    <string name="add_group_manage_title">Pamahalaan: %1$s</string>
-    <string name="add_group_close_cd">Isara</string>
-    <string name="add_group_name_hint">Pangalan ng Grupo</string>
-    <string name="add_group_cancel">Kanselahin</string>
-    <string name="add_group_create">Gumawa</string>
-    <string name="add_group_rename">Palitan ang Pangalan</string>
-    <string name="add_group_remove_favorites">Alisin sa Favorites</string>
-    <string name="add_group_add_favorites">Idagdag sa Favorites</string>
-    <string name="channel_options_remove_from_recent">Alisin sa Kamakailan</string>
     <string name="add_group_reorder_title">Isaayos</string>
     <string name="add_group_move_up">Ilipat Pataas</string>
     <string name="add_group_move_down">Ilipat Pababa</string>
-    <string name="add_group_custom_groups_title">Mga Custom na Grupo</string>
-    <string name="add_group_remove_btn">Alisin</string>
-    <string name="add_group_add_btn">Idagdag</string>
-    <string name="add_group_create_new_btn">Gumawa ng Bagong Grupo</string>
 
     <!-- M4 hide individual channels -->
-    <string name="channel_action_hide">Itago ang channel na ito</string>
-    <string name="hidden_channels_dialog_title">Mga nakatagong channel</string>
-    <string name="hidden_channels_dialog_subtitle">Piliin ang mga ibabalik.</string>
-    <string name="hidden_channels_dialog_unhide_all">Ibalik lahat</string>
-    <string name="hidden_channels_dialog_close">Isara</string>
 
     <string name="card_live_badge">LIVE</string>
     <string name="card_locked">Naka-lock</string>
 
 
-    <string name="playlist_no_provider">Walang Provider</string>
     <string name="live_source_label">PINAGMULAN</string>
     <string name="live_source_filter_label">Filter ng Playlist</string>
     <string name="live_source_filter_all">Lahat ng Source</string>
-    <string name="live_source_unavailable_short">Hindi Available</string>
     <string name="live_source_empty_short">Walang Laman</string>
 
 
@@ -147,7 +93,6 @@
 
     <string name="library_saved_title">Naka-save</string>
     <string name="library_saved_subtitle">Mga Favorites at custom na grupo</string>
-    <string name="library_saved_manage_hint">Pindutin nang matagal ang naka-save na grupo para sa mga opsyon</string>
     <string name="library_lens_title">Library Lens</string>
     <string name="library_filter_results">Ipinapakita ang %1$d sa %2$d item</string>
     <string name="library_loaded_results">Na-load ang %1$d sa %2$d item</string>
@@ -273,8 +218,6 @@
     <string name="player_live_timeshift_failed">Walang lokal na live rewind para sa stream na ito.</string>
 
 
-    <string name="multiview_add_to_split">Idagdag sa Split Screen</string>
-    <string name="multiview_queued">Nasa Split Screen</string>
 
 
     <string name="settings_privacy_subtitle">Pamahalaan ang watch history at incognito mode.</string>
@@ -287,7 +230,6 @@
 
 
     <string name="label_provider">PROVIDER</string>
-    <string name="label_selected">Napili</string>
     <string name="label_no_schedule">Walang impormasyon ng schedule</string>
     <string name="label_slots_count">%1$d/4 slot</string>
     <string name="label_rating">★ %1$s/10</string>
@@ -396,4 +338,14 @@
     <string name="tv_input_setup_choose_source_title">Pumili ng source</string>
     <string name="tv_input_setup_source_current">Kasalukuyan</string>
     <string name="tv_input_setup_done">Tapos na</string>
+    <string name="external_link_other_provider_named">Ang item na ito ay mula sa %1$s. Lumipat sa provider na iyon para magpatuloy.</string>
+    <string name="external_link_other_provider">Ang item na ito ay pag-aari ng ibang provider. Lumipat sa provider na iyon para magpatuloy.</string>
+    <string name="exit_press_back_again">Pindutin muli ang back para lumabas</string>
+    <string name="nav_close_app">Isara ang app</string>
+    <string name="nav_live_tv_short">Live TV</string>
+    <string name="nav_home_short">Home</string>
+    <string name="nav_movies_short">Pelikula</string>
+    <string name="refresh_status_channels">Nire-refresh ang mga channel</string>
+    <string name="refresh_status_movies">Nire-refresh ang mga pelikula</string>
+    <string name="refresh_status_series">Nire-refresh ang mga serye</string>
 </resources>

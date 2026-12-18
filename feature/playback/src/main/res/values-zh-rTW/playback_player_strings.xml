@@ -56,6 +56,7 @@
     <string name="player_action_format">格式</string>
     <string name="player_action_group">群組</string>
     <string name="player_action_guide">節目表</string>
+    <string name="player_action_add_to_playlist">加入播放清單</string>
     <string name="player_action_mute">靜音</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">播放</string>
@@ -172,6 +173,7 @@
     <string name="player_jump_to_live">跳至直播</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">上一個頻道</string>
+    <string name="player_no_last_channel">還沒有上一個頻道</string>
     <string name="player_last_group_hint">跳回你上次瀏覽的直播群組。</string>
     <string name="player_last_group_label">上次：%1$s</string>
     <string name="player_live_buffer_depth">緩衝 %1$s</string>
@@ -398,4 +400,7 @@
     <string name="player_season_label">第 %1$d 季</string>
     <string name="player_episode_label">第 %1$d 集</string>
     <string name="player_vod_ends_at">結束於 %1$s</string>
+    <string name="player_recording_scheduled_inexact_notice">已排程 %1$s，但 Android 可能會延遲幾分鐘才啟動。請允許鬧鐘和提醒，以便準時開始。</string>
+    <string name="player_allow_exact_alarms_action">允許精確計時</string>
+    <string name="player_single_stream_invalid_headers">此串流的要求標頭無效。</string>
 </resources>

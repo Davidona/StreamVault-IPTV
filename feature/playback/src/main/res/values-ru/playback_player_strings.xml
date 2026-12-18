@@ -24,6 +24,7 @@
     <string name="player_action_format">Формат</string>
     <string name="player_action_group">Группа</string>
     <string name="player_action_guide">Гид</string>
+    <string name="player_action_add_to_playlist">Добавить в плейлист</string>
     <string name="player_action_mute">Без звука</string>
     <string name="player_action_pip">Картинка в картинке</string>
     <string name="player_action_playback">Воспроизведение</string>
@@ -118,6 +119,7 @@
     <string name="player_jump_to_live">Перейти к прямому эфиру</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Последний канал</string>
+    <string name="player_no_last_channel">Предыдущего канала пока нет</string>
     <string name="player_last_group_hint">Вернуться к последней группе прямого эфира, которую вы просматривали.</string>
     <string name="player_last_group_label">Последняя: %1$s</string>
     <string name="player_live_buffer_depth">Буфер %1$s</string>
@@ -430,4 +432,7 @@
     <string name="player_season_label">Сезон %1$d</string>
     <string name="player_episode_label">Эпизод %1$d</string>
     <string name="player_vod_ends_at">Закончится в %1$s</string>
+    <string name="player_recording_scheduled_inexact_notice">Запись %1$s запланирована, но Android может начать ее с задержкой в несколько минут. Разрешите будильники и напоминания для точного времени.</string>
+    <string name="player_allow_exact_alarms_action">Разрешить точное время</string>
+    <string name="player_single_stream_invalid_headers">Заголовки запроса для этого потока недействительны.</string>
 </resources>

@@ -218,7 +218,7 @@ class TrueLiveWindowRuntimeTest {
             LegacyProvider(name = "V5 Dynamic Live validation 20261007", type = ProviderType.XTREAM_CODES,
                 serverUrl = "http://10.0.2.2:18785", username = "v5-fixture", password = "v5-fixture", maxConnections = 5,
                 allowedOutputFormats = listOf("m3u8"), preferredLiveStreamFormat = LiveStreamFormatMode.HLS,
-                isActive = false, xtreamFastSyncEnabled = false)
+                isActive = false)
         ).getOrNull() ?: error("V5 fixture provider creation failed")
         check(providers.getProvider(id)?.name == "V5 Dynamic Live validation 20261007")
         if (!setup.exists()) setup.writeText(JSONObject().put("id", id)

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="settings_sync_notice_m3u_insecure_streams">
+    <item quantity="one">Bola ignorovaná %1$d nezabezpečená adresa URL streamu zo zoznamu skladieb.</item>
+    <item quantity="few">Boli ignorované %1$d nezabezpečené adresy URL streamov zo zoznamu skladieb.</item>
+    <item quantity="many">Bolo ignorovaných %1$d nezabezpečenej adresy URL streamov zo zoznamu skladieb.</item>
+    <item quantity="other">Bolo ignorovaných %1$d nezabezpečených adries URL streamov zo zoznamu skladieb.</item>
+  </plurals>
+  <plurals name="settings_sync_notice_m3u_skipped_series_episodes">
+    <item quantity="one">Preskočené epizódy seriálov: %1$d. Pridajte tento účet ako Xtream Codes, aby ste videli seriály.</item>
+    <item quantity="few">Preskočené epizódy seriálov: %1$d. Pridajte tento účet ako Xtream Codes, aby ste videli seriály.</item>
+    <item quantity="many">Preskočené epizódy seriálov: %1$d. Pridajte tento účet ako Xtream Codes, aby ste videli seriály.</item>
+    <item quantity="other">Preskočené epizódy seriálov: %1$d. Pridajte tento účet ako Xtream Codes, aby ste videli seriály.</item>
+  </plurals>
+</resources>

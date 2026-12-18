@@ -39,6 +39,7 @@
     <string name="settings_page_live_filters_description">选择哪些快捷方式显示在频道上方。</string>
     <string name="settings_page_timeshift">直播播放与时移</string>
     <string name="settings_page_timeshift_description">暂停直播电视、选择流格式并管理频道切换。</string>
+    <string name="settings_page_clock">时钟</string>
     <string name="settings_page_clock_description">观看时显示时钟，并选择其位置和样式。</string>
     <string name="settings_page_multiview">多视图</string>
     <string name="settings_page_multiview_description">屏幕排列和提供商连接限制。</string>

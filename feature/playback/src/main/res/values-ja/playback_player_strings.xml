@@ -22,6 +22,7 @@
     <string name="player_action_format">形式</string>
     <string name="player_action_group">グループ</string>
     <string name="player_action_guide">ガイド</string>
+    <string name="player_action_add_to_playlist">プレイリストに追加</string>
     <string name="player_action_mute">ミュート</string>
     <string name="player_action_pip">ピクチャーインピクチャー</string>
     <string name="player_action_playback">再生</string>
@@ -116,6 +117,7 @@
     <string name="player_jump_to_live">ライブに移動</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">最後のチャンネル</string>
+    <string name="player_no_last_channel">前のチャンネルはまだありません</string>
     <string name="player_last_group_hint">最後に閲覧していたライブグループに戻ります。</string>
     <string name="player_last_group_label">最後: %1$s</string>
     <string name="player_live_buffer_depth">バッファー %1$s</string>
@@ -428,4 +430,7 @@
     <string name="player_season_label">シーズン %1$d</string>
     <string name="player_episode_label">エピソード %1$d</string>
     <string name="player_vod_ends_at">%1$s に終了</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s を予約しましたが、Android により開始が数分遅れる場合があります。正確な時刻で実行するには、アラームとリマインダーを許可してください。</string>
+    <string name="player_allow_exact_alarms_action">正確な時刻を許可</string>
+    <string name="player_single_stream_invalid_headers">このストリームのリクエストヘッダーが無効です。</string>
 </resources>

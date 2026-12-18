@@ -50,7 +50,6 @@
     <string name="home_locked_short">נעול</string>
     <string name="home_reorder_channels">סדר מחדש את הערוצים</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d חריצים</string>
-    <string name="live_preview_loading">טוען תצוגה מקדימה...</string>
     <string name="live_preview_no_epg">אין מידע על לוח זמנים</string>
     <string name="live_preview_open_hint">לחץ שוב על OK כדי לפתוח ערוץ זה</string>
     <string name="live_preview_placeholder_subtitle">במצב Pro, לחיצה ראשונה מציגה את הזרם ולחיצה שנייה פותחת הפעלה מלאה.</string>
@@ -239,6 +238,7 @@
     <string name="epg_view_scheduled_only_off">כל הערוצים הטעונים</string>
     <string name="epg_view_scheduled_only_on">מתוזמן בלבד</string>
     <string name="epg_watch_archive">שחקו Catch-up</string>
+    <string name="epg_archive_rejected">צפייה בדיעבד אינה זמינה עוד לתוכנית זו.</string>
     <string name="epg_watch_live">צפו בשידור חי</string>
     <string name="guide_shell_subtitle">מסנני מדריך, צפיפות לוח זמנים ופרטי תוכנית ממוקדים במשטח אחד מרוחק-ראשון.</string>
     <string name="nav_epg">מדריך</string>
@@ -368,9 +368,10 @@
     <string name="live_parental_pin_locked_out">יותר מדי קודי PIN שגויים. נסו שוב בעוד %1$d דק׳.</string>
     <string name="epg_updated_just_now">עודכן הרגע</string>
     <string name="epg_updated_minutes_ago">לפני %1$d דק׳</string>
-    <string name="epg_source_combined_m3u">M3U משולב</string>
+    <string name="epg_source_combined_m3u">מקור משולב</string>
     <string name="epg_source_m3u_playlist">רשימת הפעלה M3U</string>
-    <string name="epg_archive_summary_combined">נתוני המדריך ממוזגים ממקורות ה-EPG של כל רשימת הפעלה חברה.</string>
+    <string name="live_source_playlist">רשימת השמעה</string>
+    <string name="epg_archive_summary_combined">נתוני המדריך ממוזגים ממקורות ה-EPG של כל ספק חבר.</string>
     <string name="epg_archive_summary_xtream">הפעלה חוזרת ב-Xtream תלויה בערוצים עם ארכיון פעיל ובמזהי זרם תקינים להפעלה חוזרת מהספק.</string>
     <string name="epg_archive_summary_m3u_limited">ההפעלה החוזרת ב-M3U מוגבלת: הארכיון תלוי בתבניות הספק, וללא XMLTV כיסוי המדריך חלש יותר.</string>
     <string name="epg_archive_summary_m3u">הפעלה חוזרת ב-M3U תלויה בתבנית ה-catch-up של הספק ובנתוני מדריך תואמים.</string>
@@ -424,4 +425,25 @@
     <string name="live_sports_session_stage">שלב %1$d</string>
     <string name="live_sports_session_group_stage">שלב הבתים</string>
     <string name="live_epg_playlist_source_name">מדריך רשימת ההשמעה %1$d</string>
+    <string name="epg_recording_conflict_notice">ההקלטה מתנגשת עם הקלטה קיימת</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d התאמה</item>
+        <item quantity="two">%d התאמות</item>
+        <item quantity="other">%d התאמות</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d ערוץ</item>
+        <item quantity="two">%d ערוצים</item>
+        <item quantity="other">%d ערוצים</item>
+    </plurals>
+    <string name="live_phone_all_categories">כל הקטגוריות</string>
+    <string name="live_phone_pinned">מוצמד</string>
+    <string name="live_phone_sources_title">מקור</string>
+    <string name="live_phone_multi_view">ריבוי צפיות</string>
+    <string name="live_phone_move_up">העברת %1$s למעלה</string>
+    <string name="live_phone_move_down">העברת %1$s למטה</string>
+    <string name="live_phone_item_options">אפשרויות עבור %1$s</string>
+    <string name="epg_phone_schedule_for_channel">לוח שידורים של %1$s</string>
+    <string name="live_order_editor_hint_phone">הקש על שורה ואז השתמש בחצים כדי להזיז אותה. שמור את הסדר כשתסיים.</string>
+    <string name="live_source_single_stream">שידור יחיד</string>
 </resources>

@@ -47,6 +47,8 @@ class PlayerPreferencesCoordinator @Inject constructor(
     internal val playerFastRetryOnTransientFailures get() = preferencesRepository.playerFastRetryOnTransientFailures
     internal val playerLiveOverlayTimeoutSeconds get() = preferencesRepository.playerLiveOverlayTimeoutSeconds
     internal val playerLiveClockEnabled get() = preferencesRepository.playerLiveClockEnabled
+    internal val playerMovieClockEnabled get() = preferencesRepository.playerMovieClockEnabled
+    internal val playerSeriesClockEnabled get() = preferencesRepository.playerSeriesClockEnabled
     internal val playerLiveClockPosition get() = preferencesRepository.playerLiveClockPosition
     internal val playerLiveClockSize get() = preferencesRepository.playerLiveClockSize
     internal val playerLiveClockFont get() = preferencesRepository.playerLiveClockFont
@@ -78,7 +80,10 @@ class PlayerPreferencesCoordinator @Inject constructor(
     internal val remoteShortcutPreferences get() = preferencesRepository.remoteShortcutPreferences
     internal val vodVariantObservations get() = preferencesRepository.vodVariantObservations
     internal val zapAutoRevert get() = preferencesRepository.zapAutoRevert
-    internal val invertLiveZapDirection get() = preferencesRepository.invertLiveZapDirection
+    internal val phoneRotateOnPlaybackStart get() = preferencesRepository.phoneRotateOnPlaybackStart
+    internal val phonePlayerLevelGestures get() = preferencesRepository.phonePlayerLevelGestures
+    internal val phoneDoubleTapSeekSeconds get() = preferencesRepository.phoneDoubleTapSeekSeconds
+    internal val liveRemoteLayout get() = preferencesRepository.liveRemoteLayout
 
     internal fun getAspectRatioForChannel(channelId: Long) =
         preferencesRepository.getAspectRatioForChannel(channelId)

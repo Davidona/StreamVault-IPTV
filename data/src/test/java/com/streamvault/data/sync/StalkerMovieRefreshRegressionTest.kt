@@ -30,11 +30,11 @@ class StalkerMovieRefreshRegressionTest {
         val executor = StalkerCatalogSectionExecutor(
             movieCategoryHydrationDao = hydrationDao,
             seriesCategoryHydrationDao = mock(),
-            xtreamContentIndexDao = mock(),
             syncCatalogStore = mock(),
             movieDao = movieDao,
             seriesDao = mock(),
             syncMetadataRepository = metadata,
+            markRowsStale = { _, _ -> },
             createProvider = { api },
             updateIndexJob = { _, _, _, _ -> error("Unexpected index queue") },
             emitSectionProgress = { _, _, _, _ -> },

@@ -12,7 +12,10 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.sizeIn
+import com.streamvault.core.ui.layout.currentAppLayout
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -28,6 +31,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.runtime.withFrameNanos
+import com.streamvault.core.ui.design.requestFocusSafely
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -39,7 +47,7 @@ import androidx.tv.material3.Text
 import androidx.compose.foundation.lazy.items
 import com.streamvault.core.ui.design.FocusSpec
 import com.streamvault.core.ui.interaction.TvClickableSurface
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.OnSurface
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.theme.SurfaceElevated
@@ -47,6 +55,7 @@ import com.streamvault.core.ui.theme.SurfaceHighlight
 import com.streamvault.domain.model.ChannelLogoSourcePolicy
 import com.streamvault.domain.model.GuideSourcePolicy
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.model.contentPolicy
 import com.streamvault.feature.settings.R
 
 fun LazyListScope.epgSourcesSection(
@@ -55,6 +64,11 @@ fun LazyListScope.epgSourcesSection(
     firstFocusModifier: Modifier = Modifier,
     targetItemId: String? = null,
     targetFocusModifier: Modifier = Modifier,
+    // False on phones: the QR pairing session (add a guide source from a second device) is a television flow, and
+    // nothing here may start it there.
+    showAddFromPhoneQr: Boolean = true,
+    // Opens the provider form, where Xtream and Stalker turn their TV guide on and off.
+    onEditProvider: (com.streamvault.domain.model.LegacyProvider) -> Unit = {},
 ) {
     val epgSources = uiState.epgSources
     val providers = uiState.providers
@@ -69,7 +83,7 @@ fun LazyListScope.epgSourcesSection(
         Text(
             text = stringResource(R.string.settings_epg_sources_description),
             style = MaterialTheme.typography.bodySmall,
-            color = OnSurfaceDim,
+            color = TextSecondary,
             modifier = Modifier.padding(bottom = 16.dp)
         )
     }
@@ -83,7 +97,7 @@ fun LazyListScope.epgSourcesSection(
         )
     }
 
-    item {
+    if (showAddFromPhoneQr) item {
         val phoneState by viewModel.phoneAddState.collectAsStateWithLifecycle()
         PhoneAddQrPanel(
             url = phoneState.url.takeIf { phoneState.kind == PhoneAddKind.EPG },
@@ -109,7 +123,7 @@ fun LazyListScope.epgSourcesSection(
             Text(
                 text = stringResource(R.string.settings_epg_sources_empty),
                 style = MaterialTheme.typography.bodyMedium,
-                color = OnSurfaceDim,
+                color = TextSecondary,
                 modifier = Modifier.padding(vertical = 16.dp)
             )
         }
@@ -152,7 +166,7 @@ fun LazyListScope.epgSourcesSection(
             Text(
                 text = stringResource(R.string.settings_epg_assignments_description),
                 style = MaterialTheme.typography.bodySmall,
-                color = OnSurfaceDim,
+                color = TextSecondary,
                 modifier = Modifier.padding(bottom = 8.dp)
             )
         }
@@ -180,8 +194,13 @@ fun LazyListScope.epgSourcesSection(
                 ) targetFocusModifier else Modifier,
             )
             if (supportsGuideAndLogoPolicy(provider.type)) {
+                val contentPolicy = provider.contentPolicy()
                 ProviderGuideAndLogoPolicyCard(
                     providerName = provider.name,
+                    // Xtream and Stalker turn the guide off with the provider's TV guide switch, not a source choice.
+                    guideSwitchable = contentPolicy.sectionsSwitchable,
+                    guideOff = contentPolicy.sectionsSwitchable && !contentPolicy.guideEnabled,
+                    onEditProvider = { onEditProvider(provider) },
                     guideSourcePolicy = provider.guideSourcePolicy,
                     channelLogoSourcePolicy = provider.channelLogoSourcePolicy,
                     onGuideSourceSelected = { policy -> viewModel.setGuideSourcePolicy(provider.id, policy) },
@@ -206,7 +225,7 @@ fun LazyListScope.epgSourcesSection(
             Text(
                 text = stringResource(R.string.settings_epg_time_shift_description),
                 style = MaterialTheme.typography.bodySmall,
-                color = OnSurfaceDim,
+                color = TextSecondary,
                 modifier = Modifier.padding(bottom = 8.dp)
             )
         }
@@ -217,6 +236,8 @@ fun LazyListScope.epgSourcesSection(
                 shiftMinutes = shiftMinutes,
                 onAdjust = { delta -> viewModel.adjustEpgTimeShift(provider.id, delta) },
                 onReset = { viewModel.resetEpgTimeShift(provider.id) },
+                timezoneId = uiState.epgTimezoneByProvider[provider.id],
+                onSetTimezone = { input, onResult -> viewModel.setEpgProviderTimezone(provider.id, input, onResult) },
                 modifier = if (
                     targetItemId == "guide.time_shift" && provider.id == providers.first().id
                 ) targetFocusModifier else Modifier,
@@ -228,6 +249,9 @@ fun LazyListScope.epgSourcesSection(
 @Composable
 private fun ProviderGuideAndLogoPolicyCard(
     providerName: String,
+    guideSwitchable: Boolean,
+    guideOff: Boolean,
+    onEditProvider: () -> Unit,
     guideSourcePolicy: GuideSourcePolicy,
     channelLogoSourcePolicy: ChannelLogoSourcePolicy,
     onGuideSourceSelected: (GuideSourcePolicy) -> Unit,
@@ -251,15 +275,30 @@ private fun ProviderGuideAndLogoPolicyCard(
         Text(
             text = stringResource(R.string.settings_epg_provider_controls_description),
             style = MaterialTheme.typography.bodySmall,
-            color = OnSurfaceDim
+            color = TextSecondary
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            GuideSourcePolicy.entries.forEach { policy ->
-                PolicyChip(
-                    text = guideSourceLabel(policy),
-                    selected = guideSourcePolicy == policy,
-                    onClick = { onGuideSourceSelected(policy) }
-                )
+        if (guideOff) {
+            Text(
+                text = stringResource(R.string.settings_epg_guide_off_notice),
+                style = MaterialTheme.typography.bodySmall,
+                color = OnSurface
+            )
+            ClickableSettingsRow(
+                label = stringResource(R.string.settings_epg_guide_off_edit),
+                value = "",
+                onClick = onEditProvider,
+            )
+        } else {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                GuideSourcePolicy.entries
+                    .filter { policy -> !guideSwitchable || policy != GuideSourcePolicy.DISABLED }
+                    .forEach { policy ->
+                        PolicyChip(
+                            text = guideSourceLabel(policy),
+                            selected = guideSourcePolicy == policy,
+                            onClick = { onGuideSourceSelected(policy) }
+                        )
+                    }
             }
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -280,9 +319,10 @@ private fun PolicyChip(
     selected: Boolean,
     onClick: () -> Unit
 ) {
+    val phone = currentAppLayout().isPhone
     TvClickableSurface(
         onClick = onClick,
-        modifier = Modifier,
+        modifier = if (phone) Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp) else Modifier,
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(999.dp)),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = if (selected) Primary.copy(alpha = 0.22f) else SurfaceElevated,
@@ -297,7 +337,12 @@ private fun PolicyChip(
     ) {
         Text(
             text = text,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            modifier = if (phone) {
+                // The surface does not hand its minimum size to its content: 16dp above and below a 16sp line is 48dp.
+                Modifier.padding(horizontal = 12.dp, vertical = 16.dp)
+            } else {
+                Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+            },
             style = MaterialTheme.typography.labelMedium,
             color = OnSurface
         )
@@ -333,9 +378,29 @@ private fun EpgTimeShiftCard(
     shiftMinutes: Int,
     onAdjust: (Int) -> Unit,
     onReset: () -> Unit,
+    timezoneId: String?,
+    onSetTimezone: (String?, (Boolean) -> Unit) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val settingsColors = SettingsDesignTokens.colors(com.streamvault.core.ui.design.AppColors.current)
+    val phone = currentAppLayout().isPhone
+    var editingTimezone by remember(providerName) { mutableStateOf(false) }
+    var timezoneInput by remember(providerName, timezoneId) { mutableStateOf(timezoneId.orEmpty()) }
+    var timezoneInvalid by remember(providerName) { mutableStateOf(false) }
+    val timezoneButtonFocus = remember { FocusRequester() }
+    val timezoneFieldFocus = remember { FocusRequester() }
+    // Focus moves only after the user toggles the editor: into the field on open, back to the
+    // Timezone button on close, so Save/Cancel never leave focus on a removed node (rule 18).
+    var timezoneEditorToggled by remember(providerName) { mutableStateOf(false) }
+    LaunchedEffect(editingTimezone, timezoneEditorToggled) {
+        if (!timezoneEditorToggled) return@LaunchedEffect
+        withFrameNanos { }
+        if (editingTimezone) {
+            timezoneFieldFocus.requestFocusSafely(tag = "EpgTimeShiftCard", target = "Provider timezone field")
+        } else {
+            timezoneButtonFocus.requestFocusSafely(tag = "EpgTimeShiftCard", target = "Provider timezone button")
+        }
+    }
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -353,12 +418,16 @@ private fun EpgTimeShiftCard(
                     text = providerName,
                     style = MaterialTheme.typography.titleSmall,
                     color = settingsColors.primaryText,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
+                    // A long provider name must not push the shift label off a phone's width.
+                    modifier = if (phone) Modifier.weight(1f) else Modifier,
+                    maxLines = if (phone) 2 else Int.MAX_VALUE,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
                 Text(
                     text = formatShiftLabel(shiftMinutes),
                     style = MaterialTheme.typography.titleSmall,
-                    color = if (shiftMinutes == 0) OnSurfaceDim else Primary,
+                    color = if (shiftMinutes == 0) TextSecondary else Primary,
                     fontWeight = FontWeight.SemiBold
                 )
             }
@@ -377,6 +446,85 @@ private fun EpgTimeShiftCard(
                 ShiftAdjustButton("+30m", onClick = { onAdjust(30) })
                 ShiftAdjustButton("+1h", onClick = { onAdjust(60) })
             }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.settings_epg_timezone_value, timezoneId ?: "UTC"),
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = settingsColors.secondaryText,
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
+                ShiftAdjustButton(
+                    stringResource(R.string.settings_epg_timezone_action),
+                    onClick = {
+                        timezoneInput = timezoneId.orEmpty()
+                        timezoneInvalid = false
+                        editingTimezone = !editingTimezone
+                        timezoneEditorToggled = true
+                    },
+                    modifier = Modifier.focusRequester(timezoneButtonFocus)
+                )
+            }
+            if (editingTimezone) {
+                Text(
+                    text = stringResource(R.string.settings_epg_provider_timezone_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = settingsColors.secondaryText
+                )
+                EpgSourceTextField(
+                    value = timezoneInput,
+                    onValueChange = {
+                        timezoneInput = it
+                        timezoneInvalid = false
+                    },
+                    placeholder = stringResource(R.string.settings_epg_provider_timezone_hint),
+                    modifier = Modifier.focusRequester(timezoneFieldFocus)
+                )
+                if (timezoneInvalid) {
+                    // `live` text is under 4.5:1 on this panel in some themes, so the message uses
+                    // textPrimary and the error state is carried by a live-tinted icon (rules 7, 10).
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(SettingsDesignTokens.space8)
+                    ) {
+                        androidx.tv.material3.Icon(
+                            imageVector = androidx.compose.material.icons.Icons.Outlined.ErrorOutline,
+                            contentDescription = null,
+                            tint = settingsColors.error,
+                            modifier = Modifier.size(SettingsDesignTokens.space16)
+                        )
+                        Text(
+                            text = stringResource(R.string.settings_epg_provider_timezone_invalid),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = settingsColors.primaryText,
+                            maxLines = 2,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        )
+                    }
+                }
+                // Inline editor inside a settings card: Save is secondary and Cancel tertiary, so the
+                // card never shows a filled brand button next to the screen's own actions (rules 12, 13).
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ShiftAdjustButton(
+                        stringResource(R.string.settings_epg_timezone_save),
+                        onClick = {
+                            onSetTimezone(timezoneInput) { valid ->
+                                if (valid) editingTimezone = false else timezoneInvalid = true
+                            }
+                        }
+                    )
+                    ShiftAdjustButton(
+                        stringResource(R.string.settings_cancel),
+                        tertiary = true,
+                        onClick = { editingTimezone = false }
+                    )
+                }
+            }
         }
     }
 }
@@ -385,25 +533,29 @@ private fun EpgTimeShiftCard(
 private fun ShiftAdjustButton(
     label: String,
     onClick: () -> Unit,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    tertiary: Boolean = false,
+    modifier: Modifier = Modifier,
 ) {
     val settingsColors = SettingsDesignTokens.colors(com.streamvault.core.ui.design.AppColors.current)
+    val phone = currentAppLayout().isPhone
     TvClickableSurface(
         onClick = onClick,
+        modifier = if (phone) modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp) else modifier,
         enabled = enabled,
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(8.dp)),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = settingsColors.searchSurface,
+            // Secondary: filled surfaceElevated. Tertiary: text only until focused.
+            containerColor = if (tertiary) Color.Transparent else settingsColors.searchSurface,
             contentColor = settingsColors.primaryText,
             focusedContainerColor = settingsColors.focusedSurface,
             focusedContentColor = settingsColors.primaryText,
             disabledContainerColor = settingsColors.groupSurface,
             disabledContentColor = settingsColors.disabledText,
         ),
+        // No stroke at rest (AGENTS.md rule 14); the focus ring is the only stroke.
         border = ClickableSurfaceDefaults.border(
-            border = Border(
-                border = androidx.compose.foundation.BorderStroke(1.dp, settingsColors.divider)
-            ),
+            border = Border.None,
             focusedBorder = Border(
                 border = androidx.compose.foundation.BorderStroke(SettingsDesignTokens.focusStroke, settingsColors.focusOutline)
             ),
@@ -411,9 +563,16 @@ private fun ShiftAdjustButton(
     ) {
         Text(
             text = label,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            modifier = if (phone) {
+                // The surface does not hand its minimum size to its content: 16dp above and below a 16sp line is 48dp.
+                Modifier.padding(horizontal = 12.dp, vertical = 16.dp)
+            } else {
+                Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+            },
             style = MaterialTheme.typography.labelMedium,
-            color = if (enabled) settingsColors.primaryText else settingsColors.disabledText
+            color = if (enabled) settingsColors.primaryText else settingsColors.disabledText,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
         )
     }
 }

@@ -89,6 +89,32 @@ class LiveWatchUsageRepositoryImplTest {
         assertThat(store.data.first()[key]).isEqualTo(future)
     }
 
+    @Test fun `damaged usage json is repaired and recording continues`() = runTest {
+        val store = PreferenceDataStoreFactory.create(scope = backgroundScope) { File(folder.root, "damaged.preferences_pb") }
+        val key = stringPreferencesKey("provider:7")
+        store.edit { it[key] = "not json at all" }
+        val repository = LiveWatchUsageRepositoryImpl(store, incognito) { today * dayMs + 30_000 }
+        assertThat(repository.observe(7).first()).isEmpty()
+        repository.record(delta(1))
+        assertThat(repository.observe(7).first()["stream:101"]?.watchedMs).isEqualTo(10_000)
+        repository.record(delta(2, 5_000))
+        assertThat(repository.observe(7).first()["stream:101"]?.watchedMs).isEqualTo(15_000)
+    }
+
+    @Test fun `invalid channel rows are dropped while valid rows survive`() = runTest {
+        val store = PreferenceDataStoreFactory.create(scope = backgroundScope) { File(folder.root, "partial.preferences_pb") }
+        val key = stringPreferencesKey("provider:7")
+        val valid = "{\"lastAt\":1,\"contentIds\":[1],\"logicalKeys\":[],\"days\":{\"$today\":4000},\"sessions\":{\"s\":1}}"
+        val invalidDays = "{\"lastAt\":1,\"contentIds\":[2],\"days\":{\"$today\":-5},\"sessions\":{}}"
+        store.edit { it[key] = "{\"version\":1,\"channels\":{\"101\":$valid,\"102\":$invalidDays}}" }
+        val repository = LiveWatchUsageRepositoryImpl(store, incognito) { today * dayMs + 30_000 }
+        assertThat(repository.observe(7).first().keys).containsExactly("stream:101")
+        repository.record(delta(1, 1_000, row = target.copy(streamId = 103, contentId = 3)))
+        val observed = repository.observe(7).first()
+        assertThat(observed.keys).containsExactly("stream:101", "stream:103")
+        assertThat(observed["stream:101"]?.watchedMs).isEqualTo(4_000)
+    }
+
     @Test fun `only explicit history clearing changes the browsing reset version`() = runTest {
         val store = PreferenceDataStoreFactory.create(scope = backgroundScope) { File(folder.root, "resets.preferences_pb") }
         val repository = LiveWatchUsageRepositoryImpl(store, incognito) { today * dayMs + 30_000 }

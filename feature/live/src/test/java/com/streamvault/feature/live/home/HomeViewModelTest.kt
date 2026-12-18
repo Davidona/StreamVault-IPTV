@@ -34,6 +34,7 @@ import com.streamvault.player.PlaybackState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.*
@@ -75,6 +76,18 @@ class HomeViewModelTest {
     private lateinit var viewModel: HomeViewModel
 
     private val testDispatcher = StandardTestDispatcher()
+    private var useVirtualClock = false
+    private val EPG_T0 = 1_700_000_000_000L
+    private val minute = 60_000L
+
+    private fun settle() {
+        if (useVirtualClock) {
+            testDispatcher.scheduler.advanceTimeBy(1_000L)
+            testDispatcher.scheduler.runCurrent()
+        } else {
+            testDispatcher.scheduler.advanceUntilIdle()
+        }
+    }
 
     @Before
     fun setup() {
@@ -168,7 +181,12 @@ class HomeViewModelTest {
             pluginManager = pluginManager,
             playerEngineProvider = playerEngineProvider,
             liveWatchUsageRepository = usage
-        ).also(createdViewModels::add)
+        ).also {
+            it.computeDispatcher = testDispatcher
+            it.epgRolloverEnabled = useVirtualClock
+            if (useVirtualClock) it.clock = { EPG_T0 + testDispatcher.scheduler.currentTime }
+            createdViewModels.add(it)
+        }
 
     private fun clearViewModel(viewModel: HomeViewModel) {
         val clearMethod = ViewModel::class.java.declaredMethods.firstOrNull {
@@ -176,6 +194,27 @@ class HomeViewModelTest {
         } ?: error("Unable to find ViewModel clear method")
         clearMethod.isAccessible = true
         clearMethod.invoke(viewModel)
+    }
+
+    @Test
+    fun `live source options survive emitting before providers are loaded`() = runTest {
+        val options = listOf(
+            com.streamvault.domain.model.ActiveLiveSourceOption(
+                source = ActiveLiveSource.ProviderSource(5L),
+                title = "Xtream",
+                providerType = com.streamvault.domain.model.ProviderType.XTREAM_CODES
+            ),
+            com.streamvault.domain.model.ActiveLiveSourceOption(
+                source = ActiveLiveSource.CombinedM3uSource(9L),
+                title = "Combined"
+            )
+        )
+        // Options emit while providers never load (empty list): they must not be dropped.
+        whenever(combinedM3uRepository.getActiveLiveSourceOptions()).thenReturn(flowOf(options))
+        viewModel = createViewModel()
+        runCurrent()
+
+        assertThat(viewModel.uiState.value.liveSourceOptions).isEqualTo(options)
     }
 
     @Test
@@ -507,7 +546,10 @@ class HomeViewModelTest {
         assertThat(state.isLoading).isFalse()
     }
 
-    private suspend fun prepareProviderReorder(count: Int = 500): Pair<Category, List<Channel>> {
+    private suspend fun prepareProviderReorder(
+        count: Int = 500,
+        beforeSettle: (HomeViewModel) -> Unit = {}
+    ): Pair<Category, List<Channel>> {
         val provider = Provider(id = 71L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://test", createdAt = 123)
         val category = Category(id = 12L, name = "Sports", count = count)
         val channels = (1..count).map { Channel(id = it.toLong(), providerId = provider.id, streamId = it.toLong(), name = "Channel $it") }
@@ -520,7 +562,8 @@ class HomeViewModelTest {
         }
         whenever(channelRepository.getChannelsByCategory(provider.id, category.id)).thenReturn(flowOf(channels))
         viewModel = createViewModel()
-        testDispatcher.scheduler.advanceUntilIdle()
+        beforeSettle(viewModel)
+        settle()
         return category to channels
     }
 
@@ -862,10 +905,10 @@ class HomeViewModelTest {
         whenever(liveChannelOrderRepository.observe(any())).thenReturn(order)
         val (_, channels) = prepareProviderReorder(2000)
         assertThat(viewModel.uiState.value.filteredChannels).hasSize(200)
-        assertThat(viewModel.uiState.value.filteredChannels.first().id).isEqualTo(999L)
+        assertThat(viewModel.uiState.value.filteredChannels.first().id).isEqualTo(2000L)
         defaultMode.value = com.streamvault.domain.model.LiveChannelOrderMode.TITLE_ASC
         advanceUntilIdle()
-        assertThat(viewModel.uiState.value.filteredChannels.take(2).map { it.id }).containsExactly(1L, 10L).inOrder()
+        assertThat(viewModel.uiState.value.filteredChannels.take(2).map { it.id }).containsExactly(1L, 2L).inOrder()
         order.value = com.streamvault.domain.model.LiveChannelOrder(com.streamvault.domain.model.LiveChannelOrderMode.PROVIDER)
         advanceUntilIdle()
         assertThat(viewModel.uiState.value.filteredChannels).isEqualTo(channels.take(200))
@@ -985,6 +1028,137 @@ class HomeViewModelTest {
 
         viewModel.consumeInitialChannelFocusRequest()
 
+        assertThat(viewModel.uiState.value.shouldAutoFocusFirstChannelOnEntry).isFalse()
+    }
+
+    @Test
+    fun `sync state does not end channel loading before the default category delivers its channels`() = runTest {
+        val provider = Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test")
+        val sportsCategory = Category(id = 12L, name = "Sports", type = ContentType.LIVE)
+        val channel = Channel(id = 1L, name = "Sports One", providerId = provider.id, streamUrl = "http://stream")
+        val pages = MutableStateFlow<ChannelPage?>(null)
+        val syncState = MutableStateFlow<SyncState>(SyncState.Idle)
+
+        whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(provider))
+        whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(listOf(sportsCategory)))
+        whenever(preferencesRepository.defaultCategoryId).thenReturn(flowOf(sportsCategory.id))
+        whenever(channelRepository.getChannelsByCategoryPage(eq(provider.id), eq(sportsCategory.id), any()))
+            .thenReturn(pages.filterNotNull())
+        whenever(syncManager.syncStateForProvider(provider.id)).thenReturn(syncState)
+
+        viewModel = createViewModel()
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.selectedCategory?.id).isEqualTo(sportsCategory.id)
+
+        // A sync state arrives while the channel list is still on its way.
+        syncState.value = SyncState.Syncing()
+        advanceUntilIdle()
+        syncState.value = SyncState.Idle
+        advanceUntilIdle()
+
+        // Still loading: "loaded and empty" here made the screen drop the first channel request.
+        assertThat(viewModel.uiState.value.isLoading).isTrue()
+        assertThat(viewModel.uiState.value.hasChannels).isFalse()
+        assertThat(viewModel.uiState.value.shouldAutoFocusFirstChannelOnEntry).isTrue()
+
+        pages.value = ChannelPage(listOf(channel), 1)
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.isLoading).isFalse()
+        assertThat(viewModel.uiState.value.hasChannels).isTrue()
+        assertThat(viewModel.uiState.value.filteredChannels.map { it.id }).containsExactly(channel.id)
+    }
+
+    @Test
+    fun `sync state ends channel loading once the category delivered an empty list`() = runTest {
+        val provider = Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test")
+        val sportsCategory = Category(id = 12L, name = "Sports", type = ContentType.LIVE)
+        val syncState = MutableStateFlow<SyncState>(SyncState.Syncing())
+
+        whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(provider))
+        whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(listOf(sportsCategory)))
+        whenever(preferencesRepository.defaultCategoryId).thenReturn(flowOf(sportsCategory.id))
+        whenever(channelRepository.getChannelsByCategoryPage(eq(provider.id), eq(sportsCategory.id), any()))
+            .thenReturn(flowOf(ChannelPage(emptyList(), 0)))
+        whenever(syncManager.syncStateForProvider(provider.id)).thenReturn(syncState)
+
+        viewModel = createViewModel()
+        advanceUntilIdle()
+        // Empty while syncing: keep the loading state, channels may still be imported.
+        assertThat(viewModel.uiState.value.isLoading).isTrue()
+
+        syncState.value = SyncState.Idle
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.isLoading).isFalse()
+        assertThat(viewModel.uiState.value.hasChannels).isFalse()
+    }
+
+    @Test
+    fun `loading state for a sync change keeps a pending channel load loading`() {
+        fun resolve(isLoading: Boolean, hasChannels: Boolean, isSyncing: Boolean, pending: Boolean, selected: Boolean = true) =
+            resolveLoadingForSyncState(
+                isLoading = isLoading,
+                hasChannels = hasChannels,
+                hasSelectedCategory = selected,
+                isSyncing = isSyncing,
+                channelLoadPending = pending
+            )
+
+        assertThat(resolve(isLoading = true, hasChannels = false, isSyncing = false, pending = true)).isTrue()
+        assertThat(resolve(isLoading = false, hasChannels = false, isSyncing = false, pending = true)).isFalse()
+        // Unchanged rules.
+        assertThat(resolve(isLoading = true, hasChannels = true, isSyncing = true, pending = false)).isFalse()
+        assertThat(resolve(isLoading = false, hasChannels = false, isSyncing = true, pending = false)).isTrue()
+        assertThat(resolve(isLoading = true, hasChannels = false, isSyncing = false, pending = false)).isFalse()
+        assertThat(resolve(isLoading = true, hasChannels = false, isSyncing = true, pending = false, selected = false)).isTrue()
+        assertThat(resolve(isLoading = false, hasChannels = false, isSyncing = true, pending = false, selected = false)).isFalse()
+    }
+
+    @Test
+    fun `category from navigation that arrives after the default category drops the first channel request`() = runTest {
+        val provider = Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test")
+        val sportsCategory = Category(id = 12L, name = "Sports", type = ContentType.LIVE)
+        val newsCategory = Category(id = 13L, name = "News", type = ContentType.LIVE)
+
+        whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(provider))
+        whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(listOf(sportsCategory, newsCategory)))
+        whenever(preferencesRepository.defaultCategoryId).thenReturn(flowOf(sportsCategory.id))
+        whenever(channelRepository.getChannelsByCategoryPage(eq(provider.id), any(), any())).thenReturn(flowOf(ChannelPage(emptyList(), 0)))
+
+        viewModel = createViewModel()
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.selectedCategory?.id).isEqualTo(sportsCategory.id)
+        assertThat(viewModel.uiState.value.shouldAutoFocusFirstChannelOnEntry).isTrue()
+
+        viewModel.setPreferredInitialCategory(newsCategory.id)
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.selectedCategory?.id).isEqualTo(newsCategory.id)
+        assertThat(viewModel.uiState.value.shouldAutoFocusFirstChannelOnEntry).isFalse()
+    }
+
+    @Test
+    fun `category from navigation that is known before the categories load never requests the first channel`() = runTest {
+        val provider = Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test")
+        val sportsCategory = Category(id = 12L, name = "Sports", type = ContentType.LIVE)
+        val newsCategory = Category(id = 13L, name = "News", type = ContentType.LIVE)
+        val categories = MutableStateFlow<List<Category>>(emptyList())
+
+        whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(provider))
+        whenever(channelRepository.getCategories(provider.id)).thenReturn(categories)
+        whenever(preferencesRepository.showRecentChannelsCategory).thenReturn(flowOf(false))
+        whenever(preferencesRepository.showAllChannelsCategory).thenReturn(flowOf(false))
+        whenever(preferencesRepository.defaultCategoryId).thenReturn(flowOf(sportsCategory.id))
+        whenever(channelRepository.getChannelsByCategoryPage(eq(provider.id), any(), any())).thenReturn(flowOf(ChannelPage(emptyList(), 0)))
+
+        viewModel = createViewModel()
+        advanceUntilIdle()
+        viewModel.setPreferredInitialCategory(newsCategory.id)
+        categories.value = listOf(sportsCategory, newsCategory)
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.selectedCategory?.id).isEqualTo(newsCategory.id)
         assertThat(viewModel.uiState.value.shouldAutoFocusFirstChannelOnEntry).isFalse()
     }
 
@@ -1176,7 +1350,7 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun `hidden numbering mode keeps displayed channel numbers non-negative`() = runTest {
+    fun `hidden numbering mode hides the number but keeps the real one`() = runTest {
         val provider = Provider(
             id = 31L,
             name = "Provider",
@@ -1205,7 +1379,9 @@ class HomeViewModelTest {
         viewModel.selectCategory(category)
         advanceUntilIdle()
 
-        assertThat(viewModel.uiState.value.filteredChannels.map(Channel::number)).containsExactly(0)
+        val shown = viewModel.uiState.value.filteredChannels.single()
+        assertThat(shown.number).isEqualTo(23)
+        assertThat(shown.displayNumber).isNull()
     }
 
     @Test
@@ -1377,5 +1553,114 @@ class HomeViewModelTest {
         val collected = viewModel.hiddenChannelsLiveTv.value
         assertThat(collected.map(Channel::id)).containsExactly(2L, 3L).inOrder()
         assertThat(collected.map(Channel::name)).containsExactly("Alpha", "Zulu").inOrder()
+    }
+
+    // The EPG rollover loop never goes idle on a virtual clock, so stop it before runTest drains.
+    private fun virtualEpgTest(body: suspend TestScope.() -> Unit) = runTest {
+        useVirtualClock = true
+        try {
+            body()
+        } finally {
+            createdViewModels.forEach(::clearViewModel)
+        }
+    }
+
+    private fun program(key: String, start: Long, end: Long, title: String) =
+        com.streamvault.domain.model.Program(channelId = key, title = title, startTime = start, endTime = end)
+
+    private fun stubEpg() = runBlocking {
+        whenever(epgRepository.getResolvedProgramsForChannels(any(), any(), any(), any())).thenReturn(
+            mapOf(
+                "1" to listOf(
+                    program("1", EPG_T0 - 30 * minute, EPG_T0 + 10 * minute, "A"),
+                    program("1", EPG_T0 + 10 * minute, EPG_T0 + 40 * minute, "B")
+                ),
+                // One ended before now, one starts later: neither is on now.
+                "2" to listOf(
+                    program("2", EPG_T0 - 50 * minute, EPG_T0 - 10 * minute, "Old"),
+                    program("2", EPG_T0 + 30 * minute, EPG_T0 + 60 * minute, "Later")
+                )
+            )
+        )
+    }
+
+    private fun programOf(id: Long) =
+        viewModel.uiState.value.filteredChannels.first { it.id == id }.currentProgram?.title
+
+    @Test fun `now playing never falls back to a programme that is not on now`() = virtualEpgTest {
+        stubEpg()
+        prepareProviderReorder(20)
+        assertThat(programOf(1L)).isEqualTo("A")
+        assertThat(programOf(2L)).isNull()
+    }
+
+    @Test fun `current programme rolls over when it ends without a refetch`() = virtualEpgTest {
+        stubEpg()
+        prepareProviderReorder(20)
+        assertThat(programOf(1L)).isEqualTo("A")
+        testDispatcher.scheduler.advanceTimeBy(11 * minute)
+        testDispatcher.scheduler.runCurrent()
+        assertThat(programOf(1L)).isEqualTo("B")
+        // Channel 2's "Later" programme starts at +30m.
+        testDispatcher.scheduler.advanceTimeBy(20 * minute)
+        testDispatcher.scheduler.runCurrent()
+        assertThat(programOf(1L)).isEqualTo("B")
+        assertThat(programOf(2L)).isEqualTo("Later")
+        verify(epgRepository, times(1)).getResolvedProgramsForChannels(any(), any(), any(), any())
+    }
+
+    @Test fun `an EPG result does not trigger a second fetch`() = virtualEpgTest {
+        stubEpg()
+        prepareProviderReorder(20)
+        assertThat(programOf(1L)).isEqualTo("A")
+        verify(epgRepository, times(1)).getResolvedProgramsForChannels(any(), any(), any(), any())
+    }
+
+    @Test fun `toggling a favourite does not refetch EPG`() = virtualEpgTest {
+        stubEpg()
+        val favorites = MutableStateFlow<List<Favorite>>(emptyList())
+        whenever(favoriteRepository.getFavorites(any<Long>(), eq(ContentType.LIVE))).thenReturn(favorites)
+        prepareProviderReorder(20)
+        verify(epgRepository, times(1)).getResolvedProgramsForChannels(any(), any(), any(), any())
+        favorites.value = listOf(Favorite(providerId = 71L, contentId = 1L, contentType = ContentType.LIVE))
+        settle()
+        assertThat(viewModel.uiState.value.filteredChannels.first { it.id == 1L }.isFavorite).isTrue()
+        assertThat(programOf(1L)).isEqualTo("A")
+        verify(epgRepository, times(1)).getResolvedProgramsForChannels(any(), any(), any(), any())
+    }
+
+    @Test fun `now playing loop pauses while the screen is stopped and resumes on start`() = virtualEpgTest {
+        stubEpg()
+        prepareProviderReorder(20)
+        assertThat(programOf(1L)).isEqualTo("A")
+        viewModel.setEpgScreenActive(false)
+        testDispatcher.scheduler.advanceTimeBy(2 * 60 * minute)
+        testDispatcher.scheduler.runCurrent()
+        // Neither the rollover nor the hourly refetch ran while hidden.
+        verify(epgRepository, times(1)).getResolvedProgramsForChannels(any(), any(), any(), any())
+        viewModel.setEpgScreenActive(true)
+        testDispatcher.scheduler.runCurrent()
+        verify(epgRepository, times(2)).getResolvedProgramsForChannels(any(), any(), any(), any())
+    }
+
+    @Test fun `custom order sorts once while paging and searching`() = runTest {
+        whenever(liveChannelOrderRepository.observe(any())).thenReturn(flowOf(
+            com.streamvault.domain.model.LiveChannelOrder(com.streamvault.domain.model.LiveChannelOrderMode.MANUAL,
+                listOf("stream:500"), revision = 1)))
+        var sorts = 0
+        prepareProviderReorder(525) { vm ->
+            vm.channelSorter = { snapshot, channels -> sorts++; snapshot.apply(channels) }
+        }
+        assertThat(viewModel.uiState.value.filteredChannels).hasSize(200)
+        assertThat(sorts).isEqualTo(1)
+        viewModel.loadMoreChannels()
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.filteredChannels).hasSize(400)
+        viewModel.updateChannelSearchQuery("Channel 52")
+        advanceUntilIdle()
+        viewModel.updateChannelSearchQuery("Channel 5")
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.filteredChannels).isNotEmpty()
+        assertThat(sorts).isEqualTo(1)
     }
 }

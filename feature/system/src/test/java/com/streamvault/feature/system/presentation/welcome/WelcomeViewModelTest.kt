@@ -13,10 +13,14 @@ import com.streamvault.feature.system.api.WelcomeDevProviderConfig
 import com.streamvault.feature.system.api.WelcomeSyncProgress
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -65,6 +69,34 @@ class WelcomeViewModelTest {
     }
 
     @Test
+    fun loadingIsFlaggedSlowOnlyWhenProvidersStayUnknownPastTheThreshold() = runTest {
+        val repository = mock<ProviderRepository>()
+        // A database held by a background refresh: the provider list never emits.
+        whenever(repository.getProviders()).thenReturn(flow { awaitCancellation() })
+
+        val viewModel = createViewModel(repository, mock())
+
+        advanceTimeBy(WelcomeViewModel.SLOW_LOADING_THRESHOLD_MS - 1)
+        runCurrent()
+        assertThat(viewModel.hasProviders.value).isNull()
+        assertThat(viewModel.isLoadingSlow.value).isFalse()
+
+        advanceTimeBy(2)
+        runCurrent()
+        assertThat(viewModel.isLoadingSlow.value).isTrue()
+    }
+
+    @Test
+    fun loadingIsNeverFlaggedSlowWhenProvidersArriveInTime() = runTest {
+        val viewModel = createViewModel(emptyProviderRepository(), mock())
+
+        advanceUntilIdle()
+
+        assertThat(viewModel.hasProviders.value).isFalse()
+        assertThat(viewModel.isLoadingSlow.value).isFalse()
+    }
+
+    @Test
     fun existingProviderPreventsDevelopmentSeeding() = runTest {
         val repository = mock<ProviderRepository>()
         whenever(repository.getProviders()).thenReturn(
@@ -103,7 +135,6 @@ class WelcomeViewModelTest {
                 username = "user",
                 password = "pass",
                 name = "Seeded Xtream",
-                xtreamFastSyncEnabled = true,
             )
         )
         verifyBlocking(validateAndAddProvider, never()) { addM3u(any(), anyOrNull()) }

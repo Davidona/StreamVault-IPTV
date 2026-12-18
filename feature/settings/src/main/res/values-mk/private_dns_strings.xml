@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_dns_title">Безбеден DNS</string>
+    <string name="private_dns_description">Користи шифриран DNS сервер само за StreamVault</string>
+    <string name="private_dns_help">StreamVault стандардно го користи DNS на вашиот уред, вклучително и поставката Приватен DNS на Android. Подолу изберете безбеден DNS сервер што ќе се користи само за StreamVault, на пример на телевизори што го кријат Приватниот DNS.</string>
+    <string name="private_dns_device_status">Приватен DNS на уредот</string>
+    <string name="private_dns_device_off">Исклучено</string>
+    <string name="private_dns_device_automatic">Автоматски</string>
+    <string name="private_dns_device_unknown">Овој уред не пријавува</string>
+    <string name="private_dns_option_device">DNS на уредот (стандардно)</string>
+    <string name="private_dns_option_device_summary">Го користи DNS поставен на вашиот уред</string>
+    <string name="private_dns_option_preset_summary">Шифрирано со DNS over HTTPS</string>
+    <string name="private_dns_option_custom_doh">Прилагоден DNS over HTTPS</string>
+    <string name="private_dns_option_custom_dot">Прилагоден DNS over TLS</string>
+    <string name="private_dns_not_set">Не е поставено</string>
+    <string name="private_dns_selected_value">Избрано · %1$s</string>
+    <string name="private_dns_strict">Блокирај ги врските ако безбедниот DNS не успее</string>
+    <string name="private_dns_strict_summary">Кога е исклучено, StreamVault го користи DNS на вашиот уред додека безбедниот DNS сервер е недостапен.</string>
+    <string name="private_dns_strict_unavailable">Прво изберете безбеден DNS сервер.</string>
+    <string name="private_dns_test">Тестирај DNS сервер</string>
+    <string name="private_dns_test_idle">Проверува дали избраниот DNS сервер одговара</string>
+    <string name="private_dns_test_running">Се тестира…</string>
+    <string name="private_dns_test_working">Работи · %1$d ms</string>
+    <string name="private_dns_test_unreachable">DNS серверот не е достапен</string>
+    <string name="private_dns_test_invalid">Адресата на серверот е неважечка</string>
+    <string name="private_dns_save_failed">Поставката за DNS не можеше да се зачува. Обидете се повторно.</string>
+    <string name="private_dns_doh_dialog_subtitle">Внесете ја целата https:// адреса на DNS серверот, на пример https://dns.nextdns.io/abc123</string>
+    <string name="private_dns_dot_dialog_subtitle">Внесете го името на хостот на DNS серверот, исто како во поставката Приватен DNS на Android, на пример dns.adguard-dns.com</string>
+    <string name="private_dns_address_label">Адреса на серверот</string>
+    <string name="private_dns_use_device_hostname">Користи го серверот на уредот: %1$s</string>
+    <string name="private_dns_invalid_doh">Внесете адреса што започнува со https://</string>
+    <string name="private_dns_invalid_dot">Внесете име на хост, како dns.example.com</string>
+</resources>

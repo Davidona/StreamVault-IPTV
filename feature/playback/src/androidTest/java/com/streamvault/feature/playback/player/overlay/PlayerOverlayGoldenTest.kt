@@ -187,9 +187,10 @@ class PlayerOverlayGoldenTest {
 
         composeRule.onNodeWithContentDescription("More").performClick()
 
-        // One node in the programme info, one in the More sheet header; a joined string would be one.
-        composeRule.onAllNodesWithText(channelName).assertCountEquals(2)
-        composeRule.onAllNodesWithText("4").assertCountEquals(2)
+        // The panel behind the open sheet drops out of semantics, so only the sheet header is left: one node per
+        // part. A joined "4 News" string would match neither exact lookup.
+        composeRule.onAllNodesWithText(channelName).assertCountEquals(1)
+        composeRule.onAllNodesWithText("4").assertCountEquals(1)
     }
 
     @Test

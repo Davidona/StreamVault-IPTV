@@ -1,0 +1,107 @@
+package com.streamvault.feature.playback.cast
+
+import com.google.common.truth.Truth.assertThat
+import com.streamvault.feature.playback.api.CastMediaRequest
+import com.streamvault.feature.playback.api.CastRewriteRequiredReason
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runTest
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class CastSupportTest {
+
+    @Test
+    fun `new cast load cancels the previous one so it cannot finish later`() = runTest {
+        val holder = CastLoadJobHolder()
+        val scope = TestScope(StandardTestDispatcher(testScheduler))
+        val gate = CompletableDeferred<Unit>()
+        val finished = mutableListOf<String>()
+        val first = holder.launch(scope) { gate.await(); finished += "first" }
+        scope.testScheduler.runCurrent()
+        val second = holder.launch(scope) { finished += "second" }
+        gate.complete(Unit)
+        scope.testScheduler.advanceUntilIdle()
+
+        assertThat(first.isCancelled).isTrue()
+        assertThat(second.isCompleted).isTrue()
+        assertThat(finished).containsExactly("second")
+    }
+
+    @Test
+    fun `cancel stops the running load`() = runTest {
+        val holder = CastLoadJobHolder()
+        val scope = TestScope(StandardTestDispatcher(testScheduler))
+        val job = holder.launch(scope) { CompletableDeferred<Unit>().await() }
+        scope.testScheduler.runCurrent()
+        holder.cancel()
+        assertThat(job.isCancelled).isTrue()
+    }
+
+    @Test
+    fun `progress tracker keeps latest VOD position and consumes it once`() {
+        val tracker = CastRemoteProgressTracker()
+        tracker.onMediaLoaded(isLive = false)
+        tracker.onProgress(5_000L)
+        tracker.onProgress(42_000L)
+        assertThat(tracker.consume()).isEqualTo(42_000L)
+        assertThat(tracker.consume()).isNull()
+    }
+
+    @Test
+    fun `progress tracker ignores live content and unloaded state`() {
+        val tracker = CastRemoteProgressTracker()
+        tracker.onProgress(9_000L)
+        assertThat(tracker.consume()).isNull()
+        tracker.onMediaLoaded(isLive = true)
+        tracker.onProgress(9_000L)
+        assertThat(tracker.consume()).isNull()
+    }
+
+    @Test
+    fun `loading new media drops the previous position`() {
+        val tracker = CastRemoteProgressTracker()
+        tracker.onMediaLoaded(isLive = false)
+        tracker.onProgress(30_000L)
+        tracker.onMediaLoaded(isLive = false)
+        assertThat(tracker.consume()).isNull()
+    }
+
+    @Test
+    fun `raw MPEG-TS without an HLS rewrite is unsupported`() {
+        val request = tsRequest("https://example.test/live/1.ts")
+        assertThat(resolveCastRequest(request, request.url)).isNull()
+        assertThat(resolveCastRequest(request, "https://proxy.test/stream/1.ts")).isNull()
+    }
+
+    @Test
+    fun `MPEG-TS rewritten to HLS is castable as HLS`() {
+        val request = tsRequest("https://example.test/live/1.ts")
+        val resolved = resolveCastRequest(request, "https://proxy.test/hls/1.m3u8?token=a")
+        assertThat(resolved?.url).isEqualTo("https://proxy.test/hls/1.m3u8?token=a")
+        assertThat(resolved?.mimeType).isEqualTo(CastMediaRequestFactory.MIME_HLS)
+    }
+
+    @Test
+    fun `non transport-stream requests keep existing rewrite rules`() {
+        val hls = CastMediaRequest(
+            url = "https://example.test/a.m3u8",
+            title = "t",
+            mimeType = CastMediaRequestFactory.MIME_HLS
+        )
+        assertThat(resolveCastRequest(hls, hls.url)?.url).isEqualTo(hls.url)
+        val needsRewrite = hls.copy(rewriteRequiredReason = CastRewriteRequiredReason.CUSTOM_HEADERS)
+        assertThat(resolveCastRequest(needsRewrite, needsRewrite.url)).isNull()
+        assertThat(resolveCastRequest(needsRewrite, "https://proxy.test/a.m3u8")?.url)
+            .isEqualTo("https://proxy.test/a.m3u8")
+    }
+
+    private fun tsRequest(url: String) = CastMediaRequest(
+        url = url,
+        title = "Live",
+        mimeType = CastMediaRequestFactory.MIME_MPEG_TS,
+        isLive = true
+    )
+}

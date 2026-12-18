@@ -50,7 +50,6 @@
     <string name="home_locked_short">잠김</string>
     <string name="home_reorder_channels">채널 순서 변경</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d 슬롯</string>
-    <string name="live_preview_loading">미리보기 불러오는 중…</string>
     <string name="live_preview_no_epg">일정 정보 없음</string>
     <string name="live_preview_open_hint">확인을 다시 누르면 이 채널을 엽니다</string>
     <string name="live_preview_placeholder_subtitle">Pro 모드에서는 첫 클릭으로 스트림을 미리 보고, 두 번째 클릭으로 전체 재생을 엽니다.</string>
@@ -239,6 +238,7 @@
     <string name="epg_view_scheduled_only_off">불러온 모든 채널</string>
     <string name="epg_view_scheduled_only_on">편성된 항목만</string>
     <string name="epg_watch_archive">다시보기 재생</string>
+    <string name="epg_archive_rejected">이 프로그램은 더 이상 다시보기를 이용할 수 없습니다.</string>
     <string name="epg_watch_live">라이브 시청</string>
     <string name="guide_shell_subtitle">가이드 필터, 일정 밀도, 집중된 프로그램 정보를 리모컨 중심 화면에서 한 번에.</string>
     <string name="nav_epg">가이드</string>
@@ -368,9 +368,10 @@
     <string name="live_parental_pin_locked_out">잘못된 PIN을 너무 많이 입력했습니다. %1$d분 후에 다시 시도하세요.</string>
     <string name="epg_updated_just_now">방금 업데이트됨</string>
     <string name="epg_updated_minutes_ago">%1$d분 전</string>
-    <string name="epg_source_combined_m3u">통합 M3U</string>
+    <string name="epg_source_combined_m3u">통합 소스</string>
     <string name="epg_source_m3u_playlist">M3U 재생목록</string>
-    <string name="epg_archive_summary_combined">가이드 데이터는 각 구성원 재생목록의 자체 EPG 소스에서 병합됩니다.</string>
+    <string name="live_source_playlist">재생목록</string>
+    <string name="epg_archive_summary_combined">가이드 데이터는 각 구성원 공급자의 자체 EPG 소스에서 병합됩니다.</string>
     <string name="epg_archive_summary_xtream">Xtream 다시보기는 아카이브가 활성화된 채널과 제공자의 유효한 다시보기 스트림 ID에 따라 달라집니다.</string>
     <string name="epg_archive_summary_m3u_limited">M3U 다시보기는 제한적입니다. 아카이브는 제공자 템플릿에 따라 달라지며 XMLTV가 없으면 가이드 범위가 좁아집니다.</string>
     <string name="epg_archive_summary_m3u">M3U 다시보기는 제공자의 캐치업 템플릿과 일치하는 가이드 데이터에 따라 달라집니다.</string>
@@ -424,4 +425,23 @@
     <string name="live_sports_session_stage">%1$d스테이지</string>
     <string name="live_sports_session_group_stage">조별 리그</string>
     <string name="live_epg_playlist_source_name">재생목록 가이드 %1$d</string>
+    <string name="epg_recording_conflict_notice">이 녹화는 기존 녹화와 충돌합니다</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d개 결과</item>
+        <item quantity="other">%d개 결과</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d개 채널</item>
+        <item quantity="other">%d개 채널</item>
+    </plurals>
+    <string name="live_phone_all_categories">모든 카테고리</string>
+    <string name="live_phone_pinned">고정됨</string>
+    <string name="live_phone_sources_title">소스</string>
+    <string name="live_phone_multi_view">멀티뷰</string>
+    <string name="live_phone_move_up">%1$s 위로 이동</string>
+    <string name="live_phone_move_down">%1$s 아래로 이동</string>
+    <string name="live_phone_item_options">%1$s 옵션</string>
+    <string name="epg_phone_schedule_for_channel">%1$s 편성표</string>
+    <string name="live_order_editor_hint_phone">행을 탭한 다음 화살표로 이동하세요. 완료되면 순서를 저장하세요.</string>
+    <string name="live_source_single_stream">단일 스트림</string>
 </resources>

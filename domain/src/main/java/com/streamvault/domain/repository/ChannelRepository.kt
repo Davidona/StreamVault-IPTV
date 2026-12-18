@@ -45,6 +45,12 @@ interface ChannelRepository {
     fun searchChannelsByCategory(providerId: Long, categoryId: Long, query: String): Flow<List<Channel>>
     fun searchChannelsByCategoryPaged(providerId: Long, categoryId: Long, query: String, limit: Int): Flow<ChannelPage>
     fun getCategories(providerId: Long): Flow<List<Category>>
+
+    /**
+     * Ids of the provider's live channels that are adult or individually protected. Emits again
+     * when that set may have changed, so TV surfaces can republish after a lock edit.
+     */
+    fun observeProtectedChannelIds(providerId: Long): Flow<Set<Long>> = kotlinx.coroutines.flow.flowOf(emptySet())
     suspend fun getCategoriesSnapshot(providerId: Long): List<Category>
     fun searchChannels(providerId: Long, query: String): Flow<List<Channel>>
     suspend fun getChannel(channelId: Long): Channel?

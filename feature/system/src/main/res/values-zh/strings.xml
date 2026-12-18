@@ -79,4 +79,9 @@
     <string name="plugins_deactivating">正在停用 %1$s...</string>
     <string name="plugins_review_settings">请检查突出显示的插件设置</string>
     <string name="plugins_operation_running">插件操作仍在运行</string>
+    <string name="downloads_section_movies">电影</string>
+    <string name="downloads_section_other_episodes">其他剧集</string>
+  <string name="welcome_phone_title">高端 IPTV，随时随地</string>
+  <string name="welcome_phone_subtitle">观看您自己的服务提供商的直播频道、电影和剧集。添加服务提供商即可开始。</string>
+  <string name="welcome_loading_subtitle_slow">正在刷新您的资料库，准备就绪后将立即打开。</string>
 </resources>

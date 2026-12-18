@@ -1,5 +1,6 @@
 package com.streamvault.feature.playback.ui.components.dialogs
 
+import com.streamvault.core.ui.design.AppColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -38,6 +38,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -117,9 +118,8 @@ fun ProgramHistoryDialog(
                         )
                     }
                 } else {
-                    val unfocusedBorderColor = Color.White.copy(alpha = 0.12f)
                     val focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant
-                    LazyColumn(
+                    FocusSafeLazyColumn(
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
@@ -140,19 +140,15 @@ fun ProgramHistoryDialog(
                                             Modifier.focusRequester(focusRequester)
                                         else Modifier
                                     )
-                                    .border(
-                                        width = if (isFocused) 2.dp else 1.dp,
-                                        color = if (isFocused) {
-                                            Color.White
-                                        } else {
-                                            unfocusedBorderColor
-                                        },
-                                        shape = RoundedCornerShape(8.dp)
+                                    // Rule 14: no stroke at rest; the filled container tells the row apart.
+                                    .then(
+                                        if (isFocused) Modifier.border(2.dp, Color.White, RoundedCornerShape(8.dp))
+                                        else Modifier
                                     ),
                                 shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(8.dp)),
                                 scale = ClickableSurfaceDefaults.scale(focusedScale = 1.0f),
                                 colors = ClickableSurfaceDefaults.colors(
-                                    containerColor = Color.Transparent,
+                                    containerColor = AppColors.ControlContainer,
                                     focusedContainerColor = focusedContainerColor
                                 )
                             ) {
@@ -182,7 +178,7 @@ fun ProgramHistoryDialog(
                                     if (program.hasArchive) {
                                         Text(
                                             text = stringResource(R.string.player_archive_badge),
-                                            color = MaterialTheme.colorScheme.primary,
+                                            color = AppColors.BrandStrong,
                                             style = MaterialTheme.typography.labelMedium,
                                             modifier = Modifier.padding(start = 8.dp)
                                         )

@@ -20,7 +20,7 @@ import org.junit.Test
 class PlayerEpisodeContentResolverTest {
     private val seriesRepository = mock<SeriesRepository>()
     private val resolver = PlayerContentResolver(mock<ChannelRepository>(), mock<MovieRepository>(),
-        seriesRepository, mock<PlayerPlaybackResolver>())
+        seriesRepository, mock<PlayerPlaybackResolver>(), mock())
 
     @Test
     fun rawLookupDoesNotHydrate() = runTest {

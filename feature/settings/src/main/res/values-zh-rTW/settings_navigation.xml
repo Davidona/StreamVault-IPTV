@@ -39,6 +39,7 @@
     <string name="settings_page_live_filters_description">選擇哪些捷徑顯示在頻道上方。</string>
     <string name="settings_page_timeshift">直播播放與時移</string>
     <string name="settings_page_timeshift_description">暫停直播電視、選擇串流格式，並管理頻道切換。</string>
+    <string name="settings_page_clock">時鐘</string>
     <string name="settings_page_clock_description">觀看時顯示時鐘，並選擇其位置與樣式。</string>
     <string name="settings_page_multiview">多重畫面</string>
     <string name="settings_page_multiview_description">畫面排列與供應商連線限制。</string>

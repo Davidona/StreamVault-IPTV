@@ -15,6 +15,32 @@ import org.junit.Test
 class ImportBackupTest {
 
     @Test
+    fun blank_source_reports_typed_issue() = runTest {
+        val useCase = ImportBackup(FakeImportBackupManager())
+
+        val inspect = useCase.inspect(InspectBackupCommand(uriString = ""))
+        val confirm = useCase.confirm(ImportBackupCommand(uriString = ""))
+
+        assertThat((inspect as InspectBackupResult.Error).issue)
+            .isEqualTo(com.streamvault.domain.manager.BackupImportIssue.SOURCE_UNAVAILABLE)
+        assertThat((confirm as ImportBackupResult.Error).issue)
+            .isEqualTo(com.streamvault.domain.manager.BackupImportIssue.SOURCE_UNAVAILABLE)
+    }
+
+    @Test
+    fun manager_error_issue_is_taken_from_the_exception() = runTest {
+        val exception = com.streamvault.domain.manager.BackupImportException(
+            com.streamvault.domain.manager.BackupImportIssue.UNSUPPORTED_VERSION
+        )
+        val manager = FakeImportBackupManager(inspectResult = Result.error("Unsupported backup version", exception))
+
+        val result = ImportBackup(manager).inspect(InspectBackupCommand(uriString = "content://backup.json"))
+
+        assertThat((result as InspectBackupResult.Error).issue)
+            .isEqualTo(com.streamvault.domain.manager.BackupImportIssue.UNSUPPORTED_VERSION)
+    }
+
+    @Test
     fun returns_preview_with_default_plan() = runTest {
         val manager = FakeImportBackupManager(
             inspectResult = Result.success(

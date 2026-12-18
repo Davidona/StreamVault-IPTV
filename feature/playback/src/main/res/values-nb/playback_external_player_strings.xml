@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_external_player_not_found_internal">Fant ingen ekstern avspiller. Spiller av i den innebygde avspilleren.</string>
+    <string name="player_external_player_failed_internal">Kunne ikke åpne den eksterne avspilleren. Spiller av i den innebygde avspilleren.</string>
+    <string name="player_external_player_not_found">Fant ingen ekstern avspiller.</string>
+    <string name="player_external_player_failed">Kunne ikke åpne den eksterne avspilleren.</string>
+</resources>

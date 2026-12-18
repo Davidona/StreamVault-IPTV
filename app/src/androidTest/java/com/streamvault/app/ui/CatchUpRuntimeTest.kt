@@ -146,7 +146,7 @@ class CatchUpRuntimeTest {
             providers.addProvider(LegacyProvider(name = "V2 Archive validation 20261003", type = ProviderType.XTREAM_CODES,
                 serverUrl = "http://10.0.2.2:18772", username = "validation", password = "validation",
                 maxConnections = 5, allowedOutputFormats = listOf("m3u8"), preferredLiveStreamFormat = LiveStreamFormatMode.HLS,
-                isActive = false, xtreamFastSyncEnabled = false)).getOrNull() ?: error("Fixture creation failed")
+                isActive = false)).getOrNull() ?: error("Fixture creation failed")
         check(providers.getProvider(id)?.name == "V2 Archive validation 20261003")
         if (!setup.exists()) setup.writeText(JSONObject().put("id", id).put("active", active).put("last", last).toString())
         check(providers.refreshProviderData(id, force = true).isSuccess)

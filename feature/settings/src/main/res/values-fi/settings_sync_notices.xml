@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="settings_sync_notice_m3u_insecure_streams">
+    <item quantity="one">%1$d suojaamaton soittolistan lähetysosoite ohitettiin.</item>
+    <item quantity="other">%1$d suojaamatonta soittolistan lähetysosoitetta ohitettiin.</item>
+  </plurals>
+  <plurals name="settings_sync_notice_m3u_skipped_series_episodes">
+    <item quantity="one">Ohitetut sarjojen jaksot: %1$d. Lisää tämä tili Xtream Codes -tilinä nähdäksesi sarjat.</item>
+    <item quantity="other">Ohitetut sarjojen jaksot: %1$d. Lisää tämä tili Xtream Codes -tilinä nähdäksesi sarjat.</item>
+  </plurals>
+</resources>

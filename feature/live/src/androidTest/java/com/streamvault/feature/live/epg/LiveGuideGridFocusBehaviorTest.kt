@@ -47,7 +47,8 @@ class LiveGuideGridFocusBehaviorTest {
         composeRule.setContent {
             StreamVaultTheme {
                 grid(channels.value, initialId = 65L, hasMore = channels.value.size < 70,
-                    onFocus = { focusedId = it }, onMore = { channels.value = allChannels })
+                    onFocus = { focusedId = it },
+                    onWindow = { channels.value = allChannels; true })
             }
         }
         composeRule.waitUntil(5_000) { focusedId == 65L }
@@ -81,28 +82,28 @@ class LiveGuideGridFocusBehaviorTest {
             StreamVaultTheme {
                 grid(channels.value, initialId = 125L, hasMore = loadedCount.value < 180,
                     loadedCount = loadedCount.value, loading = loading.value, onFocus = { focusedId = it },
-                    onMore = {
+                    onWindow = {
                         requests++
                         loading.value = true
                         scope.launch {
                             delay(60)
-                            loadedCount.value += 60
-                            if (loadedCount.value == 180) {
-                                channels.value += Channel(id = 125L, name = "Channel 125")
-                            }
+                            loadedCount.value = 180
+                            channels.value += Channel(id = 125L, name = "Channel 125")
                             loading.value = false
                         }
+                        true
                     })
             }
         }
         composeRule.waitUntil(5_000) { focusedId == 125L }
-        composeRule.runOnIdle { assertEquals(2, requests) }
+        composeRule.runOnIdle { assertEquals(1, requests) }
     }
 
     @androidx.compose.runtime.Composable
     private fun grid(
         channels: List<Channel>, initialId: Long?, hasMore: Boolean,
         onFocus: (Long) -> Unit, onMore: () -> Unit = {},
+        onWindow: (Long) -> Boolean = { false },
         loadedCount: Int = channels.size, loading: Boolean = false
     ) {
         LiveGuideGrid(
@@ -114,7 +115,8 @@ class LiveGuideGridFocusBehaviorTest {
             onChannelClick = {}, onProgramClick = { _, _ -> },
             onChannelFocused = { channel, _, _ -> onFocus(channel.id) },
             onProgramFocused = { channel, _, _ -> onFocus(channel.id) },
-            onRequestMoreChannels = onMore
+            onRequestMoreChannels = onMore,
+            onRequestChannelWindow = onWindow
         )
     }
 }

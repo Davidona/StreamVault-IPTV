@@ -21,4 +21,19 @@
     <string name="player_conn_sched_keep">Tiếp tục xem %1$s</string>
     <string name="player_conn_sched_countdown">Chuyển sau %1$d giây</string>
     <string name="player_conn_other_channel">kênh khác</string>
+    <string name="player_auto_revert_blocked_recording">Không thể quay lại kênh trước vì một bản ghi đang sử dụng kết nối của bạn.</string>
+    <string name="player_stream_resolution_failed">Không thể lấy luồng phát được cho mục này. Hãy thử lại.</string>
+    <string name="player_portal_playback_path_unsupported">Cổng này yêu cầu một đường dẫn phát khác với lệnh mặc định.</string>
+    <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
+    <string name="player_episode_code_format">S%1$dE%2$d</string>
+    <string name="player_phone_brightness_percent">Độ sáng %1$d%%</string>
+    <string name="player_phone_volume_percent">Âm lượng %1$d%%</string>
+    <string name="player_phone_unlock">Mở khóa điều khiển</string>
+    <string name="player_phone_next_channel">Kênh tiếp theo</string>
+    <string name="player_phone_previous_channel">Kênh trước</string>
+    <string name="player_phone_back">Quay lại</string>
+    <string name="player_phone_lock">Khóa điều khiển</string>
+    <string name="player_phone_rotate">Xoay màn hình</string>
+    <string name="player_phone_fullscreen">Toàn màn hình</string>
+    <string name="player_phone_channels">Kênh</string>
 </resources>

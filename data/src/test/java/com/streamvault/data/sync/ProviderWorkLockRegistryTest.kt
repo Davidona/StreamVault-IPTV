@@ -159,4 +159,67 @@ class ProviderWorkLockRegistryTest {
         providerWork.await()
         assertThat(providerEntered.isCompleted).isTrue()
     }
+
+    @Test
+    fun `provider work requested during maintenance waits then proceeds and maintenance does not hold the mutex`() = runTest {
+        val registry = ProviderWorkLockRegistry()
+        val maintenanceEntered = CompletableDeferred<Unit>()
+        val releaseMaintenance = CompletableDeferred<Unit>()
+        val providerEntered = CompletableDeferred<Unit>()
+
+        val maintenance = async {
+            registry.runWhenNoWorkActive {
+                maintenanceEntered.complete(Unit)
+                releaseMaintenance.await()
+                true
+            }
+        }
+        maintenanceEntered.await()
+        val providerWork = async { registry.withProviderLock(7L) { providerEntered.complete(Unit) } }
+        runCurrent()
+
+        assertThat(providerEntered.isCompleted).isFalse()
+        assertThat(registry.isProviderWorkWaitingForMaintenance()).isTrue()
+        // Other registry operations are not blocked by the long-running maintenance block.
+        registry.forgetProvider(99L)
+
+        releaseMaintenance.complete(Unit)
+        maintenance.await()
+        providerWork.await()
+        assertThat(providerEntered.isCompleted).isTrue()
+        assertThat(registry.isProviderWorkWaitingForMaintenance()).isFalse()
+    }
+
+    @Test
+    fun `cancelled maintenance clears the flag so provider work proceeds`() = runTest {
+        val registry = ProviderWorkLockRegistry()
+        val maintenanceEntered = CompletableDeferred<Unit>()
+        val maintenance = async {
+            registry.runWhenNoWorkActive {
+                maintenanceEntered.complete(Unit)
+                CompletableDeferred<Unit>().await()
+                true
+            }
+        }
+        maintenanceEntered.await()
+        maintenance.cancel()
+        runCurrent()
+
+        var ran = false
+        registry.withProviderLock(7L) { ran = true }
+        assertThat(ran).isTrue()
+        assertThat(registry.runWhenNoWorkActive { true }).isTrue()
+    }
+
+    @Test
+    fun `second maintenance run is rejected while one is running`() = runTest {
+        val registry = ProviderWorkLockRegistry()
+        val entered = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val first = async { registry.runWhenNoWorkActive { entered.complete(Unit); release.await(); true } }
+        entered.await()
+        assertThat(registry.runWhenNoWorkActive { true }).isFalse()
+        release.complete(Unit)
+        first.await()
+    }
 }

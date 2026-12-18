@@ -22,6 +22,7 @@
     <string name="player_action_format">Format</string>
     <string name="player_action_group">Gruppe</string>
     <string name="player_action_guide">Leitfaden</string>
+    <string name="player_action_add_to_playlist">Zu Playlist hinzufügen</string>
     <string name="player_action_mute">Stumm</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Wiedergabe</string>
@@ -116,6 +117,7 @@
     <string name="player_jump_to_live">Zu Live springen</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Letzter Kanal</string>
+    <string name="player_no_last_channel">Noch kein vorheriger Kanal</string>
     <string name="player_last_group_hint">Zurück zur letzten Live-Gruppe, die Sie durchsucht haben.</string>
     <string name="player_last_group_label">Zuletzt: %1$s</string>
     <string name="player_live_buffer_depth">Puffer %1$s</string>
@@ -155,7 +157,7 @@
     <string name="player_recording_scheduled_badge">Geplant</string>
     <string name="player_resolution_auto_label">Automatisch: %1$s</string>
     <string name="player_restart">Neustart</string>
-    <string name="player_resume">Lebenslauf</string>
+    <string name="player_resume">Fortsetzen</string>
     <string name="player_resume_desc">Möchten Sie %1$s an der zuletzt gesehenen Stelle fortsetzen?</string>
     <string name="player_resume_start_over">Beginnen Sie von vorne</string>
     <string name="player_resume_title">Setzen Sie die Wiedergabe fort</string>
@@ -409,4 +411,7 @@
     <string name="player_season_label">Staffel %1$d</string>
     <string name="player_episode_label">Episode %1$d</string>
     <string name="player_vod_ends_at">Endet um %1$s</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s ist geplant, aber Android startet die Aufnahme möglicherweise einige Minuten zu spät. Erlaube Alarme und Erinnerungen für exakte Zeitplanung.</string>
+    <string name="player_allow_exact_alarms_action">Exakte Zeitplanung erlauben</string>
+    <string name="player_single_stream_invalid_headers">Die Anfrage-Header für diesen Stream sind ungültig.</string>
 </resources>

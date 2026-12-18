@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="navigation_menu">תפריט ניווט</string>
+    <string name="navigation_more">עוד</string>
     <string name="season_number_label">עונה %1$d</string>
     <string name="episode_number_label">פרק %1$d</string>
+    <string name="pin_entry_backspace">מחיקת הספרה האחרונה</string>
+    <string name="search_input_clear">ניקוי החיפוש</string>
 </resources>

@@ -21,7 +21,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.feature.settings.R
 
 @Composable
@@ -166,7 +166,7 @@ internal fun OpenSubtitlesAccountSettings(
                 Text(
                     text = account.username,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = OnSurfaceDim,
+                    color = TextSecondary,
                 )
             },
             footer = {

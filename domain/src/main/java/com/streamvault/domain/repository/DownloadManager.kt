@@ -44,6 +44,19 @@ interface DownloadManager {
         Result.error("Foreground-service timeout handling is not supported by this download manager.")
 
     /**
+     * Pauses every running transfer because the host that keeps the process eligible to run (UIDT
+     * job or foreground service) was stopped, so transfers must not continue without a host.
+     * Partial output is kept and the downloads stay resumable. While the host is lost no queued
+     * download starts, until [recoverInterruptedDownloads], [resumeDownload] or [enqueueDownload].
+     *
+     * @param resumeWhenHostReturns true when the host will be rescheduled and the paused
+     * downloads should be re-queued for it; false when the user stopped the host and the
+     * downloads stay paused until the user resumes them.
+     * @return the number of transfers that were paused.
+     */
+    suspend fun pauseActiveForHostLoss(resumeWhenHostReturns: Boolean): Result<Int> = Result.success(0)
+
+    /**
      * Cancel a download by [id].
      */
     suspend fun cancelDownload(id: String): Result<Unit>

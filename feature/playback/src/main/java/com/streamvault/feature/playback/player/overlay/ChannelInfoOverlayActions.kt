@@ -32,16 +32,23 @@ internal data class ChannelInfoActionInputs(
     val qualityOptionCount: Int,
     val audioVideoSyncEnabled: Boolean,
     val isCastConnected: Boolean,
+    val pictureInPictureAvailable: Boolean,
+    val castAvailable: Boolean,
     val lastVisitedCategoryName: String?,
     val recordingStatus: RecordingStatus?,
     val canRestartProgram: Boolean,
-    val canBrowseArchive: Boolean
+    val canBrowseArchive: Boolean,
+    /** A pasted-URL, play-only session: no provider, guide, recording, catch-up or channel list behind it. */
+    val isSingleStream: Boolean = false,
+    /** A save handler is available, so a single stream can offer "Add to playlist". */
+    val canSaveSingleStream: Boolean = false
 ) {
-    val hasCatchUpOptions: Boolean get() = canRestartProgram || canBrowseArchive
+    val hasCatchUpOptions: Boolean get() = !isSingleStream && (canRestartProgram || canBrowseArchive)
 }
 
 internal enum class ChannelInfoRowAction {
     PLAY_PAUSE,
+    ADD_TO_PLAYLIST,
     SUBTITLES,
     AUDIO,
     GUIDE,
@@ -82,12 +89,15 @@ internal enum class ChannelInfoCatchUpItem {
 
 internal fun channelInfoRowActions(inputs: ChannelInfoActionInputs): List<ChannelInfoRowAction> = buildList {
     add(ChannelInfoRowAction.PLAY_PAUSE)
+    if (inputs.isSingleStream && inputs.canSaveSingleStream) add(ChannelInfoRowAction.ADD_TO_PLAYLIST)
     if (inputs.subtitleTrackCount > 0 || inputs.liveTranslationAvailable || inputs.localSubtitleLoadingAvailable) {
         add(ChannelInfoRowAction.SUBTITLES)
     }
     if (inputs.audioTrackCount > 0) add(ChannelInfoRowAction.AUDIO)
-    add(ChannelInfoRowAction.GUIDE)
-    add(ChannelInfoRowAction.RECORD)
+    if (!inputs.isSingleStream) {
+        add(ChannelInfoRowAction.GUIDE)
+        add(ChannelInfoRowAction.RECORD)
+    }
     if (inputs.hasCatchUpOptions) add(ChannelInfoRowAction.CATCH_UP)
     add(ChannelInfoRowAction.MORE)
 }
@@ -99,10 +109,10 @@ internal fun channelInfoMoreItems(inputs: ChannelInfoActionInputs): List<Channel
     add(ChannelInfoMoreItem.ASPECT_RATIO)
     add(ChannelInfoMoreItem.MUTE)
     if (inputs.audioVideoSyncEnabled && !inputs.isCastConnected) add(ChannelInfoMoreItem.AV_SYNC)
-    add(ChannelInfoMoreItem.MULTIVIEW)
-    add(ChannelInfoMoreItem.PICTURE_IN_PICTURE)
-    add(ChannelInfoMoreItem.CAST)
-    if (!inputs.lastVisitedCategoryName.isNullOrBlank()) add(ChannelInfoMoreItem.LAST_GROUP)
+    if (!inputs.isSingleStream) add(ChannelInfoMoreItem.MULTIVIEW)
+    if (inputs.pictureInPictureAvailable) add(ChannelInfoMoreItem.PICTURE_IN_PICTURE)
+    if (inputs.castAvailable) add(ChannelInfoMoreItem.CAST)
+    if (!inputs.isSingleStream && !inputs.lastVisitedCategoryName.isNullOrBlank()) add(ChannelInfoMoreItem.LAST_GROUP)
     add(ChannelInfoMoreItem.STATS)
 }
 

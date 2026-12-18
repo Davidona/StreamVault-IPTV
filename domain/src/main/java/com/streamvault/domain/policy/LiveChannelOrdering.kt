@@ -9,7 +9,7 @@ import com.streamvault.domain.model.LiveChannelOrderMode
 import com.streamvault.domain.model.LiveChannelOrderScope
 import com.streamvault.domain.model.CombinedM3uProfile
 import com.streamvault.domain.model.CombinedCategoryIdentity
-import java.util.Locale
+import com.streamvault.domain.util.sortedByTitle
 import java.security.MessageDigest
 
 /** Source fingerprint contains no plaintext account details and survives local row-ID remapping. */
@@ -103,8 +103,8 @@ fun orderLiveChannels(channels: List<Channel>, order: LiveChannelOrder, defaultM
                 keySelector(it.value).mapNotNull(ranks::get).minOrNull() ?: Int.MAX_VALUE
             }.thenBy { it.index }).map { it.value }
         }
-        LiveChannelOrderMode.TITLE_ASC -> channels.sortedBy { it.name.lowercase(Locale.ROOT) }
-        LiveChannelOrderMode.TITLE_DESC -> channels.sortedByDescending { it.name.lowercase(Locale.ROOT) }
+        LiveChannelOrderMode.TITLE_ASC -> channels.sortedByTitle { it.name }
+        LiveChannelOrderMode.TITLE_DESC -> channels.sortedByTitle(descending = true) { it.name }
         LiveChannelOrderMode.RECENTLY_WATCHED -> rankLiveUsage(channels, usage, keySelector)
             .sortedWith(compareByDescending<ChannelWatchRank> { it.lastAt }.thenBy { it.index }).map { it.channel }
         LiveChannelOrderMode.MOST_WATCHED -> rankLiveUsage(channels, usage, keySelector)

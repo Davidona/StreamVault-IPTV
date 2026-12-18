@@ -30,7 +30,8 @@ class JellyfinStreamUrlTest {
                 Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("OK")
                     .body(body.toResponseBody("application/json".toMediaType())).build()
             }.build(),
-            gson = Gson()
+            gson = Gson(),
+            installIds = JellyfinInstallIdProvider { "test-install" }
         )
     }
 

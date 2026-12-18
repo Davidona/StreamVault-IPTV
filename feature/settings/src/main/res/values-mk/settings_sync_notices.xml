@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="settings_sync_notice_m3u_insecure_streams">
+    <item quantity="one">Игнориран е %1$d небезбеден URL на стрим од плејлистата.</item>
+    <item quantity="other">Игнорирани се %1$d небезбедни URL-адреси на стримови од плејлистата.</item>
+  </plurals>
+  <plurals name="settings_sync_notice_m3u_skipped_series_episodes">
+    <item quantity="one">Прескокнати епизоди од серии: %1$d. Додајте ја оваа сметка како Xtream Codes за да ги видите сериите.</item>
+    <item quantity="other">Прескокнати епизоди од серии: %1$d. Додајте ја оваа сметка како Xtream Codes за да ги видите сериите.</item>
+  </plurals>
+</resources>

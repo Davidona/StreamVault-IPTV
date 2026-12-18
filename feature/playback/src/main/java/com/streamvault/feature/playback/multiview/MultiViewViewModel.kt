@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.streamvault.player.di.AuxiliaryPlayerEngine
 import com.streamvault.domain.playback.associateByAnyRawId
 import com.streamvault.domain.manager.ParentalControlManager
+import com.streamvault.domain.model.ActiveLiveSource
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.LiveWatchSample
@@ -16,6 +17,7 @@ import com.streamvault.domain.model.liveWatchTargetOrNull
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.repository.ChannelRepository
+import com.streamvault.domain.repository.CombinedM3uRepository
 import com.streamvault.domain.repository.FavoriteRepository
 import com.streamvault.domain.repository.PlaybackHistoryRepository
 import com.streamvault.domain.repository.ProviderRepository
@@ -51,8 +53,10 @@ class MultiViewViewModel @Inject constructor(
     private val favoriteRepository: FavoriteRepository,
     private val playbackHistoryRepository: PlaybackHistoryRepository,
     private val providerRepository: ProviderRepository,
+    private val combinedM3uRepository: CombinedM3uRepository,
     private val parentalControlManager: ParentalControlManager,
-    private val unlockParentalCategory: UnlockParentalCategory
+    private val unlockParentalCategory: UnlockParentalCategory,
+    private val hardwareDecoderCapacity: HardwareDecoderCapacity
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MultiViewUiState())
@@ -62,6 +66,8 @@ class MultiViewViewModel @Inject constructor(
     private var telemetryJob: kotlinx.coroutines.Job? = null
     private var pinnedAudioSlotIndex: Int? = null
     private val detectedTier: DevicePerformanceTier by lazy { detectDeviceTier() }
+    /** Concurrent hardware decoders the device supports; computed once. */
+    private val decoderSlotCap: Int by lazy { hardwareDecoderCapacity.maxConcurrentDecoders() }
     private val powerManager: PowerManager? by lazy { context.getSystemService(Context.POWER_SERVICE) as? PowerManager }
     private var thermalStatus: MultiViewThermalStatus = readThermalStatus()
     private var thermalListener: PowerManager.OnThermalStatusChangedListener? = null
@@ -110,22 +116,14 @@ class MultiViewViewModel @Inject constructor(
                     ?.let { saved -> MultiViewPerformanceMode.entries.firstOrNull { it.name == saved } }
                     ?: MultiViewPerformanceMode.AUTO
                 val policy = resolvePolicy(mode, detectedTier)
-                val modeChanged = lastPerformanceMode != null && lastPerformanceMode != mode
-                lastPerformanceMode = mode
-                runtimeActiveSlotLimit = if (modeChanged &&
-                    thermalStatus != MultiViewThermalStatus.SEVERE &&
-                    thermalStatus != MultiViewThermalStatus.CRITICAL
-                ) {
-                    policy.maxActiveSlots
-                } else {
-                    runtimeActiveSlotLimit.coerceAtLeast(1).coerceAtMost(policy.maxActiveSlots)
-                }
+                // A mode already applied synchronously by setPerformanceMode() is not "changed"
+                // here, so the tiles are restarted once, not twice.
+                val modeChanged = applyPerformanceModeLocally(mode, policy)
                 _uiState.value = _uiState.value.copy(
                     centerTwoSlotLayout = presets.third,
                     presets = presetList.mapIndexed { index, ids ->
                         MultiViewPresetUiModel(
                             index = index,
-                            label = context.getString(R.string.multiview_preset_label, index + 1),
                             isPopulated = ids.isNotEmpty(),
                             channelCount = ids.size
                         )
@@ -144,6 +142,7 @@ class MultiViewViewModel @Inject constructor(
                         )
                     )
                 )
+                if (modeChanged) restartPlaybackIfActive()
             }
         }
 
@@ -562,8 +561,35 @@ class MultiViewViewModel @Inject constructor(
     fun setPerformanceMode(mode: MultiViewPerformanceMode) {
         viewModelScope.launch {
             preferencesRepository.setMultiViewPerformanceMode(mode.name)
-            restartPlaybackIfActive()
+            // Apply the new policy now so the restart below does not run with the old one; the
+            // preference collector then sees no change and does not restart a second time.
+            val policy = resolvePolicy(mode, detectedTier)
+            if (applyPerformanceModeLocally(mode, policy)) {
+                _uiState.value = _uiState.value.copy(
+                    performancePolicy = policy,
+                    telemetry = _uiState.value.telemetry.copy(activeSlotLimit = runtimeActiveSlotLimit)
+                )
+                restartPlaybackIfActive()
+            }
         }
+    }
+
+    /** Records [mode] and recomputes the runtime slot limit. Returns true when the mode changed. */
+    private fun applyPerformanceModeLocally(
+        mode: MultiViewPerformanceMode,
+        policy: MultiViewPerformancePolicyUiModel
+    ): Boolean {
+        val modeChanged = lastPerformanceMode != null && lastPerformanceMode != mode
+        lastPerformanceMode = mode
+        runtimeActiveSlotLimit = if (modeChanged &&
+            thermalStatus != MultiViewThermalStatus.SEVERE &&
+            thermalStatus != MultiViewThermalStatus.CRITICAL
+        ) {
+            policy.maxActiveSlots
+        } else {
+            runtimeActiveSlotLimit.coerceAtLeast(1).coerceAtMost(policy.maxActiveSlots)
+        }
+        return modeChanged
     }
 
     fun loadPreset(presetIndex: Int) {
@@ -731,34 +757,56 @@ class MultiViewViewModel @Inject constructor(
 
     private fun observeReplacementCandidates() {
         viewModelScope.launch {
-            preferencesRepository.lastActiveProviderId.collectLatest { providerId ->
-                if (providerId == null || providerId <= 0L) {
-                    currentProviderId = null
-                    _uiState.value = _uiState.value.copy(replacementCandidates = emptyList())
-                    return@collectLatest
-                }
-                currentProviderId = providerId
-                combine(
-                    favoriteRepository.getFavorites(providerId, com.streamvault.domain.model.ContentType.LIVE),
-                    playbackHistoryRepository.getRecentlyWatchedByProvider(providerId, limit = 12)
-                ) { favorites, history ->
-                    val favoriteIds = favorites.map { it.contentId }
-                    val historyIds = history.map { it.contentId }
-                    (favoriteIds + historyIds)
-                        .distinct()
-                        .take(16)
-                }.collect { candidateIds ->
-                    if (candidateIds.isEmpty()) {
+            // currentProviderId stays the last active provider (picker categories and parental
+            // unlock clearing are per provider); only the candidate pool widens for combined sources.
+            combine(
+                preferencesRepository.lastActiveProviderId,
+                combinedM3uRepository.getActiveLiveSource()
+            ) { providerId, source -> providerId to source }
+                .collectLatest { (providerId, source) ->
+                    val activeProviderId = providerId?.takeIf { it > 0L }
+                    currentProviderId = activeProviderId
+                    val combinedProviderIds = (source as? ActiveLiveSource.CombinedM3uSource)?.let { combined ->
+                        combinedM3uRepository.getProfile(combined.profileId)
+                            ?.members
+                            .orEmpty()
+                            .filter { it.enabled }
+                            .map { it.providerId }
+                            .distinct()
+                    }.orEmpty()
+                    val candidateProviderIds = combinedProviderIds.ifEmpty { listOfNotNull(activeProviderId) }
+                    if (candidateProviderIds.isEmpty()) {
                         _uiState.value = _uiState.value.copy(replacementCandidates = emptyList())
+                        return@collectLatest
+                    }
+                    val favoritesFlow = if (combinedProviderIds.isEmpty()) {
+                        favoriteRepository.getFavorites(candidateProviderIds.first(), com.streamvault.domain.model.ContentType.LIVE)
                     } else {
-                        val channels = channelRepository.getChannelsByIds(candidateIds).first()
-                        val currentSlotIds = multiViewManager.slots.value.mapNotNull { it?.id }.toSet()
-                        _uiState.value = _uiState.value.copy(
-                            replacementCandidates = channels.filterNot { it.id in currentSlotIds }
-                        )
+                        favoriteRepository.getFavorites(candidateProviderIds, com.streamvault.domain.model.ContentType.LIVE)
+                    }
+                    val historyFlow = if (combinedProviderIds.isEmpty()) {
+                        playbackHistoryRepository.getRecentlyWatchedByProvider(candidateProviderIds.first(), limit = 12)
+                    } else {
+                        playbackHistoryRepository.getRecentlyWatchedByProviders(candidateProviderIds.toSet(), limit = 12)
+                    }
+                    combine(favoritesFlow, historyFlow) { favorites, history ->
+                        val favoriteIds = favorites.map { it.contentId }
+                        val historyIds = history.map { it.contentId }
+                        (favoriteIds + historyIds)
+                            .distinct()
+                            .take(16)
+                    }.collect { candidateIds ->
+                        if (candidateIds.isEmpty()) {
+                            _uiState.value = _uiState.value.copy(replacementCandidates = emptyList())
+                        } else {
+                            val channels = channelRepository.getChannelsByIds(candidateIds).first()
+                            val currentSlotIds = multiViewManager.slots.value.mapNotNull { it?.id }.toSet()
+                            _uiState.value = _uiState.value.copy(
+                                replacementCandidates = channels.filterNot { it.id in currentSlotIds }
+                            )
+                        }
                     }
                 }
-            }
         }
     }
 
@@ -834,7 +882,7 @@ class MultiViewViewModel @Inject constructor(
         mode: MultiViewPerformanceMode,
         tier: DevicePerformanceTier
     ): MultiViewPerformancePolicyUiModel {
-        val (maxSlots, startupDelayMs) = when (mode) {
+        val (tierMaxSlots, startupDelayMs) = when (mode) {
             MultiViewPerformanceMode.AUTO -> when (tier) {
                 DevicePerformanceTier.LOW -> 2 to 550L
                 DevicePerformanceTier.MID -> 4 to 350L
@@ -856,12 +904,12 @@ class MultiViewViewModel @Inject constructor(
                 DevicePerformanceTier.HIGH -> 4 to 160L
             }
         }
+        val maxSlots = tierMaxSlots.coerceAtMost(decoderSlotCap).coerceAtLeast(1)
         return MultiViewPerformancePolicyUiModel(
             tier = tier,
             mode = mode,
             maxActiveSlots = maxSlots,
-            startupDelayMs = startupDelayMs,
-            summary = "Runs up to $maxSlots active slot(s) on ${tier.name.lowercase()} tier with ${startupDelayMs}ms startup staggering."
+            startupDelayMs = startupDelayMs
         )
     }
 
@@ -891,7 +939,8 @@ class MultiViewViewModel @Inject constructor(
     private fun evaluateTelemetry() {
         val policy = _uiState.value.performancePolicy
         val engines = playerEngines.toMap()
-        val lowMemory = isLowMemoryDeviceState()
+        val memoryPressure = readMemoryPressure()
+        val lowMemory = memoryPressure == MultiViewMemoryPressure.LOW
         var bufferingSlots = 0
         var errorSlots = 0
         var totalDroppedFrames = 0
@@ -917,16 +966,13 @@ class MultiViewViewModel @Inject constructor(
             MultiViewThermalStatus.CRITICAL -> 6
             else -> 0
         }
-        val loadScore = (bufferingSlots * 3) +
-            (errorSlots * 4) +
-            when {
-                droppedFramesDelta >= 24 -> 3
-                droppedFramesDelta >= 10 -> 2
-                droppedFramesDelta > 0 -> 1
-                else -> 0
-            } +
-            if (lowMemory) 2 else 0 +
-            thermalPenalty
+        val loadScore = multiViewLoadScore(
+            bufferingSlots = bufferingSlots,
+            errorSlots = errorSlots,
+            droppedFramesDelta = droppedFramesDelta,
+            memoryPressure = memoryPressure,
+            thermalPenalty = thermalPenalty
+        )
 
         val underStress = thermalStatus == MultiViewThermalStatus.SEVERE ||
             thermalStatus == MultiViewThermalStatus.CRITICAL ||
@@ -1026,11 +1072,16 @@ class MultiViewViewModel @Inject constructor(
             runtimeActiveSlotLimit < policy.maxActiveSlots
     }
 
-    private fun isLowMemoryDeviceState(): Boolean {
+    private fun readMemoryPressure(): MultiViewMemoryPressure {
         val activityManager = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
         val memoryInfo = ActivityManager.MemoryInfo()
         activityManager?.getMemoryInfo(memoryInfo)
-        return memoryInfo.lowMemory || memoryInfo.availMem < 220L * 1024L * 1024L
+        return classifyMultiViewMemoryPressure(
+            systemLowMemory = memoryInfo.lowMemory,
+            availMemBytes = memoryInfo.availMem,
+            totalMemBytes = memoryInfo.totalMem,
+            systemThresholdBytes = memoryInfo.threshold
+        )
     }
 
     private fun readThermalStatus(): MultiViewThermalStatus {
@@ -1131,6 +1182,46 @@ internal fun multiViewPinRejection(hasPin: Boolean, lockoutRemainingMs: Long): M
     if (!hasPin) return MultiViewPinResult.NotSet
     val minutes = parentalPinLockoutMinutes(lockoutRemainingMs)
     return if (minutes > 0) MultiViewPinResult.LockedOut(minutes) else MultiViewPinResult.Incorrect
+}
+
+internal enum class MultiViewMemoryPressure { NONE, MILD, LOW }
+
+/**
+ * Low memory follows the system's own signal (the flag, or availMem under the system threshold).
+ * Free memory under 10% of total RAM is only a MILD signal: it adds a point of load but still
+ * allows throttled tiles to recover, so 1-2 GB boxes do not read as low memory forever.
+ */
+internal fun classifyMultiViewMemoryPressure(
+    systemLowMemory: Boolean,
+    availMemBytes: Long,
+    totalMemBytes: Long,
+    systemThresholdBytes: Long
+): MultiViewMemoryPressure = when {
+    systemLowMemory -> MultiViewMemoryPressure.LOW
+    systemThresholdBytes > 0L && availMemBytes < systemThresholdBytes -> MultiViewMemoryPressure.LOW
+    totalMemBytes > 0L && availMemBytes < totalMemBytes / 10L -> MultiViewMemoryPressure.MILD
+    else -> MultiViewMemoryPressure.NONE
+}
+
+internal fun multiViewLoadScore(
+    bufferingSlots: Int,
+    errorSlots: Int,
+    droppedFramesDelta: Int,
+    memoryPressure: MultiViewMemoryPressure,
+    thermalPenalty: Int
+): Int {
+    val droppedPenalty = when {
+        droppedFramesDelta >= 24 -> 3
+        droppedFramesDelta >= 10 -> 2
+        droppedFramesDelta > 0 -> 1
+        else -> 0
+    }
+    val memoryPenalty = when (memoryPressure) {
+        MultiViewMemoryPressure.LOW -> 2
+        MultiViewMemoryPressure.MILD -> 1
+        MultiViewMemoryPressure.NONE -> 0
+    }
+    return (bufferingSlots * 3) + (errorSlots * 4) + droppedPenalty + memoryPenalty + thermalPenalty
 }
 
 internal sealed interface MultiViewSlotAdmission {

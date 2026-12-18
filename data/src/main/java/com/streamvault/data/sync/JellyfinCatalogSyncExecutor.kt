@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.coroutineContext
 import java.io.IOException
+import com.streamvault.domain.sync.SyncMessageCode
 
 /** Owns Jellyfin pagination, checkpoint recovery, staging, and catalog activation. */
 internal class JellyfinCatalogSyncExecutor(
@@ -39,7 +40,7 @@ internal class JellyfinCatalogSyncExecutor(
         provider: Provider,
         force: Boolean,
         onProgress: ((String) -> Unit)?,
-        afterCatalogApply: suspend () -> Unit = {}
+        afterCatalogApply: (suspend () -> Unit)? = null
     ): SyncOutcome {
         val decryptedProvider = provider.copy(password = credentialCrypto.decryptIfNeeded(provider.password))
         val restoredCheckpoint = if (force) null else loadCheckpoint(provider.id)
@@ -57,7 +58,7 @@ internal class JellyfinCatalogSyncExecutor(
 
         try {
             if (checkpoint.phase == JellyfinCatalogPhase.MOVIES) {
-                progress(provider.id, onProgress, "Loading Jellyfin movies...")
+                progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_JELLYFIN_LOADING_MOVIES))
                 do {
                     when (val result = jellyfinProvider.fetchMoviesPage(decryptedProvider, checkpoint.movieStartIndex)) {
                         is Result.Error -> throw result.exception ?: IllegalStateException(result.message)
@@ -66,7 +67,8 @@ internal class JellyfinCatalogSyncExecutor(
                             syncCatalogStore.stageMovieBatch(provider.id, checkpoint.movieSessionId, page.items)
                             checkpoint = checkpoint.afterMoviePage(
                                 reportedTotal = page.totalRecordCount,
-                                pageItemCount = page.items.size,
+                                pageItemCount = page.rawCount,
+                                acceptedCount = page.items.size,
                                 stagedCount = catalogSyncDao.countMovieStages(provider.id, checkpoint.movieSessionId)
                             )
                             saveCheckpoint(provider.id, checkpoint)
@@ -79,7 +81,7 @@ internal class JellyfinCatalogSyncExecutor(
             }
 
             if (checkpoint.phase == JellyfinCatalogPhase.SERIES) {
-                progress(provider.id, onProgress, "Loading Jellyfin series...")
+                progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_JELLYFIN_LOADING_SERIES))
                 do {
                     when (val result = jellyfinProvider.fetchSeriesPage(decryptedProvider, checkpoint.seriesStartIndex)) {
                         is Result.Error -> throw result.exception ?: IllegalStateException(result.message)
@@ -88,7 +90,8 @@ internal class JellyfinCatalogSyncExecutor(
                             syncCatalogStore.stageSeriesBatch(provider.id, checkpoint.seriesSessionId, page.items)
                             checkpoint = checkpoint.afterSeriesPage(
                                 reportedTotal = page.totalRecordCount,
-                                pageItemCount = page.items.size,
+                                pageItemCount = page.rawCount,
+                                acceptedCount = page.items.size,
                                 stagedCount = catalogSyncDao.countSeriesStages(provider.id, checkpoint.seriesSessionId)
                             )
                             saveCheckpoint(provider.id, checkpoint)
@@ -100,7 +103,64 @@ internal class JellyfinCatalogSyncExecutor(
                 saveCheckpoint(provider.id, checkpoint)
             }
 
-            progress(provider.id, onProgress, "Importing Jellyfin library...")
+            // An empty snapshot (library mid-rescan, permission revoked) must not replace a real catalog.
+            val stagedMovies = catalogSyncDao.countMovieStages(provider.id, checkpoint.movieSessionId)
+            val stagedSeries = catalogSyncDao.countSeriesStages(provider.id, checkpoint.seriesSessionId)
+            // Per section, as in syncMovies/syncSeries: one section returning nothing while it has
+            // committed rows (one library rescanning) must not wipe that section. The other
+            // section is still applied.
+            val preserveMovies = stagedMovies == 0 && movieDao.getCount(provider.id).first() > 0
+            val preserveSeries = stagedSeries == 0 && seriesDao.getCount(provider.id).first() > 0
+            if (preserveMovies || preserveSeries) {
+                val movieCategory = CategoryEntity(
+                    providerId = provider.id,
+                    categoryId = 1L,
+                    name = "Movies",
+                    type = ContentType.MOVIE
+                )
+                val seriesCategory = CategoryEntity(
+                    providerId = provider.id,
+                    categoryId = 2L,
+                    name = "Series",
+                    type = ContentType.SERIES
+                )
+                if (preserveMovies) {
+                    withContext(NonCancellable) {
+                        syncCatalogStore.discardStagedImport(provider.id, checkpoint.movieSessionId)
+                    }
+                }
+                if (preserveSeries && checkpoint.seriesSessionId != checkpoint.movieSessionId) {
+                    withContext(NonCancellable) {
+                        syncCatalogStore.discardStagedImport(provider.id, checkpoint.seriesSessionId)
+                    }
+                }
+                if (preserveMovies && preserveSeries) {
+                    withContext(NonCancellable) { saveCheckpoint(provider.id, null) }
+                    return SyncOutcome(activation = SyncActivation.PRESERVED_ACTIVE_CATALOG)
+                }
+                progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_JELLYFIN_IMPORTING))
+                if (preserveMovies) {
+                    syncCatalogStore.applyStagedSeriesCatalog(
+                        providerId = provider.id,
+                        sessionId = checkpoint.seriesSessionId,
+                        categories = listOf(seriesCategory),
+                        afterCatalogApply = afterCatalogApply
+                    )
+                } else {
+                    syncCatalogStore.applyStagedMovieCatalog(
+                        providerId = provider.id,
+                        sessionId = checkpoint.movieSessionId,
+                        categories = listOf(movieCategory),
+                        afterCatalogApply = afterCatalogApply
+                    )
+                }
+                saveCheckpoint(provider.id, null)
+                return SyncOutcome(
+                    stagedMutations = stagedMovies + stagedSeries,
+                    activation = SyncActivation.ACTIVATED_CATALOG
+                )
+            }
+            progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_JELLYFIN_IMPORTING))
             syncCatalogStore.applyStagedJellyfinCatalog(
                 providerId = provider.id,
                 movieSessionId = checkpoint.movieSessionId,
@@ -123,7 +183,7 @@ internal class JellyfinCatalogSyncExecutor(
                 ),
                 afterCatalogApply = afterCatalogApply
             )
-            val activatedMutations = checkpoint.movieStartIndex + checkpoint.seriesStartIndex
+            val activatedMutations = checkpoint.movieStagedCount + checkpoint.seriesStagedCount
             saveCheckpoint(provider.id, null)
             return SyncOutcome(
                 stagedMutations = activatedMutations,
@@ -149,13 +209,14 @@ internal class JellyfinCatalogSyncExecutor(
         provider: Provider,
         onProgress: ((String) -> Unit)?
     ): SyncOutcome {
-        progress(provider.id, onProgress, "Retrying Jellyfin movies...")
+        progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_JELLYFIN_RETRY_MOVIES))
+        val decryptedProvider = provider.copy(password = credentialCrypto.decryptIfNeeded(provider.password))
         val sessionId = syncCatalogStore.newSessionId()
         var startIndex = 0
         var expectedTotal: Int? = null
         try {
             do {
-                when (val result = jellyfinProvider.fetchMoviesPage(provider, startIndex)) {
+                when (val result = jellyfinProvider.fetchMoviesPage(decryptedProvider, startIndex)) {
                     is Result.Success -> {
                         val page = result.data
                         expectedTotal = expectedTotal ?: page.totalRecordCount
@@ -169,6 +230,11 @@ internal class JellyfinCatalogSyncExecutor(
                     is Result.Loading -> throw JellyfinPaginationException("Jellyfin movie retry did not complete")
                 }
             } while (startIndex < (expectedTotal ?: 0))
+            if (catalogSyncDao.countMovieStages(provider.id, sessionId) == 0 && movieDao.getCount(provider.id).first() > 0) {
+                // An empty response must not wipe a previously synced section.
+                withContext(NonCancellable) { syncCatalogStore.discardStagedImport(provider.id, sessionId) }
+                return SyncOutcome(activation = SyncActivation.PRESERVED_ACTIVE_CATALOG)
+            }
             syncCatalogStore.applyStagedMovieCatalog(
                 providerId = provider.id,
                 sessionId = sessionId,
@@ -209,13 +275,14 @@ internal class JellyfinCatalogSyncExecutor(
         provider: Provider,
         onProgress: ((String) -> Unit)?
     ): SyncOutcome {
-        progress(provider.id, onProgress, "Retrying Jellyfin series...")
+        progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_JELLYFIN_RETRY_SERIES))
+        val decryptedProvider = provider.copy(password = credentialCrypto.decryptIfNeeded(provider.password))
         val sessionId = syncCatalogStore.newSessionId()
         var startIndex = 0
         var expectedTotal: Int? = null
         try {
             do {
-                when (val result = jellyfinProvider.fetchSeriesPage(provider, startIndex)) {
+                when (val result = jellyfinProvider.fetchSeriesPage(decryptedProvider, startIndex)) {
                     is Result.Success -> {
                         val page = result.data
                         expectedTotal = expectedTotal ?: page.totalRecordCount
@@ -229,6 +296,11 @@ internal class JellyfinCatalogSyncExecutor(
                     is Result.Loading -> throw JellyfinPaginationException("Jellyfin series retry did not complete")
                 }
             } while (startIndex < (expectedTotal ?: 0))
+            if (catalogSyncDao.countSeriesStages(provider.id, sessionId) == 0 && seriesDao.getCount(provider.id).first() > 0) {
+                // An empty response must not wipe a previously synced section.
+                withContext(NonCancellable) { syncCatalogStore.discardStagedImport(provider.id, sessionId) }
+                return SyncOutcome(activation = SyncActivation.PRESERVED_ACTIVE_CATALOG)
+            }
             syncCatalogStore.applyStagedSeriesCatalog(
                 providerId = provider.id,
                 sessionId = sessionId,

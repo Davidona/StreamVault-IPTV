@@ -1,5 +1,6 @@
 package com.streamvault.feature.live.home
 
+import com.streamvault.core.ui.components.dialogs.dialogFooter
 import com.streamvault.core.ui.design.BrowseShapes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -23,6 +23,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import com.streamvault.core.ui.design.AppColors
+import com.streamvault.core.ui.design.browsePrimaryButtonColors
+import com.streamvault.core.ui.design.secondaryButtonColors
+import com.streamvault.core.ui.components.TvOutlinedTextField
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -44,10 +48,10 @@ import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.interaction.mouseClickable
 import com.streamvault.core.ui.design.browse.FocusBorder
 import com.streamvault.core.ui.design.browse.OnSurface
-import com.streamvault.core.ui.design.browse.OnSurfaceDim
 import com.streamvault.core.ui.design.browse.Primary
 import com.streamvault.core.ui.design.browse.SurfaceElevated
 import kotlinx.coroutines.delay
+import com.streamvault.core.ui.components.tvOutlinedFieldColors
 
 data class LiveRenameGroupDialogLabels(
     val title: String,
@@ -67,13 +71,11 @@ fun LiveRenameGroupDialog(
 ) {
     var value by rememberSaveable(initialName) { mutableStateOf(initialName) }
     var canInteract by remember { mutableStateOf(false) }
-    val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
     val isTelevisionDevice = rememberIsTelevisionDevice()
 
     LaunchedEffect(Unit) {
-        focusRequester.requestFocusSafely(tag = "LiveRenameGroupDialog", target = "Rename group field")
-        keyboardController?.show()
+        // The field takes input focus and opens the keyboard itself (autoActivate), TV included.
         delay(500)
         canInteract = true
     }
@@ -116,27 +118,16 @@ fun LiveRenameGroupDialog(
                     Text(
                         text = labels.hint,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = OnSurfaceDim
+                        color = AppColors.TextSecondary
                     )
-                    OutlinedTextField(
+                    TvOutlinedTextField(
                         value = value,
                         onValueChange = { value = it },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .focusRequester(focusRequester),
+                        modifier = Modifier.fillMaxWidth(),
+                        autoActivate = true,
                         singleLine = true,
                         label = { Text(labels.nameLabel) },
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = OnSurface,
-                            unfocusedTextColor = OnSurface,
-                            cursorColor = Primary,
-                            focusedBorderColor = Primary,
-                            unfocusedBorderColor = Primary.copy(alpha = 0.55f),
-                            focusedLabelColor = Primary,
-                            unfocusedLabelColor = OnSurfaceDim,
-                            focusedContainerColor = Color.Transparent,
-                            unfocusedContainerColor = Color.Transparent
-                        ),
+                        colors = { containerFocused -> tvOutlinedFieldColors(containerFocused) },
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(
                             onDone = {
@@ -152,7 +143,7 @@ fun LiveRenameGroupDialog(
                         }
                     )
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().dialogFooter(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         val cancelHandler = {
@@ -171,12 +162,7 @@ fun LiveRenameGroupDialog(
                         Button(
                             onClick = cancelHandler,
                             modifier = Modifier.mouseClickable(onClick = cancelHandler),
-                            colors = ButtonDefaults.colors(
-                                containerColor = Color.White.copy(alpha = 0.08f),
-                                contentColor = OnSurface,
-                                focusedContainerColor = Color.White.copy(alpha = 0.16f),
-                                focusedContentColor = OnSurface
-                            ),
+                            colors = secondaryButtonColors(),
                             border = ButtonDefaults.border(
                                 focusedBorder = Border(
                                     border = BorderStroke(FocusSpec.BorderWidth, FocusBorder)
@@ -193,12 +179,7 @@ fun LiveRenameGroupDialog(
                                 enabled = canInteract && value.trim().isNotEmpty(),
                                 onClick = renameHandler
                             ),
-                            colors = ButtonDefaults.colors(
-                                containerColor = Primary,
-                                contentColor = Color.White,
-                                focusedContainerColor = Primary.copy(alpha = 0.84f),
-                                focusedContentColor = Color.White
-                            ),
+                            colors = browsePrimaryButtonColors(),
                             border = ButtonDefaults.border(
                                 focusedBorder = Border(
                                     border = BorderStroke(FocusSpec.BorderWidth, FocusBorder)

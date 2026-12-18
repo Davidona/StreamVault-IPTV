@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="settings_sync_notice_m3u_insecure_streams">
+    <item quantity="one">%1$d URL de flux non sécurisée de la playlist a été ignorée.</item>
+    <item quantity="many">%1$d URL de flux non sécurisées de la playlist ont été ignorées.</item>
+    <item quantity="other">%1$d URL de flux non sécurisées de la playlist ont été ignorées.</item>
+  </plurals>
+  <plurals name="settings_sync_notice_m3u_skipped_series_episodes">
+    <item quantity="one">Épisodes de séries ignorés : %1$d. Ajoutez ce compte en tant que Xtream Codes pour voir les séries.</item>
+    <item quantity="many">Épisodes de séries ignorés : %1$d. Ajoutez ce compte en tant que Xtream Codes pour voir les séries.</item>
+    <item quantity="other">Épisodes de séries ignorés : %1$d. Ajoutez ce compte en tant que Xtream Codes pour voir les séries.</item>
+  </plurals>
+</resources>

@@ -1,5 +1,6 @@
 package com.streamvault.data.util
 
+import com.streamvault.domain.provider.ProviderInputIssue
 import com.streamvault.domain.util.StreamEntryUrlPolicy
 import java.net.URI
 import java.util.Locale
@@ -25,60 +26,59 @@ object UrlSecurityPolicy {
     fun isAllowedStreamEntryUrl(url: String): Boolean =
         StreamEntryUrlPolicy.isAllowed(url)
 
-    fun validateXtreamServerUrl(url: String): String? {
-        return validateRemoteUrl(
-            url = url,
-            allowedSchemes = xtreamServerSchemes,
-            invalidSchemeMessage = "Xtream server URLs must use HTTP or HTTPS.",
-            missingHostMessage = "Xtream server URLs must include a host.",
-            userInfoMessage = "Xtream server URLs must not include embedded credentials.",
-            queryFragmentMessage = "Xtream server URLs must not include query parameters or fragments.",
-            allowQuery = false
-        )
-    }
+    fun validateXtreamServerUrl(url: String): String? = xtreamServerUrlIssue(url)?.englishMessage
 
-    fun validateStalkerPortalUrl(url: String): String? {
-        return validateRemoteUrl(
-            url = url,
-            allowedSchemes = xtreamServerSchemes,
-            invalidSchemeMessage = "Portal URLs must use HTTP or HTTPS.",
-            missingHostMessage = "Portal URLs must include a host.",
-            userInfoMessage = "Portal URLs must not include embedded credentials.",
-            queryFragmentMessage = "Portal URLs must not include query parameters or fragments.",
-            allowQuery = false
-        )
-    }
+    fun xtreamServerUrlIssue(url: String): ProviderInputIssue? =
+        checkRemoteUrl(url, xtreamServerSchemes, allowQuery = false)?.let {
+            when (it) {
+                UrlProblem.SCHEME -> ProviderInputIssue.XTREAM_URL_SCHEME
+                UrlProblem.HOST -> ProviderInputIssue.XTREAM_URL_HOST
+                UrlProblem.USER_INFO -> ProviderInputIssue.XTREAM_URL_CREDENTIALS
+                UrlProblem.QUERY_OR_FRAGMENT -> ProviderInputIssue.XTREAM_URL_QUERY
+            }
+        }
+
+    fun validateStalkerPortalUrl(url: String): String? = stalkerPortalUrlIssue(url)?.englishMessage
+
+    fun stalkerPortalUrlIssue(url: String): ProviderInputIssue? =
+        checkRemoteUrl(url, xtreamServerSchemes, allowQuery = false)?.let {
+            when (it) {
+                UrlProblem.SCHEME -> ProviderInputIssue.PORTAL_URL_SCHEME
+                UrlProblem.HOST -> ProviderInputIssue.PORTAL_URL_HOST
+                UrlProblem.USER_INFO -> ProviderInputIssue.PORTAL_URL_CREDENTIALS
+                UrlProblem.QUERY_OR_FRAGMENT -> ProviderInputIssue.PORTAL_URL_QUERY
+            }
+        }
 
     fun validateXtreamEpgUrl(url: String): String? {
-        return validateRemoteUrl(
-            url = url,
-            allowedSchemes = xtreamServerSchemes,
-            invalidSchemeMessage = "Xtream EPG URLs must use HTTP or HTTPS.",
-            missingHostMessage = "Xtream EPG URLs must include a host.",
-            userInfoMessage = "Xtream EPG URLs must not include embedded credentials.",
-            queryFragmentMessage = "Xtream EPG URLs must not include URL fragments.",
-            allowQuery = true
-        )
+        return when (checkRemoteUrl(url, xtreamServerSchemes, allowQuery = true)) {
+            null -> null
+            UrlProblem.SCHEME -> "Xtream EPG URLs must use HTTP or HTTPS."
+            UrlProblem.HOST -> "Xtream EPG URLs must include a host."
+            UrlProblem.USER_INFO -> "Xtream EPG URLs must not include embedded credentials."
+            UrlProblem.QUERY_OR_FRAGMENT -> "Xtream EPG URLs must not include URL fragments."
+        }
     }
 
-    fun validatePlaylistSourceUrl(url: String): String? {
+    fun validatePlaylistSourceUrl(url: String): String? = playlistSourceUrlIssue(url)?.englishMessage
+
+    fun playlistSourceUrlIssue(url: String): ProviderInputIssue? {
         if (containsNewlines(url)) {
-            return "Playlist sources must use HTTP, HTTPS, or point to a local file."
+            return ProviderInputIssue.PLAYLIST_URL_SCHEME
         }
         val withScheme = ensureScheme(url.trim())
-        val scheme = parseScheme(withScheme) ?: return "Playlist sources must use HTTP, HTTPS, or point to a local file."
+        val scheme = parseScheme(withScheme) ?: return ProviderInputIssue.PLAYLIST_URL_SCHEME
         if (scheme in playlistLocalSchemes) {
             return null
         }
-        return validateRemoteUrl(
-            url = withScheme,
-            allowedSchemes = playlistSourceSchemes,
-            invalidSchemeMessage = "Playlist sources must use HTTP, HTTPS, or point to a local file.",
-            missingHostMessage = "Playlist sources must include a host.",
-            userInfoMessage = "Playlist sources must not include embedded credentials in the URL authority.",
-            queryFragmentMessage = "Playlist sources must not include URL fragments.",
-            allowQuery = true
-        )
+        return checkRemoteUrl(withScheme, playlistSourceSchemes, allowQuery = true)?.let {
+            when (it) {
+                UrlProblem.SCHEME -> ProviderInputIssue.PLAYLIST_URL_SCHEME
+                UrlProblem.HOST -> ProviderInputIssue.PLAYLIST_URL_HOST
+                UrlProblem.USER_INFO -> ProviderInputIssue.PLAYLIST_URL_CREDENTIALS
+                UrlProblem.QUERY_OR_FRAGMENT -> ProviderInputIssue.PLAYLIST_URL_FRAGMENT
+            }
+        }
     }
 
     fun validateOptionalEpgUrl(url: String): String? {
@@ -132,25 +132,23 @@ object UrlSecurityPolicy {
     private fun ensureScheme(url: String): String =
         if (SCHEME_PREFIX_REGEX.containsMatchIn(url)) url else "https://$url"
 
-    private fun validateRemoteUrl(
+    private enum class UrlProblem { SCHEME, HOST, USER_INFO, QUERY_OR_FRAGMENT }
+
+    private fun checkRemoteUrl(
         url: String,
         allowedSchemes: Set<String>,
-        invalidSchemeMessage: String,
-        missingHostMessage: String,
-        userInfoMessage: String,
-        queryFragmentMessage: String,
         allowQuery: Boolean
-    ): String? {
-        if (containsNewlines(url)) return invalidSchemeMessage
+    ): UrlProblem? {
+        if (containsNewlines(url)) return UrlProblem.SCHEME
 
         val withScheme = ensureScheme(url.trim())
-        val uri = runCatching { URI(withScheme) }.getOrNull() ?: return invalidSchemeMessage
-        val scheme = uri.scheme?.lowercase(Locale.ROOT) ?: return invalidSchemeMessage
-        if (scheme !in allowedSchemes) return invalidSchemeMessage
-        if (uri.host.isNullOrBlank()) return missingHostMessage
-        if (!uri.userInfo.isNullOrBlank()) return userInfoMessage
-        if (!allowQuery && !uri.rawQuery.isNullOrBlank()) return queryFragmentMessage
-        if (!uri.rawFragment.isNullOrBlank()) return queryFragmentMessage
+        val uri = runCatching { URI(withScheme) }.getOrNull() ?: return UrlProblem.SCHEME
+        val scheme = uri.scheme?.lowercase(Locale.ROOT) ?: return UrlProblem.SCHEME
+        if (scheme !in allowedSchemes) return UrlProblem.SCHEME
+        if (uri.host.isNullOrBlank()) return UrlProblem.HOST
+        if (!uri.userInfo.isNullOrBlank()) return UrlProblem.USER_INFO
+        if (!allowQuery && !uri.rawQuery.isNullOrBlank()) return UrlProblem.QUERY_OR_FRAGMENT
+        if (!uri.rawFragment.isNullOrBlank()) return UrlProblem.QUERY_OR_FRAGMENT
         return null
     }
 }

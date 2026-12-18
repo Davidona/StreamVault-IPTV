@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_external_player_not_found_internal">Nebyl nalezen žádný externí přehrávač. Přehrávání ve vestavěném přehrávači.</string>
+    <string name="player_external_player_failed_internal">Externí přehrávač se nepodařilo otevřít. Přehrávání ve vestavěném přehrávači.</string>
+    <string name="player_external_player_not_found">Nebyl nalezen žádný externí přehrávač.</string>
+    <string name="player_external_player_failed">Externí přehrávač se nepodařilo otevřít.</string>
+</resources>

@@ -77,7 +77,7 @@ fun LiveChannelCard(
 ) {
     val hasArchive = channel.archivePlaybackCapability().canBuildReplayCandidate
     val description = buildString {
-        append(channel.number.takeIf { it > 0 }?.let { "$it  ${channel.name}" } ?: channel.name)
+        append(channel.displayNumber?.let { "$it  ${channel.name}" } ?: channel.name)
         if (!isLocked) {
             channel.currentProgram?.title?.takeIf { it.isNotBlank() }?.let { append(". $it") }
             if (channel.isFavorite) append(". ").append(stringResource(R.string.a11y_favorite))

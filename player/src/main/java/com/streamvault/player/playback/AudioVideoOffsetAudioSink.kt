@@ -18,3 +18,7 @@ internal class AudioVideoOffsetAudioSink(
     }
 }
 
+
+/** True when the player was built with a different A/V offset sink setting than currently requested. */
+internal fun audioVideoSyncSinkNeedsRebuild(builtWithSink: Boolean?, syncEnabled: Boolean): Boolean =
+    builtWithSink != null && builtWithSink != syncEnabled

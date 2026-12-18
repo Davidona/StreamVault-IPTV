@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">No se pudo iniciar la reproducción. Prueba otra transmisión.</string>
     <string name="player_track_closed_captions">Subtítulos ocultos</string>
     <string name="player_track_closed_captions_numbered">Subtítulos ocultos %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (externos)</string>
     <string name="player_error_timeout">Se agotó el tiempo de conexión.</string>
     <string name="player_error_server_not_found">No se encontró el servidor. Comprueba tu conexión de red.</string>
     <string name="player_error_connect_failed">No se pudo conectar con el servidor.</string>
@@ -29,6 +30,8 @@
     <string name="player_error_drm_provisioning_failed">Falló el aprovisionamiento de DRM.</string>
     <string name="player_error_drm_generic">Error de DRM. Es posible que este contenido requiera una licencia.</string>
     <string name="player_error_no_audio_decoder">No hay un decodificador de audio compatible para esta transmisión (%1$s). El códec de audio no es compatible con este dispositivo.</string>
+    <string name="player_error_drm_keys_missing">Faltan las claves DRM. Esta transmisión está cifrada y no se puede descifrar en este dispositivo.</string>
+    <string name="player_error_no_video_decoder">No hay un decodificador de vídeo compatible para esta transmisión (%1$s). El códec de vídeo no es compatible con este dispositivo.</string>
     <string name="player_error_video_stalled">La reproducción de vídeo se ha detenido. Prueba otra transmisión.</string>
     <string name="player_error_video_stalled_deferred">La reproducción de vídeo se ha detenido. No se intentó la recuperación automática para evitar abrir otra conexión con el proveedor.</string>
     <string name="player_error_video_stalled_device">La reproducción de vídeo se ha detenido en este dispositivo. Prueba otra transmisión o abre el diagnóstico.</string>

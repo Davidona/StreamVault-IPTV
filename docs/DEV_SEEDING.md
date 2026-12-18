@@ -63,6 +63,60 @@ reproducible. It is for local diagnostic and acceptance journeys; stop the
 process and remove the four entries after testing. The script never contacts
 an external provider.
 
+#### Large provider
+
+To reproduce a slow catalog refresh, make the fixture impersonate a big
+provider with `--scale` (every key optional; `categories` applies to live, VOD
+and series alike):
+
+```bash
+python tools/catalog_xtream_fixture.py --port 8765 \
+  --scale channels=60000,movies=150000,series=40000,categories=300 \
+  --rename-every 20 --drop-every 50
+```
+
+Listings (`get_live_streams`, `get_vod_streams`, `get_series`, with or without
+`category_id`) return the requested counts spread over the categories, with
+stable ids and unique names (`Channel 012345`, `Movie 012345`, `Series 012345`,
+categories `Live Category 0007`). Without `--scale` nothing changes.
+
+Names change between refreshes through a generation counter: it starts at 0,
+adds one each time the server is restarted (persisted per port in the system
+temp directory; override with `--generation N`), and adds one on every
+`GET /fixture/next-generation` (returns `{"generation": n}`). From generation 1
+on, `--rename-every N` appends ` (v<generation>)` to every Nth item and
+`--drop-every M` omits every Mth item, so the second refresh exercises updates
+and deletes. Encoded listings are cached per (action, category, generation).
+
+##### Guide and M3U for the large provider
+
+Add `--epg-programmes N` to make `xmltv.php` return a guide for the scaled
+channels: one `<channel>` per scaled live stream (ids match the streams'
+`epg_channel_id`, `fixture-ch-012345`) and N consecutive 30-minute
+`Programme 0042` entries per channel, starting 12 hours ago. The document is
+generated on the fly, never held in memory, and gzip-compressed when the client
+sends `Accept-Encoding: gzip`. It is sent without `Content-Length` (the
+connection close ends it), which the app accepts. `get_short_epg` and
+`get_simple_data_table` return a few programmes for scaled stream ids. Without
+the flag `xmltv.php` stays the empty `<tv>` document.
+
+```bash
+python tools/catalog_xtream_fixture.py --port 8765 \
+  --scale channels=60000,movies=150000,series=40000,categories=300 \
+  --rename-every 20 --drop-every 50 --epg-programmes 48
+```
+
+While `--scale` is set, `get.php?username=u&password=p&type=m3u_plus&output=ts`
+(or `output=m3u8`) returns a streamed `#EXTM3U` playlist of the same catalog,
+honouring generations like the JSON actions: live entries (`tvg-id`,
+`tvg-name`, `tvg-logo`, `group-title` = category name, `/live/u/p/<id>.ts|m3u8`),
+then movies (`/movie/u/p/<id>.mp4`) and series (`/series/u/p/<id>.mp4`) with their
+category as `group-title`. Add it in the app as an M3U provider by URL.
+
+Note: the app caps one guide import at 2,000,000 programmes, so
+60000 channels x 48 programmes (2.88M) hits that limit by design; use a lower
+`--epg-programmes` (for example 33) to stay under it.
+
 For the repeatable TV semantic journey, with the fixture-configured debug APK
 installed, run:
 

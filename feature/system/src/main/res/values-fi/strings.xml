@@ -79,4 +79,9 @@
     <string name="plugins_deactivating">Poistetaan käytöstä: %1$s...</string>
     <string name="plugins_review_settings">Tarkista korostetut laajennuksen asetukset</string>
     <string name="plugins_operation_running">Laajennuksen toiminto on vielä käynnissä</string>
+    <string name="downloads_section_movies">Elokuvat</string>
+    <string name="downloads_section_other_episodes">Muut jaksot</string>
+  <string name="welcome_phone_title">Premium-IPTV, missä tahansa</string>
+  <string name="welcome_phone_subtitle">Katso suoria kanavia, elokuvia ja sarjoja omalta palveluntarjoajaltasi. Aloita lisäämällä palveluntarjoaja.</string>
+  <string name="welcome_loading_subtitle_slow">Kirjastoasi päivitetään. Se avautuu heti, kun se on valmis.</string>
 </resources>

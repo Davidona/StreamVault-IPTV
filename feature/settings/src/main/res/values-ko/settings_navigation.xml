@@ -39,6 +39,7 @@
     <string name="settings_page_live_filters_description">채널 위에 표시할 바로가기를 선택하세요.</string>
     <string name="settings_page_timeshift">실시간 재생 및 타임시프트</string>
     <string name="settings_page_timeshift_description">라이브 TV를 일시중지하고, 스트림 형식을 선택하고, 채널 전환을 관리하세요.</string>
+    <string name="settings_page_clock">시계</string>
     <string name="settings_page_clock_description">시계를 보면서 시계를 보여주고 위치와 스타일을 선택하세요.</string>
     <string name="settings_page_multiview">멀티뷰</string>
     <string name="settings_page_multiview_description">화면 배열 및 공급자 연결 제한.</string>

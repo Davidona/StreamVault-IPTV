@@ -6,19 +6,20 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
 
-private val LocalLiveGuideNow = staticCompositionLocalOf { 0L }
+private val LocalLiveGuideNow = compositionLocalOf { 0L }
 
 @Composable
 fun rememberLiveGuideNow(): Long {
     var currentTime by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
         while (true) {
-            currentTime = System.currentTimeMillis()
-            delay(30_000L)
+            val now = System.currentTimeMillis()
+            currentTime = now
+            delay(millisUntilNextMinute(now))
         }
     }
     return currentTime
@@ -33,3 +34,6 @@ fun LiveGuideNowProvider(content: @Composable () -> Unit) {
 
 @Composable
 fun currentLiveGuideNow(): Long = LocalLiveGuideNow.current
+
+/** Delay to the next minute boundary; the guide shows minute-resolution times only. */
+internal fun millisUntilNextMinute(now: Long): Long = 60_000L - Math.floorMod(now, 60_000L)

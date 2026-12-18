@@ -41,6 +41,7 @@ internal fun PlayerViewModel.observeCombinedLivePlaylist(
     categoryId == VirtualCategoryIds.RECENT -> {
         combinedProviderIdsFlow(profileId)
             .flatMapLatest { providerIds -> observeRecentLiveIds(effectiveCombinedProviderIds(providerIds), 24) }
+            .withFrozenRecentOrder()
             .flatMapLatest { ids -> loadLiveChannelsByOrderedIds(ids, currentCombinedSourceFilterProviderId) }
     }
 
@@ -115,9 +116,13 @@ internal fun PlayerViewModel.observeRecentChannels() {
             recentChannelsFlow.value = channels
                 .filterNot { it.id == currentContentId }
                 .map { channel ->
-                    currentListNumbers[channel.id]?.let { number ->
-                        channel.copy(number = number)
-                    } ?: channel
+                    if (numberingMode == ChannelNumberingMode.HIDDEN) {
+                        channel.copy(numberVisible = false)
+                    } else {
+                        currentListNumbers[channel.id]?.let { number ->
+                            channel.copy(number = number)
+                        } ?: channel
+                    }
                 }
         }
     }
@@ -160,7 +165,7 @@ internal fun PlayerViewModel.observeLastVisitedCategory() {
                     category.copy(
                         count = providerCategories
                             .filter { it.id != ChannelRepository.ALL_CHANNELS_ID && it.id !in hiddenCategoryIds }
-                            .sumOf(Category::count)
+                            .sumOf(Category::countForTotals)
                     )
                 } else {
                     category
@@ -183,6 +188,7 @@ internal fun PlayerViewModel.observeLastVisitedCategory() {
 }
 
 fun PlayerViewModel.openLastVisitedCategory() {
+    if (isSingleStreamFlow.value) return
     val category = _lastVisitedCategory.value ?: return
     if (currentContentType != ContentType.LIVE) return
     if (isCategoryParentalLocked(category)) {
@@ -209,6 +215,8 @@ internal fun PlayerViewModel.loadPlaylist(
             if (overlayCategoryBrowse == null) {
                 currentChannelFlowList.value = displayedChannels
             }
+            // Remember where the playing channel was so CH+/CH- keep working if it leaves the list.
+            if (currentChannelIndex != -1) channelAnchorIndex = currentChannelIndex
             val targetId = if (currentContentId != -1L) currentContentId else initialChannelId
             if (targetId != -1L) {
                 currentChannelIndex = channelList.indexOfFirst { it.id == targetId }
@@ -218,11 +226,16 @@ internal fun PlayerViewModel.loadPlaylist(
             }
 
             if (currentChannelIndex != -1) {
+                channelAnchorIndex = currentChannelIndex
+                channelNotFoundNoticeChannelId = -1L
                 currentChannelFlow.value = channelList[currentChannelIndex].sanitizedForPlayer()
                 refreshCurrentChannelRecording()
                 val channel = channelList[currentChannelIndex]
                 displayChannelNumberFlow.value = resolveChannelNumber(channel, currentChannelIndex)
-            } else if (displayedChannels.isNotEmpty() && currentContentId != -1L) {
+            } else if (displayedChannels.isNotEmpty() && currentContentId != -1L &&
+                channelNotFoundNoticeChannelId != currentContentId
+            ) {
+                channelNotFoundNoticeChannelId = currentContentId
                 showPlayerNotice(
                     message = appContext.getString(R.string.player_channel_not_found),
                     recoveryType = PlayerRecoveryType.SOURCE,
@@ -317,6 +330,7 @@ private fun PlayerViewModel.observePlaylistChannels(
                         .map { it.contentId }
                         .toList()
                 }
+                .withFrozenRecentOrder()
                 .flatMapLatest { ids ->
                     if (ids.isEmpty()) flowOf(emptyList())
                     else playerPlaylistCoordinator.getChannelsByIds(ids).map { unsorted ->
@@ -356,7 +370,7 @@ private fun PlayerViewModel.observePlaylistChannels(
                 channel.copy(number = index + 1)
             }
             ChannelNumberingMode.PROVIDER -> channels
-            ChannelNumberingMode.HIDDEN -> channels.map { it.copy(number = 0) }
+            ChannelNumberingMode.HIDDEN -> channels.map { it.copy(numberVisible = false) }
         }
         numberingMode to displayedChannels.sanitizedChannelsForPlayer()
     }
@@ -392,6 +406,29 @@ private fun PlayerViewModel.effectiveCombinedProviderIds(providerIds: List<Long>
     currentCombinedSourceFilterProviderId?.let { selectedProviderId ->
         providerIds.filter { it == selectedProviderId }
     } ?: providerIds
+
+/**
+ * Keeps the zapping order of the Recent category stable for one collection of the flow. The
+ * player's own playback writes bump lastWatchedAt of the channel being zapped to, which would
+ * otherwise re-sort the list on every zap and make CH+/CH- bounce between two channels.
+ */
+internal fun Flow<List<Long>>.withFrozenRecentOrder(): Flow<List<Long>> = flow {
+    var snapshot: List<Long>? = null
+    collect { ids ->
+        val frozen = freezeRecentOrder(snapshot, ids)
+        snapshot = frozen
+        emit(frozen)
+    }
+}
+
+/** Existing ids keep their [previous] order, removed ids drop out, new ids are appended. */
+internal fun freezeRecentOrder(previous: List<Long>?, latest: List<Long>): List<Long> {
+    if (previous == null) return latest
+    val latestSet = latest.toHashSet()
+    val kept = previous.filter { it in latestSet }
+    val keptSet = kept.toHashSet()
+    return kept + latest.filter { it !in keptSet }
+}
 
 private fun PlayerViewModel.observeLiveFavorites(providerIds: List<Long>): Flow<List<Favorite>> = when (providerIds.size) {
     0 -> flowOf(emptyList())

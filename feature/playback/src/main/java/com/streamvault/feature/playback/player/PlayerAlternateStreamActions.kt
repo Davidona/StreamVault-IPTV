@@ -107,7 +107,7 @@ internal fun PlayerViewModel.tryAlternateStreamInternal(
                 internalChannelId = updatedChannel.id
             )
             if (!preparePlayer(streamInfo.copy(title = streamInfo.title ?: currentTitle), requestVersion)) return@launch
-            playerEngine.play()
+            playIfForeground()
         }
         return true
     }
@@ -128,7 +128,7 @@ internal fun PlayerViewModel.tryAlternateStreamInternal(
             ?: return@launch
         if (!isActivePlaybackSession(requestVersion, nextStream)) return@launch
         if (!preparePlayer(streamInfo.copy(title = streamInfo.title ?: currentTitle), requestVersion)) return@launch
-        playerEngine.play()
+        playIfForeground()
     }
     return true
 }
@@ -161,7 +161,7 @@ internal fun PlayerViewModel.tryNextCatchUpVariantInternal(): Boolean {
             ?: return@launch
         if (!isActivePlaybackSession(requestVersion, nextStream)) return@launch
         if (!preparePlayer(streamInfo, requestVersion)) return@launch
-        playerEngine.play()
+        playIfForeground()
     }
     return true
 }

@@ -1,5 +1,7 @@
 package com.streamvault.data.provider
 
+import com.streamvault.domain.provider.ProviderSetupProgress
+import com.streamvault.domain.provider.ProviderSetupStep
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.data.remote.http.buildGenericProviderRequestProfile
 import com.streamvault.data.remote.jellyfin.JellyfinProvider
@@ -29,6 +31,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.first
 import com.streamvault.data.remote.xtream.XtreamStreamKind
+import com.streamvault.data.remote.xtream.XtreamUrlFactory
 
 /**
  * Constructs provider protocol clients from the typed snapshot boundary.
@@ -45,6 +48,77 @@ class TypedProviderClientFactory @Inject constructor(
     private val stalkerRemoteIdentityResolver: StalkerRemoteIdentityResolver,
     private val stalkerPortalStateStore: StalkerPortalStateStore
 ) {
+    private data class SharedXtreamKey(
+        val providerId: Long,
+        val serverUrl: String,
+        val username: String,
+        val password: String,
+        val allowedOutputFormats: List<String>,
+        val serverTimezone: String?,
+        val httpUserAgent: String,
+        val httpHeaders: String,
+        val options: XtreamClientOptions,
+        val base64Compatibility: Boolean
+    )
+
+    private class SharedXtreamEntry(val provider: XtreamProvider, val createdAtMs: Long)
+
+    private val sharedXtreamLock = Any()
+    private val sharedXtream = object : LinkedHashMap<SharedXtreamKey, SharedXtreamEntry>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<SharedXtreamKey, SharedXtreamEntry>?) =
+            size > SHARED_XTREAM_MAX_ENTRIES
+    }
+
+    internal var clockMs: () -> Long = System::currentTimeMillis
+
+    /**
+     * Like [xtream] but reuses the client per provider id + connection settings, so its adult
+     * category cache survives across details opens. Any credential, server, or option change
+     * produces a new key and therefore a new client; entries also expire after a short TTL.
+     */
+    suspend fun xtreamShared(
+        snapshot: ProviderSnapshot,
+        options: XtreamClientOptions = XtreamClientOptions()
+    ): CapabilityResolution<XtreamProvider> {
+        val config = snapshot.configuration as? XtreamConfig
+            ?: return xtream(snapshot, options)
+        val base64 = options.enableBase64TextCompatibility
+            ?: preferencesRepository.xtreamBase64TextCompatibility.first()
+        val key = SharedXtreamKey(
+            providerId = snapshot.provider.id,
+            serverUrl = config.serverUrl,
+            username = config.username,
+            password = config.password,
+            allowedOutputFormats = snapshot.accountRuntime.allowedOutputFormats,
+            serverTimezone = snapshot.accountRuntime.serverTimezone,
+            httpUserAgent = config.httpUserAgent,
+            httpHeaders = config.httpHeaders,
+            options = options.copy(enableBase64TextCompatibility = base64),
+            base64Compatibility = base64
+        )
+        val now = clockMs()
+        synchronized(sharedXtreamLock) {
+            sharedXtream[key]?.let { entry ->
+                if (now - entry.createdAtMs < SHARED_XTREAM_TTL_MS) {
+                    return CapabilityResolution.Available(entry.provider)
+                }
+                sharedXtream.remove(key)
+            }
+        }
+        val resolved = xtream(snapshot, options.copy(enableBase64TextCompatibility = base64))
+        if (resolved is CapabilityResolution.Available) {
+            synchronized(sharedXtreamLock) {
+                // Another caller may have raced us; keep the first so all callers share one cache.
+                val existing = sharedXtream[key]
+                if (existing != null && now - existing.createdAtMs < SHARED_XTREAM_TTL_MS) {
+                    return CapabilityResolution.Available(existing.provider)
+                }
+                sharedXtream[key] = SharedXtreamEntry(resolved.capability, now)
+            }
+        }
+        return resolved
+    }
+
     suspend fun xtream(
         snapshot: ProviderSnapshot,
         options: XtreamClientOptions = XtreamClientOptions()
@@ -58,7 +132,7 @@ class TypedProviderClientFactory @Inject constructor(
             XtreamProvider(
                 providerId = snapshot.provider.id,
                 api = xtreamApiService,
-                serverUrl = config.serverUrl,
+                serverUrl = XtreamUrlFactory.normalizeServerUrl(config.serverUrl),
                 username = config.username,
                 password = config.password,
                 allowedOutputFormats = snapshot.accountRuntime.allowedOutputFormats,
@@ -180,6 +254,9 @@ class TypedProviderClientFactory @Inject constructor(
     }
 }
 
+private const val SHARED_XTREAM_MAX_ENTRIES = 8
+private const val SHARED_XTREAM_TTL_MS = 10L * 60L * 1000L
+
 data class XtreamClientOptions(
     val useTextClassification: Boolean = true,
     val enableBase64TextCompatibility: Boolean? = null
@@ -187,7 +264,7 @@ data class XtreamClientOptions(
 
 data class StalkerClientOptions(
     val requireCatalogValidation: Boolean = true,
-    val onProgress: ((String) -> Unit)? = null
+    val onProgress: ((ProviderSetupProgress) -> Unit)? = null
 )
 
 data class JellyfinClientContext(

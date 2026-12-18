@@ -62,6 +62,47 @@ internal object SportsAliasRegistry {
         return aliases[normalized] ?: normalized
     }
 
+    /**
+     * True when [value] resolves to a team or nation the registry knows. Used to accept ambiguous
+     * fixture separators ("at", "x") that are also ordinary words in programme titles.
+     */
+    fun isKnownTeam(value: String): Boolean {
+        val canonical = normalizeTeamName(value)
+        return canonical.isNotEmpty() && (canonical in knownTeams || aliases.containsValue(canonical))
+    }
+
+    private val knownTeams: Set<String> = listOf(
+        // National teams
+        "brazil", "brasil", "argentina", "uruguay", "chile", "colombia", "peru", "ecuador", "paraguay",
+        "venezuela", "bolivia", "mexico", "usa", "united states", "canada", "england", "scotland", "wales",
+        "ireland", "france", "franca", "germany", "alemanha", "spain", "espanha", "portugal", "italy",
+        "netherlands", "holanda", "belgium", "croatia", "switzerland", "austria", "denmark", "sweden",
+        "norway", "poland", "serbia", "turkey", "greece", "japan", "south korea", "australia", "new zealand",
+        "south africa", "morocco", "senegal", "nigeria", "egypt", "ghana", "cameroon", "algeria", "tunisia",
+        "ivory coast", "saudi arabia", "iran", "qatar", "inglaterra",
+        // Clubs
+        "real madrid", "barcelona", "sevilla", "valencia", "villarreal", "real sociedad", "athletic bilbao",
+        "atletico madrid", "liverpool", "chelsea", "arsenal", "tottenham", "tottenham hotspur", "manchester united",
+        "manchester city", "newcastle united", "aston villa", "west ham united", "everton", "leeds united",
+        "celtic", "rangers", "benfica", "sl benfica", "porto", "sporting cp", "ajax", "psv eindhoven", "feyenoord",
+        "paris saint germain", "marseille", "lyon", "monaco", "bayern munich", "borussia dortmund",
+        "bayer leverkusen", "rb leipzig", "juventus", "inter milan", "inter", "ac milan", "milan", "napoli",
+        "roma", "lazio", "atalanta", "fiorentina", "galatasaray", "fenerbahce", "besiktas",
+        "flamengo", "palmeiras", "corinthians", "sao paulo", "santos", "vasco", "vasco da gama", "botafogo",
+        "fluminense", "gremio", "internacional", "cruzeiro", "atletico mineiro", "bahia", "fortaleza",
+        "athletico paranaense", "coritiba", "sao bernardo", "vila nova", "olimpia", "sesi bauru", "mackenzie",
+        "boca juniors", "river plate", "racing club", "independiente", "san lorenzo", "penarol", "nacional",
+        "club america", "chivas", "inter miami", "la galaxy",
+        // NBA / WNBA / NFL / MLB / NHL
+        "los angeles lakers", "golden state warriors", "boston celtics", "miami heat", "chicago bulls",
+        "new york knicks", "brooklyn nets", "denver nuggets", "dallas mavericks", "phoenix suns",
+        "milwaukee bucks", "philadelphia 76ers", "oklahoma city thunder", "atlanta dream", "las vegas aces",
+        "new york liberty", "golden state valkyries", "kansas city chiefs", "dallas cowboys", "new england patriots",
+        "green bay packers", "san francisco 49ers", "philadelphia eagles", "buffalo bills", "baltimore ravens",
+        "new york yankees", "los angeles dodgers", "boston red sox", "new york mets", "chicago cubs",
+        "toronto maple leafs", "montreal canadiens", "boston bruins", "new york rangers", "edmonton oilers",
+    ).toSet()
+
     fun aliasesForCanonical(value: String): Set<String> {
         val canonical = normalizeTeamName(value)
         return buildSet {

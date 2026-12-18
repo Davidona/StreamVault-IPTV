@@ -79,4 +79,9 @@
     <string name="plugins_deactivating">Απενεργοποίηση του %1$s...</string>
     <string name="plugins_review_settings">Ελέγξτε τις επισημασμένες ρυθμίσεις του πρόσθετου</string>
     <string name="plugins_operation_running">Η λειτουργία του πρόσθετου εκτελείται ακόμη</string>
+    <string name="downloads_section_movies">Ταινίες</string>
+    <string name="downloads_section_other_episodes">Άλλα επεισόδια</string>
+  <string name="welcome_phone_title">Premium IPTV, όπου κι αν βρίσκεστε</string>
+  <string name="welcome_phone_subtitle">Παρακολουθήστε ζωντανά κανάλια, ταινίες και σειρές από τον πάροχό σας. Προσθέστε έναν πάροχο για να ξεκινήσετε.</string>
+  <string name="welcome_loading_subtitle_slow">Η βιβλιοθήκη σας ανανεώνεται. Θα ανοίξει μόλις είναι έτοιμη.</string>
 </resources>

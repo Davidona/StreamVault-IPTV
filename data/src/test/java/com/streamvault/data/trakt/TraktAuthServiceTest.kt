@@ -256,7 +256,8 @@ class TraktAuthServiceTest {
         assertEquals("new-access", store.session.tokens!!.accessToken)
         assertEquals("new-refresh", store.session.tokens!!.refreshToken)
         assertTrue(api.usedTokens.all { it == "new-access" })
-        assertNull(store.writes.first().tokens) // Durable consumption marker before refresh.
+        // The session is not cleared before the network call (a crash must not sign the user out).
+        assertEquals("new-refresh", store.writes.first().tokens!!.refreshToken)
     }
 
     @Test fun `definitive refresh rejection never reuses old token`() = runBlocking {
@@ -286,7 +287,7 @@ class TraktAuthServiceTest {
             api.refreshFailure = failure
             service.refreshProfile()
             assertEquals(failure.toString(), "refresh", store.session.tokens!!.refreshToken)
-            assertNull(store.writes.first().tokens) // Consumption is still persisted before the call.
+            assertTrue(store.writes.isEmpty()) // Nothing is cleared or rewritten on a transient failure.
             assertEquals(failure.toString(), TraktMessage.NETWORK_ERROR, service.state.value.message)
             assertTrue(failure.toString(), service.state.value.connected)
 

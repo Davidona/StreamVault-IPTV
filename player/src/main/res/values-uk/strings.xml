@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">Не вдалося почати відтворення. Спробуйте інший потік.</string>
     <string name="player_track_closed_captions">Приховані субтитри</string>
     <string name="player_track_closed_captions_numbered">Приховані субтитри %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (зовнішні)</string>
     <string name="player_error_timeout">Час очікування з’єднання минув.</string>
     <string name="player_error_server_not_found">Сервер не знайдено. Перевірте підключення до мережі.</string>
     <string name="player_error_connect_failed">Не вдалося підключитися до сервера.</string>
@@ -29,6 +30,8 @@
     <string name="player_error_drm_provisioning_failed">Не вдалося виконати підготовку DRM.</string>
     <string name="player_error_drm_generic">Помилка DRM. Для цього вмісту може знадобитися ліцензія.</string>
     <string name="player_error_no_audio_decoder">Немає сумісного аудіодекодера для цього потоку (%1$s). Аудіокодек не підтримується на цьому пристрої.</string>
+    <string name="player_error_drm_keys_missing">Відсутні ключі DRM. Цей потік зашифровано, і його неможливо розшифрувати на цьому пристрої.</string>
+    <string name="player_error_no_video_decoder">Немає сумісного відеодекодера для цього потоку (%1$s). Відеокодек не підтримується на цьому пристрої.</string>
     <string name="player_error_video_stalled">Відтворення відео зависло. Спробуйте інший потік.</string>
     <string name="player_error_video_stalled_deferred">Відтворення відео зависло. Автоматичне відновлення не виконувалося, щоб не відкривати ще одне підключення до постачальника.</string>
     <string name="player_error_video_stalled_device">Відтворення відео зависло на цьому пристрої. Спробуйте інший потік або відкрийте діагностику.</string>

@@ -1,0 +1,133 @@
+package com.streamvault.data.playlist
+
+import com.streamvault.domain.model.ManagedPlaylistEntry
+import com.streamvault.domain.model.ManagedPlaylistIssue
+import com.streamvault.domain.model.ManagedPlaylists
+
+/**
+ * Reads and writes the M3U file behind a managed playlist.
+ *
+ * The format is the subset the app writes itself:
+ * ```
+ * #EXTM3U
+ * #EXTINF:-1 tvg-name="Name",Name
+ * #EXTVLCOPT:http-user-agent=...
+ * #EXTVLCOPT:http-referrer=...
+ * https://host/stream.m3u8
+ * ```
+ * The importer reads the same file through the normal M3U parser, so anything written here must
+ * stay a valid single-line M3U entry: no newlines in any value, and no `"` in the tvg-name
+ * attribute. [parse] tolerates hand edits and blank lines but only understands this subset.
+ */
+object ManagedPlaylistCodec {
+    private const val HEADER = "#EXTM3U"
+    private const val EXTINF = "#EXTINF:"
+    private const val USER_AGENT_OPT = "#EXTVLCOPT:http-user-agent="
+    private const val REFERER_OPT = "#EXTVLCOPT:http-referrer="
+    private const val REFERER_OPT_ALT = "#EXTVLCOPT:http-referer="
+
+    fun encode(entries: List<ManagedPlaylistEntry>): String = buildString {
+        append(HEADER).append('\n')
+        entries.forEach { raw ->
+            val entry = sanitize(raw)
+            val attributeName = entry.name.replace('"', '\'')
+            append(EXTINF).append("-1 tvg-name=\"").append(attributeName).append("\",")
+                .append(entry.name).append('\n')
+            if (entry.userAgent.isNotEmpty()) append(USER_AGENT_OPT).append(entry.userAgent).append('\n')
+            if (entry.referer.isNotEmpty()) append(REFERER_OPT).append(entry.referer).append('\n')
+            append(entry.url).append('\n')
+        }
+    }
+
+    fun parse(content: String): List<ManagedPlaylistEntry> {
+        val entries = mutableListOf<ManagedPlaylistEntry>()
+        var name: String? = null
+        var userAgent = ""
+        var referer = ""
+        content.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.forEach { line ->
+            when {
+                line.startsWith(HEADER, ignoreCase = true) -> Unit
+                line.startsWith(EXTINF, ignoreCase = true) -> {
+                    name = extinfTitle(line)
+                    userAgent = ""
+                    referer = ""
+                }
+                line.startsWith(USER_AGENT_OPT, ignoreCase = true) ->
+                    userAgent = line.substring(USER_AGENT_OPT.length).trim()
+                line.startsWith(REFERER_OPT, ignoreCase = true) ->
+                    referer = line.substring(REFERER_OPT.length).trim()
+                line.startsWith(REFERER_OPT_ALT, ignoreCase = true) ->
+                    referer = line.substring(REFERER_OPT_ALT.length).trim()
+                line.startsWith("#") -> Unit
+                else -> {
+                    entries += ManagedPlaylistEntry(
+                        name = name?.takeIf { it.isNotBlank() } ?: defaultName(line),
+                        url = line,
+                        userAgent = userAgent,
+                        referer = referer
+                    )
+                    name = null
+                    userAgent = ""
+                    referer = ""
+                }
+            }
+        }
+        return entries
+    }
+
+    /**
+     * Returns [entry] trimmed and ready to store, or throws with INVALID_INPUT when it cannot be
+     * written as a single M3U entry.
+     */
+    fun sanitize(entry: ManagedPlaylistEntry): ManagedPlaylistEntry {
+        // The M3U parser reads `url|Header=value` as header options, so a literal pipe in a
+        // stream URL is stored percent-encoded.
+        val url = entry.url.trim().replace("|", "%7C")
+        val userAgent = entry.userAgent.trim()
+        val referer = entry.referer.trim()
+        val name = entry.name.trim().ifEmpty { defaultName(url) }
+        if (listOf(url, name).any(::containsLineBreak) ||
+            !ManagedPlaylists.isValidHeaderValue(userAgent) || !ManagedPlaylists.isValidHeaderValue(referer)
+        ) {
+            throw invalid("Line breaks are not allowed")
+        }
+        if (!isSupportedStreamUrl(url)) throw invalid("Unsupported stream URL")
+        return ManagedPlaylistEntry(name = name, url = url, userAgent = userAgent, referer = referer)
+    }
+
+    fun isSupportedStreamUrl(url: String): Boolean = ManagedPlaylists.isSupportedStreamUrl(url)
+
+    /** Host of [url], used as the default name when the user gives none. */
+    fun defaultName(url: String): String = ManagedPlaylists.hostOf(url)
+
+    /** Same URL ignoring surrounding space and the case of scheme and host. */
+    fun sameStream(a: String, b: String): Boolean =
+        normalizeForComparison(a.replace("|", "%7C")) == normalizeForComparison(b.replace("|", "%7C"))
+
+    private fun normalizeForComparison(url: String): String {
+        val value = url.trim()
+        val scheme = value.substringBefore("://", missingDelimiterValue = "")
+        if (scheme.isEmpty()) return value
+        val rest = value.substringAfter("://")
+        val authority = rest.substringBefore('/')
+        val path = rest.removePrefix(authority)
+        return scheme.lowercase() + "://" + authority.lowercase() + path
+    }
+
+    private fun extinfTitle(line: String): String {
+        // The title follows the first comma that is outside a quoted attribute value.
+        var inQuotes = false
+        line.forEachIndexed { index, char ->
+            when (char) {
+                '"' -> inQuotes = !inQuotes
+                ',' -> if (!inQuotes) return line.substring(index + 1).trim()
+            }
+        }
+        return ""
+    }
+
+    private fun containsLineBreak(value: String) = value.any { it == '\n' || it == '\r' }
+
+    private fun invalid(message: String) =
+        com.streamvault.domain.model.ManagedPlaylistException(ManagedPlaylistIssue.INVALID_INPUT, message)
+}

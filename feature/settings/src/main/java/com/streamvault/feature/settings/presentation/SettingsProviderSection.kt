@@ -9,8 +9,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.LazyRow
+import com.streamvault.core.ui.design.FocusSafeLazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import com.streamvault.core.ui.design.ActiveRowTarget
+import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.core.ui.layout.currentAppLayout
+import com.streamvault.core.ui.layout.isWidePhoneLayout
+import com.streamvault.core.ui.design.enterOnActiveItem
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,6 +30,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
@@ -29,7 +44,7 @@ import kotlinx.coroutines.delay
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.components.TvEmptyState
 import com.streamvault.core.ui.theme.OnSurface
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderType
@@ -60,29 +75,64 @@ public fun LazyListScope.providerSection(
                     style = MaterialTheme.typography.titleMedium,
                     color = OnSurface,
                 )
-                Text(
-                    text = pluralStringResource(
-                        R.plurals.settings_provider_inventory_count,
-                        uiState.providers.size,
-                        uiState.providers.size,
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim,
-                )
+                // No count until the list has loaded: an empty default would read as "0 saved providers".
+                if (uiState.providersLoaded) {
+                    Text(
+                        text = pluralStringResource(
+                            R.plurals.settings_provider_inventory_count,
+                            uiState.providers.size,
+                            uiState.providers.size,
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary,
+                    )
+                }
             }
             CompactSettingsActionChip(
                 label = stringResource(R.string.settings_add_provider),
                 accent = Primary,
+                tone = SettingsChipTone.Secondary,
                 onClick = onAddProvider,
                 modifier = if (targetItemId == "sources.add") targetFocusModifier else Modifier,
             )
         }
     }
-    if (uiState.providers.isEmpty()) {
+    if (!uiState.providersLoaded) {
+        item {
+            val loadingLabel = stringResource(R.string.settings_providers_loading)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = LocalAppSpacing.current.lg)
+                    .semantics(mergeDescendants = true) {
+                        contentDescription = loadingLabel
+                        liveRegion = LiveRegionMode.Polite
+                    },
+                horizontalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.md),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                CircularProgressIndicator(
+                    color = Primary,
+                    strokeWidth = 2.dp,
+                    modifier = Modifier.size(20.dp),
+                )
+                Text(
+                    text = loadingLabel,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextSecondary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    } else if (uiState.providers.isEmpty()) {
         item {
             TvEmptyState(
                 title = stringResource(R.string.settings_no_providers),
-                subtitle = stringResource(R.string.settings_no_providers_subtitle),
+                subtitle = stringResource(
+                    if (currentAppLayout().isPhone) R.string.settings_no_providers_subtitle_phone
+                    else R.string.settings_no_providers_subtitle
+                ),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 8.dp, bottom = 8.dp)
@@ -90,6 +140,9 @@ public fun LazyListScope.providerSection(
         }
     } else {
         item {
+            val phone = currentAppLayout().isPhone
+            val widePhone = isWidePhoneLayout()
+            val phoneGutter = LocalAppSpacing.current.screenGutter
             val providerIds = uiState.providers.map { it.id }
             LaunchedEffect(uiState.providers) {
                 while (true) {
@@ -120,12 +173,31 @@ public fun LazyListScope.providerSection(
                 Text(
                     text = stringResource(R.string.settings_provider_selector_hint),
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim,
+                    color = TextSecondary,
                     modifier = Modifier.padding(bottom = 10.dp)
                 )
-                LazyRow(
+                // Entering the row lands on the selected provider (the one whose card is shown), not the first tab.
+                val providerTabsState = rememberLazyListState()
+                val selectedTabFocus = remember { FocusRequester() }
+                FocusSafeLazyRow(
+                    state = providerTabsState,
+                    modifier = Modifier.enterOnActiveItem(
+                        ActiveRowTarget(
+                            selectedTabFocus,
+                            uiState.providers.indexOfFirst { it.id == selectedProvider.id },
+                            providerTabsState
+                        )
+                    ),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    contentPadding = PaddingValues(bottom = 14.dp)
+                    contentPadding = PaddingValues(bottom = 14.dp),
+                    // The content pane pads its start and end (TV layout); the tabs slide off the pane edge past it.
+                    // On a phone the pane pads by the screen gutter beside the category list, or by compactInset alone.
+                    edgeGutterStart = if (phone) {
+                        if (widePhone) phoneGutter else SettingsDesignTokens.compactInset
+                    } else SettingsDesignTokens.space24,
+                    edgeGutterEnd = if (phone) {
+                        if (widePhone) 0.dp else SettingsDesignTokens.compactInset
+                    } else SettingsDesignTokens.tvHorizontalInset
                 ) {
                     items(uiState.providers, key = { it.id }) { provider ->
                         ProviderSelectorTab(
@@ -134,9 +206,11 @@ public fun LazyListScope.providerSection(
                             isActive = provider.id == uiState.activeProviderId,
                             showType = uiState.providers.count { it.name == provider.name } > 1,
                             onClick = { selectedProviderId = provider.id },
-                            modifier = if (
-                                targetItemId == "sources.active_provider" && provider.id == selectedProvider.id
-                            ) targetFocusModifier else Modifier,
+                            modifier = if (provider.id == selectedProvider.id) {
+                                Modifier
+                                    .focusRequester(selectedTabFocus)
+                                    .then(if (targetItemId == "sources.active_provider") targetFocusModifier else Modifier)
+                            } else Modifier,
                         )
                     }
                 }
@@ -154,6 +228,7 @@ public fun LazyListScope.providerSection(
                 diagnostics = uiState.diagnosticsByProvider[selectedProvider.id],
                 databaseMaintenance = uiState.databaseMaintenance,
                 syncWarnings = uiState.syncWarningsByProvider[selectedProvider.id].orEmpty(),
+                guideLastError = uiState.guideLastErrorByProvider[selectedProvider.id],
                 onRetryWarningAction = { action -> viewModel.retryWarningAction(selectedProvider.id, action) },
                 onConnect = { viewModel.setActiveProvider(selectedProvider.id) },
                 onCheckAvailability = { viewModel.checkProviderAvailability(selectedProvider.id) },
@@ -211,6 +286,10 @@ public fun LazyListScope.providerSection(
                     onRenameProfile = { profileId ->
                         providerState.selectedCombinedProfileId = profileId
                         providerState.showRenameCombinedDialog = true
+                    },
+                    onOptionsProfile = { profileId ->
+                        providerState.selectedCombinedProfileId = profileId
+                        providerState.showCombinedOptionsDialog = true
                     },
                     onAddProvider = { profileId ->
                         providerState.selectedCombinedProfileId = profileId

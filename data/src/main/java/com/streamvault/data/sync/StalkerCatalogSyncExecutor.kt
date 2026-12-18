@@ -34,6 +34,7 @@ import com.streamvault.domain.model.StalkerCatalogMode
 import com.streamvault.domain.model.StalkerRequestPriority
 import com.streamvault.domain.model.SyncMetadata
 import com.streamvault.domain.model.VodSyncMode
+import com.streamvault.domain.model.contentPolicy
 import com.streamvault.domain.repository.ProviderSnapshotRepository
 import com.streamvault.domain.repository.SyncMetadataRepository
 import com.streamvault.domain.sync.Section
@@ -51,14 +52,14 @@ import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicInteger
+import com.streamvault.domain.sync.SyncMessageCode
 
 private const val STALKER_EXECUTOR_TAG = "StalkerCatalogSync"
 private const val STALKER_MAX_PARALLEL_CATEGORY_FETCHES = 2
 private const val STALKER_BULK_LIVE_STALL_TIMEOUT_MILLIS = 30_000L
 private const val STALKER_BULK_LIVE_STALL_CHECK_INTERVAL_MILLIS = 1_000L
 private const val STALKER_BULK_LIVE_UNSUPPORTED_TTL_MILLIS = 6 * 60 * 60 * 1000L
-private const val LIVE_CATEGORY_SEQUENTIAL_MODE_WARNING =
-    "Live category sync downgraded to sequential mode after provider stress signals."
+private val LIVE_CATEGORY_SEQUENTIAL_MODE_WARNING = syncMessage(SyncMessageCode.WARN_LIVE_SEQUENTIAL_MODE)
 private const val FALLBACK_STAGE_BATCH_SIZE = 500
 
 /** Owns Stalker authentication, full catalog orchestration, and Live repair execution. */
@@ -97,7 +98,7 @@ internal class StalkerCatalogSyncExecutor(
         provider: Provider,
         force: Boolean,
         onProgress: ((String) -> Unit)?,
-        afterCatalogApply: suspend () -> Unit = {},
+        afterCatalogApply: (suspend () -> Unit)? = null,
         deferProviderStateUntilCatalogCommit: Boolean = false,
         bootstrap: Boolean = false
     ): SyncOutcome {
@@ -111,7 +112,7 @@ internal class StalkerCatalogSyncExecutor(
             throw IllegalStateException(message)
         }
         emitCatalogProgress(provider.id, Section.LIVE, null, null)
-        progress(provider.id, onProgress, "Connecting to portal...")
+        progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_CONNECTING_PORTAL))
         val api = createProvider(provider)
         val authenticatedProvider = requireResult(api.authenticate(), "Failed to authenticate with portal")
         val effectiveCatalogLayout = authenticatedProvider.catalogLayout
@@ -140,7 +141,7 @@ internal class StalkerCatalogSyncExecutor(
             if (deferProviderStateUntilCatalogCommit) {
                 val originalCallback = catalogCommitCallback
                 catalogCommitCallback = {
-                    originalCallback()
+                    originalCallback?.invoke()
                     clearIncompatibleVodCatalog()
                 }
             } else {
@@ -158,6 +159,9 @@ internal class StalkerCatalogSyncExecutor(
         }
         readinessTracker.authenticated(provider.id)
         reconcileStoredCategoryTypes(provider.id, effectiveCatalogLayout)
+        // Sections the user switched off are skipped silently. The layout is the freshly
+        // detected one, so a UNIFIED_VOD portal follows the unified (movies == VOD) rules.
+        val policy = provider.contentPolicy().copy(catalogLayout = effectiveCatalogLayout)
 
         var metadata = syncMetadataRepository.getMetadata(provider.id) ?: SyncMetadata(provider.id)
         val now = System.currentTimeMillis()
@@ -167,8 +171,8 @@ internal class StalkerCatalogSyncExecutor(
         var movieCategoryCount = 0
         var seriesCategoryCount = 0
 
-        if (force || ContentCachePolicy.shouldRefresh(metadata.lastLiveSuccess, ContentCachePolicy.CATALOG_TTL_MILLIS, now)) {
-            progress(provider.id, onProgress, "Downloading Live TV...")
+        if (policy.liveEnabled && (force || ContentCachePolicy.shouldRefresh(metadata.lastLiveSuccess, ContentCachePolicy.CATALOG_TTL_MILLIS, now))) {
+            progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_DOWNLOADING_SECTION, syncSection("Live TV")))
             val hiddenLiveCategoryIds = preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.LIVE).first()
             val requiredHiddenLiveCategoryIds = requiredHiddenCategoryIds(provider.id, ContentType.LIVE)
             val liveCatalogResult = syncLiveCatalogStaged(
@@ -202,8 +206,8 @@ internal class StalkerCatalogSyncExecutor(
         }
         readinessTracker.liveReady(provider.id)
 
-        if (force || catalogLayoutChanged || ContentCachePolicy.shouldRefresh(metadata.lastMovieSuccess, ContentCachePolicy.CATALOG_TTL_MILLIS, now)) {
-            progress(provider.id, onProgress, "Preparing Movies...")
+        if (policy.moviesEnabled && (force || catalogLayoutChanged || ContentCachePolicy.shouldRefresh(metadata.lastMovieSuccess, ContentCachePolicy.CATALOG_TTL_MILLIS, now))) {
+            progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_PREPARING_SECTION, syncSection("Movies")))
             val categories = when (val categoriesResult = if (effectiveCatalogLayout == CatalogLayout.UNIFIED_VOD) {
                 api.getUnifiedVodCategories()
             } else {
@@ -265,8 +269,8 @@ internal class StalkerCatalogSyncExecutor(
         if (effectiveCatalogLayout == CatalogLayout.UNIFIED_VOD) {
             categoryDao.deleteByProviderAndType(provider.id, ContentType.SERIES.name)
             seriesCategoryHydrationDao.deleteByProvider(provider.id)
-        } else if (force || catalogLayoutChanged || ContentCachePolicy.shouldRefresh(metadata.lastSeriesSuccess, ContentCachePolicy.CATALOG_TTL_MILLIS, now)) {
-            progress(provider.id, onProgress, "Preparing Series...")
+        } else if (policy.seriesEnabled && (force || catalogLayoutChanged || ContentCachePolicy.shouldRefresh(metadata.lastSeriesSuccess, ContentCachePolicy.CATALOG_TTL_MILLIS, now))) {
+            progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_PREPARING_SECTION, syncSection("Series")))
             val categories = when (val categoriesResult = api.getSeriesCategories()) {
                 is Result.Success -> categoriesResult.data
                 is Result.Error -> {
@@ -318,7 +322,7 @@ internal class StalkerCatalogSyncExecutor(
             if (queuedMovieIndex) add(ContentType.MOVIE)
             if (queuedSeriesIndex) add(ContentType.SERIES)
         }
-        if (preparedSections.isNotEmpty()) {
+        if (policy.vodEnabled && preparedSections.isNotEmpty()) {
             prepareVodCatalog(provider.copy(catalogLayout = effectiveCatalogLayout), bootstrap, preparedSections, onProgress)
         }
 
@@ -343,7 +347,7 @@ internal class StalkerCatalogSyncExecutor(
                 operation = SyncContinuationOperation.STALKER_BOOTSTRAP_RESUME,
                 reason = "full live catalog and VOD category shells are committed; fetch every VOD category head"
             )
-        } else {
+        } else if (policy.guideEnabled) {
             // SKIP only stops the provider's own guide; the background pass still refreshes
             // assigned external sources and re-resolves mappings for the updated channel list.
             continuationWork += SyncContinuation(
@@ -401,7 +405,7 @@ internal class StalkerCatalogSyncExecutor(
         val now = System.currentTimeMillis()
         val warnings = mutableListOf<String>()
         emitCatalogProgress(provider.id, Section.LIVE, null, null)
-        progress(provider.id, onProgress, "Retrying Live TV...")
+        progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_RETRYING_SECTION, syncSection("Live TV")))
         val api = createProvider(provider)
         val hiddenLiveCategoryIds = preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.LIVE).first()
         val requiredHiddenLiveCategoryIds = requiredHiddenCategoryIds(provider.id, ContentType.LIVE)
@@ -444,7 +448,7 @@ internal class StalkerCatalogSyncExecutor(
         hiddenLiveCategoryIds: Set<Long>,
         requiredHiddenLiveCategoryIds: Set<Long>,
         onProgress: ((String) -> Unit)?,
-        afterCatalogApply: suspend () -> Unit = {},
+        afterCatalogApply: (suspend () -> Unit)? = null,
         maxChannels: Int? = null,
         retryPendingCategoriesOnly: Boolean = false
     ): StagedStalkerLiveCatalogResult = coroutineScope {
@@ -496,13 +500,13 @@ internal class StalkerCatalogSyncExecutor(
                 preferredCategories = loaded.categories
                 categoriesErrorMessage = loaded.errorMessage
                 if (loaded.errorMessage != null) {
-                    warnings += "Live categories failed; recovered using bulk live channels."
+                    warnings += syncMessage(SyncMessageCode.WARN_LIVE_CATEGORIES_RECOVERED_BULK)
                 }
             }
             return preferredCategories
         }
         val runtimeProfile = CatalogSyncRuntimeProfile.from(applicationContext)
-        progress(provider.id, onProgress, "Loading live channels...")
+        progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_LOADING_LIVE_CHANNELS))
         var fallbackCollector = FallbackCategoryCollector(provider.id, ContentType.LIVE)
         val seenStreamIds = HashSet<Long>()
         val batch = ArrayList<Channel>(runtimeProfile.stageBatchSize)
@@ -583,7 +587,7 @@ internal class StalkerCatalogSyncExecutor(
                 )
             }
             suspend fun updateRetryQueue() {
-                afterCatalogApply()
+                afterCatalogApply?.invoke()
                 if (maxChannels != null) return
                 if (completeCategoryIds == null) {
                     liveCategoryRetryDao.deleteForProvider(provider.id)
@@ -749,7 +753,7 @@ internal class StalkerCatalogSyncExecutor(
                                     preferredCategories = reloaded.categories
                                     categoriesErrorMessage = reloaded.errorMessage
                                     if (reloaded.errorMessage != null) {
-                                        warnings += "Live categories failed; recovered using bulk live channels."
+                                        warnings += syncMessage(SyncMessageCode.WARN_LIVE_CATEGORIES_RECOVERED_BULK)
                                     }
                                 }
                                 markBulkProgress()
@@ -763,7 +767,7 @@ internal class StalkerCatalogSyncExecutor(
                             if (maxChannels == null || acceptedCount + batch.size < maxChannels) batch += channel
                             if (batch.size >= runtimeProfile.stageBatchSize) {
                                 flushBatch()
-                                progress(provider.id, onProgress, "Loading live channels... $acceptedCount imported")
+                                progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_LOADING_LIVE_CHANNELS_COUNT, acceptedCount))
                             }
                         }
                     }
@@ -796,7 +800,7 @@ internal class StalkerCatalogSyncExecutor(
                 is Result.Loading -> throw IllegalStateException("Unexpected loading state")
                 null -> {
                     bulkFailure = IOException("Bulk live request timed out; switching to category requests.")
-                    progress(provider.id, onProgress, "Bulk live request is slow; loading categories instead...")
+                    progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_BULK_LIVE_SLOW))
                 }
             }
 
@@ -811,14 +815,14 @@ internal class StalkerCatalogSyncExecutor(
                 return@coroutineScope StagedStalkerLiveCatalogResult(
                     acceptedCount = 0,
                     warnings = (warnings + listOfNotNull(
-                        "Live TV provider exposed no live channels; continuing with VOD and series only.",
+                        syncMessage(SyncMessageCode.WARN_LIVE_NONE_VOD_ONLY),
                         bulkFailure?.let { error -> sanitizeThrowableMessage(error) }?.takeIf { it.isNotBlank() }
                             ?.let { "Live TV fetch returned no usable channels: $it" }
                     )).distinct()
                 )
             }
             Log.w(STALKER_EXECUTOR_TAG, "Stalker bulk live sync failed for provider ${provider.id}; falling back to category live fetches.", bulkFailure)
-            warnings += "Bulk live request failed; recovered using per-category live fetches."
+            warnings += syncMessage(SyncMessageCode.WARN_LIVE_BULK_RECOVERED_PER_CATEGORY)
             val fallbackResult = fetchStalkerLiveChannelsByCategory(
                 provider,
                 api,
@@ -914,7 +918,7 @@ internal class StalkerCatalogSyncExecutor(
         }
 
         suspend fun fetchAndStage(category: XtreamCategory): TimedCategoryOutcome<Channel> {
-            val startedAt = System.currentTimeMillis()
+            val startedAt = System.nanoTime()
             val categoryId = category.categoryId.toLongOrNull()
             var attempt = newStage()
             var outcome: CategoryFetchOutcome<Channel>
@@ -1001,7 +1005,7 @@ internal class StalkerCatalogSyncExecutor(
                 completedStages.remove(category.categoryId)
                 outcome = CategoryFetchOutcome.Failure(category.categoryName, error)
             }
-            return TimedCategoryOutcome(category, outcome, System.currentTimeMillis() - startedAt)
+            return TimedCategoryOutcome(category, outcome, (System.nanoTime() - startedAt) / 1_000_000L)
         }
 
         suspend fun mergeCategoryStage(category: XtreamCategory): Boolean {
@@ -1049,7 +1053,7 @@ internal class StalkerCatalogSyncExecutor(
                 val attempted = mutableListOf<TimedCategoryOutcome<Channel>>()
                 for ((index, category) in categories.withIndex()) {
                     if (stagedAcceptedCount >= maxChannels) break
-                    progress(provider.id, onProgress, "Downloading Live TV by category ${index + 1}/${categories.size}...")
+                    progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_DOWNLOADING_BY_CATEGORY_COUNT, syncSection("Live TV"), index + 1, categories.size))
                     val outcome = fetchAndStage(category)
                     attempted += outcome
                     if (outcome.outcome !is CategoryFetchOutcome.Failure) mergeCategoryStage(category)
@@ -1086,13 +1090,13 @@ internal class StalkerCatalogSyncExecutor(
                     )
                 ) {
                     val failedRetryTotal = failureCount
-                    progress(provider.id, onProgress, "Retrying failed Live TV categories 0/$failedRetryTotal...")
+                    progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_RETRYING_FAILED_CATEGORIES, 0, failedRetryTotal))
                     timedOutcomes = categoryRecoverySupport.continueFailedCategoryOutcomes(
                         provider,
                         timedOutcomes,
                         fetchSequentially = ::fetchAndStage,
                         onCategoryRetried = { completed, total, _ ->
-                            progress(provider.id, onProgress, "Retrying failed Live TV categories $completed/$total...")
+                            progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_RETRYING_FAILED_CATEGORIES, completed, total))
                         }
                     )
                     if (downgradeRecommended) warnings += LIVE_CATEGORY_SEQUENTIAL_MODE_WARNING
@@ -1202,9 +1206,8 @@ internal class StalkerCatalogSyncExecutor(
         else -> false
     }
 
-    // English data-layer text, like the other sync warnings surfaced through SyncState.Partial.
     private fun truncatedCategoryWarning(sectionLabel: String, categoryName: String, shownCount: Int): String =
-        "$sectionLabel category \"$categoryName\" has more items than can be loaded; showing the first $shownCount."
+        syncMessage(SyncMessageCode.WARN_CATEGORY_TRUNCATED, syncSection(sectionLabel), categoryName, shownCount)
 
     private fun isPortalWideStalkerCategoryFailure(error: Throwable): Boolean =
         generateSequence(error) { it.cause }.any { cause ->

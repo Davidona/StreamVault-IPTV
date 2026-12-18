@@ -75,18 +75,18 @@ class Media3FrameThumbnailSessionReuseTest {
     }
 
     @Test
-    fun `a failed frame on a reused session closes it and the next request starts a fresh one`() = runTest {
+    fun `a null frame keeps the reused session and does not reconnect`() = runTest {
         val factory = ScriptedFactory { attempt ->
-            ScriptedSession { position -> if (attempt == 1 && position >= 20_000L) null else bitmap }
+            ScriptedSession { position -> if (attempt == 1 && position == 20_000L) null else bitmap }
         }
         val extractor = extractor(factory)
 
         assertThat(extractor.loadFrame(movie("a"), 10_000L)).isNotNull()
         assertThat(extractor.loadFrame(movie("a"), 20_000L)).isNull()
-        assertThat((factory.sessions[0] as ScriptedSession).closeCount).isEqualTo(1)
-        assertThat(extractor.loadFrame(movie("a"), 20_000L)).isNotNull()
+        assertThat((factory.sessions[0] as ScriptedSession).closeCount).isEqualTo(0)
+        assertThat(extractor.loadFrame(movie("a"), 30_000L)).isNotNull()
 
-        assertThat(factory.attempts).isEqualTo(2)
+        assertThat(factory.attempts).isEqualTo(1)
         extractor.closeIdleSession()
     }
 

@@ -1,6 +1,7 @@
 package com.streamvault.data.local.entity
 
 import androidx.room.ColumnInfo
+import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Fts4
@@ -209,11 +210,11 @@ data class BackupRestoreCheckpointEntity(
         onDelete = ForeignKey.CASCADE
     )],
     indices = [
-        Index(value = ["provider_id"]),
-        Index(value = ["provider_id", "category_id"]),
         Index(value = ["provider_id", "stream_id"], unique = true),
         Index(value = ["logical_group_id"]),
-        Index(value = ["provider_id", "category_id", "logical_group_id"])
+        Index(value = ["provider_id", "category_id", "logical_group_id"]),
+        Index(value = ["provider_id", "number", "id"]),
+        Index(value = ["provider_id", "category_id", "number", "id"])
     ]
 )
 data class ChannelEntity(
@@ -240,7 +241,8 @@ data class ChannelEntity(
     @ColumnInfo(name = "playback_metadata_json") val playbackMetadataJson: String? = null,
     @ColumnInfo(name = "sync_fingerprint") val syncFingerprint: String = "",
     @ColumnInfo(name = "catch_up_type") val catchUpType: String? = null,
-    @ColumnInfo(name = "catch_up_correction_seconds") val catchUpCorrectionSeconds: Int = 0
+    @ColumnInfo(name = "catch_up_correction_seconds") val catchUpCorrectionSeconds: Int = 0,
+    @ColumnInfo(name = "epg_shift_minutes") val epgShiftMinutes: Int = 0
 )
 
 data class ChannelBrowseEntity(
@@ -266,13 +268,21 @@ data class ChannelBrowseEntity(
     @ColumnInfo(name = "logical_group_id") val logicalGroupId: String = "",
     @ColumnInfo(name = "error_count") val errorCount: Int = 0,
     @ColumnInfo(name = "catch_up_type") val catchUpType: String? = null,
-    @ColumnInfo(name = "catch_up_correction_seconds") val catchUpCorrectionSeconds: Int = 0
+    @ColumnInfo(name = "catch_up_correction_seconds") val catchUpCorrectionSeconds: Int = 0,
+    @ColumnInfo(name = "epg_shift_minutes") val epgShiftMinutes: Int = 0
 )
 
 data class ChannelGuideLookupEntity(
     val id: Long = 0,
     @ColumnInfo(name = "stream_id") val streamId: Long = 0,
-    @ColumnInfo(name = "epg_channel_id") val epgChannelId: String? = null
+    @ColumnInfo(name = "epg_channel_id") val epgChannelId: String? = null,
+    @ColumnInfo(name = "epg_shift_minutes") val epgShiftMinutes: Int = 0
+)
+
+/** Channel id with its per-channel guide offset (M3U `tvg-shift`), minutes. */
+data class ChannelEpgShiftEntity(
+    val id: Long = 0,
+    @ColumnInfo(name = "epg_shift_minutes") val epgShiftMinutes: Int = 0
 )
 
 data class ChannelGuideSyncEntity(
@@ -385,8 +395,9 @@ data class PlaybackCompatibilityRecordEntity(
         Index(value = ["provider_id"]),
         Index(value = ["provider_id", "category_id"]),
         Index(value = ["provider_id", "stream_id"], unique = true),
-        Index(name = "index_movies_provider_id_name_id", value = ["provider_id", "name", "id"]),
-        Index(name = "index_movies_provider_id_category_id_name_id", value = ["provider_id", "category_id", "name", "id"]),
+        Index(value = ["tmdb_id"]),
+        Index(name = "index_movies_provider_id_sort_name_id", value = ["provider_id", "sort_name", "id"]),
+        Index(name = "index_movies_provider_id_category_id_sort_name_id", value = ["provider_id", "category_id", "sort_name", "id"]),
         Index(name = "index_movies_provider_id_rating_name_id", value = ["provider_id", "rating", "name", "id"]),
         Index(name = "index_movies_provider_id_added_at_release_date_name_id", value = ["provider_id", "added_at", "release_date", "name", "id"])
     ]
@@ -396,6 +407,7 @@ data class MovieEntity(
     val id: Long = 0,
     @ColumnInfo(name = "stream_id") val streamId: Long = 0,
     val name: String,
+    @ColumnInfo(name = "sort_name", defaultValue = "''") val sortName: String = catalogSortKey(name),
     @ColumnInfo(name = "poster_url") val posterUrl: String? = null,
     @ColumnInfo(name = "backdrop_url") val backdropUrl: String? = null,
     @ColumnInfo(name = "category_id") val categoryId: Long? = null,
@@ -464,8 +476,9 @@ data class MovieBrowseEntity(
         Index(value = ["provider_id", "series_id"], unique = true),
         // Binder lookups by the text series key (Jellyfin GUIDs etc.).
         Index(value = ["provider_id", "provider_series_id"]),
-        Index(name = "index_series_provider_id_name_id", value = ["provider_id", "name", "id"]),
-        Index(name = "index_series_provider_id_category_id_name_id", value = ["provider_id", "category_id", "name", "id"]),
+        Index(value = ["tmdb_id"]),
+        Index(name = "index_series_provider_id_sort_name_id", value = ["provider_id", "sort_name", "id"]),
+        Index(name = "index_series_provider_id_category_id_sort_name_id", value = ["provider_id", "category_id", "sort_name", "id"]),
         Index(name = "index_series_provider_id_rating_name_id", value = ["provider_id", "rating", "name", "id"]),
         Index(name = "index_series_provider_id_last_modified_name_id", value = ["provider_id", "last_modified", "name", "id"])
     ]
@@ -476,6 +489,7 @@ data class SeriesEntity(
     @ColumnInfo(name = "series_id") val seriesId: Long = 0,
     @ColumnInfo(name = "provider_series_id") val providerSeriesId: String? = null,
     val name: String,
+    @ColumnInfo(name = "sort_name", defaultValue = "''") val sortName: String = catalogSortKey(name),
     @ColumnInfo(name = "poster_url") val posterUrl: String? = null,
     @ColumnInfo(name = "backdrop_url") val backdropUrl: String? = null,
     @ColumnInfo(name = "category_id") val categoryId: Long? = null,
@@ -683,7 +697,64 @@ data class ChannelImportStageEntity(
     @ColumnInfo(name = "playback_metadata_json") val playbackMetadataJson: String? = null,
     @ColumnInfo(name = "sync_fingerprint") val syncFingerprint: String = "",
     @ColumnInfo(name = "catch_up_type") val catchUpType: String? = null,
-    @ColumnInfo(name = "catch_up_correction_seconds") val catchUpCorrectionSeconds: Int = 0
+    @ColumnInfo(name = "catch_up_correction_seconds") val catchUpCorrectionSeconds: Int = 0,
+    @ColumnInfo(name = "epg_shift_minutes") val epgShiftMinutes: Int = 0
+)
+
+/**
+ * Secondary category membership of an M3U channel that lists several groups in one `group-title`
+ * (semicolon separated). The first group stays the channel's primary category in
+ * `channels.category_id`; only the remaining groups are stored here. `category_id` is the provider
+ * category id (same value space as `channels.category_id` / `categories.category_id`).
+ */
+@Entity(
+    tableName = "channel_category_memberships",
+    primaryKeys = ["channel_id", "category_id"],
+    foreignKeys = [
+        ForeignKey(
+            entity = ChannelEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["channel_id"],
+            onDelete = ForeignKey.CASCADE
+        ),
+        ForeignKey(
+            entity = ProviderEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["provider_id"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ],
+    indices = [
+        Index(value = ["provider_id", "category_id", "channel_id"]),
+        Index(value = ["channel_id"])
+    ]
+)
+data class ChannelCategoryMembershipEntity(
+    @ColumnInfo(name = "channel_id") val channelId: Long,
+    @ColumnInfo(name = "provider_id") val providerId: Long,
+    @ColumnInfo(name = "category_id") val categoryId: Long
+)
+
+/** Staged secondary memberships of an in-flight M3U import, keyed by the channel's stream id. */
+@Entity(
+    tableName = "channel_category_import_stage",
+    primaryKeys = ["session_id", "provider_id", "stream_id", "category_id"],
+    foreignKeys = [ForeignKey(
+        entity = ProviderEntity::class,
+        parentColumns = ["id"],
+        childColumns = ["provider_id"],
+        onDelete = ForeignKey.CASCADE
+    )],
+    indices = [
+        Index(value = ["provider_id"]),
+        Index(value = ["session_id", "provider_id"])
+    ]
+)
+data class ChannelCategoryImportStageEntity(
+    @ColumnInfo(name = "session_id") val sessionId: Long,
+    @ColumnInfo(name = "provider_id") val providerId: Long,
+    @ColumnInfo(name = "stream_id") val streamId: Long,
+    @ColumnInfo(name = "category_id") val categoryId: Long
 )
 
 @Entity(
@@ -705,6 +776,7 @@ data class MovieImportStageEntity(
     @ColumnInfo(name = "provider_id") val providerId: Long,
     @ColumnInfo(name = "stream_id") val streamId: Long,
     val name: String,
+    @ColumnInfo(name = "sort_name", defaultValue = "''") val sortName: String = catalogSortKey(name),
     @ColumnInfo(name = "poster_url") val posterUrl: String? = null,
     @ColumnInfo(name = "backdrop_url") val backdropUrl: String? = null,
     @ColumnInfo(name = "category_id") val categoryId: Long? = null,
@@ -749,6 +821,7 @@ data class SeriesImportStageEntity(
     @ColumnInfo(name = "provider_series_id") val providerSeriesId: String? = null,
     @ColumnInfo(name = "provider_series_key") val providerSeriesKey: String = providerSeriesId?.takeIf { it.isNotBlank() } ?: seriesId.toString(),
     val name: String,
+    @ColumnInfo(name = "sort_name", defaultValue = "''") val sortName: String = catalogSortKey(name),
     @ColumnInfo(name = "poster_url") val posterUrl: String? = null,
     @ColumnInfo(name = "backdrop_url") val backdropUrl: String? = null,
     @ColumnInfo(name = "category_id") val categoryId: Long? = null,
@@ -797,12 +870,9 @@ data class CategoryImportStageEntity(
 @Entity(
     tableName = "programs",
     indices = [
-        Index(value = ["provider_id"]),
-        Index(value = ["provider_id", "channel_id"]),
         Index(value = ["provider_id", "end_time", "channel_id"]),
         Index(value = ["provider_id", "start_time", "end_time"]),
         Index(value = ["start_time"]),
-        Index(value = ["provider_id", "channel_id", "start_time"]),
         Index(value = ["provider_id", "channel_id", "start_time", "end_time"], unique = true)
     ]
 )
@@ -908,6 +978,13 @@ data class VirtualGroupEntity(
     val identityKey: String = java.util.UUID.randomUUID().toString()
 )
 
+/** Live category count: [itemCount] lists secondary memberships too, [primaryCount] does not. */
+data class LiveCategoryCount(
+    @ColumnInfo(name = "category_id") val categoryId: Long,
+    @ColumnInfo(name = "item_count") val itemCount: Int,
+    @ColumnInfo(name = "primary_count") val primaryCount: Int
+)
+
 data class CategoryCount(
     @ColumnInfo(name = "category_id") val categoryId: Long,
     @ColumnInfo(name = "item_count") val item_count: Int
@@ -952,6 +1029,39 @@ data class PlaybackHistoryEntity(
     /** Parent series key, only for episode rows. */
     @ColumnInfo(name = "parent_remote_content_id") val parentRemoteContentId: String? = null,
     @ColumnInfo(name = "catalog_missing_since") val catalogMissingSince: Long? = null
+)
+
+/**
+ * A history row that was removed on this device, kept so watch progress sync can tell the other devices.
+ *
+ * `parent_remote_content_id` is NOT NULL and holds the empty string for rows without a parent series:
+ * SQLite treats NULLs as distinct in a unique index, so a nullable column would let the same removal
+ * be stored twice. The unique index makes a repeated removal replace the older record (newest wins).
+ */
+@Entity(
+    tableName = "playback_history_removals",
+    foreignKeys = [ForeignKey(
+        entity = ProviderEntity::class,
+        parentColumns = ["id"],
+        childColumns = ["provider_id"],
+        onDelete = ForeignKey.CASCADE
+    )],
+    indices = [
+        Index(
+            value = ["provider_id", "content_type", "remote_content_id", "parent_remote_content_id"],
+            unique = true
+        )
+    ]
+)
+data class PlaybackHistoryRemovalEntity(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    @ColumnInfo(name = "provider_id") val providerId: Long,
+    @ColumnInfo(name = "content_type") val contentType: ContentType,
+    @ColumnInfo(name = "remote_content_id") val remoteContentId: String,
+    /** Parent series key of an episode, or the empty string; never null (see the class comment). */
+    @ColumnInfo(name = "parent_remote_content_id") val parentRemoteContentId: String = "",
+    @ColumnInfo(name = "removed_at") val removedAt: Long
 )
 
 @Entity(
@@ -1280,9 +1390,8 @@ data class EpgChannelEntity(
         onDelete = ForeignKey.CASCADE
     )],
     indices = [
-        Index(value = ["epg_source_id", "xmltv_channel_id", "start_time"]),
         Index(value = ["epg_source_id", "xmltv_channel_id", "start_time", "end_time"], unique = true),
-        Index(value = ["epg_source_id"]),
+        Index(value = ["epg_source_id", "end_time"]),
         Index(value = ["start_time"])
     ]
 )
@@ -1304,6 +1413,12 @@ data class EpgProgrammeEntity(
 )
 
 // ── Channel EPG Mapping (resolved) ─────────────────────────────────
+
+/** An external-guide programme matched by search, with the internal channel it is mapped to. */
+data class EpgProgrammeSearchRow(
+    @Embedded val programme: EpgProgrammeEntity,
+    @ColumnInfo(name = "provider_channel_id") val providerChannelId: Long
+)
 
 @Entity(
     tableName = "channel_epg_mappings",

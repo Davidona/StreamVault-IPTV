@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_dns_title">Biztonságos DNS</string>
+    <string name="private_dns_description">Titkosított DNS-kiszolgáló használata csak a StreamVaulthoz</string>
+    <string name="private_dns_help">A StreamVault alapértelmezés szerint az eszköz DNS-ét használja, beleértve az Android Privát DNS beállítását is. Válasszon lent biztonságos DNS-kiszolgálót, hogy csak a StreamVault használja, például olyan tévéken, amelyek elrejtik a Privát DNS beállítást.</string>
+    <string name="private_dns_device_status">Az eszköz privát DNS-e</string>
+    <string name="private_dns_device_off">Ki</string>
+    <string name="private_dns_device_automatic">Automatikus</string>
+    <string name="private_dns_device_unknown">Ez az eszköz nem jelenti</string>
+    <string name="private_dns_option_device">Eszköz DNS-e (alapértelmezett)</string>
+    <string name="private_dns_option_device_summary">Az eszközön beállított DNS-t használja</string>
+    <string name="private_dns_option_preset_summary">Titkosítva DNS over HTTPS-szel</string>
+    <string name="private_dns_option_custom_doh">Egyéni DNS over HTTPS</string>
+    <string name="private_dns_option_custom_dot">Egyéni DNS over TLS</string>
+    <string name="private_dns_not_set">Nincs beállítva</string>
+    <string name="private_dns_selected_value">Kiválasztva · %1$s</string>
+    <string name="private_dns_strict">Kapcsolatok blokkolása, ha a biztonságos DNS meghibásodik</string>
+    <string name="private_dns_strict_summary">Kikapcsolva a StreamVault az eszköz DNS-ét használja, amíg a biztonságos DNS-kiszolgáló nem érhető el.</string>
+    <string name="private_dns_strict_unavailable">Először válasszon biztonságos DNS-kiszolgálót.</string>
+    <string name="private_dns_test">DNS-kiszolgáló tesztelése</string>
+    <string name="private_dns_test_idle">Ellenőrzi, hogy a kiválasztott DNS-kiszolgáló válaszol-e</string>
+    <string name="private_dns_test_running">Tesztelés…</string>
+    <string name="private_dns_test_working">Működik · %1$d ms</string>
+    <string name="private_dns_test_unreachable">A DNS-kiszolgáló nem érhető el</string>
+    <string name="private_dns_test_invalid">A kiszolgáló címe érvénytelen</string>
+    <string name="private_dns_save_failed">A DNS-beállítást nem sikerült menteni. Próbálja újra.</string>
+    <string name="private_dns_doh_dialog_subtitle">Adja meg a DNS-kiszolgáló teljes https:// címét, például https://dns.nextdns.io/abc123</string>
+    <string name="private_dns_dot_dialog_subtitle">Adja meg a DNS-kiszolgáló gazdagépnevét, ahogy az Android Privát DNS beállításában, például dns.adguard-dns.com</string>
+    <string name="private_dns_address_label">Kiszolgáló címe</string>
+    <string name="private_dns_use_device_hostname">Az eszköz kiszolgálójának használata: %1$s</string>
+    <string name="private_dns_invalid_doh">Adjon meg https://-sel kezdődő címet</string>
+    <string name="private_dns_invalid_dot">Adjon meg gazdagépnevet, például dns.example.com</string>
+</resources>

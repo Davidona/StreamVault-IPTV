@@ -23,7 +23,13 @@ data class StalkerAdvancedOptions(
     val proxyHost: String = "",
     val proxyPort: Int? = null,
     val requestRules: List<StalkerRequestRule> = emptyList(),
-    val catalogLoadOrder: StalkerCatalogLoadOrder = StalkerCatalogLoadOrder.PARALLEL
+    val catalogLoadOrder: StalkerCatalogLoadOrder = StalkerCatalogLoadOrder.PARALLEL,
+    /**
+     * When true, blank serial number / device ID / device ID 2 fields and the `hw_version_2`
+     * hash are derived from the MAC address (see [deriveStalkerIdentity]). Default false keeps
+     * the identity of every existing provider unchanged.
+     */
+    val macDerivedIdentity: Boolean = false
 ) {
     val normalizedLink: String
         get() = when {

@@ -33,7 +33,9 @@ class StremioDirectoryViewModel @Inject constructor(
         val defaultUrl = "https://v3-cinemeta.strem.io/manifest.json"
         val bootstrap = MutableStateFlow<com.streamvault.domain.model.Result<StremioManifest>?>(null)
         viewModelScope.launch {
-            if (!contentAccess.canAccessContentNow()) return@launch
+            // The preference loads asynchronously; wait for access to become allowed instead of
+            // deciding once from the not-yet-loaded (null) state.
+            contentAccess.state.first { it.canAccessContent }
             bootstrap.value = try {
                 withTimeout(8_000) { repository.inspectAddon(defaultUrl) }
             } catch (_: TimeoutCancellationException) {
@@ -42,9 +44,15 @@ class StremioDirectoryViewModel @Inject constructor(
             } catch (_: Exception) { com.streamvault.domain.model.Result.error("Addon request failed") }
         }
         viewModelScope.launch {
-            combine(repository.observeAddons(), bootstrap) { addons, default -> addons to default }
-                .collectLatest { (addons, default) ->
-                if (!contentAccess.canAccessContentNow()) {
+            combine(
+                repository.observeAddons(),
+                bootstrap,
+                contentAccess.state.map { it.hidden }.distinctUntilChanged()
+            ) { addons, default, hidden -> Triple(addons, default, hidden) }
+                .collectLatest { (addons, default, hidden) ->
+                if (hidden == null) return@collectLatest // preference not loaded yet; keep loading
+                if (hidden) {
+                    request?.cancel()
                     mutableState.update { it.copy(loading = false, entries = emptyList()) }
                     return@collectLatest
                 }

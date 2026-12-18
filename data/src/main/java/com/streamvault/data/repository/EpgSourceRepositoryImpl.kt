@@ -21,6 +21,7 @@ import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.model.EpgMatchType
 import com.streamvault.domain.model.EpgOverrideCandidate
 import com.streamvault.domain.model.EpgSourceType
+import com.streamvault.data.parser.XmltvParseResult
 import com.streamvault.data.parser.XmltvParser
 import com.streamvault.data.parser.XmltvIngestionLimits
 import com.streamvault.data.parser.XmltvLimitExceeded
@@ -52,6 +53,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import com.streamvault.domain.util.KeyedMutexRegistry
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.yield
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.FilterInputStream
@@ -93,7 +95,7 @@ internal fun openLimitedXmltvInput(
     limits: XmltvIngestionLimits = XmltvIngestionLimits()
 ): InputStream {
     val rawLimited = limitEpgInput(rawInput, limits.maxRawBytes, XmltvLimitKind.RAW_BYTES)
-    val decompressed = xmltvParser.maybeDecompressGzip(url, rawLimited)
+    val decompressed = xmltvParser.maybeDecompressXmltv(url, rawLimited)
     return limitEpgInput(
         decompressed,
         limits.maxDecompressedBytes,
@@ -130,20 +132,40 @@ class EpgSourceRepositoryImpl @Inject constructor(
     companion object {
         private const val TAG = "EpgSourceRepo"
         private const val MAX_EPG_RAW_SIZE_BYTES = NetworkTimeoutConfig.EPG_MAX_RAW_SIZE_BYTES
-        private const val CHANNEL_BATCH_SIZE = 500
-        private const val PROGRAMME_BATCH_SIZE = 500
+        private const val CHANNEL_BATCH_SIZE = 2_000
+        private const val PROGRAMME_BATCH_SIZE = 5_000
         private const val MAX_SYNTHESIZED_CHANNELS = 100_000
+        private const val SWAP_CHANNEL_CHUNK = 100
+        private const val SWAP_CHUNKS_PER_TRANSACTION = 3
+        private const val SWAP_DELETE_CHUNK_ROWS = 5_000
+        private const val ORPHAN_SOURCE_GRACE_MS = 10L * 60L * 1000L
         private const val MIN_REFRESH_INTERVAL_MS = 5L * 60L * 1000L // 5 minutes
         internal const val EMPTY_SOURCE_ERROR = "No programmes in guide; kept previous data"
+        internal const val INTERRUPTED_DOWNLOAD_ERROR = "Guide download was interrupted by the server"
+
+        /** True when [error] or any cause is an HTTP/2 stream reset (e.g. "stream was reset: CANCEL"). */
+        internal fun isStreamReset(error: Throwable?): Boolean =
+            generateSequence(error) { it.cause }.take(8).any {
+                it is okhttp3.internal.http2.StreamResetException
+            }
     }
 
     private val sourceRefreshMutexes = KeyedMutexRegistry<Long>()
 
     // Dedicated client for EPG downloads: longer read timeout for large/slow feeds,
-    // and no automatic Accept-Encoding: gzip (we handle gzip manually via maybeDecompressGzip).
+    // and no automatic Accept-Encoding: gzip (we inspect XMLTV compression magic manually).
     private val epgHttpClient: OkHttpClient by lazy {
         okHttpClient.newBuilder()
+            // Guide files can be hundreds of MB: keep them out of the shared HTTP disk cache (NET-07).
+            .cache(null)
             .readTimeout(NetworkTimeoutConfig.EPG_READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .build()
+    }
+
+    // Fallback for servers/CDNs that reset HTTP/2 streams on large downloads; same config, HTTP/1.1 only.
+    private val epgHttp1Client: OkHttpClient by lazy {
+        epgHttpClient.newBuilder()
+            .protocols(listOf(okhttp3.Protocol.HTTP_1_1))
             .build()
     }
 
@@ -224,13 +246,109 @@ class EpgSourceRepositoryImpl @Inject constructor(
     }
 
     override suspend fun deleteSource(id: Long) {
-        val affectedProviderIds = providerEpgSourceDao.getProviderIdsForSourceSync(id)
-        // Cascade: delete channels + programmes for this source, then the source itself
-        epgProgrammeDao.deleteBySource(id)
-        epgChannelDao.deleteBySource(id)
-        epgSourceDao.delete(id)
+        // Hold the refresh lock so a running refresh cannot re-insert rows or swap staging rows
+        // into a source that is being deleted. A refresh holds this lock for its whole run, so
+        // deletion waits for it. Deletes stay in bounded chunks (not one transaction) because a
+        // guide can hold millions of programmes; every chunk is idempotent and the source row goes
+        // last, so an interrupted delete is simply retried.
+        val affectedProviderIds = sourceRefreshMutexes.withLock(id) {
+            val providerIds = providerEpgSourceDao.getProviderIdsForSourceSync(id)
+            // The staging rows (-id) of an interrupted refresh go with it so they cannot leak.
+            deleteSourceRows(id)
+            deleteSourceRows(-id)
+            providerIds
+        }
+        // Registry removes only idle entries, so this cannot drop a mutex someone holds or awaits.
         sourceRefreshMutexes.forget(id)
         resolveAffectedProviders(affectedProviderIds)
+    }
+
+    /**
+     * Removes PLAYLIST-origin sources that no provider references any more, and staging rows
+     * (negative ids) left behind by a refresh that died. Each source is cleaned under its refresh
+     * lock, so a refresh that is running right now is never disturbed (it holds the lock for the
+     * whole download/parse/swap). Fresh sources get a grace period: `addSource` and
+     * `assignSourceToProvider` are two steps and must not be separated by this cleanup.
+     */
+    override suspend fun cleanupOrphanedSources(): Int {
+        var removed = 0
+        val createdBefore = System.currentTimeMillis() - ORPHAN_SOURCE_GRACE_MS
+        for (id in epgSourceDao.getUnreferencedPlaylistSourceIds(createdBefore)) {
+            // A source that is refreshing right now is skipped, not waited for; the next pass gets it.
+            val deleted = sourceRefreshMutexes.tryWithLock(id) {
+                // Re-check under the lock: an assignment may have appeared meanwhile.
+                if (epgSourceDao.countUnreferencedPlaylistSource(id, createdBefore) > 0) {
+                    deleteSourceRows(id)
+                    deleteSourceRows(-id)
+                    true
+                } else {
+                    false
+                }
+            }
+            if (deleted == true) removed++
+            sourceRefreshMutexes.forget(id)
+        }
+        for (stagingId in epgSourceDao.getStagingSourceIds()) {
+            // A live refresh holds this lock for its whole run, so holding it here means any staging
+            // row still present is a crash leftover; a held lock means "in use": skip it.
+            val deleted = sourceRefreshMutexes.tryWithLock(-stagingId) {
+                deleteSourceRows(stagingId)
+                true
+            }
+            if (deleted == true) removed++
+        }
+        return removed
+    }
+
+    /** Deletes every channel and programme of [sourceId] in bounded statements, then the source row. */
+    private suspend fun deleteSourceRows(sourceId: Long) {
+        while (epgProgrammeDao.deleteBySourceChunk(sourceId, SWAP_DELETE_CHUNK_ROWS) >= SWAP_DELETE_CHUNK_ROWS) {
+            yield()
+        }
+        while (epgChannelDao.deleteBySourceChunk(sourceId, SWAP_DELETE_CHUNK_ROWS) >= SWAP_DELETE_CHUNK_ROWS) {
+            yield()
+        }
+        epgSourceDao.delete(sourceId)
+    }
+
+    /**
+     * Publishes a fully staged guide (rows under [stagingId]) as [sourceId]. Parsing already wrote
+     * the staging rows in short batches, so this only moves rows, one short transaction per group
+     * of channels: each deletes those channels' live rows and moves their staged rows, so a reader
+     * sees every channel either fully old or fully new, never empty. If the process dies part way,
+     * the unswapped channels keep their old guide, the swapped ones have the new one, and whatever
+     * is left under [stagingId] is removed by [cleanupOrphanedSources]. Channels the new feed no
+     * longer lists are removed last.
+     */
+    private suspend fun swapStagedSource(stagingId: Long, sourceId: Long, removeMissing: Boolean = true) {
+        val stagedIds = LinkedHashSet<String>().apply {
+            addAll(epgProgrammeDao.getChannelIdsForSource(stagingId))
+            addAll(epgChannelDao.getChannelIdsForSource(stagingId))
+        }
+        val previousIds = LinkedHashSet<String>().apply {
+            addAll(epgProgrammeDao.getChannelIdsForSource(sourceId))
+            addAll(epgChannelDao.getChannelIdsForSource(sourceId))
+        }
+        stagedIds.chunked(SWAP_CHANNEL_CHUNK).chunked(SWAP_CHUNKS_PER_TRANSACTION).forEach { group ->
+            transactionRunner.inTransaction {
+                group.forEach { ids ->
+                    epgProgrammeDao.deleteForChannels(sourceId, ids)
+                    epgChannelDao.deleteForChannels(sourceId, ids)
+                    epgProgrammeDao.moveChannelsToSource(stagingId, sourceId, ids)
+                    epgChannelDao.moveChannelsToSource(stagingId, sourceId, ids)
+                }
+            }
+            yield()
+        }
+        // A truncated download must not delete the guide of channels it never reached.
+        if (removeMissing) previousIds.filterNot(stagedIds::contains).chunked(SWAP_CHANNEL_CHUNK).forEach { ids ->
+            transactionRunner.inTransaction {
+                epgProgrammeDao.deleteForChannels(sourceId, ids)
+                epgChannelDao.deleteForChannels(sourceId, ids)
+            }
+            yield()
+        }
+        epgSourceDao.delete(stagingId)
     }
 
     override suspend fun setSourceEnabled(id: Long, enabled: Boolean) {
@@ -301,6 +419,19 @@ class EpgSourceRepositoryImpl @Inject constructor(
     private suspend fun refreshSourceInternal(
         sourceId: Long,
         resolveAffectedProviders: Boolean
+    ): Result<Unit> {
+        val first = refreshSourceOnce(sourceId, resolveAffectedProviders, forceHttp1 = false)
+        if (first is Result.Error && isStreamReset(first.exception)) {
+            Log.w(TAG, "Source $sourceId download was reset over HTTP/2; retrying once over HTTP/1.1")
+            return refreshSourceOnce(sourceId, resolveAffectedProviders, forceHttp1 = true)
+        }
+        return first
+    }
+
+    private suspend fun refreshSourceOnce(
+        sourceId: Long,
+        resolveAffectedProviders: Boolean,
+        forceHttp1: Boolean
     ): Result<Unit> = withContext(Dispatchers.IO) {
         sourceRefreshMutexes.withLock(sourceId) {
             val source = epgSourceDao.getById(sourceId)
@@ -342,7 +473,8 @@ class EpgSourceRepositoryImpl @Inject constructor(
                         }
                         .build()
                         .withRequestProfile(requestProfile)
-                    val ownedResponse = epgHttpClient.newCall(request).openCancellableResponse()
+                    val client = if (forceHttp1) epgHttp1Client else epgHttpClient
+                    val ownedResponse = client.newCall(request).openCancellableResponse()
                     val response = ownedResponse.response
 
                     if (response.code == 304) {
@@ -408,9 +540,13 @@ class EpgSourceRepositoryImpl @Inject constructor(
                 val sourceTimezoneId = source.parserTimezoneId()
                 prepareStagingSource(source, stagingId)
 
+                var programmeLimitHit: XmltvLimitExceeded? = null
+                var parseResult: XmltvParseResult? = null
+                var partialByLimit = false
                 rawInputStream.use { raw ->
                     openLimitedXmltvInput(raw, source.url, xmltvParser).use { decompressed ->
-                        xmltvParser.parseStreamingWithChannels(
+                      try {
+                        parseResult = xmltvParser.parseStreamingWithChannels(
                             inputStream = decompressed,
                             timezoneId = sourceTimezoneId,
                             onChannel = { xmltvChannel ->
@@ -427,8 +563,9 @@ class EpgSourceRepositoryImpl @Inject constructor(
                                 )
                                 channelCount++
                                 if (channelBatch.size >= CHANNEL_BATCH_SIZE) {
-                                    epgChannelDao.insertAll(channelBatch.toList())
+                                    val rows = channelBatch.toList()
                                     channelBatch.clear()
+                                    transactionRunner.inTransaction { epgChannelDao.insertAll(rows) }
                                 }
                             },
                             onProgramme = { programme ->
@@ -455,33 +592,48 @@ class EpgSourceRepositoryImpl @Inject constructor(
                                 )
                                 programmeCount++
                                 if (programmeBatch.size >= PROGRAMME_BATCH_SIZE) {
-                                    epgProgrammeDao.insertAll(programmeBatch.toList())
+                                    val rows = programmeBatch.toList()
                                     programmeBatch.clear()
+                                    transactionRunner.inTransaction { epgProgrammeDao.insertAll(rows) }
                                 }
                             }
                         )
+                      } catch (e: XmltvLimitExceeded) {
+                        // Too many programmes: keep what is already staged instead of discarding the
+                        // whole guide. Other limits (bytes, channels, fields) still fail the refresh.
+                        if (e.kind != XmltvLimitKind.PROGRAMMES || programmeCount == 0) throw e
+                        Log.w(TAG, "Source $sourceId hit the programme limit after $programmeCount programmes; keeping the partial guide")
+                        programmeLimitHit = e
+                        partialByLimit = true
+                      }
                     }
                 }
 
                 // Flush remaining staging batches
-                if (channelBatch.isNotEmpty()) {
-                    epgChannelDao.insertAll(channelBatch.toList())
-                }
-                undeclaredProgrammeChannelIds.chunked(CHANNEL_BATCH_SIZE).forEach { ids ->
-                    epgChannelDao.insertAll(
-                        ids.map { id ->
-                            EpgChannelEntity(
-                                epgSourceId = stagingId,
-                                xmltvChannelId = id,
-                                displayName = id,
-                                normalizedName = EpgNameNormalizer.normalize(id),
-                                iconUrl = null
+                // One transaction for the trailing channel rows, synthesized channels and trailing
+                // programmes: a single invalidation instead of one per statement.
+                if (channelBatch.isNotEmpty() || undeclaredProgrammeChannelIds.isNotEmpty() || programmeBatch.isNotEmpty()) {
+                    transactionRunner.inTransaction {
+                        if (channelBatch.isNotEmpty()) {
+                            epgChannelDao.insertAll(channelBatch.toList())
+                        }
+                        undeclaredProgrammeChannelIds.chunked(CHANNEL_BATCH_SIZE).forEach { ids ->
+                            epgChannelDao.insertAll(
+                                ids.map { id ->
+                                    EpgChannelEntity(
+                                        epgSourceId = stagingId,
+                                        xmltvChannelId = id,
+                                        displayName = id,
+                                        normalizedName = EpgNameNormalizer.normalize(id),
+                                        iconUrl = null
+                                    )
+                                }
                             )
                         }
-                    )
-                }
-                if (programmeBatch.isNotEmpty()) {
-                    epgProgrammeDao.insertAll(programmeBatch.toList())
+                        if (programmeBatch.isNotEmpty()) {
+                            epgProgrammeDao.insertAll(programmeBatch.toList())
+                        }
+                    }
                 }
 
                 if (programmeCount == 0) {
@@ -497,16 +649,19 @@ class EpgSourceRepositoryImpl @Inject constructor(
                     return@withLock Result.error("Failed to refresh EPG source: $EMPTY_SOURCE_ERROR")
                 }
 
-                // Atomically swap staging data into the real source ID
-                transactionRunner.inTransaction {
-                    epgChannelDao.deleteBySource(sourceId)
-                    epgProgrammeDao.deleteBySource(sourceId)
-                    epgChannelDao.moveToSource(stagingId, sourceId)
-                    epgProgrammeDao.moveToSource(stagingId, sourceId)
-                    epgSourceDao.delete(stagingId)
+                // Publish the staged guide in short per-channel-chunk transactions (DB-07).
+                val rootClosed = !partialByLimit && parseResult?.rootClosed == true
+                if (!rootClosed) {
+                    Log.w(TAG, "Source $sourceId ended before the closing </tv>; keeping guide for channels missing from this partial import")
                 }
+                swapStagedSource(stagingId, sourceId, removeMissing = rootClosed)
 
                 epgSourceDao.updateRefreshSuccess(sourceId, System.currentTimeMillis())
+                programmeLimitHit?.let { limit ->
+                    // Partial success: the swap and last-success bookkeeping above stand; surface the
+                    // truncation through the same status field used for refresh errors.
+                    epgSourceDao.updateRefreshError(sourceId, xmltvLimitMessage(limit))
+                }
                 epgSourceDao.updateConditionalHeaders(sourceId, responseEtag, responseLastModified)
                 if (resolveAffectedProviders) {
                     resolveAffectedProviders(providerEpgSourceDao.getProviderIdsForSourceSync(sourceId))
@@ -526,12 +681,17 @@ class EpgSourceRepositoryImpl @Inject constructor(
                     }
                 }
                 val limitError = e as? XmltvLimitExceeded
-                val statusMessage = limitError?.let(::xmltvLimitMessage) ?: (e.message ?: "Unknown error")
+                val interrupted = isStreamReset(e)
+                val statusMessage = when {
+                    limitError != null -> xmltvLimitMessage(limitError)
+                    interrupted -> INTERRUPTED_DOWNLOAD_ERROR
+                    else -> e.message ?: "Unknown error"
+                }
                 epgSourceDao.updateRefreshError(sourceId, statusMessage)
                 if (limitError != null) {
                     Result.error(statusMessage, e)
                 } else {
-                    Result.error("Failed to refresh EPG source: ${e.message}", e)
+                    Result.error("Failed to refresh EPG source: ${if (interrupted) statusMessage else e.message}", e)
                 }
             }
         }
@@ -543,16 +703,20 @@ class EpgSourceRepositoryImpl @Inject constructor(
     override suspend fun refreshAllForProvider(providerId: Long): Result<Unit> {
         val assignments = providerEpgSourceDao.getEnabledForProviderSync(providerId)
         val errors = mutableListOf<String>()
+        // Keep the first underlying exception so the caller's retry logic can classify
+        // transport failures (IOException etc.) instead of seeing a bare message.
+        var firstFailure: Throwable? = null
         for (assignment in assignments) {
             val result = refreshSourceInternal(assignment.epgSourceId, resolveAffectedProviders = false)
             if (result is Result.Error) {
                 errors.add("Source ${assignment.epgSourceId}: ${result.message}")
+                if (firstFailure == null) firstFailure = result.exception
             }
         }
         return if (errors.isEmpty()) {
             Result.success(Unit)
         } else {
-            Result.error("Some sources failed: ${errors.joinToString("; ")}")
+            Result.error("Some sources failed: ${errors.joinToString("; ")}", firstFailure)
         }
     }
 
@@ -682,6 +846,16 @@ class EpgSourceRepositoryImpl @Inject constructor(
         endTime: Long
     ): Map<String, List<Program>> =
         resolutionEngine.getResolvedProgrammes(providerId, channelIds, startTime, endTime)
+
+    override suspend fun searchResolvedPrograms(
+        providerId: Long,
+        query: String,
+        startTime: Long,
+        endTime: Long,
+        channelIds: List<Long>?,
+        limit: Int
+    ): Map<Long, List<Program>> =
+        resolutionEngine.searchResolvedProgrammes(providerId, query, startTime, endTime, channelIds, limit)
 
     private suspend fun resolveAffectedProviders(providerIds: Iterable<Long>) {
         providerIds

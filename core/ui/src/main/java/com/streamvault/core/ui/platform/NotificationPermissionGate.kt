@@ -93,6 +93,33 @@ fun rememberNotificationPermissionGate(
     )
 }
 
+/**
+ * Returns a wrapper that asks for the notification permission before the given action when Android still needs
+ * asking (Android 13 or later, not yet granted), then runs the action whatever the answer was. For work that shows
+ * its progress in a notification but does not depend on it, such as a download. Android stops showing the request
+ * after it was refused twice, so this never nags.
+ */
+@Composable
+fun rememberNotificationPermissionAsk(): (action: () -> Unit) -> Unit {
+    val context = LocalContext.current
+    var pendingAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        val action = pendingAction
+        pendingAction = null
+        action?.invoke()
+    }
+    return remember(context, launcher) {
+        { action ->
+            if (needsNotificationRuntimePermission(context)) {
+                pendingAction = action
+                launcher.launch(POST_NOTIFICATIONS_PERMISSION)
+            } else {
+                action()
+            }
+        }
+    }
+}
+
 private fun needsNotificationRuntimePermission(context: Context): Boolean {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
         return false

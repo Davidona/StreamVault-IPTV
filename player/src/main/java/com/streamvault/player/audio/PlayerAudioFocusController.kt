@@ -14,7 +14,13 @@ class PlayerAudioFocusController(
     context: Context,
     private val applyVolume: (Float) -> Unit,
     private val setPlayWhenReady: (Boolean) -> Unit,
-    private val onAudioFocusDenied: (() -> Unit)? = null
+    private val onAudioFocusDenied: (() -> Unit)? = null,
+    /**
+     * Invoked when focus returns (or an unmute re-acquires it) and playback should resume. The
+     * engine decides whether to actually play (quality gate, user pause intent). When null the
+     * controller falls back to `setPlayWhenReady(true)`.
+     */
+    private val onResumeRequested: (() -> Unit)? = null
 ) {
     private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private var audioFocusRequest: Any? = null
@@ -44,7 +50,7 @@ class PlayerAudioFocusController(
                 dispatchVolume()
                 if (shouldResumeOnAudioFocusGain) {
                     shouldResumeOnAudioFocusGain = false
-                    setPlayWhenReady(true)
+                    resumePlayback()
                 }
             }
 
@@ -79,12 +85,7 @@ class PlayerAudioFocusController(
             dispatchVolume()
             return true
         }
-        if (osContentType != currentOsContentType) {
-            currentOsContentType = osContentType
-            abandonAudioFocusRequestObject()
-            audioFocusRequest = null
-            hasAudioFocus = false
-        }
+        applyOsContentType(osContentType)
         val granted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val request = (audioFocusRequest as? AudioFocusRequest)
                 ?: buildAudioFocusRequest().also { audioFocusRequest = it }
@@ -107,6 +108,23 @@ class PlayerAudioFocusController(
         isDucked = false
         dispatchVolume()
         return true
+    }
+
+    /**
+     * Records the content type for the next focus request without requesting focus, so a
+     * deferred request (quality gate, paused prepare) uses the right attributes.
+     */
+    fun applyOsContentType(osContentType: Int) {
+        if (osContentType != currentOsContentType) {
+            currentOsContentType = osContentType
+            abandonAudioFocusRequestObject()
+            audioFocusRequest = null
+            hasAudioFocus = false
+        }
+    }
+
+    private fun resumePlayback() {
+        onResumeRequested?.invoke() ?: setPlayWhenReady(true)
     }
 
     fun onPauseOrStop() {
@@ -147,7 +165,7 @@ class PlayerAudioFocusController(
             // A paused player (which abandoned focus) must stay paused.
             if (!hasAudioFocus && !bypassAudioFocus && playbackBlockedByFocusDenial) {
                 if (requestAudioFocusIfNeeded()) {
-                    setPlayWhenReady(true)
+                    resumePlayback()
                 } else {
                     onAudioFocusDenied?.invoke()
                 }

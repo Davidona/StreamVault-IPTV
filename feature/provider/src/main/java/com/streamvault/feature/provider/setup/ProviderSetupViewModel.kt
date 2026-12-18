@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.streamvault.feature.provider.pairing.ProviderQrPairingManager
 import com.streamvault.feature.provider.pairing.ProviderQrPairingState
+import com.streamvault.domain.provider.ProviderSetupCancelledException
 import com.streamvault.domain.manager.BackupConflictStrategy
 import com.streamvault.domain.manager.BackupRestoreOutcome
 import com.streamvault.domain.manager.DriveAuthState
@@ -20,11 +21,11 @@ import com.streamvault.domain.model.GuideSourcePolicy
 import com.streamvault.domain.model.ProviderEpgSyncMode
 import com.streamvault.domain.model.ProviderXtreamLiveSyncMode
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.model.isCombinable
 import com.streamvault.domain.model.StalkerAuthMode
 import com.streamvault.domain.model.StalkerCatalogMode
 import com.streamvault.domain.model.StalkerCatalogLoadOrder
 import com.streamvault.domain.model.StalkerCompatibilityProfileIds
-import com.streamvault.domain.model.StalkerProtocolPreference
 import com.streamvault.domain.model.StalkerTransportChallenge
 import com.streamvault.domain.model.StalkerTransportChallengeReason
 import com.streamvault.domain.repository.CombinedM3uRepository
@@ -45,6 +46,8 @@ import com.streamvault.feature.provider.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -61,6 +64,7 @@ class ProviderSetupViewModel @Inject constructor(
     private val importBackup: ImportBackup,
     private val driveBackupSyncManager: DriveBackupSyncManager,
     private val providerQrPairingManager: ProviderQrPairingManager,
+    private val settingsPreferences: com.streamvault.domain.settings.SettingsPreferences,
 ) : ViewModel() {
 
     enum class OnboardingCompletion {
@@ -177,7 +181,15 @@ class ProviderSetupViewModel @Inject constructor(
         }
     }
 
+    /** The screen is observing pairing again: a submission that outlived the previous screen is re-attached. */
+    fun attachPhonePairing() {
+        providerQrPairingManager.attachScreen()
+    }
+
     fun completePhonePairing(pairingState: ProviderQrPairingState) {
+        // Handle a COMPLETE result once: it must not take over a later setup screen.
+        providerQrPairingManager.consumeCompletion()
+        if (_uiState.value.isEditing) return
         val providerId = pairingState.createdProviderId ?: return
         viewModelScope.launch {
             val activeCombinedProfileId = if (pairingState.offerCombinedAttach) {
@@ -329,19 +341,6 @@ class ProviderSetupViewModel @Inject constructor(
             }
     }
 
-    private suspend fun applyPendingDriveCredentials() {
-        val pending = _uiState.value.pendingDriveCredentials.orEmpty()
-        if (pending.isEmpty()) return
-        pending.forEach { cred ->
-            providerRepository.updateProviderPassword(
-                serverUrl = cred.serverUrl,
-                username = cred.username,
-                cleartextPassword = cred.password,
-            )
-        }
-        _uiState.update { it.copy(pendingDriveCredentials = null) }
-    }
-
     fun loadProvider(id: Long) {
         viewModelScope.launch {
             val provider = providerRepository.getProvider(id)
@@ -367,9 +366,6 @@ class ProviderSetupViewModel @Inject constructor(
                         stalkerDeviceId2 = provider.stalkerDeviceId2,
                         stalkerSignature = provider.stalkerSignature,
                         stalkerAdvancedOptionsJson = provider.stalkerAdvancedOptionsJson,
-                        stalkerProtocolPreference = provider.stalkerProtocolPreference
-                            .takeUnless { it == StalkerProtocolPreference.MINISTRA_API_V3 }
-                            ?: StalkerProtocolPreference.CLASSIC_MAG,
                         stalkerRequestedProfileId = provider.stalkerRequestedProfileId,
                         epgSyncMode = provider.epgSyncMode,
                         stalkerCatalogMode = provider.stalkerCatalogMode,
@@ -379,6 +375,14 @@ class ProviderSetupViewModel @Inject constructor(
                         channelLogoSourcePolicy = provider.channelLogoSourcePolicy,
                         hasCustomizedEpgSyncMode = true,
                         m3uVodClassificationEnabled = provider.m3uVodClassificationEnabled,
+                        disabledContentSections = provider.disabledContentSections,
+                        originalDisabledContentSections = provider.disabledContentSections,
+                        originalGuideSourcePolicy = provider.guideSourcePolicy,
+                        guidePolicyWhenOn = provider.guideSourcePolicy
+                            .takeIf { policy -> policy != GuideSourcePolicy.DISABLED }
+                            ?: ProviderSetupDefaults.guideSourcePolicy,
+                        catalogLayout = provider.catalogLayout,
+                        contentSwitchNotice = null,
                         selectedTab = when (provider.type) {
                             ProviderType.XTREAM_CODES -> 0
                             ProviderType.STALKER_PORTAL -> 1
@@ -412,11 +416,6 @@ class ProviderSetupViewModel @Inject constructor(
         _uiState.update { it.copy(stalkerCatalogLoadOrder = order) }
     }
 
-    fun updateStalkerProtocolPreference(preference: StalkerProtocolPreference) {
-        if (preference == StalkerProtocolPreference.MINISTRA_API_V3) return
-        _uiState.update { it.copy(stalkerProtocolPreference = preference) }
-    }
-
     fun updateStalkerRequestedProfile(profileId: String) {
         _uiState.update { it.copy(stalkerRequestedProfileId = profileId) }
     }
@@ -426,7 +425,30 @@ class ProviderSetupViewModel @Inject constructor(
     }
 
     fun updateGuideSourcePolicy(policy: GuideSourcePolicy) {
-        _uiState.update { it.copy(guideSourcePolicy = policy) }
+        _uiState.update {
+            it.copy(
+                guideSourcePolicy = policy,
+                guidePolicyWhenOn = if (policy == GuideSourcePolicy.DISABLED) it.guidePolicyWhenOn else policy
+            )
+        }
+    }
+
+    /** Flips one Content switch (Xtream and Stalker). A refused change leaves the state as it was and shows a notice. */
+    internal fun setContentSwitch(sourceType: SourceType, switch: ContentSwitch, enabled: Boolean) {
+        if (!sourceType.showsContentSwitches()) return
+        _uiState.update { state ->
+            when (val change = state.changeContentSwitch(sourceType.contentProviderType(), switch, enabled)) {
+                is ContentSwitchChange.Applied -> state.copy(
+                    disabledContentSections = change.disabledContentSections,
+                    guideSourcePolicy = change.guideSourcePolicy,
+                    guidePolicyWhenOn = change.guidePolicyWhenOn,
+                    contentSwitchNotice = null
+                )
+                ContentSwitchChange.LastSectionBlocked -> state.copy(contentSwitchNotice = ContentSwitchNotice.LAST_SECTION)
+                // The Guide row already says it needs Live TV.
+                ContentSwitchChange.GuideNeedsLive -> state.copy(contentSwitchNotice = null)
+            }
+        }
     }
 
     fun updateChannelLogoSourcePolicy(policy: ChannelLogoSourcePolicy) {
@@ -439,7 +461,8 @@ class ProviderSetupViewModel @Inject constructor(
                 current
             } else {
                 current.copy(
-                    epgSyncMode = defaultEpgSyncModeFor(sourceType)
+                    // Every source type starts with the same EPG mode today.
+                    epgSyncMode = ProviderSetupDefaults.epgSyncMode
                 )
             }
         }
@@ -462,7 +485,6 @@ class ProviderSetupViewModel @Inject constructor(
         deviceId2: String = "",
         signature: String = "",
         stalkerAdvancedOptionsJson: String = "",
-        protocolPreference: StalkerProtocolPreference = StalkerProtocolPreference.AUTO,
         requestedProfileId: String = StalkerCompatibilityProfileIds.AUTO,
         repairConnection: Boolean = false
     ) {
@@ -485,13 +507,13 @@ class ProviderSetupViewModel @Inject constructor(
                 deviceId2 = deviceId2,
                 signature = signature,
                 stalkerAdvancedOptionsJson = stalkerAdvancedOptionsJson,
-                protocolPreference = protocolPreference,
                 repairConnection = repairConnection,
                 requestedProfileId = requestedProfileId,
                 epgSyncMode = current.epgSyncMode,
                 catalogMode = current.stalkerCatalogMode,
                 guideSourcePolicy = current.guideSourcePolicy,
                 channelLogoSourcePolicy = current.channelLogoSourcePolicy,
+                disabledContentSections = current.disabledContentSections,
                 existingProviderId = current.existingProviderId.takeIf { current.isEditing }
             )
         )
@@ -551,7 +573,7 @@ class ProviderSetupViewModel @Inject constructor(
     }
 
     fun cancelStalkerSetup() {
-        stalkerSetupJob?.cancel()
+        stalkerSetupJob?.cancel(ProviderSetupCancelledException())
         stalkerSetupJob = null
         pendingStalkerCommand = null
         _uiState.update {
@@ -581,10 +603,19 @@ class ProviderSetupViewModel @Inject constructor(
             _uiState.update {
                 it.copy(isLoading = true, validationError = null, syncProgress = appContext.getString(R.string.setup_connecting))
             }
-            when (val result = validateAndAddProvider.loginStalker(
+            val setupResult = validateAndAddProvider.loginStalker(
                 command,
-                onProgress = { msg -> _uiState.update { it.copy(syncProgress = msg) } }
-            )) {
+                onProgress = { progress ->
+                    // A late callback from a cancelled or replaced job must not revive the progress dialog.
+                    if (isActive) {
+                        val text = ProviderSetupProgressMessages.format(appContext, progress)
+                        _uiState.update { it.copy(syncProgress = text) }
+                    }
+                }
+            )
+            // A user Cancel (or a replaced submit) must not surface as a setup error.
+            ensureActive()
+            when (val result = setupResult) {
                 is ValidateAndAddProviderResult.Success -> {
                     pendingStalkerCommand = null
                     _uiState.update {
@@ -617,7 +648,7 @@ class ProviderSetupViewModel @Inject constructor(
                 is ValidateAndAddProviderResult.ValidationError -> {
                     pendingStalkerCommand = null
                     _uiState.update {
-                        it.copy(isLoading = false, validationError = result.message, error = null, syncProgress = null)
+                        it.copy(isLoading = false, validationError = ProviderInputMessages.format(appContext, result), error = null, syncProgress = null)
                     }
                 }
                 is ValidateAndAddProviderResult.TransportConsentRequired -> {
@@ -682,7 +713,7 @@ class ProviderSetupViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true, validationError = null, syncProgress = appContext.getString(R.string.setup_connecting)) }
             val existingId = if (_uiState.value.isEditing) _uiState.value.existingProviderId else null
 
-            when (val result = validateAndAddProvider.loginXtream(
+            val setupResult = validateAndAddProvider.loginXtream(
                 XtreamProviderSetupCommand(
                     serverUrl = serverUrl,
                     username = username,
@@ -690,15 +721,24 @@ class ProviderSetupViewModel @Inject constructor(
                     name = name,
                     httpUserAgent = httpUserAgent,
                     httpHeaders = httpHeaders,
-                    xtreamFastSyncEnabled = false,
                     epgSyncMode = _uiState.value.epgSyncMode,
                     xtreamLiveSyncMode = _uiState.value.xtreamLiveSyncMode,
                     guideSourcePolicy = _uiState.value.guideSourcePolicy,
                     channelLogoSourcePolicy = _uiState.value.channelLogoSourcePolicy,
+                    disabledContentSections = _uiState.value.disabledContentSections,
                     existingProviderId = existingId
                 ),
-                onProgress = { msg -> _uiState.update { it.copy(syncProgress = msg) } }
-            )) {
+                onProgress = { progress ->
+                    // A late callback from a cancelled or replaced job must not revive the progress dialog.
+                    if (isActive) {
+                        val text = ProviderSetupProgressMessages.format(appContext, progress)
+                        _uiState.update { it.copy(syncProgress = text) }
+                    }
+                }
+            )
+            // A user Cancel (or a replaced submit) must not surface as a setup error.
+            ensureActive()
+            when (val result = setupResult) {
                 is ValidateAndAddProviderResult.Success -> {
                     _uiState.update {
                         it.copy(
@@ -728,7 +768,7 @@ class ProviderSetupViewModel @Inject constructor(
                 }
                 is ValidateAndAddProviderResult.ValidationError -> {
                     _uiState.update {
-                        it.copy(isLoading = false, validationError = result.message, error = null, syncProgress = null)
+                        it.copy(isLoading = false, validationError = ProviderInputMessages.format(appContext, result), error = null, syncProgress = null)
                     }
                 }
                 is ValidateAndAddProviderResult.TransportConsentRequired,
@@ -779,7 +819,7 @@ class ProviderSetupViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true, validationError = null, syncProgress = appContext.getString(R.string.setup_validating)) }
             val existingId = if (_uiState.value.isEditing) _uiState.value.existingProviderId else null
 
-            when (val result = validateAndAddProvider.addM3u(
+            val setupResult = validateAndAddProvider.addM3u(
                 M3uProviderSetupCommand(
                     url = url,
                     name = name,
@@ -789,15 +829,26 @@ class ProviderSetupViewModel @Inject constructor(
                     m3uVodClassificationEnabled = _uiState.value.m3uVodClassificationEnabled,
                     guideSourcePolicy = _uiState.value.guideSourcePolicy,
                     channelLogoSourcePolicy = _uiState.value.channelLogoSourcePolicy,
+                    // No Content switches for this type: keep what is stored (nothing for a new provider).
+                    disabledContentSections = _uiState.value.originalDisabledContentSections,
                     existingProviderId = existingId
                 ),
-                onProgress = { msg -> _uiState.update { it.copy(syncProgress = msg) } }
-            )) {
+                onProgress = { progress ->
+                    // A late callback from a cancelled or replaced job must not revive the progress dialog.
+                    if (isActive) {
+                        val text = ProviderSetupProgressMessages.format(appContext, progress)
+                        _uiState.update { it.copy(syncProgress = text) }
+                    }
+                }
+            )
+            // A user Cancel (or a replaced submit) must not surface as a setup error.
+            ensureActive()
+            when (val result = setupResult) {
                 is ValidateAndAddProviderResult.Success -> {
                     // Only prompt to attach to the active combined profile for newly created
                     // providers; edits should never re-trigger the attach dialog because the
                     // decision was already made when the provider was first onboarded.
-                    val activeCombinedProfileId = if (existingId == null) {
+                    val activeCombinedProfileId = if (existingId == null && result.provider.type.isCombinable) {
                         (combinedM3uRepository.getActiveLiveSource().first()
                             as? ActiveLiveSource.CombinedM3uSource)?.profileId
                     } else {
@@ -823,7 +874,7 @@ class ProviderSetupViewModel @Inject constructor(
                 }
                 is ValidateAndAddProviderResult.SavedWithWarning -> {
                     // Same combined-attach guard: only for new providers, not edits.
-                    val activeCombinedProfileId = if (existingId == null) {
+                    val activeCombinedProfileId = if (existingId == null && result.provider.type.isCombinable) {
                         (combinedM3uRepository.getActiveLiveSource().first()
                             as? ActiveLiveSource.CombinedM3uSource)?.profileId
                     } else {
@@ -850,7 +901,7 @@ class ProviderSetupViewModel @Inject constructor(
                 }
                 is ValidateAndAddProviderResult.ValidationError -> {
                     _uiState.update {
-                        it.copy(isLoading = false, validationError = result.message, error = null, syncProgress = null)
+                        it.copy(isLoading = false, validationError = ProviderInputMessages.format(appContext, result), error = null, syncProgress = null)
                     }
                 }
                 is ValidateAndAddProviderResult.TransportConsentRequired,
@@ -899,16 +950,27 @@ class ProviderSetupViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true, validationError = null, syncProgress = appContext.getString(R.string.setup_connecting)) }
             val existingId = if (_uiState.value.isEditing) _uiState.value.existingProviderId else null
 
-            when (val result = validateAndAddProvider.loginJellyfin(
+            val setupResult = validateAndAddProvider.loginJellyfin(
                 JellyfinProviderSetupCommand(
                     serverUrl = serverUrl,
                     username = username,
                     password = password,
                     name = name,
+                    // No Content switches for this type: keep what is stored (nothing for a new provider).
+                    disabledContentSections = _uiState.value.originalDisabledContentSections,
                     existingProviderId = existingId
                 ),
-                onProgress = { msg -> _uiState.update { it.copy(syncProgress = msg) } }
-            )) {
+                onProgress = { progress ->
+                    // A late callback from a cancelled or replaced job must not revive the progress dialog.
+                    if (isActive) {
+                        val text = ProviderSetupProgressMessages.format(appContext, progress)
+                        _uiState.update { it.copy(syncProgress = text) }
+                    }
+                }
+            )
+            // A user Cancel (or a replaced submit) must not surface as a setup error.
+            ensureActive()
+            when (val result = setupResult) {
                 is ValidateAndAddProviderResult.Success -> {
                     _uiState.update {
                         it.copy(
@@ -938,7 +1000,7 @@ class ProviderSetupViewModel @Inject constructor(
                 }
                 is ValidateAndAddProviderResult.ValidationError -> {
                     _uiState.update {
-                        it.copy(isLoading = false, validationError = result.message, error = null, syncProgress = null)
+                        it.copy(isLoading = false, validationError = ProviderInputMessages.format(appContext, result), error = null, syncProgress = null)
                     }
                 }
                 is ValidateAndAddProviderResult.TransportConsentRequired,
@@ -985,19 +1047,28 @@ class ProviderSetupViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true, validationError = null, syncProgress = appContext.getString(R.string.setup_connecting)) }
             val existingId = if (_uiState.value.isEditing) _uiState.value.existingProviderId else null
 
-            when (val result = validateAndAddProvider.loginJellyfinQuickConnect(
+            val setupResult = validateAndAddProvider.loginJellyfinQuickConnect(
                 JellyfinQuickConnectProviderSetupCommand(
                     serverUrl = serverUrl,
                     name = name,
                     existingProviderId = existingId
                 ),
                 onCode = { code ->
-                    _uiState.update {
+                    if (isActive) _uiState.update {
                         it.copy(jellyfinQuickConnectCode = code, syncProgress = appContext.getString(R.string.setup_jellyfin_waiting_approval), isLoading = false)
                     }
                 },
-                onProgress = { msg -> _uiState.update { it.copy(syncProgress = msg) } }
-            )) {
+                onProgress = { progress ->
+                    // A late callback from a cancelled or replaced job must not revive the progress dialog.
+                    if (isActive) {
+                        val text = ProviderSetupProgressMessages.format(appContext, progress)
+                        _uiState.update { it.copy(syncProgress = text) }
+                    }
+                }
+            )
+            // A user Cancel (or a replaced submit) must not surface as a setup error.
+            ensureActive()
+            when (val result = setupResult) {
                 is ValidateAndAddProviderResult.Success -> {
                     _uiState.update {
                         it.copy(
@@ -1027,7 +1098,7 @@ class ProviderSetupViewModel @Inject constructor(
                 }
                 is ValidateAndAddProviderResult.ValidationError -> {
                     _uiState.update {
-                        it.copy(isLoading = false, validationError = result.message, error = null, syncProgress = null)
+                        it.copy(isLoading = false, validationError = ProviderInputMessages.format(appContext, result), error = null, syncProgress = null)
                     }
                 }
                 is ValidateAndAddProviderResult.TransportConsentRequired,
@@ -1060,7 +1131,8 @@ class ProviderSetupViewModel @Inject constructor(
      * Jellyfin password, Jellyfin Quick Connect or Stalker) and closes the progress dialog.
      */
     fun cancelProviderSetup() {
-        providerSetupJob?.cancel()
+        // The explicit cause lets the repository discard a brand-new, never-activated provider row.
+        providerSetupJob?.cancel(ProviderSetupCancelledException())
         providerSetupJob = null
         if (jellyfinQuickConnectJob != null || _uiState.value.jellyfinQuickConnectCode.isNotBlank()) {
             cancelJellyfinQuickConnect()
@@ -1069,7 +1141,7 @@ class ProviderSetupViewModel @Inject constructor(
     }
 
     fun cancelJellyfinQuickConnect() {
-        jellyfinQuickConnectJob?.cancel()
+        jellyfinQuickConnectJob?.cancel(ProviderSetupCancelledException())
         jellyfinQuickConnectJob = null
         _uiState.update {
             it.copy(
@@ -1102,7 +1174,7 @@ class ProviderSetupViewModel @Inject constructor(
                     is InspectBackupResult.Error -> state.copy(
                         syncProgress = null,
                         pendingDriveCredentials = null,
-                        error = appContext.getString(R.string.setup_import_failed, result.message)
+                        error = appContext.getString(R.string.setup_import_failed, BackupImportMessages.issue(appContext, result.issue))
                     )
 
                     is InspectBackupResult.Success -> state.copy(
@@ -1122,7 +1194,10 @@ class ProviderSetupViewModel @Inject constructor(
                 backupPreview = null,
                 pendingBackupUri = null,
                 backupImportPlan = BackupImportPlan(),
-                pendingDriveCredentials = null
+                pendingDriveCredentials = null,
+                backupPinPromptVisible = false,
+                backupPinRejected = false,
+                backupPinLockoutRemainingMs = 0L
             )
         }
     }
@@ -1159,7 +1234,48 @@ class ProviderSetupViewModel @Inject constructor(
         _uiState.update { it.copy(backupImportPlan = it.backupImportPlan.copy(importStremioAddons = enabled)) }
     }
 
-    fun confirmBackupImport() {
+    /**
+     * Confirms the pending import. When the device has a parental PIN and the plan includes
+     * Preferences, the import (which could replace or remove that PIN) needs the current PIN:
+     * the first call without [pin] opens the PIN prompt, and a wrong or locked-out PIN keeps it
+     * open with an error.
+     */
+    fun confirmBackupImport(pin: String? = null) {
+        val state = _uiState.value
+        if (state.isImportingBackup || state.pendingBackupUri == null) return
+        if (!state.backupImportPlan.importPreferences) {
+            startBackupImport(parentalVerified = false)
+            return
+        }
+        viewModelScope.launch {
+            if (!settingsPreferences.hasParentalPin.first()) {
+                startBackupImport(parentalVerified = false)
+                return@launch
+            }
+            if (pin == null) {
+                _uiState.update { it.copy(backupPinPromptVisible = true, backupPinRejected = false, backupPinLockoutRemainingMs = 0L) }
+                return@launch
+            }
+            if (settingsPreferences.verifyParentalPin(pin)) {
+                _uiState.update { it.copy(backupPinPromptVisible = false, backupPinRejected = false, backupPinLockoutRemainingMs = 0L) }
+                startBackupImport(parentalVerified = true)
+            } else {
+                _uiState.update {
+                    it.copy(
+                        backupPinPromptVisible = true,
+                        backupPinRejected = true,
+                        backupPinLockoutRemainingMs = settingsPreferences.parentalPinLockoutRemainingMs()
+                    )
+                }
+            }
+        }
+    }
+
+    fun dismissBackupPinPrompt() {
+        _uiState.update { it.copy(backupPinPromptVisible = false, backupPinRejected = false, backupPinLockoutRemainingMs = 0L) }
+    }
+
+    private fun startBackupImport(parentalVerified: Boolean) {
         var capturedUri: String? = null
         var capturedPlan: BackupImportPlan? = null
         _uiState.update { state ->
@@ -1172,7 +1288,12 @@ class ProviderSetupViewModel @Inject constructor(
                 return@update state.copy(error = appContext.getString(R.string.setup_import_select_section))
             }
             capturedUri = state.pendingBackupUri
-            capturedPlan = plan
+            // Drive credentials are applied inside the import whenever the providers were committed,
+            // including a PARTIAL outcome.
+            capturedPlan = plan.copy(
+                parentalVerified = parentalVerified,
+                providerCredentials = state.pendingDriveCredentials.orEmpty()
+            )
             state.copy(
                 isImportingBackup = true,
                 syncProgress = null,
@@ -1189,9 +1310,6 @@ class ProviderSetupViewModel @Inject constructor(
             // whose references resolve after the provider syncs, so Drive passwords must be applied.
             val completed = outcome == BackupRestoreOutcome.COMPLETE ||
                 outcome == BackupRestoreOutcome.WAITING_FOR_SYNC
-            if (completed) {
-                applyPendingDriveCredentials()
-            }
             val hasProviders = if (completed) {
                 providerRepository.getProviders().first().isNotEmpty()
             } else {
@@ -1204,13 +1322,16 @@ class ProviderSetupViewModel @Inject constructor(
                     backupPreview = if (completed) null else state.backupPreview,
                     pendingBackupUri = if (completed) null else state.pendingBackupUri,
                     backupImportPlan = if (completed) BackupImportPlan() else state.backupImportPlan,
+                    // Cleartext passwords are dropped once the restore finished; kept after a partial
+                    // outcome only so a retry can apply them again.
+                    pendingDriveCredentials = if (completed) null else state.pendingDriveCredentials,
                     backupImportSuccess = hasProviders,
                     error = if (result is ImportBackupResult.Error) {
-                        appContext.getString(R.string.setup_import_failed, result.message)
+                        appContext.getString(R.string.setup_import_failed, BackupImportMessages.issue(appContext, result.issue))
                     } else if (!completed) {
                         // PARTIAL / FAILED_BEFORE_COMMIT: stay on this screen with the preview and
                         // pending Drive credentials kept so the user can retry the restore.
-                        (result as ImportBackupResult.Success).importedSummary
+                        BackupImportSummaryFormatter.format(appContext, (result as ImportBackupResult.Success).result)
                     } else if (!hasProviders) {
                         appContext.getString(R.string.setup_import_no_providers)
                     } else {
@@ -1284,7 +1405,6 @@ data class ProviderSetupState(
     val stalkerDeviceId2: String = "",
     val stalkerSignature: String = "",
     val stalkerAdvancedOptionsJson: String = "",
-    val stalkerProtocolPreference: StalkerProtocolPreference = StalkerProtocolPreference.AUTO,
     val stalkerTransportChallenge: StalkerTransportChallenge? = null,
     val stalkerVerificationInconclusive: String? = null,
     val stalkerRequestedProfileId: String = StalkerCompatibilityProfileIds.AUTO,
@@ -1294,25 +1414,34 @@ data class ProviderSetupState(
     val pendingCombinedAttachProfileId: Long? = null,
     val pendingCombinedAttachProfileName: String? = null,
     val isImportingBackup: Boolean = false,
+    val backupPinPromptVisible: Boolean = false,
+    val backupPinRejected: Boolean = false,
+    val backupPinLockoutRemainingMs: Long = 0L,
     val backupPreview: BackupPreview? = null,
     val pendingBackupUri: String? = null,
     val backupImportPlan: BackupImportPlan = BackupImportPlan(),
     val pendingDriveCredentials: List<ProviderCredentials>? = null,
     val driveSignedIn: Boolean = false,
     val driveBackupOptions: List<DriveBackupSnapshot> = emptyList(),
-    val epgSyncMode: ProviderEpgSyncMode = ProviderEpgSyncMode.BACKGROUND,
-    val stalkerCatalogMode: StalkerCatalogMode = StalkerCatalogMode.BACKGROUND_INDEX,
-    val stalkerCatalogLoadOrder: StalkerCatalogLoadOrder = StalkerCatalogLoadOrder.PARALLEL,
-    val xtreamLiveSyncMode: ProviderXtreamLiveSyncMode = ProviderXtreamLiveSyncMode.AUTO,
-    val guideSourcePolicy: GuideSourcePolicy = GuideSourcePolicy.AUTO,
-    val channelLogoSourcePolicy: ChannelLogoSourcePolicy = ChannelLogoSourcePolicy.SUPPLIER_PREFERRED,
+    val epgSyncMode: ProviderEpgSyncMode = ProviderSetupDefaults.epgSyncMode,
+    val stalkerCatalogMode: StalkerCatalogMode = ProviderSetupDefaults.stalkerCatalogMode,
+    val stalkerCatalogLoadOrder: StalkerCatalogLoadOrder = ProviderSetupDefaults.stalkerCatalogLoadOrder,
+    val xtreamLiveSyncMode: ProviderXtreamLiveSyncMode = ProviderSetupDefaults.xtreamLiveSyncMode,
+    val guideSourcePolicy: GuideSourcePolicy = ProviderSetupDefaults.guideSourcePolicy,
+    val channelLogoSourcePolicy: ChannelLogoSourcePolicy = ProviderSetupDefaults.channelLogoSourcePolicy,
     val hasCustomizedEpgSyncMode: Boolean = false,
-    val m3uVodClassificationEnabled: Boolean = false
+    val m3uVodClassificationEnabled: Boolean = ProviderSetupDefaults.m3uVodClassificationEnabled,
+    /** Written by the Content switches (Xtream and Stalker); loaded on edit and sent in every setup command. */
+    val disabledContentSections: Set<com.streamvault.domain.model.ProviderContentSection>? = null,
+    /** Values when the edit started; Save asks before deleting the data of a section turned off since. */
+    val originalDisabledContentSections: Set<com.streamvault.domain.model.ProviderContentSection>? = null,
+    val originalGuideSourcePolicy: GuideSourcePolicy = ProviderSetupDefaults.guideSourcePolicy,
+    /** The guide source the Guide switch restores when it is turned back on. */
+    val guidePolicyWhenOn: GuideSourcePolicy = ProviderSetupDefaults.guideSourcePolicy,
+    /** Unknown for a new provider; decides whether Movies and Series share one switch. */
+    val catalogLayout: com.streamvault.domain.model.CatalogLayout = com.streamvault.domain.model.CatalogLayout.UNKNOWN,
+    /** Shown under the Content switches when a change was refused. */
+    val contentSwitchNotice: ContentSwitchNotice? = null
 )
 
-private fun defaultEpgSyncModeFor(sourceType: ProviderSetupViewModel.SetupSourceType): ProviderEpgSyncMode = when (sourceType) {
-    ProviderSetupViewModel.SetupSourceType.STALKER,
-    ProviderSetupViewModel.SetupSourceType.XTREAM,
-    ProviderSetupViewModel.SetupSourceType.M3U,
-    ProviderSetupViewModel.SetupSourceType.JELLYFIN -> ProviderEpgSyncMode.BACKGROUND
-}
+enum class ContentSwitchNotice { LAST_SECTION }

@@ -35,12 +35,29 @@ class PlayerHistoryCoordinatorTest {
             repository = repository,
             stremioRepository = mock<StremioPlaybackHistoryRepository>(),
             playbackSurfaceRefreshPort = mock<PlaybackSurfaceRefreshPort>(),
-            markAsWatched = MarkAsWatched(repository)
+            markAsWatched = MarkAsWatched(repository),
+            watchProgressSync = mock<com.streamvault.domain.sync.progress.WatchProgressSync>()
         )
 
         val result = coordinator.markAsWatched(history)
 
         assertThat(result).isEqualTo(expected)
         verify(repository).markAsWatched(eq(history))
+    }
+
+    @Test
+    fun `requestImmediateProgressUpload asks for an immediate push`() {
+        val sync = mock<com.streamvault.domain.sync.progress.WatchProgressSync>()
+        val coordinator = PlayerHistoryCoordinator(
+            repository = mock<PlaybackHistoryRepository>(),
+            stremioRepository = mock<StremioPlaybackHistoryRepository>(),
+            playbackSurfaceRefreshPort = mock<PlaybackSurfaceRefreshPort>(),
+            markAsWatched = MarkAsWatched(mock<PlaybackHistoryRepository>()),
+            watchProgressSync = sync
+        )
+
+        coordinator.requestImmediateProgressUpload()
+
+        verify(sync).requestPush(true)
     }
 }

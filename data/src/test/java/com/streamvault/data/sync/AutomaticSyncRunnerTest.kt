@@ -75,6 +75,50 @@ class AutomaticSyncRunnerTest {
         verify(providers, never()).reconcileLiveOrderingAfterRefresh(any())
     }
 
+    @Test fun `Xtream live backfill is not run while Live is switched off`() = runTest {
+        snapshot(XtreamConfig("https://example.test", "user", "password", disabledContentSections = setOf(ProviderContentSection.LIVE)))
+        whenever(xtream.get(7L, ContentType.LIVE.name)).thenReturn(
+            com.streamvault.data.local.entity.XtreamIndexJobEntity(7L, "LIVE", "QUEUED", lastSuccessAt = now)
+        )
+        assertThat(runner.check(7L)).isInstanceOf(Result.Success::class.java)
+        verify(commands, never()).scheduleXtreamIndexSync(any(), any(), any())
+        verify(commands, never()).refreshScheduledSection(any(), eq(SyncRepairSection.LIVE))
+        verify(preferences).recordAutomaticSyncStatus(eq(7L), argThat { outcome == AutomaticSyncOutcome.UP_TO_DATE })
+    }
+
+    @Test fun `Xtream live backfill still runs while Live is on`() = runTest {
+        snapshot(XtreamConfig("https://example.test", "user", "password"))
+        whenever(xtream.get(7L, ContentType.LIVE.name)).thenReturn(
+            com.streamvault.data.local.entity.XtreamIndexJobEntity(7L, "LIVE", "QUEUED", lastSuccessAt = now)
+        )
+        runner.check(7L)
+        verify(commands).scheduleXtreamIndexSync(7L, ContentType.LIVE, false)
+    }
+
+    @Test fun `M3U ignores a stored disabled set and still refreshes Live and Movies`() = runTest {
+        snapshot(M3uConfig("https://example.test/list",
+            disabledContentSections = setOf(ProviderContentSection.LIVE, ProviderContentSection.MOVIES)))
+        whenever(metadata.getMetadata(7L)).thenReturn(fresh.copy(lastLiveSuccess = 0, lastMovieSuccess = 0))
+        runner.check(7L)
+        verify(commands).refreshScheduledPlaylist(7L, true, true)
+    }
+
+    @Test fun `M3U plans a guide pass with the guide policy Disabled as before the content switches`() = runTest {
+        snapshot(M3uConfig("https://example.test/list",
+            epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.DISABLED))
+        whenever(metadata.getMetadata(7L)).thenReturn(fresh.copy(lastEpgSuccess = 0))
+        runner.check(7L)
+        verify(commands).refreshScheduledSection(7L, SyncRepairSection.EPG)
+    }
+
+    @Test fun `a disabled guide policy plans no guide pass even in background mode`() = runTest {
+        snapshot(XtreamConfig("https://example.test", "user", "password",
+            epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.DISABLED))
+        whenever(metadata.getMetadata(7L)).thenReturn(fresh.copy(lastEpgSuccess = 0))
+        runner.check(7L)
+        verify(commands, never()).refreshScheduledSection(any(), eq(SyncRepairSection.EPG))
+    }
+
     @Test fun `fresh Jellyfin performs no catalog fetch`() = runTest {
         snapshot(JellyfinConfig("https://example.test", "user", "token"))
         runner.check(7L)

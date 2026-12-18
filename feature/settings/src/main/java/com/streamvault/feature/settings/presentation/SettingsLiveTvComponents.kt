@@ -18,13 +18,22 @@ import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.feature.settings.R
+import com.streamvault.core.ui.design.AppColors
+import com.streamvault.core.ui.design.FocusSpec
+import com.streamvault.core.ui.design.secondarySurfaceColors
+import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.interaction.TvClickableSurface
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.domain.model.LiveTvChannelMode
 import com.streamvault.domain.model.LiveTvQuickFilterVisibilityMode
-import com.streamvault.core.ui.theme.ErrorColor
 import com.streamvault.core.ui.theme.OnBackground
-import com.streamvault.core.ui.theme.Primary
-import com.streamvault.core.ui.theme.Secondary
+
+private val ParentalActionShape = RoundedCornerShape(6.dp)
+
+// Live (error red) and Brand fall under 4.5:1 on the panel start corner in ocean and vintage, so the status uses the
+// warning and brand-strong roles. The label text still carries the state, not the color alone.
+internal fun protectionStatusColor(level: Int): Color =
+    if (level == 0) AppColors.Warning else AppColors.BrandStrong
 
 @Composable
 public fun ParentalControlCard(
@@ -36,6 +45,9 @@ public fun ParentalControlCard(
     firstActionModifier: Modifier = Modifier,
     secondActionModifier: Modifier = Modifier,
 ) {
+    val phone = currentAppLayout().isPhone
+    // 16dp above and below a 16sp line makes the 48dp touch target on a phone.
+    val actionVerticalPadding = if (phone) 16.dp else 10.dp
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -48,7 +60,7 @@ public fun ParentalControlCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
+            Column(modifier = if (phone) Modifier.weight(1f).padding(end = 12.dp) else Modifier) {
                 Text(stringResource(R.string.settings_protection_level), style = MaterialTheme.typography.bodyLarge, color = OnBackground)
                 Text(
                     text = when (level) {
@@ -59,30 +71,27 @@ public fun ParentalControlCard(
                         else -> stringResource(R.string.settings_level_unknown)
                     },
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (level == 0) ErrorColor else Primary
+                    color = protectionStatusColor(level)
                 )
             }
 
             TvClickableSurface(
                 onClick = onChangeLevel,
                 modifier = firstActionModifier,
-                shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(6.dp)),
-                colors = ClickableSurfaceDefaults.colors(
-                    containerColor = Secondary.copy(alpha = 0.2f),
-                    focusedContainerColor = Secondary.copy(alpha = 0.5f),
-                    contentColor = Secondary,
-                    focusedContentColor = Secondary
-                )
+                shape = ClickableSurfaceDefaults.shape(ParentalActionShape),
+                colors = secondarySurfaceColors(),
+                border = selectableFocusBorder(ParentalActionShape),
+                scale = ClickableSurfaceDefaults.scale(focusedScale = FocusSpec.FocusedScale)
             ) {
                 Text(
                     text = stringResource(R.string.settings_change),
                     style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = actionVerticalPadding)
                 )
             }
         }
 
-        HorizontalDivider(color = com.streamvault.core.ui.design.AppColors.Divider)
+        HorizontalDivider(color = AppColors.Divider)
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -94,18 +103,15 @@ public fun ParentalControlCard(
             TvClickableSurface(
                 onClick = onChangePin,
                 modifier = secondActionModifier,
-                shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(6.dp)),
-                colors = ClickableSurfaceDefaults.colors(
-                    containerColor = Primary.copy(alpha = 0.2f),
-                    focusedContainerColor = Primary.copy(alpha = 0.5f),
-                    contentColor = Primary,
-                    focusedContentColor = Primary
-                )
+                shape = ClickableSurfaceDefaults.shape(ParentalActionShape),
+                colors = secondarySurfaceColors(),
+                border = selectableFocusBorder(ParentalActionShape),
+                scale = ClickableSurfaceDefaults.scale(focusedScale = FocusSpec.FocusedScale)
             ) {
                 Text(
                     text = stringResource(if (hasParentalPin) R.string.settings_change_pin else R.string.settings_set_pin),
                     style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = actionVerticalPadding)
                 )
             }
         }

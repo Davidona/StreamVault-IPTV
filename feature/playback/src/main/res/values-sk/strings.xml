@@ -30,4 +30,19 @@
     <string name="player_conn_sched_keep">Pokračovať v sledovaní %1$s</string>
     <string name="player_conn_sched_countdown">Prepnutie o %1$d s</string>
     <string name="player_conn_other_channel">iný kanál</string>
+    <string name="player_auto_revert_blocked_recording">Návrat na predchádzajúci kanál sa nepodaril, pretože vaše pripojenie využíva nahrávanie.</string>
+    <string name="player_stream_resolution_failed">Pre túto položku sa nepodarilo získať prehrateľný stream. Skúste to znova.</string>
+    <string name="player_portal_playback_path_unsupported">Tento portál vyžaduje inú cestu prehrávania než predvolený príkaz.</string>
+    <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
+    <string name="player_episode_code_format">S%1$dE%2$d</string>
+    <string name="player_phone_brightness_percent">Jas %1$d %%</string>
+    <string name="player_phone_volume_percent">Hlasitosť %1$d %%</string>
+    <string name="player_phone_unlock">Odomknúť ovládanie</string>
+    <string name="player_phone_next_channel">Ďalší kanál</string>
+    <string name="player_phone_previous_channel">Predchádzajúci kanál</string>
+    <string name="player_phone_back">Späť</string>
+    <string name="player_phone_lock">Zamknúť ovládanie</string>
+    <string name="player_phone_rotate">Otočiť obrazovku</string>
+    <string name="player_phone_fullscreen">Celá obrazovka</string>
+    <string name="player_phone_channels">Kanály</string>
 </resources>

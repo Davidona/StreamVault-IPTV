@@ -39,6 +39,7 @@
     <string name="settings_page_live_filters_description">انتخاب کنید کدام میانبر‌ها بالای کانال‌های شما ظاهر شوند.</string>
     <string name="settings_page_timeshift">پخش زنده و عقب‌بری</string>
     <string name="settings_page_timeshift_description">پخش زنده را متوقف کنید، قالب جریان را انتخاب کنید و تغییر کانال را مدیریت کنید.</string>
+    <string name="settings_page_clock">ساعت</string>
     <string name="settings_page_clock_description">هنگام تماشا ساعت را نمایش دهید و موقعیت و سبک آن را انتخاب کنید.</string>
     <string name="settings_page_multiview">نمای چندگانه</string>
     <string name="settings_page_multiview_description">چیدمان صفحه و محدودیت‌های اتصال ارائه‌دهنده.</string>

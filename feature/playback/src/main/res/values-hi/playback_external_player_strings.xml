@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_external_player_not_found_internal">कोई बाहरी प्लेयर नहीं मिला। इंटरनल प्लेयर में चलाया जा रहा है।</string>
+    <string name="player_external_player_failed_internal">बाहरी प्लेयर नहीं खुल सका। इंटरनल प्लेयर में चलाया जा रहा है।</string>
+    <string name="player_external_player_not_found">कोई बाहरी प्लेयर नहीं मिला।</string>
+    <string name="player_external_player_failed">बाहरी प्लेयर नहीं खुल सका।</string>
+</resources>

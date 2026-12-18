@@ -127,7 +127,7 @@ class VodHlsRuntimeTest {
         check(restore.exists()) { "Original fixture preference snapshot required" }
         val id = if (setup.exists()) JSONObject(setup.readText()).getLong("id") else providers.addProvider(LegacyProvider(name = "HLS UI validation 20261002", type = ProviderType.XTREAM_CODES,
             serverUrl = "http://10.0.2.2:18769", username = "validation", password = "validation", maxConnections = 5,
-            isActive = false, xtreamFastSyncEnabled = false)).getOrNull() ?: error("Fixture creation failed")
+            isActive = false)).getOrNull() ?: error("Fixture creation failed")
         check(providers.getProvider(id)?.name == "HLS UI validation 20261002")
         if (!setup.exists()) setup.writeText(JSONObject().put("id", id).put("active", original).put("last", last).toString())
         check(providers.refreshProviderData(id, force = true).isSuccess)

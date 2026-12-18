@@ -15,7 +15,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.ButtonDefaults
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import com.streamvault.core.ui.layout.currentAppLayout
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import java.net.URLEncoder
@@ -23,11 +27,9 @@ import java.nio.charset.StandardCharsets
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
 import com.streamvault.feature.provider.R
-import com.streamvault.core.ui.interaction.TvButton
-import com.streamvault.core.ui.design.browse.AccentCyan
+import com.streamvault.core.ui.interaction.TvSecondaryButton
 import com.streamvault.core.ui.design.browse.TextPrimary
 import com.streamvault.core.ui.design.browse.TextSecondary
-import com.streamvault.core.ui.design.browse.TextTertiary
 
 @Composable
 internal fun JellyfinProviderForm(
@@ -37,12 +39,42 @@ internal fun JellyfinProviderForm(
     onUsernameChange: (String) -> Unit,
     password: String,
     onPasswordChange: (String) -> Unit,
-    name: String,
-    onNameChange: (String) -> Unit,
     quickConnectCode: String,
     onQuickConnectRequest: () -> Unit,
     isEditing: Boolean
 ) {
+    // Phone only: keyboards that match the field (Next between fields, Done on the last), and autofill kinds.
+    val isPhoneLayout = currentAppLayout().isPhone
+    val phoneUrlKeyboard = if (isPhoneLayout) {
+        KeyboardOptions(
+            capitalization = KeyboardCapitalization.None,
+            autoCorrectEnabled = false,
+            keyboardType = KeyboardType.Uri,
+            imeAction = ImeAction.Next
+        )
+    } else {
+        KeyboardOptions.Default
+    }
+    val phoneUsernameKeyboard = if (isPhoneLayout) {
+        KeyboardOptions(
+            capitalization = KeyboardCapitalization.None,
+            autoCorrectEnabled = false,
+            keyboardType = KeyboardType.Ascii,
+            imeAction = ImeAction.Next
+        )
+    } else {
+        KeyboardOptions.Default
+    }
+    val phonePasswordKeyboard = if (isPhoneLayout) {
+        KeyboardOptions(
+            capitalization = KeyboardCapitalization.None,
+            autoCorrectEnabled = false,
+            keyboardType = KeyboardType.Password,
+            imeAction = ImeAction.Done
+        )
+    } else {
+        KeyboardOptions.Default
+    }
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text(
             text = stringResource(R.string.setup_tab_jellyfin),
@@ -54,14 +86,19 @@ internal fun JellyfinProviderForm(
         ProviderTextField(
             value = serverUrl,
             onValueChange = onServerUrlChange,
-            placeholder = stringResource(R.string.setup_server_url)
+            placeholder = stringResource(R.string.setup_server_url),
+            keyboardOptions = phoneUrlKeyboard,
+            isUrlField = true
         )
 
-        // Quick Connect button + QR code display
+        // Quick Connect button + QR code display. Full width: Compose's Down search weighs the distance between
+        // centers, so a narrow left-aligned button lost to the full-width field below it and D-pad skipped it.
+        // Secondary style (the default) keeps "Playlist hinzufuegen" the only filled-brand action (rule 12).
         if (!isEditing) {
-            TvButton(
+            // Secondary: the single primary CTA on this form is the submit button.
+            TvSecondaryButton(
                 onClick = onQuickConnectRequest,
-                colors = ButtonDefaults.colors(containerColor = AccentCyan, contentColor = Color.Black)
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Text(stringResource(R.string.setup_jellyfin_quick_connect))
             }
@@ -99,7 +136,7 @@ internal fun JellyfinProviderForm(
             Text(
                 text = stringResource(R.string.setup_jellyfin_quick_connect_code_instructions),
                 style = MaterialTheme.typography.bodySmall,
-                color = TextTertiary
+                color = TextSecondary
             )
             Spacer(modifier = Modifier.height(14.dp))
         }
@@ -108,18 +145,17 @@ internal fun JellyfinProviderForm(
         ProviderTextField(
             value = username,
             onValueChange = onUsernameChange,
-            placeholder = stringResource(R.string.setup_username)
+            placeholder = stringResource(R.string.setup_username),
+            keyboardOptions = phoneUsernameKeyboard,
+            autofill = ProviderFieldAutofill.Username
         )
         ProviderTextField(
             value = password,
             onValueChange = onPasswordChange,
             placeholder = stringResource(R.string.setup_password),
-            isPassword = true
-        )
-        ProviderTextField(
-            value = name,
-            onValueChange = onNameChange,
-            placeholder = stringResource(R.string.setup_name_placeholder)
+            isPassword = true,
+            keyboardOptions = phonePasswordKeyboard,
+            autofill = ProviderFieldAutofill.Password
         )
     }
 }

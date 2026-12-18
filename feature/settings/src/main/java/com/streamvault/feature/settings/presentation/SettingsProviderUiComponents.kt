@@ -29,11 +29,12 @@ import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.interaction.mouseClickable
 import com.streamvault.core.ui.theme.ErrorColor
 import com.streamvault.core.ui.theme.OnBackground
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.theme.Secondary
 import com.streamvault.core.ui.theme.SurfaceElevated
 import com.streamvault.domain.model.LegacyProvider as Provider
+import com.streamvault.domain.model.ManagedPlaylists
 import com.streamvault.domain.model.ProviderAvailabilityStatus
 import com.streamvault.domain.model.ProviderStatus
 import androidx.compose.foundation.BorderStroke
@@ -94,9 +95,13 @@ public fun ProviderSelectorTab(
                 )
                 if (showType) {
                     Text(
-                        text = provider.type.name,
+                        text = if (ManagedPlaylists.isManagedPlaylist(provider)) {
+                            stringResource(R.string.settings_provider_source_playlist)
+                        } else {
+                            provider.type.name
+                        },
                         style = MaterialTheme.typography.labelSmall,
-                        color = OnSurfaceDim
+                        color = TextSecondary
                     )
                 }
             }
@@ -104,7 +109,8 @@ public fun ProviderSelectorTab(
                 Text(
                     text = stringResource(R.string.settings_provider_in_use),
                     style = MaterialTheme.typography.labelSmall,
-                    color = Primary,
+                    // Primary on the focused chip (primary at 34%) measured 4.07:1 in classic_blue, under the 4.5 floor.
+                    color = OnBackground,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -146,7 +152,7 @@ public fun ProviderCompactStat(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.labelSmall,
-                    color = OnSurfaceDim
+                    color = TextSecondary
                 )
                 Text(
                     text = value.count.toString(),
@@ -198,8 +204,8 @@ public fun ProviderStatusBadge(
         ) to Secondary
         ProviderStatus.ERROR -> stringResource(R.string.settings_status_error) to ErrorColor
         ProviderStatus.EXPIRED -> stringResource(R.string.settings_status_expired) to ErrorColor
-        ProviderStatus.DISABLED -> stringResource(R.string.settings_status_disabled) to OnSurfaceDim
-        ProviderStatus.UNKNOWN -> stringResource(R.string.settings_status_unknown) to OnSurfaceDim
+        ProviderStatus.DISABLED -> stringResource(R.string.settings_status_disabled) to TextSecondary
+        ProviderStatus.UNKNOWN -> stringResource(R.string.settings_status_unknown) to TextSecondary
     }
 
     Text(
@@ -225,7 +231,7 @@ public fun ProviderConnectionStatusBadge(availability: ProviderAvailabilityUiSta
             ProviderAvailabilityStatus.AUTHENTICATION_REQUIRED ->
                 stringResource(R.string.settings_provider_connection_authentication_required) to ErrorColor
             ProviderAvailabilityStatus.UNKNOWN ->
-                stringResource(R.string.settings_provider_connection_unknown) to OnSurfaceDim
+                stringResource(R.string.settings_provider_connection_unknown) to TextSecondary
         }
     }
 

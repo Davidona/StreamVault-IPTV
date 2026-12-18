@@ -18,6 +18,7 @@ internal object PreferenceBackupRegistry {
         "sports_score_source_mode", "sports_score_source_instance_id",
         "sports_standings_source_mode", "sports_standings_source_instance_id",
         "sports_metadata_source_mode", "sports_metadata_source_instance_id",
+        "sports_excluded_sports", "sports_excluded_leagues",
         "app_text_size", "app_home_dashboard_shelves", "app_time_format", "app_theme", "live_tv_channel_mode", "live_tv_auto_hide_categories",
         "show_live_source_switcher", "show_favorites_category", "show_all_channels_category",
         "show_recent_channels_category", "live_tv_category_filters", "live_tv_quick_filter_visibility",
@@ -30,11 +31,11 @@ internal object PreferenceBackupRegistry {
         "vod_category_load_mode", "vod_duplicate_handling_mode",
         "vod_variant_preference_mode", "vod_variant_selections", "guide_density", "guide_channel_mode",
         "guide_default_category_id", "guide_favorites_only", "guide_anchor_time",
-        "epg_time_shift_by_provider", "promoted_live_group_ids", "multiview_preset_1",
+        "epg_time_shift_by_provider", "epg_timezone_by_provider", "promoted_live_group_ids", "multiview_preset_1",
         "multiview_preset_2", "multiview_preset_3", "multiview_performance_mode",
         "multiview_center_two_slot_layout", "multiview_respect_provider_connection_limit",
         "is_incognito_mode", "hide_stremio_addons", "player_muted", "player_media_session_enabled", "player_back_button_visibility",
-        "player_confirm_close_playback",
+        "player_confirm_close_playback", "show_close_button",
         "player_refresh_rate_matching_enabled",
         "player_fast_retry_on_transient_failures", "player_audio_decoder_mode", "player_video_decoder_mode",
         "player_playback_buffer_mode", "player_live_stream_format_mode", "player_vod_http_protocol_mode",
@@ -47,7 +48,7 @@ internal object PreferenceBackupRegistry {
         "player_live_translation_endpoint", "m3u_catch_up_query_format", "player_controls_timeout_seconds",
         "player_live_overlay_timeout_seconds", "player_notice_timeout_seconds",
         "player_live_clock_enabled", "player_live_clock_position", "player_live_clock_size",
-        "player_live_clock_font",
+        "player_live_clock_font", "player_movie_clock_enabled", "player_series_clock_enabled",
         "player_diagnostics_timeout_seconds", "player_wifi_max_video_height",
         "player_ethernet_max_video_height", "player_quality_profile", "player_quality_custom_max_video_height",
         "player_quality_custom_max_video_bitrate_bps", "player_wifi_max_video_bitrate_bps",
@@ -55,13 +56,19 @@ internal object PreferenceBackupRegistry {
         "player_timeshift_backend", "default_stop_playback_timer_minutes",
         "default_idle_standby_timer_minutes", "guide_scheduled_only", "xtream_text_classification",
         "xtream_base64_text_compatibility", "zap_auto_revert", "invert_live_zap_direction",
+        "live_remote_zap_axis", "live_remote_swap_zap", "live_remote_first_key_press",
+        "live_remote_first_key_hold", "live_remote_second_key_press", "live_remote_second_key_hold",
+        "live_remote_swap_channel_keys",
         "prevent_standby_during_playback",
         "auto_play_next_episode", "auto_check_app_updates", "auto_download_app_updates",
         "recording_wifi_only", "recording_padding_before_minutes", "recording_padding_after_minutes",
-        "max_concurrent_streams", "automatic_sync_defaults", "pause_downloads_during_playback"
+        "max_concurrent_streams", "automatic_sync_defaults", "pause_downloads_during_playback",
+        "phone_rotate_on_playback_start", "phone_player_level_gestures", "phone_double_tap_seek_seconds"
     )
     private val deviceBoundStorageKeys = setOf(
         "download_tree_uri",
+        "watch_progress_sync_enabled", "watch_progress_sync_last_at",
+        "watch_progress_sync_device_id", "watch_progress_sync_upload_hash", "watch_progress_sync_applied_markers",
     )
     private val runtimeStorageKeys = setOf(
         "parental_v2_migrated", "parental_pin", "live_variant_observations", "vod_variant_observations",
@@ -75,7 +82,7 @@ internal object PreferenceBackupRegistry {
         "app_update_download_url", "app_update_download_sha256", "app_update_release_notes",
         "app_update_published_at", "last_maintenance_at", "last_maintenance_deleted_programs",
         "last_maintenance_deleted_external_programmes", "last_maintenance_deleted_orphan_episodes",
-        "last_maintenance_deleted_stale_favorites", "last_maintenance_vacuum_ran",
+        "last_maintenance_deleted_stale_favorites", "last_maintenance_vacuum_ran", "search_index_cleanup_done",
         "last_maintenance_main_db_bytes", "last_maintenance_wal_bytes",
         "last_maintenance_reclaimable_bytes", "last_maintenance_channel_rows",
         "last_maintenance_movie_rows", "last_maintenance_series_rows", "last_maintenance_episode_rows",
@@ -103,6 +110,7 @@ internal object PreferenceBackupRegistry {
         "pinnedCategories_",
         "categorySortMode_",
         "epgTimeShift_",
+        "epgTimezone_",
         "liveVariantSelections_",
         "vodVariantSelections_", "automaticSyncProvider_"
     )
@@ -114,6 +122,7 @@ internal object PreferenceBackupRegistry {
         "sportsScoreSourceMode", "sportsScoreSourceInstanceId",
         "sportsStandingsSourceMode", "sportsStandingsSourceInstanceId",
         "sportsMetadataSourceMode", "sportsMetadataSourceInstanceId",
+        "sportsExcludedSports", "sportsExcludedLeagues", "appTextSize",
         "remoteShortcutPreferences", "liveTvCategoryFilters", "liveTvQuickFilterVisibility", "liveTvChannelMode",
         "liveTvAutoHideCategories",
         "showLiveSourceSwitcher", "showFavoritesCategory", "showAllChannelsCategory", "showRecentChannelsCategory",
@@ -124,7 +133,7 @@ internal object PreferenceBackupRegistry {
         "traktScrobblingEnabled", "traktHistorySyncEnabled",
         "vodCategoryLoadMode",
         "vodDuplicateHandlingMode", "vodVariantPreferenceMode", "playerMediaSessionEnabled", "playerBackButtonVisibility",
-        "playerConfirmClosePlayback",
+        "playerConfirmClosePlayback", "showCloseButton",
         "playerFastRetryOnTransientFailures", "playerAudioDecoderMode", "playerVideoDecoderMode",
         "playerPlaybackBufferMode", "playerAudioOutputPreference", "playerCompatibilityMemoryEnabled",
         "playerSurfaceMode", "playerLiveStreamFormatMode", "playerVodHttpProtocolMode", "playerPlaybackSpeed",
@@ -135,16 +144,24 @@ internal object PreferenceBackupRegistry {
         "playerLiveTranslationEndpoint", "m3uCatchUpQueryFormat",
         "playerControlsTimeoutSeconds", "playerLiveOverlayTimeoutSeconds", "playerNoticeTimeoutSeconds",
         "playerLiveClockEnabled", "playerLiveClockPosition", "playerLiveClockSize", "playerLiveClockFont",
+        "playerMovieClockEnabled", "playerSeriesClockEnabled",
         "playerDiagnosticsTimeoutSeconds", "playerWifiMaxVideoHeight", "playerEthernetMaxVideoHeight",
         "playbackQualityPreferences",
         "playerTimeshiftEnabled", "playerTimeshiftDepthMinutes", "playerTimeshiftBackend",
         "defaultStopPlaybackTimerMinutes", "defaultIdleStandbyTimerMinutes", "preventStandbyDuringPlayback",
         "playerRefreshRateMatchingEnabled",
-        "zapAutoRevert", "invertLiveZapDirection", "autoPlayNextEpisode", "autoCheckAppUpdates", "autoDownloadAppUpdates",
+        "zapAutoRevert", "invertLiveZapDirection",
+        "liveRemoteZapAxis", "liveRemoteSwapZap", "liveRemoteFirstKeyPress", "liveRemoteFirstKeyHold",
+        "liveRemoteSecondKeyPress", "liveRemoteSecondKeyHold", "liveRemoteSwapChannelKeys",
+        "autoPlayNextEpisode", "autoCheckAppUpdates", "autoDownloadAppUpdates",
         "recordingWifiOnly", "pauseDownloadsDuringPlayback", "recordingPaddingBeforeMinutes", "recordingPaddingAfterMinutes",
+        "phoneRotateOnPlaybackStart", "phonePlayerLevelGestures", "phoneDoubleTapSeekSeconds",
         "maxConcurrentStreams", "isIncognitoMode", "hideStremioAddons", "useXtreamTextClassification",
         "xtreamBase64TextCompatibility", "guideDensity", "guideChannelMode", "guideFavoritesOnly",
-        "guideScheduledOnly", "guideAnchorTime"
+        "guideScheduledOnly", "guideAnchorTime",
+        // Secure DNS lives in its own DataStore (UniversalPrivateDnsResolver) but travels in the
+        // preferences map, so the restore rollback snapshot must classify these keys.
+        "privateDnsMode", "privateDnsHostname", "privateDnsDohUrl", "privateDnsStrictFailClosed"
     )
 
     fun classification(key: String): PreferenceBackupClassification? = when {
@@ -158,7 +175,7 @@ internal object PreferenceBackupRegistry {
         key in portableStorageKeys -> if (
             key in setOf(
                 "last_active_provider_id", "active_live_source_type", "active_live_source_id",
-                "default_category_id", "guide_default_category_id", "epg_time_shift_by_provider",
+                "default_category_id", "guide_default_category_id", "epg_time_shift_by_provider", "epg_timezone_by_provider",
                 "promoted_live_group_ids", "live_variant_selections", "vod_variant_selections",
                 "player_vod_track_preferences"
             )
@@ -178,7 +195,7 @@ internal object PreferenceBackupRegistry {
         storageClassification(key) == PreferenceBackupClassification.PORTABLE_PROVIDER_CONTENT -> when (key) {
             "active_live_source_type", "active_live_source_id" -> "activeLiveSource"
             "live_variant_selections", "vod_variant_selections" -> "portableVariantChoices"
-            "epg_time_shift_by_provider", "last_active_provider_id", "default_category_id",
+            "epg_time_shift_by_provider", "epg_timezone_by_provider", "last_active_provider_id", "default_category_id",
             "guide_default_category_id", "promoted_live_group_ids" -> "portableProviderPreferences"
             else -> "portableProviderPreferences"
         }

@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">La lecture n’a pas pu démarrer. Essayez un autre flux.</string>
     <string name="player_track_closed_captions">Sous-titres pour malentendants</string>
     <string name="player_track_closed_captions_numbered">Sous-titres pour malentendants %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (externes)</string>
     <string name="player_error_timeout">Le délai de connexion a expiré.</string>
     <string name="player_error_server_not_found">Serveur introuvable. Vérifiez votre connexion réseau.</string>
     <string name="player_error_connect_failed">Impossible de se connecter au serveur.</string>
@@ -29,6 +30,8 @@
     <string name="player_error_drm_provisioning_failed">Échec de la configuration DRM.</string>
     <string name="player_error_drm_generic">Erreur DRM. Ce contenu peut nécessiter une licence.</string>
     <string name="player_error_no_audio_decoder">Aucun décodeur audio compatible pour ce flux (%1$s). Le codec audio n’est pas pris en charge sur cet appareil.</string>
+    <string name="player_error_drm_keys_missing">Les clés DRM sont manquantes. Ce flux est chiffré et ne peut pas être déchiffré sur cet appareil.</string>
+    <string name="player_error_no_video_decoder">Aucun décodeur vidéo compatible pour ce flux (%1$s). Le codec vidéo n\'est pas pris en charge sur cet appareil.</string>
     <string name="player_error_video_stalled">La lecture vidéo s’est bloquée. Essayez un autre flux.</string>
     <string name="player_error_video_stalled_deferred">La lecture vidéo s’est bloquée. La récupération automatique n’a pas été tentée afin d’éviter d’ouvrir une autre connexion au fournisseur.</string>
     <string name="player_error_video_stalled_device">La lecture vidéo s’est bloquée sur cet appareil. Essayez un autre flux ou ouvrez les diagnostics.</string>

@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Build
 import androidx.core.app.AlarmManagerCompat
 import com.streamvault.domain.model.Result
+import kotlinx.coroutines.CancellationException
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -26,26 +27,29 @@ class ProgramReminderAlarmScheduler @Inject constructor(
         return Build.VERSION.SDK_INT < Build.VERSION_CODES.S || manager.canScheduleExactAlarms()
     }
 
+    /**
+     * Arms an exact alarm when Android allows it; otherwise an inexact one that may fire late, so
+     * the reminder is still armed instead of being refused.
+     */
     fun schedule(reminderId: Long, whenMs: Long): Result<Unit> {
-        val manager = alarmManager ?: return Result.error(EXACT_ALARM_PERMISSION_MESSAGE)
-        if (!canScheduleExactAlarms()) {
-            return Result.error(EXACT_ALARM_PERMISSION_MESSAGE)
-        }
+        val manager = alarmManager ?: return Result.error(ALARM_SERVICE_UNAVAILABLE_REASON)
         val pendingIntent = buildPendingIntent(
             reminderId = reminderId,
             flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        return runCatching {
-            AlarmManagerCompat.setExactAndAllowWhileIdle(
-                manager,
-                AlarmManager.RTC_WAKEUP,
-                whenMs,
-                pendingIntent
-            )
+        val exact = canScheduleExactAlarms()
+        return try {
+            if (exact) {
+                AlarmManagerCompat.setExactAndAllowWhileIdle(manager, AlarmManager.RTC_WAKEUP, whenMs, pendingIntent)
+            } else {
+                AlarmManagerCompat.setAndAllowWhileIdle(manager, AlarmManager.RTC_WAKEUP, whenMs, pendingIntent)
+            }
             Result.success(Unit)
-        }.getOrElse { error ->
-            android.util.Log.w("ProgramReminderScheduler", "Exact reminder alarm scheduling failed for $reminderId", error)
-            Result.error(EXACT_ALARM_PERMISSION_MESSAGE, error)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            android.util.Log.w("ProgramReminderScheduler", "Reminder alarm scheduling failed for $reminderId (exact=$exact)", error)
+            Result.error(ALARM_SERVICE_UNAVAILABLE_REASON, error)
         }
     }
 
@@ -78,6 +82,7 @@ class ProgramReminderAlarmScheduler @Inject constructor(
         .build()
 
     companion object {
-        const val EXACT_ALARM_PERMISSION_MESSAGE = "Exact alarm access is required for reliable program reminders. Enable exact alarms for StreamVault in system settings and try again."
+        /** English diagnostic only; reminder failures are not shown to users verbatim. */
+        const val ALARM_SERVICE_UNAVAILABLE_REASON = "The system alarm service could not schedule the reminder."
     }
 }

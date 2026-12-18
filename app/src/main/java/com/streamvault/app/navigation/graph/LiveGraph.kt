@@ -3,15 +3,14 @@ package com.streamvault.app.navigation.graph
 import androidx.navigation.NavGraphBuilder
 import com.streamvault.app.navigation.AppRouteCodec
 import com.streamvault.app.navigation.AppRoutePatterns
-import com.streamvault.app.live.toAppArchivePlayerNavigationRequest
+import com.streamvault.app.live.openArchivePlayback
 import com.streamvault.app.live.rememberAppLiveMultiViewPlannerContent
 import com.streamvault.app.live.toAppPlayerNavigationRequest
 import com.streamvault.app.ui.components.shell.AppNavigationChrome
 import com.streamvault.app.ui.components.shell.AppScreenScaffold
-import com.streamvault.app.ui.components.dialogs.AddToGroupDialog
+import com.streamvault.feature.catalog.presentation.components.dialogs.AddToGroupDialog
 import com.streamvault.core.navigation.AppDestination
 import com.streamvault.core.navigation.NavigationActions
-import com.streamvault.domain.playback.isArchivePlayable
 import com.streamvault.feature.live.api.LiveArchivePlaybackRequest
 import com.streamvault.feature.live.api.LiveChannelPlaybackRequest
 import com.streamvault.feature.live.api.LiveAddToGroupDialogRequest
@@ -98,6 +97,21 @@ internal fun NavGraphBuilder.registerLiveGraph(
                 isChannelQueuedForMultiView = multiViewPlanner.isChannelQueued,
                 currentRoute = AppRoutePatterns.LIVE_TV,
                 initialCategoryId = initialCategoryId,
+                singleStreamContent = { onDismiss ->
+                    com.streamvault.feature.provider.singlestream.SingleStreamDialog(
+                        onPlay = { request ->
+                            onDismiss()
+                            actions.openPlayer(
+                                request.copy(returnDestination = AppDestination.LiveTv(initialCategoryId))
+                            )
+                        },
+                        onDismiss = onDismiss,
+                        onAddAsProvider = { url ->
+                            onDismiss()
+                            actions.navigate(AppDestination.ProviderSetup(m3uUrl = url))
+                        }
+                    )
+                },
             )
         },
         epgContent = {
@@ -127,7 +141,8 @@ internal fun NavGraphBuilder.registerLiveGraph(
                     )
                 },
                 onPlayArchive = { channel, program, categoryId, isVirtual, combinedProfileId, returnRoute ->
-                    if (!channel.isArchivePlayable(program)) return@LiveEpgScreen
+                    // The app mapper owns the playability decision; its result flows back to the
+                    // guide so a rejected request is reported instead of silently dropped.
                     onArchivePlaybackRequested(
                         LiveArchivePlaybackRequest(
                             channel = channel,
@@ -159,7 +174,7 @@ internal fun NavGraphBuilder.registerLiveGraph(
             actions.openPlayer(request.toAppPlayerNavigationRequest())
         },
         onArchivePlaybackRequested = { request ->
-            request.toAppArchivePlayerNavigationRequest()?.let(actions::openPlayer)
+            request.openArchivePlayback(actions::openPlayer)
         },
         onNavigate = { route ->
             AppRouteCodec.decode(route)?.let(onTopLevelDestinationRequested)

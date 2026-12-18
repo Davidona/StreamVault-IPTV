@@ -9,7 +9,15 @@ import com.streamvault.data.local.dao.EpisodeDao
 import com.streamvault.data.local.dao.ProgramDao
 import com.streamvault.data.local.dao.ProgramReminderDao
 import com.streamvault.data.local.dao.SearchHistoryDao
+import com.streamvault.data.local.dao.SortKeyRekeyRow
 import com.streamvault.data.local.dao.UserContentBindingDao
+import com.streamvault.data.local.entity.catalogSortKey
+import com.streamvault.data.preferences.PreferencesRepository
+import androidx.room.withTransaction
+import com.streamvault.data.local.dao.EpgSourceDao
+import com.streamvault.domain.repository.EpgSourceRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.yield
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -34,7 +42,10 @@ class DatabaseMaintenanceManager @Inject constructor(
     private val userContentBindingDao: UserContentBindingDao,
     private val programReminderDao: ProgramReminderDao,
     private val searchHistoryDao: SearchHistoryDao,
-    private val providerWorkLocks: ProviderWorkLockRegistry
+    private val epgSourceDao: EpgSourceDao,
+    private val epgSourceRepository: EpgSourceRepository,
+    private val providerWorkLocks: ProviderWorkLockRegistry,
+    private val preferencesRepository: PreferencesRepository
 ) {
 
     suspend fun runDailyMaintenance(now: Long = System.currentTimeMillis()): MaintenanceRunResult {
@@ -52,8 +63,19 @@ class DatabaseMaintenanceManager @Inject constructor(
         val oldProgramThreshold = now - programRetentionMillis()
         searchHistoryDao.pruneOlderThan(now - SEARCH_HISTORY_RETENTION_MILLIS)
         val deletedExpiredReminders = programReminderDao.deleteExpired(now - PROGRAM_REMINDER_RETENTION_MILLIS)
-        val deletedPrograms = programDao.deleteOld(oldProgramThreshold)
-        val deletedExternalProgrammes = epgProgrammeDao.deleteOld(oldProgramThreshold)
+        // Provider deletion cascades away provider_epg_sources rows, which can orphan playlist
+        // guides; crashed refreshes leave staging rows. Both are reclaimed here.
+        try {
+            epgSourceRepository.cleanupOrphanedSources()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Orphaned EPG source cleanup failed", e)
+        }
+        rekeyLegacySortNames()
+        val rebuiltSearchIndexes = rebuildSearchIndexesOnce()
+        val deletedPrograms = deleteExpiredPrograms(oldProgramThreshold)
+        val deletedExternalProgrammes = deleteExpiredExternalProgrammes(oldProgramThreshold)
         val deletedOrphanEpisodes = episodeDao.deleteOrphans()
         // Orphaned user rows get a grace period instead of a next-day purge: a later sync may
         // re-add the item and the binder re-points them (docs/review/PLAN-stable-content-identity.md §4).
@@ -61,7 +83,10 @@ class DatabaseMaintenanceManager @Inject constructor(
 
         val statsBeforeVacuum = collectStorageStats()
         val vacuumNeeded = shouldVacuum(statsBeforeVacuum)
-        val vacuumRan = if (vacuumNeeded) {
+        val vacuumRan = if (vacuumNeeded && providerWorkLocks.isProviderWorkWaitingForMaintenance()) {
+            Log.i(TAG, "Provider work is waiting; VACUUM deferred to the next maintenance cycle")
+            false
+        } else if (vacuumNeeded) {
             runVacuum()
         } else {
             false
@@ -78,10 +103,115 @@ class DatabaseMaintenanceManager @Inject constructor(
             deletedOrphanHistory = purgedOrphans.history,
             deletedOrphanChannelPreferences = purgedOrphans.channelPreferences,
             vacuumRan = vacuumRan,
+            rebuiltSearchIndexes = rebuiltSearchIndexes,
             statsBeforeVacuum = statsBeforeVacuum,
             statsAfterVacuum = statsAfterVacuum,
             tableStats = tableStats
         )
+    }
+
+    /**
+     * Catalog refreshes no longer rebuild the search indexes (Room's content-sync triggers keep them
+     * current). Older versions could leave stale entries behind, so rebuild all three once per install,
+     * each in its own short transaction, and remember that it is done. Runs inside the provider-work
+     * admission, so it never competes with a refresh. A failure is logged and retried on the next run.
+     *
+     * Deliberately not an FTS `integrity-check`: a mismatch there raises SQLITE_CORRUPT, which Android
+     * treats as a corrupt database and hands to the open helper's corruption handler (which deletes
+     * the database file by default).
+     * Returns the names of the rebuilt indexes.
+     */
+    internal suspend fun rebuildSearchIndexesOnce(): List<String> {
+        if (preferencesRepository.isSearchIndexCleanupDone()) return emptyList()
+        val syncDao = database.catalogSyncDao()
+        val indexes = listOf<Pair<String, suspend () -> Unit>>(
+            "channels_fts" to { syncDao.rebuildChannelFts() },
+            "movies_fts" to { syncDao.rebuildMovieFts() },
+            "series_fts" to { syncDao.rebuildSeriesFts() }
+        )
+        val rebuilt = mutableListOf<String>()
+        for ((table, rebuild) in indexes) {
+            try {
+                val startedAt = android.os.SystemClock.elapsedRealtime()
+                database.withTransaction { rebuild() }
+                rebuilt += table
+                Log.i(TAG, "$table rebuilt in ${android.os.SystemClock.elapsedRealtime() - startedAt}ms")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "Search index rebuild failed for $table; it will retry on the next maintenance run", e)
+            }
+            yield()
+        }
+        if (rebuilt.size == indexes.size) preferencesRepository.markSearchIndexCleanupDone()
+        return rebuilt
+    }
+
+    /**
+     * Migration 98->99 backfilled `sort_name` with SQLite's ASCII-only `lower(name)`, but the runtime
+     * key is [catalogSortKey] (NFKC + diacritic folding). Until a sync rewrote a row, "Elite" with an
+     * accent sorted after "z". Re-key the rows that can differ in bounded, resumable batches; rows that
+     * already match are not written, so this is idempotent and cheap once everything is converted.
+     */
+    private suspend fun rekeyLegacySortNames() {
+        try {
+            val movieDao = database.movieDao()
+            val seriesDao = database.seriesDao()
+            rekeyTable(movieDao::getSortKeyRekeyCandidates, movieDao::updateSortName)
+            rekeyTable(seriesDao::getSortKeyRekeyCandidates, seriesDao::updateSortName)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Legacy sort_name re-key failed; it will retry on the next maintenance run", e)
+        }
+    }
+
+    private suspend fun rekeyTable(
+        candidates: suspend (lastId: Long, limit: Int) -> List<SortKeyRekeyRow>,
+        update: suspend (id: Long, sortName: String) -> Int
+    ) {
+        var lastId = Long.MIN_VALUE
+        while (true) {
+            val page = candidates(lastId, SORT_KEY_REKEY_BATCH_ROWS)
+            if (page.isEmpty()) return
+            database.withTransaction {
+                page.forEach { row ->
+                    val key = catalogSortKey(row.name)
+                    if (key != row.sortName) update(row.id, key)
+                }
+            }
+            lastId = page.last().id
+            if (page.size < SORT_KEY_REKEY_BATCH_ROWS) return
+            yield()
+        }
+    }
+
+    /** Per-provider chunked retention delete: each statement is bounded and uses (provider_id, end_time, ...). */
+    private suspend fun deleteExpiredPrograms(beforeTime: Long): Int {
+        var total = 0
+        for (providerId in programDao.getAllProgramProviderIds()) {
+            while (true) {
+                val deleted = programDao.deleteOldForProviderChunk(providerId, beforeTime, RETENTION_DELETE_CHUNK_ROWS)
+                total += deleted
+                if (deleted < RETENTION_DELETE_CHUNK_ROWS) break
+                yield()
+            }
+        }
+        return total
+    }
+
+    /** Per-source chunked retention delete over epg_programmes (epg_source_id, end_time). */
+    private suspend fun deleteExpiredExternalProgrammes(beforeTime: Long): Int {
+        var total = 0
+        for (sourceId in epgSourceDao.getAllIdsIncludingStaging()) {
+            while (true) {
+                val deleted = epgProgrammeDao.deleteOldForSourceChunk(sourceId, beforeTime, RETENTION_DELETE_CHUNK_ROWS)
+                total += deleted
+                if (deleted < RETENTION_DELETE_CHUNK_ROWS) break
+                yield()
+            }
+        }
+        return total
     }
 
     sealed interface MaintenanceRunResult {
@@ -133,11 +263,24 @@ class DatabaseMaintenanceManager @Inject constructor(
             return@withContext false
         }
 
-        val durationMs = kotlin.system.measureTimeMillis {
-            sqliteDb.execSQL("VACUUM")
+        try {
+            val durationMs = kotlin.system.measureTimeMillis {
+                sqliteDb.execSQL("VACUUM")
+            }
+            Log.i(TAG, "Database VACUUM completed in ${durationMs}ms")
+            true
+        } catch (e: android.database.sqlite.SQLiteFullException) {
+            // VACUUM needs free space roughly equal to the database size; retrying cannot help.
+            Log.w(TAG, "VACUUM skipped: not enough disk space", e)
+            false
+        } catch (e: android.database.sqlite.SQLiteException) {
+            if (e.message.orEmpty().contains("disk is full", ignoreCase = true)) {
+                Log.w(TAG, "VACUUM skipped: not enough disk space", e)
+                false
+            } else {
+                throw e
+            }
         }
-        Log.i(TAG, "Database VACUUM completed in ${durationMs}ms")
-        true
     }
 
     private fun shouldVacuum(stats: DatabaseStorageStats): Boolean {
@@ -198,6 +341,8 @@ class DatabaseMaintenanceManager @Inject constructor(
         val deletedOrphanHistory: Int = 0,
         val deletedOrphanChannelPreferences: Int = 0,
         val vacuumRan: Boolean,
+        /** Search indexes rebuilt by the one-time clean-up (see [rebuildSearchIndexesOnce]). */
+        val rebuiltSearchIndexes: List<String> = emptyList(),
         val statsBeforeVacuum: DatabaseStorageStats,
         val statsAfterVacuum: DatabaseStorageStats,
         val tableStats: TableRowStats
@@ -228,6 +373,8 @@ class DatabaseMaintenanceManager @Inject constructor(
 
     companion object {
         private const val TAG = "DbMaintenance"
+        internal const val RETENTION_DELETE_CHUNK_ROWS = 5_000
+        private const val SORT_KEY_REKEY_BATCH_ROWS = 500
         private const val PROGRAM_REMINDER_RETENTION_MILLIS = MILLIS_PER_DAY
         private const val SEARCH_HISTORY_RETENTION_MILLIS = 90L * MILLIS_PER_DAY
         private const val MIN_RECLAIMABLE_BYTES = 32L * 1024 * 1024

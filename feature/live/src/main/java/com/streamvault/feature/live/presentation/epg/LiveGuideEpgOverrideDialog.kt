@@ -1,5 +1,7 @@
 package com.streamvault.feature.live.presentation.epg
 
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
+import com.streamvault.core.ui.design.LocalAppTypeTokens
 import com.streamvault.core.ui.design.BrowseShapes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.focusGroup
@@ -11,11 +13,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.feature.live.R
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -45,6 +47,8 @@ import com.streamvault.domain.model.ChannelEpgMapping
 import com.streamvault.domain.model.EpgMatchType
 import com.streamvault.domain.model.EpgOverrideCandidate
 import com.streamvault.domain.model.EpgSourceType
+import com.streamvault.core.ui.layout.currentAppLayout
+import com.streamvault.feature.live.presentation.epg.phone.LiveGuideOverrideSheetPhone
 
 data class LiveGuideEpgOverrideLabels(
     val title: String,
@@ -111,6 +115,23 @@ fun LiveGuideEpgOverrideDialog(
     onCandidateSelected: (EpgOverrideCandidate) -> Unit,
     onClearOverride: () -> Unit
 ) {
+    if (currentAppLayout().isPhone) {
+        LiveGuideOverrideSheetPhone(
+            channel = channel,
+            currentMapping = currentMapping,
+            searchQuery = searchQuery,
+            candidates = candidates,
+            isLoading = isLoading,
+            isSaving = isSaving,
+            error = error,
+            labels = labels,
+            onDismiss = onDismiss,
+            onQueryChange = onQueryChange,
+            onCandidateSelected = onCandidateSelected,
+            onClearOverride = onClearOverride
+        )
+        return
+    }
     val currentCandidate = remember(currentMapping, candidates) {
         candidates.firstOrNull {
             it.epgSourceId == currentMapping?.epgSourceId &&
@@ -131,7 +152,7 @@ fun LiveGuideEpgOverrideDialog(
     )
 
     val searchFocusRequester = remember { FocusRequester() }
-    LaunchedEffect(Unit) { searchFocusRequester.requestFocus() }
+    LaunchedEffect(Unit) { searchFocusRequester.requestFocusSafely() }
 
     LiveGuideModalDialog(onDismiss = onDismiss) {
         Surface(
@@ -152,7 +173,7 @@ fun LiveGuideEpgOverrideDialog(
                     color = OnSurface
                 )
                 Text(
-                    text = if (channel.number > 0) "${channel.number}. ${channel.name}" else channel.name,
+                    text = channel.displayNumber?.let { "$it. ${channel.name}" } ?: channel.name,
                     style = MaterialTheme.typography.bodyMedium,
                     color = OnSurfaceDim
                 )
@@ -199,7 +220,7 @@ fun LiveGuideEpgOverrideDialog(
                         color = OnSurfaceDim
                     )
                 } else {
-                    LazyColumn(
+                    FocusSafeLazyColumn(
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(max = 320.dp)
@@ -253,7 +274,7 @@ fun LiveGuideEpgOverrideDialog(
                                         if (isCurrent) {
                                             Text(
                                                 text = labels.selectedBadge,
-                                                style = MaterialTheme.typography.labelSmall,
+                                                style = LocalAppTypeTokens.current.labelReadable,
                                                 color = Primary
                                             )
                                         }

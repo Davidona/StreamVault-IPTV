@@ -22,8 +22,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 private const val ADDON_MANIFEST_REFRESH_INTERVAL_MS = 24L * 60L * 60L * 1000L
 private const val ADDON_MANIFEST_AUTO_RETRY_INTERVAL_MS = 15L * 60L * 1000L
@@ -39,7 +42,11 @@ class AddonsViewModel @Inject constructor(
     val phoneAddState = phoneAddSession.state
 
     fun startPhoneAdd() {
-        if (contentAccess.canAccessContentNow()) viewModelScope.launch { phoneAddSession.start(PhoneAddKind.STREMIO) }
+        viewModelScope.launch {
+            // Await the persisted preference instead of failing when it has not loaded yet.
+            val loaded = contentAccess.state.first { it.hidden != null }
+            if (loaded.canAccessContent) phoneAddSession.start(PhoneAddKind.STREMIO)
+        }
     }
 
     fun stopPhoneAdd() = phoneAddSession.stop(PhoneAddKind.STREMIO)
@@ -68,6 +75,10 @@ class AddonsViewModel @Inject constructor(
     val state: StateFlow<UiState> = _state.asStateFlow()
     private var refreshStaleManifestsRequested = false
     private val lastAutomaticRefreshAttemptAt = mutableMapOf<Long, Long>()
+    // Actions on one add-on run one after another in the order they were requested, so a second
+    // toggle made while the first is still saving is applied rather than dropped. Main thread only.
+    private val addonActionLocks = mutableMapOf<Long, Mutex>()
+    private val pendingAddonActions = mutableMapOf<Long, Int>()
 
     init {
         viewModelScope.launch {
@@ -281,23 +292,35 @@ class AddonsViewModel @Inject constructor(
         onSuccess: (UiState) -> UiState = { it }
     ) {
         val id = entry.addon.id
-        if (id in _state.value.busyAddonIds) return
+        pendingAddonActions[id] = (pendingAddonActions[id] ?: 0) + 1
+        val lock = addonActionLocks.getOrPut(id) { Mutex() }
         _state.update { it.copy(busyAddonIds = it.busyAddonIds + id, errorMessage = null) }
         viewModelScope.launch {
             try {
-                when (val result = action()) {
-                    is Result.Success -> _state.update(onSuccess)
-                    is Result.Error -> _state.update { it.copy(errorMessage = safeAddonError(result.message, entry.addon.installUrl)) }
-                    Result.Loading -> _state.update { it.copy(errorMessage = context.getString(R.string.stremio_error_generic)) }
-                }
-            } catch (cancellation: kotlinx.coroutines.CancellationException) {
-                throw cancellation
-            } catch (error: Exception) {
-                _state.update {
-                    it.copy(errorMessage = safeAddonError(error.message ?: context.getString(R.string.stremio_error_generic), entry.addon.installUrl))
+                lock.withLock {
+                    try {
+                        when (val result = action()) {
+                            is Result.Success -> _state.update(onSuccess)
+                            is Result.Error -> _state.update { it.copy(errorMessage = safeAddonError(result.message, entry.addon.installUrl)) }
+                            Result.Loading -> _state.update { it.copy(errorMessage = context.getString(R.string.stremio_error_generic)) }
+                        }
+                    } catch (cancellation: kotlinx.coroutines.CancellationException) {
+                        throw cancellation
+                    } catch (error: Exception) {
+                        _state.update {
+                            it.copy(errorMessage = safeAddonError(error.message ?: context.getString(R.string.stremio_error_generic), entry.addon.installUrl))
+                        }
+                    }
                 }
             } finally {
-                _state.update { it.copy(busyAddonIds = it.busyAddonIds - id) }
+                val remaining = (pendingAddonActions[id] ?: 1) - 1
+                if (remaining <= 0) {
+                    pendingAddonActions.remove(id)
+                    addonActionLocks.remove(id)
+                    _state.update { it.copy(busyAddonIds = it.busyAddonIds - id) }
+                } else {
+                    pendingAddonActions[id] = remaining
+                }
             }
         }
     }

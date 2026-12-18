@@ -91,8 +91,11 @@ class CatalogSyncEquivalenceIntegrationTest {
             ChannelEntity(streamId = 12, name = "Other", providerId = otherId)
         ))
         val dao = db.xtreamContentIndexDao()
-        assertThat(dao.replaceLiveIndexFromChannels(otherId, 100)).isEqualTo(1)
-        assertThat(dao.replaceLiveIndexFromChannels(providerId, 200)).isEqualTo(1)
+        val batcher = com.streamvault.data.sync.XtreamIndexBatcher(
+            dao, RoomDatabaseTransactionRunner(db), com.streamvault.data.sync.ProviderWorkflowCommitFence()
+        )
+        assertThat(batcher.replaceLiveIndexFromChannels(otherId, 100)).isEqualTo(1)
+        assertThat(batcher.replaceLiveIndexFromChannels(providerId, 200)).isEqualTo(1)
         val channel = db.channelDao().getByProviderSync(providerId).single()
         val row = requireNotNull(dao.getByRemoteId(providerId, "LIVE", "11"))
         assertThat(row.localContentId).isEqualTo(channel.id)
@@ -106,7 +109,7 @@ class CatalogSyncEquivalenceIntegrationTest {
         assertThat(row.syncFingerprint).isEqualTo(channel.syncFingerprint)
         assertThat(dao.getByRemoteId(otherId, "LIVE", "12")?.indexedAt).isEqualTo(100L)
         db.channelDao().deleteByProvider(providerId)
-        assertThat(dao.replaceLiveIndexFromChannels(providerId, 300)).isEqualTo(0)
+        assertThat(batcher.replaceLiveIndexFromChannels(providerId, 300)).isEqualTo(0)
         assertThat(dao.getByRemoteId(providerId, "LIVE", "11")).isNull()
         assertThat(dao.getByRemoteId(otherId, "LIVE", "12")).isNotNull()
     }

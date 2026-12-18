@@ -26,11 +26,13 @@ import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.interaction.TvClickableSurface
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.core.ui.theme.ErrorColor
 import com.streamvault.core.ui.theme.FocusBorder
 import com.streamvault.core.ui.theme.OnBackground
 import com.streamvault.core.ui.theme.OnSurface
 import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.theme.Secondary
 import com.streamvault.core.ui.theme.SurfaceElevated
@@ -96,7 +98,7 @@ public fun RecordingInfoCard(
                     Text(
                         text = outputDirectory ?: stringResource(R.string.settings_recording_storage_unknown),
                         style = MaterialTheme.typography.bodySmall,
-                        color = OnSurfaceDim,
+                        color = TextSecondary,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -110,7 +112,26 @@ public fun RecordingInfoCard(
                     accent = if (isWritable) OnSurface else ErrorColor
                 )
             }
-            Row(
+            if (currentAppLayout().isPhone) {
+                // Three stat boxes in a row would each be about 90dp wide: stack them.
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SettingsOverviewStat(
+                        label = stringResource(R.string.settings_recording_active_label),
+                        value = activeCount.toString(),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    SettingsOverviewStat(
+                        label = stringResource(R.string.settings_recording_scheduled_label),
+                        value = scheduledCount.toString(),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    SettingsOverviewStat(
+                        label = stringResource(R.string.settings_recording_space_label),
+                        value = availableBytes?.let(::formatBytes) ?: stringResource(R.string.settings_recording_storage_unknown),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            } else Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -183,6 +204,22 @@ public fun RecordingActionsCard(
     onRepairSchedule: () -> Unit,
     onUseUsbStorage: (() -> Unit)? = null
 ) {
+    if (currentAppLayout().isPhone) {
+        RecordingActionsCardPhone(
+            wifiOnlyRecording = wifiOnlyRecording,
+            onWifiOnlyRecordingChange = onWifiOnlyRecordingChange,
+            onChooseFolder = onChooseFolder,
+            onUseAppStorage = onUseAppStorage,
+            onChangePattern = onChangePattern,
+            onChangeRetention = onChangeRetention,
+            onChangeConcurrency = onChangeConcurrency,
+            onChangePadding = onChangePadding,
+            onOpenBrowser = onOpenBrowser,
+            onRepairSchedule = onRepairSchedule,
+            onUseUsbStorage = onUseUsbStorage
+        )
+        return
+    }
     Surface(
         modifier = Modifier.fillMaxWidth(),
         colors = SurfaceDefaults.colors(containerColor = SurfaceElevated),
@@ -297,7 +334,7 @@ public fun RecordingActionsCard(
                         colors = SwitchDefaults.colors(
                             checkedThumbColor = Primary,
                             checkedTrackColor = Primary.copy(alpha = 0.3f),
-                            uncheckedThumbColor = OnSurfaceDim,
+                            uncheckedThumbColor = TextSecondary,
                             uncheckedTrackColor = OnSurfaceDim.copy(alpha = 0.2f)
                         )
                     )

@@ -42,8 +42,14 @@ fun isRemoteVersionNewerForBuild(
         return false
     }
 
-    if (remoteVersionCode != null && remoteVersionCode > currentVersionCode) {
-        return true
+    // Both codes known: the code alone decides. Android rejects a lower versionCode as a
+    // downgrade, so a lower code with a higher-sorting name must not be offered.
+    if (remoteVersionCode != null) {
+        if (remoteVersionCode != currentVersionCode) return remoteVersionCode > currentVersionCode
+        // Equal codes: only a beta rebuild of the same version can still be newer, by publish time.
+        if (currentChannel != AppUpdateChannel.Beta) return false
+        val remotePublishedAtMillis = remotePublishedAt.toEpochMillisOrNull() ?: return false
+        return remotePublishedAtMillis > currentBuildTimestampUtc
     }
 
     val versionComparison = compareVersionNamesStatic(

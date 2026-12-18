@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_dns_title">Bezpieczny DNS</string>
+    <string name="private_dns_description">Używaj szyfrowanego serwera DNS tylko w StreamVault</string>
+    <string name="private_dns_help">StreamVault domyślnie używa DNS urządzenia, w tym ustawienia Prywatny DNS w Androidzie. Wybierz poniżej bezpieczny serwer DNS, który będzie używany tylko w StreamVault, np. na telewizorach, które ukrywają Prywatny DNS.</string>
+    <string name="private_dns_device_status">Prywatny DNS urządzenia</string>
+    <string name="private_dns_device_off">Wyłączony</string>
+    <string name="private_dns_device_automatic">Automatycznie</string>
+    <string name="private_dns_device_unknown">Nie zgłaszane przez to urządzenie</string>
+    <string name="private_dns_option_device">DNS urządzenia (domyślny)</string>
+    <string name="private_dns_option_device_summary">Używa DNS ustawionego na urządzeniu</string>
+    <string name="private_dns_option_preset_summary">Szyfrowany przez DNS over HTTPS</string>
+    <string name="private_dns_option_custom_doh">Własny DNS over HTTPS</string>
+    <string name="private_dns_option_custom_dot">Własny DNS over TLS</string>
+    <string name="private_dns_not_set">Nie ustawiono</string>
+    <string name="private_dns_selected_value">Wybrano · %1$s</string>
+    <string name="private_dns_strict">Blokuj połączenia, gdy bezpieczny DNS zawiedzie</string>
+    <string name="private_dns_strict_summary">Gdy wyłączone, StreamVault używa DNS urządzenia, dopóki bezpieczny serwer DNS jest nieosiągalny.</string>
+    <string name="private_dns_strict_unavailable">Najpierw wybierz bezpieczny serwer DNS.</string>
+    <string name="private_dns_test">Testuj serwer DNS</string>
+    <string name="private_dns_test_idle">Sprawdza, czy wybrany serwer DNS odpowiada</string>
+    <string name="private_dns_test_running">Testowanie…</string>
+    <string name="private_dns_test_working">Działa · %1$d ms</string>
+    <string name="private_dns_test_unreachable">Nie można połączyć się z serwerem DNS</string>
+    <string name="private_dns_test_invalid">Adres serwera jest nieprawidłowy</string>
+    <string name="private_dns_save_failed">Nie udało się zapisać ustawienia DNS. Spróbuj ponownie.</string>
+    <string name="private_dns_doh_dialog_subtitle">Wpisz pełny adres https:// serwera DNS, np. https://dns.nextdns.io/abc123</string>
+    <string name="private_dns_dot_dialog_subtitle">Wpisz nazwę hosta serwera DNS, tak jak w ustawieniu Prywatny DNS w Androidzie, np. dns.adguard-dns.com</string>
+    <string name="private_dns_address_label">Adres serwera</string>
+    <string name="private_dns_use_device_hostname">Użyj serwera urządzenia: %1$s</string>
+    <string name="private_dns_invalid_doh">Wpisz adres zaczynający się od https://</string>
+    <string name="private_dns_invalid_dot">Wpisz nazwę hosta, np. dns.example.com</string>
+</resources>

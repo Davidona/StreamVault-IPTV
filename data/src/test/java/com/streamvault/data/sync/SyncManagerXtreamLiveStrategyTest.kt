@@ -1059,8 +1059,7 @@ class SyncManagerXtreamLiveStrategyTest {
             sanitizeThrowableMessage = sanitize,
             progress = progress,
             movieRequestTimeoutMillis = 60_000L,
-            seriesRequestTimeoutMillis = 60_000L,
-            recoveryAbortWarningSuffix = "stopped early."
+            seriesRequestTimeoutMillis = 60_000L
         )
         val dao = mock<CatalogSyncDao>()
         val stagedIds = java.util.concurrent.ConcurrentHashMap<Long, MutableSet<Long>>()

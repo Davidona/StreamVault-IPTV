@@ -10,7 +10,7 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.feature.settings.R
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 
 @Composable
 public fun SettingsRecordingDialogs(
@@ -90,7 +90,7 @@ public fun SettingsRecordingDialogs(
             Text(
                 text = stringResource(R.string.settings_recording_padding_before),
                 style = MaterialTheme.typography.labelMedium,
-                color = OnSurfaceDim,
+                color = TextSecondary,
                 modifier = Modifier.padding(bottom = 4.dp)
             )
             paddingOptions.forEach { minutes ->
@@ -111,7 +111,7 @@ public fun SettingsRecordingDialogs(
             Text(
                 text = stringResource(R.string.settings_recording_padding_after),
                 style = MaterialTheme.typography.labelMedium,
-                color = OnSurfaceDim,
+                color = TextSecondary,
                 modifier = Modifier.padding(bottom = 4.dp)
             )
             paddingOptions.forEach { minutes ->

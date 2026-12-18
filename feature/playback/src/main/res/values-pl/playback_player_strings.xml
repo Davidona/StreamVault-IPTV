@@ -24,6 +24,7 @@
     <string name="player_action_format">Format</string>
     <string name="player_action_group">Grupa</string>
     <string name="player_action_guide">Przewodnik</string>
+    <string name="player_action_add_to_playlist">Dodaj do playlisty</string>
     <string name="player_action_mute">Wycisz</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Odtwarzanie</string>
@@ -112,6 +113,7 @@
     <string name="player_jump_to_live">Przejdź do transmisji na żywo</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Ostatni kanał</string>
+    <string name="player_no_last_channel">Brak jeszcze poprzedniego kanału</string>
     <string name="player_last_group_hint">Wróć do ostatniej grupy kanałów na żywo, którą przeglądałeś.</string>
     <string name="player_last_group_label">Ostatni: %1$s</string>
     <string name="player_live_buffer_depth">Bufor %1$s</string>
@@ -411,4 +413,7 @@
     <string name="player_season_label">Sezon %1$d</string>
     <string name="player_episode_label">Odcinek %1$d</string>
     <string name="player_vod_ends_at">Koniec o %1$s</string>
+    <string name="player_recording_scheduled_inexact_notice">Nagranie %1$s zostało zaplanowane, ale Android może je uruchomić z kilkuminutowym opóźnieniem. Zezwól na alarmy i przypomnienia, aby uzyskać dokładny czas.</string>
+    <string name="player_allow_exact_alarms_action">Zezwól na dokładny czas</string>
+    <string name="player_single_stream_invalid_headers">Nagłówki żądania dla tego strumienia są nieprawidłowe.</string>
 </resources>

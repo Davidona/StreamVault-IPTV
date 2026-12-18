@@ -20,6 +20,8 @@ import java.time.format.ResolverStyle
 import java.util.Base64
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -113,7 +115,11 @@ class XtreamProvider(
         } else {
             // Parse expiration date
             val expDateStr = response.userInfo.expDate
-            val expDate = parseXtreamExpirationDate(expDateStr)
+            val normalizedTimezone = normalizeXtreamServerTimezone(response.serverInfo.timezone)
+            val expDate = parseXtreamExpirationDate(
+                expDateStr,
+                normalizedTimezone?.let(java.time.ZoneId::of) ?: ZoneOffset.UTC
+            )
 
             Result.success(
                 Provider(
@@ -127,12 +133,12 @@ class XtreamProvider(
                     expirationDate = expDate,
                     apiVersion = response.serverInfo.apiVersion?.takeIf { it.isNotBlank() }
                         ?: response.serverInfo.version?.takeIf { it.isNotBlank() },
-                    serverTimezone = normalizeXtreamServerTimezone(response.serverInfo.timezone),
+                    serverTimezone = normalizedTimezone,
                     allowedOutputFormats = liveOutputFormats,
-                    status = when (response.userInfo.status) {
-                        "Active" -> ProviderStatus.ACTIVE
-                        "Expired" -> ProviderStatus.EXPIRED
-                        "Disabled" -> ProviderStatus.DISABLED
+                    status = when (response.userInfo.status.trim().lowercase(Locale.ROOT)) {
+                        "active" -> ProviderStatus.ACTIVE
+                        "expired" -> ProviderStatus.EXPIRED
+                        "disabled" -> ProviderStatus.DISABLED
                         else -> {
                             Log.w(TAG, "Unknown account status: ${response.userInfo.status}")
                             ProviderStatus.UNKNOWN
@@ -174,10 +180,12 @@ class XtreamProvider(
             ),
             requestProfile
         )
+        var rejected = 0
         Result.success(
             streams.mapNotNull { stream ->
                 runCatching { stream.toChannel(adultCategoryIds, includePlaybackVariants = true) }
                     .onFailure {
+                        rejected++
                         Log.w(
                             TAG,
                             "Skipping malformed live item ${stream.streamId}: " +
@@ -185,6 +193,10 @@ class XtreamProvider(
                         )
                     }
                     .getOrNull()
+            }.also {
+                if (rejected > 0) {
+                    Log.w(TAG, "Xtream live mapping rejected $rejected malformed items for provider $providerId.")
+                }
             }
         )
     } catch (e: CancellationException) {
@@ -276,6 +288,7 @@ class XtreamProvider(
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
+        currentCoroutineContext().ensureActive()
         Result.error(XtreamErrorFormatter.message("Failed to stream VOD index", e), e)
     }
 
@@ -428,6 +441,7 @@ class XtreamProvider(
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
+        currentCoroutineContext().ensureActive()
         Result.error(XtreamErrorFormatter.message("Failed to stream series index", e), e)
     }
 
@@ -532,7 +546,9 @@ class XtreamProvider(
     // ── EPG ────────────────────────────────────────────────────────
 
     override suspend fun getEpg(channelId: String): Result<List<Program>> = try {
-        val streamId = channelId.toLongOrNull() ?: 0
+        // Non-numeric ids (e.g. an epg_channel_id) must not query stream 0, which is heavy on some panels.
+        val streamId = channelId.trim().toLongOrNull()?.takeIf { it > 0L }
+            ?: return Result.success(emptyList())
         val response = api.getFullEpg(
             XtreamUrlFactory.buildPlayerApiUrl(
                 serverUrl = serverUrl,
@@ -551,7 +567,8 @@ class XtreamProvider(
     }
 
     override suspend fun getShortEpg(channelId: String, limit: Int): Result<List<Program>> = try {
-        val streamId = channelId.toLongOrNull() ?: 0
+        val streamId = channelId.trim().toLongOrNull()?.takeIf { it > 0L }
+            ?: return Result.success(emptyList())
         val response = api.getShortEpg(
             XtreamUrlFactory.buildPlayerApiUrl(
                 serverUrl = serverUrl,
@@ -654,9 +671,11 @@ class XtreamProvider(
 
     suspend fun mapLiveStreamsResponse(streams: List<XtreamStream>): List<Channel> {
         val adultCategoryIds = loadAdultCategoryIds(ContentType.LIVE)
+        var rejected = 0
         return streams.mapNotNull { stream ->
             runCatching { stream.toChannel(adultCategoryIds, includePlaybackVariants = false) }
                 .onFailure {
+                    rejected++
                     Log.w(
                         TAG,
                         "Skipping malformed live item ${stream.streamId}: " +
@@ -664,14 +683,20 @@ class XtreamProvider(
                     )
                 }
                 .getOrNull()
+        }.also {
+            if (rejected > 0) {
+                Log.w(TAG, "Xtream live mapping rejected $rejected malformed items for provider $providerId.")
+            }
         }
     }
 
     suspend fun mapLiveStreamsSequence(streams: Sequence<XtreamStream>): Sequence<Channel> {
         val adultCategoryIds = loadAdultCategoryIds(ContentType.LIVE)
-        return streams.mapNotNull { stream ->
+        var rejected = 0
+        val mapped = streams.mapNotNull { stream ->
             runCatching { stream.toChannel(adultCategoryIds, includePlaybackVariants = false) }
                 .onFailure {
+                    rejected++
                     Log.w(
                         TAG,
                         "Skipping malformed live item ${stream.streamId}: " +
@@ -680,13 +705,16 @@ class XtreamProvider(
                 }
                 .getOrNull()
         }
+        return logRejectedLiveCountOnCompletion(mapped) { rejected }
     }
 
     suspend fun mapLiveStreamRowsSequence(rows: Sequence<XtreamLiveStreamRow>): Sequence<Channel> {
         val adultCategoryIds = loadAdultCategoryIds(ContentType.LIVE)
-        return rows.mapNotNull { row ->
+        var rejected = 0
+        val mapped = rows.mapNotNull { row ->
             runCatching { row.toChannel(adultCategoryIds) }
                 .onFailure {
+                    rejected++
                     Log.w(
                         TAG,
                         "Skipping malformed live row ${row.streamId}: " +
@@ -694,6 +722,18 @@ class XtreamProvider(
                     )
                 }
                 .getOrNull()
+        }
+        return logRejectedLiveCountOnCompletion(mapped) { rejected }
+    }
+
+    private fun logRejectedLiveCountOnCompletion(
+        mapped: Sequence<Channel>,
+        rejectedCount: () -> Int
+    ): Sequence<Channel> = sequence {
+        yieldAll(mapped)
+        val rejected = rejectedCount()
+        if (rejected > 0) {
+            Log.w(TAG, "Xtream live mapping rejected $rejected malformed items for provider $providerId.")
         }
     }
 
@@ -948,9 +988,9 @@ class XtreamProvider(
             categoryId = category.id,
             categoryName = category.name,
             epgChannelId = sanitizedEpgChannelId,
-            number = num,
+            number = num.coerceAtLeast(0),
             catchUpSupported = tvArchive == 1,
-            catchUpDays = tvArchiveDuration ?: 0,
+            catchUpDays = (tvArchiveDuration ?: 0).coerceAtLeast(0),
             providerId = providerId,
             streamUrl = streamUrl,
             isAdult = resolveAdultFlag(
@@ -1355,12 +1395,17 @@ internal fun parseXtreamAddedAtMillis(rawValue: String?): Long {
 
 private const val XTREAM_ADDED_AT_MILLIS_THRESHOLD = 100_000_000_000L
 
-internal fun parseXtreamExpirationDate(rawValue: String?): Long? {
+/**
+ * Parses a panel expiration value. Text dates carry no offset and are interpreted in [zone]
+ * (the panel's `server_info.timezone`, UTC when unknown). Non-positive numerics (e.g. "0") are null.
+ */
+internal fun parseXtreamExpirationDate(rawValue: String?, zone: java.time.ZoneId = ZoneOffset.UTC): Long? {
     val value = rawValue?.trim()?.takeIf { it.isNotEmpty() } ?: return null
     if (value.equals("Unlimited", ignoreCase = true)) return Long.MAX_VALUE
     if (value.equals("null", ignoreCase = true) || value.equals("none", ignoreCase = true)) return null
 
     value.toLongOrNull()?.let { numeric ->
+        if (numeric <= 0L) return null
         return if (numeric >= 1_000_000_000_000L) numeric else numeric * 1000L
     }
 
@@ -1369,13 +1414,13 @@ internal fun parseXtreamExpirationDate(rawValue: String?): Long? {
 
     XTREAM_LOCAL_DATE_TIME_FORMATTERS.forEach { formatter ->
         runCatching {
-            LocalDateTime.parse(value, formatter).toInstant(ZoneOffset.UTC).toEpochMilli()
+            LocalDateTime.parse(value, formatter).atZone(zone).toInstant().toEpochMilli()
         }.getOrNull()?.let { return it }
     }
 
     XTREAM_LOCAL_DATE_FORMATTERS.forEach { formatter ->
         runCatching {
-            LocalDate.parse(value, formatter).atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli()
+            LocalDate.parse(value, formatter).atStartOfDay(zone).toInstant().toEpochMilli()
         }.getOrNull()?.let { return it }
     }
 

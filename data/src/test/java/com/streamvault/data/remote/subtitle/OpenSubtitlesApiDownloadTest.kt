@@ -190,6 +190,37 @@ class OpenSubtitlesApiDownloadTest {
     }
 
     @Test
+    fun `oversized subtitle download fails and leaves no files`() = runBlocking {
+        val server = MockWebServer()
+        server.start()
+        try {
+            val big = "a".repeat(11 * 1024 * 1024)
+            // One declared-length response and one chunked response without a length.
+            server.enqueue(MockResponse().setBody(big))
+            server.enqueue(MockResponse().setChunkedBody(big, 64 * 1024))
+            val api = OpenSubtitlesApi(OkHttpClient(), Gson(), "test-api-key")
+            repeat(2) { index ->
+                val destination = File(temporaryFolder.newFolder(), "big$index.srt")
+                val result = api.downloadSubtitleFile(
+                    OpenSubtitlesApi.DownloadLink(
+                        url = server.url("/big").toString(),
+                        fileName = "big.srt",
+                        remaining = null,
+                        resetTimeUtc = null,
+                    ),
+                    destination,
+                )
+                assertThat(result.isError).isTrue()
+                assertThat((result as Result.Error).message).contains("size limit")
+                assertThat(destination.exists()).isFalse()
+                assertThat(File(destination.parentFile, "${destination.name}.part").exists()).isFalse()
+            }
+        } finally {
+            server.shutdown()
+        }
+    }
+
+    @Test
     fun `failed response leaves no final or partial subtitle file`() = runBlocking {
         val server = MockWebServer()
         server.start()

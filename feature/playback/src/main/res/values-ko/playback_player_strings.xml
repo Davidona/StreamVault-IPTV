@@ -22,6 +22,7 @@
     <string name="player_action_format">형식</string>
     <string name="player_action_group">그룹</string>
     <string name="player_action_guide">가이드</string>
+    <string name="player_action_add_to_playlist">재생목록에 추가</string>
     <string name="player_action_mute">음소거</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">재생</string>
@@ -116,6 +117,7 @@
     <string name="player_jump_to_live">라이브로 이동</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">마지막 채널</string>
+    <string name="player_no_last_channel">아직 이전 채널이 없습니다</string>
     <string name="player_last_group_hint">마지막으로 보던 라이브 그룹으로 돌아갑니다.</string>
     <string name="player_last_group_label">마지막: %1$s</string>
     <string name="player_live_buffer_depth">버퍼 %1$s</string>
@@ -428,4 +430,7 @@
     <string name="player_season_label">시즌 %1$d</string>
     <string name="player_episode_label">에피소드 %1$d</string>
     <string name="player_vod_ends_at">%1$s에 종료</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s 예약이 완료되었지만 Android에서 몇 분 늦게 시작할 수 있습니다. 정확한 시간에 시작하려면 알람 및 미리 알림을 허용하세요.</string>
+    <string name="player_allow_exact_alarms_action">정확한 시간 허용</string>
+    <string name="player_single_stream_invalid_headers">이 스트림의 요청 헤더가 올바르지 않습니다.</string>
 </resources>

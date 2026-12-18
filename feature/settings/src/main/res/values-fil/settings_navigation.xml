@@ -39,6 +39,7 @@
     <string name="settings_page_live_filters_description">Piliin kung aling mga shortcut ang lalabas sa itaas ng iyong mga channel.</string>
     <string name="settings_page_timeshift">Live playback at timeshift</string>
     <string name="settings_page_timeshift_description">I-pause ang Live TV, pumili ng format ng stream, at pamahalaan ang paglipat ng channel.</string>
+    <string name="settings_page_clock">Orasan</string>
     <string name="settings_page_clock_description">Magpakita ng clock habang nanonood at piliin ang posisyon at estilo nito.</string>
     <string name="settings_page_multiview">Multiview</string>
     <string name="settings_page_multiview_description">Ayos ng screen at mga limitasyon sa koneksyon ng provider.</string>

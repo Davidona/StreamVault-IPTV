@@ -128,7 +128,7 @@ class EpisodeFallbackRuntimeTest {
         val oldMode = prefs.vodDuplicateHandlingMode.first()
         val id = if (setupFile.exists()) setupFile.readLines()[0].toLong() else providers.addProvider(LegacyProvider(name = "Episode fallback validation 20261002",
             type = ProviderType.XTREAM_CODES, serverUrl = "http://10.0.2.2:18768", username = "validation", password = "validation",
-            isActive = false, maxConnections = 1, xtreamFastSyncEnabled = false)).getOrNull() ?: error("Fixture creation failed")
+            isActive = false, maxConnections = 1)).getOrNull() ?: error("Fixture creation failed")
         check(providers.getProvider(id)?.name == "Episode fallback validation 20261002")
         if (!setupFile.exists()) setupFile.writeText("$id\n$oldActive\n$oldLast\n${oldMode.name}\n")
         check(providers.refreshProviderData(id, force = true).isSuccess) { "Fixture series sync failed" }

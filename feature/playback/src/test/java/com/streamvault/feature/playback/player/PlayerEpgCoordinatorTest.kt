@@ -213,3 +213,110 @@ class PlayerEpgCoordinatorTest {
         assertThat(received).containsExactly(listOf(currentProgram))
     }
 }
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class PlayerEpgCoordinatorRemoteCacheTest {
+    private val key = EpgRequestKey(7L, 42L, "epg-1", 99L)
+
+    private suspend fun fixture(
+        remote: Result<List<Program>>
+    ): Triple<EpgRepository, ProviderRepository, Unit> {
+        val epg = mock<EpgRepository>()
+        val provider = mock<ProviderRepository>()
+        whenever(
+            epg.getResolvedProgramsForPlaybackChannel(
+                providerId = org.mockito.kotlin.any(),
+                internalChannelId = org.mockito.kotlin.any(),
+                epgChannelId = org.mockito.kotlin.anyOrNull(),
+                streamId = org.mockito.kotlin.any(),
+                startTime = org.mockito.kotlin.any(),
+                endTime = org.mockito.kotlin.any()
+            )
+        ).thenReturn(emptyList())
+        whenever(
+            provider.getProgramsForLiveStream(
+                providerId = org.mockito.kotlin.any(),
+                streamId = org.mockito.kotlin.any(),
+                epgChannelId = org.mockito.kotlin.anyOrNull(),
+                limit = org.mockito.kotlin.any()
+            )
+        ).thenReturn(remote)
+        return Triple(epg, provider, Unit)
+    }
+
+    private fun remoteCalls(provider: ProviderRepository, times: Int) = kotlinx.coroutines.runBlocking {
+        org.mockito.kotlin.verify(provider, org.mockito.kotlin.times(times)).getProgramsForLiveStream(
+            providerId = org.mockito.kotlin.any(),
+            streamId = org.mockito.kotlin.any(),
+            epgChannelId = org.mockito.kotlin.anyOrNull(),
+            limit = org.mockito.kotlin.any()
+        )
+    }
+
+    @Test
+    fun `empty remote result is negative cached and backs off`() = runTest {
+        val (epg, provider, _) = fixture(Result.Success(emptyList()))
+        var now = 1_000_000L
+        val coordinator = PlayerEpgCoordinator(epg, provider) { now }
+        coordinator.request(this, 1L, key, { _, _ -> }, {})
+        runCurrent()
+        remoteCalls(provider, 1)
+
+        // Many 30s passes within the 10 minute window: no further remote calls.
+        repeat(15) { now += 30_000L; testScheduler.advanceTimeBy(30_000L); runCurrent() }
+        remoteCalls(provider, 1)
+
+        // After 10+ minutes it retries once, then the backoff doubles.
+        now += 5 * 60_000L; testScheduler.advanceTimeBy(30_000L); runCurrent()
+        remoteCalls(provider, 2)
+        now += 15 * 60_000L; testScheduler.advanceTimeBy(30_000L); runCurrent()
+        remoteCalls(provider, 2)
+        coordinator.cancel()
+    }
+
+    @Test
+    fun `remote programs refresh only near end of current programme`() = runTest {
+        var now = 10_000_000L
+        val program = Program(channelId = "epg-1", title = "Now", startTime = now - 60_000L, endTime = now + 30 * 60_000L)
+        val (epg, provider, _) = fixture(Result.Success(listOf(program)))
+        val coordinator = PlayerEpgCoordinator(epg, provider) { now }
+        val received = mutableListOf<List<Program>>()
+        coordinator.request(this, 1L, key, { p, _ -> received += p }, {})
+        runCurrent()
+        repeat(10) { now += 30_000L; testScheduler.advanceTimeBy(30_000L); runCurrent() }
+        remoteCalls(provider, 1)
+        assertThat(received.size).isAtLeast(10)
+
+        now = program.endTime - 30_000L
+        testScheduler.advanceTimeBy(30_000L); runCurrent()
+        remoteCalls(provider, 2)
+        coordinator.cancel()
+    }
+
+    @Test
+    fun `epg history days follows catch-up days within bounds`() {
+        assertThat(epgHistoryDays(0)).isEqualTo(1)
+        assertThat(epgHistoryDays(-3)).isEqualTo(1)
+        assertThat(epgHistoryDays(3)).isEqualTo(3)
+        assertThat(epgHistoryDays(365)).isEqualTo(14)
+    }
+
+    @Test
+    fun `local guide query reaches back catch-up days`() = runTest {
+        val (epg, provider, _) = fixture(Result.Success(emptyList()))
+        val now = 100L * 24 * 60 * 60 * 1000L
+        val coordinator = PlayerEpgCoordinator(epg, provider) { now }
+        coordinator.request(this, 1L, EpgRequestKey(7L, 42L, "epg-1", 99L, catchUpDays = 5), { _, _ -> }, {})
+        runCurrent()
+        coordinator.cancel()
+
+        org.mockito.kotlin.verify(epg).getResolvedProgramsForPlaybackChannel(
+            providerId = eq(7L),
+            internalChannelId = eq(42L),
+            epgChannelId = eq("epg-1"),
+            streamId = eq(99L),
+            startTime = eq(now - 5L * 24 * 60 * 60 * 1000L),
+            endTime = eq(now + 6L * 60 * 60 * 1000L)
+        )
+    }
+}

@@ -79,4 +79,9 @@
     <string name="plugins_deactivating">Inaktiverar %1$s...</string>
     <string name="plugins_review_settings">Granska de markerade tilläggsinställningarna</string>
     <string name="plugins_operation_running">Tilläggsåtgärden pågår fortfarande</string>
+    <string name="downloads_section_movies">Filmer</string>
+    <string name="downloads_section_other_episodes">Övriga avsnitt</string>
+  <string name="welcome_phone_title">Premium-IPTV, var du än är</string>
+  <string name="welcome_phone_subtitle">Titta på livekanaler, filmer och serier från din egen leverantör. Lägg till en leverantör för att komma igång.</string>
+  <string name="welcome_loading_subtitle_slow">Ditt bibliotek uppdateras. Det öppnas så snart det är klart.</string>
 </resources>

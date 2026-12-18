@@ -27,4 +27,19 @@
     <string name="player_conn_sched_keep">Nastavi gledati %1$s</string>
     <string name="player_conn_sched_countdown">Prebacivanje za %1$d s</string>
     <string name="player_conn_other_channel">drugi kanal</string>
+    <string name="player_auto_revert_blocked_recording">Povratak na prethodni kanal nije uspio jer snimanje koristi vašu vezu.</string>
+    <string name="player_stream_resolution_failed">Nije moguće dohvatiti reproducibilni stream za ovu stavku. Pokušajte ponovno.</string>
+    <string name="player_portal_playback_path_unsupported">Ovaj portal zahtijeva drugačiji put reprodukcije od zadane naredbe.</string>
+    <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
+    <string name="player_episode_code_format">S%1$dE%2$d</string>
+    <string name="player_phone_brightness_percent">Svjetlina %1$d %%</string>
+    <string name="player_phone_volume_percent">Glasnoća %1$d %%</string>
+    <string name="player_phone_unlock">Otključaj kontrole</string>
+    <string name="player_phone_next_channel">Sljedeći kanal</string>
+    <string name="player_phone_previous_channel">Prethodni kanal</string>
+    <string name="player_phone_back">Natrag</string>
+    <string name="player_phone_lock">Zaključaj kontrole</string>
+    <string name="player_phone_rotate">Zakreni zaslon</string>
+    <string name="player_phone_fullscreen">Cijeli zaslon</string>
+    <string name="player_phone_channels">Kanali</string>
 </resources>

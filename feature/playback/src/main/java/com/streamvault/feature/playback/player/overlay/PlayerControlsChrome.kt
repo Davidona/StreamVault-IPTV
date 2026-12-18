@@ -31,7 +31,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.lazy.LazyRow
+import com.streamvault.core.ui.design.FocusSafeLazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.Icons
@@ -71,8 +71,10 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.platform.LocalCastAvailable
 import com.streamvault.feature.playback.R
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
+import com.streamvault.feature.playback.player.rememberSupportsPictureInPicture
 import com.streamvault.core.ui.image.rememberCrossfadeImageModel
 import com.streamvault.domain.playback.isArchivePlayable
 import com.streamvault.feature.playback.player.NumericChannelInputState
@@ -123,6 +125,7 @@ fun PlayerControlsOverlay(
     audioTrackCount: Int,
     videoQualityCount: Int,
     currentRecordingStatus: RecordingStatus?,
+    isSingleStream: Boolean = false,
     isMuted: Boolean,
     playbackSpeed: Float = 1f,
     mediaTitle: String?,
@@ -222,6 +225,7 @@ fun PlayerControlsOverlay(
                 audioTrackCount = audioTrackCount,
                 videoQualityCount = videoQualityCount,
                 currentRecordingStatus = currentRecordingStatus,
+                isSingleStream = isSingleStream,
                 isMuted = isMuted,
                 playbackSpeed = playbackSpeed,
                 mediaTitle = mediaTitle,
@@ -575,6 +579,7 @@ private fun PlayerBottomBar(
     audioTrackCount: Int,
     videoQualityCount: Int,
     currentRecordingStatus: RecordingStatus?,
+    isSingleStream: Boolean = false,
     isMuted: Boolean,
     playbackSpeed: Float,
     mediaTitle: String?,
@@ -675,6 +680,7 @@ private fun PlayerBottomBar(
                         audioTrackCount = audioTrackCount,
                         videoQualityCount = videoQualityCount,
                         currentRecordingStatus = currentRecordingStatus,
+                        isSingleStream = isSingleStream,
                         isMuted = isMuted,
                         mediaTitle = mediaTitle,
                         sleepTimerUiState = sleepTimerUiState,
@@ -775,6 +781,7 @@ private fun PlayerLiveInfo(
     audioTrackCount: Int,
     videoQualityCount: Int,
     currentRecordingStatus: RecordingStatus?,
+    isSingleStream: Boolean = false,
     isMuted: Boolean,
     mediaTitle: String?,
     sleepTimerUiState: SleepTimerUiState,
@@ -813,6 +820,8 @@ private fun PlayerLiveInfo(
     showExternalPlayerAction: Boolean,
     onOpenExternalPlayer: () -> Unit
 ) {
+    val pictureInPictureAvailable = rememberSupportsPictureInPicture()
+    val castAvailable = LocalCastAvailable.current
     val showTimeshiftControls = timeshiftUiState.available && !isCastConnected
     val appTimeFormat = LocalUiTimeFormat.current
     val timeFormat = remember(appTimeFormat) { appTimeFormat.createTimeFormat() }
@@ -828,11 +837,13 @@ private fun PlayerLiveInfo(
             stringResource(if (isMuted) R.string.player_unmute else R.string.player_mute),
             onToggleMute
         ))
-        add(PlayerActionSpec(
-            "cast",
-            stringResource(if (isCastConnected) R.string.player_stop_casting else R.string.player_cast),
-            if (isCastConnected) onStopCasting else onCast
-        ))
+        if (castAvailable) {
+            add(PlayerActionSpec(
+                "cast",
+                stringResource(if (isCastConnected) R.string.player_stop_casting else R.string.player_cast),
+                if (isCastConnected) onStopCasting else onCast
+            ))
+        }
         add(PlayerActionSpec(
             "stop_playback_timer",
             sleepTimerActionLabel(
@@ -857,15 +868,19 @@ private fun PlayerLiveInfo(
             ),
             onOpenIdleStandbyTimer
         ))
-        add(PlayerActionSpec("picture_in_picture", stringResource(R.string.player_picture_in_picture), onEnterPictureInPicture))
+        if (pictureInPictureAvailable) {
+            add(PlayerActionSpec("picture_in_picture", stringResource(R.string.player_picture_in_picture), onEnterPictureInPicture))
+        }
         if (showExternalPlayerAction) {
             add(PlayerActionSpec("external_player", stringResource(R.string.player_open_in_external_player), onOpenExternalPlayer))
         }
-        if (canRestartProgram) {
+        if (canRestartProgram && !isSingleStream) {
             add(PlayerActionSpec("restart", stringResource(R.string.player_restart), onRestartProgram))
             add(PlayerActionSpec("archive", stringResource(R.string.player_archive), onOpenArchive))
         }
-        if (currentRecordingStatus == RecordingStatus.RECORDING) {
+        if (isSingleStream) {
+            // Recording needs a provider channel.
+        } else if (currentRecordingStatus == RecordingStatus.RECORDING) {
             add(PlayerActionSpec("stop_recording", stringResource(R.string.player_stop_recording), onStopRecording))
         } else {
             add(PlayerActionSpec("record", stringResource(R.string.player_record), onStartRecording))
@@ -889,7 +904,7 @@ private fun PlayerLiveInfo(
         if (audioVideoSyncEnabled && !isCastConnected) {
             add(PlayerActionSpec("audio_video_sync", stringResource(R.string.player_av_sync_short), onOpenAudioVideoSync))
         }
-        add(PlayerActionSpec("split_screen", stringResource(R.string.multiview_nav), onOpenSplitScreen))
+        if (!isSingleStream) add(PlayerActionSpec("split_screen", stringResource(R.string.multiview_nav), onOpenSplitScreen))
     }
 
     Row(verticalAlignment = Alignment.Top) {
@@ -1067,6 +1082,8 @@ private fun PlayerVodInfo(
 ) {
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
     val isTelevisionDevice = rememberIsTelevisionDevice()
+    val pictureInPictureAvailable = rememberSupportsPictureInPicture()
+    val castAvailable = LocalCastAvailable.current
     val compactControls = screenWidth < 700.dp
     val tabletControls = !isTelevisionDevice && screenWidth >= 700.dp && screenWidth < 1280.dp
     val transportButtonSize = when {
@@ -1154,12 +1171,16 @@ private fun PlayerVodInfo(
             ),
             onOpenIdleStandbyTimer
         ))
-        add(PlayerActionSpec(
-            "cast",
-            stringResource(if (isCastConnected) R.string.player_stop_casting else R.string.player_cast),
-            if (isCastConnected) onStopCasting else onCast
-        ))
-        add(PlayerActionSpec("picture_in_picture", stringResource(R.string.player_picture_in_picture), onEnterPictureInPicture))
+        if (castAvailable) {
+            add(PlayerActionSpec(
+                "cast",
+                stringResource(if (isCastConnected) R.string.player_stop_casting else R.string.player_cast),
+                if (isCastConnected) onStopCasting else onCast
+            ))
+        }
+        if (pictureInPictureAvailable) {
+            add(PlayerActionSpec("picture_in_picture", stringResource(R.string.player_picture_in_picture), onEnterPictureInPicture))
+        }
         add(PlayerActionSpec("aspect_ratio", stringResource(R.string.player_aspect_ratio_label, aspectRatioLabel), onToggleAspectRatio))
     }
     var sliderValue by remember(duration, currentPosition) {
@@ -1628,9 +1649,10 @@ private fun PlayerQuickActionRows(
 
     if (singleRow) {
         val actions = rows.flatten()
-        LazyRow(
+        FocusSafeLazyRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            contentPadding = PaddingValues(end = 4.dp)
+            contentPadding = PaddingValues(end = 4.dp),
+            fadeWidth = 0.dp
         ) {
             itemsIndexed(
                 items = actions,

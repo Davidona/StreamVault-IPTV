@@ -117,7 +117,7 @@ class FrameRateFallbackRuntimeTest {
                 serverUrl = "${java.net.URI(url).scheme}://${java.net.URI(url).rawAuthority}",
                 username = "v5-fixture", password = "v5-fixture", maxConnections = 5,
                 allowedOutputFormats = listOf("m3u8"), preferredLiveStreamFormat = LiveStreamFormatMode.HLS,
-                isActive = false, xtreamFastSyncEnabled = false
+                isActive = false
             )).getOrNull()?.also { fixtureProviderId = it } ?: error("Fixture provider creation failed")
             check(providers.refreshProviderData(providerId, force = true).isSuccess)
             val sync = (field(component, "syncManagerProvider") as Provider<*>).get() as ProviderSyncCommands

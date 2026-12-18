@@ -179,7 +179,7 @@ class PlayerDataSourceFactoryProvider(
                 .connectTimeout(profile.connectTimeoutMs, TimeUnit.MILLISECONDS)
                 .readTimeout(profile.readTimeoutMs, TimeUnit.MILLISECONDS)
                 .writeTimeout(profile.writeTimeoutMs, TimeUnit.MILLISECONDS)
-                .dns(PlayerDnsPolicy.healthAwareDns(port = port, healthStore = addressHealthStore))
+                .dns(PlayerDnsPolicy.healthAwareDns(port = port, healthStore = addressHealthStore, delegate = baseClient.dns))
                 .eventListener(PlayerAddressHealthEventListener(addressHealthStore))
                 .apply {
                     if (forceHttp1) {

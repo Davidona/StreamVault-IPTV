@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">Başka bir kayıt bununla çakışıyor.</string>
     <string name="recording_failure_provider_limit">Sağlayıcının bağlantı sınırına ulaşıldı.</string>
     <string name="recording_failure_unknown">Beklenmeyen bir hata nedeniyle kayıt durdu.</string>
+    <string name="recording_failure_background_start">Android bu kaydın arka planda başlamasını engelledi. Sistem ayarlarında StreamVault için tam zamanlı alarmlara izin verin.</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">Devam eden kayıtlar: %1$d</string>
     <string name="recording_service_starting">Kayıt hizmeti başlatılıyor</string>
@@ -25,4 +26,7 @@
     <string name="recording_time_limit_title">Kayıt erken durdu: %1$s</string>
     <string name="recording_time_limit_body_kept">Arka planda kayıt için Android\'in günlük 6 saatlik sınırına ulaşıldı. Şu ana kadar kaydedilen bölüm saklandı.</string>
     <string name="recording_time_limit_body_empty">Henüz hiçbir şey kaydedilmeden arka planda kayıt için Android\'in günlük 6 saatlik sınırına ulaşıldı.</string>
+    <string name="sync_notification_channel_name">Arka planda eşitleme</string>
+    <string name="sync_notification_catalog_title">Kanallar ve oynatma listeleri güncelleniyor</string>
+    <string name="sync_notification_guide_title">TV rehberi güncelleniyor</string>
 </resources>

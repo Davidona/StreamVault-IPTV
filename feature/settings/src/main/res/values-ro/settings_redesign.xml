@@ -36,7 +36,7 @@
     <string name="settings_database_activity_rows">Programe %1$s, EPG extern %2$s, istoric %3$s, favorite %4$s</string>
     <string name="settings_search_requires_av_sync">Activați mai întâi sincronizarea audio/video</string>
     <string name="settings_search_requires_translation">Activați mai întâi traducerea subtitrarilor live</string>
-    <string name="settings_search_requires_live_clock">Activați mai întâi ceasul live</string>
+    <string name="settings_search_requires_live_clock">Activați mai întâi ceasul pentru TV în direct, filme sau seriale</string>
     <string name="settings_search_requires_grouping">Alegeți mai întâi canalele grupate</string>
     <string name="settings_search_requires_duplicate_grouping">Alegeți mai întâi un mod duplicat grupat</string>
     <string name="settings_search_requires_update_checks">Activați mai întâi verificările automate de actualizare</string>
@@ -100,9 +100,9 @@
     <string name="settings_epg_remove_assignment">Eliminați</string>
     <string name="settings_epg_no_shift">Nicio schimbare</string>
     <plurals name="settings_combined_playlist_count">
-        <item quantity="one">Lista de redare %1$d/%2$d</item>
-        <item quantity="few">Liste de redare %1$d/%2$d</item>
-        <item quantity="other">liste de redare %1$d/%2$d</item>
+        <item quantity="one">%1$d/%2$d furnizor</item>
+        <item quantity="few">%1$d/%2$d furnizori</item>
+        <item quantity="other">%1$d/%2$d de furnizori</item>
     </plurals>
     <string name="settings_combined_empty_status">Gol</string>
     <string name="settings_restore_sync_title">Restabiliți în așteptarea sincronizării</string>
@@ -113,11 +113,11 @@
     <string name="settings_combined_create">Creați sursa combinată</string>
     <string name="settings_combined_use_live">Utilizați pentru TV în direct</string>
     <string name="settings_combined_rename">Redenumiți</string>
-    <string name="settings_combined_add_playlist">Adăugați playlist</string>
+    <string name="settings_combined_add_playlist">Adăugați furnizor</string>
     <string name="settings_combined_delete">Ștergeți</string>
-    <string name="settings_combined_enabled_count">%1$d a listelor de redare %2$d activate</string>
-    <string name="settings_combined_empty">Această sursă combinată nu are liste de redare. Adăugați cel puțin o listă de redare M3U înainte de a o folosi.</string>
-    <string name="settings_combined_all_disabled">Toate listele de redare din această sursă combinată sunt dezactivate. Activați cel puțin unul pentru a-l folosi în Live TV.</string>
+    <string name="settings_combined_enabled_count">%1$d din %2$d furnizori activați</string>
+    <string name="settings_combined_empty">Această sursă combinată nu are furnizori. Adăugați cel puțin un furnizor înainte de a o folosi.</string>
+    <string name="settings_combined_all_disabled">Toți furnizorii din această sursă combinată sunt dezactivați. Activați cel puțin unul pentru a o folosi în TV în direct.</string>
     <string name="settings_combined_move_up">Mișcă-te în sus</string>
     <string name="settings_combined_move_down">Deplasați-vă în jos</string>
     <string name="settings_combined_remove">Eliminați</string>
@@ -126,20 +126,26 @@
     <string name="settings_combined_name_hint">Nume sursă combinat</string>
     <string name="settings_combined_save">Salvați</string>
     <string name="settings_combined_create_title">Creați sursa combinată</string>
-    <string name="settings_combined_create_description">Alegeți listele de redare M3U pentru a naviga împreună în Live TV și în ghid.</string>
-    <string name="settings_combined_no_playlists">Nu sunt disponibile liste de redare M3U. Adăugați mai întâi o listă de redare.</string>
-    <string name="settings_combined_add_title">Adăugați playlist la %1$s</string>
-    <string name="settings_combined_add_description">Alegeți o altă listă de redare M3U pentru această sursă combinată.</string>
-    <string name="settings_combined_all_added">Toate listele de redare M3U sunt deja în această sursă combinată.</string>
+    <string name="settings_combined_create_description">Alegeți furnizorii care vor fi răsfoiți împreună în TV în direct și în ghid. Furnizorii M3U, Xtream și Stalker pot fi combinați.</string>
+    <string name="settings_combined_no_playlists">Încă nu există furnizori care să poată fi combinați. Adăugați mai întâi un furnizor M3U, Xtream sau Stalker.</string>
+    <string name="settings_combined_add_title">Adăugați furnizor la %1$s</string>
+    <string name="settings_combined_add_description">Alegeți un alt furnizor pentru această sursă combinată.</string>
+    <string name="settings_combined_all_added">Toți furnizorii sunt deja în această sursă combinată.</string>
     <string name="settings_combined_add">Adăugați</string>
-    <string name="settings_combined_section_title">M3U combinat</string>
-    <string name="settings_combined_section_description">Răsfoiți listele de redare M3U selectate ca o singură sursă TV în direct și ghid.</string>
+    <string name="settings_combined_section_title">Surse combinate</string>
+    <string name="settings_combined_section_description">Răsfoiți furnizorii selectați ca o singură sursă de TV în direct și ghid.</string>
     <string name="settings_combined_none">Nu există încă surse combinate.</string>
-    <string name="settings_combined_playlist_fallback">Lista de redare %1$d</string>
+    <string name="settings_combined_playlist_fallback">Furnizor %1$d</string>
     <string name="settings_combined_member_enabled">Activat în sursa combinată</string>
     <string name="settings_combined_member_disabled">Dezactivat în sursa combinată</string>
     <string name="settings_combined_member_included">Inclus în această sursă combinată</string>
-    <string name="settings_combined_member_include_action">Selectați pentru a include această listă de redare</string>
+    <string name="settings_combined_member_include_action">Selectați pentru a include acest furnizor</string>
+    <string name="settings_combined_options">Opțiuni</string>
+    <string name="settings_combined_options_title">Opțiuni pentru %1$s</string>
+    <string name="settings_combined_options_description">Alegeți cum afișează această sursă combinată furnizorii în TV live.</string>
+    <string name="settings_combined_merge_categories_title">Îmbinați categoriile cu același nume</string>
+    <string name="settings_combined_merge_categories_on">Categoriile cu același nume de la furnizori diferiți sunt afișate ca una singură.</string>
+    <string name="settings_combined_merge_categories_off">Categoriile fiecărui furnizor sunt listate separat, cu numele \"Furnizor › Categorie\".</string>
     <string name="settings_recording_items_count">%1$d a înregistrărilor %2$d</string>
     <string name="settings_recording_filter_all">Toate</string>
     <string name="settings_recording_search_hint">Căutați înregistrări</string>
@@ -156,4 +162,7 @@
     <string name="settings_restore_dismiss_job">Închideți restaurarea</string>
     <string name="settings_restore_dismiss_job_description">Aruncă toate instrucțiunile rămase</string>
 
+    <string name="settings_epg_provider_timezone_note">Se aplică orelor din ghid fără decalaj. Salvarea reîmprospătează ghidul acestui furnizor.</string>
+    <string name="settings_epg_provider_timezone_hint">Fus orar IANA, de ex. Europe/Paris. Gol înseamnă UTC</string>
+    <string name="settings_epg_provider_timezone_invalid">Fus orar necunoscut. Folosiți un nume IANA, precum Europe/Paris.</string>
 </resources>

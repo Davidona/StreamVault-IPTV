@@ -31,8 +31,21 @@ class AppUpdateVersionPolicyMatrixTest {
     }
 
     @Test
-    fun `a lower version code does not override a higher name`() {
-        assertThat(newer(remoteCode = 10, remoteName = "1.3.0")).isTrue()
+    fun `a lower version code is not offered even with a higher name`() {
+        assertThat(newer(remoteCode = 10, remoteName = "1.3.0")).isFalse()
+        assertThat(newer(remoteCode = 28, remoteName = "1.2.10")).isFalse()
+    }
+
+    @Test
+    fun `known codes decide alone`() {
+        assertThat(newer(remoteCode = 30, remoteName = "1.2.0")).isTrue()
+        assertThat(newer(remoteCode = 29, remoteName = "1.9.9")).isFalse()
+    }
+
+    @Test
+    fun `absent code compares names numerically`() {
+        assertThat(newer(null, "1.2.10", currentName = "1.2.9")).isTrue()
+        assertThat(newer(null, "1.2.9", currentName = "1.2.10")).isFalse()
     }
 
     @Test

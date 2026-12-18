@@ -37,6 +37,8 @@ import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.presentation.components.FocusedMarqueeText
+import com.streamvault.core.ui.design.ActiveRowTarget
+import androidx.compose.foundation.lazy.rememberLazyListState
 import com.streamvault.core.ui.design.BrowseColors as AppColors
 import com.streamvault.core.ui.design.BrowseFocusSpec as FocusSpec
 import com.streamvault.core.ui.interaction.TvClickableSurface
@@ -63,6 +65,9 @@ fun VodClassicSplitLayout(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
+    val railState = rememberLazyListState()
+    val selectedCategoryFocus = remember { FocusRequester() }
+    val selectedCategoryIndex = categories.indexOfFirst { it.isSelected }
     Row(
         modifier = modifier.fillMaxSize(),
         horizontalArrangement = Arrangement.spacedBy(20.dp)
@@ -75,7 +80,10 @@ fun VodClassicSplitLayout(
             modifier = Modifier
                 .width(320.dp)
                 .fillMaxHeight(),
-            contentPadding = PaddingValues(bottom = 24.dp)
+            contentPadding = PaddingValues(bottom = 24.dp),
+            listState = railState,
+            activeItem = ActiveRowTarget(selectedCategoryFocus, selectedCategoryIndex, railState)
+                .takeIf { selectedCategoryIndex >= 0 }
         ) {
             items(categories, key = { it.key }) { category ->
                 var isFocused by remember(category.key) { mutableStateOf(false) }
@@ -84,6 +92,7 @@ fun VodClassicSplitLayout(
                     onLongClick = category.onLongClick,
                     modifier = Modifier
                         .fillMaxWidth()
+                        .then(if (category.isSelected) Modifier.focusRequester(selectedCategoryFocus) else Modifier)
                         .onFocusChanged { isFocused = it.isFocused },
                     shape = ClickableSurfaceDefaults.shape(BrowseShapes.Control),
                     colors = ClickableSurfaceDefaults.colors(

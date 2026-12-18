@@ -171,7 +171,7 @@ class SyncManagerM3uImporterGuardsTest {
         assertThat(stats.liveCount).isEqualTo(0)
         assertThat(stats.movieCount).isEqualTo(0)
         verify(fixture.store).finalizeStagedImport(
-            any(), any(), anyOrNull(), anyOrNull(), eq(false), eq(false), any()
+            any(), any(), anyOrNull(), anyOrNull(), eq(false), eq(false), anyOrNull()
         )
     }
 
@@ -258,6 +258,98 @@ class SyncManagerM3uImporterGuardsTest {
         assertThat(stats.liveCount).isEqualTo(2)
     }
 
+    // ── line terminators ───────────────────────────────────────────
+
+    private fun names40() = (1..40).map { "Channel $it" }.toTypedArray()
+
+    @Test
+    fun `cr only playlist is split into lines instead of tripping the line limit`() = runTest {
+        val body = String(playlist(*names40())).replace('\n', '\r').toByteArray()
+        assertThat(body.size).isGreaterThan(1_024)
+
+        val stats = fixture(body = body).importer.importPlaylist(provider(), null)
+
+        assertThat(stats.liveCount).isEqualTo(40)
+    }
+
+    @Test
+    fun `crlf and mixed terminators import every entry once`() = runTest {
+        val crlf = String(playlist(*names40())).replace("\n", "\r\n").toByteArray()
+        assertThat(fixture(body = crlf).importer.importPlaylist(provider(), null).liveCount).isEqualTo(40)
+
+        val mixed = String(playlist(*names40())).split("\n")
+            .mapIndexed { i, l -> l + listOf("\r\n", "\r", "\n")[i % 3] }
+            .joinToString("").toByteArray()
+        assertThat(fixture(body = mixed).importer.importPlaylist(provider(), null).liveCount).isEqualTo(40)
+    }
+
+    @Test
+    fun `overlong cr terminated line is dropped without swallowing following lines`() = runTest {
+        val long = "#EXTINF:-1 tvg-name=\"" + "x".repeat(2_000) + "\",Long"
+        val body = ("#EXTM3U\r" + long + "\rhttps://s.example.com/l.ts\r\n" +
+            "#EXTINF:-1,Good\r\nhttps://s.example.com/g.ts\r\n").toByteArray()
+
+        val stats = fixture(body = body).importer.importPlaylist(provider(), null)
+
+        assertThat(stats.liveCount).isEqualTo(1)
+    }
+
+    // ── xtream series episodes ─────────────────────────────────────
+
+    @Test
+    fun `xtream series episode urls are not imported as movies`() = runTest {
+        val body = ("#EXTM3U\n" +
+            "#EXTINF:-1 group-title=\"Movies\",Real Movie\nhttps://h.example.com/movie/u/p/9.mkv\n" +
+            "#EXTINF:-1 group-title=\"Shows\",Show S01E01\nhttps://h.example.com/series/u/p/123.mkv\n").toByteArray()
+
+        val stats = fixture(body = body).importer.importPlaylist(
+            provider().copy(m3uVodClassificationEnabled = true),
+            null
+        )
+
+        assertThat(stats.movieCount).isEqualTo(1)
+        assertThat(stats.liveCount).isEqualTo(0)
+        // The skipped episodes are reported to the user instead of disappearing silently.
+        assertThat(stats.warnings).contains(
+            com.streamvault.domain.sync.SyncMessages.encode(
+                com.streamvault.domain.sync.SyncMessageCode.WARN_M3U_SKIPPED_SERIES_EPISODES, 1
+            )
+        )
+    }
+
+    @Test
+    fun `series-first playlist from a get-php source still excludes xtream episodes`() = runTest {
+        val body = ("#EXTM3U\n" +
+            "#EXTINF:-1 group-title=\"Shows\",Show S01E01\nhttps://h.example.com/series/u/p/123.mkv\n" +
+            "#EXTINF:-1 group-title=\"Movies\",Real Movie\nhttps://h.example.com/movie/u/p/9.mkv\n").toByteArray()
+
+        val stats = fixture(body = body).importer.importPlaylist(
+            provider(url = "https://h.example.com/get.php?username=u&password=p&type=m3u_plus")
+                .copy(m3uVodClassificationEnabled = true),
+            null
+        )
+
+        assertThat(stats.movieCount).isEqualTo(1)
+    }
+
+    @Test
+    fun `a series folder on a plain file server is imported as ordinary files`() = runTest {
+        val body = ("#EXTM3U\n" +
+            "#EXTINF:-1 group-title=\"Shows\",Friends 01\nhttps://nas.example.com/series/Friends/S01/01.mkv\n").toByteArray()
+
+        val stats = fixture(body = body).importer.importPlaylist(
+            provider().copy(m3uVodClassificationEnabled = true),
+            null
+        )
+
+        assertThat(stats.movieCount).isEqualTo(1)
+        assertThat(stats.warnings).doesNotContain(
+            com.streamvault.domain.sync.SyncMessages.encode(
+                com.streamvault.domain.sync.SyncMessageCode.WARN_M3U_SKIPPED_SERIES_EPISODES, 1
+            )
+        )
+    }
+
     // ── fixture ────────────────────────────────────────────────────
 
     private fun playlist(vararg names: String): ByteArray = buildString {
@@ -298,7 +390,7 @@ class SyncManagerM3uImporterGuardsTest {
         doAnswer {
             fixture.finalizeCount++
             Unit
-        }.whenever(store).finalizeStagedImport(any(), any(), anyOrNull(), anyOrNull(), any(), any(), any())
+        }.whenever(store).finalizeStagedImport(any(), any(), anyOrNull(), anyOrNull(), any(), any(), anyOrNull())
         val client = OkHttpClient.Builder()
             .addInterceptor { chain ->
                 Response.Builder()

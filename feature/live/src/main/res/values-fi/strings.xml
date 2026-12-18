@@ -50,7 +50,6 @@
     <string name="home_locked_short">LUKITTU</string>
     <string name="home_reorder_channels">Järjestä kanavat uudelleen</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d paikkaa</string>
-    <string name="live_preview_loading">Ladataan esikatselua…</string>
     <string name="live_preview_no_epg">Ei aikataulutietoja</string>
     <string name="live_preview_open_hint">Avaa tämä kanava painamalla OK-painiketta uudelleen</string>
     <string name="live_preview_placeholder_subtitle">Pro-tilassa ensimmäinen napsautus esikatselee streamia ja toinen napsautus avaa koko toiston.</string>
@@ -239,6 +238,7 @@
     <string name="epg_view_scheduled_only_off">Kaikki ladatut kanavat</string>
     <string name="epg_view_scheduled_only_on">Vain aikataulutettu</string>
     <string name="epg_watch_archive">Pelaa Catch-up</string>
+    <string name="epg_archive_rejected">Jälkikatselu ei ole enää käytettävissä tälle ohjelmalle.</string>
     <string name="epg_watch_live">Katso suorana</string>
     <string name="guide_shell_subtitle">Ohjaa suodattimet, aikataulutiheys ja tarkennetut ohjelman yksityiskohdat yhdellä kaukosäätimen pinnalla.</string>
     <string name="nav_epg">Opas</string>
@@ -368,9 +368,10 @@
     <string name="live_parental_pin_locked_out">Liian monta väärää PIN-koodia. Yritä uudelleen %1$d min kuluttua.</string>
     <string name="epg_updated_just_now">Päivitetty juuri nyt</string>
     <string name="epg_updated_minutes_ago">%1$d min sitten</string>
-    <string name="epg_source_combined_m3u">Yhdistetty M3U</string>
+    <string name="epg_source_combined_m3u">Yhdistetty lähde</string>
     <string name="epg_source_m3u_playlist">M3U-soittolista</string>
-    <string name="epg_archive_summary_combined">Opasdata yhdistetään kunkin jäsensoittolistan omista EPG-lähteistä.</string>
+    <string name="live_source_playlist">Soittolista</string>
+    <string name="epg_archive_summary_combined">Opasdata yhdistetään kunkin jäsenpalveluntarjoajan omista EPG-lähteistä.</string>
     <string name="epg_archive_summary_xtream">Xtream-takautuva katselu edellyttää arkistoituja kanavia ja palveluntarjoajan kelvollisia toistovirran tunnuksia.</string>
     <string name="epg_archive_summary_m3u_limited">M3U-takautuva katselu on rajallista: arkisto riippuu palveluntarjoajan malleista, ja ilman XMLTV:tä oppaan kattavuus on heikompi.</string>
     <string name="epg_archive_summary_m3u">M3U-takautuva katselu edellyttää palveluntarjoajan catch-up-mallia ja vastaavaa opasdataa.</string>
@@ -424,4 +425,23 @@
     <string name="live_sports_session_stage">Etappi %1$d</string>
     <string name="live_sports_session_group_stage">Lohkovaihe</string>
     <string name="live_epg_playlist_source_name">Soittolistan opas %1$d</string>
+    <string name="epg_recording_conflict_notice">Tallennus on ristiriidassa olemassa olevan tallenteen kanssa</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d osuma</item>
+        <item quantity="other">%d osumaa</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d kanava</item>
+        <item quantity="other">%d kanavaa</item>
+    </plurals>
+    <string name="live_phone_all_categories">Kaikki luokat</string>
+    <string name="live_phone_pinned">Kiinnitetty</string>
+    <string name="live_phone_sources_title">lähde</string>
+    <string name="live_phone_multi_view">Moninäkymä</string>
+    <string name="live_phone_move_up">Siirrä %1$s ylös</string>
+    <string name="live_phone_move_down">Siirrä %1$s alas</string>
+    <string name="live_phone_item_options">Asetukset: %1$s</string>
+    <string name="epg_phone_schedule_for_channel">Ohjelmat: %1$s</string>
+    <string name="live_order_editor_hint_phone">Napauta riviä ja siirrä sitä nuolilla. Tallenna järjestys, kun olet valmis.</string>
+    <string name="live_source_single_stream">Yksittäinen striimi</string>
 </resources>

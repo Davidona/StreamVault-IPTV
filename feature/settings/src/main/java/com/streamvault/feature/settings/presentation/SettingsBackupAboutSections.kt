@@ -22,8 +22,9 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.interaction.TvClickableSurface
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.core.ui.theme.OnSurface
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.theme.Secondary
 import com.streamvault.domain.manager.DriveAuthState
@@ -65,7 +66,10 @@ public fun LazyListScope.settingsBackupSection(
                 BackupActionCard(
                     icon = "\u21aa",
                     title = stringResource(R.string.settings_backup_share_data),
-                    subtitle = stringResource(R.string.settings_backup_share_subtitle),
+                    subtitle = stringResource(
+                        if (currentAppLayout().isPhone) R.string.settings_backup_share_subtitle_phone
+                        else R.string.settings_backup_share_subtitle
+                    ),
                     accent = Primary,
                     onClick = onShareBackup,
                     modifier = Modifier.fillMaxWidth().then(
@@ -76,7 +80,7 @@ public fun LazyListScope.settingsBackupSection(
             Text(
                 text = stringResource(R.string.settings_backup_credentials_notice),
                 style = MaterialTheme.typography.bodySmall,
-                color = OnSurfaceDim,
+                color = TextSecondary,
                 modifier = Modifier.fillMaxWidth()
             )
             BackupActionCard(
@@ -111,7 +115,7 @@ public fun LazyListScope.settingsBackupSection(
                                     waiting,
                                     provider.failedCount,
                                 ),
-                                color = OnSurfaceDim
+                                color = TextSecondary
                             )
                             Column(
                                 verticalArrangement = Arrangement.spacedBy(SettingsDesignTokens.space8),
@@ -209,6 +213,7 @@ public fun LazyListScope.settingsDriveBackupSection(
     onPush: () -> Unit,
     onPull: () -> Unit,
     onManageBackups: () -> Unit,
+    onSetWatchProgressSync: (Boolean) -> Unit,
     targetItemId: String? = null,
     targetFocusModifier: Modifier = Modifier,
 ) {
@@ -218,7 +223,7 @@ public fun LazyListScope.settingsDriveBackupSection(
             modifier = Modifier.fillMaxWidth()
         ) {
             when (val auth = uiState.driveAuthState) {
-                is DriveAuthState.SignedOut, is DriveAuthState.Pending -> {
+                is DriveAuthState.SignedOut, is DriveAuthState.Pending, is DriveAuthState.NeedsConsent -> {
                     BackupActionCard(
                         icon = "↻",
                         title = stringResource(R.string.settings_drive_signin),
@@ -244,10 +249,32 @@ public fun LazyListScope.settingsDriveBackupSection(
                     Text(
                         text = stringResource(R.string.settings_backup_credentials_notice),
                         style = MaterialTheme.typography.bodySmall,
-                        color = OnSurfaceDim,
+                        color = TextSecondary,
                         modifier = Modifier.fillMaxWidth()
                     )
-                    Row(
+                    // Two cards side by side do not fit a phone's width: they stack there.
+                    if (currentAppLayout().isPhone) {
+                        BackupActionCard(
+                            icon = "\u2191",
+                            title = stringResource(R.string.settings_drive_push),
+                            subtitle = stringResource(R.string.settings_drive_push_subtitle),
+                            accent = Primary,
+                            onClick = onPush,
+                            modifier = Modifier.fillMaxWidth().then(
+                                if (targetItemId == "backup.drive_push") targetFocusModifier else Modifier
+                            )
+                        )
+                        BackupActionCard(
+                            icon = "\u2193",
+                            title = stringResource(R.string.settings_drive_pull),
+                            subtitle = stringResource(R.string.settings_drive_pull_subtitle),
+                            accent = Secondary,
+                            onClick = onPull,
+                            modifier = Modifier.fillMaxWidth().then(
+                                if (targetItemId == "backup.drive_pull") targetFocusModifier else Modifier
+                            )
+                        )
+                    } else Row(
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -272,6 +299,32 @@ public fun LazyListScope.settingsDriveBackupSection(
                             )
                         )
                     }
+                    val progressSyncSubtitle = stringResource(R.string.settings_drive_progress_sync_subtitle)
+                    val progressSyncLastLine = if (!uiState.watchProgressSyncEnabled) null else {
+                        val lastMs = uiState.watchProgressLastSyncedAtMs
+                        if (lastMs == null) {
+                            stringResource(R.string.settings_drive_never_synced)
+                        } else {
+                            stringResource(
+                                R.string.settings_drive_progress_last_sync,
+                                java.text.DateFormat.getDateTimeInstance(
+                                    java.text.DateFormat.SHORT,
+                                    java.text.DateFormat.SHORT
+                                ).format(java.util.Date(lastMs))
+                            )
+                        }
+                    }
+                    SwitchSettingsRow(
+                        label = stringResource(R.string.settings_drive_progress_sync),
+                        value = if (progressSyncLastLine == null) progressSyncSubtitle
+                        else "$progressSyncSubtitle\n$progressSyncLastLine",
+                        checked = uiState.watchProgressSyncEnabled,
+                        onCheckedChange = onSetWatchProgressSync,
+                        badge = stringResource(R.string.settings_badge_beta),
+                        modifier = Modifier.fillMaxWidth().then(
+                            if (targetItemId == "backup.drive_progress_sync") targetFocusModifier else Modifier
+                        )
+                    )
                     BackupActionCard(
                         icon = "☁",
                         title = stringResource(R.string.settings_manage_drive_backups),
@@ -327,7 +380,7 @@ private fun DriveAccountRow(
             Text(
                 text = syncSummary,
                 style = MaterialTheme.typography.bodySmall,
-                color = OnSurfaceDim
+                color = TextSecondary
             )
         }
         TvClickableSurface(
@@ -342,7 +395,11 @@ private fun DriveAccountRow(
         ) {
             Text(
                 text = stringResource(R.string.settings_drive_signout),
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                // 14dp above and below a 20dp line makes the 48dp touch target on a phone.
+                modifier = Modifier.padding(
+                    horizontal = 14.dp,
+                    vertical = if (currentAppLayout().isPhone) 14.dp else 10.dp,
+                ),
                 style = MaterialTheme.typography.labelLarge,
                 color = OnSurface
             )
@@ -402,7 +459,7 @@ private fun BackupActionCard(
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim,
+                    color = TextSecondary,
                 )
             }
         }
@@ -428,6 +485,8 @@ public fun LazyListScope.settingsAboutSection(
     onCloseApp: () -> Unit = {},
     targetItemId: String? = null,
     targetFocusModifier: Modifier = Modifier,
+    // False on phones: closing the app is a television action.
+    showCloseApp: Boolean = true,
 ) {
     if (page == null || page == SettingsPage.REPORTS) item {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -470,7 +529,12 @@ public fun LazyListScope.settingsAboutSection(
     if (page == null || page == SettingsPage.APP_INFO) item {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             SettingsRow(label = stringResource(R.string.settings_app_version), value = appVersionLabel)
-            SettingsRow(label = stringResource(R.string.settings_build), value = stringResource(R.string.settings_build_desc))
+            SettingsRow(
+                label = stringResource(R.string.settings_build),
+                value = stringResource(
+                    if (currentAppLayout().isPhone) R.string.settings_build_desc_phone else R.string.settings_build_desc
+                ),
+            )
             SettingsRow(label = stringResource(R.string.settings_build_verification), value = buildVerificationLabel)
             SettingsRow(label = stringResource(R.string.settings_developed_by), value = stringResource(R.string.settings_developer_name))
             ClickableSettingsRow(
@@ -491,7 +555,7 @@ public fun LazyListScope.settingsAboutSection(
                 onClick = { onOpenUri(OPEN_SOURCE_LICENSES_URL) },
                 modifier = if (targetItemId == "about.open_source_licenses") targetFocusModifier else Modifier,
             )
-            ClickableSettingsRow(
+            if (showCloseApp) ClickableSettingsRow(
                 label = stringResource(R.string.settings_close_app),
                 value = "",
                 onClick = onCloseApp

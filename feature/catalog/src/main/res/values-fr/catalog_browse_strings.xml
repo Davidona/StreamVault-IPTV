@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Puces de filtre -->
+  <string name="library_chip_all">Tous</string>
+  <string name="library_chip_favorites">Favoris</string>
+  <string name="library_chip_resume">Reprendre</string>
+  <string name="library_chip_unwatched">Non vus</string>
+  <string name="library_chip_recent">Récent</string>
+  <string name="library_chip_updated">Mis à jour</string>
+  <string name="library_chip_top_rated">Les mieux notés</string>
+
+  <!-- Puces de tri -->
+  <string name="library_chip_sort_library_order">Ordre bibliothèque</string>
+  <string name="library_chip_sort_title">A à Z</string>
+  <string name="library_chip_sort_newest">Plus récents</string>
+  <string name="library_chip_sort_recently_updated">Récemment mis à jour</string>
+  <string name="library_chip_sort_updated_short">Mis à jour</string>
+  <string name="library_chip_sort_rating">Note</string>
+  <string name="library_chip_sort_recent_activity">Activité récente</string>
+
+  <!-- Compteurs sous les tuiles d\'accueil et dans les sections enregistrées -->
+  <plurals name="library_count_saved_items">
+    <item quantity="one">%d élément enregistré</item>
+    <item quantity="other">%d éléments enregistrés</item>
+  </plurals>
+
+  <!-- Messages sur les films, les séries et la gestion des groupes -->
+  <string name="series_detail_error_load_failed">Échec du chargement des détails de la série</string>
+
+  <!-- Messages et libellés de la bibliothèque enregistrée -->
+</resources>

@@ -33,7 +33,7 @@ fun NavGraphBuilder.registerSystemGraph(
         )
     }
     composable(SystemRoutePatterns.DOWNLOADS) {
-        DownloadsScreen(scaffold = scaffold)
+        DownloadsScreen(scaffold = scaffold, onPlay = actions::openPlayer)
     }
     composable(SystemRoutePatterns.PLUGINS) {
         PluginsScreen(

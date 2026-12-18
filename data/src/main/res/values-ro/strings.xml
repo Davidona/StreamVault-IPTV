@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">O altă înregistrare se suprapune cu aceasta.</string>
     <string name="recording_failure_provider_limit">S-a atins limita de conexiuni a furnizorului.</string>
     <string name="recording_failure_unknown">Înregistrarea s-a oprit din cauza unei erori neașteptate.</string>
+    <string name="recording_failure_background_start">Android a blocat pornirea acestei înregistrări în fundal. Permiteți alarmele exacte pentru StreamVault în setările sistemului.</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">Înregistrări în curs: %1$d</string>
     <string name="recording_service_starting">Se pornește serviciul de înregistrare</string>
@@ -25,4 +26,7 @@
     <string name="recording_time_limit_title">Înregistrarea s-a oprit prematur: %1$s</string>
     <string name="recording_time_limit_body_kept">A fost atinsă limita zilnică Android de 6 ore pentru înregistrarea în fundal. Partea înregistrată până acum a fost păstrată.</string>
     <string name="recording_time_limit_body_empty">Limita zilnică Android de 6 ore pentru înregistrarea în fundal a fost atinsă înainte să se înregistreze ceva.</string>
+    <string name="sync_notification_channel_name">Sincronizare în fundal</string>
+    <string name="sync_notification_catalog_title">Se actualizează canalele și listele de redare</string>
+    <string name="sync_notification_guide_title">Se actualizează ghidul TV</string>
 </resources>

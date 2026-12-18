@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_external_player_not_found_internal">Geen externe speler gevonden. Afspelen in de ingebouwde speler.</string>
+    <string name="player_external_player_failed_internal">De externe speler kon niet worden geopend. Afspelen in de ingebouwde speler.</string>
+    <string name="player_external_player_not_found">Geen externe speler gevonden.</string>
+    <string name="player_external_player_failed">De externe speler kon niet worden geopend.</string>
+</resources>

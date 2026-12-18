@@ -160,4 +160,6 @@
     <string name="stremio_service_save">Tallenna</string>
     <string name="stremio_parental_pin_not_set">Lapsilukon PIN-koodia ei ole asetettu. Luo se kohdassa Asetukset &gt; Yksityisyys avataksesi suojatun sisällön.</string>
     <string name="stremio_parental_pin_locked_out">Liian monta väärää PIN-koodia. Yritä uudelleen %1$d min kuluttua.</string>
+    <string name="stremio_more_actions">Lisää toimintoja</string>
+    <string name="stremio_open_link">Avaa selaimessa</string>
 </resources>

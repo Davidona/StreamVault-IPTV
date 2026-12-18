@@ -2,6 +2,384 @@
 
 All notable product changes are recorded in this document.
 
+## [1.3.0]
+
+### Added
+- While a provider refresh runs in the background, a small "Refreshing channels", "Refreshing movies" or "Refreshing series" notice shows in the top bar on TV and phone. It is not focusable and goes away when the refresh ends (#406).
+- Xtream Codes and Stalker providers can turn off Live TV, Movies, Series and the TV guide, both when adding the provider and later from Edit provider. Sections you turn off are not downloaded on any sync, their tabs, Home rows and Search results disappear, and Settings only offers sync options for the sections that are on. Turning off a section that has data asks first and then deletes that data from the device; favourites and watch history are kept, so they come back if you turn the section on again. At least one of Live TV, Movies or Series stays on, and the guide needs Live TV. Stalker portals with one combined catalogue have a single "Movies & series" switch. Providers added by scanning a QR code with a phone start with every section on. M3U playlists and Jellyfin servers are unchanged.
+- Phone layout. On a phone, and on a tablet held upright, StreamVault now has its own layout in the same design as the TV app: a bottom bar with Home, Live TV and your other first tabs, a "More" sheet for the rest, and a side rail when the phone is on its side. Menus and pickers open as sheets you can swipe away, buttons and rows are sized for a finger, and nothing shows a focus ring until you connect a keyboard or controller. Android TV, and tablets held on their side, look and work as before.
+- Phone layout for every screen: Home, Live TV, the Guide, Sports, Movies, Series, the movie and series pages, Search, Favorites, Downloads, Extensions and the Stremio pages, Settings, the first-run screen and provider setup. Provider setup uses the right keyboard for each field, has a Paste button on address fields, supports password managers, and keeps the Login button above the keyboard.
+- Phone player. Held upright, the video plays at the top with the channel list and guide (or the episode list) below it, so you can change channel without leaving the video; on its side the video fills the screen. Tap for controls, double-tap the left or right side to seek, drag sideways to scrub a movie or change channel, drag up or down on one side for brightness and on the other for volume, pinch to switch between fit and zoom, hold for 2x speed, and lock the screen against accidental touches. Picture-in-picture now has previous, play and next buttons.
+- Phone playback settings in Settings > Playback > Player controls: "Rotate to landscape when playback starts", "Brightness and volume gestures", "Double-tap seek amount" (5, 10, 15 or 30 seconds) and "Reverse channel swipe". They are included in backups.
+- On a phone, Live TV channel and category reordering works by touch: tap a row to pick it up, then move it with the up and down arrows.
+- Long-press a Continue Watching item on Home to resume it, open its details, mark it as watched, or remove it from the row (after a confirmation). Removing a series takes the whole series off the row, and episodes you finished stay marked as watched. Long-press a Recent Channels card to open it, add or remove it from favourites, or remove it from Recent Channels. Thanks @DefiniteCoding (#393).
+- Jellyfin: subtitle files stored next to a movie or episode on the server (.srt, .vtt, .ass) now appear in the subtitle menu, listed first and marked "(External)". If the server is slow or the lookup fails, playback starts as usual without them. Movies and episodes saved by older versions also play the original file, with the full duration, every audio and subtitle track, and chapters. Thanks @DefiniteCoding (#387).
+- A "Show close button" option in Settings > App & Remote > Appearance & language adds a button at the end of the top bar and in Settings that closes the app. It is off by default.
+- Series pages now have a Trailer button, on TV and phone, when the provider lists a trailer for the series. Like on movie pages, it opens the trailer in YouTube or the app that handles the link.
+- Downloads are grouped by series: each series has its own heading with its episodes in order, and movies are listed together below (#383).
+- Play on a download now opens it in StreamVault's own player instead of another video app, with resume for movies and episodes from your providers. If you chose an external player in Settings, downloads open there too (#383).
+- Live TV remote settings in Settings > Live TV > Live playback & timeshift, on Android TV. Two cards, "Switch channels" and "Other keys", show what each arrow does and hold their own controls: choose whether Up and Down or Left and Right switch channels and swap that pair, then choose what each of the other two arrows does when pressed and when held (channel list, guide, last channel, category list, audio track or subtitles). For example, Right can go back to the last channel on a press and open the guide when held. The cards mirror in right-to-left languages. CH+ and CH− can be swapped on their own, and the layout is included in backups (#373).
+- M3U playlists: request headers given on `#EXTHTTP:{...}` lines (for example Cookie, Origin, Referer or User-Agent) are now sent when the channel plays, as in Kodi and TiviMate. Before, they were ignored, so channels that need a cookie or origin were refused by the server. `#EXTVLCOPT:http-origin=` is now sent as the Origin header too.
+- M3U playlists: `#KODIPROP:mimetype=` (for example `application/dash+xml`, `application/x-mpegURL` or `video/mp2t`) now sets the stream type, so channels whose link has no file extension open as DASH, HLS or MPEG-TS as declared. An explicit `inputstream.adaptive.manifest_type` still takes precedence.
+- M3U playlists: DRM written in the newer Kodi forms now works. This covers the Kodi 22 JSON form, `#KODIPROP:inputstream.adaptive.drm={...}`, with a Widevine, PlayReady or ClearKey license URL, ClearKey keys and license request headers. `inputstream.adaptive.drm_legacy` now also accepts just the key system, taking the license from the stream. The older `license_type` and `license_key` lines still work. When a channel has more than one form, the newest one is used.
+- M3U playlists: the `tvg-shift` attribute (hours, for example `+1` or `-4.5`) now moves a channel's guide. A channel such as "Eurosport +1" that shares its guide id with "Eurosport" shows the same programmes an hour later. The `#EXTM3U` line can set a default for channels without their own value, and the provider's guide time shift still applies on top.
+- M3U playlists: a channel whose `group-title` lists several groups separated by semicolons (for example `group-title="Sports;HD"`) now appears in each of those groups, as in Kodi, and once in All Channels. Before, it landed in one group literally named "Sports;HD". After the next refresh, settings you made on such a combined group (hidden, locked, order) no longer apply, because that group is replaced by the separate ones.
+- Secure DNS in Settings > App & Remote: send StreamVault's DNS lookups (channels, playback, artwork and add-ons) to an encrypted DNS server, for example on TVs that hide Android's Private DNS setting. Choose Cloudflare, Google, Quad9 or AdGuard, or enter your own DNS-over-HTTPS address or DNS-over-TLS host name (personal NextDNS and AdGuard servers keep your own filtering). Test DNS server checks the choice, and an option blocks connections instead of using the device's DNS while the server can't be reached. It is off by default: StreamVault keeps using your device's DNS, including its Private DNS setting. The setting is included in backups. Thanks @Utaku08 (#405).
+- Combined sources (previously "Combined M3U") can now mix Xtream Codes accounts and Stalker portals with M3U playlists, so you can browse channels from several providers in Live TV without switching provider. The create and add dialogs show each provider's type. Each channel still plays, shows its guide and offers catch-up from its own provider. The Multiview channel picker now suggests favourites and recent channels from every provider in the active combined source. Background refreshes of Xtream and Stalker catalogs now cover every provider in the active combined source, not only the active provider, and "All channels" in a combined source opens faster with large providers. New combined sources list each provider's Live TV categories separately, named "Provider › Category"; turn on "Merge categories with the same name" when creating one, or later in its new Options, to show matching categories as one. Existing combined sources keep merging categories as before, and the setting is included in backups. While a combined source is active, Search finds Live channels in all of its providers, with the provider's name shown when results come from more than one, and movie and series pages show "Also on" with the other providers that have the same title.
+- Movies and episodes keep the last 30 seconds you watched in memory, so skipping back plays straight away instead of downloading that part again (20 seconds with the Medium buffer, 10 seconds on low-memory devices). Live TV is unchanged: use timeshift to go back there. Thanks @Gokiy3456 for the suggestion (#319).
+- The on-screen clock can now show during movies and series too. Settings > Live TV > Clock has separate "Show Clock on Movies" and "Show Clock on Series" switches next to the Live TV one, so you can have it on for any mix of the three. Position, size and font are shared, and both switches are off by default and included in backups.
+- Single stream: watch a stream from its link without adding a provider. Choose Single stream in provider setup or in the Live TV source switcher, paste a link (HLS, DASH, MP4, MPEG-TS, RTSP, RTMP, UDP or RTP), and press Play. Advanced lets you set a User-Agent and Referer, which are sent only to the stream's own server. Your last ten links are kept under Recent. On Android TV, Send from phone shows a QR code: scan it and type the link on your phone. A stream playing this way has no guide, recording, catch-up or channel switching, and is not added to watch history.
+- Hand-made playlists: in the Single stream dialog or from the player's Add to playlist button, save a stream to a playlist of your own, new or existing. Playlists appear in Live TV, the source switcher and provider settings like other providers, labelled Playlist, and can join combined sources. Open one from provider settings to rename it, add, edit, reorder or remove streams, or delete it. If the link you add looks like a provider's whole channel list, StreamVault offers to add it as a provider instead. Hand-made playlists, and M3U files you imported from the device, are now included in backups with their content, so they restore on another device.
+- Stream links opened from other apps (video, HLS and DASH links, and RTSP, RTMP, UDP or RTP addresses) open the Single stream dialog with the link filled in. Nothing plays until you press Play.
+- Sync watch progress (Beta): stop a movie or episode on one device and pick it up on another device signed in to the same Google account. Once you are signed in under Settings > Backup & Restore > Google Drive, StreamVault keeps Continue Watching, resume points and watched marks in step through a private file in your Google Drive. It uploads when you leave the player or the app and every few minutes while you watch, and checks for progress from your other devices when the app opens. The most recent viewing of a title wins, and removing a title from Continue Watching, or clearing watch history, removes it on your other devices too. Both devices need the same provider (same server and username). An episode of a series you have not opened on the second device still arrives: that device fetches the series' episode list by itself. A device whose clock is set wrong no longer overrides newer progress from your other devices. Live TV is not synced. The "Sync watch progress" switch is on by default; turning it off on a device stops that device from sending and receiving. The Drive backup itself is unchanged and stays manual.
+
+### Changed
+- For Xtream Codes and Stalker providers, the EPG sync mode "Skip" and the guide source "Disabled" are replaced by the TV guide switch. Providers set to Skip keep their guide behaviour after the update: with Auto or External only they now use External only, and with Provider only or Disabled the guide is turned off. M3U playlists keep both options.
+- Advanced options in provider setup no longer open on almost every edit, the MAG type field only shows for the Auto or Custom device model (a named model already sends its own), and the Stalker protocol picker is gone (Auto was always used in practice).
+- On phones and tablets, StreamVault asks for notification permission the first time you start a download, instead of only when you record or set a reminder. The download starts whichever you choose.
+- On a phone, options that only apply to a TV remote are hidden: coloured remote button shortcuts, refresh-rate matching, adding a provider by scanning a QR code with a phone, and the close-app button.
+- The "Reverse channel switching direction" setting is replaced by the Live TV remote settings. If it was on, Up and Down and CH+ and CH− stay reversed after the update (#373).
+- Holding the guide key (Right, or Left in right-to-left languages) now goes back to the last channel by default. A short press still opens the guide, on release; set the Right arrow's hold to "No action" for the old instant open (#373).
+- After a channel change, the channel info banner no longer takes the remote: the arrows keep switching channels or opening panels while it shows, and OK opens the full channel info (#373).
+- The channel list and the guide open on the side of the key that opens them, and pressing that key again in the channel list opens the categories. In right-to-left languages the categories now open from the arrow that points at the list (#373).
+- New look for dialogs, buttons, chips, search and text fields across the app, with a clearer focus highlight and checked contrast in all nine themes. Dialogs fade in over one shared backdrop, and times use your language's digits (for example Persian or Arabic numerals). The close-app button is no longer in the top bar or the Settings header. Thanks @DefiniteCoding (#388).
+- New top bar across the app, and a StreamVault logo while the app starts. To leave the app, press Back on Home and then press Back again within two seconds. Thanks @DefiniteCoding (#390).
+- New Home screen: a large banner for the title you were watching or a recent movie or series, with Resume or Play, above a redesigned Continue Watching row that shows the minutes left. Category rows, saved category shortcuts and the create, rename and delete group dialogs have the new look. Thanks @DefiniteCoding (#393).
+- New look for the Movies and Series pages and the movie and series detail pages: a large banner at the top, season tabs with the episodes in a row you scroll sideways, and soft fading edges while scrolling. On Android TV the detail pages no longer show an on-screen Back button (use the remote's Back) or the Copy link and Cast buttons, and episode cards on every device offer Play and Download only. Thanks @DefiniteCoding (#397).
+- New Search screen: results in a two-pane layout with All, Live TV, Movies and Series tabs that show how many results each has (shown as "120+" when there are more). Results can be sorted and filtered with new Sort and Filters panels. Thanks @DefiniteCoding (#399).
+- New look for Live TV, the Guide, Sports and Multiview, and for their dialogs and channel and category order editors. On Live TV, Quick filters is a button in the Categories header and opens a panel that also holds the hidden categories and hidden channels buttons. Thanks @DefiniteCoding (#402).
+- New look for the live and VOD player overlays, side sheets, Up Next and the resume prompt. Up Next now also appears in the last 10 seconds of an episode that has no end-credits chapter, so the countdown ends as the episode does; Left, Right and OK move between Play Now and Cancel. Thanks @DefiniteCoding (#403).
+- New look for Settings, provider setup, the Stremio screens, Downloads and Plugins. Choice dialogs open on the option that is already selected, the provider tabs in Settings open on the selected provider, and coming back to Settings puts focus on the selected category again. Small grey detail text in Settings and provider setup is easier to read. Thanks @DefiniteCoding (#404).
+- Large movie and series libraries (up to 256 MB, such as providers with 200,000+ movies) now download in one request instead of falling back to loading every category one by one, so syncing large providers finishes much sooner.
+- The provider TV guide now downloads as soon as live channels are saved, instead of waiting for movies and series to finish loading.
+- "Check connection" no longer reports a provider as Unavailable just because it answered slowly while a sync was running. During a sync it waits longer and shows Unknown if the provider still doesn't answer.
+- When a TV guide sync fails or only partly completes, the provider's details in Settings now show the reason (for example a timeout or a dropped connection). This now covers Stalker portal guides too.
+- Cast buttons are now hidden on devices that cannot cast (no Google Play services or no Cast support, which includes many Android TV devices). Before, pressing Cast there only showed an error.
+
+### Fixed
+- Fixed channels showing "--" where the number should be when Live TV channel numbering is set to Hidden. Hidden now shows no number at all on Live TV, the Guide, Home, Search and the player's channel lists, which also no longer show 1, 2, 3 in its place (#409).
+- Fixed the Guide, and channel up and down in the player, sorting channels by name when Live TV channel numbering is set to Hidden. They keep the provider's channel order again (#410).
+- Fixed Continue Watching on Home and Series bringing back an older episode, such as one you had stopped half-way, after you watched the next episodes to the end. A series now follows the last episode you watched, and leaves the shelf when you finished it. An episode that autoplay moved on from during the credits also stays watched (#411).
+- Opening the app while a provider refresh was running in the background (for example right after turning the TV on) could show no provider at all: Home was empty, Settings > Providers said no providers were configured, and the first-run screen stayed on "Preparing your library" until the refresh ended, which on a large provider could take minutes. Screens now load straight away during a refresh (#406).
+- Refreshes no longer hold the database for long stretches. Channels, movies and series are applied in short steps instead of one long one, and the search index is no longer rebuilt from scratch on every refresh. This also lets favourites, watch progress and other changes you make during a refresh save straight away (#406).
+- Refreshes that replaced a channel could drop it from its extra categories (for M3U channels listed in several groups) and leave stale entries in search. Both are fixed; a one-time search index cleanup runs in the background after the update (#406).
+- Settings > Providers shows "Loading your providers…" while the list loads instead of "No providers configured", Home shows a loading indicator instead of an empty screen, and if the library takes longer than 10 seconds to open, the first-run screen says it is being refreshed (#406).
+- Fixed the app staying sideways on a foldable phone after playback. If you turned the player to landscape (with the rotate button or "Rotate to landscape when playback starts"), unfolded the phone and then left the player, Home and every other screen stayed in landscape once you folded it again, until the app was restarted. Leaving the player now always gives the screen back its normal rotation.
+- Fixed unreadable text in a provider's advanced settings. The chosen option under "Xtream Live Sync", "Stalker auth mode" and "EPG Sync" showed its name in black on a dark background in most themes. It now uses the theme's text color, like the Guide source and Channel logo options.
+- Restoring a backup made before 1.2.9 now keeps settings for M3U groups whose title lists several groups (for example `Sports;HD`). Hidden and pinned categories, a default category, a locked (PIN-protected) category and a combined source's category order saved under that name now apply to the first group (`Sports`), where the channel is now listed. Before, they were reported as not restored.
+- Fixed backups leaving out two settings: the text size chosen in Settings > App & Remote > Appearance & language, and the sports and leagues you turned off in the Sports hub. Both are now saved in backups and come back on restore, including from Google Drive. A backup made earlier simply doesn't change them.
+- Fixed restoring a backup with Settings included failing since Secure DNS was added to backups. The Secure DNS settings were saved in the backup, but the restore then stopped before applying any setting, so Settings and Split-screen presets came back as failed. Both restore again, and a backup made by 1.2.9 earlier restores the same way after updating (#405).
+- Fixed backups losing a combined source's saved category order, pinned categories, per-category channel order and Guide default category when the source keeps each provider's categories separate (the default for new combined sources). They are now saved and restored under the "Provider › Category" names. If the source on the device uses the other category setting than the backup, its current order is kept and a restore notice is shown.
+- Fixed watching a series episode making the provider's panel show the previous and next episodes as playing too, which used up extra connections and could get accounts flagged or suspended. The player no longer opens the neighbouring episodes in the background when they are single video files (MP4, MKV and similar). For HLS or DASH episodes, it opens them only when your account allows at least three connections (#400).
+- Stalker portals that refused the login with "Old firmware, missing metrics or hash" or "Your device is not supported", while other apps connected, now connect. When a portal asks for the full MAG device identity, StreamVault now retries once with a serial number, device IDs and device hash derived from your MAC address, the way other MAG apps do, and keeps them for that provider. It also sends them as the second login step, which portals that check a MAG device's hardware hash accept from non-MAG apps. Values you entered yourself are never replaced. The app also reports a current MAG250 firmware version instead of a very old one.
+- Fixed Live TV sometimes opening with the remote's focus in the wrong place. With a default category set, Live TV now always opens on that category's first channel (it often stayed on the category list); without one, it always opens on the selected category.
+- Fixed Downloads on a TV usually leaving the remote's focus on the Downloads tab in the top menu. It now opens on the Change download folder button.
+- Fixed a live channel that stopped for good showing a short message and then a frozen picture. The player now keeps an error panel with Retry on screen.
+- Fixed M3U channels offering "Try another path", or switching to it on their own when a channel failed to start, and then failing with "Malformed URL". That fallback is only used for Xtream channels now.
+- Fixed DRM-protected M3U channels failing with an unsupported-format error when the stream link has no file extension (for example `https://host/mpd/123` with a ClearKey or Widevine license but no `manifest_type`). They now open as DASH.
+- Fixed M3U channels marked as Smooth Streaming (`inputstream.adaptive.manifest_type=ism`) losing that setting after the playlist was saved, so they were opened as the wrong stream type.
+- Adding a Jellyfin server while a combined source is active no longer asks to add it to that combined source, which always failed. Combined-source errors in Settings are now shown in your language instead of English.
+- Provider types on checked rows in the combined-source dialogs are now readable in every theme.
+- Fixed the Live TV source switcher (Settings > Live TV > Channel list & guide > Show Live Source Browser) listing only M3U playlists and showing "No Provider" for Xtream, Stalker and Jellyfin. It now lists every saved provider and combined source, with its type, and picking one makes it the active provider. The list opens below the switcher at the full width of the Categories panel instead of squeezing names one letter per line, and Quick filters is hidden while it is open. On a phone, the Live TV sources sheet also shows each source's type, in your language.
+- Fixed Back walking through every tab you had opened before reaching Home. Back from Live TV, Movies, Series or any other main screen now goes straight to Home.
+- Fixed Live TV opening on an empty Favorites list when you have no favourite channels. It now opens on All Channels.
+- Fixed the player's Resume button reading "CV" or "Curriculum" in German, Spanish, French, Hebrew and Portuguese. Thanks @DefiniteCoding (#403).
+- Fixed subtitle files from Jellyfin not showing when the provider picks the stream at playback time. Thanks @DefiniteCoding (#403).
+- Fixed links that open Settings with more than one option at once (for example a backup file together with the Trakt page) losing every option after the first. Thanks @DefiniteCoding (#390).
+- Fixed the full TV guide never downloading after you browsed the guide or watched channels on Xtream and Stalker providers. Programmes fetched on demand for the channels on screen marked the guide as freshly synced, so only a few hundred programmes showed up instead of the provider's full guide.
+- Fixed guide downloads that failed with a provider server error (HTTP 5xx) or a dropped connection not being retried during the sync.
+- Fixed a channel occasionally losing most of its guide right after a full guide download. If you opened the channel just as the download finished, the few programmes fetched for it on demand could replace its full guide until the next sync.
+- Fixed ongoing Stremio series (for example from Cinemeta) opening as live streams with only "Find streams" and no season or episode list. They now show their seasons and episodes, continue to the next episode, and are included in new-episode notifications (#366).
+- Fixed the "External player" playback setting doing nothing. Playback opens in your external player again, and if none is installed or it fails to start, the app tells you and plays the stream itself. The "Ask every time" option now has its own label and shows the Android app chooser. The player controls offer "Open in external player" again for http(s) streams (#360).
+- Fixed some HLS live channels playing with no sound, most often channels with MP2 audio. Their playlists list only the video format, so the player never noticed the audio; it now checks the stream itself for these channels. Channels whose playlists list their audio still start as fast as before. Thanks @kesff for finding the cause (#384).
+- Fixed HLS recordings failing with HTTP 403 or 404 on providers that redirect the stream to another server, while normal playback worked. Recordings now follow the redirect like the player does (#299, #300). A 401 response during recording is now logged with the same diagnostics as a 403.
+- Fixed movies and series from hidden categories appearing in the Top Rated, Recommended and Related rows on Home, Movies and Series (#346).
+- Fixed the Movies and Series title and category counts staying at their old values while a sync added titles. They now update as the sync runs (#358).
+- Fixed the "Saved" count on Movies and Series stopping at 18. It now shows the real number of saved titles (#361).
+- Fixed the series Resume button pointing at an episode you had already finished when the provider didn't send episode lengths. It now uses your watch history and moves on to the next episode (#361).
+- Fixed the audio, subtitle and other side panels in VOD playback being impossible to close by touch on phones. Tap outside the panel or use its new close button (#375).
+- Fixed the Live TV category list. One press of the key that opens the channel list sometimes opened the category list right after it, the arrow pointing away from the category list (Right by default) opened the guide on top of it, and the category list never closed by itself. That arrow now opens the focused category's channels like OK, and the category list closes after the same idle time as the channel list (#385).
+- Fixed external guide downloads that failed with "stream was reset: CANCEL" never being retried. The app now retries them, falls back to an HTTP/1.1 connection when the server keeps resetting the download, and shows a readable error instead of the raw network message (#23).
+- Fixed M3U playlist errors always showing "Playlist download failed." The provider now shows the actual reason, such as wrong credentials (HTTP 401/403), playlist not found (HTTP 404), a proxy login error (HTTP 407) or an unsupported link type (#244).
+- Fixed long-press paste not working in the provider setup fields on phones and tablets (#246).
+- Fixed M3U channels and movies keeping their old stream links after the provider changed the password or token inside the links, which made the whole playlist fail to play until the provider was deleted and added again. The links now update on the next sync.
+- Fixed different streams in the same M3U playlist being merged into one and the rest dropped when their links only differed by a long ID, such as AceStream links or links ending in a file hash or UUID.
+- Fixed Arabic, Hebrew, Cyrillic, Chinese, Japanese and Korean channel names all being treated as the same channel, which grouped unrelated channels together. Names such as "CBS - News" and "NBC - News" are no longer grouped together either, and a number like the one in "TV 360" is no longer mistaken for a resolution. Channels regroup correctly on the next sync.
+- Fixed editing a provider's server address or username resetting your manual channel order, favorites order and custom group order.
+- Fixed restoring a backup skipping favorites and history for providers whose address contains a query (for example `get.php?username=...`) or that use a local playlist file.
+- Fixed a "Replace" restore with Saved Library selected but Preferences not selected deleting all your hidden categories.
+- Fixed favorites and history from old-format backups (before backup format 14) being attached to unrelated channels on a new device or after reinstalling. Items that can't be matched safely are now left out instead.
+- Fixed Stalker portals playing the previous episode, or the previously opened catch-up programme, when you started another one on the same series or channel within a minute.
+- Fixed Xtream movie details failing to load on panels that send empty movie information (`"info": []`).
+- Fixed a crash when opening a series that lists two episodes with the same number in a season (for example two language versions or Part 1 and Part 2). Both episodes now show and play.
+- Fixed a crash on Android 7–10 when you have more than about 1,000 favorite or hidden channels, or very large custom groups.
+- Fixed the app crashing when a recording or download failed and the follow-up step also failed, for example when storage filled up during a recording. After a crash caused by full storage, the interrupted recording no longer restarts into the full disk and crashes the app again; it is marked as failed for lack of space instead.
+- Fixed the audio/video sync setting doing nothing until you restarted playback. Turning it on or off now takes effect on the stream that is playing.
+- Fixed live channels jumping back to the live edge and reconnecting after a short audio glitch, for example when the TV switches HDMI or audio output. The player now restarts only if the audio really stopped.
+- Fixed streams that keep failing right after they start retrying fast forever ("retrying 1/1"). After a recovered error, the retry counter only resets once playback has stayed stable for 30 seconds (#278).
+- Fixed the TV screen going black twice when you change channel or the player restarts with "Match frame rate" on. The display refresh rate is kept while the next stream starts instead of being reset and set again.
+- Fixed pressing Home while a stream was still loading or buffering letting it start playing in the background.
+- Fixed Channel Up and Channel Down in the Recent category switching back and forth between the last two channels. They now step through the Recent list in the order it had when you started zapping.
+- Fixed next episode, previous episode and autoplay picking the wrong episode or repeating the same one when a series has duplicate or missing episode numbers (#361).
+- Fixed pressing Back or Home while the next movie or episode was loading saving the old title's position under the new one.
+- Fixed the provider status showing the guide download's error or partial result after a successful channel sync, and a successful channel sync being reported as failed, when the channel and guide syncs ran at the same time.
+- Fixed a failed background refresh switching off your selected provider even though its channels were still there. The provider now only shows an error, and edits you make during a long sync (for example renaming it) are no longer overwritten when the sync finishes.
+- Fixed background channel and guide updates for large playlists being stopped by Android after about 10 minutes and starting over every time. Updates that take longer than a few seconds now run with an "Updating channels and playlists" notification so they can finish.
+- Fixed scheduled recordings being silently lost when Android would not let the recording service start (for example after many hours of recording in one day). The recording is now marked as failed with a notification, and the next episode of a repeating recording is still scheduled.
+- Fixed recordings and reminders not being scheduled at all on Android 14 and later when the app is not allowed to set exact alarms, which is the default on new installs. They are now scheduled anyway and may start a few minutes late. After scheduling a recording in the player, an "Allow exact timing" button opens the system setting.
+- Fixed importing a backup file being able to remove or replace the parental PIN and lower the protection level without knowing the current PIN. Importing settings on a device that has a PIN now asks for that PIN first. Without it, a backup can only keep or raise the protection.
+- Fixed the wrong-PIN lockout being cleared by changing the device's date and time. The 15-minute lockout now runs on a clock the user can't change until the device restarts.
+- Fixed unlocking a Stremio-compatible catalog or genre unlocking only one of its parental categories, so the content stayed locked after entering the correct PIN.
+- Fixed categories unlocked with the PIN staying unlocked after the protection level or a group's protection settings changed. Unlocked categories now also lock again when you leave the app (Home, another app or the screensaver).
+- Fixed Stremio-compatible catalog rows and item pages showing and playing titles whose own name or genre is locked or hidden by parental controls. Locked titles now ask for the PIN before showing streams, and hidden or locked titles are removed from catalog rows.
+- Fixed the PIN dialog being hard to read in the Light theme and not responding to the remote's number keys. Number keys and the remote's delete key now work, the focused key is clearly marked, and the dots show filled and empty positions by shape as well as colour.
+- Fixed favourite channels from adult or locked groups showing on the Home screen when parental controls are set to hide them.
+- Fixed a locked category in a combined-playlist guide staying locked after entering the PIN.
+- Fixed channel search becoming very slow on large playlists when the quick search finds nothing (for example a typo, or part of a word). The fallback search no longer re-sorts the whole channel list for every page it reads. Movie and series search use the same faster fallback.
+- Fixed the guide and channel lists stuttering while a large TV guide is downloading. Guide data is now saved in fewer, larger steps, and the open guide updates at most a few times a second while it loads.
+- Fixed a search in the TV guide loading every page of the channel list in the background and re-running the search for each page, which kept the CPU busy on large playlists (#76). Filters such as "Scheduled only" now stop loading more pages after a few pages with no matches.
+- Fixed opening the guide on a channel far down a large list loading the guide 60 channels at a time until it reached that channel. The guide now jumps straight to the channel and loads programmes for the rows you scroll to. If the channel is not in the selected category, focus goes to the first row right away.
+- Fixed large movie and series downloads that lose their connection partway through being reported as "Malformed JSON" and not retried (#334). They are now treated as network errors and retried, and cancelling a sync no longer records a failure.
+- Fixed M3U playlists losing a channel's user agent, referrer, DRM settings or group when the `#EXTVLCOPT`, `#KODIPROP` or `#EXTGRP` line comes before `#EXTINF` instead of after it (#71, #144).
+- Fixed M3U channels with an empty `tvg-id=""` not matching the TV guide by their `tvg-name`, and empty `group-title=""` creating a nameless group (#351).
+- Fixed M3U channels without a duration in `#EXTINF` (for example `#EXTINF:tvg-id="x",Name`) losing their first attribute, usually the guide ID (#351).
+- Fixed one very long line in an M3U playlist (for example a huge embedded logo) making the whole import fail. Only that entry is skipped now, and an over-long logo or other optional field is dropped while the channel is kept (#244).
+- Fixed M3U playlists that use relative stream links (for example `live/channel1.m3u8`) importing those channels as invalid. The links now resolve against the playlist's address (#244).
+- Fixed very large M3U playlists (over 100 MB uncompressed) failing to import. The limit is now 512 MB (#244).
+- Fixed Xtream library indexing getting stuck forever behind one category that the provider always fails to return. The category is skipped after three failed attempts and indexing continues (#334).
+- Fixed Xtream library indexing skipping or repeating categories when the provider's category list changed between sync runs (#334).
+- Fixed TV guides whose channel IDs differ from the playlist only in letter case or surrounding spaces (for example `bbc1.uk` vs `BBC1.UK `) showing no programmes (#351).
+- Fixed XMLTV channels with several display names using only the first, often a channel number, for guide matching. Up to eight names are kept now and a real name is preferred over a number (#351).
+- Fixed Stalker portals logging in again over and over when a session expired during a sync, which could trip the portal's rate limit. Requests that fail on an old session now reuse the new one instead of discarding it (#105).
+- Fixed a Stalker category failing to load completely when the portal ignored the page number or added items while the category was loading. The app now keeps what it loaded and continues with the new page count (#105).
+- Fixed Stalker portals with more than about 5,000 live channels always loading the channel list page by page. The whole list now downloads in one request (#105).
+- Fixed Xtream providers whose server address was saved with `player_api.php`, `get.php` or `xmltv.php`, or with `?…` or `#…` at the end, failing to log in and play. The address is now cleaned up, also for providers already added (#344).
+- Fixed a `+` in the password of a pasted `get.php` link being turned into a space, which made the login fail (#246, #344).
+- Fixed pasting a `get.php` link from a server installed under a sub-path (for example `http://host/panel/get.php?...`) dropping `/panel` from the server address (#344).
+- Fixed MAC addresses typed with Arabic or Persian digits being rejected, provider names being cut in the middle of an emoji, and links with spaces in the path being rejected in provider setup (#246).
+- Fixed playback stuttering or the app running out of memory on low-memory TVs when the in-memory pause-live-TV buffer was used. The player buffer and the pause-live-TV buffer now share one memory budget (#319).
+- Fixed a paused stream starting to play by itself when the player switched to the software decoder after a decoder error, and a live channel jumping to an old position when that happened (#316).
+- Fixed some network errors being reported as "format not supported" and not retried because their message contained the word "unsupported" (#316).
+- Fixed encrypted streams with missing DRM keys showing "No compatible audio decoder". The player now says the DRM keys are missing (#316).
+- Fixed streams whose video can't be played on the device (unsupported video codec or missing DRM keys) playing only the sound over a black screen with no message. The player now shows an error (#71).
+- Fixed choosing TextureView in the player settings being silently switched to SurfaceView. Your choice is now kept; only the automatic mode can switch (#22).
+- Fixed the player re-reading the device compatibility history from the database on every channel change (#22).
+- Fixed a channel that needed the software decoder keeping every channel you switched to afterwards on the slower software decoder. The next channel uses your decoder setting again (#316).
+- Fixed movies and episodes whose length the provider doesn't report never being marked as watched when they finish (#361).
+- Fixed Play/Pause, Rewind and Fast-forward not working while the "next episode" countdown is showing. Pausing or rewinding now also cancels the countdown (#228).
+- Fixed subtitle search giving up when the first search (by movie ID) failed instead of trying the search by title (#275).
+- Fixed recordings that started after the programme had already ended, or that saved no data, showing as completed in the recordings list and failing to play. They are now marked as failed and the empty file is removed (#300).
+- Fixed the app closing, and stopping any running recording or download, when the system Live Channels app tuned to a broken or unusual channel link. Live Channels now shows the video as unavailable instead (#13).
+- Fixed Live Channels not playing HLS channels whose link has a query string, such as `index.m3u8?token=...`.
+- Fixed "Continue watching" items on the TV home screen from a provider you are not using opening the app's Home screen without explanation. The app now says the item belongs to another provider, and the home screen list is refreshed when you switch provider (#324).
+- Fixed channels and groups you hide or lock still showing in the system Live Channels app until the next sync. Live Channels now updates shortly after you hide or lock something, including a single channel (#13).
+- Live Channels now shows programmes from your external TV guides, not only the provider's guide, shows channel logos, lets you pick audio and subtitle tracks, and supports pausing and rewinding live TV on HLS channels (#351).
+- Fixed M3U playlists sometimes missing from the live source switcher right after the app starts (#368).
+- Fixed adding a provider, or syncing a provider you are not using, switching the active provider without switching Live TV to it. A new provider now becomes active only when it is your first one (#368).
+- Fixed the first channel or video opened right after the app starts (for example from a launcher shortcut) being saved to history while incognito mode is on (#324, #377).
+- Programme details in the guide now show the programme's image and its full description, which you can scroll with the remote (#274).
+- Fixed the guide's category picker showing match and channel counts in English in every language (#76).
+- Fixed the "System" time format ignoring the device's 24-hour setting. Times now follow the device setting in the guide, the player clock, Settings and the movie and series screens (#298).
+- Fixed leaving the provider setup screen cancelling a provider that was being added from a phone. The add now finishes, and an error shows when you come back to the screen (#314).
+- Fixed the phone pairing QR code pointing to the VPN address when a VPN is on, so a phone on the home network could not connect (#314).
+- Error, progress and warning messages from provider setup, sync, backup import and provider deletion are now shown in your language instead of English, including portal errors such as Stalker HTTP 512, Jellyfin sign-in errors and the "Favorites" category name (#292).
+- Fixed series without a TMDb id hiding the Trakt watchlist, rating and list buttons. The app now looks the show up on Trakt by title and year, and if it still cannot find it, shows the buttons disabled with the reason (#381).
+- Movies and Series no longer re-read their category counts several times for every batch during a sync. Counts still update while the sync runs (#358).
+- Fixed typing quickly in provider setup text fields dropping characters, and the remote's up and down keys not leaving a text field.
+- The provider setup, guide, programme details and series details screens now have one highlighted main button, a clearer focus outline, and a check mark on the selected option instead of colour alone. The "Show QR code" button in provider setup is visible again in every theme.
+- Fixed search not finding titles with hyphens, apostrophes, slashes or dots, such as "Spider-Man", "9-1-1", "L'Équipe", "AC/DC" or "S.W.A.T.". Search also finds a word in the middle of a Chinese, Japanese or Korean title, and a one-letter word in a longer search such as "Vitamin C".
+- Fixed downloads also being copied into the app's internal cache, which could fill a TV box's storage with a second copy of every download.
+- Fixed the guide search box dropping letters typed while a search was running.
+- Fixed guide search finding nothing on All Channels and merged categories when using a Combined M3U source.
+- Fixed two backup restores running at the same time, or a backup that lists the same provider twice, creating duplicate providers.
+- Fixed Stremio account sync reinstalling add-ons you removed, and losing your add-on order. Only add-ons newly added to your Stremio account are installed.
+- Fixed guide programme search finding nothing for programmes from an external TV guide, including the guide link in an M3U playlist. Only channel names matched before.
+- Fixed guide programmes with no end time being dropped. They now end when the next programme on that channel starts.
+- Fixed a guide with an unknown time zone failing to import. The guide now imports using its own time offsets.
+- Very large external guides no longer fail to import when they reach the programme limit. The programmes read so far are kept, and the source shows a warning.
+- Fixed Stalker guides showing programmes from other channels, programmes dated 1970, and wrong programme lengths.
+- Fixed Stalker movies and episodes sometimes getting a wrong file type, such as "php", which could stop them from playing.
+- Fixed a long sync of a large provider sometimes starting a second sync of the same provider halfway through.
+- M3U playlists with movie classification turned on sync faster.
+- Fixed a Jellyfin library that came back empty while the server was rescanning wiping your Jellyfin movies and series. Retrying a single Jellyfin section after a failed sync also works again.
+- Fixed two TVs signed in to the same Jellyfin account signing each other out.
+- Fixed disconnecting a Stremio account stopping Stremio sync for good until the app was restarted.
+- Large playlist, catalog and guide downloads are no longer copied into the app's cache, which saves storage on TV boxes.
+- Opening Xtream movie and series details is faster, because the categories are no longer downloaded again each time.
+- The guide, channel lists and search no longer reload every time an unrelated setting is saved, which made screens flicker or stall during a sync.
+- Deleting a large provider no longer freezes the app while it runs. The progress bar now moves steadily, and the space is given back afterwards.
+- Refreshing a large external TV guide no longer blocks saving watch progress and favorites while the new guide is switched in.
+- Fixed watch progress no longer being saved for anything after a provider was deleted while its content was playing.
+- Removed TV guides that a playlist no longer uses, and data left behind by an interrupted guide refresh, which could take up a lot of storage.
+- Deleting old guide programmes during daily maintenance no longer blocks the app for long periods.
+- Fixed cleanup after deleting a provider getting stuck on one item and never finishing, which could leave recording alarms for content that no longer exists.
+- Fixed search results showing the same movie or series twice, or skipping some, when many titles have the same name. The same applies to channels with the same number.
+- Fixed search results showing a filled heart for items that are only in a custom group, not in Favorites.
+- Channel lists open faster on providers with many channels, and the guide imports faster and uses less storage.
+- Typing the first one or two letters in search is faster on devices with several large providers.
+- Fixed moving an M3U item to a different type, or onto an existing episode, deleting that item's watch progress and favorites.
+- Fixed some actions showing an error message when you left the screen before they finished.
+- Fixed a live channel whose picture froze for good staying frozen. The player now reconnects once, and if that fails it shows the error with a retry button.
+- The play and pause buttons on remotes, Bluetooth headsets, HDMI-CEC and Google Assistant now follow the same rules as the on-screen controls. They no longer start playback behind the "playback quality" notice, and pausing live TV from them keeps your place.
+- Playback now pauses when headphones are unplugged or a Bluetooth headset disconnects, instead of switching to the speaker.
+- Fixed playback starting by itself after a notification sound, while you had it paused or while the "playback quality" notice was showing. Opening a paused stream no longer stops music playing in another app.
+- Forced subtitles, such as translations of foreign-language dialogue, now show when you have not chosen a subtitle language. Closed captions now show on live channels when captions are turned on in the system settings. Choosing "Off" still turns all subtitles off.
+- Fixed paused live TV losing its rewind range, or recording into one ever-growing file, when the TV corrected its clock.
+- Fixed a live channel stopping with a "not found" error after a short server hiccup. The player now retries a few times first. Cloudflare errors 520 to 524 are retried too.
+- Fixed a rare problem where live channels stopped recovering from stalls for the rest of the session.
+- Rewinding and returning from paused live TV now plays the recorded part as a local file, so it is no longer treated as a live stream by stall recovery.
+- Fixed returning to the player during a catch-up replay (after opening Settings or MultiView) switching to live TV. The replay now continues where you left it.
+- Your sleep and idle timers now keep running when you leave the player and come back, instead of being reset. A timer that runs out while you are away no longer closes the player when you return.
+- Opening MultiView now fully stops the main player, so the tiles no longer fail with "max connections" or decoder errors on accounts and devices with tight limits.
+- A channel that fails long after you switched to it, or with "Auto-Return on Bad Channel" turned off, now shows the error with Retry instead of jumping back to the previous channel.
+- Holding CH+ or CH- now moves through the channel banner and tunes only the channel you stop on, instead of opening every channel on the way.
+- Fixed a rare black screen when switching channels right after opening a channel full screen from the Home preview.
+- CH+ and CH- now keep working after the playing channel is removed from the list (for example unfavorited), and the "channel not found" message shows only once.
+- Fixed fast channel switching while casting sometimes leaving the TV on a different channel than the one shown on the phone.
+- Movies and episodes watched on a Cast device now continue from where you stopped on the TV, and Continue Watching shows that position.
+- Live channels in raw MPEG-TS format are no longer sent to the Cast device, which cannot play them. The app shows that the stream cannot be cast and keeps playing locally.
+- Channels without guide data no longer ask the provider for the guide every 30 seconds while they play.
+- MultiView now limits the number of tiles to what the device's video decoders can play at once.
+- The Guide now follows the clock while it stays open: after a few hours it moves its time window on by itself, so the now-line and the "on now" highlight no longer disappear. Coming back to the Guide after watching for a long time opens it on the current time.
+- "Now", the day jumps and the page jumps in the Guide now scroll back to the start of the new time window, so the current time is in view instead of the old scroll position.
+- Moving the Guide by half an hour or a day no longer reloads the whole channel list and every channel you scrolled past. Only the rows around the screen are reloaded and the rest fill in as you scroll, so time jumps are much faster in large channel lists.
+- Fixed invisible programme cells in the Guide that took D-pad focus (focus seemed to disappear when pressing Right). Overlapping, duplicate, zero-length and off-screen programmes are now cleaned up before the row is drawn.
+- The Guide redraws less often: the clock updates once a minute, exactly on the minute, and only the parts that show the time are redrawn.
+- Fixed a possible crash when the Guide opens on a channel further down the list on a small screen.
+- The Live TV list's "now playing" now changes when a programme ends, and no longer shows a programme that already ended or has not started yet when the guide has a gap.
+- The Live TV list no longer asks for guide data twice after every update or after adding a favorite.
+- Live TV categories with a custom channel order no longer re-sort the whole category on every page, search keystroke and sync update.
+- The Sports screen no longer keeps every channel list loaded and re-filtered in the background after you leave it, and channel updates during a sync no longer replace the events you were looking at with a loading spinner.
+- "Play Catch-up" in the Guide now tells you when the programme is no longer available instead of doing nothing, and the channel preview keeps playing.
+- Cancelling while a new provider is connecting or syncing no longer shows an error afterwards, and the half-added provider is removed instead of being left in Settings.
+- Editing a playlist-file (M3U file) provider no longer deletes the old file before the new one is saved, so a rejected edit keeps a working playlist.
+- Restoring a large backup uses much less memory, so it no longer crashes low-memory TVs, and an out-of-memory problem is reported as a normal error.
+- Google Drive: when access is revoked or expires, the app now refreshes it once and, if that fails, shows the Drive sign-in option again instead of still saying "signed in". A Drive rate limit no longer signs you out.
+- Leaving Settings during a backup import or export no longer stops it halfway with mixed old and new settings, and a cancelled or failed export to a USB or cloud folder no longer leaves a broken backup file behind.
+- Items waiting to be restored after a sync (for example a favorite the provider removed) are now given up on after 10 tries or 14 days instead of being retried forever, and a Replace restore then goes ahead with what could be matched.
+- A Replace restore of hidden channels, preferred stream versions, audio and subtitle choices or Multi-View presets no longer loses your existing values if writing the new ones fails.
+- Restoring a backup made by a newer version no longer stops halfway on an unknown value; those entries are skipped.
+- Retrying a backup import that ended partly finished no longer undoes settings you changed since the first try.
+- Re-importing a backup after a partly finished restore now restores the providers again instead of reporting them as imported while skipping them.
+- Provider passwords from a Google Drive backup are now restored even when the restore only partly finishes, and are matched by provider type and MAC address so the right account gets the right password.
+- The Stremio directory and "Add from phone" no longer stay empty or do nothing when opened right after the app starts.
+- Fixed a possible crash when a recording's stop time arrives while the app is in the background.
+- Two overlapping recordings from the same M3U playlist are no longer refused because of the playlist's default connection limit.
+- A scheduled recording that cannot start because the storage is missing or not writable now shows as failed and notifies you, instead of staying "upcoming" and retrying.
+- Recordings now stop cleanly, keeping what was recorded, when free space runs low during recording, instead of failing when the disk is full.
+- A recording interrupted by an app restart is no longer overwritten from the start; it continues in a new part.
+- A recording that resumes after an interruption no longer shows a "Recording failed" notification, and the first part is kept as completed. Several failure notifications are now grouped together.
+- Fixed a possible crash when a programme reminder fires while the database is busy; the reminder is retried instead.
+- Tapping a programme reminder now opens that channel instead of only the app's home screen.
+- Installing or updating any app no longer makes StreamVault wait on plugin checks, which could cause an "app not responding" error.
+- Starting and stopping torrent playback no longer freezes the screen, and a slow first start can be retried.
+- Downloads now pause when Android or you stop the download service (for example from the active apps list), instead of continuing in the background.
+- Stalker portals that report unlimited connections (max_online 0) can now be added; setup no longer fails.
+- Xtream channels with a negative channel number or catch-up length are no longer silently missing from the channel list.
+- Leaving a screen or cancelling an operation while it is loading no longer shows a false error, and a cancelled Google Drive sign-in or sign-out no longer signs you out.
+- Search now matches Arabic spelling variants (أحمد and احمد, ة and ه, with or without vowel marks), Russian ё and е, and Greek final sigma, and a single Chinese, Japanese or Korean character is now a valid search.
+- On Android 7 to 10, syncing a movie or series category with more than about 1,000 titles, and several other large lookups, no longer fail with a database error.
+- Search results now refresh by themselves when background indexing finishes, and a slow search keeps waiting instead of reporting a failure.
+- The Home screen's Continue Watching and recommendation rows show a degraded state instead of crashing when the database is busy or full.
+- Continue Watching uses a single database query, so the Home screen does less work while you watch.
+- Guide (XMLTV) imports are faster on TV boxes, because the parser can now be compiled by Android instead of running interpreted.
+- A guide download that is cut off part-way no longer deletes the guide of the channels after the cut; they keep their previous guide until the next complete refresh.
+- Each provider can now have its own guide timezone (Settings > TV Guide > Guide time shift > Timezone) for guides whose times have no offset, so the guide stays right when daylight saving time changes.
+- Daily database cleanup no longer makes a manual refresh or guide sync wait for minutes. Compaction is skipped when sync work is waiting or the disk is too full, instead of being retried over and over.
+- Series episodes from an Xtream account added as an M3U link are no longer imported as thousands of separate movies. The sync now says how many episodes were skipped and suggests adding the account as Xtream Codes.
+- A playlist that is briefly served without its guide link no longer removes the guide it added earlier.
+- Old playlists that separate lines with carriage returns only now import instead of failing with a line-length error.
+- Backslashes in playlist group and channel names, such as "Movies\Action", are kept instead of being removed.
+- Movie and series A-Z lists now ignore capitals and accents, so "avatar" and "Élite" sort before "Zorro".
+- Trakt history import and resume lookups across providers are faster on large libraries.
+- Favorites and history saved by very old versions now appear in filtered lists and are no longer duplicated when added again.
+- Changing a provider's settings while it syncs no longer resets its last-synced time or switches back to a provider you had moved away from.
+- The paged watch history no longer lists titles that a resync removed and that can no longer be opened.
+- A damaged live channel order file or live watch-time record no longer breaks channel ordering or recently-watched tracking; it is repaired automatically.
+- Deleting a guide source while it refreshes, creating a combined playlist profile, and saving providers, groups, series and recording schedules are now safe against interruptions and can no longer delete related data by accident.
+- Guide time-shift buttons and text fields in Settings no longer show an outline until focused, so the focused control stands out.
+- Xtream panels that answer "null" or "false" for an empty movie, series or channel category, or for a channel with no guide, now sync instead of failing the movie and series import.
+- Xtream series whose episodes are sent as one list per season now start at Season 1 instead of Season 0.
+- Xtream account status is read regardless of capitals, so panels that send "active" show the account as active.
+- An Xtream account expiry date given as text is read in the panel's own timezone, and "0" no longer shows as an expiry in 1970.
+- The Xtream guide is no longer requested for stream 0 when a channel has no numeric id.
+- A custom provider header with a character that is not allowed (such as a curly quote) no longer makes every request fail; setup already rejects it, and headers saved before that check are now ignored.
+- Stalker channels whose portal answers with a short text message (such as "Geo blocked") or JSON with a byte-order mark now show the portal's message instead of a player error.
+- Stalker channel switching on an unreachable portal fails after one try instead of three, so the error or the next stream variant comes much sooner.
+- Jellyfin libraries containing items without an id no longer repeat or fail later pages of the sync.
+- Jellyfin dates with a timezone offset are now read correctly, so "Recently added" order and series update times are right.
+- Jellyfin posters load with less work per image while scrolling.
+- Subtitle downloads from OpenSubtitles are capped at 10 MB, so a wrong or huge file can no longer fill storage.
+- One malformed item in a Stremio add-on catalog, meta or stream list no longer makes the whole list fail; the bad item is skipped and fields like genres or cast are read even when sent in another shape.
+- Stremio account errors in an unexpected format are now reported as account errors, and waiting for link approval keeps working. Stremio account and streaming-server requests share the app's network connection pool.
+- When the FFmpeg audio decoder is used as a fallback, the retry allowance for that stream is only used up if playback is actually restarted.
+- Scrubbing a video past a spot with no picture no longer opens a new provider connection for every preview step, which could trip one-connection accounts.
+- A multicast (RTP) channel that fails to join its group no longer leaves a network socket and the multicast lock held.
+- Choosing a track or quality no longer asks the system for the network type each time; the player keeps it up to date in the background, which avoids small stalls while navigating.
+- Reading a live stream no longer checks the debug-log setting on every read.
+- When a live stream link is renewed, playback rejoins the live edge instead of trying to keep an old position that may no longer exist.
+- Adding an external subtitle during live TV no longer reconnects the stream, and a subtitle that cannot be loaded is dropped instead of stopping playback.
+- A full disk during timeshift recording now closes and removes the unfinished chunk file instead of leaving it open.
+- Pressing Play after playback stopped with an error now starts the stream again instead of doing nothing.
+- Pressing channel up or down when the list has only one channel (or only one that is not locked) no longer restarts the stream and empties the rewind buffer.
+- Pressing channel up several times while the app checks whether a recording needs the connection now moves on through the list instead of aiming at the same channel each time.
+- When a channel fails and the app would switch back to the previous one, it now checks first whether that would stop a running recording; if it would, it stays put and shows a notice instead.
+- MultiView no longer ignores device heat when memory is also low, so tiles are throttled correctly on a hot box.
+- MultiView on 1-2 GB TV boxes no longer counts as "low memory" all the time, so tiles that were paused for load can come back.
+- Changing the MultiView performance mode now restarts the tiles with the new setting instead of sometimes using the old one.
+- Next-episode autoplay now waits until you have actually watched at least 5 seconds, so seeking to the end or an episode that ends at once no longer starts the next one.
+- An unexpected error while getting a stream link no longer crashes the app; the player shows a translated "couldn't get a playable stream" message.
+- Catch-up is no longer offered for programs that have not started yet or are older than the channel's archive.
+- The low-bandwidth warning on live TV now appears after 30 seconds of slow network, however often the player reports its stats.
+- The player's program list now goes back as many days as the channel's catch-up archive (up to 14 days) instead of only 24 hours.
+- Episode titles in the player and on Cast ("Show - S1E2"), and the message for portals that need a different playback path, are now translated.
+- The TV Guide time ruler no longer shows an earlier time squeezed against the left edge or a cut-off label at the right edge; a label that would not fit is left out and its tick mark stays.
+- The TV Guide tick marks now use the theme's divider color, so they show in the light theme.
+- The TV Guide, its day labels and "today" now follow a change of time zone, date or clock while the app is open.
+- The in-player transparent guide overlay (built but not yet shown in the app) now keeps the channel you moved to in its header while more of the list loads, and its date follows your 12/24-hour setting.
+- Live TV lists that combine several sources no longer keep asking for more channels once they hold 200 or more.
+- Sports: a slower early result can no longer overwrite the fuller event list that already matched the TV guide.
+- Sports: titles such as "Live at the Apollo" or "Mix x Match" are no longer read as a match between two teams; " at " and " x " count only between known team names.
+- Sorting movies and series A-Z is faster on large libraries, because each title's sort key is built once instead of on every comparison.
+- Jellyfin setup: a server address typed without http:// or https:// (such as 192.168.1.10:8096) now tries HTTPS and falls back to HTTP instead of failing with a security error; spaces in the address are caught, and a blank username is now rejected with a message.
+- A get.php link pasted into the URL field without http:// is now set up as an Xtream provider (with movies, series and guide), and a Stalker live.php?mac= link as a Stalker portal, instead of being saved as a plain playlist.
+- Stremio: installing an add-on you already have from a different link (for example after changing its settings) now updates the existing one instead of adding a second copy; its position and switches are kept.
+- Stremio: moving add-ons quickly no longer loses a move, and switching a second catalog on or off while the first is still saving is no longer ignored.
+- Stremio account: while waiting for you to link your account, the app now polls less often after connection errors and stops after repeated failures; Disconnect can no longer be pressed in the middle of a sync; libraries with more than 5000 items no longer fail every sync.
+- Restoring a backup without its settings, or with "Keep existing", no longer switches the device's current provider; a fresh install still picks up the backup's provider.
+- The app no longer shows a flash of the default theme or system language on startup; it waits up to 1.5 seconds for your saved theme and language.
+- Recordings now start on time even when several are due at once while the TV box is idle: start alarms use Android's alarm-clock type, which power saving does not delay. On devices that show the next alarm, a pending recording can appear there and opens the app.
+- Recurring recordings now follow a change of time zone: a daily 20:00 recording still starts at 20:00 local time in the new zone.
+- Cancelling a running download now starts the next one in the queue.
+- A plugin that fails to connect or stops while connecting now fails at once instead of making the app wait up to two minutes.
+- Plugins are no longer started every time the app wakes up in the background for an alarm, a scheduled job or after a reboot; they are checked when you open the app, and when a plugin is installed or updated while the app is running.
+- App updates: a finished download is now noticed straight away from the system's completion message, and the app checks far less often while in the background.
+- App updates: a release with a lower build number is no longer offered as an update just because its version name sorts higher.
+- App updates: a stopped update check is no longer recorded as a failure, and a check that keeps failing (for example on a network that blocks GitHub) stops retrying after 4 tries until the next app start.
+- Trakt: scrobbles (start, pause, stop) are no longer held up by a running Trakt sync or by another scrobble waiting after a rate limit, and only one token refresh runs at a time.
+- Trakt: if the app is closed in the middle of refreshing your Trakt sign-in, you are no longer signed out unless Trakt really ended the session.
+- Sorting channels and categories by name now follows your language's alphabet (accented and Turkish letters sort where you expect them) and orders numbers naturally, so "Channel 2" comes before "Channel 10".
+- Replay ("watch from start") is no longer offered for programs older than 7 days on channels whose provider does not say how long its archive is, unless the provider marks that program as archived.
+- Xtream movies and episodes whose direct link contains spaces or brackets (for example "My Movie (2020).mkv") now keep that link instead of silently falling back to the panel URL; Stalker playback links get the same treatment.
+- Devices set to Norwegian ("no", "nn") or Tagalog ("tl") as the system language now get the Norwegian Bokmål and Filipino translations instead of English.
+- Trakt settings: the scrobbling and history-sync switches no longer flash "on" before your saved setting loads, and cannot be toggled until it has.
+- Sync retries are now decided by the kind of error rather than by words in the error message, so unrelated failures that mention "connect", "network" or "full" are no longer retried as if they were network or busy-database problems.
+- Recording waits and short-lived caches now use a clock that is not affected by the TV box correcting its time after boot, so a clock jump can no longer stretch or cut short a recording handover wait or a cache lifetime. A slow cache build no longer blocks unrelated lookups.
+- Fixed a small memory leak when many per-item loads were cancelled at once (for example leaving a Stalker screen while categories were loading).
+- Opening a dialog or overlay whose initial focus target is not ready yet no longer crashes the app; this covers the TV Guide dialogs, player overlays, multiview, Settings panels, search fields and the startup retry screen.
+- Internal: the movie-variant quality score now matches whole tags only ("Wednesday" no longer counts as SD); it currently has no caller in the app.
+- Trakt: watch history now imports automatically, right after you connect Trakt and then every 12 hours while "History import and upload" is on, so watched movies and episodes get their checkmarks without pressing Sync Now. Only titles your provider gives a TMDb id can be matched (#398).
+- Trakt: your custom Trakt lists now appear in the Movies and Series tabs next to the Watchlist, each showing the titles from your library that are on that list. When a Trakt Watchlist row is turned on for Home, Home also shows rows for your first 5 lists (#381).
+- On a TV, the Stremio add-ons page now scrolls as one page. Before, everything above your add-ons stayed pinned, so the list was a thin strip at the bottom of the screen, and opening the pairing QR code pushed the list off the screen completely.
+
+## [1.2.8] Quick-fix
+
+### Added
+- Added support for XZ-compressed XMLTV/EPG feeds.
+
+### Fixed
+- Fixed crashes when opening Home, Movies, Series or Search on older Android devices by using an Android-compatible regex for grouping titles with and without Latin accents.
+
 ## [1.2.7]
 
 ### Added

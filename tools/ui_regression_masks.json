@@ -1,0 +1,12 @@
+{
+  "_comment": "Rectangles [left, top, right, bottom] in screenshot pixels that ui_regression_capture.py ignores, per profile and step. '*' applies to every step of a profile. Only regions that cannot be made deterministic belong here. The Guide timeline (time labels, tick lines, now-marker) moves with the clock; the masks cover that strip for the single fixture channel row and nothing else.",
+  "tv": {
+    "guide": [[424, 556, 1920, 700]]
+  },
+  "phone-portrait": {
+    "guide": [[366, 545, 1080, 735]]
+  },
+  "phone-landscape": {
+    "guide": [[558, 735, 2400, 915]]
+  }
+}

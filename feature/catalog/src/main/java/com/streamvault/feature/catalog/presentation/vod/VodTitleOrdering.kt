@@ -1,5 +1,6 @@
 package com.streamvault.feature.catalog.presentation.vod
 
+import java.text.CollationKey
 import java.text.Collator
 import java.util.Locale
 
@@ -10,31 +11,50 @@ import java.util.Locale
  */
 fun vodTitleComparator(locale: Locale = Locale.getDefault()): Comparator<String> {
     val collator = Collator.getInstance(locale).apply { strength = Collator.PRIMARY }
-    return Comparator { left, right -> compareTitles(left, right, collator) }
+    return Comparator { left, right ->
+        compareSortKeys(titleSortKey(left, collator), titleSortKey(right, collator))
+    }
 }
 
 fun <T> List<T>.sortedByVodTitle(locale: Locale = Locale.getDefault(), title: (T) -> String): List<T> {
-    val comparator = vodTitleComparator(locale)
-    return sortedWith { left, right -> comparator.compare(title(left), title(right)) }
+    if (size < 2) return toList()
+    // Build each item's sort key once (chunks + CollationKeys) instead of re-chunking and
+    // re-collating on every comparison.
+    val collator = Collator.getInstance(locale).apply { strength = Collator.PRIMARY }
+    return map { item -> KeyedItem(item, titleSortKey(title(item), collator)) }
+        .sortedWith { left, right -> compareSortKeys(left.key, right.key) }
+        .map { it.item }
 }
 
-private fun compareTitles(left: String, right: String, collator: Collator): Int {
-    val leftChunks = titleChunks(left)
-    val rightChunks = titleChunks(right)
+private class KeyedItem<T>(val item: T, val key: TitleSortKey)
+
+private class TitleChunk(val text: String, val isDigits: Boolean, val collationKey: CollationKey)
+
+private class TitleSortKey(val chunks: List<TitleChunk>, val full: CollationKey)
+
+private fun titleSortKey(value: String, collator: Collator): TitleSortKey =
+    TitleSortKey(
+        chunks = titleChunks(value).map { chunk ->
+            TitleChunk(chunk, chunk.first().isDigit(), collator.getCollationKey(chunk))
+        },
+        full = collator.getCollationKey(value),
+    )
+
+private fun compareSortKeys(left: TitleSortKey, right: TitleSortKey): Int {
+    val leftChunks = left.chunks
+    val rightChunks = right.chunks
     for (index in 0 until minOf(leftChunks.size, rightChunks.size)) {
         val a = leftChunks[index]
         val b = rightChunks[index]
-        val aDigits = a.first().isDigit()
-        val bDigits = b.first().isDigit()
-        val result = if (aDigits && bDigits) {
-            compareDigitRuns(a, b)
+        val result = if (a.isDigits && b.isDigits) {
+            compareDigitRuns(a.text, b.text)
         } else {
-            collator.compare(a, b)
+            a.collationKey.compareTo(b.collationKey)
         }
         if (result != 0) return result
     }
     val sizeResult = leftChunks.size.compareTo(rightChunks.size)
-    return if (sizeResult != 0) sizeResult else collator.compare(left, right)
+    return if (sizeResult != 0) sizeResult else left.full.compareTo(right.full)
 }
 
 private fun compareDigitRuns(a: String, b: String): Int {

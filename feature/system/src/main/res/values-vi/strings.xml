@@ -79,4 +79,9 @@
     <string name="plugins_deactivating">Đang hủy kích hoạt %1$s...</string>
     <string name="plugins_review_settings">Hãy xem lại các cài đặt plugin được đánh dấu</string>
     <string name="plugins_operation_running">Thao tác plugin vẫn đang chạy</string>
+    <string name="downloads_section_movies">Phim</string>
+    <string name="downloads_section_other_episodes">Các tập khác</string>
+  <string name="welcome_phone_title">IPTV cao cấp, dù bạn ở đâu</string>
+  <string name="welcome_phone_subtitle">Xem kênh trực tiếp, phim và series từ nhà cung cấp của bạn. Thêm nhà cung cấp để bắt đầu.</string>
+  <string name="welcome_loading_subtitle_slow">Thư viện của bạn đang được làm mới. Thư viện sẽ mở ngay khi sẵn sàng.</string>
 </resources>

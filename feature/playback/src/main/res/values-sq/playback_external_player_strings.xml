@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_external_player_not_found_internal">Nuk u gjet asnjë luajtës i jashtëm. Po luhet në luajtësin e brendshëm.</string>
+    <string name="player_external_player_failed_internal">Luajtësi i jashtëm nuk mund të hapej. Po luhet në luajtësin e brendshëm.</string>
+    <string name="player_external_player_not_found">Nuk u gjet asnjë luajtës i jashtëm.</string>
+    <string name="player_external_player_failed">Luajtësi i jashtëm nuk mund të hapej.</string>
+</resources>

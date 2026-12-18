@@ -1,5 +1,6 @@
 package com.streamvault.feature.playback.cast
 
+import com.google.android.gms.common.ConnectionResult
 import android.content.Context
 import android.net.Uri
 import android.os.Handler
@@ -13,6 +14,8 @@ import com.google.android.gms.cast.MediaMetadata
 import com.google.android.gms.cast.framework.CastContext
 import com.google.android.gms.cast.framework.CastSession
 import com.google.android.gms.cast.framework.SessionManagerListener
+import com.google.android.gms.cast.framework.media.RemoteMediaClient
+import com.google.android.gms.common.GoogleApiAvailability
 import com.streamvault.feature.playback.api.CastMediaRequest
 import com.streamvault.feature.playback.api.CastUrlRewriter
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -41,6 +44,38 @@ class CastManager @Inject constructor(
     private var initialized = false
     private var pendingRequest: CastMediaRequest? = null
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val remoteProgress = CastRemoteProgressTracker()
+    private var progressClient: RemoteMediaClient? = null
+    private val progressListener = RemoteMediaClient.ProgressListener { progress, _ ->
+        remoteProgress.onProgress(progress)
+    }
+
+    /**
+     * Position the receiver reached for the VOD item this app loaded, or null for live or when
+     * unknown. Returned once; call after the session ends.
+     */
+    fun consumeRemotePositionMs(): Long? = remoteProgress.consume()
+
+    private fun attachProgressListener(session: CastSession) {
+        val client = session.remoteMediaClient ?: return
+        if (progressClient === client) return
+        detachProgressListener()
+        client.addProgressListener(progressListener, PROGRESS_INTERVAL_MS)
+        progressClient = client
+    }
+
+    private fun detachProgressListener() {
+        progressClient?.removeProgressListener(progressListener)
+        progressClient = null
+    }
+
+    private fun captureFinalPosition(session: CastSession) {
+        val client = session.remoteMediaClient ?: progressClient
+        if (client != null) {
+            remoteProgress.onProgress(client.approximateStreamPosition)
+        }
+        detachProgressListener()
+    }
 
     private val sessionManagerListener = object : SessionManagerListener<CastSession> {
         override fun onSessionStarting(session: CastSession) {
@@ -63,10 +98,12 @@ class CastManager @Inject constructor(
         }
 
         override fun onSessionEnding(session: CastSession) {
+            captureFinalPosition(session)
             _connectionState.value = CastConnectionState.DISCONNECTED
         }
 
         override fun onSessionEnded(session: CastSession, error: Int) {
+            detachProgressListener()
             _connectionState.value = CastConnectionState.DISCONNECTED
             pendingRequest = null
         }
@@ -92,6 +129,19 @@ class CastManager @Inject constructor(
         override fun onSessionSuspended(session: CastSession, reason: Int) {
             _connectionState.value = CastConnectionState.CONNECTING
         }
+    }
+
+    /**
+     * True when Cast can start on this device: Google Play services present and current, and the Cast framework
+     * loads. Many Android TV boxes have no Play services; Cast buttons are hidden there. Call on the main thread.
+     */
+    fun isSupported(): Boolean {
+        val playServicesReady = runCatching {
+            GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context) == ConnectionResult.SUCCESS
+        }.getOrDefault(false)
+        if (!playServicesReady) return false
+        ensureInitialized()
+        return castContext != null
     }
 
     fun ensureInitialized() {
@@ -124,11 +174,10 @@ class CastManager @Inject constructor(
             return CastStartResult.UNSUPPORTED
         }
         val rewrittenUrl = castUrlRewriter.rewrite(request) ?: return CastStartResult.UNSUPPORTED
-        if (request.requiresCastRewrite && rewrittenUrl.trim() == request.url.trim()) {
-            Log.w(TAG, "Cast request requires URL rewrite but no receiver-safe URL was returned")
+        val resolvedRequest = resolveCastRequest(request, rewrittenUrl) ?: run {
+            Log.w(TAG, "Cast request has no receiver-safe URL (rewrite or HLS required)")
             return CastStartResult.UNSUPPORTED
         }
-        val resolvedRequest = request.copy(url = rewrittenUrl)
 
         pendingRequest = resolvedRequest
         val activeSession = resolvedContext.sessionManager.currentCastSession
@@ -147,6 +196,7 @@ class CastManager @Inject constructor(
     fun stopCasting() {
         ensureInitialized()
         pendingRequest = null
+        castContext?.sessionManager?.currentCastSession?.let(::captureFinalPosition)
         castContext?.sessionManager?.endCurrentSession(true)
         _connectionState.value = CastConnectionState.DISCONNECTED
     }
@@ -172,6 +222,8 @@ class CastManager @Inject constructor(
             _playbackEvents.tryEmit(CastPlaybackEvent.ReceiverUnavailable(request.title))
             return false
         }
+        remoteProgress.onMediaLoaded(request.isLive)
+        attachProgressListener(session)
         val metadataType = if (request.isLive) MediaMetadata.MEDIA_TYPE_TV_SHOW else MediaMetadata.MEDIA_TYPE_MOVIE
         val metadata = MediaMetadata(metadataType).apply {
             putString(MediaMetadata.KEY_TITLE, request.title)
@@ -237,6 +289,7 @@ class CastManager @Inject constructor(
     private companion object {
         const val TAG = "CastManager"
         const val DEFAULT_CONTENT_TYPE = "application/x-mpegURL"
+        const val PROGRESS_INTERVAL_MS = 1_000L
         const val ROUTE_SELECTION_CANCEL_CHECK_DELAY_MS = 1_000L
     }
 }

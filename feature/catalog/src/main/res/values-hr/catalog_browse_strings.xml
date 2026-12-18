@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Filtri -->
+  <string name="library_chip_all">Sve</string>
+  <string name="library_chip_favorites">Favoriti</string>
+  <string name="library_chip_resume">Nastavi</string>
+  <string name="library_chip_unwatched">Negledano</string>
+  <string name="library_chip_recent">Nedavno</string>
+  <string name="library_chip_updated">Ažurirano</string>
+  <string name="library_chip_top_rated">Najbolje ocijenjeno</string>
+
+  <!-- Sortiranje -->
+  <string name="library_chip_sort_library_order">Redoslijed biblioteke</string>
+  <string name="library_chip_sort_title">A-Z</string>
+  <string name="library_chip_sort_newest">Najnovije</string>
+  <string name="library_chip_sort_recently_updated">Nedavno ažurirano</string>
+  <string name="library_chip_sort_updated_short">Ažurirano</string>
+  <string name="library_chip_sort_rating">Ocjena</string>
+  <string name="library_chip_sort_recent_activity">Nedavna aktivnost</string>
+
+  <!-- Brojači ispod pločica i u spremljenim odjeljcima -->
+  <plurals name="library_count_saved_items">
+    <item quantity="one">%d spremljena stavka</item>
+    <item quantity="few">%d spremljene stavke</item>
+    <item quantity="other">%d spremljenih stavki</item>
+  </plurals>
+
+  <!-- Poruke o filmovima, serijama i upravljanju grupama -->
+  <string name="series_detail_error_load_failed">Učitavanje pojedinosti o seriji nije uspjelo</string>
+
+  <!-- Poruke i oznake spremljene biblioteke -->
+</resources>

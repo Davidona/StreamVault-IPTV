@@ -59,6 +59,7 @@ internal fun StremioVisibilityHost(
                         action = {
                             TvButton(
                                 onClick = onOpenSettings,
+                                modifier = Modifier.stremioPhoneTouchHeight(),
                                 scale = ButtonDefaults.scale(focusedScale = 1f, pressedScale = 1f)
                             ) { Text(stringResource(R.string.stremio_open_settings)) }
                         }

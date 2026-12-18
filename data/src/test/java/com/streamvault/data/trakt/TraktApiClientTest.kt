@@ -9,6 +9,8 @@ import com.streamvault.domain.trakt.TraktRatingPage
 import com.streamvault.domain.trakt.TraktRatingType
 import com.streamvault.domain.trakt.TraktCustomListItemIdentity
 import com.streamvault.domain.trakt.TraktCustomListItemType
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
@@ -214,6 +216,22 @@ class TraktApiClientTest {
                 }
             }
             assertEquals(1, server.requestCount)
+        }
+    }
+
+    @Test fun `queued write that already passed spacing does not hit the network after a 429`() = runBlocking {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setResponseCode(400))
+            server.enqueue(MockResponse().setResponseCode(429).setHeader("Retry-After", "120"))
+            server.enqueue(MockResponse().setResponseCode(400))
+            val api = TraktApiClient(TraktConfig("client", "https://example.com/oauth/trakt"), OkHttpClient(), server.url("/"))
+            val calls = (1..3).map {
+                async(Dispatchers.IO) { runCatching { api.refresh("token-$it") }.exceptionOrNull() }
+                    .also { kotlinx.coroutines.delay(100) }
+            }
+            val failures = calls.map { it.await() as TraktApiException }
+            assertEquals(listOf(400, 429, 429), failures.map { it.status })
+            assertEquals(2, server.requestCount)
         }
     }
 

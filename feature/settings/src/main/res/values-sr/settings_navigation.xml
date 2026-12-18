@@ -39,6 +39,7 @@
     <string name="settings_page_live_filters_description">Изаберите које се пречице приказују изнад канала.</string>
     <string name="settings_page_timeshift">Пуштање уживо и тајмшифт</string>
     <string name="settings_page_timeshift_description">Паузирајте ТВ уживо, изаберите формат стрима и управљајте пребацивањем канала.</string>
+    <string name="settings_page_clock">Сат</string>
     <string name="settings_page_clock_description">Прикажите сат током гледања и изаберите његов положај и стил.</string>
     <string name="settings_page_multiview">Мултиприказ</string>
     <string name="settings_page_multiview_description">Распоред екрана и ограничења веза провајдера.</string>

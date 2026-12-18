@@ -45,7 +45,7 @@ class LiveGraphBehaviorTest {
                     },
                     epgContent = { _, _, _, _, _, _ -> },
                     onPlaybackRequested = {},
-                    onArchivePlaybackRequested = {},
+                    onArchivePlaybackRequested = { false },
                     onNavigate = {},
                 )
             }
@@ -130,7 +130,7 @@ class LiveGraphBehaviorTest {
                         }
                     },
                     onPlaybackRequested = { channelRequest = it },
-                    onArchivePlaybackRequested = { archiveRequest = it },
+                    onArchivePlaybackRequested = { archiveRequest = it; true },
                     onNavigate = {},
                 )
             }

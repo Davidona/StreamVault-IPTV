@@ -4,11 +4,13 @@ import android.util.Log
 import com.streamvault.data.local.entity.ChannelEntity
 import com.streamvault.data.local.entity.MovieEntity
 import com.streamvault.data.local.dao.M3uClassificationDao
+import com.streamvault.data.parser.M3uGroupTitles
 import com.streamvault.data.parser.M3uParser
 import com.streamvault.data.parser.M3uPlaybackMetadataCodec
 import com.streamvault.data.parser.M3uMediaKind
 import com.streamvault.data.parser.M3uSourceIdentity
 import com.streamvault.data.parser.M3uVodClassifier
+import com.streamvault.data.parser.M3uXtreamAccounts
 import com.streamvault.data.remote.http.HttpRequestProfile
 import com.streamvault.data.remote.http.useCancellableResponse
 import com.streamvault.data.remote.http.safeRequestIdentitySummary
@@ -33,6 +35,7 @@ import java.io.IOException
 import java.io.InputStream
 import java.net.URI
 import java.util.zip.GZIPInputStream
+import com.streamvault.domain.sync.SyncMessageCode
 
 private const val M3U_PROGRESS_INTERVAL = 5_000
 private const val M3U_SERIES_RECONCILIATION_PAGE_SIZE = 2_048
@@ -102,15 +105,15 @@ internal class SyncManagerM3uImporter(
         includeLive: Boolean = true,
         includeMovies: Boolean = true,
         batchSize: Int = 1000,
-        afterCatalogApply: suspend () -> Unit = {},
+        afterCatalogApply: (suspend () -> Unit)? = null,
         previousLiveCount: Int = 0,
         previousMovieCount: Int = 0,
         allowCatalogShrink: Boolean = false
     ): M3uImportStats {
         UrlSecurityPolicy.validatePlaylistSourceUrl(provider.m3uUrl.ifBlank { provider.serverUrl })?.let { message ->
-            throw IllegalStateException(message)
+            throw PlaylistDownloadException(message)
         }
-        progress(provider.id, onProgress, "Downloading Playlist...")
+        progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_DOWNLOADING_PLAYLIST))
         // D14 — emission M3U etape Downloading : Section.LIVE par convention (le M3U
         // peut contenir un melange Live/VOD, mais l'UI ne distingue pas). Mode
         // indetermine (total = 0) puisqu'on ne connait pas encore la taille du flux.
@@ -128,9 +131,14 @@ internal class SyncManagerM3uImporter(
         syncCatalogStore.clearProviderStaging(provider.id)
         val sessionId = syncCatalogStore.newSessionId()
         val stableLongHasher = StableLongHasher()
+        var identityCollisions = M3uSourceIdentity.CollisionResolver(provider.id)
+        var xtreamAccounts = M3uXtreamAccounts(provider.m3uUrl.ifBlank { provider.serverUrl })
         var liveCategories = CategoryAccumulator(provider.id, ContentType.LIVE, stableLongHasher)
         var movieCategories = CategoryAccumulator(provider.id, ContentType.MOVIE, stableLongHasher)
         val channelBatch = ArrayList<ChannelEntity>(batchSize)
+        // Secondary categories (every `group-title` group after the first) of the rows in
+        // channelBatch, keyed by the row's (stream id, primary category id).
+        val secondaryCategories = HashMap<Pair<Long, Long?>, List<Long>>()
         val movieBatch = ArrayList<MovieEntity>(batchSize)
         val seriesCategoryIds = mutableSetOf<Long>()
         val persistedOverrides = classificationDao?.getOverrides(provider.id).orEmpty()
@@ -154,7 +162,7 @@ internal class SyncManagerM3uImporter(
             itemOverrides[sourceKey]?.let { return it }
             // A movie (and an override written by M3uSourceIdentity.fromMovie) is keyed by URL only.
             itemOverrides[movieSourceKey]?.let { return it }
-            val externalId = entry.tvgId ?: entry.tvgName
+            val externalId = entry.identityExternalId
             val legacyKeys = listOf(
                 M3uSourceIdentity.legacySourceKey(provider.id, externalId, entry.url, entry.name),
                 // v1 fromMovie ignored the tvg-id.
@@ -176,6 +184,7 @@ internal class SyncManagerM3uImporter(
         var movieCount = 0
         var parsedCount = 0
         var invalidEntryCount = 0
+        var xtreamSeriesEpisodeCount = 0
         var nextMilestone = M3U_PROGRESS_INTERVAL
         val warnings = mutableListOf<String>()
         var insecureStreamCount = 0
@@ -189,7 +198,10 @@ internal class SyncManagerM3uImporter(
             syncCatalogStore.discardStagedImport(provider.id, sessionId)
             liveCategories = CategoryAccumulator(provider.id, ContentType.LIVE, stableLongHasher)
             movieCategories = CategoryAccumulator(provider.id, ContentType.MOVIE, stableLongHasher)
+            identityCollisions = M3uSourceIdentity.CollisionResolver(provider.id)
+            xtreamAccounts = M3uXtreamAccounts(provider.m3uUrl.ifBlank { provider.serverUrl })
             channelBatch.clear()
+            secondaryCategories.clear()
             movieBatch.clear()
             seriesCategoryIds.clear()
             header = M3uParser.M3uHeader()
@@ -197,6 +209,7 @@ internal class SyncManagerM3uImporter(
             movieCount = 0
             parsedCount = 0
             invalidEntryCount = 0
+            xtreamSeriesEpisodeCount = 0
             nextMilestone = M3U_PROGRESS_INTERVAL
             warnings.clear()
             insecureStreamCount = 0
@@ -218,7 +231,7 @@ internal class SyncManagerM3uImporter(
                 streamed.contentLength
                     ?.takeIf { it > sizeLimits.maxM3uDecompressedBytes }
                     ?.let { throw CatalogAdmissionExceeded("M3U response length limit exceeded") }
-                progress(provider.id, onProgress, "Parsing Playlist...")
+                progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_PARSING_PLAYLIST))
                 // D14 — emission M3U etape Parsing : meme section / mode indetermine.
                 emitProgress(provider.id,
                     SyncProgress(
@@ -237,44 +250,37 @@ internal class SyncManagerM3uImporter(
                     m3uParser.parseStreaming(
                         inputStream = input,
                         onHeader = { parsedHeader ->
-                            requireM3uFieldBounds(
-                                parsedHeader.tvgUrls + listOfNotNull(parsedHeader.userAgent)
+                            // An over-long header value costs only that value, never the import.
+                            val maxField = sizeLimits.maxM3uFieldLength
+                            val boundedHeader = parsedHeader.copy(
+                                tvgUrls = parsedHeader.tvgUrls.filter { it.length <= maxField },
+                                userAgent = parsedHeader.userAgent?.takeIf { it.length <= maxField }
                             )
-                            val validEpgUrls = parsedHeader.tvgUrls.filter { UrlSecurityPolicy.validateOptionalEpgUrl(it) == null }
-                            if (validEpgUrls.size != parsedHeader.tvgUrls.size) {
-                                warnings += "Ignored unsupported EPG URL from playlist header."
+                            if (boundedHeader.tvgUrls.size != parsedHeader.tvgUrls.size) {
+                                warnings += syncMessage(SyncMessageCode.WARN_M3U_EPG_URL_TOO_LONG)
                             }
-                            header = parsedHeader.copy(tvgUrls = validEpgUrls)
+                            val validEpgUrls = boundedHeader.tvgUrls.filter { UrlSecurityPolicy.validateOptionalEpgUrl(it) == null }
+                            if (validEpgUrls.size != boundedHeader.tvgUrls.size) {
+                                warnings += syncMessage(SyncMessageCode.WARN_M3U_EPG_URL_UNSUPPORTED)
+                            }
+                            header = boundedHeader.copy(tvgUrls = validEpgUrls)
                         },
-                        onEntry = { entry ->
+                        onEntry = { rawEntry ->
+                        // An over-long field never aborts the import: optional fields are dropped,
+                        // and an entry whose identity/display fields are over-long is invalid.
+                        val entry = boundEntryFields(rawEntry)
+                        if (entry == null) {
+                            invalidEntryCount++
+                            enforceInvalidEntryRatio()
+                            return@parseStreaming
+                        }
                         parsedCount++
                         if (parsedCount > sizeLimits.maxM3uEntries) {
                             throw CatalogAdmissionExceeded("M3U entry limit exceeded")
                         }
                         enforceInvalidEntryRatio()
-                        requireM3uFieldBounds(
-                            listOf(
-                                entry.name,
-                                entry.groupTitle,
-                                entry.tvgId,
-                                entry.tvgName,
-                                entry.tvgLogo,
-                                entry.tvgLanguage,
-                                entry.tvgCountry,
-                                entry.catchUp,
-                                entry.catchUpType,
-                                entry.catchUpSource,
-                                entry.timeshift,
-                                entry.url,
-                                entry.userAgent,
-                                entry.rating,
-                                entry.year,
-                                entry.genre,
-                                entry.playbackMetadata?.let(M3uPlaybackMetadataCodec::encode)
-                            )
-                        )
                         if (parsedCount >= nextMilestone) {
-                            progress(provider.id, onProgress, "Imported $parsedCount playlist entries...")
+                            progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_IMPORTED_ENTRIES, parsedCount))
                             // D14 — emission M3U etape Imported : current = nombre d'entrees
                             // parsees jusqu'ici (palier de M3U_PROGRESS_INTERVAL), `itemsIndexed`
                             // refletera la meme valeur (compteur cumulatif local).
@@ -298,29 +304,29 @@ internal class SyncManagerM3uImporter(
                         val safeCatchUpSource = sanitizeCatchUpSource(entry.catchUpSource, entry.catchUpType)
                         val playbackMetadataJson = entry.playbackMetadata?.let(M3uPlaybackMetadataCodec::encode)
 
-                        val sourceKey = M3uSourceIdentity.fromEntry(provider.id, entry)
-                        val sourceStableId = M3uSourceIdentity.stableLongId(provider.id, entry)
-                        val hasExternalId = !(entry.tvgId ?: entry.tvgName).isNullOrBlank()
-                        val movieSourceKey = if (hasExternalId) {
-                            M3uSourceIdentity.movieSourceKey(provider.id, entry)
-                        } else {
-                            sourceKey
-                        }
-                        val movieStableId = if (hasExternalId) {
-                            M3uSourceIdentity.movieStableLongId(provider.id, entry)
-                        } else {
-                            sourceStableId
-                        }
+                        val ids = identityCollisions.peek(entry)
+                        val sourceKey = ids.sourceKey
+                        val sourceStableId = ids.sourceStableId
+                        val movieSourceKey = ids.movieSourceKey
+                        val movieStableId = ids.movieStableId
                         val override = findOverride(entry, sourceKey, movieSourceKey, sourceStableId, movieStableId)
-                        val groupRule = categoryRules[M3uSourceIdentity.groupKey(entry.groupTitle)]
+                        val groups = M3uGroupTitles.split(entry.groupTitle)
+                        // First matching rule wins, primary group first. The raw title is tried last
+                        // so rules created before multi-group titles were split keep matching.
+                        val groupRule = (groups.map(M3uSourceIdentity::groupKey) + M3uSourceIdentity.groupKey(entry.groupTitle))
+                            .firstNotNullOfOrNull { categoryRules[it] }
                         val manualTarget = (override?.targetType ?: groupRule?.targetType)
                             ?.let { target -> runCatching { M3uClassificationTarget.valueOf(target) }.getOrNull() }
                         if (manualTarget == M3uClassificationTarget.SERIES) {
                             if (!includeLive) return@parseStreaming
-                            val groupTitle = entry.groupTitle.ifBlank { "Uncategorized" }
+                            identityCollisions.claim(entry, asMovie = false)
+                            val groupTitle = groups.first()
                             val stableStreamId = override?.streamId
                                 ?: sourceStableId
                             val categoryId = liveCategories.idFor(groupTitle)
+                            val secondaryIds = groups.drop(1).map(liveCategories::idFor).filter { it != categoryId }.distinct()
+                            if (liveCategories.count > sizeLimits.maxM3uCategoriesPerType) throw CatalogAdmissionExceeded("M3U live category limit exceeded")
+                            if (secondaryIds.isNotEmpty()) secondaryCategories[stableStreamId to categoryId] = secondaryIds
                             if (classificationRepository != null) seriesCategoryIds += categoryId
                             channelBatch.add(
                                 ChannelEntity(
@@ -340,19 +346,22 @@ internal class SyncManagerM3uImporter(
                                     catchUpSource = safeCatchUpSource,
                                     catchUpType = entry.catchUpType,
                                     catchUpCorrectionSeconds = entry.catchUpCorrectionSeconds,
+                                    epgShiftMinutes = entry.epgShiftMinutes,
                                     providerId = provider.id,
-                                    isAdult = AdultContentClassifier.isAdultCategoryName(groupTitle),
+                                    isAdult = groups.any(AdultContentClassifier::isAdultCategoryName),
                                     playbackMetadataJson = playbackMetadataJson
                                 )
                             )
                             if (channelBatch.size >= batchSize) {
-                                liveCount += flushChannelBatch(provider.id, sessionId, channelBatch)
+                                liveCount += flushChannelBatch(provider.id, sessionId, channelBatch, secondaryCategories)
                             }
                             return@parseStreaming
                         }
 
+                        xtreamAccounts.observe(entry.url)
                         val mediaClassification = vodClassifier.classify(
                             entry = entry,
+                            xtreamAccounts = xtreamAccounts,
                             override = when {
                                 manualTarget == M3uClassificationTarget.MOVIE -> M3uMediaKind.VOD
                                 manualTarget == M3uClassificationTarget.LIVE -> M3uMediaKind.LIVE
@@ -360,12 +369,22 @@ internal class SyncManagerM3uImporter(
                                 else -> M3uMediaKind.LIVE
                             }
                         )
+                        if (mediaClassification.isXtreamSeriesEpisode) {
+                            // M3U has no automatic series grouping; importing each episode as a
+                            // movie floods Movies. Exclude and report once per import.
+                            if (xtreamSeriesEpisodeCount++ == 0) {
+                                Log.w("SyncManagerM3uImporter", "Excluding Xtream /series/ episode entries from M3U import (not importable as movies)")
+                            }
+                            return@parseStreaming
+                        }
                         if (mediaClassification.isVod) {
                             if (!includeMovies) return@parseStreaming
+                            identityCollisions.claim(entry, asMovie = true)
+                            // Movies have no secondary categories: only the first group is used.
                             val groupTitle = if (manualTarget == M3uClassificationTarget.MOVIE) {
                                 "Movies"
                             } else {
-                                entry.groupTitle.ifBlank { "Uncategorized" }
+                                groups.first()
                             }
                             val stableStreamId = override?.streamId
                                 ?: movieStableId
@@ -400,12 +419,17 @@ internal class SyncManagerM3uImporter(
                             }
                         } else {
                             if (!includeLive) return@parseStreaming
-                            val groupTitle = entry.groupTitle.ifBlank { "Uncategorized" }
+                            identityCollisions.claim(entry, asMovie = false)
+                            val groupTitle = groups.first()
                             val stableStreamId = override?.streamId
                                 ?: sourceStableId
                             val categoryId = liveCategories.idFor(groupTitle)
+                            // Every group gets a category, so one that only has secondary members
+                            // is created and survives the stale-category cleanup at commit.
+                            val secondaryIds = groups.drop(1).map(liveCategories::idFor).filter { it != categoryId }.distinct()
                             if (liveCategories.count > sizeLimits.maxM3uCategoriesPerType) throw CatalogAdmissionExceeded("M3U live category limit exceeded")
-                            val isAdult = AdultContentClassifier.isAdultCategoryName(groupTitle)
+                            if (secondaryIds.isNotEmpty()) secondaryCategories[stableStreamId to categoryId] = secondaryIds
+                            val isAdult = groups.any(AdultContentClassifier::isAdultCategoryName)
                             channelBatch.add(
                                 ChannelEntity(
                                     streamId = stableStreamId,
@@ -424,13 +448,14 @@ internal class SyncManagerM3uImporter(
                                     catchUpSource = safeCatchUpSource,
                                     catchUpType = entry.catchUpType,
                                     catchUpCorrectionSeconds = entry.catchUpCorrectionSeconds,
+                                    epgShiftMinutes = entry.epgShiftMinutes,
                                     providerId = provider.id,
                                     isAdult = isAdult,
                                     playbackMetadataJson = playbackMetadataJson
                                 )
                             )
                             if (channelBatch.size >= batchSize) {
-                                liveCount += flushChannelBatch(provider.id, sessionId, channelBatch)
+                                liveCount += flushChannelBatch(provider.id, sessionId, channelBatch, secondaryCategories)
                             }
                         }
                         },
@@ -439,6 +464,7 @@ internal class SyncManagerM3uImporter(
                         enforceInvalidEntryRatio()
                         },
                         declaredCharset = streamed.declaredCharset,
+                        baseUrl = provider.m3uUrl.ifBlank { provider.serverUrl },
                         // Well-formed URLs with a scheme the player cannot open are not
                         // malformed input: warn about them instead of failing the ratio guard.
                         onUnsupportedUrl = {
@@ -448,7 +474,7 @@ internal class SyncManagerM3uImporter(
                 }
             }
 
-            liveCount += flushChannelBatch(provider.id, sessionId, channelBatch)
+            liveCount += flushChannelBatch(provider.id, sessionId, channelBatch, secondaryCategories)
             movieCount += flushMovieBatch(provider.id, sessionId, movieBatch)
             // Only commit a section if it produced at least one entry. Committing an
             // empty stage with includeLive=true runs stale deletion and wipes the entire
@@ -512,7 +538,7 @@ internal class SyncManagerM3uImporter(
                                 override?.toSeriesAssignment()
                             )) {
                                 is com.streamvault.domain.model.Result.Error ->
-                                    warnings += result.message
+                                    warnings += syncMessage(SyncMessageCode.WARN_M3U_CLASSIFICATION_FAILED, result.message)
                                 else -> Unit
                             }
                         }
@@ -526,8 +552,11 @@ internal class SyncManagerM3uImporter(
             }
         }
 
+        if (xtreamSeriesEpisodeCount > 0) {
+            warnings += syncMessage(SyncMessageCode.WARN_M3U_SKIPPED_SERIES_EPISODES, xtreamSeriesEpisodeCount)
+        }
         if (insecureStreamCount > 0) {
-            warnings += "Ignored $insecureStreamCount insecure playlist stream URL(s)."
+            warnings += syncMessage(SyncMessageCode.WARN_M3U_INSECURE_STREAMS, insecureStreamCount)
         }
 
         return M3uImportStats(
@@ -553,6 +582,9 @@ internal class SyncManagerM3uImporter(
     ) {
         val newCount = (newLiveCount ?: 0) + (newMovieCount ?: 0)
         if (allowCatalogShrink || !isSuspiciousCatalogShrink(previousCount, newCount)) return
+        // A managed playlist is written by the app from the user's own edits, so a smaller
+        // file is always deliberate, never a provider outage.
+        if (com.streamvault.domain.model.ManagedPlaylists.isManagedPlaylist(provider)) return
         val playlistUrl = provider.m3uUrl.ifBlank { provider.serverUrl }
         val signature = "$playlistUrl|live=$newLiveCount|movies=$newMovieCount"
         val refusal = shrinkRefusals.compute(provider.id) { _, current ->
@@ -635,7 +667,7 @@ internal class SyncManagerM3uImporter(
             407 -> "a proxy authentication error occurred (HTTP 407) — check your network settings"
             else -> "the server returned an unexpected error (HTTP ${response.code})"
         }
-        throw IllegalStateException("Failed to download M3U playlist: $reason")
+        throw PlaylistDownloadException("Failed to download M3U playlist: $reason", response.code)
     }
 
     private fun maybeDecompressPlaylist(streamed: StreamedPlaylist): InputStream {
@@ -658,10 +690,20 @@ internal class SyncManagerM3uImporter(
         }
     }
 
-    private suspend fun flushChannelBatch(providerId: Long, sessionId: Long, batch: MutableList<ChannelEntity>): Int {
+    private suspend fun flushChannelBatch(
+        providerId: Long,
+        sessionId: Long,
+        batch: MutableList<ChannelEntity>,
+        secondaryCategories: MutableMap<Pair<Long, Long?>, List<Long>>
+    ): Int {
         if (batch.isEmpty()) return 0
-        val insertedCount = syncCatalogStore.stageM3uChannelBatch(providerId, sessionId, batch)
+        val insertedCount = if (secondaryCategories.isEmpty()) {
+            syncCatalogStore.stageM3uChannelBatch(providerId, sessionId, batch)
+        } else {
+            syncCatalogStore.stageM3uChannelBatch(providerId, sessionId, batch, secondaryCategories)
+        }
         batch.clear()
+        secondaryCategories.clear()
         return insertedCount
     }
 
@@ -720,37 +762,147 @@ internal class SyncManagerM3uImporter(
         return value.orEmpty().lowercase().replace(Regex("\\s+"), " ").trim()
     }
 
-    private fun requireM3uFieldBounds(fields: Iterable<String?>) {
-        if (fields.any { it != null && it.length > sizeLimits.maxM3uFieldLength }) {
-            throw CatalogAdmissionExceeded("M3U field length limit exceeded")
-        }
+    /**
+     * Applies [CatalogSizeLimits.maxM3uFieldLength] to one entry. Returns null (invalid entry) when
+     * a field that defines the channel (name, group, tvg-id, tvg-name, URL, playback metadata) is
+     * over-long, because dropping it would change identity or break playback. Purely optional
+     * fields (logo, catch-up, language, country, rating, year, genre, user agent) are dropped
+     * individually, e.g. a multi-KB `data:` logo yields a channel without a logo.
+     */
+    private fun boundEntryFields(entry: M3uParser.M3uEntry): M3uParser.M3uEntry? {
+        val max = sizeLimits.maxM3uFieldLength
+        fun String?.tooLong() = this != null && length > max
+        if (entry.name.length > max || entry.groupTitle.length > max || entry.url.length > max ||
+            entry.tvgId.tooLong() || entry.tvgName.tooLong() || entry.identityExternalId.tooLong()
+        ) return null
+        if (entry.playbackMetadata?.let(M3uPlaybackMetadataCodec::encode).tooLong()) return null
+        fun String?.keep(): String? = if (tooLong()) null else this
+        return entry.copy(
+            tvgLogo = entry.tvgLogo.keep(),
+            tvgLanguage = entry.tvgLanguage.keep(),
+            tvgCountry = entry.tvgCountry.keep(),
+            catchUp = entry.catchUp.keep(),
+            catchUpType = entry.catchUpType.keep(),
+            catchUpSource = entry.catchUpSource.keep(),
+            timeshift = entry.timeshift.keep(),
+            userAgent = entry.userAgent.keep(),
+            rating = entry.rating.keep(),
+            year = entry.year.keep(),
+            genre = entry.genre.keep()
+        )
     }
 
+    /**
+     * Caps total bytes (fatal) and per-line bytes (not fatal). A line longer than
+     * [maximumLineBytes] is discarded up to its newline and replaced by
+     * [M3uParser.OVERLONG_LINE_MARKER], which the parser counts as one invalid entry; at most one
+     * line (plus the marker) is ever buffered.
+     */
     private class BoundedInputStream(
         input: InputStream,
         private val maximumBytes: Long,
         private val maximumLineBytes: Int
     ) : java.io.FilterInputStream(input) {
+        private val markerBytes = (M3uParser.OVERLONG_LINE_MARKER + "\n").toByteArray(Charsets.US_ASCII)
+        private val chunk = ByteArray(CHUNK_SIZE)
+        private var chunkPos = 0
+        private var chunkLen = 0
+        private val line = ByteArray(maxOf(maximumLineBytes, markerBytes.size) + 2)
+        private var lineLen = 0
+        private var discarding = false
+        private var skipLfAfterMarker = false
+        private var readyPos = 0
+        private var readyLen = 0
         private var readBytes = 0L
-        private var lineBytes = 0
+        private var sourceEnded = false
 
-        override fun read(): Int = super.read().also { if (it >= 0) count(byteArrayOf(it.toByte())) }
-
-        override fun read(buffer: ByteArray, offset: Int, length: Int): Int = super.read(buffer, offset, length).also {
-            if (it > 0) count(buffer, offset, it)
+        override fun read(): Int {
+            if (readyPos >= readyLen && !fill()) return -1
+            return line[readyPos++].toInt() and 0xff
         }
 
-        private fun count(bytes: ByteArray, offset: Int = 0, length: Int = bytes.size) {
-            readBytes += length
-            if (readBytes > maximumBytes) throw CatalogAdmissionExceeded("M3U decompressed byte limit exceeded")
-            for (index in offset until offset + length) {
-                if (bytes[index].toInt().toChar() == '\n') {
-                    lineBytes = 0
-                } else {
-                    lineBytes++
-                    if (lineBytes > maximumLineBytes) throw CatalogAdmissionExceeded("M3U line length limit exceeded")
+        override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+            if (length == 0) return 0
+            if (readyPos >= readyLen && !fill()) return -1
+            val count = minOf(length, readyLen - readyPos)
+            System.arraycopy(line, readyPos, buffer, offset, count)
+            readyPos += count
+            return count
+        }
+
+        override fun skip(n: Long): Long {
+            var skipped = 0L
+            while (skipped < n && read() >= 0) skipped++
+            return skipped
+        }
+
+        override fun available(): Int = readyLen - readyPos
+        override fun markSupported(): Boolean = false
+        override fun mark(readlimit: Int) = Unit
+        override fun reset() = throw IOException("mark/reset not supported")
+
+        /** Prepares the next line (or marker) in [line]; false at end of input. */
+        private fun fill(): Boolean {
+            readyPos = 0
+            readyLen = 0
+            while (true) {
+                if (chunkPos >= chunkLen) {
+                    val n = if (sourceEnded) -1 else `in`.read(chunk, 0, chunk.size)
+                    if (n < 0) {
+                        sourceEnded = true
+                        return when {
+                            discarding -> { discarding = false; emitMarker() }
+                            lineLen > 0 -> { readyLen = lineLen; lineLen = 0; true }
+                            else -> false
+                        }
+                    }
+                    if (n == 0) continue
+                    readBytes += n
+                    if (readBytes > maximumBytes) throw CatalogAdmissionExceeded("M3U decompressed byte limit exceeded")
+                    chunkPos = 0
+                    chunkLen = n
                 }
+                val b = chunk[chunkPos++]
+                // A bare CR (classic Mac playlists) is a terminator too. CR/LF bytes are passed
+                // through untouched, so a CRLF pair is a CR segment followed by an LF segment that
+                // downstream line readers still see as one terminator.
+                if (skipLfAfterMarker) {
+                    skipLfAfterMarker = false
+                    // The marker already ends with its own terminator; drop the LF of a CRLF pair.
+                    if (b == NEWLINE) continue
+                }
+                if (b == NEWLINE || b == CARRIAGE_RETURN) {
+                    if (discarding) {
+                        discarding = false
+                        skipLfAfterMarker = b == CARRIAGE_RETURN
+                        return emitMarker()
+                    }
+                    line[lineLen++] = b
+                    readyLen = lineLen
+                    lineLen = 0
+                    return true
+                }
+                if (discarding) continue
+                if (lineLen >= maximumLineBytes) {
+                    discarding = true
+                    lineLen = 0
+                    continue
+                }
+                line[lineLen++] = b
             }
+        }
+
+        private fun emitMarker(): Boolean {
+            System.arraycopy(markerBytes, 0, line, 0, markerBytes.size)
+            lineLen = 0
+            readyLen = markerBytes.size
+            return true
+        }
+
+        private companion object {
+            const val CHUNK_SIZE = 64 * 1024
+            const val NEWLINE = '\n'.code.toByte()
+            const val CARRIAGE_RETURN = '\r'.code.toByte()
         }
     }
 
@@ -767,6 +919,13 @@ internal class SyncManagerM3uImporter(
         )
     }
 }
+
+/**
+ * A playlist download/validation failure whose message is already user-actionable (HTTP status
+ * explanation or URL-policy rejection). [SyncErrorSanitizer] keeps the message (after URL and
+ * credential redaction) instead of collapsing it to a generic "Playlist download failed.".
+ */
+internal class PlaylistDownloadException(message: String, val statusCode: Int? = null) : IllegalStateException(message)
 
 internal class CatalogAdmissionExceeded(message: String) : IllegalStateException(message)
 

@@ -79,4 +79,9 @@
     <string name="plugins_deactivating">%1$s deaktiválása...</string>
     <string name="plugins_review_settings">Ellenőrizze a kiemelt bővítménybeállításokat</string>
     <string name="plugins_operation_running">A bővítmény művelete még folyamatban van</string>
+    <string name="downloads_section_movies">Filmek</string>
+    <string name="downloads_section_other_episodes">Egyéb epizódok</string>
+  <string name="welcome_phone_title">Prémium IPTV, bárhol is vagy</string>
+  <string name="welcome_phone_subtitle">Nézz élő csatornákat, filmeket és sorozatokat a saját szolgáltatódtól. A kezdéshez adj hozzá egy szolgáltatót.</string>
+  <string name="welcome_loading_subtitle_slow">A könyvtárad frissítése folyamatban van. Amint elkészül, megnyílik.</string>
 </resources>

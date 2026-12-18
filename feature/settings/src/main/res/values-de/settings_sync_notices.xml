@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="settings_sync_notice_m3u_insecure_streams">
+    <item quantity="one">%1$d unsichere Stream-URL der Playlist wurde ignoriert.</item>
+    <item quantity="other">%1$d unsichere Stream-URLs der Playlist wurden ignoriert.</item>
+  </plurals>
+  <plurals name="settings_sync_notice_m3u_skipped_series_episodes">
+    <item quantity="one">Übersprungene Serienepisoden: %1$d. Fügen Sie dieses Konto als Xtream Codes hinzu, um Serien zu sehen.</item>
+    <item quantity="other">Übersprungene Serienepisoden: %1$d. Fügen Sie dieses Konto als Xtream Codes hinzu, um Serien zu sehen.</item>
+  </plurals>
+</resources>

@@ -58,25 +58,25 @@ class GetRecommendationsTest {
     }
 
     @Test
-    fun rethrows_non_io_upstream_failures() = runTest {
-        val expected = IllegalStateException("recommendations query failed")
-        val useCase = GetRecommendations(
+    fun degrades_on_non_io_exceptions_and_rethrows_errors() = runTest {
+        fun useCase(failure: Throwable) = GetRecommendations(
             movieRepository = FakeMovieRepository(
                 recommendations = emptyList(),
                 topRated = emptyList(),
-                recommendationsFlow = flow { throw expected }
+                recommendationsFlow = flow { throw failure }
             )
         )
 
+        assertThat(useCase(IllegalStateException("recommendations query failed")).invoke(providerId = 7L, limit = 2).first())
+            .isEqualTo(RecommendationsResult.Degraded)
+
         val thrown = try {
-            useCase(providerId = 7L, limit = 2).first()
+            useCase(OutOfMemoryError("oom")).invoke(providerId = 7L, limit = 2).first()
             null
-        } catch (error: IllegalStateException) {
+        } catch (error: OutOfMemoryError) {
             error
         }
-
         assertThat(thrown).isNotNull()
-        assertThat(thrown?.message).isEqualTo(expected.message)
     }
 
     @Test

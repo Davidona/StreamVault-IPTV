@@ -19,6 +19,7 @@ import com.streamvault.core.navigation.AppDestination
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
 import com.streamvault.core.ui.interaction.TvButton
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.feature.stremio.R
 import com.streamvault.feature.stremio.api.StremioScaffoldContent
 import com.streamvault.domain.model.stremio.StremioPlaybackHistory
@@ -37,6 +38,20 @@ internal fun StremioBrowseScreen(
 ) {
     val addonsState = addonsViewModel.state.collectAsStateWithLifecycle().value
     var showContinueWatchingDialog by rememberSaveable { mutableStateOf(false) }
+    if (showContinueWatchingDialog && currentAppLayout().isPhone) {
+        // On a phone the list stays inside the shell, so the bottom bar and the content gutter remain.
+        scaffold(
+            AppDestination.Addons,
+            stringResource(R.string.stremio_continue_watching),
+            null,
+            true,
+            false,
+            false
+        ) {
+            StremioViewingContent(onBack = { showContinueWatchingDialog = false }, onOpen = { addonId, history -> onOpenHistory(history, addonId) }, onDetails = onOpenItem)
+        }
+        return
+    }
     if (showContinueWatchingDialog) {
         StremioViewingContent(onBack = { showContinueWatchingDialog = false }, onOpen = { addonId, history -> onOpenHistory(history, addonId) }, onDetails = onOpenItem)
         return

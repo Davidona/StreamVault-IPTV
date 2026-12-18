@@ -53,7 +53,7 @@ fun StremioMetaDetail.toPreview() = StremioMetaPreview(
 data class StremioMetaLink(val name: String, val category: String, val url: String)
 
 fun StremioMetaDetail.nextVideoAfter(exactVideoId: String, now: java.time.Instant = java.time.Instant.now()): StremioVideo? {
-    if (type != StremioMediaType.SERIES || isLive || hasScheduledVideos) return null
+    if (type != StremioMediaType.SERIES || isLive) return null
     val ordered = videos.distinctBy { it.id }.sortedWith(compareBy(
         { it.season ?: Int.MAX_VALUE }, { it.episode ?: Int.MAX_VALUE }
     ))

@@ -29,6 +29,10 @@ class ProviderSyncWorkScheduler @Inject constructor(
         StalkerIndexWorker.cancel(applicationContext, providerId)
     }
 
+    fun cancelXtreamIndex(providerId: Long) {
+        XtreamIndexWorker.cancel(applicationContext, providerId)
+    }
+
     fun scheduleBackgroundEpg(providerId: Long, force: Boolean = false) {
         BackgroundEpgSyncWorker.enqueue(applicationContext, providerId, force = force,
             initialDelaySeconds = if (force) 0L else 30L)

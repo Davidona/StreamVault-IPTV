@@ -39,6 +39,7 @@
     <string name="settings_page_live_filters_description">Επιλέξτε ποιες συντομεύσεις θα εμφανίζονται πάνω από τα κανάλια σας.</string>
     <string name="settings_page_timeshift">Ζωντανή αναπαραγωγή &amp; timeshift</string>
     <string name="settings_page_timeshift_description">Παύση ζωντανής τηλεόρασης, επιλέξτε μορφή ροής και διαχειριστείτε την εναλλαγή καναλιού.</string>
+    <string name="settings_page_clock">Ρολόι</string>
     <string name="settings_page_clock_description">Δείξτε ένα ρολόι ενώ παρακολουθείτε και επιλέξτε τη θέση και το στυλ του.</string>
     <string name="settings_page_multiview">Multiview</string>
     <string name="settings_page_multiview_description">Διάταξη οθόνης και όρια σύνδεσης παρόχου.</string>

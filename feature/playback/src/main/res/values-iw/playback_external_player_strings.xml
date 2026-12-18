@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_external_player_not_found_internal">לא נמצא נגן חיצוני. מנגן בנגן הפנימי.</string>
+    <string name="player_external_player_failed_internal">לא ניתן היה לפתוח את הנגן החיצוני. מנגן בנגן הפנימי.</string>
+    <string name="player_external_player_not_found">לא נמצא נגן חיצוני.</string>
+    <string name="player_external_player_failed">לא ניתן היה לפתוח את הנגן החיצוני.</string>
+</resources>

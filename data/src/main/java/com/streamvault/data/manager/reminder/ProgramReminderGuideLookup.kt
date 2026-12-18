@@ -25,6 +25,11 @@ interface ProgramReminderGuideLookup {
  * or provider mappings whose XMLTV id equals the reminder channel id), then provider-native
  * programmes for the same id. [EpgRepository] is lazy because the EPG refresh path calls back
  * into the reminder manager.
+ *
+ * Channels with a per-channel guide offset (M3U `tvg-shift`, e.g. "Eurosport +1") share their XMLTV id
+ * with the unshifted channel and reminders are keyed by that id alone, so a reminder cannot tell the
+ * two apart. The resolved lookup returns each channel's own shifted copy; matching stays by start time
+ * and title, which selects the copy the reminder was set from. Intentionally not redesigned here.
  */
 class EpgProgramReminderGuideLookup @Inject constructor(
     private val epgRepository: Lazy<EpgRepository>,

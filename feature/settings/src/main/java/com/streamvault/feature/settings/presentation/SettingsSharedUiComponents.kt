@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.ui.Alignment
+import com.streamvault.core.ui.layout.currentAppLayout
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -47,11 +50,15 @@ import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.feature.settings.R
+import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.FocusSpec
+import com.streamvault.core.ui.design.contentOnColor
+import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.theme.OnBackground
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.theme.SurfaceElevated
 import com.streamvault.core.ui.theme.SurfaceHighlight
@@ -73,7 +80,7 @@ fun SettingsOverviewStat(
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
-            color = OnSurfaceDim
+            color = TextSecondary
         )
         Text(
             text = value,
@@ -84,45 +91,93 @@ fun SettingsOverviewStat(
     }
 }
 
+enum class SettingsChipTone {
+    /** Legacy accent-tinted chip with a resting hairline; screens move off it one at a time (rule 19). */
+    Tinted,
+    Primary,
+    Secondary
+}
+
 @Composable
 fun CompactSettingsActionChip(
     label: String,
     accent: Color,
     enabled: Boolean = true,
+    tone: SettingsChipTone = SettingsChipTone.Tinted,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    TvClickableSurface(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = modifier,
-        shape = ClickableSurfaceDefaults.shape(SettingsDetailShapes.Control),
-        colors = ClickableSurfaceDefaults.colors(
+    val colors = when (tone) {
+        SettingsChipTone.Primary -> ClickableSurfaceDefaults.colors(
+            containerColor = BrowseColors.Brand,
+            contentColor = BrowseColors.OnPrimary,
+            focusedContainerColor = BrowseColors.BrandStrong,
+            focusedContentColor = contentOnColor(BrowseColors.BrandStrong),
+            disabledContainerColor = BrowseColors.ControlContainer,
+            disabledContentColor = BrowseColors.TextDisabled
+        )
+        SettingsChipTone.Secondary -> ClickableSurfaceDefaults.colors(
+            containerColor = BrowseColors.SurfaceAccent,
+            contentColor = BrowseColors.TextPrimary,
+            focusedContainerColor = BrowseColors.SurfaceAccent,
+            focusedContentColor = BrowseColors.TextPrimary,
+            disabledContainerColor = BrowseColors.ControlContainer,
+            disabledContentColor = BrowseColors.TextDisabled
+        )
+        SettingsChipTone.Tinted -> ClickableSurfaceDefaults.colors(
             containerColor = accent.copy(alpha = if (enabled) 0.14f else 0.08f),
             contentColor = accent.copy(alpha = if (enabled) 1f else 0.42f),
             focusedContainerColor = accent.copy(alpha = if (enabled) 0.28f else 0.08f),
             focusedContentColor = accent.copy(alpha = if (enabled) 1f else 0.42f),
             disabledContainerColor = accent.copy(alpha = 0.08f),
             disabledContentColor = accent.copy(alpha = 0.42f)
-        ),
-        border = ClickableSurfaceDefaults.border(
-            border = Border(
-                border = BorderStroke(1.dp, com.streamvault.core.ui.design.AppColors.Divider),
-                shape = SettingsDetailShapes.Control
-            ),
-            focusedBorder = Border(
-                border = BorderStroke(FocusSpec.BorderWidth, com.streamvault.core.ui.theme.FocusBorder),
-                shape = SettingsDetailShapes.Control
-            )
-        ),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
-    ) {
-        Text(
-            text = label,
-            color = accent.copy(alpha = if (enabled) 1f else 0.42f),
-            style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
         )
+    }
+    val labelColor = when (tone) {
+        SettingsChipTone.Tinted -> accent.copy(alpha = if (enabled) 1f else 0.42f)
+        else -> Color.Unspecified
+    }
+    val phone = currentAppLayout().isPhone
+    TvClickableSurface(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = if (phone) modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp) else modifier,
+        shape = ClickableSurfaceDefaults.shape(SettingsDetailShapes.Control),
+        colors = colors,
+        border = if (tone == SettingsChipTone.Tinted) {
+            ClickableSurfaceDefaults.border(
+                border = Border(
+                    border = BorderStroke(1.dp, com.streamvault.core.ui.design.AppColors.Divider),
+                    shape = SettingsDetailShapes.Control
+                ),
+                focusedBorder = Border(
+                    border = BorderStroke(FocusSpec.BorderWidth, com.streamvault.core.ui.theme.FocusBorder),
+                    shape = SettingsDetailShapes.Control
+                )
+            )
+        } else {
+            selectableFocusBorder(SettingsDetailShapes.Control)
+        },
+        scale = ClickableSurfaceDefaults.scale(
+            focusedScale = if (tone == SettingsChipTone.Tinted) 1f else FocusSpec.FocusedScale
+        )
+    ) {
+        if (phone) {
+            // The surface does not hand its minimum size to its content, so the label is centred in a box that has it.
+            Box(
+                modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).padding(horizontal = 14.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(text = label, color = labelColor, style = MaterialTheme.typography.labelMedium)
+            }
+        } else {
+            Text(
+                text = label,
+                color = labelColor,
+                style = MaterialTheme.typography.labelMedium,
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+            )
+        }
     }
 }
 
@@ -204,7 +259,7 @@ fun EpgSourceTextField(
         if (!isTelevisionDevice || !acceptsInput || !pendingInputActivation) {
             return@LaunchedEffect
         }
-        inputFocusRequester.requestFocus()
+        inputFocusRequester.requestFocusSafely()
         keyboardController?.show()
         requestBringIntoView(120)
         pendingInputActivation = false
@@ -239,11 +294,10 @@ fun EpgSourceTextField(
             containerColor = settingsColors.searchSurface,
             focusedContainerColor = settingsColors.searchFocusedSurface,
         ),
+        // Inputs are told apart at rest by the filled surfaceElevated container, not an outline;
+        // the focus ring is the only stroke (AGENTS.md rule 14).
         border = ClickableSurfaceDefaults.border(
-            border = Border(
-                BorderStroke(1.dp, settingsColors.divider),
-                shape = SettingsDetailShapes.Control,
-            ),
+            border = Border.None,
             focusedBorder = Border(
                 BorderStroke(SettingsDesignTokens.focusStroke, settingsColors.focusOutline),
                 shape = SettingsDetailShapes.Control,
@@ -257,7 +311,16 @@ fun EpgSourceTextField(
             .bringIntoViewRequester(bringIntoViewRequester)
             .onFocusChanged { hasContainerFocus = it.isFocused }
     ) {
-        Box(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+        val phoneField = currentAppLayout().isPhone
+        Box(
+            // Phone: the text sits in the middle of the 56dp field. The television keeps its layout.
+            modifier = if (phoneField) {
+                Modifier.heightIn(min = 56.dp).padding(horizontal = 12.dp, vertical = 10.dp)
+            } else {
+                Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
+            },
+            contentAlignment = if (phoneField) Alignment.CenterStart else Alignment.TopStart
+        ) {
             if (value.isEmpty()) {
                 Text(placeholder, style = MaterialTheme.typography.bodyMedium, color = settingsColors.searchPlaceholder)
             }

@@ -24,7 +24,9 @@ data class StreamInfo(
     /** Provider/channel identity used to join a live recording to the active playback request. */
     val livePlaybackIdentity: LivePlaybackIdentity? = null,
     /** When set, request headers are attached only to requests matching this HTTP origin. */
-    val requestHeadersOrigin: String? = null
+    val requestHeadersOrigin: String? = null,
+    /** Subtitle files the provider serves next to the stream, loaded with the stream's request headers. */
+    val sidecarSubtitles: List<SidecarSubtitle> = emptyList()
 ) {
     init {
         require(url.isNotBlank()) { "StreamInfo url must not be blank" }
@@ -33,12 +35,22 @@ data class StreamInfo(
     }
 }
 
+/** A subtitle file that lives beside the video instead of inside its container. */
+data class SidecarSubtitle(
+    val url: String,
+    val mimeType: String,
+    val language: String? = null,
+    val label: String? = null
+)
+
 /** The semantic playback category, independent of the resolved stream's URL or container. */
 enum class PlaybackContentKind {
     UNKNOWN,
     LIVE,
     ON_DEMAND,
-    CATCH_UP
+    CATCH_UP,
+    /** A local/loopback timeshift snapshot of a live channel: finite and seekable, with no provider connection. */
+    TIMESHIFT_LOCAL
 }
 
 enum class PlaybackTransportMode {

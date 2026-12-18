@@ -24,4 +24,19 @@
     <string name="player_conn_sched_keep">Continua a guardare %1$s</string>
     <string name="player_conn_sched_countdown">Cambio tra %1$d s</string>
     <string name="player_conn_other_channel">un altro canale</string>
+    <string name="player_auto_revert_blocked_recording">Impossibile tornare al canale precedente perché una registrazione sta usando la tua connessione.</string>
+    <string name="player_stream_resolution_failed">Impossibile ottenere uno stream riproducibile per questo elemento. Riprova.</string>
+    <string name="player_portal_playback_path_unsupported">Questo portale richiede un percorso di riproduzione diverso dal comando predefinito.</string>
+    <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
+    <string name="player_episode_code_format">S%1$dE%2$d</string>
+    <string name="player_phone_brightness_percent">Luminosità %1$d%%</string>
+    <string name="player_phone_volume_percent">Volume %1$d%%</string>
+    <string name="player_phone_unlock">Sblocca i controlli</string>
+    <string name="player_phone_next_channel">Canale successivo</string>
+    <string name="player_phone_previous_channel">Canale precedente</string>
+    <string name="player_phone_back">Indietro</string>
+    <string name="player_phone_lock">Blocca i controlli</string>
+    <string name="player_phone_rotate">Ruota schermo</string>
+    <string name="player_phone_fullscreen">Schermo intero</string>
+    <string name="player_phone_channels">Canali</string>
 </resources>

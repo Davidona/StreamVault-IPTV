@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_dns_title">DNS Aman</string>
+    <string name="private_dns_description">Gunakan server DNS terenkripsi hanya untuk StreamVault</string>
+    <string name="private_dns_help">StreamVault menggunakan DNS perangkat Anda secara default, termasuk setelan DNS Pribadi Android. Pilih server DNS aman di bawah untuk digunakan hanya di StreamVault, misalnya di TV yang menyembunyikan DNS Pribadi.</string>
+    <string name="private_dns_device_status">DNS Pribadi perangkat</string>
+    <string name="private_dns_device_off">Mati</string>
+    <string name="private_dns_device_automatic">Otomatis</string>
+    <string name="private_dns_device_unknown">Tidak dilaporkan oleh perangkat ini</string>
+    <string name="private_dns_option_device">DNS perangkat (default)</string>
+    <string name="private_dns_option_device_summary">Menggunakan DNS yang disetel di perangkat Anda</string>
+    <string name="private_dns_option_preset_summary">Dienkripsi dengan DNS over HTTPS</string>
+    <string name="private_dns_option_custom_doh">DNS over HTTPS kustom</string>
+    <string name="private_dns_option_custom_dot">DNS over TLS kustom</string>
+    <string name="private_dns_not_set">Belum disetel</string>
+    <string name="private_dns_selected_value">Dipilih · %1$s</string>
+    <string name="private_dns_strict">Blokir koneksi jika DNS aman gagal</string>
+    <string name="private_dns_strict_summary">Jika nonaktif, StreamVault menggunakan DNS perangkat Anda selama server DNS aman tidak dapat dijangkau.</string>
+    <string name="private_dns_strict_unavailable">Pilih server DNS aman terlebih dahulu.</string>
+    <string name="private_dns_test">Uji server DNS</string>
+    <string name="private_dns_test_idle">Memeriksa apakah server DNS yang dipilih merespons</string>
+    <string name="private_dns_test_running">Menguji…</string>
+    <string name="private_dns_test_working">Berfungsi · %1$d md</string>
+    <string name="private_dns_test_unreachable">Tidak dapat menjangkau server DNS</string>
+    <string name="private_dns_test_invalid">Alamat server tidak valid</string>
+    <string name="private_dns_save_failed">Tidak dapat menyimpan setelan DNS. Coba lagi.</string>
+    <string name="private_dns_doh_dialog_subtitle">Masukkan alamat https:// lengkap server DNS, misalnya https://dns.nextdns.io/abc123</string>
+    <string name="private_dns_dot_dialog_subtitle">Masukkan nama host server DNS, sama seperti di setelan DNS Pribadi Android, misalnya dns.adguard-dns.com</string>
+    <string name="private_dns_address_label">Alamat server</string>
+    <string name="private_dns_use_device_hostname">Gunakan server perangkat: %1$s</string>
+    <string name="private_dns_invalid_doh">Masukkan alamat yang diawali https://</string>
+    <string name="private_dns_invalid_dot">Masukkan nama host seperti dns.example.com</string>
+</resources>

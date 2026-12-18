@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">پخش شروع نشد. جریان دیگری را امتحان کنید.</string>
     <string name="player_track_closed_captions">زیرنویس‌های بسته</string>
     <string name="player_track_closed_captions_numbered">زیرنویس‌های بسته %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (خارجی)</string>
     <string name="player_error_timeout">مهلت اتصال به پایان رسید.</string>
     <string name="player_error_server_not_found">سرور پیدا نشد. اتصال شبکه خود را بررسی کنید.</string>
     <string name="player_error_connect_failed">اتصال به سرور برقرار نشد.</string>
@@ -29,6 +30,8 @@
     <string name="player_error_drm_provisioning_failed">تأمین DRM ناموفق بود.</string>
     <string name="player_error_drm_generic">خطای DRM. ممکن است این محتوا به مجوز نیاز داشته باشد.</string>
     <string name="player_error_no_audio_decoder">رمزگشای صوتی سازگاری برای این جریان (%1$s) وجود ندارد. کدک صوتی در این دستگاه پشتیبانی نمی‌شود.</string>
+    <string name="player_error_drm_keys_missing">کلیدهای DRM وجود ندارند. این پخش رمزگذاری شده است و در این دستگاه قابل رمزگشایی نیست.</string>
+    <string name="player_error_no_video_decoder">رمزگشای ویدیوی سازگاری برای این پخش وجود ندارد (%1$s). کدک ویدیو در این دستگاه پشتیبانی نمی‌شود.</string>
     <string name="player_error_video_stalled">پخش ویدیو متوقف شد. جریان دیگری را امتحان کنید.</string>
     <string name="player_error_video_stalled_deferred">پخش ویدیو متوقف شد. برای جلوگیری از باز شدن اتصال دیگری به ارائه‌دهنده، بازیابی خودکار انجام نشد.</string>
     <string name="player_error_video_stalled_device">پخش ویدیو در این دستگاه متوقف شد. جریان دیگری را امتحان کنید یا عیب‌یابی را باز کنید.</string>

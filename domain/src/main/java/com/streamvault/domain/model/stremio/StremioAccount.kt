@@ -21,7 +21,8 @@ interface StremioAccount {
     fun start()
     suspend fun load()
     suspend fun beginLink()
-    suspend fun pollLink()
+    /** Polls the pending link once. Returns false when the attempt failed (the error is in [state]). */
+    suspend fun pollLink(): Boolean
     suspend fun cancelLink()
     suspend fun disconnect()
     suspend fun sync(): Boolean

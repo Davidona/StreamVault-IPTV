@@ -154,6 +154,6 @@ typealias LiveEpgContent = @Composable (
     initialAnchorTime: Long?,
     initialFavoritesOnly: Boolean,
     onChannelPlaybackRequested: (LiveChannelPlaybackRequest) -> Unit,
-    onArchivePlaybackRequested: (LiveArchivePlaybackRequest) -> Unit,
+    onArchivePlaybackRequested: (LiveArchivePlaybackRequest) -> Boolean,
     onNavigate: (String) -> Unit,
 ) -> Unit

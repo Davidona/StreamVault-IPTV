@@ -5,6 +5,7 @@ import com.streamvault.domain.model.StaticClearKey
 import com.streamvault.domain.model.StaticClearKeyLicense
 import com.streamvault.domain.model.StreamType
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -25,6 +26,7 @@ private const val MAX_HEADER_NAME_LENGTH = 128
 private const val MAX_HEADER_VALUE_LENGTH = 4_096
 private const val MAX_METADATA_LENGTH = 32_768
 private const val MAX_STATIC_KEYS = 16
+private const val EXT_HTTP_TAG = "#EXTHTTP:"
 
 data class M3uPlaybackMetadata(
     val version: Int = METADATA_VERSION,
@@ -42,10 +44,23 @@ data class M3uPlaybackMetadata(
 )
 
 class M3uPlaybackMetadataBuilder {
+    /**
+     * One way of declaring DRM. Kodi has three: the old `license_type` + `license_key` pair, the
+     * one-line `drm_legacy` (Kodi 21) and the JSON `drm` (Kodi 22). A playlist meant for several
+     * Kodi versions may carry more than one; the newest form wins, whatever the line order.
+     */
+    private class DrmSource {
+        var scheme: DrmScheme? = null
+        var licenseKey: String? = null
+        var licenseUrlFromManifest: Boolean = false
+        val headers = linkedMapOf<String, String>()
+    }
+
     private var manifestType: StreamType? = null
-    private var drmScheme: DrmScheme? = null
-    private var licenseKey: String? = null
-    private var licenseUrlFromManifest: Boolean = false
+    private var mimeManifestType: StreamType? = null
+    private val kodiDrm = DrmSource()
+    private var legacyDrm: DrmSource? = null
+    private var jsonDrm: DrmSource? = null
     private val manifestHeaders = linkedMapOf<String, String>()
     private val streamHeaders = linkedMapOf<String, String>()
     private val commonHeaders = linkedMapOf<String, String>()
@@ -75,8 +90,29 @@ class M3uPlaybackMetadataBuilder {
                 when (key) {
                     "http-user-agent" -> userAgent = value.takeIf(String::isNotBlank)
                     "http-referrer", "http-referer" -> referer = value.takeIf(String::isNotBlank)
+                    "http-origin" -> applyHeader("Origin", value)
                 }
             }
+
+            trimmed.startsWith(EXT_HTTP_TAG, ignoreCase = true) ->
+                applyExtHttpHeaders(trimmed.substring(EXT_HTTP_TAG.length))
+        }
+    }
+
+    /**
+     * `#EXTHTTP:{"Cookie":"...","Referer":"...","User-Agent":"..."}` (Kodi/TiviMate style): a JSON
+     * object of request headers for the entry. Non-string values are ignored; a malformed object
+     * is skipped without affecting the entry.
+     */
+    private fun applyExtHttpHeaders(rawJson: String) {
+        val json = rawJson.trim()
+        if (json.isEmpty() || json.length > MAX_METADATA_LENGTH) return
+        val headers = runCatching { kotlinx.serialization.json.Json.parseToJsonElement(json).jsonObject }
+            .getOrNull() ?: return
+        headers.forEach { (name, value) ->
+            val primitive = value as? kotlinx.serialization.json.JsonPrimitive ?: return@forEach
+            if (!primitive.isString) return@forEach
+            applyHeader(name, primitive.content)
         }
     }
 
@@ -110,6 +146,12 @@ class M3uPlaybackMetadataBuilder {
     }
 
     fun build(): M3uPlaybackMetadata? {
+        val manifestType = manifestType ?: mimeManifestType
+        val drm = jsonDrm ?: legacyDrm ?: kodiDrm
+        val drmScheme = drm.scheme
+        val licenseKey = drm.licenseKey
+        val licenseUrlFromManifest = drm.licenseUrlFromManifest
+        putHeaderMap("license", drm.headers)
         val remoteLicenseUrl = licenseKey
             ?.takeIf { it.startsWith("http://", ignoreCase = true) || it.startsWith("https://", ignoreCase = true) }
             ?.takeIf { it.length <= MAX_METADATA_LENGTH }
@@ -142,9 +184,13 @@ class M3uPlaybackMetadataBuilder {
         val normalizedKey = key.lowercase(Locale.ROOT)
         when (normalizedKey) {
             "inputstream.adaptive.manifest_type" -> manifestType = parseManifestType(value)
-            "inputstream.adaptive.license_type" -> drmScheme = parseDrmScheme(value)
+            // Kodi's list-item MIME type; replaces manifest_type (deprecated in Kodi 21, removed in
+            // 22). An explicit manifest_type still wins, whatever the line order.
+            "mimetype" -> mimeManifestType = parseMimeManifestType(value)
+            "inputstream.adaptive.license_type" -> kodiDrm.scheme = parseDrmScheme(value)
             "inputstream.adaptive.license_key" -> applyLicenseKey(value)
             "inputstream.adaptive.drm_legacy" -> applyLegacyDrm(value)
+            "inputstream.adaptive.drm" -> applyJsonDrm(value)
             "inputstream.adaptive.manifest_headers" -> parseHeaders(value)?.let { putHeaderMap("manifest", it) }
             "inputstream.adaptive.stream_headers" -> parseHeaders(value)?.let { putHeaderMap("stream", it) }
             "inputstream.adaptive.common_headers" -> parseHeaders(value)?.let { putHeaderMap("common", it) }
@@ -152,28 +198,73 @@ class M3uPlaybackMetadataBuilder {
         }
     }
 
+    /**
+     * Kodi 21 `drm_legacy`: `keysystem[|license URL, ClearKey kid:key pairs or data: URI[|headers]]`.
+     * Only the key system is required; without a license the manifest supplies it. Header values
+     * are URL-encoded by the playlist author, so `+` means a space.
+     */
     private fun applyLegacyDrm(raw: String) {
-        val separator = raw.indexOf('|')
-        if (separator <= 0) return
-        val scheme = parseDrmScheme(raw.substring(0, separator)) ?: return
-        drmScheme = scheme
+        val fields = raw.split('|', limit = 3)
+        val scheme = parseDrmScheme(fields[0]) ?: return
+        val source = DrmSource()
+        source.scheme = scheme
+        source.licenseKey = fields.getOrNull(1)?.trim()?.takeIf(String::isNotBlank)
+        source.licenseUrlFromManifest = source.licenseKey == null
+        fields.getOrNull(2)
+            ?.let { parseHeaders(it, plusIsSpace = true) }
+            ?.let(source.headers::putAll)
+        legacyDrm = source
+    }
 
-        val licenseConfiguration = raw.substring(separator + 1).trim()
-        val normalizedConfiguration = if (scheme == DrmScheme.CLEARKEY) {
-            decodeClearKeyDataUri(licenseConfiguration) ?: licenseConfiguration
-        } else {
-            licenseConfiguration
+    /**
+     * Kodi 22 `drm`: a JSON object keyed by key system, for example
+     * `{"com.widevine.alpha":{"license":{"server_url":"https://...","req_headers":"A=b&C=d"}}}` or
+     * `{"org.w3.clearkey":{"license":{"keyids":{"<kid hex>":"<key hex>"}}}}`. With several supported
+     * key systems the lowest `priority` wins, then the first listed. Key systems the player can't
+     * use (`none`, WisePlay) and options it has no equivalent for (certificates, request wrappers)
+     * are ignored.
+     */
+    private fun applyJsonDrm(raw: String) {
+        if (raw.length > MAX_METADATA_LENGTH) return
+        val root = runCatching { kotlinx.serialization.json.Json.parseToJsonElement(raw).jsonObject }
+            .getOrNull() ?: return
+        var chosen: Pair<DrmScheme, JsonObject>? = null
+        var chosenPriority = Int.MAX_VALUE
+        for ((keySystem, value) in root) {
+            val scheme = parseDrmScheme(keySystem) ?: continue
+            val config = value as? JsonObject ?: continue
+            val priority = (config["priority"] as? JsonPrimitive)?.intOrNull?.takeIf { it > 0 } ?: Int.MAX_VALUE
+            if (chosen == null || priority < chosenPriority) {
+                chosen = scheme to config
+                chosenPriority = priority
+            }
         }
-        applyLicenseKey(normalizedConfiguration)
+        val (scheme, config) = chosen ?: return
+        val license = config["license"] as? JsonObject
+        val keyPairs = (license?.get("keyids") as? JsonObject)
+            ?.mapNotNull { (kid, key) -> (key as? JsonPrimitive)?.takeIf { it.isString }?.let { "$kid:${it.content}" } }
+            .orEmpty()
+        val serverUrl = license?.jsonString("server_url")
+        val source = DrmSource()
+        source.scheme = scheme
+        source.licenseKey = when {
+            scheme == DrmScheme.CLEARKEY && keyPairs.isNotEmpty() -> keyPairs.joinToString(",")
+            else -> serverUrl
+        }
+        source.licenseUrlFromManifest = source.licenseKey == null
+        license?.jsonString("req_headers")
+            ?.let { parseHeaders(it, plusIsSpace = true) }
+            ?.let(source.headers::putAll)
+        jsonDrm = source
     }
 
     private fun applyLicenseKey(raw: String) {
         val parts = raw.split('|', limit = 3)
-        licenseKey = parts.firstOrNull()?.trim()?.takeIf(String::isNotBlank)
-        licenseUrlFromManifest = licenseKey == null
+        kodiDrm.licenseKey = parts.firstOrNull()?.trim()?.takeIf(String::isNotBlank)
+        kodiDrm.licenseUrlFromManifest = kodiDrm.licenseKey == null
         parts.getOrNull(1)
             ?.let(::parseHeaders)
-            ?.let { putHeaderMap("license", it) }
+            ?.let(kodiDrm.headers::putAll)
     }
 
     private fun putHeader(target: String, rawName: String, rawValue: String) {
@@ -197,22 +288,27 @@ class M3uPlaybackMetadataBuilder {
         map[name] = value
     }
 
-    private fun parseHeaders(raw: String): Map<String, String>? {
+    /**
+     * `name=value&name=value`. The old Kodi properties take raw values (Kodi encodes them), so a
+     * literal `+` is kept for base64 tokens; `drm_legacy` and `drm` take URL-encoded values, where
+     * `+` is a space ([plusIsSpace]).
+     */
+    private fun parseHeaders(raw: String, plusIsSpace: Boolean = false): Map<String, String>? {
         if (raw.length > MAX_METADATA_LENGTH) return null
         val result = linkedMapOf<String, String>()
         raw.split('&').forEach { part ->
             val separator = part.indexOf('=')
             if (separator <= 0) return@forEach
-            val name = decode(part.substring(0, separator))
-            val value = decode(part.substring(separator + 1))
+            val name = decode(part.substring(0, separator), plusIsSpace)
+            val value = decode(part.substring(separator + 1), plusIsSpace)
             if (name.isNotBlank() && value.isNotBlank()) result[name] = value
         }
         return result
     }
 
-    private fun decode(value: String): String = runCatching {
-        // Keep a literal '+' (e.g. base64 tokens); only %XX escapes are decoded.
-        URLDecoder.decode(value.replace("+", "%2B"), StandardCharsets.UTF_8.name())
+    private fun decode(value: String, plusIsSpace: Boolean): String = runCatching {
+        val escaped = if (plusIsSpace) value else value.replace("+", "%2B")
+        URLDecoder.decode(escaped, StandardCharsets.UTF_8.name())
     }.getOrDefault(value)
 }
 
@@ -309,12 +405,30 @@ private fun Map<String, String>.toJsonObject(): JsonObject = buildJsonObject {
 private fun JsonObject.stringValue(name: String): String =
     this[name]?.jsonPrimitive?.contentOrNull.orEmpty()
 
+/** A non-blank JSON string field, or null when absent, blank or not a string. */
+private fun JsonObject.jsonString(name: String): String? =
+    (this[name] as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()?.takeIf(String::isNotBlank)
+
+// The enum names ("smooth_streaming", "mpeg_ts") are what M3uPlaybackMetadataCodec stores, so they
+// must parse back for the persisted metadata to survive a round trip.
 private fun parseManifestType(raw: String): StreamType? = when (raw.trim().lowercase(Locale.ROOT)) {
     "mpd", "dash" -> StreamType.DASH
     "m3u8", "hls" -> StreamType.HLS
-    "ism", "isml", "smoothstreaming" -> StreamType.SMOOTH_STREAMING
+    "ism", "isml", "smoothstreaming", "smooth_streaming" -> StreamType.SMOOTH_STREAMING
+    "mpeg_ts" -> StreamType.MPEG_TS
     else -> null
 }
+
+/** Stream types a Kodi `#KODIPROP:mimetype=` can declare; other MIME types leave detection alone. */
+private fun parseMimeManifestType(raw: String): StreamType? =
+    when (raw.substringBefore(';').trim().lowercase(Locale.ROOT)) {
+        "application/dash+xml" -> StreamType.DASH
+        "application/x-mpegurl", "application/vnd.apple.mpegurl",
+        "audio/mpegurl", "audio/x-mpegurl" -> StreamType.HLS
+        "application/vnd.ms-sstr+xml" -> StreamType.SMOOTH_STREAMING
+        "video/mp2t" -> StreamType.MPEG_TS
+        else -> null
+    }
 
 private fun parseDrmScheme(raw: String): DrmScheme? = when (raw.trim().lowercase(Locale.ROOT)) {
     "widevine", "com.widevine.alpha" -> DrmScheme.WIDEVINE

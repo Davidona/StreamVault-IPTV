@@ -160,4 +160,6 @@
     <string name="stremio_service_save">Zapisz</string>
     <string name="stremio_parental_pin_not_set">Nie ustawiono rodzicielskiego kodu PIN. Utwórz go w Ustawienia &gt; Prywatność, aby otworzyć chronione treści.</string>
     <string name="stremio_parental_pin_locked_out">Zbyt wiele błędnych kodów PIN. Spróbuj ponownie za %1$d min.</string>
+    <string name="stremio_more_actions">Więcej działań</string>
+    <string name="stremio_open_link">Otwórz w przeglądarce</string>
 </resources>

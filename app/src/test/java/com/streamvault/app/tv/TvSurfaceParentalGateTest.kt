@@ -11,6 +11,8 @@ import com.streamvault.domain.repository.CategoryRepository
 import com.streamvault.domain.repository.MovieRepository
 import com.streamvault.domain.repository.SeriesRepository
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.mockito.kotlin.any
@@ -22,7 +24,8 @@ class TvSurfaceParentalGateTest {
     private val categories: CategoryRepository = mock()
     private val movies: MovieRepository = mock()
     private val series: SeriesRepository = mock()
-    private val gate = TvSurfaceParentalGate(preferences, categories, movies, series)
+    private val channels: com.streamvault.domain.repository.ChannelRepository = mock()
+    private val gate = TvSurfaceParentalGate(preferences, categories, channels, movies, series)
 
     private fun givenProvider(
         level: Int,
@@ -33,6 +36,23 @@ class TvSurfaceParentalGateTest {
         whenever(preferences.getHiddenChannelIds(PROVIDER)).thenReturn(flowOf(hiddenChannels))
         whenever(preferences.getHiddenCategoryIds(any(), any())).thenReturn(flowOf(emptySet()))
         whenever(categories.getCategories(PROVIDER)).thenReturn(flowOf(categoryRows))
+    }
+
+    @Test
+    fun channelVisibilityReEmitsWhenASingleChannelLockChanges() = runTest {
+        givenProvider(level = 1)
+        val protectedIds = kotlinx.coroutines.flow.MutableStateFlow(emptySet<Long>())
+        whenever(channels.observeProtectedChannelIds(PROVIDER)).thenReturn(protectedIds)
+
+        val seen = mutableListOf<TvSurfaceParentalGate.ChannelVisibility>()
+        val job = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined).launch {
+            gate.channelVisibility(PROVIDER).toList(seen)
+        }
+        protectedIds.value = setOf(7L)
+        protectedIds.value = setOf(7L) // identical set: no extra emission
+        job.cancel()
+
+        assertThat(seen.map { it.protectedChannelIds }).containsExactly(emptySet<Long>(), setOf(7L)).inOrder()
     }
 
     @Test

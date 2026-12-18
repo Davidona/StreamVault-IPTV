@@ -57,6 +57,7 @@
     <string name="player_action_format">Formati</string>
     <string name="player_action_group">Grupi</string>
     <string name="player_action_guide">Guida</string>
+    <string name="player_action_add_to_playlist">Shto në listën e luajtjes</string>
     <string name="player_action_mute">Pa zë</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Luajtja</string>
@@ -173,6 +174,7 @@
     <string name="player_jump_to_live">Kalo në drejtpërdrejt</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Kanali i fundit</string>
+    <string name="player_no_last_channel">Ende nuk ka kanal të mëparshëm</string>
     <string name="player_last_group_hint">Kthehu te grupi i fundit i transmetimeve drejtpërdrejt që po shfletoje.</string>
     <string name="player_last_group_label">I fundit: %1$s</string>
     <string name="player_live_buffer_depth">Buferi %1$s</string>
@@ -399,4 +401,7 @@
     <string name="player_season_label">Sezoni %1$d</string>
     <string name="player_episode_label">Episodi %1$d</string>
     <string name="player_vod_ends_at">Përfundon në %1$s</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s u planifikua, por Android mund ta nisë me disa minuta vonesë. Lejo alarmet dhe kujtesat për kohë të saktë.</string>
+    <string name="player_allow_exact_alarms_action">Lejo kohën e saktë</string>
+    <string name="player_single_stream_invalid_headers">Titujt e kërkesës për këtë transmetim janë të pavlefshëm.</string>
 </resources>

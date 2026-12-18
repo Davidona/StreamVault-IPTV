@@ -10,5 +10,10 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+        <!-- Debug-only stall reproduction (docs/startup-database-lock-plan.md). DUMP: adb only. -->
+        <receiver
+            android:name=".benchmark.DebugDatabaseLockReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
     </application>
 </manifest>

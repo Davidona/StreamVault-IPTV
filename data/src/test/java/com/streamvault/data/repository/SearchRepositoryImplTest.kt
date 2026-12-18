@@ -55,9 +55,13 @@ class SearchRepositoryImplTest {
     )
 
     @Test
-    fun `empty unified FTS result does not trigger legacy LIKE fallback`() = runTest {
-        whenever(searchDao.searchAll(eq(PROVIDER_ID), any(), any(), any(), eq(LIMIT), eq(LIMIT)))
+    fun `empty unified FTS result falls back to the bounded section searches`() = runTest {
+        whenever(searchDao.searchAll(eq(PROVIDER_ID), any(), any(), any(), eq(LIMIT), eq(LIMIT), any()))
             .thenReturn(flowOf(emptyList()))
+        whenever(channelRepository.searchChannels(PROVIDER_ID, "missing"))
+            .thenReturn(flowOf(listOf(Channel(id = 7L, name = "Substring missing match"))))
+        whenever(movieRepository.searchMovies(PROVIDER_ID, "missing")).thenReturn(flowOf(emptyList()))
+        whenever(seriesRepository.searchSeries(PROVIDER_ID, "missing")).thenReturn(flowOf(emptyList()))
 
         val result = repository.searchContent(
             providerId = PROVIDER_ID,
@@ -68,17 +72,41 @@ class SearchRepositoryImplTest {
             maxResultsPerSection = LIMIT
         ).first()
 
-        assertThat(result.channels).isEmpty()
+        assertThat(result.channels.map { it.id }).containsExactly(7L)
         assertThat(result.movies).isEmpty()
         assertThat(result.series).isEmpty()
+        verify(channelRepository).searchChannels(PROVIDER_ID, "missing")
+    }
+
+    @Test
+    fun `a section whose short-query FTS cap was saturated falls back to the provider-filtered section search`() = runTest {
+        whenever(searchDao.searchAll(eq(PROVIDER_ID), any(), any(), any(), eq(LIMIT), eq(LIMIT), any()))
+            .thenReturn(flowOf(listOf(hit(contentType = "LIVE", contentId = 5L, title = "UK One", matchRank = 0))))
+        val cap = SearchDao.SHORT_QUERY_FTS_CANDIDATE_CAP
+        whenever(searchDao.countChannelFtsCandidates(any(), eq(cap))).thenReturn(10)
+        whenever(searchDao.countMovieFtsCandidates(any(), eq(cap))).thenReturn(cap)
+        whenever(searchDao.countSeriesFtsCandidates(any(), eq(cap))).thenReturn(0)
+        whenever(channelRepository.getChannelsByIds(listOf(5L))).thenReturn(flowOf(listOf(Channel(id = 5L, name = "UK One"))))
+        whenever(movieRepository.searchMovies(PROVIDER_ID, "uk")).thenReturn(flowOf(listOf(Movie(id = 9L, name = "UK Movie"))))
+
+        val result = repository.searchContent(
+            providerId = PROVIDER_ID,
+            query = "uk",
+            includeLive = true,
+            includeMovies = true,
+            includeSeries = true,
+            maxResultsPerSection = LIMIT
+        ).first()
+
+        assertThat(result.channels.map { it.id }).containsExactly(5L)
+        assertThat(result.movies.map { it.id }).containsExactly(9L)
         verify(channelRepository, never()).searchChannels(any(), any())
-        verify(movieRepository, never()).searchMovies(any(), any())
-        verify(seriesRepository, never()).searchSeries(any(), any())
+        verify(movieRepository).searchMovies(PROVIDER_ID, "uk")
     }
 
     @Test
     fun `unified FTS failure falls back to legacy section search`() = runTest {
-        whenever(searchDao.searchAll(eq(PROVIDER_ID), any(), any(), any(), eq(LIMIT), eq(LIMIT)))
+        whenever(searchDao.searchAll(eq(PROVIDER_ID), any(), any(), any(), eq(LIMIT), eq(LIMIT), any()))
             .thenReturn(flow { throw SQLiteException("fts unavailable") })
         whenever(channelRepository.searchChannels(PROVIDER_ID, "star"))
             .thenReturn(flowOf(listOf(Channel(id = 1L, name = "Star News"))))
@@ -103,7 +131,7 @@ class SearchRepositoryImplTest {
 
     @Test
     fun `unified FTS hits hydrate only matching ids and preserve ranking order`() = runTest {
-        whenever(searchDao.searchAll(eq(PROVIDER_ID), any(), any(), any(), eq(LIMIT), eq(LIMIT)))
+        whenever(searchDao.searchAll(eq(PROVIDER_ID), any(), any(), any(), eq(LIMIT), eq(LIMIT), any()))
             .thenReturn(
                 flowOf(
                     listOf(
@@ -140,8 +168,11 @@ class SearchRepositoryImplTest {
 
     @Test
     fun `unified search uses the case-insensitive DAO path for mixed-case navbar queries`() = runTest {
-        whenever(searchDao.searchAll(eq(PROVIDER_ID), any(), any(), any(), eq(LIMIT), eq(LIMIT)))
+        whenever(searchDao.searchAll(eq(PROVIDER_ID), any(), any(), any(), eq(LIMIT), eq(LIMIT), any()))
             .thenReturn(flowOf(emptyList()))
+        whenever(channelRepository.searchChannels(PROVIDER_ID, "NeWs")).thenReturn(flowOf(emptyList()))
+        whenever(movieRepository.searchMovies(PROVIDER_ID, "NeWs")).thenReturn(flowOf(emptyList()))
+        whenever(seriesRepository.searchSeries(PROVIDER_ID, "NeWs")).thenReturn(flowOf(emptyList()))
 
         repository.searchContent(
             providerId = PROVIDER_ID,
@@ -158,17 +189,15 @@ class SearchRepositoryImplTest {
             rawQuery = eq("NeWs"),
             prefixLike = eq("NeWs%"),
             limitPerSection = eq(LIMIT),
-            vodLimitPerSection = eq(LIMIT)
+            vodLimitPerSection = eq(LIMIT),
+            ftsCandidateCap = any()
         )
-        verify(channelRepository, never()).searchChannels(any(), any())
-        verify(movieRepository, never()).searchMovies(any(), any())
-        verify(seriesRepository, never()).searchSeries(any(), any())
     }
 
     @Test
     fun groupsRankedVodHitsBeforeTakingTheSectionLimit() = runTest {
         whenever(preferences.vodDuplicateHandlingMode).thenReturn(flowOf(VodDuplicateHandlingMode.GROUPED))
-        whenever(searchDao.searchMovies(eq(PROVIDER_ID), any(), any(), any(), eq(24))).thenReturn(flowOf(listOf(
+        whenever(searchDao.searchMovies(eq(PROVIDER_ID), any(), any(), any(), eq(24), any())).thenReturn(flowOf(listOf(
             hit("MOVIE", 1L, "AR-SUBS - Temple Grandin (2010)", 0),
             hit("MOVIE", 2L, "EN - Temple Grandin (2010)", 1),
             hit("MOVIE", 3L, "NF - Temple Grandin", 1),

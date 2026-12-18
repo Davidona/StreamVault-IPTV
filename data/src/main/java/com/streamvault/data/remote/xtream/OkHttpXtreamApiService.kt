@@ -63,6 +63,10 @@ class OkHttpXtreamApiService(
         const val RESPONSE_BUDGET_HEADROOM_BYTES = 1L * 1024L * 1024L
         const val MAX_FULL_LIVE_CATALOG_BYTES = 96L * 1024L * 1024L
         const val MAX_FULL_VOD_CATALOG_BYTES = 80L * 1024L * 1024L
+        // Streamed rows are handed off in batches, so the body size does not bound memory. Large
+        // panels (200k+ movies) exceed 80 MB; failing there forces hundreds of category requests.
+        const val MAX_STREAMED_FULL_VOD_CATALOG_BYTES = 256L * 1024L * 1024L
+        const val MAX_STREAMED_FULL_SERIES_CATALOG_BYTES = 256L * 1024L * 1024L
         const val MAX_FULL_SERIES_CATALOG_BYTES = 100L * 1024L * 1024L
         const val MAX_PARTIAL_CATALOG_BYTES = 40L * 1024L * 1024L
         const val MAX_EPG_BYTES = 12L * 1024L * 1024L
@@ -82,8 +86,14 @@ class OkHttpXtreamApiService(
         val queryKeys: Set<String>
     )
 
+    // Catalog bodies can reach hundreds of MB and URLs carry credentials; keep them out of the
+    // shared HTTP disk cache. Built once so the connection pool and dispatcher stay shared.
+    private val uncachedClient: OkHttpClient by lazy {
+        client.newBuilder().cache(null).build()
+    }
+
     private val heavyCatalogClient: OkHttpClient by lazy {
-        client.newBuilder()
+        uncachedClient.newBuilder()
             .readTimeout(NetworkTimeoutConfig.XTREAM_HEAVY_READ_TIMEOUT_SECONDS, SECONDS)
             .writeTimeout(NetworkTimeoutConfig.XTREAM_HEAVY_WRITE_TIMEOUT_SECONDS, SECONDS)
             .callTimeout(NetworkTimeoutConfig.XTREAM_HEAVY_CALL_TIMEOUT_SECONDS, SECONDS)
@@ -91,7 +101,7 @@ class OkHttpXtreamApiService(
     }
 
     private val segmentedCatalogClient: OkHttpClient by lazy {
-        client.newBuilder()
+        uncachedClient.newBuilder()
             .readTimeout(NetworkTimeoutConfig.XTREAM_SEGMENTED_READ_TIMEOUT_SECONDS, SECONDS)
             .writeTimeout(NetworkTimeoutConfig.XTREAM_SEGMENTED_WRITE_TIMEOUT_SECONDS, SECONDS)
             .callTimeout(NetworkTimeoutConfig.XTREAM_SEGMENTED_CALL_TIMEOUT_SECONDS, SECONDS)
@@ -106,22 +116,22 @@ class OkHttpXtreamApiService(
     override suspend fun getLiveCategories(
         endpoint: String,
         requestProfile: HttpRequestProfile
-    ): List<XtreamCategory> = get(endpoint, requestProfile = requestProfile)
+    ): List<XtreamCategory> = get(endpoint, requestProfile = requestProfile, emptyBody = "[]")
 
     override suspend fun getLiveStreams(
         endpoint: String,
         requestProfile: HttpRequestProfile
-    ): List<XtreamStream> = get(endpoint, RequestProfile.HEAVY_CATALOG, requestProfile)
+    ): List<XtreamStream> = get(endpoint, RequestProfile.HEAVY_CATALOG, requestProfile, emptyBody = "[]")
 
     override suspend fun getVodCategories(
         endpoint: String,
         requestProfile: HttpRequestProfile
-    ): List<XtreamCategory> = get(endpoint, requestProfile = requestProfile)
+    ): List<XtreamCategory> = get(endpoint, requestProfile = requestProfile, emptyBody = "[]")
 
     override suspend fun getVodStreams(
         endpoint: String,
         requestProfile: HttpRequestProfile
-    ): List<XtreamStream> = get(endpoint, RequestProfile.HEAVY_CATALOG, requestProfile)
+    ): List<XtreamStream> = get(endpoint, RequestProfile.HEAVY_CATALOG, requestProfile, emptyBody = "[]")
 
     override suspend fun streamVodStreams(
         endpoint: String,
@@ -171,12 +181,12 @@ class OkHttpXtreamApiService(
     override suspend fun getSeriesCategories(
         endpoint: String,
         requestProfile: HttpRequestProfile
-    ): List<XtreamCategory> = get(endpoint, requestProfile = requestProfile)
+    ): List<XtreamCategory> = get(endpoint, requestProfile = requestProfile, emptyBody = "[]")
 
     override suspend fun getSeriesList(
         endpoint: String,
         requestProfile: HttpRequestProfile
-    ): List<XtreamSeriesItem> = get(endpoint, RequestProfile.HEAVY_CATALOG, requestProfile)
+    ): List<XtreamSeriesItem> = get(endpoint, RequestProfile.HEAVY_CATALOG, requestProfile, emptyBody = "[]")
 
     override suspend fun streamSeriesList(
         endpoint: String,
@@ -199,17 +209,18 @@ class OkHttpXtreamApiService(
     override suspend fun getShortEpg(
         endpoint: String,
         requestProfile: HttpRequestProfile
-    ): XtreamEpgResponse = get(endpoint, requestProfile = requestProfile)
+    ): XtreamEpgResponse = get(endpoint, requestProfile = requestProfile, emptyBody = "{}")
 
     override suspend fun getFullEpg(
         endpoint: String,
         requestProfile: HttpRequestProfile
-    ): XtreamEpgResponse = get(endpoint, requestProfile = requestProfile)
+    ): XtreamEpgResponse = get(endpoint, requestProfile = requestProfile, emptyBody = "{}")
 
     private suspend inline fun <reified T> get(
         endpoint: String,
         profile: RequestProfile = RequestProfile.STANDARD,
-        requestProfile: HttpRequestProfile = HttpRequestProfile()
+        requestProfile: HttpRequestProfile = HttpRequestProfile(),
+        emptyBody: String? = null
     ): T = withContext(Dispatchers.IO) {
         val descriptor = describeEndpoint(endpoint)
         val effectiveProfile = requestProfileFor(descriptor, profile)
@@ -246,7 +257,8 @@ class OkHttpXtreamApiService(
                     body = body,
                     descriptor = descriptor,
                     contentType = response.header("Content-Type"),
-                    maxBytes = responseBudgetFor(descriptor)
+                    maxBytes = responseBudgetFor(descriptor),
+                    emptyBody = emptyBody
                 )
             }
         } catch (e: XtreamApiException) {
@@ -263,7 +275,7 @@ class OkHttpXtreamApiService(
     }
 
     private fun clientFor(profile: RequestProfile): OkHttpClient = when (profile) {
-        RequestProfile.STANDARD -> client
+        RequestProfile.STANDARD -> uncachedClient
         RequestProfile.SEGMENTED_CATALOG -> segmentedCatalogClient
         RequestProfile.HEAVY_CATALOG -> heavyCatalogClient
     }
@@ -322,6 +334,16 @@ class OkHttpXtreamApiService(
         }
     }
 
+    /** Budget for [streamArray]: rows are not retained, so full VOD/series streams may be larger. */
+    private fun streamedResponseBudgetFor(descriptor: EndpointDescriptor): Long? {
+        if (isSegmentedCatalogRequest(descriptor)) return responseBudgetFor(descriptor)
+        return when (descriptor.action?.lowercase().orEmpty()) {
+            "get_vod_streams" -> MAX_STREAMED_FULL_VOD_CATALOG_BYTES
+            "get_series" -> MAX_STREAMED_FULL_SERIES_CATALOG_BYTES
+            else -> responseBudgetFor(descriptor)
+        }
+    }
+
     private fun isSegmentedCatalogRequest(descriptor: EndpointDescriptor): Boolean {
         val queryKeys = descriptor.queryKeys
         return queryKeys.any { key ->
@@ -377,7 +399,7 @@ class OkHttpXtreamApiService(
                     body = body,
                     descriptor = descriptor,
                     contentType = response.header("Content-Type"),
-                    maxBytes = responseBudgetFor(descriptor),
+                    maxBytes = streamedResponseBudgetFor(descriptor),
                     deserializer = deserializer,
                     readItem = readItem,
                     onItem = if (timingEnabled) { item ->
@@ -393,6 +415,8 @@ class OkHttpXtreamApiService(
                 ).also { completed = true }
             }
         } catch (e: XtreamApiException) {
+            // A cancelled call closes the socket mid-read; never let that surface as a parsing failure.
+            currentCoroutineContext().ensureActive()
             throw e
         } catch (e: EOFException) {
             currentCoroutineContext().ensureActive()
@@ -454,7 +478,8 @@ class OkHttpXtreamApiService(
         body: ResponseBody,
         descriptor: EndpointDescriptor,
         contentType: String?,
-        maxBytes: Long?
+        maxBytes: Long?,
+        emptyBody: String? = null
     ): T {
         val effectiveMaxBytes = maxBytes?.plus(RESPONSE_BUDGET_HEADROOM_BYTES)
         val announcedLength = body.contentLength()
@@ -483,6 +508,10 @@ class OkHttpXtreamApiService(
                 throw XtreamParsingException("Empty response body from ${descriptor.hint}")
             }
             val preview = previewBytes.toString(charset)
+            if (emptyBody != null && isEmptyLiteralBody(preview)) {
+                // Older panels answer "no data" with a bare null/false for list and EPG endpoints.
+                return json.decodeFromString<T>(emptyBody)
+            }
             inspectResponseShape(
                 body = preview,
                 contentType = contentType,
@@ -543,6 +572,9 @@ class OkHttpXtreamApiService(
                 throw XtreamParsingException("Empty response body from ${descriptor.hint}")
             }
             val preview = previewBytes.toString(charset)
+            // Older panels answer an empty catalog with a bare null/false; the shape check below
+            // would reject it as non-JSON before the JSON null branch is reached.
+            if (isEmptyLiteralBody(preview)) return 0
             inspectResponseShape(
                 body = preview,
                 contentType = contentType,
@@ -570,6 +602,12 @@ class OkHttpXtreamApiService(
                         } catch (e: XtreamLiveRowTooLargeException) {
                             throw e
                         } catch (e: RuntimeException) {
+                            // Gson wraps socket IOExceptions in JsonIOException. Hand real transport
+                            // failures back to the outer IOException handler so they are classified
+                            // as retryable network errors (or cancellation) rather than parsing.
+                            val transportFailure = generateSequence<Throwable>(e) { it.cause }
+                                .firstOrNull { it is IOException && it !is EOFException && it !is MalformedJsonException }
+                            if (transportFailure != null) throw transportFailure
                             throw XtreamParsingException(
                                 "Malformed JSON from ${descriptor.hint}${sanitizedPreview(preview)?.let { " (preview=$it)" } ?: ""}",
                                 e
@@ -656,6 +694,11 @@ class OkHttpXtreamApiService(
                 )
             }
         }
+    }
+
+    private fun isEmptyLiteralBody(body: String): Boolean {
+        val trimmed = body.removePrefix("\uFEFF").trim()
+        return trimmed == "null" || trimmed == "false"
     }
 
     private fun inspectResponseShape(

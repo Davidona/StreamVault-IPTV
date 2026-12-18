@@ -107,7 +107,7 @@ fun buildGuideDefaultCategoryOptions(
                 id = ChannelRepository.ALL_CHANNELS_ID,
                 name = allChannelsName,
                 type = ContentType.LIVE,
-                count = physicalCategories.sumOf(Category::count)
+                count = physicalCategories.sumOf(Category::countForTotals)
             )
         )
         addAll(physicalCategories)

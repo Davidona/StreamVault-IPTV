@@ -2,6 +2,8 @@ package com.streamvault.data.remote.stalker
 
 import java.io.IOException
 import com.streamvault.domain.model.StalkerTransportChallenge
+import com.streamvault.domain.provider.ProviderSetupDetail
+import com.streamvault.domain.provider.ProviderSetupDetailCarrier
 
 sealed class StalkerApiError(
     message: String,
@@ -57,6 +59,20 @@ sealed class StalkerApiError(
      */
     class ClockSkew(message: String, reason: String? = null) :
         Authorization(message, portalReason = reason)
+
+    /**
+     * The portal rejected the device profile because it wants the full MAG device identity
+     * (serial number, device IDs, hardware hash) or a newer firmware. [invalidHash] is true
+     * when the portal says the supplied hash is wrong, which a MAC-derived retry cannot fix.
+     */
+    class DeviceIdentityRejected(
+        message: String,
+        reason: String? = null,
+        val invalidHash: Boolean = false
+    ) : Authorization(message, portalReason = reason), ProviderSetupDetailCarrier {
+        /** Setup surfaces the localized "stricter MAG emulation" guidance for this failure. */
+        override val detail: ProviderSetupDetail = ProviderSetupDetail.STALKER_STRICT_MAG
+    }
 
     class ModelRejected(message: String, override val portalReason: String? = null) :
         StalkerApiError(message, portalReason = portalReason)

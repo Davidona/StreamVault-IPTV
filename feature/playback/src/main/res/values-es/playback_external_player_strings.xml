@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_external_player_not_found_internal">No se encontró ningún reproductor externo. Reproduciendo en el reproductor interno.</string>
+    <string name="player_external_player_failed_internal">No se pudo abrir el reproductor externo. Reproduciendo en el reproductor interno.</string>
+    <string name="player_external_player_not_found">No se encontró ningún reproductor externo.</string>
+    <string name="player_external_player_failed">No se pudo abrir el reproductor externo.</string>
+</resources>

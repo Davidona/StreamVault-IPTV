@@ -1,52 +1,56 @@
 package com.streamvault.feature.live.presentation.epg
 
-import com.streamvault.core.ui.design.BrowseShapes
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.Border
-import androidx.tv.material3.ClickableSurfaceDefaults
+import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
-import com.streamvault.core.ui.interaction.TvClickableSurface
-import com.streamvault.core.ui.design.browse.FocusBorder
-import com.streamvault.core.ui.design.browse.OnSurface
-import com.streamvault.core.ui.design.browse.Primary
-import com.streamvault.core.ui.design.browse.SurfaceElevated
-import com.streamvault.core.ui.design.browse.SurfaceHighlight
+import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.core.ui.interaction.TvSecondaryButton
+import com.streamvault.core.ui.interaction.TvTertiaryButton
 
+/**
+ * Guide action chip. Secondary by default (filled `surfaceElevated`, no stroke at rest); [tertiary]
+ * renders text only for dismissive actions such as Cancel. A selected chip adds a check icon so the
+ * state never relies on colour alone.
+ */
 @Composable
 fun LiveGuideShortcutChip(
     modifier: Modifier = Modifier,
     label: String,
     onClick: () -> Unit,
-    isSelected: Boolean = false
+    isSelected: Boolean = false,
+    tertiary: Boolean = false
 ) {
-    TvClickableSurface(
-        onClick = onClick,
-        modifier = modifier,
-        colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (isSelected) Primary.copy(alpha = 0.18f) else SurfaceElevated,
-            focusedContainerColor = SurfaceHighlight,
-            contentColor = if (isSelected) Primary else OnSurface,
-            focusedContentColor = OnSurface
-        ),
-        shape = ClickableSurfaceDefaults.shape(BrowseShapes.Control),
-        border = ClickableSurfaceDefaults.border(
-            focusedBorder = Border(
-                border = BorderStroke(2.dp, FocusBorder),
-                shape = BrowseShapes.Control
-            )
-        )
+    val spacing = LocalAppSpacing.current
+    val padding = PaddingValues(horizontal = spacing.sm, vertical = spacing.xs)
+    val content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
+        ChipLabel(label = label, isSelected = isSelected)
+    }
+    if (tertiary) {
+        TvTertiaryButton(onClick = onClick, modifier = modifier, contentPadding = padding, content = content)
+    } else {
+        TvSecondaryButton(onClick = onClick, modifier = modifier, contentPadding = padding, content = content)
+    }
+}
+
+@Composable
+private fun ChipLabel(label: String, isSelected: Boolean) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs / 2),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = label,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-            style = androidx.tv.material3.MaterialTheme.typography.labelMedium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
+        if (isSelected) {
+            Icon(imageVector = Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp))
+        }
+        Text(text = label, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

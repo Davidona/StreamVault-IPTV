@@ -50,7 +50,6 @@
     <string name="home_locked_short">BLOCCATO</string>
     <string name="home_reorder_channels">Riordina i canali</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d slot</string>
-    <string name="live_preview_loading">Caricamento anteprima...</string>
     <string name="live_preview_no_epg">Nessuna informazione sul programma</string>
     <string name="live_preview_open_hint">Premere nuovamente OK per aprire questo canale</string>
     <string name="live_preview_placeholder_subtitle">In modalità Pro, il primo clic visualizza l\'anteprima dello streaming e il secondo clic apre la riproduzione completa.</string>
@@ -238,6 +237,7 @@
     <string name="epg_view_scheduled_only_off">Tutti i canali caricati</string>
     <string name="epg_view_scheduled_only_on">Solo programmato</string>
     <string name="epg_watch_archive">Riproduci Catch-up</string>
+    <string name="epg_archive_rejected">La riproduzione differita non è più disponibile per questo programma.</string>
     <string name="epg_watch_live">Guarda dal vivo</string>
     <string name="guide_shell_subtitle">Filtri guida, densità di pianificazione e dettagli mirati del programma in un\'unica superficie remota.</string>
     <string name="nav_epg">Guida</string>
@@ -368,9 +368,10 @@
     <string name="live_parental_pin_locked_out">Troppi PIN errati. Riprova tra %1$d min.</string>
     <string name="epg_updated_just_now">Aggiornato proprio ora</string>
     <string name="epg_updated_minutes_ago">%1$d min fa</string>
-    <string name="epg_source_combined_m3u">M3U combinata</string>
+    <string name="epg_source_combined_m3u">Sorgente combinata</string>
     <string name="epg_source_m3u_playlist">Playlist M3U</string>
-    <string name="epg_archive_summary_combined">I dati della guida vengono uniti dalle fonti EPG di ciascuna playlist membro.</string>
+    <string name="live_source_playlist">Playlist</string>
+    <string name="epg_archive_summary_combined">I dati della guida vengono uniti dalle fonti EPG di ciascun provider membro.</string>
     <string name="epg_archive_summary_xtream">Il replay Xtream dipende da canali con archivio abilitato e da ID di stream di replay validi forniti dal provider.</string>
     <string name="epg_archive_summary_m3u_limited">Il replay M3U è limitato: l’archivio dipende dai modelli del provider e la copertura della guida è più debole senza XMLTV.</string>
     <string name="epg_archive_summary_m3u">Il replay M3U dipende dal modello di catch-up del provider e da dati della guida corrispondenti.</string>
@@ -424,4 +425,23 @@
     <string name="live_sports_session_stage">Tappa %1$d</string>
     <string name="live_sports_session_group_stage">Fase a gironi</string>
     <string name="live_epg_playlist_source_name">Guida della playlist %1$d</string>
+    <string name="epg_recording_conflict_notice">La registrazione è in conflitto con una registrazione esistente</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d risultato</item>
+        <item quantity="other">%d risultati</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d canale</item>
+        <item quantity="other">%d canali</item>
+    </plurals>
+    <string name="live_phone_all_categories">Tutte le categorie</string>
+    <string name="live_phone_pinned">Fissato</string>
+    <string name="live_phone_sources_title">Fonte</string>
+    <string name="live_phone_multi_view">Visualizzazione multipla</string>
+    <string name="live_phone_move_up">Sposta %1$s in alto</string>
+    <string name="live_phone_move_down">Sposta %1$s in basso</string>
+    <string name="live_phone_item_options">Opzioni per %1$s</string>
+    <string name="epg_phone_schedule_for_channel">Programmazione di %1$s</string>
+    <string name="live_order_editor_hint_phone">Tocca una riga e usa le frecce per spostarla. Salva l’ordine quando hai finito.</string>
+    <string name="live_source_single_stream">Stream singolo</string>
 </resources>

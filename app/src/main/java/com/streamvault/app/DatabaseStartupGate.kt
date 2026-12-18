@@ -70,6 +70,8 @@ class DatabaseStartupCoordinator @Inject constructor(
         openDatabase = {
             withContext(Dispatchers.IO) {
                 database.get().openHelper.writableDatabase
+                // Before any refresh can hold the write lock, so screens never wait for one.
+                com.streamvault.data.local.DatabaseObserverWarmUp.install(database.get())
                 migrator.get().migrate()
             }
         },

@@ -23,7 +23,9 @@ internal class PlayerDataSourceReadStatsFactory(
     private val sensitiveTargetOrigin: String? = null,
     private val livePlaybackRequestFingerprint: String? = null,
     /** False while a preloaded source has not been handed to playback; checked per open. */
-    private val livePlaybackByteTapEnabled: () -> Boolean = { true }
+    private val livePlaybackByteTapEnabled: () -> Boolean = { true },
+    /** Evaluated once per open, not per read. */
+    private val readStatsLoggingEnabled: () -> Boolean = { Log.isLoggable(READ_STATS_TAG, Log.DEBUG) }
 ) : DataSource.Factory {
     override fun createDataSource(): DataSource =
         PlayerDataSourceReadStatsDataSource(
@@ -35,16 +37,19 @@ internal class PlayerDataSourceReadStatsFactory(
             livePlaybackIdentity = livePlaybackIdentity,
             sensitiveTargetOrigin = sensitiveTargetOrigin,
             livePlaybackRequestFingerprint = livePlaybackRequestFingerprint,
-            livePlaybackByteTapEnabled = livePlaybackByteTapEnabled
+            livePlaybackByteTapEnabled = livePlaybackByteTapEnabled,
+            readStatsLoggingEnabledProvider = readStatsLoggingEnabled
         )
 }
+
+private const val READ_STATS_TAG = "PlayerDataReadStats"
 
 internal fun shouldWrapDataSourceReadStats(resolvedStreamType: ResolvedStreamType): Boolean =
     resolvedStreamType == ResolvedStreamType.HLS ||
         resolvedStreamType == ResolvedStreamType.MPEG_TS_LIVE
 
 @UnstableApi
-private class PlayerDataSourceReadStatsDataSource(
+internal class PlayerDataSourceReadStatsDataSource(
     private val upstream: DataSource,
     private val resolvedStreamType: ResolvedStreamType,
     initialTargetUrl: String,
@@ -53,11 +58,14 @@ private class PlayerDataSourceReadStatsDataSource(
     private val livePlaybackIdentity: LivePlaybackIdentity?,
     private val sensitiveTargetOrigin: String?,
     private val livePlaybackRequestFingerprint: String?,
-    private val livePlaybackByteTapEnabled: () -> Boolean
+    private val livePlaybackByteTapEnabled: () -> Boolean,
+    private val readStatsLoggingEnabledProvider: () -> Boolean = { Log.isLoggable(READ_STATS_TAG, Log.DEBUG) }
 ) : DataSource {
     private val tracker = PlayerDataSourceReadStatsTracker()
     private var target = sanitizeTarget(initialTargetUrl)
     private var opened = false
+    /** Cached per open(): Log.isLoggable is too costly to evaluate on every read. */
+    private var readStatsLoggingEnabled = false
     private var livePlaybackPublisher: LivePlaybackByteTap.Publisher? = null
     private var livePlaybackHlsPublisher: LivePlaybackByteTap.HlsPublisher? = null
     private var livePlaybackHlsExpectedLength: Long? = null
@@ -75,6 +83,7 @@ private class PlayerDataSourceReadStatsDataSource(
         livePlaybackHlsPublisher = null
         livePlaybackHlsExpectedLength = null
         livePlaybackHlsBytesRead = 0L
+        readStatsLoggingEnabled = readStatsLoggingEnabledProvider()
         target = sanitizeTarget(dataSpec.uri.toString())
         val length = upstream.open(dataSpec)
         tracker.open(clockMs())
@@ -108,7 +117,7 @@ private class PlayerDataSourceReadStatsDataSource(
                 }
             }
         }
-        if (readStatsLoggingEnabled()) {
+        if (readStatsLoggingEnabled) {
             Log.d(
                 TAG,
                 "read-open streamType=$resolvedStreamType position=${dataSpec.position} length=$length target=$target"
@@ -140,7 +149,7 @@ private class PlayerDataSourceReadStatsDataSource(
                 livePlaybackHlsPublisher?.close()
             }
         }
-        if (bytesRead > 0 && readStatsLoggingEnabled()) {
+        if (bytesRead > 0 && readStatsLoggingEnabled) {
             tracker.recordRead(bytesRead, clockMs())?.let(::logProgress)
         }
         return bytesRead
@@ -161,7 +170,7 @@ private class PlayerDataSourceReadStatsDataSource(
             livePlaybackHlsPublisher = null
             livePlaybackHlsExpectedLength = null
             livePlaybackHlsBytesRead = 0L
-            if (opened && readStatsLoggingEnabled()) {
+            if (opened && readStatsLoggingEnabled) {
                 logClose(tracker.snapshot(clockMs()))
             }
             opened = false
@@ -186,8 +195,6 @@ private class PlayerDataSourceReadStatsDataSource(
         )
     }
 
-    private fun readStatsLoggingEnabled(): Boolean = Log.isLoggable(TAG, Log.DEBUG)
-
     private fun isHlsPlaylist(dataSpec: DataSpec): Boolean {
         val contentType = upstream.responseHeaders.entries
             .firstOrNull { it.key.equals("Content-Type", ignoreCase = true) }
@@ -203,7 +210,7 @@ private class PlayerDataSourceReadStatsDataSource(
         PlaybackLogSanitizer.sanitizeUrl(sensitiveTargetOrigin ?: url)
 
     private companion object {
-        const val TAG = "PlayerDataReadStats"
+        const val TAG = READ_STATS_TAG
     }
 }
 
