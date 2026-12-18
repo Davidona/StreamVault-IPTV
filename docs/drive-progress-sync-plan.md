@@ -1,4 +1,4 @@
-# Watch progress sync through Google Drive: plan
+# Device sync through Google Drive: watch progress (phase 1) and provider offers (phase 2): plan
 
 Date: 2026-12-18
 Status: Plan only. Nothing implemented.
@@ -15,11 +15,14 @@ It runs on its own once the user is signed in to Google Drive. There is no butto
 no import preview. The manual Drive backup (providers, favourites, settings) does not change and
 stays manual.
 
+**Phase 2** (section 10) adds provider offers: a device that is missing a provider another device
+has is offered to add it, and never gets it without asking. Sections 2 to 9 describe phase 1.
+
 **In scope (v1):** movies and series episodes from Xtream, Stalker, M3U and Jellyfin providers,
 that is, rows of `playback_history` with a `remote_content_id`.
 
 **Out of scope (v1):** live TV (resuming a live channel has no meaning), Stremio progress
-(section 10), Trakt playback positions (section 10), a "resume from another device" prompt in
+(section 11), Trakt playback positions (section 11), a "resume from another device" prompt in
 the player, and devices without Google Play Services (Fire TV and many cheap boxes, where Drive
 sign-in already does not work).
 
@@ -305,7 +308,197 @@ Scenarios, each with screenshots and the `DriveSync` log lines:
   pull brings newer remote progress back, so nothing is lost, but the restoring device may show
   older positions for a minute.
 
-## 10. Later (not in this branch)
+## 10. Phase 2: provider offers
+
+Added 2026-12-18 at the user's request. Built after phase 1 is merged; it reuses phase 1's device
+id, Drive client, provider hash, triggers and Settings section.
+
+### 10.1 Goal
+
+When a device is missing a provider that another device on the same Google account has, it is
+**offered**, never added silently:
+
+- **Prompt.** After a pull finds providers this device has not been asked about yet, a dialog
+  lists them with checkboxes; "Add selected" adds the chosen ones through the normal add-provider
+  path (login check, first catalogue sync). "Not now" closes it, and those providers are not
+  prompted for again.
+- **Page.** Settings > Google Drive > **Providers on other devices** always lists every provider
+  that another device has and this one does not, including ones skipped in the prompt, so they can
+  be added at any time. New providers appear there as other devices add them.
+- **Login changes.** If a provider exists on both devices but its login was changed on another
+  device, the page (and the prompt) offers **Update login**.
+- **Deletion stays local** (decided 2026-12-18, section 10.7).
+
+### 10.2 What exists today (findings)
+
+| Need | Today |
+|---|---|
+| Adding a provider from a full config | `ProviderRepository.setupProvider(ProviderSetupRequest.Configured(name, configuration))` (`domain/.../repository/ProviderRepository.kt:19-26`, `:105`). This is the validated path the add-provider screen uses: login check, save, first sync. |
+| Provider list | `ProviderRepository.getProviders(): Flow<List<Provider>>` (`:76`). |
+| Credentials | `getAllProviderCredentials()` and `updateProviderPassword(serverUrl, username, password)` (`:84-103`) already serve the Drive backup; decryption stays inside `:data`. |
+| Restore applies logins after import | `SettingsDriveBackupActions.kt:399-406`. |
+| Config storage | The typed `ProviderConfiguration` is stored as JSON in `provider_configs.encrypted_config_json`; only secret fields are encrypted (see `docs/provider-content-sections-plan.md`, section 2). If that branch is merged first, its `disabledContentSections` travels with the config automatically. |
+| Other add paths to reuse or exclude | QR pairing (`ProviderQrPairingManager.addProviderFromForm`, `:430`); managed playlists (`ManagedPlaylistRepositoryImpl`, plugins). |
+
+### 10.3 Published file
+
+Each device writes `streamvault_providers_<deviceId>.json` next to its progress file:
+
+```json
+{
+  "format": "streamvault-providers-v1",
+  "deviceId": "6f1c…",
+  "deviceName": "Living room TV",
+  "writtenAt": 1766050000000,
+  "providers": [
+    {
+      "identity": "sha256:9b2e…",
+      "name": "MyIPTV",
+      "type": "XTREAM",
+      "configuration": { "…full typed ProviderConfiguration, secrets included…" },
+      "loginFingerprint": "sha256:…",
+      "configUpdatedAt": 1766000000000
+    }
+  ]
+}
+```
+
+- `identity` is the same provider hash as phase 1 (type, server, username, Stalker MAC), so "is
+  this provider already here?" and progress matching agree.
+- `loginFingerprint` is a hash of the secret fields, so a changed password can be detected
+  without comparing or logging cleartext.
+- Rewritten (debounced, as in 3.7) when a provider is added, edited or deleted on this device.
+- **Shared:** Xtream, Stalker, M3U by URL.
+- **Not shared:** M3U from a local file (the file is not on the other device), Jellyfin (its
+  session token belongs to the device that signed in; see 11), combined M3U profiles, and
+  playlists managed by plugins.
+
+### 10.4 What a device offers
+
+`available` = providers in other devices' files whose `identity` is not on this device. The same
+provider on several devices is listed once, with the newest `configUpdatedAt` used and every
+device name shown ("On Living room TV, Kitchen tablet").
+
+`loginChanged` = providers whose `identity` is on this device but whose `loginFingerprint`
+differs and whose `configUpdatedAt` is newer than this device's copy. (If `Provider` has no
+"config changed at" time today, add one in the provider config table with the migration from 3.6.)
+
+A server address change changes the identity, so the other device sees it as a new provider and
+keeps its old one. Accepted for phase 2; the page shows both and the user picks.
+
+### 10.5 The prompt
+
+- Shown after a pull (app start or return to the front) when `available` contains identities not
+  in this device's local **seen** set. Never during playback, first-run or provider setup.
+- One dialog: title "Providers from your other devices", a checkbox row per new provider
+  (name, type, device), every row checked by default (decision P2).
+- **Add selected** is the one primary CTA (AGENTS.md rule 12), **Not now** is tertiary. Initial
+  focus on **Add selected** (rule 17). On a phone it is a bottom sheet.
+- Either button adds every listed identity to **seen**. Nothing in the dialog deletes anything.
+- If adding a provider needs the parental PIN today, the dialog asks for it first, the same way.
+
+### 10.6 The page
+
+Settings > Google Drive > **Providers on other devices** (only when provider sharing is on):
+
+- **Available to add:** checkbox rows (name, type, which devices, last seen) and one primary
+  **Add selected**.
+- **Login changed on another device:** one row per provider with **Update login** (secondary).
+  It writes the new configuration through `setupProvider(... existingProviderId = local id)` so the
+  login check runs before anything is saved.
+- Empty state text when there is nothing to offer.
+- Stalker rows carry a note: "Uses the same MAC address as <device>. Some portals allow only one
+  device at a time."
+
+Adding runs the providers one after another with the existing setup progress UI; a failure on one
+(wrong login, server down) is reported and does not stop the others. Name clashes follow the same
+rule as the manual add screen.
+
+### 10.7 Deletion (decided 2026-12-18: local only)
+
+- Deleting a provider affects **only the device it is deleted on**. No device ever deletes a
+  provider because another device did.
+- The deleting device drops it from its own published file. Other devices keep their copies.
+- The deleting device adds the identity to its **seen** set, so the prompt never offers it back;
+  the page still lists it while another device has it, so it can be re-added deliberately.
+- Once no device publishes it, it disappears from every page.
+- Possible later (section 11): "Remove from all devices" at delete time, which only makes other
+  devices *offer* "Removed on <device>. Remove here too?".
+
+### 10.8 Switch and privacy
+
+- A second switch in the Google Drive section: **"Share providers between devices"**, subtitle
+  "Providers and their logins are stored in your private Google Drive app folder."
+  **Off by default** (decision P1): unlike the manual backup, logins would be uploaded without a
+  button press, so the user turns it on knowingly. Both devices need it on: one to publish, one to
+  receive offers.
+- Turning it off deletes this device's provider file from Drive at once, and stops offers.
+- Signing out of Drive deletes the provider file **before** revoking the grant, while the token
+  still works.
+- The file has the same sensitivity as today's backup bundle (`drive.appdata`, account ACL).
+  Secrets are never logged; data classes holding them redact `toString` like `ProviderCredentials`.
+
+### 10.9 Where the code goes
+
+| Module | New or changed |
+|---|---|
+| `domain` | `ProviderOffer`, `ProviderOfferSet` (available, loginChanged); `ProviderOfferPolicy` (pure: union, dedupe, seen filter, login-change rule). |
+| `data` | `DriveProviderShare` (publish, read, delete own file); provider-file codec; local **seen** set and switch in device-local preferences (`DEVICE_BOUND`, never exported); "config changed at" if missing. |
+| `app` | Prompt host on Home after a pull; trigger wiring in the phase 1 sync trigger. |
+| `feature/settings` | Switch, "Providers on other devices" page, update-login action, strings. |
+| `feature/provider` | Reuse setup progress UI for adding several providers in a row. |
+
+### 10.10 Implementation order (continues section 5)
+
+11. `ProviderOfferPolicy` with unit tests.
+12. Provider file codec and `DriveProviderShare` (publish on change, read, delete on switch-off and
+    sign-out).
+13. "Config changed at" on providers, if missing, with migration.
+14. Settings switch and the "Providers on other devices" page, including Update login.
+15. The prompt on Home, with the seen set.
+16. Strings in all 38 locales (about 15 to 20 keys), docs, changelog.
+17. Emulator validation (10.12).
+
+### 10.11 Unit tests
+
+- Offer policy: union across devices; dedupe by identity; newest config wins; seen filter only
+  affects the prompt, not the page; providers present locally are not offered; login-change rule
+  needs both a different fingerprint and a newer time.
+- Codec: round trip; local-file M3U, Jellyfin, combined and managed playlists never written;
+  secrets present only inside `configuration`; nothing secret in logs or `toString`.
+- Switch off and sign-out delete the file; sign-out deletes before revoking.
+- Adding: sequential, one failure does not stop the rest; uses `setupProvider` so the login check runs.
+- Deletion: deleting locally never triggers a remote change; deleted identity goes to seen.
+- Backup: the switch and the seen set are not exported or imported.
+
+### 10.12 Emulator validation
+
+Same two AVDs as section 7.
+
+1. A has providers X and Y, B has none, sharing on for both: B prompts with X and Y checked;
+   add only X; X logs in and syncs; Y stays on B's page.
+2. Add provider Z on A: B's page lists Z after B returns to the front; the prompt offers Z only.
+3. Change X's password on A: B shows **Update login**; after it, B plays again.
+4. Delete X on B: A keeps X; B's page lists X as available; no prompt for X on B.
+5. Delete X on A as well: X disappears from B's page.
+6. Turn sharing off on A: A's provider file is gone from Drive (log line), B's page drops A's
+   providers.
+7. A Stalker provider shows the MAC note.
+8. Screenshots of the prompt and the page in `classic_blue`, `light`, `amoled_black`, default and
+   with focus on each control; TV and phone; one RTL locale (AGENTS.md rules 21 and 22). Contrast
+   ratios reported for any new text/surface pair (rule 23).
+
+### 10.13 Phase 2 decisions
+
+| # | Question | Proposed default |
+|---|---|---|
+| P1 | "Share providers between devices" on by default? | Off; the user turns it on. |
+| P2 | Prompt rows checked by default? | Yes, all checked. |
+| P3 | Deletion | **Decided 2026-12-18:** local only, never remote. |
+| P4 | Jellyfin | Not shared in phase 2 (device-bound session token). |
+| P5 | Offer login updates? | Yes, as an explicit **Update login** action. |
+
+## 11. Later (not in this branch)
 
 - **Stremio progress.** `StremioPlaybackHistory` already has a stable `contentKey` and a
   `dismissedAtMs` tombstone, so it needs no resolver; it can be added as a second list in the same
@@ -314,3 +507,9 @@ Scenarios, each with screenshots and the `DriveSync` log lines:
   but `TraktHistorySyncService` only imports watched history. Reading Trakt's `sync/playback`
   would give cross-device resume to Trakt users, including on Fire TV, for titles with TMDB or
   IMDb ids.
+- **Favourites, custom groups, hidden and protected items.** Same shape as watch progress
+  (portable references plus tombstones).
+- **Jellyfin offers.** Offer the server address only and open the Jellyfin sign-in form prefilled,
+  since its session token cannot be copied.
+- **"Remove from all devices"** at provider deletion, which only makes the other devices offer
+  the removal.
