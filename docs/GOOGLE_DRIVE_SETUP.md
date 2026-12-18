@@ -162,7 +162,7 @@ the project.
 - Backup listing and retention only ever see `streamvault_backup*` files, so progress
   files never appear under Manage Drive backups.
 - Logs use the tag `DriveSync`: `progress-push entries=… removals=… uploaded=…` and
-  `progress-pull files=… downloaded=… applied=… deferred=… unresolved=… skippedProviders=…`. `deferred` counts newer changes held back because the title is playing on this device; the files are read again on the next pull.
+  `progress-pull files=… downloaded=… applied=… deferred=… unresolved=… seriesLoaded=… skippedProviders=…`. `deferred` counts newer changes held back because the title is playing on this device; the files are read again on the next pull. `seriesLoaded` counts series whose episode list was fetched from the provider during this pull, because another device watched an episode of a series never opened here. `unresolved` counts entries that still match nothing in the local catalog; their file is read again on the next pull.
   They contain no titles or credentials.
 - The device id, the switch and the sync bookkeeping are device-bound preferences and
   never part of a backup.

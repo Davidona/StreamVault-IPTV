@@ -132,6 +132,14 @@ The function lives in `domain` next to `TraktHistoryMergePolicy` and has no Andr
 **Clock skew.** `lastWatchedAt` comes from each device's clock. Android TV and phones use network
 time, so skew is normally seconds. Accepted for v1; noted in section 9.
 
+*As built (review fix):* a device whose clock runs far ahead would otherwise win every merge. Drive
+stamps each file's `modifiedTime` with Google's clock and nothing in a file can really be later than
+its upload, so the reading device corrects such times (`WatchProgressMergePolicy.correctedRemoteTime`):
+a time after the upload is moved back by how far the file's own `writtenAt` is ahead of the upload
+time, and never past the upload time. Times at or before the upload are left alone, because a file
+also carries times that came from other devices' clocks. Stale files are aged against the newest file
+in the folder, not the local clock, so a wrong date cannot delete the other devices' files.
+
 ### 3.4 Shared pieces extracted first (no behaviour change)
 
 - **Drive access** (data). *As built:* instead of moving the token and retry code out,
@@ -158,6 +166,11 @@ suspend fun applyRemoteProgress(changes: List<RemoteProgressChange>): Result<Int
 - Remote rows that resolve to content not yet in the local catalogue (provider not synced yet)
   are counted as **unresolved**. The file's `modifiedTime` is then *not* recorded as applied, so
   the next pull tries those entries again.
+- *As built (review fix):* Xtream, Stalker and Jellyfin store a series' episodes only once the series
+  was opened on the device, so an episode watched elsewhere matched nothing. The pull now applies
+  everything that matched first, then loads the episode lists of the unmatched series through
+  `SeriesRepository.getSeriesDetails` (newest progress first, at most 10 series per pull, 15 s each,
+  each series at most once per 6 h) and resolves those entries again.
 - After any change: `refreshWatchNext()` and `refreshRecommendations()`.
 
 ### 3.6 Removals need tombstones
@@ -174,6 +187,10 @@ removed at). This needs a schema version bump and a migration that follows
 | Live TV recent channels | No: live rows are out of scope |
 
 Tombstones older than 90 days are pruned by the existing daily maintenance worker.
+
+*As built (review fix):* a removal received from another device never replaces a newer record of the
+same title, and a removal of a title that is not in this device's catalog is still recorded (there is
+no row to delete). Both cases could otherwise let an older copy from a third device bring the title back.
 
 ### 3.7 When it runs
 
@@ -192,6 +209,11 @@ hour of viewing, far inside Drive's free per-user limits.
 
 **Stale devices.** A device may delete another device's progress file that has not changed for
 180 days (a TV that was reset or thrown away).
+
+*As built (review fix):* nothing is queued while signed out of Drive or with the switch off, and the
+6-hour catch-up is scheduled only while sync is in use, so installs that never use Drive run no sync
+jobs. The marker of an applied file also includes the providers' local ids, so a provider that was
+deleted and added again (new id, empty history) makes the next pull read every file again.
 
 ### 3.8 Auth failures
 
@@ -308,6 +330,10 @@ Scenarios, each with screenshots and the `DriveSync` log lines:
   one-time step: add it by hand, scan the QR code, or restore the Drive backup.
 - **No Google Play Services, no sync.** Fire TV and many boxes cannot sign in to Drive.
 - **Clock skew** between devices can make an older viewing look newer by the amount of the skew.
+  A clock that runs ahead is corrected on the reading devices (section 3.3); the device with the
+  wrong clock itself still prefers its own rows until its clock is fixed.
+- **Titles that left the provider.** An entry that matches nothing locally keeps its file unread, so
+  that file is downloaded again on each pull (a few kilobytes) until the other device's history drops it.
 - **Consent screen in Testing** limits sign-in to listed test users and can expire grants after
   about 7 days; switch it to In production before release.
 - **Restoring an old full backup** writes its history rows with their old timestamps; the next
