@@ -17,6 +17,7 @@ import com.streamvault.domain.model.Result
 import com.streamvault.domain.repository.PlaybackHistoryRepository
 import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.domain.sync.progress.RemoteProgressChange
+import com.streamvault.domain.sync.progress.RemoteProgressApplyResult
 import com.streamvault.domain.sync.progress.SYNCABLE_PROGRESS_TYPES
 import com.streamvault.domain.sync.progress.SyncedProgressEntry
 import com.streamvault.domain.sync.progress.SyncedProgressRemoval
@@ -34,7 +35,7 @@ import kotlinx.coroutines.flow.first
 /** Asks for background runs of [WatchProgressSync.push] and [WatchProgressSync.pull]. */
 interface WatchProgressSyncScheduler {
     fun requestPush(immediate: Boolean)
-    fun requestPull()
+    fun requestPull(force: Boolean)
 }
 
 /**
@@ -83,7 +84,7 @@ class DriveWatchProgressSync internal constructor(
 
     override fun requestPush(immediate: Boolean) = scheduler.requestPush(immediate)
 
-    override fun requestPull() = scheduler.requestPull()
+    override fun requestPull(force: Boolean) = scheduler.requestPull(force)
 
     override suspend fun push(): Result<Unit> {
         if (!settings.enabled.first() || !drive.isSignedIn || history.isIncognitoModeEnabled()) {
@@ -258,8 +259,8 @@ class DriveWatchProgressSync internal constructor(
             if (fileUnresolved == 0) newMarkers[file.id] = marker(file, fingerprint)
         }
 
-        val applied = if (changes.isEmpty()) {
-            0
+        val outcome = if (changes.isEmpty()) {
+            RemoteProgressApplyResult(applied = 0)
         } else {
             when (val result = history.applyRemoteProgress(changes, now)) {
                 is Result.Success -> result.data
@@ -270,12 +271,14 @@ class DriveWatchProgressSync internal constructor(
                 Result.Loading -> return Result.Error("loading")
             }
         }
-        state.setAppliedMarkers(newMarkers)
+        val applied = outcome.applied
+        // A change held back because its title is playing here must be offered again: keep the files unread.
+        if (outcome.deferred == 0) state.setAppliedMarkers(newMarkers)
         state.setLastSyncedAtMs(now)
         if (applied > 0) _remoteChangesApplied.tryEmit(Unit)
         log(
             "progress-pull files=${downloaded.files.size} downloaded=${downloaded.bytes.size} " +
-                "applied=$applied unresolved=$unresolved skippedProviders=${skippedKeys.size}"
+                "applied=$applied deferred=${outcome.deferred} unresolved=$unresolved skippedProviders=${skippedKeys.size}"
         )
         return Result.success(applied)
     }

@@ -30,6 +30,14 @@ class WatchProgressMergePolicyTest {
         watchedStatus = status,
     )
 
+    @Test fun `a newer change for a title played here moments ago is deferred, not dropped`() {
+        val playing = history(lastWatchedAt = now - 30_000)
+        assertThat(WatchProgressMergePolicy.isDeferred(playing, changedAt = now - 10_000, nowMs = now)).isTrue()
+        assertThat(WatchProgressMergePolicy.isDeferred(playing, changedAt = now - 60_000, nowMs = now)).isFalse()
+        assertThat(WatchProgressMergePolicy.isDeferred(history(lastWatchedAt = now - 120_000), now - 10_000, now)).isFalse()
+        assertThat(WatchProgressMergePolicy.isDeferred(null, now, now)).isFalse()
+    }
+
     @Test fun `null local returns the remote row`() {
         val remote = history(lastWatchedAt = 2_000)
         assertThat(WatchProgressMergePolicy.merge(null, remote, now)).isEqualTo(remote)

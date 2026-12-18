@@ -121,7 +121,7 @@ class DriveWatchProgressSyncTest {
         val pushes = mutableListOf<Boolean>()
         var pulls = 0
         override fun requestPush(immediate: Boolean) { pushes += immediate }
-        override fun requestPull() { pulls++ }
+        override fun requestPull(force: Boolean) { pulls++ }
     }
     private val logs = mutableListOf<String>()
 
@@ -169,7 +169,8 @@ class DriveWatchProgressSyncTest {
     }
 
     private suspend fun stubApply(count: Int) {
-        whenever(history.applyRemoteProgress(any(), any())).thenReturn(Result.success(count))
+        whenever(history.applyRemoteProgress(any(), any()))
+            .thenReturn(Result.success(com.streamvault.domain.sync.progress.RemoteProgressApplyResult(count)))
     }
 
     // ---- push ----
@@ -281,7 +282,7 @@ class DriveWatchProgressSyncTest {
         assertThat(state.markers).containsKey(otherId)
         assertThat(state.lastSynced).isEqualTo(now)
         assertThat(logs.single()).isEqualTo(
-            "progress-pull files=1 downloaded=1 applied=1 unresolved=0 skippedProviders=0"
+            "progress-pull files=1 downloaded=1 applied=1 deferred=0 unresolved=0 skippedProviders=0"
         )
     }
 
@@ -315,7 +316,7 @@ class DriveWatchProgressSyncTest {
         verify(history, never()).applyRemoteProgress(any(), any())
         assertThat(state.markers).containsKey(id)
         assertThat(logs.single()).isEqualTo(
-            "progress-pull files=1 downloaded=1 applied=0 unresolved=0 skippedProviders=1"
+            "progress-pull files=1 downloaded=1 applied=0 deferred=0 unresolved=0 skippedProviders=1"
         )
     }
 
@@ -392,6 +393,20 @@ class DriveWatchProgressSyncTest {
         sync.push()
         assertThat(drive.uploads).hasSize(2)
         assertThat(logs.last()).isEqualTo("progress-push entries=1 removals=0 uploaded=true")
+    }
+
+    @Test
+    fun `pull reads the files again when a change was held back for a title playing here`() = runTest {
+        whenever(history.applyRemoteProgress(any(), any())).thenReturn(
+            Result.success(com.streamvault.domain.sync.progress.RemoteProgressApplyResult(applied = 0, deferred = 1))
+        )
+        drive.put("streamvault_progress_other.json", now - 10, remoteFile())
+        sync.pull()
+        assertThat(state.markers).isEmpty()
+        assertThat(logs.last()).contains("deferred=1")
+        drive.downloads.clear()
+        sync.pull()
+        assertThat(drive.downloads).hasSize(1)
     }
 
     @Test

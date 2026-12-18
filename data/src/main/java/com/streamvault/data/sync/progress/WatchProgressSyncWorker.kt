@@ -121,6 +121,7 @@ class WatchProgressSyncWorker(
 class WorkManagerWatchProgressScheduler internal constructor(
     private val context: Context,
     private val clock: () -> Long,
+    private val enqueuePull: () -> Unit = { WatchProgressSyncWorker.requestPull(context) },
 ) : WatchProgressSyncScheduler {
     constructor(context: Context) : this(context.applicationContext, System::currentTimeMillis)
 
@@ -128,11 +129,15 @@ class WorkManagerWatchProgressScheduler internal constructor(
 
     override fun requestPush(immediate: Boolean) = WatchProgressSyncWorker.requestPush(context, immediate)
 
-    override fun requestPull() {
+    override fun requestPull(force: Boolean) {
         val now = clock()
-        val last = lastPullRequestAt.get()
-        if (!pullAllowed(last, now) || !lastPullRequestAt.compareAndSet(last, now)) return
-        WatchProgressSyncWorker.requestPull(context)
+        if (force) {
+            lastPullRequestAt.set(now)
+        } else {
+            val last = lastPullRequestAt.get()
+            if (!pullAllowed(last, now) || !lastPullRequestAt.compareAndSet(last, now)) return
+        }
+        enqueuePull()
     }
 
     internal companion object {

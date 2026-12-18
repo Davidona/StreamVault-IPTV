@@ -50,7 +50,8 @@ class WatchProgressSyncTrigger internal constructor(
         active = isActive(settings.enabled, drive.authState),
         remoteChangesApplied = driveSync.remoteChangesApplied,
         requestPush = sync::requestPush,
-        requestPull = sync::requestPull,
+        // Signing in (or turning sync on) always pulls, even right after a foreground pull that ran signed out.
+        requestPull = { sync.requestPull(force = true) },
         refreshSurfaces = {
             surfaces.refreshWatchNext()
             surfaces.refreshRecommendations()
@@ -96,11 +97,19 @@ class WatchProgressSyncTrigger internal constructor(
     }
 }
 
-/** Pulls whenever the app comes to the front (the sync layer throttles it to once a minute). */
+/**
+ * Pulls whenever the app comes to the front (the sync layer throttles it to once a minute), and uploads at once
+ * when it leaves, so a change made just before picking up another device (a removal, a mark as watched) is there.
+ */
 internal class WatchProgressForegroundObserver(
     private val requestPull: () -> Unit,
+    private val requestImmediatePush: () -> Unit,
 ) : DefaultLifecycleObserver {
     override fun onStart(owner: LifecycleOwner) {
         requestPull()
+    }
+
+    override fun onStop(owner: LifecycleOwner) {
+        requestImmediatePush()
     }
 }

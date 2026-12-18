@@ -183,12 +183,29 @@ class PlaybackHistorySyncTest {
             listOf(RemoteProgressChange.Upsert(history(lastWatchedAt = 2_000, resumePositionMs = 9_000))),
             farFuture
         )
-        assertThat(result.getOrNull()).isEqualTo(1)
+        assertThat(result.getOrNull()?.applied).isEqualTo(1)
         val captor = argumentCaptor<com.streamvault.data.local.entity.PlaybackHistoryEntity>()
         verify(historyDao).insertOrUpdate(captor.capture())
         assertThat(captor.firstValue.lastWatchedAt).isEqualTo(2_000)
         assertThat(captor.firstValue.resumePositionMs).isEqualTo(9_000)
         verify(movieDao).syncWatchProgressFromHistory(10, 5)
+    }
+
+    @Test fun `applyRemoteProgress holds back a newer change for a title played here moments ago`() = runTest {
+        val now = 10_000_000L
+        whenever(historyDao.get(10, "MOVIE", 5)).thenReturn(history(lastWatchedAt = now - 30_000).toEntity())
+        val result = repository().applyRemoteProgress(
+            listOf(
+                RemoteProgressChange.Upsert(history(lastWatchedAt = now - 10_000, resumePositionMs = 9_000)),
+                RemoteProgressChange.Remove(5, ContentType.MOVIE, 10, removedAt = now - 5_000)
+            ),
+            now
+        )
+        assertThat(result.getOrNull()).isEqualTo(
+            com.streamvault.domain.sync.progress.RemoteProgressApplyResult(applied = 0, deferred = 2)
+        )
+        verify(historyDao, never()).insertOrUpdate(any())
+        verify(historyDao, never()).delete(any(), any(), any())
     }
 
     @Test fun `applyRemoteProgress keeps a newer pending in memory update`() = runTest {
@@ -198,7 +215,7 @@ class PlaybackHistorySyncTest {
             listOf(RemoteProgressChange.Upsert(history(lastWatchedAt = 2_000, resumePositionMs = 9_000))),
             farFuture
         )
-        assertThat(result.getOrNull()).isEqualTo(0)
+        assertThat(result.getOrNull()?.applied).isEqualTo(0)
         verify(historyDao, never()).insertOrUpdate(any())
         assertThat(repository.getPlaybackHistory(10, ContentType.MOVIE, 5)?.resumePositionMs).isEqualTo(6_000)
     }
@@ -209,7 +226,7 @@ class PlaybackHistorySyncTest {
             listOf(RemoteProgressChange.Remove(5, ContentType.MOVIE, 10, removedAt = 2_000)),
             farFuture
         )
-        assertThat(result.getOrNull()).isEqualTo(1)
+        assertThat(result.getOrNull()?.applied).isEqualTo(1)
         verify(historyDao).delete(10, "MOVIE", 5)
         verify(removalDao, never()).upsert(any())
     }
@@ -240,7 +257,7 @@ class PlaybackHistorySyncTest {
             listOf(RemoteProgressChange.Remove(5, ContentType.MOVIE, 10, removedAt = 2_000)),
             farFuture
         )
-        assertThat(result.getOrNull()).isEqualTo(0)
+        assertThat(result.getOrNull()?.applied).isEqualTo(0)
         verify(historyDao, never()).delete(any(), any(), any())
     }
 
@@ -249,7 +266,7 @@ class PlaybackHistorySyncTest {
             listOf(RemoteProgressChange.Upsert(history(lastWatchedAt = 2_000))),
             farFuture
         )
-        assertThat(result.getOrNull()).isEqualTo(0)
+        assertThat(result.getOrNull()?.applied).isEqualTo(0)
         verify(historyDao, never()).insertOrUpdate(any())
     }
 

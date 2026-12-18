@@ -14,6 +14,7 @@ import com.streamvault.domain.model.PlaybackWatchedStatus
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.repository.PlaybackHistoryRepository
 import com.streamvault.domain.sync.progress.RemoteProgressChange
+import com.streamvault.domain.sync.progress.RemoteProgressApplyResult
 import com.streamvault.domain.sync.progress.SYNCABLE_PROGRESS_TYPES
 import com.streamvault.domain.sync.progress.WatchProgressMergePolicy
 import com.streamvault.domain.util.DEFAULT_PLAYBACK_COMPLETION_THRESHOLD
@@ -523,12 +524,16 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
         Result.error("Failed to prune history removals", e)
     }
 
-    override suspend fun applyRemoteProgress(changes: List<RemoteProgressChange>, nowMs: Long): Result<Int> = try {
+    override suspend fun applyRemoteProgress(
+        changes: List<RemoteProgressChange>,
+        nowMs: Long
+    ): Result<RemoteProgressApplyResult> = try {
         if (changes.isEmpty() || preferencesRepository.isIncognitoMode.first()) {
-            Result.success(0)
+            Result.success(RemoteProgressApplyResult(applied = 0))
         } else {
             pendingProgressMutex.withLock {
                 val touched = mutableListOf<PlaybackKey>()
+                var deferred = 0
                 transactionRunner.inTransaction {
                     for (change in changes) {
                         when (change) {
@@ -537,6 +542,10 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
                                 val key = candidate.playbackKey()
                                 val local = pendingResumeUpdates[key]
                                     ?: dao.get(candidate.contentId, candidate.contentType.name, candidate.providerId)?.toDomain()
+                                if (WatchProgressMergePolicy.isDeferred(local, candidate.lastWatchedAt, nowMs)) {
+                                    deferred++
+                                    continue
+                                }
                                 val merged = WatchProgressMergePolicy.merge(local, candidate, nowMs) ?: continue
                                 val toWrite = merged.copy(
                                     streamUrl = XtreamUrlFactory.sanitizePersistedStreamUrl(merged.streamUrl, merged.providerId)
@@ -563,6 +572,10 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
                                 }
                                 val local = pendingResumeUpdates[key]
                                     ?: dao.get(change.contentId, change.contentType.name, change.providerId)?.toDomain()
+                                if (WatchProgressMergePolicy.isDeferred(local, change.removedAt, nowMs)) {
+                                    deferred++
+                                    continue
+                                }
                                 if (!WatchProgressMergePolicy.shouldRemove(local, change.removedAt, nowMs)) continue
                                 dao.delete(change.contentId, change.contentType.name, change.providerId)
                                 syncDenormalizedProgress(change.contentId, change.contentType, change.providerId)
@@ -574,7 +587,7 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
                 // Only after the transaction committed: the written or deleted row now supersedes the pending one.
                 touched.forEach { pendingResumeUpdates.remove(it) }
                 if (touched.isNotEmpty()) publishPendingResumeUpdates()
-                Result.success(touched.size)
+                Result.success(RemoteProgressApplyResult(applied = touched.size, deferred = deferred))
             }
         }
     } catch (cancelled: CancellationException) {

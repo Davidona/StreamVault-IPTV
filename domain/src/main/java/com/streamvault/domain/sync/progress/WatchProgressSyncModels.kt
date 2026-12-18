@@ -46,6 +46,13 @@ data class PlaybackHistoryRemoval(
     val removedAt: Long,
 )
 
+/**
+ * What [com.streamvault.domain.repository.PlaybackHistoryRepository.applyRemoteProgress] did: [applied] rows were
+ * written or deleted, and [deferred] newer changes were held back because the title is playing on this device. A pull
+ * with deferred changes must read the same files again next time.
+ */
+data class RemoteProgressApplyResult(val applied: Int, val deferred: Int = 0)
+
 /** Remote progress already resolved to this device's local ids, ready for the repository to merge. */
 sealed interface RemoteProgressChange {
     /** [candidate] carries local ids and the local stream URL; progress fields come from the remote entry. */

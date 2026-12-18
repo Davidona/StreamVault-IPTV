@@ -47,6 +47,16 @@ object WatchProgressMergePolicy {
             local.lastWatchedAt < removedAt &&
             !isActiveHere(local, nowMs)
 
+    /**
+     * True when a change dated [changedAt] would replace or remove [local] but is held back only because the title
+     * is playing here. The caller must offer it again later, or it is lost.
+     */
+    fun isDeferred(local: PlaybackHistory?, changedAt: Long, nowMs: Long): Boolean =
+        local != null &&
+            local.contentType in SYNCABLE_PROGRESS_TYPES &&
+            changedAt > local.lastWatchedAt &&
+            isActiveHere(local, nowMs)
+
     private fun isActiveHere(local: PlaybackHistory, nowMs: Long): Boolean =
         nowMs - local.lastWatchedAt in 0 until ACTIVE_PLAYBACK_WINDOW_MS
 

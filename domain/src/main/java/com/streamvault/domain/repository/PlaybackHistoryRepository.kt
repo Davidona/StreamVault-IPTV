@@ -73,10 +73,12 @@ interface PlaybackHistoryRepository {
 
     /**
      * Merges progress from another device with [com.streamvault.domain.sync.progress.WatchProgressMergePolicy].
-     * Does nothing while incognito mode is on. Returns the number of rows written or deleted.
+     * Does nothing while incognito mode is on. Returns the rows written or deleted, and the newer changes held back
+     * because their title is playing here.
      */
     suspend fun applyRemoteProgress(
         changes: List<com.streamvault.domain.sync.progress.RemoteProgressChange>,
         nowMs: Long,
-    ): Result<Int> = Result.success(0)
+    ): Result<com.streamvault.domain.sync.progress.RemoteProgressApplyResult> =
+        Result.success(com.streamvault.domain.sync.progress.RemoteProgressApplyResult(applied = 0))
 }

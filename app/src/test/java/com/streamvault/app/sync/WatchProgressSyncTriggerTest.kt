@@ -63,4 +63,17 @@ class WatchProgressSyncTriggerTest {
         auth.value = DriveAuthState.NeedsConsent()
         assertThat(flow.first()).isFalse()
     }
+
+    @Test
+    fun `coming to the front pulls and leaving uploads at once`() {
+        val calls = mutableListOf<String>()
+        val observer = WatchProgressForegroundObserver(
+            requestPull = { calls += "pull" },
+            requestImmediatePush = { calls += "push" },
+        )
+        val owner = org.mockito.kotlin.mock<androidx.lifecycle.LifecycleOwner>()
+        observer.onStart(owner)
+        observer.onStop(owner)
+        assertThat(calls).containsExactly("pull", "push").inOrder()
+    }
 }
