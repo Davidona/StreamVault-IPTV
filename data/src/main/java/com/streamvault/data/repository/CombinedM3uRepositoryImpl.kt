@@ -371,7 +371,11 @@ class CombinedM3uRepositoryImpl @Inject constructor(
                                             category = category.copy(
                                                 id = id,
                                                 roomId = id,
+                                                // Identity for ids, channel orders and backups; lists show
+                                                // the category's own name with the provider under it.
                                                 name = composedName,
+                                                displayName = category.name.takeIf { composedName != category.name },
+                                                providerLabel = member.providerName.takeIf { composedName != category.name },
                                                 isVirtual = false
                                             ),
                                             bindings = listOf(

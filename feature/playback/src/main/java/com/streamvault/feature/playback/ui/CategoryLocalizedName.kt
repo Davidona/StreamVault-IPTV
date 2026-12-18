@@ -15,5 +15,5 @@ fun Category.localizedName(): String = when (id) {
     VirtualCategoryIds.FAVORITES -> favoritesCategoryName()
     VirtualCategoryIds.RECENT -> recentCategoryName()
     ChannelRepository.ALL_CHANNELS_ID -> allChannelsCategoryName()
-    else -> providerCategoryName(name)
+    else -> providerCategoryName(displayName ?: name)
 }

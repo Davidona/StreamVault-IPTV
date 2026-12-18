@@ -111,6 +111,7 @@ internal fun LivePhoneCategoryChips(
             val isSelected = category.id == selectedId
             LivePhoneChip(
                 text = category.localizedName(),
+                supportingText = category.providerLabel,
                 selected = isSelected,
                 locked = locked,
                 pinned = pinned,
@@ -154,6 +155,7 @@ private fun LivePhoneChip(
     onLongClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     trailingIcon: ImageVector? = null,
+    supportingText: String? = null,
 ) {
     val spacing = LocalAppSpacing.current
     val container = if (selected) BrowseColors.SelectedContainer else BrowseColors.ControlContainer
@@ -193,13 +195,24 @@ private fun LivePhoneChip(
             if (pinned) {
                 Icon(Icons.Default.PushPin, contentDescription = null, modifier = Modifier.size(LivePhoneChipIconSize))
             }
-            Text(
-                text = text,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Column {
+                Text(
+                    text = text,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                // Combined source: the provider under the category name, in the chip's own ink (no new color pair).
+                if (supportingText != null) {
+                    Text(
+                        text = supportingText,
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
             if (trailingIcon != null) {
                 Icon(trailingIcon, contentDescription = null, modifier = Modifier.size(LivePhoneChipIconSize))
             }
@@ -356,6 +369,15 @@ private fun LivePhoneCategoryRow(
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
+                    category.providerLabel?.let { provider ->
+                        Text(
+                            text = provider,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = secondaryInk,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(spacing.sm),
                         verticalArrangement = Arrangement.spacedBy(spacing.xxs),

@@ -2,6 +2,7 @@ package com.streamvault.feature.live.home
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -10,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
@@ -25,6 +27,7 @@ import com.streamvault.core.ui.design.browse.Primary
 import com.streamvault.core.ui.design.browse.PrimaryLight
 import com.streamvault.core.ui.design.browse.SurfaceElevated
 import com.streamvault.core.ui.design.browse.SurfaceHighlight
+import com.streamvault.core.ui.design.browse.TextSecondary
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.Channel
 
@@ -119,12 +122,24 @@ private fun LiveHiddenCategoryRow(
                 .padding(horizontal = 14.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = category.localizedName(),
-                style = MaterialTheme.typography.bodySmall,
-                color = OnSurface,
-                modifier = Modifier.weight(1f).padding(end = 12.dp)
-            )
+            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                Text(
+                    text = category.localizedName(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = OnSurface
+                )
+                // Combined source: the provider under the category name. TextSecondary, not the count's
+                // TextTertiary: that is 3.7:1 on the focused fill in forest.
+                category.providerLabel?.let { provider ->
+                    Text(
+                        text = provider,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
             if (category.count > 0) {
                 Text(
                     text = category.count.toString(),

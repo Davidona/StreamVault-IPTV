@@ -85,6 +85,9 @@ class CombinedCategoryModesTest {
             assertThat(it.category.id).isEqualTo(CombinedCategoryIdentity.idForName(it.category.name))
         }
         assertThat(categories.map { it.category.id }.toSet()).hasSize(4)
+        // Lists show the category's own name with the provider on a line under it; the composed name stays the identity.
+        assertThat(categories.map { it.category.displayName to it.category.providerLabel })
+            .containsExactly("Zoo" to "B", "Sports" to "B", "Sports" to "A", "News" to "A").inOrder()
     }
 
     @Test
@@ -97,5 +100,8 @@ class CombinedCategoryModesTest {
         assertThat(sports.bindings.map { it.providerId }).containsExactly(2L, 1L)
         assertThat(categories.map { it.category.name }).doesNotContain("A \u203A Sports")
         assertThat(categories).hasSize(3)
+        // A merged category belongs to no single provider: no provider line, no separate display name.
+        assertThat(categories.map { it.category.providerLabel to it.category.displayName }.toSet())
+            .containsExactly(null to null)
     }
 }

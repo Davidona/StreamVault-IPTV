@@ -484,14 +484,25 @@ private fun PhoneCategoryRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(spacing.sm),
         ) {
-            Text(
-                text = category.localizedName(),
-                style = MaterialTheme.typography.titleMedium,
-                color = BrowseColors.TextPrimary,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = category.localizedName(),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = BrowseColors.TextPrimary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                // Combined source: the provider under the category name, in the count's ink.
+                category.providerLabel?.let { provider ->
+                    Text(
+                        text = provider,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = BrowseColors.TextSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
             if (locked) {
                 Icon(
                     imageVector = Icons.Default.Lock,

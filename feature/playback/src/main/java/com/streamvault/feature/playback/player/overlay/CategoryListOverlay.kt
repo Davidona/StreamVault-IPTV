@@ -121,14 +121,25 @@ fun CategoryListOverlay(
                         horizontalArrangement = Arrangement.spacedBy(spacing.sm),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            category.localizedName(),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = AppColors.TextPrimary,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f)
-                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                category.localizedName(),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = AppColors.TextPrimary,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            // Combined source: the provider under the category name, in the count's ink.
+                            category.providerLabel?.let { provider ->
+                                Text(
+                                    provider,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = AppColors.TextSecondary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
                         if (isCategoryLocked(category)) {
                             Icon(
                                 Icons.Default.Lock,

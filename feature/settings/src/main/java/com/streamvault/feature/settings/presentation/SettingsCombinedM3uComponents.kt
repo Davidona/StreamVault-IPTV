@@ -346,6 +346,8 @@ public fun CombinedSourceOptionsDialog(
         subtitle = stringResource(R.string.settings_combined_options_description),
         onDismissRequest = onDismiss,
         widthFraction = 0.52f,
+        // One switch: size to the content instead of the default 88% of the screen height.
+        heightFraction = null,
         initialBodyFocusRequester = switchFocusRequester,
         content = {
             CombinedMergeCategoriesSwitchRow(
