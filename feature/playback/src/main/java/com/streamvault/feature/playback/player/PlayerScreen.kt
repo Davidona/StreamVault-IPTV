@@ -1,5 +1,6 @@
 package com.streamvault.feature.playback.player
 
+import com.streamvault.domain.model.StreamDrmSettings
 import com.streamvault.domain.model.resolveLiveKeyMap
 import com.streamvault.core.navigation.PlaybackStartMode
 
@@ -150,6 +151,8 @@ fun PlayerScreen(
     stremioMediaRequestHeaders: Map<String, String> = emptyMap(),
     isSingleStream: Boolean = false,
     requestHeaders: Map<String, String> = emptyMap(),
+    /** DRM the user gave for a single stream; null without DRM. */
+    singleStreamDrm: StreamDrmSettings? = null,
     stremioInlineSubtitles: List<StremioSubtitlePlaybackSource> = emptyList(),
     returnDestination: AppDestination? = null,
     onBack: () -> Unit,
@@ -500,6 +503,7 @@ fun PlayerScreen(
         stremioMediaRequestHeaders = stremioMediaRequestHeaders,
         isSingleStream = isSingleStream,
         requestHeaders = requestHeaders,
+        singleStreamDrm = singleStreamDrm,
         stremioInlineSubtitles = stremioInlineSubtitles
     )
 
@@ -533,6 +537,7 @@ fun PlayerScreen(
                 stremioMediaRequestHeaders = stremioMediaRequestHeaders,
                 isSingleStream = isSingleStream,
                 requestHeaders = requestHeaders,
+                singleStreamDrm = singleStreamDrm,
                 stremioInlineSubtitles = stremioInlineSubtitles
             )
         }
@@ -1342,8 +1347,8 @@ fun PlayerScreen(
         }
 
         if (showSaveDialog && canSaveSingleStream && singleStreamSaveContent != null) {
-            val saveEntry = remember(streamUrl, title, requestHeaders) {
-                buildSingleStreamSaveEntry(streamUrl, title, requestHeaders)
+            val saveEntry = remember(streamUrl, title, requestHeaders, singleStreamDrm) {
+                buildSingleStreamSaveEntry(streamUrl, title, requestHeaders, singleStreamDrm)
             }
             singleStreamSaveContent(saveEntry) { showSaveDialog = false }
         }

@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">Enskild stream</string>
     <string name="single_stream_subtitle">Spela upp en streamlänk eller spara den i en av dina spellistor.</string>
-    <string name="single_stream_setup_hint">Har du bara en streamlänk?</string>
     <string name="single_stream_url_label">Stream-URL</string>
     <string name="single_stream_url_error">Ange en länk som börjar med http://, https://, rtsp://, rtmp://, udp:// eller rtp://.</string>
     <string name="single_stream_advanced_show">Visa avancerade alternativ</string>
@@ -422,6 +421,16 @@
     <string name="single_stream_user_agent_label">User-Agent (valfritt)</string>
     <string name="single_stream_referer_label">Referer (valfritt)</string>
     <string name="single_stream_header_error">Ta bort radbrytningar och styrtecken från det här värdet.</string>
+    <string name="single_stream_cookie_label">Cookie (valfritt)</string>
+    <string name="single_stream_origin_label">Origin (valfritt)</string>
+    <string name="single_stream_other_headers_label">Andra rubriker (valfritt)</string>
+    <string name="single_stream_other_headers_placeholder">Namn=värde&amp;Namn=värde</string>
+    <string name="single_stream_other_headers_error">Skriv varje rubrik som Namn=värde och skilj dem åt med &amp;. User-Agent och Referer har egna fält.</string>
+    <string name="single_stream_drm_label">DRM (valfritt)</string>
+    <string name="single_stream_drm_none">Ingen</string>
+    <string name="single_stream_drm_keys_label">Nycklar (KID:KEY) eller licens-URL</string>
+    <string name="single_stream_drm_license_label">URL till licensserver (valfritt)</string>
+    <string name="single_stream_drm_error">Ange en URL till en licensserver, eller för ClearKey nycklarna som KID:KEY.</string>
     <string name="single_stream_recent_title">Senaste</string>
     <string name="single_stream_recent_remove">Ta bort %1$s från senaste</string>
     <string name="single_stream_play">Spela upp</string>

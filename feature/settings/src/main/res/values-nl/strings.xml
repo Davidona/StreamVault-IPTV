@@ -567,6 +567,7 @@
     <string name="settings_provider_live_onboarding_failed">Live-installatie vereist opnieuw proberen. Synchroniseer deze provider om het opnieuw te proberen.</string>
     <string name="settings_no_providers">Geen providers geconfigureerd</string>
     <string name="settings_add_provider">Aanbieder toevoegen</string>
+    <string name="settings_single_stream">Enkele stream</string>
     <string name="settings_provider_selector_hint">Selecteer een aanbieder om details en acties te bekijken.</string>
     <string name="settings_no_providers_subtitle">Voeg een provider toe om het afspelen, de begeleidingsgegevens en de rest van de tv-ervaring te ontgrendelen.</string>
     <string name="settings_recording_storage_title">Opnameopslag</string>

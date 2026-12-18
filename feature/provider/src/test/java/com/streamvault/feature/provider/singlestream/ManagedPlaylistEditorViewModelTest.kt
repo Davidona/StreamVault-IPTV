@@ -2,6 +2,7 @@ package com.streamvault.feature.provider.singlestream
 
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.domain.model.ManagedPlaylist
+import com.streamvault.domain.model.DrmScheme
 import com.streamvault.domain.model.ManagedPlaylistEntry
 import com.streamvault.domain.model.ManagedPlaylistException
 import com.streamvault.domain.model.ManagedPlaylistIssue
@@ -84,6 +85,52 @@ class ManagedPlaylistEditorViewModelTest {
         viewModel.onDraftChange { it.copy(name = "A2") }
         viewModel.onDraftSave()
         assertThat(repo.entries.value.first().name).isEqualTo("A2")
+    }
+
+    @Test
+    fun `stream dialog takes a pasted drm link, validates drm, and keeps it when editing`() {
+        viewModel.onAddStream()
+        viewModel.onDraftChange { it.copy(url = "https://c.example/x.mpd|drmScheme=widevine&drmLicense=00112233445566778899aabbccddeeff:ffeeddccbbaa99887766554433221100") }
+        val pasted = viewModel.state.value.draft!!
+        assertThat(pasted.url).isEqualTo("https://c.example/x.mpd")
+        assertThat(pasted.drmScheme).isEqualTo(DrmScheme.WIDEVINE)
+        assertThat(pasted.showAdvanced).isTrue()
+
+        // Keys are ClearKey only, so the Widevine license is refused.
+        viewModel.onDraftSave()
+        assertThat(viewModel.state.value.draft?.drmInvalid).isTrue()
+
+        viewModel.onDraftChange { it.copy(drmScheme = DrmScheme.CLEARKEY) }
+        viewModel.onDraftSave()
+        val saved = repo.entries.value.last()
+        assertThat(saved.drmScheme).isEqualTo(DrmScheme.CLEARKEY)
+        assertThat(saved.drmLicense).isEqualTo("00112233445566778899aabbccddeeff:ffeeddccbbaa99887766554433221100")
+
+        viewModel.onEditStream(repo.entries.value.lastIndex)
+        assertThat(viewModel.state.value.draft?.drmScheme).isEqualTo(DrmScheme.CLEARKEY)
+        viewModel.onDraftChange { it.copy(name = "Renamed") }
+        viewModel.onDraftSave()
+        assertThat(repo.entries.value.last().headers).isEmpty()
+        assertThat(repo.entries.value.last().drmLicense).isEqualTo("00112233445566778899aabbccddeeff:ffeeddccbbaa99887766554433221100")
+    }
+
+    @Test
+    fun `stream dialog keeps cookie and other headers and refuses malformed ones`() {
+        viewModel.onAddStream()
+        viewModel.onDraftChange { it.copy(url = "https://c.example/h.m3u8|Cookie=a=b&X-Token=t") }
+        assertThat(viewModel.state.value.draft?.headerFields).isEqualTo(HeaderFields(cookie = "a=b", other = "X-Token=t"))
+
+        viewModel.onDraftChange { it.copy(headerFields = it.headerFields.copy(other = "broken")) }
+        viewModel.onDraftSave()
+        assertThat(viewModel.state.value.draft?.otherHeadersInvalid).isTrue()
+
+        viewModel.onDraftChange { it.copy(headerFields = it.headerFields.copy(other = "X-Token=t", origin = "https://o.example")) }
+        viewModel.onDraftSave()
+        assertThat(repo.entries.value.last().headers)
+            .containsExactly("X-Token", "t", "Cookie", "a=b", "Origin", "https://o.example")
+
+        viewModel.onEditStream(repo.entries.value.lastIndex)
+        assertThat(viewModel.state.value.draft?.headerFields?.cookie).isEqualTo("a=b")
     }
 
     @Test

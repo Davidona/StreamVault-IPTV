@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">Enkelt stream</string>
     <string name="single_stream_subtitle">Afspil et stream-link, eller gem det i en af dine playlister.</string>
-    <string name="single_stream_setup_hint">Har du kun ét stream-link?</string>
     <string name="single_stream_url_label">Stream-URL</string>
     <string name="single_stream_url_error">Indtast et link, der starter med http://, https://, rtsp://, rtmp://, udp:// eller rtp://.</string>
     <string name="single_stream_advanced_show">Vis avancerede indstillinger</string>
@@ -422,6 +421,16 @@
     <string name="single_stream_user_agent_label">User-Agent (valgfri)</string>
     <string name="single_stream_referer_label">Referer (valgfri)</string>
     <string name="single_stream_header_error">Fjern linjeskift og kontroltegn fra denne værdi.</string>
+    <string name="single_stream_cookie_label">Cookie (valgfrit)</string>
+    <string name="single_stream_origin_label">Origin (valgfrit)</string>
+    <string name="single_stream_other_headers_label">Andre headere (valgfrit)</string>
+    <string name="single_stream_other_headers_placeholder">Navn=værdi&amp;Navn=værdi</string>
+    <string name="single_stream_other_headers_error">Skriv hver header som Navn=værdi, og adskil dem med &amp;. User-Agent og Referer har deres egne felter.</string>
+    <string name="single_stream_drm_label">DRM (valgfrit)</string>
+    <string name="single_stream_drm_none">Ingen</string>
+    <string name="single_stream_drm_keys_label">Nøgler (KID:KEY) eller licens-URL</string>
+    <string name="single_stream_drm_license_label">URL til licensserver (valgfrit)</string>
+    <string name="single_stream_drm_error">Angiv en URL til en licensserver, eller for ClearKey nøglerne som KID:KEY.</string>
     <string name="single_stream_recent_title">Seneste</string>
     <string name="single_stream_recent_remove">Fjern %1$s fra seneste</string>
     <string name="single_stream_play">Afspil</string>

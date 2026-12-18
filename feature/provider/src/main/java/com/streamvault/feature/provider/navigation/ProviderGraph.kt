@@ -36,7 +36,6 @@ fun NavGraphBuilder.registerProviderGraph(
             initialM3uUrl = m3uUrl,
             onBack = { actions.back() },
             backupPreviewContent = backupPreviewContent,
-            onPlaySingleStream = { request -> actions.openPlayer(request) },
             onProviderAdded = dropUnlessResumed {
                 // All create-provider protocols finish through this shared route.
                 // Only edits return to the screen that launched setup.

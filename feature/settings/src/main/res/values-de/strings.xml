@@ -567,6 +567,7 @@
     <string name="settings_provider_live_onboarding_failed">Live-Einrichtung muss wiederholt werden. Anbieter synchronisieren, um es erneut zu versuchen.</string>
     <string name="settings_no_providers">Keine Anbieter konfiguriert</string>
     <string name="settings_add_provider">Anbieter hinzufügen</string>
+    <string name="settings_single_stream">Einzelner Stream</string>
     <string name="settings_provider_selector_hint">Wählen Sie einen Anbieter aus, um Details und Aktionen anzuzeigen.</string>
     <string name="settings_no_providers_subtitle">Fügen Sie einen Anbieter hinzu, um Wiedergabe, Programmdaten und den Rest des TV-Erlebnisses freizuschalten.</string>
     <string name="settings_recording_storage_title">Aufnahmespeicher</string>

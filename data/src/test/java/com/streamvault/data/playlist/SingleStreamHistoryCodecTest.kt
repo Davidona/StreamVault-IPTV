@@ -1,6 +1,7 @@
 package com.streamvault.data.playlist
 
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.domain.model.DrmScheme
 import com.streamvault.domain.model.ManagedPlaylistEntry
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -14,7 +15,9 @@ class SingleStreamHistoryCodecTest {
     fun `entries round-trip through the stored json`() {
         val entries = listOf(
             ManagedPlaylistEntry(name = "News \"HD\"", url = "https://n.example/x?a=1&b=2", userAgent = "UA/1", referer = "https://r/"),
-            ManagedPlaylistEntry(name = "", url = "rtsp://cam.local/live")
+            ManagedPlaylistEntry(name = "", url = "rtsp://cam.local/live"),
+            ManagedPlaylistEntry(name = "Keys", url = "https://c/a.mpd", drmScheme = DrmScheme.CLEARKEY, drmLicense = "00112233445566778899aabbccddeeff:ffeeddccbbaa99887766554433221100"),
+            ManagedPlaylistEntry(name = "Cookie", url = "https://c/b.m3u8", headers = linkedMapOf("Cookie" to "a=b", "X-Token" to "t"))
         )
 
         val decoded = SingleStreamHistoryRepositoryImpl.decode(SingleStreamHistoryRepositoryImpl.encode(entries))

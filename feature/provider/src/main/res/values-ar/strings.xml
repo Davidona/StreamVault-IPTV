@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">بث واحد</string>
     <string name="single_stream_subtitle">شغّل رابط بث أو احفظه في إحدى قوائم التشغيل لديك.</string>
-    <string name="single_stream_setup_hint">هل لديك رابط بث واحد فقط؟</string>
     <string name="single_stream_url_label">عنوان URL للبث</string>
     <string name="single_stream_url_error">أدخل رابطًا يبدأ بـ http://, https://, rtsp://, rtmp://, udp:// أو rtp://.</string>
     <string name="single_stream_advanced_show">إظهار الخيارات المتقدمة</string>
@@ -422,6 +421,16 @@
     <string name="single_stream_user_agent_label">User-Agent (اختياري)</string>
     <string name="single_stream_referer_label">Referer (اختياري)</string>
     <string name="single_stream_header_error">أزل فواصل الأسطر وأحرف التحكم من هذه القيمة.</string>
+    <string name="single_stream_cookie_label">Cookie (اختياري)</string>
+    <string name="single_stream_origin_label">Origin (اختياري)</string>
+    <string name="single_stream_other_headers_label">ترويسات أخرى (اختياري)</string>
+    <string name="single_stream_other_headers_placeholder">الاسم=القيمة&amp;الاسم=القيمة</string>
+    <string name="single_stream_other_headers_error">اكتب كل ترويسة بصيغة الاسم=القيمة وافصل بينها بـ &amp;. لـ User-Agent وReferer حقلان خاصان.</string>
+    <string name="single_stream_drm_label">DRM (اختياري)</string>
+    <string name="single_stream_drm_none">بلا</string>
+    <string name="single_stream_drm_keys_label">المفاتيح (KID:KEY) أو رابط الترخيص</string>
+    <string name="single_stream_drm_license_label">رابط خادم الترخيص (اختياري)</string>
+    <string name="single_stream_drm_error">أدخل رابط خادم الترخيص، أو مفاتيح ClearKey بصيغة KID:KEY.</string>
     <string name="single_stream_recent_title">الأخيرة</string>
     <string name="single_stream_recent_remove">إزالة %1$s من الأخيرة</string>
     <string name="single_stream_play">تشغيل</string>

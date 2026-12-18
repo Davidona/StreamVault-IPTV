@@ -556,6 +556,7 @@
     <string name="settings_provider_live_onboarding_failed">إعداد البث المباشر يحتاج إعادة محاولة. زامن هذا المزود للمحاولة مجدداً.</string>
     <string name="settings_no_providers">لا توجد مزوّدات مُهيأة</string>
     <string name="settings_add_provider">إضافة مزوّد</string>
+    <string name="settings_single_stream">بث واحد</string>
     <string name="settings_provider_selector_hint">اختر مزوّدًا لعرض التفاصيل والإجراءات.</string>
     <string name="settings_no_providers_subtitle">أضف مزودًا لتمكين التشغيل وبيانات الدليل وبقية تجربة التلفزيون.</string>
     <string name="settings_recording_storage_title">تخزين التسجيل</string>

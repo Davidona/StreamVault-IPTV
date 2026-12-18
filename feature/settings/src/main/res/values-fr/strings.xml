@@ -567,6 +567,7 @@
     <string name="settings_provider_live_onboarding_failed">La configuration en direct doit être relancée. Synchronisez ce fournisseur pour réessayer.</string>
     <string name="settings_no_providers">Aucun fournisseur configuré</string>
     <string name="settings_add_provider">Ajouter un fournisseur</string>
+    <string name="settings_single_stream">Flux unique</string>
     <string name="settings_provider_selector_hint">Sélectionnez un fournisseur pour afficher les détails et les actions.</string>
     <string name="settings_no_providers_subtitle">Ajoutez un fournisseur pour débloquer la lecture, les données de guidage et le reste de l’expérience TV.</string>
     <string name="settings_recording_storage_title">Stockage d’enregistrement</string>

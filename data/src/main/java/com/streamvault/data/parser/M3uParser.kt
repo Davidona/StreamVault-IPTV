@@ -126,7 +126,7 @@ class M3uParser {
                         pendingExtinf != null -> {
                             val (streamUrl, suffixHeaders) = splitStreamUrl(line)
                             suffixHeaders.forEach { (name, value) ->
-                                pendingPlaybackMetadata?.applyHeader(name, value)
+                                pendingPlaybackMetadata?.applyLinkOption(name, value)
                             }
                             parseEntry(
                                 pendingExtinf!!,
@@ -225,7 +225,7 @@ class M3uParser {
                     pendingExtinf != null -> {
                         val (streamUrl, suffixHeaders) = splitStreamUrl(line)
                         suffixHeaders.forEach { (name, value) ->
-                            pendingPlaybackMetadata?.applyHeader(name, value)
+                            pendingPlaybackMetadata?.applyLinkOption(name, value)
                         }
                         val resolvedUrl = resolver.resolve(streamUrl)
                         val parsedEntry = parseEntry(

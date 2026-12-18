@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">단일 스트림</string>
     <string name="single_stream_subtitle">스트림 링크를 재생하거나 재생목록 중 하나에 저장하세요.</string>
-    <string name="single_stream_setup_hint">스트림 링크가 하나뿐인가요?</string>
     <string name="single_stream_url_label">스트림 URL</string>
     <string name="single_stream_url_error">http://, https://, rtsp://, rtmp://, udp:// 또는 rtp://로 시작하는 링크를 입력하세요.</string>
     <string name="single_stream_advanced_show">고급 옵션 표시</string>
@@ -422,6 +421,16 @@
     <string name="single_stream_user_agent_label">User-Agent(선택사항)</string>
     <string name="single_stream_referer_label">Referer(선택사항)</string>
     <string name="single_stream_header_error">이 값에서 줄바꿈과 제어 문자를 제거하세요.</string>
+    <string name="single_stream_cookie_label">Cookie(선택 사항)</string>
+    <string name="single_stream_origin_label">Origin(선택 사항)</string>
+    <string name="single_stream_other_headers_label">기타 헤더(선택 사항)</string>
+    <string name="single_stream_other_headers_placeholder">이름=값&amp;이름=값</string>
+    <string name="single_stream_other_headers_error">각 헤더를 이름=값 형식으로 쓰고 &amp;로 구분하세요. User-Agent와 Referer는 별도 입력란이 있습니다.</string>
+    <string name="single_stream_drm_label">DRM(선택 사항)</string>
+    <string name="single_stream_drm_none">없음</string>
+    <string name="single_stream_drm_keys_label">키(KID:KEY) 또는 라이선스 URL</string>
+    <string name="single_stream_drm_license_label">라이선스 서버 URL(선택 사항)</string>
+    <string name="single_stream_drm_error">라이선스 서버 URL을 입력하거나 ClearKey의 경우 키를 KID:KEY 형식으로 입력하세요.</string>
     <string name="single_stream_recent_title">최근</string>
     <string name="single_stream_recent_remove">최근 항목에서 %1$s 삭제</string>
     <string name="single_stream_play">재생</string>

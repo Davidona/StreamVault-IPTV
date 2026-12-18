@@ -646,6 +646,7 @@
     <string name="settings_provider_live_onboarding_failed">Kailangan ng retry ang live setup. I-sync ang provider na ito para subukan muli.</string>
     <string name="settings_no_providers">Walang naka-configure na provider</string>
     <string name="settings_add_provider">Magdagdag ng Provider</string>
+    <string name="settings_single_stream">Iisang stream</string>
     <string name="settings_provider_selector_hint">Pumili ng naka-save na provider para tingnan ang detalye at aksyon nito.</string>
     <string name="settings_provider_inventory_title">Mga provider mo</string>
     <string name="settings_provider_in_use">Ginagamit</string>

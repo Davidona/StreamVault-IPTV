@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">Jednotlivý stream</string>
     <string name="single_stream_subtitle">Prehrajte odkaz na stream alebo ho uložte do jedného zo svojich playlistov.</string>
-    <string name="single_stream_setup_hint">Máte len jeden odkaz na stream?</string>
     <string name="single_stream_url_label">URL streamu</string>
     <string name="single_stream_url_error">Zadajte odkaz začínajúci na http://, https://, rtsp://, rtmp://, udp:// alebo rtp://.</string>
     <string name="single_stream_advanced_show">Zobraziť rozšírené možnosti</string>
@@ -422,6 +421,16 @@
     <string name="single_stream_user_agent_label">User-Agent (voliteľné)</string>
     <string name="single_stream_referer_label">Referer (voliteľné)</string>
     <string name="single_stream_header_error">Odstráňte z tejto hodnoty zalomenia riadkov a riadiace znaky.</string>
+    <string name="single_stream_cookie_label">Cookie (voliteľné)</string>
+    <string name="single_stream_origin_label">Origin (voliteľné)</string>
+    <string name="single_stream_other_headers_label">Ďalšie hlavičky (voliteľné)</string>
+    <string name="single_stream_other_headers_placeholder">Názov=hodnota&amp;Názov=hodnota</string>
+    <string name="single_stream_other_headers_error">Každú hlavičku zapíšte ako Názov=hodnota a oddeľte ich znakom &amp;. User-Agent a Referer majú vlastné polia.</string>
+    <string name="single_stream_drm_label">DRM (voliteľné)</string>
+    <string name="single_stream_drm_none">Žiadne</string>
+    <string name="single_stream_drm_keys_label">Kľúče (KID:KEY) alebo URL licencie</string>
+    <string name="single_stream_drm_license_label">URL licenčného servera (voliteľné)</string>
+    <string name="single_stream_drm_error">Zadajte URL licenčného servera alebo pre ClearKey kľúče v tvare KID:KEY.</string>
     <string name="single_stream_recent_title">Nedávne</string>
     <string name="single_stream_recent_remove">Odstrániť %1$s z nedávnych</string>
     <string name="single_stream_play">Prehrať</string>

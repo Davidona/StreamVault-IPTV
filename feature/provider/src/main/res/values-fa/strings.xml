@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">پخش تکی</string>
     <string name="single_stream_subtitle">پیوند یک پخش را اجرا کنید یا آن را در یکی از لیست‌های پخش خود ذخیره کنید.</string>
-    <string name="single_stream_setup_hint">فقط یک پیوند پخش دارید؟</string>
     <string name="single_stream_url_label">نشانی URL پخش</string>
     <string name="single_stream_url_error">پیوندی وارد کنید که با http://, https://, rtsp://, rtmp://, udp:// یا rtp:// شروع شود.</string>
     <string name="single_stream_advanced_show">نمایش گزینه‌های پیشرفته</string>
@@ -422,6 +421,16 @@
     <string name="single_stream_user_agent_label">User-Agent (اختیاری)</string>
     <string name="single_stream_referer_label">Referer (اختیاری)</string>
     <string name="single_stream_header_error">شکست خط و نویسه‌های کنترلی را از این مقدار حذف کنید.</string>
+    <string name="single_stream_cookie_label">Cookie (اختیاری)</string>
+    <string name="single_stream_origin_label">Origin (اختیاری)</string>
+    <string name="single_stream_other_headers_label">سرآیندهای دیگر (اختیاری)</string>
+    <string name="single_stream_other_headers_placeholder">نام=مقدار&amp;نام=مقدار</string>
+    <string name="single_stream_other_headers_error">هر سرآیند را به‌صورت نام=مقدار بنویسید و آن‌ها را با &amp; جدا کنید. User-Agent و Referer فیلدهای جداگانه دارند.</string>
+    <string name="single_stream_drm_label">DRM (اختیاری)</string>
+    <string name="single_stream_drm_none">هیچ</string>
+    <string name="single_stream_drm_keys_label">کلیدها (KID:KEY) یا نشانی مجوز</string>
+    <string name="single_stream_drm_license_label">نشانی سرور مجوز (اختیاری)</string>
+    <string name="single_stream_drm_error">نشانی سرور مجوز را وارد کنید، یا برای ClearKey کلیدها را به‌صورت KID:KEY.</string>
     <string name="single_stream_recent_title">اخیر</string>
     <string name="single_stream_recent_remove">حذف %1$s از اخیر</string>
     <string name="single_stream_play">پخش</string>

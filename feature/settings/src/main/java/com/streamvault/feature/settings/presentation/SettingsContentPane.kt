@@ -47,6 +47,7 @@ public fun SettingsContentPane(
     dialogState: SettingsScreenDialogState,
     providerState: SettingsProviderSectionState,
     onAddProvider: () -> Unit,
+    onSingleStream: (() -> Unit)?,
     onEditProvider: (Provider) -> Unit,
     onNavigateToParentalControl: (Long) -> Unit,
     onChooseRecordingFolder: () -> Unit,
@@ -331,6 +332,7 @@ public fun SettingsContentPane(
                         providerSection(
                             uiState = uiState,
                             onAddProvider = onAddProvider,
+                            onSingleStream = onSingleStream,
                             onEditProvider = onEditProvider,
                             onNavigateToParentalControl = onNavigateToParentalControl,
                             viewModel = viewModel,

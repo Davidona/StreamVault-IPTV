@@ -646,6 +646,7 @@
     <string name="settings_provider_live_onboarding_failed">Настройката на ТВ на живо изисква повторен опит. Синхронизирайте този доставчик, за да опитате отново.</string>
     <string name="settings_no_providers">Няма конфигурирани доставчици</string>
     <string name="settings_add_provider">Добави доставчик</string>
+    <string name="settings_single_stream">Единичен стрийм</string>
     <string name="settings_provider_selector_hint">Изберете запазен доставчик, за да видите подробностите и действията му.</string>
     <string name="settings_provider_inventory_title">Вашите доставчици</string>
     <string name="settings_provider_in_use">Използва се</string>

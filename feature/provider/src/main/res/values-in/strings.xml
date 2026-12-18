@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">Stream tunggal</string>
     <string name="single_stream_subtitle">Putar tautan stream atau simpan ke salah satu daftar putar Anda.</string>
-    <string name="single_stream_setup_hint">Hanya punya satu tautan stream?</string>
     <string name="single_stream_url_label">URL stream</string>
     <string name="single_stream_url_error">Masukkan tautan yang diawali dengan http://, https://, rtsp://, rtmp://, udp:// atau rtp://.</string>
     <string name="single_stream_advanced_show">Tampilkan opsi lanjutan</string>
@@ -422,6 +421,16 @@
     <string name="single_stream_user_agent_label">User-Agent (opsional)</string>
     <string name="single_stream_referer_label">Referer (opsional)</string>
     <string name="single_stream_header_error">Hapus jeda baris dan karakter kontrol dari nilai ini.</string>
+    <string name="single_stream_cookie_label">Cookie (opsional)</string>
+    <string name="single_stream_origin_label">Origin (opsional)</string>
+    <string name="single_stream_other_headers_label">Header lainnya (opsional)</string>
+    <string name="single_stream_other_headers_placeholder">Nama=nilai&amp;Nama=nilai</string>
+    <string name="single_stream_other_headers_error">Tulis setiap header sebagai Nama=nilai dan pisahkan dengan &amp;. User-Agent dan Referer punya kolom sendiri.</string>
+    <string name="single_stream_drm_label">DRM (opsional)</string>
+    <string name="single_stream_drm_none">Tidak ada</string>
+    <string name="single_stream_drm_keys_label">Kunci (KID:KEY) atau URL lisensi</string>
+    <string name="single_stream_drm_license_label">URL server lisensi (opsional)</string>
+    <string name="single_stream_drm_error">Masukkan URL server lisensi, atau untuk ClearKey kuncinya sebagai KID:KEY.</string>
     <string name="single_stream_recent_title">Terbaru</string>
     <string name="single_stream_recent_remove">Hapus %1$s dari terbaru</string>
     <string name="single_stream_play">Putar</string>

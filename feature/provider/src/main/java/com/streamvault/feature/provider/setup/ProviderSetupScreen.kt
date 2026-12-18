@@ -39,8 +39,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
 import com.streamvault.core.ui.design.requestFocusSafely
-import com.streamvault.core.ui.design.LocalAppSpacing
-import com.streamvault.feature.provider.singlestream.SingleStreamEntryButton
 import com.streamvault.core.ui.design.TvInitialFocus
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.focus.focusProperties
@@ -129,7 +127,6 @@ fun ProviderSetupScreen(
     initialImportUri: String? = null,
     initialM3uUrl: String? = null,
     backupPreviewContent: ProviderBackupPreviewContent,
-    onPlaySingleStream: (com.streamvault.core.navigation.PlayerNavigationRequest) -> Unit = {},
     viewModel: ProviderSetupViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -191,7 +188,6 @@ fun ProviderSetupScreen(
     var handledInitialM3uUrl by rememberSaveable { mutableStateOf<String?>(null) }
     var showDiscardDraftDialog by rememberSaveable { mutableStateOf(false) }
     var showImportOptionsDialog by rememberSaveable { mutableStateOf(false) }
-    var showSingleStreamDialog by rememberSaveable { mutableStateOf(false) }
 
     // ?? File import helper ????????????????????????????????????????????????????
     fun importM3uUri(uri: android.net.Uri) {
@@ -531,7 +527,6 @@ fun ProviderSetupScreen(
             onBack = { backOrConfirmDiscard() },
             onSelectSource = ::onSourceTypeSelected,
             onImportClick = { showImportOptionsDialog = true },
-            onSingleStreamClick = { showSingleStreamDialog = true },
             selectedFocusRequester = sourceFocusRequester,
             onPrimaryClick = when (sourceType) {
                 SourceType.XTREAM -> onLoginXtream
@@ -688,24 +683,13 @@ fun ProviderSetupScreen(
                     modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Row(
+                    SourceTypeTabRow(
+                        sourceType = sourceType,
+                        isEditing = uiState.isEditing,
+                        onSelect = ::onSourceTypeSelected,
                         modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs)
-                    ) {
-                        SourceTypeTabRow(
-                            sourceType = sourceType,
-                            isEditing = uiState.isEditing,
-                            onSelect = ::onSourceTypeSelected,
-                            modifier = Modifier.weight(1f),
-                            selectedFocusRequester = sourceFocusRequester
-                        )
-                        if (!uiState.isEditing) {
-                            // Tertiary: a way out for someone who only has one stream link, below the
-                            // screen's primary action in weight.
-                            SingleStreamEntryButton(onClick = { showSingleStreamDialog = true })
-                        }
-                    }
+                        selectedFocusRequester = sourceFocusRequester
+                    )
                     ProviderFormContent(
                         sourceType = sourceType,
                         firstFieldFocusRequester = firstFieldFocusRequester,
@@ -903,20 +887,6 @@ fun ProviderSetupScreen(
         )
     }
 
-    if (showSingleStreamDialog) {
-        com.streamvault.feature.provider.singlestream.SingleStreamDialog(
-            onPlay = { request ->
-                showSingleStreamDialog = false
-                onPlaySingleStream(request)
-            },
-            onDismiss = { showSingleStreamDialog = false },
-            onAddAsProvider = { url ->
-                showSingleStreamDialog = false
-                onSourceTypeSelected(SourceType.M3U_URL)
-                m3uUrl = ProviderInputSanitizer.sanitizeUrlForEditing(url)
-            }
-        )
-    }
     if (showImportOptionsDialog) {
         ImportOptionsDialog(
             isImportingBackup = uiState.isImportingBackup || uiState.syncProgress != null,

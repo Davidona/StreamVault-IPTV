@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">Enkele stream</string>
     <string name="single_stream_subtitle">Speel een streamlink af of sla hem op in een van je playlists.</string>
-    <string name="single_stream_setup_hint">Heb je maar één streamlink?</string>
     <string name="single_stream_url_label">Stream-URL</string>
     <string name="single_stream_url_error">Voer een link in die begint met http://, https://, rtsp://, rtmp://, udp:// of rtp://.</string>
     <string name="single_stream_advanced_show">Geavanceerde opties tonen</string>
@@ -422,6 +421,16 @@
     <string name="single_stream_user_agent_label">User-Agent (optioneel)</string>
     <string name="single_stream_referer_label">Referer (optioneel)</string>
     <string name="single_stream_header_error">Verwijder regeleinden en besturingstekens uit deze waarde.</string>
+    <string name="single_stream_cookie_label">Cookie (optioneel)</string>
+    <string name="single_stream_origin_label">Origin (optioneel)</string>
+    <string name="single_stream_other_headers_label">Andere headers (optioneel)</string>
+    <string name="single_stream_other_headers_placeholder">Naam=waarde&amp;Naam=waarde</string>
+    <string name="single_stream_other_headers_error">Schrijf elke header als Naam=waarde en scheid ze met &amp;. User-Agent en Referer hebben eigen velden.</string>
+    <string name="single_stream_drm_label">DRM (optioneel)</string>
+    <string name="single_stream_drm_none">Geen</string>
+    <string name="single_stream_drm_keys_label">Sleutels (KID:KEY) of licentie-URL</string>
+    <string name="single_stream_drm_license_label">URL van licentieserver (optioneel)</string>
+    <string name="single_stream_drm_error">Voer een URL van een licentieserver in, of voor ClearKey de sleutels als KID:KEY.</string>
     <string name="single_stream_recent_title">Recent</string>
     <string name="single_stream_recent_remove">%1$s verwijderen uit recent</string>
     <string name="single_stream_play">Afspelen</string>

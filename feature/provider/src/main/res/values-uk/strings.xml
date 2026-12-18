@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">Один потік</string>
     <string name="single_stream_subtitle">Відтворіть посилання на потік або збережіть його в один зі своїх плейлистів.</string>
-    <string name="single_stream_setup_hint">Маєте лише одне посилання на потік?</string>
     <string name="single_stream_url_label">URL потоку</string>
     <string name="single_stream_url_error">Введіть посилання, що починається з http://, https://, rtsp://, rtmp://, udp:// або rtp://.</string>
     <string name="single_stream_advanced_show">Показати додаткові параметри</string>
@@ -422,6 +421,16 @@
     <string name="single_stream_user_agent_label">User-Agent (необов\'язково)</string>
     <string name="single_stream_referer_label">Referer (необов\'язково)</string>
     <string name="single_stream_header_error">Видаліть із цього значення розриви рядків і керувальні символи.</string>
+    <string name="single_stream_cookie_label">Cookie (необов’язково)</string>
+    <string name="single_stream_origin_label">Origin (необов’язково)</string>
+    <string name="single_stream_other_headers_label">Інші заголовки (необов’язково)</string>
+    <string name="single_stream_other_headers_placeholder">Назва=значення&amp;Назва=значення</string>
+    <string name="single_stream_other_headers_error">Пишіть кожен заголовок як Назва=значення і розділяйте їх знаком &amp;. Для User-Agent і Referer є окремі поля.</string>
+    <string name="single_stream_drm_label">DRM (необов’язково)</string>
+    <string name="single_stream_drm_none">Немає</string>
+    <string name="single_stream_drm_keys_label">Ключі (KID:KEY) або URL ліцензії</string>
+    <string name="single_stream_drm_license_label">URL сервера ліцензій (необов’язково)</string>
+    <string name="single_stream_drm_error">Введіть URL сервера ліцензій або для ClearKey ключі у форматі KID:KEY.</string>
     <string name="single_stream_recent_title">Нещодавні</string>
     <string name="single_stream_recent_remove">Видалити «%1$s» із нещодавніх</string>
     <string name="single_stream_play">Відтворити</string>

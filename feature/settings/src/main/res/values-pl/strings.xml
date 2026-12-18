@@ -567,6 +567,7 @@
     <string name="settings_provider_live_onboarding_failed">Konfiguracja na żywo wymaga ponownej próby. Zsynchronizuj tego dostawcę, aby spróbować ponownie.</string>
     <string name="settings_no_providers">Nie skonfigurowano dostawców</string>
     <string name="settings_add_provider">Dodaj dostawcę</string>
+    <string name="settings_single_stream">Pojedynczy strumień</string>
     <string name="settings_provider_selector_hint">Wybierz dostawcę, aby zobaczyć szczegóły i działania.</string>
     <string name="settings_no_providers_subtitle">Dodaj dostawcę, aby odblokować odtwarzanie, dane programu i resztę telewizyjnych funkcji.</string>
     <string name="settings_recording_storage_title">Przechowywanie nagrań</string>

@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">Flux unique</string>
     <string name="single_stream_subtitle">Lisez un lien de flux ou enregistrez-le dans l\'une de vos playlists.</string>
-    <string name="single_stream_setup_hint">Vous n\'avez qu\'un seul lien de flux ?</string>
     <string name="single_stream_url_label">URL du flux</string>
     <string name="single_stream_url_error">Saisissez un lien commençant par http://, https://, rtsp://, rtmp://, udp:// ou rtp://.</string>
     <string name="single_stream_advanced_show">Afficher les options avancées</string>
@@ -422,6 +421,16 @@
     <string name="single_stream_user_agent_label">User-Agent (facultatif)</string>
     <string name="single_stream_referer_label">Referer (facultatif)</string>
     <string name="single_stream_header_error">Supprimez les sauts de ligne et les caractères de contrôle de cette valeur.</string>
+    <string name="single_stream_cookie_label">Cookie (facultatif)</string>
+    <string name="single_stream_origin_label">Origin (facultatif)</string>
+    <string name="single_stream_other_headers_label">Autres en-têtes (facultatif)</string>
+    <string name="single_stream_other_headers_placeholder">Nom=valeur&amp;Nom=valeur</string>
+    <string name="single_stream_other_headers_error">Écrivez chaque en-tête sous la forme Nom=valeur et séparez-les par &amp;. User-Agent et Referer ont leurs propres champs.</string>
+    <string name="single_stream_drm_label">DRM (facultatif)</string>
+    <string name="single_stream_drm_none">Aucun</string>
+    <string name="single_stream_drm_keys_label">Clés (KID:KEY) ou URL de licence</string>
+    <string name="single_stream_drm_license_label">URL du serveur de licences (facultatif)</string>
+    <string name="single_stream_drm_error">Saisissez l’URL d’un serveur de licences ou, pour ClearKey, les clés au format KID:KEY.</string>
     <string name="single_stream_recent_title">Récents</string>
     <string name="single_stream_recent_remove">Retirer %1$s des récents</string>
     <string name="single_stream_play">Lire</string>

@@ -191,6 +191,7 @@ internal fun PlayerViewModel.prepareCurrentItem(
         stremioMediaRequestHeaders = currentStremioMediaRequestHeaders,
         isSingleStream = isSingleStreamFlow.value,
         requestHeaders = currentRequestHeaders,
+        singleStreamDrm = currentSingleStreamDrm,
         stremioInlineSubtitles = currentStremioInlineSubtitles
     )
 }

@@ -32,13 +32,26 @@ class SingleStreamSaveEntryTest {
     }
 
     @Test
-    fun `ignores other headers`() {
+    fun `keeps other headers apart from user agent and referer`() {
         val entry = buildSingleStreamSaveEntry(
             "https://example.com/live.m3u8",
             "Ch",
-            mapOf("Authorization" to "Bearer x")
+            mapOf("Cookie" to " a=b ", "User-Agent" to "UA", "Host" to "evil")
         )
-        assertThat(entry.userAgent).isEmpty()
+        assertThat(entry.userAgent).isEqualTo("UA")
         assertThat(entry.referer).isEmpty()
+        assertThat(entry.headers).containsExactly("Cookie", "a=b")
+    }
+
+    @Test
+    fun `carries the stream's drm`() {
+        val entry = buildSingleStreamSaveEntry(
+            "https://example.com/live.mpd",
+            "Ch",
+            emptyMap(),
+            com.streamvault.domain.model.StreamDrmSettings(com.streamvault.domain.model.DrmScheme.CLEARKEY, " 00112233445566778899aabbccddeeff:ffeeddccbbaa99887766554433221100 ")
+        )
+        assertThat(entry.drmScheme).isEqualTo(com.streamvault.domain.model.DrmScheme.CLEARKEY)
+        assertThat(entry.drmLicense).isEqualTo("00112233445566778899aabbccddeeff:ffeeddccbbaa99887766554433221100")
     }
 }

@@ -215,6 +215,7 @@ private fun resolvedSettingsCatalog(
     )
     val controlEntries = listOf(
         setting("sources.add", SettingsCategory.SOURCES, SettingsPage.PROVIDERS, R.string.settings_add_provider, "playlist", "source"),
+        setting("sources.single_stream", SettingsCategory.SOURCES, SettingsPage.PROVIDERS, R.string.settings_single_stream, "stream url", "stream link", "play url", "watch by url"),
         setting("sources.automatic_sync", SettingsCategory.SOURCES, SettingsPage.PROVIDERS, R.string.settings_auto_sync_title, "scheduled sync", "background refresh", "schedule", "automatic refresh"),
         setting("sources.active_provider", SettingsCategory.SOURCES, SettingsPage.PROVIDERS, R.string.settings_provider_selector_hint, "active source"),
         setting("sources.edit", SettingsCategory.SOURCES, SettingsPage.PROVIDERS, R.string.settings_edit, "provider details"),

@@ -572,6 +572,7 @@
     <string name="settings_provider_live_onboarding_failed">הגדרת Live דורשת ניסיון חוזר. סנכרן ספק זה לנסות שוב.</string>
     <string name="settings_no_providers">לא הוגדרו ספקים</string>
     <string name="settings_add_provider">הוסף ספק</string>
+    <string name="settings_single_stream">שידור יחיד</string>
     <string name="settings_provider_selector_hint">בחר ספק כדי להציג פרטים ופעולות.</string>
     <string name="settings_no_providers_subtitle">הוסף ספק כדי לבטל את הנעילה של השמעה, נתוני הדרכה ושאר חוויית הטלוויזיה.</string>
     <plurals name="settings_provider_inventory_count">

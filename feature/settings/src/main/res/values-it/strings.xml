@@ -567,6 +567,7 @@
     <string name="settings_provider_live_onboarding_failed">La configurazione live richiede un nuovo tentativo. Sincronizza questo provider per riprovare.</string>
     <string name="settings_no_providers">Nessun provider configurato</string>
     <string name="settings_add_provider">Aggiungi fornitore</string>
+    <string name="settings_single_stream">Stream singolo</string>
     <string name="settings_provider_selector_hint">Seleziona un fornitore per visualizzare dettagli e azioni.</string>
     <string name="settings_no_providers_subtitle">Aggiungi un fornitore per sbloccare la riproduzione, i dati della guida e il resto dell\'esperienza TV.</string>
     <string name="settings_recording_storage_title">Archiviazione delle registrazioni</string>

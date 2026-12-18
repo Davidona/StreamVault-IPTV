@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">Enkelt strøm</string>
     <string name="single_stream_subtitle">Spill av en strømlenke, eller lagre den i en av spillelistene dine.</string>
-    <string name="single_stream_setup_hint">Har du bare én strømlenke?</string>
     <string name="single_stream_url_label">Strøm-URL</string>
     <string name="single_stream_url_error">Skriv inn en lenke som starter med http://, https://, rtsp://, rtmp://, udp:// eller rtp://.</string>
     <string name="single_stream_advanced_show">Vis avanserte alternativer</string>
@@ -422,6 +421,16 @@
     <string name="single_stream_user_agent_label">User-Agent (valgfritt)</string>
     <string name="single_stream_referer_label">Referer (valgfritt)</string>
     <string name="single_stream_header_error">Fjern linjeskift og kontrolltegn fra denne verdien.</string>
+    <string name="single_stream_cookie_label">Cookie (valgfritt)</string>
+    <string name="single_stream_origin_label">Origin (valgfritt)</string>
+    <string name="single_stream_other_headers_label">Andre overskrifter (valgfritt)</string>
+    <string name="single_stream_other_headers_placeholder">Navn=verdi&amp;Navn=verdi</string>
+    <string name="single_stream_other_headers_error">Skriv hver overskrift som Navn=verdi, og skill dem med &amp;. User-Agent og Referer har egne felt.</string>
+    <string name="single_stream_drm_label">DRM (valgfritt)</string>
+    <string name="single_stream_drm_none">Ingen</string>
+    <string name="single_stream_drm_keys_label">Nøkler (KID:KEY) eller lisens-URL</string>
+    <string name="single_stream_drm_license_label">URL til lisensserver (valgfritt)</string>
+    <string name="single_stream_drm_error">Skriv inn en URL til en lisensserver, eller for ClearKey nøklene som KID:KEY.</string>
     <string name="single_stream_recent_title">Nylige</string>
     <string name="single_stream_recent_remove">Fjern %1$s fra nylige</string>
     <string name="single_stream_play">Spill av</string>

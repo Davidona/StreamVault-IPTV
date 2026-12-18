@@ -189,6 +189,7 @@ data class PlayerPrepareIdentity(
     val stremioMediaRequestHeaders: Map<String, String> = emptyMap(),
     val isSingleStream: Boolean = false,
     val requestHeaders: Map<String, String> = emptyMap(),
+    val singleStreamDrm: com.streamvault.domain.model.StreamDrmSettings? = null,
     val stremioInlineSubtitles: List<StremioSubtitlePlaybackSource> = emptyList()
 )
 
@@ -208,6 +209,7 @@ internal fun buildPlayerPrepareIdentity(
     stremioMediaRequestHeaders: Map<String, String> = emptyMap(),
     isSingleStream: Boolean = false,
     requestHeaders: Map<String, String> = emptyMap(),
+    singleStreamDrm: com.streamvault.domain.model.StreamDrmSettings? = null,
     stremioInlineSubtitles: List<StremioSubtitlePlaybackSource> = emptyList()
 ): PlayerPrepareIdentity = PlayerPrepareIdentity(
     streamUrl = streamUrl,
@@ -226,6 +228,7 @@ internal fun buildPlayerPrepareIdentity(
     stremioMediaRequestHeaders = stremioMediaRequestHeaders,
     isSingleStream = isSingleStream,
     requestHeaders = requestHeaders,
+    singleStreamDrm = singleStreamDrm,
     stremioInlineSubtitles = stremioInlineSubtitles
 )
 

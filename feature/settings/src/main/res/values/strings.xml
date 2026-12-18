@@ -679,6 +679,7 @@
     <string name="settings_provider_live_onboarding_failed">Live setup needs retry. Sync this provider to try again.</string>
     <string name="settings_no_providers">No providers configured</string>
     <string name="settings_add_provider">Add Provider</string>
+    <string name="settings_single_stream">Single stream</string>
     <string name="settings_provider_selector_hint">Choose a saved provider to view its details and actions.</string>
     <string name="settings_provider_inventory_title">Your providers</string>
     <string name="settings_provider_in_use">In use</string>

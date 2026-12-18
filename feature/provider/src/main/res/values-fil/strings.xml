@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">Iisang stream</string>
     <string name="single_stream_subtitle">I-play ang link ng stream o i-save ito sa isa sa iyong mga playlist.</string>
-    <string name="single_stream_setup_hint">Isang stream link lang ba ang mayroon ka?</string>
     <string name="single_stream_url_label">URL ng stream</string>
     <string name="single_stream_url_error">Maglagay ng link na nagsisimula sa http://, https://, rtsp://, rtmp://, udp:// o rtp://.</string>
     <string name="single_stream_advanced_show">Ipakita ang mga advanced na opsyon</string>
@@ -422,6 +421,16 @@
     <string name="single_stream_user_agent_label">User-Agent (opsyonal)</string>
     <string name="single_stream_referer_label">Referer (opsyonal)</string>
     <string name="single_stream_header_error">Alisin ang mga line break at control character sa value na ito.</string>
+    <string name="single_stream_cookie_label">Cookie (opsyonal)</string>
+    <string name="single_stream_origin_label">Origin (opsyonal)</string>
+    <string name="single_stream_other_headers_label">Iba pang header (opsyonal)</string>
+    <string name="single_stream_other_headers_placeholder">Pangalan=halaga&amp;Pangalan=halaga</string>
+    <string name="single_stream_other_headers_error">Isulat ang bawat header bilang Pangalan=halaga at paghiwalayin ng &amp;. May sariling field ang User-Agent at Referer.</string>
+    <string name="single_stream_drm_label">DRM (opsyonal)</string>
+    <string name="single_stream_drm_none">Wala</string>
+    <string name="single_stream_drm_keys_label">Mga key (KID:KEY) o URL ng lisensya</string>
+    <string name="single_stream_drm_license_label">URL ng license server (opsyonal)</string>
+    <string name="single_stream_drm_error">Maglagay ng URL ng license server, o para sa ClearKey ang mga key bilang KID:KEY.</string>
     <string name="single_stream_recent_title">Kamakailan</string>
     <string name="single_stream_recent_remove">Alisin ang %1$s sa kamakailan</string>
     <string name="single_stream_play">I-play</string>

@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">Transmisión única</string>
     <string name="single_stream_subtitle">Reproduce un enlace de transmisión o guárdalo en una de tus listas.</string>
-    <string name="single_stream_setup_hint">¿Solo tienes un enlace de transmisión?</string>
     <string name="single_stream_url_label">URL de la transmisión</string>
     <string name="single_stream_url_error">Introduce un enlace que empiece por http://, https://, rtsp://, rtmp://, udp:// o rtp://.</string>
     <string name="single_stream_advanced_show">Mostrar opciones avanzadas</string>
@@ -422,6 +421,16 @@
     <string name="single_stream_user_agent_label">User-Agent (opcional)</string>
     <string name="single_stream_referer_label">Referer (opcional)</string>
     <string name="single_stream_header_error">Quita los saltos de línea y los caracteres de control de este valor.</string>
+    <string name="single_stream_cookie_label">Cookie (opcional)</string>
+    <string name="single_stream_origin_label">Origin (opcional)</string>
+    <string name="single_stream_other_headers_label">Otros encabezados (opcional)</string>
+    <string name="single_stream_other_headers_placeholder">Nombre=valor&amp;Nombre=valor</string>
+    <string name="single_stream_other_headers_error">Escribe cada encabezado como Nombre=valor y sepáralos con &amp;. User-Agent y Referer tienen sus propios campos.</string>
+    <string name="single_stream_drm_label">DRM (opcional)</string>
+    <string name="single_stream_drm_none">Ninguno</string>
+    <string name="single_stream_drm_keys_label">Claves (KID:KEY) o URL de licencia</string>
+    <string name="single_stream_drm_license_label">URL del servidor de licencias (opcional)</string>
+    <string name="single_stream_drm_error">Introduce una URL de servidor de licencias o, para ClearKey, las claves como KID:KEY.</string>
     <string name="single_stream_recent_title">Recientes</string>
     <string name="single_stream_recent_remove">Quitar %1$s de recientes</string>
     <string name="single_stream_play">Reproducir</string>

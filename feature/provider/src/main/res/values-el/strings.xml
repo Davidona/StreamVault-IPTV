@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">Μεμονωμένη ροή</string>
     <string name="single_stream_subtitle">Αναπαράγετε έναν σύνδεσμο ροής ή αποθηκεύστε τον σε μία από τις λίστες αναπαραγωγής σας.</string>
-    <string name="single_stream_setup_hint">Έχετε μόνο έναν σύνδεσμο ροής;</string>
     <string name="single_stream_url_label">URL ροής</string>
     <string name="single_stream_url_error">Εισαγάγετε έναν σύνδεσμο που ξεκινά με http://, https://, rtsp://, rtmp://, udp:// ή rtp://.</string>
     <string name="single_stream_advanced_show">Εμφάνιση σύνθετων επιλογών</string>
@@ -422,6 +421,16 @@
     <string name="single_stream_user_agent_label">User-Agent (προαιρετικό)</string>
     <string name="single_stream_referer_label">Referer (προαιρετικό)</string>
     <string name="single_stream_header_error">Αφαιρέστε τις αλλαγές γραμμής και τους χαρακτήρες ελέγχου από αυτήν την τιμή.</string>
+    <string name="single_stream_cookie_label">Cookie (προαιρετικό)</string>
+    <string name="single_stream_origin_label">Origin (προαιρετικό)</string>
+    <string name="single_stream_other_headers_label">Άλλες κεφαλίδες (προαιρετικό)</string>
+    <string name="single_stream_other_headers_placeholder">Όνομα=τιμή&amp;Όνομα=τιμή</string>
+    <string name="single_stream_other_headers_error">Γράψτε κάθε κεφαλίδα ως Όνομα=τιμή και χωρίστε τες με &amp;. Τα User-Agent και Referer έχουν δικά τους πεδία.</string>
+    <string name="single_stream_drm_label">DRM (προαιρετικό)</string>
+    <string name="single_stream_drm_none">Κανένα</string>
+    <string name="single_stream_drm_keys_label">Κλειδιά (KID:KEY) ή URL άδειας</string>
+    <string name="single_stream_drm_license_label">URL διακομιστή αδειών (προαιρετικό)</string>
+    <string name="single_stream_drm_error">Εισαγάγετε URL διακομιστή αδειών ή, για ClearKey, τα κλειδιά ως KID:KEY.</string>
     <string name="single_stream_recent_title">Πρόσφατα</string>
     <string name="single_stream_recent_remove">Κατάργηση του %1$s από τα πρόσφατα</string>
     <string name="single_stream_play">Αναπαραγωγή</string>

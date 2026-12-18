@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">Einzelner Stream</string>
     <string name="single_stream_subtitle">Spiele einen Stream-Link ab oder speichere ihn in einer deiner Playlists.</string>
-    <string name="single_stream_setup_hint">Du hast nur einen Stream-Link?</string>
     <string name="single_stream_url_label">Stream-URL</string>
     <string name="single_stream_url_error">Gib einen Link ein, der mit http://, https://, rtsp://, rtmp://, udp:// oder rtp:// beginnt.</string>
     <string name="single_stream_advanced_show">Erweiterte Optionen anzeigen</string>
@@ -422,6 +421,16 @@
     <string name="single_stream_user_agent_label">User-Agent (optional)</string>
     <string name="single_stream_referer_label">Referer (optional)</string>
     <string name="single_stream_header_error">Entferne Zeilenumbrüche und Steuerzeichen aus diesem Wert.</string>
+    <string name="single_stream_cookie_label">Cookie (optional)</string>
+    <string name="single_stream_origin_label">Origin (optional)</string>
+    <string name="single_stream_other_headers_label">Weitere Header (optional)</string>
+    <string name="single_stream_other_headers_placeholder">Name=Wert&amp;Name=Wert</string>
+    <string name="single_stream_other_headers_error">Schreib jeden Header als Name=Wert und trenne sie mit &amp;. User-Agent und Referer haben eigene Felder.</string>
+    <string name="single_stream_drm_label">DRM (optional)</string>
+    <string name="single_stream_drm_none">Keins</string>
+    <string name="single_stream_drm_keys_label">Schlüssel (KID:KEY) oder Lizenz-URL</string>
+    <string name="single_stream_drm_license_label">URL des Lizenzservers (optional)</string>
+    <string name="single_stream_drm_error">Gib eine Lizenzserver-URL ein, oder für ClearKey die Schlüssel als KID:KEY.</string>
     <string name="single_stream_recent_title">Zuletzt</string>
     <string name="single_stream_recent_remove">%1$s aus „Zuletzt“ entfernen</string>
     <string name="single_stream_play">Abspielen</string>
