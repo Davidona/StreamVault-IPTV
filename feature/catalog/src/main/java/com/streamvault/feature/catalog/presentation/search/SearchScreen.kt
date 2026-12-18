@@ -118,6 +118,7 @@ import com.streamvault.domain.repository.CategoryRepository
 import com.streamvault.domain.repository.CombinedM3uRepository
 import com.streamvault.domain.model.ActiveLiveSource
 import com.streamvault.domain.model.CombinedM3uProfile
+import com.streamvault.domain.model.CombinedVodScope
 import com.streamvault.domain.model.LegacyProvider
 import com.streamvault.domain.model.contentPolicy
 import com.streamvault.domain.repository.EpgRepository
@@ -216,10 +217,17 @@ class SearchViewModel @Inject constructor(
         planSearchSources(provider, profile)
     }.distinctUntilChanged().flatMapLatest { plan ->
         val visibilityFlows = plan.providerIds.map(::observeVisibility)
-        if (visibilityFlows.isEmpty()) {
+        val providerSources = if (visibilityFlows.isEmpty()) {
             flowOf(SearchSources(plan, emptyMap()))
         } else {
             combine(visibilityFlows) { all -> SearchSources(plan, all.associateBy { it.providerId }) }
+        }
+        combine(
+            providerSources,
+            plan.movieScopeId?.let { preferencesRepository.getHiddenCategoryIds(it, ContentType.MOVIE) } ?: flowOf(emptySet()),
+            plan.seriesScopeId?.let { preferencesRepository.getHiddenCategoryIds(it, ContentType.SERIES) } ?: flowOf(emptySet())
+        ) { sources, hiddenMovies, hiddenSeries ->
+            sources.copy(scopeHiddenMovieCategoryIds = hiddenMovies, scopeHiddenSeriesCategoryIds = hiddenSeries)
         }
     }
 
@@ -383,10 +391,12 @@ class SearchViewModel @Inject constructor(
                 channels = visibleChannels,
                 movies = if (!contributesMovies) emptyList() else results.movies.filter { movie ->
                     movie.categoryId?.let(visibility.hiddenMovieCategoryIds::contains) != true &&
+                        !hiddenInCombined(providerId, movie.categoryId, params.sources.scopeHiddenMovieCategoryIds) &&
                         (!filterAdult || (!movie.isAdult && !movie.isUserProtected))
                 },
                 series = if (!contributesSeries) emptyList() else results.series.filter { series ->
                     series.categoryId?.let(visibility.hiddenSeriesCategoryIds::contains) != true &&
+                        !hiddenInCombined(providerId, series.categoryId, params.sources.scopeHiddenSeriesCategoryIds) &&
                         (!filterAdult || (!series.isAdult && !series.isUserProtected))
                 },
                 programs = currentProgramsFor(providerId, visibleChannels),
@@ -610,7 +620,10 @@ private data class SearchSourcePlan(
     val liveProviderIds: List<Long> = emptyList(),
     val movieProviderIds: List<Long> = emptyList(),
     val seriesProviderIds: List<Long> = emptyList(),
-    val providerNames: Map<Long, String> = emptyMap()
+    val providerNames: Map<Long, String> = emptyMap(),
+    /** The combined source's Movies or Series scope, whose hidden categories also apply here; null if not included. */
+    val movieScopeId: Long? = null,
+    val seriesScopeId: Long? = null
 ) {
     val providerIds: List<Long> = (liveProviderIds + movieProviderIds + seriesProviderIds).distinct()
 
@@ -636,7 +649,10 @@ private data class ProviderVisibility(
 
 private data class SearchSources(
     val plan: SearchSourcePlan,
-    val visibility: Map<Long, ProviderVisibility>
+    val visibility: Map<Long, ProviderVisibility>,
+    /** Combined category ids hidden in the combined source's Movies and Series (see CombinedVodScope.categoryId). */
+    val scopeHiddenMovieCategoryIds: Set<Long> = emptySet(),
+    val scopeHiddenSeriesCategoryIds: Set<Long> = emptySet()
 ) {
     val unlockedByProvider: Map<Long, Set<Long>> =
         visibility.mapValues { (_, provider) -> provider.unlockedCategoryIds }
@@ -698,14 +714,23 @@ private fun planAllSearchSources(provider: LegacyProvider?, profile: CombinedM3u
         return SearchSourcePlan(provider, activeIds, activeIds, activeIds, names)
     }
     val memberIds = members.map { it.providerId }
+    // A section the combined source leaves out comes from its first provider, as in the Movies and Series tabs.
+    val firstMember = listOf(memberIds.first())
     return SearchSourcePlan(
         activeProvider = provider,
         liveProviderIds = memberIds,
-        movieProviderIds = if (profile.options.includeMovies) memberIds else activeIds,
-        seriesProviderIds = if (profile.options.includeSeries) memberIds else activeIds,
-        providerNames = names
+        movieProviderIds = if (profile.options.includeMovies) memberIds else firstMember,
+        seriesProviderIds = if (profile.options.includeSeries) memberIds else firstMember,
+        providerNames = names,
+        movieScopeId = CombinedVodScope.scopeId(profile.id).takeIf { profile.options.includeMovies },
+        seriesScopeId = CombinedVodScope.scopeId(profile.id).takeIf { profile.options.includeSeries }
     )
 }
+
+/** Whether a member's category is hidden in the combined source's own Movies or Series list. */
+private fun hiddenInCombined(providerId: Long, categoryId: Long?, hiddenCombinedIds: Set<Long>): Boolean =
+    categoryId != null && hiddenCombinedIds.isNotEmpty() &&
+        CombinedVodScope.categoryId(providerId, categoryId) in hiddenCombinedIds
 
 /** Concatenates each section in the plan's provider order, then caps it. Failed only if every provider failed. */
 private fun mergeSearchOutcomes(
