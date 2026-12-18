@@ -262,7 +262,6 @@
     <string name="settings_live_buffer_large">Grande</string>
     <string name="settings_live_buffer_medium">Medio</string>
     <string name="settings_live_buffer_size">Dimensione buffer live</string>
-    <string name="settings_live_buffer_small">Piccolo</string>
     <string name="settings_live_overlay_timeout">Auto-nascondi overlay Live TV</string>
     <string name="settings_live_timeshift_backend_auto">Automatico</string>
     <string name="settings_live_timeshift_backend_memory">Memoria</string>

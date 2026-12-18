@@ -384,6 +384,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">Hindi available</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps (stream %2$s)</string>
     <string name="player_diagnostics_ttff">Oras bago ang Unang Frame</string>
+    <string name="player_diagnostics_buffered">Naka-buffer</string>
+    <string name="player_diagnostics_behind_live">Nahuhuli sa live</string>
+    <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Sinusuportahan ang Xtream catch-up (%1$s)</string>
     <string name="player_diag_archive_portal">Sinusuportahan ang archive ng portal (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d araw</string>

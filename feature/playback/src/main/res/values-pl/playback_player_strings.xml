@@ -396,6 +396,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">Niedostępne</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps (strumień %2$s)</string>
     <string name="player_diagnostics_ttff">Czas do pierwszej klatki</string>
+    <string name="player_diagnostics_buffered">W buforze</string>
+    <string name="player_diagnostics_behind_live">Opóźnienie względem na żywo</string>
+    <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Obsługa catch-up Xtream (%1$s)</string>
     <string name="player_diag_archive_portal">Obsługa archiwum portalu (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d dni</string>

@@ -262,7 +262,6 @@
     <string name="settings_live_buffer_large">Groot</string>
     <string name="settings_live_buffer_medium">Gemiddeld</string>
     <string name="settings_live_buffer_size">Live-buffergrootte</string>
-    <string name="settings_live_buffer_small">Klein</string>
     <string name="settings_live_overlay_timeout">Automatisch verbergen van Live TV-overlays</string>
     <string name="settings_live_timeshift_backend_auto">Automatisch</string>
     <string name="settings_live_timeshift_backend_memory">Geheugen</string>

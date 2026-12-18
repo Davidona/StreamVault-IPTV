@@ -31,6 +31,9 @@ class PlayerStatsCollectorTest {
                     "getTotalBufferedDuration" -> { bufferReads++; bufferedMs }
                     "getCurrentPosition" -> { positionReads++; 1_000L }
                     "getDuration" -> 60_000L
+                    "isCommandAvailable" -> true
+                    "isCurrentMediaItemLive" -> true
+                    "getCurrentLiveOffset" -> 12_000L
                     else -> error("Unexpected player access: ${method.name}")
                 }
             } as ExoPlayer
@@ -45,6 +48,7 @@ class PlayerStatsCollectorTest {
             collector.updatePlaybackActivity(isPlaying = false, playWhenReady = true)
             runCurrent()
             assertThat(stats.value.bufferedDurationMs).isEqualTo(200)
+            assertThat(stats.value.liveOffsetMs).isEqualTo(12_000L)
             bufferedMs = 2_700L
             advanceTimeBy(500)
             runCurrent()

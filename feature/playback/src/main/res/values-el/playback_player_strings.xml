@@ -394,6 +394,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">Μη διαθέσιμο</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps (ροή %2$s)</string>
     <string name="player_diagnostics_ttff">Χρόνος έως το πρώτο καρέ</string>
+    <string name="player_diagnostics_buffered">Σε προσωρινή μνήμη</string>
+    <string name="player_diagnostics_behind_live">Πίσω από την ζωντανή μετάδοση</string>
+    <string name="player_diagnostics_seconds_value">%1$s δ</string>
     <string name="player_diag_archive_xtream">Υποστηρίζεται catch-up Xtream (%1$s)</string>
     <string name="player_diag_archive_portal">Υποστηρίζεται αρχείο πύλης (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d ημέρα(ες)</string>

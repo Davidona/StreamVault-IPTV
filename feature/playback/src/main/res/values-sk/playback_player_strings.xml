@@ -386,6 +386,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">Nedostupné</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps (stream %2$s)</string>
     <string name="player_diagnostics_ttff">Čas do prvého snímku</string>
+    <string name="player_diagnostics_buffered">Vo vyrovnávacej pamäti</string>
+    <string name="player_diagnostics_behind_live">Oneskorenie za živým vysielaním</string>
+    <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Catch-up Xtream je podporovaný (%1$s)</string>
     <string name="player_diag_archive_portal">Archív portálu je podporovaný (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d dní</string>

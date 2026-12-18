@@ -413,6 +413,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">Không khả dụng</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps (luồng %2$s)</string>
     <string name="player_diagnostics_ttff">Thời gian đến khung hình đầu tiên</string>
+    <string name="player_diagnostics_buffered">Đã đệm</string>
+    <string name="player_diagnostics_behind_live">Chậm so với trực tiếp</string>
+    <string name="player_diagnostics_seconds_value">%1$s giây</string>
     <string name="player_diag_archive_xtream">Hỗ trợ xem lại Xtream (%1$s)</string>
     <string name="player_diag_archive_portal">Hỗ trợ lưu trữ của cổng (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d ngày</string>

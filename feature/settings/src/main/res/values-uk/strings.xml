@@ -262,7 +262,6 @@
     <string name="settings_live_buffer_large">Великий</string>
     <string name="settings_live_buffer_medium">Середній</string>
     <string name="settings_live_buffer_size">Розмір буфера прямого ефіру</string>
-    <string name="settings_live_buffer_small">Малий</string>
     <string name="settings_live_overlay_timeout">Автоприховування накладок Live TV</string>
     <string name="settings_live_timeshift_backend_auto">Автоматично</string>
     <string name="settings_live_timeshift_backend_memory">Пам’ять</string>

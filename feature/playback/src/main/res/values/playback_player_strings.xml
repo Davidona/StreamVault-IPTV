@@ -393,6 +393,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">Unavailable</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps (stream %2$s)</string>
     <string name="player_diagnostics_ttff">Time to First Frame</string>
+    <string name="player_diagnostics_buffered">Buffered</string>
+    <string name="player_diagnostics_behind_live">Behind live</string>
+    <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Xtream catch-up supported (%1$s)</string>
     <string name="player_diag_archive_portal">Portal archive supported (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d day(s)</string>

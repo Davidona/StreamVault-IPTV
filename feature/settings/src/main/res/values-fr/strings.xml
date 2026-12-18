@@ -262,7 +262,6 @@
     <string name="settings_live_buffer_large">Grand</string>
     <string name="settings_live_buffer_medium">Moyen</string>
     <string name="settings_live_buffer_size">Taille du tampon en direct</string>
-    <string name="settings_live_buffer_small">Petit</string>
     <string name="settings_live_overlay_timeout">Masquage auto des superpositions TV en direct</string>
     <string name="settings_live_timeshift_backend_auto">Automatique</string>
     <string name="settings_live_timeshift_backend_memory">Mémoire</string>

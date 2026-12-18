@@ -262,7 +262,6 @@
     <string name="settings_live_buffer_large">크게</string>
     <string name="settings_live_buffer_medium">보통</string>
     <string name="settings_live_buffer_size">라이브 버퍼 크기</string>
-    <string name="settings_live_buffer_small">작게</string>
     <string name="settings_live_overlay_timeout">Live TV 오버레이 자동 숨김</string>
     <string name="settings_live_timeshift_backend_auto">자동</string>
     <string name="settings_live_timeshift_backend_memory">메모리</string>

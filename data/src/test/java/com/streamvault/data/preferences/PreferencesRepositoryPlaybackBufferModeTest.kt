@@ -21,4 +21,17 @@ class PreferencesRepositoryPlaybackBufferModeTest {
         assertThat(parsePlaybackBufferModePreference("MEDIUM")).isEqualTo(PlaybackBufferMode.MEDIUM)
         assertThat(parsePlaybackBufferModePreference("LARGE")).isEqualTo(PlaybackBufferMode.LARGE)
     }
+
+    @Test
+    fun `removed small mode is read as auto`() {
+        assertThat(parsePlaybackBufferModePreference("SMALL")).isEqualTo(PlaybackBufferMode.AUTO)
+        assertThat(parseKnownPlaybackBufferMode("SMALL")).isEqualTo(PlaybackBufferMode.AUTO)
+    }
+
+    @Test
+    fun `backup restore ignores unknown modes and keeps known ones`() {
+        assertThat(parseKnownPlaybackBufferMode("TINY")).isNull()
+        assertThat(parseKnownPlaybackBufferMode(null)).isNull()
+        assertThat(parseKnownPlaybackBufferMode("LARGE")).isEqualTo(PlaybackBufferMode.LARGE)
+    }
 }

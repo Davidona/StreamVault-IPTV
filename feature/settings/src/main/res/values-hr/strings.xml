@@ -289,7 +289,6 @@
     <string name="settings_live_buffer_large">Velik</string>
     <string name="settings_live_buffer_medium">Srednji</string>
     <string name="settings_live_buffer_size">Veličina međuspremnika uživo</string>
-    <string name="settings_live_buffer_small">Mali</string>
     <string name="settings_live_overlay_timeout">Automatsko skrivanje prekrivača TV-a uživo</string>
     <string name="settings_live_timeshift_backend_auto">Automatski</string>
     <string name="settings_live_timeshift_backend_memory">Memorija</string>

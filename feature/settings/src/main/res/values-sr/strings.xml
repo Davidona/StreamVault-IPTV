@@ -289,7 +289,6 @@
     <string name="settings_live_buffer_large">Велики</string>
     <string name="settings_live_buffer_medium">Средњи</string>
     <string name="settings_live_buffer_size">Величина бафера уживо</string>
-    <string name="settings_live_buffer_small">Мали</string>
     <string name="settings_live_overlay_timeout">Аутоматско скривање прекривки на ТВ-у уживо</string>
     <string name="settings_live_timeshift_backend_auto">Аутоматски</string>
     <string name="settings_live_timeshift_backend_memory">Меморија</string>

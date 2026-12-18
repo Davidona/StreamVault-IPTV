@@ -165,7 +165,6 @@ public fun SettingsPlayerPreferenceDialogs(
         val bufferOptions = remember(context) {
             listOf(
                 PlaybackBufferMode.AUTO to context.getString(R.string.settings_live_buffer_auto),
-                PlaybackBufferMode.SMALL to context.getString(R.string.settings_live_buffer_small),
                 PlaybackBufferMode.MEDIUM to context.getString(R.string.settings_live_buffer_medium),
                 PlaybackBufferMode.LARGE to context.getString(R.string.settings_live_buffer_large)
             )

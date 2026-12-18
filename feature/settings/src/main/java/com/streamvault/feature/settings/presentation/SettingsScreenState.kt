@@ -313,7 +313,6 @@ public fun formatPlaybackBufferModeLabel(
     context: Context
 ): String = when (mode) {
     PlaybackBufferMode.AUTO -> context.getString(R.string.settings_live_buffer_auto)
-    PlaybackBufferMode.SMALL -> context.getString(R.string.settings_live_buffer_small)
     PlaybackBufferMode.MEDIUM -> context.getString(R.string.settings_live_buffer_medium)
     PlaybackBufferMode.LARGE -> context.getString(R.string.settings_live_buffer_large)
 }

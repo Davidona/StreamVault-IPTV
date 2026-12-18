@@ -262,7 +262,6 @@
     <string name="settings_live_buffer_large">Nagy</string>
     <string name="settings_live_buffer_medium">Közepes</string>
     <string name="settings_live_buffer_size">Élő puffer mérete</string>
-    <string name="settings_live_buffer_small">Kicsi</string>
     <string name="settings_live_overlay_timeout">Élő TV átfedések automatikus elrejtése</string>
     <string name="settings_live_timeshift_backend_auto">Automatikus</string>
     <string name="settings_live_timeshift_backend_memory">Memória</string>

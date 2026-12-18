@@ -289,7 +289,6 @@
     <string name="settings_live_buffer_large">Malaki</string>
     <string name="settings_live_buffer_medium">Katamtaman</string>
     <string name="settings_live_buffer_size">Laki ng live buffer</string>
-    <string name="settings_live_buffer_small">Maliit</string>
     <string name="settings_live_overlay_timeout">Auto-Hide ng Live TV Overlay</string>
     <string name="settings_live_timeshift_backend_auto">Awtomatiko</string>
     <string name="settings_live_timeshift_backend_memory">Memory</string>

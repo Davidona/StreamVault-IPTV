@@ -43,6 +43,46 @@ class LenientHlsPlaylistParserFactoryTest {
     }
 
     @Test
+    fun `window shorter than the request is clamped to keep one segment before the start`() {
+        // 8 x 2 s = 16 s window; a 30 s request becomes 14 s, above the 6 s source target.
+        val playlist = parse(
+            mediaPlaylist(targetDurationSeconds = 2, segmentCount = 8),
+            stabilityTargetOffsetMs = 30_000L
+        )
+
+        assertThat(playlist.durationUs).isEqualTo(16_000_000L)
+        assertThat(playlist.startOffsetUs).isEqualTo(2_000_000L)
+    }
+
+    @Test
+    fun `long window gets the full requested target`() {
+        val playlist = parse(
+            mediaPlaylist(targetDurationSeconds = 2, segmentCount = 30),
+            stabilityTargetOffsetMs = 30_000L
+        )
+
+        assertThat(playlist.durationUs).isEqualTo(60_000_000L)
+        assertThat(playlist.startOffsetUs).isEqualTo(30_000_000L)
+    }
+
+    @Test
+    fun `clamped target that does not exceed the source target is not applied`() {
+        // 5 x 2 s = 10 s window leaves 8 s; the 6 s source target stays, 8 s is still deeper.
+        val deeper = parse(
+            mediaPlaylist(targetDurationSeconds = 2, segmentCount = 5),
+            stabilityTargetOffsetMs = 30_000L
+        )
+        assertThat(deeper.startOffsetUs).isEqualTo(2_000_000L)
+
+        // 6 x 6 s = 36 s window leaves 30 s, but a 15 s request is below the 18 s source target.
+        val shallower = parse(
+            mediaPlaylist(targetDurationSeconds = 6, segmentCount = 6),
+            stabilityTargetOffsetMs = 15_000L
+        )
+        assertThat(shallower.startOffsetUs).isEqualTo(C.TIME_UNSET)
+    }
+
+    @Test
     fun `larger normal three target duration reserve is not lowered`() {
         val playlist = parse(
             mediaPlaylist(targetDurationSeconds = 6, segmentCount = 6),

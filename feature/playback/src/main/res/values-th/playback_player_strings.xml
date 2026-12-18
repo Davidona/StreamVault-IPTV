@@ -402,6 +402,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">ไม่พร้อมใช้งาน</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps (สตรีม %2$s)</string>
     <string name="player_diagnostics_ttff">เวลาถึงเฟรมแรก</string>
+    <string name="player_diagnostics_buffered">บัฟเฟอร์แล้ว</string>
+    <string name="player_diagnostics_behind_live">ตามหลังสด</string>
+    <string name="player_diagnostics_seconds_value">%1$s วิ</string>
     <string name="player_diag_archive_xtream">รองรับการย้อนดู Xtream (%1$s)</string>
     <string name="player_diag_archive_portal">รองรับที่เก็บถาวรของพอร์ทัล (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d วัน</string>

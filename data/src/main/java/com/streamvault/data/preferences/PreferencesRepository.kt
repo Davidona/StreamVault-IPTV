@@ -200,8 +200,16 @@ private fun sanitizePlaybackTimerMinutes(minutes: Int): Int = when (minutes) {
 }
 
 internal fun parsePlaybackBufferModePreference(saved: String?): PlaybackBufferMode =
-    saved?.let { value -> PlaybackBufferMode.entries.firstOrNull { it.name == value } }
-        ?: PlaybackBufferMode.AUTO
+    parseKnownPlaybackBufferMode(saved) ?: PlaybackBufferMode.AUTO
+
+/** A known mode, or null. The removed SMALL mode played exactly like AUTO, so it maps there. */
+internal fun parseKnownPlaybackBufferMode(saved: String?): PlaybackBufferMode? = when (saved) {
+    null -> null
+    LEGACY_SMALL_PLAYBACK_BUFFER_MODE -> PlaybackBufferMode.AUTO
+    else -> PlaybackBufferMode.entries.firstOrNull { it.name == saved }
+}
+
+private const val LEGACY_SMALL_PLAYBACK_BUFFER_MODE = "SMALL"
 
 internal fun parseDecoderModePreference(saved: String?, legacySaved: String? = null): DecoderMode =
     saved?.let { value -> DecoderMode.entries.firstOrNull { it.name == value } }

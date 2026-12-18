@@ -262,7 +262,6 @@
     <string name="settings_live_buffer_large">Stor</string>
     <string name="settings_live_buffer_medium">Middels</string>
     <string name="settings_live_buffer_size">Størrelse på live-buffer</string>
-    <string name="settings_live_buffer_small">Liten</string>
     <string name="settings_live_overlay_timeout">Skjul Live TV-overlegg automatisk</string>
     <string name="settings_live_timeshift_backend_auto">Automatisk</string>
     <string name="settings_live_timeshift_backend_memory">Minne</string>

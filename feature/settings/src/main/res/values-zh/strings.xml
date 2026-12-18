@@ -289,7 +289,6 @@
     <string name="settings_live_buffer_large">大</string>
     <string name="settings_live_buffer_medium">中</string>
     <string name="settings_live_buffer_size">直播缓冲大小</string>
-    <string name="settings_live_buffer_small">小</string>
     <string name="settings_live_overlay_timeout">直播电视覆盖层自动隐藏</string>
     <string name="settings_live_timeshift_backend_auto">自动</string>
     <string name="settings_live_timeshift_backend_memory">内存</string>
