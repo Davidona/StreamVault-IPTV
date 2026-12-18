@@ -16,6 +16,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import androidx.core.content.edit
 
 /** Remembers the zone the pending recurring runs' wall-clock times were last computed in. */
 interface RecordingZoneStore {
@@ -37,20 +38,19 @@ class PrefsRecordingZoneStore(context: Context) : RecordingZoneStore {
     override var lastZoneId: String?
         get() = prefs.getString(KEY_ZONE_ID, null)
         set(value) {
-            prefs.edit().putString(KEY_ZONE_ID, value).apply()
+            prefs.edit { putString(KEY_ZONE_ID, value) }
         }
 
     override fun rowZoneId(runId: String): String? = prefs.getString(ROW_PREFIX + runId, null)
 
     override fun setRowZoneId(runId: String, zoneId: String) {
         // Synchronous: the marker must survive a process death right after the row was moved.
-        prefs.edit().putString(ROW_PREFIX + runId, zoneId).commit()
+        prefs.edit(commit = true) { putString(ROW_PREFIX + runId, zoneId) }
     }
 
     override fun clearRowZoneIds() {
-        val editor = prefs.edit()
-        prefs.all.keys.filter { it.startsWith(ROW_PREFIX) }.forEach(editor::remove)
-        editor.commit()
+        val rowKeys = prefs.all.keys.filter { it.startsWith(ROW_PREFIX) }
+        prefs.edit(commit = true) { rowKeys.forEach { remove(it) } }
     }
 
     private companion object {

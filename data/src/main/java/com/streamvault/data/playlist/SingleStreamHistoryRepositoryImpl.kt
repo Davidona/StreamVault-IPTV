@@ -16,6 +16,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import androidx.core.content.edit
 
 @Singleton
 class SingleStreamHistoryRepositoryImpl internal constructor(
@@ -48,7 +49,7 @@ class SingleStreamHistoryRepositoryImpl internal constructor(
             val next = transform(recent.value)
             if (next == recent.value) return
             withContext(Dispatchers.IO) {
-                preferences.edit().putString(KEY_ENTRIES, encode(next)).apply()
+                preferences.edit { putString(KEY_ENTRIES, encode(next)) }
             }
             recent.value = next
         }

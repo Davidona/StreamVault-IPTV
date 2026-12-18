@@ -221,6 +221,7 @@ import java.util.Locale
 import java.util.zip.CRC32
 import javax.inject.Inject
 import javax.inject.Singleton
+import androidx.core.net.toUri
 
 @Singleton
 class BackupManagerImpl @Inject constructor(
@@ -3283,7 +3284,7 @@ class BackupManagerImpl @Inject constructor(
 
     private fun String.toFileUriTarget(): File? =
         runCatching { File(java.net.URI(this)) }.getOrNull()
-            ?: Uri.parse(this).path?.let(::File)
+            ?: toUri().path?.let(::File)
 
     internal suspend fun buildCombinedM3uProfileBackups(
         providers: List<Provider>

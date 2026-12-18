@@ -697,7 +697,7 @@ class OkHttpXtreamApiService(
     }
 
     private fun isEmptyLiteralBody(body: String): Boolean {
-        val trimmed = body.removePrefix("﻿").trim()
+        val trimmed = body.removePrefix("\uFEFF").trim()
         return trimmed == "null" || trimmed == "false"
     }
 

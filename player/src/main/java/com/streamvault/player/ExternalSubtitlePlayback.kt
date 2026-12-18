@@ -17,6 +17,7 @@ import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import com.streamvault.domain.model.SidecarSubtitle
 import java.io.IOException
+import androidx.core.net.toUri
 
 private const val TAG = "ExternalSubtitle"
 
@@ -68,7 +69,7 @@ internal fun buildSidecarSubtitleConfiguration(
     subtitle: SidecarSubtitle,
     position: Int
 ): MediaItem.SubtitleConfiguration =
-    MediaItem.SubtitleConfiguration.Builder(Uri.parse(subtitle.url))
+    MediaItem.SubtitleConfiguration.Builder(subtitle.url.toUri())
         .setId("$SIDECAR_SUBTITLE_TRACK_ID_PREFIX$position")
         .setMimeType(subtitle.mimeType)
         .setLanguage(subtitle.language)

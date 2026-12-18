@@ -1,5 +1,6 @@
 package com.streamvault.data.manager.recording
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Environment
 import android.os.StatFs
@@ -51,6 +52,9 @@ internal fun availableBytesFor(target: RecordingOutputTarget): Long? = when (tar
     is RecordingOutputTarget.SmbTarget -> null
 }
 
+// A low-space check for a recording target, which may be removable storage or a SAF volume:
+// StorageManager.getAllocatableBytes only covers app-specific internal volumes, so it can't stand in.
+@SuppressLint("UsableSpace")
 private fun statFsAvailable(directory: File?): Long? {
     if (directory == null) return null
     return runCatching { StatFs(directory.absolutePath).availableBytes }.getOrNull()

@@ -5,7 +5,6 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
@@ -22,6 +21,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
+import androidx.core.net.toUri
 
 internal sealed interface ReminderNotificationResult {
     data object Accepted : ReminderNotificationResult
@@ -155,7 +155,7 @@ internal fun reminderRequestCode(reminderId: Long): Int = reminderId.hashCode()
 fun buildLiveChannelIntent(packageName: String, providerId: Long, channelId: Long): Intent? {
     if (providerId <= 0L || channelId <= 0L) return null
     val link = ExternalItemLink(ExternalItemType.LIVE, channelId, providerId, ExternalItemAction.PLAY)
-    return Intent(Intent.ACTION_VIEW, Uri.parse(ExternalItemLinkUri.build(link)))
+    return Intent(Intent.ACTION_VIEW, ExternalItemLinkUri.build(link).toUri())
         .setPackage(packageName)
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
 }

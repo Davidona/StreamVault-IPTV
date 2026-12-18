@@ -1,5 +1,6 @@
 package com.streamvault.app.tvinput
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.media.tv.TvContract
 import android.util.Log
@@ -238,17 +239,22 @@ internal class TvInputLogoPublisher(
     override suspend fun exportLogo(url: String, channelRowId: Long): Boolean {
         return try {
             val bytes = runInterruptible { download(url) } ?: return false
-            runInterruptible {
-                context.contentResolver.openOutputStream(TvContract.buildChannelLogoUri(channelRowId))?.use { out ->
-                    out.write(bytes)
-                } != null
-            }
+            runInterruptible { writeLogo(channelRowId, bytes) }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
             currentCoroutineContext().ensureActive()
             false
         }
+    }
+
+    // The stream is closed by `use`; lint's Recycle check does not follow `use` with a lambda here.
+    @SuppressLint("Recycle")
+    private fun writeLogo(channelRowId: Long, bytes: ByteArray): Boolean {
+        val out = context.contentResolver.openOutputStream(TvContract.buildChannelLogoUri(channelRowId))
+            ?: return false
+        out.use { it.write(bytes) }
+        return true
     }
 
     private fun download(url: String): ByteArray? {
