@@ -111,6 +111,15 @@ For each entry from another device, keyed by `(providerHash, type, remoteId, par
 4. **Removals:** a tombstone later than the local `lastWatchedAt` deletes the local row. A local
    row watched after the removal stays (the user started it again).
 5. Never touch live TV rows, and never write while incognito mode is on.
+6. **Never touch the title playing on this device.** A pull that arrives during playback skips the
+   entry for the current content; the running player is never moved, and its own saves (every
+   30 s and on exit) stay the newest record.
+
+**Both devices watching at once.** Different titles: no conflict, each title keeps its own newest
+position. The same title in two rooms: neither player jumps; afterwards the device that stopped
+*last* sets the resume point for both, even if the other one got further. This matches what
+streaming services do within one profile. Two people following the same series separately can
+turn the switch off on one device.
 
 The function lives in `domain` next to `TraktHistoryMergePolicy` and has no Android dependencies.
 
@@ -233,7 +242,7 @@ Steps 1 to 3 are independent of each other; everything after step 3 builds on th
   plaintext provider credentials in the written JSON.
 - **Pull:** own file skipped; unchanged `modifiedTime` skipped; unresolved entries leave the file
   unapplied and are retried; unknown provider hash skipped for good; 180-day stale file deleted.
-- **Repository:** a pending in-memory update newer than the remote one is kept; incognito blocks
+- **Repository:** a pending in-memory update newer than the remote one is kept; a pull during playback leaves the playing title alone; incognito blocks
   writes; denormalised progress updated; Watch Next refresh requested.
 - **Auth:** `NeedsConsent` stops the worker without retrying; a 401 gets one token refresh.
 - **Coexistence:** a backup push and a progress push in parallel do not interleave (shared mutex);
