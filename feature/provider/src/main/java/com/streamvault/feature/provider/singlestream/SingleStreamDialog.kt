@@ -25,7 +25,6 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.PlaylistPlay
-import androidx.compose.material.icons.filled.PlayCircleOutline
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -660,21 +659,6 @@ internal fun SingleStreamTextField(
         keyboardActions = KeyboardActions(onAny = { onIme?.invoke() }),
         colors = { containerFocused -> tvOutlinedFieldColors(containerFocused) }
     )
-}
-
-/** Tertiary entry point to the Single stream dialog, for screens whose primary action is something else. */
-@Composable
-fun SingleStreamEntryButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val spacing = LocalAppSpacing.current
-    TvTertiaryButton(onClick = onClick, modifier = modifier) {
-        Icon(Icons.Default.PlayCircleOutline, contentDescription = null)
-        Text(
-            text = stringResource(R.string.single_stream_title),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(start = spacing.xs)
-        )
-    }
 }
 
 private const val PRIMARY_FOCUS_ATTEMPTS = 20

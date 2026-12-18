@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">单个流</string>
     <string name="single_stream_subtitle">播放流链接，或将其保存到你的某个播放列表。</string>
-    <string name="single_stream_setup_hint">只有一个流链接？</string>
     <string name="single_stream_url_label">流 URL</string>
     <string name="single_stream_url_error">请输入以 http://、https://、rtsp://、rtmp://、udp:// 或 rtp:// 开头的链接。</string>
     <string name="single_stream_advanced_show">显示高级选项</string>

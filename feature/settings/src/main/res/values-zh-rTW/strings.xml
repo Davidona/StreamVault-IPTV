@@ -646,6 +646,7 @@
     <string name="settings_provider_live_onboarding_failed">直播設定需要重試。同步此供應商以再試一次。</string>
     <string name="settings_no_providers">未設定供應商</string>
     <string name="settings_add_provider">新增供應商</string>
+    <string name="settings_single_stream">單一串流</string>
     <string name="settings_provider_selector_hint">選擇已儲存的供應商以檢視其詳細資料與操作。</string>
     <string name="settings_provider_inventory_title">您的供應商</string>
     <string name="settings_provider_in_use">目前使用中</string>

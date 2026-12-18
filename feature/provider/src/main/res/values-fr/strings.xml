@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">Flux unique</string>
     <string name="single_stream_subtitle">Lisez un lien de flux ou enregistrez-le dans l\'une de vos playlists.</string>
-    <string name="single_stream_setup_hint">Vous n\'avez qu\'un seul lien de flux ?</string>
     <string name="single_stream_url_label">URL du flux</string>
     <string name="single_stream_url_error">Saisissez un lien commençant par http://, https://, rtsp://, rtmp://, udp:// ou rtp://.</string>
     <string name="single_stream_advanced_show">Afficher les options avancées</string>

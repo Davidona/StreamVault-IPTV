@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">پخش تکی</string>
     <string name="single_stream_subtitle">پیوند یک پخش را اجرا کنید یا آن را در یکی از لیست‌های پخش خود ذخیره کنید.</string>
-    <string name="single_stream_setup_hint">فقط یک پیوند پخش دارید؟</string>
     <string name="single_stream_url_label">نشانی URL پخش</string>
     <string name="single_stream_url_error">پیوندی وارد کنید که با http://, https://, rtsp://, rtmp://, udp:// یا rtp:// شروع شود.</string>
     <string name="single_stream_advanced_show">نمایش گزینه‌های پیشرفته</string>

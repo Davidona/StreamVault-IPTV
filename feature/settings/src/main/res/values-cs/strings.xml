@@ -584,6 +584,7 @@
     <string name="settings_provider_live_onboarding_failed">Nastavení živého vysílání vyžaduje opakování. Synchronizujte tohoto poskytovatele pro opakování.</string>
     <string name="settings_no_providers">Není nakonfigurován žádný poskytovatel</string>
     <string name="settings_add_provider">Přidat poskytovatele</string>
+    <string name="settings_single_stream">Jednotlivý stream</string>
     <string name="settings_provider_selector_hint">Chcete-li zobrazit podrobnosti a akce, vyberte poskytovatele.</string>
     <string name="settings_no_providers_subtitle">Přidejte poskytovatele a odemkněte přehrávání, data průvodce a zbytek TV zážitku.</string>
     <string name="settings_recording_storage_title">Úložiště záznamů</string>

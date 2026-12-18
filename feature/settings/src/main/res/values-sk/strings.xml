@@ -649,6 +649,7 @@
     <string name="settings_provider_live_onboarding_failed">Nastavenie Live TV vyžaduje opakovanie. Synchronizujte tohto poskytovateľa a skúste to znova.</string>
     <string name="settings_no_providers">Nie sú nakonfigurovaní žiadni poskytovatelia</string>
     <string name="settings_add_provider">Pridať poskytovateľa</string>
+    <string name="settings_single_stream">Jednotlivý stream</string>
     <string name="settings_provider_selector_hint">Vyberte uloženého poskytovateľa a zobrazte jeho podrobnosti a akcie.</string>
     <string name="settings_provider_inventory_title">Vaši poskytovatelia</string>
     <string name="settings_provider_in_use">Používa sa</string>

@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">Один потік</string>
     <string name="single_stream_subtitle">Відтворіть посилання на потік або збережіть його в один зі своїх плейлистів.</string>
-    <string name="single_stream_setup_hint">Маєте лише одне посилання на потік?</string>
     <string name="single_stream_url_label">URL потоку</string>
     <string name="single_stream_url_error">Введіть посилання, що починається з http://, https://, rtsp://, rtmp://, udp:// або rtp://.</string>
     <string name="single_stream_advanced_show">Показати додаткові параметри</string>

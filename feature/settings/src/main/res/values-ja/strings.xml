@@ -568,6 +568,7 @@
     <string name="settings_provider_live_onboarding_failed">ライブ設定を再試行する必要があります。このプロバイダーを同期して再試行してください。</string>
     <string name="settings_no_providers">プロバイダーが設定されていません</string>
     <string name="settings_add_provider">プロバイダーを追加</string>
+    <string name="settings_single_stream">単一ストリーム</string>
     <string name="settings_provider_selector_hint">プロバイダーを選択して詳細と操作を表示します。</string>
     <string name="settings_no_providers_subtitle">プロバイダーを追加すると、再生、番組表データ、その他のTV体験が利用できます。</string>
     <string name="settings_recording_storage_title">録画ストレージ</string>

@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">Egyedi stream</string>
     <string name="single_stream_subtitle">Játssz le egy streamhivatkozást, vagy mentsd el az egyik lejátszási listádra.</string>
-    <string name="single_stream_setup_hint">Csak egyetlen streamhivatkozásod van?</string>
     <string name="single_stream_url_label">Stream URL-je</string>
     <string name="single_stream_url_error">Adj meg egy http://, https://, rtsp://, rtmp://, udp:// vagy rtp:// kezdetű hivatkozást.</string>
     <string name="single_stream_advanced_show">Speciális beállítások megjelenítése</string>

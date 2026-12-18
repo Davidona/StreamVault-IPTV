@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">単一ストリーム</string>
     <string name="single_stream_subtitle">ストリームのリンクを再生するか、いずれかのプレイリストに保存します。</string>
-    <string name="single_stream_setup_hint">ストリームのリンクが1つだけですか？</string>
     <string name="single_stream_url_label">ストリームURL</string>
     <string name="single_stream_url_error">http://、https://、rtsp://、rtmp://、udp:// または rtp:// で始まるリンクを入力してください。</string>
     <string name="single_stream_advanced_show">詳細オプションを表示</string>

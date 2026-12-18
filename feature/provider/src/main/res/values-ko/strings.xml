@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">단일 스트림</string>
     <string name="single_stream_subtitle">스트림 링크를 재생하거나 재생목록 중 하나에 저장하세요.</string>
-    <string name="single_stream_setup_hint">스트림 링크가 하나뿐인가요?</string>
     <string name="single_stream_url_label">스트림 URL</string>
     <string name="single_stream_url_error">http://, https://, rtsp://, rtmp://, udp:// 또는 rtp://로 시작하는 링크를 입력하세요.</string>
     <string name="single_stream_advanced_show">고급 옵션 표시</string>

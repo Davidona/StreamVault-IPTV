@@ -633,6 +633,7 @@
     <string name="settings_provider_live_onboarding_failed">直播设置需要重试。同步此提供商以重试。</string>
     <string name="settings_no_providers">未配置提供商</string>
     <string name="settings_add_provider">添加提供商</string>
+    <string name="settings_single_stream">单个流</string>
     <string name="settings_provider_selector_hint">选择一个提供商以查看详情和操作。</string>
     <string name="settings_provider_inventory_title">你的提供商</string>
     <string name="settings_provider_in_use">使用中</string>

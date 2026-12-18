@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">Единичен стрийм</string>
     <string name="single_stream_subtitle">Пуснете връзка към стрийм или я запазете в някой от плейлистите си.</string>
-    <string name="single_stream_setup_hint">Имате само една връзка към стрийм?</string>
     <string name="single_stream_url_label">URL на стрийма</string>
     <string name="single_stream_url_error">Въведете връзка, която започва с http://, https://, rtsp://, rtmp://, udp:// или rtp://.</string>
     <string name="single_stream_advanced_show">Показване на разширените опции</string>

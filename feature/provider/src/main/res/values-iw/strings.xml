@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">שידור יחיד</string>
     <string name="single_stream_subtitle">הפעילו קישור לשידור או שמרו אותו באחת מרשימות ההשמעה שלכם.</string>
-    <string name="single_stream_setup_hint">יש לכם רק קישור שידור אחד?</string>
     <string name="single_stream_url_label">כתובת URL של השידור</string>
     <string name="single_stream_url_error">הזינו קישור שמתחיל ב-http://, https://, rtsp://, rtmp://, udp:// או rtp://.</string>
     <string name="single_stream_advanced_show">הצגת אפשרויות מתקדמות</string>

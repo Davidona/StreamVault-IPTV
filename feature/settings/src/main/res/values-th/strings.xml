@@ -646,6 +646,7 @@
     <string name="settings_provider_live_onboarding_failed">การตั้งค่าทีวีสดต้องลองใหม่ ซิงค์ผู้ให้บริการรายนี้เพื่อลองอีกครั้ง</string>
     <string name="settings_no_providers">ยังไม่ได้ตั้งค่าผู้ให้บริการ</string>
     <string name="settings_add_provider">เพิ่มผู้ให้บริการ</string>
+    <string name="settings_single_stream">สตรีมเดี่ยว</string>
     <string name="settings_provider_selector_hint">เลือกผู้ให้บริการที่บันทึกไว้เพื่อดูรายละเอียดและการทำงาน</string>
     <string name="settings_provider_inventory_title">ผู้ให้บริการของคุณ</string>
     <string name="settings_provider_in_use">กำลังใช้งาน</string>

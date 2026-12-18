@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">Flux unic</string>
     <string name="single_stream_subtitle">Redă un link de flux sau salvează-l într-una dintre listele tale de redare.</string>
-    <string name="single_stream_setup_hint">Ai doar un link de flux?</string>
     <string name="single_stream_url_label">URL-ul fluxului</string>
     <string name="single_stream_url_error">Introdu un link care începe cu http://, https://, rtsp://, rtmp://, udp:// sau rtp://.</string>
     <string name="single_stream_advanced_show">Afișează opțiunile avansate</string>

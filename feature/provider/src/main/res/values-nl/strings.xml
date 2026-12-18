@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">Enkele stream</string>
     <string name="single_stream_subtitle">Speel een streamlink af of sla hem op in een van je playlists.</string>
-    <string name="single_stream_setup_hint">Heb je maar één streamlink?</string>
     <string name="single_stream_url_label">Stream-URL</string>
     <string name="single_stream_url_error">Voer een link in die begint met http://, https://, rtsp://, rtmp://, udp:// of rtp://.</string>
     <string name="single_stream_advanced_show">Geavanceerde opties tonen</string>

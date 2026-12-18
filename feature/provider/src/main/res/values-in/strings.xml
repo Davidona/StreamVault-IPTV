@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">Stream tunggal</string>
     <string name="single_stream_subtitle">Putar tautan stream atau simpan ke salah satu daftar putar Anda.</string>
-    <string name="single_stream_setup_hint">Hanya punya satu tautan stream?</string>
     <string name="single_stream_url_label">URL stream</string>
     <string name="single_stream_url_error">Masukkan tautan yang diawali dengan http://, https://, rtsp://, rtmp://, udp:// atau rtp://.</string>
     <string name="single_stream_advanced_show">Tampilkan opsi lanjutan</string>

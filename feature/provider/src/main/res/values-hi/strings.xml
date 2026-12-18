@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">एकल स्ट्रीम</string>
     <string name="single_stream_subtitle">कोई स्ट्रीम लिंक चलाएँ या उसे अपनी किसी प्लेलिस्ट में सहेजें।</string>
-    <string name="single_stream_setup_hint">क्या आपके पास सिर्फ़ एक स्ट्रीम लिंक है?</string>
     <string name="single_stream_url_label">स्ट्रीम URL</string>
     <string name="single_stream_url_error">http://, https://, rtsp://, rtmp://, udp:// या rtp:// से शुरू होने वाला लिंक दर्ज करें।</string>
     <string name="single_stream_advanced_show">उन्नत विकल्प दिखाएँ</string>

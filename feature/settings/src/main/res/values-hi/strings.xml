@@ -647,6 +647,7 @@
     <string name="settings_provider_live_onboarding_failed">लाइव सेटअप को पुनः प्रयास चाहिए। फिर प्रयास करने के लिए इस प्रोवाइडर को सिंक करें।</string>
     <string name="settings_no_providers">कोई प्रोवाइडर कॉन्फ़िगर नहीं</string>
     <string name="settings_add_provider">प्रोवाइडर जोड़ें</string>
+    <string name="settings_single_stream">एकल स्ट्रीम</string>
     <string name="settings_provider_selector_hint">विवरण और क्रियाएँ देखने के लिए सहेजा गया प्रोवाइडर चुनें।</string>
     <string name="settings_provider_inventory_title">आपके प्रोवाइडर</string>
     <string name="settings_provider_in_use">उपयोग में</string>

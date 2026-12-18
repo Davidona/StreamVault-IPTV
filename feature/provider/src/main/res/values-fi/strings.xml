@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">Yksittäinen striimi</string>
     <string name="single_stream_subtitle">Toista striimilinkki tai tallenna se johonkin soittolistaasi.</string>
-    <string name="single_stream_setup_hint">Onko sinulla vain yksi striimilinkki?</string>
     <string name="single_stream_url_label">Striimin URL</string>
     <string name="single_stream_url_error">Anna linkki, joka alkaa merkinnällä http://, https://, rtsp://, rtmp://, udp:// tai rtp://.</string>
     <string name="single_stream_advanced_show">Näytä lisäasetukset</string>

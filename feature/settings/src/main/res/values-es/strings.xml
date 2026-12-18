@@ -568,6 +568,7 @@
     <string name="settings_provider_live_onboarding_failed">La configuración en vivo necesita reintento. Sincroniza este proveedor para intentarlo de nuevo.</string>
     <string name="settings_no_providers">No hay proveedores configurados</string>
     <string name="settings_add_provider">Agregar proveedor</string>
+    <string name="settings_single_stream">Transmisión única</string>
     <string name="settings_provider_selector_hint">Seleccione un proveedor para ver detalles y acciones.</string>
     <string name="settings_no_providers_subtitle">Añade un proveedor para desbloquear la reproducción, los datos de la guía y el resto de la experiencia de TV.</string>
     <string name="settings_recording_storage_title">Almacenamiento de grabaciones</string>

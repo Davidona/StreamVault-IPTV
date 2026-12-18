@@ -568,6 +568,7 @@
     <string name="settings_provider_live_onboarding_failed">Thiết lập trực tiếp cần thử lại. Đồng bộ nhà cung cấp này để thử lại.</string>
     <string name="settings_no_providers">Chưa cấu hình nhà cung cấp nào</string>
     <string name="settings_add_provider">Thêm nhà cung cấp</string>
+    <string name="settings_single_stream">Luồng đơn</string>
     <string name="settings_provider_selector_hint">Chọn một nhà cung cấp để xem chi tiết và thao tác.</string>
     <string name="settings_no_providers_subtitle">Thêm nhà cung cấp để mở khóa phát lại, dữ liệu hướng dẫn và các tính năng TV còn lại.</string>
     <string name="settings_recording_storage_title">Bộ nhớ ghi</string>

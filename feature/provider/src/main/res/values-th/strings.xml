@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">สตรีมเดี่ยว</string>
     <string name="single_stream_subtitle">เล่นลิงก์สตรีม หรือบันทึกลงในเพลย์ลิสต์ของคุณ</string>
-    <string name="single_stream_setup_hint">มีลิงก์สตรีมเพียงลิงก์เดียวใช่ไหม</string>
     <string name="single_stream_url_label">URL ของสตรีม</string>
     <string name="single_stream_url_error">ป้อนลิงก์ที่ขึ้นต้นด้วย http://, https://, rtsp://, rtmp://, udp:// หรือ rtp://</string>
     <string name="single_stream_advanced_show">แสดงตัวเลือกขั้นสูง</string>

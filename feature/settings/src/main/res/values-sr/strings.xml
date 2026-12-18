@@ -648,6 +648,7 @@
     <string name="settings_provider_live_onboarding_failed">Подешавање ТВ уживо захтева поновни покушај. Синхронизујте овог добављача да покушате поново.</string>
     <string name="settings_no_providers">Нема конфигурисаних добављача</string>
     <string name="settings_add_provider">Додај добављача</string>
+    <string name="settings_single_stream">Појединачни стрим</string>
     <string name="settings_provider_selector_hint">Изаберите сачуваног добављача да видите његове детаље и радње.</string>
     <string name="settings_provider_inventory_title">Ваши добављачи</string>
     <string name="settings_provider_in_use">У употреби</string>

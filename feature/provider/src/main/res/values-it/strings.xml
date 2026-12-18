@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">Stream singolo</string>
     <string name="single_stream_subtitle">Riproduci un link di streaming o salvalo in una delle tue playlist.</string>
-    <string name="single_stream_setup_hint">Hai solo un link di streaming?</string>
     <string name="single_stream_url_label">URL dello stream</string>
     <string name="single_stream_url_error">Inserisci un link che inizia con http://, https://, rtsp://, rtmp://, udp:// o rtp://.</string>
     <string name="single_stream_advanced_show">Mostra opzioni avanzate</string>

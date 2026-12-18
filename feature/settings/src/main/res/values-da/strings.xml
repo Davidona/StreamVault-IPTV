@@ -572,6 +572,7 @@
     <string name="settings_provider_live_onboarding_failed">Live-opsætning kræver nyt forsøg. Synkronisér denne udbyder for at prøve igen.</string>
     <string name="settings_no_providers">Ingen udbydere er konfigureret</string>
     <string name="settings_add_provider">Tilføj udbyder</string>
+    <string name="settings_single_stream">Enkelt stream</string>
     <string name="settings_provider_selector_hint">Vælg en udbyder for at se detaljer og handlinger.</string>
     <string name="settings_no_providers_subtitle">Tilføj en udbyder for at låse op for afspilning, guide-data og resten af TV-oplevelsen.</string>
     <plurals name="settings_provider_inventory_count">

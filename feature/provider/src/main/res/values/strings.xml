@@ -413,7 +413,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">Single stream</string>
     <string name="single_stream_subtitle">Play a stream link, or save it to one of your playlists.</string>
-    <string name="single_stream_setup_hint">Only have one stream link?</string>
     <string name="single_stream_url_label">Stream URL</string>
     <string name="single_stream_url_placeholder" translatable="false">https://example.com/live/stream.m3u8</string>
     <string name="single_stream_url_error">Enter a link that starts with http://, https://, rtsp://, rtmp://, udp:// or rtp://.</string>

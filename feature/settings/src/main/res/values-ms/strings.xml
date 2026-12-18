@@ -646,6 +646,7 @@
     <string name="settings_provider_live_onboarding_failed">Persediaan Live TV perlu dicuba semula. Segerakkan pembekal ini untuk mencuba lagi.</string>
     <string name="settings_no_providers">Tiada pembekal dikonfigurasikan</string>
     <string name="settings_add_provider">Tambah Pembekal</string>
+    <string name="settings_single_stream">Strim tunggal</string>
     <string name="settings_provider_selector_hint">Pilih pembekal yang disimpan untuk melihat butiran dan tindakannya.</string>
     <string name="settings_provider_inventory_title">Pembekal anda</string>
     <string name="settings_provider_in_use">Sedang digunakan</string>

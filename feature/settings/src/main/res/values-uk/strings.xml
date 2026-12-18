@@ -574,6 +574,7 @@
     <string name="settings_provider_live_onboarding_failed">Налаштування Live потребує повтору. Синхронізуйте цього провайдера, щоб спробувати знову.</string>
     <string name="settings_no_providers">Немає налаштованих провайдерів</string>
     <string name="settings_add_provider">Додати провайдера</string>
+    <string name="settings_single_stream">Один потік</string>
     <string name="settings_provider_selector_hint">Виберіть провайдера, щоб переглянути деталі та дії.</string>
     <string name="settings_no_providers_subtitle">Додайте провайдера, щоб відкрити відтворення, дані телегіда та інші можливості ТБ.</string>
     <plurals name="settings_provider_inventory_count">

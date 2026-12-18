@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">Jednotlivý stream</string>
     <string name="single_stream_subtitle">Prehrajte odkaz na stream alebo ho uložte do jedného zo svojich playlistov.</string>
-    <string name="single_stream_setup_hint">Máte len jeden odkaz na stream?</string>
     <string name="single_stream_url_label">URL streamu</string>
     <string name="single_stream_url_error">Zadajte odkaz začínajúci na http://, https://, rtsp://, rtmp://, udp:// alebo rtp://.</string>
     <string name="single_stream_advanced_show">Zobraziť rozšírené možnosti</string>

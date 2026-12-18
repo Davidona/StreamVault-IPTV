@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">Појединачни стрим</string>
     <string name="single_stream_subtitle">Пусти везу до стрима или је сачувај у једну од својих плејлиста.</string>
-    <string name="single_stream_setup_hint">Имате само једну везу до стрима?</string>
     <string name="single_stream_url_label">URL стрима</string>
     <string name="single_stream_url_error">Унесите везу која почиње са http://, https://, rtsp://, rtmp://, udp:// или rtp://.</string>
     <string name="single_stream_advanced_show">Прикажи напредне опције</string>

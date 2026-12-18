@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">Enskild stream</string>
     <string name="single_stream_subtitle">Spela upp en streamlänk eller spara den i en av dina spellistor.</string>
-    <string name="single_stream_setup_hint">Har du bara en streamlänk?</string>
     <string name="single_stream_url_label">Stream-URL</string>
     <string name="single_stream_url_error">Ange en länk som börjar med http://, https://, rtsp://, rtmp://, udp:// eller rtp://.</string>
     <string name="single_stream_advanced_show">Visa avancerade alternativ</string>

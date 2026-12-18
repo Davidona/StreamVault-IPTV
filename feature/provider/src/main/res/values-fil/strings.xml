@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">Iisang stream</string>
     <string name="single_stream_subtitle">I-play ang link ng stream o i-save ito sa isa sa iyong mga playlist.</string>
-    <string name="single_stream_setup_hint">Isang stream link lang ba ang mayroon ka?</string>
     <string name="single_stream_url_label">URL ng stream</string>
     <string name="single_stream_url_error">Maglagay ng link na nagsisimula sa http://, https://, rtsp://, rtmp://, udp:// o rtp://.</string>
     <string name="single_stream_advanced_show">Ipakita ang mga advanced na opsyon</string>

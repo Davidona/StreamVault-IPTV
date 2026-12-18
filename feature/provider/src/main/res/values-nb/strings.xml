@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">Enkelt strøm</string>
     <string name="single_stream_subtitle">Spill av en strømlenke, eller lagre den i en av spillelistene dine.</string>
-    <string name="single_stream_setup_hint">Har du bare én strømlenke?</string>
     <string name="single_stream_url_label">Strøm-URL</string>
     <string name="single_stream_url_error">Skriv inn en lenke som starter med http://, https://, rtsp://, rtmp://, udp:// eller rtp://.</string>
     <string name="single_stream_advanced_show">Vis avanserte alternativer</string>

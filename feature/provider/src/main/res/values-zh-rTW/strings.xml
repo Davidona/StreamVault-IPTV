@@ -413,7 +413,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">單一串流</string>
     <string name="single_stream_subtitle">播放串流連結，或將其儲存到你的其中一個播放清單。</string>
-    <string name="single_stream_setup_hint">只有一個串流連結？</string>
     <string name="single_stream_url_label">串流 URL</string>
     <string name="single_stream_url_error">請輸入以 http://、https://、rtsp://、rtmp://、udp:// 或 rtp:// 開頭的連結。</string>
     <string name="single_stream_advanced_show">顯示進階選項</string>

@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">بث واحد</string>
     <string name="single_stream_subtitle">شغّل رابط بث أو احفظه في إحدى قوائم التشغيل لديك.</string>
-    <string name="single_stream_setup_hint">هل لديك رابط بث واحد فقط؟</string>
     <string name="single_stream_url_label">عنوان URL للبث</string>
     <string name="single_stream_url_error">أدخل رابطًا يبدأ بـ http://, https://, rtsp://, rtmp://, udp:// أو rtp://.</string>
     <string name="single_stream_advanced_show">إظهار الخيارات المتقدمة</string>
