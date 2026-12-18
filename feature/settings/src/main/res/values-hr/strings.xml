@@ -1250,4 +1250,8 @@
     <string name="settings_build_desc_phone">StreamVault za Android</string>
     <string name="settings_backup_share_subtitle_phone">Pošaljite datoteku sigurnosne kopije u upravitelj datoteka ili drugu aplikaciju.</string>
     <string name="settings_providers_loading">Učitavanje vaših pružatelja…</string>
+    <string name="settings_drive_progress_sync">Sinkroniziraj napredak gledanja</string>
+    <string name="settings_drive_progress_sync_subtitle">Nastavite gledati na svojim drugim uređajima prijavljenima na ovaj Google račun.</string>
+    <string name="settings_drive_progress_last_sync">Zadnja sinkronizacija: %1$s</string>
+    <string name="settings_badge_beta">Beta</string>
 </resources>

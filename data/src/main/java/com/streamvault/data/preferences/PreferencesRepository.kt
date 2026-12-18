@@ -88,6 +88,7 @@ import com.streamvault.domain.model.TimeshiftBackendPreference
 import com.streamvault.domain.manager.ParentalPinVerifier
 import com.streamvault.domain.manager.ParentalControlSessionState
 import com.streamvault.domain.manager.ParentalControlSessionStore
+import com.streamvault.domain.sync.progress.WatchProgressSyncSettings
 import com.streamvault.domain.trakt.TraktFeaturePreferences
 import java.security.SecureRandom
 import javax.crypto.SecretKeyFactory
@@ -221,6 +222,7 @@ class PreferencesRepository @Inject constructor(
     private val searchHistoryDao: SearchHistoryDao,
     private val corruptionRecovery: PreferencesCorruptionRecovery
 ) : ParentalControlSessionStore, ParentalPinVerifier, PlayerPreferences, TraktFeaturePreferences,
+    WatchProgressSyncSettings,
     SportsEventSourceSettings, SportsScoreSourceSettings, SportsStandingsSourceSettings, SportsMetadataSourceSettings {
     private val preferencesDataStore: DataStore<Preferences> by lazy {
         PreferenceDataStoreFactory.create(
@@ -503,6 +505,8 @@ class PreferencesRepository @Inject constructor(
         val SHOW_TRAKT_POPULAR_SERIES = booleanPreferencesKey("show_trakt_popular_series")
         val TRAKT_SCROBBLING_ENABLED = booleanPreferencesKey("trakt_scrobbling_enabled")
         val TRAKT_HISTORY_SYNC_ENABLED = booleanPreferencesKey("trakt_history_sync_enabled")
+        val WATCH_PROGRESS_SYNC_ENABLED = booleanPreferencesKey("watch_progress_sync_enabled")
+        val WATCH_PROGRESS_SYNC_LAST_AT = longPreferencesKey("watch_progress_sync_last_at")
         val VOD_CATEGORY_LOAD_MODE = stringPreferencesKey("vod_category_load_mode")
         val VOD_DUPLICATE_HANDLING_MODE = stringPreferencesKey("vod_duplicate_handling_mode")
         val VOD_VARIANT_PREFERENCE_MODE = stringPreferencesKey("vod_variant_preference_mode")
@@ -2824,6 +2828,26 @@ class PreferencesRepository @Inject constructor(
     override suspend fun setHistorySyncEnabled(enabled: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.TRAKT_HISTORY_SYNC_ENABLED] = enabled
+        }
+    }
+
+    override val enabled: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[PreferencesKeys.WATCH_PROGRESS_SYNC_ENABLED] ?: true
+    }.distinctUntilChanged()
+
+    override suspend fun setEnabled(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.WATCH_PROGRESS_SYNC_ENABLED] = enabled
+        }
+    }
+
+    override val lastSyncedAtMs: Flow<Long?> = context.dataStore.data.map { preferences ->
+        preferences[PreferencesKeys.WATCH_PROGRESS_SYNC_LAST_AT]
+    }.distinctUntilChanged()
+
+    suspend fun setWatchProgressLastSyncedAtMs(value: Long) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.WATCH_PROGRESS_SYNC_LAST_AT] = value
         }
     }
 

@@ -1252,4 +1252,8 @@
     <string name="settings_build_desc_phone">StreamVault pentru Android</string>
     <string name="settings_backup_share_subtitle_phone">Trimite un fișier backup la un manager de fișiere sau altă aplicație.</string>
     <string name="settings_providers_loading">Se încarcă furnizorii tăi…</string>
+    <string name="settings_drive_progress_sync">Sincronizează progresul vizionării</string>
+    <string name="settings_drive_progress_sync_subtitle">Continuă vizionarea pe celelalte dispozitive conectate la acest cont Google.</string>
+    <string name="settings_drive_progress_last_sync">Ultima sincronizare: %1$s</string>
+    <string name="settings_badge_beta">Beta</string>
 </resources>

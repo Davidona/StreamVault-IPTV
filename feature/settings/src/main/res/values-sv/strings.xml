@@ -1249,4 +1249,8 @@
     <string name="settings_build_desc_phone">StreamVault för Android</string>
     <string name="settings_backup_share_subtitle_phone">Skicka en säkerhetskopieringsfil till en filhanterare eller annan app.</string>
     <string name="settings_providers_loading">Läser in dina leverantörer…</string>
+    <string name="settings_drive_progress_sync">Synkronisera tittarförlopp</string>
+    <string name="settings_drive_progress_sync_subtitle">Fortsätt titta på dina andra enheter som är inloggade på det här Google-kontot.</string>
+    <string name="settings_drive_progress_last_sync">Senast synkroniserad: %1$s</string>
+    <string name="settings_badge_beta">Beta</string>
 </resources>

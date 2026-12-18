@@ -1245,4 +1245,8 @@
     <string name="settings_build_desc_phone">Android용 StreamVault</string>
     <string name="settings_backup_share_subtitle_phone">백업 파일을 파일 관리자 또는 다른 앱으로 보냅니다.</string>
     <string name="settings_providers_loading">공급자를 불러오는 중…</string>
+    <string name="settings_drive_progress_sync">시청 진행 상황 동기화</string>
+    <string name="settings_drive_progress_sync_subtitle">이 Google 계정으로 로그인한 다른 기기에서 이어서 시청하세요.</string>
+    <string name="settings_drive_progress_last_sync">마지막 동기화: %1$s</string>
+    <string name="settings_badge_beta">베타</string>
 </resources>

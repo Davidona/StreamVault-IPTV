@@ -1247,4 +1247,8 @@
     <string name="settings_build_desc_phone">StreamVault për Android</string>
     <string name="settings_backup_share_subtitle_phone">Dërgo një skedar kopjeje rezervë te një menaxher skedarësh ose një aplikacion tjetër.</string>
     <string name="settings_providers_loading">Po ngarkohen ofruesit tuaj…</string>
+    <string name="settings_drive_progress_sync">Sinkronizo ecurinë e shikimit</string>
+    <string name="settings_drive_progress_sync_subtitle">Vazhdo shikimin në pajisjet e tjera të futura në këtë llogari Google.</string>
+    <string name="settings_drive_progress_last_sync">Sinkronizimi i fundit: %1$s</string>
+    <string name="settings_badge_beta">Beta</string>
 </resources>

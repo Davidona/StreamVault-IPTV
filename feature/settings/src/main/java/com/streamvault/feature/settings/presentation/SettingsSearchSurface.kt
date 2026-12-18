@@ -374,6 +374,7 @@ private fun resolvedSettingsCatalog(
         setting("backup.drive_auth", SettingsCategory.BACKUP, SettingsPage.DRIVE_BACKUP, R.string.settings_drive_signin, "google drive", "account"),
         setting("backup.drive_push", SettingsCategory.BACKUP, SettingsPage.DRIVE_BACKUP, R.string.settings_drive_push, "upload"),
         setting("backup.drive_pull", SettingsCategory.BACKUP, SettingsPage.DRIVE_BACKUP, R.string.settings_drive_pull, "download"),
+        setting("backup.drive_progress_sync", SettingsCategory.BACKUP, SettingsPage.DRIVE_BACKUP, R.string.settings_drive_progress_sync, "continue watching", "resume", "watch progress"),
         setting("backup.drive_manage", SettingsCategory.BACKUP, SettingsPage.DRIVE_BACKUP, R.string.settings_manage_drive_backups),
         setting("about.auto_update_check", SettingsCategory.ABOUT, SettingsPage.UPDATES, R.string.settings_update_auto_check),
         setting("about.auto_update_download", SettingsCategory.ABOUT, SettingsPage.UPDATES, R.string.settings_update_auto_download),

@@ -1060,13 +1060,19 @@ fun StatusPill(
 internal fun kindPillContainer(palette: AppPalette): Color = palette.brandMuted.compositeOver(palette.surface)
 
 @Composable
-fun KindPill(label: String, modifier: Modifier = Modifier) {
+fun KindPill(
+    label: String,
+    modifier: Modifier = Modifier,
+    // Settings rows read on a TV pass a 14sp style (project rule 20); the details hero keeps the label style.
+    textStyle: TextStyle = MaterialTheme.typography.labelSmall
+) {
     val palette = AppColors.current
     StatusPill(
         label = label,
         modifier = modifier,
         containerColor = kindPillContainer(palette),
-        contentColor = palette.textPrimary
+        contentColor = palette.textPrimary,
+        textStyle = textStyle
     )
 }
 

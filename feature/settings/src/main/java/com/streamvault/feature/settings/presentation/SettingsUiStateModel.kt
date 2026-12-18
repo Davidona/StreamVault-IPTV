@@ -162,6 +162,8 @@ data class SettingsUiState(
     val driveSyncStatus: DriveSyncStatus = DriveSyncStatus(),
     val driveLastPushAt: Long? = null,
     val driveLastPullAt: Long? = null,
+    val watchProgressSyncEnabled: Boolean = true,
+    val watchProgressLastSyncedAtMs: Long? = null,
     val drivePendingSignIn: DriveSignInRequest? = null,
     val driveIsBusy: Boolean = false,
     /** Drive snapshots waiting for the user to choose one before preview/import. */

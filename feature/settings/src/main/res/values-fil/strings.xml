@@ -1247,4 +1247,8 @@
     <string name="settings_build_desc_phone">StreamVault para sa Android</string>
     <string name="settings_backup_share_subtitle_phone">Magpadala ng backup file sa file manager o ibang app.</string>
     <string name="settings_providers_loading">Nilo-load ang iyong mga provider…</string>
+    <string name="settings_drive_progress_sync">I-sync ang progreso ng panonood</string>
+    <string name="settings_drive_progress_sync_subtitle">Ipagpatuloy ang panonood sa iba mong device na naka-sign in sa Google account na ito.</string>
+    <string name="settings_drive_progress_last_sync">Huling na-sync: %1$s</string>
+    <string name="settings_badge_beta">Beta</string>
 </resources>

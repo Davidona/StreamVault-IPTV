@@ -494,6 +494,7 @@ public fun SettingsContentPane(
                             onPush = onDrivePush,
                             onPull = onDrivePull,
                             onManageBackups = viewModel::manageDriveBackups,
+                            onSetWatchProgressSync = viewModel::setWatchProgressSyncEnabled,
                             targetItemId = activeSearchTarget?.itemId,
                             targetFocusModifier = searchTargetModifier,
                         )
