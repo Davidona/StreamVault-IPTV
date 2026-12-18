@@ -4255,6 +4255,14 @@ interface PlaybackHistoryDao {
     @Query("SELECT * FROM playback_history ORDER BY last_watched_at DESC")
     suspend fun getAllSync(): List<PlaybackHistoryEntity>
 
+    /** Movie and episode rows that carry a provider key, newest first: what watch progress sync shares. */
+    @Query(
+        "SELECT * FROM playback_history WHERE content_type IN ('MOVIE', 'SERIES_EPISODE') " +
+            "AND remote_content_id IS NOT NULL AND remote_content_id != '' " +
+            "ORDER BY last_watched_at DESC, id DESC LIMIT :limit"
+    )
+    suspend fun getSyncable(limit: Int): List<PlaybackHistoryEntity>
+
     @Query("SELECT * FROM playback_history WHERE content_id = :contentId AND content_type = :contentType AND provider_id = :providerId")
     suspend fun get(contentId: Long, contentType: String, providerId: Long): PlaybackHistoryEntity?
 
@@ -4391,6 +4399,22 @@ interface PlaybackHistoryDao {
 
     @Query("DELETE FROM playback_history WHERE provider_id = :providerId AND content_type = :contentType")
     suspend fun deleteByProviderAndType(providerId: Long, contentType: String)
+}
+
+@Dao
+interface PlaybackHistoryRemovalDao {
+    /** Replaces an older record of the same removal (the unique key is provider, type, item, parent). */
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(removal: PlaybackHistoryRemovalEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAll(removals: List<PlaybackHistoryRemovalEntity>)
+
+    @Query("SELECT * FROM playback_history_removals WHERE removed_at >= :sinceMs ORDER BY removed_at DESC, id DESC")
+    suspend fun getSince(sinceMs: Long): List<PlaybackHistoryRemovalEntity>
+
+    @Query("DELETE FROM playback_history_removals WHERE removed_at < :beforeMs")
+    suspend fun pruneBefore(beforeMs: Long)
 }
 
 @Dao
