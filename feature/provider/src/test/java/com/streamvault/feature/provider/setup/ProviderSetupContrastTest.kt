@@ -113,6 +113,27 @@ class ProviderSetupContrastTest {
     }
 
     @Test
+    fun advancedOptionRadioRows() {
+        // PolicyOptionRow (live sync mode, Stalker auth mode, EPG sync mode, guide source, channel logos):
+        // rest rows are transparent, selected rows add a brand wash, focus a stronger wash or SurfaceEmphasis
+        // plus the ring. The panel is Surface on TV and Canvas on phone. Selection is also shown by the radio.
+        allThemeIds.forEach { id ->
+            val p = browse(id)
+            listOf("Surface" to p.surface, "Canvas" to p.canvas).forEach { (panelName, panel) ->
+                listOf(
+                    "rest" to panel,
+                    "selected" to p.brand.copy(alpha = 0.12f).compositeOver(panel),
+                    "focused" to p.surfaceEmphasis.copy(alpha = 0.9f).compositeOver(panel),
+                    "selected+focused" to p.brand.copy(alpha = 0.26f).compositeOver(panel),
+                ).forEach { (state, bg) ->
+                    check(id, "TextPrimary/$state on $panelName (option title)", p.textPrimary, bg, 4.5f)
+                    check(id, "TextSecondary/$state on $panelName (option helper)", p.textSecondary, bg, 4.5f)
+                }
+            }
+        }
+    }
+
+    @Test
     fun errorAndWarningText() {
         allThemeIds.forEach { id ->
             val p = browse(id)

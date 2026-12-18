@@ -10,16 +10,6 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ClickableSurfaceDefaults
 import com.streamvault.core.ui.design.BrowseColors
 
-/** Label colour on a selectable row: onSelectedContainer when selected, textPrimary otherwise. */
-@Composable
-internal fun optionInk(selected: Boolean): Color =
-    if (selected) BrowseColors.OnSelectedContainer else BrowseColors.TextPrimary
-
-/** Helper-text colour on a selectable row: onSelectedContainer when selected, textSecondary otherwise. */
-@Composable
-internal fun optionInkDim(selected: Boolean): Color =
-    if (selected) BrowseColors.OnSelectedContainer else BrowseColors.TextSecondary
-
 /**
  * Check mark shown on a selected option, so selection is never conveyed by colour alone (rule 10).
  * The label next to it carries the accessibility text; the icon itself is decorative.

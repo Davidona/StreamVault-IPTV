@@ -46,45 +46,12 @@ internal fun XtreamLiveSyncModeOptionRow(
         ProviderXtreamLiveSyncMode.CATEGORY_BY_CATEGORY -> R.string.setup_xtream_live_sync_mode_category_description
         ProviderXtreamLiveSyncMode.STREAM_ALL -> R.string.setup_xtream_live_sync_mode_stream_all_description
     }
-    TvSurface(
-        onClick = onSelect,
-        modifier = Modifier
-            .fillMaxWidth()
-            .mouseClickable(onClick = onSelect),
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(10.dp)),
-        colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (selected) Primary.copy(alpha = 0.12f) else Color.Transparent,
-            focusedContainerColor = if (selected) Primary.copy(alpha = 0.26f) else SurfaceHighlight.copy(alpha = 0.9f)
-        ),
-        border = ClickableSurfaceDefaults.border(
-            border = Border.None,
-            focusedBorder = Border(BorderStroke(3.dp, FocusBorder))
-        ),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            RadioButton(
-                selected = selected,
-                onClick = onSelect
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    text = stringResource(titleRes),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = optionInk(selected)
-                )
-                Text(
-                    text = stringResource(descriptionRes),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary
-                )
-            }
-        }
-    }
+    PolicyOptionRow(
+        title = stringResource(titleRes),
+        description = stringResource(descriptionRes),
+        selected = selected,
+        onSelect = onSelect
+    )
 }
 
 @Composable
@@ -105,45 +72,12 @@ internal fun StalkerAuthModeOptionRow(
         StalkerAuthMode.MAC_PLUS_CREDENTIALS -> stringResource(R.string.setup_stalker_auth_mac_credentials_description)
         StalkerAuthMode.CREDENTIALS_ONLY -> stringResource(R.string.setup_stalker_auth_credentials_only_description)
     }
-    TvSurface(
-        onClick = onSelect,
-        modifier = Modifier
-            .fillMaxWidth()
-            .mouseClickable(onClick = onSelect),
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(10.dp)),
-        colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (selected) Primary.copy(alpha = 0.12f) else Color.Transparent,
-            focusedContainerColor = if (selected) Primary.copy(alpha = 0.26f) else SurfaceHighlight.copy(alpha = 0.9f)
-        ),
-        border = ClickableSurfaceDefaults.border(
-            border = Border.None,
-            focusedBorder = Border(BorderStroke(3.dp, FocusBorder))
-        ),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            RadioButton(
-                selected = selected,
-                onClick = onSelect
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = optionInk(selected)
-                )
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary
-                )
-            }
-        }
-    }
+    PolicyOptionRow(
+        title = title,
+        description = description,
+        selected = selected,
+        onSelect = onSelect
+    )
 }
 
 @Composable
@@ -172,45 +106,12 @@ internal fun EpgSyncModeOptionRow(
         // Only M3U still offers Skip; Xtream and Stalker values were converted (plan D3/D4).
         ProviderEpgSyncMode.SKIP -> R.string.setup_epg_sync_mode_skip_description
     }
-    TvSurface(
-        onClick = onSelect,
-        modifier = Modifier
-            .fillMaxWidth()
-            .mouseClickable(onClick = onSelect),
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(10.dp)),
-        colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (selected) Primary.copy(alpha = 0.12f) else Color.Transparent,
-            focusedContainerColor = if (selected) Primary.copy(alpha = 0.26f) else SurfaceHighlight.copy(alpha = 0.9f)
-        ),
-        border = ClickableSurfaceDefaults.border(
-            border = Border.None,
-            focusedBorder = Border(BorderStroke(3.dp, FocusBorder))
-        ),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            RadioButton(
-                selected = selected,
-                onClick = onSelect
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    text = stringResource(titleRes),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = optionInk(selected)
-                )
-                Text(
-                    text = stringResource(descriptionRes),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary
-                )
-            }
-        }
-    }
+    PolicyOptionRow(
+        title = stringResource(titleRes),
+        description = stringResource(descriptionRes),
+        selected = selected,
+        onSelect = onSelect
+    )
 }
 
 internal fun supportsGuideAndLogoPolicy(sourceType: SourceType): Boolean = when (sourceType) {
