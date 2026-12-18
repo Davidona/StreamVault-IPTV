@@ -151,7 +151,7 @@ removed at). This needs a schema version bump and a migration that follows
 | Action | Recorded as a tombstone? |
 |---|---|
 | Continue Watching "Remove" (`RemoveContinueWatchingItem`) | Yes |
-| Settings "Clear watch history" (`clearAllHistory`) | Yes, one per removed row (decision D4) |
+| Settings "Clear watch history" (`clearAllHistory`) | Yes, one per removed row, so it clears every device (D4, decided 2026-12-18) |
 | Provider deleted (`clearHistoryForProvider`) | No: the other device may still use that provider |
 | Live TV recent channels | No: live rows are out of scope |
 
@@ -272,7 +272,7 @@ Scenarios, each with screenshots and the `DriveSync` log lines:
 | D1 | What syncs | Movies and series episodes only. Not live TV. |
 | D2 | On by default? | Yes, once signed in to Drive, with a switch to turn it off. |
 | D3 | Conflict rule | The most recent viewing wins; watch count is the maximum. |
-| D4 | Does "Clear watch history" clear the other devices too? | Yes, through tombstones. (Alternative: only the local device.) |
+| D4 | Does "Clear watch history" clear the other devices too? | **Decided 2026-12-18:** yes, it clears every device, through tombstones. |
 | D5 | Upload frequency | When leaving the player or the app, plus every 3 minutes during playback. |
 | D6 | Provider identity in the file | SHA-256 hash, no plaintext URL or username. |
 | D7 | Download frequency | When the app comes to the front (max once a minute), on sign-in, and every 6 h in the background. |
