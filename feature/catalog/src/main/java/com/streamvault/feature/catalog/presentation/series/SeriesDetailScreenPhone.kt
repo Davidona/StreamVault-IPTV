@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.FavoriteBorder
@@ -67,6 +68,7 @@ import com.streamvault.domain.model.VodSeriesVariant
 import com.streamvault.domain.util.isPlaybackComplete
 import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.presentation.components.DetailActionButton
+import com.streamvault.feature.catalog.presentation.components.openTrailer
 import com.streamvault.feature.catalog.presentation.components.DetailVariantButton
 import com.streamvault.feature.catalog.presentation.components.ExternalRatingsStrip
 import com.streamvault.feature.catalog.presentation.components.TraktCustomListActionButton
@@ -173,6 +175,8 @@ internal fun SeriesDetailPhone(
     val copyEpisodeUrl: (Episode) -> Unit = { episode ->
         scope.launch { copyStreamUrlToClipboard(context, onCopyEpisodeUrl(episode)) }
     }
+    val hasTrailer = !series.youtubeTrailer.isNullOrBlank()
+    val playTrailer: () -> Unit = { openTrailer(context, series.youtubeTrailer) }
 
     // A provider without a TMDB id still gets Trakt actions once the show is matched on Trakt.
     val traktSeries = series.takeIf { it.tmdbId?.let { id -> id > 0L } == true }
@@ -205,6 +209,7 @@ internal fun SeriesDetailPhone(
     }
     val plot = series.plot?.takeIf { it.isNotBlank() } ?: stringResource(R.string.series_plot_fallback)
     val favoriteLabel = stringResource(if (series.isFavorite) R.string.favorites_remove else R.string.favorites_add)
+    val trailerLabel = stringResource(R.string.movie_detail_trailer)
     val copyLabel = stringResource(R.string.stream_url_copy)
     val castLabel = stringResource(if (isCasting) R.string.cast_launching else R.string.cast_button_label)
     val downloadLabel = stringResource(R.string.download_button_label)
@@ -233,6 +238,11 @@ internal fun SeriesDetailPhone(
             null
         },
         secondaryActions = {
+            if (hasTrailer) {
+                item(key = "action-trailer") {
+                    DetailActionButton(label = trailerLabel, onClick = playTrailer, icon = Icons.Filled.Movie)
+                }
+            }
             item(key = "action-favorite") {
                 DetailActionButton(
                     label = favoriteLabel,

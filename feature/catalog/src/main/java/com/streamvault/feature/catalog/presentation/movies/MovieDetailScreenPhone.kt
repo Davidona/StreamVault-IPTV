@@ -1,7 +1,5 @@
 package com.streamvault.feature.catalog.presentation.movies
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
@@ -29,6 +27,7 @@ import com.streamvault.domain.model.ExternalRatings
 import com.streamvault.domain.model.Movie
 import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.presentation.components.DetailActionButton
+import com.streamvault.feature.catalog.presentation.components.openTrailer
 import com.streamvault.feature.catalog.presentation.components.ExternalRatingsStrip
 import com.streamvault.feature.catalog.presentation.components.MovieCard
 import com.streamvault.feature.catalog.presentation.components.TraktCustomListActionButton
@@ -105,11 +104,7 @@ internal fun MovieDetailPhone(
     val copyUrl: () -> Unit = {
         scope.launch { copyStreamUrlToClipboard(context, onCopyUrl()) }
     }
-    val playTrailer: () -> Unit = {
-        resolveTrailerUrl(movie.youtubeTrailer)?.let { trailerUrl ->
-            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(trailerUrl))) }
-        }
-    }
+    val playTrailer: () -> Unit = { openTrailer(context, movie.youtubeTrailer) }
 
     val playLabel = if (hasResume) {
         stringResource(R.string.movie_detail_resume_from, formatPositionMs(resumePositionMs))

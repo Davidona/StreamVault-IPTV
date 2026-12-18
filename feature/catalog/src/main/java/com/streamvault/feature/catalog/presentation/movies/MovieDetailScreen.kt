@@ -1,11 +1,9 @@
 package com.streamvault.feature.catalog.presentation.movies
 
 import com.streamvault.core.ui.design.BrowseShapes
-import android.content.Intent
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -59,6 +57,7 @@ import com.streamvault.feature.catalog.api.CatalogUiEvent
 import com.streamvault.feature.catalog.presentation.catalogMessageText
 import com.streamvault.feature.catalog.presentation.components.ExternalRatingsStrip
 import com.streamvault.feature.catalog.presentation.components.DetailActionButton
+import com.streamvault.feature.catalog.presentation.components.openTrailer
 import com.streamvault.feature.catalog.presentation.components.DetailBackButton
 import com.streamvault.feature.catalog.presentation.components.DetailFavoriteButton
 import com.streamvault.feature.catalog.presentation.components.DetailVariantButton
@@ -388,13 +387,7 @@ private fun MovieDetailContent(
                                     alsoOn = alsoOn,
                                     onOpenCopy = onOpenCopy,
                                     playButtonModifier = playButtonModifier,
-                                    onPlayTrailer = {
-                                        resolveTrailerUrl(movie.youtubeTrailer)?.let { trailerUrl ->
-                                            runCatching {
-                                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(trailerUrl)))
-                                            }
-                                        }
-                                    }
+                                    onPlayTrailer = { openTrailer(context, movie.youtubeTrailer) }
                                 )
                             }
                         } else {
@@ -424,13 +417,7 @@ private fun MovieDetailContent(
                                     alsoOn = alsoOn,
                                     onOpenCopy = onOpenCopy,
                                     playButtonModifier = playButtonModifier,
-                                    onPlayTrailer = {
-                                        resolveTrailerUrl(movie.youtubeTrailer)?.let { trailerUrl ->
-                                            runCatching {
-                                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(trailerUrl)))
-                                            }
-                                        }
-                                    },
+                                    onPlayTrailer = { openTrailer(context, movie.youtubeTrailer) },
                                     modifier = Modifier.fillMaxWidth()
                                 )
                             }
@@ -747,17 +734,6 @@ internal fun copyStreamUrlToClipboard(context: android.content.Context, url: Str
     (context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager)
         ?.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.stream_url_clip_label), url))
     Toast.makeText(context, context.getString(R.string.stream_url_copied), Toast.LENGTH_SHORT).show()
-}
-
-internal fun resolveTrailerUrl(rawTrailer: String?): String? {
-    val trailer = rawTrailer?.trim().orEmpty()
-    if (trailer.isBlank()) return null
-    return when {
-        trailer.startsWith("http://", ignoreCase = true) || trailer.startsWith("https://", ignoreCase = true) -> trailer
-        trailer.startsWith("youtu.be/", ignoreCase = true) -> "https://$trailer"
-        trailer.startsWith("www.youtube.com/", ignoreCase = true) || trailer.startsWith("youtube.com/", ignoreCase = true) -> "https://$trailer"
-        else -> "https://www.youtube.com/watch?v=$trailer"
-    }
 }
 
 @Composable

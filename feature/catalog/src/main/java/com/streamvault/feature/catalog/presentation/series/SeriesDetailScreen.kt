@@ -89,6 +89,7 @@ import com.streamvault.feature.catalog.presentation.components.EpisodeCardWidth
 import com.streamvault.feature.catalog.presentation.components.DetailActionButton
 import com.streamvault.feature.catalog.presentation.components.DetailBackButton
 import com.streamvault.feature.catalog.presentation.components.DetailFavoriteButton
+import com.streamvault.feature.catalog.presentation.components.openTrailer
 import com.streamvault.feature.catalog.presentation.components.DetailVariantButton
 import com.streamvault.feature.catalog.presentation.components.vodVersionLabels
 import com.streamvault.feature.catalog.presentation.components.DetailSectionHeading
@@ -1013,7 +1014,7 @@ internal fun SeriesVersionSelector(
     }
 }
 
-/** Primary Play/Resume, secondary My list, Copy URL and Cast, then secondary Trakt actions. */
+/** Primary Play/Resume, secondary Copy URL, Cast, Trailer and My list, then secondary Trakt actions. */
 @Composable
 private fun SeriesDetailActions(
     series: Series,
@@ -1030,6 +1031,8 @@ private fun SeriesDetailActions(
     edgeGutterEnd: Dp = 0.dp
 ) {
     val castAvailable = LocalCastAvailable.current
+    val context = LocalContext.current
+    val hasTrailer = !series.youtubeTrailer.isNullOrBlank()
     FocusSafeLazyRow(
         modifier = modifier.focusRestorer(),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -1067,6 +1070,11 @@ private fun SeriesDetailActions(
                         onCast, enabled = !isCasting
                     )
                 }
+            }
+        }
+        if (hasTrailer) {
+            item {
+                DetailActionButton(stringResource(R.string.movie_detail_trailer), { openTrailer(context, series.youtubeTrailer) })
             }
         }
         item {
