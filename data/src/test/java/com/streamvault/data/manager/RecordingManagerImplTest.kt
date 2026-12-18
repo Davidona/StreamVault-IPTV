@@ -584,7 +584,8 @@ class RecordingManagerImplTest {
         val result = createManager().reconcileRecordingState()
 
         assertThat(result).isInstanceOf(RecordingReconciliationResult.Complete::class.java)
-        verify(alarmScheduler).scheduleStart(eq(scheduled.id), eq(scheduled.scheduledStartMs))
+        // The manager also reconciles once from init on its own scope, so a second call is allowed.
+        verify(alarmScheduler, atLeastOnce()).scheduleStart(eq(scheduled.id), eq(scheduled.scheduledStartMs))
         verify(recordingRunDao, atLeastOnce()).setExactAlarmArmed(eq(scheduled.id), eq(true), any())
     }
 

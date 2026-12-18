@@ -395,6 +395,9 @@ abstract class MergeStartupRulesIntoBaselineProfileTask : DefaultTask() {
     testOptions {
         animationsDisabled = true
         unitTests.isIncludeAndroidResources = true
+        // ~490 tests, many Robolectric, share one JVM. The 512 MB default ran out of memory
+        // (WatchNextManagerTest, TvInput*Test) once the 1.2.9 TV input tests were added.
+        unitTests.all { it.maxHeapSize = "1g" }
     }
 
     lint {
