@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (isteğe bağlı)</string>
     <string name="single_stream_referer_label">Referer (isteğe bağlı)</string>
     <string name="single_stream_header_error">Bu değerden satır sonlarını ve denetim karakterlerini kaldırın.</string>
+    <string name="single_stream_cookie_label">Cookie (isteğe bağlı)</string>
+    <string name="single_stream_origin_label">Origin (isteğe bağlı)</string>
+    <string name="single_stream_other_headers_label">Diğer başlıklar (isteğe bağlı)</string>
+    <string name="single_stream_other_headers_placeholder">Ad=değer&amp;Ad=değer</string>
+    <string name="single_stream_other_headers_error">Her başlığı Ad=değer biçiminde yazın ve &amp; ile ayırın. User-Agent ve Referer için ayrı alanlar var.</string>
     <string name="single_stream_drm_label">DRM (isteğe bağlı)</string>
     <string name="single_stream_drm_none">Yok</string>
     <string name="single_stream_drm_keys_label">Anahtarlar (KID:KEY) veya lisans URL’si</string>

@@ -166,4 +166,29 @@ class ManagedPlaylistCodecTest {
         val clean = ManagedPlaylistCodec.sanitize(ManagedPlaylistEntry(name = "a", url = "https://h/x.mpd", drmLicense = "00112233445566778899aabbccddeeff:ffeeddccbbaa99887766554433221100"))
         assertThat(clean.drmLicense).isEmpty()
     }
+
+    @Test
+    fun `other headers round-trip as one EXTHTTP line the importer sends`() {
+        val entry = ManagedPlaylistEntry(
+            name = "Cookie \"quoted\"",
+            url = "https://cdn.example/live.m3u8",
+            headers = linkedMapOf("Cookie" to "SESSIONID=a\"b\\c", "Origin" to "https://site.example")
+        )
+        val encoded = ManagedPlaylistCodec.encode(listOf(entry))
+
+        assertThat(encoded.lines().count { it.startsWith("#EXTHTTP:") }).isEqualTo(1)
+        assertThat(ManagedPlaylistCodec.parse(encoded)).containsExactly(entry)
+
+        val metadata = M3uParser().parse(encoded.byteInputStream()).entries.single().playbackMetadata!!
+        assertThat(metadata.commonHeaders).containsEntry("Cookie", "SESSIONID=a\"b\\c")
+        assertThat(metadata.commonHeaders).containsEntry("Origin", "https://site.example")
+    }
+
+    @Test
+    fun `headers that cannot be sent are refused`() {
+        val error = assertThrows(ManagedPlaylistException::class.java) {
+            ManagedPlaylistCodec.sanitize(ManagedPlaylistEntry(name = "a", url = "https://h/x", headers = mapOf("Host" to "evil")))
+        }
+        assertThat(error.issue).isEqualTo(ManagedPlaylistIssue.INVALID_INPUT)
+    }
 }

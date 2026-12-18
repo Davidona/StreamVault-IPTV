@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (opsionale)</string>
     <string name="single_stream_referer_label">Referer (opsionale)</string>
     <string name="single_stream_header_error">Hiq ndërprerjet e rreshtit dhe karakteret e kontrollit nga kjo vlerë.</string>
+    <string name="single_stream_cookie_label">Cookie (opsionale)</string>
+    <string name="single_stream_origin_label">Origin (opsionale)</string>
+    <string name="single_stream_other_headers_label">Koka të tjera (opsionale)</string>
+    <string name="single_stream_other_headers_placeholder">Emri=vlera&amp;Emri=vlera</string>
+    <string name="single_stream_other_headers_error">Shkruaj çdo kokë si Emri=vlera dhe ndaji me &amp;. User-Agent dhe Referer kanë fushat e tyre.</string>
     <string name="single_stream_drm_label">DRM (opsionale)</string>
     <string name="single_stream_drm_none">Asnjë</string>
     <string name="single_stream_drm_keys_label">Çelësat (KID:KEY) ose URL e licencës</string>

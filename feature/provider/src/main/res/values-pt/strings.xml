@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (opcional)</string>
     <string name="single_stream_referer_label">Referer (opcional)</string>
     <string name="single_stream_header_error">Remova as quebras de linha e os caracteres de controlo deste valor.</string>
+    <string name="single_stream_cookie_label">Cookie (opcional)</string>
+    <string name="single_stream_origin_label">Origin (opcional)</string>
+    <string name="single_stream_other_headers_label">Outros cabeçalhos (opcional)</string>
+    <string name="single_stream_other_headers_placeholder">Nome=valor&amp;Nome=valor</string>
+    <string name="single_stream_other_headers_error">Escreva cada cabeçalho como Nome=valor e separe-os com &amp;. User-Agent e Referer têm campos próprios.</string>
     <string name="single_stream_drm_label">DRM (opcional)</string>
     <string name="single_stream_drm_none">Nenhum</string>
     <string name="single_stream_drm_keys_label">Chaves (KID:KEY) ou URL da licença</string>

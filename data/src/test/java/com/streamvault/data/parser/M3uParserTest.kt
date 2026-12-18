@@ -156,6 +156,52 @@ class M3uParserTest {
     }
 
     @Test
+    fun `parse_pipeDrmOnStreamUrl_setsDrmAndIsNeverSentAsHeaders`() {
+        val m3u = """
+            #EXTM3U
+            #EXTINF:-1,Keys
+            https://cdn.example/a.mpd|User-Agent=UA&drmScheme=clearkey&drmLicense=00112233445566778899aabbccddeeff:ffeeddccbbaa99887766554433221100&Cookie=s=1
+            #EXTINF:-1,Server
+            https://cdn.example/b.mpd|drmScheme=com.widevine.alpha&drmLicense=https://license.example/wv
+            #EXTINF:-1,Keys only
+            https://cdn.example/c.mpd|drmLicense=00112233445566778899aabbccddeeff:ffeeddccbbaa99887766554433221100
+        """.trimIndent()
+
+        val entries = parseEntries(m3u)
+        val keys = entries[0].playbackMetadata!!
+        assertThat(entries[0].url).isEqualTo("https://cdn.example/a.mpd")
+        assertThat(keys.drmScheme).isEqualTo(com.streamvault.domain.model.DrmScheme.CLEARKEY)
+        assertThat(keys.staticClearKeyLicense!!.keys).hasSize(1)
+        assertThat(keys.userAgent).isEqualTo("UA")
+        assertThat(keys.commonHeaders).containsExactly("Cookie", "s=1")
+
+        val server = entries[1].playbackMetadata!!
+        assertThat(server.drmScheme).isEqualTo(com.streamvault.domain.model.DrmScheme.WIDEVINE)
+        assertThat(server.licenseUrl).isEqualTo("https://license.example/wv")
+        assertThat(server.commonHeaders).isEmpty()
+
+        val keysOnly = entries[2].playbackMetadata!!
+        assertThat(keysOnly.drmScheme).isEqualTo(com.streamvault.domain.model.DrmScheme.CLEARKEY)
+        assertThat(keysOnly.staticClearKeyLicense).isNotNull()
+    }
+
+    @Test
+    fun `parseStreaming_pipeDrmOnStreamUrl_setsDrm`() = runBlocking {
+        val m3u = """
+            #EXTM3U
+            #EXTINF:-1,Keys
+            https://cdn.example/a.mpd|drmScheme=clearkey&drmLicense=00112233445566778899aabbccddeeff:ffeeddccbbaa99887766554433221100
+        """.trimIndent()
+        val entries = mutableListOf<M3uParser.M3uEntry>()
+
+        parser.parseStreaming(m3u.byteInputStream(), onEntry = { entries += it })
+
+        val metadata = entries.single().playbackMetadata!!
+        assertThat(metadata.drmScheme).isEqualTo(com.streamvault.domain.model.DrmScheme.CLEARKEY)
+        assertThat(metadata.commonHeaders).isEmpty()
+    }
+
+    @Test
     fun `parse_malformedEntry_skipsGracefully`() {
         // Second entry has no URL line — should be skipped
         val m3u = """

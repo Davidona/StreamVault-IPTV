@@ -32,14 +32,15 @@ class SingleStreamSaveEntryTest {
     }
 
     @Test
-    fun `ignores other headers`() {
+    fun `keeps other headers apart from user agent and referer`() {
         val entry = buildSingleStreamSaveEntry(
             "https://example.com/live.m3u8",
             "Ch",
-            mapOf("Authorization" to "Bearer x")
+            mapOf("Cookie" to " a=b ", "User-Agent" to "UA", "Host" to "evil")
         )
-        assertThat(entry.userAgent).isEmpty()
+        assertThat(entry.userAgent).isEqualTo("UA")
         assertThat(entry.referer).isEmpty()
+        assertThat(entry.headers).containsExactly("Cookie", "a=b")
     }
 
     @Test

@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (اختیاری)</string>
     <string name="single_stream_referer_label">Referer (اختیاری)</string>
     <string name="single_stream_header_error">شکست خط و نویسه‌های کنترلی را از این مقدار حذف کنید.</string>
+    <string name="single_stream_cookie_label">Cookie (اختیاری)</string>
+    <string name="single_stream_origin_label">Origin (اختیاری)</string>
+    <string name="single_stream_other_headers_label">سرآیندهای دیگر (اختیاری)</string>
+    <string name="single_stream_other_headers_placeholder">نام=مقدار&amp;نام=مقدار</string>
+    <string name="single_stream_other_headers_error">هر سرآیند را به‌صورت نام=مقدار بنویسید و آن‌ها را با &amp; جدا کنید. User-Agent و Referer فیلدهای جداگانه دارند.</string>
     <string name="single_stream_drm_label">DRM (اختیاری)</string>
     <string name="single_stream_drm_none">هیچ</string>
     <string name="single_stream_drm_keys_label">کلیدها (KID:KEY) یا نشانی مجوز</string>

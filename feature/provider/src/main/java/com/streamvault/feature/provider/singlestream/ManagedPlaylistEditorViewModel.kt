@@ -29,11 +29,13 @@ data class ManagedPlaylistEntryDraft(
     val url: String = "",
     val userAgent: String = "",
     val referer: String = "",
+    val headerFields: HeaderFields = HeaderFields(),
     val drmScheme: DrmScheme? = null,
     val drmLicense: String = "",
     val showAdvanced: Boolean = false,
     val urlInvalid: Boolean = false,
     val headerInvalid: Boolean = false,
+    val otherHeadersInvalid: Boolean = false,
     val drmInvalid: Boolean = false
 )
 
@@ -112,9 +114,11 @@ class ManagedPlaylistEditorViewModel @Inject constructor(
                 url = entry.url,
                 userAgent = entry.userAgent,
                 referer = entry.referer,
+                headerFields = HeaderFields.of(entry.headers),
                 drmScheme = entry.drmScheme,
                 drmLicense = entry.drmLicense,
-                showAdvanced = entry.userAgent.isNotBlank() || entry.referer.isNotBlank() || entry.drmScheme != null
+                showAdvanced = entry.userAgent.isNotBlank() || entry.referer.isNotBlank() ||
+                    entry.headers.isNotEmpty() || entry.drmScheme != null
             ),
             error = null
         )
@@ -129,7 +133,7 @@ class ManagedPlaylistEditorViewModel @Inject constructor(
             if (pasted == null) draft else draft.withPasted(pasted)
         }
         state.copy(
-            draft = changed?.copy(urlInvalid = false, headerInvalid = false, drmInvalid = false),
+            draft = changed?.copy(urlInvalid = false, headerInvalid = false, otherHeadersInvalid = false, drmInvalid = false),
             error = null
         )
     }
@@ -143,16 +147,20 @@ class ManagedPlaylistEditorViewModel @Inject constructor(
         } ?: return
         val urlInvalid = !ManagedPlaylists.isSupportedStreamUrl(draft.url)
         val headerInvalid = !ManagedPlaylists.isValidHeaderValue(draft.userAgent) ||
-            !ManagedPlaylists.isValidHeaderValue(draft.referer)
+            !ManagedPlaylists.isValidHeaderValue(draft.referer) ||
+            !draft.headerFields.cookieValid || !draft.headerFields.originValid
+        val headers = draft.headerFields.toHeaders()
+        val otherHeadersInvalid = !headerInvalid && headers == null
         val drmInvalid = draft.drmScheme != null && !StreamDrm.isValidLicense(draft.drmScheme, draft.drmLicense)
-        if (urlInvalid || headerInvalid || drmInvalid) {
+        if (urlInvalid || headerInvalid || otherHeadersInvalid || drmInvalid) {
             _state.update {
                 it.copy(
                     draft = draft.copy(
                         urlInvalid = urlInvalid,
                         headerInvalid = headerInvalid,
+                        otherHeadersInvalid = otherHeadersInvalid,
                         drmInvalid = drmInvalid,
-                        showAdvanced = draft.showAdvanced || headerInvalid || drmInvalid
+                        showAdvanced = draft.showAdvanced || headerInvalid || otherHeadersInvalid || drmInvalid
                     )
                 )
             }
@@ -163,6 +171,7 @@ class ManagedPlaylistEditorViewModel @Inject constructor(
             url = draft.url.trim(),
             userAgent = draft.userAgent.trim(),
             referer = draft.referer.trim(),
+            headers = headers.orEmpty(),
             drmScheme = draft.drmScheme,
             drmLicense = if (draft.drmScheme == null) "" else draft.drmLicense.trim()
         )
@@ -226,6 +235,7 @@ private fun ManagedPlaylistEntryDraft.withPasted(pasted: PastedStreamLink): Mana
     url = pasted.url,
     userAgent = pasted.userAgent ?: userAgent,
     referer = pasted.referer ?: referer,
+    headerFields = if (pasted.headers.isEmpty()) headerFields else HeaderFields.of(pasted.headers),
     drmScheme = pasted.drmScheme ?: drmScheme,
     drmLicense = pasted.drmLicense ?: drmLicense,
     showAdvanced = showAdvanced || pasted.hasOptions

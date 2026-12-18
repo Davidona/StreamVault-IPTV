@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (pilihan)</string>
     <string name="single_stream_referer_label">Referer (pilihan)</string>
     <string name="single_stream_header_error">Alih keluar pemisah baris dan aksara kawalan daripada nilai ini.</string>
+    <string name="single_stream_cookie_label">Cookie (pilihan)</string>
+    <string name="single_stream_origin_label">Origin (pilihan)</string>
+    <string name="single_stream_other_headers_label">Pengepala lain (pilihan)</string>
+    <string name="single_stream_other_headers_placeholder">Nama=nilai&amp;Nama=nilai</string>
+    <string name="single_stream_other_headers_error">Tulis setiap pengepala sebagai Nama=nilai dan pisahkan dengan &amp;. User-Agent dan Referer ada medan tersendiri.</string>
     <string name="single_stream_drm_label">DRM (pilihan)</string>
     <string name="single_stream_drm_none">Tiada</string>
     <string name="single_stream_drm_keys_label">Kunci (KID:KEY) atau URL lesen</string>

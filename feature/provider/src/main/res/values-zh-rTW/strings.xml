@@ -420,6 +420,11 @@
     <string name="single_stream_user_agent_label">User-Agent（選填）</string>
     <string name="single_stream_referer_label">Referer（選填）</string>
     <string name="single_stream_header_error">請從此值中移除換行字元和控制字元。</string>
+    <string name="single_stream_cookie_label">Cookie（選填）</string>
+    <string name="single_stream_origin_label">Origin（選填）</string>
+    <string name="single_stream_other_headers_label">其他請求標頭（選填）</string>
+    <string name="single_stream_other_headers_placeholder">名稱=值&amp;名稱=值</string>
+    <string name="single_stream_other_headers_error">請將每個請求標頭寫成 名稱=值，並以 &amp; 分隔。User-Agent 和 Referer 有各自的欄位。</string>
     <string name="single_stream_drm_label">DRM（選填）</string>
     <string name="single_stream_drm_none">無</string>
     <string name="single_stream_drm_keys_label">金鑰（KID:KEY）或授權網址</string>

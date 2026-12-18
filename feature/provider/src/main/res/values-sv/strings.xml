@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (valfritt)</string>
     <string name="single_stream_referer_label">Referer (valfritt)</string>
     <string name="single_stream_header_error">Ta bort radbrytningar och styrtecken från det här värdet.</string>
+    <string name="single_stream_cookie_label">Cookie (valfritt)</string>
+    <string name="single_stream_origin_label">Origin (valfritt)</string>
+    <string name="single_stream_other_headers_label">Andra rubriker (valfritt)</string>
+    <string name="single_stream_other_headers_placeholder">Namn=värde&amp;Namn=värde</string>
+    <string name="single_stream_other_headers_error">Skriv varje rubrik som Namn=värde och skilj dem åt med &amp;. User-Agent och Referer har egna fält.</string>
     <string name="single_stream_drm_label">DRM (valfritt)</string>
     <string name="single_stream_drm_none">Ingen</string>
     <string name="single_stream_drm_keys_label">Nycklar (KID:KEY) eller licens-URL</string>

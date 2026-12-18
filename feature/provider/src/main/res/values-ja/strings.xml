@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent（任意）</string>
     <string name="single_stream_referer_label">Referer（任意）</string>
     <string name="single_stream_header_error">この値から改行と制御文字を削除してください。</string>
+    <string name="single_stream_cookie_label">Cookie（任意）</string>
+    <string name="single_stream_origin_label">Origin（任意）</string>
+    <string name="single_stream_other_headers_label">その他のヘッダー（任意）</string>
+    <string name="single_stream_other_headers_placeholder">名前=値&amp;名前=値</string>
+    <string name="single_stream_other_headers_error">各ヘッダーを 名前=値 の形式で書き、&amp; で区切ってください。User-Agent と Referer には専用の欄があります。</string>
     <string name="single_stream_drm_label">DRM（任意）</string>
     <string name="single_stream_drm_none">なし</string>
     <string name="single_stream_drm_keys_label">キー（KID:KEY）またはライセンス URL</string>

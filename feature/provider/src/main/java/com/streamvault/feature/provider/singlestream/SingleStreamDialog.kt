@@ -293,6 +293,12 @@ private fun ColumnScope.InputPage(
                 imeAction = ImeAction.Done,
                 error = headerError.takeIf { !ManagedPlaylists.isValidHeaderValue(state.referer) }
             )
+            ExtraHeaderFields(
+                fields = state.headerFields,
+                onChange = viewModel::onHeaderFieldsChange,
+                invalid = state.inputError == SingleStreamInputError.INVALID_HEADER,
+                otherInvalid = state.inputError == SingleStreamInputError.INVALID_OTHER_HEADERS
+            )
             DrmFields(
                 scheme = state.drmScheme,
                 license = state.drmLicense,
@@ -612,6 +618,43 @@ internal fun ErrorMessage(text: String) {
         )
         Text(text = text, style = MaterialTheme.typography.bodyMedium, color = OnBackground)
     }
+}
+
+/**
+ * Cookie, Origin and any other request headers under Advanced. [invalid] marks a Cookie or Origin
+ * value that cannot be sent; [otherInvalid] a malformed Other headers list.
+ */
+@Composable
+internal fun ExtraHeaderFields(
+    fields: HeaderFields,
+    onChange: ((HeaderFields) -> HeaderFields) -> Unit,
+    invalid: Boolean,
+    otherInvalid: Boolean,
+) {
+    val headerError = if (invalid) stringResource(R.string.single_stream_header_error) else null
+    LtrTextField(
+        value = fields.cookie,
+        onValueChange = { value -> onChange { it.copy(cookie = value) } },
+        label = stringResource(R.string.single_stream_cookie_label),
+        imeAction = ImeAction.Next,
+        error = headerError.takeIf { !fields.cookieValid }
+    )
+    LtrTextField(
+        value = fields.origin,
+        onValueChange = { value -> onChange { it.copy(origin = value) } },
+        label = stringResource(R.string.single_stream_origin_label),
+        keyboardType = KeyboardType.Uri,
+        imeAction = ImeAction.Next,
+        error = headerError.takeIf { !fields.originValid }
+    )
+    LtrTextField(
+        value = fields.other,
+        onValueChange = { value -> onChange { it.copy(other = value) } },
+        label = stringResource(R.string.single_stream_other_headers_label),
+        placeholder = stringResource(R.string.single_stream_other_headers_placeholder),
+        imeAction = ImeAction.Next,
+        error = if (otherInvalid) stringResource(R.string.single_stream_other_headers_error) else null
+    )
 }
 
 /**

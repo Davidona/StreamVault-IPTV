@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent（可选）</string>
     <string name="single_stream_referer_label">Referer（可选）</string>
     <string name="single_stream_header_error">请从此值中删除换行符和控制字符。</string>
+    <string name="single_stream_cookie_label">Cookie（可选）</string>
+    <string name="single_stream_origin_label">Origin（可选）</string>
+    <string name="single_stream_other_headers_label">其他请求头（可选）</string>
+    <string name="single_stream_other_headers_placeholder">名称=值&amp;名称=值</string>
+    <string name="single_stream_other_headers_error">请将每个请求头写成 名称=值，并用 &amp; 分隔。User-Agent 和 Referer 有各自的输入框。</string>
     <string name="single_stream_drm_label">DRM（可选）</string>
     <string name="single_stream_drm_none">无</string>
     <string name="single_stream_drm_keys_label">密钥（KID:KEY）或许可证网址</string>

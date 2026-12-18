@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (facoltativo)</string>
     <string name="single_stream_referer_label">Referer (facoltativo)</string>
     <string name="single_stream_header_error">Rimuovi le interruzioni di riga e i caratteri di controllo da questo valore.</string>
+    <string name="single_stream_cookie_label">Cookie (facoltativo)</string>
+    <string name="single_stream_origin_label">Origin (facoltativo)</string>
+    <string name="single_stream_other_headers_label">Altre intestazioni (facoltativo)</string>
+    <string name="single_stream_other_headers_placeholder">Nome=valore&amp;Nome=valore</string>
+    <string name="single_stream_other_headers_error">Scrivi ogni intestazione come Nome=valore e separale con &amp;. User-Agent e Referer hanno campi propri.</string>
     <string name="single_stream_drm_label">DRM (facoltativo)</string>
     <string name="single_stream_drm_none">Nessuno</string>
     <string name="single_stream_drm_keys_label">Chiavi (KID:KEY) o URL della licenza</string>

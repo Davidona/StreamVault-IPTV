@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (اختياري)</string>
     <string name="single_stream_referer_label">Referer (اختياري)</string>
     <string name="single_stream_header_error">أزل فواصل الأسطر وأحرف التحكم من هذه القيمة.</string>
+    <string name="single_stream_cookie_label">Cookie (اختياري)</string>
+    <string name="single_stream_origin_label">Origin (اختياري)</string>
+    <string name="single_stream_other_headers_label">ترويسات أخرى (اختياري)</string>
+    <string name="single_stream_other_headers_placeholder">الاسم=القيمة&amp;الاسم=القيمة</string>
+    <string name="single_stream_other_headers_error">اكتب كل ترويسة بصيغة الاسم=القيمة وافصل بينها بـ &amp;. لـ User-Agent وReferer حقلان خاصان.</string>
     <string name="single_stream_drm_label">DRM (اختياري)</string>
     <string name="single_stream_drm_none">بلا</string>
     <string name="single_stream_drm_keys_label">المفاتيح (KID:KEY) أو رابط الترخيص</string>

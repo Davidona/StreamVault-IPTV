@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (необязательно)</string>
     <string name="single_stream_referer_label">Referer (необязательно)</string>
     <string name="single_stream_header_error">Удалите из этого значения переводы строк и управляющие символы.</string>
+    <string name="single_stream_cookie_label">Cookie (необязательно)</string>
+    <string name="single_stream_origin_label">Origin (необязательно)</string>
+    <string name="single_stream_other_headers_label">Другие заголовки (необязательно)</string>
+    <string name="single_stream_other_headers_placeholder">Имя=значение&amp;Имя=значение</string>
+    <string name="single_stream_other_headers_error">Пишите каждый заголовок как Имя=значение и разделяйте их знаком &amp;. Для User-Agent и Referer есть отдельные поля.</string>
     <string name="single_stream_drm_label">DRM (необязательно)</string>
     <string name="single_stream_drm_none">Нет</string>
     <string name="single_stream_drm_keys_label">Ключи (KID:KEY) или URL лицензии</string>

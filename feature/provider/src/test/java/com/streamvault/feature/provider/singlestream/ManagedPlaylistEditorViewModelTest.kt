@@ -110,7 +110,27 @@ class ManagedPlaylistEditorViewModelTest {
         assertThat(viewModel.state.value.draft?.drmScheme).isEqualTo(DrmScheme.CLEARKEY)
         viewModel.onDraftChange { it.copy(name = "Renamed") }
         viewModel.onDraftSave()
+        assertThat(repo.entries.value.last().headers).isEmpty()
         assertThat(repo.entries.value.last().drmLicense).isEqualTo("00112233445566778899aabbccddeeff:ffeeddccbbaa99887766554433221100")
+    }
+
+    @Test
+    fun `stream dialog keeps cookie and other headers and refuses malformed ones`() {
+        viewModel.onAddStream()
+        viewModel.onDraftChange { it.copy(url = "https://c.example/h.m3u8|Cookie=a=b&X-Token=t") }
+        assertThat(viewModel.state.value.draft?.headerFields).isEqualTo(HeaderFields(cookie = "a=b", other = "X-Token=t"))
+
+        viewModel.onDraftChange { it.copy(headerFields = it.headerFields.copy(other = "broken")) }
+        viewModel.onDraftSave()
+        assertThat(viewModel.state.value.draft?.otherHeadersInvalid).isTrue()
+
+        viewModel.onDraftChange { it.copy(headerFields = it.headerFields.copy(other = "X-Token=t", origin = "https://o.example")) }
+        viewModel.onDraftSave()
+        assertThat(repo.entries.value.last().headers)
+            .containsExactly("X-Token", "t", "Cookie", "a=b", "Origin", "https://o.example")
+
+        viewModel.onEditStream(repo.entries.value.lastIndex)
+        assertThat(viewModel.state.value.draft?.headerFields?.cookie).isEqualTo("a=b")
     }
 
     @Test

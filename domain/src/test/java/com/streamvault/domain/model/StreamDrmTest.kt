@@ -123,6 +123,39 @@ class StreamDrmTest {
         assertThat(PastedStreamLink.parse("https://h/x?k=a|b")).isNull()
         assertThat(PastedStreamLink.parse("https://h/x.m3u8|")).isNull()
         assertThat(PastedStreamLink.parse("|User-Agent=x")).isNull()
-        assertThat(PastedStreamLink.parse("https://h/x.m3u8|Origin=https://o")).isNull()
+        assertThat(PastedStreamLink.parse("https://h/x.mpd|drmScheme=clearkey&nope")).isNull()
+        assertThat(PastedStreamLink.parse("https://h/x.mpd|Bad Name=x")).isNull()
+    }
+
+    @Test
+    fun `other names in a pasted link are kept as headers`() {
+        val link = PastedStreamLink.parse(
+            "https://h/x.m3u8|Cookie=SESSIONID=abcd1234&Origin=https%3A%2F%2Fsite.example&X-Token=a+b&User-Agent=UA"
+        )!!
+
+        assertThat(link.userAgent).isEqualTo("UA")
+        assertThat(link.headers).containsExactly(
+            "Cookie", "SESSIONID=abcd1234",
+            "Origin", "https://site.example",
+            "X-Token", "a+b"
+        ).inOrder()
+        assertThat(link.hasOptions).isTrue()
+        assertThat(link.toString()).doesNotContain("abcd1234")
+    }
+
+    @Test
+    fun `header lists parse, format and refuse what cannot be sent`() {
+        val headers = ManagedPlaylists.parseHeaderList(" X-A=1 & X-B = two=2 &")!!
+        assertThat(headers).containsExactly("X-A", "1", "X-B", "two=2").inOrder()
+        assertThat(ManagedPlaylists.formatHeaderList(headers)).isEqualTo("X-A=1&X-B=two=2")
+        assertThat(ManagedPlaylists.parseHeaderList("")).isEmpty()
+
+        assertThat(ManagedPlaylists.parseHeaderList("novalue")).isNull()
+        assertThat(ManagedPlaylists.parseHeaderList("X-A=")).isNull()
+        assertThat(ManagedPlaylists.parseHeaderList("Host=evil")).isNull()
+        assertThat(ManagedPlaylists.parseHeaderList("User-Agent=x")).isNull()
+        assertThat(ManagedPlaylists.parseHeaderList("X-A=a\nb")).isNull()
+        assertThat(ManagedPlaylists.isValidHeaderName("Cookie")).isTrue()
+        assertThat(ManagedPlaylists.isValidHeaderName("Bad Name")).isFalse()
     }
 }

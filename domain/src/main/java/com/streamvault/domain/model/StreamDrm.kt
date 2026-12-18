@@ -119,54 +119,85 @@ data class StreamDrmSettings(val scheme: DrmScheme, val license: String = "") {
 }
 
 /**
- * A stream link as people paste it from IPTV lists: `URL|Name=value&Name=value`. Known names fill
- * the User-Agent, Referer and DRM fields; anything else is ignored.
+ * Option names in `URL|Name=value&Name=value` stream links (IPTV lists, the Single stream dialog,
+ * M3U playlist lines). Names are case-insensitive; any other name is an HTTP request header.
+ */
+object StreamLinkOptions {
+    private val USER_AGENT = setOf("user-agent", "useragent", "http-user-agent")
+    private val REFERER = setOf("referer", "referrer", "http-referer", "http-referrer")
+    private val DRM_SCHEME = setOf("drmscheme", "drm_scheme", "drm", "license_type", "licensetype")
+    private val DRM_LICENSE = setOf("drmlicense", "drm_license", "license_key", "licensekey", "license")
+
+    fun isUserAgent(name: String): Boolean = name.trim().lowercase(Locale.ROOT) in USER_AGENT
+    fun isReferer(name: String): Boolean = name.trim().lowercase(Locale.ROOT) in REFERER
+    fun isDrmScheme(name: String): Boolean = name.trim().lowercase(Locale.ROOT) in DRM_SCHEME
+    fun isDrmLicense(name: String): Boolean = name.trim().lowercase(Locale.ROOT) in DRM_LICENSE
+}
+
+/**
+ * A stream link as people paste it from IPTV lists: `URL|Name=value&Name=value`. User-Agent,
+ * Referer and DRM names fill their own fields; every other name is a request header (for example
+ * Cookie or Origin), kept in [headers] with the name as written.
  */
 data class PastedStreamLink(
     val url: String,
     val userAgent: String? = null,
     val referer: String? = null,
     val drmScheme: DrmScheme? = null,
-    val drmLicense: String? = null
+    val drmLicense: String? = null,
+    val headers: Map<String, String> = emptyMap()
 ) {
     val hasOptions: Boolean
-        get() = userAgent != null || referer != null || drmScheme != null || drmLicense != null
+        get() = userAgent != null || referer != null || drmScheme != null || drmLicense != null || headers.isNotEmpty()
+
+    /** Never prints header values or the license: they can hold cookies and keys. */
+    override fun toString(): String =
+        "PastedStreamLink(url=$url, userAgent=$userAgent, referer=$referer, drmScheme=$drmScheme, " +
+            "drmLicense=${if (drmLicense.isNullOrEmpty()) "" else "<redacted>"}, headers=${headers.keys})"
 
     companion object {
         /**
-         * Splits [raw] at its first `|`. Returns null when there is no `|`, or nothing after it
-         * that looks like `name=value` options, so a URL that merely contains `|` is left alone.
+         * Splits [raw] at its first `|`. Returns null unless everything after it is `name=value`
+         * options (as the M3U importer reads them), so a URL that merely contains `|` is left alone.
+         * Also null when a header name or value could not be sent.
          */
         fun parse(raw: String): PastedStreamLink? {
             val value = raw.trim()
             val separator = value.indexOf('|')
             if (separator <= 0 || separator == value.lastIndex) return null
             val url = value.substring(0, separator).trim()
+            if (url.isEmpty()) return null
             var userAgent: String? = null
             var referer: String? = null
             var scheme: DrmScheme? = null
             var license: String? = null
-            var recognized = false
+            val headers = linkedMapOf<String, String>()
+            var options = 0
             value.substring(separator + 1).split('&', '|').forEach { part ->
+                if (part.isBlank()) return@forEach
                 val equals = part.indexOf('=')
-                if (equals <= 0) return@forEach
-                val name = part.substring(0, equals).trim().lowercase(Locale.ROOT)
+                if (equals <= 0) return null
+                val name = decode(part.substring(0, equals).trim())
                 val option = decode(part.substring(equals + 1).trim())
-                when (name) {
-                    "user-agent", "useragent", "http-user-agent" -> userAgent = option
-                    "referer", "referrer", "http-referer", "http-referrer" -> referer = option
-                    "drmscheme", "drm_scheme", "drm", "license_type", "licensetype" -> scheme = StreamDrm.schemeFromName(option)
-                    "drmlicense", "drm_license", "license_key", "licensekey", "license" -> license = option
-                    else -> return@forEach
+                when {
+                    StreamLinkOptions.isUserAgent(name) -> userAgent = option
+                    StreamLinkOptions.isReferer(name) -> referer = option
+                    StreamLinkOptions.isDrmScheme(name) -> scheme = StreamDrm.schemeFromName(option)
+                    StreamLinkOptions.isDrmLicense(name) -> license = option
+                    else -> {
+                        if (!ManagedPlaylists.isValidHeaderName(name) || !ManagedPlaylists.isValidHeaderValue(option)) return null
+                        headers.keys.firstOrNull { it.equals(name, ignoreCase = true) }?.let(headers::remove)
+                        headers[name] = option
+                    }
                 }
-                recognized = true
+                options++
             }
-            if (!recognized || url.isEmpty()) return null
+            if (options == 0) return null
             // Keys alone, with no scheme named, can only be ClearKey.
             if (scheme == null && license != null && StreamDrm.parseClearKeyPairs(license.orEmpty()) != null) {
                 scheme = DrmScheme.CLEARKEY
             }
-            return PastedStreamLink(url, userAgent, referer, scheme, license)
+            return PastedStreamLink(url, userAgent, referer, scheme, license, headers)
         }
 
         /** Percent-decodes a value; a literal `+` stays (base64 keys and user agents use it). */

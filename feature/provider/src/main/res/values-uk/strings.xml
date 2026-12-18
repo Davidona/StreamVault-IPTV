@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (необов\'язково)</string>
     <string name="single_stream_referer_label">Referer (необов\'язково)</string>
     <string name="single_stream_header_error">Видаліть із цього значення розриви рядків і керувальні символи.</string>
+    <string name="single_stream_cookie_label">Cookie (необов’язково)</string>
+    <string name="single_stream_origin_label">Origin (необов’язково)</string>
+    <string name="single_stream_other_headers_label">Інші заголовки (необов’язково)</string>
+    <string name="single_stream_other_headers_placeholder">Назва=значення&amp;Назва=значення</string>
+    <string name="single_stream_other_headers_error">Пишіть кожен заголовок як Назва=значення і розділяйте їх знаком &amp;. Для User-Agent і Referer є окремі поля.</string>
     <string name="single_stream_drm_label">DRM (необов’язково)</string>
     <string name="single_stream_drm_none">Немає</string>
     <string name="single_stream_drm_keys_label">Ключі (KID:KEY) або URL ліцензії</string>

@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (opsional)</string>
     <string name="single_stream_referer_label">Referer (opsional)</string>
     <string name="single_stream_header_error">Hapus jeda baris dan karakter kontrol dari nilai ini.</string>
+    <string name="single_stream_cookie_label">Cookie (opsional)</string>
+    <string name="single_stream_origin_label">Origin (opsional)</string>
+    <string name="single_stream_other_headers_label">Header lainnya (opsional)</string>
+    <string name="single_stream_other_headers_placeholder">Nama=nilai&amp;Nama=nilai</string>
+    <string name="single_stream_other_headers_error">Tulis setiap header sebagai Nama=nilai dan pisahkan dengan &amp;. User-Agent dan Referer punya kolom sendiri.</string>
     <string name="single_stream_drm_label">DRM (opsional)</string>
     <string name="single_stream_drm_none">Tidak ada</string>
     <string name="single_stream_drm_keys_label">Kunci (KID:KEY) atau URL lisensi</string>

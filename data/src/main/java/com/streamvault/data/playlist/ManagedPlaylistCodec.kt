@@ -4,6 +4,10 @@ import com.streamvault.domain.model.ManagedPlaylistEntry
 import com.streamvault.domain.model.ManagedPlaylistIssue
 import com.streamvault.domain.model.ManagedPlaylists
 import com.streamvault.domain.model.StreamDrm
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 
 /**
  * Reads and writes the M3U file behind a managed playlist.
@@ -14,6 +18,7 @@ import com.streamvault.domain.model.StreamDrm
  * #EXTINF:-1 tvg-name="Name",Name
  * #EXTVLCOPT:http-user-agent=...
  * #EXTVLCOPT:http-referrer=...
+ * #EXTHTTP:{"Cookie":"...","Origin":"..."}
  * #KODIPROP:inputstream.adaptive.license_type=org.w3.clearkey
  * #KODIPROP:inputstream.adaptive.license_key=KID:KEY
  * https://host/stream.m3u8
@@ -28,6 +33,7 @@ object ManagedPlaylistCodec {
     private const val USER_AGENT_OPT = "#EXTVLCOPT:http-user-agent="
     private const val REFERER_OPT = "#EXTVLCOPT:http-referrer="
     private const val REFERER_OPT_ALT = "#EXTVLCOPT:http-referer="
+    private const val EXT_HTTP = "#EXTHTTP:"
     private const val LICENSE_TYPE_PROP = "#KODIPROP:inputstream.adaptive.license_type="
     private const val LICENSE_KEY_PROP = "#KODIPROP:inputstream.adaptive.license_key="
 
@@ -40,6 +46,11 @@ object ManagedPlaylistCodec {
                 .append(entry.name).append('\n')
             if (entry.userAgent.isNotEmpty()) append(USER_AGENT_OPT).append(entry.userAgent).append('\n')
             if (entry.referer.isNotEmpty()) append(REFERER_OPT).append(entry.referer).append('\n')
+            if (entry.headers.isNotEmpty()) {
+                // JSON escapes any quote or backslash, so the object stays on one line.
+                val json = JsonObject(entry.headers.mapValues { (_, value) -> JsonPrimitive(value) })
+                append(EXT_HTTP).append(json.toString()).append('\n')
+            }
             entry.drmScheme?.let { scheme ->
                 append(LICENSE_TYPE_PROP).append(StreamDrm.kodiKeySystem(scheme)).append('\n')
                 // A blank key leaves the license server to the manifest.
@@ -54,6 +65,7 @@ object ManagedPlaylistCodec {
         var name: String? = null
         var userAgent = ""
         var referer = ""
+        var headers: Map<String, String> = emptyMap()
         var drmScheme: com.streamvault.domain.model.DrmScheme? = null
         var drmLicense = ""
         content.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.forEach { line ->
@@ -63,9 +75,12 @@ object ManagedPlaylistCodec {
                     name = extinfTitle(line)
                     userAgent = ""
                     referer = ""
+                    headers = emptyMap()
                     drmScheme = null
                     drmLicense = ""
                 }
+                line.startsWith(EXT_HTTP, ignoreCase = true) ->
+                    headers = parseHeaders(line.substring(EXT_HTTP.length))
                 line.startsWith(LICENSE_TYPE_PROP, ignoreCase = true) ->
                     drmScheme = StreamDrm.schemeFromName(line.substring(LICENSE_TYPE_PROP.length))
                 line.startsWith(LICENSE_KEY_PROP, ignoreCase = true) ->
@@ -83,12 +98,14 @@ object ManagedPlaylistCodec {
                         url = line,
                         userAgent = userAgent,
                         referer = referer,
+                        headers = headers,
                         drmScheme = drmScheme,
                         drmLicense = if (drmScheme == null) "" else drmLicense
                     )
                     name = null
                     userAgent = ""
                     referer = ""
+                    headers = emptyMap()
                     drmScheme = null
                     drmLicense = ""
                 }
@@ -117,11 +134,14 @@ object ManagedPlaylistCodec {
         }
         if (!isSupportedStreamUrl(url)) throw invalid("Unsupported stream URL")
         if (drmScheme != null && !StreamDrm.isValidLicense(drmScheme, drmLicense)) throw invalid("Invalid DRM license")
+        val headers = entry.headers.entries.associate { (name, value) -> name.trim() to value.trim() }
+        if (!ManagedPlaylists.isValidHeaders(headers)) throw invalid("Invalid header")
         return ManagedPlaylistEntry(
             name = name,
             url = url,
             userAgent = userAgent,
             referer = referer,
+            headers = headers,
             drmScheme = drmScheme,
             drmLicense = drmLicense
         )
@@ -162,4 +182,20 @@ object ManagedPlaylistCodec {
 
     private fun invalid(message: String) =
         com.streamvault.domain.model.ManagedPlaylistException(ManagedPlaylistIssue.INVALID_INPUT, message)
+
+    /** `#EXTHTTP` JSON as headers; string values only. Anything this app would not store is dropped. */
+    private fun parseHeaders(raw: String): Map<String, String> {
+        val json = runCatching { Json.parseToJsonElement(raw.trim()).jsonObject }.getOrNull() ?: return emptyMap()
+        val headers = linkedMapOf<String, String>()
+        json.forEach { (name, value) ->
+            val primitive = value as? JsonPrimitive ?: return@forEach
+            if (!primitive.isString) return@forEach
+            val headerName = name.trim()
+            val headerValue = primitive.content.trim()
+            if (ManagedPlaylists.isValidHeaderName(headerName) && headerValue.isNotEmpty() &&
+                ManagedPlaylists.isValidHeaderValue(headerValue)
+            ) headers[headerName] = headerValue
+        }
+        return headers.entries.take(ManagedPlaylists.MAX_HEADERS).associate { it.key to it.value }
+    }
 }

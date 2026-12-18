@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (neobavezno)</string>
     <string name="single_stream_referer_label">Referer (neobavezno)</string>
     <string name="single_stream_header_error">Uklonite prijelome redaka i kontrolne znakove iz ove vrijednosti.</string>
+    <string name="single_stream_cookie_label">Cookie (neobavezno)</string>
+    <string name="single_stream_origin_label">Origin (neobavezno)</string>
+    <string name="single_stream_other_headers_label">Ostala zaglavlja (neobavezno)</string>
+    <string name="single_stream_other_headers_placeholder">Naziv=vrijednost&amp;Naziv=vrijednost</string>
+    <string name="single_stream_other_headers_error">Svako zaglavlje napišite kao Naziv=vrijednost i odvojite ih znakom &amp;. User-Agent i Referer imaju vlastita polja.</string>
     <string name="single_stream_drm_label">DRM (neobavezno)</string>
     <string name="single_stream_drm_none">Ništa</string>
     <string name="single_stream_drm_keys_label">Ključevi (KID:KEY) ili URL licence</string>

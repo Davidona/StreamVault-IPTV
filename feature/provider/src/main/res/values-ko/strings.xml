@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent(선택사항)</string>
     <string name="single_stream_referer_label">Referer(선택사항)</string>
     <string name="single_stream_header_error">이 값에서 줄바꿈과 제어 문자를 제거하세요.</string>
+    <string name="single_stream_cookie_label">Cookie(선택 사항)</string>
+    <string name="single_stream_origin_label">Origin(선택 사항)</string>
+    <string name="single_stream_other_headers_label">기타 헤더(선택 사항)</string>
+    <string name="single_stream_other_headers_placeholder">이름=값&amp;이름=값</string>
+    <string name="single_stream_other_headers_error">각 헤더를 이름=값 형식으로 쓰고 &amp;로 구분하세요. User-Agent와 Referer는 별도 입력란이 있습니다.</string>
     <string name="single_stream_drm_label">DRM(선택 사항)</string>
     <string name="single_stream_drm_none">없음</string>
     <string name="single_stream_drm_keys_label">키(KID:KEY) 또는 라이선스 URL</string>

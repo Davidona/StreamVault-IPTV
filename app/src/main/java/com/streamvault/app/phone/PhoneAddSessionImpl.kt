@@ -480,6 +480,7 @@ internal fun phoneStreamEntry(fields: Map<String, String>): ManagedPlaylistEntry
         url = url,
         userAgent = userAgent,
         referer = referer,
+        headers = pasted?.headers.orEmpty(),
         drmScheme = drmScheme,
         drmLicense = drmLicense
     )

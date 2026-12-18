@@ -3,6 +3,7 @@ package com.streamvault.data.parser
 import com.streamvault.domain.model.DrmScheme
 import com.streamvault.domain.model.StaticClearKeyLicense
 import com.streamvault.domain.model.StreamDrm
+import com.streamvault.domain.model.StreamLinkOptions
 import com.streamvault.domain.model.StreamType
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -118,6 +119,26 @@ class M3uPlaybackMetadataBuilder {
     fun putHeaderMap(target: String, headers: Map<String, String>) {
         headers.forEach { (name, value) ->
             putHeader(target, name, value)
+        }
+    }
+
+    /**
+     * One `name=value` option from a `URL|options` stream line. `drmScheme` and `drmLicense` (and
+     * their Kodi names) declare DRM like `license_type` and `license_key`; anything else is a header.
+     * The license is used as is: a license URL, or ClearKey `KID:KEY` pairs, never sent as a header.
+     */
+    fun applyLinkOption(name: String, value: String) {
+        when {
+            StreamLinkOptions.isDrmScheme(name) -> kodiDrm.scheme = parseDrmScheme(value)
+            StreamLinkOptions.isDrmLicense(name) -> {
+                kodiDrm.licenseKey = value.trim().takeIf(String::isNotBlank)
+                kodiDrm.licenseUrlFromManifest = kodiDrm.licenseKey == null
+                // Keys alone, with no scheme named, can only be ClearKey.
+                if (kodiDrm.scheme == null && StreamDrm.parseClearKeyPairs(value) != null) {
+                    kodiDrm.scheme = DrmScheme.CLEARKEY
+                }
+            }
+            else -> applyHeader(name, value)
         }
     }
 

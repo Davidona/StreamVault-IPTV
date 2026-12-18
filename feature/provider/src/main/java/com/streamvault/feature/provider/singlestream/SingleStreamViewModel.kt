@@ -43,7 +43,7 @@ enum class SingleStreamStep {
     NAME
 }
 
-enum class SingleStreamInputError { INVALID_URL, INVALID_HEADER, INVALID_DRM }
+enum class SingleStreamInputError { INVALID_URL, INVALID_HEADER, INVALID_OTHER_HEADERS, INVALID_DRM }
 
 enum class SingleStreamSaveError { NAME_REQUIRED, DUPLICATE, FAILED }
 
@@ -55,6 +55,8 @@ data class SingleStreamUiState(
     val url: String = "",
     val userAgent: String = "",
     val referer: String = "",
+    /** Cookie, Origin and other request headers under Advanced. */
+    val headerFields: HeaderFields = HeaderFields(),
     /** DRM scheme under Advanced; null means none. */
     val drmScheme: DrmScheme? = null,
     /** License server URL, or for ClearKey the `KID:KEY` pairs. Blank: the manifest names the server. */
@@ -137,6 +139,7 @@ class SingleStreamViewModel @Inject constructor(
                 url = entry?.url.orEmpty(),
                 userAgent = entry?.userAgent.orEmpty(),
                 referer = entry?.referer.orEmpty(),
+                headerFields = HeaderFields.of(entry?.headers.orEmpty()),
                 drmScheme = entry?.drmScheme,
                 drmLicense = entry?.drmLicense.orEmpty(),
                 showAdvanced = entry != null && entry.hasAdvancedOptions(),
@@ -177,6 +180,11 @@ class SingleStreamViewModel @Inject constructor(
         _state.update { it.copy(userAgent = value, inputError = null) }
     }
 
+    fun onHeaderFieldsChange(transform: (HeaderFields) -> HeaderFields) {
+        cancelProbe()
+        _state.update { it.copy(headerFields = transform(it.headerFields), inputError = null) }
+    }
+
     fun onRefererChange(value: String) {
         cancelProbe()
         _state.update { it.copy(referer = value, inputError = null) }
@@ -195,6 +203,7 @@ class SingleStreamViewModel @Inject constructor(
                 url = entry.url,
                 userAgent = entry.userAgent,
                 referer = entry.referer,
+                headerFields = HeaderFields.of(entry.headers),
                 drmScheme = entry.drmScheme,
                 drmLicense = entry.drmLicense,
                 showAdvanced = it.showAdvanced || entry.hasAdvancedOptions(),
@@ -367,7 +376,9 @@ class SingleStreamViewModel @Inject constructor(
         val error = when {
             !ManagedPlaylists.isSupportedStreamUrl(url) -> SingleStreamInputError.INVALID_URL
             !ManagedPlaylists.isValidHeaderValue(state.userAgent) ||
-                !ManagedPlaylists.isValidHeaderValue(state.referer) -> SingleStreamInputError.INVALID_HEADER
+                !ManagedPlaylists.isValidHeaderValue(state.referer) ||
+                !state.headerFields.cookieValid || !state.headerFields.originValid -> SingleStreamInputError.INVALID_HEADER
+            state.headerFields.toHeaders() == null -> SingleStreamInputError.INVALID_OTHER_HEADERS
             state.drmScheme != null && !StreamDrm.isValidLicense(state.drmScheme, state.drmLicense) ->
                 SingleStreamInputError.INVALID_DRM
             else -> null
@@ -388,6 +399,7 @@ class SingleStreamViewModel @Inject constructor(
             url = url,
             userAgent = state.userAgent.trim(),
             referer = state.referer.trim(),
+            headers = state.headerFields.toHeaders().orEmpty(),
             drmScheme = state.drmScheme,
             drmLicense = if (state.drmScheme == null) "" else state.drmLicense.trim()
         )
@@ -443,13 +455,14 @@ internal fun ManagedPlaylistEntry.toPlayerRequest(): PlayerNavigationRequest = P
     requestHeaders = buildMap {
         if (userAgent.isNotBlank()) put("User-Agent", userAgent)
         if (referer.isNotBlank()) put("Referer", referer)
+        putAll(headers)
     },
     drmScheme = drmScheme?.name,
     drmLicense = drmLicense.takeIf { drmScheme != null }
 )
 
 private fun ManagedPlaylistEntry.hasAdvancedOptions(): Boolean =
-    userAgent.isNotBlank() || referer.isNotBlank() || drmScheme != null
+    userAgent.isNotBlank() || referer.isNotBlank() || headers.isNotEmpty() || drmScheme != null
 
 /** [entry] with any `URL|name=value` options in its URL moved into its fields. */
 private fun withPastedOptions(entry: ManagedPlaylistEntry): ManagedPlaylistEntry {
@@ -458,6 +471,7 @@ private fun withPastedOptions(entry: ManagedPlaylistEntry): ManagedPlaylistEntry
         url = pasted.url,
         userAgent = pasted.userAgent ?: entry.userAgent,
         referer = pasted.referer ?: entry.referer,
+        headers = pasted.headers.ifEmpty { entry.headers },
         drmScheme = pasted.drmScheme ?: entry.drmScheme,
         drmLicense = pasted.drmLicense ?: entry.drmLicense
     )
@@ -468,6 +482,7 @@ private fun SingleStreamUiState.withPasted(pasted: PastedStreamLink): SingleStre
     url = pasted.url,
     userAgent = pasted.userAgent ?: userAgent,
     referer = pasted.referer ?: referer,
+    headerFields = if (pasted.headers.isEmpty()) headerFields else HeaderFields.of(pasted.headers),
     drmScheme = pasted.drmScheme ?: drmScheme,
     drmLicense = pasted.drmLicense ?: drmLicense,
     showAdvanced = showAdvanced || pasted.hasOptions,

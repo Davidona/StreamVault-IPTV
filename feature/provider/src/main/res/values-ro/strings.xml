@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (opțional)</string>
     <string name="single_stream_referer_label">Referer (opțional)</string>
     <string name="single_stream_header_error">Elimină sfârșiturile de linie și caracterele de control din această valoare.</string>
+    <string name="single_stream_cookie_label">Cookie (opțional)</string>
+    <string name="single_stream_origin_label">Origin (opțional)</string>
+    <string name="single_stream_other_headers_label">Alte antete (opțional)</string>
+    <string name="single_stream_other_headers_placeholder">Nume=valoare&amp;Nume=valoare</string>
+    <string name="single_stream_other_headers_error">Scrie fiecare antet ca Nume=valoare și separă-le cu &amp;. User-Agent și Referer au câmpuri proprii.</string>
     <string name="single_stream_drm_label">DRM (opțional)</string>
     <string name="single_stream_drm_none">Niciunul</string>
     <string name="single_stream_drm_keys_label">Chei (KID:KEY) sau URL de licență</string>

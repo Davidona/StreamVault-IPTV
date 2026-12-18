@@ -314,6 +314,12 @@ private fun EntryDialog(
                         imeAction = ImeAction.Done,
                         error = headerError.takeIf { !ManagedPlaylists.isValidHeaderValue(draft.referer) }
                     )
+                    ExtraHeaderFields(
+                        fields = draft.headerFields,
+                        onChange = { transform -> viewModel.onDraftChange { it.copy(headerFields = transform(it.headerFields)) } },
+                        invalid = draft.headerInvalid,
+                        otherInvalid = draft.otherHeadersInvalid
+                    )
                     DrmFields(
                         scheme = draft.drmScheme,
                         license = draft.drmLicense,

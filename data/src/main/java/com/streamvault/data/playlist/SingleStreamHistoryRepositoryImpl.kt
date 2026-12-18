@@ -17,6 +17,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import com.streamvault.domain.model.StreamDrm
+import com.streamvault.domain.model.ManagedPlaylists
 import androidx.core.content.edit
 
 @Singleton
@@ -72,11 +73,24 @@ class SingleStreamHistoryRepositoryImpl internal constructor(
                         .put("name", entry.name)
                         .put("userAgent", entry.userAgent)
                         .put("referer", entry.referer)
+                        .put("headers", JSONObject().apply { entry.headers.forEach { (name, value) -> put(name, value) } })
                         .put("drmScheme", entry.drmScheme?.name.orEmpty())
                         .put("drmLicense", entry.drmLicense)
                 )
             }
         }.toString()
+
+        private fun decodeHeaders(json: JSONObject?): Map<String, String> {
+            if (json == null) return emptyMap()
+            val headers = linkedMapOf<String, String>()
+            json.keys().forEach { name ->
+                val value = json.optString(name).trim()
+                if (ManagedPlaylists.isValidHeaderName(name) && value.isNotEmpty() && ManagedPlaylists.isValidHeaderValue(value)) {
+                    headers[name] = value
+                }
+            }
+            return headers
+        }
 
         fun decode(raw: String): List<ManagedPlaylistEntry> {
             if (raw.isBlank()) return emptyList()
@@ -90,6 +104,7 @@ class SingleStreamHistoryRepositoryImpl internal constructor(
                         url = it,
                         userAgent = item.optString("userAgent"),
                         referer = item.optString("referer"),
+                        headers = decodeHeaders(item.optJSONObject("headers")),
                         drmScheme = StreamDrm.schemeFromName(item.optString("drmScheme")),
                         drmLicense = item.optString("drmLicense").takeIf {
                             StreamDrm.schemeFromName(item.optString("drmScheme")) != null

@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (optioneel)</string>
     <string name="single_stream_referer_label">Referer (optioneel)</string>
     <string name="single_stream_header_error">Verwijder regeleinden en besturingstekens uit deze waarde.</string>
+    <string name="single_stream_cookie_label">Cookie (optioneel)</string>
+    <string name="single_stream_origin_label">Origin (optioneel)</string>
+    <string name="single_stream_other_headers_label">Andere headers (optioneel)</string>
+    <string name="single_stream_other_headers_placeholder">Naam=waarde&amp;Naam=waarde</string>
+    <string name="single_stream_other_headers_error">Schrijf elke header als Naam=waarde en scheid ze met &amp;. User-Agent en Referer hebben eigen velden.</string>
     <string name="single_stream_drm_label">DRM (optioneel)</string>
     <string name="single_stream_drm_none">Geen</string>
     <string name="single_stream_drm_keys_label">Sleutels (KID:KEY) of licentie-URL</string>

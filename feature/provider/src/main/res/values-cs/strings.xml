@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (volitelné)</string>
     <string name="single_stream_referer_label">Referer (volitelné)</string>
     <string name="single_stream_header_error">Odstraňte z této hodnoty konce řádků a řídicí znaky.</string>
+    <string name="single_stream_cookie_label">Cookie (volitelné)</string>
+    <string name="single_stream_origin_label">Origin (volitelné)</string>
+    <string name="single_stream_other_headers_label">Další hlavičky (volitelné)</string>
+    <string name="single_stream_other_headers_placeholder">Název=hodnota&amp;Název=hodnota</string>
+    <string name="single_stream_other_headers_error">Každou hlavičku zapište jako Název=hodnota a oddělte je znakem &amp;. User-Agent a Referer mají vlastní pole.</string>
     <string name="single_stream_drm_label">DRM (volitelné)</string>
     <string name="single_stream_drm_none">Žádné</string>
     <string name="single_stream_drm_keys_label">Klíče (KID:KEY) nebo URL licence</string>

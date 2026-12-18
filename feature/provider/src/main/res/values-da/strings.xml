@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (valgfri)</string>
     <string name="single_stream_referer_label">Referer (valgfri)</string>
     <string name="single_stream_header_error">Fjern linjeskift og kontroltegn fra denne værdi.</string>
+    <string name="single_stream_cookie_label">Cookie (valgfrit)</string>
+    <string name="single_stream_origin_label">Origin (valgfrit)</string>
+    <string name="single_stream_other_headers_label">Andre headere (valgfrit)</string>
+    <string name="single_stream_other_headers_placeholder">Navn=værdi&amp;Navn=værdi</string>
+    <string name="single_stream_other_headers_error">Skriv hver header som Navn=værdi, og adskil dem med &amp;. User-Agent og Referer har deres egne felter.</string>
     <string name="single_stream_drm_label">DRM (valgfrit)</string>
     <string name="single_stream_drm_none">Ingen</string>
     <string name="single_stream_drm_keys_label">Nøgler (KID:KEY) eller licens-URL</string>

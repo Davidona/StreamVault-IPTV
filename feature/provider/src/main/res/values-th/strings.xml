@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (ไม่บังคับ)</string>
     <string name="single_stream_referer_label">Referer (ไม่บังคับ)</string>
     <string name="single_stream_header_error">ลบการขึ้นบรรทัดใหม่และอักขระควบคุมออกจากค่านี้</string>
+    <string name="single_stream_cookie_label">Cookie (ไม่บังคับ)</string>
+    <string name="single_stream_origin_label">Origin (ไม่บังคับ)</string>
+    <string name="single_stream_other_headers_label">ส่วนหัวอื่นๆ (ไม่บังคับ)</string>
+    <string name="single_stream_other_headers_placeholder">ชื่อ=ค่า&amp;ชื่อ=ค่า</string>
+    <string name="single_stream_other_headers_error">เขียนแต่ละส่วนหัวในรูปแบบ ชื่อ=ค่า และคั่นด้วย &amp; โดย User-Agent และ Referer มีช่องของตัวเอง</string>
     <string name="single_stream_drm_label">DRM (ไม่บังคับ)</string>
     <string name="single_stream_drm_none">ไม่มี</string>
     <string name="single_stream_drm_keys_label">คีย์ (KID:KEY) หรือ URL ใบอนุญาต</string>

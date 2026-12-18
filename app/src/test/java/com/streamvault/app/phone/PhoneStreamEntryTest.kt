@@ -34,6 +34,8 @@ class PhoneStreamEntryTest {
         assertThat(entry.url).isEqualTo("https://cdn.example/a.mpd")
         assertThat(entry.userAgent).isEqualTo("Mozilla/5.0 (X11)")
         assertThat(entry.drmScheme).isEqualTo(com.streamvault.domain.model.DrmScheme.CLEARKEY)
+        assertThat(phoneStreamEntry(mapOf("url" to "https://cdn.example/a.m3u8|Cookie=s=1"))!!.headers)
+            .containsExactly("Cookie", "s=1")
 
         assertThat(phoneStreamEntry(mapOf("url" to "https://cdn.example/a.mpd|drmScheme=widevine&drmLicense=bad"))).isNull()
     }

@@ -104,6 +104,39 @@ class SingleStreamViewModelTest {
     }
 
     @Test
+    fun `cookie, origin and other headers from a pasted link reach the player and recent`() {
+        viewModel.onUrlChange("https://cdn.example/live.m3u8|Cookie=SESSIONID=abcd&Origin=https://site.example&X-Token=t1")
+
+        val fields = viewModel.state.value.headerFields
+        assertThat(fields).isEqualTo(HeaderFields(cookie = "SESSIONID=abcd", origin = "https://site.example", other = "X-Token=t1"))
+        assertThat(viewModel.state.value.showAdvanced).isTrue()
+
+        viewModel.onHeaderFieldsChange { it.copy(other = "X-Token=t2&X-Other=o") }
+        viewModel.onPlay()
+
+        val request = (viewModel.events.value as SingleStreamEvent.Play).request
+        assertThat(request.requestHeaders).containsExactly(
+            "X-Token", "t2", "X-Other", "o", "Cookie", "SESSIONID=abcd", "Origin", "https://site.example"
+        )
+        assertThat(history.recent.value.single().headers).containsEntry("Cookie", "SESSIONID=abcd")
+    }
+
+    @Test
+    fun `malformed other headers show their own error and do not play`() {
+        viewModel.onUrlChange("https://cdn.example/live.m3u8")
+        viewModel.onHeaderFieldsChange { it.copy(other = "not a header") }
+
+        viewModel.onPlay()
+
+        assertThat(viewModel.state.value.inputError).isEqualTo(SingleStreamInputError.INVALID_OTHER_HEADERS)
+        assertThat(viewModel.events.value).isNull()
+
+        viewModel.onHeaderFieldsChange { it.copy(other = "", cookie = "a\nb") }
+        viewModel.onPlay()
+        assertThat(viewModel.state.value.inputError).isEqualTo(SingleStreamInputError.INVALID_HEADER)
+    }
+
+    @Test
     fun `a bad drm license shows its error and does not play`() {
         viewModel.onUrlChange("https://cdn.example/live/cenc.mpd")
         viewModel.onDrmSchemeChange(com.streamvault.domain.model.DrmScheme.WIDEVINE)

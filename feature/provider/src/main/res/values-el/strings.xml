@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (προαιρετικό)</string>
     <string name="single_stream_referer_label">Referer (προαιρετικό)</string>
     <string name="single_stream_header_error">Αφαιρέστε τις αλλαγές γραμμής και τους χαρακτήρες ελέγχου από αυτήν την τιμή.</string>
+    <string name="single_stream_cookie_label">Cookie (προαιρετικό)</string>
+    <string name="single_stream_origin_label">Origin (προαιρετικό)</string>
+    <string name="single_stream_other_headers_label">Άλλες κεφαλίδες (προαιρετικό)</string>
+    <string name="single_stream_other_headers_placeholder">Όνομα=τιμή&amp;Όνομα=τιμή</string>
+    <string name="single_stream_other_headers_error">Γράψτε κάθε κεφαλίδα ως Όνομα=τιμή και χωρίστε τες με &amp;. Τα User-Agent και Referer έχουν δικά τους πεδία.</string>
     <string name="single_stream_drm_label">DRM (προαιρετικό)</string>
     <string name="single_stream_drm_none">Κανένα</string>
     <string name="single_stream_drm_keys_label">Κλειδιά (KID:KEY) ή URL άδειας</string>

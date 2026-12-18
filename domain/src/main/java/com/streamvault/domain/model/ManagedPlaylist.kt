@@ -7,6 +7,9 @@ package com.streamvault.domain.model
  * playlist file as `#EXTVLCOPT` lines, which the M3U importer already reads into the channel's
  * playback metadata.
  *
+ * [headers] holds any other request headers (for example Cookie or Origin), stored as one
+ * `#EXTHTTP:{...}` line. User-Agent and Referer never go in it.
+ *
  * [drmScheme] and [drmLicense] are optional DRM (see [StreamDrm] for the license forms). They are
  * stored as `#KODIPROP:inputstream.adaptive.license_type` / `license_key` lines, which the M3U
  * importer also reads.
@@ -16,12 +19,13 @@ data class ManagedPlaylistEntry(
     val url: String,
     val userAgent: String = "",
     val referer: String = "",
+    val headers: Map<String, String> = emptyMap(),
     val drmScheme: DrmScheme? = null,
     val drmLicense: String = ""
 ) {
-    /** Never prints the license: ClearKey licenses are the keys themselves. */
+    /** Never prints header values or the license: they can hold cookies and keys. */
     override fun toString(): String =
-        "ManagedPlaylistEntry(name=$name, url=$url, userAgent=$userAgent, referer=$referer, " +
+        "ManagedPlaylistEntry(name=$name, url=$url, userAgent=$userAgent, referer=$referer, headers=${headers.keys}, " +
             "drmScheme=$drmScheme, drmLicense=${if (drmLicense.isEmpty()) "" else "<redacted>"})"
 }
 
@@ -87,6 +91,51 @@ object ManagedPlaylists {
     /** A header value that can be stored and sent: no line breaks or other control characters. */
     fun isValidHeaderValue(value: String): Boolean =
         value.none { it == '\n' || it == '\r' || (it.code < 0x20 && it != '\t') }
+
+    /**
+     * A request header name that can be stored and sent: an HTTP token, and not one the player
+     * manages itself (the same rules the player applies before sending).
+     */
+    fun isValidHeaderName(name: String): Boolean {
+        val value = name.trim()
+        return HEADER_NAME.matches(value) && value.lowercase() !in FORBIDDEN_HEADERS
+    }
+
+    /** Extra headers that can be stored and sent: valid names and values, at most [MAX_HEADERS]. */
+    fun isValidHeaders(headers: Map<String, String>): Boolean =
+        headers.size <= MAX_HEADERS &&
+            headers.all { (name, value) -> isValidHeaderName(name) && value.isNotBlank() && isValidHeaderValue(value) }
+
+    /**
+     * Headers typed as `Name=value&Name=value` (the form stream links use). Null when a part is
+     * not `Name=value` or a name or value cannot be sent; blank text gives no headers.
+     */
+    fun parseHeaderList(raw: String): Map<String, String>? {
+        val result = linkedMapOf<String, String>()
+        raw.split('&').forEach { part ->
+            if (part.isBlank()) return@forEach
+            val equals = part.indexOf('=')
+            if (equals <= 0) return null
+            val name = part.substring(0, equals).trim()
+            val value = part.substring(equals + 1).trim()
+            if (value.isEmpty() || !isValidHeaderName(name) || !isValidHeaderValue(value)) return null
+            result.keys.firstOrNull { it.equals(name, ignoreCase = true) }?.let(result::remove)
+            result[name] = value
+        }
+        return result.takeIf { it.size <= MAX_HEADERS }
+    }
+
+    /** [headers] written as `Name=value&Name=value`, the form [parseHeaderList] reads. */
+    fun formatHeaderList(headers: Map<String, String>): String =
+        headers.entries.joinToString("&") { (name, value) -> "$name=$value" }
+
+    const val MAX_HEADERS = 30
+    private val HEADER_NAME = Regex("[!#$%&'*+.^_`|~0-9A-Za-z-]{1,128}")
+    private val FORBIDDEN_HEADERS = setOf(
+        "connection", "content-length", "host", "keep-alive", "proxy-authenticate",
+        "proxy-authorization", "te", "trailer", "transfer-encoding", "upgrade",
+        "user-agent", "referer"
+    )
 
     /** Host of [url] for display and as a default stream name, or [url] itself when it has none. */
     fun hostOf(url: String): String {
