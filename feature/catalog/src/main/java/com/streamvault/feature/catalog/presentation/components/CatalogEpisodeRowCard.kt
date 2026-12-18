@@ -367,7 +367,7 @@ fun MoviePosterCard(movie: Movie, modifier: Modifier = Modifier) {
     PosterCard(
         imageUrl = movie.posterUrl,
         title = movie.name,
-        subtitle = movie.year,
+        subtitle = posterSubtitle(movie.year, LocalVodProviderLabels.current[movie.providerId]),
         modifier = modifier
     )
 }
@@ -377,7 +377,7 @@ fun SeriesPosterCard(series: Series, modifier: Modifier = Modifier) {
     PosterCard(
         imageUrl = series.posterUrl,
         title = series.name,
-        subtitle = series.releaseDate ?: series.genre,
+        subtitle = posterSubtitle(series.releaseDate ?: series.genre, LocalVodProviderLabels.current[series.providerId]),
         modifier = modifier
     )
 }

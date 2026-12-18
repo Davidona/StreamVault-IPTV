@@ -1,5 +1,7 @@
 package com.streamvault.feature.catalog.presentation.movies
 
+import com.streamvault.domain.repository.CombinedM3uRepository
+import com.streamvault.domain.usecase.ObserveVodSectionSource
 import android.content.Context
 import androidx.lifecycle.viewModelScope
 import com.google.common.truth.Truth.assertThat
@@ -114,6 +116,13 @@ class MoviesViewModelTest {
             removeContinueWatchingItem = mock(),
             markAsWatched = mock(),
             getCustomCategories = getCustomCategories,
+            observeVodSectionSource = ObserveVodSectionSource(
+                providerRepository,
+                mock<CombinedM3uRepository>(defaultAnswer = flowDefaults).also { combined ->
+                    // No combined source active: the section follows the active provider.
+                    whenever(combined.getActiveLiveSource()).thenReturn(flowOf(null))
+                }
+            ),
             parentalControlManager = mock<ParentalControlManager>(defaultAnswer = flowDefaults),
             m3uClassificationRepository = mock<M3uClassificationRepository>(),
             traktFavorites = NoopTraktFavorites(),

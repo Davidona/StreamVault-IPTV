@@ -106,6 +106,8 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import com.streamvault.domain.model.VodSectionSource
+import com.streamvault.domain.usecase.ObserveVodSectionSource
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -133,6 +135,7 @@ class MoviesViewModel @Inject constructor(
     private val removeContinueWatchingItem: RemoveContinueWatchingItem,
     private val markAsWatched: MarkAsWatched,
     private val getCustomCategories: GetCustomCategories,
+    private val observeVodSectionSource: ObserveVodSectionSource,
     private val parentalControlManager: ParentalControlManager,
     private val m3uClassificationRepository: M3uClassificationRepository,
     private val traktFavorites: TraktFavorites,
@@ -163,7 +166,50 @@ class MoviesViewModel @Inject constructor(
         }
     // One shared subscription per provider for categories + counts + library size. The browse, count and
     // selection pipelines all derive from it so a running sync re-runs the GROUP BY once, not three times.
-    private val catalogSnapshots = providerRepository.getActiveProvider()
+    // What this screen browses: the active provider, or the scope of a combined source that includes this section
+    // (Phase 5 of the combined-sources plan). Repositories and category preferences take the scope id; favorites,
+    // groups and history belong to real providers and take membersOf(scope).
+    @Volatile private var currentSection: VodSectionSource? = null
+    private val sectionSource = observeVodSectionSource(ContentType.MOVIE)
+        .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
+    private val sectionProvider = sectionSource
+        .onEach { section -> currentSection = section }
+        .map { section -> section?.scopeProvider() }
+        .distinctUntilChanged()
+
+    /** Provider names for tiles, only when this section spans more than one provider. */
+    val providerLabels: StateFlow<Map<Long, String>> = sectionSource
+        .map { section ->
+            section?.members?.takeIf { it.size > 1 }?.associate { it.providerId to it.providerName }.orEmpty()
+        }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    private fun membersOf(scopeId: Long): List<Long> =
+        currentSection?.takeIf { it.scopeId == scopeId }?.memberProviderIds ?: listOf(scopeId)
+
+    // One provider: the single-provider calls, exactly as before combined sources covered Movies and Series.
+    private fun favoritesOf(scopeId: Long) = membersOf(scopeId).let { ids ->
+        if (ids.size == 1) favoriteRepository.getAllFavorites(ids.first(), ContentType.MOVIE)
+        else favoriteRepository.getAllFavorites(ids, ContentType.MOVIE)
+    }
+
+    private fun customCategoriesOf(scopeId: Long) = membersOf(scopeId).let { ids ->
+        if (ids.size == 1) getCustomCategories(ids.first(), ContentType.MOVIE) else getCustomCategories(ids, ContentType.MOVIE)
+    }
+
+    private fun recentlyWatchedOf(scopeId: Long, limit: Int) = membersOf(scopeId).let { ids ->
+        if (ids.size == 1) playbackHistoryRepository.getRecentlyWatchedByProvider(ids.first(), limit = limit)
+        else playbackHistoryRepository.getRecentlyWatchedByProviders(ids.toSet(), limit = limit)
+    }
+
+    private fun continueWatchingOf(providerId: Long, limit: Int, scope: ContinueWatchingScope) =
+        membersOf(providerId).let { ids ->
+            if (ids.size == 1) getContinueWatching(providerId = ids.first(), limit = limit, scope = scope)
+            else getContinueWatching(providerIds = ids.toSet(), limit = limit, scope = scope)
+        }
+
+    private val catalogSnapshots = sectionProvider
         .filterNotNull()
         .map { it.id }
         .distinctUntilChanged()
@@ -220,7 +266,7 @@ class MoviesViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            providerRepository.getActiveProvider().collectLatest { provider ->
+            sectionProvider.collectLatest { provider ->
                 activeProviderId = provider?.id
                 _uiState.update {
                     it.copy(
@@ -348,13 +394,13 @@ class MoviesViewModel @Inject constructor(
 
         viewModelScope.launch {
             try {
-            providerRepository.getActiveProvider()
+            sectionProvider
                 .filterNotNull()
                 .flatMapLatest { provider ->
                     activeProviderId = provider.id
                     combine(
-                        favoriteRepository.getAllFavorites(provider.id, ContentType.MOVIE),
-                        getCustomCategories(provider.id, ContentType.MOVIE),
+                        favoritesOf(provider.id),
+                        customCategoriesOf(provider.id),
                         catalogSnapshots.filter { it.providerId == provider.id },
                         preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.MOVIE),
                         preferencesRepository.getCategorySortMode(provider.id, ContentType.MOVIE),
@@ -544,7 +590,7 @@ class MoviesViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            providerRepository.getActiveProvider()
+            sectionProvider
                 .filterNotNull()
                 .flatMapLatest { provider ->
                     catalogSnapshots.filter { it.providerId == provider.id }
@@ -566,12 +612,12 @@ class MoviesViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            providerRepository.getActiveProvider()
+            sectionProvider
                 .filterNotNull()
                 .flatMapLatest { provider ->
                     combine(
-                        favoriteRepository.getAllFavorites(provider.id, ContentType.MOVIE),
-                        getCustomCategories(provider.id, ContentType.MOVIE),
+                        favoritesOf(provider.id),
+                        customCategoriesOf(provider.id),
                         catalogSnapshots.filter { it.providerId == provider.id },
                         preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.MOVIE),
                         preferencesRepository.getCategorySortMode(provider.id, ContentType.MOVIE)
@@ -681,11 +727,11 @@ class MoviesViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            providerRepository.getActiveProvider()
+            sectionProvider
                 .filterNotNull()
                 .collectLatest { provider ->
                     launch {
-                        getContinueWatching(
+                        continueWatchingOf(
                             providerId = provider.id,
                             limit = 20,
                             scope = ContinueWatchingScope.MOVIES
@@ -705,14 +751,14 @@ class MoviesViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            providerRepository.getActiveProvider()
+            sectionProvider
                 .filterNotNull()
                 .flatMapLatest { provider ->
                     preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.MOVIE)
                         .flatMapLatest { hiddenCategoryIds ->
                             combine(
-                                favoriteRepository.getAllFavorites(provider.id, ContentType.MOVIE),
-                                playbackHistoryRepository.getRecentlyWatchedByProvider(provider.id, limit = 24),
+                                favoritesOf(provider.id),
+                                recentlyWatchedOf(provider.id, limit = 24),
                                 movieRepository.getTopRatedPreviewExcludingHiddenCategories(
                                     provider.id,
                                     hiddenCategoryIds,
@@ -787,7 +833,7 @@ class MoviesViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            providerRepository.getActiveProvider()
+            sectionProvider
                 .filterNotNull()
                 .flatMapLatest { provider ->
                     parentalControlManager.unlockedCategoriesForProvider(provider.id)
@@ -798,16 +844,16 @@ class MoviesViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            providerRepository.getActiveProvider()
+            sectionProvider
                 .filterNotNull()
-                .flatMapLatest { provider -> getCustomCategories(provider.id, ContentType.MOVIE) }
+                .flatMapLatest { provider -> customCategoriesOf(provider.id) }
                 .collect { categories ->
                     _uiState.update { it.copy(categories = categories) }
                 }
         }
 
         viewModelScope.launch {
-            providerRepository.getActiveProvider()
+            sectionProvider
                 .filterNotNull()
                 .flatMapLatest { provider ->
                     preferencesRepository.getPinnedCategoryIds(provider.id, ContentType.MOVIE)
@@ -919,7 +965,7 @@ class MoviesViewModel @Inject constructor(
         if (hydrationObserverJob?.isActive == true) return
         hydrationObserverJob = viewModelScope.launch {
             combine(
-                providerRepository.getActiveProvider(),
+                sectionProvider,
                 _uiState.map { state ->
                     state.selectedCategory?.providerCategoryId
                         ?.takeIf { id -> state.providerCategories.any { it.id == id } }
@@ -1066,7 +1112,7 @@ class MoviesViewModel @Inject constructor(
 
     fun unlockCategory(category: Category) {
         viewModelScope.launch {
-            val activeProviderId = providerRepository.getActiveProvider().first()?.id ?: return@launch
+            val activeProviderId = sectionProvider.first()?.id ?: return@launch
             parentalControlManager.unlockCategory(activeProviderId, kotlin.math.abs(category.id))
             val categoryKey = VodCategoryKey.of(category)
             if (_uiState.value.selectedCategory != categoryKey) {
@@ -1101,7 +1147,7 @@ class MoviesViewModel @Inject constructor(
 
     fun moveM3uMovieBackToLive(movie: Movie) {
         viewModelScope.launch {
-            val provider = providerRepository.getActiveProvider().first() ?: return@launch
+            val provider = sectionProvider.first() ?: return@launch
             if (provider.type != ProviderType.M3U) return@launch
             when (val result = m3uClassificationRepository.moveMovieBackToLive(provider.id, movie.id)) {
                 is Result.Success -> {
@@ -1189,7 +1235,7 @@ class MoviesViewModel @Inject constructor(
 
         viewModelScope.launch {
             val providerId = activeProviderId ?: return@launch
-            when (val result = createVodGroup(providerId, normalizedName, ContentType.MOVIE, favoriteRepository)) {
+            when (val result = createVodGroup(membersOf(providerId).first(), normalizedName, ContentType.MOVIE, favoriteRepository)) {
                 is Result.Success -> {
                     val selectedMovie = _uiState.value.selectedMovieForDialog
                     val memberships = if (selectedMovie != null) {
@@ -1255,7 +1301,7 @@ class MoviesViewModel @Inject constructor(
     fun hideCategory(category: Category) {
         if (category.isVirtual) return
         viewModelScope.launch {
-            val providerId = providerRepository.getActiveProvider().first()?.id ?: return@launch
+            val providerId = sectionProvider.first()?.id ?: return@launch
             preferencesRepository.setCategoryHidden(
                 providerId = providerId,
                 type = ContentType.MOVIE,
@@ -1449,7 +1495,7 @@ class MoviesViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 saveVodReorder(
-                    providerId = activeProviderId ?: return@launch,
+                    providerId = activeProviderId?.let { membersOf(it).first() } ?: return@launch,
                     category = category,
                     currentItems = currentList,
                     contentType = ContentType.MOVIE,
@@ -1465,7 +1511,7 @@ class MoviesViewModel @Inject constructor(
 
     private suspend fun loadReorderMovies(category: Category): List<Movie> {
         return loadVodReorderItems(
-            providerId = activeProviderId ?: return emptyList(),
+            providerId = activeProviderId?.let { membersOf(it).first() } ?: return emptyList(),
             category = category,
             contentType = ContentType.MOVIE,
             favoriteRepository = favoriteRepository,

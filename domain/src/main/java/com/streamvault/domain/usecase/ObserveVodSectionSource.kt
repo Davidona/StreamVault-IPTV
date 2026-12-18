@@ -10,6 +10,9 @@ import com.streamvault.domain.repository.CombinedM3uRepository
 import com.streamvault.domain.repository.ProviderRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
 import javax.inject.Inject
 
@@ -23,38 +26,47 @@ import javax.inject.Inject
  *
  * Emits null when there is nothing to browse.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 class ObserveVodSectionSource @Inject constructor(
     private val providerRepository: ProviderRepository,
     private val combinedM3uRepository: CombinedM3uRepository
 ) {
     operator fun invoke(section: ContentType): Flow<VodSectionSource?> {
         require(section == ContentType.MOVIE || section == ContentType.SERIES) { "Not a VOD section: $section" }
-        return combine(
-            combinedM3uRepository.getActiveLiveSource(),
-            combinedM3uRepository.getProfiles(),
-            providerRepository.getProviders(),
-            providerRepository.getActiveProvider()
-        ) { activeSource, profiles, providers, activeProvider ->
-            resolve(section, activeSource, profiles, providers, activeProvider)
-        }.distinctUntilChanged()
+        return combinedM3uRepository.getActiveLiveSource()
+            .map { it as? ActiveLiveSource.CombinedM3uSource }
+            .distinctUntilChanged()
+            .flatMapLatest { combinedSource ->
+                if (combinedSource == null) {
+                    // The usual case: no combined source, the section follows the active provider.
+                    providerRepository.getActiveProvider().map { provider -> provider?.let(::singleSource) }
+                } else {
+                    combine(
+                        combinedM3uRepository.getProfiles(),
+                        providerRepository.getProviders(),
+                        providerRepository.getActiveProvider()
+                    ) { profiles, providers, activeProvider ->
+                        resolve(section, combinedSource, profiles, providers, activeProvider)
+                    }
+                }
+            }
+            .distinctUntilChanged()
     }
+
+    private fun singleSource(provider: LegacyProvider) = VodSectionSource(
+        scopeId = provider.id,
+        provider = provider,
+        members = listOf(VodSectionMember(provider.id, provider.name, provider.type))
+    )
 
     private fun resolve(
         section: ContentType,
-        activeSource: ActiveLiveSource?,
+        combinedSource: ActiveLiveSource.CombinedM3uSource,
         profiles: List<com.streamvault.domain.model.CombinedM3uProfile>,
         providers: List<LegacyProvider>,
         activeProvider: LegacyProvider?
     ): VodSectionSource? {
-        val single = { provider: LegacyProvider ->
-            VodSectionSource(
-                scopeId = provider.id,
-                provider = provider,
-                members = listOf(VodSectionMember(provider.id, provider.name, provider.type))
-            )
-        }
-        val combinedSource = activeSource as? ActiveLiveSource.CombinedM3uSource
-            ?: return activeProvider?.let(single)
+        val single = ::singleSource
         val profile = profiles.firstOrNull { it.id == combinedSource.profileId && it.enabled }
             ?: return activeProvider?.let(single)
         val providersById = providers.associateBy(LegacyProvider::id)

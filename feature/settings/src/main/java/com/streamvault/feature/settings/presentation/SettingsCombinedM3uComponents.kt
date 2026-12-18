@@ -328,6 +328,27 @@ private fun CombinedMergeCategoriesSwitchRow(
     )
 }
 
+/** Include Movies or Include Series: off, the section uses the combined source's first provider (decision 8). */
+@Composable
+private fun CombinedIncludeSectionSwitchRow(
+    titleRes: Int,
+    onRes: Int,
+    offRes: Int,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    enabled: Boolean = true,
+    modifier: Modifier = Modifier,
+) {
+    SwitchSettingsRow(
+        label = stringResource(titleRes),
+        value = stringResource(if (checked) onRes else offRes),
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        enabled = enabled,
+        modifier = modifier.fillMaxWidth(),
+    )
+}
+
 @Composable
 public fun CombinedSourceOptionsDialog(
     profile: CombinedM3uProfile,
@@ -336,6 +357,8 @@ public fun CombinedSourceOptionsDialog(
     onSave: (CombinedSourceOptions) -> Unit
 ) {
     var mergeCategories by rememberSaveable(profile.id) { mutableStateOf(profile.options.mergeLiveCategories) }
+    var includeMovies by rememberSaveable(profile.id) { mutableStateOf(profile.options.includeMovies) }
+    var includeSeries by rememberSaveable(profile.id) { mutableStateOf(profile.options.includeSeries) }
     val switchFocusRequester = remember { FocusRequester() }
     val displayName = remember(profile.name) {
         if (profile.name.length > 40) profile.name.take(40).trimEnd() + "…" else profile.name
@@ -346,7 +369,7 @@ public fun CombinedSourceOptionsDialog(
         subtitle = stringResource(R.string.settings_combined_options_description),
         onDismissRequest = onDismiss,
         widthFraction = 0.52f,
-        // One switch: size to the content instead of the default 88% of the screen height.
+        // Three switches: size to the content instead of the default 88% of the screen height.
         heightFraction = null,
         initialBodyFocusRequester = switchFocusRequester,
         content = {
@@ -355,6 +378,22 @@ public fun CombinedSourceOptionsDialog(
                 onCheckedChange = { mergeCategories = it },
                 enabled = !isSubmitting,
                 modifier = Modifier.focusRequester(switchFocusRequester)
+            )
+            CombinedIncludeSectionSwitchRow(
+                titleRes = R.string.settings_combined_include_movies_title,
+                onRes = R.string.settings_combined_include_movies_on,
+                offRes = R.string.settings_combined_include_movies_off,
+                checked = includeMovies,
+                onCheckedChange = { includeMovies = it },
+                enabled = !isSubmitting
+            )
+            CombinedIncludeSectionSwitchRow(
+                titleRes = R.string.settings_combined_include_series_title,
+                onRes = R.string.settings_combined_include_series_on,
+                offRes = R.string.settings_combined_include_series_off,
+                checked = includeSeries,
+                onCheckedChange = { includeSeries = it },
+                enabled = !isSubmitting
             )
         },
         footer = {
@@ -365,7 +404,15 @@ public fun CombinedSourceOptionsDialog(
             )
             PremiumDialogFooterButton(
                 label = stringResource(R.string.settings_combined_save),
-                onClick = { onSave(profile.options.copy(mergeLiveCategories = mergeCategories)) },
+                onClick = {
+                    onSave(
+                        profile.options.copy(
+                            mergeLiveCategories = mergeCategories,
+                            includeMovies = includeMovies,
+                            includeSeries = includeSeries
+                        )
+                    )
+                },
                 enabled = !isSubmitting,
                 emphasized = true
             )

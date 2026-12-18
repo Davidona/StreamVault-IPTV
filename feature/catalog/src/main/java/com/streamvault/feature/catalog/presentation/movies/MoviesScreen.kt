@@ -1,5 +1,7 @@
 ﻿package com.streamvault.feature.catalog.presentation.movies
 
+import com.streamvault.feature.catalog.presentation.components.LocalVodProviderLabels
+import androidx.compose.runtime.CompositionLocalProvider
 import com.streamvault.core.ui.design.BrowseColors
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
@@ -135,6 +137,30 @@ fun MoviesScreen(
     onContinueWatchingOpenDetails: (PlaybackHistory) -> Unit,
     scaffold: CatalogScaffoldContent,
     viewModel: MoviesViewModel = hiltViewModel()
+) {
+    // A combined source: tiles name the provider each title comes from.
+    val providerLabels by viewModel.providerLabels.collectAsStateWithLifecycle()
+    CompositionLocalProvider(LocalVodProviderLabels provides providerLabels) {
+        MoviesScreenBody(
+            onMovieClick = onMovieClick,
+            onPlayMovie = onPlayMovie,
+            onContinueWatchingPlay = onContinueWatchingPlay,
+            onContinueWatchingOpenDetails = onContinueWatchingOpenDetails,
+            scaffold = scaffold,
+            viewModel = viewModel
+        )
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun MoviesScreenBody(
+    onMovieClick: (Movie) -> Unit,
+    onPlayMovie: (Movie) -> Unit,
+    onContinueWatchingPlay: (PlaybackHistory) -> Unit,
+    onContinueWatchingOpenDetails: (PlaybackHistory) -> Unit,
+    scaffold: CatalogScaffoldContent,
+    viewModel: MoviesViewModel
 ) {
     LaunchedEffect(viewModel) {
         viewModel.resetPreviewRowsForScreenEntry()
