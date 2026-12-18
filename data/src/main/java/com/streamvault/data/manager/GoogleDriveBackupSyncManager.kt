@@ -194,7 +194,8 @@ class GoogleDriveBackupSyncManager private constructor(
                 val data = signInData as? android.content.Intent
                 Log.d("DriveSync", "completeSignIn intent=$data extras=${data?.extras}")
                 val account = GoogleSignIn.getSignedInAccountFromIntent(data).awaitTask()
-                Log.d("DriveSync", "account=$account email=${account?.email} grantedScopes=${account?.grantedScopes}")
+                // No account or email in logs: logcat is readable by bug-report tools.
+                Log.d("DriveSync", "completeSignIn hasAccount=${account != null} grantedScopes=${account?.grantedScopes}")
                 if (account == null) {
                     Log.w("DriveSync", "completeSignIn: account is null (user cancelled or sign-in failed silently)")
                     _authState.value = DriveAuthState.SignedOut
@@ -206,7 +207,7 @@ class GoogleDriveBackupSyncManager private constructor(
                     return@withContext Result.Error(DriveSyncError.AUTH_FAILED)
                 }
                 val driveAccount = account.toDriveAccount()
-                Log.d("DriveSync", "completeSignIn: SUCCESS for ${driveAccount.email}")
+                Log.d("DriveSync", "completeSignIn: SUCCESS")
                 _authState.value = DriveAuthState.SignedIn(driveAccount)
                 Result.Success(driveAccount)
             } catch (apiError: ApiException) {
