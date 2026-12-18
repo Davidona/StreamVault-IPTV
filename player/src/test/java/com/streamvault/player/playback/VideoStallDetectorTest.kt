@@ -537,6 +537,71 @@ class VideoStallDetectorTest {
     }
 
     @Test
+    fun `resuming after a load retry pause gets a fresh window before reporting`() {
+        // Emulator log, 25 s outage: network wait, the request times out, load retry pauses
+        // stall evaluation, data returns and the first resumed check already sees a full buffer.
+        val detector = VideoStallDetector(nowMs = { nowMs })
+        detector.reset()
+        nowMs = 1_000L
+        detector.onVideoFrameRendered(500L)
+        for (second in 2..16) {
+            nowMs = second * 1_000L
+            assertThat(starvedBuffering(detector, bufferMs = 160L)).isFalse()
+        }
+        assertThat(detector.isWaitingForInput).isTrue()
+        for (second in 17..20) {
+            nowMs = second * 1_000L
+            assertThat(retryPausedBuffering(detector, bufferMs = 160L)).isFalse()
+        }
+        nowMs = 21_000L
+        detector.onMediaLoadCompleted()
+        assertThat(starvedBuffering(detector, bufferMs = 3_100L)).isFalse()
+        nowMs = 22_000L
+        detector.onVideoFrameRendered(22_000L)
+        assertThat(detector.shouldReportStall(
+            PlaybackState.READY, true, true, 22_000L, 3_000L,
+            recoverFrameSilentReadyStalls = true
+        )).isFalse()
+    }
+
+    @Test
+    fun `a real hang after a load retry pause is still reported one window later`() {
+        val detector = VideoStallDetector(nowMs = { nowMs })
+        detector.reset()
+        nowMs = 1_000L
+        detector.onVideoFrameRendered(500L)
+        nowMs = 10_000L
+        assertThat(retryPausedBuffering(detector, bufferMs = 160L)).isFalse()
+        nowMs = 11_000L
+        detector.onMediaLoadCompleted()
+        assertThat(starvedBuffering(detector, bufferMs = 4_000L)).isFalse()
+        nowMs = 18_999L
+        assertThat(starvedBuffering(detector, bufferMs = 4_000L)).isFalse()
+        nowMs = 19_000L
+        assertThat(starvedBuffering(detector, bufferMs = 4_000L)).isTrue()
+    }
+
+    @Test
+    fun `media that just arrived is not decoder evidence before the reserve sample catches up`() {
+        val detector = VideoStallDetector(nowMs = { nowMs })
+        detector.reset()
+        nowMs = 1_000L
+        detector.onVideoFrameRendered(500L)
+        for (second in 2..14) {
+            nowMs = second * 1_000L
+            assertThat(starvedBuffering(detector, bufferMs = 150L)).isFalse()
+        }
+        nowMs = 14_200L
+        detector.onMediaLoadCompleted()
+        // The sampled reserve still shows the outage value for a stats tick.
+        nowMs = 14_500L
+        assertThat(starvedBuffering(detector, bufferMs = 150L)).isFalse()
+        assertThat(detector.isWaitingForInput).isFalse()
+        nowMs = 15_000L
+        assertThat(starvedBuffering(detector, bufferMs = 2_500L)).isFalse()
+    }
+
+    @Test
     fun `only video or muxed media chunks count as decoder input`() {
         assertThat(isVideoInputLoad(C.DATA_TYPE_MEDIA, C.TRACK_TYPE_DEFAULT)).isTrue()
         assertThat(isVideoInputLoad(C.DATA_TYPE_MEDIA, C.TRACK_TYPE_VIDEO)).isTrue()
@@ -551,6 +616,12 @@ class VideoStallDetectorTest {
         detector.shouldReportStall(
             PlaybackState.BUFFERING, false, true, 500L, bufferMs,
             playWhenReady = true, recoverBufferingStalls = true
+        )
+
+    private fun retryPausedBuffering(detector: VideoStallDetector, bufferMs: Long): Boolean =
+        detector.shouldReportStall(
+            PlaybackState.BUFFERING, false, true, 500L, bufferMs,
+            playWhenReady = true, recoverBufferingStalls = false
         )
 
     private fun detector() = VideoStallDetector(
