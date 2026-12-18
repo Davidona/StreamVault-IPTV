@@ -159,11 +159,11 @@ fun LiveChannelRowCard(
                 }
                 Text(
                     text = buildString {
-                        val numberLabel = channel.number.takeIf { it > 0 }?.toString()?.padStart(2, '0')
+                        val numberLabel = channel.displayNumber?.toString()?.padStart(2, '0')
                         if (numberLabel != null) {
                             append(numberLabel)
                             append("  ")
-                        } else if (channel.number == 0) {
+                        } else if (channel.numberVisible) {
                             append("--  ")
                         }
                         append(channel.name)
@@ -233,7 +233,7 @@ fun LiveChannelRowSurface(
     val hasUsableArchive = channel.archivePlaybackCapability().canBuildReplayCandidate
     val channelDescription = buildString {
         append(
-            channel.number.takeIf { it > 0 }?.let {
+            channel.displayNumber?.let {
                 stringResource(R.string.a11y_channel_with_number, it, channel.name)
             } ?: channel.name
         )

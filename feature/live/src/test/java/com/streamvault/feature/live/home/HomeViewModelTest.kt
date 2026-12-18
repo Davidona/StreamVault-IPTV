@@ -1350,7 +1350,7 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun `hidden numbering mode keeps displayed channel numbers non-negative`() = runTest {
+    fun `hidden numbering mode hides the number but keeps the real one`() = runTest {
         val provider = Provider(
             id = 31L,
             name = "Provider",
@@ -1379,7 +1379,9 @@ class HomeViewModelTest {
         viewModel.selectCategory(category)
         advanceUntilIdle()
 
-        assertThat(viewModel.uiState.value.filteredChannels.map(Channel::number)).containsExactly(0)
+        val shown = viewModel.uiState.value.filteredChannels.single()
+        assertThat(shown.number).isEqualTo(23)
+        assertThat(shown.displayNumber).isNull()
     }
 
     @Test

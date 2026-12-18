@@ -199,7 +199,7 @@ fun LiveGuideGridRow(
                     verticalArrangement = Arrangement.spacedBy(0.dp)
                 ) {
                     LiveFocusedMarqueeText(
-                        text = if (channel.number > 0) "${channel.number}. ${channel.name}" else channel.name,
+                        text = channel.displayNumber?.let { "$it. ${channel.name}" } ?: channel.name,
                         isFocused = isFocused,
                         style = MaterialTheme.typography.labelLarge,
                         color = if (onScrim) ink else if (isFocused) TextPrimary else OnSurface,

@@ -155,7 +155,7 @@ fun LiveCompactGuideProgramDialog(
                 )
                 Text(
                     text = buildString {
-                        if (channel.number > 0) { append(channel.number); append(". ") }
+                        channel.displayNumber?.let { number -> append(number); append(". ") }
                         append(channel.name)
                         append("  |  ")
                         append(format.format(Date(program.startTime)))

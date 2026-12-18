@@ -94,13 +94,13 @@ internal fun LiveGuidePhoneRailContent(
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = if (channel.number > 0) channel.number.toString() else channel.name,
+                text = channel.displayNumber?.toString() ?: channel.name,
                 style = MaterialTheme.typography.labelMedium,
                 color = palette.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            if (showName && channel.number > 0) {
+            if (showName && channel.displayNumber != null) {
                 Text(
                     text = channel.name,
                     style = MaterialTheme.typography.labelMedium,

@@ -541,7 +541,7 @@ class ChannelRepositoryImpl @Inject constructor(
             }
         }
         return if (settings.numberingMode == ChannelNumberingMode.HIDDEN) {
-            channels.map { it.copy(number = 0) }
+            channels.map { it.copy(numberVisible = false) }
         } else {
             channels
         }
@@ -834,7 +834,8 @@ class ChannelRepositoryImpl @Inject constructor(
             channel.copy(number = offset + index + 1)
         }
         ChannelNumberingMode.PROVIDER -> channels
-        ChannelNumberingMode.HIDDEN -> channels.map { it.copy(number = 0) }
+        // Keep the real number: sorting and provider order depend on it. Only the display hides it.
+        ChannelNumberingMode.HIDDEN -> channels.map { it.copy(numberVisible = false) }
     }
 
     private fun channelFlow(providerId: Long, categoryId: Long): Flow<List<ChannelBrowseEntity>> =

@@ -215,7 +215,7 @@ private fun LivePhoneChannelRow(
         ?.takeIf { uiState.isCombinedLiveSource }
     val description = buildString {
         append(
-            channel.number.takeIf { it > 0 }?.let {
+            channel.displayNumber?.let {
                 stringResource(R.string.a11y_channel_with_number, it, channel.name)
             } ?: channel.name
         )
@@ -360,12 +360,14 @@ private fun LivePhoneChannelRowBody(
                 horizontalArrangement = Arrangement.spacedBy(spacing.xs),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = channel.number.takeIf { it > 0 }?.toString()?.padStart(2, '0') ?: "--",
-                    style = LocalAppTypeTokens.current.labelNumeric,
-                    color = BrowseColors.TextSecondary,
-                    maxLines = 1
-                )
+                if (channel.numberVisible) {
+                    Text(
+                        text = channel.displayNumber?.toString()?.padStart(2, '0') ?: "--",
+                        style = LocalAppTypeTokens.current.labelNumeric,
+                        color = BrowseColors.TextSecondary,
+                        maxLines = 1
+                    )
+                }
                 // Provider channel names mix scripts; Content direction aligns each name to its own first strong character.
                 Text(
                     text = channel.name,

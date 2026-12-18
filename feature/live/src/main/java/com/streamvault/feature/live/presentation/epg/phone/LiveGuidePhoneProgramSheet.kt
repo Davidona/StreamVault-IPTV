@@ -61,8 +61,8 @@ internal fun LiveGuideProgramSheetPhone(
     val appTimeFormat = LocalLiveTimeFormat.current
     val format = remember(appTimeFormat) { appTimeFormat.createLiveTimeFormat() }
     val subtitle = buildString {
-        if (channel.number > 0) {
-            append(channel.number)
+        channel.displayNumber?.let { number ->
+            append(number)
             append(". ")
         }
         append(channel.name)

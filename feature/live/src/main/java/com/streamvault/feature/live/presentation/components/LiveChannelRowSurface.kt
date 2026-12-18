@@ -85,7 +85,7 @@ fun LiveChannelRowSurface(
     val hasArchive = channel.archivePlaybackCapability().canBuildReplayCandidate
     val resolvedAccessibilityDescription = accessibilityDescription ?: buildString {
         append(
-            channel.number.takeIf { it > 0 }
+            channel.displayNumber
                 ?.let { stringResource(R.string.a11y_channel_with_number, it, channel.name) }
                 ?: channel.name
         )
@@ -100,7 +100,7 @@ fun LiveChannelRowSurface(
         label = "liveRowScale"
     )
     val channelDescription = buildString {
-        append(channel.number.takeIf { it > 0 }?.let { "$it  ${channel.name}" } ?: channel.name)
+        append(channel.displayNumber?.let { "$it  ${channel.name}" } ?: channel.name)
         channel.currentProgram?.title?.takeIf { it.isNotBlank() }?.let { append(". $it") }
         if (channel.isFavorite) append(". ").append(stringResource(R.string.a11y_favorite))
         if (hasArchive) append(". ").append(stringResource(R.string.a11y_catch_up_available))
@@ -193,12 +193,14 @@ fun LiveChannelRowCard(
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = channel.number.takeIf { it > 0 }?.toString()?.padStart(2, '0') ?: "--",
-                        style = LocalAppTypeTokens.current.labelNumeric,
-                        color = AppColors.TextSecondary,
-                        maxLines = 1
-                    )
+                    if (channel.numberVisible) {
+                        Text(
+                            text = channel.displayNumber?.toString()?.padStart(2, '0') ?: "--",
+                            style = LocalAppTypeTokens.current.labelNumeric,
+                            color = AppColors.TextSecondary,
+                            maxLines = 1
+                        )
+                    }
                     // Provider channel names mix scripts; Content direction aligns each name to its own first strong character.
                     LiveFocusedMarqueeText(
                         text = channel.name,

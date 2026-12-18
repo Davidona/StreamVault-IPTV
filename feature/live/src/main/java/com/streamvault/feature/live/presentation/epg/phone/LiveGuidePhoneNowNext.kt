@@ -292,7 +292,7 @@ private fun LiveGuidePhoneChannelCard(
                         shape = BrowseShapes.Control
                     )
                     Text(
-                        text = if (channel.number > 0) "${channel.number}. ${channel.name}" else channel.name,
+                        text = channel.displayNumber?.let { "$it. ${channel.name}" } ?: channel.name,
                         style = MaterialTheme.typography.titleSmall,
                         color = palette.textPrimary,
                         maxLines = 1,
@@ -488,7 +488,7 @@ internal fun LiveGuidePhoneScheduleSheet(
     fun timeText(millis: Long): String = formatter.format(Instant.ofEpochMilli(millis).atZone(zone))
 
     LiveGuidePhoneSheet(
-        title = if (channel.number > 0) "${channel.number}. ${channel.name}" else channel.name,
+        title = channel.displayNumber?.let { "$it. ${channel.name}" } ?: channel.name,
         onDismiss = onDismiss
     ) {
         if (cells.isEmpty()) {

@@ -55,6 +55,8 @@ All notable product changes are recorded in this document.
 - Cast buttons are now hidden on devices that cannot cast (no Google Play services or no Cast support, which includes many Android TV devices). Before, pressing Cast there only showed an error.
 
 ### Fixed
+- Fixed channels showing "--" where the number should be when Live TV channel numbering is set to Hidden. Hidden now shows no number at all on Live TV, the Guide, Home, Search and the player's channel lists, which also no longer show 1, 2, 3 in its place (#409).
+- Fixed the Guide, and channel up and down in the player, sorting channels by name when Live TV channel numbering is set to Hidden. They keep the provider's channel order again (#410).
 - Opening the app while a provider refresh was running in the background (for example right after turning the TV on) could show no provider at all: Home was empty, Settings > Providers said no providers were configured, and the first-run screen stayed on "Preparing your library" until the refresh ended, which on a large provider could take minutes. Screens now load straight away during a refresh (#406).
 - Refreshes no longer hold the database for long stretches. Channels, movies and series are applied in short steps instead of one long one, and the search index is no longer rebuilt from scratch on every refresh. This also lets favourites, watch progress and other changes you make during a refresh save straight away (#406).
 - Refreshes that replaced a channel could drop it from its extra categories (for M3U channels listed in several groups) and leave stale entries in search. Both are fixed; a one-time search index cleanup runs in the background after the update (#406).

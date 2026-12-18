@@ -393,7 +393,7 @@ internal fun LiveGuideOverrideSheetPhone(
     )
     LiveGuidePhoneSheet(
         title = labels.title,
-        subtitle = if (channel.number > 0) "${channel.number}. ${channel.name}" else channel.name,
+        subtitle = channel.displayNumber?.let { "$it. ${channel.name}" } ?: channel.name,
         onDismiss = onDismiss
     ) {
         Column(

@@ -920,7 +920,7 @@ private fun PhoneChannelRow(
         ?.let { stringResource(R.string.a11y_now_playing, it) }
     val channelDescription = buildString {
         append(
-            channel.number.takeIf { it > 0 }?.let { stringResource(R.string.a11y_channel_with_number, it, channel.name) }
+            channel.displayNumber?.let { stringResource(R.string.a11y_channel_with_number, it, channel.name) }
                 ?: channel.name
         )
         if (nowPlayingDescription != null) {
@@ -987,7 +987,7 @@ private fun PhoneChannelRow(
                 ) {
                     Text(
                         text = buildString {
-                            channel.number.takeIf { it > 0 }?.let {
+                            channel.displayNumber?.let {
                                 append(it)
                                 append("  ")
                             }

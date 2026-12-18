@@ -141,7 +141,7 @@ fun LiveGuidePreviewPane(
                         )
                         // The shared helper keeps "1. Name" in reading order on RTL screens.
                         LiveFocusedMarqueeText(
-                            text = if (channel.number > 0) "${channel.number}. ${channel.name}" else channel.name,
+                            text = channel.displayNumber?.let { "$it. ${channel.name}" } ?: channel.name,
                             isFocused = false,
                             style = MaterialTheme.typography.titleSmall,
                             color = OnSurface,

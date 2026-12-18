@@ -116,9 +116,13 @@ internal fun PlayerViewModel.observeRecentChannels() {
             recentChannelsFlow.value = channels
                 .filterNot { it.id == currentContentId }
                 .map { channel ->
-                    currentListNumbers[channel.id]?.let { number ->
-                        channel.copy(number = number)
-                    } ?: channel
+                    if (numberingMode == ChannelNumberingMode.HIDDEN) {
+                        channel.copy(numberVisible = false)
+                    } else {
+                        currentListNumbers[channel.id]?.let { number ->
+                            channel.copy(number = number)
+                        } ?: channel
+                    }
                 }
         }
     }
@@ -366,7 +370,7 @@ private fun PlayerViewModel.observePlaylistChannels(
                 channel.copy(number = index + 1)
             }
             ChannelNumberingMode.PROVIDER -> channels
-            ChannelNumberingMode.HIDDEN -> channels.map { it.copy(number = 0) }
+            ChannelNumberingMode.HIDDEN -> channels.map { it.copy(numberVisible = false) }
         }
         numberingMode to displayedChannels.sanitizedChannelsForPlayer()
     }

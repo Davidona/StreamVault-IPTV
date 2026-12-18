@@ -275,7 +275,7 @@ class ChannelRepositoryImplTest {
     }
 
     @Test
-    fun `getChannelsByCategory hides numbering with zero instead of negative sentinel`() = runTest {
+    fun `getChannelsByCategory hides the number but keeps the real one`() = runTest {
         whenever(channelDao.getByCategory(7L, 10L)).thenReturn(
             flowOf(
                 listOf(
@@ -300,7 +300,30 @@ class ChannelRepositoryImplTest {
         val result = repository.getChannelsByCategory(7L, 10L).first()
 
         assertThat(result).hasSize(1)
-        assertThat(result.first().number).isEqualTo(0)
+        assertThat(result.first().number).isEqualTo(42)
+        assertThat(result.first().numberVisible).isFalse()
+        assertThat(result.first().displayNumber).isNull()
+    }
+
+    @Test
+    fun `getChannelsWithoutErrors keeps provider number order when numbering is hidden`() = runTest {
+        // #410: hidden numbering used to zero every number, so this sort fell back to names.
+        whenever(channelDao.getByCategoryWithoutErrors(7L, 10L)).thenReturn(
+            flowOf(
+                listOf(
+                    ChannelBrowseEntity(id = 1L, streamId = 101L, name = "Zulu", categoryId = 10L, streamUrl = "https://stream/1", number = 1, providerId = 7L),
+                    ChannelBrowseEntity(id = 2L, streamId = 102L, name = "Mike", categoryId = 10L, streamUrl = "https://stream/2", number = 2, providerId = 7L),
+                    ChannelBrowseEntity(id = 3L, streamId = 103L, name = "Alpha", categoryId = 10L, streamUrl = "https://stream/3", number = 3, providerId = 7L)
+                )
+            )
+        )
+        whenever(parentalControlManager.unlockedCategoriesForProvider(7L)).thenReturn(flowOf(emptySet()))
+        whenever(preferencesRepository.liveChannelNumberingMode).thenReturn(flowOf(ChannelNumberingMode.HIDDEN))
+
+        val result = createRepository().getChannelsWithoutErrors(7L, 10L).first()
+
+        assertThat(result.map { it.name }).containsExactly("Zulu", "Mike", "Alpha").inOrder()
+        assertThat(result.map { it.displayNumber }).containsExactly(null, null, null)
     }
 
     @Test
