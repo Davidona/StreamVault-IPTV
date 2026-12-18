@@ -1,6 +1,7 @@
 package com.streamvault.player.playback
 
 import android.os.SystemClock
+import androidx.media3.common.C
 import com.streamvault.player.PlaybackState
 
 class VideoStallDetector(
@@ -9,7 +10,8 @@ class VideoStallDetector(
     private val initialGraceMs: Long = 8_000L,
     private val stallThresholdMs: Long = 5_000L,
     private val bufferingStallThresholdMs: Long = 8_000L,
-    private val minPositionAdvanceMs: Long = 1_500L
+    private val minPositionAdvanceMs: Long = 1_500L,
+    private val inputStarvedBufferMs: Long = INPUT_STARVED_BUFFER_MS
 ) {
     private var startedAtMs: Long = 0L
     private var lastFrameAtMs: Long = 0L
@@ -19,6 +21,16 @@ class VideoStallDetector(
     private var stalled = false
     private var bufferingReserveHighWaterMs: Long? = null
     private var lastBufferingProgressAtMs: Long? = null
+    private var lastMediaLoadCompletedAtMs: Long? = null
+
+    /**
+     * True while the last evaluation saw BUFFERING with no media to decode: an (almost) empty
+     * buffer and no media load completed during the silence. That is a network/source wait,
+     * which the load-error and live-window retry paths own; it is not a decoder stall.
+     */
+    @get:Synchronized
+    var isWaitingForInput: Boolean = false
+        private set
 
     @Synchronized
     fun restartAfterRecoveryAttempt() {
@@ -38,6 +50,8 @@ class VideoStallDetector(
         lastPositionMs = 0L
         lastPositionCheckMs = now
         stalled = false
+        isWaitingForInput = false
+        lastMediaLoadCompletedAtMs = null
         clearBufferingProgress()
     }
 
@@ -48,6 +62,12 @@ class VideoStallDetector(
         }
         lastFrameAtMs = nowMs()
         stalled = false
+    }
+
+    /** A media chunk for the video (or muxed) track finished loading: input reached the decoder side. */
+    @Synchronized
+    fun onMediaLoadCompleted() {
+        lastMediaLoadCompletedAtMs = nowMs()
     }
 
     @Synchronized
@@ -74,6 +94,7 @@ class VideoStallDetector(
         val playbackRequested = isPlaying || playWhenReady
         val canEvaluateReadyStall = recoverReadyStalls && playbackState == PlaybackState.READY
         val canEvaluateBufferingStall = recoverBufferingStalls && playbackState == PlaybackState.BUFFERING
+        isWaitingForInput = false
         if ((!canEvaluateReadyStall && !canEvaluateBufferingStall) || !playbackRequested || !playbackStarted) {
             lastPositionMs = currentPositionMs
             lastPositionCheckMs = now
@@ -103,6 +124,14 @@ class VideoStallDetector(
             val frameAtMs = if (lastFrameAtMs <= 0L) startedAtMs else lastFrameAtMs
             val lastProgressAtMs = maxOf(frameAtMs, lastBufferingProgressAtMs ?: frameAtMs)
             val frameSilent = now - lastProgressAtMs >= bufferingStallThresholdMs
+            val mediaArrivedDuringSilence = (lastMediaLoadCompletedAtMs ?: Long.MIN_VALUE) > lastProgressAtMs
+            if (frameSilent && bufferedDurationMs <= inputStarvedBufferMs && !mediaArrivedDuringSilence) {
+                // Nothing is waiting to be decoded, so a silent decoder proves nothing about the
+                // decoder. Re-evaluate once media arrives: buffer growth restarts the window.
+                isWaitingForInput = true
+                stalled = false
+                return false
+            }
             if (frameSilent && !stalled) {
                 stalled = true
                 return true
@@ -148,8 +177,24 @@ class VideoStallDetector(
         return false
     }
 
+    private companion object {
+        /** At or below this reserve the decoder has (almost) nothing to work on. */
+        const val INPUT_STARVED_BUFFER_MS = 1_000L
+    }
+
     private fun clearBufferingProgress() {
         bufferingReserveHighWaterMs = null
         lastBufferingProgressAtMs = null
     }
 }
+
+/**
+ * Media chunks that feed the video decoder: HLS main (muxed) or video renditions, progressive and
+ * DASH/SS video chunks. Playlist, audio-rendition and subtitle loads are not video input.
+ */
+internal fun isVideoInputLoad(dataType: Int, trackType: Int): Boolean =
+    dataType == C.DATA_TYPE_MEDIA &&
+        trackType != C.TRACK_TYPE_AUDIO &&
+        trackType != C.TRACK_TYPE_TEXT &&
+        trackType != C.TRACK_TYPE_METADATA &&
+        trackType != C.TRACK_TYPE_IMAGE

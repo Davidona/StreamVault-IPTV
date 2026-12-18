@@ -123,6 +123,7 @@ import com.streamvault.player.playback.resolveRetrySeekPositionMs
 import com.streamvault.player.playback.resolveScheduledRetrySeekPositionMs
 import com.streamvault.player.playback.StreamTypeResolver
 import com.streamvault.player.playback.VideoStallDetector
+import com.streamvault.player.playback.isVideoInputLoad
 import com.streamvault.player.playback.LiveStartupWatchdog
 import com.streamvault.player.playback.LiveMpegTsEndRecovery
 import com.streamvault.player.playback.canRecoverLiveMpegTsEnd
@@ -546,6 +547,7 @@ class Media3PlayerEngine @Inject constructor(
     }
     private var preloadWindowManager: Media3PreloadWindowManager? = null
     private var stallDetectorHadVideoOutput = true
+    private var videoStallNetworkWaitLogged = false
     private var pendingPreloadWindow: PlayerPreloadWindow? = null
     private val compatibilityProfile: PlaybackCompatibilityProfile = DefaultPlaybackCompatibilityProfile
     private val audioDecoderPreferencePolicy = DefaultDecoderPreferencePolicy()
@@ -749,6 +751,15 @@ class Media3PlayerEngine @Inject constructor(
             // Track refill during grace without consuming an unhandled stall event.
             deferReporting = shouldIgnoreLiveHlsStartupStall()
         )
+        val waitingForInput = videoStallDetector.isWaitingForInput
+        if (waitingForInput != videoStallNetworkWaitLogged) {
+            videoStallNetworkWaitLogged = waitingForInput
+            Log.i(
+                TAG,
+                "video-stall-check network-wait=$waitingForInput bufferMs=${stats.bufferedDurationMs} " +
+                    "loading=${exoPlayer?.isLoading} frameAgoMs=${videoStallDetector.lastVideoFrameAgoMs()}"
+            )
+        }
         val qualityPolicy = trackController.qualityPolicySnapshot(
             constrainResolutionForMultiView = constrainResolutionForMultiView,
             compatibilityMode = activeVideoDecoderPolicy == ActiveDecoderPolicy.COMPATIBILITY
@@ -2687,6 +2698,16 @@ class Media3PlayerEngine @Inject constructor(
                     "seek-load started dataType=${mediaLoadData.dataType} mediaStartMs=${mediaLoadData.mediaStartTimeMs} " +
                         "byteOffset=${loadEventInfo.dataSpec.position} retry=$retryCount"
                 )
+            }
+
+            override fun onLoadCompleted(
+                eventTime: AnalyticsListener.EventTime,
+                loadEventInfo: LoadEventInfo,
+                mediaLoadData: MediaLoadData
+            ) {
+                if (isVideoInputLoad(mediaLoadData.dataType, mediaLoadData.trackType)) {
+                    videoStallDetector.onMediaLoadCompleted()
+                }
             }
 
             override fun onRenderedFirstFrame(
