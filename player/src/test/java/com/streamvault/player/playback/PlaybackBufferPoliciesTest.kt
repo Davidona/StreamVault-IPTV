@@ -11,27 +11,6 @@ import org.junit.Test
 class PlaybackBufferPoliciesTest {
 
     @Test
-    fun `high quality live reason matches whole tokens only`() {
-        fun reason(title: String?, url: String, ext: String? = null) =
-            PlaybackBufferPolicies.highQualityLiveHlsReason(
-                StreamInfo(
-                    url = url,
-                    title = title.orEmpty(),
-                    containerExtension = ext,
-                    streamType = StreamType.HLS,
-                    playbackContentKind = PlaybackContentKind.LIVE
-                )
-            )
-
-        assertThat(reason("Movies 4K HDR", "https://h.invalid/live/1.m3u8")).isEqualTo("metadata-4k")
-        assertThat(reason("Sport", "https://h.invalid/live/uhd/sport.m3u8")).isEqualTo("metadata-uhd")
-        assertThat(reason("Sport", "https://h.invalid/live/sport_2160p.m3u8")).isEqualTo("metadata-2160p")
-        assertThat(reason("Sport", "https://h.invalid/live/21604.m3u8")).isNull()
-        assertThat(reason("Sport", "https://h.invalid/live/aB4kX9.m3u8?token=4k&auth=hdr#uhd")).isNull()
-        assertThat(reason("Chart4Ks", "https://h.invalid/live/1.m3u8")).isNull()
-    }
-
-    @Test
     fun `low-memory adaptive live delegates byte sizing to selected tracks`() {
         val policy = PlaybackBufferPolicies.forPlayback(
             resolvedStreamType = ResolvedStreamType.HLS,
@@ -50,17 +29,18 @@ class PlaybackBufferPoliciesTest {
     }
 
     @Test
-    fun `low-memory automatic UHD live delegates byte sizing to selected tracks`() {
+    fun `low-memory learned heavy live delegates byte sizing to selected tracks`() {
         val policy = PlaybackBufferPolicies.forPlayback(
             resolvedStreamType = ResolvedStreamType.HLS,
             compatibilityMode = false,
             lowMemoryDevice = true,
             bufferMode = PlaybackBufferMode.AUTO,
             streamInfo = StreamInfo(
-                url = "https://example.invalid/live/2160p/index.m3u8",
+                url = "https://example.invalid/live/index.m3u8",
                 streamType = StreamType.HLS,
                 playbackContentKind = PlaybackContentKind.LIVE
-            )
+            ),
+            learnedHeavyLive = true
         )
 
         assertThat(policy.lowMemoryCapped).isTrue()
@@ -503,26 +483,62 @@ class PlaybackBufferPoliciesTest {
     }
 
     @Test
-    fun `auto live hls promotes to large when metadata hints uhd`() {
+    fun `auto live hls promotes to large when the channel is learned heavy`() {
         val policy = PlaybackBufferPolicies.forPlayback(
             resolvedStreamType = ResolvedStreamType.HLS,
             compatibilityMode = false,
             lowMemoryDevice = false,
             bufferMode = PlaybackBufferMode.AUTO,
             streamInfo = StreamInfo(
-                url = "https://example.com/live/sports_2160p/index.m3u8",
-                title = "Sports 4K HDR",
+                url = "https://example.com/live/sports/index.m3u8",
+                title = "Sports",
                 containerExtension = "m3u8"
-            )
+            ),
+            learnedHeavyLive = true
         )
 
-        assertThat(policy.label).isEqualTo("auto-uhd-live-hls")
+        assertThat(policy.label).isEqualTo("auto-heavy-live-hls")
         assertThat(policy.minBufferMs).isEqualTo(30_000)
         assertThat(policy.maxBufferMs).isEqualTo(90_000)
         assertThat(policy.playbackBufferMs).isEqualTo(5_000)
         assertThat(policy.rebufferMs).isEqualTo(15_000)
         assertThat(policy.targetBufferBytes).isEqualTo(64 * 1024 * 1024)
-        assertThat(policy.qualityReason).isEqualTo("metadata-2160p")
+        assertThat(policy.qualityReason).isEqualTo("learned")
+    }
+
+    @Test
+    fun `auto live hls ignores 4k and uhd names when the channel is not learned heavy`() {
+        for (lowMemory in listOf(false, true)) {
+            val policy = PlaybackBufferPolicies.forPlayback(
+                resolvedStreamType = ResolvedStreamType.HLS,
+                compatibilityMode = false,
+                lowMemoryDevice = lowMemory,
+                bufferMode = PlaybackBufferMode.AUTO,
+                streamInfo = StreamInfo(
+                    url = "https://example.com/live/sports_2160p/index.m3u8",
+                    title = "Sports 4K UHD HDR",
+                    playbackContentKind = PlaybackContentKind.LIVE
+                )
+            )
+
+            assertThat(policy.label).isEqualTo(if (lowMemory) "lowmem-live" else "stable-live")
+            assertThat(policy.qualityReason).isEqualTo("baseline")
+        }
+    }
+
+    @Test
+    fun `learned heavy flag does not change explicit modes or non hls`() {
+        val info = StreamInfo(
+            url = "https://example.com/live/index",
+            playbackContentKind = PlaybackContentKind.LIVE
+        )
+        fun label(type: ResolvedStreamType, mode: PlaybackBufferMode, heavy: Boolean) =
+            PlaybackBufferPolicies.forPlayback(type, false, false, mode, info, learnedHeavyLive = heavy).label
+
+        assertThat(label(ResolvedStreamType.HLS, PlaybackBufferMode.MEDIUM, true)).isEqualTo("medium-live")
+        assertThat(label(ResolvedStreamType.HLS, PlaybackBufferMode.LARGE, true)).isEqualTo("large-live")
+        assertThat(label(ResolvedStreamType.MPEG_TS_LIVE, PlaybackBufferMode.AUTO, true)).isEqualTo("mpeg-ts-live")
+        assertThat(label(ResolvedStreamType.DASH, PlaybackBufferMode.AUTO, true)).isEqualTo("stable-live")
     }
 
     @Test
@@ -610,26 +626,27 @@ class PlaybackBufferPoliciesTest {
     }
 
     @Test
-    fun `auto live hls caps uhd promotion to medium on low memory devices`() {
+    fun `auto live hls caps learned heavy promotion to medium on low memory devices`() {
         val policy = PlaybackBufferPolicies.forPlayback(
             resolvedStreamType = ResolvedStreamType.HLS,
             compatibilityMode = false,
             lowMemoryDevice = true,
             bufferMode = PlaybackBufferMode.AUTO,
             streamInfo = StreamInfo(
-                url = "https://example.com/live/uhd/index.m3u8",
-                title = "Nature UHD"
-            )
+                url = "https://example.com/live/nature/index.m3u8",
+                title = "Nature"
+            ),
+            learnedHeavyLive = true
         )
 
-        assertThat(policy.label).isEqualTo("auto-uhd-live-hls-capped")
+        assertThat(policy.label).isEqualTo("auto-heavy-live-hls-capped")
         assertThat(policy.minBufferMs).isEqualTo(15_000)
         assertThat(policy.maxBufferMs).isEqualTo(45_000)
         assertThat(policy.playbackBufferMs).isEqualTo(3_000)
         assertThat(policy.rebufferMs).isEqualTo(10_000)
         assertThat(policy.targetBufferBytes).isEqualTo(-1)
         assertThat(policy.lowMemoryCapped).isTrue()
-        assertThat(policy.qualityReason).isEqualTo("metadata-uhd")
+        assertThat(policy.qualityReason).isEqualTo("learned")
     }
 
     @Test
@@ -646,16 +663,17 @@ class PlaybackBufferPoliciesTest {
     }
 
     @Test
-    fun `compatibility live hls in auto can still promote from metadata`() {
+    fun `compatibility live hls in auto can still promote when learned heavy`() {
         val policy = PlaybackBufferPolicies.forPlayback(
             resolvedStreamType = ResolvedStreamType.HLS,
             compatibilityMode = true,
             lowMemoryDevice = false,
             bufferMode = PlaybackBufferMode.AUTO,
-            streamInfo = StreamInfo(url = "https://example.com/live/4k/index.m3u8")
+            streamInfo = StreamInfo(url = "https://example.com/live/ch/index.m3u8"),
+            learnedHeavyLive = true
         )
 
-        assertThat(policy.label).isEqualTo("auto-uhd-live-hls")
+        assertThat(policy.label).isEqualTo("auto-heavy-live-hls")
         assertThat(policy.minBufferMs).isEqualTo(30_000)
         assertThat(policy.targetBufferBytes).isEqualTo(64 * 1024 * 1024)
     }
@@ -677,13 +695,14 @@ class PlaybackBufferPoliciesTest {
     }
 
     @Test
-    fun `mpeg ts live remains unchanged in auto even with uhd metadata`() {
+    fun `mpeg ts live remains unchanged in auto even when learned heavy`() {
         val policy = PlaybackBufferPolicies.forPlayback(
             resolvedStreamType = ResolvedStreamType.MPEG_TS_LIVE,
             compatibilityMode = false,
             lowMemoryDevice = false,
             bufferMode = PlaybackBufferMode.AUTO,
-            streamInfo = StreamInfo(url = "https://example.com/live/4k/channel.ts")
+            streamInfo = StreamInfo(url = "https://example.com/live/4k/channel.ts"),
+            learnedHeavyLive = true
         )
 
         assertThat(policy.label).isEqualTo("mpeg-ts-live")

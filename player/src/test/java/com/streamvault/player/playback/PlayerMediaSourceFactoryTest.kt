@@ -280,6 +280,54 @@ class PlayerMediaSourceFactoryTest {
             .liveTargetOffsetMsFor(streamInfo, ResolvedStreamType.HLS)).isEqualTo(15_000L)
     }
 
+    @Test
+    fun `auto live target follows learned heavy flag and device memory`() {
+        val provider = dataSourceProvider()
+        val streamInfo = liveHls()
+        fun factory(heavy: Boolean, lowMemory: Boolean) = PlayerMediaSourceFactory(
+            provider,
+            learnedHeavyLiveProvider = { heavy },
+            lowMemoryProvider = { lowMemory }
+        )
+
+        assertThat(factory(false, false).liveTargetOffsetMsFor(streamInfo, ResolvedStreamType.HLS)).isNull()
+        assertThat(factory(false, true).liveTargetOffsetMsFor(streamInfo, ResolvedStreamType.HLS)).isNull()
+        assertThat(factory(true, false).liveTargetOffsetMsFor(streamInfo, ResolvedStreamType.HLS)).isEqualTo(30_000L)
+        assertThat(factory(true, true).liveTargetOffsetMsFor(streamInfo, ResolvedStreamType.HLS)).isEqualTo(15_000L)
+        // Not live HLS: never a target.
+        assertThat(factory(true, false).liveTargetOffsetMsFor(streamInfo, ResolvedStreamType.DASH)).isNull()
+        assertThat(
+            factory(true, false).liveTargetOffsetMsFor(
+                streamInfo.copy(playbackContentKind = PlaybackContentKind.ON_DEMAND),
+                ResolvedStreamType.HLS
+            )
+        ).isNull()
+    }
+
+    @Test
+    fun `learned heavy flag does not change explicit modes and keeps compatibility id stable`() {
+        val provider = dataSourceProvider()
+        val streamInfo = liveHls()
+        val plain = PlayerMediaSourceFactory(provider)
+        val heavyAuto = PlayerMediaSourceFactory(provider, learnedHeavyLiveProvider = { true })
+        val heavyMedium = PlayerMediaSourceFactory(provider, learnedHeavyLiveProvider = { true }) {
+            PlaybackBufferMode.MEDIUM
+        }
+        val heavyLarge = PlayerMediaSourceFactory(provider, learnedHeavyLiveProvider = { true }) {
+            PlaybackBufferMode.LARGE
+        }
+
+        assertThat(heavyMedium.liveTargetOffsetMsFor(streamInfo, ResolvedStreamType.HLS)).isEqualTo(15_000L)
+        assertThat(heavyLarge.liveTargetOffsetMsFor(streamInfo, ResolvedStreamType.HLS)).isEqualTo(30_000L)
+        assertThat(heavyAuto.compatibilityMediaIdFor(streamInfo)).isEqualTo(plain.compatibilityMediaIdFor(streamInfo))
+        assertThat(heavyAuto.mediaIdFor(streamInfo, ResolvedStreamType.HLS))
+            .isNotEqualTo(plain.mediaIdFor(streamInfo, ResolvedStreamType.HLS))
+        // Explicit mode checks against the old mode: the flag is ignored outside AUTO.
+        assertThat(
+            heavyAuto.liveTargetOffsetMsFor(streamInfo, ResolvedStreamType.HLS, PlaybackBufferMode.MEDIUM)
+        ).isEqualTo(15_000L)
+    }
+
     private fun dataSourceProvider() = PlayerDataSourceFactoryProvider(
         context = RuntimeEnvironment.getApplication(),
         baseClient = OkHttpClient()

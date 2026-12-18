@@ -3,7 +3,6 @@ package com.streamvault.player.playback
 import com.streamvault.domain.model.PlaybackBufferMode
 import com.streamvault.domain.model.PlaybackContentKind
 import com.streamvault.domain.model.StreamInfo
-import java.util.Locale
 
 internal data class PlaybackBufferPolicy(
     val label: String,
@@ -112,10 +111,12 @@ internal object PlaybackBufferPolicies {
         compatibilityMode: Boolean,
         lowMemoryDevice: Boolean,
         bufferMode: PlaybackBufferMode,
-        streamInfo: StreamInfo? = null
+        streamInfo: StreamInfo? = null,
+        /** Measured, remembered per channel (see [LiveHeavyChannelStore]); only read for AUTO live HLS. */
+        learnedHeavyLive: Boolean = false
     ): PlaybackBufferPolicy {
         val kind = streamInfo?.playbackContentKind ?: PlaybackContentKind.UNKNOWN
-        val policy = selectPolicy(resolvedStreamType, compatibilityMode, lowMemoryDevice, bufferMode, streamInfo, kind)
+        val policy = selectPolicy(resolvedStreamType, compatibilityMode, lowMemoryDevice, bufferMode, learnedHeavyLive, kind)
         // Raw TS holds one continuous response open, and local timeshift media is already on the
         // device (or the heap, for memory timeshift), so keeping played media buys nothing there.
         return if (resolvedStreamType == ResolvedStreamType.MPEG_TS_LIVE || kind == PlaybackContentKind.TIMESHIFT_LOCAL) {
@@ -130,7 +131,7 @@ internal object PlaybackBufferPolicies {
         compatibilityMode: Boolean,
         lowMemoryDevice: Boolean,
         bufferMode: PlaybackBufferMode,
-        streamInfo: StreamInfo?,
+        learnedHeavyLive: Boolean,
         kind: PlaybackContentKind
     ): PlaybackBufferPolicy {
         val isLive = isLivePlayback(kind, resolvedStreamType)
@@ -184,20 +185,19 @@ internal object PlaybackBufferPolicies {
             )
         }
         if (bufferMode == PlaybackBufferMode.AUTO && resolvedStreamType == ResolvedStreamType.HLS) {
-            val qualityReason = highQualityLiveHlsReason(streamInfo)
             return when {
-                qualityReason == null -> baselineLivePolicy(
+                !learnedHeavyLive -> baselineLivePolicy(
                     resolvedStreamType = resolvedStreamType,
                     compatibilityMode = compatibilityMode,
                     lowMemoryDevice = lowMemoryDevice,
                     isLive = isLive
                 )
                 lowMemoryDevice -> mediumLivePolicy(
-                    label = "auto-uhd-live-hls-capped",
-                    qualityReason = qualityReason,
+                    label = "auto-heavy-live-hls-capped",
+                    qualityReason = "learned",
                     lowMemoryCapped = true
                 )
-                else -> largeLivePolicy(label = "auto-uhd-live-hls", qualityReason = qualityReason)
+                else -> largeLivePolicy(label = "auto-heavy-live-hls", qualityReason = "learned")
             }
         }
         return baselineLivePolicy(
@@ -335,29 +335,6 @@ internal object PlaybackBufferPolicies {
         prioritizeTimeOverSizeThresholds = false,
         qualityReason = qualityReason
     )
-
-    fun highQualityLiveHlsReason(streamInfo: StreamInfo?): String? {
-        // Whole-token match only: substrings of ids or credentials ("21604", base64 "...4k...")
-        // must not select the large live buffer. The query string and fragment (auth tokens) are ignored.
-        val urlPath = streamInfo?.url?.substringBefore('#')?.substringBefore('?')
-        val tokens = listOfNotNull(streamInfo?.title, urlPath, streamInfo?.containerExtension)
-            .joinToString(" ")
-            .lowercase(Locale.ROOT)
-            .split(NON_ALPHANUMERIC)
-            .filter { it.isNotEmpty() }
-            .toSet()
-        if (tokens.isEmpty()) return null
-        return when {
-            "2160p" in tokens -> "metadata-2160p"
-            "2160" in tokens -> "metadata-2160"
-            "uhd" in tokens -> "metadata-uhd"
-            "4k" in tokens -> "metadata-4k"
-            "hdr" in tokens -> "metadata-hdr"
-            else -> null
-        }
-    }
-
-    private val NON_ALPHANUMERIC = Regex("[^a-z0-9]+")
 
     private val ResolvedStreamType.isLive: Boolean
         get() = this == ResolvedStreamType.HLS ||

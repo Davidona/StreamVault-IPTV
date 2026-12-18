@@ -65,6 +65,10 @@ internal fun liveMpegTsExtractorsFactory(normalizeAvcSamples: Boolean = true): E
 @UnstableApi
 class PlayerMediaSourceFactory(
     private val dataSourceFactoryProvider: PlayerDataSourceFactoryProvider,
+    /** True when Auto should treat this channel as heavy (learned from measurements). */
+    private val learnedHeavyLiveProvider: (StreamInfo) -> Boolean = { false },
+    private val lowMemoryProvider: () -> Boolean = { false },
+    // Last, so callers can pass it as a trailing lambda.
     private val bufferModeProvider: () -> PlaybackBufferMode = { PlaybackBufferMode.AUTO }
 ) {
     private val transfers = PlaybackTransferTracker()
@@ -222,7 +226,8 @@ class PlayerMediaSourceFactory(
     internal fun liveTargetOffsetMsFor(
         streamInfo: StreamInfo,
         resolvedStreamType: ResolvedStreamType = StreamTypeResolver.resolve(streamInfo),
-        bufferMode: PlaybackBufferMode = bufferModeProvider()
+        bufferMode: PlaybackBufferMode = bufferModeProvider(),
+        learnedHeavyLive: Boolean = bufferMode == PlaybackBufferMode.AUTO && learnedHeavyLiveProvider(streamInfo)
     ): Long? {
         if (streamInfo.playbackContentKind != PlaybackContentKind.LIVE ||
             resolvedStreamType != ResolvedStreamType.HLS
@@ -232,7 +237,12 @@ class PlayerMediaSourceFactory(
         return when (bufferMode) {
             PlaybackBufferMode.MEDIUM -> MEDIUM_LIVE_TARGET_MS
             PlaybackBufferMode.LARGE -> LARGE_LIVE_TARGET_MS
-            else -> null
+            // Matches the policy: large on normal devices, medium-capped on low-memory ones.
+            PlaybackBufferMode.AUTO -> when {
+                !learnedHeavyLive -> null
+                lowMemoryProvider() -> MEDIUM_LIVE_TARGET_MS
+                else -> LARGE_LIVE_TARGET_MS
+            }
         }
     }
 
