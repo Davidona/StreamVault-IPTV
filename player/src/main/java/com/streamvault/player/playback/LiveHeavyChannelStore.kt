@@ -2,6 +2,7 @@ package com.streamvault.player.playback
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import java.util.concurrent.Executor
 import java.util.concurrent.Executors
 
@@ -28,7 +29,7 @@ internal class LiveHeavyChannelStore(
                 if (value is Long) lastSeen[key] = value
             }
             val evicted = evictOverflow()
-            if (evicted.isNotEmpty()) prefs.edit().also { editor -> evicted.forEach(editor::remove) }.apply()
+            if (evicted.isNotEmpty()) prefs.edit { evicted.forEach(::remove) }
             publish()
         }
     }
@@ -41,17 +42,17 @@ internal class LiveHeavyChannelStore(
             lastSeen.remove(mediaId) // re-insert last so ties evict the older entries first
             lastSeen[mediaId] = clockMs()
             val evicted = evictOverflow()
-            prefs().edit().apply {
+            prefs().edit {
                 putLong(mediaId, lastSeen.getValue(mediaId))
                 evicted.forEach(::remove)
-            }.apply()
+            }
             publish()
         }
     }
 
     fun clearHeavy(mediaId: String) {
         executor.execute {
-            if (lastSeen.remove(mediaId) != null) prefs().edit().remove(mediaId).apply()
+            if (lastSeen.remove(mediaId) != null) prefs().edit { remove(mediaId) }
             publish()
         }
     }
