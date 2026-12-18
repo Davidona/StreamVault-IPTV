@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (voliteľné)</string>
     <string name="single_stream_referer_label">Referer (voliteľné)</string>
     <string name="single_stream_header_error">Odstráňte z tejto hodnoty zalomenia riadkov a riadiace znaky.</string>
+    <string name="single_stream_drm_label">DRM (voliteľné)</string>
+    <string name="single_stream_drm_none">Žiadne</string>
+    <string name="single_stream_drm_keys_label">Kľúče (KID:KEY) alebo URL licencie</string>
+    <string name="single_stream_drm_license_label">URL licenčného servera (voliteľné)</string>
+    <string name="single_stream_drm_error">Zadajte URL licenčného servera alebo pre ClearKey kľúče v tvare KID:KEY.</string>
     <string name="single_stream_recent_title">Nedávne</string>
     <string name="single_stream_recent_remove">Odstrániť %1$s z nedávnych</string>
     <string name="single_stream_play">Prehrať</string>

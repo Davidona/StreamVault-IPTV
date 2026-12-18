@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (προαιρετικό)</string>
     <string name="single_stream_referer_label">Referer (προαιρετικό)</string>
     <string name="single_stream_header_error">Αφαιρέστε τις αλλαγές γραμμής και τους χαρακτήρες ελέγχου από αυτήν την τιμή.</string>
+    <string name="single_stream_drm_label">DRM (προαιρετικό)</string>
+    <string name="single_stream_drm_none">Κανένα</string>
+    <string name="single_stream_drm_keys_label">Κλειδιά (KID:KEY) ή URL άδειας</string>
+    <string name="single_stream_drm_license_label">URL διακομιστή αδειών (προαιρετικό)</string>
+    <string name="single_stream_drm_error">Εισαγάγετε URL διακομιστή αδειών ή, για ClearKey, τα κλειδιά ως KID:KEY.</string>
     <string name="single_stream_recent_title">Πρόσφατα</string>
     <string name="single_stream_recent_remove">Κατάργηση του %1$s από τα πρόσφατα</string>
     <string name="single_stream_play">Αναπαραγωγή</string>

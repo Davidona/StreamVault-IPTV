@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (opsional)</string>
     <string name="single_stream_referer_label">Referer (opsional)</string>
     <string name="single_stream_header_error">Hapus jeda baris dan karakter kontrol dari nilai ini.</string>
+    <string name="single_stream_drm_label">DRM (opsional)</string>
+    <string name="single_stream_drm_none">Tidak ada</string>
+    <string name="single_stream_drm_keys_label">Kunci (KID:KEY) atau URL lisensi</string>
+    <string name="single_stream_drm_license_label">URL server lisensi (opsional)</string>
+    <string name="single_stream_drm_error">Masukkan URL server lisensi, atau untuk ClearKey kuncinya sebagai KID:KEY.</string>
     <string name="single_stream_recent_title">Terbaru</string>
     <string name="single_stream_recent_remove">Hapus %1$s dari terbaru</string>
     <string name="single_stream_play">Putar</string>

@@ -421,6 +421,14 @@
     <string name="single_stream_user_agent_label">User-Agent (optional)</string>
     <string name="single_stream_referer_label">Referer (optional)</string>
     <string name="single_stream_header_error">Remove line breaks and control characters from this value.</string>
+    <string name="single_stream_drm_label">DRM (optional)</string>
+    <string name="single_stream_drm_none">None</string>
+    <string name="single_stream_drm_clearkey" translatable="false">ClearKey</string>
+    <string name="single_stream_drm_widevine" translatable="false">Widevine</string>
+    <string name="single_stream_drm_playready" translatable="false">PlayReady</string>
+    <string name="single_stream_drm_keys_label">Keys (KID:KEY) or license URL</string>
+    <string name="single_stream_drm_license_label">License server URL (optional)</string>
+    <string name="single_stream_drm_error">Enter a license server URL, or for ClearKey the keys as KID:KEY.</string>
     <string name="single_stream_recent_title">Recent</string>
     <string name="single_stream_recent_remove">Remove %1$s from recent</string>
     <string name="single_stream_play">Play</string>

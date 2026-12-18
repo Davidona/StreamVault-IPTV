@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (valgfri)</string>
     <string name="single_stream_referer_label">Referer (valgfri)</string>
     <string name="single_stream_header_error">Fjern linjeskift og kontroltegn fra denne værdi.</string>
+    <string name="single_stream_drm_label">DRM (valgfrit)</string>
+    <string name="single_stream_drm_none">Ingen</string>
+    <string name="single_stream_drm_keys_label">Nøgler (KID:KEY) eller licens-URL</string>
+    <string name="single_stream_drm_license_label">URL til licensserver (valgfrit)</string>
+    <string name="single_stream_drm_error">Angiv en URL til en licensserver, eller for ClearKey nøglerne som KID:KEY.</string>
     <string name="single_stream_recent_title">Seneste</string>
     <string name="single_stream_recent_remove">Fjern %1$s fra seneste</string>
     <string name="single_stream_play">Afspil</string>

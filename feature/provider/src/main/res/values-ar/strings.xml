@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (اختياري)</string>
     <string name="single_stream_referer_label">Referer (اختياري)</string>
     <string name="single_stream_header_error">أزل فواصل الأسطر وأحرف التحكم من هذه القيمة.</string>
+    <string name="single_stream_drm_label">DRM (اختياري)</string>
+    <string name="single_stream_drm_none">بلا</string>
+    <string name="single_stream_drm_keys_label">المفاتيح (KID:KEY) أو رابط الترخيص</string>
+    <string name="single_stream_drm_license_label">رابط خادم الترخيص (اختياري)</string>
+    <string name="single_stream_drm_error">أدخل رابط خادم الترخيص، أو مفاتيح ClearKey بصيغة KID:KEY.</string>
     <string name="single_stream_recent_title">الأخيرة</string>
     <string name="single_stream_recent_remove">إزالة %1$s من الأخيرة</string>
     <string name="single_stream_play">تشغيل</string>

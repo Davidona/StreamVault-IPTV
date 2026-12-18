@@ -2,6 +2,7 @@ package com.streamvault.data.playlist
 
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.data.parser.M3uParser
+import com.streamvault.domain.model.DrmScheme
 import com.streamvault.domain.model.ManagedPlaylistEntry
 import com.streamvault.domain.model.ManagedPlaylistException
 import com.streamvault.domain.model.ManagedPlaylistIssue
@@ -120,5 +121,49 @@ class ManagedPlaylistCodecTest {
     fun `sameStream ignores scheme and host case but not path case`() {
         assertThat(ManagedPlaylistCodec.sameStream("HTTPS://Host.Example/Live", " https://host.example/Live ")).isTrue()
         assertThat(ManagedPlaylistCodec.sameStream("https://host.example/Live", "https://host.example/live")).isFalse()
+    }
+
+    @Test
+    fun `drm round-trips and the real M3U parser reads it as playback metadata`() {
+        val drm = listOf(
+            ManagedPlaylistEntry(
+                name = "Keys",
+                url = "https://cdn.example/a.mpd",
+                drmScheme = DrmScheme.CLEARKEY,
+                drmLicense = "00112233445566778899aabbccddeeff:ffeeddccbbaa99887766554433221100"
+            ),
+            ManagedPlaylistEntry(
+                name = "Server",
+                url = "https://cdn.example/b.mpd",
+                drmScheme = DrmScheme.WIDEVINE,
+                drmLicense = "https://license.example/wv?token=1"
+            ),
+            ManagedPlaylistEntry(name = "Manifest", url = "https://cdn.example/c.mpd", drmScheme = DrmScheme.PLAYREADY),
+            ManagedPlaylistEntry(name = "Plain", url = "https://cdn.example/d.m3u8")
+        )
+        val encoded = ManagedPlaylistCodec.encode(drm)
+
+        assertThat(ManagedPlaylistCodec.parse(encoded)).isEqualTo(drm)
+
+        val metadata = M3uParser().parse(encoded.byteInputStream()).entries.map { it.playbackMetadata }
+        assertThat(metadata[0]?.drmScheme).isEqualTo(DrmScheme.CLEARKEY)
+        assertThat(metadata[0]?.staticClearKeyLicense?.keys).hasSize(1)
+        assertThat(metadata[1]?.drmScheme).isEqualTo(DrmScheme.WIDEVINE)
+        assertThat(metadata[1]?.licenseUrl).isEqualTo("https://license.example/wv?token=1")
+        assertThat(metadata[2]?.drmScheme).isEqualTo(DrmScheme.PLAYREADY)
+        assertThat(metadata[3]?.drmScheme).isNull()
+    }
+
+    @Test
+    fun `an invalid drm license is refused and a license without a scheme is dropped`() {
+        val error = assertThrows(ManagedPlaylistException::class.java) {
+            ManagedPlaylistCodec.sanitize(
+                ManagedPlaylistEntry(name = "a", url = "https://h/x.mpd", drmScheme = DrmScheme.WIDEVINE, drmLicense = "00112233445566778899aabbccddeeff:ffeeddccbbaa99887766554433221100")
+            )
+        }
+        assertThat(error.issue).isEqualTo(ManagedPlaylistIssue.INVALID_INPUT)
+
+        val clean = ManagedPlaylistCodec.sanitize(ManagedPlaylistEntry(name = "a", url = "https://h/x.mpd", drmLicense = "00112233445566778899aabbccddeeff:ffeeddccbbaa99887766554433221100"))
+        assertThat(clean.drmLicense).isEmpty()
     }
 }

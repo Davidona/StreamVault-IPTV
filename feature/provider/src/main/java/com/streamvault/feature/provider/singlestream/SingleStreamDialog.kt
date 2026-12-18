@@ -1,5 +1,10 @@
 package com.streamvault.feature.provider.singlestream
 
+import com.streamvault.domain.model.DrmScheme
+import com.streamvault.core.ui.components.AppFilterChip
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import android.graphics.Bitmap
 import android.widget.Toast
 import com.google.zxing.BarcodeFormat
@@ -287,6 +292,13 @@ private fun ColumnScope.InputPage(
                 keyboardType = KeyboardType.Uri,
                 imeAction = ImeAction.Done,
                 error = headerError.takeIf { !ManagedPlaylists.isValidHeaderValue(state.referer) }
+            )
+            DrmFields(
+                scheme = state.drmScheme,
+                license = state.drmLicense,
+                onSchemeChange = viewModel::onDrmSchemeChange,
+                onLicenseChange = viewModel::onDrmLicenseChange,
+                invalid = state.inputError == SingleStreamInputError.INVALID_DRM
             )
         }
         // A phone is the device that sends the link, so it never shows the code.
@@ -599,6 +611,62 @@ internal fun ErrorMessage(text: String) {
             modifier = Modifier.size(spacing.md + spacing.xxs)
         )
         Text(text = text, style = MaterialTheme.typography.bodyMedium, color = OnBackground)
+    }
+}
+
+/**
+ * DRM under Advanced: a scheme chip row (None first) and, once a scheme is chosen, the license
+ * field. The selected chip shows a check, so selection never relies on color alone.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun DrmFields(
+    scheme: DrmScheme?,
+    license: String,
+    onSchemeChange: (DrmScheme?) -> Unit,
+    onLicenseChange: (String) -> Unit,
+    invalid: Boolean,
+) {
+    val spacing = LocalAppSpacing.current
+    Text(
+        text = stringResource(R.string.single_stream_drm_label),
+        style = MaterialTheme.typography.titleSmall,
+        color = TextSecondary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis
+    )
+    // Wraps for long translations of "None"; the gap is wider than the focus ring's outset.
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+        verticalArrangement = Arrangement.spacedBy(spacing.sm),
+        modifier = Modifier.focusGroup()
+    ) {
+        val options = listOf<Pair<DrmScheme?, Int>>(
+            null to R.string.single_stream_drm_none,
+            DrmScheme.CLEARKEY to R.string.single_stream_drm_clearkey,
+            DrmScheme.WIDEVINE to R.string.single_stream_drm_widevine,
+            DrmScheme.PLAYREADY to R.string.single_stream_drm_playready
+        )
+        options.forEach { (option, label) ->
+            AppFilterChip(
+                label = stringResource(label),
+                selected = scheme == option,
+                onClick = { onSchemeChange(option) }
+            )
+        }
+    }
+    if (scheme != null) {
+        LtrTextField(
+            value = license,
+            onValueChange = onLicenseChange,
+            label = stringResource(
+                if (scheme == DrmScheme.CLEARKEY) R.string.single_stream_drm_keys_label
+                else R.string.single_stream_drm_license_label
+            ),
+            keyboardType = KeyboardType.Uri,
+            imeAction = ImeAction.Done,
+            error = if (invalid) stringResource(R.string.single_stream_drm_error) else null
+        )
     }
 }
 

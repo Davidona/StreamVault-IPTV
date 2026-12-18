@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (opțional)</string>
     <string name="single_stream_referer_label">Referer (opțional)</string>
     <string name="single_stream_header_error">Elimină sfârșiturile de linie și caracterele de control din această valoare.</string>
+    <string name="single_stream_drm_label">DRM (opțional)</string>
+    <string name="single_stream_drm_none">Niciunul</string>
+    <string name="single_stream_drm_keys_label">Chei (KID:KEY) sau URL de licență</string>
+    <string name="single_stream_drm_license_label">URL-ul serverului de licențe (opțional)</string>
+    <string name="single_stream_drm_error">Introdu un URL de server de licențe sau, pentru ClearKey, cheile în forma KID:KEY.</string>
     <string name="single_stream_recent_title">Recente</string>
     <string name="single_stream_recent_remove">Elimină %1$s din recente</string>
     <string name="single_stream_play">Redă</string>

@@ -16,6 +16,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import com.streamvault.domain.model.StreamDrm
 import androidx.core.content.edit
 
 @Singleton
@@ -71,6 +72,8 @@ class SingleStreamHistoryRepositoryImpl internal constructor(
                         .put("name", entry.name)
                         .put("userAgent", entry.userAgent)
                         .put("referer", entry.referer)
+                        .put("drmScheme", entry.drmScheme?.name.orEmpty())
+                        .put("drmLicense", entry.drmLicense)
                 )
             }
         }.toString()
@@ -86,7 +89,11 @@ class SingleStreamHistoryRepositoryImpl internal constructor(
                         name = item.optString("name"),
                         url = it,
                         userAgent = item.optString("userAgent"),
-                        referer = item.optString("referer")
+                        referer = item.optString("referer"),
+                        drmScheme = StreamDrm.schemeFromName(item.optString("drmScheme")),
+                        drmLicense = item.optString("drmLicense").takeIf {
+                            StreamDrm.schemeFromName(item.optString("drmScheme")) != null
+                        }.orEmpty()
                     )
                 }
             }.take(MAX_ENTRIES)

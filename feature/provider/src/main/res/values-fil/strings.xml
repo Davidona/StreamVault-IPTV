@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (opsyonal)</string>
     <string name="single_stream_referer_label">Referer (opsyonal)</string>
     <string name="single_stream_header_error">Alisin ang mga line break at control character sa value na ito.</string>
+    <string name="single_stream_drm_label">DRM (opsyonal)</string>
+    <string name="single_stream_drm_none">Wala</string>
+    <string name="single_stream_drm_keys_label">Mga key (KID:KEY) o URL ng lisensya</string>
+    <string name="single_stream_drm_license_label">URL ng license server (opsyonal)</string>
+    <string name="single_stream_drm_error">Maglagay ng URL ng license server, o para sa ClearKey ang mga key bilang KID:KEY.</string>
     <string name="single_stream_recent_title">Kamakailan</string>
     <string name="single_stream_recent_remove">Alisin ang %1$s sa kamakailan</string>
     <string name="single_stream_play">I-play</string>

@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (необов\'язково)</string>
     <string name="single_stream_referer_label">Referer (необов\'язково)</string>
     <string name="single_stream_header_error">Видаліть із цього значення розриви рядків і керувальні символи.</string>
+    <string name="single_stream_drm_label">DRM (необов’язково)</string>
+    <string name="single_stream_drm_none">Немає</string>
+    <string name="single_stream_drm_keys_label">Ключі (KID:KEY) або URL ліцензії</string>
+    <string name="single_stream_drm_license_label">URL сервера ліцензій (необов’язково)</string>
+    <string name="single_stream_drm_error">Введіть URL сервера ліцензій або для ClearKey ключі у форматі KID:KEY.</string>
     <string name="single_stream_recent_title">Нещодавні</string>
     <string name="single_stream_recent_remove">Видалити «%1$s» із нещодавніх</string>
     <string name="single_stream_play">Відтворити</string>

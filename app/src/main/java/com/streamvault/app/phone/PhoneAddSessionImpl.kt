@@ -463,12 +463,24 @@ abstract class PhoneAddSessionModule {
  * TV dialog: a supported scheme and header values without line breaks.
  */
 internal fun phoneStreamEntry(fields: Map<String, String>): ManagedPlaylistEntry? {
-    val url = fields["url"]?.trim().orEmpty()
-    val userAgent = fields["user_agent"]?.trim().orEmpty()
-    val referer = fields["referer"]?.trim().orEmpty()
+    // A link pasted as `URL|User-Agent=...&drmScheme=...` is split, as in the TV dialog.
+    val pasted = com.streamvault.domain.model.PastedStreamLink.parse(fields["url"].orEmpty())
+    val url = pasted?.url ?: fields["url"]?.trim().orEmpty()
+    val userAgent = (pasted?.userAgent ?: fields["user_agent"])?.trim().orEmpty()
+    val referer = (pasted?.referer ?: fields["referer"])?.trim().orEmpty()
     val name = fields["name"]?.trim().orEmpty()
+    val drmScheme = pasted?.drmScheme
+    val drmLicense = if (drmScheme == null) "" else pasted.drmLicense?.trim().orEmpty()
     if (!ManagedPlaylists.isSupportedStreamUrl(url)) return null
     if (!ManagedPlaylists.isValidHeaderValue(userAgent) || !ManagedPlaylists.isValidHeaderValue(referer)) return null
     if ('\n' in name || '\r' in name) return null
-    return ManagedPlaylistEntry(name = name, url = url, userAgent = userAgent, referer = referer)
+    if (drmScheme != null && !com.streamvault.domain.model.StreamDrm.isValidLicense(drmScheme, drmLicense)) return null
+    return ManagedPlaylistEntry(
+        name = name,
+        url = url,
+        userAgent = userAgent,
+        referer = referer,
+        drmScheme = drmScheme,
+        drmLicense = drmLicense
+    )
 }

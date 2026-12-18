@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (اختیاری)</string>
     <string name="single_stream_referer_label">Referer (اختیاری)</string>
     <string name="single_stream_header_error">شکست خط و نویسه‌های کنترلی را از این مقدار حذف کنید.</string>
+    <string name="single_stream_drm_label">DRM (اختیاری)</string>
+    <string name="single_stream_drm_none">هیچ</string>
+    <string name="single_stream_drm_keys_label">کلیدها (KID:KEY) یا نشانی مجوز</string>
+    <string name="single_stream_drm_license_label">نشانی سرور مجوز (اختیاری)</string>
+    <string name="single_stream_drm_error">نشانی سرور مجوز را وارد کنید، یا برای ClearKey کلیدها را به‌صورت KID:KEY.</string>
     <string name="single_stream_recent_title">اخیر</string>
     <string name="single_stream_recent_remove">حذف %1$s از اخیر</string>
     <string name="single_stream_play">پخش</string>

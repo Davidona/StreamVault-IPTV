@@ -300,6 +300,8 @@ class PlayerViewModel @Inject constructor(
         private set
     /** Headers the user typed for a single-stream session, replayed by Retry and re-entry. */
     internal var currentRequestHeaders: Map<String, String> = emptyMap()
+    /** DRM the user gave for the current single stream; replaces whatever the URL resolution found. */
+    internal var currentSingleStreamDrm: com.streamvault.domain.model.StreamDrmSettings? = null
         private set
     /** True for a pasted-URL, play-only session: no provider, channel row, guide or history behind it. */
     internal val isSingleStreamFlow = MutableStateFlow(false)
@@ -1837,6 +1839,7 @@ class PlayerViewModel @Inject constructor(
         stremioMediaRequestHeaders: Map<String, String> = emptyMap(),
         isSingleStream: Boolean = false,
         requestHeaders: Map<String, String> = emptyMap(),
+        singleStreamDrm: com.streamvault.domain.model.StreamDrmSettings? = null,
         stremioInlineSubtitles: List<StremioSubtitlePlaybackSource> = emptyList()
     ) {
         _resumePrompt.value = ResumePromptState()
@@ -1875,6 +1878,7 @@ class PlayerViewModel @Inject constructor(
         currentStremioInlineSubtitles = stremioInlineSubtitles
         currentStremioMediaRequestHeaders = stremioMediaRequestHeaders
         currentRequestHeaders = requestHeaders
+        currentSingleStreamDrm = singleStreamDrm.takeIf { isSingleStream }
         isSingleStreamFlow.value = isSingleStream
         singleStreamLabelFlow.value = if (isSingleStream) singleStreamHostLabel(streamUrl) else null
         // Another item starts: the previous one's Now/Next must not show while the guide loads.
@@ -2013,6 +2017,9 @@ class PlayerViewModel @Inject constructor(
                             requestHeadersOrigin = validated.origin
                         )
                     } ?: resolved
+                }?.let { resolved ->
+                    // The dialog checked the license, so a null here only means no DRM was given.
+                    currentSingleStreamDrm?.toDrmInfo()?.let { drm -> resolved.copy(drmInfo = drm) } ?: resolved
                 }
                 if (streamInfo == null) {
                     if (!isActivePlaybackSession(requestVersion, streamUrl)) return@launch

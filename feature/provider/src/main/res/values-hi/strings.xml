@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (वैकल्पिक)</string>
     <string name="single_stream_referer_label">Referer (वैकल्पिक)</string>
     <string name="single_stream_header_error">इस मान से लाइन ब्रेक और कंट्रोल कैरेक्टर हटाएँ।</string>
+    <string name="single_stream_drm_label">DRM (वैकल्पिक)</string>
+    <string name="single_stream_drm_none">कोई नहीं</string>
+    <string name="single_stream_drm_keys_label">कुंजियाँ (KID:KEY) या लाइसेंस URL</string>
+    <string name="single_stream_drm_license_label">लाइसेंस सर्वर URL (वैकल्पिक)</string>
+    <string name="single_stream_drm_error">लाइसेंस सर्वर URL डालें, या ClearKey के लिए कुंजियाँ KID:KEY के रूप में।</string>
     <string name="single_stream_recent_title">हाल के</string>
     <string name="single_stream_recent_remove">हाल के से %1$s हटाएँ</string>
     <string name="single_stream_play">चलाएँ</string>

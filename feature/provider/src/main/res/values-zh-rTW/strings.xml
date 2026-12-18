@@ -420,6 +420,11 @@
     <string name="single_stream_user_agent_label">User-Agent（選填）</string>
     <string name="single_stream_referer_label">Referer（選填）</string>
     <string name="single_stream_header_error">請從此值中移除換行字元和控制字元。</string>
+    <string name="single_stream_drm_label">DRM（選填）</string>
+    <string name="single_stream_drm_none">無</string>
+    <string name="single_stream_drm_keys_label">金鑰（KID:KEY）或授權網址</string>
+    <string name="single_stream_drm_license_label">授權伺服器網址（選填）</string>
+    <string name="single_stream_drm_error">請輸入授權伺服器網址；ClearKey 也可輸入 KID:KEY 格式的金鑰。</string>
     <string name="single_stream_recent_title">最近</string>
     <string name="single_stream_recent_remove">從最近中移除%1$s</string>
     <string name="single_stream_play">播放</string>

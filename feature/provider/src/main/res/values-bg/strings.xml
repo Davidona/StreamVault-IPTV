@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (по избор)</string>
     <string name="single_stream_referer_label">Referer (по избор)</string>
     <string name="single_stream_header_error">Премахнете новите редове и контролните знаци от тази стойност.</string>
+    <string name="single_stream_drm_label">DRM (по избор)</string>
+    <string name="single_stream_drm_none">Няма</string>
+    <string name="single_stream_drm_keys_label">Ключове (KID:KEY) или URL на лиценз</string>
+    <string name="single_stream_drm_license_label">URL на лицензен сървър (по избор)</string>
+    <string name="single_stream_drm_error">Въведете URL на лицензен сървър или за ClearKey ключовете във вид KID:KEY.</string>
     <string name="single_stream_recent_title">Скорошни</string>
     <string name="single_stream_recent_remove">Премахване на %1$s от скорошните</string>
     <string name="single_stream_play">Пускане</string>

@@ -3,11 +3,14 @@ package com.streamvault.feature.provider.singlestream
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.streamvault.core.navigation.PlayerNavigationRequest
+import com.streamvault.domain.model.DrmScheme
 import com.streamvault.domain.model.ManagedPlaylist
 import com.streamvault.domain.model.ManagedPlaylistEntry
 import com.streamvault.domain.model.ManagedPlaylistException
 import com.streamvault.domain.model.ManagedPlaylistIssue
 import com.streamvault.domain.model.ManagedPlaylists
+import com.streamvault.domain.model.PastedStreamLink
+import com.streamvault.domain.model.StreamDrm
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.StreamLinkKind
 import com.streamvault.domain.phone.PhoneAddKind
@@ -40,7 +43,7 @@ enum class SingleStreamStep {
     NAME
 }
 
-enum class SingleStreamInputError { INVALID_URL, INVALID_HEADER }
+enum class SingleStreamInputError { INVALID_URL, INVALID_HEADER, INVALID_DRM }
 
 enum class SingleStreamSaveError { NAME_REQUIRED, DUPLICATE, FAILED }
 
@@ -52,6 +55,10 @@ data class SingleStreamUiState(
     val url: String = "",
     val userAgent: String = "",
     val referer: String = "",
+    /** DRM scheme under Advanced; null means none. */
+    val drmScheme: DrmScheme? = null,
+    /** License server URL, or for ClearKey the `KID:KEY` pairs. Blank: the manifest names the server. */
+    val drmLicense: String = "",
     val showAdvanced: Boolean = false,
     val inputError: SingleStreamInputError? = null,
     val recent: List<ManagedPlaylistEntry> = emptyList(),
@@ -124,16 +131,19 @@ class SingleStreamViewModel @Inject constructor(
         if (started) return
         started = true
         this.defaultPlaylistName = defaultPlaylistName.trim()
+        val entry = initial?.let(::withPastedOptions)
         _state.update {
             it.copy(
-                url = initial?.url.orEmpty(),
-                userAgent = initial?.userAgent.orEmpty(),
-                referer = initial?.referer.orEmpty(),
-                showAdvanced = initial != null && (initial.userAgent.isNotBlank() || initial.referer.isNotBlank()),
-                streamName = initial?.name.orEmpty(),
+                url = entry?.url.orEmpty(),
+                userAgent = entry?.userAgent.orEmpty(),
+                referer = entry?.referer.orEmpty(),
+                drmScheme = entry?.drmScheme,
+                drmLicense = entry?.drmLicense.orEmpty(),
+                showAdvanced = entry != null && entry.hasAdvancedOptions(),
+                streamName = entry?.name.orEmpty(),
                 newPlaylistName = defaultPlaylistName,
                 addOnly = addOnly,
-                urlFilledCount = if (initial?.url.isNullOrBlank()) 0 else 1
+                urlFilledCount = if (entry?.url.isNullOrBlank()) 0 else 1
             )
         }
         if (addOnly) onAddToPlaylist()
@@ -141,7 +151,25 @@ class SingleStreamViewModel @Inject constructor(
 
     fun onUrlChange(value: String) {
         cancelProbe()
-        _state.update { it.copy(url = value, inputError = null) }
+        // A link pasted as `URL|User-Agent=...&drmScheme=...` is split into its fields. Only a
+        // paste (several characters at once): while typing, `|` options are split on Play instead.
+        val pasted = PastedStreamLink.parse(value)
+            ?.takeIf { value.length - _state.value.url.length > 1 }
+        if (pasted == null) {
+            _state.update { it.copy(url = value, inputError = null) }
+            return
+        }
+        _state.update { it.withPasted(pasted).copy(inputError = null) }
+    }
+
+    fun onDrmSchemeChange(scheme: DrmScheme?) {
+        cancelProbe()
+        _state.update { it.copy(drmScheme = scheme, inputError = null) }
+    }
+
+    fun onDrmLicenseChange(value: String) {
+        cancelProbe()
+        _state.update { it.copy(drmLicense = value, inputError = null) }
     }
 
     fun onUserAgentChange(value: String) {
@@ -158,14 +186,18 @@ class SingleStreamViewModel @Inject constructor(
     fun onStreamNameChange(value: String) = _state.update { it.copy(streamName = value, saveError = null) }
     fun onNewPlaylistNameChange(value: String) = _state.update { it.copy(newPlaylistName = value, saveError = null) }
 
-    fun onRecentSelected(entry: ManagedPlaylistEntry) {
+    fun onRecentSelected(selected: ManagedPlaylistEntry) {
         cancelProbe()
+        // A link from the phone can carry `|` options too.
+        val entry = withPastedOptions(selected)
         _state.update {
             it.copy(
                 url = entry.url,
                 userAgent = entry.userAgent,
                 referer = entry.referer,
-                showAdvanced = it.showAdvanced || entry.userAgent.isNotBlank() || entry.referer.isNotBlank(),
+                drmScheme = entry.drmScheme,
+                drmLicense = entry.drmLicense,
+                showAdvanced = it.showAdvanced || entry.hasAdvancedOptions(),
                 streamName = entry.name,
                 inputError = null,
                 urlFilledCount = it.urlFilledCount + 1
@@ -328,23 +360,36 @@ class SingleStreamViewModel @Inject constructor(
     }
 
     private fun validatedEntry(): ManagedPlaylistEntry? {
+        // A typed `URL|options` link is split here, so the fields show what will be used.
+        PastedStreamLink.parse(_state.value.url)?.let { pasted -> _state.update { it.withPasted(pasted) } }
         val state = _state.value
         val url = state.url.trim()
         val error = when {
             !ManagedPlaylists.isSupportedStreamUrl(url) -> SingleStreamInputError.INVALID_URL
             !ManagedPlaylists.isValidHeaderValue(state.userAgent) ||
                 !ManagedPlaylists.isValidHeaderValue(state.referer) -> SingleStreamInputError.INVALID_HEADER
+            state.drmScheme != null && !StreamDrm.isValidLicense(state.drmScheme, state.drmLicense) ->
+                SingleStreamInputError.INVALID_DRM
             else -> null
         }
         if (error != null) {
-            _state.update { it.copy(inputError = error, step = SingleStreamStep.INPUT) }
+            // Advanced opens so the field at fault is on screen.
+            _state.update {
+                it.copy(
+                    inputError = error,
+                    step = SingleStreamStep.INPUT,
+                    showAdvanced = it.showAdvanced || error != SingleStreamInputError.INVALID_URL
+                )
+            }
             return null
         }
         return ManagedPlaylistEntry(
             name = state.streamName.trim(),
             url = url,
             userAgent = state.userAgent.trim(),
-            referer = state.referer.trim()
+            referer = state.referer.trim(),
+            drmScheme = state.drmScheme,
+            drmLicense = if (state.drmScheme == null) "" else state.drmLicense.trim()
         )
     }
 
@@ -398,5 +443,33 @@ internal fun ManagedPlaylistEntry.toPlayerRequest(): PlayerNavigationRequest = P
     requestHeaders = buildMap {
         if (userAgent.isNotBlank()) put("User-Agent", userAgent)
         if (referer.isNotBlank()) put("Referer", referer)
-    }
+    },
+    drmScheme = drmScheme?.name,
+    drmLicense = drmLicense.takeIf { drmScheme != null }
+)
+
+private fun ManagedPlaylistEntry.hasAdvancedOptions(): Boolean =
+    userAgent.isNotBlank() || referer.isNotBlank() || drmScheme != null
+
+/** [entry] with any `URL|name=value` options in its URL moved into its fields. */
+private fun withPastedOptions(entry: ManagedPlaylistEntry): ManagedPlaylistEntry {
+    val pasted = PastedStreamLink.parse(entry.url) ?: return entry
+    return entry.copy(
+        url = pasted.url,
+        userAgent = pasted.userAgent ?: entry.userAgent,
+        referer = pasted.referer ?: entry.referer,
+        drmScheme = pasted.drmScheme ?: entry.drmScheme,
+        drmLicense = pasted.drmLicense ?: entry.drmLicense
+    )
+}
+
+/** Fills the fields a pasted link names; fields it does not name keep what the user typed. */
+private fun SingleStreamUiState.withPasted(pasted: PastedStreamLink): SingleStreamUiState = copy(
+    url = pasted.url,
+    userAgent = pasted.userAgent ?: userAgent,
+    referer = pasted.referer ?: referer,
+    drmScheme = pasted.drmScheme ?: drmScheme,
+    drmLicense = pasted.drmLicense ?: drmLicense,
+    showAdvanced = showAdvanced || pasted.hasOptions,
+    urlFilledCount = urlFilledCount + 1
 )

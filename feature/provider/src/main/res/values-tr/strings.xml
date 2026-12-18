@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (isteğe bağlı)</string>
     <string name="single_stream_referer_label">Referer (isteğe bağlı)</string>
     <string name="single_stream_header_error">Bu değerden satır sonlarını ve denetim karakterlerini kaldırın.</string>
+    <string name="single_stream_drm_label">DRM (isteğe bağlı)</string>
+    <string name="single_stream_drm_none">Yok</string>
+    <string name="single_stream_drm_keys_label">Anahtarlar (KID:KEY) veya lisans URL’si</string>
+    <string name="single_stream_drm_license_label">Lisans sunucusu URL’si (isteğe bağlı)</string>
+    <string name="single_stream_drm_error">Bir lisans sunucusu URL’si girin ya da ClearKey için anahtarları KID:KEY biçiminde girin.</string>
     <string name="single_stream_recent_title">Son kullanılanlar</string>
     <string name="single_stream_recent_remove">%1$s öğesini son kullanılanlardan kaldır</string>
     <string name="single_stream_play">Oynat</string>

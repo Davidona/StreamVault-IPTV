@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (valfritt)</string>
     <string name="single_stream_referer_label">Referer (valfritt)</string>
     <string name="single_stream_header_error">Ta bort radbrytningar och styrtecken från det här värdet.</string>
+    <string name="single_stream_drm_label">DRM (valfritt)</string>
+    <string name="single_stream_drm_none">Ingen</string>
+    <string name="single_stream_drm_keys_label">Nycklar (KID:KEY) eller licens-URL</string>
+    <string name="single_stream_drm_license_label">URL till licensserver (valfritt)</string>
+    <string name="single_stream_drm_error">Ange en URL till en licensserver, eller för ClearKey nycklarna som KID:KEY.</string>
     <string name="single_stream_recent_title">Senaste</string>
     <string name="single_stream_recent_remove">Ta bort %1$s från senaste</string>
     <string name="single_stream_play">Spela upp</string>

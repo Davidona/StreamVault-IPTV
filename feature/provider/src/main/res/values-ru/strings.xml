@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (необязательно)</string>
     <string name="single_stream_referer_label">Referer (необязательно)</string>
     <string name="single_stream_header_error">Удалите из этого значения переводы строк и управляющие символы.</string>
+    <string name="single_stream_drm_label">DRM (необязательно)</string>
+    <string name="single_stream_drm_none">Нет</string>
+    <string name="single_stream_drm_keys_label">Ключи (KID:KEY) или URL лицензии</string>
+    <string name="single_stream_drm_license_label">URL сервера лицензий (необязательно)</string>
+    <string name="single_stream_drm_error">Укажите URL сервера лицензий или для ClearKey ключи в виде KID:KEY.</string>
     <string name="single_stream_recent_title">Недавние</string>
     <string name="single_stream_recent_remove">Удалить «%1$s» из недавних</string>
     <string name="single_stream_play">Воспроизвести</string>

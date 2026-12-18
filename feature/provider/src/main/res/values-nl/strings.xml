@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (optioneel)</string>
     <string name="single_stream_referer_label">Referer (optioneel)</string>
     <string name="single_stream_header_error">Verwijder regeleinden en besturingstekens uit deze waarde.</string>
+    <string name="single_stream_drm_label">DRM (optioneel)</string>
+    <string name="single_stream_drm_none">Geen</string>
+    <string name="single_stream_drm_keys_label">Sleutels (KID:KEY) of licentie-URL</string>
+    <string name="single_stream_drm_license_label">URL van licentieserver (optioneel)</string>
+    <string name="single_stream_drm_error">Voer een URL van een licentieserver in, of voor ClearKey de sleutels als KID:KEY.</string>
     <string name="single_stream_recent_title">Recent</string>
     <string name="single_stream_recent_remove">%1$s verwijderen uit recent</string>
     <string name="single_stream_play">Afspelen</string>

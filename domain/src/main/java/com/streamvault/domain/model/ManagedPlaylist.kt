@@ -6,13 +6,24 @@ package com.streamvault.domain.model
  * [userAgent] and [referer] are optional per-stream HTTP headers. They are stored in the
  * playlist file as `#EXTVLCOPT` lines, which the M3U importer already reads into the channel's
  * playback metadata.
+ *
+ * [drmScheme] and [drmLicense] are optional DRM (see [StreamDrm] for the license forms). They are
+ * stored as `#KODIPROP:inputstream.adaptive.license_type` / `license_key` lines, which the M3U
+ * importer also reads.
  */
 data class ManagedPlaylistEntry(
     val name: String,
     val url: String,
     val userAgent: String = "",
-    val referer: String = ""
-)
+    val referer: String = "",
+    val drmScheme: DrmScheme? = null,
+    val drmLicense: String = ""
+) {
+    /** Never prints the license: ClearKey licenses are the keys themselves. */
+    override fun toString(): String =
+        "ManagedPlaylistEntry(name=$name, url=$url, userAgent=$userAgent, referer=$referer, " +
+            "drmScheme=$drmScheme, drmLicense=${if (drmLicense.isEmpty()) "" else "<redacted>"})"
+}
 
 /** A hand-made playlist: an M3U provider whose playlist file the app owns and rewrites. */
 data class ManagedPlaylist(

@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent(선택사항)</string>
     <string name="single_stream_referer_label">Referer(선택사항)</string>
     <string name="single_stream_header_error">이 값에서 줄바꿈과 제어 문자를 제거하세요.</string>
+    <string name="single_stream_drm_label">DRM(선택 사항)</string>
+    <string name="single_stream_drm_none">없음</string>
+    <string name="single_stream_drm_keys_label">키(KID:KEY) 또는 라이선스 URL</string>
+    <string name="single_stream_drm_license_label">라이선스 서버 URL(선택 사항)</string>
+    <string name="single_stream_drm_error">라이선스 서버 URL을 입력하거나 ClearKey의 경우 키를 KID:KEY 형식으로 입력하세요.</string>
     <string name="single_stream_recent_title">최근</string>
     <string name="single_stream_recent_remove">최근 항목에서 %1$s 삭제</string>
     <string name="single_stream_play">재생</string>

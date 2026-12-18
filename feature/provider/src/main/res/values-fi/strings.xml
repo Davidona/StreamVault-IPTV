@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (valinnainen)</string>
     <string name="single_stream_referer_label">Referer (valinnainen)</string>
     <string name="single_stream_header_error">Poista tästä arvosta rivinvaihdot ja ohjausmerkit.</string>
+    <string name="single_stream_drm_label">DRM (valinnainen)</string>
+    <string name="single_stream_drm_none">Ei mitään</string>
+    <string name="single_stream_drm_keys_label">Avaimet (KID:KEY) tai lisenssin URL</string>
+    <string name="single_stream_drm_license_label">Lisenssipalvelimen URL (valinnainen)</string>
+    <string name="single_stream_drm_error">Anna lisenssipalvelimen URL tai ClearKeylle avaimet muodossa KID:KEY.</string>
     <string name="single_stream_recent_title">Viimeisimmät</string>
     <string name="single_stream_recent_remove">Poista %1$s viimeisimmistä</string>
     <string name="single_stream_play">Toista</string>

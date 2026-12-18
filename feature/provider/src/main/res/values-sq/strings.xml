@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (opsionale)</string>
     <string name="single_stream_referer_label">Referer (opsionale)</string>
     <string name="single_stream_header_error">Hiq ndërprerjet e rreshtit dhe karakteret e kontrollit nga kjo vlerë.</string>
+    <string name="single_stream_drm_label">DRM (opsionale)</string>
+    <string name="single_stream_drm_none">Asnjë</string>
+    <string name="single_stream_drm_keys_label">Çelësat (KID:KEY) ose URL e licencës</string>
+    <string name="single_stream_drm_license_label">URL e serverit të licencave (opsionale)</string>
+    <string name="single_stream_drm_error">Fut URL-në e një serveri licencash ose, për ClearKey, çelësat si KID:KEY.</string>
     <string name="single_stream_recent_title">Së fundmi</string>
     <string name="single_stream_recent_remove">Hiq %1$s nga të fundmet</string>
     <string name="single_stream_play">Luaj</string>

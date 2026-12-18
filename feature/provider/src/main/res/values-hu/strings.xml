@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (nem kötelező)</string>
     <string name="single_stream_referer_label">Referer (nem kötelező)</string>
     <string name="single_stream_header_error">Távolítsd el a sortöréseket és a vezérlőkaraktereket ebből az értékből.</string>
+    <string name="single_stream_drm_label">DRM (nem kötelező)</string>
+    <string name="single_stream_drm_none">Nincs</string>
+    <string name="single_stream_drm_keys_label">Kulcsok (KID:KEY) vagy licenc URL</string>
+    <string name="single_stream_drm_license_label">Licenckiszolgáló URL-je (nem kötelező)</string>
+    <string name="single_stream_drm_error">Adja meg a licenckiszolgáló URL-jét, vagy ClearKey esetén a kulcsokat KID:KEY formában.</string>
     <string name="single_stream_recent_title">Legutóbbiak</string>
     <string name="single_stream_recent_remove">%1$s eltávolítása a legutóbbiak közül</string>
     <string name="single_stream_play">Lejátszás</string>

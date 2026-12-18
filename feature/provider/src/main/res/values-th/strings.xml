@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (ไม่บังคับ)</string>
     <string name="single_stream_referer_label">Referer (ไม่บังคับ)</string>
     <string name="single_stream_header_error">ลบการขึ้นบรรทัดใหม่และอักขระควบคุมออกจากค่านี้</string>
+    <string name="single_stream_drm_label">DRM (ไม่บังคับ)</string>
+    <string name="single_stream_drm_none">ไม่มี</string>
+    <string name="single_stream_drm_keys_label">คีย์ (KID:KEY) หรือ URL ใบอนุญาต</string>
+    <string name="single_stream_drm_license_label">URL ของเซิร์ฟเวอร์ใบอนุญาต (ไม่บังคับ)</string>
+    <string name="single_stream_drm_error">ป้อน URL ของเซิร์ฟเวอร์ใบอนุญาต หรือสำหรับ ClearKey ให้ป้อนคีย์ในรูปแบบ KID:KEY</string>
     <string name="single_stream_recent_title">ล่าสุด</string>
     <string name="single_stream_recent_remove">นำ %1$s ออกจากรายการล่าสุด</string>
     <string name="single_stream_play">เล่น</string>

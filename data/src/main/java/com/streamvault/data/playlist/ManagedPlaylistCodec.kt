@@ -3,6 +3,7 @@ package com.streamvault.data.playlist
 import com.streamvault.domain.model.ManagedPlaylistEntry
 import com.streamvault.domain.model.ManagedPlaylistIssue
 import com.streamvault.domain.model.ManagedPlaylists
+import com.streamvault.domain.model.StreamDrm
 
 /**
  * Reads and writes the M3U file behind a managed playlist.
@@ -13,6 +14,8 @@ import com.streamvault.domain.model.ManagedPlaylists
  * #EXTINF:-1 tvg-name="Name",Name
  * #EXTVLCOPT:http-user-agent=...
  * #EXTVLCOPT:http-referrer=...
+ * #KODIPROP:inputstream.adaptive.license_type=org.w3.clearkey
+ * #KODIPROP:inputstream.adaptive.license_key=KID:KEY
  * https://host/stream.m3u8
  * ```
  * The importer reads the same file through the normal M3U parser, so anything written here must
@@ -25,6 +28,8 @@ object ManagedPlaylistCodec {
     private const val USER_AGENT_OPT = "#EXTVLCOPT:http-user-agent="
     private const val REFERER_OPT = "#EXTVLCOPT:http-referrer="
     private const val REFERER_OPT_ALT = "#EXTVLCOPT:http-referer="
+    private const val LICENSE_TYPE_PROP = "#KODIPROP:inputstream.adaptive.license_type="
+    private const val LICENSE_KEY_PROP = "#KODIPROP:inputstream.adaptive.license_key="
 
     fun encode(entries: List<ManagedPlaylistEntry>): String = buildString {
         append(HEADER).append('\n')
@@ -35,6 +40,11 @@ object ManagedPlaylistCodec {
                 .append(entry.name).append('\n')
             if (entry.userAgent.isNotEmpty()) append(USER_AGENT_OPT).append(entry.userAgent).append('\n')
             if (entry.referer.isNotEmpty()) append(REFERER_OPT).append(entry.referer).append('\n')
+            entry.drmScheme?.let { scheme ->
+                append(LICENSE_TYPE_PROP).append(StreamDrm.kodiKeySystem(scheme)).append('\n')
+                // A blank key leaves the license server to the manifest.
+                if (entry.drmLicense.isNotEmpty()) append(LICENSE_KEY_PROP).append(entry.drmLicense).append('\n')
+            }
             append(entry.url).append('\n')
         }
     }
@@ -44,6 +54,8 @@ object ManagedPlaylistCodec {
         var name: String? = null
         var userAgent = ""
         var referer = ""
+        var drmScheme: com.streamvault.domain.model.DrmScheme? = null
+        var drmLicense = ""
         content.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.forEach { line ->
             when {
                 line.startsWith(HEADER, ignoreCase = true) -> Unit
@@ -51,7 +63,13 @@ object ManagedPlaylistCodec {
                     name = extinfTitle(line)
                     userAgent = ""
                     referer = ""
+                    drmScheme = null
+                    drmLicense = ""
                 }
+                line.startsWith(LICENSE_TYPE_PROP, ignoreCase = true) ->
+                    drmScheme = StreamDrm.schemeFromName(line.substring(LICENSE_TYPE_PROP.length))
+                line.startsWith(LICENSE_KEY_PROP, ignoreCase = true) ->
+                    drmLicense = line.substring(LICENSE_KEY_PROP.length).trim()
                 line.startsWith(USER_AGENT_OPT, ignoreCase = true) ->
                     userAgent = line.substring(USER_AGENT_OPT.length).trim()
                 line.startsWith(REFERER_OPT, ignoreCase = true) ->
@@ -64,11 +82,15 @@ object ManagedPlaylistCodec {
                         name = name?.takeIf { it.isNotBlank() } ?: defaultName(line),
                         url = line,
                         userAgent = userAgent,
-                        referer = referer
+                        referer = referer,
+                        drmScheme = drmScheme,
+                        drmLicense = if (drmScheme == null) "" else drmLicense
                     )
                     name = null
                     userAgent = ""
                     referer = ""
+                    drmScheme = null
+                    drmLicense = ""
                 }
             }
         }
@@ -86,13 +108,23 @@ object ManagedPlaylistCodec {
         val userAgent = entry.userAgent.trim()
         val referer = entry.referer.trim()
         val name = entry.name.trim().ifEmpty { defaultName(url) }
+        val drmScheme = entry.drmScheme
+        val drmLicense = if (drmScheme == null) "" else entry.drmLicense.trim()
         if (listOf(url, name).any(::containsLineBreak) ||
             !ManagedPlaylists.isValidHeaderValue(userAgent) || !ManagedPlaylists.isValidHeaderValue(referer)
         ) {
             throw invalid("Line breaks are not allowed")
         }
         if (!isSupportedStreamUrl(url)) throw invalid("Unsupported stream URL")
-        return ManagedPlaylistEntry(name = name, url = url, userAgent = userAgent, referer = referer)
+        if (drmScheme != null && !StreamDrm.isValidLicense(drmScheme, drmLicense)) throw invalid("Invalid DRM license")
+        return ManagedPlaylistEntry(
+            name = name,
+            url = url,
+            userAgent = userAgent,
+            referer = referer,
+            drmScheme = drmScheme,
+            drmLicense = drmLicense
+        )
     }
 
     fun isSupportedStreamUrl(url: String): Boolean = ManagedPlaylists.isSupportedStreamUrl(url)

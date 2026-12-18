@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (pilihan)</string>
     <string name="single_stream_referer_label">Referer (pilihan)</string>
     <string name="single_stream_header_error">Alih keluar pemisah baris dan aksara kawalan daripada nilai ini.</string>
+    <string name="single_stream_drm_label">DRM (pilihan)</string>
+    <string name="single_stream_drm_none">Tiada</string>
+    <string name="single_stream_drm_keys_label">Kunci (KID:KEY) atau URL lesen</string>
+    <string name="single_stream_drm_license_label">URL pelayan lesen (pilihan)</string>
+    <string name="single_stream_drm_error">Masukkan URL pelayan lesen, atau untuk ClearKey kuncinya sebagai KID:KEY.</string>
     <string name="single_stream_recent_title">Terkini</string>
     <string name="single_stream_recent_remove">Alih keluar %1$s daripada terkini</string>
     <string name="single_stream_play">Main</string>

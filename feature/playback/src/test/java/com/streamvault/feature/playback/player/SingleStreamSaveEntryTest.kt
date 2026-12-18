@@ -41,4 +41,16 @@ class SingleStreamSaveEntryTest {
         assertThat(entry.userAgent).isEmpty()
         assertThat(entry.referer).isEmpty()
     }
+
+    @Test
+    fun `carries the stream's drm`() {
+        val entry = buildSingleStreamSaveEntry(
+            "https://example.com/live.mpd",
+            "Ch",
+            emptyMap(),
+            com.streamvault.domain.model.StreamDrmSettings(com.streamvault.domain.model.DrmScheme.CLEARKEY, " 00112233445566778899aabbccddeeff:ffeeddccbbaa99887766554433221100 ")
+        )
+        assertThat(entry.drmScheme).isEqualTo(com.streamvault.domain.model.DrmScheme.CLEARKEY)
+        assertThat(entry.drmLicense).isEqualTo("00112233445566778899aabbccddeeff:ffeeddccbbaa99887766554433221100")
+    }
 }

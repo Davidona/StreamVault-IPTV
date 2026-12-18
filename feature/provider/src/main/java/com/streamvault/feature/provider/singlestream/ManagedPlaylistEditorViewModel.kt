@@ -2,11 +2,14 @@ package com.streamvault.feature.provider.singlestream
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.streamvault.domain.model.DrmScheme
 import com.streamvault.domain.model.ManagedPlaylistEntry
 import com.streamvault.domain.model.ManagedPlaylistException
 import com.streamvault.domain.model.ManagedPlaylistIssue
 import com.streamvault.domain.model.ManagedPlaylists
+import com.streamvault.domain.model.PastedStreamLink
 import com.streamvault.domain.model.Result
+import com.streamvault.domain.model.StreamDrm
 import com.streamvault.domain.repository.ManagedPlaylistRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -26,9 +29,12 @@ data class ManagedPlaylistEntryDraft(
     val url: String = "",
     val userAgent: String = "",
     val referer: String = "",
+    val drmScheme: DrmScheme? = null,
+    val drmLicense: String = "",
     val showAdvanced: Boolean = false,
     val urlInvalid: Boolean = false,
-    val headerInvalid: Boolean = false
+    val headerInvalid: Boolean = false,
+    val drmInvalid: Boolean = false
 )
 
 data class ManagedPlaylistEditorUiState(
@@ -106,33 +112,59 @@ class ManagedPlaylistEditorViewModel @Inject constructor(
                 url = entry.url,
                 userAgent = entry.userAgent,
                 referer = entry.referer,
-                showAdvanced = entry.userAgent.isNotBlank() || entry.referer.isNotBlank()
+                drmScheme = entry.drmScheme,
+                drmLicense = entry.drmLicense,
+                showAdvanced = entry.userAgent.isNotBlank() || entry.referer.isNotBlank() || entry.drmScheme != null
             ),
             error = null
         )
     }
 
     fun onDraftChange(transform: (ManagedPlaylistEntryDraft) -> ManagedPlaylistEntryDraft) = _state.update { state ->
-        state.copy(draft = state.draft?.let(transform)?.copy(urlInvalid = false, headerInvalid = false), error = null)
+        val before = state.draft
+        val changed = before?.let(transform)?.let { draft ->
+            // A link pasted as `URL|User-Agent=...&drmScheme=...` is split into its fields.
+            val pasted = PastedStreamLink.parse(draft.url)
+                ?.takeIf { draft.url.length - before.url.length > 1 }
+            if (pasted == null) draft else draft.withPasted(pasted)
+        }
+        state.copy(
+            draft = changed?.copy(urlInvalid = false, headerInvalid = false, drmInvalid = false),
+            error = null
+        )
     }
 
     fun onDraftDismiss() = _state.update { it.copy(draft = null, error = null) }
 
     fun onDraftSave() {
         val state = _state.value
-        val draft = state.draft ?: return
+        val draft = state.draft?.let { draft ->
+            PastedStreamLink.parse(draft.url)?.let(draft::withPasted) ?: draft
+        } ?: return
         val urlInvalid = !ManagedPlaylists.isSupportedStreamUrl(draft.url)
         val headerInvalid = !ManagedPlaylists.isValidHeaderValue(draft.userAgent) ||
             !ManagedPlaylists.isValidHeaderValue(draft.referer)
-        if (urlInvalid || headerInvalid) {
-            _state.update { it.copy(draft = draft.copy(urlInvalid = urlInvalid, headerInvalid = headerInvalid)) }
+        val drmInvalid = draft.drmScheme != null && !StreamDrm.isValidLicense(draft.drmScheme, draft.drmLicense)
+        if (urlInvalid || headerInvalid || drmInvalid) {
+            _state.update {
+                it.copy(
+                    draft = draft.copy(
+                        urlInvalid = urlInvalid,
+                        headerInvalid = headerInvalid,
+                        drmInvalid = drmInvalid,
+                        showAdvanced = draft.showAdvanced || headerInvalid || drmInvalid
+                    )
+                )
+            }
             return
         }
         val entry = ManagedPlaylistEntry(
             name = draft.name.trim(),
             url = draft.url.trim(),
             userAgent = draft.userAgent.trim(),
-            referer = draft.referer.trim()
+            referer = draft.referer.trim(),
+            drmScheme = draft.drmScheme,
+            drmLicense = if (draft.drmScheme == null) "" else draft.drmLicense.trim()
         )
         run(call = {
             if (draft.index == null) repository.addEntry(state.providerId, entry)
@@ -188,3 +220,13 @@ class ManagedPlaylistEditorViewModel @Inject constructor(
         ManagedPlaylistIssue.STORAGE_FAILED, null -> ManagedPlaylistEditorError.FAILED
     }
 }
+
+/** Fills the fields a pasted link names; fields it does not name keep what the user typed. */
+private fun ManagedPlaylistEntryDraft.withPasted(pasted: PastedStreamLink): ManagedPlaylistEntryDraft = copy(
+    url = pasted.url,
+    userAgent = pasted.userAgent ?: userAgent,
+    referer = pasted.referer ?: referer,
+    drmScheme = pasted.drmScheme ?: drmScheme,
+    drmLicense = pasted.drmLicense ?: drmLicense,
+    showAdvanced = showAdvanced || pasted.hasOptions
+)

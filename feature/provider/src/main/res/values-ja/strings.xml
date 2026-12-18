@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent（任意）</string>
     <string name="single_stream_referer_label">Referer（任意）</string>
     <string name="single_stream_header_error">この値から改行と制御文字を削除してください。</string>
+    <string name="single_stream_drm_label">DRM（任意）</string>
+    <string name="single_stream_drm_none">なし</string>
+    <string name="single_stream_drm_keys_label">キー（KID:KEY）またはライセンス URL</string>
+    <string name="single_stream_drm_license_label">ライセンスサーバーの URL（任意）</string>
+    <string name="single_stream_drm_error">ライセンスサーバーの URL を入力するか、ClearKey の場合はキーを KID:KEY の形式で入力してください。</string>
     <string name="single_stream_recent_title">最近</string>
     <string name="single_stream_recent_remove">最近から%1$sを削除</string>
     <string name="single_stream_play">再生</string>

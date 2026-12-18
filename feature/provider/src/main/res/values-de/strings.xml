@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (optional)</string>
     <string name="single_stream_referer_label">Referer (optional)</string>
     <string name="single_stream_header_error">Entferne Zeilenumbrüche und Steuerzeichen aus diesem Wert.</string>
+    <string name="single_stream_drm_label">DRM (optional)</string>
+    <string name="single_stream_drm_none">Keins</string>
+    <string name="single_stream_drm_keys_label">Schlüssel (KID:KEY) oder Lizenz-URL</string>
+    <string name="single_stream_drm_license_label">URL des Lizenzservers (optional)</string>
+    <string name="single_stream_drm_error">Gib eine Lizenzserver-URL ein, oder für ClearKey die Schlüssel als KID:KEY.</string>
     <string name="single_stream_recent_title">Zuletzt</string>
     <string name="single_stream_recent_remove">%1$s aus „Zuletzt“ entfernen</string>
     <string name="single_stream_play">Abspielen</string>

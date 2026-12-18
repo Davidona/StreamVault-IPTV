@@ -421,6 +421,11 @@
     <string name="single_stream_user_agent_label">User-Agent (опционо)</string>
     <string name="single_stream_referer_label">Referer (опционо)</string>
     <string name="single_stream_header_error">Уклоните прекиде редова и контролне знакове из ове вредности.</string>
+    <string name="single_stream_drm_label">DRM (опционо)</string>
+    <string name="single_stream_drm_none">Ништа</string>
+    <string name="single_stream_drm_keys_label">Кључеви (KID:KEY) или URL лиценце</string>
+    <string name="single_stream_drm_license_label">URL сервера за лиценце (опционо)</string>
+    <string name="single_stream_drm_error">Унесите URL сервера за лиценце или, за ClearKey, кључеве у облику KID:KEY.</string>
     <string name="single_stream_recent_title">Недавно</string>
     <string name="single_stream_recent_remove">Уклони %1$s из недавних</string>
     <string name="single_stream_play">Пусти</string>
