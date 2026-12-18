@@ -3,6 +3,7 @@ package com.streamvault.domain.usecase
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.PlaybackHistory
+import com.streamvault.domain.model.PlaybackWatchedStatus
 import com.streamvault.domain.repository.PlaybackHistoryRepository
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
@@ -32,6 +33,65 @@ class GetContinueWatchingTest {
         assertThat(result).hasSize(2)
         assertThat(result.first().contentId).isEqualTo(21L)
         assertThat(result.last().contentId).isEqualTo(11L)
+    }
+
+    @Test
+    fun a_finished_latest_episode_takes_the_series_off_the_shelf_instead_of_an_older_unfinished_one() = runTest {
+        // #411: episodes 5 and 6 were watched to the end; episode 3 was left half-way long before.
+        val useCase = GetContinueWatching(
+            playbackHistoryRepository = FakePlaybackHistoryRepository(
+                history = listOf(
+                    history(contentId = 6L, type = ContentType.SERIES_EPISODE, seriesId = 7L, lastWatchedAt = 500L, resumePositionMs = 120_000L),
+                    history(contentId = 5L, type = ContentType.SERIES_EPISODE, seriesId = 7L, lastWatchedAt = 400L, resumePositionMs = 120_000L),
+                    history(contentId = 11L, type = ContentType.MOVIE, lastWatchedAt = 300L, resumePositionMs = 10_000L),
+                    history(contentId = 3L, type = ContentType.SERIES_EPISODE, seriesId = 7L, lastWatchedAt = 100L, resumePositionMs = 60_000L)
+                )
+            )
+        )
+
+        val result = useCase(providerId = 1L, limit = 5).collectOnce()
+
+        assertThat(result.map { it.contentId }).containsExactly(11L)
+    }
+
+    @Test
+    fun an_episode_marked_watched_short_of_the_threshold_still_counts_as_finished() = runTest {
+        val useCase = GetContinueWatching(
+            playbackHistoryRepository = FakePlaybackHistoryRepository(
+                history = listOf(
+                    history(
+                        contentId = 6L, type = ContentType.SERIES_EPISODE, seriesId = 7L, lastWatchedAt = 500L,
+                        resumePositionMs = 100_000L, status = PlaybackWatchedStatus.COMPLETED_MANUAL
+                    ),
+                    history(contentId = 5L, type = ContentType.SERIES_EPISODE, seriesId = 7L, lastWatchedAt = 400L, resumePositionMs = 30_000L),
+                    history(
+                        contentId = 12L, type = ContentType.MOVIE, lastWatchedAt = 300L,
+                        resumePositionMs = 60_000L, status = PlaybackWatchedStatus.COMPLETED_MANUAL
+                    )
+                )
+            )
+        )
+
+        val result = useCase(providerId = 1L, limit = 5).collectOnce()
+
+        assertThat(result).isEmpty()
+    }
+
+    @Test
+    fun the_series_card_follows_the_latest_episode_even_when_an_older_one_is_further_along() = runTest {
+        val useCase = GetContinueWatching(
+            playbackHistoryRepository = FakePlaybackHistoryRepository(
+                history = listOf(
+                    history(contentId = 7L, type = ContentType.SERIES_EPISODE, seriesId = 7L, lastWatchedAt = 500L, resumePositionMs = 20_000L),
+                    history(contentId = 6L, type = ContentType.SERIES_EPISODE, seriesId = 7L, lastWatchedAt = 400L, resumePositionMs = 120_000L),
+                    history(contentId = 5L, type = ContentType.SERIES_EPISODE, seriesId = 7L, lastWatchedAt = 300L, resumePositionMs = 90_000L)
+                )
+            )
+        )
+
+        val result = useCase(providerId = 1L, limit = 5).collectOnce()
+
+        assertThat(result.map { it.contentId }).containsExactly(7L)
     }
 
     @Test
@@ -184,7 +244,8 @@ class GetContinueWatchingTest {
         providerId: Long = 1L,
         seriesId: Long? = null,
         lastWatchedAt: Long,
-        resumePositionMs: Long
+        resumePositionMs: Long,
+        status: PlaybackWatchedStatus = PlaybackWatchedStatus.IN_PROGRESS
     ) = PlaybackHistory(
         contentId = contentId,
         contentType = type,
@@ -194,7 +255,8 @@ class GetContinueWatchingTest {
         resumePositionMs = resumePositionMs,
         totalDurationMs = 120_000L,
         lastWatchedAt = lastWatchedAt,
-        seriesId = seriesId
+        seriesId = seriesId,
+        watchedStatus = status
     )
 
     private class FakePlaybackHistoryRepository(

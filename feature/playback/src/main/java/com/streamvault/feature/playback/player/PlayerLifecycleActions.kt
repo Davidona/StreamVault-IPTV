@@ -98,14 +98,20 @@ internal fun PlayerViewModel.playIfForeground() {
 internal fun PlayerViewModel.queueContentSwitchProgressFlush(): Job? {
     if (currentContentType == ContentType.LIVE) return null
     if (!isEngineMediaForCurrentContent(readySideEffectsRequestVersion, prepareRequestVersion)) return null
+    // Autoplay marks the episode watched right before switching; don't save it back as in progress.
+    val coveredByCompletion = isSwitchSaveCoveredByCompletion(
+        completion = persistedCompletion,
+        requestVersion = prepareRequestVersion,
+        positionMs = playerEngine.currentPosition.value
+    )
     val stremioHistory = buildStremioPlaybackHistorySnapshot(
         positionMs = playerEngine.currentPosition.value,
         durationMs = playerEngine.duration.value
-    )
+    ).takeUnless { coveredByCompletion }
     val history = buildPlaybackHistorySnapshot(
         positionMs = playerEngine.currentPosition.value,
         durationMs = playerEngine.duration.value
-    ).takeIf { currentStremioPlaybackReference == null }
+    ).takeIf { currentStremioPlaybackReference == null && !coveredByCompletion }
     return viewModelScope.launch {
         if (stremioHistory != null) {
             logRepositoryFailure(

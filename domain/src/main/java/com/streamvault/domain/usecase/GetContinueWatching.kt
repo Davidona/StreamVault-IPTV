@@ -2,6 +2,7 @@ package com.streamvault.domain.usecase
 
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.PlaybackHistory
+import com.streamvault.domain.model.PlaybackWatchedStatus
 import com.streamvault.domain.repository.PlaybackHistoryRepository
 import com.streamvault.domain.util.isPlaybackComplete
 import com.streamvault.domain.util.shouldRethrowDomainFlowFailure
@@ -93,22 +94,27 @@ class GetContinueWatching @Inject constructor(
         }
 
     /**
-     * The repository already drops LIVE and clearly finished rows in SQL, so one bounded live query
-     * is enough; the window only needs headroom for scope filtering and series de-duplication.
+     * The repository already drops LIVE rows and clearly finished movies in SQL, so one bounded live
+     * query is enough; the window only needs headroom for scope filtering and series de-duplication.
      */
     private fun candidateWindow(limit: Int): Int =
         (limit.coerceAtLeast(1).toLong() * CANDIDATE_WINDOW_FACTOR)
             .coerceIn(MIN_CANDIDATE_WINDOW.toLong(), MAX_CANDIDATE_WINDOW.toLong()).toInt()
 
+    /**
+     * Rows arrive newest first. A series is represented by its most recently watched episode, picked
+     * before finished rows are dropped: when that episode is finished the series leaves the shelf
+     * instead of falling back to an older episode left unfinished (#411).
+     */
     private fun List<PlaybackHistory>.toContinueWatching(
         limit: Int,
         scope: ContinueWatchingScope,
         requireResumePosition: Boolean
     ): List<PlaybackHistory> = asSequence()
         .filter { entry -> scope.matches(entry.contentType) }
+        .distinctBy(::continueWatchingKey)
         .filterNot { entry -> entry.isPlaybackFinished() }
         .filter { entry -> !requireResumePosition || entry.isResumeEligible() }
-        .distinctBy(::continueWatchingKey)
         .take(limit)
         .toList()
 
@@ -143,12 +149,14 @@ class GetContinueWatching @Inject constructor(
 }
 
 /**
- * True when a movie or episode row is past the completion threshold, so the shelf drops it. Series and live rows
- * never count as finished. Shared with [RemoveContinueWatchingItem] so both agree on what is still on the shelf.
+ * True when a movie or episode row is marked watched or is past the completion threshold, so the shelf drops it.
+ * Series and live rows never count as finished. Shared with [RemoveContinueWatchingItem] so both agree on what is
+ * still on the shelf.
  */
 internal fun PlaybackHistory.isPlaybackFinished(): Boolean = when (contentType) {
     ContentType.MOVIE,
-    ContentType.SERIES_EPISODE -> isPlaybackComplete(resumePositionMs, totalDurationMs)
+    ContentType.SERIES_EPISODE -> watchedStatus != PlaybackWatchedStatus.IN_PROGRESS ||
+        isPlaybackComplete(resumePositionMs, totalDurationMs)
     ContentType.SERIES,
     ContentType.LIVE,
     ContentType.VOD -> false

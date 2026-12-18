@@ -4244,9 +4244,11 @@ interface PlaybackHistoryDao {
     @Query("SELECT * FROM playback_history WHERE provider_id IN (:providerIds) AND ${UserContentBindingSql.HISTORY_RESOLVABLE} ORDER BY last_watched_at DESC LIMIT :limit")
     fun getRecentlyWatchedByProviders(providerIds: Set<Long>, limit: Int = 100): Flow<List<PlaybackHistoryLiteEntity>>
 
-    // Continue-watching prefilter: no LIVE rows and nothing clearly finished (>= 96%, slightly looser
-    // than the 95% completion rule so the exact check stays in the use case).
-    @Query("SELECT * FROM playback_history WHERE provider_id IN (:providerIds) AND content_type != 'LIVE' AND NOT (content_type IN ('MOVIE', 'SERIES_EPISODE') AND resume_position_ms > 0 AND total_duration_ms > 0 AND resume_position_ms * 100 >= total_duration_ms * 96) AND ${UserContentBindingSql.HISTORY_RESOLVABLE} ORDER BY last_watched_at DESC, content_id DESC, content_type DESC, provider_id DESC LIMIT :limit")
+    // Continue-watching prefilter: no LIVE rows and no clearly finished movie (>= 96%, slightly looser
+    // than the 95% completion rule so the exact check stays in the use case). Finished episodes stay:
+    // the use case needs a series' latest episode, finished or not, so an older unfinished one can't
+    // take the series' card.
+    @Query("SELECT * FROM playback_history WHERE provider_id IN (:providerIds) AND content_type != 'LIVE' AND NOT (content_type = 'MOVIE' AND resume_position_ms > 0 AND total_duration_ms > 0 AND resume_position_ms * 100 >= total_duration_ms * 96) AND ${UserContentBindingSql.HISTORY_RESOLVABLE} ORDER BY last_watched_at DESC, content_id DESC, content_type DESC, provider_id DESC LIMIT :limit")
     fun getContinueWatchingCandidates(providerIds: Set<Long>, limit: Int): Flow<List<PlaybackHistoryLiteEntity>>
 
     @Query("SELECT * FROM playback_history WHERE provider_id = :providerId ORDER BY last_watched_at DESC")

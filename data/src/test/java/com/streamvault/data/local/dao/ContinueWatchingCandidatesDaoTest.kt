@@ -4,6 +4,7 @@ import androidx.room.Room
 import com.streamvault.data.local.StreamVaultDatabase
 import com.streamvault.data.local.entity.PlaybackHistoryEntity
 import com.streamvault.data.local.entity.ProviderEntity
+import com.streamvault.data.local.entity.SeriesEntity
 import com.streamvault.data.mapper.toEntity
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.Movie
@@ -38,7 +39,7 @@ class ContinueWatchingCandidatesDaoTest {
         )
 
     @Test
-    fun candidatesExcludeLiveAndFinishedAndKeepOrderingAndProviderScope() = runBlocking {
+    fun candidatesExcludeLiveAndFinishedMoviesAndKeepOrderingAndProviderScope() = runBlocking {
         listOf(1L, 2L, 3L).forEach {
             database.providerDao().insert(
                 ProviderEntity(id = it, name = "p$it", type = ProviderType.M3U, serverUrl = "https://example.org/$it")
@@ -65,5 +66,24 @@ class ContinueWatchingCandidatesDaoTest {
         assertEquals(listOf(1L, 3L, 4L), one.map { it.contentId })
 
         assertEquals(listOf(1L, 3L), dao.getContinueWatchingCandidates(setOf(1L), 2).first().map { it.contentId })
+    }
+
+    @Test
+    fun finishedEpisodesStayCandidatesSoTheirSeriesCardCanFollowThem() = runBlocking {
+        database.providerDao().insert(
+            ProviderEntity(id = 1L, name = "p1", type = ProviderType.M3U, serverUrl = "https://example.org/1")
+        )
+        val seriesId = database.seriesDao().insert(SeriesEntity(seriesId = 70L, name = "s", providerId = 1L))
+        val dao = database.playbackHistoryDao()
+        dao.insertOrUpdate(
+            row(6, ContentType.SERIES_EPISODE, at = 900, resume = 100_000, total = 100_000).copy(seriesId = seriesId)
+        )
+        dao.insertOrUpdate(
+            row(3, ContentType.SERIES_EPISODE, at = 800, resume = 40_000, total = 100_000).copy(seriesId = seriesId)
+        )
+
+        val candidates = dao.getContinueWatchingCandidates(setOf(1L), 100).first()
+
+        assertEquals(listOf(6L, 3L), candidates.map { it.contentId })
     }
 }

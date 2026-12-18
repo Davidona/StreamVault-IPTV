@@ -48,6 +48,24 @@ internal fun hasWatchedEnoughForAutoPlay(watchedMs: Long): Boolean = watchedMs >
 
 internal data class DeferredAutoPlay(val episode: Episode, val requestVersion: Long)
 
+/** A watched mark saved for the item of [requestVersion] while it was at [positionMs]. */
+internal data class PersistedCompletion(val requestVersion: Long, val positionMs: Long)
+
+/**
+ * Whether the progress save made when switching items would undo the watched mark just saved: the item is
+ * the one that was marked and playback has not gone back before the point where it was marked. A credits
+ * countdown marks an episode while it is short of the completion threshold, so saving that position again
+ * would bring the episode back as in progress (#411). After a seek back the user is re-watching, so the save
+ * goes ahead.
+ */
+internal fun isSwitchSaveCoveredByCompletion(
+    completion: PersistedCompletion?,
+    requestVersion: Long,
+    positionMs: Long
+): Boolean = completion != null &&
+    completion.requestVersion == requestVersion &&
+    positionMs >= completion.positionMs
+
 /**
  * Duration to record when an item ends. VOD served without a duration (progressive TS, chunked
  * HTTP) reports <= 0 / C.TIME_UNSET; the end position is then the best available length.
@@ -62,6 +80,7 @@ internal fun resolveCompletionDurationMs(durationMs: Long, positionMs: Long): Lo
 internal suspend fun PlayerViewModel.persistPlaybackCompletion() {
     // Live channels never end and must not get watched state or a resume point.
     if (currentContentType == ContentType.LIVE) return
+    val requestVersion = prepareRequestVersion
     val position = playerEngine.currentPosition.value
     val durationMs = resolveCompletionDurationMs(playerEngine.duration.value, position) ?: return
     if (currentStremioPlaybackReference != null) {
@@ -70,10 +89,12 @@ internal suspend fun PlayerViewModel.persistPlaybackCompletion() {
             durationMs = durationMs,
             watched = true
         ) ?: return
+        val result = playbackHistoryCoordinator.saveStremioPlaybackHistory(history)
         logRepositoryFailure(
             operation = "Mark Stremio playback watched",
-            result = playbackHistoryCoordinator.saveStremioPlaybackHistory(history)
+            result = result
         )
+        if (result.isSuccess) persistedCompletion = PersistedCompletion(requestVersion, position)
         return
     }
     val completedHistory = buildPlaybackHistorySnapshot(
@@ -86,6 +107,7 @@ internal suspend fun PlayerViewModel.persistPlaybackCompletion() {
         result = result
     )
     if (result.isSuccess) {
+        persistedCompletion = PersistedCompletion(requestVersion, position)
         playbackHistoryCoordinator.refreshPlaybackSurfaces()
     }
 }
