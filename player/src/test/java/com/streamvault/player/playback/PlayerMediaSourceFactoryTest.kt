@@ -164,12 +164,12 @@ class PlayerMediaSourceFactoryTest {
         val dataSourceProvider = dataSourceProvider()
         val streamInfo = liveHls()
 
-        for (mode in listOf(PlaybackBufferMode.MEDIUM, PlaybackBufferMode.LARGE)) {
+        for ((mode, targetMs) in listOf(PlaybackBufferMode.MEDIUM to 15_000L, PlaybackBufferMode.LARGE to 30_000L)) {
             val item = PlayerMediaSourceFactory(dataSourceProvider) { mode }
                 .mediaItemFor(streamInfo, ResolvedStreamType.HLS)
 
             assertThat(PlayerMediaSourceFactory(dataSourceProvider) { mode }
-                .liveTargetOffsetMsFor(streamInfo, ResolvedStreamType.HLS)).isEqualTo(10_000L)
+                .liveTargetOffsetMsFor(streamInfo, ResolvedStreamType.HLS)).isEqualTo(targetMs)
             assertThat(item.liveConfiguration?.targetOffsetMs).isEqualTo(C.TIME_UNSET)
             assertThat(item.liveConfiguration?.minPlaybackSpeed).isEqualTo(C.RATE_UNSET)
             assertThat(item.liveConfiguration?.maxPlaybackSpeed).isEqualTo(C.RATE_UNSET)
@@ -213,7 +213,7 @@ class PlayerMediaSourceFactoryTest {
     }
 
     @Test
-    fun `manual live hls target separates media ids while medium and large share identity`() {
+    fun `manual live hls targets separate media ids per mode`() {
         val dataSourceProvider = dataSourceProvider()
         val streamInfo = liveHls()
         val defaultId = PlayerMediaSourceFactory(dataSourceProvider)
@@ -227,7 +227,8 @@ class PlayerMediaSourceFactoryTest {
             .mediaIdFor(vod, ResolvedStreamType.HLS)
 
         assertThat(mediumId).isNotEqualTo(defaultId)
-        assertThat(largeId).isEqualTo(mediumId)
+        assertThat(largeId).isNotEqualTo(defaultId)
+        assertThat(largeId).isNotEqualTo(mediumId)
         assertThat(mediumVodId)
             .isEqualTo(PlayerMediaSourceFactory(dataSourceProvider).mediaIdFor(vod, ResolvedStreamType.HLS))
     }
@@ -251,7 +252,7 @@ class PlayerMediaSourceFactoryTest {
         assertThat(mediumCompatibilityId).isEqualTo(legacyId)
         assertThat(factory.compatibilityMediaIdFor(streamInfo)).isEqualTo(legacyId)
         assertThat(mediumSourceId).isNotEqualTo(autoSourceId)
-        assertThat(largeSourceId).isEqualTo(mediumSourceId)
+        assertThat(largeSourceId).isNotEqualTo(mediumSourceId)
         assertThat(largeSourceId).isNotEqualTo(legacyId)
     }
 
@@ -276,7 +277,7 @@ class PlayerMediaSourceFactoryTest {
         assertThat(drmConfiguration?.licenseRequestHeaders).isEqualTo(drm.headers)
         assertThat(item.liveConfiguration?.targetOffsetMs).isEqualTo(C.TIME_UNSET)
         assertThat(PlayerMediaSourceFactory(dataSourceProvider) { PlaybackBufferMode.MEDIUM }
-            .liveTargetOffsetMsFor(streamInfo, ResolvedStreamType.HLS)).isEqualTo(10_000L)
+            .liveTargetOffsetMsFor(streamInfo, ResolvedStreamType.HLS)).isEqualTo(15_000L)
     }
 
     private fun dataSourceProvider() = PlayerDataSourceFactoryProvider(

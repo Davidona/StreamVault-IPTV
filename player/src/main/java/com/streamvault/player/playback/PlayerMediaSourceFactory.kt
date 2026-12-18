@@ -223,11 +223,18 @@ class PlayerMediaSourceFactory(
         streamInfo: StreamInfo,
         resolvedStreamType: ResolvedStreamType = StreamTypeResolver.resolve(streamInfo),
         bufferMode: PlaybackBufferMode = bufferModeProvider()
-    ): Long? = if (
-        streamInfo.playbackContentKind == PlaybackContentKind.LIVE &&
-        resolvedStreamType == ResolvedStreamType.HLS &&
-        bufferMode in setOf(PlaybackBufferMode.MEDIUM, PlaybackBufferMode.LARGE)
-    ) STABILITY_LIVE_TARGET_MS else null
+    ): Long? {
+        if (streamInfo.playbackContentKind != PlaybackContentKind.LIVE ||
+            resolvedStreamType != ResolvedStreamType.HLS
+        ) return null
+        // On live HLS the buffer can only hold what is already published, so the distance
+        // behind the live edge is the buffer. The parser clamps it to the playlist window.
+        return when (bufferMode) {
+            PlaybackBufferMode.MEDIUM -> MEDIUM_LIVE_TARGET_MS
+            PlaybackBufferMode.LARGE -> LARGE_LIVE_TARGET_MS
+            else -> null
+        }
+    }
 
     internal fun mediaItemFor(
         streamInfo: StreamInfo,
@@ -293,7 +300,8 @@ class PlayerMediaSourceFactory(
 
     companion object {
         private const val TAG = "PlayerMediaSourceFactory"
-        private const val STABILITY_LIVE_TARGET_MS = 10_000L
+        private const val MEDIUM_LIVE_TARGET_MS = 15_000L
+        private const val LARGE_LIVE_TARGET_MS = 30_000L
     }
 }
 
