@@ -333,7 +333,7 @@ When a device is missing a provider that another device on the same Google accou
 
 | Need | Today |
 |---|---|
-| Adding a provider from a full config | `ProviderRepository.setupProvider(ProviderSetupRequest.Configured(name, configuration))` (`domain/.../repository/ProviderRepository.kt:19-26`, `:105`). This is the validated path the add-provider screen uses: login check, save, first sync. |
+| Adding a provider from a full config | `ProviderRepository.setupProvider(ProviderSetupRequest.Configured(name, configuration))` (`domain/.../repository/ProviderRepository.kt:19-26`, `:106`). This is the validated path the add-provider screen uses: login check, save, first sync. |
 | Provider list | `ProviderRepository.getProviders(): Flow<List<Provider>>` (`:76`). |
 | Credentials | `getAllProviderCredentials()` and `updateProviderPassword(serverUrl, username, password)` (`:84-103`) already serve the Drive backup; decryption stays inside `:data`. |
 | Restore applies logins after import | `SettingsDriveBackupActions.kt:399-406`. |
