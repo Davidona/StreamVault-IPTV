@@ -1,0 +1,54 @@
+package com.streamvault.domain.sync.progress
+
+import com.streamvault.domain.model.PlaybackHistory
+import com.streamvault.domain.model.PlaybackWatchedStatus
+
+/**
+ * How progress from another device is merged into this device's history. Pure, so every rule is unit-tested.
+ *
+ * - The most recent viewing wins; the watch count is the larger of the two.
+ * - On equal times, completed beats in progress, then the larger position.
+ * - A title that this device played in the last [ACTIVE_PLAYBACK_WINDOW_MS] is left alone: it is probably playing
+ *   here right now, and the player's own saves (every 30 s and on exit) stay the newest record.
+ * - A removal deletes the local row only if the row was not watched after the removal.
+ */
+object WatchProgressMergePolicy {
+    const val ACTIVE_PLAYBACK_WINDOW_MS: Long = 90_000L
+
+    /** The row to write, or null to keep [local] as it is. */
+    fun merge(local: PlaybackHistory?, remote: PlaybackHistory, nowMs: Long): PlaybackHistory? {
+        if (remote.contentType !in SYNCABLE_PROGRESS_TYPES) return null
+        if (local == null) return remote
+        if (isActiveHere(local, nowMs)) return null
+        val remoteWins = when {
+            remote.lastWatchedAt != local.lastWatchedAt -> remote.lastWatchedAt > local.lastWatchedAt
+            remote.isCompleted() != local.isCompleted() -> remote.isCompleted()
+            else -> remote.resumePositionMs > local.resumePositionMs
+        }
+        if (!remoteWins) {
+            // Keep local progress, but never lose a higher watch count from the other device.
+            return if (remote.watchCount > local.watchCount) local.copy(watchCount = remote.watchCount) else null
+        }
+        val merged = local.copy(
+            resumePositionMs = remote.resumePositionMs,
+            totalDurationMs = if (remote.totalDurationMs > 0) remote.totalDurationMs else local.totalDurationMs,
+            lastWatchedAt = remote.lastWatchedAt,
+            watchedStatus = remote.watchedStatus,
+            watchCount = maxOf(local.watchCount, remote.watchCount),
+            posterUrl = local.posterUrl ?: remote.posterUrl,
+        )
+        return merged.takeIf { it != local }
+    }
+
+    /** True when the removal should delete [local]. */
+    fun shouldRemove(local: PlaybackHistory?, removedAt: Long, nowMs: Long): Boolean =
+        local != null &&
+            local.contentType in SYNCABLE_PROGRESS_TYPES &&
+            local.lastWatchedAt < removedAt &&
+            !isActiveHere(local, nowMs)
+
+    private fun isActiveHere(local: PlaybackHistory, nowMs: Long): Boolean =
+        nowMs - local.lastWatchedAt in 0 until ACTIVE_PLAYBACK_WINDOW_MS
+
+    private fun PlaybackHistory.isCompleted(): Boolean = watchedStatus != PlaybackWatchedStatus.IN_PROGRESS
+}

@@ -1,0 +1,60 @@
+package com.streamvault.domain.sync.progress
+
+import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.PlaybackHistory
+import com.streamvault.domain.model.PlaybackWatchedStatus
+
+/** Content types whose progress is shared between devices. Live TV is never shared. */
+val SYNCABLE_PROGRESS_TYPES: Set<ContentType> = setOf(ContentType.MOVIE, ContentType.SERIES_EPISODE)
+
+/**
+ * One title's progress as another device published it. Ids are provider ids, never local Room ids:
+ * [providerKey] is the hashed provider identity (same value on every device that has the provider),
+ * [remoteContentId] and [remoteSeriesId] are the provider's own ids.
+ */
+data class SyncedProgressEntry(
+    val providerKey: String,
+    val contentType: ContentType,
+    val remoteContentId: String,
+    val remoteSeriesId: String? = null,
+    val seasonNumber: Int? = null,
+    val episodeNumber: Int? = null,
+    val resumePositionMs: Long,
+    val totalDurationMs: Long,
+    val watchedStatus: PlaybackWatchedStatus,
+    val watchCount: Int,
+    val lastWatchedAt: Long,
+    val title: String,
+    val posterUrl: String? = null,
+)
+
+/** A title removed from history on a device; other devices remove it too unless watched since. */
+data class SyncedProgressRemoval(
+    val providerKey: String,
+    val contentType: ContentType,
+    val remoteContentId: String,
+    val remoteSeriesId: String? = null,
+    val removedAt: Long,
+)
+
+/** A local record that a history row was removed, kept so the removal can be passed on. */
+data class PlaybackHistoryRemoval(
+    val providerId: Long,
+    val contentType: ContentType,
+    val remoteContentId: String,
+    val remoteSeriesId: String? = null,
+    val removedAt: Long,
+)
+
+/** Remote progress already resolved to this device's local ids, ready for the repository to merge. */
+sealed interface RemoteProgressChange {
+    /** [candidate] carries local ids and the local stream URL; progress fields come from the remote entry. */
+    data class Upsert(val candidate: PlaybackHistory) : RemoteProgressChange
+
+    data class Remove(
+        val providerId: Long,
+        val contentType: ContentType,
+        val contentId: Long,
+        val removedAt: Long,
+    ) : RemoteProgressChange
+}
