@@ -36,10 +36,6 @@
     <string name="live_empty_hint_recent">Spustite prehrávanie na niekoľkých kanáloch a zobrazia sa tu.</string>
     <string name="home_saved_subtitle">Obľúbené a vlastné živé skupiny</string>
     <string name="home_saved_empty_hint">Pridajte kanál do obľúbených alebo do vlastnej živej skupiny, aby sa tu pripol.</string>
-    <string name="home_delete_group_title">Odstrániť skupinu?</string>
-    <string name="home_delete_group_body">Naozaj chcete odstrániť \'%1$s\'? Týmto sa odstránia všetky kanály z tejto skupiny.</string>
-    <string name="home_delete_group_confirm">Odstrániť</string>
-    <string name="home_delete_group_cancel">Zrušiť</string>
 
 
     <string name="dashboard_customize_home">Prispôsobiť domovskú obrazovku</string>
@@ -48,40 +44,21 @@
 
 
 
-    <string name="category_options_rename">Premenovať skupinu</string>
-    <string name="category_options_cancel">Zrušiť</string>
-    <string name="m3u_move_to_movies">Presunúť do filmov</string>
-    <string name="m3u_move_to_series">Presunúť do seriálov</string>
-    <string name="m3u_series_name">Názov seriálu</string>
-    <string name="m3u_episode_number">Číslo epizódy</string>
-    <string name="m3u_season_number">Číslo série</string>
-    <string name="m3u_classify">Klasifikovať</string>
     <string name="m3u_classification_saved">Klasifikácia M3U uložená</string>
-    <string name="m3u_category_rule_subtitle">Vyberte predvolenú možnosť pre túto skupinu M3U. Jednotlivé kanály sa dajú stále prepísať.</string>
-    <string name="m3u_keep_live">Ponechať ako živú TV</string>
 
-    <string name="add_group_name_hint">Názov skupiny</string>
-    <string name="add_group_cancel">Zrušiť</string>
-    <string name="add_group_rename">Premenovať</string>
     <string name="add_group_reorder_title">Zmeniť poradie</string>
     <string name="add_group_move_up">Posunúť nahor</string>
     <string name="add_group_move_down">Posunúť nadol</string>
 
     <!-- M4 hide individual channels -->
-    <string name="hidden_channels_dialog_title">Skryté kanály</string>
-    <string name="hidden_channels_dialog_subtitle">Vyberte tie, ktoré chcete obnoviť.</string>
-    <string name="hidden_channels_dialog_unhide_all">Zobraziť všetky</string>
-    <string name="hidden_channels_dialog_close">Zavrieť</string>
 
     <string name="card_live_badge">LIVE</string>
     <string name="card_locked">Zamknuté</string>
 
 
-    <string name="playlist_no_provider">Žiadny poskytovateľ</string>
     <string name="live_source_label">ZDROJ</string>
     <string name="live_source_filter_label">Filter playlistu</string>
     <string name="live_source_filter_all">Všetky zdroje</string>
-    <string name="live_source_unavailable_short">Nedostupné</string>
     <string name="live_source_empty_short">Prázdne</string>
 
 
@@ -116,7 +93,6 @@
 
     <string name="library_saved_title">Uložené</string>
     <string name="library_saved_subtitle">Obľúbené a vlastné skupiny</string>
-    <string name="library_saved_manage_hint">Podržte uloženú skupinu pre možnosti</string>
     <string name="library_lens_title">Objektív knižnice</string>
     <string name="library_filter_results">Zobrazuje sa %1$d z %2$d položiek</string>
     <string name="library_loaded_results">Načítané %1$d z %2$d položiek</string>
@@ -254,7 +230,6 @@
 
 
     <string name="label_provider">POSKYTOVATEĽ</string>
-    <string name="label_selected">Vybraté</string>
     <string name="label_no_schedule">Žiadne informácie o programe</string>
     <string name="label_slots_count">%1$d/4 sloty</string>
     <string name="label_rating">★ %1$s/10</string>

@@ -38,10 +38,6 @@
     <string name="live_empty_hint_recent">Start playback on a few channels and they will appear here.</string>
     <string name="home_saved_subtitle">Favorites and custom live groups</string>
     <string name="home_saved_empty_hint">Favorite a channel or add it to a custom live group to pin it here.</string>
-    <string name="home_delete_group_title">Delete Group?</string>
-    <string name="home_delete_group_body">Are you sure you want to delete \'%1$s\'? This will remove all channels from this group.</string>
-    <string name="home_delete_group_confirm">Delete</string>
-    <string name="home_delete_group_cancel">Cancel</string>
 
     
     <string name="dashboard_customize_home">Customize Home</string>
@@ -50,40 +46,21 @@
 
     
 
-    <string name="category_options_rename">Rename Group</string>
-    <string name="category_options_cancel">Cancel</string>
-    <string name="m3u_move_to_movies">Move to Movies</string>
-    <string name="m3u_move_to_series">Move to Series</string>
-    <string name="m3u_series_name">Series name</string>
-    <string name="m3u_episode_number">Episode number</string>
-    <string name="m3u_season_number">Season number</string>
-    <string name="m3u_classify">Classify</string>
     <string name="m3u_classification_saved">M3U classification saved</string>
-    <string name="m3u_category_rule_subtitle">Choose a default for this M3U group. Individual channels can still be overridden.</string>
-    <string name="m3u_keep_live">Keep as Live TV</string>
 
-    <string name="add_group_name_hint">Group Name</string>
-    <string name="add_group_cancel">Cancel</string>
-    <string name="add_group_rename">Rename</string>
     <string name="add_group_reorder_title">Reorder</string>
     <string name="add_group_move_up">Move Up</string>
     <string name="add_group_move_down">Move Down</string>
 
     <!-- M4 hide individual channels -->
-    <string name="hidden_channels_dialog_title">Hidden channels</string>
-    <string name="hidden_channels_dialog_subtitle">Pick the ones to restore.</string>
-    <string name="hidden_channels_dialog_unhide_all">Unhide all</string>
-    <string name="hidden_channels_dialog_close">Close</string>
 
     <string name="card_live_badge">LIVE</string>
     <string name="card_locked">Locked</string>
 
 
-    <string name="playlist_no_provider">No Provider</string>
     <string name="live_source_label">SOURCE</string>
     <string name="live_source_filter_label">Playlist Filter</string>
     <string name="live_source_filter_all">All Sources</string>
-    <string name="live_source_unavailable_short">Unavailable</string>
     <string name="live_source_empty_short">Empty</string>
 
     
@@ -118,7 +95,6 @@
 
     <string name="library_saved_title">Saved</string>
     <string name="library_saved_subtitle">Favorites and custom groups</string>
-    <string name="library_saved_manage_hint">Hold a saved group for options</string>
     <string name="library_lens_title">Library Lens</string>
     <string name="library_filter_results">Showing %1$d of %2$d items</string>
     <string name="library_loaded_results">Loaded %1$d of %2$d items</string>
@@ -256,7 +232,6 @@
 
     
     <string name="label_provider">PROVIDER</string>
-    <string name="label_selected">Selected</string>
     <string name="label_no_schedule">No schedule information</string>
     <string name="label_slots_count">%1$d/4 slots</string>
     <string name="label_rating">★ %1$s/10</string>

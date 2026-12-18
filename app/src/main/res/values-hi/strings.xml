@@ -36,10 +36,6 @@
     <string name="live_empty_hint_recent">कुछ चैनल चलाएँ और वे यहाँ दिखाई देंगे।</string>
     <string name="home_saved_subtitle">पसंदीदा और कस्टम लाइव समूह</string>
     <string name="home_saved_empty_hint">किसी चैनल को पसंदीदा बनाएँ या कस्टम लाइव समूह में जोड़कर यहाँ पिन करें।</string>
-    <string name="home_delete_group_title">समूह हटाएँ?</string>
-    <string name="home_delete_group_body">क्या आप वाकई \'%1$s\' को हटाना चाहते हैं? इससे इस समूह के सभी चैनल हट जाएँगे।</string>
-    <string name="home_delete_group_confirm">हटाएँ</string>
-    <string name="home_delete_group_cancel">रद्द करें</string>
 
 
     <string name="dashboard_customize_home">होम को अनुकूलित करें</string>
@@ -48,40 +44,21 @@
 
 
 
-    <string name="category_options_rename">समूह का नाम बदलें</string>
-    <string name="category_options_cancel">रद्द करें</string>
-    <string name="m3u_move_to_movies">फ़िल्मों में ले जाएँ</string>
-    <string name="m3u_move_to_series">सीरीज़ में ले जाएँ</string>
-    <string name="m3u_series_name">सीरीज़ का नाम</string>
-    <string name="m3u_episode_number">एपिसोड नंबर</string>
-    <string name="m3u_season_number">सीज़न नंबर</string>
-    <string name="m3u_classify">वर्गीकृत करें</string>
     <string name="m3u_classification_saved">M3U वर्गीकरण सहेजा गया</string>
-    <string name="m3u_category_rule_subtitle">इस M3U समूह के लिए डिफ़ॉल्ट चुनें। अलग-अलग चैनलों को अभी भी ओवरराइड किया जा सकता है।</string>
-    <string name="m3u_keep_live">लाइव TV के रूप में रखें</string>
 
-    <string name="add_group_name_hint">समूह का नाम</string>
-    <string name="add_group_cancel">रद्द करें</string>
-    <string name="add_group_rename">नाम बदलें</string>
     <string name="add_group_reorder_title">क्रम बदलें</string>
     <string name="add_group_move_up">पहले ले जाएँ</string>
     <string name="add_group_move_down">बाद में ले जाएँ</string>
 
     <!-- M4 hide individual channels -->
-    <string name="hidden_channels_dialog_title">छिपे चैनल</string>
-    <string name="hidden_channels_dialog_subtitle">बहाल करने के लिए इन्हें चुनें।</string>
-    <string name="hidden_channels_dialog_unhide_all">सभी दिखाएँ</string>
-    <string name="hidden_channels_dialog_close">बंद करें</string>
 
     <string name="card_live_badge">LIVE</string>
     <string name="card_locked">लॉक किया गया</string>
 
 
-    <string name="playlist_no_provider">कोई प्रदाता नहीं</string>
     <string name="live_source_label">स्रोत</string>
     <string name="live_source_filter_label">प्लेलिस्ट फ़िल्टर</string>
     <string name="live_source_filter_all">सभी स्रोत</string>
-    <string name="live_source_unavailable_short">अनुपलब्ध</string>
     <string name="live_source_empty_short">खाली</string>
 
 
@@ -116,7 +93,6 @@
 
     <string name="library_saved_title">सहेजे गए</string>
     <string name="library_saved_subtitle">पसंदीदा और कस्टम समूह</string>
-    <string name="library_saved_manage_hint">विकल्पों के लिए सहेजे गए समूह को दबाए रखें</string>
     <string name="library_lens_title">लाइब्रेरी लेंस</string>
     <string name="library_filter_results">%2$d में से %1$d आइटम दिखाए जा रहे हैं</string>
     <string name="library_loaded_results">%2$d में से %1$d आइटम लोड हुए</string>
@@ -254,7 +230,6 @@
 
 
     <string name="label_provider">प्रदाता</string>
-    <string name="label_selected">चयनित</string>
     <string name="label_no_schedule">कोई शेड्यूल जानकारी नहीं</string>
     <string name="label_slots_count">%1$d/4 स्लॉट</string>
     <string name="label_rating">★ %1$s/10</string>

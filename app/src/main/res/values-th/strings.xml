@@ -36,10 +36,6 @@
     <string name="live_empty_hint_recent">เริ่มเล่นช่องสักสองสามช่อง แล้วช่องเหล่านั้นจะปรากฏที่นี่</string>
     <string name="home_saved_subtitle">รายการโปรดและกลุ่มช่องสดที่กำหนดเอง</string>
     <string name="home_saved_empty_hint">เพิ่มช่องเป็นรายการโปรดหรือเพิ่มไปยังกลุ่มช่องสดที่กำหนดเองเพื่อปักหมุดไว้ที่นี่</string>
-    <string name="home_delete_group_title">ลบกลุ่ม?</string>
-    <string name="home_delete_group_body">คุณแน่ใจหรือไม่ว่าต้องการลบ \'%1$s\'? การทำเช่นนี้จะลบช่องทั้งหมดออกจากกลุ่มนี้</string>
-    <string name="home_delete_group_confirm">ลบ</string>
-    <string name="home_delete_group_cancel">ยกเลิก</string>
 
 
     <string name="dashboard_customize_home">ปรับแต่งหน้าแรก</string>
@@ -48,40 +44,21 @@
 
 
 
-    <string name="category_options_rename">เปลี่ยนชื่อกลุ่ม</string>
-    <string name="category_options_cancel">ยกเลิก</string>
-    <string name="m3u_move_to_movies">ย้ายไปภาพยนตร์</string>
-    <string name="m3u_move_to_series">ย้ายไปซีรีส์</string>
-    <string name="m3u_series_name">ชื่อซีรีส์</string>
-    <string name="m3u_episode_number">หมายเลขตอน</string>
-    <string name="m3u_season_number">หมายเลขซีซัน</string>
-    <string name="m3u_classify">จัดประเภท</string>
     <string name="m3u_classification_saved">บันทึกการจัดประเภท M3U แล้ว</string>
-    <string name="m3u_category_rule_subtitle">เลือกค่าเริ่มต้นสำหรับกลุ่ม M3U นี้ ยังสามารถกำหนดทับเป็นรายช่องได้</string>
-    <string name="m3u_keep_live">เก็บเป็นทีวีสด</string>
 
-    <string name="add_group_name_hint">ชื่อกลุ่ม</string>
-    <string name="add_group_cancel">ยกเลิก</string>
-    <string name="add_group_rename">เปลี่ยนชื่อ</string>
     <string name="add_group_reorder_title">จัดลำดับ</string>
     <string name="add_group_move_up">เลื่อนขึ้น</string>
     <string name="add_group_move_down">เลื่อนลง</string>
 
     <!-- M4 hide individual channels -->
-    <string name="hidden_channels_dialog_title">ช่องที่ซ่อนไว้</string>
-    <string name="hidden_channels_dialog_subtitle">เลือกรายการที่ต้องการกู้คืน</string>
-    <string name="hidden_channels_dialog_unhide_all">แสดงทั้งหมด</string>
-    <string name="hidden_channels_dialog_close">ปิด</string>
 
     <string name="card_live_badge">สด</string>
     <string name="card_locked">ล็อกอยู่</string>
 
 
-    <string name="playlist_no_provider">ไม่มีผู้ให้บริการ</string>
     <string name="live_source_label">แหล่งที่มา</string>
     <string name="live_source_filter_label">ตัวกรองเพลย์ลิสต์</string>
     <string name="live_source_filter_all">ทุกแหล่งที่มา</string>
-    <string name="live_source_unavailable_short">ไม่พร้อมใช้งาน</string>
     <string name="live_source_empty_short">ว่าง</string>
 
 
@@ -116,7 +93,6 @@
 
     <string name="library_saved_title">บันทึกไว้</string>
     <string name="library_saved_subtitle">รายการโปรดและกลุ่มที่กำหนดเอง</string>
-    <string name="library_saved_manage_hint">กดค้างที่กลุ่มที่บันทึกไว้เพื่อดูตัวเลือก</string>
     <string name="library_lens_title">เลนส์คลัง</string>
     <string name="library_filter_results">กำลังแสดง %1$d จาก %2$d รายการ</string>
     <string name="library_loaded_results">โหลดแล้ว %1$d จาก %2$d รายการ</string>
@@ -254,7 +230,6 @@
 
 
     <string name="label_provider">ผู้ให้บริการ</string>
-    <string name="label_selected">เลือกแล้ว</string>
     <string name="label_no_schedule">ไม่มีข้อมูลผังรายการ</string>
     <string name="label_slots_count">%1$d/4 ช่อง</string>
     <string name="label_rating">★ %1$s/10</string>

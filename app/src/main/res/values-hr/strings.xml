@@ -36,10 +36,6 @@
     <string name="live_empty_hint_recent">Pokrenite reprodukciju na nekoliko kanala i pojavit će se ovdje.</string>
     <string name="home_saved_subtitle">Omiljeni i prilagođene grupe uživo</string>
     <string name="home_saved_empty_hint">Dodajte kanal u omiljene ili u prilagođenu grupu uživo da ga prikvačite ovdje.</string>
-    <string name="home_delete_group_title">Izbrisati grupu?</string>
-    <string name="home_delete_group_body">Jeste li sigurni da želite izbrisati \'%1$s\'? Time ćete ukloniti sve kanale iz ove grupe.</string>
-    <string name="home_delete_group_confirm">Izbriši</string>
-    <string name="home_delete_group_cancel">Odustani</string>
 
 
     <string name="dashboard_customize_home">Prilagodi početnu</string>
@@ -48,40 +44,21 @@
 
 
 
-    <string name="category_options_rename">Preimenuj grupu</string>
-    <string name="category_options_cancel">Odustani</string>
-    <string name="m3u_move_to_movies">Premjesti u filmove</string>
-    <string name="m3u_move_to_series">Premjesti u serije</string>
-    <string name="m3u_series_name">Naziv serije</string>
-    <string name="m3u_episode_number">Broj epizode</string>
-    <string name="m3u_season_number">Broj sezone</string>
-    <string name="m3u_classify">Razvrstaj</string>
     <string name="m3u_classification_saved">M3U razvrstavanje spremljeno</string>
-    <string name="m3u_category_rule_subtitle">Odaberite zadano za ovu M3U grupu. Pojedinačni kanali i dalje mogu imati drukčiju postavku.</string>
-    <string name="m3u_keep_live">Zadrži kao TV uživo</string>
 
-    <string name="add_group_name_hint">Naziv grupe</string>
-    <string name="add_group_cancel">Odustani</string>
-    <string name="add_group_rename">Preimenuj</string>
     <string name="add_group_reorder_title">Promijeni redoslijed</string>
     <string name="add_group_move_up">Pomakni gore</string>
     <string name="add_group_move_down">Pomakni dolje</string>
 
     <!-- M4 hide individual channels -->
-    <string name="hidden_channels_dialog_title">Skriveni kanali</string>
-    <string name="hidden_channels_dialog_subtitle">Odaberite one koje želite vratiti.</string>
-    <string name="hidden_channels_dialog_unhide_all">Otkrij sve</string>
-    <string name="hidden_channels_dialog_close">Zatvori</string>
 
     <string name="card_live_badge">LIVE</string>
     <string name="card_locked">Zaključano</string>
 
 
-    <string name="playlist_no_provider">Nema pružatelja</string>
     <string name="live_source_label">IZVOR</string>
     <string name="live_source_filter_label">Filtar playliste</string>
     <string name="live_source_filter_all">Svi izvori</string>
-    <string name="live_source_unavailable_short">Nedostupno</string>
     <string name="live_source_empty_short">Prazno</string>
 
 
@@ -116,7 +93,6 @@
 
     <string name="library_saved_title">Spremljeno</string>
     <string name="library_saved_subtitle">Omiljeni i prilagođene grupe</string>
-    <string name="library_saved_manage_hint">Držite spremljenu grupu za opcije</string>
     <string name="library_lens_title">Leća biblioteke</string>
     <string name="library_filter_results">Prikazano %1$d od %2$d stavki</string>
     <string name="library_loaded_results">Učitano %1$d od %2$d stavki</string>
@@ -254,7 +230,6 @@
 
 
     <string name="label_provider">PRUŽATELJ</string>
-    <string name="label_selected">Odabrano</string>
     <string name="label_no_schedule">Nema podataka o rasporedu</string>
     <string name="label_slots_count">%1$d/4 mjesta</string>
     <string name="label_rating">★ %1$s/10</string>

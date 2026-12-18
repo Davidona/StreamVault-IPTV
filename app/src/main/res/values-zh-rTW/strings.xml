@@ -33,47 +33,24 @@
     <string name="live_empty_hint_recent">先播放幾個頻道，它們就會顯示在這裡。</string>
     <string name="home_saved_subtitle">收藏和自訂直播群組</string>
     <string name="home_saved_empty_hint">將頻道設為收藏或加入自訂直播群組，即可固定在這裡。</string>
-    <string name="home_delete_group_title">刪除群組？</string>
-    <string name="home_delete_group_body">確定要刪除「%1$s」嗎？這將移除這個群組中的所有頻道。</string>
-    <string name="home_delete_group_confirm">刪除</string>
-    <string name="home_delete_group_cancel">取消</string>
 
     <string name="dashboard_customize_home">自訂首頁</string>
     <string name="dashboard_customize_home_subtitle">選擇要在此顯示的專欄、新增更多列，並可隨時重新排序。</string>
     <string name="dashboard_customize_home_action">自訂</string>
 
-    <string name="category_options_rename">重新命名群組</string>
-    <string name="category_options_cancel">取消</string>
-    <string name="m3u_move_to_movies">移至電影</string>
-    <string name="m3u_move_to_series">移至劇集</string>
-    <string name="m3u_series_name">劇集名稱</string>
-    <string name="m3u_episode_number">集數</string>
-    <string name="m3u_season_number">季數</string>
-    <string name="m3u_classify">歸類</string>
     <string name="m3u_classification_saved">已儲存 M3U 分類</string>
-    <string name="m3u_category_rule_subtitle">為這個 M3U 群組選擇預設設定。仍可個別覆寫各個頻道。</string>
-    <string name="m3u_keep_live">保留為直播電視</string>
-    <string name="add_group_name_hint">群組名稱</string>
-    <string name="add_group_cancel">取消</string>
-    <string name="add_group_rename">重新命名</string>
     <string name="add_group_reorder_title">重新排序</string>
     <string name="add_group_move_up">上移</string>
     <string name="add_group_move_down">下移</string>
 
     <!-- M4 hide individual channels -->
-    <string name="hidden_channels_dialog_title">隱藏的頻道</string>
-    <string name="hidden_channels_dialog_subtitle">選擇要還原的項目。</string>
-    <string name="hidden_channels_dialog_unhide_all">全部取消隱藏</string>
-    <string name="hidden_channels_dialog_close">關閉</string>
 
     <string name="card_live_badge">LIVE</string>
     <string name="card_locked">已鎖定</string>
 
-    <string name="playlist_no_provider">無供應商</string>
     <string name="live_source_label">來源</string>
     <string name="live_source_filter_label">播放清單篩選</string>
     <string name="live_source_filter_all">所有來源</string>
-    <string name="live_source_unavailable_short">無法使用</string>
     <string name="live_source_empty_short">空白</string>
 
     <string name="movies_shell_subtitle">精選專欄、已儲存群組，以及無需離開目前供應商情境的完整媒體庫瀏覽。</string>
@@ -106,7 +83,6 @@
 
     <string name="library_saved_title">已儲存</string>
     <string name="library_saved_subtitle">收藏和自訂群組</string>
-    <string name="library_saved_manage_hint">長按已儲存群組可查看選項</string>
     <string name="library_lens_title">媒體庫檢視</string>
     <string name="library_filter_results">顯示 %1$d / %2$d 項</string>
     <string name="library_loaded_results">已載入 %1$d / %2$d 項</string>
@@ -229,7 +205,6 @@
     <string name="action_space">空格</string>
 
     <string name="label_provider">供應商</string>
-    <string name="label_selected">已選</string>
     <string name="label_no_schedule">沒有節目表資訊</string>
     <string name="label_slots_count">%1$d/4 個插槽</string>
     <string name="label_rating">★ %1$s/10</string>

@@ -36,10 +36,6 @@
     <string name="live_empty_hint_recent">Nis riprodhimin e disa kanaleve dhe ato do të shfaqen këtu.</string>
     <string name="home_saved_subtitle">Të preferuarat dhe grupet live të personalizuara</string>
     <string name="home_saved_empty_hint">Shto një kanal te të preferuarat ose në një grup live të personalizuar për ta fiksuar këtu.</string>
-    <string name="home_delete_group_title">Të fshihet grupi?</string>
-    <string name="home_delete_group_body">Je i sigurt që do të fshish \'%1$s\'? Kjo do të heqë të gjitha kanalet nga ky grup.</string>
-    <string name="home_delete_group_confirm">Fshi</string>
-    <string name="home_delete_group_cancel">Anulo</string>
 
 
     <string name="dashboard_customize_home">Personalizo kryefaqen</string>
@@ -48,40 +44,21 @@
 
 
 
-    <string name="category_options_rename">Riemërto grupin</string>
-    <string name="category_options_cancel">Anulo</string>
-    <string name="m3u_move_to_movies">Zhvendos te Filmat</string>
-    <string name="m3u_move_to_series">Zhvendos te Serialet</string>
-    <string name="m3u_series_name">Emri i serialit</string>
-    <string name="m3u_episode_number">Numri i episodit</string>
-    <string name="m3u_season_number">Numri i sezonit</string>
-    <string name="m3u_classify">Klasifiko</string>
     <string name="m3u_classification_saved">Klasifikimi M3U u ruajt</string>
-    <string name="m3u_category_rule_subtitle">Zgjidh një vlerë të parazgjedhur për këtë grup M3U. Kanaleve individuale mund t\'u caktohet ende një vlerë tjetër.</string>
-    <string name="m3u_keep_live">Mbaje si Live TV</string>
 
-    <string name="add_group_name_hint">Emri i grupit</string>
-    <string name="add_group_cancel">Anulo</string>
-    <string name="add_group_rename">Riemërto</string>
     <string name="add_group_reorder_title">Rirendit</string>
     <string name="add_group_move_up">Lëviz lart</string>
     <string name="add_group_move_down">Lëviz poshtë</string>
 
     <!-- M4 hide individual channels -->
-    <string name="hidden_channels_dialog_title">Kanalet e fshehura</string>
-    <string name="hidden_channels_dialog_subtitle">Zgjidh ato që do të rikthesh.</string>
-    <string name="hidden_channels_dialog_unhide_all">Shfaq të gjitha</string>
-    <string name="hidden_channels_dialog_close">Mbyll</string>
 
     <string name="card_live_badge">LIVE</string>
     <string name="card_locked">I kyçur</string>
 
 
-    <string name="playlist_no_provider">Pa ofrues</string>
     <string name="live_source_label">BURIMI</string>
     <string name="live_source_filter_label">Filtri i listës së luajtjes</string>
     <string name="live_source_filter_all">Të gjitha burimet</string>
-    <string name="live_source_unavailable_short">I padisponueshëm</string>
     <string name="live_source_empty_short">Bosh</string>
 
 
@@ -116,7 +93,6 @@
 
     <string name="library_saved_title">Të ruajtura</string>
     <string name="library_saved_subtitle">Të preferuarat dhe grupet e personalizuara</string>
-    <string name="library_saved_manage_hint">Mban shtypur një grup të ruajtur për opsionet</string>
     <string name="library_lens_title">Lentja e bibliotekës</string>
     <string name="library_filter_results">Po shfaqen %1$d nga %2$d elemente</string>
     <string name="library_loaded_results">U ngarkuan %1$d nga %2$d elemente</string>
@@ -254,7 +230,6 @@
 
 
     <string name="label_provider">OFRUESI</string>
-    <string name="label_selected">Zgjedhur</string>
     <string name="label_no_schedule">Nuk ka informacion programi</string>
     <string name="label_slots_count">%1$d/4 vende</string>
     <string name="label_rating">★ %1$s/10</string>

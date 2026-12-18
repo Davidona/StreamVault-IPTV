@@ -30,32 +30,17 @@
     <string name="live_empty_hint_recent">Démarrez la lecture sur quelques chaînes et elles apparaîtront ici.</string>
     <string name="home_saved_subtitle">Favoris et groupes en direct personnalisés</string>
     <string name="home_saved_empty_hint">Ajoutez une chaîne à vos favoris ou ajoutez-la à un groupe en direct personnalisé pour l’épingler ici.</string>
-    <string name="home_delete_group_title">Supprimer le groupe ?</string>
-    <string name="home_delete_group_body">Voulez-vous vraiment supprimer « %1$s » ? Cela supprimera toutes les chaînes de ce groupe.</string>
-    <string name="home_delete_group_confirm">Supprimer</string>
-    <string name="home_delete_group_cancel">Annuler</string>
-    <string name="category_options_rename">Renommer le groupe</string>
-    <string name="category_options_cancel">Annuler</string>
-    <string name="add_group_name_hint">Nom du groupe</string>
-    <string name="add_group_cancel">Annuler</string>
-    <string name="add_group_rename">Renommer</string>
     <string name="add_group_reorder_title">Réorganiser</string>
     <string name="add_group_move_up">Monter</string>
     <string name="add_group_move_down">Descendre</string>
 
     <!-- M4 masquage individuel de chaînes -->
-    <string name="hidden_channels_dialog_title">Chaînes masquées</string>
-    <string name="hidden_channels_dialog_subtitle">Choisissez celles à démasquer.</string>
-    <string name="hidden_channels_dialog_unhide_all">Tout démasquer</string>
-    <string name="hidden_channels_dialog_close">Fermer</string>
 
     <string name="card_live_badge">EN DIRECT</string>
     <string name="card_locked">Verrouillé</string>
-    <string name="playlist_no_provider">Aucun fournisseur</string>
     <string name="live_source_label">SOURCE</string>
     <string name="live_source_filter_label">Filtre de playlist</string>
     <string name="live_source_filter_all">Toutes les sources</string>
-    <string name="live_source_unavailable_short">Indisponible</string>
     <string name="live_source_empty_short">Vide</string>
     <string name="movies_shell_subtitle">Rayons sélectionnés, groupes enregistrés et navigation dans toute la bibliothèque sans quitter le contexte du fournisseur actuel.</string>
     <string name="movies_all_categories">Toutes les catégories</string>
@@ -85,7 +70,6 @@
     <string name="series_reorder_title">Réorganisation %1$s</string>
     <string name="library_saved_title">Enregistré</string>
     <string name="library_saved_subtitle">Favoris et groupes personnalisés</string>
-    <string name="library_saved_manage_hint">Conservez un groupe enregistré pour les options</string>
     <string name="library_lens_title">Lentille de bibliothèque</string>
     <string name="library_filter_results">Affichage de %1$d sur %2$d éléments</string>
     <string name="library_loaded_results">%1$d éléments sur %2$d chargés</string>
@@ -183,7 +167,6 @@
     <string name="action_clear">Effacer</string>
     <string name="action_space">Espace</string>
     <string name="label_provider">FOURNISSEUR</string>
-    <string name="label_selected">Sélectionné</string>
     <string name="label_no_schedule">Aucune information sur les horaires</string>
     <string name="label_slots_count">%1$d/4 emplacements</string>
     <string name="label_rating">RTG %1$s</string>
@@ -235,15 +218,7 @@
 
     <!-- M2 : sauvegarde Google Drive -->
 
-    <string name="m3u_move_to_movies">Déplacer vers Films</string>
-    <string name="m3u_move_to_series">Déplacer vers Séries</string>
-    <string name="m3u_series_name">Nom de la série</string>
-    <string name="m3u_episode_number">Numéro d’épisode</string>
-    <string name="m3u_season_number">Numéro de saison</string>
-    <string name="m3u_classify">Classer</string>
     <string name="m3u_classification_saved">Classification M3U enregistrée</string>
-    <string name="m3u_category_rule_subtitle">Choisissez une valeur par défaut pour ce groupe M3U. Les chaînes individuelles peuvent toujours être remplacées.</string>
-    <string name="m3u_keep_live">Conserver en TV en direct</string>
     <string name="settings_drive_cancel_backup_choice_subtitle">Revenez aux actions de sauvegarde Drive.</string>
     <string name="nav_vod">VOD</string>
 

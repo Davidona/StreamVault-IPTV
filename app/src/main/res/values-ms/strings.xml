@@ -36,10 +36,6 @@
     <string name="live_empty_hint_recent">Mulakan main balik pada beberapa saluran dan ia akan muncul di sini.</string>
     <string name="home_saved_subtitle">Kegemaran dan kumpulan langsung tersuai</string>
     <string name="home_saved_empty_hint">Tambah saluran ke Kegemaran atau kumpulan langsung tersuai untuk menyematkannya di sini.</string>
-    <string name="home_delete_group_title">Padam Kumpulan?</string>
-    <string name="home_delete_group_body">Adakah anda pasti mahu memadam \'%1$s\'? Semua saluran akan dialih keluar daripada kumpulan ini.</string>
-    <string name="home_delete_group_confirm">Padam</string>
-    <string name="home_delete_group_cancel">Batal</string>
 
 
     <string name="dashboard_customize_home">Sesuaikan Utama</string>
@@ -48,40 +44,21 @@
 
 
 
-    <string name="category_options_rename">Namakan Semula Kumpulan</string>
-    <string name="category_options_cancel">Batal</string>
-    <string name="m3u_move_to_movies">Pindah ke Filem</string>
-    <string name="m3u_move_to_series">Pindah ke Siri</string>
-    <string name="m3u_series_name">Nama siri</string>
-    <string name="m3u_episode_number">Nombor episod</string>
-    <string name="m3u_season_number">Nombor musim</string>
-    <string name="m3u_classify">Kelaskan</string>
     <string name="m3u_classification_saved">Klasifikasi M3U disimpan</string>
-    <string name="m3u_category_rule_subtitle">Pilih tetapan lalai untuk kumpulan M3U ini. Saluran individu masih boleh ditindih.</string>
-    <string name="m3u_keep_live">Kekalkan sebagai TV Langsung</string>
 
-    <string name="add_group_name_hint">Nama Kumpulan</string>
-    <string name="add_group_cancel">Batal</string>
-    <string name="add_group_rename">Namakan Semula</string>
     <string name="add_group_reorder_title">Susun Semula</string>
     <string name="add_group_move_up">Alih ke Atas</string>
     <string name="add_group_move_down">Alih ke Bawah</string>
 
     <!-- M4 hide individual channels -->
-    <string name="hidden_channels_dialog_title">Saluran tersembunyi</string>
-    <string name="hidden_channels_dialog_subtitle">Pilih yang ingin dipulihkan.</string>
-    <string name="hidden_channels_dialog_unhide_all">Nyahsembunyi semua</string>
-    <string name="hidden_channels_dialog_close">Tutup</string>
 
     <string name="card_live_badge">LIVE</string>
     <string name="card_locked">Terkunci</string>
 
 
-    <string name="playlist_no_provider">Tiada Penyedia</string>
     <string name="live_source_label">SUMBER</string>
     <string name="live_source_filter_label">Penapis Senarai Main</string>
     <string name="live_source_filter_all">Semua Sumber</string>
-    <string name="live_source_unavailable_short">Tidak tersedia</string>
     <string name="live_source_empty_short">Kosong</string>
 
 
@@ -116,7 +93,6 @@
 
     <string name="library_saved_title">Disimpan</string>
     <string name="library_saved_subtitle">Kegemaran dan kumpulan tersuai</string>
-    <string name="library_saved_manage_hint">Tahan kumpulan tersimpan untuk pilihan</string>
     <string name="library_lens_title">Lensa Pustaka</string>
     <string name="library_filter_results">Menunjukkan %1$d daripada %2$d item</string>
     <string name="library_loaded_results">Dimuatkan %1$d daripada %2$d item</string>
@@ -254,7 +230,6 @@
 
 
     <string name="label_provider">PENYEDIA</string>
-    <string name="label_selected">Dipilih</string>
     <string name="label_no_schedule">Tiada maklumat jadual</string>
     <string name="label_slots_count">%1$d/4 slot</string>
     <string name="label_rating">★ %1$s/10</string>

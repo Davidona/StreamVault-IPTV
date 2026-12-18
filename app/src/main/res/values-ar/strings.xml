@@ -31,25 +31,14 @@
     <string name="live_empty_hint_recent">ابدأ تشغيل بعض القنوات وستظهر هنا.</string>
     <string name="home_saved_subtitle">المفضلة والمجموعات المباشرة المخصصة</string>
     <string name="home_saved_empty_hint">أضِف قناة إلى المفضلة أو إلى مجموعة مباشرة مخصصة لتثبيتها هنا.</string>
-    <string name="home_delete_group_title">هل تريد حذف المجموعة؟</string>
-    <string name="home_delete_group_body">هل أنت متأكد من حذف \'%1$s\'؟ سيؤدي ذلك إلى إزالة جميع القنوات من هذه المجموعة.</string>
-    <string name="home_delete_group_confirm">حذف</string>
-    <string name="home_delete_group_cancel">إلغاء</string>
-    <string name="category_options_rename">إعادة تسمية المجموعة</string>
-    <string name="category_options_cancel">إلغاء</string>
-    <string name="add_group_name_hint">اسم المجموعة</string>
-    <string name="add_group_cancel">إلغاء</string>
-    <string name="add_group_rename">إعادة التسمية</string>
     <string name="add_group_reorder_title">إعادة الترتيب</string>
     <string name="add_group_move_up">نقل لأعلى</string>
     <string name="add_group_move_down">نقل لأسفل</string>
     <string name="card_live_badge">مباشر</string>
     <string name="card_locked">مقفل</string>
-    <string name="playlist_no_provider">لا يوجد مزود</string>
     <string name="live_source_label">المصدر</string>
     <string name="live_source_filter_label">تصفية قائمة التشغيل</string>
     <string name="live_source_filter_all">كل المصادر</string>
-    <string name="live_source_unavailable_short">غير متاح</string>
     <string name="live_source_empty_short">فارغ</string>
     <string name="movies_shell_subtitle">رفوف مختارة، ومجموعات محفوظة، وتصفّح كامل للمكتبة دون مغادرة سياق المزوّد الحالي.</string>
     <string name="movies_all_categories">كل الفئات</string>
@@ -79,7 +68,6 @@
     <string name="series_reorder_title">إعادة ترتيب %1$s</string>
     <string name="library_saved_title">المحفوظة</string>
     <string name="library_saved_subtitle">المفضلة والمجموعات المخصصة</string>
-    <string name="library_saved_manage_hint">اضغط مطولًا على مجموعة محفوظة لعرض الخيارات</string>
     <string name="library_lens_title">عدسة المكتبة</string>
     <string name="library_filter_results">عرض %1$d من %2$d عنصر</string>
     <string name="library_loaded_results">تم تحميل %1$d من %2$d عنصر</string>
@@ -177,7 +165,6 @@
     <string name="action_clear">مسح</string>
     <string name="action_space">مسافة</string>
     <string name="label_provider">المزوّد</string>
-    <string name="label_selected">محدد</string>
     <string name="label_no_schedule">لا توجد معلومات عن الجدول</string>
     <string name="label_slots_count">%1$d/4 خانات</string>
     <string name="label_rating">★ %1$s/10</string>
@@ -222,23 +209,11 @@
     <string name="settings_drive_cancel_backup_choice_subtitle">العودة إلى إجراءات النسخ الاحتياطي على Drive.</string>
 
     <string name="nav_vod">VOD</string>
-    <string name="m3u_move_to_movies">نقل إلى الأفلام</string>
-    <string name="m3u_move_to_series">نقل إلى المسلسلات</string>
-    <string name="m3u_series_name">اسم المسلسل</string>
-    <string name="m3u_episode_number">رقم الحلقة</string>
-    <string name="m3u_season_number">رقم الموسم</string>
-    <string name="m3u_classify">تصنيف</string>
     <string name="m3u_classification_saved">تم حفظ تصنيف M3U</string>
-    <string name="m3u_category_rule_subtitle">اختر الإعداد الافتراضي لمجموعة M3U هذه. يمكن مع ذلك تجاوز الإعداد لكل قناة.</string>
-    <string name="m3u_keep_live">الإبقاء كبث مباشر</string>
 
     <string name="dashboard_customize_home">تخصيص الشاشة الرئيسية</string>
     <string name="dashboard_customize_home_subtitle">اختر الأرفف التي تظهر هنا، وأضِف صفوفًا جديدة، وأعِد ترتيبها في أي وقت.</string>
     <string name="dashboard_customize_home_action">تخصيص</string>
-    <string name="hidden_channels_dialog_title">القنوات المخفية</string>
-    <string name="hidden_channels_dialog_subtitle">اختر القنوات التي تريد استعادتها.</string>
-    <string name="hidden_channels_dialog_unhide_all">إظهار الكل</string>
-    <string name="hidden_channels_dialog_close">إغلاق</string>
     <string name="settings_crash_report_share_failed">لا يوجد تطبيق يمكنه استلام تقرير العطل.</string>
     <string name="settings_crash_report_missing">لا يتوفر تقرير عطل.</string>
     <string name="player_no_external_player">لا يوجد مشغّل خارجي مثبّت</string>
