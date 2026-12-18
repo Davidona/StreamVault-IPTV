@@ -289,7 +289,6 @@
     <string name="settings_live_buffer_large">بزرگ</string>
     <string name="settings_live_buffer_medium">متوسط</string>
     <string name="settings_live_buffer_size">اندازه بافر پخش زنده</string>
-    <string name="settings_live_buffer_small">کوچک</string>
     <string name="settings_live_overlay_timeout">پنهان‌شدن خودکار پوشش‌های پخش زنده</string>
     <string name="settings_live_timeshift_backend_auto">خودکار</string>
     <string name="settings_live_timeshift_backend_memory">حافظه</string>
@@ -647,6 +646,7 @@
     <string name="settings_provider_live_onboarding_failed">راه‌اندازی پخش زنده نیاز به تلاش دوباره دارد. برای تلاش مجدد این ارائه‌دهنده را همگام‌سازی کنید.</string>
     <string name="settings_no_providers">هیچ ارائه‌دهنده‌ای پیکربندی نشده است</string>
     <string name="settings_add_provider">افزودن ارائه‌دهنده</string>
+    <string name="settings_single_stream">پخش تکی</string>
     <string name="settings_provider_selector_hint">یک ارائه‌دهنده ذخیره‌شده را برای مشاهده جزئیات و اقدامات آن انتخاب کنید.</string>
     <string name="settings_provider_inventory_title">ارائه‌دهندگان شما</string>
     <string name="settings_provider_in_use">در حال استفاده</string>

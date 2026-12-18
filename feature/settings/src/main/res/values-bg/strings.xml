@@ -289,7 +289,6 @@
     <string name="settings_live_buffer_large">Голям</string>
     <string name="settings_live_buffer_medium">Среден</string>
     <string name="settings_live_buffer_size">Размер на буфера на живо</string>
-    <string name="settings_live_buffer_small">Малък</string>
     <string name="settings_live_overlay_timeout">Автоматично скриване на наслойките в телевизията на живо</string>
     <string name="settings_live_timeshift_backend_auto">Автоматично</string>
     <string name="settings_live_timeshift_backend_memory">Памет</string>
@@ -647,6 +646,7 @@
     <string name="settings_provider_live_onboarding_failed">Настройката на ТВ на живо изисква повторен опит. Синхронизирайте този доставчик, за да опитате отново.</string>
     <string name="settings_no_providers">Няма конфигурирани доставчици</string>
     <string name="settings_add_provider">Добави доставчик</string>
+    <string name="settings_single_stream">Единичен стрийм</string>
     <string name="settings_provider_selector_hint">Изберете запазен доставчик, за да видите подробностите и действията му.</string>
     <string name="settings_provider_inventory_title">Вашите доставчици</string>
     <string name="settings_provider_in_use">Използва се</string>

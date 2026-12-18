@@ -1,5 +1,6 @@
 package com.streamvault.feature.catalog.presentation.search
 
+import com.streamvault.domain.model.CombinedVodScope
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.Channel
@@ -746,6 +747,42 @@ class SearchViewModelTest {
         val state = searchFor("news")
 
         assertThat(state.series.map { it.providerId }).containsExactly(5L, 6L).inOrder()
+        assertThat(state.movies.map { it.providerId }).containsExactly(5L)
+    }
+
+    @Test
+    fun `a section the combined source leaves out comes from its first provider, not the active one`() = runTest {
+        givenCombinedSource()
+        // Provider 6 is active, but provider 5 has the higher priority: Movies and Series follow the Movies tab.
+        whenever(providerRepository.getActiveProvider()).thenReturn(
+            flowOf(Provider(id = 6L, name = "Beta", type = ProviderType.M3U, serverUrl = "http://test"))
+        )
+
+        val state = searchFor("news")
+
+        assertThat(state.movies.map { it.providerId }).containsExactly(5L)
+        assertThat(state.series.map { it.providerId }).containsExactly(5L)
+        assertThat(state.channels.map { it.providerId }).containsExactly(5L, 6L).inOrder()
+    }
+
+    @Test
+    fun `a category hidden in the combined movies list hides only that provider's results`() = runTest {
+        givenCombinedSource(CombinedSourceOptions(includeMovies = true))
+        // Both providers use category 3; the combined source hides provider 6's.
+        whenever(preferencesRepository.getHiddenCategoryIds(eq(CombinedVodScope.scopeId(9L)), eq(ContentType.MOVIE)))
+            .thenReturn(flowOf(setOf(CombinedVodScope.categoryId(providerId = 6L, categoryId = 3L))))
+        for (providerId in listOf(5L, 6L)) {
+            whenever(searchContent.invoke(eq(providerId), any(), any(), any())).thenReturn(
+                flowOf(
+                    SearchContentResult(
+                        movies = listOf(Movie(id = providerId * 10 + 1, name = "News Movie $providerId", providerId = providerId, categoryId = 3L))
+                    )
+                )
+            )
+        }
+
+        val state = searchFor("news")
+
         assertThat(state.movies.map { it.providerId }).containsExactly(5L)
     }
 

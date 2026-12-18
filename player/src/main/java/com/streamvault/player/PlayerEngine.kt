@@ -255,6 +255,8 @@ data class PlayerStats(
     val isTimeshiftPlayback: Boolean = false,
     val isVideoTrackFixed: Boolean = false,
     val bufferedDurationMs: Long = 0,
+    /** Distance behind the live edge in ms; null when not live or unknown. */
+    val liveOffsetMs: Long? = null,
     val rebufferCount: Int = 0,
     val ttffMs: Long = 0
 ) {

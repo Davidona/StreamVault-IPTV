@@ -203,6 +203,8 @@ public fun SettingsPreferenceDialogs(
                 LevelOption(
                     level = index,
                     text = category.localizedName(),
+                    // Combined source: the provider under the category name.
+                    subtitle = category.providerLabel,
                     currentLevel = if (uiState.guideDefaultCategoryId == category.id) index else -1,
                     onSelect = {
                         viewModel.setGuideDefaultCategory(category.id)

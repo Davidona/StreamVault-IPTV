@@ -262,7 +262,6 @@
     <string name="settings_live_buffer_large">Nagy</string>
     <string name="settings_live_buffer_medium">Közepes</string>
     <string name="settings_live_buffer_size">Élő puffer mérete</string>
-    <string name="settings_live_buffer_small">Kicsi</string>
     <string name="settings_live_overlay_timeout">Élő TV átfedések automatikus elrejtése</string>
     <string name="settings_live_timeshift_backend_auto">Automatikus</string>
     <string name="settings_live_timeshift_backend_memory">Memória</string>
@@ -568,6 +567,7 @@
     <string name="settings_provider_live_onboarding_failed">Az élő beállítás újrapróbálást igényel. Szinkronizálja ezt a szolgáltatót az újrapróbáláshoz.</string>
     <string name="settings_no_providers">Nincsenek beállított szolgáltatók</string>
     <string name="settings_add_provider">Szolgáltató hozzáadása</string>
+    <string name="settings_single_stream">Egyedi stream</string>
     <string name="settings_provider_selector_hint">Válasszon egy szolgáltatót a részletek és műveletek megtekintéséhez.</string>
     <string name="settings_no_providers_subtitle">Adj hozzá egy szolgáltatót a lejátszás, az EPG-adatok és a TV-élmény többi részének feloldásához.</string>
     <string name="settings_recording_storage_title">Felvétel tárolása</string>

@@ -262,7 +262,6 @@
     <string name="settings_live_buffer_large">Большой</string>
     <string name="settings_live_buffer_medium">Средний</string>
     <string name="settings_live_buffer_size">Размер буфера прямого эфира</string>
-    <string name="settings_live_buffer_small">Малый</string>
     <string name="settings_live_overlay_timeout">Автоскрытие оверлеев Live TV</string>
     <string name="settings_live_timeshift_backend_auto">Автоматически</string>
     <string name="settings_live_timeshift_backend_memory">Память</string>
@@ -574,6 +573,7 @@
     <string name="settings_provider_live_onboarding_failed">Настройка прямого эфира требует повтора. Синхронизируйте провайдера для повторной попытки.</string>
     <string name="settings_no_providers">Провайдеры не настроены</string>
     <string name="settings_add_provider">Добавить провайдера</string>
+    <string name="settings_single_stream">Один поток</string>
     <string name="settings_provider_selector_hint">Выберите провайдера, чтобы посмотреть детали и действия.</string>
     <string name="settings_no_providers_subtitle">Добавьте провайдера, чтобы открыть воспроизведение, данные телегида и остальные возможности ТВ.</string>
     <plurals name="settings_provider_inventory_count">

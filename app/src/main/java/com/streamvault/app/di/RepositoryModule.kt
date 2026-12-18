@@ -26,6 +26,8 @@ import com.streamvault.domain.manager.OpenSubtitlesAccountManager
 import com.streamvault.domain.manager.ProviderSetupInputValidator
 import com.streamvault.domain.manager.ProviderSyncStateReader
 import com.streamvault.data.repository.*
+import com.streamvault.data.repository.combined.CombinedAwareMovieRepository
+import com.streamvault.data.repository.combined.CombinedAwareSeriesRepository
 import com.streamvault.domain.manager.ParentalControlSessionStore
 import com.streamvault.domain.repository.*
 import com.streamvault.domain.manager.BackupRestoreStatusStore
@@ -89,10 +91,11 @@ abstract class RepositoryModule {
     abstract fun bindVodCopyRepository(impl: VodCopyRepositoryImpl): VodCopyRepository
 
     @Binds @Singleton
-    abstract fun bindMovieRepository(impl: MovieRepositoryImpl): MovieRepository
+    // Combined sources: the decorator fans a combined scope id out to its members (Phase 5).
+    abstract fun bindMovieRepository(impl: CombinedAwareMovieRepository): MovieRepository
 
     @Binds @Singleton
-    abstract fun bindSeriesRepository(impl: SeriesRepositoryImpl): SeriesRepository
+    abstract fun bindSeriesRepository(impl: CombinedAwareSeriesRepository): SeriesRepository
 
     @Binds @Singleton
     abstract fun bindVodRepository(impl: VodRepositoryImpl): VodRepository

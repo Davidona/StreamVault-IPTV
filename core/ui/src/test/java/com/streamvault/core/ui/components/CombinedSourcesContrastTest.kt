@@ -95,4 +95,53 @@ class CombinedSourcesContrastTest {
             }
         }
     }
+
+    /**
+     * The provider line under a combined-source category name (and its ink on each row state). Every line is under
+     * 18sp, so 4.5:1. Browse lists read [AppPalette.forBrowsing]; the TV player panel reads the base palette (AppColors).
+     */
+    @Test
+    fun providerLineUnderCombinedCategoryNamesIsReadable() {
+        ALL_THEME_IDS.forEach { id ->
+            val base = AppPalette.forTheme(id)
+            val browse = base.forBrowsing()
+            val pairs = listOf(
+                // Live TV side panel (CategoryItem): transparent rows on browsePanel, SurfaceElevated to Surface.
+                Triple("Live panel rest: TextTertiary on SurfaceElevated", browse.textTertiary, browse.surfaceElevated),
+                Triple("Live panel rest: TextTertiary on Surface", browse.textTertiary, browse.surface),
+                Triple("Live panel focused: TextSecondary on SurfaceAccent", browse.textSecondary, browse.surfaceAccent),
+                Triple("Live panel selected: OnSelectedContainer on SelectedContainer", browse.onSelectedContainer, browse.selectedContainer),
+                // Phone category chips: the line takes the chip's content color.
+                Triple("Phone chip rest: TextPrimary on ControlContainer", browse.textPrimary, browse.controlContainer),
+                Triple("Phone chip pressed: TextPrimary on SurfaceEmphasis", browse.textPrimary, browse.surfaceEmphasis),
+                // Phone "All categories" sheet rows.
+                Triple("Phone sheet rest: TextSecondary on SurfaceElevated", browse.textSecondary, browse.surfaceElevated),
+                Triple("Phone sheet focused: TextSecondary on SurfaceEmphasis", browse.textSecondary, browse.surfaceEmphasis),
+                // TV guide category picker.
+                Triple("Guide picker rest: TextSecondary on SurfaceElevated", browse.textSecondary, browse.surfaceElevated),
+                Triple("Guide picker focused: TextSecondary on SurfaceAccent", browse.textSecondary, browse.surfaceAccent),
+                // Player category panels: TV (base palette) and phone (browse palette), the count's ink.
+                Triple("TV player rest: TextSecondary on Canvas", base.textSecondary, base.canvas),
+                Triple("TV player selected: TextSecondary on SurfaceElevated", base.textSecondary, base.surfaceElevated),
+                Triple("TV player focused: TextSecondary on SurfaceEmphasis", base.textSecondary, base.surfaceEmphasis),
+                Triple("Phone player focused: TextSecondary on SurfaceEmphasis", browse.textSecondary, browse.surfaceEmphasis),
+                // Hidden categories dialog: SurfaceElevated at 40 percent over the dialog's SurfaceElevated-to-Surface
+                // gradient, SurfaceEmphasis when focused.
+                Triple("Hidden list rest: TextSecondary on SurfaceElevated", browse.textSecondary, browse.surfaceElevated),
+                Triple(
+                    "Hidden list rest: TextSecondary on SurfaceElevated 40 percent over Surface",
+                    browse.textSecondary,
+                    lerp(browse.surface, browse.surfaceElevated, 0.4f),
+                ),
+                Triple("Hidden list focused: TextSecondary on SurfaceEmphasis", browse.textSecondary, browse.surfaceEmphasis),
+            )
+            val failures = ContrastChecks(id).apply {
+                pairs.forEach { (name, ink, fill) ->
+                    report(id, name, ink, fill)
+                    expect(name, ink, fill, TEXT_CONTRAST)
+                }
+            }.failures
+            assertWithMessage(failures.joinToString("\n")).that(failures).isEmpty()
+        }
+    }
 }

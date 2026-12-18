@@ -262,7 +262,6 @@
     <string name="settings_live_buffer_large">Stor</string>
     <string name="settings_live_buffer_medium">Middels</string>
     <string name="settings_live_buffer_size">Størrelse på live-buffer</string>
-    <string name="settings_live_buffer_small">Liten</string>
     <string name="settings_live_overlay_timeout">Skjul Live TV-overlegg automatisk</string>
     <string name="settings_live_timeshift_backend_auto">Automatisk</string>
     <string name="settings_live_timeshift_backend_memory">Minne</string>
@@ -572,6 +571,7 @@
     <string name="settings_provider_live_onboarding_failed">Live-oppsett trenger nytt forsøk. Synkroniser denne leverandøren for å prøve igjen.</string>
     <string name="settings_no_providers">Ingen leverandører konfigurert</string>
     <string name="settings_add_provider">Legg til leverandør</string>
+    <string name="settings_single_stream">Enkelt strøm</string>
     <string name="settings_provider_selector_hint">Velg en leverandør for å se detaljer og handlinger.</string>
     <string name="settings_no_providers_subtitle">Legg til en leverandør for å låse opp avspilling, programdata og resten av TV-opplevelsen.</string>
     <plurals name="settings_provider_inventory_count">

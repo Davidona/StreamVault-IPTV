@@ -384,6 +384,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">Nuk disponohet</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps (transmetim %2$s)</string>
     <string name="player_diagnostics_ttff">Koha deri te kuadri i parë</string>
+    <string name="player_diagnostics_buffered">Në bufer</string>
+    <string name="player_diagnostics_behind_live">Prapa drejtpërdrejtit</string>
+    <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Mbështetet catch-up Xtream (%1$s)</string>
     <string name="player_diag_archive_portal">Mbështetet arkivi i portalit (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d ditë</string>

@@ -403,6 +403,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">در دسترس نیست</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps (جریان %2$s)</string>
     <string name="player_diagnostics_ttff">زمان تا اولین فریم</string>
+    <string name="player_diagnostics_buffered">بافر شده</string>
+    <string name="player_diagnostics_behind_live">تأخیر از پخش زنده</string>
+    <string name="player_diagnostics_seconds_value">%1$s ث</string>
     <string name="player_diag_archive_xtream">پخش مجدد Xtream پشتیبانی می‌شود (%1$s)</string>
     <string name="player_diag_archive_portal">آرشیو پورتال پشتیبانی می‌شود (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d روز</string>

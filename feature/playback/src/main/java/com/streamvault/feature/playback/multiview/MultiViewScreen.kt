@@ -890,7 +890,10 @@ internal fun ReplaceSlotDialog(
                 }
                 selectedCategory == null -> {
                     val filtered = if (catSearch.isBlank()) pickerState.categories
-                        else pickerState.categories.filter { it.localizedName().contains(catSearch, ignoreCase = true) }
+                        else pickerState.categories.filter {
+                            it.localizedName().contains(catSearch, ignoreCase = true) ||
+                                it.providerLabel?.contains(catSearch, ignoreCase = true) == true
+                        }
                     if (filtered.isEmpty()) {
                         Text(
                             text = stringResource(R.string.multiview_no_categories),
@@ -904,8 +907,10 @@ internal fun ReplaceSlotDialog(
                         ) {
                             items(filtered, key = { it.id }) { category ->
                                 val locked = isCategoryLocked(category)
+                                // One-line button: a combined source's provider follows the category name.
+                                val name = listOfNotNull(category.localizedName(), category.providerLabel).joinToString(" · ")
                                 PremiumDialogActionButton(
-                                    label = if (locked) "\uD83D\uDD12 ${category.localizedName()}" else category.localizedName(),
+                                    label = if (locked) "\uD83D\uDD12 $name" else name,
                                     onClick = {
                                         if (locked) {
                                             pendingLockedCategory = category

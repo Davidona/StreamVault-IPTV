@@ -262,7 +262,6 @@
     <string name="settings_live_buffer_large">Mare</string>
     <string name="settings_live_buffer_medium">Mediu</string>
     <string name="settings_live_buffer_size">Dimensiunea bufferului live</string>
-    <string name="settings_live_buffer_small">Mic</string>
     <string name="settings_live_overlay_timeout">Ascundere automată suprapuneri Live TV</string>
     <string name="settings_live_timeshift_backend_auto">Automat</string>
     <string name="settings_live_timeshift_backend_memory">Memorie</string>
@@ -573,6 +572,7 @@
     <string name="settings_provider_live_onboarding_failed">Configurarea live necesită reîncercare. Sincronizează furnizorul pentru a încerca din nou.</string>
     <string name="settings_no_providers">Nu au fost configurați furnizori</string>
     <string name="settings_add_provider">Adăugați furnizorul</string>
+    <string name="settings_single_stream">Flux unic</string>
     <string name="settings_provider_selector_hint">Selectați un furnizor pentru a vedea detalii și acțiuni.</string>
     <string name="settings_no_providers_subtitle">Adăugați un furnizor pentru a debloca redarea, datele de ghidare și restul experienței TV.</string>
     <plurals name="settings_provider_inventory_count">

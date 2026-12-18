@@ -289,7 +289,6 @@
     <string name="settings_live_buffer_large">Besar</string>
     <string name="settings_live_buffer_medium">Sederhana</string>
     <string name="settings_live_buffer_size">Saiz penimbal langsung</string>
-    <string name="settings_live_buffer_small">Kecil</string>
     <string name="settings_live_overlay_timeout">Tindanan TV Langsung Auto-Sembunyi</string>
     <string name="settings_live_timeshift_backend_auto">Automatik</string>
     <string name="settings_live_timeshift_backend_memory">Memori</string>
@@ -646,6 +645,7 @@
     <string name="settings_provider_live_onboarding_failed">Persediaan Live TV perlu dicuba semula. Segerakkan pembekal ini untuk mencuba lagi.</string>
     <string name="settings_no_providers">Tiada pembekal dikonfigurasikan</string>
     <string name="settings_add_provider">Tambah Pembekal</string>
+    <string name="settings_single_stream">Strim tunggal</string>
     <string name="settings_provider_selector_hint">Pilih pembekal yang disimpan untuk melihat butiran dan tindakannya.</string>
     <string name="settings_provider_inventory_title">Pembekal anda</string>
     <string name="settings_provider_in_use">Sedang digunakan</string>

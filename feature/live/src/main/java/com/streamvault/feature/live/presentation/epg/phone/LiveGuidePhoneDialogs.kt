@@ -103,11 +103,15 @@ internal fun LiveGuideCategoryPickerSheetPhone(
                 val locked = isCategoryLocked(category)
                 LiveGuidePhoneChoiceRow(
                     label = category.localizedName(),
-                    supporting = when {
-                        locked -> labels.parentalControl
-                        category.count > 0 -> labels.channelCount(category.count)
-                        else -> null
-                    },
+                    // Combined source: the provider leads the supporting line, so same-named categories differ.
+                    supporting = listOfNotNull(
+                        category.providerLabel,
+                        when {
+                            locked -> labels.parentalControl
+                            category.count > 0 -> labels.channelCount(category.count)
+                            else -> null
+                        }
+                    ).joinToString(" · ").ifBlank { null },
                     selected = category.id == selectedCategoryId,
                     onClick = { onCategorySelected(category) }
                 )

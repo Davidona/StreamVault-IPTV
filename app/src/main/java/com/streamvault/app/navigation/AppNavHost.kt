@@ -174,6 +174,19 @@ internal fun AppNavHost(
                     onAddProvider = dropUnlessResumed {
                         actions.navigate(AppDestination.ProviderSetup())
                     },
+                    singleStreamContent = { onDismiss ->
+                        com.streamvault.feature.provider.singlestream.SingleStreamDialog(
+                            onPlay = { request ->
+                                onDismiss()
+                                actions.openPlayer(request)
+                            },
+                            onDismiss = onDismiss,
+                            onAddAsProvider = { url ->
+                                onDismiss()
+                                actions.navigate(AppDestination.ProviderSetup(m3uUrl = url))
+                            }
+                        )
+                    },
                     onEditProvider = { provider ->
                         actions.navigate(
                             AppDestination.ProviderSetup(providerId = provider.id),

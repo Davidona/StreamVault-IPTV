@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">Luồng đơn</string>
     <string name="single_stream_subtitle">Phát liên kết luồng hoặc lưu vào một trong các danh sách phát của bạn.</string>
-    <string name="single_stream_setup_hint">Bạn chỉ có một liên kết luồng?</string>
     <string name="single_stream_url_label">URL luồng</string>
     <string name="single_stream_url_error">Nhập liên kết bắt đầu bằng http://, https://, rtsp://, rtmp://, udp:// hoặc rtp://.</string>
     <string name="single_stream_advanced_show">Hiện tùy chọn nâng cao</string>
@@ -422,6 +421,16 @@
     <string name="single_stream_user_agent_label">User-Agent (không bắt buộc)</string>
     <string name="single_stream_referer_label">Referer (không bắt buộc)</string>
     <string name="single_stream_header_error">Hãy xóa ngắt dòng và ký tự điều khiển khỏi giá trị này.</string>
+    <string name="single_stream_cookie_label">Cookie (không bắt buộc)</string>
+    <string name="single_stream_origin_label">Origin (không bắt buộc)</string>
+    <string name="single_stream_other_headers_label">Tiêu đề khác (không bắt buộc)</string>
+    <string name="single_stream_other_headers_placeholder">Tên=giá trị&amp;Tên=giá trị</string>
+    <string name="single_stream_other_headers_error">Viết mỗi tiêu đề dạng Tên=giá trị và ngăn cách bằng &amp;. User-Agent và Referer có ô riêng.</string>
+    <string name="single_stream_drm_label">DRM (không bắt buộc)</string>
+    <string name="single_stream_drm_none">Không có</string>
+    <string name="single_stream_drm_keys_label">Khóa (KID:KEY) hoặc URL giấy phép</string>
+    <string name="single_stream_drm_license_label">URL máy chủ giấy phép (không bắt buộc)</string>
+    <string name="single_stream_drm_error">Nhập URL máy chủ giấy phép, hoặc với ClearKey thì nhập khóa dạng KID:KEY.</string>
     <string name="single_stream_recent_title">Gần đây</string>
     <string name="single_stream_recent_remove">Xóa %1$s khỏi gần đây</string>
     <string name="single_stream_play">Phát</string>

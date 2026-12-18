@@ -265,7 +265,6 @@
     <string name="settings_live_buffer_large">Velká</string>
     <string name="settings_live_buffer_medium">Střední</string>
     <string name="settings_live_buffer_size">Velikost vyrovnávací paměti živého vysílání</string>
-    <string name="settings_live_buffer_small">Malá</string>
     <string name="settings_live_overlay_timeout">Automatické skrytí překryvů Live TV</string>
     <string name="settings_live_timeshift_backend_auto">Automaticky</string>
     <string name="settings_live_timeshift_backend_memory">Paměť</string>
@@ -584,6 +583,7 @@
     <string name="settings_provider_live_onboarding_failed">Nastavení živého vysílání vyžaduje opakování. Synchronizujte tohoto poskytovatele pro opakování.</string>
     <string name="settings_no_providers">Není nakonfigurován žádný poskytovatel</string>
     <string name="settings_add_provider">Přidat poskytovatele</string>
+    <string name="settings_single_stream">Jednotlivý stream</string>
     <string name="settings_provider_selector_hint">Chcete-li zobrazit podrobnosti a akce, vyberte poskytovatele.</string>
     <string name="settings_no_providers_subtitle">Přidejte poskytovatele a odemkněte přehrávání, data průvodce a zbytek TV zážitku.</string>
     <string name="settings_recording_storage_title">Úložiště záznamů</string>

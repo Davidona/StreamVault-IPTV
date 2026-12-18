@@ -310,7 +310,6 @@
     <string name="settings_live_buffer_large">Large</string>
     <string name="settings_live_buffer_medium">Medium</string>
     <string name="settings_live_buffer_size">Live buffer size</string>
-    <string name="settings_live_buffer_small">Small</string>
     <string name="settings_live_overlay_timeout">Live TV Overlays Auto-Hide</string>
     <string name="settings_live_timeshift_backend_auto">Automatic</string>
     <string name="settings_live_timeshift_backend_memory">Memory</string>
@@ -680,6 +679,7 @@
     <string name="settings_provider_live_onboarding_failed">Live setup needs retry. Sync this provider to try again.</string>
     <string name="settings_no_providers">No providers configured</string>
     <string name="settings_add_provider">Add Provider</string>
+    <string name="settings_single_stream">Single stream</string>
     <string name="settings_provider_selector_hint">Choose a saved provider to view its details and actions.</string>
     <string name="settings_provider_inventory_title">Your providers</string>
     <string name="settings_provider_in_use">In use</string>

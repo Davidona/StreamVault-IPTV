@@ -394,6 +394,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">Nem elérhető</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps (adatfolyam %2$s)</string>
     <string name="player_diagnostics_ttff">Idő az első képkockáig</string>
+    <string name="player_diagnostics_buffered">Pufferelve</string>
+    <string name="player_diagnostics_behind_live">Lemaradás az élőtől</string>
+    <string name="player_diagnostics_seconds_value">%1$s mp</string>
     <string name="player_diag_archive_xtream">Xtream visszatekintés támogatott (%1$s)</string>
     <string name="player_diag_archive_portal">A portál archívuma támogatott (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d nap</string>

@@ -1,5 +1,7 @@
 package com.streamvault.feature.playback.navigation
 
+import com.streamvault.domain.model.StreamDrm
+import com.streamvault.domain.model.StreamDrmSettings
 import android.util.Log
 import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation.NavBackStackEntry
@@ -72,6 +74,8 @@ fun NavGraphBuilder.registerPlaybackGraph(
                 stremioMediaRequestHeaders = safePlayerRequest.stremioMediaRequestHeaders,
                 isSingleStream = safePlayerRequest.isSingleStream,
                 requestHeaders = safePlayerRequest.requestHeaders,
+                singleStreamDrm = StreamDrm.schemeFromName(safePlayerRequest.drmScheme)
+                    ?.let { scheme -> StreamDrmSettings(scheme, safePlayerRequest.drmLicense.orEmpty()) },
                 stremioInlineSubtitles = safePlayerRequest.stremioInlineSubtitles,
                 onBack = { actions.returnTo(safePlayerRequest.returnDestination) },
                 onPlaybackCompleted = { actions.returnTo(playbackCompletionDestination(safePlayerRequest)) },

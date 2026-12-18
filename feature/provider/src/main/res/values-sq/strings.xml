@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">Transmetim i vetëm</string>
     <string name="single_stream_subtitle">Luaj një lidhje transmetimi ose ruaje në një nga listat e tua të luajtjes.</string>
-    <string name="single_stream_setup_hint">Ke vetëm një lidhje transmetimi?</string>
     <string name="single_stream_url_label">URL e transmetimit</string>
     <string name="single_stream_url_error">Fut një lidhje që fillon me http://, https://, rtsp://, rtmp://, udp:// ose rtp://.</string>
     <string name="single_stream_advanced_show">Shfaq opsionet e avancuara</string>
@@ -422,6 +421,16 @@
     <string name="single_stream_user_agent_label">User-Agent (opsionale)</string>
     <string name="single_stream_referer_label">Referer (opsionale)</string>
     <string name="single_stream_header_error">Hiq ndërprerjet e rreshtit dhe karakteret e kontrollit nga kjo vlerë.</string>
+    <string name="single_stream_cookie_label">Cookie (opsionale)</string>
+    <string name="single_stream_origin_label">Origin (opsionale)</string>
+    <string name="single_stream_other_headers_label">Koka të tjera (opsionale)</string>
+    <string name="single_stream_other_headers_placeholder">Emri=vlera&amp;Emri=vlera</string>
+    <string name="single_stream_other_headers_error">Shkruaj çdo kokë si Emri=vlera dhe ndaji me &amp;. User-Agent dhe Referer kanë fushat e tyre.</string>
+    <string name="single_stream_drm_label">DRM (opsionale)</string>
+    <string name="single_stream_drm_none">Asnjë</string>
+    <string name="single_stream_drm_keys_label">Çelësat (KID:KEY) ose URL e licencës</string>
+    <string name="single_stream_drm_license_label">URL e serverit të licencave (opsionale)</string>
+    <string name="single_stream_drm_error">Fut URL-në e një serveri licencash ose, për ClearKey, çelësat si KID:KEY.</string>
     <string name="single_stream_recent_title">Së fundmi</string>
     <string name="single_stream_recent_remove">Hiq %1$s nga të fundmet</string>
     <string name="single_stream_play">Luaj</string>

@@ -1,8 +1,9 @@
 package com.streamvault.data.parser
 
 import com.streamvault.domain.model.DrmScheme
-import com.streamvault.domain.model.StaticClearKey
 import com.streamvault.domain.model.StaticClearKeyLicense
+import com.streamvault.domain.model.StreamDrm
+import com.streamvault.domain.model.StreamLinkOptions
 import com.streamvault.domain.model.StreamType
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -25,7 +26,6 @@ private const val MAX_HEADER_COUNT = 32
 private const val MAX_HEADER_NAME_LENGTH = 128
 private const val MAX_HEADER_VALUE_LENGTH = 4_096
 private const val MAX_METADATA_LENGTH = 32_768
-private const val MAX_STATIC_KEYS = 16
 private const val EXT_HTTP_TAG = "#EXTHTTP:"
 
 data class M3uPlaybackMetadata(
@@ -119,6 +119,26 @@ class M3uPlaybackMetadataBuilder {
     fun putHeaderMap(target: String, headers: Map<String, String>) {
         headers.forEach { (name, value) ->
             putHeader(target, name, value)
+        }
+    }
+
+    /**
+     * One `name=value` option from a `URL|options` stream line. `drmScheme` and `drmLicense` (and
+     * their Kodi names) declare DRM like `license_type` and `license_key`; anything else is a header.
+     * The license is used as is: a license URL, or ClearKey `KID:KEY` pairs, never sent as a header.
+     */
+    fun applyLinkOption(name: String, value: String) {
+        when {
+            StreamLinkOptions.isDrmScheme(name) -> kodiDrm.scheme = parseDrmScheme(value)
+            StreamLinkOptions.isDrmLicense(name) -> {
+                kodiDrm.licenseKey = value.trim().takeIf(String::isNotBlank)
+                kodiDrm.licenseUrlFromManifest = kodiDrm.licenseKey == null
+                // Keys alone, with no scheme named, can only be ClearKey.
+                if (kodiDrm.scheme == null && StreamDrm.parseClearKeyPairs(value) != null) {
+                    kodiDrm.scheme = DrmScheme.CLEARKEY
+                }
+            }
+            else -> applyHeader(name, value)
         }
     }
 
@@ -449,20 +469,8 @@ private fun parseStaticClearKeyLicense(raw: String): StaticClearKeyLicense? {
             token.substring(0, separator).trim() to token.substring(separator + 1).trim()
         }
     }
-    val normalized = linkedMapOf<String, String>()
-    pairs.take(MAX_STATIC_KEYS).forEach { (rawKid, rawKey) ->
-        val kid = decodeKeyBytes(rawKid) ?: return@forEach
-        val key = decodeKeyBytes(rawKey) ?: return@forEach
-        if (kid.size != 16 || key.size != 16) return@forEach
-        normalized[encodeBase64Url(kid)] = encodeBase64Url(key)
-    }
-    if (normalized.isEmpty()) return null
-    val keys = normalized.toSortedMap().map { (kid, key) -> StaticClearKey(kid, key) }
-    val fingerprintSource = keys.joinToString("|") { "${it.keyIdBase64Url}:${it.keyBase64Url}" }
-    val fingerprint = MessageDigest.getInstance("SHA-256")
-        .digest(fingerprintSource.toByteArray(StandardCharsets.UTF_8))
-        .joinToString("") { byte -> "%02x".format(Locale.ROOT, byte) }
-    return StaticClearKeyLicense(keys, fingerprint)
+    // Shared with links added by hand (Single stream), so both decode keys the same way.
+    return StreamDrm.clearKeyLicense(pairs)
 }
 
 private fun decodeClearKeyDataUri(raw: String): String? {
@@ -492,21 +500,3 @@ private fun parseJsonKeyPairs(raw: String): List<Pair<String, String>> = runCatc
     }
 }.getOrDefault(emptyList())
 
-private fun decodeKeyBytes(raw: String): ByteArray? {
-    val value = raw.trim()
-    if (value.length == 32 && HEX_KEY_PATTERN.matches(value)) {
-        return runCatching {
-            ByteArray(16) { index -> value.substring(index * 2, index * 2 + 2).toInt(16).toByte() }
-        }.getOrNull()
-    }
-    return runCatching {
-        Base64.getUrlDecoder().decode(value)
-    }.recoverCatching {
-        Base64.getDecoder().decode(value)
-    }.getOrNull()?.takeIf { it.size == 16 }
-}
-
-private val HEX_KEY_PATTERN = Regex("[0-9a-fA-F]{32}")
-
-private fun encodeBase64Url(bytes: ByteArray): String =
-    Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)

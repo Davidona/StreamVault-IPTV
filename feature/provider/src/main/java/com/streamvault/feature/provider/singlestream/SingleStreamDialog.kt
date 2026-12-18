@@ -1,5 +1,10 @@
 package com.streamvault.feature.provider.singlestream
 
+import com.streamvault.domain.model.DrmScheme
+import com.streamvault.core.ui.components.AppFilterChip
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import android.graphics.Bitmap
 import android.widget.Toast
 import com.google.zxing.BarcodeFormat
@@ -25,7 +30,6 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.PlaylistPlay
-import androidx.compose.material.icons.filled.PlayCircleOutline
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -288,6 +292,19 @@ private fun ColumnScope.InputPage(
                 keyboardType = KeyboardType.Uri,
                 imeAction = ImeAction.Done,
                 error = headerError.takeIf { !ManagedPlaylists.isValidHeaderValue(state.referer) }
+            )
+            ExtraHeaderFields(
+                fields = state.headerFields,
+                onChange = viewModel::onHeaderFieldsChange,
+                invalid = state.inputError == SingleStreamInputError.INVALID_HEADER,
+                otherInvalid = state.inputError == SingleStreamInputError.INVALID_OTHER_HEADERS
+            )
+            DrmFields(
+                scheme = state.drmScheme,
+                license = state.drmLicense,
+                onSchemeChange = viewModel::onDrmSchemeChange,
+                onLicenseChange = viewModel::onDrmLicenseChange,
+                invalid = state.inputError == SingleStreamInputError.INVALID_DRM
             )
         }
         // A phone is the device that sends the link, so it never shows the code.
@@ -603,6 +620,99 @@ internal fun ErrorMessage(text: String) {
     }
 }
 
+/**
+ * Cookie, Origin and any other request headers under Advanced. [invalid] marks a Cookie or Origin
+ * value that cannot be sent; [otherInvalid] a malformed Other headers list.
+ */
+@Composable
+internal fun ExtraHeaderFields(
+    fields: HeaderFields,
+    onChange: ((HeaderFields) -> HeaderFields) -> Unit,
+    invalid: Boolean,
+    otherInvalid: Boolean,
+) {
+    val headerError = if (invalid) stringResource(R.string.single_stream_header_error) else null
+    LtrTextField(
+        value = fields.cookie,
+        onValueChange = { value -> onChange { it.copy(cookie = value) } },
+        label = stringResource(R.string.single_stream_cookie_label),
+        imeAction = ImeAction.Next,
+        error = headerError.takeIf { !fields.cookieValid }
+    )
+    LtrTextField(
+        value = fields.origin,
+        onValueChange = { value -> onChange { it.copy(origin = value) } },
+        label = stringResource(R.string.single_stream_origin_label),
+        keyboardType = KeyboardType.Uri,
+        imeAction = ImeAction.Next,
+        error = headerError.takeIf { !fields.originValid }
+    )
+    LtrTextField(
+        value = fields.other,
+        onValueChange = { value -> onChange { it.copy(other = value) } },
+        label = stringResource(R.string.single_stream_other_headers_label),
+        placeholder = stringResource(R.string.single_stream_other_headers_placeholder),
+        imeAction = ImeAction.Next,
+        error = if (otherInvalid) stringResource(R.string.single_stream_other_headers_error) else null
+    )
+}
+
+/**
+ * DRM under Advanced: a scheme chip row (None first) and, once a scheme is chosen, the license
+ * field. The selected chip shows a check, so selection never relies on color alone.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun DrmFields(
+    scheme: DrmScheme?,
+    license: String,
+    onSchemeChange: (DrmScheme?) -> Unit,
+    onLicenseChange: (String) -> Unit,
+    invalid: Boolean,
+) {
+    val spacing = LocalAppSpacing.current
+    Text(
+        text = stringResource(R.string.single_stream_drm_label),
+        style = MaterialTheme.typography.titleSmall,
+        color = TextSecondary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis
+    )
+    // Wraps for long translations of "None"; the gap is wider than the focus ring's outset.
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+        verticalArrangement = Arrangement.spacedBy(spacing.sm),
+        modifier = Modifier.focusGroup()
+    ) {
+        val options = listOf<Pair<DrmScheme?, Int>>(
+            null to R.string.single_stream_drm_none,
+            DrmScheme.CLEARKEY to R.string.single_stream_drm_clearkey,
+            DrmScheme.WIDEVINE to R.string.single_stream_drm_widevine,
+            DrmScheme.PLAYREADY to R.string.single_stream_drm_playready
+        )
+        options.forEach { (option, label) ->
+            AppFilterChip(
+                label = stringResource(label),
+                selected = scheme == option,
+                onClick = { onSchemeChange(option) }
+            )
+        }
+    }
+    if (scheme != null) {
+        LtrTextField(
+            value = license,
+            onValueChange = onLicenseChange,
+            label = stringResource(
+                if (scheme == DrmScheme.CLEARKEY) R.string.single_stream_drm_keys_label
+                else R.string.single_stream_drm_license_label
+            ),
+            keyboardType = KeyboardType.Uri,
+            imeAction = ImeAction.Done,
+            error = if (invalid) stringResource(R.string.single_stream_drm_error) else null
+        )
+    }
+}
+
 /** URL and header fields: content is always left-to-right, even in RTL locales. */
 @Composable
 internal fun LtrTextField(
@@ -660,21 +770,6 @@ internal fun SingleStreamTextField(
         keyboardActions = KeyboardActions(onAny = { onIme?.invoke() }),
         colors = { containerFocused -> tvOutlinedFieldColors(containerFocused) }
     )
-}
-
-/** Tertiary entry point to the Single stream dialog, for screens whose primary action is something else. */
-@Composable
-fun SingleStreamEntryButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val spacing = LocalAppSpacing.current
-    TvTertiaryButton(onClick = onClick, modifier = modifier) {
-        Icon(Icons.Default.PlayCircleOutline, contentDescription = null)
-        Text(
-            text = stringResource(R.string.single_stream_title),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(start = spacing.xs)
-        )
-    }
 }
 
 private const val PRIMARY_FOCUS_ATTEMPTS = 20

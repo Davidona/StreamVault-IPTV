@@ -365,7 +365,9 @@ private fun PhoneCategoryPicker(
                 category.id == activeCategoryId -> Icons.Default.Check
                 else -> Icons.Default.Folder
             },
-            supportingText = if (locked) "$countLabel · $lockedLabel" else countLabel,
+            // Combined source: the provider leads, so same-named categories differ.
+            supportingText = listOfNotNull(category.providerLabel, countLabel, lockedLabel.takeIf { locked })
+                .joinToString(" · "),
             onClick = { viewModel.selectCategoryFromOverlay(category) },
         )
     }

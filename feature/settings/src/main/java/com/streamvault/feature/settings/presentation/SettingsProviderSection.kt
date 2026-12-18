@@ -53,6 +53,8 @@ import com.streamvault.domain.settings.PlaybackQualityPreferenceScope
 public fun LazyListScope.providerSection(
     uiState: SettingsUiState,
     onAddProvider: () -> Unit,
+    /** Null hides the Single stream button. */
+    onSingleStream: (() -> Unit)?,
     onEditProvider: (Provider) -> Unit,
     onNavigateToParentalControl: (Long) -> Unit,
     viewModel: SettingsViewModel,
@@ -88,13 +90,29 @@ public fun LazyListScope.providerSection(
                     )
                 }
             }
-            CompactSettingsActionChip(
-                label = stringResource(R.string.settings_add_provider),
-                accent = Primary,
-                tone = SettingsChipTone.Secondary,
-                onClick = onAddProvider,
-                modifier = if (targetItemId == "sources.add") targetFocusModifier else Modifier,
-            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                CompactSettingsActionChip(
+                    label = stringResource(R.string.settings_add_provider),
+                    accent = Primary,
+                    tone = SettingsChipTone.Secondary,
+                    onClick = onAddProvider,
+                    modifier = if (targetItemId == "sources.add") targetFocusModifier else Modifier,
+                )
+                // After Add Provider, which keeps the page's entry focus. Watch one stream link without adding a
+                // provider; the dialog can also save it to a playlist.
+                if (onSingleStream != null) {
+                    CompactSettingsActionChip(
+                        label = stringResource(R.string.settings_single_stream),
+                        accent = Primary,
+                        tone = SettingsChipTone.Secondary,
+                        onClick = onSingleStream,
+                        modifier = if (targetItemId == "sources.single_stream") targetFocusModifier else Modifier,
+                    )
+                }
+            }
         }
     }
     if (!uiState.providersLoaded) {

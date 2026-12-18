@@ -262,7 +262,6 @@
     <string name="settings_live_buffer_large">크게</string>
     <string name="settings_live_buffer_medium">보통</string>
     <string name="settings_live_buffer_size">라이브 버퍼 크기</string>
-    <string name="settings_live_buffer_small">작게</string>
     <string name="settings_live_overlay_timeout">Live TV 오버레이 자동 숨김</string>
     <string name="settings_live_timeshift_backend_auto">자동</string>
     <string name="settings_live_timeshift_backend_memory">메모리</string>
@@ -568,6 +567,7 @@
     <string name="settings_provider_live_onboarding_failed">라이브 설정을 다시 시도해야 합니다. 이 공급자를 동기화하여 다시 시도하세요.</string>
     <string name="settings_no_providers">설정된 공급자가 없습니다</string>
     <string name="settings_add_provider">공급자 추가</string>
+    <string name="settings_single_stream">단일 스트림</string>
     <string name="settings_provider_selector_hint">공급자를 선택해 세부 정보와 작업을 확인하세요.</string>
     <string name="settings_no_providers_subtitle">제공자를 추가하면 재생, 가이드 데이터, 그리고 TV 환경의 나머지 기능을 사용할 수 있습니다.</string>
     <string name="settings_recording_storage_title">녹화 저장소</string>

@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">Pojedinačni stream</string>
     <string name="single_stream_subtitle">Reproduciraj poveznicu streama ili je spremi u jedan od svojih playlista.</string>
-    <string name="single_stream_setup_hint">Imate samo jednu poveznicu streama?</string>
     <string name="single_stream_url_label">URL streama</string>
     <string name="single_stream_url_error">Unesite poveznicu koja počinje s http://, https://, rtsp://, rtmp://, udp:// ili rtp://.</string>
     <string name="single_stream_advanced_show">Prikaži napredne opcije</string>
@@ -422,6 +421,16 @@
     <string name="single_stream_user_agent_label">User-Agent (neobavezno)</string>
     <string name="single_stream_referer_label">Referer (neobavezno)</string>
     <string name="single_stream_header_error">Uklonite prijelome redaka i kontrolne znakove iz ove vrijednosti.</string>
+    <string name="single_stream_cookie_label">Cookie (neobavezno)</string>
+    <string name="single_stream_origin_label">Origin (neobavezno)</string>
+    <string name="single_stream_other_headers_label">Ostala zaglavlja (neobavezno)</string>
+    <string name="single_stream_other_headers_placeholder">Naziv=vrijednost&amp;Naziv=vrijednost</string>
+    <string name="single_stream_other_headers_error">Svako zaglavlje napišite kao Naziv=vrijednost i odvojite ih znakom &amp;. User-Agent i Referer imaju vlastita polja.</string>
+    <string name="single_stream_drm_label">DRM (neobavezno)</string>
+    <string name="single_stream_drm_none">Ništa</string>
+    <string name="single_stream_drm_keys_label">Ključevi (KID:KEY) ili URL licence</string>
+    <string name="single_stream_drm_license_label">URL poslužitelja licenci (neobavezno)</string>
+    <string name="single_stream_drm_error">Unesite URL poslužitelja licenci ili za ClearKey ključeve u obliku KID:KEY.</string>
     <string name="single_stream_recent_title">Nedavno</string>
     <string name="single_stream_recent_remove">Ukloni %1$s iz nedavnih</string>
     <string name="single_stream_play">Reproduciraj</string>

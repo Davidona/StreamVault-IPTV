@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">สตรีมเดี่ยว</string>
     <string name="single_stream_subtitle">เล่นลิงก์สตรีม หรือบันทึกลงในเพลย์ลิสต์ของคุณ</string>
-    <string name="single_stream_setup_hint">มีลิงก์สตรีมเพียงลิงก์เดียวใช่ไหม</string>
     <string name="single_stream_url_label">URL ของสตรีม</string>
     <string name="single_stream_url_error">ป้อนลิงก์ที่ขึ้นต้นด้วย http://, https://, rtsp://, rtmp://, udp:// หรือ rtp://</string>
     <string name="single_stream_advanced_show">แสดงตัวเลือกขั้นสูง</string>
@@ -422,6 +421,16 @@
     <string name="single_stream_user_agent_label">User-Agent (ไม่บังคับ)</string>
     <string name="single_stream_referer_label">Referer (ไม่บังคับ)</string>
     <string name="single_stream_header_error">ลบการขึ้นบรรทัดใหม่และอักขระควบคุมออกจากค่านี้</string>
+    <string name="single_stream_cookie_label">Cookie (ไม่บังคับ)</string>
+    <string name="single_stream_origin_label">Origin (ไม่บังคับ)</string>
+    <string name="single_stream_other_headers_label">ส่วนหัวอื่นๆ (ไม่บังคับ)</string>
+    <string name="single_stream_other_headers_placeholder">ชื่อ=ค่า&amp;ชื่อ=ค่า</string>
+    <string name="single_stream_other_headers_error">เขียนแต่ละส่วนหัวในรูปแบบ ชื่อ=ค่า และคั่นด้วย &amp; โดย User-Agent และ Referer มีช่องของตัวเอง</string>
+    <string name="single_stream_drm_label">DRM (ไม่บังคับ)</string>
+    <string name="single_stream_drm_none">ไม่มี</string>
+    <string name="single_stream_drm_keys_label">คีย์ (KID:KEY) หรือ URL ใบอนุญาต</string>
+    <string name="single_stream_drm_license_label">URL ของเซิร์ฟเวอร์ใบอนุญาต (ไม่บังคับ)</string>
+    <string name="single_stream_drm_error">ป้อน URL ของเซิร์ฟเวอร์ใบอนุญาต หรือสำหรับ ClearKey ให้ป้อนคีย์ในรูปแบบ KID:KEY</string>
     <string name="single_stream_recent_title">ล่าสุด</string>
     <string name="single_stream_recent_remove">นำ %1$s ออกจากรายการล่าสุด</string>
     <string name="single_stream_play">เล่น</string>

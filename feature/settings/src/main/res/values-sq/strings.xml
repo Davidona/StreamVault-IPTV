@@ -289,7 +289,6 @@
     <string name="settings_live_buffer_large">E madhe</string>
     <string name="settings_live_buffer_medium">Mesatare</string>
     <string name="settings_live_buffer_size">Madhësia e buferit live</string>
-    <string name="settings_live_buffer_small">E vogël</string>
     <string name="settings_live_overlay_timeout">Fshehja automatike e mbivendosjeve të Live TV</string>
     <string name="settings_live_timeshift_backend_auto">Automatike</string>
     <string name="settings_live_timeshift_backend_memory">Memoria</string>
@@ -647,6 +646,7 @@
     <string name="settings_provider_live_onboarding_failed">Konfigurimi i drejtpërdrejtë kërkon një riprovim. Sinkronizo këtë ofrues për të provuar përsëri.</string>
     <string name="settings_no_providers">Nuk ka ofrues të konfiguruar</string>
     <string name="settings_add_provider">Shto ofrues</string>
+    <string name="settings_single_stream">Transmetim i vetëm</string>
     <string name="settings_provider_selector_hint">Zgjidh një ofrues të ruajtur për të parë detajet dhe veprimet e tij.</string>
     <string name="settings_provider_inventory_title">Ofruesit e tu</string>
     <string name="settings_provider_in_use">Në përdorim</string>

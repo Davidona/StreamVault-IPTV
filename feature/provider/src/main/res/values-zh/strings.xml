@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">单个流</string>
     <string name="single_stream_subtitle">播放流链接，或将其保存到你的某个播放列表。</string>
-    <string name="single_stream_setup_hint">只有一个流链接？</string>
     <string name="single_stream_url_label">流 URL</string>
     <string name="single_stream_url_error">请输入以 http://、https://、rtsp://、rtmp://、udp:// 或 rtp:// 开头的链接。</string>
     <string name="single_stream_advanced_show">显示高级选项</string>
@@ -422,6 +421,16 @@
     <string name="single_stream_user_agent_label">User-Agent（可选）</string>
     <string name="single_stream_referer_label">Referer（可选）</string>
     <string name="single_stream_header_error">请从此值中删除换行符和控制字符。</string>
+    <string name="single_stream_cookie_label">Cookie（可选）</string>
+    <string name="single_stream_origin_label">Origin（可选）</string>
+    <string name="single_stream_other_headers_label">其他请求头（可选）</string>
+    <string name="single_stream_other_headers_placeholder">名称=值&amp;名称=值</string>
+    <string name="single_stream_other_headers_error">请将每个请求头写成 名称=值，并用 &amp; 分隔。User-Agent 和 Referer 有各自的输入框。</string>
+    <string name="single_stream_drm_label">DRM（可选）</string>
+    <string name="single_stream_drm_none">无</string>
+    <string name="single_stream_drm_keys_label">密钥（KID:KEY）或许可证网址</string>
+    <string name="single_stream_drm_license_label">许可证服务器网址（可选）</string>
+    <string name="single_stream_drm_error">请输入许可证服务器网址；ClearKey 也可输入 KID:KEY 格式的密钥。</string>
     <string name="single_stream_recent_title">最近</string>
     <string name="single_stream_recent_remove">从最近中移除%1$s</string>
     <string name="single_stream_play">播放</string>

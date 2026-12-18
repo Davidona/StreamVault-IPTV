@@ -262,7 +262,6 @@
     <string name="settings_live_buffer_large">Besar</string>
     <string name="settings_live_buffer_medium">Sedang</string>
     <string name="settings_live_buffer_size">Ukuran buffer langsung</string>
-    <string name="settings_live_buffer_small">Kecil</string>
     <string name="settings_live_overlay_timeout">Sembunyikan Otomatis Overlay Live TV</string>
     <string name="settings_live_timeshift_backend_auto">Otomatis</string>
     <string name="settings_live_timeshift_backend_memory">Memori</string>
@@ -568,6 +567,7 @@
     <string name="settings_provider_live_onboarding_failed">Pengaturan langsung perlu dicoba ulang. Sinkronkan penyedia ini untuk mencoba lagi.</string>
     <string name="settings_no_providers">Tidak ada penyedia yang dikonfigurasi</string>
     <string name="settings_add_provider">Tambahkan Penyedia</string>
+    <string name="settings_single_stream">Stream tunggal</string>
     <string name="settings_provider_selector_hint">Pilih penyedia untuk melihat detail dan tindakan.</string>
     <string name="settings_no_providers_subtitle">Tambahkan penyedia untuk membuka kunci pemutaran, memandu data, dan pengalaman TV lainnya.</string>
     <string name="settings_recording_storage_title">Penyimpanan Rekaman</string>

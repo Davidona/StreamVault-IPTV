@@ -397,8 +397,13 @@ fun MovieCard(
     width: Dp = 136.dp,
     height: Dp = 204.dp
 ) {
+    val movieProvider = LocalVodProviderLabels.current[movie.providerId]
     val movieDescription = buildString {
         append(movie.name)
+        movieProvider?.let {
+            append(". ")
+            append(it)
+        }
         movie.year?.takeIf { it.isNotBlank() }?.let {
             append(". ")
             append(it)
@@ -514,8 +519,13 @@ fun SeriesCard(
     width: Dp = 136.dp,
     height: Dp = 204.dp
 ) {
+    val seriesProvider = LocalVodProviderLabels.current[series.providerId]
     val seriesDescription = buildString {
         append(series.name)
+        seriesProvider?.let {
+            append(". ")
+            append(it)
+        }
         subtitle?.takeIf { it.isNotBlank() }?.let {
             append(". ")
             append(it)

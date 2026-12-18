@@ -80,6 +80,93 @@ class SingleStreamViewModelTest {
     }
 
     @Test
+    fun `a pasted link with options fills the fields and plays with drm`() {
+        viewModel.onUrlChange(
+            "https://cdn.example/live/cenc.mpd|User-Agent=Mozilla/5.0 (X11; Linux)&drmScheme=clearkey&drmLicense=00112233445566778899aabbccddeeff:ffeeddccbbaa99887766554433221100"
+        )
+
+        val state = viewModel.state.value
+        assertThat(state.url).isEqualTo("https://cdn.example/live/cenc.mpd")
+        assertThat(state.userAgent).isEqualTo("Mozilla/5.0 (X11; Linux)")
+        assertThat(state.drmScheme).isEqualTo(com.streamvault.domain.model.DrmScheme.CLEARKEY)
+        assertThat(state.drmLicense).isEqualTo("00112233445566778899aabbccddeeff:ffeeddccbbaa99887766554433221100")
+        assertThat(state.showAdvanced).isTrue()
+
+        viewModel.onPlay()
+
+        val request = (viewModel.events.value as SingleStreamEvent.Play).request
+        assertThat(request.streamUrl).isEqualTo("https://cdn.example/live/cenc.mpd")
+        assertThat(request.requestHeaders).containsExactly("User-Agent", "Mozilla/5.0 (X11; Linux)")
+        assertThat(request.drmScheme).isEqualTo("CLEARKEY")
+        assertThat(request.drmLicense).isEqualTo("00112233445566778899aabbccddeeff:ffeeddccbbaa99887766554433221100")
+        assertThat(request.toString()).doesNotContain("ffeeddcc")
+        assertThat(history.recent.value.single().drmScheme).isEqualTo(com.streamvault.domain.model.DrmScheme.CLEARKEY)
+    }
+
+    @Test
+    fun `cookie, origin and other headers from a pasted link reach the player and recent`() {
+        viewModel.onUrlChange("https://cdn.example/live.m3u8|Cookie=SESSIONID=abcd&Origin=https://site.example&X-Token=t1")
+
+        val fields = viewModel.state.value.headerFields
+        assertThat(fields).isEqualTo(HeaderFields(cookie = "SESSIONID=abcd", origin = "https://site.example", other = "X-Token=t1"))
+        assertThat(viewModel.state.value.showAdvanced).isTrue()
+
+        viewModel.onHeaderFieldsChange { it.copy(other = "X-Token=t2&X-Other=o") }
+        viewModel.onPlay()
+
+        val request = (viewModel.events.value as SingleStreamEvent.Play).request
+        assertThat(request.requestHeaders).containsExactly(
+            "X-Token", "t2", "X-Other", "o", "Cookie", "SESSIONID=abcd", "Origin", "https://site.example"
+        )
+        assertThat(history.recent.value.single().headers).containsEntry("Cookie", "SESSIONID=abcd")
+    }
+
+    @Test
+    fun `malformed other headers show their own error and do not play`() {
+        viewModel.onUrlChange("https://cdn.example/live.m3u8")
+        viewModel.onHeaderFieldsChange { it.copy(other = "not a header") }
+
+        viewModel.onPlay()
+
+        assertThat(viewModel.state.value.inputError).isEqualTo(SingleStreamInputError.INVALID_OTHER_HEADERS)
+        assertThat(viewModel.events.value).isNull()
+
+        viewModel.onHeaderFieldsChange { it.copy(other = "", cookie = "a\nb") }
+        viewModel.onPlay()
+        assertThat(viewModel.state.value.inputError).isEqualTo(SingleStreamInputError.INVALID_HEADER)
+    }
+
+    @Test
+    fun `a bad drm license shows its error and does not play`() {
+        viewModel.onUrlChange("https://cdn.example/live/cenc.mpd")
+        viewModel.onDrmSchemeChange(com.streamvault.domain.model.DrmScheme.WIDEVINE)
+        viewModel.onDrmLicenseChange("00112233445566778899aabbccddeeff:ffeeddccbbaa99887766554433221100")
+
+        viewModel.onPlay()
+
+        assertThat(viewModel.state.value.inputError).isEqualTo(SingleStreamInputError.INVALID_DRM)
+        assertThat(viewModel.events.value).isNull()
+
+        viewModel.onDrmSchemeChange(null)
+        viewModel.onPlay()
+        val request = (viewModel.events.value as SingleStreamEvent.Play).request
+        assertThat(request.drmScheme).isNull()
+        assertThat(request.drmLicense).isNull()
+    }
+
+    @Test
+    fun `a pipe link typed character by character is split on play`() {
+        "https://h/x.mpd|drmLicense=00112233445566778899aabbccddeeff:ffeeddccbbaa99887766554433221100".forEach { char -> viewModel.onUrlChange(viewModel.state.value.url + char) }
+        assertThat(viewModel.state.value.url).contains("|")
+
+        viewModel.onPlay()
+
+        val request = (viewModel.events.value as SingleStreamEvent.Play).request
+        assertThat(request.streamUrl).isEqualTo("https://h/x.mpd")
+        assertThat(request.drmScheme).isEqualTo("CLEARKEY")
+    }
+
+    @Test
     fun `add to playlist with no playlists goes straight to naming a new one`() = runTest {
         viewModel.onUrlChange("https://cdn.example/a.m3u8")
 

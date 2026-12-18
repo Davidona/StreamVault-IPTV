@@ -262,7 +262,6 @@
     <string name="settings_live_buffer_large">Μεγάλο</string>
     <string name="settings_live_buffer_medium">Μεσαίο</string>
     <string name="settings_live_buffer_size">Μέγεθος buffer ζωντανής</string>
-    <string name="settings_live_buffer_small">Μικρό</string>
     <string name="settings_live_overlay_timeout">Αυτόματη απόκρυψη επικαλύψεων Live TV</string>
     <string name="settings_live_timeshift_backend_auto">Αυτόματο</string>
     <string name="settings_live_timeshift_backend_memory">Μνήμη</string>
@@ -568,6 +567,7 @@
     <string name="settings_provider_live_onboarding_failed">Η ρύθμιση Live χρειάζεται επανάληψη. Συγχρονίστε αυτόν τον πάροχο για νέα προσπάθεια.</string>
     <string name="settings_no_providers">Δεν έχουν ρυθμιστεί πάροχοι</string>
     <string name="settings_add_provider">Προσθήκη παρόχου</string>
+    <string name="settings_single_stream">Μεμονωμένη ροή</string>
     <string name="settings_provider_selector_hint">Επιλέξτε έναν πάροχο για να δείτε λεπτομέρειες και ενέργειες.</string>
     <string name="settings_no_providers_subtitle">Προσθέστε έναν πάροχο για να ενεργοποιήσετε την αναπαραγωγή, τα δεδομένα οδηγού και το υπόλοιπο TV περιβάλλον.</string>
     <string name="settings_recording_storage_title">Αποθήκευση εγγραφών</string>

@@ -385,3 +385,21 @@ private fun containsToken(normalizedValue: String, token: String): Boolean {
 }
 
 private fun Int?.orZero(): Int = this ?: 0
+
+/**
+ * Like [findMovieGroups], but over several providers' movies (a combined source): the group key leaves out the
+ * provider, so the same title from two providers lands in one group.
+ */
+internal fun findCrossProviderMovieGroups(
+    movies: List<Movie>,
+    mode: VodDuplicateHandlingMode
+): List<VodGroup<Movie>> = findVodGroups(
+    movies, mode, ::crossProviderMovieGroupKey, { normalizedMovieTitle(it.name) }, ::movieDisplayYear,
+    ::movieDuplicateConfidence
+)
+
+internal fun crossProviderMovieGroupKey(movie: Movie): String {
+    val tmdbId = movie.tmdbId?.takeIf { it > 0L }
+    if (tmdbId != null) return "movie:tmdb:$tmdbId"
+    return "movie:${normalizedMovieTitle(movie.name)}:${movieDisplayYear(movie) ?: 0}"
+}

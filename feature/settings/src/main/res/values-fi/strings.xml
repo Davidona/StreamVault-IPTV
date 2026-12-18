@@ -262,7 +262,6 @@
     <string name="settings_live_buffer_large">Suuri</string>
     <string name="settings_live_buffer_medium">Keskikokoinen</string>
     <string name="settings_live_buffer_size">Live-puskurin koko</string>
-    <string name="settings_live_buffer_small">Pieni</string>
     <string name="settings_live_overlay_timeout">Live TV:n peittokuvien automaattinen piilotus</string>
     <string name="settings_live_timeshift_backend_auto">Automaattinen</string>
     <string name="settings_live_timeshift_backend_memory">Muisti</string>
@@ -572,6 +571,7 @@
     <string name="settings_provider_live_onboarding_failed">Live-asennus tarvitsee uusintayrityksen. Synkronoi tämä palveluntarjoaja yrittääksesi uudelleen.</string>
     <string name="settings_no_providers">Palveluntarjoajia ei ole määritetty</string>
     <string name="settings_add_provider">Lisää palveluntarjoaja</string>
+    <string name="settings_single_stream">Yksittäinen striimi</string>
     <string name="settings_provider_selector_hint">Valitse palveluntarjoaja nähdäksesi tiedot ja toiminnot.</string>
     <string name="settings_no_providers_subtitle">Lisää palveluntarjoaja avataksesi toiston, opastiedon ja muun TV-kokemuksen.</string>
     <string name="settings_recording_storage_title">Tallennustallennus</string>

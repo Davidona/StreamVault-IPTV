@@ -1,5 +1,7 @@
 ﻿package com.streamvault.feature.catalog.presentation.series
 
+import com.streamvault.feature.catalog.presentation.components.LocalVodProviderLabels
+import androidx.compose.runtime.CompositionLocalProvider
 import com.streamvault.core.ui.design.BrowseColors
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
@@ -136,6 +138,30 @@ fun SeriesScreen(
     onContinueWatchingPlay: (PlaybackHistory) -> Unit,
     scaffold: CatalogScaffoldContent,
     viewModel: SeriesViewModel = hiltViewModel()
+) {
+    // A combined source: tiles name the provider each title comes from.
+    val providerLabels by viewModel.providerLabels.collectAsStateWithLifecycle()
+    CompositionLocalProvider(LocalVodProviderLabels provides providerLabels) {
+        SeriesScreenBody(
+            onSeriesClick = onSeriesClick,
+            onSeriesIdClick = onSeriesIdClick,
+            onFeaturedPlay = onFeaturedPlay,
+            onContinueWatchingPlay = onContinueWatchingPlay,
+            scaffold = scaffold,
+            viewModel = viewModel
+        )
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun SeriesScreenBody(
+    onSeriesClick: (Series) -> Unit,
+    onSeriesIdClick: (Long) -> Unit,
+    onFeaturedPlay: (PlaybackHistory) -> Unit = {},
+    onContinueWatchingPlay: (PlaybackHistory) -> Unit,
+    scaffold: CatalogScaffoldContent,
+    viewModel: SeriesViewModel
 ) {
     LaunchedEffect(viewModel) {
         viewModel.resetPreviewRowsForScreenEntry()

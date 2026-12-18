@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">Yksittäinen striimi</string>
     <string name="single_stream_subtitle">Toista striimilinkki tai tallenna se johonkin soittolistaasi.</string>
-    <string name="single_stream_setup_hint">Onko sinulla vain yksi striimilinkki?</string>
     <string name="single_stream_url_label">Striimin URL</string>
     <string name="single_stream_url_error">Anna linkki, joka alkaa merkinnällä http://, https://, rtsp://, rtmp://, udp:// tai rtp://.</string>
     <string name="single_stream_advanced_show">Näytä lisäasetukset</string>
@@ -422,6 +421,16 @@
     <string name="single_stream_user_agent_label">User-Agent (valinnainen)</string>
     <string name="single_stream_referer_label">Referer (valinnainen)</string>
     <string name="single_stream_header_error">Poista tästä arvosta rivinvaihdot ja ohjausmerkit.</string>
+    <string name="single_stream_cookie_label">Cookie (valinnainen)</string>
+    <string name="single_stream_origin_label">Origin (valinnainen)</string>
+    <string name="single_stream_other_headers_label">Muut otsakkeet (valinnainen)</string>
+    <string name="single_stream_other_headers_placeholder">Nimi=arvo&amp;Nimi=arvo</string>
+    <string name="single_stream_other_headers_error">Kirjoita kukin otsake muodossa Nimi=arvo ja erota ne merkillä &amp;. User-Agentilla ja Refererillä on omat kenttänsä.</string>
+    <string name="single_stream_drm_label">DRM (valinnainen)</string>
+    <string name="single_stream_drm_none">Ei mitään</string>
+    <string name="single_stream_drm_keys_label">Avaimet (KID:KEY) tai lisenssin URL</string>
+    <string name="single_stream_drm_license_label">Lisenssipalvelimen URL (valinnainen)</string>
+    <string name="single_stream_drm_error">Anna lisenssipalvelimen URL tai ClearKeylle avaimet muodossa KID:KEY.</string>
     <string name="single_stream_recent_title">Viimeisimmät</string>
     <string name="single_stream_recent_remove">Poista %1$s viimeisimmistä</string>
     <string name="single_stream_play">Toista</string>

@@ -21,12 +21,10 @@ class SettingsPlaybackBufferModeTest {
     fun `formatPlaybackBufferModeLabel maps modes to settings labels`() {
         val context: Context = mock()
         whenever(context.getString(R.string.settings_live_buffer_auto)).thenReturn("Auto")
-        whenever(context.getString(R.string.settings_live_buffer_small)).thenReturn("Small")
         whenever(context.getString(R.string.settings_live_buffer_medium)).thenReturn("Medium")
         whenever(context.getString(R.string.settings_live_buffer_large)).thenReturn("Large")
 
         assertThat(formatPlaybackBufferModeLabel(PlaybackBufferMode.AUTO, context)).isEqualTo("Auto")
-        assertThat(formatPlaybackBufferModeLabel(PlaybackBufferMode.SMALL, context)).isEqualTo("Small")
         assertThat(formatPlaybackBufferModeLabel(PlaybackBufferMode.MEDIUM, context)).isEqualTo("Medium")
         assertThat(formatPlaybackBufferModeLabel(PlaybackBufferMode.LARGE, context)).isEqualTo("Large")
     }

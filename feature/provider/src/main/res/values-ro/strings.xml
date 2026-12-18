@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">Flux unic</string>
     <string name="single_stream_subtitle">Redă un link de flux sau salvează-l într-una dintre listele tale de redare.</string>
-    <string name="single_stream_setup_hint">Ai doar un link de flux?</string>
     <string name="single_stream_url_label">URL-ul fluxului</string>
     <string name="single_stream_url_error">Introdu un link care începe cu http://, https://, rtsp://, rtmp://, udp:// sau rtp://.</string>
     <string name="single_stream_advanced_show">Afișează opțiunile avansate</string>
@@ -422,6 +421,16 @@
     <string name="single_stream_user_agent_label">User-Agent (opțional)</string>
     <string name="single_stream_referer_label">Referer (opțional)</string>
     <string name="single_stream_header_error">Elimină sfârșiturile de linie și caracterele de control din această valoare.</string>
+    <string name="single_stream_cookie_label">Cookie (opțional)</string>
+    <string name="single_stream_origin_label">Origin (opțional)</string>
+    <string name="single_stream_other_headers_label">Alte antete (opțional)</string>
+    <string name="single_stream_other_headers_placeholder">Nume=valoare&amp;Nume=valoare</string>
+    <string name="single_stream_other_headers_error">Scrie fiecare antet ca Nume=valoare și separă-le cu &amp;. User-Agent și Referer au câmpuri proprii.</string>
+    <string name="single_stream_drm_label">DRM (opțional)</string>
+    <string name="single_stream_drm_none">Niciunul</string>
+    <string name="single_stream_drm_keys_label">Chei (KID:KEY) sau URL de licență</string>
+    <string name="single_stream_drm_license_label">URL-ul serverului de licențe (opțional)</string>
+    <string name="single_stream_drm_error">Introdu un URL de server de licențe sau, pentru ClearKey, cheile în forma KID:KEY.</string>
     <string name="single_stream_recent_title">Recente</string>
     <string name="single_stream_recent_remove">Elimină %1$s din recente</string>
     <string name="single_stream_play">Redă</string>

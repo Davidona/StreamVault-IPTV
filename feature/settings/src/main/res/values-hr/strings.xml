@@ -289,7 +289,6 @@
     <string name="settings_live_buffer_large">Velik</string>
     <string name="settings_live_buffer_medium">Srednji</string>
     <string name="settings_live_buffer_size">Veličina međuspremnika uživo</string>
-    <string name="settings_live_buffer_small">Mali</string>
     <string name="settings_live_overlay_timeout">Automatsko skrivanje prekrivača TV-a uživo</string>
     <string name="settings_live_timeshift_backend_auto">Automatski</string>
     <string name="settings_live_timeshift_backend_memory">Memorija</string>
@@ -648,6 +647,7 @@
     <string name="settings_provider_live_onboarding_failed">Postavljanje Live TV-a potrebno je ponoviti. Sinkronizirajte ovog pružatelja za ponovni pokušaj.</string>
     <string name="settings_no_providers">Nema konfiguriranih pružatelja</string>
     <string name="settings_add_provider">Dodaj pružatelja</string>
+    <string name="settings_single_stream">Pojedinačni stream</string>
     <string name="settings_provider_selector_hint">Odaberite spremljenog pružatelja za prikaz pojedinosti i radnji.</string>
     <string name="settings_provider_inventory_title">Vaši pružatelji</string>
     <string name="settings_provider_in_use">U upotrebi</string>

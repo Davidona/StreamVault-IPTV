@@ -394,6 +394,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">不可用</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps（直播流 %2$s）</string>
     <string name="player_diagnostics_ttff">首帧耗时</string>
+    <string name="player_diagnostics_buffered">已缓冲</string>
+    <string name="player_diagnostics_behind_live">落后直播</string>
+    <string name="player_diagnostics_seconds_value">%1$s 秒</string>
     <string name="player_diag_archive_xtream">支持 Xtream 回看（%1$s）</string>
     <string name="player_diag_archive_portal">支持门户存档（%1$s）</string>
     <string name="player_diag_archive_window_days">%1$d 天</string>

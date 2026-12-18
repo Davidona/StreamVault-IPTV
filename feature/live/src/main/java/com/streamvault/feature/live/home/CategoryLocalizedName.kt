@@ -16,7 +16,7 @@ fun Category.localizedName(): String = when (id) {
     VirtualCategoryIds.FAVORITES -> favoritesCategoryName()
     VirtualCategoryIds.RECENT -> recentCategoryName()
     ChannelRepository.ALL_CHANNELS_ID -> allChannelsCategoryName()
-    else -> providerCategoryName(name)
+    else -> providerCategoryName(displayName ?: name)
 }
 
 /** [localizedName] for code that cannot compose, such as lists built inside `remember`. */
@@ -24,7 +24,7 @@ fun Category.localizedName(resources: Resources): String = when (id) {
     VirtualCategoryIds.FAVORITES -> favoritesCategoryName(resources)
     VirtualCategoryIds.RECENT -> recentCategoryName(resources)
     ChannelRepository.ALL_CHANNELS_ID -> allChannelsCategoryName(resources)
-    else -> providerCategoryName(resources, name)
+    else -> providerCategoryName(resources, displayName ?: name)
 }
 
 /** Matches the stored name and the shown one, so a user can type either "Favorites" or its translation. */

@@ -59,6 +59,11 @@ public fun SettingsScreen(
     navigationDestinations: List<UiDestination> = emptyList(),
     onBack: () -> Unit = {},
     onAddProvider: () -> Unit = {},
+    /**
+     * The Single stream dialog (play a stream link, or save it to a playlist), drawn over the Providers page. Supplied
+     * by the app, which owns the provider feature; null hides the Single stream button.
+     */
+    singleStreamContent: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
     onEditProvider: (Provider) -> Unit = {},
     onNavigateToParentalControl: (Long) -> Unit = {},
     initialBackupImportUri: String? = null,
@@ -70,6 +75,10 @@ public fun SettingsScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     DisposableEffect(Unit) { onDispose { viewModel.stopEpgPhoneAdd() } }
     val settingsNavFocusRequester = remember { FocusRequester() }
+    var showSingleStreamDialog by rememberSaveable { mutableStateOf(false) }
+    if (showSingleStreamDialog && singleStreamContent != null) {
+        singleStreamContent { showSingleStreamDialog = false }
+    }
     val settingsSearchFocusRequester = remember { FocusRequester() }
 
     val snackbarHostState = remember { SnackbarHostState() }
@@ -655,6 +664,7 @@ public fun SettingsScreen(
                     dialogState = dialogState,
                     providerState = providerState,
                     onAddProvider = onAddProvider,
+                    onSingleStream = singleStreamContent?.let { { showSingleStreamDialog = true } },
                     onEditProvider = onEditProvider,
                     onNavigateToParentalControl = onNavigateToParentalControl,
                     onChooseRecordingFolder = {

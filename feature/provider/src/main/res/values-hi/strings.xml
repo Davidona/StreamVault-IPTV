@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">एकल स्ट्रीम</string>
     <string name="single_stream_subtitle">कोई स्ट्रीम लिंक चलाएँ या उसे अपनी किसी प्लेलिस्ट में सहेजें।</string>
-    <string name="single_stream_setup_hint">क्या आपके पास सिर्फ़ एक स्ट्रीम लिंक है?</string>
     <string name="single_stream_url_label">स्ट्रीम URL</string>
     <string name="single_stream_url_error">http://, https://, rtsp://, rtmp://, udp:// या rtp:// से शुरू होने वाला लिंक दर्ज करें।</string>
     <string name="single_stream_advanced_show">उन्नत विकल्प दिखाएँ</string>
@@ -422,6 +421,16 @@
     <string name="single_stream_user_agent_label">User-Agent (वैकल्पिक)</string>
     <string name="single_stream_referer_label">Referer (वैकल्पिक)</string>
     <string name="single_stream_header_error">इस मान से लाइन ब्रेक और कंट्रोल कैरेक्टर हटाएँ।</string>
+    <string name="single_stream_cookie_label">Cookie (वैकल्पिक)</string>
+    <string name="single_stream_origin_label">Origin (वैकल्पिक)</string>
+    <string name="single_stream_other_headers_label">अन्य हेडर (वैकल्पिक)</string>
+    <string name="single_stream_other_headers_placeholder">नाम=मान&amp;नाम=मान</string>
+    <string name="single_stream_other_headers_error">हर हेडर को नाम=मान के रूप में लिखें और उन्हें &amp; से अलग करें। User-Agent और Referer के अपने फ़ील्ड हैं।</string>
+    <string name="single_stream_drm_label">DRM (वैकल्पिक)</string>
+    <string name="single_stream_drm_none">कोई नहीं</string>
+    <string name="single_stream_drm_keys_label">कुंजियाँ (KID:KEY) या लाइसेंस URL</string>
+    <string name="single_stream_drm_license_label">लाइसेंस सर्वर URL (वैकल्पिक)</string>
+    <string name="single_stream_drm_error">लाइसेंस सर्वर URL डालें, या ClearKey के लिए कुंजियाँ KID:KEY के रूप में।</string>
     <string name="single_stream_recent_title">हाल के</string>
     <string name="single_stream_recent_remove">हाल के से %1$s हटाएँ</string>
     <string name="single_stream_play">चलाएँ</string>

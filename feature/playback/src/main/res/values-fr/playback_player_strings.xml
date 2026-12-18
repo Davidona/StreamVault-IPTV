@@ -394,6 +394,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">Indisponible</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s ips (flux %2$s)</string>
     <string name="player_diagnostics_ttff">Délai avant la première image</string>
+    <string name="player_diagnostics_buffered">En mémoire tampon</string>
+    <string name="player_diagnostics_behind_live">Retard sur le direct</string>
+    <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Replay Xtream pris en charge (%1$s)</string>
     <string name="player_diag_archive_portal">Archive du portail prise en charge (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d jour(s)</string>

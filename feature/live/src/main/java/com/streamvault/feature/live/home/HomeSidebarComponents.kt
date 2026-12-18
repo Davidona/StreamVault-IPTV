@@ -373,14 +373,18 @@ fun CategoryItem(
                     modifier = Modifier.padding(end = 8.dp)
                 )
             }
-            LiveFocusedMarqueeText(
-                text = category.localizedName(),
-                isFocused = isFocused,
-                style = MaterialTheme.typography.bodyMedium,
-                maxLines = 1,
-                fontWeight = if (isSelected) FontWeight.SemiBold else null,
-                modifier = Modifier.weight(1f)
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                LiveFocusedMarqueeText(
+                    text = category.localizedName(),
+                    isFocused = isFocused,
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 1,
+                    fontWeight = if (isSelected) FontWeight.SemiBold else null
+                )
+                category.providerLabel?.let { provider ->
+                    CategoryProviderLine(provider = provider, isSelected = isSelected, isFocused = isFocused)
+                }
+            }
 
             Text(
                 text = category.count.toString(),

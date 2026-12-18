@@ -414,7 +414,6 @@
     <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
     <string name="single_stream_title">Единечен стрим</string>
     <string name="single_stream_subtitle">Пушти врска до стрим или зачувај ја во една од твоите плејлисти.</string>
-    <string name="single_stream_setup_hint">Имаш само една врска до стрим?</string>
     <string name="single_stream_url_label">URL на стримот</string>
     <string name="single_stream_url_error">Внеси врска што започнува со http://, https://, rtsp://, rtmp://, udp:// или rtp://.</string>
     <string name="single_stream_advanced_show">Прикажи напредни опции</string>
@@ -422,6 +421,16 @@
     <string name="single_stream_user_agent_label">User-Agent (по избор)</string>
     <string name="single_stream_referer_label">Referer (по избор)</string>
     <string name="single_stream_header_error">Отстрани ги прекините на редови и контролните знаци од оваа вредност.</string>
+    <string name="single_stream_cookie_label">Cookie (по избор)</string>
+    <string name="single_stream_origin_label">Origin (по избор)</string>
+    <string name="single_stream_other_headers_label">Други заглавија (по избор)</string>
+    <string name="single_stream_other_headers_placeholder">Име=вредност&amp;Име=вредност</string>
+    <string name="single_stream_other_headers_error">Секое заглавие напишете како Име=вредност и одделете ги со &amp;. User-Agent и Referer имаат свои полиња.</string>
+    <string name="single_stream_drm_label">DRM (по избор)</string>
+    <string name="single_stream_drm_none">Нема</string>
+    <string name="single_stream_drm_keys_label">Клучеви (KID:KEY) или URL на лиценца</string>
+    <string name="single_stream_drm_license_label">URL на сервер за лиценци (по избор)</string>
+    <string name="single_stream_drm_error">Внесете URL на сервер за лиценци или, за ClearKey, клучевите во облик KID:KEY.</string>
     <string name="single_stream_recent_title">Неодамнешни</string>
     <string name="single_stream_recent_remove">Отстрани го %1$s од неодамнешните</string>
     <string name="single_stream_play">Пушти</string>

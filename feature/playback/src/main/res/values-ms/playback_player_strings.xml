@@ -383,6 +383,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">Tidak tersedia</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps (strim %2$s)</string>
     <string name="player_diagnostics_ttff">Masa ke Bingkai Pertama</string>
+    <string name="player_diagnostics_buffered">Dibuffer</string>
+    <string name="player_diagnostics_behind_live">Di belakang siaran langsung</string>
+    <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Catch-up Xtream disokong (%1$s)</string>
     <string name="player_diag_archive_portal">Arkib portal disokong (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d hari</string>
