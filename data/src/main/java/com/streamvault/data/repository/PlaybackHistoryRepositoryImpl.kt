@@ -4,6 +4,8 @@ import com.streamvault.data.local.DatabaseTransactionRunner
 import com.streamvault.data.local.dao.EpisodeDao
 import com.streamvault.data.local.dao.MovieDao
 import com.streamvault.data.local.dao.PlaybackHistoryDao
+import com.streamvault.data.local.dao.PlaybackHistoryRemovalDao
+import com.streamvault.data.local.entity.PlaybackHistoryRemovalEntity
 import com.streamvault.data.mapper.toDomain
 import com.streamvault.data.mapper.toEntity
 import com.streamvault.domain.model.ContentType
@@ -11,6 +13,10 @@ import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.PlaybackWatchedStatus
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.repository.PlaybackHistoryRepository
+import com.streamvault.domain.sync.progress.RemoteProgressChange
+import com.streamvault.domain.sync.progress.RemoteProgressApplyResult
+import com.streamvault.domain.sync.progress.SYNCABLE_PROGRESS_TYPES
+import com.streamvault.domain.sync.progress.WatchProgressMergePolicy
 import com.streamvault.domain.util.DEFAULT_PLAYBACK_COMPLETION_THRESHOLD
 import com.streamvault.domain.util.isPlaybackComplete
 import java.util.concurrent.ConcurrentHashMap
@@ -22,7 +28,10 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.SharingStarted
@@ -45,9 +54,16 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
     private val movieDao: MovieDao,
     private val episodeDao: EpisodeDao,
     private val transactionRunner: DatabaseTransactionRunner,
-    private val liveWatchUsageRepository: com.streamvault.domain.repository.LiveWatchUsageRepository? = null
+    private val liveWatchUsageRepository: com.streamvault.domain.repository.LiveWatchUsageRepository? = null,
+    /** Records removed rows for watch progress sync; without it removals are simply not recorded. */
+    private val removalDao: PlaybackHistoryRemovalDao? = null
 ) : PlaybackHistoryRepository {
     private val repositoryScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val syncableChanges = MutableSharedFlow<Unit>(
+        extraBufferCapacity = 1,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST
+    )
+    override val syncableHistoryChanges: Flow<Unit> = syncableChanges.asSharedFlow()
     private val pendingResumeUpdates = ConcurrentHashMap<PlaybackKey, PlaybackHistory>()
     private val pendingResumeUpdatesState = MutableStateFlow<Map<PlaybackKey, PlaybackHistory>>(emptyMap())
     private val pendingProgressMutex = Mutex()
@@ -203,6 +219,7 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
                     syncDenormalizedProgress(updatedHistory.contentId, updatedHistory.contentType, updatedHistory.providerId)
                 }
                 clearPendingResumeUpdateLocked(key)
+                notifySyncableChange(updatedHistory.contentType)
             }
             Result.success(Unit)
         } catch (cancelled: CancellationException) {
@@ -266,6 +283,7 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
                     syncDenormalizedProgress(updatedHistory.contentId, updatedHistory.contentType, updatedHistory.providerId)
                 }
                 clearPendingResumeUpdateLocked(key)
+                notifySyncableChange(updatedHistory.contentType)
             }
             Result.success(Unit)
         } catch (cancelled: CancellationException) {
@@ -300,6 +318,7 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
                 // boundaries flush this coalesced value to Room as one durable write.
                 pendingResumeUpdates[key] = updatedHistory
                 publishPendingResumeUpdates()
+                notifySyncableChange(updatedHistory.contentType)
             }
             Result.success(Unit)
         } catch (cancelled: CancellationException) {
@@ -312,12 +331,18 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
     override suspend fun removeFromHistory(contentId: Long, contentType: ContentType, providerId: Long): Result<Unit> = try {
         pendingProgressMutex.withLock {
             if (contentType == ContentType.LIVE) liveUsageRecorder?.clearContent(providerId, contentId)
-            pendingResumeUpdates.remove(PlaybackKey(contentId, contentType, providerId))
+            val pending = pendingResumeUpdates.remove(PlaybackKey(contentId, contentType, providerId))
+            val recordRemoval = contentType in SYNCABLE_PROGRESS_TYPES && shouldRecordRemovals()
             transactionRunner.inTransaction {
+                if (recordRemoval) {
+                    val stored = dao.get(contentId, contentType.name, providerId)?.toDomain()
+                    (stored ?: pending)?.let { recordRemovalFor(it, System.currentTimeMillis()) }
+                }
                 dao.delete(contentId, contentType.name, providerId)
                 syncDenormalizedProgress(contentId, contentType, providerId)
             }
             publishPendingResumeUpdates()
+            if (recordRemoval) notifySyncableChange(contentType)
         }
         Result.success(Unit)
     } catch (cancelled: CancellationException) {
@@ -329,13 +354,24 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
     override suspend fun clearAllHistory(): Result<Unit> = try {
         pendingProgressMutex.withLock {
             liveUsageRecorder?.clearAll()
+            val pendingSnapshot = pendingResumeUpdates.values.toList()
             pendingResumeUpdates.clear()
+            val recordRemovals = shouldRecordRemovals()
             transactionRunner.inTransaction {
+                if (recordRemovals) {
+                    val removedAt = System.currentTimeMillis()
+                    // Stored rows first: they carry the catalog keys; pending-only rows are the fallback.
+                    val rows = LinkedHashMap<PlaybackKey, PlaybackHistory>()
+                    pendingSnapshot.forEach { rows[it.playbackKey()] = it }
+                    dao.getAllSync().forEach { entity -> entity.toDomain().let { rows[it.playbackKey()] = it } }
+                    rows.values.forEach { recordRemovalFor(it, removedAt) }
+                }
                 dao.deleteAll()
                 movieDao.resetAllWatchProgress()
                 episodeDao.resetAllWatchProgress()
             }
             publishPendingResumeUpdates()
+            if (recordRemovals) syncableChanges.tryEmit(Unit)
         }
         Result.success(Unit)
     } catch (cancelled: CancellationException) {
@@ -398,12 +434,14 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
         // while its content was playing, which violates the providers FK) must not roll back or
         // block every other pending resume position.
         var firstFailure: Throwable? = null
+        var wroteSyncable = false
         snapshot.forEach { (key, history) ->
             try {
                 transactionRunner.inTransaction {
                     dao.insertOrUpdate(history.toEntity())
                     syncDenormalizedProgress(history.contentId, history.contentType, history.providerId)
                 }
+                if (history.contentType in SYNCABLE_PROGRESS_TYPES) wroteSyncable = true
                 pendingResumeUpdates.remove(key, history)
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -417,7 +455,163 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
             }
         }
         publishPendingResumeUpdates()
+        if (wroteSyncable) syncableChanges.tryEmit(Unit)
         firstFailure?.let { throw it }
+    }
+
+    private fun notifySyncableChange(contentType: ContentType) {
+        if (contentType in SYNCABLE_PROGRESS_TYPES) syncableChanges.tryEmit(Unit)
+    }
+
+    /** Removal records are only kept where sync can use them, and never in incognito mode. */
+    private suspend fun shouldRecordRemovals(): Boolean =
+        removalDao != null && !preferencesRepository.isIncognitoMode.first()
+
+    /** Upserts a removal record for a movie or episode row that has a provider key; call inside a transaction. */
+    private suspend fun recordRemovalFor(history: PlaybackHistory, removedAt: Long) {
+        if (history.contentType !in SYNCABLE_PROGRESS_TYPES) return
+        val remoteId = history.remoteContentId?.takeIf { it.isNotBlank() } ?: return
+        if (removalDao == null) return
+        upsertRemovalKeepingNewest(
+            PlaybackHistoryRemovalEntity(
+                providerId = history.providerId,
+                contentType = history.contentType,
+                remoteContentId = remoteId,
+                parentRemoteContentId = history.remoteSeriesId.orEmpty(),
+                removedAt = removedAt
+            )
+        )
+    }
+
+    /**
+     * Stores a removal unless a newer one is already recorded for the title: an older removal received from another
+     * device must not move the record back, or a viewing between the two removals would bring the title back.
+     * Call inside a transaction.
+     */
+    private suspend fun upsertRemovalKeepingNewest(removal: PlaybackHistoryRemovalEntity) {
+        val removals = removalDao ?: return
+        val known = removals.removedAt(
+            providerId = removal.providerId,
+            contentType = removal.contentType.name,
+            remoteContentId = removal.remoteContentId,
+            parentRemoteContentId = removal.parentRemoteContentId
+        )
+        if (known == null || removal.removedAt > known) removals.upsert(removal)
+    }
+
+    override suspend fun getSyncableHistory(limit: Int): List<PlaybackHistory> {
+        if (limit <= 0) return emptyList()
+        val persisted = dao.getSyncable(limit).map { it.toDomain() }.associateBy { it.playbackKey() }
+        val merged = LinkedHashMap(persisted)
+        pendingResumeUpdates.values
+            .filter { it.contentType in SYNCABLE_PROGRESS_TYPES }
+            .forEach { pending ->
+                val key = pending.playbackKey()
+                val stored = persisted[key]
+                // A progress save built by the player may lack the catalog keys the stored row has.
+                val overlaid = pending.copy(
+                    remoteContentId = pending.remoteContentId?.takeIf { it.isNotBlank() } ?: stored?.remoteContentId,
+                    remoteSeriesId = pending.remoteSeriesId?.takeIf { it.isNotBlank() } ?: stored?.remoteSeriesId
+                )
+                if (!overlaid.remoteContentId.isNullOrBlank()) merged[key] = overlaid
+            }
+        return merged.values
+            .sortedWith(compareByDescending<PlaybackHistory> { it.lastWatchedAt }.thenByDescending { it.contentId })
+            .take(limit)
+    }
+
+    override suspend fun getHistoryRemovals(sinceMs: Long): List<com.streamvault.domain.sync.progress.PlaybackHistoryRemoval> =
+        removalDao?.getSince(sinceMs).orEmpty().map {
+            com.streamvault.domain.sync.progress.PlaybackHistoryRemoval(
+                providerId = it.providerId,
+                contentType = it.contentType,
+                remoteContentId = it.remoteContentId,
+                remoteSeriesId = it.parentRemoteContentId.takeIf { parent -> parent.isNotEmpty() },
+                removedAt = it.removedAt
+            )
+        }
+
+    override suspend fun pruneHistoryRemovals(beforeMs: Long): Result<Unit> = try {
+        removalDao?.pruneBefore(beforeMs)
+        Result.success(Unit)
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (e: Exception) {
+        Result.error("Failed to prune history removals", e)
+    }
+
+    override suspend fun applyRemoteProgress(
+        changes: List<RemoteProgressChange>,
+        nowMs: Long
+    ): Result<RemoteProgressApplyResult> = try {
+        if (changes.isEmpty() || preferencesRepository.isIncognitoMode.first()) {
+            Result.success(RemoteProgressApplyResult(applied = 0))
+        } else {
+            pendingProgressMutex.withLock {
+                val touched = mutableListOf<PlaybackKey>()
+                var deferred = 0
+                transactionRunner.inTransaction {
+                    for (change in changes) {
+                        when (change) {
+                            is RemoteProgressChange.Upsert -> {
+                                val candidate = change.candidate
+                                val key = candidate.playbackKey()
+                                val local = pendingResumeUpdates[key]
+                                    ?: dao.get(candidate.contentId, candidate.contentType.name, candidate.providerId)?.toDomain()
+                                if (WatchProgressMergePolicy.isDeferred(local, candidate.lastWatchedAt, nowMs)) {
+                                    deferred++
+                                    continue
+                                }
+                                val merged = WatchProgressMergePolicy.merge(local, candidate, nowMs) ?: continue
+                                val toWrite = merged.copy(
+                                    streamUrl = XtreamUrlFactory.sanitizePersistedStreamUrl(merged.streamUrl, merged.providerId)
+                                )
+                                dao.insertOrUpdate(toWrite.toEntity())
+                                syncDenormalizedProgress(toWrite.contentId, toWrite.contentType, toWrite.providerId)
+                                touched += key
+                            }
+                            is RemoteProgressChange.Remove -> {
+                                // Keep the removal here too (no change signal): an older copy of the title from a
+                                // third device is then dropped, and this device passes the removal on.
+                                val remoteId = change.remoteContentId?.takeIf { it.isNotBlank() }
+                                if (remoteId != null && change.contentType in SYNCABLE_PROGRESS_TYPES) {
+                                    upsertRemovalKeepingNewest(
+                                        PlaybackHistoryRemovalEntity(
+                                            providerId = change.providerId,
+                                            contentType = change.contentType,
+                                            remoteContentId = remoteId,
+                                            parentRemoteContentId = change.remoteSeriesId.orEmpty(),
+                                            removedAt = change.removedAt
+                                        )
+                                    )
+                                }
+                                // Not in this device's catalog: there is no row to delete, only the record above.
+                                val contentId = change.contentId ?: continue
+                                val key = PlaybackKey(contentId, change.contentType, change.providerId)
+                                val local = pendingResumeUpdates[key]
+                                    ?: dao.get(contentId, change.contentType.name, change.providerId)?.toDomain()
+                                if (WatchProgressMergePolicy.isDeferred(local, change.removedAt, nowMs)) {
+                                    deferred++
+                                    continue
+                                }
+                                if (!WatchProgressMergePolicy.shouldRemove(local, change.removedAt, nowMs)) continue
+                                dao.delete(contentId, change.contentType.name, change.providerId)
+                                syncDenormalizedProgress(contentId, change.contentType, change.providerId)
+                                touched += key
+                            }
+                        }
+                    }
+                }
+                // Only after the transaction committed: the written or deleted row now supersedes the pending one.
+                touched.forEach { pendingResumeUpdates.remove(it) }
+                if (touched.isNotEmpty()) publishPendingResumeUpdates()
+                Result.success(RemoteProgressApplyResult(applied = touched.size, deferred = deferred))
+            }
+        }
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (e: Exception) {
+        Result.error("Failed to apply remote watch progress", e)
     }
 
     private fun clearPendingResumeUpdateLocked(key: PlaybackKey) {

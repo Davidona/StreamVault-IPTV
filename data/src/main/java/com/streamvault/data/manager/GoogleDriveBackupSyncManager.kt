@@ -109,7 +109,7 @@ class GoogleDriveBackupSyncManager private constructor(
     private val cachedAccountProvider: () -> GoogleSignInAccount?,
     private val tokenClient: DriveTokenClient,
     @Suppress("UNUSED_PARAMETER") constructorMarker: Unit,
-) : DriveBackupSyncManager {
+) : DriveBackupSyncManager, DriveAppDataAccess {
 
     private val driveApiBaseUrl = driveApiBaseUrl.trimEnd('/')
 
@@ -194,7 +194,8 @@ class GoogleDriveBackupSyncManager private constructor(
                 val data = signInData as? android.content.Intent
                 Log.d("DriveSync", "completeSignIn intent=$data extras=${data?.extras}")
                 val account = GoogleSignIn.getSignedInAccountFromIntent(data).awaitTask()
-                Log.d("DriveSync", "account=$account email=${account?.email} grantedScopes=${account?.grantedScopes}")
+                // No account or email in logs: logcat is readable by bug-report tools.
+                Log.d("DriveSync", "completeSignIn hasAccount=${account != null} grantedScopes=${account?.grantedScopes}")
                 if (account == null) {
                     Log.w("DriveSync", "completeSignIn: account is null (user cancelled or sign-in failed silently)")
                     _authState.value = DriveAuthState.SignedOut
@@ -206,7 +207,7 @@ class GoogleDriveBackupSyncManager private constructor(
                     return@withContext Result.Error(DriveSyncError.AUTH_FAILED)
                 }
                 val driveAccount = account.toDriveAccount()
-                Log.d("DriveSync", "completeSignIn: SUCCESS for ${driveAccount.email}")
+                Log.d("DriveSync", "completeSignIn: SUCCESS")
                 _authState.value = DriveAuthState.SignedIn(driveAccount)
                 Result.Success(driveAccount)
             } catch (apiError: ApiException) {
@@ -597,6 +598,69 @@ class GoogleDriveBackupSyncManager private constructor(
         }
     }
 
+    // ── Generic appDataFolder access (progress sync) ─────────────────────────
+
+    override val isSignedIn: Boolean
+        get() = fixedAccessToken != null || _authState.value is DriveAuthState.SignedIn
+
+    override suspend fun <T> withSession(block: suspend (DriveAppDataSession) -> T): Result<T> =
+        withAuthRetry { withSessionAttempt(block) }
+
+    private suspend fun <T> withSessionAttempt(
+        block: suspend (DriveAppDataSession) -> T,
+    ): Result<T> = withContext(Dispatchers.IO) {
+        operationMutex.withLock {
+            val accessTokenResult = accessTokenResult()
+            if (accessTokenResult is Result.Error) return@withContext accessTokenResult
+            val token = (accessTokenResult as Result.Success).data
+            try {
+                Result.Success(block(TokenDriveAppDataSession(token)))
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (tooLarge: DrivePayloadTooLargeException) {
+                driveError(DriveSyncError.PAYLOAD_TOO_LARGE, tooLarge)
+            } catch (io: IOException) {
+                driveHttpError(io)
+            } catch (t: Exception) {
+                Log.w("DriveSync", "withSession: block failed", t)
+                driveError(DriveSyncError.NETWORK, t)
+            }
+        }
+    }
+
+    private inner class TokenDriveAppDataSession(private val token: String) : DriveAppDataSession {
+        override suspend fun list(namePrefix: String): List<DriveAppDataFile> =
+            listRemoteFilesByPrefix(token, namePrefix)
+
+        override suspend fun download(fileId: String, maxBytes: Long): ByteArray {
+            val target = File.createTempFile("drive_appdata_", ".json", context.cacheDir).apply { delete() }
+            try {
+                val ok = downloadAppDataFile(token, fileId, target, maxBytes)
+                if (!ok || !target.exists()) throw IOException("Drive download returned no content")
+                return target.readBytes()
+            } finally {
+                target.delete()
+            }
+        }
+
+        override suspend fun upload(name: String, existingId: String?, bytes: ByteArray): String {
+            val payload = File.createTempFile("drive_appdata_", ".json", context.cacheDir)
+            try {
+                payload.writeBytes(bytes)
+                val id = uploadAppDataFileWithId(token, payload, name, existingId)
+                return id.takeIf { it.isNotBlank() }
+                    ?: existingId
+                    ?: throw IOException("Drive upload response is missing the file id")
+            } finally {
+                payload.delete()
+            }
+        }
+
+        override suspend fun delete(fileId: String) {
+            deleteRemoteFile(token, fileId)
+        }
+    }
+
     // ── Internals ─────────────────────────────────────────────────────────────
 
     private fun buildClient(): GoogleSignInClient {
@@ -755,6 +819,21 @@ class GoogleDriveBackupSyncManager private constructor(
         } else {
             null
         }
+        uploadAppDataFileWithId(authToken, payload, fileName, existingId)
+        return true
+    }
+
+    /**
+     * Creates [fileName] in the appDataFolder (when [existingId] is null) or overwrites
+     * [existingId]. Returns the file id from Drive's response, or an empty string when
+     * the response carried none.
+     */
+    private suspend fun uploadAppDataFileWithId(
+        authToken: String,
+        payload: File,
+        fileName: String,
+        existingId: String?,
+    ): String {
         val boundary = "streamvault-${System.nanoTime()}"
         val (httpMethod, endpoint) = if (existingId != null) {
             "PATCH" to "$driveApiBaseUrl/upload/drive/v3/files/$existingId?uploadType=multipart"
@@ -780,8 +859,60 @@ class GoogleDriveBackupSyncManager private constructor(
             if (!response.isSuccessful) {
                 throw driveHttpException(response, "Drive upload failed")
             }
-            return true
+            return runCatching {
+                JSONObject(response.body?.string().orEmpty()).optString("id")
+            }.getOrDefault("")
         }
+    }
+
+    /**
+     * Lists non-trashed appDataFolder files whose name starts with [namePrefix], following
+     * pageToken. Drive's `contains` operator matches word prefixes, so the exact prefix
+     * is re-checked here. Backup listing never uses this, so it cannot see these files.
+     */
+    private suspend fun listRemoteFilesByPrefix(authToken: String, namePrefix: String): List<DriveAppDataFile> {
+        val escaped = namePrefix.replace("\\", "\\\\").replace("'", "\\'")
+        val query = "trashed = false and name contains '$escaped'"
+        val result = ArrayList<DriveAppDataFile>()
+        var pageToken: String? = null
+        var pages = 0
+        do {
+            val url = "$driveApiBaseUrl/drive/v3/files" +
+                "?spaces=appDataFolder" +
+                "&q=" + uriEncode(query) +
+                "&orderBy=modifiedTime%20desc" +
+                "&pageSize=100" +
+                "&fields=" + uriEncode("nextPageToken,files(id,name,modifiedTime,size)") +
+                (pageToken?.let { "&pageToken=" + uriEncode(it) } ?: "")
+            val request = Request.Builder()
+                .url(url)
+                .addHeader("Authorization", "Bearer $authToken")
+                .get()
+                .build()
+            httpClient.newCall(request).useCancellableResponse { response ->
+                if (!response.isSuccessful) {
+                    throw driveHttpException(response, "Drive file list failed")
+                }
+                val json = JSONObject(response.body?.string().orEmpty())
+                val files = json.optJSONArray("files")
+                    ?: throw IOException("Drive file list response is missing files")
+                for (index in 0 until files.length()) {
+                    val file = files.optJSONObject(index) ?: continue
+                    val id = file.optString("id").takeIf { it.isNotBlank() } ?: continue
+                    val name = file.optString("name").takeIf { it.isNotBlank() } ?: continue
+                    if (!name.startsWith(namePrefix)) continue
+                    result += DriveAppDataFile(
+                        id = id,
+                        name = name,
+                        modifiedAtMs = parseDriveTimestamp(file.optString("modifiedTime")),
+                        sizeBytes = file.optLong("size", 0L).coerceAtLeast(0L),
+                    )
+                }
+                pageToken = json.optString("nextPageToken").takeIf { it.isNotBlank() }
+            }
+            pages++
+        } while (pageToken != null && pages < MAX_LIST_PAGES)
+        return result
     }
 
     /**
@@ -819,6 +950,11 @@ class GoogleDriveBackupSyncManager private constructor(
                         ?: return@mapNotNull null
                     val name = file.optString("name").takeIf { it.isNotBlank() }
                         ?: return@mapNotNull null
+                    // Drive's `contains` is a word-prefix match: keep only real backup names, so other
+                    // app-folder files (watch progress) never show up as backups or get trimmed.
+                    if (name != BUNDLE_FILE_NAME && !name.startsWith(BUNDLE_FILE_PREFIX) && name != BACKUP_FILE_NAME) {
+                        return@mapNotNull null
+                    }
                     RemoteBackupFile(
                         id = id,
                         name = name,
@@ -945,6 +1081,7 @@ class GoogleDriveBackupSyncManager private constructor(
         // to be up to roughly twice the standalone backup admission limit.
         const val MAX_DRIVE_FILE_BYTES = 40L * 1024L * 1024L
         const val MAX_REMOTE_BACKUPS = 10
+        const val MAX_LIST_PAGES = 50
     }
 }
 

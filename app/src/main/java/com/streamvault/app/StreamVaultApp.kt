@@ -61,6 +61,9 @@ class StreamVaultApp : Application(), SingletonImageLoader.Factory {
     lateinit var parentalControlManager: dagger.Lazy<ParentalControlManager>
 
     @Inject
+    lateinit var watchProgressSync: dagger.Lazy<com.streamvault.domain.sync.progress.WatchProgressSync>
+
+    @Inject
     lateinit var universalPrivateDnsResolver: UniversalPrivateDnsResolver
 
     private val imageOkHttpClient: OkHttpClient by lazy {
@@ -95,6 +98,14 @@ class StreamVaultApp : Application(), SingletonImageLoader.Factory {
         }
         // Unlocked parental categories re-lock when the whole app leaves the foreground.
         ProcessLifecycleOwner.get().lifecycle.addObserver(ParentalRelockObserver { parentalControlManager.get() })
+        // Returning to the app pulls watch progress other devices uploaded (throttled by the sync layer);
+        // leaving it uploads this device's changes at once.
+        ProcessLifecycleOwner.get().lifecycle.addObserver(
+            com.streamvault.app.sync.WatchProgressForegroundObserver(
+                requestPull = { watchProgressSync.get().requestPull() },
+                requestImmediatePush = { watchProgressSync.get().requestPush(immediate = true) }
+            )
+        )
         runtimeDiagnosticsManager.start()
         // Open Room once the process has completed lightweight setup, then admit
         // database-backed maintenance through the Phase 5 startup coordinator.

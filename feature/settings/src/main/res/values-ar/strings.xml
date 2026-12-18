@@ -1261,4 +1261,8 @@
     <string name="settings_build_desc_phone">StreamVault لـ Android</string>
     <string name="settings_backup_share_subtitle_phone">إرسال ملف نسخ احتياطي إلى مدير ملفات أو تطبيق آخر.</string>
     <string name="settings_providers_loading">جارٍ تحميل مزوّديك…</string>
+    <string name="settings_drive_progress_sync">مزامنة تقدّم المشاهدة</string>
+    <string name="settings_drive_progress_sync_subtitle">تابع المشاهدة على أجهزتك الأخرى المسجّلة الدخول بحساب Google هذا.</string>
+    <string name="settings_drive_progress_last_sync">آخر مزامنة: %1$s</string>
+    <string name="settings_badge_beta">بيتا</string>
 </resources>

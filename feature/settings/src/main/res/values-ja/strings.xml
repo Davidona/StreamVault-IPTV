@@ -1247,4 +1247,8 @@
     <string name="settings_build_desc_phone">Android向けStreamVault</string>
     <string name="settings_backup_share_subtitle_phone">バックアップファイルをファイルマネージャーや別のアプリに送信します。</string>
     <string name="settings_providers_loading">プロバイダーを読み込み中…</string>
+    <string name="settings_drive_progress_sync">視聴の進行状況を同期</string>
+    <string name="settings_drive_progress_sync_subtitle">この Google アカウントでログインしている他のデバイスで続きを視聴できます。</string>
+    <string name="settings_drive_progress_last_sync">最終同期: %1$s</string>
+    <string name="settings_badge_beta">ベータ</string>
 </resources>

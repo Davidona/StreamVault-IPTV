@@ -75,6 +75,7 @@ object DatabaseModule {
     @Provides fun provideUserContentBindingDao(db: StreamVaultDatabase): UserContentBindingDao = db.userContentBindingDao()
     @Provides fun provideVirtualGroupDao(db: StreamVaultDatabase): VirtualGroupDao = db.virtualGroupDao()
     @Provides fun providePlaybackHistoryDao(db: StreamVaultDatabase): PlaybackHistoryDao = db.playbackHistoryDao()
+    @Provides fun providePlaybackHistoryRemovalDao(db: StreamVaultDatabase): PlaybackHistoryRemovalDao = db.playbackHistoryRemovalDao()
     @Provides fun provideTmdbIdentityDao(db: StreamVaultDatabase): TmdbIdentityDao = db.tmdbIdentityDao()
     @Provides fun provideSearchHistoryDao(db: StreamVaultDatabase): SearchHistoryDao = db.searchHistoryDao()
     @Provides fun provideSearchDao(db: StreamVaultDatabase): SearchDao = db.searchDao()

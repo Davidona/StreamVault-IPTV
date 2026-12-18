@@ -24,6 +24,7 @@ import com.streamvault.domain.settings.SettingsSyncSection
 import com.streamvault.domain.settings.SettingsXtreamIndexJob
 import com.streamvault.domain.model.VodCategoryLoadMode
 import com.streamvault.domain.manager.BackupConflictStrategy
+import com.streamvault.domain.sync.progress.WatchProgressSyncSettings
 import com.streamvault.domain.manager.BackupImportPlan
 import com.streamvault.domain.manager.BackupManager
 import com.streamvault.domain.manager.BackupPreview
@@ -132,6 +133,7 @@ class SettingsViewModel @Inject constructor(
     private val getCustomCategories: GetCustomCategories,
     private val audioCompatibilityMemoryStore: AudioCompatibilityMemoryStore,
     private val openSubtitlesAccountManager: OpenSubtitlesAccountManager,
+    private val watchProgressSyncSettings: WatchProgressSyncSettings,
 ) : ViewModel() {
     val phoneAddState = phoneAddSession.state
 
@@ -243,6 +245,16 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             openSubtitlesAccountManager.account.collect { account ->
                 _uiState.update { it.copy(openSubtitlesAccount = account) }
+            }
+        }
+        viewModelScope.launch {
+            watchProgressSyncSettings.enabled.collect { enabled ->
+                _uiState.update { it.copy(watchProgressSyncEnabled = enabled) }
+            }
+        }
+        viewModelScope.launch {
+            watchProgressSyncSettings.lastSyncedAtMs.collect { lastAt ->
+                _uiState.update { it.copy(watchProgressLastSyncedAtMs = lastAt) }
             }
         }
         registerPreferenceObservers()
@@ -803,6 +815,10 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             preferencesRepository.setVodViewMode(mode.storageValue)
         }
+    }
+
+    fun setWatchProgressSyncEnabled(enabled: Boolean) {
+        viewModelScope.launch { watchProgressSyncSettings.setEnabled(enabled) }
     }
 
     fun setShowTraktTrendingMovies(enabled: Boolean) {

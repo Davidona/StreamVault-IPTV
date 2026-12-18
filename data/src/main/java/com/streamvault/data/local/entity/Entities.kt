@@ -1031,6 +1031,39 @@ data class PlaybackHistoryEntity(
     @ColumnInfo(name = "catalog_missing_since") val catalogMissingSince: Long? = null
 )
 
+/**
+ * A history row that was removed on this device, kept so watch progress sync can tell the other devices.
+ *
+ * `parent_remote_content_id` is NOT NULL and holds the empty string for rows without a parent series:
+ * SQLite treats NULLs as distinct in a unique index, so a nullable column would let the same removal
+ * be stored twice. The unique index makes a repeated removal replace the older record (newest wins).
+ */
+@Entity(
+    tableName = "playback_history_removals",
+    foreignKeys = [ForeignKey(
+        entity = ProviderEntity::class,
+        parentColumns = ["id"],
+        childColumns = ["provider_id"],
+        onDelete = ForeignKey.CASCADE
+    )],
+    indices = [
+        Index(
+            value = ["provider_id", "content_type", "remote_content_id", "parent_remote_content_id"],
+            unique = true
+        )
+    ]
+)
+data class PlaybackHistoryRemovalEntity(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    @ColumnInfo(name = "provider_id") val providerId: Long,
+    @ColumnInfo(name = "content_type") val contentType: ContentType,
+    @ColumnInfo(name = "remote_content_id") val remoteContentId: String,
+    /** Parent series key of an episode, or the empty string; never null (see the class comment). */
+    @ColumnInfo(name = "parent_remote_content_id") val parentRemoteContentId: String = "",
+    @ColumnInfo(name = "removed_at") val removedAt: Long
+)
+
 @Entity(
     tableName = "tmdb_identity",
     primaryKeys = ["tmdb_id", "content_type"],

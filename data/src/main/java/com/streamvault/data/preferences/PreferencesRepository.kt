@@ -88,6 +88,7 @@ import com.streamvault.domain.model.TimeshiftBackendPreference
 import com.streamvault.domain.manager.ParentalPinVerifier
 import com.streamvault.domain.manager.ParentalControlSessionState
 import com.streamvault.domain.manager.ParentalControlSessionStore
+import com.streamvault.domain.sync.progress.WatchProgressSyncSettings
 import com.streamvault.domain.trakt.TraktFeaturePreferences
 import java.security.SecureRandom
 import javax.crypto.SecretKeyFactory
@@ -221,6 +222,7 @@ class PreferencesRepository @Inject constructor(
     private val searchHistoryDao: SearchHistoryDao,
     private val corruptionRecovery: PreferencesCorruptionRecovery
 ) : ParentalControlSessionStore, ParentalPinVerifier, PlayerPreferences, TraktFeaturePreferences,
+    WatchProgressSyncSettings, com.streamvault.data.sync.progress.WatchProgressSyncState,
     SportsEventSourceSettings, SportsScoreSourceSettings, SportsStandingsSourceSettings, SportsMetadataSourceSettings {
     private val preferencesDataStore: DataStore<Preferences> by lazy {
         PreferenceDataStoreFactory.create(
@@ -503,6 +505,11 @@ class PreferencesRepository @Inject constructor(
         val SHOW_TRAKT_POPULAR_SERIES = booleanPreferencesKey("show_trakt_popular_series")
         val TRAKT_SCROBBLING_ENABLED = booleanPreferencesKey("trakt_scrobbling_enabled")
         val TRAKT_HISTORY_SYNC_ENABLED = booleanPreferencesKey("trakt_history_sync_enabled")
+        val WATCH_PROGRESS_SYNC_ENABLED = booleanPreferencesKey("watch_progress_sync_enabled")
+        val WATCH_PROGRESS_SYNC_LAST_AT = longPreferencesKey("watch_progress_sync_last_at")
+        val WATCH_PROGRESS_SYNC_DEVICE_ID = stringPreferencesKey("watch_progress_sync_device_id")
+        val WATCH_PROGRESS_SYNC_UPLOAD_HASH = stringPreferencesKey("watch_progress_sync_upload_hash")
+        val WATCH_PROGRESS_SYNC_APPLIED_MARKERS = stringPreferencesKey("watch_progress_sync_applied_markers")
         val VOD_CATEGORY_LOAD_MODE = stringPreferencesKey("vod_category_load_mode")
         val VOD_DUPLICATE_HANDLING_MODE = stringPreferencesKey("vod_duplicate_handling_mode")
         val VOD_VARIANT_PREFERENCE_MODE = stringPreferencesKey("vod_variant_preference_mode")
@@ -2826,6 +2833,68 @@ class PreferencesRepository @Inject constructor(
             preferences[PreferencesKeys.TRAKT_HISTORY_SYNC_ENABLED] = enabled
         }
     }
+
+    override val enabled: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[PreferencesKeys.WATCH_PROGRESS_SYNC_ENABLED] ?: true
+    }.distinctUntilChanged()
+
+    override suspend fun setEnabled(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.WATCH_PROGRESS_SYNC_ENABLED] = enabled
+        }
+    }
+
+    override val lastSyncedAtMs: Flow<Long?> = context.dataStore.data.map { preferences ->
+        preferences[PreferencesKeys.WATCH_PROGRESS_SYNC_LAST_AT]
+    }.distinctUntilChanged()
+
+    suspend fun setWatchProgressLastSyncedAtMs(value: Long) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.WATCH_PROGRESS_SYNC_LAST_AT] = value
+        }
+    }
+
+    override suspend fun setLastSyncedAtMs(value: Long) = setWatchProgressLastSyncedAtMs(value)
+
+    override suspend fun deviceId(): String {
+        context.dataStore.data.first()[PreferencesKeys.WATCH_PROGRESS_SYNC_DEVICE_ID]
+            ?.takeIf { it.isNotBlank() }?.let { return it }
+        var result = ""
+        context.dataStore.edit { preferences ->
+            result = preferences[PreferencesKeys.WATCH_PROGRESS_SYNC_DEVICE_ID]?.takeIf { it.isNotBlank() }
+                ?: java.util.UUID.randomUUID().toString().also {
+                    preferences[PreferencesKeys.WATCH_PROGRESS_SYNC_DEVICE_ID] = it
+                }
+        }
+        return result
+    }
+
+    override suspend fun lastUploadHash(): String? =
+        context.dataStore.data.first()[PreferencesKeys.WATCH_PROGRESS_SYNC_UPLOAD_HASH]
+
+    override suspend fun setLastUploadHash(hash: String) {
+        context.dataStore.edit { it[PreferencesKeys.WATCH_PROGRESS_SYNC_UPLOAD_HASH] = hash }
+    }
+
+    override suspend fun appliedMarkers(): Map<String, String> {
+        val raw = context.dataStore.data.first()[PreferencesKeys.WATCH_PROGRESS_SYNC_APPLIED_MARKERS]
+            ?: return emptyMap()
+        return try {
+            kotlinx.serialization.json.Json.decodeFromString(progressMarkerSerializer, raw)
+        } catch (_: Exception) {
+            emptyMap()
+        }
+    }
+
+    override suspend fun setAppliedMarkers(markers: Map<String, String>) {
+        val raw = kotlinx.serialization.json.Json.encodeToString(progressMarkerSerializer, markers)
+        context.dataStore.edit { it[PreferencesKeys.WATCH_PROGRESS_SYNC_APPLIED_MARKERS] = raw }
+    }
+
+    private val progressMarkerSerializer = kotlinx.serialization.builtins.MapSerializer(
+        kotlinx.serialization.serializer<String>(),
+        kotlinx.serialization.serializer<String>()
+    )
 
     override val vodCategoryLoadMode: Flow<com.streamvault.domain.model.VodCategoryLoadMode> =
         context.dataStore.data.map { preferences ->

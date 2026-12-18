@@ -67,6 +67,8 @@ internal object PreferenceBackupRegistry {
     )
     private val deviceBoundStorageKeys = setOf(
         "download_tree_uri",
+        "watch_progress_sync_enabled", "watch_progress_sync_last_at",
+        "watch_progress_sync_device_id", "watch_progress_sync_upload_hash", "watch_progress_sync_applied_markers",
     )
     private val runtimeStorageKeys = setOf(
         "parental_v2_migrated", "parental_pin", "live_variant_observations", "vod_variant_observations",

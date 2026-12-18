@@ -1255,4 +1255,8 @@
     <string name="settings_build_desc_phone">StreamVault pro Android</string>
     <string name="settings_backup_share_subtitle_phone">Odeslat záložní soubor do správce souborů nebo jiné aplikace.</string>
     <string name="settings_providers_loading">Načítání vašich poskytovatelů…</string>
+    <string name="settings_drive_progress_sync">Synchronizovat postup sledování</string>
+    <string name="settings_drive_progress_sync_subtitle">Pokračujte ve sledování na dalších zařízeních přihlášených k tomuto účtu Google.</string>
+    <string name="settings_drive_progress_last_sync">Poslední synchronizace: %1$s</string>
+    <string name="settings_badge_beta">Beta</string>
 </resources>

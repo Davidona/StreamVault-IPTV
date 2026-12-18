@@ -35,6 +35,7 @@ import com.streamvault.domain.provider.ProviderSourceRegistry
 import com.streamvault.domain.provider.PlayerPlaybackResolver
 import com.streamvault.domain.settings.PlayerPreferences
 import com.streamvault.domain.settings.SettingsPreferences
+import com.streamvault.domain.sync.progress.WatchProgressSyncSettings
 import com.streamvault.domain.trakt.TraktFeaturePreferences
 import com.streamvault.domain.sports.provider.SportsEventSourceSettings
 import com.streamvault.domain.sports.provider.SportsScoreSourceSettings
@@ -151,6 +152,9 @@ abstract class RepositoryModule {
     abstract fun bindDriveBackupSyncManager(impl: com.streamvault.data.manager.GoogleDriveBackupSyncManager): com.streamvault.domain.manager.DriveBackupSyncManager
 
     @Binds @Singleton
+    abstract fun bindDriveAppDataAccess(impl: com.streamvault.data.manager.GoogleDriveBackupSyncManager): com.streamvault.data.manager.DriveAppDataAccess
+
+    @Binds @Singleton
     abstract fun bindRecordingManager(impl: com.streamvault.data.manager.RecordingManagerImpl): com.streamvault.domain.manager.RecordingManager
 
     @Binds @Singleton
@@ -170,6 +174,15 @@ abstract class RepositoryModule {
 
     @Binds @Singleton
     abstract fun bindTraktFeaturePreferences(impl: PreferencesRepository): TraktFeaturePreferences
+
+    @Binds @Singleton
+    abstract fun bindWatchProgressSyncSettings(impl: PreferencesRepository): WatchProgressSyncSettings
+
+    @Binds @Singleton
+    abstract fun bindWatchProgressSync(impl: com.streamvault.data.sync.progress.DriveWatchProgressSync): com.streamvault.domain.sync.progress.WatchProgressSync
+
+    @Binds @Singleton
+    abstract fun bindWatchProgressSyncState(impl: PreferencesRepository): com.streamvault.data.sync.progress.WatchProgressSyncState
 
     @Binds @Singleton
     abstract fun bindPlayerPreferences(impl: PreferencesRepository): PlayerPreferences

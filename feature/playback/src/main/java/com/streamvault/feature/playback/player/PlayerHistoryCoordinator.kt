@@ -7,6 +7,7 @@ import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.stremio.StremioPlaybackHistory
 import com.streamvault.domain.repository.PlaybackHistoryRepository
 import com.streamvault.domain.repository.StremioPlaybackHistoryRepository
+import com.streamvault.domain.sync.progress.WatchProgressSync
 import com.streamvault.domain.usecase.MarkAsWatched
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
@@ -16,8 +17,12 @@ class PlayerHistoryCoordinator @Inject constructor(
     private val repository: PlaybackHistoryRepository,
     private val stremioRepository: StremioPlaybackHistoryRepository,
     private val playbackSurfaceRefreshPort: PlaybackSurfaceRefreshPort,
-    private val markAsWatched: MarkAsWatched
+    private val markAsWatched: MarkAsWatched,
+    private val watchProgressSync: WatchProgressSync
 ) {
+    /** Asks for an upload of this device's progress now, after the player has flushed it. Never blocks. */
+    internal fun requestImmediateProgressUpload() = watchProgressSync.requestPush(immediate = true)
+
     internal fun sampleLiveUsage(sample: com.streamvault.domain.model.LiveWatchSample) = repository.sampleLiveUsage(sample)
 
     internal fun recentlyWatchedByProvider(providerId: Long, limit: Int): Flow<List<PlaybackHistory>> =

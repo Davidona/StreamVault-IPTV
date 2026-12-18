@@ -213,6 +213,7 @@ public fun LazyListScope.settingsDriveBackupSection(
     onPush: () -> Unit,
     onPull: () -> Unit,
     onManageBackups: () -> Unit,
+    onSetWatchProgressSync: (Boolean) -> Unit,
     targetItemId: String? = null,
     targetFocusModifier: Modifier = Modifier,
 ) {
@@ -298,6 +299,32 @@ public fun LazyListScope.settingsDriveBackupSection(
                             )
                         )
                     }
+                    val progressSyncSubtitle = stringResource(R.string.settings_drive_progress_sync_subtitle)
+                    val progressSyncLastLine = if (!uiState.watchProgressSyncEnabled) null else {
+                        val lastMs = uiState.watchProgressLastSyncedAtMs
+                        if (lastMs == null) {
+                            stringResource(R.string.settings_drive_never_synced)
+                        } else {
+                            stringResource(
+                                R.string.settings_drive_progress_last_sync,
+                                java.text.DateFormat.getDateTimeInstance(
+                                    java.text.DateFormat.SHORT,
+                                    java.text.DateFormat.SHORT
+                                ).format(java.util.Date(lastMs))
+                            )
+                        }
+                    }
+                    SwitchSettingsRow(
+                        label = stringResource(R.string.settings_drive_progress_sync),
+                        value = if (progressSyncLastLine == null) progressSyncSubtitle
+                        else "$progressSyncSubtitle\n$progressSyncLastLine",
+                        checked = uiState.watchProgressSyncEnabled,
+                        onCheckedChange = onSetWatchProgressSync,
+                        badge = stringResource(R.string.settings_badge_beta),
+                        modifier = Modifier.fillMaxWidth().then(
+                            if (targetItemId == "backup.drive_progress_sync") targetFocusModifier else Modifier
+                        )
+                    )
                     BackupActionCard(
                         icon = "☁",
                         title = stringResource(R.string.settings_manage_drive_backups),

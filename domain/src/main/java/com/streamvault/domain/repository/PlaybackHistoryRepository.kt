@@ -54,4 +54,31 @@ interface PlaybackHistoryRepository {
     suspend fun clearAllHistory(): Result<Unit>
     suspend fun clearHistoryForProvider(providerId: Long): Result<Unit>
     suspend fun clearLiveHistoryForProvider(providerId: Long): Result<Unit>
+
+    /**
+     * Emits after a local change other devices should see: a progress save, a completion, a removal or a clear.
+     * Changes written by [applyRemoteProgress] do not emit, so a pull never triggers an upload of itself.
+     */
+    val syncableHistoryChanges: Flow<Unit> get() = kotlinx.coroutines.flow.emptyFlow()
+
+    /** Newest-first movie and episode rows that have a provider id, including progress waiting to be flushed. */
+    suspend fun getSyncableHistory(limit: Int): List<PlaybackHistory> = emptyList()
+
+    /** Removals recorded at or after [sinceMs], newest first. */
+    suspend fun getHistoryRemovals(sinceMs: Long): List<com.streamvault.domain.sync.progress.PlaybackHistoryRemoval> =
+        emptyList()
+
+    /** Deletes removal records older than [beforeMs]. */
+    suspend fun pruneHistoryRemovals(beforeMs: Long): Result<Unit> = Result.success(Unit)
+
+    /**
+     * Merges progress from another device with [com.streamvault.domain.sync.progress.WatchProgressMergePolicy].
+     * Does nothing while incognito mode is on. Returns the rows written or deleted, and the newer changes held back
+     * because their title is playing here.
+     */
+    suspend fun applyRemoteProgress(
+        changes: List<com.streamvault.domain.sync.progress.RemoteProgressChange>,
+        nowMs: Long,
+    ): Result<com.streamvault.domain.sync.progress.RemoteProgressApplyResult> =
+        Result.success(com.streamvault.domain.sync.progress.RemoteProgressApplyResult(applied = 0))
 }

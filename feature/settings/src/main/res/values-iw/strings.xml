@@ -1252,4 +1252,8 @@
     <string name="settings_build_desc_phone">StreamVault עבור Android</string>
     <string name="settings_backup_share_subtitle_phone">שלח קובץ גיבוי למנהל קבצים או לאפליקציה אחרת.</string>
     <string name="settings_providers_loading">טוען את הספקים שלך…</string>
+    <string name="settings_drive_progress_sync">סנכרון התקדמות הצפייה</string>
+    <string name="settings_drive_progress_sync_subtitle">המשיכו לצפות במכשירים האחרים שלכם המחוברים לחשבון Google הזה.</string>
+    <string name="settings_drive_progress_last_sync">סנכרון אחרון: %1$s</string>
+    <string name="settings_badge_beta">בטא</string>
 </resources>
