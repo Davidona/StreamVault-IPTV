@@ -1,6 +1,12 @@
 package com.streamvault.data.repository.combined
 
+import com.streamvault.data.local.dao.FavoriteDao
+import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.data.repository.SeriesRepositoryImpl
+import com.streamvault.data.util.presentSeriesGroup
+import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.VodDuplicateHandlingMode
+import kotlinx.coroutines.flow.onStart
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.CombinedVodScope
 import com.streamvault.domain.model.LibraryBrowseQuery
@@ -33,6 +39,9 @@ class CombinedAwareSeriesRepository @Inject constructor(
     private val base: SeriesRepositoryImpl,
     combinedM3uRepository: Provider<CombinedM3uRepository>,
     providerRepository: Provider<ProviderRepository>,
+    groupIndex: CombinedVodGroupIndex,
+    private val preferences: PreferencesRepository,
+    favoriteDao: FavoriteDao,
 ) : SeriesRepository by base {
 
     private val fanOut = CombinedVodFanOut(
@@ -40,6 +49,26 @@ class CombinedAwareSeriesRepository @Inject constructor(
         providers = { providerRepository.get().getProviders() },
         fields = SERIES_FIELDS,
     )
+
+    private val grouped = CombinedGroupedBrowse(
+        type = ContentType.SERIES,
+        index = groupIndex,
+        preferences = preferences,
+        favoriteDao = favoriteDao,
+        fanOut = fanOut,
+        loadByIds = { ids -> base.getSeriesByIds(ids).first() },
+        providerOf = Series::providerId,
+        idOf = Series::id,
+        asFavorite = { it.copy(isFavorite = true) },
+        present = ::presentSeriesGroup,
+        listCategories = { scopeId -> fanOut.categories(scopeId, base::getCategories).first() },
+    )
+
+    /** Starts building the cross-provider groups in the background when duplicates are grouped. */
+    private suspend fun warmGroups(scopeId: Long) {
+        if (preferences.vodDuplicateHandlingMode.first() == VodDuplicateHandlingMode.SHOW_ALL) return
+        grouped.warmUp(scopeId, fanOut.members(scopeId).first().map { it.providerId })
+    }
 
     private fun isScope(providerId: Long) = CombinedVodScope.isScope(providerId)
 
@@ -112,7 +141,9 @@ class CombinedAwareSeriesRepository @Inject constructor(
         } else base.getFreshPreviewExcludingHiddenCategories(providerId, hiddenCategoryIds, limit)
 
     override fun getCategories(providerId: Long): Flow<List<Category>> =
-        if (isScope(providerId)) fanOut.categories(providerId, base::getCategories) else base.getCategories(providerId)
+        if (isScope(providerId)) {
+            fanOut.categories(providerId, base::getCategories).onStart { warmGroups(providerId) }
+        } else base.getCategories(providerId)
 
     override fun getCategoryItemCounts(providerId: Long): Flow<Map<Long, Int>> =
         if (isScope(providerId)) fanOut.categoryCounts(providerId, base::getCategoryItemCounts)
@@ -122,7 +153,10 @@ class CombinedAwareSeriesRepository @Inject constructor(
         if (isScope(providerId)) fanOut.sum(providerId, base::getLibraryCount) else base.getLibraryCount(providerId)
 
     override fun browseSeries(query: LibraryBrowseQuery): Flow<PagedResult<Series>> =
-        if (isScope(query.providerId)) flow { emit(fanOut.browse(query, base::getCategories, base::browseSeries)) }
+        if (isScope(query.providerId)) flow {
+            val memberIds = fanOut.members(query.providerId).first().map { it.providerId }
+            emit(grouped.page(query, memberIds) ?: fanOut.browse(query, base::getCategories, base::browseSeries))
+        }
         else base.browseSeries(query)
 
     override fun observeCategoryHydration(providerId: Long, categoryId: Long): Flow<VodCategoryHydration?> =

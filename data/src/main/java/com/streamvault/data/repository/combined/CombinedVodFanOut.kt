@@ -97,6 +97,9 @@ internal class CombinedVodFanOut<T>(
         )
     }
 
+    /** The member (provider id, category id) behind a combined category id, if its categories were listed. */
+    fun memberCategoryOf(categoryId: Long): Pair<Long, Long>? = bindings[categoryId]
+
     /** The member category behind [categoryId], or null when it is not a category of this scope. */
     suspend fun resolveCategory(scopeId: Long, categoryId: Long, base: (Long) -> Flow<List<Category>>): Pair<Long, Long>? {
         if (!CombinedVodScope.isCategory(categoryId)) return null

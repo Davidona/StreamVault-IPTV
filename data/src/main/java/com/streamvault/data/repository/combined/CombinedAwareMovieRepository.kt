@@ -1,6 +1,12 @@
 package com.streamvault.data.repository.combined
 
+import com.streamvault.data.local.dao.FavoriteDao
+import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.data.repository.MovieRepositoryImpl
+import com.streamvault.data.util.presentMovieGroup
+import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.VodDuplicateHandlingMode
+import kotlinx.coroutines.flow.onStart
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.CombinedVodScope
 import com.streamvault.domain.model.LibraryBrowseQuery
@@ -32,6 +38,9 @@ class CombinedAwareMovieRepository @Inject constructor(
     private val base: MovieRepositoryImpl,
     combinedM3uRepository: Provider<CombinedM3uRepository>,
     providerRepository: Provider<ProviderRepository>,
+    groupIndex: CombinedVodGroupIndex,
+    private val preferences: PreferencesRepository,
+    favoriteDao: FavoriteDao,
 ) : MovieRepository by base {
 
     private val fanOut = CombinedVodFanOut(
@@ -39,6 +48,26 @@ class CombinedAwareMovieRepository @Inject constructor(
         providers = { providerRepository.get().getProviders() },
         fields = MOVIE_FIELDS,
     )
+
+    private val grouped = CombinedGroupedBrowse(
+        type = ContentType.MOVIE,
+        index = groupIndex,
+        preferences = preferences,
+        favoriteDao = favoriteDao,
+        fanOut = fanOut,
+        loadByIds = { ids -> base.getMoviesByIds(ids).first() },
+        providerOf = Movie::providerId,
+        idOf = Movie::id,
+        asFavorite = { it.copy(isFavorite = true) },
+        present = ::presentMovieGroup,
+        listCategories = { scopeId -> fanOut.categories(scopeId, base::getCategories).first() },
+    )
+
+    /** Starts building the cross-provider groups in the background when duplicates are grouped. */
+    private suspend fun warmGroups(scopeId: Long) {
+        if (preferences.vodDuplicateHandlingMode.first() == VodDuplicateHandlingMode.SHOW_ALL) return
+        grouped.warmUp(scopeId, fanOut.members(scopeId).first().map { it.providerId })
+    }
 
     private fun isScope(providerId: Long) = CombinedVodScope.isScope(providerId)
 
@@ -124,7 +153,9 @@ class CombinedAwareMovieRepository @Inject constructor(
         } else base.getRelatedContent(providerId, movieId, limit)
 
     override fun getCategories(providerId: Long): Flow<List<Category>> =
-        if (isScope(providerId)) fanOut.categories(providerId, base::getCategories) else base.getCategories(providerId)
+        if (isScope(providerId)) {
+            fanOut.categories(providerId, base::getCategories).onStart { warmGroups(providerId) }
+        } else base.getCategories(providerId)
 
     override fun getCategoryItemCounts(providerId: Long): Flow<Map<Long, Int>> =
         if (isScope(providerId)) fanOut.categoryCounts(providerId, base::getCategoryItemCounts)
@@ -134,7 +165,10 @@ class CombinedAwareMovieRepository @Inject constructor(
         if (isScope(providerId)) fanOut.sum(providerId, base::getLibraryCount) else base.getLibraryCount(providerId)
 
     override fun browseMovies(query: LibraryBrowseQuery): Flow<PagedResult<Movie>> =
-        if (isScope(query.providerId)) flow { emit(fanOut.browse(query, base::getCategories, base::browseMovies)) }
+        if (isScope(query.providerId)) flow {
+            val memberIds = fanOut.members(query.providerId).first().map { it.providerId }
+            emit(grouped.page(query, memberIds) ?: fanOut.browse(query, base::getCategories, base::browseMovies))
+        }
         else base.browseMovies(query)
 
     override fun observeCategoryHydration(providerId: Long, categoryId: Long): Flow<VodCategoryHydration?> =
