@@ -143,6 +143,30 @@ Notes:
 - Auth tokens fetched via `GoogleAuthUtil.getToken` are never logged.
 - The scope `drive.appdata` cannot read files outside the app's private folder.
 
+## Watch progress sync (Beta)
+
+With **Sync watch progress** on (Settings → Backup & Restore → Google Drive, on by
+default), each device writes its own small file to the same `appDataFolder`:
+`streamvault_progress_<deviceId>.json`, and reads the other devices' files. It needs
+no extra scope or console setup. Builds that should sync with each other must sign in
+through OAuth clients of the **same** Cloud project, because `appDataFolder` belongs to
+the project.
+
+- The file holds, per movie or episode: a SHA-256 hash of the provider identity (no
+  server address or username), the provider's own content ids, position, duration,
+  watched state, last-watched time, title and a poster URL with no credentials.
+  It holds **no stream URLs** (Xtream stream URLs carry the account password).
+- Removals from Continue Watching and "clear watch history" are kept for 90 days
+  so other devices remove the same titles.
+- A device deletes another device's progress file that has not changed for 180 days.
+- Backup listing and retention only ever see `streamvault_backup*` files, so progress
+  files never appear under Manage Drive backups.
+- Logs use the tag `DriveSync`: `progress-push entries=… removals=… uploaded=…` and
+  `progress-pull files=… downloaded=… applied=… unresolved=… skippedProviders=…`.
+  They contain no titles or credentials.
+- The device id, the switch and the sync bookkeeping are device-bound preferences and
+  never part of a backup.
+
 ## Managing saved Drive backups
 
 Open **Settings → Backup & Restore → Manage Drive backups** to see the saved

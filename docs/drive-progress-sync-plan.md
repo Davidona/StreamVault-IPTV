@@ -1,7 +1,7 @@
 # Device sync through Google Drive: watch progress (phase 1) and provider offers (phase 2): plan
 
 Date: 2026-12-18
-Status: Plan only. Nothing implemented.
+Status: Phase 1 in progress on `feat/drive-progress-sync` (started 2026-12-18). Phase 2 not started.
 Branch: `plan/drive-progress-sync` (cut from `UI-prs` at `57cb1b167`)
 Line references were taken at `57cb1b167` and will drift; search for the named symbol if a line moved.
 
@@ -117,7 +117,9 @@ For each entry from another device, keyed by `(providerHash, type, remoteId, par
 5. Never touch live TV rows, and never write while incognito mode is on.
 6. **Never touch the title playing on this device.** A pull that arrives during playback skips the
    entry for the current content; the running player is never moved, and its own saves (every
-   30 s and on exit) stay the newest record.
+   30 s and on exit) stay the newest record. *As built:* a local row saved in the last 90 s
+   (`WatchProgressMergePolicy.ACTIVE_PLAYBACK_WINDOW_MS`) counts as playing here, which needs no
+   link from the merge to the player.
 
 **Both devices watching at once.** Different titles: no conflict, each title keeps its own newest
 position. The same title in two rooms: neither player jumps; afterwards the device that stopped
@@ -132,13 +134,16 @@ time, so skew is normally seconds. Accepted for v1; noted in section 9.
 
 ### 3.4 Shared pieces extracted first (no behaviour change)
 
-- **`DriveAppDataClient`** (data): token handling, `withAuthRetry`, find, upload, list, download,
-  delete, moved out of `GoogleDriveBackupSyncManager`. The backup manager keeps its public API and
-  its tests; the progress sync uses the same client and the same mutex so a backup push and a
-  progress push never interleave on the auth state.
-- **`PortableContentResolver`** (data): `toPortableContentReference` and
-  `resolvePortableHistoryIdentity` moved out of `BackupManagerImpl` so the progress sync and the
-  backup import use one implementation. Existing backup tests must pass unchanged.
+- **Drive access** (data). *As built:* instead of moving the token and retry code out,
+  `GoogleDriveBackupSyncManager` also implements a small `DriveAppDataAccess` interface
+  (`DriveAppData.kt`): `withSession { list / download / upload / delete }` under the same mutex and
+  auth retry as backups. The block can run twice after a token refresh, so it does Drive I/O only.
+  `listRemoteBackups` now also filters by name on the client, so a progress file can never appear
+  as a backup or be trimmed.
+- **`PortableHistoryResolver`** (data). *As built:* the remote-id branch of
+  `resolvePortableHistoryIdentity` moved out of `BackupManagerImpl`, which now delegates to it; the
+  legacy row-id branch stays. `providerSyncKey` (`ProviderSyncKey.kt`) hashes the same fields as
+  the backup's provider reference.
 
 ### 3.5 Applying remote progress
 
@@ -200,6 +205,7 @@ In the existing Google Drive section (`SettingsBackupAboutSections.kt`), visible
 
 - Switch **"Sync watch progress"**, subtitle "Continue on another device signed in to the same Google account." On by default (decision D2).
 - Line **"Last synced: %1$s"**, or the existing "Never synced yet".
+- A **Beta** badge after the switch title (user request, 2026-12-18): the existing `KindPill`, given a 14sp text style for TV (AGENTS.md rule 20; its default label style is 11sp).
 
 That is 3 new strings in `feature/settings/src/main/res/values/strings.xml`, translated into all
 38 locales from `locales_config.xml`. The preference is device-local and is not part of the
