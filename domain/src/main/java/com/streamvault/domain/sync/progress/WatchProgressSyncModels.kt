@@ -61,11 +61,12 @@ sealed interface RemoteProgressChange {
     /**
      * [remoteContentId] and [remoteSeriesId] let the repository keep the removal as a local record, so an older
      * copy of the title arriving later from yet another device cannot bring it back, and the removal is passed on.
+     * [contentId] is null when the title is not in this device's catalog: the record is kept, no row is deleted.
      */
     data class Remove(
         val providerId: Long,
         val contentType: ContentType,
-        val contentId: Long,
+        val contentId: Long?,
         val removedAt: Long,
         val remoteContentId: String? = null,
         val remoteSeriesId: String? = null,

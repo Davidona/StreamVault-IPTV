@@ -122,7 +122,11 @@ class DriveWatchProgressSyncTest {
         var pulls = 0
         override fun requestPush(immediate: Boolean) { pushes += immediate }
         override fun requestPull(force: Boolean) { pulls++ }
+        var periodic: Boolean? = null
+        override fun setPeriodicPull(enabled: Boolean) { periodic = enabled }
     }
+    private val seriesLoads = mutableListOf<String>()
+    private var onSeriesLoaded: () -> Unit = {}
     private val logs = mutableListOf<String>()
 
     init {
@@ -135,13 +139,26 @@ class DriveWatchProgressSyncTest {
         history = history,
         localProviders = { providers },
         resolve = { _, _, _, _ -> resolved },
+        loadSeriesEpisodes = { providerId, remoteSeriesId ->
+            seriesLoads += "$providerId:$remoteSeriesId"
+            onSeriesLoaded()
+        },
         settings = settings,
         state = state,
         deviceName = { "Test TV" },
         scheduler = scheduler,
         clock = { now },
         log = { logs += it },
+        background = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined),
     )
+
+    private fun remoteEpisode(remoteId: String = "55", seriesId: String = "9", watchedAt: Long = now - 500) =
+        SyncedProgressEntry(
+            providerKey = key, contentType = ContentType.SERIES_EPISODE, remoteContentId = remoteId,
+            remoteSeriesId = seriesId, seasonNumber = 1, episodeNumber = 2,
+            resumePositionMs = 2000, totalDurationMs = 5000, watchedStatus = PlaybackWatchedStatus.IN_PROGRESS,
+            watchCount = 1, lastWatchedAt = watchedAt, title = "Episode",
+        )
 
     private fun localHistory(remoteId: String = "1") = PlaybackHistory(
         contentId = 5, contentType = ContentType.MOVIE, providerId = 7, remoteContentId = remoteId,
@@ -234,11 +251,21 @@ class DriveWatchProgressSyncTest {
     fun `push deletes other devices files older than 180 days but never its own`() = runTest {
         stubPush(localHistory())
         drive.put("streamvault_progress_me.json", now - 400 * day)
-        val old = drive.put("streamvault_progress_old.json", now - 181 * day)
+        val old = drive.put("streamvault_progress_old.json", now - 191 * day)
         drive.put("streamvault_progress_fresh.json", now - 10 * day)
         sync.push()
         assertThat(drive.deleted).containsExactly(old)
         assertThat(drive.files.values.map { it.name }).contains("streamvault_progress_me.json")
+    }
+
+    @Test
+    fun `push measures file age against the newest file, not this device's clock`() = runTest {
+        // This device's clock is a year ahead: every file looks old to it, but none is old next to the newest.
+        stubPush(localHistory())
+        drive.put("streamvault_progress_a.json", now - 365 * day)
+        drive.put("streamvault_progress_b.json", now - 400 * day)
+        sync.push()
+        assertThat(drive.deleted).isEmpty()
     }
 
     @Test
@@ -282,7 +309,7 @@ class DriveWatchProgressSyncTest {
         assertThat(state.markers).containsKey(otherId)
         assertThat(state.lastSynced).isEqualTo(now)
         assertThat(logs.single()).isEqualTo(
-            "progress-pull files=1 downloaded=1 applied=1 deferred=0 unresolved=0 skippedProviders=0"
+            "progress-pull files=1 downloaded=1 applied=1 deferred=0 unresolved=0 seriesLoaded=0 skippedProviders=0"
         )
     }
 
@@ -316,7 +343,7 @@ class DriveWatchProgressSyncTest {
         verify(history, never()).applyRemoteProgress(any(), any())
         assertThat(state.markers).containsKey(id)
         assertThat(logs.single()).isEqualTo(
-            "progress-pull files=1 downloaded=1 applied=0 deferred=0 unresolved=0 skippedProviders=1"
+            "progress-pull files=1 downloaded=1 applied=0 deferred=0 unresolved=0 seriesLoaded=0 skippedProviders=1"
         )
     }
 
@@ -449,7 +476,132 @@ class DriveWatchProgressSyncTest {
         sync.requestPush(true)
         sync.requestPush(false)
         sync.requestPull()
+        sync.setPeriodicPull(true)
         assertThat(scheduler.pushes).containsExactly(true, false).inOrder()
         assertThat(scheduler.pulls).isEqualTo(1)
+        assertThat(scheduler.periodic).isTrue()
+    }
+
+    @Test
+    fun `nothing is queued while signed out or with the switch off`() {
+        drive.signedIn = false
+        sync.requestPush(true)
+        sync.requestPull(force = true)
+        drive.signedIn = true
+        settings.flow.value = false
+        sync.requestPush(true)
+        sync.requestPull(force = true)
+        assertThat(scheduler.pushes).isEmpty()
+        assertThat(scheduler.pulls).isEqualTo(0)
+    }
+
+    // ---- episodes of a series never opened here ----
+
+    @Test
+    fun `pull loads the episode list of a series never opened here and then applies the episode`() = runTest {
+        resolved = null
+        val target = ResolvedHistoryTarget(contentId = 300, seriesId = 30, title = "Ep", posterUrl = null, streamUrl = "http://example.com/e.mkv")
+        onSeriesLoaded = { resolved = target }
+        stubApply(1)
+        val id = drive.put("streamvault_progress_other.json", now - 10, remoteFile(listOf(remoteEpisode())))
+        assertThat(sync.pull()).isEqualTo(Result.success(1))
+        assertThat(seriesLoads).containsExactly("7:9")
+        val captured = org.mockito.kotlin.argumentCaptor<List<RemoteProgressChange>>()
+        verify(history).applyRemoteProgress(captured.capture(), any())
+        val upsert = captured.firstValue.single() as RemoteProgressChange.Upsert
+        assertThat(upsert.candidate.contentId).isEqualTo(300)
+        assertThat(upsert.candidate.seriesId).isEqualTo(30)
+        assertThat(state.markers).containsKey(id)
+        assertThat(logs.single()).contains("unresolved=0 seriesLoaded=1")
+    }
+
+    @Test
+    fun `pull loads each series once for all its episodes and never loads for a movie`() = runTest {
+        resolved = null
+        drive.put(
+            "streamvault_progress_other.json", now - 10,
+            remoteFile(listOf(remoteEpisode("55"), remoteEpisode("56"), remoteEntry()))
+        )
+        sync.pull()
+        assertThat(seriesLoads).containsExactly("7:9")
+        assertThat(logs.single()).contains("unresolved=3 seriesLoaded=1")
+    }
+
+    @Test
+    fun `a series whose episode still matches nothing is not loaded again on the next pull`() = runTest {
+        resolved = null
+        val id = drive.put("streamvault_progress_other.json", now - 10, remoteFile(listOf(remoteEpisode())))
+        sync.pull()
+        sync.pull()
+        assertThat(seriesLoads).hasSize(1)
+        // The file itself is still read again, so the episode arrives once the catalog has it.
+        assertThat(state.markers).doesNotContainKey(id)
+        assertThat(logs.last()).contains("unresolved=1 seriesLoaded=0")
+    }
+
+    @Test
+    fun `pull loads at most ten series per pull, newest progress first`() = runTest {
+        resolved = null
+        val episodes = (1..12).map { remoteEpisode(remoteId = "$it", seriesId = "s$it", watchedAt = now - 1000L * it) }
+        drive.put("streamvault_progress_other.json", now - 10, remoteFile(episodes.reversed()))
+        sync.pull()
+        assertThat(seriesLoads).containsExactlyElementsIn((1..10).map { "7:s$it" }).inOrder()
+    }
+
+    @Test
+    fun `a provider that fails to load a series does not fail the pull`() = runTest {
+        resolved = null
+        onSeriesLoaded = { throw java.io.IOException("provider down") }
+        drive.put("streamvault_progress_other.json", now - 10, remoteFile(listOf(remoteEpisode())))
+        assertThat(sync.pull()).isEqualTo(Result.success(0))
+        assertThat(logs.single()).contains("unresolved=1 seriesLoaded=1")
+    }
+
+    // ---- clocks, removals of unknown titles, provider added again ----
+
+    @Test
+    fun `pull corrects times from a device whose clock runs ahead`() = runTest {
+        // The other device's clock is a year ahead: it stamped the viewing and the file a year in the future.
+        val year = 365 * day
+        val uploadedAt = now - 60_000
+        val entry = remoteEntry().copy(lastWatchedAt = uploadedAt + year - 5_000)
+        val file = WatchProgressFileCodec.encode(
+            WatchProgressFile("other", "Other", writtenAt = uploadedAt + year, entries = listOf(entry), removed = emptyList())
+        )
+        drive.put("streamvault_progress_other.json", uploadedAt, file)
+        stubApply(1)
+        sync.pull()
+        val captured = org.mockito.kotlin.argumentCaptor<List<RemoteProgressChange>>()
+        verify(history).applyRemoteProgress(captured.capture(), any())
+        val upsert = captured.firstValue.single() as RemoteProgressChange.Upsert
+        assertThat(upsert.candidate.lastWatchedAt).isEqualTo(uploadedAt - 5_000)
+    }
+
+    @Test
+    fun `pull keeps a removal of a title that is not in this device's catalog`() = runTest {
+        resolved = null
+        stubApply(0)
+        val id = drive.put(
+            "streamvault_progress_other.json", now - 10,
+            remoteFile(entries = emptyList(), removed = listOf(SyncedProgressRemoval(key, ContentType.MOVIE, "1", null, now - 20)))
+        )
+        sync.pull()
+        val captured = org.mockito.kotlin.argumentCaptor<List<RemoteProgressChange>>()
+        verify(history).applyRemoteProgress(captured.capture(), any())
+        assertThat(captured.firstValue.single())
+            .isEqualTo(RemoteProgressChange.Remove(7, ContentType.MOVIE, null, now - 20, remoteContentId = "1"))
+        assertThat(state.markers).containsKey(id)
+    }
+
+    @Test
+    fun `pull downloads again when a provider was deleted and added again`() = runTest {
+        stubApply(1)
+        drive.put("streamvault_progress_other.json", now - 10, remoteFile())
+        sync.pull()
+        drive.downloads.clear()
+        // Same server and user, so the same shared key, but a new local id and an empty history.
+        providers = listOf(provider.copy(id = 12))
+        sync.pull()
+        assertThat(drive.downloads).hasSize(1)
     }
 }

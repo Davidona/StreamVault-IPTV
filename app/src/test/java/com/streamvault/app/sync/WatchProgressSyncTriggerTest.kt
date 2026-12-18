@@ -18,6 +18,7 @@ class WatchProgressSyncTriggerTest {
     private val applied = MutableSharedFlow<Unit>(extraBufferCapacity = 8)
     private val calls = mutableListOf<String>()
     private var refreshes = 0
+    private val periodic = mutableListOf<Boolean>()
 
     private fun TestScope.trigger() = WatchProgressSyncTrigger(
         historyChanges = changes,
@@ -25,6 +26,7 @@ class WatchProgressSyncTriggerTest {
         remoteChangesApplied = applied,
         requestPush = { calls += if (it) "push-now" else "push-later" },
         requestPull = { calls += "pull" },
+        setPeriodicPull = { periodic += it },
         refreshSurfaces = { refreshes++ },
         scope = this.backgroundScope,
     ).also { it.start() }
@@ -34,6 +36,15 @@ class WatchProgressSyncTriggerTest {
         trigger()
         active.value = true
         assertThat(calls).containsExactly("pull", "push-now").inOrder()
+    }
+
+    @Test
+    fun `the background catch-up is scheduled only while active`() = runTest(UnconfinedTestDispatcher()) {
+        trigger()
+        assertThat(periodic).containsExactly(false)
+        active.value = true
+        active.value = false
+        assertThat(periodic).containsExactly(false, true, false).inOrder()
     }
 
     @Test

@@ -103,6 +103,10 @@ class WatchProgressSyncWorker(
             )
         }
 
+        fun cancelPeriodic(context: Context) {
+            WorkManager.getInstance(context).cancelUniqueWork(PERIODIC_WORK_NAME)
+        }
+
         /** Background catch-up so the Watch Next row is fresh even if the app is not opened. */
         fun enqueuePeriodic(context: Context) {
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(
@@ -123,6 +127,10 @@ class WorkManagerWatchProgressScheduler internal constructor(
     private val clock: () -> Long,
     private val enqueuePull: () -> Unit = { WatchProgressSyncWorker.requestPull(context) },
 ) : WatchProgressSyncScheduler {
+    override fun setPeriodicPull(enabled: Boolean) {
+        if (enabled) WatchProgressSyncWorker.enqueuePeriodic(context) else WatchProgressSyncWorker.cancelPeriodic(context)
+    }
+
     constructor(context: Context) : this(context.applicationContext, System::currentTimeMillis)
 
     private val lastPullRequestAt = AtomicLong(0L)

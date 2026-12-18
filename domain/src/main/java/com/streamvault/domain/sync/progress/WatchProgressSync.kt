@@ -26,12 +26,14 @@ interface WatchProgressSync {
 
     /**
      * Asks for an upload in the background: [immediate] after leaving the player or the app, otherwise
-     * a delayed one that coalesces the regular progress saves during playback. Never blocks.
+     * a delayed one that coalesces the regular progress saves during playback. Never blocks, and does nothing
+     * while sync is off or signed out.
      */
     fun requestPush(immediate: Boolean)
 
     /**
-     * Asks for a download in the background, for example when the app comes to the front. Never blocks.
+     * Asks for a download in the background, for example when the app comes to the front. Never blocks, and
+     * does nothing while sync is off or signed out.
      * Repeated requests within a minute are dropped unless [force] is set, which signing in and turning sync on
      * use: a pull that ran just before, while still signed out, must not hide the first real one.
      */

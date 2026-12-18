@@ -4410,6 +4410,19 @@ interface PlaybackHistoryRemovalDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertAll(removals: List<PlaybackHistoryRemovalEntity>)
 
+    /** Time of the removal already recorded for this title, or null. [parentRemoteContentId] is "" without a parent. */
+    @Query(
+        "SELECT removed_at FROM playback_history_removals WHERE provider_id = :providerId " +
+            "AND content_type = :contentType AND remote_content_id = :remoteContentId " +
+            "AND parent_remote_content_id = :parentRemoteContentId LIMIT 1"
+    )
+    suspend fun removedAt(
+        providerId: Long,
+        contentType: String,
+        remoteContentId: String,
+        parentRemoteContentId: String
+    ): Long?
+
     @Query("SELECT * FROM playback_history_removals WHERE removed_at >= :sinceMs ORDER BY removed_at DESC, id DESC")
     suspend fun getSince(sinceMs: Long): List<PlaybackHistoryRemovalEntity>
 

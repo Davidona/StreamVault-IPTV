@@ -469,10 +469,10 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
 
     /** Upserts a removal record for a movie or episode row that has a provider key; call inside a transaction. */
     private suspend fun recordRemovalFor(history: PlaybackHistory, removedAt: Long) {
-        val removals = removalDao ?: return
         if (history.contentType !in SYNCABLE_PROGRESS_TYPES) return
         val remoteId = history.remoteContentId?.takeIf { it.isNotBlank() } ?: return
-        removals.upsert(
+        if (removalDao == null) return
+        upsertRemovalKeepingNewest(
             PlaybackHistoryRemovalEntity(
                 providerId = history.providerId,
                 contentType = history.contentType,
@@ -481,6 +481,22 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
                 removedAt = removedAt
             )
         )
+    }
+
+    /**
+     * Stores a removal unless a newer one is already recorded for the title: an older removal received from another
+     * device must not move the record back, or a viewing between the two removals would bring the title back.
+     * Call inside a transaction.
+     */
+    private suspend fun upsertRemovalKeepingNewest(removal: PlaybackHistoryRemovalEntity) {
+        val removals = removalDao ?: return
+        val known = removals.removedAt(
+            providerId = removal.providerId,
+            contentType = removal.contentType.name,
+            remoteContentId = removal.remoteContentId,
+            parentRemoteContentId = removal.parentRemoteContentId
+        )
+        if (known == null || removal.removedAt > known) removals.upsert(removal)
     }
 
     override suspend fun getSyncableHistory(limit: Int): List<PlaybackHistory> {
@@ -555,12 +571,11 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
                                 touched += key
                             }
                             is RemoteProgressChange.Remove -> {
-                                val key = PlaybackKey(change.contentId, change.contentType, change.providerId)
                                 // Keep the removal here too (no change signal): an older copy of the title from a
                                 // third device is then dropped, and this device passes the removal on.
                                 val remoteId = change.remoteContentId?.takeIf { it.isNotBlank() }
                                 if (remoteId != null && change.contentType in SYNCABLE_PROGRESS_TYPES) {
-                                    removalDao?.upsert(
+                                    upsertRemovalKeepingNewest(
                                         PlaybackHistoryRemovalEntity(
                                             providerId = change.providerId,
                                             contentType = change.contentType,
@@ -570,15 +585,18 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
                                         )
                                     )
                                 }
+                                // Not in this device's catalog: there is no row to delete, only the record above.
+                                val contentId = change.contentId ?: continue
+                                val key = PlaybackKey(contentId, change.contentType, change.providerId)
                                 val local = pendingResumeUpdates[key]
-                                    ?: dao.get(change.contentId, change.contentType.name, change.providerId)?.toDomain()
+                                    ?: dao.get(contentId, change.contentType.name, change.providerId)?.toDomain()
                                 if (WatchProgressMergePolicy.isDeferred(local, change.removedAt, nowMs)) {
                                     deferred++
                                     continue
                                 }
                                 if (!WatchProgressMergePolicy.shouldRemove(local, change.removedAt, nowMs)) continue
-                                dao.delete(change.contentId, change.contentType.name, change.providerId)
-                                syncDenormalizedProgress(change.contentId, change.contentType, change.providerId)
+                                dao.delete(contentId, change.contentType.name, change.providerId)
+                                syncDenormalizedProgress(contentId, change.contentType, change.providerId)
                                 touched += key
                             }
                         }

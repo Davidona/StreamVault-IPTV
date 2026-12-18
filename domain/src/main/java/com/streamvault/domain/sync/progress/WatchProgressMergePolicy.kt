@@ -57,6 +57,21 @@ object WatchProgressMergePolicy {
             changedAt > local.lastWatchedAt &&
             isActiveHere(local, nowMs)
 
+    /**
+     * A time read from another device's file, corrected for that device's clock.
+     *
+     * Drive stamps a file's upload time ([uploadedAtMs]) with Google's clock, and nothing in a file can really be
+     * later than its upload. A later time therefore means the writing device's clock runs ahead: the time is
+     * moved back by how far the file's own write time ([fileWrittenAtMs], that device's clock) is ahead of the
+     * upload time, and never ends up after the upload. Times at or before the upload are left alone, because a
+     * file also carries times that came from other devices' clocks.
+     */
+    fun correctedRemoteTime(timeMs: Long, fileWrittenAtMs: Long, uploadedAtMs: Long?): Long {
+        if (uploadedAtMs == null || timeMs <= uploadedAtMs) return timeMs
+        val ahead = (fileWrittenAtMs - uploadedAtMs).coerceAtLeast(0L)
+        return (timeMs - ahead).coerceAtMost(uploadedAtMs)
+    }
+
     private fun isActiveHere(local: PlaybackHistory, nowMs: Long): Boolean =
         nowMs - local.lastWatchedAt in 0 until ACTIVE_PLAYBACK_WINDOW_MS
 

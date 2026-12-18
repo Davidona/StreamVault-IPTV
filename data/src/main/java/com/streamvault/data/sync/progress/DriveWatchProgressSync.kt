@@ -16,26 +16,37 @@ import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.repository.PlaybackHistoryRepository
 import com.streamvault.domain.repository.ProviderRepository
+import com.streamvault.domain.repository.SeriesRepository
 import com.streamvault.domain.sync.progress.RemoteProgressChange
 import com.streamvault.domain.sync.progress.RemoteProgressApplyResult
 import com.streamvault.domain.sync.progress.SYNCABLE_PROGRESS_TYPES
 import com.streamvault.domain.sync.progress.SyncedProgressEntry
 import com.streamvault.domain.sync.progress.SyncedProgressRemoval
+import com.streamvault.domain.sync.progress.WatchProgressMergePolicy
 import com.streamvault.domain.sync.progress.WatchProgressSync
 import com.streamvault.domain.sync.progress.WatchProgressSyncSettings
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.security.MessageDigest
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Asks for background runs of [WatchProgressSync.push] and [WatchProgressSync.pull]. */
 interface WatchProgressSyncScheduler {
     fun requestPush(immediate: Boolean)
     fun requestPull(force: Boolean)
+
+    /** Keeps the background catch-up pull scheduled, or cancels it. */
+    fun setPeriodicPull(enabled: Boolean)
 }
 
 /**
@@ -48,12 +59,15 @@ class DriveWatchProgressSync internal constructor(
     private val history: PlaybackHistoryRepository,
     private val localProviders: suspend () -> List<LegacyProvider>,
     private val resolve: suspend (providerId: Long, type: ContentType, remoteId: String, remoteSeriesId: String?) -> ResolvedHistoryTarget?,
+    /** Loads a series' episode list from its provider into the local catalog; a no-op when the series is unknown. */
+    private val loadSeriesEpisodes: suspend (providerId: Long, remoteSeriesId: String) -> Unit,
     private val settings: WatchProgressSyncSettings,
     private val state: WatchProgressSyncState,
     private val deviceName: () -> String,
     private val scheduler: WatchProgressSyncScheduler,
     private val clock: () -> Long,
     private val log: (String) -> Unit,
+    private val background: CoroutineScope,
 ) : WatchProgressSync {
 
     @Inject
@@ -64,27 +78,55 @@ class DriveWatchProgressSync internal constructor(
         providers: ProviderRepository,
         resolver: PortableHistoryResolver,
         preferences: PreferencesRepository,
+        series: dagger.Lazy<SeriesRepository>,
     ) : this(
         drive = drive,
         history = history,
         localProviders = { providers.getProviders().first() },
         resolve = resolver::resolve,
+        loadSeriesEpisodes = { providerId, remoteSeriesId ->
+            resolver.resolveSeries(providerId, remoteSeriesId)?.let { series.get().getSeriesDetails(providerId, it.id) }
+        },
         settings = preferences,
         state = preferences,
         deviceName = { readDeviceName(context) },
         scheduler = WorkManagerWatchProgressScheduler(context),
         clock = System::currentTimeMillis,
         log = { Log.i(TAG, it) },
+        background = CoroutineScope(SupervisorJob() + Dispatchers.Default),
     )
+
+    /** When each series' episode list was last loaded for a pull, so a series that stays unmatched is not loaded on every pull. */
+    private val episodeLoadAttempts = ConcurrentHashMap<Pair<Long, String>, Long>()
 
     private val _remoteChangesApplied = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     /** Emits after a pull wrote or deleted local history rows, so TV surfaces can refresh. */
     val remoteChangesApplied: SharedFlow<Unit> = _remoteChangesApplied
 
-    override fun requestPush(immediate: Boolean) = scheduler.requestPush(immediate)
+    override fun requestPush(immediate: Boolean) = whenActive { scheduler.requestPush(immediate) }
 
-    override fun requestPull(force: Boolean) = scheduler.requestPull(force)
+    override fun requestPull(force: Boolean) = whenActive { scheduler.requestPull(force) }
+
+    /** Keeps the background catch-up pull scheduled only while sync is in use. */
+    fun setPeriodicPull(enabled: Boolean) = scheduler.setPeriodicPull(enabled)
+
+    /**
+     * Queues nothing on a device that is signed out of Drive or has the switch off: most installs never use
+     * Drive, and leaving the app or the player must not start a background job there.
+     */
+    private fun whenActive(request: () -> Unit) {
+        if (!drive.isSignedIn) return
+        background.launch {
+            try {
+                if (settings.enabled.first()) request()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                log("progress-request failed")
+            }
+        }
+    }
 
     override suspend fun push(): Result<Unit> {
         if (!settings.enabled.first() || !drive.isSignedIn || history.isIncognitoModeEnabled()) {
@@ -125,7 +167,10 @@ class DriveWatchProgressSync internal constructor(
             // or if the file was deleted, the same payload must be written again.
             val upload = own == null || !unchanged
             if (upload) session.upload(ownName, own?.id, bytes)
-            files.filter { it.name != ownName && isStale(it, now) }.forEach { session.delete(it.id) }
+            // Ages are measured against the newest file in the folder (Google's clock), never this device's
+            // clock: a device with a wrong date must not delete the other devices' files.
+            val newest = files.mapNotNull { it.modifiedAtMs }.maxOrNull()
+            files.filter { it.name != ownName && isStale(it, newest) }.forEach { session.delete(it.id) }
             upload
         }
         return when (session) {
@@ -168,7 +213,11 @@ class DriveWatchProgressSync internal constructor(
         val now = clock()
         val providers = localProviders()
         val providerIdByKey = providers.associate { providerSyncKey(it) to it.id }
-        val fingerprint = sha256(providerIdByKey.keys.sorted().joinToString("\n").toByteArray()).take(16)
+        // The local id is part of it: a provider deleted and added again gets a new id and an empty history, so
+        // the other devices' files must be read again even though the set of providers looks the same.
+        val fingerprint = sha256(
+            providerIdByKey.map { (key, id) -> "$key=$id" }.sorted().joinToString("\n").toByteArray()
+        ).take(16)
         val ownName = WatchProgressFileCodec.fileName(state.deviceId())
         val markers = state.appliedMarkers()
 
@@ -201,6 +250,7 @@ class DriveWatchProgressSync internal constructor(
         }
         val decodedFiles = downloaded.files.associate { file ->
             file.id to downloaded.bytes[file.id]?.let(WatchProgressFileCodec::decode)
+                ?.withCorrectedTimes(file.modifiedAtMs)
         }
         decodedFiles.values.filterNotNull().flatMap { it.removed }.forEach { removal ->
             val providerId = providerIdByKey[removal.providerKey] ?: return@forEach
@@ -210,7 +260,8 @@ class DriveWatchProgressSync internal constructor(
         val changes = ArrayList<RemoteProgressChange>()
         val newMarkers = LinkedHashMap<String, String>()
         val skippedKeys = HashSet<String>()
-        var unresolved = 0
+        val missing = ArrayList<MissingEntry>()
+        val readFiles = ArrayList<DriveAppDataFile>()
         for (file in downloaded.files) {
             val data = downloaded.bytes[file.id]
             if (data == null) {
@@ -219,68 +270,139 @@ class DriveWatchProgressSync internal constructor(
                 if (file.id !in markers) newMarkers[file.id] = marker(file, fingerprint)
                 continue
             }
-            val decoded = decodedFiles[file.id]
-            var fileUnresolved = 0
-            if (decoded != null) {
-                for (entry in decoded.entries) {
-                    val providerId = providerIdByKey[entry.providerKey]
-                    if (providerId == null) {
-                        skippedKeys += entry.providerKey
-                        continue
-                    }
-                    val removal = removedAt[RemovalKey(providerId, entry.contentType, entry.remoteContentId, entry.remoteSeriesId)]
-                    if (removal != null && entry.lastWatchedAt <= removal) continue
-                    val change = toUpsert(providerId, entry)
-                    when (change) {
-                        is Resolution.Found -> changes += change.change
-                        Resolution.Missing -> fileUnresolved++
-                        Resolution.Invalid -> Unit
-                    }
+            readFiles += file
+            val decoded = decodedFiles[file.id] ?: continue
+            for (entry in decoded.entries) {
+                val providerId = providerIdByKey[entry.providerKey]
+                if (providerId == null) {
+                    skippedKeys += entry.providerKey
+                    continue
                 }
-                for (removal in decoded.removed) {
-                    val providerId = providerIdByKey[removal.providerKey]
-                    if (providerId == null) {
-                        skippedKeys += removal.providerKey
-                        continue
-                    }
-                    val target = resolve(providerId, removal.contentType, removal.remoteContentId, removal.remoteSeriesId)
-                        ?: continue
-                    changes += RemoteProgressChange.Remove(
-                        providerId = providerId,
-                        contentType = removal.contentType,
-                        contentId = target.contentId,
-                        removedAt = removal.removedAt,
-                        remoteContentId = removal.remoteContentId,
-                        remoteSeriesId = removal.remoteSeriesId,
-                    )
+                val removal = removedAt[RemovalKey(providerId, entry.contentType, entry.remoteContentId, entry.remoteSeriesId)]
+                if (removal != null && entry.lastWatchedAt <= removal) continue
+                when (val change = toUpsert(providerId, entry)) {
+                    is Resolution.Found -> changes += change.change
+                    Resolution.Missing -> missing += MissingEntry(file.id, providerId, entry)
+                    Resolution.Invalid -> Unit
                 }
             }
-            unresolved += fileUnresolved
-            if (fileUnresolved == 0) newMarkers[file.id] = marker(file, fingerprint)
+            for (removal in decoded.removed) {
+                val providerId = providerIdByKey[removal.providerKey]
+                if (providerId == null) {
+                    skippedKeys += removal.providerKey
+                    continue
+                }
+                // A title that is not in this device's catalog has no row to delete, but the removal is still
+                // kept: an older copy arriving later from a third device must not bring the title back.
+                val target = resolve(providerId, removal.contentType, removal.remoteContentId, removal.remoteSeriesId)
+                changes += RemoteProgressChange.Remove(
+                    providerId = providerId,
+                    contentType = removal.contentType,
+                    contentId = target?.contentId,
+                    removedAt = removal.removedAt,
+                    remoteContentId = removal.remoteContentId,
+                    remoteSeriesId = removal.remoteSeriesId,
+                )
+            }
         }
 
-        val outcome = if (changes.isEmpty()) {
-            RemoteProgressApplyResult(applied = 0)
-        } else {
-            when (val result = history.applyRemoteProgress(changes, now)) {
-                is Result.Success -> result.data
-                is Result.Error -> {
-                    log("progress-pull failed code=${result.message}")
-                    return Result.Error(result.message, result.exception)
-                }
-                Result.Loading -> return Result.Error("loading")
+        // Everything that matched is applied first, so it does not wait for the episode lists loaded below.
+        val first = when (val result = applyChanges(changes, now)) {
+            is Result.Success -> result.data
+            is Result.Error -> {
+                log("progress-pull failed code=${result.message}")
+                return Result.Error(result.message, result.exception)
             }
+            Result.Loading -> return Result.Error("loading")
         }
-        val applied = outcome.applied
+        if (first.applied > 0) _remoteChangesApplied.tryEmit(Unit)
+
+        val lateChanges = ArrayList<RemoteProgressChange>()
+        val episodeLoads = EpisodeLoads()
+        val stillMissing = resolveAfterLoadingEpisodes(missing, lateChanges, episodeLoads, now)
+        val second = when (val result = applyChanges(lateChanges, clock())) {
+            is Result.Success -> result.data
+            is Result.Error -> {
+                log("progress-pull failed code=${result.message}")
+                return Result.Error(result.message, result.exception)
+            }
+            Result.Loading -> return Result.Error("loading")
+        }
+        if (second.applied > 0) _remoteChangesApplied.tryEmit(Unit)
+
+        val applied = first.applied + second.applied
+        val deferred = first.deferred + second.deferred
+        // A file with an entry that still matches nothing here is read again next time.
+        val unresolvedFiles = stillMissing.mapTo(HashSet()) { it.fileId }
+        readFiles.filter { it.id !in unresolvedFiles }.forEach { newMarkers[it.id] = marker(it, fingerprint) }
         // A change held back because its title is playing here must be offered again: keep the files unread.
-        if (outcome.deferred == 0) state.setAppliedMarkers(newMarkers)
+        if (deferred == 0) state.setAppliedMarkers(newMarkers)
         state.setLastSyncedAtMs(now)
-        if (applied > 0) _remoteChangesApplied.tryEmit(Unit)
         log(
             "progress-pull files=${downloaded.files.size} downloaded=${downloaded.bytes.size} " +
-                "applied=$applied deferred=${outcome.deferred} unresolved=$unresolved skippedProviders=${skippedKeys.size}"
+                "applied=$applied deferred=$deferred unresolved=${stillMissing.size} " +
+                "seriesLoaded=${episodeLoads.count} skippedProviders=${skippedKeys.size}"
         )
         return Result.success(applied)
+    }
+
+    private suspend fun applyChanges(changes: List<RemoteProgressChange>, now: Long): Result<RemoteProgressApplyResult> =
+        if (changes.isEmpty()) Result.success(RemoteProgressApplyResult(applied = 0)) else history.applyRemoteProgress(changes, now)
+
+    private class MissingEntry(val fileId: String, val providerId: Long, val entry: SyncedProgressEntry)
+
+    private class EpisodeLoads { var count = 0 }
+
+    /**
+     * A device stores a series' episodes only once the series was opened there, so progress for a series never
+     * opened here matches nothing. Loads the episode lists of those series (newest progress first, at most
+     * [MAX_SERIES_LOADS_PER_PULL] per pull, each series at most once per [EPISODE_LOAD_RETRY_MS]) and resolves
+     * their entries again into [into]. Returns the entries that still match nothing.
+     */
+    private suspend fun resolveAfterLoadingEpisodes(
+        missing: List<MissingEntry>,
+        into: MutableList<RemoteProgressChange>,
+        loads: EpisodeLoads,
+        now: Long,
+    ): List<MissingEntry> {
+        fun seriesOf(item: MissingEntry): Pair<Long, String>? =
+            item.entry.remoteSeriesId
+                ?.takeIf { item.entry.contentType == ContentType.SERIES_EPISODE && it.isNotBlank() }
+                ?.let { item.providerId to it }
+
+        val loaded = HashSet<Pair<Long, String>>()
+        for (item in missing.sortedByDescending { it.entry.lastWatchedAt }) {
+            if (loaded.size >= MAX_SERIES_LOADS_PER_PULL) break
+            val series = seriesOf(item) ?: continue
+            if (series in loaded) continue
+            val lastAttempt = episodeLoadAttempts[series]
+            if (lastAttempt != null && now - lastAttempt in 0 until EPISODE_LOAD_RETRY_MS) continue
+            episodeLoadAttempts[series] = now
+            loaded += series
+            try {
+                withTimeoutOrNull(EPISODE_LOAD_TIMEOUT_MS) { loadSeriesEpisodes(series.first, series.second) }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // The provider did not answer: the entry stays unmatched and the file is read again later.
+            }
+        }
+        loads.count = loaded.size
+        if (loaded.isEmpty()) return missing
+
+        val stillMissing = ArrayList<MissingEntry>()
+        for (item in missing) {
+            if (seriesOf(item) !in loaded) {
+                stillMissing += item
+                continue
+            }
+            when (val change = toUpsert(item.providerId, item.entry)) {
+                is Resolution.Found -> into += change.change
+                Resolution.Missing -> stillMissing += item
+                Resolution.Invalid -> Unit
+            }
+        }
+        return stillMissing
     }
 
     private sealed interface Resolution {
@@ -341,8 +463,17 @@ class DriveWatchProgressSync internal constructor(
         )
     }
 
-    private fun isStale(file: DriveAppDataFile, now: Long): Boolean =
-        file.modifiedAtMs?.let { now - it > STALE_FILE_MS } == true
+    private fun isStale(file: DriveAppDataFile, newestMs: Long?): Boolean =
+        newestMs != null && file.modifiedAtMs?.let { newestMs - it > STALE_FILE_MS } == true
+
+    /** The file with every time corrected for the writing device's clock (see [WatchProgressMergePolicy.correctedRemoteTime]). */
+    private fun WatchProgressFile.withCorrectedTimes(uploadedAtMs: Long?): WatchProgressFile {
+        fun corrected(time: Long) = WatchProgressMergePolicy.correctedRemoteTime(time, writtenAt, uploadedAtMs)
+        return copy(
+            entries = entries.map { it.copy(lastWatchedAt = corrected(it.lastWatchedAt)) },
+            removed = removed.map { it.copy(removedAt = corrected(it.removedAt)) },
+        )
+    }
 
     private fun marker(file: DriveAppDataFile, fingerprint: String) = "${file.modifiedAtMs ?: 0}|$fingerprint"
 
@@ -351,6 +482,9 @@ class DriveWatchProgressSync internal constructor(
         const val MAX_ENTRIES = 500
         const val REMOVAL_RETENTION_MS = 90L * 24 * 60 * 60 * 1000
         const val STALE_FILE_MS = 180L * 24 * 60 * 60 * 1000
+        const val MAX_SERIES_LOADS_PER_PULL = 10
+        const val EPISODE_LOAD_RETRY_MS = 6L * 60 * 60 * 1000
+        const val EPISODE_LOAD_TIMEOUT_MS = 15_000L
 
         private fun sha256(bytes: ByteArray): String =
             MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }

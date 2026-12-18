@@ -251,6 +251,38 @@ class PlaybackHistorySyncTest {
         job.cancel()
     }
 
+    @Test fun `applyRemoteProgress does not replace a newer removal record with an older one`() = runTest {
+        whenever(removalDao.removedAt(5, "MOVIE", "m10", "")).thenReturn(5_000L)
+        repository().applyRemoteProgress(
+            listOf(RemoteProgressChange.Remove(5, ContentType.MOVIE, 10, removedAt = 2_000, remoteContentId = "m10")),
+            farFuture
+        )
+        verify(removalDao, never()).upsert(any())
+    }
+
+    @Test fun `applyRemoteProgress replaces an older removal record with a newer one`() = runTest {
+        whenever(removalDao.removedAt(5, "MOVIE", "m10", "")).thenReturn(1_000L)
+        repository().applyRemoteProgress(
+            listOf(RemoteProgressChange.Remove(5, ContentType.MOVIE, 10, removedAt = 2_000, remoteContentId = "m10")),
+            farFuture
+        )
+        val captor = argumentCaptor<PlaybackHistoryRemovalEntity>()
+        verify(removalDao).upsert(captor.capture())
+        assertThat(captor.firstValue.removedAt).isEqualTo(2_000)
+    }
+
+    @Test fun `applyRemoteProgress keeps the record of a removal whose title is not in the catalog`() = runTest {
+        val result = repository().applyRemoteProgress(
+            listOf(RemoteProgressChange.Remove(5, ContentType.MOVIE, null, removedAt = 2_000, remoteContentId = "m10")),
+            farFuture
+        )
+        val captor = argumentCaptor<PlaybackHistoryRemovalEntity>()
+        verify(removalDao).upsert(captor.capture())
+        assertThat(captor.firstValue.remoteContentId).isEqualTo("m10")
+        assertThat(result.getOrNull()?.applied).isEqualTo(0)
+        verify(historyDao, never()).delete(any(), any(), any())
+    }
+
     @Test fun `applyRemoteProgress keeps a row watched after the removal`() = runTest {
         whenever(historyDao.get(10, "MOVIE", 5)).thenReturn(history(lastWatchedAt = 3_000).toEntity())
         val result = repository().applyRemoteProgress(

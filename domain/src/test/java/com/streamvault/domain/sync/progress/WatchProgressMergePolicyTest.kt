@@ -7,6 +7,27 @@ import com.streamvault.domain.model.PlaybackWatchedStatus
 import org.junit.Test
 
 class WatchProgressMergePolicyTest {
+    @Test
+    fun `a time at or before the upload is left alone`() {
+        assertThat(WatchProgressMergePolicy.correctedRemoteTime(900, fileWrittenAtMs = 1_000, uploadedAtMs = 1_000)).isEqualTo(900)
+        // A device whose clock runs behind: its times are simply older, nothing to correct.
+        assertThat(WatchProgressMergePolicy.correctedRemoteTime(400, fileWrittenAtMs = 500, uploadedAtMs = 1_000)).isEqualTo(400)
+        assertThat(WatchProgressMergePolicy.correctedRemoteTime(5_000, fileWrittenAtMs = 6_000, uploadedAtMs = null)).isEqualTo(5_000)
+    }
+
+    @Test
+    fun `a time after the upload is moved back by how far the device clock runs ahead`() {
+        // Clock 10 000 ms ahead: written at 11 000 on that clock, uploaded at 1 000 on Google's.
+        assertThat(WatchProgressMergePolicy.correctedRemoteTime(10_700, fileWrittenAtMs = 11_000, uploadedAtMs = 1_000)).isEqualTo(700)
+    }
+
+    @Test
+    fun `a corrected time never ends up after the upload`() {
+        // The file's own write time is not ahead (or missing), so the only safe value is the upload time.
+        assertThat(WatchProgressMergePolicy.correctedRemoteTime(9_000, fileWrittenAtMs = 0, uploadedAtMs = 1_000)).isEqualTo(1_000)
+        assertThat(WatchProgressMergePolicy.correctedRemoteTime(12_000, fileWrittenAtMs = 11_000, uploadedAtMs = 1_000)).isEqualTo(1_000)
+    }
+
     private val now = 10_000_000L
 
     private fun history(

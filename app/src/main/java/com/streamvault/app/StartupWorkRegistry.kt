@@ -33,7 +33,6 @@ class StartupWorkRegistry @Inject constructor(
         com.streamvault.app.stremio.StremioBackgroundWorker.enqueue(context)
         com.streamvault.app.trakt.TraktHistoryAutoSyncWorker.enqueuePeriodic(context)
         traktHistoryAutoSync.start()
-        com.streamvault.data.sync.progress.WatchProgressSyncWorker.enqueuePeriodic(context)
         watchProgressSyncTrigger.start()
 
         val dataMaintenance = PeriodicWorkRequestBuilder<SyncWorker>(24, TimeUnit.HOURS)

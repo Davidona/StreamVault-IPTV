@@ -24,8 +24,8 @@ import kotlinx.coroutines.launch
 
 /**
  * Keeps watch progress sync running without a button: history changes schedule a delayed upload, signing in
- * to Drive (or turning the switch on) pulls and then uploads once, and progress that arrived from another
- * device refreshes the Android TV surfaces.
+ * to Drive (or turning the switch on) pulls and then uploads once and keeps a background catch-up scheduled,
+ * and progress that arrived from another device refreshes the Android TV surfaces.
  */
 @Singleton
 class WatchProgressSyncTrigger internal constructor(
@@ -34,6 +34,7 @@ class WatchProgressSyncTrigger internal constructor(
     private val remoteChangesApplied: Flow<Unit>,
     private val requestPush: (immediate: Boolean) -> Unit,
     private val requestPull: () -> Unit,
+    private val setPeriodicPull: (enabled: Boolean) -> Unit,
     private val refreshSurfaces: suspend () -> Unit,
     private val scope: CoroutineScope,
 ) {
@@ -52,6 +53,7 @@ class WatchProgressSyncTrigger internal constructor(
         requestPush = sync::requestPush,
         // Signing in (or turning sync on) always pulls, even right after a foreground pull that ran signed out.
         requestPull = { sync.requestPull(force = true) },
+        setPeriodicPull = driveSync::setPeriodicPull,
         refreshSurfaces = {
             surfaces.refreshWatchNext()
             surfaces.refreshRecommendations()
@@ -69,6 +71,8 @@ class WatchProgressSyncTrigger internal constructor(
         scope.launch {
             active.distinctUntilChanged().collect { on ->
                 isActiveNow = on
+                // The background catch-up runs only while sync is in use; most installs never sign in to Drive.
+                setPeriodicPull(on)
                 if (on) {
                     requestPull()
                     requestPush(true)
