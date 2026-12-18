@@ -413,6 +413,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">利用不可</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps（ストリーム %2$s）</string>
     <string name="player_diagnostics_ttff">最初のフレームまでの時間</string>
+    <string name="player_diagnostics_buffered">バッファ済み</string>
+    <string name="player_diagnostics_behind_live">ライブとの遅延</string>
+    <string name="player_diagnostics_seconds_value">%1$s 秒</string>
     <string name="player_diag_archive_xtream">Xtream のキャッチアップに対応（%1$s）</string>
     <string name="player_diag_archive_portal">ポータルのアーカイブに対応（%1$s）</string>
     <string name="player_diag_archive_window_days">%1$d 日</string>

@@ -394,6 +394,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">Inte tillgänglig</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps (ström %2$s)</string>
     <string name="player_diagnostics_ttff">Tid till första bildruta</string>
+    <string name="player_diagnostics_buffered">Buffrat</string>
+    <string name="player_diagnostics_behind_live">Efter live</string>
+    <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Xtream catch-up stöds (%1$s)</string>
     <string name="player_diag_archive_portal">Portalarkiv stöds (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d dag(ar)</string>

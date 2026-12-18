@@ -394,6 +394,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">Ikke tilgængelig</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps (stream %2$s)</string>
     <string name="player_diagnostics_ttff">Tid til første billede</string>
+    <string name="player_diagnostics_buffered">Bufferet</string>
+    <string name="player_diagnostics_behind_live">Bagud for live</string>
+    <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Xtream catch-up understøttes (%1$s)</string>
     <string name="player_diag_archive_portal">Portalarkiv understøttes (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d dag(e)</string>

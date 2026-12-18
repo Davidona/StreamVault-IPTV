@@ -591,6 +591,22 @@ fun DiagnosticsOverlay(
                         if (stats.bandwidthEstimate > 0L) {
                             PlayerMetaRow(stringResource(R.string.player_diagnostics_bandwidth_estimate), formatBitsPerSecondLabel(stats.bandwidthEstimate))
                         }
+                        PlayerMetaRow(
+                            stringResource(R.string.player_diagnostics_buffered),
+                            stringResource(
+                                R.string.player_diagnostics_seconds_value,
+                                formatDiagnosticsSeconds(stats.bufferedDurationMs)
+                            )
+                        )
+                        stats.liveOffsetMs?.let { liveOffsetMs ->
+                            PlayerMetaRow(
+                                stringResource(R.string.player_diagnostics_behind_live),
+                                stringResource(
+                                    R.string.player_diagnostics_seconds_value,
+                                    formatDiagnosticsSeconds(liveOffsetMs)
+                                )
+                            )
+                        }
                         PlayerMetaRow(stringResource(R.string.player_diagnostics_dropped_frames), stats.droppedFrames.toString())
                         PlayerMetaRow(stringResource(R.string.player_diagnostics_video_stalls), diagnostics.videoStallCount.toString())
                         if (diagnostics.lastVideoFrameAgoMs > 0L) {
@@ -744,6 +760,10 @@ private fun formatBitsPerSecondLabel(bps: Long): String = when {
     bps >= 1_000_000L -> String.format(java.util.Locale.US, "%.1f Mbps", bps / 1_000_000.0)
     else -> "${bps / 1000} kbps"
 }
+
+/** Milliseconds as seconds with one decimal in the given locale, e.g. "12.5". Negative values clamp to 0. */
+internal fun formatDiagnosticsSeconds(ms: Long, locale: Locale = Locale.getDefault()): String =
+    String.format(locale, "%.1f", ms.coerceAtLeast(0L) / 1000.0)
 
 private fun formatOffsetLabel(offsetMs: Int): String = when {
     offsetMs > 0 -> "+$offsetMs ms"

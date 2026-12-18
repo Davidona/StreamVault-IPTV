@@ -413,6 +413,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">사용 불가</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps(스트림 %2$s)</string>
     <string name="player_diagnostics_ttff">첫 프레임까지 시간</string>
+    <string name="player_diagnostics_buffered">버퍼링됨</string>
+    <string name="player_diagnostics_behind_live">라이브 지연</string>
+    <string name="player_diagnostics_seconds_value">%1$s 초</string>
     <string name="player_diag_archive_xtream">Xtream 캐치업 지원(%1$s)</string>
     <string name="player_diag_archive_portal">포털 아카이브 지원(%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d일</string>

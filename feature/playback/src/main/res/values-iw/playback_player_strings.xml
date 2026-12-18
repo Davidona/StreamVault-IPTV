@@ -395,6 +395,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">לא זמין</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps (שידור %2$s)</string>
     <string name="player_diagnostics_ttff">זמן עד הפריים הראשון</string>
+    <string name="player_diagnostics_buffered">במאגר</string>
+    <string name="player_diagnostics_behind_live">פיגור מהשידור החי</string>
+    <string name="player_diagnostics_seconds_value">%1$s שנ׳</string>
     <string name="player_diag_archive_xtream">צפייה לאחור ב-Xtream נתמכת (%1$s)</string>
     <string name="player_diag_archive_portal">ארכיון הפורטל נתמך (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d ימים</string>

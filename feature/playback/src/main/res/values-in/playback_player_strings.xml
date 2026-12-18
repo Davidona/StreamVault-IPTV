@@ -394,6 +394,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">Tidak tersedia</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps (siaran %2$s)</string>
     <string name="player_diagnostics_ttff">Waktu hingga Frame Pertama</string>
+    <string name="player_diagnostics_buffered">Buffer</string>
+    <string name="player_diagnostics_behind_live">Tertinggal dari siaran langsung</string>
+    <string name="player_diagnostics_seconds_value">%1$s dtk</string>
     <string name="player_diag_archive_xtream">Catch-up Xtream didukung (%1$s)</string>
     <string name="player_diag_archive_portal">Arsip portal didukung (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d hari</string>

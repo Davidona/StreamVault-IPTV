@@ -403,6 +403,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">Недостапно</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps (пренос %2$s)</string>
     <string name="player_diagnostics_ttff">Време до првиот кадар</string>
+    <string name="player_diagnostics_buffered">Баферирано</string>
+    <string name="player_diagnostics_behind_live">Зад во живо</string>
+    <string name="player_diagnostics_seconds_value">%1$s с</string>
     <string name="player_diag_archive_xtream">Поддржано е закаснето гледање преку Xtream (%1$s)</string>
     <string name="player_diag_archive_portal">Поддржана е архива на порталот (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d ден(а)</string>

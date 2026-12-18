@@ -417,6 +417,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">غير متاح</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s إطار/ث (البث %2$s)</string>
     <string name="player_diagnostics_ttff">الوقت حتى أول إطار</string>
+    <string name="player_diagnostics_buffered">المخزَّن مؤقتًا</string>
+    <string name="player_diagnostics_behind_live">خلف البث المباشر</string>
+    <string name="player_diagnostics_seconds_value">%1$s ث</string>
     <string name="player_diag_archive_xtream">البث المتأخر عبر Xtream مدعوم (%1$s)</string>
     <string name="player_diag_archive_portal">أرشيف البوابة مدعوم (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d يوم</string>

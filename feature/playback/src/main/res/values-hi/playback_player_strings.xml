@@ -403,6 +403,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">उपलब्ध नहीं</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps (स्ट्रीम %2$s)</string>
     <string name="player_diagnostics_ttff">पहले फ़्रेम तक का समय</string>
+    <string name="player_diagnostics_buffered">बफ़र किया गया</string>
+    <string name="player_diagnostics_behind_live">लाइव से पीछे</string>
+    <string name="player_diagnostics_seconds_value">%1$s सेकंड</string>
     <string name="player_diag_archive_xtream">Xtream कैच-अप समर्थित (%1$s)</string>
     <string name="player_diag_archive_portal">पोर्टल आर्काइव समर्थित (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d दिन</string>
