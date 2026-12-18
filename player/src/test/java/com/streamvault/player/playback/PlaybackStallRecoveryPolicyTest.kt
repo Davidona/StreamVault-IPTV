@@ -22,7 +22,8 @@ class PlaybackStallRecoveryPolicyTest {
                 isPlaying = false,
                 playbackStarted = true, // Recovery is armed from prior playback.
                 currentPositionMs = 0L,
-                bufferedDurationMs = 0L,
+                // Media is buffered but not decoded; an empty buffer would be a network wait.
+                bufferedDurationMs = 4_000L,
                 playWhenReady = true,
                 recoverBufferingStalls = !deferred,
                 deferReporting = graceActive
