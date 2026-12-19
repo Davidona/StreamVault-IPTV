@@ -1261,4 +1261,9 @@
     <string name="settings_badge_beta">Бета</string>
     <string name="settings_phone_background_playback">Продолжать воспроизведение при выключенном экране</string>
     <string name="settings_phone_background_playback_subtitle">Воспроизведение продолжается в фоновом режиме, когда экран гаснет или вы переключаетесь на другое приложение. Остановить его можно в уведомлении.</string>
+    <string name="settings_cast_audio_conversion">Преобразование звука при трансляции</string>
+    <string name="settings_cast_audio_conversion_convert">Преобразовывать неподдерживаемый звук</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">Сохранять звук Dolby</string>
+    <string name="settings_cast_audio_conversion_off">Выключено</string>
+    <string name="settings_cast_audio_conversion_description">При трансляции телефон преобразует звук, который телевизор не может воспроизвести (например, MP2, DTS или Dolby), чтобы он воспроизводился со звуком. Расходует больше заряда батареи. Выберите «Сохранять звук Dolby», если телевизор передаёт Dolby на саундбар или AV-ресивер.</string>
 </resources>

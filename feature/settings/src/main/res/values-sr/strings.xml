@@ -1256,4 +1256,9 @@
     <string name="settings_badge_beta">Бета</string>
     <string name="settings_phone_background_playback">Настави репродукцију када је екран искључен</string>
     <string name="settings_phone_background_playback_subtitle">Репродукција се наставља у позадини када се екран искључи или пређете на другу апликацију. Обавештење вам омогућава да је зауставите.</string>
+    <string name="settings_cast_audio_conversion">Конверзија звука при Cast-у</string>
+    <string name="settings_cast_audio_conversion_convert">Конвертуј неподржани звук</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">Задржи Dolby звук</string>
+    <string name="settings_cast_audio_conversion_off">Искључено</string>
+    <string name="settings_cast_audio_conversion_description">Приликом пребацивања телефон конвертује звук који телевизор не може да пусти (као што су MP2, DTS или Dolby) да би се пуштао са звуком. Троши више батерије. Изаберите Задржи Dolby звук ако телевизор шаље Dolby на саундбар или AV пријемник.</string>
 </resources>

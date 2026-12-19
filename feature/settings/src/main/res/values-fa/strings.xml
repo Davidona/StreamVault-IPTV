@@ -1253,4 +1253,9 @@
     <string name="settings_badge_beta">بتا</string>
     <string name="settings_phone_background_playback">ادامه پخش هنگام خاموش بودن صفحه</string>
     <string name="settings_phone_background_playback_subtitle">وقتی صفحه خاموش می‌شود یا برنامه را عوض می‌کنید، پخش در پس‌زمینه ادامه می‌یابد. با یک اعلان می‌توانید آن را متوقف کنید.</string>
+    <string name="settings_cast_audio_conversion">تبدیل صدا هنگام پخش به تلویزیون</string>
+    <string name="settings_cast_audio_conversion_convert">تبدیل صدای پشتیبانی‌نشده</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">حفظ صدای Dolby</string>
+    <string name="settings_cast_audio_conversion_off">خاموش</string>
+    <string name="settings_cast_audio_conversion_description">هنگام پخش، گوشی صدایی را که تلویزیون نمی‌تواند پخش کند (مانند MP2، DTS یا Dolby) تبدیل می‌کند تا با صدا پخش شود. باتری بیشتری مصرف می‌کند. اگر تلویزیون شما صدای Dolby را به ساندبار یا گیرنده AV می‌فرستد، «حفظ صدای Dolby» را انتخاب کنید.</string>
 </resources>

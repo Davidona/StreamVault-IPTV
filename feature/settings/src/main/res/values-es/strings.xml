@@ -1251,4 +1251,9 @@
     <string name="settings_badge_beta">Beta</string>
     <string name="settings_phone_background_playback">Seguir reproduciendo con la pantalla apagada</string>
     <string name="settings_phone_background_playback_subtitle">La reproducción continúa en segundo plano cuando se apaga la pantalla o cambias de aplicación. Una notificación te permite detenerla.</string>
+    <string name="settings_cast_audio_conversion">Conversión de audio al transmitir</string>
+    <string name="settings_cast_audio_conversion_convert">Convertir audio no compatible</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">Mantener audio Dolby</string>
+    <string name="settings_cast_audio_conversion_off">Desactivada</string>
+    <string name="settings_cast_audio_conversion_description">Al transmitir, el teléfono convierte el audio que el televisor no puede reproducir (como MP2, DTS o Dolby) para que se oiga con sonido. Consume más batería. Elige Mantener audio Dolby si tu televisor envía Dolby a una barra de sonido o a un receptor AV.</string>
 </resources>

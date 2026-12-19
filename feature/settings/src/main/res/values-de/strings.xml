@@ -1251,4 +1251,9 @@
     <string name="settings_badge_beta">Beta</string>
     <string name="settings_phone_background_playback">Wiedergabe bei ausgeschaltetem Bildschirm fortsetzen</string>
     <string name="settings_phone_background_playback_subtitle">Die Wiedergabe läuft im Hintergrund weiter, wenn der Bildschirm ausgeht oder du die App wechselst. Über eine Benachrichtigung kannst du sie beenden.</string>
+    <string name="settings_cast_audio_conversion">Audiokonvertierung beim Casten</string>
+    <string name="settings_cast_audio_conversion_convert">Nicht unterstütztes Audio konvertieren</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">Dolby-Audio beibehalten</string>
+    <string name="settings_cast_audio_conversion_off">Aus</string>
+    <string name="settings_cast_audio_conversion_description">Beim Casten wandelt das Smartphone Audio um, das der Fernseher nicht wiedergeben kann (etwa MP2, DTS oder Dolby), damit es mit Ton abgespielt wird. Verbraucht mehr Akku. Wählen Sie „Dolby-Audio beibehalten“, wenn Ihr Fernseher Dolby an eine Soundbar oder einen AV-Receiver weitergibt.</string>
 </resources>

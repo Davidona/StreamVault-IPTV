@@ -236,6 +236,13 @@ class PlayerViewModel @Inject constructor(
     val playerNotice: StateFlow<PlayerNoticeState?> = _playerNotice.asStateFlow()
     /** Audio format of the item being cast that the TV probably cannot decode; shown once the cast starts. */
     internal var castUnsupportedAudioFormat: String? = null
+    /** Whether the phone converts the audio of the media the receiver just loaded. */
+    internal var castAudioConversion: com.streamvault.feature.playback.cast.CastAudioConversion =
+        com.streamvault.feature.playback.cast.CastAudioConversion.NONE
+    /** The last cast in this session had its audio converted; a zap made while casting converts too. */
+    internal var lastCastConvertedAudio: Boolean = false
+    /** The phone's own playback was stopped so the audio bridge is the only connection to the provider. */
+    internal var castReleasedLocalPlayback: Boolean = false
     private val _stremioSubtitlePickerState = MutableStateFlow(StremioSubtitlePickerState())
     val stremioSubtitlePickerState: StateFlow<StremioSubtitlePickerState> =
         _stremioSubtitlePickerState.asStateFlow()

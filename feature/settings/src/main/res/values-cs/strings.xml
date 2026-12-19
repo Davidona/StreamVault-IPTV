@@ -1261,4 +1261,9 @@
     <string name="settings_badge_beta">Beta</string>
     <string name="settings_phone_background_playback">Pokračovat v přehrávání při vypnuté obrazovce</string>
     <string name="settings_phone_background_playback_subtitle">Přehrávání pokračuje na pozadí, když se obrazovka vypne nebo přepnete aplikaci. Pomocí oznámení ho můžete zastavit.</string>
+    <string name="settings_cast_audio_conversion">Převod zvuku při přenosu</string>
+    <string name="settings_cast_audio_conversion_convert">Převádět nepodporovaný zvuk</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">Ponechat zvuk Dolby</string>
+    <string name="settings_cast_audio_conversion_off">Vypnuto</string>
+    <string name="settings_cast_audio_conversion_description">Při přenosu telefon převádí zvuk, který televizor nepřehraje (například MP2, DTS nebo Dolby), aby se přehrával se zvukem. Spotřebovává více baterie. Zvolte Ponechat zvuk Dolby, pokud televizor posílá Dolby do soundbaru nebo AV receiveru.</string>
 </resources>

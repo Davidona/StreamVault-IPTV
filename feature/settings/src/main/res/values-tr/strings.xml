@@ -1255,4 +1255,9 @@
     <string name="settings_badge_beta">Beta</string>
     <string name="settings_phone_background_playback">Ekran kapalıyken oynatmaya devam et</string>
     <string name="settings_phone_background_playback_subtitle">Ekran kapandığında veya başka bir uygulamaya geçtiğinizde oynatma arka planda devam eder. Bir bildirimle durdurabilirsiniz.</string>
+    <string name="settings_cast_audio_conversion">Cast ses dönüştürme</string>
+    <string name="settings_cast_audio_conversion_convert">Desteklenmeyen sesi dönüştür</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">Dolby sesi koru</string>
+    <string name="settings_cast_audio_conversion_off">Kapalı</string>
+    <string name="settings_cast_audio_conversion_description">Yayın yaparken telefon, TV\'nin oynatamadığı sesi (MP2, DTS veya Dolby gibi) sesli oynatılabilmesi için dönüştürür. Daha fazla pil harcar. TV\'niz Dolby sesi bir soundbar\'a veya AV alıcıya gönderiyorsa Dolby sesi koru seçeneğini belirleyin.</string>
 </resources>

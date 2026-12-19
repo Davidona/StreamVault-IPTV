@@ -21,4 +21,12 @@
     <string name="player_archive_badge">Архив</string>
     <string name="cast_scoped_headers_unsupported">Заголовки запросов дополнения нельзя отправить на устройство Cast.</string>
     <string name="cast_audio_codec_warning">Трансляция на подключённое устройство. Телевизор может воспроизводить без звука: большинство устройств Chromecast не поддерживают этот аудиоформат (%1$s).</string>
+    <string name="cast_started_audio_converted">Трансляция на подключённое устройство. Телефон преобразует звук, чтобы телевизор мог его воспроизвести.</string>
+    <string name="cast_audio_conversion_failed">Трансляция на подключённое устройство, но телефону не удалось преобразовать звук. Телевизор может воспроизводить без звука.</string>
+    <string name="cast_audio_conversion_stopped">Телефон перестал преобразовывать звук для телевизора. Запустите трансляцию снова, чтобы вернуть звук.</string>
+    <string name="cast_bridge_notification_channel">Преобразование звука при трансляции</string>
+    <string name="cast_bridge_notification_title">Трансляция на устройство %1$s</string>
+    <string name="cast_bridge_notification_title_generic">Трансляция на телевизор</string>
+    <string name="cast_bridge_notification_text">Преобразование звука для воспроизведения на телевизоре</string>
+    <string name="cast_bridge_notification_stop">Остановить трансляцию</string>
 </resources>

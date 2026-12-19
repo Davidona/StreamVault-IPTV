@@ -1253,4 +1253,9 @@
     <string name="settings_badge_beta">बीटा</string>
     <string name="settings_phone_background_playback">स्क्रीन बंद होने पर भी चलाना जारी रखें</string>
     <string name="settings_phone_background_playback_subtitle">स्क्रीन बंद होने या ऐप बदलने पर प्लेबैक बैकग्राउंड में चलता रहता है। एक सूचना से आप इसे रोक सकते हैं।</string>
+    <string name="settings_cast_audio_conversion">कास्ट ऑडियो कन्वर्ज़न</string>
+    <string name="settings_cast_audio_conversion_convert">असमर्थित ऑडियो बदलें</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">Dolby ऑडियो रखें</string>
+    <string name="settings_cast_audio_conversion_off">बंद</string>
+    <string name="settings_cast_audio_conversion_description">कास्ट करते समय फ़ोन वह ऑडियो बदल देता है जिसे टीवी नहीं चला सकता (जैसे MP2, DTS या Dolby), ताकि वह आवाज़ के साथ चले। इसमें ज़्यादा बैटरी लगती है। अगर आपका टीवी Dolby को साउंडबार या AV रिसीवर को भेजता है, तो Dolby ऑडियो रखें चुनें।</string>
 </resources>

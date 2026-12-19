@@ -1261,4 +1261,9 @@
     <string name="settings_badge_beta">Beta</string>
     <string name="settings_phone_background_playback">Kontynuuj odtwarzanie przy wyłączonym ekranie</string>
     <string name="settings_phone_background_playback_subtitle">Odtwarzanie trwa w tle, gdy ekran się wyłączy lub przełączysz aplikację. Powiadomienie pozwala je zatrzymać.</string>
+    <string name="settings_cast_audio_conversion">Konwersja dźwięku podczas przesyłania</string>
+    <string name="settings_cast_audio_conversion_convert">Konwertuj nieobsługiwany dźwięk</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">Zachowaj dźwięk Dolby</string>
+    <string name="settings_cast_audio_conversion_off">Wyłączona</string>
+    <string name="settings_cast_audio_conversion_description">Podczas przesyłania telefon konwertuje dźwięk, którego telewizor nie potrafi odtworzyć (np. MP2, DTS lub Dolby), aby film odtwarzał się z dźwiękiem. Zużywa więcej baterii. Wybierz Zachowaj dźwięk Dolby, jeśli telewizor przekazuje Dolby do soundbaru lub amplitunera AV.</string>
 </resources>

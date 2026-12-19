@@ -7,7 +7,7 @@ import javax.inject.Singleton
 
 interface CastPlaybackCoordinator {
     val playbackEvents: SharedFlow<CastPlaybackEvent>
-    suspend fun startCasting(request: CastMediaRequest): CastStartResult
+    suspend fun startCasting(request: CastMediaRequest, bridge: CastAudioBridgeSource? = null): CastStartResult
 }
 
 @Singleton
@@ -16,7 +16,7 @@ class DefaultCastPlaybackCoordinator @Inject constructor(
 ) : CastPlaybackCoordinator {
     override val playbackEvents: SharedFlow<CastPlaybackEvent> = castManager.playbackEvents
 
-    override suspend fun startCasting(request: CastMediaRequest): CastStartResult {
-        return castManager.startCasting(request)
+    override suspend fun startCasting(request: CastMediaRequest, bridge: CastAudioBridgeSource?): CastStartResult {
+        return castManager.startCasting(request, bridge)
     }
 }

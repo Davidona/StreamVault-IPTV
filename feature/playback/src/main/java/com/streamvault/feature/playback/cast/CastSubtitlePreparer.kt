@@ -28,14 +28,14 @@ import okhttp3.Request
 @Singleton
 class CastSubtitlePreparer internal constructor(
     private val loader: CastSubtitleLoader,
-    private val server: CastSubtitleServer,
+    private val server: CastMediaServer,
     private val converter: (ByteArray, String?, String?) -> String?
 ) {
     @Inject
     constructor(
         @ApplicationContext context: Context,
         okHttpClient: OkHttpClient,
-        server: CastSubtitleServer
+        server: CastMediaServer
     ) : this(
         loader = DefaultCastSubtitleLoader(context, okHttpClient),
         server = server,
@@ -70,7 +70,7 @@ class CastSubtitlePreparer internal constructor(
         }
     }
 
-    fun stop() = server.stop()
+    fun stop() = server.clearSubtitles()
 
     private suspend fun convert(track: CastSubtitleTrack): String? {
         val data = try {

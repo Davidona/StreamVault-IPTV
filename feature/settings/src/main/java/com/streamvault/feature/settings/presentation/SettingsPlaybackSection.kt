@@ -40,6 +40,7 @@ public fun LazyListScope.settingsPlaybackSection(
     videoDecoderModeLabel: String,
     playbackBufferModeLabel: String,
     audioOutputPreferenceLabel: String,
+    castAudioConversionPreferenceLabel: String,
     externalPlaybackModeLabel: String,
     surfaceModeLabel: String,
     vodHttpProtocolLabel: String,
@@ -68,6 +69,7 @@ public fun LazyListScope.settingsPlaybackSection(
     onShowVideoDecoderModeDialogChange: (Boolean) -> Unit,
     onShowPlaybackBufferModeDialogChange: (Boolean) -> Unit,
     onShowAudioOutputPreferenceDialogChange: (Boolean) -> Unit,
+    onShowCastAudioConversionDialogChange: (Boolean) -> Unit,
     onShowExternalPlaybackModeDialogChange: (Boolean) -> Unit,
     onShowSurfaceModeDialogChange: (Boolean) -> Unit,
     onShowVodHttpProtocolDialogChange: (Boolean) -> Unit,
@@ -799,6 +801,12 @@ public fun LazyListScope.settingsPlaybackSection(
                     onClick = { onShowAudioOutputPreferenceDialogChange(true) }
                 ,
                     modifier = if (targetItemId == "playback.audio_output") targetFocusModifier else Modifier,)
+                ClickableSettingsRow(
+                    label = stringResource(R.string.settings_cast_audio_conversion),
+                    value = castAudioConversionPreferenceLabel,
+                    onClick = { onShowCastAudioConversionDialogChange(true) }
+                ,
+                    modifier = if (targetItemId == "playback.cast_audio_conversion") targetFocusModifier else Modifier,)
                 SwitchSettingsRow(
                     label = stringResource(R.string.settings_audio_video_sync_enabled),
                     value = stringResource(R.string.settings_audio_video_sync_enabled_subtitle),

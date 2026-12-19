@@ -1250,4 +1250,9 @@
     <string name="settings_badge_beta">เบต้า</string>
     <string name="settings_phone_background_playback">เล่นต่อเมื่อปิดหน้าจอ</string>
     <string name="settings_phone_background_playback_subtitle">การเล่นจะดำเนินต่อไปในเบื้องหลังเมื่อหน้าจอดับหรือสลับแอป คุณหยุดได้จากการแจ้งเตือน</string>
+    <string name="settings_cast_audio_conversion">การแปลงเสียงเมื่อแคสต์</string>
+    <string name="settings_cast_audio_conversion_convert">แปลงเสียงที่ไม่รองรับ</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">คงเสียง Dolby ไว้</string>
+    <string name="settings_cast_audio_conversion_off">ปิด</string>
+    <string name="settings_cast_audio_conversion_description">เมื่อแคสต์ โทรศัพท์จะแปลงเสียงที่ทีวีเล่นไม่ได้ (เช่น MP2, DTS หรือ Dolby) เพื่อให้เล่นพร้อมเสียงได้ ใช้แบตเตอรี่มากขึ้น เลือก คงเสียง Dolby ไว้ หากทีวีของคุณส่ง Dolby ไปยังซาวด์บาร์หรือเครื่องรับ AV</string>
 </resources>

@@ -1330,4 +1330,9 @@
     <string name="settings_badge_beta">Beta</string>
     <string name="settings_phone_background_playback">Keep playing when the screen is off</string>
     <string name="settings_phone_background_playback_subtitle">Playback continues in the background when the screen turns off or you switch apps. A notification lets you stop it.</string>
+    <string name="settings_cast_audio_conversion">Cast audio conversion</string>
+    <string name="settings_cast_audio_conversion_convert">Convert unsupported audio</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">Keep Dolby audio</string>
+    <string name="settings_cast_audio_conversion_off">Off</string>
+    <string name="settings_cast_audio_conversion_description">When casting, the phone converts audio the TV can\'t play (such as MP2, DTS or Dolby) so it plays with sound. Uses more battery. Keep Dolby audio if your TV sends Dolby to a soundbar or AV receiver.</string>
 </resources>

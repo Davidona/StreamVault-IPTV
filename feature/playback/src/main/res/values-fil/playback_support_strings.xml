@@ -21,4 +21,12 @@
     <string name="player_archive_badge">Archive</string>
     <string name="cast_scoped_headers_unsupported">Hindi maipapadala ang mga header ng request ng add-on sa isang Cast receiver.</string>
     <string name="cast_audio_codec_warning">Nagka-cast sa nakakonektang device. Maaaring walang tunog sa TV: hindi kayang i-play ng karamihan ng Chromecast device ang audio format na ito (%1$s).</string>
+    <string name="cast_started_audio_converted">Nagka-cast sa nakakonektang device. Kino-convert ng phone mo ang audio para ma-play ito ng TV.</string>
+    <string name="cast_audio_conversion_failed">Nagka-cast sa nakakonektang device, pero hindi nakonvert ng phone mo ang audio. Maaaring walang tunog sa TV.</string>
+    <string name="cast_audio_conversion_stopped">Huminto ang phone mo sa pag-convert ng audio para sa TV. Mag-cast ulit para maibalik ang tunog.</string>
+    <string name="cast_bridge_notification_channel">Pag-convert ng audio sa cast</string>
+    <string name="cast_bridge_notification_title">Nagka-cast sa %1$s</string>
+    <string name="cast_bridge_notification_title_generic">Nagka-cast sa TV mo</string>
+    <string name="cast_bridge_notification_text">Kino-convert ang audio para ma-play ito ng TV</string>
+    <string name="cast_bridge_notification_stop">Ihinto ang pag-cast</string>
 </resources>

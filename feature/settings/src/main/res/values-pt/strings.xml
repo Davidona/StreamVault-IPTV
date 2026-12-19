@@ -1251,4 +1251,9 @@
     <string name="settings_badge_beta">Beta</string>
     <string name="settings_phone_background_playback">Continuar a reprodução com o ecrã desligado</string>
     <string name="settings_phone_background_playback_subtitle">A reprodução continua em segundo plano quando o ecrã se desliga ou muda de aplicação. Uma notificação permite-lhe pará-la.</string>
+    <string name="settings_cast_audio_conversion">Conversão de áudio na transmissão</string>
+    <string name="settings_cast_audio_conversion_convert">Converter áudio não suportado</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">Manter áudio Dolby</string>
+    <string name="settings_cast_audio_conversion_off">Desativada</string>
+    <string name="settings_cast_audio_conversion_description">Ao transmitir, o telemóvel converte o áudio que a TV não consegue reproduzir (como MP2, DTS ou Dolby) para que seja reproduzido com som. Consome mais bateria. Escolha Manter áudio Dolby se a sua TV enviar Dolby para uma soundbar ou um recetor AV.</string>
 </resources>

@@ -21,4 +21,12 @@
     <string name="player_archive_badge">Arkiv</string>
     <string name="cast_scoped_headers_unsupported">Forespørselshoder fra tillegg kan ikke sendes til en Cast-mottaker.</string>
     <string name="cast_audio_codec_warning">Caster til den tilkoblede enheten. TV-en spiller det kanskje uten lyd: de fleste Chromecast-enheter kan ikke spille av dette lydformatet (%1$s).</string>
+    <string name="cast_started_audio_converted">Caster til den tilkoblede enheten. Telefonen konverterer lyden slik at TV-en kan spille den av.</string>
+    <string name="cast_audio_conversion_failed">Caster til den tilkoblede enheten, men telefonen kunne ikke konvertere lyden. TV-en spiller det kanskje uten lyd.</string>
+    <string name="cast_audio_conversion_stopped">Telefonen sluttet å konvertere lyden til TV-en. Cast på nytt for å få lyden tilbake.</string>
+    <string name="cast_bridge_notification_channel">Lydkonvertering ved casting</string>
+    <string name="cast_bridge_notification_title">Caster til %1$s</string>
+    <string name="cast_bridge_notification_title_generic">Caster til TV-en din</string>
+    <string name="cast_bridge_notification_text">Konverterer lyden slik at TV-en kan spille den av</string>
+    <string name="cast_bridge_notification_stop">Stopp casting</string>
 </resources>

@@ -1250,4 +1250,9 @@
     <string name="settings_badge_beta">Beta</string>
     <string name="settings_phone_background_playback">Teruskan main balik apabila skrin dimatikan</string>
     <string name="settings_phone_background_playback_subtitle">Main balik diteruskan di latar belakang apabila skrin dimatikan atau anda bertukar apl. Pemberitahuan membolehkan anda menghentikannya.</string>
+    <string name="settings_cast_audio_conversion">Penukaran audio Cast</string>
+    <string name="settings_cast_audio_conversion_convert">Tukar audio yang tidak disokong</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">Kekalkan audio Dolby</string>
+    <string name="settings_cast_audio_conversion_off">Mati</string>
+    <string name="settings_cast_audio_conversion_description">Semasa melakukan cast, telefon menukar audio yang tidak boleh dimainkan oleh TV (seperti MP2, DTS atau Dolby) supaya dimainkan dengan bunyi. Menggunakan lebih banyak bateri. Pilih Kekalkan audio Dolby jika TV anda menghantar Dolby ke soundbar atau penerima AV.</string>
 </resources>

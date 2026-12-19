@@ -1267,4 +1267,9 @@
     <string name="settings_badge_beta">بيتا</string>
     <string name="settings_phone_background_playback">متابعة التشغيل عند إطفاء الشاشة</string>
     <string name="settings_phone_background_playback_subtitle">يستمر التشغيل في الخلفية عند إطفاء الشاشة أو التبديل إلى تطبيق آخر. يتيح لك إشعار إيقافه.</string>
+    <string name="settings_cast_audio_conversion">تحويل الصوت عند البث</string>
+    <string name="settings_cast_audio_conversion_convert">تحويل الصوت غير المدعوم</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">الإبقاء على صوت Dolby</string>
+    <string name="settings_cast_audio_conversion_off">إيقاف</string>
+    <string name="settings_cast_audio_conversion_description">عند البث، يحوّل الهاتف الصوت الذي لا يستطيع التلفزيون تشغيله (مثل MP2 أو DTS أو Dolby) ليُشغَّل مع الصوت. يستهلك مزيدًا من البطارية. اختر الإبقاء على صوت Dolby إذا كان تلفزيونك يرسل Dolby إلى مكبر صوت شريطي أو جهاز استقبال AV.</string>
 </resources>

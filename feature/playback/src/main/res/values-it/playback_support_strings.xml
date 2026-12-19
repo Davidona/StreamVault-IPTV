@@ -21,4 +21,12 @@
     <string name="player_archive_badge">Archivio</string>
     <string name="cast_scoped_headers_unsupported">Le intestazioni delle richieste del componente aggiuntivo non possono essere inviate a un ricevitore Cast.</string>
     <string name="cast_audio_codec_warning">Trasmissione al dispositivo connesso. La TV potrebbe riprodurlo senza audio: la maggior parte dei dispositivi Chromecast non riproduce questo formato audio (%1$s).</string>
+    <string name="cast_started_audio_converted">Trasmissione al dispositivo connesso. Il telefono converte l’audio in modo che la TV possa riprodurlo.</string>
+    <string name="cast_audio_conversion_failed">Trasmissione al dispositivo connesso, ma il telefono non è riuscito a convertire l’audio. La TV potrebbe riprodurlo senza audio.</string>
+    <string name="cast_audio_conversion_stopped">Il telefono ha smesso di convertire l’audio per la TV. Trasmetti di nuovo per ripristinare l’audio.</string>
+    <string name="cast_bridge_notification_channel">Conversione audio della trasmissione</string>
+    <string name="cast_bridge_notification_title">Trasmissione a %1$s</string>
+    <string name="cast_bridge_notification_title_generic">Trasmissione alla TV</string>
+    <string name="cast_bridge_notification_text">Conversione dell’audio per la riproduzione sulla TV</string>
+    <string name="cast_bridge_notification_stop">Interrompi trasmissione</string>
 </resources>

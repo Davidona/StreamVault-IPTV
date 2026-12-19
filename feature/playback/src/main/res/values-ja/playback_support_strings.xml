@@ -21,4 +21,12 @@
     <string name="player_archive_badge">アーカイブ</string>
     <string name="cast_scoped_headers_unsupported">アドオンのリクエストヘッダーは Cast レシーバーに送信できません。</string>
     <string name="cast_audio_codec_warning">接続中のデバイスにキャストしています。テレビで音声が出ない場合があります。ほとんどの Chromecast はこの音声形式（%1$s）を再生できません。</string>
+    <string name="cast_started_audio_converted">接続中のデバイスにキャストしています。テレビで再生できるよう、スマートフォンで音声を変換しています。</string>
+    <string name="cast_audio_conversion_failed">接続中のデバイスにキャストしていますが、スマートフォンで音声を変換できませんでした。テレビで音声が出ない場合があります。</string>
+    <string name="cast_audio_conversion_stopped">テレビ用の音声変換をスマートフォンが停止しました。音声を戻すには、もう一度キャストしてください。</string>
+    <string name="cast_bridge_notification_channel">キャスト音声の変換</string>
+    <string name="cast_bridge_notification_title">%1$s にキャストしています</string>
+    <string name="cast_bridge_notification_title_generic">テレビにキャストしています</string>
+    <string name="cast_bridge_notification_text">テレビで再生できるよう音声を変換しています</string>
+    <string name="cast_bridge_notification_stop">キャストを停止</string>
 </resources>

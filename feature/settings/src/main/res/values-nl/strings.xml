@@ -1255,4 +1255,9 @@
     <string name="settings_badge_beta">Bèta</string>
     <string name="settings_phone_background_playback">Afspelen voortzetten als het scherm uit is</string>
     <string name="settings_phone_background_playback_subtitle">Het afspelen gaat op de achtergrond door als het scherm uitgaat of je van app wisselt. Via een melding kun je het stoppen.</string>
+    <string name="settings_cast_audio_conversion">Audioconversie bij casten</string>
+    <string name="settings_cast_audio_conversion_convert">Niet-ondersteunde audio converteren</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">Dolby-audio behouden</string>
+    <string name="settings_cast_audio_conversion_off">Uit</string>
+    <string name="settings_cast_audio_conversion_description">Tijdens het casten zet de telefoon audio om die de tv niet kan afspelen (zoals MP2, DTS of Dolby), zodat deze met geluid wordt afgespeeld. Gebruikt meer batterij. Kies Dolby-audio behouden als je tv Dolby doorstuurt naar een soundbar of AV-receiver.</string>
 </resources>

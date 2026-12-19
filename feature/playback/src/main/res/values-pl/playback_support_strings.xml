@@ -21,4 +21,12 @@
     <string name="player_archive_badge">Archiwum</string>
     <string name="cast_scoped_headers_unsupported">Nagłówków żądań dodatku nie można wysłać do odbiornika Cast.</string>
     <string name="cast_audio_codec_warning">Przesyłanie na połączone urządzenie. Telewizor może odtwarzać bez dźwięku: większość urządzeń Chromecast nie odtwarza tego formatu dźwięku (%1$s).</string>
+    <string name="cast_started_audio_converted">Przesyłanie na podłączone urządzenie. Telefon konwertuje dźwięk, aby telewizor mógł go odtworzyć.</string>
+    <string name="cast_audio_conversion_failed">Przesyłanie na podłączone urządzenie, ale telefon nie mógł skonwertować dźwięku. Telewizor może odtwarzać bez dźwięku.</string>
+    <string name="cast_audio_conversion_stopped">Telefon przestał konwertować dźwięk dla telewizora. Prześlij ponownie, aby przywrócić dźwięk.</string>
+    <string name="cast_bridge_notification_channel">Konwersja dźwięku podczas przesyłania</string>
+    <string name="cast_bridge_notification_title">Przesyłanie na urządzenie %1$s</string>
+    <string name="cast_bridge_notification_title_generic">Przesyłanie na telewizor</string>
+    <string name="cast_bridge_notification_text">Konwersja dźwięku, aby telewizor mógł go odtworzyć</string>
+    <string name="cast_bridge_notification_stop">Zatrzymaj przesyłanie</string>
 </resources>

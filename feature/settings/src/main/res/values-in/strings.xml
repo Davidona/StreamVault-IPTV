@@ -1255,4 +1255,9 @@
     <string name="settings_badge_beta">Beta</string>
     <string name="settings_phone_background_playback">Lanjutkan pemutaran saat layar mati</string>
     <string name="settings_phone_background_playback_subtitle">Pemutaran berlanjut di latar belakang saat layar mati atau Anda beralih aplikasi. Notifikasi memungkinkan Anda menghentikannya.</string>
+    <string name="settings_cast_audio_conversion">Konversi audio Cast</string>
+    <string name="settings_cast_audio_conversion_convert">Konversi audio yang tidak didukung</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">Pertahankan audio Dolby</string>
+    <string name="settings_cast_audio_conversion_off">Nonaktif</string>
+    <string name="settings_cast_audio_conversion_description">Saat melakukan cast, ponsel mengonversi audio yang tidak dapat diputar TV (seperti MP2, DTS, atau Dolby) agar diputar dengan suara. Menggunakan lebih banyak baterai. Pilih Pertahankan audio Dolby jika TV Anda mengirim Dolby ke soundbar atau receiver AV.</string>
 </resources>

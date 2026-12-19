@@ -1255,4 +1255,9 @@
     <string name="settings_badge_beta">Beta</string>
     <string name="settings_phone_background_playback">Fortsæt afspilning, når skærmen er slukket</string>
     <string name="settings_phone_background_playback_subtitle">Afspilningen fortsætter i baggrunden, når skærmen slukkes, eller du skifter app. En notifikation lader dig stoppe den.</string>
+    <string name="settings_cast_audio_conversion">Lydkonvertering ved cast</string>
+    <string name="settings_cast_audio_conversion_convert">Konvertér lyd, der ikke understøttes</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">Behold Dolby-lyd</string>
+    <string name="settings_cast_audio_conversion_off">Fra</string>
+    <string name="settings_cast_audio_conversion_description">Når du caster, konverterer telefonen lyd, som tv\'et ikke kan afspille (f.eks. MP2, DTS eller Dolby), så den afspilles med lyd. Bruger mere batteri. Vælg Behold Dolby-lyd, hvis dit tv sender Dolby til en soundbar eller AV-receiver.</string>
 </resources>

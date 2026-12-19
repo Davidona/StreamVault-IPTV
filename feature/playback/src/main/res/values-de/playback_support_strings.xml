@@ -21,4 +21,12 @@
     <string name="player_archive_badge">Archiv</string>
     <string name="cast_scoped_headers_unsupported">Anfrageheader von Add-ons können nicht an einen Cast-Empfänger gesendet werden.</string>
     <string name="cast_audio_codec_warning">Casting auf das verbundene Gerät. Der Fernseher spielt es möglicherweise ohne Ton ab: Die meisten Chromecast-Geräte können dieses Audioformat (%1$s) nicht wiedergeben.</string>
+    <string name="cast_started_audio_converted">Casting auf das verbundene Gerät. Dein Smartphone wandelt den Ton um, damit der Fernseher ihn wiedergeben kann.</string>
+    <string name="cast_audio_conversion_failed">Casting auf das verbundene Gerät, aber dein Smartphone konnte den Ton nicht umwandeln. Der Fernseher spielt es möglicherweise ohne Ton ab.</string>
+    <string name="cast_audio_conversion_stopped">Dein Smartphone hat die Tonumwandlung für den Fernseher beendet. Starte das Casting erneut, um den Ton wiederherzustellen.</string>
+    <string name="cast_bridge_notification_channel">Tonumwandlung beim Casting</string>
+    <string name="cast_bridge_notification_title">Casting auf %1$s</string>
+    <string name="cast_bridge_notification_title_generic">Casting auf deinen Fernseher</string>
+    <string name="cast_bridge_notification_text">Ton wird umgewandelt, damit der Fernseher ihn wiedergeben kann</string>
+    <string name="cast_bridge_notification_stop">Casting beenden</string>
 </resources>

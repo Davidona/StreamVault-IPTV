@@ -2,6 +2,11 @@ package com.streamvault.feature.playback.cast
 
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.feature.playback.api.CastSubtitleTrack
+import com.streamvault.player.castbridge.CastBridgeResource
+import com.streamvault.player.castbridge.CastBridgeSession
+import com.streamvault.player.castbridge.CastBridgeState
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlinx.coroutines.test.runTest
@@ -11,9 +16,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
-class CastSubtitleServerTest {
+class CastMediaServerTest {
 
-    private val server = CastSubtitleServer { "127.0.0.1" }
+    private val server = CastMediaServer { "127.0.0.1" }
 
     @After
     fun tearDown() = server.stop()
@@ -46,16 +51,64 @@ class CastSubtitleServerTest {
         assertThat(path.removePrefix("/cast-subtitles/").removeSuffix(".vtt")).hasLength(32)
     }
 
+    private class FakeBridge : CastBridgeSession {
+        val asked = mutableListOf<String>()
+        override val state: StateFlow<CastBridgeState> = MutableStateFlow(CastBridgeState.Ready)
+        override val isLive = true
+        override fun read(name: String): CastBridgeResource? {
+            asked += name
+            return when (name) {
+                "index.m3u8" -> CastBridgeResource("#EXTM3U\n".toByteArray(), "application/vnd.apple.mpegurl")
+                "live-0.m4s" -> CastBridgeResource(ByteArray(3000) { 7 }, "video/iso.segment")
+                else -> null
+            }
+        }
+        override fun stop() = Unit
+    }
+
+    @Test
+    fun `serves a bridge session's playlist and segments under its token`() {
+        val bridge = FakeBridge()
+        val playlistUrl = server.publishBridge(bridge)!!
+        assertThat(playlistUrl).endsWith("/index.m3u8")
+
+        val playlist = URL(playlistUrl).openConnection() as HttpURLConnection
+        assertThat(playlist.responseCode).isEqualTo(200)
+        assertThat(playlist.contentType).isEqualTo("application/vnd.apple.mpegurl")
+        assertThat(playlist.getHeaderField("Access-Control-Allow-Origin")).isEqualTo("*")
+        val segment = URL(playlistUrl.replace("index.m3u8", "live-0.m4s")).openConnection() as HttpURLConnection
+        assertThat(segment.inputStream.readBytes()).hasLength(3000)
+
+        val base = URL(playlistUrl).path.removeSuffix("index.m3u8")
+        assertThat(server.respondTo("GET", base + "missing.m4s").status).isEqualTo(404)
+        assertThat(server.respondTo("GET", base + "../index.m3u8").status).isEqualTo(404)
+        assertThat(server.respondTo("GET", "/cast-media/0123456789abcdef0123456789abcdef/index.m3u8").status).isEqualTo(404)
+        assertThat(server.respondTo("HEAD", base + "live-0.m4s").body).isNull()
+    }
+
+    @Test
+    fun `clearing subtitles keeps a running bridge served`() {
+        val bridge = FakeBridge()
+        val playlistUrl = server.publishBridge(bridge)!!
+        server.publish(listOf("WEBVTT"))
+        server.clearSubtitles()
+
+        assertThat((URL(playlistUrl).openConnection() as HttpURLConnection).responseCode).isEqualTo(200)
+
+        server.unpublishBridge(bridge)
+        assertThat(server.respondTo("GET", URL(playlistUrl).path).status).isEqualTo(404)
+    }
+
     @Test
     fun `publishing without a network address serves nothing`() {
-        val offline = CastSubtitleServer { null }
+        val offline = CastMediaServer { null }
         assertThat(offline.publish(listOf("WEBVTT"))).isNull()
         assertThat(offline.publish(emptyList())).isEmpty()
     }
 
     @Test
     fun `preparer serves converted copies and keeps the shown subtitle first`() = runTest {
-        val loaded = mutableListOf<String>()
+        val loaded = java.util.Collections.synchronizedList(mutableListOf<String>()) // loads run in parallel
         val preparer = CastSubtitlePreparer(
             loader = { track -> loaded += track.url; track.url.toByteArray() },
             server = server,
@@ -98,7 +151,7 @@ class CastSubtitleServerTest {
     fun `without a network address the preparer falls back to links the TV can fetch`() = runTest {
         val preparer = CastSubtitlePreparer(
             loader = { ByteArray(1) },
-            server = CastSubtitleServer { null },
+            server = CastMediaServer { null },
             converter = { _, _, _ -> "WEBVTT" }
         )
         val prepared = preparer.prepare(

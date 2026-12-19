@@ -1255,4 +1255,9 @@
     <string name="settings_badge_beta">Beta</string>
     <string name="settings_phone_background_playback">Lejátszás folytatása kikapcsolt képernyővel</string>
     <string name="settings_phone_background_playback_subtitle">A lejátszás a háttérben folytatódik, ha a képernyő kikapcsol vagy másik alkalmazásra váltasz. Egy értesítéssel leállíthatod.</string>
+    <string name="settings_cast_audio_conversion">Hang átalakítása átküldéskor</string>
+    <string name="settings_cast_audio_conversion_convert">Nem támogatott hang átalakítása</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">Dolby-hang megtartása</string>
+    <string name="settings_cast_audio_conversion_off">Ki</string>
+    <string name="settings_cast_audio_conversion_description">Átküldéskor a telefon átalakítja azt a hangot, amelyet a TV nem tud lejátszani (például MP2, DTS vagy Dolby), hogy hanggal szóljon. Több akkumulátort használ. Válassza a Dolby-hang megtartása lehetőséget, ha a TV a Dolbyt hangprojektornak vagy AV-erősítőnek küldi.</string>
 </resources>

@@ -21,4 +21,12 @@
     <string name="player_archive_badge">Arkiv</string>
     <string name="cast_scoped_headers_unsupported">Tilläggets begäranderubriker kan inte skickas till en Cast-mottagare.</string>
     <string name="cast_audio_codec_warning">Castar till den anslutna enheten. Tv:n kan spela upp utan ljud: de flesta Chromecast-enheter kan inte spela upp det här ljudformatet (%1$s).</string>
+    <string name="cast_started_audio_converted">Castar till den anslutna enheten. Telefonen konverterar ljudet så att tv:n kan spela upp det.</string>
+    <string name="cast_audio_conversion_failed">Castar till den anslutna enheten, men telefonen kunde inte konvertera ljudet. Tv:n kan spela upp utan ljud.</string>
+    <string name="cast_audio_conversion_stopped">Telefonen slutade konvertera ljudet för tv:n. Casta igen för att få tillbaka ljudet.</string>
+    <string name="cast_bridge_notification_channel">Ljudkonvertering vid casting</string>
+    <string name="cast_bridge_notification_title">Castar till %1$s</string>
+    <string name="cast_bridge_notification_title_generic">Castar till din tv</string>
+    <string name="cast_bridge_notification_text">Konverterar ljudet så att tv:n kan spela upp det</string>
+    <string name="cast_bridge_notification_stop">Sluta casta</string>
 </resources>

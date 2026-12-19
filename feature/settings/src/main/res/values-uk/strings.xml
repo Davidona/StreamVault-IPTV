@@ -1261,4 +1261,9 @@
     <string name="settings_badge_beta">Beta</string>
     <string name="settings_phone_background_playback">Продовжувати відтворення з вимкненим екраном</string>
     <string name="settings_phone_background_playback_subtitle">Відтворення триває у фоновому режимі, коли екран гасне або ви перемикаєтеся на інший додаток. Зупинити його можна в сповіщенні.</string>
+    <string name="settings_cast_audio_conversion">Перетворення звуку під час трансляції</string>
+    <string name="settings_cast_audio_conversion_convert">Перетворювати непідтримуваний звук</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">Зберігати звук Dolby</string>
+    <string name="settings_cast_audio_conversion_off">Вимкнено</string>
+    <string name="settings_cast_audio_conversion_description">Під час трансляції телефон перетворює звук, який телевізор не може відтворити (наприклад, MP2, DTS або Dolby), щоб він відтворювався зі звуком. Витрачає більше заряду батареї. Виберіть «Зберігати звук Dolby», якщо телевізор передає Dolby на саундбар або AV-ресивер.</string>
 </resources>

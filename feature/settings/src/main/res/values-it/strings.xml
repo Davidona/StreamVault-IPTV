@@ -1251,4 +1251,9 @@
     <string name="settings_badge_beta">Beta</string>
     <string name="settings_phone_background_playback">Continua la riproduzione a schermo spento</string>
     <string name="settings_phone_background_playback_subtitle">La riproduzione continua in background quando lo schermo si spegne o cambi app. Una notifica ti permette di interromperla.</string>
+    <string name="settings_cast_audio_conversion">Conversione audio per Cast</string>
+    <string name="settings_cast_audio_conversion_convert">Converti l\'audio non supportato</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">Mantieni l\'audio Dolby</string>
+    <string name="settings_cast_audio_conversion_off">Disattivata</string>
+    <string name="settings_cast_audio_conversion_description">Durante la trasmissione, il telefono converte l\'audio che la TV non può riprodurre (come MP2, DTS o Dolby) in modo che venga riprodotto con il sonoro. Consuma più batteria. Scegli Mantieni l\'audio Dolby se la TV invia il Dolby a una soundbar o a un ricevitore AV.</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.streamvault.feature.playback.cast
 
+import com.streamvault.domain.model.CastAudioConversionPreference
 import com.streamvault.feature.playback.api.CastSubtitleTrack
 import com.streamvault.feature.playback.api.CastTrackPreferences
 import java.util.Locale
@@ -138,4 +139,36 @@ internal fun castUnsupportedAudioFormatName(sampleMimeType: String?): String? {
         mime.startsWith("audio/vnd.dts") -> "DTS"
         else -> null
     }
+}
+
+/** Dolby formats, which a TV may pass over HDMI to a soundbar or AV receiver instead of decoding. */
+internal fun isDolbyAudioMimeType(sampleMimeType: String?): Boolean {
+    val mime = sampleMimeType?.trim()?.lowercase() ?: return false
+    return mime == "audio/ac3" || mime.startsWith("audio/eac3") || mime == "audio/ac4" || mime == "audio/true-hd"
+}
+
+/**
+ * Whether the phone should convert the audio for this cast.
+ *
+ * [audioMimeType] and [videoMimeType] are what the phone plays now, or null when unknown (a zap
+ * made while casting does not play on the phone). Unknown audio is converted only when the cast
+ * it replaces was converted: channels of one provider usually share their audio format.
+ * Only H.264 and H.265 video can be passed through; a VOD item needs a known duration.
+ */
+internal fun shouldConvertCastAudio(
+    preference: CastAudioConversionPreference,
+    audioMimeType: String?,
+    videoMimeType: String?,
+    isLive: Boolean,
+    vodDurationMs: Long?,
+    previousCastConverted: Boolean
+): Boolean {
+    if (preference == CastAudioConversionPreference.OFF) return false
+    if (!isLive && (vodDurationMs == null || vodDurationMs <= 0L)) return false
+    val video = videoMimeType?.trim()?.lowercase()?.takeIf { it.startsWith("video/") }
+    if (video != null && video != "video/avc" && video != "video/hevc") return false
+    val audio = audioMimeType?.trim()?.lowercase()?.takeIf { it.startsWith("audio/") }
+        ?: return previousCastConverted
+    if (castUnsupportedAudioFormatName(audio) == null) return false
+    return !(preference == CastAudioConversionPreference.KEEP_DOLBY && isDolbyAudioMimeType(audio))
 }

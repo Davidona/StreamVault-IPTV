@@ -21,4 +21,12 @@
     <string name="player_archive_badge">الأرشيف</string>
     <string name="cast_scoped_headers_unsupported">لا يمكن إرسال ترويسات طلبات الإضافة إلى جهاز استقبال Cast.</string>
     <string name="cast_audio_codec_warning">جارٍ الإرسال إلى الجهاز المتصل. قد يعمل التلفزيون دون صوت: معظم أجهزة Chromecast لا تشغّل تنسيق الصوت هذا (%1$s).</string>
+    <string name="cast_started_audio_converted">جارٍ الإرسال إلى الجهاز المتصل. يحوّل هاتفك الصوت ليتمكن التلفزيون من تشغيله.</string>
+    <string name="cast_audio_conversion_failed">جارٍ الإرسال إلى الجهاز المتصل، لكن هاتفك لم يتمكن من تحويل الصوت. قد يعمل التلفزيون دون صوت.</string>
+    <string name="cast_audio_conversion_stopped">أوقف هاتفك تحويل الصوت للتلفزيون. أعد الإرسال لاستعادة الصوت.</string>
+    <string name="cast_bridge_notification_channel">تحويل صوت الإرسال</string>
+    <string name="cast_bridge_notification_title">جارٍ الإرسال إلى %1$s</string>
+    <string name="cast_bridge_notification_title_generic">جارٍ الإرسال إلى التلفزيون</string>
+    <string name="cast_bridge_notification_text">جارٍ تحويل الصوت ليتمكن التلفزيون من تشغيله</string>
+    <string name="cast_bridge_notification_stop">إيقاف الإرسال</string>
 </resources>

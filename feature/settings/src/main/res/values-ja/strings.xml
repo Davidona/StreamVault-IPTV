@@ -1253,4 +1253,9 @@
     <string name="settings_badge_beta">ベータ</string>
     <string name="settings_phone_background_playback">画面オフでも再生を続ける</string>
     <string name="settings_phone_background_playback_subtitle">画面が消えたりアプリを切り替えたりしても、バックグラウンドで再生を続けます。通知から停止できます。</string>
+    <string name="settings_cast_audio_conversion">キャスト時の音声変換</string>
+    <string name="settings_cast_audio_conversion_convert">非対応の音声を変換</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">Dolby音声をそのまま使用</string>
+    <string name="settings_cast_audio_conversion_off">オフ</string>
+    <string name="settings_cast_audio_conversion_description">キャスト中、テレビで再生できない音声（MP2、DTS、Dolbyなど）をスマートフォンが変換し、音声付きで再生できるようにします。バッテリーの消費が増えます。テレビがDolbyをサウンドバーやAVレシーバーに送る場合は「Dolby音声をそのまま使用」を選んでください。</string>
 </resources>

@@ -1,6 +1,7 @@
 package com.streamvault.feature.playback.cast
 
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.domain.model.CastAudioConversionPreference
 import com.streamvault.feature.playback.api.CastSubtitleTrack
 import com.streamvault.feature.playback.api.CastTrackPreferences
 import org.junit.Test
@@ -154,5 +155,49 @@ class CastTracksTest {
         assertThat(castUnsupportedAudioFormatName("audio/mp4a-latm")).isNull()
         assertThat(castUnsupportedAudioFormatName("audio/mpeg")).isNull()
         assertThat(castUnsupportedAudioFormatName("Unknown")).isNull()
+    }
+
+    private fun convert(
+        audio: String?,
+        video: String? = "video/avc",
+        preference: CastAudioConversionPreference = CastAudioConversionPreference.CONVERT_UNSUPPORTED,
+        isLive: Boolean = true,
+        durationMs: Long? = null,
+        previous: Boolean = false
+    ) = shouldConvertCastAudio(preference, audio, video, isLive, durationMs, previous)
+
+    @Test
+    fun `audio the receiver cannot decode is converted when the video can pass through`() {
+        assertThat(convert("audio/mpeg-L2")).isTrue()
+        assertThat(convert("audio/vnd.dts")).isTrue()
+        assertThat(convert("audio/ac3", video = "video/hevc")).isTrue()
+        assertThat(convert("audio/mp4a-latm")).isFalse()
+        assertThat(convert("audio/mpeg")).isFalse()
+        // MPEG-2 video cannot pass through, so the stream is sent as it is.
+        assertThat(convert("audio/mpeg-L2", video = "video/mpeg2")).isFalse()
+    }
+
+    @Test
+    fun `the setting can keep dolby audio or turn conversion off`() {
+        val keepDolby = CastAudioConversionPreference.KEEP_DOLBY
+        assertThat(convert("audio/ac3", preference = keepDolby)).isFalse()
+        assertThat(convert("audio/eac3", preference = keepDolby)).isFalse()
+        assertThat(convert("audio/mpeg-L2", preference = keepDolby)).isTrue()
+        assertThat(convert("audio/mpeg-L2", preference = CastAudioConversionPreference.OFF)).isFalse()
+        assertThat(convert(null, preference = CastAudioConversionPreference.OFF, previous = true)).isFalse()
+    }
+
+    @Test
+    fun `unknown audio after a zap follows the previous cast`() {
+        assertThat(convert(null, video = null, previous = true)).isTrue()
+        assertThat(convert("Unknown", video = "Unknown", previous = true)).isTrue()
+        assertThat(convert(null, video = null, previous = false)).isFalse()
+    }
+
+    @Test
+    fun `vod is converted only with a known duration`() {
+        assertThat(convert("audio/vnd.dts", isLive = false, durationMs = null)).isFalse()
+        assertThat(convert("audio/vnd.dts", isLive = false, durationMs = 0L)).isFalse()
+        assertThat(convert("audio/vnd.dts", isLive = false, durationMs = 5_400_000L)).isTrue()
     }
 }

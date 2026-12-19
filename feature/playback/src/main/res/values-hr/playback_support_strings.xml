@@ -21,4 +21,12 @@
     <string name="player_archive_badge">Arhiva</string>
     <string name="cast_scoped_headers_unsupported">Zaglavlja zahtjeva dodatka ne mogu se poslati na Cast prijamnik.</string>
     <string name="cast_audio_codec_warning">Prijenos na povezani uređaj. Televizor ga možda reproducira bez zvuka: većina uređaja Chromecast ne može reproducirati ovaj audioformat (%1$s).</string>
+    <string name="cast_started_audio_converted">Prijenos na povezani uređaj. Telefon pretvara zvuk kako bi ga televizor mogao reproducirati.</string>
+    <string name="cast_audio_conversion_failed">Prijenos na povezani uređaj, ali telefon nije uspio pretvoriti zvuk. Televizor ga možda reproducira bez zvuka.</string>
+    <string name="cast_audio_conversion_stopped">Telefon je prestao pretvarati zvuk za televizor. Ponovno pokrenite prijenos da biste vratili zvuk.</string>
+    <string name="cast_bridge_notification_channel">Pretvorba zvuka prijenosa</string>
+    <string name="cast_bridge_notification_title">Prijenos na uređaj %1$s</string>
+    <string name="cast_bridge_notification_title_generic">Prijenos na vaš televizor</string>
+    <string name="cast_bridge_notification_text">Pretvaranje zvuka kako bi ga televizor mogao reproducirati</string>
+    <string name="cast_bridge_notification_stop">Zaustavi prijenos</string>
 </resources>

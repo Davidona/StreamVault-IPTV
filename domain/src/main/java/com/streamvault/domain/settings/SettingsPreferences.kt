@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.map
 import com.streamvault.domain.model.AppTextSize
 import com.streamvault.domain.model.GroupedChannelLabelMode
 import com.streamvault.domain.model.AudioOutputPreference
+import com.streamvault.domain.model.CastAudioConversionPreference
 import com.streamvault.domain.model.ChannelNumberingMode
 import com.streamvault.domain.model.CategorySortMode
 import com.streamvault.domain.model.ContentType
@@ -91,6 +92,8 @@ interface SettingsPreferences {
     val playerVodHttpProtocolMode: Flow<VodHttpProtocolMode>
 
     val playerAudioOutputPreference: Flow<AudioOutputPreference>
+
+    val castAudioConversionPreference: Flow<CastAudioConversionPreference>
 
     val playerCompatibilityMemoryEnabled: Flow<Boolean>
 
@@ -329,6 +332,8 @@ interface SettingsPreferences {
     suspend fun setPlayerPlaybackBufferMode(mode: PlaybackBufferMode)
 
     suspend fun setPlayerAudioOutputPreference(preference: AudioOutputPreference)
+
+    suspend fun setCastAudioConversionPreference(preference: CastAudioConversionPreference)
 
     suspend fun setPlayerCompatibilityMemoryEnabled(enabled: Boolean)
 

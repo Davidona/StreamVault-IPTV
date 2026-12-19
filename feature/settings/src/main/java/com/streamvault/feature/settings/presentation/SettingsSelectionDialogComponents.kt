@@ -184,12 +184,14 @@ internal fun SettingsChoiceOption(
 @Composable
 fun PremiumSelectionDialog(
     title: String,
+    subtitle: String? = null,
     onDismiss: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     SettingsSingleChoiceDialog(
         title = title,
         onDismiss = onDismiss,
+        subtitle = subtitle,
         widthFraction = 0.62f,
         bodyHeightFraction = 0.66f,
         content = content,

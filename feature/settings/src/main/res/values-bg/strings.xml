@@ -1253,4 +1253,9 @@
     <string name="settings_badge_beta">Бета</string>
     <string name="settings_phone_background_playback">Продължаване на възпроизвеждането при изключен екран</string>
     <string name="settings_phone_background_playback_subtitle">Възпроизвеждането продължава на заден план, когато екранът се изключи или превключите приложение. Известие ви позволява да го спрете.</string>
+    <string name="settings_cast_audio_conversion">Преобразуване на звука при Cast</string>
+    <string name="settings_cast_audio_conversion_convert">Преобразуване на неподдържан звук</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">Запазване на звука Dolby</string>
+    <string name="settings_cast_audio_conversion_off">Изключено</string>
+    <string name="settings_cast_audio_conversion_description">При предаване телефонът преобразува звука, който телевизорът не може да възпроизведе (като MP2, DTS или Dolby), за да се възпроизвежда със звук. Използва повече батерия. Изберете „Запазване на звука Dolby“, ако телевизорът ви изпраща Dolby към саундбар или AV ресивър.</string>
 </resources>

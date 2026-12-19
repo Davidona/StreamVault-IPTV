@@ -1252,4 +1252,9 @@
     <string name="settings_badge_beta">Beta</string>
     <string name="settings_phone_background_playback">Tiếp tục phát khi tắt màn hình</string>
     <string name="settings_phone_background_playback_subtitle">Việc phát tiếp tục ở chế độ nền khi màn hình tắt hoặc bạn chuyển sang ứng dụng khác. Bạn có thể dừng từ thông báo.</string>
+    <string name="settings_cast_audio_conversion">Chuyển đổi âm thanh khi truyền</string>
+    <string name="settings_cast_audio_conversion_convert">Chuyển đổi âm thanh không được hỗ trợ</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">Giữ nguyên âm thanh Dolby</string>
+    <string name="settings_cast_audio_conversion_off">Tắt</string>
+    <string name="settings_cast_audio_conversion_description">Khi truyền, điện thoại sẽ chuyển đổi âm thanh mà TV không phát được (như MP2, DTS hoặc Dolby) để phát có tiếng. Tốn pin hơn. Chọn Giữ nguyên âm thanh Dolby nếu TV của bạn gửi Dolby tới loa thanh hoặc bộ thu AV.</string>
 </resources>
