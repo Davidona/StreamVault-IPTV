@@ -1,0 +1,257 @@
+# Cast audio conversion (design)
+
+Status: **proposal, awaiting approval.** No code yet.
+
+## Problem
+
+The Default Media Receiver on Chromecast plays AAC, MP3 and Opus. It cannot decode MPEG audio
+layer II (`audio/mpeg-L2`, common on European DVB-sourced IPTV), MP1, DTS, TrueHD or AC-4. It
+plays AC-3/E-AC-3 only by passing the bitstream over HDMI, so a TV or soundbar with no Dolby
+decoder gets silence. In all these cases the TV shows video with no sound. The phone plays the
+same stream with sound because it bundles the Media3 FFmpeg decoder
+(`player/libs/media3-decoder-ffmpeg-1.11.0.aar`: `ac3`, `eac3`, `dca`, `mp2`, `mp3`, `truehd`).
+
+Today the phone only warns (`cast_audio_codec_warning`). This design makes the phone convert the
+audio and serve the TV a stream it can play.
+
+## Approach: a phone-side "Cast audio bridge"
+
+When the audio is not castable, the phone becomes the only client of the provider and serves
+the TV a local HLS stream over the LAN:
+
+```
+provider ──HTTP──▶ phone: headless ExoPlayer (app's data-source stack)
+                     ├─ video samples ──(no decode, passthrough)──────────┐
+                     └─ audio ─▶ FFmpeg/MediaCodec decoder ─▶ PCM         │
+                                  ─▶ downmix to stereo ─▶ MediaCodec AAC ─┤
+                                                                           ▼
+                                        FragmentedMp4Muxer (media3-muxer)
+                                                   ▼
+                                  segmenter: init.mp4 + 2 s fMP4 segments
+                                                   ▼
+            TV ◀──HTTP (LAN)── CastMediaServer: /<token>/live.m3u8, init.mp4, seg-N.m4s
+```
+
+### Pipeline (`:player`, new package `com.streamvault.player.castbridge`)
+
+1. **Source: a second, headless ExoPlayer.** It is built from the same
+   `PlayerDataSourceFactoryProvider` / `PlayerMediaSourceFactory` as `Media3PlayerEngine`, so
+   headers, User-Agent, proxy, TLS policy, DNS policy, HLS quirks (`LenientHlsPlaylistParserFactory`,
+   `HlsFormatSniffFallback`), raw MPEG-TS live handling and retry rules all apply unchanged. This is
+   the main reason to build on ExoPlayer rather than raw extractors.
+2. **Video: `PassthroughVideoRenderer`**, a `BaseRenderer` that reads encoded samples from its
+   `SampleStream` and hands them to the muxer without decoding (this is how Transformer's own
+   asset loader works). H.264 and H.265 only. Annex-B samples (from TS) and AVCC samples
+   (from MP4/MKV) are both accepted, because the muxer converts Annex-B. The phone does no video
+   decoding, so CPU and heat stay low.
+3. **Audio: the normal audio renderers** (`FfmpegAudioRenderer` first for MP2/DTS/AC-3, then
+   `MediaCodecAudioRenderer`) with a custom **`AacEncodingAudioSink`** instead of the
+   `AudioTrack` sink. It is modelled on the existing `LiveAudioTapAudioSink`. It takes 16-bit PCM,
+   downmixes to stereo with Media3's `ChannelMixingAudioProcessor`, and encodes AAC-LC
+   48 kHz / 192 kb/s with `MediaCodec` (`c2.android.aac.encoder` exists on every device). The sink
+   reports its position from the PCM it consumed, so it acts as the player clock.
+4. **Muxer: Media3 `FragmentedMp4Muxer`** (new dependency `androidx.media3:media3-muxer:1.11.0`,
+   same version as the rest of Media3). It writes `ftyp`+`moov` once, then `moof`+`mdat`
+   fragments that start on video keyframes. A small **`Fmp4Segmenter`** splits that byte stream on
+   top-level box boundaries into `init.mp4` and one segment per fragment, records each segment's
+   real duration, and feeds the playlist.
+5. **Segment store and playlist.** Segments live in RAM.
+   - Live: a sliding window of 8 segments, capped at 48 MB, with `#EXT-X-MEDIA-SEQUENCE`. A source
+     restart (retry, provider reconnect) adds `#EXT-X-DISCONTINUITY` and a new init segment.
+   - VOD: see [VOD](#vod).
+
+**Why fMP4 and not TS segments:** Android has no MPEG-TS muxer (`MediaMuxer` and media3-muxer
+write MP4/WebM/Ogg only), and the Cast SDK has a declared `HlsSegmentFormat.FMP4` path, which
+`CastManager` already sends. If real-device tests show fMP4 HLS failing on older Chromecasts,
+the fallback is a small TS muxer of our own (PAT/PMT, PES, ADTS AAC, PCR) behind the same
+segmenter interface.
+
+### Server (`:feature:playback`, no Media3)
+
+`CastSubtitleServer` becomes a general **`CastMediaServer`** with routes. It keeps the same rules:
+it binds to the Wi-Fi/Ethernet address only, uses a random 128-bit token per cast session in the
+path, serves read-only GETs with CORS, and stops when the session ends. New behaviour:
+- It streams segment bodies (up to ~4 MB) instead of building the whole response in memory.
+- It allows 8 concurrent clients, because the receiver fetches the playlist and segments in
+  parallel.
+- A request for the next segment that is not ready yet waits up to one segment duration before
+  returning 404, so the receiver does not back off.
+- Subtitles keep their current `/cast-subtitles/` route.
+
+`:feature:playback` calls the bridge only through a Media3-free interface exported by `:player`
+(`CastAudioBridge` → `CastBridgeSession { playlist(), segment(name), state: StateFlow }`), so the
+Gradle boundary that bans `androidx.media3` in `:feature:playback` holds.
+
+### Cast flow changes (`CastManager`, `PlayerViewModelActions`)
+
+1. `castCurrentMedia` decides whether to use the bridge (see [Detection](#detection)).
+2. If it does, it **stops** the phone's local player. Today the player is only paused, which can
+   leave its provider connection open.
+3. It starts the foreground service and the bridge with the phone's selected audio track. It
+   waits until `init.mp4` and two segments exist (about 4–6 s for live), then loads
+   `http://<lan-ip>:<port>/<token>/live.m3u8` with `application/x-mpegURL`, `HlsSegmentFormat.FMP4`
+   and `HlsVideoSegmentFormat.FMP4`.
+4. The output has a single audio track (the converted one), so the receiver-side audio language
+   switch does nothing. Changing the audio track on the phone while casting restarts the bridge.
+5. When the Cast session ends, the bridge, server and service stop, and the phone resumes local
+   playback as it does today.
+
+The "Casting" notice becomes "Casting with converted audio". If the bridge fails (no LAN address,
+encoder error, source not reachable), the app falls back to today's direct cast plus the
+existing warning.
+
+## Scope
+
+| Source | Handling |
+|---|---|
+| Live raw MPEG-TS | Bridged (headless ExoPlayer reads TS as the phone does). As a side effect it becomes castable with no URL-rewriter plugin, which `resolveCastRequest` currently rejects. |
+| Live HLS (TS or fMP4 segments) | Bridged; the phone follows the provider playlist and re-segments. |
+| VOD (MP4, MKV, TS, HLS VOD) | Bridged, with seeking, below. |
+| DASH / Smooth / DRM / RTSP | Out of scope (DRM: cannot be repackaged; RTSP: not castable today). |
+| MPEG-2 / VC-1 video | Out of scope: the receiver cannot decode the video either, and video transcoding is far heavier. Detected, and the app keeps today's message. |
+
+### VOD
+
+The playlist is a full `#EXT-X-PLAYLIST-TYPE:VOD` list of nominal 6 s segments covering the known
+duration, so the TV shows a normal seek bar. Segments are produced on demand: a request for a
+segment outside the produced window (beyond about 30 s ahead) restarts the pipeline with a seek to
+that segment's start. Because video is passed through, a real segment starts on the keyframe at or
+before the nominal start. `tfdt` carries the true timestamps, so the receiver can place the
+samples. Production runs at up to 2× real time and stays at most 60 s ahead, to bound memory. The
+VOD resume position (`startPositionMs`) is the first segment requested. The risk is that the
+receiver may stall on `EXTINF` versus actual duration mismatches; this is the first thing to check
+on a real Chromecast, and the reason VOD ships second.
+
+## Detection
+
+Decided on the phone when the user casts, in `castCurrentMedia`. A new pure function in
+`CastTracks.kt`, `castAudioBridgeDecision(...)`, makes the decision and is unit tested:
+
+1. If `playerStats.audioCodec` is known (`PlaybackState.READY`), use the bridge when
+   `castUnsupportedAudioFormatName(codec)` is non-null and the setting allows that codec.
+2. Otherwise (cast before the first frame, or zapping while casting), use the last codec seen for
+   this media from `AudioCompatibilityMemoryStore`, which already records audio MIME types per
+   media id.
+3. Otherwise cast directly, as today. For live zaps while casting, the bridge session also checks
+   the source audio itself once its tracks are known: if a later zap lands on castable audio, the
+   next zap goes direct.
+4. Video must be H.264/H.265; otherwise the bridge is not used.
+
+**AC-3/E-AC-3:** the phone cannot ask the Default Media Receiver whether the TV has Dolby
+passthrough. Proposed setting, *Settings › Playback › Cast audio*:
+- **Convert unsupported audio** (default): MP2, MP1, DTS, TrueHD, AC-4, AC-3 and E-AC-3 are all
+  converted.
+- **Keep Dolby audio**: AC-3/E-AC-3 are sent as-is, for TVs or soundbars that decode Dolby.
+- **Off**: never convert (today's behaviour, with the warning).
+
+Converting AC-3 costs 5.1 output on Dolby-capable setups, which is why the setting exists.
+
+## Costs
+
+**CPU and heat.** There is no video decode or encode. The work is audio decoding (FFmpeg MP2/AC-3
+is a few percent of one core), AAC encoding (a few percent), muxing and socket I/O. Expect heat
+well below local video playback. To be measured on a real phone with `dumpsys batterystats` and
+`dumpsys thermalservice`.
+
+**Battery and network.** The dominant cost is Wi-Fi: the phone downloads the stream once and
+uploads it once to the TV, so radio traffic is twice the stream bitrate (for example 2 × 6 Mb/s
+for an HD channel). Both legs share the access point, so 4K on a busy 2.4 GHz network may
+rebuffer. The screen can be off.
+
+**Phone sleep and app in background.** A new foreground service, `CastBridgeService`, runs while
+the bridge runs. It is modelled on `TorrentPlaybackService`:
+- `foregroundServiceType="mediaPlayback"` (already declared and permitted by the app). Producing
+  media for playback on a Cast device is media playback. `mediaProcessing` is not used because
+  Android 15 limits it to 6 h a day.
+- An ongoing notification, "Converting audio for <TV name>", with a Stop action.
+- A partial wake lock and a Wi-Fi lock (`WIFI_MODE_FULL_LOW_LATENCY` on API 29+, `HIGH_PERF`
+  below), so the CPU and radio keep running with the screen off.
+- A process in the foreground-service state keeps network access in Doze and App Standby.
+  Aggressive OEM battery managers can still kill it; the receiver then shows a playback error and
+  the Cast session stays connected. This is documented, not solved.
+- The service starts while the user is in the app (they just tapped Cast), so Android 12+
+  background-start limits do not apply. It stops on session end, on Stop, on direct-cast media
+  replacing bridged media, and on app process death.
+
+**Providers that allow one connection.** With the bridge, the TV never contacts the provider:
+only the phone does, through one connection. That is better than today, where the paused local
+player may keep its connection while the TV opens a second. The order matters: the local player
+is stopped first, then the bridge connects. Some providers release a connection a few seconds
+late, so the bridge's first connect uses the existing live retry policy (backoff) instead of
+failing at once. Provider credentials in the URL also no longer leave the phone.
+
+**Latency and memory.** Live delay grows by about 3 segments (6–10 s), plus about 5 s at startup.
+RAM is capped at 48 MB of segments.
+
+## Feasibility: Media3 Transformer vs a custom pipeline
+
+Transformer is not a fit, for four reasons:
+- It is a file-export API: one output file, done at end of input, progress measured against
+  duration. Live sources never end, and the docs describe remote *progressive* input only.
+- Its decoders come from a `Codec.DecoderFactory` over `MediaCodec`. Phones have no MP2 or DTS
+  decoder, and the FFmpeg decoder class in the AAR is package-private, so wiring FFmpeg into
+  Transformer means wrapping internals.
+- Its internal ExoPlayer does not use our data-source stack (headers, proxy, TLS, DNS, retries),
+  which IPTV sources depend on.
+- It cannot yield segments while it runs.
+
+The custom pipeline uses the same public building blocks Transformer uses internally: ExoPlayer
+with custom renderers and an `AudioSink`, `MediaCodec` for AAC, and media3-muxer. All are
+available in Media3 1.11.0 and marked `@UnstableApi`, which this module already opts into.
+
+**FFmpeg ABIs:** the AAR ships `arm64-v8a` and `armeabi-v7a` only. On the x86_64 emulators,
+FFmpeg works only through the image's ARM translation (Android 11+). The first implementation step
+confirms that `FfmpegLibrary.isAvailable()` is true on the validation AVD. If it is not, MP2 cannot
+be exercised on the emulator, and validation uses the debug "force bridge" mode with AAC input
+(below).
+
+## Strings (37 locales each, `feature/playback` and settings module)
+
+- Setting title, three option labels, one-line description.
+- Notice: "Casting with converted audio".
+- Notice: "Couldn't convert the audio; casting without it" (fallback).
+- Service notification title "Converting audio for %1$s", text, Stop action, channel name.
+
+## Tests and validation
+
+**Unit tests (JVM/Robolectric):** `Fmp4Segmenter` box splitting (fragments split across writes,
+large `mdat`, 64-bit sizes); live playlist window, media sequence and discontinuity; VOD playlist
+and the on-demand restart decision; segment store byte cap; `CastMediaServer` routes, tokens,
+CORS, waiting for the next segment, 404 after stop; `castAudioBridgeDecision` for every codec,
+setting and READY/not-READY case; AAC frame timestamp continuity across PCM buffers of odd
+sizes; the service lifecycle state machine.
+
+**Emulator** (own read-only AVD, per `AGENTS.md`):
+- A host test source made with `ffmpeg`: H.264 + MP2 live TS, and H.264 + AC-3, served on
+  `10.0.2.2`.
+- A debug-only option that starts the bridge without a Cast device, plus a "force bridge" option
+  for AAC sources.
+- Over `adb forward`, use `ffprobe` on `live.m3u8` (expect h264 + aac) and fetch it for 2+
+  minutes (media sequence advances, `tfdt` continuous).
+- The app's own player plays the bridge URL in loopback, checked with the `AGENTS.md`
+  live-validation protocol: 61 screenshots at 2 s, unique-hash count, media session `PLAYING`
+  with `error=null`, and the log `rg` checks. Run on two channels (MP2 and AC-3).
+- Screenshots of the setting and notices in `classic_blue`, `light` and `amoled_black`.
+
+**Still needed on real hardware (cannot be done here):** an emulator cannot discover a
+Chromecast. Required before release:
+- Chromecast with Google TV and an older Chromecast (fMP4 HLS acceptance).
+- A TV with no Dolby decoder (AC-3 path).
+- An MP2 channel and an AC-3 channel; VOD seeking.
+- 30 minutes with the phone screen off.
+- A one-connection provider.
+- Battery drain and temperature over one hour.
+
+## Delivery plan
+
+1. `media3-muxer` dependency; `Fmp4Segmenter`, segment store, playlists, `CastMediaServer`, with
+   unit tests.
+2. Pipeline: headless ExoPlayer, `PassthroughVideoRenderer`, `AacEncodingAudioSink`; debug start
+   path; emulator validation over `adb forward`.
+3. `CastBridgeService`, wake/Wi-Fi locks, Cast flow wiring, detection, setting, strings in 37
+   locales; live loopback validation.
+4. VOD playlists and on-demand seek.
+5. `docs/CHANGELOG.md` line under 1.3.0.
+
+The base branch must contain the earlier Cast fixes (segment format, track selection,
+`CastSubtitleServer`, `CastTracks.kt`), which are still uncommitted in the main checkout.
