@@ -438,7 +438,6 @@
         <item quantity="many">%d kanálu</item>
         <item quantity="other">%d kanálů</item>
     </plurals>
-    <string name="live_phone_all_categories">Všechny kategorie</string>
     <string name="live_phone_pinned">Připnuto</string>
     <string name="live_phone_sources_title">Zdroj</string>
     <string name="live_phone_multi_view">Multiview</string>

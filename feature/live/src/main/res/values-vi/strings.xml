@@ -433,7 +433,6 @@
     <plurals name="epg_picker_channels_count">
         <item quantity="other">%d kênh</item>
     </plurals>
-    <string name="live_phone_all_categories">Tất cả danh mục</string>
     <string name="live_phone_pinned">Đã ghim</string>
     <string name="live_phone_sources_title">Nguồn</string>
     <string name="live_phone_multi_view">Chia đôi</string>

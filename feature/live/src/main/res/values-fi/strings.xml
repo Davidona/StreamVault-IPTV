@@ -434,7 +434,6 @@
         <item quantity="one">%d kanava</item>
         <item quantity="other">%d kanavaa</item>
     </plurals>
-    <string name="live_phone_all_categories">Kaikki luokat</string>
     <string name="live_phone_pinned">Kiinnitetty</string>
     <string name="live_phone_sources_title">lähde</string>
     <string name="live_phone_multi_view">Moninäkymä</string>

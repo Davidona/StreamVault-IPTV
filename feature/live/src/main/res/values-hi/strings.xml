@@ -435,7 +435,6 @@
         <item quantity="one">%d चैनल</item>
         <item quantity="other">%d चैनल</item>
     </plurals>
-    <string name="live_phone_all_categories">सभी श्रेणियाँ</string>
     <string name="live_phone_pinned">पिन किया गया</string>
     <string name="live_phone_sources_title">स्रोत</string>
     <string name="live_phone_multi_view">मल्टीव्यू</string>

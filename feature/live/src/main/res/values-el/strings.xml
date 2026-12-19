@@ -434,7 +434,6 @@
         <item quantity="one">%d κανάλι</item>
         <item quantity="other">%d κανάλια</item>
     </plurals>
-    <string name="live_phone_all_categories">Όλες οι κατηγορίες</string>
     <string name="live_phone_pinned">Καρφιτσωμένο</string>
     <string name="live_phone_sources_title">Πηγή</string>
     <string name="live_phone_multi_view">Πολλαπλή προβολή</string>

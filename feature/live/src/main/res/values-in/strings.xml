@@ -434,7 +434,6 @@
         <item quantity="one">%d saluran</item>
         <item quantity="other">%d saluran</item>
     </plurals>
-    <string name="live_phone_all_categories">Semua Kategori</string>
     <string name="live_phone_pinned">Disematkan</string>
     <string name="live_phone_sources_title">Sumber</string>
     <string name="live_phone_multi_view">Multitampilan</string>

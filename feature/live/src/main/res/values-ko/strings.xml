@@ -434,7 +434,6 @@
         <item quantity="one">%d개 채널</item>
         <item quantity="other">%d개 채널</item>
     </plurals>
-    <string name="live_phone_all_categories">모든 카테고리</string>
     <string name="live_phone_pinned">고정됨</string>
     <string name="live_phone_sources_title">소스</string>
     <string name="live_phone_multi_view">멀티뷰</string>

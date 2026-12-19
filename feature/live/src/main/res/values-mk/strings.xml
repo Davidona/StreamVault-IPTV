@@ -435,7 +435,6 @@
         <item quantity="one">%d канал</item>
         <item quantity="other">%d канали</item>
     </plurals>
-    <string name="live_phone_all_categories">Сите категории</string>
     <string name="live_phone_pinned">Закачено</string>
     <string name="live_phone_sources_title">Извор</string>
     <string name="live_phone_multi_view">Мултипреглед</string>

@@ -433,7 +433,6 @@
     <plurals name="epg_picker_channels_count">
         <item quantity="other">%dチャンネル</item>
     </plurals>
-    <string name="live_phone_all_categories">すべてのカテゴリ</string>
     <string name="live_phone_pinned">ピン留め済み</string>
     <string name="live_phone_sources_title">ソース</string>
     <string name="live_phone_multi_view">マルチビュー</string>

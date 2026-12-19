@@ -434,7 +434,6 @@
         <item quantity="one">%d zender</item>
         <item quantity="other">%d zenders</item>
     </plurals>
-    <string name="live_phone_all_categories">Alle categorieën</string>
     <string name="live_phone_pinned">Vastgemaakt</string>
     <string name="live_phone_sources_title">Bron</string>
     <string name="live_phone_multi_view">Multiview</string>

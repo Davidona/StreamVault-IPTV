@@ -8,6 +8,7 @@
 package com.streamvault.feature.live.home
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -33,11 +34,14 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
@@ -62,7 +66,9 @@ import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.interaction.TvIconButton
 import com.streamvault.domain.model.Category
+import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.feature.live.R
+import kotlinx.coroutines.flow.first
 
 private val SheetCorner = 20.dp
 private val CategoryRowMinHeight = 56.dp
@@ -70,8 +76,9 @@ private val CategoryRowMinHeight = 56.dp
 // -- Chip row (phone upright) ---------------------------------------------------------------------------------------
 
 /**
- * One chip per category, in the order of the TV sidebar (Favourites, Recent and pinned categories come first), then
- * an "All categories" chip that opens the full list. The row slides off both screen edges.
+ * A "Categories" chip that opens the full list, then one chip per shortcut: the personal entries
+ * (Favourites, Recent, groups, All channels) and pinned categories, in the order of the TV sidebar. Provider categories
+ * stay in the sheet, so a provider with a thousand groups never makes the row a thousand chips long.
  */
 @Composable
 internal fun LivePhoneCategoryChips(
@@ -87,11 +94,29 @@ internal fun LivePhoneCategoryChips(
     val selectedLabel = stringResource(R.string.label_selected)
     val lockedLabel = stringResource(R.string.a11y_locked)
     val pinnedLabel = stringResource(R.string.live_phone_pinned)
+    // From the unfiltered list: a query typed in the sheet's search must not empty the shortcut row.
+    val shortcuts = remember(uiState.categories, uiState.pinnedCategoryIds) {
+        livePhoneShortcutCategories(uiState.categories, uiState.pinnedCategoryIds)
+    }
 
-    // Keep the open category in view when it changes from the sheet, a deep link or the view model.
-    LaunchedEffect(selectedId) {
-        val index = m.visibleCategories.indexOfFirst { it.id == selectedId }
-        if (index >= 0) listState.animateScrollToItem(index)
+    // The category chip (item 0) is the way into the full list, so the row rests at the start. It scrolls only when less
+    // than a touch target of the open shortcut is on screen (changed from the sheet, a deep link or the view model), and
+    // then only as far as needed. A chip that shows its leading check mark and some of its name counts as in view. An
+    // open category without a chip scrolls back to the category chip.
+    val minShownPx = with(LocalDensity.current) { LivePhoneTouchTarget.roundToPx() }
+    LaunchedEffect(selectedId, shortcuts) {
+        val target = shortcuts.indexOfFirst { it.id == selectedId }.let { if (it >= 0) it + 1 else 0 }
+        snapshotFlow { listState.layoutInfo.totalItemsCount }.first { it > target }
+        val info = listState.layoutInfo
+        val item = info.visibleItemsInfo.firstOrNull { it.index == target }
+        val visibleEnd = info.viewportEndOffset - info.afterContentPadding
+        val shown = item?.let { minOf(it.offset + it.size, visibleEnd) - maxOf(it.offset, 0) } ?: 0
+        when {
+            target == 0 || item == null -> listState.animateScrollToItem(target)
+            shown >= minOf(minShownPx, item.size) -> Unit
+            item.offset < 0 -> listState.animateScrollBy(item.offset.toFloat())
+            else -> listState.animateScrollBy((item.offset + item.size - visibleEnd).toFloat())
+        }
     }
 
     FocusSafeLazyRow(
@@ -105,7 +130,20 @@ internal fun LivePhoneCategoryChips(
         // Chips slide off the screen edge itself, so there is nothing to fade against.
         fadeWidth = 0.dp,
     ) {
-        items(m.visibleCategories, key = { it.id }) { category ->
+        item(key = "category-picker") {
+            LivePhoneChip(
+                // The open category is named by the heading right below, so the chip stays short and the shortcuts fit.
+                text = stringResource(R.string.home_categories_title),
+                selected = false,
+                locked = false,
+                pinned = false,
+                stateDescriptionText = null,
+                onClick = onOpenAll,
+                onLongClick = null,
+                trailingIcon = Icons.Default.ExpandMore,
+            )
+        }
+        items(shortcuts, key = { it.id }) { category ->
             val locked = m.isCategoryLocked(category)
             val pinned = category.id in uiState.pinnedCategoryIds
             val isSelected = category.id == selectedId
@@ -125,20 +163,14 @@ internal fun LivePhoneCategoryChips(
                 onLongClick = { m.showCategoryOptions(category) },
             )
         }
-        item(key = "all-categories") {
-            LivePhoneChip(
-                text = stringResource(R.string.live_phone_all_categories),
-                selected = false,
-                locked = false,
-                pinned = false,
-                stateDescriptionText = null,
-                onClick = onOpenAll,
-                onLongClick = null,
-                trailingIcon = Icons.Default.ExpandMore,
-            )
-        }
     }
 }
+
+/** The categories that get a chip on an upright phone: personal entries and pins, in sidebar order. */
+internal fun livePhoneShortcutCategories(categories: List<Category>, pinnedCategoryIds: Set<Long>): List<Category> =
+    categories.filter {
+        it.isVirtual || it.id == ChannelRepository.ALL_CHANNELS_ID || it.id in pinnedCategoryIds
+    }
 
 /**
  * A 48dp category chip. Selected, locked and pinned are shown by icons (check, lock, pin) as well as the fill, never by

@@ -436,7 +436,6 @@
         <item quantity="few">%d canale</item>
         <item quantity="other">%d de canale</item>
     </plurals>
-    <string name="live_phone_all_categories">Toate categoriile</string>
     <string name="live_phone_pinned">Fixat</string>
     <string name="live_phone_sources_title">Sursa</string>
     <string name="live_phone_multi_view">Multivizualizare</string>

@@ -434,7 +434,6 @@
         <item quantity="one">%d csatorna</item>
         <item quantity="other">%d csatorna</item>
     </plurals>
-    <string name="live_phone_all_categories">Minden kategória</string>
     <string name="live_phone_pinned">Kitűzve</string>
     <string name="live_phone_sources_title">Forrás</string>
     <string name="live_phone_multi_view">Multiview</string>

@@ -436,7 +436,6 @@
         <item quantity="one">%d kanal</item>
         <item quantity="other">%d kanal</item>
     </plurals>
-    <string name="live_phone_all_categories">Tüm Kategoriler</string>
     <string name="live_phone_pinned">Sabitlendi</string>
     <string name="live_phone_sources_title">Kaynak</string>
     <string name="live_phone_multi_view">Çoklu Ekran</string>

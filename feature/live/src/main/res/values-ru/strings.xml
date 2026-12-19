@@ -439,7 +439,6 @@
         <item quantity="many">%d каналов</item>
         <item quantity="other">%d канала</item>
     </plurals>
-    <string name="live_phone_all_categories">Все категории</string>
     <string name="live_phone_pinned">Закреплено</string>
     <string name="live_phone_sources_title">Источник</string>
     <string name="live_phone_multi_view">Мультиэкран</string>

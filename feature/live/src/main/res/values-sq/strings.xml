@@ -434,7 +434,6 @@
         <item quantity="one">%d kanal</item>
         <item quantity="other">%d kanale</item>
     </plurals>
-    <string name="live_phone_all_categories">Të gjitha kategoritë</string>
     <string name="live_phone_pinned">I fiksuar</string>
     <string name="live_phone_sources_title">Burimi</string>
     <string name="live_phone_multi_view">Multiview</string>

@@ -434,7 +434,6 @@
         <item quantity="one">%d کانال</item>
         <item quantity="other">%d کانال</item>
     </plurals>
-    <string name="live_phone_all_categories">همه دسته‌ها</string>
     <string name="live_phone_pinned">سنجاق‌شده</string>
     <string name="live_phone_sources_title">منبع</string>
     <string name="live_phone_multi_view">نمایش چندگانه</string>

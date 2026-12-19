@@ -434,7 +434,6 @@
         <item quantity="one">%d个频道</item>
         <item quantity="other">%d个频道</item>
     </plurals>
-    <string name="live_phone_all_categories">所有分类</string>
     <string name="live_phone_pinned">已固定</string>
     <string name="live_phone_sources_title">来源</string>
     <string name="live_phone_multi_view">多画面</string>

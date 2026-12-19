@@ -436,7 +436,6 @@
         <item quantity="few">%d kanala</item>
         <item quantity="other">%d kanala</item>
     </plurals>
-    <string name="live_phone_all_categories">Sve kategorije</string>
     <string name="live_phone_pinned">Prikvačeno</string>
     <string name="live_phone_sources_title">Izvor</string>
     <string name="live_phone_multi_view">Višestruki prikaz</string>

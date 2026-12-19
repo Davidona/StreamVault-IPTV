@@ -434,7 +434,6 @@
         <item quantity="one">%d canal</item>
         <item quantity="other">%d canais</item>
     </plurals>
-    <string name="live_phone_all_categories">Todas as categorias</string>
     <string name="live_phone_pinned">Fixado</string>
     <string name="live_phone_sources_title">Fonte</string>
     <string name="live_phone_multi_view">Multivisualização</string>

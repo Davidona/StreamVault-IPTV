@@ -436,7 +436,6 @@
         <item quantity="two">%d ערוצים</item>
         <item quantity="other">%d ערוצים</item>
     </plurals>
-    <string name="live_phone_all_categories">כל הקטגוריות</string>
     <string name="live_phone_pinned">מוצמד</string>
     <string name="live_phone_sources_title">מקור</string>
     <string name="live_phone_multi_view">ריבוי צפיות</string>

@@ -434,7 +434,6 @@
         <item quantity="one">%d kanal</item>
         <item quantity="other">%d kanaler</item>
     </plurals>
-    <string name="live_phone_all_categories">Alle kategorier</string>
     <string name="live_phone_pinned">Fastgjort</string>
     <string name="live_phone_sources_title">Kilde</string>
     <string name="live_phone_multi_view">Multivisning</string>
