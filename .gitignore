@@ -87,6 +87,11 @@ docs/*-baseline.md
 # Smoke scripts
 tools/smoke_*.ps1
 
+# Local UI regression capture tool
+tools/ui_regression_capture.py
+tools/ui_regression_masks.json
+tools/tests/test_ui_regression_capture.py
+
 # Build/test logs
 final_narrow_*.log
 gradle_*_test*.log
