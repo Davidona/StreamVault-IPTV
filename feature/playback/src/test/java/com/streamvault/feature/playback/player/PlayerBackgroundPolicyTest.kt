@@ -39,6 +39,14 @@ class PlayerBackgroundPolicyTest {
     }
 
     @Test
+    fun castEndedInBackgroundReloadsOnlyAStoppedPlayerStillOnScreen() {
+        // An audio-converted cast stops the phone's player, so Play alone would do nothing.
+        assertThat(shouldRestartAfterCastOnForeground(isScreenActive = true, engineHasMedia = false)).isTrue()
+        assertThat(shouldRestartAfterCastOnForeground(isScreenActive = true, engineHasMedia = true)).isFalse()
+        assertThat(shouldRestartAfterCastOnForeground(isScreenActive = false, engineHasMedia = false)).isFalse()
+    }
+
+    @Test
     fun flushDuringResolvingWindowIsNotAttributedToNewItem() {
         // prepare() reset readySideEffectsRequestVersion; the engine still holds the old media.
         assertThat(isEngineMediaForCurrentContent(null, 5L)).isFalse()

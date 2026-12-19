@@ -382,7 +382,11 @@ fun PlayerViewModel.onAppForegrounded() {
     endBackgroundPlayback()
     if (isAppInForeground) return
     isAppInForeground = true
-    if (shouldResumeAfterForeground && !resumePrompt.value.show) {
+    val restartAfterCast = restartAfterCastOnForeground && !castingFromThisPlayer
+    restartAfterCastOnForeground = false
+    if (restartAfterCast) {
+        resumeLocalPlaybackAfterCast()
+    } else if (shouldResumeAfterForeground && !resumePrompt.value.show) {
         playerEngine.play()
     }
     shouldResumeAfterForeground = false
@@ -396,6 +400,7 @@ fun PlayerViewModel.onPlayerScreenDisposed(): Job? {
     endBackgroundPlayback()
     reportLiveUsage(stop = true)
     isLiveUsageScreenActive = false
+    restartAfterCastOnForeground = false
     // A held CH+/CH- must not commit its zap after the screen is gone.
     cancelPendingKeyRepeatZap()
     val progressFlush = queueForcedProgressFlush()

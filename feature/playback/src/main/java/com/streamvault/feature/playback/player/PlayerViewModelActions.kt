@@ -192,17 +192,31 @@ internal fun PlayerViewModel.observeCastConnectionForLocalPlayback() {
     }
 }
 
+/**
+ * Whether a cast that ended in the background must reload the item when the app returns. A paused
+ * engine stays paused and playable; a screen that was left restarts its item on re-entry.
+ */
+internal fun shouldRestartAfterCastOnForeground(isScreenActive: Boolean, engineHasMedia: Boolean): Boolean =
+    isScreenActive && !engineHasMedia
+
 internal fun PlayerViewModel.resumeLocalPlaybackAfterCast(remotePositionMs: Long? = null) {
     // Keep receiver progress as the resume point even if this screen is no longer showing.
     if (remotePositionMs != null && currentContentType != ContentType.LIVE) {
         persistRemoteCastProgress(remotePositionMs)
     }
-    // Never start audio for a player screen that is not on screen.
-    if (!isLiveUsageScreenActive || !isAppInForeground) return
     if (currentStreamUrl.isBlank()) return
     val engineHasMedia = currentResolvedPlaybackUrl.isNotBlank() &&
         playerEngine.playbackState.value != com.streamvault.player.PlaybackState.IDLE &&
         playerEngine.playbackState.value != com.streamvault.player.PlaybackState.ERROR
+    // Never start audio for a player screen that is not on screen.
+    if (!isLiveUsageScreenActive || !isAppInForeground) {
+        // A stopped engine has nothing for Play to resume: load the item again when the user is back.
+        restartAfterCastOnForeground = shouldRestartAfterCastOnForeground(
+            isScreenActive = isLiveUsageScreenActive,
+            engineHasMedia = engineHasMedia
+        )
+        return
+    }
     if (engineHasMedia) {
         if (remotePositionMs != null && currentContentType != ContentType.LIVE) {
             // Progress made on the receiver: continue from it.

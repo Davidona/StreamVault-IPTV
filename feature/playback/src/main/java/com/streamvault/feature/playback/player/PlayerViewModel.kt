@@ -243,6 +243,8 @@ class PlayerViewModel @Inject constructor(
     internal var lastCastConvertedAudio: Boolean = false
     /** The phone's own playback was stopped so the audio bridge is the only connection to the provider. */
     internal var castReleasedLocalPlayback: Boolean = false
+    /** The cast ended while the app was in the background and the phone's player has nothing loaded. */
+    internal var restartAfterCastOnForeground: Boolean = false
     private val _stremioSubtitlePickerState = MutableStateFlow(StremioSubtitlePickerState())
     val stremioSubtitlePickerState: StateFlow<StremioSubtitlePickerState> =
         _stremioSubtitlePickerState.asStateFlow()
