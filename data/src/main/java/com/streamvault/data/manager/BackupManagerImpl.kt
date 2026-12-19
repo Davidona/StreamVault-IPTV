@@ -768,7 +768,7 @@ class BackupManagerImpl @Inject constructor(
                     maxSimultaneousRecordings = storage.maxSimultaneousRecordings
                 )
             }
-            val portableProviderPreferences = if (plan.exportPreferences) {
+            val builtProviderPreferences = if (plan.exportPreferences) {
                 buildPortableProviderPreferences(providers, includeSavedLibrary = plan.exportSavedLibrary)
             } else {
                 val unresolved = mutableListOf<String>()
@@ -777,11 +777,12 @@ class BackupManagerImpl @Inject constructor(
                     unresolvedReferences = unresolved
                 )
             }
-            if (portableProviderPreferences.unresolvedReferences.isNotEmpty()) {
-                return@withContext com.streamvault.domain.model.Result.error(
-                    "Cannot export provider-scoped settings: ${portableProviderPreferences.unresolvedReferences.first()}"
-                )
-            }
+            // Settings can outlive what they point at (a deleted group or provider, a channel the
+            // provider dropped). Users cannot clear those leftovers, so they are skipped like
+            // orphaned favorites. They also stay out of the file: restore reports anything listed
+            // as unresolved there as a partial restore.
+            countSkipped("provider settings", builtProviderPreferences.unresolvedReferences.size)
+            val portableProviderPreferences = builtProviderPreferences.copy(unresolvedReferences = emptyList())
             val ungroupedFavorites = allFavorites.filter { it.groupId == null }
             val portableFavorites = ungroupedFavorites.mapNotNull { favorite ->
                 favorite.toPortableContentReference(providersById, channelDao, movieDao, seriesDao, favoriteIdentityHints[favorite.id])?.let { reference ->
@@ -2901,6 +2902,7 @@ class BackupManagerImpl @Inject constructor(
         var channelPreferencesSpecified = false
         var homeDefaultCategory: PortableCategoryReference? = null
         var homeDefaultVirtualCategoryId: Long? = null
+        var homeDefaultVirtualGroup: PortableVirtualGroupReference? = null
         var homeDefaultCategorySpecified = false
         var vodTrackPreferences: List<PortableVodTrackPreferenceBackup>? = null
         var playbackQualityPreferences: List<PortablePlaybackQualityPreferenceBackup>? = null
@@ -3044,6 +3046,8 @@ class BackupManagerImpl @Inject constructor(
                 "homeDefaultCategory", "v" -> homeDefaultCategory =
                     readLegacyAwareValue(reader, PORTABLE_CATEGORY_REFERENCE_TYPE)
                 "homeDefaultVirtualCategoryId", "w" -> homeDefaultVirtualCategoryId = reader.nextNullableLong()
+                "homeDefaultVirtualGroup" -> homeDefaultVirtualGroup =
+                    readLegacyAwareValue(reader, PORTABLE_GROUP_REFERENCE_TYPE)
                 "homeDefaultCategorySpecified", "x" -> homeDefaultCategorySpecified = reader.nextBoolean()
                 "vodTrackPreferences" -> vodTrackPreferences = readLimitedArray(
                     reader,
@@ -3112,6 +3116,7 @@ class BackupManagerImpl @Inject constructor(
             channelPreferencesSpecified = channelPreferencesSpecified,
             homeDefaultCategory = homeDefaultCategory,
             homeDefaultVirtualCategoryId = homeDefaultVirtualCategoryId,
+            homeDefaultVirtualGroup = homeDefaultVirtualGroup,
             homeDefaultCategorySpecified = homeDefaultCategorySpecified,
             vodTrackPreferences = vodTrackPreferences,
             playbackQualityPreferences = playbackQualityPreferences
@@ -3973,6 +3978,12 @@ class BackupManagerImpl @Inject constructor(
                 unresolved += "Active provider id $activeProviderId was not found during export"
             }
         }
+        // With no categories of this type stored, the catalog is not loaded and the id may still be
+        // valid. Keep it by remote id (restore resolves by id first) instead of dropping the choice.
+        fun unloadedCategoryReference(providerId: Long, type: ContentType, categoryId: Long): PortableCategoryReference? =
+            referencesById[providerId]
+                ?.takeIf { categoriesByProvider[providerId].orEmpty().none { it.type == type } }
+                ?.let { PortableCategoryReference(it, "", type, categoryId) }
         val guideId = preferencesRepository.guideDefaultCategoryId.first()
         val guideDefaultVirtualCategoryId = guideId?.takeIf { it in PORTABLE_VIRTUAL_CATEGORY_IDS }
         val guideDefaultVirtualGroup = guideId
@@ -4017,21 +4028,39 @@ class BackupManagerImpl @Inject constructor(
                             PortableCategoryReference(provider, category.name, category.type, category.id)
                         }
                     }
-                }
-            }.also { reference ->
-                if (guideId != null &&
-                    guideId != 0L &&
-                    guideDefaultVirtualCategoryId == null &&
-                    guideDefaultVirtualGroup == null &&
-                    guideDefaultCombinedCategoryName == null &&
-                    reference == null
-                ) {
-                    unresolved += "Guide category id $guideId was not found unambiguously during export"
+                } ?: activeProviderId?.let { unloadedCategoryReference(it, ContentType.LIVE, categoryId) }
+            }
+        // A start-category selection that no longer points at anything (its category or
+        // group was deleted, or a refresh removed it) is a stale preference, not data the
+        // user would lose. It is left out of the backup rather than failing the export.
+        val guideDefaultResolved = guideId == null ||
+            guideId == 0L ||
+            guideDefaultVirtualCategoryId != null ||
+            guideDefaultVirtualGroup != null ||
+            guideDefaultCombinedCategoryName != null ||
+            guideDefaultCategory != null
+        if (!guideDefaultResolved) {
+            android.util.Log.w(
+                "BackupManager",
+                "Guide category id $guideId was not found unambiguously during export; leaving it out"
+            )
+        }
+        val homeDefaultId = preferencesRepository.defaultCategoryId.first()
+        val homeDefaultVirtualCategoryId = homeDefaultId?.takeIf { it in PORTABLE_VIRTUAL_CATEGORY_IDS }
+        // Custom favorite groups appear on Live TV as category -groupId and can be set
+        // as the Home default, so they are exported by group identity like the Guide's.
+        val homeDefaultVirtualGroup = homeDefaultId
+            ?.takeIf { it < 0L && it !in PORTABLE_VIRTUAL_CATEGORY_IDS }
+            ?.let { categoryId ->
+                virtualGroupDao.getById(-categoryId)?.takeIf { it.contentType == ContentType.LIVE }
+            }
+            ?.let { group ->
+                referencesById[group.providerId]?.let { provider ->
+                    PortableVirtualGroupReference(provider, group.name, group.contentType, group.identityKey)
                 }
             }
-        val homeDefaultId = preferencesRepository.defaultCategoryId.first()
         val homeDefaultCategory = homeDefaultId
-            ?.takeUnless { it in PORTABLE_VIRTUAL_CATEGORY_IDS }
+            ?.takeIf { it !in PORTABLE_VIRTUAL_CATEGORY_IDS && homeDefaultVirtualGroup == null }
             ?.let { categoryId ->
                 val preferredProvider = activeProviderId?.let(categoriesByProvider::get)
                     ?.filter { it.id == categoryId }
@@ -4047,12 +4076,19 @@ class BackupManagerImpl @Inject constructor(
                             PortableCategoryReference(provider, category.name, category.type, category.id)
                         }
                     }
-                }
-            }.also { reference ->
-                if (homeDefaultId != null && homeDefaultId !in PORTABLE_VIRTUAL_CATEGORY_IDS && reference == null) {
-                    unresolved += "Home default category id $homeDefaultId was not found unambiguously during export"
-                }
+                } ?: activeProviderId?.takeIf { categoryId > 0L }
+                    ?.let { unloadedCategoryReference(it, ContentType.LIVE, categoryId) }
             }
+        val homeDefaultResolved = homeDefaultId == null ||
+            homeDefaultVirtualCategoryId != null ||
+            homeDefaultVirtualGroup != null ||
+            homeDefaultCategory != null
+        if (!homeDefaultResolved) {
+            android.util.Log.w(
+                "BackupManager",
+                "Home default category id $homeDefaultId was not found unambiguously during export; leaving it out"
+            )
+        }
         val promotedGroups = preferencesRepository.promotedLiveGroupIds.first().mapNotNull { groupId ->
             virtualGroupDao.getById(groupId)?.let { group ->
                 referencesById[group.providerId]?.let { provider ->
@@ -4072,7 +4108,7 @@ class BackupManagerImpl @Inject constructor(
                         referencesById[provider.id]?.let { reference ->
                             PortableCategoryReference(reference, category.name, type, category.id)
                         }
-                    } ?: run {
+                    } ?: unloadedCategoryReference(provider.id, type, categoryId) ?: run {
                         unresolved += "Hidden ${type.name} category id $categoryId for provider ${provider.name} was not found during export"
                         null
                     }
@@ -4087,7 +4123,7 @@ class BackupManagerImpl @Inject constructor(
                         referencesById[provider.id]?.let { reference ->
                             PortableCategoryReference(reference, category.name, type, category.id)
                         }
-                    } ?: run {
+                    } ?: unloadedCategoryReference(provider.id, type, categoryId) ?: run {
                         unresolved += "Pinned ${type.name} category id $categoryId for provider ${provider.name} was not found during export"
                         null
                     }
@@ -4327,7 +4363,7 @@ class BackupManagerImpl @Inject constructor(
             guideDefaultVirtualCategoryId = guideDefaultVirtualCategoryId,
             guideDefaultVirtualGroup = guideDefaultVirtualGroup,
             guideDefaultCombinedCategoryName = guideDefaultCombinedCategoryName,
-            guideDefaultCategorySpecified = guideId != null && guideId != 0L,
+            guideDefaultCategorySpecified = guideId != null && guideId != 0L && guideDefaultResolved,
             promotedLiveGroups = promotedGroups.distinct(),
             hiddenChannels = hiddenChannels.distinct(),
             hiddenCategories = hiddenCategories.distinct(),
@@ -4354,8 +4390,9 @@ class BackupManagerImpl @Inject constructor(
             channelPreferences = channelPreferences.distinct(),
             channelPreferencesSpecified = channelPreferenceDao != null,
             homeDefaultCategory = homeDefaultCategory,
-            homeDefaultVirtualCategoryId = homeDefaultId?.takeIf { it in PORTABLE_VIRTUAL_CATEGORY_IDS },
-            homeDefaultCategorySpecified = homeDefaultId != null,
+            homeDefaultVirtualCategoryId = homeDefaultVirtualCategoryId,
+            homeDefaultVirtualGroup = homeDefaultVirtualGroup,
+            homeDefaultCategorySpecified = homeDefaultId != null && homeDefaultResolved,
             vodTrackPreferences = vodTrackPreferences,
             playbackQualityPreferences = playbackQualityPreferences.takeIf { playbackQualityPreferenceDao != null }
         )
@@ -4549,6 +4586,7 @@ class BackupManagerImpl @Inject constructor(
             put("recordingWifiOnly", preferencesRepository.recordingWifiOnly.first().toString())
             put("pauseDownloadsDuringPlayback", preferencesRepository.pauseDownloadsDuringPlayback.first().toString())
             put("phoneRotateOnPlaybackStart", preferencesRepository.phoneRotateOnPlaybackStart.first().toString())
+            put("continuePlaybackInBackground", preferencesRepository.continuePlaybackInBackground.first().toString())
             put("phonePlayerLevelGestures", preferencesRepository.phonePlayerLevelGestures.first().toString())
             put("phoneDoubleTapSeekSeconds", preferencesRepository.phoneDoubleTapSeekSeconds.first().toString())
             put("recordingPaddingBeforeMinutes", preferencesRepository.recordingPaddingBeforeMinutes.first().toString())
@@ -4578,7 +4616,6 @@ class BackupManagerImpl @Inject constructor(
                     gson.toJson(preferences, PLAYBACK_QUALITY_PREFERENCE_ENTITY_LIST_TYPE)
                 )
             }
-            put("continuePlaybackInBackground", preferencesRepository.continuePlaybackInBackground.first().toString())
             providerEntities.forEach { provider ->
                 put(
                     "hiddenChannels_${provider.id}",
@@ -4808,6 +4845,8 @@ class BackupManagerImpl @Inject constructor(
             portable.activeProvider?.let(::add)
             portable.guideDefaultCategory?.provider?.let(::add)
             portable.guideDefaultVirtualGroup?.provider?.let(::add)
+            portable.homeDefaultCategory?.provider?.let(::add)
+            portable.homeDefaultVirtualGroup?.provider?.let(::add)
             portable.promotedLiveGroups.forEach { add(it.provider) }
             portable.hiddenChannels.forEach { add(it.provider) }
             portable.hiddenCategories.forEach { add(it.provider) }
@@ -5237,6 +5276,16 @@ class BackupManagerImpl @Inject constructor(
                 unresolved += reference.unresolvedLabel("Active provider")
             }
         }
+        suspend fun resolveVirtualGroupId(reference: PortableVirtualGroupReference): Long? {
+            val provider = resolveProvider(reference.provider) ?: return null
+            val groups = virtualGroupDao.getByType(provider.id, reference.contentType.name).first()
+            if (!reference.identityKey.isNullOrBlank()) {
+                groups.singleOrNull { it.identityKey == reference.identityKey }?.let { return it.id }
+            }
+            // A "keep existing" restore merges into the device's own group of the same name, which
+            // has a different identity key.
+            return groups.singleOrNull { it.name.equals(reference.name, ignoreCase = true) }?.id
+        }
         val guideVirtualCategoryId = portable.guideDefaultVirtualCategoryId
         val guideVirtualGroup = portable.guideDefaultVirtualGroup
         val guideCombinedCategoryName = portable.guideDefaultCombinedCategoryName
@@ -5246,17 +5295,7 @@ class BackupManagerImpl @Inject constructor(
                 preferencesRepository.setGuideDefaultCategoryId(guideVirtualCategoryId)
             guideVirtualGroup != null -> {
                 val reference = guideVirtualGroup
-                val provider = resolveProvider(reference.provider)
-                val groupId = provider?.let { resolved ->
-                    virtualGroupDao.getByType(resolved.id, reference.contentType.name).first()
-                        .filter { group ->
-                            if (!reference.identityKey.isNullOrBlank()) group.identityKey == reference.identityKey
-                            else group.name.equals(reference.name, ignoreCase = true)
-                        }
-                        .singleOrNull()
-                        ?.id
-                }
-                groupId?.let { preferencesRepository.setGuideDefaultCategoryId(-it) }
+                resolveVirtualGroupId(reference)?.let { preferencesRepository.setGuideDefaultCategoryId(-it) }
                     ?: run { unresolved += reference.unresolvedLabel("Group") }
             }
             guideCombinedCategoryName != null -> {
@@ -5280,6 +5319,11 @@ class BackupManagerImpl @Inject constructor(
                 val virtualCategoryId = portable.homeDefaultVirtualCategoryId
                 preferencesRepository.setDefaultCategory(virtualCategoryId!!)
             }
+            portable.homeDefaultVirtualGroup != null -> {
+                val reference = portable.homeDefaultVirtualGroup!!
+                resolveVirtualGroupId(reference)?.let { preferencesRepository.setDefaultCategory(-it) }
+                    ?: run { unresolved.add(reference.unresolvedLabel("Home default group")) }
+            }
             portable.homeDefaultCategory != null -> {
                 val reference = portable.homeDefaultCategory!!
                 val provider = resolveProvider(reference.provider)
@@ -5297,11 +5341,7 @@ class BackupManagerImpl @Inject constructor(
                 unresolved += reference.unresolvedLabel("Group provider")
                 return@mapNotNull null
             }
-            virtualGroupDao.getByType(provider.id, reference.contentType.name).first()
-                .filter { group ->
-                    if (!reference.identityKey.isNullOrBlank()) group.identityKey == reference.identityKey
-                    else group.name.equals(reference.name, true)
-                }.singleOrNull()?.id
+            resolveVirtualGroupId(reference)
                 ?: run {
                     promotedCanApply = false
                     unresolved += reference.unresolvedLabel("Group")
@@ -5964,6 +6004,8 @@ class BackupManagerImpl @Inject constructor(
             ?.let { preferencesRepository.setPauseDownloadsDuringPlayback(it) }
         prefs["phoneRotateOnPlaybackStart"]?.toBooleanStrictOrNull()
             ?.let { preferencesRepository.setPhoneRotateOnPlaybackStart(it) }
+        prefs["continuePlaybackInBackground"]?.toBooleanStrictOrNull()
+            ?.let { preferencesRepository.setContinuePlaybackInBackground(it) }
         prefs["phonePlayerLevelGestures"]?.toBooleanStrictOrNull()
             ?.let { preferencesRepository.setPhonePlayerLevelGestures(it) }
         prefs["phoneDoubleTapSeekSeconds"]?.toIntOrNull()
@@ -6000,8 +6042,6 @@ class BackupManagerImpl @Inject constructor(
                 preferencesRepository.setGuideAnchorTime(anchorTime)
             }
         }
-        prefs["continuePlaybackInBackground"]?.toBooleanStrictOrNull()
-            ?.let { preferencesRepository.setContinuePlaybackInBackground(it) }
         prefs["promotedLiveGroupIds"]?.takeUnless { skipProviderScopedReferences }?.let { token ->
             preferencesRepository.setPromotedLiveGroupIds(
                 token.split(",").mapNotNull { it.toLongOrNull() }.toSet()

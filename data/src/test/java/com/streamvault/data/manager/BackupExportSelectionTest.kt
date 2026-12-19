@@ -174,7 +174,11 @@ class BackupExportSelectionTest {
         preferences.setMultiViewPreset(0, listOf(9999))
         val selection = plan(2)
         assertThat(manager.exportConfig(output.toURI().toString(), selection)).isInstanceOf(Result.Success::class.java)
-        assertThat(manager.exportConfig(output.toURI().toString(), plan(1))).isInstanceOf(Result.Error::class.java)
+        // The provider's categories are not loaded here, so the Guide default may still be valid: keep its id.
+        assertThat(manager.exportConfig(output.toURI().toString(), plan(1))).isInstanceOf(Result.Success::class.java)
+        val guideDefault = JsonParser.parseString(output.readText()).asJsonObject["portableProviderPreferences"]
+            .asJsonObject["guideDefaultCategory"].asJsonObject
+        assertThat(guideDefault["remoteCategoryId"].asLong).isEqualTo(9999)
         // A split-screen preset slot whose channel left the catalog is skipped, not fatal.
         assertThat(manager.exportConfig(output.toURI().toString(), plan(16))).isInstanceOf(Result.Success::class.java)
         val presets = JsonParser.parseString(output.readText()).asJsonObject["portableMultiViewPresetsV14"].toString()
@@ -200,6 +204,38 @@ class BackupExportSelectionTest {
         assertThat(json["portablePlaybackHistory"].asJsonArray.size()).isEqualTo(1)
         assertThat(json["portableFavorites"].toString()).contains("\"42\"")
         assertThat(json["portablePlaybackHistory"].toString()).contains("\"42\"")
+    }
+
+    @Test
+    fun `leftover settings of a deleted provider group and channel do not block export`() = runBlocking {
+        database.providerDao().insert(ProviderEntity(id = 19, name = "Deleted", type = ProviderType.XTREAM_CODES))
+        preferences.setLastActiveProviderId(19)
+        preferences.setPromotedLiveGroupIds(setOf(24))
+        preferences.setEpgTimeShiftMinutes(19, 60)
+        preferences.setEpgTimeShiftMinutes(18, 30)
+        preferences.setPreferredLiveVariant(19, "news", 900)
+        preferences.setPreferredVodVariant(18, "movie", 901)
+        // Channel 900 still exists and is hidden in setUp; 902 left the catalog.
+        preferences.setChannelHidden(18, 902, true)
+        database.providerDao().delete(19)
+
+        val result = manager.exportConfig(output.toURI().toString(), BackupExportPlan())
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        val portable = requireNotNull(
+            Gson().fromJson(output.readText(), com.streamvault.domain.manager.BackupData::class.java)
+                .portableProviderPreferences
+        )
+        // Listed leftovers would make a later restore report itself as partial.
+        assertThat(portable.unresolvedReferences).isEmpty()
+        assertThat(portable.activeProvider).isNull()
+        assertThat(portable.promotedLiveGroups).isEmpty()
+        assertThat(portable.liveVariantSelections).isEmpty()
+        assertThat(portable.vodVariantSelections).isEmpty()
+        // Valid settings of the remaining provider are still exported.
+        assertThat(portable.hiddenChannels.map { it.streamId }).containsExactly(42L)
+        assertThat(portable.epgTimeShifts.map { it.minutes }).containsExactly(30)
+        Unit
     }
 
     @Test
