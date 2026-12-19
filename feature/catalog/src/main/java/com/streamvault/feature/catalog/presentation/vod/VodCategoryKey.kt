@@ -67,7 +67,7 @@ fun vodCategoryLabel(
     customCategories: List<Category>
 ): String? =
     snapshotLabels[key]
-        ?: key.providerCategoryId?.let { id -> providerCategories.firstOrNull { it.id == id }?.name }
+        ?: key.providerCategoryId?.let { id -> providerCategories.firstOrNull { it.id == id }?.oneLineLabel }
         ?: key.customGroupCategoryId?.let { id -> customCategories.firstOrNull { it.id == id }?.name }
 
 /** Finds the provider or custom category a key points at. */

@@ -234,7 +234,7 @@
   <string name="library_browse_all">Περιήγηση σε όλα</string>
   <string name="library_filter_empty">Κανένα στοιχείο δεν ταιριάζει με αυτό το φίλτρο.</string>
   <string name="library_filter_title">Φιλτράρισμα βιβλιοθήκης</string>
-  <string name="library_full_browse_subtitle">Διαθέσιμοι %1$d τίτλοι στον τρέχοντα πάροχο</string>
+  <string name="library_full_browse_subtitle">Διαθέσιμοι τίτλοι: %1$d</string>
   <string name="library_full_browse_title_movies">Περιήγηση σε όλη τη βιβλιοθήκη ταινιών</string>
   <string name="library_full_browse_title_series">Περιήγηση στην πλήρη βιβλιοθήκη σειρών</string>
   <string name="library_full_browse_category_movies">Όλες οι ταινίες</string>

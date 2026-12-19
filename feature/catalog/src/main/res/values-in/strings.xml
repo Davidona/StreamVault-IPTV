@@ -234,7 +234,7 @@
   <string name="library_browse_all">Telusuri Semua</string>
   <string name="library_filter_empty">Tidak ada item yang cocok dengan filter ini.</string>
   <string name="library_filter_title">Menyaring Perpustakaan</string>
-  <string name="library_full_browse_subtitle">%1$d judul tersedia di penyedia saat ini</string>
+  <string name="library_full_browse_subtitle">%1$d judul tersedia</string>
   <string name="library_full_browse_title_movies">Telusuri Perpustakaan Film Lengkap</string>
   <string name="library_full_browse_title_series">Jelajahi Perpustakaan Seri Lengkap</string>
   <string name="library_full_browse_category_movies">Semua Film</string>

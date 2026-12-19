@@ -140,7 +140,6 @@ internal fun TraktCustomListActionButton(
         onDismissRequest = { if (!operation) dialogOpen = false },
         widthFraction = 0.5f,
         smallScreenWidthFraction = 0.94f,
-        heightFraction = null,
         bodyHeightFraction = 0.66f,
         content = {
             Column(

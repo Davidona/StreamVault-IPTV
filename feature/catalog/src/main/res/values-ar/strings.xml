@@ -234,7 +234,7 @@
   <string name="library_browse_all">تصفح الكل</string>
   <string name="library_filter_empty">لا توجد عناصر تطابق هذا الفلتر.</string>
   <string name="library_filter_title">تصفية المكتبة</string>
-  <string name="library_full_browse_subtitle">%1$d عنوانًا متاحًا لدى المزوّد الحالي</string>
+  <string name="library_full_browse_subtitle">%1$d عنوانًا متاحًا</string>
   <string name="library_full_browse_title_movies">تصفّح مكتبة الأفلام الكاملة</string>
   <string name="library_full_browse_title_series">تصفح مكتبة المسلسلات الكاملة</string>
   <string name="library_full_browse_category_movies">كل الأفلام</string>

@@ -20,4 +20,13 @@
     <string name="program_date_time_range">%1$s | %2$s – %3$s</string>
     <string name="player_archive_badge">Arhiva</string>
     <string name="cast_scoped_headers_unsupported">Antetele cererilor suplimentului nu pot fi trimise către un receptor Cast.</string>
+    <string name="cast_audio_codec_warning">Se proiectează pe dispozitivul conectat. Televizorul poate reda fără sunet: majoritatea dispozitivelor Chromecast nu pot reda acest format audio (%1$s).</string>
+    <string name="cast_started_audio_converted">Se proiectează pe dispozitivul conectat. Telefonul convertește sunetul pentru ca televizorul să îl poată reda.</string>
+    <string name="cast_audio_conversion_failed">Se proiectează pe dispozitivul conectat, dar telefonul nu a putut converti sunetul. Televizorul poate reda fără sunet.</string>
+    <string name="cast_audio_conversion_stopped">Telefonul a oprit conversia sunetului pentru televizor. Proiectați din nou pentru a restabili sunetul.</string>
+    <string name="cast_bridge_notification_channel">Conversia sunetului la proiectare</string>
+    <string name="cast_bridge_notification_title">Se proiectează pe %1$s</string>
+    <string name="cast_bridge_notification_title_generic">Se proiectează pe televizor</string>
+    <string name="cast_bridge_notification_text">Se convertește sunetul pentru ca televizorul să îl poată reda</string>
+    <string name="cast_bridge_notification_stop">Oprește proiectarea</string>
 </resources>

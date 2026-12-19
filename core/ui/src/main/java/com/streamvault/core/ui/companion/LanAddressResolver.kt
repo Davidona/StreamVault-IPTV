@@ -1,4 +1,4 @@
-package com.streamvault.feature.provider.pairing
+package com.streamvault.core.ui.companion
 
 import android.content.Context
 import android.net.ConnectivityManager

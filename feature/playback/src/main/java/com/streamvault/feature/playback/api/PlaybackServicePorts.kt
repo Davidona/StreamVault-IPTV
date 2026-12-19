@@ -19,11 +19,40 @@ data class CastMediaRequest(
     val playbackTransportPolicy: PlaybackTransportPolicy? = null,
     val allowInvalidSsl: Boolean = false,
     val proxyHost: String = "",
-    val proxyPort: Int? = null
+    val proxyPort: Int? = null,
+    /** Subtitle files to send as side-loaded text tracks; the phone converts and serves them when it can. */
+    val subtitleTracks: List<CastSubtitleTrack> = emptyList(),
+    /** What the phone is playing, so the receiver can switch to the same audio and subtitles. */
+    val trackPreferences: CastTrackPreferences = CastTrackPreferences(),
+    /** Container of the HLS segments; the receiver can play HLS with no audio when it guesses wrong. */
+    val hlsSegmentFormat: CastHlsSegmentFormat? = null
 ) {
     val requiresCastRewrite: Boolean
         get() = rewriteRequiredReason != null
 }
+
+data class CastSubtitleTrack(
+    /** http(s) URL, or a file:// URI in this app's storage. */
+    val url: String,
+    val mimeType: String,
+    val language: String? = null,
+    val label: String? = null,
+    /** True when the phone is showing this subtitle now. */
+    val selected: Boolean = false,
+    /** Headers the phone sends when it fetches the file; the receiver cannot send them. */
+    val headers: Map<String, String> = emptyMap()
+)
+
+data class CastTrackPreferences(
+    /** Language of the audio track the phone plays, or null to keep the receiver's default. */
+    val audioLanguage: String? = null,
+    /** True when the phone shows subtitles. */
+    val subtitlesEnabled: Boolean = false,
+    /** Language of the subtitle the phone shows, or null when unknown. */
+    val subtitleLanguage: String? = null
+)
+
+enum class CastHlsSegmentFormat { TS, FMP4 }
 
 enum class CastRewriteRequiredReason {
     LOCAL_URI,

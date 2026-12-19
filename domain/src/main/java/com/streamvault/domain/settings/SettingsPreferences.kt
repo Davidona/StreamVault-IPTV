@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.map
 import com.streamvault.domain.model.AppTextSize
 import com.streamvault.domain.model.GroupedChannelLabelMode
 import com.streamvault.domain.model.AudioOutputPreference
+import com.streamvault.domain.model.CastAudioConversionPreference
 import com.streamvault.domain.model.ChannelNumberingMode
 import com.streamvault.domain.model.CategorySortMode
 import com.streamvault.domain.model.ContentType
@@ -91,6 +92,8 @@ interface SettingsPreferences {
     val playerVodHttpProtocolMode: Flow<VodHttpProtocolMode>
 
     val playerAudioOutputPreference: Flow<AudioOutputPreference>
+
+    val castAudioConversionPreference: Flow<CastAudioConversionPreference>
 
     val playerCompatibilityMemoryEnabled: Flow<Boolean>
 
@@ -248,6 +251,10 @@ interface SettingsPreferences {
     val phoneRotateOnPlaybackStart: Flow<Boolean>
         get() = kotlinx.coroutines.flow.flowOf(false)
 
+    /** Phone player: keep playing (audio) when the screen turns off or the app is left (default off). */
+    val continuePlaybackInBackground: Flow<Boolean>
+        get() = kotlinx.coroutines.flow.flowOf(false)
+
     /** Phone player: vertical drags over the video change brightness and volume (default on). */
     val phonePlayerLevelGestures: Flow<Boolean>
         get() = kotlinx.coroutines.flow.flowOf(true)
@@ -269,6 +276,8 @@ interface SettingsPreferences {
     suspend fun setPauseDownloadsDuringPlayback(enabled: Boolean) = Unit
 
     suspend fun setPhoneRotateOnPlaybackStart(enabled: Boolean) = Unit
+
+    suspend fun setContinuePlaybackInBackground(enabled: Boolean) = Unit
 
     suspend fun setPhonePlayerLevelGestures(enabled: Boolean) = Unit
 
@@ -323,6 +332,8 @@ interface SettingsPreferences {
     suspend fun setPlayerPlaybackBufferMode(mode: PlaybackBufferMode)
 
     suspend fun setPlayerAudioOutputPreference(preference: AudioOutputPreference)
+
+    suspend fun setCastAudioConversionPreference(preference: CastAudioConversionPreference)
 
     suspend fun setPlayerCompatibilityMemoryEnabled(enabled: Boolean)
 

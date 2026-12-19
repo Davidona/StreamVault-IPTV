@@ -1,5 +1,7 @@
 package com.streamvault.feature.playback.cast
 
+import com.streamvault.domain.model.StreamInfo
+
 enum class CastConnectionState {
     UNAVAILABLE,
     DISCONNECTED,
@@ -15,12 +17,41 @@ enum class CastStartResult {
 }
 
 sealed interface CastPlaybackEvent {
-    data class MediaLoadSucceeded(val title: String) : CastPlaybackEvent
+    data class MediaLoadSucceeded(
+        val title: String,
+        val audioConversion: CastAudioConversion = CastAudioConversion.NONE
+    ) : CastPlaybackEvent
     data class MediaLoadFailed(val title: String?, val statusCode: Int? = null) : CastPlaybackEvent
     data class SessionStartFailed(val errorCode: Int) : CastPlaybackEvent
     data class ReceiverUnavailable(val title: String?) : CastPlaybackEvent
     data object RouteSelectionCancelled : CastPlaybackEvent
+    /** The phone stopped converting audio for the TV in the middle of a cast. */
+    data class AudioConversionStopped(val title: String?) : CastPlaybackEvent
 }
+
+/** Whether the phone converts the audio for the media it just loaded on the receiver. */
+enum class CastAudioConversion {
+    /** Sent as it is. */
+    NONE,
+    /** The phone converts the audio and serves the stream. */
+    CONVERTED,
+    /** Conversion was wanted but failed, so the stream was sent as it is. */
+    FAILED
+}
+
+/**
+ * Asks [CastManager] to convert the audio on the phone for one cast: the phone plays [streamInfo]
+ * without showing it and serves the TV a copy with AAC audio.
+ */
+class CastAudioBridgeSource(
+    val streamInfo: StreamInfo,
+    /** VOD duration; a VOD bridge needs it to list the whole timeline. */
+    val durationMs: Long?,
+    /** The phone's audio language, so the same track is converted. */
+    val audioLanguage: String?,
+    /** Stops the phone's own playback first, so the provider sees a single connection. */
+    val releaseLocalPlayback: () -> Unit
+)
 
 enum class CastPlaybackReportMode {
     NONE,

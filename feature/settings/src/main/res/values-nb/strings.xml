@@ -124,7 +124,6 @@
     <string name="settings_external_playback_subtitle">Velg hvilken app som åpner strømmer når du spiller av en kanal eller tittel.</string>
     <string name="settings_external_playback_mode_internal">Intern spiller</string>
     <string name="settings_external_playback_mode_external">Ekstern spiller</string>
-    <string name="settings_connect">Koble til</string>
     <string name="settings_edit">Rediger</string>
     <string name="settings_m3u_vod_classification_refresh">Oppdater klassifisering</string>
     <string name="settings_m3u_vod_classification_summary">Bruk M3U-URL-en og group-title-reglene til å flytte treffende oppføringer til Filmer. Oppdater etter at du endrer dette for å omorganisere spillelisten.</string>
@@ -326,7 +325,6 @@
     <string name="settings_sync_option_custom">Egendefinert synkronisering</string>
     <string name="settings_sync_custom_title">Egendefinert synkronisering for %1$s</string>
     <string name="settings_sync_custom_subtitle">Velg én eller flere seksjoner som skal oppdateres.</string>
-    <string name="settings_active">AKTIV</string>
     <string name="settings_catalog_count_syncing">Synkroniserer</string>
     <string name="settings_catalog_count_queued">I kø</string>
     <string name="settings_catalog_count_partial">Delvis</string>
@@ -572,7 +570,7 @@
     <string name="settings_no_providers">Ingen leverandører konfigurert</string>
     <string name="settings_add_provider">Legg til leverandør</string>
     <string name="settings_single_stream">Enkelt strøm</string>
-    <string name="settings_provider_selector_hint">Velg en leverandør for å se detaljer og handlinger.</string>
+    <string name="settings_provider_selector_hint">Velg en leverandør for å se detaljene. Dette bytter ikke til den.</string>
     <string name="settings_no_providers_subtitle">Legg til en leverandør for å låse opp avspilling, programdata og resten av TV-opplevelsen.</string>
     <plurals name="settings_provider_inventory_count">
         <item quantity="one">%d lagret leverandør</item>
@@ -1067,13 +1065,10 @@
     <string name="settings_pin_forgot_hint">Glemt PIN-koden? Hvis du tømmer appdataene til StreamVault i Android-innstillingene, tilbakestilles den, men leverandørene og innstillingene dine fjernes også.</string>
     <string name="settings_msg_activate_provider_not_found">Kunne ikke aktivere leverandøren: leverandøren ble ikke funnet</string>
     <string name="settings_msg_activate_provider_failed">Kunne ikke aktivere leverandøren: %1$s</string>
-    <string name="settings_msg_connected_to">Koblet til %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Kunne ikke aktivere den kombinerte kilden: profilen ble ikke funnet</string>
     <string name="settings_msg_combined_add_playlist_first">Legg til minst én leverandør i denne kombinerte kilden før du aktiverer den</string>
     <string name="settings_msg_combined_enable_playlist_first">Slå på minst én leverandør i denne kombinerte kilden før du aktiverer den</string>
-    <string name="settings_msg_combined_activated">Kombinert kilde aktivert</string>
     <string name="settings_msg_combined_activate_failed">Kunne ikke aktivere den kombinerte kilden</string>
-    <string name="settings_msg_combined_created">Kombinert kilde opprettet</string>
     <string name="settings_msg_combined_deleted">Kombinert kilde slettet</string>
     <string name="settings_msg_combined_playlist_added">Leverandør lagt til i den kombinerte kilden</string>
     <string name="settings_msg_combined_renamed">Kombinert kilde omdøpt</string>
@@ -1181,7 +1176,6 @@
     <string name="settings_combined_name_mix">%1$s-miks</string>
     <string name="settings_combined_name_pair">%1$s + %2$s</string>
     <string name="settings_combined_name_more">%1$s + %2$d til</string>
-    <string name="settings_combined_provider_active_suffix">%1$s • Aktiv</string>
     <string name="settings_audio_video_offset_ms">%1$d ms</string>
     <string name="settings_guide_default_category_favorites">Favoritter</string>
     <string name="settings_speedtest_http_error">Serveren svarte med HTTP %1$d</string>
@@ -1251,4 +1245,11 @@
     <string name="settings_drive_progress_sync_subtitle">Fortsett å se på de andre enhetene dine som er logget på denne Google-kontoen.</string>
     <string name="settings_drive_progress_last_sync">Sist synkronisert: %1$s</string>
     <string name="settings_badge_beta">Beta</string>
+    <string name="settings_phone_background_playback">Fortsett avspilling når skjermen er av</string>
+    <string name="settings_phone_background_playback_subtitle">Avspillingen fortsetter i bakgrunnen når skjermen slås av eller du bytter app. Et varsel lar deg stoppe den.</string>
+    <string name="settings_cast_audio_conversion">Lydkonvertering ved casting</string>
+    <string name="settings_cast_audio_conversion_convert">Konverter lyd som ikke støttes</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">Behold Dolby-lyd</string>
+    <string name="settings_cast_audio_conversion_off">Av</string>
+    <string name="settings_cast_audio_conversion_description">Når du caster, konverterer telefonen lyd som TV-en ikke kan spille av (for eksempel MP2, DTS eller Dolby), slik at den spilles av med lyd. Bruker mer batteri. Velg Behold Dolby-lyd hvis TV-en sender Dolby til en lydplanke eller AV-mottaker.</string>
 </resources>

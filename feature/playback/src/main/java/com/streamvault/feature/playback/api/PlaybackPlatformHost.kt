@@ -1,6 +1,8 @@
 package com.streamvault.feature.playback.api
 
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.emptyFlow
 
 enum class PlaybackPictureInPictureAction { REWIND, PLAY, PAUSE, FORWARD, PREVIOUS, NEXT }
 
@@ -41,6 +43,16 @@ interface PlaybackPlatformHost {
     fun openCastRouteChooser()
 
     fun setKeepScreenOn(enabled: Boolean)
+
+    /**
+     * Keeps the process alive (foreground service with a notification) while audio plays with the
+     * screen off or the app in the background. Pass false to release it.
+     */
+    fun setBackgroundPlaybackActive(active: Boolean) {}
+
+    /** Emits when the user taps Stop on the background-playback notification. */
+    val backgroundPlaybackStopRequests: Flow<Unit>
+        get() = emptyFlow()
 
     /**
      * Opens [url] in an external player app. When [chooserTitle] is non-null the Android app

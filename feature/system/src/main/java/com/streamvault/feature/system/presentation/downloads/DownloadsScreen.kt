@@ -751,7 +751,6 @@ private fun ConfirmDialog(
         title = title,
         onDismissRequest = onDismiss,
         widthFraction = 0.44f,
-        heightFraction = null,
         bodyHeightFraction = 0.22f,
         content = {
             Text(

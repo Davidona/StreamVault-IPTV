@@ -4,6 +4,7 @@ import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.model.StreamType
 import com.streamvault.feature.playback.api.CastMediaRequest
 import com.streamvault.feature.playback.api.CastRewriteRequiredReason
+import com.streamvault.feature.playback.api.CastSubtitleTrack
 import java.net.URI
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -58,7 +59,8 @@ class CastMediaRequestFactory @Inject constructor() {
                 playbackTransportPolicy = streamInfo.playbackTransportPolicy,
                 allowInvalidSsl = streamInfo.allowInvalidSsl,
                 proxyHost = streamInfo.proxyHost,
-                proxyPort = streamInfo.proxyPort
+                proxyPort = streamInfo.proxyPort,
+                subtitleTracks = streamInfo.castSidecarSubtitles()
             )
         )
     }
@@ -128,6 +130,24 @@ internal fun StreamInfo.inferCastStreamType(): StreamType {
             normalizedUrl.startsWith("rtmp://") ||
             normalizedUrl.startsWith("rtmps://") -> StreamType.RTSP
         else -> StreamType.PROGRESSIVE
+    }
+}
+
+/** Sidecar files are fetched with the stream's request headers, so the phone fetches them for the receiver. */
+private fun StreamInfo.castSidecarSubtitles(): List<CastSubtitleTrack> {
+    if (sidecarSubtitles.isEmpty()) return emptyList()
+    val requestHeaders = buildMap {
+        headers.forEach { (name, value) -> if (name.isNotBlank() && value.isNotBlank()) put(name, value) }
+        userAgent?.takeIf { it.isNotBlank() }?.let { put("User-Agent", it) }
+    }
+    return sidecarSubtitles.map { subtitle ->
+        CastSubtitleTrack(
+            url = subtitle.url,
+            mimeType = subtitle.mimeType,
+            language = subtitle.language,
+            label = subtitle.label,
+            headers = requestHeaders
+        )
     }
 }
 

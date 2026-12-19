@@ -509,7 +509,6 @@ internal fun StremioCatalogBrowseContent(
         PremiumDialog(
             title = stringResource(R.string.stremio_search_catalog),
             onDismissRequest = { showSearch = false },
-            heightFraction = null,
             content = {
                 SearchInput(
                     value = searchDraft,
@@ -645,7 +644,6 @@ private fun GenrePickerDialog(
     PremiumDialog(
         title = stringResource(R.string.stremio_filter_genre),
         onDismissRequest = onDismiss,
-        heightFraction = null,
         content = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (!row.genreRequired) {
@@ -784,7 +782,6 @@ private fun CustomExtraDialog(
     PremiumDialog(
         title = extra.name,
         onDismissRequest = onDismiss,
-        heightFraction = null,
         content = {
             if (extra.options.isEmpty()) {
                 SearchInput(

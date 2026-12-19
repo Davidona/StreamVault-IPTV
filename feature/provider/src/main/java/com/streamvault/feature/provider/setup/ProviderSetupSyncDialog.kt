@@ -54,7 +54,6 @@ fun SyncProgressDialog(
             // Back cancels the running setup when it can be cancelled.
             onDismissRequest = { onCancel?.invoke() },
             widthFraction = 0.38f,
-            heightFraction = null,
             content = {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
@@ -105,7 +104,6 @@ fun SyncProgressDialog(
             // Back cancels the running setup when it can be cancelled.
             onDismissRequest = { onCancel?.invoke() },
             widthFraction = 0.32f,
-            heightFraction = null,
             content = {
                 Column(
                     modifier = Modifier.fillMaxWidth(),

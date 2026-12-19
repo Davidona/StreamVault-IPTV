@@ -124,7 +124,6 @@
     <string name="settings_external_playback_subtitle">Wybierz, która aplikacja otwiera strumienie, gdy odtwarzasz kanał lub tytuł.</string>
     <string name="settings_external_playback_mode_internal">Odtwarzacz wewnętrzny</string>
     <string name="settings_external_playback_mode_external">Odtwarzacz zewnętrzny</string>
-    <string name="settings_connect">Połącz</string>
     <string name="settings_edit">Edytuj</string>
     <string name="settings_m3u_vod_classification_refresh">Odśwież klasyfikację</string>
     <string name="settings_m3u_vod_classification_summary">Używa adresu URL M3U i reguł group-title, aby przenosić pasujące pozycje do Filmów. Odśwież po zmianie, aby uporządkować playlistę.</string>
@@ -322,7 +321,6 @@
     <string name="settings_sync_option_custom">Niestandardowa synchronizacja</string>
     <string name="settings_sync_custom_title">Niestandardowa synchronizacja dla %1$s</string>
     <string name="settings_sync_custom_subtitle">Wybierz jedną lub więcej sekcji do odświeżenia.</string>
-    <string name="settings_active">AKTYWNY</string>
     <string name="settings_catalog_count_syncing">Synchronizowanie</string>
     <string name="settings_catalog_count_queued">W kolejce</string>
     <string name="settings_catalog_count_partial">Częściowe</string>
@@ -568,7 +566,7 @@
     <string name="settings_no_providers">Nie skonfigurowano dostawców</string>
     <string name="settings_add_provider">Dodaj dostawcę</string>
     <string name="settings_single_stream">Pojedynczy strumień</string>
-    <string name="settings_provider_selector_hint">Wybierz dostawcę, aby zobaczyć szczegóły i działania.</string>
+    <string name="settings_provider_selector_hint">Wybierz dostawcę, aby zobaczyć jego szczegóły. Nie powoduje to przełączenia na niego.</string>
     <string name="settings_no_providers_subtitle">Dodaj dostawcę, aby odblokować odtwarzanie, dane programu i resztę telewizyjnych funkcji.</string>
     <string name="settings_recording_storage_title">Przechowywanie nagrań</string>
     <string name="settings_recording_storage_unknown">Pamięć niedostępna</string>
@@ -1073,13 +1071,10 @@
     <string name="settings_pin_forgot_hint">Nie pamiętasz kodu PIN? Wyczyszczenie danych aplikacji StreamVault w ustawieniach Androida go resetuje, ale usuwa też Twoich dostawców i ustawienia.</string>
     <string name="settings_msg_activate_provider_not_found">Nie można aktywować dostawcy: nie znaleziono dostawcy</string>
     <string name="settings_msg_activate_provider_failed">Nie można aktywować dostawcy: %1$s</string>
-    <string name="settings_msg_connected_to">Połączono z %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Nie można aktywować połączonego źródła: nie znaleziono profilu</string>
     <string name="settings_msg_combined_add_playlist_first">Przed aktywacją dodaj do tego połączonego źródła co najmniej jednego dostawcę</string>
     <string name="settings_msg_combined_enable_playlist_first">Przed aktywacją włącz w tym połączonym źródle co najmniej jednego dostawcę</string>
-    <string name="settings_msg_combined_activated">Połączone źródło zostało aktywowane</string>
     <string name="settings_msg_combined_activate_failed">Nie można aktywować połączonego źródła</string>
-    <string name="settings_msg_combined_created">Połączone źródło zostało utworzone</string>
     <string name="settings_msg_combined_deleted">Połączone źródło zostało usunięte</string>
     <string name="settings_msg_combined_playlist_added">Dostawca został dodany do połączonego źródła</string>
     <string name="settings_msg_combined_renamed">Zmieniono nazwę połączonego źródła</string>
@@ -1187,7 +1182,6 @@
     <string name="settings_combined_name_mix">Miks %1$s</string>
     <string name="settings_combined_name_pair">%1$s + %2$s</string>
     <string name="settings_combined_name_more">%1$s + %2$d więcej</string>
-    <string name="settings_combined_provider_active_suffix">%1$s • Aktywny</string>
     <string name="settings_audio_video_offset_ms">%1$d ms</string>
     <string name="settings_guide_default_category_favorites">Ulubione</string>
     <string name="settings_speedtest_http_error">Serwer odpowiedział kodem HTTP %1$d</string>
@@ -1257,4 +1251,11 @@
     <string name="settings_drive_progress_sync_subtitle">Kontynuuj oglądanie na innych urządzeniach zalogowanych na to konto Google.</string>
     <string name="settings_drive_progress_last_sync">Ostatnia synchronizacja: %1$s</string>
     <string name="settings_badge_beta">Beta</string>
+    <string name="settings_phone_background_playback">Kontynuuj odtwarzanie przy wyłączonym ekranie</string>
+    <string name="settings_phone_background_playback_subtitle">Odtwarzanie trwa w tle, gdy ekran się wyłączy lub przełączysz aplikację. Powiadomienie pozwala je zatrzymać.</string>
+    <string name="settings_cast_audio_conversion">Konwersja dźwięku podczas przesyłania</string>
+    <string name="settings_cast_audio_conversion_convert">Konwertuj nieobsługiwany dźwięk</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">Zachowaj dźwięk Dolby</string>
+    <string name="settings_cast_audio_conversion_off">Wyłączona</string>
+    <string name="settings_cast_audio_conversion_description">Podczas przesyłania telefon konwertuje dźwięk, którego telewizor nie potrafi odtworzyć (np. MP2, DTS lub Dolby), aby film odtwarzał się z dźwiękiem. Zużywa więcej baterii. Wybierz Zachowaj dźwięk Dolby, jeśli telewizor przekazuje Dolby do soundbaru lub amplitunera AV.</string>
 </resources>

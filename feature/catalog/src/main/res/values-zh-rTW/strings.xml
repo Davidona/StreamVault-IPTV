@@ -234,7 +234,7 @@
   <string name="library_browse_all">瀏覽全部</string>
   <string name="library_filter_empty">沒有符合此篩選條件的項目。</string>
   <string name="library_filter_title">篩選媒體庫</string>
-  <string name="library_full_browse_subtitle">目前供應商提供 %1$d 個標題</string>
+  <string name="library_full_browse_subtitle">%1$d 個可用標題</string>
   <string name="library_full_browse_title_movies">瀏覽完整電影庫</string>
   <string name="library_full_browse_title_series">瀏覽完整影集庫</string>
   <string name="library_full_browse_category_movies">全部電影</string>

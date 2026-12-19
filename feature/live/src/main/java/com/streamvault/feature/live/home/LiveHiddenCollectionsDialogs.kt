@@ -47,7 +47,6 @@ fun LiveHiddenCategoriesDialog(
         subtitle = subtitle,
         onDismissRequest = onDismiss,
         widthFraction = 0.55f,
-        heightFraction = 0.95f,
         bodyHeightFraction = 0.85f,
         content = {
             TvClickableSurface(
@@ -167,7 +166,6 @@ fun LiveHiddenChannelsDialog(
         subtitle = subtitle,
         onDismissRequest = onDismiss,
         widthFraction = 0.55f,
-        heightFraction = 0.95f,
         bodyHeightFraction = 0.85f,
         content = {
             TvClickableSurface(

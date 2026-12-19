@@ -234,7 +234,7 @@
   <string name="library_browse_all">सभी ब्राउज़ करें</string>
   <string name="library_filter_empty">इस फ़िल्टर से कोई आइटम मेल नहीं खाता।</string>
   <string name="library_filter_title">लाइब्रेरी फ़िल्टर करें</string>
-  <string name="library_full_browse_subtitle">वर्तमान प्रदाता में %1$d शीर्षक उपलब्ध</string>
+  <string name="library_full_browse_subtitle">%1$d शीर्षक उपलब्ध</string>
   <string name="library_full_browse_title_movies">पूरी फ़िल्म लाइब्रेरी ब्राउज़ करें</string>
   <string name="library_full_browse_title_series">पूरी सीरीज़ लाइब्रेरी ब्राउज़ करें</string>
   <string name="library_full_browse_category_movies">सभी फ़िल्में</string>

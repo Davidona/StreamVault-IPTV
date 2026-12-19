@@ -234,7 +234,7 @@
   <string name="library_browse_all">Procházet vše</string>
   <string name="library_filter_empty">Žádné položky neodpovídají tomuto filtru.</string>
   <string name="library_filter_title">Filtrovat knihovnu</string>
-  <string name="library_full_browse_subtitle">%1$d titulů je k dispozici u aktuálního poskytovatele</string>
+  <string name="library_full_browse_subtitle">Dostupné tituly: %1$d</string>
   <string name="library_full_browse_title_movies">Procházet celou knihovnu filmů</string>
   <string name="library_full_browse_title_series">Procházet celou knihovnu seriálů</string>
   <string name="library_full_browse_category_movies">Všechny filmy</string>

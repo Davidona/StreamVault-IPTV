@@ -20,4 +20,13 @@
     <string name="program_date_time_range">%1$s | %2$s – %3$s</string>
     <string name="player_archive_badge">封存</string>
     <string name="cast_scoped_headers_unsupported">外掛程式要求標頭無法傳送至 Cast 接收器。</string>
+    <string name="cast_audio_codec_warning">正在投放到已連線的裝置。電視可能沒有聲音：大多數 Chromecast 裝置無法播放這個音訊格式（%1$s）。</string>
+    <string name="cast_started_audio_converted">正在投放到已連線的裝置。手機正在轉換音訊，讓電視可以播放。</string>
+    <string name="cast_audio_conversion_failed">正在投放到已連線的裝置，但手機無法轉換音訊。電視可能沒有聲音。</string>
+    <string name="cast_audio_conversion_stopped">手機已停止為電視轉換音訊。請重新投放以恢復聲音。</string>
+    <string name="cast_bridge_notification_channel">投放音訊轉換</string>
+    <string name="cast_bridge_notification_title">正在投放到 %1$s</string>
+    <string name="cast_bridge_notification_title_generic">正在投放到電視</string>
+    <string name="cast_bridge_notification_text">正在轉換音訊，讓電視可以播放</string>
+    <string name="cast_bridge_notification_stop">停止投放</string>
 </resources>

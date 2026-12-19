@@ -190,6 +190,8 @@ data class PortableProviderPreferencesBackup(
     /** The user's Home start category, resolved by provider/category identity on import. */
     val homeDefaultCategory: PortableCategoryReference? = null,
     val homeDefaultVirtualCategoryId: Long? = null,
+    /** Provider-owned custom favorite group used as the Home start category. */
+    val homeDefaultVirtualGroup: PortableVirtualGroupReference? = null,
     val homeDefaultCategorySpecified: Boolean = false,
     /** Per-movie and per-series VOD track selections, stored without local catalog ids. */
     val vodTrackPreferences: List<PortableVodTrackPreferenceBackup>? = null,

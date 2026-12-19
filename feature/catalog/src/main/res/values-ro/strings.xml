@@ -234,7 +234,7 @@
   <string name="library_browse_all">Răsfoiți toate</string>
   <string name="library_filter_empty">Niciun articol nu se potrivește cu acest filtru.</string>
   <string name="library_filter_title">Biblioteca de filtre</string>
-  <string name="library_full_browse_subtitle">%1$d titluri disponibile în furnizorul actual</string>
+  <string name="library_full_browse_subtitle">%1$d titluri disponibile</string>
   <string name="library_full_browse_title_movies">Răsfoiți biblioteca completă de filme</string>
   <string name="library_full_browse_title_series">Răsfoiți biblioteca completă a seriei</string>
   <string name="library_full_browse_category_movies">Toate filmele</string>

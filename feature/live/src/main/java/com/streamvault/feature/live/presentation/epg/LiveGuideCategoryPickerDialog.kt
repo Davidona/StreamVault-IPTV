@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import com.streamvault.core.ui.components.dialogs.maxHeightFraction
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -54,6 +55,9 @@ import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.domain.model.Category
 import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.feature.live.presentation.epg.phone.LiveGuideCategoryPickerSheetPhone
+
+/** Up to this many categories fit without scrolling, so the panel wraps them. */
+private const val PICKER_ROWS_WITHOUT_SCROLL = 4
 
 data class LiveGuideCategoryPickerLabels(
     val title: String,
@@ -110,14 +114,18 @@ fun LiveGuideCategoryPickerDialog(
         Surface(
             modifier = Modifier
                 .fillMaxWidth(0.52f)
-                .fillMaxHeight(0.78f)
+                // A long list keeps its height while the search narrows it, so the panel does not jump around.
+                .then(
+                    if (categories.size > PICKER_ROWS_WITHOUT_SCROLL) Modifier.fillMaxHeight(0.78f)
+                    else Modifier.maxHeightFraction(0.78f)
+                )
                 .focusGroup(),
             colors = SurfaceDefaults.colors(containerColor = BrowseColors.Surface),
             shape = BrowseShapes.Panel
         ) {
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
+                    .fillMaxWidth()
                     .padding(spacing.lg),
                 verticalArrangement = Arrangement.spacedBy(spacing.sm)
             ) {
@@ -161,7 +169,7 @@ fun LiveGuideCategoryPickerDialog(
                 )
 
                 FocusSafeLazyColumn(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.weight(1f, fill = false).fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(spacing.xs)
                 ) {
                     itemsIndexed(

@@ -13,7 +13,7 @@ import com.streamvault.feature.playback.cast.CastPlaybackCoordinator
 import com.streamvault.feature.playback.cast.CastPlaybackEvent
 import com.streamvault.feature.playback.cast.CastStartResult
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -64,7 +64,7 @@ class AppCatalogCastPort internal constructor(
     )
 
     override val playbackEvents: Flow<CatalogCastPlaybackEvent> =
-        operations.playbackEvents.map(::mapPlaybackEvent)
+        operations.playbackEvents.mapNotNull(::mapPlaybackEvent)
 
     override suspend fun startCasting(request: CatalogCastRequest): CatalogCastStartResult {
         return when (val buildResult = operations.buildRequest(
@@ -90,7 +90,7 @@ class AppCatalogCastPort internal constructor(
             CatalogCastStartResult.Unsupported(CatalogMessage.CastUnsupported)
     }
 
-    private fun mapPlaybackEvent(event: CastPlaybackEvent): CatalogCastPlaybackEvent = when (event) {
+    private fun mapPlaybackEvent(event: CastPlaybackEvent): CatalogCastPlaybackEvent? = when (event) {
         CastPlaybackEvent.RouteSelectionCancelled ->
             CatalogCastPlaybackEvent.RouteSelectionCancelled
         is CastPlaybackEvent.MediaLoadSucceeded ->
@@ -101,5 +101,7 @@ class AppCatalogCastPort internal constructor(
             CatalogCastPlaybackEvent.Finished(false, CatalogMessage.CastSessionFailed)
         is CastPlaybackEvent.ReceiverUnavailable ->
             CatalogCastPlaybackEvent.Finished(false, CatalogMessage.CastUnavailable)
+        // Only the player converts audio; its notice is shown there.
+        is CastPlaybackEvent.AudioConversionStopped -> null
     }
 }

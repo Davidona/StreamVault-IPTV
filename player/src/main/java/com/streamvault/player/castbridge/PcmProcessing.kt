@@ -1,0 +1,115 @@
+package com.streamvault.player.castbridge
+
+/**
+ * Downmixes interleaved 16-bit PCM to stereo (mono and stereo pass through). Channel orders are
+ * the WAVE/Android ones Media3 decoders output: FL FR FC LFE BL BR (SL SR). LFE is dropped, centre
+ * and surrounds are mixed in at -3 dB, and the sum is scaled and clipped to 16 bits.
+ */
+internal class StereoDownmixer(private val inputChannels: Int) {
+    val outputChannels: Int = if (inputChannels <= 2) inputChannels.coerceAtLeast(1) else 2
+
+    /** [left][input channel] and [right][input channel] gains. */
+    private val matrix: Array<FloatArray>? = if (inputChannels <= 2) null else downmixMatrix(inputChannels)
+
+    /** Returns the downmixed samples; [frames] = samples.size / inputChannels. */
+    fun process(input: ShortArray): ShortArray {
+        val gains = matrix ?: return input
+        val frames = input.size / inputChannels
+        val out = ShortArray(frames * 2)
+        for (frame in 0 until frames) {
+            val base = frame * inputChannels
+            var left = 0f
+            var right = 0f
+            for (channel in 0 until inputChannels) {
+                val sample = input[base + channel].toFloat()
+                left += sample * gains[0][channel]
+                right += sample * gains[1][channel]
+            }
+            out[frame * 2] = clip(left)
+            out[frame * 2 + 1] = clip(right)
+        }
+        return out
+    }
+
+    private fun clip(value: Float): Short =
+        value.coerceIn(Short.MIN_VALUE.toFloat(), Short.MAX_VALUE.toFloat()).toInt().toShort()
+
+    private companion object {
+        const val SIDE = 0.7071f
+        const val SCALE = 0.6f
+
+        fun downmixMatrix(channels: Int): Array<FloatArray> {
+            val left = FloatArray(channels)
+            val right = FloatArray(channels)
+            // Index roles for each layout: L, R, centre, LFE, left surrounds, right surrounds.
+            val layout = when (channels) {
+                3 -> Layout(c = 2)
+                4 -> Layout(ls = intArrayOf(2), rs = intArrayOf(3))
+                5 -> Layout(c = 2, ls = intArrayOf(3), rs = intArrayOf(4))
+                6 -> Layout(c = 2, lfe = 3, ls = intArrayOf(4), rs = intArrayOf(5))
+                7 -> Layout(c = 2, lfe = 3, ls = intArrayOf(5), rs = intArrayOf(6), back = 4)
+                8 -> Layout(c = 2, lfe = 3, ls = intArrayOf(4, 6), rs = intArrayOf(5, 7))
+                else -> null
+            }
+            if (layout == null) {
+                // Unknown layout: even channels to the left, odd to the right.
+                val perSide = (channels + 1) / 2
+                for (channel in 0 until channels) {
+                    if (channel % 2 == 0) left[channel] = SCALE * 2f / perSide else right[channel] = SCALE * 2f / perSide
+                }
+                return arrayOf(left, right)
+            }
+            left[0] = SCALE
+            right[1] = SCALE
+            layout.c?.let { left[it] = SIDE * SCALE; right[it] = SIDE * SCALE }
+            layout.back?.let { left[it] = 0.5f * SCALE; right[it] = 0.5f * SCALE }
+            val surroundGain = SIDE * SCALE / layout.ls.size.coerceAtLeast(1)
+            layout.ls.forEach { left[it] = surroundGain }
+            layout.rs.forEach { right[it] = surroundGain }
+            return arrayOf(left, right)
+        }
+    }
+
+    private class Layout(
+        val c: Int? = null,
+        @Suppress("unused") val lfe: Int? = null,
+        val ls: IntArray = IntArray(0),
+        val rs: IntArray = IntArray(0),
+        val back: Int? = null
+    )
+}
+
+/**
+ * Gives PCM frames continuous timestamps: each buffer follows the previous one by its frame
+ * count, unless the decoder's timestamp jumps by more than [toleranceUs] (a seek or a gap in the
+ * source), in which case the timeline re-anchors there.
+ */
+internal class PcmTimeline(private val toleranceUs: Long = 200_000L) {
+    private var anchorUs = Long.MIN_VALUE
+    private var framesSinceAnchor = 0L
+    private var sampleRate = 0
+
+    /** Returns the timestamp of a buffer of [frames] frames that the decoder stamped [timestampUs]. */
+    fun place(timestampUs: Long, frames: Int, rate: Int): Long {
+        if (rate != sampleRate || anchorUs == Long.MIN_VALUE) {
+            anchor(timestampUs, rate)
+        } else {
+            val expected = anchorUs + framesSinceAnchor * 1_000_000L / sampleRate
+            if (kotlin.math.abs(timestampUs - expected) > toleranceUs) anchor(timestampUs, rate)
+        }
+        val placed = anchorUs + framesSinceAnchor * 1_000_000L / sampleRate
+        framesSinceAnchor += frames
+        return placed
+    }
+
+    fun reset() {
+        anchorUs = Long.MIN_VALUE
+        framesSinceAnchor = 0L
+    }
+
+    private fun anchor(timestampUs: Long, rate: Int) {
+        anchorUs = timestampUs
+        framesSinceAnchor = 0L
+        sampleRate = rate
+    }
+}

@@ -20,4 +20,13 @@
     <string name="program_date_time_range">%1$s | %2$s – %3$s</string>
     <string name="player_archive_badge">آرشیو</string>
     <string name="cast_scoped_headers_unsupported">سرآیندهای درخواست افزونه را نمی‌توان به گیرنده Cast فرستاد.</string>
+    <string name="cast_audio_codec_warning">در حال ارسال به دستگاه متصل. ممکن است تلویزیون آن را بدون صدا پخش کند: بیشتر دستگاه‌های Chromecast این قالب صوتی (%1$s) را پخش نمی‌کنند.</string>
+    <string name="cast_started_audio_converted">در حال ارسال به دستگاه متصل. گوشی شما صدا را تبدیل می‌کند تا تلویزیون بتواند آن را پخش کند.</string>
+    <string name="cast_audio_conversion_failed">در حال ارسال به دستگاه متصل، اما گوشی شما نتوانست صدا را تبدیل کند. ممکن است تلویزیون آن را بدون صدا پخش کند.</string>
+    <string name="cast_audio_conversion_stopped">گوشی شما تبدیل صدا برای تلویزیون را متوقف کرد. برای بازگرداندن صدا دوباره ارسال کنید.</string>
+    <string name="cast_bridge_notification_channel">تبدیل صدای ارسال</string>
+    <string name="cast_bridge_notification_title">در حال ارسال به %1$s</string>
+    <string name="cast_bridge_notification_title_generic">در حال ارسال به تلویزیون</string>
+    <string name="cast_bridge_notification_text">در حال تبدیل صدا تا تلویزیون بتواند آن را پخش کند</string>
+    <string name="cast_bridge_notification_stop">توقف ارسال</string>
 </resources>

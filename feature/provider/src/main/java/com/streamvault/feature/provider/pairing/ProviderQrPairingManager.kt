@@ -1,6 +1,7 @@
 package com.streamvault.feature.provider.pairing
 
 import android.content.Context
+import com.streamvault.core.ui.companion.LanAddressResolver
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Color

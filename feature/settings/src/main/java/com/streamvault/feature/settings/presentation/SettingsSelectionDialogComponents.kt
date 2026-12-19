@@ -64,7 +64,6 @@ internal fun SettingsSingleChoiceDialog(
         subtitle = subtitle,
         onDismissRequest = onDismiss,
         widthFraction = widthFraction,
-        heightFraction = null,
         bodyHeightFraction = bodyHeightFraction,
         content = {
             CompositionLocalProvider(LocalFocusSelectedChoice provides true) {
@@ -184,12 +183,14 @@ internal fun SettingsChoiceOption(
 @Composable
 fun PremiumSelectionDialog(
     title: String,
+    subtitle: String? = null,
     onDismiss: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     SettingsSingleChoiceDialog(
         title = title,
         onDismiss = onDismiss,
+        subtitle = subtitle,
         widthFraction = 0.62f,
         bodyHeightFraction = 0.66f,
         content = content,

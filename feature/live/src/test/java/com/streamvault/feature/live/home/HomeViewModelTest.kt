@@ -106,6 +106,7 @@ class HomeViewModelTest {
         whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(null))
         whenever(combinedM3uRepository.getActiveLiveSource()).thenReturn(flowOf(null))
         whenever(combinedM3uRepository.getActiveLiveSourceOptions()).thenReturn(flowOf(emptyList()))
+        whenever(combinedM3uRepository.getProfiles()).thenReturn(flowOf(emptyList()))
         reverseHandoffOrigin = MutableStateFlow(null)
         whenever(livePreviewHandoffManager.reverseHandoffOrigin).thenReturn(reverseHandoffOrigin)
         whenever(multiViewStatusPort.status).thenReturn(flowOf(LiveMultiViewStatus()))
@@ -222,7 +223,25 @@ class HomeViewModelTest {
         viewModel.switchProvider(1L)
         runCurrent()
         verify(providerRepository).setActiveProvider(1L)
-        verify(combinedM3uRepository).setActiveLiveSource(ActiveLiveSource.ProviderSource(1L))
+        // setActiveProvider moves the live source itself, so the two cannot end up apart.
+        verify(combinedM3uRepository, never()).setActiveLiveSource(any())
+    }
+
+    @Test
+    fun `switching to a provider without content says so`() = runTest {
+        whenever(providerRepository.setActiveProvider(1L)).thenReturn(Result.error("no catalog"))
+        viewModel.switchProvider(1L)
+        runCurrent()
+        assertThat(viewModel.uiState.value.userMessage).isEqualTo("test-message")
+        verify(combinedM3uRepository, never()).setActiveLiveSource(any())
+    }
+
+    @Test
+    fun `source name shows only when there is more than one source`() {
+        val option = com.streamvault.domain.model.ActiveLiveSourceOption(ActiveLiveSource.ProviderSource(1L), title = "A")
+        val state = com.streamvault.feature.live.presentation.home.HomeUiState(activeLiveSourceTitle = "Mix")
+        assertThat(state.copy(liveSourceOptions = listOf(option)).visibleLiveSourceName).isNull()
+        assertThat(state.copy(liveSourceOptions = listOf(option, option)).visibleLiveSourceName).isEqualTo("Mix")
     }
 
     @Test
@@ -746,6 +765,8 @@ class HomeViewModelTest {
         )))
         whenever(preferencesRepository.getCombinedLiveCategoryOrder(profile.identityKey)).thenReturn(flowOf(saved))
         whenever(favoriteRepository.getFavorites(listOf(7L), ContentType.LIVE)).thenReturn(flowOf(emptyList()))
+        val profiles = MutableStateFlow(listOf(profile))
+        whenever(combinedM3uRepository.getProfiles()).thenReturn(profiles)
         viewModel = createViewModel()
 
         advanceUntilIdle()
@@ -754,6 +775,17 @@ class HomeViewModelTest {
         assertThat(viewModel.uiState.value.pinnedCategoryIds).containsExactly(sports.id)
         assertThat(viewModel.uiState.value.categories.map { it.id }.filter { it == news.id || it == sports.id })
             .containsExactly(sports.id, news.id).inOrder()
+
+        // Renaming the source or adding a provider to it in Settings reaches Live TV without a restart.
+        assertThat(viewModel.uiState.value.activeLiveSourceTitle).isEqualTo("Family")
+        profiles.value = listOf(profile.copy(
+            name = "Everyone",
+            members = profile.members + profile.members.single().copy(providerId = 8L, priority = 1)
+        ))
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.activeLiveSourceTitle).isEqualTo("Everyone")
+        assertThat(viewModel.uiState.value.currentCombinedProfileMembers.map { it.providerId }).containsExactly(7L, 8L).inOrder()
+        verify(combinedM3uRepository, org.mockito.kotlin.times(2)).getCombinedCategories(profile.id)
     }
 
     @Test fun `provider reorder loads the entire category not the first browse page`() = runTest {

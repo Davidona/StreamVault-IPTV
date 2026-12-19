@@ -234,7 +234,7 @@
   <string name="library_browse_all">浏览全部</string>
   <string name="library_filter_empty">没有符合此筛选条件的项目。</string>
   <string name="library_filter_title">筛选媒体库</string>
-  <string name="library_full_browse_subtitle">当前提供商中有 %1$d 个可用条目</string>
+  <string name="library_full_browse_subtitle">%1$d 个可用条目</string>
   <string name="library_full_browse_title_movies">浏览完整电影库</string>
   <string name="library_full_browse_title_series">浏览完整剧集库</string>
   <string name="library_full_browse_category_movies">全部电影</string>

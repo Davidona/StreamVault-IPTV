@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
@@ -69,13 +68,13 @@ import com.streamvault.core.ui.interaction.TvSecondaryButton
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.VirtualCategoryIds
 import com.streamvault.domain.playback.archivePlaybackCapability
+import com.streamvault.feature.live.presentation.components.LiveChannelProviderName
 import com.streamvault.feature.live.R
 import com.streamvault.feature.live.presentation.components.liveChannelProgressFraction
 import java.util.Date
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 
-private val BadgeMaxWidth = 96.dp
 private val ProgressBarHeight = 4.dp
 
 /**
@@ -387,14 +386,6 @@ private fun LivePhoneChannelRowBody(
                             contentColor = BrowseColors.TextPrimary
                         )
                     }
-                    sourceBadgeLabel?.takeIf { it.isNotBlank() }?.let {
-                        LivePhoneBadge(
-                            label = it,
-                            containerColor = BrowseColors.SurfaceEmphasis,
-                            contentColor = BrowseColors.TextPrimary,
-                            modifier = Modifier.widthIn(max = BadgeMaxWidth)
-                        )
-                    }
                 }
             }
             when {
@@ -436,6 +427,7 @@ private fun LivePhoneChannelRowBody(
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f)
                         )
+                        LiveChannelProviderName(sourceBadgeLabel)
                     }
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(spacing.xs),
@@ -459,13 +451,17 @@ private fun LivePhoneChannelRowBody(
                     }
                 }
 
-                else -> Text(
-                    text = stringResource(R.string.label_no_schedule),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = BrowseColors.TextSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                else -> Row(horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
+                    Text(
+                        text = stringResource(R.string.label_no_schedule),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = BrowseColors.TextSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    LiveChannelProviderName(sourceBadgeLabel)
+                }
             }
         }
         if (channel.isFavorite && !locked) {

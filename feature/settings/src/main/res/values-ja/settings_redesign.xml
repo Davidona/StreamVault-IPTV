@@ -98,21 +98,15 @@
     <string name="settings_epg_assignment_priority">%1$s・優先 %2$d</string>
     <string name="settings_epg_remove_assignment">削除</string>
     <string name="settings_epg_no_shift">シフトなし</string>
-    <plurals name="settings_combined_playlist_count">
-        <item quantity="other">%1$d/%2$d プロバイダー</item>
-    </plurals>
-    <string name="settings_combined_empty_status">空の</string>
     <string name="settings_restore_sync_title">復元は同期を待機しています</string>
     <string name="settings_restore_sync_description">今すぐ同期するプロバイダーを選択してください。デフォルトでは何も選択されていません。 「後で」を選択すると、保留中の復元データが保持されます。</string>
     <string name="settings_select_all">すべて選択</string>
     <string name="settings_restore_sync_selected">同期が選択されました</string>
     <string name="settings_restore_later">後で</string>
     <string name="settings_combined_create">結合ソースの作成</string>
-    <string name="settings_combined_use_live">生放送での使用</string>
     <string name="settings_combined_rename">名前の変更</string>
     <string name="settings_combined_add_playlist">プロバイダーを追加</string>
     <string name="settings_combined_delete">削除</string>
-    <string name="settings_combined_enabled_count">%2$d 件中 %1$d 件のプロバイダーが有効</string>
     <string name="settings_combined_empty">この結合ソースにはプロバイダーがありません。使用する前に少なくとも 1 つのプロバイダーを追加してください。</string>
     <string name="settings_combined_all_disabled">この結合ソース内のすべてのプロバイダーが無効です。ライブ TV で使用するには、少なくとも 1 つを有効にしてください。</string>
     <string name="settings_combined_move_up">上に移動</string>
@@ -123,20 +117,16 @@
     <string name="settings_combined_name_hint">結合ソース名</string>
     <string name="settings_combined_save">保存</string>
     <string name="settings_combined_create_title">結合ソースの作成</string>
-    <string name="settings_combined_create_description">ライブ TV とガイドで一緒に閲覧するプロバイダーを選択してください。M3U、Xtream、Stalker のプロバイダーを混在させることができます。</string>
+    <string name="settings_combined_create_description">1 つのソースとして使用するプロバイダーを 2 つ以上選択してください。M3U、Xtream、Stalker を混在させることができます。</string>
     <string name="settings_combined_no_playlists">結合できるプロバイダーがまだありません。まず M3U、Xtream、または Stalker のプロバイダーを追加してください。</string>
     <string name="settings_combined_add_title">プロバイダーを%1$sに追加</string>
     <string name="settings_combined_add_description">この結合ソースに追加する別のプロバイダーを選択してください。</string>
     <string name="settings_combined_all_added">すべてのプロバイダーがすでにこの結合ソースに含まれています。</string>
     <string name="settings_combined_add">追加</string>
     <string name="settings_combined_section_title">結合ソース</string>
-    <string name="settings_combined_section_description">選択したプロバイダーを 1 つのライブ TV およびガイドソースとして閲覧します。</string>
+    <string name="settings_combined_section_description">複数のプロバイダーを 1 つのソースとして視聴します。</string>
     <string name="settings_combined_none">結合されたソースはまだありません。</string>
     <string name="settings_combined_playlist_fallback">プロバイダー %1$d</string>
-    <string name="settings_combined_member_enabled">結合ソースで有効</string>
-    <string name="settings_combined_member_disabled">結合ソースでは無効です</string>
-    <string name="settings_combined_member_included">この結合ソースに含まれる</string>
-    <string name="settings_combined_member_include_action">このプロバイダーを含める場合に選択します</string>
     <string name="settings_combined_options">オプション</string>
     <string name="settings_combined_options_title">%1$sのオプション</string>
     <string name="settings_combined_options_description">この結合ソースに含める内容と、プロバイダーの表示方法を選択します。</string>
@@ -167,4 +157,12 @@
     <string name="settings_epg_provider_timezone_note">オフセットのない番組表の時刻に適用されます。保存すると、このプロバイダーの番組表が更新されます。</string>
     <string name="settings_epg_provider_timezone_hint">IANAタイムゾーン（例: Europe/Paris）。空欄はUTCです</string>
     <string name="settings_epg_provider_timezone_invalid">不明なタイムゾーンです。Europe/ParisのようなIANA名を使用してください。</string>
+    <string name="settings_combined_use">このソースを使用</string>
+    <string name="settings_combined_create_use">作成して使用</string>
+    <string name="settings_provider_in_combined">結合ソースで使用中</string>
+    <string name="settings_provider_use">このプロバイダーを使用</string>
+    <string name="settings_provider_use_only">このプロバイダーのみを使用</string>
+    <string name="settings_msg_now_using">%1$s を使用中です</string>
+    <string name="settings_combined_delete_title">%1$s を削除しますか？</string>
+    <string name="settings_combined_delete_message">含まれるプロバイダーはアプリに残ります。使用中の場合、アプリは単一のプロバイダーに戻ります。</string>
 </resources>

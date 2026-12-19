@@ -11,6 +11,7 @@ import com.streamvault.data.manager.PendingBackupRestoreCoordinator
 import com.streamvault.data.sync.ProviderSyncLifecycle
 import com.streamvault.domain.manager.ProgramReminderManager
 import com.streamvault.domain.repository.DownloadManager
+import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.player.timeshift.TimeshiftDiskManager
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.concurrent.atomic.AtomicBoolean
@@ -64,6 +65,7 @@ internal class AppStartupCoordinator internal constructor(
         programReminderManager: Provider<ProgramReminderManager>,
         providerSyncLifecycle: Provider<ProviderSyncLifecycle>,
         pendingBackupRestoreCoordinator: Provider<PendingBackupRestoreCoordinator>,
+        providerRepository: Provider<ProviderRepository>,
         watchNextManager: Provider<WatchNextManager>,
         launcherRecommendationsManager: Provider<LauncherRecommendationsManager>,
         tvInputChannelSyncManager: Provider<com.streamvault.app.tvinput.TvInputChannelSyncManager>
@@ -85,6 +87,9 @@ internal class AppStartupCoordinator internal constructor(
             providerTask("stalker-index-work-reconciliation", providerSyncLifecycle) {
                 it.reconcileStalkerIndexWorkAtStartup()
             },
+            // Older versions could leave Live TV on one provider and Movies, Series and Settings on another.
+            providerTask("active-source-reconciliation", providerRepository) { it.reconcileActiveSelection() },
+            providerTask("automatic-provider-names", providerRepository) { it.replaceOutdatedAutomaticNames() },
             providerTask("pending-backup-restoration", pendingBackupRestoreCoordinator) {
                 it.applyAllAvailable()
             }

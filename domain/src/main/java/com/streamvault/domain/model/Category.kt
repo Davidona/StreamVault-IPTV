@@ -24,11 +24,18 @@ data class Category(
      * here and [providerLabel] under it. Null means show [name].
      */
     val displayName: String? = null,
-    /** Provider a category comes from, shown under its name in a combined source. Null shows no line. */
+    /** Provider or providers ("A + B" when merged) a category comes from, shown under its name in a combined source. */
     val providerLabel: String? = null
 ) {
     /** Count to use when summing categories into a total of distinct channels. */
     val countForTotals: Int get() = primaryCount ?: count
+
+    /**
+     * One-line label where there is no second line for [providerLabel], such as a shelf heading: "Action · Provider".
+     * The category comes first, because a long line loses its end.
+     */
+    val oneLineLabel: String
+        get() = if (displayName == null || providerLabel.isNullOrBlank()) displayName ?: name else "$displayName · $providerLabel"
 
     init {
         require(count >= 0) { "count must be non-negative" }

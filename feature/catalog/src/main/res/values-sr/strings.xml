@@ -234,7 +234,7 @@
   <string name="library_browse_all">Прегледај све</string>
   <string name="library_filter_empty">Ниједна ставка не одговара овом филтеру.</string>
   <string name="library_filter_title">Филтрирај библиотеку</string>
-  <string name="library_full_browse_subtitle">%1$d наслова доступно код тренутног провајдера</string>
+  <string name="library_full_browse_subtitle">Доступно наслова: %1$d</string>
   <string name="library_full_browse_title_movies">Прегледај целу библиотеку филмова</string>
   <string name="library_full_browse_title_series">Прегледај целу библиотеку серија</string>
   <string name="library_full_browse_category_movies">Сви филмови</string>

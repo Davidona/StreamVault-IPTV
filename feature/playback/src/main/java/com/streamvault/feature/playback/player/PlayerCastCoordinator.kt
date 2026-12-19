@@ -2,6 +2,7 @@ package com.streamvault.feature.playback.player
 
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.feature.playback.api.CastMediaRequest
+import com.streamvault.feature.playback.cast.CastAudioBridgeSource
 import com.streamvault.feature.playback.cast.CastConnectionState
 import com.streamvault.feature.playback.cast.CastLoadJobHolder
 import com.streamvault.feature.playback.cast.CastManager
@@ -25,8 +26,8 @@ class PlayerCastCoordinator @Inject constructor(
     val connectionState: StateFlow<CastConnectionState> = castManager.connectionState
     val playbackEvents: Flow<CastPlaybackEvent> = playbackCoordinator.playbackEvents
 
-    internal suspend fun startCasting(request: CastMediaRequest): CastStartResult =
-        playbackCoordinator.startCasting(request)
+    internal suspend fun startCasting(request: CastMediaRequest, bridge: CastAudioBridgeSource? = null): CastStartResult =
+        playbackCoordinator.startCasting(request, bridge)
 
     private val loadJobs = CastLoadJobHolder()
 

@@ -22,6 +22,7 @@ import com.streamvault.domain.model.AppTopLevelDestination
 import com.streamvault.domain.model.AppTimeFormat
 import com.streamvault.domain.model.AppTheme
 import com.streamvault.domain.model.AudioOutputPreference
+import com.streamvault.domain.model.CastAudioConversionPreference
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.CategorySortMode
 import com.streamvault.domain.model.ChannelNumberingMode
@@ -108,6 +109,7 @@ data class SettingsUiState(
     val playerVideoDecoderMode: DecoderMode = DecoderMode.AUTO,
     val playerPlaybackBufferMode: PlaybackBufferMode = PlaybackBufferMode.AUTO,
     val playerAudioOutputPreference: AudioOutputPreference = AudioOutputPreference.AUTO,
+    val castAudioConversionPreference: CastAudioConversionPreference = CastAudioConversionPreference.CONVERT_UNSUPPORTED,
     val playerCompatibilityMemoryEnabled: Boolean = true,
     val playerSurfaceMode: PlayerSurfaceMode = PlayerSurfaceMode.AUTO,
     val playerVodHttpProtocolMode: VodHttpProtocolMode = VodHttpProtocolMode.COMPATIBILITY_HTTP1,
@@ -178,6 +180,7 @@ data class SettingsUiState(
     val wifiOnlyRecording: Boolean = false,
     val pauseDownloadsDuringPlayback: Boolean = false,
     val phoneRotateOnPlaybackStart: Boolean = false,
+    val continuePlaybackInBackground: Boolean = false,
     val phonePlayerLevelGestures: Boolean = true,
     val phoneDoubleTapSeekSeconds: Int = com.streamvault.domain.settings.PHONE_DOUBLE_TAP_SEEK_SECONDS_DEFAULT,
     val recordingPaddingBeforeMinutes: Int = 0,

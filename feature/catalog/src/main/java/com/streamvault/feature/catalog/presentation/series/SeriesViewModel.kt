@@ -1329,7 +1329,7 @@ class SeriesViewModel @Inject constructor(
             } else {
                 dismissCategoryOptions()
             }
-            _uiState.update { it.copy(userMessage = appContext.getString(R.string.vod_msg_category_hidden, category.name)) }
+            _uiState.update { it.copy(userMessage = appContext.getString(R.string.vod_msg_category_hidden, category.oneLineLabel)) }
         }
     }
 
@@ -1349,7 +1349,7 @@ class SeriesViewModel @Inject constructor(
                 it.copy(
                     userMessage = appContext.getString(
                         if (shouldPin) R.string.vod_msg_category_pinned else R.string.vod_msg_category_unpinned,
-                        category.name
+                        category.oneLineLabel
                     )
                 )
             }

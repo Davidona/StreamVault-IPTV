@@ -1,6 +1,7 @@
 package com.streamvault.feature.playback.cast
 
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.feature.playback.api.CastHlsSegmentFormat
 import com.streamvault.feature.playback.api.CastMediaRequest
 import com.streamvault.feature.playback.api.CastRewriteRequiredReason
 import kotlinx.coroutines.CompletableDeferred
@@ -96,6 +97,39 @@ class CastSupportTest {
         assertThat(resolveCastRequest(needsRewrite, needsRewrite.url)).isNull()
         assertThat(resolveCastRequest(needsRewrite, "https://proxy.test/a.m3u8")?.url)
             .isEqualTo("https://proxy.test/a.m3u8")
+    }
+
+    @Test
+    fun `MPEG-TS rewritten to HLS declares TS segments`() {
+        val resolved = resolveCastRequest(tsRequest("https://example.test/live/1.ts"), "https://proxy.test/hls/1.m3u8")
+        assertThat(resolved?.hlsSegmentFormat).isEqualTo(CastHlsSegmentFormat.TS)
+    }
+
+    @Test
+    fun `live HLS defaults to TS segments, VOD HLS keeps the receiver default`() {
+        val live = CastMediaRequest(
+            url = "https://example.test/live.m3u8",
+            title = "t",
+            mimeType = CastMediaRequestFactory.MIME_HLS,
+            isLive = true
+        )
+        assertThat(resolveCastRequest(live, live.url)?.hlsSegmentFormat).isEqualTo(CastHlsSegmentFormat.TS)
+        val vod = live.copy(isLive = false)
+        assertThat(resolveCastRequest(vod, vod.url)?.hlsSegmentFormat).isNull()
+    }
+
+    @Test
+    fun `segment format seen on the phone wins and is dropped for non-HLS media`() {
+        val live = CastMediaRequest(
+            url = "https://example.test/live.m3u8",
+            title = "t",
+            mimeType = CastMediaRequestFactory.MIME_HLS,
+            isLive = true,
+            hlsSegmentFormat = CastHlsSegmentFormat.FMP4
+        )
+        assertThat(resolveCastRequest(live, live.url)?.hlsSegmentFormat).isEqualTo(CastHlsSegmentFormat.FMP4)
+        val mp4 = live.copy(url = "https://example.test/movie.mp4", mimeType = CastMediaRequestFactory.MIME_VIDEO)
+        assertThat(resolveCastRequest(mp4, mp4.url)?.hlsSegmentFormat).isNull()
     }
 
     private fun tsRequest(url: String) = CastMediaRequest(

@@ -436,7 +436,6 @@
         <item quantity="few">%d canale</item>
         <item quantity="other">%d de canale</item>
     </plurals>
-    <string name="live_phone_all_categories">Toate categoriile</string>
     <string name="live_phone_pinned">Fixat</string>
     <string name="live_phone_sources_title">Sursa</string>
     <string name="live_phone_multi_view">Multivizualizare</string>
@@ -446,4 +445,5 @@
     <string name="epg_phone_schedule_for_channel">Program pentru %1$s</string>
     <string name="live_order_editor_hint_phone">Atingeți un rând, apoi mutați-l cu săgețile. Salvați ordinea când ați terminat.</string>
     <string name="live_source_single_stream">Flux unic</string>
+    <string name="live_source_no_content_yet">Acest furnizor nu are încă conținut. Sincronizarea continuă în fundal.</string>
 </resources>

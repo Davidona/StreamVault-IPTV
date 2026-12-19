@@ -438,7 +438,6 @@
         <item quantity="many">%d kanála</item>
         <item quantity="other">%d kanálov</item>
     </plurals>
-    <string name="live_phone_all_categories">Všetky kategórie</string>
     <string name="live_phone_pinned">Pripnuté</string>
     <string name="live_phone_sources_title">Zdroj</string>
     <string name="live_phone_multi_view">Multiview</string>
@@ -448,4 +447,5 @@
     <string name="epg_phone_schedule_for_channel">Program pre %1$s</string>
     <string name="live_order_editor_hint_phone">Ťuknite na riadok a potom ho presuňte šípkami. Po dokončení uložte poradie.</string>
     <string name="live_source_single_stream">Jednotlivý stream</string>
+    <string name="live_source_no_content_yet">Tento poskytovateľ zatiaľ nemá žiadny obsah. Synchronizácia pokračuje na pozadí.</string>
 </resources>

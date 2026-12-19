@@ -12,6 +12,7 @@ import com.streamvault.domain.settings.SettingsPreferences
 import com.streamvault.domain.model.AppTimeFormat
 import com.streamvault.domain.model.AppTheme
 import com.streamvault.domain.model.AudioOutputPreference
+import com.streamvault.domain.model.CastAudioConversionPreference
 import com.streamvault.domain.model.ChannelNumberingMode
 import com.streamvault.domain.model.DecoderMode
 import com.streamvault.domain.model.ExternalPlaybackMode
@@ -63,6 +64,7 @@ fun observeSettingsPreferenceSnapshot(
             playerVideoDecoderMode = DecoderMode.AUTO,
             playerPlaybackBufferMode = PlaybackBufferMode.AUTO,
             playerAudioOutputPreference = AudioOutputPreference.AUTO,
+            castAudioConversionPreference = CastAudioConversionPreference.CONVERT_UNSUPPORTED,
             playerCompatibilityMemoryEnabled = true,
             playerSurfaceMode = com.streamvault.domain.model.PlayerSurfaceMode.AUTO,
             playerVodHttpProtocolMode = VodHttpProtocolMode.COMPATIBILITY_HTTP1,
@@ -175,6 +177,8 @@ fun observeSettingsPreferenceSnapshot(
         snapshot.copy(playerPlaybackBufferMode = bufferMode)
     }.combine(preferencesRepository.playerAudioOutputPreference) { snapshot, audioOutputPreference ->
         snapshot.copy(playerAudioOutputPreference = audioOutputPreference)
+    }.combine(preferencesRepository.castAudioConversionPreference) { snapshot, castAudioConversionPreference ->
+        snapshot.copy(castAudioConversionPreference = castAudioConversionPreference)
     }.combine(preferencesRepository.playerCompatibilityMemoryEnabled) { snapshot, enabled ->
         snapshot.copy(playerCompatibilityMemoryEnabled = enabled)
     }.combine(preferencesRepository.playerSurfaceMode) { snapshot, surfaceMode ->

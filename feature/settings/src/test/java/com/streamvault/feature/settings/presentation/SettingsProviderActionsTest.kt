@@ -255,7 +255,7 @@ class SettingsProviderActionsTest {
         verify(combinedM3uRepository).createProfile("Mix", listOf(1L, 2L), options)
         assertThat(successCalled).isTrue()
         assertThat(uiState.value.userMessage)
-            .isEqualTo("res:${com.streamvault.feature.settings.R.string.settings_msg_combined_created}")
+            .isEqualTo("res:${com.streamvault.feature.settings.R.string.settings_msg_now_using}")
     }
 
     @Test

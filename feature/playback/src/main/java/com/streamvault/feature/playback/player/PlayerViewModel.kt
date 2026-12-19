@@ -234,6 +234,17 @@ class PlayerViewModel @Inject constructor(
 
     internal val _playerNotice = MutableStateFlow<PlayerNoticeState?>(null)
     val playerNotice: StateFlow<PlayerNoticeState?> = _playerNotice.asStateFlow()
+    /** Audio format of the item being cast that the TV probably cannot decode; shown once the cast starts. */
+    internal var castUnsupportedAudioFormat: String? = null
+    /** Whether the phone converts the audio of the media the receiver just loaded. */
+    internal var castAudioConversion: com.streamvault.feature.playback.cast.CastAudioConversion =
+        com.streamvault.feature.playback.cast.CastAudioConversion.NONE
+    /** The last cast in this session had its audio converted; a zap made while casting converts too. */
+    internal var lastCastConvertedAudio: Boolean = false
+    /** The phone's own playback was stopped so the audio bridge is the only connection to the provider. */
+    internal var castReleasedLocalPlayback: Boolean = false
+    /** The cast ended while the app was in the background and the phone's player has nothing loaded. */
+    internal var restartAfterCastOnForeground: Boolean = false
     private val _stremioSubtitlePickerState = MutableStateFlow(StremioSubtitlePickerState())
     val stremioSubtitlePickerState: StateFlow<StremioSubtitlePickerState> =
         _stremioSubtitlePickerState.asStateFlow()
@@ -555,6 +566,11 @@ class PlayerViewModel @Inject constructor(
     // Phone player settings. Only the phone gesture layer and frame read them; a television never does.
     internal val phoneRotateOnPlaybackStart = MutableStateFlow(false)
     internal val phonePlayerLevelGestures = MutableStateFlow(true)
+    /** Setting: keep audio playing when the screen turns off or the app is left. */
+    internal var continuePlaybackInBackground: Boolean = false
+    /** True while playback deliberately continues in the background; drives the keep-alive service. */
+    internal val backgroundPlaybackActive = MutableStateFlow(false)
+    internal var backgroundPlaybackWatchJob: kotlinx.coroutines.Job? = null
     internal val phoneDoubleTapSeekMs = MutableStateFlow(SEEK_STEP_MS)
     internal var autoPlayNextEpisodeEnabled: Boolean = true
     internal var isAppInForeground: Boolean = true
@@ -902,6 +918,9 @@ class PlayerViewModel @Inject constructor(
         }
         viewModelScope.launch {
             playerPreferencesCoordinator.phoneRotateOnPlaybackStart.collect { phoneRotateOnPlaybackStart.value = it }
+        }
+        viewModelScope.launch {
+            playerPreferencesCoordinator.continuePlaybackInBackground.collect { continuePlaybackInBackground = it }
         }
         viewModelScope.launch {
             playerPreferencesCoordinator.phonePlayerLevelGestures.collect { phonePlayerLevelGestures.value = it }
@@ -1782,7 +1801,7 @@ class PlayerViewModel @Inject constructor(
         refreshLiveTranslationAvailability()
         startTokenRenewalMonitoring(success.streamInfo.expirationTime)
         if (success.enginePrepared) {
-            if (!isAppInForeground) {
+            if (!isAppInForeground && !backgroundPlaybackActive.value) {
                 // Engine.prepare auto-plays; the app was backgrounded while this was resolving.
                 playerEngine.pause()
                 shouldResumeAfterForeground = true

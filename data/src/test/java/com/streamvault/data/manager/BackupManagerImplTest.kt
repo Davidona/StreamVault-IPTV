@@ -3870,6 +3870,259 @@ class BackupManagerImplTest {
     }
 
     @Test
+    fun `portable home default favorite group exports by identity and remaps its local id on import`() = runBlocking {
+        val context: Context = mock()
+        val contentResolver: ContentResolver = mock()
+        val providerDao: ProviderDao = mock()
+        val virtualGroupDao: VirtualGroupDao = mock()
+        val categoryRepository: CategoryRepository = mock()
+        val preferencesRepository: PreferencesRepository = mock()
+        val sourceProvider = Provider(
+            id = 2L,
+            name = "Source",
+            type = ProviderType.XTREAM_CODES,
+            serverUrl = "https://example.com",
+            username = "user"
+        )
+        // The first custom group gets Room id 1, so Live TV shows it as category -1:
+        // the id from the "Home default category id -1" export failure.
+        val sourceGroup = VirtualGroupEntity(
+            id = 1L,
+            providerId = sourceProvider.id,
+            name = "My Home Group",
+            contentType = ContentType.LIVE,
+            identityKey = "portable-home-group"
+        )
+        stubGuidePreferenceExport(preferencesRepository, 0L)
+        whenever(virtualGroupDao.getById(sourceGroup.id)).thenReturn(sourceGroup)
+        whenever(categoryRepository.getCategories(sourceProvider.id)).thenReturn(flowOf(emptyList()))
+
+        val exporter = backupManagerForValidation(
+            context = context,
+            preferencesRepository = preferencesRepository,
+            categoryRepository = categoryRepository,
+            virtualGroupDao = virtualGroupDao
+        )
+        whenever(preferencesRepository.defaultCategoryId).thenReturn(flowOf(-sourceGroup.id))
+        val portable = exporter.buildPortableProviderPreferences(listOf(sourceProvider))
+
+        assertThat(portable.unresolvedReferences).isEmpty()
+        assertThat(portable.homeDefaultCategorySpecified).isTrue()
+        assertThat(portable.homeDefaultCategory).isNull()
+        assertThat(portable.homeDefaultVirtualGroup).isEqualTo(
+            com.streamvault.domain.manager.PortableVirtualGroupReference(
+                BackupProviderReference(
+                    sourceProvider.serverUrl,
+                    sourceProvider.username,
+                    providerType = sourceProvider.type
+                ),
+                sourceGroup.name,
+                ContentType.LIVE,
+                "portable-home-group"
+            )
+        )
+
+        val targetProvider = sourceProvider.copy(id = 9L, name = "Target")
+        val targetGroup = sourceGroup.copy(id = 88L, providerId = targetProvider.id)
+        whenever(context.contentResolver).thenReturn(contentResolver)
+        whenever(providerDao.getAllSync()).thenReturn(listOf(targetProvider.toEntity()))
+        whenever(virtualGroupDao.getByType(targetProvider.id, ContentType.LIVE.name))
+            .thenReturn(flowOf(listOf(targetGroup)))
+        whenever(categoryRepository.getCategories(targetProvider.id)).thenReturn(flowOf(emptyList()))
+        whenever(contentResolver.openInputStream(anyOrNull())).thenReturn(
+            ByteArrayInputStream(
+                Gson().toJson(BackupData(portableProviderPreferences = portable)).toByteArray()
+            )
+        )
+
+        val result = backupManagerForValidation(
+            context = context,
+            preferencesRepository = preferencesRepository,
+            providerDao = providerDao,
+            categoryRepository = categoryRepository,
+            virtualGroupDao = virtualGroupDao,
+            channelDao = mock<ChannelDao>().also { dao ->
+                whenever(dao.getByProviderSync(targetProvider.id)).thenReturn(emptyList())
+            },
+            storedProviders = listOf(targetProvider)
+        ).importConfig("content://home-default-group", preferencesOnlyPlan())
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        val imported = (result as Result.Success).data
+        assertThat(imported.unresolvedReferences).isEmpty()
+        assertThat(imported.outcome).isEqualTo(BackupRestoreOutcome.COMPLETE)
+        verify(preferencesRepository).setDefaultCategory(-targetGroup.id)
+    }
+
+    @Test
+    fun `portable home default favorite group matches the device group of the same name when keys differ`() = runBlocking {
+        val context: Context = mock()
+        val contentResolver: ContentResolver = mock()
+        val providerDao: ProviderDao = mock()
+        val virtualGroupDao: VirtualGroupDao = mock()
+        val categoryRepository: CategoryRepository = mock()
+        val preferencesRepository: PreferencesRepository = mock()
+        val sourceProvider = Provider(
+            id = 2L,
+            name = "Source",
+            type = ProviderType.XTREAM_CODES,
+            serverUrl = "https://example.com",
+            username = "user"
+        )
+        // The first custom group gets Room id 1, so Live TV shows it as category -1:
+        // the id from the "Home default category id -1" export failure.
+        val sourceGroup = VirtualGroupEntity(
+            id = 1L,
+            providerId = sourceProvider.id,
+            name = "My Home Group",
+            contentType = ContentType.LIVE,
+            identityKey = "portable-home-group"
+        )
+        stubGuidePreferenceExport(preferencesRepository, 0L)
+        whenever(virtualGroupDao.getById(sourceGroup.id)).thenReturn(sourceGroup)
+        whenever(categoryRepository.getCategories(sourceProvider.id)).thenReturn(flowOf(emptyList()))
+
+        val exporter = backupManagerForValidation(
+            context = context,
+            preferencesRepository = preferencesRepository,
+            categoryRepository = categoryRepository,
+            virtualGroupDao = virtualGroupDao
+        )
+        whenever(preferencesRepository.defaultCategoryId).thenReturn(flowOf(-sourceGroup.id))
+        val portable = exporter.buildPortableProviderPreferences(listOf(sourceProvider))
+
+        assertThat(portable.unresolvedReferences).isEmpty()
+        assertThat(portable.homeDefaultCategorySpecified).isTrue()
+        assertThat(portable.homeDefaultCategory).isNull()
+        assertThat(portable.homeDefaultVirtualGroup).isEqualTo(
+            com.streamvault.domain.manager.PortableVirtualGroupReference(
+                BackupProviderReference(
+                    sourceProvider.serverUrl,
+                    sourceProvider.username,
+                    providerType = sourceProvider.type
+                ),
+                sourceGroup.name,
+                ContentType.LIVE,
+                "portable-home-group"
+            )
+        )
+
+        val targetProvider = sourceProvider.copy(id = 9L, name = "Target")
+        // "Keep existing" merges into the device's own group, which has its own identity key.
+        val targetGroup = sourceGroup.copy(
+            id = 88L,
+            providerId = targetProvider.id,
+            name = "my home group",
+            identityKey = "device-group"
+        )
+        whenever(context.contentResolver).thenReturn(contentResolver)
+        whenever(providerDao.getAllSync()).thenReturn(listOf(targetProvider.toEntity()))
+        whenever(virtualGroupDao.getByType(targetProvider.id, ContentType.LIVE.name))
+            .thenReturn(flowOf(listOf(targetGroup)))
+        whenever(categoryRepository.getCategories(targetProvider.id)).thenReturn(flowOf(emptyList()))
+        whenever(contentResolver.openInputStream(anyOrNull())).thenReturn(
+            ByteArrayInputStream(
+                Gson().toJson(BackupData(portableProviderPreferences = portable)).toByteArray()
+            )
+        )
+
+        val result = backupManagerForValidation(
+            context = context,
+            preferencesRepository = preferencesRepository,
+            providerDao = providerDao,
+            categoryRepository = categoryRepository,
+            virtualGroupDao = virtualGroupDao,
+            channelDao = mock<ChannelDao>().also { dao ->
+                whenever(dao.getByProviderSync(targetProvider.id)).thenReturn(emptyList())
+            },
+            storedProviders = listOf(targetProvider)
+        ).importConfig("content://home-default-group", preferencesOnlyPlan())
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        val imported = (result as Result.Success).data
+        assertThat(imported.unresolvedReferences).isEmpty()
+        assertThat(imported.outcome).isEqualTo(BackupRestoreOutcome.COMPLETE)
+        verify(preferencesRepository).setDefaultCategory(-targetGroup.id)
+    }
+
+    @Test
+    fun `missing default hidden and pinned categories are kept by id until the catalog is loaded`() = runBlocking {
+        val categoryRepository: CategoryRepository = mock()
+        val preferencesRepository: PreferencesRepository = mock()
+        val provider = Provider(
+            id = 2L,
+            name = "Source",
+            type = ProviderType.XTREAM_CODES,
+            serverUrl = "https://example.com",
+            username = "user"
+        )
+        val manager = backupManagerForValidation(
+            context = mock(),
+            preferencesRepository = preferencesRepository,
+            categoryRepository = categoryRepository
+        )
+        stubGuidePreferenceExport(preferencesRepository, 7L)
+        whenever(preferencesRepository.lastActiveProviderId).thenReturn(flowOf(provider.id))
+        whenever(preferencesRepository.defaultCategoryId).thenReturn(flowOf(8L))
+        whenever(preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.LIVE)).thenReturn(flowOf(setOf(5L)))
+        whenever(preferencesRepository.getPinnedCategoryIds(provider.id, ContentType.LIVE)).thenReturn(flowOf(setOf(6L)))
+
+        whenever(categoryRepository.getCategories(provider.id)).thenReturn(flowOf(emptyList()))
+        val unloaded = manager.buildPortableProviderPreferences(listOf(provider))
+        assertThat(unloaded.hiddenCategories.map { it.remoteCategoryId }).containsExactly(5L)
+        assertThat(unloaded.pinnedCategories.map { it.remoteCategoryId }).containsExactly(6L)
+        assertThat(unloaded.guideDefaultCategory?.remoteCategoryId).isEqualTo(7L)
+        assertThat(unloaded.homeDefaultCategory?.remoteCategoryId).isEqualTo(8L)
+        assertThat(unloaded.unresolvedReferences).isEmpty()
+
+        whenever(categoryRepository.getCategories(provider.id)).thenReturn(
+            flowOf(listOf(com.streamvault.domain.model.Category(id = 1L, name = "News", type = ContentType.LIVE)))
+        )
+        val loaded = manager.buildPortableProviderPreferences(listOf(provider))
+        assertThat(loaded.hiddenCategories).isEmpty()
+        assertThat(loaded.pinnedCategories).isEmpty()
+        assertThat(loaded.guideDefaultCategory).isNull()
+        assertThat(loaded.homeDefaultCategory).isNull()
+        assertThat(loaded.unresolvedReferences).hasSize(2)
+    }
+
+    @Test
+    fun `stale home and guide default categories are left out instead of failing export`() = runBlocking {
+        val context: Context = mock()
+        val virtualGroupDao: VirtualGroupDao = mock()
+        val categoryRepository: CategoryRepository = mock()
+        val preferencesRepository: PreferencesRepository = mock()
+        val provider = Provider(
+            id = 2L,
+            name = "Source",
+            type = ProviderType.XTREAM_CODES,
+            serverUrl = "https://example.com",
+            username = "user"
+        )
+        // Both selections point at a custom group that has since been deleted.
+        stubGuidePreferenceExport(preferencesRepository, -7L)
+        whenever(virtualGroupDao.getById(7L)).thenReturn(null)
+        whenever(categoryRepository.getCategories(provider.id)).thenReturn(flowOf(emptyList()))
+
+        val exporter = backupManagerForValidation(
+            context = context,
+            preferencesRepository = preferencesRepository,
+            categoryRepository = categoryRepository,
+            virtualGroupDao = virtualGroupDao
+        )
+        whenever(preferencesRepository.defaultCategoryId).thenReturn(flowOf(-7L))
+        val portable = exporter.buildPortableProviderPreferences(listOf(provider))
+
+        assertThat(portable.unresolvedReferences).isEmpty()
+        assertThat(portable.homeDefaultCategorySpecified).isFalse()
+        assertThat(portable.homeDefaultVirtualGroup).isNull()
+        assertThat(portable.homeDefaultCategory).isNull()
+        assertThat(portable.guideDefaultCategorySpecified).isFalse()
+        assertThat(portable.guideDefaultVirtualGroup).isNull()
+        assertThat(portable.guideDefaultCategory).isNull()
+    }
+
+    @Test
     fun `portable guide combined category restores from its stable name`() = runBlocking {
         val context: Context = mock()
         val contentResolver: ContentResolver = mock()

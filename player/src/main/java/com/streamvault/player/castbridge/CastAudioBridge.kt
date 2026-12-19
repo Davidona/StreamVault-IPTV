@@ -1,0 +1,66 @@
+package com.streamvault.player.castbridge
+
+import com.streamvault.domain.model.StreamInfo
+import kotlinx.coroutines.flow.StateFlow
+
+/*
+ * Public, Media3-free surface of the Cast audio bridge, for :feature:playback (which may not
+ * import androidx.media3). The bridge plays a stream on the phone without showing it, passes the
+ * video through, converts the audio to AAC, and offers the result as fMP4 HLS for a Cast receiver.
+ */
+
+data class CastBridgeRequest(
+    val streamInfo: StreamInfo,
+    val isLive: Boolean,
+    /** VOD only: where the receiver will start. */
+    val startPositionMs: Long = 0L,
+    /** VOD only: total duration; required for a VOD bridge. */
+    val durationMs: Long? = null,
+    /** Language of the audio track to convert, or null for the stream's default. */
+    val audioLanguage: String? = null
+)
+
+/** A file the receiver asked for. */
+class CastBridgeResource(val body: ByteArray, val contentType: String)
+
+enum class CastBridgeFailure {
+    /** The stream has no video track the receiver can take as-is (only H.264 and H.265 pass through). */
+    UNSUPPORTED_VIDEO,
+    /** The stream has no audio track the phone can decode. */
+    NO_AUDIO,
+    /** The phone's AAC encoder failed. */
+    AUDIO_ENCODER,
+    /** The source could not be played. */
+    SOURCE_ERROR,
+    /** Nothing playable arrived in time. */
+    TIMEOUT
+}
+
+sealed interface CastBridgeState {
+    data object Starting : CastBridgeState
+    /** Enough segments exist for the receiver to start. */
+    data object Ready : CastBridgeState
+    data class Failed(val reason: CastBridgeFailure) : CastBridgeState
+    data object Stopped : CastBridgeState
+}
+
+interface CastBridgeSession {
+    val state: StateFlow<CastBridgeState>
+    val isLive: Boolean
+
+    /**
+     * Returns the playlist, init segment or media segment called [name], waiting a little for a
+     * segment that is about to be made. Null when it does not exist. Blocks: call off the main thread.
+     */
+    fun read(name: String): CastBridgeResource?
+
+    fun stop()
+}
+
+interface CastAudioBridge {
+    /** Starts converting [request]. Call [CastBridgeSession.stop] when the cast ends. */
+    fun start(request: CastBridgeRequest): CastBridgeSession
+}
+
+/** Name of the playlist to load on the receiver, relative to the session's base URL. */
+const val CAST_BRIDGE_PLAYLIST_NAME: String = BRIDGE_PLAYLIST_NAME

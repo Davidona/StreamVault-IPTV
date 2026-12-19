@@ -20,4 +20,13 @@
     <string name="program_date_time_range">%1$s | %2$s – %3$s</string>
     <string name="player_archive_badge">Arkisto</string>
     <string name="cast_scoped_headers_unsupported">Lisäosan pyyntöotsakkeita ei voi lähettää Cast-vastaanottimelle.</string>
+    <string name="cast_audio_codec_warning">Suoratoistetaan yhdistettyyn laitteeseen. Televisio voi toistaa sen ilman ääntä: useimmat Chromecast-laitteet eivät toista tätä äänimuotoa (%1$s).</string>
+    <string name="cast_started_audio_converted">Lähetetään yhdistettyyn laitteeseen. Puhelin muuntaa äänen, jotta televisio voi toistaa sen.</string>
+    <string name="cast_audio_conversion_failed">Lähetetään yhdistettyyn laitteeseen, mutta puhelin ei pystynyt muuntamaan ääntä. Televisio voi toistaa sen ilman ääntä.</string>
+    <string name="cast_audio_conversion_stopped">Puhelin lopetti äänen muuntamisen televisiolle. Palauta ääni lähettämällä uudelleen.</string>
+    <string name="cast_bridge_notification_channel">Lähetyksen äänen muunnos</string>
+    <string name="cast_bridge_notification_title">Lähetetään laitteeseen %1$s</string>
+    <string name="cast_bridge_notification_title_generic">Lähetetään televisioon</string>
+    <string name="cast_bridge_notification_text">Muunnetaan ääntä, jotta televisio voi toistaa sen</string>
+    <string name="cast_bridge_notification_stop">Lopeta lähetys</string>
 </resources>

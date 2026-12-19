@@ -36,6 +36,7 @@ class PlayerPreferencesCoordinator @Inject constructor(
     internal fun parentalPinLockoutRemainingMs(): Long = preferencesRepository.parentalPinLockoutRemainingMs()
     internal val playerAudioDecoderMode get() = preferencesRepository.playerAudioDecoderMode
     internal val playerAudioOutputPreference get() = preferencesRepository.playerAudioOutputPreference
+    internal val castAudioConversionPreference get() = preferencesRepository.castAudioConversionPreference
     internal val playerAudioVideoOffsetMs get() = preferencesRepository.playerAudioVideoOffsetMs
     internal val playerBackButtonVisibility get() = preferencesRepository.playerBackButtonVisibility
     internal val playerConfirmClosePlayback get() = preferencesRepository.playerConfirmClosePlayback
@@ -81,6 +82,7 @@ class PlayerPreferencesCoordinator @Inject constructor(
     internal val vodVariantObservations get() = preferencesRepository.vodVariantObservations
     internal val zapAutoRevert get() = preferencesRepository.zapAutoRevert
     internal val phoneRotateOnPlaybackStart get() = preferencesRepository.phoneRotateOnPlaybackStart
+    internal val continuePlaybackInBackground get() = preferencesRepository.continuePlaybackInBackground
     internal val phonePlayerLevelGestures get() = preferencesRepository.phonePlayerLevelGestures
     internal val phoneDoubleTapSeekSeconds get() = preferencesRepository.phoneDoubleTapSeekSeconds
     internal val liveRemoteLayout get() = preferencesRepository.liveRemoteLayout

@@ -20,4 +20,13 @@
     <string name="player_no_archive">No archived programs found</string>
     <string name="program_date_time_range">%1$s | %2$s – %3$s</string>
     <string name="player_archive_badge">Archive</string>
+    <string name="cast_audio_codec_warning">Casting to the connected device. The TV may play it without sound: most Chromecast devices cannot play this audio format (%1$s).</string>
+    <string name="cast_started_audio_converted">Casting to the connected device. Your phone converts the audio so the TV can play it.</string>
+    <string name="cast_audio_conversion_failed">Casting to the connected device, but your phone could not convert the audio. The TV may play it without sound.</string>
+    <string name="cast_audio_conversion_stopped">Your phone stopped converting the audio for the TV. Cast again to restore the sound.</string>
+    <string name="cast_bridge_notification_channel">Cast audio conversion</string>
+    <string name="cast_bridge_notification_title">Casting to %1$s</string>
+    <string name="cast_bridge_notification_title_generic">Casting to your TV</string>
+    <string name="cast_bridge_notification_text">Converting audio so the TV can play it</string>
+    <string name="cast_bridge_notification_stop">Stop casting</string>
 </resources>

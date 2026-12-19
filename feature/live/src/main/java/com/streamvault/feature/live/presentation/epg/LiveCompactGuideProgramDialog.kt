@@ -171,7 +171,9 @@ fun LiveCompactGuideProgramDialog(
                     Text(
                         text = providerLabel,
                         style = MaterialTheme.typography.labelMedium,
-                        color = BrowseColors.TextSecondary
+                        color = BrowseColors.TextSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
                 if (now in program.startTime until program.endTime) {

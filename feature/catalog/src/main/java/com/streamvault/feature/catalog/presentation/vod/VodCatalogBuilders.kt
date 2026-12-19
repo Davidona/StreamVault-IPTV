@@ -98,7 +98,7 @@ suspend fun <Item> buildVodPreviewCatalog(
     providerCategories.forEach { category ->
         val key = VodCategoryKey.provider(category.id)
         countMap[key] = providerCategoryCounts[category.id] ?: providerPreviews[category.id]?.size ?: 0
-        labels[key] = category.name
+        labels[key] = category.oneLineLabel
     }
     providerCategories
         .filter { category -> category.id in requestedProviderCategoryIds }
@@ -150,7 +150,7 @@ fun <Item> buildVodSearchCatalog(
         copyWithFavorite
     )
     val labels = linkedMapOf<VodCategoryKey, String>()
-    providerCategories.forEach { category -> labels[VodCategoryKey.provider(category.id)] = category.name }
+    providerCategories.forEach { category -> labels[VodCategoryKey.provider(category.id)] = category.oneLineLabel }
     val grouped = linkedMapOf<VodCategoryKey, List<Item>>()
     enrichedItems
         .groupBy { item ->

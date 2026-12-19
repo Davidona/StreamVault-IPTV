@@ -15,6 +15,8 @@ interface LiveChannelOrderRepository {
      * after a member provider's identity changed. Idempotent.
      */
     suspend fun migrateMemberIdentity(oldIdentity: String, newIdentity: String) = Unit
+    /** Carry the orders of combined "provider › category" lists over to a renamed provider. Idempotent. */
+    suspend fun migrateCombinedProviderName(oldName: String, newName: String) = Unit
     fun observe(scope: LiveChannelOrderScope): Flow<LiveChannelOrder>
     /** Distinguishes an absent legacy scope from an explicit Use default override. */
     suspend fun hasSavedOrder(scope: LiveChannelOrderScope): Boolean = false

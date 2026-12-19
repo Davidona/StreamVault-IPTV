@@ -462,7 +462,6 @@ private fun UnsavedCategoryLockChangesDialog(
         subtitle = stringResource(R.string.settings_category_lock_unsaved_body),
         onDismissRequest = onKeepEditing,
         widthFraction = 0.5f,
-        heightFraction = null,
         content = {},
         footer = {
             TvTertiaryButton(onClick = onKeepEditing) {

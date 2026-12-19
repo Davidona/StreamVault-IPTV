@@ -20,4 +20,13 @@
     <string name="program_date_time_range">%1$s | %2$s – %3$s</string>
     <string name="player_archive_badge">Архива</string>
     <string name="cast_scoped_headers_unsupported">Заглавља захтева додатка не могу да се пошаљу на Cast пријемник.</string>
+    <string name="cast_audio_codec_warning">Приказивање на повезаном уређају. Телевизор ће га можда пуштати без звука: већина Chromecast уређаја не може да пусти овај аудио формат (%1$s).</string>
+    <string name="cast_started_audio_converted">Приказивање на повезаном уређају. Телефон конвертује звук да би га телевизор могао да пусти.</string>
+    <string name="cast_audio_conversion_failed">Приказивање на повезаном уређају, али телефон није могао да конвертује звук. Телевизор ће га можда пуштати без звука.</string>
+    <string name="cast_audio_conversion_stopped">Телефон је престао да конвертује звук за телевизор. Поново покрените приказивање да бисте вратили звук.</string>
+    <string name="cast_bridge_notification_channel">Конверзија звука при приказивању</string>
+    <string name="cast_bridge_notification_title">Приказивање на уређају %1$s</string>
+    <string name="cast_bridge_notification_title_generic">Приказивање на телевизору</string>
+    <string name="cast_bridge_notification_text">Звук се конвертује да би га телевизор могао да пусти</string>
+    <string name="cast_bridge_notification_stop">Заустави приказивање</string>
 </resources>

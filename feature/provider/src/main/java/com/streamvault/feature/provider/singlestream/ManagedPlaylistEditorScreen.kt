@@ -169,7 +169,6 @@ fun ManagedPlaylistEditorScreen(
             title = stringResource(R.string.managed_playlist_delete_confirm_title, state.playlistName),
             subtitle = stringResource(R.string.managed_playlist_delete_confirm_message),
             onDismissRequest = viewModel::onCancelDelete,
-            heightFraction = null,
             content = {},
             footer = {
                 TvTertiaryButton(onClick = viewModel::onCancelDelete) {
@@ -262,7 +261,6 @@ private fun EntryDialog(
             if (draft.index == null) R.string.managed_playlist_add_stream else R.string.managed_playlist_edit_stream
         ),
         onDismissRequest = viewModel::onDraftDismiss,
-        heightFraction = null,
         initialBodyFocusRequester = firstField,
         content = {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {

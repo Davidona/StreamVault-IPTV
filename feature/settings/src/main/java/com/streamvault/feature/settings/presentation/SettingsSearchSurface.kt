@@ -165,6 +165,7 @@ private fun ResolvedSettingsCatalogEntry.isTelevisionOnlySetting(): Boolean =
 /** Catalog entries whose rows exist only on a phone: the touch settings of the phone player. */
 private fun ResolvedSettingsCatalogEntry.isPhoneOnlySetting(): Boolean =
     id == "playback.phone_rotate_on_start" ||
+        id == "playback.phone_background_playback" ||
         id == "playback.phone_level_gestures" ||
         id == "playback.phone_double_tap_seek" ||
         id == "live.phone_reverse_channel_swipe"
@@ -222,7 +223,7 @@ private fun resolvedSettingsCatalog(
         setting("sources.sync", SettingsCategory.SOURCES, SettingsPage.PROVIDERS, R.string.settings_sync_btn, "refresh provider"),
         setting("sources.delete", SettingsCategory.SOURCES, SettingsPage.PROVIDERS, R.string.settings_delete, "remove provider"),
         setting("sources.parental_categories", SettingsCategory.PRIVACY, null, R.string.settings_provider_category_controls_action, "protected categories", "hidden categories"),
-        setting("sources.combined.active", SettingsCategory.SOURCES, SettingsPage.PROVIDERS, R.string.settings_combined_use_live, "combined source"),
+        setting("sources.combined.active", SettingsCategory.SOURCES, SettingsPage.PROVIDERS, R.string.settings_combined_section_title, "combined source", "combine providers"),
         setting("sources.combined.members", SettingsCategory.SOURCES, SettingsPage.PROVIDERS, R.string.settings_combined_add_playlist, "combined source members"),
         setting("sources.combined.delete", SettingsCategory.SOURCES, SettingsPage.PROVIDERS, R.string.settings_combined_delete, "remove combined source"),
         setting("sources.m3u_vod_classification", SettingsCategory.SOURCES, SettingsPage.SOURCE_COMPATIBILITY, R.string.settings_m3u_vod_classification_title, "movies", "series"),
@@ -249,6 +250,7 @@ private fun resolvedSettingsCatalog(
         setting("playback.av_offset", SettingsCategory.PLAYBACK, SettingsPage.AUDIO, R.string.settings_audio_video_sync_default, "audio offset", "lip sync"),
         setting("playback.audio_decoder", SettingsCategory.PLAYBACK, SettingsPage.AUDIO, R.string.settings_audio_decoder_mode, "decoder"),
         setting("playback.audio_output", SettingsCategory.PLAYBACK, SettingsPage.AUDIO, R.string.settings_audio_output_mode, "passthrough"),
+        setting("playback.cast_audio_conversion", SettingsCategory.PLAYBACK, SettingsPage.AUDIO, R.string.settings_cast_audio_conversion, "cast", "chromecast", "dolby", "mp2", "dts"),
         setting("playback.audio_language", SettingsCategory.PLAYBACK, SettingsPage.AUDIO, R.string.settings_preferred_audio_language, "language"),
         setting("playback.live_translation", SettingsCategory.PLAYBACK, SettingsPage.SUBTITLES, R.string.settings_live_translation_enabled, "translate subtitles"),
         setting("playback.translation_endpoint", SettingsCategory.PLAYBACK, SettingsPage.SUBTITLES, R.string.settings_live_translation_endpoint, "translation server"),
@@ -301,6 +303,7 @@ private fun resolvedSettingsCatalog(
         setting("live.remote_layout", SettingsCategory.LIVE_TV, SettingsPage.TIMESHIFT, R.string.settings_live_remote_title, "remote d-pad dpad arrows keys zap invert reverse swap hold channel up down left right"),
         setting("live.phone_reverse_channel_swipe", SettingsCategory.LIVE_TV, SettingsPage.TIMESHIFT, R.string.settings_phone_reverse_channel_swipe, "invert zap reverse channel swipe"),
         setting("playback.phone_rotate_on_start", SettingsCategory.PLAYBACK, SettingsPage.CONTROLS, R.string.settings_phone_rotate_on_start, "landscape", "orientation", "auto rotate"),
+        setting("playback.phone_background_playback", SettingsCategory.PLAYBACK, SettingsPage.CONTROLS, R.string.settings_phone_background_playback, "background", "screen off", "audio", "lock screen", "notification"),
         setting("playback.phone_level_gestures", SettingsCategory.PLAYBACK, SettingsPage.CONTROLS, R.string.settings_phone_level_gestures, "swipe", "brightness", "volume", "gesture"),
         setting("playback.phone_double_tap_seek", SettingsCategory.PLAYBACK, SettingsPage.CONTROLS, R.string.settings_phone_double_tap_seek, "double tap", "skip", "seek", "rewind", "forward"),
         setting("live.clock_enabled", SettingsCategory.LIVE_TV, SettingsPage.CLOCK, R.string.settings_live_clock),

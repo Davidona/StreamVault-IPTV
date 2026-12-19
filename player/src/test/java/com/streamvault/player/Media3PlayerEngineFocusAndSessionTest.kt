@@ -128,12 +128,26 @@ class Media3PlayerEngineFocusAndSessionTest {
         prepareInternal(autoPlay = true)
         val player = exo()
         assertThat(player.playWhenReady).isTrue()
+        // ExoPlayer registers its receiver on the playback thread, so an earlier broadcast is lost.
+        awaitTrue { hasNoisyReceiver() }
 
         context.sendBroadcast(Intent(AudioManager.ACTION_AUDIO_BECOMING_NOISY))
-        shadowOf(Looper.getMainLooper()).idle()
+        awaitTrue { !player.playWhenReady }
 
         assertThat(player.playWhenReady).isFalse()
         assertThat(player.playbackState).isNotEqualTo(Player.STATE_IDLE)
+    }
+
+    private fun hasNoisyReceiver() = shadowOf(RuntimeEnvironment.getApplication()).registeredReceivers
+        .any { it.intentFilter.hasAction(AudioManager.ACTION_AUDIO_BECOMING_NOISY) }
+
+    private fun awaitTrue(condition: () -> Boolean) {
+        val deadline = System.nanoTime() + 5_000_000_000L
+        shadowOf(Looper.getMainLooper()).idle()
+        while (!condition() && System.nanoTime() < deadline) {
+            Thread.sleep(5)
+            shadowOf(Looper.getMainLooper()).idle()
+        }
     }
 
     @Suppress("UNCHECKED_CAST")

@@ -202,6 +202,8 @@ dependencies {
     implementation(libs.media3.exoplayer.rtsp)  // PE-H03: RTSP stream support
     implementation(libs.media3.datasource.okhttp)
     implementation(libs.media3.inspector.frame)
+    // Cast audio bridge: fragmented MP4 segments for the local HLS stream sent to the TV.
+    implementation(libs.media3.muxer)
     implementation(libs.media3.session)
     implementation(libs.media3.ui)
 

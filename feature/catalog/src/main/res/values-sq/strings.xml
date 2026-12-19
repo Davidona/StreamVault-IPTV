@@ -234,7 +234,7 @@
   <string name="library_browse_all">Shfleto të gjitha</string>
   <string name="library_filter_empty">Asnjë element nuk përputhet me këtë filtër.</string>
   <string name="library_filter_title">Filtro bibliotekën</string>
-  <string name="library_full_browse_subtitle">%1$d tituj të disponueshëm te ofruesi aktual</string>
+  <string name="library_full_browse_subtitle">%1$d tituj të disponueshëm</string>
   <string name="library_full_browse_title_movies">Shfleto bibliotekën e plotë të filmave</string>
   <string name="library_full_browse_title_series">Shfleto bibliotekën e plotë të serialeve</string>
   <string name="library_full_browse_category_movies">Të gjitha filmat</string>

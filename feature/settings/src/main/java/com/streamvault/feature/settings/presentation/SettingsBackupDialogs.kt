@@ -53,7 +53,6 @@ public fun BackupSelectionDialog(
         subtitle = subtitle,
         onDismissRequest = onDismiss,
         widthFraction = 0.62f,
-        heightFraction = 0.78f,
         bodyHeightFraction = 0.58f,
         bodyScrollHint = stringResource(R.string.settings_backup_preview_scroll_hint),
         initialBodyFocusRequester = firstItemFocusRequester.takeIf { items.isNotEmpty() },
@@ -105,7 +104,6 @@ public fun BackupManagementDialog(
         subtitle = subtitle,
         onDismissRequest = onDismiss,
         widthFraction = 0.62f,
-        heightFraction = 0.78f,
         bodyHeightFraction = 0.58f,
         bodyScrollHint = stringResource(R.string.settings_backup_preview_scroll_hint),
         initialBodyFocusRequester = firstItemFocusRequester.takeIf { items.isNotEmpty() },
@@ -145,7 +143,6 @@ public fun BackupManagementDialog(
             title = stringResource(R.string.settings_backup_delete_title),
             onDismissRequest = { deleteTarget = null },
             widthFraction = 0.44f,
-            heightFraction = null,
             bodyHeightFraction = 0.22f,
             content = {
                 Text(

@@ -39,7 +39,7 @@ internal object PreferenceBackupRegistry {
         "player_refresh_rate_matching_enabled",
         "player_fast_retry_on_transient_failures", "player_audio_decoder_mode", "player_video_decoder_mode",
         "player_playback_buffer_mode", "player_live_stream_format_mode", "player_vod_http_protocol_mode",
-        "player_audio_output_preference", "player_compatibility_memory_enabled", "player_surface_mode",
+        "cast_audio_conversion_preference", "player_audio_output_preference", "player_compatibility_memory_enabled", "player_surface_mode",
         "player_playback_speed", "player_external_playback_mode", "player_av_sync_enabled",
         "player_av_offset_ms", "preferred_audio_language", "player_vod_track_global_preferences",
         "player_vod_track_preferences", "player_subtitle_text_scale",
@@ -63,7 +63,8 @@ internal object PreferenceBackupRegistry {
         "auto_play_next_episode", "auto_check_app_updates", "auto_download_app_updates",
         "recording_wifi_only", "recording_padding_before_minutes", "recording_padding_after_minutes",
         "max_concurrent_streams", "automatic_sync_defaults", "pause_downloads_during_playback",
-        "phone_rotate_on_playback_start", "phone_player_level_gestures", "phone_double_tap_seek_seconds"
+        "phone_rotate_on_playback_start", "continue_playback_in_background", "phone_player_level_gestures",
+        "phone_double_tap_seek_seconds"
     )
     private val deviceBoundStorageKeys = setOf(
         "download_tree_uri",
@@ -135,7 +136,7 @@ internal object PreferenceBackupRegistry {
         "vodDuplicateHandlingMode", "vodVariantPreferenceMode", "playerMediaSessionEnabled", "playerBackButtonVisibility",
         "playerConfirmClosePlayback", "showCloseButton",
         "playerFastRetryOnTransientFailures", "playerAudioDecoderMode", "playerVideoDecoderMode",
-        "playerPlaybackBufferMode", "playerAudioOutputPreference", "playerCompatibilityMemoryEnabled",
+        "playerPlaybackBufferMode", "castAudioConversionPreference", "playerAudioOutputPreference", "playerCompatibilityMemoryEnabled",
         "playerSurfaceMode", "playerLiveStreamFormatMode", "playerVodHttpProtocolMode", "playerPlaybackSpeed",
         "playerExternalPlaybackMode", "playerAudioVideoSyncEnabled", "playerAudioVideoOffsetMs", "playerMuted",
         "multiViewPerformanceMode", "multiViewCenterTwoSlotLayout", "multiViewRespectProviderConnectionLimit",
@@ -155,7 +156,7 @@ internal object PreferenceBackupRegistry {
         "liveRemoteSecondKeyPress", "liveRemoteSecondKeyHold", "liveRemoteSwapChannelKeys",
         "autoPlayNextEpisode", "autoCheckAppUpdates", "autoDownloadAppUpdates",
         "recordingWifiOnly", "pauseDownloadsDuringPlayback", "recordingPaddingBeforeMinutes", "recordingPaddingAfterMinutes",
-        "phoneRotateOnPlaybackStart", "phonePlayerLevelGestures", "phoneDoubleTapSeekSeconds",
+        "phoneRotateOnPlaybackStart", "continuePlaybackInBackground", "phonePlayerLevelGestures", "phoneDoubleTapSeekSeconds",
         "maxConcurrentStreams", "isIncognitoMode", "hideStremioAddons", "useXtreamTextClassification",
         "xtreamBase64TextCompatibility", "guideDensity", "guideChannelMode", "guideFavoritesOnly",
         "guideScheduledOnly", "guideAnchorTime",

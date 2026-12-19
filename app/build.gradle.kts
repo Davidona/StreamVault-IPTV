@@ -88,7 +88,7 @@ android {
         applicationId = "com.streamvaultiptv.app"
         minSdk = 25
         targetSdk = 36
-        versionCode = 31
+        versionCode = 32
         versionName = "1.3.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "TRAKT_CLIENT_ID", buildStringLiteral(traktClientId))

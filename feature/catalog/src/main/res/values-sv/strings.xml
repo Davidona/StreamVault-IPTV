@@ -234,7 +234,7 @@
   <string name="library_browse_all">Bläddra bland alla</string>
   <string name="library_filter_empty">Inga objekt matchar detta filter.</string>
   <string name="library_filter_title">Filtrera bibliotek</string>
-  <string name="library_full_browse_subtitle">%1$d titlar tillgängliga hos den aktuella leverantören</string>
+  <string name="library_full_browse_subtitle">%1$d titlar tillgängliga</string>
   <string name="library_full_browse_title_movies">Bläddra i hela filmbiblioteket</string>
   <string name="library_full_browse_title_series">Bläddra i hela seriens bibliotek</string>
   <string name="library_full_browse_category_movies">Alla filmer</string>

@@ -108,7 +108,6 @@ internal fun OpenSubtitlesAccountSettings(
             subtitle = stringResource(R.string.settings_opensubtitles_sign_in_subtitle),
             onDismissRequest = { if (!uiState.isOpenSubtitlesBusy) showSignIn = false },
             widthFraction = 0.58f,
-            heightFraction = 0.76f,
             bodyHeightFraction = 0.62f,
             content = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

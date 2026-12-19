@@ -1,6 +1,7 @@
 package com.streamvault.feature.playback.cast
 
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.domain.model.SidecarSubtitle
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.model.StreamType
 import com.streamvault.domain.model.DrmInfo
@@ -219,6 +220,22 @@ class CastMediaRequestFactoryTest {
                 startPositionMs = 45_000L
             )?.startPositionMs
         ).isEqualTo(45_000L)
+    }
+
+    @Test
+    fun `sidecar subtitles carry the stream's request headers for the phone to fetch them`() {
+        val sidecar = SidecarSubtitle(url = "https://example.test/movie.en.vtt", mimeType = "text/vtt", language = "en")
+        fun build(headers: Map<String, String>) = factory.fromStreamInfo(
+            streamInfo = StreamInfo(url = "https://example.test/movie.mp4", headers = headers, sidecarSubtitles = listOf(sidecar)),
+            title = "Title",
+            subtitle = null,
+            artworkUrl = null,
+            isLive = false,
+            startPositionMs = 0L
+        )
+        assertThat(build(emptyMap())?.subtitleTracks?.map { it.url }).containsExactly(sidecar.url)
+        assertThat(build(mapOf("Referer" to "https://example.test"))?.subtitleTracks?.single()?.headers)
+            .containsExactly("Referer", "https://example.test")
     }
 
     private fun request(

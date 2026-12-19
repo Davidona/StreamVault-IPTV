@@ -1,5 +1,7 @@
 package com.streamvault.feature.settings.presentation
 
+import com.streamvault.core.ui.layout.currentAppLayout
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -24,10 +26,13 @@ import com.streamvault.domain.model.ProviderStatus
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.contentPolicy
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 public fun ProviderSettingsCard(
     provider: Provider,
-    isActive: Boolean,
+    use: ProviderUse,
+    /** The provider flagged active in the database; a combined source leaves that flag on one of the providers. */
+    isActiveProvider: Boolean,
     availability: ProviderAvailabilityUiState,
     isSyncing: Boolean,
     appTimeFormat: AppTimeFormat,
@@ -54,7 +59,7 @@ public fun ProviderSettingsCard(
     val primaryActionFocusRequester = remember { FocusRequester() }
     val liveOnboardingIncomplete = provider.type == ProviderType.XTREAM_CODES &&
         provider.status == ProviderStatus.PARTIAL &&
-        !isActive
+        !isActiveProvider
     val liveOnboardingMessageRes = if (liveOnboardingIncomplete) {
         xtreamLiveOnboardingMessageRes(xtreamLiveOnboardingPhase)
     } else {
@@ -64,41 +69,47 @@ public fun ProviderSettingsCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .settingsDetailPanel(accented = isActive)
+            .settingsDetailPanel(accented = use != ProviderUse.NotInUse)
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // Provider info
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        val identity: @Composable (Modifier) -> Unit = { identityModifier ->
+            Column(identityModifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = provider.name,
+                    text = breakableProviderName(provider.name),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
                     color = OnBackground
                 )
                 Text(
-                    text = diagnostics?.sourceLabel ?: provider.type.name.replace('_', ' '),
+                    text = diagnostics?.sourceLabel ?: stringResource(providerTypeLabelRes(provider)),
                     style = MaterialTheme.typography.labelMedium,
                     color = TextSecondary
                 )
             }
+        }
+        val badges: @Composable () -> Unit = {
             ProviderConnectionStatusBadge(availability)
-            if (isActive) {
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.settings_provider_in_use),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = Primary,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                    modifier = Modifier
-                        .background(Primary.copy(alpha = 0.1f), SettingsDetailShapes.Badge)
-                        .padding(horizontal = 10.dp, vertical = 6.dp)
-                )
+            if (use != ProviderUse.NotInUse) {
+                SourceInUseBadge(inCombinedSource = use == ProviderUse.InCombinedSource)
+            }
+        }
+        if (currentAppLayout().isPhone) {
+            // Beside the badges a phone leaves the name a few letters of width, one syllable per line.
+            identity(Modifier.fillMaxWidth())
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) { badges() }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                identity(Modifier.weight(1f))
+                badges()
             }
         }
 
@@ -195,7 +206,7 @@ public fun ProviderSettingsCard(
         }
 
         ProviderActionButtons(
-            isActive = isActive,
+            use = use,
             isSyncing = isSyncing,
             liveOnboardingIncomplete = liveOnboardingIncomplete,
             onConnect = onConnect,

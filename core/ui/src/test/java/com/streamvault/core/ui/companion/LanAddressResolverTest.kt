@@ -1,7 +1,7 @@
-package com.streamvault.feature.provider.pairing
+package com.streamvault.core.ui.companion
 
 import com.google.common.truth.Truth.assertThat
-import com.streamvault.feature.provider.pairing.LanAddressResolver.NetworkCandidate
+import com.streamvault.core.ui.companion.LanAddressResolver.NetworkCandidate
 import java.net.Inet4Address
 import java.net.InetAddress
 import org.junit.Test

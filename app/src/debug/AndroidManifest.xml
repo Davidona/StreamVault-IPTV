@@ -15,5 +15,10 @@
             android:name=".benchmark.DebugDatabaseLockReceiver"
             android:exported="true"
             android:permission="android.permission.DUMP" />
+        <!-- Debug-only Cast audio bridge harness (docs/CAST_AUDIO_TRANSCODING.md). DUMP: adb only. -->
+        <receiver
+            android:name=".castbridge.DebugCastBridgeReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
     </application>
 </manifest>

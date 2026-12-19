@@ -160,7 +160,6 @@ public fun SettingsProviderManagementDialogs(
             subtitle = stringResource(R.string.settings_provider_delete_description, providerName),
             onDismissRequest = { if (!uiState.isDeletingProvider) providerState.pendingDeleteProviderId = null },
             widthFraction = 0.48f,
-            heightFraction = null,
             content = {
                 if (uiState.isDeletingProvider) {
                     val fraction = uiState.deleteProviderProgressFraction

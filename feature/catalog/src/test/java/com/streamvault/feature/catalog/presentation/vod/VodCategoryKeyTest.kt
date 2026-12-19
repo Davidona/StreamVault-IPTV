@@ -150,6 +150,22 @@ class VodCategoryKeyTest {
             .isEqualTo("Action (FR)")
     }
 
+    @Test
+    fun combinedSourceCategory_putsItsOwnNameBeforeTheProvider() = runBlocking<Unit> {
+        // Cut at the end, "a-very-long-server.example.com › Action" would show no category at all.
+        val combined = Category(
+            id = 12L, name = "a-very-long-server.example.com › Action",
+            displayName = "Action", providerLabel = "a-very-long-server.example.com"
+        )
+        val key = VodCategoryKey.provider(12L)
+
+        assertThat(vodCategoryLabel(key, emptyMap(), listOf(combined), emptyList()))
+            .isEqualTo("Action · a-very-long-server.example.com")
+        assertThat(buildPreview(listOf(combined), emptyMap(), mapOf(12L to 1)).categoryLabels[key])
+            .isEqualTo("Action · a-very-long-server.example.com")
+        assertThat(Category(id = 1L, name = "Action", providerLabel = "A + B").oneLineLabel).isEqualTo("Action")
+    }
+
     private suspend fun buildPreview(
         providerCategories: List<Category>,
         previews: Map<Long, List<Movie>>,
