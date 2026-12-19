@@ -100,6 +100,8 @@ internal class AacEncodingAudioSink(
 
     override fun handleBuffer(buffer: ByteBuffer, presentationTimeUs: Long, encodedAccessUnitCount: Int): Boolean {
         val format = inputFormat ?: return false
+        // MediaCodec encodes asynchronously: collect what it finished even when no input is taken.
+        drainEncoder()
         if (hasData && writtenEndUs - getCurrentPositionUs(false) > MAX_AHEAD_US) return false
         val shortBuffer = buffer.duplicate().order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()
         val channels = format.channelCount
@@ -129,6 +131,16 @@ internal class AacEncodingAudioSink(
         return true
     }
 
+    private fun drainEncoder() {
+        val activeEncoder = encoder ?: return
+        if (encoderFailed) return
+        try {
+            activeEncoder.drain(output)
+        } catch (error: Exception) {
+            failEncoder()
+        }
+    }
+
     override fun playToEndOfStream() {
         if (endRequested) return
         endRequested = true
@@ -145,6 +157,8 @@ internal class AacEncodingAudioSink(
 
     override fun getCurrentPositionUs(sourceEnded: Boolean): Long {
         if (!hasData) return AudioSink.CURRENT_POSITION_NOT_SET
+        // Polled often on the playback thread, so encoded frames leave the codec without waiting for input.
+        drainEncoder()
         advancePosition()
         return positionUs
     }

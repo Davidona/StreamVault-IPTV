@@ -35,6 +35,25 @@ internal fun annexBToLengthPrefixed(sample: ByteArray, isHevc: Boolean): ByteArr
     return out.toByteArray()
 }
 
+/**
+ * True when the length-prefixed [sample] holds at least one coded slice. Media3's TS reader can
+ * hand out a delimiter-only access unit next to each frame, which is empty once delimiters go.
+ */
+internal fun containsVideoSlice(sample: ByteArray, isHevc: Boolean): Boolean {
+    var offset = 0L
+    while (offset + 4 < sample.size) {
+        val i = offset.toInt()
+        val length = ((sample[i].toLong() and 0xFF) shl 24) or ((sample[i + 1].toLong() and 0xFF) shl 16) or
+            ((sample[i + 2].toLong() and 0xFF) shl 8) or (sample[i + 3].toLong() and 0xFF)
+        if (length <= 0L) return false
+        val header = sample[i + 4].toInt()
+        val isSlice = if (isHevc) (header shr 1 and 0x3F) <= 31 else (header and 0x1F) in 1..5
+        if (isSlice) return true
+        offset += 4 + length
+    }
+    return false
+}
+
 private fun chainsAsLengthPrefixed(sample: ByteArray): Boolean {
     var offset = 0L
     while (offset + 4 <= sample.size) {

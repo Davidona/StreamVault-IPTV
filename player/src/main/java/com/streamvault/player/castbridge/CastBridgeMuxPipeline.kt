@@ -64,7 +64,11 @@ internal class CastBridgeMuxPipeline(
 
     fun onVideoSample(ptsUs: Long, isKeyFrame: Boolean, data: ByteArray) {
         if (failed) return
-        dtsAssigner.push(ptsUs, isKeyFrame, annexBToLengthPrefixed(data, isHevc))
+        val converted = annexBToLengthPrefixed(data, isHevc)
+        // A delimiter-only or parameter-set-only unit is not a frame; it would also give the next
+        // frame a 1-tick decode slot.
+        if (!containsVideoSlice(converted, isHevc)) return
+        dtsAssigner.push(ptsUs, isKeyFrame, converted)
     }
 
     fun onAudioFrame(ptsUs: Long, data: ByteArray) {

@@ -29,7 +29,8 @@ class AacEncodingAudioSinkTest {
             queued += ptsUs to pcm.size
         }
 
-        override fun drain(output: AacFrameOutput) = Unit
+        var drains = 0
+        override fun drain(output: AacFrameOutput) { drains++ }
         override fun finish(output: AacFrameOutput) = Unit
         override fun flush() { flushed++ }
         override fun release() = Unit
@@ -137,6 +138,19 @@ class AacEncodingAudioSinkTest {
     }
 
     @Test
+    fun `encoded frames are collected while the sink is full and while the position is polled`() {
+        // MediaCodec returns frames some time after their input, so a full sink must still drain it.
+        sink.configure(AudioSink.AudioSinkConfig.Builder(pcmFormat()).build())
+        while (sink.handleBuffer(pcm(4_800), encoder.queued.size * 100_000L, 1)) Unit
+        val drainsWhenFull = encoder.drains
+        assertThat(sink.handleBuffer(pcm(4_800), 5_000_000L, 1)).isFalse()
+        val drainsAfterRefusal = encoder.drains
+        assertThat(drainsAfterRefusal).isGreaterThan(drainsWhenFull)
+        sink.getCurrentPositionUs(false)
+        assertThat(encoder.drains).isGreaterThan(drainsAfterRefusal)
+    }
+
+    @Test
     fun `flush resets position and encoder`() {
         sink.configure(AudioSink.AudioSinkConfig.Builder(pcmFormat()).build())
         sink.handleBuffer(pcm(4_800), 0L, 1)
@@ -188,5 +202,11 @@ class AacEncodingAudioSinkTest {
         // Decoder jitter within tolerance keeps the sample-count timeline.
         assertThat(timeline.place(1_021_400L, 1_024, 48_000)).isEqualTo(1_021_333L)
         assertThat(timeline.place(5_000_000L, 1_024, 48_000)).isEqualTo(5_000_000L)
+    }
+
+    @Test
+    fun `aac-lc config is built for encoders that never report one`() {
+        assertThat(aacLcAudioSpecificConfig(48_000, 2)).isEqualTo(byteArrayOf(0x11, 0x90.toByte()))
+        assertThat(aacLcAudioSpecificConfig(44_100, 1)).isEqualTo(byteArrayOf(0x12, 0x08))
     }
 }

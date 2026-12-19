@@ -57,8 +57,10 @@ internal class PassthroughVideoRenderer(
             }
             if (inputEnded) return
             buffer.clear()
-            when (readSource(formatHolder, buffer, 0)) {
-                C.RESULT_FORMAT_READ -> formatHolder.format?.let(output::onVideoFormat)
+            // getFormatHolder() clears the holder on every call, so read it through one reference.
+            val holder = formatHolder
+            when (readSource(holder, buffer, 0)) {
+                C.RESULT_FORMAT_READ -> holder.format?.let(output::onVideoFormat)
                 C.RESULT_BUFFER_READ -> {
                     if (buffer.isEndOfStream) {
                         inputEnded = true

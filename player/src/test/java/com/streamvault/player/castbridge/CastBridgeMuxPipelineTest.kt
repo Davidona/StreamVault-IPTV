@@ -66,6 +66,31 @@ class CastBridgeMuxPipelineTest {
     }
 
     @Test
+    fun `delimiter-only units from a transport stream are not written as frames`() {
+        pipeline.onVideoFormat(testVideoFormat())
+        pipeline.onAudioFormat(testAudioFormat())
+        val delimiterOnly = byteArrayOf(0, 0, 0, 1, 0x09, 0xF0.toByte())
+        var audioUs = 7_000_000L
+        for (frame in 0 until 150) {
+            val ptsUs = 7_000_000L + frame * 40_000L
+            // Media3's TS reader can hand out a delimiter-only unit with the frame's time.
+            pipeline.onVideoSample(ptsUs, false, delimiterOnly)
+            pipeline.onVideoSample(ptsUs, frame % 25 == 0, annexBFrame(frame % 25 == 0))
+            while (audioUs <= ptsUs) {
+                pipeline.onAudioFrame(audioUs, ByteArray(20) { 3 })
+                audioUs += 21_333
+            }
+        }
+
+        val tracks = parseFmp4InitTracks(store.read("init-0.mp4")!!.body)
+        val videoTrack = tracks.first { it.handler == Fmp4Handler.VIDEO }
+        val video = parseFragment(store.read("live-0.m4s")!!.body).trafs.first { it.trackId == videoTrack.trackId }
+        assertThat(video.trun.sampleCount).isEqualTo(50)
+        assertThat(video.trun.sizes).doesNotContain(0)
+        assertThat(video.trun.durations.toSet()).containsExactly(videoTrack.timescale / 25L)
+    }
+
+    @Test
     fun `nothing is written until the aac format is known`() {
         pipeline.onVideoFormat(testVideoFormat())
         feed(fromUs = 0L, untilUs = 3_000_000L)

@@ -143,8 +143,17 @@ internal class MediaCodecAacFrameEncoder : AacFrameEncoder {
                 index == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> sendFormat(codec.outputFormat, output)
                 index >= 0 -> {
                     val isConfig = info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG != 0
+                    if (isConfig && info.size > 0 && !formatSent) {
+                        // Codec2 encoders hand the AudioSpecificConfig over as a buffer, not as csd-0.
+                        codec.getOutputBuffer(index)?.let { buffer ->
+                            buffer.position(info.offset)
+                            buffer.limit(info.offset + info.size)
+                            sendFormat(ByteArray(info.size).also(buffer::get), output)
+                        }
+                    }
                     if (!isConfig && info.size > 0) {
                         if (!formatSent) sendFormat(codec.outputFormat, output)
+                        if (!formatSent) sendFormat(aacLcAudioSpecificConfig(sampleRate, channelCount), output)
                         val buffer = codec.getOutputBuffer(index)
                         if (buffer != null) {
                             buffer.position(info.offset)
@@ -167,9 +176,13 @@ internal class MediaCodecAacFrameEncoder : AacFrameEncoder {
     private fun sendFormat(mediaFormat: MediaFormat, output: AacFrameOutput) {
         if (formatSent) return
         val csd = mediaFormat.getByteBuffer("csd-0") ?: return
-        val config = ByteArray(csd.remaining()).also { csd.duplicate().get(it) }
+        sendFormat(ByteArray(csd.remaining()).also { csd.duplicate().get(it) }, output)
+    }
+
+    private fun sendFormat(audioSpecificConfig: ByteArray, output: AacFrameOutput) {
+        if (formatSent || audioSpecificConfig.isEmpty()) return
         formatSent = true
-        output.onAudioFormat(aacFormat(sampleRate, channelCount, config))
+        output.onAudioFormat(aacFormat(sampleRate, channelCount, audioSpecificConfig))
     }
 
     private fun framesToUs(frames: Int): Long = frames * 1_000_000L / sampleRate
@@ -186,6 +199,20 @@ internal class MediaCodecAacFrameEncoder : AacFrameEncoder {
 }
 
 /** Media3 format for the bridge's AAC-LC track. */
+private val AAC_SAMPLE_RATES = intArrayOf(
+    96_000, 88_200, 64_000, 48_000, 44_100, 32_000, 24_000, 22_050, 16_000, 12_000, 11_025, 8_000, 7_350
+)
+
+/** The two-byte AudioSpecificConfig of AAC-LC, for encoders that never report one. */
+internal fun aacLcAudioSpecificConfig(sampleRate: Int, channelCount: Int): ByteArray {
+    val rateIndex = AAC_SAMPLE_RATES.indexOf(sampleRate).takeIf { it >= 0 } ?: 3
+    val objectType = 2 // AAC-LC
+    return byteArrayOf(
+        ((objectType shl 3) or (rateIndex shr 1)).toByte(),
+        (((rateIndex and 1) shl 7) or (channelCount.coerceIn(1, 7) shl 3)).toByte()
+    )
+}
+
 internal fun aacFormat(sampleRate: Int, channelCount: Int, audioSpecificConfig: ByteArray): Format =
     Format.Builder()
         .setSampleMimeType(MimeTypes.AUDIO_AAC)

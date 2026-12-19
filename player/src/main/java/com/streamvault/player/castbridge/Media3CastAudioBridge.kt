@@ -235,7 +235,16 @@ private class Media3CastBridgeSession(
         }
 
         override fun onPlaybackStateChanged(playbackState: Int) {
+            Log.i(TAG, "bridge player state=$playbackState segments=${store.liveSegmentCount}")
             if (playbackState == Player.STATE_ENDED) pipeline.onEndOfStream()
+        }
+
+        override fun onPositionDiscontinuity(
+            oldPosition: Player.PositionInfo,
+            newPosition: Player.PositionInfo,
+            reason: Int
+        ) {
+            Log.i(TAG, "bridge position discontinuity reason=$reason ${oldPosition.positionMs}->${newPosition.positionMs}")
         }
 
         override fun onPlayerError(error: PlaybackException) {
