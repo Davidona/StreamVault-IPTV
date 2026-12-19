@@ -20,4 +20,5 @@
     <string name="program_date_time_range">%1$s | %2$s – %3$s</string>
     <string name="player_archive_badge">Arkiv</string>
     <string name="cast_scoped_headers_unsupported">Tilläggets begäranderubriker kan inte skickas till en Cast-mottagare.</string>
+    <string name="cast_audio_codec_warning">Castar till den anslutna enheten. Tv:n kan spela upp utan ljud: de flesta Chromecast-enheter kan inte spela upp det här ljudformatet (%1$s).</string>
 </resources>

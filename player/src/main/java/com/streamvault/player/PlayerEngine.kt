@@ -159,6 +159,12 @@ interface PlayerEngine {
         subtitleSource: SubtitleTrackSource? = null
     )
     fun setInjectedSubtitleText(text: String?)
+
+    /** Container of the HLS segments now playing, or null when not playing HLS. Call on the main thread. */
+    fun currentHlsSegmentContainer(): HlsSegmentContainer? = null
+
+    /** The added subtitle file now on the player (device, online or add-on), or null. Call on the main thread. */
+    fun currentExternalSubtitle(): PlayerExternalSubtitle? = null
     fun setLiveAudioTap(tap: LiveAudioTap?)
     fun clearLiveAudioTap() = setLiveAudioTap(null)
     fun release()
@@ -218,6 +224,15 @@ enum class PlaybackState {
     ENDED,
     ERROR
 }
+
+/** A subtitle file added to the player from outside the stream. */
+data class PlayerExternalSubtitle(
+    /** A file:// URI for downloaded or device files, an http(s) URL for add-on subtitles. */
+    val uri: String,
+    val language: String?,
+    val label: String?,
+    val source: SubtitleTrackSource
+)
 
 data class PlayerStats(
     val videoCodec: String = "Unknown",

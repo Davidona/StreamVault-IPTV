@@ -1,5 +1,6 @@
 package com.streamvault.feature.playback.cast
 
+import com.streamvault.feature.playback.api.CastHlsSegmentFormat
 import com.streamvault.feature.playback.api.CastMediaRequest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -57,7 +58,20 @@ internal fun resolveCastRequest(request: CastMediaRequest, rewrittenUrl: String)
         val isHls = rewrittenUrl.substringBefore('?').substringBefore('#').trim()
             .endsWith(".m3u8", ignoreCase = true)
         if (unchanged || !isHls) return null
-        return request.copy(url = rewrittenUrl, mimeType = CastMediaRequestFactory.MIME_HLS)
+        // The rewriter repackages the transport stream as HLS, so its segments are TS.
+        return request.copy(
+            url = rewrittenUrl,
+            mimeType = CastMediaRequestFactory.MIME_HLS,
+            hlsSegmentFormat = request.hlsSegmentFormat ?: CastHlsSegmentFormat.TS
+        )
     }
-    return request.copy(url = rewrittenUrl)
+    val isHls = request.mimeType.equals(CastMediaRequestFactory.MIME_HLS, ignoreCase = true)
+    // Live IPTV HLS is TS. Without a declared format the receiver may assume another audio segment
+    // format and play video with no sound.
+    val segmentFormat = request.hlsSegmentFormat
+        ?: CastHlsSegmentFormat.TS.takeIf { isHls && request.isLive }
+    return request.copy(
+        url = rewrittenUrl,
+        hlsSegmentFormat = segmentFormat.takeIf { isHls }
+    )
 }

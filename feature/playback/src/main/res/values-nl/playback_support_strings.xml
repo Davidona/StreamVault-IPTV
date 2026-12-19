@@ -20,4 +20,5 @@
     <string name="program_date_time_range">%1$s | %2$s – %3$s</string>
     <string name="player_archive_badge">Archief</string>
     <string name="cast_scoped_headers_unsupported">Verzoekheaders van add-ons kunnen niet naar een Cast-ontvanger worden verzonden.</string>
+    <string name="cast_audio_codec_warning">Casten naar het verbonden apparaat. De tv speelt het mogelijk zonder geluid af: de meeste Chromecast-apparaten kunnen dit audioformaat (%1$s) niet afspelen.</string>
 </resources>

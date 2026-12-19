@@ -20,4 +20,5 @@
     <string name="program_date_time_range">%1$s | %2$s ~ %3$s</string>
     <string name="player_archive_badge">아카이브</string>
     <string name="cast_scoped_headers_unsupported">추가 기능 요청 헤더는 Cast 수신기로 보낼 수 없습니다.</string>
+    <string name="cast_audio_codec_warning">연결된 기기로 전송하는 중입니다. TV에서 소리가 나지 않을 수 있습니다. 대부분의 Chromecast 기기는 이 오디오 형식(%1$s)을 재생할 수 없습니다.</string>
 </resources>

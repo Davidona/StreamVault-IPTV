@@ -20,4 +20,5 @@
     <string name="program_date_time_range">%1$s | %2$s – %3$s</string>
     <string name="player_archive_badge">Arsip</string>
     <string name="cast_scoped_headers_unsupported">Header permintaan add-on tidak dapat dikirim ke penerima Cast.</string>
+    <string name="cast_audio_codec_warning">Mentransmisikan ke perangkat yang terhubung. TV mungkin memutarnya tanpa suara: sebagian besar perangkat Chromecast tidak dapat memutar format audio ini (%1$s).</string>
 </resources>

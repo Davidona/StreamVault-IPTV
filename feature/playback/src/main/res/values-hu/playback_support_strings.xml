@@ -20,4 +20,5 @@
     <string name="program_date_time_range">%1$s | %2$s – %3$s</string>
     <string name="player_archive_badge">Archívum</string>
     <string name="cast_scoped_headers_unsupported">A kiegészítő kéréseinek fejlécei nem küldhetők el Cast-vevőre.</string>
+    <string name="cast_audio_codec_warning">Átküldés a csatlakoztatott eszközre. Előfordulhat, hogy a tévé hang nélkül játssza le: a legtöbb Chromecast eszköz nem tudja lejátszani ezt a hangformátumot (%1$s).</string>
 </resources>

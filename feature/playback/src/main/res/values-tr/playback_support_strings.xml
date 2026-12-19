@@ -21,4 +21,5 @@
     <string name="player_no_archive">Arşivlenmiş program bulunamadı</string>
     <string name="program_date_time_range">%1$s | %2$s – %3$s</string>
     <string name="player_archive_badge">Arşiv</string>
+    <string name="cast_audio_codec_warning">Bağlı cihaza yayınlanıyor. TV sesi olmadan oynatabilir: çoğu Chromecast cihazı bu ses biçimini (%1$s) oynatamaz.</string>
 </resources>

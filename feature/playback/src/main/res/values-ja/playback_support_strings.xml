@@ -20,4 +20,5 @@
     <string name="program_date_time_range">%1$s | %2$s – %3$s</string>
     <string name="player_archive_badge">アーカイブ</string>
     <string name="cast_scoped_headers_unsupported">アドオンのリクエストヘッダーは Cast レシーバーに送信できません。</string>
+    <string name="cast_audio_codec_warning">接続中のデバイスにキャストしています。テレビで音声が出ない場合があります。ほとんどの Chromecast はこの音声形式（%1$s）を再生できません。</string>
 </resources>

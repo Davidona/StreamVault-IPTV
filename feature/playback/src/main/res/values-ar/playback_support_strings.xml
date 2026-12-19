@@ -20,4 +20,5 @@
     <string name="program_date_time_range">%1$s | %2$s – %3$s</string>
     <string name="player_archive_badge">الأرشيف</string>
     <string name="cast_scoped_headers_unsupported">لا يمكن إرسال ترويسات طلبات الإضافة إلى جهاز استقبال Cast.</string>
+    <string name="cast_audio_codec_warning">جارٍ الإرسال إلى الجهاز المتصل. قد يعمل التلفزيون دون صوت: معظم أجهزة Chromecast لا تشغّل تنسيق الصوت هذا (%1$s).</string>
 </resources>

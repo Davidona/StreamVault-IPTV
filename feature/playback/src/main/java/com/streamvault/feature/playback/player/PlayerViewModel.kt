@@ -234,6 +234,8 @@ class PlayerViewModel @Inject constructor(
 
     internal val _playerNotice = MutableStateFlow<PlayerNoticeState?>(null)
     val playerNotice: StateFlow<PlayerNoticeState?> = _playerNotice.asStateFlow()
+    /** Audio format of the item being cast that the TV probably cannot decode; shown once the cast starts. */
+    internal var castUnsupportedAudioFormat: String? = null
     private val _stremioSubtitlePickerState = MutableStateFlow(StremioSubtitlePickerState())
     val stremioSubtitlePickerState: StateFlow<StremioSubtitlePickerState> =
         _stremioSubtitlePickerState.asStateFlow()

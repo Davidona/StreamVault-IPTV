@@ -20,4 +20,5 @@
     <string name="program_date_time_range">%1$s | %2$s – %3$s</string>
     <string name="player_archive_badge">Archivo</string>
     <string name="cast_scoped_headers_unsupported">Los encabezados de solicitudes del complemento no se pueden enviar a un receptor Cast.</string>
+    <string name="cast_audio_codec_warning">Transmitiendo al dispositivo conectado. Puede que la TV lo reproduzca sin sonido: la mayoría de los dispositivos Chromecast no reproducen este formato de audio (%1$s).</string>
 </resources>

@@ -11,13 +11,22 @@ import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.usecase.ScheduleRecordingCommand
 import com.streamvault.domain.usecase.ScheduleRecordingWindowCommand
 import com.streamvault.feature.playback.R as PlaybackFeatureR
+import com.streamvault.feature.playback.api.CastHlsSegmentFormat
 import com.streamvault.feature.playback.api.CastMediaRequest
+import com.streamvault.feature.playback.api.CastSubtitleTrack
+import com.streamvault.feature.playback.api.CastTrackPreferences
+import com.streamvault.player.HlsSegmentContainer
+import com.streamvault.player.PlaybackState
+import com.streamvault.player.PlayerExternalSubtitle
+import com.streamvault.player.PlayerTrack
+import com.streamvault.player.SubtitleTrackSource
 import com.streamvault.feature.playback.cast.CastConnectionState
 import com.streamvault.feature.playback.cast.CastMediaRequestBuildResult
 import com.streamvault.feature.playback.cast.CastMediaRequestUnsupportedReason
 import com.streamvault.feature.playback.cast.CastPlaybackEvent
 import com.streamvault.feature.playback.cast.CastPlaybackReportMode
 import com.streamvault.feature.playback.cast.CastStartResult
+import com.streamvault.feature.playback.cast.castUnsupportedAudioFormatName
 import com.streamvault.feature.playback.cast.toCastBuildFailureMessageRes
 import com.streamvault.feature.playback.cast.toCastPlaybackMessageRes
 import com.streamvault.feature.playback.cast.toCastUnsupportedMessageRes
@@ -26,8 +35,12 @@ import kotlinx.coroutines.launch
 fun PlayerViewModel.castCurrentMedia(onRouteSelectionRequired: () -> Unit) {
     // Only the latest zap's load may run: older ones are cancelled so they cannot finish later.
     val requested = castContentIdentity()
+    // Read now, while the phone still plays this item: after a zap its stats belong to the old one.
+    val unsupportedAudioFormat = castUnsupportedAudioFormatName(playerEngine.playerStats.value.audioCodec)
+        ?.takeIf { playerEngine.playbackState.value == PlaybackState.READY }
     playerCastCoordinator.launchLoad(viewModelScope) {
         castPlaybackReportMode = CastPlaybackReportMode.NONE
+        castUnsupportedAudioFormat = unsupportedAudioFormat
         val result = buildCastRequestResult()
         if (requested != castContentIdentity()) return@launchLoad
         val request = when (result) {
@@ -54,7 +67,7 @@ fun PlayerViewModel.castCurrentMedia(onRouteSelectionRequired: () -> Unit) {
             CastStartResult.STARTED -> {
                 castPlaybackReportMode = CastPlaybackReportMode.SUCCESS_AND_FAILURE
                 showPlayerNotice(
-                    message = appContext.getString(PlaybackFeatureR.string.cast_started),
+                    message = castStartedMessage(),
                     recoveryType = PlayerRecoveryType.NETWORK
                 )
             }
@@ -191,10 +204,17 @@ private fun PlayerViewModel.handleCastPlaybackEvent(event: CastPlaybackEvent) {
         playerEngine.pause()
     }
     showPlayerNotice(
-        message = toPlayerCastPlaybackMessage(event),
+        message = if (isSuccess) castStartedMessage() else toPlayerCastPlaybackMessage(event),
         recoveryType = if (isSuccess) PlayerRecoveryType.NETWORK else PlayerRecoveryType.SOURCE
     )
+    castUnsupportedAudioFormat = null
 }
+
+/** "Casting", plus a warning when the TV probably cannot decode the audio the phone was playing. */
+private fun PlayerViewModel.castStartedMessage(): String =
+    castUnsupportedAudioFormat?.let { format ->
+        appContext.getString(PlaybackFeatureR.string.cast_audio_codec_warning, format)
+    } ?: appContext.getString(PlaybackFeatureR.string.cast_started)
 
 fun PlayerViewModel.stopCasting() {
     playerCastCoordinator.stopCasting()
@@ -505,8 +525,56 @@ internal fun PlayerViewModel.directCastRequest(): PlayerCastRequestResult {
 private fun PlayerViewModel.toPlayerCastRequestResult(
     result: CastMediaRequestBuildResult
 ): PlayerCastRequestResult = when (result) {
-    is CastMediaRequestBuildResult.Success -> PlayerCastRequestResult.Success(result.request)
+    is CastMediaRequestBuildResult.Success -> PlayerCastRequestResult.Success(withPhoneTrackState(result.request))
     is CastMediaRequestBuildResult.Unsupported -> PlayerCastRequestResult.Failure(toPlayerCastMessage(result.reason))
+}
+
+/** Hands the receiver what the phone plays now: its audio and subtitle choice and HLS segment type. */
+private fun PlayerViewModel.withPhoneTrackState(request: CastMediaRequest): CastMediaRequest =
+    applyPhoneTrackState(
+        request = request,
+        audioTracks = playerEngine.availableAudioTracks.value,
+        subtitleTracks = playerEngine.availableSubtitleTracks.value,
+        externalSubtitle = playerEngine.currentExternalSubtitle(),
+        hlsSegmentContainer = playerEngine.currentHlsSegmentContainer()
+    )
+
+internal fun applyPhoneTrackState(
+    request: CastMediaRequest,
+    audioTracks: List<PlayerTrack>,
+    subtitleTracks: List<PlayerTrack>,
+    externalSubtitle: PlayerExternalSubtitle?,
+    hlsSegmentContainer: HlsSegmentContainer?
+): CastMediaRequest {
+    val selectedAudio = audioTracks.firstOrNull { it.isSelected }
+    val selectedSubtitle = subtitleTracks.firstOrNull { it.isSelected }
+    // Only the added file the phone shows right now; a file the user switched away from stays behind.
+    val shownExternalSubtitle = externalSubtitle
+        ?.takeIf { selectedSubtitle != null && selectedSubtitle.subtitleSource == it.source }
+    val subtitleLanguage = selectedSubtitle?.language?.takeIf { it.isNotBlank() }
+        ?: shownExternalSubtitle?.language
+    val castExternalSubtitle = shownExternalSubtitle?.let {
+        CastSubtitleTrack(
+            url = it.uri,
+            mimeType = "",
+            language = it.language,
+            label = it.label,
+            selected = true
+        )
+    }
+    return request.copy(
+        trackPreferences = CastTrackPreferences(
+            audioLanguage = selectedAudio?.language?.takeIf { it.isNotBlank() },
+            subtitlesEnabled = selectedSubtitle != null,
+            subtitleLanguage = subtitleLanguage
+        ),
+        subtitleTracks = listOfNotNull(castExternalSubtitle) + request.subtitleTracks,
+        hlsSegmentFormat = request.hlsSegmentFormat ?: when (hlsSegmentContainer) {
+            HlsSegmentContainer.TS -> CastHlsSegmentFormat.TS
+            HlsSegmentContainer.FMP4 -> CastHlsSegmentFormat.FMP4
+            null -> null
+        }
+    )
 }
 
 sealed interface PlayerCastRequestResult {

@@ -20,4 +20,5 @@
     <string name="program_date_time_range">%1$s | %2$s – %3$s</string>
     <string name="player_archive_badge">Αρχείο</string>
     <string name="cast_scoped_headers_unsupported">Οι κεφαλίδες αιτημάτων πρόσθετων δεν μπορούν να σταλούν σε δέκτη Cast.</string>
+    <string name="cast_audio_codec_warning">Μετάδοση στη συνδεδεμένη συσκευή. Η τηλεόραση μπορεί να το αναπαράγει χωρίς ήχο: οι περισσότερες συσκευές Chromecast δεν αναπαράγουν αυτή τη μορφή ήχου (%1$s).</string>
 </resources>

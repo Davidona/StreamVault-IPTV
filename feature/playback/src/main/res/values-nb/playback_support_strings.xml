@@ -20,4 +20,5 @@
     <string name="program_date_time_range">%1$s | %2$s – %3$s</string>
     <string name="player_archive_badge">Arkiv</string>
     <string name="cast_scoped_headers_unsupported">Forespørselshoder fra tillegg kan ikke sendes til en Cast-mottaker.</string>
+    <string name="cast_audio_codec_warning">Caster til den tilkoblede enheten. TV-en spiller det kanskje uten lyd: de fleste Chromecast-enheter kan ikke spille av dette lydformatet (%1$s).</string>
 </resources>

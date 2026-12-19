@@ -20,4 +20,5 @@
     <string name="program_date_time_range">%1$s | %2$s – %3$s</string>
     <string name="player_archive_badge">Архива</string>
     <string name="cast_scoped_headers_unsupported">Заглавијата на барањата на додатокот не може да се испратат до Cast приемник.</string>
+    <string name="cast_audio_codec_warning">Пренесување на поврзаниот уред. Телевизорот можеби ќе го пушти без звук: повеќето уреди Chromecast не можат да го репродуцираат овој аудиоформат (%1$s).</string>
 </resources>

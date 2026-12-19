@@ -20,4 +20,5 @@
     <string name="program_date_time_range">%1$s | %2$s – %3$s</string>
     <string name="player_archive_badge">Archivio</string>
     <string name="cast_scoped_headers_unsupported">Le intestazioni delle richieste del componente aggiuntivo non possono essere inviate a un ricevitore Cast.</string>
+    <string name="cast_audio_codec_warning">Trasmissione al dispositivo connesso. La TV potrebbe riprodurlo senza audio: la maggior parte dei dispositivi Chromecast non riproduce questo formato audio (%1$s).</string>
 </resources>

@@ -1518,6 +1518,18 @@ class Media3PlayerEngine @Inject constructor(
         return true
     }
 
+    override fun currentHlsSegmentContainer(): HlsSegmentContainer? =
+        (exoPlayer?.currentManifest as? androidx.media3.exoplayer.hls.HlsManifest)?.segmentContainer()
+
+    override fun currentExternalSubtitle(): PlayerExternalSubtitle? = activeExternalSubtitle?.let {
+        PlayerExternalSubtitle(
+            uri = it.uri.toString(),
+            language = it.language.takeIf { language -> language.isNotBlank() && language != "und" },
+            label = it.label,
+            source = it.source
+        )
+    }
+
     override fun selectSubtitleTrack(trackId: String?) {
         val selectedSource = trackId?.let { id ->
             trackController.availableSubtitleTracks.value.firstOrNull { it.id == id }?.subtitleSource

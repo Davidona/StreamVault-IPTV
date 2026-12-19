@@ -20,4 +20,5 @@
     <string name="program_date_time_range">%1$s | %2$s – %3$s</string>
     <string name="player_archive_badge">संग्रह</string>
     <string name="cast_scoped_headers_unsupported">ऐड-ऑन के अनुरोध हेडर Cast रिसीवर को नहीं भेजे जा सकते।</string>
+    <string name="cast_audio_codec_warning">कनेक्ट किए गए डिवाइस पर कास्ट हो रहा है। टीवी पर आवाज़ नहीं आ सकती: ज़्यादातर Chromecast डिवाइस यह ऑडियो फ़ॉर्मैट (%1$s) नहीं चला सकते।</string>
 </resources>

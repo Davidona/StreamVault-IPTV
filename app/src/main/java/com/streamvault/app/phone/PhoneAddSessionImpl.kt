@@ -15,7 +15,7 @@ import com.streamvault.domain.repository.EpgSourceRepository
 import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.domain.repository.StremioAddonRepository
 import com.streamvault.feature.provider.R as ProviderR
-import com.streamvault.feature.provider.pairing.LanAddressResolver
+import com.streamvault.core.ui.companion.LanAddressResolver
 import com.streamvault.feature.settings.R as SettingsR
 import com.streamvault.feature.stremio.R as StremioR
 import dagger.Binds

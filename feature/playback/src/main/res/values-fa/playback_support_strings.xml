@@ -20,4 +20,5 @@
     <string name="program_date_time_range">%1$s | %2$s – %3$s</string>
     <string name="player_archive_badge">آرشیو</string>
     <string name="cast_scoped_headers_unsupported">سرآیندهای درخواست افزونه را نمی‌توان به گیرنده Cast فرستاد.</string>
+    <string name="cast_audio_codec_warning">در حال ارسال به دستگاه متصل. ممکن است تلویزیون آن را بدون صدا پخش کند: بیشتر دستگاه‌های Chromecast این قالب صوتی (%1$s) را پخش نمی‌کنند.</string>
 </resources>

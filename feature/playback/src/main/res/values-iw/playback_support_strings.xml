@@ -20,4 +20,5 @@
     <string name="program_date_time_range">%1$s | %2$s עד %3$s</string>
     <string name="player_archive_badge">ארכיון</string>
     <string name="cast_scoped_headers_unsupported">לא ניתן לשלוח כותרות בקשה של תוסף למקלט Cast.</string>
+    <string name="cast_audio_codec_warning">מעביר למכשיר המחובר. ייתכן שהטלוויזיה תנגן ללא קול: רוב מכשירי Chromecast לא מנגנים את פורמט השמע הזה (%1$s).</string>
 </resources>

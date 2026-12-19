@@ -20,4 +20,5 @@
     <string name="program_date_time_range">%1$s | %2$s – %3$s</string>
     <string name="player_archive_badge">Lưu trữ</string>
     <string name="cast_scoped_headers_unsupported">Không thể gửi tiêu đề yêu cầu của tiện ích bổ sung tới thiết bị nhận Cast.</string>
+    <string name="cast_audio_codec_warning">Đang truyền tới thiết bị đã kết nối. TV có thể phát mà không có tiếng: hầu hết thiết bị Chromecast không phát được định dạng âm thanh này (%1$s).</string>
 </resources>

@@ -20,4 +20,5 @@
     <string name="program_date_time_range">%1$s | %2$s – %3$s</string>
     <string name="player_archive_badge">Архів</string>
     <string name="cast_scoped_headers_unsupported">Заголовки запитів доповнення не можна надіслати на приймач Cast.</string>
+    <string name="cast_audio_codec_warning">Трансляція на підключений пристрій. Телевізор може відтворювати без звуку: більшість пристроїв Chromecast не відтворюють цей аудіоформат (%1$s).</string>
 </resources>
