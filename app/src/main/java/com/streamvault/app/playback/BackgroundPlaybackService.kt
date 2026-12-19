@@ -145,16 +145,16 @@ class BackgroundPlaybackService : Service() {
         fun start(context: Context) {
             val appContext = context.applicationContext
             runCatching {
-                ContextCompat.startForegroundService(
-                    appContext,
-                    Intent(appContext, BackgroundPlaybackService::class.java)
-                )
+                ContextCompat.startForegroundService(appContext, serviceIntent(appContext))
             }.onFailure { Log.w(TAG, "Could not start background playback service", it) }
         }
 
         fun stop(context: Context) {
             val appContext = context.applicationContext
-            appContext.stopService(Intent(appContext, BackgroundPlaybackService::class.java))
+            appContext.stopService(serviceIntent(appContext))
         }
+
+        private fun serviceIntent(context: Context) =
+            Intent(context, BackgroundPlaybackService::class.java)
     }
 }
