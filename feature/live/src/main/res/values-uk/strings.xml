@@ -448,4 +448,5 @@
     <string name="epg_phone_schedule_for_channel">Програма: %1$s</string>
     <string name="live_order_editor_hint_phone">Торкніться рядка, а потім перемістіть його стрілками. Збережіть порядок, коли закінчите.</string>
     <string name="live_source_single_stream">Один потік</string>
+    <string name="live_source_no_content_yet">Цей провайдер ще не має вмісту. Синхронізація триває у фоновому режимі.</string>
 </resources>

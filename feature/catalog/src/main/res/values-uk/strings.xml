@@ -234,7 +234,7 @@
   <string name="library_browse_all">Переглянути все</string>
   <string name="library_filter_empty">Жоден елемент не відповідає цьому фільтру.</string>
   <string name="library_filter_title">Фільтр бібліотеки</string>
-  <string name="library_full_browse_subtitle">Доступно %1$d назв у поточного провайдера</string>
+  <string name="library_full_browse_subtitle">Доступно назв: %1$d</string>
   <string name="library_full_browse_title_movies">Переглянути повну бібліотеку фільмів</string>
   <string name="library_full_browse_title_series">Переглянути повну бібліотеку серіалів</string>
   <string name="library_full_browse_category_movies">Усі фільми</string>

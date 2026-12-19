@@ -60,6 +60,7 @@ import com.streamvault.data.sync.ProviderWorkflowCommitFence
 import com.streamvault.data.sync.hasUsableLiveCatalogForActivation
 import com.streamvault.data.local.entity.ProviderWorkflowPhase
 import com.streamvault.data.local.entity.ProviderWorkflowReason
+import com.streamvault.domain.util.AutomaticProviderName
 import com.streamvault.domain.util.ProviderInputSanitizer
 import com.streamvault.data.util.UrlSecurityPolicy
 import com.streamvault.domain.manager.ProviderCredentials
@@ -99,6 +100,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.net.URI
@@ -165,6 +168,9 @@ class ProviderRepositoryImpl @Inject constructor(
 
     private val repositoryScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
+    /** The active flag is in Room and the Live TV source in DataStore: no change may see them half written. */
+    private val activeSelectionMutex = Mutex()
+
     private val observationStreams by lazy {
         ProviderObservationStreams(
             providerDao = providerDao,
@@ -222,6 +228,7 @@ class ProviderRepositoryImpl @Inject constructor(
      */
     private suspend fun migrateLiveOrderIdentity(previous: Provider?, updated: Provider?) {
         if (previous == null || updated == null) return
+        if (previous.name != updated.name) migrateCombinedCategoryOrders(updated.id, previous.name, updated.name)
         val oldIdentity = com.streamvault.domain.policy.liveProviderOrderIdentity(previous)
         val newIdentity = com.streamvault.domain.policy.liveProviderOrderIdentity(updated)
         if (oldIdentity == newIdentity) return
@@ -238,6 +245,38 @@ class ProviderRepositoryImpl @Inject constructor(
             throw e
         } catch (e: Exception) {
             logger.warning("Live order member migration failed for provider ${updated.id}: ${e::class.java.simpleName}")
+        }
+    }
+
+    /** Split combined categories are keyed "provider › category", so a renamed provider needs its keys moved. */
+    private suspend fun migrateCombinedCategoryOrders(providerId: Long, oldName: String, newName: String) {
+        try {
+            liveChannelOrderRepository.migrateCombinedProviderName(oldName, newName)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logger.warning("Live order rename migration failed for provider $providerId: ${e::class.java.simpleName}")
+        }
+    }
+
+    /** Name for a provider the user left unnamed, different from every other provider's name. */
+    private suspend fun automaticProviderName(url: String, providerId: Long? = null): String =
+        AutomaticProviderName.forUrl(url, providerDao.getAllSync().filter { it.id != providerId }.map { it.name })
+
+    override suspend fun replaceOutdatedAutomaticNames() {
+        providerDao.getAllSync().map { it.id }.sorted().forEach { id ->
+            val provider = loadLegacyProvider(id) ?: return@forEach
+            if (!AutomaticProviderName.isOutdated(provider)) return@forEach
+            val newName = automaticProviderName(provider.m3uUrl.ifBlank { provider.serverUrl }, id)
+            if (newName == provider.name) return@forEach
+            providerDao.updateName(id, newName)
+            migrateCombinedCategoryOrders(id, provider.name, newName)
+            // Combined sources the app named itself ("login@server + login@server") carry the old name too.
+            combinedProfileDao?.let { profiles ->
+                profiles.getAll().first().filter { provider.name in it.name }.forEach {
+                    profiles.rename(it.id, it.name.replaceFirst(provider.name, newName), System.currentTimeMillis())
+                }
+            }
         }
     }
 
@@ -557,19 +596,48 @@ class ProviderRepositoryImpl @Inject constructor(
         providerDao.getAllSync().any { it.isActive && it.id != providerId }
 
     /**
-     * The single place that makes a provider the active one: the DAO flag, the last-active id and
-     * the Live TV source move together. Used by Settings activation and first-provider onboarding.
-     * Surface refreshes (Watch Next, recommendations, TV input) stay with the callers that own
-     * those ports.
+     * The user picked this provider: the DAO flag, the last-active id and the Live TV source move
+     * together, also away from a combined source. Surface refreshes (Watch Next, recommendations,
+     * TV input) stay with the callers that own those ports.
      */
-    private suspend fun activateProviderState(id: Long) {
+    private suspend fun activateProviderState(id: Long) = activeSelectionMutex.withLock {
         providerDao.setActive(id)
-        persistActiveProviderPreferences(id)
-    }
-
-    private suspend fun persistActiveProviderPreferences(id: Long) {
         preferencesRepository.setLastActiveProviderId(id)
         preferencesRepository.setActiveLiveSource(ActiveLiveSource.ProviderSource(id))
+    }
+
+    /**
+     * Nothing else was active, so onboarding or a sync activated this provider by itself. The Live TV
+     * source follows, unless the user is on a combined source: only the user leaves one of those.
+     */
+    private suspend fun followAutomaticActivation(id: Long) = activeSelectionMutex.withLock {
+        preferencesRepository.setLastActiveProviderId(id)
+        if (!isOnUsableCombinedSource(preferencesRepository.activeLiveSource.first())) {
+            preferencesRepository.setActiveLiveSource(ActiveLiveSource.ProviderSource(id))
+        }
+    }
+
+    /** A combined source whose profile is gone or has no enabled provider left shows nothing, so it is not kept. */
+    private suspend fun isOnUsableCombinedSource(source: ActiveLiveSource?): Boolean {
+        val profileId = (source as? ActiveLiveSource.CombinedM3uSource)?.profileId ?: return false
+        val members = combinedMemberDao ?: return true
+        return members.getForProfileSync(profileId).any { it.enabled }
+    }
+
+    override suspend fun reconcileActiveSelection() = activeSelectionMutex.withLock {
+        val source = preferencesRepository.activeLiveSource.first() ?: return@withLock
+        if (isOnUsableCombinedSource(source)) return@withLock
+        val activeId = providerDao.getAllSync().firstOrNull { it.isActive }?.id
+        val chosen = (source as? ActiveLiveSource.ProviderSource)
+            ?.let { if (it.providerId == activeId) return@withLock else providerDao.getById(it.providerId) }
+        if (chosen != null &&
+            hasUsableLiveCatalogForActivation(chosen.id, chosen.type, channelDao, categoryDao, syncMetadataRepository)
+        ) {
+            providerDao.setActive(chosen.id)
+            preferencesRepository.setLastActiveProviderId(chosen.id)
+        } else if (activeId != null) {
+            preferencesRepository.setActiveLiveSource(ActiveLiveSource.ProviderSource(activeId))
+        }
     }
 
     override suspend fun setupProvider(
@@ -768,7 +836,7 @@ class ProviderRepositoryImpl @Inject constructor(
                     )
                 } else {
                     val newData = authResult.data.copy(
-                        name = normalizedName.ifBlank { authResult.data.name },
+                        name = normalizedName.ifBlank { automaticProviderName(resolvedServerUrl) },
                         httpUserAgent = httpUserAgent,
                         httpHeaders = httpHeaders,
                         epgSyncMode = epgSyncMode,
@@ -837,9 +905,7 @@ class ProviderRepositoryImpl @Inject constructor(
             return invalidInput(issue)
         }
         onProgress?.invoke(ProviderSetupProgress.Step(ProviderSetupStep.VALIDATING_PLAYLIST_URL))
-        val providerName = normalizedName.ifBlank {
-            normalizedUrl.substringAfterLast("/").substringBefore("?").ifBlank { "M3U Playlist" }
-        }
+        val providerName = normalizedName.ifBlank { automaticProviderName(normalizedUrl) }
 
         val existingProvider = if (id != null) {
             // Edit path: check that the new normalized URL does not collide with a different
@@ -928,9 +994,7 @@ class ProviderRepositoryImpl @Inject constructor(
             val normalizedName = ProviderInputSanitizer.normalizeProviderName(name)
             ProviderInputSanitizer.validateUrlIssue(normalizedServerUrl)?.let { return invalidInput(it) }
             if (normalizedUsername.isBlank()) return invalidInput(ProviderInputIssue.JELLYFIN_USERNAME_REQUIRED)
-            val providerName = normalizedName.ifBlank {
-                normalizedServerUrl.substringAfter("//").substringBefore("/").ifBlank { "Jellyfin" }
-            }
+            val providerName = normalizedName.ifBlank { automaticProviderName(normalizedServerUrl) }
             val existingProviderEntity = if (id != null) {
                 val collision = findProviderByConfigurationIdentity(
                     JellyfinConfig(normalizedServerUrl, normalizedUsername, "")
@@ -1005,9 +1069,7 @@ class ProviderRepositoryImpl @Inject constructor(
             )
             val normalizedName = ProviderInputSanitizer.normalizeProviderName(name)
             ProviderInputSanitizer.validateUrlIssue(normalizedServerUrl)?.let { return invalidInput(it) }
-            val providerName = normalizedName.ifBlank {
-                normalizedServerUrl.substringAfter("//").substringBefore("/").ifBlank { "Jellyfin" }
-            }
+            val providerName = normalizedName.ifBlank { automaticProviderName(normalizedServerUrl) }
             val existingProvider = id?.let { loadLegacyProvider(it) }
             onProgress?.invoke(ProviderSetupProgress.Step(ProviderSetupStep.REQUESTING_QUICK_CONNECT_CODE))
             val quickConnect = when (val quickConnectResult = jellyfinProvider.authenticateQuickConnect(
@@ -1337,7 +1399,7 @@ class ProviderRepositoryImpl @Inject constructor(
                     )
                 } else {
                     val newData = finalAuthResult.data.copy(
-                        name = normalizedName.ifBlank { finalAuthResult.data.name },
+                        name = normalizedName.ifBlank { automaticProviderName(resolvedPortalUrl) },
                         serverUrl = resolvedPortalUrl,
                         username = normalizedUsername,
                         password = effectivePassword,
@@ -1775,7 +1837,8 @@ class ProviderRepositoryImpl @Inject constructor(
         )
         providerDao.update(
             pendingEdit.secureCandidate.copy(
-                isActive = true,
+                // Editing a provider changes its settings, not which source the user is watching.
+                isActive = previousProvider?.isActive == true,
                 status = ProviderStatus.PARTIAL,
                 lastSyncedAt = now
             )
@@ -1851,14 +1914,14 @@ class ProviderRepositoryImpl @Inject constructor(
                     )
                 )
             } else {
-                // Policy: a freshly added provider only becomes active when nothing else is. An
+                // Policy: an added or edited provider only becomes active when nothing else is. An
                 // existing active provider and live source (possibly a combined profile) stay as
-                // they are. Edits keep their previous behaviour (promoteProviderEdit activates).
-                val activate = pendingEdit != null || !hasOtherActiveProvider(providerData.id)
-                if (pendingEdit != null) {
+                // they are.
+                val wasActive = pendingEdit != null && providerDao.getById(providerData.id)?.isActive == true
+                val activate = wasActive || !hasOtherActiveProvider(providerData.id)
+                if (activate) {
                     providerDao.setActive(providerData.id)
-                } else if (activate) {
-                    activateProviderState(providerData.id)
+                    if (!wasActive) followAutomaticActivation(providerData.id)
                 }
                 updateProviderSyncStatus(
                     providerData.id,
@@ -1903,17 +1966,19 @@ class ProviderRepositoryImpl @Inject constructor(
                     )
                 }
             }
+            // A committed edit keeps its provider as it was: active or not.
+            val staysActive = pendingEdit != null && providerDao.getById(providerData.id)?.isActive == true
             updateProviderSyncStatus(
                 providerData.id,
                 ProviderStatus.PARTIAL,
-                isActive = pendingEdit != null
+                isActive = staysActive
             )
             syncManager.scheduleProviderSyncResume(providerData.id)
             val message = "$syncFailurePrefix: ${syncResult.message}"
             Result.error(
                 message,
                 ProviderSavedWithSyncErrorException(
-                    provider = providerData.copy(status = ProviderStatus.PARTIAL, isActive = pendingEdit != null),
+                    provider = providerData.copy(status = ProviderStatus.PARTIAL, isActive = staysActive),
                     message = message,
                     cause = syncResult.exception
                 )
@@ -2088,7 +2153,11 @@ class ProviderRepositoryImpl @Inject constructor(
                 }
                 all += keys(rows)
                 categoryDao.getByProviderAndTypeSync(member.providerId, ContentType.LIVE.name).forEach { category ->
-                    val key = "live:category:${CombinedCategoryIdentity.keyForName(category.name)}"
+                    // Same name as the list uses: the raw name would look like a removed category and clear its order.
+                    val name = CombinedCategoryIdentity.effectiveName(
+                        profile.mergeLiveCategories, member.providerName, category.name
+                    )
+                    val key = "live:category:${CombinedCategoryIdentity.keyForName(name)}"
                     membership.getOrPut(key) { mutableListOf() } += keys(rows.filter { it.isMemberOf(category.categoryId, secondaryMembers) })
                 }
             }
@@ -2145,7 +2214,7 @@ class ProviderRepositoryImpl @Inject constructor(
             }
         }
         if (newlyActivated) {
-            persistActiveProviderPreferences(providerId)
+            followAutomaticActivation(providerId)
         }
         if (shouldResume) {
             syncManager.scheduleProviderSyncResume(providerId)

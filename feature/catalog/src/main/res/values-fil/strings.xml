@@ -234,7 +234,7 @@
   <string name="library_browse_all">I-browse Lahat</string>
   <string name="library_filter_empty">Walang item na tumutugma sa filter na ito.</string>
   <string name="library_filter_title">I-filter ang Library</string>
-  <string name="library_full_browse_subtitle">%1$d title ang available sa kasalukuyang provider</string>
+  <string name="library_full_browse_subtitle">%1$d title ang available</string>
   <string name="library_full_browse_title_movies">I-browse ang Buong Library ng Pelikula</string>
   <string name="library_full_browse_title_series">I-browse ang Buong Library ng Serye</string>
   <string name="library_full_browse_category_movies">Lahat ng Pelikula</string>

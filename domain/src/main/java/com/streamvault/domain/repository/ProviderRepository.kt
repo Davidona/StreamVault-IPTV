@@ -73,6 +73,15 @@ data class ProviderDeleteOutcome(
 interface ProviderRepository {
     /** Reconcile saved Live ordering after a complete catalog refresh. */
     suspend fun reconcileLiveOrderingAfterRefresh(providerId: Long) = Unit
+
+    /**
+     * Brings the active provider (Movies, Series, Home) and the Live TV source back together when they name two
+     * different providers. The Live TV source is what the user last picked, so it wins while it has content.
+     */
+    suspend fun reconcileActiveSelection() = Unit
+
+    /** Replaces names older versions made up from the login and server ("joe@server:8080") with readable ones. */
+    suspend fun replaceOutdatedAutomaticNames() = Unit
     fun getProviders(): Flow<List<Provider>>
     fun getActiveProvider(): Flow<Provider?>
     suspend fun getProvider(id: Long): Provider?

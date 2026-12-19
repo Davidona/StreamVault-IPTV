@@ -375,7 +375,6 @@ private fun PluginInstallOptionsDialog(
         title = stringResource(R.string.plugins_add),
         subtitle = stringResource(R.string.plugins_install_hint),
         onDismissRequest = onDismiss,
-        heightFraction = null,
         content = {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -467,7 +466,6 @@ internal fun PluginInstallUrlDialog(
             if (!isInstalling) onDismiss()
         },
         widthFraction = 0.5f,
-        heightFraction = null,
         content = {
             // Read inside the dialog: a focus manager from outside it drives the page behind the window.
             val focusManager = LocalFocusManager.current

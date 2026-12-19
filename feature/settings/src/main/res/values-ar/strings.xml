@@ -124,7 +124,6 @@
     <string name="settings_external_playback_subtitle">اختر التطبيق الذي يفتح البثوث عند تشغيل قناة أو عنوان.</string>
     <string name="settings_external_playback_mode_internal">المشغّل الداخلي</string>
     <string name="settings_external_playback_mode_external">مشغّل خارجي</string>
-    <string name="settings_connect">اتصال</string>
     <string name="settings_edit">تعديل</string>
     <string name="settings_m3u_vod_classification_refresh">تحديث التصنيف</string>
     <string name="settings_m3u_vod_classification_summary">يستخدم قواعد عنوان URL الخاص بـ M3U و group-title لنقل العناصر المطابقة إلى الأفلام. حدّث بعد تغيير هذا لإعادة ترتيب قائمة التشغيل.</string>
@@ -316,7 +315,6 @@
     <string name="settings_sync_option_custom">مزامنة مخصصة</string>
     <string name="settings_sync_custom_title">مزامنة مخصصة لـ %1$s</string>
     <string name="settings_sync_custom_subtitle">اختر قسماً واحداً أو أكثر للتحديث.</string>
-    <string name="settings_active">مفعّل</string>
     <string name="settings_catalog_count_syncing">جارٍ المزامنة</string>
     <string name="settings_catalog_count_queued">في الطابور</string>
     <string name="settings_catalog_count_partial">جزئي</string>
@@ -557,7 +555,7 @@
     <string name="settings_no_providers">لا توجد مزوّدات مُهيأة</string>
     <string name="settings_add_provider">إضافة مزوّد</string>
     <string name="settings_single_stream">بث واحد</string>
-    <string name="settings_provider_selector_hint">اختر مزوّدًا لعرض التفاصيل والإجراءات.</string>
+    <string name="settings_provider_selector_hint">اختر مزوّدًا لعرض تفاصيله. لا يؤدي ذلك إلى التبديل إليه.</string>
     <string name="settings_no_providers_subtitle">أضف مزودًا لتمكين التشغيل وبيانات الدليل وبقية تجربة التلفزيون.</string>
     <string name="settings_recording_storage_title">تخزين التسجيل</string>
     <string name="settings_recording_storage_unknown">التخزين غير متاح</string>
@@ -1081,13 +1079,10 @@
     <string name="settings_pin_forgot_hint">هل نسيت رمز PIN؟ يؤدي مسح بيانات تطبيق StreamVault من إعدادات Android إلى إعادة تعيينه، لكنه يزيل أيضًا مزوّديك وإعداداتك.</string>
     <string name="settings_msg_activate_provider_not_found">تعذر تفعيل المزوّد: لم يتم العثور على المزوّد</string>
     <string name="settings_msg_activate_provider_failed">تعذر تفعيل المزوّد: %1$s</string>
-    <string name="settings_msg_connected_to">تم الاتصال بـ %1$s</string>
     <string name="settings_msg_combined_profile_not_found">تعذر تفعيل المصدر المدمج: لم يتم العثور على الملف الشخصي</string>
     <string name="settings_msg_combined_add_playlist_first">أضف مزوّدًا واحدًا على الأقل إلى هذا المصدر المدمج قبل تفعيله</string>
     <string name="settings_msg_combined_enable_playlist_first">فعّل مزوّدًا واحدًا على الأقل في هذا المصدر المدمج قبل تفعيله</string>
-    <string name="settings_msg_combined_activated">تم تفعيل المصدر المدمج</string>
     <string name="settings_msg_combined_activate_failed">تعذر تفعيل المصدر المدمج</string>
-    <string name="settings_msg_combined_created">تم إنشاء المصدر المدمج</string>
     <string name="settings_msg_combined_deleted">تم حذف المصدر المدمج</string>
     <string name="settings_msg_combined_playlist_added">تمت إضافة المزوّد إلى المصدر المدمج</string>
     <string name="settings_msg_combined_renamed">تمت إعادة تسمية المصدر المدمج</string>
@@ -1195,7 +1190,6 @@
     <string name="settings_combined_name_mix">مزيج %1$s</string>
     <string name="settings_combined_name_pair">%1$s + %2$s</string>
     <string name="settings_combined_name_more">%1$s + %2$d أخرى</string>
-    <string name="settings_combined_provider_active_suffix">%1$s • نشط</string>
     <string name="settings_audio_video_offset_ms">%1$d ms</string>
     <string name="settings_guide_default_category_favorites">المفضلة</string>
     <string name="settings_speedtest_http_error">ردّ الخادم برمز HTTP %1$d</string>

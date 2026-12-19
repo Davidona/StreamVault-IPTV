@@ -106,7 +106,7 @@ internal fun MoviesScreenPhone(
         providerCategories = uiState.providerCategories,
         pinnedCategoryIds = uiState.pinnedCategoryIds,
         isReorderMode = uiState.isReorderMode,
-        reorderCategoryName = uiState.reorderCategory?.name,
+        reorderCategoryName = uiState.reorderCategory?.oneLineLabel,
         reorderItems = uiState.filteredMovies,
     )
     val actions = VodPhoneActions<Movie>(

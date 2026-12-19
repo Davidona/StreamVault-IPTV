@@ -18,7 +18,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
@@ -32,91 +31,83 @@ import com.streamvault.core.ui.theme.OnBackground
 import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.theme.Secondary
-import com.streamvault.core.ui.theme.SurfaceElevated
+import com.streamvault.core.ui.design.AppColors
+import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.domain.model.LegacyProvider as Provider
-import com.streamvault.domain.model.ManagedPlaylists
 import com.streamvault.domain.model.ProviderAvailabilityStatus
 import com.streamvault.domain.model.ProviderStatus
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.widthIn
 
 @Composable
 public fun ProviderSelectorTab(
     provider: Provider,
     isSelected: Boolean,
-    isActive: Boolean,
+    use: ProviderUse,
     showType: Boolean = false,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val focusRequester = remember { FocusRequester() }
+    val palette = AppColors.current
+    val content = sourceTabContent(palette, isSelected)
     TvClickableSurface(
         onClick = onClick,
         modifier = modifier
             .focusRequester(focusRequester)
+            .semantics { selected = isSelected }
             .mouseClickable(
                 focusRequester = focusRequester,
                 onClick = onClick
             ),
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(999.dp)),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (isSelected) Primary.copy(alpha = 0.18f) else SurfaceElevated,
-            focusedContainerColor = Primary.copy(alpha = 0.34f)
+            containerColor = sourceTabContainer(palette, isSelected),
+            focusedContainerColor = sourceTabContainer(palette, isSelected)
         ),
-        border = ClickableSurfaceDefaults.border(
-            border = Border(
-                border = BorderStroke(
-                    width = 1.dp,
-                    color = if (isSelected) Primary.copy(alpha = 0.45f) else com.streamvault.core.ui.design.AppColors.Divider
-                )
-            ),
-            focusedBorder = Border(
-                border = BorderStroke(
-                    width = 2.dp,
-                    color = Primary
-                )
-            )
-        ),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
+        // No stroke at rest (rule 14): the fill marks the shown provider, the ring and scale carry focus.
+        border = selectableFocusBorder(RoundedCornerShape(999.dp)),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.02f)
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+            modifier = Modifier.heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            // Capped so a long name cannot push its badge and the next tab off the screen; the card shows it in full.
+            Column(
+                modifier = Modifier.widthIn(max = ProviderTabNameMaxWidth),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
                 Text(
                     text = provider.name,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = OnBackground,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = content,
                     fontWeight = FontWeight.Bold,
-                    maxLines = 1
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 if (showType) {
                     Text(
-                        text = if (ManagedPlaylists.isManagedPlaylist(provider)) {
-                            stringResource(R.string.settings_provider_source_playlist)
-                        } else {
-                            provider.type.name
-                        },
-                        style = MaterialTheme.typography.labelSmall,
-                        color = TextSecondary
+                        text = stringResource(providerTypeLabelRes(provider)),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (isSelected) content else TextSecondary
                     )
                 }
             }
-            if (isActive) {
-                Text(
-                    text = stringResource(R.string.settings_provider_in_use),
-                    style = MaterialTheme.typography.labelSmall,
-                    // Primary on the focused chip (primary at 34%) measured 4.07:1 in classic_blue, under the 4.5 floor.
-                    color = OnBackground,
-                    fontWeight = FontWeight.Bold
-                )
+            if (use != ProviderUse.NotInUse) {
+                SourceInUseBadge(inCombinedSource = use == ProviderUse.InCombinedSource)
             }
         }
     }
 }
+
+private val ProviderTabNameMaxWidth = 168.dp
 
 @Composable
 public fun ProviderCompactStat(
@@ -237,9 +228,9 @@ public fun ProviderConnectionStatusBadge(availability: ProviderAvailabilityUiSta
 
     Text(
         text = label,
-        style = MaterialTheme.typography.labelSmall,
+        style = MaterialTheme.typography.bodyMedium,
         color = color,
-        fontWeight = FontWeight.Bold,
+        fontWeight = FontWeight.Medium,
         modifier = Modifier
             .background(color.copy(alpha = 0.12f), SettingsDetailShapes.Badge)
             .padding(horizontal = 10.dp, vertical = 6.dp)

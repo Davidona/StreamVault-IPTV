@@ -443,4 +443,5 @@
     <string name="epg_phone_schedule_for_channel">%1$s 편성표</string>
     <string name="live_order_editor_hint_phone">행을 탭한 다음 화살표로 이동하세요. 완료되면 순서를 저장하세요.</string>
     <string name="live_source_single_stream">단일 스트림</string>
+    <string name="live_source_no_content_yet">이 공급자에는 아직 콘텐츠가 없습니다. 동기화는 백그라운드에서 계속됩니다.</string>
 </resources>

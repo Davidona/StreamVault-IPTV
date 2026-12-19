@@ -237,7 +237,7 @@ class DashboardViewModel @Inject constructor(
                             val flows = pinned.map { category ->
                                 movieRepository.getMoviesByCategoryPreview(providerId, category.id, MOVIE_SHELF_LIMIT)
                                     .combine(preferencesRepository.parentalControlLevel) { movies, level ->
-                                        category.name to movies
+                                        category.oneLineLabel to movies
                                             .filter { !shouldHideVodFromHome(it, level) }
                                             .take(MOVIE_SHELF_LIMIT)
                                     }
@@ -271,7 +271,7 @@ class DashboardViewModel @Inject constructor(
                             val flows = pinned.map { category ->
                                 seriesRepository.getSeriesByCategoryPreview(providerId, category.id, SERIES_SHELF_LIMIT)
                                     .combine(preferencesRepository.parentalControlLevel) { series, level ->
-                                        category.name to series
+                                        category.oneLineLabel to series
                                             .filter { !shouldHideVodFromHome(it, level) }
                                             .take(SERIES_SHELF_LIMIT)
                                     }

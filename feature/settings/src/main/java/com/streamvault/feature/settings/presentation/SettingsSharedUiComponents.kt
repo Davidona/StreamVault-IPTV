@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.ui.Alignment
 import com.streamvault.core.ui.layout.currentAppLayout
@@ -106,6 +107,8 @@ fun CompactSettingsActionChip(
     tone: SettingsChipTone = SettingsChipTone.Tinted,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Shown in place of [label], which then only names the chip for screen readers. */
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
 ) {
     val colors = when (tone) {
         SettingsChipTone.Primary -> ClickableSurfaceDefaults.colors(
@@ -162,21 +165,28 @@ fun CompactSettingsActionChip(
             focusedScale = if (tone == SettingsChipTone.Tinted) 1f else FocusSpec.FocusedScale
         )
     ) {
+        val content: @Composable (Modifier) -> Unit = { contentModifier ->
+            if (icon != null) {
+                androidx.tv.material3.Icon(icon, contentDescription = label, modifier = contentModifier.size(20.dp))
+            } else {
+                Text(
+                    text = label,
+                    color = labelColor,
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = contentModifier
+                )
+            }
+        }
         if (phone) {
             // The surface does not hand its minimum size to its content, so the label is centred in a box that has it.
             Box(
                 modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).padding(horizontal = 14.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Text(text = label, color = labelColor, style = MaterialTheme.typography.labelMedium)
+                content(Modifier)
             }
         } else {
-            Text(
-                text = label,
-                color = labelColor,
-                style = MaterialTheme.typography.labelMedium,
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
-            )
+            content(Modifier.padding(horizontal = 14.dp, vertical = if (icon != null) 7.dp else 10.dp))
         }
     }
 }
@@ -311,18 +321,19 @@ fun EpgSourceTextField(
             .bringIntoViewRequester(bringIntoViewRequester)
             .onFocusChanged { hasContainerFocus = it.isFocused }
     ) {
-        val phoneField = currentAppLayout().isPhone
         Box(
-            // Phone: the text sits in the middle of the 56dp field. The television keeps its layout.
-            modifier = if (phoneField) {
-                Modifier.heightIn(min = 56.dp).padding(horizontal = 12.dp, vertical = 10.dp)
-            } else {
-                Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
-            },
-            contentAlignment = if (phoneField) Alignment.CenterStart else Alignment.TopStart
+            // The text sits in the middle of the 56dp field; a field with several lines starts at its top.
+            modifier = Modifier.heightIn(min = 56.dp).padding(horizontal = 12.dp, vertical = 10.dp),
+            contentAlignment = if (singleLine || currentAppLayout().isPhone) Alignment.CenterStart else Alignment.TopStart
         ) {
             if (value.isEmpty()) {
-                Text(placeholder, style = MaterialTheme.typography.bodyMedium, color = settingsColors.searchPlaceholder)
+                Text(
+                    placeholder,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = settingsColors.searchPlaceholder,
+                    maxLines = maxLines,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
             }
             BasicTextField(
                 value = fieldValue,

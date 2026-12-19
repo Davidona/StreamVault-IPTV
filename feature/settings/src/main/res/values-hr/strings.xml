@@ -132,7 +132,6 @@
     <string name="settings_external_playback_subtitle">Odaberite koja aplikacija otvara tokove kad reproducirate kanal ili naslov.</string>
     <string name="settings_external_playback_mode_internal">Interni reproduktor</string>
     <string name="settings_external_playback_mode_external">Vanjski reproduktor</string>
-    <string name="settings_connect">Poveži</string>
     <string name="settings_edit">Uredi</string>
     <string name="settings_m3u_vod_classification_refresh">Osvježi klasifikaciju</string>
     <string name="settings_m3u_vod_classification_summary">Najprije koristi dokaze iz dekodiranog URL-a, zatim lokalizirane naznake grupe i naslova. URL-ovi prijenosa uživo ostaju u TV-u uživo. Osvježite nakon promjene da bi se popis za reprodukciju ponovno klasificirao.</string>
@@ -367,7 +366,6 @@
     <string name="settings_sync_option_custom">Prilagođene sekcije</string>
     <string name="settings_sync_custom_title">Prilagođena sinkronizacija za %1$s</string>
     <string name="settings_sync_custom_subtitle">Odaberite jednu ili više sekcija za osvježavanje.</string>
-    <string name="settings_active">AKTIVNO</string>
     <string name="settings_catalog_count_syncing">Sinkronizacija</string>
     <string name="settings_catalog_count_queued">U redu čekanja</string>
     <string name="settings_catalog_count_partial">Djelomično</string>
@@ -648,7 +646,7 @@
     <string name="settings_no_providers">Nema konfiguriranih pružatelja</string>
     <string name="settings_add_provider">Dodaj pružatelja</string>
     <string name="settings_single_stream">Pojedinačni stream</string>
-    <string name="settings_provider_selector_hint">Odaberite spremljenog pružatelja za prikaz pojedinosti i radnji.</string>
+    <string name="settings_provider_selector_hint">Odaberite pružatelja za prikaz pojedinosti. Time se ne prebacujete na njega.</string>
     <string name="settings_provider_inventory_title">Vaši pružatelji</string>
     <string name="settings_provider_in_use">U upotrebi</string>
     <string name="settings_no_providers_subtitle">Dodajte pružatelja za otključavanje reprodukcije, podataka vodiča i ostatka TV iskustva.</string>
@@ -1070,13 +1068,10 @@
     <string name="settings_pin_forgot_hint">Zaboravili ste PIN? Brisanje podataka aplikacije StreamVault u postavkama Androida resetira ga, ali uklanja i vaše pružatelje i postavke.</string>
     <string name="settings_msg_activate_provider_not_found">Pružatelj se nije mogao aktivirati: pružatelj nije pronađen</string>
     <string name="settings_msg_activate_provider_failed">Pružatelj se nije mogao aktivirati: %1$s</string>
-    <string name="settings_msg_connected_to">Povezano s %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Kombinirani izvor se nije mogao aktivirati: profil nije pronađen</string>
     <string name="settings_msg_combined_add_playlist_first">Dodajte barem jednog pružatelja u ovaj kombinirani izvor prije aktivacije</string>
     <string name="settings_msg_combined_enable_playlist_first">Omogućite barem jednog pružatelja u ovom kombiniranom izvoru prije aktivacije</string>
-    <string name="settings_msg_combined_activated">Kombinirani izvor je aktiviran</string>
     <string name="settings_msg_combined_activate_failed">Kombinirani izvor se nije mogao aktivirati</string>
-    <string name="settings_msg_combined_created">Kombinirani izvor je stvoren</string>
     <string name="settings_msg_combined_deleted">Kombinirani izvor je izbrisan</string>
     <string name="settings_msg_combined_playlist_added">Pružatelj je dodan u kombinirani izvor</string>
     <string name="settings_msg_combined_renamed">Kombinirani izvor je preimenovan</string>
@@ -1184,7 +1179,6 @@
     <string name="settings_combined_name_mix">%1$s miks</string>
     <string name="settings_combined_name_pair">%1$s + %2$s</string>
     <string name="settings_combined_name_more">%1$s + još %2$d</string>
-    <string name="settings_combined_provider_active_suffix">%1$s • Aktivan</string>
     <string name="settings_audio_video_offset_ms">%1$d ms</string>
     <string name="settings_guide_default_category_favorites">Favoriti</string>
     <string name="settings_speedtest_http_error">Poslužitelj je odgovorio s HTTP %1$d</string>

@@ -234,7 +234,7 @@
   <string name="library_browse_all">Просмотреть всё</string>
   <string name="library_filter_empty">Нет элементов, соответствующих этому фильтру.</string>
   <string name="library_filter_title">Фильтр библиотеки</string>
-  <string name="library_full_browse_subtitle">Доступно %1$d названий у текущего провайдера</string>
+  <string name="library_full_browse_subtitle">Доступно названий: %1$d</string>
   <string name="library_full_browse_title_movies">Просмотр полной библиотеки фильмов</string>
   <string name="library_full_browse_title_series">Просмотр полной библиотеки сериалов</string>
   <string name="library_full_browse_category_movies">Все фильмы</string>

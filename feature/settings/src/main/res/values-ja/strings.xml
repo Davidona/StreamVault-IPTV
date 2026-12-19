@@ -124,7 +124,6 @@
     <string name="settings_external_playback_subtitle">チャンネルやタイトルを再生するときに、どのアプリでストリームを開くかを選択します。</string>
     <string name="settings_external_playback_mode_internal">内蔵プレーヤー</string>
     <string name="settings_external_playback_mode_external">外部プレーヤー</string>
-    <string name="settings_connect">接続</string>
     <string name="settings_edit">編集</string>
     <string name="settings_m3u_vod_classification_refresh">分類を更新</string>
     <string name="settings_m3u_vod_classification_summary">M3U URL と group-title ルールを使って、該当する項目を Movies に移動します。変更後は更新してプレイリストを並べ替えてください。</string>
@@ -322,7 +321,6 @@
     <string name="settings_sync_option_custom">カスタム同期</string>
     <string name="settings_sync_custom_title">%1$s のカスタム同期</string>
     <string name="settings_sync_custom_subtitle">更新するセクションを 1 つ以上選択します。</string>
-    <string name="settings_active">有効</string>
     <string name="settings_catalog_count_syncing">同期中</string>
     <string name="settings_catalog_count_queued">キュー済み</string>
     <string name="settings_catalog_count_partial">部分的</string>
@@ -568,7 +566,7 @@
     <string name="settings_no_providers">プロバイダーが設定されていません</string>
     <string name="settings_add_provider">プロバイダーを追加</string>
     <string name="settings_single_stream">単一ストリーム</string>
-    <string name="settings_provider_selector_hint">プロバイダーを選択して詳細と操作を表示します。</string>
+    <string name="settings_provider_selector_hint">プロバイダーを選択すると詳細が表示されます。切り替えは行われません。</string>
     <string name="settings_no_providers_subtitle">プロバイダーを追加すると、再生、番組表データ、その他のTV体験が利用できます。</string>
     <string name="settings_recording_storage_title">録画ストレージ</string>
     <string name="settings_recording_storage_unknown">ストレージを利用できません</string>
@@ -1067,13 +1065,10 @@
     <string name="settings_pin_forgot_hint">PINを忘れた場合は、Androidの設定でStreamVaultのアプリデータを消去するとリセットされますが、プロバイダと設定も削除されます。</string>
     <string name="settings_msg_activate_provider_not_found">プロバイダーを有効にできませんでした: プロバイダーが見つかりません</string>
     <string name="settings_msg_activate_provider_failed">プロバイダーを有効にできませんでした: %1$s</string>
-    <string name="settings_msg_connected_to">%1$sに接続しました</string>
     <string name="settings_msg_combined_profile_not_found">結合ソースを有効にできませんでした: プロファイルが見つかりません</string>
     <string name="settings_msg_combined_add_playlist_first">有効にする前に、この結合ソースにプロバイダーを1つ以上追加してください</string>
     <string name="settings_msg_combined_enable_playlist_first">有効にする前に、この結合ソースでプロバイダーを1つ以上オンにしてください</string>
-    <string name="settings_msg_combined_activated">結合ソースを有効にしました</string>
     <string name="settings_msg_combined_activate_failed">結合ソースを有効にできませんでした</string>
-    <string name="settings_msg_combined_created">結合ソースを作成しました</string>
     <string name="settings_msg_combined_deleted">結合ソースを削除しました</string>
     <string name="settings_msg_combined_playlist_added">プロバイダーを結合ソースに追加しました</string>
     <string name="settings_msg_combined_renamed">結合ソースの名前を変更しました</string>
@@ -1181,7 +1176,6 @@
     <string name="settings_combined_name_mix">%1$sミックス</string>
     <string name="settings_combined_name_pair">%1$s + %2$s</string>
     <string name="settings_combined_name_more">%1$s ほか%2$d件</string>
-    <string name="settings_combined_provider_active_suffix">%1$s • 有効</string>
     <string name="settings_audio_video_offset_ms">%1$d ms</string>
     <string name="settings_guide_default_category_favorites">お気に入り</string>
     <string name="settings_speedtest_http_error">サーバーがHTTP %1$dで応答しました</string>

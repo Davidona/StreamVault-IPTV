@@ -234,7 +234,7 @@
   <string name="library_browse_all">Duyệt tất cả</string>
   <string name="library_filter_empty">Không có mục nào khớp với bộ lọc này.</string>
   <string name="library_filter_title">Lọc thư viện</string>
-  <string name="library_full_browse_subtitle">Có %1$d tựa trong nhà cung cấp hiện tại</string>
+  <string name="library_full_browse_subtitle">Có %1$d tựa</string>
   <string name="library_full_browse_title_movies">Duyệt toàn bộ thư viện phim</string>
   <string name="library_full_browse_title_series">Duyệt toàn bộ thư viện series</string>
   <string name="library_full_browse_category_movies">Tất cả phim</string>

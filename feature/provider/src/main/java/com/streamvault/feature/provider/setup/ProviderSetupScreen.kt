@@ -837,7 +837,6 @@ fun ProviderSetupScreen(
             subtitle = stringResource(R.string.stalker_verification_inconclusive_body),
             onDismissRequest = viewModel::dismissStalkerVerificationInconclusive,
             smallScreenWidthFraction = 0.84f,
-            heightFraction = null,
             content = {},
             footer = {
                 PremiumDialogFooterButton(

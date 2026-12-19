@@ -98,21 +98,15 @@
     <string name="settings_epg_assignment_priority">%1$s · 优先 %2$d</string>
     <string name="settings_epg_remove_assignment">删除</string>
     <string name="settings_epg_no_shift">无班次</string>
-    <plurals name="settings_combined_playlist_count">
-        <item quantity="other">%1$d/%2$d 个提供商</item>
-    </plurals>
-    <string name="settings_combined_empty_status">空</string>
     <string name="settings_restore_sync_title">恢复等待同步</string>
     <string name="settings_restore_sync_description">选择立即同步的提供商。默认情况下不选择任何内容；如果您选择稍后，则将保留挂起的恢复数据。</string>
     <string name="settings_select_all">选择全部</string>
     <string name="settings_restore_sync_selected">同步已选择</string>
     <string name="settings_restore_later">后来</string>
     <string name="settings_combined_create">创建组合源</string>
-    <string name="settings_combined_use_live">用于直播电视</string>
     <string name="settings_combined_rename">重命名</string>
     <string name="settings_combined_add_playlist">添加提供商</string>
     <string name="settings_combined_delete">删除</string>
-    <string name="settings_combined_enabled_count">已启用 %1$d/%2$d 个提供商</string>
     <string name="settings_combined_empty">此组合源没有提供商。使用前请至少添加一个提供商。</string>
     <string name="settings_combined_all_disabled">此组合源中的所有提供商均已禁用。请至少启用一个，才能在直播电视中使用。</string>
     <string name="settings_combined_move_up">向上移动</string>
@@ -123,20 +117,16 @@
     <string name="settings_combined_name_hint">组合源名称</string>
     <string name="settings_combined_save">保存</string>
     <string name="settings_combined_create_title">创建组合源</string>
-    <string name="settings_combined_create_description">选择要在直播电视和指南中一起浏览的提供商。可混合使用 M3U、Xtream 和 Stalker 提供商。</string>
+    <string name="settings_combined_create_description">请选择至少两个提供商作为一个源使用。可混合使用 M3U、Xtream 和 Stalker。</string>
     <string name="settings_combined_no_playlists">暂无可组合的提供商。请先添加 M3U、Xtream 或 Stalker 提供商。</string>
     <string name="settings_combined_add_title">将提供商添加到 %1$s</string>
     <string name="settings_combined_add_description">为此组合源选择另一个提供商。</string>
     <string name="settings_combined_all_added">所有提供商已在此组合源中。</string>
     <string name="settings_combined_add">添加</string>
     <string name="settings_combined_section_title">组合源</string>
-    <string name="settings_combined_section_description">将选定的提供商作为一个直播电视和指南源浏览。</string>
+    <string name="settings_combined_section_description">将多个提供商作为一个源观看。</string>
     <string name="settings_combined_none">尚无合并来源。</string>
     <string name="settings_combined_playlist_fallback">提供商 %1$d</string>
-    <string name="settings_combined_member_enabled">在组合源中启用</string>
-    <string name="settings_combined_member_disabled">在组合源中禁用</string>
-    <string name="settings_combined_member_included">包含在此组合源中</string>
-    <string name="settings_combined_member_include_action">选择以包含此提供商</string>
     <string name="settings_combined_options">选项</string>
     <string name="settings_combined_options_title">%1$s 的选项</string>
     <string name="settings_combined_options_description">选择此组合源包含的内容，以及它如何显示提供商。</string>
@@ -167,4 +157,12 @@
     <string name="settings_epg_provider_timezone_note">适用于不含偏移量的节目指南时间。保存后会刷新此提供商的节目指南。</string>
     <string name="settings_epg_provider_timezone_hint">IANA 时区，例如 Europe/Paris。留空表示 UTC</string>
     <string name="settings_epg_provider_timezone_invalid">未知时区。请使用 IANA 名称，例如 Europe/Paris。</string>
+    <string name="settings_combined_use">使用此源</string>
+    <string name="settings_combined_create_use">创建并使用</string>
+    <string name="settings_provider_in_combined">在组合源中</string>
+    <string name="settings_provider_use">使用此提供商</string>
+    <string name="settings_provider_use_only">仅使用此提供商</string>
+    <string name="settings_msg_now_using">正在使用 %1$s</string>
+    <string name="settings_combined_delete_title">删除 %1$s？</string>
+    <string name="settings_combined_delete_message">其中的提供商会保留在应用中。如果此源正在使用，应用将恢复为单个提供商。</string>
 </resources>

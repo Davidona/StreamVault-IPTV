@@ -38,7 +38,6 @@ fun LiveQuickFiltersDialog(
         subtitle = subtitle,
         onDismissRequest = onDismiss,
         widthFraction = 0.55f,
-        heightFraction = 0.9f,
         bodyHeightFraction = 0.8f,
         initialBodyFocusRequester = contentFocusRequester,
         content = {

@@ -88,7 +88,7 @@ internal class SettingsProviderActions(
             surfaceRefreshPort.refreshRecommendations()
             surfaceRefreshPort.refreshTvInputCatalog()
             settingsOperations.requestAutomaticSyncCheck()
-            uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_connected_to, provider.name)) }
+            uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_now_using, provider.name)) }
         }
     }
 
@@ -106,7 +106,7 @@ internal class SettingsProviderActions(
                 else -> when (combinedM3uRepository.setActiveLiveSource(ActiveLiveSource.CombinedM3uSource(profileId))) {
                     is Result.Success -> {
                         surfaceRefreshPort.refreshRecommendations()
-                        uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_combined_activated)) }
+                        uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_now_using, profile.name)) }
                     }
                     is Result.Error -> uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_combined_activate_failed)) }
                     Result.Loading -> Unit
@@ -127,7 +127,7 @@ internal class SettingsProviderActions(
             when (val result = combinedM3uRepository.createProfile(name, providerIds, options)) {
                 is Result.Success -> {
                     combinedM3uRepository.setActiveLiveSource(ActiveLiveSource.CombinedM3uSource(result.data.id))
-                    uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_combined_created)) }
+                    uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_now_using, result.data.name)) }
                     onSuccess()
                 }
                 is Result.Error -> {

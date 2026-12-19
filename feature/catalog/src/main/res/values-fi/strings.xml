@@ -234,7 +234,7 @@
   <string name="library_browse_all">Selaa kaikkia</string>
   <string name="library_filter_empty">Yksikään kohde ei vastaa tätä suodatinta.</string>
   <string name="library_filter_title">Suodata kirjasto</string>
-  <string name="library_full_browse_subtitle">%1$d nimikettä saatavilla nykyisellä toimittajalla</string>
+  <string name="library_full_browse_subtitle">%1$d nimikettä saatavilla</string>
   <string name="library_full_browse_title_movies">Selaa koko elokuvakirjastoa</string>
   <string name="library_full_browse_title_series">Selaa koko sarjan kirjastoa</string>
   <string name="library_full_browse_category_movies">Kaikki elokuvat</string>

@@ -443,4 +443,5 @@
     <string name="epg_phone_schedule_for_channel">برنامهٔ %1$s</string>
     <string name="live_order_editor_hint_phone">روی یک ردیف ضربه بزنید و با پیکان‌ها آن را جابه‌جا کنید. پس از پایان، ترتیب را ذخیره کنید.</string>
     <string name="live_source_single_stream">پخش تکی</string>
+    <string name="live_source_no_content_yet">این ارائه‌دهنده هنوز محتوایی ندارد. همگام‌سازی در پس‌زمینه ادامه دارد.</string>
 </resources>

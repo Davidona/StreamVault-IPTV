@@ -124,7 +124,6 @@
     <string name="settings_external_playback_subtitle">Виберіть, який додаток відкриває потоки, коли ви відтворюєте канал або назву.</string>
     <string name="settings_external_playback_mode_internal">Внутрішній плеєр</string>
     <string name="settings_external_playback_mode_external">Зовнішній плеєр</string>
-    <string name="settings_connect">Підключити</string>
     <string name="settings_edit">Редагувати</string>
     <string name="settings_m3u_vod_classification_refresh">Оновити класифікацію</string>
     <string name="settings_m3u_vod_classification_summary">Використовує URL M3U та правила group-title, щоб переміщати відповідні записи до Фільмів. Оновіть після зміни, щоб упорядкувати плейлист.</string>
@@ -328,7 +327,6 @@
     <string name="settings_sync_option_custom">Спеціальна синхронізація</string>
     <string name="settings_sync_custom_title">Спеціальна синхронізація для %1$s</string>
     <string name="settings_sync_custom_subtitle">Виберіть один або кілька розділів для оновлення.</string>
-    <string name="settings_active">АКТИВНО</string>
     <string name="settings_catalog_count_syncing">Синхронізація</string>
     <string name="settings_catalog_count_queued">В черзі</string>
     <string name="settings_catalog_count_partial">Частковий</string>
@@ -574,7 +572,7 @@
     <string name="settings_no_providers">Немає налаштованих провайдерів</string>
     <string name="settings_add_provider">Додати провайдера</string>
     <string name="settings_single_stream">Один потік</string>
-    <string name="settings_provider_selector_hint">Виберіть провайдера, щоб переглянути деталі та дії.</string>
+    <string name="settings_provider_selector_hint">Виберіть провайдера, щоб переглянути його деталі. Це не перемикає на нього.</string>
     <string name="settings_no_providers_subtitle">Додайте провайдера, щоб відкрити відтворення, дані телегіда та інші можливості ТБ.</string>
     <plurals name="settings_provider_inventory_count">
         <item quantity="one">%d збережений провайдер</item>
@@ -1075,13 +1073,10 @@
     <string name="settings_pin_forgot_hint">Забули PIN-код? Очищення даних застосунку StreamVault у налаштуваннях Android скидає його, але також видаляє ваших провайдерів і налаштування.</string>
     <string name="settings_msg_activate_provider_not_found">Не вдалося активувати постачальника: постачальника не знайдено</string>
     <string name="settings_msg_activate_provider_failed">Не вдалося активувати постачальника: %1$s</string>
-    <string name="settings_msg_connected_to">Підключено до %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Не вдалося активувати об\'єднане джерело: профіль не знайдено</string>
     <string name="settings_msg_combined_add_playlist_first">Перед активацією додайте до цього комбінованого джерела принаймні одного провайдера</string>
     <string name="settings_msg_combined_enable_playlist_first">Перед активацією увімкніть у цьому комбінованому джерелі принаймні одного провайдера</string>
-    <string name="settings_msg_combined_activated">Комбіноване джерело активовано</string>
     <string name="settings_msg_combined_activate_failed">Не вдалося активувати об\'єднане джерело</string>
-    <string name="settings_msg_combined_created">Комбіноване джерело створено</string>
     <string name="settings_msg_combined_deleted">Комбіноване джерело видалено</string>
     <string name="settings_msg_combined_playlist_added">Провайдера додано до комбінованого джерела</string>
     <string name="settings_msg_combined_renamed">Комбіноване джерело перейменовано</string>
@@ -1189,7 +1184,6 @@
     <string name="settings_combined_name_mix">Мікс %1$s</string>
     <string name="settings_combined_name_pair">%1$s + %2$s</string>
     <string name="settings_combined_name_more">%1$s + ще %2$d</string>
-    <string name="settings_combined_provider_active_suffix">%1$s • Активний</string>
     <string name="settings_audio_video_offset_ms">%1$d ms</string>
     <string name="settings_guide_default_category_favorites">Обране</string>
     <string name="settings_speedtest_http_error">Сервер відповів кодом HTTP %1$d</string>

@@ -445,4 +445,5 @@
     <string name="epg_phone_schedule_for_channel">לוח שידורים של %1$s</string>
     <string name="live_order_editor_hint_phone">הקש על שורה ואז השתמש בחצים כדי להזיז אותה. שמור את הסדר כשתסיים.</string>
     <string name="live_source_single_stream">שידור יחיד</string>
+    <string name="live_source_no_content_yet">לספק זה אין עדיין תוכן. הסנכרון ממשיך ברקע.</string>
 </resources>

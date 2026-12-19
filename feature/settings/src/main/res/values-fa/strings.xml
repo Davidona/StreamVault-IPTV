@@ -132,7 +132,6 @@
     <string name="settings_external_playback_subtitle">انتخاب کنید هنگام پخش کانال یا عنوان، کدام برنامه جریان‌ها را باز کند.</string>
     <string name="settings_external_playback_mode_internal">پخش‌کننده داخلی</string>
     <string name="settings_external_playback_mode_external">پخش‌کننده خارجی</string>
-    <string name="settings_connect">اتصال</string>
     <string name="settings_edit">ویرایش</string>
     <string name="settings_m3u_vod_classification_refresh">تازه‌سازی طبقه‌بندی</string>
     <string name="settings_m3u_vod_classification_summary">ابتدا از شواهد URL رمزگشایی‌شده و سپس از نشانه‌های بومی‌سازی‌شده گروه و عنوان استفاده می‌کند. URLهای جریان زنده در پخش زنده می‌مانند. برای طبقه‌بندی مجدد لیست پخش، پس از تغییر این گزینه تازه‌سازی کنید.</string>
@@ -366,7 +365,6 @@
     <string name="settings_sync_option_custom">بخش‌های سفارشی</string>
     <string name="settings_sync_custom_title">همگام‌سازی سفارشی برای %1$s</string>
     <string name="settings_sync_custom_subtitle">یک یا چند بخش را برای تازه‌سازی انتخاب کنید.</string>
-    <string name="settings_active">فعال</string>
     <string name="settings_catalog_count_syncing">در حال همگام‌سازی</string>
     <string name="settings_catalog_count_queued">در صف</string>
     <string name="settings_catalog_count_partial">ناقص</string>
@@ -647,7 +645,7 @@
     <string name="settings_no_providers">هیچ ارائه‌دهنده‌ای پیکربندی نشده است</string>
     <string name="settings_add_provider">افزودن ارائه‌دهنده</string>
     <string name="settings_single_stream">پخش تکی</string>
-    <string name="settings_provider_selector_hint">یک ارائه‌دهنده ذخیره‌شده را برای مشاهده جزئیات و اقدامات آن انتخاب کنید.</string>
+    <string name="settings_provider_selector_hint">برای دیدن جزئیات، یک ارائه‌دهنده انتخاب کنید. این کار به آن جابه‌جا نمی‌شود.</string>
     <string name="settings_provider_inventory_title">ارائه‌دهندگان شما</string>
     <string name="settings_provider_in_use">در حال استفاده</string>
     <string name="settings_no_providers_subtitle">برای فعال کردن پخش، داده‌های راهنما و بقیه تجربه تلویزیون، یک ارائه‌دهنده اضافه کنید.</string>
@@ -1067,13 +1065,10 @@
     <string name="settings_pin_forgot_hint">PIN را فراموش کرده‌اید؟ پاک کردن داده‌های برنامه StreamVault در تنظیمات Android آن را بازنشانی می‌کند، اما ارائه‌دهندگان و تنظیمات شما را هم حذف می‌کند.</string>
     <string name="settings_msg_activate_provider_not_found">فعال‌سازی ارائه‌دهنده ممکن نشد: ارائه‌دهنده یافت نشد</string>
     <string name="settings_msg_activate_provider_failed">فعال‌سازی ارائه‌دهنده ممکن نشد: %1$s</string>
-    <string name="settings_msg_connected_to">به %1$s متصل شد</string>
     <string name="settings_msg_combined_profile_not_found">فعال‌سازی منبع ترکیبی ممکن نشد: نمایه یافت نشد</string>
     <string name="settings_msg_combined_add_playlist_first">پیش از فعال‌سازی، دست‌کم یک ارائه‌دهنده به این منبع ترکیبی اضافه کنید</string>
     <string name="settings_msg_combined_enable_playlist_first">پیش از فعال‌سازی، دست‌کم یک ارائه‌دهنده را در این منبع ترکیبی فعال کنید</string>
-    <string name="settings_msg_combined_activated">منبع ترکیبی فعال شد</string>
     <string name="settings_msg_combined_activate_failed">فعال‌سازی منبع ترکیبی ممکن نشد</string>
-    <string name="settings_msg_combined_created">منبع ترکیبی ایجاد شد</string>
     <string name="settings_msg_combined_deleted">منبع ترکیبی حذف شد</string>
     <string name="settings_msg_combined_playlist_added">ارائه‌دهنده به منبع ترکیبی اضافه شد</string>
     <string name="settings_msg_combined_renamed">نام منبع ترکیبی تغییر کرد</string>
@@ -1181,7 +1176,6 @@
     <string name="settings_combined_name_mix">ترکیب %1$s</string>
     <string name="settings_combined_name_pair">%1$s + %2$s</string>
     <string name="settings_combined_name_more">%1$s + %2$d مورد دیگر</string>
-    <string name="settings_combined_provider_active_suffix">%1$s • فعال</string>
     <string name="settings_audio_video_offset_ms">%1$d ms</string>
     <string name="settings_guide_default_category_favorites">موارد دلخواه</string>
     <string name="settings_speedtest_http_error">سرور با HTTP %1$d پاسخ داد</string>

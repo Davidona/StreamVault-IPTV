@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -85,6 +84,23 @@ import com.streamvault.core.ui.layout.currentAppLayout
 internal val LocalDialogCanInteract = compositionLocalOf { true }
 
 private val ScrollFadeHeight = 16.dp
+
+/** The tallest a dialog may grow. Below it the panel is always as tall as its content. */
+private const val PremiumDialogMaxHeightFraction = 0.95f
+
+/**
+ * Caps the height at [fraction] of the space available and otherwise leaves it to the content. Use it for popup panels
+ * instead of `fillMaxHeight(fraction)`, which makes a short popup as tall as a long one.
+ */
+fun Modifier.maxHeightFraction(fraction: Float): Modifier = layout { measurable, constraints ->
+    val maxHeight = if (constraints.hasBoundedHeight) {
+        (constraints.maxHeight * fraction).toInt()
+    } else {
+        constraints.maxHeight
+    }
+    val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = maxHeight))
+    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+}
 
 /**
  * Room a focused full-width dialog button needs around the body: half the scale growth of a ~800 px button at the
@@ -157,6 +173,10 @@ internal fun Modifier.dialogPanelGradient(palette: AppPalette, backdrop: DialogP
         )
     )
 
+/**
+ * The shared popup. Its height always follows its content: the body scrolls once it passes [bodyHeightFraction] of the
+ * screen, and there is deliberately no way to ask for a fixed height.
+ */
 @Composable
 fun PremiumDialog(
     title: String,
@@ -165,7 +185,6 @@ fun PremiumDialog(
     modifier: Modifier = Modifier,
     widthFraction: Float = 0.42f,
     smallScreenWidthFraction: Float = 0.9f,
-    heightFraction: Float? = 0.88f,
     bodyHeightFraction: Float = 0.5f,
     bodyScrollHint: String? = null,
     initialBodyFocusRequester: androidx.compose.ui.focus.FocusRequester? = null,
@@ -197,9 +216,7 @@ fun PremiumDialog(
                     val maxDialogBodyHeight = maxHeight * bodyHeightFraction
                     val dialogModifier = modifier
                         .fillMaxWidth(widthFraction)
-                        .then(
-                            if (heightFraction != null) Modifier.fillMaxHeight(heightFraction) else Modifier
-                        )
+                        .maxHeightFraction(PremiumDialogMaxHeightFraction)
                         .onPreviewKeyEvent(blockOpenGesture)
                     Surface(
                         modifier = dialogModifier,
@@ -270,9 +287,7 @@ fun PremiumDialog(
                     val maxDialogBodyHeight = maxHeight * bodyHeightFraction
                     val dialogModifier = modifier
                         .fillMaxWidth(resolvedWidthFraction)
-                        .then(
-                            if (heightFraction != null) Modifier.fillMaxHeight(heightFraction) else Modifier
-                        )
+                        .maxHeightFraction(PremiumDialogMaxHeightFraction)
                         .onPreviewKeyEvent(blockOpenGesture)
 
                     Surface(

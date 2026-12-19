@@ -3,7 +3,7 @@ package com.streamvault.feature.live.home
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
+import com.streamvault.core.ui.components.dialogs.maxHeightFraction
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
@@ -143,7 +143,7 @@ fun LiveM3uCategorySeriesAssignmentDialog(
         Surface(
             modifier = Modifier
                 .fillMaxWidth(0.84f)
-                .fillMaxHeight(0.86f),
+                .maxHeightFraction(0.86f),
             colors = SurfaceDefaults.colors(containerColor = SurfaceElevated)
         ) {
             Column(
@@ -159,7 +159,7 @@ fun LiveM3uCategorySeriesAssignmentDialog(
                 val listState = rememberLazyListState()
                 FocusSafeLazyColumn(
                     state = listState,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f, fill = false),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     items(

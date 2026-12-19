@@ -124,7 +124,6 @@
     <string name="settings_external_playback_subtitle">채널이나 타이틀을 재생할 때 어느 앱이 스트림을 여는지 선택하세요.</string>
     <string name="settings_external_playback_mode_internal">내부 플레이어</string>
     <string name="settings_external_playback_mode_external">외부 플레이어</string>
-    <string name="settings_connect">연결</string>
     <string name="settings_edit">편집</string>
     <string name="settings_m3u_vod_classification_refresh">분류 새로고침</string>
     <string name="settings_m3u_vod_classification_summary">M3U URL과 group-title 규칙을 사용해 일치하는 항목을 영화로 이동합니다. 이 설정을 변경한 뒤 새로고침하면 재생목록이 다시 정리됩니다.</string>
@@ -322,7 +321,6 @@
     <string name="settings_sync_option_custom">맞춤 동기화</string>
     <string name="settings_sync_custom_title">%1$s에 대한 맞춤 동기화</string>
     <string name="settings_sync_custom_subtitle">새로 고칠 섹션을 하나 이상 선택하세요.</string>
-    <string name="settings_active">활성</string>
     <string name="settings_catalog_count_syncing">동기화 중</string>
     <string name="settings_catalog_count_queued">대기열</string>
     <string name="settings_catalog_count_partial">부분</string>
@@ -568,7 +566,7 @@
     <string name="settings_no_providers">설정된 공급자가 없습니다</string>
     <string name="settings_add_provider">공급자 추가</string>
     <string name="settings_single_stream">단일 스트림</string>
-    <string name="settings_provider_selector_hint">공급자를 선택해 세부 정보와 작업을 확인하세요.</string>
+    <string name="settings_provider_selector_hint">공급자를 선택하면 세부 정보가 표시됩니다. 해당 공급자로 전환되지는 않습니다.</string>
     <string name="settings_no_providers_subtitle">제공자를 추가하면 재생, 가이드 데이터, 그리고 TV 환경의 나머지 기능을 사용할 수 있습니다.</string>
     <string name="settings_recording_storage_title">녹화 저장소</string>
     <string name="settings_recording_storage_unknown">저장소를 사용할 수 없음</string>
@@ -1065,13 +1063,10 @@
     <string name="settings_pin_forgot_hint">PIN을 잊으셨나요? Android 설정에서 StreamVault 앱 데이터를 삭제하면 재설정되지만 공급자와 설정도 함께 삭제됩니다.</string>
     <string name="settings_msg_activate_provider_not_found">공급자를 활성화할 수 없음: 공급자를 찾을 수 없음</string>
     <string name="settings_msg_activate_provider_failed">공급자를 활성화할 수 없음: %1$s</string>
-    <string name="settings_msg_connected_to">%1$s에 연결됨</string>
     <string name="settings_msg_combined_profile_not_found">통합 소스를 활성화할 수 없음: 프로필을 찾을 수 없음</string>
     <string name="settings_msg_combined_add_playlist_first">활성화하기 전에 이 통합 소스에 공급자를 하나 이상 추가하세요</string>
     <string name="settings_msg_combined_enable_playlist_first">활성화하기 전에 이 통합 소스에서 공급자를 하나 이상 사용 설정하세요</string>
-    <string name="settings_msg_combined_activated">통합 소스가 활성화되었습니다</string>
     <string name="settings_msg_combined_activate_failed">통합 소스를 활성화할 수 없음</string>
-    <string name="settings_msg_combined_created">통합 소스가 생성되었습니다</string>
     <string name="settings_msg_combined_deleted">통합 소스가 삭제되었습니다</string>
     <string name="settings_msg_combined_playlist_added">통합 소스에 공급자가 추가되었습니다</string>
     <string name="settings_msg_combined_renamed">통합 소스 이름이 변경되었습니다</string>
@@ -1179,7 +1174,6 @@
     <string name="settings_combined_name_mix">%1$s 믹스</string>
     <string name="settings_combined_name_pair">%1$s + %2$s</string>
     <string name="settings_combined_name_more">%1$s 외 %2$d개</string>
-    <string name="settings_combined_provider_active_suffix">%1$s • 활성</string>
     <string name="settings_audio_video_offset_ms">%1$d ms</string>
     <string name="settings_guide_default_category_favorites">즐겨찾기</string>
     <string name="settings_speedtest_http_error">서버가 HTTP %1$d(으)로 응답했습니다</string>

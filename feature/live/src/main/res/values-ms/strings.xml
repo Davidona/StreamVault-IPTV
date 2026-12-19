@@ -441,4 +441,5 @@
     <string name="epg_phone_schedule_for_channel">Jadual %1$s</string>
     <string name="live_order_editor_hint_phone">Ketik satu baris, kemudian gunakan anak panah untuk mengalihkannya. Simpan susunan apabila selesai.</string>
     <string name="live_source_single_stream">Strim tunggal</string>
+    <string name="live_source_no_content_yet">Penyedia ini belum mempunyai kandungan. Penyegerakannya diteruskan di latar belakang.</string>
 </resources>

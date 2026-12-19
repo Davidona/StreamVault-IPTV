@@ -41,7 +41,6 @@ internal fun BackupExportDialog(
         subtitle = stringResource(R.string.settings_backup_export_sections),
         onDismissRequest = onDismiss,
         widthFraction = 0.58f,
-        heightFraction = 0.78f,
         bodyHeightFraction = 0.58f,
         bodyScrollHint = stringResource(R.string.settings_backup_preview_scroll_hint),
         initialBodyFocusRequester = if (isTv) firstFocus else null,

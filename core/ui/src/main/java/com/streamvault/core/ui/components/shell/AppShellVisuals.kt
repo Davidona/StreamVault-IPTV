@@ -1048,7 +1048,7 @@ fun StatusPill(
             .background(if (containerAlpha != null) containerColor.copy(alpha = containerAlpha) else containerColor)
             .padding(horizontal = horizontalPadding, vertical = verticalPadding)
     ) {
-        Text(text = label, style = textStyle, color = resolvedContentColor)
+        Text(text = label, style = textStyle, color = resolvedContentColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

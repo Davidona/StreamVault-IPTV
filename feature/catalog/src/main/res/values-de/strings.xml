@@ -234,7 +234,7 @@
   <string name="library_browse_all">Alle durchsuchen</string>
   <string name="library_filter_empty">Keine Artikel entsprechen diesem Filter.</string>
   <string name="library_filter_title">Filterbibliothek</string>
-  <string name="library_full_browse_subtitle">%1$d Titel im aktuellen Anbieter verfügbar</string>
+  <string name="library_full_browse_subtitle">%1$d Titel verfügbar</string>
   <string name="library_full_browse_title_movies">Durchsuchen Sie die vollständige Filmbibliothek</string>
   <string name="library_full_browse_title_series">Durchsuchen Sie die vollständige Serienbibliothek</string>
   <string name="library_full_browse_category_movies">Alle Filme</string>

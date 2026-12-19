@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ClickableSurfaceDefaults
@@ -32,9 +33,11 @@ import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.browse.OnBackground
 import com.streamvault.core.ui.design.browse.OnSurface
+import com.streamvault.core.ui.design.browse.TextSecondary
 import com.streamvault.core.ui.design.secondarySurfaceColors
 import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.interaction.TvClickableSurface
+import com.streamvault.domain.util.shortSourceName
 import com.streamvault.domain.model.ActiveLiveSource
 import com.streamvault.domain.model.ActiveLiveSourceOption
 import com.streamvault.feature.live.R
@@ -43,6 +46,8 @@ import com.streamvault.feature.live.presentation.components.LiveSourceSwitcher
 @Composable
 fun LiveCategorySidebarHeader(
     title: String,
+    /** The source being watched, under the title. Null when there is only one and naming it says nothing. */
+    sourceName: String? = null,
     currentSource: ActiveLiveSource?,
     sourceOptions: List<ActiveLiveSourceOption>,
     showSourceSwitcher: Boolean,
@@ -68,10 +73,11 @@ fun LiveCategorySidebarHeader(
             .fillMaxWidth()
             .padding(horizontal = 10.dp)
     ) {
+        val shownSourceName = sourceName?.takeIf { it.isNotBlank() && !showSourceSwitcher }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 8.dp, start = 4.dp, end = 4.dp),
+                .padding(bottom = if (shownSourceName == null) 8.dp else 2.dp, start = 4.dp, end = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -108,6 +114,17 @@ fun LiveCategorySidebarHeader(
                     onSingleStream = onSingleStream
                 )
             }
+        }
+        // Its own row: beside Quick filters there is only room for half a server name.
+        shownSourceName?.let {
+            Text(
+                text = shortSourceName(it, maxLength = 32),
+                style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
+                color = TextSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 8.dp)
+            )
         }
         SearchInput(
             value = categorySearchQuery,

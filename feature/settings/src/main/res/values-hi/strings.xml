@@ -132,7 +132,6 @@
     <string name="settings_external_playback_subtitle">चुनें कि चैनल या शीर्षक चलाने पर कौन-सा ऐप स्ट्रीम खोलेगा।</string>
     <string name="settings_external_playback_mode_internal">आंतरिक प्लेयर</string>
     <string name="settings_external_playback_mode_external">बाहरी प्लेयर</string>
-    <string name="settings_connect">कनेक्ट करें</string>
     <string name="settings_edit">संपादित करें</string>
     <string name="settings_m3u_vod_classification_refresh">वर्गीकरण रीफ़्रेश करें</string>
     <string name="settings_m3u_vod_classification_summary">पहले डिकोड किए गए URL साक्ष्य का उपयोग करता है, फिर स्थानीयकृत समूह और शीर्षक संकेतों का। लाइव-स्ट्रीम URL लाइव टीवी में ही रहते हैं। इसे बदलने के बाद प्लेलिस्ट का पुनर्वर्गीकरण करने के लिए रीफ़्रेश करें।</string>
@@ -366,7 +365,6 @@
     <string name="settings_sync_option_custom">कस्टम सेक्शन</string>
     <string name="settings_sync_custom_title">%1$s के लिए कस्टम सिंक</string>
     <string name="settings_sync_custom_subtitle">रीफ़्रेश करने के लिए एक या अधिक सेक्शन चुनें।</string>
-    <string name="settings_active">ACTIVE</string>
     <string name="settings_catalog_count_syncing">सिंक हो रहा है</string>
     <string name="settings_catalog_count_queued">कतार में</string>
     <string name="settings_catalog_count_partial">आंशिक</string>
@@ -647,7 +645,7 @@
     <string name="settings_no_providers">कोई प्रोवाइडर कॉन्फ़िगर नहीं</string>
     <string name="settings_add_provider">प्रोवाइडर जोड़ें</string>
     <string name="settings_single_stream">एकल स्ट्रीम</string>
-    <string name="settings_provider_selector_hint">विवरण और क्रियाएँ देखने के लिए सहेजा गया प्रोवाइडर चुनें।</string>
+    <string name="settings_provider_selector_hint">विवरण देखने के लिए कोई प्रोवाइडर चुनें। इससे उस पर स्विच नहीं होता।</string>
     <string name="settings_provider_inventory_title">आपके प्रोवाइडर</string>
     <string name="settings_provider_in_use">उपयोग में</string>
     <string name="settings_no_providers_subtitle">प्लेबैक, गाइड डेटा और बाकी टीवी अनुभव अनलॉक करने के लिए प्रोवाइडर जोड़ें।</string>
@@ -1067,13 +1065,10 @@
     <string name="settings_pin_forgot_hint">PIN भूल गए? Android सेटिंग में StreamVault का ऐप डेटा साफ़ करने से यह रीसेट हो जाता है, लेकिन आपके प्रोवाइडर और सेटिंग भी हट जाती हैं।</string>
     <string name="settings_msg_activate_provider_not_found">प्रदाता सक्रिय नहीं किया जा सका: प्रदाता नहीं मिला</string>
     <string name="settings_msg_activate_provider_failed">प्रदाता सक्रिय नहीं किया जा सका: %1$s</string>
-    <string name="settings_msg_connected_to">%1$s से कनेक्ट हो गया</string>
     <string name="settings_msg_combined_profile_not_found">संयुक्त स्रोत सक्रिय नहीं किया जा सका: प्रोफ़ाइल नहीं मिली</string>
     <string name="settings_msg_combined_add_playlist_first">सक्रिय करने से पहले इस संयुक्त स्रोत में कम से कम एक प्रोवाइडर जोड़ें</string>
     <string name="settings_msg_combined_enable_playlist_first">सक्रिय करने से पहले इस संयुक्त स्रोत में कम से कम एक प्रोवाइडर सक्षम करें</string>
-    <string name="settings_msg_combined_activated">संयुक्त स्रोत सक्रिय किया गया</string>
     <string name="settings_msg_combined_activate_failed">संयुक्त स्रोत सक्रिय नहीं किया जा सका</string>
-    <string name="settings_msg_combined_created">संयुक्त स्रोत बनाया गया</string>
     <string name="settings_msg_combined_deleted">संयुक्त स्रोत हटाया गया</string>
     <string name="settings_msg_combined_playlist_added">प्रोवाइडर संयुक्त स्रोत में जोड़ा गया</string>
     <string name="settings_msg_combined_renamed">संयुक्त स्रोत का नाम बदला गया</string>
@@ -1181,7 +1176,6 @@
     <string name="settings_combined_name_mix">%1$s मिक्स</string>
     <string name="settings_combined_name_pair">%1$s + %2$s</string>
     <string name="settings_combined_name_more">%1$s + %2$d और</string>
-    <string name="settings_combined_provider_active_suffix">%1$s • सक्रिय</string>
     <string name="settings_audio_video_offset_ms">%1$d ms</string>
     <string name="settings_guide_default_category_favorites">पसंदीदा</string>
     <string name="settings_speedtest_http_error">सर्वर ने HTTP %1$d के साथ उत्तर दिया</string>

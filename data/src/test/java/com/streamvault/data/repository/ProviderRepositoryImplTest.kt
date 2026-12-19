@@ -196,6 +196,7 @@ class ProviderRepositoryImplTest {
 
     init {
         whenever(preferencesRepository.xtreamBase64TextCompatibility).thenReturn(flowOf(false))
+        whenever(preferencesRepository.activeLiveSource).thenReturn(flowOf(null))
         kotlinx.coroutines.runBlocking {
             whenever(programDao.deleteByProviderChunk(any(), any())).thenReturn(0)
             whenever(channelDao.deleteByProviderChunk(any(), any())).thenReturn(0)
@@ -1107,6 +1108,14 @@ class ProviderRepositoryImplTest {
             key != null && key.startsWith("provider:") && key.endsWith("|stream:800") &&
                 this["live:category:news"] == listOf(key)
         })
+        // Split categories are listed, ordered and therefore reconciled as "provider › category".
+        whenever(profiles.getAll()).thenReturn(flowOf(listOf(
+            com.streamvault.data.local.entity.CombinedM3uProfileEntity(
+                id = 31L, identityKey = "profile-uuid", name = "Combined", mergeLiveCategories = false))))
+        assertThat(repo.refreshProviderData(9L, false, null, null).isSuccess).isTrue()
+        verify(liveChannelOrderRepository).reconcileCompleteCatalog(eq("combined:profile-uuid"), argThat {
+            "live:category:news" !in this && this["live:category:playlist › news"]?.size == 1
+        })
         clearInvocations(liveChannelOrderRepository)
         whenever(members.getForProfileSync(31L)).thenReturn(listOf(
             com.streamvault.data.local.entity.CombinedM3uProfileMemberWithProvider(id = 1L, profileId = 31L,
@@ -1168,7 +1177,9 @@ class ProviderRepositoryImplTest {
         lastSyncedAt = 0L
     )
 
-    private suspend fun runManualRefreshWithCommittedVod(): Result<Unit> {
+    private suspend fun runManualRefreshWithCommittedVod(
+        repository: ProviderRepositoryImpl = this.repository
+    ): Result<Unit> {
         whenever(syncManager.sync(9L, false, null, null)).thenReturn(Result.success(Unit))
         whenever(syncManager.currentSyncState(9L)).thenReturn(SyncState.Success(1L))
         whenever(channelDao.getCount(9L)).thenReturn(flowOf(0))
@@ -1203,6 +1214,101 @@ class ProviderRepositoryImplTest {
         verify(providerDao).setActive(9L)
         verify(preferencesRepository).setLastActiveProviderId(9L)
         verify(preferencesRepository).setActiveLiveSource(ActiveLiveSource.ProviderSource(9L))
+    }
+
+    private suspend fun repositoryOnCombinedSource(vararg memberEnabled: Boolean): ProviderRepositoryImpl {
+        val members = mock<com.streamvault.data.local.dao.CombinedM3uProfileMemberDao>()
+        whenever(members.getForProfileSync(7L)).thenReturn(
+            memberEnabled.mapIndexed { index, enabled ->
+                CombinedM3uProfileMemberWithProvider(index + 1L, 7L, providerId = index + 1L, priority = index, enabled = enabled, providerName = "P$index")
+            }
+        )
+        whenever(preferencesRepository.activeLiveSource).thenReturn(flowOf(ActiveLiveSource.CombinedM3uSource(7L)))
+        return createRepository(combinedMembers = members)
+    }
+
+    @Test
+    fun `manual refresh activating a provider leaves the combined source the user is on`() = runTest {
+        val onCombined = repositoryOnCombinedSource(true, false)
+        whenever(providerDao.getById(9L)).thenReturn(xtreamEntity(9L, active = false))
+        whenever(providerDao.getAllSync()).thenReturn(listOf(xtreamEntity(9L, active = false)))
+
+        assertThat(runManualRefreshWithCommittedVod(onCombined).isSuccess).isTrue()
+
+        verify(providerDao).setActive(9L)
+        verify(preferencesRepository, never()).setActiveLiveSource(anyOrNull())
+    }
+
+    @Test
+    fun `manual refresh replaces a combined source that has no enabled provider left`() = runTest {
+        val onEmptyCombined = repositoryOnCombinedSource(false, false)
+        whenever(providerDao.getById(9L)).thenReturn(xtreamEntity(9L, active = false))
+        whenever(providerDao.getAllSync()).thenReturn(listOf(xtreamEntity(9L, active = false)))
+
+        assertThat(runManualRefreshWithCommittedVod(onEmptyCombined).isSuccess).isTrue()
+
+        verify(preferencesRepository).setActiveLiveSource(ActiveLiveSource.ProviderSource(9L))
+    }
+
+    @Test
+    fun `startup replaces login based names and leaves names the user chose`() = runTest {
+        val profiles: com.streamvault.data.local.dao.CombinedM3uProfileDao = mock()
+        fun account(id: Long, name: String, login: String) = Provider(
+            id = id, name = name, type = ProviderType.XTREAM_CODES, serverUrl = "http://tv.example.com:8080", username = login
+        )
+        val accounts = listOf(
+            account(1L, "joe@tv.example.com:8080", "joe"),
+            account(2L, "ann@tv.example.com:8080", "ann"),
+            account(3L, "Living room", "sam")
+        )
+        val names = accounts.associate { it.id to it.name }.toMutableMap()
+        whenever(providerDao.getAllSync()).thenAnswer { accounts.map { it.copy(name = names.getValue(it.id)).toEntity() } }
+        accounts.forEach { whenever(providerCapabilityResolver.snapshot(it.id)).thenReturn(it.toProviderSnapshot()) }
+        accounts.forEach { whenever(providerDao.getById(it.id)).thenReturn(it.toEntity()) }
+        whenever(providerDao.updateName(any(), any())).thenAnswer { names[it.getArgument(0)] = it.getArgument(1); Unit }
+        whenever(profiles.getAll()).thenReturn(flowOf(listOf(
+            com.streamvault.data.local.entity.CombinedM3uProfileEntity(id = 31L, name = "joe@tv.example.com:8080 + Living room"))))
+
+        createRepository(combinedProfiles = profiles, combinedMembers = mock()).replaceOutdatedAutomaticNames()
+
+        assertThat(names.values).containsExactly("tv.example.com", "tv.example.com (2)", "Living room").inOrder()
+        verify(profiles).rename(eq(31L), eq("tv.example.com + Living room"), any())
+        verify(liveChannelOrderRepository).migrateCombinedProviderName("joe@tv.example.com:8080", "tv.example.com")
+    }
+
+    @Test
+    fun `reconcile moves the active provider to the live source the user is watching`() = runTest {
+        whenever(preferencesRepository.activeLiveSource).thenReturn(flowOf(ActiveLiveSource.ProviderSource(1L)))
+        whenever(providerDao.getAllSync()).thenReturn(listOf(xtreamEntity(1L, active = false), xtreamEntity(2L, active = true)))
+        whenever(providerDao.getById(1L)).thenReturn(xtreamEntity(1L, active = false))
+        whenever(channelDao.getCount(1L)).thenReturn(flowOf(5))
+
+        repository.reconcileActiveSelection()
+
+        verify(providerDao).setActive(1L)
+        verify(preferencesRepository, never()).setActiveLiveSource(anyOrNull())
+    }
+
+    @Test
+    fun `reconcile moves the live source when its provider is gone`() = runTest {
+        whenever(preferencesRepository.activeLiveSource).thenReturn(flowOf(ActiveLiveSource.ProviderSource(1L)))
+        whenever(providerDao.getAllSync()).thenReturn(listOf(xtreamEntity(2L, active = true)))
+
+        repository.reconcileActiveSelection()
+
+        verify(preferencesRepository).setActiveLiveSource(ActiveLiveSource.ProviderSource(2L))
+        verify(providerDao, never()).setActive(any())
+    }
+
+    @Test
+    fun `reconcile leaves a usable combined source and matching selections alone`() = runTest {
+        repositoryOnCombinedSource(true).reconcileActiveSelection()
+        whenever(preferencesRepository.activeLiveSource).thenReturn(flowOf(ActiveLiveSource.ProviderSource(2L)))
+        whenever(providerDao.getAllSync()).thenReturn(listOf(xtreamEntity(2L, active = true)))
+        repository.reconcileActiveSelection()
+
+        verify(providerDao, never()).setActive(any())
+        verify(preferencesRepository, never()).setActiveLiveSource(anyOrNull())
     }
 
     @Test

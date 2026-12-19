@@ -132,7 +132,6 @@
     <string name="settings_external_playback_subtitle">Изберете која апликација ги отвора преносите кога пуштате канал или наслов.</string>
     <string name="settings_external_playback_mode_internal">Внатрешен плеер</string>
     <string name="settings_external_playback_mode_external">Надворешен плеер</string>
-    <string name="settings_connect">Поврзи</string>
     <string name="settings_edit">Уреди</string>
     <string name="settings_m3u_vod_classification_refresh">Освежи класификација</string>
     <string name="settings_m3u_vod_classification_summary">Прво користи декодирани URL докази, потоа локализирани навестувања од групата и насловот. URL-а за пренос во живо остануваат во ТВ во живо. Освежете по оваа промена за да ја рекласифицирате плејлистата.</string>
@@ -366,7 +365,6 @@
     <string name="settings_sync_option_custom">Прилагодени секции</string>
     <string name="settings_sync_custom_title">Прилагодена синхронизација за %1$s</string>
     <string name="settings_sync_custom_subtitle">Изберете една или повеќе секции за освежување.</string>
-    <string name="settings_active">АКТИВЕН</string>
     <string name="settings_catalog_count_syncing">Синхронизирање</string>
     <string name="settings_catalog_count_queued">На чекање</string>
     <string name="settings_catalog_count_partial">Делумно</string>
@@ -647,7 +645,7 @@
     <string name="settings_no_providers">Нема конфигурирани провајдери</string>
     <string name="settings_add_provider">Додај провајдер</string>
     <string name="settings_single_stream">Единечен стрим</string>
-    <string name="settings_provider_selector_hint">Изберете зачуван провајдер за да ги видите неговите детали и дејства.</string>
+    <string name="settings_provider_selector_hint">Изберете провајдер за да ги видите неговите детали. Ова не префрла на него.</string>
     <string name="settings_provider_inventory_title">Вашите провајдери</string>
     <string name="settings_provider_in_use">Во употреба</string>
     <string name="settings_no_providers_subtitle">Додајте провајдер за да отклучите репродукција, податоци од водичот и остатокот од ТВ искуството.</string>
@@ -1067,13 +1065,10 @@
     <string name="settings_pin_forgot_hint">Го заборавивте PIN-кодот? Бришењето на податоците на апликацијата StreamVault во поставките на Android го ресетира, но ги отстранува и вашите провајдери и поставки.</string>
     <string name="settings_msg_activate_provider_not_found">Давателот не може да се активира: давателот не е пронајден</string>
     <string name="settings_msg_activate_provider_failed">Давателот не може да се активира: %1$s</string>
-    <string name="settings_msg_connected_to">Поврзано со %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Комбинираниот извор не може да се активира: профилот не е пронајден</string>
     <string name="settings_msg_combined_add_playlist_first">Додајте барем еден провајдер во овој комбиниран извор пред да го активирате</string>
     <string name="settings_msg_combined_enable_playlist_first">Овозможете барем еден провајдер во овој комбиниран извор пред да го активирате</string>
-    <string name="settings_msg_combined_activated">Комбинираниот извор е активиран</string>
     <string name="settings_msg_combined_activate_failed">Комбинираниот извор не може да се активира</string>
-    <string name="settings_msg_combined_created">Комбинираниот извор е создаден</string>
     <string name="settings_msg_combined_deleted">Комбинираниот извор е избришан</string>
     <string name="settings_msg_combined_playlist_added">Провајдерот е додаден во комбинираниот извор</string>
     <string name="settings_msg_combined_renamed">Комбинираниот извор е преименуван</string>
@@ -1181,7 +1176,6 @@
     <string name="settings_combined_name_mix">Микс %1$s</string>
     <string name="settings_combined_name_pair">%1$s + %2$s</string>
     <string name="settings_combined_name_more">%1$s + уште %2$d</string>
-    <string name="settings_combined_provider_active_suffix">%1$s • Активен</string>
     <string name="settings_audio_video_offset_ms">%1$d ms</string>
     <string name="settings_guide_default_category_favorites">Омилени</string>
     <string name="settings_speedtest_http_error">Серверот одговори со HTTP %1$d</string>

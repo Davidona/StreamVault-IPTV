@@ -405,7 +405,6 @@ fun AddonsScreen(
             title = stringResource(R.string.stremio_remove_confirm_title),
             subtitle = stringResource(R.string.stremio_remove_confirm_body, entry.addon.name),
             onDismissRequest = { pendingRemoval = null },
-            heightFraction = null,
             content = {},
             footer = {
                 PremiumDialogFooterButton(
@@ -698,7 +697,6 @@ private fun InstallAddonDialog(
         subtitle = stringResource(R.string.stremio_install_description),
         onDismissRequest = { if (!installing) onDismiss() },
         widthFraction = 0.62f,
-        heightFraction = null,
         content = {
             AddonUrlField(
                 url = url,

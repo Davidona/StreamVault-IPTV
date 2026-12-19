@@ -322,7 +322,7 @@ private fun VodModernShelves(
             subtitle = stringResource(R.string.vod_category_picker_subtitle),
             categories = rows.map { row ->
                 VodCategoryOption(
-                    name = row.category.name,
+                    name = row.category.oneLineLabel,
                     count = row.items.size,
                     onClick = { onCategoryClick(row.category) }
                 )
@@ -403,7 +403,7 @@ private fun VodClassicCategories(
             title = stringResource(R.string.vod_category_picker_title),
             subtitle = stringResource(R.string.vod_category_picker_subtitle),
             categories = rows.map { row ->
-                VodCategoryOption(row.category.name, row.items.size, { onCategoryClick(row.category) })
+                VodCategoryOption(row.category.oneLineLabel, row.items.size, { onCategoryClick(row.category) })
             },
             onDismiss = { showCategoryPicker = false }
         )

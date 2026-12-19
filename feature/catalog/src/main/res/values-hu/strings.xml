@@ -234,7 +234,7 @@
   <string name="library_browse_all">Összes böngészése</string>
   <string name="library_filter_empty">Egyetlen elem sem felel meg ennek a szűrőnek.</string>
   <string name="library_filter_title">Könyvtár szűrése</string>
-  <string name="library_full_browse_subtitle">A jelenlegi szolgáltatóban %1$d cím érhető el</string>
+  <string name="library_full_browse_subtitle">%1$d cím érhető el</string>
   <string name="library_full_browse_title_movies">Teljes filmkönyvtár böngészése</string>
   <string name="library_full_browse_title_series">Teljes sorozatkönyvtár böngészése</string>
   <string name="library_full_browse_category_movies">Összes film</string>

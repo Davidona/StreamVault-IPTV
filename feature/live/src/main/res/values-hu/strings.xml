@@ -443,4 +443,5 @@
     <string name="epg_phone_schedule_for_channel">Műsor: %1$s</string>
     <string name="live_order_editor_hint_phone">Koppints egy sorra, majd mozgasd a nyilakkal. Mentsd a sorrendet, ha végeztél.</string>
     <string name="live_source_single_stream">Egyedi stream</string>
+    <string name="live_source_no_content_yet">Ennek a szolgáltatónak még nincs tartalma. A szinkronizálás a háttérben folytatódik.</string>
 </resources>

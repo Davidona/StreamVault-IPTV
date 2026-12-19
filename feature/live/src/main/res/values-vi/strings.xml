@@ -442,4 +442,5 @@
     <string name="epg_phone_schedule_for_channel">Lịch phát sóng của %1$s</string>
     <string name="live_order_editor_hint_phone">Chạm vào một hàng, rồi dùng các mũi tên để di chuyển. Lưu thứ tự khi bạn xong.</string>
     <string name="live_source_single_stream">Luồng đơn</string>
+    <string name="live_source_no_content_yet">Nhà cung cấp này chưa có nội dung. Quá trình đồng bộ vẫn tiếp tục trong nền.</string>
 </resources>

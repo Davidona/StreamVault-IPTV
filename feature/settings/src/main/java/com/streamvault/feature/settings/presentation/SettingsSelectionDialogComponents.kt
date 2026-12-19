@@ -64,7 +64,6 @@ internal fun SettingsSingleChoiceDialog(
         subtitle = subtitle,
         onDismissRequest = onDismiss,
         widthFraction = widthFraction,
-        heightFraction = null,
         bodyHeightFraction = bodyHeightFraction,
         content = {
             CompositionLocalProvider(LocalFocusSelectedChoice provides true) {

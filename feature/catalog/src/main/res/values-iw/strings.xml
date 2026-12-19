@@ -234,7 +234,7 @@
   <string name="library_browse_all">עיין בהכל</string>
   <string name="library_filter_empty">אין פריטים שתואמים למסנן זה.</string>
   <string name="library_filter_title">ספריית סינון</string>
-  <string name="library_full_browse_subtitle">%1$d כותרים זמינים בספק הנוכחי</string>
+  <string name="library_full_browse_subtitle">%1$d כותרים זמינים</string>
   <string name="library_full_browse_title_movies">עיין בספריית הסרטים המלאה</string>
   <string name="library_full_browse_title_series">עיין בספריית הסדרה המלאה</string>
   <string name="library_full_browse_category_movies">כל הסרטים</string>

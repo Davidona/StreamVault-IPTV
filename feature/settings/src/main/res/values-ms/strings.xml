@@ -132,7 +132,6 @@
     <string name="settings_external_playback_subtitle">Pilih apl mana yang membuka strim apabila anda memainkan saluran atau tajuk.</string>
     <string name="settings_external_playback_mode_internal">Pemain dalaman</string>
     <string name="settings_external_playback_mode_external">Pemain luaran</string>
-    <string name="settings_connect">Sambung</string>
     <string name="settings_edit">Edit</string>
     <string name="settings_m3u_vod_classification_refresh">Segarkan Pengelasan</string>
     <string name="settings_m3u_vod_classification_summary">Menggunakan bukti URL yang dinyahkod dahulu, kemudian petunjuk kumpulan dan tajuk setempat. URL strim langsung kekal dalam TV Langsung. Segarkan selepas menukar ini untuk mengelaskan semula senarai main.</string>
@@ -365,7 +364,6 @@
     <string name="settings_sync_option_custom">Bahagian Tersuai</string>
     <string name="settings_sync_custom_title">Segerakkan Tersuai untuk %1$s</string>
     <string name="settings_sync_custom_subtitle">Pilih satu atau lebih bahagian untuk disegarkan.</string>
-    <string name="settings_active">AKTIF</string>
     <string name="settings_catalog_count_syncing">Menyegerakkan</string>
     <string name="settings_catalog_count_queued">Dalam baris gilir</string>
     <string name="settings_catalog_count_partial">Separa</string>
@@ -646,7 +644,7 @@
     <string name="settings_no_providers">Tiada pembekal dikonfigurasikan</string>
     <string name="settings_add_provider">Tambah Pembekal</string>
     <string name="settings_single_stream">Strim tunggal</string>
-    <string name="settings_provider_selector_hint">Pilih pembekal yang disimpan untuk melihat butiran dan tindakannya.</string>
+    <string name="settings_provider_selector_hint">Pilih penyedia untuk melihat butirannya. Ini tidak beralih kepadanya.</string>
     <string name="settings_provider_inventory_title">Pembekal anda</string>
     <string name="settings_provider_in_use">Sedang digunakan</string>
     <string name="settings_no_providers_subtitle">Tambah pembekal untuk membuka main balik, data panduan dan seluruh pengalaman TV.</string>
@@ -1064,13 +1062,10 @@
     <string name="settings_pin_forgot_hint">Terlupa PIN? Mengosongkan data apl StreamVault dalam tetapan Android akan menetapkannya semula, tetapi turut membuang pembekal dan tetapan anda.</string>
     <string name="settings_msg_activate_provider_not_found">Tidak dapat mengaktifkan penyedia: penyedia tidak ditemui</string>
     <string name="settings_msg_activate_provider_failed">Tidak dapat mengaktifkan penyedia: %1$s</string>
-    <string name="settings_msg_connected_to">Disambungkan ke %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Tidak dapat mengaktifkan sumber gabungan: profil tidak ditemui</string>
     <string name="settings_msg_combined_add_playlist_first">Tambah sekurang-kurangnya satu penyedia ke sumber gabungan ini sebelum mengaktifkannya</string>
     <string name="settings_msg_combined_enable_playlist_first">Dayakan sekurang-kurangnya satu penyedia dalam sumber gabungan ini sebelum mengaktifkannya</string>
-    <string name="settings_msg_combined_activated">Sumber gabungan diaktifkan</string>
     <string name="settings_msg_combined_activate_failed">Tidak dapat mengaktifkan sumber gabungan</string>
-    <string name="settings_msg_combined_created">Sumber gabungan dicipta</string>
     <string name="settings_msg_combined_deleted">Sumber gabungan dipadam</string>
     <string name="settings_msg_combined_playlist_added">Penyedia ditambah ke sumber gabungan</string>
     <string name="settings_msg_combined_renamed">Sumber gabungan dinamakan semula</string>
@@ -1178,7 +1173,6 @@
     <string name="settings_combined_name_mix">Campuran %1$s</string>
     <string name="settings_combined_name_pair">%1$s + %2$s</string>
     <string name="settings_combined_name_more">%1$s + %2$d lagi</string>
-    <string name="settings_combined_provider_active_suffix">%1$s • Aktif</string>
     <string name="settings_audio_video_offset_ms">%1$d ms</string>
     <string name="settings_guide_default_category_favorites">Kegemaran</string>
     <string name="settings_speedtest_http_error">Pelayan membalas dengan HTTP %1$d</string>

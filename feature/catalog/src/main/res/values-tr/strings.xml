@@ -234,7 +234,7 @@
   <string name="library_browse_all">Tümüne Göz At</string>
   <string name="library_filter_empty">Bu filtreyle eşleşen öğe yok.</string>
   <string name="library_filter_title">Kütüphaneyi Filtrele</string>
-  <string name="library_full_browse_subtitle">Geçerli sağlayıcıda %1$d başlık mevcut</string>
+  <string name="library_full_browse_subtitle">%1$d başlık mevcut</string>
   <string name="library_full_browse_title_movies">Tam Film Kütüphanesine Göz Atın</string>
   <string name="library_full_browse_title_series">Tam Seri Kütüphanesine Göz Atın</string>
   <string name="library_full_browse_category_movies">Tüm filmler</string>

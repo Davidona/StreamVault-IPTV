@@ -223,7 +223,7 @@ private fun resolvedSettingsCatalog(
         setting("sources.sync", SettingsCategory.SOURCES, SettingsPage.PROVIDERS, R.string.settings_sync_btn, "refresh provider"),
         setting("sources.delete", SettingsCategory.SOURCES, SettingsPage.PROVIDERS, R.string.settings_delete, "remove provider"),
         setting("sources.parental_categories", SettingsCategory.PRIVACY, null, R.string.settings_provider_category_controls_action, "protected categories", "hidden categories"),
-        setting("sources.combined.active", SettingsCategory.SOURCES, SettingsPage.PROVIDERS, R.string.settings_combined_use_live, "combined source"),
+        setting("sources.combined.active", SettingsCategory.SOURCES, SettingsPage.PROVIDERS, R.string.settings_combined_section_title, "combined source", "combine providers"),
         setting("sources.combined.members", SettingsCategory.SOURCES, SettingsPage.PROVIDERS, R.string.settings_combined_add_playlist, "combined source members"),
         setting("sources.combined.delete", SettingsCategory.SOURCES, SettingsPage.PROVIDERS, R.string.settings_combined_delete, "remove combined source"),
         setting("sources.m3u_vod_classification", SettingsCategory.SOURCES, SettingsPage.SOURCE_COMPATIBILITY, R.string.settings_m3u_vod_classification_title, "movies", "series"),

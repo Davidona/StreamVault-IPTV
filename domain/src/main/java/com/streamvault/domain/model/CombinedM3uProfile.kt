@@ -22,7 +22,8 @@ data class CombinedM3uProfile(
  * Per-profile choices from the create/edit dialog.
  * - [mergeLiveCategories]: true merges same-named Live categories across members; false lists each
  *   member's categories separately as "Provider › Category".
- * - [includeMovies] / [includeSeries]: stored for merged Movies/Series (later phase); not used yet.
+ * - [includeMovies] / [includeSeries]: true combines that section across members; false shows the first
+ *   enabled member only.
  */
 data class CombinedSourceOptions(
     val mergeLiveCategories: Boolean = false,

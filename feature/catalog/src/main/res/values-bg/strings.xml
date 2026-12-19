@@ -234,7 +234,7 @@
   <string name="library_browse_all">Разгледай всичко</string>
   <string name="library_filter_empty">Няма елементи, отговарящи на този филтър.</string>
   <string name="library_filter_title">Филтрирай библиотеката</string>
-  <string name="library_full_browse_subtitle">%1$d заглавия, налични при текущия доставчик</string>
+  <string name="library_full_browse_subtitle">%1$d налични заглавия</string>
   <string name="library_full_browse_title_movies">Разгледай цялата филмова библиотека</string>
   <string name="library_full_browse_title_series">Разгледай цялата библиотека със сериали</string>
   <string name="library_full_browse_category_movies">Всички филми</string>

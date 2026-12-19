@@ -994,6 +994,7 @@ fun LiveHomeScreen(
                         }
                         LiveCategorySidebarHeader(
                             title = stringResource(R.string.home_categories_title),
+                            sourceName = uiState.visibleLiveSourceName,
                             currentSource = uiState.activeLiveSource,
                             sourceOptions = uiState.liveSourceOptions,
                             showSourceSwitcher = shouldShowLiveSourceSwitcher,

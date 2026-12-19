@@ -50,6 +50,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -74,6 +75,7 @@ import com.streamvault.core.ui.layout.AppLayout
 import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.core.ui.layout.isRoomyPhoneLayout
 import com.streamvault.core.ui.layout.isWidePhoneLayout
+import com.streamvault.domain.util.shortSourceName
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.LiveTvChannelMode
@@ -494,6 +496,8 @@ private fun LivePhoneUprightBrowse(
                 onClick = chrome.onOpenSource,
                 modifier = Modifier.padding(horizontal = inner).padding(bottom = spacing.xs)
             )
+        } else if (!chrome.searchVisible) {
+            LivePhoneSourceName(m.uiState, Modifier.padding(horizontal = inner).padding(bottom = spacing.xs))
         }
         LivePhoneCategoryChips(
             m = m,
@@ -683,6 +687,20 @@ private fun LivePhoneSearchField(
         placeholder = stringResource(R.string.home_search_channels),
         modifier = modifier,
         activateOnEntry = activateOnEntry
+    )
+}
+
+/** Names the active source when the pill that would show it is switched off. */
+@Composable
+private fun LivePhoneSourceName(uiState: HomeUiState, modifier: Modifier = Modifier) {
+    val name = uiState.visibleLiveSourceName ?: return
+    Text(
+        text = shortSourceName(name),
+        style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
+        color = BrowseColors.TextSecondary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier
     )
 }
 

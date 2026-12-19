@@ -443,4 +443,5 @@
     <string name="epg_phone_schedule_for_channel">Ohjelmat: %1$s</string>
     <string name="live_order_editor_hint_phone">Napauta riviä ja siirrä sitä nuolilla. Tallenna järjestys, kun olet valmis.</string>
     <string name="live_source_single_stream">Yksittäinen striimi</string>
+    <string name="live_source_no_content_yet">Tällä palveluntarjoajalla ei ole vielä sisältöä. Synkronointi jatkuu taustalla.</string>
 </resources>

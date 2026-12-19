@@ -234,7 +234,7 @@
   <string name="library_browse_all">모두 둘러보기</string>
   <string name="library_filter_empty">이 필터와 일치하는 항목이 없습니다.</string>
   <string name="library_filter_title">라이브러리 필터</string>
-  <string name="library_full_browse_subtitle">현재 제공자에서 이용 가능한 제목 %1$d개</string>
+  <string name="library_full_browse_subtitle">이용 가능한 제목 %1$d개</string>
   <string name="library_full_browse_title_movies">전체 영화 라이브러리 탐색</string>
   <string name="library_full_browse_title_series">전체 시리즈 라이브러리 둘러보기</string>
   <string name="library_full_browse_category_movies">모든 영화</string>

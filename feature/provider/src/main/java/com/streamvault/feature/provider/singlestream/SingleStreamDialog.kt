@@ -161,7 +161,6 @@ fun SingleStreamDialog(
         subtitle = subtitle,
         onDismissRequest = { if (!viewModel.onBack()) onDismiss() },
         // The panel fits its page instead of a fixed height with empty space under the buttons.
-        heightFraction = null,
         initialBodyFocusRequester = bodyFocus.takeUnless { focusPrimaryFirst },
         content = {
             when (state.step) {

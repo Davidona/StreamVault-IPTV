@@ -234,7 +234,7 @@
   <string name="library_browse_all">すべて閲覧</string>
   <string name="library_filter_empty">この条件に一致する項目はありません。</string>
   <string name="library_filter_title">ライブラリを絞り込む</string>
-  <string name="library_full_browse_subtitle">現在のプロバイダーで利用可能なタイトルは %1$d 件です</string>
+  <string name="library_full_browse_subtitle">%1$d 件のタイトルを利用可能</string>
   <string name="library_full_browse_title_movies">映画ライブラリ全体を閲覧</string>
   <string name="library_full_browse_title_series">シリーズライブラリ全体を閲覧</string>
   <string name="library_full_browse_category_movies">すべての映画</string>

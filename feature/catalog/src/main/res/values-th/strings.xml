@@ -234,7 +234,7 @@
   <string name="library_browse_all">เรียกดูทั้งหมด</string>
   <string name="library_filter_empty">ไม่มีรายการที่ตรงกับตัวกรองนี้</string>
   <string name="library_filter_title">กรองคลัง</string>
-  <string name="library_full_browse_subtitle">มี %1$d เรื่องในผู้ให้บริการปัจจุบัน</string>
+  <string name="library_full_browse_subtitle">มี %1$d เรื่อง</string>
   <string name="library_full_browse_title_movies">เรียกดูคลังภาพยนตร์ทั้งหมด</string>
   <string name="library_full_browse_title_series">เรียกดูคลังซีรีส์ทั้งหมด</string>
   <string name="library_full_browse_category_movies">ภาพยนตร์ทั้งหมด</string>

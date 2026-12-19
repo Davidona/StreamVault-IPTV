@@ -234,7 +234,7 @@
   <string name="library_browse_all">مرور همه</string>
   <string name="library_filter_empty">هیچ موردی با این فیلتر مطابقت ندارد.</string>
   <string name="library_filter_title">فیلتر کتابخانه</string>
-  <string name="library_full_browse_subtitle">%1$d عنوان در سرویس‌دهنده فعلی موجود است</string>
+  <string name="library_full_browse_subtitle">%1$d عنوان موجود است</string>
   <string name="library_full_browse_title_movies">مرور کل کتابخانه فیلم</string>
   <string name="library_full_browse_title_series">مرور کل کتابخانه سریال</string>
   <string name="library_full_browse_category_movies">همه فیلم‌ها</string>

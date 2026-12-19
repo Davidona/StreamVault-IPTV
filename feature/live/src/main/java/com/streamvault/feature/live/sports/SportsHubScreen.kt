@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
+import com.streamvault.core.ui.components.dialogs.maxHeightFraction
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -769,11 +770,11 @@ private fun SportsEventDetailsDialog(
         usePlatformDefaultWidth = false, dismissOnBackPress = true, dismissOnClickOutside = false,
     )) {
         Surface(
-            modifier = Modifier.padding(24.dp).widthIn(max = 720.dp).fillMaxHeight(0.92f),
+            modifier = Modifier.padding(24.dp).widthIn(max = 720.dp).maxHeightFraction(0.92f),
             colors = SurfaceDefaults.colors(containerColor = BrowseColors.SurfaceElevated),
             shape = BrowseShapes.Panel,
         ) {
-            Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 EventEyebrow(event, event.isLiveAt(nowMillis))
                 Text(event.title, fontSize = 22.sp, fontWeight = FontWeight.Bold,
                     color = BrowseColors.TextPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -782,7 +783,7 @@ private fun SportsEventDetailsDialog(
                 // Mixed text and buttons, so the column keeps its own scroll; the fade marks the cut edge and the
                 // focused channel button is scrolled clear of it.
                 ProvideClearOfFadeBringIntoView(MoreContentFadeHeight) {
-                    Column(Modifier.weight(1f).fillMaxWidth()
+                    Column(Modifier.weight(1f, fill = false).fillMaxWidth()
                         .fadeWhenMoreContentVertically(detailsScroll, MoreContentFadeHeight)
                         .verticalScroll(detailsScroll).padding(4.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)) {

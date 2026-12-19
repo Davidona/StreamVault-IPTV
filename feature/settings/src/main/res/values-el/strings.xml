@@ -124,7 +124,6 @@
     <string name="settings_external_playback_subtitle">Επιλέξτε ποια εφαρμογή ανοίγει τις ροές όταν αναπαράγετε ένα κανάλι ή τίτλο.</string>
     <string name="settings_external_playback_mode_internal">Εσωτερικός παίκτης</string>
     <string name="settings_external_playback_mode_external">Εξωτερικός παίκτης</string>
-    <string name="settings_connect">Σύνδεση</string>
     <string name="settings_edit">Επεξεργασία</string>
     <string name="settings_m3u_vod_classification_refresh">Ανανέωση Ταξινόμησης</string>
     <string name="settings_m3u_vod_classification_summary">Χρησιμοποιεί το URL του M3U και τους κανόνες group-title για να μεταφέρει τις αντίστοιχες εγγραφές στις Ταινίες. Κάντε ανανέωση μετά την αλλαγή για να αναδιατάξετε την playlist.</string>
@@ -322,7 +321,6 @@
     <string name="settings_sync_option_custom">Προσαρμοσμένος συγχρονισμός</string>
     <string name="settings_sync_custom_title">Προσαρμοσμένος συγχρονισμός για %1$s</string>
     <string name="settings_sync_custom_subtitle">Επιλέξτε μία ή περισσότερες ενότητες για ανανέωση.</string>
-    <string name="settings_active">ΕΝΕΡΓΟ</string>
     <string name="settings_catalog_count_syncing">Συγχρονισμός</string>
     <string name="settings_catalog_count_queued">Σε ουρά</string>
     <string name="settings_catalog_count_partial">Μερικό</string>
@@ -568,7 +566,7 @@
     <string name="settings_no_providers">Δεν έχουν ρυθμιστεί πάροχοι</string>
     <string name="settings_add_provider">Προσθήκη παρόχου</string>
     <string name="settings_single_stream">Μεμονωμένη ροή</string>
-    <string name="settings_provider_selector_hint">Επιλέξτε έναν πάροχο για να δείτε λεπτομέρειες και ενέργειες.</string>
+    <string name="settings_provider_selector_hint">Επιλέξτε έναν πάροχο για να δείτε τα στοιχεία του. Αυτό δεν αλλάζει την πηγή σε αυτόν.</string>
     <string name="settings_no_providers_subtitle">Προσθέστε έναν πάροχο για να ενεργοποιήσετε την αναπαραγωγή, τα δεδομένα οδηγού και το υπόλοιπο TV περιβάλλον.</string>
     <string name="settings_recording_storage_title">Αποθήκευση εγγραφών</string>
     <string name="settings_recording_storage_unknown">Η αποθήκευση δεν είναι διαθέσιμη</string>
@@ -1069,13 +1067,10 @@
     <string name="settings_pin_forgot_hint">Ξεχάσατε το PIN; Η εκκαθάριση των δεδομένων της εφαρμογής StreamVault στις ρυθμίσεις Android το επαναφέρει, αλλά αφαιρεί επίσης τους παρόχους και τις ρυθμίσεις σας.</string>
     <string name="settings_msg_activate_provider_not_found">Δεν ήταν δυνατή η ενεργοποίηση του παρόχου: ο πάροχος δεν βρέθηκε</string>
     <string name="settings_msg_activate_provider_failed">Δεν ήταν δυνατή η ενεργοποίηση του παρόχου: %1$s</string>
-    <string name="settings_msg_connected_to">Συνδέθηκε με %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Δεν ήταν δυνατή η ενεργοποίηση της συνδυασμένης πηγής: το προφίλ δεν βρέθηκε</string>
     <string name="settings_msg_combined_add_playlist_first">Προσθέστε τουλάχιστον έναν πάροχο σε αυτήν τη συνδυασμένη πηγή πριν την ενεργοποιήσετε</string>
     <string name="settings_msg_combined_enable_playlist_first">Ενεργοποιήστε τουλάχιστον έναν πάροχο σε αυτήν τη συνδυασμένη πηγή πριν την ενεργοποιήσετε</string>
-    <string name="settings_msg_combined_activated">Η συνδυασμένη πηγή ενεργοποιήθηκε</string>
     <string name="settings_msg_combined_activate_failed">Δεν ήταν δυνατή η ενεργοποίηση της συνδυασμένης πηγής</string>
-    <string name="settings_msg_combined_created">Η συνδυασμένη πηγή δημιουργήθηκε</string>
     <string name="settings_msg_combined_deleted">Η συνδυασμένη πηγή διαγράφηκε</string>
     <string name="settings_msg_combined_playlist_added">Ο πάροχος προστέθηκε στη συνδυασμένη πηγή</string>
     <string name="settings_msg_combined_renamed">Η συνδυασμένη πηγή μετονομάστηκε</string>
@@ -1183,7 +1178,6 @@
     <string name="settings_combined_name_mix">Μίγμα %1$s</string>
     <string name="settings_combined_name_pair">%1$s + %2$s</string>
     <string name="settings_combined_name_more">%1$s + %2$d ακόμη</string>
-    <string name="settings_combined_provider_active_suffix">%1$s • Ενεργό</string>
     <string name="settings_audio_video_offset_ms">%1$d ms</string>
     <string name="settings_guide_default_category_favorites">Αγαπημένα</string>
     <string name="settings_speedtest_http_error">Ο διακομιστής απάντησε με HTTP %1$d</string>

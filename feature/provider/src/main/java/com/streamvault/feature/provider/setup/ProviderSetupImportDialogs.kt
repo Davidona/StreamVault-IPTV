@@ -77,7 +77,6 @@ internal fun ImportOptionsDialog(
         subtitle = stringResource(R.string.settings_restore_subtitle),
         onDismissRequest = onDismiss,
         widthFraction = 0.34f,
-        heightFraction = null,
         bodyHeightFraction = 0.28f,
         content = {
             Column(
@@ -125,7 +124,6 @@ internal fun DriveBackupSnapshotChoiceDialog(
         subtitle = stringResource(R.string.settings_drive_choose_backup_subtitle),
         onDismissRequest = onDismiss,
         widthFraction = 0.52f,
-        heightFraction = 0.82f,
         bodyHeightFraction = 0.64f,
         content = {
             // PremiumDialog already scrolls its body (with the edge fade), so the column needs no scroll of its own.

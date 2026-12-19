@@ -100,6 +100,22 @@ class DialogChromeTest {
         assertTrue("scrim gone after dismiss", corner(shot()) >= 250)
     }
 
+    @Test fun premiumDialog_isAsTallAsItsContent() {
+        host {
+            PremiumDialog(
+                title = "Discard draft?", subtitle = "Your changes will be lost.", onDismissRequest = {},
+                content = { Text("Body", modifier = Modifier.testTag("body")) },
+                footer = { PremiumDialogFooterButton("Cancel", onClick = {}, modifier = Modifier.testTag("cancel")) },
+            )
+        }
+        settle()
+        val title = rule.onNodeWithText("Discard draft?").fetchSemanticsNode().boundsInWindow
+        val button = rule.onNodeWithTag("cancel").fetchSemanticsNode().boundsInWindow
+        val screen = inst.targetContext.resources.displayMetrics.heightPixels
+        assertTrue("title ${title.top} to button ${button.bottom} of $screen", button.bottom - title.top < screen * 0.5f)
+        capture("short-premium")
+    }
+
     @Test fun alert_buttonsMoveWithLeftRight_andActivate() {
         var confirmed = false
         host {

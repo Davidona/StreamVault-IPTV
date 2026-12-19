@@ -234,7 +234,7 @@
   <string name="library_browse_all">Navegar por tudo</string>
   <string name="library_filter_empty">Nenhum item corresponde a este filtro.</string>
   <string name="library_filter_title">Biblioteca de filtros</string>
-  <string name="library_full_browse_subtitle">%1$d títulos disponíveis no provedor atual</string>
+  <string name="library_full_browse_subtitle">%1$d títulos disponíveis</string>
   <string name="library_full_browse_title_movies">Navegue pela biblioteca completa de filmes</string>
   <string name="library_full_browse_title_series">Navegar na biblioteca de séries completas</string>
   <string name="library_full_browse_category_movies">Todos os filmes</string>

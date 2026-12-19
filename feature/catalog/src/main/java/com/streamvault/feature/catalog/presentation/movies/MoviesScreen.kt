@@ -261,7 +261,7 @@ private fun MoviesScreenBody(
         if (uiState.isReorderMode && uiState.reorderCategory != null) {
             ReorderTopBar(
                 modifier = Modifier.padding(top = topInset),
-                categoryName = uiState.reorderCategory!!.name,
+                categoryName = uiState.reorderCategory!!.oneLineLabel,
                 onSave = { viewModel.saveReorder() },
                 onCancel = { viewModel.exitCategoryReorderMode() },
                 subtitle = stringResource(R.string.movies_reorder_subtitle)

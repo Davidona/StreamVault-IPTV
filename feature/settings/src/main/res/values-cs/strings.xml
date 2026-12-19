@@ -124,7 +124,6 @@
     <string name="settings_external_playback_subtitle">Zvolte, která aplikace otevře streamy, když přehrajete kanál nebo titul.</string>
     <string name="settings_external_playback_mode_internal">Interní přehrávač</string>
     <string name="settings_external_playback_mode_external">Externí přehrávač</string>
-    <string name="settings_connect">Připojte se</string>
     <string name="settings_edit">Upravit</string>
     <string name="settings_m3u_vod_classification_refresh">Obnovit klasifikaci</string>
     <string name="settings_m3u_vod_classification_summary">Používá pravidla M3U URL a group-title k přesunu odpovídajících položek do Filmů. Po změně obnovte, aby se playlist přeuspořádal.</string>
@@ -338,7 +337,6 @@
     <string name="settings_sync_option_custom">Vlastní synchronizace</string>
     <string name="settings_sync_custom_title">Vlastní synchronizace pro %1$s</string>
     <string name="settings_sync_custom_subtitle">Vyberte jednu nebo více sekcí k obnovení.</string>
-    <string name="settings_active">AKTIVNÍ</string>
     <string name="settings_catalog_count_syncing">Synchronizuje se</string>
     <string name="settings_catalog_count_queued">Ve frontě</string>
     <string name="settings_catalog_count_partial">Částečné</string>
@@ -584,7 +582,7 @@
     <string name="settings_no_providers">Není nakonfigurován žádný poskytovatel</string>
     <string name="settings_add_provider">Přidat poskytovatele</string>
     <string name="settings_single_stream">Jednotlivý stream</string>
-    <string name="settings_provider_selector_hint">Chcete-li zobrazit podrobnosti a akce, vyberte poskytovatele.</string>
+    <string name="settings_provider_selector_hint">Výběrem poskytovatele zobrazíte jeho podrobnosti. Nepřepnete se tím na něj.</string>
     <string name="settings_no_providers_subtitle">Přidejte poskytovatele a odemkněte přehrávání, data průvodce a zbytek TV zážitku.</string>
     <string name="settings_recording_storage_title">Úložiště záznamů</string>
     <string name="settings_recording_storage_unknown">Úložiště není k dispozici</string>
@@ -1075,13 +1073,10 @@
     <string name="settings_pin_forgot_hint">Zapomněli jste PIN? Vymazání dat aplikace StreamVault v nastavení Androidu jej resetuje, ale odstraní také vaše poskytovatele a nastavení.</string>
     <string name="settings_msg_activate_provider_not_found">Poskytovatele nelze aktivovat: nebyl nalezen</string>
     <string name="settings_msg_activate_provider_failed">Poskytovatele nelze aktivovat: %1$s</string>
-    <string name="settings_msg_connected_to">Připojeno k %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Kombinovaný zdroj nelze aktivovat: profil nebyl nalezen</string>
     <string name="settings_msg_combined_add_playlist_first">Před aktivací přidejte do tohoto kombinovaného zdroje alespoň jednoho poskytovatele</string>
     <string name="settings_msg_combined_enable_playlist_first">Před aktivací povolte v tomto kombinovaném zdroji alespoň jednoho poskytovatele</string>
-    <string name="settings_msg_combined_activated">Kombinovaný zdroj byl aktivován</string>
     <string name="settings_msg_combined_activate_failed">Kombinovaný zdroj nelze aktivovat</string>
-    <string name="settings_msg_combined_created">Kombinovaný zdroj byl vytvořen</string>
     <string name="settings_msg_combined_deleted">Kombinovaný zdroj byl smazán</string>
     <string name="settings_msg_combined_playlist_added">Poskytovatel byl přidán do kombinovaného zdroje</string>
     <string name="settings_msg_combined_renamed">Kombinovaný zdroj byl přejmenován</string>
@@ -1189,7 +1184,6 @@
     <string name="settings_combined_name_mix">Mix %1$s</string>
     <string name="settings_combined_name_pair">%1$s + %2$s</string>
     <string name="settings_combined_name_more">%1$s + %2$d dalších</string>
-    <string name="settings_combined_provider_active_suffix">%1$s • Aktivní</string>
     <string name="settings_audio_video_offset_ms">%1$d ms</string>
     <string name="settings_guide_default_category_favorites">Oblíbené</string>
     <string name="settings_speedtest_http_error">Server odpověděl kódem HTTP %1$d</string>

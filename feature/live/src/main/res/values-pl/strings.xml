@@ -447,4 +447,5 @@
     <string name="epg_phone_schedule_for_channel">Program: %1$s</string>
     <string name="live_order_editor_hint_phone">Dotknij wiersza, a następnie przesuń go strzałkami. Zapisz kolejność, gdy skończysz.</string>
     <string name="live_source_single_stream">Pojedynczy strumień</string>
+    <string name="live_source_no_content_yet">Ten dostawca nie ma jeszcze treści. Synchronizacja trwa w tle.</string>
 </resources>

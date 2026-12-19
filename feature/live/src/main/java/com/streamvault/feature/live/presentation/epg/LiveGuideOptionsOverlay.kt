@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
-import androidx.compose.foundation.layout.fillMaxHeight
+import com.streamvault.core.ui.components.dialogs.maxHeightFraction
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -149,13 +149,13 @@ fun LiveGuideOptionsOverlay(
         Surface(
             modifier = Modifier
                 .fillMaxWidth(0.68f)
-                .fillMaxHeight(0.78f)
+                .maxHeightFraction(0.78f)
                 .focusGroup(),
             colors = SurfaceDefaults.colors(containerColor = com.streamvault.core.ui.theme.SurfaceElevated),
             shape = BrowseShapes.Panel
         ) {
             FocusSafeLazyColumn(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxWidth(),
                 contentPadding = PaddingValues(vertical = 18.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {

@@ -195,7 +195,9 @@ public fun LazyListScope.providerSection(
                     modifier = Modifier.padding(bottom = 10.dp)
                 )
                 // Entering the row lands on the selected provider (the one whose card is shown), not the first tab.
-                val providerTabsState = rememberLazyListState()
+                val providerTabsState = rememberLazyListState(
+                    initialFirstVisibleItemIndex = uiState.providers.indexOfFirst { it.id == selectedProvider.id }.coerceAtLeast(0)
+                )
                 val selectedTabFocus = remember { FocusRequester() }
                 FocusSafeLazyRow(
                     state = providerTabsState,
@@ -221,7 +223,7 @@ public fun LazyListScope.providerSection(
                         ProviderSelectorTab(
                             provider = provider,
                             isSelected = provider.id == selectedProvider.id,
-                            isActive = provider.id == uiState.activeProviderId,
+                            use = uiState.providerUse(provider.id),
                             showType = uiState.providers.count { it.name == provider.name } > 1,
                             onClick = { selectedProviderId = provider.id },
                             modifier = if (provider.id == selectedProvider.id) {
@@ -235,7 +237,8 @@ public fun LazyListScope.providerSection(
             }
             ProviderSettingsCard(
                 provider = selectedProvider,
-                isActive = selectedProvider.id == uiState.activeProviderId,
+                use = uiState.providerUse(selectedProvider.id),
+                isActiveProvider = selectedProvider.id == uiState.activeProviderId,
                 availability = uiState.providerAvailabilityById[selectedProvider.id]
                     ?: ProviderAvailabilityUiState(),
                 isSyncing = uiState.isSyncing,
@@ -279,13 +282,7 @@ public fun LazyListScope.providerSection(
             )
 
             Spacer(modifier = Modifier.height(18.dp))
-            AutomaticSyncSettingsCard(
-                viewModel = viewModel,
-                modifier = if (targetItemId == "sources.automatic_sync") targetFocusModifier else Modifier,
-            )
-            Spacer(modifier = Modifier.height(18.dp))
-            AutomaticSyncSettingsCard(viewModel = viewModel, provider = selectedProvider)
-            Spacer(modifier = Modifier.height(18.dp))
+            // Directly under the provider: choosing a combined source is the alternative to using one provider.
             if (uiState.availableM3uProviders.size > 1 || uiState.combinedProfiles.isNotEmpty()) {
                 CombinedM3uProfilesCard(
                     profiles = uiState.combinedProfiles,
@@ -325,7 +322,14 @@ public fun LazyListScope.providerSection(
                     targetItemId = targetItemId,
                     targetFocusModifier = targetFocusModifier,
                 )
+                Spacer(modifier = Modifier.height(18.dp))
             }
+            AutomaticSyncSettingsCard(
+                viewModel = viewModel,
+                modifier = if (targetItemId == "sources.automatic_sync") targetFocusModifier else Modifier,
+            )
+            Spacer(modifier = Modifier.height(18.dp))
+            AutomaticSyncSettingsCard(viewModel = viewModel, provider = selectedProvider)
         }
     }
 

@@ -68,6 +68,20 @@ class LiveChannelOrderRepositoryImplTest {
             .containsExactly("provider:new|stream:1", "provider:other|stream:1", "provider:new|stream:2").inOrder()
     }
 
+    @Test fun `renamed provider keeps the channel order of its combined categories`() = runTest {
+        val store = PreferenceDataStoreFactory.create(scope = backgroundScope) { File(folder.root, "provider-rename.preferences_pb") }
+        val repository = LiveChannelOrderRepositoryImpl(store)
+        val old = LiveChannelOrderScope("combined:a", "live:category:joe@server:8080 › news")
+        val other = LiveChannelOrderScope("combined:a", "live:category:bravo › news")
+        repository.initializeIfAbsent(old, LiveChannelOrder(LiveChannelOrderMode.MANUAL, listOf("b", "a")))
+        repository.initializeIfAbsent(other, LiveChannelOrder(LiveChannelOrderMode.MANUAL, listOf("c")))
+        repeat(2) { repository.migrateCombinedProviderName("Joe@server:8080", "Server") }
+        val renamed = repository.observe(old.copy(categoryKey = "live:category:server › news")).first()
+        assertThat(renamed.mode).isEqualTo(LiveChannelOrderMode.MANUAL)
+        assertThat(renamed.manualKeys).containsExactly("b", "a").inOrder()
+        assertThat(repository.observe(other).first().manualKeys).containsExactly("c")
+    }
+
     @Test fun `duplicate source copy preserves scopes and retry does not overwrite edits`() = runTest {
         val store = PreferenceDataStoreFactory.create(scope = backgroundScope) { File(folder.root, "duplicate-source.preferences_pb") }
         val repository = LiveChannelOrderRepositoryImpl(store)

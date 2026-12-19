@@ -142,7 +142,6 @@
     <string name="settings_external_playback_subtitle">Choose which app opens streams when you play a channel or title.</string>
     <string name="settings_external_playback_mode_internal">Internal player</string>
     <string name="settings_external_playback_mode_external">External player</string>
-    <string name="settings_connect">Connect</string>
     <string name="settings_edit">Edit</string>
     <string name="settings_m3u_vod_classification_refresh">Refresh Classification</string>
     <string name="settings_m3u_vod_classification_summary">Uses decoded URL evidence first, then localized group and title hints. Live-stream URLs stay in Live TV. Refresh after changing this to reclassify the playlist.</string>
@@ -387,7 +386,6 @@
     <string name="settings_sync_option_custom">Custom Sections</string>
     <string name="settings_sync_custom_title">Custom Sync for %1$s</string>
     <string name="settings_sync_custom_subtitle">Pick one or more sections to refresh.</string>
-    <string name="settings_active">ACTIVE</string>
     <string name="settings_catalog_count_syncing">Syncing</string>
     <string name="settings_catalog_count_queued">Queued</string>
     <string name="settings_catalog_count_partial">Partial</string>
@@ -680,7 +678,7 @@
     <string name="settings_no_providers">No providers configured</string>
     <string name="settings_add_provider">Add Provider</string>
     <string name="settings_single_stream">Single stream</string>
-    <string name="settings_provider_selector_hint">Choose a saved provider to view its details and actions.</string>
+    <string name="settings_provider_selector_hint">Select a provider to see its details. This does not switch to it.</string>
     <string name="settings_provider_inventory_title">Your providers</string>
     <string name="settings_provider_in_use">In use</string>
     <string name="settings_no_providers_subtitle">Add a provider to unlock playback, guide data, and the rest of the TV experience.</string>
@@ -1144,13 +1142,10 @@
     <string name="settings_pin_forgot_hint">Forgot your PIN? Clearing StreamVault app data in Android settings resets it, but also removes your providers and settings.</string>
     <string name="settings_msg_activate_provider_not_found">Could not activate provider: provider not found</string>
     <string name="settings_msg_activate_provider_failed">Could not activate provider: %1$s</string>
-    <string name="settings_msg_connected_to">Connected to %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Could not activate combined source: profile not found</string>
     <string name="settings_msg_combined_add_playlist_first">Add at least one provider to this combined source before activating it</string>
     <string name="settings_msg_combined_enable_playlist_first">Enable at least one provider in this combined source before activating it</string>
-    <string name="settings_msg_combined_activated">Combined source activated</string>
     <string name="settings_msg_combined_activate_failed">Could not activate combined source</string>
-    <string name="settings_msg_combined_created">Combined source created</string>
     <string name="settings_msg_combined_deleted">Combined source deleted</string>
     <string name="settings_msg_combined_playlist_added">Provider added to combined source</string>
     <string name="settings_msg_combined_renamed">Combined source renamed</string>
@@ -1258,7 +1253,6 @@
     <string name="settings_combined_name_mix">%1$s Mix</string>
     <string name="settings_combined_name_pair">%1$s + %2$s</string>
     <string name="settings_combined_name_more">%1$s + %2$d more</string>
-    <string name="settings_combined_provider_active_suffix">%1$s • Active</string>
     <string name="settings_audio_video_offset_ms">%1$d ms</string>
     <string name="settings_guide_default_category_favorites">Favorites</string>
     <string name="settings_speedtest_http_error">Server responded with HTTP %1$d</string>

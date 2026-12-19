@@ -490,7 +490,6 @@ fun VodBrowseOptionsDialog(
         title = title,
         onDismissRequest = onDismiss,
         widthFraction = 0.6f,
-        heightFraction = null,
         bodyHeightFraction = 0.6f,
         initialBodyFocusRequester = initialFocus,
         content = {

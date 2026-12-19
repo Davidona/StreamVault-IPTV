@@ -234,7 +234,7 @@
   <string name="library_browse_all">Layari Semua</string>
   <string name="library_filter_empty">Tiada item sepadan dengan penapis ini.</string>
   <string name="library_filter_title">Tapis Pustaka</string>
-  <string name="library_full_browse_subtitle">%1$d tajuk tersedia dalam penyedia semasa</string>
+  <string name="library_full_browse_subtitle">%1$d tajuk tersedia</string>
   <string name="library_full_browse_title_movies">Layari Pustaka Filem Penuh</string>
   <string name="library_full_browse_title_series">Layari Pustaka Siri Penuh</string>
   <string name="library_full_browse_category_movies">Semua Filem</string>

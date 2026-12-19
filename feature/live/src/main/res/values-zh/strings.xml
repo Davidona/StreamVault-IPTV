@@ -443,4 +443,5 @@
     <string name="epg_phone_schedule_for_channel">%1$s的节目表</string>
     <string name="live_order_editor_hint_phone">点按某一行，然后用箭头移动。完成后保存顺序。</string>
     <string name="live_source_single_stream">单个流</string>
+    <string name="live_source_no_content_yet">此提供商暂无内容。同步将在后台继续。</string>
 </resources>

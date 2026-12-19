@@ -53,6 +53,7 @@ import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.Program
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.model.CombinedM3uProfile
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.model.StreamType
@@ -326,6 +327,14 @@ class HomeViewModel @Inject constructor(
             }
         }
 
+        // The collector above reads the combined profile once, on activation. Follow later renames and member changes.
+        viewModelScope.launch {
+            combine(combinedM3uRepository.getActiveLiveSource(), combinedM3uRepository.getProfiles()) { source, profiles ->
+                (source as? ActiveLiveSource.CombinedM3uSource)
+                    ?.let { active -> profiles.firstOrNull { it.id == active.profileId } }
+            }.distinctUntilChanged().collect { profile -> profile?.let(::onActiveCombinedProfileChanged) }
+        }
+
         viewModelScope.launch {
             combinedM3uRepository.getActiveLiveSourceOptions().collectLatest { options ->
                 _uiState.update { state ->
@@ -517,12 +526,30 @@ class HomeViewModel @Inject constructor(
         switchLiveSource(ActiveLiveSource.ProviderSource(providerId))
     }
 
+    private fun onActiveCombinedProfileChanged(profile: CombinedM3uProfile) {
+        val state = _uiState.value
+        if ((state.activeLiveSource as? ActiveLiveSource.CombinedM3uSource)?.profileId != profile.id) return
+        val providersBefore = currentCombinedProviderIds()
+        _uiState.update {
+            it.copy(activeLiveSourceTitle = profile.name, currentCombinedProfileMembers = profile.members)
+        }
+        if (currentCombinedProviderIds() != providersBefore && !state.isChannelReorderMode) {
+            observeCombinedRecentChannels(currentCombinedProviderIds())
+            loadCombinedCategoriesAndChannels(profile.id)
+        }
+    }
+
     fun switchLiveSource(source: ActiveLiveSource) {
         viewModelScope.launch {
-            combinedM3uRepository.setActiveLiveSource(source)
             when (source) {
-                is ActiveLiveSource.ProviderSource -> providerRepository.setActiveProvider(source.providerId)
-                is ActiveLiveSource.CombinedM3uSource -> Unit
+                // Moves the active provider and the Live TV source together, or neither when it has no content yet.
+                is ActiveLiveSource.ProviderSource -> {
+                    val result = providerRepository.setActiveProvider(source.providerId)
+                    if (result is Result.Error) {
+                        _uiState.update { it.copy(userMessage = appContext.getString(R.string.live_source_no_content_yet)) }
+                    }
+                }
+                is ActiveLiveSource.CombinedM3uSource -> combinedM3uRepository.setActiveLiveSource(source)
             }
         }
     }

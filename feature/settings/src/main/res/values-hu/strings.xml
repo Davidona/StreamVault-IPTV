@@ -124,7 +124,6 @@
     <string name="settings_external_playback_subtitle">Válassza ki, melyik alkalmazás nyissa meg a streameket, amikor lejátszik egy csatornát vagy címet.</string>
     <string name="settings_external_playback_mode_internal">Belső lejátszó</string>
     <string name="settings_external_playback_mode_external">Külső lejátszó</string>
-    <string name="settings_connect">Csatlakozás</string>
     <string name="settings_edit">Szerkesztés</string>
     <string name="settings_m3u_vod_classification_refresh">Besorolás frissítése</string>
     <string name="settings_m3u_vod_classification_summary">Az M3U URL-t és a group-title szabályokat használja a megfelelő elemek Filmek közé helyezéséhez. Frissítse a módosítás után a lejátszási lista átrendezéséhez.</string>
@@ -322,7 +321,6 @@
     <string name="settings_sync_option_custom">Egyéni szinkronizálás</string>
     <string name="settings_sync_custom_title">Egyéni szinkronizálás ehhez: %1$s</string>
     <string name="settings_sync_custom_subtitle">Válasszon ki egy vagy több szakaszt a frissítéshez.</string>
-    <string name="settings_active">AKTÍV</string>
     <string name="settings_catalog_count_syncing">Szinkronizálás</string>
     <string name="settings_catalog_count_queued">Sorban áll</string>
     <string name="settings_catalog_count_partial">Részleges</string>
@@ -568,7 +566,7 @@
     <string name="settings_no_providers">Nincsenek beállított szolgáltatók</string>
     <string name="settings_add_provider">Szolgáltató hozzáadása</string>
     <string name="settings_single_stream">Egyedi stream</string>
-    <string name="settings_provider_selector_hint">Válasszon egy szolgáltatót a részletek és műveletek megtekintéséhez.</string>
+    <string name="settings_provider_selector_hint">Válasszon egy szolgáltatót a részletek megtekintéséhez. Ezzel nem vált át rá.</string>
     <string name="settings_no_providers_subtitle">Adj hozzá egy szolgáltatót a lejátszás, az EPG-adatok és a TV-élmény többi részének feloldásához.</string>
     <string name="settings_recording_storage_title">Felvétel tárolása</string>
     <string name="settings_recording_storage_unknown">A tárhely nem érhető el</string>
@@ -1069,13 +1067,10 @@
     <string name="settings_pin_forgot_hint">Elfelejtetted a PIN-kódot? A StreamVault alkalmazásadatainak törlése az Android beállításaiban visszaállítja, de a szolgáltatóidat és beállításaidat is eltávolítja.</string>
     <string name="settings_msg_activate_provider_not_found">A szolgáltatót nem sikerült aktiválni: a szolgáltató nem található</string>
     <string name="settings_msg_activate_provider_failed">A szolgáltatót nem sikerült aktiválni: %1$s</string>
-    <string name="settings_msg_connected_to">Csatlakozva: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Az összevont forrást nem sikerült aktiválni: a profil nem található</string>
     <string name="settings_msg_combined_add_playlist_first">Aktiválás előtt adjon hozzá legalább egy szolgáltatót ehhez az összevont forráshoz</string>
     <string name="settings_msg_combined_enable_playlist_first">Aktiválás előtt engedélyezzen legalább egy szolgáltatót ebben az összevont forrásban</string>
-    <string name="settings_msg_combined_activated">Az összevont forrás aktiválva</string>
     <string name="settings_msg_combined_activate_failed">Az összevont forrást nem sikerült aktiválni</string>
-    <string name="settings_msg_combined_created">Az összevont forrás létrehozva</string>
     <string name="settings_msg_combined_deleted">Az összevont forrás törölve</string>
     <string name="settings_msg_combined_playlist_added">A szolgáltató hozzáadva az összevont forráshoz</string>
     <string name="settings_msg_combined_renamed">Az összevont forrás átnevezve</string>
@@ -1183,7 +1178,6 @@
     <string name="settings_combined_name_mix">%1$s-mix</string>
     <string name="settings_combined_name_pair">%1$s + %2$s</string>
     <string name="settings_combined_name_more">%1$s + %2$d további</string>
-    <string name="settings_combined_provider_active_suffix">%1$s • Aktív</string>
     <string name="settings_audio_video_offset_ms">%1$d ms</string>
     <string name="settings_guide_default_category_favorites">Kedvencek</string>
     <string name="settings_speedtest_http_error">A kiszolgáló HTTP %1$d kóddal válaszolt</string>

@@ -272,6 +272,7 @@ class ProviderSyncWorker(
     interface ProviderSyncWorkerEntryPoint {
         fun automaticSyncRunner(): AutomaticSyncRunner
         fun providerDao(): ProviderDao
+        fun providerRepository(): com.streamvault.domain.repository.ProviderRepository
         fun channelDao(): ChannelDao
         fun categoryDao(): CategoryDao
         fun movieDao(): MovieDao
@@ -538,6 +539,8 @@ class ProviderSyncWorker(
                     (activeProviderId == null || activeProviderId == provider.id)
             )
         }
+        // The sync may have activated or deactivated the provider: Live TV must not stay on another one.
+        entryPoint.providerRepository().reconcileActiveSelection()
     }
 
     /**
@@ -636,7 +639,8 @@ class ProviderSyncWorker(
                 }
                 entryPoint.providerDao().update(
                     secureCandidate.copy(
-                        isActive = true,
+                        // Recovering an edit must not switch the source the user is watching.
+                        isActive = entryPoint.providerDao().getById(providerId)?.isActive == true,
                         status = ProviderStatus.PARTIAL,
                         lastSyncedAt = committedAt
                     )
@@ -672,7 +676,7 @@ class ProviderSyncWorker(
                         entryPoint.databaseTransactionRunner().inTransaction {
                             entryPoint.providerWorkflowCommitFence().assertCanCommit(providerId)
                             entryPoint.providerDao().update(
-                                committedProvider.copy(isActive = true, status = ProviderStatus.PARTIAL)
+                                committedProvider.copy(status = ProviderStatus.PARTIAL)
                             )
                         }
                     }

@@ -234,7 +234,7 @@
   <string name="library_browse_all">Bla gjennom alle</string>
   <string name="library_filter_empty">Ingen varer samsvarer med dette filteret.</string>
   <string name="library_filter_title">Filterbibliotek</string>
-  <string name="library_full_browse_subtitle">%1$d titler tilgjengelig i den gjeldende leverandøren</string>
+  <string name="library_full_browse_subtitle">%1$d tilgjengelige titler</string>
   <string name="library_full_browse_title_movies">Bla gjennom hele filmbiblioteket</string>
   <string name="library_full_browse_title_series">Bla gjennom hele seriens bibliotek</string>
   <string name="library_full_browse_category_movies">Alle filmer</string>

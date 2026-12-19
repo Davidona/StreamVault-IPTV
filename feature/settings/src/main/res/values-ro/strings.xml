@@ -124,7 +124,6 @@
     <string name="settings_external_playback_subtitle">Alegeți ce aplicație deschide fluxurile când redați un canal sau un titlu.</string>
     <string name="settings_external_playback_mode_internal">Player intern</string>
     <string name="settings_external_playback_mode_external">Player extern</string>
-    <string name="settings_connect">Conectați-vă</string>
     <string name="settings_edit">Editați</string>
     <string name="settings_m3u_vod_classification_refresh">Reîmprospătează clasificarea</string>
     <string name="settings_m3u_vod_classification_summary">Folosește URL-ul M3U și regulile group-title pentru a muta intrările potrivite în Filme. Reîmprospătează după schimbare pentru a rearanja playlistul.</string>
@@ -327,7 +326,6 @@
     <string name="settings_sync_option_custom">Sincronizare personalizată</string>
     <string name="settings_sync_custom_title">Sincronizare personalizată pentru %1$s</string>
     <string name="settings_sync_custom_subtitle">Alege una sau mai multe secțiuni de actualizat.</string>
-    <string name="settings_active">ACTIV</string>
     <string name="settings_catalog_count_syncing">Sincronizare</string>
     <string name="settings_catalog_count_queued">În coadă</string>
     <string name="settings_catalog_count_partial">Parțial</string>
@@ -573,7 +571,7 @@
     <string name="settings_no_providers">Nu au fost configurați furnizori</string>
     <string name="settings_add_provider">Adăugați furnizorul</string>
     <string name="settings_single_stream">Flux unic</string>
-    <string name="settings_provider_selector_hint">Selectați un furnizor pentru a vedea detalii și acțiuni.</string>
+    <string name="settings_provider_selector_hint">Selectați un furnizor pentru a-i vedea detaliile. Aceasta nu comută la el.</string>
     <string name="settings_no_providers_subtitle">Adăugați un furnizor pentru a debloca redarea, datele de ghidare și restul experienței TV.</string>
     <plurals name="settings_provider_inventory_count">
         <item quantity="one">%d furnizor salvat</item>
@@ -1072,13 +1070,10 @@
     <string name="settings_pin_forgot_hint">Ai uitat codul PIN? Ștergerea datelor aplicației StreamVault din setările Android îl resetează, dar elimină și furnizorii și setările tale.</string>
     <string name="settings_msg_activate_provider_not_found">Furnizorul nu a putut fi activat: furnizorul nu a fost găsit</string>
     <string name="settings_msg_activate_provider_failed">Furnizorul nu a putut fi activat: %1$s</string>
-    <string name="settings_msg_connected_to">Conectat la %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Sursa combinată nu a putut fi activată: profilul nu a fost găsit</string>
     <string name="settings_msg_combined_add_playlist_first">Adăugați cel puțin un furnizor la această sursă combinată înainte de a o activa</string>
     <string name="settings_msg_combined_enable_playlist_first">Activați cel puțin un furnizor în această sursă combinată înainte de a o activa</string>
-    <string name="settings_msg_combined_activated">Sursa combinată a fost activată</string>
     <string name="settings_msg_combined_activate_failed">Sursa combinată nu a putut fi activată</string>
-    <string name="settings_msg_combined_created">Sursa combinată a fost creată</string>
     <string name="settings_msg_combined_deleted">Sursa combinată a fost ștearsă</string>
     <string name="settings_msg_combined_playlist_added">Furnizorul a fost adăugat la sursa combinată</string>
     <string name="settings_msg_combined_renamed">Sursa combinată a fost redenumită</string>
@@ -1186,7 +1181,6 @@
     <string name="settings_combined_name_mix">Mix %1$s</string>
     <string name="settings_combined_name_pair">%1$s + %2$s</string>
     <string name="settings_combined_name_more">%1$s + încă %2$d</string>
-    <string name="settings_combined_provider_active_suffix">%1$s • Activ</string>
     <string name="settings_audio_video_offset_ms">%1$d ms</string>
     <string name="settings_guide_default_category_favorites">Favorite</string>
     <string name="settings_speedtest_http_error">Serverul a răspuns cu HTTP %1$d</string>

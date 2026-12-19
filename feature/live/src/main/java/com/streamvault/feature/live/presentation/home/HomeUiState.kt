@@ -62,6 +62,10 @@ data class HomeUiState(
     val multiviewChannelCount: Int = 0,
     val multiviewSlotCapacity: Int = 4
 ) {
+    /** Name of the source being watched. Null with a single source, where naming it says nothing. */
+    val visibleLiveSourceName: String?
+        get() = activeLiveSourceTitle.takeIf { it.isNotBlank() && liveSourceOptions.size > 1 }
+
     /** Browse totals come from category metadata, independently of the loaded page. */
     val channelResultCount: Int
         get() {

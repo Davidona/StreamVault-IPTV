@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Border
@@ -187,7 +188,6 @@ fun LiveChannelRowCard(
                 if (!dense) {
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                         StatusPill(label = liveLabel, containerColor = AppColors.Live)
-                        sourceBadgeLabel?.takeIf { it.isNotBlank() }?.let { StatusPill(label = it, containerColor = AppColors.SurfaceEmphasis, contentColor = AppColors.TextPrimary) }
                         if (channel.isFavorite) StatusPill(label = savedLabel, containerColor = AppColors.Warning, contentColor = Color.Black)
                         if (hasArchive) StatusPill(label = catchUpLabel, containerColor = AppColors.Brand)
                     }
@@ -210,12 +210,20 @@ fun LiveChannelRowCard(
                         modifier = Modifier.weight(1f)
                     )
                 }
-                channel.currentProgram?.let { program ->
-                    LiveFocusedMarqueeText(text = program.title, isFocused = highlighted, style = MaterialTheme.typography.bodyMedium, color = AppColors.TextSecondary, modifier = Modifier.fillMaxWidth())
+                val program = channel.currentProgram
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (program != null) {
+                        LiveFocusedMarqueeText(text = program.title, isFocused = highlighted, style = MaterialTheme.typography.bodyMedium, color = AppColors.TextSecondary, modifier = Modifier.weight(1f))
+                    } else {
+                        Text(text = noScheduleLabel, style = MaterialTheme.typography.bodyMedium, color = AppColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    }
+                    LiveChannelProviderName(sourceBadgeLabel)
+                }
+                if (program != null) {
                     if (!dense) {
                         LinearProgressIndicator(progress = { liveChannelProgressFraction(nowMs, program.startTime, program.endTime) }, modifier = Modifier.fillMaxWidth().height(2.dp).clip(BrowseShapes.Control), color = AppColors.Info, trackColor = AppColors.SurfaceEmphasis)
                     }
-                } ?: Text(text = noScheduleLabel, style = MaterialTheme.typography.bodyMedium, color = AppColors.TextSecondary)
+                }
             }
         }
     }

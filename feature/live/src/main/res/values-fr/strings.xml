@@ -443,4 +443,5 @@
     <string name="epg_phone_schedule_for_channel">Programme de %1$s</string>
     <string name="live_order_editor_hint_phone">Touchez une ligne, puis déplacez-la avec les flèches. Enregistrez l’ordre lorsque vous avez terminé.</string>
     <string name="live_source_single_stream">Flux unique</string>
+    <string name="live_source_no_content_yet">Ce fournisseur n\'a pas encore de contenu. Sa synchronisation continue en arrière-plan.</string>
 </resources>

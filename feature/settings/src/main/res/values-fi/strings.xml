@@ -124,7 +124,6 @@
     <string name="settings_external_playback_subtitle">Valitse, mikä sovellus avaa striimit, kun toistat kanavan tai nimikkeen.</string>
     <string name="settings_external_playback_mode_internal">Sisäinen soitin</string>
     <string name="settings_external_playback_mode_external">Ulkoinen soitin</string>
-    <string name="settings_connect">Yhdistä</string>
     <string name="settings_edit">Muokkaa</string>
     <string name="settings_m3u_vod_classification_refresh">Päivitä luokittelu</string>
     <string name="settings_m3u_vod_classification_summary">Käyttää M3U-URL-osoitetta ja group-title-sääntöjä siirtääkseen vastaavat kohteet Elokuvat-osioon. Päivitä tämän muuttamisen jälkeen järjestääksesi soittolistan uudelleen.</string>
@@ -326,7 +325,6 @@
     <string name="settings_sync_option_custom">Mukautettu synkronointi</string>
     <string name="settings_sync_custom_title">Muokattu synkronointi kohteelle %1$s</string>
     <string name="settings_sync_custom_subtitle">Valitse yksi tai useampi osio päivitettäväksi.</string>
-    <string name="settings_active">AKTIIVINEN</string>
     <string name="settings_catalog_count_syncing">Synkronoidaan</string>
     <string name="settings_catalog_count_queued">Jonossa</string>
     <string name="settings_catalog_count_partial">Osittainen</string>
@@ -572,7 +570,7 @@
     <string name="settings_no_providers">Palveluntarjoajia ei ole määritetty</string>
     <string name="settings_add_provider">Lisää palveluntarjoaja</string>
     <string name="settings_single_stream">Yksittäinen striimi</string>
-    <string name="settings_provider_selector_hint">Valitse palveluntarjoaja nähdäksesi tiedot ja toiminnot.</string>
+    <string name="settings_provider_selector_hint">Valitse palveluntarjoaja nähdäksesi sen tiedot. Tämä ei vaihda siihen.</string>
     <string name="settings_no_providers_subtitle">Lisää palveluntarjoaja avataksesi toiston, opastiedon ja muun TV-kokemuksen.</string>
     <string name="settings_recording_storage_title">Tallennustallennus</string>
     <string name="settings_recording_storage_unknown">Tallennustila ei ole käytettävissä</string>
@@ -1069,13 +1067,10 @@
     <string name="settings_pin_forgot_hint">Unohditko PIN-koodin? StreamVaultin sovellustietojen tyhjentäminen Androidin asetuksista nollaa sen, mutta poistaa myös palveluntarjoajasi ja asetuksesi.</string>
     <string name="settings_msg_activate_provider_not_found">Palveluntarjoajaa ei voitu ottaa käyttöön: palveluntarjoajaa ei löytynyt</string>
     <string name="settings_msg_activate_provider_failed">Palveluntarjoajaa ei voitu ottaa käyttöön: %1$s</string>
-    <string name="settings_msg_connected_to">Yhdistetty kohteeseen %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Yhdistettyä lähdettä ei voitu ottaa käyttöön: profiilia ei löytynyt</string>
     <string name="settings_msg_combined_add_playlist_first">Lisää tähän yhdistettyyn lähteeseen vähintään yksi palveluntarjoaja ennen sen käyttöönottoa</string>
     <string name="settings_msg_combined_enable_playlist_first">Ota tässä yhdistetyssä lähteessä käyttöön vähintään yksi palveluntarjoaja ennen sen käyttöönottoa</string>
-    <string name="settings_msg_combined_activated">Yhdistetty lähde otettu käyttöön</string>
     <string name="settings_msg_combined_activate_failed">Yhdistettyä lähdettä ei voitu ottaa käyttöön</string>
-    <string name="settings_msg_combined_created">Yhdistetty lähde luotu</string>
     <string name="settings_msg_combined_deleted">Yhdistetty lähde poistettu</string>
     <string name="settings_msg_combined_playlist_added">Palveluntarjoaja lisätty yhdistettyyn lähteeseen</string>
     <string name="settings_msg_combined_renamed">Yhdistetty lähde nimetty uudelleen</string>
@@ -1183,7 +1178,6 @@
     <string name="settings_combined_name_mix">%1$s-sekoitus</string>
     <string name="settings_combined_name_pair">%1$s + %2$s</string>
     <string name="settings_combined_name_more">%1$s + %2$d muuta</string>
-    <string name="settings_combined_provider_active_suffix">%1$s • Aktiivinen</string>
     <string name="settings_audio_video_offset_ms">%1$d ms</string>
     <string name="settings_guide_default_category_favorites">Suosikit</string>
     <string name="settings_speedtest_http_error">Palvelin vastasi koodilla HTTP %1$d</string>

@@ -186,7 +186,6 @@ internal fun ContentSectionsOffDialog(
         subtitle = stringResource(R.string.setup_content_disable_confirm_body),
         onDismissRequest = onDismiss,
         smallScreenWidthFraction = 0.84f,
-        heightFraction = null,
         content = {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
                 switches.forEach { switch ->

@@ -132,7 +132,6 @@
     <string name="settings_external_playback_subtitle">Piliin kung aling app ang magbubukas ng stream kapag nag-play ka ng channel o title.</string>
     <string name="settings_external_playback_mode_internal">Internal player</string>
     <string name="settings_external_playback_mode_external">External player</string>
-    <string name="settings_connect">Kumonekta</string>
     <string name="settings_edit">I-edit</string>
     <string name="settings_m3u_vod_classification_refresh">I-refresh ang Klasipikasyon</string>
     <string name="settings_m3u_vod_classification_summary">Ginagamit muna ang decoded URL na ebidensya, pagkatapos ang mga lokal na pahiwatig sa grupo at title. Nananatili sa Live TV ang mga live-stream URL. I-refresh pagkatapos baguhin ito para ma-classify muli ang playlist.</string>
@@ -366,7 +365,6 @@
     <string name="settings_sync_option_custom">Mga Custom na Seksyon</string>
     <string name="settings_sync_custom_title">Custom na Sync para sa %1$s</string>
     <string name="settings_sync_custom_subtitle">Pumili ng isa o higit pang seksyon na i-refresh.</string>
-    <string name="settings_active">AKTIBO</string>
     <string name="settings_catalog_count_syncing">Nagsi-sync</string>
     <string name="settings_catalog_count_queued">Nakapila</string>
     <string name="settings_catalog_count_partial">Bahagyang</string>
@@ -647,7 +645,7 @@
     <string name="settings_no_providers">Walang naka-configure na provider</string>
     <string name="settings_add_provider">Magdagdag ng Provider</string>
     <string name="settings_single_stream">Iisang stream</string>
-    <string name="settings_provider_selector_hint">Pumili ng naka-save na provider para tingnan ang detalye at aksyon nito.</string>
+    <string name="settings_provider_selector_hint">Pumili ng provider para makita ang mga detalye nito. Hindi ito lilipat sa provider na iyon.</string>
     <string name="settings_provider_inventory_title">Mga provider mo</string>
     <string name="settings_provider_in_use">Ginagamit</string>
     <string name="settings_no_providers_subtitle">Magdagdag ng provider para ma-unlock ang playback, guide data, at ang iba pang bahagi ng karanasan sa TV.</string>
@@ -1067,13 +1065,10 @@
     <string name="settings_pin_forgot_hint">Nakalimutan ang PIN? Ang pag-clear ng app data ng StreamVault sa Android settings ay magre-reset nito, pero aalisin din ang iyong mga provider at setting.</string>
     <string name="settings_msg_activate_provider_not_found">Hindi ma-activate ang provider: hindi nahanap ang provider</string>
     <string name="settings_msg_activate_provider_failed">Hindi ma-activate ang provider: %1$s</string>
-    <string name="settings_msg_connected_to">Nakakonekta sa %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Hindi ma-activate ang pinagsamang source: hindi nahanap ang profile</string>
     <string name="settings_msg_combined_add_playlist_first">Magdagdag ng kahit isang provider sa combined source na ito bago ito i-activate</string>
     <string name="settings_msg_combined_enable_playlist_first">I-enable ang kahit isang provider sa combined source na ito bago ito i-activate</string>
-    <string name="settings_msg_combined_activated">Na-activate ang combined source</string>
     <string name="settings_msg_combined_activate_failed">Hindi ma-activate ang pinagsamang source</string>
-    <string name="settings_msg_combined_created">Nagawa ang combined source</string>
     <string name="settings_msg_combined_deleted">Na-delete ang combined source</string>
     <string name="settings_msg_combined_playlist_added">Naidagdag ang provider sa combined source</string>
     <string name="settings_msg_combined_renamed">Napalitan ang pangalan ng combined source</string>
@@ -1181,7 +1176,6 @@
     <string name="settings_combined_name_mix">%1$s Mix</string>
     <string name="settings_combined_name_pair">%1$s + %2$s</string>
     <string name="settings_combined_name_more">%1$s + %2$d pa</string>
-    <string name="settings_combined_provider_active_suffix">%1$s • Aktibo</string>
     <string name="settings_audio_video_offset_ms">%1$d ms</string>
     <string name="settings_guide_default_category_favorites">Mga Paborito</string>
     <string name="settings_speedtest_http_error">Tumugon ang server ng HTTP %1$d</string>

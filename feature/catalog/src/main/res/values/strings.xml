@@ -274,7 +274,7 @@
   <string name="library_browse_all">Browse All</string>
   <string name="library_filter_empty">No items match this filter.</string>
   <string name="library_filter_title">Filter Library</string>
-  <string name="library_full_browse_subtitle">%1$d titles available in the current provider</string>
+  <string name="library_full_browse_subtitle">%1$d titles available</string>
   <string name="library_full_browse_title_movies">Browse Full Movie Library</string>
   <string name="library_full_browse_title_series">Browse Full Series Library</string>
   <string name="library_full_browse_category_movies">All Movies</string>

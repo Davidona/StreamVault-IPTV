@@ -15,6 +15,7 @@ import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.CombinedCategory
 import com.streamvault.domain.model.CombinedCategoryBinding
 import com.streamvault.domain.model.CombinedCategoryIdentity
+import com.streamvault.domain.util.joinProviderNames
 import com.streamvault.domain.model.CombinedM3uProfile
 import com.streamvault.domain.model.CombinedSourceOptions
 import com.streamvault.domain.model.CombinedSourceException
@@ -417,6 +418,12 @@ class CombinedM3uRepositoryImpl @Inject constructor(
                                     id = CombinedCategoryIdentity.idForKey(first.third),
                                     roomId = CombinedCategoryIdentity.idForKey(first.third),
                                     name = first.second.name,
+                                    // Merged or not, a combined list always says where its categories come from.
+                                    providerLabel = bindings.map { it.providerName }
+                                        .filter(String::isNotBlank)
+                                        .distinct()
+                                        .let(::joinProviderNames)
+                                        .ifBlank { null },
                                     count = group.sumOf { it.second.count },
                                     primaryCount = group.sumOf { it.second.countForTotals },
                                     isVirtual = false,

@@ -234,7 +234,7 @@
   <string name="library_browse_all">Blader door alles</string>
   <string name="library_filter_empty">Er zijn geen artikelen die overeenkomen met dit filter.</string>
   <string name="library_filter_title">Filterbibliotheek</string>
-  <string name="library_full_browse_subtitle">%1$d titels beschikbaar bij de huidige provider</string>
+  <string name="library_full_browse_subtitle">%1$d titels beschikbaar</string>
   <string name="library_full_browse_title_movies">Blader door de volledige filmbibliotheek</string>
   <string name="library_full_browse_title_series">Blader door de volledige seriebibliotheek</string>
   <string name="library_full_browse_category_movies">Alle films</string>

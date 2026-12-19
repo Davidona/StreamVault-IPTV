@@ -30,6 +30,7 @@ import com.streamvault.domain.settings.SettingsSyncSection
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.FocusSpec
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.design.contentOnColor
 import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.interaction.TvClickableSurface
@@ -190,7 +191,7 @@ private fun ProviderWarningRetryButton(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 public fun ProviderActionButtons(
-    isActive: Boolean,
+    use: ProviderUse,
     isSyncing: Boolean,
     liveOnboardingIncomplete: Boolean,
     onConnect: () -> Unit,
@@ -204,19 +205,30 @@ public fun ProviderActionButtons(
 ) {
     val primaryModifier = primaryFocusRequester?.let { Modifier.focusRequester(it) } ?: Modifier
     val buttons: @Composable () -> Unit = {
-        // One call site for the primary: Connect becomes Sync in place when the provider turns active, so the focused
+        // One call site for the primary: "Use this provider" becomes Sync in place when the provider turns active, so the focused
         // node survives the change. Two branches would swap the node and drop focus to the Settings back arrow.
-        val showsConnect = !isActive && !liveOnboardingIncomplete
+        val showsUse = use == ProviderUse.NotInUse && !liveOnboardingIncomplete
         ProviderActionButton(
             label = when {
-                isSyncing && (isActive || liveOnboardingIncomplete) -> stringResource(R.string.settings_syncing_btn)
-                showsConnect -> stringResource(R.string.settings_connect)
+                isSyncing && !showsUse -> stringResource(R.string.settings_syncing_btn)
+                showsUse -> stringResource(R.string.settings_provider_use)
                 else -> stringResource(R.string.settings_sync_btn)
             },
             primary = true,
-            onClick = if (showsConnect) onConnect else onRefresh,
+            onClick = if (showsUse) onConnect else onRefresh,
             modifier = (if (targetItemId == "sources.sync") targetFocusModifier else Modifier).then(primaryModifier),
         )
+
+        if (use == ProviderUse.InCombinedSource) {
+            ProviderActionButton(
+                label = stringResource(R.string.settings_provider_use_only),
+                onClick = {
+                    // The button goes away once the provider is the source, so focus moves to the one that stays.
+                    primaryFocusRequester?.requestFocusSafely(tag = "ProviderActionButtons", target = "Primary action")
+                    onConnect()
+                },
+            )
+        }
 
         ProviderActionButton(
             label = stringResource(R.string.settings_edit),
@@ -224,7 +236,7 @@ public fun ProviderActionButtons(
             modifier = if (targetItemId == "sources.edit") targetFocusModifier else Modifier,
         )
 
-        if (isActive) {
+        if (use != ProviderUse.NotInUse) {
             ProviderActionButton(
                 label = stringResource(R.string.settings_provider_category_controls_action),
                 onClick = onParentalControl
@@ -245,16 +257,20 @@ public fun ProviderActionButtons(
             verticalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs),
         ) { buttons() }
     } else {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { buttons() }
+        // Wraps too: five actions in a long language are wider than the card.
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) { buttons() }
     }
 }
 
 /**
- * The first action (Connect, or Sync once active) is the card's single primary. Delete is a red-label
+ * The first action ("Use this provider", or Sync once it is in use) is the card's single primary. Delete is a red-label
  * destructive secondary that fills red on focus; the rest are accent-tinted secondaries (rules 12 to 15).
  */
 @Composable
-private fun ProviderActionButton(
+internal fun ProviderActionButton(
     label: String,
     onClick: () -> Unit,
     primary: Boolean = false,

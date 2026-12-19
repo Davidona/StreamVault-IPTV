@@ -132,7 +132,6 @@
     <string name="settings_external_playback_subtitle">Vyberte, ktorá aplikácia otvára streamy pri prehrávaní kanála alebo titulu.</string>
     <string name="settings_external_playback_mode_internal">Interný prehrávač</string>
     <string name="settings_external_playback_mode_external">Externý prehrávač</string>
-    <string name="settings_connect">Pripojiť</string>
     <string name="settings_edit">Upraviť</string>
     <string name="settings_m3u_vod_classification_refresh">Obnoviť klasifikáciu</string>
     <string name="settings_m3u_vod_classification_summary">Najprv použije dôkazy z dekódovanej URL, potom lokalizované nápovedy skupín a názvov. URL živých streamov zostávajú v živom vysielaní. Po zmene obnovte, aby sa playlist preklasifikoval.</string>
@@ -368,7 +367,6 @@
     <string name="settings_sync_option_custom">Vlastné sekcie</string>
     <string name="settings_sync_custom_title">Vlastná synchronizácia pre %1$s</string>
     <string name="settings_sync_custom_subtitle">Vyberte jednu alebo viac sekcií na obnovenie.</string>
-    <string name="settings_active">AKTÍVNE</string>
     <string name="settings_catalog_count_syncing">Synchronizuje sa</string>
     <string name="settings_catalog_count_queued">V poradí</string>
     <string name="settings_catalog_count_partial">Čiastočné</string>
@@ -649,7 +647,7 @@
     <string name="settings_no_providers">Nie sú nakonfigurovaní žiadni poskytovatelia</string>
     <string name="settings_add_provider">Pridať poskytovateľa</string>
     <string name="settings_single_stream">Jednotlivý stream</string>
-    <string name="settings_provider_selector_hint">Vyberte uloženého poskytovateľa a zobrazte jeho podrobnosti a akcie.</string>
+    <string name="settings_provider_selector_hint">Výberom poskytovateľa zobrazíte jeho podrobnosti. Neprepnete sa tým naň.</string>
     <string name="settings_provider_inventory_title">Vaši poskytovatelia</string>
     <string name="settings_provider_in_use">Používa sa</string>
     <string name="settings_no_providers_subtitle">Pridaním poskytovateľa odomknete prehrávanie, údaje sprievodcu a zvyšok zážitku z TV.</string>
@@ -1073,13 +1071,10 @@
     <string name="settings_pin_forgot_hint">Zabudli ste PIN? Vymazanie údajov aplikácie StreamVault v nastaveniach Androidu ho resetuje, ale odstráni aj vašich poskytovateľov a nastavenia.</string>
     <string name="settings_msg_activate_provider_not_found">Poskytovateľa sa nepodarilo aktivovať: poskytovateľ sa nenašiel</string>
     <string name="settings_msg_activate_provider_failed">Poskytovateľa sa nepodarilo aktivovať: %1$s</string>
-    <string name="settings_msg_connected_to">Pripojené k %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Kombinovaný zdroj sa nepodarilo aktivovať: profil sa nenašiel</string>
     <string name="settings_msg_combined_add_playlist_first">Pred aktiváciou pridajte do tohto kombinovaného zdroja aspoň jedného poskytovateľa</string>
     <string name="settings_msg_combined_enable_playlist_first">Pred aktiváciou zapnite v tomto kombinovanom zdroji aspoň jedného poskytovateľa</string>
-    <string name="settings_msg_combined_activated">Kombinovaný zdroj bol aktivovaný</string>
     <string name="settings_msg_combined_activate_failed">Kombinovaný zdroj sa nepodarilo aktivovať</string>
-    <string name="settings_msg_combined_created">Kombinovaný zdroj bol vytvorený</string>
     <string name="settings_msg_combined_deleted">Kombinovaný zdroj bol odstránený</string>
     <string name="settings_msg_combined_playlist_added">Poskytovateľ bol pridaný do kombinovaného zdroja</string>
     <string name="settings_msg_combined_renamed">Kombinovaný zdroj bol premenovaný</string>
@@ -1187,7 +1182,6 @@
     <string name="settings_combined_name_mix">Mix %1$s</string>
     <string name="settings_combined_name_pair">%1$s + %2$s</string>
     <string name="settings_combined_name_more">%1$s + %2$d ďalších</string>
-    <string name="settings_combined_provider_active_suffix">%1$s • Aktívny</string>
     <string name="settings_audio_video_offset_ms">%1$d ms</string>
     <string name="settings_guide_default_category_favorites">Obľúbené</string>
     <string name="settings_speedtest_http_error">Server odpovedal kódom HTTP %1$d</string>

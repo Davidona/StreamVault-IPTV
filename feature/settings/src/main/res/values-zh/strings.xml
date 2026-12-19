@@ -132,7 +132,6 @@
     <string name="settings_external_playback_subtitle">选择播放频道或标题时由哪个应用打开流。</string>
     <string name="settings_external_playback_mode_internal">内置播放器</string>
     <string name="settings_external_playback_mode_external">外部播放器</string>
-    <string name="settings_connect">连接</string>
     <string name="settings_edit">编辑</string>
     <string name="settings_m3u_vod_classification_refresh">刷新分类</string>
     <string name="settings_m3u_vod_classification_summary">使用 M3U URL 和 group-title 规则将匹配项移到电影中。更改后请刷新以重新整理播放列表。</string>
@@ -362,7 +361,6 @@
     <string name="settings_sync_option_custom">自定义同步</string>
     <string name="settings_sync_custom_title">%1$s 的自定义同步</string>
     <string name="settings_sync_custom_subtitle">选择一个或多个部分进行刷新。</string>
-    <string name="settings_active">已启用</string>
     <string name="settings_catalog_count_syncing">同步中</string>
     <string name="settings_catalog_count_queued">已排队</string>
     <string name="settings_catalog_count_partial">部分完成</string>
@@ -633,7 +631,7 @@
     <string name="settings_no_providers">未配置提供商</string>
     <string name="settings_add_provider">添加提供商</string>
     <string name="settings_single_stream">单个流</string>
-    <string name="settings_provider_selector_hint">选择一个提供商以查看详情和操作。</string>
+    <string name="settings_provider_selector_hint">选择提供商可查看其详情，不会切换到该提供商。</string>
     <string name="settings_provider_inventory_title">你的提供商</string>
     <string name="settings_provider_in_use">使用中</string>
     <string name="settings_no_providers_subtitle">添加提供商即可解锁播放、节目指南数据以及其他电视体验。</string>
@@ -1065,13 +1063,10 @@
     <string name="settings_pin_forgot_hint">忘记 PIN 码？在 Android 设置中清除 StreamVault 的应用数据即可重置，但也会删除你的提供商和设置。</string>
     <string name="settings_msg_activate_provider_not_found">无法启用服务提供商：未找到该服务提供商</string>
     <string name="settings_msg_activate_provider_failed">无法启用服务提供商：%1$s</string>
-    <string name="settings_msg_connected_to">已连接到 %1$s</string>
     <string name="settings_msg_combined_profile_not_found">无法启用组合源：未找到配置文件</string>
     <string name="settings_msg_combined_add_playlist_first">激活前，请至少向此组合源添加一个提供商</string>
     <string name="settings_msg_combined_enable_playlist_first">激活前，请至少在此组合源中启用一个提供商</string>
-    <string name="settings_msg_combined_activated">组合源已激活</string>
     <string name="settings_msg_combined_activate_failed">无法启用组合源</string>
-    <string name="settings_msg_combined_created">组合源已创建</string>
     <string name="settings_msg_combined_deleted">组合源已删除</string>
     <string name="settings_msg_combined_playlist_added">提供商已添加到组合源</string>
     <string name="settings_msg_combined_renamed">组合源已重命名</string>
@@ -1179,7 +1174,6 @@
     <string name="settings_combined_name_mix">%1$s 混合</string>
     <string name="settings_combined_name_pair">%1$s + %2$s</string>
     <string name="settings_combined_name_more">%1$s + 另外 %2$d 个</string>
-    <string name="settings_combined_provider_active_suffix">%1$s • 活动中</string>
     <string name="settings_audio_video_offset_ms">%1$d ms</string>
     <string name="settings_guide_default_category_favorites">收藏夹</string>
     <string name="settings_speedtest_http_error">服务器返回 HTTP %1$d</string>

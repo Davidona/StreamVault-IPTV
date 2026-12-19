@@ -132,7 +132,6 @@
     <string name="settings_external_playback_subtitle">Zgjidh cilin aplikacion hap transmetimet kur luan një kanal ose titull.</string>
     <string name="settings_external_playback_mode_internal">Luajtësi i brendshëm</string>
     <string name="settings_external_playback_mode_external">Luajtësi i jashtëm</string>
-    <string name="settings_connect">Lidhu</string>
     <string name="settings_edit">Modifiko</string>
     <string name="settings_m3u_vod_classification_refresh">Rifresko klasifikimin</string>
     <string name="settings_m3u_vod_classification_summary">Përdor fillimisht dëshmitë nga URL-ja e dekoduar, pastaj sugjerimet e lokalizuara të grupit dhe titullit. URL-të e transmetimeve live mbeten në Live TV. Rifresko pas ndryshimit për të riklasifikuar listën e luajtjes.</string>
@@ -366,7 +365,6 @@
     <string name="settings_sync_option_custom">Seksione të personalizuara</string>
     <string name="settings_sync_custom_title">Sinkronizim i personalizuar për %1$s</string>
     <string name="settings_sync_custom_subtitle">Zgjidh një ose më shumë seksione për t\'i rifreskuar.</string>
-    <string name="settings_active">AKTIV</string>
     <string name="settings_catalog_count_syncing">Duke sinkronizuar</string>
     <string name="settings_catalog_count_queued">Në radhë</string>
     <string name="settings_catalog_count_partial">I pjesshëm</string>
@@ -647,7 +645,7 @@
     <string name="settings_no_providers">Nuk ka ofrues të konfiguruar</string>
     <string name="settings_add_provider">Shto ofrues</string>
     <string name="settings_single_stream">Transmetim i vetëm</string>
-    <string name="settings_provider_selector_hint">Zgjidh një ofrues të ruajtur për të parë detajet dhe veprimet e tij.</string>
+    <string name="settings_provider_selector_hint">Zgjidhni një ofrues për të parë detajet e tij. Kjo nuk kalon tek ai.</string>
     <string name="settings_provider_inventory_title">Ofruesit e tu</string>
     <string name="settings_provider_in_use">Në përdorim</string>
     <string name="settings_no_providers_subtitle">Shto një ofrues për të shkyçur riprodhimin, të dhënat e udhëzuesit dhe pjesën tjetër të përvojës televizive.</string>
@@ -1067,13 +1065,10 @@
     <string name="settings_pin_forgot_hint">E harrove PIN-in? Pastrimi i të dhënave të aplikacionit StreamVault te cilësimet e Android e rivendos, por heq edhe ofruesit dhe cilësimet e tua.</string>
     <string name="settings_msg_activate_provider_not_found">Ofruesi nuk u aktivizua: ofruesi nuk u gjet</string>
     <string name="settings_msg_activate_provider_failed">Ofruesi nuk u aktivizua: %1$s</string>
-    <string name="settings_msg_connected_to">U lidh me %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Burimi i kombinuar nuk u aktivizua: profili nuk u gjet</string>
     <string name="settings_msg_combined_add_playlist_first">Shtoni të paktën një ofrues në këtë burim të kombinuar përpara se ta aktivizoni</string>
     <string name="settings_msg_combined_enable_playlist_first">Aktivizoni të paktën një ofrues në këtë burim të kombinuar përpara se ta aktivizoni burimin</string>
-    <string name="settings_msg_combined_activated">Burimi i kombinuar u aktivizua</string>
     <string name="settings_msg_combined_activate_failed">Burimi i kombinuar nuk u aktivizua</string>
-    <string name="settings_msg_combined_created">Burimi i kombinuar u krijua</string>
     <string name="settings_msg_combined_deleted">Burimi i kombinuar u fshi</string>
     <string name="settings_msg_combined_playlist_added">Ofruesi u shtua te burimi i kombinuar</string>
     <string name="settings_msg_combined_renamed">Burimi i kombinuar u riemërtua</string>
@@ -1181,7 +1176,6 @@
     <string name="settings_combined_name_mix">Përzierje %1$s</string>
     <string name="settings_combined_name_pair">%1$s + %2$s</string>
     <string name="settings_combined_name_more">%1$s + edhe %2$d</string>
-    <string name="settings_combined_provider_active_suffix">%1$s • Aktiv</string>
     <string name="settings_audio_video_offset_ms">%1$d ms</string>
     <string name="settings_guide_default_category_favorites">Të preferuarat</string>
     <string name="settings_speedtest_http_error">Serveri u përgjigj me HTTP %1$d</string>

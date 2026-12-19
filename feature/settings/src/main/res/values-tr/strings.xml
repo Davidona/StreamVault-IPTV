@@ -124,7 +124,6 @@
     <string name="settings_external_playback_subtitle">Bir kanal veya başlık oynattığınızda yayınları hangi uygulamanın açacağını seçin.</string>
     <string name="settings_external_playback_mode_internal">Dahili oynatıcı</string>
     <string name="settings_external_playback_mode_external">Harici oynatıcı</string>
-    <string name="settings_connect">Bağlan</string>
     <string name="settings_edit">Düzenle</string>
     <string name="settings_m3u_vod_classification_refresh">Sınıflandırmayı Yenile</string>
     <string name="settings_m3u_vod_classification_summary">Eşleşen girişleri Filmler\'e taşımak için M3U URL\'si ve group-title kurallarını kullanır. Oynatma listesini yeniden düzenlemek için bunu değiştirdikten sonra yenileyin.</string>
@@ -322,7 +321,6 @@
     <string name="settings_sync_option_custom">Özel Senkronizasyon</string>
     <string name="settings_sync_custom_title">%1$s için özel eşitleme</string>
     <string name="settings_sync_custom_subtitle">Yenilemek için bir veya daha fazla bölüm seçin.</string>
-    <string name="settings_active">AKTİF</string>
     <string name="settings_catalog_count_syncing">Senkronize ediliyor</string>
     <string name="settings_catalog_count_queued">Sıraya alındı</string>
     <string name="settings_catalog_count_partial">Kısmi</string>
@@ -568,7 +566,7 @@
     <string name="settings_no_providers">Yapılandırılmış sağlayıcı yok</string>
     <string name="settings_add_provider">Sağlayıcı Ekle</string>
     <string name="settings_single_stream">Tek yayın</string>
-    <string name="settings_provider_selector_hint">Ayrıntıları ve işlemleri görmek için bir sağlayıcı seçin.</string>
+    <string name="settings_provider_selector_hint">Ayrıntılarını görmek için bir sağlayıcı seçin. Bu işlem o sağlayıcıya geçiş yapmaz.</string>
     <string name="settings_no_providers_subtitle">Oynatma, rehber verisi ve TV deneyiminin geri kalanını açmak için bir sağlayıcı ekleyin.</string>
     <string name="settings_recording_storage_title">Kayıt Depolama</string>
     <string name="settings_recording_storage_unknown">Depolama alanı kullanılamıyor</string>
@@ -1069,13 +1067,10 @@
     <string name="settings_pin_forgot_hint">PIN\'inizi mi unuttunuz? Android ayarlarında StreamVault uygulama verilerini temizlemek onu sıfırlar, ancak sağlayıcılarınızı ve ayarlarınızı da kaldırır.</string>
     <string name="settings_msg_activate_provider_not_found">Sağlayıcı etkinleştirilemedi: sağlayıcı bulunamadı</string>
     <string name="settings_msg_activate_provider_failed">Sağlayıcı etkinleştirilemedi: %1$s</string>
-    <string name="settings_msg_connected_to">%1$s ile bağlantı kuruldu</string>
     <string name="settings_msg_combined_profile_not_found">Birleşik kaynak etkinleştirilemedi: profil bulunamadı</string>
     <string name="settings_msg_combined_add_playlist_first">Etkinleştirmeden önce bu birleşik kaynağa en az bir sağlayıcı ekleyin</string>
     <string name="settings_msg_combined_enable_playlist_first">Etkinleştirmeden önce bu birleşik kaynakta en az bir sağlayıcıyı etkinleştirin</string>
-    <string name="settings_msg_combined_activated">Birleşik kaynak etkinleştirildi</string>
     <string name="settings_msg_combined_activate_failed">Birleşik kaynak etkinleştirilemedi</string>
-    <string name="settings_msg_combined_created">Birleşik kaynak oluşturuldu</string>
     <string name="settings_msg_combined_deleted">Birleşik kaynak silindi</string>
     <string name="settings_msg_combined_playlist_added">Sağlayıcı birleşik kaynağa eklendi</string>
     <string name="settings_msg_combined_renamed">Birleşik kaynak yeniden adlandırıldı</string>
@@ -1183,7 +1178,6 @@
     <string name="settings_combined_name_mix">%1$s karması</string>
     <string name="settings_combined_name_pair">%1$s + %2$s</string>
     <string name="settings_combined_name_more">%1$s + %2$d daha</string>
-    <string name="settings_combined_provider_active_suffix">%1$s • Etkin</string>
     <string name="settings_audio_video_offset_ms">%1$d ms</string>
     <string name="settings_guide_default_category_favorites">Favoriler</string>
     <string name="settings_speedtest_http_error">Sunucu HTTP %1$d ile yanıt verdi</string>

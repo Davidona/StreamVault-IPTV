@@ -443,4 +443,5 @@
     <string name="epg_phone_schedule_for_channel">Programma van %1$s</string>
     <string name="live_order_editor_hint_phone">Tik op een rij en verplaats die met de pijlen. Sla de volgorde op als je klaar bent.</string>
     <string name="live_source_single_stream">Enkele stream</string>
+    <string name="live_source_no_content_yet">Deze aanbieder heeft nog geen inhoud. De synchronisatie gaat door op de achtergrond.</string>
 </resources>

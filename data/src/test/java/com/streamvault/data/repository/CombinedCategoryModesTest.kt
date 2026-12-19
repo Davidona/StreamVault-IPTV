@@ -100,8 +100,9 @@ class CombinedCategoryModesTest {
         assertThat(sports.bindings.map { it.providerId }).containsExactly(2L, 1L)
         assertThat(categories.map { it.category.name }).doesNotContain("A \u203A Sports")
         assertThat(categories).hasSize(3)
-        // A merged category belongs to no single provider: no provider line, no separate display name.
-        assertThat(categories.map { it.category.providerLabel to it.category.displayName }.toSet())
-            .containsExactly(null to null)
+        // The line under a merged category names every provider in it, in the order the DAO lists them; its name needs no separate display name.
+        assertThat(categories.associate { it.category.name to it.category.providerLabel })
+            .containsExactly("Zoo", "B", "Sports", "A + B", "News", "A")
+        assertThat(categories.map { it.category.displayName }.toSet()).containsExactly(null as String?)
     }
 }

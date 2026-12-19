@@ -124,7 +124,6 @@
     <string name="settings_external_playback_subtitle">Elige qué app abre las transmisiones cuando reproduces un canal o título.</string>
     <string name="settings_external_playback_mode_internal">Reproductor interno</string>
     <string name="settings_external_playback_mode_external">Reproductor externo</string>
-    <string name="settings_connect">Conectar</string>
     <string name="settings_edit">Editar</string>
     <string name="settings_m3u_vod_classification_refresh">Actualizar clasificación</string>
     <string name="settings_m3u_vod_classification_summary">Usa la URL M3U y las reglas de group-title para mover las entradas coincidentes a Películas. Actualiza después de cambiar esto para reorganizar la lista.</string>
@@ -322,7 +321,6 @@
     <string name="settings_sync_option_custom">Sincronización personalizada</string>
     <string name="settings_sync_custom_title">Sincronización personalizada para %1$s</string>
     <string name="settings_sync_custom_subtitle">Elija una o más secciones para actualizar.</string>
-    <string name="settings_active">ACTIVO</string>
     <string name="settings_catalog_count_syncing">Sincronizando</string>
     <string name="settings_catalog_count_queued">En cola</string>
     <string name="settings_catalog_count_partial">Parcial</string>
@@ -568,7 +566,7 @@
     <string name="settings_no_providers">No hay proveedores configurados</string>
     <string name="settings_add_provider">Agregar proveedor</string>
     <string name="settings_single_stream">Transmisión única</string>
-    <string name="settings_provider_selector_hint">Seleccione un proveedor para ver detalles y acciones.</string>
+    <string name="settings_provider_selector_hint">Seleccione un proveedor para ver sus detalles. Esto no cambia a ese proveedor.</string>
     <string name="settings_no_providers_subtitle">Añade un proveedor para desbloquear la reproducción, los datos de la guía y el resto de la experiencia de TV.</string>
     <string name="settings_recording_storage_title">Almacenamiento de grabaciones</string>
     <string name="settings_recording_storage_unknown">Almacenamiento no disponible</string>
@@ -1065,13 +1063,10 @@
     <string name="settings_pin_forgot_hint">¿Olvidaste el PIN? Borrar los datos de la app StreamVault en los ajustes de Android lo restablece, pero también elimina tus proveedores y ajustes.</string>
     <string name="settings_msg_activate_provider_not_found">No se pudo activar el proveedor: proveedor no encontrado</string>
     <string name="settings_msg_activate_provider_failed">No se pudo activar el proveedor: %1$s</string>
-    <string name="settings_msg_connected_to">Conectado a %1$s</string>
     <string name="settings_msg_combined_profile_not_found">No se pudo activar la fuente combinada: perfil no encontrado</string>
     <string name="settings_msg_combined_add_playlist_first">Añade al menos un proveedor a esta fuente combinada antes de activarla</string>
     <string name="settings_msg_combined_enable_playlist_first">Habilita al menos un proveedor en esta fuente combinada antes de activarla</string>
-    <string name="settings_msg_combined_activated">Fuente combinada activada</string>
     <string name="settings_msg_combined_activate_failed">No se pudo activar la fuente combinada</string>
-    <string name="settings_msg_combined_created">Fuente combinada creada</string>
     <string name="settings_msg_combined_deleted">Fuente combinada eliminada</string>
     <string name="settings_msg_combined_playlist_added">Proveedor añadido a la fuente combinada</string>
     <string name="settings_msg_combined_renamed">Fuente combinada renombrada</string>
@@ -1179,7 +1174,6 @@
     <string name="settings_combined_name_mix">Mezcla de %1$s</string>
     <string name="settings_combined_name_pair">%1$s + %2$s</string>
     <string name="settings_combined_name_more">%1$s + %2$d más</string>
-    <string name="settings_combined_provider_active_suffix">%1$s • Activo</string>
     <string name="settings_audio_video_offset_ms">%1$d ms</string>
     <string name="settings_guide_default_category_favorites">Favoritos</string>
     <string name="settings_speedtest_http_error">El servidor respondió con HTTP %1$d</string>
