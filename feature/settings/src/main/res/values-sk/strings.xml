@@ -1257,4 +1257,9 @@
     <string name="settings_drive_progress_sync_subtitle">Pokračujte v sledovaní na ostatných zariadeniach prihlásených do tohto účtu Google.</string>
     <string name="settings_drive_progress_last_sync">Posledná synchronizácia: %1$s</string>
     <string name="settings_badge_beta">Beta</string>
+    <string name="settings_cast_audio_conversion">Prevod zvuku pri prenose</string>
+    <string name="settings_cast_audio_conversion_convert">Prevádzať nepodporovaný zvuk</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">Ponechať zvuk Dolby</string>
+    <string name="settings_cast_audio_conversion_off">Vypnuté</string>
+    <string name="settings_cast_audio_conversion_description">Pri prenose telefón prevádza zvuk, ktorý televízor nevie prehrať (napríklad MP2, DTS alebo Dolby), aby sa prehrával so zvukom. Spotrebúva viac batérie. Zvoľte Ponechať zvuk Dolby, ak televízor posiela Dolby do soundbaru alebo AV receivera.</string>
 </resources>

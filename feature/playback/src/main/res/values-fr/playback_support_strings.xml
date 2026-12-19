@@ -21,4 +21,12 @@
     <string name="player_archive_badge">Archiver</string>
     <string name="cast_scoped_headers_unsupported">Les en-têtes de requête du module complémentaire ne peuvent pas être envoyés à un récepteur Cast.</string>
     <string name="cast_audio_codec_warning">Diffusion vers l’appareil connecté. Le téléviseur risque de le lire sans son : la plupart des appareils Chromecast ne lisent pas ce format audio (%1$s).</string>
+    <string name="cast_started_audio_converted">Diffusion vers l’appareil connecté. Votre téléphone convertit le son pour que le téléviseur puisse le lire.</string>
+    <string name="cast_audio_conversion_failed">Diffusion vers l’appareil connecté, mais votre téléphone n’a pas pu convertir le son. Le téléviseur risque de le lire sans son.</string>
+    <string name="cast_audio_conversion_stopped">Votre téléphone a arrêté de convertir le son pour le téléviseur. Relancez la diffusion pour retrouver le son.</string>
+    <string name="cast_bridge_notification_channel">Conversion du son de la diffusion</string>
+    <string name="cast_bridge_notification_title">Diffusion vers %1$s</string>
+    <string name="cast_bridge_notification_title_generic">Diffusion vers votre téléviseur</string>
+    <string name="cast_bridge_notification_text">Conversion du son pour que le téléviseur puisse le lire</string>
+    <string name="cast_bridge_notification_stop">Arrêter la diffusion</string>
 </resources>

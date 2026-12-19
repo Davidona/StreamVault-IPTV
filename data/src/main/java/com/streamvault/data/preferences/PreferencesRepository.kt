@@ -40,6 +40,7 @@ import com.streamvault.domain.model.LiveKeyAction
 import com.streamvault.domain.model.LiveRemoteLayout
 import com.streamvault.domain.model.LiveZapAxis
 import com.streamvault.domain.model.AudioOutputPreference
+import com.streamvault.domain.model.CastAudioConversionPreference
 import com.streamvault.domain.model.ChannelNumberingMode
 import com.streamvault.domain.model.CategorySortMode
 import com.streamvault.domain.model.ContentType
@@ -554,6 +555,7 @@ class PreferencesRepository @Inject constructor(
         val PLAYER_VOD_HTTP_PROTOCOL_MODE = stringPreferencesKey("player_vod_http_protocol_mode")
         val LEGACY_PLAYER_MOVIE_HTTP_PROTOCOL_MODE = stringPreferencesKey("player_movie_http_protocol_mode")
         val PLAYER_AUDIO_OUTPUT_PREFERENCE = stringPreferencesKey("player_audio_output_preference")
+        val CAST_AUDIO_CONVERSION_PREFERENCE = stringPreferencesKey("cast_audio_conversion_preference")
         val PLAYER_COMPATIBILITY_MEMORY_ENABLED = booleanPreferencesKey("player_compatibility_memory_enabled")
         val PLAYER_SURFACE_MODE = stringPreferencesKey("player_surface_mode")
         val PLAYER_PLAYBACK_SPEED = stringPreferencesKey("player_playback_speed")
@@ -860,6 +862,12 @@ class PreferencesRepository @Inject constructor(
         preferences[PreferencesKeys.PLAYER_AUDIO_OUTPUT_PREFERENCE]
             ?.let { saved -> AudioOutputPreference.entries.firstOrNull { it.name == saved } }
             ?: AudioOutputPreference.AUTO
+    }.distinctUntilChanged()
+
+    override val castAudioConversionPreference: Flow<CastAudioConversionPreference> = context.dataStore.data.map { preferences ->
+        preferences[PreferencesKeys.CAST_AUDIO_CONVERSION_PREFERENCE]
+            ?.let { saved -> CastAudioConversionPreference.entries.firstOrNull { it.name == saved } }
+            ?: CastAudioConversionPreference.CONVERT_UNSUPPORTED
     }.distinctUntilChanged()
 
     override val playerCompatibilityMemoryEnabled: Flow<Boolean> = context.dataStore.data.map { preferences ->
@@ -1716,6 +1724,12 @@ class PreferencesRepository @Inject constructor(
     override suspend fun setPlayerAudioOutputPreference(preference: AudioOutputPreference) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.PLAYER_AUDIO_OUTPUT_PREFERENCE] = preference.name
+        }
+    }
+
+    override suspend fun setCastAudioConversionPreference(preference: CastAudioConversionPreference) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.CAST_AUDIO_CONVERSION_PREFERENCE] = preference.name
         }
     }
 

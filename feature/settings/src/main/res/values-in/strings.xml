@@ -1253,4 +1253,9 @@
     <string name="settings_drive_progress_sync_subtitle">Lanjutkan menonton di perangkat lain Anda yang masuk ke akun Google ini.</string>
     <string name="settings_drive_progress_last_sync">Terakhir disinkronkan: %1$s</string>
     <string name="settings_badge_beta">Beta</string>
+    <string name="settings_cast_audio_conversion">Konversi audio Cast</string>
+    <string name="settings_cast_audio_conversion_convert">Konversi audio yang tidak didukung</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">Pertahankan audio Dolby</string>
+    <string name="settings_cast_audio_conversion_off">Nonaktif</string>
+    <string name="settings_cast_audio_conversion_description">Saat melakukan cast, ponsel mengonversi audio yang tidak dapat diputar TV (seperti MP2, DTS, atau Dolby) agar diputar dengan suara. Menggunakan lebih banyak baterai. Pilih Pertahankan audio Dolby jika TV Anda mengirim Dolby ke soundbar atau receiver AV.</string>
 </resources>

@@ -1253,4 +1253,9 @@
     <string name="settings_drive_progress_sync_subtitle">Folytassa a nézést a többi eszközén, amelyek ebbe a Google-fiókba vannak bejelentkezve.</string>
     <string name="settings_drive_progress_last_sync">Utolsó szinkronizálás: %1$s</string>
     <string name="settings_badge_beta">Beta</string>
+    <string name="settings_cast_audio_conversion">Hang átalakítása átküldéskor</string>
+    <string name="settings_cast_audio_conversion_convert">Nem támogatott hang átalakítása</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">Dolby-hang megtartása</string>
+    <string name="settings_cast_audio_conversion_off">Ki</string>
+    <string name="settings_cast_audio_conversion_description">Átküldéskor a telefon átalakítja azt a hangot, amelyet a TV nem tud lejátszani (például MP2, DTS vagy Dolby), hogy hanggal szóljon. Több akkumulátort használ. Válassza a Dolby-hang megtartása lehetőséget, ha a TV a Dolbyt hangprojektornak vagy AV-erősítőnek küldi.</string>
 </resources>

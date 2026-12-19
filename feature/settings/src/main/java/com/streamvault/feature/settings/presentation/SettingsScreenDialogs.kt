@@ -215,6 +215,8 @@ public fun SettingsScreenDialogs(
         onShowPlaybackBufferModeDialogChange = { dialogState.showPlaybackBufferModeDialog = it },
         showAudioOutputPreferenceDialog = dialogState.showAudioOutputPreferenceDialog,
         onShowAudioOutputPreferenceDialogChange = { dialogState.showAudioOutputPreferenceDialog = it },
+        showCastAudioConversionDialog = dialogState.showCastAudioConversionDialog,
+        onShowCastAudioConversionDialogChange = { dialogState.showCastAudioConversionDialog = it },
         showSurfaceModeDialog = dialogState.showSurfaceModeDialog,
         onShowSurfaceModeDialogChange = { dialogState.showSurfaceModeDialog = it },
         showVodHttpProtocolDialog = dialogState.showVodHttpProtocolDialog,

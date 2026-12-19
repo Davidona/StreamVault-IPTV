@@ -1251,4 +1251,9 @@
     <string name="settings_drive_progress_sync_subtitle">Ipagpatuloy ang panonood sa iba mong device na naka-sign in sa Google account na ito.</string>
     <string name="settings_drive_progress_last_sync">Huling na-sync: %1$s</string>
     <string name="settings_badge_beta">Beta</string>
+    <string name="settings_cast_audio_conversion">Pag-convert ng audio sa Cast</string>
+    <string name="settings_cast_audio_conversion_convert">I-convert ang hindi suportadong audio</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">Panatilihin ang Dolby audio</string>
+    <string name="settings_cast_audio_conversion_off">Naka-off</string>
+    <string name="settings_cast_audio_conversion_description">Kapag nagka-cast, kino-convert ng telepono ang audio na hindi kayang i-play ng TV (gaya ng MP2, DTS o Dolby) para may tunog ito. Mas malakas gumamit ng baterya. Piliin ang Panatilihin ang Dolby audio kung ipinapadala ng TV mo ang Dolby sa soundbar o AV receiver.</string>
 </resources>

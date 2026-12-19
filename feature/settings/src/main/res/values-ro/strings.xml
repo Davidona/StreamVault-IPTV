@@ -1256,4 +1256,9 @@
     <string name="settings_drive_progress_sync_subtitle">Continuă vizionarea pe celelalte dispozitive conectate la acest cont Google.</string>
     <string name="settings_drive_progress_last_sync">Ultima sincronizare: %1$s</string>
     <string name="settings_badge_beta">Beta</string>
+    <string name="settings_cast_audio_conversion">Conversie audio la Cast</string>
+    <string name="settings_cast_audio_conversion_convert">Convertește audio neacceptat</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">Păstrează audio Dolby</string>
+    <string name="settings_cast_audio_conversion_off">Dezactivat</string>
+    <string name="settings_cast_audio_conversion_description">La transmitere, telefonul convertește sunetul pe care televizorul nu îl poate reda (cum ar fi MP2, DTS sau Dolby), astfel încât să fie redat cu sunet. Consumă mai multă baterie. Alege Păstrează audio Dolby dacă televizorul trimite Dolby către o soundbar sau un receiver AV.</string>
 </resources>

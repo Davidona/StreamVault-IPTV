@@ -21,4 +21,12 @@
     <string name="player_archive_badge">ย้อนหลัง</string>
     <string name="cast_scoped_headers_unsupported">ไม่สามารถส่งส่วนหัวคำขอของส่วนเสริมไปยังตัวรับ Cast ได้</string>
     <string name="cast_audio_codec_warning">กำลังแคสต์ไปยังอุปกรณ์ที่เชื่อมต่อ ทีวีอาจเล่นโดยไม่มีเสียง: อุปกรณ์ Chromecast ส่วนใหญ่เล่นรูปแบบเสียงนี้ (%1$s) ไม่ได้</string>
+    <string name="cast_started_audio_converted">กำลังแคสต์ไปยังอุปกรณ์ที่เชื่อมต่อ โทรศัพท์กำลังแปลงเสียงเพื่อให้ทีวีเล่นได้</string>
+    <string name="cast_audio_conversion_failed">กำลังแคสต์ไปยังอุปกรณ์ที่เชื่อมต่อ แต่โทรศัพท์แปลงเสียงไม่สำเร็จ ทีวีอาจเล่นโดยไม่มีเสียง</string>
+    <string name="cast_audio_conversion_stopped">โทรศัพท์หยุดแปลงเสียงสำหรับทีวีแล้ว แคสต์อีกครั้งเพื่อให้มีเสียงกลับมา</string>
+    <string name="cast_bridge_notification_channel">การแปลงเสียงขณะแคสต์</string>
+    <string name="cast_bridge_notification_title">กำลังแคสต์ไปยัง %1$s</string>
+    <string name="cast_bridge_notification_title_generic">กำลังแคสต์ไปยังทีวี</string>
+    <string name="cast_bridge_notification_text">กำลังแปลงเสียงเพื่อให้ทีวีเล่นได้</string>
+    <string name="cast_bridge_notification_stop">หยุดแคสต์</string>
 </resources>

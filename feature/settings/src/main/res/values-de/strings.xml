@@ -1249,4 +1249,9 @@
     <string name="settings_drive_progress_sync_subtitle">Setze die Wiedergabe auf deinen anderen Geräten fort, die mit diesem Google-Konto angemeldet sind.</string>
     <string name="settings_drive_progress_last_sync">Zuletzt synchronisiert: %1$s</string>
     <string name="settings_badge_beta">Beta</string>
+    <string name="settings_cast_audio_conversion">Audiokonvertierung beim Casten</string>
+    <string name="settings_cast_audio_conversion_convert">Nicht unterstütztes Audio konvertieren</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">Dolby-Audio beibehalten</string>
+    <string name="settings_cast_audio_conversion_off">Aus</string>
+    <string name="settings_cast_audio_conversion_description">Beim Casten wandelt das Smartphone Audio um, das der Fernseher nicht wiedergeben kann (etwa MP2, DTS oder Dolby), damit es mit Ton abgespielt wird. Verbraucht mehr Akku. Wählen Sie „Dolby-Audio beibehalten“, wenn Ihr Fernseher Dolby an eine Soundbar oder einen AV-Receiver weitergibt.</string>
 </resources>

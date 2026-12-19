@@ -21,4 +21,12 @@
     <string name="player_archive_badge">Arsip</string>
     <string name="cast_scoped_headers_unsupported">Header permintaan add-on tidak dapat dikirim ke penerima Cast.</string>
     <string name="cast_audio_codec_warning">Mentransmisikan ke perangkat yang terhubung. TV mungkin memutarnya tanpa suara: sebagian besar perangkat Chromecast tidak dapat memutar format audio ini (%1$s).</string>
+    <string name="cast_started_audio_converted">Mentransmisikan ke perangkat yang terhubung. Ponsel Anda mengonversi audio agar TV dapat memutarnya.</string>
+    <string name="cast_audio_conversion_failed">Mentransmisikan ke perangkat yang terhubung, tetapi ponsel Anda tidak dapat mengonversi audio. TV mungkin memutarnya tanpa suara.</string>
+    <string name="cast_audio_conversion_stopped">Ponsel Anda berhenti mengonversi audio untuk TV. Transmisikan lagi untuk memulihkan suara.</string>
+    <string name="cast_bridge_notification_channel">Konversi audio transmisi</string>
+    <string name="cast_bridge_notification_title">Mentransmisikan ke %1$s</string>
+    <string name="cast_bridge_notification_title_generic">Mentransmisikan ke TV Anda</string>
+    <string name="cast_bridge_notification_text">Mengonversi audio agar TV dapat memutarnya</string>
+    <string name="cast_bridge_notification_stop">Hentikan transmisi</string>
 </resources>

@@ -1249,4 +1249,9 @@
     <string name="settings_drive_progress_sync_subtitle">在登录此 Google 账号的其他设备上继续观看。</string>
     <string name="settings_drive_progress_last_sync">上次同步：%1$s</string>
     <string name="settings_badge_beta">Beta</string>
+    <string name="settings_cast_audio_conversion">投屏音频转换</string>
+    <string name="settings_cast_audio_conversion_convert">转换不支持的音频</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">保留 Dolby 音频</string>
+    <string name="settings_cast_audio_conversion_off">关闭</string>
+    <string name="settings_cast_audio_conversion_description">投屏时，手机会转换电视无法播放的音频（如 MP2、DTS 或 Dolby），使其有声音播放。会消耗更多电量。如果您的电视会将 Dolby 发送到回音壁或 AV 接收器，请选择“保留 Dolby 音频”。</string>
 </resources>

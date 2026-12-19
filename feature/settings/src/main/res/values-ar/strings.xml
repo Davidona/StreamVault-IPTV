@@ -1265,4 +1265,9 @@
     <string name="settings_drive_progress_sync_subtitle">تابع المشاهدة على أجهزتك الأخرى المسجّلة الدخول بحساب Google هذا.</string>
     <string name="settings_drive_progress_last_sync">آخر مزامنة: %1$s</string>
     <string name="settings_badge_beta">بيتا</string>
+    <string name="settings_cast_audio_conversion">تحويل الصوت عند البث</string>
+    <string name="settings_cast_audio_conversion_convert">تحويل الصوت غير المدعوم</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">الإبقاء على صوت Dolby</string>
+    <string name="settings_cast_audio_conversion_off">إيقاف</string>
+    <string name="settings_cast_audio_conversion_description">عند البث، يحوّل الهاتف الصوت الذي لا يستطيع التلفزيون تشغيله (مثل MP2 أو DTS أو Dolby) ليُشغَّل مع الصوت. يستهلك مزيدًا من البطارية. اختر الإبقاء على صوت Dolby إذا كان تلفزيونك يرسل Dolby إلى مكبر صوت شريطي أو جهاز استقبال AV.</string>
 </resources>

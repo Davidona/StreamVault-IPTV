@@ -1248,4 +1248,9 @@
     <string name="settings_drive_progress_sync_subtitle">在登入此 Google 帳戶的其他裝置上繼續觀看。</string>
     <string name="settings_drive_progress_last_sync">上次同步：%1$s</string>
     <string name="settings_badge_beta">Beta</string>
+    <string name="settings_cast_audio_conversion">投放音訊轉換</string>
+    <string name="settings_cast_audio_conversion_convert">轉換不支援的音訊</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">保留 Dolby 音訊</string>
+    <string name="settings_cast_audio_conversion_off">關閉</string>
+    <string name="settings_cast_audio_conversion_description">投放時，手機會轉換電視無法播放的音訊（例如 MP2、DTS 或 Dolby），讓影片能有聲音播放。會消耗較多電量。如果您的電視會將 Dolby 傳送到劇院音響或 AV 接收器，請選擇「保留 Dolby 音訊」。</string>
 </resources>

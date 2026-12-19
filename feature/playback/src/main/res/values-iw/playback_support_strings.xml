@@ -21,4 +21,12 @@
     <string name="player_archive_badge">ארכיון</string>
     <string name="cast_scoped_headers_unsupported">לא ניתן לשלוח כותרות בקשה של תוסף למקלט Cast.</string>
     <string name="cast_audio_codec_warning">מעביר למכשיר המחובר. ייתכן שהטלוויזיה תנגן ללא קול: רוב מכשירי Chromecast לא מנגנים את פורמט השמע הזה (%1$s).</string>
+    <string name="cast_started_audio_converted">מעביר למכשיר המחובר. הטלפון ממיר את השמע כדי שהטלוויזיה תוכל לנגן אותו.</string>
+    <string name="cast_audio_conversion_failed">מעביר למכשיר המחובר, אבל הטלפון לא הצליח להמיר את השמע. ייתכן שהטלוויזיה תנגן ללא קול.</string>
+    <string name="cast_audio_conversion_stopped">הטלפון הפסיק להמיר את השמע עבור הטלוויזיה. כדי להחזיר את הקול, יש להעביר שוב.</string>
+    <string name="cast_bridge_notification_channel">המרת שמע בהעברה</string>
+    <string name="cast_bridge_notification_title">מעביר אל %1$s</string>
+    <string name="cast_bridge_notification_title_generic">מעביר לטלוויזיה</string>
+    <string name="cast_bridge_notification_text">ממיר שמע כדי שהטלוויזיה תוכל לנגן אותו</string>
+    <string name="cast_bridge_notification_stop">הפסקת ההעברה</string>
 </resources>

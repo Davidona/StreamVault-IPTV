@@ -27,6 +27,7 @@ fun SettingsUiState.applyPreferenceSnapshot(
         playerVideoDecoderMode = snapshot.playerVideoDecoderMode,
         playerPlaybackBufferMode = snapshot.playerPlaybackBufferMode,
         playerAudioOutputPreference = snapshot.playerAudioOutputPreference,
+        castAudioConversionPreference = snapshot.castAudioConversionPreference,
         playerCompatibilityMemoryEnabled = snapshot.playerCompatibilityMemoryEnabled,
         playerSurfaceMode = snapshot.playerSurfaceMode,
         playerVodHttpProtocolMode = snapshot.playerVodHttpProtocolMode,

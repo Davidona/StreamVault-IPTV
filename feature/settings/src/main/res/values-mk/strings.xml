@@ -1251,4 +1251,9 @@
     <string name="settings_drive_progress_sync_subtitle">Продолжете со гледање на другите ваши уреди најавени на оваа Google сметка.</string>
     <string name="settings_drive_progress_last_sync">Последна синхронизација: %1$s</string>
     <string name="settings_badge_beta">Бета</string>
+    <string name="settings_cast_audio_conversion">Конверзија на звукот при Cast</string>
+    <string name="settings_cast_audio_conversion_convert">Конвертирај неподдржан звук</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">Задржи Dolby звук</string>
+    <string name="settings_cast_audio_conversion_off">Исклучено</string>
+    <string name="settings_cast_audio_conversion_description">При емитување, телефонот го конвертира звукот што телевизорот не може да го репродуцира (како MP2, DTS или Dolby) за да се репродуцира со звук. Троши повеќе батерија. Изберете Задржи Dolby звук ако телевизорот испраќа Dolby до саундбар или AV приемник.</string>
 </resources>

@@ -21,4 +21,12 @@
     <string name="player_archive_badge">Архив</string>
     <string name="cast_scoped_headers_unsupported">Заглавките на заявките на добавката не могат да се изпращат до Cast приемник.</string>
     <string name="cast_audio_codec_warning">Предаване към свързаното устройство. Телевизорът може да го пусне без звук: повечето устройства Chromecast не възпроизвеждат този аудио формат (%1$s).</string>
+    <string name="cast_started_audio_converted">Предаване към свързаното устройство. Телефонът преобразува звука, за да може телевизорът да го възпроизвежда.</string>
+    <string name="cast_audio_conversion_failed">Предаване към свързаното устройство, но телефонът не успя да преобразува звука. Телевизорът може да го пусне без звук.</string>
+    <string name="cast_audio_conversion_stopped">Телефонът спря да преобразува звука за телевизора. Започнете предаването отново, за да върнете звука.</string>
+    <string name="cast_bridge_notification_channel">Преобразуване на звука при предаване</string>
+    <string name="cast_bridge_notification_title">Предаване към %1$s</string>
+    <string name="cast_bridge_notification_title_generic">Предаване към телевизора</string>
+    <string name="cast_bridge_notification_text">Звукът се преобразува, за да може телевизорът да го възпроизвежда</string>
+    <string name="cast_bridge_notification_stop">Спиране на предаването</string>
 </resources>

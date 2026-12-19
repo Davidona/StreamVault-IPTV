@@ -1253,4 +1253,9 @@
     <string name="settings_drive_progress_sync_subtitle">Jatka katselua muilla laitteillasi, jotka ovat kirjautuneina tähän Google-tiliin.</string>
     <string name="settings_drive_progress_last_sync">Viimeksi synkronoitu: %1$s</string>
     <string name="settings_badge_beta">Beta</string>
+    <string name="settings_cast_audio_conversion">Äänen muunnos lähetettäessä</string>
+    <string name="settings_cast_audio_conversion_convert">Muunna tuettumaton ääni</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">Säilytä Dolby-ääni</string>
+    <string name="settings_cast_audio_conversion_off">Pois</string>
+    <string name="settings_cast_audio_conversion_description">Lähetettäessä puhelin muuntaa äänen, jota televisio ei voi toistaa (kuten MP2, DTS tai Dolby), jotta se toistetaan äänen kanssa. Kuluttaa enemmän akkua. Valitse Säilytä Dolby-ääni, jos televisiosi lähettää Dolbyn soundbarille tai AV-vastaanottimelle.</string>
 </resources>

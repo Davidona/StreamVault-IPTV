@@ -1249,4 +1249,9 @@
     <string name="settings_drive_progress_sync_subtitle">Sigue viendo en tus otros dispositivos con la sesión iniciada en esta cuenta de Google.</string>
     <string name="settings_drive_progress_last_sync">Última sincronización: %1$s</string>
     <string name="settings_badge_beta">Beta</string>
+    <string name="settings_cast_audio_conversion">Conversión de audio al transmitir</string>
+    <string name="settings_cast_audio_conversion_convert">Convertir audio no compatible</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">Mantener audio Dolby</string>
+    <string name="settings_cast_audio_conversion_off">Desactivada</string>
+    <string name="settings_cast_audio_conversion_description">Al transmitir, el teléfono convierte el audio que el televisor no puede reproducir (como MP2, DTS o Dolby) para que se oiga con sonido. Consume más batería. Elige Mantener audio Dolby si tu televisor envía Dolby a una barra de sonido o a un receptor AV.</string>
 </resources>

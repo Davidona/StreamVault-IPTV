@@ -1253,4 +1253,9 @@
     <string name="settings_drive_progress_sync_subtitle">Kijk verder op je andere apparaten die zijn aangemeld bij dit Google-account.</string>
     <string name="settings_drive_progress_last_sync">Laatst gesynchroniseerd: %1$s</string>
     <string name="settings_badge_beta">Bèta</string>
+    <string name="settings_cast_audio_conversion">Audioconversie bij casten</string>
+    <string name="settings_cast_audio_conversion_convert">Niet-ondersteunde audio converteren</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">Dolby-audio behouden</string>
+    <string name="settings_cast_audio_conversion_off">Uit</string>
+    <string name="settings_cast_audio_conversion_description">Tijdens het casten zet de telefoon audio om die de tv niet kan afspelen (zoals MP2, DTS of Dolby), zodat deze met geluid wordt afgespeeld. Gebruikt meer batterij. Kies Dolby-audio behouden als je tv Dolby doorstuurt naar een soundbar of AV-receiver.</string>
 </resources>

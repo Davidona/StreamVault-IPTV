@@ -21,4 +21,12 @@
     <string name="player_archive_badge">Arkib</string>
     <string name="cast_scoped_headers_unsupported">Pengepala permintaan add-on tidak dapat dihantar kepada penerima Cast.</string>
     <string name="cast_audio_codec_warning">Menghantar ke peranti yang disambungkan. TV mungkin memainkannya tanpa bunyi: kebanyakan peranti Chromecast tidak dapat memainkan format audio ini (%1$s).</string>
+    <string name="cast_started_audio_converted">Menghantar ke peranti yang disambungkan. Telefon anda menukar audio supaya TV dapat memainkannya.</string>
+    <string name="cast_audio_conversion_failed">Menghantar ke peranti yang disambungkan, tetapi telefon anda tidak dapat menukar audio. TV mungkin memainkannya tanpa bunyi.</string>
+    <string name="cast_audio_conversion_stopped">Telefon anda berhenti menukar audio untuk TV. Hantar sekali lagi untuk memulihkan bunyi.</string>
+    <string name="cast_bridge_notification_channel">Penukaran audio penghantaran</string>
+    <string name="cast_bridge_notification_title">Menghantar ke %1$s</string>
+    <string name="cast_bridge_notification_title_generic">Menghantar ke TV anda</string>
+    <string name="cast_bridge_notification_text">Menukar audio supaya TV dapat memainkannya</string>
+    <string name="cast_bridge_notification_stop">Henti menghantar</string>
 </resources>

@@ -1259,4 +1259,9 @@
     <string name="settings_drive_progress_sync_subtitle">Продолжайте просмотр на других устройствах, где выполнен вход в этот аккаунт Google.</string>
     <string name="settings_drive_progress_last_sync">Последняя синхронизация: %1$s</string>
     <string name="settings_badge_beta">Бета</string>
+    <string name="settings_cast_audio_conversion">Преобразование звука при трансляции</string>
+    <string name="settings_cast_audio_conversion_convert">Преобразовывать неподдерживаемый звук</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">Сохранять звук Dolby</string>
+    <string name="settings_cast_audio_conversion_off">Выключено</string>
+    <string name="settings_cast_audio_conversion_description">При трансляции телефон преобразует звук, который телевизор не может воспроизвести (например, MP2, DTS или Dolby), чтобы он воспроизводился со звуком. Расходует больше заряда батареи. Выберите «Сохранять звук Dolby», если телевизор передаёт Dolby на саундбар или AV-ресивер.</string>
 </resources>

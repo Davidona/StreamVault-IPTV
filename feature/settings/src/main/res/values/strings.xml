@@ -1328,4 +1328,9 @@
     <string name="settings_drive_progress_sync_subtitle">Continue watching on your other devices signed in to this Google account.</string>
     <string name="settings_drive_progress_last_sync">Last synced: %1$s</string>
     <string name="settings_badge_beta">Beta</string>
+    <string name="settings_cast_audio_conversion">Cast audio conversion</string>
+    <string name="settings_cast_audio_conversion_convert">Convert unsupported audio</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">Keep Dolby audio</string>
+    <string name="settings_cast_audio_conversion_off">Off</string>
+    <string name="settings_cast_audio_conversion_description">When casting, the phone converts audio the TV can\'t play (such as MP2, DTS or Dolby) so it plays with sound. Uses more battery. Keep Dolby audio if your TV sends Dolby to a soundbar or AV receiver.</string>
 </resources>

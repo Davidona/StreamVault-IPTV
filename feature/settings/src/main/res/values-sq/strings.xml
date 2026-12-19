@@ -1251,4 +1251,9 @@
     <string name="settings_drive_progress_sync_subtitle">Vazhdo shikimin në pajisjet e tjera të futura në këtë llogari Google.</string>
     <string name="settings_drive_progress_last_sync">Sinkronizimi i fundit: %1$s</string>
     <string name="settings_badge_beta">Beta</string>
+    <string name="settings_cast_audio_conversion">Konvertimi i audios gjatë Cast</string>
+    <string name="settings_cast_audio_conversion_convert">Konverto audion e pambështetur</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">Ruaj audion Dolby</string>
+    <string name="settings_cast_audio_conversion_off">Joaktiv</string>
+    <string name="settings_cast_audio_conversion_description">Gjatë transmetimit, telefoni konverton audion që televizori nuk mund ta luajë (si MP2, DTS ose Dolby), që të luhet me zë. Përdor më shumë bateri. Zgjidh Ruaj audion Dolby nëse televizori yt e dërgon Dolby te një soundbar ose marrës AV.</string>
 </resources>

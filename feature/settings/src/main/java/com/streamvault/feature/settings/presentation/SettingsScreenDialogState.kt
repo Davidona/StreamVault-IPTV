@@ -34,6 +34,7 @@ class SettingsScreenDialogState(
     private val showVideoDecoderModeDialogState: MutableState<Boolean>,
     private val showPlaybackBufferModeDialogState: MutableState<Boolean>,
     private val showAudioOutputPreferenceDialogState: MutableState<Boolean>,
+    private val showCastAudioConversionDialogState: MutableState<Boolean>,
     private val showSurfaceModeDialogState: MutableState<Boolean>,
     private val showVodHttpProtocolDialogState: MutableState<Boolean>,
     private val showTimeshiftDepthDialogState: MutableState<Boolean>,
@@ -102,6 +103,7 @@ class SettingsScreenDialogState(
     var showVideoDecoderModeDialog by showVideoDecoderModeDialogState
     var showPlaybackBufferModeDialog by showPlaybackBufferModeDialogState
     var showAudioOutputPreferenceDialog by showAudioOutputPreferenceDialogState
+    var showCastAudioConversionDialog by showCastAudioConversionDialogState
     var showSurfaceModeDialog by showSurfaceModeDialogState
     var showVodHttpProtocolDialog by showVodHttpProtocolDialogState
     var showTimeshiftDepthDialog by showTimeshiftDepthDialogState
@@ -244,6 +246,7 @@ fun rememberSettingsScreenDialogState(initialSelectedCategory: Int = 0): Setting
     val showVideoDecoderModeDialogState = rememberSaveable { mutableStateOf(false) }
     val showPlaybackBufferModeDialogState = rememberSaveable { mutableStateOf(false) }
     val showAudioOutputPreferenceDialogState = rememberSaveable { mutableStateOf(false) }
+    val showCastAudioConversionDialogState = rememberSaveable { mutableStateOf(false) }
     val showSurfaceModeDialogState = rememberSaveable { mutableStateOf(false) }
     val showVodHttpProtocolDialogState = rememberSaveable { mutableStateOf(false) }
     val showTimeshiftDepthDialogState = rememberSaveable { mutableStateOf(false) }
@@ -321,6 +324,7 @@ fun rememberSettingsScreenDialogState(initialSelectedCategory: Int = 0): Setting
         showVideoDecoderModeDialogState = showVideoDecoderModeDialogState,
         showPlaybackBufferModeDialogState = showPlaybackBufferModeDialogState,
         showAudioOutputPreferenceDialogState = showAudioOutputPreferenceDialogState,
+        showCastAudioConversionDialogState = showCastAudioConversionDialogState,
         showSurfaceModeDialogState = showSurfaceModeDialogState,
         showVodHttpProtocolDialogState = showVodHttpProtocolDialogState,
         showTimeshiftDepthDialogState = showTimeshiftDepthDialogState,

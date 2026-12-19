@@ -21,4 +21,12 @@
     <string name="player_archive_badge">Архива</string>
     <string name="cast_scoped_headers_unsupported">Заглавијата на барањата на додатокот не може да се испратат до Cast приемник.</string>
     <string name="cast_audio_codec_warning">Пренесување на поврзаниот уред. Телевизорот можеби ќе го пушти без звук: повеќето уреди Chromecast не можат да го репродуцираат овој аудиоформат (%1$s).</string>
+    <string name="cast_started_audio_converted">Пренесување на поврзаниот уред. Телефонот го конвертира звукот за телевизорот да може да го пушти.</string>
+    <string name="cast_audio_conversion_failed">Пренесување на поврзаниот уред, но телефонот не можеше да го конвертира звукот. Телевизорот можеби ќе го пушти без звук.</string>
+    <string name="cast_audio_conversion_stopped">Телефонот престана да го конвертира звукот за телевизорот. Пренесете повторно за да се врати звукот.</string>
+    <string name="cast_bridge_notification_channel">Конверзија на звукот при пренос</string>
+    <string name="cast_bridge_notification_title">Пренесување на %1$s</string>
+    <string name="cast_bridge_notification_title_generic">Пренесување на телевизорот</string>
+    <string name="cast_bridge_notification_text">Звукот се конвертира за телевизорот да може да го пушти</string>
+    <string name="cast_bridge_notification_stop">Запри го преносот</string>
 </resources>

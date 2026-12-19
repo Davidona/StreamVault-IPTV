@@ -1256,4 +1256,9 @@
     <string name="settings_drive_progress_sync_subtitle">המשיכו לצפות במכשירים האחרים שלכם המחוברים לחשבון Google הזה.</string>
     <string name="settings_drive_progress_last_sync">סנכרון אחרון: %1$s</string>
     <string name="settings_badge_beta">בטא</string>
+    <string name="settings_cast_audio_conversion">המרת אודיו בהעברה</string>
+    <string name="settings_cast_audio_conversion_convert">המרת אודיו שאינו נתמך</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">שמירת אודיו Dolby</string>
+    <string name="settings_cast_audio_conversion_off">כבוי</string>
+    <string name="settings_cast_audio_conversion_description">בעת העברה, הטלפון ממיר אודיו שהטלוויזיה לא יכולה להפעיל (כמו MP2, DTS או Dolby) כדי שיושמע עם קול. צורך יותר סוללה. בחרו בשמירת אודיו Dolby אם הטלוויזיה שולחת Dolby למקרן קול או לרסיבר AV.</string>
 </resources>

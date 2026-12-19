@@ -1249,4 +1249,9 @@
     <string name="settings_drive_progress_sync_subtitle">이 Google 계정으로 로그인한 다른 기기에서 이어서 시청하세요.</string>
     <string name="settings_drive_progress_last_sync">마지막 동기화: %1$s</string>
     <string name="settings_badge_beta">베타</string>
+    <string name="settings_cast_audio_conversion">캐스트 오디오 변환</string>
+    <string name="settings_cast_audio_conversion_convert">지원되지 않는 오디오 변환</string>
+    <string name="settings_cast_audio_conversion_keep_dolby">Dolby 오디오 유지</string>
+    <string name="settings_cast_audio_conversion_off">끔</string>
+    <string name="settings_cast_audio_conversion_description">캐스트할 때 TV에서 재생할 수 없는 오디오(MP2, DTS, Dolby 등)를 휴대전화가 변환하여 소리와 함께 재생되도록 합니다. 배터리를 더 많이 사용합니다. TV가 Dolby를 사운드바나 AV 리시버로 보내는 경우 Dolby 오디오 유지를 선택하세요.</string>
 </resources>

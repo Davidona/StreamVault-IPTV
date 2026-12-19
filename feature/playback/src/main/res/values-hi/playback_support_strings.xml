@@ -21,4 +21,12 @@
     <string name="player_archive_badge">संग्रह</string>
     <string name="cast_scoped_headers_unsupported">ऐड-ऑन के अनुरोध हेडर Cast रिसीवर को नहीं भेजे जा सकते।</string>
     <string name="cast_audio_codec_warning">कनेक्ट किए गए डिवाइस पर कास्ट हो रहा है। टीवी पर आवाज़ नहीं आ सकती: ज़्यादातर Chromecast डिवाइस यह ऑडियो फ़ॉर्मैट (%1$s) नहीं चला सकते।</string>
+    <string name="cast_started_audio_converted">कनेक्ट किए गए डिवाइस पर कास्ट हो रहा है। आपका फ़ोन ऑडियो बदल रहा है, ताकि टीवी उसे चला सके।</string>
+    <string name="cast_audio_conversion_failed">कनेक्ट किए गए डिवाइस पर कास्ट हो रहा है, लेकिन आपका फ़ोन ऑडियो नहीं बदल सका। टीवी पर आवाज़ नहीं आ सकती।</string>
+    <string name="cast_audio_conversion_stopped">आपके फ़ोन ने टीवी के लिए ऑडियो बदलना बंद कर दिया। आवाज़ वापस पाने के लिए फिर से कास्ट करें।</string>
+    <string name="cast_bridge_notification_channel">कास्ट ऑडियो कन्वर्ज़न</string>
+    <string name="cast_bridge_notification_title">%1$s पर कास्ट हो रहा है</string>
+    <string name="cast_bridge_notification_title_generic">आपके टीवी पर कास्ट हो रहा है</string>
+    <string name="cast_bridge_notification_text">ऑडियो बदला जा रहा है, ताकि टीवी उसे चला सके</string>
+    <string name="cast_bridge_notification_stop">कास्ट रोकें</string>
 </resources>

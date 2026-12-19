@@ -1,6 +1,6 @@
 # Cast audio conversion (design)
 
-Status: **proposal, awaiting approval.** No code yet.
+Status: **approved and built** (phone-side bridge, Cast wiring, setting). Real-Chromecast validation is still needed; see "Tests and validation".
 
 ## Problem
 
@@ -25,11 +25,11 @@ provider ──HTTP──▶ phone: headless ExoPlayer (app's data-source stack)
                      └─ audio ─▶ FFmpeg/MediaCodec decoder ─▶ PCM         │
                                   ─▶ downmix to stereo ─▶ MediaCodec AAC ─┤
                                                                            ▼
-                                        FragmentedMp4Muxer (media3-muxer)
+                    init.mp4: FragmentedMp4Muxer (media3-muxer) │ fragments: own moof/mdat writer
                                                    ▼
-                                  segmenter: init.mp4 + 2 s fMP4 segments
+                    segmenter: live 2 s keyframe cuts │ VOD 6 s grid
                                                    ▼
-            TV ◀──HTTP (LAN)── CastMediaServer: /<token>/live.m3u8, init.mp4, seg-N.m4s
+            TV ◀──HTTP (LAN)── CastMediaServer: /cast-media/<token>/index.m3u8, init*.mp4, live-N.m4s / vod-N.m4s
 ```
 
 ### Pipeline (`:player`, new package `com.streamvault.player.castbridge`)
@@ -50,11 +50,13 @@ provider ──HTTP──▶ phone: headless ExoPlayer (app's data-source stack)
    downmixes to stereo with Media3's `ChannelMixingAudioProcessor`, and encodes AAC-LC
    48 kHz / 192 kb/s with `MediaCodec` (`c2.android.aac.encoder` exists on every device). The sink
    reports its position from the PCM it consumed, so it acts as the player clock.
-4. **Muxer: Media3 `FragmentedMp4Muxer`** (new dependency `androidx.media3:media3-muxer:1.11.0`,
-   same version as the rest of Media3). It writes `ftyp`+`moov` once, then `moof`+`mdat`
-   fragments that start on video keyframes. A small **`Fmp4Segmenter`** splits that byte stream on
-   top-level box boundaries into `init.mp4` and one segment per fragment, records each segment's
-   real duration, and feeds the playlist.
+4. **Muxer.** *As built:* Media3 `FragmentedMp4Muxer` (new dependency
+   `androidx.media3:media3-muxer:1.11.0`, same version as the rest of Media3) writes only the init
+   segment (`ftyp`+`moov`, with the real avcC/hvcC and AAC config). The `moof`+`mdat` fragments
+   come from our own small writer (`Fmp4Fragments.kt`: `tfdt` v1, `trun` v1 with signed
+   composition offsets, default-base-is-moof), so every segment starts exactly where the
+   segmenter cut, which VOD needs for its fixed grid. Media3 gives only presentation times, so
+   `VideoDtsAssigner` derives decode times from a reorder buffer of 8 samples.
 5. **Segment store and playlist.** Segments live in RAM.
    - Live: a sliding window of 8 segments, capped at 48 MB, with `#EXT-X-MEDIA-SEQUENCE`. A source
      restart (retry, provider reconnect) adds `#EXT-X-DISCONTINUITY` and a new init segment.
@@ -127,18 +129,19 @@ on a real Chromecast, and the reason VOD ships second.
 Decided on the phone when the user casts, in `castCurrentMedia`. A new pure function in
 `CastTracks.kt`, `castAudioBridgeDecision(...)`, makes the decision and is unit tested:
 
+*As built* (`shouldConvertCastAudio` in `CastTracks.kt`):
+
 1. If `playerStats.audioCodec` is known (`PlaybackState.READY`), use the bridge when
    `castUnsupportedAudioFormatName(codec)` is non-null and the setting allows that codec.
-2. Otherwise (cast before the first frame, or zapping while casting), use the last codec seen for
-   this media from `AudioCompatibilityMemoryStore`, which already records audio MIME types per
-   media id.
-3. Otherwise cast directly, as today. For live zaps while casting, the bridge session also checks
-   the source audio itself once its tracks are known: if a later zap lands on castable audio, the
-   next zap goes direct.
-4. Video must be H.264/H.265; otherwise the bridge is not used.
+2. Otherwise (cast before the first frame, or zapping while casting) convert only when the cast
+   it replaces was converted: channels of one provider usually share an audio format.
+   `AudioCompatibilityMemoryStore` was not used: its keys are engine-internal media ids.
+3. Video must be H.264/H.265 when known; a VOD item needs a known duration.
+4. When the bridge fails to start, the stream is sent as it is (with a notice), if the receiver
+   can fetch it.
 
 **AC-3/E-AC-3:** the phone cannot ask the Default Media Receiver whether the TV has Dolby
-passthrough. Proposed setting, *Settings › Playback › Cast audio*:
+passthrough. Setting, *Settings › Playback › Audio › Cast audio conversion*:
 - **Convert unsupported audio** (default): MP2, MP1, DTS, TrueHD, AC-4, AC-3 and E-AC-3 are all
   converted.
 - **Keep Dolby audio**: AC-3/E-AC-3 are sent as-is, for TVs or soundbars that decode Dolby.
@@ -232,6 +235,38 @@ sizes; the service lifecycle state machine.
   live-validation protocol: 61 screenshots at 2 s, unique-hash count, media session `PLAYING`
   with `error=null`, and the log `rg` checks. Run on two channels (MP2 and AC-3).
 - Screenshots of the setting and notices in `classic_blue`, `light` and `amoled_black`.
+
+**As built (emulator results, `Claude_PhoneAudit`, API 36 x86_64, read-only):**
+- `libffmpegJNI.so` loads through ARM translation, so MP2 and AC-3 decode on the emulator.
+- Neither adb's host redirect nor a host-side client was reliable over a two-minute run (the guest
+  dropped adb twice). Instead, the debug receiver (`DebugCastBridgeReceiver`, debug build only)
+  has a `probe` action. It acts as the receiver over loopback inside the app: it polls the
+  playlist every 2 s, fetches each new segment once, and writes init + segments to one file,
+  which is then pulled and checked with `ffprobe`/`ffmpeg` on the host. The source is a file in
+  app storage, played as live.
+- **Live, H.264 + MP2 TS:** 130 s probe; 68 segments, 0 request failures, media sequence +1 every
+  2 s with no stall. Output is h264 High 1280x720 + AAC-LC 48 kHz stereo, with no decode errors,
+  constant 40 ms video DTS steps, and no audio gap over 50 ms. 68 frames sampled at 2 s give 68
+  unique hashes.
+- **VOD, H.264 + AC-3 5.1 mkv, starting at 60 s:** all 34 segments (200 s) were served at about
+  2x real time, with no decode errors and a downmix to stereo AAC.
+- **A/V sync** (a flash and a 1 kHz beep every 2 s): audio leads video by a median of 27 ms (live)
+  and 21 ms (VOD) in the output, while the sources measure +21 ms and +11 ms. So the bridge moves
+  audio about 32–47 ms earlier, near the edge of the usual tolerance (audio lead up to about
+  40–45 ms). Check this on a Chromecast.
+- The first emulator run produced unplayable fragments: Media3's TS reader hands out an
+  access-unit-delimiter-only sample for each frame. These units are now dropped
+  (`containsVideoSlice`) with a unit test.
+- Without the foreground service, Android froze the cached app process within about 20 s and
+  segment production stopped. The debug receiver now starts `CastBridgeService` as a real cast
+  does, and production kept pace with it running.
+- **Not run:** the in-app player playing the bridge URL with the full `AGENTS.md`
+  live-validation protocol (media session, `rg` log checks), and a cast from the player screen
+  (no Cast device on an emulator).
+- Settings › Playback › Audio › Cast audio conversion: row and dialog captured in
+  `classic_blue`, `light` and `amoled_black`, at rest and with D-pad focus on the row and on each
+  option. The row and dialog reuse existing components (the dialog subtitle uses the existing
+  description slot), so they add no new colour pairs.
 
 **Still needed on real hardware (cannot be done here):** an emulator cannot discover a
 Chromecast. Required before release:
