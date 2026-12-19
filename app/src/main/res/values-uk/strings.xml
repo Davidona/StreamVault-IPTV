@@ -295,4 +295,7 @@
     <string name="refresh_status_channels">Оновлення каналів</string>
     <string name="refresh_status_movies">Оновлення фільмів</string>
     <string name="refresh_status_series">Оновлення серіалів</string>
+    <string name="background_playback_channel_name">Фонове відтворення</string>
+    <string name="background_playback_notification_text">Відтворення у фоновому режимі</string>
+    <string name="background_playback_notification_stop">Зупинити</string>
 </resources>

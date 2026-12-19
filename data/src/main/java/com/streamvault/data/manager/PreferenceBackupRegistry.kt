@@ -63,7 +63,8 @@ internal object PreferenceBackupRegistry {
         "auto_play_next_episode", "auto_check_app_updates", "auto_download_app_updates",
         "recording_wifi_only", "recording_padding_before_minutes", "recording_padding_after_minutes",
         "max_concurrent_streams", "automatic_sync_defaults", "pause_downloads_during_playback",
-        "phone_rotate_on_playback_start", "phone_player_level_gestures", "phone_double_tap_seek_seconds"
+        "phone_rotate_on_playback_start", "continue_playback_in_background", "phone_player_level_gestures",
+        "phone_double_tap_seek_seconds"
     )
     private val deviceBoundStorageKeys = setOf(
         "download_tree_uri",
@@ -155,7 +156,7 @@ internal object PreferenceBackupRegistry {
         "liveRemoteSecondKeyPress", "liveRemoteSecondKeyHold", "liveRemoteSwapChannelKeys",
         "autoPlayNextEpisode", "autoCheckAppUpdates", "autoDownloadAppUpdates",
         "recordingWifiOnly", "pauseDownloadsDuringPlayback", "recordingPaddingBeforeMinutes", "recordingPaddingAfterMinutes",
-        "phoneRotateOnPlaybackStart", "phonePlayerLevelGestures", "phoneDoubleTapSeekSeconds",
+        "phoneRotateOnPlaybackStart", "continuePlaybackInBackground", "phonePlayerLevelGestures", "phoneDoubleTapSeekSeconds",
         "maxConcurrentStreams", "isIncognitoMode", "hideStremioAddons", "useXtreamTextClassification",
         "xtreamBase64TextCompatibility", "guideDensity", "guideChannelMode", "guideFavoritesOnly",
         "guideScheduledOnly", "guideAnchorTime",

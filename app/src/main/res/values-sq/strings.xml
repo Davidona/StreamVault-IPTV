@@ -348,4 +348,7 @@
     <string name="refresh_status_channels">Po rifreskohen kanalet</string>
     <string name="refresh_status_movies">Po rifreskohen filmat</string>
     <string name="refresh_status_series">Po rifreskohen serialet</string>
+    <string name="background_playback_channel_name">Luajtja në sfond</string>
+    <string name="background_playback_notification_text">Po luhet në sfond</string>
+    <string name="background_playback_notification_stop">Ndalo</string>
 </resources>

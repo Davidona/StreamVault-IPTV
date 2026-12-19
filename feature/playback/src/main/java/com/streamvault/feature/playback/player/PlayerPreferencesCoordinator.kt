@@ -81,6 +81,7 @@ class PlayerPreferencesCoordinator @Inject constructor(
     internal val vodVariantObservations get() = preferencesRepository.vodVariantObservations
     internal val zapAutoRevert get() = preferencesRepository.zapAutoRevert
     internal val phoneRotateOnPlaybackStart get() = preferencesRepository.phoneRotateOnPlaybackStart
+    internal val continuePlaybackInBackground get() = preferencesRepository.continuePlaybackInBackground
     internal val phonePlayerLevelGestures get() = preferencesRepository.phonePlayerLevelGestures
     internal val phoneDoubleTapSeekSeconds get() = preferencesRepository.phoneDoubleTapSeekSeconds
     internal val liveRemoteLayout get() = preferencesRepository.liveRemoteLayout

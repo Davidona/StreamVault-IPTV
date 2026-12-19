@@ -1253,4 +1253,6 @@
     <string name="settings_drive_progress_sync_subtitle">Jatka katselua muilla laitteillasi, jotka ovat kirjautuneina tähän Google-tiliin.</string>
     <string name="settings_drive_progress_last_sync">Viimeksi synkronoitu: %1$s</string>
     <string name="settings_badge_beta">Beta</string>
+    <string name="settings_phone_background_playback">Jatka toistoa, kun näyttö on sammuksissa</string>
+    <string name="settings_phone_background_playback_subtitle">Toisto jatkuu taustalla, kun näyttö sammuu tai vaihdat sovellusta. Ilmoituksesta voit pysäyttää sen.</string>
 </resources>

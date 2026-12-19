@@ -295,4 +295,7 @@
     <string name="refresh_status_channels">Kanäle werden aktualisiert</string>
     <string name="refresh_status_movies">Filme werden aktualisiert</string>
     <string name="refresh_status_series">Serien werden aktualisiert</string>
+    <string name="background_playback_channel_name">Hintergrundwiedergabe</string>
+    <string name="background_playback_notification_text">Wiedergabe im Hintergrund</string>
+    <string name="background_playback_notification_stop">Stopp</string>
 </resources>

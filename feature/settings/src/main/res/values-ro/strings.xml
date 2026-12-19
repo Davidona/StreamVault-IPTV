@@ -1256,4 +1256,6 @@
     <string name="settings_drive_progress_sync_subtitle">Continuă vizionarea pe celelalte dispozitive conectate la acest cont Google.</string>
     <string name="settings_drive_progress_last_sync">Ultima sincronizare: %1$s</string>
     <string name="settings_badge_beta">Beta</string>
+    <string name="settings_phone_background_playback">Continuă redarea cu ecranul stins</string>
+    <string name="settings_phone_background_playback_subtitle">Redarea continuă în fundal când ecranul se stinge sau treci la altă aplicație. O notificare îți permite să o oprești.</string>
 </resources>

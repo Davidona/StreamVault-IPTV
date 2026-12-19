@@ -295,4 +295,7 @@
     <string name="refresh_status_channels">Se reîmprospătează canalele</string>
     <string name="refresh_status_movies">Se reîmprospătează filmele</string>
     <string name="refresh_status_series">Se reîmprospătează serialele</string>
+    <string name="background_playback_channel_name">Redare în fundal</string>
+    <string name="background_playback_notification_text">Se redă în fundal</string>
+    <string name="background_playback_notification_stop">Oprește</string>
 </resources>

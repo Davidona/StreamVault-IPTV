@@ -1248,4 +1248,6 @@
     <string name="settings_drive_progress_sync_subtitle">在登入此 Google 帳戶的其他裝置上繼續觀看。</string>
     <string name="settings_drive_progress_last_sync">上次同步：%1$s</string>
     <string name="settings_badge_beta">Beta</string>
+    <string name="settings_phone_background_playback">螢幕關閉後繼續播放</string>
+    <string name="settings_phone_background_playback_subtitle">螢幕關閉或切換應用程式後，播放會在背景繼續。你可以透過通知停止播放。</string>
 </resources>

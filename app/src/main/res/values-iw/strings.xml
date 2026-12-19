@@ -295,4 +295,7 @@
     <string name="refresh_status_channels">מרענן ערוצים</string>
     <string name="refresh_status_movies">מרענן סרטים</string>
     <string name="refresh_status_series">מרענן סדרות</string>
+    <string name="background_playback_channel_name">ניגון ברקע</string>
+    <string name="background_playback_notification_text">מנגן ברקע</string>
+    <string name="background_playback_notification_stop">עצור</string>
 </resources>

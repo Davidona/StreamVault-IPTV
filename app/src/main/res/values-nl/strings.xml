@@ -295,4 +295,7 @@
     <string name="refresh_status_channels">Zenders vernieuwen</string>
     <string name="refresh_status_movies">Films vernieuwen</string>
     <string name="refresh_status_series">Series vernieuwen</string>
+    <string name="background_playback_channel_name">Afspelen op de achtergrond</string>
+    <string name="background_playback_notification_text">Speelt af op de achtergrond</string>
+    <string name="background_playback_notification_stop">Stoppen</string>
 </resources>

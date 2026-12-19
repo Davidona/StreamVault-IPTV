@@ -295,4 +295,7 @@
     <string name="refresh_status_channels">Đang làm mới kênh</string>
     <string name="refresh_status_movies">Đang làm mới phim</string>
     <string name="refresh_status_series">Đang làm mới loạt phim</string>
+    <string name="background_playback_channel_name">Phát ở chế độ nền</string>
+    <string name="background_playback_notification_text">Đang phát ở chế độ nền</string>
+    <string name="background_playback_notification_stop">Dừng</string>
 </resources>

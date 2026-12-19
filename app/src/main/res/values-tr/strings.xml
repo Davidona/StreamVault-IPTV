@@ -348,4 +348,7 @@
     <string name="refresh_status_channels">Kanallar yenileniyor</string>
     <string name="refresh_status_movies">Filmler yenileniyor</string>
     <string name="refresh_status_series">Diziler yenileniyor</string>
+    <string name="background_playback_channel_name">Arka planda oynatma</string>
+    <string name="background_playback_notification_text">Arka planda oynatılıyor</string>
+    <string name="background_playback_notification_stop">Durdur</string>
 </resources>

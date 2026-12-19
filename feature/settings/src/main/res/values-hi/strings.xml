@@ -1251,4 +1251,6 @@
     <string name="settings_drive_progress_sync_subtitle">इस Google खाते में साइन इन अपने अन्य डिवाइस पर देखना जारी रखें।</string>
     <string name="settings_drive_progress_last_sync">आखिरी सिंक: %1$s</string>
     <string name="settings_badge_beta">बीटा</string>
+    <string name="settings_phone_background_playback">स्क्रीन बंद होने पर भी चलाना जारी रखें</string>
+    <string name="settings_phone_background_playback_subtitle">स्क्रीन बंद होने या ऐप बदलने पर प्लेबैक बैकग्राउंड में चलता रहता है। एक सूचना से आप इसे रोक सकते हैं।</string>
 </resources>

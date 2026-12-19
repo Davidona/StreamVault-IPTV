@@ -295,4 +295,7 @@
     <string name="refresh_status_channels">Atualizando canais</string>
     <string name="refresh_status_movies">Atualizando filmes</string>
     <string name="refresh_status_series">Atualizando séries</string>
+    <string name="background_playback_channel_name">Reprodução em segundo plano</string>
+    <string name="background_playback_notification_text">A reproduzir em segundo plano</string>
+    <string name="background_playback_notification_stop">Parar</string>
 </resources>

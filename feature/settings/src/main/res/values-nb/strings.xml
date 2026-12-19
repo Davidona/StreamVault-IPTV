@@ -1253,4 +1253,6 @@
     <string name="settings_drive_progress_sync_subtitle">Fortsett å se på de andre enhetene dine som er logget på denne Google-kontoen.</string>
     <string name="settings_drive_progress_last_sync">Sist synkronisert: %1$s</string>
     <string name="settings_badge_beta">Beta</string>
+    <string name="settings_phone_background_playback">Fortsett avspilling når skjermen er av</string>
+    <string name="settings_phone_background_playback_subtitle">Avspillingen fortsetter i bakgrunnen når skjermen slås av eller du bytter app. Et varsel lar deg stoppe den.</string>
 </resources>

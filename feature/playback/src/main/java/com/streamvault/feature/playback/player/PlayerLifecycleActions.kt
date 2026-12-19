@@ -5,14 +5,20 @@ import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.player.PlaybackState
 import com.streamvault.player.PlayerEngine
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 private const val LIFECYCLE_TOKEN_RENEWAL_LEAD_MS = 60_000L
 private const val LIFECYCLE_TOKEN_RENEWAL_RECHECK_INTERVAL_MS = 15_000L
 private const val LIFECYCLE_TOKEN_RENEWAL_FINAL_GRACE_MS = 15_000L
+
+/** Playback that stays idle this long in the background releases the keep-alive service. */
+private const val BACKGROUND_PLAYBACK_IDLE_GRACE_MS = 20_000L
 
 internal fun isSamePlaybackRequestForRenewal(current: StreamInfo, refreshed: StreamInfo): Boolean =
     current.copy(title = null, expirationTime = null) ==
@@ -81,6 +87,17 @@ internal fun shouldResumeAfterBackground(
     hasPendingRetry: Boolean,
     playbackState: PlaybackState
 ): Boolean = isPlaying || hasPendingRetry || playbackState == PlaybackState.BUFFERING
+
+/**
+ * With the "continue in background" setting on, playback that is running (or about to) when the
+ * app is left keeps going instead of pausing.
+ */
+internal fun shouldContinuePlaybackInBackground(
+    settingEnabled: Boolean,
+    isPlaying: Boolean,
+    hasPendingRetry: Boolean,
+    playbackState: PlaybackState
+): Boolean = settingEnabled && shouldResumeAfterBackground(isPlaying, hasPendingRetry, playbackState)
 
 /**
  * Starts playback only while the app is visible. Session coroutines (zap, recovery) outlive
@@ -294,15 +311,27 @@ fun PlayerViewModel.onAppBackgrounded(): Job? {
     if (!isAppInForeground) return null
     reportLiveUsage(stop = true)
     isAppInForeground = false
-    // A pending reconnect countdown is "about to play": pause defers it so it neither fires in the
-    // background nor is lost; play() on return runs the deferred retry.
-    // Buffering and an in-flight prepare are not isPlaying yet but would start in the background.
-    shouldResumeAfterForeground = shouldResumeAfterBackground(
+    val continueInBackground = shouldContinuePlaybackInBackground(
+        settingEnabled = continuePlaybackInBackground,
         isPlaying = playerEngine.isPlaying.value,
         hasPendingRetry = playerEngine.retryStatus.value != null,
         playbackState = playerEngine.playbackState.value
-    ) || shouldResumeAfterForeground
-    playerEngine.pause()
+    )
+    if (continueInBackground) {
+        // Audio keeps playing with the screen off; the host keeps the process alive meanwhile.
+        backgroundPlaybackActive.value = true
+        watchBackgroundPlayback()
+    } else {
+        // A pending reconnect countdown is "about to play": pause defers it so it neither fires in the
+        // background nor is lost; play() on return runs the deferred retry.
+        // Buffering and an in-flight prepare are not isPlaying yet but would start in the background.
+        shouldResumeAfterForeground = shouldResumeAfterBackground(
+            isPlaying = playerEngine.isPlaying.value,
+            hasPendingRetry = playerEngine.retryStatus.value != null,
+            playbackState = playerEngine.playbackState.value
+        ) || shouldResumeAfterForeground
+        playerEngine.pause()
+    }
     // A countdown must not start the next episode while hidden; onAppForegrounded restarts it.
     if (autoPlayCountdownJob?.isActive == true) {
         val episode = autoPlayCountdown.value?.episode
@@ -312,8 +341,45 @@ fun PlayerViewModel.onAppBackgrounded(): Job? {
     return queueForcedProgressFlush()
 }
 
+/**
+ * Releases the background-playback keep-alive once nothing is playing, buffering or retrying for a
+ * while (sleep timer, stream end, unrecoverable error, or the user paused from the headset).
+ */
+@OptIn(FlowPreview::class)
+private fun PlayerViewModel.watchBackgroundPlayback() {
+    backgroundPlaybackWatchJob?.cancel()
+    backgroundPlaybackWatchJob = viewModelScope.launch {
+        combine(
+            playerEngine.isPlaying,
+            playerEngine.playbackState,
+            playerEngine.retryStatus
+        ) { playing, state, retry ->
+            playing || state == PlaybackState.BUFFERING || retry != null
+        }
+            .debounce(BACKGROUND_PLAYBACK_IDLE_GRACE_MS)
+            .first { active -> !active }
+        backgroundPlaybackActive.value = false
+    }
+}
+
+private fun PlayerViewModel.endBackgroundPlayback() {
+    backgroundPlaybackWatchJob?.cancel()
+    backgroundPlaybackWatchJob = null
+    backgroundPlaybackActive.value = false
+}
+
+/** The user tapped Stop on the background-playback notification. */
+fun PlayerViewModel.stopBackgroundPlayback() {
+    if (!backgroundPlaybackActive.value) return
+    endBackgroundPlayback()
+    playerEngine.pause()
+    // Coming back to the app shows the paused player, like any other manual pause.
+    shouldResumeAfterForeground = false
+}
+
 fun PlayerViewModel.onAppForegrounded() {
     isLiveUsageScreenActive = true
+    endBackgroundPlayback()
     if (isAppInForeground) return
     isAppInForeground = true
     if (shouldResumeAfterForeground && !resumePrompt.value.show) {
@@ -327,6 +393,7 @@ fun PlayerViewModel.onAppForegrounded() {
 }
 
 fun PlayerViewModel.onPlayerScreenDisposed(): Job? {
+    endBackgroundPlayback()
     reportLiveUsage(stop = true)
     isLiveUsageScreenActive = false
     // A held CH+/CH- must not commit its zap after the screen is gone.

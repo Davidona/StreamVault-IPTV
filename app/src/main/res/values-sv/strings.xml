@@ -296,4 +296,7 @@
     <string name="refresh_status_channels">Uppdaterar kanaler</string>
     <string name="refresh_status_movies">Uppdaterar filmer</string>
     <string name="refresh_status_series">Uppdaterar serier</string>
+    <string name="background_playback_channel_name">Uppspelning i bakgrunden</string>
+    <string name="background_playback_notification_text">Spelar i bakgrunden</string>
+    <string name="background_playback_notification_stop">Stoppa</string>
 </resources>

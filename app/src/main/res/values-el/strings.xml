@@ -295,4 +295,7 @@
     <string name="refresh_status_channels">Ανανέωση καναλιών</string>
     <string name="refresh_status_movies">Ανανέωση ταινιών</string>
     <string name="refresh_status_series">Ανανέωση σειρών</string>
+    <string name="background_playback_channel_name">Αναπαραγωγή στο παρασκήνιο</string>
+    <string name="background_playback_notification_text">Αναπαραγωγή στο παρασκήνιο</string>
+    <string name="background_playback_notification_stop">Διακοπή</string>
 </resources>

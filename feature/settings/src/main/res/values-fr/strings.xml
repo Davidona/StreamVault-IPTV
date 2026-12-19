@@ -1253,4 +1253,6 @@
     <string name="settings_drive_progress_sync_subtitle">Reprenez la lecture sur vos autres appareils connectés à ce compte Google.</string>
     <string name="settings_drive_progress_last_sync">Dernière synchronisation : %1$s</string>
     <string name="settings_badge_beta">Bêta</string>
+    <string name="settings_phone_background_playback">Continuer la lecture écran éteint</string>
+    <string name="settings_phone_background_playback_subtitle">La lecture continue en arrière-plan lorsque l\'écran s\'éteint ou que vous changez d\'application. Une notification vous permet de l\'arrêter.</string>
 </resources>

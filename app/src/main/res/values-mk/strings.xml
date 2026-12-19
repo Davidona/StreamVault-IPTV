@@ -347,4 +347,7 @@
     <string name="refresh_status_channels">Се освежуваат каналите</string>
     <string name="refresh_status_movies">Се освежуваат филмовите</string>
     <string name="refresh_status_series">Се освежуваат серијалите</string>
+    <string name="background_playback_channel_name">Репродукција во заднина</string>
+    <string name="background_playback_notification_text">Се репродуцира во заднина</string>
+    <string name="background_playback_notification_stop">Стоп</string>
 </resources>

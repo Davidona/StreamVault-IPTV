@@ -16,6 +16,7 @@
     <!-- API 34+: downloads run as user-initiated data transfer jobs (no dataSync 6 h/24 h cap). -->
     <uses-permission android:name="android.permission.RUN_USER_INITIATED_JOBS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
     <uses-feature
@@ -246,6 +247,12 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+
+        <!-- Keeps audio playing with the screen off when "continue playback in background" is on. -->
+        <service
+            android:name=".playback.BackgroundPlaybackService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
 
         <service
             android:name="com.streamvault.torrent.TorrentPlaybackService"

@@ -1251,4 +1251,6 @@
     <string name="settings_drive_progress_sync_subtitle">この Google アカウントでログインしている他のデバイスで続きを視聴できます。</string>
     <string name="settings_drive_progress_last_sync">最終同期: %1$s</string>
     <string name="settings_badge_beta">ベータ</string>
+    <string name="settings_phone_background_playback">画面オフでも再生を続ける</string>
+    <string name="settings_phone_background_playback_subtitle">画面が消えたりアプリを切り替えたりしても、バックグラウンドで再生を続けます。通知から停止できます。</string>
 </resources>

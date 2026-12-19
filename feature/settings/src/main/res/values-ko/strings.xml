@@ -1249,4 +1249,6 @@
     <string name="settings_drive_progress_sync_subtitle">이 Google 계정으로 로그인한 다른 기기에서 이어서 시청하세요.</string>
     <string name="settings_drive_progress_last_sync">마지막 동기화: %1$s</string>
     <string name="settings_badge_beta">베타</string>
+    <string name="settings_phone_background_playback">화면이 꺼져도 계속 재생</string>
+    <string name="settings_phone_background_playback_subtitle">화면이 꺼지거나 다른 앱으로 전환해도 백그라운드에서 재생이 계속됩니다. 알림에서 중지할 수 있습니다.</string>
 </resources>

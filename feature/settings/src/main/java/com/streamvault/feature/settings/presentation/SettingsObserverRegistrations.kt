@@ -134,6 +134,12 @@ internal fun registerRecordingObservers(
     }
 
     scope.launch {
+        preferencesRepository.continuePlaybackInBackground.collect { enabled ->
+            uiState.update { it.copy(continuePlaybackInBackground = enabled) }
+        }
+    }
+
+    scope.launch {
         preferencesRepository.phonePlayerLevelGestures.collect { enabled ->
             uiState.update { it.copy(phonePlayerLevelGestures = enabled) }
         }

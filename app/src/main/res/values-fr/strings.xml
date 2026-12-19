@@ -307,4 +307,7 @@
     <string name="refresh_status_channels">Actualisation des chaînes</string>
     <string name="refresh_status_movies">Actualisation des films</string>
     <string name="refresh_status_series">Actualisation des séries</string>
+    <string name="background_playback_channel_name">Lecture en arrière-plan</string>
+    <string name="background_playback_notification_text">Lecture en arrière-plan</string>
+    <string name="background_playback_notification_stop">Arrêter</string>
 </resources>

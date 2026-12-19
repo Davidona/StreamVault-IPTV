@@ -1249,4 +1249,6 @@
     <string name="settings_drive_progress_sync_subtitle">Continua a guardare sugli altri dispositivi con l\'accesso a questo account Google.</string>
     <string name="settings_drive_progress_last_sync">Ultima sincronizzazione: %1$s</string>
     <string name="settings_badge_beta">Beta</string>
+    <string name="settings_phone_background_playback">Continua la riproduzione a schermo spento</string>
+    <string name="settings_phone_background_playback_subtitle">La riproduzione continua in background quando lo schermo si spegne o cambi app. Una notifica ti permette di interromperla.</string>
 </resources>

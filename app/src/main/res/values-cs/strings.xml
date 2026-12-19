@@ -295,4 +295,7 @@
     <string name="refresh_status_channels">Obnovování kanálů</string>
     <string name="refresh_status_movies">Obnovování filmů</string>
     <string name="refresh_status_series">Obnovování seriálů</string>
+    <string name="background_playback_channel_name">Přehrávání na pozadí</string>
+    <string name="background_playback_notification_text">Přehrává se na pozadí</string>
+    <string name="background_playback_notification_stop">Zastavit</string>
 </resources>

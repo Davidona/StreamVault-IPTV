@@ -409,6 +409,7 @@ class BackupManagerImpl @Inject constructor(
             put("recordingWifiOnly", preferencesRepository.recordingWifiOnly.first().toString())
             put("pauseDownloadsDuringPlayback", preferencesRepository.pauseDownloadsDuringPlayback.first().toString())
             put("phoneRotateOnPlaybackStart", preferencesRepository.phoneRotateOnPlaybackStart.first().toString())
+            put("continuePlaybackInBackground", preferencesRepository.continuePlaybackInBackground.first().toString())
             put("phonePlayerLevelGestures", preferencesRepository.phonePlayerLevelGestures.first().toString())
             put("phoneDoubleTapSeekSeconds", preferencesRepository.phoneDoubleTapSeekSeconds.first().toString())
             put("recordingPaddingBeforeMinutes", preferencesRepository.recordingPaddingBeforeMinutes.first().toString())
@@ -4577,6 +4578,7 @@ class BackupManagerImpl @Inject constructor(
                     gson.toJson(preferences, PLAYBACK_QUALITY_PREFERENCE_ENTITY_LIST_TYPE)
                 )
             }
+            put("continuePlaybackInBackground", preferencesRepository.continuePlaybackInBackground.first().toString())
             providerEntities.forEach { provider ->
                 put(
                     "hiddenChannels_${provider.id}",
@@ -5998,6 +6000,8 @@ class BackupManagerImpl @Inject constructor(
                 preferencesRepository.setGuideAnchorTime(anchorTime)
             }
         }
+        prefs["continuePlaybackInBackground"]?.toBooleanStrictOrNull()
+            ?.let { preferencesRepository.setContinuePlaybackInBackground(it) }
         prefs["promotedLiveGroupIds"]?.takeUnless { skipProviderScopedReferences }?.let { token ->
             preferencesRepository.setPromotedLiveGroupIds(
                 token.split(",").mapNotNull { it.toLongOrNull() }.toSet()

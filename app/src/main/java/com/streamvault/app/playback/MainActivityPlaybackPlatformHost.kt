@@ -13,7 +13,9 @@ import com.streamvault.feature.playback.api.ExternalPlayerLaunchOutcome
 import com.streamvault.feature.playback.api.PlaybackPictureInPictureAction
 import com.streamvault.feature.playback.api.PlaybackPictureInPictureState
 import com.streamvault.feature.playback.api.PlaybackPlatformHost
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.emptyFlow
 
 @Composable
 fun rememberPlaybackPlatformHost(): PlaybackPlatformHost? {
@@ -53,6 +55,13 @@ class MainActivityPlaybackPlatformHost internal constructor(
         operations.setKeepScreenOn(enabled)
     }
 
+    override fun setBackgroundPlaybackActive(active: Boolean) {
+        operations.setBackgroundPlaybackActive(active)
+    }
+
+    override val backgroundPlaybackStopRequests: Flow<Unit>
+        get() = operations.backgroundPlaybackStopRequests
+
     override fun launchExternalPlayer(url: String, chooserTitle: String?): ExternalPlayerLaunchOutcome =
         operations.launchExternalPlayer(url, chooserTitle)
 }
@@ -71,6 +80,11 @@ internal interface MainActivityPlaybackPlatformOperations {
     fun openCastRouteChooser()
 
     fun setKeepScreenOn(enabled: Boolean)
+
+    fun setBackgroundPlaybackActive(active: Boolean) {}
+
+    val backgroundPlaybackStopRequests: Flow<Unit>
+        get() = emptyFlow()
 
     fun launchExternalPlayer(url: String, chooserTitle: String?): ExternalPlayerLaunchOutcome
 }
@@ -113,6 +127,13 @@ private class MainActivityPlaybackPlatformActivity(
             activity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
     }
+
+    override fun setBackgroundPlaybackActive(active: Boolean) {
+        if (active) BackgroundPlaybackService.start(activity) else BackgroundPlaybackService.stop(activity)
+    }
+
+    override val backgroundPlaybackStopRequests: Flow<Unit>
+        get() = BackgroundPlaybackService.stopRequests
 
     override fun launchExternalPlayer(url: String, chooserTitle: String?): ExternalPlayerLaunchOutcome =
         when (ExternalPlayerLauncher.launch(activity, url, chooserTitle)) {

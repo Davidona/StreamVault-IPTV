@@ -295,4 +295,7 @@
     <string name="refresh_status_channels">Menyegarkan saluran</string>
     <string name="refresh_status_movies">Menyegarkan film</string>
     <string name="refresh_status_series">Menyegarkan serial</string>
+    <string name="background_playback_channel_name">Pemutaran di latar belakang</string>
+    <string name="background_playback_notification_text">Memutar di latar belakang</string>
+    <string name="background_playback_notification_stop">Berhenti</string>
 </resources>

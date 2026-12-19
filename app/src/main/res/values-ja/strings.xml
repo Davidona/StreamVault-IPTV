@@ -296,4 +296,7 @@
     <string name="refresh_status_channels">チャンネルを更新中</string>
     <string name="refresh_status_movies">映画を更新中</string>
     <string name="refresh_status_series">シリーズを更新中</string>
+    <string name="background_playback_channel_name">バックグラウンド再生</string>
+    <string name="background_playback_notification_text">バックグラウンドで再生中</string>
+    <string name="background_playback_notification_stop">停止</string>
 </resources>

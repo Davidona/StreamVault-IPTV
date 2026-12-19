@@ -1250,4 +1250,6 @@
     <string name="settings_drive_progress_sync_subtitle">Tiếp tục xem trên các thiết bị khác đã đăng nhập vào tài khoản Google này.</string>
     <string name="settings_drive_progress_last_sync">Đồng bộ lần cuối: %1$s</string>
     <string name="settings_badge_beta">Beta</string>
+    <string name="settings_phone_background_playback">Tiếp tục phát khi tắt màn hình</string>
+    <string name="settings_phone_background_playback_subtitle">Việc phát tiếp tục ở chế độ nền khi màn hình tắt hoặc bạn chuyển sang ứng dụng khác. Bạn có thể dừng từ thông báo.</string>
 </resources>

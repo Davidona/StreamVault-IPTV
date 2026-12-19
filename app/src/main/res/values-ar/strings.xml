@@ -297,4 +297,7 @@
     <string name="refresh_status_channels">جارٍ تحديث القنوات</string>
     <string name="refresh_status_movies">جارٍ تحديث الأفلام</string>
     <string name="refresh_status_series">جارٍ تحديث المسلسلات</string>
+    <string name="background_playback_channel_name">التشغيل في الخلفية</string>
+    <string name="background_playback_notification_text">التشغيل في الخلفية</string>
+    <string name="background_playback_notification_stop">إيقاف</string>
 </resources>

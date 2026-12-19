@@ -348,4 +348,7 @@
     <string name="refresh_status_channels">กำลังรีเฟรชช่อง</string>
     <string name="refresh_status_movies">กำลังรีเฟรชภาพยนตร์</string>
     <string name="refresh_status_series">กำลังรีเฟรชซีรีส์</string>
+    <string name="background_playback_channel_name">การเล่นในเบื้องหลัง</string>
+    <string name="background_playback_notification_text">กำลังเล่นในเบื้องหลัง</string>
+    <string name="background_playback_notification_stop">หยุด</string>
 </resources>

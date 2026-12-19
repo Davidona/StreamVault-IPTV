@@ -348,4 +348,7 @@
     <string name="refresh_status_channels">चैनल रीफ़्रेश हो रहे हैं</string>
     <string name="refresh_status_movies">फ़िल्में रीफ़्रेश हो रही हैं</string>
     <string name="refresh_status_series">सीरीज़ रीफ़्रेश हो रही हैं</string>
+    <string name="background_playback_channel_name">बैकग्राउंड प्लेबैक</string>
+    <string name="background_playback_notification_text">बैकग्राउंड में चल रहा है</string>
+    <string name="background_playback_notification_stop">रोकें</string>
 </resources>

@@ -295,4 +295,7 @@
     <string name="refresh_status_channels">Odświeżanie kanałów</string>
     <string name="refresh_status_movies">Odświeżanie filmów</string>
     <string name="refresh_status_series">Odświeżanie seriali</string>
+    <string name="background_playback_channel_name">Odtwarzanie w tle</string>
+    <string name="background_playback_notification_text">Odtwarzanie w tle</string>
+    <string name="background_playback_notification_stop">Zatrzymaj</string>
 </resources>

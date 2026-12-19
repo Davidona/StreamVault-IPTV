@@ -623,6 +623,7 @@ class PreferencesRepository @Inject constructor(
         val DOWNLOAD_TREE_URI = stringPreferencesKey("download_tree_uri")
         val PAUSE_DOWNLOADS_DURING_PLAYBACK = booleanPreferencesKey("pause_downloads_during_playback")
         val PHONE_ROTATE_ON_PLAYBACK_START = booleanPreferencesKey("phone_rotate_on_playback_start")
+        val CONTINUE_PLAYBACK_IN_BACKGROUND = booleanPreferencesKey("continue_playback_in_background")
         val PHONE_PLAYER_LEVEL_GESTURES = booleanPreferencesKey("phone_player_level_gestures")
         val PHONE_DOUBLE_TAP_SEEK_SECONDS = intPreferencesKey("phone_double_tap_seek_seconds")
         val MAX_CONCURRENT_STREAMS = intPreferencesKey("max_concurrent_streams")
@@ -1321,6 +1322,10 @@ class PreferencesRepository @Inject constructor(
         preferences[PreferencesKeys.PHONE_ROTATE_ON_PLAYBACK_START] ?: false
     }.distinctUntilChanged()
 
+    override val continuePlaybackInBackground: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[PreferencesKeys.CONTINUE_PLAYBACK_IN_BACKGROUND] ?: false
+    }.distinctUntilChanged()
+
     override val phonePlayerLevelGestures: Flow<Boolean> = context.dataStore.data.map { preferences ->
         preferences[PreferencesKeys.PHONE_PLAYER_LEVEL_GESTURES] ?: true
     }.distinctUntilChanged()
@@ -1416,6 +1421,12 @@ class PreferencesRepository @Inject constructor(
     override suspend fun setPhoneRotateOnPlaybackStart(enabled: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.PHONE_ROTATE_ON_PLAYBACK_START] = enabled
+        }
+    }
+
+    override suspend fun setContinuePlaybackInBackground(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.CONTINUE_PLAYBACK_IN_BACKGROUND] = enabled
         }
     }
 

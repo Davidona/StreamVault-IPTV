@@ -165,6 +165,7 @@ private fun ResolvedSettingsCatalogEntry.isTelevisionOnlySetting(): Boolean =
 /** Catalog entries whose rows exist only on a phone: the touch settings of the phone player. */
 private fun ResolvedSettingsCatalogEntry.isPhoneOnlySetting(): Boolean =
     id == "playback.phone_rotate_on_start" ||
+        id == "playback.phone_background_playback" ||
         id == "playback.phone_level_gestures" ||
         id == "playback.phone_double_tap_seek" ||
         id == "live.phone_reverse_channel_swipe"
@@ -301,6 +302,7 @@ private fun resolvedSettingsCatalog(
         setting("live.remote_layout", SettingsCategory.LIVE_TV, SettingsPage.TIMESHIFT, R.string.settings_live_remote_title, "remote d-pad dpad arrows keys zap invert reverse swap hold channel up down left right"),
         setting("live.phone_reverse_channel_swipe", SettingsCategory.LIVE_TV, SettingsPage.TIMESHIFT, R.string.settings_phone_reverse_channel_swipe, "invert zap reverse channel swipe"),
         setting("playback.phone_rotate_on_start", SettingsCategory.PLAYBACK, SettingsPage.CONTROLS, R.string.settings_phone_rotate_on_start, "landscape", "orientation", "auto rotate"),
+        setting("playback.phone_background_playback", SettingsCategory.PLAYBACK, SettingsPage.CONTROLS, R.string.settings_phone_background_playback, "background", "screen off", "audio", "lock screen", "notification"),
         setting("playback.phone_level_gestures", SettingsCategory.PLAYBACK, SettingsPage.CONTROLS, R.string.settings_phone_level_gestures, "swipe", "brightness", "volume", "gesture"),
         setting("playback.phone_double_tap_seek", SettingsCategory.PLAYBACK, SettingsPage.CONTROLS, R.string.settings_phone_double_tap_seek, "double tap", "skip", "seek", "rewind", "forward"),
         setting("live.clock_enabled", SettingsCategory.LIVE_TV, SettingsPage.CLOCK, R.string.settings_live_clock),

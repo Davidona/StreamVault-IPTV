@@ -349,4 +349,7 @@
     <string name="refresh_status_channels">Menyegarkan saluran</string>
     <string name="refresh_status_movies">Menyegarkan filem</string>
     <string name="refresh_status_series">Menyegarkan siri</string>
+    <string name="background_playback_channel_name">Main balik latar belakang</string>
+    <string name="background_playback_notification_text">Sedang dimainkan di latar belakang</string>
+    <string name="background_playback_notification_stop">Henti</string>
 </resources>

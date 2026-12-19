@@ -1251,4 +1251,6 @@
     <string name="settings_drive_progress_sync_subtitle">Ipagpatuloy ang panonood sa iba mong device na naka-sign in sa Google account na ito.</string>
     <string name="settings_drive_progress_last_sync">Huling na-sync: %1$s</string>
     <string name="settings_badge_beta">Beta</string>
+    <string name="settings_phone_background_playback">Ituloy ang pag-play kapag naka-off ang screen</string>
+    <string name="settings_phone_background_playback_subtitle">Magpapatuloy ang playback sa background kapag namatay ang screen o lumipat ka ng app. Mapapahinto mo ito gamit ang notification.</string>
 </resources>

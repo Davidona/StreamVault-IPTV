@@ -1254,4 +1254,6 @@
     <string name="settings_drive_progress_sync_subtitle">Nastavite gledati na svojim drugim uređajima prijavljenima na ovaj Google račun.</string>
     <string name="settings_drive_progress_last_sync">Zadnja sinkronizacija: %1$s</string>
     <string name="settings_badge_beta">Beta</string>
+    <string name="settings_phone_background_playback">Nastavi reprodukciju kad je zaslon isključen</string>
+    <string name="settings_phone_background_playback_subtitle">Reprodukcija se nastavlja u pozadini kad se zaslon isključi ili promijenite aplikaciju. Obavijest vam omogućuje da je zaustavite.</string>
 </resources>

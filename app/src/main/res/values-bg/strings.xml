@@ -351,4 +351,7 @@
     <string name="refresh_status_channels">Обновяване на каналите</string>
     <string name="refresh_status_movies">Обновяване на филмите</string>
     <string name="refresh_status_series">Обновяване на сериалите</string>
+    <string name="background_playback_channel_name">Възпроизвеждане на заден план</string>
+    <string name="background_playback_notification_text">Възпроизвежда се на заден план</string>
+    <string name="background_playback_notification_stop">Стоп</string>
 </resources>

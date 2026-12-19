@@ -348,4 +348,7 @@
     <string name="refresh_status_channels">Osvježavanje kanala</string>
     <string name="refresh_status_movies">Osvježavanje filmova</string>
     <string name="refresh_status_series">Osvježavanje serija</string>
+    <string name="background_playback_channel_name">Reprodukcija u pozadini</string>
+    <string name="background_playback_notification_text">Reprodukcija u pozadini</string>
+    <string name="background_playback_notification_stop">Zaustavi</string>
 </resources>

@@ -295,4 +295,7 @@
     <string name="refresh_status_channels">Csatornák frissítése</string>
     <string name="refresh_status_movies">Filmek frissítése</string>
     <string name="refresh_status_series">Sorozatok frissítése</string>
+    <string name="background_playback_channel_name">Háttérben történő lejátszás</string>
+    <string name="background_playback_notification_text">Lejátszás a háttérben</string>
+    <string name="background_playback_notification_stop">Leállítás</string>
 </resources>

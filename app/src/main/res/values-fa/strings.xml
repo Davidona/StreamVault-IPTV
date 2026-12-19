@@ -351,4 +351,7 @@
     <string name="refresh_status_channels">در حال به‌روزرسانی کانال‌ها</string>
     <string name="refresh_status_movies">در حال به‌روزرسانی فیلم‌ها</string>
     <string name="refresh_status_series">در حال به‌روزرسانی سریال‌ها</string>
+    <string name="background_playback_channel_name">پخش در پس‌زمینه</string>
+    <string name="background_playback_notification_text">در حال پخش در پس‌زمینه</string>
+    <string name="background_playback_notification_stop">توقف</string>
 </resources>

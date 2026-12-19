@@ -1256,4 +1256,6 @@
     <string name="settings_drive_progress_sync_subtitle">המשיכו לצפות במכשירים האחרים שלכם המחוברים לחשבון Google הזה.</string>
     <string name="settings_drive_progress_last_sync">סנכרון אחרון: %1$s</string>
     <string name="settings_badge_beta">בטא</string>
+    <string name="settings_phone_background_playback">המשך ניגון כשהמסך כבוי</string>
+    <string name="settings_phone_background_playback_subtitle">הניגון נמשך ברקע כשהמסך נכבה או כשעוברים לאפליקציה אחרת. התראה מאפשרת לעצור אותו.</string>
 </resources>

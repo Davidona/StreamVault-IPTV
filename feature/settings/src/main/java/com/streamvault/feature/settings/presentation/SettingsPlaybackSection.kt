@@ -455,6 +455,13 @@ public fun LazyListScope.settingsPlaybackSection(
                         modifier = if (targetItemId == "playback.phone_rotate_on_start") targetFocusModifier else Modifier,
                     )
                     SwitchSettingsRow(
+                        label = stringResource(R.string.settings_phone_background_playback),
+                        value = stringResource(R.string.settings_phone_background_playback_subtitle),
+                        checked = uiState.continuePlaybackInBackground,
+                        onCheckedChange = viewModel::setContinuePlaybackInBackground,
+                        modifier = if (targetItemId == "playback.phone_background_playback") targetFocusModifier else Modifier,
+                    )
+                    SwitchSettingsRow(
                         label = stringResource(R.string.settings_phone_level_gestures),
                         value = stringResource(R.string.settings_phone_level_gestures_subtitle),
                         checked = uiState.phonePlayerLevelGestures,

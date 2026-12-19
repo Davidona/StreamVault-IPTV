@@ -248,6 +248,10 @@ interface SettingsPreferences {
     val phoneRotateOnPlaybackStart: Flow<Boolean>
         get() = kotlinx.coroutines.flow.flowOf(false)
 
+    /** Phone player: keep playing (audio) when the screen turns off or the app is left (default off). */
+    val continuePlaybackInBackground: Flow<Boolean>
+        get() = kotlinx.coroutines.flow.flowOf(false)
+
     /** Phone player: vertical drags over the video change brightness and volume (default on). */
     val phonePlayerLevelGestures: Flow<Boolean>
         get() = kotlinx.coroutines.flow.flowOf(true)
@@ -269,6 +273,8 @@ interface SettingsPreferences {
     suspend fun setPauseDownloadsDuringPlayback(enabled: Boolean) = Unit
 
     suspend fun setPhoneRotateOnPlaybackStart(enabled: Boolean) = Unit
+
+    suspend fun setContinuePlaybackInBackground(enabled: Boolean) = Unit
 
     suspend fun setPhonePlayerLevelGestures(enabled: Boolean) = Unit
 

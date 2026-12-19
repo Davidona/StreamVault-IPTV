@@ -178,6 +178,7 @@ data class SettingsUiState(
     val wifiOnlyRecording: Boolean = false,
     val pauseDownloadsDuringPlayback: Boolean = false,
     val phoneRotateOnPlaybackStart: Boolean = false,
+    val continuePlaybackInBackground: Boolean = false,
     val phonePlayerLevelGestures: Boolean = true,
     val phoneDoubleTapSeekSeconds: Int = com.streamvault.domain.settings.PHONE_DOUBLE_TAP_SEEK_SECONDS_DEFAULT,
     val recordingPaddingBeforeMinutes: Int = 0,

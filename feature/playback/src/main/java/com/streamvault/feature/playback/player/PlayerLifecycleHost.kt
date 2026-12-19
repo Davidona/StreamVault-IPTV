@@ -8,6 +8,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import kotlinx.coroutines.launch
 import com.streamvault.feature.playback.api.PlaybackPlatformHost
 import com.streamvault.player.PlaybackState
 
@@ -44,6 +45,14 @@ internal fun PlayerLifecycleHost(
         viewModel.onAppForegrounded()
     }
 
+    // The keep-alive service follows the view model's decision to continue in the background. This
+    // collects without a frame, so it also runs while the activity is stopped.
+    LaunchedEffect(playbackPlatformHost, viewModel) {
+        val host = playbackPlatformHost ?: return@LaunchedEffect
+        launch { viewModel.backgroundPlaybackActive.collect { host.setBackgroundPlaybackActive(it) } }
+        launch { host.backgroundPlaybackStopRequests.collect { viewModel.stopBackgroundPlayback() } }
+    }
+
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
         // Read the window state now: the Compose copy only refreshes on the next recomposition,
         // and a stopping activity may not draw another frame (swiping PiP away left audio on).
@@ -78,6 +87,7 @@ internal fun PlayerLifecycleHost(
     DisposableEffect(playbackPlatformHost) {
         onDispose {
             playbackPlatformHost?.clearPictureInPictureState()
+            playbackPlatformHost?.setBackgroundPlaybackActive(false)
             viewModel.onPlayerScreenDisposed()
         }
     }

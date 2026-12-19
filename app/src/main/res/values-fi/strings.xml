@@ -295,4 +295,7 @@
     <string name="refresh_status_channels">Päivitetään kanavia</string>
     <string name="refresh_status_movies">Päivitetään elokuvia</string>
     <string name="refresh_status_series">Päivitetään sarjoja</string>
+    <string name="background_playback_channel_name">Toisto taustalla</string>
+    <string name="background_playback_notification_text">Toistetaan taustalla</string>
+    <string name="background_playback_notification_stop">Pysäytä</string>
 </resources>

@@ -295,4 +295,7 @@
     <string name="refresh_status_channels">Aggiornamento dei canali</string>
     <string name="refresh_status_movies">Aggiornamento dei film</string>
     <string name="refresh_status_series">Aggiornamento delle serie</string>
+    <string name="background_playback_channel_name">Riproduzione in background</string>
+    <string name="background_playback_notification_text">Riproduzione in background</string>
+    <string name="background_playback_notification_stop">Interrompi</string>
 </resources>

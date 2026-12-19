@@ -295,4 +295,7 @@
     <string name="refresh_status_channels">正在刷新频道</string>
     <string name="refresh_status_movies">正在刷新电影</string>
     <string name="refresh_status_series">正在刷新剧集</string>
+    <string name="background_playback_channel_name">后台播放</string>
+    <string name="background_playback_notification_text">正在后台播放</string>
+    <string name="background_playback_notification_stop">停止</string>
 </resources>

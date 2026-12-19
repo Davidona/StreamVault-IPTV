@@ -348,4 +348,7 @@
     <string name="refresh_status_channels">Nire-refresh ang mga channel</string>
     <string name="refresh_status_movies">Nire-refresh ang mga pelikula</string>
     <string name="refresh_status_series">Nire-refresh ang mga serye</string>
+    <string name="background_playback_channel_name">Playback sa background</string>
+    <string name="background_playback_notification_text">Nagpe-play sa background</string>
+    <string name="background_playback_notification_stop">Ihinto</string>
 </resources>

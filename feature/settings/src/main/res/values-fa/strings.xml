@@ -1251,4 +1251,6 @@
     <string name="settings_drive_progress_sync_subtitle">تماشا را در دستگاه‌های دیگرتان که وارد این حساب Google شده‌اند ادامه دهید.</string>
     <string name="settings_drive_progress_last_sync">آخرین همگام‌سازی: %1$s</string>
     <string name="settings_badge_beta">بتا</string>
+    <string name="settings_phone_background_playback">ادامه پخش هنگام خاموش بودن صفحه</string>
+    <string name="settings_phone_background_playback_subtitle">وقتی صفحه خاموش می‌شود یا برنامه را عوض می‌کنید، پخش در پس‌زمینه ادامه می‌یابد. با یک اعلان می‌توانید آن را متوقف کنید.</string>
 </resources>

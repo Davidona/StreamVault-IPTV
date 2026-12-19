@@ -1259,4 +1259,6 @@
     <string name="settings_drive_progress_sync_subtitle">Kontynuuj oglądanie na innych urządzeniach zalogowanych na to konto Google.</string>
     <string name="settings_drive_progress_last_sync">Ostatnia synchronizacja: %1$s</string>
     <string name="settings_badge_beta">Beta</string>
+    <string name="settings_phone_background_playback">Kontynuuj odtwarzanie przy wyłączonym ekranie</string>
+    <string name="settings_phone_background_playback_subtitle">Odtwarzanie trwa w tle, gdy ekran się wyłączy lub przełączysz aplikację. Powiadomienie pozwala je zatrzymać.</string>
 </resources>

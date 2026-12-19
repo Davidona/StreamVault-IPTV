@@ -1251,4 +1251,6 @@
     <string name="settings_drive_progress_sync_subtitle">Vazhdo shikimin në pajisjet e tjera të futura në këtë llogari Google.</string>
     <string name="settings_drive_progress_last_sync">Sinkronizimi i fundit: %1$s</string>
     <string name="settings_badge_beta">Beta</string>
+    <string name="settings_phone_background_playback">Vazhdo luajtjen kur ekrani është i fikur</string>
+    <string name="settings_phone_background_playback_subtitle">Luajtja vazhdon në sfond kur ekrani fiket ose kalon te një aplikacion tjetër. Një njoftim të lejon ta ndalosh.</string>
 </resources>

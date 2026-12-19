@@ -349,4 +349,7 @@
     <string name="refresh_status_channels">Refreshing channels</string>
     <string name="refresh_status_movies">Refreshing movies</string>
     <string name="refresh_status_series">Refreshing series</string>
+    <string name="background_playback_channel_name">Background playback</string>
+    <string name="background_playback_notification_text">Playing in the background</string>
+    <string name="background_playback_notification_stop">Stop</string>
 </resources>

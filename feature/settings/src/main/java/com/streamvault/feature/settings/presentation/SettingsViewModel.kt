@@ -1138,6 +1138,12 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    fun setContinuePlaybackInBackground(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setContinuePlaybackInBackground(enabled)
+        }
+    }
+
     fun setPhonePlayerLevelGestures(enabled: Boolean) {
         viewModelScope.launch {
             preferencesRepository.setPhonePlayerLevelGestures(enabled)

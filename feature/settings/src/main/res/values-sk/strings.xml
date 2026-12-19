@@ -1257,4 +1257,6 @@
     <string name="settings_drive_progress_sync_subtitle">Pokračujte v sledovaní na ostatných zariadeniach prihlásených do tohto účtu Google.</string>
     <string name="settings_drive_progress_last_sync">Posledná synchronizácia: %1$s</string>
     <string name="settings_badge_beta">Beta</string>
+    <string name="settings_phone_background_playback">Pokračovať v prehrávaní pri vypnutej obrazovke</string>
+    <string name="settings_phone_background_playback_subtitle">Prehrávanie pokračuje na pozadí, keď sa obrazovka vypne alebo prepnete aplikáciu. Pomocou oznámenia ho môžete zastaviť.</string>
 </resources>

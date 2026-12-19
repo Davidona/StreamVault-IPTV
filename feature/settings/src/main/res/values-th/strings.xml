@@ -1248,4 +1248,6 @@
     <string name="settings_drive_progress_sync_subtitle">รับชมต่อบนอุปกรณ์อื่นของคุณที่ลงชื่อเข้าใช้บัญชี Google นี้</string>
     <string name="settings_drive_progress_last_sync">ซิงค์ล่าสุด: %1$s</string>
     <string name="settings_badge_beta">เบต้า</string>
+    <string name="settings_phone_background_playback">เล่นต่อเมื่อปิดหน้าจอ</string>
+    <string name="settings_phone_background_playback_subtitle">การเล่นจะดำเนินต่อไปในเบื้องหลังเมื่อหน้าจอดับหรือสลับแอป คุณหยุดได้จากการแจ้งเตือน</string>
 </resources>
