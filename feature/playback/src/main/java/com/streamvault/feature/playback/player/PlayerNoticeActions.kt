@@ -66,6 +66,9 @@ fun PlayerViewModel.runPlayerNoticeAction(action: PlayerNoticeAction) {
             appendRecoveryAction("Opened exact alarm settings")
             openExactAlarmSettings(appContext)
         }
+        PlayerNoticeAction.REMOVE_QUALITY_LIMIT -> removeNoticedQualityLimit()
+        PlayerNoticeAction.PLAY_QUALITY_VERSION ->
+            playerNotice.value?.qualityVersion?.let { selectLiveVariant(it.rawChannelId) }
     }
     dismissPlayerNotice()
 }
@@ -75,14 +78,16 @@ internal fun PlayerViewModel.showPlayerNotice(
     recoveryType: PlayerRecoveryType = PlayerRecoveryType.UNKNOWN,
     actions: List<PlayerNoticeAction> = emptyList(),
     durationMs: Long = playerNoticeTimeoutMs,
-    isRetryNotice: Boolean = false
+    isRetryNotice: Boolean = false,
+    qualityVersion: PlayerQualityVersion? = null
 ) {
     playerNoticeHideJob?.cancel()
     _playerNotice.value = PlayerNoticeState(
         message = message,
         recoveryType = recoveryType,
         actions = actions.distinct(),
-        isRetryNotice = isRetryNotice
+        isRetryNotice = isRetryNotice,
+        qualityVersion = qualityVersion
     )
     playerNoticeHideJob = viewModelScope.launch {
         delay(durationMs)

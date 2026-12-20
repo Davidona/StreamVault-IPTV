@@ -262,19 +262,7 @@
     <string name="player_skip_opening">Hopp over åpning</string>
     <string name="player_skip_recap">Hopp over oppsummering</string>
     <string name="player_track_live_translation">Sanntidsoversettelse</string>
-    <string name="player_quality_save_as_limit">Lagre gjeldende oppløsning som en adaptiv grense</string>
-    <string name="player_quality_remove_saved_limit">Fjern lagret oppløsningsgrense</string>
-    <string name="player_quality_use_session_limit">Begrens denne avspillingen til gjeldende oppløsning</string>
-    <string name="player_quality_clear_session_limit">Fjern midlertidig kvalitetsgrense</string>
 
-    <string name="player_quality_gate_title">Avspillingen er satt på pause på grunn av kvalitetsgrenser</string>
-    <string name="player_quality_gate_message">Ingen tilgjengelig videokvalitet passer med grensene dine. Se gjennom den tilbudte kvaliteten og detaljene før du fortsetter.</string>
-    <string name="player_quality_gate_offer">Tilbudt videokvalitet: %1$s</string>
-    <string name="player_quality_gate_height_exceeded">Høyden %1$d p overskrider grensen din på %2$d p.</string>
-    <string name="player_quality_gate_height_unknown">Videoens høyde er ukjent; grensen din er %1$d p.</string>
-    <string name="player_quality_gate_bitrate_exceeded">Bitraten %1$s Mbps overskrider grensen din på %2$s Mbps.</string>
-    <string name="player_quality_gate_bitrate_unknown">Videoens bitrate er ukjent; grensen din er %1$s Mbps.</string>
-    <string name="player_quality_gate_continue_once">Fortsett én gang</string>
 
     <string name="player_diagnostics_quality_limits">Kvalitetsgrenser</string>
     <string name="player_diagnostics_quality_reasons">Begrensende faktorer</string>
@@ -287,11 +275,6 @@
     <string name="player_diagnostics_quality_capability_single">Enkel eller fast kvalitet</string>
     <string name="player_diagnostics_quality_capability_unknown">Ukjent</string>
     <string name="player_diagnostics_quality_capability_timeshift">Tidsforskjøvet kilde</string>
-    <string name="player_quality_save_bitrate_as_limit">Lagre gjeldende videobithastighet som maksimum</string>
-    <string name="player_quality_inherit_height_limit">Bruk arvet høydegrense</string>
-    <string name="player_quality_inherit_bitrate_limit">Bruk arvet bithastighetsgrense</string>
-    <string name="player_quality_no_additional_height_limit">Ingen ekstra høydegrense for dette innholdet</string>
-    <string name="player_quality_no_additional_bitrate_limit">Ingen ekstra bithastighetsgrense for dette innholdet</string>
     <string name="player_quality_mode_auto">Automatisk (adaptiv)</string>
     <string name="player_quality_mode_fixed">Fast spor</string>
     <string name="player_diagnostics_quality_cast_unavailable">Cast-mottakeren velger kvaliteten; disse grensene håndheves ikke.</string>
@@ -417,4 +400,27 @@
     <string name="player_recording_scheduled_inexact_notice">%1$s er planlagt, men Android kan starte opptaket noen minutter for sent. Tillat alarmer og påminnelser for nøyaktig timing.</string>
     <string name="player_allow_exact_alarms_action">Tillat nøyaktig timing</string>
     <string name="player_single_stream_invalid_headers">Forespørselshodene for denne strømmen er ugyldige.</string>
+    <string name="player_quality_value_height">%1$d p</string>
+    <string name="player_quality_value_bitrate">%1$s Mbps</string>
+    <string name="player_quality_notice_height">Spilles av med %1$d p, over grensen din på %2$d p. Grense satt for: %3$s.</string>
+    <string name="player_quality_notice_bitrate">Spilles av med %1$s Mbps, over grensen din på %2$s Mbps. Grense satt for: %3$s.</string>
+    <string name="player_quality_source_playback">denne avspillingen</string>
+    <string name="player_quality_source_channel">denne kanalen</string>
+    <string name="player_quality_source_title">denne tittelen</string>
+    <string name="player_quality_source_provider">denne leverandøren</string>
+    <string name="player_quality_source_settings">all avspilling, i Innstillinger</string>
+    <string name="player_quality_notice_hint">Åpne Videokvalitet for å endre den.</string>
+    <string name="player_quality_remove_limit_action">Fjern denne grensen</string>
+    <string name="player_quality_play_version_action">Spill av %1$d p-versjonen</string>
+    <string name="player_quality_limit_channel">Begrens denne kanalen til %1$s</string>
+    <string name="player_quality_limit_title">Begrens denne tittelen til %1$s</string>
+    <string name="player_quality_limit_provider">Begrens denne leverandøren til %1$s</string>
+    <string name="player_quality_limit_playback">Begrens denne avspillingen til %1$s</string>
+    <string name="player_quality_remove_channel">Fjern grensen for denne kanalen (%1$s)</string>
+    <string name="player_quality_remove_title">Fjern grensen for denne tittelen (%1$s)</string>
+    <string name="player_quality_remove_provider">Fjern grensen for denne leverandøren (%1$s)</string>
+    <string name="player_quality_remove_playback">Fjern grensen for denne avspillingen (%1$s)</string>
+    <string name="player_quality_no_limit_channel">Ingen grense for denne kanalen</string>
+    <string name="player_quality_no_limit_title">Ingen grense for denne tittelen</string>
+    <string name="player_quality_no_limit_value">ingen grense</string>
 </resources>

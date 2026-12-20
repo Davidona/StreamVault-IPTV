@@ -1,5 +1,9 @@
 package com.streamvault.feature.settings.presentation
 
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
+import com.streamvault.domain.settings.SavedPlaybackQualityLimit
 import com.streamvault.domain.model.LiveRemoteLayout
 import com.streamvault.domain.model.AppTextSize
 import android.content.Context
@@ -1339,32 +1343,18 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun setPlaybackQualityProfile(profile: PlaybackQualityProfile) {
-        viewModelScope.launch {
-            val current = preferencesRepository.playbackQualityPreferences.first()
-            val customLimit = if (
-                profile == PlaybackQualityProfile.CUSTOM && current.profile != PlaybackQualityProfile.CUSTOM
-            ) current.profileLimit() else current.customLimit
-            preferencesRepository.setPlaybackQualityPreferences(
-                current.copy(profile = profile, customLimit = customLimit)
-            )
-        }
+        viewModelScope.launch { preferencesRepository.selectPlaybackQualityProfile(profile) }
     }
 
     fun setCustomPlaybackMaxVideoHeight(maxHeight: Int?) {
-        viewModelScope.launch {
-            val current = preferencesRepository.playbackQualityPreferences.first()
-            preferencesRepository.setPlaybackQualityPreferences(
-                current.copy(customLimit = current.customLimit.copy(maxVideoHeight = maxHeight?.takeIf { it > 0 }))
-            )
+        updatePlaybackQualityPreferences { current ->
+            current.copy(customLimit = current.customLimit.copy(maxVideoHeight = maxHeight?.takeIf { it > 0 }))
         }
     }
 
     fun setCustomPlaybackMaxVideoBitrate(maxBitrateBps: Long?) {
-        viewModelScope.launch {
-            val current = preferencesRepository.playbackQualityPreferences.first()
-            preferencesRepository.setPlaybackQualityPreferences(
-                current.copy(customLimit = current.customLimit.copy(maxVideoBitrateBps = maxBitrateBps?.takeIf { it > 0L }))
-            )
+        updatePlaybackQualityPreferences { current ->
+            current.copy(customLimit = current.customLimit.copy(maxVideoBitrateBps = maxBitrateBps?.takeIf { it > 0L }))
         }
     }
 
@@ -1378,6 +1368,14 @@ class SettingsViewModel @Inject constructor(
         updatePlaybackQualityPreferences { current ->
             current.copy(ethernetLimit = current.ethernetLimit.copy(maxVideoBitrateBps = maxBitrateBps?.takeIf { it > 0L }))
         }
+    }
+
+    val savedPlaybackQualityLimits: StateFlow<List<SavedPlaybackQualityLimit>> =
+        preferencesRepository.savedPlaybackQualityLimits
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), emptyList())
+
+    fun removeSavedPlaybackQualityLimit(scope: PlaybackQualityPreferenceScope) {
+        viewModelScope.launch { preferencesRepository.clearPlaybackQualityPreference(scope) }
     }
 
     fun playbackQualityPreference(scope: PlaybackQualityPreferenceScope): Flow<ScopedPlaybackQualityPreference?> =
@@ -1396,9 +1394,7 @@ class SettingsViewModel @Inject constructor(
         transform: (com.streamvault.domain.settings.PlaybackQualityPreferences) -> com.streamvault.domain.settings.PlaybackQualityPreferences
     ) {
         viewModelScope.launch {
-            preferencesRepository.setPlaybackQualityPreferences(
-                transform(preferencesRepository.playbackQualityPreferences.first())
-            )
+            preferencesRepository.updatePlaybackQualityPreferences(transform)
         }
     }
 

@@ -103,6 +103,8 @@ public fun LazyListScope.settingsPlaybackSection(
         var showCustomQualityBitrateDialog by rememberSaveable { mutableStateOf(false) }
         var showWifiQualityBitrateDialog by rememberSaveable { mutableStateOf(false) }
         var showEthernetQualityBitrateDialog by rememberSaveable { mutableStateOf(false) }
+        var showSavedQualityLimitsDialog by rememberSaveable { mutableStateOf(false) }
+        val savedQualityLimits by viewModel.savedPlaybackQualityLimits.collectAsStateWithLifecycle()
         var showM3uCatchUpQueryFormatDialog by rememberSaveable { mutableStateOf(false) }
         val qualityProfileOptions = remember { PlaybackQualityProfile.entries }
         val customQualityHeightOptions = remember { listOf(null, 480, 720, 1080, 2160) }
@@ -131,6 +133,17 @@ public fun LazyListScope.settingsPlaybackSection(
                     )
                 }
             }
+        }
+
+        if (showSavedQualityLimitsDialog && savedQualityLimits.isNotEmpty()) {
+            SavedQualityLimitsDialog(
+                limits = savedQualityLimits,
+                onRemove = { limit ->
+                    viewModel.removeSavedPlaybackQualityLimit(limit.scope)
+                    if (savedQualityLimits.size == 1) showSavedQualityLimitsDialog = false
+                },
+                onDismiss = { showSavedQualityLimitsDialog = false }
+            )
         }
 
         if (showM3uCatchUpQueryFormatDialog) {
@@ -637,6 +650,13 @@ public fun LazyListScope.settingsPlaybackSection(
                         ?: stringResource(R.string.settings_quality_cap_no_limit),
                     onClick = { showEthernetQualityBitrateDialog = true },
                     modifier = if (targetItemId == "playback.ethernet_bitrate_cap") targetFocusModifier else Modifier
+                )
+                ClickableSettingsRow(
+                    label = stringResource(R.string.settings_quality_saved_limits_title),
+                    value = savedQualityLimits.size.takeIf { it > 0 }?.toString()
+                        ?: stringResource(R.string.settings_quality_saved_limits_none),
+                    onClick = { if (savedQualityLimits.isNotEmpty()) showSavedQualityLimitsDialog = true },
+                    modifier = if (targetItemId == "playback.saved_quality_limits") targetFocusModifier else Modifier
                 )
             }
             if (page == null || page == SettingsPage.SUBTITLES) {

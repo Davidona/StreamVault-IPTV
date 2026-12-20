@@ -261,19 +261,7 @@
     <string name="series_seasons">ซีซัน</string>
     <string name="settings_recording_status_recording">กำลังบันทึก</string>
     <string name="time_range_format">%1$s – %2$s</string>
-    <string name="player_quality_save_as_limit">บันทึกความละเอียดปัจจุบันเป็นขีดจำกัดแบบปรับตามการเล่น</string>
-    <string name="player_quality_remove_saved_limit">นำขีดจำกัดความละเอียดที่บันทึกไว้ออก</string>
-    <string name="player_quality_use_session_limit">จำกัดการเล่นนี้ไว้ที่ความละเอียดปัจจุบัน</string>
-    <string name="player_quality_clear_session_limit">ล้างขีดจำกัดคุณภาพชั่วคราว</string>
 
-    <string name="player_quality_gate_title">หยุดเล่นชั่วคราวเนื่องจากข้อจำกัดด้านคุณภาพ</string>
-    <string name="player_quality_gate_message">ไม่มีคุณภาพวิดีโอที่ตรงกับข้อจำกัดของคุณ โปรดตรวจสอบคุณภาพที่เสนอและรายละเอียดก่อนดำเนินการต่อ</string>
-    <string name="player_quality_gate_offer">คุณภาพวิดีโอที่เสนอ: %1$s</string>
-    <string name="player_quality_gate_height_exceeded">ความสูง %1$d p เกินขีดจำกัด %2$d p ของคุณ</string>
-    <string name="player_quality_gate_height_unknown">ไม่ทราบความสูงของวิดีโอ ขีดจำกัดของคุณคือ %1$d p</string>
-    <string name="player_quality_gate_bitrate_exceeded">บิตเรต %1$s Mbps เกินขีดจำกัด %2$s Mbps ของคุณ</string>
-    <string name="player_quality_gate_bitrate_unknown">ไม่ทราบบิตเรตของวิดีโอ ขีดจำกัดของคุณคือ %1$s Mbps</string>
-    <string name="player_quality_gate_continue_once">ดำเนินการต่อหนึ่งครั้ง</string>
 
     <string name="player_diagnostics_quality_limits">ขีดจำกัดคุณภาพ</string>
     <string name="player_diagnostics_quality_reasons">ปัจจัยที่จำกัด</string>
@@ -286,11 +274,6 @@
     <string name="player_diagnostics_quality_capability_single">คุณภาพเดียวหรือคุณภาพคงที่</string>
     <string name="player_diagnostics_quality_capability_unknown">ไม่ทราบ</string>
     <string name="player_diagnostics_quality_capability_timeshift">แหล่งไทม์ชิฟต์</string>
-    <string name="player_quality_save_bitrate_as_limit">บันทึกบิตเรตวิดีโอปัจจุบันเป็นค่าสูงสุด</string>
-    <string name="player_quality_inherit_height_limit">ใช้ขีดจำกัดความสูงที่สืบทอดมา</string>
-    <string name="player_quality_inherit_bitrate_limit">ใช้ขีดจำกัดบิตเรตที่สืบทอดมา</string>
-    <string name="player_quality_no_additional_height_limit">ไม่เพิ่มขีดจำกัดความสูงสำหรับเนื้อหานี้</string>
-    <string name="player_quality_no_additional_bitrate_limit">ไม่เพิ่มขีดจำกัดบิตเรตสำหรับเนื้อหานี้</string>
     <string name="player_quality_mode_auto">เลือกอัตโนมัติ (ปรับตามเงื่อนไข)</string>
     <string name="player_quality_mode_fixed">แทร็กคงที่</string>
     <string name="player_diagnostics_quality_cast_unavailable">อุปกรณ์รับ Cast เป็นผู้เลือกคุณภาพ จึงไม่มีการบังคับใช้ขีดจำกัดเหล่านี้</string>
@@ -425,4 +408,27 @@
     <string name="player_recording_scheduled_inexact_notice">ตั้งเวลา %1$s แล้ว แต่ Android อาจเริ่มช้าไปสองสามนาที อนุญาตการปลุกและการช่วยเตือนเพื่อให้ตรงเวลา</string>
     <string name="player_allow_exact_alarms_action">อนุญาตเวลาที่แน่นอน</string>
     <string name="player_single_stream_invalid_headers">ส่วนหัวคำขอของสตรีมนี้ไม่ถูกต้อง</string>
+    <string name="player_quality_value_height">%1$d p</string>
+    <string name="player_quality_value_bitrate">%1$s Mbps</string>
+    <string name="player_quality_notice_height">กำลังเล่นที่ %1$d p สูงกว่าขีดจำกัด %2$d p ของคุณ ตั้งขีดจำกัดไว้สำหรับ: %3$s</string>
+    <string name="player_quality_notice_bitrate">กำลังเล่นที่ %1$s Mbps สูงกว่าขีดจำกัด %2$s Mbps ของคุณ ตั้งขีดจำกัดไว้สำหรับ: %3$s</string>
+    <string name="player_quality_source_playback">การเล่นครั้งนี้</string>
+    <string name="player_quality_source_channel">ช่องนี้</string>
+    <string name="player_quality_source_title">เรื่องนี้</string>
+    <string name="player_quality_source_provider">ผู้ให้บริการนี้</string>
+    <string name="player_quality_source_settings">การเล่นทั้งหมด ในการตั้งค่า</string>
+    <string name="player_quality_notice_hint">หากต้องการเปลี่ยน ให้เปิด คุณภาพวิดีโอ</string>
+    <string name="player_quality_remove_limit_action">ลบขีดจำกัดนี้</string>
+    <string name="player_quality_play_version_action">เล่นเวอร์ชัน %1$d p</string>
+    <string name="player_quality_limit_channel">จำกัดช่องนี้ที่ %1$s</string>
+    <string name="player_quality_limit_title">จำกัดเรื่องนี้ที่ %1$s</string>
+    <string name="player_quality_limit_provider">จำกัดผู้ให้บริการนี้ที่ %1$s</string>
+    <string name="player_quality_limit_playback">จำกัดการเล่นครั้งนี้ที่ %1$s</string>
+    <string name="player_quality_remove_channel">ลบขีดจำกัดของช่องนี้ (%1$s)</string>
+    <string name="player_quality_remove_title">ลบขีดจำกัดของเรื่องนี้ (%1$s)</string>
+    <string name="player_quality_remove_provider">ลบขีดจำกัดของผู้ให้บริการนี้ (%1$s)</string>
+    <string name="player_quality_remove_playback">ลบขีดจำกัดของการเล่นครั้งนี้ (%1$s)</string>
+    <string name="player_quality_no_limit_channel">ช่องนี้ไม่จำกัด</string>
+    <string name="player_quality_no_limit_title">เรื่องนี้ไม่จำกัด</string>
+    <string name="player_quality_no_limit_value">ไม่จำกัด</string>
 </resources>

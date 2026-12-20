@@ -845,6 +845,7 @@ All notable product changes are recorded in this document.
 
 ### Added
 
+- "Saved quality limits" in Settings > Playback lists every limit saved for a provider, channel, movie or series, so you can remove one you forgot.
 - Added responsive portrait layouts across app tabs, with icon-only bottom navigation and a menu for additional destinations, while preserving the existing landscape TV layout.
 
 
@@ -874,6 +875,10 @@ All notable product changes are recorded in this document.
 
 ### Fixed
 
+- Fixed "Playback paused by quality limits" stopping channels that have only one quality, or that do not report their quality. A channel above your limit now plays, and a short notice says which limit it exceeds and where that limit was set. This also fixes MultiView tiles and the Compatibility video decoder, which stopped silently above 720p.
+- Fixed a "Limit this playback" choice carrying over to the next channel, and two quality settings changed right after each other undoing one another.
+- Fixed choosing the Custom quality profile replacing the custom values you had saved.
+- Fixed limits saved for a channel or provider sometimes being ignored after opening a channel from its preview.
 - Fixed Guide schedules briefly appearing and disappearing during background updates, and missing provider EPG requests for channels loaded after the first page.
 - Fixed Jellyfin Quick Connect QR links to use the Web Quick Connect route and safely encode the pairing code.
 - Fixed QR provider pairing session cleanup and request validation, including expired sessions, malformed or oversized submissions, slow clients, and duplicate submissions.
@@ -905,6 +910,9 @@ All notable product changes are recorded in this document.
 
 ### Changed
 
+- Quality limits: the most specific limit now wins. A limit saved for a channel, movie or series replaces the one for its provider, and that replaces your general limits, also when it is higher. New channel limits apply to the version you are watching, not to its SD, HD and 4K versions together.
+- Recordings, MultiView and the guide preview now follow your quality limits, and setting a limit no longer turns off preloading of the next video.
+- The Video Quality menu and the provider quality page now show the real values, such as "Limit this channel to 1080 p".
 - Redesigned the QR phone setup website with a modern dark theme, violet accents, responsive provider forms, matching success and error screens, and right-to-left layout support.
 - Reused the standard provider setup progress dialog for QR-based additions and displayed live setup progress; localized the phone pairing form to the browser language.
 - Improved the VOD UI with consistent subtitle, audio, and OpenSubtitles side panels matching playback settings, separate Sources and Settings tabs, immediate access to provider, online, and device subtitles, and clearer remote navigation and track selection.

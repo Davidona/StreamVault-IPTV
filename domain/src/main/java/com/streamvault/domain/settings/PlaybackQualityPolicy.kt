@@ -61,7 +61,10 @@ enum class PlaybackConnectionType {
     OFFLINE
 }
 
-/** Inherit keeps the parent field, NoAdditionalLimit removes it, and Maximum replaces it. */
+/**
+ * One field of a saved limit. Inherit keeps the less specific value, NoAdditionalLimit means no user limit
+ * at all for this scope (the stored name predates that meaning), and Maximum replaces it.
+ */
 sealed interface QualityLimitOverride<out T> {
     data object Inherit : QualityLimitOverride<Nothing>
     data object NoAdditionalLimit : QualityLimitOverride<Nothing>
@@ -91,6 +94,26 @@ data class PlaybackQualityPreferenceScope(
 
     companion object {
         const val PROVIDER_DEFAULT_KEY = "default"
+
+        /** One version (HD, 4K, ...) of a live channel. */
+        fun liveChannel(providerId: Long, streamId: Long): PlaybackQualityPreferenceScope? =
+            streamId.takeIf { it > 0L }?.let {
+                PlaybackQualityPreferenceScope(
+                    providerId, PlaybackQualityPreferenceScopeType.LIVE_REMOTE_CHANNEL, it.toString()
+                )
+            }?.takeIf { it.isValid() }
+
+        /**
+         * All versions of a live channel, as limits were saved before each version had its own. The normalizer
+         * prefixes the group with the local provider row id; dropping it keeps the key valid after a restore.
+         */
+        fun liveChannelGroup(providerId: Long, logicalGroupId: String?): PlaybackQualityPreferenceScope? {
+            val group = logicalGroupId?.trim()?.takeIf(String::isNotBlank) ?: return null
+            val key = group.removePrefix("${providerId}_").takeIf(String::isNotBlank) ?: group
+            return PlaybackQualityPreferenceScope(
+                providerId, PlaybackQualityPreferenceScopeType.LIVE_CHANNEL_GROUP, key
+            ).takeIf { it.isValid() }
+        }
         private const val MAX_KEY_LENGTH = 512
 
         fun providerDefault(providerId: Long) = PlaybackQualityPreferenceScope(
@@ -141,73 +164,80 @@ data class PlaybackQualityPolicyInput(
 
 data class ResolvedPlaybackQualityPolicy(
     val limit: PlaybackQualityLimit,
-    /** All active constraints, retained so diagnostics can explain the result. */
+    /** The constraints that decided [limit], each holding only the fields it decided. */
     val constraints: List<PlaybackQualityConstraint>
-)
+) {
+    /** Which setting decided the height limit, or null without one. */
+    val heightSource: PlaybackQualityConstraintSource?
+        get() = limit.maxVideoHeight?.let { height ->
+            constraints.firstOrNull { it.limit.maxVideoHeight == height }?.source
+        }
 
-/** Pure policy resolver shared by storage, settings, and player adapters. */
+    /** Which setting decided the bitrate limit, or null without one. */
+    val bitrateSource: PlaybackQualityConstraintSource?
+        get() = limit.maxVideoBitrateBps?.let { bitrate ->
+            constraints.firstOrNull { it.limit.maxVideoBitrateBps == bitrate }?.source
+        }
+}
+
+/**
+ * Pure policy resolver shared by storage, settings, recordings and player adapters.
+ *
+ * The most specific user setting wins per field: temporary, then channel or title, then provider, then the
+ * lower of the general profile and connection limits. Runtime constraints (Multiview, compatibility decoder)
+ * can only lower the result.
+ */
 object PlaybackQualityPolicyResolver {
     fun resolve(input: PlaybackQualityPolicyInput): ResolvedPlaybackQualityPolicy {
         val preferences = input.preferences.normalized()
-        val constraints = mutableListOf(
-            PlaybackQualityConstraint(PlaybackQualityConstraintSource.PROFILE, preferences.profileLimit())
+        val general = listOfNotNull(
+            PlaybackQualityConstraint(PlaybackQualityConstraintSource.PROFILE, preferences.profileLimit()),
+            preferences.connectionLimit(input.connection)?.let {
+                PlaybackQualityConstraint(PlaybackQualityConstraintSource.CONNECTION, it)
+            }
         )
-        preferences.connectionLimit(input.connection)?.let {
-            constraints += PlaybackQualityConstraint(PlaybackQualityConstraintSource.CONNECTION, it)
-        }
+        val scoped = listOf(
+            PlaybackQualityConstraintSource.TEMPORARY_SELECTION to input.temporarySelection,
+            PlaybackQualityConstraintSource.CONTENT_PREFERENCE to input.contentPreference,
+            PlaybackQualityConstraintSource.PROVIDER_DEFAULT to input.providerDefault
+        )
+        val height = resolveField(general, scoped, { it.maxVideoHeight }, { it.maxVideoHeight }) { it > 0 }
+        val bitrate = resolveField(general, scoped, { it.maxVideoBitrateBps }, { it.maxVideoBitrateBps }) { it > 0L }
 
-        var scopedLimit = PlaybackQualityLimit.NONE
-        var scopedSource: PlaybackQualityConstraintSource? = null
-        input.providerDefault?.let { preference ->
-            val next = applyOverride(scopedLimit, preference)
-            if (next != scopedLimit) scopedSource = PlaybackQualityConstraintSource.PROVIDER_DEFAULT
-            scopedLimit = next
+        val userConstraints = PlaybackQualityConstraintSource.entries.mapNotNull { source ->
+            val limit = PlaybackQualityLimit(
+                maxVideoHeight = height?.takeIf { it.first == source }?.second,
+                maxVideoBitrateBps = bitrate?.takeIf { it.first == source }?.second
+            )
+            limit.takeIf { it != PlaybackQualityLimit.NONE }?.let { PlaybackQualityConstraint(source, it) }
         }
-        input.contentPreference?.let { preference ->
-            val next = applyOverride(scopedLimit, preference)
-            if (next != scopedLimit) scopedSource = PlaybackQualityConstraintSource.CONTENT_PREFERENCE
-            scopedLimit = next
-        }
-        input.temporarySelection?.let { preference ->
-            val next = applyOverride(scopedLimit, preference)
-            if (next != scopedLimit) scopedSource = PlaybackQualityConstraintSource.TEMPORARY_SELECTION
-            scopedLimit = next
-        }
-        if (scopedSource != null) constraints += PlaybackQualityConstraint(scopedSource, scopedLimit)
-        constraints += input.runtimeConstraints.map { it.copy(limit = it.limit.normalized()) }
-
-        val normalizedConstraints = constraints.map { it.copy(limit = it.limit.normalized()) }
+        val constraints = userConstraints + input.runtimeConstraints.map { it.copy(limit = it.limit.normalized()) }
         return ResolvedPlaybackQualityPolicy(
             limit = PlaybackQualityLimit(
-                maxVideoHeight = normalizedConstraints.mapNotNull { it.limit.maxVideoHeight }.minOrNull(),
-                maxVideoBitrateBps = normalizedConstraints.mapNotNull { it.limit.maxVideoBitrateBps }.minOrNull()
+                maxVideoHeight = constraints.mapNotNull { it.limit.maxVideoHeight }.minOrNull(),
+                maxVideoBitrateBps = constraints.mapNotNull { it.limit.maxVideoBitrateBps }.minOrNull()
             ),
-            constraints = normalizedConstraints
+            constraints = constraints
         )
     }
 
-    private fun applyOverride(
-        inherited: PlaybackQualityLimit,
-        preference: ScopedPlaybackQualityPreference
-    ): PlaybackQualityLimit = PlaybackQualityLimit(
-        maxVideoHeight = applyOverride(inherited.maxVideoHeight, preference.maxVideoHeight),
-        maxVideoBitrateBps = applyOverride(inherited.maxVideoBitrateBps, preference.maxVideoBitrateBps)
-    )
-
-    private fun <T : Comparable<T>> applyOverride(
-        inherited: T?,
-        preference: QualityLimitOverride<T>
-    ): T? = when (preference) {
-        QualityLimitOverride.Inherit -> inherited
-        QualityLimitOverride.NoAdditionalLimit -> null
-        is QualityLimitOverride.Maximum -> {
-            val isPositive = when (val value = preference.value) {
-                is Int -> value > 0
-                is Long -> value > 0L
-                else -> true
+    private fun <T : Comparable<T>> resolveField(
+        general: List<PlaybackQualityConstraint>,
+        scoped: List<Pair<PlaybackQualityConstraintSource, ScopedPlaybackQualityPreference?>>,
+        generalValue: (PlaybackQualityLimit) -> T?,
+        scopedValue: (ScopedPlaybackQualityPreference) -> QualityLimitOverride<T>,
+        isPositive: (T) -> Boolean
+    ): Pair<PlaybackQualityConstraintSource, T>? {
+        scoped.forEach { (source, preference) ->
+            when (val override = preference?.let(scopedValue)) {
+                null, QualityLimitOverride.Inherit -> Unit
+                QualityLimitOverride.NoAdditionalLimit -> return null
+                is QualityLimitOverride.Maximum -> if (isPositive(override.value)) return source to override.value
             }
-            if (isPositive) preference.value else inherited
         }
+        return general
+            .mapNotNull { constraint -> generalValue(constraint.limit)?.let { constraint.source to it } }
+            .minByOrNull { it.second }
     }
 }
 
@@ -219,9 +249,7 @@ data class VideoQualityCandidate(
 
 enum class VideoQualityIssue {
     EXCEEDS_HEIGHT_LIMIT,
-    EXCEEDS_BITRATE_LIMIT,
-    UNKNOWN_HEIGHT,
-    UNKNOWN_BITRATE
+    EXCEEDS_BITRATE_LIMIT
 }
 
 data class VideoQualityCandidateEvaluation(
@@ -231,24 +259,26 @@ data class VideoQualityCandidateEvaluation(
     val isEligible: Boolean get() = issues.isEmpty()
 }
 
+/** Only a known value above the limit counts: many live streams never report a height or bitrate. */
 fun ResolvedPlaybackQualityPolicy.evaluate(candidate: VideoQualityCandidate): VideoQualityCandidateEvaluation {
+    val heightLimit = limit.maxVideoHeight
+    val bitrateLimit = limit.maxVideoBitrateBps
     val issues = buildSet {
-        val heightLimit = limit.maxVideoHeight
-        if (heightLimit != null) {
-            val height = candidate.height?.takeIf { it > 0 }
-            when {
-                height == null -> add(VideoQualityIssue.UNKNOWN_HEIGHT)
-                height > heightLimit -> add(VideoQualityIssue.EXCEEDS_HEIGHT_LIMIT)
-            }
+        if (heightLimit != null && (candidate.height ?: 0) > heightLimit) {
+            add(VideoQualityIssue.EXCEEDS_HEIGHT_LIMIT)
         }
-        val bitrateLimit = limit.maxVideoBitrateBps
-        if (bitrateLimit != null) {
-            val bitrate = candidate.advertisedBitrateBps?.takeIf { it > 0L }
-            when {
-                bitrate == null -> add(VideoQualityIssue.UNKNOWN_BITRATE)
-                bitrate > bitrateLimit -> add(VideoQualityIssue.EXCEEDS_BITRATE_LIMIT)
-            }
+        if (bitrateLimit != null && (candidate.advertisedBitrateBps ?: 0L) > bitrateLimit) {
+            add(VideoQualityIssue.EXCEEDS_BITRATE_LIMIT)
         }
     }
     return VideoQualityCandidateEvaluation(candidate, issues)
 }
+
+/** One limit the user saved for a provider, channel, movie or series, for the list in Settings. */
+data class SavedPlaybackQualityLimit(
+    val scope: PlaybackQualityPreferenceScope,
+    val preference: ScopedPlaybackQualityPreference,
+    val providerName: String,
+    /** Null for a whole provider, and when the item is no longer in the catalog. */
+    val contentName: String?
+)

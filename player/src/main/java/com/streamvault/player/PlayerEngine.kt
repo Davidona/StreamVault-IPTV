@@ -31,14 +31,17 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-data class PlaybackQualityGateState(
-    val candidate: PlayerTrack,
+/** The stream plays above the user's limit because it offers nothing lower. */
+data class PlaybackQualityNotice(
+    val videoHeight: Int?,
+    val videoBitrateBps: Long?,
     val limit: PlaybackQualityLimit,
-    val issues: Set<VideoQualityIssue>,
-    val canContinueOnce: Boolean = true
+    val exceeded: VideoQualityIssue,
+    /** The setting that holds the exceeded limit. */
+    val source: PlaybackQualityConstraintSource
 )
 
-private val emptyPlaybackQualityGateState = MutableStateFlow<PlaybackQualityGateState?>(null)
+private val emptyPlaybackQualityNotice = MutableStateFlow<PlaybackQualityNotice?>(null)
 
 const val AUDIO_VIDEO_OFFSET_MIN_MS = -2_000
 const val AUDIO_VIDEO_OFFSET_MAX_MS = 2_000
@@ -80,8 +83,8 @@ interface PlayerEngine {
     val availableAudioTracks: StateFlow<List<PlayerTrack>>
     val availableSubtitleTracks: StateFlow<List<PlayerTrack>>
     val availableVideoTracks: StateFlow<List<PlayerTrack>>
-    val playbackQualityGate: StateFlow<PlaybackQualityGateState?>
-        get() = emptyPlaybackQualityGateState.asStateFlow()
+    val playbackQualityNotice: StateFlow<PlaybackQualityNotice?>
+        get() = emptyPlaybackQualityNotice.asStateFlow()
     val playbackSpeed: StateFlow<Float>
     val audioVideoOffsetMs: StateFlow<Int>
     val audioVideoSyncEnabled: StateFlow<Boolean>
@@ -142,8 +145,6 @@ interface PlayerEngine {
         contentPreference: ScopedPlaybackQualityPreference?,
         temporarySelection: ScopedPlaybackQualityPreference? = null
     ) {}
-    /** Applies one candidate-specific, source-session quality exception after explicit consent. */
-    fun continuePlaybackQualityOnce(candidateTrackId: String): Boolean = false
     fun selectAudioTrack(trackId: String)
     fun selectVideoTrack(trackId: String)
     /** Returns false when the requested rendition is unavailable or violates an active limit. */

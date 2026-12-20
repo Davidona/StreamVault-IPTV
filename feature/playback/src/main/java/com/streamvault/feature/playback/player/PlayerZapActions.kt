@@ -610,6 +610,8 @@ internal fun PlayerViewModel.changeChannel(index: Int, isAutoFallback: Boolean =
     pendingCatchUpUrls = emptyList()
     playerPlaybackContextCoordinator.clearSelectedCatchUpProgram()
     updateStreamClass("Primary")
+    // "Limit this playback" was about the channel that just ended.
+    if (outgoingChannel?.id != channel.id) temporaryPlaybackQualityPreferenceFlow.value = null
     currentChannelFlow.value = channel
     refreshCurrentPlaybackQualityPreferenceScope()
     refreshCurrentChannelRecording()

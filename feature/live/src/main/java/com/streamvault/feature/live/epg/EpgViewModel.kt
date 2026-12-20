@@ -86,6 +86,7 @@ import java.time.ZoneId
 import javax.inject.Inject
 import android.app.Application
 import com.streamvault.feature.live.R
+import com.streamvault.player.applyLivePlaybackQualityLimits
 import com.streamvault.player.di.AuxiliaryPlayerEngine
 import com.streamvault.feature.live.api.LivePreviewHandoffPort
 import com.streamvault.feature.live.api.LivePreviewOrigin
@@ -531,6 +532,7 @@ class EpgViewModel @Inject constructor(
                         videoMode = preferencesRepository.playerVideoDecoderMode.first()
                     )
                     engine.setSurfaceMode(preferencesRepository.playerSurfaceMode.first())
+                    engine.applyLivePlaybackQualityLimits(preferencesRepository, channel)
                     engine.setPlaybackBufferMode(preferencesRepository.playerPlaybackBufferMode.first())
                     engine.prepare(preparedStreamInfo)
                     engine.setVolume(1f)

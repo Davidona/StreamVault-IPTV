@@ -264,19 +264,7 @@
     <string name="player_close_playback_desc">Це зупинить відтворення та поверне до попереднього екрана.</string>
     <string name="player_close_playback_confirm">Так</string>
     <string name="player_close_playback_cancel">Ні</string>
-    <string name="player_quality_save_as_limit">Зберегти поточну роздільну здатність як адаптивне обмеження</string>
-    <string name="player_quality_remove_saved_limit">Вилучити збережене обмеження роздільної здатності</string>
-    <string name="player_quality_use_session_limit">Обмежити це відтворення поточною роздільною здатністю</string>
-    <string name="player_quality_clear_session_limit">Зняти тимчасове обмеження якості</string>
 
-    <string name="player_quality_gate_title">Відтворення призупинено через обмеження якості</string>
-    <string name="player_quality_gate_message">Немає доступної якості відео, що відповідає вашим обмеженням. Перевірте запропоновану якість і подробиці перед продовженням.</string>
-    <string name="player_quality_gate_offer">Запропонована якість відео: %1$s</string>
-    <string name="player_quality_gate_height_exceeded">Висота %1$d p перевищує обмеження %2$d p.</string>
-    <string name="player_quality_gate_height_unknown">Висота відео невідома; обмеження — %1$d p.</string>
-    <string name="player_quality_gate_bitrate_exceeded">Бітрейт %1$s Mbps перевищує обмеження %2$s Mbps.</string>
-    <string name="player_quality_gate_bitrate_unknown">Бітрейт відео невідомий; обмеження — %1$s Mbps.</string>
-    <string name="player_quality_gate_continue_once">Продовжити один раз</string>
 
     <string name="player_diagnostics_quality_limits">Обмеження якості</string>
     <string name="player_diagnostics_quality_reasons">Чинники обмеження</string>
@@ -289,11 +277,6 @@
     <string name="player_diagnostics_quality_capability_single">Єдина або фіксована якість</string>
     <string name="player_diagnostics_quality_capability_unknown">Невідомо</string>
     <string name="player_diagnostics_quality_capability_timeshift">Джерело зі зсувом часу</string>
-    <string name="player_quality_save_bitrate_as_limit">Зберегти поточний бітрейт відео як максимум</string>
-    <string name="player_quality_inherit_height_limit">Використовувати успадковане обмеження висоти</string>
-    <string name="player_quality_inherit_bitrate_limit">Використовувати успадковане обмеження бітрейту</string>
-    <string name="player_quality_no_additional_height_limit">Без додаткового обмеження висоти для цього вмісту</string>
-    <string name="player_quality_no_additional_bitrate_limit">Без додаткового обмеження бітрейту для цього вмісту</string>
     <string name="player_quality_mode_auto">Автоматичний (адаптивний) вибір</string>
     <string name="player_quality_mode_fixed">Фіксована доріжка</string>
     <string name="player_diagnostics_quality_cast_unavailable">Якість вибирає приймач Cast; ці обмеження не застосовуються.</string>
@@ -438,4 +421,27 @@
     <string name="player_recording_scheduled_inexact_notice">Запис %1$s заплановано, але Android може розпочати його із запізненням на кілька хвилин. Дозвольте будильники та нагадування для точного часу.</string>
     <string name="player_allow_exact_alarms_action">Дозволити точний час</string>
     <string name="player_single_stream_invalid_headers">Заголовки запиту для цього потоку недійсні.</string>
+    <string name="player_quality_value_height">%1$d p</string>
+    <string name="player_quality_value_bitrate">%1$s Мбіт/с</string>
+    <string name="player_quality_notice_height">Відтворення в %1$d p, вище за ваше обмеження %2$d p. Обмеження задано для: %3$s.</string>
+    <string name="player_quality_notice_bitrate">Відтворення зі швидкістю %1$s Мбіт/с, вище за ваше обмеження %2$s Мбіт/с. Обмеження задано для: %3$s.</string>
+    <string name="player_quality_source_playback">цього відтворення</string>
+    <string name="player_quality_source_channel">цього каналу</string>
+    <string name="player_quality_source_title">цього фільму чи серіалу</string>
+    <string name="player_quality_source_provider">цього провайдера</string>
+    <string name="player_quality_source_settings">усього відтворення (у налаштуваннях)</string>
+    <string name="player_quality_notice_hint">Щоб змінити, відкрийте «Якість відео».</string>
+    <string name="player_quality_remove_limit_action">Зняти це обмеження</string>
+    <string name="player_quality_play_version_action">Відтворити версію %1$d p</string>
+    <string name="player_quality_limit_channel">Обмежити цей канал до %1$s</string>
+    <string name="player_quality_limit_title">Обмежити цей фільм чи серіал до %1$s</string>
+    <string name="player_quality_limit_provider">Обмежити цього провайдера до %1$s</string>
+    <string name="player_quality_limit_playback">Обмежити це відтворення до %1$s</string>
+    <string name="player_quality_remove_channel">Зняти обмеження каналу (%1$s)</string>
+    <string name="player_quality_remove_title">Зняти обмеження фільму чи серіалу (%1$s)</string>
+    <string name="player_quality_remove_provider">Зняти обмеження провайдера (%1$s)</string>
+    <string name="player_quality_remove_playback">Зняти обмеження відтворення (%1$s)</string>
+    <string name="player_quality_no_limit_channel">Без обмежень для цього каналу</string>
+    <string name="player_quality_no_limit_title">Без обмежень для цього фільму чи серіалу</string>
+    <string name="player_quality_no_limit_value">без обмежень</string>
 </resources>

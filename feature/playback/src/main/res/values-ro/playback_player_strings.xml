@@ -263,19 +263,7 @@
     <string name="player_skip_recap">Săriți recapitularea</string>
     <string name="player_skip_outro">Săriți finalul</string>
     <string name="player_track_live_translation">Traducere în timp real</string>
-    <string name="player_quality_save_as_limit">Salvează rezoluția actuală ca limită adaptivă</string>
-    <string name="player_quality_remove_saved_limit">Elimină limita de rezoluție salvată</string>
-    <string name="player_quality_use_session_limit">Limitează această redare la rezoluția actuală</string>
-    <string name="player_quality_clear_session_limit">Elimină limita temporară de calitate</string>
 
-    <string name="player_quality_gate_title">Redarea a fost întreruptă din cauza limitelor de calitate</string>
-    <string name="player_quality_gate_message">Nicio calitate video disponibilă nu se încadrează în limitele tale. Verifică nivelul oferit și detaliile înainte de a continua.</string>
-    <string name="player_quality_gate_offer">Calitate video oferită: %1$s</string>
-    <string name="player_quality_gate_height_exceeded">Înălțimea de %1$d p depășește limita ta de %2$d p.</string>
-    <string name="player_quality_gate_height_unknown">Înălțimea videoclipului este necunoscută; limita ta este %1$d p.</string>
-    <string name="player_quality_gate_bitrate_exceeded">Rata de biți de %1$s Mbps depășește limita ta de %2$s Mbps.</string>
-    <string name="player_quality_gate_bitrate_unknown">Rata de biți a videoclipului este necunoscută; limita ta este %1$s Mbps.</string>
-    <string name="player_quality_gate_continue_once">Continuă o dată</string>
 
     <string name="player_diagnostics_quality_limits">Limite de calitate</string>
     <string name="player_diagnostics_quality_reasons">Factori de limitare</string>
@@ -288,11 +276,6 @@
     <string name="player_diagnostics_quality_capability_single">Calitate unică sau fixă</string>
     <string name="player_diagnostics_quality_capability_unknown">Necunoscută</string>
     <string name="player_diagnostics_quality_capability_timeshift">Sursă cu decalaj temporal</string>
-    <string name="player_quality_save_bitrate_as_limit">Salvează rata de biți video actuală ca limită maximă</string>
-    <string name="player_quality_inherit_height_limit">Folosește limita de înălțime moștenită</string>
-    <string name="player_quality_inherit_bitrate_limit">Folosește limita de rată de biți moștenită</string>
-    <string name="player_quality_no_additional_height_limit">Fără limită suplimentară de înălțime pentru acest conținut</string>
-    <string name="player_quality_no_additional_bitrate_limit">Fără limită suplimentară de rată de biți pentru acest conținut</string>
     <string name="player_quality_mode_auto">Selectare automată (adaptivă)</string>
     <string name="player_quality_mode_fixed">Pistă fixă</string>
     <string name="player_diagnostics_quality_cast_unavailable">Receptorul Cast alege calitatea; aceste limite nu sunt aplicate.</string>
@@ -418,4 +401,27 @@
     <string name="player_recording_scheduled_inexact_notice">%1$s este programat, dar Android îl poate porni cu o întârziere de câteva minute. Permite alarmele și mementourile pentru o oră exactă.</string>
     <string name="player_allow_exact_alarms_action">Permite ora exactă</string>
     <string name="player_single_stream_invalid_headers">Antetele cererii pentru acest flux nu sunt valide.</string>
+    <string name="player_quality_value_height">%1$d p</string>
+    <string name="player_quality_value_bitrate">%1$s Mbps</string>
+    <string name="player_quality_notice_height">Se redă la %1$d p, peste limita ta de %2$d p. Limită setată pentru: %3$s.</string>
+    <string name="player_quality_notice_bitrate">Se redă la %1$s Mbps, peste limita ta de %2$s Mbps. Limită setată pentru: %3$s.</string>
+    <string name="player_quality_source_playback">această redare</string>
+    <string name="player_quality_source_channel">acest canal</string>
+    <string name="player_quality_source_title">acest titlu</string>
+    <string name="player_quality_source_provider">acest furnizor</string>
+    <string name="player_quality_source_settings">toate redările, din Setări</string>
+    <string name="player_quality_notice_hint">Pentru a o schimba, deschide Calitate video.</string>
+    <string name="player_quality_remove_limit_action">Elimină această limită</string>
+    <string name="player_quality_play_version_action">Redă versiunea de %1$d p</string>
+    <string name="player_quality_limit_channel">Limitează acest canal la %1$s</string>
+    <string name="player_quality_limit_title">Limitează acest titlu la %1$s</string>
+    <string name="player_quality_limit_provider">Limitează acest furnizor la %1$s</string>
+    <string name="player_quality_limit_playback">Limitează această redare la %1$s</string>
+    <string name="player_quality_remove_channel">Elimină limita acestui canal (%1$s)</string>
+    <string name="player_quality_remove_title">Elimină limita acestui titlu (%1$s)</string>
+    <string name="player_quality_remove_provider">Elimină limita acestui furnizor (%1$s)</string>
+    <string name="player_quality_remove_playback">Elimină limita acestei redări (%1$s)</string>
+    <string name="player_quality_no_limit_channel">Fără limită pentru acest canal</string>
+    <string name="player_quality_no_limit_title">Fără limită pentru acest titlu</string>
+    <string name="player_quality_no_limit_value">fără limită</string>
 </resources>

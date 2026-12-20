@@ -54,9 +54,9 @@ class PlayerPreviewCoordinatorTest {
     private suspend fun adopt(
         coordinator: PlayerPreviewCoordinator,
         channel: Channel,
-        source: PreviewHandoffSource
+        source: PreviewHandoffSource,
+        previewEngine: PlayerEngine = mock()
     ): Boolean {
-        val previewEngine = mock<PlayerEngine>()
         val streamInfo = StreamInfo(url = "https://example.com/live.m3u8", title = channel.name)
         handoffManager.registerPreviewSession(
             channel = channel,
@@ -84,6 +84,28 @@ class PlayerPreviewCoordinatorTest {
         assertThat(adopt(coordinator, channel, PreviewHandoffSource.GUIDE)).isTrue()
         assertThat(coordinator.consumeAdoptedHandoffSource()).isEqualTo(PreviewHandoffSource.GUIDE)
         assertThat(coordinator.consumeAdoptedHandoffSource()).isNull()
+    }
+
+    @Test
+    fun `adopting a preview keeps the quality limits it already has`() = runTest(testDispatcher) {
+        val engine = mock<PlayerEngine>()
+        val coordinator = coordinator()
+        val channel = channel(id = 16L, providerId = 3L)
+
+        assertThat(adopt(coordinator, channel, PreviewHandoffSource.HOME, engine)).isTrue()
+
+        verify(preparationCoordinator).applyPlaybackPreferences(
+            engine = engine,
+            contentType = ContentType.LIVE,
+            audioVideoOffsetMs = 0,
+            keepScopedQualityLimits = true
+        )
+        verify(engine, org.mockito.kotlin.never())
+            .setScopedPlaybackQualityPreferences(
+                org.mockito.kotlin.anyOrNull(),
+                org.mockito.kotlin.anyOrNull(),
+                org.mockito.kotlin.anyOrNull()
+            )
     }
 
     @Test

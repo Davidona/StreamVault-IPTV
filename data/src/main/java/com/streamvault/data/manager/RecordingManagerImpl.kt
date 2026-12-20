@@ -8,6 +8,13 @@ import android.util.Log
 import androidx.core.net.toUri
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import com.streamvault.data.local.dao.ChannelDao
+import com.streamvault.domain.settings.PlaybackConnectionType
+import com.streamvault.domain.settings.PlaybackQualityLimit
+import com.streamvault.domain.settings.PlaybackQualityPolicyInput
+import com.streamvault.domain.settings.PlaybackQualityPolicyResolver
+import com.streamvault.domain.settings.PlaybackQualityPreferenceScope
+import com.streamvault.domain.settings.getPlaybackQualityPreference
 import com.streamvault.data.local.DatabaseTransactionRunner
 import com.streamvault.data.local.dao.ProviderDao
 import com.streamvault.data.local.dao.ProviderSnapshotDao
@@ -178,7 +185,8 @@ class RecordingManagerImpl @Inject constructor(
     private val providerSnapshotDao: ProviderSnapshotDao? = null,
     private val dataSyncQuotaOwner: DataSyncQuotaOwner? = null,
     private val credentialCrypto: CredentialCrypto = AndroidKeystoreCredentialCrypto(context),
-    private val livePlaybackSessionRegistry: LivePlaybackSessionRegistry = LivePlaybackSessionRegistry()
+    private val livePlaybackSessionRegistry: LivePlaybackSessionRegistry = LivePlaybackSessionRegistry(),
+    private val channelDao: ChannelDao? = null
 ) : RecordingManager {
 
     private val scopeExceptionHandler = CoroutineExceptionHandler { _, error ->
@@ -217,16 +225,33 @@ class RecordingManagerImpl @Inject constructor(
             caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
     }
 
-    private suspend fun resolveMaxVideoHeightForCurrentNetwork(): Int? {
+    /** The limits playback of this channel would use, so a recording gets the same quality. */
+    private suspend fun resolveRecordingQualityLimit(providerId: Long, channelId: Long): PlaybackQualityLimit {
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
         val caps = cm?.activeNetwork?.let { cm.getNetworkCapabilities(it) }
-        return when {
-            caps?.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) == true ->
-                preferencesRepository.playerEthernetMaxVideoHeight.first()
-            caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true ->
-                preferencesRepository.playerWifiMaxVideoHeight.first()
-            else -> null
+        val connection = when {
+            caps?.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) == true -> PlaybackConnectionType.ETHERNET
+            caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true -> PlaybackConnectionType.WIFI
+            else -> PlaybackConnectionType.UNCLASSIFIED
         }
+        val channel = channelDao?.getById(channelId)?.takeIf { it.providerId == providerId }
+        return PlaybackQualityPolicyResolver.resolve(
+            PlaybackQualityPolicyInput(
+                preferences = preferencesRepository.playbackQualityPreferences.first(),
+                connection = connection,
+                providerDefault = providerId.takeIf { it > 0L }?.let { id ->
+                    preferencesRepository
+                        .getPlaybackQualityPreference(PlaybackQualityPreferenceScope.providerDefault(id))
+                        .first()
+                },
+                contentPreference = channel?.let {
+                    preferencesRepository.getPlaybackQualityPreference(
+                        scope = PlaybackQualityPreferenceScope.liveChannel(providerId, it.streamId),
+                        fallback = PlaybackQualityPreferenceScope.liveChannelGroup(providerId, it.logicalGroupId)
+                    ).first()
+                }
+            )
+        ).limit
     }
 
     override fun observeRecordingItems(): Flow<List<RecordingItem>> =
@@ -1090,7 +1115,7 @@ class RecordingManagerImpl @Inject constructor(
             RecordingSourceType.UNKNOWN -> tsPassThroughCaptureEngine
             RecordingSourceType.DASH -> return Result.error("DASH live recording is not supported yet.")
         }
-        val maxVideoHeight = resolveMaxVideoHeightForCurrentNetwork()
+        val qualityLimit = resolveRecordingQualityLimit(run.providerId, run.channelId)
         val progressThrottle = RecordingProgressThrottle()
         val storageMonitor = RecordingStorageMonitor(probe = { availableBytesFor(target) })
         lateinit var activeCapture: ActiveCapture
@@ -1107,7 +1132,7 @@ class RecordingManagerImpl @Inject constructor(
                             // Stop gracefully before the disk fills up; the part written so far is kept.
                             storageMonitor.lowSpaceBytesOrNull()?.let { throw InsufficientRecordingStorageException(it) }
                         },
-                        maxVideoHeight = maxVideoHeight
+                        qualityLimit = qualityLimit
                     )
                 } finally {
                     // Persist the last throttled progress before any terminal transition reads it.

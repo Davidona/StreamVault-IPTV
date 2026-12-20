@@ -262,19 +262,7 @@
     <string name="player_subtitle_delay_action">Penundaan subtitle (%1$+d ms)</string>
     <string name="player_subtitle_search_close">Tutup</string>
     <string name="player_diagnostics_video_decoder_mode">Mode Dekoder Video</string>
-    <string name="player_quality_save_as_limit">Simpan resolusi saat ini sebagai batas adaptif</string>
-    <string name="player_quality_remove_saved_limit">Hapus batas resolusi tersimpan</string>
-    <string name="player_quality_use_session_limit">Batasi pemutaran ini ke resolusi saat ini</string>
-    <string name="player_quality_clear_session_limit">Hapus batas kualitas sementara</string>
 
-    <string name="player_quality_gate_title">Pemutaran dijeda karena batas kualitas</string>
-    <string name="player_quality_gate_message">Tidak ada kualitas video yang tersedia sesuai dengan batas Anda. Periksa kualitas yang ditawarkan dan detailnya sebelum melanjutkan.</string>
-    <string name="player_quality_gate_offer">Kualitas video yang ditawarkan: %1$s</string>
-    <string name="player_quality_gate_height_exceeded">Tinggi %1$d p melebihi batas %2$d p Anda.</string>
-    <string name="player_quality_gate_height_unknown">Tinggi video tidak diketahui; batas Anda %1$d p.</string>
-    <string name="player_quality_gate_bitrate_exceeded">Bitrate %1$s Mbps melebihi batas %2$s Mbps Anda.</string>
-    <string name="player_quality_gate_bitrate_unknown">Bitrate video tidak diketahui; batas Anda %1$s Mbps.</string>
-    <string name="player_quality_gate_continue_once">Lanjutkan sekali</string>
 
     <string name="player_diagnostics_quality_limits">Batas kualitas</string>
     <string name="player_diagnostics_quality_reasons">Faktor pembatas</string>
@@ -287,11 +275,6 @@
     <string name="player_diagnostics_quality_capability_single">Kualitas tunggal atau tetap</string>
     <string name="player_diagnostics_quality_capability_unknown">Tidak diketahui</string>
     <string name="player_diagnostics_quality_capability_timeshift">Sumber timeshift</string>
-    <string name="player_quality_save_bitrate_as_limit">Simpan bitrate video saat ini sebagai batas maksimum</string>
-    <string name="player_quality_inherit_height_limit">Gunakan batas tinggi yang diwariskan</string>
-    <string name="player_quality_inherit_bitrate_limit">Gunakan batas bitrate yang diwariskan</string>
-    <string name="player_quality_no_additional_height_limit">Tanpa batas tinggi tambahan untuk konten ini</string>
-    <string name="player_quality_no_additional_bitrate_limit">Tanpa batas bitrate tambahan untuk konten ini</string>
     <string name="player_quality_mode_auto">Otomatis (adaptif)</string>
     <string name="player_quality_mode_fixed">Track tetap</string>
     <string name="player_diagnostics_quality_cast_unavailable">Penerima Cast memilih kualitas; batas ini tidak diterapkan.</string>
@@ -417,4 +400,27 @@
     <string name="player_recording_scheduled_inexact_notice">%1$s telah dijadwalkan, tetapi Android mungkin memulainya terlambat beberapa menit. Izinkan alarm dan pengingat agar waktunya tepat.</string>
     <string name="player_allow_exact_alarms_action">Izinkan waktu tepat</string>
     <string name="player_single_stream_invalid_headers">Header permintaan untuk stream ini tidak valid.</string>
+    <string name="player_quality_value_height">%1$d p</string>
+    <string name="player_quality_value_bitrate">%1$s Mbps</string>
+    <string name="player_quality_notice_height">Diputar pada %1$d p, di atas batas %2$d p Anda. Batas ditetapkan untuk: %3$s.</string>
+    <string name="player_quality_notice_bitrate">Diputar pada %1$s Mbps, di atas batas %2$s Mbps Anda. Batas ditetapkan untuk: %3$s.</string>
+    <string name="player_quality_source_playback">pemutaran ini</string>
+    <string name="player_quality_source_channel">saluran ini</string>
+    <string name="player_quality_source_title">judul ini</string>
+    <string name="player_quality_source_provider">penyedia ini</string>
+    <string name="player_quality_source_settings">semua pemutaran, di Pengaturan</string>
+    <string name="player_quality_notice_hint">Untuk mengubahnya, buka Kualitas Video.</string>
+    <string name="player_quality_remove_limit_action">Hapus batas ini</string>
+    <string name="player_quality_play_version_action">Putar versi %1$d p</string>
+    <string name="player_quality_limit_channel">Batasi saluran ini ke %1$s</string>
+    <string name="player_quality_limit_title">Batasi judul ini ke %1$s</string>
+    <string name="player_quality_limit_provider">Batasi penyedia ini ke %1$s</string>
+    <string name="player_quality_limit_playback">Batasi pemutaran ini ke %1$s</string>
+    <string name="player_quality_remove_channel">Hapus batas saluran ini (%1$s)</string>
+    <string name="player_quality_remove_title">Hapus batas judul ini (%1$s)</string>
+    <string name="player_quality_remove_provider">Hapus batas penyedia ini (%1$s)</string>
+    <string name="player_quality_remove_playback">Hapus batas pemutaran ini (%1$s)</string>
+    <string name="player_quality_no_limit_channel">Tanpa batas untuk saluran ini</string>
+    <string name="player_quality_no_limit_title">Tanpa batas untuk judul ini</string>
+    <string name="player_quality_no_limit_value">tanpa batas</string>
 </resources>

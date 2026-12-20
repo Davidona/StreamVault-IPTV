@@ -3,6 +3,7 @@ package com.streamvault.data.manager.recording
 import android.content.ContentResolver
 import android.util.Log
 import com.streamvault.data.remote.http.useCancellableResponse
+import com.streamvault.domain.settings.PlaybackQualityLimit
 import com.streamvault.domain.model.LivePlaybackIdentity
 import com.streamvault.domain.util.LivePlaybackByteTap
 import com.streamvault.domain.util.LivePlaybackSessionRegistry
@@ -177,7 +178,7 @@ interface RecordingCaptureEngine {
         contentResolver: ContentResolver,
         scheduledEndMs: Long,
         onProgress: suspend (CaptureProgress) -> Unit,
-        maxVideoHeight: Int? = null
+        qualityLimit: PlaybackQualityLimit = PlaybackQualityLimit.NONE
     )
 }
 
@@ -206,7 +207,7 @@ class TsPassThroughCaptureEngine @Inject constructor(
         contentResolver: ContentResolver,
         scheduledEndMs: Long,
         onProgress: suspend (CaptureProgress) -> Unit,
-        maxVideoHeight: Int?
+        qualityLimit: PlaybackQualityLimit
     ) {
         val startMs = System.currentTimeMillis()
         var bytesWritten = 0L
@@ -394,7 +395,7 @@ class HlsLiveCaptureEngine @Inject constructor(
         contentResolver: ContentResolver,
         scheduledEndMs: Long,
         onProgress: suspend (CaptureProgress) -> Unit,
-        maxVideoHeight: Int?
+        qualityLimit: PlaybackQualityLimit
     ) {
         val startMs = monotonicNowMs()
         var bytesWritten = 0L
@@ -527,7 +528,7 @@ class HlsLiveCaptureEngine @Inject constructor(
                         }
                     }
                     val playlistBaseUrl = sharedPlaylist?.url ?: fetchedFinalUrl ?: currentPlaylistUrl
-                    val playlist = parsePlaylist(playlistBaseUrl, playlistText, maxVideoHeight, byteRangeState)
+                    val playlist = parsePlaylist(playlistBaseUrl, playlistText, qualityLimit, byteRangeState)
                     when (playlist) {
                         is ParsedHlsPlaylist.Master -> {
                             activeVariantUrls = playlist.variantUrls
@@ -874,12 +875,11 @@ class HlsLiveCaptureEngine @Inject constructor(
     private fun parsePlaylist(
         baseUrl: String,
         rawText: String,
-        maxVideoHeight: Int? = null,
+        qualityLimit: PlaybackQualityLimit,
         byteRangeState: HlsByteRangeState
     ): ParsedHlsPlaylist {
         val lines = rawText.lineSequence().map(String::trim).filter { it.isNotEmpty() }.toList()
         if (lines.any { it.startsWith("#EXT-X-STREAM-INF", ignoreCase = true) }) {
-            data class HlsVariant(val bandwidth: Int, val height: Int?, val url: String)
             val variants = mutableListOf<HlsVariant>()
             lines.forEachIndexed { index, line ->
                 if (line.startsWith("#EXT-X-STREAM-INF", ignoreCase = true)) {
@@ -893,12 +893,7 @@ class HlsLiveCaptureEngine @Inject constructor(
                     variants += HlsVariant(bandwidth, height, resolveRelativeUrl(baseUrl, next))
                 }
             }
-            val eligible = if (maxVideoHeight != null) {
-                variants.filter { it.height == null || it.height <= maxVideoHeight }.ifEmpty { variants }
-            } else {
-                variants
-            }
-            val bestVariantUrl = eligible.maxByOrNull { it.bandwidth }?.url
+            val bestVariantUrl = selectRecordingVariant(variants, qualityLimit)?.url
                 ?: throw IOException("No playable HLS variants were available.")
             return ParsedHlsPlaylist.Master(
                 bestVariantUrl = bestVariantUrl,
@@ -1185,3 +1180,16 @@ class UnsupportedRecordingException(
     message: String,
     val category: RecordingFailureCategory
 ) : IOException(message)
+
+internal data class HlsVariant(val bandwidth: Int, val height: Int?, val url: String)
+
+/** The best variant within the limit, or the lowest one when every variant is above it. */
+internal fun selectRecordingVariant(variants: List<HlsVariant>, limit: PlaybackQualityLimit): HlsVariant? {
+    val maxHeight = limit.maxVideoHeight
+    val maxBitrate = limit.maxVideoBitrateBps
+    return variants
+        .filter { maxHeight == null || (it.height ?: 0) <= maxHeight }
+        .filter { maxBitrate == null || it.bandwidth <= maxBitrate }
+        .maxByOrNull { it.bandwidth }
+        ?: variants.minWithOrNull(compareBy<HlsVariant> { it.height ?: Int.MAX_VALUE }.thenBy { it.bandwidth })
+}

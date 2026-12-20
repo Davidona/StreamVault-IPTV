@@ -200,7 +200,6 @@ fun PlayerScreen(
         ?: false
     val playerEngine by viewModel.activePlayerEngine.collectAsStateWithLifecycle()
     val playbackState by playerEngine.playbackState.collectAsStateWithLifecycle()
-    val playbackQualityGate by playerEngine.playbackQualityGate.collectAsStateWithLifecycle()
     val isPlaying by playerEngine.isPlaying.collectAsStateWithLifecycle()
     val renderSurfaceType by playerEngine.renderSurfaceType.collectAsStateWithLifecycle()
     val showControls by viewModel.showControls.collectAsStateWithLifecycle()
@@ -356,12 +355,11 @@ fun PlayerScreen(
         onDispose { playbackPlatformHost?.setPictureInPictureActionHandler(null) }
     }
 
-    LaunchedEffect(playbackPlatformHost, streamUrl, playbackState, playbackQualityGate, isPlaying, videoFormat.width, videoFormat.height, videoFormat.pixelWidthHeightRatio, pictureInPictureControls) {
+    LaunchedEffect(playbackPlatformHost, streamUrl, playbackState, isPlaying, videoFormat.width, videoFormat.height, videoFormat.pixelWidthHeightRatio, pictureInPictureControls) {
         playbackPlatformHost?.updatePictureInPictureState(
             PlaybackPictureInPictureState(
                 enabled = streamUrl.isNotBlank()
                     && playbackState != PlaybackState.ERROR
-                    && playbackQualityGate == null
                     && (isPlaying || playbackState == PlaybackState.READY || playbackState == PlaybackState.BUFFERING),
                 isPlaying = isPlaying,
                 videoWidth = videoFormat.width,
@@ -638,7 +636,6 @@ fun PlayerScreen(
                     hasPendingNumericChannelInput = viewModel.hasPendingNumericChannelInput(),
                     hasAutoPlayCountdown = autoPlayCountdown != null,
                     hasPlayerNotice = playerNotice != null,
-                    hasPlaybackQualityGate = playbackQualityGate != null,
                     showProgramHistory = modalState.showProgramHistory,
                     showSplitDialog = modalState.showSplitDialog,
                     showEpisodePicker = modalState.showEpisodePicker,
@@ -690,7 +687,6 @@ fun PlayerScreen(
                 PlayerBackAction.CLOSE_LIVE_OVERLAYS -> viewModel.closeOverlays()
                 PlayerBackAction.TOGGLE_CONTROLS -> viewModel.toggleControls()
                 PlayerBackAction.CANCEL_CLOSE_PLAYBACK -> dismissClosePlaybackConfirmation()
-                PlayerBackAction.QUALITY_GATE_ACTIVE -> Unit
                 PlayerBackAction.NAVIGATE_BACK -> {
                     if (playerPreferences.confirmClosePlayback) {
                         openClosePlaybackConfirmation()
@@ -1458,21 +1454,6 @@ fun PlayerScreen(
                 onAddToPlaylist = openSaveDialog,
                 onTransientPanelVisibilityChanged = { channelInfoSubPanelOpen = it },
                 channelInfoPanelCloseRequests = channelInfoPanelCloseRequests
-            )
-        }
-        playbackQualityGate?.let { gate ->
-            PlayerQualityGateOverlay(
-                state = gate,
-                hasAlternateSource = viewModel.hasAlternateStream(),
-                onContinueOnce = playerEngine::continuePlaybackQualityOnce,
-                onTryAlternateSource = {
-                    viewModel.runPlayerNoticeAction(PlayerNoticeAction.ALTERNATE_STREAM)
-                },
-                onStop = {
-                    playerEngine.stop()
-                    onBack()
-                },
-                modifier = Modifier.fillMaxSize()
             )
         }
     }

@@ -1,6 +1,8 @@
 package com.streamvault.feature.playback.player.overlay
 
 import android.view.KeyEvent
+import com.streamvault.core.ui.design.BrowseFocusSpec
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -46,6 +48,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalResources
+import com.streamvault.feature.playback.player.text
+import com.streamvault.feature.playback.player.PlayerQualityVersion
+import com.streamvault.feature.playback.player.PlayerQualityLimitItem
+import com.streamvault.feature.playback.player.PlayerQualityLimitAction
+import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.components.dialogs.AppDialog as Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.tv.material3.Border
@@ -122,6 +130,14 @@ fun PlayerNoticeBanner(
     }
     if (notice == null) return
     val spacing = LocalAppSpacing.current
+    // A remote cannot reach these: Up and Down change the channel. The quality notice names the menu to open instead.
+    val actions = if (rememberIsTelevisionDevice()) {
+        notice.actions.filterNot {
+            it == PlayerNoticeAction.REMOVE_QUALITY_LIMIT || it == PlayerNoticeAction.PLAY_QUALITY_VERSION
+        }
+    } else {
+        notice.actions
+    }
 
     Box(
         modifier = modifier,
@@ -143,13 +159,13 @@ fun PlayerNoticeBanner(
                 maxLines = 4,
                 overflow = TextOverflow.Ellipsis
             )
-            if (notice.actions.isNotEmpty()) {
+            if (actions.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(spacing.sm))
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(spacing.sm),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    notice.actions.forEach { action ->
+                    actions.forEach { action ->
                         TvButton(
                             onClick = { onAction(action) },
                             shape = ButtonDefaults.shape(BrowseShapes.Control),
@@ -158,7 +174,7 @@ fun PlayerNoticeBanner(
                             scale = ButtonDefaults.scale(focusedScale = 1.035f)
                         ) {
                             Text(
-                                text = playerNoticeActionLabel(action),
+                                text = playerNoticeActionLabel(action, notice.qualityVersion),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -314,35 +330,8 @@ fun PlayerTrackSelectionDialog(
     onSearchOnlineSubtitles: () -> Unit = {},
     onOpenSubtitleOffset: () -> Unit = {},
     onLoadLocalSubtitle: () -> Unit = {},
-    canSavePlaybackQuality: Boolean = false,
-    canSaveProviderPlaybackQuality: Boolean = false,
-    canSavePlaybackBitrate: Boolean = false,
-    canSaveProviderPlaybackBitrate: Boolean = false,
-    hasSavedPlaybackQuality: Boolean = false,
-    hasSavedProviderPlaybackQuality: Boolean = false,
-    canEditPlaybackQuality: Boolean = false,
-    hasSavedPlaybackHeight: Boolean = false,
-    hasSavedPlaybackBitrate: Boolean = false,
-    hasSavedProviderHeight: Boolean = false,
-    hasSavedProviderBitrate: Boolean = false,
-    playbackHeightHasNoAdditionalLimit: Boolean = false,
-    playbackBitrateHasNoAdditionalLimit: Boolean = false,
-    canSetTemporaryPlaybackQuality: Boolean = false,
-    hasTemporaryPlaybackQuality: Boolean = false,
-    onSavePlaybackQuality: () -> Unit = {},
-    onSavePlaybackBitrate: () -> Unit = {},
-    onRemovePlaybackQuality: () -> Unit = {},
-    onSaveProviderPlaybackQuality: () -> Unit = {},
-    onSaveProviderPlaybackBitrate: () -> Unit = {},
-    onRemoveProviderPlaybackQuality: () -> Unit = {},
-    onInheritPlaybackHeight: () -> Unit = {},
-    onInheritPlaybackBitrate: () -> Unit = {},
-    onNoAdditionalPlaybackHeight: () -> Unit = {},
-    onNoAdditionalPlaybackBitrate: () -> Unit = {},
-    onInheritProviderHeight: () -> Unit = {},
-    onInheritProviderBitrate: () -> Unit = {},
-    onSetTemporaryPlaybackQuality: () -> Unit = {},
-    onClearTemporaryPlaybackQuality: () -> Unit = {},
+    qualityLimitItems: List<PlayerQualityLimitItem> = emptyList(),
+    onQualityLimitAction: (PlayerQualityLimitAction) -> Unit = {},
 ) {
     if (trackType == null) return
 
@@ -421,7 +410,7 @@ fun PlayerTrackSelectionDialog(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleLarge,
-                    color = Color.White,
+                    color = AppColors.TextPrimary,
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
                 if (videoSelectionRejected) {
@@ -452,7 +441,7 @@ fun PlayerTrackSelectionDialog(
                         item {
                             Text(
                                 text = stringResource(R.string.player_diagnostics_quality_cast_unavailable),
-                                color = Color.White.copy(alpha = 0.8f),
+                                color = AppColors.TextSecondary,
                                 style = MaterialTheme.typography.bodyMedium
                             )
                         }
@@ -534,7 +523,7 @@ fun PlayerTrackSelectionDialog(
                             Text(
                                 text = stringResource(R.string.player_stremio_subtitles_heading),
                                 style = MaterialTheme.typography.titleSmall,
-                                color = Color.White,
+                                color = AppColors.TextPrimary,
                                 modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)
                             )
                         }
@@ -543,7 +532,7 @@ fun PlayerTrackSelectionDialog(
                                 Text(
                                     text = stringResource(R.string.player_stremio_subtitles_loading),
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = Color.White.copy(alpha = 0.72f),
+                                    color = AppColors.TextSecondary,
                                     modifier = Modifier.padding(vertical = 8.dp)
                                 )
                             }
@@ -565,7 +554,7 @@ fun PlayerTrackSelectionDialog(
                                 Text(
                                     text = stringResource(R.string.player_stremio_subtitles_empty),
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = Color.White.copy(alpha = 0.72f),
+                                    color = AppColors.TextSecondary,
                                     modifier = Modifier.padding(vertical = 8.dp)
                                 )
                             }
@@ -582,184 +571,13 @@ fun PlayerTrackSelectionDialog(
                         }
                     }
 
-                    if (trackType == TrackType.VIDEO && canSavePlaybackQuality) {
-                        item {
+                    if (trackType == TrackType.VIDEO) {
+                        items(qualityLimitItems, key = { "limit:${it.action}" }) { item ->
                             TrackSelectionItem(
-                                name = stringResource(R.string.player_quality_save_as_limit),
+                                name = item.text(LocalResources.current),
                                 isSelected = false,
                                 onClick = {
-                                    onSavePlaybackQuality()
-                                    onDismiss()
-                                }
-                            )
-                        }
-                    }
-
-                    if (trackType == TrackType.VIDEO && canSaveProviderPlaybackQuality) {
-                        item {
-                            TrackSelectionItem(
-                                name = stringResource(R.string.player_diagnostics_provider) + ": " +
-                                    stringResource(R.string.player_quality_save_as_limit),
-                                isSelected = false,
-                                onClick = {
-                                    onSaveProviderPlaybackQuality()
-                                    onDismiss()
-                                }
-                            )
-                        }
-                    }
-
-                    if (trackType == TrackType.VIDEO && canSavePlaybackBitrate) {
-                        item {
-                            TrackSelectionItem(
-                                name = stringResource(R.string.player_quality_save_bitrate_as_limit),
-                                isSelected = false,
-                                onClick = {
-                                    onSavePlaybackBitrate()
-                                    onDismiss()
-                                }
-                            )
-                        }
-                    }
-
-                    if (trackType == TrackType.VIDEO && canSaveProviderPlaybackBitrate) {
-                        item {
-                            TrackSelectionItem(
-                                name = stringResource(R.string.player_diagnostics_provider) + ": " +
-                                    stringResource(R.string.player_quality_save_bitrate_as_limit),
-                                isSelected = false,
-                                onClick = {
-                                    onSaveProviderPlaybackBitrate()
-                                    onDismiss()
-                                }
-                            )
-                        }
-                    }
-
-                    if (trackType == TrackType.VIDEO && canEditPlaybackQuality && hasSavedPlaybackHeight) {
-                        item {
-                            TrackSelectionItem(
-                                name = stringResource(R.string.player_quality_inherit_height_limit),
-                                isSelected = false,
-                                onClick = {
-                                    onInheritPlaybackHeight()
-                                    onDismiss()
-                                }
-                            )
-                        }
-                    }
-
-                    if (trackType == TrackType.VIDEO && canEditPlaybackQuality && hasSavedPlaybackBitrate) {
-                        item {
-                            TrackSelectionItem(
-                                name = stringResource(R.string.player_quality_inherit_bitrate_limit),
-                                isSelected = false,
-                                onClick = {
-                                    onInheritPlaybackBitrate()
-                                    onDismiss()
-                                }
-                            )
-                        }
-                    }
-
-                    if (trackType == TrackType.VIDEO && canEditPlaybackQuality) {
-                        item {
-                            TrackSelectionItem(
-                                name = stringResource(R.string.player_quality_no_additional_height_limit),
-                                isSelected = playbackHeightHasNoAdditionalLimit,
-                                onClick = {
-                                    onNoAdditionalPlaybackHeight()
-                                    onDismiss()
-                                }
-                            )
-                        }
-                        item {
-                            TrackSelectionItem(
-                                name = stringResource(R.string.player_quality_no_additional_bitrate_limit),
-                                isSelected = playbackBitrateHasNoAdditionalLimit,
-                                onClick = {
-                                    onNoAdditionalPlaybackBitrate()
-                                    onDismiss()
-                                }
-                            )
-                        }
-                    }
-
-                    if (trackType == TrackType.VIDEO && hasSavedProviderHeight) {
-                        item {
-                            TrackSelectionItem(
-                                name = stringResource(R.string.player_diagnostics_provider) + ": " +
-                                    stringResource(R.string.player_quality_inherit_height_limit),
-                                isSelected = false,
-                                onClick = {
-                                    onInheritProviderHeight()
-                                    onDismiss()
-                                }
-                            )
-                        }
-                    }
-
-                    if (trackType == TrackType.VIDEO && hasSavedProviderBitrate) {
-                        item {
-                            TrackSelectionItem(
-                                name = stringResource(R.string.player_diagnostics_provider) + ": " +
-                                    stringResource(R.string.player_quality_inherit_bitrate_limit),
-                                isSelected = false,
-                                onClick = {
-                                    onInheritProviderBitrate()
-                                    onDismiss()
-                                }
-                            )
-                        }
-                    }
-
-                    if (trackType == TrackType.VIDEO && canSetTemporaryPlaybackQuality) {
-                        item {
-                            TrackSelectionItem(
-                                name = stringResource(R.string.player_quality_use_session_limit),
-                                isSelected = false,
-                                onClick = {
-                                    onSetTemporaryPlaybackQuality()
-                                    onDismiss()
-                                }
-                            )
-                        }
-                    }
-
-                    if (trackType == TrackType.VIDEO && hasSavedPlaybackQuality) {
-                        item {
-                            TrackSelectionItem(
-                                name = stringResource(R.string.player_quality_remove_saved_limit),
-                                isSelected = false,
-                                onClick = {
-                                    onRemovePlaybackQuality()
-                                    onDismiss()
-                                }
-                            )
-                        }
-                    }
-
-                    if (trackType == TrackType.VIDEO && hasSavedProviderPlaybackQuality) {
-                        item {
-                            TrackSelectionItem(
-                                name = stringResource(R.string.player_diagnostics_provider) + ": " +
-                                    stringResource(R.string.player_quality_remove_saved_limit),
-                                isSelected = false,
-                                onClick = {
-                                    onRemoveProviderPlaybackQuality()
-                                    onDismiss()
-                                }
-                            )
-                        }
-                    }
-
-                    if (trackType == TrackType.VIDEO && hasTemporaryPlaybackQuality) {
-                        item {
-                            TrackSelectionItem(
-                                name = stringResource(R.string.player_quality_clear_session_limit),
-                                isSelected = false,
-                                onClick = {
-                                    onClearTemporaryPlaybackQuality()
+                                    onQualityLimitAction(item.action)
                                     onDismiss()
                                 }
                             )
@@ -1480,6 +1298,11 @@ private fun TrackSelectionItem(
             containerColor = if (isSelected) Primary.copy(alpha = 0.2f) else Color.Transparent,
             focusedContainerColor = SurfaceHighlight
         ),
+        // Drawn on the row and without scaling, so the dialog edge and the list never cut the ring.
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
+        border = ClickableSurfaceDefaults.border(
+            focusedBorder = Border(BorderStroke(BrowseFocusSpec.SelectableRingWidth, AppColors.Focus), shape = RoundedCornerShape(8.dp))
+        ),
         modifier = modifier.fillMaxWidth()
     ) {
         Row(
@@ -1489,17 +1312,13 @@ private fun TrackSelectionItem(
             Text(
                 text = name,
                 style = MaterialTheme.typography.bodyLarge,
-                color = when {
-                    !enabled -> Color.White.copy(alpha = 0.38f)
-                    isSelected -> Primary
-                    else -> Color.White
-                },
+                color = if (enabled) AppColors.TextPrimary else AppColors.TextTertiary,
                 modifier = Modifier.weight(1f)
             )
             if (isSelected) {
                 Text(
                     text = stringResource(R.string.player_selected),
-                    color = Primary,
+                    color = AppColors.TextPrimary,
                     style = MaterialTheme.typography.labelSmall
                 )
             }
@@ -1749,13 +1568,16 @@ fun PlayerClosePlaybackConfirmation(
 }
 
 @Composable
-internal fun playerNoticeActionLabel(action: PlayerNoticeAction): String =
+internal fun playerNoticeActionLabel(action: PlayerNoticeAction, version: PlayerQualityVersion? = null): String =
     when (action) {
         PlayerNoticeAction.RETRY -> stringResource(R.string.player_retry)
         PlayerNoticeAction.LAST_CHANNEL -> stringResource(R.string.player_last_channel_action)
         PlayerNoticeAction.ALTERNATE_STREAM -> stringResource(R.string.player_try_alternate_stream)
         PlayerNoticeAction.OPEN_GUIDE -> stringResource(R.string.player_open_guide_action)
         PlayerNoticeAction.ALLOW_EXACT_ALARMS -> stringResource(R.string.player_allow_exact_alarms_action)
+        PlayerNoticeAction.REMOVE_QUALITY_LIMIT -> stringResource(R.string.player_quality_remove_limit_action)
+        PlayerNoticeAction.PLAY_QUALITY_VERSION ->
+            stringResource(R.string.player_quality_play_version_action, version?.height ?: 0)
     }
 
 @Composable

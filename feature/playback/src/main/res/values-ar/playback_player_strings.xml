@@ -266,19 +266,7 @@
     <string name="player_diagnostics_bandwidth_estimate">عرض النطاق للشبكة</string>
     <string name="player_diagnostics_audio_decoder_mode">وضع فك ترميز الصوت</string>
     <string name="player_diagnostics_video_decoder_mode">وضع فك ترميز الفيديو</string>
-    <string name="player_quality_save_as_limit">حفظ الدقة الحالية كحد تكيفي</string>
-    <string name="player_quality_remove_saved_limit">إزالة حد الدقة المحفوظ</string>
-    <string name="player_quality_use_session_limit">تقييد هذا التشغيل بالدقة الحالية</string>
-    <string name="player_quality_clear_session_limit">إزالة حد الجودة المؤقت</string>
 
-    <string name="player_quality_gate_title">تم إيقاف التشغيل بسبب حدود الجودة</string>
-    <string name="player_quality_gate_message">لا توجد جودة فيديو متاحة ضمن الحدود المحددة. راجع الجودة المعروضة والتفاصيل قبل المتابعة.</string>
-    <string name="player_quality_gate_offer">جودة الفيديو المقترحة: %1$s</string>
-    <string name="player_quality_gate_height_exceeded">يتجاوز الارتفاع %1$d بكسل حدك البالغ %2$d بكسل.</string>
-    <string name="player_quality_gate_height_unknown">ارتفاع الفيديو غير معروف؛ الحد هو %1$d بكسل.</string>
-    <string name="player_quality_gate_bitrate_exceeded">يتجاوز معدل البت %1$s ميغابت/ث الحد البالغ %2$s ميغابت/ث.</string>
-    <string name="player_quality_gate_bitrate_unknown">معدل بت الفيديو غير معروف؛ الحد هو %1$s ميغابت/ث.</string>
-    <string name="player_quality_gate_continue_once">المتابعة مرة واحدة</string>
 
     <string name="player_diagnostics_quality_limits">حدود الجودة</string>
     <string name="player_diagnostics_quality_reasons">عوامل التقييد</string>
@@ -291,11 +279,6 @@
     <string name="player_diagnostics_quality_capability_single">جودة واحدة أو ثابتة</string>
     <string name="player_diagnostics_quality_capability_unknown">غير معروف</string>
     <string name="player_diagnostics_quality_capability_timeshift">مصدر إرجاع زمني</string>
-    <string name="player_quality_save_bitrate_as_limit">حفظ معدل بت الفيديو الحالي كحد أقصى</string>
-    <string name="player_quality_inherit_height_limit">استخدام حد الارتفاع الموروث</string>
-    <string name="player_quality_inherit_bitrate_limit">استخدام حد معدل البت الموروث</string>
-    <string name="player_quality_no_additional_height_limit">لا يوجد حد إضافي للارتفاع لهذا المحتوى</string>
-    <string name="player_quality_no_additional_bitrate_limit">لا يوجد حد إضافي لمعدل البت لهذا المحتوى</string>
     <string name="player_quality_mode_auto">تلقائي (متكيف)</string>
     <string name="player_quality_mode_fixed">مسار ثابت</string>
     <string name="player_diagnostics_quality_cast_unavailable">يختار جهاز Cast الجودة بنفسه ولا يفرض هذه الحدود.</string>
@@ -440,4 +423,27 @@
     <string name="player_recording_scheduled_inexact_notice">تمت جدولة %1$s، لكن قد يبدأ Android التسجيل متأخرًا بضع دقائق. اسمح بالمنبهات والتذكيرات للحصول على توقيت دقيق.</string>
     <string name="player_allow_exact_alarms_action">السماح بالتوقيت الدقيق</string>
     <string name="player_single_stream_invalid_headers">ترويسات الطلب الخاصة بهذا البث غير صالحة.</string>
+    <string name="player_quality_value_height">\u2066%1$d p\u2069</string>
+    <string name="player_quality_value_bitrate">%1$s ميغابت/ث</string>
+    <string name="player_quality_notice_height">التشغيل بدقة \u2066%1$d p\u2069، أعلى من حدّك البالغ \u2066%2$d p\u2069. الحد مضبوط لـ: %3$s.</string>
+    <string name="player_quality_notice_bitrate">التشغيل بمعدل %1$s ميغابت/ث، أعلى من حدّك البالغ %2$s ميغابت/ث. الحد مضبوط لـ: %3$s.</string>
+    <string name="player_quality_source_playback">هذا التشغيل</string>
+    <string name="player_quality_source_channel">هذه القناة</string>
+    <string name="player_quality_source_title">هذا العنوان</string>
+    <string name="player_quality_source_provider">هذا المزوّد</string>
+    <string name="player_quality_source_settings">كل التشغيل، من الإعدادات</string>
+    <string name="player_quality_notice_hint">لتغييره، افتح جودة الفيديو.</string>
+    <string name="player_quality_remove_limit_action">إزالة هذا الحد</string>
+    <string name="player_quality_play_version_action">تشغيل نسخة \u2066%1$d p\u2069</string>
+    <string name="player_quality_limit_channel">حدّد هذه القناة بـ %1$s</string>
+    <string name="player_quality_limit_title">حدّد هذا العنوان بـ %1$s</string>
+    <string name="player_quality_limit_provider">حدّد هذا المزوّد بـ %1$s</string>
+    <string name="player_quality_limit_playback">حدّد هذا التشغيل بـ %1$s</string>
+    <string name="player_quality_remove_channel">إزالة حد هذه القناة (%1$s)</string>
+    <string name="player_quality_remove_title">إزالة حد هذا العنوان (%1$s)</string>
+    <string name="player_quality_remove_provider">إزالة حد هذا المزوّد (%1$s)</string>
+    <string name="player_quality_remove_playback">إزالة حد هذا التشغيل (%1$s)</string>
+    <string name="player_quality_no_limit_channel">لا حد لهذه القناة</string>
+    <string name="player_quality_no_limit_title">لا حد لهذا العنوان</string>
+    <string name="player_quality_no_limit_value">بلا حد</string>
 </resources>

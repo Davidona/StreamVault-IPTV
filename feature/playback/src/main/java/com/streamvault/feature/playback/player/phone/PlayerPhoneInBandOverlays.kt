@@ -161,7 +161,7 @@ private fun ActionButton(label: String, primary: Boolean, onClick: () -> Unit) {
 }
 
 /**
- * Notice banner on a phone: an opaque card at the top of the band with the message (two lines) and its actions in a
+ * Notice banner on a phone: an opaque card at the top of the band with the message (four lines) and its actions in a
  * row that scrolls sideways, plus a 48dp close button. The coordinator places it below the top controls row.
  */
 @Composable
@@ -198,7 +198,7 @@ internal fun PlayerNoticeBannerPhone(
                     text = notice.message,
                     style = MaterialTheme.typography.bodyMedium,
                     color = AppColors.TextPrimary,
-                    maxLines = 2,
+                    maxLines = 4,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (notice.actions.isNotEmpty()) {
@@ -210,7 +210,7 @@ internal fun PlayerNoticeBannerPhone(
                     ) {
                         items(items = notice.actions, key = { it.name }) { action ->
                             ActionButton(
-                                label = playerNoticeActionLabel(action),
+                                label = playerNoticeActionLabel(action, notice.qualityVersion),
                                 primary = false,
                                 onClick = { onAction(action) },
                             )

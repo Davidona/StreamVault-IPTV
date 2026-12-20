@@ -263,19 +263,7 @@
     <string name="player_skip_opening">דלג על הפתיחה</string>
     <string name="player_skip_recap">דלג על התקציר</string>
     <string name="player_skip_outro">דלג על הסיום</string>
-    <string name="player_quality_save_as_limit">שמירת הרזולוציה הנוכחית כמגבלה אדפטיבית</string>
-    <string name="player_quality_remove_saved_limit">הסרת מגבלת הרזולוציה השמורה</string>
-    <string name="player_quality_use_session_limit">הגבלת ההפעלה הזו לרזולוציה הנוכחית</string>
-    <string name="player_quality_clear_session_limit">הסרת מגבלת האיכות הזמנית</string>
 
-    <string name="player_quality_gate_title">ההפעלה הושהתה בגלל מגבלות האיכות</string>
-    <string name="player_quality_gate_message">אין איכות וידאו זמינה שמתאימה למגבלות שלך. בדוק את האיכות המוצעת ואת הפרטים לפני שממשיכים.</string>
-    <string name="player_quality_gate_offer">איכות הווידאו המוצעת: %1$s</string>
-    <string name="player_quality_gate_height_exceeded">הגובה %1$d p חורג מהמגבלה שלך, %2$d p.</string>
-    <string name="player_quality_gate_height_unknown">גובה הווידאו לא ידוע; המגבלה שלך היא %1$d p.</string>
-    <string name="player_quality_gate_bitrate_exceeded">קצב הנתונים %1$s Mbps חורג מהמגבלה שלך, %2$s Mbps.</string>
-    <string name="player_quality_gate_bitrate_unknown">קצב הנתונים של הווידאו לא ידוע; המגבלה שלך היא %1$s Mbps.</string>
-    <string name="player_quality_gate_continue_once">המשך פעם אחת</string>
 
     <string name="player_diagnostics_quality_limits">מגבלות איכות</string>
     <string name="player_diagnostics_quality_reasons">גורמים מגבילים</string>
@@ -288,11 +276,6 @@
     <string name="player_diagnostics_quality_capability_single">איכות יחידה או קבועה</string>
     <string name="player_diagnostics_quality_capability_unknown">לא ידוע</string>
     <string name="player_diagnostics_quality_capability_timeshift">מקור בהשהיית זמן</string>
-    <string name="player_quality_save_bitrate_as_limit">שמירת קצב הסיביות הנוכחי של הווידאו כמקסימום</string>
-    <string name="player_quality_inherit_height_limit">שימוש במגבלת הגובה שעברה בירושה</string>
-    <string name="player_quality_inherit_bitrate_limit">שימוש במגבלת קצב הסיביות שעברה בירושה</string>
-    <string name="player_quality_no_additional_height_limit">ללא מגבלת גובה נוספת עבור התוכן הזה</string>
-    <string name="player_quality_no_additional_bitrate_limit">ללא מגבלת קצב סיביות נוספת עבור התוכן הזה</string>
     <string name="player_quality_mode_auto">אוטומטי (מותאם)</string>
     <string name="player_quality_mode_fixed">רצועה קבועה</string>
     <string name="player_diagnostics_quality_cast_unavailable">מקלט Cast בוחר את האיכות; המגבלות האלה אינן נאכפות.</string>
@@ -418,4 +401,27 @@
     <string name="player_recording_scheduled_inexact_notice">%1$s מתוזמן, אך Android עשוי להתחיל אותו באיחור של כמה דקות. יש לאפשר שעונים מעוררים ותזכורות לתזמון מדויק.</string>
     <string name="player_allow_exact_alarms_action">אפשר תזמון מדויק</string>
     <string name="player_single_stream_invalid_headers">כותרות הבקשה של השידור הזה אינן תקינות.</string>
+    <string name="player_quality_value_height">\u2066%1$d p\u2069</string>
+    <string name="player_quality_value_bitrate">\u2066%1$s Mbps\u2069</string>
+    <string name="player_quality_notice_height">מופעל ב-\u2066%1$d p\u2069, מעל המגבלה שלך של \u2066%2$d p\u2069. המגבלה נקבעה עבור: %3$s.</string>
+    <string name="player_quality_notice_bitrate">מופעל ב-\u2066%1$s Mbps\u2069, מעל המגבלה שלך של \u2066%2$s Mbps\u2069. המגבלה נקבעה עבור: %3$s.</string>
+    <string name="player_quality_source_playback">ההפעלה הזו</string>
+    <string name="player_quality_source_channel">הערוץ הזה</string>
+    <string name="player_quality_source_title">הכותר הזה</string>
+    <string name="player_quality_source_provider">הספק הזה</string>
+    <string name="player_quality_source_settings">כל ההפעלות, בהגדרות</string>
+    <string name="player_quality_notice_hint">כדי לשנות, פתח את איכות וידאו.</string>
+    <string name="player_quality_remove_limit_action">הסר את המגבלה הזו</string>
+    <string name="player_quality_play_version_action">הפעל את גרסת \u2066%1$d p\u2069</string>
+    <string name="player_quality_limit_channel">הגבל את הערוץ הזה ל-%1$s</string>
+    <string name="player_quality_limit_title">הגבל את הכותר הזה ל-%1$s</string>
+    <string name="player_quality_limit_provider">הגבל את הספק הזה ל-%1$s</string>
+    <string name="player_quality_limit_playback">הגבל את ההפעלה הזו ל-%1$s</string>
+    <string name="player_quality_remove_channel">הסר את מגבלת הערוץ הזה (%1$s)</string>
+    <string name="player_quality_remove_title">הסר את מגבלת הכותר הזה (%1$s)</string>
+    <string name="player_quality_remove_provider">הסר את מגבלת הספק הזה (%1$s)</string>
+    <string name="player_quality_remove_playback">הסר את מגבלת ההפעלה הזו (%1$s)</string>
+    <string name="player_quality_no_limit_channel">ללא מגבלה לערוץ הזה</string>
+    <string name="player_quality_no_limit_title">ללא מגבלה לכותר הזה</string>
+    <string name="player_quality_no_limit_value">ללא מגבלה</string>
 </resources>

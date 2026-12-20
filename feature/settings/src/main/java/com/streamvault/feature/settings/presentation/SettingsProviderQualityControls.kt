@@ -16,7 +16,11 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.theme.OnBackground
+import com.streamvault.domain.settings.PlaybackConnectionType
 import com.streamvault.domain.settings.PlaybackQualityLimit
+import com.streamvault.domain.settings.PlaybackQualityPolicyInput
+import com.streamvault.domain.settings.PlaybackQualityPolicyResolver
+import com.streamvault.domain.settings.PlaybackQualityPreferences
 import com.streamvault.domain.settings.QualityLimitOverride
 import com.streamvault.domain.settings.ScopedPlaybackQualityPreference
 import com.streamvault.feature.settings.R
@@ -25,12 +29,29 @@ import com.streamvault.feature.settings.R
 internal fun SettingsProviderQualityControls(
     providerId: Long,
     preference: ScopedPlaybackQualityPreference?,
-    globalProfileLimit: PlaybackQualityLimit,
+    generalPreferences: PlaybackQualityPreferences,
     onChange: (ScopedPlaybackQualityPreference) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     val current = preference ?: ScopedPlaybackQualityPreference()
+    val wifiLabel = stringResource(R.string.settings_speed_test_transport_wifi)
+    val ethernetLabel = stringResource(R.string.settings_speed_test_transport_ethernet)
+    val inheritedHeight = inheritedLimitText(
+        wifi = generalPreferences.effectiveLimit(PlaybackConnectionType.WIFI).maxVideoHeight,
+        ethernet = generalPreferences.effectiveLimit(PlaybackConnectionType.ETHERNET).maxVideoHeight,
+        wifiLabel = wifiLabel,
+        ethernetLabel = ethernetLabel
+    ) { formatQualityCapLabel(it, context.getString(R.string.settings_quality_cap_no_limit)) }
+    val inheritedBitrate = inheritedLimitText(
+        wifi = generalPreferences.effectiveLimit(PlaybackConnectionType.WIFI).maxVideoBitrateBps,
+        ethernet = generalPreferences.effectiveLimit(PlaybackConnectionType.ETHERNET).maxVideoBitrateBps,
+        wifiLabel = wifiLabel,
+        ethernetLabel = ethernetLabel
+    ) { bitrate ->
+        bitrate?.let { context.getString(R.string.settings_quality_cap_mbps, (it / 1_000_000L).toInt()) }
+            ?: context.getString(R.string.settings_quality_cap_no_limit)
+    }
     val heightOptions = buildList {
         (current.maxVideoHeight as? QualityLimitOverride.Maximum)?.let { add(it.value) }
         addAll(listOf(480, 720, 1080, 2160))
@@ -51,10 +72,7 @@ internal fun SettingsProviderQualityControls(
                 level = 0,
                 text = context.getString(
                     R.string.settings_remote_selection_global_default,
-                    formatQualityCapLabel(
-                        globalProfileLimit.maxVideoHeight,
-                        context.getString(R.string.settings_quality_cap_auto)
-                    )
+                    inheritedHeight
                 ),
                 currentLevel = heightOverrideIndex(current.maxVideoHeight, heightOptions),
                 onSelect = {
@@ -64,7 +82,7 @@ internal fun SettingsProviderQualityControls(
             )
             LevelOption(
                 level = 1,
-                text = stringResource(R.string.settings_quality_cap_no_additional_limit),
+                text = stringResource(R.string.settings_quality_cap_no_limit),
                 currentLevel = heightOverrideIndex(current.maxVideoHeight, heightOptions),
                 onSelect = {
                     onChange(current.copy(maxVideoHeight = QualityLimitOverride.NoAdditionalLimit))
@@ -97,9 +115,7 @@ internal fun SettingsProviderQualityControls(
                 level = 0,
                 text = context.getString(
                     R.string.settings_remote_selection_global_default,
-                    globalProfileLimit.maxVideoBitrateBps?.let {
-                        context.getString(R.string.settings_quality_cap_mbps, (it / 1_000_000L).toInt())
-                    } ?: context.getString(R.string.settings_quality_cap_no_limit)
+                    inheritedBitrate
                 ),
                 currentLevel = bitrateOverrideIndex(current.maxVideoBitrateBps, bitrateOptions),
                 onSelect = {
@@ -109,7 +125,7 @@ internal fun SettingsProviderQualityControls(
             )
             LevelOption(
                 level = 1,
-                text = stringResource(R.string.settings_quality_cap_no_additional_limit),
+                text = stringResource(R.string.settings_quality_cap_no_limit),
                 currentLevel = bitrateOverrideIndex(current.maxVideoBitrateBps, bitrateOptions),
                 onSelect = {
                     onChange(current.copy(maxVideoBitrateBps = QualityLimitOverride.NoAdditionalLimit))
@@ -135,7 +151,7 @@ internal fun SettingsProviderQualityControls(
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
-            text = stringResource(R.string.settings_quality_profile_title),
+            text = stringResource(R.string.settings_quality_provider_title),
             style = MaterialTheme.typography.titleMedium,
             color = OnBackground,
             modifier = Modifier.padding(bottom = 4.dp)
@@ -144,10 +160,10 @@ internal fun SettingsProviderQualityControls(
             label = stringResource(R.string.settings_quality_custom_height),
             value = heightOverrideLabel(
                 current.maxVideoHeight,
-                globalProfileLimit,
+                inheritedHeight,
                 context.getString(R.string.settings_quality_cap_auto),
                 context.getString(R.string.settings_remote_selection_global_default),
-                context.getString(R.string.settings_quality_cap_no_additional_limit)
+                context.getString(R.string.settings_quality_cap_no_limit)
             ),
             onClick = { showHeightDialog = true }
         )
@@ -155,9 +171,8 @@ internal fun SettingsProviderQualityControls(
             label = stringResource(R.string.settings_quality_custom_bitrate),
             value = bitrateOverrideLabel(
                 current.maxVideoBitrateBps,
-                globalProfileLimit,
+                inheritedBitrate,
                 context.getString(R.string.settings_remote_selection_global_default),
-                context.getString(R.string.settings_quality_cap_no_additional_limit),
                 context.getString(R.string.settings_quality_cap_no_limit),
                 context.getString(R.string.settings_quality_cap_mbps)
             ),
@@ -186,34 +201,43 @@ private fun bitrateOverrideIndex(
 
 private fun heightOverrideLabel(
     override: QualityLimitOverride<Int>,
-    globalProfileLimit: PlaybackQualityLimit,
+    inheritedLabel: String,
     autoLabel: String,
     globalDefaultFormat: String,
-    noAdditionalLimitLabel: String
+    noLimitLabel: String
 ): String = when (override) {
-    QualityLimitOverride.Inherit -> inheritLabel(
-        globalDefaultFormat,
-        formatQualityCapLabel(globalProfileLimit.maxVideoHeight, autoLabel)
-    )
-    QualityLimitOverride.NoAdditionalLimit -> noAdditionalLimitLabel
+    QualityLimitOverride.Inherit -> inheritLabel(globalDefaultFormat, inheritedLabel)
+    QualityLimitOverride.NoAdditionalLimit -> noLimitLabel
     is QualityLimitOverride.Maximum -> formatQualityCapLabel(override.value, autoLabel)
 }
 
 private fun bitrateOverrideLabel(
     override: QualityLimitOverride<Long>,
-    globalProfileLimit: PlaybackQualityLimit,
+    inheritedLabel: String,
     globalDefaultFormat: String,
-    noAdditionalLimitLabel: String,
     noLimitLabel: String,
     bitrateFormat: String
 ): String = when (override) {
-    QualityLimitOverride.Inherit -> inheritLabel(
-        globalDefaultFormat,
-        globalProfileLimit.maxVideoBitrateBps?.let { bitrateLabel(bitrateFormat, it) } ?: noLimitLabel
-    )
-    QualityLimitOverride.NoAdditionalLimit -> noAdditionalLimitLabel
+    QualityLimitOverride.Inherit -> inheritLabel(globalDefaultFormat, inheritedLabel)
+    QualityLimitOverride.NoAdditionalLimit -> noLimitLabel
     is QualityLimitOverride.Maximum -> bitrateLabel(bitrateFormat, override.value)
 }
+
+/** The limit this provider gets from the general settings on one connection. */
+internal fun PlaybackQualityPreferences.effectiveLimit(connection: PlaybackConnectionType): PlaybackQualityLimit =
+    PlaybackQualityPolicyResolver.resolve(
+        PlaybackQualityPolicyInput(preferences = this, connection = connection)
+    ).limit
+
+/** One value when both connections agree, otherwise each value with its connection. */
+internal fun <T> inheritedLimitText(
+    wifi: T?,
+    ethernet: T?,
+    wifiLabel: String,
+    ethernetLabel: String,
+    format: (T?) -> String
+): String =
+    if (wifi == ethernet) format(wifi) else "$wifiLabel ${format(wifi)} · $ethernetLabel ${format(ethernet)}"
 
 private fun inheritLabel(format: String, value: String): String =
     String.format(java.util.Locale.getDefault(), format, value)

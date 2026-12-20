@@ -1,5 +1,6 @@
 package com.streamvault.feature.playback.player
 
+import com.streamvault.domain.settings.getPlaybackQualityPreference
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.LiveChannelObservedQuality
 import com.streamvault.domain.model.PlayerBackButtonVisibility
@@ -63,6 +64,8 @@ class PlayerPreferencesCoordinator @Inject constructor(
     internal val playbackQualityPreferences get() = preferencesRepository.playbackQualityPreferences
     internal fun getPlaybackQualityPreference(scope: PlaybackQualityPreferenceScope) =
         preferencesRepository.getPlaybackQualityPreference(scope)
+    internal fun getPlaybackQualityPreference(content: ContentQualityScope) =
+        preferencesRepository.getPlaybackQualityPreference(content.scope, content.sharedLiveScope)
     internal val playerSubtitleBackgroundColor get() = preferencesRepository.playerSubtitleBackgroundColor
     internal val playerSubtitleTextColor get() = preferencesRepository.playerSubtitleTextColor
     internal val playerSubtitleTextScale get() = preferencesRepository.playerSubtitleTextScale

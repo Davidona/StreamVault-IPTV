@@ -99,6 +99,8 @@ class EpgPreviewPortTest {
         whenever(preferencesRepository.guideAnchorTime).thenReturn(flowOf(null))
         whenever(preferencesRepository.playerAudioDecoderMode).thenReturn(flowOf(DecoderMode.AUTO))
         whenever(preferencesRepository.playerVideoDecoderMode).thenReturn(flowOf(DecoderMode.AUTO))
+        whenever(preferencesRepository.playbackQualityPreferences).thenReturn(flowOf(com.streamvault.domain.settings.PlaybackQualityPreferences()))
+        whenever(preferencesRepository.getPlaybackQualityPreference(any())).thenReturn(flowOf(null))
         whenever(preferencesRepository.playerPlaybackBufferMode).thenReturn(flowOf(PlaybackBufferMode.AUTO))
         whenever(preferencesRepository.playerSurfaceMode).thenReturn(flowOf(PlayerSurfaceMode.AUTO))
         whenever(programReminderManager.observeUpcomingReminders()).thenReturn(flowOf(emptyList()))
@@ -130,6 +132,8 @@ class EpgPreviewPortTest {
         viewModel.previewChannel(channel)
         advanceUntilIdle()
 
+        verify(playerEngine).setPlaybackQualityPreferences(any())
+        verify(playerEngine).setScopedPlaybackQualityPreferences(null, null, null)
         verify(playerEngine).prepare(streamInfo)
         verify(playerEngine).play()
         verify(handoffPort).registerPreviewSession(

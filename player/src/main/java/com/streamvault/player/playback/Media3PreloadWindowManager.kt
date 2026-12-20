@@ -17,6 +17,7 @@ import androidx.media3.exoplayer.source.preload.PreloadException
 import androidx.media3.exoplayer.source.preload.PreloadManagerListener
 import androidx.media3.exoplayer.source.preload.TargetPreloadStatusControl
 import androidx.media3.exoplayer.upstream.BandwidthMeter
+import com.streamvault.domain.settings.PlaybackQualityLimit
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.player.PlayerPreloadContentType
 import com.streamvault.player.PlayerPreloadItem
@@ -38,22 +39,26 @@ internal const val PLAYER_PRELOAD_RANGE_MS = 3_000L
 internal fun preloadNeighborHoldsConnection(resolvedStreamType: ResolvedStreamType): Boolean =
     resolvedStreamType == ResolvedStreamType.PROGRESSIVE
 
+internal fun preloadSelectionParameters(
+    current: DefaultTrackSelector.Parameters,
+    limit: PlaybackQualityLimit
+): DefaultTrackSelector.Parameters = current.buildUpon()
+    .setExceedVideoConstraintsIfNecessary(true)
+    .setMaxVideoSize(Int.MAX_VALUE, limit.maxVideoHeight ?: Int.MAX_VALUE)
+    .setMaxVideoBitrate(limit.maxVideoBitrateBps?.coerceAtMost(Int.MAX_VALUE.toLong())?.toInt() ?: Int.MAX_VALUE)
+    .build()
+
 internal fun playerPreloadTargetStatus(
     currentIndex: Int?,
     rankingIndex: Int,
     readsAllowed: Boolean = true,
-    completed: Boolean = false,
-    sourcePrepareOnly: Boolean = false
+    completed: Boolean = false
 ): DefaultPreloadManager.PreloadStatus? {
     return if ((readsAllowed || completed) && currentIndex != null && abs(rankingIndex - currentIndex) == 1) {
-        if (sourcePrepareOnly) {
-            DefaultPreloadManager.PreloadStatus.PRELOAD_STATUS_SOURCE_PREPARED
-        } else {
-            DefaultPreloadManager.PreloadStatus.specifiedRangeLoaded(
-                0L,
-                PLAYER_PRELOAD_RANGE_MS
-            )
-        }
+        DefaultPreloadManager.PreloadStatus.specifiedRangeLoaded(
+            0L,
+            PLAYER_PRELOAD_RANGE_MS
+        )
     } else {
         null
     }
@@ -134,13 +139,14 @@ internal class Media3PreloadWindowManager(
     private val candidatesByRanking = mutableMapOf<Int, ManagedCandidate>()
     private val foregroundMediaItems = mutableSetOf<MediaItem>()
     private var readsAllowed = false
-    private var qualityPolicyAllowsVideoPreload = true
+    private var qualityLimit = PlaybackQualityLimit.NONE
+    private val preloadTrackSelectors = mutableListOf<DefaultTrackSelector>()
     private var providerLimitBlocked = false
 
     private val listener = object : PreloadManagerListener {
         override fun onCompleted(mediaItem: MediaItem) {
             val candidate = candidatesByKey.values.firstOrNull { it.mediaItem == mediaItem }
-            if (candidate != null && mediaItem !in foregroundMediaItems && readsAllowed && qualityPolicyAllowsVideoPreload &&
+            if (candidate != null && mediaItem !in foregroundMediaItems && readsAllowed &&
                 currentIndex?.let { abs(candidate.rankingIndex - it) == 1 } == true
             ) {
                 completedMediaItems += mediaItem
@@ -188,9 +194,7 @@ internal class Media3PreloadWindowManager(
                     currentIndex,
                     index,
                     readsAllowed = readsAllowed,
-                    completed = qualityPolicyAllowsVideoPreload &&
-                        candidatesByRanking[index]?.mediaItem in completedMediaItems,
-                    sourcePrepareOnly = !qualityPolicyAllowsVideoPreload
+                    completed = candidatesByRanking[index]?.mediaItem in completedMediaItems
                 )
                     ?: DefaultPreloadManager.PreloadStatus.PRELOAD_STATUS_NOT_PRELOADED
         }
@@ -204,9 +208,8 @@ internal class Media3PreloadWindowManager(
             .setLoadControl(loadControl)
             .setTrackSelectorFactory { selectorContext ->
                 DefaultTrackSelector(selectorContext).apply {
-                    parameters = parameters.buildUpon()
-                        .setExceedVideoConstraintsIfNecessary(false)
-                        .build()
+                    parameters = preloadSelectionParameters(parameters, qualityLimit)
+                    preloadTrackSelectors += this
                 }
             }
             .setBandwidthMeter(bandwidthMeter)
@@ -296,15 +299,17 @@ internal class Media3PreloadWindowManager(
         )
     }
 
-    fun setQualityPolicyAllowsVideoPreload(allowed: Boolean) {
-        if (qualityPolicyAllowsVideoPreload == allowed) return
-        qualityPolicyAllowsVideoPreload = allowed
-        if (!allowed) {
-            clearWindow()
-        } else {
-            preloadManager?.invalidate()
-        }
-        safeLog("preload-window quality-policy videoPreloadAllowed=$allowed")
+    /** Preloads the same quality the player will choose; items loaded under the old limit are dropped. */
+    fun setQualityLimit(limit: PlaybackQualityLimit) {
+        val normalized = limit.normalized()
+        if (qualityLimit == normalized) return
+        qualityLimit = normalized
+        clearWindow()
+        preloadTrackSelectors.forEach { it.parameters = preloadSelectionParameters(it.parameters, normalized) }
+        safeLog(
+            "preload-window quality-limit height=${normalized.maxVideoHeight ?: "none"} " +
+                "bitrateBps=${normalized.maxVideoBitrateBps ?: "none"}"
+        )
     }
 
     fun getMediaSource(streamInfo: StreamInfo): ManagedMediaSource? {

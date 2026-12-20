@@ -262,19 +262,7 @@
     <string name="player_subtitle_delay_action">Tekstityksen viive (%1$+d ms)</string>
     <string name="player_subtitle_search_close">Sulje</string>
     <string name="player_diagnostics_video_decoder_mode">Videodekooderin tila</string>
-    <string name="player_quality_save_as_limit">Tallenna nykyinen tarkkuus mukautuvaksi rajaksi</string>
-    <string name="player_quality_remove_saved_limit">Poista tallennettu tarkkuusraja</string>
-    <string name="player_quality_use_session_limit">Rajoita tämä toisto nykyiseen tarkkuuteen</string>
-    <string name="player_quality_clear_session_limit">Poista väliaikainen laaturaja</string>
 
-    <string name="player_quality_gate_title">Toisto keskeytetty laaturajojen vuoksi</string>
-    <string name="player_quality_gate_message">Mikään saatavilla oleva videolaatu ei sovi rajoihisi. Tarkista tarjottu laatu ja tiedot ennen jatkamista.</string>
-    <string name="player_quality_gate_offer">Tarjottu videolaatu: %1$s</string>
-    <string name="player_quality_gate_height_exceeded">Korkeus %1$d p ylittää rajasi %2$d p.</string>
-    <string name="player_quality_gate_height_unknown">Videon korkeus ei ole tiedossa; rajasi on %1$d p.</string>
-    <string name="player_quality_gate_bitrate_exceeded">Bittinopeus %1$s Mbps ylittää rajasi %2$s Mbps.</string>
-    <string name="player_quality_gate_bitrate_unknown">Videon bittinopeus ei ole tiedossa; rajasi on %1$s Mbps.</string>
-    <string name="player_quality_gate_continue_once">Jatka kerran</string>
 
     <string name="player_diagnostics_quality_limits">Laaturajat</string>
     <string name="player_diagnostics_quality_reasons">Rajoittavat tekijät</string>
@@ -287,11 +275,6 @@
     <string name="player_diagnostics_quality_capability_single">Yksi tai kiinteä laatu</string>
     <string name="player_diagnostics_quality_capability_unknown">Tuntematon</string>
     <string name="player_diagnostics_quality_capability_timeshift">Aikasiirto lähde</string>
-    <string name="player_quality_save_bitrate_as_limit">Tallenna nykyinen videon bittinopeus enimmäisarvoksi</string>
-    <string name="player_quality_inherit_height_limit">Käytä perittyä korkeusrajaa</string>
-    <string name="player_quality_inherit_bitrate_limit">Käytä perittyä bittinopeusrajaa</string>
-    <string name="player_quality_no_additional_height_limit">Ei lisäkorkeusrajaa tälle sisällölle</string>
-    <string name="player_quality_no_additional_bitrate_limit">Ei lisäbittinopeusrajaa tälle sisällölle</string>
     <string name="player_quality_mode_auto">Automaattinen (mukautuva) valinta</string>
     <string name="player_quality_mode_fixed">Kiinteä raita</string>
     <string name="player_diagnostics_quality_cast_unavailable">Cast-vastaanotin valitsee laadun; näitä rajoja ei valvota.</string>
@@ -417,4 +400,27 @@
     <string name="player_recording_scheduled_inexact_notice">%1$s on ajastettu, mutta Android voi käynnistää sen muutaman minuutin myöhässä. Salli hälytykset ja muistutukset tarkkaa ajoitusta varten.</string>
     <string name="player_allow_exact_alarms_action">Salli tarkka ajoitus</string>
     <string name="player_single_stream_invalid_headers">Tämän striimin pyyntöotsikot ovat virheellisiä.</string>
+    <string name="player_quality_value_height">%1$d p</string>
+    <string name="player_quality_value_bitrate">%1$s Mbps</string>
+    <string name="player_quality_notice_height">Toisto %1$d p -tarkkuudella, yli %2$d p:n rajasi. Raja asetettu kohteelle: %3$s.</string>
+    <string name="player_quality_notice_bitrate">Toisto %1$s Mbps:n nopeudella, yli %2$s Mbps:n rajasi. Raja asetettu kohteelle: %3$s.</string>
+    <string name="player_quality_source_playback">tämä toisto</string>
+    <string name="player_quality_source_channel">tämä kanava</string>
+    <string name="player_quality_source_title">tämä nimike</string>
+    <string name="player_quality_source_provider">tämä palveluntarjoaja</string>
+    <string name="player_quality_source_settings">kaikki toisto, Asetuksissa</string>
+    <string name="player_quality_notice_hint">Voit muuttaa sitä avaamalla Videon laatu.</string>
+    <string name="player_quality_remove_limit_action">Poista tämä raja</string>
+    <string name="player_quality_play_version_action">Toista %1$d p -versio</string>
+    <string name="player_quality_limit_channel">Rajoita tämä kanava arvoon %1$s</string>
+    <string name="player_quality_limit_title">Rajoita tämä nimike arvoon %1$s</string>
+    <string name="player_quality_limit_provider">Rajoita tämä palveluntarjoaja arvoon %1$s</string>
+    <string name="player_quality_limit_playback">Rajoita tämä toisto arvoon %1$s</string>
+    <string name="player_quality_remove_channel">Poista tämän kanavan raja (%1$s)</string>
+    <string name="player_quality_remove_title">Poista tämän nimikkeen raja (%1$s)</string>
+    <string name="player_quality_remove_provider">Poista tämän palveluntarjoajan raja (%1$s)</string>
+    <string name="player_quality_remove_playback">Poista tämän toiston raja (%1$s)</string>
+    <string name="player_quality_no_limit_channel">Tällä kanavalla ei ole rajaa</string>
+    <string name="player_quality_no_limit_title">Tällä nimikkeellä ei ole rajaa</string>
+    <string name="player_quality_no_limit_value">ei rajaa</string>
 </resources>

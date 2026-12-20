@@ -4,35 +4,36 @@ import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.settings.PlaybackQualityPreferenceScope
 import com.streamvault.domain.settings.PlaybackQualityPreferenceScopeType
 
-internal fun buildPlaybackQualityPreferenceScope(
+/**
+ * Where the limit of the playing item is saved. Live limits belong to the playing version; [sharedLiveScope]
+ * is where a limit for all versions of the channel was saved earlier, and applies until the version has its own.
+ */
+internal data class ContentQualityScope(
+    val scope: PlaybackQualityPreferenceScope,
+    val sharedLiveScope: PlaybackQualityPreferenceScope? = null
+)
+
+internal fun buildContentQualityScope(
     providerId: Long,
     contentType: ContentType,
     remoteContentId: String?,
     remoteSeriesId: String?,
     liveLogicalGroupId: String? = null,
     liveRemoteStreamId: Long? = null
-): PlaybackQualityPreferenceScope? {
+): ContentQualityScope? {
     if (providerId <= 0L) return null
-    val (type, key) = when (contentType) {
+    fun single(type: PlaybackQualityPreferenceScopeType, key: String?) =
+        PlaybackQualityPreferenceScope(providerId, type, key?.trim().orEmpty())
+            .takeIf { it.isValid() }
+            ?.let { ContentQualityScope(it) }
+    return when (contentType) {
         ContentType.LIVE -> {
-            val group = liveLogicalGroupId?.trim()?.takeIf(String::isNotBlank)?.let { rawGroup ->
-                // ChannelNormalizer prefixes this key with the local provider row id. Provider
-                // scope already supplies that namespace, and removing the prefix keeps portable
-                // preferences valid when a restore assigns the provider a different local id.
-                rawGroup.removePrefix("${providerId}_").takeIf(String::isNotBlank) ?: rawGroup
-            }
-            when {
-                group != null -> PlaybackQualityPreferenceScopeType.LIVE_CHANNEL_GROUP to group
-                liveRemoteStreamId != null && liveRemoteStreamId > 0L ->
-                    PlaybackQualityPreferenceScopeType.LIVE_REMOTE_CHANNEL to liveRemoteStreamId.toString()
-                else -> return null
-            }
+            val group = PlaybackQualityPreferenceScope.liveChannelGroup(providerId, liveLogicalGroupId)
+            val version = PlaybackQualityPreferenceScope.liveChannel(providerId, liveRemoteStreamId ?: 0L)
+            (version ?: group)?.let { ContentQualityScope(it, group.takeIf { version != null }) }
         }
-        ContentType.MOVIE -> PlaybackQualityPreferenceScopeType.MOVIE to
-            remoteContentId?.trim()?.takeIf(String::isNotBlank).orEmpty()
-        ContentType.SERIES_EPISODE -> PlaybackQualityPreferenceScopeType.SERIES to
-            remoteSeriesId?.trim()?.takeIf(String::isNotBlank).orEmpty()
-        else -> return null
+        ContentType.MOVIE -> single(PlaybackQualityPreferenceScopeType.MOVIE, remoteContentId)
+        ContentType.SERIES_EPISODE -> single(PlaybackQualityPreferenceScopeType.SERIES, remoteSeriesId)
+        else -> null
     }
-    return PlaybackQualityPreferenceScope(providerId, type, key).takeIf { it.isValid() }
 }
