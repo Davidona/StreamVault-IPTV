@@ -68,7 +68,9 @@ data class PlayerNoticeState(
     val message: String = "",
     val recoveryType: PlayerRecoveryType = PlayerRecoveryType.UNKNOWN,
     val actions: List<PlayerNoticeAction> = emptyList(),
-    val isRetryNotice: Boolean = false
+    val isRetryNotice: Boolean = false,
+    /** The channel version that [PlayerNoticeAction.PLAY_QUALITY_VERSION] switches to. */
+    val qualityVersion: PlayerQualityVersion? = null
 )
 
 data class SeekPreviewState(
@@ -289,7 +291,9 @@ enum class PlayerNoticeAction {
     LAST_CHANNEL,
     ALTERNATE_STREAM,
     OPEN_GUIDE,
-    ALLOW_EXACT_ALARMS
+    ALLOW_EXACT_ALARMS,
+    REMOVE_QUALITY_LIMIT,
+    PLAY_QUALITY_VERSION
 }
 
 sealed interface PlaybackResolutionUiState {

@@ -885,7 +885,6 @@
     <string name="settings_quality_cap_mbps">%1$d Mbps</string>
     <string name="settings_wifi_quality_bitrate_cap">Taxa de bits máxima do vídeo por Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Taxa de bits máxima do vídeo por Ethernet</string>
-    <string name="settings_quality_cap_no_additional_limit">Sem limite adicional</string>
     <string name="settings_recording_failure_output_too_slow">O destino da gravação não conseguiu acompanhar a reprodução ao vivo.</string>
     <string name="settings_hide_stremio_addons">Ocultar complementos do Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">Oculta a navegação, a instalação e o histórico dos complementos. Os complementos instalados são mantidos.</string>
@@ -1250,4 +1249,11 @@
     <string name="settings_cast_audio_conversion_keep_dolby">Manter áudio Dolby</string>
     <string name="settings_cast_audio_conversion_off">Desativada</string>
     <string name="settings_cast_audio_conversion_description">Ao transmitir, o telemóvel converte o áudio que a TV não consegue reproduzir (como MP2, DTS ou Dolby) para que seja reproduzido com som. Consome mais bateria. Escolha Manter áudio Dolby se a sua TV enviar Dolby para uma soundbar ou um recetor AV.</string>
+    <string name="settings_quality_saved_limits_title">Limites de qualidade salvos</string>
+    <string name="settings_quality_saved_limits_none">Nenhum</string>
+    <string name="settings_quality_saved_limits_hint">Eles substituem seus limites gerais. Selecione um para removê-lo.</string>
+    <string name="settings_quality_provider_title">Limites de qualidade para este provedor</string>
+    <string name="settings_quality_saved_limit_provider">Provedor inteiro</string>
+    <string name="settings_quality_saved_limit_all_versions">%1$s (todas as versões)</string>
+    <string name="settings_quality_saved_limit_unknown">O item não está mais na lista</string>
 </resources>

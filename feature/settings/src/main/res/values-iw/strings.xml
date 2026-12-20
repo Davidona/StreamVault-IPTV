@@ -892,7 +892,6 @@
     <string name="settings_quality_cap_mbps">%1$d Mbps</string>
     <string name="settings_wifi_quality_bitrate_cap">קצב סיביות מרבי של וידאו ב-Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">קצב סיביות מרבי של וידאו ב-Ethernet</string>
-    <string name="settings_quality_cap_no_additional_limit">ללא מגבלה נוספת</string>
     <string name="settings_recording_failure_output_too_slow">יעד ההקלטה לא הצליח לעמוד בקצב השידור החי.</string>
     <string name="settings_hide_stremio_addons">הסתרת תוספי Stremio תואמים</string>
     <string name="settings_hide_stremio_addons_subtitle">הסתרת עיון, התקנה והיסטוריית תוספים. תוספים מותקנים נשמרים.</string>
@@ -1257,4 +1256,11 @@
     <string name="settings_cast_audio_conversion_keep_dolby">שמירת אודיו Dolby</string>
     <string name="settings_cast_audio_conversion_off">כבוי</string>
     <string name="settings_cast_audio_conversion_description">בעת העברה, הטלפון ממיר אודיו שהטלוויזיה לא יכולה להפעיל (כמו MP2, DTS או Dolby) כדי שיושמע עם קול. צורך יותר סוללה. בחרו בשמירת אודיו Dolby אם הטלוויזיה שולחת Dolby למקרן קול או לרסיבר AV.</string>
+    <string name="settings_quality_saved_limits_title">מגבלות איכות שמורות</string>
+    <string name="settings_quality_saved_limits_none">אין</string>
+    <string name="settings_quality_saved_limits_hint">אלה מחליפות את המגבלות הכלליות שלך. בחר אחת כדי להסיר אותה.</string>
+    <string name="settings_quality_provider_title">מגבלות איכות לספק הזה</string>
+    <string name="settings_quality_saved_limit_provider">הספק כולו</string>
+    <string name="settings_quality_saved_limit_all_versions">%1$s (כל הגרסאות)</string>
+    <string name="settings_quality_saved_limit_unknown">הפריט כבר לא ברשימה</string>
 </resources>

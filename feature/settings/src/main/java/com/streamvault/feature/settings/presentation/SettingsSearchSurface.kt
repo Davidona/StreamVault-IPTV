@@ -266,6 +266,7 @@ private fun resolvedSettingsCatalog(
         setting("playback.wifi_bitrate_cap", SettingsCategory.PLAYBACK, SettingsPage.NETWORK, R.string.settings_wifi_quality_bitrate_cap, "quality", "bitrate"),
         setting("playback.ethernet_cap", SettingsCategory.PLAYBACK, SettingsPage.NETWORK, R.string.settings_ethernet_quality_cap, "quality"),
         setting("playback.ethernet_bitrate_cap", SettingsCategory.PLAYBACK, SettingsPage.NETWORK, R.string.settings_ethernet_quality_bitrate_cap, "quality", "bitrate"),
+        setting("playback.saved_quality_limits", SettingsCategory.PLAYBACK, SettingsPage.NETWORK, R.string.settings_quality_saved_limits_title, "channel limit", "provider limit", "resolution"),
         setting("playback.speed_test", SettingsCategory.PLAYBACK, SettingsPage.NETWORK, R.string.settings_speed_test_title, "connection speed"),
         setting("playback.back_button", SettingsCategory.PLAYBACK, SettingsPage.CONTROLS, R.string.settings_player_back_button, "player controls"),
         setting("playback.confirm_close", SettingsCategory.PLAYBACK, SettingsPage.CONTROLS, R.string.settings_confirm_close_playback, "exit confirm"),

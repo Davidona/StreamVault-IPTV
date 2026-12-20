@@ -889,7 +889,6 @@
     <string name="settings_quality_cap_mbps">%1$d Mbps</string>
     <string name="settings_wifi_quality_bitrate_cap">Максимален битрейт на видеото през Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Максимален битрейт на видеото през Ethernet</string>
-    <string name="settings_quality_cap_no_additional_limit">Няма допълнително ограничение</string>
     <string name="settings_recording_failure_output_too_slow">Дестинацията за запис не успя да се справи с предаването на живо.</string>
     <string name="settings_hide_stremio_addons">Скриване на съвместимите със Stremio добавки</string>
     <string name="settings_hide_stremio_addons_subtitle">Скриване на разглеждането, инсталирането и историята на добавките. Инсталираните добавки се запазват.</string>
@@ -1252,4 +1251,11 @@
     <string name="settings_cast_audio_conversion_keep_dolby">Запазване на звука Dolby</string>
     <string name="settings_cast_audio_conversion_off">Изключено</string>
     <string name="settings_cast_audio_conversion_description">При предаване телефонът преобразува звука, който телевизорът не може да възпроизведе (като MP2, DTS или Dolby), за да се възпроизвежда със звук. Използва повече батерия. Изберете „Запазване на звука Dolby“, ако телевизорът ви изпраща Dolby към саундбар или AV ресивър.</string>
+    <string name="settings_quality_saved_limits_title">Запазени лимити за качество</string>
+    <string name="settings_quality_saved_limits_none">Няма</string>
+    <string name="settings_quality_saved_limits_hint">Те заменят общите ви лимити. Изберете един, за да го премахнете.</string>
+    <string name="settings_quality_provider_title">Лимити за качество за този доставчик</string>
+    <string name="settings_quality_saved_limit_provider">Целият доставчик</string>
+    <string name="settings_quality_saved_limit_all_versions">%1$s (всички версии)</string>
+    <string name="settings_quality_saved_limit_unknown">Елементът вече не е в списъка</string>
 </resources>

@@ -33,6 +33,8 @@ import com.streamvault.domain.model.RemoteShortcutProfile
 import com.streamvault.domain.model.RemoteShortcutSelection
 import com.streamvault.domain.model.TimeshiftBackendPreference
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 
 /** Seconds a double tap on the phone player seeks when nothing was chosen. */
 const val PHONE_DOUBLE_TAP_SEEK_SECONDS_DEFAULT = 10
@@ -143,7 +145,7 @@ interface SettingsPreferences {
 
     fun getPlaybackQualityPreference(
         scope: PlaybackQualityPreferenceScope
-    ): Flow<ScopedPlaybackQualityPreference?> = kotlinx.coroutines.flow.flowOf(null)
+    ): Flow<ScopedPlaybackQualityPreference?> = flowOf(null)
 
     suspend fun setPlaybackQualityPreference(
         scope: PlaybackQualityPreferenceScope,
@@ -155,6 +157,10 @@ interface SettingsPreferences {
     suspend fun clearPlaybackQualityPreference(scope: PlaybackQualityPreferenceScope) {
         throw UnsupportedOperationException("Scoped playback quality preferences are unavailable")
     }
+
+    /** Every limit saved for a provider, channel, movie or series. */
+    val savedPlaybackQualityLimits: Flow<List<SavedPlaybackQualityLimit>>
+        get() = flowOf(emptyList())
 
     val playerWifiMaxVideoHeight: Flow<Int?>
 
@@ -387,6 +393,14 @@ interface SettingsPreferences {
 
     suspend fun setPlaybackQualityPreferences(preferences: PlaybackQualityPreferences)
 
+    /** Changes the general quality values in one transaction, so quick changes cannot undo each other. */
+    suspend fun updatePlaybackQualityPreferences(
+        transform: (PlaybackQualityPreferences) -> PlaybackQualityPreferences
+    )
+
+    /** Switches profile. Custom starts from the previous profile's limits only until it has values of its own. */
+    suspend fun selectPlaybackQualityProfile(profile: PlaybackQualityProfile)
+
     suspend fun setPlayerWifiMaxVideoHeight(maxHeight: Int?)
 
     suspend fun setPlayerEthernetMaxVideoHeight(maxHeight: Int?)
@@ -516,8 +530,8 @@ interface SettingsPreferences {
 
     suspend fun setVodVariantPreferenceMode(mode: VodVariantPreferenceMode)
 
-    val movieFeaturedMode: Flow<String?> get() = kotlinx.coroutines.flow.flowOf(null)
-    val seriesFeaturedMode: Flow<String?> get() = kotlinx.coroutines.flow.flowOf(null)
+    val movieFeaturedMode: Flow<String?> get() = flowOf(null)
+    val seriesFeaturedMode: Flow<String?> get() = flowOf(null)
     suspend fun setVodFeaturedMode(series: Boolean, mode: String) {
         throw UnsupportedOperationException("Featured preferences unavailable")
     }
@@ -626,3 +640,23 @@ interface SettingsPreferences {
 
     suspend fun clearAllRecentData()
 }
+
+/** The limit saved for [scope], else the one at [fallback]: a limit saved earlier for all versions of a channel. */
+fun SettingsPreferences.getPlaybackQualityPreference(
+    scope: PlaybackQualityPreferenceScope?,
+    fallback: PlaybackQualityPreferenceScope?
+): Flow<ScopedPlaybackQualityPreference?> {
+    val saved = scope?.let(::getPlaybackQualityPreference) ?: flowOf(null)
+    if (fallback == null) return saved
+    return saved.combine(getPlaybackQualityPreference(fallback)) { own, shared -> own ?: shared }
+}
+
+/** The limit that applies to the version of [channel] that plays now. */
+fun SettingsPreferences.getLivePlaybackQualityPreference(
+    channel: com.streamvault.domain.model.Channel
+): Flow<ScopedPlaybackQualityPreference?> = getPlaybackQualityPreference(
+    scope = PlaybackQualityPreferenceScope.liveChannel(
+        channel.providerId, channel.currentVariant?.streamId?.takeIf { it > 0L } ?: channel.streamId
+    ),
+    fallback = PlaybackQualityPreferenceScope.liveChannelGroup(channel.providerId, channel.logicalGroupId)
+)

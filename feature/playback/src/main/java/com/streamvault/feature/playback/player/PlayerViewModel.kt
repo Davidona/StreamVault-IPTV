@@ -2,6 +2,11 @@ package com.streamvault.feature.playback.player
 
 import android.net.Uri
 import android.os.SystemClock
+import kotlinx.coroutines.flow.dropWhile
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.flatMapLatest
+import com.streamvault.domain.settings.PlaybackQualityLimit
 import com.streamvault.core.navigation.StremioPlaybackReference
 import com.streamvault.core.navigation.PlaybackStartMode
 import com.streamvault.core.navigation.StremioSubtitlePlaybackSource
@@ -119,6 +124,7 @@ class PlayerViewModel @Inject constructor(
     internal var zapPendingTargetChannelId: Long? = null
     companion object {
         private const val MIN_WATCHED_FOR_AUTO_PLAY_MS = 5_000L
+        private const val QUALITY_NOTICE_SETTLE_MS = 700L
         private const val AUTO_PLAY_COUNTDOWN_SECONDS = 10
         private const val LOW_BANDWIDTH_THRESHOLD_BPS = 500_000L
         internal val PLAYBACK_TIMER_PRESETS_MINUTES = setOf(0, 15, 30, 45, 60, 90, 120)
@@ -507,12 +513,14 @@ class PlayerViewModel @Inject constructor(
     internal var currentSeriesId: Long? = null
     internal var currentRemoteContentId: String? = null
     internal var currentRemoteSeriesId: String? = null
-    private val currentPlaybackQualityScopeFlow = MutableStateFlow<PlaybackQualityPreferenceScope?>(null)
+    private val currentPlaybackQualityScopeFlow = MutableStateFlow<ContentQualityScope?>(null)
+    internal val shownQualityNoticeKeys = mutableSetOf<Any>()
+    internal var shownQualityNoticeMessage: String? = null
     private val currentPlaybackQualityProviderIdFlow = MutableStateFlow<Long?>(null)
     internal val temporaryPlaybackQualityPreferenceFlow = MutableStateFlow<ScopedPlaybackQualityPreference?>(null)
     val temporaryPlaybackQualityPreference: StateFlow<ScopedPlaybackQualityPreference?> =
         temporaryPlaybackQualityPreferenceFlow.asStateFlow()
-    val playbackQualityPreferenceScope: StateFlow<PlaybackQualityPreferenceScope?> =
+    internal val contentQualityScope: StateFlow<ContentQualityScope?> =
         currentPlaybackQualityScopeFlow.asStateFlow()
     val savedPlaybackQualityPreference: StateFlow<ScopedPlaybackQualityPreference?> =
         currentPlaybackQualityScopeFlow.flatMapLatest { scope ->
@@ -526,6 +534,12 @@ class PlayerViewModel @Inject constructor(
                 ?.let(playerPreferencesCoordinator::getPlaybackQualityPreference)
                 ?: flowOf(null)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), null)
+    /** Whether Settings hold any limit that this item could be freed from. */
+    val hasGeneralQualityLimit: StateFlow<Boolean> =
+        playerPreferencesCoordinator.playbackQualityPreferences.map { preferences ->
+            listOf(preferences.profileLimit(), preferences.wifiLimit, preferences.ethernetLimit)
+                .any { it != PlaybackQualityLimit.NONE }
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), false)
     internal var currentSeasonNumber: Int? = null
     internal var currentEpisodeNumber: Int? = null
     internal var currentStableEpisodeId: Long? = null
@@ -734,7 +748,7 @@ class PlayerViewModel @Inject constructor(
                         ?.let(playerPreferencesCoordinator::getPlaybackQualityPreference)
                         ?: flowOf(null)
                     val contentPreference = contentScope
-                        ?.takeIf { it.providerId == providerId }
+                        ?.takeIf { it.scope.providerId == providerId }
                         ?.let(playerPreferencesCoordinator::getPlaybackQualityPreference)
                         ?: flowOf(null)
                     combine(providerPreference, contentPreference) { provider, content ->
@@ -742,6 +756,10 @@ class PlayerViewModel @Inject constructor(
                     }.combine(temporaryPlaybackQualityPreferenceFlow) { (provider, content), temporary ->
                         Triple(provider, content, temporary)
                     }
+                }
+                // Until the first limits are read there is nothing to say; a preview being adopted has its own.
+                .dropWhile { (provider, content, temporary) ->
+                    provider == null && content == null && temporary == null
                 }
                 .combine(activePlayerEngineFlow) { preferences, engine -> engine to preferences }
                 .collect { (engine, preferences) ->
@@ -751,6 +769,12 @@ class PlayerViewModel @Inject constructor(
                         temporarySelection = preferences.third
                     )
                 }
+        }
+        viewModelScope.launch {
+            // Tracks and limits arrive separately while a stream starts; wait until they settle.
+            activePlayerEngineFlow.flatMapLatest { it.playbackQualityNotice }
+                .debounce(QUALITY_NOTICE_SETTLE_MS)
+                .collect(::onPlaybackQualityNotice)
         }
         viewModelScope.launch {
             openSubtitlesAccountManager.account.collect { account ->
@@ -1194,13 +1218,14 @@ class PlayerViewModel @Inject constructor(
         val seriesRemoteId = currentRemoteSeriesId
             ?: series?.providerSeriesId?.trim()?.takeIf(String::isNotBlank)
             ?: series?.seriesId?.takeIf { it > 0L }?.toString()
-        val scope = buildPlaybackQualityPreferenceScope(
+        val scope = buildContentQualityScope(
             providerId = providerId,
             contentType = currentContentType,
             remoteContentId = currentRemoteContentId,
             remoteSeriesId = seriesRemoteId,
             liveLogicalGroupId = liveChannel?.logicalGroupId,
-            liveRemoteStreamId = liveChannel?.streamId
+            liveRemoteStreamId = liveChannel?.currentVariant?.streamId?.takeIf { it > 0L }
+                ?: liveChannel?.streamId
         )
         currentPlaybackQualityProviderIdFlow.value = providerId.takeIf { it > 0L }
         currentPlaybackQualityScopeFlow.value = scope

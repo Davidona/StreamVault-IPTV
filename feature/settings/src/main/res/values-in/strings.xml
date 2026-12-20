@@ -889,7 +889,6 @@
     <string name="settings_quality_cap_mbps">%1$d Mbps</string>
     <string name="settings_wifi_quality_bitrate_cap">Bitrate video maksimum melalui Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Bitrate video maksimum melalui Ethernet</string>
-    <string name="settings_quality_cap_no_additional_limit">Tidak ada batas tambahan</string>
     <string name="settings_recording_failure_output_too_slow">Tujuan rekaman tidak dapat mengikuti pemutaran langsung.</string>
     <string name="settings_hide_stremio_addons">Sembunyikan add-on Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">Sembunyikan penjelajahan, pemasangan, dan riwayat add-on. Add-on yang terpasang tetap tersimpan.</string>
@@ -1254,4 +1253,11 @@
     <string name="settings_cast_audio_conversion_keep_dolby">Pertahankan audio Dolby</string>
     <string name="settings_cast_audio_conversion_off">Nonaktif</string>
     <string name="settings_cast_audio_conversion_description">Saat melakukan cast, ponsel mengonversi audio yang tidak dapat diputar TV (seperti MP2, DTS, atau Dolby) agar diputar dengan suara. Menggunakan lebih banyak baterai. Pilih Pertahankan audio Dolby jika TV Anda mengirim Dolby ke soundbar atau receiver AV.</string>
+    <string name="settings_quality_saved_limits_title">Batas kualitas tersimpan</string>
+    <string name="settings_quality_saved_limits_none">Tidak ada</string>
+    <string name="settings_quality_saved_limits_hint">Ini menggantikan batas umum Anda. Pilih salah satu untuk menghapusnya.</string>
+    <string name="settings_quality_provider_title">Batas kualitas untuk penyedia ini</string>
+    <string name="settings_quality_saved_limit_provider">Seluruh penyedia</string>
+    <string name="settings_quality_saved_limit_all_versions">%1$s (semua versi)</string>
+    <string name="settings_quality_saved_limit_unknown">Item tidak lagi ada dalam daftar</string>
 </resources>

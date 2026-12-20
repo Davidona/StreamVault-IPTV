@@ -889,7 +889,6 @@
     <string name="settings_quality_cap_mbps">%1$d Mbps</string>
     <string name="settings_wifi_quality_bitrate_cap">Maksimal videobithastighed via Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Maksimal videobithastighed via Ethernet</string>
-    <string name="settings_quality_cap_no_additional_limit">Ingen yderligere begrænsning</string>
     <string name="settings_recording_failure_output_too_slow">Optagelsesdestinationen kunne ikke følge med liveafspilningen.</string>
     <string name="settings_hide_stremio_addons">Skjul Stremio-kompatible tilføjelser</string>
     <string name="settings_hide_stremio_addons_subtitle">Skjul gennemsyn, installation og historik for tilføjelser. Installerede tilføjelser bevares.</string>
@@ -1254,4 +1253,11 @@
     <string name="settings_cast_audio_conversion_keep_dolby">Behold Dolby-lyd</string>
     <string name="settings_cast_audio_conversion_off">Fra</string>
     <string name="settings_cast_audio_conversion_description">Når du caster, konverterer telefonen lyd, som tv\'et ikke kan afspille (f.eks. MP2, DTS eller Dolby), så den afspilles med lyd. Bruger mere batteri. Vælg Behold Dolby-lyd, hvis dit tv sender Dolby til en soundbar eller AV-receiver.</string>
+    <string name="settings_quality_saved_limits_title">Gemte kvalitetsgrænser</string>
+    <string name="settings_quality_saved_limits_none">Ingen</string>
+    <string name="settings_quality_saved_limits_hint">Disse erstatter dine generelle grænser. Vælg en for at fjerne den.</string>
+    <string name="settings_quality_provider_title">Kvalitetsgrænser for denne udbyder</string>
+    <string name="settings_quality_saved_limit_provider">Hele udbyderen</string>
+    <string name="settings_quality_saved_limit_all_versions">%1$s (alle versioner)</string>
+    <string name="settings_quality_saved_limit_unknown">Elementet findes ikke længere på listen</string>
 </resources>

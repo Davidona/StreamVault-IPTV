@@ -892,7 +892,6 @@
     <string name="settings_quality_cap_mbps">%1$d Mbps</string>
     <string name="settings_wifi_quality_bitrate_cap">Максимални битрејт видеа преко Wi-Fi мреже</string>
     <string name="settings_ethernet_quality_bitrate_cap">Максимални битрејт видеа преко Ethernet мреже</string>
-    <string name="settings_quality_cap_no_additional_limit">Без додатног ограничења</string>
     <string name="settings_recording_failure_output_too_slow">Одредиште снимања није могло да прати репродукцију уживо.</string>
     <string name="settings_hide_stremio_addons">Сакриј Stremio додатке</string>
     <string name="settings_hide_stremio_addons_subtitle">Сакрива прегледање, инсталирање и историју додатака. Инсталирани додаци се задржавају.</string>
@@ -1255,4 +1254,11 @@
     <string name="settings_cast_audio_conversion_keep_dolby">Задржи Dolby звук</string>
     <string name="settings_cast_audio_conversion_off">Искључено</string>
     <string name="settings_cast_audio_conversion_description">Приликом пребацивања телефон конвертује звук који телевизор не може да пусти (као што су MP2, DTS или Dolby) да би се пуштао са звуком. Троши више батерије. Изаберите Задржи Dolby звук ако телевизор шаље Dolby на саундбар или AV пријемник.</string>
+    <string name="settings_quality_saved_limits_title">Сачувана ограничења квалитета</string>
+    <string name="settings_quality_saved_limits_none">Ниједно</string>
+    <string name="settings_quality_saved_limits_hint">Она замењују ваша општа ограничења. Изаберите једно да га уклоните.</string>
+    <string name="settings_quality_provider_title">Ограничења квалитета за овог провајдера</string>
+    <string name="settings_quality_saved_limit_provider">Цео провајдер</string>
+    <string name="settings_quality_saved_limit_all_versions">%1$s (све верзије)</string>
+    <string name="settings_quality_saved_limit_unknown">Ставка више није на листи</string>
 </resources>

@@ -889,7 +889,6 @@
     <string name="settings_quality_cap_mbps">%1$d Mbps</string>
     <string name="settings_wifi_quality_bitrate_cap">Maximális videó bitráta Wi-Fi-hálózaton</string>
     <string name="settings_ethernet_quality_bitrate_cap">Maximális videó bitráta Ethernet-hálózaton</string>
-    <string name="settings_quality_cap_no_additional_limit">Nincs további korlát</string>
     <string name="settings_recording_failure_output_too_slow">A felvétel célhelye nem tudta követni az élő lejátszás tempóját.</string>
     <string name="settings_hide_stremio_addons">Stremio-kiegészítők elrejtése</string>
     <string name="settings_hide_stremio_addons_subtitle">A kiegészítők böngészésének, telepítésének és előzményeinek elrejtése. A telepített kiegészítők megmaradnak.</string>
@@ -1254,4 +1253,11 @@
     <string name="settings_cast_audio_conversion_keep_dolby">Dolby-hang megtartása</string>
     <string name="settings_cast_audio_conversion_off">Ki</string>
     <string name="settings_cast_audio_conversion_description">Átküldéskor a telefon átalakítja azt a hangot, amelyet a TV nem tud lejátszani (például MP2, DTS vagy Dolby), hogy hanggal szóljon. Több akkumulátort használ. Válassza a Dolby-hang megtartása lehetőséget, ha a TV a Dolbyt hangprojektornak vagy AV-erősítőnek küldi.</string>
+    <string name="settings_quality_saved_limits_title">Mentett minőségi korlátok</string>
+    <string name="settings_quality_saved_limits_none">Nincs</string>
+    <string name="settings_quality_saved_limits_hint">Ezek felülbírálják az általános korlátokat. Válassz egyet az eltávolításhoz.</string>
+    <string name="settings_quality_provider_title">Minőségi korlátok ehhez a szolgáltatóhoz</string>
+    <string name="settings_quality_saved_limit_provider">Teljes szolgáltató</string>
+    <string name="settings_quality_saved_limit_all_versions">%1$s (minden verzió)</string>
+    <string name="settings_quality_saved_limit_unknown">A tétel már nincs a listában</string>
 </resources>

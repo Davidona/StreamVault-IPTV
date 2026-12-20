@@ -889,7 +889,6 @@
     <string name="settings_quality_cap_mbps">%1$d Mbps</string>
     <string name="settings_wifi_quality_bitrate_cap">Wi-Fi पर अधिकतम वीडियो बिटरेट</string>
     <string name="settings_ethernet_quality_bitrate_cap">Ethernet पर अधिकतम वीडियो बिटरेट</string>
-    <string name="settings_quality_cap_no_additional_limit">कोई अतिरिक्त सीमा नहीं</string>
     <string name="settings_recording_failure_output_too_slow">रिकॉर्डिंग गंतव्य लाइव प्लेबैक की गति के साथ नहीं चल सका।</string>
     <string name="settings_hide_stremio_addons">Stremio ऐड-ऑन छिपाएँ</string>
     <string name="settings_hide_stremio_addons_subtitle">ऐड-ऑन ब्राउज़िंग, इंस्टॉलेशन और इतिहास छिपाएँ। इंस्टॉल किए गए ऐड-ऑन सुरक्षित रहते हैं।</string>
@@ -1252,4 +1251,11 @@
     <string name="settings_cast_audio_conversion_keep_dolby">Dolby ऑडियो रखें</string>
     <string name="settings_cast_audio_conversion_off">बंद</string>
     <string name="settings_cast_audio_conversion_description">कास्ट करते समय फ़ोन वह ऑडियो बदल देता है जिसे टीवी नहीं चला सकता (जैसे MP2, DTS या Dolby), ताकि वह आवाज़ के साथ चले। इसमें ज़्यादा बैटरी लगती है। अगर आपका टीवी Dolby को साउंडबार या AV रिसीवर को भेजता है, तो Dolby ऑडियो रखें चुनें।</string>
+    <string name="settings_quality_saved_limits_title">सहेजी गई क्वालिटी सीमाएँ</string>
+    <string name="settings_quality_saved_limits_none">कोई नहीं</string>
+    <string name="settings_quality_saved_limits_hint">ये आपकी सामान्य सीमाओं की जगह लेती हैं। हटाने के लिए कोई एक चुनें।</string>
+    <string name="settings_quality_provider_title">इस प्रदाता के लिए क्वालिटी सीमाएँ</string>
+    <string name="settings_quality_saved_limit_provider">पूरा प्रदाता</string>
+    <string name="settings_quality_saved_limit_all_versions">%1$s (सभी वर्शन)</string>
+    <string name="settings_quality_saved_limit_unknown">आइटम अब सूची में नहीं है</string>
 </resources>

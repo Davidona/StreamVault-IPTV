@@ -886,7 +886,6 @@
     <string name="settings_quality_cap_mbps">%1$d Mbps</string>
     <string name="settings_wifi_quality_bitrate_cap">Wi-Fi 最高影片位元率</string>
     <string name="settings_ethernet_quality_bitrate_cap">乙太網路最高影片位元率</string>
-    <string name="settings_quality_cap_no_additional_limit">無額外限制</string>
     <string name="settings_recording_failure_output_too_slow">錄影目的地無法跟上直播播放。</string>
     <string name="settings_hide_stremio_addons">隱藏 Stremio 擴充套件</string>
     <string name="settings_hide_stremio_addons_subtitle">隱藏擴充套件瀏覽、安裝與記錄。已安裝的擴充套件會保留。</string>
@@ -1249,4 +1248,11 @@
     <string name="settings_cast_audio_conversion_keep_dolby">保留 Dolby 音訊</string>
     <string name="settings_cast_audio_conversion_off">關閉</string>
     <string name="settings_cast_audio_conversion_description">投放時，手機會轉換電視無法播放的音訊（例如 MP2、DTS 或 Dolby），讓影片能有聲音播放。會消耗較多電量。如果您的電視會將 Dolby 傳送到劇院音響或 AV 接收器，請選擇「保留 Dolby 音訊」。</string>
+    <string name="settings_quality_saved_limits_title">已儲存的畫質上限</string>
+    <string name="settings_quality_saved_limits_none">無</string>
+    <string name="settings_quality_saved_limits_hint">這些上限會取代您的一般上限。選擇一項即可移除。</string>
+    <string name="settings_quality_provider_title">此供應商的畫質上限</string>
+    <string name="settings_quality_saved_limit_provider">整個供應商</string>
+    <string name="settings_quality_saved_limit_all_versions">%1$s(所有版本)</string>
+    <string name="settings_quality_saved_limit_unknown">該項目已不在清單中</string>
 </resources>

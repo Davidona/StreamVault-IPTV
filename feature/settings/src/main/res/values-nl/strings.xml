@@ -889,7 +889,6 @@
     <string name="settings_quality_cap_mbps">%1$d Mbps</string>
     <string name="settings_wifi_quality_bitrate_cap">Maximale videobitsnelheid via wifi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Maximale videobitsnelheid via ethernet</string>
-    <string name="settings_quality_cap_no_additional_limit">Geen extra limiet</string>
     <string name="settings_recording_failure_output_too_slow">De opnamelocatie kon het live afspelen niet bijhouden.</string>
     <string name="settings_hide_stremio_addons">Stremio-add-ons verbergen</string>
     <string name="settings_hide_stremio_addons_subtitle">Verberg het browsen, installeren en de geschiedenis van add-ons. Geïnstalleerde add-ons blijven behouden.</string>
@@ -1254,4 +1253,11 @@
     <string name="settings_cast_audio_conversion_keep_dolby">Dolby-audio behouden</string>
     <string name="settings_cast_audio_conversion_off">Uit</string>
     <string name="settings_cast_audio_conversion_description">Tijdens het casten zet de telefoon audio om die de tv niet kan afspelen (zoals MP2, DTS of Dolby), zodat deze met geluid wordt afgespeeld. Gebruikt meer batterij. Kies Dolby-audio behouden als je tv Dolby doorstuurt naar een soundbar of AV-receiver.</string>
+    <string name="settings_quality_saved_limits_title">Opgeslagen kwaliteitslimieten</string>
+    <string name="settings_quality_saved_limits_none">Geen</string>
+    <string name="settings_quality_saved_limits_hint">Deze vervangen uw algemene limieten. Selecteer er een om die te verwijderen.</string>
+    <string name="settings_quality_provider_title">Kwaliteitslimieten voor deze aanbieder</string>
+    <string name="settings_quality_saved_limit_provider">Hele aanbieder</string>
+    <string name="settings_quality_saved_limit_all_versions">%1$s (alle versies)</string>
+    <string name="settings_quality_saved_limit_unknown">Item staat niet meer in de lijst</string>
 </resources>

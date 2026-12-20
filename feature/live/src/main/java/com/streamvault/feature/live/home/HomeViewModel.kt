@@ -2,6 +2,7 @@ package com.streamvault.feature.live.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.streamvault.player.applyLivePlaybackQualityLimits
 import com.streamvault.player.di.AuxiliaryPlayerEngine
 import com.streamvault.feature.live.api.LiveMultiViewStatusPort
 import com.streamvault.feature.live.api.LivePreviewHandoffPort
@@ -1279,6 +1280,7 @@ class HomeViewModel @Inject constructor(
                         videoMode = preferencesRepository.playerVideoDecoderMode.first()
                     )
                     engine.setSurfaceMode(preferencesRepository.playerSurfaceMode.first())
+                    engine.applyLivePlaybackQualityLimits(preferencesRepository, channel)
                     engine.setPlaybackBufferMode(preferencesRepository.playerPlaybackBufferMode.first())
                     engine.setFastRetryOnTransientFailures(
                         preferencesRepository.playerFastRetryOnTransientFailures.first()

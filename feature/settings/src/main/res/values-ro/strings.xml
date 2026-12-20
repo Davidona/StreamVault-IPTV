@@ -892,7 +892,6 @@
     <string name="settings_quality_cap_mbps">%1$d Mbps</string>
     <string name="settings_wifi_quality_bitrate_cap">Rată maximă de biți video prin Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Rată maximă de biți video prin Ethernet</string>
-    <string name="settings_quality_cap_no_additional_limit">Fără limită suplimentară</string>
     <string name="settings_recording_failure_output_too_slow">Destinația înregistrării nu a putut ține pasul cu redarea în direct.</string>
     <string name="settings_hide_stremio_addons">Ascundeți extensiile Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">Ascundeți navigarea, instalarea și istoricul extensiilor. Extensiile instalate sunt păstrate.</string>
@@ -1257,4 +1256,11 @@
     <string name="settings_cast_audio_conversion_keep_dolby">Păstrează audio Dolby</string>
     <string name="settings_cast_audio_conversion_off">Dezactivat</string>
     <string name="settings_cast_audio_conversion_description">La transmitere, telefonul convertește sunetul pe care televizorul nu îl poate reda (cum ar fi MP2, DTS sau Dolby), astfel încât să fie redat cu sunet. Consumă mai multă baterie. Alege Păstrează audio Dolby dacă televizorul trimite Dolby către o soundbar sau un receiver AV.</string>
+    <string name="settings_quality_saved_limits_title">Limite de calitate salvate</string>
+    <string name="settings_quality_saved_limits_none">Niciuna</string>
+    <string name="settings_quality_saved_limits_hint">Acestea înlocuiesc limitele tale generale. Selectează una pentru a o elimina.</string>
+    <string name="settings_quality_provider_title">Limite de calitate pentru acest furnizor</string>
+    <string name="settings_quality_saved_limit_provider">Întregul furnizor</string>
+    <string name="settings_quality_saved_limit_all_versions">%1$s (toate versiunile)</string>
+    <string name="settings_quality_saved_limit_unknown">Elementul nu mai este în listă</string>
 </resources>

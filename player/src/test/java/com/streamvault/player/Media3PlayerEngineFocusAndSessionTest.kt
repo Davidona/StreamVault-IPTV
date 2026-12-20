@@ -52,15 +52,8 @@ class Media3PlayerEngineFocusAndSessionTest {
         method.invoke(engine, stream, false, null, autoPlay)
     }
 
-    @Suppress("UNCHECKED_CAST")
-    private fun gateFlow() = Media3PlayerEngine::class.java.getDeclaredField("_playbackQualityGate")
-        .apply { isAccessible = true }.get(engine) as MutableStateFlow<PlaybackQualityGateState?>
-
     private fun exo() = Media3PlayerEngine::class.java.getDeclaredField("exoPlayer")
         .apply { isAccessible = true }.get(engine) as ExoPlayer
-
-    private fun intentField() = Media3PlayerEngine::class.java.getDeclaredField("qualityGateResumeIntent")
-        .apply { isAccessible = true }
 
     private fun focusLossIntentField() = Media3PlayerEngine::class.java.getDeclaredField("focusLossResumeIntent")
         .apply { isAccessible = true }
@@ -78,25 +71,6 @@ class Media3PlayerEngineFocusAndSessionTest {
         prepareInternal(autoPlay = true)
 
         assertThat(audioShadow.lastAudioFocusRequest).isNotNull()
-    }
-
-    @Test
-    fun `focus regain during the quality gate records intent and does not play`() {
-        prepareInternal(autoPlay = true)
-        val player = exo()
-        gateFlow().value = PlaybackQualityGateState(
-            candidate = PlayerTrack("v", "1080p", null, TrackType.VIDEO, isSelected = false),
-            limit = com.streamvault.domain.settings.PlaybackQualityLimit(maxVideoHeight = 720),
-            issues = setOf(com.streamvault.domain.settings.VideoQualityIssue.EXCEEDS_HEIGHT_LIMIT)
-        )
-        player.playWhenReady = false
-        focusLossIntentField().setBoolean(engine, true)
-        intentField().setBoolean(engine, false)
-
-        engine.resumeFromAudioFocus()
-
-        assertThat(player.playWhenReady).isFalse()
-        assertThat(intentField().getBoolean(engine)).isTrue()
     }
 
     @Test
@@ -209,7 +183,7 @@ class Media3PlayerEngineFocusAndSessionTest {
     }
 
     @Test
-    fun `play intent follows the quality gate and focus loss instead of raw playWhenReady`() {
+    fun `play intent follows focus loss instead of raw playWhenReady`() {
         prepareInternal(autoPlay = true)
         val playIntent = Media3PlayerEngine::class.java.getDeclaredMethod("enginePlayIntent")
             .apply { isAccessible = true }
@@ -219,17 +193,6 @@ class Media3PlayerEngineFocusAndSessionTest {
 
         focusLossIntentField().setBoolean(engine, true)
         assertThat(playIntent.invoke(engine)).isEqualTo(true)
-
-        focusLossIntentField().setBoolean(engine, false)
-        gateFlow().value = PlaybackQualityGateState(
-            candidate = PlayerTrack("v", "1080p", null, TrackType.VIDEO, isSelected = false),
-            limit = com.streamvault.domain.settings.PlaybackQualityLimit(maxVideoHeight = 720),
-            issues = setOf(com.streamvault.domain.settings.VideoQualityIssue.EXCEEDS_HEIGHT_LIMIT)
-        )
-        intentField().setBoolean(engine, true)
-        assertThat(playIntent.invoke(engine)).isEqualTo(true)
-        intentField().setBoolean(engine, false)
-        assertThat(playIntent.invoke(engine)).isEqualTo(false)
     }
 
     @Test

@@ -69,8 +69,6 @@ class PlayerTrackController(
     private var providerQualityPreference: ScopedPlaybackQualityPreference? = null
     private var contentQualityPreference: ScopedPlaybackQualityPreference? = null
     private var temporaryQualityPreference: ScopedPlaybackQualityPreference? = null
-    private var consentedVideoTrackId: String? = null
-    private var consentedVideoQualityIssues: Set<com.streamvault.domain.settings.VideoQualityIssue> = emptySet()
     private var vodTrackPreferences: VodTrackPreferences? = null
     private var pendingExternalSubtitleAutoSelect: SubtitleTrackSource? = null
     /** The user chose "Off" this session; survives the per-stream reset of [vodTrackPreferences] (live channel zaps). */
@@ -83,7 +81,6 @@ class PlayerTrackController(
         _availableVideoTracks.value = emptyList()
         if (!preserveVideoSelection) {
             selectedVideoTrackId = PLAYER_TRACK_AUTO_ID
-            clearQualityConsent()
         }
         pendingExternalSubtitleAutoSelect = null
     }
@@ -119,9 +116,7 @@ class PlayerTrackController(
         constrainResolutionForMultiView: Boolean,
         compatibilityMode: Boolean = false
     ) {
-        val policy = policyForCurrentVideoSelection(
-            resolveQualityPolicy(constrainResolutionForMultiView, compatibilityMode)
-        )
+        val policy = resolveQualityPolicy(constrainResolutionForMultiView, compatibilityMode)
         revalidateVideoOverride(player, policy)
         val updated = player.trackSelectionParameters
             .buildUpon()
@@ -214,7 +209,6 @@ class PlayerTrackController(
             ethernetLimit = playbackQualityPreferences.ethernetLimit.copy(maxVideoHeight = ethernetMaxHeight)
         ).normalized()
         if (updated == playbackQualityPreferences) return false
-        clearQualityConsent()
         playbackQualityPreferences = updated
         return true
     }
@@ -222,7 +216,6 @@ class PlayerTrackController(
     fun setPlaybackQualityPreferences(preferences: PlaybackQualityPreferences): Boolean {
         val normalized = preferences.normalized()
         if (normalized == playbackQualityPreferences) return false
-        clearQualityConsent()
         playbackQualityPreferences = normalized
         return true
     }
@@ -236,19 +229,10 @@ class PlayerTrackController(
             contentPreference == contentQualityPreference &&
             temporarySelection == temporaryQualityPreference
         ) return false
-        clearQualityConsent()
         providerQualityPreference = providerDefault
         contentQualityPreference = contentPreference
         temporaryQualityPreference = temporarySelection
         return true
-    }
-
-    fun hasActiveQualityLimit(
-        constrainResolutionForMultiView: Boolean,
-        compatibilityMode: Boolean
-    ): Boolean {
-        val limit = resolveQualityPolicy(constrainResolutionForMultiView, compatibilityMode).limit
-        return limit.maxVideoHeight != null || limit.maxVideoBitrateBps != null
     }
 
     fun qualityPolicySnapshot(
@@ -276,113 +260,54 @@ class PlayerTrackController(
             "constraints=$activeConstraints"
     }
 
-    fun clearQualityConsent() {
-        consentedVideoTrackId = null
-        consentedVideoQualityIssues = emptySet()
-    }
-
-    fun playbackQualityGateState(
+    /**
+     * Set when every available quality is above the user's limit, so the lowest one plays instead.
+     * Limits choose between qualities; they never stop a stream that has nothing lower to offer.
+     */
+    fun playbackQualityNotice(
         constrainResolutionForMultiView: Boolean,
         compatibilityMode: Boolean
-    ): com.streamvault.player.PlaybackQualityGateState? {
+    ): com.streamvault.player.PlaybackQualityNotice? {
         val tracks = _availableVideoTracks.value.filter { it.id != PLAYER_TRACK_AUTO_ID }
         if (tracks.isEmpty()) return null
-
         val policy = resolveQualityPolicy(constrainResolutionForMultiView, compatibilityMode)
-        val userPolicy = policyForSources(
-            policy,
-            PlaybackQualityConstraintSource.entries.filterNot(::isRuntimeConstraint).toSet()
+        // Multiview and the compatibility decoder are the app's own preferences: nothing to tell the user.
+        val userConstraints = policy.constraints.filterNot { isRuntimeConstraint(it.source) }
+        val userPolicy = ResolvedPlaybackQualityPolicy(
+            limit = com.streamvault.domain.settings.PlaybackQualityLimit(
+                maxVideoHeight = userConstraints.firstNotNullOfOrNull { it.limit.maxVideoHeight },
+                maxVideoBitrateBps = userConstraints.firstNotNullOfOrNull { it.limit.maxVideoBitrateBps }
+            ),
+            constraints = userConstraints
         )
-        val runtimePolicy = policyForSources(
-            policy,
-            PlaybackQualityConstraintSource.entries.filter(::isRuntimeConstraint).toSet()
-        )
-        val consentedTrack = consentedVideoTrackId?.let { id -> tracks.firstOrNull { it.id == id } }
-        if (consentedTrack != null) {
-            if (runtimePolicy.evaluate(consentedTrack.toVideoQualityCandidate()).isEligible) return null
-            clearQualityConsent()
-        }
-        val hasUserLimit = userPolicy.limit.maxVideoHeight != null || userPolicy.limit.maxVideoBitrateBps != null
-        val hasRuntimeLimit = runtimePolicy.limit.maxVideoHeight != null || runtimePolicy.limit.maxVideoBitrateBps != null
-        if (!hasUserLimit && !hasRuntimeLimit) return null
-
-        val runtimeEligibleTracks = tracks.filter { track ->
-            runtimePolicy.evaluate(track.toVideoQualityCandidate()).isEligible
-        }
-        if (runtimeEligibleTracks.any { track ->
-                userPolicy.evaluate(track.toVideoQualityCandidate()).isEligible
-            }
-        ) return null
-
-        if (runtimeEligibleTracks.isEmpty()) {
-            val candidate = tracks.maxWithOrNull(
-                compareBy<PlayerTrack> { it.videoHeight ?: -1 }
-                    .thenBy { it.videoBitrateBps ?: -1L }
-                    .thenBy { it.id }
-            ) ?: return null
-            return com.streamvault.player.PlaybackQualityGateState(
-                candidate = candidate,
-                limit = policy.limit,
-                issues = policy.evaluate(candidate.toVideoQualityCandidate()).issues,
-                canContinueOnce = false
-            )
-        }
-
-        if (!hasUserLimit) return null
-
-        val candidate = runtimeEligibleTracks.asSequence()
-            .map { it to userPolicy.evaluate(it.toVideoQualityCandidate()) }
-            .filter { (_, evaluation) -> evaluation.issues.isNotEmpty() }
-            .sortedWith(
-                compareByDescending<Pair<PlayerTrack, com.streamvault.domain.settings.VideoQualityCandidateEvaluation>> {
-                    it.first.videoHeight ?: -1
-                }.thenByDescending { it.first.videoBitrateBps ?: -1L }
-                    .thenBy { it.first.id }
-            )
-            .firstOrNull()
-            ?: return null
-
-        return com.streamvault.player.PlaybackQualityGateState(
-            candidate = candidate.first,
+        if (tracks.any { userPolicy.evaluate(it.toVideoQualityCandidate()).isEligible }) return null
+        val playing = lowestVideoTrack(tracks) ?: return null
+        val issues = userPolicy.evaluate(playing.toVideoQualityCandidate()).issues
+        val heightExceeded = com.streamvault.domain.settings.VideoQualityIssue.EXCEEDS_HEIGHT_LIMIT in issues
+        return com.streamvault.player.PlaybackQualityNotice(
+            videoHeight = playing.videoHeight,
+            videoBitrateBps = playing.videoBitrateBps,
             limit = userPolicy.limit,
-            issues = candidate.second.issues
+            exceeded = if (heightExceeded) {
+                com.streamvault.domain.settings.VideoQualityIssue.EXCEEDS_HEIGHT_LIMIT
+            } else {
+                com.streamvault.domain.settings.VideoQualityIssue.EXCEEDS_BITRATE_LIMIT
+            },
+            source = (if (heightExceeded) userPolicy.heightSource else userPolicy.bitrateSource) ?: return null
         )
     }
 
-    fun continueVideoTrackOnce(
-        player: ExoPlayer,
-        trackId: String,
-        constrainResolutionForMultiView: Boolean,
-        compatibilityMode: Boolean
-    ): Boolean {
-        val gate = playbackQualityGateState(constrainResolutionForMultiView, compatibilityMode) ?: return false
-        if (!gate.canContinueOnce || gate.candidate.id != trackId) return false
-        val track = _availableVideoTracks.value.firstOrNull { it.id == trackId } ?: return false
-        val qualityPolicy = policyForCurrentVideoSelection(
-            resolveQualityPolicy(constrainResolutionForMultiView, compatibilityMode)
-        )
-        val runtimePolicy = policyForSources(
-            qualityPolicy,
-            PlaybackQualityConstraintSource.entries.filter(::isRuntimeConstraint).toSet()
-        )
-        val candidate = track.toVideoQualityCandidate()
-        val evaluation = qualityPolicy.evaluate(candidate)
-        if (evaluation.isEligible || !runtimePolicy.evaluate(candidate).isEligible) return false
-        val override = findOverride(player.currentTracks, C.TRACK_TYPE_VIDEO, trackId) ?: return false
+    private fun lowestVideoTrack(tracks: List<PlayerTrack>): PlayerTrack? = tracks.minWithOrNull(
+        compareBy<PlayerTrack> { it.videoHeight ?: Int.MAX_VALUE }
+            .thenBy { it.videoBitrateBps ?: Long.MAX_VALUE }
+    )
 
-        consentedVideoTrackId = trackId
-        consentedVideoQualityIssues = evaluation.issues
-        selectedVideoTrackId = trackId
-        val updated = player.trackSelectionParameters
-            .buildUpon()
-            .apply { applyVideoQualityLimit(policyForCurrentVideoSelection(qualityPolicy)) }
-            .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, false)
-            .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
-            .setOverrideForType(override)
-            .build()
-        if (updated != player.trackSelectionParameters) player.trackSelectionParameters = updated
-        _availableVideoTracks.update { tracks -> tracks.map { it.copy(isSelected = it.id == trackId) } }
-        return true
+    /** A quality within the limits, or the lowest one when none is. */
+    private fun ResolvedPlaybackQualityPolicy.allowsSelecting(track: PlayerTrack): Boolean {
+        if (evaluate(track.toVideoQualityCandidate()).isEligible) return true
+        val tracks = _availableVideoTracks.value.filter { it.id != PLAYER_TRACK_AUTO_ID }
+        return tracks.none { evaluate(it.toVideoQualityCandidate()).isEligible } &&
+            lowestVideoTrack(tracks)?.id == track.id
     }
 
     fun onTracksChanged(tracks: Tracks) {
@@ -442,9 +367,6 @@ class PlayerTrackController(
             selectedTrackId = selectedVideoTrackId,
             availableTrackIds = videoTracks.map(PlayerTrack::id)
         )
-        if (videoTracks.isNotEmpty() && consentedVideoTrackId?.let { id -> videoTracks.none { it.id == id } } == true) {
-            clearQualityConsent()
-        }
 
         _availableAudioTracks.value = audioTracks
         // Files the user keeps beside the video come before embedded tracks; sortedBy is stable,
@@ -476,9 +398,7 @@ class PlayerTrackController(
     ) {
         if (selectedVideoTrackId == PLAYER_TRACK_AUTO_ID) return
         if (_availableVideoTracks.value.none { it.id != PLAYER_TRACK_AUTO_ID }) return
-        val policy = policyForCurrentVideoSelection(
-            resolveQualityPolicy(constrainResolutionForMultiView, compatibilityMode)
-        )
+        val policy = resolveQualityPolicy(constrainResolutionForMultiView, compatibilityMode)
         revalidateVideoOverride(player, policy)
         if (selectedVideoTrackId == PLAYER_TRACK_AUTO_ID) return
         val override = findOverride(player.currentTracks, C.TRACK_TYPE_VIDEO, selectedVideoTrackId)
@@ -528,23 +448,12 @@ class PlayerTrackController(
                 .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
                 .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, false)
                 .build()
-            clearQualityConsent()
             selectedVideoTrackId = PLAYER_TRACK_AUTO_ID
         } else {
             val selectedTrack = _availableVideoTracks.value.firstOrNull { it.id == trackId } ?: return false
-            val policy = policyForCurrentVideoSelection(
-                resolveQualityPolicy(constrainResolutionForMultiView, compatibilityMode)
-            )
-            val evaluation = policy.evaluate(
-                com.streamvault.domain.settings.VideoQualityCandidate(
-                    identity = selectedTrack.id,
-                    height = selectedTrack.videoHeight,
-                    advertisedBitrateBps = selectedTrack.videoBitrateBps
-                )
-            )
-            if (!evaluation.isEligible) return false
+            val policy = resolveQualityPolicy(constrainResolutionForMultiView, compatibilityMode)
+            if (!policy.allowsSelecting(selectedTrack)) return false
             val override = findOverride(player.currentTracks, C.TRACK_TYPE_VIDEO, trackId) ?: return false
-            if (trackId != consentedVideoTrackId) clearQualityConsent()
             player.trackSelectionParameters = player.trackSelectionParameters
                 .buildUpon()
                 .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, false)
@@ -568,11 +477,8 @@ class PlayerTrackController(
     ): Boolean {
         if (trackId == PLAYER_TRACK_AUTO_ID) return true
         val track = _availableVideoTracks.value.firstOrNull { it.id == trackId } ?: return false
-        val policy = policyForCurrentVideoSelection(
-            resolveQualityPolicy(constrainResolutionForMultiView, compatibilityMode)
-        )
-        val candidate = track.toVideoQualityCandidate()
-        return policy.evaluate(candidate).isEligible &&
+        val policy = resolveQualityPolicy(constrainResolutionForMultiView, compatibilityMode)
+        return policy.allowsSelecting(track) &&
             findOverride(player.currentTracks, C.TRACK_TYPE_VIDEO, trackId) != null
     }
 
@@ -742,44 +648,6 @@ class PlayerTrackController(
         )
     }
 
-    private fun policyForCurrentVideoSelection(
-        policy: ResolvedPlaybackQualityPolicy
-    ): ResolvedPlaybackQualityPolicy {
-        if (selectedVideoTrackId != consentedVideoTrackId || consentedVideoQualityIssues.isEmpty()) return policy
-        val hardLimits = policyForSources(
-            policy,
-            PlaybackQualityConstraintSource.entries.filter(::isRuntimeConstraint).toSet()
-        ).limit
-        val relaxHeight = consentedVideoQualityIssues.any {
-            it == com.streamvault.domain.settings.VideoQualityIssue.EXCEEDS_HEIGHT_LIMIT ||
-                it == com.streamvault.domain.settings.VideoQualityIssue.UNKNOWN_HEIGHT
-        }
-        val relaxBitrate = consentedVideoQualityIssues.any {
-            it == com.streamvault.domain.settings.VideoQualityIssue.EXCEEDS_BITRATE_LIMIT ||
-                it == com.streamvault.domain.settings.VideoQualityIssue.UNKNOWN_BITRATE
-        }
-        return policy.copy(
-            limit = com.streamvault.domain.settings.PlaybackQualityLimit(
-                maxVideoHeight = if (relaxHeight) hardLimits.maxVideoHeight else policy.limit.maxVideoHeight,
-                maxVideoBitrateBps = if (relaxBitrate) hardLimits.maxVideoBitrateBps else policy.limit.maxVideoBitrateBps
-            )
-        )
-    }
-
-    private fun policyForSources(
-        policy: ResolvedPlaybackQualityPolicy,
-        sources: Set<PlaybackQualityConstraintSource>
-    ): ResolvedPlaybackQualityPolicy {
-        val constraints = policy.constraints.filter { it.source in sources }
-        return ResolvedPlaybackQualityPolicy(
-            limit = com.streamvault.domain.settings.PlaybackQualityLimit(
-                maxVideoHeight = constraints.mapNotNull { it.limit.maxVideoHeight }.minOrNull(),
-                maxVideoBitrateBps = constraints.mapNotNull { it.limit.maxVideoBitrateBps }.minOrNull()
-            ),
-            constraints = constraints
-        )
-    }
-
     private fun isRuntimeConstraint(source: PlaybackQualityConstraintSource): Boolean =
         source == PlaybackQualityConstraintSource.MULTIVIEW ||
             source == PlaybackQualityConstraintSource.COMPATIBILITY_MODE ||
@@ -809,14 +677,7 @@ class PlayerTrackController(
     private fun revalidateVideoOverride(player: ExoPlayer, policy: ResolvedPlaybackQualityPolicy) {
         if (selectedVideoTrackId == PLAYER_TRACK_AUTO_ID) return
         val selected = _availableVideoTracks.value.firstOrNull { it.id == selectedVideoTrackId } ?: return
-        val evaluation = policy.evaluate(
-            com.streamvault.domain.settings.VideoQualityCandidate(
-                identity = selected.id,
-                height = selected.videoHeight,
-                advertisedBitrateBps = selected.videoBitrateBps
-            )
-        )
-        if (!evaluation.isEligible) selectVideoTrack(player, PLAYER_TRACK_AUTO_ID)
+        if (!policy.allowsSelecting(selected)) selectVideoTrack(player, PLAYER_TRACK_AUTO_ID)
     }
 
     private fun buildTrackName(format: Format, trackType: Int, index: Int, captionNumber: Int?): String {

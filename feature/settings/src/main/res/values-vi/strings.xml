@@ -886,7 +886,6 @@
     <string name="settings_quality_cap_mbps">%1$d Mbps</string>
     <string name="settings_wifi_quality_bitrate_cap">Tốc độ bit video tối đa qua Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Tốc độ bit video tối đa qua Ethernet</string>
-    <string name="settings_quality_cap_no_additional_limit">Không có giới hạn bổ sung</string>
     <string name="settings_recording_failure_output_too_slow">Nơi lưu bản ghi không theo kịp phát trực tiếp.</string>
     <string name="settings_hide_stremio_addons">Ẩn tiện ích Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">Ẩn việc duyệt, cài đặt và lịch sử tiện ích. Các tiện ích đã cài vẫn được giữ lại.</string>
@@ -1251,4 +1250,11 @@
     <string name="settings_cast_audio_conversion_keep_dolby">Giữ nguyên âm thanh Dolby</string>
     <string name="settings_cast_audio_conversion_off">Tắt</string>
     <string name="settings_cast_audio_conversion_description">Khi truyền, điện thoại sẽ chuyển đổi âm thanh mà TV không phát được (như MP2, DTS hoặc Dolby) để phát có tiếng. Tốn pin hơn. Chọn Giữ nguyên âm thanh Dolby nếu TV của bạn gửi Dolby tới loa thanh hoặc bộ thu AV.</string>
+    <string name="settings_quality_saved_limits_title">Giới hạn chất lượng đã lưu</string>
+    <string name="settings_quality_saved_limits_none">Không có</string>
+    <string name="settings_quality_saved_limits_hint">Các giới hạn này thay thế giới hạn chung của bạn. Chọn một giới hạn để xóa.</string>
+    <string name="settings_quality_provider_title">Giới hạn chất lượng cho nhà cung cấp này</string>
+    <string name="settings_quality_saved_limit_provider">Toàn bộ nhà cung cấp</string>
+    <string name="settings_quality_saved_limit_all_versions">%1$s (mọi phiên bản)</string>
+    <string name="settings_quality_saved_limit_unknown">Mục không còn trong danh sách</string>
 </resources>

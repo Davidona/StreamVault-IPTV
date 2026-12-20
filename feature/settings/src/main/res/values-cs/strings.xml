@@ -895,7 +895,6 @@
     <string name="settings_quality_cap_mbps">%1$d Mb/s</string>
     <string name="settings_wifi_quality_bitrate_cap">Maximální datový tok videa přes Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Maximální datový tok videa přes Ethernet</string>
-    <string name="settings_quality_cap_no_additional_limit">Žádný další limit</string>
     <string name="settings_recording_failure_output_too_slow">Cílové úložiště záznamu nestíhalo živé přehrávání.</string>
     <string name="settings_hide_stremio_addons">Skrýt doplňky kompatibilní se Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">Skrýt procházení, instalaci a historii doplňků. Nainstalované doplňky zůstanou zachovány.</string>
@@ -1260,4 +1259,11 @@
     <string name="settings_cast_audio_conversion_keep_dolby">Ponechat zvuk Dolby</string>
     <string name="settings_cast_audio_conversion_off">Vypnuto</string>
     <string name="settings_cast_audio_conversion_description">Při přenosu telefon převádí zvuk, který televizor nepřehraje (například MP2, DTS nebo Dolby), aby se přehrával se zvukem. Spotřebovává více baterie. Zvolte Ponechat zvuk Dolby, pokud televizor posílá Dolby do soundbaru nebo AV receiveru.</string>
+    <string name="settings_quality_saved_limits_title">Uložené limity kvality</string>
+    <string name="settings_quality_saved_limits_none">Žádné</string>
+    <string name="settings_quality_saved_limits_hint">Tyto limity nahrazují vaše obecné limity. Výběrem jednoho jej odeberete.</string>
+    <string name="settings_quality_provider_title">Limity kvality pro tohoto poskytovatele</string>
+    <string name="settings_quality_saved_limit_provider">Celý poskytovatel</string>
+    <string name="settings_quality_saved_limit_all_versions">%1$s (všechny verze)</string>
+    <string name="settings_quality_saved_limit_unknown">Položka už v seznamu není</string>
 </resources>

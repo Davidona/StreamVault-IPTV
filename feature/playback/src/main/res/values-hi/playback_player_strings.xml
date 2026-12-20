@@ -262,19 +262,7 @@
     <string name="series_seasons">सीज़न</string>
     <string name="settings_recording_status_recording">रिकॉर्डिंग</string>
     <string name="time_range_format">%1$s – %2$s</string>
-    <string name="player_quality_save_as_limit">मौजूदा रिज़ॉल्यूशन को अनुकूली सीमा के रूप में सहेजें</string>
-    <string name="player_quality_remove_saved_limit">सहेजी गई रिज़ॉल्यूशन सीमा हटाएँ</string>
-    <string name="player_quality_use_session_limit">इस प्लेबैक को मौजूदा रिज़ॉल्यूशन तक सीमित करें</string>
-    <string name="player_quality_clear_session_limit">अस्थायी गुणवत्ता सीमा हटाएँ</string>
 
-    <string name="player_quality_gate_title">गुणवत्ता सीमाओं के कारण प्लेबैक रुका हुआ है</string>
-    <string name="player_quality_gate_message">कोई भी उपलब्ध वीडियो गुणवत्ता आपकी सीमाओं में फिट नहीं होती। जारी रखने से पहले दी गई गुणवत्ता और विवरण देखें।</string>
-    <string name="player_quality_gate_offer">प्रस्तावित वीडियो गुणवत्ता: %1$s</string>
-    <string name="player_quality_gate_height_exceeded">%1$d p की ऊँचाई आपकी %2$d p सीमा से अधिक है।</string>
-    <string name="player_quality_gate_height_unknown">वीडियो की ऊँचाई अज्ञात है; आपकी सीमा %1$d p है।</string>
-    <string name="player_quality_gate_bitrate_exceeded">%1$s Mbps की बिटरेट आपकी %2$s Mbps सीमा से अधिक है।</string>
-    <string name="player_quality_gate_bitrate_unknown">वीडियो की बिटरेट अज्ञात है; आपकी सीमा %1$s Mbps है।</string>
-    <string name="player_quality_gate_continue_once">एक बार जारी रखें</string>
 
     <string name="player_diagnostics_quality_limits">गुणवत्ता सीमाएँ</string>
     <string name="player_diagnostics_quality_reasons">सीमित करने वाले कारक</string>
@@ -287,11 +275,6 @@
     <string name="player_diagnostics_quality_capability_single">एकल या निश्चित गुणवत्ता</string>
     <string name="player_diagnostics_quality_capability_unknown">अज्ञात</string>
     <string name="player_diagnostics_quality_capability_timeshift">टाइमशिफ्ट स्रोत</string>
-    <string name="player_quality_save_bitrate_as_limit">मौजूदा वीडियो बिटरेट को अधिकतम सीमा के रूप में सहेजें</string>
-    <string name="player_quality_inherit_height_limit">विरासत में मिली ऊँचाई सीमा इस्तेमाल करें</string>
-    <string name="player_quality_inherit_bitrate_limit">विरासत में मिली बिटरेट सीमा इस्तेमाल करें</string>
-    <string name="player_quality_no_additional_height_limit">इस सामग्री के लिए ऊँचाई की कोई अतिरिक्त सीमा नहीं</string>
-    <string name="player_quality_no_additional_bitrate_limit">इस सामग्री के लिए बिटरेट की कोई अतिरिक्त सीमा नहीं</string>
     <string name="player_quality_mode_auto">स्वचालित (अनुकूली)</string>
     <string name="player_quality_mode_fixed">निश्चित ट्रैक</string>
     <string name="player_diagnostics_quality_cast_unavailable">Cast रिसीवर गुणवत्ता चुनता है; ये सीमाएँ लागू नहीं होतीं।</string>
@@ -426,4 +409,27 @@
     <string name="player_recording_scheduled_inexact_notice">%1$s शेड्यूल हो गया है, लेकिन Android इसे कुछ मिनट देर से शुरू कर सकता है। सटीक समय के लिए अलार्म और रिमाइंडर की अनुमति दें।</string>
     <string name="player_allow_exact_alarms_action">सटीक समय की अनुमति दें</string>
     <string name="player_single_stream_invalid_headers">इस स्ट्रीम के अनुरोध हेडर अमान्य हैं।</string>
+    <string name="player_quality_value_height">%1$d p</string>
+    <string name="player_quality_value_bitrate">%1$s Mbps</string>
+    <string name="player_quality_notice_height">%1$d p पर चल रहा है, जो आपकी %2$d p सीमा से ऊपर है। सीमा इसके लिए सेट है: %3$s।</string>
+    <string name="player_quality_notice_bitrate">%1$s Mbps पर चल रहा है, जो आपकी %2$s Mbps सीमा से ऊपर है। सीमा इसके लिए सेट है: %3$s।</string>
+    <string name="player_quality_source_playback">यह प्लेबैक</string>
+    <string name="player_quality_source_channel">यह चैनल</string>
+    <string name="player_quality_source_title">यह शीर्षक</string>
+    <string name="player_quality_source_provider">यह प्रदाता</string>
+    <string name="player_quality_source_settings">सभी प्लेबैक, सेटिंग में</string>
+    <string name="player_quality_notice_hint">इसे बदलने के लिए वीडियो क्वालिटी खोलें।</string>
+    <string name="player_quality_remove_limit_action">यह सीमा हटाएँ</string>
+    <string name="player_quality_play_version_action">%1$d p वाला वर्शन चलाएँ</string>
+    <string name="player_quality_limit_channel">इस चैनल को %1$s तक सीमित करें</string>
+    <string name="player_quality_limit_title">इस शीर्षक को %1$s तक सीमित करें</string>
+    <string name="player_quality_limit_provider">इस प्रदाता को %1$s तक सीमित करें</string>
+    <string name="player_quality_limit_playback">इस प्लेबैक को %1$s तक सीमित करें</string>
+    <string name="player_quality_remove_channel">इस चैनल की सीमा हटाएँ (%1$s)</string>
+    <string name="player_quality_remove_title">इस शीर्षक की सीमा हटाएँ (%1$s)</string>
+    <string name="player_quality_remove_provider">इस प्रदाता की सीमा हटाएँ (%1$s)</string>
+    <string name="player_quality_remove_playback">इस प्लेबैक की सीमा हटाएँ (%1$s)</string>
+    <string name="player_quality_no_limit_channel">इस चैनल के लिए कोई सीमा नहीं</string>
+    <string name="player_quality_no_limit_title">इस शीर्षक के लिए कोई सीमा नहीं</string>
+    <string name="player_quality_no_limit_value">कोई सीमा नहीं</string>
 </resources>

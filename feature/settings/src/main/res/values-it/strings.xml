@@ -885,7 +885,6 @@
     <string name="settings_quality_cap_mbps">%1$d Mbps</string>
     <string name="settings_wifi_quality_bitrate_cap">Bitrate video massimo su Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Bitrate video massimo su Ethernet</string>
-    <string name="settings_quality_cap_no_additional_limit">Nessun limite aggiuntivo</string>
     <string name="settings_recording_failure_output_too_slow">La destinazione della registrazione non è riuscita a tenere il passo con la riproduzione in diretta.</string>
     <string name="settings_hide_stremio_addons">Nascondi componenti aggiuntivi Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">Nasconde la navigazione, l\'installazione e la cronologia dei componenti aggiuntivi. I componenti aggiuntivi installati vengono conservati.</string>
@@ -1250,4 +1249,11 @@
     <string name="settings_cast_audio_conversion_keep_dolby">Mantieni l\'audio Dolby</string>
     <string name="settings_cast_audio_conversion_off">Disattivata</string>
     <string name="settings_cast_audio_conversion_description">Durante la trasmissione, il telefono converte l\'audio che la TV non può riprodurre (come MP2, DTS o Dolby) in modo che venga riprodotto con il sonoro. Consuma più batteria. Scegli Mantieni l\'audio Dolby se la TV invia il Dolby a una soundbar o a un ricevitore AV.</string>
+    <string name="settings_quality_saved_limits_title">Limiti di qualità salvati</string>
+    <string name="settings_quality_saved_limits_none">Nessuno</string>
+    <string name="settings_quality_saved_limits_hint">Sostituiscono i tuoi limiti generali. Selezionane uno per rimuoverlo.</string>
+    <string name="settings_quality_provider_title">Limiti di qualità per questo provider</string>
+    <string name="settings_quality_saved_limit_provider">Intero provider</string>
+    <string name="settings_quality_saved_limit_all_versions">%1$s (tutte le versioni)</string>
+    <string name="settings_quality_saved_limit_unknown">Elemento non più presente nell\'elenco</string>
 </resources>

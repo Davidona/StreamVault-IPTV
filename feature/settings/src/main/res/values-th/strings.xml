@@ -886,7 +886,6 @@
     <string name="settings_quality_cap_mbps">%1$d Mbps</string>
     <string name="settings_wifi_quality_bitrate_cap">บิตเรตวิดีโอสูงสุดผ่าน Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">บิตเรตวิดีโอสูงสุดผ่าน Ethernet</string>
-    <string name="settings_quality_cap_no_additional_limit">ไม่มีขีดจำกัดเพิ่มเติม</string>
     <string name="settings_recording_failure_output_too_slow">ปลายทางการบันทึกไม่สามารถรับข้อมูลได้ทันการเล่นสด</string>
     <string name="settings_hide_stremio_addons">ซ่อนส่วนเสริม Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">ซ่อนการเรียกดู การติดตั้ง และประวัติของส่วนเสริม ส่วนเสริมที่ติดตั้งไว้จะยังคงอยู่</string>
@@ -1249,4 +1248,11 @@
     <string name="settings_cast_audio_conversion_keep_dolby">คงเสียง Dolby ไว้</string>
     <string name="settings_cast_audio_conversion_off">ปิด</string>
     <string name="settings_cast_audio_conversion_description">เมื่อแคสต์ โทรศัพท์จะแปลงเสียงที่ทีวีเล่นไม่ได้ (เช่น MP2, DTS หรือ Dolby) เพื่อให้เล่นพร้อมเสียงได้ ใช้แบตเตอรี่มากขึ้น เลือก คงเสียง Dolby ไว้ หากทีวีของคุณส่ง Dolby ไปยังซาวด์บาร์หรือเครื่องรับ AV</string>
+    <string name="settings_quality_saved_limits_title">ขีดจำกัดคุณภาพที่บันทึกไว้</string>
+    <string name="settings_quality_saved_limits_none">ไม่มี</string>
+    <string name="settings_quality_saved_limits_hint">รายการเหล่านี้จะแทนที่ขีดจำกัดทั่วไปของคุณ เลือกรายการเพื่อลบ</string>
+    <string name="settings_quality_provider_title">ขีดจำกัดคุณภาพสำหรับผู้ให้บริการนี้</string>
+    <string name="settings_quality_saved_limit_provider">ผู้ให้บริการทั้งหมด</string>
+    <string name="settings_quality_saved_limit_all_versions">%1$s (ทุกเวอร์ชัน)</string>
+    <string name="settings_quality_saved_limit_unknown">รายการนี้ไม่อยู่ในรายการแล้ว</string>
 </resources>

@@ -912,7 +912,6 @@
         <item quantity="one">Every %d hour</item>
         <item quantity="other">Every %d hours</item>
     </plurals>
-    <string name="settings_quality_cap_no_additional_limit">No additional limit</string>
     <string name="settings_recording_failure_output_too_slow">The recording destination could not keep up with live playback.</string>
     <string name="trakt_sync_now">Sync Now</string>
     <string name="trakt_sync_description">Sync your watched movies and episodes with Trakt. Newer local progress and manual completion are preserved.</string>
@@ -1329,4 +1328,11 @@
     <string name="settings_cast_audio_conversion_keep_dolby">Keep Dolby audio</string>
     <string name="settings_cast_audio_conversion_off">Off</string>
     <string name="settings_cast_audio_conversion_description">When casting, the phone converts audio the TV can\'t play (such as MP2, DTS or Dolby) so it plays with sound. Uses more battery. Keep Dolby audio if your TV sends Dolby to a soundbar or AV receiver.</string>
+    <string name="settings_quality_saved_limits_title">Saved quality limits</string>
+    <string name="settings_quality_saved_limits_none">None</string>
+    <string name="settings_quality_saved_limits_hint">These replace your general limits. Select one to remove it.</string>
+    <string name="settings_quality_provider_title">Quality limits for this provider</string>
+    <string name="settings_quality_saved_limit_provider">Whole provider</string>
+    <string name="settings_quality_saved_limit_all_versions">%1$s (all versions)</string>
+    <string name="settings_quality_saved_limit_unknown">Item no longer in the list</string>
 </resources>

@@ -889,7 +889,6 @@
     <string name="settings_quality_cap_mbps">%1$d Mbit/s</string>
     <string name="settings_wifi_quality_bitrate_cap">Débit vidéo maximal en Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Débit vidéo maximal en Ethernet</string>
-    <string name="settings_quality_cap_no_additional_limit">Aucune limite supplémentaire</string>
     <string name="settings_recording_failure_output_too_slow">La destination d’enregistrement n’a pas suivi la lecture en direct.</string>
     <string name="settings_hide_stremio_addons">Masquer les extensions compatibles avec Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">Masque la navigation, l’installation et l’historique des extensions. Les extensions installées sont conservées.</string>
@@ -1254,4 +1253,11 @@
     <string name="settings_cast_audio_conversion_keep_dolby">Conserver l\'audio Dolby</string>
     <string name="settings_cast_audio_conversion_off">Désactivée</string>
     <string name="settings_cast_audio_conversion_description">Lors de la diffusion, le téléphone convertit l\'audio que le téléviseur ne peut pas lire (comme MP2, DTS ou Dolby) pour qu\'il soit lu avec le son. Consomme plus de batterie. Choisissez Conserver l\'audio Dolby si votre téléviseur envoie le Dolby à une barre de son ou à un récepteur AV.</string>
+    <string name="settings_quality_saved_limits_title">Limites de qualité enregistrées</string>
+    <string name="settings_quality_saved_limits_none">Aucune</string>
+    <string name="settings_quality_saved_limits_hint">Elles remplacent vos limites générales. Sélectionnez-en une pour la supprimer.</string>
+    <string name="settings_quality_provider_title">Limites de qualité pour ce fournisseur</string>
+    <string name="settings_quality_saved_limit_provider">Tout le fournisseur</string>
+    <string name="settings_quality_saved_limit_all_versions">%1$s (toutes les versions)</string>
+    <string name="settings_quality_saved_limit_unknown">Élément absent de la liste</string>
 </resources>

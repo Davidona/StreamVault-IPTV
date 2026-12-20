@@ -117,7 +117,10 @@ class PlayerPreviewCoordinator @Inject constructor(
             preparationCoordinator.applyPlaybackPreferences(
                 engine = adoptedEngine,
                 contentType = contentType,
-                audioVideoOffsetMs = audioVideoOffsetMs
+                audioVideoOffsetMs = audioVideoOffsetMs,
+                // The preview applied the channel's limits and the player keeps them current. Writing them
+                // here, without the channel at hand, would clear them.
+                keepScopedQualityLimits = true
             )
             if (!isCurrent()) {
                 engineCoordinator.switchTo(engineCoordinator.mainEngine)

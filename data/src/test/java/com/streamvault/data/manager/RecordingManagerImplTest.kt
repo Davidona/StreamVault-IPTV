@@ -6,6 +6,14 @@ import android.database.sqlite.SQLiteException
 import android.content.Context
 import com.google.common.truth.Truth.assertThat
 import com.google.gson.Gson
+import com.streamvault.domain.settings.ScopedPlaybackQualityPreference
+import com.streamvault.domain.settings.QualityLimitOverride
+import com.streamvault.domain.settings.PlaybackQualityProfile
+import com.streamvault.domain.settings.PlaybackQualityPreferences
+import com.streamvault.domain.settings.PlaybackQualityPreferenceScope
+import com.streamvault.domain.settings.PlaybackQualityLimit
+import com.streamvault.data.local.entity.ChannelEntity
+import com.streamvault.data.local.dao.ChannelDao
 import com.streamvault.data.local.DatabaseTransactionRunner
 import com.streamvault.data.local.dao.ProviderDao
 import com.streamvault.data.local.dao.ProviderSnapshotDao
@@ -93,8 +101,8 @@ class RecordingManagerImplTest {
         whenever(preferencesRepository.recordingWifiOnly).thenReturn(flowOf(false))
         whenever(preferencesRepository.recordingPaddingBeforeMinutes).thenReturn(flowOf(0))
         whenever(preferencesRepository.recordingPaddingAfterMinutes).thenReturn(flowOf(0))
-        whenever(preferencesRepository.playerWifiMaxVideoHeight).thenReturn(flowOf(null))
-        whenever(preferencesRepository.playerEthernetMaxVideoHeight).thenReturn(flowOf(null))
+        whenever(preferencesRepository.playbackQualityPreferences).thenReturn(flowOf(PlaybackQualityPreferences()))
+        whenever(preferencesRepository.getPlaybackQualityPreference(any())).thenReturn(flowOf(null))
         whenever(alarmScheduler.canScheduleExactAlarms()).thenReturn(true)
         whenever(alarmScheduler.scheduleStart(any(), any())).thenReturn(Result.success(Unit))
         whenever(alarmScheduler.scheduleStop(any(), any())).thenReturn(Result.success(Unit))
@@ -891,6 +899,47 @@ class RecordingManagerImplTest {
     }
 
     @Test
+    fun `a recording gets the limit saved for its channel over the provider and general ones`(): Unit = runBlocking {
+        val output = File(tempRoot, "limited.ts").apply { createNewFile() }
+        val run = scheduledRun(id = "limited").copy(
+            resolvedUrl = "https://example.com/live.ts",
+            sourceType = RecordingSourceType.TS,
+            outputDisplayPath = output.absolutePath
+        )
+        whenever(recordingRunDao.getById(run.id)).thenReturn(run)
+        whenever(recordingSourceResolver.resolveLiveSource(any(), any(), any())).thenReturn(resolvedSource())
+        whenever(preferencesRepository.playbackQualityPreferences).thenReturn(
+            flowOf(PlaybackQualityPreferences(PlaybackQualityProfile.DATA_SAVER))
+        )
+        fun height(value: Int) = ScopedPlaybackQualityPreference(maxVideoHeight = QualityLimitOverride.Maximum(value))
+        whenever(
+            preferencesRepository.getPlaybackQualityPreference(
+                PlaybackQualityPreferenceScope.providerDefault(run.providerId)
+            )
+        ).thenReturn(flowOf(height(720)))
+        whenever(
+            preferencesRepository.getPlaybackQualityPreference(
+                PlaybackQualityPreferenceScope.liveChannel(run.providerId, 42L)!!
+            )
+        ).thenReturn(flowOf(height(1080)))
+        val channelDao: ChannelDao = mock()
+        whenever(channelDao.getById(run.channelId)).thenReturn(
+            ChannelEntity(id = run.channelId, streamId = 42L, name = "One", providerId = run.providerId)
+        )
+        val usedLimit = CompletableDeferred<PlaybackQualityLimit>()
+        whenever(tsEngine.capture(any(), any(), any(), any(), any(), any())).doSuspendableAnswer {
+            usedLimit.complete(it.getArgument(5))
+            awaitCancellation()
+        }
+        val manager = createManager(channelDao = channelDao)
+
+        manager.promoteScheduledRecording(run.id)
+
+        assertThat(withTimeout(2_000L) { usedLimit.await() }).isEqualTo(PlaybackQualityLimit(1080, 2_000_000L))
+        manager.stopRecording(run.id)
+    }
+
+    @Test
     fun `concurrent start commands for one run start a single capture`(): Unit = runBlocking {
         val output = File(tempRoot, "concurrent.ts").apply { createNewFile() }
         val run = scheduledRun(id = "concurrent-start").copy(
@@ -1097,7 +1146,8 @@ class RecordingManagerImplTest {
 
     private fun createManager(
         registry: LivePlaybackSessionRegistry = LivePlaybackSessionRegistry(),
-        snapshotDao: ProviderSnapshotDao? = null
+        snapshotDao: ProviderSnapshotDao? = null,
+        channelDao: ChannelDao? = null
     ) = RecordingManagerImpl(
         context = context,
         gson = Gson(),
@@ -1113,7 +1163,8 @@ class RecordingManagerImplTest {
         preferencesRepository = preferencesRepository,
         recordingServiceLauncher = recordingServiceLauncher,
         providerSnapshotDao = snapshotDao,
-        livePlaybackSessionRegistry = registry
+        livePlaybackSessionRegistry = registry,
+        channelDao = channelDao
     )
 
     private fun defaultStorage(maxSimultaneousRecordings: Int = 2) = RecordingStorageEntity(

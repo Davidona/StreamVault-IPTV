@@ -889,7 +889,6 @@
     <string name="settings_quality_cap_mbps">%1$d مگابیت‌برثانیه</string>
     <string name="settings_wifi_quality_bitrate_cap">بیشترین نرخ بیت ویدیو در Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">بیشترین نرخ بیت ویدیو در Ethernet</string>
-    <string name="settings_quality_cap_no_additional_limit">بدون محدودیت اضافی</string>
     <string name="settings_recording_failure_output_too_slow">مقصد ضبط نتوانست با پخش زنده همگام بماند.</string>
     <string name="settings_hide_stremio_addons">پنهان کردن افزونه‌های سازگار با Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">مرور، نصب و تاریخچهٔ افزونه‌ها را پنهان می‌کند. افزونه‌های نصب‌شده حفظ می‌شوند.</string>
@@ -1252,4 +1251,11 @@
     <string name="settings_cast_audio_conversion_keep_dolby">حفظ صدای Dolby</string>
     <string name="settings_cast_audio_conversion_off">خاموش</string>
     <string name="settings_cast_audio_conversion_description">هنگام پخش، گوشی صدایی را که تلویزیون نمی‌تواند پخش کند (مانند MP2، DTS یا Dolby) تبدیل می‌کند تا با صدا پخش شود. باتری بیشتری مصرف می‌کند. اگر تلویزیون شما صدای Dolby را به ساندبار یا گیرنده AV می‌فرستد، «حفظ صدای Dolby» را انتخاب کنید.</string>
+    <string name="settings_quality_saved_limits_title">محدودیت‌های کیفیت ذخیره‌شده</string>
+    <string name="settings_quality_saved_limits_none">هیچ‌کدام</string>
+    <string name="settings_quality_saved_limits_hint">اینها جایگزین محدودیت‌های عمومی شما می‌شوند. برای حذف، یکی را انتخاب کنید.</string>
+    <string name="settings_quality_provider_title">محدودیت‌های کیفیت برای این ارائه‌دهنده</string>
+    <string name="settings_quality_saved_limit_provider">کل ارائه‌دهنده</string>
+    <string name="settings_quality_saved_limit_all_versions">%1$s (همه نسخه‌ها)</string>
+    <string name="settings_quality_saved_limit_unknown">مورد دیگر در فهرست نیست</string>
 </resources>

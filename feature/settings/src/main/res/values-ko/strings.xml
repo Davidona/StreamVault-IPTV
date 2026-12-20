@@ -885,7 +885,6 @@
     <string name="settings_quality_cap_mbps">%1$d Mbps</string>
     <string name="settings_wifi_quality_bitrate_cap">Wi-Fi 최대 동영상 비트 전송률</string>
     <string name="settings_ethernet_quality_bitrate_cap">Ethernet 최대 동영상 비트 전송률</string>
-    <string name="settings_quality_cap_no_additional_limit">추가 제한 없음</string>
     <string name="settings_recording_failure_output_too_slow">녹화 저장 위치가 실시간 재생 속도를 따라가지 못했습니다.</string>
     <string name="settings_hide_stremio_addons">Stremio 애드온 숨기기</string>
     <string name="settings_hide_stremio_addons_subtitle">애드온 탐색, 설치, 기록을 숨깁니다. 설치된 애드온은 유지됩니다.</string>
@@ -1250,4 +1249,11 @@
     <string name="settings_cast_audio_conversion_keep_dolby">Dolby 오디오 유지</string>
     <string name="settings_cast_audio_conversion_off">끔</string>
     <string name="settings_cast_audio_conversion_description">캐스트할 때 TV에서 재생할 수 없는 오디오(MP2, DTS, Dolby 등)를 휴대전화가 변환하여 소리와 함께 재생되도록 합니다. 배터리를 더 많이 사용합니다. TV가 Dolby를 사운드바나 AV 리시버로 보내는 경우 Dolby 오디오 유지를 선택하세요.</string>
+    <string name="settings_quality_saved_limits_title">저장된 화질 제한</string>
+    <string name="settings_quality_saved_limits_none">없음</string>
+    <string name="settings_quality_saved_limits_hint">일반 제한보다 우선 적용됩니다. 선택하면 제한이 해제됩니다.</string>
+    <string name="settings_quality_provider_title">이 공급자의 화질 제한</string>
+    <string name="settings_quality_saved_limit_provider">공급자 전체</string>
+    <string name="settings_quality_saved_limit_all_versions">%1$s(모든 버전)</string>
+    <string name="settings_quality_saved_limit_unknown">이 항목은 더 이상 목록에 없습니다</string>
 </resources>

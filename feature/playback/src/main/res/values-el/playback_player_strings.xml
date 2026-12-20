@@ -262,19 +262,7 @@
     <string name="player_diagnostics_bandwidth_estimate">Εύρος ζώνης δικτύου</string>
     <string name="player_diagnostics_video_decoder_mode">Λειτουργία αποκωδικοποιητή βίντεο</string>
     <string name="player_track_live_translation">Μετάφραση σε πραγματικό χρόνο</string>
-    <string name="player_quality_save_as_limit">Αποθήκευση της τρέχουσας ανάλυσης ως προσαρμοστικού ορίου</string>
-    <string name="player_quality_remove_saved_limit">Αφαίρεση αποθηκευμένου ορίου ανάλυσης</string>
-    <string name="player_quality_use_session_limit">Περιορισμός αυτής της αναπαραγωγής στην τρέχουσα ανάλυση</string>
-    <string name="player_quality_clear_session_limit">Κατάργηση προσωρινού ορίου ποιότητας</string>
 
-    <string name="player_quality_gate_title">Η αναπαραγωγή τέθηκε σε παύση λόγω ορίων ποιότητας</string>
-    <string name="player_quality_gate_message">Καμία διαθέσιμη ποιότητα βίντεο δεν ταιριάζει στα όριά σας. Ελέγξτε την προτεινόμενη ποιότητα και τις λεπτομέρειες πριν συνεχίσετε.</string>
-    <string name="player_quality_gate_offer">Προτεινόμενη ποιότητα βίντεο: %1$s</string>
-    <string name="player_quality_gate_height_exceeded">Το ύψος %1$d p υπερβαίνει το όριό σας των %2$d p.</string>
-    <string name="player_quality_gate_height_unknown">Το ύψος του βίντεο είναι άγνωστο· το όριο είναι %1$d p.</string>
-    <string name="player_quality_gate_bitrate_exceeded">Ο ρυθμός μετάδοσης %1$s Mbps υπερβαίνει το όριό σας των %2$s Mbps.</string>
-    <string name="player_quality_gate_bitrate_unknown">Ο ρυθμός μετάδοσης βίντεο είναι άγνωστος· το όριο είναι %1$s Mbps.</string>
-    <string name="player_quality_gate_continue_once">Συνέχεια μία φορά</string>
 
     <string name="player_diagnostics_quality_limits">Όρια ποιότητας</string>
     <string name="player_diagnostics_quality_reasons">Παράγοντες περιορισμού</string>
@@ -287,11 +275,6 @@
     <string name="player_diagnostics_quality_capability_single">Μία ή σταθερή ποιότητα</string>
     <string name="player_diagnostics_quality_capability_unknown">Άγνωστο</string>
     <string name="player_diagnostics_quality_capability_timeshift">Πηγή χρονικής μετατόπισης</string>
-    <string name="player_quality_save_bitrate_as_limit">Αποθήκευση του τρέχοντος ρυθμού μετάδοσης βίντεο ως ανώτατου ορίου</string>
-    <string name="player_quality_inherit_height_limit">Χρήση του κληρονομημένου ορίου ύψους</string>
-    <string name="player_quality_inherit_bitrate_limit">Χρήση του κληρονομημένου ορίου ρυθμού μετάδοσης</string>
-    <string name="player_quality_no_additional_height_limit">Χωρίς πρόσθετο όριο ύψους για αυτό το περιεχόμενο</string>
-    <string name="player_quality_no_additional_bitrate_limit">Χωρίς πρόσθετο όριο ρυθμού μετάδοσης για αυτό το περιεχόμενο</string>
     <string name="player_quality_mode_auto">Αυτόματη (προσαρμοστική) επιλογή</string>
     <string name="player_quality_mode_fixed">Σταθερή ροή</string>
     <string name="player_diagnostics_quality_cast_unavailable">Ο δέκτης Cast επιλέγει την ποιότητα· αυτά τα όρια δεν εφαρμόζονται.</string>
@@ -417,4 +400,27 @@
     <string name="player_recording_scheduled_inexact_notice">Το %1$s προγραμματίστηκε, αλλά το Android μπορεί να το ξεκινήσει με καθυστέρηση λίγων λεπτών. Επιτρέψτε τις αφυπνίσεις και τις υπενθυμίσεις για ακριβή χρονισμό.</string>
     <string name="player_allow_exact_alarms_action">Να επιτρέπεται ο ακριβής χρονισμός</string>
     <string name="player_single_stream_invalid_headers">Οι κεφαλίδες αιτήματος για αυτήν τη ροή δεν είναι έγκυρες.</string>
+    <string name="player_quality_value_height">%1$d p</string>
+    <string name="player_quality_value_bitrate">%1$s Mbps</string>
+    <string name="player_quality_notice_height">Αναπαραγωγή στα %1$d p, πάνω από το όριό σας των %2$d p. Το όριο ισχύει για: %3$s.</string>
+    <string name="player_quality_notice_bitrate">Αναπαραγωγή στα %1$s Mbps, πάνω από το όριό σας των %2$s Mbps. Το όριο ισχύει για: %3$s.</string>
+    <string name="player_quality_source_playback">αυτή την αναπαραγωγή</string>
+    <string name="player_quality_source_channel">αυτό το κανάλι</string>
+    <string name="player_quality_source_title">αυτόν τον τίτλο</string>
+    <string name="player_quality_source_provider">αυτόν τον πάροχο</string>
+    <string name="player_quality_source_settings">όλες τις αναπαραγωγές, από τις Ρυθμίσεις</string>
+    <string name="player_quality_notice_hint">Για να το αλλάξετε, ανοίξτε την Ποιότητα βίντεο.</string>
+    <string name="player_quality_remove_limit_action">Κατάργηση αυτού του ορίου</string>
+    <string name="player_quality_play_version_action">Αναπαραγωγή της έκδοσης %1$d p</string>
+    <string name="player_quality_limit_channel">Περιορισμός αυτού του καναλιού στα %1$s</string>
+    <string name="player_quality_limit_title">Περιορισμός αυτού του τίτλου στα %1$s</string>
+    <string name="player_quality_limit_provider">Περιορισμός αυτού του πάροχου στα %1$s</string>
+    <string name="player_quality_limit_playback">Περιορισμός αυτής της αναπαραγωγής στα %1$s</string>
+    <string name="player_quality_remove_channel">Κατάργηση ορίου αυτού του καναλιού (%1$s)</string>
+    <string name="player_quality_remove_title">Κατάργηση ορίου αυτού του τίτλου (%1$s)</string>
+    <string name="player_quality_remove_provider">Κατάργηση ορίου αυτού του πάροχου (%1$s)</string>
+    <string name="player_quality_remove_playback">Κατάργηση ορίου αυτής της αναπαραγωγής (%1$s)</string>
+    <string name="player_quality_no_limit_channel">Χωρίς όριο για αυτό το κανάλι</string>
+    <string name="player_quality_no_limit_title">Χωρίς όριο για αυτόν τον τίτλο</string>
+    <string name="player_quality_no_limit_value">χωρίς όριο</string>
 </resources>

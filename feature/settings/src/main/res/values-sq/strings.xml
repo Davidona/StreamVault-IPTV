@@ -889,7 +889,6 @@
     <string name="settings_quality_cap_mbps">%1$d Mbps</string>
     <string name="settings_wifi_quality_bitrate_cap">Bitrati maksimal i videos përmes Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Bitrati maksimal i videos përmes Ethernet</string>
-    <string name="settings_quality_cap_no_additional_limit">Pa kufi shtesë</string>
     <string name="settings_recording_failure_output_too_slow">Vendndodhja e regjistrimit nuk arriti të përballojë riprodhimin drejtpërdrejt.</string>
     <string name="settings_hide_stremio_addons">Fshih shtesat Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">Fshih shfletimin, instalimin dhe historikun e shtesave. Shtesat e instaluara ruhen.</string>
@@ -1252,4 +1251,11 @@
     <string name="settings_cast_audio_conversion_keep_dolby">Ruaj audion Dolby</string>
     <string name="settings_cast_audio_conversion_off">Joaktiv</string>
     <string name="settings_cast_audio_conversion_description">Gjatë transmetimit, telefoni konverton audion që televizori nuk mund ta luajë (si MP2, DTS ose Dolby), që të luhet me zë. Përdor më shumë bateri. Zgjidh Ruaj audion Dolby nëse televizori yt e dërgon Dolby te një soundbar ose marrës AV.</string>
+    <string name="settings_quality_saved_limits_title">Kufijtë e ruajtur të cilësisë</string>
+    <string name="settings_quality_saved_limits_none">Asnjë</string>
+    <string name="settings_quality_saved_limits_hint">Këta zëvendësojnë kufijtë tuaj të përgjithshëm. Zgjidhni një për ta hequr.</string>
+    <string name="settings_quality_provider_title">Kufijtë e cilësisë për këtë ofrues</string>
+    <string name="settings_quality_saved_limit_provider">I gjithë ofruesi</string>
+    <string name="settings_quality_saved_limit_all_versions">%1$s (të gjitha versionet)</string>
+    <string name="settings_quality_saved_limit_unknown">Elementi nuk është më në listë</string>
 </resources>

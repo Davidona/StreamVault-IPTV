@@ -889,7 +889,6 @@
     <string name="settings_quality_cap_mbps">%1$d Mbps</string>
     <string name="settings_wifi_quality_bitrate_cap">Pinakamataas na bitrate ng video sa Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Pinakamataas na bitrate ng video sa Ethernet</string>
-    <string name="settings_quality_cap_no_additional_limit">Walang karagdagang limitasyon</string>
     <string name="settings_recording_failure_output_too_slow">Hindi nakasabay ang lokasyon ng recording sa live playback.</string>
     <string name="settings_hide_stremio_addons">Itago ang mga add-on ng Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">Itago ang pag-browse, pag-install, at history ng add-on. Pinananatili ang mga naka-install na add-on.</string>
@@ -1252,4 +1251,11 @@
     <string name="settings_cast_audio_conversion_keep_dolby">Panatilihin ang Dolby audio</string>
     <string name="settings_cast_audio_conversion_off">Naka-off</string>
     <string name="settings_cast_audio_conversion_description">Kapag nagka-cast, kino-convert ng telepono ang audio na hindi kayang i-play ng TV (gaya ng MP2, DTS o Dolby) para may tunog ito. Mas malakas gumamit ng baterya. Piliin ang Panatilihin ang Dolby audio kung ipinapadala ng TV mo ang Dolby sa soundbar o AV receiver.</string>
+    <string name="settings_quality_saved_limits_title">Mga naka-save na limitasyon sa kalidad</string>
+    <string name="settings_quality_saved_limits_none">Wala</string>
+    <string name="settings_quality_saved_limits_hint">Pinapalitan nito ang iyong mga pangkalahatang limitasyon. Pumili ng isa para alisin ito.</string>
+    <string name="settings_quality_provider_title">Mga limitasyon sa kalidad para sa provider na ito</string>
+    <string name="settings_quality_saved_limit_provider">Buong provider</string>
+    <string name="settings_quality_saved_limit_all_versions">%1$s (lahat ng bersyon)</string>
+    <string name="settings_quality_saved_limit_unknown">Wala na ang item sa listahan</string>
 </resources>

@@ -448,10 +448,8 @@ class Media3PlayerEngine @Inject constructor(
     override val availableAudioTracks: StateFlow<List<PlayerTrack>> = trackController.availableAudioTracks
     override val availableSubtitleTracks: StateFlow<List<PlayerTrack>> = trackController.availableSubtitleTracks
     override val availableVideoTracks: StateFlow<List<PlayerTrack>> = trackController.availableVideoTracks
-    private val _playbackQualityGate = MutableStateFlow<PlaybackQualityGateState?>(null)
-    override val playbackQualityGate: StateFlow<PlaybackQualityGateState?> = _playbackQualityGate.asStateFlow()
-    private var qualityGateResumeIntent = false
-    private var deferredQualityGateError: PlaybackException? = null
+    private val _playbackQualityNotice = MutableStateFlow<PlaybackQualityNotice?>(null)
+    override val playbackQualityNotice: StateFlow<PlaybackQualityNotice?> = _playbackQualityNotice.asStateFlow()
 
     private val _audioFocusDenied = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     override val audioFocusDenied: Flow<Unit> = _audioFocusDenied.asSharedFlow()
@@ -664,7 +662,7 @@ class Media3PlayerEngine @Inject constructor(
             when (liveMpegTsEndRecovery.evaluate(
                 nowMs = SystemClock.elapsedRealtime(),
                 canResume = lastStreamInfo != null && startupPlayer?.playWhenReady == true &&
-                    _playbackQualityGate.value == null && viewBinder.hasUsableVideoOutput(startupPlayer),
+                    viewBinder.hasUsableVideoOutput(startupPlayer),
                 hasActiveTransfers = mediaSourceFactory.hasActiveNetworkTransfers
             )) {
                 StartupRefreshGate.Action.READY -> {
@@ -686,7 +684,7 @@ class Media3PlayerEngine @Inject constructor(
             val gateAction = startupRefreshGate.evaluate(
                 nowMs = SystemClock.elapsedRealtime(),
                 canResume = lastStreamInfo != null && startupPlayer?.playWhenReady == true &&
-                    _playbackQualityGate.value == null && viewBinder.hasUsableVideoOutput(startupPlayer),
+                    viewBinder.hasUsableVideoOutput(startupPlayer),
                 hasActiveTransfers = mediaSourceFactory.hasActiveNetworkTransfers
             )
             if (gateAction == StartupRefreshGate.Action.READY) {
@@ -702,7 +700,7 @@ class Media3PlayerEngine @Inject constructor(
             eligible = liveStream && !startupTimedOut && lastStreamInfo != null &&
                 lastStreamInfo?.drmInfo == null && currentResolvedStreamType != ResolvedStreamType.RTSP &&
                 _playbackState.value in setOf(PlaybackState.BUFFERING, PlaybackState.READY) &&
-                startupPlayer?.playWhenReady == true && _playbackQualityGate.value == null &&
+                startupPlayer?.playWhenReady == true &&
                 !isPlayingTimeshiftSnapshot && activeLiveTimeshiftStreamInfo == null &&
                 viewBinder.hasUsableVideoOutput(startupPlayer) &&
                 currentRetryPolicy?.hasPendingLoadRecovery != true && retryJob?.isActive != true,
@@ -932,21 +930,16 @@ class Media3PlayerEngine @Inject constructor(
 
     /**
      * Whether the engine wants to be playing, independent of the raw `playWhenReady`, which is
-     * temporarily false under the quality gate or a transient focus loss/denial.
+     * temporarily false under a transient focus loss/denial.
      */
     private fun enginePlayIntent(): Boolean = when {
-        _playbackQualityGate.value != null -> qualityGateResumeIntent
         focusLossResumeIntent -> true
         else -> exoPlayer?.playWhenReady == true
     }
 
     private fun applyFocusDrivenPlayWhenReady(playWhenReady: Boolean) {
         if (!playWhenReady) {
-            focusLossResumeIntent = if (_playbackQualityGate.value != null) {
-                qualityGateResumeIntent
-            } else {
-                exoPlayer?.playWhenReady == true
-            }
+            focusLossResumeIntent = exoPlayer?.playWhenReady == true
         }
         exoPlayer?.playWhenReady = playWhenReady
     }
@@ -956,10 +949,6 @@ class Media3PlayerEngine @Inject constructor(
         val wanted = focusLossResumeIntent
         focusLossResumeIntent = false
         if (!wanted) return
-        if (_playbackQualityGate.value != null) {
-            qualityGateResumeIntent = true
-            return
-        }
         val player = exoPlayer ?: return
         if (!player.playWhenReady) {
             player.playWhenReady = true
@@ -969,10 +958,6 @@ class Media3PlayerEngine @Inject constructor(
 
     override fun play() {
         if (exoPlayer != null && lastStreamInfo != null) com.streamvault.domain.sync.AutomaticSyncActivity.started(this, lastStreamInfo?.livePlaybackIdentity?.providerId)
-        if (_playbackQualityGate.value != null) {
-            qualityGateResumeIntent = true
-            return
-        }
         if (audioFocusController.requestAudioFocusIfNeeded()) {
             exoPlayer?.playWhenReady = true
             val deferredRetry = deferredSourceRetryAction
@@ -1009,7 +994,6 @@ class Media3PlayerEngine @Inject constructor(
         liveStartupWatchdog.pauseClock()
         startupRefreshGate.pauseClock()
         liveMpegTsEndRecovery.pauseClock()
-        if (_playbackQualityGate.value != null) qualityGateResumeIntent = false
         if (retryJob?.isActive == true && pendingSourceRetryAction != null) {
             // Do not restart in the background; play() runs this retry instead.
             deferredSourceRetryAction = pendingSourceRetryAction
@@ -1036,9 +1020,7 @@ class Media3PlayerEngine @Inject constructor(
         retryJob = null
         clearSourceRetryActions()
         retryGeneration++
-        _playbackQualityGate.value = null
-        qualityGateResumeIntent = false
-        deferredQualityGateError = null
+        _playbackQualityNotice.value = null
         pendingRetrySeekPositionOverrideMs = null
         _retryStatus.value = null
         // The caller is tearing down or switching content: a later stopLiveTimeshift() must not
@@ -1173,7 +1155,6 @@ class Media3PlayerEngine @Inject constructor(
     override fun setResolutionConstrainedForMultiView(constrained: Boolean) {
         if (constrainResolutionForMultiView != constrained) {
             clearAdaptiveDecodePressure()
-            trackController.clearQualityConsent()
         }
         constrainResolutionForMultiView = constrained
         playbackLoadControl?.setMultiview(constrained)
@@ -1184,7 +1165,7 @@ class Media3PlayerEngine @Inject constructor(
                 compatibilityMode = activeVideoDecoderPolicy == ActiveDecoderPolicy.COMPATIBILITY
             )
         }
-        refreshPlaybackQualityGate()
+        refreshPlaybackQualityNotice()
         updatePreloadQualityPolicy()
         logQualityPolicy("multiview")
     }
@@ -1413,7 +1394,7 @@ class Media3PlayerEngine @Inject constructor(
                 compatibilityMode = activeVideoDecoderPolicy == ActiveDecoderPolicy.COMPATIBILITY
             )
         }
-        refreshPlaybackQualityGate()
+        refreshPlaybackQualityNotice()
         updatePreloadQualityPolicy()
         logQualityPolicy("global-preferences")
     }
@@ -1428,7 +1409,7 @@ class Media3PlayerEngine @Inject constructor(
                 compatibilityMode = activeVideoDecoderPolicy == ActiveDecoderPolicy.COMPATIBILITY
             )
         }
-        refreshPlaybackQualityGate()
+        refreshPlaybackQualityNotice()
         updatePreloadQualityPolicy()
         logQualityPolicy("global-preferences")
     }
@@ -1447,7 +1428,7 @@ class Media3PlayerEngine @Inject constructor(
                 compatibilityMode = activeVideoDecoderPolicy == ActiveDecoderPolicy.COMPATIBILITY
             )
         }
-        refreshPlaybackQualityGate()
+        refreshPlaybackQualityNotice()
         updatePreloadQualityPolicy()
         logQualityPolicy("scoped-preferences")
     }
@@ -1488,33 +1469,7 @@ class Media3PlayerEngine @Inject constructor(
             )
             updatePreloadQualityPolicy()
         }
-        refreshPlaybackQualityGate()
-        return true
-    }
-
-    override fun continuePlaybackQualityOnce(candidateTrackId: String): Boolean {
-        val player = exoPlayer ?: return false
-        val gate = _playbackQualityGate.value ?: return false
-        if (!gate.canContinueOnce || !trackController.continueVideoTrackOnce(
-                player = player,
-                trackId = candidateTrackId,
-                constrainResolutionForMultiView = constrainResolutionForMultiView,
-                compatibilityMode = activeVideoDecoderPolicy == ActiveDecoderPolicy.COMPATIBILITY
-            )
-        ) return false
-
-        _playbackQualityGate.value = null
-        val resumePlayback = qualityGateResumeIntent
-        qualityGateResumeIntent = false
-        updatePreloadQualityPolicy()
-        Log.i(TAG, "quality-gate continued once resume=$resumePlayback")
-        val deferredError = deferredQualityGateError
-        deferredQualityGateError = null
-        if (deferredError != null) {
-            handlePlaybackError(deferredError)
-        } else if (resumePlayback) {
-            play()
-        }
+        refreshPlaybackQualityNotice()
         return true
     }
 
@@ -1917,9 +1872,7 @@ class Media3PlayerEngine @Inject constructor(
         liveMpegTsEndRecovery.reset(preserveAttempt = preserveRetryState && !mediaChanged)
         liveStartupWatchdog.reset(preserveEpisode = preserveRetryState && !mediaChanged)
         if (!preserveRetryState || mediaChanged) {
-            _playbackQualityGate.value = null
-            qualityGateResumeIntent = false
-            deferredQualityGateError = null
+            _playbackQualityNotice.value = null
         }
         val armPlaybackStartedRecovery = shouldArmPlaybackStartedRecovery(
             preserveRetryState = preserveRetryState,
@@ -2047,7 +2000,6 @@ class Media3PlayerEngine @Inject constructor(
             (exoPlayer != null && playerBackBufferMs != nextBufferPolicy.backBufferMs)
         activeAudioDecoderMode = preferredAudioDecoderMode
         activeVideoDecoderMode = preferredVideoDecoderMode
-        if (previousVideoDecoderPolicy != nextVideoDecoderPolicy) trackController.clearQualityConsent()
         activeAudioDecoderPolicy = nextAudioDecoderPolicy
         activeVideoDecoderPolicy = nextVideoDecoderPolicy
         currentBufferIsLive = isLiveBuffer
@@ -2117,23 +2069,15 @@ class Media3PlayerEngine @Inject constructor(
                     .build(),
                 false
             )
-            val gateActive = _playbackQualityGate.value != null
-            // Focus is taken only when playback will actually start: a paused prepare releases
-            // it and a gated prepare defers the request to play() when the gate clears.
-            val focusGranted = if (autoPlay && !gateActive) {
+            // Focus is taken only when playback will actually start: a paused prepare releases it.
+            val focusGranted = if (autoPlay) {
                 audioFocusController.requestAudioFocusIfNeeded(osContentType)
             } else {
                 audioFocusController.applyOsContentType(osContentType)
-                if (!autoPlay) audioFocusController.onPauseOrStop()
+                audioFocusController.onPauseOrStop()
                 true
             }
-            val shouldPlay = autoPlay && focusGranted
-            if (gateActive) {
-                qualityGateResumeIntent = shouldPlay
-                player.playWhenReady = false
-            } else {
-                player.playWhenReady = shouldPlay
-            }
+            player.playWhenReady = autoPlay && focusGranted
             if (autoPlay && !focusGranted) {
                 notifyAudioFocusDenied()
             }
@@ -2228,59 +2172,37 @@ class Media3PlayerEngine @Inject constructor(
             if (isDisposed) return@post
             val player = exoPlayer ?: return@post
             // Capability callbacks also fire for bandwidth and signal-strength updates. Only a change of
-            // connection class may revoke "continue once" consent or decode-pressure limits.
+            // connection class may revoke decode-pressure limits.
             val connectionType = trackController.currentPlaybackConnectionType()
             val previousConnectionType = lastQualityConnectionType
             lastQualityConnectionType = connectionType
             if (!isQualityConnectionTypeChange(previousConnectionType, connectionType)) return@post
             clearAdaptiveDecodePressure()
-            trackController.clearQualityConsent()
             trackController.applyVideoQualityParameters(
                 player = player,
                 constrainResolutionForMultiView = constrainResolutionForMultiView,
                 compatibilityMode = activeVideoDecoderPolicy == ActiveDecoderPolicy.COMPATIBILITY
             )
-            refreshPlaybackQualityGate()
+            refreshPlaybackQualityNotice()
             updatePreloadQualityPolicy()
             logQualityPolicy("network-change")
         }
     }
 
-    private fun refreshPlaybackQualityGate() {
-        val player = exoPlayer ?: return
-        val gate = trackController.playbackQualityGateState(
-            constrainResolutionForMultiView = constrainResolutionForMultiView,
-            compatibilityMode = activeVideoDecoderPolicy == ActiveDecoderPolicy.COMPATIBILITY
-        )?.let { gate ->
-            gate.copy(canContinueOnce = gate.canContinueOnce && !adaptiveDecodePressureTracks.hasActiveOverride)
-        }
-        val wasWaiting = _playbackQualityGate.value != null
-        if (gate != null) {
-            if (!wasWaiting) qualityGateResumeIntent = player.playWhenReady
-            if (player.playWhenReady) player.playWhenReady = false
-            _playbackQualityGate.value = gate
-            return
-        }
-
-        if (!wasWaiting) return
-        _playbackQualityGate.value = null
-        val resumePlayback = qualityGateResumeIntent
-        qualityGateResumeIntent = false
-        val deferredError = deferredQualityGateError
-        deferredQualityGateError = null
-        if (deferredError != null) {
-            handlePlaybackError(deferredError)
-        } else if (resumePlayback) {
-            play()
-        }
-    }
-
-    private fun updatePreloadQualityPolicy() {
-        val qualityIsConstrained = trackController.hasActiveQualityLimit(
+    private fun refreshPlaybackQualityNotice() {
+        _playbackQualityNotice.value = trackController.playbackQualityNotice(
             constrainResolutionForMultiView = constrainResolutionForMultiView,
             compatibilityMode = activeVideoDecoderPolicy == ActiveDecoderPolicy.COMPATIBILITY
         )
-        preloadWindowManager?.setQualityPolicyAllowsVideoPreload(!qualityIsConstrained)
+    }
+
+    private fun updatePreloadQualityPolicy() {
+        preloadWindowManager?.setQualityLimit(
+            trackController.qualityPolicySnapshot(
+                constrainResolutionForMultiView = constrainResolutionForMultiView,
+                compatibilityMode = activeVideoDecoderPolicy == ActiveDecoderPolicy.COMPATIBILITY
+            ).limit
+        )
     }
 
     private fun logQualityPolicy(reason: String) {
@@ -2352,7 +2274,8 @@ class Media3PlayerEngine @Inject constructor(
                 .setTrackSelector(
                     DefaultTrackSelector(context).apply {
                         parameters = parameters.buildUpon()
-                            .setExceedVideoConstraintsIfNecessary(false)
+                            // Limits pick between qualities; with nothing low enough the lowest one plays.
+                            .setExceedVideoConstraintsIfNecessary(true)
                             .build()
                     }
                 )
@@ -2835,15 +2758,6 @@ class Media3PlayerEngine @Inject constructor(
             override fun onPlayerError(error: PlaybackException) {
                 if (startupTimedOut || startupRefreshGate.isPending || liveMpegTsEndRecovery.isPending ||
                     liveMpegTsEndRecovery.abandoned) return
-                if (_playbackQualityGate.value != null) {
-                    if (deferredQualityGateError == null) deferredQualityGateError = error
-                    Log.w(
-                        TAG,
-                        "quality-gate deferred playback error category=${PlayerErrorClassifier.classify(error)} " +
-                            "message=${PlaybackLogSanitizer.sanitizeMessage(error.message)}"
-                    )
-                    return
-                }
                 handlePlaybackError(error)
             }
 
@@ -2885,7 +2799,7 @@ class Media3PlayerEngine @Inject constructor(
                 }
                 exoPlayer?.let(trackController::applyVodTrackPreferences)
                 exoPlayer?.let(trackController::applyPendingExternalSubtitleAutoSelect)
-                refreshPlaybackQualityGate()
+                refreshPlaybackQualityNotice()
                 refreshChapters(tracks)
                 logQualityPolicy("tracks-changed")
                 // Detect the silent failure: the stream contains audio groups but no track
@@ -3259,7 +3173,7 @@ class Media3PlayerEngine @Inject constructor(
             (hasRenderedFirstVideoFrame && videoStallDetector.lastVideoFrameAgoMs() < LIVE_RECOVERY_HEALTHY_FRAME_GAP_MS)
         val healthy = liveStream && !stalled && !appStallRecoveryDeferred && !startupTimedOut &&
             !liveMpegTsEndRecovery.isPending && !liveMpegTsEndRecovery.abandoned &&
-            !startupRefreshGate.isPending && _playbackQualityGate.value == null &&
+            !startupRefreshGate.isPending &&
             _isPlaying.value && _playbackState.value == PlaybackState.READY && framesFlowing
         if (!liveRecoveryBudgetRefill.onTick(
                 nowMs = SystemClock.elapsedRealtime(),
@@ -3287,8 +3201,7 @@ class Media3PlayerEngine @Inject constructor(
             streamType = currentResolvedStreamType,
             playbackStarted = isEffectivelyPlaybackStarted(),
             playWhenReady = player.playWhenReady,
-            hasIndependentSourceOwner = isPlayingTimeshiftSnapshot || activeLiveTimeshiftStreamInfo != null ||
-                _playbackQualityGate.value != null,
+            hasIndependentSourceOwner = isPlayingTimeshiftSnapshot || activeLiveTimeshiftStreamInfo != null,
             retryPending = currentRetryPolicy?.hasPendingLoadRecovery == true || retryJob?.isActive == true ||
                 startupRefreshGate.isPending
         )

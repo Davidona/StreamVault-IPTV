@@ -889,7 +889,6 @@
     <string name="settings_quality_cap_mbps">%1$d Mbps</string>
     <string name="settings_wifi_quality_bitrate_cap">Videon enimmäisbittinopeus Wi-Fi-yhteydellä</string>
     <string name="settings_ethernet_quality_bitrate_cap">Videon enimmäisbittinopeus Ethernet-yhteydellä</string>
-    <string name="settings_quality_cap_no_additional_limit">Ei lisärajoitusta</string>
     <string name="settings_recording_failure_output_too_slow">Tallennuskohde ei pysynyt suoran lähetyksen tahdissa.</string>
     <string name="settings_theme_forest">Metsä</string>
     <string name="settings_theme_sunset">Auringonlasku</string>
@@ -1254,4 +1253,11 @@
     <string name="settings_cast_audio_conversion_keep_dolby">Säilytä Dolby-ääni</string>
     <string name="settings_cast_audio_conversion_off">Pois</string>
     <string name="settings_cast_audio_conversion_description">Lähetettäessä puhelin muuntaa äänen, jota televisio ei voi toistaa (kuten MP2, DTS tai Dolby), jotta se toistetaan äänen kanssa. Kuluttaa enemmän akkua. Valitse Säilytä Dolby-ääni, jos televisiosi lähettää Dolbyn soundbarille tai AV-vastaanottimelle.</string>
+    <string name="settings_quality_saved_limits_title">Tallennetut laaturajat</string>
+    <string name="settings_quality_saved_limits_none">Ei mitään</string>
+    <string name="settings_quality_saved_limits_hint">Nämä korvaavat yleiset rajasi. Poista valitsemalla.</string>
+    <string name="settings_quality_provider_title">Tämän palveluntarjoajan laaturajat</string>
+    <string name="settings_quality_saved_limit_provider">Koko palveluntarjoaja</string>
+    <string name="settings_quality_saved_limit_all_versions">%1$s (kaikki versiot)</string>
+    <string name="settings_quality_saved_limit_unknown">Kohde ei ole enää listalla</string>
 </resources>

@@ -275,7 +275,7 @@ public fun LazyListScope.providerSection(
             SettingsProviderQualityControls(
                 providerId = selectedProvider.id,
                 preference = providerQualityPreference,
-                globalProfileLimit = uiState.playbackQualityPreferences.profileLimit(),
+                generalPreferences = uiState.playbackQualityPreferences,
                 onChange = { preference ->
                     viewModel.setPlaybackQualityPreference(qualityPreferenceScope, preference)
                 }

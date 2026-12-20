@@ -1,6 +1,7 @@
 package com.streamvault.feature.playback.player
 
 import androidx.lifecycle.viewModelScope
+import com.streamvault.domain.settings.VideoQualityIssue
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.LiveChannelObservedQuality
 import com.streamvault.domain.model.VodVariantObservation
@@ -129,7 +130,8 @@ internal fun PlayerViewModel.clearRememberedOpenSubtitleForCurrentContent() {
 fun PlayerViewModel.selectVideoQuality(trackId: String): Boolean {
     if (trackId == PLAYER_TRACK_AUTO_ID && temporaryPlaybackQualityPreferenceFlow.value != null) {
         episodeSourceState.onVideoSelection()
-        clearTemporaryQualityLimit()
+        temporaryPlaybackQualityPreferenceFlow.value = null
+        playerEngine.selectVideoTrack(PLAYER_TRACK_AUTO_ID)
         return true
     }
     val selected = playerEngine.trySelectVideoTrack(trackId)
@@ -137,192 +139,68 @@ fun PlayerViewModel.selectVideoQuality(trackId: String): Boolean {
     return selected
 }
 
-fun PlayerViewModel.saveCurrentQualityAsAdaptiveLimit() {
-    val scope = playbackQualityPreferenceScope.value ?: return
-    val height = currentObservedVideoHeight() ?: return
-    updatePlaybackQualityPreference(scope) { current ->
-        current.copy(maxVideoHeight = QualityLimitOverride.Maximum(height))
+/** Applies one limit row of the video quality menu. The engine follows the saved values. */
+fun PlayerViewModel.applyQualityLimitAction(action: PlayerQualityLimitAction) {
+    when (action) {
+        is PlayerQualityLimitAction.SetHeight -> updateQualityLimit(action.target) {
+            it.copy(maxVideoHeight = QualityLimitOverride.Maximum(action.height))
+        }
+        is PlayerQualityLimitAction.SetBitrate -> updateQualityLimit(action.target) {
+            it.copy(maxVideoBitrateBps = QualityLimitOverride.Maximum(action.bitrateBps))
+        }
+        is PlayerQualityLimitAction.Remove -> updateQualityLimit(action.target) { ScopedPlaybackQualityPreference() }
+        PlayerQualityLimitAction.LiftForContent ->
+            updateQualityLimit(PlayerQualityLimitTarget.CONTENT) { NO_QUALITY_LIMIT }
     }
 }
 
-fun PlayerViewModel.saveCurrentQualityAsProviderDefaultLimit() {
-    val providerId = currentProviderId.takeIf { it > 0L } ?: return
-    val height = currentObservedVideoHeight() ?: return
-    val scope = PlaybackQualityPreferenceScope.providerDefault(providerId)
-    updatePlaybackQualityPreference(scope) { current ->
-        current.copy(maxVideoHeight = QualityLimitOverride.Maximum(height))
-    }
-}
-
-fun PlayerViewModel.saveCurrentVideoBitrateAsAdaptiveLimit() {
-    val scope = playbackQualityPreferenceScope.value ?: return
-    val bitrate = currentObservedVideoBitrate() ?: return
-    updatePlaybackQualityPreference(scope) { current ->
-        current.copy(maxVideoBitrateBps = QualityLimitOverride.Maximum(bitrate))
-    }
-}
-
-fun PlayerViewModel.saveCurrentVideoBitrateAsProviderDefaultLimit() {
-    val providerId = currentProviderId.takeIf { it > 0L } ?: return
-    val bitrate = currentObservedVideoBitrate() ?: return
-    updatePlaybackQualityPreference(PlaybackQualityPreferenceScope.providerDefault(providerId)) { current ->
-        current.copy(maxVideoBitrateBps = QualityLimitOverride.Maximum(bitrate))
-    }
-}
-
-fun PlayerViewModel.useInheritedPlaybackHeightLimit() = updateCurrentContentQualityPreference { current ->
-    current.copy(maxVideoHeight = QualityLimitOverride.Inherit)
-}
-
-fun PlayerViewModel.useInheritedPlaybackBitrateLimit() = updateCurrentContentQualityPreference { current ->
-    current.copy(maxVideoBitrateBps = QualityLimitOverride.Inherit)
-}
-
-fun PlayerViewModel.useNoAdditionalPlaybackHeightLimit() = updateCurrentContentQualityPreference { current ->
-    current.copy(maxVideoHeight = QualityLimitOverride.NoAdditionalLimit)
-}
-
-fun PlayerViewModel.useNoAdditionalPlaybackBitrateLimit() = updateCurrentContentQualityPreference { current ->
-    current.copy(maxVideoBitrateBps = QualityLimitOverride.NoAdditionalLimit)
-}
-
-fun PlayerViewModel.useInheritedProviderHeightLimit() {
-    val providerId = currentProviderId.takeIf { it > 0L } ?: return
-    updatePlaybackQualityPreference(PlaybackQualityPreferenceScope.providerDefault(providerId)) { current ->
-        current.copy(maxVideoHeight = QualityLimitOverride.Inherit)
-    }
-}
-
-fun PlayerViewModel.useInheritedProviderBitrateLimit() {
-    val providerId = currentProviderId.takeIf { it > 0L } ?: return
-    updatePlaybackQualityPreference(PlaybackQualityPreferenceScope.providerDefault(providerId)) { current ->
-        current.copy(maxVideoBitrateBps = QualityLimitOverride.Inherit)
-    }
-}
-
-private fun PlayerViewModel.updateCurrentContentQualityPreference(
-    update: (ScopedPlaybackQualityPreference) -> ScopedPlaybackQualityPreference
-) {
-    playbackQualityPreferenceScope.value?.let { scope -> updatePlaybackQualityPreference(scope, update) }
-}
-
-private fun PlayerViewModel.updatePlaybackQualityPreference(
-    scope: PlaybackQualityPreferenceScope,
-    update: (ScopedPlaybackQualityPreference) -> ScopedPlaybackQualityPreference
-) {
-    viewModelScope.launch {
-        playbackQualityPreferenceSaveMutex.withLock {
-            if (!isPlaybackQualityPreferenceScopeActive(scope)) return@withLock
-            val current = playerPreferencesCoordinator.getPlaybackQualityPreference(scope).first()
-                ?: ScopedPlaybackQualityPreference()
-            val updated = update(current)
-            if (updated != current) {
-                playerPreferencesCoordinator.setPlaybackQualityPreference(scope, updated)
-            }
-            if (isPlaybackQualityPreferenceScopeActive(scope)) {
-                playerEngine.selectVideoTrack(PLAYER_TRACK_AUTO_ID)
-            }
+/** Removes the one limit the notice on screen names; the other value saved with it stays. */
+internal fun PlayerViewModel.removeNoticedQualityLimit() {
+    val notice = playerEngine.playbackQualityNotice.value ?: return
+    val target = removableQualityLimitTarget(notice.source) ?: return
+    updateQualityLimit(target) { current ->
+        when (notice.exceeded) {
+            VideoQualityIssue.EXCEEDS_HEIGHT_LIMIT -> current.copy(maxVideoHeight = QualityLimitOverride.Inherit)
+            VideoQualityIssue.EXCEEDS_BITRATE_LIMIT -> current.copy(maxVideoBitrateBps = QualityLimitOverride.Inherit)
         }
     }
 }
 
-private fun PlayerViewModel.isPlaybackQualityPreferenceScopeActive(
-    scope: PlaybackQualityPreferenceScope
-): Boolean = when (scope.type) {
-    com.streamvault.domain.settings.PlaybackQualityPreferenceScopeType.PROVIDER_DEFAULT ->
-        currentProviderId == scope.providerId
-    else -> playbackQualityPreferenceScope.value == scope
-}
-
-private fun PlayerViewModel.currentObservedVideoHeight(): Int? =
-    videoFormat.value.height.takeIf { it > 0 }
-        ?: playerEngine.availableVideoTracks.value.firstOrNull { it.isSelected }
-            ?.videoHeight?.takeIf { it > 0 }
-
-private fun PlayerViewModel.currentObservedVideoBitrate(): Long? =
-    playerEngine.availableVideoTracks.value.firstOrNull { it.isSelected }
-        ?.videoBitrateBps?.takeIf { it > 0L }
-        ?: videoFormat.value.bitrate.takeIf { it > 0 }?.toLong()
-
-fun PlayerViewModel.removeProviderQualityLimit() {
-    val providerId = currentProviderId.takeIf { it > 0L } ?: return
-    val scope = PlaybackQualityPreferenceScope.providerDefault(providerId)
-    viewModelScope.launch {
-        playerPreferencesCoordinator.clearPlaybackQualityPreference(scope)
-        if (currentProviderId != providerId) return@launch
-        val contentScope = playbackQualityPreferenceScope.value
-            ?.takeIf { it.providerId == providerId }
-        val contentPreference = contentScope
-            ?.let { playerPreferencesCoordinator.getPlaybackQualityPreference(it).first() }
-        if (currentProviderId != providerId || playbackQualityPreferenceScope.value != contentScope) return@launch
-        playerEngine.setScopedPlaybackQualityPreferences(
-            providerDefault = null,
-            contentPreference = contentPreference,
-            temporarySelection = temporaryPlaybackQualityPreferenceFlow.value
+private fun PlayerViewModel.updateQualityLimit(
+    target: PlayerQualityLimitTarget,
+    update: (ScopedPlaybackQualityPreference) -> ScopedPlaybackQualityPreference
+) {
+    val empty = ScopedPlaybackQualityPreference()
+    val content = when (target) {
+        PlayerQualityLimitTarget.PLAYBACK -> {
+            temporaryPlaybackQualityPreferenceFlow.value =
+                update(temporaryPlaybackQualityPreferenceFlow.value ?: empty).takeIf { it != empty }
+            playerEngine.selectVideoTrack(PLAYER_TRACK_AUTO_ID)
+            return
+        }
+        PlayerQualityLimitTarget.CONTENT -> contentQualityScope.value ?: return
+        PlayerQualityLimitTarget.PROVIDER -> ContentQualityScope(
+            PlaybackQualityPreferenceScope.providerDefault(currentProviderId.takeIf { it > 0L } ?: return)
         )
     }
-}
-
-fun PlayerViewModel.setTemporaryQualityLimitAtCurrentResolution() {
-    val height = videoFormat.value.height.takeIf { it > 0 }
-        ?: playerEngine.availableVideoTracks.value.firstOrNull { it.isSelected }
-            ?.videoHeight?.takeIf { it > 0 }
-        ?: return
-    val temporary = ScopedPlaybackQualityPreference(
-        maxVideoHeight = QualityLimitOverride.Maximum(height)
-    )
-    temporaryPlaybackQualityPreferenceFlow.value = temporary
-    val requestVersion = prepareRequestVersion
-    val preferenceScope = playbackQualityPreferenceScope.value
-    val providerId = currentProviderId
-    viewModelScope.launch {
-        val providerDefault = providerId.takeIf { it > 0L }
-            ?.let(PlaybackQualityPreferenceScope::providerDefault)
-            ?.let { playerPreferencesCoordinator.getPlaybackQualityPreference(it).first() }
-        val contentPreference = preferenceScope
-            ?.takeIf { it.providerId == providerId }
-            ?.let { playerPreferencesCoordinator.getPlaybackQualityPreference(it).first() }
-        if (!isActivePlaybackSession(requestVersion) ||
-            temporaryPlaybackQualityPreferenceFlow.value != temporary) return@launch
-        playerEngine.setScopedPlaybackQualityPreferences(providerDefault, contentPreference, temporary)
-        playerEngine.selectVideoTrack(PLAYER_TRACK_AUTO_ID)
+    fun isPlaying() = when (target) {
+        PlayerQualityLimitTarget.PROVIDER -> currentProviderId == content.scope.providerId
+        else -> contentQualityScope.value == content
     }
-}
-
-fun PlayerViewModel.clearTemporaryQualityLimit() {
-    if (temporaryPlaybackQualityPreferenceFlow.value == null) return
-    temporaryPlaybackQualityPreferenceFlow.value = null
-    val requestVersion = prepareRequestVersion
-    val preferenceScope = playbackQualityPreferenceScope.value
-    val providerId = currentProviderId
     viewModelScope.launch {
-        val providerDefault = providerId.takeIf { it > 0L }
-            ?.let(PlaybackQualityPreferenceScope::providerDefault)
-            ?.let { playerPreferencesCoordinator.getPlaybackQualityPreference(it).first() }
-        val contentPreference = preferenceScope
-            ?.takeIf { it.providerId == providerId }
-            ?.let { playerPreferencesCoordinator.getPlaybackQualityPreference(it).first() }
-        if (!isActivePlaybackSession(requestVersion) ||
-            temporaryPlaybackQualityPreferenceFlow.value != null) return@launch
-        playerEngine.setScopedPlaybackQualityPreferences(providerDefault, contentPreference, null)
-        playerEngine.selectVideoTrack(PLAYER_TRACK_AUTO_ID)
-    }
-}
-
-fun PlayerViewModel.removeSavedQualityLimit() {
-    val scope = playbackQualityPreferenceScope.value ?: return
-    viewModelScope.launch {
-        playerPreferencesCoordinator.clearPlaybackQualityPreference(scope)
-        if (playbackQualityPreferenceScope.value != scope) return@launch
-        val providerDefault = playerPreferencesCoordinator.getPlaybackQualityPreference(
-            PlaybackQualityPreferenceScope.providerDefault(scope.providerId)
-        ).first()
-        if (playbackQualityPreferenceScope.value != scope) return@launch
-        playerEngine.setScopedPlaybackQualityPreferences(
-            providerDefault,
-            null,
-            temporaryPlaybackQualityPreferenceFlow.value
-        )
+        playbackQualityPreferenceSaveMutex.withLock {
+            if (!isPlaying()) return@withLock
+            val current = playerPreferencesCoordinator.getPlaybackQualityPreference(content).first() ?: empty
+            val updated = update(current)
+            if (updated != current) {
+                // Nothing left to save: the older limit shared by all versions must not come back either.
+                if (updated == empty) {
+                    content.sharedLiveScope?.let { playerPreferencesCoordinator.clearPlaybackQualityPreference(it) }
+                }
+                playerPreferencesCoordinator.setPlaybackQualityPreference(content.scope, updated)
+            }
+            if (isPlaying()) playerEngine.selectVideoTrack(PLAYER_TRACK_AUTO_ID)
+        }
     }
 }
 

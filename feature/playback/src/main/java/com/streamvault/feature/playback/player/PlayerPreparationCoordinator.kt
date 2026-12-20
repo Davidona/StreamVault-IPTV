@@ -47,7 +47,7 @@ class PlayerPreparationCoordinator @Inject constructor(
         val probeBeforePlayback: Boolean,
         val audioVideoOffsetMs: Int,
         val vodTrackPreferences: VodTrackPreferences? = null,
-        val playbackQualityScope: PlaybackQualityPreferenceScope? = null,
+        val playbackQualityScope: ContentQualityScope? = null,
         val temporaryPlaybackQualityPreference: ScopedPlaybackQualityPreference? = null,
         val requiredSourceType: ResolvedStreamType? = null,
         /** When true and the prepared URL is externally launchable, the internal engine is left idle. */
@@ -178,9 +178,10 @@ class PlayerPreparationCoordinator @Inject constructor(
         contentType: ContentType,
         audioVideoOffsetMs: Int,
         providerId: Long = -1L,
-        playbackQualityScope: PlaybackQualityPreferenceScope? = null,
+        playbackQualityScope: ContentQualityScope? = null,
         temporaryPlaybackQualityPreference: ScopedPlaybackQualityPreference? = null,
-        vodTrackPreferences: VodTrackPreferences? = null
+        vodTrackPreferences: VodTrackPreferences? = null,
+        keepScopedQualityLimits: Boolean = false
     ) {
         engine.setMuted(playerPreferencesCoordinator.playerMuted.first())
         engine.setPlaybackSpeed(
@@ -199,17 +200,19 @@ class PlayerPreparationCoordinator @Inject constructor(
         engine.setPinnedSubtitleLanguages(playerPreferencesCoordinator.pinnedSubtitleLanguages.first())
         engine.setVodTrackPreferences(vodTrackPreferences)
         engine.setPlaybackQualityPreferences(playerPreferencesCoordinator.playbackQualityPreferences.first())
-        val providerQualityPreference = providerId.takeIf { it > 0L }
-            ?.let(PlaybackQualityPreferenceScope::providerDefault)
-            ?.let { scope -> playerPreferencesCoordinator.getPlaybackQualityPreference(scope).first() }
-        val contentQualityPreference = playbackQualityScope
-            ?.takeIf { it.providerId == providerId }
-            ?.let { scope -> playerPreferencesCoordinator.getPlaybackQualityPreference(scope).first() }
-        engine.setScopedPlaybackQualityPreferences(
-            providerDefault = providerQualityPreference,
-            contentPreference = contentQualityPreference,
-            temporarySelection = temporaryPlaybackQualityPreference
-        )
+        if (!keepScopedQualityLimits) {
+            val providerQualityPreference = providerId.takeIf { it > 0L }
+                ?.let(PlaybackQualityPreferenceScope::providerDefault)
+                ?.let { scope -> playerPreferencesCoordinator.getPlaybackQualityPreference(scope).first() }
+            val contentQualityPreference = playbackQualityScope
+                ?.takeIf { it.scope.providerId == providerId }
+                ?.let { scope -> playerPreferencesCoordinator.getPlaybackQualityPreference(scope).first() }
+            engine.setScopedPlaybackQualityPreferences(
+                providerDefault = providerQualityPreference,
+                contentPreference = contentQualityPreference,
+                temporarySelection = temporaryPlaybackQualityPreference
+            )
+        }
         engine.setSurfaceMode(playerPreferencesCoordinator.playerSurfaceMode.first())
         engine.setPlaybackBufferMode(playerPreferencesCoordinator.playerPlaybackBufferMode.first())
         engine.setVodHttpProtocolMode(playerPreferencesCoordinator.playerVodHttpProtocolMode.first())

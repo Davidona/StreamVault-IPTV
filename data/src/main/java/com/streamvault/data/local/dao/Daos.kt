@@ -1053,8 +1053,45 @@ interface ChannelPreferenceDao {
     suspend fun deleteAll()
 }
 
+data class SavedPlaybackQualityLimitRow(
+    @Embedded val preference: PlaybackQualityPreferenceEntity,
+    @ColumnInfo(name = "provider_name") val providerName: String,
+    @ColumnInfo(name = "content_name") val contentName: String?
+)
+
 @Dao
 interface PlaybackQualityPreferenceDao {
+    /** Saved limits with the names to show for them. Keys are provider ids, never local row ids. */
+    @Query(
+        """
+        SELECT q.*, p.name AS provider_name,
+            CASE q.scope_type
+                WHEN 'live_remote_channel' THEN (
+                    SELECT c.name FROM channels c
+                    WHERE c.provider_id = q.provider_id AND c.stream_id = CAST(q.scope_key AS INTEGER) LIMIT 1
+                )
+                WHEN 'live_channel_group' THEN (
+                    SELECT c.name FROM channels c
+                    WHERE c.provider_id = q.provider_id
+                        AND c.logical_group_id IN (q.provider_id || '_' || q.scope_key, q.scope_key) LIMIT 1
+                )
+                WHEN 'movie' THEN (
+                    SELECT m.name FROM movies m
+                    WHERE m.provider_id = q.provider_id AND m.stream_id = CAST(q.scope_key AS INTEGER) LIMIT 1
+                )
+                WHEN 'series' THEN (
+                    SELECT s.name FROM series s
+                    WHERE s.provider_id = q.provider_id
+                        AND (s.provider_series_id = q.scope_key OR s.series_id = CAST(q.scope_key AS INTEGER)) LIMIT 1
+                )
+            END AS content_name
+        FROM playback_quality_preferences q
+        JOIN providers p ON p.id = q.provider_id
+        ORDER BY p.name, q.scope_type, content_name
+        """
+    )
+    fun observeSavedLimits(): Flow<List<SavedPlaybackQualityLimitRow>>
+
     @Query("SELECT * FROM playback_quality_preferences WHERE provider_id = :providerId AND scope_type = :scopeType AND scope_key = :scopeKey LIMIT 1")
     fun observe(providerId: Long, scopeType: String, scopeKey: String): Flow<PlaybackQualityPreferenceEntity?>
 

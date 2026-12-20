@@ -6,6 +6,7 @@ import android.os.Build
 import android.os.PowerManager
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.streamvault.player.applyLivePlaybackQualityLimits
 import com.streamvault.player.di.AuxiliaryPlayerEngine
 import com.streamvault.domain.playback.associateByAnyRawId
 import com.streamvault.domain.manager.ParentalControlManager
@@ -394,6 +395,7 @@ class MultiViewViewModel @Inject constructor(
                 localEngine.setFastRetryOnTransientFailures(
                     preferencesRepository.playerFastRetryOnTransientFailures.first()
                 )
+                localEngine.applyLivePlaybackQualityLimits(preferencesRepository, channel)
                 localEngine.setPlaybackBufferMode(preferencesRepository.playerPlaybackBufferMode.first())
                 val streamInfo = when (val result = channelRepository.getStreamInfo(channel)) {
                     is Result.Success -> result.data

@@ -292,6 +292,8 @@ class HomeViewModelTest {
         whenever(preferencesRepository.playerSurfaceMode).thenReturn(
             flowOf(com.streamvault.domain.model.PlayerSurfaceMode.AUTO)
         )
+        whenever(preferencesRepository.playbackQualityPreferences).thenReturn(flowOf(com.streamvault.domain.settings.PlaybackQualityPreferences()))
+        whenever(preferencesRepository.getPlaybackQualityPreference(any())).thenReturn(flowOf(null))
         whenever(preferencesRepository.playerPlaybackBufferMode).thenReturn(
             flowOf(com.streamvault.domain.model.PlaybackBufferMode.AUTO)
         )
@@ -333,6 +335,8 @@ class HomeViewModelTest {
         whenever(preferencesRepository.playerSurfaceMode).thenReturn(
             flowOf(com.streamvault.domain.model.PlayerSurfaceMode.AUTO)
         )
+        whenever(preferencesRepository.playbackQualityPreferences).thenReturn(flowOf(com.streamvault.domain.settings.PlaybackQualityPreferences()))
+        whenever(preferencesRepository.getPlaybackQualityPreference(any())).thenReturn(flowOf(null))
         whenever(preferencesRepository.playerPlaybackBufferMode).thenReturn(
             flowOf(com.streamvault.domain.model.PlaybackBufferMode.AUTO)
         )
@@ -524,6 +528,8 @@ class HomeViewModelTest {
         whenever(preferencesRepository.playerSurfaceMode).thenReturn(
             flowOf(com.streamvault.domain.model.PlayerSurfaceMode.AUTO)
         )
+        whenever(preferencesRepository.playbackQualityPreferences).thenReturn(flowOf(com.streamvault.domain.settings.PlaybackQualityPreferences()))
+        whenever(preferencesRepository.getPlaybackQualityPreference(any())).thenReturn(flowOf(null))
         whenever(preferencesRepository.playerPlaybackBufferMode).thenReturn(
             flowOf(com.streamvault.domain.model.PlaybackBufferMode.AUTO)
         )

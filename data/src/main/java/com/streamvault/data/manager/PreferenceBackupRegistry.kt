@@ -50,7 +50,7 @@ internal object PreferenceBackupRegistry {
         "player_live_clock_enabled", "player_live_clock_position", "player_live_clock_size",
         "player_live_clock_font", "player_movie_clock_enabled", "player_series_clock_enabled",
         "player_diagnostics_timeout_seconds", "player_wifi_max_video_height",
-        "player_ethernet_max_video_height", "player_quality_profile", "player_quality_custom_max_video_height",
+        "player_ethernet_max_video_height", "player_quality_profile", "player_quality_custom_used", "player_quality_custom_max_video_height",
         "player_quality_custom_max_video_bitrate_bps", "player_wifi_max_video_bitrate_bps",
         "player_ethernet_max_video_bitrate_bps", "player_timeshift_enabled", "player_timeshift_depth_minutes",
         "player_timeshift_backend", "default_stop_playback_timer_minutes",

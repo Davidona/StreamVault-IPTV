@@ -32,6 +32,7 @@ import com.streamvault.domain.settings.PlaybackQualityProfile
 import com.streamvault.domain.settings.PlaybackQualityPreferenceScope
 import com.streamvault.domain.settings.PlaybackQualityPreferenceScopeType
 import com.streamvault.domain.settings.QualityLimitOverride
+import com.streamvault.domain.settings.SavedPlaybackQualityLimit
 import com.streamvault.domain.settings.ScopedPlaybackQualityPreference
 import com.streamvault.domain.settings.SettingsPreferences
 import com.streamvault.domain.settings.SubtitleLanguageOrdering
@@ -584,6 +585,7 @@ class PreferencesRepository @Inject constructor(
         val PLAYER_WIFI_MAX_VIDEO_HEIGHT = intPreferencesKey("player_wifi_max_video_height")
         val PLAYER_ETHERNET_MAX_VIDEO_HEIGHT = intPreferencesKey("player_ethernet_max_video_height")
         val PLAYER_QUALITY_PROFILE = stringPreferencesKey("player_quality_profile")
+        val PLAYER_QUALITY_CUSTOM_USED = booleanPreferencesKey("player_quality_custom_used")
         val PLAYER_QUALITY_CUSTOM_MAX_VIDEO_HEIGHT = intPreferencesKey("player_quality_custom_max_video_height")
         val PLAYER_QUALITY_CUSTOM_MAX_VIDEO_BITRATE_BPS = longPreferencesKey("player_quality_custom_max_video_bitrate_bps")
         val PLAYER_WIFI_MAX_VIDEO_BITRATE_BPS = longPreferencesKey("player_wifi_max_video_bitrate_bps")
@@ -1014,11 +1016,15 @@ class PreferencesRepository @Inject constructor(
         preferences[PreferencesKeys.PLAYER_ETHERNET_MAX_VIDEO_HEIGHT]?.takeIf { it > 0 }
     }.distinctUntilChanged()
 
-    override val playbackQualityPreferences: Flow<PlaybackQualityPreferences> = context.dataStore.data.map { preferences ->
+    override val playbackQualityPreferences: Flow<PlaybackQualityPreferences> =
+        context.dataStore.data.map { it.readPlaybackQualityPreferences() }.distinctUntilChanged()
+
+    private fun Preferences.readPlaybackQualityPreferences(): PlaybackQualityPreferences {
+        val preferences = this
         val profile = preferences[PreferencesKeys.PLAYER_QUALITY_PROFILE]
             ?.let { saved -> PlaybackQualityProfile.entries.firstOrNull { it.name == saved } }
             ?: PlaybackQualityProfile.AUTO
-        PlaybackQualityPreferences(
+        return PlaybackQualityPreferences(
             profile = profile,
             customLimit = PlaybackQualityLimit(
                 maxVideoHeight = preferences[PreferencesKeys.PLAYER_QUALITY_CUSTOM_MAX_VIDEO_HEIGHT],
@@ -1033,7 +1039,26 @@ class PreferencesRepository @Inject constructor(
                 maxVideoBitrateBps = preferences[PreferencesKeys.PLAYER_ETHERNET_MAX_VIDEO_BITRATE_BPS]
             )
         ).normalized()
-    }.distinctUntilChanged()
+    }
+
+    override val savedPlaybackQualityLimits: Flow<List<SavedPlaybackQualityLimit>>
+        get() = playbackQualityPreferenceDao.observeSavedLimits().map { rows ->
+            rows.mapNotNull { row ->
+                val type = PlaybackQualityPreferenceScopeType.fromStorage(row.preference.scopeType)
+                    ?: return@mapNotNull null
+                SavedPlaybackQualityLimit(
+                    scope = PlaybackQualityPreferenceScope(
+                        providerId = row.preference.providerId,
+                        type = type,
+                        key = row.preference.scopeKey,
+                        identityVersion = row.preference.identityVersion
+                    ),
+                    preference = row.preference.toDomainPreference(),
+                    providerName = row.providerName,
+                    contentName = row.contentName
+                )
+            }
+        }.distinctUntilChanged()
 
     override fun getPlaybackQualityPreference(
         scope: PlaybackQualityPreferenceScope
@@ -1973,29 +1998,51 @@ class PreferencesRepository @Inject constructor(
         }
     }
 
-    override suspend fun setPlaybackQualityPreferences(preferences: PlaybackQualityPreferences) {
-        val normalized = preferences.normalized()
+    override suspend fun setPlaybackQualityPreferences(preferences: PlaybackQualityPreferences) =
+        updatePlaybackQualityPreferences { preferences }
+
+    override suspend fun updatePlaybackQualityPreferences(
+        transform: (PlaybackQualityPreferences) -> PlaybackQualityPreferences
+    ) {
         context.dataStore.edit { values ->
-            values[PreferencesKeys.PLAYER_QUALITY_PROFILE] = normalized.profile.name
-            normalized.customLimit.maxVideoHeight?.let {
-                values[PreferencesKeys.PLAYER_QUALITY_CUSTOM_MAX_VIDEO_HEIGHT] = it
-            } ?: values.remove(PreferencesKeys.PLAYER_QUALITY_CUSTOM_MAX_VIDEO_HEIGHT)
-            normalized.customLimit.maxVideoBitrateBps?.let {
-                values[PreferencesKeys.PLAYER_QUALITY_CUSTOM_MAX_VIDEO_BITRATE_BPS] = it
-            } ?: values.remove(PreferencesKeys.PLAYER_QUALITY_CUSTOM_MAX_VIDEO_BITRATE_BPS)
-            normalized.wifiLimit.maxVideoHeight?.let {
-                values[PreferencesKeys.PLAYER_WIFI_MAX_VIDEO_HEIGHT] = it
-            } ?: values.remove(PreferencesKeys.PLAYER_WIFI_MAX_VIDEO_HEIGHT)
-            normalized.wifiLimit.maxVideoBitrateBps?.let {
-                values[PreferencesKeys.PLAYER_WIFI_MAX_VIDEO_BITRATE_BPS] = it
-            } ?: values.remove(PreferencesKeys.PLAYER_WIFI_MAX_VIDEO_BITRATE_BPS)
-            normalized.ethernetLimit.maxVideoHeight?.let {
-                values[PreferencesKeys.PLAYER_ETHERNET_MAX_VIDEO_HEIGHT] = it
-            } ?: values.remove(PreferencesKeys.PLAYER_ETHERNET_MAX_VIDEO_HEIGHT)
-            normalized.ethernetLimit.maxVideoBitrateBps?.let {
-                values[PreferencesKeys.PLAYER_ETHERNET_MAX_VIDEO_BITRATE_BPS] = it
-            } ?: values.remove(PreferencesKeys.PLAYER_ETHERNET_MAX_VIDEO_BITRATE_BPS)
+            values.writePlaybackQualityPreferences(transform(values.readPlaybackQualityPreferences()))
         }
+    }
+
+    override suspend fun selectPlaybackQualityProfile(profile: PlaybackQualityProfile) {
+        context.dataStore.edit { values ->
+            val current = values.readPlaybackQualityPreferences()
+            val customWasUsed = values[PreferencesKeys.PLAYER_QUALITY_CUSTOM_USED] == true ||
+                current.profile == PlaybackQualityProfile.CUSTOM ||
+                current.customLimit != PlaybackQualityLimit.NONE
+            val customLimit = if (profile == PlaybackQualityProfile.CUSTOM && !customWasUsed) {
+                current.profileLimit()
+            } else {
+                current.customLimit
+            }
+            if (current.profile == PlaybackQualityProfile.CUSTOM) {
+                values[PreferencesKeys.PLAYER_QUALITY_CUSTOM_USED] = true
+            }
+            values.writePlaybackQualityPreferences(current.copy(profile = profile, customLimit = customLimit))
+        }
+    }
+
+    private fun MutablePreferences.writePlaybackQualityPreferences(preferences: PlaybackQualityPreferences) {
+        val values = this
+        val normalized = preferences.normalized()
+        fun <T> put(key: Preferences.Key<T>, value: T?) {
+            if (value == null) values.remove(key) else values[key] = value
+        }
+        values[PreferencesKeys.PLAYER_QUALITY_PROFILE] = normalized.profile.name
+        if (normalized.profile == PlaybackQualityProfile.CUSTOM) {
+            values[PreferencesKeys.PLAYER_QUALITY_CUSTOM_USED] = true
+        }
+        put(PreferencesKeys.PLAYER_QUALITY_CUSTOM_MAX_VIDEO_HEIGHT, normalized.customLimit.maxVideoHeight)
+        put(PreferencesKeys.PLAYER_QUALITY_CUSTOM_MAX_VIDEO_BITRATE_BPS, normalized.customLimit.maxVideoBitrateBps)
+        put(PreferencesKeys.PLAYER_WIFI_MAX_VIDEO_HEIGHT, normalized.wifiLimit.maxVideoHeight)
+        put(PreferencesKeys.PLAYER_WIFI_MAX_VIDEO_BITRATE_BPS, normalized.wifiLimit.maxVideoBitrateBps)
+        put(PreferencesKeys.PLAYER_ETHERNET_MAX_VIDEO_HEIGHT, normalized.ethernetLimit.maxVideoHeight)
+        put(PreferencesKeys.PLAYER_ETHERNET_MAX_VIDEO_BITRATE_BPS, normalized.ethernetLimit.maxVideoBitrateBps)
     }
 
     override suspend fun setPlaybackQualityPreference(

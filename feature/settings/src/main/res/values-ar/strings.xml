@@ -901,7 +901,6 @@
     <string name="settings_quality_cap_mbps">%1$d ميغابت/ث</string>
     <string name="settings_wifi_quality_bitrate_cap">أقصى معدل بت للفيديو عبر Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">أقصى معدل بت للفيديو عبر Ethernet</string>
-    <string name="settings_quality_cap_no_additional_limit">لا يوجد حد إضافي</string>
     <string name="settings_recording_failure_output_too_slow">لم يتمكن موقع حفظ التسجيل من مواكبة البث المباشر.</string>
     <string name="settings_hide_stremio_addons">إخفاء الوظائف الإضافية المتوافقة مع Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">إخفاء تصفح الوظائف الإضافية وتثبيتها وسجلها. يتم الاحتفاظ بالوظائف الإضافية المثبتة.</string>
@@ -1266,4 +1265,11 @@
     <string name="settings_cast_audio_conversion_keep_dolby">الإبقاء على صوت Dolby</string>
     <string name="settings_cast_audio_conversion_off">إيقاف</string>
     <string name="settings_cast_audio_conversion_description">عند البث، يحوّل الهاتف الصوت الذي لا يستطيع التلفزيون تشغيله (مثل MP2 أو DTS أو Dolby) ليُشغَّل مع الصوت. يستهلك مزيدًا من البطارية. اختر الإبقاء على صوت Dolby إذا كان تلفزيونك يرسل Dolby إلى مكبر صوت شريطي أو جهاز استقبال AV.</string>
+    <string name="settings_quality_saved_limits_title">حدود الجودة المحفوظة</string>
+    <string name="settings_quality_saved_limits_none">لا شيء</string>
+    <string name="settings_quality_saved_limits_hint">تحل هذه محل حدودك العامة. اختر أحدها لإزالته.</string>
+    <string name="settings_quality_provider_title">حدود الجودة لهذا المزوّد</string>
+    <string name="settings_quality_saved_limit_provider">المزوّد بالكامل</string>
+    <string name="settings_quality_saved_limit_all_versions">%1$s (كل النسخ)</string>
+    <string name="settings_quality_saved_limit_unknown">العنصر لم يعد في القائمة</string>
 </resources>

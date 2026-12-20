@@ -889,7 +889,6 @@
     <string name="settings_quality_cap_mbps">%1$d Mbps</string>
     <string name="settings_wifi_quality_bitrate_cap">Μέγιστος ρυθμός μετάδοσης βίντεο μέσω Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Μέγιστος ρυθμός μετάδοσης βίντεο μέσω Ethernet</string>
-    <string name="settings_quality_cap_no_additional_limit">Χωρίς πρόσθετο όριο</string>
     <string name="settings_recording_failure_output_too_slow">Ο προορισμός εγγραφής δεν μπόρεσε να συμβαδίσει με τη ζωντανή αναπαραγωγή.</string>
     <string name="settings_hide_stremio_addons">Απόκρυψη πρόσθετων Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">Απόκρυψη περιήγησης, εγκατάστασης και ιστορικού πρόσθετων. Τα εγκατεστημένα πρόσθετα διατηρούνται.</string>
@@ -1254,4 +1253,11 @@
     <string name="settings_cast_audio_conversion_keep_dolby">Διατήρηση ήχου Dolby</string>
     <string name="settings_cast_audio_conversion_off">Ανενεργό</string>
     <string name="settings_cast_audio_conversion_description">Κατά το cast, το τηλέφωνο μετατρέπει τον ήχο που η τηλεόραση δεν μπορεί να αναπαραγάγει (όπως MP2, DTS ή Dolby), ώστε να παίζει με ήχο. Καταναλώνει περισσότερη μπαταρία. Επιλέξτε Διατήρηση ήχου Dolby αν η τηλεόρασή σας στέλνει Dolby σε soundbar ή δέκτη AV.</string>
+    <string name="settings_quality_saved_limits_title">Αποθηκευμένα όρια ποιότητας</string>
+    <string name="settings_quality_saved_limits_none">Κανένα</string>
+    <string name="settings_quality_saved_limits_hint">Αυτά αντικαθιστούν τα γενικά σας όρια. Επιλέξτε ένα για να το καταργήσετε.</string>
+    <string name="settings_quality_provider_title">Όρια ποιότητας για αυτόν τον πάροχο</string>
+    <string name="settings_quality_saved_limit_provider">Ολόκληρος ο πάροχος</string>
+    <string name="settings_quality_saved_limit_all_versions">%1$s (όλες οι εκδόσεις)</string>
+    <string name="settings_quality_saved_limit_unknown">Το στοιχείο δεν υπάρχει πια στη λίστα</string>
 </resources>

@@ -889,7 +889,6 @@
     <string name="settings_quality_cap_mbps">%1$d Mbps</string>
     <string name="settings_wifi_quality_bitrate_cap">Wi-Fi için en yüksek video bit hızı</string>
     <string name="settings_ethernet_quality_bitrate_cap">Ethernet için en yüksek video bit hızı</string>
-    <string name="settings_quality_cap_no_additional_limit">Ek sınır yok</string>
     <string name="settings_recording_failure_output_too_slow">Kayıt hedefi canlı oynatmaya yetişemedi.</string>
     <string name="settings_hide_stremio_addons">Stremio eklentilerini gizle</string>
     <string name="settings_hide_stremio_addons_subtitle">Eklenti göz atmayı, yüklemeyi ve geçmişi gizleyin. Yüklü eklentiler korunur.</string>
@@ -1254,4 +1253,11 @@
     <string name="settings_cast_audio_conversion_keep_dolby">Dolby sesi koru</string>
     <string name="settings_cast_audio_conversion_off">Kapalı</string>
     <string name="settings_cast_audio_conversion_description">Yayın yaparken telefon, TV\'nin oynatamadığı sesi (MP2, DTS veya Dolby gibi) sesli oynatılabilmesi için dönüştürür. Daha fazla pil harcar. TV\'niz Dolby sesi bir soundbar\'a veya AV alıcıya gönderiyorsa Dolby sesi koru seçeneğini belirleyin.</string>
+    <string name="settings_quality_saved_limits_title">Kayıtlı kalite sınırları</string>
+    <string name="settings_quality_saved_limits_none">Yok</string>
+    <string name="settings_quality_saved_limits_hint">Bunlar genel sınırlarınızın yerine geçer. Kaldırmak için birini seçin.</string>
+    <string name="settings_quality_provider_title">Bu sağlayıcı için kalite sınırları</string>
+    <string name="settings_quality_saved_limit_provider">Tüm sağlayıcı</string>
+    <string name="settings_quality_saved_limit_all_versions">%1$s (tüm sürümler)</string>
+    <string name="settings_quality_saved_limit_unknown">Öğe artık listede yok</string>
 </resources>

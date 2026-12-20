@@ -885,7 +885,6 @@
     <string name="settings_quality_cap_mbps">%1$d Mbit/s</string>
     <string name="settings_wifi_quality_bitrate_cap">Maximale Videobitrate über WLAN</string>
     <string name="settings_ethernet_quality_bitrate_cap">Maximale Videobitrate über Ethernet</string>
-    <string name="settings_quality_cap_no_additional_limit">Keine zusätzliche Begrenzung</string>
     <string name="settings_recording_failure_output_too_slow">Das Aufnahmeziel konnte nicht mit der Live-Wiedergabe Schritt halten.</string>
     <string name="settings_hide_stremio_addons">Stremio-kompatible Add-ons ausblenden</string>
     <string name="settings_hide_stremio_addons_subtitle">Blende das Durchsuchen, die Installation und den Verlauf von Add-ons aus. Installierte Add-ons bleiben erhalten.</string>
@@ -1250,4 +1249,11 @@
     <string name="settings_cast_audio_conversion_keep_dolby">Dolby-Audio beibehalten</string>
     <string name="settings_cast_audio_conversion_off">Aus</string>
     <string name="settings_cast_audio_conversion_description">Beim Casten wandelt das Smartphone Audio um, das der Fernseher nicht wiedergeben kann (etwa MP2, DTS oder Dolby), damit es mit Ton abgespielt wird. Verbraucht mehr Akku. Wählen Sie „Dolby-Audio beibehalten“, wenn Ihr Fernseher Dolby an eine Soundbar oder einen AV-Receiver weitergibt.</string>
+    <string name="settings_quality_saved_limits_title">Gespeicherte Qualitätsgrenzen</string>
+    <string name="settings_quality_saved_limits_none">Keine</string>
+    <string name="settings_quality_saved_limits_hint">Diese ersetzen Ihre allgemeinen Grenzen. Wählen Sie eine aus, um sie zu entfernen.</string>
+    <string name="settings_quality_provider_title">Qualitätsgrenzen für diesen Anbieter</string>
+    <string name="settings_quality_saved_limit_provider">Gesamter Anbieter</string>
+    <string name="settings_quality_saved_limit_all_versions">%1$s (alle Versionen)</string>
+    <string name="settings_quality_saved_limit_unknown">Eintrag nicht mehr in der Liste</string>
 </resources>

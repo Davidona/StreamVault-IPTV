@@ -887,7 +887,6 @@
     <string name="settings_quality_cap_mbps">%1$d Mbps</string>
     <string name="settings_wifi_quality_bitrate_cap">Wi-Fiの最大映像ビットレート</string>
     <string name="settings_ethernet_quality_bitrate_cap">Ethernetの最大映像ビットレート</string>
-    <string name="settings_quality_cap_no_additional_limit">追加の上限なし</string>
     <string name="settings_recording_failure_output_too_slow">録画先がライブ再生の速度に追いつきませんでした。</string>
     <string name="settings_hide_stremio_addons">Stremioアドオンを非表示</string>
     <string name="settings_hide_stremio_addons_subtitle">アドオンの閲覧、インストール、履歴を非表示にします。インストール済みのアドオンは保持されます。</string>
@@ -1252,4 +1251,11 @@
     <string name="settings_cast_audio_conversion_keep_dolby">Dolby音声をそのまま使用</string>
     <string name="settings_cast_audio_conversion_off">オフ</string>
     <string name="settings_cast_audio_conversion_description">キャスト中、テレビで再生できない音声（MP2、DTS、Dolbyなど）をスマートフォンが変換し、音声付きで再生できるようにします。バッテリーの消費が増えます。テレビがDolbyをサウンドバーやAVレシーバーに送る場合は「Dolby音声をそのまま使用」を選んでください。</string>
+    <string name="settings_quality_saved_limits_title">保存済みの画質上限</string>
+    <string name="settings_quality_saved_limits_none">なし</string>
+    <string name="settings_quality_saved_limits_hint">これらは全般の上限より優先されます。選択すると解除されます。</string>
+    <string name="settings_quality_provider_title">このプロバイダーの画質上限</string>
+    <string name="settings_quality_saved_limit_provider">プロバイダー全体</string>
+    <string name="settings_quality_saved_limit_all_versions">%1$s(すべてのバージョン)</string>
+    <string name="settings_quality_saved_limit_unknown">このアイテムはリストにありません</string>
 </resources>

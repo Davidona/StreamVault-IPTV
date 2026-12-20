@@ -262,19 +262,7 @@
     <string name="series_seasons">Сезони</string>
     <string name="settings_recording_status_recording">Записва се</string>
     <string name="time_range_format">%1$s – %2$s</string>
-    <string name="player_quality_save_as_limit">Запази текущата резолюция като адаптивен лимит</string>
-    <string name="player_quality_remove_saved_limit">Премахни запазения лимит за резолюция</string>
-    <string name="player_quality_use_session_limit">Ограничи това възпроизвеждане до текущата резолюция</string>
-    <string name="player_quality_clear_session_limit">Изчисти временния лимит за качество</string>
 
-    <string name="player_quality_gate_title">Възпроизвеждането е спряно заради ограниченията за качество</string>
-    <string name="player_quality_gate_message">Няма налично видео качество, което да отговаря на ограниченията ви. Проверете предложеното качество и подробностите преди да продължите.</string>
-    <string name="player_quality_gate_offer">Предложено качество на видеото: %1$s</string>
-    <string name="player_quality_gate_height_exceeded">Височината %1$d p надвишава ограничението ви от %2$d p.</string>
-    <string name="player_quality_gate_height_unknown">Височината на видеото е неизвестна; ограничението ви е %1$d p.</string>
-    <string name="player_quality_gate_bitrate_exceeded">Битрейтът %1$s Mbps надвишава ограничението ви от %2$s Mbps.</string>
-    <string name="player_quality_gate_bitrate_unknown">Битрейтът на видеото е неизвестен; ограничението ви е %1$s Mbps.</string>
-    <string name="player_quality_gate_continue_once">Продължи еднократно</string>
 
     <string name="player_diagnostics_quality_limits">Ограничения за качество</string>
     <string name="player_diagnostics_quality_reasons">Причини за ограничението</string>
@@ -287,11 +275,6 @@
     <string name="player_diagnostics_quality_capability_single">Едно или фиксирано качество</string>
     <string name="player_diagnostics_quality_capability_unknown">Неизвестно</string>
     <string name="player_diagnostics_quality_capability_timeshift">Източник с изместване във времето</string>
-    <string name="player_quality_save_bitrate_as_limit">Запазване на текущия видео битрейт като максимум</string>
-    <string name="player_quality_inherit_height_limit">Използване на наследения лимит за височина</string>
-    <string name="player_quality_inherit_bitrate_limit">Използване на наследения лимит за битрейт</string>
-    <string name="player_quality_no_additional_height_limit">Без допълнителен лимит за височината на това съдържание</string>
-    <string name="player_quality_no_additional_bitrate_limit">Без допълнителен лимит за битрейта на това съдържание</string>
     <string name="player_quality_mode_auto">Автоматичен (адаптивен) избор</string>
     <string name="player_quality_mode_fixed">Фиксирана писта</string>
     <string name="player_diagnostics_quality_cast_unavailable">Приемникът на Cast избира качеството; тези ограничения не се прилагат.</string>
@@ -426,4 +409,27 @@
     <string name="player_recording_scheduled_inexact_notice">%1$s е насрочен, но Android може да го стартира със закъснение от няколко минути. Разрешете аларми и напомняния за точно време.</string>
     <string name="player_allow_exact_alarms_action">Разрешаване на точно време</string>
     <string name="player_single_stream_invalid_headers">Заглавките на заявката за този стрийм са невалидни.</string>
+    <string name="player_quality_value_height">%1$d p</string>
+    <string name="player_quality_value_bitrate">%1$s Mbps</string>
+    <string name="player_quality_notice_height">Възпроизвеждане при %1$d p, над вашия лимит от %2$d p. Лимитът е зададен за: %3$s.</string>
+    <string name="player_quality_notice_bitrate">Възпроизвеждане при %1$s Mbps, над вашия лимит от %2$s Mbps. Лимитът е зададен за: %3$s.</string>
+    <string name="player_quality_source_playback">това възпроизвеждане</string>
+    <string name="player_quality_source_channel">този канал</string>
+    <string name="player_quality_source_title">това заглавие</string>
+    <string name="player_quality_source_provider">този доставчик</string>
+    <string name="player_quality_source_settings">цялото възпроизвеждане, в Настройки</string>
+    <string name="player_quality_notice_hint">За да го промените, отворете Качество на видеото.</string>
+    <string name="player_quality_remove_limit_action">Премахни този лимит</string>
+    <string name="player_quality_play_version_action">Пусни версията %1$d p</string>
+    <string name="player_quality_limit_channel">Ограничи този канал до %1$s</string>
+    <string name="player_quality_limit_title">Ограничи това заглавие до %1$s</string>
+    <string name="player_quality_limit_provider">Ограничи този доставчик до %1$s</string>
+    <string name="player_quality_limit_playback">Ограничи това възпроизвеждане до %1$s</string>
+    <string name="player_quality_remove_channel">Премахни лимита на този канал (%1$s)</string>
+    <string name="player_quality_remove_title">Премахни лимита на това заглавие (%1$s)</string>
+    <string name="player_quality_remove_provider">Премахни лимита на този доставчик (%1$s)</string>
+    <string name="player_quality_remove_playback">Премахни лимита на това възпроизвеждане (%1$s)</string>
+    <string name="player_quality_no_limit_channel">Без лимит за този канал</string>
+    <string name="player_quality_no_limit_title">Без лимит за това заглавие</string>
+    <string name="player_quality_no_limit_value">без лимит</string>
 </resources>
