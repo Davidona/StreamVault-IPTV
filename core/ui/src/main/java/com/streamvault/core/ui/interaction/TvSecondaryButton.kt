@@ -63,7 +63,7 @@ fun TvSecondaryButton(
         ),
         scale = ButtonDefaults.scale(focusedScale = 1.035f, pressedScale = 0.98f),
         contentPadding = contentPadding,
-        content = phoneCenteredButtonContent(contentPadding, minHeight, content),
+        content = content,
     )
 }
 
