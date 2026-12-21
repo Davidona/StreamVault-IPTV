@@ -401,9 +401,9 @@ internal fun ColumnScope.PremiumDialogScrollableBody(
                 modifier = Modifier
                     .fillMaxWidth()
                     .onGloballyPositioned { viewportTop = it.positionInRoot().y }
-                    .fadeToBackdropVertically(scrollState, ScrollFadeHeight) { edgeY ->
+                    .fadeToBackdropVertically(scrollState, ScrollFadeHeight, backdropAt = { edgeY ->
                         panelBackdrop.colorAt(palette, viewportTop + edgeY)
-                    }
+                    })
                     .verticalScroll(scrollState)
             ) {
                 Column(
