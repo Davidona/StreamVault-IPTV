@@ -69,6 +69,8 @@ All notable product changes are recorded in this document.
 - Auto live buffer: StreamVault no longer trusts a channel’s name to decide that it is 4K. It measures what the channel really sends, and a channel that plays in true 4K or at a very high bitrate (12 Mbps or more) gets the large live buffer, about 30 seconds behind the broadcast, the next time you open it (about 15 seconds on devices with little memory). Channels only named “4K” or “UHD” keep the normal buffer, and a channel that later drops to a lower quality goes back to normal (#407).
 
 ### Fixed
+- DRM channels whose license server checks who is asking: the license request now carries the channel's User-Agent, Referer and Origin, as its video requests already did. Cookies and other headers are not copied, and license headers set in the playlist take priority. This also applies to single streams with DRM.
+- M3U playlists that repeat the `#EXTM3U` line, as joined playlists do, no longer lose their TV guide links when a later line has none. The guide links of every line are used, up to eight.
 - Pop-ups are now only as tall as what is in them. Short questions such as "Discard setup draft?" used to fill most of the screen.
 - Fixed Live TV staying on one provider while Settings showed another as in use. Editing a provider, or a sync finishing in the background, could change the active provider without Live TV, and a manual sync could switch Live TV away from a combined source. Existing mismatches are repaired when the app starts.
 - Providers added without a name are now named after their server (for example "tv.example.com") instead of "login@server:port" or "get.php". Existing automatic names are replaced at the next start; names you chose stay as they are.

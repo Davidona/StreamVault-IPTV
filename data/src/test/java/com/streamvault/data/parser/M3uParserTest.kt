@@ -358,6 +358,32 @@ class M3uParserTest {
     }
 
     @Test
+    fun `later EXTM3U lines keep the guide URLs of earlier ones`() = runBlocking {
+        val playlist = """
+            #EXTM3U
+            #EXTM3U x-tvg-url="https://epg.example.com/one.xml.gz"
+            #EXTM3U x-tvg-url="https://epg.example.com/two.xml.gz"
+            #EXTINF:-1,One
+            http://stream.example.com/one.m3u8
+            #EXTM3U
+            #EXTINF:-1,Two
+            http://stream.example.com/two.m3u8
+        """.trimIndent()
+        val expected = arrayOf("https://epg.example.com/one.xml.gz", "https://epg.example.com/two.xml.gz")
+
+        val parsed = parser.parse(playlist.byteInputStream())
+        var streamed = emptyList<String>()
+        parser.parseStreaming(
+            inputStream = playlist.byteInputStream(),
+            onHeader = { streamed = it.tvgUrls },
+            onEntry = {}
+        )
+
+        assertThat(parsed.header.tvgUrls).containsExactly(*expected).inOrder()
+        assertThat(streamed).containsExactly(*expected).inOrder()
+    }
+
+    @Test
     fun `parseStreaming_reportsMalformedCandidate`() = runBlocking {
         var invalidEntries = 0
 

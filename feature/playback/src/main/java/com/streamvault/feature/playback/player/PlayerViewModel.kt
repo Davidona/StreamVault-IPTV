@@ -2063,7 +2063,9 @@ class PlayerViewModel @Inject constructor(
                     } ?: resolved
                 }?.let { resolved ->
                     // The dialog checked the license, so a null here only means no DRM was given.
-                    currentSingleStreamDrm?.toDrmInfo()?.let { drm -> resolved.copy(drmInfo = drm) } ?: resolved
+                    currentSingleStreamDrm?.toDrmInfo()?.let { drm ->
+                        resolved.copy(drmInfo = drm.withStreamIdentity(resolved.userAgent, resolved.headers))
+                    } ?: resolved
                 }
                 if (streamInfo == null) {
                     if (!isActivePlaybackSession(requestVersion, streamUrl)) return@launch

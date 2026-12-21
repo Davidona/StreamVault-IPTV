@@ -563,7 +563,8 @@ internal class SyncManagerM3uImporter(
             header = header,
             liveCount = liveCount,
             movieCount = movieCount,
-            warnings = warnings
+            // Guide links carry over between #EXTM3U lines, so one bad link is reported per line.
+            warnings = warnings.distinct()
         )
     }
 

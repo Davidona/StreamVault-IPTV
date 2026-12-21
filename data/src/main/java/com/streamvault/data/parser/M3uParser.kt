@@ -105,7 +105,7 @@ class M3uParser {
                             preDirectives.clear()
                         }
                         line.startsWith("#EXTM3U", ignoreCase = true) -> {
-                            header = parseHeader(line)
+                            header = parseHeader(line).keepingGuideUrls(header)
                             preDirectives.clear()
                         }
                         line.startsWith("#EXTINF", ignoreCase = true) -> {
@@ -199,7 +199,7 @@ class M3uParser {
                             pendingPlaybackMetadata = null
                         }
                         preDirectives.clear()
-                        header = parseHeader(line)
+                        header = parseHeader(line).keepingGuideUrls(header)
                         onHeader(header)
                     }
                     line.startsWith("#EXTINF", ignoreCase = true) -> {
@@ -467,6 +467,13 @@ class M3uParser {
             epgShiftMinutes = parseEpgShiftMinutes(attributes["tvg-shift"]) ?: 0
         )
     }
+
+    /**
+     * Joined playlists repeat `#EXTM3U`, often bare. Each line replaces the other defaults, but
+     * the guide links of earlier lines stay.
+     */
+    private fun M3uHeader.keepingGuideUrls(previous: M3uHeader): M3uHeader =
+        copy(tvgUrls = (previous.tvgUrls + tvgUrls).distinct().take(MAX_HEADER_EPG_URLS))
 
     private fun extractHeaderEpgUrls(attributes: Map<String, String>): List<String> {
         val rawValue = headerEpgAttributes

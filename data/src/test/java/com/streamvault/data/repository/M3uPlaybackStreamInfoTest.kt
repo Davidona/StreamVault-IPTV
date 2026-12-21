@@ -52,6 +52,40 @@ class M3uPlaybackStreamInfoTest {
     }
 
     @Test
+    fun `license request carries the channel identity but not its cookie`() {
+        val builder = M3uPlaybackMetadataBuilder()
+        builder.applyDirective("#KODIPROP:inputstream.adaptive.license_type=clearkey")
+        builder.applyDirective("#KODIPROP:inputstream.adaptive.license_key=https://license.example/key")
+        builder.applyDirective("#EXTVLCOPT:http-user-agent=ChannelAgent/1.0")
+        builder.applyDirective("#EXTVLCOPT:http-referrer=https://origin.example/")
+        builder.applyDirective("#EXTHTTP:{\"Origin\":\"https://origin.example\",\"Cookie\":\"session=1\"}")
+
+        val result = StreamInfo(url = "https://stream.example/channel.mpd", userAgent = "ProviderAgent/1.0")
+            .withM3uPlaybackMetadata(M3uPlaybackMetadataCodec.encode(builder.build()!!))
+
+        assertThat(result.drmInfo?.headers).containsExactly(
+            "User-Agent", "ChannelAgent/1.0",
+            "Referer", "https://origin.example/",
+            "Origin", "https://origin.example"
+        )
+        assertThat(result.headers["Cookie"]).isEqualTo("session=1")
+    }
+
+    @Test
+    fun `license headers from the playlist win over the channel identity`() {
+        val builder = M3uPlaybackMetadataBuilder()
+        builder.applyDirective("#KODIPROP:inputstream.adaptive.license_type=widevine")
+        builder.applyDirective("#KODIPROP:inputstream.adaptive.license_key=https://license.example/key")
+        builder.applyDirective("#KODIPROP:inputstream.adaptive.license_headers=user-agent=LicenseAgent")
+        builder.applyDirective("#EXTVLCOPT:http-user-agent=ChannelAgent/1.0")
+
+        val result = StreamInfo(url = "https://stream.example/channel.mpd")
+            .withM3uPlaybackMetadata(M3uPlaybackMetadataCodec.encode(builder.build()!!))
+
+        assertThat(result.drmInfo?.headers).containsExactly("user-agent", "LicenseAgent")
+    }
+
+    @Test
     fun `static clearKey metadata produces local drm configuration`() {
         val builder = M3uPlaybackMetadataBuilder()
         builder.applyDirective("#KODIPROP:inputstream.adaptive.license_type=clearkey")
