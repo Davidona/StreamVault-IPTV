@@ -33,10 +33,10 @@ import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.LocalBrowseVisuals
+import com.streamvault.core.ui.design.cardFocusBorder
 import com.streamvault.core.ui.design.focusRingButtonBorder
 import com.streamvault.core.ui.design.pressedBorderFor
 import com.streamvault.core.ui.design.secondaryButtonColors
-import com.streamvault.core.ui.design.selectableFocusBorder
 
 /**
  * Drop-in replacement for TV Material3 Surface(onClick) that automatically adds
@@ -55,7 +55,7 @@ fun TvClickableSurface(
         contentColor = BrowseColors.TextPrimary,
         focusedContentColor = BrowseColors.TextPrimary,
     ) else ClickableSurfaceDefaults.colors(),
-    border: ClickableSurfaceBorder = if (LocalBrowseVisuals.current) selectableFocusBorder(BrowseShapes.Control) else ClickableSurfaceDefaults.border(),
+    border: ClickableSurfaceBorder = if (LocalBrowseVisuals.current) cardFocusBorder() else ClickableSurfaceDefaults.border(),
     scale: ClickableSurfaceScale = if (LocalBrowseVisuals.current) ClickableSurfaceDefaults.scale(focusedScale = 1.035f) else ClickableSurfaceDefaults.scale(),
     glow: ClickableSurfaceGlow = ClickableSurfaceDefaults.glow(),
     interactionSource: MutableInteractionSource? = null,
@@ -206,7 +206,8 @@ fun TvIconButton(
         focusedContentColor = AppColors.TextPrimary,
     ),
     border: ButtonBorder = if (LocalBrowseVisuals.current) {
-        val focusRing = Border(BorderStroke(2.dp, BrowseColors.Focus), shape = BrowseShapes.Control)
+        // No shape: the ring sits on the button's edge and takes the button's own shape, round ones included.
+        val focusRing = Border(BorderStroke(2.dp, BrowseColors.Focus))
         IconButtonDefaults.border(focusedBorder = focusRing, pressedBorder = pressedBorderFor(focusRing))
     } else IconButtonDefaults.border(),
     content: @Composable BoxScope.() -> Unit,

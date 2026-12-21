@@ -1,5 +1,6 @@
 package com.streamvault.feature.provider.setup
 
+import com.streamvault.core.ui.design.focusRingShape
 import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.selectableFocusBorder
@@ -146,14 +147,16 @@ internal fun SourceTypeCard(
             containerColor = if (selected) BrowseColors.SelectedContainer else SurfaceElevated,
             focusedContainerColor = if (selected) BrowseColors.SelectedContainer else SurfaceHighlight
         ),
+        // The library's 1.1 scale pushes the ring past the panel, which clips it.
+        scale = ClickableSurfaceDefaults.scale(focusedScale = BrowseFocusSpec.FocusedScale),
         // No resting stroke; the ring is the focus state. Selection is the tonal fill plus a check, never color alone.
         border = ClickableSurfaceDefaults.border(
             border = Border.None,
             // Outside the card, so on a selected card it stands against the panel, not the pale selected fill.
             focusedBorder = Border(
                 border = BorderStroke(BrowseFocusSpec.SelectableRingWidth, FocusBorder),
-                inset = BrowseFocusSpec.SelectableRingWidth + BrowseFocusSpec.SelectableRingGap,
-                shape = BrowseShapes.Artwork
+                inset = BrowseFocusSpec.SelectableRingInset,
+                shape = focusRingShape(BrowseShapes.Artwork)
             )
         )
     ) {
