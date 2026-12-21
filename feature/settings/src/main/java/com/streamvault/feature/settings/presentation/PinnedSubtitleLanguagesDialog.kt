@@ -22,8 +22,9 @@ import androidx.tv.material3.Text
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
 import com.streamvault.core.ui.interaction.TvButton
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.core.ui.theme.OnSurface
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.theme.SurfaceElevated
 import com.streamvault.domain.settings.SubtitleLanguageOrdering
@@ -56,7 +57,7 @@ fun PinnedSubtitleLanguagesDialog(
             Text(
                 text = stringResource(R.string.settings_pinned_subtitle_languages_note),
                 style = MaterialTheme.typography.bodySmall,
-                color = OnSurfaceDim
+                color = TextSecondary
             )
             displayOptions.forEach { option ->
                 val pinnedIndex = draft.indexOf(option.tag)
@@ -100,6 +101,34 @@ private fun PinnedSubtitleLanguageRow(
     onMoveDown: () -> Unit
 ) {
     val pinned = pinnedIndex >= 0
+    if (currentAppLayout().isPhone) {
+        Box {
+            PhoneReorderRow(
+                title = option.label,
+                status = if (pinned) {
+                    stringResource(R.string.settings_pinned_subtitle_languages_position, pinnedIndex + 1)
+                } else {
+                    stringResource(R.string.settings_pinned_subtitle_languages_not_pinned)
+                },
+                actionLabel = stringResource(
+                    if (pinned) {
+                        R.string.settings_pinned_subtitle_languages_unpin
+                    } else {
+                        R.string.settings_pinned_subtitle_languages_pin
+                    }
+                ),
+                actionSelected = false,
+                actionEnabled = true,
+                onAction = { onToggle(!pinned) },
+                showMoveButtons = pinned,
+                canMoveUp = pinned && pinnedIndex > 0,
+                canMoveDown = pinned && pinnedIndex < pinnedCount - 1,
+                onMoveUp = onMoveUp,
+                onMoveDown = onMoveDown
+            )
+        }
+        return
+    }
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -127,7 +156,7 @@ private fun PinnedSubtitleLanguageRow(
                         stringResource(R.string.settings_pinned_subtitle_languages_not_pinned)
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (pinned) Primary else OnSurfaceDim
+                    color = if (pinned) Primary else TextSecondary
                 )
             }
             TvButton(onClick = { onToggle(!pinned) }) {

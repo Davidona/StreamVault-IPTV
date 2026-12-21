@@ -24,6 +24,7 @@
     <string name="player_action_format">Формат</string>
     <string name="player_action_group">Группа</string>
     <string name="player_action_guide">Гид</string>
+    <string name="player_action_add_to_playlist">Добавить в плейлист</string>
     <string name="player_action_mute">Без звука</string>
     <string name="player_action_pip">Картинка в картинке</string>
     <string name="player_action_playback">Воспроизведение</string>
@@ -118,6 +119,7 @@
     <string name="player_jump_to_live">Перейти к прямому эфиру</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Последний канал</string>
+    <string name="player_no_last_channel">Предыдущего канала пока нет</string>
     <string name="player_last_group_hint">Вернуться к последней группе прямого эфира, которую вы просматривали.</string>
     <string name="player_last_group_label">Последняя: %1$s</string>
     <string name="player_live_buffer_depth">Буфер %1$s</string>
@@ -262,19 +264,7 @@
     <string name="player_subtitle_delay_action">Задержка субтитров (%1$+d мс)</string>
     <string name="player_subtitle_search_close">Закрыть</string>
     <string name="player_diagnostics_video_decoder_mode">Режим видеодекодера</string>
-    <string name="player_quality_save_as_limit">Сохранить текущее разрешение как адаптивное ограничение</string>
-    <string name="player_quality_remove_saved_limit">Удалить сохранённое ограничение разрешения</string>
-    <string name="player_quality_use_session_limit">Ограничить это воспроизведение текущим разрешением</string>
-    <string name="player_quality_clear_session_limit">Снять временное ограничение качества</string>
 
-    <string name="player_quality_gate_title">Воспроизведение приостановлено из-за ограничений качества</string>
-    <string name="player_quality_gate_message">Нет доступного качества видео, подходящего под ваши ограничения. Перед продолжением проверьте предложенное качество и сведения.</string>
-    <string name="player_quality_gate_offer">Предлагаемое качество видео: %1$s</string>
-    <string name="player_quality_gate_height_exceeded">Высота %1$d p превышает ограничение %2$d p.</string>
-    <string name="player_quality_gate_height_unknown">Высота видео неизвестна; ограничение — %1$d p.</string>
-    <string name="player_quality_gate_bitrate_exceeded">Битрейт %1$s Mbps превышает ограничение %2$s Mbps.</string>
-    <string name="player_quality_gate_bitrate_unknown">Битрейт видео неизвестен; ограничение — %1$s Mbps.</string>
-    <string name="player_quality_gate_continue_once">Продолжить один раз</string>
 
     <string name="player_diagnostics_quality_limits">Ограничения качества</string>
     <string name="player_diagnostics_quality_reasons">Ограничивающие факторы</string>
@@ -287,11 +277,6 @@
     <string name="player_diagnostics_quality_capability_single">Единственное или фиксированное качество</string>
     <string name="player_diagnostics_quality_capability_unknown">Неизвестно</string>
     <string name="player_diagnostics_quality_capability_timeshift">Источник со сдвигом во времени</string>
-    <string name="player_quality_save_bitrate_as_limit">Сохранить текущий битрейт видео как максимум</string>
-    <string name="player_quality_inherit_height_limit">Использовать унаследованное ограничение высоты</string>
-    <string name="player_quality_inherit_bitrate_limit">Использовать унаследованное ограничение битрейта</string>
-    <string name="player_quality_no_additional_height_limit">Без дополнительного ограничения высоты для этого контента</string>
-    <string name="player_quality_no_additional_bitrate_limit">Без дополнительного ограничения битрейта для этого контента</string>
     <string name="player_quality_mode_auto">Автоматический (адаптивный) выбор</string>
     <string name="player_quality_mode_fixed">Фиксированная дорожка</string>
     <string name="player_diagnostics_quality_cast_unavailable">Качество выбирает приемник Cast; эти ограничения не применяются.</string>
@@ -413,6 +398,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">Недоступно</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s к/с (поток %2$s)</string>
     <string name="player_diagnostics_ttff">Время до первого кадра</string>
+    <string name="player_diagnostics_buffered">В буфере</string>
+    <string name="player_diagnostics_behind_live">Отставание от эфира</string>
+    <string name="player_diagnostics_seconds_value">%1$s с</string>
     <string name="player_diag_archive_xtream">Просмотр в записи через Xtream поддерживается (%1$s)</string>
     <string name="player_diag_archive_portal">Архив портала поддерживается (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d дн.</string>
@@ -430,4 +418,30 @@
     <string name="player_season_label">Сезон %1$d</string>
     <string name="player_episode_label">Эпизод %1$d</string>
     <string name="player_vod_ends_at">Закончится в %1$s</string>
+    <string name="player_recording_scheduled_inexact_notice">Запись %1$s запланирована, но Android может начать ее с задержкой в несколько минут. Разрешите будильники и напоминания для точного времени.</string>
+    <string name="player_allow_exact_alarms_action">Разрешить точное время</string>
+    <string name="player_single_stream_invalid_headers">Заголовки запроса для этого потока недействительны.</string>
+    <string name="player_quality_value_height">%1$d p</string>
+    <string name="player_quality_value_bitrate">%1$s Мбит/с</string>
+    <string name="player_quality_notice_height">Воспроизведение в %1$d p, выше вашего ограничения в %2$d p. Ограничение задано для: %3$s.</string>
+    <string name="player_quality_notice_bitrate">Воспроизведение со скоростью %1$s Мбит/с, выше вашего ограничения в %2$s Мбит/с. Ограничение задано для: %3$s.</string>
+    <string name="player_quality_source_playback">этого воспроизведения</string>
+    <string name="player_quality_source_channel">этого канала</string>
+    <string name="player_quality_source_title">этого фильма или сериала</string>
+    <string name="player_quality_source_provider">этого провайдера</string>
+    <string name="player_quality_source_settings">всего воспроизведения (в настройках)</string>
+    <string name="player_quality_notice_hint">Чтобы изменить, откройте «Качество видео».</string>
+    <string name="player_quality_remove_limit_action">Снять это ограничение</string>
+    <string name="player_quality_play_version_action">Воспроизвести версию %1$d p</string>
+    <string name="player_quality_limit_channel">Ограничить этот канал до %1$s</string>
+    <string name="player_quality_limit_title">Ограничить этот фильм или сериал до %1$s</string>
+    <string name="player_quality_limit_provider">Ограничить этого провайдера до %1$s</string>
+    <string name="player_quality_limit_playback">Ограничить это воспроизведение до %1$s</string>
+    <string name="player_quality_remove_channel">Снять ограничение канала (%1$s)</string>
+    <string name="player_quality_remove_title">Снять ограничение фильма или сериала (%1$s)</string>
+    <string name="player_quality_remove_provider">Снять ограничение провайдера (%1$s)</string>
+    <string name="player_quality_remove_playback">Снять ограничение воспроизведения (%1$s)</string>
+    <string name="player_quality_no_limit_channel">Без ограничений для этого канала</string>
+    <string name="player_quality_no_limit_title">Без ограничений для этого фильма или сериала</string>
+    <string name="player_quality_no_limit_value">без ограничений</string>
 </resources>

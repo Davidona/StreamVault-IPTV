@@ -1,13 +1,12 @@
 package com.streamvault.data.sync
 
+import android.database.sqlite.SQLiteDatabaseLockedException
 import android.database.sqlite.SQLiteException
 import android.database.sqlite.SQLiteFullException
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.domain.settings.DatabaseMaintenanceSnapshot
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
-import org.mockito.kotlin.mock
-import org.mockito.kotlin.whenever
 import org.junit.Test
 
 class SyncWorkerPolicyTest {
@@ -62,16 +61,15 @@ class SyncWorkerPolicyTest {
     }
 
     @Test
-    fun `maintenance retries locked busy and full databases`() {
-        assertThat(shouldRetryMaintenance(sqliteException("database is locked"))).isTrue()
-        assertThat(shouldRetryMaintenance(sqliteException("database is busy"))).isTrue()
-        assertThat(shouldRetryMaintenance(SQLiteFullException("database or disk is full"))).isTrue()
-        assertThat(shouldRetryMaintenance(sqliteException("database or disk is full"))).isTrue()
+    fun `maintenance retries locked databases and io failures but not full disks`() {
+        assertThat(shouldRetryMaintenance(SQLiteDatabaseLockedException("database is locked"))).isTrue()
+        assertThat(shouldRetryMaintenance(java.io.IOException("io"))).isTrue()
+        assertThat(shouldRetryMaintenance(IllegalStateException("wrapped", SQLiteDatabaseLockedException("busy")))).isTrue()
+        assertThat(shouldRetryMaintenance(SQLiteFullException("database or disk is full"))).isFalse()
+        assertThat(shouldRetryMaintenance(SQLiteException("database or disk is full"))).isFalse()
+        // Message text alone no longer classifies a generic SQLite failure as retryable.
+        assertThat(shouldRetryMaintenance(SQLiteException("table is locked by policy text"))).isFalse()
         assertThat(shouldRetryMaintenance(IllegalArgumentException("bad request"))).isFalse()
-    }
-
-    private fun sqliteException(message: String): SQLiteException = mock<SQLiteException>().also { error ->
-        whenever(error.message).thenReturn(message)
     }
 
     private fun maintenanceReport() = DatabaseMaintenanceManager.MaintenanceReport(

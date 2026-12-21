@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -15,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Switch
@@ -35,14 +36,16 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
+import com.streamvault.core.ui.components.shell.KindPill
 import com.streamvault.core.ui.components.dialogs.PremiumDialogActionButton
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
 import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.theme.OnSurface
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.LocalAppSpacing
@@ -142,6 +145,7 @@ public fun ClickableSettingsRow(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 public fun SwitchSettingsRow(
     label: String,
@@ -151,6 +155,7 @@ public fun SwitchSettingsRow(
     enabled: Boolean = true,
     indent: Dp = 0.dp,
     modifier: Modifier = Modifier,
+    badge: String? = null,
 ) {
     val palette = AppColors.current
     val colors = SettingsDesignTokens.colors(palette)
@@ -168,9 +173,27 @@ public fun SwitchSettingsRow(
                 top = spacing.xs, bottom = spacing.xs),
             horizontalArrangement = Arrangement.spacedBy(spacing.md), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
-                Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium,
-                    maxLines = 3, overflow = TextOverflow.Ellipsis,
-                    color = if (enabled) colors.primaryText else colors.disabledText)
+                val labelText: @Composable () -> Unit = {
+                    Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium,
+                        maxLines = 3, overflow = TextOverflow.Ellipsis,
+                        color = if (enabled) colors.primaryText else colors.disabledText)
+                }
+                if (badge == null) {
+                    labelText()
+                } else {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+                        verticalArrangement = Arrangement.spacedBy(spacing.xxs),
+                        itemVerticalAlignment = Alignment.CenterVertically
+                    ) {
+                        labelText()
+                        // bodyMedium is the 14sp step: TV text must be at least 14sp (project rule 20).
+                        KindPill(
+                            label = badge,
+                            textStyle = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
+                        )
+                    }
+                }
                 if (value.isNotBlank()) Text(value, style = MaterialTheme.typography.bodyMedium,
                     maxLines = 5, overflow = TextOverflow.Ellipsis,
                     color = if (enabled) colors.secondaryText else colors.disabledText)
@@ -224,15 +247,15 @@ public fun LiveTvQuickFiltersDialog(
                 Text(
                     text = stringResource(R.string.settings_live_tv_quick_filters_empty),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = OnSurfaceDim
+                    color = TextSecondary
                 )
             } else {
                 Text(
                     text = stringResource(R.string.settings_live_tv_quick_filters_saved),
                     style = MaterialTheme.typography.labelMedium,
-                    color = OnSurfaceDim
+                    color = TextSecondary
                 )
-                LazyColumn(
+                FocusSafeLazyColumn(
                     modifier = Modifier.heightIn(max = 260.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {

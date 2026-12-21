@@ -50,7 +50,6 @@
     <string name="home_locked_short">ZÁROLVA</string>
     <string name="home_reorder_channels">Csatornák átrendezése</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d slot</string>
-    <string name="live_preview_loading">Előnézet betöltése…</string>
     <string name="live_preview_no_epg">Nincs műsorinformáció</string>
     <string name="live_preview_open_hint">Nyomja meg ismét az OK gombot a csatorna megnyitásához</string>
     <string name="live_preview_placeholder_subtitle">Pro módban az első kattintás előnézetet nyit, a második teljes lejátszást indít.</string>
@@ -238,6 +237,7 @@
     <string name="epg_view_scheduled_only_off">Minden betöltött csatorna</string>
     <string name="epg_view_scheduled_only_on">Csak ütemezett</string>
     <string name="epg_watch_archive">Catch-up lejátszása</string>
+    <string name="epg_archive_rejected">Ehhez a műsorhoz már nem érhető el a visszanézés.</string>
     <string name="epg_watch_live">Nézd élőben</string>
     <string name="guide_shell_subtitle">Útmutatók, műsorsűrűség és fókuszált műsorrészletek egyetlen, távirányító-központú felületen.</string>
     <string name="nav_epg">Műsorújság</string>
@@ -368,9 +368,10 @@
     <string name="live_parental_pin_locked_out">Túl sok hibás PIN-kód. Próbálja újra %1$d perc múlva.</string>
     <string name="epg_updated_just_now">Épp most frissítve</string>
     <string name="epg_updated_minutes_ago">%1$d perce</string>
-    <string name="epg_source_combined_m3u">Összevont M3U</string>
+    <string name="epg_source_combined_m3u">Összevont forrás</string>
     <string name="epg_source_m3u_playlist">M3U-lejátszási lista</string>
-    <string name="epg_archive_summary_combined">A műsorfüzet adatai az egyes tag lejátszási listák saját EPG-forrásaiból egyesülnek.</string>
+    <string name="live_source_playlist">Lejátszási lista</string>
+    <string name="epg_archive_summary_combined">A műsorfüzet adatai az egyes tag szolgáltatók saját EPG-forrásaiból egyesülnek.</string>
     <string name="epg_archive_summary_xtream">Az Xtream visszajátszás az archívumot támogató csatornáktól és a szolgáltató érvényes visszajátszási adatfolyam-azonosítóitól függ.</string>
     <string name="epg_archive_summary_m3u_limited">Az M3U visszajátszás korlátozott: az archívum a szolgáltató sablonjaitól függ, XMLTV nélkül pedig gyengébb a műsorfüzet lefedettsége.</string>
     <string name="epg_archive_summary_m3u">Az M3U visszajátszás a szolgáltató catch-up sablonjától és a megfelelő műsorfüzet-adatoktól függ.</string>
@@ -424,4 +425,23 @@
     <string name="live_sports_session_stage">%1$d. szakasz</string>
     <string name="live_sports_session_group_stage">Csoportkör</string>
     <string name="live_epg_playlist_source_name">Lejátszási lista útmutatója %1$d</string>
+    <string name="epg_recording_conflict_notice">A felvétel ütközik egy meglévő felvétellel</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d találat</item>
+        <item quantity="other">%d találat</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d csatorna</item>
+        <item quantity="other">%d csatorna</item>
+    </plurals>
+    <string name="live_phone_pinned">Kitűzve</string>
+    <string name="live_phone_sources_title">Forrás</string>
+    <string name="live_phone_multi_view">Multiview</string>
+    <string name="live_phone_move_up">%1$s mozgatása felfelé</string>
+    <string name="live_phone_move_down">%1$s mozgatása lefelé</string>
+    <string name="live_phone_item_options">Beállítások: %1$s</string>
+    <string name="epg_phone_schedule_for_channel">Műsor: %1$s</string>
+    <string name="live_order_editor_hint_phone">Koppints egy sorra, majd mozgasd a nyilakkal. Mentsd a sorrendet, ha végeztél.</string>
+    <string name="live_source_single_stream">Egyedi stream</string>
+    <string name="live_source_no_content_yet">Ennek a szolgáltatónak még nincs tartalma. A szinkronizálás a háttérben folytatódik.</string>
 </resources>

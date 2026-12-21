@@ -12,6 +12,7 @@ import com.streamvault.domain.settings.SettingsPreferences
 import com.streamvault.domain.model.AppTimeFormat
 import com.streamvault.domain.model.AppTheme
 import com.streamvault.domain.model.AudioOutputPreference
+import com.streamvault.domain.model.CastAudioConversionPreference
 import com.streamvault.domain.model.ChannelNumberingMode
 import com.streamvault.domain.model.DecoderMode
 import com.streamvault.domain.model.ExternalPlaybackMode
@@ -57,11 +58,13 @@ fun observeSettingsPreferenceSnapshot(
             playerMediaSessionEnabled = true,
             playerBackButtonVisibility = PlayerBackButtonVisibility.DEFAULT,
             playerConfirmClosePlayback = false,
+            showCloseButton = false,
             playerFastRetryOnTransientFailures = false,
             playerAudioDecoderMode = DecoderMode.AUTO,
             playerVideoDecoderMode = DecoderMode.AUTO,
             playerPlaybackBufferMode = PlaybackBufferMode.AUTO,
             playerAudioOutputPreference = AudioOutputPreference.AUTO,
+            castAudioConversionPreference = CastAudioConversionPreference.CONVERT_UNSUPPORTED,
             playerCompatibilityMemoryEnabled = true,
             playerSurfaceMode = com.streamvault.domain.model.PlayerSurfaceMode.AUTO,
             playerVodHttpProtocolMode = VodHttpProtocolMode.COMPATIBILITY_HTTP1,
@@ -74,6 +77,8 @@ fun observeSettingsPreferenceSnapshot(
             playerControlsTimeoutSeconds = 5,
             playerLiveOverlayTimeoutSeconds = 6,
             playerLiveClockEnabled = false,
+            playerMovieClockEnabled = false,
+            playerSeriesClockEnabled = false,
             playerLiveClockPosition = com.streamvault.domain.model.LiveClockPosition.TOP_END,
             playerLiveClockSize = com.streamvault.domain.model.LiveClockSize.MEDIUM,
             playerLiveClockFont = com.streamvault.domain.model.LiveClockFont.DIGITAL_MONO,
@@ -160,6 +165,8 @@ fun observeSettingsPreferenceSnapshot(
         snapshot.copy(playerBackButtonVisibility = visibility)
     }.combine(preferencesRepository.playerConfirmClosePlayback) { snapshot, confirmClosePlayback ->
         snapshot.copy(playerConfirmClosePlayback = confirmClosePlayback)
+    }.combine(preferencesRepository.showCloseButton) { snapshot, showCloseButton ->
+        snapshot.copy(showCloseButton = showCloseButton)
     }.combine(preferencesRepository.playerFastRetryOnTransientFailures) { snapshot, enabled ->
         snapshot.copy(playerFastRetryOnTransientFailures = enabled)
     }.combine(preferencesRepository.playerAudioDecoderMode) { snapshot, decoderMode ->
@@ -170,6 +177,8 @@ fun observeSettingsPreferenceSnapshot(
         snapshot.copy(playerPlaybackBufferMode = bufferMode)
     }.combine(preferencesRepository.playerAudioOutputPreference) { snapshot, audioOutputPreference ->
         snapshot.copy(playerAudioOutputPreference = audioOutputPreference)
+    }.combine(preferencesRepository.castAudioConversionPreference) { snapshot, castAudioConversionPreference ->
+        snapshot.copy(castAudioConversionPreference = castAudioConversionPreference)
     }.combine(preferencesRepository.playerCompatibilityMemoryEnabled) { snapshot, enabled ->
         snapshot.copy(playerCompatibilityMemoryEnabled = enabled)
     }.combine(preferencesRepository.playerSurfaceMode) { snapshot, surfaceMode ->
@@ -194,6 +203,10 @@ fun observeSettingsPreferenceSnapshot(
         snapshot.copy(playerLiveOverlayTimeoutSeconds = timeoutSeconds)
     }.combine(preferencesRepository.playerLiveClockEnabled) { snapshot, enabled ->
         snapshot.copy(playerLiveClockEnabled = enabled)
+    }.combine(preferencesRepository.playerMovieClockEnabled) { snapshot, enabled ->
+        snapshot.copy(playerMovieClockEnabled = enabled)
+    }.combine(preferencesRepository.playerSeriesClockEnabled) { snapshot, enabled ->
+        snapshot.copy(playerSeriesClockEnabled = enabled)
     }.combine(preferencesRepository.playerLiveClockPosition) { snapshot, position ->
         snapshot.copy(playerLiveClockPosition = position)
     }.combine(preferencesRepository.playerLiveClockSize) { snapshot, size ->
@@ -314,8 +327,8 @@ fun observeSettingsPreferenceSnapshot(
         snapshot.copy(preventStandbyDuringPlayback = preventStandby)
     }.combine(preferencesRepository.zapAutoRevert) { snapshot, zapAutoRevert ->
         snapshot.copy(zapAutoRevert = zapAutoRevert)
-    }.combine(preferencesRepository.invertLiveZapDirection) { snapshot, inverted ->
-        snapshot.copy(invertLiveZapDirection = inverted)
+    }.combine(preferencesRepository.liveRemoteLayout) { snapshot, liveRemoteLayout ->
+        snapshot.copy(liveRemoteLayout = liveRemoteLayout)
     }.combine(preferencesRepository.autoPlayNextEpisode) { snapshot, autoPlayNextEpisode ->
         snapshot.copy(autoPlayNextEpisode = autoPlayNextEpisode)
     }.combine(preferencesRepository.autoCheckAppUpdates) { snapshot, autoCheckAppUpdates ->

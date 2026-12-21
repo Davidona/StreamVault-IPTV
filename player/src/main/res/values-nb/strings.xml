@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">Avspillingen kunne ikke starte. Prøv en annen strøm.</string>
     <string name="player_track_closed_captions">Lukkede tekster</string>
     <string name="player_track_closed_captions_numbered">Lukkede tekster %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (ekstern)</string>
     <string name="player_error_timeout">Tilkoblingen ble tidsavbrutt.</string>
     <string name="player_error_server_not_found">Finner ikke serveren. Sjekk nettverkstilkoblingen.</string>
     <string name="player_error_connect_failed">Kunne ikke koble til serveren.</string>
@@ -29,6 +30,8 @@
     <string name="player_error_drm_provisioning_failed">DRM-klargjøring mislyktes.</string>
     <string name="player_error_drm_generic">DRM-feil. Dette innholdet kan kreve en lisens.</string>
     <string name="player_error_no_audio_decoder">Ingen kompatibel lyddekoder for denne strømmen (%1$s). Lydkodeken støttes ikke på denne enheten.</string>
+    <string name="player_error_drm_keys_missing">DRM-nøkler mangler. Denne strømmen er kryptert og kan ikke dekrypteres på denne enheten.</string>
+    <string name="player_error_no_video_decoder">Ingen kompatibel videodekoder for denne strømmen (%1$s). Videokodeken støttes ikke på denne enheten.</string>
     <string name="player_error_video_stalled">Videoavspillingen stoppet opp. Prøv en annen strøm.</string>
     <string name="player_error_video_stalled_deferred">Videoavspillingen stoppet opp. Automatisk gjenoppretting ble ikke forsøkt for å unngå å åpne en ny tilkobling til leverandøren.</string>
     <string name="player_error_video_stalled_device">Videoavspillingen stoppet opp på denne enheten. Prøv en annen strøm, eller åpne diagnostikk.</string>

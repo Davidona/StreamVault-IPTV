@@ -1,5 +1,9 @@
 package com.streamvault.data.remote.jellyfin
 
+import com.streamvault.domain.provider.ProviderSetupFailure
+import com.streamvault.domain.provider.ProviderSetupFailureKind
+import com.streamvault.domain.provider.ProviderSetupProgress
+import com.streamvault.domain.provider.ProviderSetupStep
 import com.google.gson.Gson
 import com.google.gson.annotations.SerializedName
 import com.google.gson.reflect.TypeToken
@@ -9,6 +13,7 @@ import com.streamvault.data.local.entity.SeriesEntity
 import com.streamvault.data.remote.http.useCancellableResponse
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderAvailabilityStatus
+import com.streamvault.domain.model.SidecarSubtitle
 import com.streamvault.domain.model.Result
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -28,12 +33,15 @@ import java.net.URLEncoder
 @Singleton
 class JellyfinProvider @Inject constructor(
     private val okHttpClient: OkHttpClient,
-    private val gson: Gson
+    private val gson: Gson,
+    private val installIds: JellyfinInstallIdProvider
 ) {
     private companion object {
+        private const val TAG = "JellyfinProvider"
         private const val MOVIE_CATEGORY_ID = 1L
         private const val SERIES_CATEGORY_ID = 2L
         private const val REQUEST_TIMEOUT_SECONDS = 60L
+        private const val SUBTITLE_LOOKUP_TIMEOUT_SECONDS = 4L
         private const val QUICK_CONNECT_TIMEOUT_MILLIS = 120_000L
         private const val QUICK_CONNECT_POLL_INTERVAL_MILLIS = 2_000L
         /** Kept deliberately small: catalog endpoints are explicitly paged. */
@@ -67,7 +75,7 @@ class JellyfinProvider @Inject constructor(
     ): ProviderAvailabilityStatus = try {
         val request = Request.Builder()
             .url(buildUrl(serverUrl, "/Users/Me", emptyMap()))
-            .header("Authorization", buildJellyfinAuthorizationHeader(serverUrl, username, accessToken))
+            .header("Authorization", buildJellyfinAuthorizationHeader(installIds.installId(), serverUrl, username, accessToken))
             .header("Accept", "application/json")
             .get()
             .build()
@@ -97,10 +105,10 @@ class JellyfinProvider @Inject constructor(
     suspend fun authenticateQuickConnect(
         serverUrl: String,
         onCode: ((String) -> Unit)? = null,
-        onProgress: ((String) -> Unit)? = null
+        onProgress: ((ProviderSetupProgress) -> Unit)? = null
     ): Result<JellyfinQuickConnectAuthenticationResult> {
         return try {
-            onProgress?.invoke("Requesting Quick Connect code...")
+            onProgress?.invoke(ProviderSetupProgress.Step(ProviderSetupStep.REQUESTING_QUICK_CONNECT_CODE))
             val initiation = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                 initiateQuickConnect(serverUrl)
             }
@@ -108,7 +116,7 @@ class JellyfinProvider @Inject constructor(
                 ?: throw IllegalStateException("Jellyfin Quick Connect did not return a secret")
             val code = initiation.code?.takeIf { it.isNotBlank() } ?: secret
             onCode?.invoke(code)
-            onProgress?.invoke("Waiting for approval on your Jellyfin server...")
+            onProgress?.invoke(ProviderSetupProgress.Step(ProviderSetupStep.WAITING_FOR_QUICK_CONNECT_APPROVAL))
             val deadline = System.currentTimeMillis() + QUICK_CONNECT_TIMEOUT_MILLIS
             while (System.currentTimeMillis() < deadline) {
                 val state = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -173,7 +181,7 @@ class JellyfinProvider @Inject constructor(
                 throw JellyfinCatalogLimitException("Jellyfin series exceeds $MAX_EPISODES_PER_SERIES episodes")
             }
             expectedTotal = expectedTotal ?: page.totalRecordCount
-            if (page.totalRecordCount != expectedTotal || page.items.isEmpty() && startIndex < expectedTotal) {
+            if (page.totalRecordCount != expectedTotal || page.rawCount == 0 && startIndex < expectedTotal) {
                 throw JellyfinPaginationException("Jellyfin episode catalog changed or ended early")
             }
             page.items.map { item -> buildEpisodeEntity(item, provider, seriesLocalId) }.forEach { episode ->
@@ -200,7 +208,7 @@ class JellyfinProvider @Inject constructor(
             .url(url)
             .header("Accept", "application/json")
             .header("Content-Type", "application/json")
-            .header("Authorization", buildJellyfinAuthorizationHeader(serverUrl, username))
+            .header("Authorization", buildJellyfinAuthorizationHeader(installIds.installId(), serverUrl, username))
             .post(payload.toRequestBody("application/json".toMediaType()))
             .build()
         val body = executeRequest(request, "Jellyfin login failed")
@@ -217,7 +225,7 @@ class JellyfinProvider @Inject constructor(
         val url = buildUrl(serverUrl, "/QuickConnect/Initiate", emptyMap())
         val request = Request.Builder()
             .url(url)
-            .header("Authorization", buildJellyfinAuthorizationHeader(serverUrl, "StreamVault"))
+            .header("Authorization", buildJellyfinAuthorizationHeader(installIds.installId(), serverUrl, "StreamVault"))
             .header("Accept", "application/json")
             .post("{}".toRequestBody("application/json".toMediaType()))
             .build()
@@ -228,7 +236,7 @@ class JellyfinProvider @Inject constructor(
         val url = buildUrl(serverUrl, "/QuickConnect/Connect", mapOf("Secret" to secret))
         val request = Request.Builder()
             .url(url)
-            .header("Authorization", buildJellyfinAuthorizationHeader(serverUrl, "StreamVault"))
+            .header("Authorization", buildJellyfinAuthorizationHeader(installIds.installId(), serverUrl, "StreamVault"))
             .header("Accept", "application/json")
             .get()
             .build()
@@ -240,7 +248,7 @@ class JellyfinProvider @Inject constructor(
             val url = buildUrl(serverUrl, "/Users/AuthenticateWithQuickConnect", emptyMap())
             val request = Request.Builder()
                 .url(url)
-                .header("Authorization", buildJellyfinAuthorizationHeader(serverUrl, "StreamVault"))
+                .header("Authorization", buildJellyfinAuthorizationHeader(installIds.installId(), serverUrl, "StreamVault"))
                 .header("Accept", "application/json")
                 .header("Content-Type", "application/json")
                 .post(gson.toJson(JellyfinQuickConnectAuthenticateRequestDto(secret)).toRequestBody("application/json".toMediaType()))
@@ -259,11 +267,79 @@ class JellyfinProvider @Inject constructor(
         }
     }
 
+    /**
+     * The Authorization header for playback and per-item requests of a signed-in account: the
+     * per-install DeviceId plus the stored access token. Kept here so callers outside this class
+     * cannot build it without the install id.
+     */
+    internal fun playbackAuthorizationHeader(provider: Provider): String =
+        buildJellyfinAuthorizationHeader(installIds.installId(), provider.serverUrl, provider.username, provider.password)
+
+    /**
+     * Subtitle files stored next to the video. They are not part of the container, so the player
+     * cannot discover them; Jellyfin serves each from its own URL. Fails open: a slow or failing
+     * lookup must never delay or block playback.
+     */
+    suspend fun fetchSidecarSubtitles(provider: Provider, itemId: String): List<SidecarSubtitle> = try {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val request = Request.Builder()
+                .url(buildUrl(provider.serverUrl, "/Items", mapOf(
+                    "Ids" to itemId,
+                    "Fields" to "MediaSources",
+                    "EnableImages" to "false",
+                    "EnableUserData" to "false"
+                )))
+                .header("Authorization", playbackAuthorizationHeader(provider))
+                .header("Accept", "application/json")
+                .get()
+                .build()
+            okHttpClient.newBuilder().callTimeout(SUBTITLE_LOOKUP_TIMEOUT_SECONDS, TimeUnit.SECONDS).build()
+                .newCall(request)
+                .useCancellableResponse { response ->
+                    if (!response.isSuccessful) {
+                        android.util.Log.w(TAG, "Sidecar subtitle lookup failed with HTTP ${response.code}")
+                        return@useCancellableResponse emptyList()
+                    }
+                    val body = response.body ?: return@useCancellableResponse emptyList()
+                    val reader = InputStreamReader(
+                        BoundedInputStream(body.byteStream(), MAX_PAGE_BYTES),
+                        body.contentType()?.charset(Charsets.UTF_8) ?: Charsets.UTF_8
+                    )
+                    val lookup = reader.use { gson.fromJson(it, JellyfinSubtitleLookupDto::class.java) }
+                    val source = lookup?.items?.firstOrNull()?.mediaSources?.firstOrNull()
+                        ?: return@useCancellableResponse emptyList()
+                    source.mediaStreams.orEmpty().mapNotNull {
+                        it.toSidecarSubtitle(provider.serverUrl, itemId, source.id ?: itemId)
+                    }
+                }
+        }
+    } catch (e: Exception) {
+        if (e is CancellationException) throw e
+        android.util.Log.w(TAG, "Sidecar subtitle lookup failed: ${e::class.java.simpleName}")
+        emptyList()
+    }
+
+    private fun JellyfinMediaStreamDto.toSidecarSubtitle(baseUrl: String, itemId: String, sourceId: String): SidecarSubtitle? {
+        if (type != "Subtitle" || isExternal != true || index == null) return null
+        val (format, mimeType) = when (codec?.lowercase()) {
+            "srt", "subrip" -> "srt" to "application/x-subrip"
+            "vtt", "webvtt" -> "vtt" to "text/vtt"
+            "ass", "ssa" -> "ass" to "text/x-ssa"
+            else -> return null
+        }
+        return SidecarSubtitle(
+            url = "${baseUrl.trimEnd('/')}/Videos/$itemId/$sourceId/Subtitles/$index/Stream.$format",
+            mimeType = mimeType,
+            language = language?.takeIf { it.isNotBlank() && it != "und" },
+            label = title?.takeIf { it.isNotBlank() }
+        )
+    }
+
     private suspend fun fetchItemsPage(provider: Provider, path: String, startIndex: Int, query: Map<String, String>): JellyfinPage<JellyfinItemDto> {
         val url = buildUrl(provider.serverUrl, path, query + mapOf("StartIndex" to startIndex.toString(), "Limit" to PAGE_SIZE.toString()))
         val request = Request.Builder()
             .url(url)
-            .header("Authorization", buildJellyfinAuthorizationHeader(provider.serverUrl, provider.username, provider.password))
+            .header("Authorization", buildJellyfinAuthorizationHeader(installIds.installId(), provider.serverUrl, provider.username, provider.password))
             .header("Accept", "application/json")
             .get()
             .build()
@@ -281,7 +357,7 @@ class JellyfinProvider @Inject constructor(
             ))
             val request = Request.Builder()
                 .url(url)
-                .header("Authorization", buildJellyfinAuthorizationHeader(provider.serverUrl, provider.username, provider.password))
+                .header("Authorization", buildJellyfinAuthorizationHeader(installIds.installId(), provider.serverUrl, provider.username, provider.password))
                 .header("Accept", "application/json")
                 .get()
                 .build()
@@ -379,7 +455,7 @@ class JellyfinProvider @Inject constructor(
             .newCall(request)
             .useCancellableResponse { response ->
                 if (!response.isSuccessful) {
-                    throw IllegalStateException("$errorPrefix with HTTP ${response.code}")
+                    throw JellyfinHttpException("$errorPrefix with HTTP ${response.code}", response.code)
                 }
                 return response.body?.string().orEmpty()
             }
@@ -388,19 +464,22 @@ class JellyfinProvider @Inject constructor(
     /** Decodes the response envelope incrementally; neither a String nor a whole JSON tree is retained. */
     private suspend fun executeItemsPage(request: Request, errorPrefix: String, startIndex: Int): JellyfinPage<JellyfinItemDto> {
         okHttpClient.newBuilder().callTimeout(REQUEST_TIMEOUT_SECONDS, TimeUnit.SECONDS).build().newCall(request).useCancellableResponse { response ->
-            if (!response.isSuccessful) throw IllegalStateException("$errorPrefix with HTTP ${response.code}")
+            if (!response.isSuccessful) throw JellyfinHttpException("$errorPrefix with HTTP ${response.code}", response.code)
             val body = response.body ?: throw IllegalStateException("$errorPrefix with an empty body")
             if (body.contentLength() > MAX_PAGE_BYTES) throw JellyfinResponseTooLargeException(body.contentLength(), MAX_PAGE_BYTES)
             val reader = com.google.gson.stream.JsonReader(InputStreamReader(BoundedInputStream(body.byteStream(), MAX_PAGE_BYTES), body.contentType()?.charset(Charsets.UTF_8) ?: Charsets.UTF_8))
             var total: Int? = null
             var returnedStartIndex: Int? = null
             val items = ArrayList<JellyfinItemDto>(PAGE_SIZE)
+            // Rows the server returned, including id-less ones that are dropped from [items].
+            // The paging cursor must follow the server's row count, not the accepted count.
+            var rawRows = 0
             reader.use {
                 it.beginObject()
                 while (it.hasNext()) when (it.nextName()) {
                     "TotalRecordCount" -> total = it.nextInt()
                     "StartIndex" -> returnedStartIndex = it.nextInt()
-                    "Items" -> { it.beginArray(); while (it.hasNext()) { if (items.size >= PAGE_SIZE) throw JellyfinPaginationException("Jellyfin ignored requested page limit $PAGE_SIZE"); gson.fromJson<JellyfinItemDto>(it, JellyfinItemDto::class.java)?.also(::validateCatalogItem)?.takeIf { dto -> !dto.id.isNullOrBlank() }?.let(items::add) }; it.endArray() }
+                    "Items" -> { it.beginArray(); while (it.hasNext()) { if (rawRows >= PAGE_SIZE) throw JellyfinPaginationException("Jellyfin ignored requested page limit $PAGE_SIZE"); rawRows++; gson.fromJson<JellyfinItemDto>(it, JellyfinItemDto::class.java)?.also(::validateCatalogItem)?.takeIf { dto -> !dto.id.isNullOrBlank() }?.let(items::add) }; it.endArray() }
                     else -> it.skipValue()
                 }
                 it.endObject()
@@ -410,10 +489,10 @@ class JellyfinProvider @Inject constructor(
                 count < 0 ||
                 startIndex > count ||
                 returnedStartIndex?.let { it != startIndex } == true ||
-                items.size > count - startIndex ||
-                items.isEmpty() && startIndex < count
+                rawRows > count - startIndex ||
+                rawRows == 0 && startIndex < count
             ) throw JellyfinPaginationException("Invalid Jellyfin pagination response")
-            return JellyfinPage(startIndex, count, items)
+            return JellyfinPage(startIndex, count, items, rawRows)
         }
     }
 
@@ -496,8 +575,7 @@ class JellyfinProvider @Inject constructor(
         val h = total / 3600; val m = (total % 3600) / 60; val s = total % 60
         return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%02d:%02d".format(m, s)
     }
-    private fun parseJellyfinDateMillis(value: String): Long =
-        runCatching { java.time.Instant.parse(value).toEpochMilli() }.getOrDefault(0L)
+    private fun parseJellyfinDateMillis(value: String): Long? = parseJellyfinDateMillisOrNull(value)
 }
 
 private data class JellyfinAuthenticateRequestDto(
@@ -515,10 +593,23 @@ private data class JellyfinItemsResponseDto(
     @SerializedName("Items") val items: List<JellyfinItemDto>? = emptyList()
 )
 
-data class JellyfinPage<T>(val startIndex: Int, val totalRecordCount: Int, val items: List<T>) {
-    val nextStartIndex: Int get() = startIndex + items.size
+data class JellyfinPage<T>(
+    val startIndex: Int,
+    val totalRecordCount: Int,
+    val items: List<T>,
+    /** Rows the server returned for this page; may exceed [items] when id-less rows were dropped. */
+    val rawCount: Int = items.size
+) {
+    val nextStartIndex: Int get() = startIndex + rawCount
     fun <R> map(transform: (T) -> R): JellyfinPage<R> =
-        JellyfinPage(startIndex, totalRecordCount, items.map(transform))
+        JellyfinPage(startIndex, totalRecordCount, items.map(transform), rawCount)
+}
+
+/** A non-success Jellyfin response. Typed so setup can tell bad credentials from a busy or failing server. */
+class JellyfinHttpException(message: String, override val statusCode: Int) :
+    IllegalStateException(message), ProviderSetupFailure {
+    override val kind: ProviderSetupFailureKind
+        get() = if (statusCode == 401) ProviderSetupFailureKind.AUTHENTICATION else ProviderSetupFailureKind.REQUEST
 }
 
 class JellyfinResponseTooLargeException(val observedBytes: Long, val maxAllowedBytes: Long) : IOException("Jellyfin response exceeded safe page budget ($observedBytes B > $maxAllowedBytes B)")
@@ -563,6 +654,29 @@ private data class JellyfinMediaSourceDto(
     @SerializedName("Container") val container: String? = null
 )
 
+// Separate from the catalog DTOs so a sync of thousands of items never parses stream lists.
+private data class JellyfinSubtitleLookupDto(
+    @SerializedName("Items") val items: List<JellyfinSubtitleLookupItemDto>? = null
+)
+
+private data class JellyfinSubtitleLookupItemDto(
+    @SerializedName("MediaSources") val mediaSources: List<JellyfinSubtitleLookupSourceDto>? = null
+)
+
+private data class JellyfinSubtitleLookupSourceDto(
+    @SerializedName("Id") val id: String? = null,
+    @SerializedName("MediaStreams") val mediaStreams: List<JellyfinMediaStreamDto>? = null
+)
+
+private data class JellyfinMediaStreamDto(
+    @SerializedName("Type") val type: String? = null,
+    @SerializedName("Index") val index: Int? = null,
+    @SerializedName("IsExternal") val isExternal: Boolean? = null,
+    @SerializedName("Codec") val codec: String? = null,
+    @SerializedName("Language") val language: String? = null,
+    @SerializedName("Title") val title: String? = null
+)
+
 private data class JellyfinAuthenticatedSession(val accessToken: String, val userId: String, val userName: String)
 private data class JellyfinAuthenticatedUserDto(@SerializedName("Id") val id: String? = null, @SerializedName("Name") val name: String? = null)
 private data class JellyfinSessionInfoDto(@SerializedName("UserId") val userId: String? = null)
@@ -577,3 +691,15 @@ private data class JellyfinQuickConnectStatusResponseDto(@SerializedName("Authen
 private data class JellyfinQuickConnectAuthenticateRequestDto(@SerializedName("Secret") val secret: String)
 
 data class JellyfinQuickConnectAuthenticationResult(val accessToken: String, val userId: String, val userName: String)
+
+/** Parses an ISO-8601 instant, with or without a `Z`; returns null when unparsable so callers can fall back. */
+internal fun parseJellyfinDateMillisOrNull(value: String): Long? {
+    val text = value.trim()
+    if (text.isEmpty()) return null
+    runCatching { return java.time.Instant.parse(text).toEpochMilli() }
+    runCatching { return java.time.OffsetDateTime.parse(text).toInstant().toEpochMilli() }
+    runCatching {
+        return java.time.LocalDateTime.parse(text).toInstant(java.time.ZoneOffset.UTC).toEpochMilli()
+    }
+    return null
+}

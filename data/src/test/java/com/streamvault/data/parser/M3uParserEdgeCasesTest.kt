@@ -301,11 +301,103 @@ class M3uParserEdgeCasesTest {
     }
 
     @Test
+    fun `cr only lf crlf and mixed terminators all pair extinf with urls`() {
+        val lf = "#EXTM3U\n#EXTINF:-1,A\nhttp://h.example.com/a.ts\n#EXTINF:-1,B\nhttp://h.example.com/b.ts\n"
+        val variants = listOf(
+            lf,
+            lf.replace("\n", "\r"),
+            lf.replace("\n", "\r\n"),
+            "#EXTM3U\r#EXTINF:-1,A\r\nhttp://h.example.com/a.ts\n#EXTINF:-1,B\rhttp://h.example.com/b.ts\r\n"
+        )
+        variants.forEach { text ->
+            val result = parse(text)
+            assertThat(result.entries.map { it.name }).containsExactly("A", "B").inOrder()
+            assertThat(result.entries.map { it.url })
+                .containsExactly("http://h.example.com/a.ts", "http://h.example.com/b.ts").inOrder()
+        }
+    }
+
+    @Test
+    fun `cr only playlist with a declared charset parses the same`() {
+        val text = "#EXTM3U\r#EXTINF:-1,A\rhttp://h.example.com/a.ts\r"
+        val result = parser.parse(text.byteInputStream(), Charsets.UTF_8)
+        assertThat(result.entries.single().name).isEqualTo("A")
+    }
+
+    @Test
+    fun `backslashes in quoted attribute values are kept literally`() {
+        val entry = parse("#EXTINF:-1 group-title=\"Movies\\Action\",X\nhttp://h.example.com/a.ts\n").entries.single()
+        assertThat(entry.groupTitle).isEqualTo("Movies\\Action")
+    }
+
+    @Test
+    fun `value ending in a backslash does not swallow the next attribute`() {
+        val entry = parse(
+            "#EXTINF:-1 tvg-name=\"C:\\path\\\" group-title=\"X\",Name\nhttp://h.example.com/a.ts\n"
+        ).entries.single()
+        assertThat(entry.tvgName).isEqualTo("C:\\path\\")
+        assertThat(entry.groupTitle).isEqualTo("X")
+        assertThat(entry.name).isEqualTo("Name")
+    }
+
+    @Test
+    fun `escaped quotes inside a value are unescaped`() {
+        val entry = parse(
+            "#EXTINF:-1 tvg-name=\"say \\\"hi\\\" now\" group-title=\"G\",Name\nhttp://h.example.com/a.ts\n"
+        ).entries.single()
+        assertThat(entry.tvgName).isEqualTo("say \"hi\" now")
+        assertThat(entry.groupTitle).isEqualTo("G")
+    }
+
+    @Test
     fun `windows line endings are handled`() {
         val result = parse("#EXTM3U\r\n#EXTINF:-1 group-title=\"News\",CRLF Channel\r\nhttp://h.example.com/a.ts\r\n")
         val entry = result.entries.single()
         assertThat(entry.name).isEqualTo("CRLF Channel")
         assertThat(entry.url).isEqualTo("http://h.example.com/a.ts")
         assertThat(entry.groupTitle).isEqualTo("News")
+    }
+
+    @Test
+    fun `identity input of an attribute-first extinf keeps the legacy reading while the entry reads all attributes`() {
+        val entry = parse(
+            "#EXTM3U\n" +
+                "#EXTINF:tvg-id=\"x\" tvg-name=\"Y\",Name\n" +
+                "http://h.example.com/live/a.ts\n"
+        ).entries.single()
+
+        // 1.2.8 dropped the first token, so stored identities came from tvg-name.
+        assertThat(entry.identityExternalId).isEqualTo("Y")
+        assertThat(entry.tvgId).isEqualTo("x")
+        assertThat(entry.tvgName).isEqualTo("Y")
+    }
+
+    @Test
+    fun `identity input of an attribute-first extinf with only a tvg-id stays null like legacy`() {
+        val entry = parse(
+            "#EXTM3U\n#EXTINF:tvg-id=\"x\",Name\nhttp://h.example.com/live/a.ts\n"
+        ).entries.single()
+
+        assertThat(entry.identityExternalId).isNull()
+        assertThat(entry.tvgId).isEqualTo("x")
+    }
+
+    @Test
+    fun `identity input drops a backslash like legacy while the displayed attribute keeps it`() {
+        val entry = parse(
+            "#EXTM3U\n#EXTINF:-1 tvg-id=\"a\\b\" group-title=\"G\",Name\nhttp://h.example.com/live/a.ts\n"
+        ).entries.single()
+
+        assertThat(entry.identityExternalId).isEqualTo("ab")
+        assertThat(entry.tvgId).isEqualTo("a\\b")
+    }
+
+    @Test
+    fun `identity input is unchanged for a normal duration-first extinf`() {
+        val entry = parse(
+            "#EXTM3U\n#EXTINF:-1 tvg-id=\"x\" tvg-name=\"Y\",Name\nhttp://h.example.com/live/a.ts\n"
+        ).entries.single()
+
+        assertThat(entry.identityExternalId).isEqualTo("x")
     }
 }

@@ -32,10 +32,11 @@ internal fun StreamInfo.withM3uPlaybackMetadata(rawMetadata: String?): StreamInf
         )
         else -> drmInfo
     }
+    val mergedUserAgent = metadata.userAgent ?: userAgent
     return copy(
         headers = mergedHeaders,
-        userAgent = metadata.userAgent ?: userAgent,
+        userAgent = mergedUserAgent,
         streamType = metadata.manifestType ?: streamType,
-        drmInfo = drm
+        drmInfo = drm?.withStreamIdentity(mergedUserAgent, mergedHeaders)
     )
 }

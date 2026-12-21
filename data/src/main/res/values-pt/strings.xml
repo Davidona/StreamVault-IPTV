@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">Outra gravação sobrepõe-se a esta.</string>
     <string name="recording_failure_provider_limit">Foi atingido o limite de ligações do fornecedor.</string>
     <string name="recording_failure_unknown">A gravação parou devido a um erro inesperado.</string>
+    <string name="recording_failure_background_start">O Android bloqueou o início desta gravação em segundo plano. Permita alarmes exatos para o StreamVault nas definições do sistema.</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">Gravações em curso: %1$d</string>
     <string name="recording_service_starting">A iniciar o serviço de gravação</string>
@@ -25,4 +26,7 @@
     <string name="recording_time_limit_title">A gravação parou antes do previsto: %1$s</string>
     <string name="recording_time_limit_body_kept">Foi atingido o limite diário do Android de 6 horas para gravação em segundo plano. A parte gravada até agora foi mantida.</string>
     <string name="recording_time_limit_body_empty">O limite diário do Android de 6 horas para gravação em segundo plano foi atingido antes de qualquer gravação.</string>
+    <string name="sync_notification_channel_name">Sincronização em segundo plano</string>
+    <string name="sync_notification_catalog_title">Atualizando canais e playlists</string>
+    <string name="sync_notification_guide_title">Atualizando o guia de TV</string>
 </resources>

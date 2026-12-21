@@ -27,7 +27,7 @@ import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.design.FocusSpec
 import com.streamvault.core.ui.theme.ErrorColor
 import com.streamvault.core.ui.theme.OnBackground
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.theme.Secondary
 import com.streamvault.core.ui.theme.SurfaceElevated
@@ -76,7 +76,7 @@ public fun RecordingItemCard(
                         Text(
                             item.channelName,
                             style = MaterialTheme.typography.labelSmall,
-                            color = OnSurfaceDim,
+                            color = TextSecondary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -95,7 +95,7 @@ public fun RecordingItemCard(
                         RecordingStatus.RECORDING -> Primary
                         RecordingStatus.COMPLETED -> OnBackground
                         RecordingStatus.FAILED -> ErrorColor
-                        RecordingStatus.CANCELLED -> OnSurfaceDim
+                        RecordingStatus.CANCELLED -> TextSecondary
                         RecordingStatus.SCHEDULED -> Secondary
                     }
                 )
@@ -113,7 +113,7 @@ public fun RecordingItemCard(
                         formatTimestamp(item.scheduledEndMs, dateTimeFormat)
                     ),
                     style = MaterialTheme.typography.labelSmall,
-                    color = OnSurfaceDim,
+                    color = TextSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
@@ -168,7 +168,7 @@ public fun RecordingItemCard(
                 Text(
                     text = "${stringResource(R.string.settings_recording_output_label)}: ${summarizeRecordingOutputPath(output)}",
                     style = MaterialTheme.typography.labelSmall,
-                    color = OnSurfaceDim,
+                    color = TextSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

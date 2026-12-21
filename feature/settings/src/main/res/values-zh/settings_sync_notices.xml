@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="settings_sync_notice_m3u_insecure_streams">
+    <item quantity="other">已忽略 %1$d 个不安全的播放列表流网址。</item>
+  </plurals>
+  <plurals name="settings_sync_notice_m3u_skipped_series_episodes">
+    <item quantity="other">已跳过的剧集数：%1$d。请将此账号以 Xtream Codes 方式添加，即可观看剧集。</item>
+  </plurals>
+</resources>

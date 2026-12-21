@@ -50,7 +50,6 @@
     <string name="home_locked_short">BLOCAT</string>
     <string name="home_reorder_channels">Reordonați canalele</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d sloturi</string>
-    <string name="live_preview_loading">Se încarcă previzualizarea...</string>
     <string name="live_preview_no_epg">Fără informații despre program</string>
     <string name="live_preview_open_hint">Apăsați din nou OK pentru a deschide acest canal</string>
     <string name="live_preview_placeholder_subtitle">În modul Pro, primul clic previzualizează fluxul, iar al doilea deschide redarea completă.</string>
@@ -238,6 +237,7 @@
     <string name="epg_view_scheduled_only_off">Toate canalele încărcate</string>
     <string name="epg_view_scheduled_only_on">Numai programat</string>
     <string name="epg_watch_archive">Joacă Catch-up</string>
+    <string name="epg_archive_rejected">Redarea ulterioară nu mai este disponibilă pentru această emisiune.</string>
     <string name="epg_watch_live">Urmărește în direct</string>
     <string name="guide_shell_subtitle">Ghidați filtrele, densitatea programului și detaliile concentrate ale programului într-o singură suprafață de la distanță.</string>
     <string name="nav_epg">Ghid</string>
@@ -368,9 +368,10 @@
     <string name="live_parental_pin_locked_out">Prea multe PIN-uri incorecte. Încearcă din nou peste %1$d min.</string>
     <string name="epg_updated_just_now">Actualizat chiar acum</string>
     <string name="epg_updated_minutes_ago">acum %1$d min</string>
-    <string name="epg_source_combined_m3u">M3U combinat</string>
+    <string name="epg_source_combined_m3u">Sursă combinată</string>
     <string name="epg_source_m3u_playlist">Playlist M3U</string>
-    <string name="epg_archive_summary_combined">Datele ghidului sunt îmbinate din sursele EPG proprii ale fiecărui playlist membru.</string>
+    <string name="live_source_playlist">Playlist</string>
+    <string name="epg_archive_summary_combined">Datele ghidului sunt îmbinate din sursele EPG proprii ale fiecărui furnizor membru.</string>
     <string name="epg_archive_summary_xtream">Reluarea Xtream depinde de canalele cu arhivă activată și de ID-uri valide ale fluxurilor de reluare de la furnizor.</string>
     <string name="epg_archive_summary_m3u_limited">Reluarea M3U este limitată: arhiva depinde de șabloanele furnizorului, iar acoperirea ghidului este mai slabă fără XMLTV.</string>
     <string name="epg_archive_summary_m3u">Reluarea M3U depinde de șablonul catch-up al furnizorului și de datele de ghid corespunzătoare.</string>
@@ -424,4 +425,25 @@
     <string name="live_sports_session_stage">Etapa %1$d</string>
     <string name="live_sports_session_group_stage">Faza grupelor</string>
     <string name="live_epg_playlist_source_name">Ghid din listă %1$d</string>
+    <string name="epg_recording_conflict_notice">Înregistrarea intră în conflict cu o înregistrare existentă</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d rezultat</item>
+        <item quantity="few">%d rezultate</item>
+        <item quantity="other">%d de rezultate</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d canal</item>
+        <item quantity="few">%d canale</item>
+        <item quantity="other">%d de canale</item>
+    </plurals>
+    <string name="live_phone_pinned">Fixat</string>
+    <string name="live_phone_sources_title">Sursa</string>
+    <string name="live_phone_multi_view">Multivizualizare</string>
+    <string name="live_phone_move_up">Mută %1$s în sus</string>
+    <string name="live_phone_move_down">Mută %1$s în jos</string>
+    <string name="live_phone_item_options">Opțiuni pentru %1$s</string>
+    <string name="epg_phone_schedule_for_channel">Program pentru %1$s</string>
+    <string name="live_order_editor_hint_phone">Atingeți un rând, apoi mutați-l cu săgețile. Salvați ordinea când ați terminat.</string>
+    <string name="live_source_single_stream">Flux unic</string>
+    <string name="live_source_no_content_yet">Acest furnizor nu are încă conținut. Sincronizarea continuă în fundal.</string>
 </resources>

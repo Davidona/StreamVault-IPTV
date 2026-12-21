@@ -49,6 +49,24 @@ class PlaybackHistoryRepositoryImplTest {
             com.streamvault.domain.trakt.TraktHistoryMatch(identity, 2000, 1)).getOrNull()).isFalse()
         verify(historyDao, never()).insertOrUpdate(org.mockito.kotlin.any())
     }
+    @Test fun `write paths honour incognito even when the preference flow has not emitted into the cached state`() = runTest {
+        // The cached stateIn value would still be its initial false when this slow flow is read.
+        whenever(preferencesRepository.isIncognitoMode).thenReturn(
+            kotlinx.coroutines.flow.flow {
+                kotlinx.coroutines.delay(1_000)
+                emit(true)
+            }
+        )
+        val repository = repository()
+
+        assertThat(repository.recordPlayback(movieHistory()).isSuccess).isTrue()
+        assertThat(repository.updateResumePosition(movieHistory()).isSuccess).isTrue()
+        assertThat(repository.markAsWatched(movieHistory()).isSuccess).isTrue()
+        assertThat(repository.flushPendingProgress().isSuccess).isTrue()
+
+        verify(historyDao, never()).insertOrUpdate(org.mockito.kotlin.any())
+    }
+
     @Test fun `Trakt import is idempotent and preserves remote time count and completion`() = runTest {
         whenever(preferencesRepository.isIncognitoMode).thenReturn(flowOf(false))
         val original = movieHistory().copy(lastWatchedAt = 1000, watchCount = 4)

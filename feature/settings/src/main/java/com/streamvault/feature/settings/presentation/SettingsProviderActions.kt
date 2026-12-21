@@ -1,11 +1,15 @@
 package com.streamvault.feature.settings.presentation
 
+import com.streamvault.domain.util.runSuspendCatching
 import android.content.Context
 import com.streamvault.feature.settings.R
 
 import com.streamvault.feature.settings.api.SettingsSurfaceRefreshPort
 import com.streamvault.domain.model.ActiveLiveSource
 import com.streamvault.domain.model.ChannelLogoSourcePolicy
+import com.streamvault.domain.model.CombinedSourceException
+import com.streamvault.domain.model.CombinedSourceOptions
+import com.streamvault.domain.model.CombinedSourceFailure
 import com.streamvault.domain.model.GuideSourcePolicy
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderType
@@ -51,6 +55,16 @@ internal class SettingsProviderActions(
         val AUTO_SWITCH_SYNC_STALE_AFTER_MS = 24.hours.inWholeMilliseconds
     }
 
+    private fun combinedFailureMessage(result: Result.Error): String {
+        val resId = when ((result.exception as? CombinedSourceException)?.failure) {
+            CombinedSourceFailure.NAME_REQUIRED -> R.string.settings_msg_combined_name_required
+            CombinedSourceFailure.NO_PROVIDERS_SELECTED -> R.string.settings_msg_combined_select_provider
+            CombinedSourceFailure.UNSUPPORTED_PROVIDER_TYPE -> R.string.settings_msg_combined_unsupported_provider
+            else -> R.string.settings_msg_combined_update_failed
+        }
+        return appContext.getString(resId)
+    }
+
     fun setActiveProvider(scope: CoroutineScope, providerId: Long) {
         scope.launch {
             // Validate the provider exists before writing any preferences.
@@ -74,7 +88,7 @@ internal class SettingsProviderActions(
             surfaceRefreshPort.refreshRecommendations()
             surfaceRefreshPort.refreshTvInputCatalog()
             settingsOperations.requestAutomaticSyncCheck()
-            uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_connected_to, provider.name)) }
+            uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_now_using, provider.name)) }
         }
     }
 
@@ -92,7 +106,7 @@ internal class SettingsProviderActions(
                 else -> when (combinedM3uRepository.setActiveLiveSource(ActiveLiveSource.CombinedM3uSource(profileId))) {
                     is Result.Success -> {
                         surfaceRefreshPort.refreshRecommendations()
-                        uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_combined_activated)) }
+                        uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_now_using, profile.name)) }
                     }
                     is Result.Error -> uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_combined_activate_failed)) }
                     Result.Loading -> Unit
@@ -101,16 +115,23 @@ internal class SettingsProviderActions(
         }
     }
 
-    fun createCombinedProfile(scope: CoroutineScope, name: String, providerIds: List<Long>, onSuccess: () -> Unit = {}, onError: () -> Unit = {}) {
+    fun createCombinedProfile(
+        scope: CoroutineScope,
+        name: String,
+        providerIds: List<Long>,
+        options: CombinedSourceOptions = CombinedSourceOptions(),
+        onSuccess: () -> Unit = {},
+        onError: () -> Unit = {}
+    ) {
         scope.launch {
-            when (val result = combinedM3uRepository.createProfile(name, providerIds)) {
+            when (val result = combinedM3uRepository.createProfile(name, providerIds, options)) {
                 is Result.Success -> {
                     combinedM3uRepository.setActiveLiveSource(ActiveLiveSource.CombinedM3uSource(result.data.id))
-                    uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_combined_created)) }
+                    uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_now_using, result.data.name)) }
                     onSuccess()
                 }
                 is Result.Error -> {
-                    uiState.update { it.copy(userMessage = result.message) }
+                    uiState.update { it.copy(userMessage = combinedFailureMessage(result)) }
                     onError()
                 }
                 Result.Loading -> Unit
@@ -122,7 +143,7 @@ internal class SettingsProviderActions(
         scope.launch {
             when (val result = combinedM3uRepository.deleteProfile(profileId)) {
                 is Result.Success -> uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_combined_deleted)) }
-                is Result.Error -> uiState.update { it.copy(userMessage = result.message) }
+                is Result.Error -> uiState.update { it.copy(userMessage = combinedFailureMessage(result)) }
                 Result.Loading -> Unit
             }
         }
@@ -136,7 +157,7 @@ internal class SettingsProviderActions(
                     onSuccess()
                 }
                 is Result.Error -> {
-                    uiState.update { it.copy(userMessage = result.message) }
+                    uiState.update { it.copy(userMessage = combinedFailureMessage(result)) }
                     onError()
                 }
                 Result.Loading -> Unit
@@ -152,7 +173,23 @@ internal class SettingsProviderActions(
                     onSuccess()
                 }
                 is Result.Error -> {
-                    uiState.update { it.copy(userMessage = result.message) }
+                    uiState.update { it.copy(userMessage = combinedFailureMessage(result)) }
+                    onError()
+                }
+                Result.Loading -> Unit
+            }
+        }
+    }
+
+    fun updateCombinedProfileOptions(scope: CoroutineScope, profileId: Long, options: CombinedSourceOptions, onSuccess: () -> Unit = {}, onError: () -> Unit = {}) {
+        scope.launch {
+            when (val result = combinedM3uRepository.updateProfileOptions(profileId, options)) {
+                is Result.Success -> {
+                    uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_combined_options_saved)) }
+                    onSuccess()
+                }
+                is Result.Error -> {
+                    uiState.update { it.copy(userMessage = combinedFailureMessage(result)) }
                     onError()
                 }
                 Result.Loading -> Unit
@@ -175,7 +212,7 @@ internal class SettingsProviderActions(
             }
             when (val result = combinedM3uRepository.removeProvider(profileId, providerId)) {
                 is Result.Success -> uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_combined_playlist_removed)) }
-                is Result.Error -> uiState.update { it.copy(userMessage = result.message) }
+                is Result.Error -> uiState.update { it.copy(userMessage = combinedFailureMessage(result)) }
                 Result.Loading -> Unit
             }
         }
@@ -192,7 +229,7 @@ internal class SettingsProviderActions(
             java.util.Collections.swap(orderedProviderIds, currentIndex, targetIndex)
             when (val result = combinedM3uRepository.reorderMembers(profileId, orderedProviderIds)) {
                 is Result.Success -> uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_combined_order_updated)) }
-                is Result.Error -> uiState.update { it.copy(userMessage = result.message) }
+                is Result.Error -> uiState.update { it.copy(userMessage = combinedFailureMessage(result)) }
                 Result.Loading -> Unit
             }
         }
@@ -218,7 +255,7 @@ internal class SettingsProviderActions(
                 is Result.Success -> uiState.update {
                     it.copy(userMessage = if (enabled) appContext.getString(R.string.settings_msg_combined_playlist_enabled) else appContext.getString(R.string.settings_msg_combined_playlist_disabled))
                 }
-                is Result.Error -> uiState.update { it.copy(userMessage = result.message) }
+                is Result.Error -> uiState.update { it.copy(userMessage = combinedFailureMessage(result)) }
                 Result.Loading -> Unit
             }
         }
@@ -347,7 +384,6 @@ internal class SettingsProviderActions(
                 SyncProviderCommand(
                     providerId = providerId,
                     force = true,
-                    movieFastSyncOverride = null,
                     epgSyncModeOverride = null
                 ),
                 onProgress = { message ->
@@ -411,7 +447,7 @@ internal class SettingsProviderActions(
             when (val result = providerRepository.deleteProvider(providerId) { progress ->
                 uiState.update {
                     it.copy(
-                        deleteProviderProgressMessage = progress.message,
+                        deleteProviderProgressMessage = deleteProgressText(appContext, progress),
                         deleteProviderProgressFraction = progress.fraction
                     )
                 }
@@ -431,9 +467,9 @@ internal class SettingsProviderActions(
                         )
                     }
                     onSuccess()
-                    runCatching { surfaceRefreshPort.refreshWatchNext() }
-                    runCatching { surfaceRefreshPort.refreshRecommendations() }
-                    runCatching { surfaceRefreshPort.refreshTvInputCatalog() }
+                    runSuspendCatching { surfaceRefreshPort.refreshWatchNext() }
+                    runSuspendCatching { surfaceRefreshPort.refreshRecommendations() }
+                    runSuspendCatching { surfaceRefreshPort.refreshTvInputCatalog() }
                 }
                 is Result.Error -> uiState.update {
                     it.copy(
@@ -446,6 +482,25 @@ internal class SettingsProviderActions(
                 Result.Loading -> Unit
             }
         }
+    }
+}
+
+private fun deleteProgressText(
+    ctx: Context,
+    progress: com.streamvault.domain.repository.ProviderDeleteProgress
+): String {
+    return when (progress.step) {
+        com.streamvault.domain.repository.ProviderDeleteStep.PREPARING -> ctx.getString(R.string.settings_msg_delete_preparing)
+        com.streamvault.domain.repository.ProviderDeleteStep.REMOVING_GUIDE_ENTRIES -> ctx.getString(R.string.settings_msg_delete_removing_guide, progress.count)
+        com.streamvault.domain.repository.ProviderDeleteStep.REMOVING_CHANNELS -> ctx.getString(R.string.settings_msg_delete_removing_channels, progress.count)
+        com.streamvault.domain.repository.ProviderDeleteStep.REMOVING_MOVIES -> ctx.getString(R.string.settings_msg_delete_removing_movies, progress.count)
+        com.streamvault.domain.repository.ProviderDeleteStep.REMOVING_SERIES -> ctx.getString(R.string.settings_msg_delete_removing_series, progress.count)
+        com.streamvault.domain.repository.ProviderDeleteStep.REMOVING_PROVIDER_RECORD -> ctx.getString(R.string.settings_msg_delete_removing_record)
+        com.streamvault.domain.repository.ProviderDeleteStep.LIBRARY_REMOVED -> ctx.getString(R.string.settings_msg_delete_library_removed)
+        com.streamvault.domain.repository.ProviderDeleteStep.FINALIZING_CLEANUP -> ctx.getString(R.string.settings_msg_delete_finalizing)
+        com.streamvault.domain.repository.ProviderDeleteStep.DELETED_CLEANUP_CONTINUES -> ctx.getString(R.string.settings_msg_provider_library_deleted_cleanup)
+        com.streamvault.domain.repository.ProviderDeleteStep.DELETED_CLEANUP_PENDING -> ctx.getString(R.string.settings_msg_delete_cleanup_pending)
+        null -> ctx.getString(R.string.settings_msg_delete_preparing)
     }
 }
 

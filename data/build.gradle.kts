@@ -67,6 +67,7 @@ dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
 
     implementation(project(":domain"))
+    implementation(project(":core:navigation"))
 
     // Room
     implementation(libs.room.runtime)
@@ -133,6 +134,11 @@ dependencies {
 
 afterEvaluate {
     val debugUnitTests = tasks.named<org.gradle.api.tasks.testing.Test>("testDebugUnitTest")
+    // The data suite runs ~3,000 tests (many Robolectric/Room) in one JVM, and the Trakt
+    // 100k-play import test needs headroom on top; Gradle's 512 MB default ran out after 1.2.9
+    // stage 10a added Room DAO and migration tests. TV-class heap limits are covered by
+    // lowHeapBackupAdmissionTest below, not by this task.
+    debugUnitTests.configure { maxHeapSize = "1g" }
     tasks.register<org.gradle.api.tasks.testing.Test>("lowHeapBackupAdmissionTest") {
         group = "verification"
         description = "Runs backup admission tests with a TV-class constrained heap."

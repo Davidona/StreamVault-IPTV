@@ -23,6 +23,13 @@ interface MovieRepository {
     fun getMoviesByCategoryPreview(providerId: Long, categoryId: Long, limit: Int): Flow<List<Movie>>
     fun getCategoryPreviewRows(providerId: Long, categoryIds: List<Long>, limitPerCategory: Int): Flow<Map<Long?, List<Movie>>>
     fun getTopRatedPreview(providerId: Long, limit: Int): Flow<List<Movie>>
+    fun getTopRatedPreviewExcludingHiddenCategories(
+        providerId: Long,
+        hiddenCategoryIds: Set<Long>,
+        limit: Int
+    ): Flow<List<Movie>> = getTopRatedPreview(providerId, limit).map { movies ->
+        movies.filterNot { movie -> movie.categoryId?.let(hiddenCategoryIds::contains) == true }
+    }
     fun getFreshPreview(providerId: Long, limit: Int): Flow<List<Movie>>
     fun getFreshPreviewExcludingHiddenCategories(
         providerId: Long,

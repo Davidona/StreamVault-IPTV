@@ -7,6 +7,7 @@ import com.streamvault.core.navigation.StremioSubtitlePlaybackSource
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ChannelQualityOption
 import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.LiveRemoteLayout
 import com.streamvault.domain.model.AppTimeFormat
 import com.streamvault.domain.model.Episode
 import com.streamvault.domain.model.ExternalSubtitle
@@ -37,6 +38,13 @@ data class NumericChannelInputState(
     val invalid: Boolean = false
 )
 
+/**
+ * How the channel info overlay was opened. A channel change shows it [PASSIVE]: information only,
+ * no focus, so every remote key keeps its clear-screen meaning. OK or Info shows it [ACTIVE], with
+ * focus in its quick actions.
+ */
+enum class ChannelInfoOverlayMode { PASSIVE, ACTIVE }
+
 enum class ExternalSubtitleSearchStage {
     LANGUAGES,
     RESULTS
@@ -60,7 +68,9 @@ data class PlayerNoticeState(
     val message: String = "",
     val recoveryType: PlayerRecoveryType = PlayerRecoveryType.UNKNOWN,
     val actions: List<PlayerNoticeAction> = emptyList(),
-    val isRetryNotice: Boolean = false
+    val isRetryNotice: Boolean = false,
+    /** The channel version that [PlayerNoticeAction.PLAY_QUALITY_VERSION] switches to. */
+    val qualityVersion: PlayerQualityVersion? = null
 )
 
 data class SeekPreviewState(
@@ -76,11 +86,14 @@ data class PlayerPreferencesUiState(
     val externalPlaybackMode: ExternalPlaybackMode = ExternalPlaybackMode.INTERNAL_PLAYER,
     val timeFormat: AppTimeFormat = AppTimeFormat.SYSTEM,
     val liveClockEnabled: Boolean = false,
+    val movieClockEnabled: Boolean = false,
+    val seriesClockEnabled: Boolean = false,
     val liveClockPosition: LiveClockPosition = LiveClockPosition.TOP_END,
     val liveClockSize: LiveClockSize = LiveClockSize.MEDIUM,
     val liveClockFont: LiveClockFont = LiveClockFont.DIGITAL_MONO,
     val backButtonVisibility: PlayerBackButtonVisibility = PlayerBackButtonVisibility.DEFAULT,
-    val confirmClosePlayback: Boolean = false
+    val confirmClosePlayback: Boolean = false,
+    val liveRemoteLayout: LiveRemoteLayout = LiveRemoteLayout.DEFAULT
 )
 
 data class PlayerDiagnosticsUiState(
@@ -176,6 +189,9 @@ data class PlayerPrepareIdentity(
     val archiveEndMs: Long?,
     val stremioPlaybackReference: StremioPlaybackReference? = null,
     val stremioMediaRequestHeaders: Map<String, String> = emptyMap(),
+    val isSingleStream: Boolean = false,
+    val requestHeaders: Map<String, String> = emptyMap(),
+    val singleStreamDrm: com.streamvault.domain.model.StreamDrmSettings? = null,
     val stremioInlineSubtitles: List<StremioSubtitlePlaybackSource> = emptyList()
 )
 
@@ -193,6 +209,9 @@ internal fun buildPlayerPrepareIdentity(
     archiveEndMs: Long?,
     stremioPlaybackReference: StremioPlaybackReference? = null,
     stremioMediaRequestHeaders: Map<String, String> = emptyMap(),
+    isSingleStream: Boolean = false,
+    requestHeaders: Map<String, String> = emptyMap(),
+    singleStreamDrm: com.streamvault.domain.model.StreamDrmSettings? = null,
     stremioInlineSubtitles: List<StremioSubtitlePlaybackSource> = emptyList()
 ): PlayerPrepareIdentity = PlayerPrepareIdentity(
     streamUrl = streamUrl,
@@ -209,6 +228,9 @@ internal fun buildPlayerPrepareIdentity(
     archiveEndMs = archiveEndMs,
     stremioPlaybackReference = stremioPlaybackReference,
     stremioMediaRequestHeaders = stremioMediaRequestHeaders,
+    isSingleStream = isSingleStream,
+    requestHeaders = requestHeaders,
+    singleStreamDrm = singleStreamDrm,
     stremioInlineSubtitles = stremioInlineSubtitles
 )
 
@@ -268,13 +290,17 @@ enum class PlayerNoticeAction {
     RETRY,
     LAST_CHANNEL,
     ALTERNATE_STREAM,
-    OPEN_GUIDE
+    OPEN_GUIDE,
+    ALLOW_EXACT_ALARMS,
+    REMOVE_QUALITY_LIMIT,
+    PLAY_QUALITY_VERSION
 }
 
 sealed interface PlaybackResolutionUiState {
     data object Idle : PlaybackResolutionUiState
     data object Resolving : PlaybackResolutionUiState
-    data class Failure(val message: String) : PlaybackResolutionUiState
+    /** [duringPlayback]: the item had started and died, as opposed to never resolving a stream. */
+    data class Failure(val message: String, val duringPlayback: Boolean = false) : PlaybackResolutionUiState
 }
 
 /** [modeName] is the stable English name; show [labelRes] to the user. */
@@ -288,7 +314,9 @@ internal data class EpgRequestKey(
     val providerId: Long,
     val internalChannelId: Long,
     val epgChannelId: String?,
-    val streamId: Long
+    val streamId: Long,
+    /** Channel catch-up window in days; widens the history range loaded for the guide. */
+    val catchUpDays: Int = 0
 )
 
 internal data class AudioVideoOffsetSnapshot(
@@ -355,3 +383,12 @@ internal fun Channel.sanitizedForPlayer(): Channel {
 
 internal fun List<Channel>?.sanitizedChannelsForPlayer(): List<Channel> =
     this.orEmpty().map(Channel::sanitizedForPlayer)
+
+internal const val LOW_BANDWIDTH_DURATION_MS = 30_000L
+
+/** True once bandwidth has been continuously low since [sinceMs], independent of stats emission rate. */
+internal fun isLowBandwidthSustained(
+    sinceMs: Long,
+    nowMs: Long,
+    thresholdMs: Long = LOW_BANDWIDTH_DURATION_MS
+): Boolean = nowMs - sinceMs >= thresholdMs

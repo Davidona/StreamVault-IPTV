@@ -22,6 +22,7 @@
     <string name="player_action_format">格式</string>
     <string name="player_action_group">集团</string>
     <string name="player_action_guide">节目指南</string>
+    <string name="player_action_add_to_playlist">添加到播放列表</string>
     <string name="player_action_mute">静音</string>
     <string name="player_action_pip">画中画</string>
     <string name="player_action_playback">播放</string>
@@ -116,6 +117,7 @@
     <string name="player_jump_to_live">跳转到直播</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">上一个频道</string>
+    <string name="player_no_last_channel">还没有上一个频道</string>
     <string name="player_last_group_hint">返回你上次浏览的直播分组。</string>
     <string name="player_last_group_label">上次：%1$s</string>
     <string name="player_live_buffer_depth">缓冲 %1$s</string>
@@ -260,19 +262,7 @@
     <string name="player_diagnostics_stream_bitrate">流比特率</string>
     <string name="player_diagnostics_bandwidth_estimate">网络带宽</string>
     <string name="player_track_live_translation">实时翻译</string>
-    <string name="player_quality_save_as_limit">将当前分辨率保存为自适应上限</string>
-    <string name="player_quality_remove_saved_limit">移除已保存的分辨率上限</string>
-    <string name="player_quality_use_session_limit">将本次播放限制为当前分辨率</string>
-    <string name="player_quality_clear_session_limit">清除临时画质上限</string>
 
-    <string name="player_quality_gate_title">因画质限制已暂停播放</string>
-    <string name="player_quality_gate_message">没有符合限制条件的可用视频画质。继续前请查看提供的画质和详细信息。</string>
-    <string name="player_quality_gate_offer">提供的视频画质：%1$s</string>
-    <string name="player_quality_gate_height_exceeded">%1$d p 的高度超过了 %2$d p 的限制。</string>
-    <string name="player_quality_gate_height_unknown">视频高度未知；限制为 %1$d p。</string>
-    <string name="player_quality_gate_bitrate_exceeded">%1$s Mbps 的比特率超过了 %2$s Mbps 的限制。</string>
-    <string name="player_quality_gate_bitrate_unknown">视频比特率未知；限制为 %1$s Mbps。</string>
-    <string name="player_quality_gate_continue_once">仅继续一次</string>
 
     <string name="player_diagnostics_quality_limits">画质限制</string>
     <string name="player_diagnostics_quality_reasons">限制因素</string>
@@ -285,11 +275,6 @@
     <string name="player_diagnostics_quality_capability_single">单一或固定画质</string>
     <string name="player_diagnostics_quality_capability_unknown">未知</string>
     <string name="player_diagnostics_quality_capability_timeshift">时移源</string>
-    <string name="player_quality_save_bitrate_as_limit">将当前视频比特率保存为上限</string>
-    <string name="player_quality_inherit_height_limit">使用继承的高度限制</string>
-    <string name="player_quality_inherit_bitrate_limit">使用继承的比特率限制</string>
-    <string name="player_quality_no_additional_height_limit">此内容不添加额外高度限制</string>
-    <string name="player_quality_no_additional_bitrate_limit">此内容不添加额外比特率限制</string>
     <string name="player_quality_mode_auto">自动（自适应）</string>
     <string name="player_quality_mode_fixed">固定轨道</string>
     <string name="player_diagnostics_quality_cast_unavailable">Cast 接收器会自行选择画质；这些限制不会生效。</string>
@@ -392,6 +377,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">不可用</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps（直播流 %2$s）</string>
     <string name="player_diagnostics_ttff">首帧耗时</string>
+    <string name="player_diagnostics_buffered">已缓冲</string>
+    <string name="player_diagnostics_behind_live">落后直播</string>
+    <string name="player_diagnostics_seconds_value">%1$s 秒</string>
     <string name="player_diag_archive_xtream">支持 Xtream 回看（%1$s）</string>
     <string name="player_diag_archive_portal">支持门户存档（%1$s）</string>
     <string name="player_diag_archive_window_days">%1$d 天</string>
@@ -409,4 +397,30 @@
     <string name="player_season_label">第 %1$d 季</string>
     <string name="player_episode_label">第 %1$d 集</string>
     <string name="player_vod_ends_at">结束于 %1$s</string>
+    <string name="player_recording_scheduled_inexact_notice">已预约 %1$s，但 Android 可能会延迟几分钟启动。请允许闹钟和提醒，以便准时开始。</string>
+    <string name="player_allow_exact_alarms_action">允许精确定时</string>
+    <string name="player_single_stream_invalid_headers">此流的请求标头无效。</string>
+    <string name="player_quality_value_height">%1$d p</string>
+    <string name="player_quality_value_bitrate">%1$s Mbps</string>
+    <string name="player_quality_notice_height">正在以 %1$d p 播放,高于您设置的 %2$d p 上限。上限设置对象:%3$s。</string>
+    <string name="player_quality_notice_bitrate">正在以 %1$s Mbps 播放,高于您设置的 %2$s Mbps 上限。上限设置对象:%3$s。</string>
+    <string name="player_quality_source_playback">本次播放</string>
+    <string name="player_quality_source_channel">此频道</string>
+    <string name="player_quality_source_title">此影片</string>
+    <string name="player_quality_source_provider">此提供商</string>
+    <string name="player_quality_source_settings">所有播放(在“设置”中)</string>
+    <string name="player_quality_notice_hint">如需更改,请打开“视频画质”。</string>
+    <string name="player_quality_remove_limit_action">移除此上限</string>
+    <string name="player_quality_play_version_action">播放 %1$d p 版本</string>
+    <string name="player_quality_limit_channel">将此频道限制为 %1$s</string>
+    <string name="player_quality_limit_title">将此影片限制为 %1$s</string>
+    <string name="player_quality_limit_provider">将此提供商限制为 %1$s</string>
+    <string name="player_quality_limit_playback">将本次播放限制为 %1$s</string>
+    <string name="player_quality_remove_channel">移除此频道的上限(%1$s)</string>
+    <string name="player_quality_remove_title">移除此影片的上限(%1$s)</string>
+    <string name="player_quality_remove_provider">移除此提供商的上限(%1$s)</string>
+    <string name="player_quality_remove_playback">移除本次播放的上限(%1$s)</string>
+    <string name="player_quality_no_limit_channel">此频道不限</string>
+    <string name="player_quality_no_limit_title">此影片不限</string>
+    <string name="player_quality_no_limit_value">不限</string>
 </resources>

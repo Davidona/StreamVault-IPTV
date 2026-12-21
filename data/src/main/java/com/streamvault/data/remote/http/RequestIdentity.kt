@@ -2,6 +2,7 @@ package com.streamvault.data.remote.http
 
 import com.streamvault.data.local.entity.ProviderEntity
 import com.streamvault.domain.model.LegacyProvider as Provider
+import okhttp3.Headers
 import okhttp3.Interceptor
 import okhttp3.Request
 
@@ -31,10 +32,12 @@ data class HttpRequestProfile(
 fun Request.withRequestProfile(profile: HttpRequestProfile): Request {
     val builder = newBuilder()
     if (header(USER_AGENT_HEADER).isNullOrBlank()) {
-        profile.userAgent?.takeIf { it.isNotBlank() }?.let { builder.header(USER_AGENT_HEADER, it) }
+        profile.userAgent
+            ?.takeIf { it.isNotBlank() && isValidHttpHeader(USER_AGENT_HEADER, it) }
+            ?.let { builder.header(USER_AGENT_HEADER, it) }
     }
     profile.headers.forEach { (name, value) ->
-        if (name.isBlank() || value.isBlank()) return@forEach
+        if (name.isBlank() || value.isBlank() || !isValidHttpHeader(name, value)) return@forEach
         if (header(name).isNullOrBlank()) {
             builder.header(name, value)
         }
@@ -106,7 +109,23 @@ fun buildGenericProviderRequestProfile(
     ownerTag = ownerTag
 )
 
-private fun parseProviderHttpHeaders(httpHeaders: String): Map<String, String> {
+/**
+ * True when OkHttp would accept this header. Invalid names or non-ASCII values make
+ * `Request.Builder.header` throw IllegalArgumentException, which would fail every request.
+ */
+fun isValidHttpHeader(name: String, value: String): Boolean =
+    try {
+        Headers.Builder().add(name, value)
+        true
+    } catch (_: IllegalArgumentException) {
+        false
+    }
+
+/**
+ * Parses the provider's "Name: value" header list (separated by `|` or newlines), dropping
+ * malformed entries and entries OkHttp would reject.
+ */
+internal fun parseProviderHttpHeaders(httpHeaders: String): Map<String, String> {
     if (httpHeaders.isBlank()) {
         return emptyMap()
     }
@@ -123,6 +142,9 @@ private fun parseProviderHttpHeaders(httpHeaders: String): Map<String, String> {
                 val name = entry.substring(0, separatorIndex).trim()
                 val value = entry.substring(separatorIndex + 1).trim()
                 if (name.isBlank() || value.isBlank()) {
+                    return@forEach
+                }
+                if (!isValidHttpHeader(name, value)) {
                     return@forEach
                 }
                 put(name, value)

@@ -31,5 +31,28 @@ data class PlayerNavigationRequest(
     val stremioInlineSubtitles: List<StremioSubtitlePlaybackSource> = emptyList(),
     val startMode: PlaybackStartMode = PlaybackStartMode.PROMPT,
     /** Distinguishes repeated external launches of the same item in a running player. */
-    val externalLaunchId: Long? = null
-) : Serializable
+    val externalLaunchId: Long? = null,
+    /**
+     * A play-only session started from the Single stream dialog: no provider or channel behind
+     * it, so the player hides provider-only actions and offers "Add to playlist".
+     */
+    val isSingleStream: Boolean = false,
+    /**
+     * HTTP headers (User-Agent, Referer) the user gave for a single stream. Applied only to the
+     * stream's own origin, through the same validation as add-on request headers.
+     */
+    val requestHeaders: Map<String, String> = emptyMap(),
+    /**
+     * DRM for a single stream: a DrmScheme name and its license (a license server URL, or ClearKey
+     * `KID:KEY` pairs). Null without DRM.
+     */
+    val drmScheme: String? = null,
+    val drmLicense: String? = null
+) : Serializable {
+    /** Data class output with the DRM license left out: for ClearKey it is the keys themselves. */
+    override fun toString(): String =
+        "PlayerNavigationRequest(streamUrl=$streamUrl, title=$title, channelId=$channelId, internalId=$internalId, " +
+            "providerId=$providerId, contentType=$contentType, isSingleStream=$isSingleStream, " +
+            "requestHeaders=${requestHeaders.keys}, drmScheme=$drmScheme, " +
+            "drmLicense=${if (drmLicense.isNullOrEmpty()) "" else "<redacted>"})"
+}

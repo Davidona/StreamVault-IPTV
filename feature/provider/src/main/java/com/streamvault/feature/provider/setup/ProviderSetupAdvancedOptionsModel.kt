@@ -63,5 +63,7 @@ internal data class ProviderAdvancedOptions(
     val stalkerRequestRules: List<StalkerRequestRuleUiState> = emptyList(),
     val onAddStalkerRequestRule: () -> Unit = {},
     val onUpdateStalkerRequestRule: (Int, StalkerRequestRuleUiState) -> Unit = { _, _ -> },
-    val onRemoveStalkerRequestRule: (Int) -> Unit = {}
+    val onRemoveStalkerRequestRule: (Int) -> Unit = {},
+    /** Flips one Content switch (Xtream and Stalker only). */
+    val onSetContentSwitch: (ContentSwitch, Boolean) -> Unit = { _, _ -> }
 )

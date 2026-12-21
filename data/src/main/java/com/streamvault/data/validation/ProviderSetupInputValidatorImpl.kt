@@ -1,6 +1,7 @@
 package com.streamvault.data.validation
 
 import com.streamvault.domain.util.ProviderInputSanitizer
+import com.streamvault.domain.util.XtreamPlaylistLink
 import com.streamvault.data.util.UrlSecurityPolicy
 import com.streamvault.domain.manager.ProviderSetupInputValidator
 import com.streamvault.domain.manager.ValidatedJellyfinProviderInput
@@ -11,6 +12,9 @@ import com.streamvault.domain.manager.ValidatedXtreamProviderInput
 import com.streamvault.data.remote.stalker.StalkerAdvancedOptionsCodec
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.StalkerAuthMode
+import com.streamvault.domain.provider.ProviderInputError
+import com.streamvault.domain.provider.ProviderInputField
+import com.streamvault.domain.provider.ProviderInputIssue
 import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -39,22 +43,22 @@ class ProviderSetupInputValidatorImpl @Inject constructor() : ProviderSetupInput
         val normalizedHttpHeaders = ProviderInputSanitizer.normalizeHttpHeaders(httpHeaders)
 
         if (normalizedServerUrl.isBlank()) {
-            return Result.error("Please enter server URL")
+            return invalid(ProviderInputIssue.SERVER_URL_REQUIRED)
         }
-        ProviderInputSanitizer.validateUrl(normalizedServerUrl)?.let { message ->
-            return Result.error(message)
+        ProviderInputSanitizer.validateUrlIssue(normalizedServerUrl)?.let { issue ->
+            return invalid(issue)
         }
-        UrlSecurityPolicy.validateXtreamServerUrl(normalizedServerUrl)?.let { message ->
-            return Result.error(message)
+        UrlSecurityPolicy.xtreamServerUrlIssue(normalizedServerUrl)?.let { issue ->
+            return invalid(issue)
         }
         if (normalizedUsername.isBlank()) {
-            return Result.error("Please enter username")
+            return invalid(ProviderInputIssue.USERNAME_REQUIRED)
         }
-        ProviderInputSanitizer.validatePassword(passwordForValidation, allowBlankPassword)?.let { message ->
-            return Result.error(message)
+        ProviderInputSanitizer.validatePasswordIssue(passwordForValidation, allowBlankPassword)?.let { issue ->
+            return invalid(issue)
         }
-        validateHttpOverrides(normalizedHttpUserAgent, normalizedHttpHeaders)?.let { message ->
-            return Result.error(message)
+        validateHttpOverrides(normalizedHttpUserAgent, normalizedHttpHeaders)?.let { error ->
+            return invalid(error)
         }
 
         return Result.success(
@@ -75,22 +79,22 @@ class ProviderSetupInputValidatorImpl @Inject constructor() : ProviderSetupInput
         httpUserAgent: String,
         httpHeaders: String
     ): Result<ValidatedM3uProviderInput> {
-        val normalizedUrl = ProviderInputSanitizer.normalizeUrl(url)
+        val normalizedUrl = withSchemeForProviderLink(ProviderInputSanitizer.normalizeUrl(url))
         val normalizedName = ProviderInputSanitizer.normalizeProviderName(name)
         val normalizedHttpUserAgent = ProviderInputSanitizer.normalizeHttpUserAgent(httpUserAgent)
         val normalizedHttpHeaders = ProviderInputSanitizer.normalizeHttpHeaders(httpHeaders)
 
         if (normalizedUrl.isBlank()) {
-            return Result.error("Please enter M3U URL")
+            return invalid(ProviderInputIssue.M3U_URL_REQUIRED)
         }
-        ProviderInputSanitizer.validateUrl(normalizedUrl)?.let { message ->
-            return Result.error(message)
+        ProviderInputSanitizer.validateUrlIssue(normalizedUrl)?.let { issue ->
+            return invalid(issue)
         }
-        UrlSecurityPolicy.validatePlaylistSourceUrl(normalizedUrl)?.let { message ->
-            return Result.error(message)
+        UrlSecurityPolicy.playlistSourceUrlIssue(normalizedUrl)?.let { issue ->
+            return invalid(issue)
         }
-        validateHttpOverrides(normalizedHttpUserAgent, normalizedHttpHeaders)?.let { message ->
-            return Result.error(message)
+        validateHttpOverrides(normalizedHttpUserAgent, normalizedHttpHeaders)?.let { error ->
+            return invalid(error)
         }
 
         return Result.success(
@@ -138,44 +142,44 @@ class ProviderSetupInputValidatorImpl @Inject constructor() : ProviderSetupInput
         val normalizedSignature = ProviderInputSanitizer.normalizeStalkerSignature(signature)
 
         if (normalizedPortalUrl.isBlank()) {
-            return Result.error("Please enter portal URL")
+            return invalid(ProviderInputIssue.PORTAL_URL_REQUIRED)
         }
-        ProviderInputSanitizer.validateUrl(normalizedPortalUrl)?.let { message ->
-            return Result.error(message)
+        ProviderInputSanitizer.validateUrlIssue(normalizedPortalUrl)?.let { issue ->
+            return invalid(issue)
         }
-        UrlSecurityPolicy.validateStalkerPortalUrl(normalizedPortalUrl)?.let { message ->
-            return Result.error(message)
+        UrlSecurityPolicy.stalkerPortalUrlIssue(normalizedPortalUrl)?.let { issue ->
+            return invalid(issue)
         }
 
         when (authMode) {
             StalkerAuthMode.MAC_ONLY -> {
-                ProviderInputSanitizer.validateMacAddress(normalizedMacAddress)?.let { message ->
-                    return Result.error(message)
+                ProviderInputSanitizer.validateMacAddressIssue(normalizedMacAddress)?.let { issue ->
+                    return invalid(issue)
                 }
             }
 
             StalkerAuthMode.MAC_PLUS_CREDENTIALS -> {
-                ProviderInputSanitizer.validateMacAddress(normalizedMacAddress)?.let { message ->
-                    return Result.error(message)
+                ProviderInputSanitizer.validateMacAddressIssue(normalizedMacAddress)?.let { issue ->
+                    return invalid(issue)
                 }
                 if (normalizedUsername.isBlank()) {
-                    return Result.error("Please enter username")
+                    return invalid(ProviderInputIssue.USERNAME_REQUIRED)
                 }
-                ProviderInputSanitizer.validatePassword(normalizedPassword, allowBlankPassword)?.let { message ->
-                    return Result.error(message)
+                ProviderInputSanitizer.validatePasswordIssue(normalizedPassword, allowBlankPassword)?.let { issue ->
+                    return invalid(issue)
                 }
             }
 
             StalkerAuthMode.CREDENTIALS_ONLY -> {
                 if (normalizedUsername.isBlank()) {
-                    return Result.error("Please enter username")
+                    return invalid(ProviderInputIssue.USERNAME_REQUIRED)
                 }
-                ProviderInputSanitizer.validatePassword(normalizedPassword, allowBlankPassword)?.let { message ->
-                    return Result.error(message)
+                ProviderInputSanitizer.validatePasswordIssue(normalizedPassword, allowBlankPassword)?.let { issue ->
+                    return invalid(issue)
                 }
                 if (normalizedMacAddress.isNotBlank()) {
-                    ProviderInputSanitizer.validateMacAddress(normalizedMacAddress)?.let { message ->
-                        return Result.error(message)
+                    ProviderInputSanitizer.validateMacAddressIssue(normalizedMacAddress)?.let { issue ->
+                        return invalid(issue)
                     }
                 }
             }
@@ -184,19 +188,19 @@ class ProviderSetupInputValidatorImpl @Inject constructor() : ProviderSetupInput
                 val hasMac = normalizedMacAddress.isNotBlank()
                 val hasUsername = normalizedUsername.isNotBlank()
                 if (!hasMac && !hasUsername) {
-                    return Result.error("Please enter a MAC address or username")
+                    return invalid(ProviderInputIssue.MAC_OR_USERNAME_REQUIRED)
                 }
                 if (hasMac) {
-                    ProviderInputSanitizer.validateMacAddress(normalizedMacAddress)?.let { message ->
-                        return Result.error(message)
+                    ProviderInputSanitizer.validateMacAddressIssue(normalizedMacAddress)?.let { issue ->
+                        return invalid(issue)
                     }
                 }
                 if (hasUsername || password.isNotBlank()) {
                     if (!hasUsername) {
-                        return Result.error("Please enter username")
+                        return invalid(ProviderInputIssue.USERNAME_REQUIRED)
                     }
-                    ProviderInputSanitizer.validatePassword(normalizedPassword, allowBlankPassword)?.let { message ->
-                        return Result.error(message)
+                    ProviderInputSanitizer.validatePasswordIssue(normalizedPassword, allowBlankPassword)?.let { issue ->
+                        return invalid(issue)
                     }
                 }
             }
@@ -207,14 +211,14 @@ class ProviderSetupInputValidatorImpl @Inject constructor() : ProviderSetupInput
             normalizedHttpHeaders,
             allowBlankHeaderValues = true,
             allowRestrictedHeaderOverrides = true
-        )?.let { message ->
-            return Result.error(message)
+        )?.let { error ->
+            return invalid(error)
         }
 
         // deviceProfile becomes the X-User-Agent model and part of the device signature. Blank
         // is fine (defaults to MAG250 internally); a non-blank value must be a safe ASCII token.
         if (normalizedDeviceProfile.isNotBlank() && !DEVICE_PROFILE_SAFE_REGEX.matches(normalizedDeviceProfile)) {
-            return Result.error("Device profile must contain only letters, digits, dots, hyphens, and underscores (e.g. MAG250).")
+            return invalid(ProviderInputIssue.DEVICE_PROFILE_INVALID)
         }
 
         // timezone is embedded literally in the Cookie header:
@@ -223,10 +227,10 @@ class ProviderSetupInputValidatorImpl @Inject constructor() : ProviderSetupInput
         // would silently cause MAG portals to reject authentication or use the wrong time.
         if (normalizedTimezone.isNotBlank()) {
             if (!COOKIE_VALUE_SAFE_REGEX.matches(normalizedTimezone)) {
-                return Result.error("Timezone contains characters that are not allowed in this field.")
+                return invalid(ProviderInputIssue.TIMEZONE_CHARACTERS)
             }
             runCatching { ZoneId.of(normalizedTimezone) }.onFailure {
-                return Result.error("Timezone is not a recognized identifier (e.g. America/New_York, Europe/London, UTC).")
+                return invalid(ProviderInputIssue.TIMEZONE_UNKNOWN)
             }
         }
 
@@ -234,24 +238,24 @@ class ProviderSetupInputValidatorImpl @Inject constructor() : ProviderSetupInput
         // check and require a conservative BCP-47 language-tag shape.
         if (normalizedLocale.isNotBlank()) {
             if (!LOCALE_SAFE_REGEX.matches(normalizedLocale)) {
-                return Result.error("Locale must be a language tag like 'en' or 'en-US'.")
+                return invalid(ProviderInputIssue.LOCALE_INVALID)
             }
         }
 
-        validateOptionalIdentityToken(normalizedSerialNumber, "Serial number", allowHexOnly = false)?.let { message ->
-            return Result.error(message)
+        validateOptionalIdentityToken(normalizedSerialNumber, ProviderInputField.SERIAL_NUMBER, allowHexOnly = false)?.let { error ->
+            return invalid(error)
         }
-        validateOptionalIdentityToken(normalizedDeviceId, "Device ID")?.let { message ->
-            return Result.error(message)
+        validateOptionalIdentityToken(normalizedDeviceId, ProviderInputField.DEVICE_ID)?.let { error ->
+            return invalid(error)
         }
-        validateOptionalIdentityToken(normalizedDeviceId2, "Device ID2")?.let { message ->
-            return Result.error(message)
+        validateOptionalIdentityToken(normalizedDeviceId2, ProviderInputField.DEVICE_ID2)?.let { error ->
+            return invalid(error)
         }
-        validateOptionalIdentityToken(normalizedSignature, "Signature")?.let { message ->
-            return Result.error(message)
+        validateOptionalIdentityToken(normalizedSignature, ProviderInputField.SIGNATURE)?.let { error ->
+            return invalid(error)
         }
-        validateStalkerAdvancedOptions(stalkerAdvancedOptionsJson)?.let { message ->
-            return Result.error(message)
+        validateStalkerAdvancedOptions(stalkerAdvancedOptionsJson)?.let { error ->
+            return invalid(error)
         }
 
         return Result.success(
@@ -283,21 +287,63 @@ class ProviderSetupInputValidatorImpl @Inject constructor() : ProviderSetupInput
         name: String,
         allowBlankPassword: Boolean
     ): Result<ValidatedJellyfinProviderInput> {
-        val trimmedUrl = serverUrl.trim()
-        if (trimmedUrl.isBlank()) return Result.error("Server URL is required")
-        val url = if (trimmedUrl.contains("://")) trimmedUrl else "https://$trimmedUrl"
-        val trimmedName = name.trim().ifBlank { url.substringAfter("//").substringBefore("/").ifBlank { "Jellyfin" } }
-        val trimmedUser = username.trim()
-        if (!allowBlankPassword && password.isBlank()) return Result.error("Password is required")
+        val url = when (val urlResult = normalizeJellyfinServerUrl(serverUrl)) {
+            is Result.Error -> return urlResult
+            is Result.Success -> urlResult.data
+            is Result.Loading -> return invalid(ProviderInputIssue.JELLYFIN_SERVER_URL_REQUIRED)
+        }
+        val trimmedName = jellyfinProviderName(name, url)
+        val trimmedUser = ProviderInputSanitizer.normalizeUsername(username)
+        if (trimmedUser.isBlank()) return invalid(ProviderInputIssue.JELLYFIN_USERNAME_REQUIRED)
+        if (!allowBlankPassword && password.isBlank()) return invalid(ProviderInputIssue.JELLYFIN_PASSWORD_REQUIRED)
         return Result.success(ValidatedJellyfinProviderInput(serverUrl = url, username = trimmedUser, password = password.trim(), name = trimmedName))
     }
 
     override fun validateJellyfinQuickConnect(serverUrl: String, name: String): Result<ValidatedJellyfinQuickConnectProviderInput> {
-        val trimmedUrl = serverUrl.trim()
-        if (trimmedUrl.isBlank()) return Result.error("Server URL is required")
-        val url = if (trimmedUrl.contains("://")) trimmedUrl else "https://$trimmedUrl"
-        val trimmedName = name.trim().ifBlank { url.substringAfter("//").substringBefore("/").ifBlank { "Jellyfin" } }
-        return Result.success(ValidatedJellyfinQuickConnectProviderInput(serverUrl = url, name = trimmedName))
+        val url = when (val urlResult = normalizeJellyfinServerUrl(serverUrl)) {
+            is Result.Error -> return urlResult
+            is Result.Success -> urlResult.data
+            is Result.Loading -> return invalid(ProviderInputIssue.JELLYFIN_SERVER_URL_REQUIRED)
+        }
+        return Result.success(ValidatedJellyfinQuickConnectProviderInput(serverUrl = url, name = jellyfinProviderName(name, url)))
+    }
+
+    /**
+     * Sanitises a Jellyfin server URL the same way the other provider types do (lowercase scheme,
+     * whitespace check) and drops trailing slashes. A scheme-less address such as `192.168.1.10:8096`
+     * is kept scheme-less: the setup repository probes HTTPS and falls back to `http://`
+     * (ProviderUrlProtocolResolver), so a plain-HTTP LAN server is not forced onto TLS.
+     */
+    private fun normalizeJellyfinServerUrl(serverUrl: String): Result<String> {
+        val normalized = ProviderInputSanitizer.normalizeUrl(serverUrl).trimEnd('/')
+        if (normalized.isBlank()) return invalid(ProviderInputIssue.JELLYFIN_SERVER_URL_REQUIRED)
+        ProviderInputSanitizer.validateUrlIssue(normalized)?.let { return invalid(it) }
+        return Result.success(normalized)
+    }
+
+    private fun jellyfinProviderName(name: String, url: String): String =
+        ProviderInputSanitizer.normalizeProviderName(name)
+            .ifBlank { url.substringAfter("//").substringBefore("/").ifBlank { "Jellyfin" } }
+
+    /**
+     * A scheme-less Xtream `get.php` or Stalker `play/live.php` link pasted into the M3U field must
+     * get `http://` here, like the Xtream field does, so the later Xtream/Stalker detection (which
+     * needs a scheme) still recognises it. Other scheme-less input (plain playlists, local paths)
+     * is left untouched so the repository can still probe HTTPS.
+     */
+    private fun withSchemeForProviderLink(normalizedUrl: String): String {
+        if (normalizedUrl.isBlank() || SCHEME_PREFIX_REGEX.containsMatchIn(normalizedUrl)) return normalizedUrl
+        if (normalizedUrl.startsWith("/") || normalizedUrl.startsWith("\\") ||
+            LOCAL_SCHEME_REGEX.containsMatchIn(normalizedUrl) || WINDOWS_PATH_REGEX.containsMatchIn(normalizedUrl)
+        ) {
+            return normalizedUrl
+        }
+        val candidate = "http://$normalizedUrl"
+        val uri = runCatching { java.net.URI(candidate) }.getOrNull() ?: return normalizedUrl
+        if (uri.host.isNullOrBlank()) return normalizedUrl
+        val path = uri.path.orEmpty().lowercase()
+        val isProviderLink = XtreamPlaylistLink.isGetPhpPath(uri) || path.endsWith("/play/live.php")
+        return if (isProviderLink) candidate else normalizedUrl
     }
 
     private data class XtreamServerInput(
@@ -320,25 +366,31 @@ class ProviderSetupInputValidatorImpl @Inject constructor() : ProviderSetupInput
         val uri = runCatching { java.net.URI(withScheme) }.getOrNull() ?: return XtreamServerInput(withScheme)
         val scheme = uri.scheme?.lowercase()
         if (scheme != "http" && scheme != "https") return XtreamServerInput(withScheme)
-        if (!uri.path.orEmpty().lowercase().endsWith("/get.php")) return XtreamServerInput(withScheme)
-        val query = uri.rawQuery.orEmpty().split('&').mapNotNull { part ->
-            val key = part.substringBefore('=', "").takeIf { it.isNotBlank() } ?: return@mapNotNull null
-            decodeQueryValue(key) to decodeQueryValue(part.substringAfter('=', ""))
-        }.toMap()
+        val playerApi = isPlayerApiPhpPath(uri)
+        if (!playerApi && !XtreamPlaylistLink.isGetPhpPath(uri)) return XtreamServerInput(withScheme)
+        val query = XtreamPlaylistLink.parseQuery(uri.rawQuery)
         val linkUser = query["username"]?.takeIf { it.isNotBlank() }
         val linkPassword = query["password"]?.takeIf { it.isNotBlank() }
         if (linkUser == null || linkPassword == null || !uri.userInfo.isNullOrBlank()) {
             return XtreamServerInput(withScheme)
         }
         val authority = uri.rawAuthority?.takeIf { it.isNotBlank() } ?: return XtreamServerInput(withScheme)
-        return XtreamServerInput("$scheme://$authority", linkUser, linkPassword)
+        val prefix = if (playerApi) {
+            uri.rawPath.orEmpty().dropLast(PLAYER_API_SUFFIX.length).trimEnd('/')
+        } else {
+            XtreamPlaylistLink.pathPrefix(uri)
+        }
+        return XtreamServerInput("$scheme://$authority$prefix", linkUser, linkPassword)
     }
 
-    private fun decodeQueryValue(value: String): String =
-        runCatching { java.net.URLDecoder.decode(value, "UTF-8") }.getOrDefault(value)
+    private fun isPlayerApiPhpPath(uri: java.net.URI): Boolean =
+        uri.rawPath.orEmpty().lowercase().endsWith(PLAYER_API_SUFFIX)
 
     private companion object {
+        private const val PLAYER_API_SUFFIX = "/player_api.php"
         private val SCHEME_PREFIX_REGEX = Regex("^[A-Za-z][A-Za-z0-9+.-]*://")
+        private val LOCAL_SCHEME_REGEX = Regex("^(content|file):", RegexOption.IGNORE_CASE)
+        private val WINDOWS_PATH_REGEX = Regex("^[A-Za-z]:[\\\\/]")
         private val HEADER_SEPARATOR_REGEX = Regex("\\s*\\|\\s*|[\\r\\n]+")
         private val DISALLOWED_GENERIC_HEADER_NAMES = setOf(
             "authorization",
@@ -367,20 +419,25 @@ class ProviderSetupInputValidatorImpl @Inject constructor() : ProviderSetupInput
         private val PARAM_NAME_SAFE_REGEX = Regex("^[A-Za-z0-9_.:-]+$")
     }
 
-    private fun validateStalkerAdvancedOptions(raw: String): String? {
+    private fun invalid(issue: ProviderInputIssue): Result.Error = invalid(ProviderInputError(issue))
+
+    private fun invalid(error: ProviderInputError): Result.Error =
+        Result.Error(error.englishMessage, error.toException())
+
+    private fun validateStalkerAdvancedOptions(raw: String): ProviderInputError? {
         if (raw.isBlank()) return null
         val options = runCatching { StalkerAdvancedOptionsCodec.decodeStrict(raw) }
-            .getOrElse { return "Stalker advanced options could not be read." }
+            .getOrElse { return ProviderInputError(ProviderInputIssue.STALKER_OPTIONS_UNREADABLE) }
         if (options.proxyEnabled) {
             if (options.proxyHost.isBlank()) {
-                return "Proxy host is required when HTTP proxy is enabled."
+                return ProviderInputError(ProviderInputIssue.PROXY_HOST_REQUIRED)
             }
             if (options.proxyHost.any { it.isWhitespace() }) {
-                return "Proxy host must not contain spaces."
+                return ProviderInputError(ProviderInputIssue.PROXY_HOST_WHITESPACE)
             }
             val port = options.proxyPort
             if (port == null || port !in 1..65535) {
-                return "Proxy port must be between 1 and 65535."
+                return ProviderInputError(ProviderInputIssue.PROXY_PORT_RANGE)
             }
         }
         validateHttpOverrides(
@@ -388,32 +445,32 @@ class ProviderSetupInputValidatorImpl @Inject constructor() : ProviderSetupInput
             httpHeaders = options.playerHeaders.trim(),
             allowBlankHeaderValues = true,
             allowRestrictedHeaderOverrides = true
-        )?.let { message ->
-            return "Player headers: $message"
+        )?.let { error ->
+            return ProviderInputError(ProviderInputIssue.PLAYER_HEADERS_PREFIX, nested = error)
         }
         val actions = mutableSetOf<String>()
         options.requestRules.forEach { rule ->
             val action = rule.action.trim()
             if (action.isBlank()) {
-                return "Each request rule needs an action name."
+                return ProviderInputError(ProviderInputIssue.RULE_ACTION_REQUIRED)
             }
             if (!ACTION_NAME_SAFE_REGEX.matches(action)) {
-                return "Request rule action '$action' contains invalid characters."
+                return ProviderInputError(ProviderInputIssue.RULE_ACTION_INVALID, listOf(action))
             }
             if (!actions.add(action)) {
-                return "Request rule action '$action' is duplicated."
+                return ProviderInputError(ProviderInputIssue.RULE_ACTION_DUPLICATE, listOf(action))
             }
             val params = mutableSetOf<String>()
             rule.paramOverrides.forEach { override ->
                 val name = override.name.trim()
                 if (name.isBlank()) {
-                    return "Request rule '$action' contains a blank parameter name."
+                    return ProviderInputError(ProviderInputIssue.RULE_PARAM_BLANK, listOf(action))
                 }
                 if (!PARAM_NAME_SAFE_REGEX.matches(name)) {
-                    return "Request rule parameter '$name' contains invalid characters."
+                    return ProviderInputError(ProviderInputIssue.RULE_PARAM_INVALID, listOf(name))
                 }
                 if (!params.add(name)) {
-                    return "Request rule '$action' contains duplicate parameter '$name'."
+                    return ProviderInputError(ProviderInputIssue.RULE_PARAM_DUPLICATE, listOf(action, name))
                 }
             }
         }
@@ -422,15 +479,15 @@ class ProviderSetupInputValidatorImpl @Inject constructor() : ProviderSetupInput
 
     private fun validateOptionalIdentityToken(
         value: String,
-        label: String,
+        field: ProviderInputField,
         allowHexOnly: Boolean = true
-    ): String? {
+    ): ProviderInputError? {
         if (value.isBlank()) return null
         if (!COOKIE_VALUE_SAFE_REGEX.matches(value)) {
-            return "$label contains characters that are not allowed in this field."
+            return ProviderInputError(ProviderInputIssue.IDENTITY_CHARACTERS, identityField = field)
         }
         val validShape = if (allowHexOnly) HEX_TOKEN_SAFE_REGEX.matches(value) else IDENTITY_TOKEN_SAFE_REGEX.matches(value)
-        return if (validShape) null else "$label contains unsupported characters."
+        return if (validShape) null else ProviderInputError(ProviderInputIssue.IDENTITY_UNSUPPORTED, identityField = field)
     }
 
     private fun validateHttpOverrides(
@@ -438,9 +495,9 @@ class ProviderSetupInputValidatorImpl @Inject constructor() : ProviderSetupInput
         httpHeaders: String,
         allowBlankHeaderValues: Boolean = false,
         allowRestrictedHeaderOverrides: Boolean = false
-    ): String? {
+    ): ProviderInputError? {
         if (httpUserAgent.any { it == '\r' || it == '\n' }) {
-            return "User-Agent must stay on a single line."
+            return ProviderInputError(ProviderInputIssue.USER_AGENT_MULTILINE)
         }
         if (httpHeaders.isBlank()) {
             return null
@@ -450,33 +507,33 @@ class ProviderSetupInputValidatorImpl @Inject constructor() : ProviderSetupInput
             .map { it.trim() }
             .filter { it.isNotEmpty() }
         if (entries.size > 12) {
-            return "Too many custom headers. Limit the override to 12 entries."
+            return ProviderInputError(ProviderInputIssue.HEADERS_TOO_MANY)
         }
         val seenNames = linkedSetOf<String>()
         entries.forEach { entry ->
             val separatorIndex = entry.indexOf(':')
             if (separatorIndex <= 0 || (!allowBlankHeaderValues && separatorIndex == entry.lastIndex)) {
-                return "Custom headers must use 'Header-Name: value' format. Separate multiple headers with '|'."
+                return ProviderInputError(ProviderInputIssue.HEADERS_FORMAT)
             }
             val name = entry.substring(0, separatorIndex).trim()
             val value = entry.substring(separatorIndex + 1).trim()
             if (name.isEmpty() || (!allowBlankHeaderValues && value.isEmpty())) {
-                return "Custom headers must include both a header name and a value."
+                return ProviderInputError(ProviderInputIssue.HEADERS_NAME_AND_VALUE)
             }
             if (!allowRestrictedHeaderOverrides && name.lowercase() in DISALLOWED_GENERIC_HEADER_NAMES) {
                 return if (name.equals("User-Agent", ignoreCase = true)) {
-                    "Set the User-Agent in the dedicated field instead of custom headers."
+                    ProviderInputError(ProviderInputIssue.HEADERS_USER_AGENT_FIELD)
                 } else {
-                    "$name cannot be overridden here."
+                    ProviderInputError(ProviderInputIssue.HEADERS_NOT_OVERRIDABLE, listOf(name))
                 }
             }
             try {
                 Headers.Builder().add(name, value.ifEmpty { "x" })
             } catch (_: IllegalArgumentException) {
-                return "Invalid custom header: $name"
+                return ProviderInputError(ProviderInputIssue.HEADERS_INVALID, listOf(name))
             }
             if (!seenNames.add(name.lowercase())) {
-                return "Duplicate custom header: $name"
+                return ProviderInputError(ProviderInputIssue.HEADERS_DUPLICATE, listOf(name))
             }
         }
         return null

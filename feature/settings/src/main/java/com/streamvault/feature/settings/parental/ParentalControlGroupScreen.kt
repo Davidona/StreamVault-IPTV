@@ -1,9 +1,12 @@
 package com.streamvault.feature.settings.parental
 
+import androidx.compose.foundation.layout.heightIn
+import com.streamvault.feature.settings.presentation.localizedName
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -57,7 +59,11 @@ import com.streamvault.core.ui.components.SearchInput
 import com.streamvault.core.ui.components.dialogs.PinDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.design.BrowseVisualStyle
+import com.streamvault.core.ui.design.FocusOverflowPadding
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.requestFocusSafely
+import com.streamvault.core.ui.layout.currentAppLayout
+import com.streamvault.core.ui.design.scrollListToTopOnFocus
 import com.streamvault.core.ui.interaction.TvPrimaryButton
 import com.streamvault.core.ui.interaction.TvSecondaryButton
 import com.streamvault.core.ui.interaction.TvTertiaryButton
@@ -72,7 +78,7 @@ import com.streamvault.feature.settings.presentation.SettingsFocusCoordinator
 import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.LocalAppSpacing
 
-private enum class CategoryControlsMode {
+internal enum class CategoryControlsMode {
     PROTECTION,
     VISIBILITY,
     CHANNEL_ORDER
@@ -160,7 +166,7 @@ fun ParentalControlGroupScreen(
             val intent = focusCoordinator.next(targetId)
             withFrameNanos { }
             if (focusCoordinator.canApply(intent, targetId)) {
-                firstContentFocusRequester.requestFocus()
+                firstContentFocusRequester.requestFocusSafely()
             }
         }
     }
@@ -172,7 +178,34 @@ fun ParentalControlGroupScreen(
         }
     }
 
-    Box(
+    if (currentAppLayout().isPhone) {
+        ParentalControlGroupBodyPhone(
+            uiState = uiState,
+            viewModel = viewModel,
+            selectedType = selectedType,
+            onTypeSelected = {
+                selectedType = it
+                if (it != ContentType.LIVE && currentMode == CategoryControlsMode.CHANNEL_ORDER) {
+                    currentMode = CategoryControlsMode.PROTECTION
+                }
+            },
+            currentMode = currentMode,
+            onModeSelected = { currentMode = it },
+            filteredCategories = filteredCategories,
+            hiddenCount = hiddenCount,
+            visibleCount = visibleCount,
+            showChannelOrderMode = selectedType == ContentType.LIVE && channelOrderContent != null,
+            showCategoryOrderAction = selectedType == ContentType.LIVE && categoryOrderContent != null,
+            onOpenCategoryOrder = { showCategoryOrder = true },
+            channelOrderSummaryContent = channelOrderSummaryContent,
+            onChannelOrderRequested = { category, openModePicker ->
+                categoryToReorder = category
+                openModePickerOnStart = openModePicker
+            },
+            onSave = ::openSavePinDialog,
+            snackbarHostState = snackbarHostState
+        )
+    } else Box(
         modifier = Modifier.fillMaxSize().background(AppColors.Canvas),
     ) {
         Column(
@@ -237,9 +270,11 @@ fun ParentalControlGroupScreen(
                             enabled = true, emphasized = false, onClick = { showCategoryOrder = true })
                     }
                 }
-                LazyColumn(
+                val categoryListState = rememberLazyListState()
+                FocusSafeLazyColumn(
+                    state = categoryListState,
                     modifier = Modifier.weight(1f).fillMaxWidth(),
-                    contentPadding = PaddingValues(bottom = LocalAppSpacing.current.lg),
+                    contentPadding = PaddingValues(bottom = LocalAppSpacing.current.lg - FocusOverflowPadding),
                     verticalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs),
                 ) {
                 item {
@@ -266,7 +301,11 @@ fun ParentalControlGroupScreen(
                         EmptyCategoryMessage()
                     }
                 } else {
+                    val firstCategoryKey = filteredCategories.first().key
                     items(filteredCategories, key = { it.key }) { item ->
+                        // The summary card above the first row is not focusable when its buttons are disabled, so
+                        // focus returning to the first row must scroll it back into view (rule 28).
+                        Box(if (item.key == firstCategoryKey) Modifier.scrollListToTopOnFocus(categoryListState) else Modifier) {
                         when (currentMode) {
                             CategoryControlsMode.PROTECTION -> CategoryProtectionCard(
                                 item = item,
@@ -292,7 +331,7 @@ fun ParentalControlGroupScreen(
                                     )
                                 } else {
                                     CategoryModeChip(
-                                        label = item.category.name,
+                                        label = item.category.localizedName(),
                                         selected = false,
                                         modifier = Modifier.fillMaxWidth(),
                                         onClick = {
@@ -302,6 +341,7 @@ fun ParentalControlGroupScreen(
                                     )
                                 }
                             }
+                        }
                         }
                     }
                 }
@@ -422,7 +462,6 @@ private fun UnsavedCategoryLockChangesDialog(
         subtitle = stringResource(R.string.settings_category_lock_unsaved_body),
         onDismissRequest = onKeepEditing,
         widthFraction = 0.5f,
-        heightFraction = null,
         content = {},
         footer = {
             TvTertiaryButton(onClick = onKeepEditing) {
@@ -470,7 +509,7 @@ private fun ContentTypeSelectorRow(
 }
 
 @Composable
-private fun contentTypeTabLabel(type: ContentType): String = when (type) {
+internal fun contentTypeTabLabel(type: ContentType): String = when (type) {
     ContentType.LIVE -> stringResource(R.string.nav_live_tv)
     ContentType.MOVIE -> stringResource(R.string.nav_movies)
     ContentType.VOD -> stringResource(R.string.nav_vod)
@@ -508,7 +547,7 @@ private fun ModeSelectorRow(
 }
 
 @Composable
-private fun CategoryModeChip(
+internal fun CategoryModeChip(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
@@ -530,7 +569,9 @@ private fun CategoryModeChip(
         border = ClickableSurfaceDefaults.border(),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
     ) {
-        Row(Modifier.padding(horizontal = spacing.md, vertical = spacing.sm),
+        // TV Material surfaces do not centre their content in extra height, so on a phone the row carries the 48dp.
+        val phoneMinHeight = if (currentAppLayout().isPhone) Modifier.heightIn(min = 48.dp) else Modifier
+        Row(phoneMinHeight.padding(horizontal = spacing.md, vertical = spacing.sm),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
             if (selected) Icon(Icons.Default.Check, contentDescription = null, tint = colors.primaryText)
             Text(text = label, style = MaterialTheme.typography.labelLarge, color = colors.primaryText,
@@ -683,7 +724,7 @@ private fun CategoryProtectionCard(
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text(
-                    text = item.category.name,
+                    text = item.category.localizedName(),
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.primaryText,
                     maxLines = 1,
@@ -741,7 +782,7 @@ private fun CategoryVisibilityCard(
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text(
-                    text = item.category.name,
+                    text = item.category.localizedName(),
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.primaryText,
                     maxLines = 1,
@@ -764,7 +805,7 @@ private fun CategoryVisibilityCard(
 }
 
 @Composable
-private fun EmptyCategoryMessage() {
+internal fun EmptyCategoryMessage() {
     val colors = SettingsDesignTokens.colors(AppColors.current)
     Box(
         modifier = Modifier

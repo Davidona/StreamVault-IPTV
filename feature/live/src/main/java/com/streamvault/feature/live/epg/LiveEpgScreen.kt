@@ -2,9 +2,11 @@ package com.streamvault.feature.live.epg
 
 import com.streamvault.core.ui.design.BrowseShapes
 import android.view.inputmethod.InputMethodManager
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.domain.playback.ArchiveReplayMechanism
 import com.streamvault.domain.playback.archivePlaybackCapability
 import com.streamvault.domain.playback.isArchivePlayable
+import com.streamvault.feature.live.home.localizedName
 import com.streamvault.feature.live.presentation.epg.resolveLiveGuideFocus
 import com.streamvault.feature.live.presentation.epg.isLiveGuideChannelLocked
 import com.streamvault.feature.live.presentation.epg.isLiveGuideCategoryLocked
@@ -125,6 +127,10 @@ import com.streamvault.core.ui.image.ChannelLogoBadge
 import com.streamvault.core.ui.platform.rememberNotificationPermissionGate
 import kotlinx.coroutines.launch
 import com.streamvault.core.ui.components.dialogs.PinDialog
+import com.streamvault.core.ui.design.BrowseColors
+import com.streamvault.core.ui.design.BrowseVisualStyle
+import com.streamvault.core.ui.interaction.TvPrimaryButton
+import com.streamvault.core.ui.interaction.TvTertiaryButton
 import com.streamvault.core.ui.design.browse.FocusBorder
 import com.streamvault.core.ui.design.browse.OnSurface
 import com.streamvault.core.ui.design.browse.OnSurfaceDim
@@ -151,6 +157,8 @@ import kotlin.math.max
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.core.ui.interaction.TvIconButton
+import com.streamvault.core.ui.layout.AppLayout
+import com.streamvault.core.ui.layout.currentAppLayout
 
 private sealed interface LockedGuideAction {
     data class SelectCategory(val category: Category) : LockedGuideAction
@@ -166,7 +174,7 @@ fun LiveEpgScreen(
     initialAnchorTime: Long? = null,
     initialFavoritesOnly: Boolean = false,
     onPlayChannel: (Channel, Long, Boolean, Long?, String) -> Unit,
-    onPlayArchive: (Channel, Program, Long, Boolean, Long?, String) -> Unit,
+    onPlayArchive: (Channel, Program, Long, Boolean, Long?, String) -> Boolean,
     onNavigate: (String) -> Unit,
     scaffold: LiveEpgScaffoldContent,
     viewModel: EpgViewModel = hiltViewModel()
@@ -180,6 +188,8 @@ fun LiveEpgScreen(
     var selectedProgram by remember { mutableStateOf<Pair<Channel, Program>?>(null) }
     var focusedChannel by remember { mutableStateOf<Channel?>(null) }
     var focusedProgram by remember { mutableStateOf<Program?>(null) }
+    // Under touch nothing is focused, so the preview pane follows the tapped channel instead of the focused one.
+    val selectionFollowsTap = currentAppLayout() != AppLayout.Tv
     var savedFocusedChannelId by rememberSaveable { mutableStateOf<Long?>(null) }
     var savedFocusCategoryId by rememberSaveable { mutableStateOf<Long?>(null) }
     var handledFocusRestoreGeneration by remember { mutableStateOf(0) }
@@ -201,6 +211,7 @@ fun LiveEpgScreen(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val incorrectPinMessage = stringResource(R.string.home_incorrect_pin)
+    val archiveUnavailableMessage = stringResource(R.string.epg_archive_rejected)
     val notificationPermissionGate = rememberNotificationPermissionGate(
         onNotificationsBlocked = { message ->
             android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show()
@@ -208,12 +219,18 @@ fun LiveEpgScreen(
         reminderBlockedMessage = stringResource(R.string.notification_permission_reminder_required),
         recordingBlockedMessage = stringResource(R.string.notification_permission_recording_alert_required)
     )
-    val returnRoute = remember(uiState.selectedCategoryId, uiState.guideAnchorTime, uiState.showFavoritesOnly) {
+    val returnRoute = remember(
+        uiState.selectedCategoryId,
+        uiState.guideAnchorTime,
+        uiState.isFollowingNow,
+        uiState.showFavoritesOnly
+    ) {
         LiveRoutePatterns.epg(
             // All Channels is encoded explicitly (it is not the "no category" sentinel -1), so a
             // recreated guide does not fall back to the startup default category.
             categoryId = uiState.selectedCategoryId,
-            anchorTime = uiState.guideAnchorTime,
+            // A following guide returns without an anchor so it reopens on "now", not on a stale window.
+            anchorTime = uiState.guideAnchorTime.takeUnless { uiState.isFollowingNow },
             favoritesOnly = uiState.showFavoritesOnly
         )
     }
@@ -231,6 +248,24 @@ fun LiveEpgScreen(
         playerCategoryId == VirtualCategoryIds.RECENT ||
         playerCategoryId < 0L
 
+    // The app may reject the request (for example when the archive window closed after the guide
+    // clock last ticked). Keep the preview running in that case and tell the user why.
+    fun playArchive(channel: Channel, program: Program, archiveReturnRoute: String) {
+        val started = onPlayArchive(
+            channel,
+            program,
+            playerCategoryId,
+            playerIsVirtualCategory,
+            uiState.combinedProfileId,
+            archiveReturnRoute
+        )
+        if (started) {
+            viewModel.clearPreview()
+        } else {
+            android.widget.Toast.makeText(context, archiveUnavailableMessage, android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
+
     fun executeLockedGuideAction(action: LockedGuideAction) {
         when (action) {
             is LockedGuideAction.SelectCategory -> viewModel.selectCategory(action.category.id)
@@ -245,17 +280,8 @@ fun LiveEpgScreen(
                     action.returnRoute
                 )
             }
-            is LockedGuideAction.PlayArchive -> {
-                viewModel.clearPreview()
-                onPlayArchive(
-                    action.channel,
-                    action.program,
-                    playerCategoryId,
-                    playerIsVirtualCategory,
-                    uiState.combinedProfileId,
-                    action.returnRoute
-                )
-            }
+            is LockedGuideAction.PlayArchive ->
+                playArchive(action.channel, action.program, action.returnRoute)
         }
     }
 
@@ -304,7 +330,9 @@ fun LiveEpgScreen(
     }
 
     uiState.pendingRecordingConflict?.let { conflict ->
-        androidx.compose.material3.AlertDialog(
+        val replaceFocusRequester = remember { FocusRequester() }
+        LaunchedEffect(Unit) { replaceFocusRequester.requestFocusSafely() }
+        com.streamvault.core.ui.components.dialogs.AppAlertDialog(
             onDismissRequest = { viewModel.dismissRecordingConflict() },
             title = {
                 androidx.compose.material3.Text(
@@ -322,25 +350,21 @@ fun LiveEpgScreen(
                 )
             },
             confirmButton = {
-                androidx.compose.material3.TextButton(
+                // The one primary CTA of this dialog; it holds initial focus.
+                TvPrimaryButton(
                     onClick = {
                         notificationPermissionGate.runRecordingAction {
                             viewModel.forceScheduleRecording()
                         }
-                    }
+                    },
+                    modifier = Modifier.focusRequester(replaceFocusRequester)
                 ) {
-                    androidx.compose.material3.Text(
-                        text = stringResource(R.string.epg_recording_conflict_replace),
-                        color = com.streamvault.core.ui.theme.Primary
-                    )
+                    Text(text = stringResource(R.string.epg_recording_conflict_replace))
                 }
             },
             dismissButton = {
-                androidx.compose.material3.TextButton(onClick = { viewModel.dismissRecordingConflict() }) {
-                    androidx.compose.material3.Text(
-                        text = stringResource(R.string.epg_recording_conflict_cancel),
-                        color = com.streamvault.core.ui.theme.OnSurface
-                    )
+                TvTertiaryButton(onClick = { viewModel.dismissRecordingConflict() }) {
+                    Text(text = stringResource(R.string.epg_recording_conflict_cancel))
                 }
             },
             containerColor = com.streamvault.core.ui.theme.SurfaceElevated,
@@ -416,7 +440,45 @@ fun LiveEpgScreen(
     }
 
     scaffold(currentRoute, stringResource(R.string.nav_epg), stringResource(R.string.guide_shell_subtitle), topNavVisible) {
-        LiveGuideContent(
+        if (currentAppLayout().isPhone) LiveEpgPhoneContent(
+            uiState = uiState,
+            contentMessage = contentMessage,
+            selectedCategoryName = uiState.categories
+                .firstOrNull { it.id == uiState.selectedCategoryId }
+                ?.localizedName()
+                ?: stringResource(R.string.epg_filter_short),
+            onOpenCategoryPicker = { showCategoryPicker = true },
+            onOpenSearch = { showSearchOverlay = true },
+            onOpenOptions = { showGuideOptions = true },
+            // Same lock check and hand-off as "Watch Live" in the programme dialog; there is no preview pane to start.
+            onPlayChannel = { channel ->
+                if (isGuideChannelLocked(channel, categoriesById, uiState.parentalControlLevel)) {
+                    requestLockedGuideAction(LockedGuideAction.PlayChannel(channel, returnRoute))
+                } else {
+                    viewModel.handoffOrClearForFullscreen(channel)
+                    onPlayChannel(
+                        channel,
+                        playerCategoryId,
+                        playerIsVirtualCategory,
+                        uiState.combinedProfileId,
+                        returnRoute
+                    )
+                }
+            },
+            onProgramClick = { channel, program ->
+                if (isGuideChannelLocked(channel, categoriesById, uiState.parentalControlLevel)) {
+                    requestLockedGuideAction(LockedGuideAction.OpenProgram(channel, program))
+                } else {
+                    selectedProgram = channel to program
+                }
+            },
+            onJumpToNow = viewModel::jumpToNow,
+            onJumpToDay = viewModel::jumpToDay,
+            onRefresh = viewModel::refresh,
+            onRequestMoreChannels = viewModel::requestMoreChannels,
+            onRequestChannelWindow = viewModel::requestChannelWindow,
+            onVisibleChannelsChanged = viewModel::ensureProgrammesForChannels
+        ) else LiveGuideContent(
             modifier = Modifier.fillMaxSize(),
             isInitialLoading = uiState.isInitialLoading,
             contentMessage = contentMessage,
@@ -428,7 +490,7 @@ fun LiveEpgScreen(
             density = uiState.selectedDensity,
             selectedCategoryName = uiState.categories
                 .firstOrNull { it.id == uiState.selectedCategoryId }
-                ?.name
+                ?.localizedName()
                 ?: stringResource(R.string.epg_filter_short),
             isRefreshing = uiState.isRefreshing,
             previewPlayerEngine = uiState.previewPlayerEngine,
@@ -478,6 +540,17 @@ fun LiveEpgScreen(
                         returnRoute
                     )
                 } else {
+                    if (selectionFollowsTap) {
+                        val tapped = resolveLiveGuideFocus(
+                            channels = uiState.channels,
+                            programsByChannel = uiState.programsByChannel,
+                            focusedChannel = channel,
+                            focusedProgram = null,
+                            now = System.currentTimeMillis()
+                        )
+                        focusedChannel = tapped.channel
+                        focusedProgram = tapped.program
+                    }
                     viewModel.previewChannel(channel)
                 }
             },
@@ -523,7 +596,9 @@ fun LiveEpgScreen(
                 focusedChannel = channel
                 focusedProgram = program
             },
-            onRequestMoreChannels = viewModel::requestMoreChannels
+            onRequestMoreChannels = viewModel::requestMoreChannels,
+            onRequestChannelWindow = viewModel::requestChannelWindow,
+            onVisibleChannelsChanged = viewModel::ensureProgrammesForChannels
         )
     }
 
@@ -538,8 +613,8 @@ fun LiveEpgScreen(
                 searchPlaceholder = stringResource(R.string.epg_search_placeholder),
                 clearSearch = stringResource(R.string.epg_clear_search),
                 parentalControl = stringResource(R.string.settings_parental_control),
-                matchesCount = { count -> "$count matches" },
-                channelCount = { count -> if (count == 1) "1 channel" else "$count channels" },
+                matchesCount = { count -> context.resources.getQuantityString(R.plurals.epg_picker_matches_count, count, count) },
+                channelCount = { count -> context.resources.getQuantityString(R.plurals.epg_picker_channels_count, count, count) },
                 jumpNow = stringResource(R.string.epg_jump_now)
             ),
             isCategoryLocked = { category -> isGuideCategoryLocked(category, uiState.parentalControlLevel) },
@@ -734,12 +809,13 @@ fun LiveEpgScreen(
             } else {
                 null
             }
-            val canWatchArchive = channel.isArchivePlayable(program, currentLiveGuideNow())
+            val guideNow = currentLiveGuideNow()
+            val canWatchArchive = channel.isArchivePlayable(program, guideNow)
             LiveCompactGuideProgramDialog(
                 channel = channel,
                 program = program,
                 providerLabel = uiState.providerSourceLabel,
-                now = currentLiveGuideNow(),
+                now = guideNow,
                 labels = LiveCompactGuideProgramLabels(
                     noInfo = stringResource(R.string.epg_no_info),
                     watchLive = stringResource(R.string.epg_watch_live),
@@ -774,15 +850,7 @@ fun LiveEpgScreen(
                         if (isGuideChannelLocked(channel, categoriesById, uiState.parentalControlLevel)) {
                             requestLockedGuideAction(LockedGuideAction.PlayArchive(channel, program, returnRoute))
                         } else {
-                            viewModel.clearPreview()
-                            onPlayArchive(
-                                channel,
-                                program,
-                                playerCategoryId,
-                                playerIsVirtualCategory,
-                                uiState.combinedProfileId,
-                                returnRoute
-                            )
+                            playArchive(channel, program, returnRoute)
                         }
                     }
                 } else {
@@ -923,7 +991,7 @@ private fun GuideStatusCard(
                     else -> stringResource(R.string.epg_archive_unavailable_hint)
                 },
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (isArchiveReady) Primary else OnSurfaceDim
+                color = if (isArchiveReady) BrowseColors.TextPrimary else BrowseColors.TextSecondary
             )
             if (isGuideStale) {
                 Text(
@@ -981,7 +1049,7 @@ private fun GuideProviderTroubleshootingCard(
             Text(
                 text = channelReason,
                 style = MaterialTheme.typography.bodySmall,
-                color = if (archiveCapability.canBuildReplayCandidate) Primary else OnSurfaceDim
+                color = if (archiveCapability.canBuildReplayCandidate) BrowseColors.TextPrimary else BrowseColors.TextSecondary
             )
             if (isGuideStale) {
                 Text(

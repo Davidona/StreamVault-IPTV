@@ -10,9 +10,11 @@ import com.streamvault.data.local.dao.MovieDao
 import com.streamvault.data.local.dao.SeriesDao
 import com.streamvault.data.local.dao.StagedStreamCategory
 import com.streamvault.data.local.dao.TmdbIdentityDao
+import com.streamvault.data.local.dao.UserContentBindingFloor
 import com.streamvault.data.local.entity.CategoryEntity
 import com.streamvault.data.local.entity.CategoryImportStageEntity
 import com.streamvault.data.local.entity.ChannelEntity
+import com.streamvault.data.local.entity.ChannelCategoryImportStageEntity
 import com.streamvault.data.local.entity.ChannelImportStageEntity
 import com.streamvault.data.local.entity.MovieEntity
 import com.streamvault.data.local.entity.MovieImportStageEntity
@@ -24,11 +26,14 @@ import com.streamvault.data.parser.M3uSourceIdentity
 import com.streamvault.data.remote.xtream.XtreamStreamKind
 import com.streamvault.data.remote.xtream.XtreamUrlFactory
 import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.ProviderContentPolicy
 import java.net.URI
 import java.security.MessageDigest
 import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.yield
+import kotlin.coroutines.coroutineContext
 import kotlin.random.Random
 
 internal class SyncCatalogStore(
@@ -45,11 +50,29 @@ internal class SyncCatalogStore(
      * Runs after every catalog insert/update/delete below, inside the same provider transaction.
      * The catalog DAOs inherit the binder statements, so any of them can serve.
      */
-    private val userContentBinder: UserContentBinder = UserContentBinder(movieDao)
+    private val userContentBinder: UserContentBinder = UserContentBinder(movieDao),
+    /**
+     * Reads the provider's content policy. When set, a catalog write for a section the policy
+     * switches off is dropped inside the commit transaction, so a worker that started before the
+     * user turned the section off cannot bring rows back after the purge. Null disables the check.
+     */
+    private val sectionPolicy: (suspend (Long) -> ProviderContentPolicy?)? = null,
+    /**
+     * When true, the staged catalog is applied in many short transactions of about [applyBatchRows]
+     * rows instead of one transaction for the whole catalog (see "Batched apply" below). When false
+     * the old single-transaction apply runs unchanged.
+     */
+    private val batchedApply: Boolean = true,
+    private val applyBatchRows: Int = DEFAULT_APPLY_BATCH_ROWS
 ) {
+    init {
+        require(applyBatchRows > 0) { "applyBatchRows must be positive" }
+    }
+
     companion object {
         private const val TAG = "SyncCatalogStore"
         private const val STAGE_BATCH_SIZE = 500
+        const val DEFAULT_APPLY_BATCH_ROWS = 2000
         private const val CATEGORY_SCOPE_QUERY_CHUNK_SIZE = 400
         private const val STAGED_CATEGORY_QUERY_CHUNK_SIZE = 900
         private val TEXT_WHITESPACE = Regex("\\s+")
@@ -92,7 +115,7 @@ internal class SyncCatalogStore(
         providerId: Long,
         categories: List<CategoryEntity>?,
         channels: List<ChannelEntity>,
-        afterCatalogApply: suspend () -> Unit = {}
+        afterCatalogApply: (suspend () -> Unit)? = null
     ): Int {
         val sessionId = newSessionId()
         val stagedChannels = buildChannelStages(providerId, sessionId, channels)
@@ -105,16 +128,13 @@ internal class SyncCatalogStore(
             clearProviderStaging(providerId)
             categories?.let { stageCategories(providerId, sessionId, it) }
             insertStageRows(limitedChannels, catalogSyncDao::insertChannelStages)
-            providerTransaction(providerId) {
-                categories?.let { applyCategories(providerId, sessionId, "LIVE", pruneStale = !overflowed) }
-                if (overflowed) {
-                    upsertChannels(providerId, sessionId)
-                } else {
-                    applyChannels(providerId, sessionId)
-                }
-                catalogSyncDao.rebuildChannelFts()
-                afterCatalogApply()
-            }
+            commitCatalog(
+                providerId,
+                batched = batchedFor(afterCatalogApply),
+                head = { categories?.let { applyCategories(providerId, sessionId, "LIVE", pruneStale = !overflowed) } },
+                items = { applyChannelItems(providerId, sessionId, deleteStale = !overflowed, batched = batchedFor(afterCatalogApply)) },
+                tail = { afterCatalogApply?.invoke() }
+            )
             return limitedChannels.size
         } finally {
             clearSession(providerId, sessionId)
@@ -127,15 +147,12 @@ internal class SyncCatalogStore(
             clearProviderStaging(providerId)
             categories?.let { stageCategories(providerId, sessionId, it) }
             val stagingResult = stageMovieSequence(providerId, sessionId, movies)
-            providerTransaction(providerId) {
-                categories?.let { applyCategories(providerId, sessionId, "MOVIE", pruneStale = !stagingResult.overflowed) }
-                if (stagingResult.overflowed) {
-                    upsertMovies(providerId, sessionId)
-                } else {
-                    applyMovies(providerId, sessionId)
-                }
-                catalogSyncDao.rebuildMovieFts()
-            }
+            commitCatalog(
+                providerId,
+                batched = batchedApply,
+                head = { categories?.let { applyCategories(providerId, sessionId, "MOVIE", pruneStale = !stagingResult.overflowed) } },
+                items = { applyMovieItems(providerId, sessionId, deleteStale = !stagingResult.overflowed, batched = batchedApply) }
+            )
             movieDao.restoreWatchProgress(providerId)
             return stagingResult.acceptedCount
         } finally {
@@ -149,15 +166,12 @@ internal class SyncCatalogStore(
             clearProviderStaging(providerId)
             categories?.let { stageCategories(providerId, sessionId, it) }
             val stagingResult = stageSeriesSequence(providerId, sessionId, series)
-            providerTransaction(providerId) {
-                categories?.let { applyCategories(providerId, sessionId, "SERIES", pruneStale = !stagingResult.overflowed) }
-                if (stagingResult.overflowed) {
-                    upsertSeries(providerId, sessionId)
-                } else {
-                    applySeries(providerId, sessionId)
-                }
-                catalogSyncDao.rebuildSeriesFts()
-            }
+            commitCatalog(
+                providerId,
+                batched = batchedApply,
+                head = { categories?.let { applyCategories(providerId, sessionId, "SERIES", pruneStale = !stagingResult.overflowed) } },
+                items = { applySeriesItems(providerId, sessionId, deleteStale = !stagingResult.overflowed, batched = batchedApply) }
+            )
             return stagingResult.acceptedCount
         } finally {
             clearSession(providerId, sessionId)
@@ -168,16 +182,24 @@ internal class SyncCatalogStore(
         providerId: Long,
         sessionId: Long,
         categories: List<CategoryEntity>?,
-        afterCatalogApply: suspend () -> Unit = {}
+        afterCatalogApply: (suspend () -> Unit)? = null
     ) {
         try {
-            providerTransaction(providerId) {
-                categories?.let { timed(providerId, "category-staging") { stageCategories(providerId, sessionId, it) } }
-                categories?.let { timed(providerId, "category-commit") { applyCategories(providerId, sessionId, "LIVE") } }
-                timed(providerId, "channel-insert-update-delete") { applyChannels(providerId, sessionId) }
+            commitCatalog(
+                providerId,
+                batched = batchedFor(afterCatalogApply),
+                head = {
+                    categories?.let { timed(providerId, "category-staging") { stageCategories(providerId, sessionId, it) } }
+                    categories?.let { timed(providerId, "category-commit") { applyCategories(providerId, sessionId, "LIVE") } }
+                },
+                items = {
+                    timed(providerId, "channel-insert-update-delete") {
+                        applyChannelItems(providerId, sessionId, deleteStale = true, batched = batchedFor(afterCatalogApply))
+                    }
+                },
                 // Room's content-sync triggers update search for these changed rows.
-                afterCatalogApply()
-            }
+                tail = { afterCatalogApply?.invoke() }
+            )
         } finally {
             clearSession(providerId, sessionId)
         }
@@ -190,25 +212,49 @@ internal class SyncCatalogStore(
         categories: List<CategoryEntity>?,
         completeCategoryIds: Set<Long>,
         pruneCategories: Boolean,
-        afterCatalogApply: suspend () -> Unit = {}
+        afterCatalogApply: (suspend () -> Unit)? = null
     ) {
         try {
-            providerTransaction(providerId) {
-                categories?.let { stageCategories(providerId, sessionId, it) }
-                categories?.let {
-                    applyCategories(providerId, sessionId, ContentType.LIVE.name, pruneStale = pruneCategories)
-                }
-                val bindingFloor = userContentBinder.captureLiveFloor(providerId)
-                catalogSyncDao.updateChangedChannelsFromStage(providerId, sessionId)
-                catalogSyncDao.insertMissingChannelsFromStage(providerId, sessionId)
-                completeCategoryIds.chunked(CATEGORY_SCOPE_QUERY_CHUNK_SIZE).forEach { ids ->
-                    if (ids.isNotEmpty()) {
-                        catalogSyncDao.deleteStaleChannelsForStageInCategories(providerId, sessionId, ids)
+            commitCatalog(
+                providerId,
+                batched = batchedFor(afterCatalogApply),
+                head = {
+                    categories?.let { stageCategories(providerId, sessionId, it) }
+                    categories?.let {
+                        applyCategories(providerId, sessionId, ContentType.LIVE.name, pruneStale = pruneCategories)
                     }
-                }
-                userContentBinder.bindLive(providerId, bindingFloor)
-                afterCatalogApply()
-            }
+                },
+                items = {
+                    if (batchedFor(afterCatalogApply)) {
+                        // Each category chunk deletes in its own transaction, after all updates and inserts.
+                        val deleteOps = completeCategoryIds.chunked(CATEGORY_SCOPE_QUERY_CHUNK_SIZE)
+                            .filter { it.isNotEmpty() }
+                            .map { ids ->
+                                suspend {
+                                    catalogSyncDao.deleteStaleChannelsForStageInCategories(providerId, sessionId, ids)
+                                }
+                            }
+                        runBatched(
+                            providerId, ContentType.LIVE,
+                            capture = { userContentBinder.captureLiveFloor(providerId) },
+                            ops = channelBatchOps(providerId, sessionId, includeDeletes = false) + deleteOps
+                        ) { floor ->
+                            inOpenTransaction(providerId, ContentType.LIVE) { userContentBinder.bindLive(providerId, floor) }
+                        }
+                    } else if (sectionOpen(providerId, ContentType.LIVE)) {
+                        val bindingFloor = userContentBinder.captureLiveFloor(providerId)
+                        catalogSyncDao.updateChangedChannelsFromStage(providerId, sessionId)
+                        catalogSyncDao.insertMissingChannelsFromStage(providerId, sessionId)
+                        completeCategoryIds.chunked(CATEGORY_SCOPE_QUERY_CHUNK_SIZE).forEach { ids ->
+                            if (ids.isNotEmpty()) {
+                                catalogSyncDao.deleteStaleChannelsForStageInCategories(providerId, sessionId, ids)
+                            }
+                        }
+                        userContentBinder.bindLive(providerId, bindingFloor)
+                    }
+                },
+                tail = { afterCatalogApply?.invoke() }
+            )
         } finally {
             clearSession(providerId, sessionId)
         }
@@ -218,16 +264,19 @@ internal class SyncCatalogStore(
         providerId: Long,
         sessionId: Long,
         categories: List<CategoryEntity>?,
-        afterCatalogApply: suspend () -> Unit = {}
+        afterCatalogApply: (suspend () -> Unit)? = null
     ) {
         try {
-            providerTransaction(providerId) {
-                categories?.let { stageCategories(providerId, sessionId, it) }
-                categories?.let { applyCategories(providerId, sessionId, "MOVIE") }
-                applyMovies(providerId, sessionId)
-                catalogSyncDao.rebuildMovieFts()
-                afterCatalogApply()
-            }
+            commitCatalog(
+                providerId,
+                batched = batchedFor(afterCatalogApply),
+                head = {
+                    categories?.let { stageCategories(providerId, sessionId, it) }
+                    categories?.let { applyCategories(providerId, sessionId, "MOVIE") }
+                },
+                items = { applyMovieItems(providerId, sessionId, deleteStale = true, batched = batchedFor(afterCatalogApply)) },
+                tail = { afterCatalogApply?.invoke() }
+            )
             movieDao.restoreWatchProgress(providerId)
         } finally {
             clearSession(providerId, sessionId)
@@ -238,16 +287,19 @@ internal class SyncCatalogStore(
         providerId: Long,
         sessionId: Long,
         categories: List<CategoryEntity>?,
-        afterCatalogApply: suspend () -> Unit = {}
+        afterCatalogApply: (suspend () -> Unit)? = null
     ) {
         try {
-            providerTransaction(providerId) {
-                categories?.let { stageCategories(providerId, sessionId, it) }
-                categories?.let { applyCategories(providerId, sessionId, "SERIES") }
-                applySeries(providerId, sessionId)
-                catalogSyncDao.rebuildSeriesFts()
-                afterCatalogApply()
-            }
+            commitCatalog(
+                providerId,
+                batched = batchedFor(afterCatalogApply),
+                head = {
+                    categories?.let { stageCategories(providerId, sessionId, it) }
+                    categories?.let { applyCategories(providerId, sessionId, "SERIES") }
+                },
+                items = { applySeriesItems(providerId, sessionId, deleteStale = true, batched = batchedFor(afterCatalogApply)) },
+                tail = { afterCatalogApply?.invoke() }
+            )
         } finally {
             clearSession(providerId, sessionId)
         }
@@ -264,16 +316,20 @@ internal class SyncCatalogStore(
         providerId: Long,
         sessionId: Long,
         categories: List<CategoryEntity>?,
-        afterCatalogApply: suspend () -> Unit = {}
+        afterCatalogApply: (suspend () -> Unit)? = null
     ) {
         try {
-            providerTransaction(providerId) {
-                categories?.let { stageCategories(providerId, sessionId, it) }
-                categories?.let { applyCategories(providerId, sessionId, "LIVE", pruneStale = false) }
-                upsertChannels(providerId, sessionId)
+            commitCatalog(
+                providerId,
+                batched = batchedFor(afterCatalogApply),
+                head = {
+                    categories?.let { stageCategories(providerId, sessionId, it) }
+                    categories?.let { applyCategories(providerId, sessionId, "LIVE", pruneStale = false) }
+                },
+                items = { applyChannelItems(providerId, sessionId, deleteStale = false, batched = batchedFor(afterCatalogApply)) },
                 // Partial promotion uses the same trigger-maintained search index.
-                afterCatalogApply()
-            }
+                tail = { afterCatalogApply?.invoke() }
+            )
         } finally {
             clearSession(providerId, sessionId)
         }
@@ -285,12 +341,15 @@ internal class SyncCatalogStore(
      */
     suspend fun applyStagedMovieCatalogUpsertOnly(providerId: Long, sessionId: Long, categories: List<CategoryEntity>?) {
         try {
-            providerTransaction(providerId) {
-                categories?.let { stageCategories(providerId, sessionId, it) }
-                categories?.let { applyCategories(providerId, sessionId, "MOVIE", pruneStale = false) }
-                upsertMovies(providerId, sessionId)
-                catalogSyncDao.rebuildMovieFts()
-            }
+            commitCatalog(
+                providerId,
+                batched = batchedApply,
+                head = {
+                    categories?.let { stageCategories(providerId, sessionId, it) }
+                    categories?.let { applyCategories(providerId, sessionId, "MOVIE", pruneStale = false) }
+                },
+                items = { applyMovieItems(providerId, sessionId, deleteStale = false, batched = batchedApply) }
+            )
             movieDao.restoreWatchProgress(providerId)
         } finally {
             clearSession(providerId, sessionId)
@@ -303,12 +362,15 @@ internal class SyncCatalogStore(
      */
     suspend fun applyStagedSeriesCatalogUpsertOnly(providerId: Long, sessionId: Long, categories: List<CategoryEntity>?) {
         try {
-            providerTransaction(providerId) {
-                categories?.let { stageCategories(providerId, sessionId, it) }
-                categories?.let { applyCategories(providerId, sessionId, "SERIES", pruneStale = false) }
-                upsertSeries(providerId, sessionId)
-                catalogSyncDao.rebuildSeriesFts()
-            }
+            commitCatalog(
+                providerId,
+                batched = batchedApply,
+                head = {
+                    categories?.let { stageCategories(providerId, sessionId, it) }
+                    categories?.let { applyCategories(providerId, sessionId, "SERIES", pruneStale = false) }
+                },
+                items = { applySeriesItems(providerId, sessionId, deleteStale = false, batched = batchedApply) }
+            )
         } finally {
             clearSession(providerId, sessionId)
         }
@@ -322,7 +384,7 @@ internal class SyncCatalogStore(
         providerId: Long,
         categories: List<CategoryEntity>?,
         channels: List<ChannelEntity>,
-        afterCatalogApply: suspend () -> Unit = {}
+        afterCatalogApply: (suspend () -> Unit)? = null
     ): Int {
         val sessionId = newSessionId()
         val stagedChannels = buildChannelStages(providerId, sessionId, channels)
@@ -330,12 +392,13 @@ internal class SyncCatalogStore(
             clearProviderStaging(providerId)
             categories?.let { stageCategories(providerId, sessionId, it) }
             insertStageRows(stagedChannels, catalogSyncDao::insertChannelStages)
-            providerTransaction(providerId) {
-                categories?.let { applyCategories(providerId, sessionId, "LIVE", pruneStale = false) }
-                upsertChannels(providerId, sessionId)
-                catalogSyncDao.rebuildChannelFts()
-                afterCatalogApply()
-            }
+            commitCatalog(
+                providerId,
+                batched = batchedFor(afterCatalogApply),
+                head = { categories?.let { applyCategories(providerId, sessionId, "LIVE", pruneStale = false) } },
+                items = { applyChannelItems(providerId, sessionId, deleteStale = false, batched = batchedFor(afterCatalogApply)) },
+                tail = { afterCatalogApply?.invoke() }
+            )
             return stagedChannels.size
         } finally {
             clearSession(providerId, sessionId)
@@ -352,11 +415,12 @@ internal class SyncCatalogStore(
             clearProviderStaging(providerId)
             categories?.let { stageCategories(providerId, sessionId, it) }
             val stagingResult = stageMovieSequence(providerId, sessionId, movies)
-            providerTransaction(providerId) {
-                categories?.let { applyCategories(providerId, sessionId, "MOVIE", pruneStale = false) }
-                upsertMovies(providerId, sessionId)
-                catalogSyncDao.rebuildMovieFts()
-            }
+            commitCatalog(
+                providerId,
+                batched = batchedApply,
+                head = { categories?.let { applyCategories(providerId, sessionId, "MOVIE", pruneStale = false) } },
+                items = { applyMovieItems(providerId, sessionId, deleteStale = false, batched = batchedApply) }
+            )
             movieDao.restoreWatchProgress(providerId)
             return stagingResult.acceptedCount
         } finally {
@@ -374,11 +438,12 @@ internal class SyncCatalogStore(
             clearProviderStaging(providerId)
             categories?.let { stageCategories(providerId, sessionId, it) }
             val stagingResult = stageSeriesSequence(providerId, sessionId, series)
-            providerTransaction(providerId) {
-                categories?.let { applyCategories(providerId, sessionId, "SERIES", pruneStale = false) }
-                upsertSeries(providerId, sessionId)
-                catalogSyncDao.rebuildSeriesFts()
-            }
+            commitCatalog(
+                providerId,
+                batched = batchedApply,
+                head = { categories?.let { applyCategories(providerId, sessionId, "SERIES", pruneStale = false) } },
+                items = { applySeriesItems(providerId, sessionId, deleteStale = false, batched = batchedApply) }
+            )
             return stagingResult.acceptedCount
         } finally {
             clearSession(providerId, sessionId)
@@ -417,6 +482,18 @@ internal class SyncCatalogStore(
 
     /** M3U-only staging uses the stage-table key for bounded-memory duplicate detection. */
     suspend fun stageM3uChannelBatch(providerId: Long, sessionId: Long, channels: List<ChannelEntity>): Int =
+        stageM3uChannelBatch(providerId, sessionId, channels, emptyMap())
+
+    /**
+     * [secondaryCategories] holds, per row (keyed by stream id and primary category id), the further
+     * categories of a multi-group `group-title`; they are staged in the same transaction.
+     */
+    suspend fun stageM3uChannelBatch(
+        providerId: Long,
+        sessionId: Long,
+        channels: List<ChannelEntity>,
+        secondaryCategories: Map<Pair<Long, Long?>, List<Long>>
+    ): Int =
         timed(providerId, "m3u-channel-staging-batch(${channels.size})") {
             providerTransaction(providerId) {
                 val currentCount = catalogSyncDao.countChannelStages(providerId, sessionId)
@@ -428,7 +505,14 @@ internal class SyncCatalogStore(
                     withStreamId = { channel, id -> channel.copy(streamId = id) },
                     toStages = { rows -> buildChannelStages(providerId, sessionId, rows) },
                     insert = catalogSyncDao::insertM3uChannelStagesIgnoringConflicts,
-                    stagedCategories = { ids -> catalogSyncDao.getStagedChannelCategories(providerId, sessionId, ids) }
+                    stagedCategories = { ids -> catalogSyncDao.getStagedChannelCategories(providerId, sessionId, ids) },
+                    onGroupCopy = { copy ->
+                        // The stream is now listed in this category by its own row: drop a secondary
+                        // membership of the original row for it so the channel is not listed twice.
+                        copy.categoryId?.let { categoryId ->
+                            catalogSyncDao.deleteChannelCategoryStage(providerId, sessionId, copy.originStreamId, categoryId)
+                        }
+                    }
                 )
                 requireStageCapacity(
                     currentCount = currentCount,
@@ -436,6 +520,9 @@ internal class SyncCatalogStore(
                     maximum = sizeLimits.maxChannelsPerProvider,
                     label = "channel"
                 )
+                if (secondaryCategories.isNotEmpty()) {
+                    stageChannelSecondaryCategories(providerId, sessionId, channels, secondaryCategories)
+                }
                 insertedCount
             }
         }
@@ -576,23 +663,29 @@ internal class SyncCatalogStore(
         movieCategories: List<CategoryEntity>?,
         includeLive: Boolean,
         includeMovies: Boolean,
-        afterCatalogApply: suspend () -> Unit = {}
+        afterCatalogApply: (suspend () -> Unit)? = null
     ) {
-        providerTransaction(providerId) {
-            if (includeLive) {
+        if (batchedFor(afterCatalogApply)) {
+            finalizeStagedImportBatched(
+                providerId, sessionId, liveCategories, movieCategories, includeLive, includeMovies, afterCatalogApply
+            )
+        } else providerTransaction(providerId) {
+            if (includeLive && sectionOpen(providerId, ContentType.LIVE)) {
                 stageCategories(providerId, sessionId, liveCategories.orEmpty())
                 applyCategories(providerId, sessionId, "LIVE")
                 applyChannels(providerId, sessionId)
-                catalogSyncDao.rebuildChannelFts()
+                // Membership changes do not change a channel's fingerprint, so always rebuild.
+                catalogSyncDao.clearChannelCategoryMemberships(providerId)
+                catalogSyncDao.insertChannelCategoryMembershipsFromStage(providerId, sessionId)
+                catalogSyncDao.protectChannelsInProtectedSecondaryCategories(providerId)
             }
-            if (includeMovies) {
+            if (includeMovies && sectionOpen(providerId, ContentType.MOVIE)) {
                 stageCategories(providerId, sessionId, movieCategories.orEmpty())
                 applyCategories(providerId, sessionId, "MOVIE")
                 applyMovies(providerId, sessionId)
-                catalogSyncDao.rebuildMovieFts()
             }
             if (includeLive || includeMovies) {
-                afterCatalogApply()
+                afterCatalogApply?.invoke()
             }
         }
         if (includeMovies) {
@@ -600,27 +693,39 @@ internal class SyncCatalogStore(
         }
     }
 
-    /** Promotes one complete Jellyfin Movies+Series snapshot in a single Room transaction. */
+    /** Promotes one complete Jellyfin Movies+Series snapshot: one Room transaction, or batched when [batchedApply]. */
     suspend fun applyStagedJellyfinCatalog(
         providerId: Long,
         movieSessionId: Long,
         seriesSessionId: Long,
         movieCategories: List<CategoryEntity>,
         seriesCategories: List<CategoryEntity>,
-        afterCatalogApply: suspend () -> Unit = {}
+        afterCatalogApply: (suspend () -> Unit)? = null
     ) {
         try {
-            providerTransaction(providerId) {
+            if (batchedFor(afterCatalogApply)) {
+                providerTransaction(providerId) {
+                    stageCategories(providerId, movieSessionId, movieCategories)
+                    applyCategories(providerId, movieSessionId, "MOVIE")
+                }
+                applyMovieItems(providerId, movieSessionId, deleteStale = true, batched = true)
+                providerTransaction(providerId) {
+                    stageCategories(providerId, seriesSessionId, seriesCategories)
+                    applyCategories(providerId, seriesSessionId, "SERIES")
+                }
+                applySeriesItems(providerId, seriesSessionId, deleteStale = true, batched = true)
+                providerTransaction(providerId) {
+                    afterCatalogApply?.invoke()
+                }
+            } else providerTransaction(providerId) {
                 stageCategories(providerId, movieSessionId, movieCategories)
                 applyCategories(providerId, movieSessionId, "MOVIE")
                 applyMovies(providerId, movieSessionId)
-                catalogSyncDao.rebuildMovieFts()
 
                 stageCategories(providerId, seriesSessionId, seriesCategories)
                 applyCategories(providerId, seriesSessionId, "SERIES")
                 applySeries(providerId, seriesSessionId)
-                catalogSyncDao.rebuildSeriesFts()
-                afterCatalogApply()
+                afterCatalogApply?.invoke()
             }
             movieDao.restoreWatchProgress(providerId)
         } finally {
@@ -675,6 +780,20 @@ internal class SyncCatalogStore(
         block()
     }
 
+    /**
+     * False when the user switched [type]'s section off. Called inside the commit transaction, so
+     * a switch-off that committed first (and is followed by a purge) is always seen here and the
+     * write is dropped. An edit sync judges by its candidate policy until the edit is committed.
+     */
+    private suspend fun sectionOpen(providerId: Long, type: ContentType): Boolean {
+        val candidate = coroutineContext[CandidatePolicyContext]?.takeIf { it.providerId == providerId }
+        val policy = candidate?.policy ?: sectionPolicy?.invoke(providerId) ?: return true
+        // Only Xtream and Stalker have switches; nothing is ever dropped for other types.
+        val open = !policy.sectionsSwitchable || policy.allows(type)
+        if (!open) Log.i(TAG, "Dropping ${type.name} catalog write for provider $providerId: section is turned off")
+        return open
+    }
+
     private fun requireStageCapacity(currentCount: Int, incomingCount: Int, maximum: Int, label: String) {
         if (incomingCount > maximum - currentCount) {
             throw CatalogAdmissionExceeded("Staged $label limit exceeded")
@@ -719,6 +838,7 @@ internal class SyncCatalogStore(
     suspend fun clearProviderStaging(providerId: Long) {
         providerTransaction(providerId) {
             catalogSyncDao.clearProviderChannelStages(providerId)
+            catalogSyncDao.clearProviderChannelCategoryStages(providerId)
             catalogSyncDao.clearProviderMovieStages(providerId)
             catalogSyncDao.clearProviderSeriesStages(providerId)
             catalogSyncDao.clearProviderCategoryStages(providerId)
@@ -731,6 +851,7 @@ internal class SyncCatalogStore(
         type: String,
         pruneStale: Boolean = true
     ) {
+        if (!sectionOpen(providerId, ContentType.valueOf(type))) return
         val stagedByCategoryId = catalogSyncDao.getCategoryStages(providerId, sessionId, type)
             .associateBy { it.categoryId }
         val changed = categoryDao.getByProviderAndTypeSync(providerId, type)
@@ -760,6 +881,7 @@ internal class SyncCatalogStore(
     }
 
     private suspend fun applyChannels(providerId: Long, sessionId: Long) {
+        if (!sectionOpen(providerId, ContentType.LIVE)) return
         val bindingFloor = userContentBinder.captureLiveFloor(providerId)
         catalogSyncDao.updateChangedChannelsFromStage(providerId, sessionId)
         catalogSyncDao.insertMissingChannelsFromStage(providerId, sessionId)
@@ -773,6 +895,7 @@ internal class SyncCatalogStore(
      * to treat absent staged rows as deletions.
      */
     private suspend fun upsertChannels(providerId: Long, sessionId: Long) {
+        if (!sectionOpen(providerId, ContentType.LIVE)) return
         val bindingFloor = userContentBinder.captureLiveFloor(providerId)
         catalogSyncDao.updateChangedChannelsFromStage(providerId, sessionId)
         catalogSyncDao.insertMissingChannelsFromStage(providerId, sessionId)
@@ -782,6 +905,7 @@ internal class SyncCatalogStore(
     }
 
     private suspend fun applyMovies(providerId: Long, sessionId: Long) {
+        if (!sectionOpen(providerId, ContentType.MOVIE)) return
         val bindingFloor = userContentBinder.captureMoviesFloor(providerId)
         catalogSyncDao.updateChangedMoviesFromStage(providerId, sessionId)
         catalogSyncDao.insertMissingMoviesFromStage(providerId, sessionId)
@@ -795,6 +919,7 @@ internal class SyncCatalogStore(
      * existing rows. Used for partial category/page results and size-limit overflow.
      */
     private suspend fun upsertMovies(providerId: Long, sessionId: Long) {
+        if (!sectionOpen(providerId, ContentType.MOVIE)) return
         val bindingFloor = userContentBinder.captureMoviesFloor(providerId)
         catalogSyncDao.updateChangedMoviesFromStage(providerId, sessionId)
         catalogSyncDao.insertMissingMoviesFromStage(providerId, sessionId)
@@ -804,6 +929,7 @@ internal class SyncCatalogStore(
     }
 
     private suspend fun applySeries(providerId: Long, sessionId: Long) {
+        if (!sectionOpen(providerId, ContentType.SERIES)) return
         val bindingFloor = userContentBinder.captureSeriesFloor(providerId)
         catalogSyncDao.updateChangedSeriesFromStage(providerId, sessionId)
         catalogSyncDao.insertMissingSeriesFromStage(providerId, sessionId)
@@ -817,6 +943,7 @@ internal class SyncCatalogStore(
      * existing rows. Used for partial category/page results and size-limit overflow.
      */
     private suspend fun upsertSeries(providerId: Long, sessionId: Long) {
+        if (!sectionOpen(providerId, ContentType.SERIES)) return
         val bindingFloor = userContentBinder.captureSeriesFloor(providerId)
         catalogSyncDao.updateChangedSeriesFromStage(providerId, sessionId)
         catalogSyncDao.insertMissingSeriesFromStage(providerId, sessionId)
@@ -825,7 +952,236 @@ internal class SyncCatalogStore(
         userContentBinder.bindSeries(providerId, bindingFloor)
     }
 
-    private suspend fun refreshMovieTmdbIdentities(providerId: Long) {
+    // ── Batched apply ─────────────────────────────────────────────────────────────────
+    //
+    // The staged catalog is applied in short transactions of about [applyBatchRows] rows so the
+    // SQLite write lock is never held for the whole catalog (a 150k-movie refresh held it for
+    // minutes and every other write in the app waited). The final result equals the single
+    // transaction apply; see BatchedCatalogApplyTest.
+    //
+    // Order: categories (small, one transaction), capture of the user-content binding floor,
+    // all update batches, all insert batches, all delete-stale batches LAST (nothing disappears
+    // before its replacement is in), then TMDB identities and the user-content bind, then the
+    // caller's tail (afterCatalogApply) in one short transaction.
+    //
+    // Partial state: if the process dies, or a batch throws, between batches, the live catalog is
+    // part applied (some rows updated or inserted, stale rows possibly not yet deleted, favourites
+    // not yet re-bound). The staged rows are cleared in the callers' `finally { clearSession }`, so
+    // the next refresh re-stages the full catalog and finishes the job. Each batch re-checks the
+    // commit fence and the section switch; a section switched off mid-way stops the remaining
+    // batches cleanly.
+
+    /** Runs [head], [items], [tail]: one transaction when not batched, else separate ones. */
+    /** Batching applies only without a hook: a hook (provider edit promotion) must roll back with the catalog. */
+    private fun batchedFor(hook: (suspend () -> Unit)?): Boolean = batchedApply && hook == null
+
+    private suspend fun commitCatalog(
+        providerId: Long,
+        batched: Boolean,
+        head: suspend () -> Unit,
+        items: suspend () -> Unit,
+        tail: (suspend () -> Unit)? = null
+    ) {
+        if (!batched) {
+            providerTransaction(providerId) {
+                head()
+                items()
+                tail?.invoke()
+            }
+            return
+        }
+        providerTransaction(providerId) { head() }
+        items()
+        if (tail != null) providerTransaction(providerId) { tail() }
+    }
+
+    /** Runs [block] in a provider transaction unless the section is off; false when it was off. */
+    private suspend fun inOpenTransaction(providerId: Long, type: ContentType, block: suspend () -> Unit): Boolean {
+        var open = true
+        providerTransaction(providerId) {
+            if (sectionOpen(providerId, type)) block() else open = false
+        }
+        return open
+    }
+
+    // Nullable on purpose: mocked DAOs in unit tests return null for suspend calls.
+    private suspend fun batchKeys(read: suspend () -> List<Long>?): List<Long> = read().orEmpty()
+
+    /**
+     * Splits sorted distinct [keys] into consecutive inclusive ranges of [applyBatchRows] keys that
+     * together cover the whole Long space (the first starts at MIN_VALUE, the last ends at MAX_VALUE).
+     */
+    private fun batchRanges(keys: List<Long>): List<Pair<Long, Long>> {
+        if (keys.isEmpty()) return emptyList()
+        val starts = keys.indices.step(applyBatchRows).toList()
+        return starts.mapIndexed { i, start ->
+            val from = if (i == 0) Long.MIN_VALUE else keys[start]
+            val to = if (i == starts.lastIndex) Long.MAX_VALUE else keys[starts[i + 1]] - 1
+            from to to
+        }
+    }
+
+    /**
+     * Section apply in short transactions. [ops] run in order, each in its own provider transaction
+     * (commit fence and section switch re-checked); [finish] then runs outside any transaction and
+     * opens its own. Returns false when the section was switched off before the end.
+     */
+    private suspend fun runBatched(
+        providerId: Long,
+        type: ContentType,
+        capture: suspend () -> UserContentBindingFloor?,
+        ops: List<suspend () -> Unit>,
+        finish: suspend (UserContentBindingFloor?) -> Unit
+    ): Boolean {
+        var floor: UserContentBindingFloor? = null
+        if (!inOpenTransaction(providerId, type) { floor = capture() }) return false
+        for (op in ops) {
+            if (!inOpenTransaction(providerId, type, op)) return false
+            yield()
+        }
+        finish(floor)
+        return true
+    }
+
+    private suspend fun applyChannelItems(providerId: Long, sessionId: Long, deleteStale: Boolean, batched: Boolean) {
+        when {
+            batched -> runBatched(
+                providerId, ContentType.LIVE,
+                capture = { userContentBinder.captureLiveFloor(providerId) },
+                ops = channelBatchOps(providerId, sessionId, includeDeletes = deleteStale)
+            ) { floor ->
+                inOpenTransaction(providerId, ContentType.LIVE) { userContentBinder.bindLive(providerId, floor) }
+            }
+            deleteStale -> applyChannels(providerId, sessionId)
+            else -> upsertChannels(providerId, sessionId)
+        }
+    }
+
+    private suspend fun channelBatchOps(
+        providerId: Long,
+        sessionId: Long,
+        includeDeletes: Boolean
+    ): List<suspend () -> Unit> {
+        val ranges = batchRanges(batchKeys { catalogSyncDao.getChannelBatchKeys(providerId, sessionId) })
+        return ranges.map { (from, to) ->
+            suspend { catalogSyncDao.updateChangedChannelsFromStageInRange(providerId, sessionId, from, to) }
+        } + ranges.map { (from, to) ->
+            suspend { catalogSyncDao.insertMissingChannelsFromStageInRange(providerId, sessionId, from, to) }
+        } + if (includeDeletes) {
+            ranges.map { (from, to) ->
+                suspend { catalogSyncDao.deleteStaleChannelsForStageInRange(providerId, sessionId, from, to) }
+            }
+        } else {
+            emptyList()
+        }
+    }
+
+    private suspend fun applyMovieItems(providerId: Long, sessionId: Long, deleteStale: Boolean, batched: Boolean) {
+        when {
+            batched -> {
+                val ranges = batchRanges(batchKeys { catalogSyncDao.getMovieBatchKeys(providerId, sessionId) })
+                val ops = ranges.map { (from, to) ->
+                    suspend { catalogSyncDao.updateChangedMoviesFromStageInRange(providerId, sessionId, from, to) }
+                } + ranges.map { (from, to) ->
+                    suspend { catalogSyncDao.insertMissingMoviesFromStageInRange(providerId, sessionId, from, to) }
+                } + if (deleteStale) {
+                    ranges.map { (from, to) ->
+                        suspend { catalogSyncDao.deleteStaleMoviesForStageInRange(providerId, sessionId, from, to) }
+                    }
+                } else {
+                    emptyList()
+                }
+                runBatched(
+                    providerId, ContentType.MOVIE,
+                    capture = { userContentBinder.captureMoviesFloor(providerId) },
+                    ops = ops
+                ) { floor ->
+                    if (sectionOpen(providerId, ContentType.MOVIE)) {
+                        refreshMovieTmdbIdentities(providerId, chunkRows = applyBatchRows)
+                        inOpenTransaction(providerId, ContentType.MOVIE) { userContentBinder.bindMovies(providerId, floor) }
+                    }
+                }
+            }
+            deleteStale -> applyMovies(providerId, sessionId)
+            else -> upsertMovies(providerId, sessionId)
+        }
+    }
+
+    private suspend fun applySeriesItems(providerId: Long, sessionId: Long, deleteStale: Boolean, batched: Boolean) {
+        when {
+            batched -> {
+                // Series are keyed by a text expression, so ranges are over the live row id
+                // (update, delete) and over the stage table's rowid (insert).
+                val liveRanges = batchRanges(batchKeys { catalogSyncDao.getSeriesLiveBatchKeys(providerId) })
+                val stageRanges = batchRanges(batchKeys { catalogSyncDao.getSeriesStageBatchKeys(providerId, sessionId) })
+                val ops = liveRanges.map { (from, to) ->
+                    suspend { catalogSyncDao.updateChangedSeriesFromStageInRange(providerId, sessionId, from, to) }
+                } + stageRanges.map { (from, to) ->
+                    suspend { catalogSyncDao.insertMissingSeriesFromStageInRange(providerId, sessionId, from, to) }
+                } + if (deleteStale) {
+                    liveRanges.map { (from, to) ->
+                        suspend { catalogSyncDao.deleteStaleSeriesForStageInRange(providerId, sessionId, from, to) }
+                    }
+                } else {
+                    emptyList()
+                }
+                runBatched(
+                    providerId, ContentType.SERIES,
+                    capture = { userContentBinder.captureSeriesFloor(providerId) },
+                    ops = ops
+                ) { floor ->
+                    if (sectionOpen(providerId, ContentType.SERIES)) {
+                        refreshSeriesTmdbIdentities(providerId, chunkRows = applyBatchRows)
+                        inOpenTransaction(providerId, ContentType.SERIES) { userContentBinder.bindSeries(providerId, floor) }
+                    }
+                }
+            }
+            deleteStale -> applySeries(providerId, sessionId)
+            else -> upsertSeries(providerId, sessionId)
+        }
+    }
+
+    private suspend fun finalizeStagedImportBatched(
+        providerId: Long,
+        sessionId: Long,
+        liveCategories: List<CategoryEntity>?,
+        movieCategories: List<CategoryEntity>?,
+        includeLive: Boolean,
+        includeMovies: Boolean,
+        afterCatalogApply: (suspend () -> Unit)?
+    ) {
+        if (includeLive) {
+            val open = inOpenTransaction(providerId, ContentType.LIVE) {
+                stageCategories(providerId, sessionId, liveCategories.orEmpty())
+                applyCategories(providerId, sessionId, "LIVE")
+            }
+            if (open) {
+                applyChannelItems(providerId, sessionId, deleteStale = true, batched = true)
+                // Membership changes do not change a channel's fingerprint, so always rebuild.
+                // One transaction so clear + rebuild is never seen half done. Memberships are a
+                // side table (secondary M3U groups only), so this stays short.
+                inOpenTransaction(providerId, ContentType.LIVE) {
+                    catalogSyncDao.clearChannelCategoryMemberships(providerId)
+                    catalogSyncDao.insertChannelCategoryMembershipsFromStage(providerId, sessionId)
+                    catalogSyncDao.protectChannelsInProtectedSecondaryCategories(providerId)
+                }
+            }
+        }
+        if (includeMovies) {
+            val open = inOpenTransaction(providerId, ContentType.MOVIE) {
+                stageCategories(providerId, sessionId, movieCategories.orEmpty())
+                applyCategories(providerId, sessionId, "MOVIE")
+            }
+            if (open) applyMovieItems(providerId, sessionId, deleteStale = true, batched = true)
+        }
+        providerTransaction(providerId) {
+            if (includeLive || includeMovies) {
+                afterCatalogApply?.invoke()
+            }
+        }
+    }
+
+    private suspend fun refreshMovieTmdbIdentities(providerId: Long, chunkRows: Int? = null) {
         val identities = movieDao.getTmdbIdsByProvider(providerId)
             .distinctBy { it.tmdbId }
             .map { mapping ->
@@ -836,13 +1192,11 @@ internal class SyncCatalogStore(
                     firstSeenAt = System.currentTimeMillis()
                 )
             }
-        if (identities.isNotEmpty()) {
-            tmdbIdentityDao.upsertAll(identities)
-        }
-        tmdbIdentityDao.pruneOrphanedMovieIdentities()
+        upsertTmdbIdentities(providerId, identities, chunkRows)
+        providerTransactionIf(providerId, chunkRows) { tmdbIdentityDao.pruneOrphanedMovieIdentities() }
     }
 
-    private suspend fun refreshSeriesTmdbIdentities(providerId: Long) {
+    private suspend fun refreshSeriesTmdbIdentities(providerId: Long, chunkRows: Int? = null) {
         val identities = seriesDao.getTmdbIdsByProvider(providerId)
             .distinctBy { it.tmdbId }
             .map { mapping ->
@@ -853,16 +1207,33 @@ internal class SyncCatalogStore(
                     firstSeenAt = System.currentTimeMillis()
                 )
             }
-        if (identities.isNotEmpty()) {
+        upsertTmdbIdentities(providerId, identities, chunkRows)
+        providerTransactionIf(providerId, chunkRows) { tmdbIdentityDao.pruneOrphanedSeriesIdentities() }
+    }
+
+    /** Upserts [identities]; with [chunkRows] (batched apply) in one short transaction per chunk. */
+    private suspend fun upsertTmdbIdentities(providerId: Long, identities: List<TmdbIdentityEntity>, chunkRows: Int?) {
+        if (identities.isEmpty()) return
+        if (chunkRows == null) {
             tmdbIdentityDao.upsertAll(identities)
+        } else {
+            identities.chunked(chunkRows).forEach { chunk ->
+                providerTransaction(providerId) { tmdbIdentityDao.upsertAll(chunk) }
+                yield()
+            }
         }
-        tmdbIdentityDao.pruneOrphanedSeriesIdentities()
+    }
+
+    /** Wraps [block] in a provider transaction only in the batched path ([chunkRows] set). */
+    private suspend fun providerTransactionIf(providerId: Long, chunkRows: Int?, block: suspend () -> Unit) {
+        if (chunkRows == null) block() else providerTransaction(providerId, block)
     }
 
     private suspend fun clearSession(providerId: Long, sessionId: Long) {
         withContext(NonCancellable) {
             transactionRunner.inTransaction {
                 catalogSyncDao.clearChannelStages(providerId, sessionId)
+                catalogSyncDao.clearChannelCategoryStages(providerId, sessionId)
                 catalogSyncDao.clearMovieStages(providerId, sessionId)
                 catalogSyncDao.clearSeriesStages(providerId, sessionId)
                 catalogSyncDao.clearCategoryStages(providerId, sessionId)
@@ -895,6 +1266,7 @@ internal class SyncCatalogStore(
                     catchUpSource = channel.catchUpSource,
                     catchUpType = channel.catchUpType,
                     catchUpCorrectionSeconds = channel.catchUpCorrectionSeconds,
+                    epgShiftMinutes = channel.epgShiftMinutes,
                     isAdult = channel.isAdult,
                     logicalGroupId = channel.logicalGroupId,
                     errorCount = channel.errorCount,
@@ -1094,6 +1466,40 @@ internal class SyncCatalogStore(
     }
 
     /**
+     * Stages the secondary categories of the rows of one M3U channel batch. A secondary is skipped
+     * when the same stream is already listed in that category by a staged row (its own id or a
+     * group copy), so a channel that the playlist lists in a group both ways is not shown twice.
+     */
+    private suspend fun stageChannelSecondaryCategories(
+        providerId: Long,
+        sessionId: Long,
+        channels: List<ChannelEntity>,
+        secondaryCategories: Map<Pair<Long, Long?>, List<Long>>
+    ) {
+        val rows = ArrayList<ChannelCategoryImportStageEntity>()
+        for (channel in channels.distinctBy { it.streamId to it.categoryId }) {
+            val secondaries = secondaryCategories[channel.streamId to channel.categoryId] ?: continue
+            // Resolve the id this row was staged under: its own, or the group copy id.
+            val copyId = M3uSourceIdentity.groupCopyStreamId(providerId, channel.streamId, channel.categoryId)
+            val candidates = listOf(channel.streamId, copyId) +
+                secondaries.map { M3uSourceIdentity.groupCopyStreamId(providerId, channel.streamId, it) }
+            val staged = catalogSyncDao.getStagedChannelCategories(providerId, sessionId, candidates.distinct())
+                .associate { it.streamId to it.categoryId }
+            val ownStreamId = when {
+                staged[channel.streamId] == channel.categoryId -> channel.streamId
+                staged[copyId] == channel.categoryId -> copyId
+                else -> continue
+            }
+            for (categoryId in secondaries) {
+                val alreadyListed = staged[channel.streamId] == categoryId ||
+                    staged[M3uSourceIdentity.groupCopyStreamId(providerId, channel.streamId, categoryId)] == categoryId
+                if (!alreadyListed) rows += ChannelCategoryImportStageEntity(sessionId, providerId, ownStreamId, categoryId)
+            }
+        }
+        rows.chunked(STAGE_BATCH_SIZE).forEach { catalogSyncDao.insertChannelCategoryStages(it) }
+    }
+
+    /**
      * Stages M3U rows, dropping true duplicates (same stream id and category) while keeping a
      * stream that the playlist lists again in another category. The first occurrence keeps its
      * id; each later category gets [M3uSourceIdentity.groupCopyStreamId], which is stable
@@ -1107,7 +1513,8 @@ internal class SyncCatalogStore(
         withStreamId: (E, Long) -> E,
         toStages: (List<E>) -> List<S>,
         insert: suspend (List<S>) -> List<Long>,
-        stagedCategories: suspend (List<Long>) -> List<StagedStreamCategory>
+        stagedCategories: suspend (List<Long>) -> List<StagedStreamCategory>,
+        onGroupCopy: suspend (GroupCopy) -> Unit = {}
     ): Int {
         val uniqueRows = rows.distinctBy { streamIdOf(it) to categoryIdOf(it) }
         val seenStreamIds = HashSet<Long>()
@@ -1139,8 +1546,16 @@ internal class SyncCatalogStore(
             }
         // A conflict here means this stream was already staged in the same category.
         insertedCount += insertStageRowsIgnoringConflicts(toStages(groupCopies), insert)
+        conflictingRows.forEach { row ->
+            val streamId = streamIdOf(row)
+            if (!stagedCategoryByStreamId.containsKey(streamId) || stagedCategoryByStreamId[streamId] != categoryIdOf(row)) {
+                onGroupCopy(GroupCopy(streamId, categoryIdOf(row)))
+            }
+        }
         return insertedCount
     }
+
+    private data class GroupCopy(val originStreamId: Long, val categoryId: Long?)
 
     private fun movieStageEntity(
         providerId: Long,
@@ -1213,6 +1628,7 @@ internal class SyncCatalogStore(
         if (xtreamLiveToken != null) {
             return fingerprint(
                 channel.streamId.toString(),
+                channel.logicalGroupId.toString(),
                 normalizeText(channel.name),
                 normalizeUrl(channel.logoUrl),
                 normalizeText(channel.groupTitle),
@@ -1229,19 +1645,21 @@ internal class SyncCatalogStore(
             )
         }
         return fingerprint(
+            channel.logicalGroupId.toString(),
             normalizeText(channel.name),
             normalizeUrl(channel.logoUrl),
             normalizeText(channel.groupTitle),
             channel.categoryId?.toString().orEmpty(),
             normalizeText(channel.categoryName),
-            normalizeUrl(channel.streamUrl),
+            rawUrlForFingerprint(channel.streamUrl),
             normalizeText(channel.epgChannelId),
             channel.number.toString(),
             channel.catchUpSupported.toString(),
             channel.catchUpDays.toString(),
-            normalizeUrl(channel.catchUpSource),
+            rawUrlForFingerprint(channel.catchUpSource),
             channel.catchUpType.orEmpty(),
             channel.catchUpCorrectionSeconds.toString(),
+            channel.epgShiftMinutes.toString(),
             channel.isAdult.toString(),
             M3uPlaybackMetadataCodec.fingerprint(channel.playbackMetadataJson)
         )
@@ -1254,7 +1672,7 @@ internal class SyncCatalogStore(
             normalizeUrl(movie.backdropUrl),
             movie.categoryId?.toString().orEmpty(),
             normalizeText(movie.categoryName),
-            normalizeUrl(movie.streamUrl),
+            rawUrlForFingerprint(movie.streamUrl),
             normalizeText(movie.containerExtension),
             normalizeText(movie.plot),
             normalizeText(movie.cast),
@@ -1335,6 +1753,12 @@ internal class SyncCatalogStore(
             .lowercase()
     }
 
+    /**
+     * Change-detection input for playback URLs: the full raw value, so a rotated token, password
+     * or port (which [normalizeUrl] drops) still marks the row as changed and gets rewritten.
+     */
+    private fun rawUrlForFingerprint(value: String?): String = value?.trim().orEmpty()
+
     private fun normalizeUrl(value: String?): String {
         val url = value?.trim().orEmpty()
         if (url.isEmpty()) {
@@ -1342,7 +1766,8 @@ internal class SyncCatalogStore(
         }
         val parsed = runCatching { URI(url) }.getOrNull()
         val scheme = parsed?.scheme?.lowercase().orEmpty()
-        val host = parsed?.host?.lowercase().orEmpty()
+        val host = parsed?.host?.lowercase().orEmpty() +
+            (parsed?.port?.takeIf { it > 0 }?.let { ":$it" }.orEmpty())
         val path = parsed?.path.orEmpty().trimEnd('/')
         val query = parsed?.query
             ?.split('&')

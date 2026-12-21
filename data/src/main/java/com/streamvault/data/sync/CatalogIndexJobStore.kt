@@ -74,6 +74,8 @@ internal class CatalogIndexJobStore(
         // Rejected credentials require a configuration change or explicit forced retry,
         // rather than another launch/periodic attempt because lastSuccessAt is zero.
         if (job.state == "FAILED_PERMANENT") return false
+        // The section is switched off; only a re-enable (which queues the job again) revives it.
+        if (job.state == XTREAM_INDEX_STATE_DISABLED) return false
         if (job.state in setOf("QUEUED", "RUNNING", "PARTIAL", "STALE", "FAILED_RETRYABLE")) return true
         return ContentCachePolicy.shouldRefresh(job.lastSuccessAt, ContentCachePolicy.CATALOG_TTL_MILLIS)
     }

@@ -66,4 +66,22 @@ class StremioCatalogParentalAccessTest {
         assertThat(locked.protectedCategoryIds).contains(category.id)
         assertThat(unlocked.locked).isFalse()
     }
+
+    @Test
+    fun `item access combines own name and every genre`() {
+        val adult = Category(id = 5, name = "Adult", type = ContentType.MOVIE, isAdult = true)
+        val state = StremioCatalogParentalState(
+            isReady = true, providerId = 1L, categories = listOf(adult), parentalControlLevel = 1
+        )
+
+        val clean = state.accessForItem(StremioMediaType.MOVIE, "tt1", "Film", listOf("Drama"))
+        val flagged = state.accessForItem(StremioMediaType.MOVIE, "tt2", "Film", listOf("Drama", "Adult"))
+        val unlocked = state.copy(unlockedCategoryIds = setOf(5L))
+            .accessForItem(StremioMediaType.MOVIE, "tt2", "Film", listOf("Adult"))
+
+        assertThat(clean.locked).isFalse()
+        assertThat(flagged.locked).isTrue()
+        assertThat(flagged.protectedCategoryIds).containsExactly(5L)
+        assertThat(unlocked.locked).isFalse()
+    }
 }

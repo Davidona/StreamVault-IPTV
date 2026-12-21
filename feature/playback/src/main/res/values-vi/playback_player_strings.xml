@@ -22,6 +22,7 @@
     <string name="player_action_format">Định dạng</string>
     <string name="player_action_group">Nhóm</string>
     <string name="player_action_guide">Hướng dẫn</string>
+    <string name="player_action_add_to_playlist">Thêm vào danh sách phát</string>
     <string name="player_action_mute">Tắt tiếng</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Phát lại</string>
@@ -116,6 +117,7 @@
     <string name="player_jump_to_live">Chuyển Đến Trực Tiếp</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Kênh trước</string>
+    <string name="player_no_last_channel">Chưa có kênh trước</string>
     <string name="player_last_group_hint">Quay lại nhóm trực tiếp cuối cùng bạn đã xem.</string>
     <string name="player_last_group_label">Gần nhất: %1$s</string>
     <string name="player_live_buffer_depth">Bộ đệm %1$s</string>
@@ -260,19 +262,7 @@
     <string name="player_diagnostics_frame_rate">Tốc độ khung hình</string>
     <string name="player_diagnostics_stream_bitrate">Tốc độ bit luồng</string>
     <string name="player_diagnostics_bandwidth_estimate">Băng thông mạng</string>
-    <string name="player_quality_save_as_limit">Lưu độ phân giải hiện tại làm giới hạn thích ứng</string>
-    <string name="player_quality_remove_saved_limit">Xóa giới hạn độ phân giải đã lưu</string>
-    <string name="player_quality_use_session_limit">Giới hạn lần phát này ở độ phân giải hiện tại</string>
-    <string name="player_quality_clear_session_limit">Xóa giới hạn chất lượng tạm thời</string>
 
-    <string name="player_quality_gate_title">Đã tạm dừng phát do giới hạn chất lượng</string>
-    <string name="player_quality_gate_message">Không có chất lượng video khả dụng nào phù hợp với giới hạn của bạn. Hãy xem chất lượng được đề xuất và chi tiết trước khi tiếp tục.</string>
-    <string name="player_quality_gate_offer">Chất lượng video được đề xuất: %1$s</string>
-    <string name="player_quality_gate_height_exceeded">Chiều cao %1$d p vượt quá giới hạn %2$d p của bạn.</string>
-    <string name="player_quality_gate_height_unknown">Không xác định được chiều cao video; giới hạn của bạn là %1$d p.</string>
-    <string name="player_quality_gate_bitrate_exceeded">Tốc độ bit %1$s Mbps vượt quá giới hạn %2$s Mbps của bạn.</string>
-    <string name="player_quality_gate_bitrate_unknown">Không xác định được tốc độ bit video; giới hạn của bạn là %1$s Mbps.</string>
-    <string name="player_quality_gate_continue_once">Tiếp tục một lần</string>
 
     <string name="player_diagnostics_quality_limits">Giới hạn chất lượng</string>
     <string name="player_diagnostics_quality_reasons">Yếu tố giới hạn</string>
@@ -285,11 +275,6 @@
     <string name="player_diagnostics_quality_capability_single">Chất lượng đơn hoặc cố định</string>
     <string name="player_diagnostics_quality_capability_unknown">Không xác định</string>
     <string name="player_diagnostics_quality_capability_timeshift">Nguồn phát dịch thời gian</string>
-    <string name="player_quality_save_bitrate_as_limit">Lưu tốc độ bit video hiện tại làm mức tối đa</string>
-    <string name="player_quality_inherit_height_limit">Dùng giới hạn chiều cao được kế thừa</string>
-    <string name="player_quality_inherit_bitrate_limit">Dùng giới hạn tốc độ bit được kế thừa</string>
-    <string name="player_quality_no_additional_height_limit">Không thêm giới hạn chiều cao cho nội dung này</string>
-    <string name="player_quality_no_additional_bitrate_limit">Không thêm giới hạn tốc độ bit cho nội dung này</string>
     <string name="player_quality_mode_auto">Tự động (thích ứng)</string>
     <string name="player_quality_mode_fixed">Bản cố định</string>
     <string name="player_diagnostics_quality_cast_unavailable">Bộ nhận Cast chọn chất lượng; các giới hạn này không được áp dụng.</string>
@@ -411,6 +396,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">Không khả dụng</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps (luồng %2$s)</string>
     <string name="player_diagnostics_ttff">Thời gian đến khung hình đầu tiên</string>
+    <string name="player_diagnostics_buffered">Đã đệm</string>
+    <string name="player_diagnostics_behind_live">Chậm so với trực tiếp</string>
+    <string name="player_diagnostics_seconds_value">%1$s giây</string>
     <string name="player_diag_archive_xtream">Hỗ trợ xem lại Xtream (%1$s)</string>
     <string name="player_diag_archive_portal">Hỗ trợ lưu trữ của cổng (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d ngày</string>
@@ -428,4 +416,30 @@
     <string name="player_season_label">Phần %1$d</string>
     <string name="player_episode_label">Tập %1$d</string>
     <string name="player_vod_ends_at">Kết thúc lúc %1$s</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s đã được lên lịch, nhưng Android có thể bắt đầu trễ vài phút. Hãy cho phép báo thức và lời nhắc để đúng giờ chính xác.</string>
+    <string name="player_allow_exact_alarms_action">Cho phép đúng giờ chính xác</string>
+    <string name="player_single_stream_invalid_headers">Tiêu đề yêu cầu của luồng này không hợp lệ.</string>
+    <string name="player_quality_value_height">%1$d p</string>
+    <string name="player_quality_value_bitrate">%1$s Mbps</string>
+    <string name="player_quality_notice_height">Đang phát ở %1$d p, vượt giới hạn %2$d p của bạn. Giới hạn được đặt cho: %3$s.</string>
+    <string name="player_quality_notice_bitrate">Đang phát ở %1$s Mbps, vượt giới hạn %2$s Mbps của bạn. Giới hạn được đặt cho: %3$s.</string>
+    <string name="player_quality_source_playback">lần phát này</string>
+    <string name="player_quality_source_channel">kênh này</string>
+    <string name="player_quality_source_title">tiêu đề này</string>
+    <string name="player_quality_source_provider">nhà cung cấp này</string>
+    <string name="player_quality_source_settings">mọi lần phát, trong Cài đặt</string>
+    <string name="player_quality_notice_hint">Để thay đổi, hãy mở Chất lượng video.</string>
+    <string name="player_quality_remove_limit_action">Xóa giới hạn này</string>
+    <string name="player_quality_play_version_action">Phát phiên bản %1$d p</string>
+    <string name="player_quality_limit_channel">Giới hạn kênh này ở %1$s</string>
+    <string name="player_quality_limit_title">Giới hạn tiêu đề này ở %1$s</string>
+    <string name="player_quality_limit_provider">Giới hạn nhà cung cấp này ở %1$s</string>
+    <string name="player_quality_limit_playback">Giới hạn lần phát này ở %1$s</string>
+    <string name="player_quality_remove_channel">Xóa giới hạn của kênh này (%1$s)</string>
+    <string name="player_quality_remove_title">Xóa giới hạn của tiêu đề này (%1$s)</string>
+    <string name="player_quality_remove_provider">Xóa giới hạn của nhà cung cấp này (%1$s)</string>
+    <string name="player_quality_remove_playback">Xóa giới hạn của lần phát này (%1$s)</string>
+    <string name="player_quality_no_limit_channel">Không giới hạn cho kênh này</string>
+    <string name="player_quality_no_limit_title">Không giới hạn cho tiêu đề này</string>
+    <string name="player_quality_no_limit_value">không giới hạn</string>
 </resources>

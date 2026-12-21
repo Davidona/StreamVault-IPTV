@@ -20,4 +20,13 @@
     <string name="program_date_time_range">%1$s | %2$s – %3$s</string>
     <string name="player_archive_badge">Archivo</string>
     <string name="cast_scoped_headers_unsupported">Los encabezados de solicitudes del complemento no se pueden enviar a un receptor Cast.</string>
+    <string name="cast_audio_codec_warning">Transmitiendo al dispositivo conectado. Puede que la TV lo reproduzca sin sonido: la mayoría de los dispositivos Chromecast no reproducen este formato de audio (%1$s).</string>
+    <string name="cast_started_audio_converted">Transmitiendo al dispositivo conectado. Tu teléfono convierte el audio para que la TV pueda reproducirlo.</string>
+    <string name="cast_audio_conversion_failed">Transmitiendo al dispositivo conectado, pero tu teléfono no pudo convertir el audio. Puede que la TV lo reproduzca sin sonido.</string>
+    <string name="cast_audio_conversion_stopped">Tu teléfono dejó de convertir el audio para la TV. Vuelve a transmitir para recuperar el sonido.</string>
+    <string name="cast_bridge_notification_channel">Conversión de audio de la transmisión</string>
+    <string name="cast_bridge_notification_title">Transmitiendo a %1$s</string>
+    <string name="cast_bridge_notification_title_generic">Transmitiendo a tu TV</string>
+    <string name="cast_bridge_notification_text">Convirtiendo el audio para que la TV pueda reproducirlo</string>
+    <string name="cast_bridge_notification_stop">Detener transmisión</string>
 </resources>

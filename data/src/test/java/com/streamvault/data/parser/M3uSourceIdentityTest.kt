@@ -193,6 +193,101 @@ class M3uSourceIdentityTest {
             .isEqualTo(M3uSourceIdentity.stableLongId(7L, entry(null, "Other", item.url)))
     }
 
+    @Test
+    fun `collision resolver keeps distinct urls that shape stripping would merge`() {
+        val a = entry(null, "Ace A", "http://127.0.0.1:6878/ace/getstream?id=0123456789abcdef0123456789abcdef01234567")
+        val b = entry(null, "Ace B", "http://127.0.0.1:6878/ace/getstream?id=89abcdef0123456789abcdef0123456789abcdef")
+        assertThat(M3uSourceIdentity.stableLongId(7L, a)).isEqualTo(M3uSourceIdentity.stableLongId(7L, b))
+
+        val resolver = M3uSourceIdentity.CollisionResolver(7L)
+        val first = resolver.claim(a, asMovie = false)
+        val second = resolver.claim(b, asMovie = false)
+
+        // First occurrence keeps the existing (v2) identity; only the colliding one changes.
+        assertThat(first.sourceStableId).isEqualTo(M3uSourceIdentity.stableLongId(7L, a))
+        assertThat(first.sourceKey).isEqualTo(M3uSourceIdentity.fromEntry(7L, a))
+        assertThat(second.sourceStableId).isNotEqualTo(first.sourceStableId)
+        assertThat(second.sourceKey).isNotEqualTo(first.sourceKey)
+
+        // The movie id space is checked independently when the entries are imported as movies.
+        val movieResolver = M3uSourceIdentity.CollisionResolver(7L)
+        val firstMovie = movieResolver.claim(a, asMovie = true)
+        val secondMovie = movieResolver.claim(b, asMovie = true)
+        assertThat(firstMovie.movieStableId).isEqualTo(M3uSourceIdentity.movieStableLongId(7L, a))
+        assertThat(secondMovie.movieStableId).isNotEqualTo(firstMovie.movieStableId)
+    }
+
+    @Test
+    fun `collision resolver does not change non-colliding or truly duplicate entries`() {
+        val rotatedA = entry("n1", "News", "https://cdn.example.com/n1.m3u8?token=aaa&exp=1")
+        val rotatedB = entry("n1", "News", "https://cdn.example.com/n1.m3u8?token=bbb&exp=2")
+        val other = entry(null, "Other", "https://cdn.example.com/other.m3u8?sid=0123456789abcdef0123456789abcdef")
+
+        val resolver = M3uSourceIdentity.CollisionResolver(7L)
+        val ids = listOf(rotatedA, rotatedB, other).map { resolver.claim(it, asMovie = false) }
+
+        assertThat(ids[0].sourceStableId).isEqualTo(M3uSourceIdentity.stableLongId(7L, rotatedA))
+        assertThat(ids[1].sourceStableId).isEqualTo(ids[0].sourceStableId)
+        assertThat(ids[2].sourceKey).isEqualTo(M3uSourceIdentity.fromEntry(7L, other))
+        assertThat(ids[2].movieStableId).isEqualTo(M3uSourceIdentity.movieStableLongId(7L, other))
+    }
+
+    @Test
+    fun `collision resolver keeps file md5 and uuid channel urls apart`() {
+        val resolver = M3uSourceIdentity.CollisionResolver(7L)
+        val urls = listOf(
+            "https://h.example.com/play?file=0123456789abcdef0123456789abcdef",
+            "https://h.example.com/play?file=fedcba9876543210fedcba9876543210",
+            "https://h.example.com/play?channelId=123e4567-e89b-12d3-a456-426614174000",
+            "https://h.example.com/play?channelId=223e4567-e89b-12d3-a456-426614174000"
+        )
+        val ids = urls.map { resolver.claim(entry(null, "x", it), asMovie = false).sourceStableId }
+        assertThat(ids.toSet()).hasSize(4)
+    }
+
+    @Test
+    fun `live channels keep their ids when only the url-only movie form of their id clashes`() {
+        // Distinct tvg-ids, URLs that differ only in a uuid value: the live ids differ already,
+        // the movie-form ids (URL only) are equal. Neither live channel may be re-keyed.
+        val a = entry("a", "A", "https://h.example.com/play?id=123e4567-e89b-12d3-a456-426614174000")
+        val b = entry("b", "B", "https://h.example.com/play?id=223e4567-e89b-12d3-a456-426614174000")
+        assertThat(M3uSourceIdentity.movieStableLongId(7L, a)).isEqualTo(M3uSourceIdentity.movieStableLongId(7L, b))
+        assertThat(M3uSourceIdentity.stableLongId(7L, a)).isNotEqualTo(M3uSourceIdentity.stableLongId(7L, b))
+
+        val resolver = M3uSourceIdentity.CollisionResolver(7L)
+        val first = resolver.claim(a, asMovie = false)
+        val second = resolver.claim(b, asMovie = false)
+
+        assertThat(first.sourceStableId).isEqualTo(M3uSourceIdentity.stableLongId(7L, a))
+        assertThat(first.sourceKey).isEqualTo(M3uSourceIdentity.fromEntry(7L, a))
+        assertThat(second.sourceStableId).isEqualTo(M3uSourceIdentity.stableLongId(7L, b))
+        assertThat(second.sourceKey).isEqualTo(M3uSourceIdentity.fromEntry(7L, b))
+    }
+
+    @Test
+    fun `a movie clash switches only the movie id space`() {
+        val a = entry("a", "A", "https://h.example.com/play?id=123e4567-e89b-12d3-a456-426614174000")
+        val b = entry("b", "B", "https://h.example.com/play?id=223e4567-e89b-12d3-a456-426614174000")
+        val resolver = M3uSourceIdentity.CollisionResolver(7L)
+        resolver.claim(a, asMovie = true)
+
+        val second = resolver.peek(b)
+
+        assertThat(second.movieStableId).isNotEqualTo(M3uSourceIdentity.movieStableLongId(7L, b))
+        assertThat(second.sourceStableId).isEqualTo(M3uSourceIdentity.stableLongId(7L, b))
+    }
+
+    @Test
+    fun `an unclaimed or live-claimed entry does not make a later movie switch ids`() {
+        val a = entry(null, "A", "https://h.example.com/play?id=123e4567-e89b-12d3-a456-426614174000")
+        val b = entry(null, "B", "https://h.example.com/play?id=223e4567-e89b-12d3-a456-426614174000")
+        val resolver = M3uSourceIdentity.CollisionResolver(7L)
+        resolver.claim(a, asMovie = false)
+
+        // Same id value, but A lives in the channel table: B as a movie keeps the default id.
+        assertThat(resolver.peek(b).movieStableId).isEqualTo(M3uSourceIdentity.movieStableLongId(7L, b))
+    }
+
     private fun entry(tvgId: String?, name: String, url: String) = M3uParser.M3uEntry(
         name = name,
         groupTitle = "General",

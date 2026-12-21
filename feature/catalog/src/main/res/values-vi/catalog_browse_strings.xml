@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Filter chips -->
+  <string name="library_chip_all">Tất cả</string>
+  <string name="library_chip_favorites">Yêu thích</string>
+  <string name="library_chip_resume">Tiếp tục</string>
+  <string name="library_chip_unwatched">Chưa xem</string>
+  <string name="library_chip_recent">Gần đây</string>
+  <string name="library_chip_updated">Đã cập nhật</string>
+  <string name="library_chip_top_rated">Đánh giá cao nhất</string>
+
+  <!-- Sort chips -->
+  <string name="library_chip_sort_library_order">Thứ tự thư viện</string>
+  <string name="library_chip_sort_title">A-Z</string>
+  <string name="library_chip_sort_newest">Mới nhất</string>
+  <string name="library_chip_sort_recently_updated">Cập nhật gần đây</string>
+  <string name="library_chip_sort_updated_short">Đã cập nhật</string>
+  <string name="library_chip_sort_rating">Đánh giá</string>
+  <string name="library_chip_sort_recent_activity">Hoạt động gần đây</string>
+
+  <!-- Counts under landing tiles and saved sections -->
+  <plurals name="library_count_saved_items">
+    <item quantity="other">%d mục đã lưu</item>
+  </plurals>
+
+  <!-- Movies, series and group management messages -->
+  <string name="series_detail_error_load_failed">Không tải được chi tiết phim bộ</string>
+
+  <!-- Saved library messages and labels -->
+</resources>

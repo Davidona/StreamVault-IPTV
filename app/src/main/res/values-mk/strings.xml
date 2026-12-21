@@ -9,7 +9,6 @@
     <string name="nav_series">Серии</string>
     <string name="nav_epg">Водич</string>
     <string name="nav_settings">Поставки</string>
-    <string name="nav_close_app">Затвори ја апликацијата</string>
 
 
     <string name="welcome_enter_app">Влези во апликацијата</string>
@@ -21,10 +20,6 @@
     <string name="welcome_manage_hint">Замени провајдери, освежи метаподатоци или додај нов извор.</string>
 
 
-    <string name="hidden_categories_dialog_title">Скриени категории</string>
-    <string name="hidden_categories_dialog_subtitle">Избери ги оние што сакаш да ги вратиш.</string>
-    <string name="hidden_categories_dialog_unhide_all">Прикажи ги сите</string>
-    <string name="hidden_categories_dialog_close">Затвори</string>
     <string name="home_recent_channels">Неодамнешни</string>
     <string name="home_last_channel">Последен канал</string>
     <string name="home_last_channel_label">Последен: %1$s</string>
@@ -41,10 +36,6 @@
     <string name="live_empty_hint_recent">Пушти репродукција на неколку канали и тие ќе се појават овде.</string>
     <string name="home_saved_subtitle">Омилени и прилагодени групи во живо</string>
     <string name="home_saved_empty_hint">Додај канал во омилени или во прилагодена група во живо за да се закачи овде.</string>
-    <string name="home_delete_group_title">Да се избрише групата?</string>
-    <string name="home_delete_group_body">Сигурно ли сакаш да ја избришеш групата \'%1$s\'? Ова ќе ги отстрани сите канали од оваа група.</string>
-    <string name="home_delete_group_confirm">Избриши</string>
-    <string name="home_delete_group_cancel">Откажи</string>
 
 
     <string name="dashboard_customize_home">Прилагоди почетна</string>
@@ -53,66 +44,21 @@
 
 
 
-    <string name="category_options_set_default">Постави како стандардна група</string>
-    <string name="category_options_rename">Преименувај група</string>
-    <string name="category_options_unlock">Отклучи група</string>
-    <string name="category_options_lock">Заклучи група</string>
-    <string name="category_options_delete">Избриши група</string>
-    <string name="category_options_cancel">Откажи</string>
-    <string name="category_options_reorder">Прераспореди ставки</string>
-    <string name="category_options_hide">Скриј категорија</string>
-    <string name="category_options_hide_from_live_tv">Скриј од ТВ во живо</string>
-    <string name="category_options_clear_recent">Исчисти ги сите неодамнешни</string>
-    <string name="category_options_pin">Закачи категорија</string>
-    <string name="category_options_unpin">Откачи категорија</string>
-    <string name="m3u_organize_items">Организирај M3U ставки</string>
-    <string name="m3u_move_to_movies">Премести во Филмови</string>
-    <string name="m3u_move_to_series">Премести во Серии</string>
-    <string name="m3u_move_back_to_live">Врати во ТВ во живо</string>
-    <string name="m3u_series_name">Име на серија</string>
-    <string name="m3u_episode_number">Број на епизода</string>
-    <string name="m3u_season_number">Број на сезона</string>
-    <string name="m3u_classify">Класифицирај</string>
     <string name="m3u_classification_saved">M3U класификацијата е зачувана</string>
-    <string name="m3u_category_rule_subtitle">Избери стандардно за оваа M3U група. Поединечните канали сè уште можат да се сменат.</string>
-    <string name="m3u_keep_live">Задржи како ТВ во живо</string>
-    <string name="m3u_series_review_title">Организирај серии во %1$s</string>
-    <string name="m3u_series_review_subtitle">Прегледај ги автоматските предлози или додели секој запис на серија, сезона и епизода.</string>
-    <string name="m3u_episode_unresolved">Бројот на епизодата е неодреден — ќе остане означен за исправка.</string>
 
-    <string name="add_group_manage_title">Управување: %1$s</string>
-    <string name="add_group_close_cd">Затвори</string>
-    <string name="add_group_name_hint">Име на група</string>
-    <string name="add_group_cancel">Откажи</string>
-    <string name="add_group_create">Создај</string>
-    <string name="add_group_rename">Преименувај</string>
-    <string name="add_group_remove_favorites">Отстрани од Омилени</string>
-    <string name="add_group_add_favorites">Додај во Омилени</string>
-    <string name="channel_options_remove_from_recent">Отстрани од Неодамнешни</string>
     <string name="add_group_reorder_title">Прераспореди</string>
     <string name="add_group_move_up">Помести нагоре</string>
     <string name="add_group_move_down">Помести надолу</string>
-    <string name="add_group_custom_groups_title">Прилагодени групи</string>
-    <string name="add_group_remove_btn">Отстрани</string>
-    <string name="add_group_add_btn">Додај</string>
-    <string name="add_group_create_new_btn">Создај нова група</string>
 
     <!-- M4 hide individual channels -->
-    <string name="channel_action_hide">Скриј го овој канал</string>
-    <string name="hidden_channels_dialog_title">Скриени канали</string>
-    <string name="hidden_channels_dialog_subtitle">Избери ги оние што сакаш да ги вратиш.</string>
-    <string name="hidden_channels_dialog_unhide_all">Прикажи ги сите</string>
-    <string name="hidden_channels_dialog_close">Затвори</string>
 
     <string name="card_live_badge">LIVE</string>
     <string name="card_locked">Заклучено</string>
 
 
-    <string name="playlist_no_provider">Нема провајдер</string>
     <string name="live_source_label">ИЗВОР</string>
     <string name="live_source_filter_label">Филтер за плејлиста</string>
     <string name="live_source_filter_all">Сите извори</string>
-    <string name="live_source_unavailable_short">Недостапно</string>
     <string name="live_source_empty_short">Празно</string>
 
 
@@ -147,7 +93,6 @@
 
     <string name="library_saved_title">Зачувани</string>
     <string name="library_saved_subtitle">Омилени и прилагодени групи</string>
-    <string name="library_saved_manage_hint">Задржи зачувана група за опции</string>
     <string name="library_lens_title">Преглед на библиотеката</string>
     <string name="library_filter_results">Прикажани %1$d од %2$d ставки</string>
     <string name="library_loaded_results">Вчитани %1$d од %2$d ставки</string>
@@ -272,8 +217,6 @@
     <string name="player_live_timeshift_failed">Локалното враќање на ТВ во живо е недостапно за овој пренос.</string>
 
 
-    <string name="multiview_add_to_split">Додај во поделен екран</string>
-    <string name="multiview_queued">Во поделен екран</string>
 
 
     <string name="settings_privacy_subtitle">Управувај со историјата на гледање и режимот без траги.</string>
@@ -286,7 +229,6 @@
 
 
     <string name="label_provider">ПРОВАЈДЕР</string>
-    <string name="label_selected">Избрано</string>
     <string name="label_no_schedule">Нема информации за распоредот</string>
     <string name="label_slots_count">%1$d/4 слотови</string>
     <string name="label_rating">★ %1$s/10</string>
@@ -395,4 +337,17 @@
     <string name="tv_input_setup_choose_source_title">Изберете извор</string>
     <string name="tv_input_setup_source_current">Тековен</string>
     <string name="tv_input_setup_done">Готово</string>
+    <string name="external_link_other_provider_named">Оваа ставка е од %1$s. Префрлете се на тој провајдер за да продолжите.</string>
+    <string name="external_link_other_provider">Оваа ставка припаѓа на друг провајдер. Префрлете се на тој провајдер за да продолжите.</string>
+    <string name="exit_press_back_again">Притиснете назад повторно за да излезете</string>
+    <string name="nav_close_app">Затвори ја апликацијата</string>
+    <string name="nav_live_tv_short">ТВ во живо</string>
+    <string name="nav_home_short">Дома</string>
+    <string name="nav_movies_short">Филмови</string>
+    <string name="refresh_status_channels">Се освежуваат каналите</string>
+    <string name="refresh_status_movies">Се освежуваат филмовите</string>
+    <string name="refresh_status_series">Се освежуваат серијалите</string>
+    <string name="background_playback_channel_name">Репродукција во заднина</string>
+    <string name="background_playback_notification_text">Се репродуцира во заднина</string>
+    <string name="background_playback_notification_stop">Стоп</string>
 </resources>

@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">Pemutaran tidak dapat dimulai. Coba siaran lain.</string>
     <string name="player_track_closed_captions">Teks tertutup</string>
     <string name="player_track_closed_captions_numbered">Teks tertutup %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (eksternal)</string>
     <string name="player_error_timeout">Waktu koneksi habis.</string>
     <string name="player_error_server_not_found">Server tidak ditemukan. Periksa koneksi jaringan Anda.</string>
     <string name="player_error_connect_failed">Tidak dapat terhubung ke server.</string>
@@ -29,6 +30,8 @@
     <string name="player_error_drm_provisioning_failed">Penyediaan DRM gagal.</string>
     <string name="player_error_drm_generic">Kesalahan DRM. Konten ini mungkin memerlukan lisensi.</string>
     <string name="player_error_no_audio_decoder">Tidak ada dekoder audio yang kompatibel untuk siaran ini (%1$s). Codec audio tidak didukung di perangkat ini.</string>
+    <string name="player_error_drm_keys_missing">Kunci DRM tidak ada. Aliran ini dienkripsi dan tidak dapat didekripsi di perangkat ini.</string>
+    <string name="player_error_no_video_decoder">Tidak ada dekoder video yang kompatibel untuk aliran ini (%1$s). Codec video tidak didukung di perangkat ini.</string>
     <string name="player_error_video_stalled">Pemutaran video macet. Coba siaran lain.</string>
     <string name="player_error_video_stalled_deferred">Pemutaran video macet. Pemulihan otomatis tidak dicoba agar tidak membuka koneksi penyedia lain.</string>
     <string name="player_error_video_stalled_device">Pemutaran video macet di perangkat ini. Coba siaran lain atau buka diagnostik.</string>

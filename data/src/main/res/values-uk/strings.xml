@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">Інший запис перетинається з цим.</string>
     <string name="recording_failure_provider_limit">Досягнуто ліміту підключень постачальника.</string>
     <string name="recording_failure_unknown">Запис зупинено через непередбачену помилку.</string>
+    <string name="recording_failure_background_start">Android не дозволив почати цей запис у фоновому режимі. Дозвольте StreamVault точні будильники в налаштуваннях системи.</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">Триває записів: %1$d</string>
     <string name="recording_service_starting">Запуск служби запису</string>
@@ -25,4 +26,7 @@
     <string name="recording_time_limit_title">Запис зупинено достроково: %1$s</string>
     <string name="recording_time_limit_body_kept">Досягнуто добового ліміту Android у 6 годин на запис у фоновому режимі. Уже записану частину збережено.</string>
     <string name="recording_time_limit_body_empty">Добового ліміту Android у 6 годин на запис у фоновому режимі було досягнуто ще до того, як щось записалося.</string>
+    <string name="sync_notification_channel_name">Фонова синхронізація</string>
+    <string name="sync_notification_catalog_title">Оновлення каналів і плейлистів</string>
+    <string name="sync_notification_guide_title">Оновлення телепрограми</string>
 </resources>

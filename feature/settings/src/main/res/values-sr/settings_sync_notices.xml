@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="settings_sync_notice_m3u_insecure_streams">
+    <item quantity="one">Занемарена је %1$d небезбедна адреса стрима из листе за репродукцију.</item>
+    <item quantity="few">Занемарене су %1$d небезбедне адресе стрима из листе за репродукцију.</item>
+    <item quantity="many">Занемарено је %1$d небезбедних адреса стрима из листе за репродукцију.</item>
+    <item quantity="other">Занемарено је %1$d небезбедних адреса стрима из листе за репродукцију.</item>
+  </plurals>
+  <plurals name="settings_sync_notice_m3u_skipped_series_episodes">
+    <item quantity="one">Прескочене епизоде серија: %1$d. Додајте овај налог као Xtream Codes да бисте видели серије.</item>
+    <item quantity="few">Прескочене епизоде серија: %1$d. Додајте овај налог као Xtream Codes да бисте видели серије.</item>
+    <item quantity="many">Прескочене епизоде серија: %1$d. Додајте овај налог као Xtream Codes да бисте видели серије.</item>
+    <item quantity="other">Прескочене епизоде серија: %1$d. Додајте овај налог као Xtream Codes да бисте видели серије.</item>
+  </plurals>
+</resources>

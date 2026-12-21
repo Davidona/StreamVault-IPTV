@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_external_player_not_found_internal">Nessun lettore esterno trovato. Riproduzione nel lettore interno.</string>
+    <string name="player_external_player_failed_internal">Impossibile aprire il lettore esterno. Riproduzione nel lettore interno.</string>
+    <string name="player_external_player_not_found">Nessun lettore esterno trovato.</string>
+    <string name="player_external_player_failed">Impossibile aprire il lettore esterno.</string>
+</resources>

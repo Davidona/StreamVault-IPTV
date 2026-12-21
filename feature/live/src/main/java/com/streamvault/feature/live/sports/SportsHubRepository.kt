@@ -1,5 +1,6 @@
 package com.streamvault.feature.live.sports
 
+import com.streamvault.domain.util.runSuspendCatching
 import android.os.SystemClock
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.model.ActiveLiveSource
@@ -40,6 +41,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -49,6 +51,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.first
@@ -92,7 +96,7 @@ internal class SportsHubDispatchers(
 }
 
 @Singleton
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 internal class SportsHubRepository @Inject constructor(
     private val providerRepository: ProviderRepository,
     private val combinedM3uRepository: CombinedM3uRepository,
@@ -186,42 +190,66 @@ internal class SportsHubRepository @Inject constructor(
             .distinctUntilChanged()
             .shareIn(scope, SharingStarted.Eagerly, replay = 1)
 
-        // Keep the channel flow subscribed while this ViewModel is alive. A clock tick or
-        // time-range change must not re-query and re-present the entire provider catalog.
-        val channelSnapshots = combine(
-            activeSource,
-            guideRevision.map { it.combinedProfiles }.distinctUntilChanged(),
-        ) { source, profiles -> source to profiles }.flatMapLatest { (source, _) ->
-            val sources = resolveProviderSources(source)
-            if (sources.isEmpty()) {
-                flowOf(emptyList<ProviderChannels>())
+        // The provider catalogs are only subscribed while a Sports screen observes this repository
+        // (plus a short grace period so replacing the screen does not resubscribe 100k channels).
+        // A clock tick or time-range change must not re-query and re-present the whole catalog.
+        val channelsWanted = activeObservers.flatMapLatest { active ->
+            if (active) flowOf(true) else flow {
+                delay(CHANNEL_SUBSCRIPTION_GRACE_MS)
+                emit(false)
+            }
+        }.distinctUntilChanged()
+
+        val channelSnapshots = channelsWanted.flatMapLatest { wanted ->
+            if (!wanted) {
+                emptyFlow()
             } else {
-                combine(sources.map { (providerId, combinedProfileId) ->
-                    val startedAt = SystemClock.elapsedRealtime()
-                    var initialSnapshot = true
-                    combine(
-                        channelRepository.getChannels(providerId),
-                        preferencesRepository.getHiddenCategoryIds(providerId, ContentType.LIVE),
-                    ) { channels, hiddenCategories ->
-                        ProviderChannels(
-                            providerId = providerId,
-                            combinedProfileId = combinedProfileId,
-                            channels = channels.filter { channel ->
-                                channel.categoryId?.let { it !in hiddenCategories } != false &&
-                                    !channel.isAdult && !channel.isUserProtected
-                            },
-                        ).also { snapshot ->
-                            if (initialSnapshot) {
-                                SportsDiagnostics.performance(
-                                    stage = "visible-channels",
-                                    elapsedMillis = SystemClock.elapsedRealtime() - startedAt,
-                                    itemCount = snapshot.channels.size,
-                                )
-                                initialSnapshot = false
-                            }
-                        }
-                    }.distinctUntilChanged().flowOn(dispatchers.default)
-                }) { it.toList() }
+                var firstSnapshot = true
+                combine(
+                    activeSource,
+                    guideRevision.map { it.combinedProfiles }.distinctUntilChanged(),
+                ) { source, profiles -> source to profiles }.flatMapLatest { (source, _) ->
+                    val sources = resolveProviderSources(source)
+                    if (sources.isEmpty()) {
+                        flowOf(emptyList<ProviderChannels>())
+                    } else {
+                        combine(sources.map { (providerId, combinedProfileId) ->
+                            val startedAt = SystemClock.elapsedRealtime()
+                            var initialSnapshot = true
+                            combine(
+                                channelRepository.getChannels(providerId),
+                                preferencesRepository.getHiddenCategoryIds(providerId, ContentType.LIVE),
+                            ) { channels, hiddenCategories ->
+                                ProviderChannels(
+                                    providerId = providerId,
+                                    combinedProfileId = combinedProfileId,
+                                    channels = channels.filter { channel ->
+                                        channel.categoryId?.let { it !in hiddenCategories } != false &&
+                                            !channel.isAdult && !channel.isUserProtected
+                                    },
+                                ).also { snapshot ->
+                                    if (initialSnapshot) {
+                                        SportsDiagnostics.performance(
+                                            stage = "visible-channels",
+                                            elapsedMillis = SystemClock.elapsedRealtime() - startedAt,
+                                            itemCount = snapshot.channels.size,
+                                        )
+                                        initialSnapshot = false
+                                    }
+                                }
+                            }.distinctUntilChanged().flowOn(dispatchers.default)
+                        }) { it.toList() }
+                    }
+                }.debounce {
+                    // Sync writes the channels table in bursts; coalesce them, but never delay
+                    // the first snapshot of a subscription.
+                    if (firstSnapshot) {
+                        firstSnapshot = false
+                        0L
+                    } else {
+                        CHANNEL_SNAPSHOT_DEBOUNCE_MS
+                    }
+                }
             }
         }.distinctUntilChanged().retryWhen { _, _ ->
             val failedRequest = retryRequest.value
@@ -276,8 +304,16 @@ internal class SportsHubRepository @Inject constructor(
                     eventIndexCache.clear()
                     fallbackChannelIndexCache = null
                     availableChannelEntries = emptyList()
-                    if (previousInputs?.retry != inputs.retry) classificationCache.clear()
-                    _uiState.update { it.copy(events = emptyList(), isLoading = true, hasError = false) }
+                    val previous = previousInputs
+                    if (previous?.retry != inputs.retry) classificationCache.clear()
+                    if (previous == null || requiresFullReset(previous, inputs)) {
+                        _uiState.update { it.copy(events = emptyList(), isLoading = true, hasError = false) }
+                    } else {
+                        // Catalog/guide churn (including while nobody observes): keep showing the
+                        // retained events, minus anything whose channels are gone, and refresh
+                        // quietly instead of wiping the screen behind a spinner.
+                        retainEventsForVisibleChannels(inputs)
+                    }
                     previousInputs = inputs
                 }
                 if (active) {
@@ -307,6 +343,39 @@ internal class SportsHubRepository @Inject constructor(
                     refreshRequest.update { it + 1 }
                 }
             }
+        }
+    }
+
+    private fun requiresFullReset(previous: SportsLoadInputs, current: SportsLoadInputs): Boolean =
+        previous.providers.map { it.providerId to it.combinedProfileId } !=
+            current.providers.map { it.providerId to it.combinedProfileId } ||
+            previous.retry != current.retry ||
+            previous.eventSourcePreference != current.eventSourcePreference ||
+            previous.scoreSourcePreference != current.scoreSourcePreference ||
+            previous.metadataSourcePreference != current.metadataSourcePreference ||
+            previous.providerRevision != current.providerRevision
+
+    private suspend fun retainEventsForVisibleChannels(inputs: SportsLoadInputs) {
+        val visibleIds = withContext(dispatchers.default) {
+            inputs.providers.associate { provider ->
+                provider.providerId to provider.channels.mapTo(HashSet(provider.channels.size)) { it.id }
+            }
+        }
+        _uiState.update { state ->
+            state.copy(
+                events = state.events.mapNotNull { event ->
+                    if (event.broadcasts.isEmpty()) return@mapNotNull event
+                    val visible = event.broadcasts.filter { broadcast ->
+                        visibleIds[broadcast.channel.providerId]?.contains(broadcast.channel.id) == true
+                    }
+                    when {
+                        visible.isEmpty() -> null
+                        visible.size == event.broadcasts.size -> event
+                        else -> event.copy(broadcasts = visible)
+                    }
+                },
+                hasError = false,
+            )
         }
     }
 
@@ -378,7 +447,7 @@ internal class SportsHubRepository @Inject constructor(
         lastRequestedLocalDate = localDate(now)
         _uiState.update { it.copy(isLoading = it.isLoading || it.hasError, hasError = false) }
         try {
-            val configuredProviders = runCatching { sportsProviderStore.configurations() }.getOrDefault(emptyList())
+            val configuredProviders = runSuspendCatching { sportsProviderStore.configurations() }.getOrDefault(emptyList())
             val eventProviders = sportsProviderEventSourceRouter.eligibleProviders(
                 configuredProviders,
                 inputs.eventSourcePreference,
@@ -413,16 +482,20 @@ internal class SportsHubRepository @Inject constructor(
                 }
                 // A week of guide data can be large. Show API events while that local scan
                 // continues; the final resolver will join them to actual guide broadcasts.
+                val publishOrder = SportsPublishOrder()
                 val provisionalPublisher = launch {
                     val early = providerTask.await()
-                    if (early.events.isNotEmpty()) {
+                    if (early.events.isNotEmpty() && !publishOrder.isProvisionalSuperseded()) {
                         val resolved = sportsProviderEventResolver.resolve(
                             epgEvents = emptyList(), providerEvents = sourcedEvents(early),
                             selection = SportsEventSourceSelection(eventInstanceId = early.instanceId),
                             now = Instant.ofEpochMilli(now),
                         )
                         withContext(Dispatchers.Main.immediate) {
-                            publishEvents(resolved.mapNotNull { it.toSportsHubEvent() }, range, now, window)
+                            publishEvents(
+                                resolved.mapNotNull { it.toSportsHubEvent() }, range, now, window,
+                                isSuperseded = publishOrder::isProvisionalSuperseded,
+                            )
                         }
                     }
                 }
@@ -444,6 +517,8 @@ internal class SportsHubRepository @Inject constructor(
                 availableChannelEntries = entries
                 // The guide is usable immediately, even when a remote API is slow.
                 if (!providerTask.isCompleted && (assembled.isNotEmpty() || eventProviders.isEmpty())) {
+                    // Marked before the first suspension so a slower API-only publish cannot land on top.
+                    publishOrder.markAssembledStarted()
                     withContext(Dispatchers.Main.immediate) { publishEvents(assembled, range, now, window) }
                 }
                 val providerEventLoad = providerTask.await()
@@ -599,8 +674,10 @@ internal class SportsHubRepository @Inject constructor(
         now: Long,
         window: SportsTimeWindow,
         complete: Boolean = false,
+        isSuperseded: () -> Boolean = { false },
     ) {
         if (!complete && !progressiveLoad) return
+        if (isSuperseded()) return
         val previous = _uiState.value.events.associateBy(SportsEvent::id)
         val currentEvents = events.filter { event ->
             programMatchesRange(event.startTime, event.endTime, range, now, window)
@@ -619,6 +696,8 @@ internal class SportsHubRepository @Inject constructor(
                 nowMillis = now,
             ).copy(providerAttributions = sportsProviderEventSourceRouter.attributions(retained.provenance))
         }
+        // The picks lookup above suspends; a newer, richer publish may have started meanwhile.
+        if (isSuperseded()) return
         val currentState = _uiState.value
         val selectedLeague = currentState.selectedLeagueFilter?.takeIf { league ->
             presentedEvents.any { event -> event.leagueFilterKey == league && event.matches(currentState.selectedSportFilter) }
@@ -666,7 +745,7 @@ internal class SportsHubRepository @Inject constructor(
 
     suspend fun loadStandings(event: SportsEvent): LoadedSportsStandings? {
         val preference = sportsStandingsSourceSettings.standingsSourcePreference.first()
-        val configs = runCatching { sportsProviderStore.configurations() }.getOrDefault(emptyList())
+        val configs = runSuspendCatching { sportsProviderStore.configurations() }.getOrDefault(emptyList())
         val sourcedLeague = event.provenance.league
         val providerSource = sourcedLeague?.source as? SportsSourceRef.Provider
         val league = sourcedLeague?.value ?: event.league?.let(::ProviderLeague)
@@ -1116,6 +1195,8 @@ internal class SportsHubRepository @Inject constructor(
 
     private companion object {
         const val PROVIDER_LOAD_TIMEOUT_MS = 25_000L
+        const val CHANNEL_SUBSCRIPTION_GRACE_MS = 20_000L
+        const val CHANNEL_SNAPSHOT_DEBOUNCE_MS = 400L
         const val ENRICHMENT_TIMEOUT_MS = 5_000L
         const val EVENT_INDEX_CACHE_TTL_MS = 5 * 60_000L
         const val MAX_EVENT_INDEX_ENTRIES = 8

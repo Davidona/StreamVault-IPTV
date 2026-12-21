@@ -77,7 +77,7 @@ class FeaturedCardJourneyTest {
         try {
             val result = graph.setup().loginXtream(XtreamProviderSetupCommand(
                 serverUrl = "http://10.0.2.2:8765", username = "featured", password = "fixture",
-                name = "Featured Review", xtreamFastSyncEnabled = false))
+                name = "Featured Review"))
             owned = when (result) {
                 is ValidateAndAddProviderResult.Success -> result.provider.id
                 is ValidateAndAddProviderResult.SavedWithWarning -> result.provider.id

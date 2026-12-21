@@ -1,5 +1,7 @@
 package com.streamvault.feature.playback.player
 
+import android.util.Log
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -16,12 +18,19 @@ import java.util.concurrent.atomic.AtomicLong
  * complete outside of the coroutine hierarchy.
  */
 internal class PlaybackSessionCoordinator(
-    private val parentScope: CoroutineScope
+    private val parentScope: CoroutineScope,
+    private val onUncaughtError: (Throwable) -> Unit = { error ->
+        Log.e(TAG, "Uncaught error in playback session scope", error)
+    }
 ) {
     class Session internal constructor(
         val id: Long,
         internal val scope: CoroutineScope
     )
+
+    private companion object {
+        const val TAG = "PlaybackSession"
+    }
 
     private val nextId = AtomicLong()
 
@@ -37,7 +46,10 @@ internal class PlaybackSessionCoordinator(
         val sessionJob = SupervisorJob(parentScope.coroutineContext[Job])
         val scopedSession = Session(
             id = nextId.incrementAndGet(),
-            scope = CoroutineScope(parentScope.coroutineContext + sessionJob)
+            scope = CoroutineScope(
+                parentScope.coroutineContext + sessionJob +
+                    CoroutineExceptionHandler { _, error -> onUncaughtError(error) }
+            )
         )
         activeSession = scopedSession
         return scopedSession

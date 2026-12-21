@@ -36,6 +36,13 @@ class GuideHttpFailureTest {
         for (status in listOf(408, 429, 500, 502, 503, 504)) verifyFailure(status, retryable = true)
     }
 
+    @Test fun `server errors are retried inside the guide sync before falling back to the worker`() = runTest {
+        var requests = 0
+        verifyFailure(503, retryable = true) { requests++ }
+        // One direct repository call, then three attempts by the executor's transient retry.
+        assertThat(requests).isEqualTo(4)
+    }
+
     @Test fun `authentication and permanent HTTP guide failures do not schedule retries`() = runTest {
         for (status in listOf(400, 401, 403, 404, 410)) verifyFailure(status, retryable = false)
     }
@@ -83,7 +90,7 @@ class GuideHttpFailureTest {
             stalkerPortalStateStore = mock(), stalkerRequestCoordinator = mock(),
             createStalkerProvider = { error("Unexpected Stalker request") },
             xtreamSupport = SyncManagerXtreamSupport(mock(), { false }, { it?.message.orEmpty() },
-                { _, _, _ -> }, 1000L, 1000L, "fixture"),
+                { _, _, _ -> }, 1000L, 1000L),
             progress = { _, _, _ -> }, sanitizeThrowableMessage = { it?.message.orEmpty() })
         val provider = LegacyProvider(id = 7L, name = "Fixture", type = ProviderType.XTREAM_CODES,
             serverUrl = "https://example.test", username = "fixture", password = "fixture",

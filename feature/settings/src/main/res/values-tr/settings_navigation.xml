@@ -39,6 +39,7 @@
     <string name="settings_page_live_filters_description">Kanallarınızın üzerinde hangi kısayolların görüneceğini seçin.</string>
     <string name="settings_page_timeshift">Canlı oynatma ve zaman kaydırma</string>
     <string name="settings_page_timeshift_description">Canlı TV\'yi duraklatın, bir yayın formatı seçin ve kanal değiştirmeyi yönetin.</string>
+    <string name="settings_page_clock">Saat</string>
     <string name="settings_page_clock_description">İzlerken bir saat gösterin ve konumunu ve stilini seçin.</string>
     <string name="settings_page_multiview">Çoklu Görünüm</string>
     <string name="settings_page_multiview_description">Ekran düzeni ve sağlayıcı bağlantı sınırları.</string>

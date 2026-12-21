@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="settings_sync_notice_m3u_insecure_streams">
+    <item quantity="one">A fost ignorat %1$d URL de flux nesigur din lista de redare.</item>
+    <item quantity="few">Au fost ignorate %1$d URL-uri de flux nesigure din lista de redare.</item>
+    <item quantity="other">Au fost ignorate %1$d de URL-uri de flux nesigure din lista de redare.</item>
+  </plurals>
+  <plurals name="settings_sync_notice_m3u_skipped_series_episodes">
+    <item quantity="one">Episoade de seriale omise: %1$d. Adăugați acest cont ca Xtream Codes pentru a vedea serialele.</item>
+    <item quantity="few">Episoade de seriale omise: %1$d. Adăugați acest cont ca Xtream Codes pentru a vedea serialele.</item>
+    <item quantity="other">Episoade de seriale omise: %1$d. Adăugați acest cont ca Xtream Codes pentru a vedea serialele.</item>
+  </plurals>
+</resources>

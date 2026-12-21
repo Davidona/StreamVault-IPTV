@@ -551,13 +551,24 @@ class TraktApiClient(
         observeHeaders: ((okhttp3.Headers) -> Unit)? = null,
         httpMethod: String = if (payload == null) "GET" else "POST"): String =
         withContext(Dispatchers.IO) {
-          requestMutex.withLock {
+          require(httpMethod in setOf("GET", "POST", "DELETE"))
+          // Reserve the write slot under the lock but sleep outside it, so a queued write spacing
+          // delay never blocks other requests (scrobbles) behind the lock.
+          val writeDelay = requestMutex.withLock {
             val now = System.currentTimeMillis()
             if (now < nextRequestAt) throw TraktApiException(429, retryAfterSeconds = (nextRequestAt - now + 999) / 1000)
-            require(httpMethod in setOf("GET", "POST", "DELETE"))
             if (httpMethod != "GET") {
-                delay((lastWriteAt + 1000 - now).coerceAtLeast(0))
-                lastWriteAt = System.currentTimeMillis()
+                val slot = maxOf(now, lastWriteAt + 1000)
+                lastWriteAt = slot
+                slot - now
+            } else 0L
+          }
+          if (writeDelay > 0) delay(writeDelay)
+          requestMutex.withLock {
+            // A request queued behind one that just got a 429 must honour the cooldown it set.
+            val cooldownNow = System.currentTimeMillis()
+            if (cooldownNow < nextRequestAt) {
+                throw TraktApiException(429, retryAfterSeconds = (nextRequestAt - cooldownNow + 999) / 1000)
             }
             val builder = Request.Builder().url(baseUrl.resolve(path)!!)
                 .header("trakt-api-key", config.clientId).header("trakt-api-version", "2")

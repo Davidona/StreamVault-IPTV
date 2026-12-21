@@ -12,20 +12,31 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
+import com.streamvault.core.ui.components.shell.LocalPhoneContentGutter
+import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.core.ui.layout.currentAppLayout
+import com.streamvault.core.ui.layout.isRoomyPhoneLayout
+import com.streamvault.feature.live.presentation.epg.phone.LiveGuidePhoneGridMetrics
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.dp
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.Program
 import com.streamvault.feature.live.presentation.model.guideLookupKey
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 fun liveGuideInitialFocusIndex(
     channels: List<Channel>,
@@ -37,6 +48,9 @@ fun liveGuideInitialFocusIndex(
         ?.takeIf { it >= 0 }
         ?: 0
 }
+
+/** How many times the grid asks for the page holding a restored-focus channel before giving up. */
+private const val MAX_CHANNEL_WINDOW_REQUESTS = 3
 
 @Composable
 fun LiveGuideGrid(
@@ -59,20 +73,41 @@ fun LiveGuideGrid(
     onProgramClick: (Channel, Program) -> Unit,
     onChannelFocused: (Channel, Program?, Boolean) -> Unit,
     onProgramFocused: (Channel, Program, Boolean) -> Unit,
-    onRequestMoreChannels: () -> Unit = {}
+    onRequestMoreChannels: () -> Unit = {},
+    onRequestChannelWindow: (Long) -> Boolean = { false },
+    onVisibleChannelsChanged: (List<Long>) -> Unit = {},
+    horizontalScrollState: ScrollState = rememberScrollState()
 ) {
     val portrait = isPortraitLayout()
-    val channelRailWidth = if (portrait) 112.dp else 180.dp
+    // The phone layouts (a phone on its side, an upright tablet) size the grid for touch. The in-player guide
+    // (transparentOverlay) and TV/Wide keep their own sizes.
+    val phone = currentAppLayout().isPhone && !transparentOverlay
+    val tablet = phone && isRoomyPhoneLayout()
+    val channelRailWidth = if (phone) LiveGuidePhoneGridMetrics.railWidth(tablet) else if (portrait) 112.dp else 180.dp
     val timelineGap = 4.dp
-    val rowHeight = when (density) {
+    val rowHeight = if (phone) LiveGuidePhoneGridMetrics.rowHeight(tablet) else when (density) {
         GuideDensity.COMPACT -> 38.dp
         GuideDensity.COMFORTABLE -> 44.dp
         GuideDensity.CINEMATIC -> 52.dp
     }
-    val horizontalScrollState = rememberScrollState()
+    val phoneInset = if (phone) {
+        (LocalAppSpacing.current.screenGutter - LocalPhoneContentGutter.current).coerceAtLeast(0.dp)
+    } else {
+        0.dp
+    }
     val verticalListState = rememberLazyListState()
+    // The window is always the same width, so an old pixel offset points at a different time once the
+    // window start moves (Jump to now, day/page jumps). Reset to the fresh-open offset on a change.
+    var lastWindowStart by remember { mutableStateOf(guideWindowStart) }
+    LaunchedEffect(guideWindowStart) {
+        if (guideWindowStart != lastWindowStart) {
+            lastWindowStart = guideWindowStart
+            horizontalScrollState.scrollTo(0)
+        }
+    }
     val requestedChannelId = remember { initialFocusedChannelId }
     var initialFocusApplied by remember { mutableStateOf(false) }
+    var channelWindowRequests by remember { mutableIntStateOf(0) }
     val initialFocusIndex = liveGuideInitialFocusIndex(channels, requestedChannelId)
     val resolvedInitialChannelId = channels.getOrNull(initialFocusIndex)?.id
     val initialFocusRequester = remember { FocusRequester() }
@@ -80,24 +115,43 @@ fun LiveGuideGrid(
 
     LaunchedEffect(channels, loadedChannelCount, hasMoreChannels, isLoadingMoreChannels, focusReady, initialFocusApplied) {
         if (initialFocusApplied || !focusReady || isLoadingMoreChannels || channels.isEmpty()) return@LaunchedEffect
-        if (requestedChannelId != null && channels.none { it.id == requestedChannelId } && hasMoreChannels) {
-            onRequestMoreChannels()
-            return@LaunchedEffect
+        if (requestedChannelId != null && channelWindowRequests < MAX_CHANNEL_WINDOW_REQUESTS &&
+            channels.none { it.id == requestedChannelId } && hasMoreChannels
+        ) {
+            // Ask for the page holding the target; a republish can discard the first answer, so ask
+            // again (a few times) when loading ends without it. If it is not loadable (not in this
+            // category, filtered out, search active) fall through and focus the first row.
+            channelWindowRequests++
+            if (onRequestChannelWindow(requestedChannelId)) return@LaunchedEffect
         }
         verticalListState.scrollToItem((initialFocusIndex - 2).coerceAtLeast(0))
+        if (verticalListState.layoutInfo.visibleItemsInfo.none { it.index == initialFocusIndex }) {
+            // Short viewport: the -2 lead-in left the target row uncomposed, so bring it in directly.
+            verticalListState.scrollToItem(initialFocusIndex)
+        }
         delay(140)
-        initialFocusRequester.requestFocus()
+        initialFocusRequester.requestFocusSafely(target = "Live guide initial row")
         initialFocusApplied = true
+    }
+
+    val currentChannels by rememberUpdatedState(channels)
+    LaunchedEffect(verticalListState) {
+        snapshotFlow { verticalListState.layoutInfo.visibleItemsInfo.map { it.index } }
+            .distinctUntilChanged()
+            .collect { indexes ->
+                val ids = indexes.mapNotNull { currentChannels.getOrNull(it)?.id }
+                if (ids.isNotEmpty()) onVisibleChannelsChanged(ids)
+            }
     }
 
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = 12.dp, vertical = 2.dp)
+            .padding(horizontal = if (phone) phoneInset else 12.dp, vertical = 2.dp)
     ) {
-        val timelineViewportWidth = (maxWidth - channelRailWidth - timelineGap).coerceAtLeast(if (portrait) 1.dp else 640.dp)
+        val timelineViewportWidth = (maxWidth - channelRailWidth - timelineGap).coerceAtLeast(if (phone || portrait) 1.dp else 640.dp)
         val totalDuration = (guideWindowEnd - guideWindowStart).coerceAtLeast(1L)
-        val visibleDurationMs = (if (portrait) 1 else 3) * 60 * 60 * 1000L
+        val visibleDurationMs = (if (phone) LiveGuidePhoneGridMetrics.visibleHours(tablet) else if (portrait) 1 else 3) * 60 * 60 * 1000L
         val calculatedTimelineWidth = timelineViewportWidth * (totalDuration.toFloat() / visibleDurationMs.toFloat())
         val totalTimelineWidth = if (calculatedTimelineWidth > timelineViewportWidth) {
             calculatedTimelineWidth
@@ -115,7 +169,8 @@ fun LiveGuideGrid(
                 timelineViewportWidth = timelineViewportWidth,
                 totalTimelineWidth = totalTimelineWidth,
                 markerStepMs = markerStepMs,
-                scrollState = horizontalScrollState
+                scrollState = horizontalScrollState,
+                phone = phone
             )
             Spacer(modifier = Modifier.height(4.dp))
             LazyColumn(
@@ -158,7 +213,9 @@ fun LiveGuideGrid(
                         onChannelLongClick = onChannelLongClick?.let { cb -> { prog -> cb(channel, prog) } },
                         onChannelFocused = { onChannelFocused(channel, it, isFirstRow) },
                         onProgramClick = { program -> onProgramClick(channel, program) },
-                        onProgramFocused = { program -> onProgramFocused(channel, program, isFirstRow) }
+                        onProgramFocused = { program -> onProgramFocused(channel, program, isFirstRow) },
+                        phone = phone,
+                        phoneTablet = tablet
                     )
                 }
             }

@@ -11,6 +11,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.streamvault.domain.model.RecordingReconciliationResult
+import com.streamvault.domain.util.rethrowIfCancellation
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -33,6 +34,15 @@ class RecordingReconcileWorker(
             applicationContext,
             RecordingWorkerEntryPoint::class.java
         ).recordingManager()
+        // Catches a time-zone change whose broadcast was missed (for example while the app was stopped).
+        try {
+            EntryPointAccessors.fromApplication(
+                applicationContext,
+                RecordingTimeZoneWorker.TimeZoneEntryPoint::class.java
+            ).timeZoneRebaser().rebaseIfZoneChanged()
+        } catch (error: Throwable) {
+            error.rethrowIfCancellation()
+        }
         val reconciliation = manager.reconcileRecordingState()
         setProgress(reconciliationDiagnosticData(reconciliation, runAttemptCount))
         return reconciliationWorkResult(

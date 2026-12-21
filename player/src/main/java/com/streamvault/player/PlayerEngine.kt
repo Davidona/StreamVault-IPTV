@@ -31,14 +31,17 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-data class PlaybackQualityGateState(
-    val candidate: PlayerTrack,
+/** The stream plays above the user's limit because it offers nothing lower. */
+data class PlaybackQualityNotice(
+    val videoHeight: Int?,
+    val videoBitrateBps: Long?,
     val limit: PlaybackQualityLimit,
-    val issues: Set<VideoQualityIssue>,
-    val canContinueOnce: Boolean = true
+    val exceeded: VideoQualityIssue,
+    /** The setting that holds the exceeded limit. */
+    val source: PlaybackQualityConstraintSource
 )
 
-private val emptyPlaybackQualityGateState = MutableStateFlow<PlaybackQualityGateState?>(null)
+private val emptyPlaybackQualityNotice = MutableStateFlow<PlaybackQualityNotice?>(null)
 
 const val AUDIO_VIDEO_OFFSET_MIN_MS = -2_000
 const val AUDIO_VIDEO_OFFSET_MAX_MS = 2_000
@@ -80,8 +83,8 @@ interface PlayerEngine {
     val availableAudioTracks: StateFlow<List<PlayerTrack>>
     val availableSubtitleTracks: StateFlow<List<PlayerTrack>>
     val availableVideoTracks: StateFlow<List<PlayerTrack>>
-    val playbackQualityGate: StateFlow<PlaybackQualityGateState?>
-        get() = emptyPlaybackQualityGateState.asStateFlow()
+    val playbackQualityNotice: StateFlow<PlaybackQualityNotice?>
+        get() = emptyPlaybackQualityNotice.asStateFlow()
     val playbackSpeed: StateFlow<Float>
     val audioVideoOffsetMs: StateFlow<Int>
     val audioVideoSyncEnabled: StateFlow<Boolean>
@@ -142,8 +145,6 @@ interface PlayerEngine {
         contentPreference: ScopedPlaybackQualityPreference?,
         temporarySelection: ScopedPlaybackQualityPreference? = null
     ) {}
-    /** Applies one candidate-specific, source-session quality exception after explicit consent. */
-    fun continuePlaybackQualityOnce(candidateTrackId: String): Boolean = false
     fun selectAudioTrack(trackId: String)
     fun selectVideoTrack(trackId: String)
     /** Returns false when the requested rendition is unavailable or violates an active limit. */
@@ -159,6 +160,12 @@ interface PlayerEngine {
         subtitleSource: SubtitleTrackSource? = null
     )
     fun setInjectedSubtitleText(text: String?)
+
+    /** Container of the HLS segments now playing, or null when not playing HLS. Call on the main thread. */
+    fun currentHlsSegmentContainer(): HlsSegmentContainer? = null
+
+    /** The added subtitle file now on the player (device, online or add-on), or null. Call on the main thread. */
+    fun currentExternalSubtitle(): PlayerExternalSubtitle? = null
     fun setLiveAudioTap(tap: LiveAudioTap?)
     fun clearLiveAudioTap() = setLiveAudioTap(null)
     fun release()
@@ -219,6 +226,15 @@ enum class PlaybackState {
     ERROR
 }
 
+/** A subtitle file added to the player from outside the stream. */
+data class PlayerExternalSubtitle(
+    /** A file:// URI for downloaded or device files, an http(s) URL for add-on subtitles. */
+    val uri: String,
+    val language: String?,
+    val label: String?,
+    val source: SubtitleTrackSource
+)
+
 data class PlayerStats(
     val videoCodec: String = "Unknown",
     val audioCodec: String = "Unknown",
@@ -255,6 +271,8 @@ data class PlayerStats(
     val isTimeshiftPlayback: Boolean = false,
     val isVideoTrackFixed: Boolean = false,
     val bufferedDurationMs: Long = 0,
+    /** Distance behind the live edge in ms; null when not live or unknown. */
+    val liveOffsetMs: Long? = null,
     val rebufferCount: Int = 0,
     val ttffMs: Long = 0
 ) {
@@ -304,7 +322,19 @@ data class PlayerStats(
     )
 }
 
-/** Why the engine reported an error, so callers never need to match on (possibly localized) message text. */
+/**
+ * Why the engine reported an error, so callers never need to match on (possibly localized) message text.
+ *
+ * Who must act:
+ * - [VIDEO_STALL]: the engine has stopped the stalled source and owns ONE delayed whole-source re-prepare
+ *   (bounded; a second stall ends in `PlaybackState.ERROR`). The caller must NOT re-prepare or call
+ *   `prepare`/`play` for the same source; it may only switch to an alternate stream or decoder mode
+ *   (which supersedes the engine's pending retry) or surface the notice/retry CTA on `PlaybackState.ERROR`.
+ * - [VIDEO_STALL_DEFERRED]: informational. The engine kept the current provider connection and did not
+ *   re-prepare; the caller must not reconnect either (it would open a second provider connection).
+ * - All other reasons accompany `PlaybackState.ERROR` (or an engine-owned retry shown via `retryStatus`);
+ *   the caller owns alternate-stream, fallback-channel and notice decisions.
+ */
 enum class PlayerErrorReason {
     TIMEOUT,
     SERVER_NOT_FOUND,
@@ -324,6 +354,7 @@ enum class PlayerErrorReason {
     VIDEO_STALL,
     VIDEO_STALL_DEFERRED,
     NO_AUDIO_DECODER,
+    NO_VIDEO_DECODER,
     UNKNOWN
 }
 

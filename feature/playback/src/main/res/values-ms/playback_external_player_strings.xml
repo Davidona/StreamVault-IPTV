@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_external_player_not_found_internal">Pemain luaran tidak ditemui. Memainkan dalam pemain dalaman.</string>
+    <string name="player_external_player_failed_internal">Pemain luaran tidak dapat dibuka. Memainkan dalam pemain dalaman.</string>
+    <string name="player_external_player_not_found">Pemain luaran tidak ditemui.</string>
+    <string name="player_external_player_failed">Pemain luaran tidak dapat dibuka.</string>
+</resources>

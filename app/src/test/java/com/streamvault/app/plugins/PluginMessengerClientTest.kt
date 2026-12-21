@@ -68,6 +68,57 @@ class PluginMessengerClientTest {
             assertThat(unbinds).isEqualTo(1)
         }
 
+    @Test
+    fun `rejected bind still unbinds and fails fast`() = failingBind { context, connections ->
+        doAnswer { false }.whenever(context).bindService(any(), any(), eq(Context.BIND_AUTO_CREATE))
+    }
+
+    @Test
+    fun `null binding fails fast and unbinds`() = failingBind { context, _ ->
+        doAnswer { invocation ->
+            val intent = invocation.getArgument<Intent>(0)
+            invocation.getArgument<ServiceConnection>(1).onNullBinding(intent.component)
+            true
+        }.whenever(context).bindService(any(), any(), eq(Context.BIND_AUTO_CREATE))
+    }
+
+    @Test
+    fun `binding died fails fast and unbinds`() = failingBind { context, _ ->
+        doAnswer { invocation ->
+            val intent = invocation.getArgument<Intent>(0)
+            invocation.getArgument<ServiceConnection>(1).onBindingDied(intent.component)
+            true
+        }.whenever(context).bindService(any(), any(), eq(Context.BIND_AUTO_CREATE))
+    }
+
+    private fun failingBind(arrange: (Context, Unit?) -> Unit) = runBlocking {
+        val context = mock<Context>()
+        whenever(context.applicationContext).thenReturn(context)
+        var unbinds = 0
+        arrange(context, null)
+        doAnswer { unbinds++; null }.whenever(context).unbindService(any())
+
+        val client = PluginMessengerClient(context)
+        val startedAt = System.nanoTime()
+        val call = async(Dispatchers.IO) {
+            runCatching {
+                client.send("com.example.plugin", "com.example.plugin.Service", 1, timeoutMillis = 30_000L)
+            }
+        }
+        val mainLooper = shadowOf(Looper.getMainLooper())
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10)
+        while (!call.isCompleted && System.nanoTime() < deadline) {
+            mainLooper.idle()
+            Thread.sleep(10)
+        }
+        mainLooper.idle()
+
+        assertThat(call.isCompleted).isTrue()
+        assertThat(call.await().exceptionOrNull()).isInstanceOf(IllegalStateException::class.java)
+        assertThat(TimeUnit.NANOSECONDS.toSeconds(System.nanoTime() - startedAt)).isLessThan(10L)
+        assertThat(unbinds).isEqualTo(1)
+    }
+
     private fun roundTrip(
         response: (Message) -> Bundle,
         verify: (Bundle, Bundle, Int) -> Unit,

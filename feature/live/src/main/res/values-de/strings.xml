@@ -50,7 +50,6 @@
     <string name="home_locked_short">GESPERRT</string>
     <string name="home_reorder_channels">Kanäle neu anordnen</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d Slots</string>
-    <string name="live_preview_loading">Vorschau wird geladen…</string>
     <string name="live_preview_no_epg">Keine Fahrplaninformationen</string>
     <string name="live_preview_open_hint">Drücken Sie OK erneut, um diesen Kanal zu öffnen</string>
     <string name="live_preview_placeholder_subtitle">Im Pro-Modus zeigt der erste Klick eine Vorschau des Streams, der zweite öffnet die Vollwiedergabe.</string>
@@ -238,6 +237,7 @@
     <string name="epg_view_scheduled_only_off">Alle geladenen Kanäle</string>
     <string name="epg_view_scheduled_only_on">Nur geplant</string>
     <string name="epg_watch_archive">Spielen Sie Aufholjagd</string>
+    <string name="epg_archive_rejected">Für diese Sendung ist keine Wiedergabe zum Nachschauen mehr verfügbar.</string>
     <string name="epg_watch_live">Live ansehen</string>
     <string name="guide_shell_subtitle">Guide-Filter, Programmdichte und fokussierte Programmdetails in einer fernbedienungsfreundlichen Ansicht.</string>
     <string name="nav_epg">Leitfaden</string>
@@ -368,9 +368,10 @@
     <string name="live_parental_pin_locked_out">Zu viele falsche PIN-Eingaben. Versuchen Sie es in %1$d Min. erneut.</string>
     <string name="epg_updated_just_now">Gerade aktualisiert</string>
     <string name="epg_updated_minutes_ago">vor %1$d Min.</string>
-    <string name="epg_source_combined_m3u">Kombinierte M3U</string>
+    <string name="epg_source_combined_m3u">Kombinierte Quelle</string>
     <string name="epg_source_m3u_playlist">M3U-Playlist</string>
-    <string name="epg_archive_summary_combined">Die Programmdaten werden aus den EPG-Quellen der einzelnen Mitglieds-Playlists zusammengeführt.</string>
+    <string name="live_source_playlist">Playlist</string>
+    <string name="epg_archive_summary_combined">Die Programmdaten werden aus den EPG-Quellen der einzelnen Mitgliedsanbieter zusammengeführt.</string>
     <string name="epg_archive_summary_xtream">Xtream-Wiedergabe hängt von archivfähigen Kanälen und gültigen Replay-Stream-IDs des Anbieters ab.</string>
     <string name="epg_archive_summary_m3u_limited">M3U-Replay ist eingeschränkt: Das Archiv hängt von Anbieter-Vorlagen ab, und ohne XMLTV ist die Programmabdeckung schwächer.</string>
     <string name="epg_archive_summary_m3u">M3U-Replay hängt von der Catch-up-Vorlage des Anbieters und passenden Programmdaten ab.</string>
@@ -424,4 +425,23 @@
     <string name="live_sports_session_stage">Etappe %1$d</string>
     <string name="live_sports_session_group_stage">Gruppenphase</string>
     <string name="live_epg_playlist_source_name">Playlist-Guide %1$d</string>
+    <string name="epg_recording_conflict_notice">Die Aufnahme überschneidet sich mit einer bestehenden Aufnahme</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d Treffer</item>
+        <item quantity="other">%d Treffer</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d Kanal</item>
+        <item quantity="other">%d Kanäle</item>
+    </plurals>
+    <string name="live_phone_pinned">Angeheftet</string>
+    <string name="live_phone_sources_title">Quelle</string>
+    <string name="live_phone_multi_view">Multiview</string>
+    <string name="live_phone_move_up">%1$s nach oben verschieben</string>
+    <string name="live_phone_move_down">%1$s nach unten verschieben</string>
+    <string name="live_phone_item_options">Optionen für %1$s</string>
+    <string name="epg_phone_schedule_for_channel">Programm für %1$s</string>
+    <string name="live_order_editor_hint_phone">Tippen Sie auf eine Zeile und verschieben Sie sie mit den Pfeilen. Speichern Sie die Reihenfolge, wenn Sie fertig sind.</string>
+    <string name="live_source_single_stream">Einzelner Stream</string>
+    <string name="live_source_no_content_yet">Dieser Anbieter hat noch keine Inhalte. Die Synchronisierung läuft im Hintergrund weiter.</string>
 </resources>

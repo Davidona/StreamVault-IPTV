@@ -52,7 +52,9 @@ class SyncCatalogStoreTest {
         catalogSyncDao = catalogSyncDao,
         tmdbIdentityDao = tmdbIdentityDao,
         transactionRunner = transactionRunner,
-        sizeLimits = sizeLimits
+        sizeLimits = sizeLimits,
+        // These tests verify the single-transaction statements on mocked DAOs.
+        batchedApply = false
     )
 
     @Before
@@ -169,7 +171,7 @@ class SyncCatalogStoreTest {
         store().applyStagedMovieCatalog(providerId, sessionId, categories = null)
 
         verify(catalogSyncDao).updateChangedMoviesFromStage(providerId, sessionId)
-        verify(catalogSyncDao).rebuildMovieFts()
+        verify(catalogSyncDao, never()).rebuildMovieFts()
         verify(movieDao).restoreWatchProgress(providerId)
     }
 
@@ -180,7 +182,7 @@ class SyncCatalogStoreTest {
         store().applyStagedSeriesCatalog(providerId, sessionId, categories = null)
 
         verify(catalogSyncDao).updateChangedSeriesFromStage(providerId, sessionId)
-        verify(catalogSyncDao).rebuildSeriesFts()
+        verify(catalogSyncDao, never()).rebuildSeriesFts()
     }
 
     @Test
@@ -362,6 +364,35 @@ class SyncCatalogStoreTest {
         val fingerprints = insertedStages.allValues.map { it.single().syncFingerprint }
         assertThat(fingerprints).hasSize(2)
         assertThat(fingerprints.first()).isEqualTo(fingerprints.last())
+    }
+
+    @Test
+    fun `stageChannelBatch fingerprint changes when only url credentials or port change`() = runTest {
+        val providerId = 7L
+        val base = ChannelEntity(
+            streamId = 900L,
+            name = "News",
+            streamUrl = "http://host.example.test:8080/live/user/pass1/1.ts",
+            catchUpSource = "http://host.example.test/arch?token=a",
+            providerId = providerId
+        )
+        val variants = listOf(
+            base,
+            base.copy(streamUrl = "http://host.example.test:8080/live/user/pass2/1.ts"),
+            base.copy(streamUrl = "http://host.example.test:8080/live/user/pass1/1.ts?token=x"),
+            base.copy(streamUrl = "http://host.example.test:9090/live/user/pass1/1.ts"),
+            base.copy(catchUpSource = "http://host.example.test/arch?token=b")
+        )
+
+        val store = store()
+        variants.forEachIndexed { index, channel ->
+            store.stageChannelBatch(providerId, 100L + index, listOf(channel))
+        }
+
+        val inserted = argumentCaptor<List<ChannelImportStageEntity>>()
+        verify(catalogSyncDao, org.mockito.kotlin.times(variants.size)).insertChannelStages(inserted.capture())
+        val fingerprints = inserted.allValues.map { it.single().syncFingerprint }
+        assertThat(fingerprints.distinct()).hasSize(variants.size)
     }
 
     @Test
@@ -660,7 +691,7 @@ class SyncCatalogStoreTest {
         val insertedChannels = argumentCaptor<List<ChannelImportStageEntity>>()
         verify(catalogSyncDao).insertChannelStages(insertedChannels.capture())
         assertThat(insertedChannels.firstValue.map { it.streamId }).containsExactly(1002L, 1003L).inOrder()
-        verify(catalogSyncDao).rebuildChannelFts()
+        verify(catalogSyncDao, never()).rebuildChannelFts()
     }
 
     @Test
@@ -682,11 +713,11 @@ class SyncCatalogStoreTest {
         val insertedMovies = argumentCaptor<List<MovieImportStageEntity>>()
         verify(catalogSyncDao).insertMovieStages(insertedMovies.capture())
         assertThat(insertedMovies.firstValue.map { it.streamId }).containsExactly(2002L, 2003L).inOrder()
-        verify(catalogSyncDao).rebuildMovieFts()
+        verify(catalogSyncDao, never()).rebuildMovieFts()
     }
 
     @Test
-    fun `finalizeStagedImport rebuilds live and movie fts inside transaction`() = runTest {
+    fun `finalizeStagedImport leaves the search index to its triggers`() = runTest {
         val runner = TrackingTransactionRunner()
         whenever(categoryDao.getByProviderAndTypeSync(7L, ContentType.LIVE.name)).thenReturn(emptyList())
         whenever(categoryDao.getByProviderAndTypeSync(7L, ContentType.MOVIE.name)).thenReturn(emptyList())
@@ -710,8 +741,8 @@ class SyncCatalogStoreTest {
             includeMovies = true
         )
 
-        verify(catalogSyncDao).rebuildChannelFts()
-        verify(catalogSyncDao).rebuildMovieFts()
+        verify(catalogSyncDao, never()).rebuildChannelFts()
+        verify(catalogSyncDao, never()).rebuildMovieFts()
         verify(movieDao).restoreWatchProgress(7L)
     }
 
@@ -738,8 +769,8 @@ class SyncCatalogStoreTest {
         )
 
         assertThat(callbackInTransaction).isTrue()
-        verify(catalogSyncDao).rebuildMovieFts()
-        verify(catalogSyncDao).rebuildSeriesFts()
+        verify(catalogSyncDao, never()).rebuildMovieFts()
+        verify(catalogSyncDao, never()).rebuildSeriesFts()
         verify(movieDao).restoreWatchProgress(7L)
         verify(catalogSyncDao).clearMovieStages(7L, 101L)
         verify(catalogSyncDao).clearSeriesStages(7L, 202L)

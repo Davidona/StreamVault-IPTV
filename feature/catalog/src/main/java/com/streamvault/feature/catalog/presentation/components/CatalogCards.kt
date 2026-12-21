@@ -1,5 +1,6 @@
 ﻿package com.streamvault.feature.catalog.presentation.components
 
+import com.streamvault.core.ui.components.shell.BadgeScrimAlpha
 import com.streamvault.core.ui.design.BrowseShapes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
@@ -60,7 +61,9 @@ import com.streamvault.core.ui.image.ChannelLogoBadge
 import com.streamvault.core.ui.accessibility.rememberReducedMotionEnabled
 import com.streamvault.feature.catalog.presentation.components.MoviePosterCard
 import com.streamvault.feature.catalog.presentation.components.SeriesPosterCard
+import com.streamvault.core.ui.components.shell.ArtworkPillAlpha
 import com.streamvault.core.ui.components.shell.StatusPill
+import com.streamvault.core.ui.design.contentOnColor
 import com.streamvault.feature.catalog.presentation.components.formatVodRatingLabel
 import com.streamvault.domain.playback.archivePlaybackCapability
 import com.streamvault.core.ui.design.browse.AccentAmber
@@ -93,11 +96,12 @@ fun FocusableCard(
     isDragging: Boolean = false,
     semanticsDescription: String? = null,
     semanticsStateDescription: String? = null,
+    focusRequester: androidx.compose.ui.focus.FocusRequester? = null,
     content: @Composable BoxScope.(Boolean) -> Unit
 ) {
     var isFocused by remember { mutableStateOf(false) }
     val sounds = rememberTvInteractionSounds()
-    val focusRequester = remember { androidx.compose.ui.focus.FocusRequester() }
+    val focusRequester = focusRequester ?: remember { androidx.compose.ui.focus.FocusRequester() }
     val reducedMotionEnabled = rememberReducedMotionEnabled()
 
     val scale by animateFloatAsState(
@@ -182,13 +186,14 @@ fun ChannelCard(
     isReorderMode: Boolean = false,
     isDragging: Boolean = false,
     isRecording: Boolean = false,
-    isScheduledRecording: Boolean = false
+    isScheduledRecording: Boolean = false,
+    focusRequester: androidx.compose.ui.focus.FocusRequester? = null
 ) {
     val channelCardShape = LocalAppShapes.current.small
     val hasUsableArchive = channel.archivePlaybackCapability().canBuildReplayCandidate
     val channelDescription = buildString {
         append(
-            channel.number.takeIf { it > 0 }?.let {
+            channel.displayNumber?.let {
                 stringResource(R.string.a11y_channel_with_number, it, channel.name)
             } ?: channel.name
         )
@@ -216,7 +221,8 @@ fun ChannelCard(
         isReorderMode = isReorderMode,
         isDragging = isDragging,
         semanticsDescription = channelDescription,
-        semanticsStateDescription = if (isLocked) stringResource(R.string.a11y_locked) else null
+        semanticsStateDescription = if (isLocked) stringResource(R.string.a11y_locked) else null,
+        focusRequester = focusRequester
     ) { isFocused ->
         if (!isLocked) {
             ChannelLogoBadge(
@@ -305,7 +311,15 @@ fun ChannelCard(
                     StatusPill(label = stringResource(R.string.badge_error), containerColor = AccentRed, cornerRadius = 4.dp, horizontalPadding = 6.dp, verticalPadding = 2.dp)
                 }
                 if (hasUsableArchive) {
-                    StatusPill(label = stringResource(R.string.badge_catch_up), containerColor = Primary, cornerRadius = 4.dp, horizontalPadding = 6.dp, verticalPadding = 2.dp)
+                    StatusPill(
+                        label = stringResource(R.string.badge_catch_up),
+                        containerColor = Primary,
+                        contentColor = com.streamvault.core.ui.design.BrowseColors.OnPrimary,
+                        cornerRadius = 4.dp,
+                        horizontalPadding = 6.dp,
+                        verticalPadding = 2.dp,
+                        containerAlpha = ArtworkPillAlpha
+                    )
                 }
                 if (isRecording) {
                     StatusPill(label = stringResource(R.string.badge_recording), containerColor = AccentRed, cornerRadius = 4.dp, horizontalPadding = 6.dp, verticalPadding = 2.dp)
@@ -315,9 +329,11 @@ fun ChannelCard(
                 StatusPill(
                     label = stringResource(R.string.card_live_badge),
                     containerColor = AccentRed,
+                    contentColor = contentOnColor(AccentRed),
                     cornerRadius = 4.dp,
                     horizontalPadding = 6.dp,
-                    verticalPadding = 2.dp
+                    verticalPadding = 2.dp,
+                    containerAlpha = ArtworkPillAlpha
                 )
             }
         }
@@ -381,8 +397,13 @@ fun MovieCard(
     width: Dp = 136.dp,
     height: Dp = 204.dp
 ) {
+    val movieProvider = LocalVodProviderLabels.current[movie.providerId]
     val movieDescription = buildString {
         append(movie.name)
+        movieProvider?.let {
+            append(". ")
+            append(it)
+        }
         movie.year?.takeIf { it.isNotBlank() }?.let {
             append(". ")
             append(it)
@@ -467,7 +488,7 @@ fun MovieCard(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(6.dp)
-                        .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(4.dp))
+                        .background(Color.Black.copy(alpha = BadgeScrimAlpha), RoundedCornerShape(4.dp))
                         .padding(4.dp)
                 ) {
                     Icon(
@@ -498,8 +519,13 @@ fun SeriesCard(
     width: Dp = 136.dp,
     height: Dp = 204.dp
 ) {
+    val seriesProvider = LocalVodProviderLabels.current[series.providerId]
     val seriesDescription = buildString {
         append(series.name)
+        seriesProvider?.let {
+            append(". ")
+            append(it)
+        }
         subtitle?.takeIf { it.isNotBlank() }?.let {
             append(". ")
             append(it)
@@ -587,7 +613,7 @@ fun SeriesCard(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(6.dp)
-                        .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(4.dp))
+                        .background(Color.Black.copy(alpha = BadgeScrimAlpha), RoundedCornerShape(4.dp))
                         .padding(4.dp)
                 ) {
                     Icon(

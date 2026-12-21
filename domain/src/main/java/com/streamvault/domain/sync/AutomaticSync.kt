@@ -1,8 +1,8 @@
 package com.streamvault.domain.sync
 
 import com.streamvault.domain.model.GuideSourcePolicy
+import com.streamvault.domain.model.ProviderContentPolicy
 import com.streamvault.domain.model.ProviderEpgSyncMode
-import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.SyncMetadata
 
 /** Persisted policy with independent section selection. Times are local preferred windows. */
@@ -45,34 +45,51 @@ data class AutomaticSyncConfiguration(
 
 enum class RefreshSection { LIVE, MOVIES, SERIES, EPG }
 
+/** Whether the provider's content settings allow this refresh section at all. */
+fun ProviderContentPolicy.allows(section: RefreshSection): Boolean = when (section) {
+    RefreshSection.LIVE -> liveEnabled
+    RefreshSection.MOVIES -> moviesEnabled
+    RefreshSection.SERIES -> seriesEnabled
+    RefreshSection.EPG -> guideEnabled
+}
+
 data class ProviderRefreshPlan(val sections: List<RefreshSection>, val nextDueAt: Long?)
 
 /** Used by both explicit refreshes and automatic checks; it never uses attempt timestamps. */
 object ProviderRefreshPlanner {
     /**
-     * Whether a guide pass has work to do. SKIP stops only the provider's own guide: external
-     * XMLTV sources (policy AUTO or EXTERNAL_ONLY) keep refreshing and mappings are re-resolved.
+     * Whether a guide pass has work to do: the provider's content settings must allow the guide
+     * ([ProviderContentPolicy.guideEnabled]; Live on and the guide not disabled). SKIP stops only
+     * the provider's own guide: external XMLTV sources (policy AUTO or EXTERNAL_ONLY) keep
+     * refreshing and mappings are re-resolved.
      */
-    fun guideWorkAvailable(epgSyncMode: ProviderEpgSyncMode, guidePolicy: GuideSourcePolicy): Boolean =
-        epgSyncMode != ProviderEpgSyncMode.SKIP ||
-            guidePolicy == GuideSourcePolicy.AUTO || guidePolicy == GuideSourcePolicy.EXTERNAL_ONLY
+    fun guideWorkAvailable(epgSyncMode: ProviderEpgSyncMode, contentPolicy: ProviderContentPolicy): Boolean =
+        contentPolicy.guideEnabled && (
+            epgSyncMode != ProviderEpgSyncMode.SKIP ||
+                contentPolicy.guideSourcePolicy == GuideSourcePolicy.AUTO ||
+                contentPolicy.guideSourcePolicy == GuideSourcePolicy.EXTERNAL_ONLY
+            )
 
+    /**
+     * The sections due for refresh: the per-type rules, intersected with the provider's content
+     * settings ([contentPolicy] always wins, decision D10) and the automatic sync settings.
+     */
     fun plan(
-        type: ProviderType,
+        contentPolicy: ProviderContentPolicy,
         metadata: SyncMetadata?,
         settings: AutomaticSyncSettings,
         now: Long,
         force: Boolean = false,
-        epgAvailable: Boolean = true,
-        unifiedVod: Boolean = false
+        epgSyncMode: ProviderEpgSyncMode = ProviderEpgSyncMode.BACKGROUND
     ): ProviderRefreshPlan {
         if (!force && !settings.enabled) return ProviderRefreshPlan(emptyList(), null)
         val policy = settings.normalized()
+        val guideAvailable = guideWorkAvailable(epgSyncMode, contentPolicy)
         val candidates = buildList {
-            if (policy.live && type != ProviderType.JELLYFIN) add(RefreshSection.LIVE to (metadata?.lastLiveSuccess ?: 0L))
-            if (policy.movies) add(RefreshSection.MOVIES to (metadata?.lastMovieSuccess ?: 0L))
-            if (policy.series && type != ProviderType.M3U && !unifiedVod) add(RefreshSection.SERIES to (metadata?.lastSeriesSuccess ?: 0L))
-            if (policy.epg && epgAvailable && type != ProviderType.JELLYFIN) add(RefreshSection.EPG to (metadata?.lastEpgSuccess ?: 0L))
+            if (policy.live && contentPolicy.allows(RefreshSection.LIVE)) add(RefreshSection.LIVE to (metadata?.lastLiveSuccess ?: 0L))
+            if (policy.movies && contentPolicy.allows(RefreshSection.MOVIES)) add(RefreshSection.MOVIES to (metadata?.lastMovieSuccess ?: 0L))
+            if (policy.series && contentPolicy.allows(RefreshSection.SERIES)) add(RefreshSection.SERIES to (metadata?.lastSeriesSuccess ?: 0L))
+            if (policy.epg && guideAvailable) add(RefreshSection.EPG to (metadata?.lastEpgSuccess ?: 0L))
         }
         val due = candidates.map { (section, success) ->
             val interval = (if (section == RefreshSection.EPG) policy.epgHours else policy.catalogHours) * 3_600_000L

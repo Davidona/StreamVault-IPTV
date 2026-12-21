@@ -5,6 +5,7 @@ package com.streamvault.player.playback
 import android.net.Uri
 import androidx.media3.common.C
 import androidx.media3.exoplayer.hls.playlist.HlsMediaPlaylist
+import androidx.media3.exoplayer.hls.playlist.HlsMultivariantPlaylist
 import com.google.common.truth.Truth.assertThat
 import java.io.ByteArrayInputStream
 import org.junit.Test
@@ -39,6 +40,46 @@ class LenientHlsPlaylistParserFactoryTest {
 
         assertThat(playlist.startOffsetUs).isEqualTo(C.TIME_UNSET)
         assertThat(playlist.serverControl.holdBackUs).isEqualTo(6_000_000L)
+    }
+
+    @Test
+    fun `window shorter than the request is clamped to keep one segment before the start`() {
+        // 8 x 2 s = 16 s window; a 30 s request becomes 14 s, above the 6 s source target.
+        val playlist = parse(
+            mediaPlaylist(targetDurationSeconds = 2, segmentCount = 8),
+            stabilityTargetOffsetMs = 30_000L
+        )
+
+        assertThat(playlist.durationUs).isEqualTo(16_000_000L)
+        assertThat(playlist.startOffsetUs).isEqualTo(2_000_000L)
+    }
+
+    @Test
+    fun `long window gets the full requested target`() {
+        val playlist = parse(
+            mediaPlaylist(targetDurationSeconds = 2, segmentCount = 30),
+            stabilityTargetOffsetMs = 30_000L
+        )
+
+        assertThat(playlist.durationUs).isEqualTo(60_000_000L)
+        assertThat(playlist.startOffsetUs).isEqualTo(30_000_000L)
+    }
+
+    @Test
+    fun `clamped target that does not exceed the source target is not applied`() {
+        // 5 x 2 s = 10 s window leaves 8 s; the 6 s source target stays, 8 s is still deeper.
+        val deeper = parse(
+            mediaPlaylist(targetDurationSeconds = 2, segmentCount = 5),
+            stabilityTargetOffsetMs = 30_000L
+        )
+        assertThat(deeper.startOffsetUs).isEqualTo(2_000_000L)
+
+        // 6 x 6 s = 36 s window leaves 30 s, but a 15 s request is below the 18 s source target.
+        val shallower = parse(
+            mediaPlaylist(targetDurationSeconds = 6, segmentCount = 6),
+            stabilityTargetOffsetMs = 15_000L
+        )
+        assertThat(shallower.startOffsetUs).isEqualTo(C.TIME_UNSET)
     }
 
     @Test
@@ -158,6 +199,118 @@ class LenientHlsPlaylistParserFactoryTest {
             .containsExactlyElementsIn(original.segments.map { it.durationUs })
         assertThat(floored.segments.map { it.relativeStartTimeUs })
             .containsExactlyElementsIn(original.segments.map { it.relativeStartTimeUs })
+    }
+
+    @Test
+    fun `video only variant codecs are dropped so muxed audio is discovered from segments`() {
+        // Playlist shape from GitHub #384: MP2 audio muxed in the segments, not declared.
+        val playlist = parseMultivariant(
+            """
+            #EXTM3U
+            #EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=2210000,BANDWIDTH=2770000,RESOLUTION=1024x576,FRAME-RATE=25.000,CODECS="avc1.4d401e",CLOSED-CAPTIONS=NONE
+            tracks-v1a1/mono.m3u8
+            """.trimIndent()
+        )
+
+        val variant = playlist.variants.single()
+        assertThat(variant.format.codecs).isNull()
+        assertThat(variant.url.toString()).isEqualTo("https://example.test/tracks-v1a1/mono.m3u8")
+        assertThat(variant.format.bitrate).isEqualTo(2_770_000)
+        assertThat(variant.format.averageBitrate).isEqualTo(2_210_000)
+        assertThat(variant.format.width).isEqualTo(1024)
+        assertThat(variant.format.height).isEqualTo(576)
+        assertThat(variant.format.frameRate).isEqualTo(25f)
+        assertThat(playlist.muxedCaptionFormats).isEmpty()
+    }
+
+    @Test
+    fun `codecs attribute is dropped wherever it sits in the attribute list`() {
+        val playlist = parseMultivariant(
+            """
+            #EXTM3U
+            #EXT-X-STREAM-INF:CODECS="avc1.64001f",BANDWIDTH=1500000
+            first.m3u8
+            #EXT-X-STREAM-INF:BANDWIDTH=800000, CODECS="hvc1.1.6.L93.B0"
+            last.m3u8
+            #EXT-X-STREAM-INF:BANDWIDTH=3000000,SUPPLEMENTAL-CODECS="dvh1.08.07/db4h",CODECS="hvc1.2.4.L150.B0",RESOLUTION=1920x1080
+            dolby.m3u8
+            """.trimIndent()
+        )
+
+        assertThat(playlist.variants.map { it.format.codecs }).containsExactly(null, null, null)
+        assertThat(playlist.variants.map { it.format.bitrate }).containsExactly(1_500_000, 800_000, 3_000_000)
+        assertThat(playlist.variants[2].format.height).isEqualTo(1080)
+    }
+
+    @Test
+    fun `variants that declare an audio codec keep their codecs`() {
+        val playlist = parseMultivariant(
+            """
+            #EXTM3U
+            #EXT-X-STREAM-INF:BANDWIDTH=2770000,CODECS="avc1.4d401e,mp4a.40.2"
+            av.m3u8
+            #EXT-X-STREAM-INF:BANDWIDTH=128000,CODECS="mp4a.40.2"
+            audio-only.m3u8
+            """.trimIndent()
+        )
+
+        assertThat(playlist.variants.map { it.format.codecs })
+            .containsExactly("avc1.4d401e,mp4a.40.2", "mp4a.40.2")
+            .inOrder()
+    }
+
+    @Test
+    fun `video only variants keep codecs when audio comes from separate renditions`() {
+        val playlist = parseMultivariant(
+            """
+            #EXTM3U
+            #EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="aud",NAME="English",DEFAULT=YES,URI="audio/en.m3u8"
+            #EXT-X-STREAM-INF:BANDWIDTH=2770000,CODECS="avc1.4d401e",AUDIO="aud"
+            video.m3u8
+            """.trimIndent()
+        )
+
+        assertThat(playlist.variants.single().format.codecs).isEqualTo("avc1.4d401e")
+        assertThat(playlist.audios).hasSize(1)
+    }
+
+    @Test
+    fun `video only variant codecs are dropped when the audio rendition is muxed`() {
+        val playlist = parseMultivariant(
+            """
+            #EXTM3U
+            #EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="aud",NAME="Main",DEFAULT=YES
+            #EXT-X-STREAM-INF:BANDWIDTH=2770000,CODECS="avc1.4d401e",AUDIO="aud"
+            video.m3u8
+            """.trimIndent()
+        )
+
+        assertThat(playlist.variants.single().format.codecs).isNull()
+        assertThat(playlist.audios).isEmpty()
+    }
+
+    @Test
+    fun `variants without codecs and media playlists are unchanged`() {
+        val playlist = parseMultivariant(
+            """
+            #EXTM3U
+            #EXT-X-STREAM-INF:BANDWIDTH=2770000,RESOLUTION=1280x720
+            plain.m3u8
+            """.trimIndent()
+        )
+        val mediaText = mediaPlaylist(targetDurationSeconds = 2, segmentCount = 3)
+
+        assertThat(playlist.variants.single().format.codecs).isNull()
+        assertThat(playlist.variants.single().format.height).isEqualTo(720)
+        assertThat(parse(mediaText, stabilityTargetOffsetMs = null).segments).hasSize(3)
+    }
+
+    private fun parseMultivariant(text: String): HlsMultivariantPlaylist {
+        val parser = LenientHlsPlaylistParserFactory().createPlaylistParser()
+        return parser.parse(
+            Uri.parse("https://example.test/index.m3u8"),
+            ByteArrayInputStream(text.toByteArray(Charsets.UTF_8))
+        ) as HlsMultivariantPlaylist
     }
 
     private fun parse(text: String, stabilityTargetOffsetMs: Long?): HlsMediaPlaylist {

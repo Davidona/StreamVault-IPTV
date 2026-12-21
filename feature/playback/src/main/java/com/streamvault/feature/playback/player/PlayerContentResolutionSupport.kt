@@ -42,7 +42,8 @@ internal fun buildSeriesEpisodeResolution(
     seasonNumber: Int?,
     episodeNumber: Int?,
     currentContentType: ContentType,
-    currentArtworkUrl: String?
+    currentArtworkUrl: String?,
+    episodeTitle: (Episode) -> String? = { null }
 ): SeriesEpisodeResolution {
     val resolvedEpisode = resolveEpisode(series, episodeId, seasonNumber, episodeNumber)
     return SeriesEpisodeResolution(
@@ -54,7 +55,7 @@ internal fun buildSeriesEpisodeResolution(
             currentArtworkUrl
         },
         resolvedTitle = if (resolvedEpisode != null && currentContentType == ContentType.SERIES_EPISODE) {
-            buildEpisodePlaybackTitle(resolvedEpisode)
+            episodeTitle(resolvedEpisode)
         } else {
             null
         },

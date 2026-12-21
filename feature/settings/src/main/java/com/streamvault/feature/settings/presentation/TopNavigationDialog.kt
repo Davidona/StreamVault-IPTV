@@ -29,8 +29,9 @@ import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
 import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.design.FocusSpec
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.core.ui.theme.OnSurface
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.domain.model.AppTopLevelDestination
 
@@ -58,7 +59,7 @@ fun TopNavigationDialog(
             Text(
                 text = stringResource(R.string.settings_top_navigation_landing_note),
                 style = MaterialTheme.typography.bodySmall,
-                color = OnSurfaceDim
+                color = TextSecondary
             )
             displayDestinations.forEachIndexed { index, destination ->
                 TopNavigationDialogRow(
@@ -125,6 +126,30 @@ private fun TopNavigationDialogRow(
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit
 ) {
+    if (currentAppLayout().isPhone) {
+        PhoneReorderRow(
+            title = stringResource(destination.labelResId()),
+            status = if (destination.isRequired) {
+                stringResource(R.string.settings_top_navigation_required)
+            } else if (enabled) {
+                stringResource(R.string.settings_top_navigation_visible)
+            } else {
+                stringResource(R.string.settings_top_navigation_hidden)
+            },
+            actionLabel = stringResource(
+                if (enabled) R.string.settings_top_navigation_visible else R.string.settings_top_navigation_hidden
+            ),
+            actionSelected = enabled,
+            actionEnabled = !destination.isRequired,
+            onAction = { onEnabledChange(!enabled) },
+            showMoveButtons = true,
+            canMoveUp = canMoveUp,
+            canMoveDown = canMoveDown,
+            onMoveUp = onMoveUp,
+            onMoveDown = onMoveDown
+        )
+        return
+    }
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -154,7 +179,7 @@ private fun TopNavigationDialogRow(
                         stringResource(R.string.settings_top_navigation_hidden)
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (destination.isRequired) Primary else OnSurfaceDim
+                    color = if (destination.isRequired) Primary else TextSecondary
                 )
             }
             NavigationVisibilityToggle(
@@ -215,7 +240,7 @@ private fun NavigationVisibilityToggle(
             Box(
                 modifier = Modifier
                     .background(
-                        color = if (enabled) Primary else OnSurfaceDim,
+                        color = if (enabled) Primary else TextSecondary,
                         shape = RoundedCornerShape(999.dp)
                     )
                     .padding(horizontal = 8.dp, vertical = 2.dp)

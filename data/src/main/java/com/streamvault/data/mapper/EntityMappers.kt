@@ -46,7 +46,12 @@ fun CombinedM3uProfileEntity.toDomain(
     enabled = enabled,
     members = members,
     createdAt = createdAt,
-    updatedAt = updatedAt
+    updatedAt = updatedAt,
+    options = com.streamvault.domain.model.CombinedSourceOptions(
+        mergeLiveCategories = mergeLiveCategories,
+        includeMovies = includeMovies,
+        includeSeries = includeSeries
+    )
 )
 
 fun CombinedM3uProfileMemberWithProvider.toDomain() = CombinedM3uProfileMember(
@@ -99,6 +104,7 @@ fun ChannelEntity.toDomain(): Channel {
         catchUpSource = catchUpSource,
         catchUpType = catchUpType,
         catchUpCorrectionSeconds = catchUpCorrectionSeconds,
+        epgShiftMinutes = epgShiftMinutes,
         providerId = providerId,
         isAdult = isAdult,
         isUserProtected = isUserProtected,
@@ -140,6 +146,7 @@ fun Channel.toEntity(): ChannelEntity {
         catchUpSource = catchUpSource.takeUnless { xtreamLiveToken != null },
         catchUpType = catchUpType.takeUnless { xtreamLiveToken != null },
         catchUpCorrectionSeconds = catchUpCorrectionSeconds,
+        epgShiftMinutes = epgShiftMinutes,
         providerId = providerId,
         isAdult = isAdult,
         isUserProtected = isUserProtected,

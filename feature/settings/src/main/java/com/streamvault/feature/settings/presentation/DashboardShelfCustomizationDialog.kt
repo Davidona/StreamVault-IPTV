@@ -28,9 +28,10 @@ import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
 import com.streamvault.core.ui.design.FocusSpec
 import com.streamvault.core.ui.interaction.TvButton
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.theme.OnSurface
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.domain.model.AppHomeDashboardShelf
 
@@ -62,7 +63,7 @@ fun DashboardShelfCustomizationDialog(
                 Text(
                     text = stringResource(R.string.settings_home_dashboard_enabled_empty),
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim,
+                    color = TextSecondary,
                     modifier = Modifier.padding(bottom = 10.dp)
                 )
             }
@@ -149,6 +150,30 @@ private fun DashboardShelfCustomizationRow(
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit
 ) {
+    if (currentAppLayout().isPhone) {
+        Box(modifier = Modifier.padding(bottom = 10.dp)) {
+            PhoneReorderRow(
+                title = stringResource(shelf.labelResId()),
+                status = stringResource(
+                    if (isEnabled) R.string.settings_top_navigation_visible
+                    else R.string.settings_top_navigation_hidden
+                ),
+                actionLabel = stringResource(
+                    if (isEnabled) R.string.settings_home_dashboard_remove
+                    else R.string.settings_home_dashboard_add
+                ),
+                actionSelected = false,
+                actionEnabled = true,
+                onAction = onPrimaryAction,
+                showMoveButtons = isEnabled,
+                canMoveUp = canMoveUp,
+                canMoveDown = canMoveDown,
+                onMoveUp = onMoveUp,
+                onMoveDown = onMoveDown
+            )
+        }
+        return
+    }
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -176,7 +201,7 @@ private fun DashboardShelfCustomizationRow(
                         else R.string.settings_top_navigation_hidden
                     ),
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (isEnabled) Primary else OnSurfaceDim
+                    color = if (isEnabled) Primary else TextSecondary
                 )
             }
             DashboardShelfActionChip(

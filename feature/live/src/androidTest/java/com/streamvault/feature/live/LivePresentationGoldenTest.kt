@@ -20,6 +20,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.streamvault.core.ui.theme.StreamVaultTheme
 import com.streamvault.domain.model.ActiveLiveSource
 import com.streamvault.domain.model.ActiveLiveSourceOption
+import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ContentType
@@ -141,18 +142,23 @@ class LivePresentationGoldenTest {
                     ActiveLiveSourceOption(
                         source = ActiveLiveSource.ProviderSource(7L),
                         title = "Primary Provider",
-                        subtitle = "1467 channels"
+                        providerType = ProviderType.XTREAM_CODES
+                    ),
+                    ActiveLiveSourceOption(
+                        source = ActiveLiveSource.ProviderSource(8L),
+                        title = "Backup playlist with a very long provider name that has to ellipsize",
+                        providerType = ProviderType.M3U
                     ),
                     ActiveLiveSourceOption(
                         source = ActiveLiveSource.CombinedM3uSource(12L),
                         title = "Combined playlist",
-                        subtitle = "Unavailable",
                         isEnabled = false
                     )
                 ),
                 onSourceSelected = {},
-                initiallyExpanded = true,
-                modifier = Modifier.testTag("source-switcher")
+                expanded = true,
+                onExpandedChange = {},
+                modifier = Modifier.width(320.dp).testTag("source-switcher")
             )
         }
     }

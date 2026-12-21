@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_dns_title">Захищений DNS</string>
+    <string name="private_dns_description">Використовувати зашифрований DNS-сервер лише для StreamVault</string>
+    <string name="private_dns_help">За замовчуванням StreamVault використовує DNS пристрою, зокрема налаштування Android «Приватний DNS». Виберіть нижче захищений DNS-сервер, який використовуватиметься лише в StreamVault, наприклад на телевізорах, що приховують «Приватний DNS».</string>
+    <string name="private_dns_device_status">Приватний DNS пристрою</string>
+    <string name="private_dns_device_off">Вимк.</string>
+    <string name="private_dns_device_automatic">Автоматично</string>
+    <string name="private_dns_device_unknown">Цей пристрій не повідомляє</string>
+    <string name="private_dns_option_device">DNS пристрою (за замовчуванням)</string>
+    <string name="private_dns_option_device_summary">Використовує DNS, налаштований на пристрої</string>
+    <string name="private_dns_option_preset_summary">Зашифровано через DNS over HTTPS</string>
+    <string name="private_dns_option_custom_doh">Власний DNS over HTTPS</string>
+    <string name="private_dns_option_custom_dot">Власний DNS over TLS</string>
+    <string name="private_dns_not_set">Не задано</string>
+    <string name="private_dns_selected_value">Вибрано · %1$s</string>
+    <string name="private_dns_strict">Блокувати підключення, якщо захищений DNS не працює</string>
+    <string name="private_dns_strict_summary">Якщо вимкнено, StreamVault використовує DNS пристрою, доки захищений DNS-сервер недоступний.</string>
+    <string name="private_dns_strict_unavailable">Спершу виберіть захищений DNS-сервер.</string>
+    <string name="private_dns_test">Перевірити DNS-сервер</string>
+    <string name="private_dns_test_idle">Перевіряє, чи відповідає вибраний DNS-сервер</string>
+    <string name="private_dns_test_running">Перевірка…</string>
+    <string name="private_dns_test_working">Працює · %1$d мс</string>
+    <string name="private_dns_test_unreachable">Не вдалося зв\'язатися з DNS-сервером</string>
+    <string name="private_dns_test_invalid">Адреса сервера недійсна</string>
+    <string name="private_dns_save_failed">Не вдалося зберегти налаштування DNS. Спробуйте ще раз.</string>
+    <string name="private_dns_doh_dialog_subtitle">Введіть повну адресу DNS-сервера з https://, наприклад https://dns.nextdns.io/abc123</string>
+    <string name="private_dns_dot_dialog_subtitle">Введіть ім\'я хоста DNS-сервера, як у налаштуванні Android «Приватний DNS», наприклад dns.adguard-dns.com</string>
+    <string name="private_dns_address_label">Адреса сервера</string>
+    <string name="private_dns_use_device_hostname">Використовувати сервер пристрою: %1$s</string>
+    <string name="private_dns_invalid_doh">Введіть адресу, що починається з https://</string>
+    <string name="private_dns_invalid_dot">Введіть ім\'я хоста, наприклад dns.example.com</string>
+</resources>

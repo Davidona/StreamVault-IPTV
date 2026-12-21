@@ -50,7 +50,6 @@
     <string name="home_locked_short">ĐÃ KHÓA</string>
     <string name="home_reorder_channels">Sắp xếp lại kênh</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d vị trí</string>
-    <string name="live_preview_loading">Đang tải xem trước…</string>
     <string name="live_preview_no_epg">Không có thông tin lịch phát sóng</string>
     <string name="live_preview_open_hint">Nhấn OK lần nữa để mở kênh này</string>
     <string name="live_preview_placeholder_subtitle">Ở chế độ Pro, nhấn lần đầu để xem trước luồng và nhấn lần hai để mở phát toàn màn hình.</string>
@@ -239,6 +238,7 @@
     <string name="epg_view_scheduled_only_off">Tất cả kênh đã tải</string>
     <string name="epg_view_scheduled_only_on">Chỉ có lịch</string>
     <string name="epg_watch_archive">Phát xem lại</string>
+    <string name="epg_archive_rejected">Chương trình này không còn hỗ trợ xem lại.</string>
     <string name="epg_watch_live">Xem trực tiếp</string>
     <string name="guide_shell_subtitle">Bộ lọc hướng dẫn, mật độ lịch và chi tiết chương trình tập trung trong một giao diện ưu tiên điều khiển từ xa.</string>
     <string name="nav_epg">Hướng dẫn</string>
@@ -369,9 +369,10 @@
     <string name="live_parental_pin_locked_out">Nhập sai mã PIN quá nhiều lần. Hãy thử lại sau %1$d phút.</string>
     <string name="epg_updated_just_now">Vừa cập nhật</string>
     <string name="epg_updated_minutes_ago">%1$d phút trước</string>
-    <string name="epg_source_combined_m3u">M3U kết hợp</string>
+    <string name="epg_source_combined_m3u">Nguồn kết hợp</string>
     <string name="epg_source_m3u_playlist">Danh sách phát M3U</string>
-    <string name="epg_archive_summary_combined">Dữ liệu hướng dẫn được gộp từ các nguồn EPG riêng của từng danh sách phát thành viên.</string>
+    <string name="live_source_playlist">Danh sách phát</string>
+    <string name="epg_archive_summary_combined">Dữ liệu hướng dẫn được gộp từ các nguồn EPG riêng của từng nhà cung cấp thành viên.</string>
     <string name="epg_archive_summary_xtream">Xem lại Xtream phụ thuộc vào các kênh có bật lưu trữ và ID luồng xem lại hợp lệ từ nhà cung cấp.</string>
     <string name="epg_archive_summary_m3u_limited">Xem lại M3U bị hạn chế: kho lưu trữ phụ thuộc vào mẫu của nhà cung cấp và nếu không có XMLTV thì độ phủ hướng dẫn kém hơn.</string>
     <string name="epg_archive_summary_m3u">Xem lại M3U phụ thuộc vào mẫu catch-up của nhà cung cấp và dữ liệu hướng dẫn khớp.</string>
@@ -425,4 +426,21 @@
     <string name="live_sports_session_stage">Chặng %1$d</string>
     <string name="live_sports_session_group_stage">Vòng bảng</string>
     <string name="live_epg_playlist_source_name">Hướng dẫn danh sách phát %1$d</string>
+    <string name="epg_recording_conflict_notice">Bản ghi xung đột với bản ghi hiện có</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="other">%d kết quả</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="other">%d kênh</item>
+    </plurals>
+    <string name="live_phone_pinned">Đã ghim</string>
+    <string name="live_phone_sources_title">Nguồn</string>
+    <string name="live_phone_multi_view">Chia đôi</string>
+    <string name="live_phone_move_up">Di chuyển %1$s lên</string>
+    <string name="live_phone_move_down">Di chuyển %1$s xuống</string>
+    <string name="live_phone_item_options">Tùy chọn cho %1$s</string>
+    <string name="epg_phone_schedule_for_channel">Lịch phát sóng của %1$s</string>
+    <string name="live_order_editor_hint_phone">Chạm vào một hàng, rồi dùng các mũi tên để di chuyển. Lưu thứ tự khi bạn xong.</string>
+    <string name="live_source_single_stream">Luồng đơn</string>
+    <string name="live_source_no_content_yet">Nhà cung cấp này chưa có nội dung. Quá trình đồng bộ vẫn tiếp tục trong nền.</string>
 </resources>

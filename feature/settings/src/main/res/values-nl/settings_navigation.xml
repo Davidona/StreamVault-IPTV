@@ -39,6 +39,7 @@
     <string name="settings_page_live_filters_description">Kies welke snelkoppelingen boven je kanalen verschijnen.</string>
     <string name="settings_page_timeshift">Live afspelen en timeshift</string>
     <string name="settings_page_timeshift_description">Pauzeer live tv, kies een streamformaat en beheer het schakelen tussen kanalen.</string>
+    <string name="settings_page_clock">Klok</string>
     <string name="settings_page_clock_description">Laat een klok zien terwijl je kijkt en kies de positie en stijl ervan.</string>
     <string name="settings_page_multiview">Multiview</string>
     <string name="settings_page_multiview_description">Schermopstelling en verbindingslimieten van de provider.</string>

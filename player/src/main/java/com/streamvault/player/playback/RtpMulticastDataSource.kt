@@ -57,7 +57,8 @@ private const val RTP_FIXED_HEADER_SIZE = 12
 internal class RtpMulticastDataSource(
     private val socketTimeoutMs: Int = UdpDataSource.DEFAULT_SOCKET_TIMEOUT_MILLIS,
     maxPacketSize: Int = MAX_PACKET_SIZE,
-    private val acquireMulticastLock: () -> (() -> Unit)? = { null }
+    private val acquireMulticastLock: () -> (() -> Unit)? = { null },
+    private val multicastSocketFactory: (InetSocketAddress) -> MulticastSocket = { MulticastSocket(it) }
 ) : BaseDataSource(/* isNetwork= */ true) {
     private val packetBuffer = ByteArray(maxPacketSize)
     private val packet = DatagramPacket(packetBuffer, 0, maxPacketSize)
@@ -77,20 +78,23 @@ internal class RtpMulticastDataSource(
         try {
             val socketAddress = datagramBindAddress(dataSpec.uri.host, port)
             val address = socketAddress.address
-            socket = if (address.isMulticastAddress) {
+            if (address.isMulticastAddress) {
                 releaseMulticastLock = acquireMulticastLock()
-                MulticastSocket(socketAddress).also { multicast ->
-                    @Suppress("DEPRECATION")
-                    multicast.joinGroup(address)
-                    multicastSocket = multicast
-                    groupAddress = address
-                }
+                val multicast = multicastSocketFactory(socketAddress)
+                // Track the socket first so close() can release it if joining fails.
+                socket = multicast
+                multicastSocket = multicast
+                @Suppress("DEPRECATION")
+                multicast.joinGroup(address)
+                groupAddress = address
             } else {
-                DatagramSocket(socketAddress)
+                socket = DatagramSocket(socketAddress)
             }
             socket?.soTimeout = socketTimeoutMs
-        } catch (error: SecurityException) {
-            throw IOException(error)
+        } catch (error: Throwable) {
+            // open() failed, so the player will not call close(): release the socket and lock here.
+            close()
+            throw if (error is SecurityException) IOException(error) else error
         }
         opened = true
         transferStarted(dataSpec)
@@ -128,7 +132,7 @@ internal class RtpMulticastDataSource(
         }
         groupAddress = null
         multicastSocket = null
-        socket?.close()
+        runCatching { socket?.close() }
         socket = null
         releaseMulticastLock?.let { release -> runCatching { release() } }
         releaseMulticastLock = null

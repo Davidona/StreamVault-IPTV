@@ -35,6 +35,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
+import com.streamvault.core.ui.components.TvOutlinedTextField
+import com.streamvault.core.ui.components.tvOutlinedFieldColors
 
 @HiltViewModel
 class PlaybackWebhookSettingsViewModel @Inject constructor(val webhooks: PlaybackWebhooks) : ViewModel() {
@@ -199,15 +201,12 @@ internal fun PlaybackWebhookSettingsPage(modifier: Modifier = Modifier,
     val palette = AppColors.current
     CompositionLocalProvider(LocalTextSelectionColors provides TextSelectionColors(
         handleColor = palette.focus, backgroundColor = palette.focus.copy(alpha = 0.22f))) {
-    OutlinedTextField(value, { change(it.take(4096)) }, modifier = modifier.fillMaxWidth(), singleLine = true,
-        label = { Text(label, style = MaterialTheme.typography.bodyMedium, color = palette.textPrimary,
+    TvOutlinedTextField(value, { change(it.take(4096)) }, modifier = modifier.fillMaxWidth(), singleLine = true,
+        label = { Text(label, style = MaterialTheme.typography.bodyMedium,
             maxLines = 1, overflow = TextOverflow.Ellipsis) },
         textStyle = MaterialTheme.typography.bodyMedium,
         visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
-        colors = OutlinedTextFieldDefaults.colors(focusedContainerColor = palette.surfaceElevated,
-            unfocusedContainerColor = palette.surfaceElevated, focusedTextColor = palette.textPrimary,
-            unfocusedTextColor = palette.textPrimary, focusedBorderColor = palette.focus,
-            unfocusedBorderColor = palette.focus, cursorColor = palette.focus))
+        colors = { containerFocused -> tvOutlinedFieldColors(containerFocused) })
     }
 }
 

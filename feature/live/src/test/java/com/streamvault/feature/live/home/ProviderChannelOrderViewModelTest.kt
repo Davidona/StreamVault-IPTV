@@ -173,7 +173,7 @@ class ProviderChannelOrderViewModelTest {
     @Test fun `opening manual editor starts from effective default across complete category`() = runTest {
         whenever(preferences.defaultLiveChannelOrder).thenReturn(flowOf(LiveChannelOrderMode.TITLE_DESC))
         load()
-        assertThat(model.uiState.value.channels.first().id).isEqualTo(999L)
+        assertThat(model.uiState.value.channels.first().id).isEqualTo(2000L)
         model.move(model.uiState.value.channels.last(), 1)
         model.save()
         advanceUntilIdle()
@@ -201,7 +201,7 @@ class ProviderChannelOrderViewModelTest {
         whenever(orders.save(any(), any(), any())).thenAnswer { LiveChannelOrderSaveResult.Saved(it.getArgument(2)) }
         load()
         model.selectMode(LiveChannelOrderMode.TITLE_DESC)
-        assertThat(model.uiState.value.channels.first().id).isEqualTo(999L)
+        assertThat(model.uiState.value.channels.first().id).isEqualTo(2000L)
         verify(orders, never()).save(any(), any(), any())
         model.reset()
         load()

@@ -14,8 +14,12 @@ import coil3.request.crossfade
 import com.streamvault.app.diagnostics.CrashReportStore
 import com.streamvault.app.diagnostics.RuntimeDiagnosticsManager
 import com.streamvault.core.ui.accessibility.isReducedMotionEnabled
+import androidx.lifecycle.ProcessLifecycleOwner
+import com.streamvault.data.network.dns.UniversalPrivateDnsResolver
 import com.streamvault.data.preferences.PreferencesRepository
+import com.streamvault.domain.manager.ParentalControlManager
 import com.streamvault.data.remote.jellyfin.JellyfinImageAuthInterceptor
+import com.streamvault.data.util.ProviderUrlProtocolResolver
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -51,6 +55,17 @@ class StreamVaultApp : Application(), SingletonImageLoader.Factory {
     @Inject
     lateinit var preferencesRepository: PreferencesRepository
 
+    // Lazy: constructing the manager reads the unlock session through EncryptedSharedPreferences
+    // (Keystore/Tink), which must not run on the main thread during Application.onCreate.
+    @Inject
+    lateinit var parentalControlManager: dagger.Lazy<ParentalControlManager>
+
+    @Inject
+    lateinit var watchProgressSync: dagger.Lazy<com.streamvault.domain.sync.progress.WatchProgressSync>
+
+    @Inject
+    lateinit var universalPrivateDnsResolver: UniversalPrivateDnsResolver
+
     private val imageOkHttpClient: OkHttpClient by lazy {
         okHttpClient.get().newBuilder()
             .addInterceptor(jellyfinImageAuthInterceptor.get())
@@ -71,6 +86,9 @@ class StreamVaultApp : Application(), SingletonImageLoader.Factory {
     override fun onCreate() {
         super.onCreate()
         CrashReportStore.install(this)
+        com.streamvault.core.ui.time.UiTimeFormatEnvironment.install(this)
+        ProviderUrlProtocolResolver.configureDns(universalPrivateDnsResolver)
+        universalPrivateDnsResolver.loadSettings()
         // Keep Application resources (view models, services, notifications, TV rows) on the
         // language chosen in Settings, not just the Compose tree.
         CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).launch {
@@ -78,6 +96,16 @@ class StreamVaultApp : Application(), SingletonImageLoader.Factory {
                 .distinctUntilChanged()
                 .collect { languageTag -> AppLanguage.apply(resources, languageTag) }
         }
+        // Unlocked parental categories re-lock when the whole app leaves the foreground.
+        ProcessLifecycleOwner.get().lifecycle.addObserver(ParentalRelockObserver { parentalControlManager.get() })
+        // Returning to the app pulls watch progress other devices uploaded (throttled by the sync layer);
+        // leaving it uploads this device's changes at once.
+        ProcessLifecycleOwner.get().lifecycle.addObserver(
+            com.streamvault.app.sync.WatchProgressForegroundObserver(
+                requestPull = { watchProgressSync.get().requestPull() },
+                requestImmediatePush = { watchProgressSync.get().requestPush(immediate = true) }
+            )
+        )
         runtimeDiagnosticsManager.start()
         // Open Room once the process has completed lightweight setup, then admit
         // database-backed maintenance through the Phase 5 startup coordinator.
@@ -91,6 +119,7 @@ class StreamVaultApp : Application(), SingletonImageLoader.Factory {
     }
 
     override fun onTerminate() {
+        universalPrivateDnsResolver.stopMonitoring()
         runtimeDiagnosticsManager.stop()
         super.onTerminate()
     }

@@ -33,7 +33,8 @@ class JellyfinImageAuthInterceptorTest {
     private val interceptor = JellyfinImageAuthInterceptor(
         providerDao,
         providerSnapshotDao,
-        configurationCodec
+        configurationCodec,
+        JellyfinInstallIdProvider { "test-install" }
     )
 
     @Test
@@ -52,11 +53,11 @@ class JellyfinImageAuthInterceptorTest {
         }
 
         assertThat(captured.getValue(1L).header("Authorization")).isEqualTo(
-            buildJellyfinAuthorizationHeader("https://media.example/jellyfin", "account-a", "token-a")
+            buildJellyfinAuthorizationHeader("test-install", "https://media.example/jellyfin", "account-a", "token-a")
         )
         assertThat(captured.getValue(1L).header("Authorization")).doesNotContain("token-b")
         assertThat(captured.getValue(2L).header("Authorization")).isEqualTo(
-            buildJellyfinAuthorizationHeader("https://media.example/jellyfin", "account-b", "token-b")
+            buildJellyfinAuthorizationHeader("test-install", "https://media.example/jellyfin", "account-b", "token-b")
         )
         assertThat(captured.getValue(2L).header("Authorization")).doesNotContain("token-a")
         captured.values.forEach { request ->
@@ -83,6 +84,42 @@ class JellyfinImageAuthInterceptorTest {
         assertThat(afterEdit.header("Authorization")).contains("Token=\"new-token\"")
         assertThat(afterDelete.header("Authorization")).isNull()
         assertThat(afterDelete.url.queryParameter("streamvault_provider_id")).isNull()
+    }
+
+    @Test
+    fun `decoded config is reused while the row is unchanged and replaced on edit`() {
+        var decodeCount = 0
+        val countingCodec = object : CredentialCrypto {
+            override fun encryptIfNeeded(value: String): String = value
+            override fun decryptIfNeeded(value: String): String {
+                decodeCount++
+                return value
+            }
+        }
+        val countingInterceptor = JellyfinImageAuthInterceptor(
+            providerDao,
+            providerSnapshotDao,
+            ProviderConfigurationCodec(Gson(), countingCodec),
+            JellyfinInstallIdProvider { "test-install" }
+        )
+        whenever(providerDao.getByIdSync(5L)).thenReturn(provider(5L, "account", "t1"))
+        whenever(providerSnapshotDao.getConfigSync(5L))
+            .thenReturn(config(5L, "account", "t1"))
+            .thenReturn(config(5L, "account", "t1"))
+            .thenReturn(config(5L, "account", "t2"))
+        val url = "https://media.example/jellyfin/Items/item/Images/Primary?streamvault_provider_id=5"
+
+        val first = execute(url, interceptor = countingInterceptor)
+        val decodesAfterFirst = decodeCount
+        val second = execute(url, interceptor = countingInterceptor)
+        val decodesAfterSecond = decodeCount
+        val third = execute(url, interceptor = countingInterceptor)
+
+        assertThat(first.header("Authorization")).contains("Token=\"t1\"")
+        assertThat(second.header("Authorization")).contains("Token=\"t1\"")
+        assertThat(decodesAfterSecond).isEqualTo(decodesAfterFirst)
+        assertThat(third.header("Authorization")).contains("Token=\"t2\"")
+        assertThat(decodeCount).isGreaterThan(decodesAfterSecond)
     }
 
     @Test
@@ -113,7 +150,11 @@ class JellyfinImageAuthInterceptorTest {
         assertThat(captured.url.queryParameter("streamvault_provider_id")).isNull()
     }
 
-    private fun execute(url: String, authorization: String? = null): Request {
+    private fun execute(
+        url: String,
+        authorization: String? = null,
+        interceptor: Interceptor = this.interceptor
+    ): Request {
         lateinit var captured: Request
         val terminal = Interceptor { chain ->
             captured = chain.request()

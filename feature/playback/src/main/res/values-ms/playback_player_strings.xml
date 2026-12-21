@@ -56,6 +56,7 @@
     <string name="player_action_format">Format</string>
     <string name="player_action_group">Kumpulan</string>
     <string name="player_action_guide">Panduan</string>
+    <string name="player_action_add_to_playlist">Tambah ke senarai main</string>
     <string name="player_action_mute">Bisukan</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Main Balik</string>
@@ -172,6 +173,7 @@
     <string name="player_jump_to_live">Lompat ke Langsung</string>
     <string name="player_jump_to_live_short">LANGSUNG</string>
     <string name="player_last_channel_action">Saluran Terakhir</string>
+    <string name="player_no_last_channel">Belum ada saluran sebelumnya</string>
     <string name="player_last_group_hint">Lompat kembali ke kumpulan langsung terakhir yang anda layari.</string>
     <string name="player_last_group_label">Terakhir: %1$s</string>
     <string name="player_live_buffer_depth">Penimbal %1$s</string>
@@ -259,19 +261,7 @@
     <string name="series_seasons">Musim</string>
     <string name="settings_recording_status_recording">Merakam</string>
     <string name="time_range_format">%1$s – %2$s</string>
-    <string name="player_quality_save_as_limit">Simpan resolusi semasa sebagai had adaptif</string>
-    <string name="player_quality_remove_saved_limit">Alih keluar had resolusi yang disimpan</string>
-    <string name="player_quality_use_session_limit">Hadkan main balik ini kepada resolusi semasa</string>
-    <string name="player_quality_clear_session_limit">Kosongkan had kualiti sementara</string>
 
-    <string name="player_quality_gate_title">Main balik dijeda kerana had kualiti</string>
-    <string name="player_quality_gate_message">Tiada kualiti video tersedia yang memenuhi had anda. Semak kualiti yang ditawarkan dan butiran sebelum meneruskan.</string>
-    <string name="player_quality_gate_offer">Kualiti video yang ditawarkan: %1$s</string>
-    <string name="player_quality_gate_height_exceeded">Ketinggian %1$d p melebihi had %2$d p anda.</string>
-    <string name="player_quality_gate_height_unknown">Ketinggian video tidak diketahui; had anda ialah %1$d p.</string>
-    <string name="player_quality_gate_bitrate_exceeded">Kadar bit %1$s Mbps melebihi had %2$s Mbps anda.</string>
-    <string name="player_quality_gate_bitrate_unknown">Kadar bit video tidak diketahui; had anda ialah %1$s Mbps.</string>
-    <string name="player_quality_gate_continue_once">Teruskan sekali</string>
 
     <string name="player_diagnostics_quality_limits">Had kualiti</string>
     <string name="player_diagnostics_quality_reasons">Faktor yang mengehadkan</string>
@@ -284,11 +274,6 @@
     <string name="player_diagnostics_quality_capability_single">Kualiti tunggal atau tetap</string>
     <string name="player_diagnostics_quality_capability_unknown">Tidak diketahui</string>
     <string name="player_diagnostics_quality_capability_timeshift">Sumber timeshift</string>
-    <string name="player_quality_save_bitrate_as_limit">Simpan kadar bit video semasa sebagai maksimum</string>
-    <string name="player_quality_inherit_height_limit">Gunakan had ketinggian yang diwarisi</string>
-    <string name="player_quality_inherit_bitrate_limit">Gunakan had kadar bit yang diwarisi</string>
-    <string name="player_quality_no_additional_height_limit">Tiada had ketinggian tambahan untuk kandungan ini</string>
-    <string name="player_quality_no_additional_bitrate_limit">Tiada had kadar bit tambahan untuk kandungan ini</string>
     <string name="player_quality_mode_auto">Automatik (adaptif)</string>
     <string name="player_quality_mode_fixed">Trek tetap</string>
     <string name="player_diagnostics_quality_cast_unavailable">Penerima Cast memilih kualiti; had ini tidak dikuatkuasakan.</string>
@@ -381,6 +366,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">Tidak tersedia</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps (strim %2$s)</string>
     <string name="player_diagnostics_ttff">Masa ke Bingkai Pertama</string>
+    <string name="player_diagnostics_buffered">Dibuffer</string>
+    <string name="player_diagnostics_behind_live">Di belakang siaran langsung</string>
+    <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Catch-up Xtream disokong (%1$s)</string>
     <string name="player_diag_archive_portal">Arkib portal disokong (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d hari</string>
@@ -398,4 +386,30 @@
     <string name="player_season_label">Musim %1$d</string>
     <string name="player_episode_label">Episod %1$d</string>
     <string name="player_vod_ends_at">Tamat pada %1$s</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s telah dijadualkan, tetapi Android mungkin memulakannya lewat beberapa minit. Benarkan penggera dan peringatan untuk masa yang tepat.</string>
+    <string name="player_allow_exact_alarms_action">Benarkan masa tepat</string>
+    <string name="player_single_stream_invalid_headers">Pengepala permintaan untuk strim ini tidak sah.</string>
+    <string name="player_quality_value_height">%1$d p</string>
+    <string name="player_quality_value_bitrate">%1$s Mbps</string>
+    <string name="player_quality_notice_height">Dimainkan pada %1$d p, melebihi had %2$d p anda. Had ditetapkan untuk: %3$s.</string>
+    <string name="player_quality_notice_bitrate">Dimainkan pada %1$s Mbps, melebihi had %2$s Mbps anda. Had ditetapkan untuk: %3$s.</string>
+    <string name="player_quality_source_playback">main balik ini</string>
+    <string name="player_quality_source_channel">saluran ini</string>
+    <string name="player_quality_source_title">tajuk ini</string>
+    <string name="player_quality_source_provider">penyedia ini</string>
+    <string name="player_quality_source_settings">semua main balik, dalam Tetapan</string>
+    <string name="player_quality_notice_hint">Untuk mengubahnya, buka Kualiti Video.</string>
+    <string name="player_quality_remove_limit_action">Alih keluar had ini</string>
+    <string name="player_quality_play_version_action">Mainkan versi %1$d p</string>
+    <string name="player_quality_limit_channel">Hadkan saluran ini kepada %1$s</string>
+    <string name="player_quality_limit_title">Hadkan tajuk ini kepada %1$s</string>
+    <string name="player_quality_limit_provider">Hadkan penyedia ini kepada %1$s</string>
+    <string name="player_quality_limit_playback">Hadkan main balik ini kepada %1$s</string>
+    <string name="player_quality_remove_channel">Alih keluar had saluran ini (%1$s)</string>
+    <string name="player_quality_remove_title">Alih keluar had tajuk ini (%1$s)</string>
+    <string name="player_quality_remove_provider">Alih keluar had penyedia ini (%1$s)</string>
+    <string name="player_quality_remove_playback">Alih keluar had main balik ini (%1$s)</string>
+    <string name="player_quality_no_limit_channel">Tiada had untuk saluran ini</string>
+    <string name="player_quality_no_limit_title">Tiada had untuk tajuk ini</string>
+    <string name="player_quality_no_limit_value">tiada had</string>
 </resources>

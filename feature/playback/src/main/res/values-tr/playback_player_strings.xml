@@ -58,6 +58,7 @@
     <string name="player_action_format">Format</string>
     <string name="player_action_group">Grup</string>
     <string name="player_action_guide">Rehber</string>
+    <string name="player_action_add_to_playlist">Oynatma listesine ekle</string>
     <string name="player_action_mute">Sessiz</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Oynatma</string>
@@ -174,6 +175,7 @@
     <string name="player_jump_to_live">Canlıya Git</string>
     <string name="player_jump_to_live_short">CANLI</string>
     <string name="player_last_channel_action">Son Kanal</string>
+    <string name="player_no_last_channel">Henüz önceki kanal yok</string>
     <string name="player_last_group_hint">Göz attığınız son canlı gruba geri dönün.</string>
     <string name="player_last_group_label">Son: %1$s</string>
     <string name="player_live_buffer_depth">Arabellek %1$s</string>
@@ -264,19 +266,7 @@
     <string name="series_seasons">Sezonlar</string>
     <string name="settings_recording_status_recording">Kaydediliyor</string>
     <string name="time_range_format">%1$s – %2$s</string>
-    <string name="player_quality_save_as_limit">Geçerli çözünürlüğü uyarlanabilir sınır olarak kaydet</string>
-    <string name="player_quality_remove_saved_limit">Kaydedilen çözünürlük sınırını kaldır</string>
-    <string name="player_quality_use_session_limit">Bu oynatmayı geçerli çözünürlükle sınırla</string>
-    <string name="player_quality_clear_session_limit">Geçici kalite sınırını kaldır</string>
 
-    <string name="player_quality_gate_title">Kalite sınırları nedeniyle oynatma duraklatıldı</string>
-    <string name="player_quality_gate_message">Sınırlarınıza uyan kullanılabilir bir video kalitesi yok. Devam etmeden önce sunulan kaliteyi ve ayrıntıları inceleyin.</string>
-    <string name="player_quality_gate_offer">Sunulan video kalitesi: %1$s</string>
-    <string name="player_quality_gate_height_exceeded">%1$d p yüksekliği, %2$d p sınırınızı aşıyor.</string>
-    <string name="player_quality_gate_height_unknown">Video yüksekliği bilinmiyor; sınırınız %1$d p.</string>
-    <string name="player_quality_gate_bitrate_exceeded">%1$s Mbps bit hızı, %2$s Mbps sınırınızı aşıyor.</string>
-    <string name="player_quality_gate_bitrate_unknown">Video bit hızı bilinmiyor; sınırınız %1$s Mbps.</string>
-    <string name="player_quality_gate_continue_once">Bir kez devam et</string>
     <string name="player_video_quality_selection_blocked">Bu video kalitesi oynatma sınırlarınıza uymuyor.</string>
 
     <string name="player_diagnostics_quality_limits">Kalite sınırları</string>
@@ -292,11 +282,6 @@
     <string name="player_diagnostics_quality_capability_single">Tek veya sabit kalite</string>
     <string name="player_diagnostics_quality_capability_unknown">Bilinmiyor</string>
     <string name="player_diagnostics_quality_capability_timeshift">Zaman kaydırmalı kaynak</string>
-    <string name="player_quality_save_bitrate_as_limit">Geçerli video bit hızını üst sınır olarak kaydet</string>
-    <string name="player_quality_inherit_height_limit">Devralınan yükseklik sınırını kullan</string>
-    <string name="player_quality_inherit_bitrate_limit">Devralınan bit hızı sınırını kullan</string>
-    <string name="player_quality_no_additional_height_limit">Bu içerik için ek yükseklik sınırı yok</string>
-    <string name="player_quality_no_additional_bitrate_limit">Bu içerik için ek bit hızı sınırı yok</string>
     <string name="player_quality_mode_auto">Otomatik (uyarlanabilir)</string>
     <string name="player_quality_mode_fixed">Sabit parça</string>
     <string name="player_diagnostics_quality_cast_unavailable">Kaliteyi Cast alıcısı seçer; bu sınırlar uygulanmaz.</string>
@@ -403,6 +388,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">Kullanılamıyor</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps (yayın %2$s)</string>
     <string name="player_diagnostics_ttff">İlk Kareye Kadar Süre</string>
+    <string name="player_diagnostics_buffered">Arabelleğe alındı</string>
+    <string name="player_diagnostics_behind_live">Canlı yayının gerisinde</string>
+    <string name="player_diagnostics_seconds_value">%1$s sn</string>
     <string name="player_diag_archive_xtream">Xtream catch-up destekleniyor (%1$s)</string>
     <string name="player_diag_archive_portal">Portal arşivi destekleniyor (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d gün</string>
@@ -420,4 +408,30 @@
     <string name="player_season_label">Sezon %1$d</string>
     <string name="player_episode_label">Bölüm %1$d</string>
     <string name="player_vod_ends_at">Bitiş: %1$s</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s planlandı ancak Android kaydı birkaç dakika geç başlatabilir. Tam zamanlama için alarm ve hatırlatıcılara izin verin.</string>
+    <string name="player_allow_exact_alarms_action">Tam zamanlamaya izin ver</string>
+    <string name="player_single_stream_invalid_headers">Bu yayının istek başlıkları geçersiz.</string>
+    <string name="player_quality_value_height">%1$d p</string>
+    <string name="player_quality_value_bitrate">%1$s Mbps</string>
+    <string name="player_quality_notice_height">%1$d p ile oynatılıyor, %2$d p sınırınızın üzerinde. Sınırın belirlendiği yer: %3$s.</string>
+    <string name="player_quality_notice_bitrate">%1$s Mbps ile oynatılıyor, %2$s Mbps sınırınızın üzerinde. Sınırın belirlendiği yer: %3$s.</string>
+    <string name="player_quality_source_playback">bu oynatma</string>
+    <string name="player_quality_source_channel">bu kanal</string>
+    <string name="player_quality_source_title">bu başlık</string>
+    <string name="player_quality_source_provider">bu sağlayıcı</string>
+    <string name="player_quality_source_settings">tüm oynatma, Ayarlar\'da</string>
+    <string name="player_quality_notice_hint">Değiştirmek için Video Kalitesi\'ni açın.</string>
+    <string name="player_quality_remove_limit_action">Bu sınırı kaldır</string>
+    <string name="player_quality_play_version_action">%1$d p sürümünü oynat</string>
+    <string name="player_quality_limit_channel">Bu kanalı %1$s ile sınırla</string>
+    <string name="player_quality_limit_title">Bu başlığı %1$s ile sınırla</string>
+    <string name="player_quality_limit_provider">Bu sağlayıcıyı %1$s ile sınırla</string>
+    <string name="player_quality_limit_playback">Bu oynatmayı %1$s ile sınırla</string>
+    <string name="player_quality_remove_channel">Bu kanalın sınırını kaldır (%1$s)</string>
+    <string name="player_quality_remove_title">Bu başlığın sınırını kaldır (%1$s)</string>
+    <string name="player_quality_remove_provider">Bu sağlayıcının sınırını kaldır (%1$s)</string>
+    <string name="player_quality_remove_playback">Bu oynatmanın sınırını kaldır (%1$s)</string>
+    <string name="player_quality_no_limit_channel">Bu kanal için sınır yok</string>
+    <string name="player_quality_no_limit_title">Bu başlık için sınır yok</string>
+    <string name="player_quality_no_limit_value">sınır yok</string>
 </resources>

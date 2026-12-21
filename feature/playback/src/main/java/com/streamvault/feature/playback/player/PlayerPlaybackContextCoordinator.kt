@@ -22,8 +22,23 @@ class PlayerPlaybackContextCoordinator @Inject constructor() {
         selectedCatchUpProgram = program
     }
 
+    /** Replay position captured when the screen left, so same-route re-entry resumes the replay. */
+    internal var catchUpResumePositionMs: Long = 0L
+
     internal fun clearSelectedCatchUpProgram() {
         selectedCatchUpProgram = null
+        catchUpResumePositionMs = 0L
+    }
+
+    /** Remembers a positive replay position; a stopped engine reporting 0 never overwrites it. */
+    internal fun rememberCatchUpResumePosition(positionMs: Long) {
+        if (selectedCatchUpProgram != null && positionMs > 0L) catchUpResumePositionMs = positionMs
+    }
+
+    internal fun consumeCatchUpResumePosition(): Long {
+        val position = catchUpResumePositionMs
+        catchUpResumePositionMs = 0L
+        return position
     }
 
     internal fun clearResolvedStream() {

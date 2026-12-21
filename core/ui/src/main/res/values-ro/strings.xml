@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="navigation_menu">Meniu de navigare</string>
+    <string name="navigation_more">Mai multe</string>
     <string name="season_number_label">Sezonul %1$d</string>
     <string name="episode_number_label">Episodul %1$d</string>
+    <string name="pin_entry_backspace">Șterge ultima cifră</string>
+    <string name="search_input_clear">Șterge căutarea</string>
 </resources>

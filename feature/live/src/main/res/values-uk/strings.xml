@@ -50,7 +50,6 @@
     <string name="home_locked_short">ЗАБЛОКОВАНО</string>
     <string name="home_reorder_channels">Сортувати канали</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d слотів</string>
-    <string name="live_preview_loading">Завантаження попереднього перегляду…</string>
     <string name="live_preview_no_epg">Немає інформації про розклад</string>
     <string name="live_preview_open_hint">Натисніть OK ще раз, щоб відкрити цей канал</string>
     <string name="live_preview_placeholder_subtitle">У режимі Pro перше натискання показує попередній перегляд потоку, а друге відкриває повне відтворення.</string>
@@ -238,6 +237,7 @@
     <string name="epg_view_scheduled_only_off">Усі завантажені канали</string>
     <string name="epg_view_scheduled_only_on">Лише заплановані</string>
     <string name="epg_watch_archive">Відтворити наздогін</string>
+    <string name="epg_archive_rejected">Перегляд цієї передачі в архіві більше недоступний.</string>
     <string name="epg_watch_live">Дивитися наживо</string>
     <string name="guide_shell_subtitle">Фільтри гіда, щільність розкладу та зосереджені деталі програми в одному екрані для керування з пульта.</string>
     <string name="nav_epg">Гід</string>
@@ -369,9 +369,10 @@
     <string name="live_parental_pin_locked_out">Забагато неправильних PIN-кодів. Спробуйте ще раз через %1$d хв.</string>
     <string name="epg_updated_just_now">Щойно оновлено</string>
     <string name="epg_updated_minutes_ago">%1$d хв тому</string>
-    <string name="epg_source_combined_m3u">Об’єднаний M3U</string>
+    <string name="epg_source_combined_m3u">Комбіноване джерело</string>
     <string name="epg_source_m3u_playlist">Плейлист M3U</string>
-    <string name="epg_archive_summary_combined">Дані програми передач об’єднуються з власних джерел EPG кожного плейлиста-учасника.</string>
+    <string name="live_source_playlist">Плейлист</string>
+    <string name="epg_archive_summary_combined">Дані програми передач об’єднуються з власних джерел EPG кожного провайдера-учасника.</string>
     <string name="epg_archive_summary_xtream">Перегляд архіву Xtream залежить від каналів із увімкненим архівом і дійсних ідентифікаторів потоків архіву від провайдера.</string>
     <string name="epg_archive_summary_m3u_limited">Перегляд архіву M3U обмежений: архів залежить від шаблонів провайдера, а без XMLTV покриття програми слабше.</string>
     <string name="epg_archive_summary_m3u">Перегляд архіву M3U залежить від шаблону catch-up провайдера та відповідних даних програми.</string>
@@ -425,4 +426,27 @@
     <string name="live_sports_session_stage">Етап %1$d</string>
     <string name="live_sports_session_group_stage">Груповий етап</string>
     <string name="live_epg_playlist_source_name">Телегід плейлиста %1$d</string>
+    <string name="epg_recording_conflict_notice">Запис конфліктує з наявним записом</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d збіг</item>
+        <item quantity="few">%d збіги</item>
+        <item quantity="many">%d збігів</item>
+        <item quantity="other">%d збігу</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d канал</item>
+        <item quantity="few">%d канали</item>
+        <item quantity="many">%d каналів</item>
+        <item quantity="other">%d каналу</item>
+    </plurals>
+    <string name="live_phone_pinned">Закріплено</string>
+    <string name="live_phone_sources_title">Джерело</string>
+    <string name="live_phone_multi_view">Мультиекран</string>
+    <string name="live_phone_move_up">Перемістити %1$s вгору</string>
+    <string name="live_phone_move_down">Перемістити %1$s вниз</string>
+    <string name="live_phone_item_options">Параметри: %1$s</string>
+    <string name="epg_phone_schedule_for_channel">Програма: %1$s</string>
+    <string name="live_order_editor_hint_phone">Торкніться рядка, а потім перемістіть його стрілками. Збережіть порядок, коли закінчите.</string>
+    <string name="live_source_single_stream">Один потік</string>
+    <string name="live_source_no_content_yet">Цей провайдер ще не має вмісту. Синхронізація триває у фоновому режимі.</string>
 </resources>

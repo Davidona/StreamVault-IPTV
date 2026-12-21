@@ -1,5 +1,7 @@
 package com.streamvault.domain.util
 
+import com.streamvault.domain.provider.ProviderInputIssue
+
 object ProviderInputSanitizer {
     const val MAX_PROVIDER_NAME_LENGTH = 80
     const val MAX_URL_LENGTH = 2048
@@ -48,12 +50,13 @@ object ProviderInputSanitizer {
 
     fun normalizeUrl(input: String): String {
         val raw = sanitizeRaw(input, MAX_URL_LENGTH).trim()
-        val protocolMatch = URL_PROTOCOL_REGEX.find(raw)
+        val encoded = encodeWhitespaceAfterAuthority(raw)
+        val protocolMatch = URL_PROTOCOL_REGEX.find(encoded)
         if (protocolMatch != null) {
             val prefix = protocolMatch.value.lowercase()
-            return prefix + raw.substring(protocolMatch.value.length)
+            return prefix + encoded.substring(protocolMatch.value.length)
         }
-        return raw
+        return encoded
     }
 
     fun normalizeUsername(input: String): String = sanitizeSingleLine(input, MAX_USERNAME_LENGTH).trim()
@@ -73,7 +76,16 @@ object ProviderInputSanitizer {
     fun normalizeMacAddress(input: String): String {
         val raw = sanitizeSingleLine(input, MAX_MAC_ADDRESS_LENGTH + 5)
             .uppercase()
-            .filter { it.isLetterOrDigit() }
+            .mapNotNull { char ->
+                // Map any Unicode digit (Arabic-Indic, Persian, fullwidth...) to its ASCII hex digit.
+                val digit = Character.digit(char, 16)
+                when {
+                    digit >= 0 -> Character.forDigit(digit, 16).uppercaseChar()
+                    char.isLetterOrDigit() -> char
+                    else -> null
+                }
+            }
+            .joinToString("")
         if (raw.length != 12) {
             return sanitizeSingleLine(input.uppercase(), MAX_MAC_ADDRESS_LENGTH).trim()
         }
@@ -98,34 +110,66 @@ object ProviderInputSanitizer {
     fun normalizeStalkerSignature(input: String): String =
         sanitizeSingleLine(input.uppercase(), MAX_STALKER_SIGNATURE_LENGTH).trim()
 
-    fun validateUrl(url: String): String? {
-        return if (url.any(Char::isWhitespace)) {
-            "URLs cannot contain spaces or line breaks."
+    fun validateUrl(url: String): String? = validateUrlIssue(url)?.englishMessage
+
+    fun validateUrlIssue(url: String): ProviderInputIssue? {
+        // Whitespace in the path/query is percent-encoded by normalizeUrl; only the scheme and
+        // host cannot be repaired.
+        return if (url.substring(0, authorityEnd(url)).any(Char::isWhitespace)) {
+            ProviderInputIssue.URL_WHITESPACE
         } else {
             null
         }
     }
 
-    fun validateMacAddress(macAddress: String): String? {
+    private fun authorityEnd(url: String): Int {
+        val schemeEnd = url.indexOf("://")
+        val authorityStart = if (schemeEnd >= 0) schemeEnd + 3 else 0
+        var end = authorityStart
+        while (end < url.length && url[end] != '/' && url[end] != '?' && url[end] != '#') end++
+        return end
+    }
+
+    /** Percent-encodes whitespace after the authority, matching `StreamEntryUrlPolicy.encodeIllegalCharacters`. */
+    private fun encodeWhitespaceAfterAuthority(url: String): String {
+        val start = authorityEnd(url)
+        if (url.substring(start).none(Char::isWhitespace)) return url
+        val builder = StringBuilder(url.length + 8)
+        builder.append(url, 0, start)
+        for (index in start until url.length) {
+            val char = url[index]
+            if (char.isWhitespace()) {
+                char.toString().toByteArray(Charsets.UTF_8).forEach { byte ->
+                    builder.append('%').append("%02X".format(byte.toInt() and 0xFF))
+                }
+            } else {
+                builder.append(char)
+            }
+        }
+        return builder.toString()
+    }
+
+    fun validateMacAddress(macAddress: String): String? = validateMacAddressIssue(macAddress)?.englishMessage
+
+    fun validateMacAddressIssue(macAddress: String): ProviderInputIssue? {
         if (macAddress.isBlank()) {
-            return "Please enter MAC address"
+            return ProviderInputIssue.MAC_REQUIRED
         }
-        return if (MAC_ADDRESS_REGEX.matches(macAddress)) {
-            null
-        } else {
-            "MAC address must be six hex pairs like 00:1A:79:12:34:56."
-        }
+        return if (MAC_ADDRESS_REGEX.matches(macAddress)) null else ProviderInputIssue.MAC_INVALID
     }
 
-    fun validatePassword(password: String, allowBlank: Boolean): String? {
+    fun validatePassword(password: String, allowBlank: Boolean): String? =
+        validatePasswordIssue(password, allowBlank)?.englishMessage
+
+    fun validatePasswordIssue(password: String, allowBlank: Boolean): ProviderInputIssue? {
         if (!allowBlank && password.isBlank()) {
-            return "Please enter password"
+            return ProviderInputIssue.PASSWORD_REQUIRED
         }
         if (password.length > MAX_PASSWORD_LENGTH) {
-            return "Password is too long"
+            return ProviderInputIssue.PASSWORD_TOO_LONG
         }
         if (password.any(Char::isISOControl)) {
-            return "Password cannot contain control characters."
+            return ProviderInputIssue.PASSWORD_CONTROL_CHARACTERS
         }
         return null
     }
@@ -142,7 +186,15 @@ object ProviderInputSanitizer {
                 }
             }
         }
-        return sanitized.take(maxLength)
+        val truncated = sanitized.take(maxLength)
+        // Do not leave half of a surrogate pair at the cut point.
+        return if (truncated.isNotEmpty() && truncated.length < sanitized.length &&
+            truncated.last().isHighSurrogate()
+        ) {
+            truncated.dropLast(1)
+        } else {
+            truncated
+        }
     }
 
     private val WHITESPACE_REGEX = Regex("\\s+")

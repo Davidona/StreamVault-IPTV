@@ -39,6 +39,7 @@
     <string name="settings_page_live_filters_description">Scegli quali scorciatoie visualizzare sopra i tuoi canali.</string>
     <string name="settings_page_timeshift">Riproduzione dal vivo e timeshift</string>
     <string name="settings_page_timeshift_description">Metti in pausa la TV in diretta, scegli un formato di streaming e gestisci il cambio di canale.</string>
+    <string name="settings_page_clock">Orologio</string>
     <string name="settings_page_clock_description">Mostra un orologio mentre lo guardi e scegline la posizione e lo stile.</string>
     <string name="settings_page_multiview">Visualizzazione multipla</string>
     <string name="settings_page_multiview_description">Disposizione dello schermo e limiti di connessione del provider.</string>

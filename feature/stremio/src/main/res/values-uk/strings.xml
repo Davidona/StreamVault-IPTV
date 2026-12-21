@@ -161,4 +161,6 @@
     <string name="stremio_service_save">Зберегти</string>
     <string name="stremio_parental_pin_not_set">Батьківський PIN-код не задано. Створіть його в Налаштування &gt; Конфіденційність, щоб відкрити захищений вміст.</string>
     <string name="stremio_parental_pin_locked_out">Забагато неправильних PIN-кодів. Спробуйте ще раз через %1$d хв.</string>
+    <string name="stremio_more_actions">Інші дії</string>
+    <string name="stremio_open_link">Відкрити в браузері</string>
 </resources>

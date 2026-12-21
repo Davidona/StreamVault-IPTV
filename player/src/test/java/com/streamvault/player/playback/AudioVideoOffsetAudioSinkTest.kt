@@ -61,5 +61,11 @@ class AudioVideoOffsetAudioSinkTest {
         java.lang.Void.TYPE -> Unit
         else -> null
     }
-}
 
+    @Test fun togglingSyncRequiresRebuildOfExistingPlayer() {
+        org.junit.Assert.assertFalse(audioVideoSyncSinkNeedsRebuild(builtWithSink = null, syncEnabled = true))
+        org.junit.Assert.assertTrue(audioVideoSyncSinkNeedsRebuild(builtWithSink = false, syncEnabled = true))
+        org.junit.Assert.assertTrue(audioVideoSyncSinkNeedsRebuild(builtWithSink = true, syncEnabled = false))
+        org.junit.Assert.assertFalse(audioVideoSyncSinkNeedsRebuild(builtWithSink = true, syncEnabled = true))
+    }
+}

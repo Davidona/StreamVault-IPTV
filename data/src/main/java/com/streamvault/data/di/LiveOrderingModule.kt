@@ -31,7 +31,7 @@ object LiveOrderingModule {
     @Provides
     @Singleton
     fun provideLiveChannelOrderRepository(@ApplicationContext context: Context): LiveChannelOrderRepository =
-        LiveChannelOrderRepositoryImpl(PreferenceDataStoreFactory.create {
-            context.preferencesDataStoreFile("live_channel_order")
-        })
+        LiveChannelOrderRepositoryImpl(PreferenceDataStoreFactory.create(
+            corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }
+        ) { context.preferencesDataStoreFile("live_channel_order") })
 }

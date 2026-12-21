@@ -48,7 +48,8 @@ data class DownloadEntity(
     @ColumnInfo(name = "heartbeat_at") val heartbeatAt: Long? = null,
     @ColumnInfo(name = "series_id") val seriesId: Long? = null,
     @ColumnInfo(name = "season_number") val seasonNumber: Int? = null,
-    @ColumnInfo(name = "episode_number") val episodeNumber: Int? = null
+    @ColumnInfo(name = "episode_number") val episodeNumber: Int? = null,
+    @ColumnInfo(name = "series_name") val seriesName: String? = null
 ) {
 
     fun toDomain(): DownloadItem = DownloadItem(
@@ -76,7 +77,8 @@ data class DownloadEntity(
         failureReason = failureReason,
         seriesId = seriesId,
         seasonNumber = seasonNumber,
-        episodeNumber = episodeNumber
+        episodeNumber = episodeNumber,
+        seriesName = seriesName
     )
 
     companion object {
@@ -111,7 +113,8 @@ data class DownloadEntity(
                 failureReason = null,
                 seriesId = request.seriesId,
                 seasonNumber = request.seasonNumber,
-                episodeNumber = request.episodeNumber
+                episodeNumber = request.episodeNumber,
+                seriesName = request.seriesName
             )
         }
     }

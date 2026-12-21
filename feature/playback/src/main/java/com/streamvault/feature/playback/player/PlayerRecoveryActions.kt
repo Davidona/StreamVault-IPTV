@@ -70,7 +70,7 @@ internal suspend fun PlayerViewModel.tryRefreshXtreamPlaybackAfterAuthError(
     clearResolvedStream()
     clearPreloadWindow()
     if (!preparePlayer(refreshedStreamInfo, requestVersion, probeBeforePlayback = false)) return true
-    playerEngine.play()
+    playIfForeground()
     return true
 }
 
@@ -81,6 +81,9 @@ internal suspend fun PlayerViewModel.isXtreamPlaybackSession(): Boolean {
 }
 
 internal fun PlayerViewModel.fallbackToPreviousChannel(reason: String): Boolean {
+    if (!zapAutoRevertEnabled) return false
+    // Never switch channel behind the Home screen.
+    if (!isAppInForeground) return false
     if (!hasLastChannel()) return false
     val fallbackIndex = previousChannelIndexInList()
     // Only revert inside the zapping list; an auto-revert never switches category on its own.
@@ -90,6 +93,15 @@ internal fun PlayerViewModel.fallbackToPreviousChannel(reason: String): Boolean 
     if (isChannelParentalLocked(fallbackChannel)) return false
     android.util.Log.w("PlayerVM", "Falling back to previous channel: $reason")
     val savedPrevious = previousChannel
+    val fallbackChannelId = fallbackChannel.id
+    val deferred = deferAutoRevertForConnectionCheck(fallbackChannel) {
+        val savedBeforeRevert = previousChannel
+        channelList.indexOfFirst { it.id == fallbackChannelId }.takeIf { it != -1 }?.let { index ->
+            changeChannel(index, isAutoFallback = true)
+            previousChannel = savedBeforeRevert
+        }
+    }
+    if (deferred) return true
     changeChannel(fallbackIndex, isAutoFallback = true)
     previousChannel = savedPrevious
     return true
@@ -119,6 +131,8 @@ internal fun PlayerViewModel.scheduleZapBufferWatchdog(targetIndex: Int) {
             if (state == PlaybackState.READY || state == PlaybackState.ENDED) return@launch
         }
         if (!isActivePlaybackSession(requestVersion)) return@launch
+        // Backgrounded: stay on the target channel; the user returns to the channel they zapped to.
+        if (!isAppInForeground) return@launch
         val stillOnTarget = currentContentId == targetChannelId
         val state = playerEngine.playbackState.value
         val stalled = isZapWatchdogStalled(state, hasResolvedStream = currentResolvedPlaybackUrl.isNotBlank())

@@ -56,7 +56,13 @@ class TraktAuthService(
     private val now: () -> Long = { System.currentTimeMillis() / 1000 },
 ) : TraktAccount, TraktScrobbler, TraktHistorySource, TraktWatchlistSource, TraktFavoritesSource,
     TraktRatingsSource, TraktCustomListsSource, TraktDiscoverySource {
+    /**
+     * Account/sync lock: sign-in state changes and long syncs (history, lists, watchlist...) may not
+     * overlap. Scrobbles deliberately do NOT take it, so a long sync never delays a start/pause/stop.
+     */
     private val mutex = Mutex()
+    /** Single-flight token refresh shared by every caller, including scrobbles. */
+    private val refreshMutex = Mutex()
     private var deviceAttempt: TraktDeviceCode? = null
     private var deviceExpiresAt = 0L
     private var deviceNextPollAt = 0L
@@ -502,10 +508,11 @@ class TraktAuthService(
         }
 
     override suspend fun send(event: TraktScrobbleEvent): TraktScrobbleOutcome = withContext(Dispatchers.IO) {
-        mutex.withLock {
+        // No account/sync lock: see [mutex]. Token refresh is single-flight via [refreshMutex].
+        run {
             try {
-                var tokens = store.read().tokens ?: return@withLock TraktScrobbleOutcome.DISCONNECTED
-                val playback = api as? TraktPlaybackApi ?: return@withLock TraktScrobbleOutcome.FAILED
+                var tokens = store.read().tokens ?: return@run TraktScrobbleOutcome.DISCONNECTED
+                val playback = api as? TraktPlaybackApi ?: return@run TraktScrobbleOutcome.FAILED
                 var refreshed = false
                 if (!tokens.usable(now())) {
                     tokens = refresh(tokens)
@@ -522,7 +529,7 @@ class TraktAuthService(
             } catch (failure: Exception) {
                 if (failure is CancellationException) throw failure
                 if (failure is TraktApiException && failure.status == 409 && event.action == TraktScrobbleAction.STOP) {
-                    return@withLock TraktScrobbleOutcome.DUPLICATE
+                    return@run TraktScrobbleOutcome.DUPLICATE
                 }
                 if (failure is TraktApiException && failure.status == 401) {
                     store.write(TraktStoredSession())
@@ -772,20 +779,30 @@ class TraktAuthService(
         }
     }
 
-    /** All authenticated operations share this lock; a rotating token is consumed exactly once. */
-    private suspend fun refresh(tokens: TraktTokens): TraktTokens {
-        // Persist consumption BEFORE calling Trakt. A crash or ambiguous network result must not
-        // reuse a single-use refresh token on the next launch. Reconnection is safer than reuse.
-        store.write(TraktStoredSession())
-        return try {
-            api.refresh(tokens.refreshToken).also { store.write(TraktStoredSession(it)) }
+    /**
+     * Single-flight refresh. Concurrent callers holding the same stale refresh token wait on
+     * [refreshMutex] and reuse the token the first caller obtained instead of spending it twice.
+     * No other lock is held while waiting, and nothing here sleeps.
+     *
+     * The stored session is NOT cleared before the network call. Trakt refresh tokens are single use,
+     * so if the process dies after Trakt accepted the refresh but before we saved the result, the
+     * stored token is spent; the next start retries once with it and, only if Trakt answers with a
+     * definitive rejection (invalid_grant), the user is asked to reconnect. If Trakt never saw the
+     * request the old token still works and the user stays signed in.
+     */
+    private suspend fun refresh(stale: TraktTokens): TraktTokens = refreshMutex.withLock {
+        val current = store.read().tokens ?: throw TraktApiException(401)
+        if (current.refreshToken != stale.refreshToken) return@withLock current
+        try {
+            val fresh = api.refresh(current.refreshToken)
+            // Do not resurrect a session that was disconnected or replaced while we were refreshing.
+            if (store.read().tokens?.refreshToken == current.refreshToken) store.write(TraktStoredSession(fresh))
+            fresh
         } catch (failure: Exception) {
             if (!isDefinitiveRefreshRejection(failure)) {
-                // Offline, DNS, connect/read timeout, TLS, 5xx, rate limit or cancellation: Trakt
-                // issued no token we could see. Keep the session so the next request retries the
-                // refresh instead of signing the user out. If an ambiguous failure did rotate the
-                // token, that retry gets a definitive invalid_grant and asks to reconnect then.
-                store.write(TraktStoredSession(tokens))
+                // Offline, DNS, timeout, TLS, 5xx, rate limit or cancellation: the stored session is
+                // untouched, so the next request retries the refresh. If an ambiguous failure did
+                // rotate the token, that retry gets a definitive invalid_grant and asks to reconnect.
                 if (failure !is CancellationException) {
                     mutableState.value = mutableState.value.copy(
                         connected = true,
@@ -794,6 +811,7 @@ class TraktAuthService(
                 }
                 throw failure
             }
+            if (store.read().tokens?.refreshToken == current.refreshToken) store.write(TraktStoredSession())
             mutableState.value = TraktAccountState(config.configured, message = TraktMessage.RECONNECT_REQUIRED)
             throw failure
         }

@@ -79,4 +79,9 @@
     <string name="plugins_deactivating">%1$s 비활성화하는 중...</string>
     <string name="plugins_review_settings">강조 표시된 플러그인 설정을 확인하세요</string>
     <string name="plugins_operation_running">플러그인 작업이 아직 실행 중입니다</string>
+    <string name="downloads_section_movies">영화</string>
+    <string name="downloads_section_other_episodes">기타 에피소드</string>
+  <string name="welcome_phone_title">어디서나 즐기는 프리미엄 IPTV</string>
+  <string name="welcome_phone_subtitle">내 제공업체의 실시간 채널, 영화, 시리즈를 시청하세요. 시작하려면 제공업체를 추가하세요.</string>
+  <string name="welcome_loading_subtitle_slow">라이브러리를 새로 고치는 중입니다. 준비되는 즉시 열립니다.</string>
 </resources>

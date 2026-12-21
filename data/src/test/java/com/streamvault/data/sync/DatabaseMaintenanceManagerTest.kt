@@ -18,6 +18,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.mockito.kotlin.doAnswer
 import org.robolectric.RuntimeEnvironment
 
 /** Grace-period purge of orphaned user rows (docs/review/PLAN-stable-content-identity.md §4). */
@@ -25,6 +26,11 @@ import org.robolectric.RuntimeEnvironment
 class DatabaseMaintenanceManagerTest {
     private lateinit var db: StreamVaultDatabase
     private lateinit var manager: DatabaseMaintenanceManager
+    private var searchCleanupDone = false
+    private val preferences = org.mockito.kotlin.mock<com.streamvault.data.preferences.PreferencesRepository> {
+        onBlocking { isSearchIndexCleanupDone() } doAnswer { searchCleanupDone }
+        onBlocking { markSearchIndexCleanupDone() } doAnswer { searchCleanupDone = true }
+    }
 
     private val now = 100L * DAY
     private val binderStamp = now - 31L * DAY
@@ -44,7 +50,10 @@ class DatabaseMaintenanceManagerTest {
             userContentBindingDao = db.userContentBindingDao(),
             programReminderDao = db.programReminderDao(),
             searchHistoryDao = db.searchHistoryDao(),
-            providerWorkLocks = ProviderWorkLockRegistry()
+            epgSourceDao = db.epgSourceDao(),
+            epgSourceRepository = org.mockito.kotlin.mock<com.streamvault.domain.repository.EpgSourceRepository>(),
+            providerWorkLocks = ProviderWorkLockRegistry(),
+            preferencesRepository = preferences
         )
     }
 
@@ -52,6 +61,115 @@ class DatabaseMaintenanceManagerTest {
     fun tearDown() {
         db.close()
     }
+
+    @Test
+    fun `retention deletes only expired rows per provider and per source`() = runBlocking<Unit> {
+        val other = PROVIDER + 1
+        db.providerDao().insert(ProviderEntity(id = other, name = "Other", type = ProviderType.XTREAM_CODES))
+        val expired = 1L
+        val alive = now + DAY
+        listOf(PROVIDER, other).forEach { p ->
+            db.programDao().insertAll(
+                (0 until 7).map { programEntity(p, "c$it", end = expired) } +
+                    (0 until 3).map { programEntity(p, "k$it", end = alive) }
+            )
+        }
+        val s1 = db.epgSourceDao().insert(com.streamvault.data.local.entity.EpgSourceEntity(name = "s1", url = "http://s1"))
+        val s2 = db.epgSourceDao().insert(com.streamvault.data.local.entity.EpgSourceEntity(name = "s2", url = "http://s2"))
+        listOf(s1, s2).forEach { s ->
+            db.epgProgrammeDao().insertAll(
+                (0 until 6).map { epgProgramme(s, "c$it", end = expired) } +
+                    (0 until 2).map { epgProgramme(s, "k$it", end = alive) }
+            )
+        }
+
+        val report = completedReport()
+
+        assertThat(report.deletedPrograms).isEqualTo(14)
+        assertThat(report.deletedExternalProgrammes).isEqualTo(12)
+        assertThat(db.programDao().countByProvider(PROVIDER)).isEqualTo(3)
+        assertThat(db.programDao().countByProvider(other)).isEqualTo(3)
+        assertThat(db.epgProgrammeDao().countBySource(s1)).isEqualTo(2)
+        assertThat(db.epgProgrammeDao().countBySource(s2)).isEqualTo(2)
+    }
+
+    @Test
+    fun `chunk delete statements loop until nothing expired is left`() = runBlocking<Unit> {
+        db.programDao().insertAll((0 until 5).map { programEntity(PROVIDER, "c$it", end = 1L) } + programEntity(PROVIDER, "keep", end = now))
+        var total = 0
+        while (true) {
+            val deleted = db.programDao().deleteOldForProviderChunk(PROVIDER, now - 1, 2)
+            total += deleted
+            if (deleted < 2) break
+        }
+        assertThat(total).isEqualTo(5)
+        assertThat(db.programDao().countByProvider(PROVIDER)).isEqualTo(1)
+    }
+
+    @Test
+    fun `search indexes are rebuilt once per install and the stale entries go`() = runBlocking<Unit> {
+        db.movieDao().insert(MovieEntity(name = "Real Movie", streamId = 1, providerId = PROVIDER))
+        val sql = db.openHelper.writableDatabase
+        fun matches(table: String, term: String): Int =
+            sql.query("SELECT COUNT(*) FROM $table WHERE $table MATCH '$term'").use { it.moveToFirst(); it.getInt(0) }
+        // An entry for a row that does not exist, as older versions could leave behind.
+        sql.execSQL("INSERT INTO movies_fts(docid, name) VALUES (9999, 'Ghost Movie')")
+        assertThat(matches("movies_fts", "ghost*")).isEqualTo(1)
+
+        assertThat(manager.rebuildSearchIndexesOnce()).containsExactly("channels_fts", "movies_fts", "series_fts")
+        assertThat(searchCleanupDone).isTrue()
+        assertThat(matches("movies_fts", "ghost*")).isEqualTo(0)
+        assertThat(matches("movies_fts", "real*")).isEqualTo(1)
+
+        // Done: later runs leave the indexes alone.
+        sql.execSQL("INSERT INTO movies_fts(docid, name) VALUES (9999, 'Ghost Movie')")
+        assertThat(manager.rebuildSearchIndexesOnce()).isEmpty()
+        assertThat(matches("movies_fts", "ghost*")).isEqualTo(1)
+    }
+
+    @Test
+    fun `retention also expires staging rows and rows of deleted providers`() = runBlocking<Unit> {
+        val deletedProvider = PROVIDER + 50
+        db.programDao().insertAll(
+            (0 until 3).map { programEntity(-PROVIDER, "s$it", end = 1L) } +
+                (0 until 2).map { programEntity(deletedProvider, "d$it", end = 1L) } +
+                programEntity(-PROVIDER, "keep", end = now + DAY)
+        )
+
+        val report = completedReport()
+
+        assertThat(report.deletedPrograms).isEqualTo(5)
+        assertThat(db.programDao().countByProvider(-PROVIDER)).isEqualTo(1)
+        assertThat(db.programDao().countByProvider(deletedProvider)).isEqualTo(0)
+    }
+
+    @Test
+    fun `maintenance re-keys legacy ascii-lowercased sort names to the catalog sort key`() = runBlocking<Unit> {
+        val movieId = db.movieDao().insert(MovieEntity(name = "Élite Movie", streamId = 1, providerId = PROVIDER))
+        val plainId = db.movieDao().insert(MovieEntity(name = "Plain Movie", streamId = 2, providerId = PROVIDER))
+        val seriesId = db.seriesDao().insert(com.streamvault.data.local.entity.SeriesEntity(name = "Élite Series", seriesId = 1, providerId = PROVIDER))
+        val sql = db.openHelper.writableDatabase
+        // What migration 98->99 wrote on a device: SQLite lower() is ASCII-only, so a name with an
+        // accented capital keeps it (Robolectric's SQLite lowercases Unicode, so spell that out).
+        for (table in listOf("movies", "series")) {
+            sql.execSQL("UPDATE $table SET sort_name = CASE WHEN name GLOB '*[^ -~]*' THEN name ELSE lower(name) END")
+        }
+        fun sortName(table: String, id: Long): String =
+            sql.query("SELECT sort_name FROM $table WHERE id = $id").use { it.moveToFirst(); it.getString(0) }
+        assertThat(sortName("movies", movieId)).isEqualTo("Élite Movie")
+
+        completedReport()
+
+        assertThat(sortName("movies", movieId)).isEqualTo("elite movie")
+        assertThat(sortName("movies", plainId)).isEqualTo("plain movie")
+        assertThat(sortName("series", seriesId)).isEqualTo("elite series")
+    }
+
+    private fun programEntity(provider: Long, channel: String, end: Long) =
+        com.streamvault.data.local.entity.ProgramEntity(providerId = provider, channelId = channel, title = "t", startTime = end - 1, endTime = end)
+
+    private fun epgProgramme(source: Long, channel: String, end: Long) =
+        com.streamvault.data.local.entity.EpgProgrammeEntity(epgSourceId = source, xmltvChannelId = channel, title = "t", startTime = end - 1, endTime = end)
 
     @Test
     fun `orphan missing for less than 30 days is kept`() = runBlocking<Unit> {

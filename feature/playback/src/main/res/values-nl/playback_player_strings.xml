@@ -22,6 +22,7 @@
     <string name="player_action_format">Formaat</string>
     <string name="player_action_group">Groep</string>
     <string name="player_action_guide">Gids</string>
+    <string name="player_action_add_to_playlist">Toevoegen aan playlist</string>
     <string name="player_action_mute">Dempen</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Afspelen</string>
@@ -116,6 +117,7 @@
     <string name="player_jump_to_live">Naar live gaan</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Laatste kanaal</string>
+    <string name="player_no_last_channel">Nog geen vorig kanaal</string>
     <string name="player_last_group_hint">Ga terug naar de laatste livegroep waar je doorheen bladerde.</string>
     <string name="player_last_group_label">Laatste: %1$s</string>
     <string name="player_live_buffer_depth">Buffer %1$s</string>
@@ -260,19 +262,7 @@
     <string name="player_subtitle_delay_action">Ondertitelvertraging (%1$+d ms)</string>
     <string name="player_subtitle_search_close">Sluiten</string>
     <string name="player_diagnostics_video_decoder_mode">Videodecodermodus</string>
-    <string name="player_quality_save_as_limit">Huidige resolutie opslaan als adaptieve limiet</string>
-    <string name="player_quality_remove_saved_limit">Opgeslagen resolutielimiet verwijderen</string>
-    <string name="player_quality_use_session_limit">Beperk deze weergave tot de huidige resolutie</string>
-    <string name="player_quality_clear_session_limit">Tijdelijke kwaliteitslimiet wissen</string>
 
-    <string name="player_quality_gate_title">Afspelen gepauzeerd vanwege kwaliteitslimieten</string>
-    <string name="player_quality_gate_message">Geen beschikbare videokwaliteit voldoet aan je limieten. Bekijk de aangeboden kwaliteit en details voordat je doorgaat.</string>
-    <string name="player_quality_gate_offer">Aangeboden videokwaliteit: %1$s</string>
-    <string name="player_quality_gate_height_exceeded">De hoogte van %1$d p overschrijdt je limiet van %2$d p.</string>
-    <string name="player_quality_gate_height_unknown">De videohoogte is onbekend; je limiet is %1$d p.</string>
-    <string name="player_quality_gate_bitrate_exceeded">De bitrate van %1$s Mbps overschrijdt je limiet van %2$s Mbps.</string>
-    <string name="player_quality_gate_bitrate_unknown">De videobitrate is onbekend; je limiet is %1$s Mbps.</string>
-    <string name="player_quality_gate_continue_once">Eenmalig doorgaan</string>
 
     <string name="player_diagnostics_quality_limits">Kwaliteitslimieten</string>
     <string name="player_diagnostics_quality_reasons">Beperkende factoren</string>
@@ -285,11 +275,6 @@
     <string name="player_diagnostics_quality_capability_single">Enkele of vaste kwaliteit</string>
     <string name="player_diagnostics_quality_capability_unknown">Onbekend</string>
     <string name="player_diagnostics_quality_capability_timeshift">Timeshiftbron</string>
-    <string name="player_quality_save_bitrate_as_limit">Huidige videobitsnelheid opslaan als maximum</string>
-    <string name="player_quality_inherit_height_limit">Overgenomen hoogtelimiet gebruiken</string>
-    <string name="player_quality_inherit_bitrate_limit">Overgenomen bitsnelheidslimiet gebruiken</string>
-    <string name="player_quality_no_additional_height_limit">Geen extra hoogtelimiet voor deze content</string>
-    <string name="player_quality_no_additional_bitrate_limit">Geen extra bitsnelheidslimiet voor deze content</string>
     <string name="player_quality_mode_auto">Automatisch (adaptief)</string>
     <string name="player_quality_mode_fixed">Vaste track</string>
     <string name="player_diagnostics_quality_cast_unavailable">De Cast-ontvanger kiest de kwaliteit; deze limieten worden niet afgedwongen.</string>
@@ -392,6 +377,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">Niet beschikbaar</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps (stream %2$s)</string>
     <string name="player_diagnostics_ttff">Tijd tot eerste frame</string>
+    <string name="player_diagnostics_buffered">Gebufferd</string>
+    <string name="player_diagnostics_behind_live">Achter op live</string>
+    <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Xtream-catch-up wordt ondersteund (%1$s)</string>
     <string name="player_diag_archive_portal">Portalarchief wordt ondersteund (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d dag(en)</string>
@@ -409,4 +397,30 @@
     <string name="player_season_label">Seizoen %1$d</string>
     <string name="player_episode_label">Aflevering %1$d</string>
     <string name="player_vod_ends_at">Eindigt om %1$s</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s is gepland, maar Android kan de opname enkele minuten te laat starten. Sta alarmen en herinneringen toe voor een exact tijdstip.</string>
+    <string name="player_allow_exact_alarms_action">Exacte timing toestaan</string>
+    <string name="player_single_stream_invalid_headers">De aanvraagheaders voor deze stream zijn ongeldig.</string>
+    <string name="player_quality_value_height">%1$d p</string>
+    <string name="player_quality_value_bitrate">%1$s Mbps</string>
+    <string name="player_quality_notice_height">Afspelen op %1$d p, boven uw limiet van %2$d p. Limiet ingesteld voor: %3$s.</string>
+    <string name="player_quality_notice_bitrate">Afspelen op %1$s Mbps, boven uw limiet van %2$s Mbps. Limiet ingesteld voor: %3$s.</string>
+    <string name="player_quality_source_playback">dit afspelen</string>
+    <string name="player_quality_source_channel">deze zender</string>
+    <string name="player_quality_source_title">deze titel</string>
+    <string name="player_quality_source_provider">deze aanbieder</string>
+    <string name="player_quality_source_settings">al het afspelen, in Instellingen</string>
+    <string name="player_quality_notice_hint">Open Videokwaliteit om dit te wijzigen.</string>
+    <string name="player_quality_remove_limit_action">Deze limiet verwijderen</string>
+    <string name="player_quality_play_version_action">De %1$d p-versie afspelen</string>
+    <string name="player_quality_limit_channel">Deze zender beperken tot %1$s</string>
+    <string name="player_quality_limit_title">Deze titel beperken tot %1$s</string>
+    <string name="player_quality_limit_provider">Deze aanbieder beperken tot %1$s</string>
+    <string name="player_quality_limit_playback">Dit afspelen beperken tot %1$s</string>
+    <string name="player_quality_remove_channel">Limiet van deze zender verwijderen (%1$s)</string>
+    <string name="player_quality_remove_title">Limiet van deze titel verwijderen (%1$s)</string>
+    <string name="player_quality_remove_provider">Limiet van deze aanbieder verwijderen (%1$s)</string>
+    <string name="player_quality_remove_playback">Limiet van dit afspelen verwijderen (%1$s)</string>
+    <string name="player_quality_no_limit_channel">Geen limiet voor deze zender</string>
+    <string name="player_quality_no_limit_title">Geen limiet voor deze titel</string>
+    <string name="player_quality_no_limit_value">geen limiet</string>
 </resources>

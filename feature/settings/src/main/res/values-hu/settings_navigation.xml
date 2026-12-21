@@ -39,6 +39,7 @@
     <string name="settings_page_live_filters_description">Válassza ki, hogy mely parancsikonok jelenjenek meg a csatornái felett.</string>
     <string name="settings_page_timeshift">Élő lejátszás és időeltolás</string>
     <string name="settings_page_timeshift_description">Szüneteltesse az élő tévéadást, válasszon streamelési formátumot, és kezelje a csatornaváltást.</string>
+    <string name="settings_page_clock">Óra</string>
     <string name="settings_page_clock_description">Nézés közben mutasson egy órát, és válassza ki a helyzetét és stílusát.</string>
     <string name="settings_page_multiview">Multiview</string>
     <string name="settings_page_multiview_description">A képernyő elrendezése és a szolgáltatói csatlakozási korlátok.</string>

@@ -89,7 +89,7 @@ class PendingBackupRestoreStateMatrixTest(private val section: String, private v
             section = section, contentType = "LIVE", stableReferenceKey = "stable",
             referenceJson = gson.toJson(reference),
             payloadJson = if (state == "malformed") "{" else gson.toJson(payload),
-            createdAt = 1, updatedAt = 1
+            createdAt = System.currentTimeMillis(), updatedAt = 1
         )
         whenever(providers.getById(77)).thenReturn(ProviderEntity(id = 77, name = provider.name, type = provider.type))
         whenever(providers.getAllSync()).thenReturn(listOf(ProviderEntity(id = 77, name = provider.name, type = provider.type)))
@@ -134,7 +134,7 @@ class PendingBackupRestoreStateMatrixTest(private val section: String, private v
             ledger, providers, favorites, groups, history, channels, movies, mock(), mock(),
             searches, channelPreferences, mappings, mock(), preferences, snapshots, recordings, gson, categories
         )
-        val result = coordinator.applyForProvider(77)
+        val result = coordinator.applyForProvider(77, countAttempt = true)
         val expected = when (state) {
             "available" -> RestoreResolutionSummary(appliedCount = 1)
             "missing" -> RestoreResolutionSummary(unresolvedCount = 1)
@@ -160,7 +160,7 @@ class PendingBackupRestoreStateMatrixTest(private val section: String, private v
         }
         if (state == "missing" || state == "write-failure") {
             catalogAvailable()
-            assertThat(coordinator.applyForProvider(77)).isEqualTo(RestoreResolutionSummary(appliedCount = 1))
+            assertThat(coordinator.applyForProvider(77, countAttempt = true)).isEqualTo(RestoreResolutionSummary(appliedCount = 1))
             verify(ledger).updateItemStatus(eq(10), eq(BackupRestoreItemEntity.STATUS_APPLIED), eq(77), eq(1), isNull(), any())
         }
         if (state != "malformed") {

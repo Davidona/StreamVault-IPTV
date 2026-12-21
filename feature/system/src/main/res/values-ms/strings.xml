@@ -80,4 +80,9 @@
     <string name="plugins_deactivating">Menyahaktifkan %1$s...</string>
     <string name="plugins_review_settings">Semak tetapan pemalam yang diserlahkan</string>
     <string name="plugins_operation_running">Operasi pemalam masih berjalan</string>
+    <string name="downloads_section_movies">Filem</string>
+    <string name="downloads_section_other_episodes">Episod lain</string>
+  <string name="welcome_phone_title">IPTV premium, di mana sahaja anda berada</string>
+  <string name="welcome_phone_subtitle">Tonton saluran langsung, filem dan siri daripada penyedia anda sendiri. Tambah penyedia untuk bermula.</string>
+  <string name="welcome_loading_subtitle_slow">Pustaka anda sedang disegarkan. Ia akan dibuka sebaik sahaja sedia.</string>
 </resources>

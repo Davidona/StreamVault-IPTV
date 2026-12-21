@@ -127,11 +127,13 @@ class ExternalNavigationRequestParserEdgeCasesTest {
     }
 
     @Test
-    fun `playlist mime on a non local scheme is not imported`() {
+    fun `playlist mime on a non local scheme is not imported, only offered as a single stream`() {
         val intent = Intent(Intent.ACTION_VIEW)
             .setDataAndType(Uri.parse("https://example.com/stream"), "application/x-mpegurl")
 
-        assertThat(parser.parse(intent)).isEqualTo(home)
+        assertThat(parser.parse(intent)).isEqualTo(
+            ExternalNavigationRequest.Destination(AppDestination.SingleStream(prefillUrl = "https://example.com/stream"))
+        )
     }
 
     @Test

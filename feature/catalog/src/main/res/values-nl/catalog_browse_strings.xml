@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Filterchips -->
+  <string name="library_chip_all">Alles</string>
+  <string name="library_chip_favorites">Favorieten</string>
+  <string name="library_chip_resume">Hervatten</string>
+  <string name="library_chip_unwatched">Niet bekeken</string>
+  <string name="library_chip_recent">Recent</string>
+  <string name="library_chip_updated">Bijgewerkt</string>
+  <string name="library_chip_top_rated">Hoogst gewaardeerd</string>
+
+  <!-- Sorteerchips -->
+  <string name="library_chip_sort_library_order">Bibliotheekvolgorde</string>
+  <string name="library_chip_sort_title">A-Z</string>
+  <string name="library_chip_sort_newest">Nieuwste</string>
+  <string name="library_chip_sort_recently_updated">Onlangs bijgewerkt</string>
+  <string name="library_chip_sort_updated_short">Bijgewerkt</string>
+  <string name="library_chip_sort_rating">Beoordeling</string>
+  <string name="library_chip_sort_recent_activity">Recente activiteit</string>
+
+  <!-- Aantallen onder de tegels en in opgeslagen secties -->
+  <plurals name="library_count_saved_items">
+    <item quantity="one">%d opgeslagen item</item>
+    <item quantity="other">%d opgeslagen items</item>
+  </plurals>
+
+  <!-- Meldingen over films, series en groepsbeheer -->
+  <string name="series_detail_error_load_failed">Seriedetails laden mislukt</string>
+
+  <!-- Meldingen en labels van de opgeslagen bibliotheek -->
+</resources>

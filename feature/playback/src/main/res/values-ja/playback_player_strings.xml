@@ -22,6 +22,7 @@
     <string name="player_action_format">形式</string>
     <string name="player_action_group">グループ</string>
     <string name="player_action_guide">ガイド</string>
+    <string name="player_action_add_to_playlist">プレイリストに追加</string>
     <string name="player_action_mute">ミュート</string>
     <string name="player_action_pip">ピクチャーインピクチャー</string>
     <string name="player_action_playback">再生</string>
@@ -116,6 +117,7 @@
     <string name="player_jump_to_live">ライブに移動</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">最後のチャンネル</string>
+    <string name="player_no_last_channel">前のチャンネルはまだありません</string>
     <string name="player_last_group_hint">最後に閲覧していたライブグループに戻ります。</string>
     <string name="player_last_group_label">最後: %1$s</string>
     <string name="player_live_buffer_depth">バッファー %1$s</string>
@@ -260,19 +262,7 @@
     <string name="player_diagnostics_frame_rate">フレームレート</string>
     <string name="player_diagnostics_stream_bitrate">ストリームビットレート</string>
     <string name="player_diagnostics_bandwidth_estimate">ネットワーク帯域</string>
-    <string name="player_quality_save_as_limit">現在の解像度を適応型の上限として保存</string>
-    <string name="player_quality_remove_saved_limit">保存した解像度の上限を削除</string>
-    <string name="player_quality_use_session_limit">この再生の解像度を現在の解像度に制限</string>
-    <string name="player_quality_clear_session_limit">一時的な画質上限を解除</string>
 
-    <string name="player_quality_gate_title">画質の上限により再生を一時停止しました</string>
-    <string name="player_quality_gate_message">上限内で再生できる画質がありません。続行する前に、候補の画質と詳細を確認してください。</string>
-    <string name="player_quality_gate_offer">候補の画質: %1$s</string>
-    <string name="player_quality_gate_height_exceeded">%1$d p は上限の %2$d p を超えています。</string>
-    <string name="player_quality_gate_height_unknown">映像の高さを確認できません。上限は %1$d p です。</string>
-    <string name="player_quality_gate_bitrate_exceeded">%1$s Mbps は上限の %2$s Mbps を超えています。</string>
-    <string name="player_quality_gate_bitrate_unknown">映像のビットレートを確認できません。上限は %1$s Mbps です。</string>
-    <string name="player_quality_gate_continue_once">今回のみ続行</string>
 
     <string name="player_diagnostics_quality_limits">画質の上限</string>
     <string name="player_diagnostics_quality_reasons">制限要因</string>
@@ -285,11 +275,6 @@
     <string name="player_diagnostics_quality_capability_single">単一または固定画質</string>
     <string name="player_diagnostics_quality_capability_unknown">不明</string>
     <string name="player_diagnostics_quality_capability_timeshift">タイムシフトソース</string>
-    <string name="player_quality_save_bitrate_as_limit">現在の動画ビットレートを上限として保存</string>
-    <string name="player_quality_inherit_height_limit">継承した高さ制限を使用</string>
-    <string name="player_quality_inherit_bitrate_limit">継承したビットレート制限を使用</string>
-    <string name="player_quality_no_additional_height_limit">このコンテンツに追加の高さ制限を適用しない</string>
-    <string name="player_quality_no_additional_bitrate_limit">このコンテンツに追加のビットレート制限を適用しない</string>
     <string name="player_quality_mode_auto">自動（アダプティブ）</string>
     <string name="player_quality_mode_fixed">固定トラック</string>
     <string name="player_diagnostics_quality_cast_unavailable">画質はCastレシーバーが選択するため、これらの上限は適用されません。</string>
@@ -411,6 +396,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">利用不可</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps（ストリーム %2$s）</string>
     <string name="player_diagnostics_ttff">最初のフレームまでの時間</string>
+    <string name="player_diagnostics_buffered">バッファ済み</string>
+    <string name="player_diagnostics_behind_live">ライブとの遅延</string>
+    <string name="player_diagnostics_seconds_value">%1$s 秒</string>
     <string name="player_diag_archive_xtream">Xtream のキャッチアップに対応（%1$s）</string>
     <string name="player_diag_archive_portal">ポータルのアーカイブに対応（%1$s）</string>
     <string name="player_diag_archive_window_days">%1$d 日</string>
@@ -428,4 +416,30 @@
     <string name="player_season_label">シーズン %1$d</string>
     <string name="player_episode_label">エピソード %1$d</string>
     <string name="player_vod_ends_at">%1$s に終了</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s を予約しましたが、Android により開始が数分遅れる場合があります。正確な時刻で実行するには、アラームとリマインダーを許可してください。</string>
+    <string name="player_allow_exact_alarms_action">正確な時刻を許可</string>
+    <string name="player_single_stream_invalid_headers">このストリームのリクエストヘッダーが無効です。</string>
+    <string name="player_quality_value_height">%1$d p</string>
+    <string name="player_quality_value_bitrate">%1$s Mbps</string>
+    <string name="player_quality_notice_height">%1$d pで再生中です(上限 %2$d p を超過)。上限の設定先: %3$s。</string>
+    <string name="player_quality_notice_bitrate">%1$s Mbpsで再生中です(上限 %2$s Mbps を超過)。上限の設定先: %3$s。</string>
+    <string name="player_quality_source_playback">この再生</string>
+    <string name="player_quality_source_channel">このチャンネル</string>
+    <string name="player_quality_source_title">このタイトル</string>
+    <string name="player_quality_source_provider">このプロバイダー</string>
+    <string name="player_quality_source_settings">すべての再生(設定)</string>
+    <string name="player_quality_notice_hint">変更するには「画質」を開いてください。</string>
+    <string name="player_quality_remove_limit_action">この上限を解除</string>
+    <string name="player_quality_play_version_action">%1$d p版を再生</string>
+    <string name="player_quality_limit_channel">このチャンネルの上限を%1$sにする</string>
+    <string name="player_quality_limit_title">このタイトルの上限を%1$sにする</string>
+    <string name="player_quality_limit_provider">このプロバイダーの上限を%1$sにする</string>
+    <string name="player_quality_limit_playback">この再生の上限を%1$sにする</string>
+    <string name="player_quality_remove_channel">このチャンネルの上限を解除(%1$s)</string>
+    <string name="player_quality_remove_title">このタイトルの上限を解除(%1$s)</string>
+    <string name="player_quality_remove_provider">このプロバイダーの上限を解除(%1$s)</string>
+    <string name="player_quality_remove_playback">この再生の上限を解除(%1$s)</string>
+    <string name="player_quality_no_limit_channel">このチャンネルは上限なし</string>
+    <string name="player_quality_no_limit_title">このタイトルは上限なし</string>
+    <string name="player_quality_no_limit_value">制限なし</string>
 </resources>

@@ -25,6 +25,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.documentfile.provider.DocumentFile
 import com.streamvault.core.ui.components.shell.UiDestination
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.device.isTelevisionDevice
 import java.io.File
 import com.streamvault.core.ui.theme.*
@@ -58,6 +59,11 @@ public fun SettingsScreen(
     navigationDestinations: List<UiDestination> = emptyList(),
     onBack: () -> Unit = {},
     onAddProvider: () -> Unit = {},
+    /**
+     * The Single stream dialog (play a stream link, or save it to a playlist), drawn over the Providers page. Supplied
+     * by the app, which owns the provider feature; null hides the Single stream button.
+     */
+    singleStreamContent: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
     onEditProvider: (Provider) -> Unit = {},
     onNavigateToParentalControl: (Long) -> Unit = {},
     initialBackupImportUri: String? = null,
@@ -69,6 +75,10 @@ public fun SettingsScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     DisposableEffect(Unit) { onDispose { viewModel.stopEpgPhoneAdd() } }
     val settingsNavFocusRequester = remember { FocusRequester() }
+    var showSingleStreamDialog by rememberSaveable { mutableStateOf(false) }
+    if (showSingleStreamDialog && singleStreamContent != null) {
+        singleStreamContent { showSingleStreamDialog = false }
+    }
     val settingsSearchFocusRequester = remember { FocusRequester() }
 
     val snackbarHostState = remember { SnackbarHostState() }
@@ -109,6 +119,11 @@ public fun SettingsScreen(
     var settingsSearchQuery by rememberSaveable { mutableStateOf("") }
     var searchRequestId by rememberSaveable { mutableLongStateOf(0L) }
     var categorySelectionId by rememberSaveable { mutableLongStateOf(0L) }
+    var enterContentRequested by rememberSaveable { mutableStateOf(false) }
+    // Not saveable: coming back from a pushed screen (Add provider) must re-enter on the selected category,
+    // otherwise nothing is focused and the first focusable (the back arrow) wins.
+    var railEntryFocusHandled by remember { mutableStateOf(false) }
+    var contentHasFocus by remember { mutableStateOf(false) }
     var currentSettingsPage by remember { mutableStateOf<SettingsPage?>(null) }
     var openOpenSubtitlesSignInPending by rememberSaveable {
         mutableStateOf(openOpenSubtitlesSignIn)
@@ -520,7 +535,7 @@ public fun SettingsScreen(
 
     LaunchedEffect(searchVisible, returnFocusToSearch, searchButtonPlaced) {
         if (!searchVisible && returnFocusToSearch && searchButtonPlaced) {
-            settingsSearchFocusRequester.requestFocus()
+            settingsSearchFocusRequester.requestFocusSafely()
             returnFocusToSearch = false
         }
     }
@@ -580,7 +595,7 @@ public fun SettingsScreen(
                     if (!uiState.playerLiveTranslationEnabled) {
                         put("playback.translation_endpoint", context.getString(R.string.settings_search_requires_translation))
                     }
-                    if (!uiState.playerLiveClockEnabled) {
+                    if (!uiState.anyPlayerClockEnabled) {
                         val explanation = context.getString(R.string.settings_search_requires_live_clock)
                         put("live.clock_position", explanation)
                         put("live.clock_size", explanation)
@@ -620,16 +635,20 @@ public fun SettingsScreen(
                 SettingsNavigationRail(
                     selectedCategory = dialogState.selectedCategory,
                     focusRequester = settingsNavFocusRequester,
+                    requestEntryFocus = !railEntryFocusHandled,
+                    onEntryFocusRequested = { railEntryFocusHandled = true },
+                    contentHasFocus = contentHasFocus,
                     onCategorySelected = {
                         dialogState.selectedCategory = it
                         categorySelectionId += 1L
+                        enterContentRequested = true
                         if (compact) {
                             compactPane = SettingsCompactPane.CONTENT
                         }
                     },
                     onBack = onBack,
                     onSearch = ::openSettingsSearch,
-                    onExit = onCloseApp,
+                    onExit = onCloseApp.takeIf { uiState.showCloseButton },
                     searchModifier = searchButtonModifier,
                     compact = compact
                 )
@@ -645,6 +664,7 @@ public fun SettingsScreen(
                     dialogState = dialogState,
                     providerState = providerState,
                     onAddProvider = onAddProvider,
+                    onSingleStream = singleStreamContent?.let { { showSingleStreamDialog = true } },
                     onEditProvider = onEditProvider,
                     onNavigateToParentalControl = onNavigateToParentalControl,
                     onChooseRecordingFolder = {
@@ -715,7 +735,6 @@ public fun SettingsScreen(
                         }
                     } else null,
                     onSearch = if (compact) (::openSettingsSearch) else null,
-                    onExit = onCloseApp,
                     searchModifier = searchButtonModifier,
                     requestedDestination = requestedDestination,
                     onSearchResultBack = ::returnToSearchResults,
@@ -723,6 +742,10 @@ public fun SettingsScreen(
                     restorePageRequestId = restorePageRequestId,
                     onPageChanged = { currentSettingsPage = it },
                     categorySelectionId = categorySelectionId,
+                    railFocusRequester = settingsNavFocusRequester,
+                    onContentFocusChanged = { contentHasFocus = it },
+                    enterContentRequested = enterContentRequested,
+                    onContentEntered = { enterContentRequested = false },
                 )
             }
         }

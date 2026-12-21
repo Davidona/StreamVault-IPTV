@@ -24,7 +24,6 @@
     <string name="home_locked_short">KYÇUR</string>
     <string name="home_reorder_channels">Rirendit kanalet</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d vende</string>
-    <string name="live_preview_loading">Po ngarkohet pamja paraprake…</string>
     <string name="live_preview_no_epg">Nuk ka informacion programi</string>
     <string name="live_preview_open_hint">Shtyp përsëri OK për të hapur këtë kanal</string>
     <string name="live_preview_placeholder_subtitle">Në modalitetin Pro, klikimi i parë shfaq pamjen paraprake të transmetimit dhe klikimi i dytë hap riprodhimin e plotë.</string>
@@ -239,6 +238,7 @@
     <string name="epg_view_scheduled_only_off">Të gjitha kanalet e ngarkuara</string>
     <string name="epg_view_scheduled_only_on">Vetëm me program</string>
     <string name="epg_watch_archive">Shiko me vonesë</string>
+    <string name="epg_archive_rejected">Shikimi me vonesë nuk është më i disponueshëm për këtë program.</string>
     <string name="epg_watch_live">Shiko drejtpërdrejt</string>
     <string name="guide_shell_subtitle">Filtra guide, dendësi programi dhe detaje të fokusuara të programit në një ndërfaqe të vetme për telekomandën.</string>
     <string name="nav_epg">Guida</string>
@@ -368,9 +368,10 @@
     <string name="live_parental_pin_locked_out">Shumë PIN të pasaktë. Provoni përsëri pas %1$d min.</string>
     <string name="epg_updated_just_now">U përditësua pikërisht tani</string>
     <string name="epg_updated_minutes_ago">%1$d min më parë</string>
-    <string name="epg_source_combined_m3u">M3U e kombinuar</string>
+    <string name="epg_source_combined_m3u">Burim i kombinuar</string>
     <string name="epg_source_m3u_playlist">Listë luajtjeje M3U</string>
-    <string name="epg_archive_summary_combined">Të dhënat e udhëzuesit bashkohen nga burimet EPG të secilës listë luajtjeje anëtare.</string>
+    <string name="live_source_playlist">Listë luajtjeje</string>
+    <string name="epg_archive_summary_combined">Të dhënat e udhëzuesit bashkohen nga burimet EPG të secilit ofrues anëtar.</string>
     <string name="epg_archive_summary_xtream">Riluajtja e Xtream varet nga kanalet me arkiv të aktivizuar dhe nga ID-të e vlefshme të transmetimit të riluajtjes nga ofruesi.</string>
     <string name="epg_archive_summary_m3u_limited">Riluajtja e M3U është e kufizuar: arkivi varet nga shabllonet e ofruesit dhe pa XMLTV mbulimi i udhëzuesit është më i dobët.</string>
     <string name="epg_archive_summary_m3u">Riluajtja e M3U varet nga shablloni catch-up i ofruesit dhe nga të dhënat përkatëse të udhëzuesit.</string>
@@ -424,4 +425,23 @@
     <string name="live_sports_session_stage">Etapa %1$d</string>
     <string name="live_sports_session_group_stage">Faza e grupeve</string>
     <string name="live_epg_playlist_source_name">Udhëzuesi i listës %1$d</string>
+    <string name="epg_recording_conflict_notice">Regjistrimi bie ndesh me një regjistrim ekzistues</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d rezultat</item>
+        <item quantity="other">%d rezultate</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d kanal</item>
+        <item quantity="other">%d kanale</item>
+    </plurals>
+    <string name="live_phone_pinned">I fiksuar</string>
+    <string name="live_phone_sources_title">Burimi</string>
+    <string name="live_phone_multi_view">Multiview</string>
+    <string name="live_phone_move_up">Lëviz %1$s lart</string>
+    <string name="live_phone_move_down">Lëviz %1$s poshtë</string>
+    <string name="live_phone_item_options">Opsionet për %1$s</string>
+    <string name="epg_phone_schedule_for_channel">Programi për %1$s</string>
+    <string name="live_order_editor_hint_phone">Prek një rresht, pastaj lëvize me shigjetat. Ruaj renditjen kur të mbarosh.</string>
+    <string name="live_source_single_stream">Transmetim i vetëm</string>
+    <string name="live_source_no_content_yet">Ky ofrues nuk ka ende përmbajtje. Sinkronizimi vazhdon në sfond.</string>
 </resources>

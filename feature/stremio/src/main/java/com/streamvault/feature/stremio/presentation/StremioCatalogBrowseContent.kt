@@ -2,6 +2,9 @@
 
 package com.streamvault.feature.stremio.presentation
 
+import com.streamvault.core.ui.design.FocusOverflowPadding
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
+import com.streamvault.core.ui.design.FocusSafeLazyVerticalGrid
 import com.streamvault.core.ui.layout.AdaptiveRow
 
 import androidx.compose.foundation.layout.FlowRow
@@ -21,11 +24,16 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import com.streamvault.core.ui.design.ActiveRowTarget
+import com.streamvault.core.ui.design.FocusSafeLazyRow
+import com.streamvault.core.ui.design.enterOnActiveItem
+import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.core.ui.design.LocalAppTypeTokens
+import com.streamvault.core.ui.design.shellHorizontalInset
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -72,6 +80,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import com.streamvault.core.ui.components.SearchInput
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
 import com.streamvault.core.ui.components.dialogs.PinDialog
@@ -108,6 +117,7 @@ internal fun StremioCatalogBrowseContent(
         return
     }
     val state = viewModel.state.collectAsStateWithLifecycle().value
+    val isPhone = currentAppLayout().isPhone
     val selected = state.rows.firstOrNull { it.key == state.selectedCatalogKey }
     val incorrectParentalPinMessage = stringResource(R.string.movies_incorrect_pin)
     val parentalPinContext = androidx.compose.ui.platform.LocalContext.current
@@ -124,7 +134,19 @@ internal fun StremioCatalogBrowseContent(
     var lastFocusedMetaId by rememberSaveable { mutableStateOf<String?>(null) }
     var lastGridQueryKey by rememberSaveable { mutableStateOf<String?>(null) }
     val itemFocusRequesters = remember { mutableMapOf<String, FocusRequester>() }
+    val chipRowFocus = remember { FocusRequester() }
+    val activeChipFocus = remember { FocusRequester() }
     if (state.rows.isEmpty()) {
+        if (isPhone) {
+            StremioCatalogEmptyPhone(
+                notice = state.selectionNotice,
+                messageRes = stremioBrowseEmptyMessage(state.emptyReason),
+                onOpenLibrary = { showLibrary = true },
+                onManageAddons = onManageAddons,
+                modifier = modifier
+            )
+            return
+        }
         Column(
             modifier = modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -145,6 +167,17 @@ internal fun StremioCatalogBrowseContent(
         return
     }
     if (selected == null) {
+        if (isPhone) {
+            StremioPhoneCenteredState(modifier.padding(horizontal = stremioPhoneInnerGutter())) {
+                StremioPhoneStateText(stringResource(R.string.stremio_no_supported_catalogs))
+                StremioPhoneSecondaryButton(
+                    label = stringResource(R.string.stremio_manage_addons),
+                    onClick = onManageAddons,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            return
+        }
         Column(
             modifier = modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -166,7 +199,7 @@ internal fun StremioCatalogBrowseContent(
         lastGridQueryKey = gridQueryKey
     }
     LaunchedEffect(selected.key, selected.metas) {
-        if (restoredFocus || showSearch || showGenrePicker) return@LaunchedEffect
+        if (restoredFocus || showSearch || showGenrePicker || isPhone) return@LaunchedEffect
         val focusedId = lastFocusedMetaId ?: selected.metas.firstOrNull()?.id ?: return@LaunchedEffect
         val focusedIndex = selected.metas.indexOfFirst { it.id == focusedId }
         if (focusedIndex < 0) return@LaunchedEffect
@@ -176,6 +209,34 @@ internal fun StremioCatalogBrowseContent(
             if (runCatching { requester.requestFocus() }.getOrDefault(false)) restoredFocus = true
         }
     }
+    if (isPhone) {
+        StremioCatalogBrowsePhone(
+            state = state,
+            selected = selected,
+            gridState = gridState,
+            onManageAddons = onManageAddons,
+            onOpenLibrary = { showLibrary = true },
+            onOpenGuide = { showGuide = true },
+            onContinueWatching = onContinueWatching,
+            onRefresh = { viewModel.refresh(selected.key) },
+            onSearch = { viewModel.setSearch(selected.key, it) },
+            onOpenGenrePicker = { if (!selected.isLocked) showGenrePicker = true },
+            onEditExtra = { editingExtra = it },
+            onSelectRow = { row ->
+                if (row.isLocked) {
+                    pendingLockedCatalogKey = row.key
+                    parentalPinError = null
+                    showParentalPin = true
+                } else {
+                    viewModel.selectCatalog(row.key)
+                }
+            },
+            onRetry = { viewModel.retry(selected.key) },
+            onLoadMore = { viewModel.loadMore(selected.key) },
+            onOpenItem = { meta -> onOpenItem(selected.key.addonId, meta) },
+            modifier = modifier
+        )
+    } else
     // Only these two compact rows sit above the artwork. Search and filters are transient.
     Column(modifier = modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         AdaptiveRow(
@@ -196,14 +257,14 @@ internal fun StremioCatalogBrowseContent(
                 modifier = Modifier.weight(1f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyMedium,
                 color = AppColors.TextTertiary
             )
             if (selected.supportsSearch) {
                 TvButton(
                     onClick = { showSearch = true },
                     enabled = !selected.isLocked && !selected.selectedGenreLocked,
-                    modifier = Modifier.height(32.dp).width(220.dp),
+                    modifier = Modifier.height(32.dp).widthIn(min = 220.dp, max = 320.dp),
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                 ) {
                     Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -211,7 +272,7 @@ internal fun StremioCatalogBrowseContent(
                     Text(
                         selected.search.ifBlank { stringResource(R.string.stremio_search_catalog) },
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.bodySmall
+                        style = LocalAppTypeTokens.current.labelReadable
                     )
                 }
             }
@@ -231,7 +292,7 @@ internal fun StremioCatalogBrowseContent(
                         Spacer(Modifier.width(4.dp))
                     }
                     Text(selected.genre.ifBlank { stringResource(R.string.stremio_all_genres) },
-                        style = MaterialTheme.typography.bodySmall, maxLines = 1)
+                        style = LocalAppTypeTokens.current.labelReadable, maxLines = 1)
                 }
             }
             TvButton(onClick = { showLibrary = true }) { Text(stringResource(R.string.stremio_library)) }
@@ -249,8 +310,14 @@ internal fun StremioCatalogBrowseContent(
                 Icon(Icons.Default.Refresh, stringResource(R.string.stremio_refresh))
             }
         }
+        // The shell pads the screen; rows grow into it so buttons slide off the screen edge.
+        val shellInset = LocalAppSpacing.current.shellHorizontalInset
         if (selected.customExtras.isNotEmpty()) {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FocusSafeLazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                edgeGutterStart = shellInset,
+                edgeGutterEnd = shellInset
+            ) {
                 itemsIndexed(selected.customExtras, key = { _, extra -> extra.name }) { _, extra ->
                     TvButton(
                         onClick = { editingExtra = extra.name },
@@ -265,10 +332,19 @@ internal fun StremioCatalogBrowseContent(
                 }
             }
         }
-        LazyRow(
-            modifier = Modifier.fillMaxWidth().height(28.dp),
+        // No fixed height: FocusSafeLazyRow adds its own overflow padding inside the row, so pinning it to the chip
+        // height squeezes the chips. The chips set the height.
+        val chipRowState = rememberLazyListState()
+        FocusSafeLazyRow(
+            state = chipRowState,
+            // Entering the row lands on the selected catalog (focus landing rule).
+            modifier = Modifier.fillMaxWidth().focusRequester(chipRowFocus).enterOnActiveItem(
+                ActiveRowTarget(activeChipFocus, state.rows.indexOfFirst { it.key == selected.key }, chipRowState)
+            ),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            contentPadding = PaddingValues(horizontal = 2.dp)
+            contentPadding = PaddingValues(horizontal = 2.dp),
+            edgeGutterStart = shellInset,
+            edgeGutterEnd = shellInset
         ) {
             itemsIndexed(state.rows, key = { _, row -> "${row.key.addonId}:${row.key.catalogKey}" }) { _, row ->
                 val active = row.key == selected.key
@@ -283,7 +359,9 @@ internal fun StremioCatalogBrowseContent(
                         }
                     },
                     enabled = row.blockedReason == null,
-                    modifier = Modifier.height(28.dp).semantics { this.selected = active; role = Role.Tab },
+                    modifier = Modifier.height(28.dp)
+                        .then(if (active) Modifier.focusRequester(activeChipFocus) else Modifier)
+                        .semantics { this.selected = active; role = Role.Tab },
                     colors = ButtonDefaults.colors(
                         containerColor = if (active) AppColors.BrandMuted else AppColors.Surface,
                         contentColor = if (active) AppColors.TextPrimary else AppColors.TextSecondary,
@@ -302,7 +380,7 @@ internal fun StremioCatalogBrowseContent(
                     }
                     Text(
                         catalogLabel(row, state.rows.map { it.key.addonId }.distinct().size > 1),
-                        maxLines = 1, style = MaterialTheme.typography.labelMedium
+                        maxLines = 1, style = LocalAppTypeTokens.current.labelReadable
                     )
                 }
             }
@@ -323,7 +401,7 @@ internal fun StremioCatalogBrowseContent(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Text(error, modifier = Modifier.weight(1f), color = AppColors.Live, style = MaterialTheme.typography.bodySmall)
+                Text(error, modifier = Modifier.weight(1f), color = AppColors.Live, style = MaterialTheme.typography.bodyMedium)
                 TvButton(onClick = { viewModel.retry(selected.key) }) { Text(stringResource(R.string.stremio_retry)) }
             }
         }
@@ -362,7 +440,7 @@ internal fun StremioCatalogBrowseContent(
                 }
             }
         } else {
-            LazyVerticalGrid(
+            FocusSafeLazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = when {
                     selected.metas.any { it.posterShape == "landscape" } -> 260.dp
                     selected.metas.any { it.posterShape == "square" } -> 180.dp
@@ -372,13 +450,20 @@ internal fun StremioCatalogBrowseContent(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
-                contentPadding = PaddingValues(2.dp)
+                // The grid adds no ring room of its own, so the padding leaves it.
+                contentPadding = PaddingValues(FocusOverflowPadding)
             ) {
                 items(selected.metas, key = { "${it.type.typeName}:${it.id}" }) { meta ->
                     val focusRequester = itemFocusRequesters.getOrPut(meta.id) { FocusRequester() }
+                    val cardKey = "${meta.type.typeName}:${meta.id}"
                     CatalogMetaCard(
                         meta = meta,
                         focusRequester = focusRequester,
+                        // Geometric search from the first row skipped the chip row and landed on the Back button.
+                        up = {
+                            val inFirstRow = gridState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == cardKey }?.row == 0
+                            if (inFirstRow) chipRowFocus else FocusRequester.Default
+                        },
                         onFocused = { lastFocusedMetaId = meta.id },
                         onClick = { onOpenItem(selected.key.addonId, meta) }
                     )
@@ -424,7 +509,6 @@ internal fun StremioCatalogBrowseContent(
         PremiumDialog(
             title = stringResource(R.string.stremio_search_catalog),
             onDismissRequest = { showSearch = false },
-            heightFraction = null,
             content = {
                 SearchInput(
                     value = searchDraft,
@@ -532,7 +616,7 @@ internal fun StremioCatalogBrowseContent(
 }
 
 @Composable
-private fun catalogLabel(row: StremioCatalogRowState, showAddon: Boolean): String {
+internal fun catalogLabel(row: StremioCatalogRowState, showAddon: Boolean): String {
     val type = if (row.catalog.type !in setOf(StremioMediaType.MOVIE, StremioMediaType.SERIES, StremioMediaType.TV))
         row.catalog.type.typeName else stringResource(
         when (row.catalog.type) {
@@ -560,11 +644,10 @@ private fun GenrePickerDialog(
     PremiumDialog(
         title = stringResource(R.string.stremio_filter_genre),
         onDismissRequest = onDismiss,
-        heightFraction = null,
         content = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (!row.genreRequired) {
-                    TvButton(onClick = { onSelect("") }, modifier = Modifier.fillMaxWidth()) {
+                    TvButton(onClick = { onSelect("") }, modifier = Modifier.fillMaxWidth().stremioPhoneTouchHeight()) {
                         Text(stringResource(R.string.stremio_all_genres))
                     }
                 }
@@ -580,7 +663,7 @@ private fun GenrePickerDialog(
                     val isLocked = genre in row.lockedGenreCategoryIds
                     TvButton(
                         onClick = { if (isLocked) onSelectLocked(genre) else onSelect(genre) },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().stremioPhoneTouchHeight()
                     ) {
                         if (isLocked) {
                             Icon(
@@ -605,6 +688,7 @@ private fun GenrePickerDialog(
 private fun CatalogMetaCard(
     meta: StremioMetaPreview,
     focusRequester: FocusRequester,
+    up: () -> FocusRequester,
     onFocused: () -> Unit,
     onClick: () -> Unit
 ) {
@@ -619,6 +703,7 @@ private fun CatalogMetaCard(
         modifier = Modifier
             .fillMaxWidth()
             .focusRequester(focusRequester)
+            .focusProperties { this.up = up() }
             .onFocusChanged { if (it.isFocused) onFocused() }
             .semantics { contentDescription = description },
         shape = ClickableSurfaceDefaults.shape(BrowseShapes.Artwork)
@@ -642,7 +727,10 @@ private fun CatalogMetaCard(
             )
             Column(
                 modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth()
-                    .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.94f))))
+                    .background(Brush.verticalGradient(
+                        // Rule 9: the 28dp top padding is the fade-in, the text region sits at 0.6 alpha or more.
+                        0f to Color.Transparent, 0.28f to Color.Black.copy(alpha = 0.6f), 1f to Color.Black.copy(alpha = 0.94f)
+                    ))
                     .padding(start = 10.dp, end = 10.dp, top = 28.dp, bottom = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(3.dp)
             ) {
@@ -652,7 +740,7 @@ private fun CatalogMetaCard(
                 )
                 (meta.releaseInfo?.takeIf(String::isNotBlank) ?: label.year)?.let {
                     Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.75f))
+                        style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.75f))
                 }
             }
         }
@@ -678,7 +766,7 @@ private fun CatalogMessage(message: String, error: Boolean = false) {
         Text(
             message,
             color = if (error) AppColors.Live else AppColors.TextSecondary,
-            style = MaterialTheme.typography.bodySmall
+            style = MaterialTheme.typography.bodyMedium
         )
     }
 }
@@ -694,7 +782,6 @@ private fun CustomExtraDialog(
     PremiumDialog(
         title = extra.name,
         onDismissRequest = onDismiss,
-        heightFraction = null,
         content = {
             if (extra.options.isEmpty()) {
                 SearchInput(
@@ -705,7 +792,7 @@ private fun CustomExtraDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
             } else {
-                LazyColumn(
+                FocusSafeLazyColumn(
                     modifier = Modifier.fillMaxWidth().heightIn(max = 400.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
@@ -721,7 +808,7 @@ private fun CustomExtraDialog(
                                 }
                             },
                             enabled = chosen || extra.optionsLimit == 1 || draft.size < extra.optionsLimit,
-                            modifier = Modifier.fillMaxWidth().semantics { selected = chosen; role = Role.Checkbox }
+                            modifier = Modifier.fillMaxWidth().stremioPhoneTouchHeight().semantics { selected = chosen; role = Role.Checkbox }
                         ) {
                             Text(option, color = if (chosen) AppColors.BrandStrong else AppColors.TextPrimary)
                         }

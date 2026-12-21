@@ -30,6 +30,7 @@ import com.streamvault.domain.model.M3uConfig
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderEpgSyncMode
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.model.isCombinable
 import com.streamvault.domain.provider.PluginProviderSource
 import com.streamvault.domain.provider.PluginSourceIdentity
 import com.streamvault.domain.provider.ProviderSource
@@ -112,25 +113,27 @@ class StreamVaultPluginManager @Inject constructor(
 
     private val packageChangeReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            invalidateDiscovery()
-            val installedPackage = intent.data?.schemeSpecificPart
-                ?.takeIf { intent.action == Intent.ACTION_PACKAGE_ADDED || intent.action == Intent.ACTION_PACKAGE_REPLACED }
-            // Package broadcasts are the authoritative lifecycle signal. Reconcile immediately
-            // instead of waiting for the next process start, especially after external uninstall.
-            val pendingResult = goAsync()
+            val changedPackage = intent.data?.schemeSpecificPart?.takeIf { it.isNotBlank() } ?: return
+            val installedPackage = changedPackage
+                .takeIf { intent.action == Intent.ACTION_PACKAGE_ADDED || intent.action == Intent.ACTION_PACKAGE_REPLACED }
+            // Package broadcasts fire for every app on the device. Do not hold the broadcast open
+            // (no goAsync): reconcile can wait minutes on pluginMutationMutex and bind every
+            // plugin, which would trip the broadcast ANR timeout. The registered receiver lives
+            // in the running app process, and startup reconciliation remains the durable retry.
             pluginWorkCoordinator.launchReconciliation {
-                try {
-                    if (installedPackage != null) {
-                        withContext(Dispatchers.IO) { pruneStagedPluginApks(installedPackageName = installedPackage) }
-                    }
-                    reconcilePluginProviders()
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (_: Exception) {
-                    // Startup reconciliation is the durable retry path.
-                } finally {
-                    pendingResult.finish()
+                if (installedPackage != null) {
+                    withContext(Dispatchers.IO) { pruneStagedPluginApks(installedPackageName = installedPackage) }
                 }
+                val relevant = withContext(Dispatchers.IO) {
+                    shouldReconcileForPackageChange(
+                        resolvesPluginService = packageResolvesPluginService(changedPackage),
+                        isOwnedPackage = pluginProviderOwnershipDao.getAll()
+                            .any { it.packageName == changedPackage }
+                    )
+                }
+                if (!relevant) return@launchReconciliation
+                invalidateDiscovery()
+                reconcilePluginProviders()
             }
         }
     }
@@ -576,7 +579,7 @@ class StreamVaultPluginManager @Inject constructor(
         }
         val plugin = preparedPlaybackOwners.remove(outputUrl) ?: return
         playbackCleanupScope.launch {
-            runCatching {
+            runPluginCatching {
                 withPluginPlaybackDeadline(PLAYBACK_HANDLER_TIMEOUT_MILLIS) {
                     messengerClient.send(
                         packageName = plugin.packageName,
@@ -805,7 +808,7 @@ class StreamVaultPluginManager @Inject constructor(
                         vodClassificationEnabled = false
                     )
                 ),
-                onProgress = onProgress
+                onProgress = { progress -> onProgress(progress.englishText) }
             )) {
                 is Result.Error -> return PluginActionResult(false, createResult.message)
                 Result.Loading -> return PluginActionResult(false, context.getString(R.string.plugin_error_provider_busy))
@@ -846,13 +849,13 @@ class StreamVaultPluginManager @Inject constructor(
     }
 
     private suspend fun attachProviderToLiveSource(providerId: Long, activeSource: ActiveLiveSource?) {
-        when (activeSource) {
-            is ActiveLiveSource.CombinedM3uSource -> {
+        val combinable = providerRepository.getProvider(providerId)?.type?.isCombinable == true
+        when {
+            activeSource is ActiveLiveSource.CombinedM3uSource && combinable -> {
                 combinedM3uRepository.addProvider(activeSource.profileId, providerId)
                 combinedM3uRepository.setActiveLiveSource(activeSource)
             }
-            is ActiveLiveSource.ProviderSource,
-            null -> combinedM3uRepository.setActiveLiveSource(ActiveLiveSource.ProviderSource(providerId))
+            else -> combinedM3uRepository.setActiveLiveSource(ActiveLiveSource.ProviderSource(providerId))
         }
     }
 
@@ -1017,6 +1020,23 @@ class StreamVaultPluginManager @Inject constructor(
             providerName = metaData.metaString(StreamVaultPluginContract.META_PROVIDER_NAME)
                 .takeIf { it.isNotBlank() }
         )
+    }
+
+    private fun packageResolvesPluginService(packageName: String): Boolean = try {
+        val intent = Intent(StreamVaultPluginContract.ACTION_PLUGIN_SERVICE).setPackage(packageName)
+        val packageManager = context.packageManager
+        val services = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            packageManager.queryIntentServices(intent, PackageManager.ResolveInfoFlags.of(0L))
+        } else {
+            @Suppress("DEPRECATION")
+            packageManager.queryIntentServices(intent, 0)
+        }
+        services.isNotEmpty()
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        // Unknown: be conservative and let reconciliation decide.
+        true
     }
 
     private fun queryPluginServices(): List<ResolveInfo> {
@@ -1322,3 +1342,13 @@ private fun Bundle.toPluginActionResult(successMessage: String, failureMessage: 
             .ifBlank { if (success) successMessage else failureMessage }
     )
 }
+
+/**
+ * Package broadcasts arrive for every app on the device. Only plugin packages (those exposing the
+ * plugin service action) and packages that own a provider (needed for uninstall, when the service
+ * can no longer be resolved) warrant a reconcile.
+ */
+internal fun shouldReconcileForPackageChange(
+    resolvesPluginService: Boolean,
+    isOwnedPackage: Boolean
+): Boolean = resolvesPluginService || isOwnedPackage

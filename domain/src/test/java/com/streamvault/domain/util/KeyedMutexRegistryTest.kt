@@ -6,6 +6,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 
 class KeyedMutexRegistryTest {
     @Test
@@ -46,6 +48,28 @@ class KeyedMutexRegistryTest {
         registry.withLock(7L) { order += "re-added" }
 
         assertThat(order).containsExactly("first-enter", "first-exit", "second", "re-added").inOrder()
+        assertThat(registry.sizeForTests()).isEqualTo(0)
+    }
+
+    @Test
+    fun cancelledWaiterUnderRegistryContentionDoesNotLeakEntry() = runTest {
+        val registry = KeyedMutexRegistry<String>()
+        val entered = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val holder = async { registry.withLock("k") { entered.complete(Unit); release.await() } }
+        entered.await()
+        val waiter = async { registry.withLock("k") { } }
+        runCurrent()
+
+        // Contend the registry so the waiter's cleanup has to suspend, then cancel it.
+        registry.registryMutex.lock()
+        waiter.cancel()
+        runCurrent()
+        registry.registryMutex.unlock()
+        advanceUntilIdle()
+        release.complete(Unit)
+        holder.await()
+
         assertThat(registry.sizeForTests()).isEqualTo(0)
     }
 }

@@ -26,14 +26,12 @@ interface ProviderSyncCommands {
     suspend fun sync(
         providerId: Long,
         force: Boolean = false,
-        movieFastSyncOverride: Boolean? = null,
         epgSyncModeOverride: ProviderEpgSyncMode? = null,
         onProgress: ((String) -> Unit)? = null,
         trackInitialLiveOnboarding: Boolean = false
     ): Result<Unit> = sync(
         providerId = providerId,
         force = force,
-        movieFastSyncOverride = movieFastSyncOverride,
         epgSyncModeOverride = epgSyncModeOverride,
         onProgress = onProgress,
         trackInitialLiveOnboarding = trackInitialLiveOnboarding,
@@ -43,7 +41,6 @@ interface ProviderSyncCommands {
     suspend fun sync(
         providerId: Long,
         force: Boolean = false,
-        movieFastSyncOverride: Boolean? = null,
         epgSyncModeOverride: ProviderEpgSyncMode? = null,
         onProgress: ((String) -> Unit)? = null,
         trackInitialLiveOnboarding: Boolean = false,
@@ -53,7 +50,6 @@ interface ProviderSyncCommands {
     suspend fun syncWithProviderOverride(
         providerId: Long,
         force: Boolean = false,
-        movieFastSyncOverride: Boolean? = null,
         epgSyncModeOverride: ProviderEpgSyncMode? = null,
         onProgress: ((String) -> Unit)? = null,
         trackInitialLiveOnboarding: Boolean = false,
@@ -62,7 +58,6 @@ interface ProviderSyncCommands {
     ): Result<Unit> = syncWithProviderOverride(
         providerId = providerId,
         force = force,
-        movieFastSyncOverride = movieFastSyncOverride,
         epgSyncModeOverride = epgSyncModeOverride,
         onProgress = onProgress,
         trackInitialLiveOnboarding = trackInitialLiveOnboarding,
@@ -74,7 +69,6 @@ interface ProviderSyncCommands {
     suspend fun syncWithProviderOverride(
         providerId: Long,
         force: Boolean = false,
-        movieFastSyncOverride: Boolean? = null,
         epgSyncModeOverride: ProviderEpgSyncMode? = null,
         onProgress: ((String) -> Unit)? = null,
         trackInitialLiveOnboarding: Boolean = false,
@@ -92,7 +86,6 @@ interface ProviderSyncCommands {
     suspend fun retrySection(
         providerId: Long,
         section: SyncRepairSection,
-        movieFastSyncOverride: Boolean? = null,
         syncReason: XtreamLiveSyncReason = XtreamLiveSyncReason.MANUAL_SETTINGS,
         onProgress: ((String) -> Unit)? = null
     ): Result<Unit>
@@ -165,6 +158,15 @@ interface ProviderSyncCommands {
     )
 
     fun cancelStalkerIndexSync(providerId: Long)
+
+    /** Stops the Xtream index chain (all sections). Callers requeue what must keep running. */
+    fun cancelXtreamIndexSync(providerId: Long) {}
+
+    /** Stops queued or running background guide work, used when the guide is switched off. */
+    fun cancelBackgroundEpgSync(providerId: Long) {}
+
+    /** Drops in-memory state tied to sections whose data was just purged. */
+    fun clearPurgedSectionState(providerId: Long, sections: Set<PurgedSection>) {}
 }
 
 /** Catalog hydration and prioritization commands needed by browse repositories. */

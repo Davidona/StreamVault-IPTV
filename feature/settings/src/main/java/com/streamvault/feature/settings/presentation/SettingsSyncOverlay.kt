@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,11 +31,20 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.remember
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.core.ui.design.requestFocusSafely
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.progress.extractProgressFraction
 import com.streamvault.core.ui.theme.OnSurface
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
+
+/** Widest the progress column grows on a phone or upright tablet. */
+private val PhoneSyncOverlayMaxWidth = 480.dp
+
+/** Smallest touch target for the cancel button on a phone. */
+private val PhoneSyncOverlayMinTouchTarget = 48.dp
 
 @Composable
 public fun SyncingOverlay(
@@ -49,6 +60,8 @@ public fun SyncingOverlay(
     // Dialog creates a separate window — on Android TV this traps all focus
     // within the dialog, preventing D-pad from reaching UI behind it.
     Dialog(
+        // The dialog draws its own full-screen scrim; the window dim would stack on it.
+        dimAmount = 0f,
         onDismissRequest = { /* block dismiss — sync in progress */ },
         properties = DialogProperties(
             dismissOnBackPress = false,
@@ -56,10 +69,11 @@ public fun SyncingOverlay(
             usePlatformDefaultWidth = false
         )
     ) {
+        val isPhone = currentAppLayout().isPhone
         val cancelFocusRequester = remember { FocusRequester() }
         LaunchedEffect(onCancel) {
             if (onCancel != null) {
-                cancelFocusRequester.requestFocus()
+                cancelFocusRequester.requestFocusSafely()
             }
         }
 
@@ -97,7 +111,15 @@ public fun SyncingOverlay(
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.widthIn(min = 360.dp, max = 520.dp)
+                modifier = if (isPhone) {
+                    // Phone: no minimum beyond the screen, gutters at the sides, text wraps.
+                    Modifier
+                        .padding(horizontal = LocalAppSpacing.current.screenGutter)
+                        .widthIn(max = PhoneSyncOverlayMaxWidth)
+                        .fillMaxWidth()
+                } else {
+                    Modifier.widthIn(min = 360.dp, max = 520.dp)
+                }
             ) {
                 CircularProgressIndicator(color = Primary)
 
@@ -113,7 +135,7 @@ public fun SyncingOverlay(
                     Text(
                         text = providerName,
                         style = MaterialTheme.typography.bodySmall,
-                        color = OnSurfaceDim
+                        color = TextSecondary
                     )
                 }
 
@@ -134,7 +156,7 @@ public fun SyncingOverlay(
                     Text(
                         text = message,
                         style = MaterialTheme.typography.bodySmall,
-                        color = OnSurfaceDim
+                        color = TextSecondary
                     )
                 }
 
@@ -147,7 +169,7 @@ public fun SyncingOverlay(
                         Text(
                             text = stringResource(R.string.settings_sync_elapsed, elapsedText),
                             style = MaterialTheme.typography.labelSmall,
-                            color = OnSurfaceDim
+                            color = TextSecondary
                         )
                     }
                 }
@@ -157,14 +179,16 @@ public fun SyncingOverlay(
                     Text(
                         text = stringResource(R.string.settings_sync_background_note),
                         style = MaterialTheme.typography.bodySmall,
-                        color = OnSurfaceDim
+                        color = TextSecondary
                     )
                     OutlinedButton(
                         onClick = {
                             cancelFocusRequester.requestFocus()
                             onCancel()
                         },
-                        modifier = Modifier.focusRequester(cancelFocusRequester)
+                        modifier = Modifier
+                            .focusRequester(cancelFocusRequester)
+                            .then(if (isPhone) Modifier.heightIn(min = PhoneSyncOverlayMinTouchTarget) else Modifier)
                     ) {
                         Text(
                             text = stringResource(R.string.settings_sync_stop_refresh),

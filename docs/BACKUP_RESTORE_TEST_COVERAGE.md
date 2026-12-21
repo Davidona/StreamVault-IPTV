@@ -47,6 +47,16 @@ is introduced without updating these matrices.
   release-obfuscated fields, legacy and portable data, provider identity remapping,
   conflict handling, transaction/checkpoint boundaries, preference failures,
   unresolved partial subsets, Guide categories, and recording import outcomes.
+- `BackupLocalPlaylistTest`: M3U providers backed by a local file (managed
+  playlists and imported `m3u_*.m3u` files). Export embeds the file text as
+  chunked `localPlaylistContent` and skips remote URLs, missing files, and files
+  over the size cap. Import recreates the file in the device's own folder under a
+  validated plain file name, never at the path in the backup, and rewrites the
+  playlist URL; old backups without the field restore unchanged; oversized,
+  NUL-containing, or non-local-URL content is rejected as a failed Providers
+  section without restoring the provider. Also covers file-name validation,
+  folder-independent identity, and chunk/assemble round trips. Not covered: the
+  aggregate export budget, and real file systems with symlinks.
 - `PreferenceBackupRegistryTest`: new DataStore keys must have an explicit
   backup classification and portable codec.
 - `GoogleDriveBackupSyncManagerTest`: bundle formats and credentials, exact JSON

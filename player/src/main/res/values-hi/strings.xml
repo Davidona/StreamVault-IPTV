@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">प्लेबैक शुरू नहीं हो सका। कोई दूसरी स्ट्रीम आज़माएँ।</string>
     <string name="player_track_closed_captions">क्लोज़्ड कैप्शन</string>
     <string name="player_track_closed_captions_numbered">क्लोज़्ड कैप्शन %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (बाहरी)</string>
     <string name="player_error_timeout">कनेक्शन का समय समाप्त हो गया।</string>
     <string name="player_error_server_not_found">सर्वर नहीं मिला। अपना नेटवर्क कनेक्शन जाँचें।</string>
     <string name="player_error_connect_failed">सर्वर से कनेक्ट नहीं हो सका।</string>
@@ -29,6 +30,8 @@
     <string name="player_error_drm_provisioning_failed">DRM प्रोविज़निंग विफल रही।</string>
     <string name="player_error_drm_generic">DRM त्रुटि। इस कंटेंट के लिए लाइसेंस की आवश्यकता हो सकती है।</string>
     <string name="player_error_no_audio_decoder">इस स्ट्रीम (%1$s) के लिए कोई संगत ऑडियो डिकोडर नहीं है। इस डिवाइस पर ऑडियो कोडेक समर्थित नहीं है।</string>
+    <string name="player_error_drm_keys_missing">DRM कुंजियाँ मौजूद नहीं हैं। यह स्ट्रीम एन्क्रिप्टेड है और इस डिवाइस पर डिक्रिप्ट नहीं की जा सकती।</string>
+    <string name="player_error_no_video_decoder">इस स्ट्रीम के लिए कोई संगत वीडियो डिकोडर नहीं है (%1$s). इस डिवाइस पर वीडियो कोडेक समर्थित नहीं है।</string>
     <string name="player_error_video_stalled">वीडियो प्लेबैक अटक गया। कोई दूसरी स्ट्रीम आज़माएँ।</string>
     <string name="player_error_video_stalled_deferred">वीडियो प्लेबैक अटक गया। प्रदाता से एक और कनेक्शन खुलने से बचने के लिए स्वचालित रिकवरी का प्रयास नहीं किया गया।</string>
     <string name="player_error_video_stalled_device">इस डिवाइस पर वीडियो प्लेबैक अटक गया। कोई दूसरी स्ट्रीम आज़माएँ या डायग्नोस्टिक खोलें।</string>

@@ -5,7 +5,14 @@ import android.app.ActivityManager
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import com.streamvault.domain.manager.ParentalControlManager
+import com.streamvault.domain.model.ActiveLiveSource
 import com.streamvault.domain.model.Channel
+import com.streamvault.domain.model.CombinedM3uProfile
+import com.streamvault.domain.model.CombinedM3uProfileMember
+import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.Favorite
+import com.streamvault.domain.model.PlaybackHistory
+import com.streamvault.domain.repository.CombinedM3uRepository
 import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.domain.repository.FavoriteRepository
 import com.streamvault.domain.repository.PlaybackHistoryRepository
@@ -48,6 +55,7 @@ class MultiViewViewModelTest {
     private val favorites: FavoriteRepository = mock()
     private val history: PlaybackHistoryRepository = mock()
     private val providers: ProviderRepository = mock()
+    private val combined: CombinedM3uRepository = mock()
     private val parentalControl: ParentalControlManager = mock()
     private val unlockParentalCategory: UnlockParentalCategory = mock()
 
@@ -73,11 +81,55 @@ class MultiViewViewModelTest {
         whenever(preferences.parentalControlLevel).thenReturn(flowOf(0))
         whenever(preferences.lastActiveProviderId).thenReturn(flowOf(null))
         whenever(providers.getActiveProvider()).thenReturn(flowOf(null))
+        whenever(combined.getActiveLiveSource()).thenReturn(flowOf(null))
     }
 
     @After
     fun tearDown() {
         Dispatchers.resetMain()
+    }
+
+    @Test
+    fun replacementCandidates_inCombinedSourceMergeEnabledMembersOnly() {
+        whenever(preferences.lastActiveProviderId).thenReturn(flowOf(1L))
+        whenever(combined.getActiveLiveSource()).thenReturn(flowOf(ActiveLiveSource.CombinedM3uSource(5L)))
+        kotlinx.coroutines.runBlocking {
+            whenever(combined.getProfile(5L)).thenReturn(
+                CombinedM3uProfile(
+                    id = 5L,
+                    name = "Combined",
+                    members = listOf(
+                        CombinedM3uProfileMember(profileId = 5L, providerId = 1L, priority = 0),
+                        CombinedM3uProfileMember(profileId = 5L, providerId = 2L, priority = 1),
+                        CombinedM3uProfileMember(profileId = 5L, providerId = 3L, priority = 2, enabled = false)
+                    )
+                )
+            )
+        }
+        whenever(favorites.getFavorites(listOf(1L, 2L), ContentType.LIVE)).thenReturn(
+            flowOf(listOf(Favorite(providerId = 2L, contentId = 20L, contentType = ContentType.LIVE)))
+        )
+        whenever(history.getRecentlyWatchedByProviders(setOf(1L, 2L), 12)).thenReturn(
+            flowOf(
+                listOf(
+                    PlaybackHistory(
+                        contentId = 10L,
+                        contentType = ContentType.LIVE,
+                        providerId = 1L,
+                        title = "One",
+                        streamUrl = "https://example.test/10.m3u8"
+                    )
+                )
+            )
+        )
+        whenever(channels.getChannelsByIds(listOf(20L, 10L))).thenReturn(flowOf(listOf(channel(20), channel(10))))
+
+        val viewModel = createViewModel()
+        dispatcher.scheduler.runCurrent()
+
+        assertThat(viewModel.uiState.value.replacementCandidates.map { it.id })
+            .containsExactly(20L, 10L).inOrder()
+        clear(viewModel)
     }
 
     @Test
@@ -286,6 +338,25 @@ class MultiViewViewModelTest {
             .isEqualTo(MultiViewPinResult.Incorrect)
     }
 
+    @Test
+    fun setPerformanceMode_appliesNewPolicyBeforeRestartingTilesOnce() {
+        whenever(preferences.multiViewPerformanceMode).thenReturn(flowOf(MultiViewPerformanceMode.CONSERVATIVE.name))
+        manager.setSlots(listOf(channel(1), channel(2), null, null))
+        val viewModel = createViewModel()
+        dispatcher.scheduler.runCurrent()
+        viewModel.initSlots()
+        dispatcher.scheduler.runCurrent()
+        assertThat(viewModel.uiState.value.slots[1].performanceBlockedReason).isNotNull()
+
+        viewModel.setPerformanceMode(MultiViewPerformanceMode.MAXIMUM)
+        dispatcher.scheduler.advanceTimeBy(2_000)
+        dispatcher.scheduler.runCurrent()
+
+        assertThat(viewModel.uiState.value.performancePolicy.mode).isEqualTo(MultiViewPerformanceMode.MAXIMUM)
+        assertThat(viewModel.uiState.value.slots[1].performanceBlockedReason).isNull()
+        clear(viewModel)
+    }
+
     private fun createViewModel() = MultiViewViewModel(
         context = context,
         multiViewManager = manager,
@@ -295,8 +366,12 @@ class MultiViewViewModelTest {
         favoriteRepository = favorites,
         playbackHistoryRepository = history,
         providerRepository = providers,
+        combinedM3uRepository = combined,
         parentalControlManager = parentalControl,
-        unlockParentalCategory = unlockParentalCategory
+        unlockParentalCategory = unlockParentalCategory,
+        hardwareDecoderCapacity = object : HardwareDecoderCapacity {
+            override fun maxConcurrentDecoders() = Int.MAX_VALUE
+        }
     )
 
     private fun channel(id: Long) = Channel(

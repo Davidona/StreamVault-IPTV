@@ -24,6 +24,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
+/** A link was for another provider than the active one; [providerName] is null when unknown. */
+data class ForeignProviderNotice(val providerName: String?)
+
 /** Resolve only trusted catalogue records, never playback fields supplied by the caller. */
 class ExternalItemNavigationResolver @Inject constructor(
     private val providers: ProviderRepository,
@@ -45,6 +48,16 @@ class ExternalItemNavigationResolver @Inject constructor(
         }
         // A provider can change while Room/network work is suspended.
         if (providers.getActiveProvider().first()?.id == link.providerId) command ?: home() else home()
+    }
+
+    /**
+     * Non-null when [link] belongs to a provider other than the active one. Such links resolve to Home
+     * (providers are never switched implicitly), so the UI explains why. [providerName] is null when the
+     * owning provider is no longer known.
+     */
+    suspend fun foreignProviderNotice(link: ExternalItemLink): ForeignProviderNotice? = withContext(Dispatchers.IO) {
+        if (providers.getActiveProvider().first()?.id == link.providerId) return@withContext null
+        ForeignProviderNotice(providerName = providers.getProvider(link.providerId)?.name?.takeIf { it.isNotBlank() })
     }
 
     private suspend fun resolveMovie(link: ExternalItemLink): NavigationCommand? {

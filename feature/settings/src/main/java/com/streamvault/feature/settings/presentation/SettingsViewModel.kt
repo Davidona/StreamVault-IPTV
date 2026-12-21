@@ -1,5 +1,10 @@
 package com.streamvault.feature.settings.presentation
 
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
+import com.streamvault.domain.settings.SavedPlaybackQualityLimit
+import com.streamvault.domain.model.LiveRemoteLayout
 import com.streamvault.domain.model.AppTextSize
 import android.content.Context
 import android.content.Intent
@@ -19,9 +24,11 @@ import com.streamvault.domain.settings.PlaybackQualityProfile
 import com.streamvault.domain.settings.PlaybackQualityPreferenceScope
 import com.streamvault.domain.settings.ScopedPlaybackQualityPreference
 import com.streamvault.domain.settings.SettingsOperations
+import com.streamvault.domain.settings.SettingsSyncSection
 import com.streamvault.domain.settings.SettingsXtreamIndexJob
 import com.streamvault.domain.model.VodCategoryLoadMode
 import com.streamvault.domain.manager.BackupConflictStrategy
+import com.streamvault.domain.sync.progress.WatchProgressSyncSettings
 import com.streamvault.domain.manager.BackupImportPlan
 import com.streamvault.domain.manager.BackupManager
 import com.streamvault.domain.manager.BackupPreview
@@ -45,6 +52,7 @@ import com.streamvault.domain.model.ActiveLiveSource
 import com.streamvault.domain.model.CombinedM3uProfile
 import com.streamvault.domain.model.GroupedChannelLabelMode
 import com.streamvault.domain.model.AudioOutputPreference
+import com.streamvault.domain.model.CastAudioConversionPreference
 import com.streamvault.domain.model.LiveChannelGroupingMode
 import com.streamvault.domain.model.LiveStreamFormatMode
 import com.streamvault.domain.model.LiveVariantPreferenceMode
@@ -130,6 +138,7 @@ class SettingsViewModel @Inject constructor(
     private val getCustomCategories: GetCustomCategories,
     private val audioCompatibilityMemoryStore: AudioCompatibilityMemoryStore,
     private val openSubtitlesAccountManager: OpenSubtitlesAccountManager,
+    private val watchProgressSyncSettings: WatchProgressSyncSettings,
 ) : ViewModel() {
     val phoneAddState = phoneAddSession.state
 
@@ -190,7 +199,9 @@ class SettingsViewModel @Inject constructor(
         uiState = _uiState,
         appContext = appContext,
         stremioAddonSectionLabel = { appContext.getString(R.string.settings_backup_section_stremio_addons) },
-        loadRestoreProviders = { providerRepository.getProviders().first() }
+        loadRestoreProviders = { providerRepository.getProviders().first() },
+        hasParentalPin = { preferencesRepository.hasParentalPin.first() },
+        verifyParentalPin = { preferencesRepository.verifyParentalPin(it) }
     )
     private val driveBackupActions = SettingsDriveBackupActions(
         driveManager = driveBackupSyncManager,
@@ -239,6 +250,16 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             openSubtitlesAccountManager.account.collect { account ->
                 _uiState.update { it.copy(openSubtitlesAccount = account) }
+            }
+        }
+        viewModelScope.launch {
+            watchProgressSyncSettings.enabled.collect { enabled ->
+                _uiState.update { it.copy(watchProgressSyncEnabled = enabled) }
+            }
+        }
+        viewModelScope.launch {
+            watchProgressSyncSettings.lastSyncedAtMs.collect { lastAt ->
+                _uiState.update { it.copy(watchProgressLastSyncedAtMs = lastAt) }
             }
         }
         registerPreferenceObservers()
@@ -362,7 +383,7 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    private var previousIndexWarnings = emptySet<String>()
+    private var previousIndexWarnings = emptySet<SettingsSyncWarning>()
 
     private fun registerXtreamIndexJobObserver() {
         viewModelScope.launch {
@@ -370,7 +391,7 @@ class SettingsViewModel @Inject constructor(
                 val jobWarningsByProvider = jobs
                     .groupBy { it.providerId }
                     .mapValues { (_, providerJobs) ->
-                        providerJobs.mapNotNull { job -> job.toSettingsWarningMessage() }
+                        providerJobs.mapNotNull { job -> job.toSettingsWarning() }
                     }
                     .filterValues { it.isNotEmpty() }
                 val outdatedWarnings = previousIndexWarnings
@@ -378,23 +399,23 @@ class SettingsViewModel @Inject constructor(
 
                 _uiState.update { state ->
                     val providerIds = state.providers.map { it.id }.toSet()
-                    val completedLabelsByProvider = jobs
+                    val completedSectionsByProvider = jobs
                         .filter { it.state in setOf("SUCCESS", "COMPLETE") }
                         .groupBy { it.providerId }
                         .mapValues { (_, providerJobs) -> providerJobs.mapNotNull { job ->
                             when (job.section) {
-                                "MOVIE" -> ProviderSyncSelection.MOVIES
-                                "SERIES" -> ProviderSyncSelection.SERIES
-                                "EPG" -> ProviderSyncSelection.EPG
+                                "MOVIE" -> SettingsSyncSection.MOVIES
+                                "SERIES" -> SettingsSyncSection.SERIES
+                                "EPG" -> SettingsSyncSection.EPG
                                 else -> null
-                            }?.label(appContext)
+                            }
                         } }
                     val preservedWarnings = state.syncWarningsByProvider
                         .filterKeys { it in providerIds }
                         .mapValues { (providerId, warnings) ->
                             warnings.filterNot { warning ->
                                 warning in outdatedWarnings ||
-                                    completedLabelsByProvider[providerId].orEmpty().any { warning.startsWith("$it:") }
+                                    warning.section in completedSectionsByProvider[providerId].orEmpty()
                             }
                         }
                         .filterValues { it.isNotEmpty() }
@@ -411,7 +432,8 @@ class SettingsViewModel @Inject constructor(
                                 job.providerId to (section to job.state.toCatalogCountStatus())
                             }
                             .groupBy({ it.first }, { it.second })
-                            .mapValues { (_, pairs) -> pairs.toMap() }
+                            .mapValues { (_, pairs) -> pairs.toMap() },
+                        guideLastErrorByProvider = guideLastErrorsByProvider(jobs, providerIds)
                     )
                 }
             }
@@ -454,20 +476,20 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    private fun SettingsXtreamIndexJob.toSettingsWarningMessage(): String? {
-        val label = when (section) {
-            "LIVE" -> appContext.getString(R.string.settings_sync_option_tv)
-            "MOVIE" -> appContext.getString(R.string.settings_sync_option_movies)
-            "SERIES" -> appContext.getString(R.string.settings_sync_option_series)
-            "EPG" -> appContext.getString(R.string.settings_sync_option_epg)
+    private fun SettingsXtreamIndexJob.toSettingsWarning(): SettingsSyncWarning? {
+        val warningSection = when (section) {
+            "LIVE" -> SettingsSyncSection.LIVE
+            "MOVIE" -> SettingsSyncSection.MOVIES
+            "SERIES" -> SettingsSyncSection.SERIES
+            "EPG" -> SettingsSyncSection.EPG
             else -> return null
         }
-        val message = when (state) {
-            "PARTIAL", "TRUNCATED" -> appContext.getString(R.string.settings_sync_incomplete)
-            "FAILED", "FAILED_RETRYABLE", "FAILED_PERMANENT" -> appContext.getString(R.string.settings_auto_sync_status_failed)
-            else -> null
+        val kind = when (state) {
+            "PARTIAL", "TRUNCATED" -> SettingsSyncWarningKind.INCOMPLETE
+            "FAILED", "FAILED_RETRYABLE", "FAILED_PERMANENT" -> SettingsSyncWarningKind.FAILED
+            else -> return null
         }
-        return message?.let { appContext.getString(R.string.settings_sync_index_progress, label, it) }
+        return SettingsSyncWarning(warningSection, kind)
     }
 
     fun setActiveProvider(providerId: Long) {
@@ -552,8 +574,23 @@ class SettingsViewModel @Inject constructor(
         providerActions.setActiveCombinedProfile(viewModelScope, profileId)
     }
 
-    fun createCombinedProfile(name: String, providerIds: List<Long>, onSuccess: () -> Unit = {}, onError: () -> Unit = {}) {
-        providerActions.createCombinedProfile(viewModelScope, name, providerIds, onSuccess, onError)
+    fun createCombinedProfile(
+        name: String,
+        providerIds: List<Long>,
+        options: com.streamvault.domain.model.CombinedSourceOptions = com.streamvault.domain.model.CombinedSourceOptions(),
+        onSuccess: () -> Unit = {},
+        onError: () -> Unit = {}
+    ) {
+        providerActions.createCombinedProfile(viewModelScope, name, providerIds, options, onSuccess, onError)
+    }
+
+    fun updateCombinedProfileOptions(
+        profileId: Long,
+        options: com.streamvault.domain.model.CombinedSourceOptions,
+        onSuccess: () -> Unit = {},
+        onError: () -> Unit = {}
+    ) {
+        providerActions.updateCombinedProfileOptions(viewModelScope, profileId, options, onSuccess, onError)
     }
 
     fun deleteCombinedProfile(profileId: Long) {
@@ -599,6 +636,8 @@ class SettingsViewModel @Inject constructor(
     fun setParentalControlLevel(level: Int) {
         viewModelScope.launch {
             preferencesRepository.setParentalControlLevel(level)
+            // A new level must take effect at once, so earlier PIN unlocks no longer apply.
+            parentalControlManager.clearUnlockedCategories()
         }
     }
 
@@ -781,6 +820,10 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             preferencesRepository.setVodViewMode(mode.storageValue)
         }
+    }
+
+    fun setWatchProgressSyncEnabled(enabled: Boolean) {
+        viewModelScope.launch { watchProgressSyncSettings.setEnabled(enabled) }
     }
 
     fun setShowTraktTrendingMovies(enabled: Boolean) {
@@ -975,6 +1018,12 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    fun setShowCloseButton(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setShowCloseButton(enabled)
+        }
+    }
+
     fun setPlayerConfirmClosePlayback(enabled: Boolean) {
         viewModelScope.launch {
             preferencesRepository.setPlayerConfirmClosePlayback(enabled)
@@ -1069,15 +1118,46 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    fun setInvertLiveZapDirection(enabled: Boolean) {
+    fun setLiveRemoteLayout(layout: LiveRemoteLayout) {
         viewModelScope.launch {
-            preferencesRepository.setInvertLiveZapDirection(enabled)
+            preferencesRepository.setLiveRemoteLayout(layout)
+        }
+    }
+
+    /** Applies [change] to the stored layout, so quick successive edits never overwrite each other. */
+    fun updateLiveRemoteLayout(change: (LiveRemoteLayout) -> LiveRemoteLayout) {
+        viewModelScope.launch {
+            preferencesRepository.setLiveRemoteLayout(change(preferencesRepository.liveRemoteLayout.first()))
         }
     }
 
     fun setPauseDownloadsDuringPlayback(enabled: Boolean) {
         viewModelScope.launch {
             preferencesRepository.setPauseDownloadsDuringPlayback(enabled)
+        }
+    }
+
+    fun setPhoneRotateOnPlaybackStart(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setPhoneRotateOnPlaybackStart(enabled)
+        }
+    }
+
+    fun setContinuePlaybackInBackground(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setContinuePlaybackInBackground(enabled)
+        }
+    }
+
+    fun setPhonePlayerLevelGestures(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setPhonePlayerLevelGestures(enabled)
+        }
+    }
+
+    fun setPhoneDoubleTapSeekSeconds(seconds: Int) {
+        viewModelScope.launch {
+            preferencesRepository.setPhoneDoubleTapSeekSeconds(seconds)
         }
     }
 
@@ -1120,6 +1200,12 @@ class SettingsViewModel @Inject constructor(
     fun setPlayerAudioOutputPreference(preference: AudioOutputPreference) {
         viewModelScope.launch {
             preferencesRepository.setPlayerAudioOutputPreference(preference)
+        }
+    }
+
+    fun setCastAudioConversionPreference(preference: CastAudioConversionPreference) {
+        viewModelScope.launch {
+            preferencesRepository.setCastAudioConversionPreference(preference)
         }
     }
 
@@ -1169,6 +1255,18 @@ class SettingsViewModel @Inject constructor(
     fun setPlayerLiveClockEnabled(enabled: Boolean) {
         viewModelScope.launch {
             preferencesRepository.setPlayerLiveClockEnabled(enabled)
+        }
+    }
+
+    fun setPlayerMovieClockEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setPlayerMovieClockEnabled(enabled)
+        }
+    }
+
+    fun setPlayerSeriesClockEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setPlayerSeriesClockEnabled(enabled)
         }
     }
 
@@ -1245,32 +1343,18 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun setPlaybackQualityProfile(profile: PlaybackQualityProfile) {
-        viewModelScope.launch {
-            val current = preferencesRepository.playbackQualityPreferences.first()
-            val customLimit = if (
-                profile == PlaybackQualityProfile.CUSTOM && current.profile != PlaybackQualityProfile.CUSTOM
-            ) current.profileLimit() else current.customLimit
-            preferencesRepository.setPlaybackQualityPreferences(
-                current.copy(profile = profile, customLimit = customLimit)
-            )
-        }
+        viewModelScope.launch { preferencesRepository.selectPlaybackQualityProfile(profile) }
     }
 
     fun setCustomPlaybackMaxVideoHeight(maxHeight: Int?) {
-        viewModelScope.launch {
-            val current = preferencesRepository.playbackQualityPreferences.first()
-            preferencesRepository.setPlaybackQualityPreferences(
-                current.copy(customLimit = current.customLimit.copy(maxVideoHeight = maxHeight?.takeIf { it > 0 }))
-            )
+        updatePlaybackQualityPreferences { current ->
+            current.copy(customLimit = current.customLimit.copy(maxVideoHeight = maxHeight?.takeIf { it > 0 }))
         }
     }
 
     fun setCustomPlaybackMaxVideoBitrate(maxBitrateBps: Long?) {
-        viewModelScope.launch {
-            val current = preferencesRepository.playbackQualityPreferences.first()
-            preferencesRepository.setPlaybackQualityPreferences(
-                current.copy(customLimit = current.customLimit.copy(maxVideoBitrateBps = maxBitrateBps?.takeIf { it > 0L }))
-            )
+        updatePlaybackQualityPreferences { current ->
+            current.copy(customLimit = current.customLimit.copy(maxVideoBitrateBps = maxBitrateBps?.takeIf { it > 0L }))
         }
     }
 
@@ -1284,6 +1368,14 @@ class SettingsViewModel @Inject constructor(
         updatePlaybackQualityPreferences { current ->
             current.copy(ethernetLimit = current.ethernetLimit.copy(maxVideoBitrateBps = maxBitrateBps?.takeIf { it > 0L }))
         }
+    }
+
+    val savedPlaybackQualityLimits: StateFlow<List<SavedPlaybackQualityLimit>> =
+        preferencesRepository.savedPlaybackQualityLimits
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), emptyList())
+
+    fun removeSavedPlaybackQualityLimit(scope: PlaybackQualityPreferenceScope) {
+        viewModelScope.launch { preferencesRepository.clearPlaybackQualityPreference(scope) }
     }
 
     fun playbackQualityPreference(scope: PlaybackQualityPreferenceScope): Flow<ScopedPlaybackQualityPreference?> =
@@ -1302,9 +1394,7 @@ class SettingsViewModel @Inject constructor(
         transform: (com.streamvault.domain.settings.PlaybackQualityPreferences) -> com.streamvault.domain.settings.PlaybackQualityPreferences
     ) {
         viewModelScope.launch {
-            preferencesRepository.setPlaybackQualityPreferences(
-                transform(preferencesRepository.playbackQualityPreferences.first())
-            )
+            preferencesRepository.updatePlaybackQualityPreferences(transform)
         }
     }
 
@@ -1555,10 +1645,11 @@ class SettingsViewModel @Inject constructor(
         backupActions.setImportStremioAddons(enabled)
     }
 
-    fun confirmBackupImport() {
-        backupActions.confirmBackupImport(viewModelScope) {
-            driveBackupActions.applyPendingCredentials(viewModelScope)
-        }
+    fun backupImportRequiresPin(): Boolean = backupActions.importRequiresPin()
+
+    fun confirmBackupImport(pin: String? = null, onPinRejected: (() -> Unit)? = null) {
+        // Drive credentials are applied inside the import itself (BackupImportPlan.providerCredentials).
+        backupActions.confirmBackupImport(viewModelScope, pin, onPinRejected)
     }
 
     fun toggleRestoreSyncProvider(index: Int) = backupActions.toggleRestoreProvider(index)
@@ -1771,6 +1862,28 @@ class SettingsViewModel @Inject constructor(
     fun resetEpgTimeShift(providerId: Long) {
         viewModelScope.launch {
             preferencesRepository.setEpgTimeShiftMinutes(providerId, 0)
+        }
+    }
+
+    /**
+     * Sets the zone used to read offset-less timestamps in [providerId]'s XMLTV guide. Blank or "UTC"
+     * restores the default. Stored guide times were converted at import, so a changed zone queues a
+     * guide-only refresh for the provider. Reports false, without saving, for an unknown zone id.
+     */
+    fun setEpgProviderTimezone(providerId: Long, input: String?, onResult: (Boolean) -> Unit = {}) {
+        viewModelScope.launch {
+            val zoneId = normalizeProviderEpgTimezone(input)
+            if (zoneId is ProviderEpgTimezoneInput.Invalid) {
+                onResult(false)
+                return@launch
+            }
+            val normalized = (zoneId as ProviderEpgTimezoneInput.Valid).zoneId
+            val previous = _uiState.value.epgTimezoneByProvider[providerId]
+            preferencesRepository.setEpgTimezoneId(providerId, normalized)
+            onResult(true)
+            if (previous != normalized) {
+                syncActions.syncProviderSection(viewModelScope, providerId, ProviderSyncSelection.EPG)
+            }
         }
     }
 

@@ -1,5 +1,6 @@
 ﻿package com.streamvault.feature.catalog.presentation.components.dialogs
 
+import com.streamvault.core.ui.components.dialogs.dialogFooter
 import com.streamvault.core.ui.design.browsePrimaryButtonColors
 import com.streamvault.core.ui.design.BrowseShapes
 import androidx.compose.foundation.background
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -23,6 +23,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import com.streamvault.core.ui.design.AppColors
+import com.streamvault.core.ui.components.TvOutlinedTextField
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -48,9 +50,9 @@ import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.interaction.mouseClickable
 import com.streamvault.core.ui.design.browse.FocusBorder
 import com.streamvault.core.ui.design.browse.OnSurface
-import com.streamvault.core.ui.design.browse.OnSurfaceDim
 import com.streamvault.core.ui.design.browse.Primary
 import com.streamvault.core.ui.design.browse.SurfaceElevated
+import com.streamvault.core.ui.components.tvOutlinedFieldColors
 
 @Composable
 fun RenameGroupDialog(
@@ -61,13 +63,11 @@ fun RenameGroupDialog(
 ) {
     var value by rememberSaveable(initialName) { mutableStateOf(initialName) }
     var canInteract by remember { mutableStateOf(false) }
-    val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
     val isTelevisionDevice = rememberIsTelevisionDevice()
 
     LaunchedEffect(Unit) {
-        focusRequester.requestFocusSafely(tag = "RenameGroupDialog", target = "Rename group field")
-        keyboardController?.show()
+        // The field takes input focus and opens the keyboard itself (autoActivate), TV included.
         delay(500)
         canInteract = true
     }
@@ -108,27 +108,16 @@ fun RenameGroupDialog(
                 Text(
                     text = stringResource(R.string.library_saved_manage_hint),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = OnSurfaceDim
+                    color = AppColors.TextSecondary
                 )
-                OutlinedTextField(
+                TvOutlinedTextField(
                     value = value,
                     onValueChange = { value = it },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .focusRequester(focusRequester),
+                    modifier = Modifier.fillMaxWidth(),
+                    autoActivate = true,
                     singleLine = true,
                     label = { Text(stringResource(R.string.add_group_name_hint)) },
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = OnSurface,
-                        unfocusedTextColor = OnSurface,
-                        cursorColor = Primary,
-                        focusedBorderColor = Primary,
-                        unfocusedBorderColor = Primary.copy(alpha = 0.55f),
-                        focusedLabelColor = Primary,
-                        unfocusedLabelColor = OnSurfaceDim,
-                        focusedContainerColor = Color.Transparent,
-                        unfocusedContainerColor = Color.Transparent
-                    ),
+                    colors = { containerFocused -> tvOutlinedFieldColors(containerFocused) },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(
                         onDone = {
@@ -144,7 +133,7 @@ fun RenameGroupDialog(
                     }
                 )
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().dialogFooter(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     val cancelHandler = {

@@ -48,7 +48,6 @@ import com.streamvault.domain.manager.ScheduledRecordingBackup
 import com.streamvault.domain.model.RecordingStatus
 import com.streamvault.domain.model.Result
 import com.streamvault.data.provider.toLegacyProvider
-import java.net.URI
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.manager.PortableSearchHistoryBackup
 import com.streamvault.domain.model.ContentType
@@ -56,6 +55,7 @@ import com.streamvault.domain.model.LegacyProvider
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.RecordingItem
 import com.streamvault.domain.settings.VodTrackPreferenceScope
+import com.streamvault.domain.settings.VodTrackPreferences
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
@@ -72,7 +72,9 @@ import kotlinx.coroutines.sync.withLock
 data class RestoreResolutionSummary(
     val appliedCount: Int = 0,
     val unresolvedCount: Int = 0,
-    val failedCount: Int = 0
+    val failedCount: Int = 0,
+    /** Items given up on this pass (attempt or age cap, or dropped by a Replace deadline). */
+    val abandonedCount: Int = 0
 )
 
 /** Applies portable restore intentions after provider catalog transactions commit. */
@@ -106,18 +108,28 @@ class PendingBackupRestoreCoordinator @Inject constructor(
 
     private val providerLocks = ConcurrentHashMap<Long, Mutex>()
 
-    suspend fun applyForProvider(providerId: Long): RestoreResolutionSummary {
+    /** Wall clock, replaceable in tests. */
+    internal var clock: () -> Long = System::currentTimeMillis
+
+    /**
+     * [countAttempt] is true only for a completed full provider sync or a manual retry. Incidental
+     * passes (category hydration, Stalker sections, app start, the restore itself) leave the
+     * attempt counter alone so [MAX_RESTORE_ATTEMPTS] is not used up by them; those items are
+     * still bounded by [MAX_RESTORE_AGE_MS]. Global items never count here: one provider sync
+     * must not spend an attempt of a record that spans every provider.
+     */
+    suspend fun applyForProvider(providerId: Long, countAttempt: Boolean = false): RestoreResolutionSummary {
         val providerSummary = providerLocks.getOrPut(providerId) { Mutex() }.withLock {
             providerDao.getById(providerId) ?: return@withLock RestoreResolutionSummary()
-            applyItems(retryableItemsForProvider(providerId), providerId)
+            applyItems(retryableItemsForProvider(providerId), providerId, countAttempt)
         }
         // Global records such as multiview presets can span providers. Retry them after every
         // provider commit so the final required catalog becoming available applies the preset.
         return providerSummary + applyGlobal()
     }
 
-    suspend fun applyGlobal(): RestoreResolutionSummary = providerLocks.getOrPut(0L) { Mutex() }.withLock {
-        applyItems(ledgerDao.getRetryableItems(GLOBAL_PROVIDER_KEY).orEmpty(), providerId = 0L)
+    suspend fun applyGlobal(countAttempt: Boolean = false): RestoreResolutionSummary = providerLocks.getOrPut(0L) { Mutex() }.withLock {
+        applyItems(ledgerDao.getRetryableItems(GLOBAL_PROVIDER_KEY).orEmpty(), providerId = 0L, countAttempt = countAttempt)
     }
 
     suspend fun applyAllAvailable() {
@@ -170,27 +182,43 @@ class PendingBackupRestoreCoordinator @Inject constructor(
 
     private suspend fun applyItems(
         items: List<BackupRestoreItemEntity>,
-        providerId: Long
+        providerId: Long,
+        countAttempt: Boolean
     ): RestoreResolutionSummary = withContext(RestorePassCache()) {
+        val attemptIncrement = if (countAttempt) 1 else 0
         var applied = 0
         var unresolved = 0
         var failed = 0
+        var abandoned = 0
         val affectedJobs = linkedSetOf<String>()
         val itemsAppliedByScopeMarker = mutableSetOf<Long>()
+        val itemsDroppedByScopeMarker = mutableSetOf<Long>()
         items.forEach { item ->
             if (item.id in itemsAppliedByScopeMarker) return@forEach
             affectedJobs += item.jobId
-            val now = System.currentTimeMillis()
+            val now = clock()
+            // The last allowed attempt: whatever still cannot be applied is given up on.
+            val finalAttempt = isFinalAttempt(item, now, countAttempt)
             try {
-                val didApply = applyItem(item, providerId, itemsAppliedByScopeMarker)
+                val didApply = applyItem(item, providerId, itemsAppliedByScopeMarker, itemsDroppedByScopeMarker, finalAttempt)
                 if (didApply) {
                     applied += 1
                     ledgerDao.updateItemStatus(
                         item.id,
                         BackupRestoreItemEntity.STATUS_APPLIED,
                         providerId.takeIf { it != 0L },
-                        1,
+                        attemptIncrement,
                         null,
+                        now
+                    )
+                } else if (finalAttempt) {
+                    abandoned += 1
+                    ledgerDao.updateItemStatus(
+                        item.id,
+                        BackupRestoreItemEntity.STATUS_ABANDONED,
+                        providerId.takeIf { it != 0L },
+                        attemptIncrement,
+                        "Abandoned: catalog identity was not found within the retry limit",
                         now
                     )
                 } else {
@@ -199,7 +227,7 @@ class PendingBackupRestoreCoordinator @Inject constructor(
                         item.id,
                         BackupRestoreItemEntity.STATUS_UNRESOLVED,
                         providerId.takeIf { it != 0L },
-                        1,
+                        attemptIncrement,
                         "Catalog identity is not available yet",
                         now
                     )
@@ -207,27 +235,49 @@ class PendingBackupRestoreCoordinator @Inject constructor(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                failed += 1
-                ledgerDao.updateItemStatus(
-                    item.id,
-                    BackupRestoreItemEntity.STATUS_FAILED_RETRYABLE,
-                    providerId.takeIf { it != 0L },
-                    1,
-                    error.message ?: error::class.java.simpleName,
-                    now
-                )
+                val message = error.message ?: error::class.java.simpleName
+                if (finalAttempt) {
+                    abandoned += 1
+                    ledgerDao.updateItemStatus(
+                        item.id,
+                        BackupRestoreItemEntity.STATUS_ABANDONED,
+                        providerId.takeIf { it != 0L },
+                        attemptIncrement,
+                        "Abandoned after repeated failures: $message",
+                        now
+                    )
+                } else {
+                    failed += 1
+                    ledgerDao.updateItemStatus(
+                        item.id,
+                        BackupRestoreItemEntity.STATUS_FAILED_RETRYABLE,
+                        providerId.takeIf { it != 0L },
+                        attemptIncrement,
+                        message,
+                        now
+                    )
+                }
             }
         }
-        affectedJobs.forEach { ledgerDao.refreshJobCounts(it, System.currentTimeMillis()) }
-        RestoreResolutionSummary(applied, unresolved, failed)
+        abandoned += itemsDroppedByScopeMarker.size
+        affectedJobs.forEach { ledgerDao.refreshJobCounts(it, clock()) }
+        RestoreResolutionSummary(applied, unresolved, failed, abandoned)
     }
+
+    /** True when this attempt is the last one an item gets: attempt cap reached or too old. */
+    private fun isFinalAttempt(item: BackupRestoreItemEntity, now: Long, countAttempt: Boolean): Boolean =
+        (countAttempt && item.attemptCount + 1 >= MAX_RESTORE_ATTEMPTS) || now - item.createdAt >= MAX_RESTORE_AGE_MS
 
     private suspend fun applyItem(
         item: BackupRestoreItemEntity,
         providerId: Long,
-        itemsAppliedByScopeMarker: MutableSet<Long> = mutableSetOf()
+        itemsAppliedByScopeMarker: MutableSet<Long> = mutableSetOf(),
+        itemsDroppedByScopeMarker: MutableSet<Long> = mutableSetOf(),
+        finalAttempt: Boolean = false
     ): Boolean = when (item.section) {
-        SECTION_REPLACE_SCOPE -> applyReplaceScope(item, providerId, itemsAppliedByScopeMarker)
+        SECTION_REPLACE_SCOPE -> applyReplaceScope(
+            item, providerId, itemsAppliedByScopeMarker, itemsDroppedByScopeMarker, finalAttempt
+        )
         SECTION_FAVORITES -> applyFavorite(item, providerId)
         SECTION_CUSTOM_GROUPS -> applyCustomGroup(item, providerId)
         SECTION_PLAYBACK_HISTORY -> applyPlaybackHistory(item, providerId)
@@ -247,17 +297,27 @@ class PendingBackupRestoreCoordinator @Inject constructor(
     private suspend fun applyReplaceScope(
         marker: BackupRestoreItemEntity,
         providerId: Long,
-        itemsAppliedByScopeMarker: MutableSet<Long>
+        itemsAppliedByScopeMarker: MutableSet<Long>,
+        itemsDroppedByScopeMarker: MutableSet<Long>,
+        deadlineReached: Boolean
     ): Boolean {
         val scope = gson.fromJson(marker.payloadJson, ReplaceScopePayload::class.java)
-        val targets = ledgerDao.getItems(marker.jobId).filter { candidate ->
+        val allTargets = ledgerDao.getItems(marker.jobId).filter { candidate ->
             candidate.providerIdentityKey == marker.providerIdentityKey &&
                 candidate.section == scope.targetSection &&
                 candidate.status != BackupRestoreItemEntity.STATUS_DISMISSED &&
+                // Already given up on: waiting for it would block the whole scope forever.
+                candidate.status != BackupRestoreItemEntity.STATUS_ABANDONED &&
                 (scope.contentType == null || candidate.contentType == scope.contentType.name)
         }
-        if (targets.any { !canResolve(it, providerId) }) return false
-        val now = System.currentTimeMillis()
+        val (targets, dropped) = if (deadlineReached) {
+            // Past the deadline the scope applies with what can resolve; the rest is dropped and recorded.
+            allTargets.partition { canResolve(it, providerId) }
+        } else {
+            if (allTargets.any { !canResolve(it, providerId) }) return false
+            allTargets to emptyList()
+        }
+        val now = clock()
         suspend fun applyTargets() = targets.forEach { target ->
             check(applyItem(target, providerId)) { "Resolved restore item could not be applied" }
         }
@@ -284,15 +344,107 @@ class PendingBackupRestoreCoordinator @Inject constructor(
                 applyTargets()
                 markTargetsApplied()
             }
-            // Preference-backed scopes cannot join a database transaction.
+            // Preference-backed scopes cannot join a database transaction. The final value set is
+            // built first and written in one replace call, so a failed write never leaves cleared data.
             else -> {
-                clearScope(providerId, scope)
-                applyTargets()
+                replacePreferenceScope(providerId, scope, targets)
                 markTargetsApplied()
             }
         }
-        itemsAppliedByScopeMarker += targets.map { it.id }
+        dropped.filter { it.status != BackupRestoreItemEntity.STATUS_APPLIED }.forEach { target ->
+            ledgerDao.updateItemStatus(
+                target.id,
+                BackupRestoreItemEntity.STATUS_ABANDONED,
+                providerId.takeIf { it != 0L },
+                1,
+                "Dropped from Replace: not found in the provider catalog by the retry limit",
+                now
+            )
+            itemsDroppedByScopeMarker += target.id
+        }
+        itemsAppliedByScopeMarker += targets.map { it.id } + dropped.map { it.id }
         return true
+    }
+
+    /**
+     * Replaces a preference-backed scope. Everything that can fail while resolving happens before
+     * the first write, and each store is then replaced by a single DataStore edit, so old values
+     * survive a failure and a retry starts from the same state.
+     */
+    private suspend fun replacePreferenceScope(
+        providerId: Long,
+        scope: ReplaceScopePayload,
+        targets: List<BackupRestoreItemEntity>
+    ) {
+        suspend fun resolved(owner: Long, reference: PortableContentReference): ResolvedContent =
+            checkNotNull(resolveContent(owner, reference)) { "Resolved restore item could not be applied" }
+        when (scope.targetSection) {
+            SECTION_HIDDEN_CONTENT -> {
+                val ids = targets.map { target ->
+                    val backup = gson.fromJson(target.payloadJson, PortableHiddenContentBackup::class.java)
+                    check(backup.content.contentType == ContentType.LIVE) { "Resolved restore item could not be applied" }
+                    resolved(providerId, backup.content).localId
+                }.toSet()
+                preferencesRepository.setHiddenChannelIds(providerId, ids)
+            }
+            SECTION_HIDDEN_CATEGORIES -> {
+                val byType = targets.map { target ->
+                    val reference = gson.fromJson(target.payloadJson, PortableCategoryReference::class.java)
+                    reference.type to checkNotNull(resolveHiddenCategory(providerId, reference)) {
+                        "Resolved restore item could not be applied"
+                    }.categoryId
+                }.groupBy({ it.first }, { it.second })
+                val type = scope.contentType
+                if (type != null) {
+                    preferencesRepository.setHiddenCategoryIds(providerId, type, byType[type].orEmpty().toSet())
+                } else {
+                    // No type to replace: only add, as before.
+                    byType.forEach { (t, ids) -> ids.forEach { preferencesRepository.setCategoryHidden(providerId, t, it, true) } }
+                }
+            }
+            SECTION_VARIANT_CHOICES -> {
+                val live = linkedMapOf<String, Long>()
+                val vod = linkedMapOf<String, Long>()
+                targets.forEach { target ->
+                    val backup = gson.fromJson(target.payloadJson, PortableVariantChoiceBackup::class.java)
+                    val id = resolved(providerId, backup.selectedContent).localId
+                    if (backup.selectedContent.contentType == ContentType.LIVE) live[backup.logicalGroupId] = id
+                    else vod[backup.logicalGroupId] = id
+                }
+                // Each call is one atomic edit that holds the final values, never a cleared state.
+                preferencesRepository.replacePreferredLiveVariants(providerId, live)
+                preferencesRepository.replacePreferredVodVariants(providerId, vod)
+            }
+            SECTION_VOD_TRACK_PREFERENCES -> {
+                val entries = linkedMapOf<VodTrackPreferenceScope, VodTrackPreferences>()
+                targets.forEach { target ->
+                    val backup = gson.fromJson(target.payloadJson, PortableVodTrackPreferenceBackup::class.java)
+                    val id = resolved(providerId, backup.content).localId
+                    val trackScope = when (backup.content.contentType) {
+                        ContentType.MOVIE, ContentType.VOD -> VodTrackPreferenceScope.Movie(providerId, id)
+                        ContentType.SERIES -> VodTrackPreferenceScope.Series(providerId, id)
+                        ContentType.LIVE, ContentType.SERIES_EPISODE -> error("Resolved restore item could not be applied")
+                    }
+                    entries[trackScope] = backup.preferences
+                }
+                preferencesRepository.replaceVodTrackPreferencesForProvider(providerId, entries)
+            }
+            SECTION_MULTIVIEW -> {
+                val presets = MutableList(3) { emptyList<Long>() }
+                targets.forEach { target ->
+                    val backup = gson.fromJson(target.payloadJson, PortableMultiViewPresetV14Backup::class.java)
+                    val channelIds = backup.channels.map { reference ->
+                        val owner = checkNotNull(resolveProviderId(reference.provider)) { "Resolved restore item could not be applied" }
+                        resolved(owner, reference).localId
+                    }
+                    val index = checkNotNull(backup.name.removePrefix("preset_").toIntOrNull()?.minus(1)?.takeIf { it in 0..2 }) {
+                        "Resolved restore item could not be applied"
+                    }
+                    presets[index] = channelIds
+                }
+                preferencesRepository.replaceMultiViewPresets(presets)
+            }
+        }
     }
 
     private suspend fun <T> inTransaction(block: suspend () -> T): T {
@@ -386,19 +538,9 @@ class PendingBackupRestoreCoordinator @Inject constructor(
                 ContentType.SERIES_EPISODE -> episodeDao.resetProtectionToCategoryState(providerId)
                 null -> Unit
             }
-            SECTION_HIDDEN_CONTENT -> preferencesRepository.setHiddenChannelIds(providerId, emptySet())
-            SECTION_HIDDEN_CATEGORIES -> scope.contentType?.let { type ->
-                preferencesRepository.setHiddenCategoryIds(providerId, type, emptySet())
-            }
             SECTION_CONTENT_PREFERENCES -> channelPreferenceDao.deleteByProvider(providerId)
-            SECTION_VARIANT_CHOICES -> {
-                preferencesRepository.clearPreferredLiveVariants(providerId)
-                preferencesRepository.clearPreferredVodVariants(providerId)
-            }
-            SECTION_VOD_TRACK_PREFERENCES -> preferencesRepository.clearVodTrackPreferencesForProvider(providerId)
             SECTION_MANUAL_EPG -> channelEpgMappingDao.deleteByProvider(providerId)
             SECTION_SEARCH_HISTORY -> searchHistoryDao.deleteByProvider(providerId)
-            SECTION_MULTIVIEW -> repeat(3) { preferencesRepository.setMultiViewPreset(it, emptyList()) }
             // Recordings are replaced by replaceRecordingSchedules (apply first, cancel afterwards).
             SECTION_RECORDING_SCHEDULES -> Unit
         }
@@ -707,27 +849,10 @@ class PendingBackupRestoreCoordinator @Inject constructor(
         return (byLocalId + ledgerDao.getRetryableItems(identityKey).orEmpty()).distinctBy { it.id }
     }
 
-    private fun BackupProviderReference.stableIdentityKey(): String = listOf(
-        normalizeUrl(serverUrl),
-        username.trim(),
-        providerType?.name.orEmpty(),
-        // Must match BackupManagerImpl.stableIdentityKey, which wrote the ledger keys lowercased;
-        // uppercasing here meant a Stalker MAC with letters never matched its queued items.
-        stalkerMacAddress.orEmpty().trim().lowercase(Locale.ROOT)
-    ).joinToString("|")
+    private fun BackupProviderReference.stableIdentityKey(): String =
+        providerIdentityKey(serverUrl, username, providerType?.name, stalkerMacAddress)
 
-    private fun normalizeUrl(value: String): String = runCatching {
-        val uri = URI(value.trim())
-        val scheme = uri.scheme?.lowercase(Locale.ROOT).orEmpty()
-        val host = uri.host?.lowercase(Locale.ROOT).orEmpty()
-        val port = when {
-            uri.port < 0 -> ""
-            scheme == "http" && uri.port == 80 -> ""
-            scheme == "https" && uri.port == 443 -> ""
-            else -> ":${uri.port}"
-        }
-        "$scheme://$host$port${uri.rawPath.orEmpty().trimEnd('/')}"
-    }.getOrElse { value.trim().trimEnd('/').lowercase(Locale.ROOT) }
+    private fun normalizeUrl(value: String): String = normalizeProviderIdentityUrl(value)
 
     private suspend fun applySearchHistory(item: BackupRestoreItemEntity, providerId: Long): Boolean {
         val backup = gson.fromJson(item.payloadJson, PortableSearchHistoryBackup::class.java)
@@ -746,22 +871,25 @@ class PendingBackupRestoreCoordinator @Inject constructor(
     }
 
     private suspend fun resolveContent(providerId: Long, reference: PortableContentReference): ResolvedContent? {
+        // Pre-v14 backups only carry the source database's row id, which is meaningless on another
+        // install. Trust it only when the row it points at also matches the item's name/URL hints;
+        // otherwise fall through to hint matching (which resolves nothing when there are no hints).
         reference.remoteContentId.removePrefix(LEGACY_LOCAL_ID_PREFIX)
             .takeIf { reference.remoteContentId.startsWith(LEGACY_LOCAL_ID_PREFIX) }
             ?.toLongOrNull()
             ?.let { localId ->
-                return when (reference.contentType) {
+                val trusted: ResolvedContent? = when (reference.contentType) {
                     ContentType.LIVE -> channelDao.getById(localId)
-                        ?.takeIf { it.providerId == providerId }
+                        ?.takeIf { it.providerId == providerId && legacyRowMatchesHints(reference, it.name, it.streamUrl) }
                         ?.let { ResolvedContent(it.id, ContentType.LIVE) }
                     ContentType.VOD, ContentType.MOVIE -> movieDao.getById(localId)
-                        ?.takeIf { it.providerId == providerId }
+                        ?.takeIf { it.providerId == providerId && legacyRowMatchesHints(reference, it.name, it.streamUrl) }
                         ?.let { ResolvedContent(it.id, ContentType.MOVIE) }
                     ContentType.SERIES -> seriesDao.getById(localId)
-                        ?.takeIf { it.providerId == providerId }
+                        ?.takeIf { it.providerId == providerId && legacyRowMatchesHints(reference, it.name, null) }
                         ?.let { ResolvedContent(it.id, ContentType.SERIES) }
                     ContentType.SERIES_EPISODE -> episodeDao.getById(localId)
-                        ?.takeIf { it.providerId == providerId }
+                        ?.takeIf { it.providerId == providerId && legacyRowMatchesHints(reference, it.title, it.streamUrl) }
                         ?.takeIf { episode ->
                             reference.parentRemoteContentId
                                 ?.let { resolveParentSeriesId(providerId, it) == episode.seriesId }
@@ -769,6 +897,7 @@ class PendingBackupRestoreCoordinator @Inject constructor(
                         }
                         ?.let { ResolvedContent(it.id, ContentType.SERIES_EPISODE, seriesId = it.seriesId) }
                 }
+                if (trusted != null) return trusted
             }
         val remoteLong = reference.remoteContentId.toLongOrNull()
         return when (reference.contentType) {
@@ -820,6 +949,9 @@ class PendingBackupRestoreCoordinator @Inject constructor(
         }
     }
 
+    private fun legacyRowMatchesHints(reference: PortableContentReference, name: String?, url: String?): Boolean =
+        legacyRowMatchesHints(reference.name, reference.urlFallback, name, url)
+
     private suspend fun resolveParentSeriesId(providerId: Long, remoteSeriesId: String): Long? {
         val series = seriesDao.getByProviderSeriesId(providerId, remoteSeriesId)
             ?: remoteSeriesId.toLongOrNull()?.let { seriesDao.getBySeriesId(providerId, it) }
@@ -835,7 +967,8 @@ class PendingBackupRestoreCoordinator @Inject constructor(
     private operator fun RestoreResolutionSummary.plus(other: RestoreResolutionSummary) = RestoreResolutionSummary(
         appliedCount = appliedCount + other.appliedCount,
         unresolvedCount = unresolvedCount + other.unresolvedCount,
-        failedCount = failedCount + other.failedCount
+        failedCount = failedCount + other.failedCount,
+        abandonedCount = abandonedCount + other.abandonedCount
     )
 
     /** URL keys ignore volatile tokens; titles keep restore's trim + lowercase comparison. */
@@ -872,6 +1005,14 @@ class PendingBackupRestoreCoordinator @Inject constructor(
         const val SECTION_REPLACE_SCOPE = "REPLACE_SCOPE"
         const val LEGACY_LOCAL_ID_PREFIX = "legacy-local-id:"
         const val FINISHED_JOB_RETENTION_MS = 30L * 24 * 60 * 60 * 1000
+
+        /**
+         * Retry caps for queued restore items. The 10th attempt (counted once per completed full
+         * provider sync or manual retry, not per incidental pass) is the last, and an item older
+         * than 14 days gets its last attempt on the next pass. A Replace marker that reaches either cap applies with the targets that resolve.
+         */
+        const val MAX_RESTORE_ATTEMPTS = 10
+        const val MAX_RESTORE_AGE_MS = 14L * 24 * 60 * 60 * 1000
 
         /** Replace scopes whose clear and apply only touch Room, so they can run in one transaction. */
         val DATABASE_SCOPES = setOf(

@@ -7,6 +7,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.streamvault.data.local.dao.ProviderDeletionCleanupDao
+import com.streamvault.data.local.entity.ProviderDeletionCleanupEntity
 import com.streamvault.data.manager.recording.RecordingAlarmScheduler
 import com.streamvault.data.manager.reminder.ProgramReminderAlarmScheduler
 import com.streamvault.data.sync.ProviderSyncLifecycle
@@ -85,44 +86,74 @@ internal suspend fun drainProviderDeletionCleanup(
     cleanupSyncRuntime: suspend (Long) -> Unit,
     cleanupLiveUsage: suspend (Long) -> Unit = { throw IllegalStateException() }
 ): ProviderDeletionDrainOutcome {
+    var lastId = 0L
+    var retryableRemaining = false
     while (true) {
         val items = try {
-            dao.getBatch(CLEANUP_BATCH_SIZE)
+            dao.getBatchAfter(lastId, CLEANUP_BATCH_SIZE)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Throwable) {
             return ProviderDeletionDrainOutcome.RETRY
         }
-        if (items.isEmpty()) return ProviderDeletionDrainOutcome.COMPLETE
+        if (items.isEmpty()) {
+            return if (retryableRemaining) ProviderDeletionDrainOutcome.RETRY else ProviderDeletionDrainOutcome.COMPLETE
+        }
 
-        var failed = false
         items.forEach { item ->
+            lastId = maxOf(lastId, item.id)
             try {
                 when (item.action) {
                     ProviderDeletionCleanupWorker.RECORDING_ALARM -> cancelRecordingAlarm(item.targetId)
                     ProviderDeletionCleanupWorker.REMINDER_ALARM -> cancelReminderAlarm(item.targetId.toLong())
                     ProviderDeletionCleanupWorker.SYNC_RUNTIME -> cleanupSyncRuntime(item.providerId)
                     ProviderDeletionCleanupWorker.LIVE_USAGE -> cleanupLiveUsage(item.providerId)
-                    else -> error("Unknown provider cleanup action '${item.action}'")
+                    else -> {
+                        // An unknown action can never succeed; drop it rather than block the queue.
+                        cleanupLogger.warning("Dropping provider cleanup row ${item.id} with unknown action '${item.action}'")
+                        dao.delete(item.id)
+                        return@forEach
+                    }
                 }
                 dao.delete(item.id)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Throwable) {
-                failed = true
-                try {
-                    dao.recordFailure(item.id, error.message ?: error.javaClass.simpleName)
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (_: Throwable) {
-                    // The tombstone remains durable. Returning retry is more important than
-                    // successfully recording diagnostics for this attempt.
+                if (item.attemptCount + 1 >= MAX_CLEANUP_ATTEMPTS) {
+                    if (!giveUp(dao, item, error)) retryableRemaining = true
+                } else {
+                    retryableRemaining = true
+                    try {
+                        dao.recordFailure(item.id, error.message ?: error.javaClass.simpleName)
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Throwable) {
+                        // The tombstone remains durable. Returning retry is more important than
+                        // successfully recording diagnostics for this attempt.
+                    }
                 }
             }
         }
-        if (failed) return ProviderDeletionDrainOutcome.RETRY
     }
 }
 
+/** After [MAX_CLEANUP_ATTEMPTS] failures the row is dropped (logged) so it cannot block the queue forever. */
+private suspend fun giveUp(dao: ProviderDeletionCleanupDao, item: ProviderDeletionCleanupEntity, error: Throwable): Boolean {
+    cleanupLogger.warning(
+        "Giving up provider cleanup row ${item.id} (${item.action}) after $MAX_CLEANUP_ATTEMPTS attempts: " +
+            (error.message ?: error.javaClass.simpleName)
+    )
+    return try {
+        dao.delete(item.id)
+        true
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Throwable) {
+        false
+    }
+}
+
+private val cleanupLogger = java.util.logging.Logger.getLogger("ProviderDeletionCleanup")
+internal const val MAX_CLEANUP_ATTEMPTS = 5
 private const val CLEANUP_BATCH_SIZE = 100
 internal val PROVIDER_DELETION_EXISTING_WORK_POLICY = ExistingWorkPolicy.APPEND_OR_REPLACE

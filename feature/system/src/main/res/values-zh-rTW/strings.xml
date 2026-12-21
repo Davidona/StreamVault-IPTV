@@ -79,4 +79,9 @@
     <string name="plugins_deactivating">正在停用 %1$s...</string>
     <string name="plugins_review_settings">請檢查標示的外掛程式設定</string>
     <string name="plugins_operation_running">外掛程式作業仍在執行</string>
+    <string name="downloads_section_movies">電影</string>
+    <string name="downloads_section_other_episodes">其他集數</string>
+  <string name="welcome_phone_title">頂級 IPTV，隨時隨地</string>
+  <string name="welcome_phone_subtitle">觀看您自己的服務供應商提供的直播頻道、電影和影集。新增服務供應商即可開始。</string>
+  <string name="welcome_loading_subtitle_slow">正在重新整理您的媒體庫，準備就緒後會立即開啟。</string>
 </resources>

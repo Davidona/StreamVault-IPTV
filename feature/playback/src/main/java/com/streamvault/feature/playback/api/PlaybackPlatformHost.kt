@@ -1,14 +1,32 @@
 package com.streamvault.feature.playback.api
 
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.emptyFlow
+
+enum class PlaybackPictureInPictureAction { REWIND, PLAY, PAUSE, FORWARD, PREVIOUS, NEXT }
+
+data class PlaybackPictureInPictureControl(
+    val action: PlaybackPictureInPictureAction,
+    val label: String
+)
 
 data class PlaybackPictureInPictureState(
     val enabled: Boolean,
     val isPlaying: Boolean,
     val videoWidth: Int,
     val videoHeight: Int,
-    val pixelWidthHeightRatio: Float
+    val pixelWidthHeightRatio: Float,
+    val controls: List<PlaybackPictureInPictureControl> = emptyList()
 )
+
+/** Result of asking the platform to open a stream in another app. */
+enum class ExternalPlayerLaunchOutcome {
+    LAUNCHED,
+    INVALID_URL,
+    NO_HANDLER,
+    FAILED
+}
 
 interface PlaybackPlatformHost {
     val pictureInPictureMode: StateFlow<Boolean>
@@ -17,9 +35,28 @@ interface PlaybackPlatformHost {
 
     fun clearPictureInPictureState()
 
+    /** Receives taps on the picture-in-picture window's controls. Pass null to stop listening. */
+    fun setPictureInPictureActionHandler(handler: ((PlaybackPictureInPictureAction) -> Unit)?) {}
+
     fun enterPictureInPicture(): Boolean
 
     fun openCastRouteChooser()
 
     fun setKeepScreenOn(enabled: Boolean)
+
+    /**
+     * Keeps the process alive (foreground service with a notification) while audio plays with the
+     * screen off or the app in the background. Pass false to release it.
+     */
+    fun setBackgroundPlaybackActive(active: Boolean) {}
+
+    /** Emits when the user taps Stop on the background-playback notification. */
+    val backgroundPlaybackStopRequests: Flow<Unit>
+        get() = emptyFlow()
+
+    /**
+     * Opens [url] in an external player app. When [chooserTitle] is non-null the Android app
+     * chooser is shown with that title instead of launching the default handler directly.
+     */
+    fun launchExternalPlayer(url: String, chooserTitle: String?): ExternalPlayerLaunchOutcome
 }

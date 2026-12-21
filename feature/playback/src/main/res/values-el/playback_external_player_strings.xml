@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_external_player_not_found_internal">Δεν βρέθηκε εξωτερικό πρόγραμμα αναπαραγωγής. Αναπαραγωγή στο ενσωματωμένο πρόγραμμα.</string>
+    <string name="player_external_player_failed_internal">Δεν ήταν δυνατό το άνοιγμα του εξωτερικού προγράμματος αναπαραγωγής. Αναπαραγωγή στο ενσωματωμένο πρόγραμμα.</string>
+    <string name="player_external_player_not_found">Δεν βρέθηκε εξωτερικό πρόγραμμα αναπαραγωγής.</string>
+    <string name="player_external_player_failed">Δεν ήταν δυνατό το άνοιγμα του εξωτερικού προγράμματος αναπαραγωγής.</string>
+</resources>

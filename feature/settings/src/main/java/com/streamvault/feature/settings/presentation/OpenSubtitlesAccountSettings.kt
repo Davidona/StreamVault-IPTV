@@ -21,7 +21,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.feature.settings.R
 
 @Composable
@@ -108,7 +108,6 @@ internal fun OpenSubtitlesAccountSettings(
             subtitle = stringResource(R.string.settings_opensubtitles_sign_in_subtitle),
             onDismissRequest = { if (!uiState.isOpenSubtitlesBusy) showSignIn = false },
             widthFraction = 0.58f,
-            heightFraction = 0.76f,
             bodyHeightFraction = 0.62f,
             content = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -166,7 +165,7 @@ internal fun OpenSubtitlesAccountSettings(
                 Text(
                     text = account.username,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = OnSurfaceDim,
+                    color = TextSecondary,
                 )
             },
             footer = {

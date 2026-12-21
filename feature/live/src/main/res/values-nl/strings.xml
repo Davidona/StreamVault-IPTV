@@ -50,7 +50,6 @@
     <string name="home_locked_short">GESLOTEN</string>
     <string name="home_reorder_channels">Kanalen opnieuw rangschikken</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d slots</string>
-    <string name="live_preview_loading">Voorvertoning laden…</string>
     <string name="live_preview_no_epg">Geen schema-informatie</string>
     <string name="live_preview_open_hint">Druk nogmaals op OK om dit kanaal te openen</string>
     <string name="live_preview_placeholder_subtitle">In de Pro-modus geeft de eerste klik een voorbeeld van de stream weer en de tweede klik opent de volledige weergave.</string>
@@ -238,6 +237,7 @@
     <string name="epg_view_scheduled_only_off">Alle geladen kanalen</string>
     <string name="epg_view_scheduled_only_on">Alleen gepland</string>
     <string name="epg_watch_archive">Speel Inhaalslag</string>
+    <string name="epg_archive_rejected">Terugkijken is niet meer beschikbaar voor dit programma.</string>
     <string name="epg_watch_live">Kijk live</string>
     <string name="guide_shell_subtitle">Gidsfilters, planningsdichtheid en gerichte programmadetails op één extern oppervlak.</string>
     <string name="nav_epg">Gids</string>
@@ -368,9 +368,10 @@
     <string name="live_parental_pin_locked_out">Te veel onjuiste pincodes. Probeer het over %1$d min opnieuw.</string>
     <string name="epg_updated_just_now">Zojuist bijgewerkt</string>
     <string name="epg_updated_minutes_ago">%1$d min geleden</string>
-    <string name="epg_source_combined_m3u">Gecombineerde M3U</string>
+    <string name="epg_source_combined_m3u">Gecombineerde bron</string>
     <string name="epg_source_m3u_playlist">M3U-afspeellijst</string>
-    <string name="epg_archive_summary_combined">Gidsgegevens worden samengevoegd uit de eigen EPG-bronnen van elke afspeellijst in de groep.</string>
+    <string name="live_source_playlist">Afspeellijst</string>
+    <string name="epg_archive_summary_combined">Gidsgegevens worden samengevoegd uit de eigen EPG-bronnen van elke aangesloten aanbieder.</string>
     <string name="epg_archive_summary_xtream">Xtream-replay hangt af van kanalen met archief en geldige replay-stream-id’s van de aanbieder.</string>
     <string name="epg_archive_summary_m3u_limited">M3U-replay is beperkt: het archief hangt af van sjablonen van de aanbieder en zonder XMLTV is de gidsdekking zwakker.</string>
     <string name="epg_archive_summary_m3u">M3U-replay hangt af van het catch-upsjabloon van de aanbieder en bijpassende gidsgegevens.</string>
@@ -424,4 +425,23 @@
     <string name="live_sports_session_stage">Etappe %1$d</string>
     <string name="live_sports_session_group_stage">Groepsfase</string>
     <string name="live_epg_playlist_source_name">Afspeellijstgids %1$d</string>
+    <string name="epg_recording_conflict_notice">De opname conflicteert met een bestaande opname</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d resultaat</item>
+        <item quantity="other">%d resultaten</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d zender</item>
+        <item quantity="other">%d zenders</item>
+    </plurals>
+    <string name="live_phone_pinned">Vastgemaakt</string>
+    <string name="live_phone_sources_title">Bron</string>
+    <string name="live_phone_multi_view">Multiview</string>
+    <string name="live_phone_move_up">%1$s omhoog verplaatsen</string>
+    <string name="live_phone_move_down">%1$s omlaag verplaatsen</string>
+    <string name="live_phone_item_options">Opties voor %1$s</string>
+    <string name="epg_phone_schedule_for_channel">Programma van %1$s</string>
+    <string name="live_order_editor_hint_phone">Tik op een rij en verplaats die met de pijlen. Sla de volgorde op als je klaar bent.</string>
+    <string name="live_source_single_stream">Enkele stream</string>
+    <string name="live_source_no_content_yet">Deze aanbieder heeft nog geen inhoud. De synchronisatie gaat door op de achtergrond.</string>
 </resources>

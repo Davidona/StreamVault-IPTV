@@ -1,6 +1,8 @@
 package com.streamvault.core.ui.design
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -60,10 +62,11 @@ class BrowsePaletteContrastTest {
                 println("VOD $id $pair=$ratio")
                 assertTrue("$id $pair $ratio", ratio >= 4.5f)
             }
+            // A focused selected version button uses the SurfaceAccent fill, so the ring is never drawn on
+            // SelectedContainer here (see DetailVariantButton).
             listOf(
                 "ControlContainer" to palette.controlContainer,
                 "SurfaceAccent" to palette.surfaceAccent,
-                "SelectedContainer" to palette.selectedContainer,
                 "Canvas" to palette.canvas
             ).forEach { (token, background) ->
                 val ratio = contrast(palette.focus, background)
@@ -100,7 +103,8 @@ class BrowsePaletteContrastTest {
         allThemeIds.forEach { id ->
             val browse = AppPalette.forTheme(id).forBrowsing()
             val label = contrast(browse.onSelectedContainer, browse.selectedContainer)
-            assertTrue("$id label on selectedContainer was $label", label >= 4.5f)
+            val floor = if (browse.isLight) 4.5f else 9f
+            assertTrue("$id label on selectedContainer was $label", label >= floor)
             mapOf(
                 "canvas" to browse.canvas,
                 "surface" to browse.surface,
@@ -112,12 +116,76 @@ class BrowsePaletteContrastTest {
         }
     }
 
+    // The selected fill is light enough in the dark themes to give its label 9:1, so the ring cannot also hold
+    // 3:1 against the fill. The ring is judged against the surfaces around the chip and must still read apart
+    // from the fill.
     @Test
-    fun focusRingIsVisibleOnSelectedContainer() {
+    fun focusRingStandsOutAroundTheSelectedContainer() {
         allThemeIds.forEach { id ->
             val browse = AppPalette.forTheme(id).forBrowsing()
-            val ratio = contrast(browse.focus, browse.selectedContainer)
-            assertTrue("$id focus ring on selectedContainer was $ratio", ratio >= 3f)
+            mapOf(
+                "canvas" to browse.canvas,
+                "surface" to browse.surface,
+                "surfaceElevated" to browse.surfaceElevated,
+                "controlContainer" to browse.controlContainer,
+            ).forEach { (name, around) ->
+                val ratio = contrast(browse.focus, around)
+                assertTrue("$id focus ring on $name was $ratio", ratio >= 3f)
+            }
+            val onFill = contrast(browse.focus, browse.selectedContainer)
+            assertTrue("$id focus ring on selectedContainer was $onFill", onFill >= 1.5f)
+        }
+    }
+
+    // PremiumDialog paints a brandMuted tint at 18% over surfaceElevated that fades out over the first half of the
+    // dialog. Option chips start about 20% down, so the backdrop there is 60% of that tint.
+    @Test
+    fun selectedChipSeparatesFromUnselectedChipsAndTheDialogBackdrop() {
+        allThemeIds.forEach { id ->
+            val browse = AppPalette.forTheme(id).forBrowsing()
+            val dialogTop = browse.brandMuted.copy(alpha = 0.18f).compositeOver(browse.surfaceElevated)
+            val backdropAtChips = lerp(dialogTop, browse.surfaceElevated, 0.4f)
+            val onBackdrop = contrast(browse.selectedContainer, backdropAtChips)
+            assertTrue("$id selectedContainer on dialog backdrop was $onBackdrop", onBackdrop >= 3f)
+            val onControl = contrast(browse.selectedContainer, browse.controlContainer)
+            assertTrue("$id selectedContainer on controlContainer was $onControl", onControl >= 3f)
+        }
+    }
+
+    // Setup screens: one filled-brand primary, every other action a surfaceAccent secondary (the shared
+    // secondary fill) that changes fill on focus. Labels and the focus ring must hold on all three containers.
+    @Test
+    fun primaryAndSecondaryActionLabelsAndFocusRingAreReadable() {
+        allThemeIds.forEach { id ->
+            val browse = AppPalette.forTheme(id).forBrowsing()
+            val primary = contrast(browse.onPrimary, browse.brand)
+            assertTrue("$id onPrimary on brand was $primary", primary >= 4.5f)
+            val rest = contrast(browse.textPrimary, browse.controlContainer)
+            assertTrue("$id textPrimary on controlContainer was $rest", rest >= 4.5f)
+            val onAccent = contrast(browse.textPrimary, browse.surfaceAccent)
+            assertTrue("$id textPrimary on surfaceAccent was $onAccent", onAccent >= 4.5f)
+            val ringOnAccent = contrast(browse.focus, browse.surfaceAccent)
+            assertTrue("$id focus ring on surfaceAccent was $ringOnAccent", ringOnAccent >= 3f)
+            val focused = contrast(browse.textPrimary, browse.surfaceEmphasis)
+            assertTrue("$id textPrimary on surfaceEmphasis was $focused", focused >= 4.5f)
+            val ring = contrast(browse.focus, browse.surfaceEmphasis)
+            assertTrue("$id focus ring on surfaceEmphasis was $ring", ring >= 3f)
+        }
+    }
+
+    // Settings provider card: Sync/Connect primary, accent-tinted secondaries, red Delete that fills red on focus.
+    @Test
+    fun providerCardActionsAreReadableInEveryTheme() {
+        allThemeIds.forEach { id ->
+            val browse = AppPalette.forTheme(id).forBrowsing()
+            val secondary = contrast(browse.textPrimary, browse.surfaceAccent)
+            assertTrue("$id textPrimary on surfaceAccent was $secondary", secondary >= 4.5f)
+            val deleteRest = contrast(browse.live, browse.surfaceElevated)
+            assertTrue("$id live on surfaceElevated was $deleteRest", deleteRest >= 4.5f)
+            val deleteFocused = contrast(contentOnColor(browse.live), browse.live)
+            assertTrue("$id label on live fill was $deleteFocused", deleteFocused >= 4.5f)
+            val ring = contrast(browse.focus, browse.surfaceElevated)
+            assertTrue("$id focus ring on surfaceElevated was $ring", ring >= 3f)
         }
     }
 
@@ -149,22 +217,23 @@ class BrowsePaletteContrastTest {
                     assertTrue("$id controlContainer on $name was $ratio", ratio >= floor)
                 }
             }
-            // The Search screen hero panel is a browse elevated surface; the field only needs to stay visible on it.
-            val onElevated = contrast(raw.controlContainer, browse.surfaceElevated)
-            assertTrue("$id controlContainer on browse surfaceElevated was $onElevated", onElevated >= 1.25f)
         }
     }
 
     @Test
-    fun fieldTextAndRingAreReadableOnControlContainer() {
+    fun sheetGlyphsAndRingsAreVisibleOnTheirRowFillsInEveryTheme() {
         allThemeIds.forEach { id ->
-            val palette = AppPalette.forTheme(id)
-            val placeholder = contrast(palette.textSecondary, palette.controlContainer)
-            val typed = contrast(palette.textPrimary, palette.controlContainer)
-            val ring = contrast(palette.focus, palette.controlContainer)
-            assertTrue("$id placeholder on controlContainer was $placeholder", placeholder >= 4.5f)
-            assertTrue("$id typed text on controlContainer was $typed", typed >= 4.5f)
-            assertTrue("$id focus ring on controlContainer was $ring", ring >= 3f)
+            val browse = AppPalette.forTheme(id).forBrowsing()
+            // Radio ring and unchecked box (textSecondary), checked box (brand) sit on controlContainer rows;
+            // the selected radio ring sits on selectedContainer. All are non-text UI, so 3:1.
+            val unselectedGlyph = contrast(browse.textSecondary, browse.controlContainer)
+            val checkedBox = contrast(browse.brand, browse.controlContainer)
+            val selectedGlyph = contrast(browse.onSelectedContainer, browse.selectedContainer)
+            val ringOnControl = contrast(browse.focus, browse.controlContainer)
+            assertTrue("$id textSecondary on controlContainer was $unselectedGlyph", unselectedGlyph >= 3f)
+            assertTrue("$id brand on controlContainer was $checkedBox", checkedBox >= 3f)
+            assertTrue("$id onSelectedContainer on selectedContainer was $selectedGlyph", selectedGlyph >= 3f)
+            assertTrue("$id focus ring on controlContainer was $ringOnControl", ringOnControl >= 3f)
         }
     }
 

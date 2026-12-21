@@ -39,6 +39,7 @@
     <string name="settings_page_live_filters_description">Pilih pintasan mana yang muncul di atas saluran Anda.</string>
     <string name="settings_page_timeshift">Pemutaran langsung &amp; timeshift</string>
     <string name="settings_page_timeshift_description">Jeda siaran langsung TV, pilih format streaming, dan kelola peralihan saluran.</string>
+    <string name="settings_page_clock">Jam</string>
     <string name="settings_page_clock_description">Tampilkan jam sambil menonton dan pilih posisi dan gayanya.</string>
     <string name="settings_page_multiview">Multitampilan</string>
     <string name="settings_page_multiview_description">Pengaturan layar dan batas koneksi penyedia.</string>

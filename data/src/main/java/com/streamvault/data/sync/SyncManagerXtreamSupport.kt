@@ -1,6 +1,7 @@
 package com.streamvault.data.sync
 
 import android.util.Log
+import com.streamvault.data.parser.XmltvLimitExceeded
 import com.streamvault.data.remote.dto.XtreamCategory
 import com.streamvault.data.remote.xtream.XtreamAuthenticationException
 import com.streamvault.data.remote.xtream.XtreamNetworkException
@@ -20,8 +21,10 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.withTimeout
 import java.io.IOException
 import kotlin.random.Random
+import com.streamvault.domain.sync.SyncMessageCode
 
 private const val XTREAM_SUPPORT_TAG = "SyncManager"
+private const val MAX_CAUSE_DEPTH = 8
 
 internal class SyncManagerXtreamSupport(
     private val adaptiveSyncPolicy: XtreamAdaptiveSyncPolicy,
@@ -29,8 +32,7 @@ internal class SyncManagerXtreamSupport(
     private val sanitizeThrowableMessage: (Throwable?) -> String,
     private val progress: (Long, ((String) -> Unit)?, String) -> Unit,
     private val movieRequestTimeoutMillis: Long,
-    private val seriesRequestTimeoutMillis: Long,
-    private val recoveryAbortWarningSuffix: String
+    private val seriesRequestTimeoutMillis: Long
 ) {
     suspend fun <T> executeCategoryRecoveryPlan(
         provider: Provider,
@@ -68,7 +70,7 @@ internal class SyncManagerXtreamSupport(
             } else {
                 "$startingCategoryNumber-$endingCategoryNumber"
             }
-            progress(provider.id, onProgress, "Downloading $sectionLabel by category $windowLabel/${categories.size}...")
+            progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_DOWNLOADING_BY_CATEGORY_COUNT, syncSection(sectionLabel), windowLabel, categories.size))
             val windowOutcomes = coroutineScope {
                 window.map { category ->
                     async { fetch(category) }
@@ -87,7 +89,7 @@ internal class SyncManagerXtreamSupport(
             }
 
             val completed = outcomes.size
-            progress(provider.id, onProgress, "Downloading $sectionLabel by category $completed/${categories.size}...")
+            progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_DOWNLOADING_BY_CATEGORY_COUNT, syncSection(sectionLabel), completed, categories.size))
             // Hook d'emission optionnel (M1 — T4) : permet aux strategies d'emettre un
             // SyncProgress structure apres chaque fenetre traitee. Le label correspond a
             // la derniere categorie de la fenetre (pertinent en mode sequentiel ; en mode
@@ -116,7 +118,7 @@ internal class SyncManagerXtreamSupport(
                     }
                 }
                 if (consecutiveSequentialStressFailures >= 3 && nextIndex < categories.size) {
-                    warnings += "$sectionLabel $recoveryAbortWarningSuffix"
+                    warnings += syncMessage(SyncMessageCode.WARN_SECTION_RECOVERY_ABORTED, syncSection(sectionLabel))
                     Log.w(
                         XTREAM_SUPPORT_TAG,
                         "Xtream $sectionLabel category sync stopped early for provider ${provider.id} after repeated sequential stress failures. completed=$completed total=${categories.size}"
@@ -176,7 +178,7 @@ internal class SyncManagerXtreamSupport(
                 results += result
                 val outcome = result.second.outcome
                 val error = (outcome as? CategoryFetchOutcome.Failure)?.error
-                progress(provider.id, onProgress, "Downloading $sectionLabel by category ${results.size}/${categories.size}...")
+                progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_DOWNLOADING_BY_CATEGORY_COUNT, syncSection(sectionLabel), results.size, categories.size))
                 onCategoryCompleted?.invoke(results.size, categories.size, result.second.category.categoryName)
                 if (error is XtreamAuthenticationException || (error != null && shouldStopOnFailure(error))) {
                     stopReason = CategoryExecutionStopReason.AUTHENTICATION
@@ -189,7 +191,7 @@ internal class SyncManagerXtreamSupport(
                     stressFailures = if (error != null && shouldRememberSequentialPreference(error)) stressFailures + 1 else 0
                     if (stressFailures >= 3) {
                         stopReason = CategoryExecutionStopReason.PROVIDER_STRESS
-                        if (nextIndex < categories.size) warnings += "$sectionLabel $recoveryAbortWarningSuffix"
+                        if (nextIndex < categories.size) warnings += syncMessage(SyncMessageCode.WARN_SECTION_RECOVERY_ABORTED, syncSection(sectionLabel))
                     }
                 }
                 // Already running attempts drain before a downgrade admits another.
@@ -218,7 +220,7 @@ internal class SyncManagerXtreamSupport(
             } catch (t: Exception) {
                 lastError = t
                 attempt++
-                if (attempt >= maxAttempts || !isRetryable(t)) {
+                if (attempt >= maxAttempts || !isTransientRetryable(t)) {
                     throw t
                 }
                 delay(delayMs)
@@ -394,16 +396,31 @@ internal class SyncManagerXtreamSupport(
         if (error is XtreamParsingException) return false
         if (error is XtreamRequestException) return false
         if (error is XtreamNetworkException) return true
-        if (error is IOException) return true
-
-        val message = error.message.orEmpty().lowercase()
-        return message.contains("timeout") ||
-            message.contains("timed out") ||
-            message.contains("unable to resolve host") ||
-            message.contains("connection reset") ||
-            message.contains("connect") ||
-            message.contains("network")
+        // Classify by type only. java.net.ConnectException, SocketTimeoutException,
+        // UnknownHostException and SSL failures are all IOExceptions, as are request timeouts
+        // (wrapped by withRequestTimeout). Message substrings such as "connect" or "network"
+        // wrongly matched "disconnected" or "network on main thread".
+        return error is IOException
     }
+
+    /**
+     * Guide refreshes reach [retryTransient] wrapped (Result.error -> IllegalStateException), so
+     * the real transport failure is in the cause chain. Permanent causes anywhere in the chain win.
+     */
+    internal fun isTransientRetryable(error: Throwable): Boolean {
+        val chain = generateSequence(error) { it.cause }.take(MAX_CAUSE_DEPTH).toList()
+        if (chain.any { it.isPermanentFailure() }) return false
+        return chain.any(::isRetryable)
+    }
+
+    private fun Throwable.isPermanentFailure(): Boolean =
+        this is XtreamAuthenticationException ||
+            this is XtreamParsingException ||
+            this is XtreamRequestException ||
+            this is XtreamResponseTooLargeException ||
+            this is XmltvLimitExceeded ||
+            // A server-requested wait belongs to the worker's backoff, not a sub-second retry.
+            (this is XtreamNetworkException && (retryAfterMs ?: 0L) > 0L)
 
     private fun isXtreamCatalogRetryable(error: Throwable, attempt: Int): Boolean {
         return when (error) {

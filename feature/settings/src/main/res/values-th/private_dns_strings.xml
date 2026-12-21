@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_dns_title">DNS ที่ปลอดภัย</string>
+    <string name="private_dns_description">ใช้เซิร์ฟเวอร์ DNS ที่เข้ารหัสสำหรับ StreamVault เท่านั้น</string>
+    <string name="private_dns_help">StreamVault ใช้ DNS ของอุปกรณ์ตามค่าเริ่มต้น รวมถึงการตั้งค่า DNS ส่วนตัวของ Android เลือกเซิร์ฟเวอร์ DNS ที่ปลอดภัยด้านล่างเพื่อใช้กับ StreamVault เท่านั้น เช่น บนทีวีที่ซ่อน DNS ส่วนตัว</string>
+    <string name="private_dns_device_status">DNS ส่วนตัวของอุปกรณ์</string>
+    <string name="private_dns_device_off">ปิด</string>
+    <string name="private_dns_device_automatic">อัตโนมัติ</string>
+    <string name="private_dns_device_unknown">อุปกรณ์นี้ไม่รายงาน</string>
+    <string name="private_dns_option_device">DNS ของอุปกรณ์ (ค่าเริ่มต้น)</string>
+    <string name="private_dns_option_device_summary">ใช้ DNS ที่ตั้งค่าไว้ในอุปกรณ์ของคุณ</string>
+    <string name="private_dns_option_preset_summary">เข้ารหัสด้วย DNS over HTTPS</string>
+    <string name="private_dns_option_custom_doh">DNS over HTTPS แบบกำหนดเอง</string>
+    <string name="private_dns_option_custom_dot">DNS over TLS แบบกำหนดเอง</string>
+    <string name="private_dns_not_set">ยังไม่ได้ตั้งค่า</string>
+    <string name="private_dns_selected_value">เลือกแล้ว · %1$s</string>
+    <string name="private_dns_strict">บล็อกการเชื่อมต่อหาก DNS ที่ปลอดภัยล้มเหลว</string>
+    <string name="private_dns_strict_summary">เมื่อปิด StreamVault จะใช้ DNS ของอุปกรณ์ในขณะที่เชื่อมต่อเซิร์ฟเวอร์ DNS ที่ปลอดภัยไม่ได้</string>
+    <string name="private_dns_strict_unavailable">เลือกเซิร์ฟเวอร์ DNS ที่ปลอดภัยก่อน</string>
+    <string name="private_dns_test">ทดสอบเซิร์ฟเวอร์ DNS</string>
+    <string name="private_dns_test_idle">ตรวจสอบว่าเซิร์ฟเวอร์ DNS ที่เลือกตอบสนองหรือไม่</string>
+    <string name="private_dns_test_running">กำลังทดสอบ…</string>
+    <string name="private_dns_test_working">ทำงานอยู่ · %1$d มิลลิวินาที</string>
+    <string name="private_dns_test_unreachable">เชื่อมต่อเซิร์ฟเวอร์ DNS ไม่ได้</string>
+    <string name="private_dns_test_invalid">ที่อยู่เซิร์ฟเวอร์ไม่ถูกต้อง</string>
+    <string name="private_dns_save_failed">บันทึกการตั้งค่า DNS ไม่ได้ โปรดลองอีกครั้ง</string>
+    <string name="private_dns_doh_dialog_subtitle">ป้อนที่อยู่ https:// แบบเต็มของเซิร์ฟเวอร์ DNS เช่น https://dns.nextdns.io/abc123</string>
+    <string name="private_dns_dot_dialog_subtitle">ป้อนชื่อโฮสต์ของเซิร์ฟเวอร์ DNS เหมือนในการตั้งค่า DNS ส่วนตัวของ Android เช่น dns.adguard-dns.com</string>
+    <string name="private_dns_address_label">ที่อยู่เซิร์ฟเวอร์</string>
+    <string name="private_dns_use_device_hostname">ใช้เซิร์ฟเวอร์ของอุปกรณ์: %1$s</string>
+    <string name="private_dns_invalid_doh">ป้อนที่อยู่ที่ขึ้นต้นด้วย https://</string>
+    <string name="private_dns_invalid_dot">ป้อนชื่อโฮสต์ เช่น dns.example.com</string>
+</resources>

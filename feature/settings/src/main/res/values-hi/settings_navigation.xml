@@ -39,6 +39,7 @@
     <string name="settings_page_live_filters_description">चुनें कि चैनलों के ऊपर कौन-से शॉर्टकट दिखें।</string>
     <string name="settings_page_timeshift">लाइव प्लेबैक और टाइमशिफ्ट</string>
     <string name="settings_page_timeshift_description">लाइव टीवी रोकें, स्ट्रीम फ़ॉर्मैट चुनें और चैनल बदलाव प्रबंधित करें।</string>
+    <string name="settings_page_clock">घड़ी</string>
     <string name="settings_page_clock_description">देखते समय घड़ी दिखाएँ और उसकी स्थिति व शैली चुनें।</string>
     <string name="settings_page_multiview">मल्टीव्यू</string>
     <string name="settings_page_multiview_description">स्क्रीन व्यवस्था और प्रोवाइडर कनेक्शन सीमाएँ।</string>

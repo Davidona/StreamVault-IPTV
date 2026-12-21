@@ -17,6 +17,7 @@ import androidx.media3.exoplayer.source.preload.PreloadException
 import androidx.media3.exoplayer.source.preload.PreloadManagerListener
 import androidx.media3.exoplayer.source.preload.TargetPreloadStatusControl
 import androidx.media3.exoplayer.upstream.BandwidthMeter
+import com.streamvault.domain.settings.PlaybackQualityLimit
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.player.PlayerPreloadContentType
 import com.streamvault.player.PlayerPreloadItem
@@ -28,22 +29,36 @@ import kotlin.math.abs
 
 internal const val PLAYER_PRELOAD_RANGE_MS = 3_000L
 
+/**
+ * A single-file (progressive) source keeps its HTTP response open while a preload is paused, so a
+ * preloaded neighbor holds a provider connection for as long as it stays in the window, and the
+ * provider panel counts it as another stream (#400). Segmented HLS/DASH/SmoothStreaming requests
+ * complete, so only those neighbors are preloaded. The current item is still managed so a later
+ * hand-off can reuse it; at the current position it is never preloaded.
+ */
+internal fun preloadNeighborHoldsConnection(resolvedStreamType: ResolvedStreamType): Boolean =
+    resolvedStreamType == ResolvedStreamType.PROGRESSIVE
+
+internal fun preloadSelectionParameters(
+    current: DefaultTrackSelector.Parameters,
+    limit: PlaybackQualityLimit
+): DefaultTrackSelector.Parameters = current.buildUpon()
+    .setExceedVideoConstraintsIfNecessary(true)
+    .setMaxVideoSize(Int.MAX_VALUE, limit.maxVideoHeight ?: Int.MAX_VALUE)
+    .setMaxVideoBitrate(limit.maxVideoBitrateBps?.coerceAtMost(Int.MAX_VALUE.toLong())?.toInt() ?: Int.MAX_VALUE)
+    .build()
+
 internal fun playerPreloadTargetStatus(
     currentIndex: Int?,
     rankingIndex: Int,
     readsAllowed: Boolean = true,
-    completed: Boolean = false,
-    sourcePrepareOnly: Boolean = false
+    completed: Boolean = false
 ): DefaultPreloadManager.PreloadStatus? {
     return if ((readsAllowed || completed) && currentIndex != null && abs(rankingIndex - currentIndex) == 1) {
-        if (sourcePrepareOnly) {
-            DefaultPreloadManager.PreloadStatus.PRELOAD_STATUS_SOURCE_PREPARED
-        } else {
-            DefaultPreloadManager.PreloadStatus.specifiedRangeLoaded(
-                0L,
-                PLAYER_PRELOAD_RANGE_MS
-            )
-        }
+        DefaultPreloadManager.PreloadStatus.specifiedRangeLoaded(
+            0L,
+            PLAYER_PRELOAD_RANGE_MS
+        )
     } else {
         null
     }
@@ -111,7 +126,8 @@ internal class Media3PreloadWindowManager(
         val wasHandedToPlayback: AtomicBoolean,
         val handoffGate: PreloadHandoffGate,
         val rankingIndex: Int,
-        val streamIdentity: String
+        val streamIdentity: String,
+        val holdsConnectionWhilePreloaded: Boolean
     )
 
     private var preloadManager: DefaultPreloadManager? = null
@@ -123,13 +139,14 @@ internal class Media3PreloadWindowManager(
     private val candidatesByRanking = mutableMapOf<Int, ManagedCandidate>()
     private val foregroundMediaItems = mutableSetOf<MediaItem>()
     private var readsAllowed = false
-    private var qualityPolicyAllowsVideoPreload = true
+    private var qualityLimit = PlaybackQualityLimit.NONE
+    private val preloadTrackSelectors = mutableListOf<DefaultTrackSelector>()
     private var providerLimitBlocked = false
 
     private val listener = object : PreloadManagerListener {
         override fun onCompleted(mediaItem: MediaItem) {
             val candidate = candidatesByKey.values.firstOrNull { it.mediaItem == mediaItem }
-            if (candidate != null && mediaItem !in foregroundMediaItems && readsAllowed && qualityPolicyAllowsVideoPreload &&
+            if (candidate != null && mediaItem !in foregroundMediaItems && readsAllowed &&
                 currentIndex?.let { abs(candidate.rankingIndex - it) == 1 } == true
             ) {
                 completedMediaItems += mediaItem
@@ -177,9 +194,7 @@ internal class Media3PreloadWindowManager(
                     currentIndex,
                     index,
                     readsAllowed = readsAllowed,
-                    completed = qualityPolicyAllowsVideoPreload &&
-                        candidatesByRanking[index]?.mediaItem in completedMediaItems,
-                    sourcePrepareOnly = !qualityPolicyAllowsVideoPreload
+                    completed = candidatesByRanking[index]?.mediaItem in completedMediaItems
                 )
                     ?: DefaultPreloadManager.PreloadStatus.PRELOAD_STATUS_NOT_PRELOADED
         }
@@ -193,9 +208,8 @@ internal class Media3PreloadWindowManager(
             .setLoadControl(loadControl)
             .setTrackSelectorFactory { selectorContext ->
                 DefaultTrackSelector(selectorContext).apply {
-                    parameters = parameters.buildUpon()
-                        .setExceedVideoConstraintsIfNecessary(false)
-                        .build()
+                    parameters = preloadSelectionParameters(parameters, qualityLimit)
+                    preloadTrackSelectors += this
                 }
             }
             .setBandwidthMeter(bandwidthMeter)
@@ -233,9 +247,12 @@ internal class Media3PreloadWindowManager(
         normalized.items.forEachIndexed { rankingIndex, item ->
             val streamIdentity = streamIdentityFor(item.streamInfo)
             val expectedRankingIndex = stableCurrentIndex + rankingIndex - normalized.currentIndex
+            val isCurrent = expectedRankingIndex == stableCurrentIndex
             val existing = candidatesByKey[item.key]
+            // A single-file source managed while it was current must not stay on as a neighbor.
             if (existing != null && existing.streamIdentity == streamIdentity &&
-                existing.rankingIndex == expectedRankingIndex
+                existing.rankingIndex == expectedRankingIndex &&
+                (isCurrent || !existing.holdsConnectionWhilePreloaded)
             ) {
                 nextCandidates[item.key] = existing
                 return@forEachIndexed
@@ -245,7 +262,7 @@ internal class Media3PreloadWindowManager(
                 completedMediaItems.remove(it.mediaItem)
             }
 
-            val candidate = createManagedCandidate(item, expectedRankingIndex, streamIdentity)
+            val candidate = createManagedCandidate(item, expectedRankingIndex, streamIdentity, isCurrent)
             if (candidate != null) {
                 manager.add(candidate.mediaSource, expectedRankingIndex)
                 // RankingData is immutable inside Media3; every added candidate must use its
@@ -282,15 +299,17 @@ internal class Media3PreloadWindowManager(
         )
     }
 
-    fun setQualityPolicyAllowsVideoPreload(allowed: Boolean) {
-        if (qualityPolicyAllowsVideoPreload == allowed) return
-        qualityPolicyAllowsVideoPreload = allowed
-        if (!allowed) {
-            clearWindow()
-        } else {
-            preloadManager?.invalidate()
-        }
-        safeLog("preload-window quality-policy videoPreloadAllowed=$allowed")
+    /** Preloads the same quality the player will choose; items loaded under the old limit are dropped. */
+    fun setQualityLimit(limit: PlaybackQualityLimit) {
+        val normalized = limit.normalized()
+        if (qualityLimit == normalized) return
+        qualityLimit = normalized
+        clearWindow()
+        preloadTrackSelectors.forEach { it.parameters = preloadSelectionParameters(it.parameters, normalized) }
+        safeLog(
+            "preload-window quality-limit height=${normalized.maxVideoHeight ?: "none"} " +
+                "bitrateBps=${normalized.maxVideoBitrateBps ?: "none"}"
+        )
     }
 
     fun getMediaSource(streamInfo: StreamInfo): ManagedMediaSource? {
@@ -360,7 +379,8 @@ internal class Media3PreloadWindowManager(
     private fun createManagedCandidate(
         item: PlayerPreloadItem,
         rankingIndex: Int,
-        streamIdentity: String
+        streamIdentity: String,
+        isCurrent: Boolean
     ): ManagedCandidate? {
         if (item.contentType == PlayerPreloadContentType.LIVE || item.streamInfo.drmInfo != null) {
             logSkip(item, "ineligible-content")
@@ -397,6 +417,11 @@ internal class Media3PreloadWindowManager(
             logSkip(item, "unsupported-stream")
             return null
         }
+        val holdsConnection = preloadNeighborHoldsConnection(plan.resolvedStreamType)
+        if (holdsConnection && !isCurrent) {
+            logSkip(item, "single-file-neighbor")
+            return null
+        }
 
         val handoffGate = PreloadHandoffGate(
             foregroundTimeoutProfile = PlayerTimeoutProfile.resolve(
@@ -424,7 +449,8 @@ internal class Media3PreloadWindowManager(
             wasHandedToPlayback = wasHandedToPlayback,
             handoffGate = handoffGate,
             rankingIndex = rankingIndex,
-            streamIdentity = streamIdentity
+            streamIdentity = streamIdentity,
+            holdsConnectionWhilePreloaded = holdsConnection
         )
     }
 

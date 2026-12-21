@@ -24,7 +24,6 @@
     <string name="home_locked_short">LOCKED</string>
     <string name="home_reorder_channels">Reorder Channels</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d slots</string>
-    <string name="live_preview_loading">Loading preview…</string>
     <string name="live_preview_no_epg">No schedule information</string>
     <string name="live_preview_open_hint">Press OK again to open this channel</string>
     <string name="live_preview_placeholder_subtitle">In Pro mode, first click previews the stream and second click opens full playback.</string>
@@ -239,6 +238,7 @@
     <string name="epg_view_scheduled_only_off">All loaded channels</string>
     <string name="epg_view_scheduled_only_on">Scheduled only</string>
     <string name="epg_watch_archive">Play Catch-up</string>
+    <string name="epg_archive_rejected">Catch-up isn\'t available for this programme any more.</string>
     <string name="epg_watch_live">Watch Live</string>
     <string name="guide_shell_subtitle">Guide filters, schedule density, and focused program detail in one remote-first surface.</string>
     <string name="nav_epg">Guide</string>
@@ -368,9 +368,10 @@
     <string name="live_parental_pin_locked_out">Too many incorrect PINs. Try again in %1$d min.</string>
     <string name="epg_updated_just_now">Updated just now</string>
     <string name="epg_updated_minutes_ago">%1$d min ago</string>
-    <string name="epg_source_combined_m3u">Combined M3U</string>
+    <string name="epg_source_combined_m3u">Combined source</string>
     <string name="epg_source_m3u_playlist">M3U Playlist</string>
-    <string name="epg_archive_summary_combined">Guide data is merged from each member playlist\'s own EPG sources.</string>
+    <string name="live_source_playlist">Playlist</string>
+    <string name="epg_archive_summary_combined">Guide data is merged from each member provider\'s own EPG sources.</string>
     <string name="epg_archive_summary_xtream">Xtream replay depends on archive-enabled channels and valid replay stream ids from the provider.</string>
     <string name="epg_archive_summary_m3u_limited">M3U replay is limited: archive depends on provider templates and guide coverage is weaker without XMLTV.</string>
     <string name="epg_archive_summary_m3u">M3U replay depends on the provider catch-up template and matching guide data.</string>
@@ -424,4 +425,23 @@
     <string name="live_sports_session_stage">Stage %1$d</string>
     <string name="live_sports_session_group_stage">Group Stage</string>
     <string name="live_epg_playlist_source_name">Playlist guide %1$d</string>
+    <string name="epg_recording_conflict_notice">Recording conflicts with an existing recording</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d match</item>
+        <item quantity="other">%d matches</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d channel</item>
+        <item quantity="other">%d channels</item>
+    </plurals>
+    <string name="live_phone_pinned">Pinned</string>
+    <string name="live_phone_sources_title">Source</string>
+    <string name="live_phone_multi_view">Multiview</string>
+    <string name="live_phone_move_up">Move %1$s up</string>
+    <string name="live_phone_move_down">Move %1$s down</string>
+    <string name="live_phone_item_options">Options for %1$s</string>
+    <string name="epg_phone_schedule_for_channel">Schedule for %1$s</string>
+    <string name="live_order_editor_hint_phone">Tap a row, then use the arrows to move it. Save the order when you are done.</string>
+    <string name="live_source_single_stream">Single stream</string>
+    <string name="live_source_no_content_yet">This provider has no content yet. Its sync continues in the background.</string>
 </resources>

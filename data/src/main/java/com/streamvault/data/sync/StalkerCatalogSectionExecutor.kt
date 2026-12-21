@@ -4,7 +4,6 @@ import com.streamvault.data.local.dao.MovieCategoryHydrationDao
 import com.streamvault.data.local.dao.SeriesCategoryHydrationDao
 import com.streamvault.data.local.dao.MovieDao
 import com.streamvault.data.local.dao.SeriesDao
-import com.streamvault.data.local.dao.XtreamContentIndexDao
 import com.streamvault.data.local.entity.CategoryEntity
 import com.streamvault.data.remote.stalker.StalkerProvider
 import com.streamvault.domain.model.ContentType
@@ -15,12 +14,12 @@ import com.streamvault.domain.model.VodSyncMode
 import com.streamvault.domain.repository.SyncMetadataRepository
 import com.streamvault.domain.sync.Section
 import kotlinx.coroutines.flow.first
+import com.streamvault.domain.sync.SyncMessageCode
 
 /** Owns Stalker movie/series repair setup and durable index continuation handoff. */
 internal class StalkerCatalogSectionExecutor(
     private val movieCategoryHydrationDao: MovieCategoryHydrationDao,
     private val seriesCategoryHydrationDao: SeriesCategoryHydrationDao,
-    private val xtreamContentIndexDao: XtreamContentIndexDao,
     private val syncCatalogStore: SyncCatalogStore,
     private val movieDao: MovieDao,
     private val seriesDao: SeriesDao,
@@ -30,7 +29,8 @@ internal class StalkerCatalogSectionExecutor(
     private val emitSectionProgress: (Long, Section, Int, Int) -> Unit,
     private val progress: (Long, ((String) -> Unit)?, String) -> Unit,
     private val hasPendingIndex: suspend (Long, ContentType) -> Boolean = { _, _ -> false },
-    private val invalidateUnifiedVod: suspend (Long) -> Unit = {}
+    private val invalidateUnifiedVod: suspend (Long) -> Unit = {},
+    private val markRowsStale: suspend (Long, ContentType) -> Unit
 ) {
     suspend fun queueIndexSection(
         providerId: Long,
@@ -46,7 +46,7 @@ internal class StalkerCatalogSectionExecutor(
             ContentType.SERIES -> seriesCategoryHydrationDao.deleteByProvider(providerId)
             else -> Unit
         }
-        xtreamContentIndexDao.markRowsStaleForProviderAndType(providerId, contentType.name)
+        markRowsStale(providerId, contentType)
         updateIndexJob(providerId, contentType, totalCategories, now)
     }
 
@@ -57,11 +57,11 @@ internal class StalkerCatalogSectionExecutor(
         indexCatalog: Boolean = true
     ): SyncOutcome {
         if (indexCatalog && preservePendingIndex && hasPendingIndex(provider.id, ContentType.MOVIE)) {
-            progress(provider.id, onProgress, "Resuming Movies index...")
+            progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_RESUMING_INDEX, syncSection("Movies")))
             return queuedOutcome(ContentType.MOVIE)
         }
         val now = System.currentTimeMillis()
-        progress(provider.id, onProgress, "Queueing Movies index...")
+        progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_QUEUEING_INDEX, syncSection("Movies")))
         val api = createProvider(provider)
         val unified = provider.catalogLayout == com.streamvault.domain.model.CatalogLayout.UNIFIED_VOD
         val categoryType = if (unified) ContentType.VOD else ContentType.MOVIE
@@ -124,10 +124,10 @@ internal class StalkerCatalogSectionExecutor(
         indexCatalog: Boolean = true
     ): SyncOutcome {
         if (indexCatalog && preservePendingIndex && hasPendingIndex(provider.id, ContentType.SERIES)) {
-            progress(provider.id, onProgress, "Resuming Series index...")
+            progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_RESUMING_INDEX, syncSection("Series")))
             return queuedOutcome(ContentType.SERIES)
         }
-        progress(provider.id, onProgress, "Queueing Series index...")
+        progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_QUEUEING_INDEX, syncSection("Series")))
         val api = createProvider(provider)
         val categories = requireResult(api.getSeriesCategories(), "Failed to load series categories")
         emitSectionProgress(

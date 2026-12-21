@@ -4,6 +4,8 @@ import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.CategorySortMode
 import com.streamvault.domain.model.LiveCategoryOrder
 import com.streamvault.domain.repository.ChannelRepository
+import com.streamvault.domain.util.sortedByPrimaryThenTitle
+import com.streamvault.domain.util.sortedByTitle
 
 fun applyProviderCategoryDisplayPreferences(
     categories: List<Category>,
@@ -15,14 +17,12 @@ fun applyProviderCategoryDisplayPreferences(
     return when (sortMode) {
         CategorySortMode.DEFAULT -> visible
         CategorySortMode.MANUAL -> orderCategoriesByIds(visible, manualCategoryIds)
-        CategorySortMode.TITLE_ASC -> visible.sortedBy { it.name.lowercase() }
-        CategorySortMode.TITLE_DESC -> visible.sortedByDescending { it.name.lowercase() }
-        CategorySortMode.COUNT_DESC -> visible.sortedWith(
-            compareByDescending<Category> { it.count }.thenBy { it.name.lowercase() }
-        )
-        CategorySortMode.COUNT_ASC -> visible.sortedWith(
-            compareBy<Category> { it.count }.thenBy { it.name.lowercase() }
-        )
+        CategorySortMode.TITLE_ASC -> visible.sortedByTitle { it.name }
+        CategorySortMode.TITLE_DESC -> visible.sortedByTitle(descending = true) { it.name }
+        CategorySortMode.COUNT_DESC ->
+            visible.sortedByPrimaryThenTitle(compareByDescending<Category> { it.count }) { it.name }
+        CategorySortMode.COUNT_ASC ->
+            visible.sortedByPrimaryThenTitle(compareBy<Category> { it.count }) { it.name }
     }
 }
 

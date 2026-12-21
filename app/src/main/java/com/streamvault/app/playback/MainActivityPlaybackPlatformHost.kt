@@ -7,9 +7,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import com.streamvault.app.MainActivity
+import com.streamvault.app.player.external.ExternalPlayerLaunchResult
+import com.streamvault.app.player.external.ExternalPlayerLauncher
+import com.streamvault.feature.playback.api.ExternalPlayerLaunchOutcome
+import com.streamvault.feature.playback.api.PlaybackPictureInPictureAction
 import com.streamvault.feature.playback.api.PlaybackPictureInPictureState
 import com.streamvault.feature.playback.api.PlaybackPlatformHost
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.emptyFlow
 
 @Composable
 fun rememberPlaybackPlatformHost(): PlaybackPlatformHost? {
@@ -35,6 +41,10 @@ class MainActivityPlaybackPlatformHost internal constructor(
         operations.clearPictureInPictureState()
     }
 
+    override fun setPictureInPictureActionHandler(handler: ((PlaybackPictureInPictureAction) -> Unit)?) {
+        operations.setPictureInPictureActionHandler(handler)
+    }
+
     override fun enterPictureInPicture(): Boolean = operations.enterPictureInPicture()
 
     override fun openCastRouteChooser() {
@@ -44,6 +54,16 @@ class MainActivityPlaybackPlatformHost internal constructor(
     override fun setKeepScreenOn(enabled: Boolean) {
         operations.setKeepScreenOn(enabled)
     }
+
+    override fun setBackgroundPlaybackActive(active: Boolean) {
+        operations.setBackgroundPlaybackActive(active)
+    }
+
+    override val backgroundPlaybackStopRequests: Flow<Unit>
+        get() = operations.backgroundPlaybackStopRequests
+
+    override fun launchExternalPlayer(url: String, chooserTitle: String?): ExternalPlayerLaunchOutcome =
+        operations.launchExternalPlayer(url, chooserTitle)
 }
 
 internal interface MainActivityPlaybackPlatformOperations {
@@ -53,11 +73,20 @@ internal interface MainActivityPlaybackPlatformOperations {
 
     fun clearPictureInPictureState()
 
+    fun setPictureInPictureActionHandler(handler: ((PlaybackPictureInPictureAction) -> Unit)?) {}
+
     fun enterPictureInPicture(): Boolean
 
     fun openCastRouteChooser()
 
     fun setKeepScreenOn(enabled: Boolean)
+
+    fun setBackgroundPlaybackActive(active: Boolean) {}
+
+    val backgroundPlaybackStopRequests: Flow<Unit>
+        get() = emptyFlow()
+
+    fun launchExternalPlayer(url: String, chooserTitle: String?): ExternalPlayerLaunchOutcome
 }
 
 private class MainActivityPlaybackPlatformActivity(
@@ -72,12 +101,17 @@ private class MainActivityPlaybackPlatformActivity(
             isPlaying = state.isPlaying,
             videoWidth = state.videoWidth,
             videoHeight = state.videoHeight,
-            pixelWidthHeightRatio = state.pixelWidthHeightRatio
+            pixelWidthHeightRatio = state.pixelWidthHeightRatio,
+            controls = state.controls
         )
     }
 
     override fun clearPictureInPictureState() {
         activity.clearPlayerPictureInPictureState()
+    }
+
+    override fun setPictureInPictureActionHandler(handler: ((PlaybackPictureInPictureAction) -> Unit)?) {
+        activity.setPlayerPictureInPictureActionHandler(handler)
     }
 
     override fun enterPictureInPicture(): Boolean = activity.enterPlayerPictureInPictureModeFromPlayer()
@@ -93,6 +127,21 @@ private class MainActivityPlaybackPlatformActivity(
             activity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
     }
+
+    override fun setBackgroundPlaybackActive(active: Boolean) {
+        if (active) BackgroundPlaybackService.start(activity) else BackgroundPlaybackService.stop(activity)
+    }
+
+    override val backgroundPlaybackStopRequests: Flow<Unit>
+        get() = BackgroundPlaybackService.stopRequests
+
+    override fun launchExternalPlayer(url: String, chooserTitle: String?): ExternalPlayerLaunchOutcome =
+        when (ExternalPlayerLauncher.launch(activity, url, chooserTitle)) {
+            is ExternalPlayerLaunchResult.Success -> ExternalPlayerLaunchOutcome.LAUNCHED
+            is ExternalPlayerLaunchResult.InvalidUrl -> ExternalPlayerLaunchOutcome.INVALID_URL
+            is ExternalPlayerLaunchResult.NoHandler -> ExternalPlayerLaunchOutcome.NO_HANDLER
+            is ExternalPlayerLaunchResult.Failed -> ExternalPlayerLaunchOutcome.FAILED
+        }
 }
 
 private tailrec fun Context.findMainActivity(): MainActivity? = when (this) {

@@ -47,7 +47,8 @@ class TvInputProgramQueryTest {
             providerRepository = providerRepository,
             channelRepository = mock<ChannelRepository>(),
             epgRepository = mock<EpgRepository>(),
-            parentalGate = mock<com.streamvault.app.tv.TvSurfaceParentalGate>()
+            parentalGate = mock<com.streamvault.app.tv.TvSurfaceParentalGate>(),
+            okHttpClient = okhttp3.OkHttpClient()
         )
     }
 

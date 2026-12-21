@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="settings_sync_notice_m3u_insecure_streams">
+    <item quantity="one">Проігноровано %1$d незахищену URL-адресу потоку плейлиста.</item>
+    <item quantity="few">Проігноровано %1$d незахищені URL-адреси потоків плейлиста.</item>
+    <item quantity="many">Проігноровано %1$d незахищених URL-адрес потоків плейлиста.</item>
+    <item quantity="other">Проігноровано %1$d незахищеної URL-адреси потоків плейлиста.</item>
+  </plurals>
+  <plurals name="settings_sync_notice_m3u_skipped_series_episodes">
+    <item quantity="one">Пропущено серій серіалів: %1$d. Додайте цей обліковий запис як Xtream Codes, щоб бачити серіали.</item>
+    <item quantity="few">Пропущено серій серіалів: %1$d. Додайте цей обліковий запис як Xtream Codes, щоб бачити серіали.</item>
+    <item quantity="many">Пропущено серій серіалів: %1$d. Додайте цей обліковий запис як Xtream Codes, щоб бачити серіали.</item>
+    <item quantity="other">Пропущено серій серіалів: %1$d. Додайте цей обліковий запис як Xtream Codes, щоб бачити серіали.</item>
+  </plurals>
+</resources>

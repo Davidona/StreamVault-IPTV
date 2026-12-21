@@ -20,4 +20,13 @@
     <string name="program_date_time_range">%1$s | %2$s – %3$s</string>
     <string name="player_archive_badge">Arkiv</string>
     <string name="cast_scoped_headers_unsupported">Kokat e kërkesës së shtesës nuk mund të dërgohen te marrësi Cast.</string>
+    <string name="cast_audio_codec_warning">Po transmetohet në pajisjen e lidhur. Televizori mund ta luajë pa zë: shumica e pajisjeve Chromecast nuk e luajnë këtë format audio (%1$s).</string>
+    <string name="cast_started_audio_converted">Po transmetohet në pajisjen e lidhur. Telefoni yt po e konverton zërin që televizori ta luajë.</string>
+    <string name="cast_audio_conversion_failed">Po transmetohet në pajisjen e lidhur, por telefoni yt nuk e konvertoi dot zërin. Televizori mund ta luajë pa zë.</string>
+    <string name="cast_audio_conversion_stopped">Telefoni yt e ndali konvertimin e zërit për televizorin. Transmetoje sërish për ta rikthyer zërin.</string>
+    <string name="cast_bridge_notification_channel">Konvertimi i zërit të transmetimit</string>
+    <string name="cast_bridge_notification_title">Po transmetohet te %1$s</string>
+    <string name="cast_bridge_notification_title_generic">Po transmetohet te televizori</string>
+    <string name="cast_bridge_notification_text">Po konvertohet zëri që televizori ta luajë</string>
+    <string name="cast_bridge_notification_stop">Ndalo transmetimin</string>
 </resources>

@@ -54,9 +54,9 @@ class PlayerPreviewCoordinatorTest {
     private suspend fun adopt(
         coordinator: PlayerPreviewCoordinator,
         channel: Channel,
-        source: PreviewHandoffSource
+        source: PreviewHandoffSource,
+        previewEngine: PlayerEngine = mock()
     ): Boolean {
-        val previewEngine = mock<PlayerEngine>()
         val streamInfo = StreamInfo(url = "https://example.com/live.m3u8", title = channel.name)
         handoffManager.registerPreviewSession(
             channel = channel,
@@ -84,6 +84,28 @@ class PlayerPreviewCoordinatorTest {
         assertThat(adopt(coordinator, channel, PreviewHandoffSource.GUIDE)).isTrue()
         assertThat(coordinator.consumeAdoptedHandoffSource()).isEqualTo(PreviewHandoffSource.GUIDE)
         assertThat(coordinator.consumeAdoptedHandoffSource()).isNull()
+    }
+
+    @Test
+    fun `adopting a preview keeps the quality limits it already has`() = runTest(testDispatcher) {
+        val engine = mock<PlayerEngine>()
+        val coordinator = coordinator()
+        val channel = channel(id = 16L, providerId = 3L)
+
+        assertThat(adopt(coordinator, channel, PreviewHandoffSource.HOME, engine)).isTrue()
+
+        verify(preparationCoordinator).applyPlaybackPreferences(
+            engine = engine,
+            contentType = ContentType.LIVE,
+            audioVideoOffsetMs = 0,
+            keepScopedQualityLimits = true
+        )
+        verify(engine, org.mockito.kotlin.never())
+            .setScopedPlaybackQualityPreferences(
+                org.mockito.kotlin.anyOrNull(),
+                org.mockito.kotlin.anyOrNull(),
+                org.mockito.kotlin.anyOrNull()
+            )
     }
 
     @Test
@@ -138,6 +160,31 @@ class PlayerPreviewCoordinatorTest {
         coordinator.discardPendingFullscreenHandoff(engineCoordinator.mainEngine)
 
         verify(previewEngine).release()
+    }
+
+    @Test
+    fun `cancellation while reading preferences is rethrown and never switches engines`() = runTest(testDispatcher) {
+        whenever(preferencesCoordinator.playerMediaSessionEnabled)
+            .thenReturn(kotlinx.coroutines.flow.flow { throw kotlinx.coroutines.CancellationException("cancelled") })
+        val coordinator = coordinator()
+
+        val result = runCatching { adopt(coordinator, channel(id = 15L, providerId = 3L), PreviewHandoffSource.GUIDE) }
+
+        assertThat(result.exceptionOrNull()).isInstanceOf(kotlinx.coroutines.CancellationException::class.java)
+        assertThat(engineCoordinator.currentEngine).isSameInstanceAs(engineCoordinator.mainEngine)
+        assertThat(coordinator.consumeAdoptedHandoffSource()).isNull()
+    }
+
+    @Test
+    fun `preference failure returns false without switching engines`() = runTest(testDispatcher) {
+        whenever(preferencesCoordinator.playerMediaSessionEnabled)
+            .thenReturn(kotlinx.coroutines.flow.flow { throw IllegalStateException("boom") })
+        val coordinator = coordinator()
+
+        val adopted = adopt(coordinator, channel(id = 16L, providerId = 3L), PreviewHandoffSource.GUIDE)
+
+        assertThat(adopted).isFalse()
+        assertThat(engineCoordinator.currentEngine).isSameInstanceAs(engineCoordinator.mainEngine)
     }
 
     private fun channel(id: Long, providerId: Long): Channel = Channel(

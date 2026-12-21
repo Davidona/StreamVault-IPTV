@@ -86,7 +86,9 @@ fun LiveGuideContent(
     onProgramClick: (Channel, Program) -> Unit,
     onChannelFocused: (Channel, Program?, Boolean) -> Unit,
     onProgramFocused: (Channel, Program, Boolean) -> Unit,
-    onRequestMoreChannels: () -> Unit = {}
+    onRequestMoreChannels: () -> Unit = {},
+    onRequestChannelWindow: (Long) -> Boolean = { false },
+    onVisibleChannelsChanged: (List<Long>) -> Unit = {}
 ) {
     Column(
         modifier = modifier
@@ -184,7 +186,9 @@ fun LiveGuideContent(
                             onProgramClick = onProgramClick,
                             onChannelFocused = onChannelFocused,
                             onProgramFocused = onProgramFocused,
-                            onRequestMoreChannels = onRequestMoreChannels
+                            onRequestMoreChannels = onRequestMoreChannels,
+                            onRequestChannelWindow = onRequestChannelWindow,
+                            onVisibleChannelsChanged = onVisibleChannelsChanged
                         )
                     }
                 }

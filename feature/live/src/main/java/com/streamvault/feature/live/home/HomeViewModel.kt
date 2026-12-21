@@ -2,6 +2,7 @@ package com.streamvault.feature.live.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.streamvault.player.applyLivePlaybackQualityLimits
 import com.streamvault.player.di.AuxiliaryPlayerEngine
 import com.streamvault.feature.live.api.LiveMultiViewStatusPort
 import com.streamvault.feature.live.api.LivePreviewHandoffPort
@@ -23,6 +24,7 @@ import com.streamvault.domain.policy.combinedLiveChannelOrderScope
 import com.streamvault.domain.policy.liveFavoritesOrderScope
 import com.streamvault.domain.policy.liveCustomGroupOrderScope
 import com.streamvault.domain.policy.liveOrderKeys
+import com.streamvault.domain.policy.LiveChannelOrderSnapshot
 import com.streamvault.domain.model.LiveChannelOrder
 import com.streamvault.domain.model.LiveChannelOrderMode
 import com.streamvault.domain.model.LiveChannelOrderScope
@@ -52,6 +54,7 @@ import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.Program
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.model.CombinedM3uProfile
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.model.StreamType
@@ -81,6 +84,8 @@ import com.streamvault.feature.live.presentation.home.HomeUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import com.streamvault.feature.live.R
 import java.util.concurrent.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
@@ -128,7 +133,25 @@ class HomeViewModel @Inject constructor(
         const val ADAPTIVE_PREVIEW_REPRIME_DELAY_MS = 2_500L
         // One limit for both the Recent list and its sidebar count.
         const val RECENT_CHANNEL_LIMIT = 24
+        const val EPG_WINDOW_BEHIND_MS = 60L * 60L * 1000L
+        const val EPG_WINDOW_AHEAD_MS = 2L * 60L * 60L * 1000L
+        // Refetch once the window has aged this much, so it always still covers now + 1h.
+        const val EPG_WINDOW_REFETCH_MS = 60L * 60L * 1000L
+        const val EPG_MIN_ROLLOVER_DELAY_MS = 15_000L
     }
+
+    /** Test seam for the wall clock used by the now-playing selection. */
+    internal var clock: () -> Long = System::currentTimeMillis
+    /**
+     * Test seam: off, the now-playing job selects once and stops instead of waiting for the next
+     * programme boundary (tests on a real clock would otherwise never go idle).
+     */
+    internal var epgRolloverEnabled: Boolean = true
+    /** Dispatcher for sorting and searching large channel lists off the main thread. */
+    internal var computeDispatcher: CoroutineDispatcher = Dispatchers.Default
+    /** Test seam: custom-order sort, run once per (channels, snapshot). */
+    internal var channelSorter: (LiveChannelOrderSnapshot, List<Channel>) -> List<Channel> =
+        { snapshot, channels -> snapshot.apply(channels) }
 
     private val channelOrdering = com.streamvault.domain.usecase.ObserveLiveChannelOrdering(
         providerRepository, liveChannelOrderRepository, preferencesRepository, liveWatchUsageRepository)
@@ -148,7 +171,15 @@ class HomeViewModel @Inject constructor(
     private val _visibleChannelWindow = MutableStateFlow<Set<Long>>(emptySet())
     private val _epgProgramMap = MutableStateFlow<Map<String, Program>>(emptyMap())
     private var epgJob: Job? = null
+    private var epgChannels: List<Channel> = emptyList()
+    private var epgScreenActive = true
+    private data class EpgChannelKey(
+        val id: Long, val providerId: Long, val streamId: Long, val epgChannelId: String?
+    )
     private var loadChannelsJob: Job? = null
+    // True from the request for a category's channels until its first list (or an error) arrives. Only that
+    // result may end the loading state: before it, "not syncing" does not mean the category is empty.
+    private var channelLoadPending = false
     // True while the category search or a quick filter hides the selected category and its
     // channel list was cleared. Showing the category again reloads its channels.
     private var selectedCategoryHiddenByFilter = false
@@ -297,19 +328,21 @@ class HomeViewModel @Inject constructor(
             }
         }
 
+        // The collector above reads the combined profile once, on activation. Follow later renames and member changes.
+        viewModelScope.launch {
+            combine(combinedM3uRepository.getActiveLiveSource(), combinedM3uRepository.getProfiles()) { source, profiles ->
+                (source as? ActiveLiveSource.CombinedM3uSource)
+                    ?.let { active -> profiles.firstOrNull { it.id == active.profileId } }
+            }.distinctUntilChanged().collect { profile -> profile?.let(::onActiveCombinedProfileChanged) }
+        }
+
         viewModelScope.launch {
             combinedM3uRepository.getActiveLiveSourceOptions().collectLatest { options ->
                 _uiState.update { state ->
-                    state.copy(
-                        liveSourceOptions = options.filter { option ->
-                            when (val source = option.source) {
-                                is ActiveLiveSource.ProviderSource -> {
-                                    state.allProviders.firstOrNull { it.id == source.providerId }?.type == ProviderType.M3U
-                                }
-                                is ActiveLiveSource.CombinedM3uSource -> true
-                            }
-                        }
-                    )
+                    // The repository already limits provider options to combinable provider types
+                    // (M3U, Xtream, Stalker) and tags each with its providerType; filtering by
+                    // state.allProviders here dropped every option when it emitted before providers loaded.
+                    state.copy(liveSourceOptions = options)
                 }
             }
         }
@@ -348,15 +381,18 @@ class HomeViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
+            // Keyed on channel identity (what the EPG lookup uses), not on the decorated channel
+            // objects: an EPG result or a favourite toggle must not trigger another fetch.
             combine(
-                _uiState.map { it.filteredChannels.map(Channel::providerId).toSet() }.distinctUntilChanged(),
-                _uiState.map { it.filteredChannels }.distinctUntilChanged(),
+                _uiState.map { state ->
+                    state.filteredChannels.map { EpgChannelKey(it.id, it.providerId, it.streamId, it.epgChannelId) }
+                }.distinctUntilChanged(),
                 _visibleChannelWindow.debounce(120)
-            ) { providerIds, channels, visibleIds ->
-                Triple(providerIds, channels, visibleIds)
-            }.collectLatest { (_, channels, visibleIds) ->
+            ) { _, visibleIds -> visibleIds }.collectLatest { visibleIds ->
+                val channels = _uiState.value.filteredChannels
                 if (channels.isEmpty()) {
                     epgJob?.cancel()
+                    epgChannels = emptyList()
                     _epgProgramMap.value = emptyMap()
                     return@collectLatest
                 }
@@ -462,11 +498,13 @@ class HomeViewModel @Inject constructor(
                     _uiState.update { state ->
                         state.copy(
                             isSyncing = isSyncing,
-                            isLoading = when {
-                                state.hasChannels -> false
-                                isSyncing && state.selectedCategory != null -> true
-                                else -> state.isLoading && isSyncing
-                            }
+                            isLoading = resolveLoadingForSyncState(
+                                isLoading = state.isLoading,
+                                hasChannels = state.hasChannels,
+                                hasSelectedCategory = state.selectedCategory != null,
+                                isSyncing = isSyncing,
+                                channelLoadPending = channelLoadPending
+                            )
                         )
                     }
                 }
@@ -478,14 +516,7 @@ class HomeViewModel @Inject constructor(
             providerRepository.getProviders().collect { providers ->
                 _uiState.update { state ->
                     state.copy(
-                        allProviders = providers,
-                        liveSourceOptions = state.liveSourceOptions.filter { option ->
-                            when (val source = option.source) {
-                                is ActiveLiveSource.ProviderSource ->
-                                    providers.firstOrNull { it.id == source.providerId }?.type == ProviderType.M3U
-                                is ActiveLiveSource.CombinedM3uSource -> true
-                            }
-                        }
+                        allProviders = providers
                     )
                 }
             }
@@ -496,12 +527,30 @@ class HomeViewModel @Inject constructor(
         switchLiveSource(ActiveLiveSource.ProviderSource(providerId))
     }
 
+    private fun onActiveCombinedProfileChanged(profile: CombinedM3uProfile) {
+        val state = _uiState.value
+        if ((state.activeLiveSource as? ActiveLiveSource.CombinedM3uSource)?.profileId != profile.id) return
+        val providersBefore = currentCombinedProviderIds()
+        _uiState.update {
+            it.copy(activeLiveSourceTitle = profile.name, currentCombinedProfileMembers = profile.members)
+        }
+        if (currentCombinedProviderIds() != providersBefore && !state.isChannelReorderMode) {
+            observeCombinedRecentChannels(currentCombinedProviderIds())
+            loadCombinedCategoriesAndChannels(profile.id)
+        }
+    }
+
     fun switchLiveSource(source: ActiveLiveSource) {
         viewModelScope.launch {
-            combinedM3uRepository.setActiveLiveSource(source)
             when (source) {
-                is ActiveLiveSource.ProviderSource -> providerRepository.setActiveProvider(source.providerId)
-                is ActiveLiveSource.CombinedM3uSource -> Unit
+                // Moves the active provider and the Live TV source together, or neither when it has no content yet.
+                is ActiveLiveSource.ProviderSource -> {
+                    val result = providerRepository.setActiveProvider(source.providerId)
+                    if (result is Result.Error) {
+                        _uiState.update { it.copy(userMessage = appContext.getString(R.string.live_source_no_content_yet)) }
+                    }
+                }
+                is ActiveLiveSource.CombinedM3uSource -> combinedM3uRepository.setActiveLiveSource(source)
             }
         }
     }
@@ -535,12 +584,12 @@ class HomeViewModel @Inject constructor(
                         count = _uiState.value.recentChannels.size
                     )
                     val allChannelsCategory = providerCats.firstOrNull { it.id == ChannelRepository.ALL_CHANNELS_ID }
-                        ?.copy(count = providerCats.filter { it.id != ChannelRepository.ALL_CHANNELS_ID && it.id !in hiddenCategoryIds }.sumOf(Category::count))
+                        ?.copy(count = providerCats.filter { it.id != ChannelRepository.ALL_CHANNELS_ID && it.id !in hiddenCategoryIds }.sumOf(Category::countForTotals))
                         ?: Category(
                             id = ChannelRepository.ALL_CHANNELS_ID,
                             name = appContext.getString(R.string.home_all_channels),
                             type = ContentType.LIVE,
-                            count = providerCats.filter { it.id != ChannelRepository.ALL_CHANNELS_ID && it.id !in hiddenCategoryIds }.sumOf(Category::count)
+                            count = providerCats.filter { it.id != ChannelRepository.ALL_CHANNELS_ID && it.id !in hiddenCategoryIds }.sumOf(Category::countForTotals)
                         )
                     val visibleProviderCategories = applyProviderCategoryDisplayPreferences(
                         categories = providerCats.filter { it.id != ChannelRepository.ALL_CHANNELS_ID },
@@ -609,14 +658,11 @@ class HomeViewModel @Inject constructor(
 
                     if (currentSelected == null && categories.isNotEmpty()) {
                         val defaultCat = defaultId?.let { id -> categories.find { it.id == id } }
-                        val favoritesCat = categories.find { it.id == VirtualCategoryIds.FAVORITES }
-
                         if (defaultCat != null) {
                             _uiState.update { it.copy(shouldAutoFocusFirstChannelOnEntry = true) }
                             selectCategory(defaultCat)
                         }
-                        else if (favoritesCat != null) selectCategory(favoritesCat)
-                        else selectCategory(categories.first())
+                        else fallbackLiveCategory(categories)?.let(::selectCategory)
                     } else if (currentSelected != null) {
                         val reselectedCat = categories.find { it.id == currentSelected.id }
 
@@ -626,14 +672,11 @@ class HomeViewModel @Inject constructor(
                             }
                         } else {
                             val defaultCat = defaultId?.let { id -> categories.find { it.id == id } }
-                            val favoritesCat = categories.find { it.id == VirtualCategoryIds.FAVORITES }
-
                             if (defaultCat != null) {
                                 _uiState.update { it.copy(shouldAutoFocusFirstChannelOnEntry = true) }
                                 selectCategory(defaultCat)
                             }
-                            else if (favoritesCat != null) selectCategory(favoritesCat)
-                            else if (categories.isNotEmpty()) selectCategory(categories.first())
+                            else fallbackLiveCategory(categories)?.let(::selectCategory)
                         }
                     }
                 }
@@ -675,7 +718,7 @@ class HomeViewModel @Inject constructor(
                         id = ChannelRepository.ALL_CHANNELS_ID,
                         name = appContext.getString(R.string.home_all_channels),
                         type = ContentType.LIVE,
-                        count = combinedCategories.sumOf { it.category.count }
+                        count = combinedCategories.sumOf { it.category.countForTotals }
                     )
                     val orderedCategories = buildList {
                             val favoritesCategory = customCats.find { it.id == VirtualCategoryIds.FAVORITES }
@@ -715,11 +758,9 @@ class HomeViewModel @Inject constructor(
 
                     val currentSelected = _uiState.value.selectedCategory
                     if (currentSelected == null && categories.isNotEmpty()) {
-                        val favoritesCat = categories.find { it.id == VirtualCategoryIds.FAVORITES }
-                        if (favoritesCat != null) selectCategory(favoritesCat) else selectCategory(categories.first())
+                        fallbackLiveCategory(categories)?.let(::selectCategory)
                     } else if (currentSelected != null && categories.none { it.id == currentSelected.id }) {
-                        val favoritesCat = categories.find { it.id == VirtualCategoryIds.FAVORITES }
-                        if (favoritesCat != null) selectCategory(favoritesCat) else if (categories.isNotEmpty()) selectCategory(categories.first())
+                        fallbackLiveCategory(categories)?.let(::selectCategory)
                     }
                 }
             } catch (e: CancellationException) {
@@ -782,6 +823,9 @@ class HomeViewModel @Inject constructor(
 
         val matchingCategory = _uiState.value.categories.firstOrNull { it.id == categoryId }
         if (matchingCategory != null) {
+            // A category from navigation opens on its row. When the categories loaded first, the default category
+            // has already asked for the first channel; that request must not carry over to this category.
+            consumeInitialChannelFocusRequest()
             if (_uiState.value.selectedCategory?.id != matchingCategory.id) {
                 selectCategory(matchingCategory)
             }
@@ -800,6 +844,7 @@ class HomeViewModel @Inject constructor(
 
     private fun loadChannelsForCategory(category: Category) {
         loadChannelsJob?.cancel()
+        channelLoadPending = true
         selectedCategoryHiddenByFilter = false
         _channelBrowseLimit.value = CHANNEL_PAGE_SIZE
         _channelSearchLimit.value = CHANNEL_SEARCH_PAGE_SIZE
@@ -850,7 +895,10 @@ class HomeViewModel @Inject constructor(
                     }
                     combinedChannels.map { channels -> LoadedChannelList(channels) }
                 } else if (category.isVirtual) {
-                    val providerId = _uiState.value.provider?.id ?: return@launch
+                    val providerId = _uiState.value.provider?.id ?: run {
+                        channelLoadPending = false
+                        return@launch
+                    }
                     val orderedFlow = if (category.id == VirtualCategoryIds.RECENT) {
                         playbackHistoryRepository.getRecentlyWatchedByProvider(providerId, limit = RECENT_CHANNEL_LIMIT)
                             .map { it.toRecentLiveContentIds() }
@@ -870,13 +918,19 @@ class HomeViewModel @Inject constructor(
                         }
                     }.map { channels -> LoadedChannelList(channels) }
                 } else {
-                    val providerId = _uiState.value.provider?.id ?: return@launch
-                    val provider = _uiState.value.provider ?: return@launch
+                    val provider = _uiState.value.provider ?: run {
+                        channelLoadPending = false
+                        return@launch
+                    }
+                    val providerId = provider.id
                     channelOrdering.observeSettings(liveChannelOrderScope(provider, category), providerId)
                         .flatMapLatest { snapshot ->
                         if (snapshot.effectiveMode != LiveChannelOrderMode.PROVIDER) {
-                            combine(channelRepository.getChannelsByCategory(providerId, category.id), queryFlow, _channelBrowseLimit, _channelSearchLimit) { channels, query, browseLimit, searchLimit ->
-                                val sorted = snapshot.apply(channels)
+                            // Sort once per (channels, snapshot); paging and typing reuse the result.
+                            val sortedFlow = channelRepository.getChannelsByCategory(providerId, category.id)
+                                .map { channels -> channelSorter(snapshot, channels) }
+                                .flowOn(computeDispatcher)
+                            combine(sortedFlow, queryFlow, _channelBrowseLimit, _channelSearchLimit) { sorted, query, browseLimit, searchLimit ->
                                 val trimmed = query.trim()
                                 when {
                                     trimmed.isBlank() -> LoadedChannelList(
@@ -896,7 +950,7 @@ class HomeViewModel @Inject constructor(
                                         )
                                     }
                                 }
-                            }
+                            }.flowOn(computeDispatcher)
                         } else {
                             // "Has more" comes from the raw SQL row count, not from the rows left
                             // after the repository hid decorative, hidden, or locked channels.
@@ -950,7 +1004,7 @@ class HomeViewModel @Inject constructor(
                             channel.copy(number = index + 1)
                         }
                         ChannelNumberingMode.PROVIDER -> byProvider
-                        ChannelNumberingMode.HIDDEN -> byProvider.map { it.copy(number = 0) }
+                        ChannelNumberingMode.HIDDEN -> byProvider.map { it.copy(numberVisible = false) }
                     }
                     val isAggregatedSurface = category.id == ChannelRepository.ALL_CHANNELS_ID ||
                         category.id == VirtualCategoryIds.RECENT
@@ -965,9 +1019,10 @@ class HomeViewModel @Inject constructor(
                     val currentQuery = _uiState.value.channelSearchQuery.trim()
                     val isSearch = currentQuery.length >= MIN_CHANNEL_SEARCH_QUERY_LENGTH
                     val currentLimit = if (isSearch) _channelSearchLimit.value else _channelBrowseLimit.value
-                    // Paged sources report "has more" from the unfiltered row count. Other
-                    // sources keep the size-vs-limit rule.
-                    val hasMore = loaded.hasMore ?: (displayedChannels.size >= currentLimit)
+                    // Paged sources report "has more" from the unfiltered row count. Non-paged
+                    // sources (combined, virtual) return every row and never have a next page.
+                    val hasMore = resolveHasMoreChannels(loaded.hasMore)
+                    channelLoadPending = false
                     _localChannels.value = displayedChannels
                     _uiState.update {
                         if (it.isChannelReorderMode) it else it.copy(
@@ -997,6 +1052,7 @@ class HomeViewModel @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                channelLoadPending = false
                 _uiState.update {
                     it.copy(
                         isLoading = false,
@@ -1061,6 +1117,7 @@ class HomeViewModel @Inject constructor(
         if (isHidden) {
             if (!selectedCategoryHiddenByFilter) {
                 loadChannelsJob?.cancel()
+                channelLoadPending = false
                 clearVisibleChannelsForFilteredCategories()
                 selectedCategoryHiddenByFilter = true
             }
@@ -1223,6 +1280,7 @@ class HomeViewModel @Inject constructor(
                         videoMode = preferencesRepository.playerVideoDecoderMode.first()
                     )
                     engine.setSurfaceMode(preferencesRepository.playerSurfaceMode.first())
+                    engine.applyLivePlaybackQualityLimits(preferencesRepository, channel)
                     engine.setPlaybackBufferMode(preferencesRepository.playerPlaybackBufferMode.first())
                     engine.setFastRetryOnTransientFailures(
                         preferencesRepository.playerFastRetryOnTransientFailures.first()
@@ -1371,57 +1429,93 @@ class HomeViewModel @Inject constructor(
     private fun isActivePreviewSession(version: Long, channelId: Long): Boolean =
         version == previewSessionVersion && _previewUiState.value.previewChannelId == channelId
 
+    private fun currentProgramAt(programs: List<Program>, now: Long): Program? =
+        programs.firstOrNull { it.startTime <= now && it.endTime > now }
+
+    /**
+     * Pauses or resumes the now-playing rollover loop with the screen's lifecycle, so a hidden Live TV
+     * screen neither wakes at programme boundaries nor refetches the EPG window hourly.
+     */
+    fun setEpgScreenActive(active: Boolean) {
+        if (epgScreenActive == active) return
+        epgScreenActive = active
+        if (!active) {
+            epgJob?.cancel()
+            epgJob = null
+        } else if (epgChannels.isNotEmpty() && epgJob?.isActive != true) {
+            fetchEpgForChannels(epgChannels)
+        }
+    }
+
     private fun fetchEpgForChannels(channels: List<Channel>) {
         epgJob?.cancel()
-        val lookupKeys = channels.mapNotNull(Channel::guideLookupKey).distinct()
+        epgJob = null
+        epgChannels = channels
+        if (!epgScreenActive) return
+        val lookupKeys = channels.mapNotNull(Channel::guideLookupKey).distinct().toSet()
 
         epgJob = viewModelScope.launch {
-            val now = System.currentTimeMillis()
-            val mergedProgramMap = buildMap {
-                channels.groupBy { it.providerId }.forEach { (providerId, providerChannels) ->
-                    val freshProgramMap = epgRepository.getResolvedProgramsForChannels(
-                        providerId = providerId,
-                        channelIds = providerChannels.map { it.id },
-                        startTime = now - (60L * 60L * 1000L),
-                        endTime = now + (2L * 60L * 60L * 1000L)
-                    ).mapValues { (_, programs) ->
-                        programs.firstOrNull { it.startTime <= now && it.endTime > now }
-                            ?: programs.firstOrNull()
-                    }.mapNotNull { (lookupKey, program) ->
-                        program?.let { lookupKey to it }
-                    }.toMap()
-                    putAll(freshProgramMap)
-                    putAll(
-                        fetchXtreamNowPlayingFallback(
-                            providerId = providerId,
-                            channels = providerChannels,
-                            existingPrograms = freshProgramMap
-                        )
-                    )
-                }
-            }
-
-            val channelEpgIds = lookupKeys.toSet()
-            _epgProgramMap.update { existing ->
-                buildMap {
-                    putAll(existing)
-                    channelEpgIds.forEach { epgId ->
-                        if (mergedProgramMap.containsKey(epgId)) {
-                            put(epgId, mergedProgramMap.getValue(epgId))
-                        } else {
-                            remove(epgId)
+            while (true) {
+                val fetchedAt = clock()
+                val window = loadEpgWindow(channels, fetchedAt)
+                // Re-select "now" from the fetched window as programmes end, without a new fetch.
+                while (true) {
+                    val now = clock()
+                    val current = window.mapValues { (_, programs) -> currentProgramAt(programs, now) }
+                        .mapNotNull { (key, program) -> program?.let { key to it } }.toMap()
+                    _epgProgramMap.update { existing ->
+                        buildMap {
+                            putAll(existing)
+                            lookupKeys.forEach { key ->
+                                val program = current[key]
+                                if (program != null) put(key, program) else remove(key)
+                            }
                         }
                     }
+                    if (!epgRolloverEnabled) return@launch
+                    val refetchAt = fetchedAt + EPG_WINDOW_REFETCH_MS
+                    if (now >= refetchAt) break
+                    // Next programme boundary (a current one ending or a later one starting).
+                    val nextBoundary = window.values.asSequence().flatten()
+                        .flatMap { sequenceOf(it.startTime, it.endTime) }
+                        .filter { it > now }.minOrNull() ?: refetchAt
+                    val wait = (minOf(nextBoundary, refetchAt) - now).coerceAtLeast(EPG_MIN_ROLLOVER_DELAY_MS)
+                    delay(wait)
                 }
             }
         }
     }
 
+    private suspend fun loadEpgWindow(channels: List<Channel>, now: Long): Map<String, List<Program>> =
+        buildMap {
+            channels.groupBy { it.providerId }.forEach { (providerId, providerChannels) ->
+                val fresh = epgRepository.getResolvedProgramsForChannels(
+                    providerId = providerId,
+                    channelIds = providerChannels.map { it.id },
+                    startTime = now - EPG_WINDOW_BEHIND_MS,
+                    endTime = now + EPG_WINDOW_AHEAD_MS
+                )
+                putAll(fresh)
+                val freshCurrent = fresh.mapNotNull { (key, programs) ->
+                    currentProgramAt(programs, now)?.let { key to it }
+                }.toMap()
+                putAll(
+                    fetchXtreamNowPlayingFallback(
+                        providerId = providerId,
+                        channels = providerChannels,
+                        existingPrograms = freshCurrent,
+                        now = now
+                    )
+                )
+            }
+        }
+
     private suspend fun fetchXtreamNowPlayingFallback(
         providerId: Long,
         channels: List<Channel>,
-        existingPrograms: Map<String, Program>
-    ): Map<String, Program> {
+        existingPrograms: Map<String, Program>,
+        now: Long
+    ): Map<String, List<Program>> {
         val providerType = providerRepository.getProvider(providerId)?.type
         if (
             providerType != com.streamvault.domain.model.ProviderType.XTREAM_CODES &&
@@ -1443,13 +1537,12 @@ class HomeViewModel @Inject constructor(
             sessionEmptyKeys = sessionEmptyGuideKeys,
             persistedEmptyAt = persistedEmptyGuideKeys[providerId].orEmpty(),
             existingProgramsByChannel = existingPrograms.mapValues { (_, program) -> listOf(program) },
-            now = System.currentTimeMillis()
+            now = now
         ).take(10)
         if (fallbackChannels.isEmpty()) {
             return emptyMap()
         }
 
-        val now = System.currentTimeMillis()
         val programsByRequest = providerRepository.getProgramsForLiveStreams(
             providerId = providerId,
             requests = fallbackChannels.map { channel ->
@@ -1477,9 +1570,7 @@ class HomeViewModel @Inject constructor(
                     clearEmptyGuideKeys(providerId, setOf(cacheKey.lookupKey))
                 }
             }
-            val currentProgram = programs.firstOrNull { it.startTime <= now && it.endTime > now }
-                ?: programs.firstOrNull()
-            currentProgram?.let { cacheKey.lookupKey to it }
+            programs.takeIf { it.isNotEmpty() }?.let { cacheKey.lookupKey to it }
         }.toMap()
     }
 
@@ -2581,6 +2672,31 @@ private data class LoadedChannelList(
     val pageLimit: Int = 0
 )
 
+/**
+ * Non-paged sources ([pagedHasMore] null) ignore the browse/search limits and already hold every
+ * row, so they report no further page; comparing their size to a limit no flow reads would stay
+ * true forever once they hold that many rows.
+ */
+internal fun resolveHasMoreChannels(pagedHasMore: Boolean?): Boolean = pagedHasMore ?: false
+
+/**
+ * The channel loading state after a sync state change. While the selected category still waits for its first channel
+ * list, the sync state leaves the flag alone: clearing it there showed "no channels" for a moment and made Live TV
+ * drop the request to open on the default category's first channel.
+ */
+internal fun resolveLoadingForSyncState(
+    isLoading: Boolean,
+    hasChannels: Boolean,
+    hasSelectedCategory: Boolean,
+    isSyncing: Boolean,
+    channelLoadPending: Boolean
+): Boolean = when {
+    hasChannels -> false
+    isSyncing && hasSelectedCategory -> true
+    channelLoadPending -> isLoading
+    else -> isLoading && isSyncing
+}
+
 private data class CategorySelectionContext(
     val categories: List<Category>,
     val defaultCategoryId: Long?,
@@ -2588,3 +2704,14 @@ private data class CategorySelectionContext(
     val pinnedCategoryIds: Set<Long>,
     val hiddenLiveCategories: List<Category>
 )
+
+/**
+ * The category Live TV opens on when no default is saved: Favorites while it has channels, otherwise All channels,
+ * otherwise the first category that has channels, so a first visit never lands on an empty list.
+ */
+internal fun fallbackLiveCategory(categories: List<Category>): Category? {
+    categories.find { it.id == VirtualCategoryIds.FAVORITES && it.count > 0 }?.let { return it }
+    categories.find { it.id == ChannelRepository.ALL_CHANNELS_ID }?.let { return it }
+    return categories.firstOrNull { it.id != VirtualCategoryIds.FAVORITES && it.id != VirtualCategoryIds.RECENT && it.count > 0 }
+        ?: categories.firstOrNull()
+}

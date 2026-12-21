@@ -160,4 +160,6 @@
     <string name="stremio_service_save">ذخیره</string>
     <string name="stremio_parental_pin_not_set">پین کنترل والدین تنظیم نشده است. برای باز کردن محتوای محافظت‌شده، از تنظیمات &gt; حریم خصوصی یک پین بسازید.</string>
     <string name="stremio_parental_pin_locked_out">تعداد پین‌های نادرست بیش از حد است. %1$d دقیقه دیگر دوباره امتحان کنید.</string>
+    <string name="stremio_more_actions">اقدامات بیشتر</string>
+    <string name="stremio_open_link">باز کردن در مرورگر</string>
 </resources>

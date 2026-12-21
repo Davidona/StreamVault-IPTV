@@ -267,14 +267,36 @@ class PlayerRetryPolicyTest {
         val error = errorInfo.exception
 
         assertThat(PlayerErrorClassifier.classify(error)).isEqualTo(PlaybackErrorCategory.HTTP_NOT_FOUND)
-        assertThat(policy.shouldRetry(error, liveContext, playbackStarted = true, attempt = 1)).isFalse()
-        assertThat(policy.shouldRetryWholeSource(error, playbackStarted = true, attempt = 1)).isFalse()
+        assertThat(policy.shouldRetry(error, liveContext, playbackStarted = false, attempt = 1)).isFalse()
+        assertThat(policy.shouldRetryWholeSource(error, playbackStarted = false, attempt = 1)).isFalse()
+        assertThat(progressivePolicy.shouldRetry(error, progressiveContext, playbackStarted = true, attempt = 1)).isFalse()
 
         val fallback = policy.getFallbackSelectionFor(
             fallbackOptions(locations = 2, tracks = 1),
             errorInfo
         )
         assertThat(fallback?.type).isEqualTo(LoadErrorHandlingPolicy.FALLBACK_TYPE_LOCATION)
+    }
+
+    @Test
+    fun `404 after live playback started is retried a bounded number of times with back-off`() {
+        val error = loadError(responseCode = 404, dataType = C.DATA_TYPE_MANIFEST).exception
+
+        assertThat(policy.maxAttempts(error, playbackStarted = true)).isEqualTo(3)
+        for (attempt in 1..3) {
+            assertThat(policy.shouldRetry(error, liveContext, playbackStarted = true, attempt = attempt)).isTrue()
+        }
+        assertThat(policy.shouldRetry(error, liveContext, playbackStarted = true, attempt = 4)).isFalse()
+        assertThat(policy.retryDelayMs(error, 1)).isEqualTo(1_000L)
+        assertThat(policy.retryDelayMs(error, 2)).isEqualTo(2_500L)
+    }
+
+    @Test
+    fun `404 before live start and on vod stays terminal`() {
+        val error = loadError(responseCode = 404, dataType = C.DATA_TYPE_MANIFEST).exception
+
+        assertThat(policy.maxAttempts(error, playbackStarted = false)).isEqualTo(0)
+        assertThat(progressivePolicy.maxAttempts(error, playbackStarted = true)).isEqualTo(0)
     }
 
     @Test
@@ -657,5 +679,22 @@ class PlayerRetryPolicyTest {
             failure,
             errorCount
         )
+    }
+
+    @Test
+    fun `ready then fail cycles exhaust the whole-source retry budget`() {
+        val policy = PlayerRetryPolicy(
+            streamContext = liveContext,
+            playbackStarted = { true }
+        )
+        val error = androidx.media3.common.PlaybackException(
+            "net", java.net.SocketTimeoutException(), androidx.media3.common.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT
+        )
+        var attempt = 0
+        // Each cycle reaches READY for only 2s, which must not reset the counter.
+        attempt = resolveRetryAttemptAfterStablePlayback(resolveNextAppSourceRetryAttempt(attempt), 2_000L)
+        org.junit.Assert.assertTrue(policy.shouldRetryWholeSource(error, true, attempt))
+        attempt = resolveRetryAttemptAfterStablePlayback(resolveNextAppSourceRetryAttempt(attempt), 2_000L)
+        org.junit.Assert.assertFalse(policy.shouldRetryWholeSource(error, true, attempt))
     }
 }

@@ -2,6 +2,7 @@ package com.streamvault.domain.usecase
 
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.PlaybackHistory
+import com.streamvault.domain.model.PlaybackWatchedStatus
 import com.streamvault.domain.repository.PlaybackHistoryRepository
 import com.streamvault.domain.util.isPlaybackComplete
 import com.streamvault.domain.util.shouldRethrowDomainFlowFailure
@@ -9,6 +10,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -54,13 +56,8 @@ class GetContinueWatching @Inject constructor(
             return flowOf(ContinueWatchingResult.Items(emptyList()))
         }
 
-        return continueWatchingWindow(
-            providerIds = normalizedProviderIds,
-            limit = limit,
-            scope = scope,
-            requireResumePosition = requireResumePosition,
-            fetchLimit = limit.coerceAtLeast(1)
-        )
+        return candidateItems(normalizedProviderIds, limit, scope, requireResumePosition, candidateWindow(limit))
+            .distinctUntilChanged()
             .map<List<PlaybackHistory>, ContinueWatchingResult> { items -> ContinueWatchingResult.Items(items) }
             .catch { error ->
                 if (error.shouldRethrowDomainFlowFailure()) {
@@ -72,49 +69,52 @@ class GetContinueWatching @Inject constructor(
     }
 
     /**
-     * History mixes live zapping and finished titles with resumable ones, and the repository
-     * applies its LIMIT before this filter. Widen the window until [limit] eligible rows are
-     * found, the history is exhausted, or [MAX_HISTORY_WINDOW] rows have been scanned.
+     * Scope filtering, completion and per-series de-duplication run after the SQL window, so a full
+     * window that yields fewer than [limit] items is widened (bounded by [MAX_CANDIDATE_WINDOW]).
      */
     @OptIn(ExperimentalCoroutinesApi::class)
-    private fun continueWatchingWindow(
+    private fun candidateItems(
         providerIds: Set<Long>,
         limit: Int,
         scope: ContinueWatchingScope,
         requireResumePosition: Boolean,
-        fetchLimit: Int
-    ): Flow<List<PlaybackHistory>> = recentHistory(providerIds, fetchLimit).flatMapLatest { rows ->
-        val items = rows.toContinueWatching(limit, scope, requireResumePosition)
-        if (items.size >= limit || rows.size < fetchLimit || fetchLimit >= MAX_HISTORY_WINDOW) {
-            flowOf(items)
-        } else {
-            continueWatchingWindow(
-                providerIds = providerIds,
-                limit = limit,
-                scope = scope,
-                requireResumePosition = requireResumePosition,
-                fetchLimit = (fetchLimit.toLong() * HISTORY_WINDOW_GROWTH)
-                    .coerceAtMost(MAX_HISTORY_WINDOW.toLong()).toInt()
-            )
-        }
-    }
-
-    private fun recentHistory(providerIds: Set<Long>, fetchLimit: Int): Flow<List<PlaybackHistory>> =
-        if (providerIds.size == 1) {
-            playbackHistoryRepository.getRecentlyWatchedByProvider(providerIds.first(), fetchLimit)
-        } else {
-            playbackHistoryRepository.getRecentlyWatchedByProviders(providerIds, fetchLimit)
+        window: Int
+    ): Flow<List<PlaybackHistory>> = playbackHistoryRepository
+        .getContinueWatchingCandidates(providerIds, window)
+        .flatMapLatest { rows ->
+            val items = rows.toContinueWatching(limit, scope, requireResumePosition)
+            if (items.size < limit && rows.size >= window && window < MAX_CANDIDATE_WINDOW) {
+                candidateItems(
+                    providerIds, limit, scope, requireResumePosition,
+                    (window.toLong() * WIDEN_FACTOR).coerceAtMost(MAX_CANDIDATE_WINDOW.toLong()).toInt()
+                )
+            } else {
+                flowOf(items)
+            }
         }
 
+    /**
+     * The repository already drops LIVE rows and clearly finished movies in SQL, so one bounded live
+     * query is enough; the window only needs headroom for scope filtering and series de-duplication.
+     */
+    private fun candidateWindow(limit: Int): Int =
+        (limit.coerceAtLeast(1).toLong() * CANDIDATE_WINDOW_FACTOR)
+            .coerceIn(MIN_CANDIDATE_WINDOW.toLong(), MAX_CANDIDATE_WINDOW.toLong()).toInt()
+
+    /**
+     * Rows arrive newest first. A series is represented by its most recently watched episode, picked
+     * before finished rows are dropped: when that episode is finished the series leaves the shelf
+     * instead of falling back to an older episode left unfinished (#411).
+     */
     private fun List<PlaybackHistory>.toContinueWatching(
         limit: Int,
         scope: ContinueWatchingScope,
         requireResumePosition: Boolean
     ): List<PlaybackHistory> = asSequence()
         .filter { entry -> scope.matches(entry.contentType) }
-        .filterNot { entry -> entry.isCompleted() }
-        .filter { entry -> !requireResumePosition || entry.isResumeEligible() }
         .distinctBy(::continueWatchingKey)
+        .filterNot { entry -> entry.isPlaybackFinished() }
+        .filter { entry -> !requireResumePosition || entry.isResumeEligible() }
         .take(limit)
         .toList()
 
@@ -140,16 +140,24 @@ class GetContinueWatching @Inject constructor(
         ContentType.VOD -> false
     }
 
-    private fun PlaybackHistory.isCompleted(): Boolean = when (contentType) {
-        ContentType.MOVIE,
-        ContentType.SERIES_EPISODE -> isPlaybackComplete(resumePositionMs, totalDurationMs)
-        ContentType.SERIES,
-        ContentType.LIVE,
-        ContentType.VOD -> false
-    }
-
     private companion object {
-        const val HISTORY_WINDOW_GROWTH = 4
-        const val MAX_HISTORY_WINDOW = 2_000
+        const val CANDIDATE_WINDOW_FACTOR = 8
+        const val WIDEN_FACTOR = 4
+        const val MIN_CANDIDATE_WINDOW = 200
+        const val MAX_CANDIDATE_WINDOW = 2_000
     }
+}
+
+/**
+ * True when a movie or episode row is marked watched or is past the completion threshold, so the shelf drops it.
+ * Series and live rows never count as finished. Shared with [RemoveContinueWatchingItem] so both agree on what is
+ * still on the shelf.
+ */
+internal fun PlaybackHistory.isPlaybackFinished(): Boolean = when (contentType) {
+    ContentType.MOVIE,
+    ContentType.SERIES_EPISODE -> watchedStatus != PlaybackWatchedStatus.IN_PROGRESS ||
+        isPlaybackComplete(resumePositionMs, totalDurationMs)
+    ContentType.SERIES,
+    ContentType.LIVE,
+    ContentType.VOD -> false
 }

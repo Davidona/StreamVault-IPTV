@@ -4,10 +4,13 @@ import androidx.lifecycle.viewModelScope
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ChannelNumberingMode
 import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.DecoderMode
 import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.feature.playback.R
 import com.streamvault.feature.playback.cast.CastConnectionState
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -156,27 +159,193 @@ internal fun releaseOutgoingLiveZapPlayback(
     clearPreload()
 }
 
+/**
+ * A decoder error switches the engine to software decoding for the stream that failed. That
+ * override must not leak into the next channel, so reapply the preferred modes when a new
+ * session starts after a software fallback. Returns true when modes were restored.
+ */
+internal fun restorePreferredDecoderModesAfterSoftwareFallback(
+    softwareFallbackActive: Boolean,
+    preferredAudioMode: DecoderMode,
+    preferredVideoMode: DecoderMode,
+    setEngineModes: (DecoderMode, DecoderMode) -> Unit,
+    updateDiagnostics: (DecoderMode, DecoderMode) -> Unit
+): Boolean {
+    if (!softwareFallbackActive) return false
+    setEngineModes(preferredAudioMode, preferredVideoMode)
+    updateDiagnostics(preferredAudioMode, preferredVideoMode)
+    return true
+}
+
 fun PlayerViewModel.playNext() = stepLiveChannel(1)
 
 fun PlayerViewModel.playPrevious() = stepLiveChannel(-1)
 
+/**
+ * Next and previous in list order. On a phone the remote layout's reverse setting only turns the swipe around
+ * (see [reverseChannelSwipe]), so a button labelled "Next channel" still goes to the next channel.
+ */
+internal fun PlayerViewModel.playNextInListOrder() = stepLiveChannel(1)
+
+internal fun PlayerViewModel.playPreviousInListOrder() = stepLiveChannel(-1)
+
+/**
+ * The phone swipe follows the remote layout's "swap" setting, which the old "Reverse channel switching
+ * direction" preference migrates into.
+ */
+internal val PlayerViewModel.reverseChannelSwipe: Boolean
+    get() = playerPreferencesUiState.value.liveRemoteLayout.swapZap
+
+/** [direction] is final: the input policy has already applied the remote layout and any swap. */
 private fun PlayerViewModel.stepLiveChannel(direction: Int) {
+    if (isSingleStreamFlow.value) return
     clearNumericChannelInput()
     if (channelList.isEmpty()) return
-    val step = if (invertLiveZapDirection) -direction else direction
-    val index = nextZappableChannelIndex(step)
-    if (index != -1) changeChannel(index)
+    // While a recording-conflict check is pending the playing channel has not changed yet, so step
+    // from the pending target; otherwise every press would recompute the same next channel.
+    val pendingId = zapPendingTargetChannelId
+    val pendingIndex = if (pendingId != null) channelList.indexOfFirst { it.id == pendingId } else -1
+    val index = if (pendingIndex != -1) {
+        nextZappableChannelIndexFrom(pendingIndex, direction)
+    } else {
+        nextZappableChannelIndex(direction)
+    }
+    if (index == -1) return
+    if (isNoOpLiveStep(index, currentChannelIndex)) {
+        // Stepping back onto the playing channel abandons a pending zap away from it.
+        if (pendingIndex != -1) clearPendingZapConnectionCheck(cancelJob = true)
+        return
+    }
+    changeChannel(index)
+}
+
+/**
+ * A single-channel list (or one where every other channel is locked) resolves CH+/CH- to the
+ * playing channel; re-tuning it would restart the stream and drop the timeshift buffer.
+ */
+internal fun isNoOpLiveStep(targetIndex: Int, currentIndex: Int): Boolean = targetIndex == currentIndex
+
+internal fun PlayerViewModel.clearPendingZapConnectionCheck(cancelJob: Boolean) {
+    if (cancelJob) zapConnectionCheckJob?.cancel()
+    zapConnectionCheckJob = null
+    zapPendingTargetChannelId = null
+}
+
+/**
+ * CH+/CH- from a remote key. A first press zaps immediately. Auto-repeat events (the key is held)
+ * only move a pending target and refresh the banner; the zap is committed once the key has been
+ * quiet for [ZAP_REPEAT_DEBOUNCE_MS], so a hold results in one zap to the final channel.
+ */
+fun PlayerViewModel.stepLiveChannelFromKey(direction: Int, isRepeat: Boolean) {
+    if (isSingleStreamFlow.value) return
+    if (!isRepeat && !zapRepeatDebouncer.hasPending) {
+        stepLiveChannel(direction)
+        return
+    }
+    clearNumericChannelInput()
+    if (channelList.isEmpty()) return
+    zapRepeatDebouncer.onStep(
+        scope = viewModelScope,
+        baseIndex = currentChannelIndex,
+        nextIndex = { from -> nextZappableChannelIndexFrom(from, direction) },
+        outgoing = currentChannelFlow.value,
+        onPreview = { index ->
+            val channel = channelList.getOrNull(index) ?: return@onStep
+            currentChannelFlow.value = channel
+            displayChannelNumberFlow.value = resolveChannelNumber(channel, index)
+            clearEpgState()
+            openChannelInfoOverlay(ChannelInfoOverlayMode.PASSIVE)
+        },
+        onCommit = { index ->
+            // Playback never left the outgoing channel during the hold: show it again before the
+            // zap, so a deferred zap (connection check) or a vanished target leaves a true banner.
+            restoreBannerToPlayingChannel(zapRepeatDebouncer.outgoingChannel)
+            // Holding the key on a single-channel list resolves back to the playing channel;
+            // re-tuning it would restart the stream and drop the timeshift buffer.
+            if (index in channelList.indices && !isNoOpLiveStep(index, currentChannelIndex)) changeChannel(index)
+        }
+    )
+}
+
+/** Drops a pending CH+/CH- hold (the screen is leaving) and puts the playing channel back on the banner. */
+internal fun PlayerViewModel.cancelPendingKeyRepeatZap() {
+    if (!zapRepeatDebouncer.hasPending) return
+    val outgoing = zapRepeatDebouncer.outgoingChannel
+    zapRepeatDebouncer.cancel()
+    restoreBannerToPlayingChannel(outgoing)
+}
+
+private fun PlayerViewModel.restoreBannerToPlayingChannel(playing: Channel?) {
+    playing ?: return
+    currentChannelFlow.value = playing
+    val index = channelList.indexOfFirst { it.id == playing.id }
+    if (index != -1) displayChannelNumberFlow.value = resolveChannelNumber(playing, index)
 }
 
 /** CH+/CH- skip parentally locked channels; picking one explicitly asks for the PIN instead. */
 internal fun PlayerViewModel.nextZappableChannelIndex(direction: Int): Int {
-    if (wrappedChannelIndex(direction) == -1) return -1
+    if (wrappedChannelIndex(direction) != -1) {
+        return nextZappableChannelIndexFrom(currentChannelIndex, direction)
+    }
+    // The playing channel left the zapping list: keep stepping from where it used to be.
+    val anchored = computeAnchoredCurrentIndex(channelAnchorIndex, channelList.size, direction)
+    if (anchored == -1) return -1
+    return nextZappableChannelIndexFrom(anchored, direction)
+}
+
+internal fun PlayerViewModel.nextZappableChannelIndexFrom(fromIndex: Int, direction: Int): Int {
+    if (fromIndex !in channelList.indices) return -1
     val channels = channelList
     return nextUnlockedChannelIndex(
-        currentIndex = currentChannelIndex,
+        currentIndex = fromIndex,
         channelCount = channels.size,
         direction = direction
     ) { index -> isChannelParentalLocked(channels[index]) }
+}
+
+const val ZAP_REPEAT_DEBOUNCE_MS = 350L
+
+/** Collapses CH+/CH- key auto-repeat into one zap; the delay is injectable for tests. */
+internal class ZapRepeatDebouncer(private val debounceMs: Long = ZAP_REPEAT_DEBOUNCE_MS) {
+    private var job: Job? = null
+    private var pendingIndex = -1
+
+    /** The channel playing before the held key started; becomes "previous" when the zap commits. */
+    var outgoingChannel: Channel? = null
+        private set
+
+    val hasPending: Boolean get() = pendingIndex != -1
+
+    fun onStep(
+        scope: CoroutineScope,
+        baseIndex: Int,
+        nextIndex: (Int) -> Int,
+        outgoing: Channel?,
+        onPreview: (Int) -> Unit,
+        onCommit: (Int) -> Unit
+    ) {
+        val next = nextIndex(if (pendingIndex != -1) pendingIndex else baseIndex)
+        if (next == -1) return
+        if (pendingIndex == -1) outgoingChannel = outgoing
+        pendingIndex = next
+        onPreview(next)
+        job?.cancel()
+        job = scope.launch {
+            delay(debounceMs)
+            val target = pendingIndex
+            pendingIndex = -1
+            job = null
+            if (target != -1) onCommit(target)
+            outgoingChannel = null
+        }
+    }
+
+    fun cancel() {
+        job?.cancel()
+        job = null
+        pendingIndex = -1
+        outgoingChannel = null
+    }
 }
 
 /**
@@ -184,6 +353,7 @@ internal fun PlayerViewModel.nextZappableChannelIndex(direction: Int): Int {
  * zapping list, or the Recent row (which spans every category).
  */
 fun PlayerViewModel.zapToChannel(channelId: Long) {
+    if (isSingleStreamFlow.value) return
     clearNumericChannelInput()
     if (currentContentType != ContentType.LIVE) return
     if (isPlayingLiveChannel(channelId)) {
@@ -275,6 +445,19 @@ internal fun isSameChannel(candidate: Channel, target: Channel): Boolean =
     candidate.id == target.id &&
         (candidate.providerId <= 0L || target.providerId <= 0L || candidate.providerId == target.providerId)
 
+/**
+ * Last channel from a held remote key. Unlike Media Previous, a hold the viewer chose on purpose
+ * says so when there is nothing to go back to, instead of silently doing nothing.
+ */
+fun PlayerViewModel.zapToLastChannelOrNotify() {
+    if (isSingleStreamFlow.value) return
+    if (!hasLastChannel()) {
+        showPlayerNotice(message = appContext.getString(R.string.player_no_last_channel))
+        return
+    }
+    zapToLastChannel()
+}
+
 fun PlayerViewModel.zapToLastChannel() {
     clearNumericChannelInput()
     if (!hasLastChannel()) return
@@ -299,6 +482,7 @@ fun PlayerViewModel.zapToLastChannel() {
 }
 
 fun PlayerViewModel.hasLastChannel(): Boolean {
+    if (isSingleStreamFlow.value) return false
     if (currentContentType != ContentType.LIVE) return false
     val previous = previousChannel ?: return false
     if (previous.streamUrl.isBlank()) return false
@@ -308,6 +492,7 @@ fun PlayerViewModel.hasLastChannel(): Boolean {
 fun PlayerViewModel.hasPendingNumericChannelInput(): Boolean = numericInputBuffer.isNotBlank()
 
 fun PlayerViewModel.inputNumericChannelDigit(digit: Int) {
+    if (isSingleStreamFlow.value) return
     if (currentContentType != ContentType.LIVE || channelList.isEmpty()) return
     if (digit !in 0..9) return
     // Without visible numbers only a lone "0" (last channel) means anything.
@@ -394,13 +579,18 @@ internal fun PlayerViewModel.changeChannel(index: Int, isAutoFallback: Boolean =
     }
     clearNumericChannelInput()
     endOverlayCategoryBrowse()
-    val outgoingChannel = currentChannelFlow.value ?: channelList.getOrNull(currentChannelIndex)
+    val outgoingChannel = zapRepeatDebouncer.outgoingChannel
+        ?: currentChannelFlow.value ?: channelList.getOrNull(currentChannelIndex)
+    // Any other zap supersedes a pending key-repeat zap.
+    zapRepeatDebouncer.cancel()
     if (outgoingChannel != null && outgoingChannel.id != channelList[index].id) {
         previousChannel = outgoingChannel
     }
     finishWebhookPlayback()
     // A failed resolution of the previous item must not cover (and hide errors of) this channel.
     clearPlaybackResolutionFailure()
+    restorePreferredDecoderModesAfterSoftwareFallback()
+    livePlaybackReadySinceLastZap = false
     val requestVersion = beginPlaybackSession()
     releaseOutgoingLiveZapPlayback(
         stopPlayback = playerEngine::stop,
@@ -420,6 +610,8 @@ internal fun PlayerViewModel.changeChannel(index: Int, isAutoFallback: Boolean =
     pendingCatchUpUrls = emptyList()
     playerPlaybackContextCoordinator.clearSelectedCatchUpProgram()
     updateStreamClass("Primary")
+    // "Limit this playback" was about the channel that just ended.
+    if (outgoingChannel?.id != channel.id) temporaryPlaybackQualityPreferenceFlow.value = null
     currentChannelFlow.value = channel
     refreshCurrentPlaybackQualityPreferenceScope()
     refreshCurrentChannelRecording()
@@ -449,7 +641,7 @@ internal fun PlayerViewModel.changeChannel(index: Int, isAutoFallback: Boolean =
             return@launch
         }
         if (!preparePlayer(streamInfo, requestVersion)) return@launch
-        playerEngine.play()
+        playIfForeground()
 
         playerEngine.playbackState
             .filter {
@@ -470,7 +662,7 @@ internal fun PlayerViewModel.changeChannel(index: Int, isAutoFallback: Boolean =
 
     showZapOverlayFlow.value = false
     showControlsFlow.value = false
-    openChannelInfoOverlay()
+    openChannelInfoOverlay(ChannelInfoOverlayMode.PASSIVE)
 
     playerRecoveryCoordinator.clearStreamAttempts()
     playerRecoveryCoordinator.markStreamAttempt(channel.streamUrl)
@@ -498,6 +690,7 @@ internal fun PlayerViewModel.recordLivePlayback(channel: com.streamvault.domain.
 }
 
 internal fun PlayerViewModel.recordActiveLivePlayback(channel: Channel? = currentChannelFlow.value?.sanitizedForPlayer()) {
+    if (isSingleStreamFlow.value) return
     val candidate = buildLivePlaybackRecordCandidate(
         currentProviderId = currentProviderId,
         currentContentType = currentContentType,

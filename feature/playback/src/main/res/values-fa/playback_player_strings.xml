@@ -57,6 +57,7 @@
     <string name="player_action_format">قالب</string>
     <string name="player_action_group">گروه</string>
     <string name="player_action_guide">راهنما</string>
+    <string name="player_action_add_to_playlist">افزودن به لیست پخش</string>
     <string name="player_action_mute">بیصدا</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">پخش</string>
@@ -173,6 +174,7 @@
     <string name="player_jump_to_live">پرش به زنده</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">آخرین کانال</string>
+    <string name="player_no_last_channel">هنوز کانال قبلی وجود ندارد</string>
     <string name="player_last_group_hint">به آخرین گروه زندهای که مرور میکردید بازگردید.</string>
     <string name="player_last_group_label">آخرین: %1$s</string>
     <string name="player_live_buffer_depth">بافر %1$s</string>
@@ -260,19 +262,7 @@
     <string name="series_seasons">فصلها</string>
     <string name="settings_recording_status_recording">در حال ضبط</string>
     <string name="time_range_format">%1$s – %2$s</string>
-    <string name="player_quality_save_as_limit">ذخیره وضوح فعلی به‌عنوان محدودیت تطبیقی</string>
-    <string name="player_quality_remove_saved_limit">حذف محدودیت وضوح ذخیره‌شده</string>
-    <string name="player_quality_use_session_limit">محدود کردن این پخش به وضوح فعلی</string>
-    <string name="player_quality_clear_session_limit">حذف محدودیت موقت کیفیت</string>
 
-    <string name="player_quality_gate_title">پخش به‌دلیل محدودیت کیفیت مکث شد</string>
-    <string name="player_quality_gate_message">هیچ کیفیت ویدیویی با محدودیت‌های شما سازگار نیست. پیش از ادامه، کیفیت پیشنهادی و جزئیات را بررسی کنید.</string>
-    <string name="player_quality_gate_offer">کیفیت ویدیوی پیشنهادی: %1$s</string>
-    <string name="player_quality_gate_height_exceeded">ارتفاع %1$d p از محدودیت %2$d p شما بیشتر است.</string>
-    <string name="player_quality_gate_height_unknown">ارتفاع ویدیو نامشخص است؛ محدودیت شما %1$d p است.</string>
-    <string name="player_quality_gate_bitrate_exceeded">نرخ بیت %1$s Mbps از محدودیت %2$s Mbps شما بیشتر است.</string>
-    <string name="player_quality_gate_bitrate_unknown">نرخ بیت ویدیو نامشخص است؛ محدودیت شما %1$s Mbps است.</string>
-    <string name="player_quality_gate_continue_once">یک‌بار ادامه</string>
 
     <string name="player_diagnostics_quality_limits">محدودیت‌های کیفیت</string>
     <string name="player_diagnostics_quality_reasons">عوامل محدودکننده</string>
@@ -285,11 +275,6 @@
     <string name="player_diagnostics_quality_capability_single">کیفیت تکی یا ثابت</string>
     <string name="player_diagnostics_quality_capability_unknown">نامشخص</string>
     <string name="player_diagnostics_quality_capability_timeshift">منبع پخش با تأخیر زمانی</string>
-    <string name="player_quality_save_bitrate_as_limit">ذخیره نرخ بیت ویدیوی فعلی به‌عنوان بیشینه</string>
-    <string name="player_quality_inherit_height_limit">استفاده از محدودیت ارتفاع به‌ارث‌رسیده</string>
-    <string name="player_quality_inherit_bitrate_limit">استفاده از محدودیت نرخ بیت به‌ارث‌رسیده</string>
-    <string name="player_quality_no_additional_height_limit">بدون محدودیت ارتفاع اضافی برای این محتوا</string>
-    <string name="player_quality_no_additional_bitrate_limit">بدون محدودیت نرخ بیت اضافی برای این محتوا</string>
     <string name="player_quality_mode_auto">خودکار (تطبیقی)</string>
     <string name="player_quality_mode_fixed">کیفیت ثابت</string>
     <string name="player_diagnostics_quality_cast_unavailable">گیرنده Cast کیفیت را انتخاب می‌کند؛ این محدودیت‌ها اعمال نمی‌شوند.</string>
@@ -401,6 +386,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">در دسترس نیست</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps (جریان %2$s)</string>
     <string name="player_diagnostics_ttff">زمان تا اولین فریم</string>
+    <string name="player_diagnostics_buffered">بافر شده</string>
+    <string name="player_diagnostics_behind_live">تأخیر از پخش زنده</string>
+    <string name="player_diagnostics_seconds_value">%1$s ث</string>
     <string name="player_diag_archive_xtream">پخش مجدد Xtream پشتیبانی می‌شود (%1$s)</string>
     <string name="player_diag_archive_portal">آرشیو پورتال پشتیبانی می‌شود (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d روز</string>
@@ -418,4 +406,30 @@
     <string name="player_season_label">سیزن %1$d</string>
     <string name="player_episode_label">قسمت %1$d</string>
     <string name="player_vod_ends_at">پایان در %1$s</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s زمان‌بندی شد، اما Android ممکن است آن را چند دقیقه دیرتر شروع کند. برای زمان‌بندی دقیق، زنگ‌ها و یادآورها را مجاز کنید.</string>
+    <string name="player_allow_exact_alarms_action">اجازه زمان‌بندی دقیق</string>
+    <string name="player_single_stream_invalid_headers">سرآیندهای درخواست این پخش نامعتبر است.</string>
+    <string name="player_quality_value_height">\u2066%1$d p\u2069</string>
+    <string name="player_quality_value_bitrate">%1$s مگابیت‌برثانیه</string>
+    <string name="player_quality_notice_height">پخش با \u2066%1$d p\u2069، بالاتر از محدودیت \u2066%2$d p\u2069 شما. محدودیت تنظیم‌شده برای: %3$s.</string>
+    <string name="player_quality_notice_bitrate">پخش با %1$s مگابیت‌برثانیه، بالاتر از محدودیت %2$s مگابیت‌برثانیه شما. محدودیت تنظیم‌شده برای: %3$s.</string>
+    <string name="player_quality_source_playback">این پخش</string>
+    <string name="player_quality_source_channel">این کانال</string>
+    <string name="player_quality_source_title">این عنوان</string>
+    <string name="player_quality_source_provider">این ارائه‌دهنده</string>
+    <string name="player_quality_source_settings">همه پخش‌ها، در تنظیمات</string>
+    <string name="player_quality_notice_hint">برای تغییر آن، «کیفیت ویدیو» را باز کنید.</string>
+    <string name="player_quality_remove_limit_action">حذف این محدودیت</string>
+    <string name="player_quality_play_version_action">پخش نسخه \u2066%1$d p\u2069</string>
+    <string name="player_quality_limit_channel">محدود کردن این کانال به %1$s</string>
+    <string name="player_quality_limit_title">محدود کردن این عنوان به %1$s</string>
+    <string name="player_quality_limit_provider">محدود کردن این ارائه‌دهنده به %1$s</string>
+    <string name="player_quality_limit_playback">محدود کردن این پخش به %1$s</string>
+    <string name="player_quality_remove_channel">حذف محدودیت این کانال (%1$s)</string>
+    <string name="player_quality_remove_title">حذف محدودیت این عنوان (%1$s)</string>
+    <string name="player_quality_remove_provider">حذف محدودیت این ارائه‌دهنده (%1$s)</string>
+    <string name="player_quality_remove_playback">حذف محدودیت این پخش (%1$s)</string>
+    <string name="player_quality_no_limit_channel">بدون محدودیت برای این کانال</string>
+    <string name="player_quality_no_limit_title">بدون محدودیت برای این عنوان</string>
+    <string name="player_quality_no_limit_value">بدون محدودیت</string>
 </resources>

@@ -20,4 +20,13 @@
     <string name="program_date_time_range">%1$s | %2$s – %3$s</string>
     <string name="player_archive_badge">Archiv</string>
     <string name="cast_scoped_headers_unsupported">Hlavičky požadavků doplňku nelze odeslat do přijímače Cast.</string>
+    <string name="cast_audio_codec_warning">Odesílání do připojeného zařízení. Televize může hrát bez zvuku: většina zařízení Chromecast tento formát zvuku (%1$s) nepřehraje.</string>
+    <string name="cast_started_audio_converted">Odesílání do připojeného zařízení. Telefon převádí zvuk, aby ho televize mohla přehrát.</string>
+    <string name="cast_audio_conversion_failed">Odesílání do připojeného zařízení, ale telefon zvuk nedokázal převést. Televize může hrát bez zvuku.</string>
+    <string name="cast_audio_conversion_stopped">Telefon přestal převádět zvuk pro televizi. Zvuk obnovíte novým odesláním.</string>
+    <string name="cast_bridge_notification_channel">Převod zvuku při odesílání</string>
+    <string name="cast_bridge_notification_title">Odesílání do zařízení %1$s</string>
+    <string name="cast_bridge_notification_title_generic">Odesílání do televize</string>
+    <string name="cast_bridge_notification_text">Převádí se zvuk, aby ho televize mohla přehrát</string>
+    <string name="cast_bridge_notification_stop">Zastavit odesílání</string>
 </resources>

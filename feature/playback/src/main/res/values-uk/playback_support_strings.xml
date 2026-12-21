@@ -20,4 +20,13 @@
     <string name="program_date_time_range">%1$s | %2$s – %3$s</string>
     <string name="player_archive_badge">Архів</string>
     <string name="cast_scoped_headers_unsupported">Заголовки запитів доповнення не можна надіслати на приймач Cast.</string>
+    <string name="cast_audio_codec_warning">Трансляція на підключений пристрій. Телевізор може відтворювати без звуку: більшість пристроїв Chromecast не відтворюють цей аудіоформат (%1$s).</string>
+    <string name="cast_started_audio_converted">Трансляція на підключений пристрій. Телефон перетворює звук, щоб телевізор міг його відтворити.</string>
+    <string name="cast_audio_conversion_failed">Трансляція на підключений пристрій, але телефону не вдалося перетворити звук. Телевізор може відтворювати без звуку.</string>
+    <string name="cast_audio_conversion_stopped">Телефон припинив перетворювати звук для телевізора. Запустіть трансляцію знову, щоб повернути звук.</string>
+    <string name="cast_bridge_notification_channel">Перетворення звуку під час трансляції</string>
+    <string name="cast_bridge_notification_title">Трансляція на пристрій %1$s</string>
+    <string name="cast_bridge_notification_title_generic">Трансляція на телевізор</string>
+    <string name="cast_bridge_notification_text">Перетворення звуку для відтворення на телевізорі</string>
+    <string name="cast_bridge_notification_stop">Зупинити трансляцію</string>
 </resources>

@@ -20,6 +20,9 @@ import androidx.tv.material3.Text
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.core.ui.layout.currentAppLayout
+import com.streamvault.core.ui.device.rememberIsTelevisionDevice
+import com.streamvault.domain.model.LiveRemoteLayout
 import com.streamvault.domain.model.LiveStreamFormatMode
 import com.streamvault.domain.model.LiveClockFont
 import com.streamvault.domain.model.LiveClockPosition
@@ -37,6 +40,7 @@ public fun LazyListScope.settingsPlaybackSection(
     videoDecoderModeLabel: String,
     playbackBufferModeLabel: String,
     audioOutputPreferenceLabel: String,
+    castAudioConversionPreferenceLabel: String,
     externalPlaybackModeLabel: String,
     surfaceModeLabel: String,
     vodHttpProtocolLabel: String,
@@ -65,6 +69,7 @@ public fun LazyListScope.settingsPlaybackSection(
     onShowVideoDecoderModeDialogChange: (Boolean) -> Unit,
     onShowPlaybackBufferModeDialogChange: (Boolean) -> Unit,
     onShowAudioOutputPreferenceDialogChange: (Boolean) -> Unit,
+    onShowCastAudioConversionDialogChange: (Boolean) -> Unit,
     onShowExternalPlaybackModeDialogChange: (Boolean) -> Unit,
     onShowSurfaceModeDialogChange: (Boolean) -> Unit,
     onShowVodHttpProtocolDialogChange: (Boolean) -> Unit,
@@ -90,6 +95,7 @@ public fun LazyListScope.settingsPlaybackSection(
 ) {
     item {
         val context = LocalContext.current
+        val isPhone = currentAppLayout().isPhone
         val liveStreamFormatMode by viewModel.playerLiveStreamFormatMode.collectAsStateWithLifecycle()
         val m3uCatchUpQueryFormat by viewModel.m3uCatchUpQueryFormat.collectAsStateWithLifecycle()
         var showQualityProfileDialog by rememberSaveable { mutableStateOf(false) }
@@ -97,6 +103,8 @@ public fun LazyListScope.settingsPlaybackSection(
         var showCustomQualityBitrateDialog by rememberSaveable { mutableStateOf(false) }
         var showWifiQualityBitrateDialog by rememberSaveable { mutableStateOf(false) }
         var showEthernetQualityBitrateDialog by rememberSaveable { mutableStateOf(false) }
+        var showSavedQualityLimitsDialog by rememberSaveable { mutableStateOf(false) }
+        val savedQualityLimits by viewModel.savedPlaybackQualityLimits.collectAsStateWithLifecycle()
         var showM3uCatchUpQueryFormatDialog by rememberSaveable { mutableStateOf(false) }
         val qualityProfileOptions = remember { PlaybackQualityProfile.entries }
         val customQualityHeightOptions = remember { listOf(null, 480, 720, 1080, 2160) }
@@ -125,6 +133,17 @@ public fun LazyListScope.settingsPlaybackSection(
                     )
                 }
             }
+        }
+
+        if (showSavedQualityLimitsDialog && savedQualityLimits.isNotEmpty()) {
+            SavedQualityLimitsDialog(
+                limits = savedQualityLimits,
+                onRemove = { limit ->
+                    viewModel.removeSavedPlaybackQualityLimit(limit.scope)
+                    if (savedQualityLimits.size == 1) showSavedQualityLimitsDialog = false
+                },
+                onDismiss = { showSavedQualityLimitsDialog = false }
+            )
         }
 
         if (showM3uCatchUpQueryFormatDialog) {
@@ -246,6 +265,26 @@ public fun LazyListScope.settingsPlaybackSection(
                 }
             }
         }
+        // Phone only: the row that opens it is not composed on a television.
+        var showPhoneDoubleTapSeekDialog by rememberSaveable { mutableStateOf(false) }
+        if (showPhoneDoubleTapSeekDialog) {
+            PremiumSelectionDialog(
+                title = stringResource(R.string.settings_phone_double_tap_seek),
+                onDismiss = { showPhoneDoubleTapSeekDialog = false }
+            ) {
+                com.streamvault.domain.settings.PHONE_DOUBLE_TAP_SEEK_SECONDS_OPTIONS.forEachIndexed { index, seconds ->
+                    LevelOption(
+                        level = index,
+                        text = stringResource(R.string.webhook_seconds, seconds),
+                        currentLevel = if (uiState.phoneDoubleTapSeekSeconds == seconds) index else -1,
+                        onSelect = {
+                            viewModel.setPhoneDoubleTapSeekSeconds(seconds)
+                            showPhoneDoubleTapSeekDialog = false
+                        }
+                    )
+                }
+            }
+        }
         var showLiveClockPositionDialog by rememberSaveable { mutableStateOf(false) }
         var showLiveClockSizeDialog by rememberSaveable { mutableStateOf(false) }
         var showLiveClockFontDialog by rememberSaveable { mutableStateOf(false) }
@@ -351,7 +390,21 @@ public fun LazyListScope.settingsPlaybackSection(
                     onCheckedChange = viewModel::setPlayerLiveClockEnabled
                 ,
                     modifier = if (targetItemId == "live.clock_enabled") targetFocusModifier else Modifier,)
-                if (uiState.playerLiveClockEnabled) {
+                SwitchSettingsRow(
+                    label = stringResource(R.string.settings_movie_clock),
+                    value = stringResource(R.string.settings_movie_clock_subtitle),
+                    checked = uiState.playerMovieClockEnabled,
+                    onCheckedChange = viewModel::setPlayerMovieClockEnabled,
+                    modifier = if (targetItemId == "live.clock_movies") targetFocusModifier else Modifier,
+                )
+                SwitchSettingsRow(
+                    label = stringResource(R.string.settings_series_clock),
+                    value = stringResource(R.string.settings_series_clock_subtitle),
+                    checked = uiState.playerSeriesClockEnabled,
+                    onCheckedChange = viewModel::setPlayerSeriesClockEnabled,
+                    modifier = if (targetItemId == "live.clock_series") targetFocusModifier else Modifier,
+                )
+                if (uiState.anyPlayerClockEnabled) {
                     ClickableSettingsRow(
                         label = stringResource(R.string.settings_live_clock_position),
                         value = when (uiState.playerLiveClockPosition) {
@@ -407,6 +460,36 @@ public fun LazyListScope.settingsPlaybackSection(
                     modifier = if (targetItemId == "playback.idle_timer") targetFocusModifier else Modifier,)
             }
             if (page == null || page == SettingsPage.CONTROLS) {
+                // Touch settings of the phone player. A television has no touch player, so it never shows them.
+                if (isPhone) {
+                    SwitchSettingsRow(
+                        label = stringResource(R.string.settings_phone_rotate_on_start),
+                        value = stringResource(R.string.settings_phone_rotate_on_start_subtitle),
+                        checked = uiState.phoneRotateOnPlaybackStart,
+                        onCheckedChange = viewModel::setPhoneRotateOnPlaybackStart,
+                        modifier = if (targetItemId == "playback.phone_rotate_on_start") targetFocusModifier else Modifier,
+                    )
+                    SwitchSettingsRow(
+                        label = stringResource(R.string.settings_phone_background_playback),
+                        value = stringResource(R.string.settings_phone_background_playback_subtitle),
+                        checked = uiState.continuePlaybackInBackground,
+                        onCheckedChange = viewModel::setContinuePlaybackInBackground,
+                        modifier = if (targetItemId == "playback.phone_background_playback") targetFocusModifier else Modifier,
+                    )
+                    SwitchSettingsRow(
+                        label = stringResource(R.string.settings_phone_level_gestures),
+                        value = stringResource(R.string.settings_phone_level_gestures_subtitle),
+                        checked = uiState.phonePlayerLevelGestures,
+                        onCheckedChange = viewModel::setPhonePlayerLevelGestures,
+                        modifier = if (targetItemId == "playback.phone_level_gestures") targetFocusModifier else Modifier,
+                    )
+                    ClickableSettingsRow(
+                        label = stringResource(R.string.settings_phone_double_tap_seek),
+                        value = stringResource(R.string.webhook_seconds, uiState.phoneDoubleTapSeekSeconds),
+                        onClick = { showPhoneDoubleTapSeekDialog = true },
+                        modifier = if (targetItemId == "playback.phone_double_tap_seek") targetFocusModifier else Modifier,
+                    )
+                }
                 ClickableSettingsRow(
                     label = stringResource(R.string.settings_player_back_button),
                     value = formatPlayerBackButtonVisibilityLabel(uiState.playerBackButtonVisibility, context),
@@ -461,7 +544,8 @@ public fun LazyListScope.settingsPlaybackSection(
                     modifier = if (targetItemId == "vod.http_protocol") targetFocusModifier else Modifier,)
             }
             if (page == null || page == SettingsPage.GENERAL) {
-                SwitchSettingsRow(
+                // Display refresh-rate switching is a television feature: not offered on phones.
+                if (!isPhone) SwitchSettingsRow(
                     label = stringResource(R.string.settings_refresh_rate_matching),
                     value = stringResource(R.string.settings_refresh_rate_matching_description),
                     checked = uiState.playerRefreshRateMatchingEnabled,
@@ -567,6 +651,13 @@ public fun LazyListScope.settingsPlaybackSection(
                     onClick = { showEthernetQualityBitrateDialog = true },
                     modifier = if (targetItemId == "playback.ethernet_bitrate_cap") targetFocusModifier else Modifier
                 )
+                ClickableSettingsRow(
+                    label = stringResource(R.string.settings_quality_saved_limits_title),
+                    value = savedQualityLimits.size.takeIf { it > 0 }?.toString()
+                        ?: stringResource(R.string.settings_quality_saved_limits_none),
+                    onClick = { if (savedQualityLimits.isNotEmpty()) showSavedQualityLimitsDialog = true },
+                    modifier = if (targetItemId == "playback.saved_quality_limits") targetFocusModifier else Modifier
+                )
             }
             if (page == null || page == SettingsPage.SUBTITLES) {
                 OpenSubtitlesAccountSettings(
@@ -664,13 +755,24 @@ public fun LazyListScope.settingsPlaybackSection(
                     onClick = { showLiveStreamFormatDialog = true }
                 ,
                     modifier = if (targetItemId == "playback.live_format") targetFocusModifier else Modifier,)
-                SwitchSettingsRow(
-                    label = stringResource(R.string.settings_invert_live_zap_direction),
-                    value = stringResource(R.string.settings_invert_live_zap_direction_subtitle),
-                    checked = uiState.invertLiveZapDirection,
-                    onCheckedChange = viewModel::setInvertLiveZapDirection,
-                    modifier = if (targetItemId == "live.invert_zap_direction") targetFocusModifier else Modifier,
+                // Channel up/down zapping is a remote-control gesture. A phone changes channel by swiping on the video,
+                // which follows the remote layout's swap setting, so the phone row names the swipe instead.
+                if (isPhone) SwitchSettingsRow(
+                    label = stringResource(R.string.settings_phone_reverse_channel_swipe),
+                    value = stringResource(R.string.settings_phone_reverse_channel_swipe_subtitle),
+                    checked = uiState.liveRemoteLayout.swapZap,
+                    onCheckedChange = { checked -> viewModel.updateLiveRemoteLayout { it.copy(swapZap = checked) } },
+                    modifier = if (targetItemId == "live.phone_reverse_channel_swipe") targetFocusModifier else Modifier,
                 )
+                // Remote keys only matter with a D-pad; touch devices never see this section.
+                if (rememberIsTelevisionDevice()) {
+                    LiveRemoteSettingsSection(
+                        layout = uiState.liveRemoteLayout,
+                        onUpdate = viewModel::updateLiveRemoteLayout,
+                        onReset = { viewModel.setLiveRemoteLayout(LiveRemoteLayout.DEFAULT) },
+                        firstControlModifier = if (targetItemId == "live.remote_layout") targetFocusModifier else Modifier,
+                    )
+                }
                 SwitchSettingsRow(
                     label = stringResource(R.string.settings_zap_auto_revert),
                     value = stringResource(R.string.settings_zap_auto_revert_subtitle),
@@ -719,6 +821,12 @@ public fun LazyListScope.settingsPlaybackSection(
                     onClick = { onShowAudioOutputPreferenceDialogChange(true) }
                 ,
                     modifier = if (targetItemId == "playback.audio_output") targetFocusModifier else Modifier,)
+                ClickableSettingsRow(
+                    label = stringResource(R.string.settings_cast_audio_conversion),
+                    value = castAudioConversionPreferenceLabel,
+                    onClick = { onShowCastAudioConversionDialogChange(true) }
+                ,
+                    modifier = if (targetItemId == "playback.cast_audio_conversion") targetFocusModifier else Modifier,)
                 SwitchSettingsRow(
                     label = stringResource(R.string.settings_audio_video_sync_enabled),
                     value = stringResource(R.string.settings_audio_video_sync_enabled_subtitle),

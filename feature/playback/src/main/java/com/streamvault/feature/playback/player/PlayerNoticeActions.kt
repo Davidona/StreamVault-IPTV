@@ -1,11 +1,36 @@
 package com.streamvault.feature.playback.player
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import androidx.lifecycle.viewModelScope
 import com.streamvault.domain.playback.isArchivePlayable
 import com.streamvault.domain.model.ContentType
 import com.streamvault.feature.playback.R
+import com.streamvault.player.PlaybackState
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.dropWhile
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+
+/**
+ * Opens the system "Alarms & reminders" page for this app. TV builds often lack that page, so
+ * it falls back to the app details screen, and a missing settings UI is never fatal.
+ */
+internal fun openExactAlarmSettings(context: Context) {
+    val packageUri = Uri.fromParts("package", context.packageName, null)
+    val candidates = buildList {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            add(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, packageUri))
+        }
+        add(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri))
+    }
+    val intent = candidates.firstOrNull { it.resolveActivity(context.packageManager) != null } ?: return
+    runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+}
 
 fun PlayerViewModel.dismissPlayerNotice() {
     playerNoticeHideJob?.cancel()
@@ -37,6 +62,13 @@ fun PlayerViewModel.runPlayerNoticeAction(action: PlayerNoticeAction) {
             appendRecoveryAction("Opened guide from recovery")
             openEpgOverlay()
         }
+        PlayerNoticeAction.ALLOW_EXACT_ALARMS -> {
+            appendRecoveryAction("Opened exact alarm settings")
+            openExactAlarmSettings(appContext)
+        }
+        PlayerNoticeAction.REMOVE_QUALITY_LIMIT -> removeNoticedQualityLimit()
+        PlayerNoticeAction.PLAY_QUALITY_VERSION ->
+            playerNotice.value?.qualityVersion?.let { selectLiveVariant(it.rawChannelId) }
     }
     dismissPlayerNotice()
 }
@@ -46,14 +78,16 @@ internal fun PlayerViewModel.showPlayerNotice(
     recoveryType: PlayerRecoveryType = PlayerRecoveryType.UNKNOWN,
     actions: List<PlayerNoticeAction> = emptyList(),
     durationMs: Long = playerNoticeTimeoutMs,
-    isRetryNotice: Boolean = false
+    isRetryNotice: Boolean = false,
+    qualityVersion: PlayerQualityVersion? = null
 ) {
     playerNoticeHideJob?.cancel()
     _playerNotice.value = PlayerNoticeState(
         message = message,
         recoveryType = recoveryType,
         actions = actions.distinct(),
-        isRetryNotice = isRetryNotice
+        isRetryNotice = isRetryNotice,
+        qualityVersion = qualityVersion
     )
     playerNoticeHideJob = viewModelScope.launch {
         delay(durationMs)
@@ -160,9 +194,14 @@ internal fun PlayerViewModel.prepareCurrentItem(
         startMode = startMode,
         stremioPlaybackReference = currentStremioPlaybackReference,
         stremioMediaRequestHeaders = currentStremioMediaRequestHeaders,
+        isSingleStream = isSingleStreamFlow.value,
+        requestHeaders = currentRequestHeaders,
+        singleStreamDrm = currentSingleStreamDrm,
         stremioInlineSubtitles = currentStremioInlineSubtitles
     )
 }
+
+private const val CATCH_UP_REENTRY_SEEK_TIMEOUT_MS = 20_000L
 
 /**
  * The player screen re-entered composition for a route this ViewModel already prepared. Its
@@ -174,11 +213,24 @@ internal fun PlayerViewModel.resumeCurrentItemAfterReentry() {
     if (currentContentType == ContentType.LIVE && channel != null) {
         val archiveProgram = playerPlaybackContextCoordinator.selectedCatchUpProgram
             ?.takeIf { isCatchUpPlayback.value }
+        val resumePositionMs = playerPlaybackContextCoordinator.consumeCatchUpResumePosition()
         prepareCurrentItem(
             streamUrl = channel.streamUrl.ifBlank { currentStreamUrl },
             epgChannelId = channel.epgChannelId,
             archiveProgram = archiveProgram
         )
+        if (archiveProgram != null && resumePositionMs > 0L) {
+            playbackSessionScope()?.launch {
+                // A paused (not stopped) engine can still report READY for the old media: wait for
+                // the re-prepare to leave READY, then for the archive stream to become READY.
+                val ready = withTimeoutOrNull(CATCH_UP_REENTRY_SEEK_TIMEOUT_MS) {
+                    playerEngine.playbackState
+                        .dropWhile { it == PlaybackState.READY }
+                        .first { it == PlaybackState.READY }
+                }
+                if (ready != null) playerEngine.seekTo(resumePositionMs)
+            }
+        }
         return
     }
     prepareCurrentItem(

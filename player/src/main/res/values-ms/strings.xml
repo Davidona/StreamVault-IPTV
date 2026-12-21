@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">Main balik tidak dapat dimulakan. Cuba strim lain.</string>
     <string name="player_track_closed_captions">Kapsyen tertutup</string>
     <string name="player_track_closed_captions_numbered">Kapsyen tertutup %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (luaran)</string>
     <string name="player_error_timeout">Sambungan tamat masa.</string>
     <string name="player_error_server_not_found">Pelayan tidak ditemui. Semak sambungan rangkaian anda.</string>
     <string name="player_error_connect_failed">Tidak dapat menyambung ke pelayan.</string>
@@ -29,6 +30,8 @@
     <string name="player_error_drm_provisioning_failed">Penyediaan DRM gagal.</string>
     <string name="player_error_drm_generic">Ralat DRM. Kandungan ini mungkin memerlukan lesen.</string>
     <string name="player_error_no_audio_decoder">Tiada penyahkod audio yang serasi untuk strim ini (%1$s). Codec audio tidak disokong pada peranti ini.</string>
+    <string name="player_error_drm_keys_missing">Kunci DRM tiada. Strim ini dienkripsi dan tidak boleh dinyahsulit pada peranti ini.</string>
+    <string name="player_error_no_video_decoder">Tiada penyahkod video yang serasi untuk strim ini (%1$s). Codec video tidak disokong pada peranti ini.</string>
     <string name="player_error_video_stalled">Main balik video tersangkut. Cuba strim lain.</string>
     <string name="player_error_video_stalled_deferred">Main balik video tersangkut. Pemulihan automatik tidak dicuba bagi mengelakkan pembukaan sambungan pembekal yang lain.</string>
     <string name="player_error_video_stalled_device">Main balik video tersangkut pada peranti ini. Cuba strim lain atau buka diagnostik.</string>

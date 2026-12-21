@@ -1,7 +1,9 @@
 package com.streamvault.app.navigation
 
+import android.annotation.SuppressLint
 import androidx.lifecycle.Lifecycle
 import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavGraph
 import androidx.navigation.NavHostController
 import androidx.navigation.NavOptionsBuilder
 import com.streamvault.core.navigation.AppDestination
@@ -57,8 +59,9 @@ internal class NavControllerNavigator(
         if (navController.currentBackStackEntry?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.RESUMED) != true) {
             return false
         }
+        val rootDestinationId = if (options.popUpToRoot) rootDestinationId() else null
         navController.navigate(AppRouteCodec.encode(destination)) {
-            apply(options)
+            apply(options, rootDestinationId)
         }
         return true
     }
@@ -135,9 +138,27 @@ internal class NavControllerNavigator(
             navController.currentBackStackEntry?.destination?.route
         )
 
-    private fun NavOptionsBuilder.apply(options: NavigationOptions) {
+    /**
+     * First real destination on the back stack (the graph entry is skipped), or null when empty.
+     * Navigation exposes the full back stack only through the library-restricted
+     * `currentBackStack`; the graph's start destination is not a substitute, because the root
+     * can be replaced (Welcome -> Home) and Back must land on whatever is at the bottom now.
+     */
+    @SuppressLint("RestrictedApi")
+    private fun rootDestinationId(): Int? =
+        navController.currentBackStack.value
+            .firstOrNull { it.destination !is NavGraph }
+            ?.destination?.id
+
+    private fun NavOptionsBuilder.apply(options: NavigationOptions, rootDestinationId: Int?) {
         launchSingleTop = options.launchSingleTop
         restoreState = options.restoreState
+        rootDestinationId?.let { rootId ->
+            popUpTo(rootId) {
+                inclusive = false
+                saveState = options.saveState && shouldSaveCurrentState()
+            }
+        }
         options.popUpTo?.let { destination ->
             popUpTo(AppRouteCodec.encode(destination)) {
                 inclusive = options.inclusive

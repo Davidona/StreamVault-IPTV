@@ -1,6 +1,7 @@
 package com.streamvault.app.playback
 
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.feature.playback.api.ExternalPlayerLaunchOutcome
 import com.streamvault.feature.playback.api.PlaybackPictureInPictureState
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Test
@@ -36,6 +37,22 @@ class MainActivityPlaybackPlatformHostTest {
     }
 
     @Test
+    fun `forwards external player launch and outcome`() {
+        val operations = FakeMainActivityPlaybackPlatformOperations(
+            pictureInPictureMode = MutableStateFlow(false),
+            enterPictureInPictureResult = false
+        )
+        operations.externalPlayerOutcome = ExternalPlayerLaunchOutcome.NO_HANDLER
+        val host = MainActivityPlaybackPlatformHost(operations)
+
+        val outcome = host.launchExternalPlayer("https://example.com/live.m3u8", "Open with")
+
+        assertThat(outcome).isEqualTo(ExternalPlayerLaunchOutcome.NO_HANDLER)
+        assertThat(operations.externalPlayerLaunches)
+            .containsExactly("https://example.com/live.m3u8" to "Open with")
+    }
+
+    @Test
     fun `forwards keep screen on true and false`() {
         val operations = FakeMainActivityPlaybackPlatformOperations(
             pictureInPictureMode = MutableStateFlow(false),
@@ -58,6 +75,8 @@ class MainActivityPlaybackPlatformHostTest {
         var enterPictureInPictureCalls = 0
         var openCastRouteChooserCalls = 0
         val keepScreenOnValues = mutableListOf<Boolean>()
+        val externalPlayerLaunches = mutableListOf<Pair<String, String?>>()
+        var externalPlayerOutcome = ExternalPlayerLaunchOutcome.LAUNCHED
 
         override fun updatePictureInPictureState(state: PlaybackPictureInPictureState) {
             pictureInPictureStates += state
@@ -78,6 +97,11 @@ class MainActivityPlaybackPlatformHostTest {
 
         override fun setKeepScreenOn(enabled: Boolean) {
             keepScreenOnValues += enabled
+        }
+
+        override fun launchExternalPlayer(url: String, chooserTitle: String?): ExternalPlayerLaunchOutcome {
+            externalPlayerLaunches += url to chooserTitle
+            return externalPlayerOutcome
         }
     }
 }

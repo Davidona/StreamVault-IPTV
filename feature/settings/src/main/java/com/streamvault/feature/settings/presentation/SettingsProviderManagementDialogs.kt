@@ -16,7 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import com.streamvault.feature.settings.R
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 
 @Composable
@@ -35,9 +35,9 @@ public fun SettingsProviderManagementDialogs(
             providers = uiState.availableM3uProviders,
             isSubmitting = isCreating,
             onDismiss = { providerState.showCreateCombinedDialog = false },
-            onCreate = { name, providerIds ->
+            onCreate = { name, providerIds, options ->
                 isCreating = true
-                viewModel.createCombinedProfile(name, providerIds,
+                viewModel.createCombinedProfile(name, providerIds, options,
                     onSuccess = { providerState.showCreateCombinedDialog = false },
                     onError = { isCreating = false }
                 )
@@ -58,6 +58,25 @@ public fun SettingsProviderManagementDialogs(
                     viewModel.renameCombinedProfile(selectedProfile.id, name,
                         onSuccess = { providerState.showRenameCombinedDialog = false },
                         onError = { isRenaming = false }
+                    )
+                }
+            )
+        }
+    }
+
+    if (providerState.showCombinedOptionsDialog) {
+        val selectedProfile = uiState.combinedProfiles.firstOrNull { it.id == providerState.selectedCombinedProfileId }
+        if (selectedProfile != null) {
+            var isSavingOptions by remember(selectedProfile.id) { mutableStateOf(false) }
+            CombinedSourceOptionsDialog(
+                profile = selectedProfile,
+                isSubmitting = isSavingOptions,
+                onDismiss = { providerState.showCombinedOptionsDialog = false },
+                onSave = { options ->
+                    isSavingOptions = true
+                    viewModel.updateCombinedProfileOptions(selectedProfile.id, options,
+                        onSuccess = { providerState.showCombinedOptionsDialog = false },
+                        onError = { isSavingOptions = false }
                     )
                 }
             )
@@ -141,7 +160,6 @@ public fun SettingsProviderManagementDialogs(
             subtitle = stringResource(R.string.settings_provider_delete_description, providerName),
             onDismissRequest = { if (!uiState.isDeletingProvider) providerState.pendingDeleteProviderId = null },
             widthFraction = 0.48f,
-            heightFraction = null,
             content = {
                 if (uiState.isDeletingProvider) {
                     val fraction = uiState.deleteProviderProgressFraction
@@ -163,7 +181,7 @@ public fun SettingsProviderManagementDialogs(
                     }
                     Text(
                         text = uiState.deleteProviderProgressMessage ?: stringResource(R.string.settings_deleting_provider),
-                        color = OnSurfaceDim
+                        color = TextSecondary
                     )
                 }
             },

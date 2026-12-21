@@ -21,7 +21,9 @@ class AppRouteCodecTest {
             AppDestination.Downloads to SystemRoutePatterns.DOWNLOADS,
             AppDestination.Plugins to SystemRoutePatterns.PLUGINS,
             AppDestination.ProviderSetup(7L, "content://playlist/1") to
-                "provider_setup?providerId=7&importUri=content%3A%2F%2Fplaylist%2F1"
+                "provider_setup?providerId=7&importUri=content%3A%2F%2Fplaylist%2F1",
+            AppDestination.ProviderSetup(m3uUrl = "http://p.example:8080/get.php?username=u&password=p&type=m3u") to
+                "provider_setup?providerId=-1&importUri=&m3uUrl=http%3A%2F%2Fp.example%3A8080%2Fget.php%3Fusername%3Du%26password%3Dp%26type%3Dm3u"
         )
 
         cases.forEach { (destination, route) ->
@@ -74,6 +76,29 @@ class AppRouteCodecTest {
             AppRouteCodec.decodeLegacyExternalRoute("series_detail/42?returnRoute=home")
         ).isEqualTo(AppDestination.SeriesDetail(42L, AppDestination.Home))
         assertThat(AppRouteCodec.decodeLegacyExternalRoute("settings")).isNull()
+    }
+
+    @Test
+    fun settingsRouteRoundTripsOpenTraktAlongsideOtherFlags() {
+        val cases = mapOf(
+            AppDestination.Settings() to "settings",
+            AppDestination.Settings(openTrakt = true) to "settings?openTrakt=true",
+            AppDestination.Settings(openOpenSubtitlesSignIn = true, openTrakt = true) to
+                "settings?openOpenSubtitlesSignIn=true&openTrakt=true",
+            AppDestination.Settings(backupUri = "content://backup/1", openTrakt = true) to
+                "settings?backupUri=content%3A%2F%2Fbackup%2F1&openTrakt=true"
+        )
+
+        cases.forEach { (destination, route) ->
+            assertThat(AppRouteCodec.encode(destination)).isEqualTo(route)
+            assertThat(AppRouteCodec.decode(route)).isEqualTo(destination)
+        }
+    }
+
+    @Test
+    fun settingsRouteTreatsAMalformedOpenTraktFlagAsOff() {
+        assertThat(AppRouteCodec.decode("settings?openTrakt=yes"))
+            .isEqualTo(AppDestination.Settings(openTrakt = false))
     }
 
     @Test

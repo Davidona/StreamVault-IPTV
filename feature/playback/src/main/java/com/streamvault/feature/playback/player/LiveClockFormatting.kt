@@ -1,8 +1,8 @@
 package com.streamvault.feature.playback.player
 
+import com.streamvault.core.ui.time.UiTimeFormat
+import com.streamvault.core.ui.time.createTimeFormat
 import com.streamvault.domain.model.AppTimeFormat
-import java.text.DateFormat
-import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
@@ -13,11 +13,12 @@ internal fun formatLiveClock(
     locale: Locale = Locale.getDefault(),
     timeZone: TimeZone = TimeZone.getDefault()
 ): String {
-    val formatter: DateFormat = when (timeFormat) {
-        AppTimeFormat.SYSTEM -> DateFormat.getTimeInstance(DateFormat.SHORT, locale)
-        AppTimeFormat.TWELVE_HOUR -> SimpleDateFormat("h:mm a", locale)
-        AppTimeFormat.TWENTY_FOUR_HOUR -> SimpleDateFormat("HH:mm", locale)
+    val ui = when (timeFormat) {
+        AppTimeFormat.SYSTEM -> UiTimeFormat.SYSTEM
+        AppTimeFormat.TWELVE_HOUR -> UiTimeFormat.TWELVE_HOUR
+        AppTimeFormat.TWENTY_FOUR_HOUR -> UiTimeFormat.TWENTY_FOUR_HOUR
     }
+    val formatter = ui.createTimeFormat(locale)
     formatter.timeZone = timeZone
     return formatter.format(Date(timestampMs))
 }

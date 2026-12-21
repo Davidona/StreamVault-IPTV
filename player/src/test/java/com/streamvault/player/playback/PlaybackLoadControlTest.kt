@@ -117,6 +117,59 @@ class PlaybackLoadControlTest {
             playerId = PlayerId.PRELOAD, updateMultiview = true, stopSharedPreload = true)).isFalse()
     }
 
+    @Test
+    fun `memory timeshift shrinks the buffer to its share of the media budget`() {
+        // 192 MiB heap: 96 MiB buffer alone (72 MiB foreground), 32 MiB buffer share with memory timeshift (24 MiB).
+        assertThat(loadingAfter(30, 192, fixedVideo(80_000_000))).isTrue()
+        assertThat(loadingAfter(30, 192, fixedVideo(80_000_000), memoryTimeshift = true)).isFalse()
+        assertThat(loadingAfter(20, 192, fixedVideo(80_000_000), memoryTimeshift = true)).isTrue()
+    }
+
+    @Test
+    fun `an existing player updates its budget when memory timeshift starts or stops`() {
+        assertThat(loadingAfter(30, 192, fixedVideo(80_000_000), updateMemoryTimeshift = true)).isFalse()
+        assertThat(loadingAfter(30, 192, fixedVideo(80_000_000), memoryTimeshift = true, updateMemoryTimeshift = false))
+            .isTrue()
+    }
+
+    @Test
+    fun `on-demand back buffer reaches Media3 and keeps the previous keyframe`() {
+        val control = PlaybackLoadControl(policy.copy(backBufferMs = 30_000), 192L * MIB, false)
+
+        assertThat(control.getBackBufferDurationUs(PlayerId.UNSET)).isEqualTo(30_000_000L)
+        assertThat(control.retainBackBufferFromKeyframe(PlayerId.UNSET)).isTrue()
+    }
+
+    @Test
+    fun `live policy and the preload player keep no back buffer`() {
+        val live = PlaybackLoadControl(policy, 192L * MIB, false)
+        assertThat(live.getBackBufferDurationUs(PlayerId.UNSET)).isEqualTo(0L)
+        assertThat(live.retainBackBufferFromKeyframe(PlayerId.UNSET)).isFalse()
+
+        val vod = PlaybackLoadControl(policy.copy(backBufferMs = 30_000), 192L * MIB, false)
+        assertThat(vod.getBackBufferDurationUs(PlayerId.PRELOAD)).isEqualTo(0L)
+        assertThat(vod.retainBackBufferFromKeyframe(PlayerId.PRELOAD)).isFalse()
+    }
+
+    @Test
+    fun `byte target grows to hold the back buffer so the forward buffer keeps its share`() {
+        // 20 Mbps over the 12 s forward window is about 36 MiB; adding a 10 s back buffer is about 66 MiB.
+        assertThat(loadingAfter(40, 192, fixedVideo(20_000_000))).isFalse()
+        assertThat(loadingAfter(40, 192, fixedVideo(20_000_000), policy = policy.copy(backBufferMs = 10_000))).isTrue()
+        // The heap budget still caps it: 72 MiB foreground share on a 192 MiB heap.
+        assertThat(loadingAfter(73, 192, fixedVideo(20_000_000), policy = policy.copy(backBufferMs = 30_000))).isFalse()
+    }
+
+    @Test
+    fun `preload sizing ignores the back buffer`() {
+        // 20 Mbps over the 3 s preload range sits under the 12.5 MiB floor. Counting a 30 s back
+        // buffer would lift the target to the 24 MiB preload cap and keep loading at 15 MiB.
+        assertThat(
+            loadingAfter(15, 192, fixedVideo(20_000_000), playerId = PlayerId.PRELOAD,
+                policy = policy.copy(backBufferMs = 30_000))
+        ).isFalse()
+    }
+
     private fun loadingAfter(
         allocatedMiB: Int,
         heapMiB: Int,
@@ -125,9 +178,13 @@ class PlaybackLoadControlTest {
         playerId: PlayerId = PlayerId.UNSET,
         updateMultiview: Boolean? = null,
         releaseSharedPreload: Boolean = false,
-        stopSharedPreload: Boolean = false
+        stopSharedPreload: Boolean = false,
+        memoryTimeshift: Boolean = false,
+        updateMemoryTimeshift: Boolean? = null,
+        policy: PlaybackBufferPolicy = this.policy
     ): Boolean {
         val control = PlaybackLoadControl(policy, heapMiB.toLong() * MIB, multiview)
+        control.setMemoryTimeshiftActive(memoryTimeshift)
         control.onPrepared(playerId)
         if (releaseSharedPreload || stopSharedPreload) control.onPrepared(playerId)
         val parameters = LoadControl.Parameters(
@@ -141,6 +198,7 @@ class PlaybackLoadControlTest {
         if (releaseSharedPreload) control.onReleased(playerId)
         if (stopSharedPreload) control.onStopped(playerId)
         updateMultiview?.let(control::setMultiview)
+        updateMemoryTimeshift?.let(control::setMemoryTimeshiftActive)
         return try {
             control.shouldContinueLoading(parameters)
         } finally {

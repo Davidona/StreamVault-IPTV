@@ -1,5 +1,6 @@
 package com.streamvault.feature.settings.presentation
 
+import com.streamvault.domain.model.LiveRemoteLayout
 import com.streamvault.domain.model.LiveTvChannelMode
 import com.streamvault.domain.model.LiveTvQuickFilterVisibilityMode
 import com.streamvault.domain.model.VodViewMode
@@ -21,6 +22,7 @@ import com.streamvault.domain.model.AppTopLevelDestination
 import com.streamvault.domain.model.AppTimeFormat
 import com.streamvault.domain.model.AppTheme
 import com.streamvault.domain.model.AudioOutputPreference
+import com.streamvault.domain.model.CastAudioConversionPreference
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.CategorySortMode
 import com.streamvault.domain.model.ChannelNumberingMode
@@ -67,6 +69,8 @@ data class ProviderAvailabilityUiState(
 
 data class SettingsUiState(
     val providers: List<Provider> = emptyList(),
+    /** False until the provider list has emitted once; an empty list before that means "not loaded", not "none". */
+    val providersLoaded: Boolean = false,
     val providerAvailabilityById: Map<Long, ProviderAvailabilityUiState> = emptyMap(),
     val combinedProfiles: List<CombinedM3uProfile> = emptyList(),
     val availableM3uProviders: List<Provider> = emptyList(),
@@ -79,10 +83,12 @@ data class SettingsUiState(
     val syncSectionLabel: String? = null,
     val syncCanCancel: Boolean = false,
     val userMessage: String? = null,
-    val syncWarningsByProvider: Map<Long, List<String>> = emptyMap(),
+    val syncWarningsByProvider: Map<Long, List<SettingsSyncWarning>> = emptyMap(),
     val xtreamLiveOnboardingPhaseByProvider: Map<Long, String> = emptyMap(),
     val xtreamLiveOnboardingByProvider: Map<Long, XtreamLiveOnboardingUiModel> = emptyMap(),
     val xtreamIndexSectionStatusByProvider: Map<Long, Map<String, ProviderCatalogCountStatus>> = emptyMap(),
+    /** Technical reason of the provider's last failed or partial guide sync. */
+    val guideLastErrorByProvider: Map<Long, String> = emptyMap(),
     val diagnosticsByProvider: Map<Long, ProviderDiagnosticsUiModel> = emptyMap(),
     val databaseMaintenance: DatabaseMaintenanceUiModel? = null,
     val parentalControlLevel: Int = 0,
@@ -97,11 +103,13 @@ data class SettingsUiState(
     val playerMediaSessionEnabled: Boolean = true,
     val playerBackButtonVisibility: PlayerBackButtonVisibility = PlayerBackButtonVisibility.DEFAULT,
     val playerConfirmClosePlayback: Boolean = false,
+    val showCloseButton: Boolean = false,
     val playerFastRetryOnTransientFailures: Boolean = false,
     val playerAudioDecoderMode: DecoderMode = DecoderMode.AUTO,
     val playerVideoDecoderMode: DecoderMode = DecoderMode.AUTO,
     val playerPlaybackBufferMode: PlaybackBufferMode = PlaybackBufferMode.AUTO,
     val playerAudioOutputPreference: AudioOutputPreference = AudioOutputPreference.AUTO,
+    val castAudioConversionPreference: CastAudioConversionPreference = CastAudioConversionPreference.CONVERT_UNSUPPORTED,
     val playerCompatibilityMemoryEnabled: Boolean = true,
     val playerSurfaceMode: PlayerSurfaceMode = PlayerSurfaceMode.AUTO,
     val playerVodHttpProtocolMode: VodHttpProtocolMode = VodHttpProtocolMode.COMPATIBILITY_HTTP1,
@@ -114,6 +122,8 @@ data class SettingsUiState(
     val playerControlsTimeoutSeconds: Int = 5,
     val playerLiveOverlayTimeoutSeconds: Int = 6,
     val playerLiveClockEnabled: Boolean = false,
+    val playerMovieClockEnabled: Boolean = false,
+    val playerSeriesClockEnabled: Boolean = false,
     val playerLiveClockPosition: LiveClockPosition = LiveClockPosition.TOP_END,
     val playerLiveClockSize: LiveClockSize = LiveClockSize.MEDIUM,
     val playerLiveClockFont: LiveClockFont = LiveClockFont.DIGITAL_MONO,
@@ -154,6 +164,8 @@ data class SettingsUiState(
     val driveSyncStatus: DriveSyncStatus = DriveSyncStatus(),
     val driveLastPushAt: Long? = null,
     val driveLastPullAt: Long? = null,
+    val watchProgressSyncEnabled: Boolean = true,
+    val watchProgressLastSyncedAtMs: Long? = null,
     val drivePendingSignIn: DriveSignInRequest? = null,
     val driveIsBusy: Boolean = false,
     /** Drive snapshots waiting for the user to choose one before preview/import. */
@@ -167,6 +179,10 @@ data class SettingsUiState(
     val recordingStorageState: RecordingStorageState = RecordingStorageState(),
     val wifiOnlyRecording: Boolean = false,
     val pauseDownloadsDuringPlayback: Boolean = false,
+    val phoneRotateOnPlaybackStart: Boolean = false,
+    val continuePlaybackInBackground: Boolean = false,
+    val phonePlayerLevelGestures: Boolean = true,
+    val phoneDoubleTapSeekSeconds: Int = com.streamvault.domain.settings.PHONE_DOUBLE_TAP_SEEK_SECONDS_DEFAULT,
     val recordingPaddingBeforeMinutes: Int = 0,
     val recordingPaddingAfterMinutes: Int = 0,
     val hideStremioAddons: Boolean = false,
@@ -205,7 +221,7 @@ data class SettingsUiState(
     val playerRefreshRateMatchingEnabled: Boolean = true,
     val preventStandbyDuringPlayback: Boolean = true,
     val zapAutoRevert: Boolean = true,
-    val invertLiveZapDirection: Boolean = false,
+    val liveRemoteLayout: LiveRemoteLayout = LiveRemoteLayout.DEFAULT,
     val autoPlayNextEpisode: Boolean = true,
     val categorySortModes: Map<ContentType, CategorySortMode> = emptyMap(),
     val hiddenCategories: List<Category> = emptyList(),
@@ -215,10 +231,15 @@ data class SettingsUiState(
     val refreshingEpgSourceIds: Set<Long> = emptySet(),
     val epgPendingDeleteSourceId: Long? = null,
     val epgTimeShiftMinutesByProvider: Map<Long, Int> = emptyMap(),
+    val epgTimezoneByProvider: Map<Long, String> = emptyMap(),
     val autoCheckAppUpdates: Boolean = true,
     val autoDownloadAppUpdates: Boolean = false,
     val isCheckingForUpdates: Boolean = false,
     val appUpdate: AppUpdateUiModel = AppUpdateUiModel(),
     val crashReport: CrashReportUiModel = CrashReportUiModel(),
     val viewedCrashReport: CrashReportUiModel? = null
-)
+) {
+    /** The clock's position, size and font apply once it is on for at least one content type. */
+    val anyPlayerClockEnabled: Boolean
+        get() = playerLiveClockEnabled || playerMovieClockEnabled || playerSeriesClockEnabled
+}

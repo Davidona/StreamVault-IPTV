@@ -89,6 +89,38 @@ class StalkerProviderTest {
     }
 
     @Test
+    fun authenticateWithDerivedIdentityPersistsFlagAndLiteralsButKeepsUserValues() = runTest {
+        val api = FakeStalkerApiService(
+            profile = StalkerProviderProfile(accountName = "Room", macDerivedIdentity = true)
+        )
+        val provider = StalkerProvider(
+            providerId = 0L, api = api, portalUrl = "https://portal.example.com/c/",
+            macAddress = "00:1A:79:12:34:56", deviceProfile = "MAG250", timezone = "UTC", locale = "en",
+            serialNumber = "MYSERIAL"
+        )
+        val saved = (provider.authenticate() as Result.Success).data
+        assertThat(saved.stalkerSerialNumber).isEqualTo("MYSERIAL")
+        assertThat(saved.stalkerDeviceId)
+            .isEqualTo("667094E7E8FF0347F6EC27A8E8115BE76E2AA9CD5C8F13C6FA00BCEDFAC02B41")
+        assertThat(saved.stalkerDeviceId2)
+            .isEqualTo("76BB47AD943CD405AE0D7B464481A95DAE3BF121E88D2C2AD0238B8335BD186D")
+        assertThat(StalkerAdvancedOptionsCodec.decode(saved.stalkerAdvancedOptionsJson).macDerivedIdentity).isTrue()
+    }
+
+    @Test
+    fun authenticateWithoutDerivedIdentityLeavesStoredIdentityBlank() = runTest {
+        val api = FakeStalkerApiService(profile = StalkerProviderProfile(accountName = "Room"))
+        val provider = StalkerProvider(
+            providerId = 0L, api = api, portalUrl = "https://portal.example.com/c/",
+            macAddress = "00:1A:79:12:34:56", deviceProfile = "MAG250", timezone = "UTC", locale = "en"
+        )
+        val saved = (provider.authenticate() as Result.Success).data
+        assertThat(saved.stalkerSerialNumber).isEmpty()
+        assertThat(saved.stalkerDeviceId).isEmpty()
+        assertThat(saved.stalkerAdvancedOptionsJson).isEmpty()
+    }
+
+    @Test
     fun unifiedLayoutReusesSuccessfulVodProbe() = runTest {
         val api = FakeStalkerApiService(
             profile = StalkerProviderProfile(accountName = "Room"),
@@ -747,6 +779,29 @@ class StalkerProviderTest {
     }
 
     @Test
+    fun authenticate_clamps_non_positive_max_connections_to_one() = runTest {
+        listOf(0, -3).forEach { reported ->
+            val api = FakeStalkerApiService(
+                profile = StalkerProviderProfile(accountName = "Room", maxConnections = reported)
+            )
+            val provider = StalkerProvider(
+                providerId = 7,
+                api = api,
+                portalUrl = "https://portal.example.com/c/",
+                macAddress = "00:1A:79:12:34:56",
+                deviceProfile = "MAG250",
+                timezone = "UTC",
+                locale = "en"
+            )
+
+            val result = provider.authenticate()
+
+            assertThat(result).isInstanceOf(Result.Success::class.java)
+            assertThat((result as Result.Success).data.maxConnections).isEqualTo(1)
+        }
+    }
+
+    @Test
     fun authenticate_leaves_optional_identity_fields_empty_when_not_configured() = runTest {
         val api = FakeStalkerApiService(profile = StalkerProviderProfile(accountName = "Room"))
         val provider = StalkerProvider(
@@ -1010,6 +1065,97 @@ class StalkerProviderTest {
         assertThat(secondProvider.authenticate()).isInstanceOf(Result.Success::class.java)
 
         assertThat(api.authenticateCalls).isEqualTo(2)
+    }
+
+    private fun staleTokenError(): Result<List<StalkerCategoryRecord>> = Result.error(
+        "Portal token is invalid",
+        StalkerApiError.Authorization("Portal token is invalid", portalReason = "not_valid_token")
+    )
+
+    private fun raceProvider(api: StalkerApiService) = StalkerProvider(
+        providerId = 7,
+        api = api,
+        portalUrl = "https://portal.example.com/c/",
+        macAddress = "00:1A:79:12:34:56",
+        deviceProfile = "MAG250",
+        timezone = "UTC",
+        locale = "en"
+    )
+
+    @Test
+    fun parallelAuthorizationFailuresOnTheSameStaleSessionCauseOneRehandshake() = runTest {
+        val bothInFlight = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val arrivals = java.util.concurrent.atomic.AtomicInteger()
+        // authenticate() itself probes the category endpoints, so arm the failure afterwards.
+        var armed = false
+        val api = FakeStalkerApiService(
+            profile = StalkerProviderProfile(accountName = "Room"),
+            uniqueTokens = true,
+            categoriesInterceptor = { _, session ->
+                if (armed && session.token == "token-1") {
+                    if (arrivals.incrementAndGet() == 2) bothInFlight.complete(Unit)
+                    bothInFlight.await()
+                    staleTokenError()
+                } else {
+                    null
+                }
+            }
+        )
+        val provider = raceProvider(api)
+        assertThat(provider.authenticate()).isInstanceOf(Result.Success::class.java)
+        // Drain the category snapshot authenticate() hands over so later calls hit the API.
+        provider.getVodCategories()
+        provider.getLiveCategories()
+        armed = true
+
+        val results = listOf(
+            async { provider.getVodCategories() },
+            async { provider.getLiveCategories() }
+        ).awaitAll()
+
+        assertThat(results.all { it is Result.Success }).isTrue()
+        // Initial handshake plus exactly one re-handshake for both failed requests.
+        assertThat(api.authenticateCalls).isEqualTo(2)
+    }
+
+    @Test
+    fun staleSessionFailureDoesNotInvalidateNewerSession() = runTest {
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val tokensSeenByVod = mutableListOf<String>()
+        var armed = false
+        val api = FakeStalkerApiService(
+            profile = StalkerProviderProfile(accountName = "Room"),
+            uniqueTokens = true,
+            categoriesInterceptor = { type, session ->
+                if (armed && type == ContentType.VOD) tokensSeenByVod += session.token
+                if (armed && session.token == "token-1") {
+                    // The VOD request stays in flight on the stale session until the live
+                    // request has already replaced it.
+                    if (type == ContentType.VOD) gate.await()
+                    staleTokenError()
+                } else {
+                    null
+                }
+            }
+        )
+        val provider = raceProvider(api)
+        assertThat(provider.authenticate()).isInstanceOf(Result.Success::class.java)
+
+        // Drain the category snapshot authenticate() hands over so later calls hit the API.
+        provider.getVodCategories()
+        provider.getLiveCategories()
+        armed = true
+        val vod = async { provider.getVodCategories() }
+        testScheduler.runCurrent()
+        assertThat(provider.getLiveCategories()).isInstanceOf(Result.Success::class.java)
+        assertThat(api.authenticateCalls).isEqualTo(2)
+
+        gate.complete(Unit)
+        assertThat(vod.await()).isInstanceOf(Result.Success::class.java)
+
+        // The stale failure retried on the fresh session instead of wiping it.
+        assertThat(api.authenticateCalls).isEqualTo(2)
+        assertThat(tokensSeenByVod).containsExactly("token-1", "token-2").inOrder()
     }
 
     @Test
@@ -1961,6 +2107,60 @@ class StalkerProviderTest {
         assertThat(success.data.headers).doesNotContainKey("User-Agent")
     }
 
+    @Test
+    fun resolvePlaybackInfo_does_not_reuse_cached_link_across_series_numbers() = runTest {
+        val api = FakeStalkerApiService(
+            profile = StalkerProviderProfile(accountName = "Room"),
+            createLinkUrl = "http://fdox.org:8080/play/live.php?mac=00:1A:79:BA:73:FA&stream=390414&extension=ts&play_token=abc123"
+        )
+        val provider = StalkerProvider(
+            providerId = 7,
+            api = api,
+            portalUrl = "https://portal.example.com/c/",
+            macAddress = "00:1A:79:12:34:56",
+            deviceProfile = "MAG322",
+            timezone = "UTC",
+            locale = "en"
+        )
+        val descriptor = checkNotNull(buildStalkerPlaybackDescriptor("ffmpeg http://portal.example.com/ch/390414_"))
+
+        provider.resolvePlaybackInfo(kind = StalkerStreamKind.LIVE, descriptor = descriptor, seriesNumber = 1)
+        provider.resolvePlaybackInfo(kind = StalkerStreamKind.LIVE, descriptor = descriptor, seriesNumber = 2)
+        assertThat(api.createLinkCalls).isEqualTo(2)
+
+        // Same episode again is still served from the cache.
+        provider.resolvePlaybackInfo(kind = StalkerStreamKind.LIVE, descriptor = descriptor, seriesNumber = 2)
+        assertThat(api.createLinkCalls).isEqualTo(2)
+    }
+
+    @Test
+    fun resolvePlaybackInfo_does_not_reuse_cached_link_across_archive_windows() = runTest {
+        val api = FakeStalkerApiService(
+            profile = StalkerProviderProfile(accountName = "Room"),
+            createLinkUrl = "http://fdox.org:8080/play/live.php?mac=00:1A:79:BA:73:FA&stream=390414&extension=ts&play_token=abc123"
+        )
+        val provider = StalkerProvider(
+            providerId = 7,
+            api = api,
+            portalUrl = "https://portal.example.com/c/",
+            macAddress = "00:1A:79:12:34:56",
+            deviceProfile = "MAG322",
+            timezone = "UTC",
+            locale = "en"
+        )
+        val descriptor = checkNotNull(buildStalkerPlaybackDescriptor("ffmpeg http://portal.example.com/ch/390414_"))
+
+        provider.resolvePlaybackInfo(
+            kind = StalkerStreamKind.ARCHIVE, descriptor = descriptor,
+            archiveStartSeconds = 1_700_000_000L, archiveEndSeconds = 1_700_003_600L
+        )
+        provider.resolvePlaybackInfo(
+            kind = StalkerStreamKind.ARCHIVE, descriptor = descriptor,
+            archiveStartSeconds = 1_700_003_600L, archiveEndSeconds = 1_700_007_200L
+        )
+        assertThat(api.createLinkCalls).isEqualTo(2)
+    }
+
     private class FakeStalkerApiService(
         private val profile: StalkerProviderProfile,
         private val liveStreams: List<StalkerItemRecord> = emptyList(),
@@ -1983,7 +2183,9 @@ class StalkerProviderTest {
         private val vodFiles: List<StalkerItemRecord> = emptyList(),
         private val vodFilesResult: Result<List<StalkerItemRecord>>? = null,
         private val createLinkResultsByCmd: Map<String, Result<String>> = emptyMap(),
-        private val vodPageResultsByPage: Map<Int, StalkerPagedItems> = emptyMap()
+        private val vodPageResultsByPage: Map<Int, StalkerPagedItems> = emptyMap(),
+        private val uniqueTokens: Boolean = false,
+        private val categoriesInterceptor: (suspend (ContentType, StalkerSession) -> Result<List<StalkerCategoryRecord>>?)? = null
     ) : StalkerApiService, StalkerRawVodPageApi {
         var createLinkCalls: Int = 0
             private set
@@ -2016,7 +2218,7 @@ class StalkerProviderTest {
                 StalkerSession(
                     loadUrl = "https://portal.example.com/server/load.php",
                     portalReferer = "https://portal.example.com/c/",
-                    token = "token"
+                    token = if (uniqueTokens) "token-$authenticateCalls" else "token"
                 ) to this.profile
             )
         }
@@ -2024,7 +2226,10 @@ class StalkerProviderTest {
         override suspend fun getLiveCategories(
             session: StalkerSession,
             profile: StalkerDeviceProfile
-        ) = liveCategoryResults.removeFirstOrNull() ?: Result.success(emptyList<StalkerCategoryRecord>())
+        ): Result<List<StalkerCategoryRecord>> {
+            categoriesInterceptor?.invoke(ContentType.LIVE, session)?.let { return it }
+            return liveCategoryResults.removeFirstOrNull() ?: Result.success(emptyList<StalkerCategoryRecord>())
+        }
 
         override suspend fun getLiveStreams(
             session: StalkerSession,
@@ -2046,6 +2251,7 @@ class StalkerProviderTest {
             profile: StalkerDeviceProfile
         ): Result<List<StalkerCategoryRecord>> {
             vodCategoryCalls++
+            categoriesInterceptor?.invoke(ContentType.VOD, session)?.let { return it }
             return vodCategoriesResult ?: Result.success(vodCategories)
         }
 

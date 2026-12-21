@@ -28,6 +28,7 @@ public data class SettingsScreenLabels(
     val videoDecoderModeLabel: String,
     val playbackBufferModeLabel: String,
     val audioOutputPreferenceLabel: String,
+    val castAudioConversionPreferenceLabel: String,
     val surfaceModeLabel: String,
     val vodHttpProtocolLabel: String,
     val controlsTimeoutLabel: String,
@@ -98,6 +99,9 @@ public fun rememberSettingsScreenLabels(
     }
     val audioOutputPreferenceLabel = remember(uiState.playerAudioOutputPreference, context) {
         formatAudioOutputPreferenceLabel(uiState.playerAudioOutputPreference, context)
+    }
+    val castAudioConversionPreferenceLabel = remember(uiState.castAudioConversionPreference, context) {
+        formatCastAudioConversionPreferenceLabel(uiState.castAudioConversionPreference, context)
     }
     val surfaceModeLabel = remember(uiState.playerSurfaceMode, context) {
         formatSurfaceModeLabel(uiState.playerSurfaceMode, context)
@@ -207,6 +211,7 @@ public fun rememberSettingsScreenLabels(
         videoDecoderModeLabel = videoDecoderModeLabel,
         playbackBufferModeLabel = playbackBufferModeLabel,
         audioOutputPreferenceLabel = audioOutputPreferenceLabel,
+        castAudioConversionPreferenceLabel = castAudioConversionPreferenceLabel,
         surfaceModeLabel = surfaceModeLabel,
         vodHttpProtocolLabel = vodHttpProtocolLabel,
         controlsTimeoutLabel = controlsTimeoutLabel,
@@ -313,7 +318,6 @@ public fun formatPlaybackBufferModeLabel(
     context: Context
 ): String = when (mode) {
     PlaybackBufferMode.AUTO -> context.getString(R.string.settings_live_buffer_auto)
-    PlaybackBufferMode.SMALL -> context.getString(R.string.settings_live_buffer_small)
     PlaybackBufferMode.MEDIUM -> context.getString(R.string.settings_live_buffer_medium)
     PlaybackBufferMode.LARGE -> context.getString(R.string.settings_live_buffer_large)
 }
@@ -332,6 +336,6 @@ private fun formatExternalPlaybackModeLabel(
     context: Context
 ): String = when (mode) {
     com.streamvault.domain.model.ExternalPlaybackMode.INTERNAL_PLAYER -> context.getString(R.string.settings_external_playback_mode_internal)
-    com.streamvault.domain.model.ExternalPlaybackMode.ASK_EVERY_TIME -> context.getString(R.string.settings_external_playback_mode_external)
+    com.streamvault.domain.model.ExternalPlaybackMode.ASK_EVERY_TIME -> context.getString(R.string.settings_external_playback_mode_ask)
     com.streamvault.domain.model.ExternalPlaybackMode.EXTERNAL_PLAYER -> context.getString(R.string.settings_external_playback_mode_external)
 }

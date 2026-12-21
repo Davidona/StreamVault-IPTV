@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_dns_title">DNS امن</string>
+    <string name="private_dns_description">استفاده از سرور DNS رمزگذاری‌شده فقط برای StreamVault</string>
+    <string name="private_dns_help">StreamVault به‌طور پیش‌فرض از DNS دستگاه شما استفاده می‌کند، از جمله تنظیم DNS خصوصی در Android. در زیر یک سرور DNS امن انتخاب کنید تا فقط برای StreamVault استفاده شود، مثلاً در تلویزیون‌هایی که DNS خصوصی را پنهان می‌کنند.</string>
+    <string name="private_dns_device_status">DNS خصوصی دستگاه</string>
+    <string name="private_dns_device_off">خاموش</string>
+    <string name="private_dns_device_automatic">خودکار</string>
+    <string name="private_dns_device_unknown">توسط این دستگاه گزارش نمی‌شود</string>
+    <string name="private_dns_option_device">DNS دستگاه (پیش‌فرض)</string>
+    <string name="private_dns_option_device_summary">از DNS تنظیم‌شده در دستگاه شما استفاده می‌کند</string>
+    <string name="private_dns_option_preset_summary">رمزگذاری‌شده با DNS over HTTPS</string>
+    <string name="private_dns_option_custom_doh">DNS over HTTPS سفارشی</string>
+    <string name="private_dns_option_custom_dot">DNS over TLS سفارشی</string>
+    <string name="private_dns_not_set">تنظیم نشده</string>
+    <string name="private_dns_selected_value">انتخاب‌شده · %1$s</string>
+    <string name="private_dns_strict">مسدود کردن اتصال‌ها در صورت خطای DNS امن</string>
+    <string name="private_dns_strict_summary">وقتی خاموش باشد، تا زمانی که سرور DNS امن در دسترس نیست، StreamVault از DNS دستگاه شما استفاده می‌کند.</string>
+    <string name="private_dns_strict_unavailable">ابتدا یک سرور DNS امن انتخاب کنید.</string>
+    <string name="private_dns_test">آزمایش سرور DNS</string>
+    <string name="private_dns_test_idle">بررسی می‌کند که سرور DNS انتخاب‌شده پاسخ می‌دهد</string>
+    <string name="private_dns_test_running">در حال آزمایش…</string>
+    <string name="private_dns_test_working">کار می‌کند · %1$d میلی‌ثانیه</string>
+    <string name="private_dns_test_unreachable">دسترسی به سرور DNS ممکن نشد</string>
+    <string name="private_dns_test_invalid">نشانی سرور معتبر نیست</string>
+    <string name="private_dns_save_failed">تنظیم DNS ذخیره نشد. دوباره امتحان کنید.</string>
+    <string name="private_dns_doh_dialog_subtitle">نشانی کامل https:// سرور DNS را وارد کنید، مثلاً https://dns.nextdns.io/abc123</string>
+    <string name="private_dns_dot_dialog_subtitle">نام میزبان سرور DNS را مانند تنظیم DNS خصوصی در Android وارد کنید، مثلاً dns.adguard-dns.com</string>
+    <string name="private_dns_address_label">نشانی سرور</string>
+    <string name="private_dns_use_device_hostname">استفاده از سرور دستگاه: %1$s</string>
+    <string name="private_dns_invalid_doh">نشانی‌ای وارد کنید که با https:// شروع شود</string>
+    <string name="private_dns_invalid_dot">نام میزبانی مانند dns.example.com وارد کنید</string>
+</resources>

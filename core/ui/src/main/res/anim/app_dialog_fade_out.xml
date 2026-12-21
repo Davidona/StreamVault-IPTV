@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Same duration and linear curve as the Compose enter fade and the scrim in DialogScrim.kt, so all three move together. -->
+<alpha xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="150"
+    android:fromAlpha="1.0"
+    android:interpolator="@android:anim/linear_interpolator"
+    android:toAlpha="0.0" />

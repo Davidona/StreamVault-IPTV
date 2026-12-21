@@ -99,7 +99,8 @@ internal fun StremioMetaDto.toDomain(): StremioMetaDetail? {
         director = director.asStringOrStringList(),
         videos = videos.orEmpty().mapNotNull { it.toDomain() },
         defaultVideoId = behaviorHints?.defaultVideoId?.trim()?.takeIf(String::isNotEmpty),
-        isLive = type.equals("tv", ignoreCase = true) || behaviorHints?.isLive == true || behaviorHints?.hasScheduledVideos == true,
+        // hasScheduledVideos means "more episodes are coming" (Cinemeta sets it on ongoing series), not a live stream.
+        isLive = type.equals("tv", ignoreCase = true) || behaviorHints?.isLive == true,
         hasScheduledVideos = behaviorHints?.hasScheduledVideos == true,
         links = links.orEmpty().mapNotNull { link ->
             val name = link.name?.trim()?.takeIf(String::isNotEmpty) ?: return@mapNotNull null

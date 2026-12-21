@@ -160,4 +160,6 @@
     <string name="stremio_service_save">儲存</string>
     <string name="stremio_parental_pin_not_set">尚未設定家長監護 PIN。請在 設定 &gt; 隱私 中建立 PIN，以開啟受保護的內容。</string>
     <string name="stremio_parental_pin_locked_out">PIN 錯誤次數過多。請在 %1$d 分鐘後再試一次。</string>
+    <string name="stremio_more_actions">更多動作</string>
+    <string name="stremio_open_link">在瀏覽器中開啟</string>
 </resources>

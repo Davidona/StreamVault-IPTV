@@ -30,6 +30,9 @@ internal class SyncErrorSanitizer {
             is SSLException -> "Provider connection failed."
             is SocketException -> "Provider connection was interrupted."
             is XtreamNetworkException -> "Provider connection failed."
+            // Messages are authored in SyncManagerM3uImporter / UrlSecurityPolicy and are safe to
+            // show; sanitize() below still redacts any URL or credential that slipped in.
+            is PlaylistDownloadException -> error.message?.takeIf { it.isNotBlank() } ?: "Playlist download failed."
             is IllegalStateException -> classifyIllegalState(error.message, fallback)
             else -> fallback
         }

@@ -79,4 +79,9 @@
     <string name="plugins_deactivating">กำลังปิดใช้งาน %1$s...</string>
     <string name="plugins_review_settings">ตรวจสอบการตั้งค่าปลั๊กอินที่ไฮไลต์ไว้</string>
     <string name="plugins_operation_running">การดำเนินการของปลั๊กอินยังคงทำงานอยู่</string>
+    <string name="downloads_section_movies">ภาพยนตร์</string>
+    <string name="downloads_section_other_episodes">ตอนอื่นๆ</string>
+  <string name="welcome_phone_title">IPTV พรีเมียม ไม่ว่าคุณจะอยู่ที่ไหน</string>
+  <string name="welcome_phone_subtitle">ดูช่องสด ภาพยนตร์ และซีรีส์จากผู้ให้บริการของคุณเอง เพิ่มผู้ให้บริการเพื่อเริ่มต้น</string>
+  <string name="welcome_loading_subtitle_slow">กำลังรีเฟรชคลังของคุณ ระบบจะเปิดทันทีที่พร้อม</string>
 </resources>

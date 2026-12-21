@@ -33,6 +33,7 @@ internal object AppRoutePatterns {
     const val SEARCH = CatalogRoutePatterns.SEARCH
     const val SEARCH_DESTINATION = CatalogRoutePatterns.SEARCH_DESTINATION
     const val PROVIDER_SETUP = ProviderRoutePatterns.PROVIDER_SETUP
+    const val SINGLE_STREAM = ProviderRoutePatterns.SINGLE_STREAM
     const val MOVIE_DETAIL = CatalogRoutePatterns.MOVIE_DETAIL
     const val SERIES_DETAIL = CatalogRoutePatterns.SERIES_DETAIL
     const val PARENTAL_CONTROL_GROUPS = "parental_control_groups/{providerId}"
@@ -68,7 +69,7 @@ internal object AppRouteCodec {
                 add("openTrakt=true")
             }
         }.takeIf { it.isNotEmpty() }
-            ?.joinToString(prefix = "${AppRoutePatterns.SETTINGS}?")
+            ?.joinToString(separator = "&", prefix = "${AppRoutePatterns.SETTINGS}?")
             ?: AppRoutePatterns.SETTINGS
         AppDestination.Plugins -> AppRoutePatterns.PLUGINS
         AppDestination.Addons -> AppRoutePatterns.ADDONS
@@ -78,8 +79,11 @@ internal object AppRouteCodec {
         is AppDestination.ProviderSetup -> {
             val providerId = destination.providerId ?: -1L
             val importUri = Uri.encode(destination.importUri ?: "")
-            "${AppRoutePatterns.PROVIDER_SETUP.substringBefore('?')}?providerId=$providerId&importUri=$importUri"
+            val m3uUrl = destination.m3uUrl?.takeIf(String::isNotBlank)?.let { "&m3uUrl=${Uri.encode(it)}" }.orEmpty()
+            "${AppRoutePatterns.PROVIDER_SETUP.substringBefore('?')}?providerId=$providerId&importUri=$importUri$m3uUrl"
         }
+        is AppDestination.SingleStream ->
+            "${AppRoutePatterns.SINGLE_STREAM.substringBefore('?')}?url=${Uri.encode(destination.prefillUrl.orEmpty())}"
         is AppDestination.MovieDetail -> {
             val returnRoute = destination.returnDestination?.let(::encode).orEmpty()
             "movie_detail/${destination.movieId}?returnRoute=${Uri.encode(returnRoute)}"
@@ -131,7 +135,11 @@ internal object AppRouteCodec {
             )
             path == AppRoutePatterns.PROVIDER_SETUP.substringBefore('?') -> AppDestination.ProviderSetup(
                 providerId = query.longOrNull("providerId")?.let(::normalizeSentinel),
-                importUri = query["importUri"]?.takeIf(String::isNotBlank)
+                importUri = query["importUri"]?.takeIf(String::isNotBlank),
+                m3uUrl = query["m3uUrl"]?.takeIf(String::isNotBlank)
+            )
+            path == AppRoutePatterns.SINGLE_STREAM.substringBefore('?') -> AppDestination.SingleStream(
+                prefillUrl = query["url"]?.takeIf(String::isNotBlank)
             )
             path.startsWith("movie_detail/") -> decodeMovieDetail(path, query)
             path.startsWith("series_detail/") -> decodeSeriesDetail(path, query)
@@ -222,8 +230,8 @@ internal object Routes {
     const val PARENTAL_CONTROL_GROUPS = AppRoutePatterns.PARENTAL_CONTROL_GROUPS
     const val MULTI_VIEW = AppRoutePatterns.MULTI_VIEW
 
-    fun providerSetup(providerId: Long? = null, importUri: String? = null): String =
-        AppRouteCodec.encode(AppDestination.ProviderSetup(providerId, importUri))
+    fun providerSetup(providerId: Long? = null, importUri: String? = null, m3uUrl: String? = null): String =
+        AppRouteCodec.encode(AppDestination.ProviderSetup(providerId, importUri, m3uUrl))
 
     fun liveTv(categoryId: Long? = null): String =
         AppRouteCodec.encode(AppDestination.LiveTv(categoryId))

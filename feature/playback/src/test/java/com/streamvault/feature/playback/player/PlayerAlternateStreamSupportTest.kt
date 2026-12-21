@@ -10,7 +10,6 @@ import org.junit.Test
 class PlayerAlternateStreamSupportTest {
     @Test
     fun buildXtreamLiveTsFallbackUrl_convertsLiveHlsInternalUrlToTs() {
-        val channel = Channel(id = 10, name = "Live", providerId = 7, streamId = 61351)
         val currentUrl = ProviderInternalStreamUrl.build(
             providerId = 7,
             kind = ProviderInternalStreamKind.LIVE,
@@ -19,7 +18,6 @@ class PlayerAlternateStreamSupportTest {
         )
 
         val fallbackUrl = buildXtreamLiveTsFallbackUrl(
-            channel = channel,
             currentStreamUrl = currentUrl,
             currentResolvedPlaybackUrl = "http://example.test/live/user/pass/61351.m3u8"
         )
@@ -35,48 +33,74 @@ class PlayerAlternateStreamSupportTest {
     }
 
     @Test
-    fun buildXtreamLiveTsFallbackUrl_usesChannelIdentifiersForResolvedHlsUrl() {
-        val channel = Channel(id = 10, name = "Live", providerId = 7, streamId = 61351)
-
-        val fallbackUrl = buildXtreamLiveTsFallbackUrl(
-            channel = channel,
-            currentStreamUrl = "http://example.test/live/user/pass/61351.m3u8",
-            currentResolvedPlaybackUrl = "http://example.test/live/user/pass/61351.m3u8?token=abc"
-        )
-
-        assertThat(fallbackUrl).isEqualTo(
-            ProviderInternalStreamUrl.build(
-                providerId = 7,
-                kind = ProviderInternalStreamKind.LIVE,
-                streamId = 61351,
-                containerExtension = "ts"
+    fun buildXtreamLiveTsFallbackUrl_ignoresDirectHlsUrl() {
+        assertThat(
+            buildXtreamLiveTsFallbackUrl(
+                currentStreamUrl = "http://example.test/hls/index.m3u8",
+                currentResolvedPlaybackUrl = "http://example.test/hls/index.m3u8"
             )
-        )
+        ).isNull()
     }
 
     @Test
-    fun buildXtreamLiveTsFallbackUrl_extractsStreamIdFromResolvedLivePath() {
-        val channel = Channel(id = 10, name = "Live", providerId = 7, streamId = 0)
-
-        val fallbackUrl = buildXtreamLiveTsFallbackUrl(
-            channel = channel,
-            currentStreamUrl = "https://example.test/live/user/pass/61351.m3u8",
-            currentResolvedPlaybackUrl = "https://example.test/proxy/live/user/pass/61351.m3u8?token=abc"
-        )
-
-        assertThat(fallbackUrl).isEqualTo(
-            ProviderInternalStreamUrl.build(
-                providerId = 7,
-                kind = ProviderInternalStreamKind.LIVE,
-                streamId = 61351,
-                containerExtension = "ts"
+    fun buildXtreamLiveTsFallbackUrl_ignoresDirectUrlShapedLikeAnXtreamPath() {
+        assertThat(
+            buildXtreamLiveTsFallbackUrl(
+                currentStreamUrl = "http://example.test/live/user/pass/61351.m3u8",
+                currentResolvedPlaybackUrl = "http://example.test/live/user/pass/61351.m3u8?token=abc"
             )
+        ).isNull()
+    }
+
+    @Test
+    fun selectNextLiveRecoveryCandidate_offersNothingForSingleM3uHlsChannel() {
+        val url = "http://example.test/hls/index.m3u8"
+        val channel = Channel(id = 10, name = "Live", providerId = 7, streamId = 10, streamUrl = url)
+
+        listOf(false, true).forEach { preferTsFallback ->
+            assertThat(
+                selectNextLiveRecoveryCandidate(
+                    channel = channel,
+                    currentVariantId = 10,
+                    currentStreamUrl = url,
+                    currentResolvedPlaybackUrl = url,
+                    triedAlternativeStreams = setOf(url),
+                    failedStreamsThisSession = mapOf(url to 1),
+                    preferXtreamTsFallback = preferTsFallback
+                )
+            ).isNull()
+        }
+    }
+
+    @Test
+    fun selectNextLiveRecoveryCandidate_stillOffersAlternateForM3uHlsChannel() {
+        val url = "http://example.test/hls/index.m3u8"
+        val backup = "http://example.test/hls/backup.m3u8"
+        val channel = Channel(
+            id = 10,
+            name = "Live",
+            providerId = 7,
+            streamId = 10,
+            streamUrl = url,
+            alternativeStreams = listOf(backup)
         )
+
+        val candidate = selectNextLiveRecoveryCandidate(
+            channel = channel,
+            currentVariantId = 10,
+            currentStreamUrl = url,
+            currentResolvedPlaybackUrl = url,
+            triedAlternativeStreams = emptySet(),
+            failedStreamsThisSession = emptyMap(),
+            preferXtreamTsFallback = true
+        )
+
+        assertThat(candidate?.kind).isEqualTo(LiveRecoveryCandidateKind.ALTERNATE)
+        assertThat(candidate?.url).isEqualTo(backup)
     }
 
     @Test
     fun buildXtreamLiveTsFallbackUrl_ignoresNonLiveInternalUrl() {
-        val channel = Channel(id = 10, name = "Movie", providerId = 7, streamId = 61351)
         val currentUrl = ProviderInternalStreamUrl.build(
             providerId = 7,
             kind = ProviderInternalStreamKind.MOVIE,
@@ -86,7 +110,6 @@ class PlayerAlternateStreamSupportTest {
 
         assertThat(
             buildXtreamLiveTsFallbackUrl(
-                channel = channel,
                 currentStreamUrl = currentUrl,
                 currentResolvedPlaybackUrl = "http://example.test/movie/user/pass/61351.m3u8"
             )
@@ -95,11 +118,8 @@ class PlayerAlternateStreamSupportTest {
 
     @Test
     fun buildXtreamLiveTsFallbackUrl_ignoresUppercaseNonLiveInternalUrl() {
-        val channel = Channel(id = 10, name = "Movie", providerId = 7, streamId = 61351)
-
         assertThat(
             buildXtreamLiveTsFallbackUrl(
-                channel = channel,
                 currentStreamUrl = "xtream://7/MOVIE/61351?ext=m3u8",
                 currentResolvedPlaybackUrl = "http://example.test/movie/user/pass/61351.m3u8"
             )
@@ -108,7 +128,6 @@ class PlayerAlternateStreamSupportTest {
 
     @Test
     fun buildXtreamLiveTsFallbackUrl_ignoresAlreadyTsLiveUrl() {
-        val channel = Channel(id = 10, name = "Live", providerId = 7, streamId = 61351)
         val currentUrl = ProviderInternalStreamUrl.build(
             providerId = 7,
             kind = ProviderInternalStreamKind.LIVE,
@@ -118,7 +137,6 @@ class PlayerAlternateStreamSupportTest {
 
         assertThat(
             buildXtreamLiveTsFallbackUrl(
-                channel = channel,
                 currentStreamUrl = currentUrl,
                 currentResolvedPlaybackUrl = "http://example.test/live/user/pass/61351.ts"
             )
@@ -127,7 +145,6 @@ class PlayerAlternateStreamSupportTest {
 
     @Test
     fun selectXtreamLiveTsFallbackUrl_skipsTriedFallback() {
-        val channel = Channel(id = 10, name = "Live", providerId = 7, streamId = 61351)
         val fallbackUrl = ProviderInternalStreamUrl.build(
             providerId = 7,
             kind = ProviderInternalStreamKind.LIVE,
@@ -137,7 +154,6 @@ class PlayerAlternateStreamSupportTest {
 
         assertThat(
             selectXtreamLiveTsFallbackUrl(
-                channel = channel,
                 currentStreamUrl = "xtream://7/live/61351?ext=m3u8",
                 currentResolvedPlaybackUrl = "http://example.test/live/user/pass/61351.m3u8",
                 triedAlternativeStreams = setOf(fallbackUrl),
@@ -148,7 +164,6 @@ class PlayerAlternateStreamSupportTest {
 
     @Test
     fun selectXtreamLiveTsFallbackUrl_skipsFailedFallback() {
-        val channel = Channel(id = 10, name = "Live", providerId = 7, streamId = 61351)
         val fallbackUrl = ProviderInternalStreamUrl.build(
             providerId = 7,
             kind = ProviderInternalStreamKind.LIVE,
@@ -158,7 +173,6 @@ class PlayerAlternateStreamSupportTest {
 
         assertThat(
             selectXtreamLiveTsFallbackUrl(
-                channel = channel,
                 currentStreamUrl = "xtream://7/live/61351?ext=m3u8",
                 currentResolvedPlaybackUrl = "http://example.test/live/user/pass/61351.m3u8",
                 triedAlternativeStreams = emptySet(),

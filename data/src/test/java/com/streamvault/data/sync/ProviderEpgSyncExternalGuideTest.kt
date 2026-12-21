@@ -77,8 +77,7 @@ class ProviderEpgSyncExternalGuideTest {
             sanitizeThrowableMessage = { it?.message.orEmpty() },
             progress = { _, _, _ -> },
             movieRequestTimeoutMillis = 1000L,
-            seriesRequestTimeoutMillis = 1000L,
-            recoveryAbortWarningSuffix = "Review probe"
+            seriesRequestTimeoutMillis = 1000L
         ),
         progress = { _, _, _ -> },
         sanitizeThrowableMessage = { it?.message.orEmpty() }
@@ -93,7 +92,7 @@ class ProviderEpgSyncExternalGuideTest {
 
         val result = run(provider())
 
-        assertThat(result.warnings).containsExactly("External EPG source refresh failed.")
+        assertThat(result.warnings.map(com.streamvault.domain.sync.SyncMessages::english)).containsExactly("External EPG source refresh failed.")
         verify(sources).resolveForProvider(7L, setOf(3L))
         verify(metadata, never()).updateMetadata(any())
     }
@@ -104,7 +103,7 @@ class ProviderEpgSyncExternalGuideTest {
 
         val result = run(provider())
 
-        assertThat(result.warnings).containsExactly("External EPG resolution failed.")
+        assertThat(result.warnings.map(com.streamvault.domain.sync.SyncMessages::english)).containsExactly("External EPG resolution failed.")
         verify(sources).refreshAllForProvider(7L)
         verify(metadata, never()).updateMetadata(any())
     }
@@ -116,7 +115,7 @@ class ProviderEpgSyncExternalGuideTest {
 
         val result = run(provider())
 
-        assertThat(result.warnings)
+        assertThat(result.warnings.map(com.streamvault.domain.sync.SyncMessages::english))
             .containsExactly("External EPG source refresh failed.", "External EPG resolution failed.").inOrder()
         verify(metadata, never()).updateMetadata(any())
     }

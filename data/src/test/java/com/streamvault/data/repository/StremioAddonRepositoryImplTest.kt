@@ -7,10 +7,14 @@ import com.streamvault.data.remote.stremio.StremioAddonClient
 import com.streamvault.domain.model.stremio.StremioCatalogQuery
 import com.streamvault.domain.model.stremio.StremioMediaType
 import com.streamvault.domain.repository.StremioResourceResolver
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.Dispatcher
@@ -107,6 +111,28 @@ class StremioAddonRepositoryImplTest {
         assertThat(duplicate.isError).isTrue()
         assertThat(duplicate.errorMessageOrNull()).contains("already installed")
         assertThat(dao.getAll()).hasSize(1)
+    }
+
+    @Test
+    fun `same manifest id from another url replaces the installed addon in place`() = runTest {
+        server.enqueue(manifestResponse("com.one", "One"))
+        server.enqueue(manifestResponse("com.two", "Two"))
+        server.enqueue(manifestResponse("com.one", "One configured"))
+        val first = repository.installAddon("${baseUrl()}/one").getOrNull()!!
+        repository.installAddon("${baseUrl()}/two")
+        repository.setAddonEnabled(first.id, false)
+        repository.setCatalogEnabled(first.id, "movie:top", false)
+
+        val replaced = repository.installAddon("${baseUrl()}/one-configured?profile=a").getOrNull()!!
+
+        assertThat(replaced.id).isEqualTo(first.id)
+        assertThat(replaced.installUrl).contains("one-configured")
+        assertThat(replaced.installUrl).isNotEqualTo(first.installUrl)
+        assertThat(replaced.name).isEqualTo("One configured")
+        assertThat(replaced.enabled).isFalse()
+        assertThat(replaced.sortOrder).isEqualTo(first.sortOrder)
+        assertThat(replaced.isCatalogEnabled("movie:top")).isFalse()
+        assertThat(dao.getAll().map { it.manifestId }).containsExactly("com.one", "com.two").inOrder()
     }
 
     @Test
@@ -446,6 +472,49 @@ class StremioAddonRepositoryImplTest {
     }
 
     @Test
+    fun `concurrent moves of different addons are both applied`() = runTest {
+        listOf("a", "b", "c", "d").forEachIndexed { index, name ->
+            dao.insert(entity(name, index))
+        }
+        val ids = dao.getAll().associate { it.name to it.id }
+
+        listOf(
+            async { repository.moveAddon(ids.getValue("a"), 1) },
+            async { repository.moveAddon(ids.getValue("d"), -1) }
+        ).awaitAll()
+
+        assertThat(dao.getAll().map { it.name }).containsExactly("b", "a", "d", "c").inOrder()
+        assertThat(dao.getAll().map { it.sortOrder }).containsExactly(0, 1, 2, 3).inOrder()
+    }
+
+    @Test
+    fun `concurrent catalog toggles on one addon are both stored`() = runTest {
+        val id = dao.insert(entity("a", 0))
+
+        listOf(
+            async { repository.setCatalogEnabled(id, "movie:top", false) },
+            async { repository.setCatalogEnabled(id, "series:top", false) }
+        ).awaitAll()
+
+        val addon = repository.getAddon(id)!!
+        assertThat(addon.isCatalogEnabled("movie:top")).isFalse()
+        assertThat(addon.isCatalogEnabled("series:top")).isFalse()
+    }
+
+    private fun entity(name: String, order: Int) = StremioAddonEntity(
+        installUrl = "https://example.test/$name/manifest.json",
+        manifestId = "com.$name",
+        name = name,
+        version = "1",
+        manifestJson = "{}",
+        enabled = true,
+        sortOrder = order,
+        catalogSettingsJson = "",
+        createdAt = 0,
+        updatedAt = 0
+    )
+
+    @Test
     fun `catalog settings codec ignores junk and round-trips`() {
         assertThat(StremioCatalogSettingsCodec.decode("")).isEmpty()
         assertThat(StremioCatalogSettingsCodec.decode("not json")).isEmpty()
@@ -498,11 +567,62 @@ private class FakeStremioAddonDao : StremioAddonDao {
 
     override fun observeAll(): Flow<List<StremioAddonEntity>> = addons.asStateFlow()
 
-    override suspend fun getAll(): List<StremioAddonEntity> =
-        addons.value.sortedWith(compareBy({ it.sortOrder }, { it.id }))
+    // Room serialises transactions; the fake does the same, while plain reads yield so that any
+    // read-then-write done outside a transaction would interleave and lose an update.
+    private val transactionLock = Mutex()
 
-    override suspend fun getById(id: Long): StremioAddonEntity? =
-        addons.value.firstOrNull { it.id == id }
+    private suspend inline fun <T> inTransaction(block: () -> T): T {
+        transactionLock.lock()
+        try {
+            return block()
+        } finally {
+            transactionLock.unlock()
+        }
+    }
+
+    override suspend fun getAll(): List<StremioAddonEntity> {
+        val snapshot = addons.value.sortedWith(compareBy({ it.sortOrder }, { it.id }))
+        yield()
+        return snapshot
+    }
+
+    override suspend fun getById(id: Long): StremioAddonEntity? {
+        val snapshot = addons.value.firstOrNull { it.id == id }
+        yield()
+        return snapshot
+    }
+
+    override suspend fun getByManifestId(manifestId: String): StremioAddonEntity? =
+        addons.value.sortedWith(compareBy({ it.sortOrder }, { it.id })).firstOrNull { it.manifestId == manifestId }
+
+    override suspend fun replaceInstall(
+        id: Long,
+        installUrl: String,
+        manifestId: String,
+        name: String,
+        version: String,
+        manifestJson: String,
+        updatedAt: Long,
+        manifestRefreshedAt: Long
+    ) {
+        addons.value = addons.value.map {
+            if (it.id == id) it.copy(
+                installUrl = installUrl,
+                manifestId = manifestId,
+                name = name,
+                version = version,
+                manifestJson = manifestJson,
+                updatedAt = updatedAt,
+                manifestRefreshedAt = manifestRefreshedAt
+            ) else it
+        }
+    }
+
+    override suspend fun moveAddon(id: Long, offset: Int, updatedAt: Long): Boolean =
+        inTransaction { super.moveAddon(id, offset, updatedAt) }
+
+    override suspend fun setCatalogEnabled(id: Long, catalogKey: String, enabled: Boolean, updatedAt: Long): Boolean =
+        inTransaction { super.setCatalogEnabled(id, catalogKey, enabled, updatedAt) }
 
     override suspend fun getByInstallUrl(installUrl: String): StremioAddonEntity? =
         addons.value.firstOrNull { it.installUrl == installUrl }

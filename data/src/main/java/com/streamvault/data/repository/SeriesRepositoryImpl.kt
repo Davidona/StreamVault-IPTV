@@ -20,6 +20,8 @@ import com.streamvault.data.security.CredentialDecryptionException
 import com.streamvault.data.sync.ContentCachePolicy
 import com.streamvault.data.sync.CatalogHydrationCommands
 import com.streamvault.data.util.VodPresentationSettings
+import com.streamvault.data.util.containsCjk
+import com.streamvault.data.util.requiresNormalizedSearch
 import com.streamvault.data.util.MAX_VOD_GROUP_MEMBERS
 import com.streamvault.data.util.findSeriesGroups
 import com.streamvault.data.util.observeVodPresentationSettings
@@ -88,6 +90,7 @@ class SeriesRepositoryImpl @Inject constructor(
 ) : SeriesRepository {
     private companion object {
         const val MAX_BACKGROUND_CATEGORY_REFRESHES = 256
+        const val MAX_SQL_HIDDEN_CATEGORY_IDS = 900
         const val TAG = "SeriesRepository"
         const val SEARCH_RESULT_LIMIT = 200
         const val SEARCH_OVERSAMPLE_LIMIT = 500
@@ -244,7 +247,10 @@ class SeriesRepositoryImpl @Inject constructor(
                 flowOf(emptyMap())
             } else channelFlow {
                 val provider = loadCompatibilityProvider(providerId)
-                val previewCategories = if (provider?.type == ProviderType.STALKER_PORTAL) {
+                // Series switched off: show stored previews only. The wildcard check below can call
+                // the portal, so it is skipped too.
+                val hydrationAllowed = provider?.seriesAllowed() != false
+                val previewCategories = if (hydrationAllowed && provider?.type == ProviderType.STALKER_PORTAL) {
                     val stalkerProvider = createStalkerProvider(providerId)
                     if (stalkerProvider == null) {
                         filteredCategories
@@ -262,7 +268,7 @@ class SeriesRepositoryImpl @Inject constructor(
                     send(emptyMap())
                     return@channelFlow
                 }
-                if (provider != null &&
+                if (provider != null && hydrationAllowed &&
                     (provider.type == ProviderType.XTREAM_CODES || provider.type == ProviderType.STALKER_PORTAL)
                 ) {
                     previewCategories.forEach { category ->
@@ -309,6 +315,38 @@ class SeriesRepositoryImpl @Inject constructor(
             .combine(seriesPresentationSettingsFlow) { list, settings ->
                 buildPresentedSeries(list, settings).take(limit)
             }.flowOn(Dispatchers.Default)
+
+    override fun getTopRatedPreviewExcludingHiddenCategories(
+        providerId: Long,
+        hiddenCategoryIds: Set<Long>,
+        limit: Int
+    ): Flow<List<Series>> {
+        if (hiddenCategoryIds.isEmpty()) return getTopRatedPreview(providerId, limit)
+        // SQLite caps bound variables (999 on older devices); beyond that, over-fetch and filter in memory.
+        if (hiddenCategoryIds.size > MAX_SQL_HIDDEN_CATEGORY_IDS) {
+            return getTopRatedPreview(providerId, limit * 8).map { series ->
+                series.filterNot { item -> item.categoryId?.let(hiddenCategoryIds::contains) == true }
+                    .take(limit)
+            }
+        }
+        return combine(
+            seriesDao.getTopRatedPreviewExcludingHiddenCategories(
+                providerId = providerId,
+                hiddenCategoryIds = hiddenCategoryIds.toList(),
+                limit = limit
+            ),
+            preferencesRepository.parentalControlLevel
+        ) { entities, level: Int ->
+            if (level >= 3) {
+                entities.filter { !it.isUserProtected }
+            } else {
+                entities
+            }
+        }.map { list -> list.map { it.toDomain() } }
+            .combine(seriesPresentationSettingsFlow) { list, settings ->
+                buildPresentedSeries(list, settings).take(limit)
+            }.flowOn(Dispatchers.Default)
+    }
 
     override fun getFreshPreview(providerId: Long, limit: Int): Flow<List<Series>> =
         combine(
@@ -378,21 +416,25 @@ class SeriesRepositoryImpl @Inject constructor(
     override fun browseSeries(query: LibraryBrowseQuery): Flow<PagedResult<Series>> {
         return flow {
             val normalizedSearch = query.searchQuery.trim()
-            val requiresCompleteCategory = normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH ||
+            val requiresCompleteCategory = (normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH || normalizedSearch.containsCjk()) ||
                 query.filterBy.type != LibraryFilterType.ALL ||
                 query.sortBy != LibrarySortBy.LIBRARY ||
                 preferencesRepository.vodDuplicateHandlingMode.first() != VodDuplicateHandlingMode.SHOW_ALL
             val browsingProvider = loadCompatibilityProvider(query.providerId)
-            if (browsingProvider?.type == ProviderType.STALKER_PORTAL) {
+            // Series switched off: browse only what is stored, without any hydration request.
+            val seriesOn = browsingProvider?.seriesAllowed() != false
+            if (!seriesOn) {
+                // stored rows only
+            } else if (browsingProvider?.type == ProviderType.STALKER_PORTAL) {
                 query.categoryId?.let { syncManager.prioritizeStalkerIndexCategory(query.providerId, ContentType.SERIES, it) }
             } else if (requiresCompleteCategory) {
                 query.categoryId?.let { requestCategoryHydration(query.providerId, it, VodCategoryHydrationRequest.COMPLETE) }
             }
             query.categoryId
-                ?.takeIf { normalizedSearch.length < MIN_SEARCH_QUERY_LENGTH }
+                ?.takeIf { (normalizedSearch.length < MIN_SEARCH_QUERY_LENGTH && !normalizedSearch.containsCjk()) }
                 ?.let {
                     val provider = loadCompatibilityProvider(query.providerId)
-                    if (provider?.type == ProviderType.XTREAM_CODES) {
+                    if (seriesOn && provider?.type == ProviderType.XTREAM_CODES) {
                         ensureXtreamCategoryLoaded(
                             providerId = query.providerId,
                             categoryId = it,
@@ -400,7 +442,7 @@ class SeriesRepositoryImpl @Inject constructor(
                         )
                     }
                 }
-            val browseQuery = if (browsingProvider?.type == ProviderType.STALKER_PORTAL &&
+            val browseQuery = if (seriesOn && browsingProvider?.type == ProviderType.STALKER_PORTAL &&
                 query.categoryId?.let { createStalkerProvider(query.providerId)?.isWildcardCategory(ContentType.SERIES, it) } == true
             ) query.copy(categoryId = null) else query
             emit(fetchSeriesBrowseResult(browseQuery))
@@ -434,6 +476,8 @@ class SeriesRepositoryImpl @Inject constructor(
     ): Result<Unit> {
         val provider = loadCompatibilityProvider(providerId) ?: return Result.error("Provider not found")
         if (provider.type != ProviderType.STALKER_PORTAL) return Result.success(Unit)
+        // Series switched off: nothing to hydrate, and that is not an error.
+        if (!provider.seriesAllowed()) return Result.success(Unit)
         syncManager.prioritizeStalkerIndexCategory(providerId, ContentType.SERIES, categoryId)
         val effectiveRequest = if (request == VodCategoryHydrationRequest.COMPLETE) {
             VodCategoryHydrationRequest.OPEN
@@ -471,7 +515,7 @@ class SeriesRepositoryImpl @Inject constructor(
     }
 
     override fun searchSeries(providerId: Long, query: String): Flow<List<Series>> =
-        query.trim().takeIf { it.length >= MIN_SEARCH_QUERY_LENGTH }?.toFtsPrefixQuery().let { ftsQuery ->
+        query.trim().takeIf { it.length >= MIN_SEARCH_QUERY_LENGTH || it.containsCjk() }?.toFtsPrefixQuery().let { ftsQuery ->
             if (ftsQuery.isNullOrBlank()) {
             flowOf(emptyList())
             } else combine(
@@ -490,7 +534,7 @@ class SeriesRepositoryImpl @Inject constructor(
             }.map { list ->
                 list.map { it.toDomain() }
                     .rankSearchResults(query) { it.name }
-            }.combine(favoriteDao.getAllByType(providerId, ContentType.SERIES.name)) { series, favorites ->
+            }.combine(favoriteDao.getGlobalByType(providerId, ContentType.SERIES.name)) { series, favorites ->
                 val favoriteIds = favorites.map { it.contentId }.toSet()
                 series.map { if (it.id in favoriteIds) it.copy(isFavorite = true) else it }
             }.combine(seriesPresentationSettingsFlow) { series, settings ->
@@ -538,6 +582,11 @@ class SeriesRepositoryImpl @Inject constructor(
 
         val provider = loadCompatibilityProvider(providerId)
             ?: return Result.error("Provider not found")
+
+        // Series switched off: return the stored series without a detail fetch.
+        if (!provider.seriesAllowed()) {
+            return Result.success(attachSeriesPresentation(buildSeriesWithPersistedEpisodes(seriesEntity), knownPresentation))
+        }
 
         if (seriesEntity.seriesId <= 0L) {
             return Result.success(attachSeriesPresentation(buildSeriesWithPersistedEpisodes(seriesEntity), knownPresentation))
@@ -589,6 +638,8 @@ class SeriesRepositoryImpl @Inject constructor(
                 ),
                 current = buildSeriesWithPersistedEpisodes(seriesEntity)
             )
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
         } catch (e: Exception) {
             if (provider.type == ProviderType.XTREAM_CODES) {
                 xtreamContentIndexDao.markDetailHydrationError(
@@ -615,6 +666,7 @@ class SeriesRepositoryImpl @Inject constructor(
 
                 val updatedSeries = seriesEntity.copy(
                     name = remoteSeries.name.ifBlank { seriesEntity.name },
+                    sortName = catalogSortKey(remoteSeries.name.ifBlank { seriesEntity.name }),
                     posterUrl = remoteSeries.posterUrl ?: seriesEntity.posterUrl,
                     backdropUrl = remoteSeries.backdropUrl ?: seriesEntity.backdropUrl,
                     categoryId = remoteSeries.categoryId ?: seriesEntity.categoryId,
@@ -802,10 +854,13 @@ class SeriesRepositoryImpl @Inject constructor(
                     streamType = StreamType.fromContainerExtension(ext),
                     containerExtension = ext,
                     expirationTime = resolvedStream.expirationTime,
-                    playbackContentKind = PlaybackContentKind.ON_DEMAND
+                    playbackContentKind = PlaybackContentKind.ON_DEMAND,
+                    sidecarSubtitles = resolvedStream.sidecarSubtitles
                 )
             )
         } ?: Result.error("No stream URL available for episode: ${episode.titleOrCode()}")
+    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+        throw cancelled
     } catch (e: Exception) {
         Result.error(e.message ?: "Failed to resolve stream URL for episode: ${episode.titleOrCode()}", e)
     }
@@ -925,7 +980,7 @@ class SeriesRepositoryImpl @Inject constructor(
         val normalizedSearch = query.searchQuery.trim()
         val fetchLimit = browseFetchLimit(query)
         val fastFlow = when {
-            normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH -> {
+            (normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH || normalizedSearch.containsCjk()) -> {
                 val ftsQuery = normalizedSearch.toFtsPrefixQuery() ?: return flowOf(emptyList())
                 query.categoryId?.let { categoryId ->
                     combine(
@@ -1138,7 +1193,7 @@ class SeriesRepositoryImpl @Inject constructor(
     private fun seriesBrowseTotalCount(query: LibraryBrowseQuery): Flow<Int> {
         val normalizedSearch = query.searchQuery.trim()
         return when {
-            normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH -> seriesBrowseSource(query).map { it.size }
+            (normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH || normalizedSearch.containsCjk()) -> seriesBrowseSource(query).map { it.size }
             normalizedSearch.isBlank() &&
                 query.filterBy.type == LibraryFilterType.FAVORITES &&
                 query.sortBy in setOf(LibrarySortBy.LIBRARY, LibrarySortBy.TITLE) -> {
@@ -1193,11 +1248,11 @@ class SeriesRepositoryImpl @Inject constructor(
     private suspend fun fetchSeriesBrowseResult(query: LibraryBrowseQuery): PagedResult<Series> {
         val normalizedSearch = query.searchQuery.trim()
         val presentationSettings = seriesPresentationSettingsFlow.first()
-        if (normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH && supportsFastSeriesSearchBrowse(query)) {
+        if ((normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH || normalizedSearch.containsCjk()) && supportsFastSeriesSearchBrowse(query)) {
             return fetchFastSeriesSearchBrowseResult(query, normalizedSearch, presentationSettings)
         }
 
-        if (normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH) {
+        if ((normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH || normalizedSearch.containsCjk())) {
             val searchResults = seriesBrowseSource(query).first()
             val favoriteIds = favoriteDao.getAllByType(query.providerId, ContentType.SERIES.name)
                 .first()
@@ -1600,10 +1655,10 @@ class SeriesRepositoryImpl @Inject constructor(
         val categoryId = query.categoryId
         return if (categoryId == null) {
             if (cursor == null) seriesDao.getByProviderCursorPage(query.providerId, limit)
-            else seriesDao.getByProviderCursorPageAfter(query.providerId, cursor.name, cursor.id, limit)
+            else seriesDao.getByProviderCursorPageAfter(query.providerId, catalogSortKey(cursor.name), cursor.id, limit)
         } else {
             if (cursor == null) seriesDao.getByCategoryCursorPage(query.providerId, categoryId, limit)
-            else seriesDao.getByCategoryCursorPageAfter(query.providerId, categoryId, cursor.name, cursor.id, limit)
+            else seriesDao.getByCategoryCursorPageAfter(query.providerId, categoryId, catalogSortKey(cursor.name), cursor.id, limit)
         }
     }
 
@@ -1707,9 +1762,27 @@ class SeriesRepositoryImpl @Inject constructor(
         fallback: () -> Flow<List<SeriesBrowseEntity>>,
         rawQuery: String
     ): Flow<List<SeriesBrowseEntity>> = flow {
+        if (rawQuery.requiresNormalizedSearch()) {
+            // FTS cannot unify Arabic/Greek/Cyrillic spelling variants: FTS is the first pass and the
+            // normalized scan is bounded (see SCRIPT_FALLBACK_MAX_SCAN_ROWS) instead of walking the catalog.
+            emitAll(
+                ftsThenBoundedNormalizedSearch(
+                    source = source,
+                    fallback = fallback,
+                    rowId = { it.id },
+                    onFtsError = { error ->
+                        Log.w(TAG, "FTS series search failed for queryLength=${rawQuery.length}; using normalized search only", error)
+                    }
+                )
+            )
+            return@flow
+        }
         try {
             source.collect { ftsRows ->
-                if (ftsRows.isEmpty()) {
+                if (ftsRows.isEmpty() && rawQuery.containsCjk()) {
+                    // A CJK word inside an unspaced title is not an FTS token prefix; scan in pages instead.
+                    emitAll(fallback())
+                } else if (ftsRows.isEmpty()) {
                     emit(emptyList())
                 } else {
                     emit(ftsRows)
@@ -1727,33 +1800,28 @@ class SeriesRepositoryImpl @Inject constructor(
         limit: Int,
         categoryId: Long? = null
     ): Flow<List<SeriesBrowseEntity>> {
-        val foldedQuery = SearchTextNormalizer.normalize(query)
-        if (foldedQuery.isBlank() || limit <= 0) return flowOf(emptyList())
+        if (SearchTextNormalizer.normalize(query).isBlank() || limit <= 0) return flowOf(emptyList())
 
         return flow {
-            val matches = sortedSetOf(compareBy<SeriesBrowseEntity> { it.name }.thenBy { it.id })
-            var offset = 0
-            while (true) {
-                val page = categoryId?.let {
-                    seriesDao.getByCategoryPage(providerId, it, SEARCH_FALLBACK_PAGE_SIZE, offset)
-                }?.first() ?: seriesDao.getByProviderPage(providerId, SEARCH_FALLBACK_PAGE_SIZE, offset).first()
-                if (page.isEmpty()) break
-
-                page.forEach { item ->
-                    val matchesQuery = sequenceOf(item.name, item.genre, item.categoryName)
-                        .filterNotNull()
-                        .any { SearchTextNormalizer.normalize(it).contains(foldedQuery) }
-                    if (matchesQuery) {
-                        matches += item
-                        if (matches.size > limit) matches.remove(matches.last())
-                    }
-                }
-
-                offset += page.size
-                if (page.size < SEARCH_FALLBACK_PAGE_SIZE) break
-            }
-
-            emit(matches.toList())
+            emit(
+                keysetSearchFallback(
+                    query = query,
+                    limit = limit,
+                    pageSize = SEARCH_FALLBACK_PAGE_SIZE,
+                    candidateId = { it.id },
+                    candidateName = { it.name },
+                    candidateTexts = { listOf(it.name, it.genre, it.categoryName) },
+                    fetchCandidates = { lastId, pageSize ->
+                        if (categoryId != null) {
+                            seriesDao.getSearchCandidatesByCategoryAfter(providerId, categoryId, lastId, pageSize)
+                        } else {
+                            seriesDao.getSearchCandidatesByProviderAfter(providerId, lastId, pageSize)
+                        }
+                    },
+                    fetchRows = { ids -> seriesDao.getBrowseByIds(providerId, ids) },
+                    rowId = { it.id }
+                )
+            )
         }
     }
 
@@ -1780,6 +1848,8 @@ class SeriesRepositoryImpl @Inject constructor(
         val key = "$providerId:$categoryId"
         val provider = loadCompatibilityProvider(providerId) ?: return
         if (provider.type != ProviderType.XTREAM_CODES && provider.type != ProviderType.STALKER_PORTAL) return
+        // Series switched off for this provider: no hydration, the stored rows are all there is.
+        if (!provider.seriesAllowed()) return
 
         val localCount = seriesDao.getCountByCategory(providerId, categoryId).first()
         val hydration = seriesCategoryHydrationDao.get(providerId, categoryId)
@@ -1828,6 +1898,7 @@ class SeriesRepositoryImpl @Inject constructor(
                 if (provider.type == ProviderType.XTREAM_CODES) {
                     return@launch
                 }
+                if (!provider.seriesAllowed()) return@launch
                 val localCount = seriesDao.getCountByCategory(providerId, categoryId).first()
                 val hydration = seriesCategoryHydrationDao.get(providerId, categoryId)
                 if (localCount == 0 && hydration?.isEmptyRetryCoolingDown() == true) return@launch
@@ -1888,6 +1959,7 @@ class SeriesRepositoryImpl @Inject constructor(
         loadCompletely: Boolean = false,
         requestedPage: Int? = null
     ) {
+        if (!provider.seriesAllowed()) return
         val key = "$providerId:$categoryId"
         xtreamCategoryLoadLocks.withLock(key) {
             val persistedHydration = seriesCategoryHydrationDao.get(providerId, categoryId)
@@ -2149,6 +2221,10 @@ class SeriesRepositoryImpl @Inject constructor(
         catalogLayout.name,
         catalogLayoutDetectionVersion.toString()
     ).joinToString("\u0000").hashCode()
+
+    /** Unified VOD catalogues carry their series too, so the policy decides (see [ProviderContentPolicy.allows]). */
+    private fun Provider.seriesAllowed(): Boolean =
+        contentPolicy().let { !it.sectionsSwitchable || it.allows(ContentType.SERIES) }
 
     private suspend fun loadCompatibilityProvider(providerId: Long): Provider? = try {
         providerCapabilityResolver.snapshot(providerId)?.toLegacyProvider()

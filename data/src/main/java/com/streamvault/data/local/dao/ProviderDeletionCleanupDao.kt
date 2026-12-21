@@ -14,6 +14,10 @@ interface ProviderDeletionCleanupDao {
     @Query("SELECT * FROM provider_deletion_cleanup ORDER BY id LIMIT :limit")
     suspend fun getBatch(limit: Int): List<ProviderDeletionCleanupEntity>
 
+    /** Keyset page: rows after [lastId], so a row that keeps failing cannot pin the front of the queue. */
+    @Query("SELECT * FROM provider_deletion_cleanup WHERE id > :lastId ORDER BY id LIMIT :limit")
+    suspend fun getBatchAfter(lastId: Long, limit: Int): List<ProviderDeletionCleanupEntity>
+
     @Query("SELECT COUNT(*) FROM provider_deletion_cleanup WHERE provider_id = :providerId")
     suspend fun countByProvider(providerId: Long): Int
 

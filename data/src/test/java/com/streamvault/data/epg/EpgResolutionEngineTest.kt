@@ -10,9 +10,11 @@ import com.streamvault.data.local.dao.ProviderSnapshotDao
 import com.streamvault.data.local.dao.ProviderEpgSourceDao
 import com.streamvault.data.local.entity.ChannelEntity
 import com.streamvault.data.local.entity.ChannelEpgMappingEntity
+import com.streamvault.data.local.entity.ChannelEpgShiftEntity
 import com.streamvault.data.local.entity.ChannelGuideLookupEntity
 import com.streamvault.data.local.entity.EpgChannelEntity
 import com.streamvault.data.local.entity.EpgProgrammeEntity
+import com.streamvault.data.local.entity.EpgProgrammeSearchRow
 import com.streamvault.data.local.entity.ProgramBrowseEntity
 import com.streamvault.data.local.entity.ProviderConfigEntity
 import com.streamvault.data.local.entity.ProviderEpgSourceEntity
@@ -490,6 +492,92 @@ class EpgResolutionEngineTest {
     }
 
     @Test
+    fun `getResolvedProgrammes_channelsSharingAnXmltvIdGetTheirOwnShift`() = runTest {
+        val hour = 3_600_000L
+        val stored = EpgProgrammeEntity(
+            id = 1, epgSourceId = SOURCE_1, xmltvChannelId = "euro",
+            startTime = 10 * hour, endTime = 11 * hour, title = "Match"
+        )
+        stubSharedXmltvChannels(stored)
+
+        val result = engine.getResolvedProgrammes(PROVIDER_ID, listOf(1L, 2L), 10 * hour, 12 * hour)
+
+        assertThat(result["101"]!!.map { it.startTime to it.endTime }).containsExactly(10 * hour to 11 * hour)
+        assertThat(result["102"]!!.map { it.startTime to it.endTime }).containsExactly(11 * hour to 12 * hour)
+        // One query per XMLTV id, widened by the offsets of the channels that share it.
+        verify(epgProgrammeDao).getForChannels(SOURCE_1, listOf("euro"), 9 * hour, 12 * hour)
+    }
+
+    @Test
+    fun `getResolvedProgrammes_programmeThatOnlyEntersTheWindowAfterShiftingIsReturned`() = runTest {
+        val hour = 3_600_000L
+        val stored = EpgProgrammeEntity(
+            id = 1, epgSourceId = SOURCE_1, xmltvChannelId = "euro",
+            startTime = 10 * hour, endTime = 11 * hour, title = "Match"
+        )
+        stubSharedXmltvChannels(stored)
+
+        // Window 11:30-12:00 does not overlap the stored 10:00-11:00 slot; only the +60 channel reaches it.
+        val windowStart = 11 * hour + hour / 2
+        val result = engine.getResolvedProgrammes(PROVIDER_ID, listOf(1L, 2L), windowStart, 12 * hour)
+
+        assertThat(result).doesNotContainKey("101")
+        assertThat(result["102"]!!.single().startTime).isEqualTo(11 * hour)
+        verify(epgProgrammeDao).getForChannels(SOURCE_1, listOf("euro"), windowStart - hour, 12 * hour)
+    }
+
+    @Test
+    fun `getResolvedProgrammes_providerNativeProgrammesAreShiftedPerChannel`() = runTest {
+        val hour = 3_600_000L
+        whenever(channelEpgMappingDao.getForChannels(PROVIDER_ID, listOf(1L))).thenReturn(listOf(
+            ChannelEpgMappingEntity(
+                id = 1, providerChannelId = 1, providerId = PROVIDER_ID,
+                sourceType = EpgSourceType.PROVIDER.name, epgSourceId = null,
+                xmltvChannelId = "euro", matchType = EpgMatchType.PROVIDER_NATIVE.name,
+                confidence = 0.5f, updatedAt = 1L
+            )
+        ))
+        whenever(channelDao.getGuideLookupsByIds(listOf(1L))).thenReturn(listOf(
+            makeGuideLookup(id = 1, epgChannelId = "euro", epgShiftMinutes = -90)
+        ))
+        whenever(programDao.getForChannelsSync(PROVIDER_ID, listOf("euro"), 10 * hour + 90 * 60_000L, 12 * hour + 90 * 60_000L))
+            .thenReturn(listOf(
+                ProgramBrowseEntity(
+                    id = 1, providerId = PROVIDER_ID, channelId = "euro", title = "Late",
+                    startTime = 12 * hour, endTime = 13 * hour
+                )
+            ))
+
+        val result = engine.getResolvedProgrammes(PROVIDER_ID, listOf(1L), 10 * hour, 12 * hour)
+
+        assertThat(result["euro"]!!.single().startTime).isEqualTo(12 * hour - 90 * 60_000L)
+    }
+
+    @Test
+    fun `searchResolvedProgrammes_shiftsHitsPerChannelAndRefiltersTheWindow`() = runTest {
+        val hour = 3_600_000L
+        whenever(channelDao.getNonZeroEpgShifts(PROVIDER_ID)).thenReturn(
+            listOf(ChannelEpgShiftEntity(id = 2, epgShiftMinutes = 60))
+        )
+        val stored = EpgProgrammeEntity(
+            id = 1, epgSourceId = SOURCE_1, xmltvChannelId = "euro",
+            startTime = 10 * hour, endTime = 11 * hour, title = "Match"
+        )
+        whenever(epgProgrammeDao.searchMappedProgrammes(eq(PROVIDER_ID), any(), eq(10 * hour), eq(12 * hour), any()))
+            .thenReturn(listOf(
+                EpgProgrammeSearchRow(providerChannelId = 1, programme = stored),
+                EpgProgrammeSearchRow(providerChannelId = 2, programme = stored)
+            ))
+
+        // Window 11:00-12:00 widened to 10:00-12:00 for the SQL query; only the +60 channel's copy lands in it.
+        val result = engine.searchResolvedProgrammes(PROVIDER_ID, "match", 11 * hour, 12 * hour, null, 10)
+
+        assertThat(result.keys).containsExactly(2L)
+        assertThat(result[2L]!!.single().startTime).isEqualTo(11 * hour)
+        verify(epgProgrammeDao).searchMappedProgrammes(eq(PROVIDER_ID), any(), eq(10 * hour), eq(12 * hour), any())
+    }
+
+    @Test
     fun `getResolvedProgrammes_unmappedChannel_returnsEmpty`() = runTest {
         val now = System.currentTimeMillis()
         whenever(channelEpgMappingDao.getForChannels(PROVIDER_ID, listOf(1L))).thenReturn(listOf(
@@ -681,12 +769,32 @@ class EpgResolutionEngineTest {
     private fun makeGuideLookup(
         id: Long,
         epgChannelId: String? = null,
-        streamId: Long = 0L
+        streamId: Long = 0L,
+        epgShiftMinutes: Int = 0
     ) = ChannelGuideLookupEntity(
         id = id,
         streamId = streamId,
-        epgChannelId = epgChannelId
+        epgChannelId = epgChannelId,
+        epgShiftMinutes = epgShiftMinutes
     )
+
+    /** "Eurosport" (no shift) and "Eurosport +1" (+60 min) share the XMLTV id `euro`. */
+    private suspend fun stubSharedXmltvChannels(stored: EpgProgrammeEntity) {
+        fun mapping(id: Long) = ChannelEpgMappingEntity(
+            id = id, providerChannelId = id, providerId = PROVIDER_ID,
+            sourceType = EpgSourceType.EXTERNAL.name, epgSourceId = SOURCE_1,
+            xmltvChannelId = "euro", matchType = EpgMatchType.EXACT_ID.name,
+            confidence = 1.0f, updatedAt = 1L
+        )
+        whenever(channelEpgMappingDao.getForChannels(PROVIDER_ID, listOf(1L, 2L)))
+            .thenReturn(listOf(mapping(1), mapping(2)))
+        whenever(channelDao.getGuideLookupsByIds(listOf(1L, 2L))).thenReturn(listOf(
+            makeGuideLookup(id = 1, epgChannelId = "euro", streamId = 101),
+            makeGuideLookup(id = 2, epgChannelId = "euro", streamId = 102, epgShiftMinutes = 60)
+        ))
+        whenever(epgProgrammeDao.getForChannels(eq(SOURCE_1), eq(listOf("euro")), any(), any()))
+            .thenReturn(listOf(stored))
+    }
 
     private fun makeProviderConfig(
         guideSourcePolicy: GuideSourcePolicy = GuideSourcePolicy.AUTO

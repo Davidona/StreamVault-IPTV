@@ -17,7 +17,7 @@ import androidx.tv.material3.Text
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.domain.manager.BackupExportPlan
 import com.streamvault.feature.settings.R
 
@@ -41,7 +41,6 @@ internal fun BackupExportDialog(
         subtitle = stringResource(R.string.settings_backup_export_sections),
         onDismissRequest = onDismiss,
         widthFraction = 0.58f,
-        heightFraction = 0.78f,
         bodyHeightFraction = 0.58f,
         bodyScrollHint = stringResource(R.string.settings_backup_preview_scroll_hint),
         initialBodyFocusRequester = if (isTv) firstFocus else null,
@@ -63,7 +62,7 @@ internal fun BackupExportDialog(
             if (plan.exportProviders || plan.exportStremioAddons || plan.exportSavedLibrary ||
                 plan.exportPlaybackHistory || plan.exportMultiViewPresets || plan.exportRecordingSchedules) {
                 Text(stringResource(R.string.settings_backup_credentials_notice),
-                    style = MaterialTheme.typography.bodySmall, color = OnSurfaceDim)
+                    style = MaterialTheme.typography.bodySmall, color = TextSecondary)
             }
         },
         footer = {

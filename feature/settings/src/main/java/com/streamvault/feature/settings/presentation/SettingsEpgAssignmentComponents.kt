@@ -21,7 +21,7 @@ import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.interaction.TvClickableSurface
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.OnSurface
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.theme.ErrorColor
@@ -67,12 +67,12 @@ internal fun ProviderEpgAssignmentsCard(
                 Text(
                     text = summaryParts.joinToString(" • "),
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim
+                    color = TextSecondary
                 )
             }
 
             if (assignments.isEmpty()) {
-                Text(stringResource(R.string.settings_epg_no_sources_assigned), style = MaterialTheme.typography.bodySmall, color = OnSurfaceDim)
+                Text(stringResource(R.string.settings_epg_no_sources_assigned), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
             } else {
                 assignments.sortedBy { it.priority }.forEachIndexed { assignmentIndex, assignment ->
                     ProviderEpgAssignmentRow(

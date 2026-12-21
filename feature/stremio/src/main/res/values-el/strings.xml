@@ -160,4 +160,6 @@
     <string name="stremio_service_save">Αποθήκευση</string>
     <string name="stremio_parental_pin_not_set">Δεν έχει οριστεί γονικό PIN. Δημιουργήστε ένα στις Ρυθμίσεις &gt; Απόρρητο για να ανοίξετε το προστατευμένο περιεχόμενο.</string>
     <string name="stremio_parental_pin_locked_out">Πάρα πολλά λανθασμένα PIN. Δοκιμάστε ξανά σε %1$d λεπ.</string>
+    <string name="stremio_more_actions">Περισσότερες ενέργειες</string>
+    <string name="stremio_open_link">Άνοιγμα στο πρόγραμμα περιήγησης</string>
 </resources>

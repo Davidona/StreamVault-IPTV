@@ -1,6 +1,8 @@
 package com.streamvault.feature.live.presentation.components
 
+import com.streamvault.core.ui.components.shell.BadgeScrimAlpha
 import com.streamvault.core.ui.design.BrowseShapes
+import com.streamvault.core.ui.design.LocalAppTypeTokens
 import androidx.compose.ui.res.stringResource
 import com.streamvault.feature.live.R
 import androidx.compose.animation.core.animateFloatAsState
@@ -39,6 +41,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -83,7 +86,7 @@ fun LiveChannelRowSurface(
     val hasArchive = channel.archivePlaybackCapability().canBuildReplayCandidate
     val resolvedAccessibilityDescription = accessibilityDescription ?: buildString {
         append(
-            channel.number.takeIf { it > 0 }
+            channel.displayNumber
                 ?.let { stringResource(R.string.a11y_channel_with_number, it, channel.name) }
                 ?: channel.name
         )
@@ -98,7 +101,7 @@ fun LiveChannelRowSurface(
         label = "liveRowScale"
     )
     val channelDescription = buildString {
-        append(channel.number.takeIf { it > 0 }?.let { "$it  ${channel.name}" } ?: channel.name)
+        append(channel.displayNumber?.let { "$it  ${channel.name}" } ?: channel.name)
         channel.currentProgram?.title?.takeIf { it.isNotBlank() }?.let { append(". $it") }
         if (channel.isFavorite) append(". ").append(stringResource(R.string.a11y_favorite))
         if (hasArchive) append(". ").append(stringResource(R.string.a11y_catch_up_available))
@@ -119,9 +122,10 @@ fun LiveChannelRowSurface(
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
         shape = ClickableSurfaceDefaults.shape(BrowseShapes.Control),
         colors = ClickableSurfaceDefaults.colors(containerColor = AppColors.SurfaceElevated, focusedContainerColor = AppColors.SurfaceEmphasis),
+        // No stroke at rest (rule 14): the ring is the only stroke, and the container change carries focus with it.
         border = ClickableSurfaceDefaults.border(
             focusedBorder = Border(
-                border = BorderStroke(if (isDragging) 4.dp else FocusSpec.BorderWidth, if (isDragging) AppColors.Warning else AppColors.Focus),
+                border = BorderStroke(if (isDragging) 4.dp else FocusSpec.SelectableRingWidth, if (isDragging) AppColors.Warning else AppColors.Focus),
                 shape = BrowseShapes.Control
             )
         )
@@ -150,7 +154,7 @@ fun LiveChannelRowSurface(
                 }
             }
             if (!isLocked && !isReorderMode && channel.isFavorite) {
-                Box(modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(4.dp)).padding(4.dp)) {
+                Box(modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).background(Color.Black.copy(alpha = BadgeScrimAlpha), RoundedCornerShape(4.dp)).padding(4.dp)) {
                     Icon(imageVector = Icons.Filled.Star, contentDescription = null, tint = AppColors.MediaWarning, modifier = Modifier.size(11.dp))
                 }
             }
@@ -184,18 +188,42 @@ fun LiveChannelRowCard(
                 if (!dense) {
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                         StatusPill(label = liveLabel, containerColor = AppColors.Live)
-                        sourceBadgeLabel?.takeIf { it.isNotBlank() }?.let { StatusPill(label = it, containerColor = AppColors.SurfaceEmphasis, contentColor = AppColors.TextPrimary) }
                         if (channel.isFavorite) StatusPill(label = savedLabel, containerColor = AppColors.Warning, contentColor = Color.Black)
                         if (hasArchive) StatusPill(label = catchUpLabel, containerColor = AppColors.Brand)
                     }
                 }
-                Text(text = buildString { channel.number.takeIf { it > 0 }?.let { append(it.toString().padStart(2, '0')); append("  ") } ?: append("--  "); append(channel.name) }, style = if (dense) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.titleSmall, color = AppColors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                channel.currentProgram?.let { program ->
-                    Text(text = program.title, style = if (dense) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodySmall, color = AppColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (channel.numberVisible) {
+                        Text(
+                            text = channel.displayNumber?.toString()?.padStart(2, '0') ?: "--",
+                            style = LocalAppTypeTokens.current.labelNumeric,
+                            color = AppColors.TextSecondary,
+                            maxLines = 1
+                        )
+                    }
+                    // Provider channel names mix scripts; Content direction aligns each name to its own first strong character.
+                    LiveFocusedMarqueeText(
+                        text = channel.name,
+                        isFocused = highlighted,
+                        style = (if (dense) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.titleSmall).copy(textDirection = TextDirection.Content),
+                        color = AppColors.TextPrimary,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                val program = channel.currentProgram
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (program != null) {
+                        LiveFocusedMarqueeText(text = program.title, isFocused = highlighted, style = MaterialTheme.typography.bodyMedium, color = AppColors.TextSecondary, modifier = Modifier.weight(1f))
+                    } else {
+                        Text(text = noScheduleLabel, style = MaterialTheme.typography.bodyMedium, color = AppColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    }
+                    LiveChannelProviderName(sourceBadgeLabel)
+                }
+                if (program != null) {
                     if (!dense) {
                         LinearProgressIndicator(progress = { liveChannelProgressFraction(nowMs, program.startTime, program.endTime) }, modifier = Modifier.fillMaxWidth().height(2.dp).clip(BrowseShapes.Control), color = AppColors.Info, trackColor = AppColors.SurfaceEmphasis)
                     }
-                } ?: Text(text = noScheduleLabel, style = if (dense) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodySmall, color = AppColors.TextTertiary)
+                }
             }
         }
     }

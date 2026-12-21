@@ -1,5 +1,6 @@
 package com.streamvault.data.repository
 
+import com.streamvault.data.util.runSuspendCatching
 import com.streamvault.data.local.dao.StremioPlaybackHistoryDao
 import com.streamvault.data.local.entity.StremioPlaybackHistoryEntity
 import com.streamvault.domain.model.Result
@@ -30,7 +31,7 @@ class StremioPlaybackHistoryRepositoryImpl @Inject constructor(
     override suspend fun get(contentKey: String): StremioPlaybackHistory? =
         dao.get(contentKey)?.toDomain()
 
-    override suspend fun save(history: StremioPlaybackHistory): Result<Unit> = runCatching {
+    override suspend fun save(history: StremioPlaybackHistory): Result<Unit> = runSuspendCatching {
         val completed = com.streamvault.domain.util.isPlaybackComplete(history.resumePositionMs, history.totalDurationMs)
         dao.upsert(history.copy(watched = history.watched || completed).toEntity())
     }.fold(
@@ -44,7 +45,7 @@ class StremioPlaybackHistoryRepositoryImpl @Inject constructor(
     } catch (cancel: kotlinx.coroutines.CancellationException) { throw cancel
     } catch (_: Exception) { Result.error("History update failed") }
 
-    override suspend fun delete(contentKey: String): Result<Unit> = runCatching {
+    override suspend fun delete(contentKey: String): Result<Unit> = runSuspendCatching {
         dao.delete(contentKey)
     }.fold(
         onSuccess = { Result.success(Unit) },

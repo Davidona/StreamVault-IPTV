@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">Un autre enregistrement chevauche celui-ci.</string>
     <string name="recording_failure_provider_limit">La limite de connexions du fournisseur a été atteinte.</string>
     <string name="recording_failure_unknown">L\'enregistrement s\'est arrêté à cause d\'une erreur inattendue.</string>
+    <string name="recording_failure_background_start">Android a empêché le démarrage de cet enregistrement en arrière-plan. Autorisez les alarmes exactes pour StreamVault dans les paramètres système.</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">Enregistrements en cours : %1$d</string>
     <string name="recording_service_starting">Démarrage du service d\'enregistrement</string>
@@ -25,4 +26,7 @@
     <string name="recording_time_limit_title">Enregistrement arrêté prématurément : %1$s</string>
     <string name="recording_time_limit_body_kept">La limite quotidienne d\'Android de 6 heures pour l\'enregistrement en arrière-plan a été atteinte. La partie déjà enregistrée a été conservée.</string>
     <string name="recording_time_limit_body_empty">La limite quotidienne d\'Android de 6 heures pour l\'enregistrement en arrière-plan a été atteinte avant tout enregistrement.</string>
+    <string name="sync_notification_channel_name">Synchronisation en arrière-plan</string>
+    <string name="sync_notification_catalog_title">Mise à jour des chaînes et des playlists</string>
+    <string name="sync_notification_guide_title">Mise à jour du guide TV</string>
 </resources>

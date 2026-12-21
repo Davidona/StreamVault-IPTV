@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.streamvault.domain.manager.ParentalControlManager
 import com.streamvault.domain.settings.SettingsPreferences
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.ContentType
@@ -51,6 +52,7 @@ class ParentalControlGroupViewModel @Inject constructor(
     @ApplicationContext private val appContext: Context,
     private val categoryRepository: CategoryRepository,
     private val preferencesRepository: SettingsPreferences,
+    private val parentalControlManager: ParentalControlManager,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
@@ -257,6 +259,10 @@ class ParentalControlGroupViewModel @Inject constructor(
                         Result.Loading -> Unit
                     }
                 }
+            if (savedKeys.isNotEmpty()) {
+                // New protections must apply at once, so PIN unlocks given earlier are dropped.
+                parentalControlManager.clearUnlockedCategories(providerId)
+            }
             if (failed) {
                 // Keep only the changes that still need saving so the pending count stays accurate.
                 _pendingProtection.update { pending -> pending - savedKeys }

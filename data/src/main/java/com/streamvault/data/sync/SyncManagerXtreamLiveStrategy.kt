@@ -24,6 +24,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlin.system.measureTimeMillis
+import com.streamvault.domain.sync.SyncMessageCode
 
 private const val XTREAM_LIVE_STRATEGY_TAG = "SyncManager"
 
@@ -170,7 +171,7 @@ internal class SyncManagerXtreamLiveStrategy(
             )
         }
 
-        progress(provider.id, onProgress, "Downloading Live TV by category...")
+        progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_DOWNLOADING_BY_CATEGORY, syncSection("Live TV")))
         val categoryPayload = loadXtreamLiveByCategory(
             provider = provider,
             api = api,
@@ -501,7 +502,7 @@ internal class SyncManagerXtreamLiveStrategy(
                 catalogResult = CatalogStrategyResult.Failure(
                     strategyName = "category_bulk",
                     error = IllegalStateException("No live categories available"),
-                    warnings = listOf("Live category-bulk strategy was unavailable because no categories were returned.")
+                    warnings = listOf(syncMessage(SyncMessageCode.WARN_LIVE_CATEGORY_BULK_UNAVAILABLE))
                 ),
                 categories = null
             )
@@ -573,7 +574,7 @@ internal class SyncManagerXtreamLiveStrategy(
                 stage = XtreamAdaptiveSyncPolicy.Stage.LIVE_CATEGORY
             )
             val concurrency = adaptiveConcurrency.coerceAtMost(runtimeProfile.maxCategoryConcurrency)
-            progress(provider.id, onProgress, "Downloading Live TV by category 0/${categories.size}...")
+            progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_DOWNLOADING_BY_CATEGORY_COUNT, syncSection("Live TV"), 0, categories.size))
 
             // D11 — le total de catégories LIVE est fige une seule fois ici : la liste
             // `categories` ne mute plus pendant la recuperation, donc la lambda
@@ -630,14 +631,14 @@ internal class SyncManagerXtreamLiveStrategy(
                     XTREAM_LIVE_STRATEGY_TAG,
                     "Xtream live category sync is continuing in sequential mode for failed categories on provider ${provider.id}."
                 )
-                progress(provider.id, onProgress, "Retrying failed Live TV categories 0/$failedRetryTotal...")
+                progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_RETRYING_FAILED_CATEGORIES, 0, failedRetryTotal))
                 timedOutcomes = xtreamSupport.continueFailedCategoryOutcomes(
                     provider = provider,
                     timedOutcomes = timedOutcomes,
                     fetchSequentially = ::fetchCompletedCategory,
                     stopReason = executionPlan.stopReason,
                     onCategoryRetried = { completed, total, _ ->
-                        progress(provider.id, onProgress, "Retrying failed Live TV categories $completed/$total...")
+                        progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_RETRYING_FAILED_CATEGORIES, completed, total))
                     }
                 )
                 fallbackWarnings = (fallbackWarnings + if (downgradeRecommended) listOf(liveCategorySequentialModeWarning) else emptyList()).distinct()

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_external_player_not_found_internal">외부 플레이어를 찾을 수 없습니다. 내장 플레이어로 재생합니다.</string>
+    <string name="player_external_player_failed_internal">외부 플레이어를 열 수 없습니다. 내장 플레이어로 재생합니다.</string>
+    <string name="player_external_player_not_found">외부 플레이어를 찾을 수 없습니다.</string>
+    <string name="player_external_player_failed">외부 플레이어를 열 수 없습니다.</string>
+</resources>

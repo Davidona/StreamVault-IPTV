@@ -7,12 +7,16 @@ import com.streamvault.domain.model.SyncMetadata
 import com.streamvault.domain.model.VodSyncMode
 import com.streamvault.domain.model.XmltvTimezonePolicy
 import com.streamvault.domain.model.EpgSourceOrigin
+import com.streamvault.domain.model.ProviderEpgSourceAssignment
 import com.streamvault.domain.repository.EpgSourceRepository
 import com.streamvault.domain.repository.SyncMetadataRepository
+import android.util.Log
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import com.streamvault.domain.sync.SyncMessageCode
+import com.streamvault.domain.sync.SyncMessages
 
 /**
  * Owns the playlist provider's catalog import policy.
@@ -72,7 +76,7 @@ internal class M3uCatalogSyncExecutor(
         ))
         val warnings = stats.warnings.toMutableList()
         if (provider.epgUrl.isBlank()) assignPlaylistEpgSources(provider, stats, warnings)
-        return SyncOutcome(partial = warnings.isNotEmpty(), warnings = warnings.distinct(),
+        return SyncOutcome(partial = warnings.any { !SyncMessages.isNotice(it) }, warnings = warnings.distinct(),
             activation = SyncActivation.ACTIVATED_CATALOG)
     }
 
@@ -80,7 +84,7 @@ internal class M3uCatalogSyncExecutor(
         provider: Provider,
         force: Boolean,
         onProgress: ((String) -> Unit)?,
-        afterCatalogApply: suspend () -> Unit = {},
+        afterCatalogApply: (suspend () -> Unit)? = null,
         // True for a deliberate provider edit, whose new playlist may legitimately be smaller.
         allowCatalogShrink: Boolean = false
     ): SyncOutcome {
@@ -157,7 +161,7 @@ internal class M3uCatalogSyncExecutor(
         }
 
         return SyncOutcome(
-            partial = warnings.isNotEmpty(),
+            partial = warnings.any { !SyncMessages.isNotice(it) },
             warnings = warnings.distinct(),
             stagedMutations = stagedMutations,
             continuationWork = continuationWork,
@@ -174,7 +178,7 @@ internal class M3uCatalogSyncExecutor(
         onProgress: ((String) -> Unit)?
     ): SyncOutcome {
         val now = System.currentTimeMillis()
-        progress(provider.id, onProgress, "Retrying Live TV...")
+        progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_RETRYING_SECTION, syncSection("Live TV")))
         val previous = syncMetadataRepository.getMetadata(provider.id) ?: SyncMetadata(provider.id)
         val stats = withContext(Dispatchers.IO) {
             importer.importPlaylist(
@@ -192,7 +196,7 @@ internal class M3uCatalogSyncExecutor(
             .copy(lastLiveSync = now, lastLiveSuccess = now, liveCount = stats.liveCount)
         syncMetadataRepository.updateMetadata(metadata)
         return SyncOutcome(
-            partial = stats.warnings.isNotEmpty(),
+            partial = stats.warnings.any { !SyncMessages.isNotice(it) },
             warnings = stats.warnings.distinct(),
             stagedMutations = stats.liveCount,
             activation = SyncActivation.ACTIVATED_CATALOG
@@ -204,7 +208,7 @@ internal class M3uCatalogSyncExecutor(
         onProgress: ((String) -> Unit)?
     ): SyncOutcome {
         val now = System.currentTimeMillis()
-        progress(provider.id, onProgress, "Retrying Movies...")
+        progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_RETRYING_SECTION, syncSection("Movies")))
         val previous = syncMetadataRepository.getMetadata(provider.id) ?: SyncMetadata(provider.id)
         val stats = withContext(Dispatchers.IO) {
             importer.importPlaylist(
@@ -230,7 +234,7 @@ internal class M3uCatalogSyncExecutor(
             )
         syncMetadataRepository.updateMetadata(metadata)
         return SyncOutcome(
-            partial = stats.warnings.isNotEmpty(),
+            partial = stats.warnings.any { !SyncMessages.isNotice(it) },
             warnings = stats.warnings.distinct(),
             stagedMutations = stats.movieCount,
             activation = SyncActivation.ACTIVATED_CATALOG
@@ -251,8 +255,7 @@ internal class M3uCatalogSyncExecutor(
         // does not add it; sources the user assigned keep refreshing.
         val skipProviderGuide = provider.epgSyncMode == ProviderEpgSyncMode.SKIP
         val headerUrls = if (skipProviderGuide) emptySet() else stats.header.tvgUrls.toSet()
-        currentAssignments
-            .filter { it.epgSourceOrigin == EpgSourceOrigin.PLAYLIST && it.epgSourceUrl !in headerUrls }
+        playlistAssignmentsToRemove(currentAssignments, headerUrls, skipProviderGuide)
             .forEach { stale ->
                 try {
                     epgSourceRepository.unassignSourceFromProvider(provider.id, stale.epgSourceId)
@@ -260,10 +263,13 @@ internal class M3uCatalogSyncExecutor(
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    warnings += "Could not remove outdated playlist EPG source: ${sanitizeThrowableMessage(e)}"
+                    warnings += syncMessage(SyncMessageCode.WARN_M3U_EPG_SOURCE_REMOVE_FAILED, sanitizeThrowableMessage(e))
                 }
             }
-        if (skipProviderGuide) return
+        if (skipProviderGuide) {
+            cleanupOrphanedPlaylistSources()
+            return
+        }
         stats.header.tvgUrls.forEachIndexed { priority, url ->
             try {
                 val source = existingSourcesByUrl[url] ?: when (
@@ -277,26 +283,55 @@ internal class M3uCatalogSyncExecutor(
                 ) {
                     is Result.Success -> addResult.data
                     is Result.Error -> {
-                        warnings += "Could not add playlist EPG source ${priority + 1}: ${addResult.message}"
+                        warnings += syncMessage(SyncMessageCode.WARN_M3U_EPG_SOURCE_ADD_FAILED, priority + 1, addResult.message)
                         null
                     }
                     Result.Loading -> null
                 }
                 if (source != null && assignedSourceIds.add(source.id)) {
                     when (val assignment = epgSourceRepository.assignSourceToProvider(provider.id, source.id, priority)) {
-                        is Result.Error -> warnings += "Could not assign playlist EPG source ${priority + 1}: ${assignment.message}"
+                        is Result.Error -> warnings += syncMessage(SyncMessageCode.WARN_M3U_EPG_SOURCE_ASSIGN_FAILED, priority + 1, assignment.message)
                         else -> Unit
                     }
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                warnings += "Could not configure playlist EPG source ${priority + 1}: ${sanitizeThrowableMessage(e)}"
+                warnings += syncMessage(SyncMessageCode.WARN_M3U_EPG_SOURCE_CONFIGURE_FAILED, priority + 1, sanitizeThrowableMessage(e))
             }
+        }
+        // Runs only after every header URL has been reused/assigned: the sources were snapshotted
+        // by URL above, so cleaning up earlier would delete an orphan this sync is about to reuse.
+        cleanupOrphanedPlaylistSources()
+    }
+
+    private suspend fun cleanupOrphanedPlaylistSources() {
+        // Unassigned PLAYLIST sources that nobody references any more are dead weight (their
+        // channels and programmes would otherwise live forever); best-effort, maintenance retries.
+        try {
+            epgSourceRepository.cleanupOrphanedSources()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("M3uCatalogSync", "Orphaned playlist EPG source cleanup failed", e)
         }
     }
 
     private companion object {
         const val PLAYLIST_EPG_SOURCE_NAME_PREFIX = "Playlist EPG "
+    }
+}
+
+internal fun playlistAssignmentsToRemove(
+    currentAssignments: List<ProviderEpgSourceAssignment>,
+    headerUrls: Set<String>,
+    skipProviderGuide: Boolean
+): List<ProviderEpgSourceAssignment> {
+    // A missing/attribute-less header (or one whose URLs all failed validation) is
+    // indistinguishable from "no information"; keep existing assignments rather than
+    // emptying the guide until a later sync. SKIP mode still unassigns everything.
+    if (!skipProviderGuide && headerUrls.isEmpty()) return emptyList()
+    return currentAssignments.filter {
+        it.epgSourceOrigin == EpgSourceOrigin.PLAYLIST && it.epgSourceUrl !in headerUrls
     }
 }

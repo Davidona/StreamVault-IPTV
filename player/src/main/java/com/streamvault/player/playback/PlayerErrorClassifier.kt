@@ -58,7 +58,7 @@ object PlayerErrorClassifier {
             httpCode == 404 -> PlaybackErrorCategory.HTTP_NOT_FOUND
             httpCode == 509 -> PlaybackErrorCategory.PROVIDER_LIMIT
             httpCode == 204 -> PlaybackErrorCategory.EMPTY_RESPONSE
-            httpCode in setOf(408, 429, 500, 502, 503, 504) -> PlaybackErrorCategory.HTTP_SERVER
+            httpCode in setOf(408, 429, 500, 502, 503, 504, 520, 521, 522, 523, 524) -> PlaybackErrorCategory.HTTP_SERVER
             chain.any { it is SSLHandshakeException || it is SSLException } ||
                 chain.any { it.message?.contains("certificate", ignoreCase = true) == true } ->
                 PlaybackErrorCategory.SSL
@@ -74,13 +74,15 @@ object PlayerErrorClassifier {
                 PlaybackErrorCategory.DECODER
             playbackException?.errorCode in drmErrors -> PlaybackErrorCategory.DRM
             playbackException?.errorCode == PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED ||
-                playbackException?.errorCode == PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES ||
-                chain.any { it.message?.contains("unsupported", ignoreCase = true) == true } ->
+                playbackException?.errorCode == PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES ->
                 PlaybackErrorCategory.FORMAT_UNSUPPORTED
+            // Parser errors come before any wording check, so a parser message that happens to say
+            // "unsupported" stays a source problem.
             chain.any { it is ParserException } ||
                 playbackException?.errorCode == PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED ||
                 playbackException?.errorCode == PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED ->
                 PlaybackErrorCategory.SOURCE_MALFORMED
+            chain.any { it.isMediaFormatUnsupportedWording() } -> PlaybackErrorCategory.FORMAT_UNSUPPORTED
             // A failure while reading an accepted response body is a transport failure: for example an idle VOD
             // connection closed while the buffer was full ("Connection reset", or "unexpected end of stream" when it is
             // closed cleanly). Media3 reports it as HttpDataSourceException(TYPE_READ) without a PlaybackException.
@@ -94,7 +96,7 @@ object PlayerErrorClassifier {
     }
 
     private fun parseHttpStatus(message: String?): Int? {
-        return Regex("""\b(204|401|403|404|408|429|456|500|502|503|504|509)\b""").find(message.orEmpty())
+        return Regex("""\b(204|401|403|404|408|429|456|500|502|503|504|509|520|521|522|523|524)\b""").find(message.orEmpty())
             ?.groupValues
             ?.getOrNull(1)
             ?.toIntOrNull()
@@ -108,7 +110,7 @@ object PlayerErrorClassifier {
     }
 
     private val explicitHttpStatusPattern = Regex(
-        """(?i)\b(?:HTTP(?:/\d(?:\.\d)?)?|response code:?|status(?: code)?:?)\s*(204|401|403|404|408|429|456|500|502|503|504|509)\b"""
+        """(?i)\b(?:HTTP(?:/\d(?:\.\d)?)?|response code:?|status(?: code)?:?)\s*(204|401|403|404|408|429|456|500|502|503|504|509|520|521|522|523|524)\b"""
     )
 
     private val networkErrors = setOf(
@@ -137,3 +139,29 @@ object PlayerErrorClassifier {
 /** True for Media3's error while reading the body of an HTTP response that had already been accepted. */
 internal fun Throwable.isBodyReadFailure(): Boolean =
     this is HttpDataSource.HttpDataSourceException && type == HttpDataSource.HttpDataSourceException.TYPE_READ
+
+// Network-stack wording that says "unsupported" about the transport, not the media: for example
+// "Unsupported protocol", "unsupported content encoding", "Unsupported authentication scheme".
+private val transportUnsupportedPattern = Regex(
+    """(?i)\b(?:protocol|content[- ]encoding|transfer[- ]encoding|encoding|scheme|authentication|auth|method|proxy|http|tls|ssl|cipher)\b"""
+)
+
+// Media wording, so a bare "unsupported" in an unrelated message (server error body, URL) never counts.
+private val mediaUnsupportedPattern = Regex(
+    """(?i)\b(?:container|format|codec|profile|mime|media|stream type|video|audio|track)\b"""
+)
+
+/**
+ * Message-only fallback for a throwable without a Media3 error code. It accepts "unsupported" only
+ * with media wording, and never for transport wording or network/HTTP exceptions.
+ */
+private fun Throwable.isMediaFormatUnsupportedWording(): Boolean {
+    if (this is HttpDataSource.HttpDataSourceException || this is SocketException ||
+        this is SocketTimeoutException || this is UnknownHostException || this is SSLException
+    ) {
+        return false
+    }
+    val text = message ?: return false
+    if (!text.contains("unsupported", ignoreCase = true)) return false
+    return !transportUnsupportedPattern.containsMatchIn(text) && mediaUnsupportedPattern.containsMatchIn(text)
+}

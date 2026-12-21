@@ -1,5 +1,6 @@
 package com.streamvault.feature.stremio.presentation
 
+import com.streamvault.domain.util.runSuspendCatching
 import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -67,7 +68,9 @@ data class StremioItemDetailState(
     val subtitles: List<com.streamvault.domain.model.stremio.StremioAttributedResource<StremioSubtitle>> = emptyList(),
     val subtitleFailures: List<StremioAddonResourceFailure> = emptyList(),
     val isEnqueueingDownload: Boolean = false,
-    val downloadMessage: StremioDownloadMessage? = null
+    val downloadMessage: StremioDownloadMessage? = null,
+    /** True while stream resolution is held back until the parental PIN is entered. */
+    val parentalPinRequired: Boolean = false
 ) {
     val displayName: String get() = metadata?.name ?: preview.name
     val displayPoster: String? get() = metadata?.poster ?: preview.poster
@@ -84,7 +87,8 @@ class StremioItemDetailViewModel @Inject constructor(
     private val downloadManager: DownloadManager,
     private val downloadStarter: StremioDownloadStarter,
     @param:ApplicationContext private val context: Context,
-    private val playbackHistoryRepository: com.streamvault.domain.repository.StremioPlaybackHistoryRepository? = null
+    private val playbackHistoryRepository: com.streamvault.domain.repository.StremioPlaybackHistoryRepository? = null,
+    private val parentalAccess: StremioCatalogParentalAccess = NoopStremioCatalogParentalAccess
 ) : ViewModel() {
 
     private val originAddonId = savedStateHandle.get<Long>(ARG_ORIGIN_ADDON_ID) ?: -1L
@@ -115,9 +119,26 @@ class StremioItemDetailViewModel @Inject constructor(
     private var metadataJob: Job? = null
     private var streamJob: Job? = null
     private var streamGeneration = 0L
+    private var parentalUnlocked = false
+    private var seenRelockGeneration = parentalAccess.relockGeneration.value
+    private var pendingStreamVideoId: String? = null
+
+    private enum class ParentalGate { OPEN, WAIT, LOCKED }
 
     init {
         loadMetadata()
+        viewModelScope.launch {
+            parentalAccess.relockGeneration.collect { generation ->
+                if (generation != seenRelockGeneration) {
+                    // Every PIN unlock was dropped: this item's local unlock must not keep granting access.
+                    seenRelockGeneration = generation
+                    parentalUnlocked = false
+                }
+            }
+        }
+        viewModelScope.launch {
+            parentalAccess.state.collect { if (pendingStreamVideoId != null) resumePendingStreams() }
+        }
         playbackHistoryRepository?.let { history ->
             viewModelScope.launch {
                 history.observeHistory().collect { records ->
@@ -129,6 +150,53 @@ class StremioItemDetailViewModel @Inject constructor(
     }
 
     fun retryMetadata() = loadMetadata()
+
+    private fun currentParentalAccess(parental: StremioCatalogParentalState): StremioCatalogCategoryAccess {
+        val current = _state.value
+        val genres = (current.metadata?.genres.orEmpty() + preview.genres).distinct()
+        return parental.accessForItem(type, exactId, current.displayName, genres)
+    }
+
+    /**
+     * Streams are only resolved for an item whose own name and genres are not parentally locked.
+     * Genres come from the metadata, so while it is still loading the request waits.
+     */
+    private fun parentalGate(): ParentalGate {
+        if (parentalUnlocked) return ParentalGate.OPEN
+        val parental = parentalAccess.state.value
+        if (!parental.isReady) return ParentalGate.WAIT
+        if (parental.parentalControlLevel <= 0) return ParentalGate.OPEN
+        if (_state.value.metadataLoading) return ParentalGate.WAIT
+        val access = currentParentalAccess(parental)
+        return if (access.hidden || access.locked) ParentalGate.LOCKED else ParentalGate.OPEN
+    }
+
+    private fun resumePendingStreams() {
+        val videoId = pendingStreamVideoId ?: return
+        pendingStreamVideoId = null
+        _state.update { it.copy(parentalPinRequired = false, streamsLoading = false) }
+        loadStreams(videoId)
+    }
+
+    suspend fun verifyParentalPin(pin: String): Boolean = parentalAccess.verifyPin(pin)
+
+    suspend fun explainRejectedParentalPin(): com.streamvault.domain.usecase.ParentalPinRejection =
+        parentalAccess.explainRejectedPin()
+
+    /** Call after [verifyParentalPin] succeeded: unlocks this item and resumes the held stream request. */
+    fun unlockParental() {
+        val access = currentParentalAccess(parentalAccess.state.value)
+        access.providerId?.takeIf { access.protectedCategoryIds.isNotEmpty() }?.let { providerId ->
+            parentalAccess.unlockCategories(providerId, access.protectedCategoryIds)
+        }
+        parentalUnlocked = true
+        resumePendingStreams()
+    }
+
+    fun dismissParentalPin() {
+        pendingStreamVideoId = null
+        _state.update { it.copy(parentalPinRequired = false, streamsLoading = false) }
+    }
 
     private fun reconcileWatched() {
         val origin = state.value.catalogOriginKey ?: return
@@ -249,6 +317,19 @@ class StremioItemDetailViewModel @Inject constructor(
                 if (type == StremioMediaType.SERIES && current.videos.isNotEmpty() && videoId != replayVideoId) return
                 null
             }
+        }
+        when (parentalGate()) {
+            ParentalGate.WAIT -> {
+                pendingStreamVideoId = videoId
+                _state.update { it.copy(streamsLoading = true, streamError = null) }
+                return
+            }
+            ParentalGate.LOCKED -> {
+                pendingStreamVideoId = videoId
+                _state.update { it.copy(parentalPinRequired = true, streamsLoading = false) }
+                return
+            }
+            ParentalGate.OPEN -> pendingStreamVideoId = null
         }
         streamJob?.cancel()
         val generation = ++streamGeneration
@@ -449,12 +530,13 @@ class StremioItemDetailViewModel @Inject constructor(
             seasonNumber = selectedVideo?.season,
             episodeNumber = selectedVideo?.episode,
             sourceType = sourceType,
-            requestHeaders = requestHeaders
+            requestHeaders = requestHeaders,
+            seriesName = current.displayName.takeIf { contentType == DownloadContentType.SERIES_EPISODE }
         )
 
         _state.update { it.copy(isEnqueueingDownload = true, downloadMessage = null) }
         viewModelScope.launch {
-            val result = runCatching { downloadManager.enqueueDownload(request) }
+            val result = runSuspendCatching { downloadManager.enqueueDownload(request) }
                 .getOrElse { Result.error(context.getString(R.string.stremio_error_generic), it) }
             val message = when (result) {
                 is Result.Success -> {
@@ -516,9 +598,10 @@ class StremioItemDetailViewModel @Inject constructor(
                     )
                 }
                 reconcileWatched()
+                resumePendingStreams()
                 val resolvedMeta = result.result?.resource
                 val requestedId = _state.value.requestedVideoId
-                if (requestedId == null && type != StremioMediaType.TV && resolvedMeta?.isLive != true) {
+                if (requestedId == null && pendingStreamVideoId == null && type != StremioMediaType.TV && resolvedMeta?.isLive != true) {
                     resolvedMeta?.defaultVideoId?.let(::loadStreams)
                 } else if (requestedId == replayVideoId && requestedId != null &&
                     resolvedMeta?.videos?.any { it.id == requestedId && it.streams != null } == true
@@ -532,6 +615,7 @@ class StremioItemDetailViewModel @Inject constructor(
                 _state.update {
                     it.copy(metadataLoading = false, metadataError = context.getString(R.string.stremio_error_generic))
                 }
+                resumePendingStreams()
             }
         }
     }

@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.map
 import com.streamvault.domain.model.AppTextSize
 import com.streamvault.domain.model.GroupedChannelLabelMode
 import com.streamvault.domain.model.AudioOutputPreference
+import com.streamvault.domain.model.CastAudioConversionPreference
 import com.streamvault.domain.model.ChannelNumberingMode
 import com.streamvault.domain.model.CategorySortMode
 import com.streamvault.domain.model.ContentType
@@ -16,6 +17,7 @@ import com.streamvault.domain.model.LiveChannelGroupingMode
 import com.streamvault.domain.model.LiveStreamFormatMode
 import com.streamvault.domain.model.LiveVariantPreferenceMode
 import com.streamvault.domain.model.LiveClockFont
+import com.streamvault.domain.model.LiveRemoteLayout
 import com.streamvault.domain.model.LiveClockPosition
 import com.streamvault.domain.model.LiveClockSize
 import com.streamvault.domain.model.AppTopLevelDestination
@@ -31,6 +33,14 @@ import com.streamvault.domain.model.RemoteShortcutProfile
 import com.streamvault.domain.model.RemoteShortcutSelection
 import com.streamvault.domain.model.TimeshiftBackendPreference
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
+
+/** Seconds a double tap on the phone player seeks when nothing was chosen. */
+const val PHONE_DOUBLE_TAP_SEEK_SECONDS_DEFAULT = 10
+
+/** The amounts offered for the phone player's double-tap seek, in seconds. */
+val PHONE_DOUBLE_TAP_SEEK_SECONDS_OPTIONS: List<Int> = listOf(5, 10, 15, 30)
 
 /** Preference streams and commands consumed by settings; persistence remains in the data layer. */
 interface SettingsPreferences {
@@ -66,6 +76,9 @@ interface SettingsPreferences {
 
     val playerConfirmClosePlayback: Flow<Boolean>
 
+    /** Shows a close (exit app) button at the end of the top bar and in the Settings header. Off by default. */
+    val showCloseButton: Flow<Boolean>
+
     val playerFastRetryOnTransientFailures: Flow<Boolean>
 
     val playerAudioDecoderMode: Flow<DecoderMode>
@@ -81,6 +94,8 @@ interface SettingsPreferences {
     val playerVodHttpProtocolMode: Flow<VodHttpProtocolMode>
 
     val playerAudioOutputPreference: Flow<AudioOutputPreference>
+
+    val castAudioConversionPreference: Flow<CastAudioConversionPreference>
 
     val playerCompatibilityMemoryEnabled: Flow<Boolean>
 
@@ -112,6 +127,10 @@ interface SettingsPreferences {
 
     val playerLiveClockEnabled: Flow<Boolean>
 
+    val playerMovieClockEnabled: Flow<Boolean>
+
+    val playerSeriesClockEnabled: Flow<Boolean>
+
     val playerLiveClockPosition: Flow<LiveClockPosition>
 
     val playerLiveClockSize: Flow<LiveClockSize>
@@ -126,7 +145,7 @@ interface SettingsPreferences {
 
     fun getPlaybackQualityPreference(
         scope: PlaybackQualityPreferenceScope
-    ): Flow<ScopedPlaybackQualityPreference?> = kotlinx.coroutines.flow.flowOf(null)
+    ): Flow<ScopedPlaybackQualityPreference?> = flowOf(null)
 
     suspend fun setPlaybackQualityPreference(
         scope: PlaybackQualityPreferenceScope,
@@ -138,6 +157,10 @@ interface SettingsPreferences {
     suspend fun clearPlaybackQualityPreference(scope: PlaybackQualityPreferenceScope) {
         throw UnsupportedOperationException("Scoped playback quality preferences are unavailable")
     }
+
+    /** Every limit saved for a provider, channel, movie or series. */
+    val savedPlaybackQualityLimits: Flow<List<SavedPlaybackQualityLimit>>
+        get() = flowOf(emptyList())
 
     val playerWifiMaxVideoHeight: Flow<Int?>
 
@@ -221,7 +244,8 @@ interface SettingsPreferences {
 
     val zapAutoRevert: Flow<Boolean>
 
-    val invertLiveZapDirection: Flow<Boolean>
+    /** How the remote's arrows and CH keys behave on Live TV. */
+    val liveRemoteLayout: Flow<LiveRemoteLayout>
 
     val recordingWifiOnly: Flow<Boolean>
 
@@ -229,17 +253,41 @@ interface SettingsPreferences {
     val pauseDownloadsDuringPlayback: Flow<Boolean>
         get() = kotlinx.coroutines.flow.flowOf(false)
 
+    /** Phone player: turn the screen to landscape when playback starts (default off). */
+    val phoneRotateOnPlaybackStart: Flow<Boolean>
+        get() = kotlinx.coroutines.flow.flowOf(false)
+
+    /** Phone player: keep playing (audio) when the screen turns off or the app is left (default off). */
+    val continuePlaybackInBackground: Flow<Boolean>
+        get() = kotlinx.coroutines.flow.flowOf(false)
+
+    /** Phone player: vertical drags over the video change brightness and volume (default on). */
+    val phonePlayerLevelGestures: Flow<Boolean>
+        get() = kotlinx.coroutines.flow.flowOf(true)
+
+    /** Phone player: seconds a double tap on the video seeks, one of [PHONE_DOUBLE_TAP_SEEK_SECONDS_OPTIONS]. */
+    val phoneDoubleTapSeekSeconds: Flow<Int>
+        get() = kotlinx.coroutines.flow.flowOf(PHONE_DOUBLE_TAP_SEEK_SECONDS_DEFAULT)
+
     val recordingPaddingBeforeMinutes: Flow<Int>
 
     val recordingPaddingAfterMinutes: Flow<Int>
 
     suspend fun setZapAutoRevert(enabled: Boolean)
 
-    suspend fun setInvertLiveZapDirection(enabled: Boolean)
+    suspend fun setLiveRemoteLayout(layout: LiveRemoteLayout)
 
     suspend fun setRecordingWifiOnly(enabled: Boolean)
 
     suspend fun setPauseDownloadsDuringPlayback(enabled: Boolean) = Unit
+
+    suspend fun setPhoneRotateOnPlaybackStart(enabled: Boolean) = Unit
+
+    suspend fun setContinuePlaybackInBackground(enabled: Boolean) = Unit
+
+    suspend fun setPhonePlayerLevelGestures(enabled: Boolean) = Unit
+
+    suspend fun setPhoneDoubleTapSeekSeconds(seconds: Int) = Unit
 
     suspend fun setRecordingPaddingBeforeMinutes(minutes: Int)
 
@@ -279,6 +327,8 @@ interface SettingsPreferences {
 
     suspend fun setPlayerConfirmClosePlayback(enabled: Boolean)
 
+    suspend fun setShowCloseButton(enabled: Boolean)
+
     suspend fun setPlayerFastRetryOnTransientFailures(enabled: Boolean)
 
     suspend fun setPlayerAudioDecoderMode(mode: DecoderMode)
@@ -288,6 +338,8 @@ interface SettingsPreferences {
     suspend fun setPlayerPlaybackBufferMode(mode: PlaybackBufferMode)
 
     suspend fun setPlayerAudioOutputPreference(preference: AudioOutputPreference)
+
+    suspend fun setCastAudioConversionPreference(preference: CastAudioConversionPreference)
 
     suspend fun setPlayerCompatibilityMemoryEnabled(enabled: Boolean)
 
@@ -325,6 +377,10 @@ interface SettingsPreferences {
 
     suspend fun setPlayerLiveClockEnabled(enabled: Boolean)
 
+    suspend fun setPlayerMovieClockEnabled(enabled: Boolean)
+
+    suspend fun setPlayerSeriesClockEnabled(enabled: Boolean)
+
     suspend fun setPlayerLiveClockPosition(position: LiveClockPosition)
 
     suspend fun setPlayerLiveClockSize(size: LiveClockSize)
@@ -336,6 +392,14 @@ interface SettingsPreferences {
     suspend fun setPlayerDiagnosticsTimeoutSeconds(seconds: Int)
 
     suspend fun setPlaybackQualityPreferences(preferences: PlaybackQualityPreferences)
+
+    /** Changes the general quality values in one transaction, so quick changes cannot undo each other. */
+    suspend fun updatePlaybackQualityPreferences(
+        transform: (PlaybackQualityPreferences) -> PlaybackQualityPreferences
+    )
+
+    /** Switches profile. Custom starts from the previous profile's limits only until it has values of its own. */
+    suspend fun selectPlaybackQualityProfile(profile: PlaybackQualityProfile)
 
     suspend fun setPlayerWifiMaxVideoHeight(maxHeight: Int?)
 
@@ -466,8 +530,8 @@ interface SettingsPreferences {
 
     suspend fun setVodVariantPreferenceMode(mode: VodVariantPreferenceMode)
 
-    val movieFeaturedMode: Flow<String?> get() = kotlinx.coroutines.flow.flowOf(null)
-    val seriesFeaturedMode: Flow<String?> get() = kotlinx.coroutines.flow.flowOf(null)
+    val movieFeaturedMode: Flow<String?> get() = flowOf(null)
+    val seriesFeaturedMode: Flow<String?> get() = flowOf(null)
     suspend fun setVodFeaturedMode(series: Boolean, mode: String) {
         throw UnsupportedOperationException("Featured preferences unavailable")
     }
@@ -515,6 +579,15 @@ interface SettingsPreferences {
     val epgTimeShiftsByProvider: Flow<Map<Long, Int>>
 
     suspend fun setEpgTimeShiftMinutes(providerId: Long, minutes: Int)
+
+    /**
+     * Per-provider zone id used to read offset-less timestamps in the provider's XMLTV guide.
+     * Providers without an entry use the default (UTC).
+     */
+    val epgTimezonesByProvider: Flow<Map<Long, String>>
+
+    /** Stores [zoneId] for [providerId]; null or blank restores the default. */
+    suspend fun setEpgTimezoneId(providerId: Long, zoneId: String?)
 
     fun getHiddenCategoryIds(providerId: Long, type: ContentType): Flow<Set<Long>>
 
@@ -567,3 +640,23 @@ interface SettingsPreferences {
 
     suspend fun clearAllRecentData()
 }
+
+/** The limit saved for [scope], else the one at [fallback]: a limit saved earlier for all versions of a channel. */
+fun SettingsPreferences.getPlaybackQualityPreference(
+    scope: PlaybackQualityPreferenceScope?,
+    fallback: PlaybackQualityPreferenceScope?
+): Flow<ScopedPlaybackQualityPreference?> {
+    val saved = scope?.let(::getPlaybackQualityPreference) ?: flowOf(null)
+    if (fallback == null) return saved
+    return saved.combine(getPlaybackQualityPreference(fallback)) { own, shared -> own ?: shared }
+}
+
+/** The limit that applies to the version of [channel] that plays now. */
+fun SettingsPreferences.getLivePlaybackQualityPreference(
+    channel: com.streamvault.domain.model.Channel
+): Flow<ScopedPlaybackQualityPreference?> = getPlaybackQualityPreference(
+    scope = PlaybackQualityPreferenceScope.liveChannel(
+        channel.providerId, channel.currentVariant?.streamId?.takeIf { it > 0L } ?: channel.streamId
+    ),
+    fallback = PlaybackQualityPreferenceScope.liveChannelGroup(channel.providerId, channel.logicalGroupId)
+)

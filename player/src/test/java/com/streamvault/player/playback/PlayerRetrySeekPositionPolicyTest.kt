@@ -211,4 +211,12 @@ class PlayerRetrySeekPositionPolicyTest {
             )
         ).isNull()
     }
+
+    @Test
+    fun `retry attempt is kept until playback has been stable for the window`() {
+        org.junit.Assert.assertEquals(1, resolveRetryAttemptAfterStablePlayback(1, healthyForMs = 2_000L))
+        org.junit.Assert.assertEquals(1, resolveRetryAttemptAfterStablePlayback(1, RETRY_STABILITY_WINDOW_MS - 1))
+        org.junit.Assert.assertEquals(0, resolveRetryAttemptAfterStablePlayback(1, RETRY_STABILITY_WINDOW_MS))
+        org.junit.Assert.assertEquals(0, resolveRetryAttemptAfterStablePlayback(0, 0L))
+    }
 }

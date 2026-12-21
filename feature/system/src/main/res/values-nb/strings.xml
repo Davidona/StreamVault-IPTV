@@ -79,4 +79,9 @@
     <string name="plugins_deactivating">Deaktiverer %1$s...</string>
     <string name="plugins_review_settings">Se gjennom de uthevede innstillingene for programtillegget</string>
     <string name="plugins_operation_running">Operasjonen for programtillegget pågår fortsatt</string>
+    <string name="downloads_section_movies">Filmer</string>
+    <string name="downloads_section_other_episodes">Andre episoder</string>
+  <string name="welcome_phone_title">Premium IPTV, uansett hvor du er</string>
+  <string name="welcome_phone_subtitle">Se direktekanaler, filmer og serier fra din egen leverandør. Legg til en leverandør for å komme i gang.</string>
+  <string name="welcome_loading_subtitle_slow">Biblioteket ditt oppdateres. Det åpnes så snart det er klart.</string>
 </resources>

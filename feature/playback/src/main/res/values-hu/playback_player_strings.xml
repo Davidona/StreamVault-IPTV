@@ -22,6 +22,7 @@
     <string name="player_action_format">Formátum</string>
     <string name="player_action_group">Csoport</string>
     <string name="player_action_guide">Útmutató</string>
+    <string name="player_action_add_to_playlist">Hozzáadás lejátszási listához</string>
     <string name="player_action_mute">Némítás</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Lejátszás</string>
@@ -116,6 +117,7 @@
     <string name="player_jump_to_live">Ugrás az élőhöz</string>
     <string name="player_jump_to_live_short">ÉLŐ</string>
     <string name="player_last_channel_action">Utolsó csatorna</string>
+    <string name="player_no_last_channel">Még nincs előző csatorna</string>
     <string name="player_last_group_hint">Ugorjon vissza az utoljára böngészett élő csoporthoz.</string>
     <string name="player_last_group_label">Utolsó: %1$s</string>
     <string name="player_live_buffer_depth">Puffer: %1$s</string>
@@ -260,19 +262,7 @@
     <string name="player_diagnostics_stream_bitrate">Stream bitráta</string>
     <string name="player_diagnostics_bandwidth_estimate">Hálózati sávszélesség</string>
     <string name="player_diagnostics_frame_rate">Képkockasebesség</string>
-    <string name="player_quality_save_as_limit">Aktuális felbontás mentése adaptív korlátként</string>
-    <string name="player_quality_remove_saved_limit">Mentett felbontási korlát eltávolítása</string>
-    <string name="player_quality_use_session_limit">Lejátszás korlátozása az aktuális felbontásra</string>
-    <string name="player_quality_clear_session_limit">Ideiglenes minőségi korlát eltávolítása</string>
 
-    <string name="player_quality_gate_title">A lejátszás szünetel a minőségi korlátok miatt</string>
-    <string name="player_quality_gate_message">Egyik elérhető videóminőség sem felel meg a korlátoknak. Folytatás előtt ellenőrizd a felajánlott minőséget és a részleteket.</string>
-    <string name="player_quality_gate_offer">Felajánlott videóminőség: %1$s</string>
-    <string name="player_quality_gate_height_exceeded">A %1$d p magasság meghaladja a %2$d p korlátot.</string>
-    <string name="player_quality_gate_height_unknown">A videó magassága ismeretlen; a korlát %1$d p.</string>
-    <string name="player_quality_gate_bitrate_exceeded">A %1$s Mbps bitráta meghaladja a %2$s Mbps korlátot.</string>
-    <string name="player_quality_gate_bitrate_unknown">A videó bitrátája ismeretlen; a korlát %1$s Mbps.</string>
-    <string name="player_quality_gate_continue_once">Folytatás egyszer</string>
 
     <string name="player_diagnostics_quality_limits">Minőségi korlátok</string>
     <string name="player_diagnostics_quality_reasons">Korlátozó tényezők</string>
@@ -285,11 +275,6 @@
     <string name="player_diagnostics_quality_capability_single">Egyetlen vagy rögzített minőség</string>
     <string name="player_diagnostics_quality_capability_unknown">Ismeretlen</string>
     <string name="player_diagnostics_quality_capability_timeshift">Időeltolásos forrás</string>
-    <string name="player_quality_save_bitrate_as_limit">Jelenlegi videóbitráta mentése felső határként</string>
-    <string name="player_quality_inherit_height_limit">Örökölt magasságkorlát használata</string>
-    <string name="player_quality_inherit_bitrate_limit">Örökölt bitrátakorlát használata</string>
-    <string name="player_quality_no_additional_height_limit">Nincs további magasságkorlát ennél a tartalomnál</string>
-    <string name="player_quality_no_additional_bitrate_limit">Nincs további bitrátakorlát ennél a tartalomnál</string>
     <string name="player_quality_mode_auto">Automatikus (adaptív) választás</string>
     <string name="player_quality_mode_fixed">Rögzített sáv</string>
     <string name="player_diagnostics_quality_cast_unavailable">A Cast-vevő választja ki a minőséget; ezek a korlátok nem érvényesülnek.</string>
@@ -392,6 +377,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">Nem elérhető</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps (adatfolyam %2$s)</string>
     <string name="player_diagnostics_ttff">Idő az első képkockáig</string>
+    <string name="player_diagnostics_buffered">Pufferelve</string>
+    <string name="player_diagnostics_behind_live">Lemaradás az élőtől</string>
+    <string name="player_diagnostics_seconds_value">%1$s mp</string>
     <string name="player_diag_archive_xtream">Xtream visszatekintés támogatott (%1$s)</string>
     <string name="player_diag_archive_portal">A portál archívuma támogatott (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d nap</string>
@@ -409,4 +397,30 @@
     <string name="player_season_label">%1$d. évad</string>
     <string name="player_episode_label">%1$d. epizód</string>
     <string name="player_vod_ends_at">Vége: %1$s</string>
+    <string name="player_recording_scheduled_inexact_notice">A(z) %1$s ütemezve van, de az Android néhány perccel később indíthatja el. Engedélyezd az ébresztéseket és emlékeztetőket a pontos időzítéshez.</string>
+    <string name="player_allow_exact_alarms_action">Pontos időzítés engedélyezése</string>
+    <string name="player_single_stream_invalid_headers">A stream kérésfejlécei érvénytelenek.</string>
+    <string name="player_quality_value_height">%1$d p</string>
+    <string name="player_quality_value_bitrate">%1$s Mbps</string>
+    <string name="player_quality_notice_height">Lejátszás: %1$d p – meghaladja a %2$d p korlátot. Beállított korlát: %3$s.</string>
+    <string name="player_quality_notice_bitrate">Lejátszás: %1$s Mbps – meghaladja a %2$s Mbps korlátot. Beállított korlát: %3$s.</string>
+    <string name="player_quality_source_playback">ez a lejátszás</string>
+    <string name="player_quality_source_channel">ez a csatorna</string>
+    <string name="player_quality_source_title">ez a cím</string>
+    <string name="player_quality_source_provider">ez a szolgáltató</string>
+    <string name="player_quality_source_settings">minden lejátszás (Beállítások)</string>
+    <string name="player_quality_notice_hint">Módosításhoz nyisd meg a Videóminőség menüt.</string>
+    <string name="player_quality_remove_limit_action">Korlát eltávolítása</string>
+    <string name="player_quality_play_version_action">%1$d p-s verzió lejátszása</string>
+    <string name="player_quality_limit_channel">A csatorna korlátozása: %1$s</string>
+    <string name="player_quality_limit_title">A cím korlátozása: %1$s</string>
+    <string name="player_quality_limit_provider">A szolgáltató korlátozása: %1$s</string>
+    <string name="player_quality_limit_playback">A lejátszás korlátozása: %1$s</string>
+    <string name="player_quality_remove_channel">A csatorna korlátjának eltávolítása (%1$s)</string>
+    <string name="player_quality_remove_title">A cím korlátjának eltávolítása (%1$s)</string>
+    <string name="player_quality_remove_provider">A szolgáltató korlátjának eltávolítása (%1$s)</string>
+    <string name="player_quality_remove_playback">A lejátszás korlátjának eltávolítása (%1$s)</string>
+    <string name="player_quality_no_limit_channel">Nincs korlát ehhez a csatornához</string>
+    <string name="player_quality_no_limit_title">Nincs korlát ehhez a címhez</string>
+    <string name="player_quality_no_limit_value">nincs korlát</string>
 </resources>

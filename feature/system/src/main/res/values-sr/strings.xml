@@ -79,4 +79,9 @@
     <string name="plugins_deactivating">Деактивирање: %1$s...</string>
     <string name="plugins_review_settings">Прегледајте истакнута подешавања додатка</string>
     <string name="plugins_operation_running">Операција додатка још траје</string>
+    <string name="downloads_section_movies">Филмови</string>
+    <string name="downloads_section_other_episodes">Остале епизоде</string>
+  <string name="welcome_phone_title">Premium IPTV, gde god da ste</string>
+  <string name="welcome_phone_subtitle">Gledajte kanale uživo, filmove i serije od svog provajdera. Dodajte provajdera da biste počeli.</string>
+  <string name="welcome_loading_subtitle_slow">Ваша библиотека се освежава. Отвориће се чим буде спремна.</string>
 </resources>

@@ -22,7 +22,12 @@ open class PlayerCredentialFailure(
     cause: Throwable? = null
 ) : IllegalStateException(message, cause)
 
+/**
+ * [isUnexpected] marks a failure the resolver did not anticipate (I/O, parsing, programming errors).
+ * Its message is diagnostic only; the player shows its own localized text instead.
+ */
 class PlayerPlaybackResolutionFailure(
     message: String,
-    cause: Throwable? = null
+    cause: Throwable? = null,
+    val isUnexpected: Boolean = false
 ) : IllegalStateException(message, cause)

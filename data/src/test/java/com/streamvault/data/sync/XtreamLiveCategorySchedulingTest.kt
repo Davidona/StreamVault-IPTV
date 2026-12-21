@@ -17,7 +17,7 @@ class XtreamLiveCategorySchedulingTest {
     private val provider = LegacyProvider(id = 7, name = "Fixture", type = ProviderType.XTREAM_CODES, serverUrl = "https://example.test")
     private val categories = (1..6).map { XtreamCategory(categoryId = "$it", categoryName = "Category $it") }
     private fun support() = SyncManagerXtreamSupport(XtreamAdaptiveSyncPolicy(), { it is java.io.IOException },
-        { it?.message.orEmpty() }, { _, _, _ -> }, 60_000, 60_000, "aborted")
+        { it?.message.orEmpty() }, { _, _, _ -> }, 60_000, 60_000)
 
     @Test
     fun `freed workers refill before the slow category finishes and preserve result order`() = runTest {
@@ -114,7 +114,10 @@ class XtreamLiveCategorySchedulingTest {
             }, refillWorkers = true)
         assertThat(started).isLessThan(categories.size)
         assertThat(plan.outcomes).hasSize(started)
-        assertThat(plan.warnings).containsExactly("sequential", "Live aborted")
+        assertThat(plan.warnings.map(com.streamvault.domain.sync.SyncMessages::english)).containsExactly(
+            "sequential",
+            "Live TV recovery stopped early after repeated provider stress signals; keeping recovered results."
+        )
         assertThat(plan.stopReason).isEqualTo(CategoryExecutionStopReason.PROVIDER_STRESS)
         val beforeContinuation = started
         support().continueFailedCategoryOutcomes(provider, plan.outcomes, fetchSequentially = { category ->

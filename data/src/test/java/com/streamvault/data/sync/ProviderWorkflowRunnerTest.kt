@@ -66,6 +66,36 @@ class ProviderWorkflowRunnerTest {
     }
 
     @Test
+    fun `lease outlives a long writer hold so a queued heartbeat cannot expose it as stale`() {
+        val longTransactionMillis = 5 * 60_000L
+        assertThat(ProviderWorkflowRunner.STALE_HEARTBEAT_MILLIS)
+            .isAtLeast(longTransactionMillis + ProviderWorkflowRunner.HEARTBEAT_INTERVAL_MILLIS)
+        assertThat(ProviderWorkflowRunner.LEASE_DURATION_MILLIS)
+            .isAtLeast(ProviderWorkflowRunner.STALE_HEARTBEAT_MILLIS)
+    }
+
+    @Test
+    fun `a heartbeat stuck behind a long writer hold is not recovered by a second request`() = runTest {
+        insertProvider()
+        var secondDisposition: ProviderWorkflowDisposition? = null
+        val first = runner.execute(PROVIDER_ID, ProviderWorkflowPhase.EPG, ProviderWorkflowReason.PERIODIC) {
+            // Heartbeat 5 minutes old: past the old 2 minute request() threshold, within 10.
+            database.openHelper.writableDatabase.execSQL(
+                "UPDATE provider_workflows SET heartbeat_at = ${System.currentTimeMillis() - 5 * 60_000L}"
+            )
+            secondDisposition = runner.execute(
+                PROVIDER_ID,
+                ProviderWorkflowPhase.EPG,
+                ProviderWorkflowReason.PERIODIC
+            ) { ProviderWorkflowOutcome.Success() }
+            ProviderWorkflowOutcome.Success()
+        }
+
+        assertThat(secondDisposition).isEqualTo(ProviderWorkflowDisposition.BUSY)
+        assertThat(first).isEqualTo(ProviderWorkflowDisposition.SUCCEEDED)
+    }
+
+    @Test
     fun `successful execution publishes the terminal phase and workflow`() = runTest {
         insertProvider()
 

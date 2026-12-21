@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_external_player_not_found_internal">پخش‌کننده خارجی پیدا نشد. پخش در پخش‌کننده داخلی.</string>
+    <string name="player_external_player_failed_internal">باز کردن پخش‌کننده خارجی ممکن نشد. پخش در پخش‌کننده داخلی.</string>
+    <string name="player_external_player_not_found">پخش‌کننده خارجی پیدا نشد.</string>
+    <string name="player_external_player_failed">باز کردن پخش‌کننده خارجی ممکن نشد.</string>
+</resources>

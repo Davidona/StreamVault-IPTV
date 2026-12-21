@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_dns_title">DNS securizat</string>
+    <string name="private_dns_description">Folosește un server DNS criptat doar pentru StreamVault</string>
+    <string name="private_dns_help">StreamVault folosește implicit DNS-ul dispozitivului, inclusiv setarea DNS privat din Android. Alege mai jos un server DNS securizat pentru a-l folosi doar în StreamVault, de exemplu pe televizoarele care ascund DNS privat.</string>
+    <string name="private_dns_device_status">DNS privat al dispozitivului</string>
+    <string name="private_dns_device_off">Oprit</string>
+    <string name="private_dns_device_automatic">Automat</string>
+    <string name="private_dns_device_unknown">Neraportat de acest dispozitiv</string>
+    <string name="private_dns_option_device">DNS al dispozitivului (implicit)</string>
+    <string name="private_dns_option_device_summary">Folosește DNS-ul setat pe dispozitiv</string>
+    <string name="private_dns_option_preset_summary">Criptat cu DNS over HTTPS</string>
+    <string name="private_dns_option_custom_doh">DNS over HTTPS personalizat</string>
+    <string name="private_dns_option_custom_dot">DNS over TLS personalizat</string>
+    <string name="private_dns_not_set">Nesetat</string>
+    <string name="private_dns_selected_value">Selectat · %1$s</string>
+    <string name="private_dns_strict">Blochează conexiunile dacă DNS-ul securizat eșuează</string>
+    <string name="private_dns_strict_summary">Când este oprit, StreamVault folosește DNS-ul dispozitivului cât timp serverul DNS securizat nu poate fi contactat.</string>
+    <string name="private_dns_strict_unavailable">Alege mai întâi un server DNS securizat.</string>
+    <string name="private_dns_test">Testează serverul DNS</string>
+    <string name="private_dns_test_idle">Verifică dacă serverul DNS selectat răspunde</string>
+    <string name="private_dns_test_running">Se testează…</string>
+    <string name="private_dns_test_working">Funcționează · %1$d ms</string>
+    <string name="private_dns_test_unreachable">Serverul DNS nu a putut fi contactat</string>
+    <string name="private_dns_test_invalid">Adresa serverului nu este validă</string>
+    <string name="private_dns_save_failed">Setarea DNS nu a putut fi salvată. Încearcă din nou.</string>
+    <string name="private_dns_doh_dialog_subtitle">Introdu adresa https:// completă a serverului DNS, de exemplu https://dns.nextdns.io/abc123</string>
+    <string name="private_dns_dot_dialog_subtitle">Introdu numele de gazdă al serverului DNS, ca în setarea DNS privat din Android, de exemplu dns.adguard-dns.com</string>
+    <string name="private_dns_address_label">Adresa serverului</string>
+    <string name="private_dns_use_device_hostname">Folosește serverul dispozitivului: %1$s</string>
+    <string name="private_dns_invalid_doh">Introdu o adresă care începe cu https://</string>
+    <string name="private_dns_invalid_dot">Introdu un nume de gazdă precum dns.example.com</string>
+</resources>

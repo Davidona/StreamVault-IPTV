@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_external_player_not_found_internal">Vanjski player nije pronađen. Reprodukcija u ugrađenom playeru.</string>
+    <string name="player_external_player_failed_internal">Vanjski player nije moguće otvoriti. Reprodukcija u ugrađenom playeru.</string>
+    <string name="player_external_player_not_found">Vanjski player nije pronađen.</string>
+    <string name="player_external_player_failed">Vanjski player nije moguće otvoriti.</string>
+</resources>

@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">另一項錄製與此錄製時間重疊。</string>
     <string name="recording_failure_provider_limit">已達到供應商的連線數上限。</string>
     <string name="recording_failure_unknown">由於發生意外錯誤，錄製已停止。</string>
+    <string name="recording_failure_background_start">Android 已封鎖此錄製在背景啟動。請在系統設定中允許 StreamVault 使用精確鬧鐘。</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">進行中的錄製：%1$d</string>
     <string name="recording_service_starting">正在啟動錄製服務</string>
@@ -25,4 +26,7 @@
     <string name="recording_time_limit_title">錄影提前停止：%1$s</string>
     <string name="recording_time_limit_body_kept">已達到 Android 背景錄影每天 6 小時的上限。已保留目前錄製的部分。</string>
     <string name="recording_time_limit_body_empty">在錄製任何內容之前，已達到 Android 背景錄影每天 6 小時的上限。</string>
+    <string name="sync_notification_channel_name">背景同步</string>
+    <string name="sync_notification_catalog_title">正在更新頻道和播放清單</string>
+    <string name="sync_notification_guide_title">正在更新電視節目指南</string>
 </resources>

@@ -51,7 +51,6 @@ internal fun TraktRatingDialog(
         subtitle = stringResource(R.string.trakt_rating_dialog_message),
         onDismissRequest = { if (!busy) onDismiss() },
         widthFraction = 0.42f,
-        heightFraction = null,
         bodyHeightFraction = 0.36f,
         content = {
             currentRating?.let { rating ->

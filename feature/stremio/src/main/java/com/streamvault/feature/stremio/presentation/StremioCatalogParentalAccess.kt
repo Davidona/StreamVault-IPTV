@@ -48,6 +48,23 @@ data class StremioCatalogParentalState(
     fun accessForGenre(catalog: StremioCatalogRef, genre: String): StremioCatalogCategoryAccess =
         accessFor(catalog.type, listOf(genre))
 
+    /** Combined access for one item: its own id/name plus every one of its genres, as the Library checks it. */
+    fun accessForItem(
+        type: StremioMediaType,
+        id: String,
+        name: String?,
+        genres: List<String>
+    ): StremioCatalogCategoryAccess {
+        val ref = StremioCatalogRef(type, id, name)
+        val all = listOf(accessFor(ref)) + genres.map { accessForGenre(ref, it) }
+        return StremioCatalogCategoryAccess(
+            hidden = all.any { it.hidden },
+            locked = all.any { it.locked },
+            protectedCategoryIds = all.flatMapTo(mutableSetOf()) { it.protectedCategoryIds },
+            providerId = providerId
+        )
+    }
+
     private fun accessFor(type: StremioMediaType, names: List<String>): StremioCatalogCategoryAccess {
         val contentType = when (type) {
             StremioMediaType.MOVIE -> ContentType.MOVIE
@@ -102,12 +119,17 @@ interface StremioCatalogParentalAccess {
     val state: StateFlow<StremioCatalogParentalState>
     suspend fun verifyPin(pin: String): Boolean
 
+    /** Changes whenever all unlocks were dropped (level change, app backgrounded); local unlock state must reset. */
+    val relockGeneration: StateFlow<Long> get() = NoRelockGeneration
+
     /** Why the last PIN was rejected: no PIN set, a lockout, or a wrong PIN. */
     suspend fun explainRejectedPin(): com.streamvault.domain.usecase.ParentalPinRejection =
         com.streamvault.domain.usecase.ParentalPinRejection.Incorrect
 
     fun unlockCategories(providerId: Long, categoryIds: Set<Long>)
 }
+
+private val NoRelockGeneration: StateFlow<Long> = MutableStateFlow(0L).asStateFlow()
 
 object NoopStremioCatalogParentalAccess : StremioCatalogParentalAccess {
     private val emptyState = MutableStateFlow(
@@ -129,6 +151,7 @@ class StremioCatalogParentalAccessManager @Inject constructor(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val _state = MutableStateFlow(StremioCatalogParentalState())
     override val state: StateFlow<StremioCatalogParentalState> = _state.asStateFlow()
+    override val relockGeneration: StateFlow<Long> get() = parentalControlManager.clearGeneration
 
     init {
         scope.launch {
@@ -186,9 +209,7 @@ class StremioCatalogParentalAccessManager @Inject constructor(
         )
 
     override fun unlockCategories(providerId: Long, categoryIds: Set<Long>) {
-        categoryIds.forEach { categoryId ->
-            parentalControlManager.unlockCategory(providerId, kotlin.math.abs(categoryId))
-        }
+        parentalControlManager.unlockCategories(providerId, categoryIds.mapTo(mutableSetOf()) { kotlin.math.abs(it) })
     }
 }
 

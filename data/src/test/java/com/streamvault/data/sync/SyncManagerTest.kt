@@ -51,6 +51,7 @@ import com.streamvault.domain.model.SyncState
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.ProviderEpgSyncMode
 import com.streamvault.domain.model.ProviderXtreamLiveSyncMode
+import com.streamvault.domain.model.ProviderStatus
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.CatalogLayout
@@ -157,6 +158,11 @@ class SyncManagerTest {
         override suspend fun deactivateAll() = Unit
         override suspend fun activate(id: Long) = Unit
         override suspend fun setActive(id: Long) = Unit
+        override suspend fun updateName(id: Long, name: String) = Unit
+        override suspend fun updateStatus(id: Long, status: ProviderStatus) = Unit
+        override suspend fun updateStatusAndSyncTime(id: Long, status: ProviderStatus, lastSyncedAt: Long) = Unit
+        override suspend fun updateStatusAndDeactivate(id: Long, status: ProviderStatus) = Unit
+        override suspend fun updateStatusAndSyncTimeAndDeactivate(id: Long, status: ProviderStatus, lastSyncedAt: Long) = Unit
     }
 
     private class FakeStalkerRemoteIdentityDao : StalkerRemoteIdentityDao {
@@ -603,6 +609,7 @@ class SyncManagerTest {
             }
 
             override suspend fun disableForProvider(providerId: Long, updatedAt: Long): Int = 0
+            override suspend fun disableSection(providerId: Long, section: String, updatedAt: Long): Int = 0
             override suspend fun deleteByProvider(providerId: Long): Int = 0
         }),
         xtreamLiveOnboardingDao = xtreamLiveOnboardingDao,
@@ -853,7 +860,7 @@ class SyncManagerTest {
         val release = java.util.concurrent.CountDownLatch(1)
         val foreground = async(kotlinx.coroutines.Dispatchers.Default) {
             mgr.sync(1L, onProgress = { message ->
-                if (message == "Connecting to server...") {
+                if (com.streamvault.domain.sync.SyncMessages.english(message) == "Connecting to server...") {
                     entered.complete(Unit)
                     check(release.await(5, java.util.concurrent.TimeUnit.SECONDS))
                 }
@@ -1016,6 +1023,8 @@ class SyncManagerTest {
             )
         )
         org.mockito.kotlin.whenever(catalogSyncDao.countChannelStages(1L, 123L)).thenReturn(1)
+        // The batched apply walks the staged keys in ranges; one key gives one range.
+        org.mockito.kotlin.whenever(catalogSyncDao.getChannelBatchKeys(1L, 123L)).thenReturn(listOf(1L))
         org.mockito.kotlin.whenever(catalogSyncDao.getChannelStageCategorySummaries(1L, 123L)).thenReturn(
             listOf(ChannelStageCategorySummary(categoryId = 1L, name = "News", isAdult = false))
         )
@@ -1030,9 +1039,9 @@ class SyncManagerTest {
         assertThat(xtreamBackend.requestedActions).doesNotContain("get_live_streams")
         assertThat(states.allValues.map { it.phase }).containsAtLeast("RECOVERING", "COMMITTING", "COMPLETED")
         assertThat(states.allValues.last { it.phase == "COMPLETED" }.stagedSessionId).isNull()
-        verify(catalogSyncDao).updateChangedChannelsFromStage(1L, 123L)
-        verify(catalogSyncDao).insertMissingChannelsFromStage(1L, 123L)
-        verify(catalogSyncDao).deleteStaleChannelsForStage(1L, 123L)
+        verify(catalogSyncDao).updateChangedChannelsFromStageInRange(1L, 123L, Long.MIN_VALUE, Long.MAX_VALUE)
+        verify(catalogSyncDao).insertMissingChannelsFromStageInRange(1L, 123L, Long.MIN_VALUE, Long.MAX_VALUE)
+        verify(catalogSyncDao).deleteStaleChannelsForStageInRange(1L, 123L, Long.MIN_VALUE, Long.MAX_VALUE)
         verify(catalogSyncDao).clearChannelStages(1L, 123L)
     }
 
@@ -1354,7 +1363,9 @@ class SyncManagerTest {
             .thenReturn(Result.error("XMLTV rejected", IllegalStateException("Rejected")))
         val receipt = manager.syncSection(1L, SyncRepairSection.EPG).getOrNull()
         assertThat(receipt?.partial).isTrue()
-        assertThat(receipt?.warnings).contains("EPG XMLTV sync failed.")
+        // The real reason is kept (sanitized) so Settings can show why the guide failed.
+        val xmltvWarning = receipt?.warnings.orEmpty().map(com.streamvault.domain.sync.SyncMessages::english).single { it.startsWith("EPG XMLTV sync failed: ") }
+        assertThat(xmltvWarning).contains("XMLTV rejected")
         verify(epgSourceRepo).refreshAllForProvider(1L)
     }
 
@@ -1379,7 +1390,7 @@ class SyncManagerTest {
         val result = mgr.retrySection(
             providerId = 1L,
             section = SyncRepairSection.LIVE,
-            onProgress = progressMessages::add
+            onProgress = { progressMessages += com.streamvault.domain.sync.SyncMessages.english(it) }
         )
         advanceUntilIdle()
 
@@ -1727,6 +1738,9 @@ class SyncManagerTest {
         )
         stubXtreamEmptyVodAndSeriesCategories()
 
+        // The batched apply walks the staged keys in ranges; one key gives one range.
+        org.mockito.kotlin.whenever(catalogSyncDao.getChannelBatchKeys(eq(1L), any())).thenReturn(listOf(1L))
+
         val result = mgr.sync(1L, force = false)
         advanceUntilIdle()
 
@@ -1734,8 +1748,8 @@ class SyncManagerTest {
         assertThat(mgr.currentSyncState(1L)).isInstanceOf(SyncState.Success::class.java)
         assertThat(syncMetadataRepo.getMetadata(1L)?.liveCount).isEqualTo(1)
         val stagedSessionId = argumentCaptor<Long>()
-        verify(catalogSyncDao).updateChangedChannelsFromStage(eq(1L), stagedSessionId.capture())
-        verify(catalogSyncDao).insertMissingChannelsFromStage(1L, stagedSessionId.firstValue)
+        verify(catalogSyncDao).updateChangedChannelsFromStageInRange(eq(1L), stagedSessionId.capture(), eq(Long.MIN_VALUE), eq(Long.MAX_VALUE))
+        verify(catalogSyncDao).insertMissingChannelsFromStageInRange(1L, stagedSessionId.firstValue, Long.MIN_VALUE, Long.MAX_VALUE)
         verify(catalogSyncDao).clearChannelStages(1L, stagedSessionId.firstValue)
     }
 
@@ -1796,8 +1810,8 @@ class SyncManagerTest {
     }
 
     @Test
-    fun `sync_xtream_ignores_legacy_fast_sync_and_queues_movie_categories`() = runTest {
-        val provider = sampleProvider(ProviderType.XTREAM_CODES).copy(xtreamFastSyncEnabled = true)
+    fun `sync_xtream_queues_movie_categories_without_fetching_vod_streams`() = runTest {
+        val provider = sampleProvider(ProviderType.XTREAM_CODES)
         val mgr = buildManager(providerType = ProviderType.XTREAM_CODES, providerEntity = provider)
         val now = System.currentTimeMillis()
         stubXtreamLiveCatalog()
@@ -1919,7 +1933,11 @@ class SyncManagerTest {
     @Test
     fun `rebuildXtreamIndex marks_existing_rows_stale_and_queues_movie_and_series_indexes`() = runTest {
         val mgr = buildManager(providerType = ProviderType.XTREAM_CODES)
-        org.mockito.kotlin.whenever(xtreamContentIndexDao.markVodAndSeriesRowsStaleForRebuild(1L)).thenReturn(12)
+        for (type in listOf(ContentType.MOVIE, ContentType.SERIES)) {
+            org.mockito.kotlin.whenever(xtreamContentIndexDao.nextIndexRowIdBoundary(eq(1L), eq(type.name), any(), any()))
+                .thenReturn(10L, null)
+            org.mockito.kotlin.whenever(xtreamContentIndexDao.markStaleInRowRange(eq(1L), eq(type.name), any(), any())).thenReturn(6)
+        }
         xtreamBackend.respond(
             action = "get_vod_categories",
             body = """
@@ -1941,7 +1959,8 @@ class SyncManagerTest {
         advanceUntilIdle()
 
         assertThat(result.isSuccess).isTrue()
-        verify(xtreamContentIndexDao).markVodAndSeriesRowsStaleForRebuild(1L)
+        verify(xtreamContentIndexDao).markStaleInRowRange(1L, ContentType.MOVIE.name, Long.MIN_VALUE, 10L)
+        verify(xtreamContentIndexDao).markStaleInRowRange(1L, ContentType.SERIES.name, Long.MIN_VALUE, 10L)
         verify(workScheduler).scheduleXtreamIndex(1L, null, true)
         verify(workScheduler, org.mockito.kotlin.never()).scheduleXtreamIndex(1L, ContentType.MOVIE, true)
         verify(workScheduler, org.mockito.kotlin.never()).scheduleXtreamIndex(1L, ContentType.SERIES, true)
@@ -4001,13 +4020,16 @@ class SyncManagerTest {
     }
 
     @Test
-    fun stalker_startup_preserves_skipped_guide_with_pending_catalog() = runTest {
+    fun stalker_startup_with_legacy_skip_reads_as_external_only_guide() = runTest {
+        // Stalker no longer has Skip: a stored value is converted to Background + External only
+        // (decision D4), so the empty guide is recovered like for any other guide-on provider.
         val provider = sampleProvider(ProviderType.STALKER_PORTAL).copy(epgSyncMode = ProviderEpgSyncMode.SKIP)
         val manager = buildManager(providerType = ProviderType.STALKER_PORTAL, providerEntity = provider)
         org.mockito.kotlin.whenever(xtreamIndexJobDao.get(1L, ContentType.MOVIE.name)).thenReturn(
             XtreamIndexJobEntity(providerId = 1L, section = ContentType.MOVIE.name, state = "QUEUED"))
+        org.mockito.kotlin.whenever(programDao.countByProvider(1L)).thenReturn(0)
         manager.reconcileStalkerIndexWorkAtStartup()
-        verify(workScheduler, org.mockito.kotlin.never()).scheduleBackgroundEpg(any(), any())
+        verify(workScheduler).scheduleBackgroundEpg(1L, true)
     }
 
     @Test
@@ -4635,7 +4657,7 @@ class SyncManagerTest {
             .containsAtLeast("News 1", "News 2", "News 3", "Sports")
         val state = manager.currentSyncState(1L)
         assertThat(state).isInstanceOf(SyncState.Partial::class.java)
-        assertThat((state as SyncState.Partial).warnings)
+        assertThat((state as SyncState.Partial).warnings.map(com.streamvault.domain.sync.SyncMessages::english))
             .contains("Live TV category \"News\" has more items than can be loaded; showing the first 3.")
         // The capped category is promoted without stale pruning, so it is never treated as shrunk.
         val prunedScopes = argumentCaptor<List<Long>>()
@@ -5220,11 +5242,44 @@ class SyncManagerTest {
         }
         assertThat(result.isSuccess).isTrue()
         val state = mgr.currentSyncState(1L)
-        assertThat(state).isInstanceOf(SyncState.Partial::class.java)
-        assertThat((state as SyncState.Partial).warnings).contains("Ignored 1 insecure playlist stream URL(s).")
+        // An ignored insecure URL is a notice: the refresh completed, so it is Success, not Partial.
+        assertThat(state).isInstanceOf(SyncState.Success::class.java)
+        assertThat((state as SyncState.Success).notices.map(com.streamvault.domain.sync.SyncMessages::english))
+            .contains("Ignored 1 insecure playlist stream URL(s).")
         val insertedChannels = argumentCaptor<List<com.streamvault.data.local.entity.ChannelImportStageEntity>>()
         verify(catalogSyncDao, atLeastOnce()).insertM3uChannelStagesIgnoringConflicts(insertedChannels.capture())
         assertThat(insertedChannels.allValues.flatten()).hasSize(1)
+    }
+
+    @Test
+    fun `sync_m3u_skipped_series_episodes_publish_success_with_notice`() = runTest {
+        val playlist = tempFolder.newFile("series-playlist.m3u")
+        playlist.writeText(
+            """
+            #EXTM3U
+            #EXTINF:-1 group-title="News",Channel
+            https://live.example.com/channel.ts
+            #EXTINF:-1 group-title="News",Xtream Channel
+            https://h.example.com/u/p/101
+            #EXTINF:-1 group-title="Shows",Show S01E01
+            https://h.example.com/series/u/p/123.mkv
+            #EXTINF:-1 group-title="Shows",Show S01E02
+            https://h.example.com/series/u/p/124.mkv
+            """.trimIndent()
+        )
+        val provider = sampleProvider(ProviderType.M3U).copy(serverUrl = playlist.toURI().toString(), m3uUrl = playlist.toURI().toString(), m3uVodClassificationEnabled = true)
+        val mgr = buildManager(providerType = ProviderType.M3U, providerEntity = provider)
+
+        val result = mgr.sync(1L, force = true)
+        advanceUntilIdle()
+
+        assertThat(result.isSuccess).isTrue()
+        val state = mgr.currentSyncState(1L)
+        assertThat(state).isInstanceOf(SyncState.Success::class.java)
+        val notices = (state as SyncState.Success).notices
+        assertThat(notices.map { com.streamvault.domain.sync.SyncMessages.decode(it)?.code })
+            .containsExactly(com.streamvault.domain.sync.SyncMessageCode.WARN_M3U_SKIPPED_SERIES_EPISODES)
+        assertThat(com.streamvault.domain.sync.SyncMessages.decode(notices.single())?.args).containsExactly("2")
     }
 
     @Test
@@ -5245,7 +5300,7 @@ class SyncManagerTest {
         advanceUntilIdle()
 
         assertThat(result.isSuccess).isTrue()
-        assertThat((mgr.currentSyncState(1L) as SyncState.Partial).warnings)
+        assertThat((mgr.currentSyncState(1L) as SyncState.Partial).warnings.map(com.streamvault.domain.sync.SyncMessages::english))
             .contains("Ignored unsupported EPG URL from playlist header.")
     }
 
@@ -5517,6 +5572,511 @@ class SyncManagerTest {
         tvgLanguage = null, tvgCountry = null,
         catchUp = null, catchUpDays = null, catchUpSource = null, timeshift = null, url = url
     )
+
+    // ── Per-provider content sections (the sync gate) ─────────────────
+
+    private fun gatedXtream(
+        vararg off: com.streamvault.domain.model.ProviderContentSection,
+        guide: com.streamvault.domain.model.GuideSourcePolicy = com.streamvault.domain.model.GuideSourcePolicy.AUTO
+    ) = sampleProvider(ProviderType.XTREAM_CODES).copy(
+        disabledContentSections = off.toSet(),
+        guideSourcePolicy = guide
+    )
+
+    private fun stubXtreamVodAndSeries() {
+        xtreamBackend.respond(action = "get_vod_categories", body = """[{"category_id":"42","category_name":"Action"}]""")
+        xtreamBackend.respond(action = "get_series_categories", body = """[{"category_id":"77","category_name":"Drama"}]""")
+    }
+
+    private suspend fun indexJobsWritten(): List<XtreamIndexJobEntity> {
+        val jobs = argumentCaptor<XtreamIndexJobEntity>()
+        verify(xtreamIndexJobDao, atLeast(0)).upsert(jobs.capture())
+        return jobs.allValues
+    }
+
+    @Test
+    fun `gate xtream live off syncs VOD without any live request, onboarding, index job or guide`() = runTest {
+        val mgr = buildManager(
+            providerEntity = gatedXtream(com.streamvault.domain.model.ProviderContentSection.LIVE)
+        )
+        stubXtreamVodAndSeries()
+
+        val result = mgr.sync(1L, force = true, trackInitialLiveOnboarding = true)
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat(xtreamBackend.requestedActions).containsExactly("get_vod_categories", "get_series_categories")
+        verify(xtreamLiveOnboardingDao, org.mockito.kotlin.never()).upsert(any())
+        val jobs = indexJobsWritten()
+        assertThat(jobs.map { it.section }).doesNotContain(ContentType.LIVE.name)
+        assertThat(jobs.map { it.section }).doesNotContain("EPG")
+        assertThat(jobs.any { it.section == ContentType.MOVIE.name && it.state == "QUEUED" }).isTrue()
+        verify(workScheduler, org.mockito.kotlin.never()).scheduleXtreamIndex(1L, ContentType.LIVE, false)
+        verify(workScheduler).scheduleXtreamIndex(1L, ContentType.MOVIE, false)
+        verify(workScheduler).scheduleXtreamIndex(1L, ContentType.SERIES, false)
+        verify(workScheduler, org.mockito.kotlin.never()).scheduleBackgroundEpg(any(), any())
+        assertThat(syncMetadataRepo.getMetadata(1L)?.lastLiveSync ?: 0L).isEqualTo(0L)
+    }
+
+    @Test
+    fun `gate xtream movies off makes no movie request and queues no movie index`() = runTest {
+        val mgr = buildManager(
+            providerEntity = gatedXtream(com.streamvault.domain.model.ProviderContentSection.MOVIES)
+        )
+        stubXtreamLiveCatalog()
+        xtreamBackend.respond(action = "get_series_categories", body = """[{"category_id":"77","category_name":"Drama"}]""")
+
+        val result = mgr.sync(1L, force = true)
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat(xtreamBackend.requestedActions).doesNotContain("get_vod_categories")
+        assertThat(xtreamBackend.requestedActions).contains("get_live_categories")
+        assertThat(xtreamBackend.requestedActions).contains("get_series_categories")
+        val jobs = indexJobsWritten()
+        assertThat(jobs.map { it.section }).doesNotContain(ContentType.MOVIE.name)
+        verify(workScheduler, org.mockito.kotlin.never()).scheduleXtreamIndex(1L, ContentType.MOVIE, false)
+        verify(workScheduler).scheduleXtreamIndex(1L, ContentType.SERIES, false)
+        verify(workScheduler, atLeastOnce()).scheduleBackgroundEpg(eq(1L), any())
+        assertThat(mgr.currentSyncState(1L)).isInstanceOf(SyncState.Success::class.java)
+    }
+
+    @Test
+    fun `gate xtream series off makes no series request and queues no series index`() = runTest {
+        val mgr = buildManager(
+            providerEntity = gatedXtream(com.streamvault.domain.model.ProviderContentSection.SERIES)
+        )
+        stubXtreamLiveCatalog()
+        xtreamBackend.respond(action = "get_vod_categories", body = """[{"category_id":"42","category_name":"Action"}]""")
+
+        val result = mgr.sync(1L, force = true)
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat(xtreamBackend.requestedActions).doesNotContain("get_series_categories")
+        assertThat(xtreamBackend.requestedActions).contains("get_vod_categories")
+        assertThat(indexJobsWritten().map { it.section }).doesNotContain(ContentType.SERIES.name)
+        verify(workScheduler, org.mockito.kotlin.never()).scheduleXtreamIndex(1L, ContentType.SERIES, false)
+        verify(workScheduler).scheduleXtreamIndex(1L, ContentType.MOVIE, false)
+        assertThat(mgr.currentSyncState(1L)).isInstanceOf(SyncState.Success::class.java)
+    }
+
+    @Test
+    fun `gate xtream guide disabled still syncs live but schedules no guide`() = runTest {
+        val mgr = buildManager(
+            providerEntity = gatedXtream(guide = com.streamvault.domain.model.GuideSourcePolicy.DISABLED)
+        )
+        stubXtreamLiveCatalog()
+        stubXtreamVodAndSeries()
+
+        val result = mgr.sync(1L, force = true)
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat(xtreamBackend.requestedActions).contains("get_live_streams")
+        assertThat(indexJobsWritten().map { it.section }).doesNotContain("EPG")
+        verify(workScheduler, org.mockito.kotlin.never()).scheduleBackgroundEpg(any(), any())
+        verify(workScheduler).scheduleXtreamIndex(1L, ContentType.LIVE, false)
+    }
+
+    @Test
+    fun `gate syncEpg is skipped without error when the guide is disabled or Live is off`() = runTest {
+        for (provider in listOf(
+            gatedXtream(guide = com.streamvault.domain.model.GuideSourcePolicy.DISABLED),
+            gatedXtream(com.streamvault.domain.model.ProviderContentSection.LIVE)
+        )) {
+            xtreamBackend.reset()
+            val mgr = buildManager(providerEntity = provider)
+
+            val result = mgr.syncEpg(1L, force = true, onProgress = null)
+
+            assertThat(result).isInstanceOf(Result.Success::class.java)
+            assertThat(xtreamBackend.requestedActions).isEmpty()
+            assertThat(mgr.currentSyncState(1L)).isEqualTo(SyncState.Idle)
+            verify(epgRepo, org.mockito.kotlin.never()).refreshEpg(any(), any())
+            verify(epgSourceRepo, org.mockito.kotlin.never()).refreshAllForProvider(any())
+        }
+        assertThat(syncMetadataRepo.getMetadata(1L)).isNull()
+    }
+
+    @Test
+    fun `gate disabled section sync retry and scheduled refresh are skipped not errors`() = runTest {
+        val sections = mapOf(
+            SyncRepairSection.LIVE to com.streamvault.domain.model.ProviderContentSection.LIVE,
+            SyncRepairSection.MOVIES to com.streamvault.domain.model.ProviderContentSection.MOVIES,
+            SyncRepairSection.SERIES to com.streamvault.domain.model.ProviderContentSection.SERIES
+        )
+        for ((section, off) in sections) {
+            xtreamBackend.reset()
+            val mgr = buildManager(providerEntity = gatedXtream(off))
+
+            val synced = mgr.syncSection(1L, section)
+            val retried = mgr.retrySection(1L, section)
+            val scheduled = mgr.refreshScheduledSection(1L, section)
+
+            assertThat(synced).isInstanceOf(Result.Success::class.java)
+            assertThat(synced.getOrNull()).isEqualTo(com.streamvault.domain.sync.ProviderSectionSyncResult())
+            assertThat(retried).isInstanceOf(Result.Success::class.java)
+            assertThat(scheduled.getOrNull()).isEqualTo(com.streamvault.domain.sync.ProviderSectionSyncResult())
+            assertThat(xtreamBackend.requestedActions).isEmpty()
+            assertThat(mgr.currentSyncState(1L)).isEqualTo(SyncState.Idle)
+        }
+        // No attempt, failure or index job was recorded for any skipped section.
+        assertThat(syncMetadataRepo.getMetadata(1L)).isNull()
+        verify(xtreamIndexJobDao, org.mockito.kotlin.never()).upsert(any())
+    }
+
+    @Test
+    fun `gate guide section is skipped when the guide is disabled and runs otherwise`() = runTest {
+        val off = buildManager(providerEntity = gatedXtream(guide = com.streamvault.domain.model.GuideSourcePolicy.DISABLED))
+        assertThat(off.syncSection(1L, SyncRepairSection.EPG).getOrNull())
+            .isEqualTo(com.streamvault.domain.sync.ProviderSectionSyncResult())
+        verify(epgRepo, org.mockito.kotlin.never()).refreshEpg(any(), any())
+        assertThat(syncMetadataRepo.getMetadata(1L)).isNull()
+    }
+
+    @Test
+    fun `gate xtream index jobs for a disabled section are marked DISABLED and not processed`() = runTest {
+        val mgr = buildManager(
+            providerEntity = gatedXtream(com.streamvault.domain.model.ProviderContentSection.MOVIES)
+        )
+        org.mockito.kotlin.whenever(xtreamIndexJobDao.get(1L, ContentType.MOVIE.name)).thenReturn(
+            XtreamIndexJobEntity(providerId = 1L, section = ContentType.MOVIE.name, state = "QUEUED", lastAttemptAt = 5L)
+        )
+
+        val result = mgr.processQueuedXtreamIndexJobs(1L, ContentType.MOVIE, force = true)
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat(xtreamBackend.requestedActions).isEmpty()
+        val written = indexJobsWritten().single()
+        assertThat(written.section).isEqualTo(ContentType.MOVIE.name)
+        assertThat(written.state).isEqualTo(XTREAM_INDEX_STATE_DISABLED)
+        // Marking a job disabled is not an attempt.
+        assertThat(written.lastAttemptAt).isEqualTo(5L)
+    }
+
+    @Test
+    fun `gate xtream index worker without a stored job for a disabled section writes nothing`() = runTest {
+        val mgr = buildManager(
+            providerEntity = gatedXtream(com.streamvault.domain.model.ProviderContentSection.LIVE)
+        )
+
+        val result = mgr.processQueuedXtreamIndexJobs(1L, null, force = true)
+
+        // Live is skipped (disabled); VOD runs against empty stubs and fails, but never touches live.
+        assertThat(xtreamBackend.requestedActions).doesNotContain("get_live_categories")
+        assertThat(xtreamBackend.requestedActions).doesNotContain("get_live_streams")
+        assertThat(indexJobsWritten().filter { it.section == ContentType.LIVE.name }).isEmpty()
+        assertThat(result).isNotNull()
+    }
+
+    @Test
+    fun `gate xtream rebuild only rebuilds enabled sections`() = runTest {
+        val mgr = buildManager(
+            providerEntity = gatedXtream(com.streamvault.domain.model.ProviderContentSection.MOVIES)
+        )
+        xtreamBackend.respond(action = "get_series_categories", body = """[{"category_id":"77","category_name":"Drama"}]""")
+        org.mockito.kotlin.whenever(xtreamContentIndexDao.nextIndexRowIdBoundary(eq(1L), eq(ContentType.SERIES.name), any(), any()))
+            .thenReturn(10L, null)
+        org.mockito.kotlin.whenever(xtreamContentIndexDao.markStaleInRowRange(eq(1L), eq(ContentType.SERIES.name), any(), any())).thenReturn(3)
+
+        val result = mgr.rebuildIndex(1L, null)
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat(xtreamBackend.requestedActions).containsExactly("get_series_categories")
+        verify(xtreamContentIndexDao).markStaleInRowRange(1L, ContentType.SERIES.name, Long.MIN_VALUE, 10L)
+        verify(xtreamContentIndexDao, org.mockito.kotlin.never()).markStaleInRowRange(any(), eq(ContentType.MOVIE.name), any(), any())
+    }
+
+    @Test
+    fun `gate xtream rebuild with every VOD section off is a skip`() = runTest {
+        val mgr = buildManager(
+            providerEntity = gatedXtream(
+                com.streamvault.domain.model.ProviderContentSection.MOVIES,
+                com.streamvault.domain.model.ProviderContentSection.SERIES
+            )
+        )
+
+        val result = mgr.rebuildIndex(1L, null)
+
+        assertThat(result.getOrNull()).isEqualTo(com.streamvault.domain.sync.ProviderSectionSyncResult())
+        assertThat(xtreamBackend.requestedActions).isEmpty()
+        verify(xtreamIndexJobDao, org.mockito.kotlin.never()).upsert(any())
+    }
+
+    @Test
+    fun `gate prioritizing a category of a disabled VOD section writes no job and schedules nothing`() = runTest {
+        val mgr = buildManager(
+            providerEntity = gatedXtream(com.streamvault.domain.model.ProviderContentSection.MOVIES)
+        )
+
+        mgr.prioritizeXtreamIndexCategory(1L, ContentType.MOVIE, 42L)
+
+        verify(xtreamIndexJobDao, org.mockito.kotlin.never()).requestCategoryPriority(any(), any(), any(), any())
+        verify(xtreamIndexJobDao, org.mockito.kotlin.never()).upsert(any())
+        verify(workScheduler, org.mockito.kotlin.never()).scheduleXtreamIndex(any(), any(), any(), any())
+    }
+
+    @Test
+    fun `gate prioritizing a category of an enabled VOD section still queues the index job`() = runTest {
+        val mgr = buildManager(
+            providerEntity = gatedXtream(com.streamvault.domain.model.ProviderContentSection.SERIES)
+        )
+
+        org.mockito.kotlin.whenever(xtreamIndexJobDao.requestCategoryPriority(any(), any(), any(), any())).thenReturn(1)
+
+        mgr.prioritizeXtreamIndexCategory(1L, ContentType.MOVIE, 42L)
+
+        verify(xtreamIndexJobDao).requestCategoryPriority(eq(1L), eq(ContentType.MOVIE.name), eq(42L), any())
+        verify(workScheduler).scheduleXtreamIndex(1L, ContentType.MOVIE, false)
+    }
+
+    @Test
+    fun `gate stalker category priority is ignored for a disabled section and kept for an enabled one`() = runTest {
+        val mgr = buildManager(
+            providerType = ProviderType.STALKER_PORTAL,
+            providerEntity = gatedStalker(com.streamvault.domain.model.ProviderContentSection.MOVIES)
+        )
+
+        mgr.prioritizeStalkerIndexCategory(1L, ContentType.MOVIE, 4242L)
+        mgr.prioritizeStalkerIndexCategory(1L, ContentType.SERIES, 4343L)
+
+        assertThat(StalkerCatalogPriority.selected(1L, ContentType.MOVIE)).isNotEqualTo(4242L)
+        assertThat(StalkerCatalogPriority.selected(1L, ContentType.SERIES)).isEqualTo(4343L)
+    }
+
+    @Test
+    fun `gate hydrating a disabled VOD category is a skip without any portal request`() = runTest {
+        val unifiedOff = buildManager(
+            providerType = ProviderType.STALKER_PORTAL,
+            providerEntity = gatedStalker(
+                com.streamvault.domain.model.ProviderContentSection.MOVIES,
+                com.streamvault.domain.model.ProviderContentSection.SERIES
+            )
+        )
+        stubGatedStalkerPortal()
+
+        assertThat(unifiedOff.hydrateUnifiedVodCategory(1L, 42L, com.streamvault.domain.model.VodCategoryHydrationRequest.OPEN))
+            .isInstanceOf(Result.Success::class.java)
+        assertThat(unifiedOff.hydrateSplitVodCategory(1L, 42L, com.streamvault.domain.model.VodCategoryHydrationRequest.OPEN, ContentType.MOVIE))
+            .isInstanceOf(Result.Success::class.java)
+        assertThat(unifiedOff.hydrateSplitVodSeriesCategory(1L, 77L, com.streamvault.domain.model.VodCategoryHydrationRequest.OPEN))
+            .isInstanceOf(Result.Success::class.java)
+
+        verify(stalkerApiService, org.mockito.kotlin.never()).authenticate(any())
+        verify(stalkerApiService, org.mockito.kotlin.never()).getVodStreamsPage(any(), any(), anyOrNull(), any())
+        verify(stalkerApiService, org.mockito.kotlin.never()).getSeriesPage(any(), any(), anyOrNull(), any())
+    }
+
+    @Test
+    fun `gate noteStalkerPlaybackStopped resumes no index work when every VOD section is off`() = runTest {
+        val off = buildManager(
+            providerType = ProviderType.STALKER_PORTAL,
+            providerEntity = gatedStalker(
+                com.streamvault.domain.model.ProviderContentSection.MOVIES,
+                com.streamvault.domain.model.ProviderContentSection.SERIES
+            )
+        )
+        off.noteStalkerPlaybackStopped(1L)
+        verify(workScheduler, org.mockito.kotlin.never()).scheduleStalkerIndex(eq(1L), any(), any(), any(), any())
+
+        val on = buildManager(
+            providerType = ProviderType.STALKER_PORTAL,
+            providerEntity = gatedStalker(com.streamvault.domain.model.ProviderContentSection.MOVIES)
+        )
+        on.noteStalkerPlaybackStopped(1L)
+        verify(workScheduler).scheduleStalkerIndex(eq(1L), any(), any(), any(), any())
+    }
+
+    // Stalker
+
+    private fun gatedStalker(
+        vararg off: com.streamvault.domain.model.ProviderContentSection,
+        guide: com.streamvault.domain.model.GuideSourcePolicy = com.streamvault.domain.model.GuideSourcePolicy.AUTO
+    ) = sampleProvider(ProviderType.STALKER_PORTAL).copy(
+        serverUrl = "http://example.com", username = "", password = "",
+        stalkerMacAddress = "00:11:22:33:44:55",
+        disabledContentSections = off.toSet(),
+        guideSourcePolicy = guide
+    )
+
+    private suspend fun stubGatedStalkerPortal() {
+        org.mockito.kotlin.whenever(stalkerApiService.authenticate(any())).thenReturn(
+            Result.success(
+                StalkerSession(
+                    loadUrl = "http://example.com/stalker_portal/server/load.php",
+                    portalReferer = "http://example.com/stalker_portal/c/",
+                    token = "token"
+                ) to StalkerProviderProfile(accountName = "Stalker")
+            )
+        )
+        org.mockito.kotlin.whenever(stalkerApiService.getLiveCategories(any(), any())).thenReturn(
+            Result.success(listOf(StalkerCategoryRecord(id = "10", name = "News")))
+        )
+        stalkerApiService.stubStreamLiveStreams(
+            listOf(StalkerItemRecord(id = "100", name = "News", categoryId = "10", cmd = "ffmpeg http://example.com/live.ts"))
+        )
+        org.mockito.kotlin.whenever(stalkerApiService.getVodCategories(any(), any())).thenReturn(
+            Result.success(listOf(StalkerCategoryRecord(id = "42", name = "Action")))
+        )
+        org.mockito.kotlin.whenever(stalkerApiService.getSeriesCategories(any(), any())).thenReturn(
+            Result.success(listOf(StalkerCategoryRecord(id = "77", name = "Drama")))
+        )
+        org.mockito.kotlin.whenever(channelDao.getGuideSyncEntriesByProvider(1L)).thenReturn(emptyList())
+        org.mockito.kotlin.whenever(programDao.countByProvider(1L)).thenReturn(0)
+    }
+
+    private suspend fun verifyNoStalkerLiveRequests() {
+        verify(stalkerApiService, org.mockito.kotlin.never()).getLiveCategories(any(), any())
+        verify(stalkerApiService, org.mockito.kotlin.never()).streamLiveStreams(any(), any(), any())
+        verify(stalkerApiService, org.mockito.kotlin.never()).streamLiveStreamsByCategory(any(), any(), any(), any())
+    }
+
+    @Test
+    fun `gate stalker live off syncs VOD without live requests, live job or guide`() = runTest {
+        val manager = buildManager(
+            providerType = ProviderType.STALKER_PORTAL,
+            providerEntity = gatedStalker(com.streamvault.domain.model.ProviderContentSection.LIVE)
+        )
+        stubGatedStalkerPortal()
+
+        val result = manager.sync(providerId = 1L, force = true)
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        verifyNoStalkerLiveRequests()
+        verify(stalkerApiService).getVodCategories(any(), any())
+        verify(stalkerApiService).getSeriesCategories(any(), any())
+        verify(workScheduler, org.mockito.kotlin.never()).scheduleBackgroundEpg(any(), any())
+        verify(workScheduler, atLeastOnce()).scheduleStalkerIndex(eq(1L), any(), any(), any(), any())
+        assertThat(indexJobsWritten().map { it.section }).doesNotContain(ContentType.LIVE.name)
+        assertThat(syncMetadataRepo.getMetadata(1L)?.lastLiveSync ?: 0L).isEqualTo(0L)
+    }
+
+    @Test
+    fun `gate stalker movies off requests only live and series`() = runTest {
+        val manager = buildManager(
+            providerType = ProviderType.STALKER_PORTAL,
+            providerEntity = gatedStalker(com.streamvault.domain.model.ProviderContentSection.MOVIES)
+        )
+        stubGatedStalkerPortal()
+
+        val result = manager.sync(providerId = 1L, force = true)
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        verify(stalkerApiService, org.mockito.kotlin.never()).getVodCategories(any(), any())
+        verify(stalkerApiService).getSeriesCategories(any(), any())
+        val sections = indexJobsWritten().map { it.section }
+        assertThat(sections).doesNotContain(ContentType.MOVIE.name)
+        assertThat(sections).contains(ContentType.SERIES.name)
+    }
+
+    @Test
+    fun `gate stalker series off requests only live and movies`() = runTest {
+        val manager = buildManager(
+            providerType = ProviderType.STALKER_PORTAL,
+            providerEntity = gatedStalker(com.streamvault.domain.model.ProviderContentSection.SERIES)
+        )
+        stubGatedStalkerPortal()
+
+        val result = manager.sync(providerId = 1L, force = true)
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        verify(stalkerApiService, org.mockito.kotlin.never()).getSeriesCategories(any(), any())
+        verify(stalkerApiService).getVodCategories(any(), any())
+        val sections = indexJobsWritten().map { it.section }
+        assertThat(sections).doesNotContain(ContentType.SERIES.name)
+        assertThat(sections).contains(ContentType.MOVIE.name)
+    }
+
+    @Test
+    fun `gate stalker guide disabled schedules no guide work`() = runTest {
+        val manager = buildManager(
+            providerType = ProviderType.STALKER_PORTAL,
+            providerEntity = gatedStalker(guide = com.streamvault.domain.model.GuideSourcePolicy.DISABLED)
+        )
+        stubGatedStalkerPortal()
+
+        assertThat(manager.sync(providerId = 1L, force = true)).isInstanceOf(Result.Success::class.java)
+        assertThat(manager.resumeStalkerBootstrap(1L)).isInstanceOf(Result.Success::class.java)
+
+        verify(workScheduler, org.mockito.kotlin.never()).scheduleBackgroundEpg(any(), any())
+        verify(stalkerApiService, org.mockito.kotlin.never()).streamEpg(any(), any(), any(), any(), any())
+        verify(stalkerApiService, org.mockito.kotlin.never()).streamBulkEpg(any(), any(), any(), any())
+    }
+
+    @Test
+    fun `gate stalker bootstrap resume with Live off skips live, and completes`() = runTest {
+        val manager = buildManager(
+            providerType = ProviderType.STALKER_PORTAL,
+            providerEntity = gatedStalker(com.streamvault.domain.model.ProviderContentSection.LIVE)
+        )
+        stubGatedStalkerPortal()
+
+        assertThat(manager.sync(providerId = 1L, force = true, bootstrap = true)).isInstanceOf(Result.Success::class.java)
+        // No live catalogue was ever synced, yet the bootstrap resume must not wait for one.
+        assertThat(manager.resumeStalkerBootstrap(1L)).isInstanceOf(Result.Success::class.java)
+
+        verifyNoStalkerLiveRequests()
+        verify(workScheduler, atLeastOnce()).scheduleStalkerIndex(1L, false, false, 0L, false)
+        verify(workScheduler, org.mockito.kotlin.never()).scheduleBackgroundEpg(any(), any())
+    }
+
+    @Test
+    fun `gate stalker bootstrap resume with every VOD section off schedules no VOD work`() = runTest {
+        val manager = buildManager(
+            providerType = ProviderType.STALKER_PORTAL,
+            providerEntity = gatedStalker(
+                com.streamvault.domain.model.ProviderContentSection.MOVIES,
+                com.streamvault.domain.model.ProviderContentSection.SERIES
+            )
+        )
+        stubGatedStalkerPortal()
+
+        assertThat(manager.sync(providerId = 1L, force = true, bootstrap = true)).isInstanceOf(Result.Success::class.java)
+        assertThat(manager.resumeStalkerBootstrap(1L)).isInstanceOf(Result.Success::class.java)
+
+        verify(stalkerApiService, org.mockito.kotlin.never()).getVodCategories(any(), any())
+        verify(stalkerApiService, org.mockito.kotlin.never()).getSeriesCategories(any(), any())
+        verify(stalkerApiService, org.mockito.kotlin.never()).getVodStreamsPage(any(), any(), anyOrNull(), any())
+        verify(workScheduler, org.mockito.kotlin.never()).scheduleStalkerIndex(any(), any(), any(), any(), any())
+        verify(workScheduler, atLeastOnce()).scheduleBackgroundEpg(eq(1L), any())
+    }
+
+    @Test
+    fun `gate stalker section sync for a disabled section is a skip`() = runTest {
+        val manager = buildManager(
+            providerType = ProviderType.STALKER_PORTAL,
+            providerEntity = gatedStalker(com.streamvault.domain.model.ProviderContentSection.LIVE)
+        )
+        stubGatedStalkerPortal()
+
+        assertThat(manager.syncSection(1L, SyncRepairSection.LIVE).getOrNull())
+            .isEqualTo(com.streamvault.domain.sync.ProviderSectionSyncResult())
+        assertThat(manager.syncSection(1L, SyncRepairSection.EPG).getOrNull())
+            .isEqualTo(com.streamvault.domain.sync.ProviderSectionSyncResult())
+
+        verifyNoStalkerLiveRequests()
+        verify(stalkerApiService, org.mockito.kotlin.never()).authenticate(any())
+        assertThat(syncMetadataRepo.getMetadata(1L)).isNull()
+    }
+
+    @Test
+    fun `gate stalker index worker never touches a disabled section`() = runTest {
+        val manager = buildManager(
+            providerType = ProviderType.STALKER_PORTAL,
+            providerEntity = gatedStalker(
+                com.streamvault.domain.model.ProviderContentSection.MOVIES,
+                com.streamvault.domain.model.ProviderContentSection.SERIES
+            )
+        )
+        stubGatedStalkerPortal()
+
+        val result = manager.processQueuedStalkerIndexJobs(
+            providerId = 1L, section = null, force = true, maxCategoriesPerSection = null, onProgress = null,
+            maxPagesPerSection = null, categoryHeadsOnly = false, scheduleContinuation = true
+        )
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        verify(stalkerApiService, org.mockito.kotlin.never()).getVodStreamsPage(any(), any(), anyOrNull(), any())
+        verify(stalkerApiService, org.mockito.kotlin.never()).getSeriesPage(any(), any(), anyOrNull(), any())
+        verify(workScheduler, org.mockito.kotlin.never()).scheduleStalkerIndex(any(), any(), any(), any(), any())
+    }
 }
 
 

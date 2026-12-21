@@ -103,7 +103,7 @@ class EpgRepositoryEdgeCasesTest {
 
     private fun emitting(vararg channelIds: String) {
         runBlocking {
-            whenever(xmltvParser.parseStreaming(any(), anyOrNull(), any())).thenAnswer { invocation ->
+            whenever(xmltvParser.parseStreaming(any(), anyOrNull(), any())).thenAnswerParsed { invocation ->
                 val onProgram = invocation.getArgument<suspend (Program) -> Unit>(2)
                 runBlocking {
                     channelIds.forEach { id -> onProgram(Program(channelId = id, title = id, startTime = 1L, endTime = 2L)) }
@@ -193,17 +193,19 @@ class EpgRepositoryEdgeCasesTest {
         val result = repository().refreshEpg(7L, "https://example.com/epg.xml")
 
         assertThat(result.isSuccess).isTrue()
-        assertThat(inserted.map { it.channelId }).containsExactly(" bbc1.uk ")
+        // SYNC-16: the feed's channel= is trimmed and stored under the playlist spelling.
+        assertThat(inserted.map { it.channelId }).containsExactly("bbc1.uk")
     }
 
     @Test
-    fun `catalog channel ids are matched case sensitively`() = runTest {
+    fun `catalog channel ids are matched case insensitively and stored under the playlist spelling`() = runTest {
         catalog(ChannelGuideSyncEntity(name = "BBC One", streamId = 0L, epgChannelId = "BBC1.UK"))
         emitting("bbc1.uk", "BBC1.UK")
 
         repository().refreshEpg(7L, "https://example.com/epg.xml")
 
-        assertThat(inserted.map { it.channelId }).containsExactly("BBC1.UK")
+        // SYNC-16: both feed spellings match the playlist's channel and are stored as "BBC1.UK".
+        assertThat(inserted.map { it.channelId }).containsExactly("BBC1.UK", "BBC1.UK")
     }
 
     @Test

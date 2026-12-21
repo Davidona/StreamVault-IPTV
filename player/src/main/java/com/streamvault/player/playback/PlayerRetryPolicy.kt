@@ -18,6 +18,7 @@ private const val PLAYBACK_PERF_TAG = "PlaybackPerf"
 private const val FAST_TRANSIENT_RETRY_DELAY_MS = 500L
 private const val MAX_WHOLE_SOURCE_RETRIES_PER_OUTAGE = 1
 private const val LIVE_TRANSIENT_RETRY_ATTEMPTS = 10
+private const val LIVE_NOT_FOUND_RETRY_ATTEMPTS_AFTER_START = 3
 private const val LIVE_HLS_MALFORMED_RETRY_ATTEMPTS_AFTER_START = 12
 private val URL_IN_MESSAGE = Regex("""\w+://\S+""")
 
@@ -281,8 +282,13 @@ class PlayerRetryPolicy(
             PlaybackErrorCategory.DECODER,
             PlaybackErrorCategory.CLEAR_TEXT_BLOCKED,
             PlaybackErrorCategory.SSL,
-            PlaybackErrorCategory.HTTP_AUTH,
-            PlaybackErrorCategory.HTTP_NOT_FOUND -> 0
+            PlaybackErrorCategory.HTTP_AUTH -> 0
+
+            // Live origins and CDNs return a transient 404 for a just-rotated playlist or during a failover.
+            // After playback has started on live content, retry a bounded number of times with back-off;
+            // before start and for VOD a missing source is terminal.
+            PlaybackErrorCategory.HTTP_NOT_FOUND ->
+                if (streamContext.isLive && playbackStarted) LIVE_NOT_FOUND_RETRY_ATTEMPTS_AFTER_START else 0
 
             PlaybackErrorCategory.FORMAT_UNSUPPORTED -> if (playbackStarted) 1 else 0
 

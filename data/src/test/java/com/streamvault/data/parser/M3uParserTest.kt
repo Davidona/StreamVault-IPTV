@@ -156,6 +156,52 @@ class M3uParserTest {
     }
 
     @Test
+    fun `parse_pipeDrmOnStreamUrl_setsDrmAndIsNeverSentAsHeaders`() {
+        val m3u = """
+            #EXTM3U
+            #EXTINF:-1,Keys
+            https://cdn.example/a.mpd|User-Agent=UA&drmScheme=clearkey&drmLicense=00112233445566778899aabbccddeeff:ffeeddccbbaa99887766554433221100&Cookie=s=1
+            #EXTINF:-1,Server
+            https://cdn.example/b.mpd|drmScheme=com.widevine.alpha&drmLicense=https://license.example/wv
+            #EXTINF:-1,Keys only
+            https://cdn.example/c.mpd|drmLicense=00112233445566778899aabbccddeeff:ffeeddccbbaa99887766554433221100
+        """.trimIndent()
+
+        val entries = parseEntries(m3u)
+        val keys = entries[0].playbackMetadata!!
+        assertThat(entries[0].url).isEqualTo("https://cdn.example/a.mpd")
+        assertThat(keys.drmScheme).isEqualTo(com.streamvault.domain.model.DrmScheme.CLEARKEY)
+        assertThat(keys.staticClearKeyLicense!!.keys).hasSize(1)
+        assertThat(keys.userAgent).isEqualTo("UA")
+        assertThat(keys.commonHeaders).containsExactly("Cookie", "s=1")
+
+        val server = entries[1].playbackMetadata!!
+        assertThat(server.drmScheme).isEqualTo(com.streamvault.domain.model.DrmScheme.WIDEVINE)
+        assertThat(server.licenseUrl).isEqualTo("https://license.example/wv")
+        assertThat(server.commonHeaders).isEmpty()
+
+        val keysOnly = entries[2].playbackMetadata!!
+        assertThat(keysOnly.drmScheme).isEqualTo(com.streamvault.domain.model.DrmScheme.CLEARKEY)
+        assertThat(keysOnly.staticClearKeyLicense).isNotNull()
+    }
+
+    @Test
+    fun `parseStreaming_pipeDrmOnStreamUrl_setsDrm`() = runBlocking {
+        val m3u = """
+            #EXTM3U
+            #EXTINF:-1,Keys
+            https://cdn.example/a.mpd|drmScheme=clearkey&drmLicense=00112233445566778899aabbccddeeff:ffeeddccbbaa99887766554433221100
+        """.trimIndent()
+        val entries = mutableListOf<M3uParser.M3uEntry>()
+
+        parser.parseStreaming(m3u.byteInputStream(), onEntry = { entries += it })
+
+        val metadata = entries.single().playbackMetadata!!
+        assertThat(metadata.drmScheme).isEqualTo(com.streamvault.domain.model.DrmScheme.CLEARKEY)
+        assertThat(metadata.commonHeaders).isEmpty()
+    }
+
+    @Test
     fun `parse_malformedEntry_skipsGracefully`() {
         // Second entry has no URL line — should be skipped
         val m3u = """
@@ -309,6 +355,32 @@ class M3uParserTest {
             "https://epg.example.com/guide.xml.gz",
             "https://backup.example.com/guide.xml"
         ).inOrder()
+    }
+
+    @Test
+    fun `later EXTM3U lines keep the guide URLs of earlier ones`() = runBlocking {
+        val playlist = """
+            #EXTM3U
+            #EXTM3U x-tvg-url="https://epg.example.com/one.xml.gz"
+            #EXTM3U x-tvg-url="https://epg.example.com/two.xml.gz"
+            #EXTINF:-1,One
+            http://stream.example.com/one.m3u8
+            #EXTM3U
+            #EXTINF:-1,Two
+            http://stream.example.com/two.m3u8
+        """.trimIndent()
+        val expected = arrayOf("https://epg.example.com/one.xml.gz", "https://epg.example.com/two.xml.gz")
+
+        val parsed = parser.parse(playlist.byteInputStream())
+        var streamed = emptyList<String>()
+        parser.parseStreaming(
+            inputStream = playlist.byteInputStream(),
+            onHeader = { streamed = it.tvgUrls },
+            onEntry = {}
+        )
+
+        assertThat(parsed.header.tvgUrls).containsExactly(*expected).inOrder()
+        assertThat(streamed).containsExactly(*expected).inOrder()
     }
 
     @Test
@@ -709,6 +781,189 @@ class M3uParserTest {
         entries.forEach { entry -> assertThat(M3uParser.isVodEntry(entry)).isFalse() }
     }
 
+    // ── Review fixes: SYNC-04 / 05 / 13 / 25 ─────────────────────────
+
+    @Test
+    fun `SYNC-04 directives before EXTINF are applied to the entry`() {
+        val m3u = """
+            #EXTM3U
+            #KODIPROP:inputstream.adaptive.manifest_type=mpd
+            #EXTVLCOPT:http-user-agent=PreAgent
+            #EXTGRP:Movies
+            #EXTINF:-1 tvg-id="a",A
+            http://x.example/a.mpd
+            #EXTINF:-1 tvg-id="b",B
+            http://x.example/b.ts
+        """.trimIndent()
+
+        val (a, b) = parseEntries(m3u)
+
+        assertThat(a.playbackMetadata?.manifestType).isEqualTo(com.streamvault.domain.model.StreamType.DASH)
+        assertThat(a.playbackMetadata?.userAgent).isEqualTo("PreAgent")
+        assertThat(a.groupTitle).isEqualTo("Movies")
+        // Discarded at the consumed URL line: nothing leaks into the next entry.
+        assertThat(b.playbackMetadata).isNull()
+        assertThat(b.groupTitle).isEqualTo("Uncategorized")
+    }
+
+    @Test
+    fun `EXTHTTP headers attach to their entry before or after EXTINF`() {
+        val m3u = """
+            #EXTM3U
+            #EXTINF:-1 tvg-id="a",A
+            #EXTVLCOPT:http-user-agent=Agent
+            #EXTHTTP:{"Cookie":"token=1","Origin":"https://o.example","Referer":"https://o.example/"}
+            http://x.example/a.m3u8
+            #EXTHTTP:{"Cookie":"token=2"}
+            #EXTINF:-1 tvg-id="b",B
+            http://x.example/b.m3u8
+            #EXTINF:-1 tvg-id="c",C
+            http://x.example/c.m3u8
+        """.trimIndent()
+
+        val (a, b, c) = parseEntries(m3u)
+
+        assertThat(a.playbackMetadata?.commonHeaders)
+            .containsExactly("Cookie", "token=1", "Origin", "https://o.example")
+        assertThat(a.playbackMetadata?.referer).isEqualTo("https://o.example/")
+        assertThat(a.playbackMetadata?.userAgent).isEqualTo("Agent")
+        assertThat(b.playbackMetadata?.commonHeaders).containsExactly("Cookie", "token=2")
+        assertThat(c.playbackMetadata).isNull()
+    }
+
+    @Test
+    fun `SYNC-04 directives after EXTINF win over directives before it`() {
+        val m3u = """
+            #EXTM3U
+            #EXTVLCOPT:http-user-agent=Pre
+            #EXTGRP:PreGroup
+            #EXTINF:-1,A
+            #EXTVLCOPT:http-user-agent=Post
+            #EXTGRP:PostGroup
+            http://x.example/a.ts
+        """.trimIndent()
+
+        val entry = parseEntries(m3u).single()
+
+        assertThat(entry.playbackMetadata?.userAgent).isEqualTo("Post")
+        assertThat(entry.groupTitle).isEqualTo("PostGroup")
+    }
+
+    @Test
+    fun `SYNC-04 pre-EXTINF EXTGRP only fills a missing group-title`() {
+        val m3u = "#EXTM3U\n#EXTGRP:Pre\n#EXTINF:-1 group-title=\"Attr\",A\nhttp://x.example/a.ts\n" +
+            "#EXTGRP:Pre\n#EXTINF:-1,B\nhttp://x.example/b.ts\n"
+
+        val (a, b) = parseEntries(m3u)
+
+        assertThat(a.groupTitle).isEqualTo("Attr")
+        assertThat(b.groupTitle).isEqualTo("Pre")
+    }
+
+    @Test
+    fun `SYNC-04 streaming parser applies directives before EXTINF`() = runBlocking {
+        val m3u = "#EXTM3U\n#EXTVLCOPT:http-referrer=http://ref.example/\n#EXTGRP:G\n#EXTINF:-1,A\nhttp://x.example/a.ts\n" +
+            "#EXTINF:-1,B\nhttp://x.example/b.ts\n"
+        val entries = mutableListOf<M3uParser.M3uEntry>()
+
+        parser.parseStreaming(m3u.byteInputStream(), onEntry = { entries += it })
+
+        assertThat(entries).hasSize(2)
+        assertThat(entries[0].playbackMetadata?.referer).isEqualTo("http://ref.example/")
+        assertThat(entries[0].groupTitle).isEqualTo("G")
+        assertThat(entries[1].playbackMetadata).isNull()
+        assertThat(entries[1].groupTitle).isEqualTo("Uncategorized")
+    }
+
+    @Test
+    fun `SYNC-05 blank tvg-id group-title and tvg-name normalize to null`() {
+        val m3u = "#EXTM3U\n#EXTINF:-1 tvg-id=\"\" tvg-name=\"BBC One\" group-title=\"\",BBC One\nhttp://x.example/a.ts\n" +
+            "#EXTINF:-1 tvg-id=\"  \" tvg-name=\"\" group-title=\" \",Other\nhttp://x.example/b.ts\n"
+
+        val (a, b) = parseEntries(m3u)
+
+        assertThat(a.tvgId).isNull()
+        assertThat(a.tvgName).isEqualTo("BBC One")
+        assertThat(a.groupTitle).isEqualTo("Uncategorized")
+        assertThat(a.tvgId ?: a.tvgName).isEqualTo("BBC One")
+        assertThat(b.tvgId).isNull()
+        assertThat(b.tvgName).isNull()
+        // Identity input is unchanged: a blank tvg-id still counts as "blank", not as tvg-name.
+        assertThat(a.identityExternalId).isEqualTo("")
+        assertThat(b.identityExternalId).isEqualTo("  ")
+    }
+
+    @Test
+    fun `SYNC-05 parseToChannels uses tvg-name as epg id for blank tvg-id`() {
+        val m3u = "#EXTM3U\n#EXTINF:-1 tvg-id=\"\" tvg-name=\"BBC One\",BBC One\nhttp://x.example/a.ts\n"
+
+        val channel = parser.parseToChannels(m3u.byteInputStream(), providerId = 1).single()
+
+        assertThat(channel.epgChannelId).isEqualTo("BBC One")
+    }
+
+    @Test
+    fun `SYNC-13 EXTINF without duration keeps its first attribute`() {
+        val m3u = "#EXTM3U\n#EXTINF:tvg-id=\"bbc1\" tvg-name=\"BBC One\",BBC One\nhttp://x.example/a.ts\n" +
+            "#EXTINF:-1 tvg-id=\"c\",C\nhttp://x.example/c.ts\n" +
+            "#EXTINF:12.5 tvg-id=\"d\",D\nhttp://x.example/d.ts\n" +
+            "#EXTINF:-1,E\nhttp://x.example/e.ts\n"
+
+        val entries = parseEntries(m3u)
+
+        assertThat(entries[0].tvgId).isEqualTo("bbc1")
+        assertThat(entries[0].tvgName).isEqualTo("BBC One")
+        assertThat(entries[0].durationSeconds).isNull()
+        assertThat(entries[1].tvgId).isEqualTo("c")
+        assertThat(entries[1].durationSeconds).isEqualTo(-1)
+        assertThat(entries[2].tvgId).isEqualTo("d")
+        assertThat(entries[3].tvgId).isNull()
+        assertThat(entries[3].durationSeconds).isEqualTo(-1)
+    }
+
+    @Test
+    fun `SYNC-25 relative urls resolve against http and file playlist urls`() = runBlocking {
+        val m3u = "#EXTM3U\n#EXTINF:-1,A\nmovies/a b.mkv\n#EXTINF:-1,B\n../b.ts\n#EXTINF:-1,C\n/c.ts\n" +
+            "#EXTINF:-1,D\nhttp://other.example/d.ts\n"
+        val entries = mutableListOf<M3uParser.M3uEntry>()
+        var invalid = 0
+
+        parser.parseStreaming(
+            m3u.byteInputStream(),
+            onEntry = { entries += it },
+            onInvalidEntry = { invalid++ },
+            baseUrl = "http://nas/lists/list.m3u?x=1"
+        )
+
+        assertThat(invalid).isEqualTo(0)
+        assertThat(entries.map { it.url }).containsExactly(
+            "http://nas/lists/movies/a%20b.mkv",
+            "http://nas/b.ts",
+            "http://nas/c.ts",
+            "http://other.example/d.ts"
+        ).inOrder()
+
+        val fileEntries = parser.parse("#EXTM3U\n#EXTINF:-1,A\nmovies/a.mkv\n".byteInputStream(), baseUrl = "file:///sdcard/list.m3u").entries
+        assertThat(fileEntries.single().url).isEqualTo("file:/sdcard/movies/a.mkv")
+    }
+
+    @Test
+    fun `SYNC-25 relative urls stay invalid without a resolvable base`() = runBlocking {
+        val m3u = "#EXTM3U\n#EXTINF:-1,A\nmovies/a.mkv\n"
+        for (base in listOf(null, "content://provider/doc/1", "not a url")) {
+            var invalid = 0
+            val entries = mutableListOf<M3uParser.M3uEntry>()
+            parser.parseStreaming(
+                m3u.byteInputStream(),
+                onEntry = { entries += it },
+                onInvalidEntry = { invalid++ },
+                baseUrl = base
+            )
+            assertThat(entries).isEmpty()
+            assertThat(invalid).isEqualTo(1)
+        }
+    }
+
     // ── Helpers ────────────────────────────────────────────────────
 
     private fun buildPlaylist(vararg entries: Pair<String, String>): String {
@@ -718,6 +973,93 @@ class M3uParserTest {
             sb.append("$url\n")
         }
         return sb.toString()
+    }
+
+    @Test
+    fun `parse_tvgShiftConvertsHoursToMinutes`() {
+        val entries = parseEntries(
+            """
+                #EXTM3U
+                #EXTINF:-1 tvg-id="euro" tvg-shift="+1",Eurosport +1
+                https://stream.example.com/a.ts
+                #EXTINF:-1 tvg-id="euro" tvg-shift="-4.5",Minus Channel
+                https://stream.example.com/b.ts
+                #EXTINF:-1 tvg-id="euro" tvg-shift="2",Plain Channel
+                https://stream.example.com/c.ts
+                #EXTINF:-1 tvg-id="euro" tvg-shift="99",Clamped Channel
+                https://stream.example.com/d.ts
+                #EXTINF:-1 tvg-id="euro",No Shift
+                https://stream.example.com/e.ts
+            """.trimIndent()
+        )
+
+        assertThat(entries.map { it.epgShiftMinutes }).containsExactly(60, -270, 120, 24 * 60, 0).inOrder()
+    }
+
+    @Test
+    fun `parse_tvgShiftUnquotedValueEndsAtTheNextAttribute`() {
+        val entries = parseEntries(
+            """
+                #EXTM3U
+                #EXTINF:-1 tvg-shift=-1.5 group-title="Sport",Unquoted Channel
+                https://stream.example.com/a.ts
+            """.trimIndent()
+        )
+
+        assertThat(entries.single().epgShiftMinutes).isEqualTo(-90)
+        assertThat(entries.single().groupTitle).isEqualTo("Sport")
+    }
+
+    @Test
+    fun `parse_tvgShiftInvalidValueMeansNoShift`() {
+        val entries = parseEntries(
+            """
+                #EXTM3U
+                #EXTINF:-1 tvg-shift="abc",Invalid
+                https://stream.example.com/a.ts
+                #EXTINF:-1 tvg-shift="",Blank
+                https://stream.example.com/b.ts
+                #EXTINF:-1 tvg-shift="NaN",Not A Number
+                https://stream.example.com/c.ts
+            """.trimIndent()
+        )
+
+        assertThat(entries.map { it.epgShiftMinutes }).containsExactly(0, 0, 0)
+    }
+
+    @Test
+    fun `parse_tvgShiftHeaderIsTheDefaultAndEntryOverridesIt`() {
+        val result = parser.parse(
+            """
+                #EXTM3U tvg-shift="1"
+                #EXTINF:-1,Inherits Header
+                https://stream.example.com/a.ts
+                #EXTINF:-1 tvg-shift="-0.5",Own Value
+                https://stream.example.com/b.ts
+                #EXTINF:-1 tvg-shift="0",Explicit Zero
+                https://stream.example.com/c.ts
+                #EXTINF:-1 tvg-shift="bad",Invalid Falls Back To Header
+                https://stream.example.com/d.ts
+            """.trimIndent().byteInputStream()
+        )
+
+        assertThat(result.header.epgShiftMinutes).isEqualTo(60)
+        assertThat(result.entries.map { it.epgShiftMinutes }).containsExactly(60, -30, 0, 60).inOrder()
+    }
+
+    @Test
+    fun `parseToChannels_carriesTvgShiftAndLeavesCatchUpTimeshiftAlone`() {
+        val channels = parser.parseToChannels(
+            """
+                #EXTM3U
+                #EXTINF:-1 tvg-shift="+1" timeshift="3",Shifted
+                https://stream.example.com/a.ts
+            """.trimIndent().byteInputStream(),
+            providerId = 9L
+        )
+
+        assertThat(channels.single().epgShiftMinutes).isEqualTo(60)
+        assertThat(channels.single().catchUpDays).isEqualTo(3)
     }
 
     private fun parseEntries(m3u: String): List<M3uParser.M3uEntry> {

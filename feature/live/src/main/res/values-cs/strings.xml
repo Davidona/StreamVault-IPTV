@@ -50,7 +50,6 @@
     <string name="home_locked_short">ZAMKNUTO</string>
     <string name="home_reorder_channels">Uspořádat kanály</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d slotů</string>
-    <string name="live_preview_loading">Načítání náhledu…</string>
     <string name="live_preview_no_epg">Žádné informace o programu</string>
     <string name="live_preview_open_hint">Stiskněte znovu OK pro otevření tohoto kanálu</string>
     <string name="live_preview_placeholder_subtitle">V režimu Pro první kliknutí zobrazí náhled streamu a druhé kliknutí otevře přehrávání na celou obrazovku.</string>
@@ -238,6 +237,7 @@
     <string name="epg_view_scheduled_only_off">Všechny načtené kanály</string>
     <string name="epg_view_scheduled_only_on">Pouze naplánováno</string>
     <string name="epg_watch_archive">Zahrajte si Catch-up</string>
+    <string name="epg_archive_rejected">Zpětné přehrávání už pro tento pořad není dostupné.</string>
     <string name="epg_watch_live">Sledovat živě</string>
     <string name="guide_shell_subtitle">Navigujte filtry, plánujte hustotu a zaměřené detaily programu na jednom vzdáleném povrchu.</string>
     <string name="nav_epg">Průvodce</string>
@@ -368,9 +368,10 @@
     <string name="live_parental_pin_locked_out">Příliš mnoho chybných PINů. Zkuste to znovu za %1$d min.</string>
     <string name="epg_updated_just_now">Právě aktualizováno</string>
     <string name="epg_updated_minutes_ago">před %1$d min</string>
-    <string name="epg_source_combined_m3u">Kombinovaný M3U</string>
+    <string name="epg_source_combined_m3u">Kombinovaný zdroj</string>
     <string name="epg_source_m3u_playlist">Playlist M3U</string>
-    <string name="epg_archive_summary_combined">Data průvodce se slučují z vlastních zdrojů EPG každého členského playlistu.</string>
+    <string name="live_source_playlist">Playlist</string>
+    <string name="epg_archive_summary_combined">Data průvodce se slučují z vlastních zdrojů EPG každého členského poskytovatele.</string>
     <string name="epg_archive_summary_xtream">Zpětné přehrávání Xtream závisí na kanálech s povoleným archivem a platných ID streamů zpětného přehrávání od poskytovatele.</string>
     <string name="epg_archive_summary_m3u_limited">Zpětné přehrávání M3U je omezené: archiv závisí na šablonách poskytovatele a bez XMLTV je pokrytí průvodce slabší.</string>
     <string name="epg_archive_summary_m3u">Zpětné přehrávání M3U závisí na catch-up šabloně poskytovatele a odpovídajících datech průvodce.</string>
@@ -424,4 +425,27 @@
     <string name="live_sports_session_stage">%1$d. etapa</string>
     <string name="live_sports_session_group_stage">Skupinová fáze</string>
     <string name="live_epg_playlist_source_name">Průvodce playlistu %1$d</string>
+    <string name="epg_recording_conflict_notice">Nahrávka je v konfliktu s existující nahrávkou</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d shoda</item>
+        <item quantity="few">%d shody</item>
+        <item quantity="many">%d shody</item>
+        <item quantity="other">%d shod</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d kanál</item>
+        <item quantity="few">%d kanály</item>
+        <item quantity="many">%d kanálu</item>
+        <item quantity="other">%d kanálů</item>
+    </plurals>
+    <string name="live_phone_pinned">Připnuto</string>
+    <string name="live_phone_sources_title">Zdroj</string>
+    <string name="live_phone_multi_view">Multiview</string>
+    <string name="live_phone_move_up">Přesunout %1$s nahoru</string>
+    <string name="live_phone_move_down">Přesunout %1$s dolů</string>
+    <string name="live_phone_item_options">Možnosti pro %1$s</string>
+    <string name="epg_phone_schedule_for_channel">Program pro %1$s</string>
+    <string name="live_order_editor_hint_phone">Klepněte na řádek a pak ho přesuňte šipkami. Až budete hotovi, uložte pořadí.</string>
+    <string name="live_source_single_stream">Jednotlivý stream</string>
+    <string name="live_source_no_content_yet">Tento poskytovatel zatím nemá žádný obsah. Synchronizace pokračuje na pozadí.</string>
 </resources>

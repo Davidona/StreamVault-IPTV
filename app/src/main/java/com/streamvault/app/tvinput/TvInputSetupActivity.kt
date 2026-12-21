@@ -10,7 +10,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.BackHandler
 import androidx.activity.viewModels
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.width
@@ -21,6 +20,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.tv.material3.Icon
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.LocalAppSpacing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -351,7 +351,7 @@ private fun SourcePicker(
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center
         )
-        LazyColumn(
+        FocusSafeLazyColumn(
             state = listState,
             modifier = Modifier
                 .fillMaxWidth()

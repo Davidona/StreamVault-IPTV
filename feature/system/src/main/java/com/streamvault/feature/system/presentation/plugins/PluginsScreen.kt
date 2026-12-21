@@ -2,7 +2,13 @@
 
 package com.streamvault.feature.system.presentation.plugins
 
+import com.streamvault.core.ui.design.FocusOverflowPadding
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
+import com.streamvault.core.ui.design.FocusSafeLazyRow
+import com.streamvault.core.ui.design.FocusSafeLazyVerticalGrid
+import com.streamvault.core.ui.design.scrollListToTopOnFocus
 import com.streamvault.core.ui.layout.AdaptiveRow
+import com.streamvault.core.ui.layout.currentAppLayout
 
 import androidx.compose.foundation.layout.FlowRow
 
@@ -12,9 +18,10 @@ import com.streamvault.core.ui.design.browsePanel
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.Arrangement
@@ -28,11 +35,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.items as gridItems
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -49,10 +58,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreInterceptKeyBeforeSoftKeyboard
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -65,7 +82,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.tv.material3.Border
 import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
@@ -85,10 +101,12 @@ import com.streamvault.core.ui.components.shell.ExtensionsEmptyState
 import com.streamvault.core.ui.components.shell.ExtensionsSectionTabs
 import com.streamvault.core.ui.design.BrowseColors as AppColors
 import com.streamvault.core.ui.design.BrowseFocusSpec as FocusSpec
+import com.streamvault.core.ui.design.browsePrimaryButtonColors
+import com.streamvault.core.ui.design.focusRingButtonBorder
+import com.streamvault.core.ui.design.secondaryButtonColors
 import com.streamvault.core.ui.interaction.TvButton
-import com.streamvault.core.ui.design.browse.FocusBorder
-import com.streamvault.core.ui.design.browse.OnSurface
-import com.streamvault.core.ui.design.browse.Primary
+import com.streamvault.core.ui.components.TvOutlinedTextField
+import com.streamvault.core.ui.components.tvOutlinedFieldColors
 
 @Composable
 fun PluginsScreen(
@@ -199,6 +217,22 @@ internal fun PluginsContent(
         true,
         false
     ) {
+      if (currentAppLayout().isPhone) {
+        PluginsPhoneContent(
+            uiState = uiState,
+            onNavigateToStremioAddons = onNavigateToStremioAddons,
+            showInstallUrlDialog = showInstallUrlDialog,
+            showInstallOptionsDialog = showInstallOptionsDialog,
+            onShowInstallOptionsDialog = onShowInstallOptionsDialog,
+            onDismissInstallOptionsDialog = onDismissInstallOptionsDialog,
+            onChooseInstallFromUrl = onChooseInstallFromUrl,
+            onShowInstallUrlDialog = onShowInstallUrlDialog,
+            onDismissInstallUrlDialog = onDismissInstallUrlDialog,
+            onInstallFromFile = onInstallFromFile,
+            actions = actions,
+            modifier = modifier.weight(1f)
+        )
+      } else {
         Column(
             modifier = modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -255,8 +289,7 @@ internal fun PluginsContent(
                                     AdaptiveRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                         PluginButton(
                                             enabled = !uiState.isInstalling,
-                                            onClick = onShowInstallUrlDialog,
-                                            tone = PluginButtonTone.Primary
+                                            onClick = onShowInstallUrlDialog
                                         ) { Text(stringResource(R.string.plugins_install_url)) }
                                         PluginButton(
                                             enabled = !uiState.isInstalling,
@@ -282,10 +315,11 @@ internal fun PluginsContent(
                         uiState.syncProgress?.let {
                             Text(text = it, style = MaterialTheme.typography.bodySmall, color = AppColors.Brand)
                         }
-                        LazyVerticalGrid(
+                        FocusSafeLazyVerticalGrid(
                             columns = GridCells.Adaptive(400.dp),
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             modifier = Modifier.weight(1f).fillMaxWidth(),
+                            contentPadding = PaddingValues(FocusOverflowPadding),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             gridItems(uiState.plugins, key = { it.owner.toBundleSafeKey() }) { plugin ->
@@ -324,6 +358,7 @@ internal fun PluginsContent(
                 }
             }
         }
+      }
         snackbarHostState?.let { hostState ->
             SnackbarHost(hostState = hostState)
         }
@@ -340,7 +375,6 @@ private fun PluginInstallOptionsDialog(
         title = stringResource(R.string.plugins_add),
         subtitle = stringResource(R.string.plugins_install_hint),
         onDismissRequest = onDismiss,
-        heightFraction = null,
         content = {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -379,22 +413,8 @@ private fun PluginButton(
 ) {
     val shape = RoundedCornerShape(8.dp)
     val colors = when (tone) {
-        PluginButtonTone.Primary -> ButtonDefaults.colors(
-            containerColor = Primary,
-            contentColor = AppColors.OnPrimary,
-            focusedContainerColor = Primary.copy(alpha = 0.88f),
-            focusedContentColor = AppColors.OnPrimary,
-            disabledContainerColor = AppColors.SurfaceEmphasis.copy(alpha = 0.56f),
-            disabledContentColor = AppColors.TextDisabled
-        )
-        PluginButtonTone.Secondary -> ButtonDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-            contentColor = OnSurface,
-            focusedContainerColor = MaterialTheme.colorScheme.surface,
-            focusedContentColor = OnSurface,
-            disabledContainerColor = AppColors.SurfaceEmphasis.copy(alpha = 0.56f),
-            disabledContentColor = AppColors.TextDisabled
-        )
+        PluginButtonTone.Primary -> browsePrimaryButtonColors()
+        PluginButtonTone.Secondary -> secondaryButtonColors()
     }
 
     TvButton(
@@ -403,12 +423,7 @@ private fun PluginButton(
         enabled = enabled,
         shape = ButtonDefaults.shape(shape),
         colors = colors,
-        border = ButtonDefaults.border(
-            focusedBorder = Border(
-                border = BorderStroke(FocusSpec.BorderWidth, FocusBorder),
-                shape = shape
-            )
-        ),
+        border = focusRingButtonBorder(shape),
         scale = ButtonDefaults.scale(focusedScale = FocusSpec.FocusedScale),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(
             horizontal = 20.dp,
@@ -418,8 +433,9 @@ private fun PluginButton(
     )
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
-private fun PluginInstallUrlDialog(
+internal fun PluginInstallUrlDialog(
     installUrl: String,
     isInstalling: Boolean,
     onInstallUrlChange: (String) -> Unit,
@@ -450,14 +466,25 @@ private fun PluginInstallUrlDialog(
             if (!isInstalling) onDismiss()
         },
         widthFraction = 0.5f,
-        heightFraction = null,
         content = {
+            // Read inside the dialog: a focus manager from outside it drives the page behind the window.
+            val focusManager = LocalFocusManager.current
             OutlinedTextField(
                 value = installUrl,
                 onValueChange = onInstallUrlChange,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .focusRequester(focusRequester),
+                    .focusRequester(focusRequester)
+                    // The soft keyboard consumes D-pad Down before normal key handling, even when hidden,
+                    // which left the footer buttons unreachable. Intercept it ahead of the keyboard.
+                    .onPreInterceptKeyBeforeSoftKeyboard { event ->
+                        val isDown = event.type == KeyEventType.KeyDown && event.key == Key.DirectionDown
+                        if (isDown) {
+                            keyboardController?.hide()
+                            focusManager.moveFocus(FocusDirection.Down)
+                        }
+                        isDown
+                    },
                 enabled = !isInstalling,
                 singleLine = true,
                 label = { androidx.compose.material3.Text(stringResource(R.string.plugins_apk_url_label)) },
@@ -470,10 +497,13 @@ private fun PluginInstallUrlDialog(
                     focusedTextColor = AppColors.TextPrimary,
                     unfocusedTextColor = AppColors.TextPrimary,
                     disabledTextColor = AppColors.TextSecondary,
-                    focusedBorderColor = AppColors.Brand,
-                    unfocusedBorderColor = AppColors.Outline,
-                    disabledBorderColor = AppColors.Outline.copy(alpha = 0.4f),
-                    focusedLabelColor = AppColors.Brand,
+                    focusedContainerColor = AppColors.ControlContainer,
+                    unfocusedContainerColor = AppColors.ControlContainer,
+                    disabledContainerColor = AppColors.ControlContainer,
+                    focusedBorderColor = AppColors.Focus,
+                    unfocusedBorderColor = Color.Transparent,
+                    disabledBorderColor = Color.Transparent,
+                    focusedLabelColor = AppColors.TextSecondary,
                     unfocusedLabelColor = AppColors.TextSecondary,
                     disabledLabelColor = AppColors.TextTertiary,
                     cursorColor = AppColors.Brand
@@ -605,17 +635,22 @@ private fun PluginConfigurationPanel(
             onSave = onSave
         )
 
-        LazyColumn(
+        val listState = rememberLazyListState()
+        FocusSafeLazyColumn(
+            state = listState,
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            configuration.schema.sections.forEach { section ->
+            configuration.schema.sections.forEachIndexed { index, section ->
                 item(key = section.id) {
                     PluginConfigurationSectionCard(
                         section = section,
                         configuration = configuration,
                         busy = busy,
-                        onValueChange = onValueChange
+                        onValueChange = onValueChange,
+                        // The card title sits above its first field; entering the first card from below must
+                        // scroll that title back into view (rule 28).
+                        modifier = if (index == 0) Modifier.scrollListToTopOnFocus(listState) else Modifier
                     )
                 }
             }
@@ -718,10 +753,11 @@ private fun PluginConfigurationSectionCard(
     section: PluginConfigurationSection,
     configuration: ActivePluginConfiguration,
     busy: Boolean,
-    onValueChange: (String, String) -> Unit
+    onValueChange: (String, String) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .browsePanel()
             .padding(14.dp),
@@ -853,19 +889,24 @@ private fun PluginConfigurationSelectField(
                 color = AppColors.TextSecondary
             )
         }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
+        FocusSafeLazyRow(
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            field.options.forEach { option ->
+            items(field.options) { option ->
                 PluginButton(
                     enabled = !busy && !field.readOnly,
                     onClick = { onValueChange(option.value) }
                 ) {
+                    if (option.value == value) {
+                        Icon(
+                            Icons.Default.Check,
+                            contentDescription = null,
+                            modifier = Modifier.padding(end = 8.dp).size(16.dp)
+                        )
+                    }
                     Text(
-                        text = if (option.value == value) "${option.label} ✓" else option.label,
+                        text = option.label,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -876,7 +917,7 @@ private fun PluginConfigurationSelectField(
 }
 
 @Composable
-private fun PluginConfigurationTextField(
+internal fun PluginConfigurationTextField(
     field: PluginConfigurationField,
     value: String,
     error: String?,
@@ -884,7 +925,7 @@ private fun PluginConfigurationTextField(
     onValueChange: (String) -> Unit
 ) {
     val singleLine = field.type != PluginConfigurationField.TYPE_TEXTAREA
-    OutlinedTextField(
+    TvOutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = Modifier
@@ -919,19 +960,7 @@ private fun PluginConfigurationTextField(
         } else {
             VisualTransformation.None
         },
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedTextColor = AppColors.TextPrimary,
-            unfocusedTextColor = AppColors.TextPrimary,
-            disabledTextColor = AppColors.TextSecondary,
-            focusedBorderColor = AppColors.Brand,
-            unfocusedBorderColor = AppColors.Outline,
-            disabledBorderColor = AppColors.Outline.copy(alpha = 0.4f),
-            errorBorderColor = AppColors.Live,
-            focusedLabelColor = AppColors.Brand,
-            unfocusedLabelColor = AppColors.TextSecondary,
-            disabledLabelColor = AppColors.TextTertiary,
-            cursorColor = AppColors.Brand
-        )
+        colors = { containerFocused -> tvOutlinedFieldColors(containerFocused) }
     )
 }
 
@@ -954,14 +983,12 @@ private fun PluginConfigurationActions(
             style = MaterialTheme.typography.titleSmall,
             color = AppColors.TextPrimary
         )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
+        FocusSafeLazyRow(
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            actions.forEach { action ->
+            items(actions) { action ->
                 PluginButton(
                     enabled = !busy && runningActionId == null,
                     onClick = { onRunAction(action) },

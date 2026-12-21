@@ -6,7 +6,7 @@ import com.streamvault.data.local.dao.CategoryDao
 import com.streamvault.data.local.dao.ChannelDao
 import com.streamvault.data.local.dao.FavoriteDao
 import com.streamvault.data.local.dao.ProviderSnapshotDao
-import com.streamvault.data.local.entity.CategoryCount
+import com.streamvault.data.local.entity.LiveCategoryCount
 import com.streamvault.data.local.entity.ChannelBrowseEntity
 import com.streamvault.data.local.entity.CategoryEntity
 import com.streamvault.data.local.entity.ProviderConfigEntity
@@ -71,6 +71,31 @@ class ChannelRepositoryImplTest {
     }
 
     @Test
+    fun `All Channels counts a channel listed under several groups once`() = runTest {
+        whenever(categoryDao.getByProviderAndType(7L, ContentType.LIVE.name)).thenReturn(
+            flowOf(listOf(categoryEntity(id = 10L, name = "News"), categoryEntity(id = 20L, name = "HD")))
+        )
+        whenever(channelDao.getGroupedCategoryCounts(7L)).thenReturn(
+            flowOf(
+                listOf(
+                    LiveCategoryCount(categoryId = 10L, itemCount = 4, primaryCount = 4),
+                    // Two of HD's five channels are also listed in a primary category elsewhere.
+                    LiveCategoryCount(categoryId = 20L, itemCount = 5, primaryCount = 3)
+                )
+            )
+        )
+        whenever(parentalControlManager.unlockedCategoriesForProvider(7L)).thenReturn(flowOf(emptySet()))
+
+        val result = createRepository().getCategories(7L).first()
+
+        assertThat(result.map { it.name to it.count }).containsExactly(
+            "All Channels" to 7,
+            "News" to 4,
+            "HD" to 5
+        ).inOrder()
+    }
+
+    @Test
     fun `getCategories uses grouped counts without loading all channels`() = runTest {
         whenever(categoryDao.getByProviderAndType(7L, ContentType.LIVE.name)).thenReturn(
             flowOf(
@@ -83,8 +108,8 @@ class ChannelRepositoryImplTest {
         whenever(channelDao.getGroupedCategoryCounts(7L)).thenReturn(
             flowOf(
                 listOf(
-                    CategoryCount(categoryId = 10L, item_count = 4),
-                    CategoryCount(categoryId = 20L, item_count = 6)
+                    LiveCategoryCount(categoryId = 10L, itemCount = 4, primaryCount = 4),
+                    LiveCategoryCount(categoryId = 20L, itemCount = 6, primaryCount = 6)
                 )
             )
         )
@@ -110,7 +135,7 @@ class ChannelRepositoryImplTest {
         )
         whenever(preferencesRepository.hideDecorativeLiveRows).thenReturn(flowOf(false))
         whenever(channelDao.getRawGroupedCategoryCounts(7L)).thenReturn(
-            flowOf(listOf(CategoryCount(categoryId = 10L, item_count = 5)))
+            flowOf(listOf(LiveCategoryCount(categoryId = 10L, itemCount = 5, primaryCount = 5)))
         )
         whenever(parentalControlManager.unlockedCategoriesForProvider(7L)).thenReturn(flowOf(emptySet()))
 
@@ -139,8 +164,8 @@ class ChannelRepositoryImplTest {
         whenever(channelDao.getGroupedCategoryCounts(7L)).thenReturn(
             flowOf(
                 listOf(
-                    CategoryCount(categoryId = 10L, item_count = 3),
-                    CategoryCount(categoryId = 20L, item_count = 5)
+                    LiveCategoryCount(categoryId = 10L, itemCount = 3, primaryCount = 3),
+                    LiveCategoryCount(categoryId = 20L, itemCount = 5, primaryCount = 5)
                 )
             )
         )
@@ -172,8 +197,8 @@ class ChannelRepositoryImplTest {
         whenever(channelDao.getGroupedCategoryCounts(7L)).thenReturn(
             flowOf(
                 listOf(
-                    CategoryCount(categoryId = 10L, item_count = 3),
-                    CategoryCount(categoryId = 20L, item_count = 5)
+                    LiveCategoryCount(categoryId = 10L, itemCount = 3, primaryCount = 3),
+                    LiveCategoryCount(categoryId = 20L, itemCount = 5, primaryCount = 5)
                 )
             )
         )
@@ -196,7 +221,7 @@ class ChannelRepositoryImplTest {
             listOf(categoryEntity(id = 10L, name = "Old"))
         )
         val categoryCounts = kotlinx.coroutines.flow.MutableStateFlow(
-            listOf(CategoryCount(categoryId = 10L, item_count = 1))
+            listOf(LiveCategoryCount(categoryId = 10L, itemCount = 1, primaryCount = 1))
         )
         whenever(categoryDao.getByProviderAndType(7L, ContentType.LIVE.name)).thenReturn(categoryEntities)
         whenever(channelDao.getGroupedCategoryCounts(7L)).thenReturn(categoryCounts)
@@ -207,7 +232,7 @@ class ChannelRepositoryImplTest {
         verify(categoryFlowCache, times(1)).getOrCreate(eq(7L), any())
 
         categoryEntities.value = listOf(categoryEntity(id = 20L, name = "New"))
-        categoryCounts.value = listOf(CategoryCount(categoryId = 20L, item_count = 2))
+        categoryCounts.value = listOf(LiveCategoryCount(categoryId = 20L, itemCount = 2, primaryCount = 2))
 
         assertThat(repository.getCategoriesSnapshot(7L).map { it.name })
             .containsExactly("All Channels", "New")
@@ -229,8 +254,8 @@ class ChannelRepositoryImplTest {
         whenever(channelDao.getGroupedCategoryCounts(7L)).thenReturn(
             flowOf(
                 listOf(
-                    CategoryCount(categoryId = 10L, item_count = 3),
-                    CategoryCount(categoryId = 20L, item_count = 5)
+                    LiveCategoryCount(categoryId = 10L, itemCount = 3, primaryCount = 3),
+                    LiveCategoryCount(categoryId = 20L, itemCount = 5, primaryCount = 5)
                 )
             )
         )
@@ -250,7 +275,7 @@ class ChannelRepositoryImplTest {
     }
 
     @Test
-    fun `getChannelsByCategory hides numbering with zero instead of negative sentinel`() = runTest {
+    fun `getChannelsByCategory hides the number but keeps the real one`() = runTest {
         whenever(channelDao.getByCategory(7L, 10L)).thenReturn(
             flowOf(
                 listOf(
@@ -275,7 +300,30 @@ class ChannelRepositoryImplTest {
         val result = repository.getChannelsByCategory(7L, 10L).first()
 
         assertThat(result).hasSize(1)
-        assertThat(result.first().number).isEqualTo(0)
+        assertThat(result.first().number).isEqualTo(42)
+        assertThat(result.first().numberVisible).isFalse()
+        assertThat(result.first().displayNumber).isNull()
+    }
+
+    @Test
+    fun `getChannelsWithoutErrors keeps provider number order when numbering is hidden`() = runTest {
+        // #410: hidden numbering used to zero every number, so this sort fell back to names.
+        whenever(channelDao.getByCategoryWithoutErrors(7L, 10L)).thenReturn(
+            flowOf(
+                listOf(
+                    ChannelBrowseEntity(id = 1L, streamId = 101L, name = "Zulu", categoryId = 10L, streamUrl = "https://stream/1", number = 1, providerId = 7L),
+                    ChannelBrowseEntity(id = 2L, streamId = 102L, name = "Mike", categoryId = 10L, streamUrl = "https://stream/2", number = 2, providerId = 7L),
+                    ChannelBrowseEntity(id = 3L, streamId = 103L, name = "Alpha", categoryId = 10L, streamUrl = "https://stream/3", number = 3, providerId = 7L)
+                )
+            )
+        )
+        whenever(parentalControlManager.unlockedCategoriesForProvider(7L)).thenReturn(flowOf(emptySet()))
+        whenever(preferencesRepository.liveChannelNumberingMode).thenReturn(flowOf(ChannelNumberingMode.HIDDEN))
+
+        val result = createRepository().getChannelsWithoutErrors(7L, 10L).first()
+
+        assertThat(result.map { it.name }).containsExactly("Zulu", "Mike", "Alpha").inOrder()
+        assertThat(result.map { it.displayNumber }).containsExactly(null, null, null)
     }
 
     @Test
@@ -641,6 +689,83 @@ class ChannelRepositoryImplTest {
     }
 
     @Test
+    fun `getChannelsByIds splits more than 999 ids into chunks and keeps requested order`() = runTest {
+        whenever(preferencesRepository.liveChannelGroupingMode)
+            .thenReturn(flowOf(LiveChannelGroupingMode.RAW_VARIANTS))
+        val ids = (1L..2500L).toList()
+        val requested = ids.reversed()
+        val queriedChunks = mutableListOf<List<Long>>()
+        whenever(channelDao.getByIds(org.mockito.kotlin.any())).thenAnswer { invocation ->
+            @Suppress("UNCHECKED_CAST")
+            val chunk = invocation.arguments[0] as List<Long>
+            queriedChunks += chunk
+            flowOf(
+                chunk.map { id ->
+                    ChannelBrowseEntity(
+                        id = id,
+                        streamId = id,
+                        name = "Channel $id",
+                        streamUrl = "https://stream/$id",
+                        number = 1,
+                        providerId = 1L
+                    )
+                }
+            )
+        }
+
+        val result = createRepository().getChannelsByIds(requested).first()
+
+        assertThat(queriedChunks).isNotEmpty()
+        assertThat(queriedChunks.all { it.size <= 999 }).isTrue()
+        assertThat(queriedChunks.size).isAtLeast(3)
+        assertThat(queriedChunks.flatten()).containsExactlyElementsIn(ids)
+        assertThat(result.map { it.id }).containsExactlyElementsIn(requested).inOrder()
+    }
+
+    @Test
+    fun `getChannelsByIds with 2000 favorites chunks both id and logical group queries to 900 or fewer`() = runTest {
+        val ids = (1L..2000L).toList()
+        val idChunks = mutableListOf<List<Long>>()
+        val groupChunks = mutableListOf<List<String>>()
+        fun entity(id: Long) = ChannelBrowseEntity(
+            id = id,
+            streamId = id,
+            name = "Channel $id",
+            streamUrl = "https://stream/$id",
+            number = id.toInt(),
+            providerId = 1L,
+            logicalGroupId = "group-$id"
+        )
+        whenever(channelDao.getByIds(any())).thenAnswer { invocation ->
+            @Suppress("UNCHECKED_CAST")
+            val chunk = invocation.arguments[0] as List<Long>
+            idChunks += chunk
+            flowOf(chunk.map(::entity))
+        }
+        whenever(channelDao.getByLogicalGroupIds(any())).thenAnswer { invocation ->
+            @Suppress("UNCHECKED_CAST")
+            val chunk = invocation.arguments[0] as List<String>
+            groupChunks += chunk
+            flowOf(chunk.map { entity(it.removePrefix("group-").toLong()) })
+        }
+
+        val result = createRepository().getChannelsByIds(ids).first()
+
+        assertThat(idChunks.map { it.size }).containsExactly(900, 900, 200).inOrder()
+        assertThat(groupChunks.map { it.size }).containsExactly(900, 900, 200).inOrder()
+        assertThat(idChunks.flatten()).containsExactlyElementsIn(ids)
+        assertThat(result.map { it.id }).containsExactlyElementsIn(ids).inOrder()
+    }
+
+    @Test
+    fun `getChannelsByIds with empty ids does not query`() = runTest {
+        val result = createRepository().getChannelsByIds(emptyList()).first()
+
+        assertThat(result).isEmpty()
+        org.mockito.kotlin.verify(channelDao, org.mockito.kotlin.never()).getByIds(org.mockito.kotlin.any())
+    }
+
+    @Test
     fun `presented channels expose whether the catch-up fallback is configured`() = runTest {
         whenever(preferencesRepository.liveChannelGroupingMode).thenReturn(
             flowOf(LiveChannelGroupingMode.RAW_VARIANTS)
@@ -730,7 +855,10 @@ class ChannelRepositoryImplTest {
         whenever(channelDao.search(eq(7L), any(), any())).thenReturn(
             flow { throw SQLiteException("malformed MATCH expression") }
         )
-        whenever(channelDao.getByProviderBrowsePageOffset(eq(7L), any(), any())).thenReturn(
+        whenever(channelDao.getSearchCandidatesByProviderAfter(eq(7L), any(), any())).thenReturn(
+            listOf(com.streamvault.data.local.dao.ChannelSearchCandidate(id = 99L, name = "News One"))
+        )
+        whenever(channelDao.getBrowseByIds(eq(7L), any())).thenReturn(
             listOf(
                 ChannelBrowseEntity(
                     id = 99L,
@@ -745,6 +873,7 @@ class ChannelRepositoryImplTest {
         whenever(preferencesRepository.liveChannelNumberingMode).thenReturn(flowOf(ChannelNumberingMode.PROVIDER))
         whenever(parentalControlManager.unlockedCategoriesForProvider(7L)).thenReturn(flowOf(emptySet()))
         whenever(favoriteDao.getAllByType(7L, ContentType.LIVE.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.LIVE.name)).thenReturn(flowOf(emptyList()))
 
         val repository = createRepository()
 
@@ -771,6 +900,7 @@ class ChannelRepositoryImplTest {
         )
         whenever(parentalControlManager.unlockedCategoriesForProvider(7L)).thenReturn(flowOf(emptySet()))
         whenever(favoriteDao.getAllByType(7L, ContentType.LIVE.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.LIVE.name)).thenReturn(flowOf(emptyList()))
 
         val repository = createRepository()
 

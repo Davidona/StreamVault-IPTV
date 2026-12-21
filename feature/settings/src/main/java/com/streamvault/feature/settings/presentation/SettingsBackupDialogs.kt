@@ -25,8 +25,9 @@ import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
 import com.streamvault.core.ui.interaction.TvClickableSurface
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.core.ui.theme.OnSurface
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.theme.SurfaceElevated
 
@@ -52,7 +53,6 @@ public fun BackupSelectionDialog(
         subtitle = subtitle,
         onDismissRequest = onDismiss,
         widthFraction = 0.62f,
-        heightFraction = 0.78f,
         bodyHeightFraction = 0.58f,
         bodyScrollHint = stringResource(R.string.settings_backup_preview_scroll_hint),
         initialBodyFocusRequester = firstItemFocusRequester.takeIf { items.isNotEmpty() },
@@ -61,7 +61,7 @@ public fun BackupSelectionDialog(
                 Text(
                     text = emptyMessage,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = OnSurfaceDim,
+                    color = TextSecondary,
                 )
             } else {
                 items.forEachIndexed { index, item ->
@@ -104,7 +104,6 @@ public fun BackupManagementDialog(
         subtitle = subtitle,
         onDismissRequest = onDismiss,
         widthFraction = 0.62f,
-        heightFraction = 0.78f,
         bodyHeightFraction = 0.58f,
         bodyScrollHint = stringResource(R.string.settings_backup_preview_scroll_hint),
         initialBodyFocusRequester = firstItemFocusRequester.takeIf { items.isNotEmpty() },
@@ -113,7 +112,7 @@ public fun BackupManagementDialog(
                 Text(
                     text = emptyMessage,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = OnSurfaceDim,
+                    color = TextSecondary,
                 )
             } else {
                 items.forEachIndexed { index, item ->
@@ -144,13 +143,12 @@ public fun BackupManagementDialog(
             title = stringResource(R.string.settings_backup_delete_title),
             onDismissRequest = { deleteTarget = null },
             widthFraction = 0.44f,
-            heightFraction = null,
             bodyHeightFraction = 0.22f,
             content = {
                 Text(
                     text = stringResource(R.string.settings_backup_delete_body, item.title),
                     style = MaterialTheme.typography.bodyLarge,
-                    color = OnSurfaceDim,
+                    color = TextSecondary,
                 )
             },
             footer = {
@@ -205,7 +203,7 @@ private fun BackupDialogItemSurface(
                     Text(
                         text = item.subtitle,
                         style = MaterialTheme.typography.bodySmall,
-                        color = OnSurfaceDim,
+                        color = TextSecondary,
                     )
                 }
             }
@@ -243,7 +241,7 @@ private fun BackupDialogManagementRow(
                 Text(
                     text = item.subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim,
+                    color = TextSecondary,
                 )
             }
         }
@@ -260,7 +258,8 @@ private fun BackupDialogManagementRow(
         ) {
             Text(
                 text = stringResource(R.string.settings_delete),
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 11.dp),
+                // A phone needs a 48dp target: 16dp above and below the 16dp line.
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = if (currentAppLayout().isPhone) 16.dp else 11.dp),
                 style = MaterialTheme.typography.labelLarge,
                 color = OnSurface,
             )

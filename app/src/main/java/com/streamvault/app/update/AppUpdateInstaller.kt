@@ -11,7 +11,10 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.Settings
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.core.content.pm.PackageInfoCompat
 import com.streamvault.app.BuildConfig
 import com.streamvault.data.preferences.PreferencesRepository
@@ -33,6 +36,13 @@ import java.io.File
 import java.net.URI
 import javax.inject.Inject
 import javax.inject.Singleton
+
+internal const val DOWNLOAD_POLL_FOREGROUND_MS = 1_500L
+internal const val DOWNLOAD_POLL_BACKGROUND_MS = 60_000L
+
+/** Fallback poll interval; the completion broadcast is the primary signal. */
+internal fun downloadPollIntervalMs(appInForeground: Boolean): Long =
+    if (appInForeground) DOWNLOAD_POLL_FOREGROUND_MS else DOWNLOAD_POLL_BACKGROUND_MS
 
 data class AppUpdateDownloadState(
     val status: AppUpdateDownloadStatus = AppUpdateDownloadStatus.Idle,
@@ -355,13 +365,17 @@ class AppUpdateInstaller @Inject constructor(
     }
 
     private fun registerDownloadReceiver() {
+        // ACTION_DOWNLOAD_COMPLETE is sent by the DownloadProvider (another UID). On API 33+ a
+        // RECEIVER_NOT_EXPORTED receiver never gets it, so it must be exported. It is a protected
+        // system broadcast (apps cannot spoof it), and onReceive only treats it as a hint: the
+        // id is matched against the tracked download and state is re-read from DownloadManager.
         val filter = IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            context.registerReceiver(downloadCompleteReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
-        } else {
-            @Suppress("DEPRECATION")
-            context.registerReceiver(downloadCompleteReceiver, filter)
-        }
+        ContextCompat.registerReceiver(
+            context,
+            downloadCompleteReceiver,
+            filter,
+            ContextCompat.RECEIVER_EXPORTED
+        )
     }
 
     /**
@@ -384,7 +398,10 @@ class AppUpdateInstaller @Inject constructor(
 
         downloadPollingJob = scope.launch {
             while (isActive) {
-                delay(1500)
+                val foreground = runCatching {
+                    ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+                }.getOrDefault(true)
+                delay(downloadPollIntervalMs(foreground))
                 val refreshed = refreshState()
                 if (refreshed.status != AppUpdateDownloadStatus.Downloading) {
                     break

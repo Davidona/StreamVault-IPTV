@@ -4,7 +4,6 @@ import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.LiveChannelVariant
 import com.streamvault.domain.provider.ProviderInternalStreamKind
 import com.streamvault.domain.provider.ProviderInternalStreamUrl
-import java.net.URI
 import java.util.Locale
 
 private val LIVE_AVC_CODEC_TOKENS = listOf("avc", "h264", "x264")
@@ -90,7 +89,6 @@ internal fun selectNextLiveRecoveryCandidate(
     }
     val xtreamTsFallback = if (allowXtreamTsFallback) {
         selectXtreamLiveTsFallbackUrl(
-            channel = channel,
             currentStreamUrl = currentStreamUrl,
             currentResolvedPlaybackUrl = currentResolvedPlaybackUrl,
             triedAlternativeStreams = triedAlternativeStreams,
@@ -123,44 +121,41 @@ internal fun selectNextLiveRecoveryCandidate(
     }
 }
 
+/**
+ * MPEG-TS form of an Xtream live HLS stream. Xtream live channels are stored as internal
+ * `xtream://` addresses. Any other address belongs to a provider that cannot resolve one, so
+ * it gets no fallback, even when it looks like an Xtream path.
+ */
 internal fun buildXtreamLiveTsFallbackUrl(
-    channel: Channel,
     currentStreamUrl: String,
     currentResolvedPlaybackUrl: String
 ): String? {
-    val token = ProviderInternalStreamUrl.parse(currentStreamUrl)
-    if (token != null && token.kind != ProviderInternalStreamKind.LIVE) return null
+    val token = ProviderInternalStreamUrl.parse(currentStreamUrl) ?: return null
+    if (token.kind != ProviderInternalStreamKind.LIVE) return null
 
-    val currentLooksLikeHls = token?.containerExtension == "m3u8" ||
+    val currentLooksLikeHls = token.containerExtension == "m3u8" ||
         currentStreamUrl.contains("ext=m3u8", ignoreCase = true) ||
         currentResolvedPlaybackUrl.contains("ext=m3u8", ignoreCase = true) ||
         currentResolvedPlaybackUrl.lowercase(Locale.ROOT).substringBefore('?').endsWith(".m3u8")
     if (!currentLooksLikeHls) return null
 
-    val providerId = token?.providerId ?: channel.providerId
-    val streamId = token?.streamId
-        ?: channel.streamId.takeIf { it > 0L }
-        ?: extractXtreamLiveStreamId(currentResolvedPlaybackUrl)
-        ?: return null
-    if (providerId <= 0L || streamId <= 0L) return null
+    if (token.providerId <= 0L || token.streamId <= 0L) return null
 
     return ProviderInternalStreamUrl.build(
-        providerId = providerId,
+        providerId = token.providerId,
         kind = ProviderInternalStreamKind.LIVE,
-        streamId = streamId,
+        streamId = token.streamId,
         containerExtension = "ts"
     )
 }
 
 internal fun selectXtreamLiveTsFallbackUrl(
-    channel: Channel,
     currentStreamUrl: String,
     currentResolvedPlaybackUrl: String,
     triedAlternativeStreams: Set<String>,
     failedStreamsThisSession: Map<String, Int>
 ): String? {
     val fallbackUrl = buildXtreamLiveTsFallbackUrl(
-        channel = channel,
         currentStreamUrl = currentStreamUrl,
         currentResolvedPlaybackUrl = currentResolvedPlaybackUrl
     ) ?: return null
@@ -169,21 +164,6 @@ internal fun selectXtreamLiveTsFallbackUrl(
             it !in triedAlternativeStreams &&
             (failedStreamsThisSession[it] ?: 0) == 0
     }
-}
-
-private fun extractXtreamLiveStreamId(url: String): Long? {
-    val pathSegments = runCatching { URI(url).path }
-        .getOrNull()
-        ?.trim('/')
-        ?.split('/')
-        ?.filter { it.isNotBlank() }
-        .orEmpty()
-    val liveIndex = pathSegments.indexOfFirst { it.equals("live", ignoreCase = true) }
-    if (liveIndex < 0) return null
-    val fileSegment = pathSegments.getOrNull(liveIndex + 3) ?: return null
-    return fileSegment.substringBefore('?')
-        .substringBeforeLast('.', missingDelimiterValue = fileSegment)
-        .toLongOrNull()
 }
 
 private fun liveVariantCodecPriority(variant: LiveChannelVariant): Int {

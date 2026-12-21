@@ -79,4 +79,9 @@
     <string name="plugins_deactivating">Po çaktivizohet %1$s...</string>
     <string name="plugins_review_settings">Rishikoni cilësimet e theksuara të shtesës</string>
     <string name="plugins_operation_running">Veprimi i shtesës është ende në vazhdim</string>
+    <string name="downloads_section_movies">Filmat</string>
+    <string name="downloads_section_other_episodes">Episode të tjera</string>
+  <string name="welcome_phone_title">IPTV premium, kudo që të jeni</string>
+  <string name="welcome_phone_subtitle">Shikoni kanale live, filma dhe seriale nga ofruesi juaj. Shtoni një ofrues për të filluar.</string>
+  <string name="welcome_loading_subtitle_slow">Biblioteka juaj po rifreskohet. Do të hapet sapo të jetë gati.</string>
 </resources>

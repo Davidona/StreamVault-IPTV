@@ -161,4 +161,6 @@
     <string name="stremio_service_save">Simpan</string>
     <string name="stremio_parental_pin_not_set">PIN ibu bapa belum ditetapkan. Cipta PIN dalam Tetapan &gt; Privasi untuk membuka kandungan yang dilindungi.</string>
     <string name="stremio_parental_pin_locked_out">Terlalu banyak PIN yang salah. Cuba lagi dalam %1$d min.</string>
+    <string name="stremio_more_actions">Lagi tindakan</string>
+    <string name="stremio_open_link">Buka dalam pelayar</string>
 </resources>

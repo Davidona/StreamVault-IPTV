@@ -22,6 +22,7 @@
     <string name="player_action_format">Formato</string>
     <string name="player_action_group">grupo</string>
     <string name="player_action_guide">Guía</string>
+    <string name="player_action_add_to_playlist">Añadir a la lista</string>
     <string name="player_action_mute">Silenciar</string>
     <string name="player_action_pip">imagen</string>
     <string name="player_action_playback">Reproducción</string>
@@ -116,6 +117,7 @@
     <string name="player_jump_to_live">Ir al directo</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Último canal</string>
+    <string name="player_no_last_channel">Aún no hay un canal anterior</string>
     <string name="player_last_group_hint">Vuelve al último grupo en vivo que estabas explorando.</string>
     <string name="player_last_group_label">Último: %1$s</string>
     <string name="player_live_buffer_depth">Búfer %1$s</string>
@@ -155,7 +157,7 @@
     <string name="player_recording_scheduled_badge">Programado</string>
     <string name="player_resolution_auto_label">Automático: %1$s</string>
     <string name="player_restart">Reiniciar</string>
-    <string name="player_resume">Currículum</string>
+    <string name="player_resume">Reanudar</string>
     <string name="player_resume_desc">¿Quieres reanudar %1$s desde donde lo dejaste?</string>
     <string name="player_resume_start_over">Empezar de nuevo</string>
     <string name="player_resume_title">Reanudar reproducción</string>
@@ -260,19 +262,7 @@
     <string name="player_skip_recap">Saltar resumen</string>
     <string name="player_skip_outro">Saltar cierre</string>
     <string name="player_track_live_translation" tools:ignore="MissingTranslation">Traducción en tiempo real</string>
-    <string name="player_quality_save_as_limit">Guardar la resolución actual como límite adaptable</string>
-    <string name="player_quality_remove_saved_limit">Quitar el límite de resolución guardado</string>
-    <string name="player_quality_use_session_limit">Limitar esta reproducción a la resolución actual</string>
-    <string name="player_quality_clear_session_limit">Quitar el límite de calidad temporal</string>
 
-    <string name="player_quality_gate_title">Reproducción pausada por los límites de calidad</string>
-    <string name="player_quality_gate_message">Ninguna calidad de vídeo disponible cumple tus límites. Revisa la calidad ofrecida y los detalles antes de continuar.</string>
-    <string name="player_quality_gate_offer">Calidad de vídeo ofrecida: %1$s</string>
-    <string name="player_quality_gate_height_exceeded">La altura de %1$d p supera tu límite de %2$d p.</string>
-    <string name="player_quality_gate_height_unknown">Se desconoce la altura del vídeo; tu límite es %1$d p.</string>
-    <string name="player_quality_gate_bitrate_exceeded">La tasa de bits de %1$s Mbps supera tu límite de %2$s Mbps.</string>
-    <string name="player_quality_gate_bitrate_unknown">Se desconoce la tasa de bits del vídeo; tu límite es %1$s Mbps.</string>
-    <string name="player_quality_gate_continue_once">Continuar una vez</string>
 
     <string name="player_diagnostics_quality_limits">Límites de calidad</string>
     <string name="player_diagnostics_quality_reasons">Factores limitantes</string>
@@ -285,11 +275,6 @@
     <string name="player_diagnostics_quality_capability_single">Calidad única o fija</string>
     <string name="player_diagnostics_quality_capability_unknown">Desconocida</string>
     <string name="player_diagnostics_quality_capability_timeshift">Fuente con timeshift</string>
-    <string name="player_quality_save_bitrate_as_limit">Guardar la tasa de bits de vídeo actual como máximo</string>
-    <string name="player_quality_inherit_height_limit">Usar el límite de altura heredado</string>
-    <string name="player_quality_inherit_bitrate_limit">Usar el límite de tasa de bits heredado</string>
-    <string name="player_quality_no_additional_height_limit">Sin límite adicional de altura para este contenido</string>
-    <string name="player_quality_no_additional_bitrate_limit">Sin límite adicional de tasa de bits para este contenido</string>
     <string name="player_quality_mode_auto">Selección automática (adaptativa)</string>
     <string name="player_quality_mode_fixed">Pista fija</string>
     <string name="player_diagnostics_quality_cast_unavailable">El receptor Cast elige la calidad; estos límites no se aplican.</string>
@@ -392,6 +377,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">No disponible</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps (transmisión %2$s)</string>
     <string name="player_diagnostics_ttff">Tiempo hasta el primer fotograma</string>
+    <string name="player_diagnostics_buffered">En búfer</string>
+    <string name="player_diagnostics_behind_live">Retraso respecto al directo</string>
+    <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Reproducción en diferido de Xtream compatible (%1$s)</string>
     <string name="player_diag_archive_portal">Archivo del portal compatible (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d día(s)</string>
@@ -409,4 +397,30 @@
     <string name="player_season_label">Temporada %1$d</string>
     <string name="player_episode_label">Episodio %1$d</string>
     <string name="player_vod_ends_at">Termina a las %1$s</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s está programado, pero Android puede iniciarlo con unos minutos de retraso. Permite las alarmas y recordatorios para una hora exacta.</string>
+    <string name="player_allow_exact_alarms_action">Permitir hora exacta</string>
+    <string name="player_single_stream_invalid_headers">Los encabezados de solicitud de esta transmisión no son válidos.</string>
+    <string name="player_quality_value_height">%1$d p</string>
+    <string name="player_quality_value_bitrate">%1$s Mbps</string>
+    <string name="player_quality_notice_height">Reproduciendo a %1$d p, por encima de tu límite de %2$d p. Límite establecido para: %3$s.</string>
+    <string name="player_quality_notice_bitrate">Reproduciendo a %1$s Mbps, por encima de tu límite de %2$s Mbps. Límite establecido para: %3$s.</string>
+    <string name="player_quality_source_playback">esta reproducción</string>
+    <string name="player_quality_source_channel">este canal</string>
+    <string name="player_quality_source_title">este título</string>
+    <string name="player_quality_source_provider">este proveedor</string>
+    <string name="player_quality_source_settings">toda la reproducción, en Ajustes</string>
+    <string name="player_quality_notice_hint">Para cambiarlo, abre Calidad de vídeo.</string>
+    <string name="player_quality_remove_limit_action">Quitar este límite</string>
+    <string name="player_quality_play_version_action">Reproducir la versión de %1$d p</string>
+    <string name="player_quality_limit_channel">Limitar este canal a %1$s</string>
+    <string name="player_quality_limit_title">Limitar este título a %1$s</string>
+    <string name="player_quality_limit_provider">Limitar este proveedor a %1$s</string>
+    <string name="player_quality_limit_playback">Limitar esta reproducción a %1$s</string>
+    <string name="player_quality_remove_channel">Quitar el límite de este canal (%1$s)</string>
+    <string name="player_quality_remove_title">Quitar el límite de este título (%1$s)</string>
+    <string name="player_quality_remove_provider">Quitar el límite de este proveedor (%1$s)</string>
+    <string name="player_quality_remove_playback">Quitar el límite de esta reproducción (%1$s)</string>
+    <string name="player_quality_no_limit_channel">Sin límite para este canal</string>
+    <string name="player_quality_no_limit_title">Sin límite para este título</string>
+    <string name="player_quality_no_limit_value">sin límite</string>
 </resources>

@@ -149,10 +149,75 @@ class ChannelNormalizerTest {
     }
 
     @Test
+    fun `non-Latin channel names get distinct group ids`() {
+        val names = listOf(
+            "العربية", "الجزيرة", "قناة 1", "قناة 2",
+            "שלום חדשות", "חדשות 12",
+            "Россия 1", "Канал 1", "Первый канал",
+            "CCTV 中央电视台", "北京卫视", "NHK 総合", "テレビ東京"
+        )
+        val ids = names.map { ChannelNormalizer.getLogicalGroupId(it, 5L) }
+        assertThat(ids.toSet()).hasSize(names.size)
+        assertThat(ids).doesNotContain("5_channel5")
+        assertThat(ids).doesNotContain("5_1")
+    }
+
+    @Test
+    fun `non-Latin names still group across quality suffixes`() {
+        assertThat(ChannelNormalizer.getLogicalGroupId("Россия 1 HD", 5L))
+            .isEqualTo(ChannelNormalizer.getLogicalGroupId("Россия 1 FHD", 5L))
+        assertThat(ChannelNormalizer.getLogicalGroupId("الجزيرة [HD]", 5L))
+            .isEqualTo(ChannelNormalizer.getLogicalGroupId("الجزيرة", 5L))
+        assertThat(ChannelNormalizer.getLogicalGroupId("北京卫视 4K", 5L))
+            .isEqualTo(ChannelNormalizer.getLogicalGroupId("北京卫视", 5L))
+    }
+
+    @Test
+    fun `latin ids are unchanged`() {
+        assertThat(ChannelNormalizer.getLogicalGroupId("Canal+ HD", 1L)).isEqualTo("1_canal")
+        assertThat(ChannelNormalizer.getLogicalGroupId("Rádio Zürich 1", 1L)).isEqualTo("1_radiozurich1")
+    }
+
+    @Test
+    fun `unknown three letter prefixes are not stripped`() {
+        val cbs = ChannelNormalizer.getLogicalGroupId("CBS - News", 1L)
+        val nbc = ChannelNormalizer.getLogicalGroupId("NBC - News", 1L)
+        assertThat(cbs).isNotEqualTo(nbc)
+        assertThat(cbs).isEqualTo("1_cbsnews")
+        assertThat(ChannelNormalizer.getLogicalGroupId("DE - News", 1L)).isEqualTo("1_news")
+        assertThat(ChannelNormalizer.classify("US: HBO Max", 1L).attributes.regionHint).isEqualTo("US")
+        assertThat(ChannelNormalizer.classify("CBS - News", 1L).attributes.regionHint).isNull()
+    }
+
+    @Test
+    fun `bare numbers are not treated as resolutions`() {
+        assertThat(ChannelNormalizer.getLogicalGroupId("TV 360", 1L)).isEqualTo("1_tv360")
+        assertThat(ChannelNormalizer.classify("TV 360", 1L).attributes.declaredHeight).isNull()
+        assertThat(ChannelNormalizer.getLogicalGroupId("TV 360p", 1L)).isEqualTo("1_tv")
+        assertThat(ChannelNormalizer.getLogicalGroupId("News 1080p50", 1L)).isEqualTo("1_news50")
+    }
+
+    @Test
     fun `detects hash wrapped provider headers`() {
         assertThat(ChannelNormalizer.isHashWrappedHeader("#### GENERAL HD/4K ####")).isTrue()
         assertThat(ChannelNormalizer.isHashWrappedHeader("  ## SPORTS ##  ")).isTrue()
         assertThat(ChannelNormalizer.isHashWrappedHeader("#EXTINF:-1")).isFalse()
         assertThat(ChannelNormalizer.isHashWrappedHeader("Channel #1")).isFalse()
+    }
+
+    @Test
+    fun `emoji variation selectors and keycap marks do not split a channel`() {
+        val plain = ChannelNormalizer.getLogicalGroupId("BBC One", 1L)
+        assertThat(ChannelNormalizer.getLogicalGroupId("⭐️ BBC One", 1L)).isEqualTo(plain)
+        assertThat(ChannelNormalizer.getLogicalGroupId("⭐ BBC One", 1L)).isEqualTo(plain)
+        assertThat(ChannelNormalizer.getLogicalGroupId("1️⃣ Sport", 1L))
+            .isEqualTo(ChannelNormalizer.getLogicalGroupId("1 Sport", 1L))
+    }
+
+    @Test
+    fun `three letter language codes are not region prefixes`() {
+        assertThat(ChannelNormalizer.getLogicalGroupId("NEW - Wrestling", 1L)).isEqualTo("1_newwrestling")
+        assertThat(ChannelNormalizer.getLogicalGroupId("SAT: Movies", 1L)).isEqualTo("1_satmovies")
+        assertThat(ChannelNormalizer.getLogicalGroupId("UK - Movies", 1L)).isEqualTo("1_movies")
     }
 }

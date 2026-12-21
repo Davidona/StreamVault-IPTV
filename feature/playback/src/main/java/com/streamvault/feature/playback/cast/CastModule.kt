@@ -13,4 +13,10 @@ abstract class CastModule {
     abstract fun bindCastPlaybackCoordinator(
         impl: DefaultCastPlaybackCoordinator
     ): CastPlaybackCoordinator
+
+    @Binds
+    @Singleton
+    abstract fun bindCastBridgeForegroundController(
+        impl: DefaultCastBridgeForegroundController
+    ): CastBridgeForegroundController
 }

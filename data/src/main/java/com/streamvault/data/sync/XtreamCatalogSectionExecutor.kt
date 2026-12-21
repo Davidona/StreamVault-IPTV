@@ -12,6 +12,7 @@ import com.streamvault.domain.model.SyncMetadata
 import com.streamvault.domain.model.VodSyncMode
 import com.streamvault.domain.repository.SyncMetadataRepository
 import kotlinx.coroutines.flow.first
+import com.streamvault.domain.sync.SyncMessageCode
 
 /** Owns Xtream category-shell and movie/series repair orchestration. */
 internal class XtreamCatalogSectionExecutor(
@@ -35,7 +36,7 @@ internal class XtreamCatalogSectionExecutor(
         now: Long,
         onProgress: ((String) -> Unit)?
     ): kotlin.Result<Int> = runSuspendCatching {
-        progress(provider.id, onProgress, "Loading $label categories...")
+        progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_LOADING_CATEGORIES, syncSection(label)))
         markIndexRunning(provider.id, contentType, now)
         val categories = when (contentType) {
             ContentType.MOVIE -> requireResult(api.getVodCategories(), "Failed to load VOD categories")
@@ -57,11 +58,11 @@ internal class XtreamCatalogSectionExecutor(
         preservePendingIndex: Boolean = false
     ): SyncOutcome {
         if (preservePendingIndex && hasPendingIndex(provider.id, ContentType.MOVIE)) {
-            progress(provider.id, onProgress, "Resuming Movies index...")
+            progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_RESUMING_INDEX, syncSection("Movies")))
             return queuedOutcome(ContentType.MOVIE)
         }
         val now = System.currentTimeMillis()
-        progress(provider.id, onProgress, "Queueing Movies index...")
+        progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_QUEUEING_INDEX, syncSection("Movies")))
         val useTextClassification = preferencesRepository.useXtreamTextClassification.first()
         val enableBase64TextCompatibility = preferencesRepository.xtreamBase64TextCompatibility.first()
         val api = createProvider(provider, useTextClassification, enableBase64TextCompatibility)
@@ -106,11 +107,11 @@ internal class XtreamCatalogSectionExecutor(
         preservePendingIndex: Boolean = false
     ): SyncOutcome {
         if (preservePendingIndex && hasPendingIndex(provider.id, ContentType.SERIES)) {
-            progress(provider.id, onProgress, "Resuming Series index...")
+            progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_RESUMING_INDEX, syncSection("Series")))
             return queuedOutcome(ContentType.SERIES)
         }
         val now = System.currentTimeMillis()
-        progress(provider.id, onProgress, "Queueing Series index...")
+        progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_QUEUEING_INDEX, syncSection("Series")))
         val useTextClassification = preferencesRepository.useXtreamTextClassification.first()
         val enableBase64TextCompatibility = preferencesRepository.xtreamBase64TextCompatibility.first()
         val api = createProvider(provider, useTextClassification, enableBase64TextCompatibility)

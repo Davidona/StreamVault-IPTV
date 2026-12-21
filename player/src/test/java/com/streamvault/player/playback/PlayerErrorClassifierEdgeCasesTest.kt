@@ -51,6 +51,14 @@ class PlayerErrorClassifierEdgeCasesTest {
     // ---- explicit HTTP statuses ----
 
     @Test
+    fun `cloudflare 520 to 524 are retryable server errors`() {
+        for (status in 520..524) {
+            assertThat(classify(invalidResponse(status))).isEqualTo(PlaybackErrorCategory.HTTP_SERVER)
+            assertThat(classify(IOException("HTTP $status"))).isEqualTo(PlaybackErrorCategory.HTTP_SERVER)
+        }
+    }
+
+    @Test
     fun `response code exceptions map by their numeric code`() {
         assertThat(classify(invalidResponse(403))).isEqualTo(PlaybackErrorCategory.HTTP_AUTH)
         assertThat(classify(invalidResponse(429))).isEqualTo(PlaybackErrorCategory.HTTP_SERVER)
@@ -199,6 +207,47 @@ class PlayerErrorClassifierEdgeCasesTest {
         assertThat(classify(playback("format", PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES)))
             .isEqualTo(PlaybackErrorCategory.FORMAT_UNSUPPORTED)
         assertThat(classify(IOException("Unsupported container")))
+            .isEqualTo(PlaybackErrorCategory.FORMAT_UNSUPPORTED)
+    }
+
+    @Test
+    fun `transport wording with unsupported is not a format problem`() {
+        listOf(
+            "Unsupported protocol: ftp",
+            "unsupported content encoding: br",
+            "Unsupported authentication scheme",
+            "Server error: unsupported request"
+        ).forEach { message ->
+            assertThat(classify(IOException(message))).isNotEqualTo(PlaybackErrorCategory.FORMAT_UNSUPPORTED)
+            assertThat(classify(playback("Source error", PlaybackException.ERROR_CODE_IO_UNSPECIFIED, IOException(message))))
+                .isEqualTo(PlaybackErrorCategory.NETWORK)
+        }
+    }
+
+    @Test
+    fun `http data source error mentioning unsupported is not a format problem`() {
+        val error = HttpDataSource.HttpDataSourceException(
+            "Unsupported media type",
+            dataSpec,
+            PlaybackException.ERROR_CODE_IO_UNSPECIFIED,
+            HttpDataSource.HttpDataSourceException.TYPE_OPEN
+        )
+
+        assertThat(classify(error)).isNotEqualTo(PlaybackErrorCategory.FORMAT_UNSUPPORTED)
+    }
+
+    @Test
+    fun `parser exception with unsupported wording stays a parser error`() {
+        val error = ParserException.createForUnsupportedContainerFeature("Unsupported container feature")
+
+        assertThat(classify(error)).isEqualTo(PlaybackErrorCategory.SOURCE_MALFORMED)
+        assertThat(classify(playback("Source error", PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED, error)))
+            .isEqualTo(PlaybackErrorCategory.SOURCE_MALFORMED)
+    }
+
+    @Test
+    fun `unsupported wording about media still maps to format unsupported`() {
+        assertThat(classify(IllegalStateException("Unsupported codec profile")))
             .isEqualTo(PlaybackErrorCategory.FORMAT_UNSUPPORTED)
     }
 

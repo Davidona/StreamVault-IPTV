@@ -39,6 +39,7 @@
     <string name="settings_page_live_filters_description">Escolha quais atalhos aparecem acima dos seus canais.</string>
     <string name="settings_page_timeshift">Reprodução ao vivo e timeshift</string>
     <string name="settings_page_timeshift_description">Pause a TV ao vivo, escolha um formato de stream e gerencie a troca de canais.</string>
+    <string name="settings_page_clock">Relógio</string>
     <string name="settings_page_clock_description">Mostre um relógio enquanto assiste e escolha sua posição e estilo.</string>
     <string name="settings_page_multiview">Multivisualização</string>
     <string name="settings_page_multiview_description">Organização da tela e limites de conexão do provedor.</string>

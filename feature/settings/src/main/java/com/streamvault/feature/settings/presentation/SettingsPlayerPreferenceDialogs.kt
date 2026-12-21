@@ -7,6 +7,7 @@ import androidx.compose.ui.res.stringResource
 import com.streamvault.feature.settings.R
 import com.streamvault.domain.model.AppTimeFormat
 import com.streamvault.domain.model.AudioOutputPreference
+import com.streamvault.domain.model.CastAudioConversionPreference
 import com.streamvault.domain.model.DecoderMode
 import com.streamvault.domain.model.PlaybackBufferMode
 import com.streamvault.domain.model.PlayerSurfaceMode
@@ -32,6 +33,8 @@ public fun SettingsPlayerPreferenceDialogs(
     onShowPlaybackBufferModeDialogChange: (Boolean) -> Unit,
     showAudioOutputPreferenceDialog: Boolean,
     onShowAudioOutputPreferenceDialogChange: (Boolean) -> Unit,
+    showCastAudioConversionDialog: Boolean,
+    onShowCastAudioConversionDialogChange: (Boolean) -> Unit,
     showSurfaceModeDialog: Boolean,
     onShowSurfaceModeDialogChange: (Boolean) -> Unit,
     showVodHttpProtocolDialog: Boolean,
@@ -165,7 +168,6 @@ public fun SettingsPlayerPreferenceDialogs(
         val bufferOptions = remember(context) {
             listOf(
                 PlaybackBufferMode.AUTO to context.getString(R.string.settings_live_buffer_auto),
-                PlaybackBufferMode.SMALL to context.getString(R.string.settings_live_buffer_small),
                 PlaybackBufferMode.MEDIUM to context.getString(R.string.settings_live_buffer_medium),
                 PlaybackBufferMode.LARGE to context.getString(R.string.settings_live_buffer_large)
             )
@@ -208,6 +210,33 @@ public fun SettingsPlayerPreferenceDialogs(
                     onSelect = {
                         viewModel.setPlayerAudioOutputPreference(option.first)
                         onShowAudioOutputPreferenceDialogChange(false)
+                    }
+                )
+            }
+        }
+    }
+
+    if (showCastAudioConversionDialog) {
+        val castOptions = remember(context) {
+            listOf(
+                CastAudioConversionPreference.CONVERT_UNSUPPORTED to context.getString(R.string.settings_cast_audio_conversion_convert),
+                CastAudioConversionPreference.KEEP_DOLBY to context.getString(R.string.settings_cast_audio_conversion_keep_dolby),
+                CastAudioConversionPreference.OFF to context.getString(R.string.settings_cast_audio_conversion_off)
+            )
+        }
+        PremiumSelectionDialog(
+            title = stringResource(R.string.settings_cast_audio_conversion),
+            subtitle = stringResource(R.string.settings_cast_audio_conversion_description),
+            onDismiss = { onShowCastAudioConversionDialogChange(false) }
+        ) {
+            castOptions.forEachIndexed { index, option ->
+                LevelOption(
+                    level = index,
+                    text = option.second,
+                    currentLevel = if (uiState.castAudioConversionPreference == option.first) index else -1,
+                    onSelect = {
+                        viewModel.setCastAudioConversionPreference(option.first)
+                        onShowCastAudioConversionDialogChange(false)
                     }
                 )
             }

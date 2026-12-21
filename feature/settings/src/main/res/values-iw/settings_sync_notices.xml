@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="settings_sync_notice_m3u_insecure_streams">
+    <item quantity="one">כתובת זרם לא מאובטחת אחת בפלייליסט נדחתה (%1$d).</item>
+    <item quantity="two">%1$d כתובות זרם לא מאובטחות בפלייליסט נדחו.</item>
+    <item quantity="other">%1$d כתובות זרם לא מאובטחות בפלייליסט נדחו.</item>
+  </plurals>
+  <plurals name="settings_sync_notice_m3u_skipped_series_episodes">
+    <item quantity="one">פרקי סדרות שדולגו: %1$d. הוסיפו את החשבון הזה כ-Xtream Codes כדי לראות סדרות.</item>
+    <item quantity="two">פרקי סדרות שדולגו: %1$d. הוסיפו את החשבון הזה כ-Xtream Codes כדי לראות סדרות.</item>
+    <item quantity="other">פרקי סדרות שדולגו: %1$d. הוסיפו את החשבון הזה כ-Xtream Codes כדי לראות סדרות.</item>
+  </plurals>
+</resources>

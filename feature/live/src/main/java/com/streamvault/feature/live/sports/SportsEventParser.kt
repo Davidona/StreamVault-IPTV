@@ -6,8 +6,13 @@ import java.util.Locale
 /** Parses the event-shaped parts of an EPG programme without assuming team sports. */
 internal object SportsEventParser {
     private val matchupPattern = Regex(
-        """(?i)(.+?)\s+(?:vs\.?|versus|v\.?|@|at|x)\s+(.+)$""",
+        """(?i)(.+?)\s+(vs\.?|versus|v\.?|@|at|x)\s+(.+)$""",
     )
+    // "at" and "x" are also ordinary words ("Live at the Masters"), so without a sports signal
+    // they only separate competitors when both sides are teams the alias registry knows. With a
+    // sports signal (league, sports category or sports channel) they are the normal US/Brazilian
+    // fixture separators and the team list is only used to reject non-fixture titles.
+    private val weakSeparators = setOf("at", "x")
     private val hyphenMatchupPattern = Regex("\\s+[–—-]\\s+")
     private val compactHyphenMatchupPattern = Regex("(?<=\\S)-(?=\\S)")
     private val etapaSuffixPattern = Regex("\\s+etapa\\s*\\d+\\s*$", RegexOption.IGNORE_CASE)
@@ -90,17 +95,23 @@ internal object SportsEventParser {
     private val numberedDayPattern = Regex("\\bday\\s*(\\d+)\\b", RegexOption.IGNORE_CASE)
     private val etapaSessionPattern = Regex("\\betapa\\s*(\\d+)\\b", RegexOption.IGNORE_CASE)
 
-    fun extractMatchup(rawTitle: String): Pair<String, String>? {
+    fun extractMatchup(rawTitle: String, hasSportsSignal: Boolean = false): Pair<String, String>? {
         val title = stripAiringDecorations(rawTitle)
         val explicitMatch = matchupPattern.find(title)
         if (explicitMatch != null) {
             val first = cleanCompetitorName(explicitMatch.groupValues[1].substringAfterLast(':').trim())
-            val second = cleanCompetitorName(explicitMatch.groupValues[2])
-            if (broadcastTimePattern.containsMatchIn(first) || broadcastTimePattern.containsMatchIn(second)) {
-                return null
-            }
-            return first.takeIf(String::isNotBlank)?.let { cleanedFirst ->
-                second.takeIf(String::isNotBlank)?.let { cleanedSecond -> cleanedFirst to cleanedSecond }
+            val second = cleanCompetitorName(explicitMatch.groupValues[3])
+            val isWeakSeparator = explicitMatch.groupValues[2].lowercase(Locale.ROOT) in weakSeparators
+            val separatorAccepted = !isWeakSeparator ||
+                (SportsAliasRegistry.isKnownTeam(first) && SportsAliasRegistry.isKnownTeam(second)) ||
+                (hasSportsSignal && isPlausibleWeakFixture(first, second))
+            if (separatorAccepted) {
+                if (broadcastTimePattern.containsMatchIn(first) || broadcastTimePattern.containsMatchIn(second)) {
+                    return null
+                }
+                return first.takeIf(String::isNotBlank)?.let { cleanedFirst ->
+                    second.takeIf(String::isNotBlank)?.let { cleanedSecond -> cleanedFirst to cleanedSecond }
+                }
             }
         }
 
@@ -138,6 +149,15 @@ internal object SportsEventParser {
             }) return null
         if (normalizeTeamName(first) == normalizeTeamName(second)) return null
         return first to second
+    }
+
+    private fun isPlausibleWeakFixture(first: String, second: String): Boolean {
+        if (first.isBlank() || second.isBlank()) return false
+        return listOf(first, second).none { side ->
+            val normalized = normalizeText(side)
+            normalized.isBlank() || normalized in genericEventTitles || normalized in nonCompetitorSides ||
+                normalized.split(' ').size > 5
+        }
     }
 
     fun classifyEventType(program: Program, hasCompetitiveSignal: Boolean): SportsEventType {
@@ -385,6 +405,10 @@ internal object SportsEventParser {
     }
 
     private fun normalizeText(value: String): String = SportsTextNormalizer.normalize(value)
+
+    private val nonCompetitorSides = setOf(
+        "the", "home", "night", "work", "large", "once", "peace", "war", "play", "ease",
+    )
 
     private val genericEventTitles = setOf(
         "sports", "live sports", "sports live", "live", "match", "the match", "live match", "game", "the game", "the final", "live game",

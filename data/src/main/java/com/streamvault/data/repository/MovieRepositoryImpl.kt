@@ -12,6 +12,7 @@ import com.streamvault.data.local.dao.ProviderDao
 import com.streamvault.data.local.dao.XtreamContentIndexDao
 import com.streamvault.data.local.dao.XtreamIndexJobDao
 import com.streamvault.data.local.entity.CategoryEntity
+import com.streamvault.data.local.entity.catalogSortKey
 import com.streamvault.data.local.entity.MovieBrowseEntity
 import com.streamvault.data.local.entity.MovieCategoryHydrationEntity
 import com.streamvault.data.mapper.toEntity
@@ -30,6 +31,8 @@ import com.streamvault.data.security.CredentialDecryptionException
 import com.streamvault.data.sync.ContentCachePolicy
 import com.streamvault.data.sync.CatalogHydrationCommands
 import com.streamvault.data.util.VodPresentationSettings
+import com.streamvault.data.util.containsCjk
+import com.streamvault.data.util.requiresNormalizedSearch
 import com.streamvault.data.util.MAX_VOD_GROUP_MEMBERS
 import com.streamvault.data.util.findMovieGroups
 import com.streamvault.data.util.observeVodPresentationSettings
@@ -52,6 +55,7 @@ import com.streamvault.domain.model.PlaybackContentKind
 import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.model.contentPolicy
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.Result.Success
 import com.streamvault.domain.model.StreamInfo
@@ -76,6 +80,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flatMapLatest
@@ -114,6 +119,7 @@ class MovieRepositoryImpl @Inject constructor(
 ) : MovieRepository {
     private companion object {
         const val MAX_BACKGROUND_CATEGORY_REFRESHES = 256
+        const val MAX_SQL_HIDDEN_CATEGORY_IDS = 900
         const val TAG = "MovieRepository"
         const val SEARCH_RESULT_LIMIT = 200
         const val SEARCH_OVERSAMPLE_LIMIT = 500
@@ -266,7 +272,10 @@ class MovieRepositoryImpl @Inject constructor(
                 flowOf(emptyMap())
             } else channelFlow {
                 val provider = loadCompatibilityProvider(providerId)
-                val previewCategories = if (provider?.type == ProviderType.STALKER_PORTAL) {
+                // Movies switched off: show stored previews only. The wildcard check below can call
+                // the portal, so it is skipped too.
+                val hydrationAllowed = provider?.contentPolicy()?.moviesEnabled != false
+                val previewCategories = if (hydrationAllowed && provider?.type == ProviderType.STALKER_PORTAL) {
                     val stalkerProvider = createStalkerProvider(providerId)
                     val nonWildcard = filteredCategories.filterNot { category ->
                         stalkerProvider.isWildcardCategory(ContentType.MOVIE, category.categoryId)
@@ -280,7 +289,7 @@ class MovieRepositoryImpl @Inject constructor(
                     send(emptyMap())
                     return@channelFlow
                 }
-                previewCategories.forEach { category ->
+                if (hydrationAllowed) previewCategories.forEach { category ->
                     triggerXtreamCategoryHydration(
                         providerId = providerId,
                         categoryId = category.categoryId,
@@ -326,6 +335,41 @@ class MovieRepositoryImpl @Inject constructor(
                 buildPresentedMovies(movies, settings).take(limit)
             }.flowOn(Dispatchers.Default)
 
+    override fun getTopRatedPreviewExcludingHiddenCategories(
+        providerId: Long,
+        hiddenCategoryIds: Set<Long>,
+        limit: Int
+    ): Flow<List<Movie>> {
+        if (hiddenCategoryIds.isEmpty()) return getTopRatedPreview(providerId, limit)
+        // SQLite caps bound variables (999 on older devices); beyond that, over-fetch and filter in memory.
+        if (hiddenCategoryIds.size > MAX_SQL_HIDDEN_CATEGORY_IDS) {
+            return getTopRatedPreview(providerId, limit * 8).map { movies ->
+                movies.filterNot { movie -> movie.categoryId?.let(hiddenCategoryIds::contains) == true }
+                    .take(limit)
+            }
+        }
+        return combine(
+            movieDao.getTopRatedPreviewExcludingHiddenCategories(
+                providerId = providerId,
+                hiddenCategoryIds = hiddenCategoryIds.toList(),
+                limit = limit
+            ),
+            preferencesRepository.parentalControlLevel
+        ) { entities, level: Int ->
+            if (level >= 3) {
+                entities.filter { !it.isUserProtected }
+            } else {
+                entities
+            }
+        }.map { list -> list.map { it.toDomain() } }
+            .combine(moviePresentationSettingsFlow) { movies, settings ->
+                buildPresentedMovies(movies, settings).take(limit)
+            }.flowOn(Dispatchers.Default)
+    }
+
+    private fun hiddenMovieCategoryIds(providerId: Long): Flow<Set<Long>> =
+        preferencesRepository.getHiddenCategoryIds(providerId, ContentType.MOVIE)
+
     override fun getFreshPreview(providerId: Long, limit: Int): Flow<List<Movie>> =
         combine(
             movieDao.getFreshPreview(providerId, limit),
@@ -367,22 +411,24 @@ class MovieRepositoryImpl @Inject constructor(
     }
 
     override fun getRecommendations(providerId: Long, limit: Int): Flow<List<Movie>> =
-        combine(
-            getTopRatedPreview(providerId, limit = maxOf(limit * 6, 48)),
-            getFreshPreview(providerId, limit = maxOf(limit * 6, 48)),
-            favoriteDao.getAllByType(providerId, ContentType.MOVIE.name),
-            playbackHistoryDao.getRecentlyWatchedByProvider(providerId, limit = maxOf(limit * 4, 24))
-        ) { topRated, fresh, favorites, history ->
-            buildRecommendations(
-                movies = (topRated + fresh).distinctBy { it.id },
-                favoriteIds = favorites.map { it.contentId }.toSet(),
-                recentlyWatchedIds = history
-                    .asSequence()
-                    .filter { it.contentType == ContentType.MOVIE }
-                    .map { it.contentId }
-                    .toSet(),
-                limit = limit
-            )
+        hiddenMovieCategoryIds(providerId).distinctUntilChanged().flatMapLatest { hidden ->
+            combine(
+                getTopRatedPreviewExcludingHiddenCategories(providerId, hidden, limit = maxOf(limit * 6, 48)),
+                getFreshPreviewExcludingHiddenCategories(providerId, hidden, limit = maxOf(limit * 6, 48)),
+                favoriteDao.getAllByType(providerId, ContentType.MOVIE.name),
+                playbackHistoryDao.getRecentlyWatchedByProvider(providerId, limit = maxOf(limit * 4, 24))
+            ) { topRated, fresh, favorites, history ->
+                buildRecommendations(
+                    movies = (topRated + fresh).distinctBy { it.id },
+                    favoriteIds = favorites.map { it.contentId }.toSet(),
+                    recentlyWatchedIds = history
+                        .asSequence()
+                        .filter { it.contentType == ContentType.MOVIE }
+                        .map { it.contentId }
+                        .toSet(),
+                    limit = limit
+                )
+            }
         }
 
     override fun getRelatedContent(providerId: Long, movieId: Long, limit: Int): Flow<List<Movie>> =
@@ -395,15 +441,20 @@ class MovieRepositoryImpl @Inject constructor(
                 getMoviesByCategoryPreview(providerId, categoryId, limit = maxOf(limit * 6, 48))
             } ?: flowOf(emptyList())
             emitAll(
-                combine(
-                    categoryFlow,
-                    getTopRatedPreview(providerId, limit = maxOf(limit * 4, 32))
-                ) { categoryItems, topRated ->
-                    buildRelatedContent(
-                        target = targetMovie,
-                        candidates = (categoryItems + topRated).distinctBy { it.id }.filterNot { it.id == movieId },
-                        limit = limit
-                    )
+                hiddenMovieCategoryIds(providerId).distinctUntilChanged().flatMapLatest { hidden ->
+                    combine(
+                        categoryFlow,
+                        getTopRatedPreviewExcludingHiddenCategories(providerId, hidden, limit = maxOf(limit * 4, 32))
+                    ) { categoryItems, topRated ->
+                        buildRelatedContent(
+                            target = targetMovie,
+                            candidates = (categoryItems + topRated)
+                                .distinctBy { it.id }
+                                .filterNot { it.id == movieId }
+                                .filterNot { movie -> movie.categoryId?.let(hidden::contains) == true },
+                            limit = limit
+                        )
+                    }
                 }
             )
         }
@@ -436,19 +487,23 @@ class MovieRepositoryImpl @Inject constructor(
     override fun browseMovies(query: LibraryBrowseQuery): Flow<PagedResult<Movie>> {
         return flow {
             val normalizedSearch = query.searchQuery.trim()
-            val requiresCompleteCategory = normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH ||
+            val requiresCompleteCategory = (normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH || normalizedSearch.containsCjk()) ||
                 query.filterBy.type != LibraryFilterType.ALL ||
                 query.sortBy != LibrarySortBy.LIBRARY ||
                 preferencesRepository.vodDuplicateHandlingMode.first() != VodDuplicateHandlingMode.SHOW_ALL
             val browsingProvider = loadCompatibilityProvider(query.providerId)
-            if (browsingProvider?.type == ProviderType.STALKER_PORTAL) {
+            // Movies switched off: browse only what is stored, without any hydration request.
+            val moviesOn = browsingProvider?.contentPolicy()?.moviesEnabled != false
+            if (!moviesOn) {
+                // stored rows only
+            } else if (browsingProvider?.type == ProviderType.STALKER_PORTAL) {
                 query.categoryId?.let { syncManager.prioritizeStalkerIndexCategory(query.providerId, ContentType.MOVIE, it) }
             } else if (requiresCompleteCategory) {
                 query.categoryId?.let { requestCategoryHydration(query.providerId, it, VodCategoryHydrationRequest.COMPLETE) }
             }
-            query.categoryId?.takeIf { normalizedSearch.length < MIN_SEARCH_QUERY_LENGTH }?.let {
+            query.categoryId?.takeIf { (normalizedSearch.length < MIN_SEARCH_QUERY_LENGTH && !normalizedSearch.containsCjk()) }?.let {
                 val provider = loadCompatibilityProvider(query.providerId)
-                if (provider?.type == ProviderType.XTREAM_CODES) {
+                if (moviesOn && provider?.type == ProviderType.XTREAM_CODES) {
                     ensureXtreamCategoryLoaded(
                         query.providerId,
                         it,
@@ -458,7 +513,7 @@ class MovieRepositoryImpl @Inject constructor(
                     )
                 }
             }
-            val browseQuery = if (browsingProvider?.type == ProviderType.STALKER_PORTAL &&
+            val browseQuery = if (moviesOn && browsingProvider?.type == ProviderType.STALKER_PORTAL &&
                 query.categoryId?.let { createStalkerProvider(query.providerId).isWildcardCategory(ContentType.MOVIE, it) } == true
             ) query.copy(categoryId = null) else query
             emit(fetchMovieBrowseResult(browseQuery))
@@ -492,6 +547,8 @@ class MovieRepositoryImpl @Inject constructor(
     ): Result<Unit> {
         val provider = loadCompatibilityProvider(providerId) ?: return Result.error("Provider not found")
         if (provider.type != ProviderType.STALKER_PORTAL) return Result.success(Unit)
+        // Movies switched off: nothing to hydrate, and that is not an error.
+        if (!provider.contentPolicy().moviesEnabled) return Result.success(Unit)
         syncManager.prioritizeStalkerIndexCategory(providerId, ContentType.MOVIE, categoryId)
         val effectiveRequest = if (request == VodCategoryHydrationRequest.COMPLETE) {
             VodCategoryHydrationRequest.OPEN
@@ -523,7 +580,7 @@ class MovieRepositoryImpl @Inject constructor(
     }
 
     override fun searchMovies(providerId: Long, query: String): Flow<List<Movie>> =
-        query.trim().takeIf { it.length >= MIN_SEARCH_QUERY_LENGTH }?.toFtsPrefixQuery().let { ftsQuery ->
+        query.trim().takeIf { it.length >= MIN_SEARCH_QUERY_LENGTH || it.containsCjk() }?.toFtsPrefixQuery().let { ftsQuery ->
             if (ftsQuery.isNullOrBlank()) {
             flowOf(emptyList())
             } else combine(
@@ -542,7 +599,7 @@ class MovieRepositoryImpl @Inject constructor(
             }.map { list ->
                 list.map { it.toDomain() }
                     .rankSearchResults(query) { it.name }
-            }.combine(favoriteDao.getAllByType(providerId, ContentType.MOVIE.name)) { movies, favorites ->
+            }.combine(favoriteDao.getGlobalByType(providerId, ContentType.MOVIE.name)) { movies, favorites ->
                 val favoriteIds = favorites.map { it.contentId }.toSet()
                 movies.map { if (it.id in favoriteIds) it.copy(isFavorite = true) else it }
             }.combine(moviePresentationSettingsFlow) { movies, settings ->
@@ -592,6 +649,11 @@ class MovieRepositoryImpl @Inject constructor(
         val provider = loadCompatibilityProvider(providerId)
             ?: return Result.error("Provider not found")
 
+        // Movies switched off: return the stored movie without a detail fetch.
+        if (!provider.contentPolicy().moviesEnabled) {
+            return Result.success(attachMoviePresentation(movieEntity.toDomain(), knownPresentation))
+        }
+
         if (provider.type == ProviderType.XTREAM_CODES && movieEntity.hasFreshXtreamDetails()) {
             return Result.success(attachMoviePresentation(movieEntity.toDomain(), knownPresentation))
         }
@@ -625,6 +687,8 @@ class MovieRepositoryImpl @Inject constructor(
                 ),
                 current = movieEntity.toDomain()
             )
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
         } catch (e: Exception) {
             if (provider.type == ProviderType.XTREAM_CODES) {
                 xtreamContentIndexDao.markDetailHydrationError(
@@ -642,6 +706,7 @@ class MovieRepositoryImpl @Inject constructor(
                 val remoteMovie = remoteResult.data
                 val updatedMovie = movieEntity.copy(
                     name = remoteMovie.name.ifBlank { movieEntity.name },
+                    sortName = catalogSortKey(remoteMovie.name.ifBlank { movieEntity.name }),
                     posterUrl = remoteMovie.posterUrl ?: movieEntity.posterUrl,
                     backdropUrl = remoteMovie.backdropUrl ?: movieEntity.backdropUrl,
                     categoryId = remoteMovie.categoryId ?: movieEntity.categoryId,
@@ -710,10 +775,13 @@ class MovieRepositoryImpl @Inject constructor(
                     streamType = StreamType.fromContainerExtension(ext),
                     containerExtension = ext,
                     expirationTime = resolvedStream.expirationTime,
-                    playbackContentKind = PlaybackContentKind.ON_DEMAND
+                    playbackContentKind = PlaybackContentKind.ON_DEMAND,
+                    sidecarSubtitles = resolvedStream.sidecarSubtitles
                 ).withM3uPlaybackMetadata(persistedMovie?.playbackMetadataJson)
             )
         } ?: Result.error("No stream URL available for movie: ${movie.name}")
+    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+        throw cancelled
     } catch (e: Exception) {
         Result.error(e.message ?: "Failed to resolve stream URL for movie: ${movie.name}", e)
     }
@@ -906,7 +974,7 @@ class MovieRepositoryImpl @Inject constructor(
         val normalizedSearch = query.searchQuery.trim()
         val fetchLimit = browseFetchLimit(query)
         val fastFlow: Flow<List<Movie>>? = when {
-            normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH -> {
+            (normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH || normalizedSearch.containsCjk()) -> {
                 val ftsQuery = normalizedSearch.toFtsPrefixQuery() ?: return flowOf(emptyList())
                 query.categoryId?.let { categoryId ->
                     combine(
@@ -1151,7 +1219,7 @@ class MovieRepositoryImpl @Inject constructor(
     private fun movieBrowseTotalCount(query: LibraryBrowseQuery): Flow<Int> {
         val normalizedSearch = query.searchQuery.trim()
         return when {
-            normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH -> movieBrowseSource(query).map { it.size }
+            (normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH || normalizedSearch.containsCjk()) -> movieBrowseSource(query).map { it.size }
             normalizedSearch.isBlank() &&
                 query.filterBy.type == LibraryFilterType.FAVORITES &&
                 query.sortBy in setOf(LibrarySortBy.LIBRARY, LibrarySortBy.TITLE) -> {
@@ -1206,11 +1274,11 @@ class MovieRepositoryImpl @Inject constructor(
     private suspend fun fetchMovieBrowseResult(query: LibraryBrowseQuery): PagedResult<Movie> {
         val normalizedSearch = query.searchQuery.trim()
         val presentationSettings = moviePresentationSettingsFlow.first()
-        if (normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH && supportsFastMovieSearchBrowse(query)) {
+        if ((normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH || normalizedSearch.containsCjk()) && supportsFastMovieSearchBrowse(query)) {
             return fetchFastMovieSearchBrowseResult(query, normalizedSearch, presentationSettings)
         }
 
-        if (normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH) {
+        if ((normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH || normalizedSearch.containsCjk())) {
             val searchResults = movieBrowseSource(query).first()
             val favoriteIds = favoriteDao.getAllByType(query.providerId, ContentType.MOVIE.name)
                 .first()
@@ -1574,10 +1642,10 @@ class MovieRepositoryImpl @Inject constructor(
         val categoryId = query.categoryId
         return if (categoryId == null) {
             if (cursor == null) movieDao.getByProviderCursorPage(query.providerId, limit)
-            else movieDao.getByProviderCursorPageAfter(query.providerId, cursor.name, cursor.id, limit)
+            else movieDao.getByProviderCursorPageAfter(query.providerId, catalogSortKey(cursor.name), cursor.id, limit)
         } else {
             if (cursor == null) movieDao.getByCategoryCursorPage(query.providerId, categoryId, limit)
-            else movieDao.getByCategoryCursorPageAfter(query.providerId, categoryId, cursor.name, cursor.id, limit)
+            else movieDao.getByCategoryCursorPageAfter(query.providerId, categoryId, catalogSortKey(cursor.name), cursor.id, limit)
         }
     }
 
@@ -1684,9 +1752,27 @@ class MovieRepositoryImpl @Inject constructor(
         fallback: () -> Flow<List<MovieBrowseEntity>>,
         rawQuery: String
     ): Flow<List<MovieBrowseEntity>> = flow {
+        if (rawQuery.requiresNormalizedSearch()) {
+            // FTS cannot unify Arabic/Greek/Cyrillic spelling variants: FTS is the first pass and the
+            // normalized scan is bounded (see SCRIPT_FALLBACK_MAX_SCAN_ROWS) instead of walking the catalog.
+            emitAll(
+                ftsThenBoundedNormalizedSearch(
+                    source = source,
+                    fallback = fallback,
+                    rowId = { it.id },
+                    onFtsError = { error ->
+                        Log.w(TAG, "FTS movie search failed for queryLength=${rawQuery.length}; using normalized search only", error)
+                    }
+                )
+            )
+            return@flow
+        }
         try {
             source.collect { ftsRows ->
-                if (ftsRows.isEmpty()) {
+                if (ftsRows.isEmpty() && rawQuery.containsCjk()) {
+                    // A CJK word inside an unspaced title is not an FTS token prefix; scan in pages instead.
+                    emitAll(fallback())
+                } else if (ftsRows.isEmpty()) {
                     emit(emptyList())
                 } else {
                     emit(ftsRows)
@@ -1704,33 +1790,28 @@ class MovieRepositoryImpl @Inject constructor(
         limit: Int,
         categoryId: Long? = null
     ): Flow<List<MovieBrowseEntity>> {
-        val foldedQuery = SearchTextNormalizer.normalize(query)
-        if (foldedQuery.isBlank() || limit <= 0) return flowOf(emptyList())
+        if (SearchTextNormalizer.normalize(query).isBlank() || limit <= 0) return flowOf(emptyList())
 
         return flow {
-            val matches = sortedSetOf(compareBy<MovieBrowseEntity> { it.name }.thenBy { it.id })
-            var offset = 0
-            while (true) {
-                val page = categoryId?.let {
-                    movieDao.getByCategoryPage(providerId, it, SEARCH_FALLBACK_PAGE_SIZE, offset)
-                }?.first() ?: movieDao.getByProviderPage(providerId, SEARCH_FALLBACK_PAGE_SIZE, offset).first()
-                if (page.isEmpty()) break
-
-                page.forEach { movie ->
-                    val matchesQuery = sequenceOf(movie.name, movie.genre, movie.categoryName, movie.year)
-                        .filterNotNull()
-                        .any { SearchTextNormalizer.normalize(it).contains(foldedQuery) }
-                    if (matchesQuery) {
-                        matches += movie
-                        if (matches.size > limit) matches.remove(matches.last())
-                    }
-                }
-
-                offset += page.size
-                if (page.size < SEARCH_FALLBACK_PAGE_SIZE) break
-            }
-
-            emit(matches.toList())
+            emit(
+                keysetSearchFallback(
+                    query = query,
+                    limit = limit,
+                    pageSize = SEARCH_FALLBACK_PAGE_SIZE,
+                    candidateId = { it.id },
+                    candidateName = { it.name },
+                    candidateTexts = { listOf(it.name, it.genre, it.categoryName, it.year) },
+                    fetchCandidates = { lastId, pageSize ->
+                        if (categoryId != null) {
+                            movieDao.getSearchCandidatesByCategoryAfter(providerId, categoryId, lastId, pageSize)
+                        } else {
+                            movieDao.getSearchCandidatesByProviderAfter(providerId, lastId, pageSize)
+                        }
+                    },
+                    fetchRows = { ids -> movieDao.getBrowseByIds(providerId, ids) },
+                    rowId = { it.id }
+                )
+            )
         }
     }
 
@@ -1759,6 +1840,8 @@ class MovieRepositoryImpl @Inject constructor(
         val key = "$providerId:$categoryId"
         val provider = loadCompatibilityProvider(providerId) ?: return
         if (provider.type != ProviderType.XTREAM_CODES && provider.type != ProviderType.STALKER_PORTAL) return
+        // Movies switched off for this provider: no hydration, the stored rows are all there is.
+        if (!provider.contentPolicy().moviesEnabled) return
 
         val localCount = movieDao.getCountByCategory(providerId, categoryId).first()
         val hydration = movieCategoryHydrationDao.get(providerId, categoryId)
@@ -1824,6 +1907,7 @@ class MovieRepositoryImpl @Inject constructor(
                 if (provider.type == ProviderType.XTREAM_CODES) {
                     return@launch
                 }
+                if (!provider.contentPolicy().moviesEnabled) return@launch
                 val localCount = movieDao.getCountByCategory(providerId, categoryId).first()
                 val hydration = movieCategoryHydrationDao.get(providerId, categoryId)
                 if (provider.type == ProviderType.STALKER_PORTAL) {
@@ -1893,6 +1977,7 @@ class MovieRepositoryImpl @Inject constructor(
         loadCompletely: Boolean = false,
         requestedPage: Int? = null
     ) {
+        if (!provider.contentPolicy().moviesEnabled) return
         val key = "$providerId:$categoryId"
         xtreamCategoryLoadLocks.withLock(key) {
             val persistedHydration = movieCategoryHydrationDao.get(providerId, categoryId)

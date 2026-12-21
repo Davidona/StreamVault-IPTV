@@ -26,6 +26,20 @@ interface EpgRepository {
         endTime: Long
     ): Map<String, List<Program>>
 
+    /**
+     * Programmes from external XMLTV guides (including a playlist's own guide URL) in the window whose title
+     * or description contains [query], keyed by the internal channel id each is mapped to. [searchPrograms]
+     * only covers the provider's own guide. [channelIds] limits the search; null searches every channel.
+     */
+    suspend fun searchResolvedPrograms(
+        providerId: Long,
+        query: String,
+        startTime: Long,
+        endTime: Long,
+        channelIds: List<Long>? = null,
+        limit: Int = 250
+    ): Map<Long, List<Program>> = emptyMap()
+
     suspend fun getResolvedProgramsForPlaybackChannel(
         providerId: Long,
         internalChannelId: Long,

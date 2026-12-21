@@ -107,10 +107,13 @@ internal object SportsProgrammeClassifier {
             ?: if (tennisTourIdPattern.containsMatchIn(programText)) SportType.TENNIS else null
             ?: league?.sport
             ?: channelContext.detectedSport
-        val matchup = SportsEventParser.extractMatchup(title)
         val hasSportsCategory = listOfNotNull(program.genre, program.category)
             .any { isSportsCategory(it) || detectSport(it) != SportType.UNKNOWN }
         val hasSportsChannel = channelContext.isSportsChannel
+        val matchup = SportsEventParser.extractMatchup(
+            title,
+            hasSportsSignal = league != null || hasSportsCategory || hasSportsChannel,
+        )
         val hasSportTerm = sport != SportType.UNKNOWN || containsNormalizedGenericSportsTerm(programText)
         val isSports = hasSportsCategory || hasSportsChannel || hasSportTerm
         val isGenericTitle = SportsEventParser.isGenericEventTitle(titleText)

@@ -20,6 +20,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.heightIn
+import com.streamvault.core.ui.layout.currentAppLayout
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.design.AppColors
@@ -35,6 +37,7 @@ internal fun AppTextSizeSetting(viewModel: SettingsViewModel, modifier: Modifier
     val title = stringResource(R.string.settings_text_size)
     val locale = LocalConfiguration.current.locales[0]
     val percent = remember(locale) { NumberFormat.getPercentInstance(locale) }
+    val isPhone = currentAppLayout().isPhone
     val sliderFocusRequester = remember { FocusRequester() }
     var sliderFocused by remember { mutableStateOf(false) }
     val labels = mapOf(
@@ -79,9 +82,15 @@ internal fun AppTextSizeSetting(viewModel: SettingsViewModel, modifier: Modifier
                     modifier = Modifier
                         .border(
                             width = if (sliderFocused) 2.dp else 0.dp,
-                            color = if (sliderFocused) Color.White else Color.Transparent,
+                            // Phones keep the theme's focus colour (a white ring breaks the light theme); the
+                            // television keeps the ring it always had.
+                            color = if (sliderFocused) {
+                                if (isPhone) AppColors.Focus else Color.White
+                            } else Color.Transparent,
                             shape = RoundedCornerShape(8.dp),
                         )
+                        // A finger needs 48dp of height to grab the thumb and drag.
+                        .then(if (isPhone) Modifier.heightIn(min = 48.dp) else Modifier)
                         .focusRequester(sliderFocusRequester)
                         .focusProperties { canFocus = true }
                         .onFocusChanged { sliderFocused = it.isFocused || it.hasFocus }

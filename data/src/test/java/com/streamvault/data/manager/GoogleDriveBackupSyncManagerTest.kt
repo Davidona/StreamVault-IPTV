@@ -39,7 +39,13 @@ import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
+import android.accounts.Account
+import android.content.Intent
 import android.os.Build
+import com.google.android.gms.auth.GoogleAuthException
+import com.google.android.gms.auth.UserRecoverableAuthException
+import com.google.android.gms.common.api.Scope
+import kotlinx.coroutines.CancellationException
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -314,6 +320,28 @@ class GoogleDriveBackupSyncManagerTest {
         verify(client).revokeAccess()
         verify(client).signOut()
         assertThat(driveManager.authState.value).isEqualTo(DriveAuthState.SignedOut)
+    }
+
+    @Test
+    fun signOut_cancellationPropagatesAndDoesNotMarkSignedOut() = runTest {
+        val account = mock<GoogleSignInAccount>()
+        val driveManager = GoogleDriveBackupSyncManager(
+            context = context,
+            backupManager = backupManager,
+            httpClient = okhttp3.OkHttpClient(),
+            driveApiBaseUrl = server.url("/").toString(),
+            fixedAccessToken = "test-token",
+            authClientFactory = { throw CancellationException("cancelled") },
+            cachedAccountProvider = { account },
+        )
+        var thrown: Throwable? = null
+        try {
+            driveManager.signOut()
+        } catch (cancelled: CancellationException) {
+            thrown = cancelled
+        }
+
+        assertThat(thrown).isInstanceOf(CancellationException::class.java)
     }
 
     @Test
@@ -594,7 +622,15 @@ class GoogleDriveBackupSyncManagerTest {
         server.enqueue(MockResponse().setBody("{}"))
         enqueueFileList(emptyList()) // Retention pass.
         val driveManager = manager()
-        val credentials = listOf(ProviderCredentials("https://example.com", "user", "secret"))
+        val credentials = listOf(
+            ProviderCredentials("https://example.com", "user", "secret"),
+            // Type and MAC survive the Drive round trip so the restore can tell portal accounts apart.
+            ProviderCredentials(
+                "https://portal.example.com", "user", "secret2",
+                providerType = com.streamvault.domain.model.ProviderType.STALKER_PORTAL,
+                stalkerMacAddress = "00:1A:79:00:00:01"
+            )
+        )
         assertThat(driveManager.pushBackup(credentials)).isInstanceOf(Result.Success::class.java)
         val upload = server.takeRequest()
         assertThat(upload.getHeader("Authorization")).isEqualTo("Bearer test-token")
@@ -641,6 +677,182 @@ class GoogleDriveBackupSyncManagerTest {
         assertThat(upload).doesNotContain("excluded-secret")
         assertThat(upload).contains("\"credentials\":[]")
         verify(backupManager).exportConfig(any(), org.mockito.kotlin.eq(plan))
+    }
+
+    @Test
+    fun revokedToken_clearsCachedTokenRetriesOnceAndMovesToNeedsConsent() = runTest {
+        server.enqueue(MockResponse().setResponseCode(401))
+        server.enqueue(MockResponse().setResponseCode(401))
+        val tokens = FakeTokenClient(listOf("token-1", "token-2"))
+        val driveManager = authManager(tokens)
+        assertThat(driveManager.authState.value).isInstanceOf(DriveAuthState.SignedIn::class.java)
+
+        val result = driveManager.listBackups()
+
+        assertThat(result).isInstanceOf(Result.Error::class.java)
+        assertThat((result as Result.Error).message).isEqualTo(DriveSyncError.AUTH_FAILED)
+        assertThat(server.requestCount).isEqualTo(2)
+        assertThat(tokens.getCount).isEqualTo(2)
+        assertThat(tokens.cleared).contains("token-1")
+        assertThat(driveManager.authState.value).isInstanceOf(DriveAuthState.NeedsConsent::class.java)
+    }
+
+    @Test
+    fun rateLimited403_isNotTreatedAsRevokedAccess() = runTest {
+        server.enqueue(
+            MockResponse().setResponseCode(403)
+                .setBody("""{"error":{"errors":[{"reason":"userRateLimitExceeded"}],"code":403}}""")
+        )
+        val tokens = FakeTokenClient(listOf("token-1"))
+        val driveManager = authManager(tokens)
+
+        val result = driveManager.listBackups()
+
+        assertThat(result).isInstanceOf(Result.Error::class.java)
+        assertThat((result as Result.Error).message).isEqualTo(DriveSyncError.NETWORK)
+        assertThat(tokens.cleared).isEmpty()
+        assertThat(driveManager.authState.value).isInstanceOf(DriveAuthState.SignedIn::class.java)
+    }
+
+    @Test
+    fun forbidden403WithoutLimitReason_movesToNeedsConsent() = runTest {
+        server.enqueue(
+            MockResponse().setResponseCode(403)
+                .setBody("""{"error":{"errors":[{"reason":"insufficientPermissions"}],"code":403}}""")
+        )
+        val driveManager = authManager(FakeTokenClient(listOf("token-1")))
+
+        val result = driveManager.listBackups()
+
+        assertThat((result as Result.Error).message).isEqualTo(DriveSyncError.AUTH_FAILED)
+        assertThat(driveManager.authState.value).isEqualTo(DriveAuthState.NeedsConsent(null))
+    }
+
+    @Test
+    fun driveErrorReason_isReadFromErrorsOrDetails() {
+        assertThat(parseDriveErrorReason("""{"error":{"errors":[{"reason":"rateLimitExceeded"}]}}"""))
+            .isEqualTo("rateLimitExceeded")
+        assertThat(parseDriveErrorReason("""{"error":{"details":[{"reason":"storageQuotaExceeded"}]}}"""))
+            .isEqualTo("storageQuotaExceeded")
+        assertThat(parseDriveErrorReason("not json")).isNull()
+        assertThat(parseDriveErrorReason("{}")).isNull()
+    }
+
+    @Test
+    fun unauthorizedThenFreshToken_succeedsAndStaysSignedIn() = runTest {
+        server.enqueue(MockResponse().setResponseCode(401))
+        enqueueFileList(listOf("id-1"))
+        val tokens = FakeTokenClient(listOf("stale", "fresh"))
+        val driveManager = authManager(tokens)
+
+        val result = driveManager.listBackups()
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat(tokens.cleared).containsExactly("stale")
+        assertThat(server.takeRequest().getHeader("Authorization")).isEqualTo("Bearer stale")
+        assertThat(server.takeRequest().getHeader("Authorization")).isEqualTo("Bearer fresh")
+        assertThat(driveManager.authState.value).isInstanceOf(DriveAuthState.SignedIn::class.java)
+    }
+
+    @Test
+    fun recoverableAuthException_exposesConsentStateWithRecoveryIntent() = runTest {
+        val recovery = Intent("consent")
+        val tokens = FakeTokenClient(emptyList()) { throw UserRecoverableAuthException("consent", recovery) }
+        val driveManager = authManager(tokens)
+
+        val result = driveManager.listBackups()
+
+        assertThat(result).isInstanceOf(Result.Error::class.java)
+        val state = driveManager.authState.value
+        assertThat(state).isInstanceOf(DriveAuthState.NeedsConsent::class.java)
+        assertThat(((state as DriveAuthState.NeedsConsent).recoveryIntent as Intent).action).isEqualTo("consent")
+        assertThat(server.requestCount).isEqualTo(0)
+    }
+
+    @Test
+    fun permanentAuthException_movesToNeedsConsentWithoutIntent() = runTest {
+        val tokens = FakeTokenClient(emptyList()) { throw GoogleAuthException("revoked") }
+        val driveManager = authManager(tokens)
+
+        val result = driveManager.listBackups()
+
+        assertThat(result).isInstanceOf(Result.Error::class.java)
+        assertThat(driveManager.authState.value).isEqualTo(DriveAuthState.NeedsConsent(null))
+    }
+
+    @Test
+    fun cancellationFromTokenFetch_propagatesInsteadOfBecomingAuthFailure() = runTest {
+        val tokens = FakeTokenClient(emptyList()) { throw CancellationException("cancelled") }
+        val driveManager = authManager(tokens)
+
+        var thrown: Throwable? = null
+        try {
+            driveManager.listBackups()
+        } catch (e: CancellationException) {
+            thrown = e
+        }
+
+        assertThat(thrown).isNotNull()
+        assertThat(driveManager.authState.value).isInstanceOf(DriveAuthState.SignedIn::class.java)
+    }
+
+    @Test
+    fun pullBackup_legacyV1BundleEmbedsBackupObject() = runTest {
+        enqueueFileList(listOf("bundle-id"))
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """{"credentials":[{"serverUrl":"https://a","username":"u","password":"p"}],"format":"streamvault-drive-bundle-v1","backup":{"version":11,"providers":[]}}"""
+            )
+        )
+
+        val result = manager().pullBackup()
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        val artifact = (result as Result.Success).data
+        assertThat(File(URI(artifact.localUriString)).readText()).isEqualTo("""{"version":11,"providers":[]}""")
+        assertThat(artifact.credentials).containsExactly(ProviderCredentials("https://a", "u", "p"))
+        File(URI(artifact.localUriString)).delete()
+    }
+
+    @Test
+    fun pullBackup_malformedBundleReturnsImportFailed() = runTest {
+        enqueueFileList(listOf("bundle-id"))
+        server.enqueue(MockResponse().setResponseCode(200).setBody("""{"format":"streamvault-drive-bundle-v2","backupJson":"[1]","credentials":[]}"""))
+
+        val result = manager().pullBackup()
+
+        assertThat(result).isInstanceOf(Result.Error::class.java)
+        assertThat((result as Result.Error).message).isEqualTo(DriveSyncError.IMPORT_FAILED)
+    }
+
+    private class FakeTokenClient(
+        private val tokens: List<String>,
+        private val onGet: (() -> Unit)? = null,
+    ) : DriveTokenClient {
+        var getCount = 0
+        val cleared = CopyOnWriteArrayList<String>()
+        override fun getToken(account: Account, scope: String): String {
+            onGet?.invoke()
+            return tokens[minOf(getCount++, tokens.size - 1)]
+        }
+        override fun clearToken(token: String) {
+            cleared += token
+        }
+    }
+
+    private fun authManager(tokens: DriveTokenClient): GoogleDriveBackupSyncManager {
+        val account = mock<GoogleSignInAccount>()
+        whenever(account.account).thenReturn(Account("user@example.com", "com.google"))
+        whenever(account.grantedScopes).thenReturn(setOf(Scope("https://www.googleapis.com/auth/drive.appdata")))
+        return GoogleDriveBackupSyncManager(
+            context = context,
+            backupManager = backupManager,
+            httpClient = okhttp3.OkHttpClient(),
+            driveApiBaseUrl = server.url("/").toString(),
+            fixedAccessToken = null,
+            cachedAccountProvider = { account },
+            tokenClient = tokens,
+        )
     }
 
     private fun manager(): GoogleDriveBackupSyncManager = GoogleDriveBackupSyncManager(

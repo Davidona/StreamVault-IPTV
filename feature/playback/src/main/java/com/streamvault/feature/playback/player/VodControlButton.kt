@@ -9,6 +9,7 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.IconButtonDefaults
 import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.interaction.TvIconButton
+import com.streamvault.core.ui.layout.currentAppLayout
 
 /** Round stepper button for the panel lists: tonal at rest, filled with the focus color when focused. */
 @Composable
@@ -21,7 +22,7 @@ internal fun VodControlButton(
     TvIconButton(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.size(44.dp),
+        modifier = modifier.size(if (currentAppLayout().isPhone) 48.dp else 44.dp),
         colors = IconButtonDefaults.colors(
             containerColor = AppColors.current.controlContainer,
             contentColor = AppColors.TextPrimary,

@@ -24,4 +24,19 @@
     <string name="player_conn_sched_keep">Fortsett å se %1$s</string>
     <string name="player_conn_sched_countdown">Bytter om %1$d s</string>
     <string name="player_conn_other_channel">en annen kanal</string>
+    <string name="player_auto_revert_blocked_recording">Kunne ikke gå tilbake til forrige kanal fordi et opptak bruker tilkoblingen din.</string>
+    <string name="player_stream_resolution_failed">Kunne ikke hente en avspillbar strøm for dette elementet. Prøv igjen.</string>
+    <string name="player_portal_playback_path_unsupported">Denne portalen krever en annen avspillingsbane enn standardkommandoen.</string>
+    <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
+    <string name="player_episode_code_format">S%1$dE%2$d</string>
+    <string name="player_phone_brightness_percent">Lysstyrke %1$d %%</string>
+    <string name="player_phone_volume_percent">Volum %1$d %%</string>
+    <string name="player_phone_unlock">Lås opp kontrollene</string>
+    <string name="player_phone_next_channel">Neste kanal</string>
+    <string name="player_phone_previous_channel">Forrige kanal</string>
+    <string name="player_phone_back">Tilbake</string>
+    <string name="player_phone_lock">Lås kontrollene</string>
+    <string name="player_phone_rotate">Roter skjermen</string>
+    <string name="player_phone_fullscreen">Fullskjerm</string>
+    <string name="player_phone_channels">Kanaler</string>
 </resources>

@@ -11,6 +11,7 @@ import com.streamvault.data.manager.PendingBackupRestoreCoordinator
 import com.streamvault.data.sync.ProviderSyncLifecycle
 import com.streamvault.domain.manager.ProgramReminderManager
 import com.streamvault.domain.repository.DownloadManager
+import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.player.timeshift.TimeshiftDiskManager
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.concurrent.atomic.AtomicBoolean
@@ -51,7 +52,8 @@ internal class AppStartupCoordinator internal constructor(
     private val traceSection: TraceSection = ::runWithoutAndroidTrace,
     private val onTaskFailure: (String, Throwable) -> Unit = { _, _ -> },
     private val foregroundCheck: () -> Unit = {},
-    private val monotonicTimeMillis: () -> Long = { System.nanoTime() / 1_000_000L }
+    private val monotonicTimeMillis: () -> Long = { System.nanoTime() / 1_000_000L },
+    private val uiStartTasks: List<AppStartupTask> = emptyList()
 ) {
 
     @Inject
@@ -63,6 +65,7 @@ internal class AppStartupCoordinator internal constructor(
         programReminderManager: Provider<ProgramReminderManager>,
         providerSyncLifecycle: Provider<ProviderSyncLifecycle>,
         pendingBackupRestoreCoordinator: Provider<PendingBackupRestoreCoordinator>,
+        providerRepository: Provider<ProviderRepository>,
         watchNextManager: Provider<WatchNextManager>,
         launcherRecommendationsManager: Provider<LauncherRecommendationsManager>,
         tvInputChannelSyncManager: Provider<com.streamvault.app.tvinput.TvInputChannelSyncManager>
@@ -78,15 +81,15 @@ internal class AppStartupCoordinator internal constructor(
                 // Give the queue a host without waiting for the app to come to the foreground.
                 com.streamvault.app.service.DownloadRecoveryWorker.enqueueIfDownloadsPending(context, it)
             },
-            providerTask("plugin-provider-reconciliation", streamVaultPluginManager) {
-                it.reconcilePluginProviders()
-            },
             providerTask("reminder-restoration", programReminderManager) {
                 it.restoreScheduledReminders()
             },
             providerTask("stalker-index-work-reconciliation", providerSyncLifecycle) {
                 it.reconcileStalkerIndexWorkAtStartup()
             },
+            // Older versions could leave Live TV on one provider and Movies, Series and Settings on another.
+            providerTask("active-source-reconciliation", providerRepository) { it.reconcileActiveSelection() },
+            providerTask("automatic-provider-names", providerRepository) { it.replaceOutdatedAutomaticNames() },
             providerTask("pending-backup-restoration", pendingBackupRestoreCoordinator) {
                 it.applyAllAvailable()
             }
@@ -98,21 +101,34 @@ internal class AppStartupCoordinator internal constructor(
             },
             providerTask("tv-input-catalog-refresh", tvInputChannelSyncManager) {
                 it.refreshTvInputCatalog()
+                it.startObservingVisibilityChanges()
             }
         ),
         scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
         traceSection = ::runWithAndroidTrace,
         onTaskFailure = ::logTaskFailure,
-        foregroundCheck = { com.streamvault.data.sync.ProviderSyncWorker.enqueueForegroundCheck(context) }
+        foregroundCheck = { com.streamvault.data.sync.ProviderSyncWorker.enqueueForegroundCheck(context) },
+        // Binding every companion plugin spawns its process, so it must not run for starts caused
+        // by alarms, WorkManager or boot. Package add/replace/remove broadcasts reconcile on their
+        // own in StreamVaultPluginManager while the process is alive.
+        uiStartTasks = listOf(
+            providerTask("plugin-provider-reconciliation", streamVaultPluginManager) {
+                it.reconcilePluginProviders()
+            }
+        )
     )
 
     private val processMaintenanceStarted = AtomicBoolean(false)
     private val firstUiFrameHandled = AtomicBoolean(false)
+    private val uiForegrounded = AtomicBoolean(false)
+    private val uiStartTasksStarted = AtomicBoolean(false)
     private var lastForegroundCheckAt: Long? = null
 
     /** Returning to a retained process must also check for newly stale catalogs. */
     @Synchronized
     fun onAppForegrounded() {
+        uiForegrounded.set(true)
+        startUiStartTasksIfReady()
         val now = monotonicTimeMillis()
         val last = lastForegroundCheckAt
         if (last != null && now >= last && now - last < 30_000L) return
@@ -130,6 +146,19 @@ internal class AppStartupCoordinator internal constructor(
 
         scope.launch {
             runTaskGroup("process-maintenance", processTasks)
+        }
+        startUiStartTasksIfReady()
+    }
+
+    /**
+     * Runs UI-only work once per process, after the app has been foregrounded and process
+     * maintenance (which waits for the database) has been admitted. Headless starts never run it.
+     */
+    private fun startUiStartTasksIfReady() {
+        if (!uiForegrounded.get() || !processMaintenanceStarted.get()) return
+        if (!uiStartTasksStarted.compareAndSet(false, true)) return
+        scope.launch {
+            runTaskGroup("ui-start-tasks", uiStartTasks)
         }
     }
 

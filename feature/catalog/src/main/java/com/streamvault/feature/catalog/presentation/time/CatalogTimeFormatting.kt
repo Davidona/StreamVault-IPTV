@@ -3,11 +3,11 @@ package com.streamvault.feature.catalog.presentation.time
 import androidx.compose.runtime.compositionLocalOf
 import com.streamvault.core.ui.time.UiTimeFormat
 import com.streamvault.core.ui.time.createDateTimeFormat
+import com.streamvault.core.ui.time.createTimeFormat
+import com.streamvault.core.ui.time.createTimeFormatter
 import com.streamvault.domain.model.AppTimeFormat
 import java.text.DateFormat
-import java.text.SimpleDateFormat
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.util.Locale
 
 /** Catalog's millisecond position formatter; negative positions render as zero. */
@@ -32,14 +32,8 @@ val LocalCatalogTimeFormat = compositionLocalOf { UiTimeFormat.SYSTEM }
 fun UiTimeFormat.createCatalogDateTimeFormat(locale: Locale = Locale.getDefault()): DateFormat =
     createDateTimeFormat(locale)
 
-fun UiTimeFormat.createCatalogTimeFormat(locale: Locale = Locale.getDefault()): DateFormat = when (this) {
-    UiTimeFormat.SYSTEM -> DateFormat.getTimeInstance(DateFormat.SHORT, locale)
-    UiTimeFormat.TWELVE_HOUR -> SimpleDateFormat("h:mm a", locale)
-    UiTimeFormat.TWENTY_FOUR_HOUR -> SimpleDateFormat("HH:mm", locale)
-}
+fun UiTimeFormat.createCatalogTimeFormat(locale: Locale = Locale.getDefault()): DateFormat =
+    createTimeFormat(locale)
 
-fun UiTimeFormat.createCatalogTimeFormatter(locale: Locale = Locale.getDefault()): DateTimeFormatter = when (this) {
-    UiTimeFormat.SYSTEM -> DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale)
-    UiTimeFormat.TWELVE_HOUR -> DateTimeFormatter.ofPattern("h:mm a", locale)
-    UiTimeFormat.TWENTY_FOUR_HOUR -> DateTimeFormatter.ofPattern("HH:mm", locale)
-}
+fun UiTimeFormat.createCatalogTimeFormatter(locale: Locale = Locale.getDefault()): DateTimeFormatter =
+    createTimeFormatter(locale)

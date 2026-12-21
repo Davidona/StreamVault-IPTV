@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">無法開始播放。請嘗試其他串流。</string>
     <string name="player_track_closed_captions">隱藏式字幕</string>
     <string name="player_track_closed_captions_numbered">隱藏式字幕 %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (外部)</string>
     <string name="player_error_timeout">連線逾時。</string>
     <string name="player_error_server_not_found">找不到伺服器。請檢查網路連線。</string>
     <string name="player_error_connect_failed">無法連線至伺服器。</string>
@@ -29,6 +30,8 @@
     <string name="player_error_drm_provisioning_failed">DRM 佈建失敗。</string>
     <string name="player_error_drm_generic">DRM 錯誤。此內容可能需要授權。</string>
     <string name="player_error_no_audio_decoder">此串流（%1$s）沒有相容的音訊解碼器。此裝置不支援該音訊編解碼器。</string>
+    <string name="player_error_drm_keys_missing">缺少 DRM 金鑰。此串流已加密，無法在此裝置上解密。</string>
+    <string name="player_error_no_video_decoder">此串流（%1$s）沒有相容的視訊解碼器。此裝置不支援該視訊轉碼器。</string>
     <string name="player_error_video_stalled">影片播放停滯。請嘗試其他串流。</string>
     <string name="player_error_video_stalled_deferred">影片播放停滯。為避免再開啟一個供應商連線，未嘗試自動復原。</string>
     <string name="player_error_video_stalled_device">此裝置上的影片播放停滯。請嘗試其他串流或開啟診斷。</string>

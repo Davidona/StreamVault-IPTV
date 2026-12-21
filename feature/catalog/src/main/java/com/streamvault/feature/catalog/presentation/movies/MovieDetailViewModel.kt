@@ -4,6 +4,38 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.streamvault.data.preferences.PreferencesRepository
+import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.DownloadContentType
+import com.streamvault.domain.model.DownloadRequest
+import com.streamvault.domain.model.ExternalRatings
+import com.streamvault.domain.model.ExternalRatingsLookup
+import com.streamvault.domain.model.Movie
+import com.streamvault.domain.model.MovieDetailPresentationHint
+import com.streamvault.domain.model.VodCopy
+import com.streamvault.domain.model.Result
+import com.streamvault.domain.playback.isPlaybackComplete
+import com.streamvault.domain.repository.DownloadManager
+import com.streamvault.domain.repository.ExternalRatingsRepository
+import com.streamvault.domain.repository.FavoriteRepository
+import com.streamvault.domain.repository.MovieRepository
+import com.streamvault.domain.repository.PlaybackHistoryRepository
+import com.streamvault.domain.repository.ProviderRepository
+import com.streamvault.domain.repository.VodCopyRepository
+import com.streamvault.domain.trakt.TraktFavoriteActionResult
+import com.streamvault.domain.trakt.TraktFavoriteFailure
+import com.streamvault.domain.trakt.TraktFavoriteIdentity
+import com.streamvault.domain.trakt.TraktFavoriteType
+import com.streamvault.domain.trakt.TraktFavorites
+import com.streamvault.domain.trakt.TraktRatingActionResult
+import com.streamvault.domain.trakt.TraktRatingIdentity
+import com.streamvault.domain.trakt.TraktRatingType
+import com.streamvault.domain.trakt.TraktRatings
+import com.streamvault.domain.trakt.TraktWatchlist
+import com.streamvault.domain.trakt.TraktWatchlistActionResult
+import com.streamvault.domain.trakt.TraktWatchlistFailure
+import com.streamvault.domain.trakt.TraktWatchlistIdentity
+import com.streamvault.domain.trakt.TraktWatchlistType
 import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.api.CatalogCastPlaybackEvent
 import com.streamvault.feature.catalog.api.CatalogCastPort
@@ -14,40 +46,10 @@ import com.streamvault.feature.catalog.api.CatalogMessage
 import com.streamvault.feature.catalog.api.CatalogStreamPreparer
 import com.streamvault.feature.catalog.api.CatalogUiEvent
 import com.streamvault.feature.catalog.navigation.CatalogRoutePatterns
-import com.streamvault.domain.playback.isPlaybackComplete
-import com.streamvault.data.preferences.PreferencesRepository
-import com.streamvault.domain.model.ContentType
-import com.streamvault.domain.model.DownloadContentType
-import com.streamvault.domain.model.DownloadRequest
-import com.streamvault.domain.model.ExternalRatings
-import com.streamvault.domain.model.ExternalRatingsLookup
-import com.streamvault.domain.model.MovieDetailPresentationHint
-import com.streamvault.domain.model.Movie
-import com.streamvault.domain.model.Result
-import com.streamvault.domain.repository.DownloadManager
-import com.streamvault.domain.repository.ExternalRatingsRepository
-import com.streamvault.domain.repository.FavoriteRepository
-import com.streamvault.domain.repository.MovieRepository
-import com.streamvault.domain.repository.PlaybackHistoryRepository
-import com.streamvault.domain.repository.ProviderRepository
-import com.streamvault.domain.trakt.TraktWatchlist
-import com.streamvault.domain.trakt.TraktWatchlistActionResult
-import com.streamvault.domain.trakt.TraktWatchlistFailure
-import com.streamvault.domain.trakt.TraktWatchlistIdentity
-import com.streamvault.domain.trakt.TraktWatchlistType
-import com.streamvault.domain.trakt.TraktFavorites
-import com.streamvault.domain.trakt.TraktFavoriteActionResult
-import com.streamvault.domain.trakt.TraktFavoriteFailure
-import com.streamvault.domain.trakt.TraktFavoriteIdentity
-import com.streamvault.domain.trakt.TraktFavoriteType
-import com.streamvault.domain.trakt.TraktRatings
-import com.streamvault.domain.trakt.TraktRatingActionResult
-import com.streamvault.domain.trakt.TraktRatingIdentity
-import com.streamvault.domain.trakt.TraktRatingType
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -72,6 +74,7 @@ class MovieDetailViewModel @Inject constructor(
     private val traktWatchlist: TraktWatchlist,
     private val traktFavorites: TraktFavorites,
     private val traktRatings: TraktRatings,
+    private val vodCopyRepository: VodCopyRepository,
 ) : ViewModel() {
 
     private val movieId: Long = checkNotNull(
@@ -89,6 +92,7 @@ class MovieDetailViewModel @Inject constructor(
     val castEvents: SharedFlow<CatalogUiEvent> = uiEvents
 
     private var castPlaybackReportMode = CastPlaybackReportMode.NONE
+    private var alsoOnJob: kotlinx.coroutines.Job? = null
 
     init {
         observeCastPlaybackEvents()
@@ -182,6 +186,8 @@ class MovieDetailViewModel @Inject constructor(
                         it.copy(isLoading = true)
                     }
                 }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _uiState.update {
                     it.copy(
@@ -448,6 +454,22 @@ class MovieDetailViewModel @Inject constructor(
         }
         refreshTraktWatchlist()
         refreshTraktRatings()
+        loadAlsoOn(movie.copy(isFavorite = isFavorite))
+    }
+
+    /** Other members of the active combined source that hold this title; empty when none or not combined. */
+    private fun loadAlsoOn(movie: Movie) {
+        alsoOnJob?.cancel()
+        alsoOnJob = viewModelScope.launch {
+            val copies = try {
+                vodCopyRepository.otherMovieCopies(movie)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                emptyList()
+            }
+            _uiState.update { it.copy(alsoOn = copies) }
+        }
     }
 }
 
@@ -462,6 +484,7 @@ data class MovieDetailUiState(
     val isLoadingExternalRatings: Boolean = false,
     val externalRatings: ExternalRatings = ExternalRatings.unavailable(),
     val relatedContent: List<Movie> = emptyList(),
+    val alsoOn: List<VodCopy> = emptyList(),
     val traktWatchlistConnected: Boolean = false,
     val traktWatchlistLoaded: Boolean = false,
     val traktWatchlisted: Boolean = false,

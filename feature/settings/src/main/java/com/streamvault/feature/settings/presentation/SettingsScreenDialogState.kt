@@ -34,6 +34,7 @@ class SettingsScreenDialogState(
     private val showVideoDecoderModeDialogState: MutableState<Boolean>,
     private val showPlaybackBufferModeDialogState: MutableState<Boolean>,
     private val showAudioOutputPreferenceDialogState: MutableState<Boolean>,
+    private val showCastAudioConversionDialogState: MutableState<Boolean>,
     private val showSurfaceModeDialogState: MutableState<Boolean>,
     private val showVodHttpProtocolDialogState: MutableState<Boolean>,
     private val showTimeshiftDepthDialogState: MutableState<Boolean>,
@@ -57,6 +58,7 @@ class SettingsScreenDialogState(
     private val showCreateCombinedDialogState: MutableState<Boolean>,
     private val showAddCombinedMemberDialogState: MutableState<Boolean>,
     private val showRenameCombinedDialogState: MutableState<Boolean>,
+    private val showCombinedOptionsDialogState: MutableState<Boolean>,
     private val selectedCombinedProfileIdState: MutableState<Long?>,
     private val pendingSyncProviderIdState: MutableState<Long?>,
     private val customSyncSelectionsState: MutableState<Set<ProviderSyncSelection>>,
@@ -101,6 +103,7 @@ class SettingsScreenDialogState(
     var showVideoDecoderModeDialog by showVideoDecoderModeDialogState
     var showPlaybackBufferModeDialog by showPlaybackBufferModeDialogState
     var showAudioOutputPreferenceDialog by showAudioOutputPreferenceDialogState
+    var showCastAudioConversionDialog by showCastAudioConversionDialogState
     var showSurfaceModeDialog by showSurfaceModeDialogState
     var showVodHttpProtocolDialog by showVodHttpProtocolDialogState
     var showTimeshiftDepthDialog by showTimeshiftDepthDialogState
@@ -124,6 +127,7 @@ class SettingsScreenDialogState(
     var showCreateCombinedDialog by showCreateCombinedDialogState
     var showAddCombinedMemberDialog by showAddCombinedMemberDialogState
     var showRenameCombinedDialog by showRenameCombinedDialogState
+    var showCombinedOptionsDialog by showCombinedOptionsDialogState
     var selectedCombinedProfileId by selectedCombinedProfileIdState
     var pendingSyncProviderId by pendingSyncProviderIdState
     var customSyncSelections by customSyncSelectionsState
@@ -175,6 +179,12 @@ class SettingsProviderSectionState(
         get() = dialogState.showRenameCombinedDialog
         set(value) {
             dialogState.showRenameCombinedDialog = value
+        }
+
+    var showCombinedOptionsDialog: Boolean
+        get() = dialogState.showCombinedOptionsDialog
+        set(value) {
+            dialogState.showCombinedOptionsDialog = value
         }
 
     var selectedCombinedProfileId: Long?
@@ -236,6 +246,7 @@ fun rememberSettingsScreenDialogState(initialSelectedCategory: Int = 0): Setting
     val showVideoDecoderModeDialogState = rememberSaveable { mutableStateOf(false) }
     val showPlaybackBufferModeDialogState = rememberSaveable { mutableStateOf(false) }
     val showAudioOutputPreferenceDialogState = rememberSaveable { mutableStateOf(false) }
+    val showCastAudioConversionDialogState = rememberSaveable { mutableStateOf(false) }
     val showSurfaceModeDialogState = rememberSaveable { mutableStateOf(false) }
     val showVodHttpProtocolDialogState = rememberSaveable { mutableStateOf(false) }
     val showTimeshiftDepthDialogState = rememberSaveable { mutableStateOf(false) }
@@ -259,6 +270,7 @@ fun rememberSettingsScreenDialogState(initialSelectedCategory: Int = 0): Setting
     val showCreateCombinedDialogState = rememberSaveable { mutableStateOf(false) }
     val showAddCombinedMemberDialogState = rememberSaveable { mutableStateOf(false) }
     val showRenameCombinedDialogState = rememberSaveable { mutableStateOf(false) }
+    val showCombinedOptionsDialogState = rememberSaveable { mutableStateOf(false) }
     val selectedCombinedProfileIdState = rememberSaveable { mutableStateOf<Long?>(null) }
     val pendingSyncProviderIdState = rememberSaveable { mutableStateOf<Long?>(null) }
     val customSyncSelectionsState = rememberSaveable {
@@ -312,6 +324,7 @@ fun rememberSettingsScreenDialogState(initialSelectedCategory: Int = 0): Setting
         showVideoDecoderModeDialogState = showVideoDecoderModeDialogState,
         showPlaybackBufferModeDialogState = showPlaybackBufferModeDialogState,
         showAudioOutputPreferenceDialogState = showAudioOutputPreferenceDialogState,
+        showCastAudioConversionDialogState = showCastAudioConversionDialogState,
         showSurfaceModeDialogState = showSurfaceModeDialogState,
         showVodHttpProtocolDialogState = showVodHttpProtocolDialogState,
         showTimeshiftDepthDialogState = showTimeshiftDepthDialogState,
@@ -335,6 +348,7 @@ fun rememberSettingsScreenDialogState(initialSelectedCategory: Int = 0): Setting
         showCreateCombinedDialogState = showCreateCombinedDialogState,
         showAddCombinedMemberDialogState = showAddCombinedMemberDialogState,
         showRenameCombinedDialogState = showRenameCombinedDialogState,
+        showCombinedOptionsDialogState = showCombinedOptionsDialogState,
         selectedCombinedProfileIdState = selectedCombinedProfileIdState,
         pendingSyncProviderIdState = pendingSyncProviderIdState,
         customSyncSelectionsState = customSyncSelectionsState,

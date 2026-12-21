@@ -28,6 +28,9 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.design.requestFocusSafely
+import com.streamvault.core.ui.layout.currentAppLayout
+import com.streamvault.feature.live.presentation.epg.phone.LiveGuideSearchSheetPhone
 
 data class LiveGuideSearchOverlayLabels(
     val title: String,
@@ -45,6 +48,16 @@ fun LiveGuideSearchOverlay(
     onClear: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    if (currentAppLayout().isPhone) {
+        LiveGuideSearchSheetPhone(
+            query = query,
+            labels = labels,
+            onQueryChange = onQueryChange,
+            onClear = onClear,
+            onDismiss = onDismiss
+        )
+        return
+    }
     val searchFocusRequester = remember { FocusRequester() }
     val applySearchAndClose = remember(onQueryChange, onDismiss) {
         { submittedQuery: String ->
@@ -60,7 +73,7 @@ fun LiveGuideSearchOverlay(
     }
 
     LaunchedEffect(Unit) {
-        searchFocusRequester.requestFocus()
+        searchFocusRequester.requestFocusSafely()
     }
 
     LiveGuideModalSearchDialog(

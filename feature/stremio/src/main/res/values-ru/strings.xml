@@ -160,4 +160,6 @@
     <string name="stremio_service_save">Сохранить</string>
     <string name="stremio_parental_pin_not_set">Родительский PIN-код не задан. Создайте его в разделе Настройки &gt; Конфиденциальность, чтобы открыть защищённый контент.</string>
     <string name="stremio_parental_pin_locked_out">Слишком много неверных PIN-кодов. Повторите попытку через %1$d мин.</string>
+    <string name="stremio_more_actions">Другие действия</string>
+    <string name="stremio_open_link">Открыть в браузере</string>
 </resources>

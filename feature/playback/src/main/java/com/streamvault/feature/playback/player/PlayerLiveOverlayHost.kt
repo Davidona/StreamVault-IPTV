@@ -1,5 +1,8 @@
 package com.streamvault.feature.playback.player
 
+import com.streamvault.domain.model.LiveArrow
+import com.streamvault.domain.model.PanelSide
+import com.streamvault.domain.model.LiveKeyMap
 import com.streamvault.core.ui.design.BrowseVisualStyle
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -14,15 +17,21 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.streamvault.feature.playback.cast.CastConnectionState
+import com.streamvault.feature.playback.player.phone.LocalPlayerPhoneState
+import com.streamvault.feature.playback.player.phone.PlayerPhoneLiveSideSheets
+import com.streamvault.feature.playback.player.phone.PlayerPhoneZapBanner
 import com.streamvault.feature.playback.player.overlay.ChannelInfoOverlay
 import com.streamvault.feature.playback.player.overlay.ChannelListOverlay
 import com.streamvault.feature.playback.player.overlay.CategoryListOverlay
+import com.streamvault.feature.playback.player.overlay.categoryListChannelsKeyCode
+import com.streamvault.feature.playback.player.overlay.channelListCategoriesKeyCode
 import com.streamvault.feature.playback.player.overlay.EpgOverlay
 import com.streamvault.feature.playback.player.overlay.PlayerNumericInputOverlay
 import com.streamvault.feature.playback.player.overlay.TvTrackSheetInputs
@@ -56,7 +65,8 @@ internal fun PlayerNumericInputOverlayHost(
 @Composable
 internal fun BoxScope.PlayerLiveOverlayHost(
     viewModel: PlayerViewModel,
-    isRtl: Boolean,
+    /** Decides the physical side each panel docks on and the categories key inside the channel list. */
+    liveKeyMap: LiveKeyMap,
     sideOverlayWidth: Dp,
     channelListOverlayWidth: Dp,
     epgOverlayWidth: Dp,
@@ -83,7 +93,9 @@ internal fun BoxScope.PlayerLiveOverlayHost(
     onOpenCastRouteChooser: () -> Unit,
     onTransientPanelVisibilityChanged: (Boolean) -> Unit,
     onScheduleByTime: () -> Unit = {},
-    channelInfoPanelCloseRequests: Int = 0
+    channelInfoPanelCloseRequests: Int = 0,
+    /** Opens "Add to playlist" for a single stream; null when the app supplies no save handler. */
+    onAddToPlaylist: (() -> Unit)? = null
 ) {
     val availableCategories by viewModel.availableCategories.collectAsStateWithLifecycle()
     val parentalControlLevel by viewModel.parentalControlLevel.collectAsStateWithLifecycle()
@@ -95,13 +107,45 @@ internal fun BoxScope.PlayerLiveOverlayHost(
     val nextProgram by viewModel.nextProgram.collectAsStateWithLifecycle()
     val upcomingPrograms by viewModel.upcomingPrograms.collectAsStateWithLifecycle()
 
+    // Panels dock on physical sides (AbsoluteAlignment, physical slide offsets) so the key that opens
+    // a panel points at it in every locale; Start/End would mirror a second time in RTL.
+    val channelListOnLeft = liveKeyMap.channelListSide == PanelSide.LEFT
+    val guideOnLeft = liveKeyMap.guideSide == PanelSide.LEFT
+    val channelListAlignment = if (channelListOnLeft) AbsoluteAlignment.TopLeft else AbsoluteAlignment.TopRight
+    val guideAlignment = if (guideOnLeft) AbsoluteAlignment.TopLeft else AbsoluteAlignment.TopRight
+    val channelListCategoriesKeyCode = channelListCategoriesKeyCode(liveKeyMap)
+    val categoryListChannelsKeyCode = categoryListChannelsKeyCode(liveKeyMap)
+
     BrowseVisualStyle {
+        // The phone layouts replace the side overlays with touch sheets and the channel panel with a small
+        // banner (the phone controls carry the panel's actions). Everything else keeps the overlays below.
+        if (LocalPlayerPhoneState.current != null) {
+            PlayerPhoneLiveSideSheets(
+                viewModel = viewModel,
+                showChannelListOverlay = showChannelListOverlay,
+                showCategoryListOverlay = showCategoryListOverlay,
+                showEpgOverlay = showEpgOverlay,
+                currentChannel = currentChannel,
+                internalChannelId = internalChannelId,
+                displayChannelNumber = displayChannelNumber,
+                onOpenArchive = {
+                    onOpenModal(PlayerModal.ProgramHistory)
+                    viewModel.closeOverlays()
+                }
+            )
+            PlayerPhoneZapBanner(
+                visible = showChannelInfoOverlay,
+                currentChannel = currentChannel,
+                displayChannelNumber = displayChannelNumber,
+                currentProgram = currentProgram
+            )
+        } else {
         AnimatedVisibility(
             visible = showChannelListOverlay,
-            enter = slideInHorizontally(initialOffsetX = { if (isRtl) it else -it }),
-            exit = slideOutHorizontally(targetOffsetX = { if (isRtl) it else -it }),
+            enter = slideInHorizontally(initialOffsetX = { if (channelListOnLeft) -it else it }),
+            exit = slideOutHorizontally(targetOffsetX = { if (channelListOnLeft) -it else it }),
             modifier = Modifier
-                .align(if (isRtl) Alignment.TopEnd else Alignment.TopStart)
+                .align(channelListAlignment)
                 .fillMaxHeight()
                 .width(channelListOverlayWidth)
                 .focusGroup()
@@ -115,6 +159,7 @@ internal fun BoxScope.PlayerLiveOverlayHost(
                 onOpenLastGroup = viewModel::openLastVisitedCategory,
                 onSelectChannel = viewModel::zapToChannel,
                 onOpenCategories = viewModel::openCategoryListOverlay,
+                categoriesKeyCode = channelListCategoriesKeyCode,
                 onDismiss = viewModel::closeOverlays,
                 onOverlayInteracted = viewModel::onLiveOverlayInteraction
             )
@@ -122,10 +167,10 @@ internal fun BoxScope.PlayerLiveOverlayHost(
 
         AnimatedVisibility(
             visible = showCategoryListOverlay,
-            enter = slideInHorizontally(initialOffsetX = { if (isRtl) it else -it }),
-            exit = slideOutHorizontally(targetOffsetX = { if (isRtl) it else -it }),
+            enter = slideInHorizontally(initialOffsetX = { if (channelListOnLeft) -it else it }),
+            exit = slideOutHorizontally(targetOffsetX = { if (channelListOnLeft) -it else it }),
             modifier = Modifier
-                .align(if (isRtl) Alignment.TopEnd else Alignment.TopStart)
+                .align(channelListAlignment)
                 .fillMaxHeight()
                 .width(channelListOverlayWidth)
                 .focusGroup()
@@ -138,6 +183,7 @@ internal fun BoxScope.PlayerLiveOverlayHost(
                     parentalControlLevel in 1..2 && (category.isAdult || category.isUserProtected)
                 },
                 onSelectCategory = viewModel::selectCategoryFromOverlay,
+                channelsKeyCode = categoryListChannelsKeyCode,
                 onDismiss = viewModel::closeOverlays,
                 onOverlayInteracted = viewModel::onLiveOverlayInteraction
             )
@@ -145,10 +191,10 @@ internal fun BoxScope.PlayerLiveOverlayHost(
 
         AnimatedVisibility(
             visible = showEpgOverlay,
-            enter = slideInHorizontally(initialOffsetX = { if (isRtl) -it else it }),
-            exit = slideOutHorizontally(targetOffsetX = { if (isRtl) -it else it }),
+            enter = slideInHorizontally(initialOffsetX = { if (guideOnLeft) -it else it }),
+            exit = slideOutHorizontally(targetOffsetX = { if (guideOnLeft) -it else it }),
             modifier = Modifier
-                .align(if (isRtl) Alignment.TopStart else Alignment.TopEnd)
+                .align(guideAlignment)
                 .fillMaxHeight()
                 .width(epgOverlayWidth)
                 .focusGroup()
@@ -188,6 +234,8 @@ internal fun BoxScope.PlayerLiveOverlayHost(
             val audioVideoSyncEnabled by viewModel.audioVideoSyncEnabled.collectAsStateWithLifecycle()
             val castConnectionState by viewModel.castConnectionState.collectAsStateWithLifecycle()
             val timeshiftUiState by viewModel.timeshiftUiState.collectAsStateWithLifecycle()
+            val isSingleStream by viewModel.isSingleStream.collectAsStateWithLifecycle()
+            val singleStreamLabel by viewModel.singleStreamLabel.collectAsStateWithLifecycle()
 
             ChannelInfoOverlay(
                 currentChannel = currentChannel,
@@ -267,8 +315,12 @@ internal fun BoxScope.PlayerLiveOverlayHost(
                 panelCloseRequests = channelInfoPanelCloseRequests,
                 resolutionLabel = buildChannelInfoResolutionLabel(videoFormat),
                 showBackButton = showBackButton,
-                onBackToMenu = onBackToMenu
+                onBackToMenu = onBackToMenu,
+                isSingleStream = isSingleStream,
+                singleStreamLabel = singleStreamLabel,
+                onAddToPlaylist = onAddToPlaylist
             )
+        }
         }
     }
 }

@@ -123,9 +123,6 @@ class ProgramReminderManagerImpl private constructor(
         if (program.startTime <= nowProvider()) {
             return@withLock Result.error("This program has already started.")
         }
-        if (!alarmScheduler.canScheduleExactAlarms()) {
-            return@withLock Result.error(ProgramReminderAlarmScheduler.EXACT_ALARM_PERMISSION_MESSAGE)
-        }
 
         val now = nowProvider()
         val remindAt = (program.startTime - leadTimeMinutes * 60_000L).coerceAtLeast(now + 1_000L)
@@ -259,15 +256,13 @@ class ProgramReminderManagerImpl private constructor(
     override suspend fun restoreScheduledReminders() = mutationMutex.withLock {
         val now = nowProvider()
         val reminders = programReminderDao.getPendingActive(now - REMINDER_STALE_GRACE_MS)
-        val canScheduleExactAlarms = alarmScheduler.canScheduleExactAlarms()
         reminders.forEach { reminder ->
             val deliveryIsDue = reminder.remindAt <= now ||
                 reminder.deliveryState != ProgramReminderDeliveryState.PENDING
             if (deliveryIsDue) {
                 deliverReminderLocked(reminder.id)
-            } else if (!canScheduleExactAlarms) {
-                setExactAlarmArmedBestEffort(reminder.id, false)
             } else {
+                // The scheduler falls back to an inexact alarm without exact-alarm access.
                 when (val result = alarmScheduler.schedule(reminder.id, reminder.remindAt.coerceAtLeast(now + 1_000L))) {
                     is Result.Error -> {
                         setExactAlarmArmedBestEffort(reminder.id, false)
@@ -369,8 +364,7 @@ class ProgramReminderManagerImpl private constructor(
                 exactAlarmArmed = false
             )
         )
-        val armed = alarmScheduler.canScheduleExactAlarms() &&
-            alarmScheduler.schedule(reminder.id, remindAt) is Result.Success
+        val armed = alarmScheduler.schedule(reminder.id, remindAt) is Result.Success
         if (armed) {
             setExactAlarmArmedBestEffort(reminder.id, true)
         } else {

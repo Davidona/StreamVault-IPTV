@@ -160,4 +160,6 @@
     <string name="stremio_service_save">Enregistrer</string>
     <string name="stremio_parental_pin_not_set">Aucun code PIN parental n\'est défini. Créez-en un dans Paramètres &gt; Confidentialité pour ouvrir le contenu protégé.</string>
     <string name="stremio_parental_pin_locked_out">Trop de codes PIN incorrects. Réessayez dans %1$d min.</string>
+    <string name="stremio_more_actions">Plus d\'actions</string>
+    <string name="stremio_open_link">Ouvrir dans le navigateur</string>
 </resources>

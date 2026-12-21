@@ -4,15 +4,24 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.streamvault.data.R
+import com.streamvault.core.navigation.ExternalItemAction
+import com.streamvault.core.navigation.ExternalItemLink
+import com.streamvault.core.navigation.ExternalItemLinkUri
+import com.streamvault.core.navigation.ExternalItemType
+import com.streamvault.data.local.dao.ChannelDao
+import com.streamvault.data.local.dao.ChannelEpgMappingDao
 import com.streamvault.data.local.entity.ProgramReminderEntity
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
+import androidx.core.net.toUri
 
 internal sealed interface ReminderNotificationResult {
     data object Accepted : ReminderNotificationResult
@@ -22,10 +31,12 @@ internal sealed interface ReminderNotificationResult {
 
 @Singleton
 class ProgramReminderNotifier @Inject constructor(
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    private val channelDao: ChannelDao,
+    private val channelEpgMappingDao: ChannelEpgMappingDao
 ) {
 
-    internal fun showReminder(reminder: ProgramReminderEntity): ReminderNotificationResult {
+    internal suspend fun showReminder(reminder: ProgramReminderEntity): ReminderNotificationResult {
         return try {
             val notificationManager = NotificationManagerCompat.from(context)
             createChannelIfNeeded()
@@ -55,10 +66,12 @@ class ProgramReminderNotifier @Inject constructor(
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
                 .setAutoCancel(true)
-                .setContentIntent(buildLaunchPendingIntent())
+                .setContentIntent(buildContentPendingIntent(reminder))
                 .build()
             notificationManager.notify(reminderNotificationTag(reminder.id), 0, notification)
             ReminderNotificationResult.Accepted
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (error: Exception) {
             ReminderNotificationResult.Failed("Unable to show program reminder.", error)
         }
@@ -74,15 +87,38 @@ class ProgramReminderNotifier @Inject constructor(
 
     private fun reminderNotificationTag(reminderId: Long): String = "program-reminder:$reminderId"
 
-    private fun buildLaunchPendingIntent(): PendingIntent? {
-        val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return null
-        launchIntent.addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP)
+    /**
+     * Tapping the reminder opens the live player for the reminded channel using the public
+     * `streamvault://live/<id>?provider=<id>&action=play` contract that MainActivity already
+     * routes. The request code is unique per reminder. Falls back to the plain launcher intent
+     * when the local channel cannot be resolved (for example the playlist was re-synced).
+     */
+    private suspend fun buildContentPendingIntent(reminder: ProgramReminderEntity): PendingIntent? {
+        val intent = resolveChannelId(reminder)
+            ?.let { channelId -> buildLiveChannelIntent(context.packageName, reminder.providerId, channelId) }
+            ?: context.packageManager.getLaunchIntentForPackage(context.packageName)?.apply {
+                addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            }
+            ?: return null
         return PendingIntent.getActivity(
             context,
-            0,
-            launchIntent,
+            reminderRequestCode(reminder.id),
+            intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+    }
+
+    /** The reminder stores the guide channel id; map it to the local channel row id. */
+    private suspend fun resolveChannelId(reminder: ProgramReminderEntity): Long? {
+        if (reminder.providerId <= 0L || reminder.channelId.isBlank()) return null
+        return try {
+            channelDao.findIdByEpgChannelId(reminder.providerId, reminder.channelId)
+                ?: channelEpgMappingDao.findChannelIdByXmltvId(reminder.providerId, reminder.channelId)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            null
+        }
     }
 
     private fun createChannelIfNeeded() {
@@ -111,6 +147,17 @@ class ProgramReminderNotifier @Inject constructor(
         internal const val CHANNEL_DISABLED_REASON =
             "The Program reminders notification channel is disabled."
     }
+}
+
+internal fun reminderRequestCode(reminderId: Long): Int = reminderId.hashCode()
+
+/** Public so the app module can verify the intent round-trips through its parser. */
+fun buildLiveChannelIntent(packageName: String, providerId: Long, channelId: Long): Intent? {
+    if (providerId <= 0L || channelId <= 0L) return null
+    val link = ExternalItemLink(ExternalItemType.LIVE, channelId, providerId, ExternalItemAction.PLAY)
+    return Intent(Intent.ACTION_VIEW, ExternalItemLinkUri.build(link).toUri())
+        .setPackage(packageName)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
 }
 
 internal fun reminderNotificationBlockedReason(

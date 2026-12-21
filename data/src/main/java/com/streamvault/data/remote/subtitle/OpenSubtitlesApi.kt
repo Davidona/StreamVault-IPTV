@@ -216,8 +216,23 @@ class OpenSubtitlesApi @Inject constructor(
                         }
                         val body = response.body
                             ?: throw OpenSubtitlesApiException("OpenSubtitles subtitle file download returned an empty body")
+                        if (body.contentLength() > MAX_SUBTITLE_FILE_BYTES) {
+                            throw OpenSubtitlesApiException("OpenSubtitles subtitle file exceeds the size limit")
+                        }
                         temporaryFile.outputStream().use { out ->
-                            body.byteStream().use { input -> input.copyTo(out) }
+                            body.byteStream().use { input ->
+                                val buffer = ByteArray(8 * 1024)
+                                var total = 0L
+                                while (true) {
+                                    val read = input.read(buffer)
+                                    if (read < 0) break
+                                    total += read
+                                    if (total > MAX_SUBTITLE_FILE_BYTES) {
+                                        throw OpenSubtitlesApiException("OpenSubtitles subtitle file exceeds the size limit")
+                                    }
+                                    out.write(buffer, 0, read)
+                                }
+                            }
                         }
                     }
                 if (temporaryFile.length() <= 0L) {
@@ -302,6 +317,7 @@ class OpenSubtitlesApi @Inject constructor(
 
     private companion object {
         const val REQUEST_TIMEOUT_SECONDS = 30L
+        const val MAX_SUBTITLE_FILE_BYTES = 10L * 1024 * 1024
         const val MIN_LOGIN_INTERVAL_NANOS = 1_000_000_000L
     }
 }

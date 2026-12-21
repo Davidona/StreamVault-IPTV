@@ -39,6 +39,7 @@
     <string name="settings_page_live_filters_description">Zvoľte, ktoré skratky sa zobrazia nad kanálmi.</string>
     <string name="settings_page_timeshift">Prehrávanie naživo a timeshift</string>
     <string name="settings_page_timeshift_description">Pozastavenie živej TV, výber formátu streamu a spravovanie prepínania kanálov.</string>
+    <string name="settings_page_clock">Hodiny</string>
     <string name="settings_page_clock_description">Zobrazte hodiny počas sledovania a zvoľte ich polohu a štýl.</string>
     <string name="settings_page_multiview">Multiview</string>
     <string name="settings_page_multiview_description">Rozloženie obrazovky a limity pripojenia poskytovateľa.</string>

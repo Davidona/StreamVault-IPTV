@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_external_player_not_found_internal">外部プレーヤーが見つかりません。内蔵プレーヤーで再生します。</string>
+    <string name="player_external_player_failed_internal">外部プレーヤーを開けませんでした。内蔵プレーヤーで再生します。</string>
+    <string name="player_external_player_not_found">外部プレーヤーが見つかりません。</string>
+    <string name="player_external_player_failed">外部プレーヤーを開けませんでした。</string>
+</resources>

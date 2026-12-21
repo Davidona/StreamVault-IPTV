@@ -1,7 +1,7 @@
 package com.streamvault.data.sync
 
 import android.content.Context
-import android.database.sqlite.SQLiteException
+import android.database.sqlite.SQLiteDatabaseLockedException
 import android.database.sqlite.SQLiteFullException
 import android.util.Log
 import androidx.work.CoroutineWorker
@@ -102,13 +102,9 @@ internal suspend fun completeMaintenanceRun(
         MaintenanceWorkerOutcome.DeferredForActiveSync
 }
 
-internal fun shouldRetryMaintenance(error: Throwable): Boolean = when (error) {
-    is java.io.IOException,
-    is SQLiteFullException -> true
-    is SQLiteException -> error.message.orEmpty().let { message ->
-        message.contains("locked", ignoreCase = true) ||
-            message.contains("busy", ignoreCase = true) ||
-            message.contains("full", ignoreCase = true)
-    }
-    else -> false
+internal fun shouldRetryMaintenance(error: Throwable): Boolean {
+    val chain = generateSequence(error) { it.cause }.take(8).toList()
+    // A full disk will not clear by retrying immediately; wait for the next scheduled run.
+    if (chain.any { it is SQLiteFullException }) return false
+    return chain.any { it is java.io.IOException || it is SQLiteDatabaseLockedException }
 }

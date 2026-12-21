@@ -24,7 +24,6 @@
     <string name="home_locked_short">ZAMKNUTÉ</string>
     <string name="home_reorder_channels">Usporiadať kanály</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d slotov</string>
-    <string name="live_preview_loading">Načítava sa náhľad…</string>
     <string name="live_preview_no_epg">Žiadne informácie o programe</string>
     <string name="live_preview_open_hint">Znova stlačte OK pre otvorenie tohto kanála</string>
     <string name="live_preview_placeholder_subtitle">V režime Pro prvé kliknutie zobrazí náhľad streamu a druhé kliknutie otvorí úplné prehrávanie.</string>
@@ -239,6 +238,7 @@
     <string name="epg_view_scheduled_only_off">Všetky načítané kanály</string>
     <string name="epg_view_scheduled_only_on">Iba naplánované</string>
     <string name="epg_watch_archive">Prehrať spätne</string>
+    <string name="epg_archive_rejected">Spätné prehrávanie už nie je pre túto reláciu dostupné.</string>
     <string name="epg_watch_live">Sledovať naživo</string>
     <string name="guide_shell_subtitle">Filtre sprievodcu, hustota programu a podrobnosti o programe na jednom mieste ovládateľnom diaľkovým ovládačom.</string>
     <string name="nav_epg">Sprievodca</string>
@@ -368,9 +368,10 @@
     <string name="live_parental_pin_locked_out">Príliš veľa nesprávnych PIN kódov. Skúste to znova o %1$d min.</string>
     <string name="epg_updated_just_now">Práve aktualizované</string>
     <string name="epg_updated_minutes_ago">pred %1$d min</string>
-    <string name="epg_source_combined_m3u">Kombinovaný M3U</string>
+    <string name="epg_source_combined_m3u">Kombinovaný zdroj</string>
     <string name="epg_source_m3u_playlist">Playlist M3U</string>
-    <string name="epg_archive_summary_combined">Údaje sprievodcu sa zlučujú z vlastných zdrojov EPG každého členského playlistu.</string>
+    <string name="live_source_playlist">Playlist</string>
+    <string name="epg_archive_summary_combined">Údaje sprievodcu sa zlučujú z vlastných zdrojov EPG každého členského poskytovateľa.</string>
     <string name="epg_archive_summary_xtream">Spätné prehrávanie Xtream závisí od kanálov s povoleným archívom a platných ID streamov spätného prehrávania od poskytovateľa.</string>
     <string name="epg_archive_summary_m3u_limited">Spätné prehrávanie M3U je obmedzené: archív závisí od šablón poskytovateľa a bez XMLTV je pokrytie sprievodcu slabšie.</string>
     <string name="epg_archive_summary_m3u">Spätné prehrávanie M3U závisí od catch-up šablóny poskytovateľa a zodpovedajúcich údajov sprievodcu.</string>
@@ -424,4 +425,27 @@
     <string name="live_sports_session_stage">%1$d. etapa</string>
     <string name="live_sports_session_group_stage">Skupinová fáza</string>
     <string name="live_epg_playlist_source_name">Sprievodca zoznamu %1$d</string>
+    <string name="epg_recording_conflict_notice">Nahrávanie je v konflikte s existujúcou nahrávkou</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d zhoda</item>
+        <item quantity="few">%d zhody</item>
+        <item quantity="many">%d zhody</item>
+        <item quantity="other">%d zhôd</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d kanál</item>
+        <item quantity="few">%d kanály</item>
+        <item quantity="many">%d kanála</item>
+        <item quantity="other">%d kanálov</item>
+    </plurals>
+    <string name="live_phone_pinned">Pripnuté</string>
+    <string name="live_phone_sources_title">Zdroj</string>
+    <string name="live_phone_multi_view">Multiview</string>
+    <string name="live_phone_move_up">Presunúť %1$s nahor</string>
+    <string name="live_phone_move_down">Presunúť %1$s nadol</string>
+    <string name="live_phone_item_options">Možnosti pre %1$s</string>
+    <string name="epg_phone_schedule_for_channel">Program pre %1$s</string>
+    <string name="live_order_editor_hint_phone">Ťuknite na riadok a potom ho presuňte šípkami. Po dokončení uložte poradie.</string>
+    <string name="live_source_single_stream">Jednotlivý stream</string>
+    <string name="live_source_no_content_yet">Tento poskytovateľ zatiaľ nemá žiadny obsah. Synchronizácia pokračuje na pozadí.</string>
 </resources>

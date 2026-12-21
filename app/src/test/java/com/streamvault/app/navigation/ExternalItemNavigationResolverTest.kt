@@ -85,6 +85,22 @@ class ExternalItemNavigationResolverTest {
         assertDestination(resolver.resolve(link(ExternalItemType.MOVIE, 42, ExternalItemAction.RESUME)), AppDestination.Home)
     }
 
+    @Test fun `a link for another provider yields a notice naming that provider`() = runTest {
+        whenever(providers.getProvider(8)).thenReturn(provider.copy(id = 8, name = "Other TV"))
+        val notice = resolver.foreignProviderNotice(ExternalItemLink(ExternalItemType.MOVIE, 42, 8, ExternalItemAction.RESUME))
+        assertThat(notice).isEqualTo(ForeignProviderNotice("Other TV"))
+    }
+
+    @Test fun `a link for an unknown other provider yields a notice without a name`() = runTest {
+        whenever(providers.getProvider(8)).thenReturn(null)
+        val notice = resolver.foreignProviderNotice(ExternalItemLink(ExternalItemType.MOVIE, 42, 8, ExternalItemAction.RESUME))
+        assertThat(notice).isEqualTo(ForeignProviderNotice(null))
+    }
+
+    @Test fun `a link for the active provider yields no notice`() = runTest {
+        assertThat(resolver.foreignProviderNotice(link(ExternalItemType.MOVIE, 42, ExternalItemAction.RESUME))).isNull()
+    }
+
     @Test fun `deleted items and protected movies fall back home`() = runTest {
         assertDestination(resolver.resolve(link(ExternalItemType.MOVIE, 99, ExternalItemAction.RESUME)), AppDestination.Home)
         whenever(movies.getMovie(42)).thenReturn(movie.copy(isUserProtected = true))

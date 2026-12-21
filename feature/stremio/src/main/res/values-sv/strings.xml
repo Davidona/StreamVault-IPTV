@@ -160,4 +160,6 @@
     <string name="stremio_service_save">Spara</string>
     <string name="stremio_parental_pin_not_set">Ingen föräldra-PIN har angetts. Skapa en under Inställningar &gt; Sekretess för att öppna skyddat innehåll.</string>
     <string name="stremio_parental_pin_locked_out">För många felaktiga PIN-koder. Försök igen om %1$d min.</string>
+    <string name="stremio_more_actions">Fler åtgärder</string>
+    <string name="stremio_open_link">Öppna i webbläsaren</string>
 </resources>

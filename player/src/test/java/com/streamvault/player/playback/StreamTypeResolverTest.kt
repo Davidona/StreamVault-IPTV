@@ -78,6 +78,32 @@ class StreamTypeResolverTest {
     }
 
     @Test
+    fun `extensionless DRM source resolves to DASH`() {
+        val drm = com.streamvault.domain.model.DrmInfo(
+            scheme = com.streamvault.domain.model.DrmScheme.CLEARKEY,
+            licenseUrl = "https://example.com/key/959"
+        )
+        assertThat(
+            StreamTypeResolver.resolve(
+                com.streamvault.domain.model.StreamInfo(url = "https://example.com/mpd/959", drmInfo = drm)
+            )
+        ).isEqualTo(ResolvedStreamType.DASH)
+        // A recognizable path still wins over the DRM fallback.
+        assertThat(
+            StreamTypeResolver.resolve(
+                com.streamvault.domain.model.StreamInfo(url = "https://example.com/master.m3u8", drmInfo = drm)
+            )
+        ).isEqualTo(ResolvedStreamType.HLS)
+    }
+
+    @Test
+    fun `extensionless source without DRM stays unknown`() {
+        assertThat(
+            StreamTypeResolver.resolve(com.streamvault.domain.model.StreamInfo(url = "https://example.com/mpd/959"))
+        ).isEqualTo(ResolvedStreamType.UNKNOWN)
+    }
+
+    @Test
     fun `udp and rtp multicast links resolve to MPEG TS live`() {
         listOf("udp://@239.0.0.1:1234", "UDP://239.0.0.1:1234", "rtp://@232.1.1.1:5000").forEach { url ->
             assertThat(StreamTypeResolver.resolve(url)).isEqualTo(ResolvedStreamType.MPEG_TS_LIVE)

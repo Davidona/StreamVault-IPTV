@@ -362,3 +362,21 @@ private fun runtimeMinutes(value: String?): Int? = value
     }
 
 private fun Int?.orZero(): Int = this ?: 0
+
+/**
+ * Like [findSeriesGroups], but over several providers' series (a combined source): the group key leaves out the
+ * provider, so the same show from two providers lands in one group.
+ */
+internal fun findCrossProviderSeriesGroups(
+    series: List<Series>,
+    mode: VodDuplicateHandlingMode
+): List<VodGroup<Series>> = findVodGroups(
+    series, mode, ::crossProviderSeriesGroupKey, { normalizedSeriesTitle(it.name) }, ::seriesDisplayYear,
+    ::seriesDuplicateConfidence
+)
+
+internal fun crossProviderSeriesGroupKey(series: Series): String {
+    val tmdbId = series.tmdbId?.takeIf { it > 0L }
+    if (tmdbId != null) return "series:tmdb:$tmdbId"
+    return "series:${normalizedSeriesTitle(series.name)}:${seriesDisplayYear(series) ?: 0}"
+}

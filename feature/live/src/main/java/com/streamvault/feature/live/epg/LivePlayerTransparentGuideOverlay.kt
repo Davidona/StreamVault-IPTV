@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -42,16 +43,15 @@ import com.streamvault.feature.live.presentation.epg.LiveGuideMessageState
 import com.streamvault.feature.live.presentation.epg.LiveGuideGrid
 import com.streamvault.feature.live.presentation.epg.LiveGuideGridLabels
 import com.streamvault.feature.live.presentation.epg.currentLiveGuideNow
+import com.streamvault.feature.live.presentation.epg.resolveOverlayHeaderFocus
+import com.streamvault.feature.live.presentation.time.LocalLiveTimeFormat
+import com.streamvault.feature.live.presentation.time.createLiveDateTimeFormat
 import com.streamvault.feature.live.epg.isGuideCategoryLocked
-import com.streamvault.core.ui.design.browse.OnSurfaceDim
-import com.streamvault.core.ui.design.browse.Primary
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.Program
 import com.streamvault.domain.model.VirtualCategoryIds
-import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 
 @Composable
 fun PlayerTransparentGuideOverlay(
@@ -65,12 +65,22 @@ fun PlayerTransparentGuideOverlay(
     onWatchChannel: (Channel) -> Unit,
     onWatchArchive: (Channel, Program) -> Unit,
     onRequestMoreChannels: () -> Unit,
+    onRequestChannelWindow: (Long) -> Boolean = { false },
+    onVisibleChannelsChanged: (List<Long>) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    var focusedChannel by remember(uiState.channels, currentPlayerChannelId) {
-        mutableStateOf(uiState.channels.firstOrNull { it.id == currentPlayerChannelId } ?: uiState.channels.firstOrNull())
-    }
-    var focusedProgram by remember { mutableStateOf<Program?>(null) }
+    // Keyed only on the playing channel: paging or refresh emits new channel lists and must not
+    // reset the header focus. The effective selection is re-resolved against the current list.
+    var focusedChannelRaw by remember(currentPlayerChannelId) { mutableStateOf<Channel?>(null) }
+    var focusedProgramRaw by remember(currentPlayerChannelId) { mutableStateOf<Program?>(null) }
+    val headerFocus = resolveOverlayHeaderFocus(
+        channels = uiState.channels,
+        focusedChannel = focusedChannelRaw,
+        focusedProgram = focusedProgramRaw,
+        currentPlayerChannelId = currentPlayerChannelId
+    )
+    val focusedChannel = headerFocus.channel
+    val focusedProgram = headerFocus.program
     var selectedProgram by remember { mutableStateOf<Pair<Channel, Program>?>(null) }
     var showCategoryPicker by remember { mutableStateOf(false) }
     var showSearchOverlay by remember { mutableStateOf(false) }
@@ -79,7 +89,8 @@ fun PlayerTransparentGuideOverlay(
 
     LiveGuideNowProvider {
         val now = currentLiveGuideNow()
-        val headerDateFormat = remember { SimpleDateFormat("EEE, MMM d, h:mm a", Locale.getDefault()) }
+        val appTimeFormat = LocalLiveTimeFormat.current
+        val headerDateFormat = remember(appTimeFormat) { appTimeFormat.createLiveDateTimeFormat() }
         val headerTitle = focusedProgram?.title ?: focusedChannel?.name ?: stringResource(R.string.epg_title)
         val favoritesLabel = stringResource(R.string.epg_favorites_filter_favorites)
         val selectedPickerCategoryId = if (uiState.showFavoritesOnly) {
@@ -131,7 +142,8 @@ fun PlayerTransparentGuideOverlay(
                     .padding(start = 18.dp, top = 16.dp, end = 18.dp),
                 shape = BrowseShapes.Panel,
                 colors = SurfaceDefaults.colors(
-                    containerColor = Color.Black.copy(alpha = 0.32f)
+                    // Header text sits on this panel over video: black scrim of at least 55% (AGENTS.md rule 9).
+                    containerColor = Color.Black.copy(alpha = 0.62f)
                 )
             ) {
                 Row(
@@ -146,7 +158,7 @@ fun PlayerTransparentGuideOverlay(
                         Text(
                             text = headerDateFormat.format(Date(now)),
                             style = MaterialTheme.typography.labelMedium,
-                            color = Primary
+                            color = Color.White
                         )
                         Text(
                             text = headerTitle,
@@ -159,7 +171,7 @@ fun PlayerTransparentGuideOverlay(
                             Text(
                                 text = contextLabel,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = OnSurfaceDim,
+                                color = Color.White,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -248,14 +260,16 @@ fun PlayerTransparentGuideOverlay(
                                 selectedProgram = channel to program
                             },
                             onChannelFocused = { channel, program, _ ->
-                                focusedChannel = channel
-                                focusedProgram = program
+                                focusedChannelRaw = channel
+                                focusedProgramRaw = program
                             },
                             onProgramFocused = { channel, program, _ ->
-                                focusedChannel = channel
-                                focusedProgram = program
+                                focusedChannelRaw = channel
+                                focusedProgramRaw = program
                             },
                             onRequestMoreChannels = onRequestMoreChannels,
+                            onRequestChannelWindow = onRequestChannelWindow,
+                            onVisibleChannelsChanged = onVisibleChannelsChanged,
                             modifier = Modifier.fillMaxSize()
                         )
                     }
@@ -264,6 +278,7 @@ fun PlayerTransparentGuideOverlay(
         }
 
         if (showCategoryPicker) {
+            val resources = LocalContext.current.resources
             LiveGuideCategoryPickerDialog(
                 categories = uiState.categories,
                 selectedCategoryId = selectedPickerCategoryId,
@@ -274,8 +289,8 @@ fun PlayerTransparentGuideOverlay(
                     searchPlaceholder = stringResource(R.string.epg_search_placeholder),
                     clearSearch = stringResource(R.string.epg_clear_search),
                     parentalControl = stringResource(R.string.settings_parental_control),
-                    matchesCount = { count -> "$count matches" },
-                    channelCount = { count -> if (count == 1) "1 channel" else "$count channels" },
+                    matchesCount = { count -> resources.getQuantityString(R.plurals.epg_picker_matches_count, count, count) },
+                    channelCount = { count -> resources.getQuantityString(R.plurals.epg_picker_channels_count, count, count) },
                     jumpNow = stringResource(R.string.epg_jump_now)
                 ),
                 isCategoryLocked = { category -> isGuideCategoryLocked(category, uiState.parentalControlLevel) },

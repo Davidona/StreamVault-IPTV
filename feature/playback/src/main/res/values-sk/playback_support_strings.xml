@@ -20,4 +20,13 @@
     <string name="program_date_time_range">%1$s | %2$s – %3$s</string>
     <string name="player_archive_badge">Archív</string>
     <string name="cast_scoped_headers_unsupported">Hlavičky požiadaviek doplnku nemožno odoslať do prijímača Cast.</string>
+    <string name="cast_audio_codec_warning">Prenos do pripojeného zariadenia. Televízor môže prehrávať bez zvuku: väčšina zariadení Chromecast tento formát zvuku (%1$s) neprehrá.</string>
+    <string name="cast_started_audio_converted">Prenos do pripojeného zariadenia. Telefón prevádza zvuk, aby ho televízor mohol prehrať.</string>
+    <string name="cast_audio_conversion_failed">Prenos do pripojeného zariadenia, ale telefón nedokázal zvuk previesť. Televízor môže prehrávať bez zvuku.</string>
+    <string name="cast_audio_conversion_stopped">Telefón prestal prevádzať zvuk pre televízor. Zvuk obnovíte opätovným prenosom.</string>
+    <string name="cast_bridge_notification_channel">Prevod zvuku pri prenose</string>
+    <string name="cast_bridge_notification_title">Prenos do zariadenia %1$s</string>
+    <string name="cast_bridge_notification_title_generic">Prenos do televízora</string>
+    <string name="cast_bridge_notification_text">Prevádza sa zvuk, aby ho televízor mohol prehrať</string>
+    <string name="cast_bridge_notification_stop">Zastaviť prenos</string>
 </resources>

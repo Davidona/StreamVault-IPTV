@@ -20,4 +20,13 @@
     <string name="program_date_time_range">%1$s | %2$s – %3$s</string>
     <string name="player_archive_badge">Αρχείο</string>
     <string name="cast_scoped_headers_unsupported">Οι κεφαλίδες αιτημάτων πρόσθετων δεν μπορούν να σταλούν σε δέκτη Cast.</string>
+    <string name="cast_audio_codec_warning">Μετάδοση στη συνδεδεμένη συσκευή. Η τηλεόραση μπορεί να το αναπαράγει χωρίς ήχο: οι περισσότερες συσκευές Chromecast δεν αναπαράγουν αυτή τη μορφή ήχου (%1$s).</string>
+    <string name="cast_started_audio_converted">Μετάδοση στη συνδεδεμένη συσκευή. Το τηλέφωνό σας μετατρέπει τον ήχο ώστε να μπορεί να τον αναπαράγει η τηλεόραση.</string>
+    <string name="cast_audio_conversion_failed">Μετάδοση στη συνδεδεμένη συσκευή, αλλά το τηλέφωνό σας δεν μπόρεσε να μετατρέψει τον ήχο. Η τηλεόραση μπορεί να το αναπαράγει χωρίς ήχο.</string>
+    <string name="cast_audio_conversion_stopped">Το τηλέφωνό σας σταμάτησε να μετατρέπει τον ήχο για την τηλεόραση. Ξεκινήστε ξανά τη μετάδοση για να επαναφέρετε τον ήχο.</string>
+    <string name="cast_bridge_notification_channel">Μετατροπή ήχου μετάδοσης</string>
+    <string name="cast_bridge_notification_title">Μετάδοση στο %1$s</string>
+    <string name="cast_bridge_notification_title_generic">Μετάδοση στην τηλεόρασή σας</string>
+    <string name="cast_bridge_notification_text">Γίνεται μετατροπή του ήχου ώστε να τον αναπαράγει η τηλεόραση</string>
+    <string name="cast_bridge_notification_stop">Διακοπή μετάδοσης</string>
 </resources>

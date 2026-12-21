@@ -73,7 +73,7 @@ class HlsTimestampInitializationPolicyTest {
 
     private fun expectedWait(kind: PlaybackContentKind) = when (kind) {
         PlaybackContentKind.LIVE, PlaybackContentKind.UNKNOWN -> 30_000L
-        PlaybackContentKind.ON_DEMAND, PlaybackContentKind.CATCH_UP -> 0L
+        PlaybackContentKind.ON_DEMAND, PlaybackContentKind.CATCH_UP, PlaybackContentKind.TIMESHIFT_LOCAL -> 0L
     }
 
     private fun waitMs(factory: HlsMediaSource.Factory): Long =

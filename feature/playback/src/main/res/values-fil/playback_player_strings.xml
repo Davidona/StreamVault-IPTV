@@ -57,6 +57,7 @@
     <string name="player_action_format">Format</string>
     <string name="player_action_group">Grupo</string>
     <string name="player_action_guide">Gabay</string>
+    <string name="player_action_add_to_playlist">Idagdag sa playlist</string>
     <string name="player_action_mute">I-mute</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Playback</string>
@@ -173,6 +174,7 @@
     <string name="player_jump_to_live">Lumipat sa Live</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Huling Channel</string>
+    <string name="player_no_last_channel">Wala pang naunang channel</string>
     <string name="player_last_group_hint">Bumalik sa huling live group na ini-browse mo.</string>
     <string name="player_last_group_label">Huli: %1$s</string>
     <string name="player_live_buffer_depth">Buffer %1$s</string>
@@ -260,19 +262,7 @@
     <string name="series_seasons">Mga Season</string>
     <string name="settings_recording_status_recording">Naka-record</string>
     <string name="time_range_format">%1$s – %2$s</string>
-    <string name="player_quality_save_as_limit">I-save ang kasalukuyang resolusyon bilang adaptive na limitasyon</string>
-    <string name="player_quality_remove_saved_limit">Alisin ang naka-save na limitasyon ng resolusyon</string>
-    <string name="player_quality_use_session_limit">Limitahan ang playback na ito sa kasalukuyang resolusyon</string>
-    <string name="player_quality_clear_session_limit">Alisin ang pansamantalang limitasyon ng kalidad</string>
 
-    <string name="player_quality_gate_title">Naka-pause ang playback dahil sa mga limitasyon ng kalidad</string>
-    <string name="player_quality_gate_message">Walang available na kalidad ng video ang pasok sa mga limitasyon mo. Suriin ang iniaalok na kalidad at mga detalye bago magpatuloy.</string>
-    <string name="player_quality_gate_offer">Iniaalok na kalidad ng video: %1$s</string>
-    <string name="player_quality_gate_height_exceeded">Lampas sa limitasyong %2$d p mo ang taas na %1$d p.</string>
-    <string name="player_quality_gate_height_unknown">Hindi alam ang taas ng video; %1$d p ang limitasyon mo.</string>
-    <string name="player_quality_gate_bitrate_exceeded">Lampas sa limitasyong %2$s Mbps mo ang bitrate na %1$s Mbps.</string>
-    <string name="player_quality_gate_bitrate_unknown">Hindi alam ang bitrate ng video; %1$s Mbps ang limitasyon mo.</string>
-    <string name="player_quality_gate_continue_once">Magpatuloy nang isang beses</string>
 
     <string name="player_diagnostics_quality_limits">Mga limitasyon ng kalidad</string>
     <string name="player_diagnostics_quality_reasons">Mga salik na naglilimita</string>
@@ -285,11 +275,6 @@
     <string name="player_diagnostics_quality_capability_single">Iisang o nakapirming kalidad</string>
     <string name="player_diagnostics_quality_capability_unknown">Hindi alam</string>
     <string name="player_diagnostics_quality_capability_timeshift">Pinagmulan ng timeshift</string>
-    <string name="player_quality_save_bitrate_as_limit">I-save ang kasalukuyang bitrate ng video bilang pinakamataas na limitasyon</string>
-    <string name="player_quality_inherit_height_limit">Gamitin ang minanang limitasyon sa taas</string>
-    <string name="player_quality_inherit_bitrate_limit">Gamitin ang minanang limitasyon sa bitrate</string>
-    <string name="player_quality_no_additional_height_limit">Walang karagdagang limitasyon sa taas para sa content na ito</string>
-    <string name="player_quality_no_additional_bitrate_limit">Walang karagdagang limitasyon sa bitrate para sa content na ito</string>
     <string name="player_quality_mode_auto">Awtomatiko (adaptive)</string>
     <string name="player_quality_mode_fixed">Nakapirming track</string>
     <string name="player_diagnostics_quality_cast_unavailable">Ang Cast receiver ang pumipili ng kalidad; hindi ipinapatupad ang mga limitasyong ito.</string>
@@ -382,6 +367,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">Hindi available</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps (stream %2$s)</string>
     <string name="player_diagnostics_ttff">Oras bago ang Unang Frame</string>
+    <string name="player_diagnostics_buffered">Naka-buffer</string>
+    <string name="player_diagnostics_behind_live">Nahuhuli sa live</string>
+    <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Sinusuportahan ang Xtream catch-up (%1$s)</string>
     <string name="player_diag_archive_portal">Sinusuportahan ang archive ng portal (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d araw</string>
@@ -399,4 +387,30 @@
     <string name="player_season_label">Season %1$d</string>
     <string name="player_episode_label">Episode %1$d</string>
     <string name="player_vod_ends_at">Matatapos sa %1$s</string>
+    <string name="player_recording_scheduled_inexact_notice">Naka-iskedyul ang %1$s, pero maaaring mahuli ng ilang minuto ang pagsisimula nito sa Android. Payagan ang mga alarm at paalala para sa eksaktong oras.</string>
+    <string name="player_allow_exact_alarms_action">Payagan ang eksaktong oras</string>
+    <string name="player_single_stream_invalid_headers">Hindi valid ang mga request header para sa stream na ito.</string>
+    <string name="player_quality_value_height">%1$d p</string>
+    <string name="player_quality_value_bitrate">%1$s Mbps</string>
+    <string name="player_quality_notice_height">Nagpe-play sa %1$d p, higit sa limitasyon mong %2$d p. Itinakda ang limitasyon para sa: %3$s.</string>
+    <string name="player_quality_notice_bitrate">Nagpe-play sa %1$s Mbps, higit sa limitasyon mong %2$s Mbps. Itinakda ang limitasyon para sa: %3$s.</string>
+    <string name="player_quality_source_playback">ang playback na ito</string>
+    <string name="player_quality_source_channel">ang channel na ito</string>
+    <string name="player_quality_source_title">ang pamagat na ito</string>
+    <string name="player_quality_source_provider">ang provider na ito</string>
+    <string name="player_quality_source_settings">lahat ng playback, sa Settings</string>
+    <string name="player_quality_notice_hint">Para baguhin ito, buksan ang Kalidad ng Video.</string>
+    <string name="player_quality_remove_limit_action">Alisin ang limitasyong ito</string>
+    <string name="player_quality_play_version_action">I-play ang %1$d p na bersyon</string>
+    <string name="player_quality_limit_channel">Limitahan ang channel na ito sa %1$s</string>
+    <string name="player_quality_limit_title">Limitahan ang pamagat na ito sa %1$s</string>
+    <string name="player_quality_limit_provider">Limitahan ang provider na ito sa %1$s</string>
+    <string name="player_quality_limit_playback">Limitahan ang playback na ito sa %1$s</string>
+    <string name="player_quality_remove_channel">Alisin ang limitasyon ng channel na ito (%1$s)</string>
+    <string name="player_quality_remove_title">Alisin ang limitasyon ng pamagat na ito (%1$s)</string>
+    <string name="player_quality_remove_provider">Alisin ang limitasyon ng provider na ito (%1$s)</string>
+    <string name="player_quality_remove_playback">Alisin ang limitasyon ng playback na ito (%1$s)</string>
+    <string name="player_quality_no_limit_channel">Walang limitasyon para sa channel na ito</string>
+    <string name="player_quality_no_limit_title">Walang limitasyon para sa pamagat na ito</string>
+    <string name="player_quality_no_limit_value">walang limitasyon</string>
 </resources>

@@ -17,11 +17,15 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
-class StremioStreamingServiceImpl(private val store:StremioAccountStore):StremioStreamingService {
+class StremioStreamingServiceImpl(private val store:StremioAccountStore,baseClient:OkHttpClient=OkHttpClient()):StremioStreamingService {
     private val mutableState=MutableStateFlow(StremioStreamingServiceState())
     override val state=mutableState.asStateFlow()
     private val mutex=Mutex()
-    private val client=OkHttpClient.Builder().callTimeout(10,TimeUnit.SECONDS).followRedirects(false).followSslRedirects(false).build()
+    // Derived from the shared client (dispatcher, pool, DNS, proxy) but stripped of app interceptors, cache and cookies.
+    private val client=baseClient.newBuilder().apply { interceptors().clear();networkInterceptors().clear() }
+        .cache(null).cookieJar(okhttp3.CookieJar.NO_COOKIES).authenticator(okhttp3.Authenticator.NONE)
+        .proxyAuthenticator(okhttp3.Authenticator.NONE).callTimeout(10,TimeUnit.SECONDS)
+        .followRedirects(false).followSslRedirects(false).build()
     override suspend fun load()=withContext(Dispatchers.IO) { mutex.withLock {
         if(!state.value.ready) try { mutableState.value=StremioStreamingServiceState(ready=true,url=store.read().text("url"))
         } catch(_:Exception) { mutableState.value=StremioStreamingServiceState(ready=true,error=true) }

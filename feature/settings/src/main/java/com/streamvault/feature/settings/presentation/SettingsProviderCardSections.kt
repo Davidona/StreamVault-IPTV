@@ -1,6 +1,11 @@
 package com.streamvault.feature.settings.presentation
 
-import androidx.compose.foundation.BorderStroke
+import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.core.ui.layout.currentAppLayout
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -8,27 +13,32 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.streamvault.domain.settings.SettingsSyncSection
 import com.streamvault.feature.settings.R
+import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.FocusSpec
+import com.streamvault.core.ui.design.requestFocusSafely
+import com.streamvault.core.ui.design.contentOnColor
+import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.interaction.TvClickableSurface
-import com.streamvault.core.ui.theme.ErrorColor
 import com.streamvault.core.ui.theme.OnBackground
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.theme.Secondary
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Surface
 import com.streamvault.core.ui.theme.SurfaceHighlight
 import com.streamvault.domain.model.ProviderType
@@ -65,7 +75,7 @@ public fun ProviderM3uOptionsPanel(
                 Text(
                     text = stringResource(R.string.settings_m3u_vod_classification_summary),
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim
+                    color = TextSecondary
                 )
             }
             Switch(
@@ -99,19 +109,35 @@ public fun ProviderM3uOptionsPanel(
 @Composable
 public fun ProviderSyncWarningsPanel(
     providerType: ProviderType,
-    syncWarnings: List<String>,
+    syncWarnings: List<SettingsSyncWarning>,
     isSyncing: Boolean,
     onRetryWarningAction: (ProviderWarningAction) -> Unit
 ) {
-    val hasEpgWarning = syncWarnings.any { it.contains("EPG", ignoreCase = true) }
-    val hasMoviesWarning = syncWarnings.any { it.contains("Movies", ignoreCase = true) }
-    val hasSeriesWarning = syncWarnings.any { it.contains("Series", ignoreCase = true) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val actionable = syncWarnings.filterNot { it.isNotice }
+    val notices = syncWarnings.filter { it.isNotice }
+    val hasEpgWarning = actionable.any { it.section == SettingsSyncSection.EPG }
+    val hasMoviesWarning = actionable.any { it.section == SettingsSyncSection.MOVIES }
+    val hasSeriesWarning = actionable.any { it.section == SettingsSyncSection.SERIES }
 
-    Text(
-        text = stringResource(R.string.settings_provider_warnings, syncWarnings.take(3).joinToString(", ")),
-        style = MaterialTheme.typography.bodySmall,
-        color = Secondary
-    )
+    if (actionable.isNotEmpty()) {
+        Text(
+            text = stringResource(R.string.settings_provider_warnings, actionable.take(3).joinToString(", ") { it.format(context) }),
+            style = MaterialTheme.typography.bodySmall,
+            color = TextSecondary,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+    notices.distinct().take(3).forEach { notice ->
+        Text(
+            text = notice.format(context),
+            style = MaterialTheme.typography.bodySmall,
+            color = TextSecondary,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
 
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (hasEpgWarning) {
@@ -162,9 +188,10 @@ private fun ProviderWarningRetryButton(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 public fun ProviderActionButtons(
-    isActive: Boolean,
+    use: ProviderUse,
     isSyncing: Boolean,
     liveOnboardingIncomplete: Boolean,
     onConnect: () -> Unit,
@@ -174,87 +201,122 @@ public fun ProviderActionButtons(
     onParentalControl: () -> Unit,
     targetItemId: String? = null,
     targetFocusModifier: Modifier = Modifier,
+    primaryFocusRequester: FocusRequester? = null,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (!isActive) {
+    val primaryModifier = primaryFocusRequester?.let { Modifier.focusRequester(it) } ?: Modifier
+    val buttons: @Composable () -> Unit = {
+        // One call site for the primary: "Use this provider" becomes Sync in place when the provider turns active, so the focused
+        // node survives the change. Two branches would swap the node and drop focus to the Settings back arrow.
+        val showsUse = use == ProviderUse.NotInUse && !liveOnboardingIncomplete
+        ProviderActionButton(
+            label = when {
+                isSyncing && !showsUse -> stringResource(R.string.settings_syncing_btn)
+                showsUse -> stringResource(R.string.settings_provider_use)
+                else -> stringResource(R.string.settings_sync_btn)
+            },
+            primary = true,
+            onClick = if (showsUse) onConnect else onRefresh,
+            modifier = (if (targetItemId == "sources.sync") targetFocusModifier else Modifier).then(primaryModifier),
+        )
+
+        if (use == ProviderUse.InCombinedSource) {
             ProviderActionButton(
-                label = when {
-                    liveOnboardingIncomplete && isSyncing -> stringResource(R.string.settings_syncing_btn)
-                    liveOnboardingIncomplete -> stringResource(R.string.settings_sync_btn)
-                    else -> stringResource(R.string.settings_connect)
+                label = stringResource(R.string.settings_provider_use_only),
+                onClick = {
+                    // The button goes away once the provider is the source, so focus moves to the one that stays.
+                    primaryFocusRequester?.requestFocusSafely(tag = "ProviderActionButtons", target = "Primary action")
+                    onConnect()
                 },
-                accent = Primary,
-                filled = true,
-                contentColor = com.streamvault.core.ui.theme.OnPrimary,
-                onClick = if (liveOnboardingIncomplete) onRefresh else onConnect,
-                modifier = if (targetItemId == "sources.sync") targetFocusModifier else Modifier,
-            )
-        } else {
-            ProviderActionButton(
-                label = if (isSyncing) stringResource(R.string.settings_syncing_btn) else stringResource(R.string.settings_sync_btn),
-                accent = Primary,
-                onClick = onRefresh,
-                modifier = if (targetItemId == "sources.sync") targetFocusModifier else Modifier,
             )
         }
 
         ProviderActionButton(
             label = stringResource(R.string.settings_edit),
-            accent = Secondary,
             onClick = onEdit,
             modifier = if (targetItemId == "sources.edit") targetFocusModifier else Modifier,
         )
 
-        if (isActive) {
+        if (use != ProviderUse.NotInUse) {
             ProviderActionButton(
                 label = stringResource(R.string.settings_provider_category_controls_action),
-                accent = Primary,
                 onClick = onParentalControl
             )
         }
 
         ProviderActionButton(
             label = stringResource(R.string.settings_delete),
-            accent = ErrorColor,
+            destructive = true,
             onClick = onDelete,
             modifier = if (targetItemId == "sources.delete") targetFocusModifier else Modifier,
         )
     }
+    if (currentAppLayout().isPhone) {
+        // Four actions do not fit one line on a phone: they wrap, so none is squeezed or pushed off the card.
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs),
+            verticalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs),
+        ) { buttons() }
+    } else {
+        // Wraps too: five actions in a long language are wider than the card.
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) { buttons() }
+    }
 }
 
+/**
+ * The first action ("Use this provider", or Sync once it is in use) is the card's single primary. Delete is a red-label
+ * destructive secondary that fills red on focus; the rest are accent-tinted secondaries (rules 12 to 15).
+ */
 @Composable
-private fun ProviderActionButton(
+internal fun ProviderActionButton(
     label: String,
-    accent: Color,
     onClick: () -> Unit,
-    filled: Boolean = false,
-    contentColor: Color = accent,
+    primary: Boolean = false,
+    destructive: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     TvClickableSurface(
         onClick = onClick,
         modifier = modifier,
         shape = ClickableSurfaceDefaults.shape(SettingsDetailShapes.Control),
-        colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (filled) accent else accent.copy(alpha = 0.12f),
-            focusedContainerColor = accent,
-            contentColor = contentColor,
-            focusedContentColor = com.streamvault.core.ui.design.contentOnColor(accent)
-        ),
-        border = ClickableSurfaceDefaults.border(
-            focusedBorder = Border(
-                border = BorderStroke(FocusSpec.BorderWidth, com.streamvault.core.ui.theme.FocusBorder),
-                shape = SettingsDetailShapes.Control
+        colors = when {
+            primary -> ClickableSurfaceDefaults.colors(
+                containerColor = BrowseColors.Brand,
+                contentColor = BrowseColors.OnPrimary,
+                focusedContainerColor = BrowseColors.BrandStrong,
+                focusedContentColor = contentOnColor(BrowseColors.BrandStrong)
             )
-        ),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
+            destructive -> ClickableSurfaceDefaults.colors(
+                containerColor = BrowseColors.SurfaceElevated,
+                contentColor = BrowseColors.Live,
+                focusedContainerColor = BrowseColors.Live,
+                focusedContentColor = contentOnColor(BrowseColors.Live)
+            )
+            else -> ClickableSurfaceDefaults.colors(
+                containerColor = BrowseColors.SurfaceAccent,
+                contentColor = BrowseColors.TextPrimary,
+                focusedContainerColor = BrowseColors.SurfaceAccent,
+                focusedContentColor = BrowseColors.TextPrimary
+            )
+        },
+        border = selectableFocusBorder(SettingsDetailShapes.Control),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = FocusSpec.FocusedScale)
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier
-                .widthIn(min = 0.dp)
-                .padding(horizontal = 16.dp, vertical = 10.dp)
-        )
+        if (currentAppLayout().isPhone) {
+            Box(
+                modifier = Modifier.heightIn(min = 48.dp).padding(horizontal = 16.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(text = label, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+            }
+        } else {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
+            )
+        }
     }
 }

@@ -85,7 +85,7 @@ internal fun registerCombinedProfileObservers(
     }
 
     scope.launch {
-        combinedM3uRepository.getAvailableM3uProviders().collect { providers ->
+        combinedM3uRepository.getCombinableProviders().collect { providers ->
             uiState.update { it.copy(availableM3uProviders = providers) }
         }
     }
@@ -128,6 +128,30 @@ internal fun registerRecordingObservers(
     }
 
     scope.launch {
+        preferencesRepository.phoneRotateOnPlaybackStart.collect { enabled ->
+            uiState.update { it.copy(phoneRotateOnPlaybackStart = enabled) }
+        }
+    }
+
+    scope.launch {
+        preferencesRepository.continuePlaybackInBackground.collect { enabled ->
+            uiState.update { it.copy(continuePlaybackInBackground = enabled) }
+        }
+    }
+
+    scope.launch {
+        preferencesRepository.phonePlayerLevelGestures.collect { enabled ->
+            uiState.update { it.copy(phonePlayerLevelGestures = enabled) }
+        }
+    }
+
+    scope.launch {
+        preferencesRepository.phoneDoubleTapSeekSeconds.collect { seconds ->
+            uiState.update { it.copy(phoneDoubleTapSeekSeconds = seconds) }
+        }
+    }
+
+    scope.launch {
         preferencesRepository.recordingPaddingBeforeMinutes.collect { minutes ->
             uiState.update { it.copy(recordingPaddingBeforeMinutes = minutes) }
         }
@@ -154,6 +178,11 @@ internal fun registerEpgObservers(
     scope.launch {
         preferencesRepository.epgTimeShiftsByProvider.collect { map ->
             uiState.update { it.copy(epgTimeShiftMinutesByProvider = map) }
+        }
+    }
+    scope.launch {
+        preferencesRepository.epgTimezonesByProvider.collect { map ->
+            uiState.update { it.copy(epgTimezoneByProvider = map) }
         }
     }
 }

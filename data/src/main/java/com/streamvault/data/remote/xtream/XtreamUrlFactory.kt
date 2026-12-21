@@ -72,6 +72,25 @@ object XtreamUrlFactory {
         RegexOption.IGNORE_CASE
     )
 
+    private val endpointFileSuffixRegex = Regex("""/(?:player_api|get|xmltv)\.php$""",RegexOption.IGNORE_CASE)
+
+    /**
+     * Reduces a stored Xtream server URL to its base: drops any query and fragment, strips a trailing
+     * `player_api.php`/`get.php`/`xmltv.php` and trailing slashes, and keeps a path prefix such as `/panel`.
+     * Already clean URLs are returned unchanged.
+     */
+    fun normalizeServerUrl(serverUrl: String): String {
+        var url = serverUrl.trim().substringBefore('#').substringBefore('?').trimEnd('/')
+        while (true) {
+            val match = endpointFileSuffixRegex.find(url) ?: break
+            val stripped = url.substring(0, match.range.first)
+            // Never eat into the scheme/authority separator (e.g. "http://player_api.php").
+            if (!stripped.substringAfter("://", "").isNotEmpty()) break
+            url = stripped.trimEnd('/')
+        }
+        return url
+    }
+
     fun buildPlayerApiUrl(
         serverUrl: String,
         username: String,
@@ -115,7 +134,7 @@ object XtreamUrlFactory {
             XtreamStreamKind.LIVE -> normalizedExtension ?: "ts"
             XtreamStreamKind.MOVIE, XtreamStreamKind.SERIES -> normalizedExtension ?: "mp4"
         }
-        return serverUrl.trimEnd('/') + "/${kind.pathSegment}/" +
+        return normalizeServerUrl(serverUrl) + "/${kind.pathSegment}/" +
             encodePathSegment(username) + "/" +
             encodePathSegment(password) + "/" +
             encodePathSegment(streamId.toString()) + "." + encodePathSegment(ext)
@@ -131,7 +150,7 @@ object XtreamUrlFactory {
         containerExtension: String? = null
     ): String {
         val ext = normalizeContainerExtension(containerExtension) ?: "ts"
-        return serverUrl.trimEnd('/') + "/timeshift/" +
+        return normalizeServerUrl(serverUrl) + "/timeshift/" +
             encodePathSegment(username) + "/" +
             encodePathSegment(password) + "/" +
             encodePathSegment(durationMinutes.toString()) + "/" +
@@ -149,7 +168,7 @@ object XtreamUrlFactory {
         containerExtension: String? = null
     ): String {
         val ext = normalizeContainerExtension(containerExtension) ?: "ts"
-        return serverUrl.trimEnd('/') + "/timeshifts/" +
+        return normalizeServerUrl(serverUrl) + "/timeshifts/" +
             encodePathSegment(username) + "/" +
             encodePathSegment(password) + "/" +
             encodePathSegment(durationMinutes.toString()) + "/" +
@@ -275,7 +294,7 @@ object XtreamUrlFactory {
         password: String,
         streamId: Long
     ): Boolean = runCatching {
-        val prefix = serverUrl.trimEnd('/') + "/"
+        val prefix = normalizeServerUrl(serverUrl) + "/"
         if (!url.startsWith(prefix) || !StreamEntryUrlPolicy.isAllowed(url)) return@runCatching false
         val relative = URI(url.removePrefix(prefix))
         val segments = relative.rawPath.split('/')
@@ -420,7 +439,7 @@ object XtreamUrlFactory {
         val query = queryParams.joinToString("&") { (key, value) ->
             "${encodeQueryComponent(key)}=${encodeQueryComponent(value)}"
         }
-        return serverUrl.trimEnd('/') + "/$path?$query"
+        return normalizeServerUrl(serverUrl) + "/$path?$query"
     }
 
     private fun parseQuery(rawQuery: String?): Map<String, String> {
@@ -462,6 +481,8 @@ object XtreamUrlFactory {
         if (trimmed.length > 8192) return null
         // Validate the value is a permitted stream URL; rejected values are dropped here
         // rather than surfaced as a playback error later.
-        return trimmed.takeIf { StreamEntryUrlPolicy.isAllowed(it) }
+        // Percent-encode unescaped spaces, brackets etc. (common in CDN file names) so the URL is
+        // stored encoded rather than dropped; scheme and control-separator checks still apply.
+        return StreamEntryUrlPolicy.encodeIllegalCharacters(trimmed).takeIf { StreamEntryUrlPolicy.isAllowed(it) }
     }
 }

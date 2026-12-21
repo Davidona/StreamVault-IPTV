@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">Another recording overlaps with this one.</string>
     <string name="recording_failure_provider_limit">The provider\'s connection limit was reached.</string>
     <string name="recording_failure_unknown">The recording stopped because of an unexpected error.</string>
+    <string name="recording_failure_background_start">Android blocked this recording from starting in the background. Allow exact alarms for StreamVault in the system settings.</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">Recordings in progress: %1$d</string>
     <string name="recording_service_starting">Starting recording service</string>
@@ -25,4 +26,7 @@
     <string name="recording_time_limit_title">Recording stopped early: %1$s</string>
     <string name="recording_time_limit_body_kept">Android\'s 6-hour daily limit for background recording was reached. The part recorded so far was kept.</string>
     <string name="recording_time_limit_body_empty">Android\'s 6-hour daily limit for background recording was reached before anything was recorded.</string>
+    <string name="sync_notification_channel_name">Background sync</string>
+    <string name="sync_notification_catalog_title">Updating channels and playlists</string>
+    <string name="sync_notification_guide_title">Updating the TV guide</string>
 </resources>

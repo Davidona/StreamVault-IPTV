@@ -24,4 +24,19 @@
     <string name="player_conn_sched_keep">Συνέχεια παρακολούθησης του %1$s</string>
     <string name="player_conn_sched_countdown">Μετάβαση σε %1$d δ</string>
     <string name="player_conn_other_channel">άλλο κανάλι</string>
+    <string name="player_auto_revert_blocked_recording">Δεν ήταν δυνατή η επιστροφή στο προηγούμενο κανάλι επειδή μια εγγραφή χρησιμοποιεί τη σύνδεσή σας.</string>
+    <string name="player_stream_resolution_failed">Δεν ήταν δυνατή η λήψη ροής για αναπαραγωγή αυτού του στοιχείου. Δοκιμάστε ξανά.</string>
+    <string name="player_portal_playback_path_unsupported">Αυτή η πύλη απαιτεί διαφορετική διαδρομή αναπαραγωγής από την προεπιλεγμένη εντολή.</string>
+    <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
+    <string name="player_episode_code_format">S%1$dE%2$d</string>
+    <string name="player_phone_brightness_percent">Φωτεινότητα %1$d%%</string>
+    <string name="player_phone_volume_percent">Ένταση %1$d%%</string>
+    <string name="player_phone_unlock">Ξεκλείδωμα χειριστηρίων</string>
+    <string name="player_phone_next_channel">Επόμενο κανάλι</string>
+    <string name="player_phone_previous_channel">Προηγούμενο κανάλι</string>
+    <string name="player_phone_back">Πίσω</string>
+    <string name="player_phone_lock">Κλείδωμα χειριστηρίων</string>
+    <string name="player_phone_rotate">Περιστροφή οθόνης</string>
+    <string name="player_phone_fullscreen">Πλήρης οθόνη</string>
+    <string name="player_phone_channels">Κανάλια</string>
 </resources>

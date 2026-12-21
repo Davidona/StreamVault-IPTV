@@ -39,6 +39,7 @@
     <string name="settings_page_live_filters_description">チャンネルの上に表示するショートカットを選択します。</string>
     <string name="settings_page_timeshift">ライブ再生とタイムシフト</string>
     <string name="settings_page_timeshift_description">ライブ TV を一時停止し、ストリーム形式を選択し、チャンネル切り替えを管理します。</string>
+    <string name="settings_page_clock">時計</string>
     <string name="settings_page_clock_description">見ながら時計を表示し、その位置とスタイルを選択します。</string>
     <string name="settings_page_multiview">マルチビュー</string>
     <string name="settings_page_multiview_description">画面配置やプロバイダ接続制限など。</string>

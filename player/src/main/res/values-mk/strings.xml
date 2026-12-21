@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">Репродукцијата не може да започне. Обидете се со друг пренос.</string>
     <string name="player_track_closed_captions">Затворени титлови</string>
     <string name="player_track_closed_captions_numbered">Затворени титлови %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (надворешни)</string>
     <string name="player_error_timeout">Времето за поврзување истече.</string>
     <string name="player_error_server_not_found">Серверот не е пронајден. Проверете ја мрежната врска.</string>
     <string name="player_error_connect_failed">Не може да се поврзе со серверот.</string>
@@ -29,6 +30,8 @@
     <string name="player_error_drm_provisioning_failed">DRM-провизијата не успеа.</string>
     <string name="player_error_drm_generic">DRM грешка. Оваа содржина можеби бара лиценца.</string>
     <string name="player_error_no_audio_decoder">Нема компатибилен аудиодекодер за овој пренос (%1$s). Аудиокодекот не е поддржан на овој уред.</string>
+    <string name="player_error_drm_keys_missing">Недостасуваат DRM клучеви. Овој стрим е шифриран и не може да се дешифрира на овој уред.</string>
+    <string name="player_error_no_video_decoder">Нема компатибилен видео декодер за овој стрим (%1$s). Видео кодекот не е поддржан на овој уред.</string>
     <string name="player_error_video_stalled">Репродукцијата на видеото запре. Обидете се со друг пренос.</string>
     <string name="player_error_video_stalled_deferred">Репродукцијата на видеото запре. Автоматското обновување не беше обидено за да не се отвора уште една врска со операторот.</string>
     <string name="player_error_video_stalled_device">Репродукцијата на видеото запре на овој уред. Обидете се со друг пренос или отворете ја дијагностиката.</string>

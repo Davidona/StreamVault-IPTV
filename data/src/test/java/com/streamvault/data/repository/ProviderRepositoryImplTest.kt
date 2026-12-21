@@ -51,10 +51,15 @@ import com.streamvault.data.remote.stalker.StalkerRemoteIdentityResolver
 import com.streamvault.data.provider.toProviderSnapshot
 import com.streamvault.data.mapper.toEntity
 import com.streamvault.data.sync.SyncManager
+import com.streamvault.data.sync.ProviderSectionDataPurger
+import com.streamvault.data.sync.ProviderSectionTransitions
+import com.streamvault.data.sync.PurgedSection
+import com.streamvault.data.local.dao.XtreamIndexJobDao
 import com.streamvault.data.sync.ProviderWorkflowDisposition
 import com.streamvault.data.sync.ProviderWorkflowOutcome
 import com.streamvault.data.sync.ProviderWorkflowRunner
 import com.streamvault.data.sync.ProviderWorkflowCommitFence
+import com.streamvault.domain.model.ActiveLiveSource
 import com.streamvault.domain.model.ProviderEpgSyncMode
 import com.streamvault.domain.model.ProviderSavedWithSyncErrorException
 import com.streamvault.domain.model.Result
@@ -72,18 +77,23 @@ import com.streamvault.domain.model.ProviderXtreamLiveSyncMode
 import com.streamvault.domain.model.GuideSourcePolicy
 import com.streamvault.domain.model.LiveStreamFormatMode
 import com.streamvault.domain.model.XtreamConfig
+import com.streamvault.domain.model.StalkerConfig
+import com.streamvault.domain.model.StalkerDeviceIdentity
+import com.streamvault.domain.model.ProviderContentSection
 import com.streamvault.domain.model.SyncMetadata
 import com.streamvault.domain.repository.SyncMetadataRepository
 import com.streamvault.domain.repository.LiveChannelOrderRepository
 import com.streamvault.domain.repository.ProviderSetupRequest
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.argThat
 import org.mockito.kotlin.doAnswer
+import org.mockito.kotlin.doSuspendableAnswer
 import org.mockito.kotlin.clearInvocations
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.inOrder
@@ -141,7 +151,8 @@ class ProviderRepositoryImplTest {
     private fun createRepository(
         transactionRunner: DatabaseTransactionRunner = this.transactionRunner,
         combinedProfiles: com.streamvault.data.local.dao.CombinedM3uProfileDao? = null,
-        combinedMembers: com.streamvault.data.local.dao.CombinedM3uProfileMemberDao? = null
+        combinedMembers: com.streamvault.data.local.dao.CombinedM3uProfileMemberDao? = null,
+        sectionTransitions: ProviderSectionTransitions? = null
     ) = ProviderRepositoryImpl(
         providerDao = providerDao,
         providerSnapshotDao = providerSnapshotDao,
@@ -177,6 +188,7 @@ class ProviderRepositoryImplTest {
         liveChannelOrderRepository = liveChannelOrderRepository,
         combinedProfileDao = combinedProfiles,
         combinedMemberDao = combinedMembers,
+        sectionTransitions = sectionTransitions,
         appContext = appContext
     )
 
@@ -184,6 +196,16 @@ class ProviderRepositoryImplTest {
 
     init {
         whenever(preferencesRepository.xtreamBase64TextCompatibility).thenReturn(flowOf(false))
+        whenever(preferencesRepository.activeLiveSource).thenReturn(flowOf(null))
+        kotlinx.coroutines.runBlocking {
+            whenever(programDao.deleteByProviderChunk(any(), any())).thenReturn(0)
+            whenever(channelDao.deleteByProviderChunk(any(), any())).thenReturn(0)
+            whenever(movieDao.deleteByProviderChunk(any(), any())).thenReturn(0)
+            whenever(seriesDao.deleteByProviderChunk(any(), any())).thenReturn(0)
+            whenever(providerDao.getAllSync()).thenReturn(emptyList())
+            whenever(preferencesRepository.setLastActiveProviderId(any())).thenReturn(Unit)
+            whenever(preferencesRepository.setActiveLiveSource(anyOrNull())).thenReturn(Unit)
+        }
         whenever(credentialCrypto.encryptIfNeeded(any())).thenAnswer { invocation ->
             invocation.getArgument<String>(0)
         }
@@ -210,7 +232,7 @@ class ProviderRepositoryImplTest {
             }
             whenever(
                 syncManager.syncWithProviderOverride(
-                    any(), any(), anyOrNull(), anyOrNull(), anyOrNull(), any(), anyOrNull(), anyOrNull()
+                    any(), any(), anyOrNull(), anyOrNull(), any(), anyOrNull(), anyOrNull()
                 )
             ).thenReturn(Result.success(Unit))
             whenever(categoryDao.getByProviderAndTypeSync(any(), any())).thenReturn(emptyList())
@@ -308,6 +330,48 @@ class ProviderRepositoryImplTest {
     }
 
     @Test
+    fun `updateProvider writes only the name and leaves sync-owned columns alone`() = runTest {
+        whenever(credentialCrypto.decryptIfNeeded(any())).thenAnswer { invocation ->
+            invocation.getArgument<String>(0)
+        }
+        val codec = ProviderConfigurationCodec(gson, credentialCrypto)
+        val storedConfiguration = XtreamConfig(serverUrl = "https://example.com", username = "user", password = "secret")
+        val encodedConfiguration = codec.encode(storedConfiguration)
+        val identityKey = codec.identityKey(storedConfiguration)
+        whenever(providerSnapshotDao.getConfig(7L)).thenReturn(
+            ProviderConfigEntity(
+                providerId = 7L,
+                type = ProviderType.XTREAM_CODES,
+                schemaVersion = storedConfiguration.schemaVersion,
+                configurationGeneration = 3L,
+                identityKey = identityKey,
+                encryptedConfigJson = encodedConfiguration,
+                updatedAt = 1L
+            )
+        )
+        whenever(providerSnapshotDao.commitConfiguration(any())).thenReturn(true)
+
+        // A stale copy: claims to be active with an old status and sync time.
+        val staleCopy = Provider(
+            id = 7L,
+            name = "Renamed",
+            type = ProviderType.XTREAM_CODES,
+            serverUrl = storedConfiguration.serverUrl,
+            username = storedConfiguration.username,
+            password = "",
+            isActive = true,
+            status = ProviderStatus.ERROR,
+            lastSyncedAt = 5L
+        )
+
+        assertThat(repository.updateProvider(staleCopy).isSuccess).isTrue()
+
+        verify(providerDao).updateName(7L, "Renamed")
+        verify(providerDao, never()).update(any())
+        verify(providerDao, never()).deactivateAll()
+    }
+
+    @Test
     fun `buildStalkerSearchIndexOnce resets terminal crawl progress before queueing fresh jobs`() = runTest {
         whenever(providerDao.getById(7L)).thenReturn(
             ProviderEntity(
@@ -344,6 +408,56 @@ class ProviderRepositoryImplTest {
             assertThat(job.lastError).isNull()
         }
         verify(syncManager).scheduleStalkerIndexSync(7L, force = false)
+    }
+
+    private fun stalkerEntityForSearchIndex() = ProviderEntity(
+        id = 7L,
+        name = "Stalker",
+        type = ProviderType.STALKER_PORTAL,
+        serverUrl = "https://portal.example.com",
+        status = ProviderStatus.ACTIVE
+    )
+
+    private fun stalkerWith(vararg off: com.streamvault.domain.model.ProviderContentSection) =
+        Provider(
+            id = 7L, name = "Stalker", type = ProviderType.STALKER_PORTAL, serverUrl = "https://portal.example.com",
+            stalkerMacAddress = "00:11:22:33:44:55", disabledContentSections = off.toSet()
+        ).toProviderSnapshot()
+
+    @Test
+    fun `buildStalkerSearchIndexOnce skips a disabled section`() = runTest {
+        whenever(providerDao.getById(7L)).thenReturn(stalkerEntityForSearchIndex())
+        whenever(providerCapabilityResolver.snapshot(7L))
+            .thenReturn(stalkerWith(com.streamvault.domain.model.ProviderContentSection.MOVIES))
+
+        val result = repository.buildStalkerSearchIndexOnce(7L)
+
+        assertThat(result.isSuccess).isTrue()
+        verify(movieCategoryHydrationDao, org.mockito.kotlin.never()).deleteByProvider(any())
+        verify(seriesCategoryHydrationDao).deleteByProvider(7L)
+        val jobs = argumentCaptor<StalkerIndexJobEntity>()
+        verify(stalkerIndexJobDao).upsert(jobs.capture())
+        assertThat(jobs.allValues.map { it.section }).containsExactly(ContentType.SERIES)
+        verify(syncManager).scheduleStalkerIndexSync(7L, force = false)
+    }
+
+    @Test
+    fun `buildStalkerSearchIndexOnce with every VOD section off queues nothing and succeeds`() = runTest {
+        whenever(providerDao.getById(7L)).thenReturn(stalkerEntityForSearchIndex())
+        whenever(providerCapabilityResolver.snapshot(7L)).thenReturn(
+            stalkerWith(
+                com.streamvault.domain.model.ProviderContentSection.MOVIES,
+                com.streamvault.domain.model.ProviderContentSection.SERIES
+            )
+        )
+
+        val result = repository.buildStalkerSearchIndexOnce(7L)
+
+        assertThat(result.isSuccess).isTrue()
+        verify(movieCategoryHydrationDao, org.mockito.kotlin.never()).deleteByProvider(any())
+        verify(seriesCategoryHydrationDao, org.mockito.kotlin.never()).deleteByProvider(any())
+        verify(stalkerIndexJobDao, org.mockito.kotlin.never()).upsert(any())
+        verify(syncManager, org.mockito.kotlin.never()).scheduleStalkerIndexSync(any(), any(), any(), any(), any())
     }
 
     @Test
@@ -412,6 +526,63 @@ class ProviderRepositoryImplTest {
     }
 
     @Test
+    fun `setupProvider saves disabled content sections for Stalker`() = runTest {
+        StalkerProvider.clearSharedAuthCacheForTests()
+        whenever(providerDao.insert(any())).thenReturn(41L)
+        whenever(credentialCrypto.encryptIfNeeded(any())).thenAnswer { invocation ->
+            invocation.arguments.first() as String
+        }
+        doAnswer { invocation ->
+            val profile = invocation.getArgument<StalkerDeviceProfile>(0)
+            if (profile.requireCatalogValidation) {
+                Result.error(
+                    "Authentication succeeded, but Live TV readiness could not be verified.",
+                    StalkerApiError.ReadinessInconclusive(
+                        evidenceCode = "LIVE_BUDGET_EXHAUSTED",
+                        cause = java.io.IOException("temporary Live timeout")
+                    )
+                )
+            } else {
+                Result.success(
+                    StalkerSession(
+                        loadUrl = "https://portal.example.com/server/load.php",
+                        portalReferer = "https://portal.example.com/c/",
+                        token = "token"
+                    ) to StalkerProviderProfile(accountName = "MAG", statusLabel = "1", authAccess = true)
+                )
+            }
+        }.whenever(stalkerApiService).authenticate(any())
+
+        val result = repository.setupProvider(
+            ProviderSetupRequest.Configured(
+                name = "MAG",
+                configuration = StalkerConfig(
+                    portalUrl = "https://portal.example.com/c/",
+                    device = StalkerDeviceIdentity(macAddress = "00:1A:79:12:34:56"),
+                    authMode = StalkerAuthMode.MAC_ONLY,
+                    transportGrant = StalkerTransportGrant(
+                        mode = StalkerTransportMode.VERIFIED_HTTPS,
+                        origin = StalkerTransportOrigin("https", "portal.example.com", 443),
+                        consentedAt = 0L
+                    ),
+                    disabledContentSections = setOf(ProviderContentSection.MOVIES)
+                ),
+                saveWithoutVerification = true
+            )
+        )
+
+        val saved = ((result as Result.Error).exception as ProviderSavedWithSyncErrorException).provider
+        assertThat(saved.disabledContentSections).containsExactly(ProviderContentSection.MOVIES)
+        val committed = argumentCaptor<ProviderConfigEntity>()
+        verify(providerSnapshotDao, org.mockito.kotlin.atLeastOnce()).commitConfiguration(committed.capture())
+        val storedSections = JsonParser.parseString(committed.lastValue.encryptedConfigJson)
+            .asJsonObject
+            .getAsJsonArray("disabledContentSections")
+            .map { it.asString }
+        assertThat(storedSections).containsExactly("MOVIES")
+    }
+
+    @Test
     fun `deleteProvider cancels recording and reminder alarms before deleting provider rows`() = runTest {
         whenever(recordingRunDao.getIdsByProvider(7L)).thenReturn(listOf("run-1", "run-2"))
         whenever(programReminderDao.getIdsByProvider(7L)).thenReturn(listOf(11L, 12L))
@@ -429,7 +600,7 @@ class ProviderRepositoryImplTest {
             ProviderDeletionCleanupWorker.SYNC_RUNTIME,
             ProviderDeletionCleanupWorker.LIVE_USAGE
         ).inOrder()
-        verify(programDao).deleteByProvider(7L)
+        verify(programDao).deleteByProviderChunk(eq(7L), any())
         verify(providerDao).delete(7L)
         verify(providerDeletionCleanupEnqueuer, org.mockito.kotlin.atLeastOnce()).enqueue()
         verify(recordingAlarmScheduler, never()).cancel(any())
@@ -458,8 +629,8 @@ class ProviderRepositoryImplTest {
         whenever(programReminderDao.getIdsByProvider(7L)).thenReturn(emptyList())
         doAnswer {
             events += "programs:delete"
-            Unit
-        }.whenever(programDao).deleteByProvider(7L)
+            0
+        }.whenever(programDao).deleteByProviderChunk(eq(7L), any())
         doAnswer {
             events += "provider:delete"
             Unit
@@ -475,10 +646,106 @@ class ProviderRepositoryImplTest {
         assertThat(events).containsExactly(
             "transaction:start",
             "programs:delete",
+            "transaction:end",
+            // staging guide rows (-providerId) of an interrupted import
+            "transaction:start",
+            "transaction:end",
+            "transaction:start",
+            "transaction:end",
+            "transaction:start",
+            "transaction:end",
+            "transaction:start",
+            "transaction:end",
+            "transaction:start",
             "provider:delete",
             "transaction:end",
             "cleanup:enqueue"
         ).inOrder()
+    }
+
+    @Test
+    fun `deleteProvider removes large tables in chunked transactions and deletes the provider row last`() = runTest {
+        val events = mutableListOf<String>()
+        var open = 0
+        val maxChunk = 5_000
+        val trackedTransactionRunner = object : DatabaseTransactionRunner {
+            override suspend fun <T> inTransaction(block: suspend () -> T): T {
+                open++
+                events += "tx"
+                return try { block() } finally { open-- }
+            }
+            override suspend fun checkpointWal() { events += "checkpoint" }
+        }
+        val trackedRepository = createRepository(transactionRunner = trackedTransactionRunner)
+        whenever(recordingRunDao.getIdsByProvider(7L)).thenReturn(emptyList())
+        whenever(programReminderDao.getIdsByProvider(7L)).thenReturn(emptyList())
+        whenever(programDao.countByProvider(7L)).thenReturn(maxChunk * 2 + 10)
+        val remaining = intArrayOf(maxChunk * 2 + 10)
+        doAnswer {
+            assertThat(open).isEqualTo(1)
+            val deleted = minOf(remaining[0], maxChunk)
+            remaining[0] -= deleted
+            events += "programs:$deleted"
+            deleted
+        }.whenever(programDao).deleteByProviderChunk(eq(7L), any())
+        doAnswer { events += "provider:delete"; Unit }.whenever(providerDao).delete(7L)
+        val fractions = mutableListOf<Float>()
+
+        val result = trackedRepository.deleteProvider(7L) { fractions.add(it.fraction!!); Unit }
+
+        assertThat(result.isSuccess).isTrue()
+        assertThat(events.filter { it.startsWith("programs:") })
+            .containsExactly("programs:5000", "programs:5000", "programs:10").inOrder()
+        assertThat(events.count { it == "tx" }).isAtLeast(4)
+        assertThat(events.indexOf("provider:delete")).isGreaterThan(events.lastIndexOf("programs:10"))
+        assertThat(events.last()).isEqualTo("checkpoint")
+        assertThat(fractions.toSet().size).isGreaterThan(3)
+    }
+
+    @Test
+    fun `deleteProvider runs to completion when its caller is cancelled and clears the staging guide rows`() = runTest {
+        whenever(recordingRunDao.getIdsByProvider(7L)).thenReturn(emptyList())
+        whenever(programReminderDao.getIdsByProvider(7L)).thenReturn(emptyList())
+        val chunk = 5_000
+        lateinit var deleteJob: kotlinx.coroutines.Job
+        var firstChunk = true
+        val chunkedProviderIds = mutableListOf<Long>()
+        doAnswer { invocation ->
+            chunkedProviderIds += invocation.getArgument<Long>(0)
+            if (firstChunk) {
+                firstChunk = false
+                deleteJob.cancel()
+                chunk // a full chunk, so the loop yields and continues
+            } else {
+                0
+            }
+        }.whenever(programDao).deleteByProviderChunk(any(), any())
+        var providerRowDeleted = false
+        doAnswer { providerRowDeleted = true; Unit }.whenever(providerDao).delete(7L)
+
+        deleteJob = launch { repository.deleteProvider(7L) }
+        deleteJob.join()
+
+        assertThat(providerRowDeleted).isTrue()
+        assertThat(chunkedProviderIds).contains(-7L)
+    }
+
+    @Test
+    fun `addProvider propagates cancellation instead of returning an error result`() = runTest {
+        val cancellingRunner = object : DatabaseTransactionRunner {
+            override suspend fun <T> inTransaction(block: suspend () -> T): T =
+                throw kotlinx.coroutines.CancellationException("cancelled")
+        }
+        val cancellingRepository = createRepository(transactionRunner = cancellingRunner)
+
+        try {
+            cancellingRepository.addProvider(
+                Provider(id = 0, name = "P", type = ProviderType.M3U, serverUrl = "https://x/y.m3u", m3uUrl = "https://x/y.m3u")
+            )
+            org.junit.Assert.fail("expected cancellation")
+        } catch (expected: kotlinx.coroutines.CancellationException) {
+            // propagated
+        }
     }
 
     @Test
@@ -495,7 +762,7 @@ class ProviderRepositoryImplTest {
         val result = repository.deleteProvider(7L)
 
         assertThat(result.isSuccess).isTrue()
-        verify(programDao).deleteByProvider(7L)
+        verify(programDao).deleteByProviderChunk(eq(7L), any())
         verify(providerDao).delete(7L)
         assertThat(cleanupAttempted).isTrue()
         verify(recordingAlarmScheduler, never()).cancel(any())
@@ -516,7 +783,7 @@ class ProviderRepositoryImplTest {
         whenever(providerSnapshotDao.findProviderIdByIdentityKey(any())).thenReturn(existingProvider.id)
         whenever(providerDao.getById(existingProvider.id)).thenReturn(existingProvider.toEntity())
         whenever(providerCapabilityResolver.snapshot(existingProvider.id)).thenReturn(existingProvider.toProviderSnapshot())
-        whenever(syncManager.sync(5L, false, null, null, null, false, true)).thenReturn(Result.success(Unit))
+        whenever(syncManager.sync(5L, false, null, null, false, true)).thenReturn(Result.success(Unit))
         whenever(syncManager.currentSyncState(5L)).thenReturn(SyncState.Success(123L))
 
         val result = repository.validateM3u(
@@ -549,7 +816,7 @@ class ProviderRepositoryImplTest {
                 status = ProviderStatus.PARTIAL
             )
         )
-        whenever(syncManager.sync(eq(9L), eq(false), anyOrNull(), anyOrNull(), anyOrNull(), eq(false), eq(true)))
+        whenever(syncManager.sync(eq(9L), eq(false), anyOrNull(), anyOrNull(), eq(false), eq(true)))
             .thenReturn(Result.error("timeout"))
 
         val result = repository.validateM3u(
@@ -571,6 +838,69 @@ class ProviderRepositoryImplTest {
         verify(syncManager).scheduleProviderSyncResume(9L)
     }
 
+    private suspend fun stubNewM3uCancelledDuringSync(cause: kotlinx.coroutines.CancellationException) {
+        whenever(credentialCrypto.encryptIfNeeded("")).thenReturn("")
+        whenever(providerDao.insert(any())).thenReturn(9L)
+        // deleteProvider reads alarm ids before removing rows; unstubbed suspend lists come back null.
+        whenever(recordingRunDao.getIdsByProvider(9L)).thenReturn(emptyList())
+        whenever(programReminderDao.getIdsByProvider(9L)).thenReturn(emptyList())
+        whenever(providerDao.getById(9L)).thenReturn(
+            ProviderEntity(
+                id = 9L,
+                name = "Playlist",
+                type = ProviderType.M3U,
+                serverUrl = "https://example.com/list.m3u",
+                m3uUrl = "https://example.com/list.m3u",
+                isActive = false,
+                status = ProviderStatus.PARTIAL
+            )
+        )
+        whenever(syncManager.sync(eq(9L), eq(false), anyOrNull(), anyOrNull(), eq(false), eq(true)))
+            .thenAnswer { throw cause }
+    }
+
+    @Test
+    fun `validateM3u rethrows cancellation and discards the new inactive row on explicit user cancel`() = runTest {
+        stubNewM3uCancelledDuringSync(com.streamvault.domain.provider.ProviderSetupCancelledException())
+
+        try {
+            repository.validateM3u(
+                url = "https://example.com/list.m3u",
+                name = "Playlist",
+                epgSyncMode = ProviderEpgSyncMode.UPFRONT,
+                m3uVodClassificationEnabled = false,
+                onProgress = {},
+                id = null
+            )
+            org.junit.Assert.fail("expected cancellation")
+        } catch (expected: kotlinx.coroutines.CancellationException) {
+            // propagated, not converted into an error result
+        }
+
+        verify(providerDao).delete(9L)
+    }
+
+    @Test
+    fun `validateM3u rethrows incidental cancellation and keeps the saved row for resume`() = runTest {
+        stubNewM3uCancelledDuringSync(kotlinx.coroutines.CancellationException("screen closed"))
+
+        try {
+            repository.validateM3u(
+                url = "https://example.com/list.m3u",
+                name = "Playlist",
+                epgSyncMode = ProviderEpgSyncMode.UPFRONT,
+                m3uVodClassificationEnabled = false,
+                onProgress = {},
+                id = null
+            )
+            org.junit.Assert.fail("expected cancellation")
+        } catch (expected: kotlinx.coroutines.CancellationException) {
+            // propagated
+        }
+
+        verify(providerDao, never()).delete(any())
+    }
+
     @Test
     fun `validateM3u persists new provider inactive until onboarding succeeds`() = runTest {
         whenever(credentialCrypto.encryptIfNeeded("")).thenReturn("")
@@ -586,7 +916,7 @@ class ProviderRepositoryImplTest {
                 status = ProviderStatus.PARTIAL
             )
         )
-        whenever(syncManager.sync(9L, false, null, null, null, false, true)).thenReturn(Result.success(Unit))
+        whenever(syncManager.sync(9L, false, null, null, false, true)).thenReturn(Result.success(Unit))
         whenever(syncManager.currentSyncState(9L)).thenReturn(SyncState.Success(123L))
 
         val result = repository.validateM3u(
@@ -605,6 +935,69 @@ class ProviderRepositoryImplTest {
         verify(providerDao).setActive(9L)
     }
 
+    private suspend fun arrangeSuccessfulNewM3uOnboarding(otherProviders: List<ProviderEntity>) {
+        whenever(credentialCrypto.encryptIfNeeded("")).thenReturn("")
+        whenever(providerDao.insert(any())).thenReturn(9L)
+        whenever(providerDao.getAllSync()).thenReturn(otherProviders)
+        whenever(providerDao.getById(9L)).thenReturn(
+            ProviderEntity(
+                id = 9L,
+                name = "Playlist",
+                type = ProviderType.M3U,
+                serverUrl = "https://example.com/list.m3u",
+                m3uUrl = "https://example.com/list.m3u",
+                isActive = false,
+                status = ProviderStatus.PARTIAL
+            )
+        )
+        whenever(syncManager.sync(9L, false, null, null, false, true)).thenReturn(Result.success(Unit))
+        whenever(syncManager.currentSyncState(9L)).thenReturn(SyncState.Success(123L))
+    }
+
+    private suspend fun addNewM3u(): Result<Provider> = repository.validateM3u(
+        url = "https://example.com/list.m3u",
+        name = "Playlist",
+        epgSyncMode = ProviderEpgSyncMode.UPFRONT,
+        m3uVodClassificationEnabled = false,
+        onProgress = null,
+        id = null
+    )
+
+    @Test
+    fun `first provider onboarding activates it and selects its live source`() = runTest {
+        arrangeSuccessfulNewM3uOnboarding(otherProviders = emptyList())
+
+        val result = addNewM3u()
+
+        assertThat(result.isSuccess).isTrue()
+        assertThat((result as Result.Success).data.isActive).isTrue()
+        verify(providerDao).setActive(9L)
+        verify(preferencesRepository).setLastActiveProviderId(9L)
+        verify(preferencesRepository).setActiveLiveSource(ActiveLiveSource.ProviderSource(9L))
+    }
+
+    @Test
+    fun `adding a provider while another is active leaves active provider and live source untouched`() = runTest {
+        val active = ProviderEntity(
+            id = 1L,
+            name = "Existing",
+            type = ProviderType.M3U,
+            serverUrl = "https://other.example.com/list.m3u",
+            m3uUrl = "https://other.example.com/list.m3u",
+            isActive = true,
+            status = ProviderStatus.ACTIVE
+        )
+        arrangeSuccessfulNewM3uOnboarding(otherProviders = listOf(active))
+
+        val result = addNewM3u()
+
+        assertThat(result.isSuccess).isTrue()
+        assertThat((result as Result.Success).data.isActive).isFalse()
+        verify(providerDao, never()).setActive(any())
+        verify(preferencesRepository, never()).setLastActiveProviderId(any())
+        verify(preferencesRepository, never()).setActiveLiveSource(anyOrNull())
+    }
+
     @Test
     fun `refreshProviderData leaves xtream provider inactive partial when sync commits no live channels`() = runTest {
         whenever(providerDao.getById(9L)).thenReturn(
@@ -619,14 +1012,13 @@ class ProviderRepositoryImplTest {
                 lastSyncedAt = 0L
             )
         )
-        whenever(syncManager.sync(9L, false, null, null, null)).thenReturn(Result.success(Unit))
+        whenever(syncManager.sync(9L, false, null, null)).thenReturn(Result.success(Unit))
         whenever(syncManager.currentSyncState(9L)).thenReturn(SyncState.Success(123L))
         whenever(channelDao.getCount(9L)).thenReturn(flowOf(0))
 
         val result = repository.refreshProviderData(
             providerId = 9L,
             force = false,
-            movieFastSyncOverride = null,
             epgSyncModeOverride = null,
             onProgress = null
         )
@@ -653,9 +1045,10 @@ class ProviderRepositoryImplTest {
         )
         whenever(providerDao.getById(9L)).thenReturn(provider.toEntity())
         whenever(providerCapabilityResolver.snapshot(9L)).thenReturn(provider.toProviderSnapshot())
-        whenever(syncManager.sync(9L, false, null, null, null)).thenReturn(Result.success(Unit))
+        whenever(syncManager.sync(9L, false, null, null)).thenReturn(Result.success(Unit))
         whenever(syncManager.currentSyncState(9L)).thenReturn(SyncState.Success(123L))
         whenever(channelDao.getCount(9L)).thenReturn(flowOf(1))
+        whenever(channelDao.getSecondaryMembershipsSync(9L)).thenReturn(emptyList())
         whenever(channelDao.getByProviderSync(9L)).thenReturn(
             listOf(ChannelEntity(id = 444L, streamId = 800L, name = "News", categoryId = 51L, providerId = 9L))
         )
@@ -666,7 +1059,6 @@ class ProviderRepositoryImplTest {
         val result = repository.refreshProviderData(
             providerId = 9L,
             force = false,
-            movieFastSyncOverride = null,
             epgSyncModeOverride = null,
             onProgress = null
         )
@@ -696,9 +1088,10 @@ class ProviderRepositoryImplTest {
             serverUrl = "https://example.com", createdAt = 123L)
         whenever(providerDao.getById(9L)).thenReturn(provider.toEntity())
         whenever(providerCapabilityResolver.snapshot(9L)).thenReturn(provider.toProviderSnapshot())
-        whenever(syncManager.sync(9L, false, null, null, null)).thenReturn(Result.success(Unit))
+        whenever(syncManager.sync(9L, false, null, null)).thenReturn(Result.success(Unit))
         whenever(syncManager.currentSyncState(9L)).thenReturn(SyncState.Success(123L))
         whenever(channelDao.getCount(9L)).thenReturn(flowOf(1))
+        whenever(channelDao.getSecondaryMembershipsSync(9L)).thenReturn(emptyList())
         whenever(channelDao.getByProviderSync(9L)).thenReturn(listOf(
             ChannelEntity(id = 444L, streamId = 800L, name = "News", categoryId = 51L, providerId = 9L)))
         whenever(categoryDao.getByProviderAndTypeSync(9L, ContentType.LIVE.name)).thenReturn(listOf(
@@ -709,11 +1102,19 @@ class ProviderRepositoryImplTest {
             com.streamvault.data.local.entity.CombinedM3uProfileMemberWithProvider(id = 1L, profileId = 31L,
                 providerId = 9L, priority = 0, enabled = true, providerName = "Playlist")))
         val repo = createRepository(combinedProfiles = profiles, combinedMembers = members)
-        assertThat(repo.refreshProviderData(9L, false, null, null, null).isSuccess).isTrue()
+        assertThat(repo.refreshProviderData(9L, false, null, null).isSuccess).isTrue()
         verify(liveChannelOrderRepository).reconcileCompleteCatalog(eq("combined:profile-uuid"), argThat {
             val key = this["live:all"]?.singleOrNull()
             key != null && key.startsWith("provider:") && key.endsWith("|stream:800") &&
                 this["live:category:news"] == listOf(key)
+        })
+        // Split categories are listed, ordered and therefore reconciled as "provider › category".
+        whenever(profiles.getAll()).thenReturn(flowOf(listOf(
+            com.streamvault.data.local.entity.CombinedM3uProfileEntity(
+                id = 31L, identityKey = "profile-uuid", name = "Combined", mergeLiveCategories = false))))
+        assertThat(repo.refreshProviderData(9L, false, null, null).isSuccess).isTrue()
+        verify(liveChannelOrderRepository).reconcileCompleteCatalog(eq("combined:profile-uuid"), argThat {
+            "live:category:news" !in this && this["live:category:playlist › news"]?.size == 1
         })
         clearInvocations(liveChannelOrderRepository)
         whenever(members.getForProfileSync(31L)).thenReturn(listOf(
@@ -722,7 +1123,7 @@ class ProviderRepositoryImplTest {
             com.streamvault.data.local.entity.CombinedM3uProfileMemberWithProvider(id = 2L, profileId = 31L,
                 providerId = 10L, priority = 1, enabled = true, providerName = "Other")))
         whenever(syncManager.currentSyncState(10L)).thenReturn(SyncState.Partial("Incomplete"))
-        repo.refreshProviderData(9L, false, null, null, null)
+        repo.refreshProviderData(9L, false, null, null)
         verify(liveChannelOrderRepository, never()).reconcileCompleteCatalog(eq("combined:profile-uuid"), any())
     }
 
@@ -740,7 +1141,7 @@ class ProviderRepositoryImplTest {
                 lastSyncedAt = 0L
             )
         )
-        whenever(syncManager.sync(9L, false, null, null, null)).thenReturn(Result.success(Unit))
+        whenever(syncManager.sync(9L, false, null, null)).thenReturn(Result.success(Unit))
         whenever(syncManager.currentSyncState(9L)).thenReturn(
             SyncState.Partial("EPG was empty")
         )
@@ -752,7 +1153,6 @@ class ProviderRepositoryImplTest {
         val result = repository.refreshProviderData(
             providerId = 9L,
             force = false,
-            movieFastSyncOverride = null,
             epgSyncModeOverride = null,
             onProgress = null
         )
@@ -764,6 +1164,151 @@ class ProviderRepositoryImplTest {
         assertThat(updatedProvider.firstValue.isActive).isTrue()
         assertThat(updatedProvider.firstValue.status).isEqualTo(ProviderStatus.PARTIAL)
         verify(syncManager, never()).scheduleProviderSyncResume(9L)
+    }
+
+    private fun xtreamEntity(id: Long, active: Boolean) = ProviderEntity(
+        id = id,
+        name = "Xtream $id",
+        type = ProviderType.XTREAM_CODES,
+        serverUrl = "https://example.com",
+        username = "user",
+        isActive = active,
+        status = ProviderStatus.PARTIAL,
+        lastSyncedAt = 0L
+    )
+
+    private suspend fun runManualRefreshWithCommittedVod(
+        repository: ProviderRepositoryImpl = this.repository
+    ): Result<Unit> {
+        whenever(syncManager.sync(9L, false, null, null)).thenReturn(Result.success(Unit))
+        whenever(syncManager.currentSyncState(9L)).thenReturn(SyncState.Success(1L))
+        whenever(channelDao.getCount(9L)).thenReturn(flowOf(0))
+        whenever(syncMetadataRepository.getMetadata(9L)).thenReturn(
+            SyncMetadata(providerId = 9L, movieCount = 63, seriesCount = 63)
+        )
+        return repository.refreshProviderData(9L, false, null, null)
+    }
+
+    @Test
+    fun `manual refresh of an inactive provider does not steal the active slot from another provider`() = runTest {
+        whenever(providerDao.getById(9L)).thenReturn(xtreamEntity(9L, active = false))
+        whenever(providerDao.getAllSync()).thenReturn(listOf(xtreamEntity(1L, active = true), xtreamEntity(9L, active = false)))
+
+        assertThat(runManualRefreshWithCommittedVod().isSuccess).isTrue()
+
+        verify(providerDao, never()).setActive(any())
+        verify(preferencesRepository, never()).setLastActiveProviderId(any())
+        verify(preferencesRepository, never()).setActiveLiveSource(anyOrNull())
+        val updated = argumentCaptor<ProviderEntity>()
+        verify(providerDao).update(updated.capture())
+        assertThat(updated.firstValue.isActive).isFalse()
+    }
+
+    @Test
+    fun `manual refresh activating the only provider also selects its live source`() = runTest {
+        whenever(providerDao.getById(9L)).thenReturn(xtreamEntity(9L, active = false))
+        whenever(providerDao.getAllSync()).thenReturn(listOf(xtreamEntity(9L, active = false)))
+
+        assertThat(runManualRefreshWithCommittedVod().isSuccess).isTrue()
+
+        verify(providerDao).setActive(9L)
+        verify(preferencesRepository).setLastActiveProviderId(9L)
+        verify(preferencesRepository).setActiveLiveSource(ActiveLiveSource.ProviderSource(9L))
+    }
+
+    private suspend fun repositoryOnCombinedSource(vararg memberEnabled: Boolean): ProviderRepositoryImpl {
+        val members = mock<com.streamvault.data.local.dao.CombinedM3uProfileMemberDao>()
+        whenever(members.getForProfileSync(7L)).thenReturn(
+            memberEnabled.mapIndexed { index, enabled ->
+                CombinedM3uProfileMemberWithProvider(index + 1L, 7L, providerId = index + 1L, priority = index, enabled = enabled, providerName = "P$index")
+            }
+        )
+        whenever(preferencesRepository.activeLiveSource).thenReturn(flowOf(ActiveLiveSource.CombinedM3uSource(7L)))
+        return createRepository(combinedMembers = members)
+    }
+
+    @Test
+    fun `manual refresh activating a provider leaves the combined source the user is on`() = runTest {
+        val onCombined = repositoryOnCombinedSource(true, false)
+        whenever(providerDao.getById(9L)).thenReturn(xtreamEntity(9L, active = false))
+        whenever(providerDao.getAllSync()).thenReturn(listOf(xtreamEntity(9L, active = false)))
+
+        assertThat(runManualRefreshWithCommittedVod(onCombined).isSuccess).isTrue()
+
+        verify(providerDao).setActive(9L)
+        verify(preferencesRepository, never()).setActiveLiveSource(anyOrNull())
+    }
+
+    @Test
+    fun `manual refresh replaces a combined source that has no enabled provider left`() = runTest {
+        val onEmptyCombined = repositoryOnCombinedSource(false, false)
+        whenever(providerDao.getById(9L)).thenReturn(xtreamEntity(9L, active = false))
+        whenever(providerDao.getAllSync()).thenReturn(listOf(xtreamEntity(9L, active = false)))
+
+        assertThat(runManualRefreshWithCommittedVod(onEmptyCombined).isSuccess).isTrue()
+
+        verify(preferencesRepository).setActiveLiveSource(ActiveLiveSource.ProviderSource(9L))
+    }
+
+    @Test
+    fun `startup replaces login based names and leaves names the user chose`() = runTest {
+        val profiles: com.streamvault.data.local.dao.CombinedM3uProfileDao = mock()
+        fun account(id: Long, name: String, login: String) = Provider(
+            id = id, name = name, type = ProviderType.XTREAM_CODES, serverUrl = "http://tv.example.com:8080", username = login
+        )
+        val accounts = listOf(
+            account(1L, "joe@tv.example.com:8080", "joe"),
+            account(2L, "ann@tv.example.com:8080", "ann"),
+            account(3L, "Living room", "sam")
+        )
+        val names = accounts.associate { it.id to it.name }.toMutableMap()
+        whenever(providerDao.getAllSync()).thenAnswer { accounts.map { it.copy(name = names.getValue(it.id)).toEntity() } }
+        accounts.forEach { whenever(providerCapabilityResolver.snapshot(it.id)).thenReturn(it.toProviderSnapshot()) }
+        accounts.forEach { whenever(providerDao.getById(it.id)).thenReturn(it.toEntity()) }
+        whenever(providerDao.updateName(any(), any())).thenAnswer { names[it.getArgument(0)] = it.getArgument(1); Unit }
+        whenever(profiles.getAll()).thenReturn(flowOf(listOf(
+            com.streamvault.data.local.entity.CombinedM3uProfileEntity(id = 31L, name = "joe@tv.example.com:8080 + Living room"))))
+
+        createRepository(combinedProfiles = profiles, combinedMembers = mock()).replaceOutdatedAutomaticNames()
+
+        assertThat(names.values).containsExactly("tv.example.com", "tv.example.com (2)", "Living room").inOrder()
+        verify(profiles).rename(eq(31L), eq("tv.example.com + Living room"), any())
+        verify(liveChannelOrderRepository).migrateCombinedProviderName("joe@tv.example.com:8080", "tv.example.com")
+    }
+
+    @Test
+    fun `reconcile moves the active provider to the live source the user is watching`() = runTest {
+        whenever(preferencesRepository.activeLiveSource).thenReturn(flowOf(ActiveLiveSource.ProviderSource(1L)))
+        whenever(providerDao.getAllSync()).thenReturn(listOf(xtreamEntity(1L, active = false), xtreamEntity(2L, active = true)))
+        whenever(providerDao.getById(1L)).thenReturn(xtreamEntity(1L, active = false))
+        whenever(channelDao.getCount(1L)).thenReturn(flowOf(5))
+
+        repository.reconcileActiveSelection()
+
+        verify(providerDao).setActive(1L)
+        verify(preferencesRepository, never()).setActiveLiveSource(anyOrNull())
+    }
+
+    @Test
+    fun `reconcile moves the live source when its provider is gone`() = runTest {
+        whenever(preferencesRepository.activeLiveSource).thenReturn(flowOf(ActiveLiveSource.ProviderSource(1L)))
+        whenever(providerDao.getAllSync()).thenReturn(listOf(xtreamEntity(2L, active = true)))
+
+        repository.reconcileActiveSelection()
+
+        verify(preferencesRepository).setActiveLiveSource(ActiveLiveSource.ProviderSource(2L))
+        verify(providerDao, never()).setActive(any())
+    }
+
+    @Test
+    fun `reconcile leaves a usable combined source and matching selections alone`() = runTest {
+        repositoryOnCombinedSource(true).reconcileActiveSelection()
+        whenever(preferencesRepository.activeLiveSource).thenReturn(flowOf(ActiveLiveSource.ProviderSource(2L)))
+        whenever(providerDao.getAllSync()).thenReturn(listOf(xtreamEntity(2L, active = true)))
+        repository.reconcileActiveSelection()
+
+        verify(providerDao, never()).setActive(any())
+        verify(preferencesRepository, never()).setActiveLiveSource(anyOrNull())
     }
 
     @Test
@@ -848,7 +1393,7 @@ class ProviderRepositoryImplTest {
         whenever(providerConfigRevisionDao.getState(any(), any())).thenReturn(ProviderConfigRevisionState.SYNCING)
         whenever(
             syncManager.syncWithProviderOverride(
-                any(), any(), anyOrNull(), anyOrNull(), anyOrNull(), any(), anyOrNull(), anyOrNull()
+                any(), any(), anyOrNull(), anyOrNull(), any(), anyOrNull(), anyOrNull()
             )
         ).thenReturn(
             Result.error(
@@ -869,6 +1414,214 @@ class ProviderRepositoryImplTest {
         assertThat(result.isError).isTrue()
         verify(providerConfigRevisionDao).markRejected(eq(editTarget.id), eq(1L), any(), any())
         verify(providerConfigRevisionDao, never()).markFailed(any(), any(), any(), any())
+    }
+
+    // ── Turning sections off on an existing provider (Phase 4) ─────────────────────────
+
+    private val purger: ProviderSectionDataPurger = mock()
+    private val xtreamIndexJobDao: XtreamIndexJobDao = mock()
+    private val transitionSnapshots: com.streamvault.domain.repository.ProviderSnapshotRepository = mock()
+
+    private fun sectionRepository() = createRepository(
+        sectionTransitions = ProviderSectionTransitions(
+            purger = purger,
+            syncCommands = syncManager,
+            xtreamIndexJobDao = xtreamIndexJobDao,
+            stalkerIndexJobDao = stalkerIndexJobDao,
+            snapshots = transitionSnapshots
+        )
+    )
+
+    private val xtreamBefore = Provider(
+        id = 7L,
+        name = "Xtream",
+        type = ProviderType.XTREAM_CODES,
+        serverUrl = "https://example.com",
+        username = "user",
+        password = ""
+    )
+
+    private suspend fun stubStoredXtreamConfig() {
+        whenever(credentialCrypto.decryptIfNeeded(any())).thenAnswer { it.getArgument<String>(0) }
+        val codec = ProviderConfigurationCodec(gson, credentialCrypto)
+        val stored = XtreamConfig(serverUrl = "https://example.com", username = "user", password = "secret")
+        val storedEntity = ProviderConfigEntity(
+            providerId = 7L,
+            type = ProviderType.XTREAM_CODES,
+            schemaVersion = stored.schemaVersion,
+            configurationGeneration = 3L,
+            identityKey = codec.identityKey(stored),
+            encryptedConfigJson = codec.encode(stored),
+            updatedAt = 1L
+        )
+        whenever(providerSnapshotDao.getConfig(7L)).thenReturn(storedEntity)
+    }
+
+    @Test
+    fun `updateProvider that turns a section off cancels its work, marks its job and purges it`() = runTest {
+        stubStoredXtreamConfig()
+        val after = xtreamBefore.copy(disabledContentSections = setOf(ProviderContentSection.MOVIES))
+        var committed = false
+        whenever(providerSnapshotDao.commitConfiguration(any())).thenAnswer { committed = true; true }
+        whenever(providerCapabilityResolver.snapshot(7L)).thenAnswer {
+            (if (committed) after else xtreamBefore).toProviderSnapshot()
+        }
+
+        assertThat(sectionRepository().updateProvider(after).isSuccess).isTrue()
+
+        val order = inOrder(providerSnapshotDao, syncManager, xtreamIndexJobDao, purger)
+        order.verify(providerSnapshotDao).commitConfiguration(any())
+        order.verify(syncManager).cancelXtreamIndexSync(7L)
+        order.verify(xtreamIndexJobDao).disableSection(eq(7L), eq("MOVIE"), any())
+        order.verify(purger).purge(7L, setOf(PurgedSection.MOVIES))
+        verify(xtreamIndexJobDao, never()).disableSection(any(), eq("LIVE"), any())
+        verify(xtreamIndexJobDao, never()).disableSection(any(), eq("SERIES"), any())
+        verify(syncManager, never()).cancelBackgroundEpgSync(any())
+    }
+
+    @Test
+    fun `updateProvider that turns the guide off cancels background guide work and purges the guide only`() = runTest {
+        stubStoredXtreamConfig()
+        val after = xtreamBefore.copy(guideSourcePolicy = GuideSourcePolicy.DISABLED)
+        var committed = false
+        whenever(providerSnapshotDao.commitConfiguration(any())).thenAnswer { committed = true; true }
+        whenever(providerCapabilityResolver.snapshot(7L)).thenAnswer {
+            (if (committed) after else xtreamBefore).toProviderSnapshot()
+        }
+
+        assertThat(sectionRepository().updateProvider(after).isSuccess).isTrue()
+
+        verify(syncManager).cancelBackgroundEpgSync(7L)
+        verify(purger).purge(7L, setOf(PurgedSection.GUIDE))
+        verify(syncManager, never()).cancelXtreamIndexSync(any())
+        verify(xtreamIndexJobDao, never()).disableSection(any(), any(), any())
+    }
+
+    @Test
+    fun `updateProvider with unchanged sections purges nothing`() = runTest {
+        stubStoredXtreamConfig()
+        whenever(providerCapabilityResolver.snapshot(7L)).thenAnswer { xtreamBefore.toProviderSnapshot() }
+
+        assertThat(sectionRepository().updateProvider(xtreamBefore.copy(name = "Renamed")).isSuccess).isTrue()
+
+        verify(purger, never()).purge(any(), any())
+        verify(syncManager, never()).cancelXtreamIndexSync(any())
+        verify(syncManager, never()).cancelBackgroundEpgSync(any())
+        verify(xtreamIndexJobDao, never()).disableSection(any(), any(), any())
+    }
+
+    @Test
+    fun `updateProvider that turns a section on purges nothing`() = runTest {
+        stubStoredXtreamConfig()
+        val before = xtreamBefore.copy(disabledContentSections = setOf(ProviderContentSection.MOVIES))
+        var committed = false
+        whenever(providerSnapshotDao.commitConfiguration(any())).thenAnswer { committed = true; true }
+        whenever(providerCapabilityResolver.snapshot(7L)).thenAnswer {
+            (if (committed) xtreamBefore else before).toProviderSnapshot()
+        }
+
+        assertThat(sectionRepository().updateProvider(xtreamBefore).isSuccess).isTrue()
+
+        verify(purger, never()).purge(any(), any())
+    }
+
+    @Test
+    fun `adding a provider never purges anything`() = runTest {
+        whenever(providerDao.insert(any())).thenReturn(11L)
+        val newProvider = xtreamBefore.copy(
+            id = 0L,
+            password = "secret",
+            disabledContentSections = setOf(ProviderContentSection.MOVIES)
+        )
+
+        assertThat(sectionRepository().addProvider(newProvider).isSuccess).isTrue()
+
+        verify(purger, never()).purge(any(), any())
+        verify(syncManager, never()).cancelXtreamIndexSync(any())
+    }
+
+    private val m3uBefore = Provider(
+        id = 5L,
+        name = "Playlist A",
+        type = ProviderType.M3U,
+        serverUrl = "https://example.com/a.m3u",
+        m3uUrl = "https://example.com/a.m3u",
+        status = ProviderStatus.ACTIVE
+    )
+
+    /** Stubs an edit whose edit sync commits the candidate when [commitDuringSync] is true. */
+    private suspend fun stubM3uEdit(commitDuringSync: Boolean, after: Provider) {
+        var promoted = false
+        whenever(providerConfigRevisionDao.markCommitted(any(), any(), any())).thenAnswer { promoted = true; 1 }
+        whenever(providerConfigRevisionDao.getState(any(), any())).thenAnswer {
+            if (promoted) ProviderConfigRevisionState.COMMITTED else ProviderConfigRevisionState.SYNCING
+        }
+        whenever(providerSnapshotDao.findProviderIdByIdentityKey(any())).thenReturn(m3uBefore.id)
+        whenever(providerDao.getById(m3uBefore.id)).thenReturn(m3uBefore.toEntity())
+        whenever(providerCapabilityResolver.snapshot(m3uBefore.id)).thenAnswer {
+            (if (promoted) after else m3uBefore).toProviderSnapshot()
+        }
+        whenever(
+            syncManager.syncWithProviderOverride(
+                any(), any(), anyOrNull(), anyOrNull(), any(), anyOrNull(), anyOrNull()
+            )
+        ).doSuspendableAnswer { invocation ->
+            if (commitDuringSync) invocation.getArgument<(suspend () -> Unit)?>(6)?.invoke()
+            Result.success(Unit)
+        }
+    }
+
+    private suspend fun editM3u(disabled: Set<ProviderContentSection>?) = sectionRepository().validateM3u(
+        url = "https://example.com/a.m3u",
+        name = "Playlist A",
+        epgSyncMode = ProviderEpgSyncMode.BACKGROUND,
+        m3uVodClassificationEnabled = false,
+        disabledContentSections = disabled,
+        onProgress = null,
+        id = m3uBefore.id
+    )
+
+    @Test
+    fun `an M3U edit with a stored disabled Movies set purges nothing because M3U has no switches`() = runTest {
+        val after = m3uBefore.copy(disabledContentSections = setOf(ProviderContentSection.MOVIES))
+        stubM3uEdit(commitDuringSync = true, after = after)
+
+        assertThat(editM3u(setOf(ProviderContentSection.MOVIES)).isSuccess).isTrue()
+
+        verify(providerConfigRevisionDao).markCommitted(eq(m3uBefore.id), any(), any())
+        verify(purger, never()).purge(any(), any())
+        verify(syncManager, never()).cancelXtreamIndexSync(any())
+        verify(syncManager, never()).cancelStalkerIndexSync(any())
+    }
+
+    @Test
+    fun `an edit that never reaches its commit purges nothing`() = runTest {
+        val after = m3uBefore.copy(disabledContentSections = setOf(ProviderContentSection.MOVIES))
+        stubM3uEdit(commitDuringSync = false, after = after)
+
+        editM3u(setOf(ProviderContentSection.MOVIES))
+
+        verify(purger, never()).purge(any(), any())
+    }
+
+    @Test
+    fun `an edit that leaves the sections unchanged purges nothing`() = runTest {
+        stubM3uEdit(commitDuringSync = true, after = m3uBefore.copy(name = "Playlist A"))
+
+        assertThat(editM3u(null).isSuccess).isTrue()
+
+        verify(purger, never()).purge(any(), any())
+    }
+
+    @Test
+    fun `an M3U edit with a stored disabled Live set purges nothing and keeps background guide work`() = runTest {
+        val after = m3uBefore.copy(disabledContentSections = setOf(ProviderContentSection.LIVE))
+        stubM3uEdit(commitDuringSync = true, after = after)
+
+        assertThat(editM3u(setOf(ProviderContentSection.LIVE)).isSuccess).isTrue()
+
+        verify(syncManager, never()).cancelBackgroundEpgSync(any())
+        verify(purger, never()).purge(any(), any())
     }
 
     @Test
@@ -963,7 +1716,7 @@ class ProviderRepositoryImplTest {
     fun `loginXtream does not fail onboarding when provider has no live but committed vod`() = runTest {
         whenever(credentialCrypto.encryptIfNeeded("pass")).thenReturn("pass")
         whenever(providerDao.insert(any())).thenReturn(9L)
-        whenever(syncManager.sync(eq(9L), eq(false), anyOrNull(), anyOrNull(), anyOrNull(), eq(true), eq(true)))
+        whenever(syncManager.sync(eq(9L), eq(false), anyOrNull(), anyOrNull(), eq(true), eq(true)))
             .thenReturn(Result.success(Unit))
         whenever(syncManager.currentSyncState(9L)).thenReturn(SyncState.Success(123L))
         whenever(channelDao.getCount(9L)).thenReturn(flowOf(0))
@@ -993,7 +1746,6 @@ class ProviderRepositoryImplTest {
             name = "Xtream",
             httpUserAgent = "",
             httpHeaders = "",
-            xtreamFastSyncEnabled = false,
             epgSyncMode = ProviderEpgSyncMode.UPFRONT,
             xtreamLiveSyncMode = ProviderXtreamLiveSyncMode.AUTO,
             onProgress = null,
@@ -1009,7 +1761,7 @@ class ProviderRepositoryImplTest {
     fun `setupProvider persists playlist live format preference after Xtream authentication`() = runTest {
         whenever(credentialCrypto.encryptIfNeeded("pass")).thenReturn("pass")
         whenever(providerDao.insert(any())).thenReturn(9L)
-        whenever(syncManager.sync(eq(9L), eq(false), anyOrNull(), anyOrNull(), anyOrNull(), eq(true), eq(true)))
+        whenever(syncManager.sync(eq(9L), eq(false), anyOrNull(), anyOrNull(), eq(true), eq(true)))
             .thenReturn(Result.success(Unit))
         whenever(syncManager.currentSyncState(9L)).thenReturn(SyncState.Success(123L))
         whenever(channelDao.getCount(9L)).thenReturn(flowOf(0))
@@ -1037,7 +1789,6 @@ class ProviderRepositoryImplTest {
                     serverUrl = "https://example.com",
                     username = "user",
                     password = "pass",
-                    fastSyncEnabled = false,
                     preferredLiveStreamFormat = LiveStreamFormatMode.MPEG_TS
                 )
             )
@@ -1057,7 +1808,7 @@ class ProviderRepositoryImplTest {
     fun `setupProvider persists validated Xtream server timezone in account runtime`() = runTest {
         whenever(credentialCrypto.encryptIfNeeded("pass")).thenReturn("pass")
         whenever(providerDao.insert(any())).thenReturn(9L)
-        whenever(syncManager.sync(eq(9L), eq(false), anyOrNull(), anyOrNull(), anyOrNull(), eq(true), eq(true)))
+        whenever(syncManager.sync(eq(9L), eq(false), anyOrNull(), anyOrNull(), eq(true), eq(true)))
             .thenReturn(Result.success(Unit))
         whenever(syncManager.currentSyncState(9L)).thenReturn(SyncState.Success(123L))
         whenever(channelDao.getCount(9L)).thenReturn(flowOf(0))
@@ -1085,8 +1836,7 @@ class ProviderRepositoryImplTest {
                 configuration = XtreamConfig(
                     serverUrl = "https://example.com",
                     username = "user",
-                    password = "pass",
-                    fastSyncEnabled = false
+                    password = "pass"
                 )
             )
         )
@@ -1099,10 +1849,85 @@ class ProviderRepositoryImplTest {
     }
 
     @Test
+    fun `setupProvider saves disabled content sections for Xtream`() = runTest {
+        whenever(credentialCrypto.encryptIfNeeded("pass")).thenReturn("pass")
+        whenever(providerDao.insert(any())).thenReturn(9L)
+        whenever(syncManager.sync(eq(9L), eq(false), anyOrNull(), anyOrNull(), eq(true), eq(true)))
+            .thenReturn(Result.success(Unit))
+        whenever(syncManager.currentSyncState(9L)).thenReturn(SyncState.Success(123L))
+        whenever(channelDao.getCount(9L)).thenReturn(flowOf(0))
+        whenever(syncMetadataRepository.getMetadata(9L)).thenReturn(SyncMetadata(providerId = 9L, movieCount = 3))
+        whenever(xtreamApiService.authenticate(any(), any())).thenReturn(
+            XtreamAuthResponse(
+                userInfo = XtreamUserInfo(username = "user", password = "pass", auth = 1, status = "Active"),
+                serverInfo = XtreamServerInfo(url = "example.com", port = "80", serverProtocol = "http")
+            )
+        )
+
+        val result = repository.setupProvider(
+            ProviderSetupRequest.Configured(
+                name = "Xtream",
+                configuration = XtreamConfig(
+                    serverUrl = "https://example.com",
+                    username = "user",
+                    password = "pass",
+                    disabledContentSections = setOf(ProviderContentSection.LIVE, ProviderContentSection.SERIES)
+                )
+            )
+        )
+
+        assertThat(result.isSuccess).isTrue()
+        val committed = argumentCaptor<ProviderConfigEntity>()
+        verify(providerSnapshotDao).commitConfiguration(committed.capture())
+        val storedSections = JsonParser.parseString(committed.firstValue.encryptedConfigJson)
+            .asJsonObject
+            .getAsJsonArray("disabledContentSections")
+            .map { it.asString }
+        assertThat(storedSections).containsExactly("LIVE", "SERIES")
+        assertThat((result as Result.Success).data.disabledContentSections)
+            .containsExactly(ProviderContentSection.LIVE, ProviderContentSection.SERIES)
+    }
+
+    @Test
+    fun `setupProvider stores no sections for Xtream when everything is on`() = runTest {
+        whenever(credentialCrypto.encryptIfNeeded("pass")).thenReturn("pass")
+        whenever(providerDao.insert(any())).thenReturn(9L)
+        whenever(syncManager.sync(eq(9L), eq(false), anyOrNull(), anyOrNull(), eq(true), eq(true)))
+            .thenReturn(Result.success(Unit))
+        whenever(syncManager.currentSyncState(9L)).thenReturn(SyncState.Success(123L))
+        whenever(channelDao.getCount(9L)).thenReturn(flowOf(0))
+        whenever(syncMetadataRepository.getMetadata(9L)).thenReturn(SyncMetadata(providerId = 9L, movieCount = 3))
+        whenever(xtreamApiService.authenticate(any(), any())).thenReturn(
+            XtreamAuthResponse(
+                userInfo = XtreamUserInfo(username = "user", password = "pass", auth = 1, status = "Active"),
+                serverInfo = XtreamServerInfo(url = "example.com", port = "80", serverProtocol = "http")
+            )
+        )
+
+        val result = repository.setupProvider(
+            ProviderSetupRequest.Configured(
+                name = "Xtream",
+                configuration = XtreamConfig(
+                    serverUrl = "https://example.com",
+                    username = "user",
+                    password = "pass",
+                    disabledContentSections = emptySet()
+                )
+            )
+        )
+
+        assertThat(result.isSuccess).isTrue()
+        val committed = argumentCaptor<ProviderConfigEntity>()
+        verify(providerSnapshotDao).commitConfiguration(committed.capture())
+        val stored = JsonParser.parseString(committed.firstValue.encryptedConfigJson).asJsonObject
+        assertThat(stored.has("disabledContentSections") && !stored.get("disabledContentSections").isJsonNull).isFalse()
+    }
+
+    @Test
     fun `loginXtream does not fail onboarding when provider has no live but committed vod categories`() = runTest {
         whenever(credentialCrypto.encryptIfNeeded("pass")).thenReturn("pass")
         whenever(providerDao.insert(any())).thenReturn(9L)
-        whenever(syncManager.sync(eq(9L), eq(false), anyOrNull(), anyOrNull(), anyOrNull(), eq(true), eq(true)))
+        whenever(syncManager.sync(eq(9L), eq(false), anyOrNull(), anyOrNull(), eq(true), eq(true)))
             .thenReturn(Result.success(Unit))
         whenever(syncManager.currentSyncState(9L)).thenReturn(SyncState.Success(123L))
         whenever(channelDao.getCount(9L)).thenReturn(flowOf(0))
@@ -1142,7 +1967,6 @@ class ProviderRepositoryImplTest {
             name = "Xtream",
             httpUserAgent = "",
             httpHeaders = "",
-            xtreamFastSyncEnabled = false,
             epgSyncMode = ProviderEpgSyncMode.UPFRONT,
             xtreamLiveSyncMode = ProviderXtreamLiveSyncMode.AUTO,
             onProgress = null,
@@ -1152,5 +1976,82 @@ class ProviderRepositoryImplTest {
         assertThat(result.isSuccess).isTrue()
         verify(providerDao).setActive(9L)
         verify(syncManager, never()).scheduleProviderSyncResume(9L)
+    }
+
+    @Test
+    fun `on-demand guide rows do not mark the provider guide as freshly synced`() = runTest {
+        stubOnDemandGuide()
+        whenever(programDao.getChannelIdsWithProgramsEndingAfter(eq(7L), any(), any())).thenReturn(emptyList())
+
+        val single = repository.getProgramsForLiveStream(7L, streamId = 42L, epgChannelId = "news.test", limit = 6)
+        repository.getProgramsForLiveStreams(
+            7L,
+            listOf(com.streamvault.domain.repository.LiveStreamProgramRequest(streamId = 43L, epgChannelId = "sport.test")),
+            limit = 6
+        )
+
+        assertThat(single).isInstanceOf(Result.Success::class.java)
+        verify(programDao, org.mockito.kotlin.atLeastOnce()).insertAll(any())
+        // Stopgap rows must leave lastEpgSuccess alone, or the full XMLTV import is skipped as fresh.
+        verify(syncMetadataRepository, never()).updateMetadata(any())
+    }
+
+    @Test
+    fun `on-demand guide rows never replace a guide that landed while they were in flight`() = runTest {
+        stubOnDemandGuide()
+        // The full import already wrote news.test while the on-demand request was running.
+        whenever(programDao.getChannelIdsWithProgramsEndingAfter(eq(7L), any(), any())).thenAnswer { invocation ->
+            invocation.getArgument<List<String>>(1).filter { it == "news.test" }
+        }
+
+        val single = repository.getProgramsForLiveStream(7L, streamId = 42L, epgChannelId = "news.test", limit = 6)
+        repository.getProgramsForLiveStreams(
+            7L,
+            listOf(
+                com.streamvault.domain.repository.LiveStreamProgramRequest(streamId = 42L, epgChannelId = "news.test"),
+                com.streamvault.domain.repository.LiveStreamProgramRequest(streamId = 43L, epgChannelId = "sport.test")
+            ),
+            limit = 6
+        )
+
+        // The caller still gets the on-demand result; only the stored full guide is protected.
+        assertThat(single).isInstanceOf(Result.Success::class.java)
+        verify(programDao, never()).deleteForChannel(7L, "news.test")
+        verify(programDao).deleteForChannel(7L, "sport.test")
+        verify(programDao).insertAll(argThat { all { it.channelId == "sport.test" } })
+    }
+
+    private suspend fun stubOnDemandGuide() {
+        val provider = Provider(
+            id = 7L,
+            name = "Xtream",
+            type = ProviderType.XTREAM_CODES,
+            serverUrl = "https://xtream.test",
+            username = "user",
+            password = "pass"
+        )
+        whenever(providerCapabilityResolver.snapshot(7L)).thenReturn(provider.toProviderSnapshot())
+        val guide = object : com.streamvault.domain.provider.GuideSource {
+            override suspend fun getEpg(channelId: String): Result<List<com.streamvault.domain.model.Program>> =
+                Result.success(emptyList())
+
+            override suspend fun getShortEpg(
+                channelId: String,
+                limit: Int
+            ): Result<List<com.streamvault.domain.model.Program>> = Result.success(
+                listOf(
+                    com.streamvault.domain.model.Program(
+                        channelId = channelId,
+                        title = "News",
+                        startTime = 1_000L,
+                        endTime = 2_000L,
+                        providerId = 7L
+                    )
+                )
+            )
+        }
+        val capabilities = mock<ProviderCapabilitySet>()
+        whenever(capabilities.guide()).thenReturn(CapabilityResolution.Available(guide))
+        whenever(providerCapabilityResolver.resolve(7L)).thenReturn(CapabilityResolution.Available(capabilities))
     }
 }

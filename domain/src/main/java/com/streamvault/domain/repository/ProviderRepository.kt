@@ -1,6 +1,7 @@
 package com.streamvault.domain.repository
 
 import com.streamvault.domain.manager.ProviderCredentials
+import com.streamvault.domain.provider.ProviderSetupProgress
 import com.streamvault.domain.model.ChannelLogoSourcePolicy
 import com.streamvault.domain.model.GuideSourcePolicy
 import com.streamvault.domain.model.Program
@@ -36,9 +37,29 @@ data class LiveStreamProgramRequest(
     val epgChannelId: String? = null
 )
 
+/** Phases of a provider deletion. The UI maps each step to a localized string. */
+enum class ProviderDeleteStep {
+    PREPARING,
+    REMOVING_GUIDE_ENTRIES,
+    REMOVING_CHANNELS,
+    REMOVING_MOVIES,
+    REMOVING_SERIES,
+    REMOVING_PROVIDER_RECORD,
+    LIBRARY_REMOVED,
+    FINALIZING_CLEANUP,
+    DELETED_CLEANUP_CONTINUES,
+    DELETED_CLEANUP_PENDING,
+}
+
+/**
+ * [message] is English diagnostic text. Presentation should render [step] (with [count] for the
+ * REMOVING_* steps) from localized resources; [step] is null only for callers that predate it.
+ */
 data class ProviderDeleteProgress(
     val message: String,
-    val fraction: Float? = null
+    val fraction: Float? = null,
+    val step: ProviderDeleteStep? = null,
+    val count: Int = 0
 )
 
 data class ProviderDeleteOutcome(
@@ -52,6 +73,15 @@ data class ProviderDeleteOutcome(
 interface ProviderRepository {
     /** Reconcile saved Live ordering after a complete catalog refresh. */
     suspend fun reconcileLiveOrderingAfterRefresh(providerId: Long) = Unit
+
+    /**
+     * Brings the active provider (Movies, Series, Home) and the Live TV source back together when they name two
+     * different providers. The Live TV source is what the user last picked, so it wins while it has content.
+     */
+    suspend fun reconcileActiveSelection() = Unit
+
+    /** Replaces names older versions made up from the login and server ("joe@server:8080") with readable ones. */
+    suspend fun replaceOutdatedAutomaticNames() = Unit
     fun getProviders(): Flow<List<Provider>>
     fun getActiveProvider(): Flow<Provider?>
     suspend fun getProvider(id: Long): Provider?
@@ -84,13 +114,12 @@ interface ProviderRepository {
     suspend fun setActiveProvider(id: Long): Result<Unit>
     suspend fun setupProvider(
         request: ProviderSetupRequest,
-        onProgress: ((String) -> Unit)? = null,
+        onProgress: ((ProviderSetupProgress) -> Unit)? = null,
         onCode: ((String) -> Unit)? = null
     ): Result<Provider>
     suspend fun refreshProviderData(
         providerId: Long,
         force: Boolean = false,
-        movieFastSyncOverride: Boolean? = null,
         epgSyncModeOverride: ProviderEpgSyncMode? = null,
         onProgress: ((String) -> Unit)? = null
     ): Result<Unit>

@@ -39,6 +39,7 @@
     <string name="settings_page_live_filters_description">Choisissez les raccourcis qui apparaissent au-dessus de vos chaînes.</string>
     <string name="settings_page_timeshift">Lecture en direct et timeshift</string>
     <string name="settings_page_timeshift_description">Mettez en pause la télévision en direct, choisissez un format de flux et gérez le changement de chaîne.</string>
+    <string name="settings_page_clock">Horloge</string>
     <string name="settings_page_clock_description">Montrez une horloge tout en regardant et choisissez sa position et son style.</string>
     <string name="settings_page_multiview">Multivue</string>
     <string name="settings_page_multiview_description">Disposition des écrans et limites de connexion du fournisseur.</string>

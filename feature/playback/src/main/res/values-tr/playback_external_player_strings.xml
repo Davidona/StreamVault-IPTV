@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_external_player_not_found_internal">Harici oynatıcı bulunamadı. Dahili oynatıcıda oynatılıyor.</string>
+    <string name="player_external_player_failed_internal">Harici oynatıcı açılamadı. Dahili oynatıcıda oynatılıyor.</string>
+    <string name="player_external_player_not_found">Harici oynatıcı bulunamadı.</string>
+    <string name="player_external_player_failed">Harici oynatıcı açılamadı.</string>
+</resources>

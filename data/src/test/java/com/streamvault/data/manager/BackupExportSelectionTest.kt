@@ -21,6 +21,7 @@ import com.streamvault.domain.manager.BackupExportPlan
 import com.streamvault.domain.manager.RecordingManager
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.LegacyProvider
+import com.streamvault.domain.model.ProviderContentSection
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.RecordingStorageState
 import com.streamvault.domain.model.Result
@@ -49,6 +50,7 @@ class BackupExportSelectionTest {
     private lateinit var manager: BackupManagerImpl
     private lateinit var recordings: RecordingManager
     private lateinit var output: File
+    private lateinit var providerSnapshots: ProviderSnapshotRepository
 
     private fun plan(mask: Int) = BackupExportPlan(mask and 1 != 0, mask and 2 != 0, mask and 4 != 0,
         mask and 8 != 0, mask and 16 != 0, mask and 32 != 0, mask and 64 != 0)
@@ -65,6 +67,7 @@ class BackupExportSelectionTest {
         val provider = LegacyProvider(id = 18, name = "Source", type = ProviderType.XTREAM_CODES,
             serverUrl = "https://example.com", username = "user", password = "provider-secret")
         val snapshots: ProviderSnapshotRepository = mock()
+        providerSnapshots = snapshots
         whenever(snapshots.getSnapshot(18)).thenReturn(provider.toProviderSnapshot())
         database.providerDao().insert(ProviderEntity(id = 18, name = provider.name, type = provider.type))
         database.channelDao().insert(ChannelEntity(id = 900, streamId = 42, providerId = 18, name = "News",
@@ -145,12 +148,37 @@ class BackupExportSelectionTest {
     }
 
     @Test
+    fun `provider export carries disabled content sections and omits them when everything is on`() = runBlocking {
+        val provider = LegacyProvider(id = 18, name = "Source", type = ProviderType.XTREAM_CODES,
+            serverUrl = "https://example.com", username = "user", password = "provider-secret",
+            disabledContentSections = setOf(ProviderContentSection.LIVE, ProviderContentSection.SERIES))
+        whenever(providerSnapshots.getSnapshot(18)).thenReturn(provider.toProviderSnapshot())
+
+        assertThat(manager.exportConfig(output.toURI().toString(), plan(2))).isInstanceOf(Result.Success::class.java)
+        val exported = JsonParser.parseString(output.readText()).asJsonObject["providerSnapshots"].asJsonArray
+            .single().asJsonObject["xtreamConfig"].asJsonObject["disabledContentSections"].asJsonArray
+            .map { it.asString }
+        assertThat(exported).containsExactly("LIVE", "SERIES")
+
+        whenever(providerSnapshots.getSnapshot(18))
+            .thenReturn(provider.copy(disabledContentSections = emptySet()).toProviderSnapshot())
+        assertThat(manager.exportConfig(output.toURI().toString(), plan(2))).isInstanceOf(Result.Success::class.java)
+        val everythingOn = JsonParser.parseString(output.readText()).asJsonObject["providerSnapshots"].asJsonArray
+            .single().asJsonObject["xtreamConfig"].asJsonObject
+        assertThat(everythingOn.has("disabledContentSections")).isFalse()
+    }
+
+    @Test
     fun `unselected corrupt preferences and split screen do not prevent providers only export`() = runBlocking {
         preferences.setGuideDefaultCategoryId(9999)
         preferences.setMultiViewPreset(0, listOf(9999))
         val selection = plan(2)
         assertThat(manager.exportConfig(output.toURI().toString(), selection)).isInstanceOf(Result.Success::class.java)
-        assertThat(manager.exportConfig(output.toURI().toString(), plan(1))).isInstanceOf(Result.Error::class.java)
+        // The provider's categories are not loaded here, so the Guide default may still be valid: keep its id.
+        assertThat(manager.exportConfig(output.toURI().toString(), plan(1))).isInstanceOf(Result.Success::class.java)
+        val guideDefault = JsonParser.parseString(output.readText()).asJsonObject["portableProviderPreferences"]
+            .asJsonObject["guideDefaultCategory"].asJsonObject
+        assertThat(guideDefault["remoteCategoryId"].asLong).isEqualTo(9999)
         // A split-screen preset slot whose channel left the catalog is skipped, not fatal.
         assertThat(manager.exportConfig(output.toURI().toString(), plan(16))).isInstanceOf(Result.Success::class.java)
         val presets = JsonParser.parseString(output.readText()).asJsonObject["portableMultiViewPresetsV14"].toString()
@@ -176,6 +204,38 @@ class BackupExportSelectionTest {
         assertThat(json["portablePlaybackHistory"].asJsonArray.size()).isEqualTo(1)
         assertThat(json["portableFavorites"].toString()).contains("\"42\"")
         assertThat(json["portablePlaybackHistory"].toString()).contains("\"42\"")
+    }
+
+    @Test
+    fun `leftover settings of a deleted provider group and channel do not block export`() = runBlocking {
+        database.providerDao().insert(ProviderEntity(id = 19, name = "Deleted", type = ProviderType.XTREAM_CODES))
+        preferences.setLastActiveProviderId(19)
+        preferences.setPromotedLiveGroupIds(setOf(24))
+        preferences.setEpgTimeShiftMinutes(19, 60)
+        preferences.setEpgTimeShiftMinutes(18, 30)
+        preferences.setPreferredLiveVariant(19, "news", 900)
+        preferences.setPreferredVodVariant(18, "movie", 901)
+        // Channel 900 still exists and is hidden in setUp; 902 left the catalog.
+        preferences.setChannelHidden(18, 902, true)
+        database.providerDao().delete(19)
+
+        val result = manager.exportConfig(output.toURI().toString(), BackupExportPlan())
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        val portable = requireNotNull(
+            Gson().fromJson(output.readText(), com.streamvault.domain.manager.BackupData::class.java)
+                .portableProviderPreferences
+        )
+        // Listed leftovers would make a later restore report itself as partial.
+        assertThat(portable.unresolvedReferences).isEmpty()
+        assertThat(portable.activeProvider).isNull()
+        assertThat(portable.promotedLiveGroups).isEmpty()
+        assertThat(portable.liveVariantSelections).isEmpty()
+        assertThat(portable.vodVariantSelections).isEmpty()
+        // Valid settings of the remaining provider are still exported.
+        assertThat(portable.hiddenChannels.map { it.streamId }).containsExactly(42L)
+        assertThat(portable.epgTimeShifts.map { it.minutes }).containsExactly(30)
+        Unit
     }
 
     @Test

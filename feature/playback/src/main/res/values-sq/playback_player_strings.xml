@@ -57,6 +57,7 @@
     <string name="player_action_format">Formati</string>
     <string name="player_action_group">Grupi</string>
     <string name="player_action_guide">Guida</string>
+    <string name="player_action_add_to_playlist">Shto në listën e luajtjes</string>
     <string name="player_action_mute">Pa zë</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Luajtja</string>
@@ -173,6 +174,7 @@
     <string name="player_jump_to_live">Kalo në drejtpërdrejt</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Kanali i fundit</string>
+    <string name="player_no_last_channel">Ende nuk ka kanal të mëparshëm</string>
     <string name="player_last_group_hint">Kthehu te grupi i fundit i transmetimeve drejtpërdrejt që po shfletoje.</string>
     <string name="player_last_group_label">I fundit: %1$s</string>
     <string name="player_live_buffer_depth">Buferi %1$s</string>
@@ -260,19 +262,7 @@
     <string name="series_seasons">Sezonet</string>
     <string name="settings_recording_status_recording">Duke regjistruar</string>
     <string name="time_range_format">%1$s – %2$s</string>
-    <string name="player_quality_save_as_limit">Ruaj rezolucionin aktual si kufi përshtatës</string>
-    <string name="player_quality_remove_saved_limit">Hiq kufirin e ruajtur të rezolucionit</string>
-    <string name="player_quality_use_session_limit">Kufizoje këtë riprodhim në rezolucionin aktual</string>
-    <string name="player_quality_clear_session_limit">Hiq kufirin e përkohshëm të cilësisë</string>
 
-    <string name="player_quality_gate_title">Luajtja u vendos në pauzë për shkak të kufijve të cilësisë</string>
-    <string name="player_quality_gate_message">Asnjë cilësi e disponueshme videoje nuk përputhet me kufijtë tuaj. Kontrolloni cilësinë e ofruar dhe hollësitë para se të vazhdoni.</string>
-    <string name="player_quality_gate_offer">Cilësia e ofruar e videos: %1$s</string>
-    <string name="player_quality_gate_height_exceeded">Lartësia %1$d p tejkalon kufirin tuaj prej %2$d p.</string>
-    <string name="player_quality_gate_height_unknown">Lartësia e videos nuk dihet; kufiri juaj është %1$d p.</string>
-    <string name="player_quality_gate_bitrate_exceeded">Shpejtësia e biteve %1$s Mbps tejkalon kufirin tuaj prej %2$s Mbps.</string>
-    <string name="player_quality_gate_bitrate_unknown">Shpejtësia e biteve të videos nuk dihet; kufiri juaj është %1$s Mbps.</string>
-    <string name="player_quality_gate_continue_once">Vazhdo një herë</string>
 
     <string name="player_diagnostics_quality_limits">Kufijtë e cilësisë</string>
     <string name="player_diagnostics_quality_reasons">Faktorët kufizues</string>
@@ -285,11 +275,6 @@
     <string name="player_diagnostics_quality_capability_single">Cilësi e vetme ose fikse</string>
     <string name="player_diagnostics_quality_capability_unknown">E panjohur</string>
     <string name="player_diagnostics_quality_capability_timeshift">Burim me zhvendosje kohore</string>
-    <string name="player_quality_save_bitrate_as_limit">Ruaj shpejtësinë aktuale të videos si maksimum</string>
-    <string name="player_quality_inherit_height_limit">Përdor kufirin e trashëguar të lartësisë</string>
-    <string name="player_quality_inherit_bitrate_limit">Përdor kufirin e trashëguar të shpejtësisë</string>
-    <string name="player_quality_no_additional_height_limit">Pa kufi shtesë lartësie për këtë përmbajtje</string>
-    <string name="player_quality_no_additional_bitrate_limit">Pa kufi shtesë shpejtësie për këtë përmbajtje</string>
     <string name="player_quality_mode_auto">Zgjedhje automatike (përshtatëse)</string>
     <string name="player_quality_mode_fixed">Gjurmë fikse</string>
     <string name="player_diagnostics_quality_cast_unavailable">Marrësi Cast zgjedh cilësinë; këto kufizime nuk zbatohen.</string>
@@ -382,6 +367,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">Nuk disponohet</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps (transmetim %2$s)</string>
     <string name="player_diagnostics_ttff">Koha deri te kuadri i parë</string>
+    <string name="player_diagnostics_buffered">Në bufer</string>
+    <string name="player_diagnostics_behind_live">Prapa drejtpërdrejtit</string>
+    <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Mbështetet catch-up Xtream (%1$s)</string>
     <string name="player_diag_archive_portal">Mbështetet arkivi i portalit (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d ditë</string>
@@ -399,4 +387,30 @@
     <string name="player_season_label">Sezoni %1$d</string>
     <string name="player_episode_label">Episodi %1$d</string>
     <string name="player_vod_ends_at">Përfundon në %1$s</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s u planifikua, por Android mund ta nisë me disa minuta vonesë. Lejo alarmet dhe kujtesat për kohë të saktë.</string>
+    <string name="player_allow_exact_alarms_action">Lejo kohën e saktë</string>
+    <string name="player_single_stream_invalid_headers">Titujt e kërkesës për këtë transmetim janë të pavlefshëm.</string>
+    <string name="player_quality_value_height">%1$d p</string>
+    <string name="player_quality_value_bitrate">%1$s Mbps</string>
+    <string name="player_quality_notice_height">Po luhet në %1$d p, mbi kufirin tuaj prej %2$d p. Kufiri u caktua për: %3$s.</string>
+    <string name="player_quality_notice_bitrate">Po luhet me %1$s Mbps, mbi kufirin tuaj prej %2$s Mbps. Kufiri u caktua për: %3$s.</string>
+    <string name="player_quality_source_playback">këtë riprodhim</string>
+    <string name="player_quality_source_channel">këtë kanal</string>
+    <string name="player_quality_source_title">këtë titull</string>
+    <string name="player_quality_source_provider">këtë ofrues</string>
+    <string name="player_quality_source_settings">gjithë riprodhimin, në Cilësime</string>
+    <string name="player_quality_notice_hint">Për ta ndryshuar, hapni Cilësia e videos.</string>
+    <string name="player_quality_remove_limit_action">Hiq këtë kufi</string>
+    <string name="player_quality_play_version_action">Luaj versionin %1$d p</string>
+    <string name="player_quality_limit_channel">Kufizo këtë kanal në %1$s</string>
+    <string name="player_quality_limit_title">Kufizo këtë titull në %1$s</string>
+    <string name="player_quality_limit_provider">Kufizo këtë ofrues në %1$s</string>
+    <string name="player_quality_limit_playback">Kufizo këtë riprodhim në %1$s</string>
+    <string name="player_quality_remove_channel">Hiq kufirin e këtij kanali (%1$s)</string>
+    <string name="player_quality_remove_title">Hiq kufirin e këtij titulli (%1$s)</string>
+    <string name="player_quality_remove_provider">Hiq kufirin e këtij ofruesi (%1$s)</string>
+    <string name="player_quality_remove_playback">Hiq kufirin e këtij riprodhimi (%1$s)</string>
+    <string name="player_quality_no_limit_channel">Pa kufi për këtë kanal</string>
+    <string name="player_quality_no_limit_title">Pa kufi për këtë titull</string>
+    <string name="player_quality_no_limit_value">pa kufi</string>
 </resources>

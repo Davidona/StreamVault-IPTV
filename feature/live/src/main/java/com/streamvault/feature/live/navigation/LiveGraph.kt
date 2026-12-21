@@ -19,7 +19,7 @@ fun NavGraphBuilder.registerLiveGraph(
     epgContent: LiveEpgContent,
     sportsContent: LiveSportsContent,
     onPlaybackRequested: (LiveChannelPlaybackRequest) -> Unit,
-    onArchivePlaybackRequested: (LiveArchivePlaybackRequest) -> Unit,
+    onArchivePlaybackRequested: (LiveArchivePlaybackRequest) -> Boolean,
     onNavigate: (String) -> Unit,
 ) {
     composable(route = LiveRoutePatterns.SPORTS) {

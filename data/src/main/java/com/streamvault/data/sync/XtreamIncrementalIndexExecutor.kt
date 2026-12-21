@@ -8,6 +8,8 @@ import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.Series
+import java.util.concurrent.ConcurrentHashMap
+import com.streamvault.domain.sync.SyncMessageCode
 
 /**
  * Owns incremental Xtream movie/series index orchestration.
@@ -98,6 +100,12 @@ internal interface XtreamIncrementalIndexOperations {
 internal class XtreamIncrementalIndexExecutor(
     private val operations: XtreamIncrementalIndexOperations
 ) {
+    /** Consecutive transient failures per "provider:section:category" (in-memory, resets on process restart). */
+    private val consecutiveCategoryFailures = ConcurrentHashMap<String, Int>()
+
+    /** Fingerprint of the category-id list the current cursor refers to, per "provider:section". */
+    private val categoryFingerprints = ConcurrentHashMap<String, Int>()
+
     suspend fun processSummary(
         provider: Provider,
         api: XtreamProvider,
@@ -125,12 +133,35 @@ internal class XtreamIncrementalIndexExecutor(
                 job.failedCategories > 0 &&
                 job.nextCategoryIndex >= indexedCategories.size
         } == true
-        var nextCategoryIndex = if (restartIncompleteFailedSweep) {
+        val sectionKey = "${provider.id}:${contentType.name}"
+        val categoryFingerprint = indexedCategories.map { it.categoryId }.hashCode()
+        // The durable cursor is positional. If the category list changed since the cursor was written
+        // (size differs from the persisted total, or the id list differs from the one this process
+        // last indexed against), the index no longer points at the same category, so restart.
+        val categorySetChanged = resumeJob != null &&
+            resumeJob.nextCategoryIndex > 0 &&
+            !restartIncompleteFailedSweep &&
+            (
+                (resumeJob.totalCategories > 0 && resumeJob.totalCategories != indexedCategories.size) ||
+                    categoryFingerprints[sectionKey]?.let { it != categoryFingerprint } == true
+                )
+        if (categorySetChanged) {
+            operations.log(
+                "Category set changed for provider ${provider.id} ${contentType.name}; restarting index cursor at 0"
+            )
+        }
+        categoryFingerprints[sectionKey] = categoryFingerprint
+        val restartSweep = restartIncompleteFailedSweep || categorySetChanged
+        var nextCategoryIndex = if (restartSweep) {
             0
         } else {
             resumeJob?.nextCategoryIndex?.coerceIn(0, indexedCategories.size) ?: 0
         }
         var restoreMovieWatchProgressPending = false
+        // Categories skipped earlier in this sweep (persisted as the job's failedCategories). They
+        // are carried across slices: a later slice with no failures of its own must not finish
+        // (and prune) the snapshot while a skipped category's rows were never refreshed.
+        var skippedCategories = if (restartSweep) 0 else resumeJob?.failedCategories ?: 0
         try {
             if (shouldAttemptFullStream(resumeJob, priorityCategoryId)) {
                 operations.beginSnapshot(provider.id, contentType)
@@ -171,6 +202,7 @@ internal class XtreamIncrementalIndexExecutor(
                             lastError = streamed.message
                         )
                         nextCategoryIndex = 0
+                        skippedCategories = 0
                     }
                     Result.Loading -> Unit
                 }
@@ -182,21 +214,22 @@ internal class XtreamIncrementalIndexExecutor(
                 state = "RUNNING",
                 now = now,
                 totalCategories = indexedCategories.size,
-                completedCategories = if (restartIncompleteFailedSweep) 0 else resumeJob?.completedCategories ?: 0,
+                completedCategories = if (restartSweep) 0 else resumeJob?.completedCategories ?: 0,
                 nextCategoryIndex = nextCategoryIndex,
-                failedCategories = 0,
-                indexedRows = if (restartIncompleteFailedSweep) 0 else resumeJob?.indexedRows ?: 0,
-                skippedMalformedRows = if (restartIncompleteFailedSweep) 0 else resumeJob?.skippedMalformedRows ?: 0,
+                failedCategories = skippedCategories,
+                indexedRows = if (restartSweep) 0 else resumeJob?.indexedRows ?: 0,
+                skippedMalformedRows = if (restartSweep) 0 else resumeJob?.skippedMalformedRows ?: 0,
                 lastAttemptAt = now,
                 lastError = null
             )
 
-            var completedCategories = if (restartIncompleteFailedSweep) 0 else resumeJob?.completedCategories ?: 0
+            var completedCategories = if (restartSweep) 0 else resumeJob?.completedCategories ?: 0
             var failedCategories = 0
-            var indexedRows = if (restartIncompleteFailedSweep) 0 else resumeJob?.indexedRows ?: 0
-            var skippedMalformedRows = if (restartIncompleteFailedSweep) 0 else resumeJob?.skippedMalformedRows ?: 0
+            var indexedRows = if (restartSweep) 0 else resumeJob?.indexedRows ?: 0
+            var skippedMalformedRows = if (restartSweep) 0 else resumeJob?.skippedMalformedRows ?: 0
             var lastError: Throwable? = null
             var priorityHandled = false
+            var stopSlice = false
 
             data class CategoryIndexWork(
                 val category: CategoryEntity,
@@ -263,6 +296,7 @@ internal class XtreamIncrementalIndexExecutor(
                             )
                             else -> 0
                         }
+                        consecutiveCategoryFailures.remove("$sectionKey:${category.categoryId}")
                         if (workItem.advancesCursor) {
                             nextCategoryIndex = requireNotNull(workItem.cursorAfterSuccess)
                             indexedRows += accepted
@@ -285,6 +319,7 @@ internal class XtreamIncrementalIndexExecutor(
                         }
                     }
                     is CategoryFetchOutcome.Empty -> {
+                        consecutiveCategoryFailures.remove("$sectionKey:${category.categoryId}")
                         if (workItem.advancesCursor) {
                             nextCategoryIndex = requireNotNull(workItem.cursorAfterSuccess)
                             completedCategories++
@@ -306,23 +341,48 @@ internal class XtreamIncrementalIndexExecutor(
                         }
                         failedCategories++
                         lastError = categoryOutcome.error
+                        val failureCount = consecutiveCategoryFailures
+                            .merge("$sectionKey:${category.categoryId}", 1, Int::plus) ?: 1
+                        if (failureCount >= MAX_CONSECUTIVE_CATEGORY_FAILURES) {
+                            // A category that keeps failing must not block the rest of the catalog.
+                            // Skip past it; failedCategories keeps the job PARTIAL so a later
+                            // sweep retries it (and the snapshot is not pruned meanwhile).
+                            operations.log(
+                                "Skipping ${contentType.name} category ${category.categoryId} for provider ${provider.id} after $failureCount consecutive failures"
+                            )
+                            skippedCategories++
+                            if (workItem.advancesCursor) {
+                                nextCategoryIndex = requireNotNull(workItem.cursorAfterSuccess)
+                            } else if (category.categoryId == priorityCategoryId) {
+                                priorityHandled = true
+                                upsertJob(
+                                    providerId = provider.id,
+                                    section = contentType.name,
+                                    state = "RUNNING",
+                                    now = System.currentTimeMillis(),
+                                    clearPriority = true
+                                )
+                            }
+                        } else {
+                            stopSlice = true
+                        }
                     }
                 }
                 upsertJob(
                     providerId = provider.id,
                     section = contentType.name,
-                    state = if (failedCategories > 0) "PARTIAL" else "RUNNING",
+                    state = if (failedCategories > 0 || skippedCategories > 0) "PARTIAL" else "RUNNING",
                     now = System.currentTimeMillis(),
                     totalCategories = indexedCategories.size,
                     completedCategories = completedCategories,
                     nextCategoryIndex = nextCategoryIndex,
-                    failedCategories = failedCategories,
+                    failedCategories = skippedCategories,
                     indexedRows = indexedRows,
                     skippedMalformedRows = skippedMalformedRows,
                     lastAttemptAt = now,
                     lastError = lastError?.let(operations::sanitize)
                 )
-                if (outcome.outcome is CategoryFetchOutcome.Failure) {
+                if (stopSlice) {
                     break@workLoop
                 }
                 val rowBudgetReached = maxRowsPerSlice
@@ -337,7 +397,7 @@ internal class XtreamIncrementalIndexExecutor(
             val finishedAt = System.currentTimeMillis()
             val hasMoreCategories = nextCategoryIndex < indexedCategories.size
             val finalState = when {
-                failedCategories > 0 -> "PARTIAL"
+                failedCategories > 0 || skippedCategories > 0 -> "PARTIAL"
                 hasMoreCategories -> "QUEUED"
                 skippedMalformedRows > 0 -> "PARTIAL"
                 else -> "SUCCESS"
@@ -353,7 +413,7 @@ internal class XtreamIncrementalIndexExecutor(
                 totalCategories = indexedCategories.size,
                 completedCategories = completedCategories,
                 nextCategoryIndex = nextCategoryIndex,
-                failedCategories = failedCategories,
+                failedCategories = skippedCategories,
                 indexedRows = indexedRows,
                 skippedMalformedRows = skippedMalformedRows,
                 clearPriority = finalState == "SUCCESS" || priorityWasNotPresent || priorityHandled,
@@ -365,7 +425,9 @@ internal class XtreamIncrementalIndexExecutor(
             if (hasMoreCategories && failedCategories == 0) {
                 operations.scheduleIndex(provider.id, contentType)
             }
-            if (failedCategories > 0) {
+            // Earlier skipped categories keep the section PARTIAL; once the cursor reaches the end
+            // the worker must see the failure so its backoff re-runs the repair sweep.
+            if (failedCategories > 0 || (skippedCategories > 0 && !hasMoreCategories)) {
                 // Keep the durable cursor at the failed category and let the owning
                 // worker apply its retry backoff instead of reporting success.
                 throw java.io.IOException(
@@ -380,6 +442,10 @@ internal class XtreamIncrementalIndexExecutor(
         }
     }
 
+    private companion object {
+        const val MAX_CONSECUTIVE_CATEGORY_FAILURES = 3
+    }
+
     private suspend fun streamFullSummary(
         provider: Provider,
         api: XtreamProvider,
@@ -389,7 +455,7 @@ internal class XtreamIncrementalIndexExecutor(
         now: Long,
         onProgress: ((String) -> Unit)?
     ): Result<Int> {
-        operations.progress(provider.id, onProgress, "Indexing ${sectionLabel(contentType)}...")
+        operations.progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_INDEXING_SECTION, syncSection(sectionLabel(contentType))))
         upsertJob(
             providerId = provider.id,
             section = contentType.name,

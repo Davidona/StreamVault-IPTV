@@ -50,7 +50,6 @@
     <string name="home_locked_short">ΚΛΕΙΔΩΜΕΝΟ</string>
     <string name="home_reorder_channels">Αναδιάταξη καναλιών</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d θέσεις</string>
-    <string name="live_preview_loading">Φόρτωση προεπισκόπησης…</string>
     <string name="live_preview_no_epg">Δεν υπάρχουν πληροφορίες προγράμματος</string>
     <string name="live_preview_open_hint">Πατήστε ξανά OK για να ανοίξετε αυτό το κανάλι</string>
     <string name="live_preview_placeholder_subtitle">Στη λειτουργία Pro, το πρώτο κλικ κάνει προεπισκόπηση της ροής και το δεύτερο ανοίγει την πλήρη αναπαραγωγή.</string>
@@ -238,6 +237,7 @@
     <string name="epg_view_scheduled_only_off">Όλα τα φορτωμένα κανάλια</string>
     <string name="epg_view_scheduled_only_on">Μόνο προγραμματισμένα</string>
     <string name="epg_watch_archive">Αναπαραγωγή catch-up</string>
+    <string name="epg_archive_rejected">Η επανάληψη δεν είναι πλέον διαθέσιμη για αυτή την εκπομπή.</string>
     <string name="epg_watch_live">Παρακολούθηση ζωντανά</string>
     <string name="guide_shell_subtitle">Φίλτρα οδηγού, πυκνότητα προγράμματος και εστιασμένες λεπτομέρειες εκπομπών σε ένα περιβάλλον σχεδιασμένο για το τηλεχειριστήριο.</string>
     <string name="nav_epg">Οδηγός</string>
@@ -368,9 +368,10 @@
     <string name="live_parental_pin_locked_out">Πάρα πολλά λανθασμένα PIN. Δοκιμάστε ξανά σε %1$d λεπ.</string>
     <string name="epg_updated_just_now">Ενημερώθηκε μόλις τώρα</string>
     <string name="epg_updated_minutes_ago">πριν από %1$d λεπτά</string>
-    <string name="epg_source_combined_m3u">Συνδυασμένο M3U</string>
+    <string name="epg_source_combined_m3u">Συνδυασμένη πηγή</string>
     <string name="epg_source_m3u_playlist">Λίστα αναπαραγωγής M3U</string>
-    <string name="epg_archive_summary_combined">Τα δεδομένα του οδηγού συγχωνεύονται από τις δικές τους πηγές EPG κάθε λίστας-μέλους.</string>
+    <string name="live_source_playlist">Λίστα αναπαραγωγής</string>
+    <string name="epg_archive_summary_combined">Τα δεδομένα του οδηγού συγχωνεύονται από τις δικές τους πηγές EPG κάθε παρόχου-μέλους.</string>
     <string name="epg_archive_summary_xtream">Η αναπαραγωγή αρχείου Xtream εξαρτάται από κανάλια με ενεργό αρχείο και έγκυρα αναγνωριστικά ροών αναπαραγωγής από τον πάροχο.</string>
     <string name="epg_archive_summary_m3u_limited">Η αναπαραγωγή αρχείου M3U είναι περιορισμένη: το αρχείο εξαρτάται από τα πρότυπα του παρόχου και χωρίς XMLTV η κάλυψη του οδηγού είναι μικρότερη.</string>
     <string name="epg_archive_summary_m3u">Η αναπαραγωγή αρχείου M3U εξαρτάται από το πρότυπο catch-up του παρόχου και από αντίστοιχα δεδομένα οδηγού.</string>
@@ -424,4 +425,23 @@
     <string name="live_sports_session_stage">Ετάπ %1$d</string>
     <string name="live_sports_session_group_stage">Φάση ομίλων</string>
     <string name="live_epg_playlist_source_name">Οδηγός λίστας %1$d</string>
+    <string name="epg_recording_conflict_notice">Η εγγραφή συγκρούεται με υπάρχουσα εγγραφή</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d αποτέλεσμα</item>
+        <item quantity="other">%d αποτελέσματα</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d κανάλι</item>
+        <item quantity="other">%d κανάλια</item>
+    </plurals>
+    <string name="live_phone_pinned">Καρφιτσωμένο</string>
+    <string name="live_phone_sources_title">Πηγή</string>
+    <string name="live_phone_multi_view">Πολλαπλή προβολή</string>
+    <string name="live_phone_move_up">Μετακίνηση του %1$s προς τα πάνω</string>
+    <string name="live_phone_move_down">Μετακίνηση του %1$s προς τα κάτω</string>
+    <string name="live_phone_item_options">Επιλογές για %1$s</string>
+    <string name="epg_phone_schedule_for_channel">Πρόγραμμα για %1$s</string>
+    <string name="live_order_editor_hint_phone">Πατήστε μια γραμμή και μετακινήστε τη με τα βέλη. Αποθηκεύστε τη σειρά όταν τελειώσετε.</string>
+    <string name="live_source_single_stream">Μεμονωμένη ροή</string>
+    <string name="live_source_no_content_yet">Αυτός ο πάροχος δεν έχει ακόμη περιεχόμενο. Ο συγχρονισμός συνεχίζεται στο παρασκήνιο.</string>
 </resources>

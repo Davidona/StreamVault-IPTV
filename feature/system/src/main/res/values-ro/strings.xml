@@ -79,4 +79,9 @@
     <string name="plugins_deactivating">Se dezactivează %1$s...</string>
     <string name="plugins_review_settings">Verificați setările evidențiate ale pluginului</string>
     <string name="plugins_operation_running">Operațiunea pluginului este încă în desfășurare</string>
+    <string name="downloads_section_movies">Filme</string>
+    <string name="downloads_section_other_episodes">Alte episoade</string>
+  <string name="welcome_phone_title">IPTV premium, oriunde ai fi</string>
+  <string name="welcome_phone_subtitle">Urmărește canale live, filme și seriale de la furnizorul tău. Adaugă un furnizor pentru a începe.</string>
+  <string name="welcome_loading_subtitle_slow">Biblioteca ta se reîmprospătează. Se va deschide imediat ce este gata.</string>
 </resources>

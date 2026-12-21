@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="settings_sync_notice_m3u_insecure_streams">
+    <item quantity="other">ข้าม URL สตรีมของเพลย์ลิสต์ที่ไม่ปลอดภัย %1$d รายการ</item>
+  </plurals>
+  <plurals name="settings_sync_notice_m3u_skipped_series_episodes">
+    <item quantity="other">ข้ามตอนของซีรีส์: %1$d ตอน เพิ่มบัญชีนี้เป็น Xtream Codes เพื่อดูซีรีส์</item>
+  </plurals>
+</resources>

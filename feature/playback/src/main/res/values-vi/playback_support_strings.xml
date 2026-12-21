@@ -20,4 +20,13 @@
     <string name="program_date_time_range">%1$s | %2$s – %3$s</string>
     <string name="player_archive_badge">Lưu trữ</string>
     <string name="cast_scoped_headers_unsupported">Không thể gửi tiêu đề yêu cầu của tiện ích bổ sung tới thiết bị nhận Cast.</string>
+    <string name="cast_audio_codec_warning">Đang truyền tới thiết bị đã kết nối. TV có thể phát mà không có tiếng: hầu hết thiết bị Chromecast không phát được định dạng âm thanh này (%1$s).</string>
+    <string name="cast_started_audio_converted">Đang truyền tới thiết bị đã kết nối. Điện thoại của bạn đang chuyển đổi âm thanh để TV có thể phát.</string>
+    <string name="cast_audio_conversion_failed">Đang truyền tới thiết bị đã kết nối, nhưng điện thoại của bạn không chuyển đổi được âm thanh. TV có thể phát mà không có tiếng.</string>
+    <string name="cast_audio_conversion_stopped">Điện thoại của bạn đã dừng chuyển đổi âm thanh cho TV. Hãy truyền lại để khôi phục âm thanh.</string>
+    <string name="cast_bridge_notification_channel">Chuyển đổi âm thanh khi truyền</string>
+    <string name="cast_bridge_notification_title">Đang truyền tới %1$s</string>
+    <string name="cast_bridge_notification_title_generic">Đang truyền tới TV của bạn</string>
+    <string name="cast_bridge_notification_text">Đang chuyển đổi âm thanh để TV có thể phát</string>
+    <string name="cast_bridge_notification_stop">Dừng truyền</string>
 </resources>

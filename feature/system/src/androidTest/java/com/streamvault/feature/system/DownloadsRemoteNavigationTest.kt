@@ -195,6 +195,49 @@ class DownloadsRemoteNavigationTest {
         assertThat(clears).isEqualTo(0)
     }
 
+    @Test
+    fun openingFocusStaysOnTheFolderButtonWhenDownloadsFinishLoading() {
+        assertFolderButtonKeepsOpeningFocus(
+            DownloadsUiState(isLoading = false, downloads = listOf(completedDownload()))
+        )
+    }
+
+    @Test
+    fun openingFocusStaysOnTheFolderButtonWhenThereAreNoDownloads() {
+        assertFolderButtonKeepsOpeningFocus(DownloadsUiState(isLoading = false))
+    }
+
+    /** Opens the screen as its view model does: loading at first, then [loaded] once the downloads arrive. */
+    private fun assertFolderButtonKeepsOpeningFocus(loaded: DownloadsUiState) {
+        var uiState by mutableStateOf(DownloadsUiState())
+        // Exit Android touch mode as a physical TV remote does, before the screen asks for focus.
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(AndroidKeyEvent.KEYCODE_DPAD_DOWN)
+        composeRule.setContent {
+            StreamVaultTheme {
+                MaterialTheme {
+                    DownloadsContent(
+                        uiState = uiState,
+                        scaffold = scaffoldWithMenu,
+                        onChangeFolder = {},
+                        onOpen = {},
+                        onResume = {},
+                        onDelete = {},
+                        onConfirmDelete = {},
+                        onDismissDelete = {},
+                    )
+                }
+            }
+        }
+        val folderButton = composeRule.onNode(hasText("Change download folder") and hasClickAction())
+        composeRule.waitForIdle()
+        folderButton.assertIsFocused()
+
+        uiState = loaded
+        composeRule.waitForIdle()
+
+        folderButton.assertIsFocused()
+    }
+
     private var downloads by mutableStateOf(emptyList<DownloadItem>())
     private var confirmItem by mutableStateOf<DownloadItem?>(null)
 

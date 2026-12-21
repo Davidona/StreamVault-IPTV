@@ -1,5 +1,6 @@
 package com.streamvault.data.repository
 
+import com.streamvault.data.util.rethrowIfCancellation
 import com.streamvault.data.local.DatabaseTransactionRunner
 import com.streamvault.data.local.dao.CategoryDao
 import com.streamvault.data.local.dao.ChannelDao
@@ -215,6 +216,7 @@ class M3uClassificationRepositoryImpl @Inject constructor(
             channels.size + restoredCount
         }.let { count -> Result.success(count) }
     } catch (error: Exception) {
+        error.rethrowIfCancellation()
         Result.error("Unable to classify M3U category", error)
     }
 
@@ -337,9 +339,15 @@ class M3uClassificationRepositoryImpl @Inject constructor(
         return if (existing != null) {
             existing.id
         } else {
+            // series insert aborts on a (provider, series_id) clash instead of replacing the other series
+            // (and cascade-deleting its episodes), so probe for a free id when the hash collides.
+            var seriesId = hashToId(seriesKey)
+            while (seriesDao.getBySeriesId(channel.providerId, seriesId) != null) {
+                seriesId += 1
+            }
             seriesDao.insert(
                 SeriesEntity(
-                    seriesId = hashToId(seriesKey),
+                    seriesId = seriesId,
                     providerSeriesId = seriesKey,
                     name = assignment.seriesName,
                     posterUrl = channel.logoUrl,
@@ -389,23 +397,76 @@ class M3uClassificationRepositoryImpl @Inject constructor(
         seasonNumber: Int? = null,
         episodeNumber: Int? = null
     ) {
-        playbackHistoryDao.delete(newContentId, newType.name, channel.providerId)
-        favoriteDao.deleteByContent(channel.providerId, newContentId, newType.name)
+        if (oldContentId == newContentId && oldType == newType) return
+        val providerId = channel.providerId
+        migratePlaybackHistory(oldContentId, oldType, newContentId, newType, providerId, newSeriesId, seasonNumber, episodeNumber)
+        migrateFavorites(oldContentId, oldType, newContentId, newType, providerId)
+    }
+
+    /**
+     * Only touches the target when the source has a row. When both exist the rows are merged: latest
+     * `last_watched_at`, highest `watch_count`, and the resume state of whichever was watched last
+     * (mirrors `MERGE_ORPHAN_HISTORY_INTO_BOUND`).
+     */
+    private suspend fun migratePlaybackHistory(
+        oldContentId: Long,
+        oldType: ContentType,
+        newContentId: Long,
+        newType: ContentType,
+        providerId: Long,
+        newSeriesId: Long?,
+        seasonNumber: Int?,
+        episodeNumber: Int?
+    ) {
+        val source = playbackHistoryDao.get(oldContentId, oldType.name, providerId) ?: return
+        val target = playbackHistoryDao.get(newContentId, newType.name, providerId)
+        if (target != null) playbackHistoryDao.delete(newContentId, newType.name, providerId)
         playbackHistoryDao.migrateContent(
             oldContentId = oldContentId,
             oldContentType = oldType.name,
             newContentId = newContentId,
             newContentType = newType.name,
-            providerId = channel.providerId,
+            providerId = providerId,
             newSeriesId = newSeriesId,
             seasonNumber = seasonNumber,
             episodeNumber = episodeNumber
         )
+        if (target == null) return
+        val migrated = playbackHistoryDao.get(newContentId, newType.name, providerId) ?: return
+        val newest = if (source.lastWatchedAt >= target.lastWatchedAt) source else target
+        playbackHistoryDao.insertOrUpdate(
+            migrated.copy(
+                lastWatchedAt = maxOf(source.lastWatchedAt, target.lastWatchedAt),
+                watchCount = maxOf(source.watchCount, target.watchCount),
+                resumePositionMs = newest.resumePositionMs,
+                totalDurationMs = newest.totalDurationMs,
+                watchedStatus = newest.watchedStatus
+            )
+        )
+    }
+
+    /**
+     * Source favorites (and group memberships, which fold to the global list because groups are
+     * typed) move onto the target. Target rows are never deleted; if the target is already a global
+     * favorite, the source rows are duplicates and are dropped instead of colliding on the unique index.
+     */
+    private suspend fun migrateFavorites(
+        oldContentId: Long,
+        oldType: ContentType,
+        newContentId: Long,
+        newType: ContentType,
+        providerId: Long
+    ) {
+        if (favoriteDao.countByContent(providerId, oldContentId, oldType.name) == 0) return
+        if (favoriteDao.countGlobalByContent(providerId, newContentId, newType.name) > 0) {
+            favoriteDao.deleteByContent(providerId, oldContentId, oldType.name)
+            return
+        }
         // Groups are typed, so memberships cannot follow the item; fold them so the move cannot
         // hit the (provider, content, type, group_key) unique index.
-        favoriteDao.deleteRowsCollidingOnContentMigration(channel.providerId, oldContentId, oldType.name)
+        favoriteDao.deleteRowsCollidingOnContentMigration(providerId, oldContentId, oldType.name)
         favoriteDao.migrateContent(
-            providerId = channel.providerId,
+            providerId = providerId,
             oldContentId = oldContentId,
             oldContentType = oldType.name,
             newContentId = newContentId,
@@ -423,6 +484,7 @@ class M3uClassificationRepositoryImpl @Inject constructor(
         ensureM3uProvider(providerId)
         transactionRunner.inTransaction { block() }.let { value -> Result.success(value) }
     } catch (error: Exception) {
+        error.rethrowIfCancellation()
         Result.error("Unable to update M3U classification", error)
     }
 

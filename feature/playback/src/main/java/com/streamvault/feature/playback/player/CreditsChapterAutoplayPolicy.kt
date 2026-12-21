@@ -117,3 +117,46 @@ internal fun shouldStartCreditsAutoPlay(
     hasNextEpisode &&
     autoPlayEnabled &&
     contentType == ContentType.SERIES_EPISODE
+
+/** The Up Next countdown runs through the last stretch of an episode, so it ends as the episode does. */
+internal const val END_OF_EPISODE_AUTOPLAY_WINDOW_MS = 10_000L
+
+/** Clips shorter than this are too short for a prompt to be useful. */
+private const val END_OF_EPISODE_AUTOPLAY_MIN_DURATION_MS = 30_000L
+
+internal fun shouldStartEndOfEpisodeAutoPlay(
+    positionMs: Long,
+    durationMs: Long,
+    alreadyTriggered: Boolean,
+    hasNextEpisode: Boolean,
+    autoPlayEnabled: Boolean,
+    contentType: ContentType,
+    hasWatchedEnough: Boolean = true
+): Boolean {
+    // Like the end-of-playback fallback: seeking straight into the last seconds must not start the next episode.
+    if (!hasWatchedEnough) return false
+    if (alreadyTriggered || !hasNextEpisode || !autoPlayEnabled || contentType != ContentType.SERIES_EPISODE) {
+        return false
+    }
+    if (durationMs < END_OF_EPISODE_AUTOPLAY_MIN_DURATION_MS) return false
+    val remainingMs = durationMs - positionMs
+    return remainingMs in 1..END_OF_EPISODE_AUTOPLAY_WINDOW_MS
+}
+
+/**
+ * After the last-seconds countdown fired and was cancelled (or the user paused/rewound), the trigger is re-armed once
+ * playback is back before the trigger window, so reaching it again offers Up Next again. While the countdown is
+ * still running, or while the position is still inside the window, it stays disarmed.
+ */
+internal fun shouldRearmEndOfEpisodeAutoPlay(
+    positionMs: Long,
+    durationMs: Long,
+    triggered: Boolean,
+    countdownActive: Boolean
+): Boolean {
+    if (!triggered || countdownActive || durationMs <= 0L) return false
+    return durationMs - positionMs > END_OF_EPISODE_AUTOPLAY_WINDOW_MS
+}
+
+internal fun endOfEpisodeCountdownSeconds(positionMs: Long, durationMs: Long): Int =
+    ((durationMs - positionMs + 999L) / 1_000L).toInt().coerceIn(1, (END_OF_EPISODE_AUTOPLAY_WINDOW_MS / 1_000L).toInt())

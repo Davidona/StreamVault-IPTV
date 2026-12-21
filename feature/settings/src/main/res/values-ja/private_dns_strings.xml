@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_dns_title">セキュア DNS</string>
+    <string name="private_dns_description">StreamVault のみで暗号化 DNS サーバーを使用します</string>
+    <string name="private_dns_help">StreamVault は、Android のプライベート DNS 設定を含め、デフォルトでデバイスの DNS を使用します。StreamVault のみで使用するセキュアな DNS サーバーを以下から選択してください。プライベート DNS が非表示のテレビなどで便利です。</string>
+    <string name="private_dns_device_status">デバイスのプライベート DNS</string>
+    <string name="private_dns_device_off">オフ</string>
+    <string name="private_dns_device_automatic">自動</string>
+    <string name="private_dns_device_unknown">このデバイスでは報告されません</string>
+    <string name="private_dns_option_device">デバイスの DNS（デフォルト）</string>
+    <string name="private_dns_option_device_summary">デバイスに設定されている DNS を使用します</string>
+    <string name="private_dns_option_preset_summary">DNS over HTTPS で暗号化</string>
+    <string name="private_dns_option_custom_doh">カスタム DNS over HTTPS</string>
+    <string name="private_dns_option_custom_dot">カスタム DNS over TLS</string>
+    <string name="private_dns_not_set">未設定</string>
+    <string name="private_dns_selected_value">選択中 · %1$s</string>
+    <string name="private_dns_strict">セキュア DNS が失敗した場合は接続をブロック</string>
+    <string name="private_dns_strict_summary">オフの場合、セキュア DNS サーバーに接続できない間は、StreamVault がデバイスの DNS を使用します。</string>
+    <string name="private_dns_strict_unavailable">先にセキュア DNS サーバーを選択してください。</string>
+    <string name="private_dns_test">DNS サーバーをテスト</string>
+    <string name="private_dns_test_idle">選択した DNS サーバーが応答するか確認します</string>
+    <string name="private_dns_test_running">テスト中…</string>
+    <string name="private_dns_test_working">動作中 · %1$d ミリ秒</string>
+    <string name="private_dns_test_unreachable">DNS サーバーに接続できませんでした</string>
+    <string name="private_dns_test_invalid">サーバーのアドレスが無効です</string>
+    <string name="private_dns_save_failed">DNS 設定を保存できませんでした。もう一度お試しください。</string>
+    <string name="private_dns_doh_dialog_subtitle">DNS サーバーの完全な https:// アドレスを入力してください（例: https://dns.nextdns.io/abc123）</string>
+    <string name="private_dns_dot_dialog_subtitle">Android のプライベート DNS 設定と同様に、DNS サーバーのホスト名を入力してください（例: dns.adguard-dns.com）</string>
+    <string name="private_dns_address_label">サーバーのアドレス</string>
+    <string name="private_dns_use_device_hostname">デバイスのサーバーを使用: %1$s</string>
+    <string name="private_dns_invalid_doh">https:// で始まるアドレスを入力してください</string>
+    <string name="private_dns_invalid_dot">dns.example.com のようなホスト名を入力してください</string>
+</resources>

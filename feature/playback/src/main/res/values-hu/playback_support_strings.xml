@@ -20,4 +20,13 @@
     <string name="program_date_time_range">%1$s | %2$s – %3$s</string>
     <string name="player_archive_badge">Archívum</string>
     <string name="cast_scoped_headers_unsupported">A kiegészítő kéréseinek fejlécei nem küldhetők el Cast-vevőre.</string>
+    <string name="cast_audio_codec_warning">Átküldés a csatlakoztatott eszközre. Előfordulhat, hogy a tévé hang nélkül játssza le: a legtöbb Chromecast eszköz nem tudja lejátszani ezt a hangformátumot (%1$s).</string>
+    <string name="cast_started_audio_converted">Átküldés a csatlakoztatott eszközre. A telefon átalakítja a hangot, hogy a tévé le tudja játszani.</string>
+    <string name="cast_audio_conversion_failed">Átküldés a csatlakoztatott eszközre, de a telefon nem tudta átalakítani a hangot. Előfordulhat, hogy a tévé hang nélkül játssza le.</string>
+    <string name="cast_audio_conversion_stopped">A telefon leállította a hang átalakítását a tévé számára. A hang visszaállításához küldje át újra.</string>
+    <string name="cast_bridge_notification_channel">Átküldött hang átalakítása</string>
+    <string name="cast_bridge_notification_title">Átküldés ide: %1$s</string>
+    <string name="cast_bridge_notification_title_generic">Átküldés a tévére</string>
+    <string name="cast_bridge_notification_text">Hang átalakítása, hogy a tévé le tudja játszani</string>
+    <string name="cast_bridge_notification_stop">Átküldés leállítása</string>
 </resources>

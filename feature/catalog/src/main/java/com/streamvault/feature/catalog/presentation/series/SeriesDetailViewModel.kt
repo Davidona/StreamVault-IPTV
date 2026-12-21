@@ -1,9 +1,52 @@
 package com.streamvault.feature.catalog.presentation.series
 
+import android.content.Context
 import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.streamvault.data.preferences.PreferencesRepository
+import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.DownloadContentType
+import com.streamvault.domain.model.DownloadRequest
+import com.streamvault.domain.model.Episode
+import com.streamvault.domain.model.titleOrCode
+import com.streamvault.domain.model.ExternalRatings
+import com.streamvault.domain.model.ExternalRatingsLookup
+import com.streamvault.domain.model.PlaybackHistory
+import com.streamvault.domain.model.PlaybackWatchedStatus
+import com.streamvault.domain.model.Result
+import com.streamvault.domain.model.Season
+import com.streamvault.domain.model.Series
+import com.streamvault.domain.model.SeriesDetailPresentationHint
+import com.streamvault.domain.model.VodCopy
+import com.streamvault.domain.model.VodSeriesVariant
+import com.streamvault.domain.repository.DownloadManager
+import com.streamvault.domain.repository.ExternalRatingsRepository
+import com.streamvault.domain.repository.FavoriteRepository
+import com.streamvault.domain.repository.PlaybackHistoryRepository
+import com.streamvault.domain.repository.ProviderRepository
+import com.streamvault.domain.repository.SeriesDetailsUnavailableException
+import com.streamvault.domain.repository.SeriesRepository
+import com.streamvault.domain.repository.VodCopyRepository
+import com.streamvault.domain.trakt.TraktFavoriteActionResult
+import com.streamvault.domain.trakt.TraktFavoriteFailure
+import com.streamvault.domain.trakt.TraktFavoriteIdentity
+import com.streamvault.domain.trakt.TraktFavoriteType
+import com.streamvault.domain.trakt.TraktFavorites
+import com.streamvault.domain.trakt.TraktRatingActionResult
+import com.streamvault.domain.trakt.TraktRatingIdentity
+import com.streamvault.domain.trakt.TraktRatingType
+import com.streamvault.domain.trakt.TraktRatings
+import com.streamvault.domain.trakt.TraktWatchlist
+import com.streamvault.domain.trakt.TraktShowLookup
+import com.streamvault.domain.trakt.TraktWatchlistState
+import com.streamvault.domain.trakt.TraktRatingsState
+import com.streamvault.domain.trakt.TraktWatchlistActionResult
+import com.streamvault.domain.trakt.TraktWatchlistFailure
+import com.streamvault.domain.trakt.TraktWatchlistIdentity
+import com.streamvault.domain.trakt.TraktWatchlistType
+import com.streamvault.domain.util.isPlaybackComplete
 import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.api.CatalogCastPlaybackEvent
 import com.streamvault.feature.catalog.api.CatalogCastPort
@@ -14,42 +57,8 @@ import com.streamvault.feature.catalog.api.CatalogMessage
 import com.streamvault.feature.catalog.api.CatalogStreamPreparer
 import com.streamvault.feature.catalog.api.CatalogUiEvent
 import com.streamvault.feature.catalog.navigation.CatalogRoutePatterns
-import com.streamvault.data.preferences.PreferencesRepository
-import com.streamvault.domain.model.ContentType
-import com.streamvault.domain.model.DownloadContentType
-import com.streamvault.domain.model.DownloadRequest
-import com.streamvault.domain.model.Episode
-import com.streamvault.domain.model.titleOrCode
-import com.streamvault.domain.model.ExternalRatings
-import com.streamvault.domain.model.ExternalRatingsLookup
-import com.streamvault.domain.model.Result
-import com.streamvault.domain.model.Season
-import com.streamvault.domain.model.Series
-import com.streamvault.domain.model.SeriesDetailPresentationHint
-import com.streamvault.domain.model.VodSeriesVariant
-import com.streamvault.domain.repository.DownloadManager
-import com.streamvault.domain.repository.ExternalRatingsRepository
-import com.streamvault.domain.repository.FavoriteRepository
-import com.streamvault.domain.repository.PlaybackHistoryRepository
-import com.streamvault.domain.repository.ProviderRepository
-import com.streamvault.domain.repository.SeriesDetailsUnavailableException
-import com.streamvault.domain.repository.SeriesRepository
-import com.streamvault.domain.trakt.TraktWatchlist
-import com.streamvault.domain.trakt.TraktWatchlistActionResult
-import com.streamvault.domain.trakt.TraktWatchlistFailure
-import com.streamvault.domain.trakt.TraktWatchlistIdentity
-import com.streamvault.domain.trakt.TraktWatchlistType
-import com.streamvault.domain.trakt.TraktFavorites
-import com.streamvault.domain.trakt.TraktFavoriteActionResult
-import com.streamvault.domain.trakt.TraktFavoriteFailure
-import com.streamvault.domain.trakt.TraktFavoriteIdentity
-import com.streamvault.domain.trakt.TraktFavoriteType
-import com.streamvault.domain.trakt.TraktRatings
-import com.streamvault.domain.trakt.TraktRatingActionResult
-import com.streamvault.domain.trakt.TraktRatingIdentity
-import com.streamvault.domain.trakt.TraktRatingType
-import com.streamvault.domain.util.isPlaybackComplete
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitAll
@@ -71,6 +80,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SeriesDetailViewModel @Inject constructor(
+    @ApplicationContext private val appContext: Context,
     savedStateHandle: SavedStateHandle,
     private val seriesRepository: SeriesRepository,
     private val providerRepository: ProviderRepository,
@@ -85,6 +95,8 @@ class SeriesDetailViewModel @Inject constructor(
     private val traktWatchlist: TraktWatchlist,
     private val traktFavorites: TraktFavorites,
     private val traktRatings: TraktRatings,
+    private val traktShowLookup: TraktShowLookup,
+    private val vodCopyRepository: VodCopyRepository,
 ) : ViewModel() {
 
     private val seriesId: Long = checkNotNull(
@@ -104,9 +116,13 @@ class SeriesDetailViewModel @Inject constructor(
     private var castPlaybackReportMode = CastPlaybackReportMode.NONE
 
     private var providerDetailJob: Job? = null
+    private var traktLookupJob: Job? = null
+    private var traktLookupSeriesId: Long? = null
     private var unwatchedCountJob: Job? = null
+    private var episodeHistory: Map<Long, PlaybackHistory> = emptyMap()
     private var activeProviderId: Long? = null
     private var groupedEpisodesJob: Job? = null
+    private var alsoOnJob: Job? = null
     private val detailsByVersion = mutableMapOf<Long, Series>()
 
     init {
@@ -117,10 +133,16 @@ class SeriesDetailViewModel @Inject constructor(
             providerRepository.getActiveProvider().collect { provider ->
                 providerDetailJob?.cancel()
                 groupedEpisodesJob?.cancel()
+                alsoOnJob?.cancel()
                 unwatchedCountJob?.cancel()
+                traktLookupJob?.cancel()
+                traktLookupSeriesId = null
                 detailsByVersion.clear()
                 activeProviderId = null
                 _uiState.value = SeriesDetailUiState(isLoading = true)
+                // The reset above wipes the Trakt flags, and the state flows will not re-emit on their own.
+                applyTraktWatchlistState(traktWatchlist.state.value)
+                applyTraktRatingsState(traktRatings.state.value)
                 if (provider == null) {
                     _uiState.update { it.copy(isLoading = false, errorResId = R.string.detail_error_no_provider) }
                     return@collect
@@ -140,57 +162,137 @@ class SeriesDetailViewModel @Inject constructor(
     private fun observeTraktWatchlist() {
         viewModelScope.launch {
             traktWatchlist.state.collect { watchlistState ->
-                _uiState.update { current ->
-                    val identity = current.series?.tmdbId?.takeIf { it > 0L }
-                        ?.let { TraktWatchlistIdentity(TraktWatchlistType.SHOW, it) }
-                    current.copy(
-                        traktWatchlistConnected = watchlistState.connected,
-                        traktWatchlistLoaded = watchlistState.loaded,
-                        traktWatchlisted = watchlistState.loaded && identity?.let(watchlistState::contains) == true,
-                        traktWatchlistBusy = watchlistState.isRefreshing ||
-                            (identity != null && identity in watchlistState.updating),
-                        traktWatchlistFailure = watchlistState.failure,
-                    )
-                }
+                applyTraktWatchlistState(watchlistState)
+                resolveTraktShowIdIfNeeded()
             }
         }
     }
 
+    private fun applyTraktWatchlistState(watchlistState: TraktWatchlistState) {
+        _uiState.update { current ->
+            val identity = effectiveTraktTmdbId(current)
+                ?.let { TraktWatchlistIdentity(TraktWatchlistType.SHOW, it) }
+            current.copy(
+                traktWatchlistConnected = watchlistState.connected,
+                traktWatchlistLoaded = watchlistState.loaded,
+                traktWatchlisted = watchlistState.loaded && identity?.let(watchlistState::contains) == true,
+                traktWatchlistBusy = watchlistState.isRefreshing ||
+                    (identity != null && identity in watchlistState.updating),
+                traktWatchlistFailure = watchlistState.failure,
+            )
+        }
+    }
+
     private fun refreshTraktWatchlist() {
-        if (_uiState.value.series?.tmdbId?.let { it > 0L } != true) return
+        if (effectiveTraktTmdbId(_uiState.value) == null) return
         viewModelScope.launch { traktWatchlist.refresh() }
     }
 
     private fun observeTraktRatings() {
         viewModelScope.launch {
-            traktRatings.state.collect { ratingsState ->
-                _uiState.update { current ->
-                    val identity = current.series?.tmdbId?.takeIf { it > 0L }
-                        ?.let { TraktRatingIdentity(TraktRatingType.SHOW, it) }
-                    current.copy(
-                        traktUserRating = identity?.let(ratingsState::rating),
-                        traktRatingBusy = ratingsState.refreshing.contains(TraktRatingType.SHOW) ||
-                            (identity != null && identity in ratingsState.updating),
-                    )
-                }
-            }
+            traktRatings.state.collect { ratingsState -> applyTraktRatingsState(ratingsState) }
+        }
+    }
+
+    private fun applyTraktRatingsState(ratingsState: TraktRatingsState) {
+        _uiState.update { current ->
+            val identity = effectiveTraktTmdbId(current)
+                ?.let { TraktRatingIdentity(TraktRatingType.SHOW, it) }
+            current.copy(
+                traktUserRating = identity?.let(ratingsState::rating),
+                traktRatingBusy = ratingsState.refreshing.contains(TraktRatingType.SHOW) ||
+                    (identity != null && identity in ratingsState.updating),
+            )
         }
     }
 
     private fun refreshTraktRatings() {
-        _uiState.value.series?.tmdbId?.takeIf { it > 0L } ?: return
+        effectiveTraktTmdbId(_uiState.value) ?: return
         viewModelScope.launch { traktRatings.refresh(TraktRatingType.SHOW) }
+    }
+
+    /** The catalog's TMDb id, or the one recovered from Trakt for this exact series row. */
+    private fun effectiveTraktTmdbId(state: SeriesDetailUiState): Long? {
+        val series = state.series ?: return null
+        return series.tmdbId?.takeIf { it > 0L }
+            ?: state.traktResolvedTmdbId?.takeIf { state.traktResolvedSeriesId == series.id }
+    }
+
+    /**
+     * Series without a TMDb id would lose the Trakt actions, so look the show up on Trakt (IMDb id when
+     * the model carries one, otherwise exact title + year). Runs once per series row, and only for a
+     * connected account, so no title leaves the device for users who do not use Trakt.
+     */
+    private fun resolveTraktShowIdIfNeeded() {
+        val state = _uiState.value
+        val series = state.series ?: return
+        if (!state.traktWatchlistConnected) return
+        if (effectiveTraktTmdbId(state) != null) return
+        if (traktLookupSeriesId == series.id) return
+        traktLookupSeriesId = series.id
+        traktLookupJob?.cancel()
+        _uiState.update { it.copy(traktLookupPending = true, traktLookupFailed = false) }
+        traktLookupJob = viewModelScope.launch {
+            val resolved = try {
+                traktShowLookup.findShowTmdbId(
+                    imdbId = null, // Series rows carry no IMDb id; the lookup accepts one when they do.
+                    title = series.name,
+                    year = series.releaseDate?.trim()?.take(4)?.toIntOrNull(),
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
+            _uiState.update { current ->
+                if (current.series?.id != series.id) {
+                    // The user switched series versions while the lookup ran: drop the stale result, but
+                    // release the pending flag and the lookup id (unless a newer lookup owns them).
+                    if (traktLookupSeriesId == series.id) {
+                        traktLookupSeriesId = null
+                        current.copy(traktLookupPending = false)
+                    } else current
+                }
+                else current.copy(
+                    traktLookupPending = false,
+                    traktLookupFailed = resolved == null,
+                    traktResolvedTmdbId = resolved,
+                    traktResolvedSeriesId = resolved?.let { series.id },
+                )
+            }
+            if (resolved != null) {
+                applyTraktWatchlistState(traktWatchlist.state.value)
+                applyTraktRatingsState(traktRatings.state.value)
+                refreshTraktWatchlist()
+                refreshTraktRatings()
+            }
+        }
     }
 
     fun toggleTraktWatchlist() {
         val series = _uiState.value.series ?: return
-        val tmdbId = series.tmdbId?.takeIf { it > 0L } ?: return
+        val tmdbId = effectiveTraktTmdbId(_uiState.value) ?: return
         val identity = TraktWatchlistIdentity(TraktWatchlistType.SHOW, tmdbId)
         viewModelScope.launch {
             val result = traktWatchlist.setWatchlisted(identity, !_uiState.value.traktWatchlisted)
             if (result is TraktWatchlistActionResult.Failure) {
                 _uiEvents.emit(CatalogUiEvent.ShowMessage(CatalogMessage.TraktWatchlistFailed))
             }
+        }
+    }
+
+    /** Other members of the active combined source that hold this title; empty when none or not combined. */
+    private fun loadAlsoOn(series: Series) {
+        alsoOnJob?.cancel()
+        alsoOnJob = viewModelScope.launch {
+            val copies = try {
+                vodCopyRepository.otherSeriesCopies(series)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                emptyList()
+            }
+            _uiState.update { it.copy(alsoOn = copies) }
         }
     }
 
@@ -215,6 +317,7 @@ class SeriesDetailViewModel @Inject constructor(
                     startUnwatchedCountCollection(providerId, result.data.id)
                     val selectedSeasonNumber = _uiState.value.selectedSeason?.seasonNumber
                     val series = result.data.copy(seasons = dedupeSeasons(result.data.seasons))
+                    refreshEpisodeHistory(series)
                     val resumeEpisode = findResumeEpisode(series)
                     _uiState.update {
                         it.copy(
@@ -228,7 +331,9 @@ class SeriesDetailViewModel @Inject constructor(
                     }
                     refreshTraktWatchlist()
                     refreshTraktRatings()
+                    resolveTraktShowIdIfNeeded()
                     loadGroupedEpisodes(result.data)
+                    loadAlsoOn(series)
                     result
                 }
                 is Result.Error -> {
@@ -257,7 +362,7 @@ class SeriesDetailViewModel @Inject constructor(
                     detailsUnavailable = true
                 )
             }
-            Result.error(e.message ?: "Failed to load series details", e)
+            Result.error(e.message ?: appContext.getString(R.string.series_detail_error_load_failed), e)
         }
     }
 
@@ -302,6 +407,7 @@ class SeriesDetailViewModel @Inject constructor(
             if (alternates.isEmpty()) return@launch
             alternates.forEach { detailsByVersion[it.id] = it }
             val combined = groupSeriesEpisodes(currentSeries, alternates)
+            refreshEpisodeHistory(combined.series)
             val seasons = combined.series.seasons
             unwatchedCountJob?.cancel()
             _uiState.update {
@@ -385,7 +491,7 @@ class SeriesDetailViewModel @Inject constructor(
                 favoriteRepository.removeFavorite(series.providerId, series.id, ContentType.SERIES)
             }
             _uiState.update { it.copy(series = series.copy(isFavorite = newState)) }
-            series.tmdbId?.takeIf { it > 0L }?.let { tmdbId ->
+            effectiveTraktTmdbId(_uiState.value)?.let { tmdbId ->
                 when (val result = traktFavorites.setFavorited(
                     TraktFavoriteIdentity(TraktFavoriteType.SHOW, tmdbId), newState,
                 )) {
@@ -401,7 +507,7 @@ class SeriesDetailViewModel @Inject constructor(
 
     fun rateOnTrakt(rating: Int) {
         val series = _uiState.value.series ?: return
-        val tmdbId = series.tmdbId?.takeIf { it > 0L } ?: return
+        val tmdbId = effectiveTraktTmdbId(_uiState.value) ?: return
         if (rating !in 1..10 || _uiState.value.traktRatingBusy) return
         viewModelScope.launch {
             _uiState.update { it.copy(traktRatingBusy = true) }
@@ -496,7 +602,8 @@ class SeriesDetailViewModel @Inject constructor(
                         posterUrl = episode.coverUrl,
                         seriesId = episode.seriesId.takeIf { it > 0 } ?: series.id,
                         seasonNumber = episode.seasonNumber,
-                        episodeNumber = episode.episodeNumber
+                        episodeNumber = episode.episodeNumber,
+                        seriesName = series.name
                     )
                     val result = downloadManager.enqueueDownload(request)
                     when (result) {
@@ -601,23 +708,70 @@ class SeriesDetailViewModel @Inject constructor(
         return result == CatalogCastStartResult.Started || result == CatalogCastStartResult.RouteSelectionRequired
     }
 
-    private fun findResumeEpisode(series: Series): Episode? {
-        // Regular seasons come before Season 0 (Specials) so an unwatched series
-        // suggests S1E1 rather than a special.
-        val ordered = series.seasons
-            .sortedWith(regularSeasonsFirst)
-            .flatMap { season -> season.episodes.sortedBy { it.episodeNumber } }
-        // Prefer the most-recently-watched in-progress episode
-        val inProgress = ordered
-            .filter { ep ->
-                ep.watchProgress > 5000L &&
-                    !isPlaybackComplete(ep.watchProgress, ep.durationSeconds.toLong() * 1000L)
+    private fun findResumeEpisode(series: Series): Episode? = findResumeEpisode(series, episodeHistory)
+
+    /** Loads playback history for the most recently watched episodes so completion uses history, not provider metadata. */
+    private suspend fun refreshEpisodeHistory(series: Series) {
+        val recent = series.seasons
+            .flatMap { it.episodes }
+            .filter { it.lastWatchedAt > 0L || it.watchProgress > 0L }
+            .sortedByDescending { it.lastWatchedAt }
+            .take(RESUME_HISTORY_LOOKUP_LIMIT)
+        val loaded = mutableMapOf<Long, PlaybackHistory>()
+        for (ep in recent) {
+            try {
+                playbackHistoryRepository.getPlaybackHistory(
+                    contentId = ep.id,
+                    contentType = ContentType.SERIES_EPISODE,
+                    providerId = series.providerId,
+                    seriesId = series.id,
+                    seasonNumber = ep.seasonNumber,
+                    episodeNumber = ep.episodeNumber
+                )?.let { loaded[ep.id] = it }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // Fall back to provider metadata for this episode.
             }
-            .maxByOrNull { it.lastWatchedAt }
-        if (inProgress != null) return inProgress
-        // Fall back to the first episode that has never been started
-        return ordered.firstOrNull { ep -> ep.lastWatchedAt == 0L }
+        }
+        episodeHistory = loaded
     }
+}
+
+private const val RESUME_HISTORY_LOOKUP_LIMIT = 8
+
+/**
+ * Whether [episode] is finished. Playback history (watched status, then its own duration) wins;
+ * the provider's `durationSeconds` is only a fallback when history carries no duration.
+ */
+internal fun isEpisodeComplete(episode: Episode, history: PlaybackHistory?): Boolean {
+    if (history != null) {
+        if (history.watchedStatus != PlaybackWatchedStatus.IN_PROGRESS) return true
+        if (history.totalDurationMs > 0L) {
+            return isPlaybackComplete(history.resumePositionMs, history.totalDurationMs)
+        }
+    }
+    val progress = maxOf(episode.watchProgress, history?.resumePositionMs ?: 0L)
+    return isPlaybackComplete(progress, episode.durationSeconds.toLong() * 1000L)
+}
+
+internal fun findResumeEpisode(series: Series, history: Map<Long, PlaybackHistory> = emptyMap()): Episode? {
+    // Regular seasons come before Season 0 (Specials) so an unwatched series
+    // suggests S1E1 rather than a special.
+    val ordered = series.seasons
+        .sortedWith(regularSeasonsFirst)
+        .flatMap { season -> season.episodes.sortedBy { it.episodeNumber } }
+    fun lastWatched(ep: Episode) = maxOf(ep.lastWatchedAt, history[ep.id]?.lastWatchedAt ?: 0L)
+    // Prefer the most-recently-watched in-progress episode
+    val inProgress = ordered
+        .filter { ep ->
+            val h = history[ep.id]
+            maxOf(ep.watchProgress, h?.resumePositionMs ?: 0L) > 5000L && !isEpisodeComplete(ep, h)
+        }
+        .maxByOrNull(::lastWatched)
+    if (inProgress != null) return inProgress
+    // Fall back to the first episode that has never been started
+    return ordered.firstOrNull { ep -> lastWatched(ep) == 0L && history[ep.id] == null }
 }
 
 private val regularSeasonsFirst: Comparator<Season> =
@@ -658,6 +812,7 @@ data class SeriesDetailUiState(
     @StringRes val errorResId: Int? = null,
     val detailsUnavailable: Boolean = false,
     val availableVariants: List<VodSeriesVariant> = emptyList(),
+    val alsoOn: List<VodCopy> = emptyList(),
     internal val episodeVersions: Map<EpisodeSlot, List<Episode>> = emptyMap(),
     val isCasting: Boolean = false,
     val isLoadingExternalRatings: Boolean = false,
@@ -669,6 +824,10 @@ data class SeriesDetailUiState(
     val traktWatchlistFailure: TraktWatchlistFailure? = null,
     val traktUserRating: Int? = null,
     val traktRatingBusy: Boolean = false,
+    val traktResolvedTmdbId: Long? = null,
+    val traktResolvedSeriesId: Long? = null,
+    val traktLookupPending: Boolean = false,
+    val traktLookupFailed: Boolean = false,
 )
 
 private enum class CastPlaybackReportMode {

@@ -47,4 +47,36 @@ class ProviderPairingSessionLeaseTest {
         assertThat(lease.canExpire(nowMs = 600L)).isTrue()
         assertThat(lease.tryBeginSubmission("one-time-token", nowMs = 600L)).isFalse()
     }
+
+    @Test
+    fun `stop request tears down an idle session immediately`() {
+        val lease = ProviderPairingSessionLease(token = "one-time-token", expiresAtMs = 500L)
+
+        assertThat(lease.requestStop()).isTrue()
+        assertThat(lease.isDetached()).isFalse()
+    }
+
+    @Test
+    fun `stop request during a submission detaches instead of stopping`() {
+        val lease = ProviderPairingSessionLease(token = "one-time-token", expiresAtMs = 500L)
+        assertThat(lease.tryBeginSubmission("one-time-token", nowMs = 100L)).isTrue()
+
+        assertThat(lease.requestStop()).isFalse()
+        assertThat(lease.isDetached()).isTrue()
+
+        lease.endSubmission()
+        // Once the add has finished the session may be torn down.
+        assertThat(lease.requestStop()).isTrue()
+    }
+
+    @Test
+    fun `starting pairing again reattaches a detached submission`() {
+        val lease = ProviderPairingSessionLease(token = "one-time-token", expiresAtMs = 500L)
+        assertThat(lease.reattachIfSubmitting()).isFalse()
+        assertThat(lease.tryBeginSubmission("one-time-token", nowMs = 100L)).isTrue()
+        lease.requestStop()
+
+        assertThat(lease.reattachIfSubmitting()).isTrue()
+        assertThat(lease.isDetached()).isFalse()
+    }
 }

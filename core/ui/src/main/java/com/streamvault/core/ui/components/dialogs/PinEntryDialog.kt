@@ -14,8 +14,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,24 +27,57 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.nativeKeyCode
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
+import android.view.KeyEvent as AndroidKeyEvent
+import com.streamvault.core.ui.R
+import com.streamvault.core.ui.design.LocalAppSpacing
 import androidx.compose.ui.unit.dp
 import com.streamvault.core.ui.components.dialogs.AppDialog as Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.tv.material3.Border
 import androidx.tv.material3.Button
 import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.FocusSpec
 import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.interaction.mouseClickable
 import com.streamvault.core.ui.theme.ErrorColor
-import com.streamvault.core.ui.theme.FocusBorder
-import com.streamvault.core.ui.theme.Primary
-import com.streamvault.core.ui.theme.SurfaceElevated
 import kotlinx.coroutines.delay
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.unit.Dp
+import com.streamvault.core.ui.layout.AppLayout
+import com.streamvault.core.ui.layout.currentAppLayout
+
+private const val PIN_LENGTH = 4
+private val PhonePortraitKeyHeight = 56.dp
+private val PhoneLandscapeKeyHeight = 48.dp
+private const val PhoneLandscapeWidthFraction = 0.7f
+private const val BACKSPACE_KEY = "\u232B"
+
+/** Maps the remote's / keyboard's digit keys (including numpad) to a digit string, or null. */
+internal fun pinDigitForKeyCode(keyCode: Int): String? = when (keyCode) {
+    in AndroidKeyEvent.KEYCODE_0..AndroidKeyEvent.KEYCODE_9 -> (keyCode - AndroidKeyEvent.KEYCODE_0).toString()
+    in AndroidKeyEvent.KEYCODE_NUMPAD_0..AndroidKeyEvent.KEYCODE_NUMPAD_9 ->
+        (keyCode - AndroidKeyEvent.KEYCODE_NUMPAD_0).toString()
+    else -> null
+}
 
 @Composable
 fun PinEntryDialog(
@@ -55,9 +88,17 @@ fun PinEntryDialog(
     error: String? = null
 ) {
     var pin by remember { mutableStateOf("") }
-    var canInteract by remember { mutableStateOf(false) }
-    val firstKeyFocusRequester = remember { FocusRequester() }
     val isTelevisionDevice = rememberIsTelevisionDevice()
+    // The delay keeps a held OK key from typing into the dialog it opened. A finger has left the screen by then.
+    var canInteract by remember { mutableStateOf(!isTelevisionDevice) }
+    val firstKeyFocusRequester = remember { FocusRequester() }
+    val appLayout = currentAppLayout()
+    // Keys are finger-sized on a phone; the shorter landscape key lets the keypad fit a 360dp-tall screen.
+    val keyMinHeight = when (appLayout) {
+        AppLayout.PhonePortrait -> PhonePortraitKeyHeight
+        AppLayout.PhoneLandscape -> PhoneLandscapeKeyHeight
+        else -> Dp.Unspecified
+    }
     val blockOpenGesture = rememberDialogOpenGestureBlocker()
 
     LaunchedEffect(Unit) {
@@ -66,13 +107,36 @@ fun PinEntryDialog(
         canInteract = true
     }
     LaunchedEffect(pin) {
-        if (pin.length == 4) {
+        if (pin.length == PIN_LENGTH) {
             val submittedPin = pin
             delay(200)
             if (pin == submittedPin) {
                 onPinEntered(submittedPin)
                 pin = ""
             }
+        }
+    }
+    val spacing = LocalAppSpacing.current
+    val backspaceDescription = stringResource(R.string.pin_entry_backspace)
+    val keys = remember { listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", BACKSPACE_KEY) }
+    val handleKeyPress: (String) -> Unit = { key ->
+        if (canInteract) {
+            if (key == BACKSPACE_KEY) {
+                if (pin.isNotEmpty()) pin = pin.dropLast(1)
+            } else if (pin.length < PIN_LENGTH) pin += key
+        }
+    }
+    val handleRemoteKey: (KeyEvent) -> Boolean = { event ->
+        val digit = pinDigitForKeyCode(event.key.nativeKeyCode)
+        val isBackspace = event.key.nativeKeyCode == AndroidKeyEvent.KEYCODE_DEL ||
+            event.key.nativeKeyCode == AndroidKeyEvent.KEYCODE_FORWARD_DEL
+        if (digit == null && !isBackspace) {
+            false
+        } else {
+            if (event.type == KeyEventType.KeyDown) {
+                handleKeyPress(digit ?: BACKSPACE_KEY)
+            }
+            true
         }
     }
     Dialog(
@@ -87,80 +151,136 @@ fun PinEntryDialog(
             Box(
                 modifier = resolvedModifier
                     .onPreviewKeyEvent(blockOpenGesture)
-                    .background(SurfaceElevated, RoundedCornerShape(16.dp))
-                    .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(16.dp))
-                    .padding(24.dp),
+                    .onPreviewKeyEvent { event -> handleRemoteKey(event) }
+                    .background(AppColors.SurfaceElevated, RoundedCornerShape(16.dp))
+                    .border(1.dp, AppColors.Divider, RoundedCornerShape(16.dp))
+                    .padding(spacing.lg),
                 contentAlignment = Alignment.Center
             ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(20.dp)
-                ) {
-                    Text(text = title, style = MaterialTheme.typography.titleLarge, color = Color.White)
+                val prompt: @Composable () -> Unit = {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = AppColors.TextPrimary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(spacing.md),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        repeat(4) { index ->
+                        repeat(PIN_LENGTH) { index ->
                             val isFilled = index < pin.length
+                            // Filled = solid brand disc; empty = hollow ring. Differ by fill and shape, not only colour.
                             Box(
                                 modifier = Modifier.size(20.dp).clip(CircleShape)
-                                    .background(if (isFilled) Primary else Color.White.copy(alpha = 0.1f))
-                                    .border(1.dp, if (isFilled) Primary else Color.White.copy(alpha = 0.3f), CircleShape)
+                                    .background(if (isFilled) AppColors.Brand else AppColors.ControlContainer)
+                                    .border(1.dp, if (isFilled) AppColors.Brand else AppColors.TextSecondary, CircleShape)
                             )
                         }
                     }
-                    if (error != null) Text(text = error, style = MaterialTheme.typography.bodyMedium, color = ErrorColor)
-                    val keys = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫")
-                    val handleKeyPress: (String) -> Unit = { key ->
-                        if (canInteract) {
-                            if (key == "⌫") {
-                                if (pin.isNotEmpty()) pin = pin.dropLast(1)
-                            } else if (pin.length < 4) pin += key
-                        }
+                    if (error != null) {
+                        Text(
+                            text = error,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = ErrorColor,
+                            maxLines = 3,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        keys.chunked(3).forEach { row ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                                row.forEach { key ->
-                                    val isFirst = key == "1"
-                                    Box(modifier = Modifier.weight(1f)) {
-                                        if (key.isEmpty()) {
-                                            Spacer(modifier = Modifier.fillMaxWidth().height(48.dp))
-                                        } else {
-                                            Button(
-                                                onClick = { handleKeyPress(key) },
-                                                modifier = Modifier.fillMaxWidth()
-                                                    .then(if (isFirst) Modifier.focusRequester(firstKeyFocusRequester) else Modifier)
-                                                    .mouseClickable(onClick = { handleKeyPress(key) }),
-                                                colors = ButtonDefaults.colors(
-                                                    containerColor = Color.White.copy(alpha = 0.08f),
-                                                    contentColor = Color.White,
-                                                    focusedContainerColor = Primary.copy(alpha = 0.35f),
-                                                    focusedContentColor = Color.White
-                                                )
-                                            ) { Text(text = key, style = MaterialTheme.typography.titleMedium) }
+                }
+                val keypad: @Composable () -> Unit = {
+                    // Numeric keypads keep 1-2-3 left to right in RTL locales, like a phone or ATM keypad.
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                        Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+                            keys.chunked(3).forEach { row ->
+                                Row(horizontalArrangement = Arrangement.spacedBy(spacing.xs), modifier = Modifier.fillMaxWidth()) {
+                                    row.forEach { key ->
+                                        val isFirst = key == "1"
+                                        Box(modifier = Modifier.weight(1f)) {
+                                            if (key.isEmpty()) {
+                                                Spacer(modifier = Modifier.fillMaxWidth().height(48.dp))
+                                            } else {
+                                                val isBackspace = key == BACKSPACE_KEY
+                                                Button(
+                                                    onClick = { handleKeyPress(key) },
+                                                    modifier = Modifier.fillMaxWidth()
+                                                        .then(
+                                                            if (keyMinHeight != Dp.Unspecified) Modifier.heightIn(min = keyMinHeight)
+                                                            else Modifier
+                                                        )
+                                                        .then(if (isFirst) Modifier.focusRequester(firstKeyFocusRequester) else Modifier)
+                                                        .then(
+                                                            if (isBackspace) Modifier.semantics { contentDescription = backspaceDescription }
+                                                            else Modifier
+                                                        )
+                                                        .mouseClickable(onClick = { handleKeyPress(key) }),
+                                                    colors = ButtonDefaults.colors(
+                                                        containerColor = AppColors.ControlContainer,
+                                                        contentColor = AppColors.TextPrimary,
+                                                        // SurfaceAccent is darker than the rest fill in dark themes, which makes a focused key look sunken.
+                                                        focusedContainerColor = AppColors.ControlContainer,
+                                                        focusedContentColor = AppColors.TextPrimary
+                                                    ),
+                                                    border = focusRingBorder(),
+                                                    scale = ButtonDefaults.scale(focusedScale = FocusSpec.FocusedScale)
+                                                ) {
+                                                    Text(
+                                                        text = key,
+                                                        style = MaterialTheme.typography.titleMedium,
+                                                        modifier = Modifier.fillMaxWidth(),
+                                                        textAlign = TextAlign.Center
+                                                    )
+                                                }
+                                            }
                                         }
                                     }
                                 }
                             }
                         }
                     }
+                }
+                val cancel: @Composable () -> Unit = {
                     val dismissHandler = { if (canInteract) onDismissRequest() }
+                    // Tertiary: text only, no stroke at rest; focus adds the ring and a filled container.
                     Button(
                         onClick = dismissHandler,
-                        modifier = Modifier.mouseClickable(onClick = dismissHandler),
+                        modifier = Modifier.dialogFooter().mouseClickable(onClick = dismissHandler),
                         colors = ButtonDefaults.colors(
                             containerColor = Color.Transparent,
-                            contentColor = Color.White.copy(alpha = 0.7f),
-                            focusedContainerColor = Color.White.copy(alpha = 0.12f),
-                            focusedContentColor = Color.White
+                            contentColor = AppColors.TextSecondary,
+                            focusedContainerColor = AppColors.ControlContainer,
+                            focusedContentColor = AppColors.TextPrimary
                         ),
-                        border = ButtonDefaults.border(
-                            focusedBorder = Border(border = androidx.compose.foundation.BorderStroke(FocusSpec.BorderWidth, FocusBorder))
-                        ),
+                        border = focusRingBorder(),
                         scale = ButtonDefaults.scale(focusedScale = FocusSpec.FocusedScale)
-                    ) { Text(cancelLabel) }
+                    ) { Text(text = cancelLabel, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                }
+                if (appLayout == AppLayout.PhoneLandscape) {
+                    // A landscape phone is too short for the stacked layout: the keypad sits beside the prompt.
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(spacing.lg),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(spacing.md)
+                        ) {
+                            prompt()
+                            cancel()
+                        }
+                        Box(modifier = Modifier.weight(1f)) { keypad() }
+                    }
+                } else {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(spacing.md)
+                    ) {
+                        prompt()
+                        keypad()
+                        cancel()
+                    }
                 }
             }
         }
@@ -169,6 +289,7 @@ fun PinEntryDialog(
         } else {
             BoxWithConstraints(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 val dialogModifier = when {
+                    appLayout == AppLayout.PhoneLandscape -> Modifier.fillMaxWidth(PhoneLandscapeWidthFraction)
                     maxWidth < 700.dp -> Modifier.fillMaxWidth(0.9f)
                     maxWidth < 1280.dp -> Modifier.fillMaxWidth(0.54f)
                     else -> Modifier.width(360.dp)
@@ -178,3 +299,8 @@ fun PinEntryDialog(
         }
     }
 }
+
+@Composable
+private fun focusRingBorder() = ButtonDefaults.border(
+    focusedBorder = Border(border = BorderStroke(FocusSpec.BorderWidth, AppColors.Focus))
+)

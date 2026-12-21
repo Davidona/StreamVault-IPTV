@@ -120,11 +120,13 @@ class Media3PreloadWindowManagerTest {
             url = "file:///managed-current.mp4",
             streamType = StreamType.PROGRESSIVE
         )
+        // Segmented neighbor: single-file neighbors are never managed (see the #400 tests below).
         val next = StreamInfo(
-            url = "file:///managed-next.mp4",
-            streamType = StreamType.PROGRESSIVE
+            url = "https://example.test/vod/managed-next.m3u8",
+            streamType = StreamType.HLS,
+            containerExtension = "m3u8"
         )
-        val changedNext = next.copy(url = "file:///managed-next-replaced.mp4")
+        val changedNext = next.copy(url = "https://example.test/vod/managed-next-replaced.m3u8")
 
         manager.updateWindow(
             PlayerPreloadWindow(
@@ -178,6 +180,104 @@ class Media3PreloadWindowManagerTest {
 
         player.release()
         manager.release()
+    }
+
+    @Test
+    fun `only single-file streams hold a connection while preloaded`() {
+        assertThat(preloadNeighborHoldsConnection(ResolvedStreamType.PROGRESSIVE)).isTrue()
+        assertThat(preloadNeighborHoldsConnection(ResolvedStreamType.HLS)).isFalse()
+        assertThat(preloadNeighborHoldsConnection(ResolvedStreamType.DASH)).isFalse()
+        assertThat(preloadNeighborHoldsConnection(ResolvedStreamType.SMOOTH_STREAMING)).isFalse()
+    }
+
+    @Test
+    fun `single-file episode neighbors are not managed so they open no provider connection`() {
+        val (manager, player) = newManager()
+        val previous = progressive("file:///issue400-episode-1.mp4")
+        val current = progressive("file:///issue400-episode-2.mp4")
+        val next = progressive("file:///issue400-episode-3.mp4")
+
+        manager.updateWindow(
+            PlayerPreloadWindow(
+                items = listOf(
+                    PlayerPreloadItem("ep1", previous, PlayerPreloadContentType.VOD),
+                    PlayerPreloadItem("ep2", current, PlayerPreloadContentType.VOD),
+                    PlayerPreloadItem("ep3", next, PlayerPreloadContentType.VOD)
+                ),
+                currentIndex = 1
+            )
+        )
+        manager.updateForegroundPlayback(com.streamvault.player.PlaybackState.READY, true, 20_000L, false)
+
+        assertThat(manager.getMediaSource(previous)).isNull()
+        assertThat(manager.getMediaSource(next)).isNull()
+        assertThat(manager.getMediaSource(current)).isNotNull()
+
+        player.release()
+        manager.release()
+    }
+
+    @Test
+    fun `single-file item managed as current is dropped when it becomes a neighbor`() {
+        val (manager, player) = newManager()
+        val episode1 = progressive("file:///issue400-move-1.mp4")
+        val episode2 = progressive("file:///issue400-move-2.mp4")
+        val episode3 = progressive("file:///issue400-move-3.mp4")
+
+        // Playing episode 1: it is the current item at ranking 0.
+        manager.updateWindow(
+            PlayerPreloadWindow(
+                items = listOf(
+                    PlayerPreloadItem("ep1", episode1, PlayerPreloadContentType.VOD),
+                    PlayerPreloadItem("ep2", episode2, PlayerPreloadContentType.VOD)
+                ),
+                currentIndex = 0
+            )
+        )
+        assertThat(manager.getMediaSource(episode1)).isNotNull()
+
+        // Episode 2 starts. Episode 1 keeps ranking 0 but is now a neighbor.
+        manager.updateWindow(
+            PlayerPreloadWindow(
+                items = listOf(
+                    PlayerPreloadItem("ep1", episode1, PlayerPreloadContentType.VOD),
+                    PlayerPreloadItem("ep2", episode2, PlayerPreloadContentType.VOD),
+                    PlayerPreloadItem("ep3", episode3, PlayerPreloadContentType.VOD)
+                ),
+                currentIndex = 1
+            )
+        )
+
+        assertThat(manager.getMediaSource(episode1)).isNull()
+        assertThat(manager.getMediaSource(episode3)).isNull()
+        assertThat(manager.getMediaSource(episode2)).isNotNull()
+
+        player.release()
+        manager.release()
+    }
+
+    private fun progressive(url: String) = StreamInfo(url = url, streamType = StreamType.PROGRESSIVE)
+
+    private fun newManager(): Pair<Media3PreloadWindowManager, androidx.media3.exoplayer.ExoPlayer> {
+        val context = RuntimeEnvironment.getApplication()
+        val dataSourceProvider = PlayerDataSourceFactoryProvider(
+            context = context,
+            baseClient = okhttp3.OkHttpClient()
+        )
+        val manager = Media3PreloadWindowManager(
+            context = context,
+            mediaSourceFactory = PlayerMediaSourceFactory(dataSourceProvider),
+            dataSourceFactoryProvider = dataSourceProvider,
+            bandwidthMeter = DefaultBandwidthMeter.Builder(context).build()
+        )
+        val player = manager.createPlayer(
+            renderersFactory = DefaultRenderersFactory(context),
+            loadControl = DefaultLoadControl(),
+            preloadDataSourceFactory = DefaultDataSource.Factory(context)
+        ) {
+            it.setReleaseTimeoutMs(0L)
+        }
+        return manager to player
     }
 
     @Test

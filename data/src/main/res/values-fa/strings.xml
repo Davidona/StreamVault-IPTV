@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">ضبط دیگری با این ضبط همپوشانی دارد.</string>
     <string name="recording_failure_provider_limit">به سقف اتصال ارائه‌دهنده رسیدید.</string>
     <string name="recording_failure_unknown">ضبط به دلیل خطایی غیرمنتظره متوقف شد.</string>
+    <string name="recording_failure_background_start">اندروید اجازه نداد این ضبط در پس‌زمینه شروع شود. در تنظیمات سیستم، آلارم‌های دقیق را برای StreamVault مجاز کنید.</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">ضبط‌های در حال انجام: %1$d</string>
     <string name="recording_service_starting">در حال شروع سرویس ضبط</string>
@@ -25,4 +26,7 @@
     <string name="recording_time_limit_title">ضبط زودتر متوقف شد: %1$s</string>
     <string name="recording_time_limit_body_kept">محدودیت روزانه ۶ ساعته Android برای ضبط در پس‌زمینه به پایان رسید. بخشی که تاکنون ضبط شده بود حفظ شد.</string>
     <string name="recording_time_limit_body_empty">محدودیت روزانه ۶ ساعته Android برای ضبط در پس‌زمینه پیش از ضبط هر چیزی به پایان رسید.</string>
+    <string name="sync_notification_channel_name">همگام‌سازی در پس‌زمینه</string>
+    <string name="sync_notification_catalog_title">در حال به‌روزرسانی کانال‌ها و فهرست‌های پخش</string>
+    <string name="sync_notification_guide_title">در حال به‌روزرسانی راهنمای تلویزیون</string>
 </resources>

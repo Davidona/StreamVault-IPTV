@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Filter chips -->
+  <string name="library_chip_all">Všetko</string>
+  <string name="library_chip_favorites">Obľúbené</string>
+  <string name="library_chip_resume">Pokračovať</string>
+  <string name="library_chip_unwatched">Nepozreté</string>
+  <string name="library_chip_recent">Nedávne</string>
+  <string name="library_chip_updated">Aktualizované</string>
+  <string name="library_chip_top_rated">Najlepšie hodnotené</string>
+
+  <!-- Sort chips -->
+  <string name="library_chip_sort_library_order">Poradie knižnice</string>
+  <string name="library_chip_sort_title">A-Z</string>
+  <string name="library_chip_sort_newest">Najnovšie</string>
+  <string name="library_chip_sort_recently_updated">Nedávno aktualizované</string>
+  <string name="library_chip_sort_updated_short">Aktualizované</string>
+  <string name="library_chip_sort_rating">Hodnotenie</string>
+  <string name="library_chip_sort_recent_activity">Nedávna aktivita</string>
+
+  <!-- Counts under landing tiles and saved sections -->
+  <plurals name="library_count_saved_items">
+    <item quantity="one">%d uložená položka</item>
+    <item quantity="few">%d uložené položky</item>
+    <item quantity="many">%d uloženej položky</item>
+    <item quantity="other">%d uložených položiek</item>
+  </plurals>
+
+  <!-- Movies, series and group management messages -->
+  <string name="series_detail_error_load_failed">Podrobnosti o seriáli sa nepodarilo načítať</string>
+
+  <!-- Saved library messages and labels -->
+</resources>

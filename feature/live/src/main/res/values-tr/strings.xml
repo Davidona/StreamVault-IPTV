@@ -50,7 +50,6 @@
     <string name="home_locked_short">KİLİTLİ</string>
     <string name="home_reorder_channels">Kanalları Yeniden Sırala</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d yuva</string>
-    <string name="live_preview_loading">Önizleme yükleniyor…</string>
     <string name="live_preview_no_epg">Program bilgisi yok</string>
     <string name="live_preview_open_hint">Bu kanalı açmak için tekrar Tamam\'a basın</string>
     <string name="live_preview_placeholder_subtitle">Pro modunda, ilk tıklama yayını önizler; ikinci tıklama tam oynatmayı açar.</string>
@@ -238,6 +237,7 @@
     <string name="epg_view_scheduled_only_off">Yüklenen tüm kanallar</string>
     <string name="epg_view_scheduled_only_on">Yalnızca planlananlar</string>
     <string name="epg_watch_archive">Geri Sarmayı Oynat</string>
+    <string name="epg_archive_rejected">Bu program için geri sarma artık kullanılamıyor.</string>
     <string name="epg_watch_live">Canlı İzle</string>
     <string name="guide_shell_subtitle">Rehber filtreleri, program yoğunluğu ve odaklı program ayrıntıları tek bir uzaktan kumanda öncelikli ekranda.</string>
     <string name="nav_epg">Rehber</string>
@@ -370,9 +370,10 @@
     <string name="live_parental_pin_locked_out">Çok fazla hatalı PIN girildi. %1$d dk sonra tekrar deneyin.</string>
     <string name="epg_updated_just_now">Az önce güncellendi</string>
     <string name="epg_updated_minutes_ago">%1$d dk önce</string>
-    <string name="epg_source_combined_m3u">Birleşik M3U</string>
+    <string name="epg_source_combined_m3u">Birleşik kaynak</string>
     <string name="epg_source_m3u_playlist">M3U Oynatma Listesi</string>
-    <string name="epg_archive_summary_combined">Rehber verileri, her üye oynatma listesinin kendi EPG kaynaklarından birleştirilir.</string>
+    <string name="live_source_playlist">Oynatma listesi</string>
+    <string name="epg_archive_summary_combined">Rehber verileri, her üye sağlayıcının kendi EPG kaynaklarından birleştirilir.</string>
     <string name="epg_archive_summary_xtream">Xtream tekrar izleme, arşivi etkin kanallara ve sağlayıcıdan gelen geçerli tekrar yayın kimliklerine bağlıdır.</string>
     <string name="epg_archive_summary_m3u_limited">M3U tekrar izleme sınırlıdır: arşiv sağlayıcı şablonlarına bağlıdır ve XMLTV olmadan rehber kapsamı daha zayıftır.</string>
     <string name="epg_archive_summary_m3u">M3U tekrar izleme, sağlayıcının catch-up şablonuna ve eşleşen rehber verilerine bağlıdır.</string>
@@ -426,4 +427,23 @@
     <string name="live_sports_session_stage">%1$d. Etap</string>
     <string name="live_sports_session_group_stage">Grup Aşaması</string>
     <string name="live_epg_playlist_source_name">Oynatma listesi rehberi %1$d</string>
+    <string name="epg_recording_conflict_notice">Kayıt, mevcut bir kayıtla çakışıyor</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d eşleşme</item>
+        <item quantity="other">%d eşleşme</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d kanal</item>
+        <item quantity="other">%d kanal</item>
+    </plurals>
+    <string name="live_phone_pinned">Sabitlendi</string>
+    <string name="live_phone_sources_title">Kaynak</string>
+    <string name="live_phone_multi_view">Çoklu Ekran</string>
+    <string name="live_phone_move_up">%1$s öğesini yukarı taşı</string>
+    <string name="live_phone_move_down">%1$s öğesini aşağı taşı</string>
+    <string name="live_phone_item_options">%1$s seçenekleri</string>
+    <string name="epg_phone_schedule_for_channel">%1$s yayın akışı</string>
+    <string name="live_order_editor_hint_phone">Bir satıra dokunun, ardından oklarla taşıyın. İşiniz bitince sıralamayı kaydedin.</string>
+    <string name="live_source_single_stream">Tek yayın</string>
+    <string name="live_source_no_content_yet">Bu sağlayıcıda henüz içerik yok. Eşitleme arka planda devam ediyor.</string>
 </resources>

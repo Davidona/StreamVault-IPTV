@@ -53,6 +53,21 @@ class GetCustomCategoriesTest {
     }
 
     @Test
+    fun favoritesCategoryUsesTheInjectedLocalizedLabel() = runTest {
+        val useCase = GetCustomCategories(
+            FakeFavoriteRepository(),
+            FakeChannelRepository(),
+            object : VirtualCategoryLabels {
+                override fun favorites(): String = "Favoris"
+            }
+        )
+
+        val result = useCase(listOf(1L), ContentType.LIVE).first()
+
+        assertThat(result.first { it.id == VirtualCategoryIds.FAVORITES }.name).isEqualTo("Favoris")
+    }
+
+    @Test
     fun liveCustomGroupCountsFollowGroupedChannelPresentation() = runTest {
         val useCase = GetCustomCategories(
             favoriteRepository = FakeFavoriteRepository(

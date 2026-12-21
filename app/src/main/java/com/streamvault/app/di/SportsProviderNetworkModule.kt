@@ -1,6 +1,7 @@
 package com.streamvault.app.di
 
 import com.streamvault.app.BuildConfig
+import com.streamvault.data.network.dns.UniversalPrivateDnsResolver
 import com.streamvault.data.remote.http.buildAppUserAgent
 import com.streamvault.data.sports.provider.SportsProviderHttpClient
 import com.streamvault.domain.sports.provider.SportsProviderFactory
@@ -11,6 +12,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
+import okhttp3.OkHttpClient
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -28,6 +30,9 @@ object SportsProviderNetworkModule {
 
     @Provides
     @Singleton
-    fun httpClient(): SportsProviderHttpClient =
-        SportsProviderHttpClient(buildAppUserAgent(BuildConfig.VERSION_NAME))
+    fun httpClient(dnsResolver: UniversalPrivateDnsResolver): SportsProviderHttpClient =
+        SportsProviderHttpClient(
+            userAgent = buildAppUserAgent(BuildConfig.VERSION_NAME),
+            clientOverride = OkHttpClient.Builder().dns(dnsResolver).build(),
+        )
 }

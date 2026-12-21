@@ -17,6 +17,9 @@ import com.streamvault.domain.provider.PlayerPlaybackResolver
 import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.domain.repository.MovieRepository
 import com.streamvault.domain.repository.SeriesRepository
+import android.content.Context
+import com.streamvault.feature.playback.R
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
 /**
@@ -29,7 +32,8 @@ class PlayerContentResolver @Inject constructor(
     private val channelRepository: ChannelRepository,
     private val movieRepository: MovieRepository,
     private val seriesRepository: SeriesRepository,
-    private val playerPlaybackResolver: PlayerPlaybackResolver
+    private val playerPlaybackResolver: PlayerPlaybackResolver,
+    @ApplicationContext private val appContext: Context
 ) {
     internal suspend fun resolvePlaybackStream(
         logicalUrl: String,
@@ -50,8 +54,14 @@ class PlayerContentResolver @Inject constructor(
         channelRepository = channelRepository,
         movieRepository = movieRepository,
         seriesRepository = seriesRepository,
-        playerPlaybackResolver = playerPlaybackResolver
+        playerPlaybackResolver = playerPlaybackResolver,
+        unsupportedPlaybackPathMessage = { appContext.getString(R.string.player_portal_playback_path_unsupported) },
+        unexpectedResolutionFailureMessage = { appContext.getString(R.string.player_stream_resolution_failed) },
+        isReadableLocalMedia = { url -> isReadableLocalMedia(appContext, url) }
     )
+
+    /** Localized episode title ("Title - S1E2") for playback, cast and preload surfaces. */
+    internal fun episodePlaybackTitle(episode: Episode): String = buildEpisodePlaybackTitle(appContext, episode)
 
     internal fun isInternalStreamUrl(url: String?): Boolean = playerPlaybackResolver.isInternalStreamUrl(url)
 
@@ -108,10 +118,25 @@ internal suspend fun resolvePlayerPlaybackStreamInfo(
     channelRepository: ChannelRepository,
     movieRepository: MovieRepository,
     seriesRepository: SeriesRepository,
-    playerPlaybackResolver: PlayerPlaybackResolver
+    playerPlaybackResolver: PlayerPlaybackResolver,
+    unsupportedPlaybackPathMessage: () -> String,
+    unexpectedResolutionFailureMessage: () -> String,
+    isReadableLocalMedia: suspend (String) -> Boolean = { false }
 ): PlayerPlaybackStreamResolution {
     var fallbackStreamId: Long? = null
     var fallbackContainerExtension: String? = null
+
+    // A file on the device (a download or a recording) plays as it is. The catalog lookup below would
+    // swap it for the provider's online stream. A file that is gone falls through to that stream.
+    if (contentType != ContentType.LIVE && isReadableLocalMedia(logicalUrl)) {
+        return PlayerPlaybackStreamResolution(
+            streamInfo = StreamInfo(
+                url = logicalUrl,
+                title = currentTitle,
+                playbackContentKind = PlaybackContentKind.ON_DEMAND
+            )
+        )
+    }
 
     if (providerId > 0L && internalContentId > 0L) {
         when (contentType) {
@@ -172,7 +197,8 @@ internal suspend fun resolvePlayerPlaybackStreamInfo(
                             it.id == internalContentId ||
                                 it.playbackEpisodeIdentity() == internalContentId
                         }
-                }
+                // Resuming a deleted download: the series isn't loaded yet and its URL leads nowhere.
+                } ?: if (isLocalMediaUrl(logicalUrl)) seriesRepository.getEpisodeById(internalContentId) else null
                 episode?.let {
                     fallbackStreamId = it.episodeId.takeIf { episodeId -> episodeId > 0L } ?: it.id
                     fallbackContainerExtension = it.containerExtension
@@ -222,7 +248,8 @@ internal suspend fun resolvePlayerPlaybackStreamInfo(
                     containerExtension = ext,
                     expirationTime = resolved.expirationTime,
                     playbackContentKind = contentType.toPlaybackContentKind(),
-                    livePlaybackIdentity = livePlaybackIdentityOrNull(providerId, internalContentId, contentType)
+                    livePlaybackIdentity = livePlaybackIdentityOrNull(providerId, internalContentId, contentType),
+                    sidecarSubtitles = resolved.sidecarSubtitles
                 )
             )
         }
@@ -233,7 +260,11 @@ internal suspend fun resolvePlayerPlaybackStreamInfo(
             )
             is PlayerPlaybackResolutionFailure -> PlayerPlaybackStreamResolution(
                 streamInfo = null,
-                resolutionFailureMessage = resolution.message
+                resolutionFailureMessage = if (failure.isUnexpected) {
+                    unexpectedResolutionFailureMessage()
+                } else {
+                    resolution.message
+                }
             )
             else -> PlayerPlaybackStreamResolution(
                 streamInfo = null,
@@ -247,7 +278,7 @@ internal suspend fun resolvePlayerPlaybackStreamInfo(
     if (isLogicalInternalUrl) {
         return PlayerPlaybackStreamResolution(
             streamInfo = null,
-            resolutionFailureMessage = "This portal requires a different playback path than the default command."
+            resolutionFailureMessage = unsupportedPlaybackPathMessage()
         )
     }
 

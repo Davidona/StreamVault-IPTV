@@ -57,6 +57,7 @@
     <string name="player_action_format">Формат</string>
     <string name="player_action_group">Група</string>
     <string name="player_action_guide">Водич</string>
+    <string name="player_action_add_to_playlist">Додај во плејлиста</string>
     <string name="player_action_mute">Исклучи звук</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Репродукција</string>
@@ -173,6 +174,7 @@
     <string name="player_jump_to_live">Префрли на живо</string>
     <string name="player_jump_to_live_short">ВО ЖИВО</string>
     <string name="player_last_channel_action">Последен канал</string>
+    <string name="player_no_last_channel">Сè уште нема претходен канал</string>
     <string name="player_last_group_hint">Вратете се на последната група во живо што ја разгледувавте.</string>
     <string name="player_last_group_label">Последно: %1$s</string>
     <string name="player_live_buffer_depth">Бафер %1$s</string>
@@ -260,19 +262,7 @@
     <string name="series_seasons">Сезони</string>
     <string name="settings_recording_status_recording">Снимање</string>
     <string name="time_range_format">%1$s – %2$s</string>
-    <string name="player_quality_save_as_limit">Зачувај ја тековната резолуција како приспособливо ограничување</string>
-    <string name="player_quality_remove_saved_limit">Отстрани го зачуваното ограничување за резолуција</string>
-    <string name="player_quality_use_session_limit">Ограничи ја оваа репродукција на тековната резолуција</string>
-    <string name="player_quality_clear_session_limit">Отстрани го привременото ограничување на квалитетот</string>
 
-    <string name="player_quality_gate_title">Репродукцијата е паузирана поради ограничувањата за квалитет</string>
-    <string name="player_quality_gate_message">Нема достапен видео квалитет што одговара на вашите ограничувања. Проверете го понудениот квалитет и деталите пред да продолжите.</string>
-    <string name="player_quality_gate_offer">Понуден видео квалитет: %1$s</string>
-    <string name="player_quality_gate_height_exceeded">Висината од %1$d p го надминува ограничувањето од %2$d p.</string>
-    <string name="player_quality_gate_height_unknown">Висината на видеото е непозната; ограничувањето е %1$d p.</string>
-    <string name="player_quality_gate_bitrate_exceeded">Бит-стапката од %1$s Mbps го надминува ограничувањето од %2$s Mbps.</string>
-    <string name="player_quality_gate_bitrate_unknown">Бит-стапката на видеото е непозната; ограничувањето е %1$s Mbps.</string>
-    <string name="player_quality_gate_continue_once">Продолжи еднаш</string>
 
     <string name="player_diagnostics_quality_limits">Ограничувања за квалитет</string>
     <string name="player_diagnostics_quality_reasons">Фактори што ограничуваат</string>
@@ -285,11 +275,6 @@
     <string name="player_diagnostics_quality_capability_single">Еден или фиксен квалитет</string>
     <string name="player_diagnostics_quality_capability_unknown">Непознато</string>
     <string name="player_diagnostics_quality_capability_timeshift">Извор со временско поместување</string>
-    <string name="player_quality_save_bitrate_as_limit">Зачувај ја тековната бит-стапка на видеото како максимум</string>
-    <string name="player_quality_inherit_height_limit">Користи наследено ограничување на висината</string>
-    <string name="player_quality_inherit_bitrate_limit">Користи наследено ограничување на бит-стапката</string>
-    <string name="player_quality_no_additional_height_limit">Без дополнително ограничување на висината за оваа содржина</string>
-    <string name="player_quality_no_additional_bitrate_limit">Без дополнително ограничување на бит-стапката за оваа содржина</string>
     <string name="player_quality_mode_auto">Автоматски (приспособлив) избор</string>
     <string name="player_quality_mode_fixed">Фиксена патека</string>
     <string name="player_diagnostics_quality_cast_unavailable">Приемникот на Cast го избира квалитетот; овие ограничувања не се применуваат.</string>
@@ -401,6 +386,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">Недостапно</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps (пренос %2$s)</string>
     <string name="player_diagnostics_ttff">Време до првиот кадар</string>
+    <string name="player_diagnostics_buffered">Баферирано</string>
+    <string name="player_diagnostics_behind_live">Зад во живо</string>
+    <string name="player_diagnostics_seconds_value">%1$s с</string>
     <string name="player_diag_archive_xtream">Поддржано е закаснето гледање преку Xtream (%1$s)</string>
     <string name="player_diag_archive_portal">Поддржана е архива на порталот (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d ден(а)</string>
@@ -418,4 +406,30 @@
     <string name="player_season_label">Сезона %1$d</string>
     <string name="player_episode_label">Епизода %1$d</string>
     <string name="player_vod_ends_at">Завршува во %1$s</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s е закажан, но Android може да го започне со задоцнување од неколку минути. Дозволете аларми и потсетници за точно време.</string>
+    <string name="player_allow_exact_alarms_action">Дозволи точно време</string>
+    <string name="player_single_stream_invalid_headers">Заглавијата на барањето за овој стрим се невалидни.</string>
+    <string name="player_quality_value_height">%1$d p</string>
+    <string name="player_quality_value_bitrate">%1$s Mbps</string>
+    <string name="player_quality_notice_height">Се репродуцира на %1$d p, над вашето ограничување од %2$d p. Ограничувањето е поставено за: %3$s.</string>
+    <string name="player_quality_notice_bitrate">Се репродуцира на %1$s Mbps, над вашето ограничување од %2$s Mbps. Ограничувањето е поставено за: %3$s.</string>
+    <string name="player_quality_source_playback">оваа репродукција</string>
+    <string name="player_quality_source_channel">овој канал</string>
+    <string name="player_quality_source_title">овој наслов</string>
+    <string name="player_quality_source_provider">овој провајдер</string>
+    <string name="player_quality_source_settings">сите репродукции, во Поставки</string>
+    <string name="player_quality_notice_hint">За да го промените, отворете Квалитет на видео.</string>
+    <string name="player_quality_remove_limit_action">Отстрани го ограничувањето</string>
+    <string name="player_quality_play_version_action">Репродуцирај ја верзијата од %1$d p</string>
+    <string name="player_quality_limit_channel">Ограничи го овој канал на %1$s</string>
+    <string name="player_quality_limit_title">Ограничи го овој наслов на %1$s</string>
+    <string name="player_quality_limit_provider">Ограничи го овој провајдер на %1$s</string>
+    <string name="player_quality_limit_playback">Ограничи ја оваа репродукција на %1$s</string>
+    <string name="player_quality_remove_channel">Отстрани го ограничувањето на каналот (%1$s)</string>
+    <string name="player_quality_remove_title">Отстрани го ограничувањето на насловот (%1$s)</string>
+    <string name="player_quality_remove_provider">Отстрани го ограничувањето на провајдерот (%1$s)</string>
+    <string name="player_quality_remove_playback">Отстрани го ограничувањето на репродукцијата (%1$s)</string>
+    <string name="player_quality_no_limit_channel">Без ограничување за овој канал</string>
+    <string name="player_quality_no_limit_title">Без ограничување за овој наслов</string>
+    <string name="player_quality_no_limit_value">без ограничување</string>
 </resources>

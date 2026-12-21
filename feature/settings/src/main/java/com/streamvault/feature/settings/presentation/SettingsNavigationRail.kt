@@ -30,13 +30,17 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.*
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.interaction.TvIconButton
 import com.streamvault.core.ui.theme.*
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.design.AppColors
+import com.streamvault.core.ui.design.FocusOverflowPadding
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.design.selectableSurfaceColors
+import com.streamvault.core.ui.layout.currentAppLayout
 
 internal val SettingsCategory.icon: ImageVector get() = when (this) {
     SettingsCategory.SOURCES -> Icons.Rounded.Dns
@@ -58,15 +62,22 @@ internal val SettingsCategory.icon: ImageVector get() = when (this) {
  * otherwise leave the selected entry off screen. Scrolls once, on entry, and only when it is not visible.
  */
 @Composable
-private fun rememberRailListState(selectedCategory: Int, headerItemCount: Int): LazyListState {
+internal fun rememberRailListState(
+    selectedCategory: Int,
+    headerItemCount: Int,
+    contentHasFocus: Boolean,
+): LazyListState {
     val listState = rememberLazyListState()
-    LaunchedEffect(Unit) {
+    suspend fun scrollSelectedIntoView() {
         val index = SettingsCategory.entries.indexOfFirst { it.legacyId == selectedCategory } + headerItemCount
         snapshotFlow { listState.layoutInfo.visibleItemsInfo.isNotEmpty() }.first { it }
         if (listState.layoutInfo.visibleItemsInfo.none { it.index == index }) {
             listState.scrollToItem((index - ENTRIES_ABOVE_SELECTED_ON_ENTRY).coerceAtLeast(0))
         }
     }
+    LaunchedEffect(Unit) { scrollSelectedIntoView() }
+    // Left from the content targets the selected entry, which must be composed to take focus.
+    LaunchedEffect(contentHasFocus) { if (contentHasFocus) scrollSelectedIntoView() }
     return listState
 }
 
@@ -76,6 +87,9 @@ private const val ENTRIES_ABOVE_SELECTED_ON_ENTRY = 3
 public fun SettingsNavigationRail(
     selectedCategory: Int,
     focusRequester: FocusRequester,
+    requestEntryFocus: Boolean = false,
+    onEntryFocusRequested: () -> Unit = {},
+    contentHasFocus: Boolean = false,
     onCategorySelected: (Int) -> Unit,
     onBack: () -> Unit = {},
     onSearch: () -> Unit = {},
@@ -86,7 +100,14 @@ public fun SettingsNavigationRail(
     val colors = SettingsDesignTokens.colors(AppColors.current)
     var selectedEntryPlaced by remember(compact, selectedCategory) { mutableStateOf(false) }
     LaunchedEffect(compact, selectedCategory, selectedEntryPlaced) {
-        if (compact && selectedEntryPlaced) focusRequester.requestFocus()
+        if (!selectedEntryPlaced) return@LaunchedEffect
+        if (compact) {
+            focusRequester.requestFocusSafely()
+        } else if (requestEntryFocus) {
+            // Screen entry on TV: the user picks a category before focus moves into its items.
+            focusRequester.requestFocusSafely()
+            onEntryFocusRequested()
+        }
     }
     val entry: @Composable (SettingsCategory) -> Unit = { category ->
         val isSelected = selectedCategory == category.legacyId
@@ -104,7 +125,7 @@ public fun SettingsNavigationRail(
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(category.icon, null, modifier = Modifier.size(20.dp))
-                Text(stringResource(category.title), style = MaterialTheme.typography.labelLarge,
+                Text(stringResource(category.titleFor(currentAppLayout().isPhone)), style = MaterialTheme.typography.labelLarge,
                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal)
             }
         }
@@ -122,12 +143,14 @@ public fun SettingsNavigationRail(
                 description = "",
                 parentTitle = stringResource(R.string.settings_back_to_app),
                 onBack = onBack,
+                // A phone hides the "Back" caption, which would leave the icon announced as "Back to Back".
+                backDescription = if (currentAppLayout().isPhone) stringResource(R.string.settings_back_to_app) else null,
                 onSearch = onSearch,
                 onExit = onExit,
                 searchModifier = searchModifier,
             )
             LazyColumn(
-                state = rememberRailListState(selectedCategory, headerItemCount = 0),
+                state = rememberRailListState(selectedCategory, headerItemCount = 0, contentHasFocus = contentHasFocus),
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 contentPadding = PaddingValues(top = SettingsDesignTokens.space12, bottom = SettingsDesignTokens.space24),
                 verticalArrangement = Arrangement.spacedBy(SettingsDesignTokens.space4),
@@ -135,11 +158,26 @@ public fun SettingsNavigationRail(
                 items(SettingsCategory.entries, key = { it.legacyId }) { entry(it) }
             }
         }
+    } else if (currentAppLayout().isPhone) {
+        // Phone on its side or upright tablet: a narrow list beside the content, with 48dp touch targets.
+        SettingsNavigationRailPhone(
+            state = rememberRailListState(selectedCategory, headerItemCount = 0, contentHasFocus = contentHasFocus),
+            onBack = onBack,
+            onSearch = onSearch,
+            searchModifier = searchModifier,
+            entry = entry,
+        )
     } else {
-        LazyColumn(
-            state = rememberRailListState(selectedCategory, headerItemCount = 1),
+        // FocusSafeLazyColumn adds FocusOverflowPadding above and below, so the vertical padding is reduced by it.
+        FocusSafeLazyColumn(
+            state = rememberRailListState(selectedCategory, headerItemCount = 1, contentHasFocus = contentHasFocus),
             modifier = Modifier.width(SettingsDesignTokens.railWidth).fillMaxHeight().background(colors.canvas),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 24.dp),
+            contentPadding = PaddingValues(
+                start = 16.dp,
+                end = 16.dp,
+                top = 20.dp - FocusOverflowPadding,
+                bottom = 24.dp - FocusOverflowPadding,
+            ),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             item {

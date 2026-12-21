@@ -2,13 +2,13 @@ package com.streamvault.feature.system.presentation.downloads
 
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.content.pm.ResolveInfo
 import android.database.Cursor
 import android.net.Uri
 import android.os.Build
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.feature.system.R
+import com.streamvault.core.navigation.AppDestination
+import com.streamvault.domain.model.DownloadSourceType
 import com.streamvault.domain.model.DownloadContentType
 import com.streamvault.domain.model.DownloadItem
 import com.streamvault.domain.model.DownloadRequest
@@ -38,7 +38,6 @@ import org.robolectric.annotation.Config
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.doThrow
-import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
@@ -86,38 +85,52 @@ class DownloadsViewModelTest {
     }
 
     @Test
-    fun missingOutputUriReturnsNullWithoutStoppingPlayback() {
-        val manager = RecordingDownloadManager()
-        val viewModel = createViewModel(manager)
+    fun downloadWithoutAFileHasNoPlaybackRequest() {
+        val viewModel = createViewModel(RecordingDownloadManager())
 
-        val result = viewModel.playDownload(downloadFixture("missing-output"))
-
-        assertThat(result).isNull()
-        assertThat(manager.playbackStoppedCount).isEqualTo(0)
+        assertThat(viewModel.playbackRequest(downloadFixture("missing-output"))).isNull()
     }
 
     @Test
-    fun resolvablePlaybackStopsManagerBeforeResolvingIntent() {
-        val manager = RecordingDownloadManager()
-        val application = mock<Context>()
-        val packageManager = mock<PackageManager>()
-        whenever(application.packageManager).thenReturn(packageManager)
-        whenever(
-            packageManager.resolveActivity(any(), eq(PackageManager.MATCH_DEFAULT_ONLY))
-        ).thenAnswer {
-            manager.events += "resolve"
-            ResolveInfo()
-        }
-        val viewModel = createViewModel(manager, application)
+    fun providerEpisodePlaysItsFileWithItsCatalogIdentity() {
+        val viewModel = createViewModel(RecordingDownloadManager())
 
-        val intent = viewModel.playDownload(
-            downloadFixture("playable").copy(outputUri = "content://downloads/movie")
-        )
+        val request = viewModel.playbackRequest(
+            downloadFixture("episode").copy(
+                contentType = DownloadContentType.SERIES_EPISODE,
+                outputUri = "content://downloads/episode",
+                seriesId = 5L,
+                seasonNumber = 1,
+                episodeNumber = 2
+            )
+        )!!
 
-        assertThat(intent?.action).isEqualTo(Intent.ACTION_VIEW)
-        assertThat(intent?.type).isEqualTo("video/*")
-        assertThat(intent?.flags).isEqualTo(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        assertThat(manager.events).containsExactly("stopped", "resolve").inOrder()
+        assertThat(request.streamUrl).isEqualTo("content://downloads/episode")
+        assertThat(request.contentType).isEqualTo("SERIES_EPISODE")
+        assertThat(request.internalId).isEqualTo(42L)
+        assertThat(request.providerId).isEqualTo(7L)
+        assertThat(request.seriesId).isEqualTo(5L)
+        assertThat(request.seasonNumber).isEqualTo(1)
+        assertThat(request.episodeNumber).isEqualTo(2)
+        assertThat(request.returnDestination).isEqualTo(AppDestination.Downloads)
+    }
+
+    @Test
+    fun addonDownloadPlaysItsFileWithoutACatalogIdentity() {
+        val viewModel = createViewModel(RecordingDownloadManager())
+
+        val request = viewModel.playbackRequest(
+            downloadFixture("addon").copy(
+                sourceType = DownloadSourceType.DIRECT_URL,
+                outputUri = "content://downloads/addon",
+                seriesId = 5L
+            )
+        )!!
+
+        assertThat(request.streamUrl).isEqualTo("content://downloads/addon")
+        assertThat(request.internalId).isEqualTo(-1L)
+        assertThat(request.providerId).isNull()
+        assertThat(request.seriesId).isNull()
     }
 
     @Test
@@ -256,8 +269,6 @@ class DownloadsViewModelTest {
         private val downloads = MutableStateFlow<List<DownloadItem>>(emptyList())
         private val storage = MutableStateFlow(DownloadStorageConfig())
         val deletedIds = mutableListOf<String>()
-        var playbackStoppedCount = 0
-        val events = mutableListOf<String>()
         val resumedIds = mutableListOf<String>()
         val storageUpdates = mutableListOf<Pair<String?, String?>>()
         var resumeResult: Result<Unit> = Result.Success(Unit)
@@ -283,10 +294,7 @@ class DownloadsViewModelTest {
 
         override fun onPlaybackStarted() = Unit
 
-        override fun onPlaybackStopped() {
-            playbackStoppedCount++
-            events += "stopped"
-        }
+        override fun onPlaybackStopped() = Unit
 
         override suspend fun deleteDownload(id: String): Result<Unit> {
             deletedIds += id

@@ -6,6 +6,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
 import com.streamvault.data.local.entity.StremioAddonEntity
+import com.streamvault.data.repository.StremioCatalogSettingsCodec
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -21,6 +22,9 @@ interface StremioAddonDao {
 
     @Query("SELECT * FROM stremio_addons WHERE install_url = :installUrl LIMIT 1")
     suspend fun getByInstallUrl(installUrl: String): StremioAddonEntity?
+
+    @Query("SELECT * FROM stremio_addons WHERE manifest_id = :manifestId ORDER BY sort_order ASC, id ASC LIMIT 1")
+    suspend fun getByManifestId(manifestId: String): StremioAddonEntity?
 
     @Query("SELECT COALESCE(MAX(sort_order), -1) FROM stremio_addons")
     suspend fun maxSortOrder(): Int
@@ -46,6 +50,23 @@ interface StremioAddonDao {
         manifestRefreshedAt: Long
     )
 
+    /** Re-points an installed add-on at a new manifest URL, keeping its row, order and choices. */
+    @Query(
+        "UPDATE stremio_addons SET install_url = :installUrl, manifest_id = :manifestId, name = :name, " +
+            "version = :version, manifest_json = :manifestJson, updated_at = :updatedAt, " +
+            "manifest_refreshed_at = :manifestRefreshedAt WHERE id = :id"
+    )
+    suspend fun replaceInstall(
+        id: Long,
+        installUrl: String,
+        manifestId: String,
+        name: String,
+        version: String,
+        manifestJson: String,
+        updatedAt: Long,
+        manifestRefreshedAt: Long
+    )
+
     @Query("UPDATE stremio_addons SET enabled = :enabled, updated_at = :updatedAt WHERE id = :id")
     suspend fun setEnabled(id: Long, enabled: Boolean, updatedAt: Long)
 
@@ -63,5 +84,31 @@ interface StremioAddonDao {
     @Transaction
     suspend fun applyOrder(positions: List<Pair<Long, Int>>, updatedAt: Long) {
         positions.forEach { (id, sortOrder) -> setSortOrder(id, sortOrder, updatedAt) }
+    }
+
+    /**
+     * Reads the order and writes the new one in a single transaction so two quick moves cannot
+     * interleave and lose one. Returns false when the add-on is not installed.
+     */
+    @Transaction
+    suspend fun moveAddon(id: Long, offset: Int, updatedAt: Long): Boolean {
+        val addons = getAll()
+        val index = addons.indexOfFirst { it.id == id }
+        if (index < 0) return false
+        val target = (index + offset).coerceIn(0, addons.lastIndex)
+        if (target == index) return true
+        val reordered = addons.toMutableList().apply { add(target, removeAt(index)) }
+        applyOrder(reordered.mapIndexed { position, addon -> addon.id to position }, updatedAt)
+        return true
+    }
+
+    /** Atomic read-modify-write of one catalog switch. Returns false when the add-on is not installed. */
+    @Transaction
+    suspend fun setCatalogEnabled(id: Long, catalogKey: String, enabled: Boolean, updatedAt: Long): Boolean {
+        val entity = getById(id) ?: return false
+        val settings = StremioCatalogSettingsCodec.decode(entity.catalogSettingsJson).toMutableMap()
+        settings[catalogKey] = enabled
+        setCatalogSettings(id, StremioCatalogSettingsCodec.encode(settings), updatedAt)
+        return true
     }
 }

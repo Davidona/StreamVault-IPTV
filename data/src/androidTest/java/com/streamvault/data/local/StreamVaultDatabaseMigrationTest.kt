@@ -72,7 +72,7 @@ class StreamVaultDatabaseMigrationTest {
             databaseName,
             92,
             true,
-            StreamVaultDatabase.MIGRATION_91_92
+            FeatureMigrationsV91To92.MIGRATION_91_92
         )
         migrated.query("SELECT identity_key FROM combined_m3u_profiles WHERE id = 9101").use { cursor ->
             assertEquals(true, cursor.moveToFirst())
@@ -131,7 +131,7 @@ class StreamVaultDatabaseMigrationTest {
             databaseName,
             94,
             true,
-            StreamVaultDatabase.MIGRATION_93_94
+            FeatureMigrationsV93To94.MIGRATION_93_94
         )
         migrated.query(
             "SELECT max_connections, api_version, observed_at, server_timezone " +
@@ -190,7 +190,7 @@ class StreamVaultDatabaseMigrationTest {
             databaseName,
             95,
             true,
-            StreamVaultDatabase.MIGRATION_94_95
+            FeatureMigrationsV94To95.MIGRATION_94_95
         )
         migrated.query("SELECT id, remote_content_id, match_title FROM favorites ORDER BY id").use { cursor ->
             assertTrue(cursor.moveToFirst())
@@ -272,8 +272,8 @@ class StreamVaultDatabaseMigrationTest {
             databaseName,
             90,
             true,
-            StreamVaultDatabase.MIGRATION_89_90,
-            StreamVaultDatabase.MIGRATION_90_91
+            FeatureMigrationsV89To90.MIGRATION_89_90,
+            FeatureMigrationsV90To91.MIGRATION_90_91
         )
 
         migrated.query("SELECT name FROM providers WHERE id = 901").use { cursor ->
@@ -343,7 +343,7 @@ class StreamVaultDatabaseMigrationTest {
             testDbName,
             10,
             true,
-            StreamVaultDatabase.MIGRATION_9_10
+            LegacyMigrationsV1To24.MIGRATION_9_10
         )
 
         assertEquals(1, countRows(migratedDb, "SELECT COUNT(*) FROM channels_fts WHERE channels_fts MATCH 'news*'"))
@@ -377,49 +377,49 @@ class StreamVaultDatabaseMigrationTest {
             "streamvault-full-chain-test",
             42,
             true,
-            StreamVaultDatabase.MIGRATION_1_2,
-            StreamVaultDatabase.MIGRATION_2_3,
-            StreamVaultDatabase.MIGRATION_3_4,
-            StreamVaultDatabase.MIGRATION_4_5,
-            StreamVaultDatabase.MIGRATION_5_6,
-            StreamVaultDatabase.MIGRATION_6_7,
-            StreamVaultDatabase.MIGRATION_7_8,
-            StreamVaultDatabase.MIGRATION_8_9,
-            StreamVaultDatabase.MIGRATION_9_10,
-            StreamVaultDatabase.MIGRATION_10_11,
-            StreamVaultDatabase.MIGRATION_11_12,
-            StreamVaultDatabase.MIGRATION_12_13,
-            StreamVaultDatabase.MIGRATION_13_14,
-            StreamVaultDatabase.MIGRATION_14_15,
-            StreamVaultDatabase.MIGRATION_15_16,
-            StreamVaultDatabase.MIGRATION_16_17,
-            StreamVaultDatabase.MIGRATION_17_18,
-            StreamVaultDatabase.MIGRATION_18_19,
-            StreamVaultDatabase.MIGRATION_19_20,
-            StreamVaultDatabase.MIGRATION_20_21,
-            StreamVaultDatabase.MIGRATION_21_22,
-            StreamVaultDatabase.MIGRATION_22_23,
-            StreamVaultDatabase.MIGRATION_23_24,
-            StreamVaultDatabase.MIGRATION_24_25,
-            StreamVaultDatabase.MIGRATION_25_26,
-            StreamVaultDatabase.MIGRATION_26_27,
-            StreamVaultDatabase.MIGRATION_27_28,
-            StreamVaultDatabase.MIGRATION_28_29,
-            StreamVaultDatabase.MIGRATION_29_30,
-            StreamVaultDatabase.MIGRATION_30_31,
-            StreamVaultDatabase.MIGRATION_31_32,
-            StreamVaultDatabase.MIGRATION_32_33,
-            StreamVaultDatabase.MIGRATION_33_34,
-            StreamVaultDatabase.MIGRATION_34_35,
-            StreamVaultDatabase.MIGRATION_35_36,
-            StreamVaultDatabase.MIGRATION_36_37,
-            StreamVaultDatabase.MIGRATION_37_38,
-            StreamVaultDatabase.MIGRATION_38_39,
-            StreamVaultDatabase.MIGRATION_39_40,
-            StreamVaultDatabase.MIGRATION_40_41,
-            StreamVaultDatabase.MIGRATION_41_42,
-            StreamVaultDatabase.MIGRATION_42_43,
-            StreamVaultDatabase.MIGRATION_43_44
+            LegacyMigrationsV1To24.MIGRATION_1_2,
+            LegacyMigrationsV1To24.MIGRATION_2_3,
+            LegacyMigrationsV1To24.MIGRATION_3_4,
+            LegacyMigrationsV1To24.MIGRATION_4_5,
+            LegacyMigrationsV1To24.MIGRATION_5_6,
+            LegacyMigrationsV1To24.MIGRATION_6_7,
+            LegacyMigrationsV1To24.MIGRATION_7_8,
+            LegacyMigrationsV1To24.MIGRATION_8_9,
+            LegacyMigrationsV1To24.MIGRATION_9_10,
+            LegacyMigrationsV1To24.MIGRATION_10_11,
+            LegacyMigrationsV1To24.MIGRATION_11_12,
+            LegacyMigrationsV1To24.MIGRATION_12_13,
+            LegacyMigrationsV1To24.MIGRATION_13_14,
+            LegacyMigrationsV1To24.MIGRATION_14_15,
+            LegacyMigrationsV1To24.MIGRATION_15_16,
+            LegacyMigrationsV1To24.MIGRATION_16_17,
+            LegacyMigrationsV1To24.MIGRATION_17_18,
+            LegacyMigrationsV1To24.MIGRATION_18_19,
+            LegacyMigrationsV1To24.MIGRATION_19_20,
+            LegacyMigrationsV1To24.MIGRATION_20_21,
+            LegacyMigrationsV1To24.MIGRATION_21_22,
+            LegacyMigrationsV1To24.MIGRATION_22_23,
+            LegacyMigrationsV1To24.MIGRATION_23_24,
+            LegacyMigrationsV24To49.MIGRATION_24_25,
+            LegacyMigrationsV24To49.MIGRATION_25_26,
+            LegacyMigrationsV24To49.MIGRATION_26_27,
+            LegacyMigrationsV24To49.MIGRATION_27_28,
+            LegacyMigrationsV24To49.MIGRATION_28_29,
+            LegacyMigrationsV24To49.MIGRATION_29_30,
+            LegacyMigrationsV24To49.MIGRATION_30_31,
+            LegacyMigrationsV24To49.MIGRATION_31_32,
+            LegacyMigrationsV24To49.MIGRATION_32_33,
+            LegacyMigrationsV24To49.MIGRATION_33_34,
+            LegacyMigrationsV24To49.MIGRATION_34_35,
+            LegacyMigrationsV24To49.MIGRATION_35_36,
+            LegacyMigrationsV24To49.MIGRATION_36_37,
+            LegacyMigrationsV24To49.MIGRATION_37_38,
+            LegacyMigrationsV24To49.MIGRATION_38_39,
+            LegacyMigrationsV24To49.MIGRATION_39_40,
+            LegacyMigrationsV24To49.MIGRATION_40_41,
+            LegacyMigrationsV24To49.MIGRATION_41_42,
+            LegacyMigrationsV24To49.MIGRATION_42_43,
+            LegacyMigrationsV24To49.MIGRATION_43_44
         ).close()
     }
 
@@ -444,14 +444,14 @@ class StreamVaultDatabaseMigrationTest {
             "streamvault-public-master-44-51-test",
             52,
             true,
-            StreamVaultDatabase.MIGRATION_44_45,
-            StreamVaultDatabase.MIGRATION_45_46,
-            StreamVaultDatabase.MIGRATION_46_47,
-            StreamVaultDatabase.MIGRATION_47_48,
-            StreamVaultDatabase.MIGRATION_48_49,
-            StreamVaultDatabase.MIGRATION_49_50,
-            StreamVaultDatabase.MIGRATION_50_51,
-            StreamVaultDatabase.MIGRATION_51_52
+            LegacyMigrationsV24To49.MIGRATION_44_45,
+            LegacyMigrationsV24To49.MIGRATION_45_46,
+            LegacyMigrationsV24To49.MIGRATION_46_47,
+            LegacyMigrationsV24To49.MIGRATION_47_48,
+            LegacyMigrationsV24To49.MIGRATION_48_49,
+            FeatureMigrationsV49To75.MIGRATION_49_50,
+            FeatureMigrationsV49To75.MIGRATION_50_51,
+            FeatureMigrationsV49To75.MIGRATION_51_52
         )
 
         assertEquals(1, countRows(migratedDb, "SELECT COUNT(*) FROM providers WHERE id = 1 AND name = 'Public Master Provider'"))
@@ -491,7 +491,7 @@ class StreamVaultDatabaseMigrationTest {
             "streamvault-48-49-test",
             49,
             true,
-            StreamVaultDatabase.MIGRATION_48_49
+            LegacyMigrationsV24To49.MIGRATION_48_49
         )
 
         assertEquals(1, countRows(migratedDb, "SELECT COUNT(*) FROM pragma_table_info('providers') WHERE name = 'http_user_agent'"))
@@ -509,7 +509,7 @@ class StreamVaultDatabaseMigrationTest {
             "streamvault-49-50-test",
             50,
             true,
-            StreamVaultDatabase.MIGRATION_49_50
+            FeatureMigrationsV49To75.MIGRATION_49_50
         )
 
         assertEquals(1, countRows(migratedDb, "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'xtream_live_onboarding_state'"))
@@ -527,7 +527,7 @@ class StreamVaultDatabaseMigrationTest {
             "streamvault-50-51-test",
             51,
             true,
-            StreamVaultDatabase.MIGRATION_50_51
+            FeatureMigrationsV49To75.MIGRATION_50_51
         )
 
         assertEquals(1, countRows(migratedDb, "SELECT COUNT(*) FROM pragma_table_info('xtream_live_onboarding_state') WHERE name = 'sync_profile_tier'"))
@@ -548,7 +548,7 @@ class StreamVaultDatabaseMigrationTest {
             "streamvault-51-52-test",
             52,
             true,
-            StreamVaultDatabase.MIGRATION_51_52
+            FeatureMigrationsV49To75.MIGRATION_51_52
         )
 
         assertEquals(1, countRows(migratedDb, "SELECT COUNT(*) FROM pragma_table_info('providers') WHERE name = 'xtream_live_sync_mode'"))
@@ -564,7 +564,7 @@ class StreamVaultDatabaseMigrationTest {
             "streamvault-52-53-test",
             53,
             true,
-            StreamVaultDatabase.MIGRATION_52_53
+            FeatureMigrationsV49To75.MIGRATION_52_53
         )
 
         val movieTable = "movie_category_hydration"
@@ -610,7 +610,7 @@ class StreamVaultDatabaseMigrationTest {
             "streamvault-53-54-test",
             54,
             true,
-            StreamVaultDatabase.MIGRATION_53_54
+            FeatureMigrationsV49To75.MIGRATION_53_54
         )
 
         assertEquals(1, countRows(migratedDb, "SELECT COUNT(*) FROM pragma_table_info('providers') WHERE name = 'stalker_serial_number'"))
@@ -636,7 +636,7 @@ class StreamVaultDatabaseMigrationTest {
             "streamvault-40-41-test",
             41,
             true,
-            StreamVaultDatabase.MIGRATION_40_41
+            LegacyMigrationsV24To49.MIGRATION_40_41
         )
 
         assertEquals(
@@ -658,7 +658,7 @@ class StreamVaultDatabaseMigrationTest {
             "streamvault-41-42-test",
             42,
             true,
-            StreamVaultDatabase.MIGRATION_41_42
+            LegacyMigrationsV24To49.MIGRATION_41_42
         )
 
         assertEquals(
@@ -687,7 +687,7 @@ class StreamVaultDatabaseMigrationTest {
             "streamvault-42-43-test",
             43,
             true,
-            StreamVaultDatabase.MIGRATION_42_43
+            LegacyMigrationsV24To49.MIGRATION_42_43
         )
 
         assertEquals(
@@ -709,7 +709,7 @@ class StreamVaultDatabaseMigrationTest {
             "streamvault-43-44-test",
             44,
             true,
-            StreamVaultDatabase.MIGRATION_43_44
+            LegacyMigrationsV24To49.MIGRATION_43_44
         )
 
         listOf("movie_category_hydration", "series_category_hydration").forEach { table ->
@@ -748,7 +748,7 @@ class StreamVaultDatabaseMigrationTest {
             "streamvault-38-39-test",
             39,
             true,
-            StreamVaultDatabase.MIGRATION_38_39
+            LegacyMigrationsV24To49.MIGRATION_38_39
         )
 
         assertEquals(1, countRows(migratedDb, "SELECT COUNT(*) FROM pragma_table_info('providers') WHERE name = 'stalker_mac_address'"))
@@ -810,7 +810,7 @@ class StreamVaultDatabaseMigrationTest {
             "streamvault-32-33-test",
             33,
             true,
-            StreamVaultDatabase.MIGRATION_32_33
+            LegacyMigrationsV24To49.MIGRATION_32_33
         )
 
         assertEquals(6, countRows(migratedDb, "SELECT watch_count FROM movies WHERE id = 10"))
@@ -858,7 +858,7 @@ class StreamVaultDatabaseMigrationTest {
             "streamvault-33-34-test",
             34,
             true,
-            StreamVaultDatabase.MIGRATION_33_34
+            LegacyMigrationsV24To49.MIGRATION_33_34
         )
 
         assertEquals(11, countRows(migratedDb, "SELECT last_live_success FROM sync_metadata WHERE provider_id = 1"))
@@ -908,7 +908,7 @@ class StreamVaultDatabaseMigrationTest {
             "streamvault-44-45-test",
             45,
             true,
-            StreamVaultDatabase.MIGRATION_44_45
+            LegacyMigrationsV24To49.MIGRATION_44_45
         )
 
         assertEquals(1, countRows(migratedDb, "SELECT COUNT(*) FROM favorites WHERE provider_id = 1 AND content_id = 10 AND content_type = 'MOVIE' AND group_id IS NULL"))
@@ -957,7 +957,7 @@ class StreamVaultDatabaseMigrationTest {
             "streamvault-45-46-test",
             46,
             true,
-            StreamVaultDatabase.MIGRATION_45_46
+            LegacyMigrationsV24To49.MIGRATION_45_46
         )
 
         assertEquals(1, countRows(migratedDb, "SELECT COUNT(*) FROM pragma_table_info('series_import_stage') WHERE name = 'provider_series_id'"))
@@ -975,7 +975,7 @@ class StreamVaultDatabaseMigrationTest {
             "streamvault-46-47-test",
             47,
             true,
-            StreamVaultDatabase.MIGRATION_46_47
+            LegacyMigrationsV24To49.MIGRATION_46_47
         )
 
         assertEquals(
@@ -1184,7 +1184,7 @@ class StreamVaultDatabaseMigrationTest {
             "streamvault-47-48-test",
             48,
             true,
-            StreamVaultDatabase.MIGRATION_47_48
+            LegacyMigrationsV24To49.MIGRATION_47_48
         )
 
         assertEquals(1, countRows(migratedDb, "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'xtream_content_index'"))
@@ -1219,7 +1219,7 @@ class StreamVaultDatabaseMigrationTest {
             "streamvault-34-35-test",
             35,
             true,
-            StreamVaultDatabase.MIGRATION_34_35
+            LegacyMigrationsV24To49.MIGRATION_34_35
         )
 
         assertEquals(1, countRows(migratedDb, "SELECT COUNT(*) FROM pragma_table_info('search_history') WHERE name = 'query'"))
@@ -1283,7 +1283,7 @@ class StreamVaultDatabaseMigrationTest {
             "streamvault-31-32-test",
             32,
             true,
-            StreamVaultDatabase.MIGRATION_31_32
+            LegacyMigrationsV24To49.MIGRATION_31_32
         )
 
         assertEquals(2, countRows(migratedDb, "SELECT COUNT(*) FROM virtual_groups WHERE name = 'Mixed Group'"))
@@ -1337,7 +1337,7 @@ class StreamVaultDatabaseMigrationTest {
             "streamvault-31-32-no-active-test",
             32,
             true,
-            StreamVaultDatabase.MIGRATION_31_32
+            LegacyMigrationsV24To49.MIGRATION_31_32
         )
 
         assertEquals(0, countRows(migratedDb, "SELECT COUNT(*) FROM virtual_groups WHERE provider_id = 0 OR provider_id IS NULL"))
@@ -1354,7 +1354,7 @@ class StreamVaultDatabaseMigrationTest {
             "streamvault-35-36-test",
             36,
             true,
-            StreamVaultDatabase.MIGRATION_35_36
+            LegacyMigrationsV24To49.MIGRATION_35_36
         )
 
         assertEquals(1, countRows(migratedDb, "SELECT COUNT(*) FROM pragma_table_info('channel_epg_mappings') WHERE name = 'matched_at'"))
@@ -1407,7 +1407,7 @@ class StreamVaultDatabaseMigrationTest {
             "streamvault-36-37-test",
             37,
             true,
-            StreamVaultDatabase.MIGRATION_36_37
+            LegacyMigrationsV24To49.MIGRATION_36_37
         )
 
         assertEquals(1, countRows(migratedDb, "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'tmdb_identity'"))
@@ -1443,7 +1443,7 @@ class StreamVaultDatabaseMigrationTest {
             "streamvault-14-15-test",
             15,
             true,
-            StreamVaultDatabase.MIGRATION_14_15
+            LegacyMigrationsV1To24.MIGRATION_14_15
         )
 
         assertEquals(1, countRows(migratedDb, "SELECT COUNT(*) FROM pragma_table_info('providers') WHERE name = 'api_version'"))
@@ -1574,7 +1574,7 @@ class StreamVaultDatabaseMigrationTest {
             "streamvault-59-60-test",
             60,
             true,
-            StreamVaultDatabase.MIGRATION_59_60
+            FeatureMigrationsV49To75.MIGRATION_59_60
         )
 
         assertEquals(1, countRows(migratedDb, "SELECT COUNT(*) FROM pragma_table_info('downloads') WHERE name = 'source_stream_url'"))
@@ -1592,10 +1592,10 @@ class StreamVaultDatabaseMigrationTest {
             "streamvault-57-61-test",
             61,
             true,
-            StreamVaultDatabase.MIGRATION_57_58,
-            StreamVaultDatabase.MIGRATION_58_59,
-            StreamVaultDatabase.MIGRATION_59_60,
-            StreamVaultDatabase.MIGRATION_60_61
+            FeatureMigrationsV49To75.MIGRATION_57_58,
+            FeatureMigrationsV49To75.MIGRATION_58_59,
+            FeatureMigrationsV49To75.MIGRATION_59_60,
+            FeatureMigrationsV49To75.MIGRATION_60_61
         )
 
         assertEquals(1, countRows(migratedDb, "SELECT COUNT(*) FROM pragma_table_info('downloads') WHERE name = 'source_stream_url'"))
@@ -1649,7 +1649,7 @@ class StreamVaultDatabaseMigrationTest {
             "streamvault-release-114-115-test",
             61,
             true,
-            StreamVaultDatabase.MIGRATION_60_61
+            FeatureMigrationsV49To75.MIGRATION_60_61
         )
 
         assertEquals(1, countRows(migratedDb, "SELECT COUNT(*) FROM pragma_table_info('providers') WHERE name = 'stalker_advanced_options_json'"))
@@ -1672,7 +1672,7 @@ class StreamVaultDatabaseMigrationTest {
             "streamvault-60-61-test",
             61,
             true,
-            StreamVaultDatabase.MIGRATION_60_61
+            FeatureMigrationsV49To75.MIGRATION_60_61
         )
 
         assertEquals(1, countRows(migratedDb, "SELECT COUNT(*) FROM pragma_table_info('providers') WHERE name = 'stalker_advanced_options_json'"))
@@ -1737,8 +1737,8 @@ class StreamVaultDatabaseMigrationTest {
             "streamvault-62-64-test",
             64,
             true,
-            StreamVaultDatabase.MIGRATION_62_63,
-            StreamVaultDatabase.MIGRATION_63_64
+            FeatureMigrationsV49To75.MIGRATION_62_63,
+            FeatureMigrationsV49To75.MIGRATION_63_64
         )
 
         assertEquals(1, countRows(migratedDb, "SELECT COUNT(*) FROM pragma_table_info('providers') WHERE name = 'stalker_catalog_mode'"))
@@ -1803,7 +1803,7 @@ class StreamVaultDatabaseMigrationTest {
             "streamvault-64-65-test",
             65,
             true,
-            StreamVaultDatabase.MIGRATION_64_65
+            FeatureMigrationsV49To75.MIGRATION_64_65
         )
 
         assertEquals(1, countRows(migratedDb, "SELECT COUNT(*) FROM pragma_table_info('providers') WHERE name = 'stalker_transport_mode'"))
@@ -1838,7 +1838,7 @@ class StreamVaultDatabaseMigrationTest {
             "streamvault-65-66-test",
             66,
             true,
-            StreamVaultDatabase.MIGRATION_65_66
+            FeatureMigrationsV49To75.MIGRATION_65_66
         )
 
         assertEquals(
@@ -1922,16 +1922,16 @@ class StreamVaultDatabaseMigrationTest {
             "streamvault-62-72-combined-test",
             72,
             true,
-            StreamVaultDatabase.MIGRATION_62_63,
-            StreamVaultDatabase.MIGRATION_63_64,
-            StreamVaultDatabase.MIGRATION_64_65,
-            StreamVaultDatabase.MIGRATION_65_66,
-            StreamVaultDatabase.MIGRATION_66_67,
-            StreamVaultDatabase.MIGRATION_67_68,
-            StreamVaultDatabase.MIGRATION_68_69,
-            StreamVaultDatabase.MIGRATION_69_70,
-            StreamVaultDatabase.MIGRATION_70_71,
-            StreamVaultDatabase.MIGRATION_71_72
+            FeatureMigrationsV49To75.MIGRATION_62_63,
+            FeatureMigrationsV49To75.MIGRATION_63_64,
+            FeatureMigrationsV49To75.MIGRATION_64_65,
+            FeatureMigrationsV49To75.MIGRATION_65_66,
+            FeatureMigrationsV49To75.MIGRATION_66_67,
+            FeatureMigrationsV49To75.MIGRATION_67_68,
+            FeatureMigrationsV49To75.MIGRATION_68_69,
+            FeatureMigrationsV49To75.MIGRATION_69_70,
+            FeatureMigrationsV49To75.MIGRATION_70_71,
+            FeatureMigrationsV49To75.MIGRATION_71_72
         )
 
         listOf(
@@ -1976,7 +1976,7 @@ class StreamVaultDatabaseMigrationTest {
             name,
             73,
             true,
-            StreamVaultDatabase.MIGRATION_72_73
+            FeatureMigrationsV49To75.MIGRATION_72_73
         )
 
         assertEquals(4, countRows(migrated, "SELECT COUNT(*) FROM provider_configs"))
@@ -2005,7 +2005,7 @@ class StreamVaultDatabaseMigrationTest {
             name,
             73,
             true,
-            StreamVaultDatabase.MIGRATION_72_73
+            FeatureMigrationsV49To75.MIGRATION_72_73
         )
 
         assertEquals(2, countRows(migrated, "SELECT COUNT(*) FROM providers"))
@@ -2034,7 +2034,7 @@ class StreamVaultDatabaseMigrationTest {
             name,
             73,
             true,
-            StreamVaultDatabase.MIGRATION_72_73
+            FeatureMigrationsV49To75.MIGRATION_72_73
         )
 
         assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM providers WHERE id=1 AND type='XTREAM_CODES'"))
@@ -2067,8 +2067,8 @@ class StreamVaultDatabaseMigrationTest {
             name,
             74,
             true,
-            StreamVaultDatabase.MIGRATION_72_73,
-            StreamVaultDatabase.MIGRATION_73_74
+            FeatureMigrationsV49To75.MIGRATION_72_73,
+            FeatureMigrationsV49To75.MIGRATION_73_74
         )
 
         assertEquals(4, countRows(migrated, "SELECT COUNT(*) FROM providers"))
@@ -2275,7 +2275,7 @@ class StreamVaultDatabaseMigrationTest {
             name,
             81,
             true,
-            StreamVaultDatabase.MIGRATION_80_81
+            FeatureMigrationsV80To81.MIGRATION_80_81
         )
         assertEquals(1, countRows(current, "SELECT COUNT(*) FROM providers WHERE id=1 AND name='Synthetic'"))
         assertEquals(1, countRows(current, """
@@ -2327,7 +2327,7 @@ class StreamVaultDatabaseMigrationTest {
             name,
             81,
             true,
-            StreamVaultDatabase.MIGRATION_80_81
+            FeatureMigrationsV80To81.MIGRATION_80_81
         )
         assertEquals(2, countRows(migrated, "SELECT COUNT(*) FROM episodes WHERE provider_id=1 AND episode_id=10001"))
         assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM series WHERE id=30 AND detail_hydrated_at=1"))
@@ -2909,6 +2909,223 @@ class StreamVaultDatabaseMigrationTest {
         assertEquals(2, countRows(migrated, "SELECT COUNT(*) FROM epg_sources WHERE origin = 'PLAYLIST' AND id IN (1, 2)"))
         assertEquals(2, countRows(migrated, "SELECT COUNT(*) FROM epg_sources WHERE origin = 'USER' AND id IN (3, 4)"))
         assertEquals(4, countRows(migrated, "SELECT COUNT(*) FROM epg_sources"))
+        migrated.close()
+    }
+
+    @Test
+    fun migrate99To100_addsDownloadSeriesNameFromTheCatalog() {
+        val name = "streamvault-99-100-download-series-name"
+        migrationTestHelper.createDatabase(name, 99).apply {
+            execSQL(
+                "INSERT INTO providers (id, name, type, is_active, status, last_synced_at, created_at) VALUES " +
+                    "(1, 'Xtream', 'XTREAM_CODES', 1, 'ACTIVE', 100, 1)"
+            )
+            execSQL(
+                "INSERT INTO series (id, series_id, name, rating, last_modified, provider_id, is_adult, " +
+                    "is_user_protected, sync_fingerprint, cache_state, detail_hydrated_at, remote_stale_at, " +
+                    "catalog_origin) VALUES (20, 200, 'Harbour Lights', 0, 0, 1, 0, 0, 'fp', 'SUMMARY_ONLY', 0, 0, 'PROVIDER')"
+            )
+            // Ids: a catalog episode, an add-on episode with a colliding series id, an episode whose
+            // series is gone, and a movie.
+            listOf(
+                "('episode', 1, 'SERIES_EPISODE', 'PROVIDER', 20)",
+                "('addon', 1, 'SERIES_EPISODE', 'DIRECT_URL', 20)",
+                "('orphan', 1, 'SERIES_EPISODE', 'PROVIDER', 999)",
+                "('movie', 1, 'MOVIE', 'PROVIDER', NULL)"
+            ).forEach { values ->
+                val (id, providerId, contentType, sourceType, seriesId) =
+                    values.removeSurrounding("(", ")").split(", ")
+                execSQL(
+                    "INSERT INTO downloads (id, provider_id, content_type, content_id, content_name, stream_url, " +
+                        "source_type, status, bytes_written, supports_resume, retry_count, created_at, owner_epoch, " +
+                        "series_id) VALUES ($id, $providerId, $contentType, 1, 'Pilot', 'http://h/1.mp4', " +
+                        "$sourceType, 'COMPLETED', 0, 0, 0, 1, 0, $seriesId)"
+                )
+            }
+            close()
+        }
+
+        val migrated = migrationTestHelper.runMigrationsAndValidate(
+            name,
+            100,
+            true,
+            *StreamVaultDatabaseMigrationRegistry.all.toTypedArray()
+        )
+
+        assertEquals(4, countRows(migrated, "SELECT COUNT(*) FROM downloads"))
+        assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM downloads WHERE id = 'episode' AND series_name = 'Harbour Lights'"))
+        assertEquals(3, countRows(migrated, "SELECT COUNT(*) FROM downloads WHERE series_name IS NULL"))
+        assertEquals(0, countRows(migrated, "SELECT COUNT(*) FROM pragma_foreign_key_check"))
+        migrated.close()
+    }
+
+    @Test
+    fun migrate100To101_addsEpgShiftMinutesToChannelsAndImportStage() {
+        val name = "streamvault-100-101-epg-shift"
+        migrationTestHelper.createDatabase(name, 100).apply {
+            execSQL(
+                "INSERT INTO providers (id, name, type, is_active, status, last_synced_at, created_at) VALUES " +
+                    "(1, 'M3U', 'M3U', 1, 'ACTIVE', 100, 1)"
+            )
+            execSQL(
+                "INSERT INTO channels (id, stream_id, name, stream_url, number, catch_up_supported, catch_up_days, " +
+                    "logical_group_id, error_count, provider_id, is_adult, is_user_protected, sync_fingerprint, catch_up_correction_seconds) " +
+                    "VALUES (1, 7, 'Eurosport +1', 'http://h/7.ts', 7, 0, 0, '', 0, 1, 0, 0, 'fp', 0)"
+            )
+            close()
+        }
+
+        val migrated = migrationTestHelper.runMigrationsAndValidate(
+            name,
+            101,
+            true,
+            *StreamVaultDatabaseMigrationRegistry.all.toTypedArray()
+        )
+
+        assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM channels WHERE id = 1 AND epg_shift_minutes = 0"))
+        assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM pragma_table_info('channel_import_stage') WHERE name = 'epg_shift_minutes'"))
+        assertEquals(0, countRows(migrated, "SELECT COUNT(*) FROM pragma_foreign_key_check"))
+        migrated.close()
+    }
+
+    @Test
+    fun migrate101To102_createsCategoryMembershipTables() {
+        val name = "streamvault-101-102-category-memberships"
+        migrationTestHelper.createDatabase(name, 101).apply {
+            execSQL(
+                "INSERT INTO providers (id, name, type, is_active, status, last_synced_at, created_at) VALUES " +
+                    "(1, 'M3U', 'M3U', 1, 'ACTIVE', 100, 1)"
+            )
+            execSQL(
+                "INSERT INTO channels (id, stream_id, name, stream_url, number, catch_up_supported, catch_up_days, " +
+                    "logical_group_id, error_count, provider_id, is_adult, is_user_protected, sync_fingerprint, catch_up_correction_seconds, epg_shift_minutes) " +
+                    "VALUES (1, 7, 'Eurosport', 'http://h/7.ts', 7, 0, 0, '', 0, 1, 0, 0, 'fp', 0, 0)"
+            )
+            close()
+        }
+
+        val migrated = migrationTestHelper.runMigrationsAndValidate(
+            name,
+            102,
+            true,
+            *StreamVaultDatabaseMigrationRegistry.all.toTypedArray()
+        )
+
+        assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM channels WHERE id = 1"))
+        assertEquals(0, countRows(migrated, "SELECT COUNT(*) FROM channel_category_memberships"))
+        assertEquals(0, countRows(migrated, "SELECT COUNT(*) FROM channel_category_import_stage"))
+        // The cascade only runs with foreign keys on; the helper's connection leaves them off.
+        migrated.execSQL("PRAGMA foreign_keys = ON")
+        migrated.execSQL("INSERT INTO channel_category_memberships (channel_id, provider_id, category_id) VALUES (1, 1, 9)")
+        migrated.execSQL("DELETE FROM channels WHERE id = 1")
+        assertEquals(0, countRows(migrated, "SELECT COUNT(*) FROM channel_category_memberships"))
+        assertEquals(0, countRows(migrated, "SELECT COUNT(*) FROM pragma_foreign_key_check"))
+        migrated.close()
+    }
+
+    @Test
+    fun migrate102To103_addsCombinedSourceOptionsAndKeepsExistingProfilesMerging() {
+        val name = "streamvault-102-103-combined-source-options"
+        migrationTestHelper.createDatabase(name, 102).apply {
+            execSQL(
+                "INSERT INTO providers (id, name, type, is_active, status, last_synced_at, created_at) VALUES " +
+                    "(1, 'Xtream', 'XTREAM_CODES', 1, 'ACTIVE', 100, 1)"
+            )
+            execSQL(
+                "INSERT INTO combined_m3u_profiles (id, identity_key, name, enabled, created_at, updated_at) VALUES " +
+                    "(1, 'profile-1', 'Mix', 1, 1, 1)"
+            )
+            execSQL(
+                "INSERT INTO combined_m3u_profile_members (id, profile_id, provider_id, priority, enabled) VALUES " +
+                    "(1, 1, 1, 0, 1)"
+            )
+            close()
+        }
+
+        val migrated = migrationTestHelper.runMigrationsAndValidate(
+            name,
+            103,
+            true,
+            *StreamVaultDatabaseMigrationRegistry.all.toTypedArray()
+        )
+
+        assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM combined_m3u_profiles WHERE id = 1 AND merge_live_categories = 1 AND include_movies = 0 AND include_series = 0"))
+        assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM combined_m3u_profile_members WHERE profile_id = 1"))
+        assertEquals(0, countRows(migrated, "SELECT COUNT(*) FROM pragma_foreign_key_check"))
+        migrated.close()
+    }
+
+    @Test
+    fun migrate103To104_retiresEpgSkipForXtreamAndStalkerAndLeavesM3uUntouched() {
+        val name = "streamvault-103-104-retire-epg-skip"
+        fun xtream(mode: String, policy: String) =
+            "{\"serverUrl\":\"http://x.test\",\"username\":\"u\",\"password\":\"enc\",\"epgSyncMode\":\"$mode\"," +
+                "\"guideSourcePolicy\":\"$policy\",\"schemaVersion\":1,\"type\":\"XTREAM_CODES\"}"
+        fun stalker(mode: String, policy: String) =
+            "{\"portalUrl\":\"http://x.test\",\"macAddress\":\"00:1A:79:00:00:01\",\"epgSyncMode\":\"$mode\"," +
+                "\"guideSourcePolicy\":\"$policy\",\"schemaVersion\":1,\"type\":\"STALKER_PORTAL\"}"
+        fun m3u(mode: String, policy: String) =
+            "{\"url\":\"http://x.test/list.m3u\",\"epgSyncMode\":\"$mode\"," +
+                "\"guideSourcePolicy\":\"$policy\",\"schemaVersion\":1,\"type\":\"M3U\"}"
+        val configs = listOf(
+            Triple(1, xtream("SKIP", "AUTO"), "AUTO"),
+            Triple(2, xtream("SKIP", "PROVIDER_ONLY"), "PROVIDER_ONLY"),
+            Triple(3, xtream("SKIP", "EXTERNAL_ONLY"), "EXTERNAL_ONLY"),
+            Triple(4, xtream("SKIP", "DISABLED"), "DISABLED"),
+            Triple(5, xtream("UPFRONT", "PROVIDER_ONLY"), "PROVIDER_ONLY"),
+            Triple(6, "{\"serverUrl\":\"http://x.test\",\"username\":\"u\",\"password\":\"enc\",\"epgSyncMode\":\"SKIP\",\"schemaVersion\":1}", "AUTO"),
+            Triple(7, stalker("SKIP", "AUTO"), "AUTO"),
+            Triple(8, m3u("SKIP", "AUTO"), "AUTO"),
+            Triple(9, m3u("SKIP", "DISABLED"), "DISABLED")
+        )
+        val types = mapOf(7 to "STALKER_PORTAL", 8 to "M3U", 9 to "M3U")
+        migrationTestHelper.createDatabase(name, 103).apply {
+            configs.forEach { (id, json, policy) ->
+                execSQL(
+                    "INSERT INTO providers (id, name, type, is_active, status, last_synced_at, created_at) VALUES " +
+                        "($id, 'P$id', '${types[id] ?: "XTREAM_CODES"}', 1, 'ACTIVE', 100, 1)"
+                )
+                execSQL(
+                    "INSERT INTO provider_configs (provider_id, type, schema_version, configuration_generation, identity_key, " +
+                        "encrypted_config_json, guide_source_policy, channel_logo_source_policy, updated_at) VALUES " +
+                        "($id, '${types[id] ?: "XTREAM_CODES"}', 1, 7, 'key-$id', ?, '$policy', 'SUPPLIER_PREFERRED', 1234)",
+                    arrayOf<Any?>(json)
+                )
+            }
+            close()
+        }
+
+        val migrated = migrationTestHelper.runMigrationsAndValidate(
+            name,
+            104,
+            true,
+            *StreamVaultDatabaseMigrationRegistry.all.toTypedArray()
+        )
+
+        fun policy(id: Int) = migrated.query("SELECT guide_source_policy FROM provider_configs WHERE provider_id = $id").use {
+            it.moveToFirst(); it.getString(0)
+        }
+        fun json(id: Int) = migrated.query("SELECT encrypted_config_json FROM provider_configs WHERE provider_id = $id").use {
+            it.moveToFirst(); it.getString(0)
+        }
+        assertEquals("EXTERNAL_ONLY", policy(1))
+        assertEquals("DISABLED", policy(2))
+        assertEquals("EXTERNAL_ONLY", policy(3))
+        assertEquals("DISABLED", policy(4))
+        assertEquals("PROVIDER_ONLY", policy(5))
+        assertEquals("EXTERNAL_ONLY", policy(6))
+        assertEquals("EXTERNAL_ONLY", policy(7))
+        assertEquals("AUTO", policy(8))
+        assertEquals("DISABLED", policy(9))
+        assertEquals(configs[7].second, json(8))
+        assertEquals(configs[8].second, json(9))
+        listOf(1, 2, 3, 4, 6, 7).forEach { id ->
+            assertTrue(json(id).contains("\"epgSyncMode\":\"BACKGROUND\""))
+            assertFalse(json(id).contains("SKIP"))
+        }
+        assertEquals(configs[4].second, json(5))
+        assertEquals(9, countRows(migrated, "SELECT COUNT(*) FROM provider_configs WHERE configuration_generation = 7 AND updated_at = 1234"))
+        assertEquals(0, countRows(migrated, "SELECT COUNT(*) FROM pragma_foreign_key_check"))
         migrated.close()
     }
 

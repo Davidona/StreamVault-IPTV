@@ -10,6 +10,8 @@ import com.streamvault.core.navigation.NavigationActions
 import com.streamvault.core.navigation.NavigationOptions
 import com.streamvault.feature.provider.api.ProviderBackupPreviewContent
 import com.streamvault.feature.provider.setup.ProviderSetupScreen
+import com.streamvault.feature.provider.singlestream.SingleStreamDialog
+import com.streamvault.domain.model.ManagedPlaylistEntry
 
 fun NavGraphBuilder.registerProviderGraph(
     actions: NavigationActions,
@@ -21,14 +23,17 @@ fun NavGraphBuilder.registerProviderGraph(
         route = ProviderRoutePatterns.PROVIDER_SETUP,
         arguments = listOf(
             navArgument("providerId") { type = NavType.LongType; defaultValue = -1L },
-            navArgument("importUri") { type = NavType.StringType; defaultValue = "" }
+            navArgument("importUri") { type = NavType.StringType; defaultValue = "" },
+            navArgument("m3uUrl") { type = NavType.StringType; defaultValue = "" }
         )
     ) { backStackEntry ->
         val providerId = backStackEntry.arguments?.getLong("providerId")?.takeIf { it != -1L }
         val importUri = backStackEntry.arguments?.getString("importUri")?.takeIf { it.isNotBlank() }
+        val m3uUrl = backStackEntry.arguments?.getString("m3uUrl")?.takeIf { it.isNotBlank() }
         ProviderSetupScreen(
             editProviderId = providerId,
             initialImportUri = importUri,
+            initialM3uUrl = m3uUrl,
             onBack = { actions.back() },
             backupPreviewContent = backupPreviewContent,
             onProviderAdded = dropUnlessResumed {
@@ -38,6 +43,29 @@ fun NavGraphBuilder.registerProviderGraph(
                     onStartupNavigationRequested(AppDestination.ProviderSetup())
                 }
             }
+        )
+    }
+    registerSingleStreamDestination(actions)
+}
+
+/**
+ * The Single stream dialog as its own destination, for entry points that have no screen of their
+ * own to show it over (a stream link opened from another app). Screens that do, such as provider
+ * setup and Live TV, show [SingleStreamDialog] directly.
+ */
+private fun NavGraphBuilder.registerSingleStreamDestination(actions: NavigationActions) {
+    composable(
+        route = ProviderRoutePatterns.SINGLE_STREAM,
+        arguments = listOf(navArgument("url") { type = NavType.StringType; defaultValue = "" })
+    ) { backStackEntry ->
+        val prefillUrl = backStackEntry.arguments?.getString("url")?.takeIf { it.isNotBlank() }
+        SingleStreamDialog(
+            initialEntry = prefillUrl?.let { ManagedPlaylistEntry(name = "", url = it) },
+            onPlay = { request -> actions.openPlayer(request) },
+            onDismiss = { actions.back() },
+            // Replaces this dialog's entry in one step: after back() the entry below is not resumed yet,
+            // so a following navigate() would be dropped.
+            onAddAsProvider = { url -> actions.returnTo(AppDestination.ProviderSetup(m3uUrl = url)) }
         )
     }
 }

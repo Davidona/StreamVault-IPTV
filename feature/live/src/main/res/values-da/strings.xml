@@ -50,7 +50,6 @@
     <string name="home_locked_short">LÅST</string>
     <string name="home_reorder_channels">Omarranger kanaler</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d pladser</string>
-    <string name="live_preview_loading">Indlæser forhåndsvisning…</string>
     <string name="live_preview_no_epg">Ingen tidsplanoplysninger</string>
     <string name="live_preview_open_hint">Tryk på OK igen for at åbne denne kanal</string>
     <string name="live_preview_placeholder_subtitle">I Pro-tilstand viser første klik forhåndsvisning af streamen, og andet klik åbner fuld afspilning.</string>
@@ -238,6 +237,7 @@
     <string name="epg_view_scheduled_only_off">Alle indlæste kanaler</string>
     <string name="epg_view_scheduled_only_on">Kun planlagt</string>
     <string name="epg_watch_archive">Spil Catch-up</string>
+    <string name="epg_archive_rejected">Genafspilning er ikke længere tilgængelig for dette program.</string>
     <string name="epg_watch_live">Se live</string>
     <string name="guide_shell_subtitle">Guidefiltre, programtæthed og fokuserede programdetaljer i én fjernbetjeningsvenlig visning.</string>
     <string name="nav_epg">Vejledning</string>
@@ -368,9 +368,10 @@
     <string name="live_parental_pin_locked_out">For mange forkerte PIN-koder. Prøv igen om %1$d min.</string>
     <string name="epg_updated_just_now">Opdateret lige nu</string>
     <string name="epg_updated_minutes_ago">%1$d min. siden</string>
-    <string name="epg_source_combined_m3u">Kombineret M3U</string>
+    <string name="epg_source_combined_m3u">Kombineret kilde</string>
     <string name="epg_source_m3u_playlist">M3U-playliste</string>
-    <string name="epg_archive_summary_combined">Programoversigtens data flettes fra hver medlemsplaylistes egne EPG-kilder.</string>
+    <string name="live_source_playlist">Playliste</string>
+    <string name="epg_archive_summary_combined">Guidedata flettes fra hver medlemsudbyders egne EPG-kilder.</string>
     <string name="epg_archive_summary_xtream">Xtream-genafspilning afhænger af kanaler med arkiv og gyldige genafspilnings-stream-id’er fra udbyderen.</string>
     <string name="epg_archive_summary_m3u_limited">M3U-genafspilning er begrænset: Arkivet afhænger af udbyderens skabeloner, og uden XMLTV er dækningen svagere.</string>
     <string name="epg_archive_summary_m3u">M3U-genafspilning afhænger af udbyderens catch-up-skabelon og matchende programdata.</string>
@@ -424,4 +425,23 @@
     <string name="live_sports_session_stage">Etape %1$d</string>
     <string name="live_sports_session_group_stage">Gruppespil</string>
     <string name="live_epg_playlist_source_name">Playlistguide %1$d</string>
+    <string name="epg_recording_conflict_notice">Optagelsen er i konflikt med en eksisterende optagelse</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d resultat</item>
+        <item quantity="other">%d resultater</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d kanal</item>
+        <item quantity="other">%d kanaler</item>
+    </plurals>
+    <string name="live_phone_pinned">Fastgjort</string>
+    <string name="live_phone_sources_title">Kilde</string>
+    <string name="live_phone_multi_view">Multivisning</string>
+    <string name="live_phone_move_up">Flyt %1$s op</string>
+    <string name="live_phone_move_down">Flyt %1$s ned</string>
+    <string name="live_phone_item_options">Indstillinger for %1$s</string>
+    <string name="epg_phone_schedule_for_channel">Program for %1$s</string>
+    <string name="live_order_editor_hint_phone">Tryk på en række, og flyt den med pilene. Gem rækkefølgen, når du er færdig.</string>
+    <string name="live_source_single_stream">Enkelt stream</string>
+    <string name="live_source_no_content_yet">Denne udbyder har intet indhold endnu. Synkroniseringen fortsætter i baggrunden.</string>
 </resources>

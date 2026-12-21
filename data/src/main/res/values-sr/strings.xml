@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">Друго снимање се преклапа са овим.</string>
     <string name="recording_failure_provider_limit">Достигнуто је ограничење веза провајдера.</string>
     <string name="recording_failure_unknown">Снимање је заустављено због неочекиване грешке.</string>
+    <string name="recording_failure_background_start">Android je blokirao pokretanje ovog snimanja u pozadini. Dozvolite tačne alarme za StreamVault u podešavanjima sistema.</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">Снимања у току: %1$d</string>
     <string name="recording_service_starting">Покреће се услуга снимања</string>
@@ -25,4 +26,7 @@
     <string name="recording_time_limit_title">Снимање је прерано заустављено: %1$s</string>
     <string name="recording_time_limit_body_kept">Достигнуто је дневно ограничење Android-а од 6 сати за снимање у позадини. До сада снимљени део је сачуван.</string>
     <string name="recording_time_limit_body_empty">Дневно ограничење Android-а од 6 сати за снимање у позадини достигнуто је пре него што је било шта снимљено.</string>
+    <string name="sync_notification_channel_name">Синхронизација у позадини</string>
+    <string name="sync_notification_catalog_title">Ажурирање канала и листи за репродукцију</string>
+    <string name="sync_notification_guide_title">Ажурирање ТВ водича</string>
 </resources>

@@ -108,10 +108,28 @@ class StalkerNativeGuideInterruptionTest {
         assertThat(fixture.portalState.getValidated(7L)?.epgSupported).isTrue()
     }
 
+    @Test
+    fun `bulk-shaped per-channel response is not committed under the requested channel`() = runTest {
+        val fixture = Fixture(
+            bulkFailsAfterPrefix = false,
+            bulkFailsBeforePrefix = true,
+            perChannelBulkShaped = true
+        )
+        fixture.setUp()
+
+        val outcome = fixture.run()
+
+        assertThat(outcome.hasRetryableFailure).isTrue()
+        assertThat(fixture.savedPrograms.none { it.title.startsWith("Bulk shaped") }).isTrue()
+        assertThat(fixture.savedPrograms.map { it.title })
+            .containsExactly("Old covered guide", "Old uncovered guide")
+    }
+
     private class Fixture(
         private val bulkFailsAfterPrefix: Boolean,
         private val bulkFailsBeforePrefix: Boolean = false,
-        perChannelFailsInitially: Boolean = false
+        perChannelFailsInitially: Boolean = false,
+        private val perChannelBulkShaped: Boolean = false
     ) {
         val now = 2_000L
         val previousSuccess = 1_000L
@@ -155,8 +173,7 @@ class StalkerNativeGuideInterruptionTest {
                 sanitizeThrowableMessage = { it?.message.orEmpty() },
                 progress = { _, _, _ -> },
                 movieRequestTimeoutMillis = 1_000L,
-                seriesRequestTimeoutMillis = 1_000L,
-                recoveryAbortWarningSuffix = "fixture"
+                seriesRequestTimeoutMillis = 1_000L
             ),
             progress = { _, _, _ -> },
             sanitizeThrowableMessage = { it?.message.orEmpty() }
@@ -216,6 +233,20 @@ class StalkerNativeGuideInterruptionTest {
                 val onProgram = invocation.getArgument<suspend (Program) -> Unit>(2)
                 if (perChannelFails) {
                     return@doSuspendableAnswer Result.error("Temporary guide outage", IOException("fixture reset"))
+                }
+                if (perChannelBulkShaped) {
+                    // Portal ignores the channel parameter and returns the whole lineup.
+                    listOf("100", "300", "400").forEachIndexed { index, foreign ->
+                        onProgram(
+                            Program(
+                                channelId = foreign,
+                                title = "Bulk shaped $foreign",
+                                startTime = index * 60_000L,
+                                endTime = (index + 1) * 60_000L
+                            )
+                        )
+                    }
+                    return@doSuspendableAnswer Result.success(3)
                 }
                 repeat(2) { index ->
                     onProgram(

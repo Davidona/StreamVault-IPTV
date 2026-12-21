@@ -1,5 +1,6 @@
 package com.streamvault.app.tv
 
+import com.streamvault.domain.util.runSuspendCatching
 import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
@@ -49,6 +50,18 @@ class WatchNextManager @Inject constructor(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     @OptIn(FlowPreview::class)
     private val historyRefresh: Job by lazy { scope.launch {
+        if (context.isTelevisionDevice()) {
+            // Rows of the previous provider must leave the launcher when the active provider changes. The first
+            // emission is the provider the startup refresh already covers, so it is skipped.
+            launch {
+                providerRepository.getActiveProvider().map { it?.id }.distinctUntilChanged().drop(1)
+                    .collectLatest {
+                        try { refreshWatchNext()
+                        } catch (cancel: CancellationException) { throw cancel
+                        } catch (error: Exception) { Log.w(TAG, "Watch Next provider-change refresh failed", error) }
+                    }
+            }
+        }
         if (context.isTelevisionDevice()) combine(stremioHistory.observeHistory(),
             stremioAddons.observeAddons(), preferences.hideStremioAddons, parental.state) { _, _, _, _ -> Unit }
             .debounce(500).collectLatest {
@@ -75,7 +88,7 @@ class WatchNextManager @Inject constructor(
                         !com.streamvault.domain.util.AdultContentNameClassifier.isAdultCategoryName(h.title) &&
                         parent.accessFor(StremioCatalogRef(StremioMediaType.fromTypeName(h.mediaType), h.parentSeriesId ?: h.exactVideoId, h.title)).let { !it.hidden && !it.locked }
                 }.take(10)
-            runCatching {
+            runSuspendCatching {
                 val existingEntries = loadExistingEntries()
                 val targetKeys = historyEntries.mapTo(mutableSetOf(), ::watchNextKey)
                 targetKeys += stremio.map { "stremio:${it.contentKey}" }
@@ -115,19 +128,23 @@ class WatchNextManager @Inject constructor(
         if (!context.isTelevisionDevice()) return@withContext
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return@withContext
         updateMutex.withLock {
-            runCatching {
+            // Rows are published for the active provider only; a stale or foreign history entry must not
+            // resurface a row that opens Home. A provider switch triggers a full refresh instead.
+            val activeProviderId = providerRepository.getActiveProvider().first()?.id
+            if (activeProviderId == null || history.providerId != activeProviderId) return@withLock
+            runSuspendCatching {
                 val key = watchNextKey(history)
                 val existingEntries = loadExistingEntries()
                 val existing = existingEntries[key]
                 if (!isEligibleForWatchNext(history) || !parentalGate.allowsHistory(history)) {
                     existing?.let { deleteWatchNextEntry(it.id) }
-                    return@runCatching
+                    return@runSuspendCatching
                 }
 
                 val values = buildWatchNextValues(history)
                 if (existing != null) {
                     updateWatchNextEntry(existing.id, values)
-                    return@runCatching
+                    return@runSuspendCatching
                 }
 
                 // Keep the platform list bounded without re-reading playback history. If the
@@ -136,7 +153,7 @@ class WatchNextManager @Inject constructor(
                     .minByOrNull { it.lastEngagementAtMs }
                     ?.takeIf { existingEntries.size >= MAX_WATCH_NEXT_ITEMS }
                 if (replacement != null && history.lastWatchedAt <= replacement.lastEngagementAtMs) {
-                    return@runCatching
+                    return@runSuspendCatching
                 }
                 replacement?.let { deleteWatchNextEntry(it.id) }
                 context.contentResolver.insert(watchNextProgramsUri, values)

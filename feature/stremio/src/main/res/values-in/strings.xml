@@ -160,4 +160,6 @@
     <string name="stremio_service_save">Simpan</string>
     <string name="stremio_parental_pin_not_set">PIN orang tua belum diatur. Buat PIN di Pengaturan &gt; Privasi untuk membuka konten yang dilindungi.</string>
     <string name="stremio_parental_pin_locked_out">Terlalu banyak PIN yang salah. Coba lagi dalam %1$d mnt.</string>
+    <string name="stremio_more_actions">Tindakan lainnya</string>
+    <string name="stremio_open_link">Buka di browser</string>
 </resources>

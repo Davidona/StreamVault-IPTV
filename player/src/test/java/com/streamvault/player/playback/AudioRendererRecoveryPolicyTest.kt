@@ -31,4 +31,30 @@ class AudioRendererRecoveryPolicyTest {
         assertFalse(policy.shouldRecover("channel-a", 100_000L))
         assertTrue(policy.shouldRecover("channel-a", 301_000L))
     }
+
+    @Test fun audioSinkErrorWithContinuingPlaybackDoesNotRecreate() {
+        assertTrue(audioSinkPlaybackHealthy(true, isReady = true, isPlaying = true, positionDeltaMs = 3_900L))
+        assertTrue(audioSinkPlaybackHealthy(false, isReady = false, isPlaying = false, positionDeltaMs = 0L))
+    }
+
+    @Test fun audioSinkErrorWithStalledPlaybackRecreates() {
+        assertFalse(audioSinkPlaybackHealthy(true, isReady = true, isPlaying = true, positionDeltaMs = 0L))
+        assertFalse(audioSinkPlaybackHealthy(true, isReady = false, isPlaying = false, positionDeltaMs = 4_000L))
+        assertFalse(audioSinkPlaybackHealthy(true, isReady = true, isPlaying = false, positionDeltaMs = 4_000L))
+    }
+
+    @Test fun audioSinkStillFailingWhileVideoAdvancesRecreates() {
+        assertTrue(
+            audioSinkPlaybackHealthy(true, isReady = true, isPlaying = true, positionDeltaMs = 4_000L, sinkErrorsDuringCheck = 1)
+        )
+        assertFalse(
+            audioSinkPlaybackHealthy(
+                true,
+                isReady = true,
+                isPlaying = true,
+                positionDeltaMs = 4_000L,
+                sinkErrorsDuringCheck = AUDIO_SINK_PERSISTENT_ERROR_COUNT
+            )
+        )
+    }
 }

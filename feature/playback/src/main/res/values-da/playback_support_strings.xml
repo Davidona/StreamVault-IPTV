@@ -20,4 +20,13 @@
     <string name="program_date_time_range">%1$s | %2$s – %3$s</string>
     <string name="player_archive_badge">Arkiv</string>
     <string name="cast_scoped_headers_unsupported">Forespørgselsheadere fra tilføjelser kan ikke sendes til en Cast-modtager.</string>
+    <string name="cast_audio_codec_warning">Caster til den tilsluttede enhed. Tv’et afspiller det måske uden lyd: de fleste Chromecast-enheder kan ikke afspille dette lydformat (%1$s).</string>
+    <string name="cast_started_audio_converted">Caster til den tilsluttede enhed. Din telefon konverterer lyden, så tv’et kan afspille den.</string>
+    <string name="cast_audio_conversion_failed">Caster til den tilsluttede enhed, men din telefon kunne ikke konvertere lyden. Tv’et afspiller det måske uden lyd.</string>
+    <string name="cast_audio_conversion_stopped">Din telefon er holdt op med at konvertere lyden til tv’et. Cast igen for at få lyden tilbage.</string>
+    <string name="cast_bridge_notification_channel">Lydkonvertering ved cast</string>
+    <string name="cast_bridge_notification_title">Caster til %1$s</string>
+    <string name="cast_bridge_notification_title_generic">Caster til dit tv</string>
+    <string name="cast_bridge_notification_text">Konverterer lyden, så tv’et kan afspille den</string>
+    <string name="cast_bridge_notification_stop">Stop cast</string>
 </resources>

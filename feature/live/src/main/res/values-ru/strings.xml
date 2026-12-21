@@ -50,7 +50,6 @@
     <string name="home_locked_short">ЗАБЛОК.</string>
     <string name="home_reorder_channels">Изменить порядок каналов</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d слотов</string>
-    <string name="live_preview_loading">Загрузка предпросмотра…</string>
     <string name="live_preview_no_epg">Нет данных программы</string>
     <string name="live_preview_open_hint">Нажмите OK еще раз, чтобы открыть этот канал</string>
     <string name="live_preview_placeholder_subtitle">В режиме Pro первый клик показывает предпросмотр потока, а второй открывает полное воспроизведение.</string>
@@ -238,6 +237,7 @@
     <string name="epg_view_scheduled_only_off">Все загруженные каналы</string>
     <string name="epg_view_scheduled_only_on">Только с расписанием</string>
     <string name="epg_watch_archive">Воспроизвести архив</string>
+    <string name="epg_archive_rejected">Просмотр этой передачи в архиве больше недоступен.</string>
     <string name="epg_watch_live">Смотреть в прямом эфире</string>
     <string name="guide_shell_subtitle">Фильтры гида, плотность расписания и подробности программы в одном интерфейсе для пульта.</string>
     <string name="nav_epg">Гид</string>
@@ -369,9 +369,10 @@
     <string name="live_parental_pin_locked_out">Слишком много неверных PIN-кодов. Повторите попытку через %1$d мин.</string>
     <string name="epg_updated_just_now">Только что обновлено</string>
     <string name="epg_updated_minutes_ago">%1$d мин назад</string>
-    <string name="epg_source_combined_m3u">Объединённый M3U</string>
+    <string name="epg_source_combined_m3u">Объединённый источник</string>
     <string name="epg_source_m3u_playlist">Плейлист M3U</string>
-    <string name="epg_archive_summary_combined">Данные программы объединяются из собственных источников EPG каждого плейлиста-участника.</string>
+    <string name="live_source_playlist">Плейлист</string>
+    <string name="epg_archive_summary_combined">Данные гида объединяются из собственных источников EPG каждого провайдера-участника.</string>
     <string name="epg_archive_summary_xtream">Просмотр архива Xtream зависит от каналов с включённым архивом и действительных идентификаторов потоков архива от провайдера.</string>
     <string name="epg_archive_summary_m3u_limited">Просмотр архива M3U ограничен: архив зависит от шаблонов провайдера, а без XMLTV охват программы слабее.</string>
     <string name="epg_archive_summary_m3u">Просмотр архива M3U зависит от шаблона catch-up провайдера и соответствующих данных программы.</string>
@@ -425,4 +426,27 @@
     <string name="live_sports_session_stage">Этап %1$d</string>
     <string name="live_sports_session_group_stage">Групповой этап</string>
     <string name="live_epg_playlist_source_name">Телегид плейлиста %1$d</string>
+    <string name="epg_recording_conflict_notice">Запись конфликтует с существующей записью</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d совпадение</item>
+        <item quantity="few">%d совпадения</item>
+        <item quantity="many">%d совпадений</item>
+        <item quantity="other">%d совпадения</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d канал</item>
+        <item quantity="few">%d канала</item>
+        <item quantity="many">%d каналов</item>
+        <item quantity="other">%d канала</item>
+    </plurals>
+    <string name="live_phone_pinned">Закреплено</string>
+    <string name="live_phone_sources_title">Источник</string>
+    <string name="live_phone_multi_view">Мультиэкран</string>
+    <string name="live_phone_move_up">Переместить %1$s вверх</string>
+    <string name="live_phone_move_down">Переместить %1$s вниз</string>
+    <string name="live_phone_item_options">Параметры: %1$s</string>
+    <string name="epg_phone_schedule_for_channel">Программа: %1$s</string>
+    <string name="live_order_editor_hint_phone">Нажмите на строку, затем переместите её стрелками. Сохраните порядок, когда закончите.</string>
+    <string name="live_source_single_stream">Один поток</string>
+    <string name="live_source_no_content_yet">У этого провайдера пока нет контента. Синхронизация продолжается в фоновом режиме.</string>
 </resources>

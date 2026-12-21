@@ -1,5 +1,9 @@
 package com.streamvault.feature.live.home
 
+import androidx.tv.material3.MaterialTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
+import com.streamvault.core.ui.layout.currentAppLayout
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
@@ -20,6 +24,7 @@ import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.components.dialogs.AppDialog
 import com.streamvault.core.ui.design.BrowseShapes
+import com.streamvault.core.ui.design.FocusSafeLazyRow
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.browse.OnSurface
@@ -60,6 +65,9 @@ private fun CategoryOrderEditorBody(
     }
     var showTools by remember(section) { mutableStateOf(false) }
     var showPhone by remember { mutableStateOf(false) }
+    // Ordering from a second device makes no sense on the phone itself, so the phone layouts do not offer it.
+    val offerPhoneOrdering = !currentAppLayout().isPhone
+    val touchMoveButtons = currentAppLayout().isPhone
     var showProviderReset by remember { mutableStateOf(false) }
     var dragging by remember(section) { mutableStateOf<Channel?>(null) }
     var pickupPosition by remember(section) { mutableIntStateOf(0) }
@@ -116,20 +124,32 @@ private fun CategoryOrderEditorBody(
                             onClick = { viewModel.finishMove(); dragging = null; section = choice })
                     }
                 }
-                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
-                    OrderEditorAction(stringResource(R.string.home_search_categories), enabled = !state.saving && rows.isNotEmpty(),
-                        onClick = { showTools = true })
-                    OrderEditorAction(stringResource(R.string.live_order_undo), enabled = !state.saving && draft?.canUndo == true,
-                        onClick = { viewModel.undo(section) })
-                    OrderEditorAction(stringResource(R.string.live_order_redo), enabled = !state.saving && draft?.canRedo == true,
-                        onClick = { viewModel.redo(section) })
-                    OrderEditorAction(stringResource(R.string.live_phone_start),
-                        enabled = !state.saving && !state.loading && state.drafts.values.none { it.hasChanges },
-                        onClick = { showPhone = true })
-                    OrderEditorAction(stringResource(R.string.live_category_order_provider),
-                        enabled = !state.saving && !state.loading, onClick = { showProviderReset = true })
+                FocusSafeLazyRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
+                    item {
+                        OrderEditorAction(stringResource(R.string.home_search_categories), enabled = !state.saving && rows.isNotEmpty(),
+                            onClick = { showTools = true })
+                    }
+                    item {
+                        OrderEditorAction(stringResource(R.string.live_order_undo), enabled = !state.saving && draft?.canUndo == true,
+                            onClick = { viewModel.undo(section) })
+                    }
+                    item {
+                        OrderEditorAction(stringResource(R.string.live_order_redo), enabled = !state.saving && draft?.canRedo == true,
+                            onClick = { viewModel.redo(section) })
+                    }
+                    if (offerPhoneOrdering) item {
+                        OrderEditorAction(stringResource(R.string.live_phone_start),
+                            enabled = !state.saving && !state.loading && state.drafts.values.none { it.hasChanges },
+                            onClick = { showPhone = true })
+                    }
+                    item {
+                        OrderEditorAction(stringResource(R.string.live_category_order_provider),
+                            enabled = !state.saving && !state.loading, onClick = { showProviderReset = true })
+                    }
                 }
+                if (touchMoveButtons) Text(stringResource(R.string.live_order_editor_hint_phone),
+                    modifier = Modifier.fillMaxWidth().background(AppColors.Surface, RoundedCornerShape(spacing.xs)).padding(spacing.xs),
+                    style = MaterialTheme.typography.bodyMedium, color = AppColors.TextPrimary)
                 state.message?.let { Text(stringResource(it), color = OnSurface) }
                 if (state.loading) Text(stringResource(R.string.home_loading_categories), color = OnSurface)
                 LiveChannelListHost(channels = rows, hasMoreChannels = false, isReorderMode = true,
@@ -145,7 +165,14 @@ private fun CategoryOrderEditorBody(
                                 pickedUp -> stringResource(R.string.badge_moving)
                                 item.id in state.hiddenIds -> stringResource(R.string.live_category_order_hidden)
                                 else -> null
-                            }, enabled = !state.saving, modifier = Modifier.focusRequester(requester), onClick = {
+                            },
+                            onMoveUp = if (touchMoveButtons && pickedUp) {
+                                { viewModel.move(section, item.id, rows.indexOfFirst { it.id == item.id }) }
+                            } else null,
+                            onMoveDown = if (touchMoveButtons && pickedUp) {
+                                { viewModel.move(section, item.id, rows.indexOfFirst { it.id == item.id } + 2) }
+                            } else null,
+                            enabled = !state.saving, modifier = Modifier.focusRequester(requester), onClick = {
                                 if (pickedUp) { viewModel.finishMove(); dragging = null }
                                 else { pickupPosition = rowPositions[item.id] ?: 0; viewModel.beginMove(section); dragging = item }
                             })

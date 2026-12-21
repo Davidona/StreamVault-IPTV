@@ -1,5 +1,7 @@
 ﻿package com.streamvault.feature.catalog.presentation.movies
 
+import com.streamvault.domain.util.SearchQueryRules
+import com.streamvault.domain.util.runSuspendCatching
 import com.streamvault.feature.catalog.presentation.vod.sortedByVodTitle
 import android.content.Context
 import androidx.lifecycle.ViewModel
@@ -33,6 +35,10 @@ import com.streamvault.domain.trakt.TraktFavoriteIdentity
 import com.streamvault.domain.trakt.TraktFavoriteType
 import com.streamvault.domain.trakt.TraktAccount
 import com.streamvault.domain.trakt.TraktAccountState
+import com.streamvault.domain.trakt.TraktCustomListItemsRefreshResult
+import com.streamvault.domain.trakt.TraktCustomLists
+import com.streamvault.domain.trakt.TraktCustomListsFailure
+import com.streamvault.domain.trakt.TraktCustomListsState
 import com.streamvault.domain.trakt.TraktWatchlist
 import com.streamvault.domain.trakt.TraktWatchlistRefreshResult
 import com.streamvault.domain.trakt.TraktWatchlistState
@@ -43,6 +49,8 @@ import com.streamvault.domain.trakt.TraktDiscoveryState
 import com.streamvault.domain.usecase.ContinueWatchingResult
 import com.streamvault.domain.usecase.ContinueWatchingScope
 import com.streamvault.domain.usecase.GetContinueWatching
+import com.streamvault.domain.usecase.MarkAsWatched
+import com.streamvault.domain.usecase.RemoveContinueWatchingItem
 import com.streamvault.domain.usecase.GetCustomCategories
 import com.streamvault.feature.catalog.presentation.vod.createVodGroup
 import com.streamvault.feature.catalog.presentation.vod.incrementVodSelectedCategoryLoadLimit
@@ -62,6 +70,12 @@ import com.streamvault.feature.catalog.presentation.vod.setVodFavorite
 import com.streamvault.feature.catalog.presentation.vod.updateVodGroupMembership
 import com.streamvault.feature.catalog.presentation.vod.VodBrowseDefaults
 import com.streamvault.feature.catalog.presentation.vod.VodCategoryKey
+import com.streamvault.feature.catalog.presentation.vod.TraktListCategory
+import com.streamvault.feature.catalog.presentation.vod.TraktListMedia
+import com.streamvault.feature.catalog.presentation.vod.traktCustomListsBelongToAccount
+import com.streamvault.feature.catalog.presentation.vod.traktListCategories
+import com.streamvault.feature.catalog.presentation.vod.traktListTmdbIds
+import com.streamvault.feature.catalog.presentation.dashboard.orderedDiscoveryItems
 import com.streamvault.feature.catalog.presentation.vod.vodCategoryForKey
 import com.streamvault.feature.catalog.presentation.vod.vodCategoryLabel
 import com.streamvault.feature.catalog.presentation.vod.orderedTraktDiscoveryItems
@@ -74,10 +88,15 @@ import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
@@ -87,9 +106,14 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import com.streamvault.domain.model.VodSectionSource
+import com.streamvault.domain.usecase.ObserveVodSectionSource
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
+import com.streamvault.feature.catalog.presentation.vod.VodCountsSnapshot
+import com.streamvault.feature.catalog.presentation.vod.toVodCountsSnapshots
 
 enum class MovieLibraryLens {
     FAVORITES,
@@ -108,12 +132,16 @@ class MoviesViewModel @Inject constructor(
     private val playbackHistoryRepository: PlaybackHistoryRepository,
     private val favoriteRepository: FavoriteRepository,
     private val getContinueWatching: GetContinueWatching,
+    private val removeContinueWatchingItem: RemoveContinueWatchingItem,
+    private val markAsWatched: MarkAsWatched,
     private val getCustomCategories: GetCustomCategories,
+    private val observeVodSectionSource: ObserveVodSectionSource,
     private val parentalControlManager: ParentalControlManager,
     private val m3uClassificationRepository: M3uClassificationRepository,
     private val traktFavorites: TraktFavorites,
     private val traktAccount: TraktAccount,
     private val traktWatchlist: TraktWatchlist,
+    private val traktCustomLists: TraktCustomLists,
     private val traktDiscovery: TraktDiscovery,
 ) : ViewModel() {
     private companion object {
@@ -125,17 +153,78 @@ class MoviesViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(MoviesUiState())
     val uiState: StateFlow<MoviesUiState> = _uiState.asStateFlow()
 
+    /** Incognito skips writing watch history, so "Mark watched" would do nothing; the menu hides it. */
+    val isIncognito: StateFlow<Boolean> = preferencesRepository.isIncognitoMode
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
     private val _searchQuery = MutableStateFlow("")
     private val searchQueryForBrowse = _searchQuery
         .map { it.trim() }
         .distinctUntilChanged()
         .debounce { query ->
-            if (query.isBlank() || query.length < MIN_SEARCH_QUERY_LENGTH) 0L else 300L
+            if (!SearchQueryRules.isSearchable(query, MIN_SEARCH_QUERY_LENGTH)) 0L else 300L
         }
+    // One shared subscription per provider for categories + counts + library size. The browse, count and
+    // selection pipelines all derive from it so a running sync re-runs the GROUP BY once, not three times.
+    // What this screen browses: the active provider, or the scope of a combined source that includes this section
+    // (Phase 5 of the combined-sources plan). Repositories and category preferences take the scope id; favorites,
+    // groups and history belong to real providers and take membersOf(scope).
+    @Volatile private var currentSection: VodSectionSource? = null
+    private val sectionSource = observeVodSectionSource(ContentType.MOVIE)
+        .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
+    private val sectionProvider = sectionSource
+        .onEach { section -> currentSection = section }
+        .map { section -> section?.scopeProvider() }
+        .distinctUntilChanged()
+
+    /** Provider names for tiles, only when this section spans more than one provider. */
+    val providerLabels: StateFlow<Map<Long, String>> = sectionSource
+        .map { section ->
+            section?.members?.takeIf { it.size > 1 }?.associate { it.providerId to it.providerName }.orEmpty()
+        }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    private fun membersOf(scopeId: Long): List<Long> =
+        currentSection?.takeIf { it.scopeId == scopeId }?.memberProviderIds ?: listOf(scopeId)
+
+    // One provider: the single-provider calls, exactly as before combined sources covered Movies and Series.
+    private fun favoritesOf(scopeId: Long) = membersOf(scopeId).let { ids ->
+        if (ids.size == 1) favoriteRepository.getAllFavorites(ids.first(), ContentType.MOVIE)
+        else favoriteRepository.getAllFavorites(ids, ContentType.MOVIE)
+    }
+
+    private fun customCategoriesOf(scopeId: Long) = membersOf(scopeId).let { ids ->
+        if (ids.size == 1) getCustomCategories(ids.first(), ContentType.MOVIE) else getCustomCategories(ids, ContentType.MOVIE)
+    }
+
+    private fun recentlyWatchedOf(scopeId: Long, limit: Int) = membersOf(scopeId).let { ids ->
+        if (ids.size == 1) playbackHistoryRepository.getRecentlyWatchedByProvider(ids.first(), limit = limit)
+        else playbackHistoryRepository.getRecentlyWatchedByProviders(ids.toSet(), limit = limit)
+    }
+
+    private fun continueWatchingOf(providerId: Long, limit: Int, scope: ContinueWatchingScope) =
+        membersOf(providerId).let { ids ->
+            if (ids.size == 1) getContinueWatching(providerId = ids.first(), limit = limit, scope = scope)
+            else getContinueWatching(providerIds = ids.toSet(), limit = limit, scope = scope)
+        }
+
+    private val catalogSnapshots = sectionProvider
+        .filterNotNull()
+        .map { it.id }
+        .distinctUntilChanged()
+        .toVodCountsSnapshots(
+            categories = { id -> movieRepository.getCategories(id) },
+            categoryCounts = { id -> movieRepository.getCategoryItemCounts(id) },
+            libraryCount = { id -> movieRepository.getLibraryCount(id) }
+        )
+        .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
+
     private val _selectedCategoryLoadLimit = MutableStateFlow(VodBrowseDefaults.SELECTED_CATEGORY_PAGE_SIZE)
     private val _selectedLibraryFilterType = MutableStateFlow(LibraryFilterType.ALL)
     private val _selectedLibrarySortBy = MutableStateFlow(LibrarySortBy.LIBRARY)
     private val _previewBatchSize = MutableStateFlow(INITIAL_PREVIEW_BATCH_SIZE)
+    private val latestCatalogCounts = MutableStateFlow(MovieCatalogCounts())
     private var activeProviderId: Long? = null
     private var remotePageRequestInFlight = false
     private var initialRemoteRequestInFlight = false
@@ -177,7 +266,7 @@ class MoviesViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            providerRepository.getActiveProvider().collectLatest { provider ->
+            sectionProvider.collectLatest { provider ->
                 activeProviderId = provider?.id
                 _uiState.update {
                     it.copy(
@@ -192,7 +281,7 @@ class MoviesViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            runCatching { traktAccount.load() }
+            runSuspendCatching { traktAccount.load() }
             traktAccount.state
                 .map { state -> state.username.takeIf { state.connected } }
                 .distinctUntilChanged()
@@ -200,6 +289,39 @@ class MoviesViewModel @Inject constructor(
                     _uiState.update { it.copy(traktWatchlistConnected = username != null) }
                     if (username != null) traktWatchlist.refresh()
                 }
+        }
+
+        viewModelScope.launch {
+            traktAccount.state
+                .map { state -> state.username.takeIf { state.connected } }
+                .distinctUntilChanged()
+                .collectLatest { username ->
+                    if (username != null) traktCustomLists.refreshLists()
+                }
+        }
+
+        viewModelScope.launch {
+            combine(traktAccount.state, traktCustomLists.state) { account, lists ->
+                traktListCategories(account, lists, TraktListMedia.MOVIE) to
+                    (!account.connected || lists.listsLoaded)
+            }.distinctUntilChanged().collect { (categories, authoritative) ->
+                _uiState.update { state ->
+                    val selectedListId = VodBrowseDefaults.traktListId(state.selectedCategory)
+                    // A selected list that disappeared (deleted, account disconnected or switched) falls back to the shelves.
+                    val dropSelected = authoritative && selectedListId != null &&
+                        categories.none { it.id == selectedListId }
+                    state.copy(
+                        traktListCategories = categories,
+                        selectedCategory = if (dropSelected) null else state.selectedCategory,
+                        selectedCategoryItems = if (dropSelected) emptyList() else state.selectedCategoryItems,
+                        selectedCategoryLoadedCount = if (dropSelected) 0 else state.selectedCategoryLoadedCount,
+                        selectedCategoryTotalCount = if (dropSelected) 0 else state.selectedCategoryTotalCount,
+                        canLoadMoreSelectedCategory = if (dropSelected) false else state.canLoadMoreSelectedCategory,
+                        isLoadingSelectedCategory = if (dropSelected) false else state.isLoadingSelectedCategory,
+                        isLoadingMoreSelectedCategory = if (dropSelected) false else state.isLoadingMoreSelectedCategory
+                    )
+                }
+            }
         }
 
         viewModelScope.launch {
@@ -272,28 +394,27 @@ class MoviesViewModel @Inject constructor(
 
         viewModelScope.launch {
             try {
-            providerRepository.getActiveProvider()
+            sectionProvider
                 .filterNotNull()
                 .flatMapLatest { provider ->
                     activeProviderId = provider.id
                     combine(
-                        favoriteRepository.getAllFavorites(provider.id, ContentType.MOVIE),
-                        getCustomCategories(provider.id, ContentType.MOVIE),
-                        movieRepository.getCategories(provider.id),
-                        movieRepository.getCategoryItemCounts(provider.id),
-                        movieRepository.getLibraryCount(provider.id),
+                        favoritesOf(provider.id),
+                        customCategoriesOf(provider.id),
+                        catalogSnapshots.filter { it.providerId == provider.id },
                         preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.MOVIE),
                         preferencesRepository.getCategorySortMode(provider.id, ContentType.MOVIE),
                         preferencesRepository.getPinnedCategoryIds(provider.id, ContentType.MOVIE)
                     ) { values ->
                         val allFavorites = values[0] as List<com.streamvault.domain.model.Favorite>
                         val customCategories = values[1] as List<Category>
-                        val providerCategories = values[2] as List<Category>
-                        val providerCategoryCounts = values[3] as Map<Long, Int>
-                        val libraryCount = values[4] as Int
-                        val hiddenCategoryIds = values[5] as Set<Long>
-                        val sortMode = values[6] as CategorySortMode
-                        val pinnedCategoryIds = values[7] as Set<Long>
+                        val catalogSnapshot = values[2] as VodCountsSnapshot
+                        val providerCategories = catalogSnapshot.categories
+                        val providerCategoryCounts = catalogSnapshot.categoryCounts
+                        val libraryCount = catalogSnapshot.libraryCount
+                        val hiddenCategoryIds = values[3] as Set<Long>
+                        val sortMode = values[4] as CategorySortMode
+                        val pinnedCategoryIds = values[5] as Set<Long>
                         val visibleProviderCategories = applyProviderCategoryDisplayPreferences(
                             categories = providerCategories,
                             hiddenCategoryIds = hiddenCategoryIds,
@@ -332,6 +453,14 @@ class MoviesViewModel @Inject constructor(
                             query = query
                         )
                     }
+                    // Counts change on every sync batch; publish them separately so the expensive preview
+                    // pipeline can stay deduped while the UI still receives the latest counts.
+                    .onEach { params ->
+                        latestCatalogCounts.value = MovieCatalogCounts(
+                            providerCategoryCounts = params.providerCategoryCounts,
+                            libraryCount = params.libraryCount
+                        )
+                    }
                     .distinctUntilChangedBy { params ->
                         params.copy(
                             providerCategoryCounts = emptyMap(),
@@ -344,25 +473,33 @@ class MoviesViewModel @Inject constructor(
                         if (params.query.isBlank()) {
                             val categoryIds = params.providerCategories.take(batchSize).map { it.id }
                             if (categoryIds.isEmpty()) {
-                                flow {
-                                    emit(PreviewLoadResult(buildPreviewCatalog(params, emptyMap()), false, false))
+                                latestCatalogCounts.map { counts ->
+                                    PreviewLoadResult(
+                                        buildPreviewCatalog(params.withCounts(counts), emptyMap()),
+                                        false,
+                                        false
+                                    )
                                 }
                             } else {
                                 movieRepository.getCategoryPreviewRows(
                                     providerId = params.providerId,
                                     categoryIds = categoryIds,
                                     limitPerCategory = VodBrowseDefaults.PREVIEW_ROW_LIMIT
-                                ).map { providerPreviews ->
+                                ).combine(latestCatalogCounts) { providerPreviews, counts ->
                                     // The repository includes an entry for every category whose
                                     // preview query is active. An empty list is a valid result (and
                                     // can also be populated later by Room); it must not keep the
                                     // category paginator permanently locked in its loading state.
                                     val isLoading = categoryIds.none(providerPreviews::containsKey)
                                     val hasMore = params.providerCategories.size > batchSize
-                                    PreviewLoadResult(buildPreviewCatalog(params, providerPreviews), isLoading, hasMore)
+                                    PreviewLoadResult(
+                                        buildPreviewCatalog(params.withCounts(counts), providerPreviews),
+                                        isLoading,
+                                        hasMore
+                                    )
                                 }
                             }
-                        } else if (params.query.length < MIN_SEARCH_QUERY_LENGTH) {
+                        } else if (!SearchQueryRules.isSearchable(params.query, MIN_SEARCH_QUERY_LENGTH)) {
                             flow {
                                 emit(PreviewLoadResult(
                                     buildSearchCatalog(
@@ -406,6 +543,7 @@ class MoviesViewModel @Inject constructor(
                         }
                         preserveSelectedCategory ||
                             selected == _uiState.value.fullLibraryCategoryKey ||
+                            VodBrowseDefaults.traktListId(selected) != null ||
                             selected in snapshot.categoryKeys ||
                             selected in providerCategoryKeys ||
                             selected in customCategoryKeys
@@ -432,8 +570,10 @@ class MoviesViewModel @Inject constructor(
                         )
                     }
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                _uiState.update { it.copy(isLoading = false, errorMessage = e.message ?: appContext.getString(R.string.vod_error_load_movies)) }
+                _uiState.update { it.copy(isLoading = false, errorMessage = appContext.getString(R.string.vod_error_load_movies)) }
             }
         }
 
@@ -450,18 +590,15 @@ class MoviesViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            providerRepository.getActiveProvider()
+            sectionProvider
                 .filterNotNull()
                 .flatMapLatest { provider ->
-                    combine(
-                        movieRepository.getCategoryItemCounts(provider.id),
-                        movieRepository.getLibraryCount(provider.id),
-                        movieRepository.getCategories(provider.id)
-                    ) { counts, libraryCount, categories ->
-                        Triple(counts, libraryCount, categories)
-                    }
+                    catalogSnapshots.filter { it.providerId == provider.id }
                 }
-                .collectLatest { (counts, libraryCount, categories) ->
+                .collectLatest { snapshot ->
+                    val counts = snapshot.categoryCounts
+                    val libraryCount = snapshot.libraryCount
+                    val categories = snapshot.categories
                     val countsByKey = categories.associate { category ->
                         VodCategoryKey.provider(category.id) to (counts[category.id] ?: 0)
                     }
@@ -475,23 +612,23 @@ class MoviesViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            providerRepository.getActiveProvider()
+            sectionProvider
                 .filterNotNull()
                 .flatMapLatest { provider ->
                     combine(
-                        favoriteRepository.getAllFavorites(provider.id, ContentType.MOVIE),
-                        getCustomCategories(provider.id, ContentType.MOVIE),
-                        movieRepository.getCategories(provider.id),
-                        movieRepository.getCategoryItemCounts(provider.id),
+                        favoritesOf(provider.id),
+                        customCategoriesOf(provider.id),
+                        catalogSnapshots.filter { it.providerId == provider.id },
                         preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.MOVIE),
                         preferencesRepository.getCategorySortMode(provider.id, ContentType.MOVIE)
                     ) { values ->
                         val allFavorites = values[0] as List<com.streamvault.domain.model.Favorite>
                         val customCategories = values[1] as List<Category>
-                        val providerCategories = values[2] as List<Category>
-                        val providerCategoryCounts = values[3] as Map<Long, Int>
-                        val hiddenCategoryIds = values[4] as Set<Long>
-                        val sortMode = values[5] as CategorySortMode
+                        val catalogSnapshot = values[2] as VodCountsSnapshot
+                        val providerCategories = catalogSnapshot.categories
+                        val providerCategoryCounts = catalogSnapshot.categoryCounts
+                        val hiddenCategoryIds = values[3] as Set<Long>
+                        val sortMode = values[4] as CategorySortMode
                         MovieCategorySelectionDependencies(
                             allFavorites = allFavorites,
                             customCategories = customCategories,
@@ -512,6 +649,8 @@ class MoviesViewModel @Inject constructor(
                         )
                     }.combine(traktDiscovery.state) { dependencies, discoveryState ->
                         dependencies.copy(traktDiscoveryState = discoveryState)
+                    }.combine(traktCustomLists.state) { dependencies, listsState ->
+                        dependencies.copy(traktListsState = listsState)
                     }.combine(
                         combine(
                             _uiState.map { it.selectedCategory }.distinctUntilChanged(),
@@ -552,6 +691,11 @@ class MoviesViewModel @Inject constructor(
                             hiddenCategoryIds = dependencies.hiddenCategoryIds,
                             traktAccountState = dependencies.traktAccountState,
                             traktWatchlistState = dependencies.traktWatchlistState,
+                            traktListsState = if (VodBrowseDefaults.traktListId(selection.selectedCategory) != null) {
+                                dependencies.traktListsState
+                            } else {
+                                TraktCustomListsState()
+                            },
                             traktDiscoveryState = dependencies.traktDiscoveryState
                         )
                     }
@@ -583,11 +727,11 @@ class MoviesViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            providerRepository.getActiveProvider()
+            sectionProvider
                 .filterNotNull()
                 .collectLatest { provider ->
                     launch {
-                        getContinueWatching(
+                        continueWatchingOf(
                             providerId = provider.id,
                             limit = 20,
                             scope = ContinueWatchingScope.MOVIES
@@ -607,15 +751,19 @@ class MoviesViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            providerRepository.getActiveProvider()
+            sectionProvider
                 .filterNotNull()
                 .flatMapLatest { provider ->
                     preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.MOVIE)
                         .flatMapLatest { hiddenCategoryIds ->
                             combine(
-                                favoriteRepository.getAllFavorites(provider.id, ContentType.MOVIE),
-                                playbackHistoryRepository.getRecentlyWatchedByProvider(provider.id, limit = 24),
-                                movieRepository.getTopRatedPreview(provider.id, VodBrowseDefaults.PREVIEW_ROW_LIMIT),
+                                favoritesOf(provider.id),
+                                recentlyWatchedOf(provider.id, limit = 24),
+                                movieRepository.getTopRatedPreviewExcludingHiddenCategories(
+                                    provider.id,
+                                    hiddenCategoryIds,
+                                    VodBrowseDefaults.PREVIEW_ROW_LIMIT
+                                ),
                                 movieRepository.getFreshPreviewExcludingHiddenCategories(
                                     provider.id,
                                     hiddenCategoryIds,
@@ -685,7 +833,7 @@ class MoviesViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            providerRepository.getActiveProvider()
+            sectionProvider
                 .filterNotNull()
                 .flatMapLatest { provider ->
                     parentalControlManager.unlockedCategoriesForProvider(provider.id)
@@ -696,16 +844,16 @@ class MoviesViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            providerRepository.getActiveProvider()
+            sectionProvider
                 .filterNotNull()
-                .flatMapLatest { provider -> getCustomCategories(provider.id, ContentType.MOVIE) }
+                .flatMapLatest { provider -> customCategoriesOf(provider.id) }
                 .collect { categories ->
                     _uiState.update { it.copy(categories = categories) }
                 }
         }
 
         viewModelScope.launch {
-            providerRepository.getActiveProvider()
+            sectionProvider
                 .filterNotNull()
                 .flatMapLatest { provider ->
                     preferencesRepository.getPinnedCategoryIds(provider.id, ContentType.MOVIE)
@@ -764,6 +912,26 @@ class MoviesViewModel @Inject constructor(
             }
             return
         }
+        val traktListId = VodBrowseDefaults.traktListId(categoryKey)
+        if (traktListId != null) {
+            viewModelScope.launch {
+                val result = traktCustomLists.refreshItems(traktListId)
+                if (result is TraktCustomListItemsRefreshResult.Failure) {
+                    _uiState.update {
+                        it.copy(
+                            userMessage = appContext.getString(
+                                if (result.reason == TraktCustomListsFailure.DISCONNECTED) {
+                                    R.string.trakt_watchlist_connect
+                                } else {
+                                    R.string.trakt_custom_lists_failed
+                                }
+                            )
+                        )
+                    }
+                }
+            }
+            return
+        }
         val discoveryCategory = VodBrowseDefaults.traktDiscoveryCategory(categoryKey)
         if (discoveryCategory != null) {
             viewModelScope.launch {
@@ -797,7 +965,7 @@ class MoviesViewModel @Inject constructor(
         if (hydrationObserverJob?.isActive == true) return
         hydrationObserverJob = viewModelScope.launch {
             combine(
-                providerRepository.getActiveProvider(),
+                sectionProvider,
                 _uiState.map { state ->
                     state.selectedCategory?.providerCategoryId
                         ?.takeIf { id -> state.providerCategories.any { it.id == id } }
@@ -853,6 +1021,11 @@ class MoviesViewModel @Inject constructor(
             }
         }
     }
+
+    private val heroMovieResolver = HeroMovieResolver(movieRepository)
+
+    /** See [HeroMovieResolver]. */
+    suspend fun resolveHeroMovie(movie: Movie): Movie = heroMovieResolver.resolve(movie)
 
     fun loadMorePreviewRows() {
         if (_uiState.value.hasMorePreviewRows && !_uiState.value.isLoadingPreviewRows) {
@@ -915,14 +1088,13 @@ class MoviesViewModel @Inject constructor(
             selectedCategoryLoadLimit = _selectedCategoryLoadLimit,
             uiState = _uiState,
             hasSelectedCategory = { it.selectedCategory != null }
-        ) { updatedSortBy, isLoadingSelectedCategory ->
+        ) { updatedSortBy, _ ->
+            // The current items stay on screen until the re-sorted snapshot replaces them: the full-library release
+            // sort takes a few hundred ms, and a blank grid for that long reads as a hang. Load-more is off meanwhile
+            // so the old list cannot trigger a page request against the new order.
             copy(
                 selectedLibrarySortBy = updatedSortBy,
-                selectedCategoryItems = emptyList(),
-                selectedCategoryLoadedCount = 0,
-                selectedCategoryTotalCount = 0,
-                canLoadMoreSelectedCategory = false,
-                isLoadingSelectedCategory = isLoadingSelectedCategory
+                canLoadMoreSelectedCategory = false
             )
         }
     }
@@ -940,7 +1112,7 @@ class MoviesViewModel @Inject constructor(
 
     fun unlockCategory(category: Category) {
         viewModelScope.launch {
-            val activeProviderId = providerRepository.getActiveProvider().first()?.id ?: return@launch
+            val activeProviderId = sectionProvider.first()?.id ?: return@launch
             parentalControlManager.unlockCategory(activeProviderId, kotlin.math.abs(category.id))
             val categoryKey = VodCategoryKey.of(category)
             if (_uiState.value.selectedCategory != categoryKey) {
@@ -969,29 +1141,13 @@ class MoviesViewModel @Inject constructor(
         }
     }
 
-    fun removeFromContinueWatching(history: PlaybackHistory) {
-        viewModelScope.launch {
-            val result = playbackHistoryRepository.removeFromHistory(
-                contentId = history.contentId,
-                contentType = history.contentType,
-                providerId = history.providerId
-            )
-            val message = if (result.isSuccess) {
-                appContext.getString(R.string.continue_watching_removed, history.title)
-            } else {
-                appContext.getString(R.string.continue_watching_remove_failed)
-            }
-            _uiState.update { it.copy(userMessage = message) }
-        }
-    }
-
     fun onDismissDialog() {
         _uiState.update { it.copy(showDialog = false, selectedMovieForDialog = null) }
     }
 
     fun moveM3uMovieBackToLive(movie: Movie) {
         viewModelScope.launch {
-            val provider = providerRepository.getActiveProvider().first() ?: return@launch
+            val provider = sectionProvider.first() ?: return@launch
             if (provider.type != ProviderType.M3U) return@launch
             when (val result = m3uClassificationRepository.moveMovieBackToLive(provider.id, movie.id)) {
                 is Result.Success -> {
@@ -1079,7 +1235,7 @@ class MoviesViewModel @Inject constructor(
 
         viewModelScope.launch {
             val providerId = activeProviderId ?: return@launch
-            when (val result = createVodGroup(providerId, normalizedName, ContentType.MOVIE, favoriteRepository)) {
+            when (val result = createVodGroup(membersOf(providerId).first(), normalizedName, ContentType.MOVIE, favoriteRepository)) {
                 is Result.Success -> {
                     val selectedMovie = _uiState.value.selectedMovieForDialog
                     val memberships = if (selectedMovie != null) {
@@ -1145,7 +1301,7 @@ class MoviesViewModel @Inject constructor(
     fun hideCategory(category: Category) {
         if (category.isVirtual) return
         viewModelScope.launch {
-            val providerId = providerRepository.getActiveProvider().first()?.id ?: return@launch
+            val providerId = sectionProvider.first()?.id ?: return@launch
             preferencesRepository.setCategoryHidden(
                 providerId = providerId,
                 type = ContentType.MOVIE,
@@ -1157,7 +1313,7 @@ class MoviesViewModel @Inject constructor(
             } else {
                 dismissCategoryOptions()
             }
-            _uiState.update { it.copy(userMessage = appContext.getString(R.string.vod_msg_category_hidden, category.name)) }
+            _uiState.update { it.copy(userMessage = appContext.getString(R.string.vod_msg_category_hidden, category.oneLineLabel)) }
         }
     }
 
@@ -1177,7 +1333,7 @@ class MoviesViewModel @Inject constructor(
                 it.copy(
                     userMessage = appContext.getString(
                         if (shouldPin) R.string.vod_msg_category_pinned else R.string.vod_msg_category_unpinned,
-                        category.name
+                        category.oneLineLabel
                     )
                 )
             }
@@ -1257,6 +1413,27 @@ class MoviesViewModel @Inject constructor(
         }
     }
 
+    fun onRemoveContinueWatching(history: PlaybackHistory) {
+        viewModelScope.launch {
+            val message = if (removeContinueWatchingItem(history) is Result.Error) {
+                appContext.getString(R.string.continue_watching_remove_failed)
+            } else {
+                appContext.getString(R.string.continue_watching_removed, history.title)
+            }
+            _uiState.update { it.copy(userMessage = message) }
+        }
+    }
+
+    fun onMarkContinueWatchingWatched(history: PlaybackHistory) {
+        viewModelScope.launch {
+            if (markAsWatched(history) is Result.Error) {
+                _uiState.update {
+                    it.copy(userMessage = appContext.getString(R.string.continue_watching_mark_watched_failed))
+                }
+            }
+        }
+    }
+
     fun userMessageShown() {
         _uiState.update { it.copy(userMessage = null) }
     }
@@ -1318,13 +1495,15 @@ class MoviesViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 saveVodReorder(
-                    providerId = activeProviderId ?: return@launch,
+                    providerId = activeProviderId?.let { membersOf(it).first() } ?: return@launch,
                     category = category,
                     currentItems = currentList,
                     contentType = ContentType.MOVIE,
                     favoriteRepository = favoriteRepository,
                     itemId = Movie::id
                 )
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (_: Exception) {
             }
         }
@@ -1332,7 +1511,7 @@ class MoviesViewModel @Inject constructor(
 
     private suspend fun loadReorderMovies(category: Category): List<Movie> {
         return loadVodReorderItems(
-            providerId = activeProviderId ?: return emptyList(),
+            providerId = activeProviderId?.let { membersOf(it).first() } ?: return emptyList(),
             category = category,
             contentType = ContentType.MOVIE,
             favoriteRepository = favoriteRepository,
@@ -1415,7 +1594,7 @@ class MoviesViewModel @Inject constructor(
         if (request.selectedCategory == null) {
             return SelectedMovieCategorySnapshot()
         }
-        val effectiveQuery = request.query.takeIf { it.trim().length >= MIN_SEARCH_QUERY_LENGTH }.orEmpty()
+        val effectiveQuery = request.query.takeIf { SearchQueryRules.isSearchable(it, MIN_SEARCH_QUERY_LENGTH) }.orEmpty()
 
         val globalFavoriteIds = request.allFavorites
             .asSequence()
@@ -1423,7 +1602,10 @@ class MoviesViewModel @Inject constructor(
             .map { it.contentId }
             .toSet()
 
-        val (selectedItems, totalCount, hasMoreRemote) = when (request.selectedCategory) {
+        val traktListId = VodBrowseDefaults.traktListId(request.selectedCategory)
+        val (selectedItems, totalCount, hasMoreRemote) = if (traktListId != null) {
+            loadTraktListMovies(request, traktListId, effectiveQuery)
+        } else when (request.selectedCategory) {
             VodBrowseDefaults.TRAKT_WATCHLIST_CATEGORY -> {
                 val account = request.traktAccountState
                 val watchlist = request.traktWatchlistState
@@ -1593,10 +1775,42 @@ class MoviesViewModel @Inject constructor(
             canLoadMore = totalCount > enrichedItems.size || hasMoreRemote,
             isLoading = request.selectedCategory == VodBrowseDefaults.TRAKT_WATCHLIST_CATEGORY &&
                 request.traktWatchlistState.isRefreshing ||
+                (traktListId != null && traktListId in request.traktListsState.loadingItems) ||
                 VodBrowseDefaults.traktDiscoveryCategory(request.selectedCategory)?.let {
                     it in request.traktDiscoveryState.refreshing
                 } == true
         )
+    }
+
+    private suspend fun loadTraktListMovies(
+        request: SelectedMovieCategoryRequest,
+        listId: Long,
+        effectiveQuery: String
+    ): Triple<List<Movie>, Int, Boolean> {
+        val lists = request.traktListsState
+        if (!traktCustomListsBelongToAccount(request.traktAccountState, lists) ||
+            lists.list(listId) == null || !lists.itemsLoaded(listId)
+        ) {
+            return Triple(emptyList(), 0, false)
+        }
+        val tmdbIds = traktListTmdbIds(lists.itemsByList[listId].orEmpty(), TraktListMedia.MOVIE)
+        if (tmdbIds.isEmpty()) return Triple(emptyList(), 0, false)
+        val catalogItems = movieRepository.getMoviesByTmdbIds(request.providerId, tmdbIds)
+            .filterNot { movie -> movie.categoryId in request.hiddenCategoryIds }
+        val listMovies = orderedDiscoveryItems(
+            tmdbIds = tmdbIds,
+            catalogItems = catalogItems,
+            tmdbIdOf = Movie::tmdbId,
+            idOf = Movie::id,
+            limit = Int.MAX_VALUE
+        )
+        val filteredItems = applyLocalBrowseToMovies(
+            listMovies,
+            request.filterType,
+            request.sortBy,
+            effectiveQuery
+        )
+        return Triple(filteredItems.take(request.loadLimit), filteredItems.size, false)
     }
 
     private fun validateGroupName(name: String, currentGroupId: Long? = null): String? {
@@ -1690,6 +1904,16 @@ private data class MovieCatalogParams(
     val pinnedCategoryIds: Set<Long> = emptySet(),
     val categorySortMode: CategorySortMode,
     val query: String
+) {
+    fun withCounts(counts: MovieCatalogCounts): MovieCatalogParams = copy(
+        providerCategoryCounts = counts.providerCategoryCounts,
+        libraryCount = counts.libraryCount
+    )
+}
+
+private data class MovieCatalogCounts(
+    val providerCategoryCounts: Map<Long, Int> = emptyMap(),
+    val libraryCount: Int = 0
 )
 
 private data class MovieCatalogDependencies(
@@ -1729,6 +1953,7 @@ private data class MovieCategorySelectionDependencies(
     val hiddenCategoryIds: Set<Long>,
     val traktAccountState: TraktAccountState = TraktAccountState(),
     val traktWatchlistState: TraktWatchlistState = TraktWatchlistState(),
+    val traktListsState: TraktCustomListsState = TraktCustomListsState(),
     val traktDiscoveryState: TraktDiscoveryState = TraktDiscoveryState()
 )
 
@@ -1747,6 +1972,7 @@ private data class SelectedMovieCategoryRequest(
     val hiddenCategoryIds: Set<Long>,
     val traktAccountState: TraktAccountState,
     val traktWatchlistState: TraktWatchlistState,
+    val traktListsState: TraktCustomListsState,
     val traktDiscoveryState: TraktDiscoveryState
 )
 
@@ -1776,6 +2002,8 @@ data class MoviesUiState(
     val libraryCount: Int = 0,
     val traktWatchlistConnected: Boolean = false,
     val traktWatchlistCount: Int = 0,
+    /** The connected account's custom lists, offered next to the watchlist; empty when disconnected. */
+    val traktListCategories: List<TraktListCategory> = emptyList(),
     val traktTrendingCount: Int = 0,
     val traktPopularCount: Int = 0,
     val traktTrendingFailed: Boolean = false,
@@ -1830,6 +2058,7 @@ data class MoviesUiState(
 ) {
     /** Name shown for [key]; null for reserved keys, which the UI localizes. */
     fun categoryLabel(key: VodCategoryKey): String? =
-        vodCategoryLabel(key, categoryLabels, providerCategories, categories)
+        VodBrowseDefaults.traktListId(key)?.let { id -> traktListCategories.firstOrNull { it.id == id }?.name }
+            ?: vodCategoryLabel(key, categoryLabels, providerCategories, categories)
 }
 

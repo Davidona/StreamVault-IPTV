@@ -24,6 +24,7 @@
     <string name="player_action_format">Formát</string>
     <string name="player_action_group">Skupina</string>
     <string name="player_action_guide">Program</string>
+    <string name="player_action_add_to_playlist">Přidat do playlistu</string>
     <string name="player_action_mute">Ztlumit</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Přehrávání</string>
@@ -118,6 +119,7 @@
     <string name="player_jump_to_live">Přejít na živé vysílání</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Poslední kanál</string>
+    <string name="player_no_last_channel">Zatím žádný předchozí kanál</string>
     <string name="player_last_group_hint">Vraťte se zpět do poslední živé skupiny, kterou jste procházeli.</string>
     <string name="player_last_group_label">Poslední: %1$s</string>
     <string name="player_live_buffer_depth">Vyrovnávací paměť %1$s</string>
@@ -262,19 +264,7 @@
     <string name="player_subtitle_delay_action">Zpoždění titulků (%1$+d ms)</string>
     <string name="player_subtitle_search_close">Zavřít</string>
     <string name="player_diagnostics_video_decoder_mode">Režim video dekodéru</string>
-    <string name="player_quality_save_as_limit">Uložit aktuální rozlišení jako adaptivní limit</string>
-    <string name="player_quality_remove_saved_limit">Odebrat uložený limit rozlišení</string>
-    <string name="player_quality_use_session_limit">Omezit toto přehrávání na aktuální rozlišení</string>
-    <string name="player_quality_clear_session_limit">Zrušit dočasný limit kvality</string>
 
-    <string name="player_quality_gate_title">Přehrávání pozastaveno kvůli limitům kvality</string>
-    <string name="player_quality_gate_message">Žádná dostupná kvalita videa neodpovídá vašim limitům. Před pokračováním zkontrolujte nabízenou kvalitu a podrobnosti.</string>
-    <string name="player_quality_gate_offer">Nabízená kvalita videa: %1$s</string>
-    <string name="player_quality_gate_height_exceeded">Výška %1$d p překračuje váš limit %2$d p.</string>
-    <string name="player_quality_gate_height_unknown">Výška videa není známa; váš limit je %1$d p.</string>
-    <string name="player_quality_gate_bitrate_exceeded">Datový tok %1$s Mbps překračuje váš limit %2$s Mbps.</string>
-    <string name="player_quality_gate_bitrate_unknown">Datový tok videa není znám; váš limit je %1$s Mbps.</string>
-    <string name="player_quality_gate_continue_once">Pokračovat jednou</string>
 
     <string name="player_diagnostics_quality_limits">Limity kvality</string>
     <string name="player_diagnostics_quality_reasons">Důvody omezení</string>
@@ -287,11 +277,6 @@
     <string name="player_diagnostics_quality_capability_single">Jedna nebo pevná kvalita</string>
     <string name="player_diagnostics_quality_capability_unknown">Neznámé</string>
     <string name="player_diagnostics_quality_capability_timeshift">Zdroj časového posunu</string>
-    <string name="player_quality_save_bitrate_as_limit">Uložit aktuální datový tok videa jako maximum</string>
-    <string name="player_quality_inherit_height_limit">Použít zděděný limit výšky</string>
-    <string name="player_quality_inherit_bitrate_limit">Použít zděděný limit datového toku</string>
-    <string name="player_quality_no_additional_height_limit">Pro tento obsah nepřidávat limit výšky</string>
-    <string name="player_quality_no_additional_bitrate_limit">Pro tento obsah nepřidávat limit datového toku</string>
     <string name="player_quality_mode_auto">Automatický (adaptivní) výběr</string>
     <string name="player_quality_mode_fixed">Pevná stopa</string>
     <string name="player_diagnostics_quality_cast_unavailable">Kvalitu vybírá přijímač Cast; tyto limity se neuplatní.</string>
@@ -413,6 +398,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">Nedostupné</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps (stream %2$s)</string>
     <string name="player_diagnostics_ttff">Doba do prvního snímku</string>
+    <string name="player_diagnostics_buffered">Ve vyrovnávací paměti</string>
+    <string name="player_diagnostics_behind_live">Zpoždění za živým vysíláním</string>
+    <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Zpětné sledování Xtream je podporováno (%1$s)</string>
     <string name="player_diag_archive_portal">Archiv portálu je podporován (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d dní</string>
@@ -430,4 +418,30 @@
     <string name="player_season_label">Sezóna %1$d</string>
     <string name="player_episode_label">Epizoda %1$d</string>
     <string name="player_vod_ends_at">Končí v %1$s</string>
+    <string name="player_recording_scheduled_inexact_notice">Nahrávání %1$s je naplánováno, ale Android ho může spustit o několik minut později. Povolte budíky a připomenutí pro přesné načasování.</string>
+    <string name="player_allow_exact_alarms_action">Povolit přesné načasování</string>
+    <string name="player_single_stream_invalid_headers">Hlavičky požadavku pro tento stream jsou neplatné.</string>
+    <string name="player_quality_value_height">%1$d p</string>
+    <string name="player_quality_value_bitrate">%1$s Mb/s</string>
+    <string name="player_quality_notice_height">Přehrávání v %1$d p, nad vaším limitem %2$d p. Limit nastaven pro: %3$s.</string>
+    <string name="player_quality_notice_bitrate">Přehrávání při %1$s Mb/s, nad vaším limitem %2$s Mb/s. Limit nastaven pro: %3$s.</string>
+    <string name="player_quality_source_playback">toto přehrávání</string>
+    <string name="player_quality_source_channel">tento kanál</string>
+    <string name="player_quality_source_title">tento titul</string>
+    <string name="player_quality_source_provider">tohoto poskytovatele</string>
+    <string name="player_quality_source_settings">veškeré přehrávání, v Nastavení</string>
+    <string name="player_quality_notice_hint">Chcete-li to změnit, otevřete Kvalita videa.</string>
+    <string name="player_quality_remove_limit_action">Odebrat tento limit</string>
+    <string name="player_quality_play_version_action">Přehrát verzi %1$d p</string>
+    <string name="player_quality_limit_channel">Omezit tento kanál na %1$s</string>
+    <string name="player_quality_limit_title">Omezit tento titul na %1$s</string>
+    <string name="player_quality_limit_provider">Omezit tohoto poskytovatele na %1$s</string>
+    <string name="player_quality_limit_playback">Omezit toto přehrávání na %1$s</string>
+    <string name="player_quality_remove_channel">Odebrat limit tohoto kanálu (%1$s)</string>
+    <string name="player_quality_remove_title">Odebrat limit tohoto titulu (%1$s)</string>
+    <string name="player_quality_remove_provider">Odebrat limit tohoto poskytovatele (%1$s)</string>
+    <string name="player_quality_remove_playback">Odebrat limit tohoto přehrávání (%1$s)</string>
+    <string name="player_quality_no_limit_channel">Pro tento kanál není limit</string>
+    <string name="player_quality_no_limit_title">Pro tento titul není limit</string>
+    <string name="player_quality_no_limit_value">bez omezení</string>
 </resources>

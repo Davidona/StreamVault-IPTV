@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import com.streamvault.domain.model.CombinedCategoryIdentity
 import com.streamvault.domain.model.LiveChannelOrder
 import com.streamvault.domain.model.LiveChannelOrderMode
 import com.streamvault.domain.model.LiveChannelOrderScope
@@ -52,6 +53,56 @@ class LiveChannelOrderRepositoryImpl(
             preferences[redirect] = newSource
         }
     }
+    override suspend fun migrateMemberIdentity(oldIdentity: String, newIdentity: String) {
+        require(oldIdentity.isNotBlank() && newIdentity.isNotBlank() && oldIdentity != newIdentity)
+        val oldPrefix = "$oldIdentity|"
+        val newPrefix = "$newIdentity|"
+        store.edit { preferences ->
+            val indexPrefix = "liveChannelOrderScopes_"
+            preferences.asMap().keys.filter { it.name.startsWith(indexPrefix) }.forEach { indexKey ->
+                val source = String(Base64.getUrlDecoder().decode(indexKey.name.removePrefix(indexPrefix)), Charsets.UTF_8)
+                if (!source.startsWith("combined:")) return@forEach
+                readList(preferences[stringPreferencesKey(indexKey.name)]).forEach { category ->
+                    val orderKey = key(LiveChannelOrderScope(source, category))
+                    val stored = preferences[orderKey] ?: return@forEach
+                    val order = decode(stored)
+                    if (order.manualKeys.none { it.startsWith(oldPrefix) }) return@forEach
+                    val rewritten = order.manualKeys
+                        .map { if (it.startsWith(oldPrefix)) newPrefix + it.removePrefix(oldPrefix) else it }
+                        .distinct()
+                    check(order.revision < Long.MAX_VALUE)
+                    preferences[orderKey] = encode(order.copy(manualKeys = rewritten, revision = order.revision + 1))
+                }
+            }
+        }
+    }
+    override suspend fun migrateCombinedProviderName(oldName: String, newName: String) {
+        val oldPrefix = combinedCategoryPrefix(oldName)
+        val newPrefix = combinedCategoryPrefix(newName)
+        if (oldName.isBlank() || newName.isBlank() || oldPrefix == newPrefix) return
+        store.edit { preferences ->
+            val indexPrefix = "liveChannelOrderScopes_"
+            preferences.asMap().keys.filter { it.name.startsWith(indexPrefix) }.forEach { indexKey ->
+                val source = String(Base64.getUrlDecoder().decode(indexKey.name.removePrefix(indexPrefix)), Charsets.UTF_8)
+                if (!source.startsWith("combined:")) return@forEach
+                readList(preferences[stringPreferencesKey(indexKey.name)]).filter { it.startsWith(oldPrefix) }.forEach { category ->
+                    val oldScope = LiveChannelOrderScope(source, category)
+                    val newScope = LiveChannelOrderScope(source, newPrefix + category.removePrefix(oldPrefix))
+                    val stored = preferences[key(oldScope)] ?: return@forEach
+                    if (preferences[key(newScope)] != null) return@forEach
+                    preferences[key(newScope)] = stored
+                    preferences[catalogRevisionKey(oldScope)]?.let { preferences[catalogRevisionKey(newScope)] = it }
+                    registerScope(preferences, newScope)
+                }
+            }
+        }
+    }
+
+    private fun combinedCategoryPrefix(providerName: String): String =
+        "live:category:" + CombinedCategoryIdentity.keyForName(
+            CombinedCategoryIdentity.effectiveName(mergeLiveCategories = false, providerName, categoryName = "")
+        ) + " "
+
     override suspend fun copySourceIdentity(oldSource: String, newSource: String) {
         require(oldSource.isNotBlank() && newSource.isNotBlank() && oldSource != newSource)
         store.edit { preferences ->

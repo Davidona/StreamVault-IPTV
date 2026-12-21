@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_dns_title">DNS מאובטח</string>
+    <string name="private_dns_description">שימוש בשרת DNS מוצפן עבור StreamVault בלבד</string>
+    <string name="private_dns_help">כברירת מחדל, StreamVault משתמש ב-DNS של המכשיר שלך, כולל ההגדרה DNS פרטי של Android. בחר למטה שרת DNS מאובטח לשימוש ב-StreamVault בלבד, למשל בטלוויזיות שמסתירות את DNS פרטי.</string>
+    <string name="private_dns_device_status">DNS פרטי של המכשיר</string>
+    <string name="private_dns_device_off">כבוי</string>
+    <string name="private_dns_device_automatic">אוטומטי</string>
+    <string name="private_dns_device_unknown">המכשיר הזה לא מדווח על כך</string>
+    <string name="private_dns_option_device">DNS של המכשיר (ברירת מחדל)</string>
+    <string name="private_dns_option_device_summary">משתמש ב-DNS שהוגדר במכשיר שלך</string>
+    <string name="private_dns_option_preset_summary">מוצפן באמצעות DNS over HTTPS</string>
+    <string name="private_dns_option_custom_doh">DNS over HTTPS מותאם אישית</string>
+    <string name="private_dns_option_custom_dot">DNS over TLS מותאם אישית</string>
+    <string name="private_dns_not_set">לא הוגדר</string>
+    <string name="private_dns_selected_value">נבחר · %1$s</string>
+    <string name="private_dns_strict">חסום חיבורים אם ה-DNS המאובטח נכשל</string>
+    <string name="private_dns_strict_summary">כשההגדרה כבויה, StreamVault משתמש ב-DNS של המכשיר כל עוד לא ניתן להגיע לשרת ה-DNS המאובטח.</string>
+    <string name="private_dns_strict_unavailable">קודם בחר שרת DNS מאובטח.</string>
+    <string name="private_dns_test">בדיקת שרת DNS</string>
+    <string name="private_dns_test_idle">בודק ששרת ה-DNS שנבחר מגיב</string>
+    <string name="private_dns_test_running">בודק…</string>
+    <string name="private_dns_test_working">פועל · %1$d אלפיות השנייה</string>
+    <string name="private_dns_test_unreachable">לא ניתן להגיע לשרת ה-DNS</string>
+    <string name="private_dns_test_invalid">כתובת השרת אינה תקינה</string>
+    <string name="private_dns_save_failed">לא ניתן היה לשמור את הגדרת ה-DNS. נסה שוב.</string>
+    <string name="private_dns_doh_dialog_subtitle">הזן את כתובת ה-https:// המלאה של שרת ה-DNS, לדוגמה https://dns.nextdns.io/abc123</string>
+    <string name="private_dns_dot_dialog_subtitle">הזן את שם המארח של שרת ה-DNS, כמו בהגדרה DNS פרטי של Android, לדוגמה dns.adguard-dns.com</string>
+    <string name="private_dns_address_label">כתובת השרת</string>
+    <string name="private_dns_use_device_hostname">שימוש בשרת של המכשיר: %1$s</string>
+    <string name="private_dns_invalid_doh">הזן כתובת שמתחילה ב-https://</string>
+    <string name="private_dns_invalid_dot">הזן שם מארח כמו dns.example.com</string>
+</resources>

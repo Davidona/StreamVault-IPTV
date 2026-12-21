@@ -130,6 +130,54 @@ class XtreamResponseDecodingEdgeCasesTest {
     }
 
     @Test
+    fun `literal null or false bodies are an empty list for list endpoints`() = runTest {
+        listOf("null", " false\n", "﻿null").forEach { literal ->
+            val svc = service(literal.toByteArray(), "application/json")
+            assertThat(svc.getLiveCategories(categoriesUrl)).isEmpty()
+            assertThat(svc.getVodStreams("https://example.test/player_api.php?action=get_vod_streams")).isEmpty()
+            assertThat(svc.getSeriesList("https://example.test/player_api.php?action=get_series")).isEmpty()
+        }
+    }
+
+    @Test
+    fun `literal null or false bodies are an empty stream for streamed catalog endpoints`() = runTest {
+        listOf("null", " false\n", "﻿null").forEach { literal ->
+            val names = mutableListOf<String>()
+            val count = service(literal.toByteArray(), "application/json")
+                .streamVodStreams("https://example.test/player_api.php?action=get_vod_streams") { names += it.name }
+            assertThat(count).isEqualTo(0)
+            assertThat(names).isEmpty()
+            assertThat(
+                service(literal.toByteArray(), "text/html")
+                    .streamSeriesList("https://example.test/player_api.php?action=get_series") { names += it.name }
+            ).isEqualTo(0)
+        }
+    }
+
+    @Test
+    fun `literal null or false bodies are an empty epg for epg endpoints`() = runTest {
+        val svc = service("null".toByteArray(), "application/json")
+
+        assertThat(svc.getShortEpg("https://example.test/player_api.php?action=get_short_epg&stream_id=1").epgListings).isEmpty()
+        assertThat(
+            service("false".toByteArray(), "application/json")
+                .getFullEpg("https://example.test/player_api.php?action=get_simple_data_table&stream_id=1").epgListings
+        ).isEmpty()
+    }
+
+    @Test
+    fun `literal null body is still an error for info endpoints`() {
+        val failure = kotlinx.coroutines.runBlocking {
+            runCatching {
+                service("null".toByteArray(), "application/json")
+                    .getVodInfo("https://example.test/player_api.php?action=get_vod_info&vod_id=1")
+            }.exceptionOrNull()
+        }
+
+        assertThat(failure).isInstanceOf(XtreamParsingException::class.java)
+    }
+
+    @Test
     fun `xml error under a json content type is reported as markup`() {
         val failure = kotlinx.coroutines.runBlocking {
             categoriesFailure("<?xml version=\"1.0\"?><error>denied</error>".toByteArray(), "application/xml")

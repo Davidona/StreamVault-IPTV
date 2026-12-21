@@ -79,4 +79,9 @@
     <string name="plugins_deactivating">Disattivazione di %1$s...</string>
     <string name="plugins_review_settings">Controlla le impostazioni del plugin evidenziate</string>
     <string name="plugins_operation_running">L\'operazione del plugin è ancora in corso</string>
+    <string name="downloads_section_movies">Film</string>
+    <string name="downloads_section_other_episodes">Altri episodi</string>
+  <string name="welcome_phone_title">IPTV premium, ovunque tu sia</string>
+  <string name="welcome_phone_subtitle">Guarda canali in diretta, film e serie dal tuo provider. Aggiungine uno per iniziare.</string>
+  <string name="welcome_loading_subtitle_slow">La tua libreria è in aggiornamento. Si aprirà non appena sarà pronta.</string>
 </resources>

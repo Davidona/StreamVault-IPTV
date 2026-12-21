@@ -21,4 +21,19 @@
     <string name="player_conn_sched_keep">%1$s 계속 시청</string>
     <string name="player_conn_sched_countdown">%1$d초 후 전환</string>
     <string name="player_conn_other_channel">다른 채널</string>
+    <string name="player_auto_revert_blocked_recording">녹화가 연결을 사용 중이어서 이전 채널로 돌아갈 수 없습니다.</string>
+    <string name="player_stream_resolution_failed">이 항목의 재생 가능한 스트림을 가져올 수 없습니다. 다시 시도하세요.</string>
+    <string name="player_portal_playback_path_unsupported">이 포털은 기본 명령과 다른 재생 경로가 필요합니다.</string>
+    <string name="player_episode_title_format">%1$s - 시즌 %2$d %3$d화</string>
+    <string name="player_episode_code_format">시즌 %1$d %2$d화</string>
+    <string name="player_phone_brightness_percent">밝기 %1$d%%</string>
+    <string name="player_phone_volume_percent">음량 %1$d%%</string>
+    <string name="player_phone_unlock">컨트롤 잠금 해제</string>
+    <string name="player_phone_next_channel">다음 채널</string>
+    <string name="player_phone_previous_channel">이전 채널</string>
+    <string name="player_phone_back">뒤로</string>
+    <string name="player_phone_lock">컨트롤 잠금</string>
+    <string name="player_phone_rotate">화면 회전</string>
+    <string name="player_phone_fullscreen">전체 화면</string>
+    <string name="player_phone_channels">채널</string>
 </resources>

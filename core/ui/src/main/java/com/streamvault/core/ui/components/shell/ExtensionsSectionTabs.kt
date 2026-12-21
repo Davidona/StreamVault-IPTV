@@ -12,8 +12,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.focusGroup
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -27,8 +30,11 @@ import androidx.tv.material3.Text
 import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.BrowseFocusSpec
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.interaction.TvButton
+import com.streamvault.core.ui.layout.currentAppLayout
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun ExtensionsSectionTabs(
     selectedIndex: Int,
@@ -36,9 +42,19 @@ fun ExtensionsSectionTabs(
     stremioAddonsLabel: String,
     onTabSelected: (Int) -> Unit,
 ) {
+    if (currentAppLayout().isPhone) {
+        ExtensionsSectionTabsPhone(selectedIndex, pluginsLabel, stremioAddonsLabel, onTabSelected)
+        return
+    }
     val selectedTabFocus = remember { FocusRequester() }
     var needsEntryFocus by rememberSaveable { mutableStateOf(true) }
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    // Entering the tabs from any side lands on the current tab (focus landing rule).
+    Row(
+        modifier = Modifier
+            .focusProperties { enter = { selectedTabFocus } }
+            .focusGroup(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
         listOf(pluginsLabel, stremioAddonsLabel).forEachIndexed { index, label ->
             val active = selectedIndex == index
             val shape = BrowseShapes.Control
@@ -68,7 +84,7 @@ fun ExtensionsSectionTabs(
     }
     LaunchedEffect(selectedIndex) {
         if (needsEntryFocus) {
-            selectedTabFocus.requestFocus()
+            selectedTabFocus.requestFocusSafely()
             needsEntryFocus = false
         }
     }

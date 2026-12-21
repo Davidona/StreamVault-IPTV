@@ -2,6 +2,8 @@ package com.streamvault.feature.live.presentation.epg
 
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.domain.model.Category
+import com.streamvault.domain.model.CombinedCategory
+import com.streamvault.domain.model.CombinedCategoryBinding
 import com.streamvault.domain.model.VirtualCategoryIds
 import com.streamvault.domain.repository.ChannelRepository
 import org.junit.Test
@@ -56,5 +58,43 @@ class LiveGuideCategorySelectionTest {
                 unlockedCategoryIds = setOf(protected.id)
             )
         ).isEqualTo(protected.id)
+    }
+
+    private fun combined(id: Long, vararg bindings: Pair<Long, Long>) = CombinedCategory(
+        category = Category(id = id, name = "Combined $id", isAdult = true),
+        bindings = bindings.map { (providerId, categoryId) ->
+            CombinedCategoryBinding(providerId = providerId, providerName = "P$providerId", categoryId = categoryId)
+        }
+    )
+
+    @Test
+    fun `combined category is unlocked only when every member provider is unlocked`() {
+        val adult = combined(-100L, 1L to 7L, 2L to 9L)
+        val other = combined(-101L, 1L to 8L)
+        val categories = listOf(adult, other)
+
+        assertThat(resolveUnlockedCombinedCategoryIds(categories, emptyMap())).isEmpty()
+        assertThat(resolveUnlockedCombinedCategoryIds(categories, mapOf(1L to setOf(7L)))).isEmpty()
+        assertThat(resolveUnlockedCombinedCategoryIds(categories, mapOf(1L to setOf(7L), 2L to setOf(9L))))
+            .containsExactly(-100L)
+    }
+
+    @Test
+    fun `unlocked combined category is selectable instead of falling back`() {
+        val adult = combined(-100L, 1L to 7L, 2L to 9L)
+        val categories = listOf(allChannels, adult.category, general)
+        val unlocked = resolveUnlockedCombinedCategoryIds(listOf(adult), mapOf(1L to setOf(7L), 2L to setOf(9L)))
+
+        assertThat(
+            resolveLiveGuideCategorySelection(-100L, categories, parentalControlLevel = 2, unlockedCategoryIds = unlocked)
+        ).isEqualTo(-100L)
+        assertThat(
+            resolveLiveGuideCategorySelection(-100L, categories, parentalControlLevel = 2, unlockedCategoryIds = emptySet())
+        ).isNotEqualTo(-100L)
+    }
+
+    @Test
+    fun `combined category without bindings is never unlocked`() {
+        assertThat(resolveUnlockedCombinedCategoryIds(listOf(combined(-102L)), mapOf(1L to setOf(1L)))).isEmpty()
     }
 }

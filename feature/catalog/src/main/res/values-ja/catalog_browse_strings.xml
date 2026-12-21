@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Filter chips -->
+  <string name="library_chip_all">すべて</string>
+  <string name="library_chip_favorites">お気に入り</string>
+  <string name="library_chip_resume">再開</string>
+  <string name="library_chip_unwatched">未視聴</string>
+  <string name="library_chip_recent">最近</string>
+  <string name="library_chip_updated">更新済み</string>
+  <string name="library_chip_top_rated">高評価</string>
+
+  <!-- Sort chips -->
+  <string name="library_chip_sort_library_order">ライブラリ順</string>
+  <string name="library_chip_sort_title">名前順</string>
+  <string name="library_chip_sort_newest">最新</string>
+  <string name="library_chip_sort_recently_updated">最近更新</string>
+  <string name="library_chip_sort_updated_short">更新済み</string>
+  <string name="library_chip_sort_rating">評価</string>
+  <string name="library_chip_sort_recent_activity">最近のアクティビティ</string>
+
+  <!-- Counts under landing tiles and saved sections -->
+  <plurals name="library_count_saved_items">
+    <item quantity="other">保存済み%d件</item>
+  </plurals>
+
+  <!-- Movies, series and group management messages -->
+  <string name="series_detail_error_load_failed">シリーズの詳細の読み込みに失敗しました</string>
+
+  <!-- Saved library messages and labels -->
+</resources>

@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">לא ניתן להתחיל את הניגון. נסו שידור אחר.</string>
     <string name="player_track_closed_captions">כתוביות מוסתרות</string>
     <string name="player_track_closed_captions_numbered">כתוביות מוסתרות %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (חיצוניות)</string>
     <string name="player_error_timeout">תם הזמן הקצוב לחיבור.</string>
     <string name="player_error_server_not_found">השרת לא נמצא. בדקו את חיבור הרשת שלכם.</string>
     <string name="player_error_connect_failed">לא ניתן להתחבר לשרת.</string>
@@ -29,6 +30,8 @@
     <string name="player_error_drm_provisioning_failed">הקצאת ה-DRM נכשלה.</string>
     <string name="player_error_drm_generic">שגיאת DRM. ייתכן שתוכן זה דורש רישיון.</string>
     <string name="player_error_no_audio_decoder">אין מפענח אודיו תואם לשידור הזה (%1$s). קודק האודיו אינו נתמך במכשיר זה.</string>
+    <string name="player_error_drm_keys_missing">מפתחות DRM חסרים. הזרם הזה מוצפן ולא ניתן לפענח אותו במכשיר הזה.</string>
+    <string name="player_error_no_video_decoder">אין מפענח וידאו תואם עבור הזרם הזה (%1$s). קודק הווידאו אינו נתמך במכשיר הזה.</string>
     <string name="player_error_video_stalled">ניגון הווידאו נתקע. נסו שידור אחר.</string>
     <string name="player_error_video_stalled_deferred">ניגון הווידאו נתקע. לא בוצע ניסיון שחזור אוטומטי כדי לא לפתוח חיבור נוסף לספק.</string>
     <string name="player_error_video_stalled_device">ניגון הווידאו נתקע במכשיר זה. נסו שידור אחר או פתחו את האבחון.</string>

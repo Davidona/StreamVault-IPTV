@@ -38,6 +38,34 @@ class StremioAddonClientTest {
         )
     }
 
+    @Test
+    fun malformedGenresCastLinksAndItemsDoNotFailTheWholeResponse() = runTest {
+        server.enqueue(MockResponse().setBody("""
+            {"metas":[{"id":"a","type":"movie","name":"A","genres":"Drama"},
+            {"id":"b","type":"movie","name":"B","genres":[{"name":"Action"},5,null,"Comedy"]},
+            "garbage",{"id":"c","type":"movie","name":"C","poster":{"x":1}}]}
+        """.trimIndent()))
+        val page = client.fetchCatalog(baseUrl(), StremioMediaType.MOVIE, "top").getOrNull()!!
+        assertThat(page.metas.map { it.id }).containsAtLeast("a", "b")
+        assertThat(page.metas.first { it.id == "a" }.genres).containsExactly("Drama")
+        assertThat(page.metas.first { it.id == "b" }.genres).containsExactly("Action", "5", "Comedy").inOrder()
+
+        server.enqueue(MockResponse().setBody("""
+            {"meta":{"id":"m","type":"movie","name":"M","genres":"Drama","cast":[{"name":"X"},"Y"],
+            "links":[{"name":"L","category":"genre","url":"https://x"},"bad"]}}
+        """.trimIndent()))
+        val meta = client.fetchMeta(baseUrl(), StremioMediaType.MOVIE, "m").getOrNull()!!
+        assertThat(meta.cast).containsExactly("X", "Y").inOrder()
+        assertThat(meta.genres).containsExactly("Drama")
+
+        server.enqueue(MockResponse().setBody("""
+            {"streams":[{"url":"https://a.example/v.mp4","name":"ok"},42,{"url":"https://b.example/v.mp4","fileIdx":"x"}]}
+        """.trimIndent()))
+        val streams = client.fetchStreams(baseUrl(), StremioMediaType.MOVIE, "m")
+        assertThat(streams.getOrNull()).isNotNull()
+        assertThat(streams.getOrNull()!!.any { it.url == "https://a.example/v.mp4" }).isTrue()
+    }
+
     @After
     fun tearDown() {
         server.shutdown()

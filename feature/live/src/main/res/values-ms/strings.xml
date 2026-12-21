@@ -24,7 +24,6 @@
     <string name="home_locked_short">TERKUNCI</string>
     <string name="home_reorder_channels">Susun Semula Saluran</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d slot</string>
-    <string name="live_preview_loading">Memuatkan pratonton…</string>
     <string name="live_preview_no_epg">Tiada maklumat jadual</string>
     <string name="live_preview_open_hint">Tekan OK sekali lagi untuk membuka saluran ini</string>
     <string name="live_preview_placeholder_subtitle">Dalam mod Pro, klik pertama mempratonton strim dan klik kedua membuka main balik penuh.</string>
@@ -239,6 +238,7 @@
     <string name="epg_view_scheduled_only_off">Semua saluran yang dimuatkan</string>
     <string name="epg_view_scheduled_only_on">Dijadualkan sahaja</string>
     <string name="epg_watch_archive">Main Tontonan Semula</string>
+    <string name="epg_archive_rejected">Tontonan semula tidak lagi tersedia untuk program ini.</string>
     <string name="epg_watch_live">Tonton Langsung</string>
     <string name="guide_shell_subtitle">Penapis panduan, kepadatan jadual dan butiran program yang fokus dalam satu permukaan mesra alat kawalan jauh.</string>
     <string name="nav_epg">Panduan</string>
@@ -368,9 +368,10 @@
     <string name="live_parental_pin_locked_out">Terlalu banyak PIN yang salah. Cuba lagi dalam %1$d min.</string>
     <string name="epg_updated_just_now">Baru dikemas kini</string>
     <string name="epg_updated_minutes_ago">%1$d min lalu</string>
-    <string name="epg_source_combined_m3u">M3U Gabungan</string>
+    <string name="epg_source_combined_m3u">Sumber gabungan</string>
     <string name="epg_source_m3u_playlist">Senarai Main M3U</string>
-    <string name="epg_archive_summary_combined">Data panduan digabungkan daripada sumber EPG tersendiri bagi setiap senarai main ahli.</string>
+    <string name="live_source_playlist">Senarai main</string>
+    <string name="epg_archive_summary_combined">Data panduan digabungkan daripada sumber EPG sendiri setiap penyedia ahli.</string>
     <string name="epg_archive_summary_xtream">Main semula Xtream bergantung pada saluran yang mendayakan arkib dan ID strim main semula yang sah daripada penyedia.</string>
     <string name="epg_archive_summary_m3u_limited">Main semula M3U terhad: arkib bergantung pada templat penyedia dan liputan panduan lebih lemah tanpa XMLTV.</string>
     <string name="epg_archive_summary_m3u">Main semula M3U bergantung pada templat catch-up penyedia dan data panduan yang sepadan.</string>
@@ -424,4 +425,21 @@
     <string name="live_sports_session_stage">Peringkat %1$d</string>
     <string name="live_sports_session_group_stage">Peringkat Kumpulan</string>
     <string name="live_epg_playlist_source_name">Panduan senarai main %1$d</string>
+    <string name="epg_recording_conflict_notice">Rakaman bercanggah dengan rakaman sedia ada</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="other">%d padanan</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="other">%d saluran</item>
+    </plurals>
+    <string name="live_phone_pinned">Disematkan</string>
+    <string name="live_phone_sources_title">Sumber</string>
+    <string name="live_phone_multi_view">Multiview</string>
+    <string name="live_phone_move_up">Alihkan %1$s ke atas</string>
+    <string name="live_phone_move_down">Alihkan %1$s ke bawah</string>
+    <string name="live_phone_item_options">Pilihan untuk %1$s</string>
+    <string name="epg_phone_schedule_for_channel">Jadual %1$s</string>
+    <string name="live_order_editor_hint_phone">Ketik satu baris, kemudian gunakan anak panah untuk mengalihkannya. Simpan susunan apabila selesai.</string>
+    <string name="live_source_single_stream">Strim tunggal</string>
+    <string name="live_source_no_content_yet">Penyedia ini belum mempunyai kandungan. Penyegerakannya diteruskan di latar belakang.</string>
 </resources>

@@ -24,6 +24,13 @@ interface SeriesRepository {
     fun getSeriesByCategoryPreview(providerId: Long, categoryId: Long, limit: Int): Flow<List<Series>>
     fun getCategoryPreviewRows(providerId: Long, categoryIds: List<Long>, limitPerCategory: Int): Flow<Map<Long?, List<Series>>>
     fun getTopRatedPreview(providerId: Long, limit: Int): Flow<List<Series>>
+    fun getTopRatedPreviewExcludingHiddenCategories(
+        providerId: Long,
+        hiddenCategoryIds: Set<Long>,
+        limit: Int
+    ): Flow<List<Series>> = getTopRatedPreview(providerId, limit).map { series ->
+        series.filterNot { item -> item.categoryId?.let(hiddenCategoryIds::contains) == true }
+    }
     fun getFreshPreview(providerId: Long, limit: Int): Flow<List<Series>>
     fun getFreshPreviewExcludingHiddenCategories(
         providerId: Long,

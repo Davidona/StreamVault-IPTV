@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">다른 녹화와 시간이 겹칩니다.</string>
     <string name="recording_failure_provider_limit">제공업체의 연결 한도에 도달했습니다.</string>
     <string name="recording_failure_unknown">예기치 않은 오류로 녹화가 중지되었습니다.</string>
+    <string name="recording_failure_background_start">Android가 백그라운드에서 이 녹화가 시작되는 것을 차단했습니다. 시스템 설정에서 StreamVault의 정확한 알람을 허용하세요.</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">진행 중인 녹화: %1$d개</string>
     <string name="recording_service_starting">녹화 서비스를 시작하는 중</string>
@@ -25,4 +26,7 @@
     <string name="recording_time_limit_title">녹화가 일찍 중지됨: %1$s</string>
     <string name="recording_time_limit_body_kept">백그라운드 녹화에 대한 Android의 하루 6시간 한도에 도달했습니다. 지금까지 녹화된 부분은 보존되었습니다.</string>
     <string name="recording_time_limit_body_empty">아무것도 녹화되기 전에 백그라운드 녹화에 대한 Android의 하루 6시간 한도에 도달했습니다.</string>
+    <string name="sync_notification_channel_name">백그라운드 동기화</string>
+    <string name="sync_notification_catalog_title">채널 및 재생목록을 업데이트하는 중</string>
+    <string name="sync_notification_guide_title">TV 편성표를 업데이트하는 중</string>
 </resources>

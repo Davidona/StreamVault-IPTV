@@ -20,4 +20,13 @@
     <string name="program_date_time_range">%1$s | %2$s – %3$s</string>
     <string name="player_archive_badge">Archief</string>
     <string name="cast_scoped_headers_unsupported">Verzoekheaders van add-ons kunnen niet naar een Cast-ontvanger worden verzonden.</string>
+    <string name="cast_audio_codec_warning">Casten naar het verbonden apparaat. De tv speelt het mogelijk zonder geluid af: de meeste Chromecast-apparaten kunnen dit audioformaat (%1$s) niet afspelen.</string>
+    <string name="cast_started_audio_converted">Casten naar het verbonden apparaat. Je telefoon zet het geluid om zodat de tv het kan afspelen.</string>
+    <string name="cast_audio_conversion_failed">Casten naar het verbonden apparaat, maar je telefoon kon het geluid niet omzetten. De tv speelt het mogelijk zonder geluid af.</string>
+    <string name="cast_audio_conversion_stopped">Je telefoon is gestopt met het omzetten van het geluid voor de tv. Cast opnieuw om het geluid te herstellen.</string>
+    <string name="cast_bridge_notification_channel">Geluidsomzetting bij casten</string>
+    <string name="cast_bridge_notification_title">Casten naar %1$s</string>
+    <string name="cast_bridge_notification_title_generic">Casten naar je tv</string>
+    <string name="cast_bridge_notification_text">Geluid omzetten zodat de tv het kan afspelen</string>
+    <string name="cast_bridge_notification_stop">Casten stoppen</string>
 </resources>

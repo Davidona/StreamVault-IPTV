@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_dns_title">DNS bảo mật</string>
+    <string name="private_dns_description">Chỉ dùng máy chủ DNS được mã hóa cho StreamVault</string>
+    <string name="private_dns_help">Theo mặc định, StreamVault dùng DNS của thiết bị, bao gồm cả chế độ cài đặt DNS riêng tư của Android. Hãy chọn một máy chủ DNS bảo mật bên dưới để chỉ dùng cho StreamVault, chẳng hạn trên TV ẩn DNS riêng tư.</string>
+    <string name="private_dns_device_status">DNS riêng tư của thiết bị</string>
+    <string name="private_dns_device_off">Tắt</string>
+    <string name="private_dns_device_automatic">Tự động</string>
+    <string name="private_dns_device_unknown">Thiết bị này không báo cáo</string>
+    <string name="private_dns_option_device">DNS của thiết bị (mặc định)</string>
+    <string name="private_dns_option_device_summary">Dùng DNS đã đặt trên thiết bị của bạn</string>
+    <string name="private_dns_option_preset_summary">Được mã hóa bằng DNS over HTTPS</string>
+    <string name="private_dns_option_custom_doh">DNS over HTTPS tùy chỉnh</string>
+    <string name="private_dns_option_custom_dot">DNS over TLS tùy chỉnh</string>
+    <string name="private_dns_not_set">Chưa đặt</string>
+    <string name="private_dns_selected_value">Đã chọn · %1$s</string>
+    <string name="private_dns_strict">Chặn kết nối nếu DNS bảo mật lỗi</string>
+    <string name="private_dns_strict_summary">Khi tắt, StreamVault dùng DNS của thiết bị trong lúc không kết nối được máy chủ DNS bảo mật.</string>
+    <string name="private_dns_strict_unavailable">Hãy chọn máy chủ DNS bảo mật trước.</string>
+    <string name="private_dns_test">Kiểm tra máy chủ DNS</string>
+    <string name="private_dns_test_idle">Kiểm tra xem máy chủ DNS đã chọn có phản hồi không</string>
+    <string name="private_dns_test_running">Đang kiểm tra…</string>
+    <string name="private_dns_test_working">Hoạt động · %1$d ms</string>
+    <string name="private_dns_test_unreachable">Không kết nối được máy chủ DNS</string>
+    <string name="private_dns_test_invalid">Địa chỉ máy chủ không hợp lệ</string>
+    <string name="private_dns_save_failed">Không thể lưu cài đặt DNS. Hãy thử lại.</string>
+    <string name="private_dns_doh_dialog_subtitle">Nhập địa chỉ https:// đầy đủ của máy chủ DNS, ví dụ https://dns.nextdns.io/abc123</string>
+    <string name="private_dns_dot_dialog_subtitle">Nhập tên máy chủ của máy chủ DNS, giống như trong cài đặt DNS riêng tư của Android, ví dụ dns.adguard-dns.com</string>
+    <string name="private_dns_address_label">Địa chỉ máy chủ</string>
+    <string name="private_dns_use_device_hostname">Dùng máy chủ của thiết bị: %1$s</string>
+    <string name="private_dns_invalid_doh">Nhập địa chỉ bắt đầu bằng https://</string>
+    <string name="private_dns_invalid_dot">Nhập tên máy chủ như dns.example.com</string>
+</resources>

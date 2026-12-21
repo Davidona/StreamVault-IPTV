@@ -2,7 +2,6 @@ package com.streamvault.data.sync
 
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.domain.model.SyncState
-import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class SyncStateMachineTest {
@@ -19,13 +18,11 @@ class SyncStateMachineTest {
     }
 
     @Test
-    fun `terminal result cannot be replaced by a different terminal result`() {
-        assertThrows(IllegalArgumentException::class.java) {
-            machine.transition(SyncState.Success(1L), SyncState.Error("stale callback"))
-        }
-        assertThrows(IllegalArgumentException::class.java) {
-            machine.transition(SyncState.Partial("partial"), SyncState.Success(2L))
-        }
+    fun `terminal to different terminal does not throw and keeps the latest state`() {
+        assertThat(machine.transition(SyncState.Success(1L), SyncState.Error("late callback")))
+            .isEqualTo(SyncState.Error("late callback"))
+        assertThat(machine.transition(SyncState.Partial("partial"), SyncState.Success(2L)))
+            .isEqualTo(SyncState.Success(2L))
     }
 
     @Test

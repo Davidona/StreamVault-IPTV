@@ -1,5 +1,7 @@
 package com.streamvault.player.playback
 
+import androidx.media3.common.MimeTypes
+import androidx.media3.exoplayer.source.MergingMediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.extractor.ts.TsExtractor
 import androidx.media3.exoplayer.hls.HlsMediaSource
@@ -8,6 +10,7 @@ import androidx.media3.common.C
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.domain.model.PlaybackBufferMode
 import com.streamvault.domain.model.PlaybackContentKind
+import com.streamvault.domain.model.SidecarSubtitle
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.model.StreamType
 import com.streamvault.domain.model.DrmInfo
@@ -161,12 +164,12 @@ class PlayerMediaSourceFactoryTest {
         val dataSourceProvider = dataSourceProvider()
         val streamInfo = liveHls()
 
-        for (mode in listOf(PlaybackBufferMode.MEDIUM, PlaybackBufferMode.LARGE)) {
+        for ((mode, targetMs) in listOf(PlaybackBufferMode.MEDIUM to 15_000L, PlaybackBufferMode.LARGE to 30_000L)) {
             val item = PlayerMediaSourceFactory(dataSourceProvider) { mode }
                 .mediaItemFor(streamInfo, ResolvedStreamType.HLS)
 
             assertThat(PlayerMediaSourceFactory(dataSourceProvider) { mode }
-                .liveTargetOffsetMsFor(streamInfo, ResolvedStreamType.HLS)).isEqualTo(10_000L)
+                .liveTargetOffsetMsFor(streamInfo, ResolvedStreamType.HLS)).isEqualTo(targetMs)
             assertThat(item.liveConfiguration?.targetOffsetMs).isEqualTo(C.TIME_UNSET)
             assertThat(item.liveConfiguration?.minPlaybackSpeed).isEqualTo(C.RATE_UNSET)
             assertThat(item.liveConfiguration?.maxPlaybackSpeed).isEqualTo(C.RATE_UNSET)
@@ -176,13 +179,13 @@ class PlayerMediaSourceFactoryTest {
     }
 
     @Test
-    fun `auto and small modes leave live hls configuration unchanged`() {
+    fun `auto mode leaves live hls configuration unchanged`() {
         val dataSourceProvider = dataSourceProvider()
         val streamInfo = liveHls()
         val defaultItem = PlayerMediaSourceFactory(dataSourceProvider)
             .mediaItemFor(streamInfo, ResolvedStreamType.HLS)
 
-        for (mode in listOf(PlaybackBufferMode.AUTO, PlaybackBufferMode.SMALL)) {
+        for (mode in listOf(PlaybackBufferMode.AUTO)) {
             val item = PlayerMediaSourceFactory(dataSourceProvider) { mode }
                 .mediaItemFor(streamInfo, ResolvedStreamType.HLS)
 
@@ -210,7 +213,7 @@ class PlayerMediaSourceFactoryTest {
     }
 
     @Test
-    fun `manual live hls target separates media ids while medium and large share identity`() {
+    fun `manual live hls targets separate media ids per mode`() {
         val dataSourceProvider = dataSourceProvider()
         val streamInfo = liveHls()
         val defaultId = PlayerMediaSourceFactory(dataSourceProvider)
@@ -224,7 +227,8 @@ class PlayerMediaSourceFactoryTest {
             .mediaIdFor(vod, ResolvedStreamType.HLS)
 
         assertThat(mediumId).isNotEqualTo(defaultId)
-        assertThat(largeId).isEqualTo(mediumId)
+        assertThat(largeId).isNotEqualTo(defaultId)
+        assertThat(largeId).isNotEqualTo(mediumId)
         assertThat(mediumVodId)
             .isEqualTo(PlayerMediaSourceFactory(dataSourceProvider).mediaIdFor(vod, ResolvedStreamType.HLS))
     }
@@ -248,7 +252,7 @@ class PlayerMediaSourceFactoryTest {
         assertThat(mediumCompatibilityId).isEqualTo(legacyId)
         assertThat(factory.compatibilityMediaIdFor(streamInfo)).isEqualTo(legacyId)
         assertThat(mediumSourceId).isNotEqualTo(autoSourceId)
-        assertThat(largeSourceId).isEqualTo(mediumSourceId)
+        assertThat(largeSourceId).isNotEqualTo(mediumSourceId)
         assertThat(largeSourceId).isNotEqualTo(legacyId)
     }
 
@@ -273,7 +277,55 @@ class PlayerMediaSourceFactoryTest {
         assertThat(drmConfiguration?.licenseRequestHeaders).isEqualTo(drm.headers)
         assertThat(item.liveConfiguration?.targetOffsetMs).isEqualTo(C.TIME_UNSET)
         assertThat(PlayerMediaSourceFactory(dataSourceProvider) { PlaybackBufferMode.MEDIUM }
-            .liveTargetOffsetMsFor(streamInfo, ResolvedStreamType.HLS)).isEqualTo(10_000L)
+            .liveTargetOffsetMsFor(streamInfo, ResolvedStreamType.HLS)).isEqualTo(15_000L)
+    }
+
+    @Test
+    fun `auto live target follows learned heavy flag and device memory`() {
+        val provider = dataSourceProvider()
+        val streamInfo = liveHls()
+        fun factory(heavy: Boolean, lowMemory: Boolean) = PlayerMediaSourceFactory(
+            provider,
+            learnedHeavyLiveProvider = { heavy },
+            lowMemoryProvider = { lowMemory }
+        )
+
+        assertThat(factory(false, false).liveTargetOffsetMsFor(streamInfo, ResolvedStreamType.HLS)).isNull()
+        assertThat(factory(false, true).liveTargetOffsetMsFor(streamInfo, ResolvedStreamType.HLS)).isNull()
+        assertThat(factory(true, false).liveTargetOffsetMsFor(streamInfo, ResolvedStreamType.HLS)).isEqualTo(30_000L)
+        assertThat(factory(true, true).liveTargetOffsetMsFor(streamInfo, ResolvedStreamType.HLS)).isEqualTo(15_000L)
+        // Not live HLS: never a target.
+        assertThat(factory(true, false).liveTargetOffsetMsFor(streamInfo, ResolvedStreamType.DASH)).isNull()
+        assertThat(
+            factory(true, false).liveTargetOffsetMsFor(
+                streamInfo.copy(playbackContentKind = PlaybackContentKind.ON_DEMAND),
+                ResolvedStreamType.HLS
+            )
+        ).isNull()
+    }
+
+    @Test
+    fun `learned heavy flag does not change explicit modes and keeps compatibility id stable`() {
+        val provider = dataSourceProvider()
+        val streamInfo = liveHls()
+        val plain = PlayerMediaSourceFactory(provider)
+        val heavyAuto = PlayerMediaSourceFactory(provider, learnedHeavyLiveProvider = { true })
+        val heavyMedium = PlayerMediaSourceFactory(provider, learnedHeavyLiveProvider = { true }) {
+            PlaybackBufferMode.MEDIUM
+        }
+        val heavyLarge = PlayerMediaSourceFactory(provider, learnedHeavyLiveProvider = { true }) {
+            PlaybackBufferMode.LARGE
+        }
+
+        assertThat(heavyMedium.liveTargetOffsetMsFor(streamInfo, ResolvedStreamType.HLS)).isEqualTo(15_000L)
+        assertThat(heavyLarge.liveTargetOffsetMsFor(streamInfo, ResolvedStreamType.HLS)).isEqualTo(30_000L)
+        assertThat(heavyAuto.compatibilityMediaIdFor(streamInfo)).isEqualTo(plain.compatibilityMediaIdFor(streamInfo))
+        assertThat(heavyAuto.mediaIdFor(streamInfo, ResolvedStreamType.HLS))
+            .isNotEqualTo(plain.mediaIdFor(streamInfo, ResolvedStreamType.HLS))
+        // Explicit mode checks against the old mode: the flag is ignored outside AUTO.
+        assertThat(
+            heavyAuto.liveTargetOffsetMsFor(streamInfo, ResolvedStreamType.HLS, PlaybackBufferMode.MEDIUM)
+        ).isEqualTo(15_000L)
     }
 
     private fun dataSourceProvider() = PlayerDataSourceFactoryProvider(
@@ -302,5 +354,35 @@ class PlayerMediaSourceFactoryTest {
             .getDeclaredField("compositeSequenceableLoaderFactory")
         field.isAccessible = true
         return requireNotNull(field.get(factory))
+    }
+
+    @Test
+    fun `sidecar subtitles are merged with the main source and absent ones leave it untouched`() {
+        val factory = PlayerMediaSourceFactory(dataSourceProvider())
+        val retryPolicy = PlayerRetryPolicy(
+            streamContext = PlaybackRetryContext(
+                resolvedStreamType = ResolvedStreamType.PROGRESSIVE,
+                timeoutProfile = PlayerTimeoutProfile.VOD
+            ),
+            playbackStarted = { false }
+        )
+        fun source(sidecars: List<SidecarSubtitle>) = factory.create(
+            streamInfo = StreamInfo(
+                url = "https://example.test/Videos/a/stream?static=true",
+                streamType = StreamType.PROGRESSIVE,
+                sidecarSubtitles = sidecars
+            ),
+            resolvedStreamType = ResolvedStreamType.PROGRESSIVE,
+            retryPolicy = retryPolicy
+        ).second
+
+        assertThat(source(emptyList())).isInstanceOf(ProgressiveMediaSource::class.java)
+        assertThat(
+            source(
+                listOf(
+                    SidecarSubtitle("https://example.test/Videos/a/s/Subtitles/3/Stream.srt", MimeTypes.APPLICATION_SUBRIP, "eng")
+                )
+            )
+        ).isInstanceOf(MergingMediaSource::class.java)
     }
 }

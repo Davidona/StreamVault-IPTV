@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -36,12 +37,14 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
 import com.streamvault.core.ui.interaction.TvClickableSurface
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.core.ui.theme.OnSurface
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 
 @Composable
@@ -80,7 +83,7 @@ fun TimeoutValueDialog(
                         stringResource(R.string.settings_timeout_validation)
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (isValid) OnSurfaceDim else com.streamvault.core.ui.theme.ErrorColor
+                    color = if (isValid) TextSecondary else com.streamvault.core.ui.theme.ErrorColor
                 )
             }
         },
@@ -129,7 +132,7 @@ private fun NumericSettingsTextField(
 
     LaunchedEffect(acceptsInput, pendingInputActivation) {
         if (!isTelevisionDevice || !acceptsInput || !pendingInputActivation) return@LaunchedEffect
-        focusRequester.requestFocus()
+        focusRequester.requestFocusSafely()
         keyboardController?.show()
         pendingInputActivation = false
     }
@@ -154,9 +157,18 @@ private fun NumericSettingsTextField(
             .fillMaxWidth()
             .onFocusChanged { hasContainerFocus = it.isFocused }
     ) {
-        Box(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+        val phone = currentAppLayout().isPhone
+        Box(
+            // Phone: a 48dp tall field with the text centred in it.
+            modifier = if (phone) {
+                Modifier.heightIn(min = 48.dp).padding(horizontal = 12.dp)
+            } else {
+                Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
+            },
+            contentAlignment = if (phone) Alignment.CenterStart else Alignment.TopStart
+        ) {
             if (value.isEmpty() && !isFocused) {
-                Text(placeholder, style = MaterialTheme.typography.bodyMedium, color = OnSurfaceDim)
+                Text(placeholder, style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
             }
             BasicTextField(
                 value = fieldValue,
@@ -199,7 +211,7 @@ private fun NumericSettingsTextField(
                         Text(
                             text = placeholder,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = OnSurfaceDim
+                            color = TextSecondary
                         )
                     }
                     innerTextField()
