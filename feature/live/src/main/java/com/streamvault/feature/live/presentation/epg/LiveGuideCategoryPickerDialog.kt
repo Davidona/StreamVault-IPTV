@@ -191,7 +191,8 @@ fun LiveGuideCategoryPickerDialog(
                                 contentColor = if (isSelected) BrowseColors.OnSelectedContainer else BrowseColors.TextPrimary,
                                 focusedContentColor = if (isSelected) BrowseColors.OnSelectedContainer else BrowseColors.TextPrimary
                             ),
-                            scale = ClickableSurfaceDefaults.scale(focusedScale = 1.02f),
+                            // No focus scale: on a row this wide it pushes the ring past the list, which clips it.
+                            scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
                             shape = ClickableSurfaceDefaults.shape(BrowseShapes.Control),
                             // Outside ring: a selected row keeps its pale fill when focused.
                             border = selectableFocusBorder(BrowseShapes.Control)
