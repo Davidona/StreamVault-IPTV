@@ -51,6 +51,7 @@ All notable product changes are recorded in this document.
 - When a channel or movie fails to play you now see the error, instead of an endless spinner or a black screen.
 - A sleep or idle timer now stops playback that runs with the screen off or in the background, and nothing starts again by itself when you return.
 - On phones, a long drag on the seek bar is no longer lost when the player controls hide.
+- Choosing an episode while the next-episode countdown was showing no longer leaves the countdown stuck on screen.
 
 ## [1.3.0]
 

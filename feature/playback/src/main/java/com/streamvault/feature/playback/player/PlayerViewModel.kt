@@ -1393,6 +1393,10 @@ class PlayerViewModel @Inject constructor(
         lastRecordedVodVariantObservationSignature = null
         livePlaybackReadyForCurrentSession = false
         readySideEffectsRequestVersion = null
+        // The countdown belongs to the item being left. Its job dies with the old session, so clear
+        // what it showed too, whichever way the next item was picked.
+        cancelAutoPlay()
+        controlsHeldForScrub = false
         playerEngine.setScrubbingMode(false)
         return sessionId
     }
