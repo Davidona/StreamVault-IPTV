@@ -9,6 +9,18 @@
     <string name="exact_alarm_prompt_open_settings">Mở cài đặt</string>
     <string name="exact_alarm_prompt_schedule_anyway">Vẫn lên lịch</string>
     <string name="exact_alarm_prompt_cancel">Hủy</string>
+    <string name="recording_confirm_stop_title">Dừng ghi?</string>
+    <string name="recording_confirm_stop_body">“%1$s”: phần đã ghi được giữ lại.</string>
+    <string name="recording_confirm_stop_action">Dừng ghi</string>
+    <string name="recording_confirm_keep_recording">Tiếp tục ghi</string>
+    <string name="recording_confirm_delete_title">Xóa bản ghi?</string>
+    <string name="recording_confirm_delete_body">“%1$s” và tệp video của nó sẽ bị xóa vĩnh viễn.</string>
+    <string name="recording_confirm_delete_action">Xóa</string>
+    <string name="recording_confirm_keep">Giữ lại</string>
+    <string name="recording_confirm_series_title">Hủy lịch ghi lặp lại?</string>
+    <string name="recording_confirm_series_body">“%1$s” được ghi lặp lại. Chỉ hủy lần này hay cả chuỗi?</string>
+    <string name="recording_confirm_series_this_time">Chỉ lần này</string>
+    <string name="recording_confirm_series_all">Cả chuỗi</string>
     <string name="pin_entry_backspace">Xóa chữ số cuối</string>
     <string name="search_input_clear">Xóa tìm kiếm</string>
 </resources>

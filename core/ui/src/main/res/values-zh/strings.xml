@@ -9,6 +9,18 @@
     <string name="exact_alarm_prompt_open_settings">打开设置</string>
     <string name="exact_alarm_prompt_schedule_anyway">仍然预约</string>
     <string name="exact_alarm_prompt_cancel">取消</string>
+    <string name="recording_confirm_stop_title">停止录制？</string>
+    <string name="recording_confirm_stop_body">“%1$s”：已录制的内容会保留。</string>
+    <string name="recording_confirm_stop_action">停止录制</string>
+    <string name="recording_confirm_keep_recording">继续录制</string>
+    <string name="recording_confirm_delete_title">删除录制内容？</string>
+    <string name="recording_confirm_delete_body">“%1$s”及其视频文件将被永久删除。</string>
+    <string name="recording_confirm_delete_action">删除</string>
+    <string name="recording_confirm_keep">保留</string>
+    <string name="recording_confirm_series_title">取消重复录制？</string>
+    <string name="recording_confirm_series_body">“%1$s”是重复录制。仅取消本次，还是整个系列？</string>
+    <string name="recording_confirm_series_this_time">仅本次</string>
+    <string name="recording_confirm_series_all">整个系列</string>
     <string name="pin_entry_backspace">删除最后一位数字</string>
     <string name="search_input_clear">清除搜索</string>
 </resources>

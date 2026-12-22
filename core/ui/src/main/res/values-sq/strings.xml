@@ -9,6 +9,18 @@
     <string name="exact_alarm_prompt_open_settings">Hap cilësimet</string>
     <string name="exact_alarm_prompt_schedule_anyway">Planifiko gjithsesi</string>
     <string name="exact_alarm_prompt_cancel">Anulo</string>
+    <string name="recording_confirm_stop_title">Të ndalet regjistrimi?</string>
+    <string name="recording_confirm_stop_body">“%1$s”: ajo që është regjistruar deri tani ruhet.</string>
+    <string name="recording_confirm_stop_action">Ndalo regjistrimin</string>
+    <string name="recording_confirm_keep_recording">Vazhdo regjistrimin</string>
+    <string name="recording_confirm_delete_title">Të fshihet regjistrimi?</string>
+    <string name="recording_confirm_delete_body">“%1$s” dhe skedari i tij video do të fshihen përgjithmonë.</string>
+    <string name="recording_confirm_delete_action">Fshi</string>
+    <string name="recording_confirm_keep">Mbaje</string>
+    <string name="recording_confirm_series_title">Të anulohet regjistrimi i përsëritur?</string>
+    <string name="recording_confirm_series_body">“%1$s” përsëritet. Të anulohet vetëm këtë herë apo e gjithë seria?</string>
+    <string name="recording_confirm_series_this_time">Vetëm këtë herë</string>
+    <string name="recording_confirm_series_all">E gjithë seria</string>
     <string name="pin_entry_backspace">Fshi shifrën e fundit</string>
     <string name="search_input_clear">Pastro kërkimin</string>
 </resources>

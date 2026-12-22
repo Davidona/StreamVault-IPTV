@@ -9,6 +9,18 @@
     <string name="exact_alarm_prompt_open_settings">เปิดการตั้งค่า</string>
     <string name="exact_alarm_prompt_schedule_anyway">ตั้งเวลาต่อไป</string>
     <string name="exact_alarm_prompt_cancel">ยกเลิก</string>
+    <string name="recording_confirm_stop_title">หยุดการบันทึกไหม</string>
+    <string name="recording_confirm_stop_body">“%1$s”: ส่วนที่บันทึกไว้แล้วจะยังอยู่</string>
+    <string name="recording_confirm_stop_action">หยุดบันทึก</string>
+    <string name="recording_confirm_keep_recording">บันทึกต่อ</string>
+    <string name="recording_confirm_delete_title">ลบการบันทึกไหม</string>
+    <string name="recording_confirm_delete_body">“%1$s” และไฟล์วิดีโอจะถูกลบอย่างถาวร</string>
+    <string name="recording_confirm_delete_action">ลบ</string>
+    <string name="recording_confirm_keep">เก็บไว้</string>
+    <string name="recording_confirm_series_title">ยกเลิกการบันทึกแบบทำซ้ำไหม</string>
+    <string name="recording_confirm_series_body">“%1$s” บันทึกซ้ำ ต้องการยกเลิกเฉพาะครั้งนี้หรือทั้งชุด</string>
+    <string name="recording_confirm_series_this_time">เฉพาะครั้งนี้</string>
+    <string name="recording_confirm_series_all">ทั้งชุด</string>
     <string name="pin_entry_backspace">ลบหลักสุดท้าย</string>
     <string name="search_input_clear">ล้างการค้นหา</string>
 </resources>

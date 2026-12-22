@@ -9,6 +9,18 @@
     <string name="exact_alarm_prompt_open_settings">Deschide setările</string>
     <string name="exact_alarm_prompt_schedule_anyway">Programează oricum</string>
     <string name="exact_alarm_prompt_cancel">Anulează</string>
+    <string name="recording_confirm_stop_title">Opriți înregistrarea?</string>
+    <string name="recording_confirm_stop_body">„%1$s”: ce s-a înregistrat până acum se păstrează.</string>
+    <string name="recording_confirm_stop_action">Oprește înregistrarea</string>
+    <string name="recording_confirm_keep_recording">Continuă înregistrarea</string>
+    <string name="recording_confirm_delete_title">Ștergeți înregistrarea?</string>
+    <string name="recording_confirm_delete_body">„%1$s” și fișierul video vor fi șterse definitiv.</string>
+    <string name="recording_confirm_delete_action">Șterge</string>
+    <string name="recording_confirm_keep">Păstrează</string>
+    <string name="recording_confirm_series_title">Anulați înregistrarea recurentă?</string>
+    <string name="recording_confirm_series_body">„%1$s” se repetă. Anulați doar de data aceasta sau toată seria?</string>
+    <string name="recording_confirm_series_this_time">Doar de data aceasta</string>
+    <string name="recording_confirm_series_all">Toată seria</string>
     <string name="pin_entry_backspace">Șterge ultima cifră</string>
     <string name="search_input_clear">Șterge căutarea</string>
 </resources>

@@ -9,6 +9,18 @@
     <string name="exact_alarm_prompt_open_settings">Åbn indstillinger</string>
     <string name="exact_alarm_prompt_schedule_anyway">Planlæg alligevel</string>
     <string name="exact_alarm_prompt_cancel">Annuller</string>
+    <string name="recording_confirm_stop_title">Stop optagelsen?</string>
+    <string name="recording_confirm_stop_body">“%1$s”: det, der er optaget indtil nu, beholdes.</string>
+    <string name="recording_confirm_stop_action">Stop optagelsen</string>
+    <string name="recording_confirm_keep_recording">Fortsæt optagelsen</string>
+    <string name="recording_confirm_delete_title">Slet optagelsen?</string>
+    <string name="recording_confirm_delete_body">“%1$s” og videofilen slettes permanent.</string>
+    <string name="recording_confirm_delete_action">Slet</string>
+    <string name="recording_confirm_keep">Behold</string>
+    <string name="recording_confirm_series_title">Annuller den gentagne optagelse?</string>
+    <string name="recording_confirm_series_body">“%1$s” gentages. Vil du kun annullere denne gang eller hele serien?</string>
+    <string name="recording_confirm_series_this_time">Kun denne gang</string>
+    <string name="recording_confirm_series_all">Hele serien</string>
     <string name="pin_entry_backspace">Slet sidste ciffer</string>
     <string name="search_input_clear">Ryd søgning</string>
 </resources>

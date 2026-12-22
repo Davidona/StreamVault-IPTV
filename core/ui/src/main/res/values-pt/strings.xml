@@ -9,6 +9,18 @@
     <string name="exact_alarm_prompt_open_settings">Abrir configurações</string>
     <string name="exact_alarm_prompt_schedule_anyway">Agendar mesmo assim</string>
     <string name="exact_alarm_prompt_cancel">Cancelar</string>
+    <string name="recording_confirm_stop_title">Parar a gravação?</string>
+    <string name="recording_confirm_stop_body">“%1$s”: o que foi gravado até agora é mantido.</string>
+    <string name="recording_confirm_stop_action">Parar gravação</string>
+    <string name="recording_confirm_keep_recording">Continuar gravando</string>
+    <string name="recording_confirm_delete_title">Excluir a gravação?</string>
+    <string name="recording_confirm_delete_body">“%1$s” e o arquivo de vídeo serão excluídos permanentemente.</string>
+    <string name="recording_confirm_delete_action">Excluir</string>
+    <string name="recording_confirm_keep">Manter</string>
+    <string name="recording_confirm_series_title">Cancelar a gravação recorrente?</string>
+    <string name="recording_confirm_series_body">“%1$s” se repete. Cancelar só desta vez ou a série inteira?</string>
+    <string name="recording_confirm_series_this_time">Só desta vez</string>
+    <string name="recording_confirm_series_all">Série inteira</string>
     <string name="pin_entry_backspace">Apagar o último dígito</string>
     <string name="search_input_clear">Limpar pesquisa</string>
 </resources>

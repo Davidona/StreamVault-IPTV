@@ -9,6 +9,18 @@
     <string name="exact_alarm_prompt_open_settings">Ayarları aç</string>
     <string name="exact_alarm_prompt_schedule_anyway">Yine de zamanla</string>
     <string name="exact_alarm_prompt_cancel">İptal</string>
+    <string name="recording_confirm_stop_title">Kayıt durdurulsun mu?</string>
+    <string name="recording_confirm_stop_body">“%1$s”: şimdiye kadar kaydedilen bölüm saklanır.</string>
+    <string name="recording_confirm_stop_action">Kaydı durdur</string>
+    <string name="recording_confirm_keep_recording">Kayda devam et</string>
+    <string name="recording_confirm_delete_title">Kayıt silinsin mi?</string>
+    <string name="recording_confirm_delete_body">“%1$s” ve video dosyası kalıcı olarak silinecek.</string>
+    <string name="recording_confirm_delete_action">Sil</string>
+    <string name="recording_confirm_keep">Sakla</string>
+    <string name="recording_confirm_series_title">Yinelenen kayıt iptal edilsin mi?</string>
+    <string name="recording_confirm_series_body">“%1$s” yineleniyor. Yalnızca bu kez mi, tüm seri mi iptal edilsin?</string>
+    <string name="recording_confirm_series_this_time">Yalnızca bu kez</string>
+    <string name="recording_confirm_series_all">Tüm seri</string>
     <string name="pin_entry_backspace">Son rakamı sil</string>
     <string name="search_input_clear">Aramayı temizle</string>
 </resources>

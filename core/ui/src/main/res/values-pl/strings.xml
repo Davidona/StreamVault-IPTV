@@ -9,6 +9,18 @@
     <string name="exact_alarm_prompt_open_settings">Otwórz ustawienia</string>
     <string name="exact_alarm_prompt_schedule_anyway">Zaplanuj mimo to</string>
     <string name="exact_alarm_prompt_cancel">Anuluj</string>
+    <string name="recording_confirm_stop_title">Zatrzymać nagrywanie?</string>
+    <string name="recording_confirm_stop_body">„%1$s”: dotychczas nagrany materiał zostanie zachowany.</string>
+    <string name="recording_confirm_stop_action">Zatrzymaj nagrywanie</string>
+    <string name="recording_confirm_keep_recording">Nagrywaj dalej</string>
+    <string name="recording_confirm_delete_title">Usunąć nagranie?</string>
+    <string name="recording_confirm_delete_body">„%1$s” i jego plik wideo zostaną trwale usunięte.</string>
+    <string name="recording_confirm_delete_action">Usuń</string>
+    <string name="recording_confirm_keep">Zachowaj</string>
+    <string name="recording_confirm_series_title">Anulować nagrywanie cykliczne?</string>
+    <string name="recording_confirm_series_body">„%1$s” się powtarza. Anulować tylko tym razem czy całą serię?</string>
+    <string name="recording_confirm_series_this_time">Tylko tym razem</string>
+    <string name="recording_confirm_series_all">Całą serię</string>
     <string name="pin_entry_backspace">Usuń ostatnią cyfrę</string>
     <string name="search_input_clear">Wyczyść wyszukiwanie</string>
 </resources>

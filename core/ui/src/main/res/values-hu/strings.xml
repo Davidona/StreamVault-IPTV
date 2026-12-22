@@ -9,6 +9,18 @@
     <string name="exact_alarm_prompt_open_settings">Beállítások megnyitása</string>
     <string name="exact_alarm_prompt_schedule_anyway">Ütemezés mindenképp</string>
     <string name="exact_alarm_prompt_cancel">Mégse</string>
+    <string name="recording_confirm_stop_title">Leállítja a felvételt?</string>
+    <string name="recording_confirm_stop_body">„%1$s”: az eddig felvett rész megmarad.</string>
+    <string name="recording_confirm_stop_action">Felvétel leállítása</string>
+    <string name="recording_confirm_keep_recording">Felvétel folytatása</string>
+    <string name="recording_confirm_delete_title">Törli a felvételt?</string>
+    <string name="recording_confirm_delete_body">A(z) „%1$s” és a videofájlja véglegesen törlődik.</string>
+    <string name="recording_confirm_delete_action">Törlés</string>
+    <string name="recording_confirm_keep">Megtartás</string>
+    <string name="recording_confirm_series_title">Törli az ismétlődő felvételt?</string>
+    <string name="recording_confirm_series_body">A(z) „%1$s” ismétlődik. Csak ezt az alkalmat törli, vagy a teljes sorozatot?</string>
+    <string name="recording_confirm_series_this_time">Csak most</string>
+    <string name="recording_confirm_series_all">Teljes sorozat</string>
     <string name="pin_entry_backspace">Utolsó számjegy törlése</string>
     <string name="search_input_clear">Keresés törlése</string>
 </resources>

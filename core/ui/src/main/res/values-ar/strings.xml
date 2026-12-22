@@ -9,6 +9,18 @@
     <string name="exact_alarm_prompt_open_settings">فتح الإعدادات</string>
     <string name="exact_alarm_prompt_schedule_anyway">الجدولة على أي حال</string>
     <string name="exact_alarm_prompt_cancel">إلغاء</string>
+    <string name="recording_confirm_stop_title">إيقاف التسجيل؟</string>
+    <string name="recording_confirm_stop_body">«%1$s»: سيتم الاحتفاظ بما سُجّل حتى الآن.</string>
+    <string name="recording_confirm_stop_action">إيقاف التسجيل</string>
+    <string name="recording_confirm_keep_recording">متابعة التسجيل</string>
+    <string name="recording_confirm_delete_title">حذف التسجيل؟</string>
+    <string name="recording_confirm_delete_body">سيتم حذف «%1$s» وملف الفيديو الخاص به نهائيًا.</string>
+    <string name="recording_confirm_delete_action">حذف</string>
+    <string name="recording_confirm_keep">إبقاء</string>
+    <string name="recording_confirm_series_title">إلغاء التسجيل المتكرر؟</string>
+    <string name="recording_confirm_series_body">«%1$s» يتكرر. هل تريد إلغاء هذه المرة فقط أم السلسلة بأكملها؟</string>
+    <string name="recording_confirm_series_this_time">هذه المرة فقط</string>
+    <string name="recording_confirm_series_all">السلسلة بأكملها</string>
     <string name="pin_entry_backspace">حذف الرقم الأخير</string>
     <string name="search_input_clear">مسح البحث</string>
 </resources>

@@ -84,6 +84,8 @@ import com.streamvault.feature.playback.api.PlaybackSingleStreamSaveContent
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.platform.ExactAlarmPromptDialog
+import com.streamvault.core.ui.platform.RecordingConfirmDialog
+import com.streamvault.core.ui.platform.rememberRecordingConfirmGate
 import com.streamvault.core.ui.platform.rememberExactAlarmGate
 import com.streamvault.core.ui.platform.rememberNotificationPermissionGate
 import com.streamvault.feature.playback.player.overlay.ChannelInfoOverlay
@@ -198,6 +200,9 @@ fun PlayerScreen(
     // Scheduled recordings only: "record now" needs no exact alarm.
     val exactAlarmGate = rememberExactAlarmGate()
     ExactAlarmPromptDialog(exactAlarmGate)
+    val recordingConfirmGate = rememberRecordingConfirmGate()
+    RecordingConfirmDialog(recordingConfirmGate)
+    val stopRecording: () -> Unit = { viewModel.stopCurrentRecording(recordingConfirmGate) }
     val runScheduleAction: (() -> Unit) -> Unit = { action ->
         exactAlarmGate.runScheduleAction { notificationPermissionGate.runRecordingAction(action) }
     }
@@ -1235,6 +1240,7 @@ fun PlayerScreen(
             onEnterPictureInPicture = enterPictureInPicture,
             onRunRecordingAction = notificationPermissionGate::runRecordingAction,
             onRunScheduleAction = runScheduleAction,
+            onStopRecording = stopRecording,
             onOpenCastRouteChooser = { playbackPlatformHost?.openCastRouteChooser() },
             onOpenExternalPlayer = openExternalPlayerFromOverlay,
             onScheduleByTime = { showScheduleByTimeDialog = true },
@@ -1466,6 +1472,7 @@ fun PlayerScreen(
                 onEnterPictureInPicture = enterPictureInPicture,
                 onRunRecordingAction = notificationPermissionGate::runRecordingAction,
                 onRunScheduleAction = runScheduleAction,
+                onStopRecording = stopRecording,
                 onOpenCastRouteChooser = { playbackPlatformHost?.openCastRouteChooser() },
                 onScheduleByTime = { showScheduleByTimeDialog = true },
                 onAddToPlaylist = openSaveDialog,

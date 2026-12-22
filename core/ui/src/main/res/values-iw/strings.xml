@@ -9,6 +9,18 @@
     <string name="exact_alarm_prompt_open_settings">פתיחת ההגדרות</string>
     <string name="exact_alarm_prompt_schedule_anyway">לתזמן בכל זאת</string>
     <string name="exact_alarm_prompt_cancel">ביטול</string>
+    <string name="recording_confirm_stop_title">לעצור את ההקלטה?</string>
+    <string name="recording_confirm_stop_body">\"%1$s\": מה שהוקלט עד עכשיו נשמר.</string>
+    <string name="recording_confirm_stop_action">עצירת ההקלטה</string>
+    <string name="recording_confirm_keep_recording">המשך הקלטה</string>
+    <string name="recording_confirm_delete_title">למחוק את ההקלטה?</string>
+    <string name="recording_confirm_delete_body">\"%1$s\" וקובץ הווידאו שלה יימחקו לצמיתות.</string>
+    <string name="recording_confirm_delete_action">מחיקה</string>
+    <string name="recording_confirm_keep">השארה</string>
+    <string name="recording_confirm_series_title">לבטל הקלטה חוזרת?</string>
+    <string name="recording_confirm_series_body">\"%1$s\" חוזרת. לבטל רק את הפעם הזו או את כל הסדרה?</string>
+    <string name="recording_confirm_series_this_time">רק הפעם</string>
+    <string name="recording_confirm_series_all">כל הסדרה</string>
     <string name="pin_entry_backspace">מחיקת הספרה האחרונה</string>
     <string name="search_input_clear">ניקוי החיפוש</string>
 </resources>

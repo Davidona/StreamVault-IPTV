@@ -65,6 +65,14 @@ class PlayerRecordingCoordinator @Inject constructor(
     internal suspend fun stopRecording(recordingId: String): Result<Unit> =
         recordingManager.stopRecording(recordingId)
 
+    /** Ends a scheduled recording; for a repeating one, the whole series. */
+    internal suspend fun cancelRecording(recordingId: String): Result<Unit> =
+        recordingManager.cancelRecording(recordingId)
+
+    /** Leaves out one airing of a repeating recording. */
+    internal suspend fun skipOccurrence(recordingId: String): Result<Unit> =
+        recordingManager.skipOccurrence(recordingId)
+
     /** False when exact alarms are denied, so scheduled recordings are armed inexactly and may start late. */
     internal fun canScheduleExactAlarms(): Boolean = recordingManager.canScheduleExactAlarms()
 

@@ -9,6 +9,18 @@
     <string name="exact_alarm_prompt_open_settings">設定を開く</string>
     <string name="exact_alarm_prompt_schedule_anyway">このまま予約</string>
     <string name="exact_alarm_prompt_cancel">キャンセル</string>
+    <string name="recording_confirm_stop_title">録画を停止しますか？</string>
+    <string name="recording_confirm_stop_body">「%1$s」：ここまで録画した内容は保持されます。</string>
+    <string name="recording_confirm_stop_action">録画を停止</string>
+    <string name="recording_confirm_keep_recording">録画を続ける</string>
+    <string name="recording_confirm_delete_title">録画を削除しますか？</string>
+    <string name="recording_confirm_delete_body">「%1$s」とその動画ファイルは完全に削除されます。</string>
+    <string name="recording_confirm_delete_action">削除</string>
+    <string name="recording_confirm_keep">残す</string>
+    <string name="recording_confirm_series_title">繰り返し録画を取り消しますか？</string>
+    <string name="recording_confirm_series_body">「%1$s」は繰り返し録画です。今回だけ取り消しますか、それともすべて取り消しますか？</string>
+    <string name="recording_confirm_series_this_time">今回のみ</string>
+    <string name="recording_confirm_series_all">すべて</string>
     <string name="pin_entry_backspace">最後の数字を削除</string>
     <string name="search_input_clear">検索をクリア</string>
 </resources>

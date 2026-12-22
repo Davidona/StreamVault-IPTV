@@ -9,6 +9,18 @@
     <string name="exact_alarm_prompt_open_settings">باز کردن تنظیمات</string>
     <string name="exact_alarm_prompt_schedule_anyway">در هر صورت زمان‌بندی شود</string>
     <string name="exact_alarm_prompt_cancel">لغو</string>
+    <string name="recording_confirm_stop_title">ضبط متوقف شود؟</string>
+    <string name="recording_confirm_stop_body">«%1$s»: آنچه تاکنون ضبط شده نگه داشته می‌شود.</string>
+    <string name="recording_confirm_stop_action">توقف ضبط</string>
+    <string name="recording_confirm_keep_recording">ادامه ضبط</string>
+    <string name="recording_confirm_delete_title">ضبط حذف شود؟</string>
+    <string name="recording_confirm_delete_body">«%1$s» و فایل ویدیویی آن برای همیشه حذف می‌شود.</string>
+    <string name="recording_confirm_delete_action">حذف</string>
+    <string name="recording_confirm_keep">نگه داشتن</string>
+    <string name="recording_confirm_series_title">ضبط تکرارشونده لغو شود؟</string>
+    <string name="recording_confirm_series_body">«%1$s» تکرار می‌شود. فقط این بار لغو شود یا کل مجموعه؟</string>
+    <string name="recording_confirm_series_this_time">فقط این بار</string>
+    <string name="recording_confirm_series_all">کل مجموعه</string>
     <string name="pin_entry_backspace">حذف آخرین رقم</string>
     <string name="search_input_clear">پاک کردن جستجو</string>
 </resources>

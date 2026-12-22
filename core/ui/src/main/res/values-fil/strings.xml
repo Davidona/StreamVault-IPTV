@@ -9,6 +9,18 @@
     <string name="exact_alarm_prompt_open_settings">Buksan ang mga setting</string>
     <string name="exact_alarm_prompt_schedule_anyway">I-iskedyul pa rin</string>
     <string name="exact_alarm_prompt_cancel">Kanselahin</string>
+    <string name="recording_confirm_stop_title">Ihinto ang pag-record?</string>
+    <string name="recording_confirm_stop_body">“%1$s”: itatago ang na-record na sa ngayon.</string>
+    <string name="recording_confirm_stop_action">Ihinto ang pag-record</string>
+    <string name="recording_confirm_keep_recording">Ituloy ang pag-record</string>
+    <string name="recording_confirm_delete_title">I-delete ang recording?</string>
+    <string name="recording_confirm_delete_body">Permanenteng made-delete ang “%1$s” at ang video file nito.</string>
+    <string name="recording_confirm_delete_action">I-delete</string>
+    <string name="recording_confirm_keep">Itago</string>
+    <string name="recording_confirm_series_title">Kanselahin ang umuulit na recording?</string>
+    <string name="recording_confirm_series_body">Umuulit ang “%1$s”. Ngayon lang ba ang kakanselahin, o ang buong serye?</string>
+    <string name="recording_confirm_series_this_time">Ngayon lang</string>
+    <string name="recording_confirm_series_all">Buong serye</string>
     <string name="pin_entry_backspace">Burahin ang huling digit</string>
     <string name="search_input_clear">I-clear ang paghahanap</string>
 </resources>

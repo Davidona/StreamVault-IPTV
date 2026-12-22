@@ -9,6 +9,18 @@
     <string name="exact_alarm_prompt_open_settings">Відкрити налаштування</string>
     <string name="exact_alarm_prompt_schedule_anyway">Усе одно запланувати</string>
     <string name="exact_alarm_prompt_cancel">Скасувати</string>
+    <string name="recording_confirm_stop_title">Зупинити запис?</string>
+    <string name="recording_confirm_stop_body">«%1$s»: уже записане буде збережено.</string>
+    <string name="recording_confirm_stop_action">Зупинити запис</string>
+    <string name="recording_confirm_keep_recording">Продовжити запис</string>
+    <string name="recording_confirm_delete_title">Видалити запис?</string>
+    <string name="recording_confirm_delete_body">«%1$s» і відеофайл буде видалено назавжди.</string>
+    <string name="recording_confirm_delete_action">Видалити</string>
+    <string name="recording_confirm_keep">Залишити</string>
+    <string name="recording_confirm_series_title">Скасувати повторюваний запис?</string>
+    <string name="recording_confirm_series_body">«%1$s» повторюється. Скасувати лише цього разу чи всю серію?</string>
+    <string name="recording_confirm_series_this_time">Лише цього разу</string>
+    <string name="recording_confirm_series_all">Всю серію</string>
     <string name="pin_entry_backspace">Видалити останню цифру</string>
     <string name="search_input_clear">Очистити пошук</string>
 </resources>

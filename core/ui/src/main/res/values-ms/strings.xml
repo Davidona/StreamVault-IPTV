@@ -9,6 +9,18 @@
     <string name="exact_alarm_prompt_open_settings">Buka tetapan</string>
     <string name="exact_alarm_prompt_schedule_anyway">Jadualkan juga</string>
     <string name="exact_alarm_prompt_cancel">Batal</string>
+    <string name="recording_confirm_stop_title">Hentikan rakaman?</string>
+    <string name="recording_confirm_stop_body">“%1$s”: apa yang telah dirakam disimpan.</string>
+    <string name="recording_confirm_stop_action">Hentikan rakaman</string>
+    <string name="recording_confirm_keep_recording">Terus merakam</string>
+    <string name="recording_confirm_delete_title">Padam rakaman?</string>
+    <string name="recording_confirm_delete_body">“%1$s” dan fail videonya akan dipadamkan secara kekal.</string>
+    <string name="recording_confirm_delete_action">Padam</string>
+    <string name="recording_confirm_keep">Simpan</string>
+    <string name="recording_confirm_series_title">Batalkan rakaman berulang?</string>
+    <string name="recording_confirm_series_body">“%1$s” berulang. Batalkan kali ini sahaja atau keseluruhan siri?</string>
+    <string name="recording_confirm_series_this_time">Kali ini sahaja</string>
+    <string name="recording_confirm_series_all">Seluruh siri</string>
     <string name="pin_entry_backspace">Padam digit terakhir</string>
     <string name="search_input_clear">Kosongkan carian</string>
 </resources>

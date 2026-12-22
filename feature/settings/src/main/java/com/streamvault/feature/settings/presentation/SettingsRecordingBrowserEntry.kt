@@ -1,8 +1,12 @@
 package com.streamvault.feature.settings.presentation
 
 import androidx.compose.runtime.Composable
+import com.streamvault.domain.model.RecordingItem
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.platform.ExactAlarmPromptDialog
+import com.streamvault.core.ui.platform.RecordingAction
+import com.streamvault.core.ui.platform.RecordingConfirmDialog
+import com.streamvault.core.ui.platform.rememberRecordingConfirmGate
 import com.streamvault.core.ui.platform.rememberExactAlarmGate
 import com.streamvault.feature.settings.api.SettingsPlatformHost
 import com.streamvault.feature.settings.api.SettingsRecordingPlaybackRequest
@@ -21,6 +25,15 @@ internal fun SettingsRecordingBrowserDialog(
 
     // Retrying and re-enabling schedule a recording too.
     val exactAlarmGate = rememberExactAlarmGate()
+    // One press on the remote must not lose a recording or a series.
+    val confirmGate = rememberRecordingConfirmGate()
+    fun confirmFirst(action: RecordingAction, item: RecordingItem, run: () -> Unit) = confirmGate.request(
+        action = action,
+        name = item.programTitle ?: item.channelName,
+        repeats = item.recurringRuleId != null,
+        onConfirm = run,
+        onThisTimeOnly = { viewModel.skipOccurrence(item.id) }
+    )
 
     RecordingBrowserDialog(
         recordingItems = uiState.recordingItems,
@@ -44,10 +57,12 @@ internal fun SettingsRecordingBrowserDialog(
                 )
             }
         },
-        onStop = { item -> viewModel.stopRecording(item.id) },
-        onCancel = { item -> viewModel.cancelRecording(item.id) },
+        onStop = { item -> confirmFirst(RecordingAction.STOP, item) { viewModel.stopRecording(item.id) } },
+        onCancel = { item ->
+            confirmFirst(RecordingAction.CANCEL_SCHEDULE, item) { viewModel.cancelRecording(item.id) }
+        },
         onSkipOccurrence = { item -> viewModel.skipOccurrence(item.id) },
-        onDelete = { item -> viewModel.deleteRecording(item.id) },
+        onDelete = { item -> confirmFirst(RecordingAction.DELETE, item) { viewModel.deleteRecording(item.id) } },
         onRetry = { item -> exactAlarmGate.runScheduleAction { viewModel.retryRecording(item.id) } },
         onToggleSchedule = { item, enabled ->
             if (enabled) {
@@ -59,6 +74,7 @@ internal fun SettingsRecordingBrowserDialog(
         appTimeFormat = uiState.appTimeFormat,
         isTelevisionDevice = rememberIsTelevisionDevice()
     )
-    // After the browser, so the question opens above it.
+    // After the browser, so the questions open above it.
     ExactAlarmPromptDialog(exactAlarmGate)
+    RecordingConfirmDialog(confirmGate)
 }

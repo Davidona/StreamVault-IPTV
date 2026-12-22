@@ -9,6 +9,18 @@
     <string name="exact_alarm_prompt_open_settings">Άνοιγμα ρυθμίσεων</string>
     <string name="exact_alarm_prompt_schedule_anyway">Προγραμματισμός ούτως ή άλλως</string>
     <string name="exact_alarm_prompt_cancel">Ακύρωση</string>
+    <string name="recording_confirm_stop_title">Διακοπή εγγραφής;</string>
+    <string name="recording_confirm_stop_body">«%1$s»: ό,τι έχει εγγραφεί μέχρι τώρα διατηρείται.</string>
+    <string name="recording_confirm_stop_action">Διακοπή εγγραφής</string>
+    <string name="recording_confirm_keep_recording">Συνέχιση εγγραφής</string>
+    <string name="recording_confirm_delete_title">Διαγραφή εγγραφής;</string>
+    <string name="recording_confirm_delete_body">Το «%1$s» και το αρχείο βίντεό του θα διαγραφούν οριστικά.</string>
+    <string name="recording_confirm_delete_action">Διαγραφή</string>
+    <string name="recording_confirm_keep">Διατήρηση</string>
+    <string name="recording_confirm_series_title">Ακύρωση επαναλαμβανόμενης εγγραφής;</string>
+    <string name="recording_confirm_series_body">Το «%1$s» επαναλαμβάνεται. Να ακυρωθεί μόνο αυτή τη φορά ή ολόκληρη η σειρά;</string>
+    <string name="recording_confirm_series_this_time">Μόνο αυτή τη φορά</string>
+    <string name="recording_confirm_series_all">Ολόκληρη η σειρά</string>
     <string name="pin_entry_backspace">Διαγραφή τελευταίου ψηφίου</string>
     <string name="search_input_clear">Απαλοιφή αναζήτησης</string>
 </resources>

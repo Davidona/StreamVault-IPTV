@@ -9,6 +9,18 @@
     <string name="exact_alarm_prompt_open_settings">Instellingen openen</string>
     <string name="exact_alarm_prompt_schedule_anyway">Toch plannen</string>
     <string name="exact_alarm_prompt_cancel">Annuleren</string>
+    <string name="recording_confirm_stop_title">Opname stoppen?</string>
+    <string name="recording_confirm_stop_body">‘%1$s’: wat tot nu toe is opgenomen, blijft bewaard.</string>
+    <string name="recording_confirm_stop_action">Opname stoppen</string>
+    <string name="recording_confirm_keep_recording">Blijven opnemen</string>
+    <string name="recording_confirm_delete_title">Opname verwijderen?</string>
+    <string name="recording_confirm_delete_body">‘%1$s’ en het videobestand worden definitief verwijderd.</string>
+    <string name="recording_confirm_delete_action">Verwijderen</string>
+    <string name="recording_confirm_keep">Behouden</string>
+    <string name="recording_confirm_series_title">Herhaalde opname annuleren?</string>
+    <string name="recording_confirm_series_body">‘%1$s’ wordt herhaald. Alleen deze keer annuleren of de hele reeks?</string>
+    <string name="recording_confirm_series_this_time">Alleen deze keer</string>
+    <string name="recording_confirm_series_all">Hele reeks</string>
     <string name="pin_entry_backspace">Laatste cijfer verwijderen</string>
     <string name="search_input_clear">Zoekopdracht wissen</string>
 </resources>

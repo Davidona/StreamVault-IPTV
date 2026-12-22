@@ -9,6 +9,18 @@
     <string name="exact_alarm_prompt_open_settings">Otvori podešavanja</string>
     <string name="exact_alarm_prompt_schedule_anyway">Ipak zakaži</string>
     <string name="exact_alarm_prompt_cancel">Otkaži</string>
+    <string name="recording_confirm_stop_title">Зауставити снимање?</string>
+    <string name="recording_confirm_stop_body">„%1$s“: до сада снимљено се задржава.</string>
+    <string name="recording_confirm_stop_action">Заустави снимање</string>
+    <string name="recording_confirm_keep_recording">Настави снимање</string>
+    <string name="recording_confirm_delete_title">Избрисати снимак?</string>
+    <string name="recording_confirm_delete_body">„%1$s“ и припадајућа видео датотека биће трајно избрисани.</string>
+    <string name="recording_confirm_delete_action">Избриши</string>
+    <string name="recording_confirm_keep">Задржи</string>
+    <string name="recording_confirm_series_title">Отказати снимање које се понавља?</string>
+    <string name="recording_confirm_series_body">„%1$s“ се понавља. Отказати само овај пут или целу серију?</string>
+    <string name="recording_confirm_series_this_time">Само овај пут</string>
+    <string name="recording_confirm_series_all">Целу серију</string>
     <string name="pin_entry_backspace">Обриши последњу цифру</string>
     <string name="search_input_clear">Обриши претрагу</string>
 </resources>

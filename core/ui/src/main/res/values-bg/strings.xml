@@ -9,6 +9,18 @@
     <string name="exact_alarm_prompt_open_settings">Отваряне на настройките</string>
     <string name="exact_alarm_prompt_schedule_anyway">Насрочи въпреки това</string>
     <string name="exact_alarm_prompt_cancel">Отказ</string>
+    <string name="recording_confirm_stop_title">Спиране на записа?</string>
+    <string name="recording_confirm_stop_body">„%1$s“: записаното досега се запазва.</string>
+    <string name="recording_confirm_stop_action">Спиране на записа</string>
+    <string name="recording_confirm_keep_recording">Продължаване на записа</string>
+    <string name="recording_confirm_delete_title">Изтриване на записа?</string>
+    <string name="recording_confirm_delete_body">„%1$s“ и видеофайлът му ще бъдат изтрити окончателно.</string>
+    <string name="recording_confirm_delete_action">Изтриване</string>
+    <string name="recording_confirm_keep">Запазване</string>
+    <string name="recording_confirm_series_title">Отмяна на повтарящия се запис?</string>
+    <string name="recording_confirm_series_body">„%1$s“ се повтаря. Да се отмени само този път или цялата поредица?</string>
+    <string name="recording_confirm_series_this_time">Само този път</string>
+    <string name="recording_confirm_series_all">Цялата поредица</string>
     <string name="pin_entry_backspace">Изтриване на последната цифра</string>
     <string name="search_input_clear">Изчистване на търсенето</string>
 </resources>

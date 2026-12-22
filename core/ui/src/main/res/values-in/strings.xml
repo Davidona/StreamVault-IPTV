@@ -9,6 +9,18 @@
     <string name="exact_alarm_prompt_open_settings">Buka setelan</string>
     <string name="exact_alarm_prompt_schedule_anyway">Tetap jadwalkan</string>
     <string name="exact_alarm_prompt_cancel">Batal</string>
+    <string name="recording_confirm_stop_title">Hentikan rekaman?</string>
+    <string name="recording_confirm_stop_body">“%1$s”: yang sudah direkam tetap disimpan.</string>
+    <string name="recording_confirm_stop_action">Hentikan rekaman</string>
+    <string name="recording_confirm_keep_recording">Lanjutkan merekam</string>
+    <string name="recording_confirm_delete_title">Hapus rekaman?</string>
+    <string name="recording_confirm_delete_body">“%1$s” beserta file videonya akan dihapus permanen.</string>
+    <string name="recording_confirm_delete_action">Hapus</string>
+    <string name="recording_confirm_keep">Simpan</string>
+    <string name="recording_confirm_series_title">Batalkan rekaman berulang?</string>
+    <string name="recording_confirm_series_body">“%1$s” berulang. Batalkan kali ini saja, atau seluruh seri?</string>
+    <string name="recording_confirm_series_this_time">Kali ini saja</string>
+    <string name="recording_confirm_series_all">Seluruh seri</string>
     <string name="pin_entry_backspace">Hapus digit terakhir</string>
     <string name="search_input_clear">Hapus pencarian</string>
 </resources>

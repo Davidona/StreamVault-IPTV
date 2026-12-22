@@ -9,6 +9,18 @@
     <string name="exact_alarm_prompt_open_settings">सेटिंग खोलें</string>
     <string name="exact_alarm_prompt_schedule_anyway">फिर भी शेड्यूल करें</string>
     <string name="exact_alarm_prompt_cancel">रद्द करें</string>
+    <string name="recording_confirm_stop_title">रिकॉर्डिंग रोकें?</string>
+    <string name="recording_confirm_stop_body">“%1$s”: अब तक जो रिकॉर्ड हुआ है वह रखा जाएगा।</string>
+    <string name="recording_confirm_stop_action">रिकॉर्डिंग रोकें</string>
+    <string name="recording_confirm_keep_recording">रिकॉर्डिंग जारी रखें</string>
+    <string name="recording_confirm_delete_title">रिकॉर्डिंग हटाएँ?</string>
+    <string name="recording_confirm_delete_body">“%1$s” और इसकी वीडियो फ़ाइल हमेशा के लिए हटा दी जाएगी।</string>
+    <string name="recording_confirm_delete_action">हटाएँ</string>
+    <string name="recording_confirm_keep">रखें</string>
+    <string name="recording_confirm_series_title">दोहराई जाने वाली रिकॉर्डिंग रद्द करें?</string>
+    <string name="recording_confirm_series_body">“%1$s” दोहराया जाता है। केवल इस बार रद्द करें या पूरी शृंखला?</string>
+    <string name="recording_confirm_series_this_time">केवल इस बार</string>
+    <string name="recording_confirm_series_all">पूरी शृंखला</string>
     <string name="pin_entry_backspace">अंतिम अंक हटाएं</string>
     <string name="search_input_clear">खोज साफ़ करें</string>
 </resources>

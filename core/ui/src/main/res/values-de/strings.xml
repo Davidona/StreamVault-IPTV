@@ -9,6 +9,18 @@
     <string name="exact_alarm_prompt_open_settings">Einstellungen öffnen</string>
     <string name="exact_alarm_prompt_schedule_anyway">Trotzdem planen</string>
     <string name="exact_alarm_prompt_cancel">Abbrechen</string>
+    <string name="recording_confirm_stop_title">Aufnahme stoppen?</string>
+    <string name="recording_confirm_stop_body">„%1$s“: Das bisher Aufgenommene bleibt erhalten.</string>
+    <string name="recording_confirm_stop_action">Aufnahme stoppen</string>
+    <string name="recording_confirm_keep_recording">Weiter aufnehmen</string>
+    <string name="recording_confirm_delete_title">Aufnahme löschen?</string>
+    <string name="recording_confirm_delete_body">„%1$s“ und die Videodatei werden dauerhaft gelöscht.</string>
+    <string name="recording_confirm_delete_action">Löschen</string>
+    <string name="recording_confirm_keep">Behalten</string>
+    <string name="recording_confirm_series_title">Wiederholte Aufnahme abbrechen?</string>
+    <string name="recording_confirm_series_body">„%1$s“ wird wiederholt. Nur dieses Mal abbrechen oder die ganze Serie?</string>
+    <string name="recording_confirm_series_this_time">Nur dieses Mal</string>
+    <string name="recording_confirm_series_all">Ganze Serie</string>
     <string name="pin_entry_backspace">Letzte Ziffer löschen</string>
     <string name="search_input_clear">Suche löschen</string>
 </resources>

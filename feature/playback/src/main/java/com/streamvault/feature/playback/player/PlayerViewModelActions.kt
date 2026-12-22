@@ -1,5 +1,8 @@
 package com.streamvault.feature.playback.player
 
+import com.streamvault.core.ui.platform.RecordingAction
+import com.streamvault.core.ui.platform.RecordingConfirmGate
+import com.streamvault.domain.model.RecordingStatus
 import androidx.lifecycle.viewModelScope
 import com.streamvault.feature.playback.R
 import com.streamvault.domain.model.ContentType
@@ -486,10 +489,30 @@ private fun PlayerViewModel.recordingScheduledNotice(
     title
 )
 
-fun PlayerViewModel.stopCurrentRecording() {
+/** Stops the channel's running recording, or cancels its scheduled one, asking first where that loses something. */
+fun PlayerViewModel.stopCurrentRecording(confirmGate: RecordingConfirmGate) {
     val recording = currentChannelRecording.value ?: return
+    val running = recording.status == RecordingStatus.RECORDING
+    val repeats = recording.recurringRuleId != null
+    fun end(command: suspend (String) -> Result<Unit>) {
+        endRecording { command(recording.id) }
+    }
+    confirmGate.request(
+        action = if (running) RecordingAction.STOP else RecordingAction.CANCEL_SCHEDULE,
+        name = recording.programTitle ?: recording.channelName,
+        repeats = repeats,
+        onConfirm = {
+            // Stopping a scheduled run alone would leave a series without its next run.
+            if (!running && repeats) end(playerRecordingCoordinator::cancelRecording)
+            else end(playerRecordingCoordinator::stopRecording)
+        },
+        onThisTimeOnly = { end(playerRecordingCoordinator::skipOccurrence) }
+    )
+}
+
+private fun PlayerViewModel.endRecording(command: suspend () -> Result<Unit>) {
     viewModelScope.launch {
-        val result = playerRecordingCoordinator.stopRecording(recording.id)
+        val result = command()
         showPlayerNotice(
             message = if (result is Result.Error) {
                 appContext.getString(R.string.player_recording_failed_notice)

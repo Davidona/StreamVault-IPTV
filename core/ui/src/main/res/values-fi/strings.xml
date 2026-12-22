@@ -9,6 +9,18 @@
     <string name="exact_alarm_prompt_open_settings">Avaa asetukset</string>
     <string name="exact_alarm_prompt_schedule_anyway">Ajasta silti</string>
     <string name="exact_alarm_prompt_cancel">Peruuta</string>
+    <string name="recording_confirm_stop_title">Lopetetaanko tallennus?</string>
+    <string name="recording_confirm_stop_body">”%1$s”: tähän mennessä tallennettu säilytetään.</string>
+    <string name="recording_confirm_stop_action">Lopeta tallennus</string>
+    <string name="recording_confirm_keep_recording">Jatka tallennusta</string>
+    <string name="recording_confirm_delete_title">Poistetaanko tallennus?</string>
+    <string name="recording_confirm_delete_body">”%1$s” ja sen videotiedosto poistetaan pysyvästi.</string>
+    <string name="recording_confirm_delete_action">Poista</string>
+    <string name="recording_confirm_keep">Säilytä</string>
+    <string name="recording_confirm_series_title">Perutaanko toistuva tallennus?</string>
+    <string name="recording_confirm_series_body">”%1$s” toistuu. Perutaanko vain tämä kerta vai koko sarja?</string>
+    <string name="recording_confirm_series_this_time">Vain tämä kerta</string>
+    <string name="recording_confirm_series_all">Koko sarja</string>
     <string name="pin_entry_backspace">Poista viimeinen numero</string>
     <string name="search_input_clear">Tyhjennä haku</string>
 </resources>

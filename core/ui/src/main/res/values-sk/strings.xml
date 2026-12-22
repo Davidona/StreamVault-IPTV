@@ -9,6 +9,18 @@
     <string name="exact_alarm_prompt_open_settings">Otvoriť nastavenia</string>
     <string name="exact_alarm_prompt_schedule_anyway">Aj tak naplánovať</string>
     <string name="exact_alarm_prompt_cancel">Zrušiť</string>
+    <string name="recording_confirm_stop_title">Zastaviť nahrávanie?</string>
+    <string name="recording_confirm_stop_body">„%1$s“: doteraz nahraná časť zostane zachovaná.</string>
+    <string name="recording_confirm_stop_action">Zastaviť nahrávanie</string>
+    <string name="recording_confirm_keep_recording">Pokračovať v nahrávaní</string>
+    <string name="recording_confirm_delete_title">Odstrániť nahrávku?</string>
+    <string name="recording_confirm_delete_body">„%1$s“ a jej videosúbor sa natrvalo odstránia.</string>
+    <string name="recording_confirm_delete_action">Odstrániť</string>
+    <string name="recording_confirm_keep">Ponechať</string>
+    <string name="recording_confirm_series_title">Zrušiť opakované nahrávanie?</string>
+    <string name="recording_confirm_series_body">„%1$s“ sa opakuje. Zrušiť iba tentoraz, alebo celú sériu?</string>
+    <string name="recording_confirm_series_this_time">Iba tentoraz</string>
+    <string name="recording_confirm_series_all">Celú sériu</string>
     <string name="pin_entry_backspace">Zmazať poslednú číslicu</string>
     <string name="search_input_clear">Vymazať hľadanie</string>
 </resources>
