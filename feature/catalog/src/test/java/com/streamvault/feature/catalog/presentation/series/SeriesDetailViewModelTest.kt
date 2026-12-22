@@ -4,6 +4,9 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.data.preferences.PreferencesRepository
+import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.Episode
+import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.ExternalRatings
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderType
@@ -57,6 +60,8 @@ class SeriesDetailViewModelTest {
     @get:Rule
     val mainDispatcherRule = CatalogMainDispatcherRule()
 
+    private val history = MutableStateFlow<List<PlaybackHistory>>(emptyList())
+
     @Test
     fun `connected user with no tmdb id gets the show resolved by title and year`() = runBlocking {
         val lookup = RecordingLookup(result = 1396L)
@@ -109,6 +114,84 @@ class SeriesDetailViewModelTest {
         }
     }
 
+    @Test
+    fun `history written after playback moves resume without reloading the page`() = runBlocking {
+        val viewModel = createViewModel(
+            series = twoSeasonSeries(),
+            lookup = RecordingLookup(result = null),
+            watchlist = FakeWatchlist(connected = false),
+        )
+        try {
+            withTimeout(5_000L) { viewModel.uiState.first { it.resumeEpisode?.id == 1L } }
+            viewModel.selectSeason(viewModel.uiState.value.series!!.seasons[1])
+
+            // Finished S1E1, autoplay stopped part way through S1E2.
+            history.value = listOf(
+                episodeHistory(id = 2L, episode = 2, positionMs = 60_000L, watchedAt = 20L),
+                episodeHistory(id = 1L, episode = 1, positionMs = 1_000_000L, watchedAt = 10L),
+            )
+
+            val state = withTimeout(5_000L) { viewModel.uiState.first { it.resumeEpisode?.id == 2L } }
+            assertThat(state.resumeEpisode?.watchProgress).isEqualTo(60_000L)
+            assertThat(state.series!!.seasons[0].episodes[0].watchProgress).isEqualTo(1_000_000L)
+            assertThat(state.selectedSeason?.seasonNumber).isEqualTo(2)
+            assertThat(state.isLoading).isFalse()
+
+            // Season 1 is finished: resume moves on to season 2.
+            history.value = listOf(
+                episodeHistory(id = 2L, episode = 2, positionMs = 1_000_000L, watchedAt = 30L),
+                episodeHistory(id = 1L, episode = 1, positionMs = 1_000_000L, watchedAt = 10L),
+            )
+            val next = withTimeout(5_000L) { viewModel.uiState.first { it.resumeEpisode?.id == 3L } }
+            assertThat(next.selectedSeason?.seasonNumber).isEqualTo(2)
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
+    @Test
+    fun `season only follows the resume episode when it moved to another season`() {
+        val seasons = twoSeasonSeries().seasons
+        val s1e1 = seasons[0].episodes[0]
+        val s1e2 = seasons[0].episodes[1]
+        val s2e1 = seasons[1].episodes[0]
+
+        assertThat(seasonAfterHistoryChange(seasons, 2, s1e1, s1e2)?.seasonNumber).isEqualTo(2)
+        assertThat(seasonAfterHistoryChange(seasons, 1, s1e2, s2e1)?.seasonNumber).isEqualTo(2)
+        assertThat(seasonAfterHistoryChange(seasons, 2, s1e1, null)?.seasonNumber).isEqualTo(2)
+    }
+
+    private fun twoSeasonSeries() = series().copy(
+        seasons = listOf(
+            Season(seasonNumber = 1, episodes = listOf(episode(1L, 1, 1), episode(2L, 1, 2))),
+            Season(seasonNumber = 2, episodes = listOf(episode(3L, 2, 1))),
+        ),
+    )
+
+    private fun episode(id: Long, season: Int, number: Int) = Episode(
+        id = id,
+        title = "E$number",
+        seasonNumber = season,
+        episodeNumber = number,
+        providerId = 1L,
+        seriesId = 30L,
+        durationSeconds = 1_000,
+    )
+
+    private fun episodeHistory(id: Long, episode: Int, positionMs: Long, watchedAt: Long) = PlaybackHistory(
+        contentId = id,
+        contentType = ContentType.SERIES_EPISODE,
+        providerId = 1L,
+        title = "E$episode",
+        streamUrl = "",
+        seriesId = 30L,
+        seasonNumber = 1,
+        episodeNumber = episode,
+        resumePositionMs = positionMs,
+        totalDurationMs = 1_000_000L,
+        lastWatchedAt = watchedAt,
+    )
+
     private class RecordingLookup(private val result: Long?) : TraktShowLookup {
         val calls = mutableListOf<Triple<String?, String, Int?>>()
         override suspend fun findShowTmdbId(imdbId: String?, title: String, year: Int?): Long? {
@@ -155,6 +238,7 @@ class SeriesDetailViewModelTest {
             .thenReturn(Result.success(series))
         whenever(favoriteRepository.isFavorite(any(), any(), any())).thenReturn(false)
         whenever(playbackHistoryRepository.getUnwatchedCount(any(), any())).thenReturn(flowOf(0))
+        whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(any(), any())).thenReturn(history)
         whenever(externalRatingsRepository.getRatings(any())).thenReturn(Result.success(ExternalRatings.unavailable()))
         return SeriesDetailViewModel(
             appContext = mock(),

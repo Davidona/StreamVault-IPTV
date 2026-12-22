@@ -12,6 +12,7 @@ import com.streamvault.domain.model.ExternalRatings
 import com.streamvault.domain.model.ExternalRatingsLookup
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.MovieDetailPresentationHint
+import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.VodCopy
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.playback.isPlaybackComplete
@@ -54,7 +55,9 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -93,6 +96,7 @@ class MovieDetailViewModel @Inject constructor(
 
     private var castPlaybackReportMode = CastPlaybackReportMode.NONE
     private var alsoOnJob: kotlinx.coroutines.Job? = null
+    private var historyJob: kotlinx.coroutines.Job? = null
 
     init {
         observeCastPlaybackEvents()
@@ -437,24 +441,56 @@ class MovieDetailViewModel @Inject constructor(
             providerId = providerId
         )
         val isFavorite = favoriteRepository.isFavorite(providerId, movie.id, ContentType.MOVIE)
-        val movieDurationMs = movie.durationSeconds.takeIf { it > 0 }?.times(1000L) ?: 0L
-        val resumePositionMs = playbackHistory?.resumePositionMs ?: movie.watchProgress
-        val hasResume = resumePositionMs > 5000L && !isPlaybackComplete(
-            progressMs = resumePositionMs,
-            totalDurationMs = playbackHistory?.totalDurationMs?.takeIf { it > 0L } ?: movieDurationMs
-        )
+        val resumePositionMs = movieResumePositionMs(movie, playbackHistory, fallbackProgressMs = movie.watchProgress)
         _uiState.update {
             it.copy(
                 isLoading = false,
                 movie = movie.copy(isFavorite = isFavorite),
                 error = null,
-                hasResume = hasResume,
-                resumePositionMs = if (hasResume) resumePositionMs else 0L
+                hasResume = resumePositionMs > 0L,
+                resumePositionMs = resumePositionMs
             )
         }
+        observePlaybackHistory(providerId, movie.id)
         refreshTraktWatchlist()
         refreshTraktRatings()
         loadAlsoOn(movie.copy(isFavorite = isFavorite))
+    }
+
+    /**
+     * Keeps Resume and the progress marks current: the page stays alive behind the player, and the
+     * player can write its last position after the page is already visible again.
+     */
+    private fun observePlaybackHistory(providerId: Long, contentId: Long) {
+        historyJob?.cancel()
+        historyJob = viewModelScope.launch {
+            var seen = false
+            playbackHistoryRepository.getRecentlyWatchedByProvider(providerId, HISTORY_WINDOW)
+                .map { rows -> rows.firstOrNull { it.contentType == ContentType.MOVIE && it.contentId == contentId } }
+                .distinctUntilChanged()
+                .collect { row ->
+                    // A row that disappears was removed, or only left the recent window: ask for this title.
+                    val history = row ?: if (seen) {
+                        playbackHistoryRepository.getPlaybackHistory(contentId, ContentType.MOVIE, providerId)
+                    } else {
+                        return@collect
+                    }
+                    seen = true
+                    applyPlaybackHistory(contentId, history)
+                }
+        }
+    }
+
+    private fun applyPlaybackHistory(contentId: Long, history: PlaybackHistory?) {
+        _uiState.update { state ->
+            val movie = state.movie?.takeIf { it.id == contentId } ?: return@update state
+            val updated = movie.copy(
+                watchProgress = history?.resumePositionMs ?: 0L,
+                lastWatchedAt = history?.lastWatchedAt ?: 0L
+            )
+            val resumePositionMs = movieResumePositionMs(updated, history, fallbackProgressMs = 0L)
+            state.copy(movie = updated, hasResume = resumePositionMs > 0L, resumePositionMs = resumePositionMs)
+        }
     }
 
     /** Other members of the active combined source that hold this title; empty when none or not combined. */
@@ -471,6 +507,17 @@ class MovieDetailViewModel @Inject constructor(
             _uiState.update { it.copy(alsoOn = copies) }
         }
     }
+}
+
+private const val HISTORY_WINDOW = 100
+
+/** Where Resume starts, or 0 when there is nothing to resume (barely started or finished). */
+internal fun movieResumePositionMs(movie: Movie, history: PlaybackHistory?, fallbackProgressMs: Long): Long {
+    val positionMs = history?.resumePositionMs ?: fallbackProgressMs
+    val durationMs = history?.totalDurationMs?.takeIf { it > 0L }
+        ?: movie.durationSeconds.takeIf { it > 0 }?.times(1000L)
+        ?: 0L
+    return positionMs.takeIf { it > 5000L && !isPlaybackComplete(progressMs = it, totalDurationMs = durationMs) } ?: 0L
 }
 
 data class MovieDetailUiState(

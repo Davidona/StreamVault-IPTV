@@ -63,6 +63,7 @@ All notable product changes are recorded in this document.
 - The next episode from the same torrent now plays, and torrents you moved away from no longer keep downloading.
 - Cancelled, deleted and finished torrent downloads now stop using the network, and queued episodes from one season pack download one after the other.
 - A passing network or server error no longer deletes a half-finished download; it retries and Resume continues where it stopped.
+- Movie and series pages now update Resume, progress bars and watched marks when you come back from the player.
 
 ## [1.3.0]
 

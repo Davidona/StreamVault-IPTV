@@ -124,6 +124,7 @@ class CatalogDownloadBehaviorTest {
         val movieRepository: MovieRepository = mock()
         val providerRepository: ProviderRepository = mock()
         val playbackHistoryRepository: PlaybackHistoryRepository = mock()
+        whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(any(), any())).thenReturn(flowOf(emptyList()))
         val externalRatingsRepository: ExternalRatingsRepository = mock()
         val favoriteRepository: FavoriteRepository = mock()
 

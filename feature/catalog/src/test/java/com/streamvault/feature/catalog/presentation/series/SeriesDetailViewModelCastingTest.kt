@@ -393,6 +393,8 @@ class SeriesDetailViewModelCastingTest {
             .thenReturn(false)
         whenever(playbackHistoryRepository.getUnwatchedCount(any(), any()))
             .thenReturn(flowOf(0))
+        whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(any(), any()))
+            .thenReturn(flowOf(emptyList()))
         whenever(externalRatingsRepository.getRatings(any()))
             .thenReturn(Result.success(ExternalRatings.unavailable()))
 

@@ -70,7 +70,9 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
@@ -123,6 +125,10 @@ class SeriesDetailViewModel @Inject constructor(
     private var activeProviderId: Long? = null
     private var groupedEpisodesJob: Job? = null
     private var alsoOnJob: Job? = null
+    private var historyJob: Job? = null
+    /** Latest stored history per episode id; a null value means the row was removed. */
+    private val historyRows = mutableMapOf<Long, PlaybackHistory?>()
+    private var countsGroupedEpisodes = false
     private val detailsByVersion = mutableMapOf<Long, Series>()
 
     init {
@@ -136,6 +142,7 @@ class SeriesDetailViewModel @Inject constructor(
                 alsoOnJob?.cancel()
                 unwatchedCountJob?.cancel()
                 traktLookupJob?.cancel()
+                historyJob?.cancel()
                 traktLookupSeriesId = null
                 detailsByVersion.clear()
                 activeProviderId = null
@@ -332,6 +339,7 @@ class SeriesDetailViewModel @Inject constructor(
                     refreshTraktWatchlist()
                     refreshTraktRatings()
                     resolveTraktShowIdIfNeeded()
+                    observeEpisodeHistory(providerId)
                     loadGroupedEpisodes(result.data)
                     loadAlsoOn(series)
                     result
@@ -410,6 +418,7 @@ class SeriesDetailViewModel @Inject constructor(
             refreshEpisodeHistory(combined.series)
             val seasons = combined.series.seasons
             unwatchedCountJob?.cancel()
+            countsGroupedEpisodes = true
             _uiState.update {
                 it.copy(
                     series = combined.series,
@@ -420,6 +429,76 @@ class SeriesDetailViewModel @Inject constructor(
                     unwatchedEpisodeCount = countUnwatched(combined.series)
                 )
             }
+            applyEpisodeHistory()
+        }
+    }
+
+    /**
+     * Keeps Resume, progress bars and watched marks current: the page stays alive behind the player,
+     * and the player can write its last position after the page is already visible again.
+     */
+    private fun observeEpisodeHistory(providerId: Long) {
+        historyJob?.cancel()
+        historyRows.clear()
+        historyJob = viewModelScope.launch {
+            var previous = emptyMap<Long, PlaybackHistory>()
+            playbackHistoryRepository.getRecentlyWatchedByProvider(providerId, HISTORY_WINDOW)
+                .map { rows ->
+                    rows.filter { it.contentType == ContentType.SERIES_EPISODE }.associateBy { it.contentId }
+                }
+                .distinctUntilChanged()
+                .collect { rows ->
+                    // A row that disappears was removed, or only left the recent window: ask for that episode.
+                    (previous.keys - rows.keys).forEach { id ->
+                        val gone = previous.getValue(id)
+                        historyRows[id] = playbackHistoryRepository.getPlaybackHistory(
+                            contentId = id,
+                            contentType = ContentType.SERIES_EPISODE,
+                            providerId = providerId,
+                            seriesId = gone.seriesId,
+                            seasonNumber = gone.seasonNumber,
+                            episodeNumber = gone.episodeNumber
+                        )
+                    }
+                    historyRows.putAll(rows)
+                    previous = rows
+                    applyEpisodeHistory()
+                }
+        }
+    }
+
+    /** Updates the shown episodes in place, without reloading the page. */
+    private fun applyEpisodeHistory() {
+        val state = _uiState.value
+        val series = state.series?.takeUnless { state.isLoading } ?: return
+        fun Episode.current(): Episode = if (id !in historyRows) this else copy(
+            watchProgress = historyRows[id]?.resumePositionMs ?: 0L,
+            lastWatchedAt = historyRows[id]?.lastWatchedAt ?: 0L
+        )
+        val updated = series.copy(
+            seasons = series.seasons.map { season -> season.copy(episodes = season.episodes.map { it.current() }) }
+        )
+        val versions = state.episodeVersions.mapValues { (_, episodes) -> episodes.map { it.current() } }
+        val history = episodeHistory.toMutableMap()
+        (updated.seasons.flatMap { it.episodes } + versions.values.flatten())
+            .filter { it.id in historyRows }
+            .forEach { episode ->
+                val row = historyRows[episode.id]
+                if (row == null) history.remove(episode.id) else history[episode.id] = row
+            }
+        if (updated == series && versions == state.episodeVersions && history == episodeHistory) return
+        episodeHistory = history
+        val resume = findResumeEpisode(updated)
+        _uiState.update {
+            it.copy(
+                series = updated,
+                selectedSeason = seasonAfterHistoryChange(
+                    updated.seasons, it.selectedSeason?.seasonNumber, it.resumeEpisode, resume
+                ),
+                resumeEpisode = resume,
+                episodeVersions = versions,
+                unwatchedEpisodeCount = if (countsGroupedEpisodes) countUnwatched(updated) else it.unwatchedEpisodeCount
+            )
         }
     }
 
@@ -528,6 +607,7 @@ class SeriesDetailViewModel @Inject constructor(
 
     private fun startUnwatchedCountCollection(providerId: Long, selectedSeriesId: Long) {
         unwatchedCountJob?.cancel()
+        countsGroupedEpisodes = false
         unwatchedCountJob = viewModelScope.launch {
             playbackHistoryRepository.getUnwatchedCount(
                 providerId = providerId,
@@ -739,6 +819,23 @@ class SeriesDetailViewModel @Inject constructor(
 }
 
 private const val RESUME_HISTORY_LOOKUP_LIMIT = 8
+private const val HISTORY_WINDOW = 100
+
+/**
+ * The season to show after history changed: the one already chosen, unless the episode to resume
+ * moved to another season (for example autoplay ran past a season finale).
+ */
+internal fun seasonAfterHistoryChange(
+    seasons: List<Season>,
+    selectedSeasonNumber: Int?,
+    oldResume: Episode?,
+    newResume: Episode?
+): Season? {
+    val movedTo = newResume?.seasonNumber?.takeIf { it != oldResume?.seasonNumber }
+    return seasons.firstOrNull { it.seasonNumber == movedTo }
+        ?: seasons.firstOrNull { it.seasonNumber == selectedSeasonNumber }
+        ?: defaultSeason(seasons, null, newResume)
+}
 
 /**
  * Whether [episode] is finished. Playback history (watched status, then its own duration) wins;

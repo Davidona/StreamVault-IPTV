@@ -12,6 +12,8 @@ import com.streamvault.feature.catalog.api.CatalogStreamPreparer
 import com.streamvault.feature.catalog.api.CatalogUiEvent
 import com.streamvault.feature.catalog.presentation.CatalogMainDispatcherRule
 import com.streamvault.data.preferences.PreferencesRepository
+import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.ExternalRatings
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.LegacyProvider as Provider
@@ -58,6 +60,8 @@ class MovieDetailViewModelCastingTest {
 
     @get:Rule
     val mainDispatcherRule = CatalogMainDispatcherRule()
+
+    private val history = kotlinx.coroutines.flow.MutableStateFlow<List<com.streamvault.domain.model.PlaybackHistory>>(emptyList())
 
     @Test
     fun `rateOnTrakt sends exact movie identity and records successful rating`() = runBlocking {
@@ -250,6 +254,39 @@ class MovieDetailViewModelCastingTest {
         }
     }
 
+    @Test
+    fun `progress written after playback turns play into resume and back`() = runBlocking {
+        val movie = movie().copy(durationSeconds = 6_000)
+        val viewModel = createViewModel(movie = movie)
+        try {
+            withTimeout(5_000L) { viewModel.uiState.first { it.movie != null } }
+            assertThat(viewModel.uiState.value.hasResume).isFalse()
+
+            val watched = PlaybackHistory(
+                contentId = movie.id,
+                contentType = ContentType.MOVIE,
+                providerId = movie.providerId,
+                title = movie.name,
+                streamUrl = "",
+                resumePositionMs = 1_200_000L,
+                totalDurationMs = 6_000_000L,
+                lastWatchedAt = 10L,
+            )
+            history.value = listOf(watched)
+            val resumed = withTimeout(5_000L) { viewModel.uiState.first { it.hasResume } }
+            assertThat(resumed.resumePositionMs).isEqualTo(1_200_000L)
+            assertThat(resumed.movie?.watchProgress).isEqualTo(1_200_000L)
+            assertThat(resumed.isLoading).isFalse()
+
+            history.value = listOf(watched.copy(resumePositionMs = 6_000_000L))
+            val finished = withTimeout(5_000L) { viewModel.uiState.first { !it.hasResume } }
+            assertThat(finished.resumePositionMs).isEqualTo(0L)
+            assertThat(finished.movie?.watchProgress).isEqualTo(6_000_000L)
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
     private suspend fun createViewModel(
         movie: Movie = movie(),
         streamInfo: StreamInfo = StreamInfo(url = "https://example.test/movie.m3u8"),
@@ -288,6 +325,7 @@ class MovieDetailViewModelCastingTest {
                 episodeNumber = anyOrNull()
             )
         ).thenReturn(null)
+        whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(any(), any())).thenReturn(history)
         whenever(favoriteRepository.isFavorite(eq(provider.id), eq(movie.id), any()))
             .thenReturn(false)
         whenever(externalRatingsRepository.getRatings(any()))
