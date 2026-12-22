@@ -15,6 +15,8 @@ import com.streamvault.data.provider.ProviderConfigurationCodec
 import com.streamvault.data.remote.xtream.XtreamStreamUrlResolver
 import com.streamvault.domain.manager.ParentalControlManager
 import com.streamvault.domain.model.ChannelLogoSourcePolicy
+import com.streamvault.domain.model.LiveChannelObservedQuality
+import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ChannelNumberingMode
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.GroupedChannelLabelMode
@@ -23,6 +25,10 @@ import com.streamvault.domain.model.LiveVariantPreferenceMode
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.StalkerConfig
 import com.streamvault.domain.model.StalkerDeviceIdentity
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.produceIn
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -926,6 +932,61 @@ class ChannelRepositoryImplTest {
         assertThat(result.map { it.name }).containsExactly("News Fast")
         verify(channelDao, never()).searchFallback(eq(7L), any(), any())
     }
+
+    @Test
+    fun `observed quality rebuilds a grouped list only when it can change the result`() = runBlocking<Unit> {
+        whenever(channelDao.getByCategory(7L, 10L)).thenReturn(MutableStateFlow(twoVariantsOfOneChannel()))
+        whenever(parentalControlManager.unlockedCategoriesForProvider(7L)).thenReturn(flowOf(emptySet()))
+        val observations = MutableStateFlow(mapOf(1L to observed(2, 100L), 2L to observed(1, 50L)))
+        whenever(preferencesRepository.liveVariantObservations).thenReturn(observations)
+        val repository = createRepository()
+        val lists = repository.getChannelsByCategory(7L, 10L).produceIn(this)
+        val before = withTimeout(5_000) { lists.receive() }
+        assertThat(before.single().selectedVariantId).isEqualTo(1L)
+
+        // Only a newer time: nothing to rebuild, and a fresh build agrees with the list held.
+        observations.value = mapOf(1L to observed(2, 200L), 2L to observed(1, 50L))
+        delay(300)
+        assertThat(repository.getChannelsByCategory(7L, 10L).first().map(::withoutObservations))
+            .isEqualTo(before.map(::withoutObservations))
+
+        observations.value = mapOf(1L to observed(2, 200L), 2L to observed(5, 300L))
+        val after = withTimeout(5_000) { lists.receive() }
+        assertThat(after.single().selectedVariantId).isEqualTo(2L)
+        lists.cancel()
+    }
+
+    @Test
+    fun `observed quality never rebuilds an ungrouped list`() = runBlocking<Unit> {
+        whenever(preferencesRepository.liveChannelGroupingMode)
+            .thenReturn(flowOf(LiveChannelGroupingMode.RAW_VARIANTS))
+        whenever(channelDao.getByCategory(7L, 10L)).thenReturn(MutableStateFlow(twoVariantsOfOneChannel()))
+        whenever(parentalControlManager.unlockedCategoriesForProvider(7L)).thenReturn(flowOf(emptySet()))
+        val observations = MutableStateFlow(emptyMap<Long, LiveChannelObservedQuality>())
+        val hidden = MutableStateFlow(emptySet<Long>())
+        whenever(preferencesRepository.liveVariantObservations).thenReturn(observations)
+        whenever(preferencesRepository.getHiddenChannelIds(7L)).thenReturn(hidden)
+        val lists = createRepository().getChannelsByCategory(7L, 10L).produceIn(this)
+        assertThat(withTimeout(5_000) { lists.receive() }).hasSize(2)
+
+        observations.value = mapOf(1L to observed(1, 100L))
+        delay(300)
+        hidden.value = setOf(2L)
+
+        assertThat(withTimeout(5_000) { lists.receive() }).hasSize(1)
+        lists.cancel()
+    }
+
+    private fun twoVariantsOfOneChannel() = listOf(1L, 2L).map { id ->
+        ChannelBrowseEntity(id = id, streamId = 100L + id, name = "News", categoryId = 10L,
+            streamUrl = "https://stream/$id", number = id.toInt(), providerId = 7L, logicalGroupId = "7_news")
+    }
+
+    private fun observed(successCount: Int, at: Long) =
+        LiveChannelObservedQuality(lastObservedHeight = 720, successCount = successCount, lastSuccessfulAt = at)
+
+    private fun withoutObservations(channel: Channel) =
+        channel.copy(variants = channel.variants.map { it.copy(observedQuality = LiveChannelObservedQuality()) })
 
     private fun createRepository() = ChannelRepositoryImpl(
         channelDao = channelDao,

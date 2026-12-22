@@ -48,6 +48,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
@@ -89,6 +90,87 @@ class ChannelRepositoryImpl @Inject constructor(
         val observedQualities: Map<Long, LiveChannelObservedQuality>,
         val catchUpFallbackAvailable: Boolean
     )
+
+    private data class ChannelPageInputs(
+        val entities: List<ChannelBrowseEntity>,
+        val level: Int,
+        val unlockedCats: Set<Long>,
+        val settings: ChannelPresentationSettings,
+        val hiddenIds: Set<Long>,
+        val hideDecorativeRows: Boolean
+    )
+
+    private data class RequestedChannelInputs(
+        val requested: List<ChannelBrowseEntity>,
+        val pool: List<ChannelBrowseEntity>,
+        val level: Int,
+        val settings: ChannelPresentationSettings,
+        val hideDecorativeRows: Boolean
+    )
+
+    /**
+     * True when the two settings differ in observed stream quality at most, and in no way that
+     * would change the list built from [entities]. The player saves an observation for every
+     * stream it starts, so rebuilding a large list for each one competes with playback.
+     */
+    private fun onlyIrrelevantObservationsDiffer(
+        old: ChannelPresentationSettings,
+        new: ChannelPresentationSettings,
+        entities: List<ChannelBrowseEntity>
+    ): Boolean {
+        // Identical observations mean something else emitted; leave that to rebuild as before.
+        if (old.observedQualities == new.observedQualities) return false
+        if (new.groupingMode == LiveChannelGroupingMode.RAW_VARIANTS) return true
+        val observed = old.observedQualities.keys + new.observedQualities.keys
+        val groupOfObserved = entities.filter { it.id in observed }.associate { it.id to channelGroupKey(it) }
+        val groupSizes = HashMap<String, Int>()
+        val observedGroups = groupOfObserved.values.toHashSet()
+        entities.forEach { entity ->
+            val key = channelGroupKey(entity)
+            if (key in observedGroups) groupSizes[key] = (groupSizes[key] ?: 0) + 1
+        }
+        val competing = groupOfObserved.filterValues { (groupSizes[it] ?: 0) > 1 }.keys
+        return relevantObservations(old.observedQualities, groupOfObserved, competing, new.preferenceMode) ==
+            relevantObservations(new.observedQualities, groupOfObserved, competing, new.preferenceMode)
+    }
+
+    /**
+     * The parts of [observations] a grouped list depends on: the height of any listed stream, and
+     * for streams [competing] with another variant everything [variantScore] and its tie-breaks read.
+     */
+    private fun relevantObservations(
+        observations: Map<Long, LiveChannelObservedQuality>,
+        groupOfObserved: Map<Long, String>,
+        competing: Set<Long>,
+        preferenceMode: LiveVariantPreferenceMode
+    ): Map<Long, LiveChannelObservedQuality> {
+        // Outside stability mode the time only breaks ties, so only the order within a group counts.
+        val timeRanks: Map<String, List<Long>> = competing
+            .groupBy({ groupOfObserved.getValue(it) }, { observations[it]?.lastSuccessfulAt ?: 0L })
+            .mapValues { (_, times) -> times.filter { it > 0L }.distinct().sorted() }
+        return groupOfObserved.keys.associateWith { id ->
+            val quality = observations[id] ?: LiveChannelObservedQuality()
+            if (id !in competing) {
+                LiveChannelObservedQuality(lastObservedHeight = quality.lastObservedHeight)
+            } else {
+                LiveChannelObservedQuality(
+                    lastObservedHeight = quality.lastObservedHeight,
+                    lastObservedBitrate = if (preferenceMode == LiveVariantPreferenceMode.OBSERVED_ONLY) {
+                        quality.lastObservedBitrate / 250_000
+                    } else {
+                        0
+                    },
+                    lastObservedFrameRate = quality.lastObservedFrameRate.toInt().toFloat(),
+                    successCount = quality.successCount,
+                    lastSuccessfulAt = if (preferenceMode == LiveVariantPreferenceMode.STABILITY_FIRST) {
+                        quality.lastSuccessfulAt
+                    } else {
+                        timeRanks.getValue(groupOfObserved.getValue(id)).indexOf(quality.lastSuccessfulAt) + 1L
+                    }
+                )
+            }
+        }
+    }
 
     private val channelNumberComparator = compareBy<Channel>(
         { it.number <= 0 },
@@ -357,6 +439,11 @@ class ChannelRepositoryImpl @Inject constructor(
                 currentPresentationSettingsFlow(),
                 preferencesRepository.hideDecorativeLiveRows
             ) { requested, entityPool, level, settings, hideDecorativeRows ->
+                RequestedChannelInputs(requested, entityPool, level, settings, hideDecorativeRows)
+            }.distinctUntilChanged { old, new ->
+                old == new.copy(settings = new.settings.copy(observedQualities = old.settings.observedQualities)) &&
+                    onlyIrrelevantObservationsDiffer(old.settings, new.settings, new.pool)
+            }.map { (requested, entityPool, level, settings, hideDecorativeRows) ->
                 val filteredRequested = applyVisibilityFilter(requested, level, emptySet(), hideDecorativeRows)
                 val filteredPool = applyVisibilityFilter(entityPool, level, emptySet(), hideDecorativeRows)
                 val stalkerPortalUrls = (requested + filteredPool)
@@ -418,11 +505,18 @@ class ChannelRepositoryImpl @Inject constructor(
         preferencesRepository.hideDecorativeLiveRows
     ) { values, hideDecorativeRows ->
         @Suppress("UNCHECKED_CAST")
-        val entities = values[0] as List<ChannelBrowseEntity>
-        val level = values[1] as Int
-        val unlockedCats = values[2] as Set<Long>
-        val settings = values[3] as ChannelPresentationSettings
-        val hiddenIds = values[4] as Set<Long>
+        ChannelPageInputs(
+            entities = values[0] as List<ChannelBrowseEntity>,
+            level = values[1] as Int,
+            unlockedCats = values[2] as Set<Long>,
+            settings = values[3] as ChannelPresentationSettings,
+            hiddenIds = values[4] as Set<Long>,
+            hideDecorativeRows = hideDecorativeRows
+        )
+    }.distinctUntilChanged { old, new ->
+        old == new.copy(settings = new.settings.copy(observedQualities = old.settings.observedQualities)) &&
+            onlyIrrelevantObservationsDiffer(old.settings, new.settings, new.entities)
+    }.map { (entities, level, unlockedCats, settings, hiddenIds, hideDecorativeRows) ->
         val categoryUnlocked = isBrowsedCategoryUnlocked(browsedCategoryId, unlockedCats)
         val filtered = applyVisibilityFilter(entities, level, unlockedCats, hideDecorativeRows, categoryUnlocked)
             .filterNot { it.id in hiddenIds }
