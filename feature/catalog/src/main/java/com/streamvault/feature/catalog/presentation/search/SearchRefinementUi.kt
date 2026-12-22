@@ -925,3 +925,59 @@ private fun refinementControlColors(selected: Boolean) = ClickableSurfaceDefault
     focusedContainerColor = if (selected) BrowseColors.SelectedContainer else BrowseColors.ControlContainer,
     focusedContentColor = if (selected) BrowseColors.OnSelectedContainer else BrowseColors.TextPrimary
 )
+
+/** Leads from "nothing on now" to the next 24 hours of the guide, as the switch does. Looks like the channel check button near it. */
+@Composable
+internal fun SearchLookLaterButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    minHeight: Dp = LookLaterMinHeight
+) {
+    val spacing = LocalAppSpacing.current
+    TvClickableSurface(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = minHeight),
+        shape = ClickableSurfaceDefaults.shape(CircleShape),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = LookLaterFocusedScale),
+        colors = secondarySurfaceColors(),
+        border = selectableFocusBorder(CircleShape)
+    ) {
+        Box(modifier = Modifier.heightIn(min = minHeight), contentAlignment = Alignment.Center) {
+            Text(
+                text = stringResource(R.string.search_guide_look_later),
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = spacing.md, vertical = spacing.xs)
+            )
+        }
+    }
+}
+
+/** Takes the place of the "On now" group when the guide has no match on air but there are other results. */
+@Composable
+internal fun SearchNothingOnNow(
+    onLookLater: () -> Unit,
+    modifier: Modifier = Modifier,
+    minHeight: Dp = LookLaterMinHeight
+) {
+    val spacing = LocalAppSpacing.current
+    Row(
+        modifier = modifier.fillMaxWidth().padding(vertical = spacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(spacing.md),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = stringResource(R.string.search_guide_nothing_on_now),
+            style = MaterialTheme.typography.bodyMedium,
+            color = BrowseColors.TextSecondary,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false)
+        )
+        SearchLookLaterButton(onClick = onLookLater, minHeight = minHeight)
+    }
+}
+
+private val LookLaterMinHeight = 44.dp
+private const val LookLaterFocusedScale = 1.03f

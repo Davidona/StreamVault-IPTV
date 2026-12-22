@@ -145,6 +145,11 @@
   <string name="search_include_guide">टीवी गाइड शामिल करें</string>
   <string name="search_guide_on_now">अभी</string>
   <string name="search_guide_next_24h">अगले 24 घंटे</string>
+  <string name="search_guide_later">बाद में</string>
+  <string name="search_guide_channels">चैनल</string>
+  <string name="search_guide_tomorrow">कल</string>
+  <string name="search_guide_nothing_on_now">अभी इससे मेल खाता कुछ नहीं चल रहा</string>
+  <string name="search_guide_look_later">अगले 24 घंटों में खोजें</string>
   <string name="search_hint_action_browse">नतीजे देखें</string>
   <string name="search_hint_action_first">पहला नतीजा</string>
   <string name="search_hint_action_keyboard_close">कीबोर्ड बंद करें</string>

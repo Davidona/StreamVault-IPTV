@@ -49,17 +49,17 @@ internal data class ChannelChecksUi(
 }
 
 /**
- * The results with the checked channels best first, or as they are when [ranking] is empty. A channel that only shows
- * what was searched for later stays below the ones that can be watched now, however good its picture is, and channels
- * with a problem end the list.
+ * The results with the checked channels best first, or as they are when [ranking] is empty. Every group of a guide search
+ * is ranked on its own and ends with its channels that have a problem. The later one stays in time order, where the
+ * better picture comes first among channels showing a match at the same time.
  */
 internal fun SearchUiState.withChannelsRanked(ranking: Map<ChannelCheckKey, ChannelCheckState.Verdict>): SearchUiState {
     if (ranking.isEmpty() || channels.isEmpty()) return this
-    val ranked = channels.rankedByCheck(ranking) { it }.sortedBy { channel ->
+    val problems = channels.filter { channel ->
         when (ranking[channel.streamCheckKey]) {
-            is ChannelCheckState.BlackScreen, is ChannelCheckState.NotWorking -> 2
-            else -> if (channel.id in laterChannelIds) 1 else 0
+            is ChannelCheckState.BlackScreen, is ChannelCheckState.NotWorking -> true
+            else -> false
         }
     }
-    return copy(channels = ranked)
+    return copy(channels = channels.rankedByCheck(ranking) { it }, problemChannelIds = problems.mapTo(mutableSetOf()) { it.id })
 }

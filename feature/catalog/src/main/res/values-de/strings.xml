@@ -145,6 +145,11 @@
   <string name="search_include_guide">Programmführer einbeziehen</string>
   <string name="search_guide_on_now">Jetzt</string>
   <string name="search_guide_next_24h">Nächste 24 Std.</string>
+  <string name="search_guide_later">Später</string>
+  <string name="search_guide_channels">Sender</string>
+  <string name="search_guide_tomorrow">Morgen</string>
+  <string name="search_guide_nothing_on_now">Gerade läuft nichts Passendes</string>
+  <string name="search_guide_look_later">In den nächsten 24 Std. suchen</string>
   <string name="search_hint_action_browse">Ergebnisse durchblättern</string>
   <string name="search_hint_action_first">Erstes Ergebnis</string>
   <string name="search_hint_action_keyboard_close">Tastatur schließen</string>

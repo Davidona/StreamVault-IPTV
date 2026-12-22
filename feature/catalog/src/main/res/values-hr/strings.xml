@@ -145,6 +145,11 @@
   <string name="search_include_guide">Uključi TV vodič</string>
   <string name="search_guide_on_now">Sada</string>
   <string name="search_guide_next_24h">Sljedeća 24 h</string>
+  <string name="search_guide_later">Kasnije</string>
+  <string name="search_guide_channels">Kanali</string>
+  <string name="search_guide_tomorrow">Sutra</string>
+  <string name="search_guide_nothing_on_now">Trenutačno se ne prikazuje ništa odgovarajuće</string>
+  <string name="search_guide_look_later">Traži u sljedeća 24 h</string>
   <string name="search_hint_action_browse">Pregledaj rezultate</string>
   <string name="search_hint_action_first">Prvi rezultat</string>
   <string name="search_hint_action_keyboard_close">Zatvori tipkovnicu</string>

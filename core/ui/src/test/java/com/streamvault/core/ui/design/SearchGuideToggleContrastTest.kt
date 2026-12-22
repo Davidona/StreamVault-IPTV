@@ -22,6 +22,8 @@ class SearchGuideToggleContrastTest {
             expect(id, "OnSelectedContainer/SelectedContainer", palette.onSelectedContainer, palette.selectedContainer, 4.5f)
             // The focus ring is drawn outside each half with a gap, on the control's own container.
             expect(id, "SelectedContainer/ControlContainer", palette.selectedContainer, palette.controlContainer, 3f)
+            // "Nothing matching is on now", and the button beside it.
+            expect(id, "TextSecondary/Canvas", palette.textSecondary, palette.canvas, 4.5f)
             expect(id, "Focus/Canvas", palette.focus, palette.canvas, 3f)
         }
     }

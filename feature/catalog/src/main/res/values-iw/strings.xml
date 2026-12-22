@@ -145,6 +145,11 @@
   <string name="search_include_guide">כולל מדריך השידורים</string>
   <string name="search_guide_on_now">עכשיו</string>
   <string name="search_guide_next_24h">24 השעות הבאות</string>
+  <string name="search_guide_later">בהמשך</string>
+  <string name="search_guide_channels">ערוצים</string>
+  <string name="search_guide_tomorrow">מחר</string>
+  <string name="search_guide_nothing_on_now">אין כרגע שידור מתאים</string>
+  <string name="search_guide_look_later">חיפוש ב-24 השעות הבאות</string>
   <string name="search_hint_action_browse">עיון בתוצאות</string>
   <string name="search_hint_action_first">התוצאה הראשונה</string>
   <string name="search_hint_action_keyboard_close">סגירת המקלדת</string>

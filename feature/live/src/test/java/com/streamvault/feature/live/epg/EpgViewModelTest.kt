@@ -1509,6 +1509,56 @@ class EpgViewModelTest {
         assertThat(state.showFavoritesOnly).isTrue()
     }
 
+    @Test
+    fun `opens once at a programme of tomorrow, with its details`() = runTest(testDispatcher) {
+        val provider = Provider(id = 75L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://example.test", createdAt = 123)
+        val now = System.currentTimeMillis()
+        configureSavedGuidePreferences(provider, savedAnchor = now, gate = null)
+        val channel = Channel(id = 5L, name = "Five", providerId = provider.id, categoryId = 10L, streamUrl = "u", epgChannelId = "five")
+        val tomorrow = now + 20 * 60 * 60 * 1000L
+        val program = Program(channelId = "five", title = "Final", startTime = tomorrow, endTime = tomorrow + 3_600_000L)
+        whenever(channelRepository.getChannel(5L)).thenReturn(channel)
+        whenever(epgRepository.getResolvedProgramsForChannels(eq(provider.id), eq(listOf(5L)), eq(tomorrow), any()))
+            .thenReturn(mapOf("five" to listOf(program)))
+
+        val viewModel = createViewModel()
+        viewModel.applyNavigationContext(categoryId = 10L, anchorTime = tomorrow, favoritesOnly = false, channelId = 5L)
+
+        waitForUiState { viewModel.uiState.value.guideAnchorTime == tomorrow && viewModel.programTarget.value != null }
+        assertThat(viewModel.uiState.value.selectedCategoryId).isEqualTo(10L)
+        assertThat(viewModel.uiState.value.showFavoritesOnly).isFalse()
+        assertThat(viewModel.programTarget.value).isEqualTo(GuideProgramTarget(channel, program, isLocked = false))
+
+        viewModel.onProgramTargetOpened()
+        viewModel.applyNavigationContext(categoryId = 10L, anchorTime = tomorrow, favoritesOnly = false, channelId = 5L)
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertThat(viewModel.programTarget.value).isNull()
+    }
+
+    @Test
+    fun `a programme in a locked category asks for the PIN unless Search already unlocked it`() = runTest(testDispatcher) {
+        val provider = Provider(id = 76L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://example.test", createdAt = 123)
+        val now = System.currentTimeMillis()
+        configureSavedGuidePreferences(provider, savedAnchor = now, gate = null)
+        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(1))
+        whenever(channelRepository.getCategories(provider.id))
+            .thenReturn(flowOf(listOf(Category(id = 10L, name = "Locked", isUserProtected = true))))
+        val channel = Channel(id = 5L, name = "Five", providerId = provider.id, categoryId = 10L, streamUrl = "u", epgChannelId = "five")
+        val start = now + 60 * 60 * 1000L
+        val program = Program(channelId = "five", title = "Final", startTime = start, endTime = start + 3_600_000L)
+        whenever(channelRepository.getChannel(5L)).thenReturn(channel)
+        whenever(epgRepository.getResolvedProgramsForChannels(eq(provider.id), eq(listOf(5L)), eq(start), any()))
+            .thenReturn(mapOf("five" to listOf(program)))
+
+        listOf(emptySet<Long>() to true, setOf(10L) to false).forEach { (unlocked, locked) ->
+            whenever(parentalControlManager.unlockedCategoriesForProvider(provider.id)).thenReturn(flowOf(unlocked))
+            val viewModel = createViewModel()
+            viewModel.applyNavigationContext(categoryId = 10L, anchorTime = start, favoritesOnly = false, channelId = 5L)
+            waitForUiState { viewModel.programTarget.value != null }
+            assertThat(viewModel.programTarget.value?.isLocked).isEqualTo(locked)
+        }
+    }
+
     private fun recordingFixture(): Triple<Channel, Program, com.streamvault.domain.model.RecordingItem> {
         val channel = Channel(id = 5L, name = "Five", providerId = 9L, streamId = 5L, streamUrl = "https://example.test/5")
         val now = System.currentTimeMillis()

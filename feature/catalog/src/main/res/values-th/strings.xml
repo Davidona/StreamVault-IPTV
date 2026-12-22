@@ -145,6 +145,11 @@
   <string name="search_include_guide">รวมผังรายการทีวี</string>
   <string name="search_guide_on_now">กำลังถ่ายทอด</string>
   <string name="search_guide_next_24h">24 ชม. ข้างหน้า</string>
+  <string name="search_guide_later">ภายหลัง</string>
+  <string name="search_guide_channels">ช่อง</string>
+  <string name="search_guide_tomorrow">พรุ่งนี้</string>
+  <string name="search_guide_nothing_on_now">ขณะนี้ไม่มีรายการที่ตรงกันกำลังออกอากาศ</string>
+  <string name="search_guide_look_later">ค้นหาใน 24 ชม. ข้างหน้า</string>
   <string name="search_hint_action_browse">เรียกดูผลลัพธ์</string>
   <string name="search_hint_action_first">ผลลัพธ์แรก</string>
   <string name="search_hint_action_keyboard_close">ปิดแป้นพิมพ์</string>

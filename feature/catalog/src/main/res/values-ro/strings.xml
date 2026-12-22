@@ -145,6 +145,11 @@
   <string name="search_include_guide">Include ghidul TV</string>
   <string name="search_guide_on_now">Acum</string>
   <string name="search_guide_next_24h">Următoarele 24 h</string>
+  <string name="search_guide_later">Mai târziu</string>
+  <string name="search_guide_channels">Canale</string>
+  <string name="search_guide_tomorrow">Mâine</string>
+  <string name="search_guide_nothing_on_now">Acum nu se difuzează nimic potrivit</string>
+  <string name="search_guide_look_later">Caută în următoarele 24 h</string>
   <string name="search_hint_action_browse">Parcurge rezultatele</string>
   <string name="search_hint_action_first">Primul rezultat</string>
   <string name="search_hint_action_keyboard_close">Închide tastatura</string>

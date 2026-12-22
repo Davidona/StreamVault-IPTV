@@ -145,6 +145,11 @@
   <string name="search_include_guide">شامل راهنمای برنامه</string>
   <string name="search_guide_on_now">اکنون</string>
   <string name="search_guide_next_24h">۲۴ ساعت آینده</string>
+  <string name="search_guide_later">بعداً</string>
+  <string name="search_guide_channels">کانال‌ها</string>
+  <string name="search_guide_tomorrow">فردا</string>
+  <string name="search_guide_nothing_on_now">اکنون برنامهٔ منطبقی پخش نمی‌شود</string>
+  <string name="search_guide_look_later">جستجو در ۲۴ ساعت آینده</string>
   <string name="search_hint_action_browse">مرور نتایج</string>
   <string name="search_hint_action_first">نتیجه اول</string>
   <string name="search_hint_action_keyboard_close">بستن صفحه‌کلید</string>

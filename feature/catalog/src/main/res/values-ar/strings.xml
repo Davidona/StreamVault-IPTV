@@ -145,6 +145,11 @@
   <string name="search_include_guide">تضمين دليل البرامج</string>
   <string name="search_guide_on_now">يعرض الآن</string>
   <string name="search_guide_next_24h">الـ24 ساعة القادمة</string>
+  <string name="search_guide_later">لاحقًا</string>
+  <string name="search_guide_channels">القنوات</string>
+  <string name="search_guide_tomorrow">غدًا</string>
+  <string name="search_guide_nothing_on_now">لا يُعرض الآن ما يطابق بحثك</string>
+  <string name="search_guide_look_later">ابحث في الـ24 ساعة القادمة</string>
   <string name="search_hint_action_browse">تصفح النتائج</string>
   <string name="search_hint_action_first">النتيجة الأولى</string>
   <string name="search_hint_action_keyboard_close">إغلاق لوحة المفاتيح</string>

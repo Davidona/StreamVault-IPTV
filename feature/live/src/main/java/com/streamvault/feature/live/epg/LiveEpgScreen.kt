@@ -174,6 +174,7 @@ fun LiveEpgScreen(
     currentRoute: String,
     initialCategoryId: Long? = null,
     initialAnchorTime: Long? = null,
+    initialChannelId: Long? = null,
     initialFavoritesOnly: Boolean = false,
     onPlayChannel: (Channel, Long, Boolean, Long?, String) -> Unit,
     onPlayArchive: (Channel, Program, Long, Boolean, Long?, String) -> Boolean,
@@ -317,12 +318,26 @@ fun LiveEpgScreen(
         }
     }
 
-    LaunchedEffect(initialCategoryId, initialAnchorTime, initialFavoritesOnly) {
+    LaunchedEffect(initialCategoryId, initialAnchorTime, initialFavoritesOnly, initialChannelId) {
         viewModel.applyNavigationContext(
             categoryId = initialCategoryId,
             anchorTime = initialAnchorTime,
-            favoritesOnly = initialFavoritesOnly
+            favoritesOnly = initialFavoritesOnly,
+            channelId = initialChannelId
         )
+    }
+
+    val programTarget by viewModel.programTarget.collectAsStateWithLifecycle()
+    // After the first rows are up, so that closing the details lands on the channel's row.
+    LaunchedEffect(programTarget, uiState.isInitialLoading) {
+        val target = programTarget ?: return@LaunchedEffect
+        if (uiState.isInitialLoading) return@LaunchedEffect
+        if (target.isLocked) {
+            requestLockedGuideAction(LockedGuideAction.OpenProgram(target.channel, target.program))
+        } else {
+            selectedProgram = target.channel to target.program
+        }
+        viewModel.onProgramTargetOpened()
     }
 
     uiState.recordingMessage?.let { message ->
@@ -486,7 +501,8 @@ fun LiveEpgScreen(
             onRefresh = viewModel::refresh,
             onRequestMoreChannels = viewModel::requestMoreChannels,
             onRequestChannelWindow = viewModel::requestChannelWindow,
-            onVisibleChannelsChanged = viewModel::ensureProgrammesForChannels
+            onVisibleChannelsChanged = viewModel::ensureProgrammesForChannels,
+            initialChannelId = initialChannelId
         ) else LiveGuideContent(
             modifier = Modifier.fillMaxSize(),
             isInitialLoading = uiState.isInitialLoading,
@@ -509,7 +525,8 @@ fun LiveEpgScreen(
             focusCategoryId = uiState.selectedCategoryId,
             focusRestoreGeneration = uiState.focusRestoreGeneration,
             initialFocusedChannelId = if (pendingFocusRestore) uiState.previewChannelId else
-                savedFocusedChannelId.takeIf { savedFocusCategoryId == uiState.selectedCategoryId },
+                savedFocusedChannelId.takeIf { savedFocusCategoryId == uiState.selectedCategoryId }
+                    ?: initialChannelId.takeIf { savedFocusedChannelId == null },
             hasMoreChannels = uiState.hasMoreChannels,
             loadedChannelCount = uiState.loadedChannelCount,
             isLoadingMoreChannels = uiState.isLoadingMoreChannels,

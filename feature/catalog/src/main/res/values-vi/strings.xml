@@ -145,6 +145,11 @@
   <string name="search_include_guide">Bao gồm hướng dẫn chương trình</string>
   <string name="search_guide_on_now">Đang phát</string>
   <string name="search_guide_next_24h">24 giờ tới</string>
+  <string name="search_guide_later">Sau đó</string>
+  <string name="search_guide_channels">Kênh</string>
+  <string name="search_guide_tomorrow">Ngày mai</string>
+  <string name="search_guide_nothing_on_now">Hiện không có chương trình nào phù hợp</string>
+  <string name="search_guide_look_later">Tìm trong 24 giờ tới</string>
   <string name="search_hint_action_browse">Duyệt kết quả</string>
   <string name="search_hint_action_first">Kết quả đầu tiên</string>
   <string name="search_hint_action_keyboard_close">Đóng bàn phím</string>

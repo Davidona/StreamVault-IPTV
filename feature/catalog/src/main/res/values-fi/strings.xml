@@ -145,6 +145,11 @@
   <string name="search_include_guide">Sisällytä ohjelmaopas</string>
   <string name="search_guide_on_now">Nyt</string>
   <string name="search_guide_next_24h">Seuraavat 24 h</string>
+  <string name="search_guide_later">Myöhemmin</string>
+  <string name="search_guide_channels">Kanavat</string>
+  <string name="search_guide_tomorrow">Huomenna</string>
+  <string name="search_guide_nothing_on_now">Mitään hakua vastaavaa ei ole nyt käynnissä</string>
+  <string name="search_guide_look_later">Etsi seuraavista 24 tunnista</string>
   <string name="search_hint_action_browse">Selaa tuloksia</string>
   <string name="search_hint_action_first">Ensimmäinen tulos</string>
   <string name="search_hint_action_keyboard_close">Sulje näppäimistö</string>

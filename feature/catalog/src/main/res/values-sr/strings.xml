@@ -145,6 +145,11 @@
   <string name="search_include_guide">Укључи ТВ водич</string>
   <string name="search_guide_on_now">Сада</string>
   <string name="search_guide_next_24h">Наредна 24 ч</string>
+  <string name="search_guide_later">Касније</string>
+  <string name="search_guide_channels">Канали</string>
+  <string name="search_guide_tomorrow">Сутра</string>
+  <string name="search_guide_nothing_on_now">Тренутно се не емитује ништа одговарајуће</string>
+  <string name="search_guide_look_later">Тражи у наредна 24 ч</string>
   <string name="search_hint_action_browse">Прегледај резултате</string>
   <string name="search_hint_action_first">Први резултат</string>
   <string name="search_hint_action_keyboard_close">Затвори тастатуру</string>

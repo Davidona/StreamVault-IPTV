@@ -68,6 +68,8 @@ fun LiveGuideGrid(
     loadedChannelCount: Int = channels.size,
     isLoadingMoreChannels: Boolean = false,
     focusReady: Boolean = true,
+    /** False under touch: the grid only scrolls to the initial channel, nothing is focused. */
+    takesInitialFocus: Boolean = true,
     onChannelClick: (Channel) -> Unit,
     onChannelLongClick: ((Channel, Program?) -> Unit)? = null,
     onProgramClick: (Channel, Program) -> Unit,
@@ -129,8 +131,10 @@ fun LiveGuideGrid(
             // Short viewport: the -2 lead-in left the target row uncomposed, so bring it in directly.
             verticalListState.scrollToItem(initialFocusIndex)
         }
-        delay(140)
-        initialFocusRequester.requestFocusSafely(target = "Live guide initial row")
+        if (takesInitialFocus) {
+            delay(140)
+            initialFocusRequester.requestFocusSafely(target = "Live guide initial row")
+        }
         initialFocusApplied = true
     }
 

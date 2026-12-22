@@ -145,6 +145,11 @@
   <string name="search_include_guide">Искать в телепрограмме</string>
   <string name="search_guide_on_now">Сейчас</string>
   <string name="search_guide_next_24h">Ближайшие 24 ч</string>
+  <string name="search_guide_later">Позже</string>
+  <string name="search_guide_channels">Каналы</string>
+  <string name="search_guide_tomorrow">Завтра</string>
+  <string name="search_guide_nothing_on_now">Сейчас ничего подходящего не идёт</string>
+  <string name="search_guide_look_later">Искать в ближайшие 24 ч</string>
   <string name="search_hint_action_browse">Просмотр результатов</string>
   <string name="search_hint_action_first">Первый результат</string>
   <string name="search_hint_action_keyboard_close">Закрыть клавиатуру</string>

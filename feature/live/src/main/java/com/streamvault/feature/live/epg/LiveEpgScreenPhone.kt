@@ -91,7 +91,9 @@ internal fun LiveEpgPhoneContent(
     onRequestMoreChannels: () -> Unit,
     onRequestChannelWindow: (Long) -> Boolean,
     onVisibleChannelsChanged: (List<Long>) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** The channel the guide was opened for; the list starts there. */
+    initialChannelId: Long? = null
 ) {
     val searchLabel = stringResource(R.string.epg_search_label)
     val optionsLabel = stringResource(R.string.epg_options_short)
@@ -150,7 +152,8 @@ internal fun LiveEpgPhoneContent(
                         onRefresh = onRefresh,
                         onRequestMoreChannels = onRequestMoreChannels,
                         onRequestChannelWindow = onRequestChannelWindow,
-                        onVisibleChannelsChanged = onVisibleChannelsChanged
+                        onVisibleChannelsChanged = onVisibleChannelsChanged,
+                        initialChannelId = initialChannelId
                     )
                 }
             }
@@ -174,7 +177,8 @@ private fun LiveEpgPhoneGuide(
     onRefresh: () -> Unit,
     onRequestMoreChannels: () -> Unit,
     onRequestChannelWindow: (Long) -> Boolean,
-    onVisibleChannelsChanged: (List<Long>) -> Unit
+    onVisibleChannelsChanged: (List<Long>) -> Unit,
+    initialChannelId: Long?
 ) {
     val spacing = LocalAppSpacing.current
     val wide = isWidePhoneLayout()
@@ -338,8 +342,10 @@ private fun LiveEpgPhoneGuide(
                             hasMoreChannels = uiState.hasMoreChannels,
                             loadedChannelCount = uiState.loadedChannelCount,
                             isLoadingMoreChannels = uiState.isLoadingMoreChannels,
-                            // Nothing is focused under touch, so the grid has no row to focus on open.
-                            focusReady = false,
+                            // Nothing is focused under touch: the grid only scrolls, and only to a channel it was opened for.
+                            initialFocusedChannelId = initialChannelId,
+                            focusReady = initialChannelId != null && !uiState.isRefreshing,
+                            takesInitialFocus = false,
                             onChannelClick = onPlayChannel,
                             onChannelLongClick = { channel, program ->
                                 val start = System.currentTimeMillis()
@@ -379,7 +385,9 @@ private fun LiveEpgPhoneGuide(
                         onProgramClick = onProgramClick,
                         onOpenSchedule = { channel -> scheduleChannelId = channel.id },
                         onRequestMoreChannels = onRequestMoreChannels,
-                        onVisibleChannelsChanged = onVisibleChannelsChanged
+                        onVisibleChannelsChanged = onVisibleChannelsChanged,
+                        initialChannelId = initialChannelId.takeUnless { uiState.isRefreshing },
+                        onRequestChannelWindow = onRequestChannelWindow
                     )
                 }
             }

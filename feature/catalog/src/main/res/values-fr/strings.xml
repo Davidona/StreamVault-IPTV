@@ -145,6 +145,11 @@
   <string name="search_include_guide">Inclure le guide TV</string>
   <string name="search_guide_on_now">En cours</string>
   <string name="search_guide_next_24h">24 h à venir</string>
+  <string name="search_guide_later">Plus tard</string>
+  <string name="search_guide_channels">Chaînes</string>
+  <string name="search_guide_tomorrow">Demain</string>
+  <string name="search_guide_nothing_on_now">Rien de correspondant en ce moment</string>
+  <string name="search_guide_look_later">Chercher dans les 24 h à venir</string>
   <string name="search_hint_action_browse">Parcourir les résultats</string>
   <string name="search_hint_action_first">Premier résultat</string>
   <string name="search_hint_action_keyboard_close">Fermer le clavier</string>

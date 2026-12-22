@@ -145,6 +145,11 @@
   <string name="search_include_guide">Ta med tv-tablå</string>
   <string name="search_guide_on_now">Nu</string>
   <string name="search_guide_next_24h">Kommande 24 h</string>
+  <string name="search_guide_later">Senare</string>
+  <string name="search_guide_channels">Kanaler</string>
+  <string name="search_guide_tomorrow">Imorgon</string>
+  <string name="search_guide_nothing_on_now">Inget som matchar sänds nu</string>
+  <string name="search_guide_look_later">Sök i kommande 24 h</string>
   <string name="search_hint_action_browse">Bläddra bland resultat</string>
   <string name="search_hint_action_first">Första resultatet</string>
   <string name="search_hint_action_keyboard_close">Stäng tangentbordet</string>

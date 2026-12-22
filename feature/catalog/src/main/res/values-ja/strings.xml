@@ -145,6 +145,11 @@
   <string name="search_include_guide">番組表も検索</string>
   <string name="search_guide_on_now">放送中</string>
   <string name="search_guide_next_24h">今後24時間</string>
+  <string name="search_guide_later">このあと</string>
+  <string name="search_guide_channels">チャンネル</string>
+  <string name="search_guide_tomorrow">明日</string>
+  <string name="search_guide_nothing_on_now">現在放送中の一致する番組はありません</string>
+  <string name="search_guide_look_later">今後24時間を検索</string>
   <string name="search_hint_action_browse">結果を見る</string>
   <string name="search_hint_action_first">最初の結果</string>
   <string name="search_hint_action_keyboard_close">キーボードを閉じる</string>

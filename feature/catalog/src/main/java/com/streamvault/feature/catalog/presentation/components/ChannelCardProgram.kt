@@ -1,5 +1,6 @@
 package com.streamvault.feature.catalog.presentation.components
 
+import android.text.format.DateUtils
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
@@ -27,7 +28,11 @@ internal fun ChannelCardProgram.label(): String {
     val startsAt = remember(program.startTime, timeFormat) {
         timeFormat.createCatalogTimeFormat().format(Date(program.startTime))
     }
-    return stringResource(R.string.search_guide_upcoming, startsAt, program.title)
+    // A guide search looks a day ahead, so what does not start today starts tomorrow.
+    val dayAndTime = if (DateUtils.isToday(program.startTime)) startsAt else {
+        stringResource(R.string.search_guide_day_time, stringResource(R.string.search_guide_tomorrow), startsAt)
+    }
+    return stringResource(R.string.search_guide_upcoming, dayAndTime, program.title)
 }
 
 /** Spoken after the channel name: "Now playing ..." or the start time and title; null without a title. */

@@ -145,6 +145,11 @@
   <string name="search_include_guide">包含节目指南</string>
   <string name="search_guide_on_now">正在播放</string>
   <string name="search_guide_next_24h">未来24小时</string>
+  <string name="search_guide_later">稍后</string>
+  <string name="search_guide_channels">频道</string>
+  <string name="search_guide_tomorrow">明天</string>
+  <string name="search_guide_nothing_on_now">当前没有匹配的节目正在播放</string>
+  <string name="search_guide_look_later">在未来24小时内查找</string>
   <string name="search_hint_action_browse">浏览结果</string>
   <string name="search_hint_action_first">第一个结果</string>
   <string name="search_hint_action_keyboard_close">关闭键盘</string>

@@ -67,6 +67,7 @@ import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.LocalBrowseVisuals
 import com.streamvault.core.ui.design.contentOnColor
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
+import com.streamvault.core.ui.interaction.claimTaps
 import com.streamvault.core.ui.interaction.mouseClickable
 import com.streamvault.core.ui.theme.FocusBorder
 import com.streamvault.core.ui.theme.SurfaceElevated
@@ -216,12 +217,9 @@ fun SearchInput(
             .focusProperties {
                 canFocus = enabled && shellFocusable
             }
-            // Until editing starts the read-only field inside would swallow the tap. Once it accepts input the
-            // field keeps its own gestures (cursor placement, the paste toolbar).
             .mouseClickable(
                 enabled = enabled,
                 focusRequester = focusRequester,
-                claimTapsFromChildren = !acceptsInput,
             ) {
                 activateInput()
             }
@@ -237,7 +235,17 @@ fun SearchInput(
         contentAlignment = Alignment.CenterStart
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(modifier = Modifier.weight(1f)) {
+            // Until editing starts the read-only field inside would swallow the tap. Once it accepts input the
+            // field keeps its own gestures (cursor placement, the paste toolbar). Not on the whole shell, or the
+            // clear button would only start editing.
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .then(
+                        if (isTelevisionDevice || acceptsInput || !enabled) Modifier
+                        else Modifier.claimTaps(::activateInput)
+                    )
+            ) {
                 if (value.isEmpty()) {
                     Text(
                         text = placeholder,

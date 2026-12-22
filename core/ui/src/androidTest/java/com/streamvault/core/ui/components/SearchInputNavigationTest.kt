@@ -21,7 +21,10 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.unit.dp
@@ -54,6 +57,25 @@ class SearchInputNavigationTest {
         rule.waitForIdle()
         rule.onRoot().performKeyInput { pressKey(Key.DirectionDown) }
         rule.onNodeWithTag("result").assertIsFocused()
+    }
+
+    @Test fun tappingTheTextStartsEditing() {
+        assumeTrue(!InstrumentationRegistry.getInstrumentation().targetContext.isTelevisionDevice())
+        rule.setContent { SearchInput("news", {}, "Search") }
+        rule.onNodeWithContentDescription("Search").performTouchInput { click(center) }
+        rule.onNode(hasSetTextAction(), useUnmergedTree = true).assertIsFocused()
+    }
+
+    @Test fun clearButtonClearsAFieldThatIsNotFocused() {
+        assumeTrue(!InstrumentationRegistry.getInstrumentation().targetContext.isTelevisionDevice())
+        var query by mutableStateOf("news")
+        lateinit var clear: String
+        rule.setContent {
+            clear = androidx.compose.ui.res.stringResource(com.streamvault.core.ui.R.string.search_input_clear)
+            SearchInput(query, { query = it }, "Search")
+        }
+        rule.onNodeWithContentDescription(clear, useUnmergedTree = true).performTouchInput { click(center) }
+        rule.runOnIdle { assertThat(query).isEmpty() }
     }
 
     @Test fun horizontalKeysMoveCursorThenNavigateAtBoundaries() {

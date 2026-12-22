@@ -145,6 +145,11 @@
   <string name="search_include_guide">Включи ТВ програмата</string>
   <string name="search_guide_on_now">В момента</string>
   <string name="search_guide_next_24h">Следващите 24 ч</string>
+  <string name="search_guide_later">По-късно</string>
+  <string name="search_guide_channels">Канали</string>
+  <string name="search_guide_tomorrow">Утре</string>
+  <string name="search_guide_nothing_on_now">В момента няма съвпадение в ефир</string>
+  <string name="search_guide_look_later">Търсене в следващите 24 ч</string>
   <string name="search_hint_action_browse">Преглед на резултатите</string>
   <string name="search_hint_action_first">Първи резултат</string>
   <string name="search_hint_action_keyboard_close">Затваряне на клавиатурата</string>

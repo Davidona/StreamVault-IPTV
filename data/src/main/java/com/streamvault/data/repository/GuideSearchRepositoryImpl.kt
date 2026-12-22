@@ -57,28 +57,30 @@ class GuideSearchRepositoryImpl @Inject constructor(
             limit = limit
         )
         // What is on air is a few rows per channel, so it is found and shown before the much larger rest of the day.
-        val onAir = search(scope, endTime = now + 1L)
-        val searchUpcoming = includeUpcoming && onAir.size < limit
-        emit(GuideSearchResult(onAir, isComplete = !searchUpcoming))
-        if (searchUpcoming) emit(GuideSearchResult(search(scope, endTime = now + UPCOMING_WINDOW_MS), isComplete = true))
+        val onNow = search(scope, later = false)
+        emit(GuideSearchResult(onNow, isComplete = !includeUpcoming))
+        if (includeUpcoming) emit(GuideSearchResult(onNow, search(scope, later = true), isComplete = true))
     }.flowOn(Dispatchers.IO)
 
-    private suspend fun search(scope: SearchScope, endTime: Long): List<GuideChannelMatch> {
+    /** The programmes on air, or with [later] the ones that start within the next 24 hours. */
+    private suspend fun search(scope: SearchScope, later: Boolean): List<GuideChannelMatch> {
+        val endTime = scope.now + if (later) UPCOMING_WINDOW_MS else 1L
+        val order = if (later) SOONEST_FIRST else BEST_FIRST
         val shifts = scope.channelShiftMinutes.map { it + scope.providerShiftMinutes } + scope.providerShiftMinutes
         val (storedStart, storedEnd) = storedGuideWindow(scope.now, endTime, shifts)
         val best = HashMap<Long, Candidate>()
 
         fun offer(channelId: Long, shiftMinutes: Int, matched: MatchedProgramme) {
             val program = matched.program.shiftedByMinutes(shiftMinutes + scope.providerShiftMinutes)
-            if (!program.overlapsWindow(scope.now, endTime)) return
-            val candidate = Candidate(channelId, program, matched.match, isUpcoming = program.startTime > scope.now)
+            if (!program.overlapsWindow(scope.now, endTime) || (later && program.startTime <= scope.now)) return
+            val candidate = Candidate(channelId, program, matched.match)
             val current = best[channelId]
-            if (current == null || CANDIDATE_ORDER.compare(candidate, current) < 0) best[channelId] = candidate
+            if (current == null || order.compare(candidate, current) < 0) best[channelId] = candidate
         }
 
         if (scope.policy != GuideSourcePolicy.PROVIDER_ONLY) {
             val byEntry = guideSearchDao.findProgrammes(
-                GuideSearchQuery.externalGuides(scope.providerId, scope.terms, storedStart, storedEnd, MAX_PROGRAMMES)
+                GuideSearchQuery.externalGuides(scope.providerId, scope.terms, storedStart, storedEnd, MAX_PROGRAMMES, later)
             ).matching(scope).groupBy { it.sourceId to it.guideKey }
             byEntry.keys.map { it.second }.distinct().chunked(MAX_KEYS_PER_QUERY).forEach { keys ->
                 guideSearchDao.getExternalGuideChannels(scope.providerId, keys).forEach { channel ->
@@ -90,7 +92,7 @@ class GuideSearchRepositoryImpl @Inject constructor(
         }
         if (scope.policy != GuideSourcePolicy.EXTERNAL_ONLY) {
             val byKey = guideSearchDao.findProgrammes(
-                GuideSearchQuery.nativeGuide(scope.providerId, scope.terms, storedStart, storedEnd, MAX_PROGRAMMES)
+                GuideSearchQuery.nativeGuide(scope.providerId, scope.terms, storedStart, storedEnd, MAX_PROGRAMMES, later)
             ).matching(scope).groupBy { it.guideKey.trim() }
             val externalWins = scope.policy != GuideSourcePolicy.PROVIDER_ONLY
             byKey.keys.chunked(MAX_KEYS_PER_QUERY).forEach { keys ->
@@ -103,11 +105,11 @@ class GuideSearchRepositoryImpl @Inject constructor(
             }
         }
 
-        val ranked = best.values.sortedWith(CANDIDATE_ORDER).take(scope.limit)
+        val ranked = best.values.sortedWith(order).take(scope.limit)
         if (ranked.isEmpty()) return emptyList()
         // Comes back in the requested order. With channel grouping on, one entry can stand for several matched variants.
         return channelRepository.getChannelsByIds(ranked.map { it.channelId }).first().mapNotNull { channel ->
-            channel.allVariantRawIds().mapNotNull(best::get).minWithOrNull(CANDIDATE_ORDER)
+            channel.allVariantRawIds().mapNotNull(best::get).minWithOrNull(order)
                 ?.let { GuideChannelMatch(channel, it.program) }
         }
     }
@@ -149,8 +151,7 @@ class GuideSearchRepositoryImpl @Inject constructor(
     private class Candidate(
         val channelId: Long,
         val program: Program,
-        val match: GuideTextMatch,
-        val isUpcoming: Boolean
+        val match: GuideTextMatch
     )
 
     private companion object {
@@ -162,9 +163,9 @@ class GuideSearchRepositoryImpl @Inject constructor(
         /** The key list is bound twice in one statement, and SQLite on Android 7-10 allows 999 arguments. */
         const val MAX_KEYS_PER_QUERY = 400
 
-        /** On air first, then title matches, then the soonest. */
-        val CANDIDATE_ORDER: Comparator<Candidate> = compareBy(
-            { it.isUpcoming }, { it.match }, { it.program.startTime }, { it.channelId }
-        )
+        /** Title matches first. */
+        val BEST_FIRST: Comparator<Candidate> = compareBy({ it.match }, { it.program.startTime }, { it.channelId })
+
+        val SOONEST_FIRST: Comparator<Candidate> = compareBy({ it.program.startTime }, { it.match }, { it.channelId })
     }
 }

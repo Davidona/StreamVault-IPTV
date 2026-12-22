@@ -102,6 +102,7 @@ import com.streamvault.feature.live.presentation.epg.GuideChannelMode
 import com.streamvault.feature.live.presentation.epg.GuideDensity
 import com.streamvault.feature.live.presentation.epg.programReminderDeliveryIssue
 import com.streamvault.feature.live.presentation.epg.isLiveGuideCategoryAccessible
+import com.streamvault.feature.live.presentation.epg.isLiveGuideChannelLocked
 import com.streamvault.feature.live.presentation.epg.resolveUnlockedCombinedCategoryIds
 import com.streamvault.feature.live.presentation.epg.matchesLiveGuideMetadataSearch
 import com.streamvault.feature.live.presentation.epg.resolveLiveGuideCategorySelection
@@ -282,6 +283,9 @@ private data class GuideFallbackContext(
     val guideSourcePolicy: GuideSourcePolicy?
 )
 
+/** The programme the guide was opened for, such as a Search result; [isLocked] when it needs the parental PIN first. */
+data class GuideProgramTarget(val channel: Channel, val program: Program, val isLocked: Boolean)
+
 @HiltViewModel
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 class EpgViewModel @Inject constructor(
@@ -339,6 +343,9 @@ class EpgViewModel @Inject constructor(
         fun isFollowingNowAnchor(anchorMs: Long, nowMs: Long): Boolean =
             anchorMs in (nowMs - FOLLOW_NOW_REANCHOR_MS)..nowMs
 
+        /** How far ahead a programme can start for the guide to open at it (see [applyNavigationContext]). */
+        private const val MAX_PROGRAM_TARGET_AHEAD_MS = 48 * 60 * 60 * 1000L
+
         fun restorableGuideAnchor(savedAnchorMs: Long?, nowMs: Long): Long? {
             val saved = savedAnchorMs?.takeIf { it > 0L } ?: return null
             return saved.takeIf { it in (nowMs - LOOKAHEAD_MS)..(nowMs + LOOKBACK_MS) }
@@ -366,6 +373,12 @@ class EpgViewModel @Inject constructor(
     private var navigationCategoryApplied = false
     private var navigationAnchorApplied = false
     private var navigationFavoritesApplied = false
+    private var navigationTargetApplied = false
+    // The channel the guide was opened for. A combined source has categories of its own, so there the requested
+    // category, which is the channel's provider category, is looked up through it. Until the user picks a category.
+    private var navigationTargetChannelId: Long? = null
+    private val _programTarget = MutableStateFlow<GuideProgramTarget?>(null)
+    val programTarget: StateFlow<GuideProgramTarget?> = _programTarget.asStateFlow()
     private val refreshNonce = MutableStateFlow(0)
     private val baseGuideSnapshot = MutableStateFlow<GuideBaseSnapshot?>(null)
     private val _overrideUiState = MutableStateFlow(EpgOverrideUiState())
@@ -442,6 +455,7 @@ class EpgViewModel @Inject constructor(
 
     fun selectCategory(categoryId: Long) {
         startupCategoryId.value = null
+        navigationTargetChannelId = null
         if (selectedCategoryId.value == categoryId) return
         baseGuideSnapshot.value?.providerId?.takeIf { it > 0L }?.let { providerId ->
             parentalControlManager.retainUnlockedCategory(
@@ -1214,8 +1228,13 @@ class EpgViewModel @Inject constructor(
     fun applyNavigationContext(
         categoryId: Long?,
         anchorTime: Long?,
-        favoritesOnly: Boolean?
+        favoritesOnly: Boolean?,
+        channelId: Long? = null
     ) {
+        if (channelId != null && anchorTime != null) {
+            openAtProgram(channelId, categoryId, anchorTime)
+            return
+        }
         categoryId?.let { requested ->
             navigationCategoryApplied = true
             startupCategoryId.value = null
@@ -1238,6 +1257,59 @@ class EpgViewModel @Inject constructor(
             navigationFavoritesApplied = true
             showFavoritesOnly.value = requested
         }
+    }
+
+    /**
+     * Opens the guide on one programme: its category, its time and its details. Unlike a restored anchor the time may
+     * be far ahead, because the user just chose it. Once only: the screen asks again when it comes back from the player.
+     */
+    private fun openAtProgram(channelId: Long, categoryId: Long?, startTime: Long) {
+        if (navigationTargetApplied) return
+        navigationTargetApplied = true
+        navigationTargetChannelId = channelId
+        navigationCategoryApplied = true
+        navigationAnchorApplied = true
+        navigationFavoritesApplied = true
+        startupCategoryId.value = null
+        selectedCategoryId.value = categoryId ?: ChannelRepository.ALL_CHANNELS_ID
+        showFavoritesOnly.value = false
+        val now = clock.nowMs()
+        val anchor = startTime.takeIf { it in now..(now + MAX_PROGRAM_TARGET_AHEAD_MS) }
+            ?: restorableGuideAnchor(startTime, now)
+            ?: now
+        followingNow = isFollowingNowAnchor(anchor, now)
+        guideAnchorTime.value = anchor
+        viewModelScope.launch {
+            val channel = channelRepository.getChannel(channelId) ?: return@launch
+            val programs = loadGuidePrograms(channel.providerId, listOf(channel), startTime, startTime + 1L)
+                .programsByChannel.values.flatten()
+            val program = programs.firstOrNull { it.startTime == startTime }
+                ?: programs.firstOrNull { startTime in it.startTime until it.endTime }
+                ?: return@launch
+            _programTarget.value = GuideProgramTarget(channel, program, isLocked = needsPin(channel))
+        }
+    }
+
+    fun onProgramTargetOpened() {
+        _programTarget.value = null
+    }
+
+    /** False for a category already unlocked, as it is when Search asked for the PIN before opening the guide. */
+    private suspend fun needsPin(channel: Channel): Boolean {
+        val level = preferencesRepository.parentalControlLevel.first()
+        val categories = channelRepository.getCategories(channel.providerId).first().associateBy { it.id }
+        return isLiveGuideChannelLocked(channel, categories, level) &&
+            channel.categoryId !in parentalControlManager.unlockedCategoriesForProvider(channel.providerId).first()
+    }
+
+    /** The category of a combined source that holds the provider category the guide was opened for. */
+    private suspend fun requestedCombinedCategory(requestedId: Long, combined: List<CombinedCategory>): Long {
+        val targetChannelId = navigationTargetChannelId ?: return requestedId
+        if (requestedId == ChannelRepository.ALL_CHANNELS_ID) return requestedId
+        val providerId = channelRepository.getChannel(targetChannelId)?.providerId
+        return combined.firstOrNull { category ->
+            category.bindings.any { it.providerId == providerId && it.categoryId == requestedId }
+        }?.category?.id ?: ChannelRepository.ALL_CHANNELS_ID
     }
 
     private fun observeGuideBase() {
@@ -1437,7 +1509,10 @@ class EpgViewModel @Inject constructor(
                 showAllChannels = showAllChannels
             ), order.pinnedCategoryIds, order)
             val resolvedCategoryId = resolveGuideCategorySelection(
-                requestedCategoryId = data.selection.first.requestedCategoryId,
+                requestedCategoryId = requestedCombinedCategory(
+                    data.selection.first.requestedCategoryId,
+                    data.combinedCategories
+                ),
                 categories = categories,
                 parentalControlLevel = data.selection.second,
                 unlockedCategoryIds = resolveUnlockedCombinedCategoryIds(

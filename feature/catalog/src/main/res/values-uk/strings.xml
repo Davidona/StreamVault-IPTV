@@ -145,6 +145,11 @@
   <string name="search_include_guide">Шукати в телепрограмі</string>
   <string name="search_guide_on_now">Зараз</string>
   <string name="search_guide_next_24h">Найближчі 24 год</string>
+  <string name="search_guide_later">Пізніше</string>
+  <string name="search_guide_channels">Канали</string>
+  <string name="search_guide_tomorrow">Завтра</string>
+  <string name="search_guide_nothing_on_now">Зараз нічого відповідного не йде</string>
+  <string name="search_guide_look_later">Шукати в найближчі 24 год</string>
   <string name="search_hint_action_browse">Перегляд результатів</string>
   <string name="search_hint_action_first">Перший результат</string>
   <string name="search_hint_action_keyboard_close">Закрити клавіатуру</string>

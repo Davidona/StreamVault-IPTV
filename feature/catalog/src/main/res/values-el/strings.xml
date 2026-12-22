@@ -145,6 +145,11 @@
   <string name="search_include_guide">Συμπερίληψη οδηγού προγράμματος</string>
   <string name="search_guide_on_now">Τώρα</string>
   <string name="search_guide_next_24h">Επόμενες 24 ώρες</string>
+  <string name="search_guide_later">Αργότερα</string>
+  <string name="search_guide_channels">Κανάλια</string>
+  <string name="search_guide_tomorrow">Αύριο</string>
+  <string name="search_guide_nothing_on_now">Δεν παίζει τώρα κάτι σχετικό</string>
+  <string name="search_guide_look_later">Αναζήτηση στις επόμενες 24 ώρες</string>
   <string name="search_hint_action_browse">Περιήγηση στα αποτελέσματα</string>
   <string name="search_hint_action_first">Πρώτο αποτέλεσμα</string>
   <string name="search_hint_action_keyboard_close">Κλείσιμο πληκτρολογίου</string>

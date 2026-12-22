@@ -15,15 +15,20 @@ internal object GuideSearchQuery {
      */
     const val MAX_PROGRAMME_LENGTH_MS = 24 * 60 * 60 * 1000L
 
+    /** With [startingInWindow] the programmes already on air when the window opens are not even read. */
+    private fun earliestStart(startTime: Long, startingInWindow: Boolean): Long =
+        if (startingInWindow) startTime else startTime - MAX_PROGRAMME_LENGTH_MS
+
     /** Programmes of the provider's own guide overlapping `[startTime, endTime)`, earliest first. */
     fun nativeGuide(
         providerId: Long,
         terms: GuideSearchTerms,
         startTime: Long,
         endTime: Long,
-        limit: Int
+        limit: Int,
+        startingInWindow: Boolean = false
     ): SupportSQLiteQuery {
-        val args = mutableListOf<Any>(providerId, startTime - MAX_PROGRAMME_LENGTH_MS, endTime, startTime)
+        val args = mutableListOf<Any>(providerId, earliestStart(startTime, startingInWindow), endTime, startTime)
         val text = terms.condition(listOf("title", "description"), args)
         args += limit
         return SimpleSQLiteQuery(
@@ -44,9 +49,10 @@ internal object GuideSearchQuery {
         terms: GuideSearchTerms,
         startTime: Long,
         endTime: Long,
-        limit: Int
+        limit: Int,
+        startingInWindow: Boolean = false
     ): SupportSQLiteQuery {
-        val args = mutableListOf<Any>(providerId, startTime - MAX_PROGRAMME_LENGTH_MS, endTime, startTime)
+        val args = mutableListOf<Any>(providerId, earliestStart(startTime, startingInWindow), endTime, startTime)
         val text = terms.condition(listOf("p.title", "p.subtitle", "p.description"), args)
         args += limit
         return SimpleSQLiteQuery(

@@ -65,7 +65,7 @@ class GuideSearchRepositoryImplTest {
     fun tearDown() = database.close()
 
     @Test
-    fun `lists every channel showing the match now, then those showing it later`() = runTest {
+    fun `lists the channels showing the match now apart from those showing it later`() = runTest {
         val hd = channel(1, epgId = "sport")
         val sd = channel(2, epgId = "sport")
         val later = channel(3, epgId = "later")
@@ -78,8 +78,9 @@ class GuideSearchRepositoryImplTest {
 
         assertThat(emissions.map { it.isComplete }).containsExactly(false, true).inOrder()
         assertThat(emissions.first().ids()).containsExactly(hd, sd).inOrder()
-        assertThat(emissions.last().ids()).containsExactly(hd, sd, later).inOrder()
-        assertThat(emissions.last().matches.last().program.title).isEqualTo("Highlights: Chelsea v Arsenal")
+        assertThat(emissions.last().ids()).containsExactly(hd, sd).inOrder()
+        assertThat(emissions.last().laterIds()).containsExactly(later)
+        assertThat(emissions.last().later.single().program.title).isEqualTo("Highlights: Chelsea v Arsenal")
     }
 
     @Test
@@ -91,7 +92,7 @@ class GuideSearchRepositoryImplTest {
         external("unmapped", "Atlético", -30, 60)
 
         assertThat(search("atletico").last().ids()).containsExactly(mapped)
-        assertThat(search("chelsea").last().matches).isEmpty()
+        assertThat(search("chelsea").last().onNow).isEmpty()
     }
 
     @Test
@@ -102,11 +103,11 @@ class GuideSearchRepositoryImplTest {
         native("sport", "Chelsea far", 25 * 60, 26 * 60)
         native("sport", "Chelsea elsewhere", -30, 60, provider = OTHER_PROVIDER)
 
-        assertThat(search("chelsea").last().matches).isEmpty()
+        assertThat(search("chelsea").last()).isEqualTo(GuideSearchResult(isComplete = true))
     }
 
     @Test
-    fun `prefers a programme on air to a better match later, and titles to descriptions`() = runTest {
+    fun `lists a channel with both now and later in both, and puts titles before descriptions`() = runTest {
         val description = channel(1, epgId = "a")
         val title = channel(2, epgId = "b")
         native("a", "Football", -30, 60, description = "Chelsea at home")
@@ -116,7 +117,26 @@ class GuideSearchRepositoryImplTest {
         val result = search("chelsea").last()
 
         assertThat(result.ids()).containsExactly(title, description).inOrder()
-        assertThat(result.matches.last().program.title).isEqualTo("Football")
+        assertThat(result.onNow.last().program.title).isEqualTo("Football")
+        assertThat(result.laterIds()).containsExactly(description)
+        assertThat(result.later.single().program.title).isEqualTo("Chelsea Special")
+    }
+
+    @Test
+    fun `lists each channel's next showing, soonest first`() = runTest {
+        val tonight = channel(1, epgId = "tonight")
+        val soon = channel(2, epgId = "soon")
+        native("tonight", "Chelsea Live", 300, 400)
+        native("tonight", "Chelsea Live repeat", 600, 700)
+        native("soon", "Football", 60, 120, description = "Chelsea at home")
+        native("soon", "Chelsea Special", 500, 560)
+
+        val result = search("chelsea").last()
+
+        assertThat(result.onNow).isEmpty()
+        assertThat(result.laterIds()).containsExactly(soon, tonight).inOrder()
+        assertThat(result.later.map { it.program.startTime })
+            .containsExactly(now + 60 * MINUTE, now + 300 * MINUTE).inOrder()
     }
 
     @Test
@@ -129,7 +149,7 @@ class GuideSearchRepositoryImplTest {
 
         assertThat(result.ids()).containsExactly(plusOne)
         assertThat(result.ids()).doesNotContain(base)
-        assertThat(result.matches.single().program.startTime).isEqualTo(now - 30 * MINUTE)
+        assertThat(result.onNow.single().program.startTime).isEqualTo(now - 30 * MINUTE)
     }
 
     @Test
@@ -154,20 +174,22 @@ class GuideSearchRepositoryImplTest {
     }
 
     @Test
-    fun `stops at the limit without searching the rest of the day`() = runTest {
+    fun `the limit cuts each list on its own`() = runTest {
         repeat(3) { channel(it + 1L, epgId = "sport") }
         native("sport", "Chelsea Live", -30, 60)
+        native("sport", "Chelsea Special", 90, 120)
 
-        val emissions = search("chelsea", limit = 2)
+        val result = search("chelsea", limit = 2).last()
 
-        assertThat(emissions).hasSize(1)
-        assertThat(emissions.single().isComplete).isTrue()
-        assertThat(emissions.single().matches).hasSize(2)
+        assertThat(result.onNow).hasSize(2)
+        assertThat(result.later).hasSize(2)
     }
 
     @Test
     fun `both scans walk a time bounded index instead of the table`() {
         val terms = GuideSearchTerms.parse("chelsea")!!
+        assertThat(plan(GuideSearchQuery.nativeGuide(PROVIDER, terms, now, now + 1, 10, startingInWindow = true)))
+            .contains("index_programs_provider_id_start_time_end_time (provider_id=? AND start_time>? AND start_time<?)")
         assertThat(plan(GuideSearchQuery.nativeGuide(PROVIDER, terms, now, now + 1, 10)))
             .contains("index_programs_provider_id_start_time_end_time (provider_id=? AND start_time>? AND start_time<?)")
         assertThat(plan(GuideSearchQuery.externalGuides(PROVIDER, terms, now, now + 1, 10)))
@@ -197,7 +219,9 @@ class GuideSearchRepositoryImplTest {
         includeUpcoming: Boolean = true
     ): List<GuideSearchResult> = repository.searchChannels(PROVIDER, query, limit, includeUpcoming).toList()
 
-    private fun GuideSearchResult.ids() = matches.map { it.channel.id }
+    private fun GuideSearchResult.ids() = onNow.map { it.channel.id }
+
+    private fun GuideSearchResult.laterIds() = later.map { it.channel.id }
 
     private fun channel(streamId: Long, epgId: String?, provider: Long = PROVIDER, shift: Int = 0): Long = runBlocking {
         database.channelDao().insert(

@@ -141,6 +141,16 @@ fun NavGraphBuilder.registerCatalogGraph(
                     )
                 )
             },
+            onOpenGuide = { channel, program ->
+                actions.navigate(
+                    AppDestination.Guide(
+                        categoryId = channel.categoryId,
+                        anchorTimeMs = program.startTime,
+                        channelId = channel.id,
+                    ),
+                    NavigationOptions(launchSingleTop = true)
+                )
+            },
             onMovieClick = { movie -> onOpenMovieDetail(movie, AppDestination.Search(query)) },
             onSeriesClick = { series -> onOpenSeriesDetail(series, AppDestination.Search(query)) },
             scaffold = scaffold,

@@ -139,6 +139,9 @@ private const val PosterMenuScrimAlpha = 0.6f
 private const val AllScopeChannelLimit = 5
 private const val AllScopePosterRows = 2
 
+/** Per group, when a guide search splits the channels in several. */
+private const val AllScopeGroupLimit = 3
+
 private enum class PhoneRefinementSheet { SORT, FILTERS }
 
 /**
@@ -157,7 +160,8 @@ internal fun SearchScreenPhone(
     channelChecks: ChannelChecksUi,
     nowMs: Long,
     isLocked: (providerId: Long, categoryId: Long?, isAdult: Boolean, isUserProtected: Boolean) -> Boolean,
-    onChannelActivate: (Channel, Boolean) -> Unit,
+    /** The programme, when there is one, opens the guide at it; otherwise the channel plays. */
+    onChannelActivate: (Channel, Program?, Boolean) -> Unit,
     onMovieActivate: (Movie, Boolean) -> Unit,
     onSeriesActivate: (Series, Boolean) -> Unit,
     onChannelActions: (Channel) -> Unit,
@@ -202,7 +206,13 @@ internal fun SearchScreenPhone(
     }
 
     // A scope is a different page of the same search, so it opens at its top.
-    LaunchedEffect(selectedTab) { listState.scrollToItem(0) }
+    // Coming back from a result is not a change of scope, so it keeps the place in the list.
+    var placedTab by rememberSaveable { mutableStateOf(selectedTab) }
+    LaunchedEffect(selectedTab) {
+        if (placedTab == selectedTab) return@LaunchedEffect
+        placedTab = selectedTab
+        listState.scrollToItem(0)
+    }
 
     when (refinementSheet) {
         PhoneRefinementSheet.SORT -> PhoneSortSheet(
@@ -351,6 +361,16 @@ internal fun SearchScreenPhone(
                 uiState.isEmpty -> PhoneSearchMessage(
                     title = stringResource(R.string.search_no_results_title),
                     subtitle = stringResource(R.string.search_no_results, query),
+                    action = if (uiState.offersLaterProgrammes) {
+                        {
+                            SearchLookLaterButton(
+                                onClick = { viewModel.setGuideUpcoming(true) },
+                                minHeight = SearchTouchTarget,
+                            )
+                        }
+                    } else {
+                        null
+                    },
                 )
 
                 else -> PhoneSearchResults(
@@ -365,6 +385,7 @@ internal fun SearchScreenPhone(
                     scheduledChannelIds = scheduledChannelIds,
                     onSeeAll = viewModel::onTabSelected,
                     onBuildCompleteIndex = viewModel::buildCompleteStalkerSearchIndex,
+                    onLookLater = { viewModel.setGuideUpcoming(true) },
                     onChannelActivate = onChannelActivate,
                     onMovieActivate = onMovieActivate,
                     onSeriesActivate = onSeriesActivate,
@@ -733,7 +754,8 @@ private fun PhoneSearchResults(
     scheduledChannelIds: Set<Long>,
     onSeeAll: (SearchTab) -> Unit,
     onBuildCompleteIndex: () -> Unit,
-    onChannelActivate: (Channel, Boolean) -> Unit,
+    onLookLater: () -> Unit,
+    onChannelActivate: (Channel, Program?, Boolean) -> Unit,
     onMovieActivate: (Movie, Boolean) -> Unit,
     onSeriesActivate: (Series, Boolean) -> Unit,
     onChannelActions: (Channel) -> Unit,
@@ -749,7 +771,12 @@ private fun PhoneSearchResults(
     val showMovies = allScope || selectedTab == SearchTab.MOVIES
     val showSeries = allScope || selectedTab == SearchTab.SERIES
     val seeAllLabel = stringResource(R.string.category_see_all)
-    val channelLimit = if (allScope) AllScopeChannelLimit else Int.MAX_VALUE
+    val channelGroups = uiState.channelGroups
+    val channelLimit = when {
+        !allScope -> Int.MAX_VALUE
+        channelGroups.size > 1 -> AllScopeGroupLimit
+        else -> AllScopeChannelLimit
+    }
     val posterRowLimit = if (allScope) AllScopePosterRows else Int.MAX_VALUE
     val posterLimit = if (allScope) spec.columns * AllScopePosterRows else Int.MAX_VALUE
     // A finished check sorts the channels by quality. The list would follow the channel that was at the top of the
@@ -779,18 +806,25 @@ private fun PhoneSearchResults(
             }
         }
 
-        if (showChannels && uiState.channels.isNotEmpty()) {
-            item(key = "header-live") {
+        if (showChannels && uiState.offersLaterProgrammes) {
+            item(key = "nothing-on-now") {
+                SearchNothingOnNow(onLookLater = onLookLater, minHeight = SearchTouchTarget)
+            }
+        }
+
+        if (showChannels) channelGroups.forEachIndexed { groupIndex, group ->
+            // By position, not by group: a group that arrives above the others must not push itself out of sight.
+            item(key = "header-live-$groupIndex") {
                 PhoneSectionHeader(
-                    title = stringResource(R.string.search_live_tv),
-                    count = uiState.channels.size.toString(),
+                    title = stringResource(uiState.titleOf(group)),
+                    count = group.channels.size.toString(),
                     actionLabel = seeAllLabel,
-                    onAction = seeAllFor(uiState.channels.size > channelLimit, SearchTab.LIVE),
+                    onAction = seeAllFor(group.channels.size > channelLimit, SearchTab.LIVE),
                 )
             }
             // A locked channel is not opened behind the user's back, not even to test it.
             val checkable = uiState.channels.filterNot { isLocked(it.providerId, it.categoryId, it.isAdult, it.isUserProtected) }
-            if (checkable.isNotEmpty()) {
+            if (groupIndex == 0 && checkable.isNotEmpty()) {
                 item(key = "check-live") {
                     StreamCheckBar(
                         state = channelChecks.barStateFor(checkable),
@@ -802,9 +836,10 @@ private fun PhoneSearchResults(
                 }
             }
             channelRows(
-                channels = uiState.channels.take(channelLimit),
+                channels = group.channels.take(channelLimit),
                 columns = if (roomy) 2 else 1,
                 gap = spacing.cardGap,
+                keyOf = group::keyOf,
             ) { channel ->
                 val locked = isLocked(channel.providerId, channel.categoryId, channel.isAdult, channel.isUserProtected)
                 PhoneChannelRow(
@@ -813,9 +848,9 @@ private fun PhoneSearchResults(
                     locked = locked,
                     isRecording = channel.id in recordingChannelIds,
                     isScheduledRecording = channel.id in scheduledChannelIds,
-                    guideMatch = uiState.guidePrograms[channel.id],
+                    guideMatch = group.programs[channel.id],
                     checkBadge = channelChecks.badgeFor(channel).takeUnless { locked },
-                    onClick = { onChannelActivate(channel, locked) },
+                    onClick = { onChannelActivate(channel, group.guideTarget(channel), locked) },
                     onActions = { onChannelActions(channel) },
                 )
             }
@@ -895,14 +930,15 @@ private fun LazyListScope.channelRows(
     channels: List<Channel>,
     columns: Int,
     gap: Dp,
+    keyOf: (Channel) -> String,
     row: @Composable (Channel) -> Unit,
 ) {
     if (columns <= 1) {
-        items(channels, key = { "$ChannelKeyPrefix${it.id}" }) { channel -> row(channel) }
+        items(channels, key = { ChannelKeyPrefix + keyOf(it) }) { channel -> row(channel) }
         return
     }
     val lines = channels.chunked(columns)
-    items(lines, key = { line -> "${ChannelKeyPrefix}line-" + line.joinToString("-") { it.id.toString() } }) { line ->
+    items(lines, key = { line -> "${ChannelKeyPrefix}line-" + line.joinToString("-", transform = keyOf) }) { line ->
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(gap),

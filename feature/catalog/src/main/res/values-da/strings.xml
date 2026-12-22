@@ -145,6 +145,11 @@
   <string name="search_include_guide">Medtag programoversigt</string>
   <string name="search_guide_on_now">Lige nu</string>
   <string name="search_guide_next_24h">Næste 24 t</string>
+  <string name="search_guide_later">Senere</string>
+  <string name="search_guide_channels">Kanaler</string>
+  <string name="search_guide_tomorrow">I morgen</string>
+  <string name="search_guide_nothing_on_now">Intet, der matcher, sendes lige nu</string>
+  <string name="search_guide_look_later">Søg i de næste 24 t</string>
   <string name="search_hint_action_browse">Gennemse resultater</string>
   <string name="search_hint_action_first">Første resultat</string>
   <string name="search_hint_action_keyboard_close">Luk tastaturet</string>

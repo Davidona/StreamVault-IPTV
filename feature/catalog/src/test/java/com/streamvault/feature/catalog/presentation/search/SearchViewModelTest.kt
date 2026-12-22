@@ -259,7 +259,7 @@ class SearchViewModelTest {
     }
 
     @Test
-    fun `the guide switch adds channels after the name matches without waiting for the guide`() = runTest {
+    fun `the guide switch adds its channels without waiting for the guide`() = runTest {
         whenever(providerRepository.getActiveProvider()).thenReturn(
             flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))
         )
@@ -294,7 +294,9 @@ class SearchViewModelTest {
         advanceUntilIdle()
         val state = viewModel.uiState.value
         assertThat(state.channels.map { it.id }).containsExactly(1L, 2L).inOrder()
-        assertThat(state.guidePrograms.keys).containsExactly(1L, 2L)
+        assertThat(state.onNowPrograms.keys).containsExactly(1L, 2L)
+        // Channel 1 is on now, so its name match is not listed again.
+        assertThat(state.channelGroups.map { it.kind }).containsExactly(SearchChannelGroupKind.ON_NOW)
         assertThat(state.tabCounts[SearchTab.LIVE]).isEqualTo(2)
         collectorJob.cancel()
     }
@@ -308,14 +310,11 @@ class SearchViewModelTest {
         whenever(preferencesRepository.searchIncludeGuide).thenReturn(flowOf(true))
         whenever(preferencesRepository.searchGuideUpcoming).thenReturn(upcoming)
         val game = Program(channelId = "x", title = "Arsenal v Chelsea", startTime = 1L, endTime = 2L)
-        fun result(vararg ids: Long) = flowOf(
-            GuideSearchResult(
-                ids.map { GuideChannelMatch(Channel(id = it, name = "C$it", streamUrl = "u", providerId = 5L), game) },
-                isComplete = true
-            )
-        )
-        whenever(guideSearchRepository.searchChannels(any(), any(), any(), eq(false))).thenReturn(result(1L))
-        whenever(guideSearchRepository.searchChannels(any(), any(), any(), eq(true))).thenReturn(result(1L, 2L))
+        fun match(id: Long) = GuideChannelMatch(Channel(id = id, name = "C$id", streamUrl = "u", providerId = 5L), game)
+        whenever(guideSearchRepository.searchChannels(any(), any(), any(), eq(false)))
+            .thenReturn(flowOf(GuideSearchResult(onNow = listOf(match(1L)), isComplete = true)))
+        whenever(guideSearchRepository.searchChannels(any(), any(), any(), eq(true)))
+            .thenReturn(flowOf(GuideSearchResult(listOf(match(1L)), listOf(match(2L)), isComplete = true)))
         viewModel = newViewModel()
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
         advanceUntilIdle()
@@ -367,19 +366,19 @@ class SearchViewModelTest {
         fun channel(id: Long) = Channel(id = id, name = "C$id", streamUrl = "u", providerId = 5L)
         whenever(searchContent.invoke(any(), any(), any(), any()))
             .thenReturn(flowOf(SearchContentResult(channels = listOf(channel(1L)))))
-        val now = System.currentTimeMillis()
-        val onAir = Program(channelId = "x", title = "Arsenal", startTime = now - 60_000L, endTime = now + 3_600_000L)
-        val tonight = onAir.copy(startTime = now + 3_600_000L, endTime = now + 7_200_000L)
+        val onAir = Program(channelId = "x", title = "Arsenal", startTime = 1L, endTime = 10L)
+        val tonight = onAir.copy(startTime = 20L, endTime = 30L)
+        val lateTonight = onAir.copy(startTime = 40L, endTime = 50L)
         whenever(guideSearchRepository.searchChannels(any(), any(), any(), any())).thenReturn(
             flowOf(
                 GuideSearchResult(
-                    listOf(
-                        GuideChannelMatch(channel(2L), onAir),
-                        GuideChannelMatch(channel(5L), onAir),
-                        // Found by its name too, so it stays with the channels to watch now.
-                        GuideChannelMatch(channel(1L), tonight),
+                    onNow = listOf(GuideChannelMatch(channel(5L), onAir), GuideChannelMatch(channel(2L), onAir)),
+                    later = listOf(
+                        // Both on now and later.
+                        GuideChannelMatch(channel(2L), tonight),
                         GuideChannelMatch(channel(3L), tonight),
-                        GuideChannelMatch(channel(4L), tonight)
+                        GuideChannelMatch(channel(4L), tonight),
+                        GuideChannelMatch(channel(1L), lateTonight)
                     ),
                     isComplete = true
                 )
@@ -391,8 +390,16 @@ class SearchViewModelTest {
         viewModel.onQueryChange("arsenal")
         advanceUntilIdle()
         val state = viewModel.uiState.value
-        assertThat(state.channels.map { it.id }).containsExactly(1L, 2L, 5L, 3L, 4L).inOrder()
-        assertThat(state.laterChannelIds).containsExactly(3L, 4L)
+        fun SearchUiState.groups() = channelGroups.associate { group -> group.kind to group.channels.map { it.id } }
+        assertThat(state.groups()).containsExactly(
+            SearchChannelGroupKind.ON_NOW, listOf(5L, 2L),
+            SearchChannelGroupKind.LATER, listOf(2L, 3L, 4L, 1L),
+            SearchChannelGroupKind.BY_NAME, listOf(1L)
+        ).inOrder()
+        val laterGroup = state.channelGroups[1]
+        assertThat(laterGroup.guideTarget(channel(2L))).isEqualTo(tonight)
+        assertThat(state.channelGroups[0].guideTarget(channel(2L))).isNull()
+        assertThat(state.offersLaterProgrammes).isFalse()
 
         fun working(height: Int) = ChannelCheckState.Working(StreamQuality(width = height * 16 / 9, height = height))
         val ranking = mapOf(
@@ -402,9 +409,39 @@ class SearchViewModelTest {
             ChannelCheckKey(5L, 4L) to working(2160),
             ChannelCheckKey(5L, 5L) to ChannelCheckState.NotWorking(StreamFailure.REFUSED)
         )
-        assertThat(state.withChannelsRanked(ranking).channels.map { it.id })
-            .containsExactly(2L, 1L, 4L, 3L, 5L).inOrder()
+        assertThat(state.withChannelsRanked(ranking).groups()).containsExactly(
+            SearchChannelGroupKind.ON_NOW, listOf(2L, 5L),
+            SearchChannelGroupKind.LATER, listOf(4L, 2L, 3L, 1L),
+            SearchChannelGroupKind.BY_NAME, listOf(1L)
+        ).inOrder()
         assertThat(state.withChannelsRanked(emptyMap())).isSameInstanceAs(state)
+        collectorJob.cancel()
+    }
+
+    @Test
+    fun `offers the next 24 hours when nothing that matches is on now, also next to name matches`() = runTest {
+        whenever(providerRepository.getActiveProvider()).thenReturn(
+            flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))
+        )
+        val upcoming = MutableStateFlow(false)
+        whenever(preferencesRepository.searchIncludeGuide).thenReturn(flowOf(true))
+        whenever(preferencesRepository.searchGuideUpcoming).thenReturn(upcoming)
+        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(
+            flowOf(SearchContentResult(channels = listOf(Channel(id = 1L, name = "Chelsea TV", streamUrl = "u", providerId = 5L))))
+        )
+        whenever(guideSearchRepository.searchChannels(any(), any(), any(), any()))
+            .thenReturn(flowOf(GuideSearchResult(isComplete = true)))
+        viewModel = newViewModel()
+        val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
+        viewModel.onQueryChange("chelsea")
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.offersLaterProgrammes).isTrue()
+        assertThat(viewModel.uiState.value.channelGroups.map { it.kind }).containsExactly(SearchChannelGroupKind.BY_NAME)
+
+        upcoming.value = true
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.offersLaterProgrammes).isFalse()
         collectorJob.cancel()
     }
 

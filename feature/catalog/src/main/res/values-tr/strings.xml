@@ -145,6 +145,11 @@
   <string name="search_include_guide">TV rehberini dahil et</string>
   <string name="search_guide_on_now">Şu an</string>
   <string name="search_guide_next_24h">Sonraki 24 saat</string>
+  <string name="search_guide_later">Daha sonra</string>
+  <string name="search_guide_channels">Kanallar</string>
+  <string name="search_guide_tomorrow">Yarın</string>
+  <string name="search_guide_nothing_on_now">Şu an eşleşen bir yayın yok</string>
+  <string name="search_guide_look_later">Sonraki 24 saatte ara</string>
   <string name="search_hint_action_browse">Sonuçlara göz at</string>
   <string name="search_hint_action_first">İlk sonuç</string>
   <string name="search_hint_action_keyboard_close">Klavyeyi kapat</string>

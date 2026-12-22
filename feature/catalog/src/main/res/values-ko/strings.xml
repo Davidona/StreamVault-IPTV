@@ -145,6 +145,11 @@
   <string name="search_include_guide">편성표 포함</string>
   <string name="search_guide_on_now">지금 방송 중</string>
   <string name="search_guide_next_24h">앞으로 24시간</string>
+  <string name="search_guide_later">나중에</string>
+  <string name="search_guide_channels">채널</string>
+  <string name="search_guide_tomorrow">내일</string>
+  <string name="search_guide_nothing_on_now">지금 방송 중인 일치 항목이 없습니다</string>
+  <string name="search_guide_look_later">앞으로 24시간에서 찾기</string>
   <string name="search_hint_action_browse">결과 둘러보기</string>
   <string name="search_hint_action_first">첫 번째 결과</string>
   <string name="search_hint_action_keyboard_close">키보드 닫기</string>

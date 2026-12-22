@@ -21,8 +21,11 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -171,11 +174,24 @@ internal fun LiveGuidePhoneNowNextList(
     onOpenSchedule: (Channel) -> Unit,
     onRequestMoreChannels: () -> Unit,
     onVisibleChannelsChanged: (List<Long>) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Scrolled to once, when it is in the list. */
+    initialChannelId: Long? = null,
+    onRequestChannelWindow: (Long) -> Boolean = { false }
 ) {
     val spacing = LocalAppSpacing.current
     val listState = rememberLazyListState()
     val channelKeys = remember(channels) { liveEpgChannelKeys(channels) }
+    var scrolledToInitial by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(initialChannelId, channels, isLoadingMoreChannels) {
+        val target = initialChannelId ?: return@LaunchedEffect
+        if (scrolledToInitial || isLoadingMoreChannels || channels.isEmpty()) return@LaunchedEffect
+        val index = channels.indexOfFirst { it.id == target }
+        // Further down than what is loaded: ask for its page and come back when it is here.
+        if (index < 0 && onRequestChannelWindow(target)) return@LaunchedEffect
+        if (index >= 0) listState.scrollToItem(index)
+        scrolledToInitial = true
+    }
     val currentChannels by rememberUpdatedState(channels)
     val currentOnVisible by rememberUpdatedState(onVisibleChannelsChanged)
     LaunchedEffect(listState) {

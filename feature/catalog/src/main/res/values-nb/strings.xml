@@ -145,6 +145,11 @@
   <string name="search_include_guide">Ta med programoversikt</string>
   <string name="search_guide_on_now">På nå</string>
   <string name="search_guide_next_24h">Neste 24 t</string>
+  <string name="search_guide_later">Senere</string>
+  <string name="search_guide_channels">Kanaler</string>
+  <string name="search_guide_tomorrow">I morgen</string>
+  <string name="search_guide_nothing_on_now">Ingenting som passer, sendes nå</string>
+  <string name="search_guide_look_later">Søk i de neste 24 t</string>
   <string name="search_hint_action_browse">Bla gjennom resultater</string>
   <string name="search_hint_action_first">Første resultat</string>
   <string name="search_hint_action_keyboard_close">Lukk tastaturet</string>

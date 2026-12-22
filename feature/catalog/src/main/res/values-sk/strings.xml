@@ -145,6 +145,11 @@
   <string name="search_include_guide">Zahrnúť TV program</string>
   <string name="search_guide_on_now">Teraz</string>
   <string name="search_guide_next_24h">Ďalších 24 h</string>
+  <string name="search_guide_later">Neskôr</string>
+  <string name="search_guide_channels">Kanály</string>
+  <string name="search_guide_tomorrow">Zajtra</string>
+  <string name="search_guide_nothing_on_now">Práve sa nevysiela nič zodpovedajúce</string>
+  <string name="search_guide_look_later">Hľadať v ďalších 24 h</string>
   <string name="search_hint_action_browse">Prehliadať výsledky</string>
   <string name="search_hint_action_first">Prvý výsledok</string>
   <string name="search_hint_action_keyboard_close">Zavrieť klávesnicu</string>
