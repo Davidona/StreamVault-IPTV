@@ -55,6 +55,7 @@ import com.streamvault.domain.usecase.GetCustomCategories
 import com.streamvault.domain.usecase.ObserveLiveChannelOrdering
 import com.streamvault.domain.usecase.ScheduleRecording
 import com.streamvault.domain.usecase.ScheduleRecordingCommand
+import com.streamvault.domain.usecase.recordingRequestStartMs
 import com.streamvault.data.preferences.PreferencesRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineStart
@@ -987,7 +988,8 @@ class EpgViewModel @Inject constructor(
                 }
                 is Result.Error -> {
                     if (result.exception is RecordingConflictException) {
-                        val scheduledStartMs = maxOf(System.currentTimeMillis(), program.startTime)
+                        val scheduledStartMs =
+                            recordingRequestStartMs(program.startTime, System.currentTimeMillis(), recurrence)
                         val conflicts = recordingManager.getConflictingRecordings(
                             scheduledStartMs, program.endTime, channel.providerId
                         )

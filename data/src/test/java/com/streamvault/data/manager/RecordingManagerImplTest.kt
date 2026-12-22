@@ -480,6 +480,40 @@ class RecordingManagerImplTest {
     }
 
     @Test
+    fun `daily recording of a programme on air repeats at the programme time with padding once`(): Unit = runBlocking {
+        val minute = 60_000L
+        val programStart = System.currentTimeMillis() - 40 * minute
+        val programEnd = programStart + 60 * minute
+        whenever(preferencesRepository.recordingPaddingBeforeMinutes).thenReturn(flowOf(2))
+        whenever(preferencesRepository.recordingPaddingAfterMinutes).thenReturn(flowOf(5))
+        whenever(recordingScheduleDao.insert(any())).thenReturn(17L)
+        val manager = createManager()
+
+        manager.scheduleRecording(
+            recordingRequest().copy(
+                scheduledStartMs = programStart,
+                scheduledEndMs = programEnd,
+                recurrence = RecordingRecurrence.DAILY
+            )
+        )
+        val first = argumentCaptor<RecordingRunEntity>()
+        verify(recordingRunDao).insert(first.capture())
+        whenever(recordingRunDao.getById(first.firstValue.id)).thenReturn(first.firstValue)
+        whenever(recordingRunDao.getByStatus(RecordingStatus.SCHEDULED)).thenReturn(emptyList())
+        manager.skipOccurrence(first.firstValue.id)
+
+        val runs = argumentCaptor<RecordingRunEntity>()
+        verify(recordingRunDao, times(2)).insert(runs.capture())
+        val next = runs.lastValue
+        assertThat(first.firstValue.scheduledStartMs).isEqualTo(programStart - 2 * minute)
+        val zone = java.time.ZoneId.systemDefault()
+        val expectedStart = java.time.Instant.ofEpochMilli(programStart - 2 * minute)
+            .atZone(zone).plusDays(1).toInstant().toEpochMilli()
+        assertThat(next.scheduledStartMs).isEqualTo(expectedStart)
+        assertThat(next.scheduledEndMs - next.scheduledStartMs).isEqualTo(67 * minute)
+    }
+
+    @Test
     fun `skipOccurrence schedules the next occurrence of a recurring series`() {
         runBlocking {
             val run = scheduledRun(

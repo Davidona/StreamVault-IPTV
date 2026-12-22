@@ -22,6 +22,7 @@ All notable product changes are recorded in this document.
 - Locked movies and series opened from Home now ask for the parental PIN, as they already do in Movies, Series and Search.
 - Continue Watching now leaves out hidden categories and, with parental control set to Private or Hidden, protected titles; at Locked it asks for the PIN.
 - A network drop of a minute or two no longer ends a recording; it keeps reconnecting until the scheduled end and appends to the same file.
+- A daily or weekly recording set while the programme is already on now records the whole programme on later days, not from the time you pressed the button.
 
 ## [1.3.0]
 

@@ -39,8 +39,7 @@ class ScheduleRecordingWindow @Inject constructor(
             return Result.error("Recording needs a valid live channel.")
         }
 
-        val scheduledStartMs = maxOf(command.nowMs, command.startMs)
-        if (command.endMs <= scheduledStartMs) {
+        if (command.endMs <= maxOf(command.nowMs, command.startMs)) {
             return Result.error("The selected recording time is invalid.")
         }
 
@@ -50,7 +49,7 @@ class ScheduleRecordingWindow @Inject constructor(
                 channelId = channel.id,
                 channelName = channel.name,
                 streamUrl = command.streamUrl,
-                scheduledStartMs = scheduledStartMs,
+                scheduledStartMs = recordingRequestStartMs(command.startMs, command.nowMs, command.recurrence),
                 scheduledEndMs = command.endMs,
                 programTitle = command.title ?: channel.name,
                 recurrence = command.recurrence
