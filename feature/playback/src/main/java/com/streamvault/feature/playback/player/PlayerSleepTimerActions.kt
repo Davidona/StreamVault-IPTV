@@ -157,9 +157,21 @@ internal fun PlayerViewModel.expirePlaybackTimer() {
     stopPlaybackTimerEndsAtMs = 0L
     idleStandbyTimerEndsAtMs = 0L
     _sleepTimerUiState.value = SleepTimerUiState()
-    if (!isLiveUsageScreenActive) {
+    val expiry = playbackTimerExpiry(isLiveUsageScreenActive, isAppInForeground)
+    if (expiry == PlaybackTimerExpiry.SCREEN_AWAY) {
         // Ran out while the player screen was away: playback is already paused there, and closing
         // the player the moment the user comes back to it would be wrong.
+        sleepTimerExitEmitted = false
+        return
+    }
+    // The screen is not collecting while the app is hidden, so stop the sound here. Nothing that was
+    // waiting for the app to return may start it again.
+    playerEngine.pause()
+    shouldResumeAfterForeground = false
+    restartAfterCastOnForeground = false
+    cancelAutoPlay()
+    if (expiry == PlaybackTimerExpiry.PAUSE_IN_BACKGROUND) {
+        stopBackgroundPlayback()
         sleepTimerExitEmitted = false
         return
     }
