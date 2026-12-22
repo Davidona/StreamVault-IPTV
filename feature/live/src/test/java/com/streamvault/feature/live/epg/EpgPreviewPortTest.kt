@@ -182,6 +182,29 @@ class EpgPreviewPortTest {
         verify(handoffPort).beginFullscreenHandoff(channel.id, playerEngine)
     }
 
+    @Test
+    fun `guide preview cleared while it is still starting never plays`() = runTest {
+        val channel = Channel(id = 14L, name = "Guide Four", providerId = 7L, streamUrl = "https://example.test/live")
+        val streamInfo = StreamInfo(url = channel.streamUrl)
+        whenever(channelRepository.getStreamInfo(channel)).thenReturn(Result.Success(streamInfo))
+        whenever(streamPreparer.prepare(streamInfo)).thenReturn(Result.Success(streamInfo))
+        // The last setting read before the player is prepared has not answered yet.
+        val bufferMode = kotlinx.coroutines.CompletableDeferred<PlaybackBufferMode>()
+        whenever(preferencesRepository.playerPlaybackBufferMode)
+            .thenReturn(kotlinx.coroutines.flow.flow { emit(bufferMode.await()) })
+        val viewModel = createViewModel()
+
+        viewModel.previewChannel(channel)
+        advanceUntilIdle()
+        viewModel.clearPreview()
+        bufferMode.complete(PlaybackBufferMode.AUTO)
+        advanceUntilIdle()
+
+        verify(playerEngine, never()).prepare(any())
+        verify(playerEngine, never()).play()
+        verify(handoffPort, never()).registerPreviewSession(any(), any(), any(), any(), any())
+    }
+
     private fun createViewModel(): EpgViewModel = EpgViewModel(
             liveChannelOrderRepository = liveChannelOrderRepository,
         providerRepository = providerRepository,

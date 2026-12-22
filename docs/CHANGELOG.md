@@ -54,6 +54,7 @@ All notable product changes are recorded in this document.
 - Choosing an episode while the next-episode countdown was showing no longer leaves the countdown stuck on screen.
 - Turning on "A/V Sync Adjustment" now works in the player: the sync button appears and your saved offsets are applied.
 - A combined source with two categories of the same name (for example "Sports" and "SPORTS") no longer crashes the category list, and both categories can be opened.
+- The preview in the TV guide no longer keeps playing after you leave the app.
 
 ## [1.3.0]
 

@@ -391,6 +391,8 @@ class EpgViewModel @Inject constructor(
     private var previewSessionVersion: Long = 0L
     private var previewPlaybackJob: Job? = null
     private var previewErrorJob: Job? = null
+    /** Resolves and starts the preview stream; cancelled with the preview so it cannot start later. */
+    private var previewLoadJob: Job? = null
 
     init {
         restoreGuidePreferences()
@@ -475,6 +477,7 @@ class EpgViewModel @Inject constructor(
         val engine = previewPlayerEngine ?: playerEngineProvider.get().also { previewPlayerEngine = it }
         previewPlaybackJob?.cancel()
         previewErrorJob?.cancel()
+        previewLoadJob?.cancel()
         _uiState.update {
             it.copy(
                 previewChannelId = channel.id,
@@ -511,7 +514,7 @@ class EpgViewModel @Inject constructor(
                 }
             }
         }
-        viewModelScope.launch {
+        previewLoadJob = viewModelScope.launch {
             when (val result = channelRepository.getStreamInfo(channel)) {
                 is Result.Success -> {
                     if (!isActivePreviewSession(version, channel.id)) return@launch
@@ -562,6 +565,7 @@ class EpgViewModel @Inject constructor(
         previewSessionVersion++
         previewPlaybackJob?.cancel()
         previewErrorJob?.cancel()
+        previewLoadJob?.cancel()
         previewPlaybackJob = null
         previewErrorJob = null
         previewPlayerEngine = null
@@ -583,6 +587,7 @@ class EpgViewModel @Inject constructor(
         val version = previewSessionVersion
         previewPlaybackJob?.cancel()
         previewErrorJob?.cancel()
+        previewLoadJob?.cancel()
         previewPlaybackJob = null
         previewErrorJob = null
         previewPlayerEngine?.stop()
@@ -622,6 +627,7 @@ class EpgViewModel @Inject constructor(
         previewSessionVersion++
         previewPlaybackJob?.cancel()
         previewErrorJob?.cancel()
+        previewLoadJob?.cancel()
         previewPlaybackJob = null
         previewErrorJob = null
         livePreviewHandoffManager.clear(engine)

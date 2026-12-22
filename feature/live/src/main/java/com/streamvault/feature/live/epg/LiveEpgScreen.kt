@@ -291,6 +291,11 @@ fun LiveEpgScreen(
         showPinDialog = true
     }
 
+    // A stopped app keeps the guide composed, so the preview must be stopped here too. After a
+    // hand-over to the full-screen player there is no preview left to clear.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        viewModel.clearPreview()
+    }
     DisposableEffect(viewModel) {
         onDispose { viewModel.clearPreview() }
     }
