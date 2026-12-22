@@ -230,6 +230,7 @@
     <string name="nav_vod">VOD</string>
     <string name="torrent_playback_start_failed">Не удалось начать воспроизведение торрента. Попробуйте ещё раз.</string>
     <string name="torrent_cache_capacity_reached">Воспроизведение торрента достигло лимита временного хранилища. Очистите кэш или освободите место и повторите попытку.</string>
+    <string name="torrent_file_too_large">Этот файл не помещается в свободную память. Требуется %1$s, а доступно только %2$s. Освободите место или выберите источник меньшего размера.</string>
     <string name="torrent_storage_check_failed">Не удалось проверить доступное место. Воспроизведение торрента нельзя безопасно продолжить.</string>
     <string name="nav_extensions">Расширения</string>
     <string name="nav_sports">Спорт</string>

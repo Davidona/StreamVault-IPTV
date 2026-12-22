@@ -230,6 +230,7 @@
     <string name="m3u_classification_saved">M3U-klassificering gemt</string>
     <string name="torrent_playback_start_failed">Torrentafspilningen kunne ikke startes. Prøv igen.</string>
     <string name="torrent_cache_capacity_reached">Torrentafspilningen nåede grænsen for midlertidig lagerplads. Ryd cachen eller frigør plads, og prøv igen.</string>
+    <string name="torrent_file_too_large">Filen kan ikke være på den ledige plads. Den kræver %1$s, men kun %2$s kan bruges. Frigør plads, eller vælg en mindre kilde.</string>
     <string name="torrent_storage_check_failed">Den ledige lagerplads kunne ikke kontrolleres. Torrentafspilningen kan ikke fortsætte sikkert.</string>
     <string name="nav_extensions">Udvidelser</string>
     <string name="nav_sports">Sport</string>

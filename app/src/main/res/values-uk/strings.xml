@@ -230,6 +230,7 @@
     <string name="download_play_local">Відтворити</string>
     <string name="torrent_playback_start_failed">Не вдалося почати відтворення торента. Спробуйте ще раз.</string>
     <string name="torrent_cache_capacity_reached">Відтворення торрента досягло ліміту тимчасового сховища. Очистьте кеш або звільніть місце й повторіть спробу.</string>
+    <string name="torrent_file_too_large">Цей файл не вміщується у вільне сховище. Потрібно %1$s, а доступно лише %2$s. Звільніть місце або виберіть менше джерело.</string>
     <string name="torrent_storage_check_failed">Не вдалося перевірити доступне сховище. Відтворення торрента не можна безпечно продовжити.</string>
     <string name="nav_extensions">Розширення</string>
     <string name="nav_sports">Спорт</string>

@@ -230,6 +230,7 @@
     <string name="settings_drive_cancel_backup_choice_subtitle">Wróć do działań kopii zapasowej Dysku.</string>
     <string name="torrent_playback_start_failed">Nie udało się rozpocząć odtwarzania torrenta. Spróbuj ponownie.</string>
     <string name="torrent_cache_capacity_reached">Odtwarzanie torrenta osiągnęło limit pamięci tymczasowej. Wyczyść pamięć lub zwolnij miejsce i spróbuj ponownie.</string>
+    <string name="torrent_file_too_large">Ten plik nie mieści się w wolnej pamięci. Potrzebuje %1$s, a można użyć tylko %2$s. Zwolnij miejsce lub wybierz mniejsze źródło.</string>
     <string name="torrent_storage_check_failed">Nie można sprawdzić dostępnego miejsca. Odtwarzanie torrenta nie może być bezpiecznie kontynuowane.</string>
     <string name="nav_extensions">Rozszerzenia</string>
     <string name="nav_sports">Sport</string>

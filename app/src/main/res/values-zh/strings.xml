@@ -230,6 +230,7 @@
     <string name="m3u_classification_saved">已保存 M3U 分类</string>
     <string name="torrent_playback_start_failed">无法开始播放种子。请重试。</string>
     <string name="torrent_cache_capacity_reached">种子播放已达到临时存储上限。请清除缓存或释放设备空间后重试。</string>
+    <string name="torrent_file_too_large">剩余存储空间放不下此文件。需要 %1$s，但只能使用 %2$s。请释放空间或选择较小的来源。</string>
     <string name="torrent_storage_check_failed">无法检查可用存储空间，无法安全地继续播放种子内容。</string>
     <string name="nav_extensions">扩展功能</string>
     <string name="nav_sports">体育</string>

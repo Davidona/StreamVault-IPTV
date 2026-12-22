@@ -230,6 +230,7 @@
     <string name="nav_vod">VOD</string>
     <string name="torrent_playback_start_failed">Redarea torrentului nu a putut fi pornită. Încearcă din nou.</string>
     <string name="torrent_cache_capacity_reached">Redarea torrentului a atins limita spațiului temporar. Șterge cache-ul sau eliberează spațiu, apoi încearcă din nou.</string>
+    <string name="torrent_file_too_large">Acest fișier nu încape în spațiul liber. Are nevoie de %1$s, dar se pot folosi doar %2$s. Eliberați spațiu sau alegeți o sursă mai mică.</string>
     <string name="torrent_storage_check_failed">Spațiul disponibil nu a putut fi verificat. Redarea torrentului nu poate continua în siguranță.</string>
     <string name="nav_extensions">Extensii</string>
     <string name="nav_sports">Sport</string>

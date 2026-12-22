@@ -230,6 +230,7 @@
     <string name="download_play_local">Putar</string>
     <string name="torrent_playback_start_failed">Pemutaran torrent tidak dapat dimulai. Silakan coba lagi.</string>
     <string name="torrent_cache_capacity_reached">Pemutaran torrent mencapai batas penyimpanan sementara. Hapus cache atau kosongkan ruang lalu coba lagi.</string>
+    <string name="torrent_file_too_large">File ini tidak muat di penyimpanan kosong. Dibutuhkan %1$s, tetapi hanya %2$s yang bisa dipakai. Kosongkan ruang atau pilih sumber yang lebih kecil.</string>
     <string name="torrent_storage_check_failed">Penyimpanan yang tersedia tidak dapat diperiksa. Pemutaran torrent tidak dapat dilanjutkan dengan aman.</string>
     <string name="nav_extensions">Ekstensi</string>
     <string name="nav_sports">Olahraga</string>

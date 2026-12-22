@@ -16,10 +16,12 @@ import android.os.Looper
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.streamvault.app.R
+import com.streamvault.domain.manager.TorrentStorageFullException
 import com.streamvault.domain.model.TorrentCacheClearResult
 import com.streamvault.domain.model.TorrentCacheStatus
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.delay
 
 /** Hosts the app's built-in torrent engine and its loopback-only playback endpoint. */
 class TorrentPlaybackService : Service() {
@@ -37,6 +39,7 @@ class TorrentPlaybackService : Service() {
         override fun run() {
             val activeEngine = engine ?: return
             activeEngine.expireIdleSessions()
+            activeEngine.enforceStorageLimit()
             val snapshot = activeEngine.statusSnapshot()
             if (snapshot.activeCount == 0) {
                 scheduleStopIfIdle()
@@ -178,6 +181,7 @@ class TorrentPlaybackService : Service() {
         private const val NOTIFICATION_REFRESH_MILLIS = 2_500L
         private const val IDLE_STOP_DELAY_MILLIS = 1_500L
         private const val STARTUP_TIMEOUT_SECONDS = 20L
+        private const val READINESS_POLL_MILLIS = 250L
         private val serviceLock = Any()
 
         @Volatile private var instance: TorrentPlaybackService? = null
@@ -207,6 +211,24 @@ class TorrentPlaybackService : Service() {
             return prepared
         }
 
+        /**
+         * Waits until the torrent behind [outputUrl] has its metadata and its file is known to fit.
+         * The engine bounds the wait with its metadata timeout.
+         */
+        internal suspend fun awaitPlayable(outputUrl: String) {
+            while (true) {
+                val readiness = instance?.engine?.readiness(outputUrl)
+                    ?: throw IllegalStateException("Torrent service stopped")
+                when (readiness) {
+                    TorrentReadiness.Ready -> return
+                    TorrentReadiness.Pending -> delay(READINESS_POLL_MILLIS)
+                    is TorrentReadiness.Failed ->
+                        if (readiness.storageFull) throw TorrentStorageFullException(readiness.message)
+                        else throw IllegalStateException(readiness.message)
+                }
+            }
+        }
+
         internal fun stopPlayback(outputUrl: String) {
             val service = instance ?: return
             service.engine?.stop(outputUrl)
@@ -223,10 +245,11 @@ class TorrentPlaybackService : Service() {
             )
             return TorrentStorageLocations.withCacheLock {
                 TorrentStorageLocations.cleanupOrphanedSessionDirectories(root)
+                val available = runCatching { StatFs(root.absolutePath).availableBytes }.getOrNull()
                 TorrentCacheStatus(
                     cachedBytes = 0L,
-                    cacheLimitBytes = TorrentCachePolicy.MAX_CACHE_BYTES,
-                    availableStorageBytes = runCatching { StatFs(root.absolutePath).availableBytes }.getOrNull(),
+                    cacheLimitBytes = TorrentCachePolicy.usableBytes(available ?: 0L),
+                    availableStorageBytes = available,
                     activeSessionCount = 0
                 )
             }

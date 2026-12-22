@@ -230,6 +230,7 @@
     <string name="nav_vod">VOD</string>
     <string name="torrent_playback_start_failed">Torrentin toistoa ei voitu käynnistää. Yritä uudelleen.</string>
     <string name="torrent_cache_capacity_reached">Torrentin toisto saavutti väliaikaisen tallennustilan rajan. Tyhjennä välimuisti tai vapauta tilaa ja yritä uudelleen.</string>
+    <string name="torrent_file_too_large">Tiedosto ei mahdu vapaaseen tallennustilaan. Se tarvitsee %1$s, mutta käytettävissä on vain %2$s. Vapauta tilaa tai valitse pienempi lähde.</string>
     <string name="torrent_storage_check_failed">Vapaata tallennustilaa ei voitu tarkistaa. Torrentin toistoa ei voida jatkaa turvallisesti.</string>
     <string name="nav_extensions">Laajennukset</string>
     <string name="nav_sports">Urheilu</string>

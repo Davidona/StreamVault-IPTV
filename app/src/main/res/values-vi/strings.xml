@@ -230,6 +230,7 @@
     <!-- M2: Google Drive backup sync -->
     <string name="torrent_playback_start_failed">Không thể bắt đầu phát torrent. Vui lòng thử lại.</string>
     <string name="torrent_cache_capacity_reached">Phát torrent đã đạt giới hạn dung lượng tạm thời. Hãy xóa bộ nhớ đệm hoặc giải phóng dung lượng rồi thử lại.</string>
+    <string name="torrent_file_too_large">Tệp này không vừa với bộ nhớ còn trống. Cần %1$s nhưng chỉ dùng được %2$s. Hãy giải phóng dung lượng hoặc chọn nguồn nhỏ hơn.</string>
     <string name="torrent_storage_check_failed">Không thể kiểm tra dung lượng lưu trữ còn trống. Không thể tiếp tục phát torrent một cách an toàn.</string>
     <string name="nav_extensions">Tiện ích mở rộng</string>
     <string name="nav_sports">Thể thao</string>

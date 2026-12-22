@@ -252,6 +252,7 @@
     <string name="nav_vod">VOD</string>
     <string name="torrent_playback_start_failed">無法開始播放種子。請再試一次。</string>
     <string name="torrent_cache_capacity_reached">Torrent 播放已達暫存空間上限。請清除快取或釋出裝置空間後再試。</string>
+    <string name="torrent_file_too_large">可用儲存空間放不下這個檔案。需要 %1$s，但只能使用 %2$s。請釋出空間或選擇較小的來源。</string>
     <string name="torrent_storage_check_failed">無法檢查可用儲存空間，因此無法安全地繼續播放 Torrent。</string>
     <string name="nav_extensions">擴充功能</string>
     <string name="nav_sports">體育</string>

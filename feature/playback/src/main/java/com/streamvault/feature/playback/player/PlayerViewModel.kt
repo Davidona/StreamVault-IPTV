@@ -2104,7 +2104,9 @@ class PlayerViewModel @Inject constructor(
                     )
                     return@launch
                 }
-                _playbackResolutionUiState.value = PlaybackResolutionUiState.Idle
+                // A magnet is only ready once its metadata has arrived, so keep "preparing" on screen.
+                val isMagnet = streamInfo.url.startsWith("magnet:", ignoreCase = true)
+                if (!isMagnet) _playbackResolutionUiState.value = PlaybackResolutionUiState.Idle
                 currentStreamUrl = playbackLogicalUrl
                 currentContentId = playbackContentId
                 if (!isActivePlaybackSession(requestVersion, playbackLogicalUrl)) return@launch
@@ -2122,7 +2124,11 @@ class PlayerViewModel @Inject constructor(
                 ) {
                     resumeChoiceGate.open(requestVersion)
                 }
-                if (!preparePlayer(streamInfo, requestVersion)) {
+                val prepared = preparePlayer(streamInfo, requestVersion)
+                if (isMagnet && isActivePlaybackSession(requestVersion, playbackLogicalUrl)) {
+                    _playbackResolutionUiState.value = PlaybackResolutionUiState.Idle
+                }
+                if (!prepared) {
                     // No question will be asked. If a retry of this session plays, its progress counts.
                     resumeChoiceGate.settle(requestVersion)
                     return@launch

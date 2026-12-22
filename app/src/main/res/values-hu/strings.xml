@@ -230,6 +230,7 @@
     <string name="nav_vod">VOD</string>
     <string name="torrent_playback_start_failed">Nem sikerült elindítani a torrent lejátszását. Próbáld újra.</string>
     <string name="torrent_cache_capacity_reached">A torrent lejátszása elérte az ideiglenes tárhely korlátját. Töröld a gyorsítótárat vagy szabadíts fel helyet, majd próbáld újra.</string>
+    <string name="torrent_file_too_large">Ez a fájl nem fér el a szabad tárhelyen. %1$s szükséges hozzá, de csak %2$s használható. Szabadítson fel helyet, vagy válasszon kisebb forrást.</string>
     <string name="torrent_storage_check_failed">A szabad tárhely nem ellenőrizhető. A torrent lejátszása nem folytatható biztonságosan.</string>
     <string name="nav_extensions">Kiterjesztések</string>
     <string name="nav_sports">Sport</string>

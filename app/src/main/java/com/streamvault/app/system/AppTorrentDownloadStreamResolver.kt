@@ -14,6 +14,8 @@ class AppTorrentDownloadStreamResolver @Inject constructor(
     @param:ApplicationContext private val context: Context
 ) : TorrentDownloadStreamResolver {
     override suspend fun resolve(magnetUri: String): String = withContext(Dispatchers.IO) {
-        TorrentPlaybackService.prepareDownload(context, magnetUri).outputUrl
+        val outputUrl = TorrentPlaybackService.prepareDownload(context, magnetUri).outputUrl
+        TorrentPlaybackService.awaitPlayable(outputUrl)
+        outputUrl
     }
 }

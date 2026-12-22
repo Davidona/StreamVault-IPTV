@@ -282,6 +282,7 @@
     <string name="nav_vod">VOD</string>
     <string name="torrent_playback_start_failed">Репродукцијата на торентот не може да започне. Обидете се повторно.</string>
     <string name="torrent_cache_capacity_reached">Репродукцијата на торент го достигна лимитот за привремено складирање. Исчистете го кешот или ослободете простор и обидете се повторно.</string>
+    <string name="torrent_file_too_large">Оваа датотека не се собира во слободниот простор. Потребни се %1$s, а може да се искористат само %2$s. Ослободете простор или изберете помал извор.</string>
     <string name="torrent_storage_check_failed">Не може да се провери достапниот простор. Репродукцијата на торент не може безбедно да продолжи.</string>
     <string name="nav_extensions">Проширувања</string>
     <string name="nav_sports">Спорт</string>

@@ -18,6 +18,7 @@ import androidx.core.content.ContextCompat
 import com.streamvault.app.BuildConfig
 import com.streamvault.app.R
 import com.streamvault.torrent.TorrentPlaybackService
+import com.streamvault.domain.manager.TorrentStorageFullException
 import com.streamvault.feature.playback.api.CastMediaRequest
 import com.streamvault.app.tvinput.TvInputChannelSyncManager
 import com.streamvault.data.local.dao.PluginProviderOwnershipDao
@@ -507,6 +508,13 @@ class StreamVaultPluginManager @Inject constructor(
                 check(isSafeTorrentPlaybackOutputUrl(prepared.outputUrl)) {
                     "Built-in torrent engine returned an invalid local playback URL"
                 }
+                try {
+                    // Fail here, with a clear reason, rather than after the player started reading.
+                    TorrentPlaybackService.awaitPlayable(prepared.outputUrl)
+                } catch (error: Throwable) {
+                    TorrentPlaybackService.stopPlayback(prepared.outputUrl)
+                    throw error
+                }
                 preparedTorrentOutputs += prepared.outputUrl
                 val extension = File(prepared.displayName).extension
                     .takeIf(String::isNotBlank)
@@ -531,7 +539,10 @@ class StreamVaultPluginManager @Inject constructor(
                 onSuccess = Result.Companion::success,
                 onFailure = { error ->
                     if (error is CancellationException) throw error
-                    Result.error(context.getString(R.string.torrent_playback_start_failed))
+                    Result.error(
+                        (error as? TorrentStorageFullException)?.message
+                            ?: context.getString(R.string.torrent_playback_start_failed)
+                    )
                 }
             )
         }
