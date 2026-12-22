@@ -41,6 +41,7 @@ import com.streamvault.domain.manager.PortableVariantChoiceBackup
 import com.streamvault.domain.manager.PortableVodTrackPreferenceBackup
 import com.streamvault.domain.manager.PortableManualEpgMappingV14Backup
 import com.streamvault.domain.manager.PortableMultiViewPresetV14Backup
+import com.streamvault.domain.manager.BackupConflictStrategy
 import com.streamvault.domain.manager.BackupProviderReference
 import com.streamvault.domain.repository.ProviderSnapshotRepository
 import com.streamvault.domain.manager.RecordingManager
@@ -293,6 +294,10 @@ class PendingBackupRestoreCoordinator @Inject constructor(
         SECTION_SEARCH_HISTORY -> applySearchHistory(item, providerId)
         else -> false
     }
+
+    /** A "Keep existing" restore never overwrites what this device already has. */
+    private suspend fun keepsExisting(item: BackupRestoreItemEntity): Boolean =
+        ledgerDao.getJob(item.jobId)?.conflictStrategy == BackupConflictStrategy.KEEP_EXISTING.name
 
     private suspend fun applyReplaceScope(
         marker: BackupRestoreItemEntity,
@@ -641,6 +646,10 @@ class PendingBackupRestoreCoordinator @Inject constructor(
         val parentSeriesId = resolved.seriesId ?: backup.content.parentRemoteContentId?.let { remoteParent ->
             resolveParentSeriesId(providerId, remoteParent)
         }
+        if (keepsExisting(item)) {
+            val existing = playbackHistoryDao.get(resolved.localId, backup.content.contentType.name, providerId)
+            if (existing != null && existing.lastWatchedAt >= backup.lastWatchedAt) return true
+        }
         playbackHistoryDao.insertOrUpdate(
             PlaybackHistoryEntity(
                 contentId = resolved.localId,
@@ -708,6 +717,7 @@ class PendingBackupRestoreCoordinator @Inject constructor(
     private suspend fun applyContentPreference(item: BackupRestoreItemEntity, providerId: Long): Boolean {
         val backup = gson.fromJson(item.payloadJson, PortableContentPreferenceBackup::class.java)
         val resolved = resolveContent(providerId, backup.content) ?: return false
+        if (keepsExisting(item) && channelPreferenceDao.getByChannelId(resolved.localId) != null) return true
         channelPreferenceDao.upsert(
             ChannelPreferenceEntity(
                 providerId = providerId,
@@ -724,6 +734,8 @@ class PendingBackupRestoreCoordinator @Inject constructor(
     private suspend fun applyVariantChoice(item: BackupRestoreItemEntity, providerId: Long): Boolean {
         val backup = gson.fromJson(item.payloadJson, PortableVariantChoiceBackup::class.java)
         val resolved = resolveContent(providerId, backup.selectedContent) ?: return false
+        val live = backup.selectedContent.contentType == ContentType.LIVE
+        if (keepsExisting(item) && preferencesRepository.hasPreferredVariant(providerId, backup.logicalGroupId, live)) return true
         when (backup.selectedContent.contentType) {
             ContentType.LIVE -> preferencesRepository.setPreferredLiveVariant(providerId, backup.logicalGroupId, resolved.localId)
             ContentType.VOD, ContentType.MOVIE, ContentType.SERIES, ContentType.SERIES_EPISODE ->
@@ -740,6 +752,7 @@ class PendingBackupRestoreCoordinator @Inject constructor(
             ContentType.SERIES -> VodTrackPreferenceScope.Series(providerId, resolved.localId)
             ContentType.LIVE, ContentType.SERIES_EPISODE -> return false
         }
+        if (keepsExisting(item) && preferencesRepository.getVodTrackPreferences(scope).first() != null) return true
         preferencesRepository.setVodTrackPreferences(scope, backup.preferences)
         return true
     }
@@ -747,6 +760,10 @@ class PendingBackupRestoreCoordinator @Inject constructor(
     private suspend fun applyManualEpg(item: BackupRestoreItemEntity, providerId: Long): Boolean {
         val backup = gson.fromJson(item.payloadJson, PortableManualEpgMappingV14Backup::class.java)
         val resolved = resolveContent(providerId, backup.content) ?: return false
+        // An automatic match is not a choice of the user, so it does not count as existing.
+        if (keepsExisting(item) &&
+            channelEpgMappingDao.getForChannel(providerId, resolved.localId)?.isManualOverride == true
+        ) return true
         val sourceId = backup.sourceUrl?.let { epgSourceDao.getByUrl(it)?.id ?: return false }
         channelEpgMappingDao.upsert(
             ChannelEpgMappingEntity(
@@ -766,12 +783,13 @@ class PendingBackupRestoreCoordinator @Inject constructor(
 
     private suspend fun applyMultiView(item: BackupRestoreItemEntity): Boolean {
         val backup = gson.fromJson(item.payloadJson, PortableMultiViewPresetV14Backup::class.java)
+        val index = backup.name.removePrefix("preset_").toIntOrNull()?.minus(1)
+            ?.takeIf { it in 0..2 } ?: return false
+        if (keepsExisting(item) && preferencesRepository.getMultiViewPreset(index).first().isNotEmpty()) return true
         val channelIds = backup.channels.map { reference ->
             val providerId = resolveProviderId(reference.provider) ?: return false
             resolveContent(providerId, reference)?.localId ?: return false
         }
-        val index = backup.name.removePrefix("preset_").toIntOrNull()?.minus(1)
-            ?.takeIf { it in 0..2 } ?: return false
         preferencesRepository.setMultiViewPreset(index, channelIds)
         return true
     }

@@ -2670,6 +2670,13 @@ class PreferencesRepository @Inject constructor(
         decodeLiveVariantSelections(preferences[PreferencesKeys.LIVE_VARIANT_SELECTIONS])
     }.distinctUntilChanged()
 
+    suspend fun hasPreferredVariant(providerId: Long, logicalGroupId: String, live: Boolean): Boolean =
+        if (live) {
+            liveVariantSelectionKey(providerId, logicalGroupId) in liveVariantSelections.first()
+        } else {
+            vodVariantSelectionKey(providerId, logicalGroupId) in vodVariantSelections.first()
+        }
+
     override suspend fun setPreferredLiveVariant(providerId: Long, logicalGroupId: String, rawChannelId: Long) {
         if (providerId <= 0L || logicalGroupId.isBlank() || rawChannelId <= 0L) return
         context.dataStore.edit { preferences ->
