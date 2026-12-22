@@ -1,5 +1,6 @@
 package com.streamvault.feature.playback.player
 
+import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.feature.playback.api.CastMediaRequest
 import com.streamvault.feature.playback.cast.CastAudioBridgeSource
@@ -10,6 +11,7 @@ import com.streamvault.feature.playback.cast.CastMediaRequestBuildResult
 import com.streamvault.feature.playback.cast.CastMediaRequestFactory
 import com.streamvault.feature.playback.cast.CastPlaybackCoordinator
 import com.streamvault.feature.playback.cast.CastPlaybackEvent
+import com.streamvault.feature.playback.cast.CastRemoteProgress
 import com.streamvault.feature.playback.cast.CastStartResult
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -26,8 +28,12 @@ class PlayerCastCoordinator @Inject constructor(
     val connectionState: StateFlow<CastConnectionState> = castManager.connectionState
     val playbackEvents: Flow<CastPlaybackEvent> = playbackCoordinator.playbackEvents
 
-    internal suspend fun startCasting(request: CastMediaRequest, bridge: CastAudioBridgeSource? = null): CastStartResult =
-        playbackCoordinator.startCasting(request, bridge)
+    internal suspend fun startCasting(
+        request: CastMediaRequest,
+        bridge: CastAudioBridgeSource? = null,
+        progressItem: PlaybackHistory? = null
+    ): CastStartResult =
+        playbackCoordinator.startCasting(request, bridge, progressItem)
 
     private val loadJobs = CastLoadJobHolder()
 
@@ -35,8 +41,8 @@ class PlayerCastCoordinator @Inject constructor(
     internal fun launchLoad(scope: CoroutineScope, block: suspend CoroutineScope.() -> Unit): Job =
         loadJobs.launch(scope, block)
 
-    /** Position the receiver reached for the VOD item, once; null for live or unknown. */
-    internal fun consumeRemotePositionMs(): Long? = castManager.consumeRemotePositionMs()
+    /** Position the receiver reached for the VOD item it was given, once; null for live or unknown. */
+    internal fun consumeRemoteProgress(): CastRemoteProgress? = castManager.consumeRemoteProgress()
 
     internal fun stopCasting() {
         loadJobs.cancel()

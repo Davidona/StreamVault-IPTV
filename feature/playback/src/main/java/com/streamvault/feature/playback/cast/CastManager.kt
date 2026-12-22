@@ -19,6 +19,7 @@ import com.google.android.gms.cast.framework.CastSession
 import com.google.android.gms.cast.framework.SessionManagerListener
 import com.google.android.gms.cast.framework.media.RemoteMediaClient
 import com.google.android.gms.common.GoogleApiAvailability
+import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.feature.playback.api.CastHlsSegmentFormat
 import com.streamvault.feature.playback.api.CastMediaRequest
 import com.streamvault.feature.playback.api.CastTrackPreferences
@@ -77,7 +78,8 @@ class CastManager @Inject constructor(
         val title: String,
         val direct: CastMediaRequest?,
         val bridged: CastMediaRequest?,
-        val bridge: CastAudioBridgeSource?
+        val bridge: CastAudioBridgeSource?,
+        val progressItem: PlaybackHistory?
     )
 
     /** The phone's converted-audio stream that the receiver plays now. */
@@ -98,10 +100,10 @@ class CastManager @Inject constructor(
     }
 
     /**
-     * Position the receiver reached for the VOD item this app loaded, or null for live or when
-     * unknown. Returned once; call after the session ends.
+     * Position the receiver reached for the VOD item this app loaded, with that item, or null for
+     * live or when unknown. Returned once; call after the session ends.
      */
-    fun consumeRemotePositionMs(): Long? = remoteProgress.consume()
+    fun consumeRemoteProgress(): CastRemoteProgress? = remoteProgress.consume()
 
     private fun attachProgressListener(session: CastSession) {
         val client = session.remoteMediaClient ?: return
@@ -295,7 +297,11 @@ class CastManager @Inject constructor(
      * Sends [request] to the receiver. With [bridge], the phone converts the audio and serves the
      * stream; when that fails it falls back to sending the stream as it is, if the receiver can fetch it.
      */
-    suspend fun startCasting(request: CastMediaRequest, bridge: CastAudioBridgeSource? = null): CastStartResult {
+    suspend fun startCasting(
+        request: CastMediaRequest,
+        bridge: CastAudioBridgeSource? = null,
+        progressItem: PlaybackHistory? = null
+    ): CastStartResult {
         ensureInitialized()
         val resolvedContext = castContext ?: return CastStartResult.UNAVAILABLE
         if (!isRequestSupported(request)) {
@@ -314,7 +320,8 @@ class CastManager @Inject constructor(
             title = request.title,
             direct = receiverRequest?.copy(subtitleTracks = subtitleTracks),
             bridged = bridge?.let { request.copy(subtitleTracks = subtitleTracks) },
-            bridge = bridge
+            bridge = bridge,
+            progressItem = progressItem
         )
 
         pendingRequest = pending
@@ -384,7 +391,7 @@ class CastManager @Inject constructor(
                     rewriteRequiredReason = null,
                     headers = emptyMap()
                 )
-                return loadMedia(session, converted, CastAudioConversion.CONVERTED)
+                return loadMedia(session, converted, pending.progressItem, CastAudioConversion.CONVERTED)
             }
             val direct = pending.direct
             stopBridge()
@@ -392,11 +399,11 @@ class CastManager @Inject constructor(
                 _playbackEvents.tryEmit(CastPlaybackEvent.MediaLoadFailed(pending.title))
                 return false
             }
-            return loadMedia(session, direct, CastAudioConversion.FAILED)
+            return loadMedia(session, direct, pending.progressItem, CastAudioConversion.FAILED)
         }
         val direct = pending.direct ?: return false
         stopBridge()
-        return loadMedia(session, direct, CastAudioConversion.NONE)
+        return loadMedia(session, direct, pending.progressItem, CastAudioConversion.NONE)
     }
 
     /**
@@ -479,13 +486,14 @@ class CastManager @Inject constructor(
     private fun loadMedia(
         session: CastSession,
         request: CastMediaRequest,
-        conversion: CastAudioConversion = CastAudioConversion.NONE
+        progressItem: PlaybackHistory?,
+        conversion: CastAudioConversion
     ): Boolean {
         val remoteMediaClient = session.remoteMediaClient ?: run {
             _playbackEvents.tryEmit(CastPlaybackEvent.ReceiverUnavailable(request.title))
             return false
         }
-        remoteProgress.onMediaLoaded(request.isLive)
+        remoteProgress.onMediaLoaded(request.isLive, progressItem)
         attachProgressListener(session)
         val metadataType = if (request.isLive) MediaMetadata.MEDIA_TYPE_TV_SHOW else MediaMetadata.MEDIA_TYPE_MOVIE
         val metadata = MediaMetadata(metadataType).apply {

@@ -1,5 +1,6 @@
 package com.streamvault.feature.playback.cast
 
+import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.feature.playback.api.CastHlsSegmentFormat
 import com.streamvault.feature.playback.api.CastMediaRequest
 import kotlinx.coroutines.CoroutineScope
@@ -21,6 +22,9 @@ class CastLoadJobHolder {
     }
 }
 
+/** Where the receiver got to, and the item that was loaded on it (null when the loader gave none). */
+data class CastRemoteProgress(val positionMs: Long, val item: PlaybackHistory?)
+
 /** Last position reported by the receiver for the media this app loaded; VOD only. */
 class CastRemoteProgressTracker {
     @Volatile
@@ -29,21 +33,27 @@ class CastRemoteProgressTracker {
     @Volatile
     private var tracking = false
 
-    fun onMediaLoaded(isLive: Boolean) {
+    @Volatile
+    private var item: PlaybackHistory? = null
+
+    fun onMediaLoaded(isLive: Boolean, item: PlaybackHistory? = null) {
+        this.item = item
         positionMs = null
         tracking = !isLive
     }
 
     fun onProgress(positionMs: Long) {
-        if (tracking && positionMs >= 0L) this.positionMs = positionMs
+        // A receiver that finished or was closed reports 0: keep the last real position.
+        if (tracking && positionMs > 0L) this.positionMs = positionMs
     }
 
     /** Returns the last known position and clears it, so it is applied at most once. */
-    fun consume(): Long? {
-        val value = positionMs
+    fun consume(): CastRemoteProgress? {
+        val value = positionMs?.let { CastRemoteProgress(it, item) }
         positionMs = null
+        item = null
         tracking = false
-        return value?.takeIf { it > 0L }
+        return value
     }
 }
 

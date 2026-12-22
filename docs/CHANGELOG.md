@@ -44,6 +44,7 @@ All notable product changes are recorded in this document.
 - Pressing Pause or Rewind on live TV with full storage, or changing channel right after, no longer crashes the app.
 - Rewinding a movie that is cast with converted audio now plays instead of buffering forever.
 - Casting a live channel with converted audio no longer freezes on the TV when the provider closes the connection.
+- Where you stopped watching a movie or episode on the TV is now kept, also when the phone converted its audio.
 
 ## [1.3.0]
 

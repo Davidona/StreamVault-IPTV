@@ -47,7 +47,7 @@ class CastSupportTest {
         tracker.onMediaLoaded(isLive = false)
         tracker.onProgress(5_000L)
         tracker.onProgress(42_000L)
-        assertThat(tracker.consume()).isEqualTo(42_000L)
+        assertThat(tracker.consume()?.positionMs).isEqualTo(42_000L)
         assertThat(tracker.consume()).isNull()
     }
 

@@ -84,7 +84,7 @@ fun PlayerViewModel.castCurrentMedia(onRouteSelectionRequired: () -> Unit) {
         // Warn about audio the TV may not play only when the phone does not convert it.
         castUnsupportedAudioFormat = unsupportedAudioFormat.takeIf { bridgeSource == null }
 
-        val startResult = playerCastCoordinator.startCasting(request, bridgeSource)
+        val startResult = playerCastCoordinator.startCasting(request, bridgeSource, castProgressItem(vodDurationMs))
         if (!shouldTrackCastAfterContentChange(startResult)) resumeAfterReleasedCast()
         if (requested != castContentIdentity()) {
             // The receiver already took the old media: keep tracking the session so its load
@@ -129,6 +129,8 @@ fun PlayerViewModel.castCurrentMedia(onRouteSelectionRequired: () -> Unit) {
 
 /** Stops the phone's own playback so the audio bridge is the only connection to the provider. */
 private fun PlayerViewModel.releaseLocalPlaybackForCast() {
+    // Stopping resets position and duration, so save them first. A 0 would overwrite a saved position.
+    if (playerEngine.currentPosition.value > 0L) queueForcedProgressFlush()
     castReleasedLocalPlayback = true
     playerEngine.stop()
 }
@@ -181,7 +183,9 @@ internal fun PlayerViewModel.observeCastConnectionForLocalPlayback() {
                 // CONNECTING (suspended or resuming) is still the same session, so it is ignored.
                 val resumeHere = castSessionWasActive && castingFromThisPlayer
                 // Always consume so a stale position cannot leak into a later session.
-                val remotePositionMs = playerCastCoordinator.consumeRemotePositionMs()
+                val remoteProgress = playerCastCoordinator.consumeRemoteProgress()
+                val remotePositionMs = remoteProgress?.takeIf { isCurrentCastItem(it.item) }?.positionMs
+                saveCastProgress(remoteProgress)
                 castSessionWasActive = false
                 castingFromThisPlayer = false
                 lastCastConvertedAudio = false
@@ -199,11 +203,8 @@ internal fun PlayerViewModel.observeCastConnectionForLocalPlayback() {
 internal fun shouldRestartAfterCastOnForeground(isScreenActive: Boolean, engineHasMedia: Boolean): Boolean =
     isScreenActive && !engineHasMedia
 
+/** [remotePositionMs] is where the receiver got to with the item this player is on, if it had it. */
 internal fun PlayerViewModel.resumeLocalPlaybackAfterCast(remotePositionMs: Long? = null) {
-    // Keep receiver progress as the resume point even if this screen is no longer showing.
-    if (remotePositionMs != null && currentContentType != ContentType.LIVE) {
-        persistRemoteCastProgress(remotePositionMs)
-    }
     if (currentStreamUrl.isBlank()) return
     val engineHasMedia = currentResolvedPlaybackUrl.isNotBlank() &&
         playerEngine.playbackState.value != com.streamvault.player.PlaybackState.IDLE &&
@@ -226,16 +227,6 @@ internal fun PlayerViewModel.resumeLocalPlaybackAfterCast(remotePositionMs: Long
     } else {
         // Zaps made while casting only updated the receiver: start the current channel here.
         retryStream(currentStreamUrl, currentChannelFlow.value?.epgChannelId)
-    }
-}
-
-private fun PlayerViewModel.persistRemoteCastProgress(positionMs: Long) {
-    val durationMs = playerEngine.duration.value
-    if (durationMs <= 0L || currentStremioPlaybackReference != null) return
-    val history = buildPlaybackHistorySnapshot(positionMs, durationMs) ?: return
-    viewModelScope.launch {
-        val result = playbackHistoryCoordinator.updateResumePosition(history)
-        if (result.isSuccess) playbackHistoryCoordinator.updateWatchNextProgress(history)
     }
 }
 
