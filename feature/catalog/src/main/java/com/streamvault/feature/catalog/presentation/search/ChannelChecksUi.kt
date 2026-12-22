@@ -48,6 +48,18 @@ internal data class ChannelChecksUi(
         StreamCheckBadge(result, width, height, bitrateBps, framesPerSecond, efficientCodec)
 }
 
-/** The results with the checked channels best first, or as they are when [ranking] is empty. */
-internal fun SearchUiState.withChannelsRanked(ranking: Map<ChannelCheckKey, ChannelCheckState.Verdict>): SearchUiState =
-    if (ranking.isEmpty() || channels.isEmpty()) this else copy(channels = channels.rankedByCheck(ranking) { it })
+/**
+ * The results with the checked channels best first, or as they are when [ranking] is empty. A channel that only shows
+ * what was searched for later stays below the ones that can be watched now, however good its picture is, and channels
+ * with a problem end the list.
+ */
+internal fun SearchUiState.withChannelsRanked(ranking: Map<ChannelCheckKey, ChannelCheckState.Verdict>): SearchUiState {
+    if (ranking.isEmpty() || channels.isEmpty()) return this
+    val ranked = channels.rankedByCheck(ranking) { it }.sortedBy { channel ->
+        when (ranking[channel.streamCheckKey]) {
+            is ChannelCheckState.BlackScreen, is ChannelCheckState.NotWorking -> 2
+            else -> if (channel.id in laterChannelIds) 1 else 0
+        }
+    }
+    return copy(channels = ranked)
+}

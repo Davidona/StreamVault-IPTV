@@ -4,6 +4,10 @@ import com.streamvault.domain.model.CombinedVodScope
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.Channel
+import com.streamvault.domain.streamcheck.ChannelCheckKey
+import com.streamvault.domain.streamcheck.ChannelCheckState
+import com.streamvault.domain.streamcheck.StreamFailure
+import com.streamvault.domain.streamcheck.StreamQuality
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderType
@@ -351,6 +355,68 @@ class SearchViewModelTest {
         assertThat(viewModel.uiState.value.isEmpty).isTrue()
         assertThat(viewModel.uiState.value.hasSearchError).isFalse()
         collectorJob.cancel()
+    }
+
+    @Test
+    fun `a check sorts the channels showing it now and later separately`() = runTest {
+        whenever(providerRepository.getActiveProvider()).thenReturn(
+            flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))
+        )
+        whenever(preferencesRepository.searchIncludeGuide).thenReturn(flowOf(true))
+        whenever(preferencesRepository.searchGuideUpcoming).thenReturn(flowOf(true))
+        fun channel(id: Long) = Channel(id = id, name = "C$id", streamUrl = "u", providerId = 5L)
+        whenever(searchContent.invoke(any(), any(), any(), any()))
+            .thenReturn(flowOf(SearchContentResult(channels = listOf(channel(1L)))))
+        val now = System.currentTimeMillis()
+        val onAir = Program(channelId = "x", title = "Arsenal", startTime = now - 60_000L, endTime = now + 3_600_000L)
+        val tonight = onAir.copy(startTime = now + 3_600_000L, endTime = now + 7_200_000L)
+        whenever(guideSearchRepository.searchChannels(any(), any(), any(), any())).thenReturn(
+            flowOf(
+                GuideSearchResult(
+                    listOf(
+                        GuideChannelMatch(channel(2L), onAir),
+                        GuideChannelMatch(channel(5L), onAir),
+                        // Found by its name too, so it stays with the channels to watch now.
+                        GuideChannelMatch(channel(1L), tonight),
+                        GuideChannelMatch(channel(3L), tonight),
+                        GuideChannelMatch(channel(4L), tonight)
+                    ),
+                    isComplete = true
+                )
+            )
+        )
+        viewModel = newViewModel()
+        val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
+        viewModel.onQueryChange("arsenal")
+        advanceUntilIdle()
+        val state = viewModel.uiState.value
+        assertThat(state.channels.map { it.id }).containsExactly(1L, 2L, 5L, 3L, 4L).inOrder()
+        assertThat(state.laterChannelIds).containsExactly(3L, 4L)
+
+        fun working(height: Int) = ChannelCheckState.Working(StreamQuality(width = height * 16 / 9, height = height))
+        val ranking = mapOf(
+            ChannelCheckKey(5L, 1L) to working(720),
+            ChannelCheckKey(5L, 2L) to working(1080),
+            ChannelCheckKey(5L, 3L) to working(1080),
+            ChannelCheckKey(5L, 4L) to working(2160),
+            ChannelCheckKey(5L, 5L) to ChannelCheckState.NotWorking(StreamFailure.REFUSED)
+        )
+        assertThat(state.withChannelsRanked(ranking).channels.map { it.id })
+            .containsExactly(2L, 1L, 4L, 3L, 5L).inOrder()
+        assertThat(state.withChannelsRanked(emptyMap())).isSameInstanceAs(state)
+        collectorJob.cancel()
+    }
+
+    @Test
+    fun `changing how the guide is searched stops the channel check, picking the same does not`() = runTest {
+        advanceUntilIdle()
+        viewModel.setIncludeGuide(false)
+        viewModel.setGuideUpcoming(false)
+        verify(streamChecker, org.mockito.kotlin.never()).stop()
+        viewModel.setIncludeGuide(true)
+        viewModel.setGuideUpcoming(true)
+        verify(streamChecker, times(2)).stop()
     }
 
     @Test

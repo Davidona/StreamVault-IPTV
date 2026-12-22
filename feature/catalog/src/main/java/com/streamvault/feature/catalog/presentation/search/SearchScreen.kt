@@ -358,6 +358,7 @@ class SearchViewModel @Inject constructor(
                     movies = merged.movies,
                     series = merged.series,
                     guidePrograms = merged.guidePrograms,
+                    laterChannelIds = merged.laterChannelIds,
                     // "No matches" would be premature while the guide is still being searched.
                     isLoading = merged.isEmpty && merged.guidePending,
                     hasSearched = true,
@@ -425,9 +426,9 @@ class SearchViewModel @Inject constructor(
         ).combine(guideMatches) { results, guide -> results to guide }.map { (results, guide) ->
             // Channels found by name come first; the guide adds the others after them.
             val visibleGuideMatches = guide.matches.filter { isVisible(it.channel) }
-            val visibleChannels = if (!contributesLive) emptyList() else {
-                (results.channels.filter(::isVisible) + visibleGuideMatches.map { it.channel }).distinctBy { it.id }
-            }
+            val foundByName = if (!contributesLive) emptyList() else results.channels.filter(::isVisible)
+            val visibleChannels = (foundByName + visibleGuideMatches.map { it.channel }).distinctBy { it.id }
+            val nowMs = System.currentTimeMillis()
             // Looked up here, before the category names join, which emits twice (placeholder, then names).
             ProviderSearchOutcome(
                 providerId = providerId,
@@ -444,6 +445,8 @@ class SearchViewModel @Inject constructor(
                 },
                 programs = currentProgramsFor(providerId, visibleChannels),
                 guidePrograms = visibleGuideMatches.associate { it.channel.id to it.program },
+                laterChannelIds = visibleGuideMatches.filter { it.program.startTime > nowMs }
+                    .mapTo(mutableSetOf()) { it.channel.id } - foundByName.map { it.id }.toSet(),
                 guidePending = !guide.isComplete,
                 searchFailed = results.searchFailed,
                 catalogCompleteness = results.catalogCompleteness
@@ -533,10 +536,13 @@ class SearchViewModel @Inject constructor(
     }
 
     fun setIncludeGuide(include: Boolean) {
+        // As with a new query: the running check is about another list of channels.
+        if (include != guideOptions.value.enabled) stopChannelCheck()
         viewModelScope.launch { preferencesRepository.setSearchIncludeGuide(include) }
     }
 
     fun setGuideUpcoming(includeUpcoming: Boolean) {
+        if (includeUpcoming != guideOptions.value.includeUpcoming) stopChannelCheck()
         viewModelScope.launch { preferencesRepository.setSearchGuideUpcoming(includeUpcoming) }
     }
 
@@ -733,6 +739,8 @@ private data class ProviderSearchOutcome(
     val programs: Map<String, Program>,
     /** The programme that matched, by the id of each channel the guide search found. */
     val guidePrograms: Map<Long, Program>,
+    /** The channels found only because they show a match later. */
+    val laterChannelIds: Set<Long>,
     val guidePending: Boolean,
     val searchFailed: Boolean,
     val catalogCompleteness: CatalogCompleteness
@@ -743,6 +751,7 @@ private data class MergedSearchResults(
     val movies: List<Movie>,
     val series: List<Series>,
     val guidePrograms: Map<Long, Program>,
+    val laterChannelIds: Set<Long>,
     val guidePending: Boolean,
     val searchFailed: Boolean,
     val catalogCompleteness: CatalogCompleteness
@@ -817,6 +826,7 @@ private fun mergeSearchOutcomes(
         series = interleaveByRank(plan.seriesProviderIds.map { byProvider[it]?.series.orEmpty() }, limit),
         // Channel ids are unique across providers.
         guidePrograms = outcomes.fold(emptyMap()) { all, outcome -> all + outcome.guidePrograms },
+        laterChannelIds = outcomes.flatMapTo(mutableSetOf()) { it.laterChannelIds },
         guidePending = outcomes.any { it.guidePending },
         searchFailed = outcomes.isNotEmpty() && outcomes.all { it.searchFailed },
         // The least complete catalog decides what the notice says.
@@ -880,6 +890,8 @@ data class SearchUiState(
     val series: List<Series> = emptyList(),
     /** The programme that matched, by channel id, for channels found through the TV guide. */
     val guidePrograms: Map<Long, Program> = emptyMap(),
+    /** Channels found only because they show a match later. They stay after the ones that can be watched now. */
+    val laterChannelIds: Set<Long> = emptySet(),
     val isLoading: Boolean = false,
     val hasSearched: Boolean = false,
     val hasSearchError: Boolean = false,
