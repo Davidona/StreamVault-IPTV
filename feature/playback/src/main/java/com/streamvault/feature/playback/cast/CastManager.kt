@@ -85,6 +85,7 @@ class CastManager @Inject constructor(
     /** The phone's converted-audio stream that the receiver plays now. */
     private class ActiveBridge(val session: CastBridgeSession, val url: String, val title: String) {
         var client: RemoteMediaClient? = null
+        val receiver = CastBridgeReceiverWatch(url)
         var watchJob: Job? = null
     }
 
@@ -474,10 +475,7 @@ class CastManager @Inject constructor(
     private fun checkBridgeStillPlaying() {
         val active = activeBridge ?: return
         val status = active.client?.mediaStatus ?: return
-        val contentId = status.mediaInfo?.contentId
-        val finished = status.playerState == com.google.android.gms.cast.MediaStatus.PLAYER_STATE_IDLE &&
-            status.idleReason != com.google.android.gms.cast.MediaStatus.IDLE_REASON_NONE
-        if ((contentId != null && contentId != active.url) || finished) {
+        if (active.receiver.hasMovedOn(status.mediaInfo?.contentId, status.playerState, status.idleReason)) {
             Log.i(TAG, "Receiver no longer plays the converted stream; stopping the audio bridge")
             stopBridge()
         }
@@ -558,6 +556,7 @@ class CastManager @Inject constructor(
                 .build()
         ).setResultCallback { result ->
             if (result.status.isSuccess) {
+                activeBridge?.takeIf { it.url == request.url }?.receiver?.onLoadSucceeded()
                 startTrackSelection(remoteMediaClient, request, selectedSideloadedTrackId)
                 _playbackEvents.tryEmit(CastPlaybackEvent.MediaLoadSucceeded(request.title, conversion))
             } else {

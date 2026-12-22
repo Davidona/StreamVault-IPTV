@@ -1,5 +1,6 @@
 package com.streamvault.feature.playback.cast
 
+import com.google.android.gms.cast.MediaStatus
 import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.feature.playback.api.CastHlsSegmentFormat
 import com.streamvault.feature.playback.api.CastMediaRequest
@@ -54,6 +55,31 @@ class CastRemoteProgressTracker {
         item = null
         tracking = false
         return value
+    }
+}
+
+/**
+ * Judges from the receiver's status updates whether it has moved on from the converted stream at
+ * [url], so the phone can stop converting. Until the receiver has reported [url], or the load
+ * succeeded, the updates still describe what the TV played before. A failed load is not judged here.
+ */
+internal class CastBridgeReceiverWatch(private val url: String) {
+    private var loaded = false
+
+    fun onLoadSucceeded() {
+        loaded = true
+    }
+
+    /** True when the receiver plays something else, or ended or stopped the converted stream. */
+    fun hasMovedOn(contentId: String?, playerState: Int, idleReason: Int): Boolean {
+        val idle = playerState == MediaStatus.PLAYER_STATE_IDLE
+        // "Interrupted" announces a replacing load: ours over the old media, or another's over ours,
+        // and then the next update names the other media.
+        if (idle && idleReason == MediaStatus.IDLE_REASON_INTERRUPTED) return false
+        if (contentId == url) loaded = true
+        if (!loaded) return false
+        if (contentId != null && contentId != url) return true
+        return idle && idleReason != MediaStatus.IDLE_REASON_NONE
     }
 }
 
