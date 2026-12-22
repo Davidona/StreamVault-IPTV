@@ -17,9 +17,11 @@ import java.time.LocalTime
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.math.abs
 import kotlinx.coroutines.CancellationException
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -85,10 +87,48 @@ class HighlightlyProviderFactory @Inject constructor(
     }
 }
 
+/** Requests of the daily plan that are left. */
+internal data class HighlightlyAllowance(val limit: Int, val remaining: Int)
+
 /** A direct Highlightly All Sports account uses one allowance across all prefixes. */
 @Singleton
 class HighlightlyQuotaTracker @Inject constructor() {
+    private data class DayCount(val day: LocalDate, val count: Int)
+
     private val snapshots = LinkedHashMap<String, SportsProviderUsageSnapshot>(8, 0.75f, true)
+    // Both count for one UTC day only, when the plan's allowance starts again.
+    private val responses = LinkedHashMap<String, DayCount>(8, 0.75f, true)
+    private val reportedRemaining = LinkedHashMap<String, DayCount>(8, 0.75f, true)
+    private val blocks = LinkedHashMap<String, SportsProviderResult.Failure>(8, 0.75f, true)
+
+    /**
+     * What is left today: the server's own figure when it sent one today, otherwise the plan's limit
+     * (the free plan's when unknown) minus the answers received today.
+     */
+    @Synchronized
+    internal fun allowance(accountFingerprint: String, now: Instant): HighlightlyAllowance {
+        val today = now.atOffset(ZoneOffset.UTC).toLocalDate()
+        val limit = snapshots[accountFingerprint]?.requestLimit ?: FREE_DAILY_LIMIT
+        val remaining = reportedRemaining[accountFingerprint]?.takeIf { it.day == today }?.count
+            ?: (limit - (responses[accountFingerprint]?.takeIf { it.day == today }?.count ?: 0))
+        return HighlightlyAllowance(limit, remaining.coerceAtLeast(0))
+    }
+
+    /** No request is sent for this account before [SportsProviderResult.Failure.retryAt]. */
+    @Synchronized
+    internal fun block(accountFingerprint: String, failure: SportsProviderResult.Failure) {
+        blocks[accountFingerprint] = failure
+        while (blocks.size > MAX_ACCOUNTS) blocks.entries.iterator().run { next(); remove() }
+    }
+
+    @Synchronized
+    internal fun activeBlock(accountFingerprint: String, now: Instant): SportsProviderResult.Failure? =
+        blocks[accountFingerprint]?.takeIf { it.retryAt?.isAfter(now) == true }
+
+    @Synchronized
+    internal fun unblock(accountFingerprint: String) {
+        blocks.remove(accountFingerprint)
+    }
 
     @Synchronized
     fun snapshot(accountFingerprint: String): SportsProviderUsageSnapshot? = snapshots[accountFingerprint]
@@ -99,6 +139,11 @@ class HighlightlyQuotaTracker @Inject constructor() {
         metadata: SportsProviderResponseMetadata,
         now: Instant,
     ) {
+        val today = now.atOffset(ZoneOffset.UTC).toLocalDate()
+        val count = responses[accountFingerprint]?.takeIf { it.day == today }?.count ?: 0
+        responses[accountFingerprint] = DayCount(today, count + 1)
+        metadata.requestsRemaining?.let { reportedRemaining[accountFingerprint] = DayCount(today, it) }
+        trim()
         if (metadata.requestLimit == null && metadata.requestsRemaining == null) return
         val previous = snapshots[accountFingerprint] ?: SportsProviderUsageSnapshot()
         snapshots[accountFingerprint] = previous.copy(
@@ -118,10 +163,13 @@ class HighlightlyQuotaTracker @Inject constructor() {
     }
 
     private fun trim() {
-        while (snapshots.size > MAX_ACCOUNTS) snapshots.entries.iterator().run { next(); remove() }
+        listOf<LinkedHashMap<String, *>>(snapshots, responses, reportedRemaining).forEach { map ->
+            while (map.size > MAX_ACCOUNTS) map.entries.iterator().run { next(); remove() }
+        }
     }
 
     private companion object {
+        const val FREE_DAILY_LIMIT = 100
         val PLAN_TIER = Regex("[A-Za-z0-9 _.-]{1,40}")
         const val MAX_ACCOUNTS = 64
     }
@@ -131,6 +179,27 @@ class HighlightlyQuotaTracker @Inject constructor() {
 class HighlightlyResponseCache @Inject constructor() {
     private data class Entry(val value: Any, val expiresAt: Instant)
     private val entries = LinkedHashMap<String, Entry>(32, 0.75f, true)
+
+    /** One route's games for one date. Kept past its refresh time, to serve when no request is possible. */
+    internal data class Day(val value: Any, val fetchedAt: Instant)
+    private val days = LinkedHashMap<String, Day>(32, 0.75f, true)
+
+    @Synchronized
+    internal fun day(key: String, now: Instant): Day? =
+        days[key]?.takeIf { now.isBefore(it.fetchedAt.plus(MAX_DAY_AGE)) }
+
+    /** Every kept day whose key starts with [prefix], newest first. */
+    @Synchronized
+    internal fun days(prefix: String, now: Instant): List<Day> = days.entries
+        .filter { it.key.startsWith(prefix) && now.isBefore(it.value.fetchedAt.plus(MAX_DAY_AGE)) }
+        .map { it.value }
+        .sortedByDescending(Day::fetchedAt)
+
+    @Synchronized
+    internal fun putDay(key: String, value: Any, now: Instant) {
+        days[key] = Day(value, now)
+        while (days.size > MAX_DAYS) days.entries.iterator().run { next(); remove() }
+    }
 
     @Synchronized
     @Suppress("UNCHECKED_CAST")
@@ -150,7 +219,12 @@ class HighlightlyResponseCache @Inject constructor() {
         while (entries.size > MAX_ENTRIES) entries.entries.iterator().run { next(); remove() }
     }
 
-    private companion object { const val MAX_ENTRIES = 512 }
+    private companion object {
+        const val MAX_ENTRIES = 512
+        // Eleven routes for up to two weeks of dates.
+        const val MAX_DAYS = 256
+        val MAX_DAY_AGE: Duration = Duration.ofHours(24)
+    }
 }
 
 internal class HighlightlyProvider(
@@ -187,7 +261,10 @@ internal class HighlightlyProvider(
                 recordPlan(envelope, accountFingerprint)
                 if (envelope.array("data") == null || envelope.obj("pagination") == null) {
                     invalidResponse()
-                } else SportsProviderResult.Success(Unit)
+                } else {
+                    quotaTracker.unblock(accountFingerprint)
+                    SportsProviderResult.Success(Unit)
+                }
             }
         }
     }
@@ -205,43 +282,181 @@ internal class HighlightlyProvider(
         val scopes = scopesForRequest(request) ?: return invalidConfiguration()
         if (scopes.isEmpty() || scopes.size * days > MAX_EVENT_HTTP_REQUESTS) return responseTooLarge()
 
+        val now = clock.instant()
+        val today = now.atOffset(ZoneOffset.UTC).toLocalDate()
+        // Nearest dates first, so a short allowance is spent on the games the user sees first.
+        val dates = generateSequence(fromDate) { it.plusDays(1) }.takeWhile { !it.isAfter(untilDate) }
+            .sortedBy { abs(ChronoUnit.DAYS.between(today, it)) }
+            .toList()
+        val queries = dates.flatMap { date ->
+            scopes.map { (route, scope) ->
+                val query = "${route.prefix}|${scope?.leagueId.orEmpty()}|$date"
+                DayQuery(route, scope, date, cacheKey("matches", query, credentials))
+            }
+        }
+        val routesOnNow = queries.count { query ->
+            cachedDay(query.key, now)?.let { hasGameOn(it.first.items, now) } == true
+        }
+
         val snapshots = mutableListOf<GameSnapshot>()
         var rejected = 0
+        var answered = false
+        var failure: SportsProviderResult.Failure? = null
         val budget = RequestBudget(MAX_EVENT_HTTP_REQUESTS)
-        for ((route, scope) in scopes) {
-            var date = fromDate
-            while (!date.isAfter(untilDate)) {
-                val key = cacheKey("matches", "${route.prefix}|${scope?.leagueId.orEmpty()}|$date", credentials)
-                val cached = cache.get<ProviderBatch<GameSnapshot>>(key, clock.instant())
-                val batch = cached ?: when (val response = pagedMatches(
-                    route = route,
-                    scope = scope,
-                    date = date,
-                    from = request.from,
-                    until = request.until,
+        for (query in queries) {
+            val cached = cachedDay(query.key, clock.instant())
+            var batch = cached?.first
+            val fresh = cached != null && clock.instant().isBefore(
+                cached.second.plus(refreshAge(cached.first.items, query.date, cached.second, accountFingerprint, routesOnNow))
+            )
+            if (!fresh) {
+                val refused = refusal(query, accountFingerprint)
+                val response = refused ?: pagedMatches(
+                    route = query.route,
+                    scope = query.scope,
+                    date = query.date,
                     credentials = credentials,
                     accountFingerprint = accountFingerprint,
                     budget = budget,
-                )) {
-                    is SportsProviderResult.Failure -> return response
-                    is SportsProviderResult.Success -> response.value.also {
-                        cache.put(key, it, EVENT_CACHE_TTL, clock.instant())
+                )
+                when (response) {
+                    // A route that fails keeps its last games and does not take the others with it.
+                    is SportsProviderResult.Failure -> {
+                        if (refused == null) noteFailure(query.key, accountFingerprint, response)
+                        failure = failure ?: response
+                    }
+                    is SportsProviderResult.Success -> {
+                        batch = response.value
+                        cache.putDay(query.key, response.value, clock.instant())
                     }
                 }
-                snapshots += batch.items
-                rejected += batch.rejectedItemCount
-                batch.items.forEach { snapshot ->
-                    cache.put(cacheKey("match", snapshot.event.providerEventId, credentials),
-                        snapshot, MATCH_CACHE_TTL, clock.instant())
-                }
-                if (snapshots.size + rejected > MAX_MAPPED_EVENTS) return responseTooLarge()
-                date = date.plusDays(1)
             }
+            if (batch == null) continue
+            answered = true
+            snapshots += batch.items.filter { snapshot ->
+                val start = snapshot.event.eventStart
+                start == null || (!start.isBefore(request.from) && start.isBefore(request.until))
+            }
+            rejected += batch.rejectedItemCount
+            if (snapshots.size + rejected > MAX_MAPPED_EVENTS) return responseTooLarge()
         }
+        if (!answered) failure?.let { return it }
         return SportsProviderResult.Success(ProviderBatch(
             items = snapshots.distinctBy { it.event.providerEventId }.map(GameSnapshot::event),
             rejectedItemCount = rejected,
         ))
+    }
+
+    private fun cachedDay(key: String, now: Instant): Pair<ProviderBatch<GameSnapshot>, Instant>? =
+        cache.day(key, now)?.let { day ->
+            @Suppress("UNCHECKED_CAST")
+            (day.value as ProviderBatch<GameSnapshot>) to day.fetchedAt
+        }
+
+    private fun hasGameOn(games: List<GameSnapshot>, now: Instant): Boolean = games.any { game ->
+        val start = game.event.eventStart
+        when (game.event.status?.state) {
+            ProviderGameState.LIVE, ProviderGameState.DELAYED, ProviderGameState.SUSPENDED ->
+                start == null || start.isAfter(now.minus(LONGEST_GAME))
+            ProviderGameState.FINAL, ProviderGameState.CANCELLED, ProviderGameState.POSTPONED -> false
+            else -> start != null && !now.isBefore(start.minus(KICK_OFF_LEAD)) && now.isBefore(start.plus(USUAL_GAME))
+        }
+    }
+
+    /**
+     * How long a route's games for [date] stay fresh. Schedules are kept for hours; only a route with
+     * a game on now (or about to start) is refreshed often, and then no faster than the allowance lasts.
+     */
+    private fun refreshAge(
+        games: List<GameSnapshot>,
+        date: LocalDate,
+        fetchedAt: Instant,
+        accountFingerprint: String,
+        routesOnNow: Int,
+    ): Duration {
+        val now = clock.instant()
+        val today = now.atOffset(ZoneOffset.UTC).toLocalDate()
+        if (games.isEmpty()) return if (date.isBefore(today.minusDays(1))) PAST_AGE else EMPTY_AGE
+        if (hasGameOn(games, now)) return liveAge(accountFingerprint, routesOnNow, now)
+        if (date.isBefore(today) || date.isAfter(today.plusDays(1))) return OTHER_DATE_AGE
+        val nextStart = games.asSequence()
+            .filter { it.event.status?.state != ProviderGameState.FINAL }
+            .mapNotNull { it.event.eventStart?.minus(KICK_OFF_LEAD) }
+            .filter { it.isAfter(fetchedAt) }
+            .minOrNull() ?: return SCHEDULE_AGE
+        return Duration.between(fetchedAt, nextStart)
+            .coerceAtLeast(liveAge(accountFingerprint, routesOnNow, now))
+            .coerceAtMost(SCHEDULE_AGE)
+    }
+
+    /**
+     * Spreads what is left of today's allowance, less a tenth for the user's own requests, over the
+     * next hours of viewing. Fewer requests left means a longer wait, so the allowance is not run dry.
+     */
+    private fun liveAge(accountFingerprint: String, routesOnNow: Int, now: Instant): Duration {
+        val allowance = quotaTracker.allowance(accountFingerprint, now)
+        val spendable = allowance.remaining - allowance.limit / 10
+        if (spendable <= 0) return SCHEDULE_AGE
+        val horizon = Duration.between(now, nextReset(now)).coerceAtMost(LIVE_BUDGET_HORIZON)
+        return horizon.multipliedBy(routesOnNow.coerceAtLeast(1).toLong()).dividedBy(spendable.toLong())
+            .coerceIn(SHORTEST_LIVE_AGE, SCHEDULE_AGE)
+    }
+
+    private fun nextReset(now: Instant): Instant =
+        now.atOffset(ZoneOffset.UTC).toLocalDate().plusDays(1).atStartOfDay().toInstant(ZoneOffset.UTC)
+
+    /** Why [query] must not be sent now, or null. */
+    private fun refusal(query: DayQuery, accountFingerprint: String): SportsProviderResult.Failure? {
+        val now = clock.instant()
+        quotaTracker.activeBlock(accountFingerprint, now)?.let { return it }
+        cache.get<SportsProviderResult.Failure>("failed:${query.key}", now)?.let { return it }
+        val allowance = quotaTracker.allowance(accountFingerprint, now)
+        // Days further off than tomorrow leave the larger part of a small plan for today's games.
+        val reserve = if (query.date.isAfter(now.atOffset(ZoneOffset.UTC).toLocalDate().plusDays(1))) {
+            allowance.limit * 2 / 5
+        } else 0
+        return if (allowance.remaining > reserve) null else {
+            SportsProviderResult.Failure(SportsProviderError.RATE_LIMITED, retryAt = nextReset(now))
+        }
+    }
+
+    private fun noteFailure(key: String, accountFingerprint: String, failure: SportsProviderResult.Failure) {
+        val now = clock.instant()
+        when {
+            failure.category == SportsProviderError.RATE_LIMITED -> {
+                val used = quotaTracker.allowance(accountFingerprint, now).remaining == 0
+                val until = failure.retryAt?.let { maxOf(it, now.plus(SHORTEST_BLOCK)) }
+                    ?: if (used) nextReset(now) else now.plus(DEFAULT_BLOCK)
+                quotaTracker.block(accountFingerprint, failure.copy(retryAt = until))
+            }
+            // A rejected key fails every route alike; a refused route (403) is only that route.
+            failure.httpStatus == 401 ->
+                quotaTracker.block(accountFingerprint, failure.copy(retryAt = now.plus(DEFAULT_BLOCK)))
+            else -> cache.put(
+                "failed:$key",
+                failure,
+                when {
+                    failure.httpStatus == 403 -> SCHEDULE_AGE
+                    // Nothing reached the server, so nothing was spent: try again soon.
+                    failure.category == SportsProviderError.NETWORK -> OFFLINE_COOLDOWN
+                    else -> ROUTE_COOLDOWN
+                },
+                now,
+            )
+        }
+    }
+
+    /**
+     * Extras such as team details are only asked for while most of the day's allowance is unused, so
+     * a small plan is spent on games and scores.
+     */
+    private fun refuseExtra(accountFingerprint: String): SportsProviderResult.Failure? {
+        val now = clock.instant()
+        quotaTracker.activeBlock(accountFingerprint, now)?.let { return it }
+        val allowance = quotaTracker.allowance(accountFingerprint, now)
+        return if (allowance.remaining > allowance.limit * 4 / 5) null else {
+            SportsProviderResult.Failure(SportsProviderError.RATE_LIMITED, retryAt = nextReset(now))
+        }
     }
 
     override suspend fun liveScores(
@@ -251,9 +466,8 @@ internal class HighlightlyProvider(
             is SportsProviderResult.Failure -> return result
             is SportsProviderResult.Success -> result.value
         }
-        val now = clock.instant()
-        return SportsProviderResult.Success(ProviderBatch(snapshots.map { snapshot ->
-            ProviderScore(snapshot.event.providerEventId, snapshot.scores, snapshot.event.status, now)
+        return SportsProviderResult.Success(ProviderBatch(snapshots.map { (snapshot, fetchedAt) ->
+            ProviderScore(snapshot.event.providerEventId, snapshot.scores, snapshot.event.status, fetchedAt)
         }))
     }
 
@@ -264,7 +478,7 @@ internal class HighlightlyProvider(
             is SportsProviderResult.Failure -> return result
             is SportsProviderResult.Success -> result.value
         }
-        return SportsProviderResult.Success(ProviderBatch(snapshots.mapNotNull { snapshot ->
+        return SportsProviderResult.Success(ProviderBatch(snapshots.mapNotNull { (snapshot, _) ->
             snapshot.event.status?.let { ProviderEventStatus(snapshot.event.providerEventId, it) }
         }))
     }
@@ -280,6 +494,7 @@ internal class HighlightlyProvider(
         val accountFingerprint = fingerprint(credentials.secret)
         val key = cacheKey("standings", "${scope.route.prefix}|${scope.leagueId}|$season", credentials)
         cache.get<ProviderStandings>(key, clock.instant())?.let { return SportsProviderResult.Success(it) }
+        quotaTracker.activeBlock(accountFingerprint, clock.instant())?.let { return it }
         val uri = standingsUrl(scope, season) ?: return invalidConfiguration()
         return when (val response = getJson(uri, credentials, accountFingerprint)) {
             is SportsProviderResult.Failure -> response
@@ -303,6 +518,7 @@ internal class HighlightlyProvider(
         val accountFingerprint = fingerprint(credentials.secret)
         val key = cacheKey("team", request.teamId, credentials)
         cache.get<ProviderTeamMetadata>(key, clock.instant())?.let { return SportsProviderResult.Success(it) }
+        refuseExtra(accountFingerprint)?.let { return it }
         return when (val response = getJson(entityUrl(route, "teams", rawId), credentials, accountFingerprint)) {
             is SportsProviderResult.Failure -> response
             is SportsProviderResult.Success -> {
@@ -332,6 +548,7 @@ internal class HighlightlyProvider(
         val accountFingerprint = fingerprint(credentials.secret)
         val key = cacheKey("league", request.leagueId, credentials)
         cache.get<ProviderLeagueMetadata>(key, clock.instant())?.let { return SportsProviderResult.Success(it) }
+        refuseExtra(accountFingerprint)?.let { return it }
         return when (val response = getJson(
             entityUrl(scope.route, "leagues", leagueId), credentials, accountFingerprint,
         )) {
@@ -359,8 +576,6 @@ internal class HighlightlyProvider(
         route: HighlightlyRoute,
         scope: LeagueScope?,
         date: LocalDate,
-        from: Instant,
-        until: Instant,
         credentials: SportsProviderCredentials,
         accountFingerprint: String,
         budget: RequestBudget,
@@ -388,7 +603,7 @@ internal class HighlightlyProvider(
             ) return invalidResponse()
             expectedTotal = total
             val mapped = mapProviderItems(rows, maxItems = PAGE_SIZE) { element ->
-                mapMatch(element, route, scope, date, from, until)
+                mapMatch(element, route, scope, date)
             }
             when (mapped) {
                 is SportsProviderResult.Failure -> return mapped
@@ -411,30 +626,54 @@ internal class HighlightlyProvider(
         } else responseTooLarge()
     }
 
-    private suspend fun loadMatchesForIds(ids: Set<String>): SportsProviderResult<List<GameSnapshot>> {
+    /**
+     * Each game with the time it was fetched. Games come from the schedule already held, which carries
+     * the scores; only a game missing from it costs a request of its own.
+     */
+    private suspend fun loadMatchesForIds(ids: Set<String>): SportsProviderResult<List<Pair<GameSnapshot, Instant>>> {
         if (ids.size > MAX_SCORE_EVENTS) return responseTooLarge()
         val parsed = ids.map { parseEventId(it) ?: return invalidConfiguration() }
         val credentials = storedCredentials() ?: return invalidConfiguration()
         val accountFingerprint = fingerprint(credentials.secret)
-        val results = mutableListOf<GameSnapshot>()
+        val held = HashMap<String, Pair<GameSnapshot, Instant>>()
+        cache.days(cacheKey("matches", "", credentials), clock.instant()).forEach { day ->
+            @Suppress("UNCHECKED_CAST")
+            (day.value as ProviderBatch<GameSnapshot>).items.forEach { snapshot ->
+                held.getOrPut(snapshot.event.providerEventId) { snapshot to day.fetchedAt }
+            }
+        }
+        val results = mutableListOf<Pair<GameSnapshot, Instant>>()
+        var failure: SportsProviderResult.Failure? = null
         for ((route, rawId) in parsed) {
             val eventId = "${route.prefix}:$rawId"
             val key = cacheKey("match", eventId, credentials)
-            val snapshot = cache.get<GameSnapshot>(key, clock.instant()) ?: when (
-                val response = getJson(entityUrl(route, "matches", rawId), credentials, accountFingerprint)
-            ) {
-                is SportsProviderResult.Failure -> return response
+            val known = held[eventId] ?: cache.get<Pair<GameSnapshot, Instant>>(key, clock.instant())
+            if (known != null) {
+                results += known
+                continue
+            }
+            val refused = refuseExtra(accountFingerprint)
+            if (refused != null) {
+                failure = refused
+                continue
+            }
+            when (val response = getJson(entityUrl(route, "matches", rawId), credentials, accountFingerprint)) {
+                is SportsProviderResult.Failure -> {
+                    noteFailure(key, accountFingerprint, response)
+                    failure = response
+                }
                 is SportsProviderResult.Success -> {
-                    response.value.asObjectOrArrayEntities()?.singleOrNull()?.let { row ->
-                        runCatching { mapMatch(row, route, null, null, Instant.MIN, Instant.MAX) }
+                    val snapshot = response.value.asObjectOrArrayEntities()?.singleOrNull()?.let { row ->
+                        runCatching { mapMatch(row, route, null, null) }
                             .getOrNull()
-                    }?.takeIf { it.event.providerEventId == eventId }?.also {
-                        cache.put(key, it, MATCH_CACHE_TTL, clock.instant())
-                    } ?: return invalidResponse()
+                    }?.takeIf { it.event.providerEventId == eventId } ?: return invalidResponse()
+                    val fetched = snapshot to clock.instant()
+                    cache.put(key, fetched, MATCH_CACHE_TTL, clock.instant())
+                    results += fetched
                 }
             }
-            results += snapshot
         }
+        if (results.isEmpty()) failure?.let { return it }
         return SportsProviderResult.Success(results)
     }
 
@@ -443,17 +682,12 @@ internal class HighlightlyProvider(
         route: HighlightlyRoute,
         scope: LeagueScope?,
         requestedDate: LocalDate?,
-        from: Instant,
-        until: Instant,
     ): GameSnapshot {
         val row = element.asJsonObject
         val rawId = row.text("id")?.takeIf(NUMERIC_ID::matches) ?: throw IllegalArgumentException()
         val parsedStart = parseMatchStart(row)
         val actualDate = parsedStart?.date ?: throw IllegalArgumentException()
         if (requestedDate != null && actualDate != requestedDate) throw IllegalArgumentException()
-        if (requestedDate != null && parsedStart.instant != null &&
-            (parsedStart.instant.isBefore(from) || !parsedStart.instant.isBefore(until))
-        ) throw IllegalArgumentException()
 
         val home = row.firstObject("homeTeam", "home_team", "home")
             ?.let { mapCompetitor(it, route, ProviderCompetitorRole.HOME) }
@@ -840,6 +1074,12 @@ internal class HighlightlyProvider(
     private fun responseTooLarge() = SportsProviderResult.Failure(SportsProviderError.RESPONSE_TOO_LARGE)
 
     private data class ParsedMatchStart(val date: LocalDate, val instant: Instant?)
+    private data class DayQuery(
+        val route: HighlightlyRoute,
+        val scope: LeagueScope?,
+        val date: LocalDate,
+        val key: String,
+    )
     private data class GameSnapshot(val event: ProviderEvent, val scores: List<ProviderCompetitorScore>)
     private data class StandingRecord(val groupName: String?, val row: JsonObject)
     private data class MappedStandingRecord(val groupName: String?, val row: ProviderStandingRow)
@@ -849,8 +1089,21 @@ internal class HighlightlyProvider(
     }
 
     private companion object {
-        val EVENT_CACHE_TTL = Duration.ofMinutes(2)
-        val MATCH_CACHE_TTL = Duration.ofMinutes(1)
+        val MATCH_CACHE_TTL = Duration.ofMinutes(15)
+        val SCHEDULE_AGE: Duration = Duration.ofHours(6)
+        // Asked again at most three times a day.
+        val EMPTY_AGE: Duration = Duration.ofHours(8)
+        val OTHER_DATE_AGE: Duration = Duration.ofHours(12)
+        val PAST_AGE: Duration = Duration.ofHours(24)
+        val SHORTEST_LIVE_AGE: Duration = Duration.ofMinutes(2)
+        val LIVE_BUDGET_HORIZON: Duration = Duration.ofHours(6)
+        val KICK_OFF_LEAD: Duration = Duration.ofMinutes(15)
+        val USUAL_GAME: Duration = Duration.ofHours(4)
+        val LONGEST_GAME: Duration = Duration.ofHours(12)
+        val SHORTEST_BLOCK: Duration = Duration.ofMinutes(5)
+        val DEFAULT_BLOCK: Duration = Duration.ofMinutes(15)
+        val ROUTE_COOLDOWN: Duration = Duration.ofMinutes(10)
+        val OFFLINE_COOLDOWN: Duration = Duration.ofMinutes(1)
         val STANDINGS_CACHE_TTL = Duration.ofMinutes(30)
         val METADATA_CACHE_TTL = Duration.ofHours(24)
         val SCHEDULED_STATES = setOf("not started", "scheduled", "to be announced", "tbd", "upcoming")
