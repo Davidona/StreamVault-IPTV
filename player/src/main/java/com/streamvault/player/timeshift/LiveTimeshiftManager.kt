@@ -89,7 +89,7 @@ internal data class DashSnapshotPlaylistSegment(
 internal suspend fun stopOwnedTimeshiftCapture(
     activeCall: AtomicReference<okhttp3.Call?>,
     captureJob: Job?,
-    deleteSessionFiles: () -> Unit
+    deleteSessionFiles: suspend () -> Unit
 ) {
     activeCall.get()?.cancel()
     captureJob?.cancel()
@@ -388,7 +388,7 @@ internal class DefaultLiveTimeshiftManager internal constructor(
                 s.activeSnapshot = null
                 s
             } ?: return@withContext null
-            session.createSnapshot()
+            session.writeSnapshot()
         }
     }
 
@@ -560,7 +560,37 @@ internal class DefaultLiveTimeshiftManager internal constructor(
         @Volatile private var lastFreeSpaceCheckMs = 0L
 
         abstract suspend fun capture()
-        abstract suspend fun createSnapshot(): LiveTimeshiftSnapshot?
+        protected abstract suspend fun createSnapshot(): LiveTimeshiftSnapshot?
+
+        /**
+         * Held while a snapshot is written and while [stop] deletes the session files. Capture never
+         * takes it, so writing a snapshot does not stall the live writer.
+         */
+        private val snapshotMutex = Mutex()
+        @Volatile private var stopped = false
+        /** Undoes the pins and directories of the snapshot being written, guarded by [snapshotMutex]. */
+        private val snapshotRollback = mutableListOf<() -> Unit>()
+
+        /**
+         * [createSnapshot], but a failed write (full or unwritable storage) leaves nothing behind and
+         * returns null. Also null once the session is stopping: its files are about to be deleted.
+         */
+        suspend fun writeSnapshot(): LiveTimeshiftSnapshot? = snapshotMutex.withLock {
+            if (stopped) return@withLock null
+            try {
+                createSnapshot().takeUnless { stopped }
+            } catch (cancelled: CancellationException) {
+                snapshotRollback.forEach { it() }
+                throw cancelled
+            } catch (error: Exception) {
+                snapshotRollback.forEach { it() }
+                // The message would carry local paths.
+                Log.w("LiveTimeshift", "Live rewind snapshot failed: ${error.javaClass.simpleName}")
+                null
+            } finally {
+                snapshotRollback.clear()
+            }
+        }
 
         /** See [LiveTimeshiftManager.setPlayerReadingLive]. */
         open fun onPlayerReadingLiveChanged(reading: Boolean) = Unit
@@ -570,8 +600,9 @@ internal class DefaultLiveTimeshiftManager internal constructor(
         }
 
         open suspend fun stop() {
+            stopped = true
             stopOwnedTimeshiftCapture(activeCall, job) {
-                sessionDir.deleteRecursively()
+                snapshotMutex.withLock { sessionDir.deleteRecursively() }
             }
         }
 
@@ -743,11 +774,17 @@ internal class DefaultLiveTimeshiftManager internal constructor(
             extensionOf: (T) -> String
         ): TimeshiftWindowLease<T>? {
             val lease = window.lease() ?: return null
+            snapshotRollback += { window.release(lease) }
             lease.items.forEach { item ->
                 if (item.file != null) return@forEach
                 val payload = item.payload ?: return@forEach
                 val spilled = File(sessionDir, "spill-${item.id}.${extensionOf(item)}")
-                spilled.writeBytes(payload)
+                try {
+                    spilled.writeBytes(payload)
+                } catch (error: IOException) {
+                    spilled.delete()
+                    throw error
+                }
                 window.pinSpilledFile(
                     lease = lease,
                     item = item,
@@ -760,7 +797,10 @@ internal class DefaultLiveTimeshiftManager internal constructor(
         }
 
         protected fun newSnapshotDir(): File =
-            File(sessionDir, "snapshot-${sequence.incrementAndGet()}").apply { mkdirs() }
+            File(sessionDir, "snapshot-${sequence.incrementAndGet()}").apply {
+                mkdirs()
+                snapshotRollback += { deleteRecursively() }
+            }
     }
 
     private class ProgressiveChunk(
@@ -884,7 +924,7 @@ internal class DefaultLiveTimeshiftManager internal constructor(
          * The snapshot is a concat manifest over the live chunk files (read back by
          * [TimeshiftConcatDataSource] as one continuous TS stream), not a copy of them.
          */
-        override suspend fun createSnapshot(): LiveTimeshiftSnapshot? {
+        protected override suspend fun createSnapshot(): LiveTimeshiftSnapshot? {
             val lease = leaseWindow(window) { "ts" } ?: run {
                 activeSnapshot = null
                 return null
@@ -1295,7 +1335,7 @@ internal class DefaultLiveTimeshiftManager internal constructor(
             return target
         }
 
-        override suspend fun createSnapshot(): LiveTimeshiftSnapshot? {
+        protected override suspend fun createSnapshot(): LiveTimeshiftSnapshot? {
             val videoTrack = video
             val videoLease = leaseWindow(videoTrack.window) { hlsLocalFileExtension(it.remote.uri) } ?: run {
                 activeSnapshot = null
@@ -1473,7 +1513,7 @@ internal class DefaultLiveTimeshiftManager internal constructor(
             }
         }
 
-        override suspend fun createSnapshot(): LiveTimeshiftSnapshot? {
+        protected override suspend fun createSnapshot(): LiveTimeshiftSnapshot? {
             val videoLease = leaseWindow(video.window) { "mp4" } ?: run {
                 activeSnapshot = null
                 return null

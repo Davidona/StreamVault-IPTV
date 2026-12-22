@@ -41,6 +41,7 @@ All notable product changes are recorded in this document.
 - One broken channel no longer stops a Stalker portal from logging in again, and portals that only offer films can now be added.
 - Replay on Stalker portals that record channels themselves now asks the portal for the recording instead of showing the live channel.
 - Provider changes you cancel, or that the app reports as not saved, are no longer applied later in the background.
+- Pressing Pause or Rewind on live TV with full storage, or changing channel right after, no longer crashes the app.
 
 ## [1.3.0]
 
