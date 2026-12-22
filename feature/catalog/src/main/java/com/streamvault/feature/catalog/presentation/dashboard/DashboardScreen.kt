@@ -138,12 +138,6 @@ import androidx.compose.ui.platform.LocalInputModeManager
 import com.streamvault.core.ui.layout.AppLayout
 import com.streamvault.core.ui.layout.currentAppLayout
 
-private data class PendingProtectedChannel(
-    val channel: Channel,
-    val isFavorite: Boolean,
-    val combinedProfileId: Long?
-)
-
 private val ContinueWatchingShelves = setOf(
     AppHomeDashboardShelf.CONTINUE_WATCHING,
     AppHomeDashboardShelf.CONTINUE_WATCHING_MOVIES,
@@ -175,40 +169,51 @@ fun DashboardScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     var showHomeCustomizationDialog by remember { mutableStateOf(false) }
     val pinScope = rememberCoroutineScope()
-    var pendingProtectedChannel by remember { mutableStateOf<PendingProtectedChannel?>(null) }
+    var pendingPinAction by remember { mutableStateOf<(() -> Unit)?>(null) }
     var pinError by remember { mutableStateOf<String?>(null) }
+    // Where Home asks for the PIN: runs [action] at once, or after the PIN when [requiresPin] says so.
+    val runWithPin: (suspend () -> Boolean, () -> Unit) -> Unit = { requiresPin, action ->
+        pinScope.launch {
+            if (requiresPin()) {
+                pinError = null
+                pendingPinAction = action
+            } else {
+                action()
+            }
+        }
+    }
     val requestChannelPlay: (Channel, Boolean) -> Unit = { channel, isFavorite ->
         val profileId = uiState.currentCombinedProfileId
-        pinScope.launch {
-            if (viewModel.channelRequiresPin(channel)) {
-                pinError = null
-                pendingProtectedChannel = PendingProtectedChannel(channel, isFavorite, profileId)
-            } else if (isFavorite) {
+        runWithPin({ viewModel.channelRequiresPin(channel) }) {
+            if (isFavorite) {
                 onFavoriteChannelClick(channel, profileId)
             } else {
                 onRecentChannelClick(channel, profileId)
             }
         }
     }
+    val openMovie: (Movie) -> Unit = { movie ->
+        runWithPin({ viewModel.requiresPin(movie) }) { onMovieClick(movie) }
+    }
+    val playMovie: (Movie) -> Unit = { movie ->
+        runWithPin({ viewModel.requiresPin(movie) }) { onPlayMovie(movie) }
+    }
+    val openSeries: (Series) -> Unit = { series ->
+        runWithPin({ viewModel.requiresPin(series) }) { onSeriesClick(series) }
+    }
     ProtectedVodPinDialog(
-        visible = pendingProtectedChannel != null,
+        visible = pendingPinAction != null,
         error = pinError,
         incorrectPinMessage = stringResource(R.string.movies_incorrect_pin),
         onDismissRequest = {
-            pendingProtectedChannel = null
+            pendingPinAction = null
             pinError = null
         },
         onVerified = {
-            val pending = pendingProtectedChannel
-            pendingProtectedChannel = null
+            val action = pendingPinAction
+            pendingPinAction = null
             pinError = null
-            if (pending != null) {
-                if (pending.isFavorite) {
-                    onFavoriteChannelClick(pending.channel, pending.combinedProfileId)
-                } else {
-                    onRecentChannelClick(pending.channel, pending.combinedProfileId)
-                }
-            }
+            action?.invoke()
         },
         onErrorChange = { pinError = it },
         verifyPin = viewModel::verifyPin,
@@ -341,9 +346,9 @@ fun DashboardScreen(
                     onChannelMenu = { channel -> channelMenuTarget = channel },
                     onDestinationRequested = onDestinationRequested,
                     onAddProvider = onAddProvider,
-                    onMovieClick = onMovieClick,
-                    onPlayMovie = onPlayMovie,
-                    onSeriesClick = onSeriesClick,
+                    onMovieClick = openMovie,
+                    onPlayMovie = playMovie,
+                    onSeriesClick = openSeries,
                     onPlaybackHistoryClick = onPlaybackHistoryClick,
                     onOpenHistoryDetails = onOpenHistoryDetails,
                     stremioContent = stremioContent
@@ -385,13 +390,13 @@ fun DashboardScreen(
             }
             val presentedSeriesFor: (PlaybackHistory) -> Series? = { history -> uiState.continueWatchingSeries.presentedFor(history) }
             val onContinueWatchingItemClick: (PlaybackHistory) -> Unit = { history ->
-                presentedSeriesFor(history)?.let(onSeriesClick) ?: onPlaybackHistoryClick(history)
+                presentedSeriesFor(history)?.let(openSeries) ?: onPlaybackHistoryClick(history)
             }
             val continueWatchingMenu = ContinueWatchingMenuActions(
                 onResume = onPlaybackHistoryClick,
                 onRemove = viewModel::onRemoveContinueWatching,
                 onOpenDetails = { history ->
-                    presentedSeriesFor(history)?.let(onSeriesClick) ?: onOpenHistoryDetails(history)
+                    presentedSeriesFor(history)?.let(openSeries) ?: onOpenHistoryDetails(history)
                 },
                 onMarkWatched = (viewModel::onMarkContinueWatchingWatched).takeUnless { isIncognito }
             )
@@ -423,9 +428,9 @@ fun DashboardScreen(
                                 topInset = LocalTopBarContentInset.current,
                                 actionModifier = initialFocusModifier,
                                 onResume = onPlaybackHistoryClick,
-                                onPlayMovie = onPlayMovie,
-                                onOpenSeries = onSeriesClick,
-                                onOpenMovie = onMovieClick,
+                                onPlayMovie = playMovie,
+                                onOpenSeries = openSeries,
+                                onOpenMovie = openMovie,
                                 onOpenHistoryDetails = onOpenHistoryDetails
                             )
                         }
@@ -521,8 +526,8 @@ fun DashboardScreen(
                     AppHomeDashboardShelf.PINNED_CATEGORIES -> PinnedCategoriesSection(
                         pinnedMovieCategories = uiState.pinnedMovieCategories,
                         pinnedSeriesCategories = uiState.pinnedSeriesCategories,
-                        onMovieClick = onMovieClick,
-                        onSeriesClick = onSeriesClick
+                        onMovieClick = openMovie,
+                        onSeriesClick = openSeries
                     )
 
                     AppHomeDashboardShelf.RECENT_MOVIES -> CategoryRow(
@@ -533,7 +538,7 @@ fun DashboardScreen(
                     ) { movie ->
                         MovieCard(
                             movie = movie,
-                            onClick = { onMovieClick(movie) }
+                            onClick = { openMovie(movie) }
                         )
                     }
 
@@ -546,7 +551,7 @@ fun DashboardScreen(
                         SeriesCard(
                             series = series,
                             subtitle = series.releaseDate ?: stringResource(R.string.dashboard_updated_series_badge),
-                            onClick = { onSeriesClick(series) }
+                            onClick = { openSeries(series) }
                         )
                     }
 
@@ -556,7 +561,7 @@ fun DashboardScreen(
                         keySelector = { it.id },
                         onSeeAll = { onDestinationRequested(AppDestination.Movies) }
                     ) { movie ->
-                        MovieCard(movie = movie, onClick = { onMovieClick(movie) })
+                        MovieCard(movie = movie, onClick = { openMovie(movie) })
                     }
 
                     AppHomeDashboardShelf.FAVORITE_SERIES -> CategoryRow(
@@ -568,7 +573,7 @@ fun DashboardScreen(
                         SeriesCard(
                             series = series,
                             subtitle = series.releaseDate ?: stringResource(R.string.dashboard_updated_series_badge),
-                            onClick = { onSeriesClick(series) }
+                            onClick = { openSeries(series) }
                         )
                     }
 
@@ -578,7 +583,7 @@ fun DashboardScreen(
                         keySelector = { it.id },
                         onSeeAll = { onDestinationRequested(AppDestination.Movies) }
                     ) { movie ->
-                        MovieCard(movie = movie, onClick = { onMovieClick(movie) })
+                        MovieCard(movie = movie, onClick = { openMovie(movie) })
                     }
 
                     AppHomeDashboardShelf.TRAKT_WATCHLIST_SERIES -> CategoryRow(
@@ -590,7 +595,7 @@ fun DashboardScreen(
                         SeriesCard(
                             series = series,
                             subtitle = series.releaseDate ?: stringResource(R.string.dashboard_updated_series_badge),
-                            onClick = { onSeriesClick(series) }
+                            onClick = { openSeries(series) }
                         )
                     }
 
@@ -616,7 +621,7 @@ fun DashboardScreen(
                         keySelector = { it.id },
                         onSeeAll = { onDestinationRequested(AppDestination.Movies) }
                     ) { movie ->
-                        MovieCard(movie = movie, onClick = { onMovieClick(movie) })
+                        MovieCard(movie = movie, onClick = { openMovie(movie) })
                     }
 
                     AppHomeDashboardShelf.RECOMMENDED_MOVIES -> CategoryRow(
@@ -625,7 +630,7 @@ fun DashboardScreen(
                         keySelector = { it.id },
                         onSeeAll = { onDestinationRequested(AppDestination.Movies) }
                     ) { movie ->
-                        MovieCard(movie = movie, onClick = { onMovieClick(movie) })
+                        MovieCard(movie = movie, onClick = { openMovie(movie) })
                     }
                 }
             }
@@ -641,7 +646,7 @@ fun DashboardScreen(
                             keySelector = { it.id },
                             onSeeAll = { onDestinationRequested(AppDestination.Movies) }
                         ) { movie ->
-                            MovieCard(movie = movie, onClick = { onMovieClick(movie) })
+                            MovieCard(movie = movie, onClick = { openMovie(movie) })
                         }
 
                         TraktListMedia.SERIES -> CategoryRow(
@@ -653,7 +658,7 @@ fun DashboardScreen(
                             SeriesCard(
                                 series = series,
                                 subtitle = series.releaseDate ?: stringResource(R.string.dashboard_updated_series_badge),
-                                onClick = { onSeriesClick(series) }
+                                onClick = { openSeries(series) }
                             )
                         }
                     }

@@ -31,6 +31,7 @@ import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.domain.repository.SeriesRepository
 import com.streamvault.feature.catalog.presentation.series.HeroSeriesResolver
 import com.streamvault.feature.catalog.presentation.movies.HeroMovieResolver
+import com.streamvault.feature.catalog.presentation.vod.VodParentalAccess
 import com.streamvault.feature.catalog.presentation.components.toVodHeroModel
 import com.streamvault.feature.catalog.presentation.components.VodHeroModel
 import com.streamvault.domain.usecase.ContinueWatchingResult
@@ -95,7 +96,8 @@ class DashboardViewModel @Inject constructor(
     private val recordingManager: RecordingManager,
     private val traktAccount: TraktAccount,
     private val traktWatchlist: TraktWatchlist,
-    private val traktCustomLists: TraktCustomLists
+    private val traktCustomLists: TraktCustomLists,
+    private val vodParentalAccess: VodParentalAccess
 ) : ViewModel() {
     private companion object {
         // Candidates loaded before the parental filter so protected favourites don't starve the shelf.
@@ -578,6 +580,10 @@ class DashboardViewModel @Inject constructor(
     suspend fun channelRequiresPin(channel: Channel): Boolean =
         (channel.isAdult || channel.isUserProtected) &&
             AdultContentVisibilityPolicy.requiresPin(preferencesRepository.parentalControlLevel.first())
+
+    suspend fun requiresPin(movie: Movie): Boolean = vodParentalAccess.requiresPin(movie)
+
+    suspend fun requiresPin(series: Series): Boolean = vodParentalAccess.requiresPin(series)
 
     suspend fun verifyPin(pin: String): Boolean = preferencesRepository.verifyParentalPin(pin)
 

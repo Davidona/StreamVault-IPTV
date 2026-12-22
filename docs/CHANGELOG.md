@@ -19,6 +19,7 @@ All notable product changes are recorded in this document.
 - Channels from an M3U playlist now appear in the playlist's order, so "Move up" and "Move down" in your own playlists show in Live TV. Refresh the playlist once after updating.
 - Stalker: opening a locked movie or series category no longer removes the lock from its titles, and new titles in it are locked too.
 - With parental control set to Hidden, adult movies and series no longer appear in the Movies and Series screens.
+- Locked movies and series opened from Home now ask for the parental PIN, as they already do in Movies, Series and Search.
 
 ## [1.3.0]
 
