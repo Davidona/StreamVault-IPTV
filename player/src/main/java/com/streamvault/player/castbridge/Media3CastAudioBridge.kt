@@ -69,8 +69,6 @@ private class Media3CastBridgeSession(
     private val thread = HandlerThread("CastAudioBridge").apply { start() }
     private val handler = Handler(thread.looper)
     private var player: ExoPlayer? = null
-    private var lastStoredVodIndex = startVodIndex - 1
-    private var producingFromVodIndex = startVodIndex
     private var retries = 0
     private var released = false
 
@@ -104,6 +102,7 @@ private class Media3CastBridgeSession(
         }, STARTUP_TIMEOUT_MS)
         if (!isLive) {
             store.anchorVod(startVodIndex)
+            store.startVodProductionAt(startVodIndex)
             store.onVodSegmentRequested = { index -> handler.post { onVodSegmentRequested(index) } }
         }
     }
@@ -271,9 +270,6 @@ private class Media3CastBridgeSession(
 
     /** Runs on the bridge thread after each stored segment. */
     private fun onSegmentStored() {
-        if (!isLive) {
-            lastStoredVodIndex = maxOf(lastStoredVodIndex, highestStoredVodIndexFrom(producingFromVodIndex))
-        }
         val ready = if (isLive) store.liveSegmentCount >= LIVE_SEGMENTS_BEFORE_READY else store.hasVodSegment(startVodIndex)
         if (ready && _state.value == CastBridgeState.Starting) {
             retries = 0
@@ -283,21 +279,15 @@ private class Media3CastBridgeSession(
         if (ready && isLive) retries = 0
     }
 
-    private fun highestStoredVodIndexFrom(from: Int): Int {
-        var index = from
-        while (store.hasVodSegment(index + 1)) index++
-        return if (store.hasVodSegment(index)) index else from - 1
-    }
-
     /** VOD: the receiver asked for [index]; restart production there unless it is (about to be) made. */
     private fun onVodSegmentRequested(index: Int) {
         val exoPlayer = player ?: return
+        // Read before the lookup: a segment stored in between must not look like an evicted one.
+        val producing = store.vodProducingIndex
         if (store.hasVodSegment(index)) return
-        val producing = lastStoredVodIndex + 1
-        if (index in producingFromVodIndex..(producing + VOD_WAIT_AHEAD_SEGMENTS)) return
+        if (!needsVodProductionRestart(index, producing, VOD_WAIT_AHEAD_SEGMENTS)) return
         Log.i(TAG, "bridge vod-seek segment=$index producing=$producing")
-        producingFromVodIndex = index
-        lastStoredVodIndex = index - 1
+        store.startVodProductionAt(index)
         pipeline.restartTimeline(discontinuity = false, newPolicy = SegmentationPolicy.Vod(VOD_SEGMENT_DURATION_US, index))
         exoPlayer.seekTo(index * VOD_SEGMENT_DURATION_US / 1_000L)
         if (exoPlayer.playbackState == Player.STATE_ENDED || exoPlayer.playbackState == Player.STATE_IDLE) exoPlayer.prepare()

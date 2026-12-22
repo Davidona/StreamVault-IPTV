@@ -1,6 +1,15 @@
 package com.streamvault.player.castbridge
 
 /**
+ * VOD: whether production must restart to make [index], which the store does not hold. Production
+ * only moves forwards from [producingIndex], so an earlier segment (never made, or evicted) will not
+ * come by itself; one up to [waitAhead] further on will. Retries and neighbours of the segment a
+ * restart began at are at or after [producingIndex], so they wait instead of restarting again.
+ */
+internal fun needsVodProductionRestart(index: Int, producingIndex: Int, waitAhead: Int): Boolean =
+    index < producingIndex || index > producingIndex + waitAhead
+
+/**
  * Holds the bridge's init and media segments for the receiver. The pipeline writes on the
  * playback thread; the LAN server reads on its own threads, waiting briefly for a segment that is
  * about to be made.
@@ -50,6 +59,14 @@ internal class CastBridgeSegmentStore(
     @Volatile
     var onVodSegmentRequested: ((Int) -> Unit)? = null
 
+    /** VOD: the segment being made now: the one after the last stored since the last (re)start. */
+    @Volatile
+    var vodProducingIndex: Int = 0
+        private set
+
+    /** VOD: production (re)starts at segment [index]. */
+    fun startVodProductionAt(index: Int) = synchronized(lock) { vodProducingIndex = index }
+
     val liveSegmentCount: Int get() = synchronized(lock) { live.size }
 
     fun putInit(initId: Int, bytes: ByteArray) = synchronized(lock) {
@@ -82,6 +99,7 @@ internal class CastBridgeSegmentStore(
     fun putVodSegment(index: Int, bytes: ByteArray) = synchronized(lock) {
         val vodMode = mode as? Mode.Vod ?: error("not a VOD store")
         vod[index] = bytes
+        vodProducingIndex = index + 1
         evictVod(vodMode, keepIndex = index)
         lock.notifyAll()
     }

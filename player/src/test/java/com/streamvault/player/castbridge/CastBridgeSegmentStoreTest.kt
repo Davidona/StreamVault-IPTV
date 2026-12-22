@@ -144,6 +144,37 @@ class CastBridgeSegmentStoreTest {
     }
 
     @Test
+    fun `seeking back to an evicted vod segment restarts production`() {
+        val store = CastBridgeSegmentStore(
+            CastBridgeSegmentStore.Mode.Vod(totalDurationUs = 900_000_000L, segmentDurationUs = 6_000_000L, waitMs = 0L)
+        )
+        store.startVodProductionAt(0)
+        for (index in 0..100) {
+            store.read("vod-$index.m4s")
+            store.putVodSegment(index, ByteArray(1))
+        }
+
+        assertThat(store.hasVodSegment(5)).isFalse()
+        assertThat(store.vodProducingIndex).isEqualTo(101)
+        assertThat(needsVodProductionRestart(5, store.vodProducingIndex, waitAhead = 3)).isTrue()
+    }
+
+    @Test
+    fun `retries and neighbours after a vod restart wait for it`() {
+        val store = CastBridgeSegmentStore(
+            CastBridgeSegmentStore.Mode.Vod(totalDurationUs = 900_000_000L, segmentDurationUs = 6_000_000L)
+        )
+        store.putVodSegment(100, ByteArray(1))
+        store.startVodProductionAt(5)
+
+        for (index in 5..8) {
+            assertThat(needsVodProductionRestart(index, store.vodProducingIndex, waitAhead = 3)).isFalse()
+        }
+        assertThat(needsVodProductionRestart(9, store.vodProducingIndex, waitAhead = 3)).isTrue()
+        assertThat(needsVodProductionRestart(4, store.vodProducingIndex, waitAhead = 3)).isTrue()
+    }
+
+    @Test
     fun `vod playlist is complete from the start`() {
         val playlist = buildVodPlaylist(totalDurationUs = 13_500_000L, segmentDurationUs = 6_000_000L)
 
