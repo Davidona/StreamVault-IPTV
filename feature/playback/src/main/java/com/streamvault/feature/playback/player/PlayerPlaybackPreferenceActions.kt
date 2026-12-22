@@ -466,8 +466,13 @@ fun PlayerViewModel.seekTo(positionMs: Long) {
 
 fun PlayerViewModel.setScrubbingMode(enabled: Boolean) {
     playerEngine.setScrubbingMode(enabled)
-    if (!enabled) {
+    // The controls must not leave from under a finger that is still dragging the timeline.
+    controlsHeldForScrub = enabled
+    if (enabled) {
+        cancelControlsAutoHide()
+    } else {
         clearSeekPreview()
+        refreshControlsAutoHide()
     }
 }
 

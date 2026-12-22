@@ -564,6 +564,7 @@ class PlayerViewModel @Inject constructor(
     internal var recentChannelsJob: Job? = null
     internal var lastVisitedCategoryJob: Job? = null
     internal var controlsHideJob: Job? = null
+    internal var controlsHeldForScrub = false
     internal var seekPreviewJob: Job? = null
     private var preloadWindowJob: Job? = null
     private var preloadWindowInFlightFingerprint: String? = null

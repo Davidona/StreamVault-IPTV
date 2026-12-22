@@ -202,6 +202,7 @@ fun PlayerViewModel.onLiveOverlayInteraction() {
 
 fun PlayerViewModel.hideControlsAfterDelay() {
     controlsHideJob?.cancel()
+    if (controlsHeldForScrub) return
     controlsHideJob = viewModelScope.launch {
         delay(playerControlsTimeoutMs)
         showControlsFlow.value = false

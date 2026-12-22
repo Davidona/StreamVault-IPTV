@@ -91,6 +91,8 @@ fun PlayerViewModel.toggleMute() {
 
 fun PlayerViewModel.toggleControls() {
     closeChannelInfoOverlay()
+    // A scrub that lost its timeline must not keep the controls up for good.
+    controlsHeldForScrub = false
     showControlsFlow.value = !showControlsFlow.value
     if (!showControlsFlow.value) {
         clearSeekPreview()

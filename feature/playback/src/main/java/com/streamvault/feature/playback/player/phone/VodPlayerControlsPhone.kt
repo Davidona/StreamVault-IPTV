@@ -349,6 +349,11 @@ internal fun VodPlayerControlsPhone(
                                 onSeekPreviewPositionChanged(null)
                                 onSetScrubbingMode(false)
                             },
+                            onScrubCancel = {
+                                scrubMs = null
+                                onSeekPreviewPositionChanged(null)
+                                onSetScrubbingMode(false)
+                            },
                             modifier = Modifier.weight(1f),
                             enabled = durationMs > 0L
                         )

@@ -665,6 +665,11 @@ private fun CatchUpTimeline(
                 onSetScrubbingMode(false)
                 scrubPosition = null
             },
+            onScrubCancel = {
+                onSeekPreviewPositionChanged(null)
+                onSetScrubbingMode(false)
+                scrubPosition = null
+            },
             modifier = Modifier.weight(1f),
             enabled = duration > 0L
         )
@@ -714,6 +719,10 @@ private fun TimeshiftTimeline(
                 } else {
                     onSeekToPosition(position)
                 }
+                onSetScrubbingMode(false)
+                scrubPosition = null
+            },
+            onScrubCancel = {
                 onSetScrubbingMode(false)
                 scrubPosition = null
             },

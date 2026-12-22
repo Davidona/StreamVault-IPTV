@@ -41,12 +41,15 @@ private val TimelineThumbRadiusDragging = 10.dp
 
 /** Room kept at each end so a thumb at 0 or 100 percent is not cut off by the edge of the touch area. */
 private val TimelineEndInset = TimelineThumbRadiusDragging
+private const val REMOVAL_CHECK_MS = 1L
 
 /**
  * Touch timeline for the phone player, drawn over video. A tap seeks and a drag scrubs; both report through
  * [onScrubStart], [onScrub] (the position under the finger) and [onScrubEnd] (the position to seek to), a tap being
- * all three in one go. The track is [AppColors.GlassOverVideo], the played part and the thumb are white. Positions
- * follow the layout direction: in right-to-left the bar runs from the right. Time labels are the caller's.
+ * all three in one go. A drag that is cut short because the timeline leaves the screen reports [onScrubCancel]
+ * instead of [onScrubEnd], so whoever entered scrubbing mode can always leave it. The track is
+ * [AppColors.GlassOverVideo], the played part and the thumb are white. Positions follow the layout direction: in
+ * right-to-left the bar runs from the right. Time labels are the caller's.
  */
 @Composable
 internal fun PlayerPhoneTimeline(
@@ -55,6 +58,7 @@ internal fun PlayerPhoneTimeline(
     onScrubStart: () -> Unit,
     onScrub: (Long) -> Unit,
     onScrubEnd: (Long) -> Unit,
+    onScrubCancel: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
@@ -63,6 +67,7 @@ internal fun PlayerPhoneTimeline(
     val latestOnScrubStart by rememberUpdatedState(onScrubStart)
     val latestOnScrub by rememberUpdatedState(onScrub)
     val latestOnScrubEnd by rememberUpdatedState(onScrubEnd)
+    val latestOnScrubCancel by rememberUpdatedState(onScrubCancel)
     val safeDurationMs = durationMs.coerceAtLeast(1L)
     // Non-null while a finger is down: the fraction under it, so the thumb follows the finger and not playback.
     var dragFraction by remember { mutableStateOf<Float?>(null) }
@@ -115,17 +120,26 @@ internal fun PlayerPhoneTimeline(
                     dragFraction = fraction
                     latestOnScrubStart()
                     latestOnScrub(position)
-                    drag(down.id) { change ->
-                        change.consume()
-                        val next = positionAt(change.position.x)
-                        fraction = next.first
-                        position = next.second
-                        dragFraction = fraction
-                        latestOnScrub(position)
+                    var released = false
+                    try {
+                        val lifted = drag(down.id) { change ->
+                            change.consume()
+                            val next = positionAt(change.position.x)
+                            fraction = next.first
+                            position = next.second
+                            dragFraction = fraction
+                            latestOnScrub(position)
+                        }
+                        // Removing the timeline also ends the drag as "taken over", just before this coroutine is
+                        // cancelled. Waiting a moment lets that cancellation arrive.
+                        if (!lifted) withTimeoutOrNull(REMOVAL_CHECK_MS) { awaitPointerEvent() }
+                        released = true
+                    } finally {
+                        dragFraction = null
+                        // Lifted or taken over: either way playback seeks to where it stopped. A removed
+                        // timeline does not seek, as the item under it may be another one by now.
+                        if (released) latestOnScrubEnd(position) else latestOnScrubCancel()
                     }
-                    // Lifted or cancelled: either way the scrub is over and playback seeks to where it stopped.
-                    dragFraction = null
-                    latestOnScrubEnd(position)
                 }
             }
     ) {

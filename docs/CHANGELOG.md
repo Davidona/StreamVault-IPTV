@@ -50,6 +50,7 @@ All notable product changes are recorded in this document.
 - Some channels played once and then showed a format error when you came back to them. They now open every time.
 - When a channel or movie fails to play you now see the error, instead of an endless spinner or a black screen.
 - A sleep or idle timer now stops playback that runs with the screen off or in the background, and nothing starts again by itself when you return.
+- On phones, a long drag on the seek bar is no longer lost when the player controls hide.
 
 ## [1.3.0]
 
