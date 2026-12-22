@@ -38,6 +38,7 @@ All notable product changes are recorded in this document.
 - Large channel lists open and update faster, and starting a channel no longer rebuilds them when nothing visible would change.
 - Stalker portals that need a login and password can be added again, and a wrong password is now reported as a failed login.
 - Stalker channels and films no longer stay unplayable for up to half an hour after the portal drops the login, for example when a second box uses the same MAC.
+- One broken channel no longer stops a Stalker portal from logging in again, and portals that only offer films can now be added.
 
 ## [1.3.0]
 

@@ -122,7 +122,7 @@ class StalkerProvider(
     private val requestedProfileId: String = StalkerCompatibilityProfileIds.AUTO,
     private val learnedProfileId: String = "",
     private val configurationGeneration: Long = 0L,
-    private val requireCatalogValidation: Boolean = true,
+    private val requireCatalogValidation: Boolean = false,
     private val catalogLayoutHint: CatalogLayout = CatalogLayout.UNKNOWN,
     private val catalogLayoutDetectionVersionHint: Int = 0,
     private val identityResolver: StalkerRemoteIdentityResolver? = null,

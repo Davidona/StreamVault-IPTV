@@ -2593,6 +2593,7 @@ class OkHttpStalkerApiService @Inject constructor(
         }
         val categories = categoriesPayload.toCategoryRecords()
         if (categories.isEmpty()) {
+            filmsOnlyEvidence(session, profile)?.let { return it }
             throw IOException("Portal accepted the profile but returned no live channel categories.")
         }
 
@@ -2640,6 +2641,10 @@ class OkHttpStalkerApiService @Inject constructor(
             if (channels.isNotEmpty()) break
         }
         if (channels.isEmpty()) {
+            // Only a portal that really answers with nothing, not one whose pages failed.
+            if (lastPageFailure == null) {
+                filmsOnlyEvidence(session, profile)?.let { return it }
+            }
             throw IOException(
                 "Portal accepted the profile but returned no live channels in the validation pages.",
                 lastPageFailure
@@ -2683,6 +2688,28 @@ class OkHttpStalkerApiService @Inject constructor(
             "catalog:itv:page_valid",
             playbackEvidence
         )
+    }
+
+    /** A portal without live TV is still usable when its video club has categories. */
+    private suspend fun filmsOnlyEvidence(
+        session: StalkerSession,
+        profile: StalkerDeviceProfile
+    ): List<String>? {
+        val categories = runSuspendCatching {
+            requestJson(
+                url = session.loadUrl,
+                profile = profile,
+                referer = session.portalReferer,
+                token = session.token,
+                query = mapOf(
+                    "type" to "vod",
+                    "action" to "get_categories",
+                    "JsHttpRequest" to "1-xml"
+                )
+            ).toCategoryRecords()
+        }.getOrNullPreservingCancellation().orEmpty()
+        // "*" is the portal's "All" entry, which is there even without a single film.
+        return listOf("catalog:vod:categories_valid").takeIf { categories.any { it.id != "*" } }
     }
 
     private fun throwCatalogValidationFailure(cause: Throwable): Nothing {

@@ -2424,7 +2424,7 @@ class ProviderRepositoryImpl @Inject constructor(
         requestedProfileId: String = StalkerCompatibilityProfileIds.AUTO,
         learnedProfileId: String = "",
         configurationGeneration: Long = 0L,
-        requireCatalogValidation: Boolean = true,
+        requireCatalogValidation: Boolean = false,
         catalogLayoutHint: com.streamvault.domain.model.CatalogLayout = com.streamvault.domain.model.CatalogLayout.UNKNOWN,
         catalogLayoutDetectionVersionHint: Int = 0,
         onProgress: ((ProviderSetupProgress) -> Unit)? = null

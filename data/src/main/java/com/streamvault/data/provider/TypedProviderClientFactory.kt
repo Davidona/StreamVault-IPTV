@@ -263,7 +263,11 @@ data class XtreamClientOptions(
 )
 
 data class StalkerClientOptions(
-    val requireCatalogValidation: Boolean = true,
+    /**
+     * Also prove live TV playback during login. Only for adding, editing and repairing a portal:
+     * on a runtime re-login one bad channel would otherwise block films, series and the guide.
+     */
+    val requireCatalogValidation: Boolean = false,
     val onProgress: ((ProviderSetupProgress) -> Unit)? = null
 )
 

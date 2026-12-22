@@ -30,6 +30,22 @@ class StalkerCatalogAcceptanceTest {
     }
 
     @Test
+    fun addConnection_acceptsPortalWithFilmsButNoLiveChannels() = runTest {
+        val service = service { action ->
+            when (action) {
+                "handshake" -> """{"js":{"token":"token"}}"""
+                "get_profile" -> """{"js":{"id":"1","name":"Portal","status":"1","auth_access":true}}"""
+                "get_categories" -> """{"js":[{"id":"*","title":"All"},{"id":"5","title":"Drama"}]}"""
+                else -> """{"js":[]}"""
+            }
+        }
+
+        val result = service.authenticate(profile(requireCatalog = true))
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+    }
+
+    @Test
     fun addConnection_rejectsProfileWhenEveryCatalogWrapperIsMalformed() = runTest {
         val service = service { action ->
             when (action) {

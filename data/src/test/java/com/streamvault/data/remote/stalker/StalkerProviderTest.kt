@@ -2037,6 +2037,15 @@ class StalkerProviderTest {
     }
 
     @Test
+    fun runtime_login_does_not_repeat_the_live_tv_acceptance_test() = runTest {
+        val api = FakeStalkerApiService(profile = StalkerProviderProfile(accountName = "Room"))
+
+        plainChannelProvider(api).getAccountProfile()
+
+        assertThat(api.lastAuthenticateProfile?.requireCatalogValidation).isFalse()
+    }
+
+    @Test
     fun resolvePlaybackInfo_renews_the_session_once_for_a_plain_channel_with_a_dead_token() = runTest {
         val api = FakeStalkerApiService(
             profile = StalkerProviderProfile(accountName = "Room"),
