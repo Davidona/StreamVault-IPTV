@@ -28,6 +28,16 @@ data class ProviderWorkflowLease(
     val expiresAt: Long
 )
 
+/** No worker currently protects the workflow: its lease is absent or stale. */
+private const val NO_LIVE_LEASE = """(
+    lease_token IS NULL
+    OR lease_expires_at IS NULL
+    OR lease_expires_at <= :now
+    OR heartbeat_at IS NULL
+    OR heartbeat_at <= :staleHeartbeatBefore
+    OR heartbeat_at > :now
+)"""
+
 /**
  * Persistent ownership boundary for provider work.
  *
@@ -132,6 +142,7 @@ abstract class ProviderWorkflowDao {
           AND (
               :priority >= priority
               OR state IN ('SUCCEEDED', 'PARTIAL', 'FAILED', 'CANCELLED')
+              OR """ + NO_LIVE_LEASE + """
           )
         """
     )
@@ -140,7 +151,8 @@ abstract class ProviderWorkflowDao {
         reason: ProviderWorkflowReason,
         priority: Int,
         force: Boolean,
-        now: Long
+        now: Long,
+        staleHeartbeatBefore: Long
     ): Int
 
     @Query(
@@ -168,6 +180,7 @@ abstract class ProviderWorkflowDao {
             reason = :reason,
             priority = CASE
                 WHEN state IN ('SUCCEEDED', 'PARTIAL', 'FAILED', 'CANCELLED') THEN :priority
+                WHEN """ + NO_LIVE_LEASE + """ THEN :priority
                 ELSE MAX(priority, :priority)
             END,
             force = CASE
@@ -184,6 +197,7 @@ abstract class ProviderWorkflowDao {
           AND (
               :priority >= priority
               OR state IN ('SUCCEEDED', 'PARTIAL', 'FAILED', 'CANCELLED')
+              OR """ + NO_LIVE_LEASE + """
           )
         """
     )
@@ -192,7 +206,8 @@ abstract class ProviderWorkflowDao {
         reason: ProviderWorkflowReason,
         priority: Int,
         force: Boolean,
-        now: Long
+        now: Long,
+        staleHeartbeatBefore: Long
     ): Int
 
     @Query(
@@ -281,9 +296,13 @@ abstract class ProviderWorkflowDao {
         var admitted = true
         if (inserted == -1L) {
             if (supersede) {
-                admitted = supersedeWorkflow(providerId, reason, priority, force, now) == 1
+                admitted = supersedeWorkflow(
+                    providerId, reason, priority, force, now, staleHeartbeatBefore
+                ) == 1
             } else {
-                admitted = joinWorkflow(providerId, reason, priority, force, now) == 1
+                admitted = joinWorkflow(
+                    providerId, reason, priority, force, now, staleHeartbeatBefore
+                ) == 1
             }
         }
 
@@ -426,6 +445,36 @@ abstract class ProviderWorkflowDao {
         )
     }
 
+    /**
+     * [request] and [claim] in one transaction. Between the two the workflow has no lease, so a
+     * lower priority request could otherwise take it from the caller.
+     */
+    @Transaction
+    open suspend fun acquire(
+        providerId: Long,
+        phase: ProviderWorkflowPhase,
+        reason: ProviderWorkflowReason,
+        token: String,
+        now: Long,
+        leaseDurationMs: Long,
+        staleHeartbeatBefore: Long,
+        supersede: Boolean,
+        priority: Int,
+        force: Boolean
+    ): ProviderWorkflowLease? {
+        val ticket = request(
+            providerId = providerId,
+            phase = phase,
+            reason = reason,
+            now = now,
+            supersede = supersede,
+            priority = priority,
+            force = force,
+            staleHeartbeatBefore = staleHeartbeatBefore
+        )
+        return claim(ticket, token, now, leaseDurationMs, staleHeartbeatBefore)
+    }
+
     @Query(
         """
         UPDATE provider_workflows
@@ -530,6 +579,7 @@ abstract class ProviderWorkflowDao {
         """
         UPDATE provider_workflows
         SET state = :state,
+            priority = CASE WHEN :state = 'PENDING' THEN 0 ELSE priority END,
             current_phase = NULL,
             lease_token = NULL,
             lease_expires_at = NULL,
@@ -658,6 +708,73 @@ abstract class ProviderWorkflowDao {
             errorMessage,
             now
         ) == 1
+    }
+
+    @Query(
+        """
+        UPDATE provider_workflow_phases
+        SET state = 'SUPERSEDED', updated_at = :now, completed_at = :now
+        WHERE provider_id = :providerId
+          AND generation = (
+              SELECT generation FROM provider_workflows WHERE provider_id = :providerId
+          )
+          AND phase = 'PREPARE'
+          AND state IN ('PENDING', 'RUNNING', 'FAILED_RETRYABLE')
+          AND EXISTS (
+              SELECT 1 FROM provider_workflows
+              WHERE provider_id = :providerId
+                AND (current_phase IS NOT 'PREPARE' OR """ + NO_LIVE_LEASE + """)
+          )
+        """
+    )
+    protected abstract suspend fun supersedePreparePhase(
+        providerId: Long,
+        now: Long,
+        staleHeartbeatBefore: Long
+    ): Int
+
+    @Query(
+        """
+        UPDATE provider_workflows
+        SET state = 'CANCELLED',
+            priority = 0,
+            current_phase = NULL,
+            lease_token = NULL,
+            lease_expires_at = NULL,
+            heartbeat_at = NULL,
+            progress_message = NULL,
+            updated_at = :now,
+            completed_at = :now
+        WHERE provider_id = :providerId
+          AND state IN ('PENDING', 'RUNNING')
+          AND """ + NO_LIVE_LEASE + """
+          AND NOT EXISTS (
+              SELECT 1 FROM provider_workflow_phases phase_row
+              WHERE phase_row.provider_id = :providerId
+                AND phase_row.generation = provider_workflows.generation
+                AND phase_row.state IN ('PENDING', 'RUNNING', 'FAILED_RETRYABLE')
+          )
+        """
+    )
+    protected abstract suspend fun cancelIdleWorkflow(
+        providerId: Long,
+        now: Long,
+        staleHeartbeatBefore: Long
+    ): Int
+
+    /**
+     * Drops the unfinished work of a provider edit recovery that will never run again. A recovery
+     * that still holds a live lease is left alone.
+     */
+    @Transaction
+    open suspend fun closeObsoletePreparation(
+        providerId: Long,
+        now: Long,
+        staleHeartbeatBefore: Long = now - DEFAULT_STALE_HEARTBEAT_MILLIS
+    ) {
+        if (supersedePreparePhase(providerId, now, staleHeartbeatBefore) > 0) {
+            cancelIdleWorkflow(providerId, now, staleHeartbeatBefore)
+        }
     }
 
     @Query(

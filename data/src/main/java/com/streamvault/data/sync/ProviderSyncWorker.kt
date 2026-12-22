@@ -483,6 +483,8 @@ class ProviderSyncWorker(
         // no-op rather than a retrying database error.
         val revision = entryPoint.providerConfigRevisionDao().get(providerId, revisionNumber)
         if (isObsoleteProviderConfigRevision(revision, entryPoint.providerDao().getById(providerId) != null)) {
+            // An earlier attempt may have left this recovery unfinished.
+            entryPoint.providerWorkflowRunner().closeObsoletePreparation(providerId)
             return ProviderWorkflowDisposition.SUCCEEDED
         }
         // A foreground edit (or another worker) is still syncing this revision. Taking it over
