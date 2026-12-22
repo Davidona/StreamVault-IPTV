@@ -27,6 +27,7 @@ All notable product changes are recorded in this document.
 - A playlist or account that failed to load was reported as "Provider saved"; setup now stays open and shows the reason, so the details can be corrected and tried again.
 - Backups no longer fail after you delete a provider you had searched in, and deleting a provider now removes its search history.
 - Backups with many hidden channels or categories, or with a large add-on, can now be restored, and an export that could not be restored now reports an error.
+- Restoring a backup with "Keep existing" no longer unhides channels and categories you hid on this device, and restoring only preferences now brings back the backup's hidden channels.
 
 ## [1.3.0]
 

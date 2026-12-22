@@ -1521,7 +1521,10 @@ class BackupManagerImpl @Inject constructor(
                                         vodVariantSelectionsSpecified = false
                                     )
                                 } else portable, storedProviders),
-                                storedProviders
+                                storedProviders,
+                                // Writing them here would drop what was hidden on this device. From
+                                // version 14 the pending restore items add them (and Replace clears first).
+                                writeHiddenLists = backupData.version < 14
                             )
                         }.orEmpty()
                         unresolvedReferences += preferenceUnresolved
@@ -3669,11 +3672,14 @@ class BackupManagerImpl @Inject constructor(
                 backupData.portableFavorites.orEmpty().forEach { add(RESTORE_SECTION_FAVORITES to it) }
                 backupData.portableCustomGroups.orEmpty().forEach { add(RESTORE_SECTION_CUSTOM_GROUPS to it) }
                 backupData.portableProtectedContent.orEmpty().forEach { add(RESTORE_SECTION_PROTECTED_CONTENT to it) }
-                backupData.portableHiddenContent.orEmpty().forEach { add(RESTORE_SECTION_HIDDEN_CONTENT to it) }
                 backupData.portableManualEpgMappings.orEmpty().forEach { add(RESTORE_SECTION_MANUAL_EPG to it) }
                 legacyFavoritePayloads.filter { (groupId) -> groupId == null }
                     .forEach { (_, favorite) -> add(RESTORE_SECTION_FAVORITES to favorite) }
                 legacyCustomGroupPayloads.forEach { add(RESTORE_SECTION_CUSTOM_GROUPS to it) }
+            }
+            // Hidden channels belong to both choices: either one restores them.
+            if (plan.importSavedLibrary || plan.importPreferences) {
+                backupData.portableHiddenContent.orEmpty().forEach { add(RESTORE_SECTION_HIDDEN_CONTENT to it) }
             }
             if (plan.importPlaybackHistory) {
                 backupData.portablePlaybackHistory.orEmpty().forEach { add(RESTORE_SECTION_PLAYBACK_HISTORY to it) }
@@ -3731,8 +3737,11 @@ class BackupManagerImpl @Inject constructor(
                             add(RESTORE_SECTION_REPLACE_SCOPE to ReplaceScopePayload(provider, RESTORE_SECTION_CUSTOM_GROUPS, type))
                             add(RESTORE_SECTION_REPLACE_SCOPE to ReplaceScopePayload(provider, RESTORE_SECTION_PROTECTED_CONTENT, type))
                         }
-                        add(RESTORE_SECTION_REPLACE_SCOPE to ReplaceScopePayload(provider, RESTORE_SECTION_HIDDEN_CONTENT, ContentType.LIVE))
                         add(RESTORE_SECTION_REPLACE_SCOPE to ReplaceScopePayload(provider, RESTORE_SECTION_MANUAL_EPG, ContentType.LIVE))
+                    }
+                    // Without the saved library, a marker is only safe when the backup lists its hidden channels.
+                    if (plan.importSavedLibrary || (plan.importPreferences && backupData.portableHiddenContent != null)) {
+                        add(RESTORE_SECTION_REPLACE_SCOPE to ReplaceScopePayload(provider, RESTORE_SECTION_HIDDEN_CONTENT, ContentType.LIVE))
                     }
                     if (plan.importPlaybackHistory) persistedContentTypes.forEach { type ->
                         add(RESTORE_SECTION_REPLACE_SCOPE to ReplaceScopePayload(provider, RESTORE_SECTION_PLAYBACK_HISTORY, type))
@@ -4851,7 +4860,8 @@ class BackupManagerImpl @Inject constructor(
 
     private suspend fun restorePortableProviderPreferences(
         portable: PortableProviderPreferencesBackup,
-        storedProviders: List<Provider>
+        storedProviders: List<Provider>,
+        writeHiddenLists: Boolean
     ): List<String> {
         // Backups written by older releases may contain this known false-positive warning.
         // It describes a missing active-provider sentinel, not a broken provider reference.
@@ -5373,36 +5383,38 @@ class BackupManagerImpl @Inject constructor(
             preferencesRepository.setPromotedLiveGroupIds(promoted)
         }
         resolvedProviders.forEach { (reference, provider) ->
-            val matchingChannels = portable.hiddenChannels.filter { it.provider == reference }
-            val providerChannels = channels.getByProviderSync(provider.id)
-            val hiddenChannelUnresolved = mutableListOf<String>()
-            val channelIds = matchingChannels.mapNotNull { requested ->
-                providerChannels.resolvePortableChannel(requested)?.id
-                    ?: run {
-                        hiddenChannelUnresolved += requested.unresolvedLabel("Hidden channel")
-                        null
-                    }
-            }.toSet()
-            if (hiddenChannelUnresolved.isEmpty()) {
-                preferencesRepository.setHiddenChannelIds(provider.id, channelIds)
-            } else {
-                unresolved += hiddenChannelUnresolved
-            }
-            ContentType.entries.forEach { type ->
-                val requested = portable.hiddenCategories.filter { it.provider == reference && it.type == type }
-                val categoryUnresolved = mutableListOf<String>()
-                val ids = requested.mapNotNull { categoryReference ->
-                    categories[provider.id].orEmpty()
-                        .resolvePortableCategoryId(categoryReference, provider.type == ProviderType.M3U)
+            if (writeHiddenLists) {
+                val matchingChannels = portable.hiddenChannels.filter { it.provider == reference }
+                val providerChannels = channels.getByProviderSync(provider.id)
+                val hiddenChannelUnresolved = mutableListOf<String>()
+                val channelIds = matchingChannels.mapNotNull { requested ->
+                    providerChannels.resolvePortableChannel(requested)?.id
                         ?: run {
-                            categoryUnresolved += categoryReference.unresolvedLabel("Hidden ${type.name} category")
+                            hiddenChannelUnresolved += requested.unresolvedLabel("Hidden channel")
                             null
                         }
                 }.toSet()
-                if (categoryUnresolved.isEmpty()) {
-                    preferencesRepository.setHiddenCategoryIds(provider.id, type, ids)
+                if (hiddenChannelUnresolved.isEmpty()) {
+                    preferencesRepository.setHiddenChannelIds(provider.id, channelIds)
                 } else {
-                    unresolved += categoryUnresolved
+                    unresolved += hiddenChannelUnresolved
+                }
+                ContentType.entries.forEach { type ->
+                    val requested = portable.hiddenCategories.filter { it.provider == reference && it.type == type }
+                    val categoryUnresolved = mutableListOf<String>()
+                    val ids = requested.mapNotNull { categoryReference ->
+                        categories[provider.id].orEmpty()
+                            .resolvePortableCategoryId(categoryReference, provider.type == ProviderType.M3U)
+                            ?: run {
+                                categoryUnresolved += categoryReference.unresolvedLabel("Hidden ${type.name} category")
+                                null
+                            }
+                    }.toSet()
+                    if (categoryUnresolved.isEmpty()) {
+                        preferencesRepository.setHiddenCategoryIds(provider.id, type, ids)
+                    } else {
+                        unresolved += categoryUnresolved
+                    }
                 }
             }
             if (portable.pinnedCategoriesSpecified) {
