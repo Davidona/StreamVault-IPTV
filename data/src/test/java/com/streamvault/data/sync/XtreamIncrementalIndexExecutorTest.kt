@@ -546,6 +546,18 @@ class XtreamIncrementalIndexExecutorTest {
         assertThat(operations.updates.last().state).isEqualTo("SUCCESS")
     }
 
+    @Test fun `index run locks titles of locked categories even when it ends partial`() = runTest {
+        val complete = FakeOperations(listOf(category(1L)), streamMovieResult = Result.success(7))
+        XtreamIncrementalIndexExecutor(complete).processSummary(provider(), mock(), ContentType.MOVIE, 4, onProgress = null)
+        assertThat(complete.lockRepairs).containsExactly(ContentType.MOVIE)
+
+        val partial = FakeOperations(listOf(category(1L)), streamMovieResult = Result.error("unavailable"), failureCategoryId = 1L)
+        runCatching {
+            XtreamIncrementalIndexExecutor(partial).processSummary(provider(), mock(), ContentType.MOVIE, 4, onProgress = null)
+        }
+        assertThat(partial.lockRepairs).containsExactly(ContentType.MOVIE)
+    }
+
     private class FakeOperations(
         var categories: List<CategoryEntity>,
         private val job: XtreamIndexJobEntity? = null,
@@ -562,6 +574,10 @@ class XtreamIncrementalIndexExecutorTest {
         val metadataUpdates = mutableListOf<Any>()
         val scheduled = mutableListOf<ContentType>()
         val snapshots = mutableListOf<String>()
+        val lockRepairs = mutableListOf<ContentType>()
+        override suspend fun protectLockedCategoryItems(providerId: Long, contentType: ContentType) {
+            lockRepairs += contentType
+        }
         override suspend fun beginSnapshot(providerId: Long, contentType: ContentType) { snapshots += "begin" }
         override suspend fun finishSnapshot(providerId: Long, contentType: ContentType) { snapshots += "finish" }
         override suspend fun countStoredItems(providerId: Long, contentType: ContentType) = storedItems

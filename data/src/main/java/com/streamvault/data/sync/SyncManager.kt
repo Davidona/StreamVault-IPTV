@@ -430,6 +430,10 @@ class SyncManager @Inject constructor(
                         if (type == ContentType.MOVIE) movieDao.getCount(providerId).first()
                         else seriesDao.getCount(providerId).first()
                     },
+                    protectLockedCategoryItems = { providerId, type ->
+                        if (type == ContentType.MOVIE) movieDao.protectItemsInProtectedCategories(providerId)
+                        else seriesDao.protectItemsInProtectedCategories(providerId)
+                    },
                     getCategories = { providerId, contentType ->
                         categoryDao.getByProviderAndTypeSync(providerId, contentType.name)
                     },
@@ -2345,7 +2349,13 @@ class SyncManager @Inject constructor(
                 providerWorkflowCommitFence.assertCanCommit(providerId)
                 val bindingFloor: UserContentBindingFloor? =
                     movieDao.captureUserContentBindingFloor(providerId, ContentTypeNames.MOVIE_TYPES)
-                if (updatedMovies.isNotEmpty()) movieDao.insertAll(updatedMovies)
+                if (updatedMovies.isNotEmpty()) {
+                    // Read inside the transaction: a lock can change while the panel is answering.
+                    val locked = lockedCategoryIds(providerId, ContentType.MOVIE)
+                    movieDao.insertAll(updatedMovies.map {
+                        if (it.categoryId in locked) it.copy(isUserProtected = true) else it
+                    })
+                }
                 val newlyInsertedStreamIds = updatedMovies
                     .filter { existingByStreamId[it.streamId] == null }
                     .map { it.streamId }
@@ -2421,7 +2431,13 @@ class SyncManager @Inject constructor(
                 providerWorkflowCommitFence.assertCanCommit(providerId)
                 val bindingFloor: UserContentBindingFloor? =
                     seriesDao.captureUserContentBindingFloor(providerId, ContentTypeNames.SERIES_TYPES)
-                if (updatedSeries.isNotEmpty()) seriesDao.insertAll(updatedSeries)
+                if (updatedSeries.isNotEmpty()) {
+                    // Read inside the transaction: a lock can change while the panel is answering.
+                    val locked = lockedCategoryIds(providerId, ContentType.SERIES)
+                    seriesDao.insertAll(updatedSeries.map {
+                        if (it.categoryId in locked) it.copy(isUserProtected = true) else it
+                    })
+                }
                 val newlyInsertedSeriesIds = updatedSeries
                     .filter { existingBySeriesId[it.seriesId] == null }
                     .map { it.seriesId }
@@ -2508,6 +2524,12 @@ class SyncManager @Inject constructor(
         }
         return accepted.size
     }
+
+    private suspend fun lockedCategoryIds(providerId: Long, section: ContentType): Set<Long> =
+        listOf(section, ContentType.VOD)
+            .flatMap { type -> categoryDao.getByProviderAndTypeSync(providerId, type.name) }
+            .filter { it.isUserProtected }
+            .mapTo(mutableSetOf()) { it.categoryId }
 
     private suspend fun loadMoviesByStreamIds(
         providerId: Long,

@@ -2377,6 +2377,10 @@ interface MovieDao : UserContentBindingQueries {
     @Query("UPDATE movies SET is_user_protected = 0 WHERE provider_id = :providerId")
     suspend fun clearItemProtectionByProvider(providerId: Long)
 
+    /** Locks the titles that sit in a locked category. Never removes a lock. */
+    @Query("UPDATE movies SET is_user_protected = 1 WHERE provider_id = :providerId AND is_user_protected = 0 AND category_id IN (SELECT category_id FROM categories WHERE provider_id = :providerId AND type IN ('MOVIE', 'VOD') AND is_user_protected = 1)")
+    suspend fun protectItemsInProtectedCategories(providerId: Long)
+
     @Query("UPDATE movies SET is_user_protected = CASE WHEN category_id IN (SELECT category_id FROM categories WHERE provider_id = :providerId AND type IN ('MOVIE', 'VOD') AND is_user_protected = 1) THEN 1 ELSE 0 END WHERE provider_id = :providerId")
     suspend fun resetProtectionToCategoryState(providerId: Long)
 }
@@ -3442,6 +3446,10 @@ interface SeriesDao : UserContentBindingQueries {
 
     @Query("UPDATE series SET is_user_protected = 0 WHERE provider_id = :providerId")
     suspend fun clearItemProtectionByProvider(providerId: Long)
+
+    /** Locks the titles that sit in a locked category. Never removes a lock. */
+    @Query("UPDATE series SET is_user_protected = 1 WHERE provider_id = :providerId AND is_user_protected = 0 AND category_id IN (SELECT category_id FROM categories WHERE provider_id = :providerId AND type IN ('SERIES', 'VOD') AND is_user_protected = 1)")
+    suspend fun protectItemsInProtectedCategories(providerId: Long)
 
     @Query("UPDATE series SET is_user_protected = CASE WHEN category_id IN (SELECT category_id FROM categories WHERE provider_id = :providerId AND type IN ('SERIES', 'VOD') AND is_user_protected = 1) THEN 1 ELSE 0 END WHERE provider_id = :providerId")
     suspend fun resetProtectionToCategoryState(providerId: Long)

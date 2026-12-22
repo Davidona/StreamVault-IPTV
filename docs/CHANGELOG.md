@@ -10,6 +10,7 @@ All notable product changes are recorded in this document.
 - Leaving the player while the "Resume?" question was open no longer erases your saved position.
 - While a repeating recording runs, the player now shows it as recording and "Stop recording" stops it, instead of cancelling the next run and ending the series.
 - A temporary empty answer from an Xtream provider no longer wipes your movie or series library, categories and parental locks; the app keeps what you have and tries again.
+- New movies and series added by your provider to a locked category are now locked too, and ones that had slipped through get locked at the next library update.
 
 ## [1.3.0]
 

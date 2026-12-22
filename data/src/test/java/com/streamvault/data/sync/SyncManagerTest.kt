@@ -2091,6 +2091,41 @@ class SyncManagerTest {
     }
 
     @Test
+    fun `new Xtream movies in a locked category are stored locked`() = runTest {
+        val mgr = buildManager(providerType = ProviderType.XTREAM_CODES)
+        org.mockito.kotlin.whenever(
+            categoryDao.getByProviderAndTypeSync(1L, ContentType.MOVIE.name)
+        ).thenReturn(
+            listOf(
+                CategoryEntity(categoryId = 42L, name = "Locked", type = ContentType.MOVIE, providerId = 1L, isUserProtected = true),
+                CategoryEntity(categoryId = 43L, name = "Open", type = ContentType.MOVIE, providerId = 1L)
+            )
+        )
+        org.mockito.kotlin.whenever(xtreamIndexJobDao.get(1L, ContentType.MOVIE.name)).thenReturn(
+            XtreamIndexJobEntity(providerId = 1L, section = ContentType.MOVIE.name, state = "QUEUED", totalCategories = 2)
+        )
+        org.mockito.kotlin.whenever(movieDao.getByStreamIds(eq(1L), any())).thenReturn(emptyList())
+        xtreamBackend.respond(
+            action = "get_vod_streams",
+            body = """
+                [
+                  {"stream_id":100,"name":"Locked One","category_id":"42","container_extension":"mp4"},
+                  {"stream_id":101,"name":"Open One","category_id":"43","container_extension":"mp4"}
+                ]
+            """.trimIndent()
+        )
+
+        val result = mgr.processQueuedXtreamIndexJobs(providerId = 1L, section = ContentType.MOVIE)
+        advanceUntilIdle()
+
+        assertThat(result.isSuccess).isTrue()
+        val stored = argumentCaptor<List<MovieEntity>>()
+        verify(movieDao, atLeastOnce()).insertAll(stored.capture())
+        assertThat(stored.allValues.flatten().associate { it.streamId to it.isUserProtected })
+            .containsExactly(100L, true, 101L, false)
+    }
+
+    @Test
     fun `processQueuedStalkerIndexJobs advances multiple pages for one movie category in one run`() = runTest {
         val providerEntity = sampleProvider(ProviderType.STALKER_PORTAL).copy(
             serverUrl = "http://example.com",

@@ -22,6 +22,7 @@ internal interface XtreamIncrementalIndexOperations {
     suspend fun beginSnapshot(providerId: Long, contentType: ContentType)
     suspend fun finishSnapshot(providerId: Long, contentType: ContentType)
     suspend fun countStoredItems(providerId: Long, contentType: ContentType): Int
+    suspend fun protectLockedCategoryItems(providerId: Long, contentType: ContentType)
 
     fun monotonicTimeMillis(): Long = System.nanoTime() / 1_000_000L
 
@@ -443,6 +444,8 @@ internal class XtreamIncrementalIndexExecutor(
                 )
             }
         } finally {
+            // Also repairs titles that earlier versions stored unlocked in a locked category.
+            operations.protectLockedCategoryItems(provider.id, contentType)
             if (contentType == ContentType.MOVIE && restoreMovieWatchProgressPending) {
                 operations.restoreMovieWatchProgress(provider.id)
             }
