@@ -205,6 +205,8 @@
     <string name="settings_guide_default_category">קטגוריית ברירת מחדל של מדריך</string>
     <string name="settings_hide_decorative_live_rows">הסתר שורות ספק דקורטיביות</string>
     <string name="settings_hide_decorative_live_rows_subtitle">הסתר כותרות מקטע לא ניתנות להפעלה כגון `#### GENERAL HD/4K ####` מרשימות וספירות Live TV.</string>
+    <string name="settings_stream_check_colors">צביעת תוצאות בדיקת הערוצים</string>
+    <string name="settings_stream_check_colors_subtitle">אחרי ”בדיקת ערוצים“, ערכים טובים מוצגים בירוק וחלשים בענבר. כשהאפשרות כבויה, רק הפסים הקטנים מראים עד כמה הם טובים.</string>
     <string name="settings_live_tv_quick_filters">מסננים מהירים ל-Live TV</string>
     <string name="settings_remote_shortcuts_subtitle">פועל בשלטים ששולחים את קודי המקשים הצבעוניים אדום, ירוק, צהוב וכחול של Android.</string>
     <string name="settings_remote_shortcuts_title">לחצני שלט צבעוניים</string>

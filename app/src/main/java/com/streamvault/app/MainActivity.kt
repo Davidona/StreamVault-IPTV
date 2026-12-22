@@ -3,6 +3,7 @@ package com.streamvault.app
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.streamvault.core.ui.design.requestFocusSafely
+import com.streamvault.core.ui.components.streamcheck.LocalStreamCheckColors
 import com.streamvault.core.ui.platform.LocalCastAvailable
 import com.streamvault.domain.model.AppTextSize
 import android.content.Intent
@@ -289,6 +290,7 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
             val appTimeFormat by preferencesRepository.appTimeFormat.collectAsState(initial = com.streamvault.domain.model.AppTimeFormat.SYSTEM)
             val appTheme by preferencesRepository.appTheme.collectAsState(initial = loadedTheme ?: AppTheme.DEFAULT)
             val databaseStartupState by databaseStartupCoordinator.state.collectAsState()
+            val streamCheckColors by preferencesRepository.streamCheckColors.collectAsState(initial = true)
             val showCloseButton by preferencesRepository.showCloseButton.collectAsState(initial = false)
             // Checked once after the first frame, so loading the Cast framework stays off the startup path.
             var castAvailable by remember { mutableStateOf(false) }
@@ -354,7 +356,8 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
                 LocalAppTimeFormat provides appTimeFormat,
                 LocalLiveTimeFormat provides appTimeFormat,
                 LocalUiTimeFormat provides appTimeFormat.toUiTimeFormat(),
-                LocalCastAvailable provides castAvailable
+                LocalCastAvailable provides castAvailable,
+                LocalStreamCheckColors provides streamCheckColors
             ) {
                 StreamVaultTheme(themeId = appTheme.storageValue) {
                     if (appLayout != AppLayout.Tv) {

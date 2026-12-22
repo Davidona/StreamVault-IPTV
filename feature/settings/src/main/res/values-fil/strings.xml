@@ -229,6 +229,8 @@
     <string name="settings_guide_default_category">Default na kategorya ng guide</string>
     <string name="settings_hide_decorative_live_rows">Itago ang mga decorative provider row</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Itago ang mga hindi ma-play na section header tulad ng `#### GENERAL HD/4K ####` sa mga listahan at bilang ng Live TV.</string>
+    <string name="settings_stream_check_colors">Kulayan ang mga resulta ng pagsuri sa channel</string>
+    <string name="settings_stream_check_colors_subtitle">Pagkatapos ng “Suriin ang mga channel”, berde ang magagandang value at amber ang mahihina. Kapag naka-off, ang maliliit na bar lang ang nagpapakita kung gaano kaganda ang mga ito.</string>
     <string name="settings_live_tv_quick_filters">Mga Quick Filter ng Live TV</string>
     <string name="settings_remote_shortcuts_subtitle">Gumagana sa mga remote na nagpapadala ng Android red, green, yellow, at blue color key code.</string>
     <string name="settings_remote_shortcuts_title">Mga Colored Button ng Remote</string>

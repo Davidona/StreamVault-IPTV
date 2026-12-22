@@ -205,6 +205,8 @@
     <string name="settings_guide_default_category">ガイドのデフォルトカテゴリー</string>
     <string name="settings_hide_decorative_live_rows">装飾的なプロバイダー行を非表示</string>
     <string name="settings_hide_decorative_live_rows_subtitle">`#### GENERAL HD/4K ####` のような再生できないセクションヘッダーをライブ TV の一覧と件数から非表示にします。</string>
+    <string name="settings_stream_check_colors">チャンネル確認の結果を色分け</string>
+    <string name="settings_stream_check_colors_subtitle">「チャンネルを確認」の後、良い値は緑、弱い値はオレンジで表示されます。オフにすると、小さなバーだけで良し悪しを示します。</string>
     <string name="settings_live_tv_quick_filters">ライブTVクイックフィルター</string>
     <string name="settings_remote_shortcuts_subtitle">Android の赤、緑、黄、青のカラーキーコードを送信するリモコンで動作します。</string>
     <string name="settings_remote_shortcuts_title">カラーボタン付きリモコン</string>

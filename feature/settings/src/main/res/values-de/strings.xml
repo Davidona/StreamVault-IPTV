@@ -205,6 +205,8 @@
     <string name="settings_guide_default_category">Standard-Guide-Kategorie</string>
     <string name="settings_hide_decorative_live_rows">Dekorative Anbieterzeilen ausblenden</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Nicht abspielbare Abschnittsüberschriften wie `#### GENERAL HD/4K ####` aus Live-TV-Listen und Zählungen ausblenden.</string>
+    <string name="settings_stream_check_colors">Ergebnisse der Senderprüfung farbig anzeigen</string>
+    <string name="settings_stream_check_colors_subtitle">Nach „Sender prüfen“ sind gute Werte grün und schwache gelb. Wenn ausgeschaltet, zeigen nur die kleinen Balken, wie gut sie sind.</string>
     <string name="settings_live_tv_quick_filters">Schnellfilter für Live-TV</string>
     <string name="settings_remote_shortcuts_subtitle">Funktioniert mit Fernbedienungen, die die Android-Farbtastencodes Rot, Grün, Gelb und Blau senden.</string>
     <string name="settings_remote_shortcuts_title">Farbige Fernbedienungstasten</string>

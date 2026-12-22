@@ -229,6 +229,8 @@
     <string name="settings_guide_default_category">Стандардна категорија за водичот</string>
     <string name="settings_hide_decorative_live_rows">Скриј ги декоративните редови од провајдерот</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Скриј ги непуштачките наслови на секции како `#### GENERAL HD/4K ####` од листите и бројачите во ТВ во живо.</string>
+    <string name="settings_stream_check_colors">Обој ги резултатите од проверката на каналите</string>
+    <string name="settings_stream_check_colors_subtitle">По „Провери канали“ добрите вредности се зелени, а слабите жолти. Кога е исклучено, само малите ленти покажуваат колку се добри.</string>
     <string name="settings_live_tv_quick_filters">Брзи филтри за ТВ во живо</string>
     <string name="settings_remote_shortcuts_subtitle">Работи на далечински управувачи што ги испраќаат кодовите за црвено, зелено, жолто и сино копче на Android.</string>
     <string name="settings_remote_shortcuts_title">Обоени копчиња на далечинскиот управувач</string>

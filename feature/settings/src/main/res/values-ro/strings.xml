@@ -205,6 +205,8 @@
     <string name="settings_guide_default_category">Categorie implicită ghid</string>
     <string name="settings_hide_decorative_live_rows">Ascundeți rândurile decorative ale furnizorului</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Ascundeți anteturile de secțiune ne-redabile precum `#### GENERAL HD/4K ####` din listele și numărătorile TV în direct.</string>
+    <string name="settings_stream_check_colors">Colorează rezultatele verificării canalelor</string>
+    <string name="settings_stream_check_colors_subtitle">După „Verifică canalele”, valorile bune sunt verzi, iar cele slabe portocalii. Când este dezactivat, doar barele mici arată cât de bune sunt.</string>
     <string name="settings_live_tv_quick_filters">Filtre rapide TV live</string>
     <string name="settings_remote_shortcuts_subtitle">Funcționează pe telecomenzile care trimit codurile de taste colorate roșu, verde, galben și albastru Android.</string>
     <string name="settings_remote_shortcuts_title">Butoane colorate pe telecomandă</string>

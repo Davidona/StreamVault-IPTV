@@ -205,6 +205,8 @@
     <string name="settings_guide_default_category">Категория гида по умолчанию</string>
     <string name="settings_hide_decorative_live_rows">Скрывать декоративные строки провайдера</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Скрывать невоспроизводимые заголовки разделов, например `#### GENERAL HD/4K ####`, из списков и счётчиков Live TV.</string>
+    <string name="settings_stream_check_colors">Выделять цветом результаты проверки каналов</string>
+    <string name="settings_stream_check_colors_subtitle">После «Проверить каналы» хорошие значения зелёные, а слабые — жёлтые. Если выключено, качество показывают только маленькие полоски.</string>
     <string name="settings_live_tv_quick_filters">Быстрые фильтры Live TV</string>
     <string name="settings_remote_shortcuts_subtitle">Работает на пультах, которые передают коды красной, зелёной, жёлтой и синей кнопок Android.</string>
     <string name="settings_remote_shortcuts_title">Цветные кнопки пульта</string>

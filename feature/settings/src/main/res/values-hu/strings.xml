@@ -205,6 +205,8 @@
     <string name="settings_guide_default_category">Műsorújság alapértelmezett kategória</string>
     <string name="settings_hide_decorative_live_rows">Dekoratív szolgáltatói sorok elrejtése</string>
     <string name="settings_hide_decorative_live_rows_subtitle">A nem lejátszható szakaszfejlécek, például a `#### GENERAL HD/4K ####`, elrejtése az Élő TV listáiból és számaiból.</string>
+    <string name="settings_stream_check_colors">A csatornaellenőrzés eredményeinek színezése</string>
+    <string name="settings_stream_check_colors_subtitle">A „Csatornák ellenőrzése” után a jó értékek zöldek, a gyengék sárgák. Kikapcsolva csak a kis sávok mutatják, mennyire jók.</string>
     <string name="settings_live_tv_quick_filters">Élő TV gyorsszűrők</string>
     <string name="settings_remote_shortcuts_subtitle">Azokon a távirányítókon működik, amelyek az Android piros, zöld, sárga és kék színbillentyű-kódjait küldik.</string>
     <string name="settings_remote_shortcuts_title">Színes távirányítógombok</string>

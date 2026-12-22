@@ -205,6 +205,8 @@
     <string name="settings_guide_default_category">Catégorie par défaut du guide</string>
     <string name="settings_hide_decorative_live_rows">Masquer les lignes décoratives du fournisseur</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Masquer les en-têtes de section non lisibles tels que `#### GENERAL HD/4K ####` des listes et des compteurs de la TV en direct.</string>
+    <string name="settings_stream_check_colors">Colorer les résultats du test des chaînes</string>
+    <string name="settings_stream_check_colors_subtitle">Après « Tester les chaînes », les bonnes valeurs sont en vert et les faibles en orange. Si l’option est désactivée, seules les petites barres indiquent leur qualité.</string>
     <string name="settings_live_tv_quick_filters">Filtres rapides TV en direct</string>
     <string name="settings_remote_shortcuts_subtitle">Fonctionne sur les télécommandes qui envoient les codes des boutons de couleur rouge, vert, jaune et bleu d’Android.</string>
     <string name="settings_remote_shortcuts_title">Boutons de couleur de la télécommande</string>

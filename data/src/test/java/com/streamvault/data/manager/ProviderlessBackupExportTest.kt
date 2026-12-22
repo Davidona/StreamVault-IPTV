@@ -70,6 +70,15 @@ class ProviderlessBackupExportTest {
     }
 
     @Test
+    fun `channel check colors are on until turned off and the choice is exported`() = runBlocking {
+        assertThat(preferences.streamCheckColors.first()).isTrue()
+        preferences.setStreamCheckColors(false)
+        assertThat(preferences.streamCheckColors.first()).isFalse()
+        assertThat(assertExportSucceeds().preferences?.get("streamCheckColors")).isEqualTo("false")
+        preferences.setStreamCheckColors(true)
+    }
+
+    @Test
     fun `deleting last provider leaves selections but no longer prevents full export`() = runBlocking {
         database.providerDao().insert(ProviderEntity(id = 18, name = "Deleted", type = ProviderType.XTREAM_CODES))
         preferences.setLastActiveProviderId(18)

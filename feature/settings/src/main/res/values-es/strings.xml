@@ -205,6 +205,8 @@
     <string name="settings_guide_default_category">Categoría predeterminada de la guía</string>
     <string name="settings_hide_decorative_live_rows">Ocultar filas decorativas del proveedor</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Oculta encabezados de sección no reproducibles como `#### GENERAL HD/4K ####` de las listas y recuentos de TV en vivo.</string>
+    <string name="settings_stream_check_colors">Colorear los resultados de la comprobación de canales</string>
+    <string name="settings_stream_check_colors_subtitle">Después de «Comprobar canales», los valores buenos se ven en verde y los flojos en ámbar. Si se desactiva, solo las barras pequeñas indican lo buenos que son.</string>
     <string name="settings_live_tv_quick_filters">Filtros rápidos de Live TV</string>
     <string name="settings_remote_shortcuts_subtitle">Funciona en mandos que envían los códigos de las teclas de color rojo, verde, amarillo y azul de Android.</string>
     <string name="settings_remote_shortcuts_title">Botones de color del mando</string>

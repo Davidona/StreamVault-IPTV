@@ -229,6 +229,8 @@
     <string name="settings_guide_default_category">Kategoria e parazgjedhur e guidës</string>
     <string name="settings_hide_decorative_live_rows">Fshih rreshtat dekorativë të ofruesit</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Fshih titujt e seksioneve që nuk luhen, si `#### GENERAL HD/4K ####`, nga listat dhe numërimet e Live TV.</string>
+    <string name="settings_stream_check_colors">Ngjyros rezultatet e kontrollit të kanaleve</string>
+    <string name="settings_stream_check_colors_subtitle">Pas “Kontrollo kanalet”, vlerat e mira janë të gjelbra dhe të dobëtat portokalli. Kur është çaktivizuar, vetëm shiritat e vegjël tregojnë sa të mira janë.</string>
     <string name="settings_live_tv_quick_filters">Filtrat e shpejtë të Live TV</string>
     <string name="settings_remote_shortcuts_subtitle">Funksionon me telekomandat që dërgojnë kodet e tasteve me ngjyra të Android: të kuqe, të gjelbër, të verdhë dhe blu.</string>
     <string name="settings_remote_shortcuts_title">Tastet me ngjyra të telekomandës</string>

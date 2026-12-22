@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -152,16 +153,20 @@ internal fun streamCheckInk(result: StreamCheckResult, palette: AppPalette): Col
     else -> palette.textPrimary
 }
 
+/** The user's choice in Settings: whether the values of a checked channel are green and amber or all in the text color. */
+val LocalStreamCheckColors = staticCompositionLocalOf { true }
+
 /** Text and level line of a value on the badge. For [StreamQualityLevel.BEST] it is the block behind the text. */
-internal fun streamValueColor(level: StreamQualityLevel?, palette: AppPalette): Color = when (level) {
-    StreamQualityLevel.BEST, StreamQualityLevel.GOOD -> palette.qualityGood
-    StreamQualityLevel.WEAK -> palette.qualityWeak
-    StreamQualityLevel.OK, null -> palette.textPrimary
+internal fun streamValueColor(level: StreamQualityLevel?, palette: AppPalette, colored: Boolean = true): Color = when {
+    !colored -> palette.textPrimary
+    level == StreamQualityLevel.BEST || level == StreamQualityLevel.GOOD -> palette.qualityGood
+    level == StreamQualityLevel.WEAK -> palette.qualityWeak
+    else -> palette.textPrimary
 }
 
 /**
  * The result on a channel card or row, next to its other status pills. The values of a working channel are colored
- * by how good each one is.
+ * by how good each one is, unless [LocalStreamCheckColors] is off.
  */
 @Composable
 fun StreamCheckPill(
@@ -201,7 +206,7 @@ fun StreamCheckPill(
  */
 @Composable
 private fun StreamValueText(value: StreamValue, palette: AppPalette, textStyle: TextStyle) {
-    val color = streamValueColor(value.level, palette)
+    val color = streamValueColor(value.level, palette, LocalStreamCheckColors.current)
     val filledPart = when (value.level) {
         StreamQualityLevel.WEAK -> 1f / 3f
         StreamQualityLevel.OK -> 2f / 3f

@@ -133,6 +133,7 @@ class SettingsPreferenceSnapshotMapperTest {
         liveTvCategoryFilters = emptyList(),
         liveTvQuickFilterVisibilityMode = LiveTvQuickFilterVisibilityMode.ALWAYS_VISIBLE,
         hideDecorativeLiveRows = true,
+        streamCheckColors = true,
         liveChannelNumberingMode = ChannelNumberingMode.GROUP,
         liveChannelGroupingMode = LiveChannelGroupingMode.RAW_VARIANTS,
         groupedChannelLabelMode = GroupedChannelLabelMode.HYBRID,

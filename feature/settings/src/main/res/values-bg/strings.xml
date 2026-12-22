@@ -229,6 +229,8 @@
     <string name="settings_guide_default_category">Категория по подразбиране за програмата</string>
     <string name="settings_hide_decorative_live_rows">Скрий декоративните редове на доставчика</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Скрива невъзпроизводимите заглавки на секции като `#### GENERAL HD/4K ####` от списъците и броячите в телевизията на живо.</string>
+    <string name="settings_stream_check_colors">Цветни резултати от проверката на каналите</string>
+    <string name="settings_stream_check_colors_subtitle">След „Проверка на каналите“ добрите стойности са зелени, а слабите – кехлибарени. Когато е изключено, само малките ленти показват колко са добри.</string>
     <string name="settings_live_tv_quick_filters">Бързи филтри за телевизия на живо</string>
     <string name="settings_remote_shortcuts_subtitle">Работи с дистанционни управления, които изпращат цветните кодове на Android за червен, зелен, жълт и син бутон.</string>
     <string name="settings_remote_shortcuts_title">Цветни бутони на дистанционното</string>

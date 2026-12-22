@@ -322,6 +322,7 @@ class BackupManagerImpl @Inject constructor(
             put("showAllChannelsCategory", preferencesRepository.showAllChannelsCategory.first().toString())
             put("showRecentChannelsCategory", preferencesRepository.showRecentChannelsCategory.first().toString())
             put("hideDecorativeLiveRows", preferencesRepository.hideDecorativeLiveRows.first().toString())
+            put("streamCheckColors", preferencesRepository.streamCheckColors.first().toString())
             put("defaultLiveChannelOrder", preferencesRepository.defaultLiveChannelOrder.first().name)
             put("liveChannelNumberingMode", preferencesRepository.liveChannelNumberingMode.first().name)
             put("liveChannelGroupingMode", preferencesRepository.liveChannelGroupingMode.first().name)
@@ -4546,6 +4547,7 @@ class BackupManagerImpl @Inject constructor(
             put("showAllChannelsCategory", preferencesRepository.showAllChannelsCategory.first().toString())
             put("showRecentChannelsCategory", preferencesRepository.showRecentChannelsCategory.first().toString())
             put("hideDecorativeLiveRows", preferencesRepository.hideDecorativeLiveRows.first().toString())
+            put("streamCheckColors", preferencesRepository.streamCheckColors.first().toString())
             put("defaultLiveChannelOrder", preferencesRepository.defaultLiveChannelOrder.first().name)
             put("liveChannelNumberingMode", preferencesRepository.liveChannelNumberingMode.first().name)
             put("liveChannelGroupingMode", preferencesRepository.liveChannelGroupingMode.first().name)
@@ -5820,6 +5822,8 @@ class BackupManagerImpl @Inject constructor(
             ?.let { preferencesRepository.setShowRecentChannelsCategory(it) }
         prefs["hideDecorativeLiveRows"]?.toBooleanStrictOrNull()
             ?.let { preferencesRepository.setHideDecorativeLiveRows(it) }
+        prefs["streamCheckColors"]?.toBooleanStrictOrNull()
+            ?.let { preferencesRepository.setStreamCheckColors(it) }
         prefs["defaultLiveChannelOrder"]?.let { savedMode ->
             com.streamvault.domain.policy.liveChannelPresetModes.firstOrNull { it.name == savedMode }
                 ?.let { preferencesRepository.setDefaultLiveChannelOrder(it) }

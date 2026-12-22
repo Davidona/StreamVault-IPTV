@@ -229,6 +229,8 @@
     <string name="settings_guide_default_category">Predvolená kategória sprievodcu</string>
     <string name="settings_hide_decorative_live_rows">Skryť dekoratívne riadky poskytovateľa</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Skryť neprehrateľné hlavičky sekcií, ako napríklad `#### GENERAL HD/4K ####`, zo zoznamov a počtov živého vysielania.</string>
+    <string name="settings_stream_check_colors">Farebné výsledky kontroly kanálov</string>
+    <string name="settings_stream_check_colors_subtitle">Po voľbe „Skontrolovať kanály“ sú dobré hodnoty zelené a slabé oranžové. Keď je vypnuté, kvalitu ukazujú len malé prúžky.</string>
     <string name="settings_live_tv_quick_filters">Rýchle filtre živého vysielania</string>
     <string name="settings_remote_shortcuts_subtitle">Funguje na diaľkových ovládačoch, ktoré odosielajú kódy červeného, zeleného, žltého a modrého tlačidla Android.</string>
     <string name="settings_remote_shortcuts_title">Farebné tlačidlá diaľkového ovládača</string>

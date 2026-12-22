@@ -205,6 +205,8 @@
     <string name="settings_guide_default_category">Категорія гіда за замовчуванням</string>
     <string name="settings_hide_decorative_live_rows">Приховувати декоративні рядки провайдера</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Приховувати непрогравані заголовки розділів, як-от `#### GENERAL HD/4K ####`, зі списків і підрахунків Прямого ефіру.</string>
+    <string name="settings_stream_check_colors">Виділяти кольором результати перевірки каналів</string>
+    <string name="settings_stream_check_colors_subtitle">Після «Перевірити канали» хороші значення зелені, а слабкі — жовті. Якщо вимкнено, якість показують лише маленькі смужки.</string>
     <string name="settings_live_tv_quick_filters">Швидкі фільтри Live TV</string>
     <string name="settings_remote_shortcuts_subtitle">Працює на пультах, які надсилають коди Android для червоної, зеленої, жовтої та синьої кольорових кнопок.</string>
     <string name="settings_remote_shortcuts_title">Кольорові кнопки пульта</string>

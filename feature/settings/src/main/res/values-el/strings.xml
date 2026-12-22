@@ -205,6 +205,8 @@
     <string name="settings_guide_default_category">Προεπιλεγμένη κατηγορία οδηγού</string>
     <string name="settings_hide_decorative_live_rows">Απόκρυψη διακοσμητικών σειρών παρόχου</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Απόκρυψη μη αναπαραγώγιμων κεφαλίδων ενοτήτων, όπως `#### GENERAL HD/4K ####`, από τις λίστες και τις μετρήσεις της ζωντανής TV.</string>
+    <string name="settings_stream_check_colors">Έγχρωμα αποτελέσματα ελέγχου καναλιών</string>
+    <string name="settings_stream_check_colors_subtitle">Μετά τον «Έλεγχο καναλιών», οι καλές τιμές είναι πράσινες και οι αδύναμες πορτοκαλί. Όταν είναι ανενεργό, μόνο οι μικρές γραμμές δείχνουν πόσο καλές είναι.</string>
     <string name="settings_live_tv_quick_filters">Γρήγορα Φίλτρα Live TV</string>
     <string name="settings_remote_shortcuts_subtitle">Λειτουργεί σε τηλεχειριστήρια που στέλνουν τους κωδικούς χρώματος κόκκινο, πράσινο, κίτρινο και μπλε του Android.</string>
     <string name="settings_remote_shortcuts_title">Έγχρωμα κουμπιά τηλεχειριστηρίου</string>

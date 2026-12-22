@@ -229,6 +229,8 @@
     <string name="settings_guide_default_category">Kategori lalai panduan</string>
     <string name="settings_hide_decorative_live_rows">Sembunyikan baris hiasan pembekal</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Sembunyikan pengepala bahagian yang tidak boleh dimainkan seperti `#### GENERAL HD/4K ####` daripada senarai dan kiraan TV Langsung.</string>
+    <string name="settings_stream_check_colors">Warnakan hasil semakan saluran</string>
+    <string name="settings_stream_check_colors_subtitle">Selepas “Semak saluran”, nilai yang baik berwarna hijau dan yang lemah kuning. Apabila dimatikan, hanya bar kecil menunjukkan sejauh mana baiknya.</string>
     <string name="settings_live_tv_quick_filters">Penapis Pantas TV Langsung</string>
     <string name="settings_remote_shortcuts_subtitle">Berfungsi pada alat kawalan jauh yang menghantar kod kekunci warna merah, hijau, kuning dan biru Android.</string>
     <string name="settings_remote_shortcuts_title">Butang Berwarna Alat Kawalan Jauh</string>

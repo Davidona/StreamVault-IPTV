@@ -229,6 +229,8 @@
     <string name="settings_guide_default_category">دسته پیش‌فرض راهنما</string>
     <string name="settings_hide_decorative_live_rows">پنهان کردن ردیف‌های تزئینی ارائه‌دهنده</string>
     <string name="settings_hide_decorative_live_rows_subtitle">پنهان کردن سرصفحه‌های غیرقابل‌پخش مانند `#### GENERAL HD/4K ####` از فهرست‌ها و شمارش‌های پخش زنده.</string>
+    <string name="settings_stream_check_colors">رنگی کردن نتایج بررسی کانال‌ها</string>
+    <string name="settings_stream_check_colors_subtitle">پس از «بررسی کانال‌ها»، مقدارهای خوب سبز و مقدارهای ضعیف کهربایی هستند. وقتی خاموش باشد، فقط نوارهای کوچک کیفیت را نشان می‌دهند.</string>
     <string name="settings_live_tv_quick_filters">فیلترهای سریع پخش زنده</string>
     <string name="settings_remote_shortcuts_subtitle">روی کنترل‌هایی کار می‌کند که کدهای کلید رنگی قرمز، سبز، زرد و آبی اندروید را ارسال می‌کنند.</string>
     <string name="settings_remote_shortcuts_title">دکمه‌های رنگی کنترل</string>

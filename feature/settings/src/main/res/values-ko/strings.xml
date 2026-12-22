@@ -205,6 +205,8 @@
     <string name="settings_guide_default_category">가이드 기본 카테고리</string>
     <string name="settings_hide_decorative_live_rows">장식용 공급자 행 숨기기</string>
     <string name="settings_hide_decorative_live_rows_subtitle">`#### GENERAL HD/4K ####` 같은 재생할 수 없는 섹션 헤더를 라이브 TV 목록과 개수에서 숨깁니다.</string>
+    <string name="settings_stream_check_colors">채널 검사 결과를 색으로 표시</string>
+    <string name="settings_stream_check_colors_subtitle">‘채널 검사’ 후 좋은 값은 초록색, 약한 값은 주황색으로 표시됩니다. 끄면 작은 막대로만 얼마나 좋은지 표시됩니다.</string>
     <string name="settings_live_tv_quick_filters">Live TV 빠른 필터</string>
     <string name="settings_remote_shortcuts_subtitle">Android 빨강, 초록, 노랑, 파랑 색상 키 코드를 전송하는 리모컨에서 작동합니다.</string>
     <string name="settings_remote_shortcuts_title">리모컨 색상 버튼</string>

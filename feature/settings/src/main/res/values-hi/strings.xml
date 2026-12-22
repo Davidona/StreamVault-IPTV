@@ -229,6 +229,8 @@
     <string name="settings_guide_default_category">गाइड डिफ़ॉल्ट श्रेणी</string>
     <string name="settings_hide_decorative_live_rows">सजावटी प्रोवाइडर पंक्तियाँ छिपाएँ</string>
     <string name="settings_hide_decorative_live_rows_subtitle">लाइव टीवी सूचियों और गिनतियों से `#### GENERAL HD/4K ####` जैसे गैर-चलने योग्य अनुभाग शीर्षक छिपाएँ।</string>
+    <string name="settings_stream_check_colors">चैनल जाँच के नतीजे रंगीन दिखाएँ</string>
+    <string name="settings_stream_check_colors_subtitle">“चैनल जाँचें” के बाद अच्छे मान हरे और कमज़ोर मान एम्बर रंग में दिखते हैं। बंद होने पर केवल छोटी पट्टियाँ बताती हैं कि वे कितने अच्छे हैं।</string>
     <string name="settings_live_tv_quick_filters">लाइव टीवी त्वरित फ़िल्टर</string>
     <string name="settings_remote_shortcuts_subtitle">उन रिमोट पर काम करता है जो Android लाल, हरा, पीला और नीला रंग कुंजी कोड भेजते हैं।</string>
     <string name="settings_remote_shortcuts_title">रंगीन रिमोट बटन</string>

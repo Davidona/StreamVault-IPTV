@@ -2419,6 +2419,30 @@ class BackupManagerImplTest {
     }
 
     @Test
+    fun `importConfig restores the channel check colors choice`() = runBlocking {
+        val context: Context = mock()
+        val contentResolver: ContentResolver = mock()
+        val preferencesRepository: PreferencesRepository = mock()
+        val providerDao: ProviderDao = mock()
+        whenever(context.contentResolver).thenReturn(contentResolver)
+        whenever(providerDao.getAllSync()).thenReturn(emptyList())
+        whenever(contentResolver.openInputStream(Uri.parse("content://backup-check-colors"))).thenReturn(
+            ByteArrayInputStream(
+                Gson().toJson(BackupData(preferences = mapOf("streamCheckColors" to "false"))).toByteArray()
+            )
+        )
+
+        val result = backupManagerForValidation(
+            context = context,
+            preferencesRepository = preferencesRepository,
+            providerDao = providerDao
+        ).importConfig(uriString = "content://backup-check-colors", plan = preferencesOnlyPlan())
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        verify(preferencesRepository).setStreamCheckColors(false)
+    }
+
+    @Test
     fun `importConfig clears optional guide preferences when backup has no selected value`() = runBlocking {
         val context: Context = mock()
         val contentResolver: ContentResolver = mock()

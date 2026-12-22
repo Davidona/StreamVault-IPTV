@@ -205,6 +205,8 @@
     <string name="settings_guide_default_category">Domyślna kategoria przewodnika</string>
     <string name="settings_hide_decorative_live_rows">Ukryj dekoracyjne wiersze dostawcy</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Ukryj nienadające się do odtwarzania nagłówki sekcji, takie jak `#### GENERAL HD/4K ####`, z list i liczników telewizji na żywo.</string>
+    <string name="settings_stream_check_colors">Koloruj wyniki sprawdzania kanałów</string>
+    <string name="settings_stream_check_colors_subtitle">Po użyciu „Sprawdź kanały” dobre wartości są zielone, a słabe bursztynowe. Po wyłączeniu tylko małe paski pokazują, jak dobre są.</string>
     <string name="settings_live_tv_quick_filters">Szybkie filtry Live TV</string>
     <string name="settings_remote_shortcuts_subtitle">Działa na pilotach wysyłających kody klawiszy Androida: czerwonego, zielonego, żółtego i niebieskiego.</string>
     <string name="settings_remote_shortcuts_title">Kolorowe przyciski pilota</string>

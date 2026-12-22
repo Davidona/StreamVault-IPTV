@@ -205,6 +205,8 @@
     <string name="settings_guide_default_category">الفئة الافتراضية للدليل</string>
     <string name="settings_hide_decorative_live_rows">إخفاء صفوف المزوّد الزخرفية</string>
     <string name="settings_hide_decorative_live_rows_subtitle">إخفاء عناوين الأقسام غير القابلة للتشغيل مثل `#### GENERAL HD/4K ####` من قوائم البث المباشر وأعدادها.</string>
+    <string name="settings_stream_check_colors">تلوين نتائج فحص القنوات</string>
+    <string name="settings_stream_check_colors_subtitle">بعد «فحص القنوات»، تظهر القيم الجيدة بالأخضر والضعيفة بالكهرماني. عند الإيقاف، تبيّن الأشرطة الصغيرة وحدها مدى الجودة.</string>
     <string name="settings_live_tv_quick_filters">فلاتر البث المباشر السريعة</string>
     <string name="settings_remote_shortcuts_subtitle">يعمل مع أجهزة التحكم التي ترسل رموز الأزرار الملوّنة في Android (الأحمر والأخضر والأصفر والأزرق).</string>
     <string name="settings_remote_shortcuts_title">أزرار التحكم الملوّنة</string>

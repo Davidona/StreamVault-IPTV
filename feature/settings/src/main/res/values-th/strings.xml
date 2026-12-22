@@ -229,6 +229,8 @@
     <string name="settings_guide_default_category">หมวดหมู่เริ่มต้นของผังรายการ</string>
     <string name="settings_hide_decorative_live_rows">ซ่อนแถวตกแต่งของผู้ให้บริการ</string>
     <string name="settings_hide_decorative_live_rows_subtitle">ซ่อนหัวข้อส่วนที่เล่นไม่ได้ เช่น `#### GENERAL HD/4K ####` จากรายการและจำนวนของทีวีสด</string>
+    <string name="settings_stream_check_colors">แสดงผลการตรวจสอบช่องเป็นสี</string>
+    <string name="settings_stream_check_colors_subtitle">หลังจาก “ตรวจสอบช่อง” ค่าที่ดีจะเป็นสีเขียวและค่าที่อ่อนจะเป็นสีเหลืองอำพัน เมื่อปิด จะมีเพียงแถบเล็ก ๆ ที่บอกว่าค่านั้นดีแค่ไหน</string>
     <string name="settings_live_tv_quick_filters">ตัวกรองด่วนทีวีสด</string>
     <string name="settings_remote_shortcuts_subtitle">ใช้ได้กับรีโมตที่ส่งรหัสปุ่มสีแดง เขียว เหลือง และน้ำเงินของ Android</string>
     <string name="settings_remote_shortcuts_title">ปุ่มสีบนรีโมต</string>

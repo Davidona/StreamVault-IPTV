@@ -205,6 +205,8 @@
     <string name="settings_guide_default_category">Oppaan oletuskategoria</string>
     <string name="settings_hide_decorative_live_rows">Piilota koristeelliset palveluntarjoajarivit</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Piilota ei-toistettavat osio-otsikot, kuten `#### GENERAL HD/4K ####`, Live TV -luetteloista ja -laskureista.</string>
+    <string name="settings_stream_check_colors">Väritä kanavien tarkistuksen tulokset</string>
+    <string name="settings_stream_check_colors_subtitle">”Tarkista kanavat” -toiminnon jälkeen hyvät arvot ovat vihreitä ja heikot keltaisia. Kun asetus on pois päältä, vain pienet palkit näyttävät, kuinka hyviä ne ovat.</string>
     <string name="settings_live_tv_quick_filters">Live-TV:n pikasuodattimet</string>
     <string name="settings_remote_shortcuts_subtitle">Toimii kaukosäätimissä, jotka lähettävät Androidin punaisen, vihreän, keltaisen ja sinisen väripainikkeen koodit.</string>
     <string name="settings_remote_shortcuts_title">Värilliset kaukosäätimen painikkeet</string>

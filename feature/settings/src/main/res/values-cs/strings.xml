@@ -205,6 +205,8 @@
     <string name="settings_guide_default_category">Výchozí kategorie průvodce</string>
     <string name="settings_hide_decorative_live_rows">Skrýt dekorativní řádky poskytovatele</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Skrýt nehratelné záhlaví sekcí, jako je `#### GENERAL HD/4K ####`, ze seznamů a počtů živé TV.</string>
+    <string name="settings_stream_check_colors">Barevné výsledky kontroly kanálů</string>
+    <string name="settings_stream_check_colors_subtitle">Po volbě „Zkontrolovat kanály“ jsou dobré hodnoty zelené a slabé oranžové. Když je vypnuto, kvalitu ukazují jen malé proužky.</string>
     <string name="settings_live_tv_quick_filters">Rychlé filtry Live TV</string>
     <string name="settings_remote_shortcuts_subtitle">Funguje na dálkových ovladačích, které odesílají kódy barevných tlačítek Androidu – červené, zelené, žluté a modré.</string>
     <string name="settings_remote_shortcuts_title">Barevná tlačítka dálkového ovladače</string>

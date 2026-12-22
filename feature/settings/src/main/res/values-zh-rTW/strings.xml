@@ -229,6 +229,8 @@
     <string name="settings_guide_default_category">指南預設分類</string>
     <string name="settings_hide_decorative_live_rows">隱藏裝飾性供應商列</string>
     <string name="settings_hide_decorative_live_rows_subtitle">從直播電視清單和計數中隱藏不可播放的區段標題，例如 `#### GENERAL HD/4K ####`。</string>
+    <string name="settings_stream_check_colors">以顏色顯示頻道檢測結果</string>
+    <string name="settings_stream_check_colors_subtitle">「檢測頻道」後，良好的數值顯示為綠色，較差的顯示為琥珀色。關閉後，僅以小橫條表示好壞。</string>
     <string name="settings_live_tv_quick_filters">直播電視快速篩選</string>
     <string name="settings_remote_shortcuts_subtitle">適用於會傳送 Android 紅色、綠色、黃色和藍色鍵碼的遙控器。</string>
     <string name="settings_remote_shortcuts_title">遙控器彩色按鈕</string>

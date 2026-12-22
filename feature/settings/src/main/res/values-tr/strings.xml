@@ -205,6 +205,8 @@
     <string name="settings_guide_default_category">Rehber varsayılan kategorisi</string>
     <string name="settings_hide_decorative_live_rows">Dekoratif sağlayıcı satırlarını gizle</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Canlı TV listelerinden ve sayımlarından `#### GENERAL HD/4K ####` gibi oynatılamayan bölüm başlıklarını gizleyin.</string>
+    <string name="settings_stream_check_colors">Kanal denetimi sonuçlarını renklendir</string>
+    <string name="settings_stream_check_colors_subtitle">“Kanalları denetle” sonrasında iyi değerler yeşil, zayıf değerler turuncu görünür. Kapalıyken ne kadar iyi olduklarını yalnızca küçük çubuklar gösterir.</string>
     <string name="settings_live_tv_quick_filters">Canlı TV Hızlı Filtreleri</string>
     <string name="settings_remote_shortcuts_subtitle">Android kırmızı, yeşil, sarı ve mavi renk tuş kodlarını gönderen kumandalarda çalışır.</string>
     <string name="settings_remote_shortcuts_title">Renkli Kumanda Düğmeleri</string>

@@ -229,6 +229,8 @@
     <string name="settings_guide_default_category">指南默认类别</string>
     <string name="settings_hide_decorative_live_rows">隐藏装饰性提供商行</string>
     <string name="settings_hide_decorative_live_rows_subtitle">从直播电视列表和计数中隐藏不可播放的区块标题，例如 `#### GENERAL HD/4K ####`。</string>
+    <string name="settings_stream_check_colors">用颜色显示频道检测结果</string>
+    <string name="settings_stream_check_colors_subtitle">“检测频道”后，良好的数值显示为绿色，较差的显示为琥珀色。关闭后，仅用小横条表示好坏。</string>
     <string name="settings_live_tv_quick_filters">直播电视快速筛选</string>
     <string name="settings_remote_shortcuts_subtitle">适用于发送 Android 红、绿、黄、蓝彩色键码的遥控器。</string>
     <string name="settings_remote_shortcuts_title">遥控器彩色按钮</string>

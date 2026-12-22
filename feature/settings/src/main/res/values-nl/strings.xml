@@ -205,6 +205,8 @@
     <string name="settings_guide_default_category">Standaardcategorie gids</string>
     <string name="settings_hide_decorative_live_rows">Decoratieve providerrijen verbergen</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Verberg niet-afspeelbare sectiekoppen zoals `#### GENERAL HD/4K ####` in Live TV-lijsten en -tellingen.</string>
+    <string name="settings_stream_check_colors">Resultaten van zendercontrole kleuren</string>
+    <string name="settings_stream_check_colors_subtitle">Na ‘Zenders controleren’ zijn goede waarden groen en zwakke oranje. Als dit uit staat, laten alleen de balkjes zien hoe goed ze zijn.</string>
     <string name="settings_live_tv_quick_filters">Snelfilters voor Live TV</string>
     <string name="settings_remote_shortcuts_subtitle">Werkt op afstandsbedieningen die de rode, groene, gele en blauwe Android-kleurcodes verzenden.</string>
     <string name="settings_remote_shortcuts_title">Gekleurde afstandsbedieningsknoppen</string>

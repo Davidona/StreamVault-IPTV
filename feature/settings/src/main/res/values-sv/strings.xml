@@ -205,6 +205,8 @@
     <string name="settings_guide_default_category">Guidens standardkategori</string>
     <string name="settings_hide_decorative_live_rows">Dölj dekorativa leverantörsrader</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Dölj icke-spelbara sektionsrubriker som `#### GENERAL HD/4K ####` från Live TV-listor och antal.</string>
+    <string name="settings_stream_check_colors">Färglägg resultaten av kanalkontrollen</string>
+    <string name="settings_stream_check_colors_subtitle">Efter ”Kontrollera kanaler” är bra värden gröna och svaga gula. När det är avstängt visar bara de små staplarna hur bra de är.</string>
     <string name="settings_live_tv_quick_filters">Snabbfilter för Live TV</string>
     <string name="settings_remote_shortcuts_subtitle">Fungerar på fjärrkontroller som skickar Androids färgkoder för röd, grön, gul och blå.</string>
     <string name="settings_remote_shortcuts_title">Färgade fjärrknappar</string>

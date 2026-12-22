@@ -179,6 +179,13 @@ public fun LazyListScope.settingsBrowsingSection(
                     onCheckedChange = viewModel::setHideDecorativeLiveRows
                 ,
                     modifier = if (targetItemId == "live.hide_decorative_rows") targetFocusModifier else Modifier,)
+                SwitchSettingsRow(
+                    label = stringResource(R.string.settings_stream_check_colors),
+                    value = stringResource(R.string.settings_stream_check_colors_subtitle),
+                    checked = uiState.streamCheckColors,
+                    onCheckedChange = viewModel::setStreamCheckColors,
+                    modifier = if (targetItemId == "live.stream_check_colors") targetFocusModifier else Modifier
+                )
                 ClickableSettingsRow(
                     label = stringResource(R.string.settings_live_channel_numbering_mode),
                     value = stringResource(uiState.liveChannelNumberingMode.labelResId()),

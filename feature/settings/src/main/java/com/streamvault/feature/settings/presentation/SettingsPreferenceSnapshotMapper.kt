@@ -84,6 +84,7 @@ fun SettingsUiState.applyPreferenceSnapshot(
         liveTvCategoryFilters = snapshot.liveTvCategoryFilters,
         liveTvQuickFilterVisibilityMode = snapshot.liveTvQuickFilterVisibilityMode,
         hideDecorativeLiveRows = snapshot.hideDecorativeLiveRows,
+        streamCheckColors = snapshot.streamCheckColors,
         liveChannelNumberingMode = snapshot.liveChannelNumberingMode,
         liveChannelGroupingMode = snapshot.liveChannelGroupingMode,
         groupedChannelLabelMode = snapshot.groupedChannelLabelMode,

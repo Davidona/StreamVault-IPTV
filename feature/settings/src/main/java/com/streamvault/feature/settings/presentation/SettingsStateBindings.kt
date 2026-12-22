@@ -115,6 +115,7 @@ fun observeSettingsPreferenceSnapshot(
             liveTvCategoryFilters = emptyList(),
             liveTvQuickFilterVisibilityMode = LiveTvQuickFilterVisibilityMode.ALWAYS_VISIBLE,
             hideDecorativeLiveRows = true,
+            streamCheckColors = true,
             liveChannelNumberingMode = ChannelNumberingMode.GROUP,
             liveChannelGroupingMode = LiveChannelGroupingMode.RAW_VARIANTS,
             groupedChannelLabelMode = GroupedChannelLabelMode.HYBRID,
@@ -285,6 +286,8 @@ fun observeSettingsPreferenceSnapshot(
         )
     }.combine(preferencesRepository.hideDecorativeLiveRows) { snapshot, hideDecorativeLiveRows ->
         snapshot.copy(hideDecorativeLiveRows = hideDecorativeLiveRows)
+    }.combine(preferencesRepository.streamCheckColors) { snapshot, streamCheckColors ->
+        snapshot.copy(streamCheckColors = streamCheckColors)
     }.combine(preferencesRepository.liveChannelNumberingMode) { snapshot, liveChannelNumberingMode ->
         snapshot.copy(liveChannelNumberingMode = liveChannelNumberingMode)
     }.combine(preferencesRepository.liveChannelGroupingMode) { snapshot, liveChannelGroupingMode ->

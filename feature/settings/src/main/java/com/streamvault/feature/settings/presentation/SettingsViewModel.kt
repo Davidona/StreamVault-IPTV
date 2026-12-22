@@ -794,6 +794,12 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    fun setStreamCheckColors(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setStreamCheckColors(enabled)
+        }
+    }
+
     fun setLiveChannelGroupingMode(mode: LiveChannelGroupingMode) {
         viewModelScope.launch {
             preferencesRepository.setLiveChannelGroupingMode(mode)

@@ -499,6 +499,7 @@ class PreferencesRepository @Inject constructor(
         val LIVE_TV_CATEGORY_FILTERS = stringPreferencesKey("live_tv_category_filters")
         val LIVE_TV_QUICK_FILTER_VISIBILITY = stringPreferencesKey("live_tv_quick_filter_visibility")
         val HIDE_DECORATIVE_LIVE_ROWS = booleanPreferencesKey("hide_decorative_live_rows")
+        val STREAM_CHECK_COLORS = booleanPreferencesKey("stream_check_colors")
         val LIVE_CHANNEL_NUMBERING_MODE = stringPreferencesKey("live_channel_numbering_mode")
         val LIVE_CHANNEL_GROUPING_MODE = stringPreferencesKey("live_channel_grouping_mode")
         val GROUPED_CHANNEL_LABEL_MODE = stringPreferencesKey("grouped_channel_label_mode")
@@ -2647,6 +2648,16 @@ class PreferencesRepository @Inject constructor(
     override suspend fun setHideDecorativeLiveRows(hide: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.HIDE_DECORATIVE_LIVE_ROWS] = hide
+        }
+    }
+
+    override val streamCheckColors: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[PreferencesKeys.STREAM_CHECK_COLORS] ?: true
+    }.distinctUntilChanged()
+
+    override suspend fun setStreamCheckColors(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.STREAM_CHECK_COLORS] = enabled
         }
     }
 

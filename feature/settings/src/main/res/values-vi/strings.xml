@@ -205,6 +205,8 @@
     <string name="settings_guide_default_category">Danh mục mặc định hướng dẫn</string>
     <string name="settings_hide_decorative_live_rows">Ẩn các hàng trang trí của nhà cung cấp</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Ẩn các tiêu đề mục không phát được như `#### GENERAL HD/4K ####` khỏi danh sách và số đếm TV trực tiếp.</string>
+    <string name="settings_stream_check_colors">Tô màu kết quả kiểm tra kênh</string>
+    <string name="settings_stream_check_colors_subtitle">Sau khi “Kiểm tra kênh”, giá trị tốt có màu xanh lá và giá trị yếu có màu hổ phách. Khi tắt, chỉ các thanh nhỏ cho biết chúng tốt đến mức nào.</string>
     <string name="settings_live_tv_quick_filters">Bộ lọc nhanh Live TV</string>
     <string name="settings_remote_shortcuts_subtitle">Hoạt động trên điều khiển gửi mã phím màu đỏ, xanh lá, vàng và xanh dương của Android.</string>
     <string name="settings_remote_shortcuts_title">Nút màu trên điều khiển</string>

@@ -506,6 +506,11 @@ interface SettingsPreferences {
 
     suspend fun setHideDecorativeLiveRows(hide: Boolean)
 
+    /** Whether "Check channels" results use green and amber, or only the normal text color. */
+    val streamCheckColors: Flow<Boolean>
+
+    suspend fun setStreamCheckColors(enabled: Boolean)
+
     val liveChannelNumberingMode: Flow<ChannelNumberingMode>
 
     suspend fun setLiveChannelNumberingMode(mode: ChannelNumberingMode)

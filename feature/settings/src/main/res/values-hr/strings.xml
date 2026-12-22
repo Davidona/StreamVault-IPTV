@@ -229,6 +229,8 @@
     <string name="settings_guide_default_category">Zadana kategorija vodiča</string>
     <string name="settings_hide_decorative_live_rows">Sakrij ukrasne redove pružatelja</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Sakriva neigriva zaglavlja odjeljaka poput `#### GENERAL HD/4K ####` s popisa i brojanja u TV-u uživo.</string>
+    <string name="settings_stream_check_colors">Oboji rezultate provjere kanala</string>
+    <string name="settings_stream_check_colors_subtitle">Nakon „Provjeri kanale“ dobre su vrijednosti zelene, a slabe žute. Kad je isključeno, samo male trake pokazuju koliko su dobre.</string>
     <string name="settings_live_tv_quick_filters">Brzi filtri TV-a uživo</string>
     <string name="settings_remote_shortcuts_subtitle">Radi na daljinskim upravljačima koji šalju Androidove kodove crvene, zelene, žute i plave tipke.</string>
     <string name="settings_remote_shortcuts_title">Obojene tipke daljinskog upravljača</string>

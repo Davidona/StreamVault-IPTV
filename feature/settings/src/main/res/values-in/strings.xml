@@ -205,6 +205,8 @@
     <string name="settings_guide_default_category">Kategori panduan default</string>
     <string name="settings_hide_decorative_live_rows">Sembunyikan baris dekoratif penyedia</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Sembunyikan header bagian yang tidak dapat diputar seperti `#### GENERAL HD/4K ####` dari daftar dan hitungan TV Langsung.</string>
+    <string name="settings_stream_check_colors">Warnai hasil pemeriksaan saluran</string>
+    <string name="settings_stream_check_colors_subtitle">Setelah “Periksa saluran”, nilai yang bagus berwarna hijau dan yang lemah kuning. Jika nonaktif, hanya bilah kecil yang menunjukkan seberapa bagus nilainya.</string>
     <string name="settings_live_tv_quick_filters">Filter Cepat Live TV</string>
     <string name="settings_remote_shortcuts_subtitle">Berfungsi pada remote yang mengirim kode tombol warna merah, hijau, kuning, dan biru Android.</string>
     <string name="settings_remote_shortcuts_title">Tombol Remote Berwarna</string>
