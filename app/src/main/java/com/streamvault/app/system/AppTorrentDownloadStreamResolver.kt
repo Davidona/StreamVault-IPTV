@@ -13,9 +13,21 @@ import javax.inject.Singleton
 class AppTorrentDownloadStreamResolver @Inject constructor(
     @param:ApplicationContext private val context: Context
 ) : TorrentDownloadStreamResolver {
-    override suspend fun resolve(magnetUri: String): String = withContext(Dispatchers.IO) {
-        val outputUrl = TorrentPlaybackService.prepareDownload(context, magnetUri).outputUrl
-        TorrentPlaybackService.awaitPlayable(outputUrl)
-        outputUrl
+    override suspend fun resolve(magnetUri: String): String {
+        var prepared: String? = null
+        return try {
+            withContext(Dispatchers.IO) {
+                val outputUrl = TorrentPlaybackService.prepareDownload(context, magnetUri).outputUrl
+                prepared = outputUrl
+                TorrentPlaybackService.awaitPlayable(outputUrl)
+                outputUrl
+            }
+        } catch (error: Throwable) {
+            // The caller never learns the address, so a failed or cancelled wait releases it here.
+            prepared?.let(::release)
+            throw error
+        }
     }
+
+    override fun release(outputUrl: String) = TorrentPlaybackService.releaseDownload(outputUrl)
 }

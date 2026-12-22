@@ -61,6 +61,7 @@ All notable product changes are recorded in this document.
 - Torrent playback no longer hangs after seeking or when a torrent is slow to start.
 - Large torrent files no longer stop part way and get deleted; files that do not fit in free storage now say so before playback starts.
 - The next episode from the same torrent now plays, and torrents you moved away from no longer keep downloading.
+- Cancelled, deleted and finished torrent downloads now stop using the network, and queued episodes from one season pack download one after the other.
 
 ## [1.3.0]
 

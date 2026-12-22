@@ -229,9 +229,13 @@ class TorrentPlaybackService : Service() {
             }
         }
 
-        internal fun stopPlayback(outputUrl: String) {
+        internal fun stopPlayback(outputUrl: String) = release(outputUrl, TorrentHold.PLAYER)
+
+        internal fun releaseDownload(outputUrl: String) = release(outputUrl, TorrentHold.DOWNLOAD)
+
+        private fun release(outputUrl: String, hold: TorrentHold) {
             val service = instance ?: return
-            service.engine?.release(outputUrl, TorrentHold.PLAYER)
+            service.engine?.release(outputUrl, hold)
             service.stopServiceIfIdle()
         }
 

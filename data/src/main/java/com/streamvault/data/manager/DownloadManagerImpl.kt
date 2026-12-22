@@ -497,6 +497,7 @@ class DownloadManagerImpl @Inject constructor(
         var current = downloadDao.getByIdOnce(initial.id)
             ?.takeIf { it.ownerId == ownerId && it.ownerEpoch == initial.ownerEpoch }
             ?: return
+        var torrentOutputUrl: String? = null
 
         try {
             val existingLength = outputLength(current)
@@ -529,6 +530,9 @@ class DownloadManagerImpl @Inject constructor(
                 downloadDao.update(current)
             }
             val resolvedStream = resolveFreshDownloadStream(current)
+            if (current.sourceType == DownloadSourceType.TORRENT_MAGNET.name) {
+                torrentOutputUrl = resolvedStream?.url
+            }
             val requestUrl = resolvedStream?.url?.takeIf { it.isNotBlank() } ?: current.streamUrl
             if (current.sourceType == DownloadSourceType.PROVIDER.name && requestUrl != current.streamUrl) {
                 current = current.copy(streamUrl = requestUrl)
@@ -713,6 +717,13 @@ class DownloadManagerImpl @Inject constructor(
                 }
             }
         } finally {
+            // Complete, failed, cancelled, paused and deleted transfers all end here; the next
+            // queued episode must not find this torrent still running.
+            torrentOutputUrl?.let { url ->
+                runCatching { torrentDownloadStreamResolver.release(url) }.onFailure { error ->
+                    Log.w("DownloadManager", "Unable to release torrent (${error.javaClass.simpleName})")
+                }
+            }
             activeCalls.remove(initial.id)
             playbackPausedIds.remove(initial.id)
             activeJobs.remove(initial.id)
