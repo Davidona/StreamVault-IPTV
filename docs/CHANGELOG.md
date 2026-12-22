@@ -69,6 +69,7 @@ All notable product changes are recorded in this document.
 - Auto live buffer: StreamVault no longer trusts a channel’s name to decide that it is 4K. It measures what the channel really sends, and a channel that plays in true 4K or at a very high bitrate (12 Mbps or more) gets the large live buffer, about 30 seconds behind the broadcast, the next time you open it (about 15 seconds on devices with little memory). Channels only named “4K” or “UHD” keep the normal buffer, and a channel that later drops to a lower quality goes back to normal (#407).
 
 ### Fixed
+- On Android 7.1 to 10, a Stalker sync no longer fails and loses the new live channels when one channel category cannot be loaded.
 - DRM channels whose license server checks who is asking: the license request now carries the channel's User-Agent, Referer and Origin, as its video requests already did. Cookies and other headers are not copied, and license headers set in the playlist take priority. This also applies to single streams with DRM.
 - M3U playlists that repeat the `#EXTM3U` line, as joined playlists do, no longer lose their TV guide links when a later line has none. The guide links of every line are used, up to eight.
 - Pop-ups are now only as tall as what is in them. Short questions such as "Discard setup draft?" used to fill most of the screen.
