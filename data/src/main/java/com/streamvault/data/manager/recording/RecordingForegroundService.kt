@@ -58,6 +58,7 @@ class RecordingForegroundService : Service() {
     private var notificationJob: Job? = null
     private var dataSyncQuotaOwner: DataSyncQuotaOwner? = null
     private var dataSyncQuotaLease: DataSyncQuotaLease? = null
+    private val captureLocks by lazy { recordingCaptureLocks(this, serviceScope) }
 
     override fun onCreate() {
         super.onCreate()
@@ -157,12 +158,14 @@ class RecordingForegroundService : Service() {
 
     private fun finishCommandAfterForegroundFailure(startId: Int) {
         if (idleGate.hasPendingCommands) idleGate.onCommandFinished()
+        updateCaptureLocks()
         // Never stop a service that still hosts active recordings or other pending commands.
         if (!idleGate.shouldKeepAlive()) stopSelf(startId)
     }
 
     override fun onDestroy() {
         releaseDataSyncQuotaLease("service_destroyed")
+        captureLocks.release()
         idleStopJob?.cancel()
         notificationJob?.cancel()
         serviceScope.cancel()
@@ -204,6 +207,7 @@ class RecordingForegroundService : Service() {
         notificationJob = serviceScope.launch {
             entryPoint().recordingManager().observeActiveRecordingCount().collectLatest { activeCount ->
                 idleGate.onActiveCountChanged(activeCount)
+                updateCaptureLocks()
                 updateNotification()
                 evaluateIdleState()
             }
@@ -293,6 +297,7 @@ class RecordingForegroundService : Service() {
 
     private fun beginPendingCommand() {
         idleGate.onCommandStarted()
+        updateCaptureLocks()
         idleStopJob?.cancel()
         idleStopJob = null
         updateNotification()
@@ -300,8 +305,15 @@ class RecordingForegroundService : Service() {
 
     private fun finishPendingCommand() {
         idleGate.onCommandFinished()
+        updateCaptureLocks()
         updateNotification()
         evaluateIdleState()
+    }
+
+    // A run waiting to reconnect is still RECORDING, so it keeps the locks. A pending start needs
+    // them too: the link lookup happens before the run counts as active.
+    private fun updateCaptureLocks() {
+        captureLocks.update(captureActive = idleGate.shouldKeepAlive())
     }
 
     private fun updateNotification() {

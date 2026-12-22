@@ -68,6 +68,7 @@ All notable product changes are recorded in this document.
 - Movie and series categories from a Stalker portal now load when opened in a combined source.
 - In a combined source, adding a movie or series to a group now works for every provider, and a failed add is no longer reported as done.
 - Movie and series categories hidden in a combined source can be shown again from the provider's category controls in Settings.
+- Recordings could stall or have gaps when the screen was off or the TV box was in standby. The device now stays awake while a recording runs.
 
 ## [1.3.0]
 
