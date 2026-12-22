@@ -72,6 +72,7 @@ import com.streamvault.player.playback.AUDIO_SINK_PROGRESS_CHECK_MS
 import com.streamvault.player.playback.AudioVideoOffsetAudioSink
 import com.streamvault.player.playback.audioSinkPlaybackHealthy
 import com.streamvault.player.playback.audioVideoSyncSinkNeedsRebuild
+import com.streamvault.player.playback.HlsSniffMemory
 import com.streamvault.player.playback.LiveAudioTapAudioSink
 import com.streamvault.player.playback.PcmOnlyAudioOutputProvider
 import com.streamvault.player.playback.createLivePlaybackSpeedControl
@@ -331,8 +332,8 @@ class Media3PlayerEngine @Inject constructor(
     private val qualityConnectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
     private var qualityNetworkCallbackRegistered = false
     private var lastQualityConnectionType: PlaybackConnectionType? = null
-    /** Media id already re-prepared as HLS after its source was unrecognized as a progressive file. */
-    private var hlsFormatRetryMediaId: String? = null
+    /** Which extensionless sources turned out to be HLS. */
+    private val hlsSniffMemory = HlsSniffMemory()
     private val qualityNetworkCallback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
             // Capabilities follow immediately; until then do not serve a stale value.
@@ -839,7 +840,16 @@ class Media3PlayerEngine @Inject constructor(
         vodTrackPreferencesConfiguredForNextPrepare = false
         // An explicit prepare replaces any timeshift snapshot; never let a stale snapshot switch win.
         clearTimeshiftSnapshotPlayback()
-        prepareInternal(streamInfo = streamInfo, preserveRetryState = false, seekPositionMs = null, autoPlay = true)
+        val streamType = hlsSniffMemory.beginSession(
+            mediaId = mediaSourceFactory.compatibilityMediaIdFor(streamInfo),
+            declaredStreamType = streamInfo.streamType
+        )
+        prepareInternal(
+            streamInfo = streamInfo.copy(streamType = streamType),
+            preserveRetryState = false,
+            seekPositionMs = null,
+            autoPlay = true
+        )
     }
 
     private fun withSubtitleOffset(
@@ -849,6 +859,15 @@ class Media3PlayerEngine @Inject constructor(
     }
 
     override fun renewStreamUrl(streamInfo: StreamInfo) {
+        // A renewed URL of a source sniffed as HLS is still HLS.
+        renewStreamUrlAs(
+            streamInfo.copy(
+                streamType = hlsSniffMemory.renewedStreamType(lastStreamInfo?.streamType, streamInfo.streamType)
+            )
+        )
+    }
+
+    private fun renewStreamUrlAs(streamInfo: StreamInfo) {
         if (ensureNotDisposed("renewStreamUrl")) return
         val player = exoPlayer ?: return
         retryJob?.cancel()
@@ -2714,6 +2733,7 @@ class Media3PlayerEngine @Inject constructor(
                     // Do not reset the whole-source retry budget on READY alone: a stream that reaches READY
                     // and fails again within seconds (e.g. expiring token) must exhaust retries.
                     scheduleRetryAttemptStabilityReset()
+                    hlsSniffMemory.onReady(lastMediaId, lastStreamInfo?.streamType)
                     if (isPlayingTimeshiftSnapshot && pendingTimeshiftSeekToEnd) {
                         pendingTimeshiftSeekToEnd = false
                         playerOrNull()?.duration?.takeIf { it > 0L && it != C.TIME_UNSET }?.let { duration ->
@@ -3922,15 +3942,26 @@ class Media3PlayerEngine @Inject constructor(
             return
         }
 
+        if (hlsSniffMemory.forgetIfStale(mediaId, error, effectivePlaybackStarted)) {
+            Log.w(TAG, "remembered-hls source-not-hls target=${PlaybackLogSanitizer.sanitizeUrl(streamInfo.url)}")
+            prepareInternal(
+                streamInfo.copy(streamType = com.streamvault.domain.model.StreamType.UNKNOWN),
+                preserveRetryState = true,
+                seekPositionMs = null,
+                autoPlay = exoPlayer?.playWhenReady ?: true
+            )
+            return
+        }
+
         if (shouldRetryUnrecognizedSourceAsHls(
                 error = error,
                 resolvedStreamType = currentResolvedStreamType,
                 declaredStreamType = streamInfo.streamType,
                 playbackStarted = effectivePlaybackStarted,
-                alreadyRetriedAsHls = hlsFormatRetryMediaId == mediaId
+                alreadyRetriedAsHls = hlsSniffMemory.hasRetried(mediaId)
             )
         ) {
-            hlsFormatRetryMediaId = mediaId
+            hlsSniffMemory.onRetriedAsHls(mediaId)
             Log.w(
                 TAG,
                 "source-unrecognized retry-as-hls resolvedStreamType=$currentResolvedStreamType " +
