@@ -6,6 +6,8 @@ All notable product changes are recorded in this document.
 
 ### Fixed
 
+- Greek, Hebrew, Chinese, Croatian, Polish, Norwegian, Korean and Romanian: the texts for "Schedule by time" and for starting, scheduling and stopping a recording were unreadable symbols. They are readable again.
+
 ## [1.3.0]
 
 ### Added

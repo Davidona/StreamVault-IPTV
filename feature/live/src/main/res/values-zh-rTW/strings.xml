@@ -318,7 +318,7 @@
     <string name="live_sports_snooker">司諾克</string>
     <string name="live_sports_darts">飛鏢</string>
     <string name="live_sports_cycling">自由車</string>
-    <string name="epg_recording_scheduled_notice">å·²é ç´„éŒ„å½±ï¼š%1$s</string>     <string name="epg_recording_failed_notice">ç„¡æ³•é ç´„éŒ„å½±</string>
+    <string name="epg_recording_scheduled_notice">已預約錄影：%1$s</string>     <string name="epg_recording_failed_notice">無法預約錄影</string>
     <string name="live_order_saved">已儲存頻道順序</string>
     <string name="live_order_save_failed">無法儲存頻道順序。請重試。</string>
     <string name="live_order_conflict">順序已在其他位置變更。請取消並重新開啟以重新載入。</string>

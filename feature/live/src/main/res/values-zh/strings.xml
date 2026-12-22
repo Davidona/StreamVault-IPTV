@@ -318,7 +318,7 @@
     <string name="live_sports_snooker">斯诺克</string>
     <string name="live_sports_darts">飞镖</string>
     <string name="live_sports_cycling">自行车</string>
-    <string name="epg_recording_scheduled_notice">å·²é¢„çº¦å½•åˆ¶ï¼š%1$s</string>     <string name="epg_recording_failed_notice">æ— æ³•é¢„çº¦å½•åˆ¶</string>
+    <string name="epg_recording_scheduled_notice">已预约录制：%1$s</string>     <string name="epg_recording_failed_notice">无法预约录制</string>
     <string name="live_order_saved">频道顺序已保存</string>
     <string name="live_order_save_failed">无法保存频道顺序。请重试。</string>
     <string name="live_order_conflict">顺序已在其他位置更改。请取消并重新打开以重新加载。</string>

@@ -318,7 +318,7 @@
     <string name="live_sports_snooker">סנוקר</string>
     <string name="live_sports_darts">הטלת חצים</string>
     <string name="live_sports_cycling">רכיבת אופניים</string>
-    <string name="epg_recording_scheduled_notice">×”×”×§×œ×˜×” ×ª×•×–×ž× ×”: %1$s</string>     <string name="epg_recording_failed_notice">×œ× × ×™×ª×Ÿ ×œ×ª×–×ž×Ÿ ××ª ×”×”×§×œ×˜×”</string>
+    <string name="epg_recording_scheduled_notice">ההקלטה תוזמנה: %1$s</string>     <string name="epg_recording_failed_notice">לא ניתן לתזמן את ההקלטה</string>
     <string name="live_order_saved">סדר הערוצים נשמר</string>
     <string name="live_order_save_failed">לא ניתן לשמור את סדר הערוצים. נסו שוב.</string>
     <string name="live_order_conflict">הסדר השתנה במקום אחר. בטלו ופתחו מחדש כדי לטעון את השינויים.</string>

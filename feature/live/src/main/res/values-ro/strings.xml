@@ -318,7 +318,7 @@
     <string name="live_sports_snooker">Snooker</string>
     <string name="live_sports_darts">Darts</string>
     <string name="live_sports_cycling">Ciclism</string>
-    <string name="epg_recording_scheduled_notice">ÃŽnregistrare programatÄƒ: %1$s</string>     <string name="epg_recording_failed_notice">ÃŽnregistrarea nu a putut fi programatÄƒ</string>
+    <string name="epg_recording_scheduled_notice">Înregistrare programată: %1$s</string>     <string name="epg_recording_failed_notice">Înregistrarea nu a putut fi programată</string>
     <string name="live_order_saved">Ordinea canalelor a fost salvată</string>
     <string name="live_order_save_failed">Ordinea canalelor nu a putut fi salvată. Încercați din nou.</string>
     <string name="live_order_conflict">Ordinea a fost modificată în altă parte. Anulați și redeschideți pentru a reîncărca.</string>

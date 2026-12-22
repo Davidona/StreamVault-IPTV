@@ -318,7 +318,7 @@
     <string name="live_sports_snooker">Snooker</string>
     <string name="live_sports_darts">Dart</string>
     <string name="live_sports_cycling">Kolarstwo</string>
-    <string name="epg_recording_scheduled_notice">Zaplanowano nagrywanie: %1$s</string>     <string name="epg_recording_failed_notice">Nie udaÅ‚o siÄ™ zaplanowaÄ‡ nagrywania</string>
+    <string name="epg_recording_scheduled_notice">Zaplanowano nagrywanie: %1$s</string>     <string name="epg_recording_failed_notice">Nie udało się zaplanować nagrywania</string>
     <string name="live_order_saved">Zapisano kolejność kanałów</string>
     <string name="live_order_save_failed">Nie udało się zapisać kolejności kanałów. Spróbuj ponownie.</string>
     <string name="live_order_conflict">Kolejność zmieniono w innym miejscu. Anuluj i otwórz ponownie, aby odświeżyć.</string>
