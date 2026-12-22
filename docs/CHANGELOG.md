@@ -15,7 +15,6 @@ All notable product changes are recorded in this document.
 - While a repeating recording runs, the player now shows it as recording and "Stop recording" stops it, instead of cancelling the next run and ending the series.
 - A temporary empty answer from an Xtream provider no longer wipes your movie or series library, categories and parental locks; the app keeps what you have and tries again.
 - New movies and series added by your provider to a locked category are now locked too, and ones that had slipped through get locked at the next library update.
-- On Android 7.1 to 10, a Stalker sync no longer fails and loses the new live channels when one channel category cannot be loaded.
 - A refresh that was interrupted or failed no longer stops all later automatic updates of that playlist, and devices already stuck recover by themselves.
 - The startup channel no longer opens a locked, adult or hidden channel without a PIN. The next allowed favourite or recent channel plays instead, or Live TV opens.
 - Split screen no longer plays a locked channel without the PIN. You are asked for it from Live TV and from the split screen channel picker, and locked channels are removed from split screen after the app locks again.
