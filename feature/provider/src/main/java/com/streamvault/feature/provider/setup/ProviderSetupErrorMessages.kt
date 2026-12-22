@@ -120,6 +120,9 @@ internal object ProviderSetupErrorMessages {
                 failure.hasCause<SSLException>() ->
                 context.getString(R.string.setup_error_tls_untrusted)
 
+            providerFailure?.kind == ProviderSetupFailureKind.AUTHENTICATION ->
+                context.getString(R.string.setup_error_login_failed)
+
             failure.hasCause<SocketTimeoutException>() ||
                 failure.hasCause<InterruptedIOException>() ||
                 failure.hasCause<UnknownHostException>() ||

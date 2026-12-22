@@ -281,7 +281,20 @@ class OkHttpStalkerApiService @Inject constructor(
                             lastError = preferredAuthenticationFailure(lastError, error)
                             continue
                         }
-                        authPayload.ensureNoPortalError()
+                        authPayload.ensureNoPortalError(action = "do_auth")
+                        // The portal checked this login and said no. Trying other recipes or
+                        // endpoints would only send the same wrong password again.
+                        if (authPayload.scalarBoolean() == false) {
+                            StalkerTelemetry.authenticationAttempt(
+                                profile.providerId,
+                                recipe.compatibilityProfileId,
+                                endpointFamily,
+                                "CREDENTIALS",
+                                "REJECTED"
+                            )
+                            val rejected = StalkerApiError.WrongCredentials()
+                            return Result.error(rejected.message.orEmpty(), rejected)
+                        }
                         evidence += "do_auth"
                     }
 
@@ -329,6 +342,15 @@ class OkHttpStalkerApiService @Inject constructor(
                             "PROFILE",
                             authenticationFailureOutcome(error)
                         )
+                        // Ministra answers a MAC-only profile request with status 2 when the box
+                        // has to log in first. With a login typed in AUTO mode, go on to do_auth.
+                        if (error is StalkerApiError.DeviceNotRegistered &&
+                            !effectiveAuthMode.requiresCredentials() &&
+                            authModes.any { it.requiresCredentials() }
+                        ) {
+                            attempts.clear()
+                            continue
+                        }
                         if (error.isTerminalStalkerDiscoveryFailure()) return Result.error(error.message.orEmpty(), error)
                         lastError = preferredAuthenticationFailure(lastError, error)
                         // The portal wants the full MAG identity: retry this same attempt once
@@ -1854,7 +1876,7 @@ class OkHttpStalkerApiService @Inject constructor(
                 throw StalkerApiError.EmptyBody("Portal returned an empty response${actionSuffix(action)}.")
             }
             val parsed = parsePortalJson(raw, action)
-            parsed.ensureNoPortalError()
+            parsed.ensureNoPortalError(action)
             recordResolvedLoadUrl(request, response, profile)
             captureResponseCookies(response, profile)
             StalkerTelemetry.httpResponse(
@@ -2345,7 +2367,15 @@ class OkHttpStalkerApiService @Inject constructor(
             )
     }
 
-    private fun JsonElement.ensureNoPortalError() {
+    /** The `js` value when it is a plain yes or no, as `do_auth` answers. */
+    private fun JsonElement.scalarBoolean(): Boolean? =
+        (rootObjectOrNull()?.get("js") as? JsonPrimitive)
+            ?.contentOrNull
+            ?.trim()
+            ?.lowercase(Locale.ROOT)
+            ?.toBooleanStrictOrNull()
+
+    private fun JsonElement.ensureNoPortalError(action: String? = null) {
         if (findBoolean("not_valid_token") == true) {
             throw invalidTokenError()
         }
@@ -2354,8 +2384,11 @@ class OkHttpStalkerApiService @Inject constructor(
         // payload instead of the usual `{ "js": { "error": ... } }` envelope.
         // Treat that scalar as a portal outcome so create_link cannot degrade
         // `nothing_to_play` into the misleading "no playable URL" error.
+        // `do_auth` is the exception: there `true` is the success answer, not an error text.
+        val isLoginAnswer = action.equals("do_auth", ignoreCase = true) && scalarBoolean() != null
         rootObjectOrNull()
             ?.get("js")
+            ?.takeUnless { isLoginAnswer }
             ?.let { it as? JsonPrimitive }
             ?.contentOrNull
             ?.let { portalError(it)?.let { error -> throw error } }

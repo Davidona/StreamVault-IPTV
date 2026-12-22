@@ -21,6 +21,17 @@ class ProviderSetupErrorMessagesTest {
     }
 
     @Test
+    fun `a stalker portal rejecting the login uses the credential guidance`() {
+        val result = ValidateAndAddProviderResult.Error(
+            message = "login rejected",
+            exception = TestProviderSetupFailure(ProviderSetupFailureKind.AUTHENTICATION),
+        )
+
+        assertThat(ProviderSetupErrorMessages.stalker(fakeStringContext(), result))
+            .isEqualTo(fakeString(R.string.setup_error_login_failed))
+    }
+
+    @Test
     fun `xtream request status preserves temporary server guidance`() {
         val result = ValidateAndAddProviderResult.Error(
             message = "HTTP 503",

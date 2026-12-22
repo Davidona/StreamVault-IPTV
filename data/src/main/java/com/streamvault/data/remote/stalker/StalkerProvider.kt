@@ -1978,6 +1978,9 @@ is Result.Success -> {
             val initialAuthThrottled = (initialAuthResult as? Result.Error)?.exception?.isPortalThrottle() == true
             val finalAuthResult = when {
                 initialAuthResult !is Result.Error -> initialAuthResult
+                // A wrong password stays wrong on the portal's other endpoint.
+                (initialAuthResult as Result.Error).exception is StalkerApiError.WrongCredentials ->
+                    initialAuthResult
                 initialAuthThrottled -> {
                     StalkerTelemetry.strategySelected(providerId, "AUTH_THROTTLE_BACKOFF", "THROTTLED_AUTH_RETRY_SKIPPED")
                     initialAuthResult

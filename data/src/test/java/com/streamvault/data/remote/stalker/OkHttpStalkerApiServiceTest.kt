@@ -3613,6 +3613,107 @@ class OkHttpStalkerApiServiceTest {
             .startsWith("https://portal.example.com/stalker_portal/server/load.php?")
     }
 
+    @Test
+    fun authenticate_do_auth_true_is_a_successful_login() = runTest {
+        val actions = mutableListOf<String>()
+        val service = credentialPortal(doAuthBody = """{"js":true}""", actions = actions)
+
+        val result = service.authenticate(credentialProfile(StalkerAuthMode.MAC_PLUS_CREDENTIALS))
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat(actions.count { it == "do_auth" }).isEqualTo(1)
+    }
+
+    @Test
+    fun authenticate_do_auth_false_is_wrong_credentials_and_is_asked_once() = runTest {
+        val actions = mutableListOf<String>()
+        val service = credentialPortal(doAuthBody = """{"js":false}""", actions = actions)
+
+        val result = service.authenticate(credentialProfile(StalkerAuthMode.AUTO))
+
+        assertThat(result).isInstanceOf(Result.Error::class.java)
+        assertThat((result as Result.Error).exception)
+            .isInstanceOf(StalkerApiError.WrongCredentials::class.java)
+        assertThat(actions.count { it == "do_auth" }).isEqualTo(1)
+    }
+
+    @Test
+    fun authenticate_auto_mode_logs_in_when_profile_asks_for_authentication() = runTest {
+        val actions = mutableListOf<String>()
+        val service = credentialPortal(doAuthBody = """{"js":true}""", actions = actions)
+
+        val result = service.authenticate(credentialProfile(StalkerAuthMode.AUTO))
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat((result as Result.Success).data.second.effectiveAuthMode)
+            .isEqualTo(StalkerAuthMode.MAC_PLUS_CREDENTIALS)
+        // One MAC-only try, then the login.
+        assertThat(actions.indexOf("do_auth")).isGreaterThan(actions.indexOf("get_profile"))
+        assertThat(actions.count { it == "handshake" }).isEqualTo(2)
+    }
+
+    @Test
+    fun authenticate_status_two_without_credentials_stays_device_not_registered() = runTest {
+        val actions = mutableListOf<String>()
+        val service = credentialPortal(doAuthBody = """{"js":true}""", actions = actions)
+
+        val result = service.authenticate(stalkerProfile())
+
+        assertThat((result as Result.Error).exception)
+            .isInstanceOf(StalkerApiError.DeviceNotRegistered::class.java)
+        assertThat(actions).doesNotContain("do_auth")
+        assertThat(actions.count { it == "handshake" }).isEqualTo(1)
+    }
+
+    /** A portal that answers status 2 to `get_profile` until the box has sent `do_auth`. */
+    private fun credentialPortal(doAuthBody: String, actions: MutableList<String>): OkHttpStalkerApiService {
+        var loggedIn = false
+        return OkHttpStalkerApiService(
+            okHttpClient = OkHttpClient.Builder()
+                .addInterceptor { chain ->
+                    val request = chain.request()
+                    val action = request.url.queryParameter("action").orEmpty()
+                    actions += action
+                    val body = when (action) {
+                        "handshake" -> {
+                            loggedIn = false
+                            """{"js":{"token":"token"}}"""
+                        }
+                        "do_auth" -> {
+                            loggedIn = true
+                            doAuthBody
+                        }
+                        "get_profile" -> if (loggedIn) {
+                            """{"js":{"id":"1","name":"Portal","status":"1","auth_access":true}}"""
+                        } else {
+                            """{"js":{"status":2,"msg":"Authentication request"}}"""
+                        }
+                        else -> """{"js":{}}"""
+                    }
+                    Response.Builder()
+                        .request(request)
+                        .protocol(Protocol.HTTP_1_1)
+                        .code(200)
+                        .message("OK")
+                        .body(body.toResponseBody("application/json".toMediaType()))
+                        .build()
+                }
+                .build(),
+            json = Json { ignoreUnknownKeys = true }
+        )
+    }
+
+    private fun credentialProfile(authMode: StalkerAuthMode) = buildStalkerDeviceProfile(
+        portalUrl = "https://portal.example.com/c",
+        macAddress = "00:1A:79:12:34:56",
+        deviceProfile = "MAG250",
+        timezone = "UTC",
+        locale = "en",
+        authMode = authMode,
+        username = "viewer",
+        password = "secret"
+    )
+
     private fun fakeClient(vararg responses: Pair<String, String>): OkHttpClient {
         val byAction = responses.toMap()
         return OkHttpClient.Builder()

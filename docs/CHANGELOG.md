@@ -36,6 +36,7 @@ All notable product changes are recorded in this document.
 - Linking or re-linking a Stremio account no longer replaces newer watch progress on this device with older account data, and saved titles stay saved.
 - Backups of very large libraries no longer fail for lack of memory while collecting protected titles.
 - Large channel lists open and update faster, and starting a channel no longer rebuilds them when nothing visible would change.
+- Stalker portals that need a login and password can be added again, and a wrong password is now reported as a failed login.
 
 ## [1.3.0]
 
