@@ -397,7 +397,7 @@
     <string name="player_season_label">Stagione %1$d</string>
     <string name="player_episode_label">Episodio %1$d</string>
     <string name="player_vod_ends_at">Termina alle %1$s</string>
-    <string name="player_recording_scheduled_inexact_notice">%1$s è programmato, ma Android potrebbe avviarlo con qualche minuto di ritardo. Consenti sveglie e promemoria per un orario esatto.</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s è programmato, ma partirà solo se in quel momento l\'app è aperta. Consenti sveglie e promemoria per cambiare questo comportamento.</string>
     <string name="player_allow_exact_alarms_action">Consenti orario esatto</string>
     <string name="player_single_stream_invalid_headers">Le intestazioni della richiesta per questo stream non sono valide.</string>
     <string name="player_quality_value_height">%1$d p</string>

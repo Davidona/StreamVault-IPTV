@@ -4,6 +4,11 @@
     <string name="navigation_more">עוד</string>
     <string name="season_number_label">עונה %1$d</string>
     <string name="episode_number_label">פרק %1$d</string>
+    <string name="exact_alarm_prompt_title">לאפשר שעונים מעוררים ותזכורות?</string>
+    <string name="exact_alarm_prompt_body">בלי ההרשאה הזו, הקלטה מתוזמנת מתחילה רק אם האפליקציה פתוחה באותו זמן.</string>
+    <string name="exact_alarm_prompt_open_settings">פתיחת ההגדרות</string>
+    <string name="exact_alarm_prompt_schedule_anyway">לתזמן בכל זאת</string>
+    <string name="exact_alarm_prompt_cancel">ביטול</string>
     <string name="pin_entry_backspace">מחיקת הספרה האחרונה</string>
     <string name="search_input_clear">ניקוי החיפוש</string>
 </resources>

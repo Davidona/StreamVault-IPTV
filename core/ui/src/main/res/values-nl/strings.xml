@@ -4,6 +4,11 @@
     <string name="navigation_more">Meer</string>
     <string name="season_number_label">Seizoen %1$d</string>
     <string name="episode_number_label">Aflevering %1$d</string>
+    <string name="exact_alarm_prompt_title">Alarmen en herinneringen toestaan?</string>
+    <string name="exact_alarm_prompt_body">Zonder deze toestemming start een geplande opname alleen als de app op dat moment open is.</string>
+    <string name="exact_alarm_prompt_open_settings">Instellingen openen</string>
+    <string name="exact_alarm_prompt_schedule_anyway">Toch plannen</string>
+    <string name="exact_alarm_prompt_cancel">Annuleren</string>
     <string name="pin_entry_backspace">Laatste cijfer verwijderen</string>
     <string name="search_input_clear">Zoekopdracht wissen</string>
 </resources>

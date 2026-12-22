@@ -4,6 +4,11 @@
     <string name="navigation_more">Továbbiak</string>
     <string name="season_number_label">%1$d. évad</string>
     <string name="episode_number_label">%1$d. epizód</string>
+    <string name="exact_alarm_prompt_title">Engedélyezed az ébresztéseket és emlékeztetőket?</string>
+    <string name="exact_alarm_prompt_body">Enélkül az engedély nélkül az ütemezett felvétel csak akkor indul el, ha az alkalmazás akkor nyitva van.</string>
+    <string name="exact_alarm_prompt_open_settings">Beállítások megnyitása</string>
+    <string name="exact_alarm_prompt_schedule_anyway">Ütemezés mindenképp</string>
+    <string name="exact_alarm_prompt_cancel">Mégse</string>
     <string name="pin_entry_backspace">Utolsó számjegy törlése</string>
     <string name="search_input_clear">Keresés törlése</string>
 </resources>

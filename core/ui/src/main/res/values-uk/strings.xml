@@ -4,6 +4,11 @@
     <string name="navigation_more">Ще</string>
     <string name="season_number_label">Сезон %1$d</string>
     <string name="episode_number_label">Серія %1$d</string>
+    <string name="exact_alarm_prompt_title">Дозволити будильники й нагадування?</string>
+    <string name="exact_alarm_prompt_body">Без цього дозволу запланований запис почнеться, лише якщо на той час застосунок відкрито.</string>
+    <string name="exact_alarm_prompt_open_settings">Відкрити налаштування</string>
+    <string name="exact_alarm_prompt_schedule_anyway">Усе одно запланувати</string>
+    <string name="exact_alarm_prompt_cancel">Скасувати</string>
     <string name="pin_entry_backspace">Видалити останню цифру</string>
     <string name="search_input_clear">Очистити пошук</string>
 </resources>

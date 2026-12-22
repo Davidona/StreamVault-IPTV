@@ -4,6 +4,11 @@
     <string name="navigation_more">Mehr</string>
     <string name="season_number_label">Staffel %1$d</string>
     <string name="episode_number_label">Folge %1$d</string>
+    <string name="exact_alarm_prompt_title">Alarme und Erinnerungen erlauben?</string>
+    <string name="exact_alarm_prompt_body">Ohne diese Berechtigung startet eine geplante Aufnahme nur, wenn die App zu diesem Zeitpunkt geöffnet ist.</string>
+    <string name="exact_alarm_prompt_open_settings">Einstellungen öffnen</string>
+    <string name="exact_alarm_prompt_schedule_anyway">Trotzdem planen</string>
+    <string name="exact_alarm_prompt_cancel">Abbrechen</string>
     <string name="pin_entry_backspace">Letzte Ziffer löschen</string>
     <string name="search_input_clear">Suche löschen</string>
 </resources>

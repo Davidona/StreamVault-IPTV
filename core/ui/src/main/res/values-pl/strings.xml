@@ -4,6 +4,11 @@
     <string name="navigation_more">Więcej</string>
     <string name="season_number_label">Sezon %1$d</string>
     <string name="episode_number_label">Odcinek %1$d</string>
+    <string name="exact_alarm_prompt_title">Zezwolić na alarmy i przypomnienia?</string>
+    <string name="exact_alarm_prompt_body">Bez tego uprawnienia zaplanowane nagranie rozpocznie się tylko wtedy, gdy aplikacja będzie w tym czasie otwarta.</string>
+    <string name="exact_alarm_prompt_open_settings">Otwórz ustawienia</string>
+    <string name="exact_alarm_prompt_schedule_anyway">Zaplanuj mimo to</string>
+    <string name="exact_alarm_prompt_cancel">Anuluj</string>
     <string name="pin_entry_backspace">Usuń ostatnią cyfrę</string>
     <string name="search_input_clear">Wyczyść wyszukiwanie</string>
 </resources>

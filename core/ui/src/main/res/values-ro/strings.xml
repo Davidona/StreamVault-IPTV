@@ -4,6 +4,11 @@
     <string name="navigation_more">Mai multe</string>
     <string name="season_number_label">Sezonul %1$d</string>
     <string name="episode_number_label">Episodul %1$d</string>
+    <string name="exact_alarm_prompt_title">Permiți alarmele și mementourile?</string>
+    <string name="exact_alarm_prompt_body">Fără această permisiune, o înregistrare programată pornește doar dacă aplicația este deschisă în acel moment.</string>
+    <string name="exact_alarm_prompt_open_settings">Deschide setările</string>
+    <string name="exact_alarm_prompt_schedule_anyway">Programează oricum</string>
+    <string name="exact_alarm_prompt_cancel">Anulează</string>
     <string name="pin_entry_backspace">Șterge ultima cifră</string>
     <string name="search_input_clear">Șterge căutarea</string>
 </resources>

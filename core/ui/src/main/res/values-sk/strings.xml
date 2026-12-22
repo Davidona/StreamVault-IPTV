@@ -4,6 +4,11 @@
     <string name="navigation_more">Viac</string>
     <string name="season_number_label">Séria %1$d</string>
     <string name="episode_number_label">Epizóda %1$d</string>
+    <string name="exact_alarm_prompt_title">Povoliť budíky a pripomenutia?</string>
+    <string name="exact_alarm_prompt_body">Bez tohto povolenia sa naplánované nahrávanie spustí len vtedy, keď bude aplikácia v tom čase otvorená.</string>
+    <string name="exact_alarm_prompt_open_settings">Otvoriť nastavenia</string>
+    <string name="exact_alarm_prompt_schedule_anyway">Aj tak naplánovať</string>
+    <string name="exact_alarm_prompt_cancel">Zrušiť</string>
     <string name="pin_entry_backspace">Zmazať poslednú číslicu</string>
     <string name="search_input_clear">Vymazať hľadanie</string>
 </resources>

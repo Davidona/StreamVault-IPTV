@@ -406,7 +406,7 @@
     <string name="player_season_label">सीज़न %1$d</string>
     <string name="player_episode_label">एपिसोड %1$d</string>
     <string name="player_vod_ends_at">%1$s पर समाप्त</string>
-    <string name="player_recording_scheduled_inexact_notice">%1$s शेड्यूल हो गया है, लेकिन Android इसे कुछ मिनट देर से शुरू कर सकता है। सटीक समय के लिए अलार्म और रिमाइंडर की अनुमति दें।</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s शेड्यूल हो गया है, लेकिन यह तभी शुरू होगा जब उस समय ऐप खुला हो। इसे बदलने के लिए अलार्म और रिमाइंडर की अनुमति दें।</string>
     <string name="player_allow_exact_alarms_action">सटीक समय की अनुमति दें</string>
     <string name="player_single_stream_invalid_headers">इस स्ट्रीम के अनुरोध हेडर अमान्य हैं।</string>
     <string name="player_quality_value_height">%1$d p</string>

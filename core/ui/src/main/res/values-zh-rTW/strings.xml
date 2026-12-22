@@ -4,6 +4,11 @@
     <string name="navigation_more">更多</string>
     <string name="season_number_label">第 %1$d 季</string>
     <string name="episode_number_label">第 %1$d 集</string>
+    <string name="exact_alarm_prompt_title">要允許鬧鐘和提醒嗎？</string>
+    <string name="exact_alarm_prompt_body">如果沒有這項權限，只有當應用程式在預定時間處於開啟狀態時，預約錄影才會開始。</string>
+    <string name="exact_alarm_prompt_open_settings">開啟設定</string>
+    <string name="exact_alarm_prompt_schedule_anyway">仍要預約</string>
+    <string name="exact_alarm_prompt_cancel">取消</string>
     <string name="pin_entry_backspace">刪除最後一位數字</string>
     <string name="search_input_clear">清除搜尋</string>
 </resources>

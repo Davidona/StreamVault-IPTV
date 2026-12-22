@@ -418,7 +418,7 @@
     <string name="player_season_label">Сезон %1$d</string>
     <string name="player_episode_label">Эпизод %1$d</string>
     <string name="player_vod_ends_at">Закончится в %1$s</string>
-    <string name="player_recording_scheduled_inexact_notice">Запись %1$s запланирована, но Android может начать ее с задержкой в несколько минут. Разрешите будильники и напоминания для точного времени.</string>
+    <string name="player_recording_scheduled_inexact_notice">Запись %1$s запланирована, но начнется, только если в это время приложение открыто. Чтобы это изменить, разрешите будильники и напоминания.</string>
     <string name="player_allow_exact_alarms_action">Разрешить точное время</string>
     <string name="player_single_stream_invalid_headers">Заголовки запроса для этого потока недействительны.</string>
     <string name="player_quality_value_height">%1$d p</string>

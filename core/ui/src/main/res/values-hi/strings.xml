@@ -4,6 +4,11 @@
     <string name="navigation_more">और</string>
     <string name="season_number_label">सीज़न %1$d</string>
     <string name="episode_number_label">एपिसोड %1$d</string>
+    <string name="exact_alarm_prompt_title">अलार्म और रिमाइंडर की अनुमति दें?</string>
+    <string name="exact_alarm_prompt_body">इस अनुमति के बिना, शेड्यूल की गई रिकॉर्डिंग तभी शुरू होती है जब उस समय ऐप खुला हो।</string>
+    <string name="exact_alarm_prompt_open_settings">सेटिंग खोलें</string>
+    <string name="exact_alarm_prompt_schedule_anyway">फिर भी शेड्यूल करें</string>
+    <string name="exact_alarm_prompt_cancel">रद्द करें</string>
     <string name="pin_entry_backspace">अंतिम अंक हटाएं</string>
     <string name="search_input_clear">खोज साफ़ करें</string>
 </resources>

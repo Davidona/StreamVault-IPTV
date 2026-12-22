@@ -4,6 +4,11 @@
     <string name="navigation_more">المزيد</string>
     <string name="season_number_label">الموسم %1$d</string>
     <string name="episode_number_label">الحلقة %1$d</string>
+    <string name="exact_alarm_prompt_title">هل تسمح بالمنبهات والتذكيرات؟</string>
+    <string name="exact_alarm_prompt_body">بدون هذا الإذن، لا يبدأ التسجيل المجدول إلا إذا كان التطبيق مفتوحًا في ذلك الوقت.</string>
+    <string name="exact_alarm_prompt_open_settings">فتح الإعدادات</string>
+    <string name="exact_alarm_prompt_schedule_anyway">الجدولة على أي حال</string>
+    <string name="exact_alarm_prompt_cancel">إلغاء</string>
     <string name="pin_entry_backspace">حذف الرقم الأخير</string>
     <string name="search_input_clear">مسح البحث</string>
 </resources>

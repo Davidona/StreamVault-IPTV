@@ -4,6 +4,11 @@
     <string name="navigation_more">Altro</string>
     <string name="season_number_label">Stagione %1$d</string>
     <string name="episode_number_label">Episodio %1$d</string>
+    <string name="exact_alarm_prompt_title">Consentire sveglie e promemoria?</string>
+    <string name="exact_alarm_prompt_body">Senza questa autorizzazione, una registrazione programmata parte solo se in quel momento l\'app è aperta.</string>
+    <string name="exact_alarm_prompt_open_settings">Apri impostazioni</string>
+    <string name="exact_alarm_prompt_schedule_anyway">Programma comunque</string>
+    <string name="exact_alarm_prompt_cancel">Annulla</string>
     <string name="pin_entry_backspace">Elimina l\'ultima cifra</string>
     <string name="search_input_clear">Cancella ricerca</string>
 </resources>

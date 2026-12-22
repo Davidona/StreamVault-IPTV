@@ -4,6 +4,11 @@
     <string name="navigation_more">Περισσότερα</string>
     <string name="season_number_label">Σεζόν %1$d</string>
     <string name="episode_number_label">Επεισόδιο %1$d</string>
+    <string name="exact_alarm_prompt_title">Να επιτρέπονται οι αφυπνίσεις και οι υπενθυμίσεις;</string>
+    <string name="exact_alarm_prompt_body">Χωρίς αυτή την άδεια, μια προγραμματισμένη εγγραφή ξεκινά μόνο αν η εφαρμογή είναι ανοιχτή εκείνη την ώρα.</string>
+    <string name="exact_alarm_prompt_open_settings">Άνοιγμα ρυθμίσεων</string>
+    <string name="exact_alarm_prompt_schedule_anyway">Προγραμματισμός ούτως ή άλλως</string>
+    <string name="exact_alarm_prompt_cancel">Ακύρωση</string>
     <string name="pin_entry_backspace">Διαγραφή τελευταίου ψηφίου</string>
     <string name="search_input_clear">Απαλοιφή αναζήτησης</string>
 </resources>

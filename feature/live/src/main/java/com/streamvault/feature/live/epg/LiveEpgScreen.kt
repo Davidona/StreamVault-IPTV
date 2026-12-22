@@ -124,6 +124,8 @@ import androidx.tv.material3.Text
 import com.streamvault.feature.live.R
 import com.streamvault.feature.live.parentalPinRejectedMessage
 import com.streamvault.core.ui.image.ChannelLogoBadge
+import com.streamvault.core.ui.platform.ExactAlarmPromptDialog
+import com.streamvault.core.ui.platform.rememberExactAlarmGate
 import com.streamvault.core.ui.platform.rememberNotificationPermissionGate
 import kotlinx.coroutines.launch
 import com.streamvault.core.ui.components.dialogs.PinDialog
@@ -219,6 +221,8 @@ fun LiveEpgScreen(
         reminderBlockedMessage = stringResource(R.string.notification_permission_reminder_required),
         recordingBlockedMessage = stringResource(R.string.notification_permission_recording_alert_required)
     )
+    val exactAlarmGate = rememberExactAlarmGate()
+    ExactAlarmPromptDialog(exactAlarmGate)
     val returnRoute = remember(
         uiState.selectedCategoryId,
         uiState.guideAnchorTime,
@@ -875,8 +879,10 @@ fun LiveEpgScreen(
                 },
                 onScheduleRecording = if (channel.streamUrl.isNotBlank() && program.endTime > currentLiveGuideNow()) {
                     {
-                        notificationPermissionGate.runRecordingAction {
-                            viewModel.scheduleRecording(channel, program)
+                        exactAlarmGate.runScheduleAction {
+                            notificationPermissionGate.runRecordingAction {
+                                viewModel.scheduleRecording(channel, program)
+                            }
                         }
                     }
                 } else {
@@ -884,8 +890,10 @@ fun LiveEpgScreen(
                 },
                 onScheduleDailyRecording = if (channel.streamUrl.isNotBlank() && program.endTime > currentLiveGuideNow()) {
                     {
-                        notificationPermissionGate.runRecordingAction {
-                            viewModel.scheduleRecording(channel, program, com.streamvault.domain.model.RecordingRecurrence.DAILY)
+                        exactAlarmGate.runScheduleAction {
+                            notificationPermissionGate.runRecordingAction {
+                                viewModel.scheduleRecording(channel, program, com.streamvault.domain.model.RecordingRecurrence.DAILY)
+                            }
                         }
                     }
                 } else {
@@ -893,8 +901,10 @@ fun LiveEpgScreen(
                 },
                 onScheduleWeeklyRecording = if (channel.streamUrl.isNotBlank() && program.endTime > currentLiveGuideNow()) {
                     {
-                        notificationPermissionGate.runRecordingAction {
-                            viewModel.scheduleRecording(channel, program, com.streamvault.domain.model.RecordingRecurrence.WEEKLY)
+                        exactAlarmGate.runScheduleAction {
+                            notificationPermissionGate.runRecordingAction {
+                                viewModel.scheduleRecording(channel, program, com.streamvault.domain.model.RecordingRecurrence.WEEKLY)
+                            }
                         }
                     }
                 } else {

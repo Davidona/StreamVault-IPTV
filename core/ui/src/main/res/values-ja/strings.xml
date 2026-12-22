@@ -4,6 +4,11 @@
     <string name="navigation_more">その他</string>
     <string name="season_number_label">シーズン %1$d</string>
     <string name="episode_number_label">エピソード %1$d</string>
+    <string name="exact_alarm_prompt_title">アラームとリマインダーを許可しますか？</string>
+    <string name="exact_alarm_prompt_body">この権限がない場合、予約録画はその時刻にアプリを開いているときにのみ開始されます。</string>
+    <string name="exact_alarm_prompt_open_settings">設定を開く</string>
+    <string name="exact_alarm_prompt_schedule_anyway">このまま予約</string>
+    <string name="exact_alarm_prompt_cancel">キャンセル</string>
     <string name="pin_entry_backspace">最後の数字を削除</string>
     <string name="search_input_clear">検索をクリア</string>
 </resources>

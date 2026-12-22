@@ -4,6 +4,11 @@
     <string name="navigation_more">More</string>
     <string name="season_number_label">Season %1$d</string>
     <string name="episode_number_label">Episode %1$d</string>
+    <string name="exact_alarm_prompt_title">Allow alarms and reminders?</string>
+    <string name="exact_alarm_prompt_body">Without this permission, a scheduled recording only starts if the app is open at that time.</string>
+    <string name="exact_alarm_prompt_open_settings">Open settings</string>
+    <string name="exact_alarm_prompt_schedule_anyway">Schedule anyway</string>
+    <string name="exact_alarm_prompt_cancel">Cancel</string>
     <string name="pin_entry_backspace">Delete last digit</string>
     <string name="search_input_clear">Clear search</string>
 </resources>

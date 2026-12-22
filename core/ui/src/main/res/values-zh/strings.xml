@@ -4,6 +4,11 @@
     <string name="navigation_more">更多</string>
     <string name="season_number_label">第 %1$d 季</string>
     <string name="episode_number_label">第 %1$d 集</string>
+    <string name="exact_alarm_prompt_title">允许闹钟和提醒吗？</string>
+    <string name="exact_alarm_prompt_body">如果没有此权限，只有当应用在预定时间处于打开状态时，定时录制才会开始。</string>
+    <string name="exact_alarm_prompt_open_settings">打开设置</string>
+    <string name="exact_alarm_prompt_schedule_anyway">仍然预约</string>
+    <string name="exact_alarm_prompt_cancel">取消</string>
     <string name="pin_entry_backspace">删除最后一位数字</string>
     <string name="search_input_clear">清除搜索</string>
 </resources>

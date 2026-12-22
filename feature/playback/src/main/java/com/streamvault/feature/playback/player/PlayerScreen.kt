@@ -83,6 +83,8 @@ import com.streamvault.feature.playback.api.PlaybackPlatformHost
 import com.streamvault.feature.playback.api.PlaybackSingleStreamSaveContent
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.requestFocusSafely
+import com.streamvault.core.ui.platform.ExactAlarmPromptDialog
+import com.streamvault.core.ui.platform.rememberExactAlarmGate
 import com.streamvault.core.ui.platform.rememberNotificationPermissionGate
 import com.streamvault.feature.playback.player.overlay.ChannelInfoOverlay
 import com.streamvault.feature.playback.player.overlay.CategoryListOverlay
@@ -193,6 +195,12 @@ fun PlayerScreen(
         reminderBlockedMessage = stringResource(R.string.notification_permission_reminder_required),
         recordingBlockedMessage = stringResource(R.string.notification_permission_recording_alert_required)
     )
+    // Scheduled recordings only: "record now" needs no exact alarm.
+    val exactAlarmGate = rememberExactAlarmGate()
+    ExactAlarmPromptDialog(exactAlarmGate)
+    val runScheduleAction: (() -> Unit) -> Unit = { action ->
+        exactAlarmGate.runScheduleAction { notificationPermissionGate.runRecordingAction(action) }
+    }
     val isInPictureInPictureMode = playbackPlatformHost
         ?.pictureInPictureMode
         ?.collectAsState(initial = false)
@@ -1226,6 +1234,7 @@ fun PlayerScreen(
             onOpenSplitScreen = { modalState = modalState.open(PlayerModal.Split) },
             onEnterPictureInPicture = enterPictureInPicture,
             onRunRecordingAction = notificationPermissionGate::runRecordingAction,
+            onRunScheduleAction = runScheduleAction,
             onOpenCastRouteChooser = { playbackPlatformHost?.openCastRouteChooser() },
             onOpenExternalPlayer = openExternalPlayerFromOverlay,
             onScheduleByTime = { showScheduleByTimeDialog = true },
@@ -1389,7 +1398,7 @@ fun PlayerScreen(
                 onDismiss = { showScheduleByTimeDialog = false },
                 onConfirm = { startMs, endMs, recurrence ->
                     showScheduleByTimeDialog = false
-                    notificationPermissionGate.runRecordingAction {
+                    runScheduleAction {
                         viewModel.scheduleRecordingByTime(startMs, endMs, recurrence)
                     }
                 }
@@ -1456,6 +1465,7 @@ fun PlayerScreen(
                 onPickLocalSubtitle = pickLocalSubtitle,
                 onEnterPictureInPicture = enterPictureInPicture,
                 onRunRecordingAction = notificationPermissionGate::runRecordingAction,
+                onRunScheduleAction = runScheduleAction,
                 onOpenCastRouteChooser = { playbackPlatformHost?.openCastRouteChooser() },
                 onScheduleByTime = { showScheduleByTimeDialog = true },
                 onAddToPlaylist = openSaveDialog,

@@ -4,6 +4,11 @@
     <string name="navigation_more">Lagi</string>
     <string name="season_number_label">Musim %1$d</string>
     <string name="episode_number_label">Episod %1$d</string>
+    <string name="exact_alarm_prompt_title">Benarkan penggera dan peringatan?</string>
+    <string name="exact_alarm_prompt_body">Tanpa kebenaran ini, rakaman berjadual hanya bermula jika aplikasi dibuka pada masa itu.</string>
+    <string name="exact_alarm_prompt_open_settings">Buka tetapan</string>
+    <string name="exact_alarm_prompt_schedule_anyway">Jadualkan juga</string>
+    <string name="exact_alarm_prompt_cancel">Batal</string>
     <string name="pin_entry_backspace">Padam digit terakhir</string>
     <string name="search_input_clear">Kosongkan carian</string>
 </resources>

@@ -398,7 +398,7 @@
     <string name="player_season_label">עונה %1$d</string>
     <string name="player_episode_label">פרק %1$d</string>
     <string name="player_vod_ends_at">מסתיים ב-%1$s</string>
-    <string name="player_recording_scheduled_inexact_notice">%1$s מתוזמן, אך Android עשוי להתחיל אותו באיחור של כמה דקות. יש לאפשר שעונים מעוררים ותזכורות לתזמון מדויק.</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s מתוזמן, אך יתחיל רק אם האפליקציה פתוחה באותו זמן. כדי לשנות זאת, יש לאפשר שעונים מעוררים ותזכורות.</string>
     <string name="player_allow_exact_alarms_action">אפשר תזמון מדויק</string>
     <string name="player_single_stream_invalid_headers">כותרות הבקשה של השידור הזה אינן תקינות.</string>
     <string name="player_quality_value_height">\u2066%1$d p\u2069</string>

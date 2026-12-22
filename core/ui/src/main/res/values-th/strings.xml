@@ -4,6 +4,11 @@
     <string name="navigation_more">เพิ่มเติม</string>
     <string name="season_number_label">ซีซัน %1$d</string>
     <string name="episode_number_label">ตอนที่ %1$d</string>
+    <string name="exact_alarm_prompt_title">อนุญาตการปลุกและการช่วยเตือนไหม</string>
+    <string name="exact_alarm_prompt_body">หากไม่มีสิทธิ์นี้ การบันทึกที่ตั้งเวลาไว้จะเริ่มก็ต่อเมื่อเปิดแอปอยู่ในเวลานั้น</string>
+    <string name="exact_alarm_prompt_open_settings">เปิดการตั้งค่า</string>
+    <string name="exact_alarm_prompt_schedule_anyway">ตั้งเวลาต่อไป</string>
+    <string name="exact_alarm_prompt_cancel">ยกเลิก</string>
     <string name="pin_entry_backspace">ลบหลักสุดท้าย</string>
     <string name="search_input_clear">ล้างการค้นหา</string>
 </resources>

@@ -406,7 +406,7 @@
     <string name="player_season_label">سیزن %1$d</string>
     <string name="player_episode_label">قسمت %1$d</string>
     <string name="player_vod_ends_at">پایان در %1$s</string>
-    <string name="player_recording_scheduled_inexact_notice">%1$s زمان‌بندی شد، اما Android ممکن است آن را چند دقیقه دیرتر شروع کند. برای زمان‌بندی دقیق، زنگ‌ها و یادآورها را مجاز کنید.</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s زمان‌بندی شد، اما فقط در صورتی شروع می‌شود که برنامه در آن زمان باز باشد. برای تغییر این وضعیت، زنگ‌ها و یادآورها را مجاز کنید.</string>
     <string name="player_allow_exact_alarms_action">اجازه زمان‌بندی دقیق</string>
     <string name="player_single_stream_invalid_headers">سرآیندهای درخواست این پخش نامعتبر است.</string>
     <string name="player_quality_value_height">\u2066%1$d p\u2069</string>

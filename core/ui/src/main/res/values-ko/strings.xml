@@ -4,6 +4,11 @@
     <string name="navigation_more">더보기</string>
     <string name="season_number_label">시즌 %1$d</string>
     <string name="episode_number_label">에피소드 %1$d</string>
+    <string name="exact_alarm_prompt_title">알람 및 리마인더를 허용할까요?</string>
+    <string name="exact_alarm_prompt_body">이 권한이 없으면 예약 녹화는 해당 시각에 앱이 열려 있을 때만 시작됩니다.</string>
+    <string name="exact_alarm_prompt_open_settings">설정 열기</string>
+    <string name="exact_alarm_prompt_schedule_anyway">그래도 예약</string>
+    <string name="exact_alarm_prompt_cancel">취소</string>
     <string name="pin_entry_backspace">마지막 숫자 삭제</string>
     <string name="search_input_clear">검색어 지우기</string>
 </resources>

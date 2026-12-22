@@ -388,7 +388,7 @@
     <string name="player_season_label">Sezona %1$d</string>
     <string name="player_episode_label">Epizoda %1$d</string>
     <string name="player_vod_ends_at">Završava u %1$s</string>
-    <string name="player_recording_scheduled_inexact_notice">%1$s je zakazan, ali ga Android može pokrenuti s nekoliko minuta kašnjenja. Dopustite alarme i podsjetnike za točno vrijeme.</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s je zakazan, ali počet će samo ako je aplikacija tada otvorena. Da to promijenite, dopustite alarme i podsjetnike.</string>
     <string name="player_allow_exact_alarms_action">Dopusti točno vrijeme</string>
     <string name="player_single_stream_invalid_headers">Zaglavlja zahtjeva za ovaj stream nisu valjana.</string>
     <string name="player_quality_value_height">%1$d p</string>

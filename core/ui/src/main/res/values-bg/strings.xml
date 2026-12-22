@@ -4,6 +4,11 @@
     <string name="navigation_more">Още</string>
     <string name="season_number_label">Сезон %1$d</string>
     <string name="episode_number_label">Епизод %1$d</string>
+    <string name="exact_alarm_prompt_title">Да се разрешат ли аларми и напомняния?</string>
+    <string name="exact_alarm_prompt_body">Без това разрешение насроченият запис започва само ако приложението е отворено в този момент.</string>
+    <string name="exact_alarm_prompt_open_settings">Отваряне на настройките</string>
+    <string name="exact_alarm_prompt_schedule_anyway">Насрочи въпреки това</string>
+    <string name="exact_alarm_prompt_cancel">Отказ</string>
     <string name="pin_entry_backspace">Изтриване на последната цифра</string>
     <string name="search_input_clear">Изчистване на търсенето</string>
 </resources>

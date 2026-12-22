@@ -4,6 +4,11 @@
     <string name="navigation_more">بیشتر</string>
     <string name="season_number_label">فصل %1$d</string>
     <string name="episode_number_label">قسمت %1$d</string>
+    <string name="exact_alarm_prompt_title">زنگ‌ها و یادآورها مجاز شوند؟</string>
+    <string name="exact_alarm_prompt_body">بدون این مجوز، ضبط زمان‌بندی‌شده فقط در صورتی شروع می‌شود که برنامه در آن زمان باز باشد.</string>
+    <string name="exact_alarm_prompt_open_settings">باز کردن تنظیمات</string>
+    <string name="exact_alarm_prompt_schedule_anyway">در هر صورت زمان‌بندی شود</string>
+    <string name="exact_alarm_prompt_cancel">لغو</string>
     <string name="pin_entry_backspace">حذف آخرین رقم</string>
     <string name="search_input_clear">پاک کردن جستجو</string>
 </resources>

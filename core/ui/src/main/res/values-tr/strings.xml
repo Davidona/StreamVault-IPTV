@@ -4,6 +4,11 @@
     <string name="navigation_more">Diğer</string>
     <string name="season_number_label">Sezon %1$d</string>
     <string name="episode_number_label">Bölüm %1$d</string>
+    <string name="exact_alarm_prompt_title">Alarm ve hatırlatıcılara izin verilsin mi?</string>
+    <string name="exact_alarm_prompt_body">Bu izin olmadan, zamanlanmış bir kayıt yalnızca uygulama o sırada açıksa başlar.</string>
+    <string name="exact_alarm_prompt_open_settings">Ayarları aç</string>
+    <string name="exact_alarm_prompt_schedule_anyway">Yine de zamanla</string>
+    <string name="exact_alarm_prompt_cancel">İptal</string>
     <string name="pin_entry_backspace">Son rakamı sil</string>
     <string name="search_input_clear">Aramayı temizle</string>
 </resources>

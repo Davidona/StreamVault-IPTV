@@ -4,6 +4,11 @@
     <string name="navigation_more">Higit pa</string>
     <string name="season_number_label">Season %1$d</string>
     <string name="episode_number_label">Episode %1$d</string>
+    <string name="exact_alarm_prompt_title">Payagan ang mga alarm at paalala?</string>
+    <string name="exact_alarm_prompt_body">Kung wala ang pahintulot na ito, magsisimula lang ang naka-iskedyul na pag-record kung bukas ang app sa oras na iyon.</string>
+    <string name="exact_alarm_prompt_open_settings">Buksan ang mga setting</string>
+    <string name="exact_alarm_prompt_schedule_anyway">I-iskedyul pa rin</string>
+    <string name="exact_alarm_prompt_cancel">Kanselahin</string>
     <string name="pin_entry_backspace">Burahin ang huling digit</string>
     <string name="search_input_clear">I-clear ang paghahanap</string>
 </resources>

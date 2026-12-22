@@ -4,6 +4,11 @@
     <string name="navigation_more">Thêm</string>
     <string name="season_number_label">Mùa %1$d</string>
     <string name="episode_number_label">Tập %1$d</string>
+    <string name="exact_alarm_prompt_title">Cho phép chuông báo và lời nhắc?</string>
+    <string name="exact_alarm_prompt_body">Nếu không có quyền này, bản ghi đã lên lịch chỉ bắt đầu khi ứng dụng đang mở vào thời điểm đó.</string>
+    <string name="exact_alarm_prompt_open_settings">Mở cài đặt</string>
+    <string name="exact_alarm_prompt_schedule_anyway">Vẫn lên lịch</string>
+    <string name="exact_alarm_prompt_cancel">Hủy</string>
     <string name="pin_entry_backspace">Xóa chữ số cuối</string>
     <string name="search_input_clear">Xóa tìm kiếm</string>
 </resources>

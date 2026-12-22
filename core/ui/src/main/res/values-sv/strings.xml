@@ -4,6 +4,11 @@
     <string name="navigation_more">Mer</string>
     <string name="season_number_label">Säsong %1$d</string>
     <string name="episode_number_label">Avsnitt %1$d</string>
+    <string name="exact_alarm_prompt_title">Tillåta alarm och påminnelser?</string>
+    <string name="exact_alarm_prompt_body">Utan den här behörigheten startar en schemalagd inspelning bara om appen är öppen vid den tidpunkten.</string>
+    <string name="exact_alarm_prompt_open_settings">Öppna inställningar</string>
+    <string name="exact_alarm_prompt_schedule_anyway">Schemalägg ändå</string>
+    <string name="exact_alarm_prompt_cancel">Avbryt</string>
     <string name="pin_entry_backspace">Ta bort sista siffran</string>
     <string name="search_input_clear">Rensa sökningen</string>
 </resources>

@@ -4,6 +4,11 @@
     <string name="navigation_more">Lisää</string>
     <string name="season_number_label">Kausi %1$d</string>
     <string name="episode_number_label">Jakso %1$d</string>
+    <string name="exact_alarm_prompt_title">Sallitaanko hälytykset ja muistutukset?</string>
+    <string name="exact_alarm_prompt_body">Ilman tätä lupaa ajastettu tallennus alkaa vain, jos sovellus on silloin auki.</string>
+    <string name="exact_alarm_prompt_open_settings">Avaa asetukset</string>
+    <string name="exact_alarm_prompt_schedule_anyway">Ajasta silti</string>
+    <string name="exact_alarm_prompt_cancel">Peruuta</string>
     <string name="pin_entry_backspace">Poista viimeinen numero</string>
     <string name="search_input_clear">Tyhjennä haku</string>
 </resources>

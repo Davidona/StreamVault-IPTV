@@ -4,6 +4,11 @@
     <string name="navigation_more">Повеќе</string>
     <string name="season_number_label">Сезона %1$d</string>
     <string name="episode_number_label">Епизода %1$d</string>
+    <string name="exact_alarm_prompt_title">Да се дозволат аларми и потсетници?</string>
+    <string name="exact_alarm_prompt_body">Без оваа дозвола, закажано снимање започнува само ако апликацијата е отворена во тој момент.</string>
+    <string name="exact_alarm_prompt_open_settings">Отвори поставки</string>
+    <string name="exact_alarm_prompt_schedule_anyway">Сепак закажи</string>
+    <string name="exact_alarm_prompt_cancel">Откажи</string>
     <string name="pin_entry_backspace">Избриши ја последната цифра</string>
     <string name="search_input_clear">Исчисти го пребарувањето</string>
 </resources>

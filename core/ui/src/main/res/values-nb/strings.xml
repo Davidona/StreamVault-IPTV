@@ -4,6 +4,11 @@
     <string name="navigation_more">Mer</string>
     <string name="season_number_label">Sesong %1$d</string>
     <string name="episode_number_label">Episode %1$d</string>
+    <string name="exact_alarm_prompt_title">Tillate alarmer og påminnelser?</string>
+    <string name="exact_alarm_prompt_body">Uten denne tillatelsen starter et planlagt opptak bare hvis appen er åpen på det tidspunktet.</string>
+    <string name="exact_alarm_prompt_open_settings">Åpne innstillinger</string>
+    <string name="exact_alarm_prompt_schedule_anyway">Planlegg likevel</string>
+    <string name="exact_alarm_prompt_cancel">Avbryt</string>
     <string name="pin_entry_backspace">Slett siste siffer</string>
     <string name="search_input_clear">Tøm søket</string>
 </resources>

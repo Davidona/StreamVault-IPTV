@@ -4,6 +4,11 @@
     <string name="navigation_more">Mais</string>
     <string name="season_number_label">Temporada %1$d</string>
     <string name="episode_number_label">Episódio %1$d</string>
+    <string name="exact_alarm_prompt_title">Permitir alarmes e lembretes?</string>
+    <string name="exact_alarm_prompt_body">Sem esta permissão, uma gravação agendada só começa se o aplicativo estiver aberto nesse momento.</string>
+    <string name="exact_alarm_prompt_open_settings">Abrir configurações</string>
+    <string name="exact_alarm_prompt_schedule_anyway">Agendar mesmo assim</string>
+    <string name="exact_alarm_prompt_cancel">Cancelar</string>
     <string name="pin_entry_backspace">Apagar o último dígito</string>
     <string name="search_input_clear">Limpar pesquisa</string>
 </resources>

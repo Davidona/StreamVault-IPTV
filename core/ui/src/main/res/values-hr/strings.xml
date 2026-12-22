@@ -4,6 +4,11 @@
     <string name="navigation_more">Više</string>
     <string name="season_number_label">Sezona %1$d</string>
     <string name="episode_number_label">Epizoda %1$d</string>
+    <string name="exact_alarm_prompt_title">Dopustiti alarme i podsjetnike?</string>
+    <string name="exact_alarm_prompt_body">Bez tog dopuštenja zakazano snimanje počinje samo ako je aplikacija tada otvorena.</string>
+    <string name="exact_alarm_prompt_open_settings">Otvori postavke</string>
+    <string name="exact_alarm_prompt_schedule_anyway">Ipak zakaži</string>
+    <string name="exact_alarm_prompt_cancel">Odustani</string>
     <string name="pin_entry_backspace">Izbriši zadnju znamenku</string>
     <string name="search_input_clear">Očisti pretragu</string>
 </resources>

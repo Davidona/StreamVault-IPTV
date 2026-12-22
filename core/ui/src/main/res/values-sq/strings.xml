@@ -4,6 +4,11 @@
     <string name="navigation_more">Më shumë</string>
     <string name="season_number_label">Sezoni %1$d</string>
     <string name="episode_number_label">Episodi %1$d</string>
+    <string name="exact_alarm_prompt_title">Të lejohen alarmet dhe kujtesat?</string>
+    <string name="exact_alarm_prompt_body">Pa këtë leje, një regjistrim i planifikuar nis vetëm nëse aplikacioni është i hapur në atë kohë.</string>
+    <string name="exact_alarm_prompt_open_settings">Hap cilësimet</string>
+    <string name="exact_alarm_prompt_schedule_anyway">Planifiko gjithsesi</string>
+    <string name="exact_alarm_prompt_cancel">Anulo</string>
     <string name="pin_entry_backspace">Fshi shifrën e fundit</string>
     <string name="search_input_clear">Pastro kërkimin</string>
 </resources>
