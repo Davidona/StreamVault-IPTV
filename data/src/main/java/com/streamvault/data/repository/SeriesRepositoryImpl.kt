@@ -1009,169 +1009,6 @@ class SeriesRepositoryImpl @Inject constructor(
                     }
                 } ?: searchSeries(query.providerId, normalizedSearch)
             }
-            query.filterBy.type in setOf(LibraryFilterType.ALL, LibraryFilterType.TOP_RATED, LibraryFilterType.RECENTLY_UPDATED) &&
-                query.sortBy in setOf(LibrarySortBy.LIBRARY, LibrarySortBy.TITLE, LibrarySortBy.RELEASE, LibrarySortBy.UPDATED, LibrarySortBy.RATING) -> {
-                when {
-                    query.sortBy == LibrarySortBy.RATING || query.filterBy.type == LibraryFilterType.TOP_RATED -> {
-                        query.categoryId?.let { categoryId ->
-                            flow {
-                                ensureXtreamCategoryLoaded(query.providerId, categoryId, fetchLimit)
-                                emitAll(
-                                    combine(
-                                        seriesDao.getTopRatedByCategoryPreview(query.providerId, categoryId, fetchLimit),
-                                        preferencesRepository.parentalControlLevel
-                                    ) { entities, level ->
-                                        if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
-                                    }.map { entities -> entities.map { it.toDomain() } }
-                                )
-                            }
-                        } ?: getTopRatedPreview(query.providerId, fetchLimit)
-                    }
-                    query.sortBy == LibrarySortBy.RELEASE -> {
-                        query.categoryId?.let { categoryId ->
-                            flow {
-                                ensureXtreamCategoryLoaded(query.providerId, categoryId, fetchLimit)
-                                emitAll(
-                                    combine(
-                                        seriesDao.getReleasedByCategoryPreview(query.providerId, categoryId, fetchLimit),
-                                        preferencesRepository.parentalControlLevel
-                                    ) { entities, level ->
-                                        if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
-                                    }.map { entities -> entities.map { it.toDomain() } }
-                                )
-                            }
-                        } ?: combine(
-                            seriesDao.getReleasedPreview(query.providerId, fetchLimit),
-                            preferencesRepository.parentalControlLevel
-                        ) { entities, level ->
-                            if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
-                        }.map { entities -> entities.map { it.toDomain() } }
-                    }
-                    query.sortBy == LibrarySortBy.UPDATED || query.filterBy.type == LibraryFilterType.RECENTLY_UPDATED -> {
-                        query.categoryId?.let { categoryId ->
-                            flow {
-                                ensureXtreamCategoryLoaded(query.providerId, categoryId, fetchLimit)
-                                emitAll(
-                                    combine(
-                                        seriesDao.getFreshByCategoryPreview(query.providerId, categoryId, fetchLimit),
-                                        preferencesRepository.parentalControlLevel
-                                    ) { entities, level ->
-                                        if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
-                                    }.map { entities -> entities.map { it.toDomain() } }
-                                )
-                            }
-                        } ?: getFreshPreview(query.providerId, fetchLimit)
-                    }
-                    else -> {
-                        query.categoryId?.let { categoryId ->
-                            flow {
-                                ensureXtreamCategoryLoaded(query.providerId, categoryId, fetchLimit)
-                                emitAll(
-                                    combine(
-                                        seriesDao.getByCategoryPage(query.providerId, categoryId, fetchLimit, 0),
-                                        preferencesRepository.parentalControlLevel
-                                    ) { entities, level ->
-                                        if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
-                                    }.map { entities -> entities.map { it.toDomain() } }
-                                )
-                            }
-                        } ?: combine(
-                            seriesDao.getByProviderPage(query.providerId, fetchLimit, 0),
-                            preferencesRepository.parentalControlLevel
-                        ) { entities, level ->
-                            if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
-                        }.map { entities -> entities.map { it.toDomain() } }
-                    }
-                }
-            }
-            normalizedSearch.isBlank() &&
-                query.filterBy.type == LibraryFilterType.FAVORITES &&
-                query.sortBy in setOf(LibrarySortBy.LIBRARY, LibrarySortBy.TITLE) -> {
-                query.categoryId?.let { categoryId ->
-                    flow {
-                        ensureXtreamCategoryLoaded(query.providerId, categoryId, fetchLimit)
-                        emitAll(
-                            combine(
-                                seriesDao.getFavoritesByCategoryPage(query.providerId, categoryId, fetchLimit, 0),
-                                preferencesRepository.parentalControlLevel
-                            ) { entities, level ->
-                                if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
-                            }.map { entities -> entities.map { it.toDomain() } }
-                        )
-                    }
-                } ?: combine(
-                    seriesDao.getFavoritesByProviderPage(query.providerId, fetchLimit, 0),
-                    preferencesRepository.parentalControlLevel
-                ) { entities, level ->
-                    if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
-                }.map { entities -> entities.map { it.toDomain() } }
-            }
-            normalizedSearch.isBlank() &&
-                query.filterBy.type == LibraryFilterType.IN_PROGRESS &&
-                query.sortBy in setOf(LibrarySortBy.LIBRARY, LibrarySortBy.TITLE) -> {
-                query.categoryId?.let { categoryId ->
-                    flow {
-                        ensureXtreamCategoryLoaded(query.providerId, categoryId, fetchLimit)
-                        emitAll(
-                            combine(
-                                seriesDao.getInProgressByCategoryPage(query.providerId, categoryId, fetchLimit, 0),
-                                preferencesRepository.parentalControlLevel
-                            ) { entities, level ->
-                                if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
-                            }.map { entities -> entities.map { it.toDomain() } }
-                        )
-                    }
-                } ?: combine(
-                    seriesDao.getInProgressByProviderPage(query.providerId, fetchLimit, 0),
-                    preferencesRepository.parentalControlLevel
-                ) { entities, level ->
-                    if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
-                }.map { entities -> entities.map { it.toDomain() } }
-            }
-            normalizedSearch.isBlank() &&
-                query.filterBy.type == LibraryFilterType.UNWATCHED &&
-                query.sortBy in setOf(LibrarySortBy.LIBRARY, LibrarySortBy.TITLE) -> {
-                query.categoryId?.let { categoryId ->
-                    flow {
-                        ensureXtreamCategoryLoaded(query.providerId, categoryId, fetchLimit)
-                        emitAll(
-                            combine(
-                                seriesDao.getUnwatchedByCategoryPage(query.providerId, categoryId, fetchLimit, 0),
-                                preferencesRepository.parentalControlLevel
-                            ) { entities, level ->
-                                if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
-                            }.map { entities -> entities.map { it.toDomain() } }
-                        )
-                    }
-                } ?: combine(
-                    seriesDao.getUnwatchedByProviderPage(query.providerId, fetchLimit, 0),
-                    preferencesRepository.parentalControlLevel
-                ) { entities, level ->
-                    if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
-                }.map { entities -> entities.map { it.toDomain() } }
-            }
-            normalizedSearch.isBlank() &&
-                query.filterBy.type == LibraryFilterType.ALL &&
-                query.sortBy == LibrarySortBy.WATCH_COUNT -> {
-                query.categoryId?.let { categoryId ->
-                    flow {
-                        ensureXtreamCategoryLoaded(query.providerId, categoryId, fetchLimit)
-                        emitAll(
-                            combine(
-                                seriesDao.getByRecentActivityCategoryPage(query.providerId, categoryId, fetchLimit, 0),
-                                preferencesRepository.parentalControlLevel
-                            ) { entities, level ->
-                                if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
-                            }.map { entities -> entities.map { it.toDomain() } }
-                        )
-                    }
-                } ?: combine(
-                    seriesDao.getByRecentActivityProviderPage(query.providerId, fetchLimit, 0),
-                    preferencesRepository.parentalControlLevel
-                ) { entities, level ->
-                    if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
-                }.map { entities -> entities.map { it.toDomain() } }
-            }
             else -> null
         }
 
@@ -1191,58 +1028,6 @@ class SeriesRepositoryImpl @Inject constructor(
                     if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
                 }.map { entities -> entities.map { it.toDomain() } }
             )
-        }
-    }
-
-    private fun seriesBrowseTotalCount(query: LibraryBrowseQuery): Flow<Int> {
-        val normalizedSearch = query.searchQuery.trim()
-        return when {
-            (normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH || normalizedSearch.containsCjk()) -> seriesBrowseSource(query).map { it.size }
-            normalizedSearch.isBlank() &&
-                query.filterBy.type == LibraryFilterType.FAVORITES &&
-                query.sortBy in setOf(LibrarySortBy.LIBRARY, LibrarySortBy.TITLE) -> {
-                query.categoryId?.let { categoryId ->
-                    seriesDao.getFavoriteCountByCategory(query.providerId, categoryId)
-                } ?: seriesDao.getFavoriteCountByProvider(query.providerId)
-            }
-            normalizedSearch.isBlank() &&
-                query.filterBy.type == LibraryFilterType.IN_PROGRESS &&
-                query.sortBy in setOf(LibrarySortBy.LIBRARY, LibrarySortBy.TITLE) -> {
-                query.categoryId?.let { categoryId ->
-                    seriesDao.getInProgressCountByCategory(query.providerId, categoryId)
-                } ?: seriesDao.getInProgressCountByProvider(query.providerId)
-            }
-            normalizedSearch.isBlank() &&
-                query.filterBy.type == LibraryFilterType.UNWATCHED &&
-                query.sortBy in setOf(LibrarySortBy.LIBRARY, LibrarySortBy.TITLE) -> {
-                query.categoryId?.let { categoryId ->
-                    seriesDao.getUnwatchedCountByCategory(query.providerId, categoryId)
-                } ?: seriesDao.getUnwatchedCountByProvider(query.providerId)
-            }
-            normalizedSearch.isBlank() &&
-                query.filterBy.type == LibraryFilterType.ALL &&
-                query.sortBy == LibrarySortBy.WATCH_COUNT -> {
-                query.categoryId?.let { categoryId ->
-                    seriesDao.getCountByCategory(query.providerId, categoryId)
-                } ?: seriesDao.getCount(query.providerId)
-            }
-            normalizedSearch.isBlank() && query.filterBy.type == LibraryFilterType.TOP_RATED -> {
-                query.categoryId?.let { categoryId ->
-                    seriesDao.getTopRatedCountByCategory(query.providerId, categoryId)
-                } ?: seriesDao.getTopRatedCountByProvider(query.providerId)
-            }
-            normalizedSearch.isBlank() && query.filterBy.type == LibraryFilterType.RECENTLY_UPDATED -> {
-                query.categoryId?.let { categoryId ->
-                    seriesDao.getFreshCountByCategory(query.providerId, categoryId)
-                } ?: seriesDao.getFreshCountByProvider(query.providerId)
-            }
-            query.filterBy.type in setOf(LibraryFilterType.ALL, LibraryFilterType.TOP_RATED, LibraryFilterType.RECENTLY_UPDATED) &&
-                query.sortBy in setOf(LibrarySortBy.LIBRARY, LibrarySortBy.TITLE, LibrarySortBy.RELEASE, LibrarySortBy.UPDATED, LibrarySortBy.RATING) -> {
-                query.categoryId?.let { categoryId ->
-                    seriesDao.getCountByCategory(query.providerId, categoryId)
-                } ?: seriesDao.getCount(query.providerId)
-            }
-            else -> seriesBrowseSource(query).map { it.size }
         }
     }
 
@@ -1306,7 +1091,6 @@ class SeriesRepositoryImpl @Inject constructor(
             )
         }
 
-        val rawTotalCount = seriesBrowseTotalCount(query).first()
         val favoriteIds = favoriteDao.getAllByType(query.providerId, ContentType.SERIES.name)
             .first()
             .asSequence()
@@ -1318,91 +1102,20 @@ class SeriesRepositoryImpl @Inject constructor(
         val groupBeforePaging = presentationSettings.duplicateHandlingMode != VodDuplicateHandlingMode.SHOW_ALL &&
             (useCursor || (query.searchQuery.isBlank() && query.filterBy.type == LibraryFilterType.ALL &&
                 query.sortBy == LibrarySortBy.RELEASE))
-        val cursorWindow = if (groupBeforePaging) {
-            fetchGroupedSeriesWindow(query, favoriteIds, presentationSettings)
-        } else if (useCursor) {
-            fetchSeriesCursorWindow(query, favoriteIds, presentationSettings)
-        } else {
-            null
+        val window = when {
+            groupBeforePaging -> fetchGroupedSeriesWindow(query, favoriteIds, presentationSettings)
+            useCursor -> fetchSeriesCursorWindow(query, favoriteIds, presentationSettings)
+            query.searchQuery.isBlank() -> fetchLibrarySeriesWindow(query, favoriteIds, presentationSettings)
+            // A query too short for search: it filters the newest titles, as a search does.
+            else -> fetchShortQuerySeriesWindow(query, favoriteIds, presentationSettings)
         }
-        val items = cursorWindow?.items ?: run {
-            val series = seriesBrowseSource(query).first()
-            val history = playbackHistoryDao.getByProvider(query.providerId).first()
-            val inProgressIds = history
-                .asSequence()
-                .filter { it.contentType == ContentType.SERIES || it.contentType == ContentType.SERIES_EPISODE }
-                .filter {
-                    it.resumePositionMs > 0L && (
-                        it.totalDurationMs <= 0L ||
-                            it.resumePositionMs < (it.totalDurationMs * 0.95f).toLong()
-                        )
-                }
-                .mapNotNull { it.seriesId ?: it.contentId }
-                .toSet()
-            val completedSeriesIds = history
-                .asSequence()
-                .filter { it.contentType == ContentType.SERIES_EPISODE }
-                .filter { it.totalDurationMs > 0L && it.resumePositionMs >= (it.totalDurationMs * 0.95f).toLong() }
-                .mapNotNull { it.seriesId }
-                .toSet()
-            val lastWatchedAtById = history
-                .asSequence()
-                .filter { it.contentType == ContentType.SERIES || it.contentType == ContentType.SERIES_EPISODE }
-                .groupBy { it.seriesId ?: it.contentId }
-                .mapValues { (_, entries) -> entries.maxOf { it.lastWatchedAt } }
-
-            applySeriesBrowseQuery(
-                series = series,
-                query = query,
-                favoriteIds = favoriteIds,
-                inProgressIds = inProgressIds,
-                completedSeriesIds = completedSeriesIds,
-                lastWatchedAtById = lastWatchedAtById
-            ).let { results -> buildPresentedSeries(results, presentationSettings) }
-                .drop(query.offset)
-                .take(query.limit)
-        }
-
-        val totalCount = if (cursorWindow != null) {
-            if (cursorWindow.exhausted) cursorWindow.totalVisibleCount else rawTotalCount
-        } else if (presentationSettings.duplicateHandlingMode == VodDuplicateHandlingMode.SHOW_ALL) {
-            rawTotalCount
+        val items = window.items
+        // Only the cursor window stops before the end; its filter is ALL, so the stored count is the total.
+        val totalCount = if (window.exhausted) {
+            window.totalVisibleCount
         } else {
-            val series = seriesBrowseSource(query).first()
-            val history = playbackHistoryDao.getByProvider(query.providerId).first()
-            val inProgressIds = history
-                .asSequence()
-                .filter { it.contentType == ContentType.SERIES || it.contentType == ContentType.SERIES_EPISODE }
-                .filter {
-                    it.resumePositionMs > 0L && (
-                        it.totalDurationMs <= 0L ||
-                            it.resumePositionMs < (it.totalDurationMs * 0.95f).toLong()
-                        )
-                }
-                .mapNotNull { it.seriesId ?: it.contentId }
-                .toSet()
-            val completedSeriesIds = history
-                .asSequence()
-                .filter { it.contentType == ContentType.SERIES_EPISODE }
-                .filter { it.totalDurationMs > 0L && it.resumePositionMs >= (it.totalDurationMs * 0.95f).toLong() }
-                .mapNotNull { it.seriesId }
-                .toSet()
-            val lastWatchedAtById = history
-                .asSequence()
-                .filter { it.contentType == ContentType.SERIES || it.contentType == ContentType.SERIES_EPISODE }
-                .groupBy { it.seriesId ?: it.contentId }
-                .mapValues { (_, entries) -> entries.maxOf { it.lastWatchedAt } }
-            buildPresentedSeries(
-                applySeriesBrowseQuery(
-                    series = series,
-                    query = query,
-                    favoriteIds = favoriteIds,
-                    inProgressIds = inProgressIds,
-                    completedSeriesIds = completedSeriesIds,
-                    lastWatchedAtById = lastWatchedAtById
-                ),
-                presentationSettings
-            ).size
+            (query.categoryId?.let { seriesDao.getCountByCategory(query.providerId, it) }
+                ?: seriesDao.getCount(query.providerId)).first()
         }
 
         val hasMoreRemote = query.categoryId?.let { categoryId ->
@@ -1519,6 +1232,100 @@ class SeriesRepositoryImpl @Inject constructor(
             }
         }
         return CursorWindowResult(items = items, totalVisibleCount = page.totalCount, exhausted = true)
+    }
+
+    /** Any filter and sort over the whole category or library, filtered, sorted and paged in SQL. */
+    private suspend fun fetchLibrarySeriesWindow(
+        query: LibraryBrowseQuery,
+        favoriteIds: Set<Long>,
+        settings: VodPresentationSettings
+    ): CursorWindowResult<Series> {
+        query.categoryId?.let {
+            ensureXtreamCategoryLoaded(
+                providerId = query.providerId,
+                categoryId = it,
+                requiredCount = browseFetchLimit(query)
+            )
+        }
+        val selection = VodLibrarySelection(
+            providerId = query.providerId,
+            categoryId = query.categoryId,
+            filter = query.filterBy.type,
+            sortBy = query.sortBy,
+            hideProtected = preferencesRepository.parentalControlLevel.first() >= 3,
+            hiddenCategoryIds = if (query.categoryId == null) {
+                preferencesRepository.getHiddenCategoryIds(query.providerId, ContentType.SERIES).first()
+            } else emptySet()
+        )
+        fun Series.withFavorite() = if (id in favoriteIds) copy(isFavorite = true) else this
+        if (settings.duplicateHandlingMode == VodDuplicateHandlingMode.SHOW_ALL) {
+            val page = seriesDao.getLibraryRows(SeriesLibraryQuery.page(selection, query.limit, query.offset))
+                .map { it.toDomain().withFavorite() }
+            return CursorWindowResult(
+                items = buildPresentedSeries(page, settings),
+                totalVisibleCount = seriesDao.countLibraryRows(SeriesLibraryQuery.count(selection)),
+                exhausted = true
+            )
+        }
+        // Grouping needs every match, so only the few columns it reads are loaded before paging.
+        val rows = seriesDao.getLibraryGroupingRows(SeriesLibraryQuery.groupingRows(selection))
+            .map {
+                Series(
+                        id = it.id, name = it.name, providerId = query.providerId,
+                        tmdbId = it.tmdbId, releaseDate = it.releaseDate, episodeRunTime = it.episodeRunTime
+                    )
+            }
+        val groups = findSeriesGroups(rows, settings.duplicateHandlingMode)
+        val (ids, totalCount) = pageVodGroups(rows, Series::id, groups, query.offset, query.limit)
+        val byId = getSeriesByIds(ids).first().associateBy { it.id }
+        return CursorWindowResult(
+            items = buildPresentedSeries(ids.mapNotNull { byId[it]?.withFavorite() }, settings),
+            totalVisibleCount = totalCount,
+            exhausted = true
+        )
+    }
+
+    private suspend fun fetchShortQuerySeriesWindow(
+        query: LibraryBrowseQuery,
+        favoriteIds: Set<Long>,
+        settings: VodPresentationSettings
+    ): CursorWindowResult<Series> {
+        val series = seriesBrowseSource(query).first()
+        val history = playbackHistoryDao.getByProvider(query.providerId).first()
+        val inProgressIds = history
+            .asSequence()
+            .filter { it.contentType == ContentType.SERIES || it.contentType == ContentType.SERIES_EPISODE }
+            .filter {
+                it.resumePositionMs > 0L && (
+                    it.totalDurationMs <= 0L ||
+                        it.resumePositionMs < (it.totalDurationMs * 0.95f).toLong()
+                    )
+            }
+            .mapNotNull { it.seriesId ?: it.contentId }
+            .toSet()
+        val completedSeriesIds = history
+            .asSequence()
+            .filter { it.contentType == ContentType.SERIES_EPISODE }
+            .filter { it.totalDurationMs > 0L && it.resumePositionMs >= (it.totalDurationMs * 0.95f).toLong() }
+            .mapNotNull { it.seriesId }
+            .toSet()
+        val lastWatchedAtById = history
+            .asSequence()
+            .filter { it.contentType == ContentType.SERIES || it.contentType == ContentType.SERIES_EPISODE }
+            .groupBy { it.seriesId ?: it.contentId }
+            .mapValues { (_, entries) -> entries.maxOf { it.lastWatchedAt } }
+        val presented = buildPresentedSeries(
+            applySeriesBrowseQuery(
+                series = series,
+                query = query,
+                favoriteIds = favoriteIds,
+                inProgressIds = inProgressIds,
+                completedSeriesIds = completedSeriesIds,
+                lastWatchedAtById = lastWatchedAtById
+            ),
+            settings
+        )
+        return CursorWindowResult(presented.drop(query.offset).take(query.limit), presented.size, exhausted = true)
     }
 
     private suspend fun fetchGroupedSeriesWindow(

@@ -1,0 +1,319 @@
+package com.streamvault.data.repository
+
+import androidx.room.Room
+import com.google.common.truth.Truth.assertThat
+import com.streamvault.data.local.StreamVaultDatabase
+import com.streamvault.data.local.entity.EpisodeEntity
+import com.streamvault.data.local.entity.FavoriteEntity
+import com.streamvault.data.local.entity.MovieEntity
+import com.streamvault.data.local.entity.PlaybackHistoryEntity
+import com.streamvault.data.local.entity.ProviderEntity
+import com.streamvault.data.local.entity.SeriesEntity
+import com.streamvault.data.preferences.PreferencesRepository
+import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.LibraryBrowseQuery
+import com.streamvault.domain.model.LibraryFilterBy
+import com.streamvault.domain.model.LibraryFilterType
+import com.streamvault.domain.model.LibrarySortBy
+import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.model.VodDuplicateHandlingMode
+import com.streamvault.domain.model.VodVariantPreferenceMode
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.mockito.kotlin.any
+import org.mockito.kotlin.mock
+import org.mockito.kotlin.whenever
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+
+/** Filters and sorts reach the whole category, not only the newest 200 titles. Runs the real SQL. */
+@RunWith(RobolectricTestRunner::class)
+class VodLibraryBrowseTest {
+    private lateinit var database: StreamVaultDatabase
+    private val preferences: PreferencesRepository = mock()
+
+    @Before
+    fun setup() {
+        database = Room.inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), StreamVaultDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
+        runBlocking {
+            database.providerDao().insert(
+                ProviderEntity(id = PROVIDER, name = "Synthetic", type = ProviderType.M3U, serverUrl = "https://example.org")
+            )
+        }
+        whenever(preferences.parentalControlLevel).thenReturn(flowOf(0))
+        whenever(preferences.getHiddenCategoryIds(any(), any())).thenReturn(flowOf(emptySet()))
+        whenever(preferences.vodDuplicateHandlingMode).thenReturn(flowOf(VodDuplicateHandlingMode.SHOW_ALL))
+        whenever(preferences.vodVariantPreferenceMode).thenReturn(flowOf(VodVariantPreferenceMode.BALANCED))
+        whenever(preferences.vodVariantSelections).thenReturn(flowOf(emptyMap()))
+        whenever(preferences.vodVariantObservations).thenReturn(flowOf(emptyMap()))
+        whenever(preferences.preferredAudioLanguage).thenReturn(flowOf(null))
+    }
+
+    @After
+    fun close() {
+        database.close()
+    }
+
+    /** 300 movies; a higher id was added later, is released earlier and is rated lower. */
+    private suspend fun insertMovies(count: Int = 300, change: (MovieEntity) -> MovieEntity = { it }) {
+        database.movieDao().insertAll(
+            (1..count).map { index ->
+                change(
+                    MovieEntity(
+                        id = index.toLong(),
+                        streamId = index.toLong(),
+                        name = "Movie %04d".format(index),
+                        providerId = PROVIDER,
+                        categoryId = CATEGORY,
+                        addedAt = index.toLong(),
+                        releaseDate = "%04d-01-01".format(2400 - index),
+                        rating = (count - index + 1) / 100f
+                    )
+                )
+            }
+        )
+    }
+
+    private suspend fun browseMovies(
+        filter: LibraryFilterType,
+        sort: LibrarySortBy,
+        limit: Int,
+        offset: Int = 0,
+        categoryId: Long? = CATEGORY
+    ) = movieRepository().browseMovies(
+        LibraryBrowseQuery(
+            providerId = PROVIDER,
+            categoryId = categoryId,
+            sortBy = sort,
+            filterBy = LibraryFilterBy(filter),
+            offset = offset,
+            limit = limit
+        )
+    ).first()
+
+    @Test
+    fun `unwatched reaches past 200 titles and pages to the end`() = runBlocking {
+        insertMovies()
+        (1L..10L).forEach { watch(it, ContentType.MOVIE, resumeMs = 1_000L) }
+
+        val all = browseMovies(LibraryFilterType.UNWATCHED, LibrarySortBy.LIBRARY, limit = 300)
+        assertThat(all.items).hasSize(290)
+        assertThat(all.totalCount).isEqualTo(290)
+
+        val last = browseMovies(LibraryFilterType.UNWATCHED, LibrarySortBy.LIBRARY, limit = 60, offset = 240)
+        assertThat(last.items.map { it.id }).containsExactlyElementsIn(251L..300L).inOrder()
+    }
+
+    @Test
+    fun `filtered sorts are ordered over the whole category`() = runBlocking {
+        insertMovies()
+        // The oldest additions: outside the newest 200.
+        listOf(1L, 2L, 3L).forEach { favorite(it, ContentType.MOVIE) }
+
+        // The best rated and latest released movie is also the oldest addition.
+        assertThat(browseMovies(LibraryFilterType.UNWATCHED, LibrarySortBy.RATING, limit = 1).items.single().id)
+            .isEqualTo(1L)
+        assertThat(browseMovies(LibraryFilterType.ALL, LibrarySortBy.RELEASE, limit = 1).items.single().id)
+            .isEqualTo(1L)
+        assertThat(browseMovies(LibraryFilterType.RECENTLY_UPDATED, LibrarySortBy.RELEASE, limit = 300).items)
+            .hasSize(300)
+        assertThat(browseMovies(LibraryFilterType.FAVORITES, LibrarySortBy.RATING, limit = 60).items.map { it.id })
+            .containsExactly(1L, 2L, 3L).inOrder()
+        val topRated = browseMovies(LibraryFilterType.TOP_RATED, LibrarySortBy.RATING, limit = 60, offset = 240)
+        assertThat(topRated.totalCount).isEqualTo(300)
+        assertThat(topRated.items.map { it.id }).containsExactlyElementsIn(241L..300L).inOrder()
+        assertThat(browseMovies(LibraryFilterType.TOP_RATED, LibrarySortBy.TITLE, limit = 2).items.map { it.id })
+            .containsExactly(1L, 2L).inOrder()
+    }
+
+    @Test
+    fun `parental and hidden filters do not shorten a page`() = runBlocking {
+        insertMovies { movie ->
+            when {
+                movie.id > 250 -> movie.copy(isAdult = true)
+                movie.id > 200 -> movie.copy(categoryId = HIDDEN_CATEGORY)
+                else -> movie
+            }
+        }
+        whenever(preferences.parentalControlLevel).thenReturn(flowOf(3))
+        whenever(preferences.getHiddenCategoryIds(PROVIDER, ContentType.MOVIE)).thenReturn(flowOf(setOf(HIDDEN_CATEGORY)))
+
+        val page = browseMovies(LibraryFilterType.UNWATCHED, LibrarySortBy.UPDATED, limit = 60, categoryId = null)
+
+        assertThat(page.items.map { it.id }).containsExactlyElementsIn((141L..200L).reversed()).inOrder()
+        assertThat(page.totalCount).isEqualTo(200)
+    }
+
+    @Test
+    fun `grouped duplicates are filtered and paged over the whole category`() = runBlocking {
+        insertMovies { movie ->
+            // Ids 1 and 2 are two copies of one film.
+            if (movie.id <= 2) movie.copy(name = "Arrival ${if (movie.id == 1L) "HD" else "4K"}", year = "2016", releaseDate = "2016-11-11")
+            else movie
+        }
+        whenever(preferences.vodDuplicateHandlingMode).thenReturn(flowOf(VodDuplicateHandlingMode.SMART))
+
+        val result = browseMovies(LibraryFilterType.UNWATCHED, LibrarySortBy.TITLE, limit = 300)
+
+        assertThat(result.totalCount).isEqualTo(299)
+        assertThat(result.items).hasSize(299)
+    }
+
+    @Test
+    fun `every movie filter and sort pair runs`() = runBlocking {
+        insertMovies(count = 5)
+        watch(1L, ContentType.MOVIE, resumeMs = 1_000L)
+        favorite(2L, ContentType.MOVIE)
+
+        for (filter in LibraryFilterType.entries) {
+            for (sort in LibrarySortBy.entries) {
+                for (category in listOf(CATEGORY, null)) {
+                    val expected = when (filter) {
+                        LibraryFilterType.FAVORITES, LibraryFilterType.IN_PROGRESS -> 1
+                        LibraryFilterType.UNWATCHED -> 4
+                        else -> 5
+                    }
+                    assertThat(browseMovies(filter, sort, limit = 10, categoryId = category).items).hasSize(expected)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `series filters and sorts reach past 200 titles`() = runBlocking {
+        database.seriesDao().insertAll(
+            (1..250).map { index ->
+                SeriesEntity(
+                    id = index.toLong(),
+                    seriesId = index.toLong(),
+                    name = "Series %04d".format(index),
+                    providerId = PROVIDER,
+                    categoryId = CATEGORY,
+                    lastModified = index.toLong(),
+                    releaseDate = "%04d-01-01".format(2400 - index),
+                    rating = (251 - index) / 100f
+                )
+            }
+        )
+        // Series 1 is finished, series 2 is half watched.
+        database.episodeDao().insertAll(
+            listOf(1L, 2L).map { EpisodeEntity(id = it, title = "E", episodeNumber = 1, seasonNumber = 1, seriesId = it, providerId = PROVIDER) }
+        )
+        watch(1L, ContentType.SERIES_EPISODE, resumeMs = 100L, totalMs = 100L, seriesId = 1L)
+        watch(2L, ContentType.SERIES_EPISODE, resumeMs = 10L, totalMs = 100L, seriesId = 2L)
+        favorite(3L, ContentType.SERIES)
+        val repository = seriesRepository()
+
+        suspend fun browse(filter: LibraryFilterType, sort: LibrarySortBy, category: Long? = CATEGORY) =
+            repository.browseSeries(
+                LibraryBrowseQuery(
+                    providerId = PROVIDER,
+                    categoryId = category,
+                    sortBy = sort,
+                    filterBy = LibraryFilterBy(filter),
+                    offset = 0,
+                    limit = 300
+                )
+            ).first()
+
+        val unwatched = browse(LibraryFilterType.UNWATCHED, LibrarySortBy.RATING)
+        assertThat(unwatched.items).hasSize(249)
+        assertThat(unwatched.totalCount).isEqualTo(249)
+        assertThat(unwatched.items.first().id).isEqualTo(2L)
+        assertThat(browse(LibraryFilterType.ALL, LibrarySortBy.RELEASE).items.first().id).isEqualTo(1L)
+        assertThat(browse(LibraryFilterType.IN_PROGRESS, LibrarySortBy.WATCH_COUNT).items.map { it.id })
+            .containsExactly(2L)
+        for (filter in LibraryFilterType.entries) {
+            for (sort in LibrarySortBy.entries) {
+                for (category in listOf(CATEGORY, null)) {
+                    val expected = when (filter) {
+                        LibraryFilterType.FAVORITES, LibraryFilterType.IN_PROGRESS -> 1
+                        LibraryFilterType.UNWATCHED -> 249
+                        else -> 250
+                    }
+                    assertThat(browse(filter, sort, category).items).hasSize(expected)
+                }
+            }
+        }
+    }
+
+    private suspend fun watch(
+        contentId: Long,
+        type: ContentType,
+        resumeMs: Long,
+        totalMs: Long = 0L,
+        seriesId: Long? = null
+    ) {
+        database.playbackHistoryDao().insertOrUpdate(
+            PlaybackHistoryEntity(
+                contentId = contentId,
+                contentType = type,
+                providerId = PROVIDER,
+                resumePositionMs = resumeMs,
+                totalDurationMs = totalMs,
+                lastWatchedAt = contentId,
+                seriesId = seriesId
+            )
+        )
+    }
+
+    private suspend fun favorite(contentId: Long, type: ContentType) {
+        database.favoriteDao().insert(FavoriteEntity(providerId = PROVIDER, contentId = contentId, contentType = type))
+    }
+
+    private fun movieRepository() = MovieRepositoryImpl(
+        movieDao = database.movieDao(),
+        categoryDao = mock(),
+        providerDao = mock(),
+        preferencesRepository = preferences,
+        favoriteDao = database.favoriteDao(),
+        playbackHistoryDao = database.playbackHistoryDao(),
+        playbackHistoryRepository = mock(),
+        xtreamStreamUrlResolver = mock(),
+        movieCategoryHydrationDao = mock(),
+        syncMetadataRepository = mock(),
+        xtreamContentIndexDao = mock(),
+        xtreamIndexJobDao = mock(),
+        syncManager = mock(),
+        transactionRunner = object : com.streamvault.data.local.DatabaseTransactionRunner {
+            override suspend fun <T> inTransaction(block: suspend () -> T): T = block()
+        },
+        stalkerRequestCoordinator = com.streamvault.data.remote.stalker.StalkerRequestCoordinator(),
+        providerCapabilityResolver = mock(),
+        typedProviderClientFactory = mock(),
+        vodGroupIndex = VodGroupIndex.Unavailable
+    )
+
+    private fun seriesRepository() = SeriesRepositoryImpl(
+        seriesDao = database.seriesDao(),
+        episodeDao = database.episodeDao(),
+        categoryDao = mock(),
+        favoriteDao = database.favoriteDao(),
+        playbackHistoryDao = database.playbackHistoryDao(),
+        playbackHistoryRepository = mock(),
+        providerDao = mock(),
+        preferencesRepository = preferences,
+        xtreamStreamUrlResolver = mock(),
+        xtreamContentIndexDao = mock(),
+        xtreamIndexJobDao = mock(),
+        syncManager = mock(),
+        seriesCategoryHydrationDao = mock(),
+        stalkerRequestCoordinator = com.streamvault.data.remote.stalker.StalkerRequestCoordinator(),
+        providerCapabilityResolver = mock(),
+        typedProviderClientFactory = mock(),
+        vodGroupIndex = VodGroupIndex.Unavailable
+    )
+
+    private companion object {
+        const val PROVIDER = 1L
+        const val CATEGORY = 5L
+        const val HIDDEN_CATEGORY = 6L
+    }
+}

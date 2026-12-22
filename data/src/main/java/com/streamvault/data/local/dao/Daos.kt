@@ -1,6 +1,7 @@
 package com.streamvault.data.local.dao
 
 import androidx.room.*
+import androidx.sqlite.db.SupportSQLiteQuery
 import com.streamvault.data.local.entity.*
 import com.streamvault.domain.model.ProviderStatus
 import com.streamvault.domain.model.ProviderType
@@ -1353,6 +1354,16 @@ interface TmdbIdentityDao {
 @Dao
 @RewriteQueriesToDropUnusedColumns
 interface MovieDao : UserContentBindingQueries {
+    /** Statements come from [MovieLibraryQuery]. */
+    @RawQuery
+    suspend fun getLibraryRows(query: SupportSQLiteQuery): List<MovieBrowseEntity>
+
+    @RawQuery
+    suspend fun countLibraryRows(query: SupportSQLiteQuery): Int
+
+    @RawQuery
+    suspend fun getLibraryGroupingRows(query: SupportSQLiteQuery): List<VodGroupingRow>
+
     /**
      * Rows whose `sort_name` may still hold the migration 98->99 ASCII-only `lower(name)` backfill: only
      * names with a non-printable-ASCII character or edge spaces can differ from `catalogSortKey(name)`.
@@ -2403,6 +2414,16 @@ interface MovieDao : UserContentBindingQueries {
 @Dao
 @RewriteQueriesToDropUnusedColumns
 interface SeriesDao : UserContentBindingQueries {
+    /** Statements come from [SeriesLibraryQuery]. */
+    @RawQuery
+    suspend fun getLibraryRows(query: SupportSQLiteQuery): List<SeriesBrowseEntity>
+
+    @RawQuery
+    suspend fun countLibraryRows(query: SupportSQLiteQuery): Int
+
+    @RawQuery
+    suspend fun getLibraryGroupingRows(query: SupportSQLiteQuery): List<VodGroupingRow>
+
     /**
      * Rows whose `sort_name` may still hold the migration 98->99 ASCII-only `lower(name)` backfill: only
      * names with a non-printable-ASCII character or edge spaces can differ from `catalogSortKey(name)`.

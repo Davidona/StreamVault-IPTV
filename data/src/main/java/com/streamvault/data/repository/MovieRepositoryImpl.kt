@@ -7,6 +7,8 @@ import com.streamvault.data.local.dao.CategoryDao
 import com.streamvault.data.local.dao.FavoriteDao
 import com.streamvault.data.local.dao.MovieCategoryHydrationDao
 import com.streamvault.data.local.dao.MovieDao
+import com.streamvault.data.local.dao.MovieLibraryQuery
+import com.streamvault.data.local.dao.VodLibrarySelection
 import com.streamvault.data.local.dao.PlaybackHistoryDao
 import com.streamvault.data.local.dao.ProviderDao
 import com.streamvault.data.local.dao.XtreamContentIndexDao
@@ -1017,179 +1019,6 @@ class MovieRepositoryImpl @Inject constructor(
                         .rankSearchResults(normalizedSearch) { it.name }
                 }
             }
-            query.filterBy.type in setOf(LibraryFilterType.ALL, LibraryFilterType.TOP_RATED, LibraryFilterType.RECENTLY_UPDATED) &&
-                query.sortBy in setOf(LibrarySortBy.LIBRARY, LibrarySortBy.TITLE, LibrarySortBy.RELEASE, LibrarySortBy.UPDATED, LibrarySortBy.RATING) -> {
-                when {
-                    query.sortBy == LibrarySortBy.RATING || query.filterBy.type == LibraryFilterType.TOP_RATED -> {
-                        query.categoryId?.let { categoryId ->
-                            flow {
-                                ensureXtreamCategoryLoaded(query.providerId, categoryId, fetchIfMissing = true, refreshStaleInBackground = true, requiredCount = fetchLimit)
-                                emitAll(
-                                    combine(
-                                        movieDao.getTopRatedByCategoryPreview(query.providerId, categoryId, fetchLimit),
-                                        preferencesRepository.parentalControlLevel
-                                    ) { entities, level ->
-                                        if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
-                                    }.map { entities -> entities.map { it.toDomain() } }
-                                )
-                            }
-                        } ?: combine(
-                            movieDao.getTopRatedPreview(query.providerId, fetchLimit),
-                            preferencesRepository.parentalControlLevel
-                        ) { entities, level ->
-                            if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
-                        }.map { entities -> entities.map { it.toDomain() } }
-                    }
-                    query.sortBy == LibrarySortBy.RELEASE -> {
-                        query.categoryId?.let { categoryId ->
-                            flow {
-                                ensureXtreamCategoryLoaded(query.providerId, categoryId, fetchIfMissing = true, refreshStaleInBackground = true, requiredCount = fetchLimit)
-                                emitAll(
-                                    combine(
-                                        movieDao.getReleasedByCategoryPreview(query.providerId, categoryId, fetchLimit),
-                                        preferencesRepository.parentalControlLevel
-                                    ) { entities, level ->
-                                        if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
-                                    }.map { entities -> entities.map { it.toDomain() } }
-                                )
-                            }
-                        } ?: combine(
-                            movieDao.getReleasedPreview(query.providerId, fetchLimit),
-                            preferencesRepository.parentalControlLevel
-                        ) { entities, level ->
-                            if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
-                        }.map { entities -> entities.map { it.toDomain() } }
-                    }
-                    query.sortBy == LibrarySortBy.UPDATED || query.filterBy.type == LibraryFilterType.RECENTLY_UPDATED -> {
-                        query.categoryId?.let { categoryId ->
-                            flow {
-                                ensureXtreamCategoryLoaded(query.providerId, categoryId, fetchIfMissing = true, refreshStaleInBackground = true, requiredCount = fetchLimit)
-                                emitAll(
-                                    combine(
-                                        movieDao.getFreshByCategoryPreview(query.providerId, categoryId, fetchLimit),
-                                        preferencesRepository.parentalControlLevel
-                                    ) { entities, level ->
-                                        if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
-                                    }.map { entities -> entities.map { it.toDomain() } }
-                                )
-                            }
-                        } ?: combine(
-                            movieDao.getFreshPreview(query.providerId, fetchLimit),
-                            preferencesRepository.parentalControlLevel
-                        ) { entities, level ->
-                            if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
-                        }.map { entities -> entities.map { it.toDomain() } }
-                    }
-                    else -> {
-                        query.categoryId?.let { categoryId ->
-                            flow {
-                                ensureXtreamCategoryLoaded(query.providerId, categoryId, fetchIfMissing = true, refreshStaleInBackground = true, requiredCount = fetchLimit)
-                                emitAll(
-                                    combine(
-                                        movieDao.getByCategoryPage(query.providerId, categoryId, fetchLimit, 0),
-                                        preferencesRepository.parentalControlLevel
-                                    ) { entities, level ->
-                                        if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
-                                    }.map { entities -> entities.map { it.toDomain() } }
-                                )
-                            }
-                        } ?: combine(
-                            movieDao.getByProviderPage(query.providerId, fetchLimit, 0),
-                            preferencesRepository.parentalControlLevel
-                        ) { entities, level ->
-                            if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
-                        }.map { entities -> entities.map { it.toDomain() } }
-                    }
-                }
-            }
-            normalizedSearch.isBlank() &&
-                query.filterBy.type == LibraryFilterType.FAVORITES &&
-                query.sortBy in setOf(LibrarySortBy.LIBRARY, LibrarySortBy.TITLE) -> {
-                query.categoryId?.let { categoryId ->
-                    flow {
-                        ensureXtreamCategoryLoaded(query.providerId, categoryId, fetchIfMissing = true, refreshStaleInBackground = true, requiredCount = fetchLimit)
-                        emitAll(
-                            combine(
-                                movieDao.getFavoritesByCategoryPage(query.providerId, categoryId, fetchLimit, 0),
-                                preferencesRepository.parentalControlLevel
-                            ) { entities, level ->
-                                if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
-                            }.map { entities -> entities.map { it.toDomain() } }
-                        )
-                    }
-                } ?: combine(
-                    movieDao.getFavoritesByProviderPage(query.providerId, fetchLimit, 0),
-                    preferencesRepository.parentalControlLevel
-                ) { entities, level ->
-                    if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
-                }.map { entities -> entities.map { it.toDomain() } }
-            }
-            normalizedSearch.isBlank() &&
-                query.filterBy.type == LibraryFilterType.IN_PROGRESS &&
-                query.sortBy in setOf(LibrarySortBy.LIBRARY, LibrarySortBy.TITLE) -> {
-                query.categoryId?.let { categoryId ->
-                    flow {
-                        ensureXtreamCategoryLoaded(query.providerId, categoryId, fetchIfMissing = true, refreshStaleInBackground = true, requiredCount = fetchLimit)
-                        emitAll(
-                            combine(
-                                movieDao.getInProgressByCategoryPage(query.providerId, categoryId, fetchLimit, 0),
-                                preferencesRepository.parentalControlLevel
-                            ) { entities, level ->
-                                if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
-                            }.map { entities -> entities.map { it.toDomain() } }
-                        )
-                    }
-                } ?: combine(
-                    movieDao.getInProgressByProviderPage(query.providerId, fetchLimit, 0),
-                    preferencesRepository.parentalControlLevel
-                ) { entities, level ->
-                    if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
-                }.map { entities -> entities.map { it.toDomain() } }
-            }
-            normalizedSearch.isBlank() &&
-                query.filterBy.type == LibraryFilterType.UNWATCHED &&
-                query.sortBy in setOf(LibrarySortBy.LIBRARY, LibrarySortBy.TITLE) -> {
-                query.categoryId?.let { categoryId ->
-                    flow {
-                        ensureXtreamCategoryLoaded(query.providerId, categoryId, fetchIfMissing = true, refreshStaleInBackground = true, requiredCount = fetchLimit)
-                        emitAll(
-                            combine(
-                                movieDao.getUnwatchedByCategoryPage(query.providerId, categoryId, fetchLimit, 0),
-                                preferencesRepository.parentalControlLevel
-                            ) { entities, level ->
-                                if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
-                            }.map { entities -> entities.map { it.toDomain() } }
-                        )
-                    }
-                } ?: combine(
-                    movieDao.getUnwatchedByProviderPage(query.providerId, fetchLimit, 0),
-                    preferencesRepository.parentalControlLevel
-                ) { entities, level ->
-                    if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
-                }.map { entities -> entities.map { it.toDomain() } }
-            }
-            normalizedSearch.isBlank() &&
-                query.filterBy.type == LibraryFilterType.ALL &&
-                query.sortBy == LibrarySortBy.WATCH_COUNT -> {
-                query.categoryId?.let { categoryId ->
-                    flow {
-                        ensureXtreamCategoryLoaded(query.providerId, categoryId, fetchIfMissing = true, refreshStaleInBackground = true, requiredCount = fetchLimit)
-                        emitAll(
-                            combine(
-                                movieDao.getByRecentActivityCategoryPage(query.providerId, categoryId, fetchLimit, 0),
-                                preferencesRepository.parentalControlLevel
-                            ) { entities, level ->
-                                if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
-                            }.map { entities -> entities.map { it.toDomain() } }
-                        )
-                    }
-                } ?: combine(
-                    movieDao.getByRecentActivityProviderPage(query.providerId, fetchLimit, 0),
-                    preferencesRepository.parentalControlLevel
-                ) { entities, level ->
-                    if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
-                }.map { entities -> entities.map { it.toDomain() } }
-            }
             else -> null
         }
 
@@ -1217,58 +1046,6 @@ class MovieRepositoryImpl @Inject constructor(
                     if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
                 }.map { entities -> entities.map { it.toDomain() } }
             )
-        }
-    }
-
-    private fun movieBrowseTotalCount(query: LibraryBrowseQuery): Flow<Int> {
-        val normalizedSearch = query.searchQuery.trim()
-        return when {
-            (normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH || normalizedSearch.containsCjk()) -> movieBrowseSource(query).map { it.size }
-            normalizedSearch.isBlank() &&
-                query.filterBy.type == LibraryFilterType.FAVORITES &&
-                query.sortBy in setOf(LibrarySortBy.LIBRARY, LibrarySortBy.TITLE) -> {
-                query.categoryId?.let { categoryId ->
-                    movieDao.getFavoriteCountByCategory(query.providerId, categoryId)
-                } ?: movieDao.getFavoriteCountByProvider(query.providerId)
-            }
-            normalizedSearch.isBlank() &&
-                query.filterBy.type == LibraryFilterType.IN_PROGRESS &&
-                query.sortBy in setOf(LibrarySortBy.LIBRARY, LibrarySortBy.TITLE) -> {
-                query.categoryId?.let { categoryId ->
-                    movieDao.getInProgressCountByCategory(query.providerId, categoryId)
-                } ?: movieDao.getInProgressCountByProvider(query.providerId)
-            }
-            normalizedSearch.isBlank() &&
-                query.filterBy.type == LibraryFilterType.UNWATCHED &&
-                query.sortBy in setOf(LibrarySortBy.LIBRARY, LibrarySortBy.TITLE) -> {
-                query.categoryId?.let { categoryId ->
-                    movieDao.getUnwatchedCountByCategory(query.providerId, categoryId)
-                } ?: movieDao.getUnwatchedCountByProvider(query.providerId)
-            }
-            normalizedSearch.isBlank() &&
-                query.filterBy.type == LibraryFilterType.ALL &&
-                query.sortBy == LibrarySortBy.WATCH_COUNT -> {
-                query.categoryId?.let { categoryId ->
-                    movieDao.getCountByCategory(query.providerId, categoryId)
-                } ?: movieDao.getCount(query.providerId)
-            }
-            normalizedSearch.isBlank() && query.filterBy.type == LibraryFilterType.TOP_RATED -> {
-                query.categoryId?.let { categoryId ->
-                    movieDao.getTopRatedCountByCategory(query.providerId, categoryId)
-                } ?: movieDao.getTopRatedCountByProvider(query.providerId)
-            }
-            normalizedSearch.isBlank() && query.filterBy.type == LibraryFilterType.RECENTLY_UPDATED -> {
-                query.categoryId?.let { categoryId ->
-                    movieDao.getFreshCountByCategory(query.providerId, categoryId)
-                } ?: movieDao.getFreshCountByProvider(query.providerId)
-            }
-            query.filterBy.type in setOf(LibraryFilterType.ALL, LibraryFilterType.TOP_RATED, LibraryFilterType.RECENTLY_UPDATED) &&
-                query.sortBy in setOf(LibrarySortBy.LIBRARY, LibrarySortBy.TITLE, LibrarySortBy.RELEASE, LibrarySortBy.UPDATED, LibrarySortBy.RATING) -> {
-                query.categoryId?.let { categoryId ->
-                    movieDao.getCountByCategory(query.providerId, categoryId)
-                } ?: movieDao.getCount(query.providerId)
-            }
-            else -> movieBrowseSource(query).map { it.size }
         }
     }
 
@@ -1319,7 +1096,6 @@ class MovieRepositoryImpl @Inject constructor(
             )
         }
 
-        val rawTotalCount = movieBrowseTotalCount(query).first()
         val favoriteIds = favoriteDao.getAllByType(query.providerId, ContentType.MOVIE.name)
             .first()
             .asSequence()
@@ -1331,65 +1107,20 @@ class MovieRepositoryImpl @Inject constructor(
         val groupBeforePaging = presentationSettings.duplicateHandlingMode != VodDuplicateHandlingMode.SHOW_ALL &&
             (useCursor || (query.searchQuery.isBlank() && query.filterBy.type == LibraryFilterType.ALL &&
                 query.sortBy == LibrarySortBy.RELEASE))
-        val cursorWindow = if (groupBeforePaging) {
-            fetchGroupedMovieWindow(query, favoriteIds, presentationSettings)
-        } else if (useCursor) {
-            fetchMovieCursorWindow(query, favoriteIds, presentationSettings)
-        } else {
-            null
+        val window = when {
+            groupBeforePaging -> fetchGroupedMovieWindow(query, favoriteIds, presentationSettings)
+            useCursor -> fetchMovieCursorWindow(query, favoriteIds, presentationSettings)
+            query.searchQuery.isBlank() -> fetchLibraryMovieWindow(query, favoriteIds, presentationSettings)
+            // A query too short for search: it filters the newest titles, as a search does.
+            else -> fetchShortQueryMovieWindow(query, favoriteIds, presentationSettings)
         }
-        val items = cursorWindow?.items ?: run {
-            val movies = movieBrowseSource(query).first()
-            val history = playbackHistoryDao.getByProvider(query.providerId).first()
-            val inProgressIds = history
-                .asSequence()
-                .filter { it.contentType == ContentType.MOVIE }
-                .filter { it.resumePositionMs > 0L && (it.totalDurationMs <= 0L || !moviePlaybackComplete(it.resumePositionMs, it.totalDurationMs)) }
-                .map { it.contentId }
-                .toSet()
-            val lastWatchedAtById = history
-                .asSequence()
-                .filter { it.contentType == ContentType.MOVIE }
-                .associate { it.contentId to it.lastWatchedAt }
-
-            applyMovieBrowseQuery(
-                movies = movies,
-                query = query,
-                favoriteIds = favoriteIds,
-                inProgressIds = inProgressIds,
-                lastWatchedAtById = lastWatchedAtById
-            ).let { results -> buildPresentedMovies(results, presentationSettings) }
-                .drop(query.offset)
-                .take(query.limit)
-        }
-
-        val totalCount = if (cursorWindow != null) {
-            if (cursorWindow.exhausted) cursorWindow.totalVisibleCount else rawTotalCount
-        } else if (presentationSettings.duplicateHandlingMode == VodDuplicateHandlingMode.SHOW_ALL) {
-            rawTotalCount
+        val items = window.items
+        // Only the cursor window stops before the end; its filter is ALL, so the stored count is the total.
+        val totalCount = if (window.exhausted) {
+            window.totalVisibleCount
         } else {
-            val movies = movieBrowseSource(query).first()
-            val history = playbackHistoryDao.getByProvider(query.providerId).first()
-            val inProgressIds = history
-                .asSequence()
-                .filter { it.contentType == ContentType.MOVIE }
-                .filter { it.resumePositionMs > 0L && (it.totalDurationMs <= 0L || !moviePlaybackComplete(it.resumePositionMs, it.totalDurationMs)) }
-                .map { it.contentId }
-                .toSet()
-            val lastWatchedAtById = history
-                .asSequence()
-                .filter { it.contentType == ContentType.MOVIE }
-                .associate { it.contentId to it.lastWatchedAt }
-            buildPresentedMovies(
-                applyMovieBrowseQuery(
-                    movies = movies,
-                    query = query,
-                    favoriteIds = favoriteIds,
-                    inProgressIds = inProgressIds,
-                    lastWatchedAtById = lastWatchedAtById
-                ),
-                presentationSettings
-            ).size
+            (query.categoryId?.let { movieDao.getCountByCategory(query.providerId, it) }
+                ?: movieDao.getCount(query.providerId)).first()
         }
 
         val hasMoreRemote = query.categoryId?.let { categoryId ->
@@ -1506,6 +1237,89 @@ class MovieRepositoryImpl @Inject constructor(
             }
         }
         return CursorWindowResult(items = items, totalVisibleCount = page.totalCount, exhausted = true)
+    }
+
+    /** Any filter and sort over the whole category or library, filtered, sorted and paged in SQL. */
+    private suspend fun fetchLibraryMovieWindow(
+        query: LibraryBrowseQuery,
+        favoriteIds: Set<Long>,
+        settings: VodPresentationSettings
+    ): CursorWindowResult<Movie> {
+        query.categoryId?.let {
+            ensureXtreamCategoryLoaded(
+                query.providerId,
+                it,
+                fetchIfMissing = true,
+                refreshStaleInBackground = true,
+                requiredCount = browseFetchLimit(query)
+            )
+        }
+        val selection = VodLibrarySelection(
+            providerId = query.providerId,
+            categoryId = query.categoryId,
+            filter = query.filterBy.type,
+            sortBy = query.sortBy,
+            hideProtected = preferencesRepository.parentalControlLevel.first() >= 3,
+            hiddenCategoryIds = if (query.categoryId == null) {
+                preferencesRepository.getHiddenCategoryIds(query.providerId, ContentType.MOVIE).first()
+            } else emptySet()
+        )
+        fun Movie.withFavorite() = if (id in favoriteIds) copy(isFavorite = true) else this
+        if (settings.duplicateHandlingMode == VodDuplicateHandlingMode.SHOW_ALL) {
+            val page = movieDao.getLibraryRows(MovieLibraryQuery.page(selection, query.limit, query.offset))
+                .map { it.toDomain().withFavorite() }
+            return CursorWindowResult(
+                items = buildPresentedMovies(page, settings),
+                totalVisibleCount = movieDao.countLibraryRows(MovieLibraryQuery.count(selection)),
+                exhausted = true
+            )
+        }
+        // Grouping needs every match, so only the few columns it reads are loaded before paging.
+        val rows = movieDao.getLibraryGroupingRows(MovieLibraryQuery.groupingRows(selection))
+            .map {
+                Movie(
+                        id = it.id, name = it.name, providerId = query.providerId,
+                        tmdbId = it.tmdbId, releaseDate = it.releaseDate, year = it.year, durationSeconds = it.durationSeconds
+                    )
+            }
+        val groups = findMovieGroups(rows, settings.duplicateHandlingMode)
+        val (ids, totalCount) = pageVodGroups(rows, Movie::id, groups, query.offset, query.limit)
+        val byId = getMoviesByIds(ids).first().associateBy { it.id }
+        return CursorWindowResult(
+            items = buildPresentedMovies(ids.mapNotNull { byId[it]?.withFavorite() }, settings),
+            totalVisibleCount = totalCount,
+            exhausted = true
+        )
+    }
+
+    private suspend fun fetchShortQueryMovieWindow(
+        query: LibraryBrowseQuery,
+        favoriteIds: Set<Long>,
+        settings: VodPresentationSettings
+    ): CursorWindowResult<Movie> {
+        val movies = movieBrowseSource(query).first()
+        val history = playbackHistoryDao.getByProvider(query.providerId).first()
+        val inProgressIds = history
+            .asSequence()
+            .filter { it.contentType == ContentType.MOVIE }
+            .filter { it.resumePositionMs > 0L && (it.totalDurationMs <= 0L || !moviePlaybackComplete(it.resumePositionMs, it.totalDurationMs)) }
+            .map { it.contentId }
+            .toSet()
+        val lastWatchedAtById = history
+            .asSequence()
+            .filter { it.contentType == ContentType.MOVIE }
+            .associate { it.contentId to it.lastWatchedAt }
+        val presented = buildPresentedMovies(
+            applyMovieBrowseQuery(
+                movies = movies,
+                query = query,
+                favoriteIds = favoriteIds,
+                inProgressIds = inProgressIds,
+                lastWatchedAtById = lastWatchedAtById
+            ),
+            settings
+        )
+        return CursorWindowResult(presented.drop(query.offset).take(query.limit), presented.size, exhausted = true)
     }
 
     private suspend fun fetchGroupedMovieWindow(

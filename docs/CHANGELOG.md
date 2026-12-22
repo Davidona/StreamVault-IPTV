@@ -64,6 +64,7 @@ All notable product changes are recorded in this document.
 - Cancelled, deleted and finished torrent downloads now stop using the network, and queued episodes from one season pack download one after the other.
 - A passing network or server error no longer deletes a half-finished download; it retries and Resume continues where it stopped.
 - Movie and series pages now update Resume, progress bars and watched marks when you come back from the player.
+- Filters such as Unwatched, Favorites and Top rated, and sorting by release date, now cover the whole category instead of stopping at 200 titles.
 
 ## [1.3.0]
 
