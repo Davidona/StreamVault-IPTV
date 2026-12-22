@@ -34,7 +34,7 @@ fun NavGraphBuilder.registerProviderGraph(
             editProviderId = providerId,
             initialImportUri = importUri,
             initialM3uUrl = m3uUrl,
-            onBack = { actions.back() },
+            onBack = { leaveProviderSetup(actions) },
             backupPreviewContent = backupPreviewContent,
             onProviderAdded = dropUnlessResumed {
                 // All create-provider protocols finish through this shared route.
@@ -68,6 +68,11 @@ private fun NavGraphBuilder.registerSingleStreamDestination(actions: NavigationA
             onAddAsProvider = { url -> actions.returnTo(AppDestination.ProviderSetup(m3uUrl = url)) }
         )
     }
+}
+
+// On first run setup is the only screen, so Back goes to Welcome.
+internal fun leaveProviderSetup(actions: NavigationActions) {
+    if (!actions.back()) actions.returnTo(AppDestination.Welcome)
 }
 
 internal fun completeProviderSetup(

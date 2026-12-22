@@ -26,7 +26,10 @@ internal class NavControllerNavigator(
         } else false
         is NavigationCommand.Navigate -> navigateIfResumed(command.destination, command.options)
         is NavigationCommand.OpenPlayer -> openPlayerIfResumed(command.request)
-        NavigationCommand.Back -> back()
+        NavigationCommand.Back -> {
+            back()
+            true
+        }
         is NavigationCommand.ReturnTo -> returnTo(command.destination)
     }
 
@@ -38,7 +41,9 @@ internal class NavControllerNavigator(
         openPlayerIfResumed(request)
     }
 
-    override fun back(): Boolean = navController.popBackStack()
+    // Popping the only entry would leave the NavHost with nothing to draw.
+    override fun back(): Boolean =
+        navController.previousBackStackEntry != null && navController.popBackStack()
 
     override fun returnTo(destination: AppDestination?): Boolean {
         val route = destination?.let(AppRouteCodec::encode)
