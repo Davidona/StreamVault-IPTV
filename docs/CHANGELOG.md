@@ -62,6 +62,7 @@ All notable product changes are recorded in this document.
 - Large torrent files no longer stop part way and get deleted; files that do not fit in free storage now say so before playback starts.
 - The next episode from the same torrent now plays, and torrents you moved away from no longer keep downloading.
 - Cancelled, deleted and finished torrent downloads now stop using the network, and queued episodes from one season pack download one after the other.
+- A passing network or server error no longer deletes a half-finished download; it retries and Resume continues where it stopped.
 
 ## [1.3.0]
 

@@ -37,8 +37,6 @@ import java.io.OutputStream
 import java.io.RandomAccessFile
 import java.net.HttpURLConnection
 import java.net.ProtocolException
-import java.net.SocketException
-import java.net.SocketTimeoutException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.UUID
 import javax.inject.Inject
@@ -493,7 +491,7 @@ class DownloadManagerImpl @Inject constructor(
         onFailure = { Result.error("Failed to pause downloads after the download host stopped", it) }
     )
 
-    private suspend fun captureDownload(initial: DownloadEntity) {
+    private suspend fun captureDownload(initial: DownloadEntity, savedBytes: Long = initial.bytesWritten) {
         var current = downloadDao.getByIdOnce(initial.id)
             ?.takeIf { it.ownerId == ownerId && it.ownerEpoch == initial.ownerEpoch }
             ?: return
@@ -583,6 +581,9 @@ class DownloadManagerImpl @Inject constructor(
                     current = current.copy(bytesWritten = 0L, outputUri = null, outputDisplayPath = null, supportsResume = false)
                 }
                 val append = transfer.append
+                if (append && isChangedDownloadSize(current.totalBytes, transfer.totalBytes)) {
+                    throw RestartFromZeroException()
+                }
                 val totalBytes = transfer.totalBytes
                 val supportsResume = transfer.supportsResume
                 val target = runSuspendCatching { createOutputTarget(current, response.header("Content-Type"), append) }
@@ -632,6 +633,12 @@ class DownloadManagerImpl @Inject constructor(
                                 downloadDao.update(current)
                             }
                         }
+                    }
+                    // Closing would report a full disk as a plain IOException, which is retried.
+                    try {
+                        output.flush()
+                    } catch (error: IOException) {
+                        throw DownloadStorageException(error)
                     }
                 }
 
@@ -698,7 +705,7 @@ class DownloadManagerImpl @Inject constructor(
             )
             deleteOutput(current)
             downloadDao.update(reset)
-            captureDownload(reset)
+            captureDownload(reset, savedBytes)
         } catch (error: Throwable) {
             if (downloadDao.getByIdOnce(initial.id) != null) {
                 if (playbackPausedIds.contains(initial.id)) {
@@ -711,7 +718,7 @@ class DownloadManagerImpl @Inject constructor(
                         keepPartialDownload(current, transition.status, transition.reason.orEmpty())
                     }
                 } else {
-                    runSuspendCatching { handleDownloadFailure(current, error) }.onFailure { secondary ->
+                    runSuspendCatching { handleDownloadFailure(current, error, savedBytes) }.onFailure { secondary ->
                         Log.e("DownloadManager", "Unable to record download failure (${secondary.javaClass.simpleName})")
                     }
                 }
@@ -755,14 +762,17 @@ class DownloadManagerImpl @Inject constructor(
         }
     }
 
-    private suspend fun handleDownloadFailure(entity: DownloadEntity, error: Throwable) {
+    private suspend fun handleDownloadFailure(entity: DownloadEntity, error: Throwable, savedBytes: Long) {
         val reason = error.message ?: error::class.java.simpleName
+        // `entity` carries the in-memory byte count, which matches the closed output exactly.
+        val outputResumable = entity.supportsResume && entity.bytesWritten > 0L && !entity.outputUri.isNullOrBlank()
         val transition = transferStateMachine.failure(
-            currentRetryCount = entity.retryCount,
-            kind = if (isTransient(error)) DownloadFailureKind.TRANSIENT else DownloadFailureKind.PERMANENT,
+            currentRetryCount = retryCountAfterAttempt(
+                entity.retryCount, outputResumable, savedBytes, entity.bytesWritten
+            ),
+            kind = classifyDownloadFailure(error, isNetworkAvailable()),
             reason = reason,
-            // `entity` carries the in-memory byte count, which matches the closed output exactly.
-            outputResumable = entity.supportsResume && entity.bytesWritten > 0L && !entity.outputUri.isNullOrBlank()
+            outputResumable = outputResumable
         )
         if (transition.status == DownloadStatus.FAILED) {
             if (transition.resetOutput) {
@@ -893,16 +903,6 @@ class DownloadManagerImpl @Inject constructor(
             }
         }.getOrDefault(false)
         return truncated && outputLength(entity) == length
-    }
-
-    private fun isTransient(error: Throwable): Boolean {
-        if (isPermanentDownloadStorageFailure(error)) return false
-        val httpCode = (error as? HttpDownloadException)?.code
-        return error is SocketException ||
-            error is SocketTimeoutException ||
-            error is ProtocolException ||
-            httpCode != null && httpCode >= 500 ||
-            !isNetworkAvailable()
     }
 
     private fun isNetworkAvailable(): Boolean {
@@ -1137,8 +1137,6 @@ class DownloadManagerImpl @Inject constructor(
         const val FOREGROUND_SERVICE_TIMEOUT_REASON =
             "Download paused because Android exhausted the foreground-service time allowance."
     }
-
-    private class HttpDownloadException(val code: Int) : Exception("HTTP $code")
 
     private class RestartFromZeroException(cause: Throwable? = null) : Exception(cause)
 

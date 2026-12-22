@@ -45,7 +45,7 @@ internal class DownloadTransferStateMachine(
 
     /**
      * @param outputResumable the partial output is byte-exact and the server advertised Range
-     * support. A transient failure then keeps the bytes so the next attempt resumes with `Range`;
+     * support. Any failure but a permanent one then keeps the bytes so a later attempt resumes with `Range`;
      * the 200/206/Content-Range checks on that attempt discard them if the server no longer honours it.
      */
     fun failure(
@@ -56,7 +56,7 @@ internal class DownloadTransferStateMachine(
     ): DownloadFailureTransition {
         require(currentRetryCount >= 0) { "currentRetryCount must be non-negative" }
         val resetOutput = kind == DownloadFailureKind.PERMANENT || !outputResumable
-        if (kind == DownloadFailureKind.PERMANENT || currentRetryCount >= maxRetries) {
+        if (kind != DownloadFailureKind.TRANSIENT || currentRetryCount >= maxRetries) {
             return DownloadFailureTransition(
                 status = DownloadStatus.FAILED,
                 retryCount = 0,
@@ -102,9 +102,61 @@ internal class DownloadTransferStateMachine(
 }
 
 internal enum class DownloadFailureKind {
+    /** Can pass by itself: retried with back-off, the partial output kept. */
     TRANSIENT,
+
+    /** Will not pass by itself (an expired login, say): no retry, but the partial output is kept. */
+    BLOCKED,
+
+    /** The file is gone or the output cannot be written: the partial output is discarded. */
     PERMANENT
 }
+
+internal class HttpDownloadException(val code: Int) : Exception("HTTP $code")
+
+/**
+ * 403, 456 and 458 are how providers refuse a second connection on a one-connection account, so
+ * they pass once that other stream closes; 408, 423 and 429 ask to come back later.
+ */
+private val PASSING_HTTP_CODES = setOf(403, 408, 423, 429, 456, 458)
+private val GONE_HTTP_CODES = setOf(404, 410)
+
+internal fun classifyDownloadFailure(error: Throwable, networkAvailable: Boolean): DownloadFailureKind {
+    if (isPermanentDownloadStorageFailure(error)) return DownloadFailureKind.PERMANENT
+    if (error is HttpDownloadException) {
+        return when {
+            error.code in GONE_HTTP_CODES -> DownloadFailureKind.PERMANENT
+            error.code in PASSING_HTTP_CODES || error.code >= 500 -> DownloadFailureKind.TRANSIENT
+            !networkAvailable -> DownloadFailureKind.TRANSIENT
+            else -> DownloadFailureKind.BLOCKED
+        }
+    }
+    // Sockets, DNS, TLS, stream resets and a body that ended early are all IOExceptions.
+    return if (error is IOException || !networkAvailable) {
+        DownloadFailureKind.TRANSIENT
+    } else {
+        DownloadFailureKind.PERMANENT
+    }
+}
+
+/** An attempt that added this much to the file starts the retry budget over. */
+internal const val DOWNLOAD_RETRY_PROGRESS_BYTES = 4L * 1024L * 1024L
+
+/**
+ * [bytesBefore] is the most an earlier attempt had saved. Only a resumable file that grew past it
+ * counts, so a server that keeps restarting from zero cannot retry for ever.
+ */
+internal fun retryCountAfterAttempt(
+    retryCount: Int,
+    outputResumable: Boolean,
+    bytesBefore: Long,
+    bytesAfter: Long
+): Int =
+    if (outputResumable && bytesAfter - bytesBefore >= DOWNLOAD_RETRY_PROGRESS_BYTES) 0 else retryCount
+
+/** A resumed response that names another size belongs to another file. */
+internal fun isChangedDownloadSize(previousTotal: Long?, currentTotal: Long?): Boolean =
+    previousTotal != null && currentTotal != null && previousTotal != currentTotal
 
 internal enum class DownloadCancellationKind {
     USER,
