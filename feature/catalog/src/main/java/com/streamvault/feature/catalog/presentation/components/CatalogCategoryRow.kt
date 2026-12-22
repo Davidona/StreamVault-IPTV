@@ -92,12 +92,12 @@ fun <T : Any> CategoryRow(
     // Start/end inset of the header and the cards. Screens whose rows must line up with controls above pass 0.
     contentInset: Dp = 20.dp,
     headerTopPadding: Dp = RowHeaderTopPadding,
+    rowState: LazyListState = rememberLazyListState(),
+    firstItemFocusRequester: FocusRequester = remember { FocusRequester() },
     itemContent: @Composable (T) -> Unit
 ) {
     val resolvedContentTypeSelector: (T) -> Any? = contentTypeSelector ?: { null }
-    val firstItemFocusRequester = remember { FocusRequester() }
     val pinFocusRequester = remember { FocusRequester() }
-    val rowState = rememberLazyListState()
     var firstItemSize by remember { mutableStateOf<IntSize?>(null) }
 
     Column(

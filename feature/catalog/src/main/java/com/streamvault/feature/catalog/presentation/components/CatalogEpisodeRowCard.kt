@@ -83,6 +83,9 @@ import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.Episode
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.Series
+import com.streamvault.core.ui.components.streamcheck.StreamCheckBadge
+import com.streamvault.core.ui.components.streamcheck.StreamCheckPill
+import com.streamvault.core.ui.components.streamcheck.streamCheckLabel
 
 @Composable
 fun LiveChannelRowCard(
@@ -91,7 +94,8 @@ fun LiveChannelRowCard(
     nowMs: Long,
     sourceBadgeLabel: String? = null,
     modifier: Modifier = Modifier,
-    rowHeight: Dp = 68.dp
+    rowHeight: Dp = 68.dp,
+    checkBadge: StreamCheckBadge? = null
 ) {
     val isUltraCompact = rowHeight <= 60.dp
     val isDense = rowHeight <= 56.dp
@@ -142,11 +146,16 @@ fun LiveChannelRowCard(
                         horizontalArrangement = Arrangement.spacedBy(badgeSpacing),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        StatusPill(label = stringResource(R.string.card_live_badge), containerColor = AppColors.Live)
+                        // A narrow row has no room for both, and the check result says more than "Live".
+                        if (checkBadge != null) {
+                            StreamCheckPill(checkBadge)
+                        } else {
+                            StatusPill(label = stringResource(R.string.card_live_badge), containerColor = AppColors.Live)
+                        }
                         sourceBadgeLabel?.takeIf { it.isNotBlank() }?.let { label ->
                             StatusPill(
                                 label = label,
-                                modifier = Modifier.widthIn(max = 120.dp),
+                                modifier = Modifier.weight(1f, fill = false).widthIn(max = 120.dp),
                                 containerColor = AppColors.SurfaceEmphasis,
                                 contentColor = AppColors.TextPrimary
                             )
@@ -224,8 +233,10 @@ fun LiveChannelRowSurface(
     isLocked: Boolean = false,
     isReorderMode: Boolean = false,
     isDragging: Boolean = false,
-    rowHeight: Dp = 68.dp
+    rowHeight: Dp = 68.dp,
+    checkBadge: StreamCheckBadge? = null
 ) {
+    val checkLabel = checkBadge?.let { streamCheckLabel(it) }
     var isFocused by remember { mutableStateOf(false) }
     val sounds = rememberTvInteractionSounds()
     val focusRequester = remember { FocusRequester() }
@@ -250,6 +261,10 @@ fun LiveChannelRowSurface(
         if (hasUsableArchive) {
             append(". ")
             append(catchUpLabel)
+        }
+        if (checkLabel != null) {
+            append(". ")
+            append(checkLabel)
         }
     }
     val reducedMotionEnabled = rememberReducedMotionEnabled()
@@ -315,7 +330,8 @@ fun LiveChannelRowSurface(
                 nowMs = nowMs,
                 sourceBadgeLabel = sourceBadgeLabel,
                 modifier = Modifier.fillMaxWidth(),
-                rowHeight = rowHeight
+                rowHeight = rowHeight,
+                checkBadge = checkBadge
             )
             if (isLocked) {
                 Box(

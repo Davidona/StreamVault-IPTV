@@ -6,4 +6,21 @@
     <string name="episode_number_label">第 %1$d 集</string>
     <string name="pin_entry_backspace">删除最后一位数字</string>
     <string name="search_input_clear">清除搜索</string>
+    <string name="stream_check_start">检测频道</string>
+    <string name="stream_check_stop">停止检测</string>
+    <string name="stream_check_hint">测试分辨率、码率和画面</string>
+    <string name="stream_check_progress">已检测 %1$d/%2$d</string>
+    <string name="stream_check_count_working">正常：%1$d</string>
+    <string name="stream_check_count_problems">有问题：%1$d</string>
+    <string name="stream_check_count_unknown">无法检测：%1$d</string>
+    <string name="stream_check_checking">正在检测…</string>
+    <string name="stream_check_checking_again">正在重新检测…</string>
+    <string name="stream_check_working">正常</string>
+    <string name="stream_check_not_working">无法播放</string>
+    <string name="stream_check_black_screen">黑屏</string>
+    <string name="stream_check_audio_only">仅音频</string>
+    <string name="stream_check_unknown">无法检测</string>
+    <string name="stream_check_fps">%1$d 帧/秒</string>
+    <string name="stream_check_mbps">%1$s Mbps</string>
+    <string name="stream_check_kbps">%1$s kbps</string>
 </resources>

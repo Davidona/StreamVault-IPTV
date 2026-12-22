@@ -6,4 +6,21 @@
     <string name="episode_number_label">Aflevering %1$d</string>
     <string name="pin_entry_backspace">Laatste cijfer verwijderen</string>
     <string name="search_input_clear">Zoekopdracht wissen</string>
+    <string name="stream_check_start">Zenders controleren</string>
+    <string name="stream_check_stop">Controle stoppen</string>
+    <string name="stream_check_hint">Test resolutie, bitrate en beeld</string>
+    <string name="stream_check_progress">%1$d van %2$d gecontroleerd</string>
+    <string name="stream_check_count_working">Werkt: %1$d</string>
+    <string name="stream_check_count_problems">Problemen: %1$d</string>
+    <string name="stream_check_count_unknown">Niet te controleren: %1$d</string>
+    <string name="stream_check_checking">Controleren…</string>
+    <string name="stream_check_checking_again">Opnieuw controleren…</string>
+    <string name="stream_check_working">Werkt</string>
+    <string name="stream_check_not_working">Werkt niet</string>
+    <string name="stream_check_black_screen">Zwart beeld</string>
+    <string name="stream_check_audio_only">Alleen audio</string>
+    <string name="stream_check_unknown">Niet te controleren</string>
+    <string name="stream_check_fps">%1$d fps</string>
+    <string name="stream_check_mbps">%1$s Mbps</string>
+    <string name="stream_check_kbps">%1$s kbps</string>
 </resources>

@@ -6,4 +6,21 @@
     <string name="episode_number_label">Серія %1$d</string>
     <string name="pin_entry_backspace">Видалити останню цифру</string>
     <string name="search_input_clear">Очистити пошук</string>
+    <string name="stream_check_start">Перевірити канали</string>
+    <string name="stream_check_stop">Зупинити перевірку</string>
+    <string name="stream_check_hint">Перевіряє роздільність, бітрейт і зображення</string>
+    <string name="stream_check_progress">Перевірено %1$d з %2$d</string>
+    <string name="stream_check_count_working">Працюють: %1$d</string>
+    <string name="stream_check_count_problems">З проблемами: %1$d</string>
+    <string name="stream_check_count_unknown">Не перевірено: %1$d</string>
+    <string name="stream_check_checking">Перевірка…</string>
+    <string name="stream_check_checking_again">Повторна перевірка…</string>
+    <string name="stream_check_working">Працює</string>
+    <string name="stream_check_not_working">Не працює</string>
+    <string name="stream_check_black_screen">Чорний екран</string>
+    <string name="stream_check_audio_only">Лише звук</string>
+    <string name="stream_check_unknown">Не вдалося перевірити</string>
+    <string name="stream_check_fps">%1$d кадр/с</string>
+    <string name="stream_check_mbps">%1$s Мбіт/с</string>
+    <string name="stream_check_kbps">%1$s кбіт/с</string>
 </resources>

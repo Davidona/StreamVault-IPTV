@@ -62,6 +62,9 @@ import com.streamvault.core.ui.accessibility.rememberReducedMotionEnabled
 import com.streamvault.feature.catalog.presentation.components.MoviePosterCard
 import com.streamvault.feature.catalog.presentation.components.SeriesPosterCard
 import com.streamvault.core.ui.components.shell.ArtworkPillAlpha
+import com.streamvault.core.ui.components.streamcheck.StreamCheckBadge
+import com.streamvault.core.ui.components.streamcheck.StreamCheckPill
+import com.streamvault.core.ui.components.streamcheck.streamCheckLabel
 import com.streamvault.core.ui.components.shell.StatusPill
 import com.streamvault.core.ui.design.contentOnColor
 import com.streamvault.feature.catalog.presentation.components.formatVodRatingLabel
@@ -187,9 +190,11 @@ fun ChannelCard(
     isDragging: Boolean = false,
     isRecording: Boolean = false,
     isScheduledRecording: Boolean = false,
+    checkBadge: StreamCheckBadge? = null,
     focusRequester: androidx.compose.ui.focus.FocusRequester? = null
 ) {
     val channelCardShape = LocalAppShapes.current.small
+    val checkLabel = checkBadge?.let { streamCheckLabel(it) }
     val hasUsableArchive = channel.archivePlaybackCapability().canBuildReplayCandidate
     val channelDescription = buildString {
         append(
@@ -209,6 +214,10 @@ fun ChannelCard(
             if (hasUsableArchive) {
                 append(". ")
                 append(stringResource(R.string.a11y_catch_up_available))
+            }
+            if (checkLabel != null) {
+                append(". ")
+                append(checkLabel)
             }
         }
     }
@@ -291,11 +300,14 @@ fun ChannelCard(
             }
         }
 
-        if (!isLocked) {
+        if (!isLocked) Column(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(6.dp),
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
             Row(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(6.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -307,7 +319,7 @@ fun ChannelCard(
                         modifier = Modifier.size(14.dp)
                     )
                 }
-                if (channel.errorCount > 0) {
+                if (channel.errorCount > 0 && checkBadge?.isVerdict != true) {
                     StatusPill(label = stringResource(R.string.badge_error), containerColor = AccentRed, cornerRadius = 4.dp, horizontalPadding = 6.dp, verticalPadding = 2.dp)
                 }
                 if (hasUsableArchive) {
@@ -336,6 +348,7 @@ fun ChannelCard(
                     containerAlpha = ArtworkPillAlpha
                 )
             }
+            checkBadge?.let { StreamCheckPill(it, cornerRadius = 4.dp, compact = true) }
         }
 
         if (isLocked) {

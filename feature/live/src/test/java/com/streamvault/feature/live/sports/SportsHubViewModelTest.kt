@@ -198,7 +198,7 @@ class SportsHubViewModelTest {
         store.clear()
         withContext(Dispatchers.IO) { delay(1_100L) }
 
-        val second = SportsHubViewModel(repository)
+        val second = SportsHubViewModel(repository, mock<com.streamvault.domain.streamcheck.ChannelStreamChecker>())
 
         assertThat(second.uiState.value.events).isEmpty()
     }
@@ -581,7 +581,7 @@ class SportsHubViewModelTest {
         SportsHubDispatchers(dispatcher, dispatcher),
     )
 
-    private fun createModel(repository: SportsHubRepository = createRepository()) = SportsHubViewModel(repository)
+    private fun createModel(repository: SportsHubRepository = createRepository()) = SportsHubViewModel(repository, mock<com.streamvault.domain.streamcheck.ChannelStreamChecker>())
         .also { model ->
             store.put("sports-${modelCount++}", model)
             model.viewModelScope.launch { model.uiState.collect {} }

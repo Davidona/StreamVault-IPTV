@@ -6,4 +6,21 @@
     <string name="episode_number_label">Bölüm %1$d</string>
     <string name="pin_entry_backspace">Son rakamı sil</string>
     <string name="search_input_clear">Aramayı temizle</string>
+    <string name="stream_check_start">Kanalları denetle</string>
+    <string name="stream_check_stop">Denetimi durdur</string>
+    <string name="stream_check_hint">Çözünürlük, bit hızı ve görüntüyü sınar</string>
+    <string name="stream_check_progress">%1$d / %2$d denetlendi</string>
+    <string name="stream_check_count_working">Çalışıyor: %1$d</string>
+    <string name="stream_check_count_problems">Sorunlu: %1$d</string>
+    <string name="stream_check_count_unknown">Denetlenemedi: %1$d</string>
+    <string name="stream_check_checking">Denetleniyor…</string>
+    <string name="stream_check_checking_again">Yeniden denetleniyor…</string>
+    <string name="stream_check_working">Çalışıyor</string>
+    <string name="stream_check_not_working">Çalışmıyor</string>
+    <string name="stream_check_black_screen">Siyah ekran</string>
+    <string name="stream_check_audio_only">Yalnızca ses</string>
+    <string name="stream_check_unknown">Denetlenemedi</string>
+    <string name="stream_check_fps">%1$d fps</string>
+    <string name="stream_check_mbps">%1$s Mb/sn</string>
+    <string name="stream_check_kbps">%1$s kb/sn</string>
 </resources>

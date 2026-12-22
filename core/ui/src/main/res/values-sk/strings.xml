@@ -6,4 +6,21 @@
     <string name="episode_number_label">Epizóda %1$d</string>
     <string name="pin_entry_backspace">Zmazať poslednú číslicu</string>
     <string name="search_input_clear">Vymazať hľadanie</string>
+    <string name="stream_check_start">Skontrolovať kanály</string>
+    <string name="stream_check_stop">Zastaviť kontrolu</string>
+    <string name="stream_check_hint">Overí rozlíšenie, dátový tok a obraz</string>
+    <string name="stream_check_progress">Skontrolované %1$d z %2$d</string>
+    <string name="stream_check_count_working">Funguje: %1$d</string>
+    <string name="stream_check_count_problems">S problémom: %1$d</string>
+    <string name="stream_check_count_unknown">Nedá sa overiť: %1$d</string>
+    <string name="stream_check_checking">Kontroluje sa…</string>
+    <string name="stream_check_checking_again">Kontroluje sa znova…</string>
+    <string name="stream_check_working">Funguje</string>
+    <string name="stream_check_not_working">Nefunguje</string>
+    <string name="stream_check_black_screen">Čierna obrazovka</string>
+    <string name="stream_check_audio_only">Iba zvuk</string>
+    <string name="stream_check_unknown">Nedá sa overiť</string>
+    <string name="stream_check_fps">%1$d sn./s</string>
+    <string name="stream_check_mbps">%1$s Mb/s</string>
+    <string name="stream_check_kbps">%1$s kb/s</string>
 </resources>

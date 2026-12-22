@@ -6,4 +6,21 @@
     <string name="episode_number_label">Episode %1$d</string>
     <string name="pin_entry_backspace">Burahin ang huling digit</string>
     <string name="search_input_clear">I-clear ang paghahanap</string>
+    <string name="stream_check_start">Suriin ang mga channel</string>
+    <string name="stream_check_stop">Ihinto ang pagsusuri</string>
+    <string name="stream_check_hint">Sinusubok ang resolution, bitrate at larawan</string>
+    <string name="stream_check_progress">Nasuri ang %1$d sa %2$d</string>
+    <string name="stream_check_count_working">Gumagana: %1$d</string>
+    <string name="stream_check_count_problems">May problema: %1$d</string>
+    <string name="stream_check_count_unknown">Hindi nasuri: %1$d</string>
+    <string name="stream_check_checking">Sinusuri…</string>
+    <string name="stream_check_checking_again">Sinusuring muli…</string>
+    <string name="stream_check_working">Gumagana</string>
+    <string name="stream_check_not_working">Hindi gumagana</string>
+    <string name="stream_check_black_screen">Itim ang screen</string>
+    <string name="stream_check_audio_only">Audio lang</string>
+    <string name="stream_check_unknown">Hindi nasuri</string>
+    <string name="stream_check_fps">%1$d fps</string>
+    <string name="stream_check_mbps">%1$s Mbps</string>
+    <string name="stream_check_kbps">%1$s kbps</string>
 </resources>

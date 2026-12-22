@@ -6,4 +6,21 @@
     <string name="episode_number_label">Epizoda %1$d</string>
     <string name="pin_entry_backspace">Izbriši zadnju znamenku</string>
     <string name="search_input_clear">Očisti pretragu</string>
+    <string name="stream_check_start">Provjeri kanale</string>
+    <string name="stream_check_stop">Zaustavi provjeru</string>
+    <string name="stream_check_hint">Provjerava razlučivost, brzinu prijenosa i sliku</string>
+    <string name="stream_check_progress">Provjereno %1$d od %2$d</string>
+    <string name="stream_check_count_working">Radi: %1$d</string>
+    <string name="stream_check_count_problems">Problemi: %1$d</string>
+    <string name="stream_check_count_unknown">Nije provjereno: %1$d</string>
+    <string name="stream_check_checking">Provjera…</string>
+    <string name="stream_check_checking_again">Ponovna provjera…</string>
+    <string name="stream_check_working">Radi</string>
+    <string name="stream_check_not_working">Ne radi</string>
+    <string name="stream_check_black_screen">Crni zaslon</string>
+    <string name="stream_check_audio_only">Samo zvuk</string>
+    <string name="stream_check_unknown">Provjera nije uspjela</string>
+    <string name="stream_check_fps">%1$d fps</string>
+    <string name="stream_check_mbps">%1$s Mbps</string>
+    <string name="stream_check_kbps">%1$s kbps</string>
 </resources>

@@ -6,4 +6,21 @@
     <string name="episode_number_label">الحلقة %1$d</string>
     <string name="pin_entry_backspace">حذف الرقم الأخير</string>
     <string name="search_input_clear">مسح البحث</string>
+    <string name="stream_check_start">فحص القنوات</string>
+    <string name="stream_check_stop">إيقاف الفحص</string>
+    <string name="stream_check_hint">يختبر الدقة ومعدل البت والصورة</string>
+    <string name="stream_check_progress">تم فحص %1$d من %2$d</string>
+    <string name="stream_check_count_working">تعمل: %1$d</string>
+    <string name="stream_check_count_problems">بها مشاكل: %1$d</string>
+    <string name="stream_check_count_unknown">تعذّر فحصها: %1$d</string>
+    <string name="stream_check_checking">جارٍ الفحص…</string>
+    <string name="stream_check_checking_again">جارٍ إعادة الفحص…</string>
+    <string name="stream_check_working">تعمل</string>
+    <string name="stream_check_not_working">لا تعمل</string>
+    <string name="stream_check_black_screen">شاشة سوداء</string>
+    <string name="stream_check_audio_only">صوت فقط</string>
+    <string name="stream_check_unknown">تعذّر الفحص</string>
+    <string name="stream_check_fps">%1$d إطار/ث</string>
+    <string name="stream_check_mbps">%1$s ميغابت/ث</string>
+    <string name="stream_check_kbps">%1$s كيلوبت/ث</string>
 </resources>

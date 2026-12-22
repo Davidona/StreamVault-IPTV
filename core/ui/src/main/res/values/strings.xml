@@ -6,4 +6,21 @@
     <string name="episode_number_label">Episode %1$d</string>
     <string name="pin_entry_backspace">Delete last digit</string>
     <string name="search_input_clear">Clear search</string>
+    <string name="stream_check_start">Check channels</string>
+    <string name="stream_check_stop">Stop check</string>
+    <string name="stream_check_hint">Tests resolution, bitrate and picture</string>
+    <string name="stream_check_progress">Checked %1$d of %2$d</string>
+    <string name="stream_check_count_working">Working: %1$d</string>
+    <string name="stream_check_count_problems">Problems: %1$d</string>
+    <string name="stream_check_count_unknown">Couldn\'t check: %1$d</string>
+    <string name="stream_check_checking">Checking…</string>
+    <string name="stream_check_checking_again">Checking again…</string>
+    <string name="stream_check_working">Working</string>
+    <string name="stream_check_not_working">Not working</string>
+    <string name="stream_check_black_screen">Black screen</string>
+    <string name="stream_check_audio_only">Audio only</string>
+    <string name="stream_check_unknown">Couldn\'t check</string>
+    <string name="stream_check_fps">%1$d fps</string>
+    <string name="stream_check_mbps">%1$s Mbps</string>
+    <string name="stream_check_kbps">%1$s kbps</string>
 </resources>

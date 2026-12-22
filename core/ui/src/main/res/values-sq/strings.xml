@@ -6,4 +6,21 @@
     <string name="episode_number_label">Episodi %1$d</string>
     <string name="pin_entry_backspace">Fshi shifrën e fundit</string>
     <string name="search_input_clear">Pastro kërkimin</string>
+    <string name="stream_check_start">Kontrollo kanalet</string>
+    <string name="stream_check_stop">Ndalo kontrollin</string>
+    <string name="stream_check_hint">Teston rezolucionin, bitrate-in dhe figurën</string>
+    <string name="stream_check_progress">U kontrolluan %1$d nga %2$d</string>
+    <string name="stream_check_count_working">Funksionojnë: %1$d</string>
+    <string name="stream_check_count_problems">Me probleme: %1$d</string>
+    <string name="stream_check_count_unknown">Të pakontrolluara: %1$d</string>
+    <string name="stream_check_checking">Po kontrollohet…</string>
+    <string name="stream_check_checking_again">Po rikontrollohet…</string>
+    <string name="stream_check_working">Funksionon</string>
+    <string name="stream_check_not_working">Nuk funksionon</string>
+    <string name="stream_check_black_screen">Ekran i zi</string>
+    <string name="stream_check_audio_only">Vetëm audio</string>
+    <string name="stream_check_unknown">Nuk u kontrollua dot</string>
+    <string name="stream_check_fps">%1$d fps</string>
+    <string name="stream_check_mbps">%1$s Mbps</string>
+    <string name="stream_check_kbps">%1$s kbps</string>
 </resources>

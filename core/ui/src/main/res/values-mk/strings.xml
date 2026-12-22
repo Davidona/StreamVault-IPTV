@@ -6,4 +6,21 @@
     <string name="episode_number_label">Епизода %1$d</string>
     <string name="pin_entry_backspace">Избриши ја последната цифра</string>
     <string name="search_input_clear">Исчисти го пребарувањето</string>
+    <string name="stream_check_start">Провери канали</string>
+    <string name="stream_check_stop">Запри проверка</string>
+    <string name="stream_check_hint">Проверува резолуција, битрејт и слика</string>
+    <string name="stream_check_progress">Проверени %1$d од %2$d</string>
+    <string name="stream_check_count_working">Работат: %1$d</string>
+    <string name="stream_check_count_problems">Со проблем: %1$d</string>
+    <string name="stream_check_count_unknown">Непроверени: %1$d</string>
+    <string name="stream_check_checking">Се проверува…</string>
+    <string name="stream_check_checking_again">Повторна проверка…</string>
+    <string name="stream_check_working">Работи</string>
+    <string name="stream_check_not_working">Не работи</string>
+    <string name="stream_check_black_screen">Црн екран</string>
+    <string name="stream_check_audio_only">Само звук</string>
+    <string name="stream_check_unknown">Не може да се провери</string>
+    <string name="stream_check_fps">%1$d fps</string>
+    <string name="stream_check_mbps">%1$s Mbps</string>
+    <string name="stream_check_kbps">%1$s kbps</string>
 </resources>

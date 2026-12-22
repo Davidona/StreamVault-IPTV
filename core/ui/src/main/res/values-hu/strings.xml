@@ -6,4 +6,21 @@
     <string name="episode_number_label">%1$d. epizód</string>
     <string name="pin_entry_backspace">Utolsó számjegy törlése</string>
     <string name="search_input_clear">Keresés törlése</string>
+    <string name="stream_check_start">Csatornák ellenőrzése</string>
+    <string name="stream_check_stop">Ellenőrzés leállítása</string>
+    <string name="stream_check_hint">Felbontás, bitráta és kép tesztelése</string>
+    <string name="stream_check_progress">Ellenőrizve: %1$d / %2$d</string>
+    <string name="stream_check_count_working">Működik: %1$d</string>
+    <string name="stream_check_count_problems">Hibás: %1$d</string>
+    <string name="stream_check_count_unknown">Nem ellenőrizhető: %1$d</string>
+    <string name="stream_check_checking">Ellenőrzés…</string>
+    <string name="stream_check_checking_again">Újraellenőrzés…</string>
+    <string name="stream_check_working">Működik</string>
+    <string name="stream_check_not_working">Nem működik</string>
+    <string name="stream_check_black_screen">Fekete képernyő</string>
+    <string name="stream_check_audio_only">Csak hang</string>
+    <string name="stream_check_unknown">Nem ellenőrizhető</string>
+    <string name="stream_check_fps">%1$d fps</string>
+    <string name="stream_check_mbps">%1$s Mbit/s</string>
+    <string name="stream_check_kbps">%1$s kbit/s</string>
 </resources>

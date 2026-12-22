@@ -1,16 +1,28 @@
 package com.streamvault.feature.live.sports
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.streamvault.domain.model.Channel
+import com.streamvault.domain.streamcheck.ChannelStreamChecker
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 
 @HiltViewModel
 internal class SportsHubViewModel @Inject constructor(
     private val repository: SportsHubRepository,
+    private val streamChecker: ChannelStreamChecker,
 ) : ViewModel() {
     init {
         repository.refreshPresentationNow()
+        streamChecker.dropStaleResults()
     }
+
+    val channelChecks = streamChecker.states
+    val channelCheckProgress = streamChecker.progress
+    val channelCheckRanking = streamChecker.ranking
+
+    fun checkChannels(channels: List<Channel>) = streamChecker.start(viewModelScope, channels)
+    fun stopChannelCheck() = streamChecker.stop()
 
     val uiState = repository.uiState
 
