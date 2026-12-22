@@ -258,6 +258,8 @@ class M3uClassificationRepositoryImpl @Inject constructor(
             categoryId = liveDestination.id,
             categoryName = liveDestination.name,
             streamUrl = movie.streamUrl,
+            // Its playlist position is unknown until the next refresh: last, as a new row was before.
+            sortOrder = Int.MAX_VALUE,
             providerId = providerId,
             isAdult = movie.isAdult,
             playbackMetadataJson = movie.playbackMetadataJson
@@ -289,6 +291,8 @@ class M3uClassificationRepositoryImpl @Inject constructor(
             categoryId = liveDestination.id,
             categoryName = liveDestination.name,
             streamUrl = episode.streamUrl,
+            // Its playlist position is unknown until the next refresh: last, as a new row was before.
+            sortOrder = Int.MAX_VALUE,
             providerId = providerId,
             isAdult = episode.isAdult
         )

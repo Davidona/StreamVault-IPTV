@@ -213,8 +213,8 @@ data class BackupRestoreCheckpointEntity(
         Index(value = ["provider_id", "stream_id"], unique = true),
         Index(value = ["logical_group_id"]),
         Index(value = ["provider_id", "category_id", "logical_group_id"]),
-        Index(value = ["provider_id", "number", "id"]),
-        Index(value = ["provider_id", "category_id", "number", "id"])
+        Index(value = ["provider_id", "number", "sort_order", "id"]),
+        Index(value = ["provider_id", "category_id", "number", "sort_order", "id"])
     ]
 )
 data class ChannelEntity(
@@ -229,6 +229,8 @@ data class ChannelEntity(
     @ColumnInfo(name = "stream_url") val streamUrl: String = "",
     @ColumnInfo(name = "epg_channel_id") val epgChannelId: String? = null,
     val number: Int = 0,
+    /** Position in an M3U playlist, from 1; 0 for other sources. Orders channels with the same number. */
+    @ColumnInfo(name = "sort_order") val sortOrder: Int = 0,
     @ColumnInfo(name = "catch_up_supported") val catchUpSupported: Boolean = false,
     @ColumnInfo(name = "catch_up_days") val catchUpDays: Int = 0,
     val catchUpSource: String? = null,
@@ -256,6 +258,8 @@ data class ChannelBrowseEntity(
     @ColumnInfo(name = "stream_url") val streamUrl: String = "",
     @ColumnInfo(name = "epg_channel_id") val epgChannelId: String? = null,
     val number: Int = 0,
+    /** Position in an M3U playlist, from 1; 0 for other sources. Orders channels with the same number. */
+    @ColumnInfo(name = "sort_order") val sortOrder: Int = 0,
     @ColumnInfo(name = "catch_up_supported") val catchUpSupported: Boolean = false,
     @ColumnInfo(name = "catch_up_days") val catchUpDays: Int = 0,
     val catchUpSource: String? = null,
@@ -688,6 +692,8 @@ data class ChannelImportStageEntity(
     @ColumnInfo(name = "stream_url") val streamUrl: String = "",
     @ColumnInfo(name = "epg_channel_id") val epgChannelId: String? = null,
     val number: Int = 0,
+    /** Position in an M3U playlist, from 1; 0 for other sources. Orders channels with the same number. */
+    @ColumnInfo(name = "sort_order") val sortOrder: Int = 0,
     @ColumnInfo(name = "catch_up_supported") val catchUpSupported: Boolean = false,
     @ColumnInfo(name = "catch_up_days") val catchUpDays: Int = 0,
     val catchUpSource: String? = null,

@@ -183,6 +183,8 @@ internal class SyncManagerM3uImporter(
         var liveCount = 0
         var movieCount = 0
         var parsedCount = 0
+        // Playlist position of the latest channel row, stored as its sort order.
+        var channelPosition = 0
         var invalidEntryCount = 0
         var xtreamSeriesEpisodeCount = 0
         var nextMilestone = M3U_PROGRESS_INTERVAL
@@ -208,6 +210,7 @@ internal class SyncManagerM3uImporter(
             liveCount = 0
             movieCount = 0
             parsedCount = 0
+            channelPosition = 0
             invalidEntryCount = 0
             xtreamSeriesEpisodeCount = 0
             nextMilestone = M3U_PROGRESS_INTERVAL
@@ -338,6 +341,7 @@ internal class SyncManagerM3uImporter(
                                     categoryName = groupTitle,
                                     epgChannelId = entry.tvgId ?: entry.tvgName,
                                     number = (entry.tvgChno ?: 0).coerceAtLeast(0),
+                                    sortOrder = ++channelPosition,
                                     streamUrl = entry.url,
                                     catchUpSupported = !entry.catchUp.isNullOrBlank() ||
                                         !entry.catchUpSource.isNullOrBlank() ||
@@ -440,6 +444,7 @@ internal class SyncManagerM3uImporter(
                                     categoryName = groupTitle,
                                     epgChannelId = entry.tvgId ?: entry.tvgName,
                                     number = (entry.tvgChno ?: 0).coerceAtLeast(0),
+                                    sortOrder = ++channelPosition,
                                     streamUrl = entry.url,
                                     catchUpSupported = !entry.catchUp.isNullOrBlank() ||
                                         !entry.catchUpSource.isNullOrBlank() ||

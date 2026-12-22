@@ -16,6 +16,7 @@ All notable product changes are recorded in this document.
 - The startup channel no longer opens a locked, adult or hidden channel without a PIN. The next allowed favourite or recent channel plays instead, or Live TV opens.
 - Split screen no longer plays a locked channel without the PIN. You are asked for it from Live TV and from the split screen channel picker, and locked channels are removed from split screen after the app locks again.
 - The "Play channel" remote button on Live TV now asks for the PIN on a locked channel, like a normal click does.
+- Channels from an M3U playlist now appear in the playlist's order, so "Move up" and "Move down" in your own playlists show in Live TV. Refresh the playlist once after updating.
 
 ## [1.3.0]
 

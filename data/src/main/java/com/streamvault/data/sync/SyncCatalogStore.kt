@@ -244,6 +244,7 @@ internal class SyncCatalogStore(
                     } else if (sectionOpen(providerId, ContentType.LIVE)) {
                         val bindingFloor = userContentBinder.captureLiveFloor(providerId)
                         catalogSyncDao.updateChangedChannelsFromStage(providerId, sessionId)
+                        updateChannelPositions(providerId, sessionId)
                         catalogSyncDao.insertMissingChannelsFromStage(providerId, sessionId)
                         completeCategoryIds.chunked(CATEGORY_SCOPE_QUERY_CHUNK_SIZE).forEach { ids ->
                             if (ids.isNotEmpty()) {
@@ -880,10 +881,20 @@ internal class SyncCatalogStore(
         }
     }
 
+    private suspend fun updateChannelPositions(
+        providerId: Long,
+        sessionId: Long,
+        fromKey: Long = Long.MIN_VALUE,
+        toKey: Long = Long.MAX_VALUE
+    ) = catalogSyncDao.updateChannelPositionsFromStage(providerId, sessionId, fromKey, toKey) { update ->
+        transactionRunner.keepingChannelSearchIndex(update)
+    }
+
     private suspend fun applyChannels(providerId: Long, sessionId: Long) {
         if (!sectionOpen(providerId, ContentType.LIVE)) return
         val bindingFloor = userContentBinder.captureLiveFloor(providerId)
         catalogSyncDao.updateChangedChannelsFromStage(providerId, sessionId)
+        updateChannelPositions(providerId, sessionId)
         catalogSyncDao.insertMissingChannelsFromStage(providerId, sessionId)
         catalogSyncDao.deleteStaleChannelsForStage(providerId, sessionId)
         userContentBinder.bindLive(providerId, bindingFloor)
@@ -898,6 +909,7 @@ internal class SyncCatalogStore(
         if (!sectionOpen(providerId, ContentType.LIVE)) return
         val bindingFloor = userContentBinder.captureLiveFloor(providerId)
         catalogSyncDao.updateChangedChannelsFromStage(providerId, sessionId)
+        updateChannelPositions(providerId, sessionId)
         catalogSyncDao.insertMissingChannelsFromStage(providerId, sessionId)
         // Intentionally no stale deletion — partial or overflow commits must not remove
         // channels that were not part of the successfully fetched subset.
@@ -1064,7 +1076,10 @@ internal class SyncCatalogStore(
     ): List<suspend () -> Unit> {
         val ranges = batchRanges(batchKeys { catalogSyncDao.getChannelBatchKeys(providerId, sessionId) })
         return ranges.map { (from, to) ->
-            suspend { catalogSyncDao.updateChangedChannelsFromStageInRange(providerId, sessionId, from, to) }
+            suspend {
+                catalogSyncDao.updateChangedChannelsFromStageInRange(providerId, sessionId, from, to)
+                updateChannelPositions(providerId, sessionId, from, to)
+            }
         } + ranges.map { (from, to) ->
             suspend { catalogSyncDao.insertMissingChannelsFromStageInRange(providerId, sessionId, from, to) }
         } + if (includeDeletes) {
@@ -1261,6 +1276,7 @@ internal class SyncCatalogStore(
                     streamUrl = channel.streamUrl,
                     epgChannelId = channel.epgChannelId,
                     number = channel.number,
+                    sortOrder = channel.sortOrder,
                     catchUpSupported = channel.catchUpSupported,
                     catchUpDays = channel.catchUpDays,
                     catchUpSource = channel.catchUpSource,

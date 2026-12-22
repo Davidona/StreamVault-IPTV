@@ -89,10 +89,10 @@ class CatalogIndexPagingSearchDaoTest {
 
         val plan = mutableListOf<String>()
         database.openHelper.readableDatabase
-            .query("EXPLAIN QUERY PLAN SELECT id FROM channels WHERE provider_id = 1 ORDER BY number ASC, id ASC LIMIT 10")
+            .query("EXPLAIN QUERY PLAN SELECT id FROM channels WHERE provider_id = 1 ORDER BY number ASC, sort_order ASC, id ASC LIMIT 10")
             .use { while (it.moveToNext()) plan += it.getString(3) }
         assertTrue(plan.toString(), plan.none { it.contains("TEMP B-TREE") })
-        assertTrue(plan.toString(), plan.any { it.contains("index_channels_provider_id_number_id") })
+        assertTrue(plan.toString(), plan.any { it.contains("index_channels_provider_id_number_sort_order_id") })
     }
 
     @Test

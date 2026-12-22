@@ -93,6 +93,7 @@ class ChannelRepositoryImpl @Inject constructor(
     private val channelNumberComparator = compareBy<Channel>(
         { it.number <= 0 },
         { it.number.takeIf { number -> number > 0 } ?: Int.MAX_VALUE },
+        { it.sortOrder },
         { it.name.lowercase() }
     )
 
@@ -634,6 +635,8 @@ class ChannelRepositoryImpl @Inject constructor(
                 streamUrl = selectedVariant.streamUrl,
                 epgChannelId = selectedVariant.epgChannelId,
                 number = representative.number,
+                // The group sits where the playlist first lists it, whichever variant is selected.
+                sortOrder = groupEntities.minOf { it.sortOrder },
                 isFavorite = false,
                 catchUpSupported = selectedVariant.catchUpSupported,
                 catchUpDays = selectedVariant.catchUpDays,
@@ -970,6 +973,7 @@ class ChannelRepositoryImpl @Inject constructor(
             streamUrl = streamUrl,
             epgChannelId = epgChannelId,
             number = number,
+            sortOrder = sortOrder,
             isFavorite = false,
             catchUpSupported = catchUpSupported,
             catchUpDays = catchUpDays,

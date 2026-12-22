@@ -37,7 +37,9 @@ data class Channel(
      * and provider order still work; only what is shown changes. Read numbers for display through
      * [displayNumber].
      */
-    val numberVisible: Boolean = true
+    val numberVisible: Boolean = true,
+    /** Position in an M3U playlist, from 1; 0 for other sources. Orders channels with the same [number]. */
+    val sortOrder: Int = 0
 ) {
     init {
         require(number >= 0) { "number must be non-negative" }

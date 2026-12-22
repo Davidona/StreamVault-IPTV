@@ -327,6 +327,23 @@ class ChannelRepositoryImplTest {
     }
 
     @Test
+    fun `unnumbered channels keep their playlist position instead of sorting by name`() = runTest {
+        whenever(channelDao.getByCategoryWithoutErrors(7L, 10L)).thenReturn(
+            flowOf(
+                listOf(
+                    ChannelBrowseEntity(id = 2L, streamId = 102L, name = "Zulu", categoryId = 10L, streamUrl = "https://stream/2", sortOrder = 1, providerId = 7L),
+                    ChannelBrowseEntity(id = 1L, streamId = 101L, name = "Alpha", categoryId = 10L, streamUrl = "https://stream/1", sortOrder = 2, providerId = 7L)
+                )
+            )
+        )
+        whenever(parentalControlManager.unlockedCategoriesForProvider(7L)).thenReturn(flowOf(emptySet()))
+
+        val result = createRepository().getChannelsWithoutErrors(7L, 10L).first()
+
+        assertThat(result.map { it.name }).containsExactly("Zulu", "Alpha").inOrder()
+    }
+
+    @Test
     fun `unlocked presentation retains original category protection on variants`() = runTest {
         whenever(channelDao.getByCategory(7L, 10L)).thenReturn(flowOf(listOf(
             ChannelBrowseEntity(id = 1L, streamId = 101L, name = "News", categoryId = 10L,
