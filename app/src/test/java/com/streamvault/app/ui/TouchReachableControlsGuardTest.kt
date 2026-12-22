@@ -109,6 +109,7 @@ class TouchReachableControlsGuardTest {
         // File name to the number of raw calls whose modifier is built in a variable above the call and already
         // contains mouseClickable.
         val modifierBuiltElsewhere = mapOf(
+            "CenteredButton.kt" to 1, // The Tv… wrappers that call it pass a modifier with mouseClickable
             "SearchScreen.kt" to 1, // SearchActionButton: baseModifier ends in .mouseClickable(onClick = onClick)
         )
     }
