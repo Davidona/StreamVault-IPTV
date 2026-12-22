@@ -74,6 +74,11 @@ import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
 import com.streamvault.core.ui.components.phone.PhoneSectionHeader
 import com.streamvault.core.ui.components.shell.LocalPhoneContentGutter
+import com.streamvault.core.ui.components.streamcheck.StreamCheckBadge
+import com.streamvault.core.ui.components.streamcheck.StreamCheckBar
+import com.streamvault.core.ui.components.streamcheck.StreamCheckPill
+import com.streamvault.core.ui.components.streamcheck.StreamCheckSession
+import com.streamvault.core.ui.components.streamcheck.streamCheckLabel
 import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.FocusOverflowPadding
@@ -92,6 +97,7 @@ import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.core.ui.layout.isRoomyPhoneLayout
 import com.streamvault.core.ui.layout.isWidePhoneLayout
 import com.streamvault.domain.model.Channel
+import com.streamvault.domain.streamcheck.rankedByCheck
 import com.streamvault.domain.sports.provider.ProviderAttributionFormat
 import com.streamvault.domain.sports.provider.ProviderStandingGroup
 import com.streamvault.feature.live.R
@@ -160,6 +166,7 @@ internal fun SportsHubLayoutContent(
     onLoadStandings: suspend (SportsEvent) -> LoadedSportsStandings?,
     onLoadExtraDetails: suspend (SportsEvent) -> LoadedSportsEventExtraDetails?,
     onPlayBroadcast: (SportsBroadcast) -> Unit,
+    channelChecks: ChannelChecksUi = ChannelChecksUi(),
 ) {
     if (currentAppLayout().isPhone) {
         SportsHubPhoneContent(
@@ -178,6 +185,7 @@ internal fun SportsHubLayoutContent(
             onLoadStandings = onLoadStandings,
             onLoadExtraDetails = onLoadExtraDetails,
             onPlayBroadcast = onPlayBroadcast,
+            channelChecks = channelChecks,
         )
     } else {
         SportsHubContent(
@@ -196,6 +204,7 @@ internal fun SportsHubLayoutContent(
             onLoadStandings = onLoadStandings,
             onLoadExtraDetails = onLoadExtraDetails,
             onPlayBroadcast = onPlayBroadcast,
+            channelChecks = channelChecks,
         )
     }
 }
@@ -231,6 +240,7 @@ internal fun SportsHubPhoneContent(
     onLoadStandings: suspend (SportsEvent) -> LoadedSportsStandings?,
     onLoadExtraDetails: suspend (SportsEvent) -> LoadedSportsEventExtraDetails?,
     onPlayBroadcast: (SportsBroadcast) -> Unit,
+    channelChecks: ChannelChecksUi = ChannelChecksUi(),
 ) {
     var detailsEvent by remember { mutableStateOf<SportsEvent?>(null) }
     var manualPickerEvent by remember { mutableStateOf<SportsEvent?>(null) }
@@ -440,6 +450,7 @@ internal fun SportsHubPhoneContent(
         PhoneEventDetailsSheet(
             event = event,
             nowMillis = state.nowMillis,
+            channelChecks = channelChecks,
             onLoadStandings = onLoadStandings,
             onLoadExtraDetails = onLoadExtraDetails,
             onDismiss = { detailsEvent = null },
@@ -874,10 +885,12 @@ private fun PhoneChannelButton(
     channel: Channel,
     primary: Boolean,
     modifier: Modifier = Modifier,
+    checkBadge: StreamCheckBadge? = null,
     onClick: () -> Unit,
 ) {
     val spacing = LocalAppSpacing.current
-    val accessibilityLabel = stringResource(R.string.live_sports_play_channel_content_description, channel.name)
+    val playLabel = stringResource(R.string.live_sports_play_channel_content_description, channel.name)
+    val accessibilityLabel = listOfNotNull(playLabel, checkBadge?.let { streamCheckLabel(it) }).joinToString(". ")
     val buttonModifier = modifier.semantics { contentDescription = accessibilityLabel }
     val padding = PaddingValues(horizontal = spacing.md, vertical = spacing.xs)
     val label: @Composable RowScope.() -> Unit = {
@@ -890,13 +903,18 @@ private fun PhoneChannelButton(
             textStyle = MaterialTheme.typography.labelMedium,
         )
         Spacer(Modifier.width(spacing.xs))
-        Text(
-            text = channel.name,
+        Column(
             modifier = Modifier.weight(1f, fill = false),
-            style = MaterialTheme.typography.labelLarge,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
+            verticalArrangement = Arrangement.spacedBy(spacing.xxs),
+        ) {
+            Text(
+                text = channel.name,
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            checkBadge?.let { StreamCheckPill(it) }
+        }
     }
     if (primary) {
         TvButton(
@@ -1017,6 +1035,7 @@ private fun PhoneLoadSection(title: String, actionLabel: String, onAction: () ->
 private fun PhoneEventDetailsSheet(
     event: SportsEvent,
     nowMillis: Long,
+    channelChecks: ChannelChecksUi,
     onDismiss: () -> Unit,
     onFindAnotherChannel: () -> Unit,
     onForgetChoice: () -> Unit,
@@ -1024,7 +1043,8 @@ private fun PhoneEventDetailsSheet(
     onLoadStandings: suspend (SportsEvent) -> LoadedSportsStandings?,
     onLoadExtraDetails: suspend (SportsEvent) -> LoadedSportsEventExtraDetails?,
 ) {
-    val displayBroadcasts = event.broadcastsForPresentation()
+    val displayBroadcasts = event.broadcastsForPresentation().rankedByCheck(channelChecks.ranking) { it.channel }
+    StreamCheckSession(running = channelChecks.progress != null, onStop = channelChecks.onStop)
     val loadScope = rememberCoroutineScope()
     var standings by remember(event.id) { mutableStateOf<LoadedSportsStandings?>(null) }
     var standingsLoading by remember(event.id) { mutableStateOf(false) }
@@ -1074,12 +1094,23 @@ private fun PhoneEventDetailsSheet(
                     )
                 }
             }
+            val eventChannels = displayBroadcasts.map { it.channel }
+            if (eventChannels.isNotEmpty()) {
+                StreamCheckBar(
+                    state = channelChecks.barStateFor(eventChannels),
+                    onStart = { channelChecks.onStart(eventChannels) },
+                    onStop = channelChecks.onStop,
+                    modifier = Modifier.fillMaxWidth(),
+                    buttonMinHeight = SportsTouchTarget,
+                )
+            }
             displayBroadcasts.forEachIndexed { index, broadcast ->
                 key(broadcast.channelIdentityKey()) {
                     PhoneChannelButton(
                         channel = broadcast.channel,
                         // The sheet's one filled primary is the first channel.
                         primary = index == 0,
+                        checkBadge = channelChecks.badgeFor(broadcast.channel),
                         modifier = Modifier.fillMaxWidth(),
                         onClick = { onPlayBroadcast(broadcast) },
                     )

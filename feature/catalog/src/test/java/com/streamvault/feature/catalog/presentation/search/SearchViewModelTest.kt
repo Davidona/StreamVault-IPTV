@@ -53,6 +53,7 @@ import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.any
 import org.mockito.kotlin.eq
+import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
@@ -69,6 +70,7 @@ class SearchViewModelTest {
     private val epgRepository: EpgRepository = mock()
     private val combinedM3uRepository: CombinedM3uRepository = mock()
     private val guideSearchRepository: GuideSearchRepository = mock()
+    private val streamChecker: com.streamvault.domain.streamcheck.ChannelStreamChecker = mock()
 
     private lateinit var viewModel: SearchViewModel
 
@@ -100,7 +102,8 @@ class SearchViewModelTest {
             com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
             epgRepository,
             combinedM3uRepository,
-            guideSearchRepository
+            guideSearchRepository,
+            streamChecker
         )
     }
 
@@ -350,6 +353,16 @@ class SearchViewModelTest {
         collectorJob.cancel()
     }
 
+    @Test
+    fun `a new query stops the channel check, the same one does not`() = runTest {
+        verify(streamChecker).dropStaleResults()
+        viewModel.onQueryChange("news")
+        viewModel.onQueryChange("news ")
+        verify(streamChecker, times(1)).stop()
+        viewModel.onRecentQuerySelected("sport")
+        verify(streamChecker, times(2)).stop()
+    }
+
     private fun newViewModel() = SearchViewModel(
         providerRepository,
         searchContent,
@@ -361,7 +374,8 @@ class SearchViewModelTest {
         com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
         epgRepository,
         combinedM3uRepository,
-        guideSearchRepository
+        guideSearchRepository,
+        streamChecker
     )
 
     @Test
@@ -388,7 +402,8 @@ class SearchViewModelTest {
             com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
             epgRepository,
             combinedM3uRepository,
-            guideSearchRepository
+            guideSearchRepository,
+            streamChecker
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -433,7 +448,8 @@ class SearchViewModelTest {
             com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
             epgRepository,
             combinedM3uRepository,
-            guideSearchRepository
+            guideSearchRepository,
+            streamChecker
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -486,7 +502,8 @@ class SearchViewModelTest {
             com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
             epgRepository,
             combinedM3uRepository,
-            guideSearchRepository
+            guideSearchRepository,
+            streamChecker
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -527,7 +544,8 @@ class SearchViewModelTest {
             com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
             epgRepository,
             combinedM3uRepository,
-            guideSearchRepository
+            guideSearchRepository,
+            streamChecker
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -592,7 +610,8 @@ class SearchViewModelTest {
             com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
             epgRepository,
             combinedM3uRepository,
-            guideSearchRepository
+            guideSearchRepository,
+            streamChecker
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -629,7 +648,8 @@ class SearchViewModelTest {
             com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
             epgRepository,
             combinedM3uRepository,
-            guideSearchRepository
+            guideSearchRepository,
+            streamChecker
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -689,7 +709,8 @@ class SearchViewModelTest {
             com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
             epgRepository,
             combinedM3uRepository,
-            guideSearchRepository
+            guideSearchRepository,
+            streamChecker
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -730,7 +751,8 @@ class SearchViewModelTest {
             com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
             epgRepository,
             combinedM3uRepository,
-            guideSearchRepository
+            guideSearchRepository,
+            streamChecker
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -772,7 +794,8 @@ class SearchViewModelTest {
             favorites,
             epgRepository,
             combinedM3uRepository,
-            guideSearchRepository
+            guideSearchRepository,
+            streamChecker
         )
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
         advanceUntilIdle()

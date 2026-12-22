@@ -90,6 +90,12 @@ import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.parentalPinRejectedMessage
 import com.streamvault.feature.catalog.presentation.components.CategoryRow
 import com.streamvault.core.ui.components.SearchInput
+import com.streamvault.core.ui.components.streamcheck.StreamCheckBadge
+import com.streamvault.core.ui.components.streamcheck.StreamCheckBar
+import com.streamvault.core.ui.components.streamcheck.StreamCheckSession
+import com.streamvault.domain.streamcheck.ChannelCheckKey
+import com.streamvault.domain.streamcheck.ChannelCheckState
+import com.streamvault.domain.streamcheck.ChannelStreamChecker
 import com.streamvault.feature.catalog.presentation.components.ChannelCard
 import com.streamvault.feature.catalog.presentation.components.CatalogChannelProgressTicker
 import com.streamvault.feature.catalog.presentation.components.LiveChannelRowSurface
@@ -160,6 +166,7 @@ class SearchViewModel @Inject constructor(
     private val epgRepository: EpgRepository,
     private val combinedM3uRepository: CombinedM3uRepository,
     private val guideSearchRepository: GuideSearchRepository,
+    private val streamChecker: ChannelStreamChecker,
 ) : ViewModel() {
     private companion object {
         const val MAX_RECENT_QUERIES = 6
@@ -254,7 +261,16 @@ class SearchViewModel @Inject constructor(
         ProviderVisibility(providerId, movieIds, seriesIds, liveIds, channelIds, unlockedIds)
     }
 
+    val channelChecks = streamChecker.states
+    val channelCheckProgress = streamChecker.progress
+    val channelCheckRanking = streamChecker.ranking
+
+    fun checkChannels(channels: List<Channel>) = streamChecker.start(viewModelScope, channels)
+
+    fun stopChannelCheck() = streamChecker.stop()
+
     init {
+        streamChecker.dropStaleResults()
         viewModelScope.launch {
             preferencesRepository.parentalControlLevel.collect { level ->
                 _parentalControlLevel.value = level
@@ -511,6 +527,8 @@ class SearchViewModel @Inject constructor(
     }
 
     fun onQueryChange(newQuery: String) {
+        // The running check is about results that are going away.
+        if (newQuery.trim() != _query.value.trim()) stopChannelCheck()
         _query.value = newQuery
     }
 
@@ -537,7 +555,7 @@ class SearchViewModel @Inject constructor(
     }
 
     fun onRecentQuerySelected(query: String) {
-        _query.value = query
+        onQueryChange(query)
         onSearchSubmitted()
     }
 
@@ -909,13 +927,27 @@ fun SearchScreen(
     val selectedTab by viewModel.selectedTab.collectAsStateWithLifecycle()
     val recentQueries by viewModel.recentQueries.collectAsStateWithLifecycle()
     val guideOptions by viewModel.guideOptions.collectAsStateWithLifecycle()
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val searchState by viewModel.uiState.collectAsStateWithLifecycle()
+    val refinements by viewModel.refinements.collectAsStateWithLifecycle()
+    val lastCheckRanking by viewModel.channelCheckRanking.collectAsStateWithLifecycle()
+    val channelRanking = if (refinements.sort == SearchSort.NAME_ASC) emptyMap() else lastCheckRanking
+    val uiState = remember(searchState, channelRanking) { searchState.withChannelsRanked(channelRanking) }
     // A tab the active provider no longer has content for falls back to All.
     LaunchedEffect(selectedTab, uiState.hiddenTabs) {
         if (selectedTab in uiState.hiddenTabs) viewModel.onTabSelected(SearchTab.ALL)
     }
     val recordingChannelIds by viewModel.recordingChannelIds.collectAsStateWithLifecycle()
     val scheduledChannelIds by viewModel.scheduledChannelIds.collectAsStateWithLifecycle()
+    val channelCheckStates by viewModel.channelChecks.collectAsStateWithLifecycle()
+    val channelCheckProgress by viewModel.channelCheckProgress.collectAsStateWithLifecycle()
+    val channelChecks = ChannelChecksUi(
+        states = channelCheckStates,
+        progress = channelCheckProgress,
+        ranking = channelRanking,
+        onStart = viewModel::checkChannels,
+        onStop = viewModel::stopChannelCheck
+    )
+    StreamCheckSession(running = channelCheckProgress != null, onStop = viewModel::stopChannelCheck)
     val nowMs by CatalogChannelProgressTicker.nowMs.collectAsStateWithLifecycle()
     val focusManager = LocalFocusManager.current
     val searchFocusRequester = remember { FocusRequester() }
@@ -949,6 +981,11 @@ fun SearchScreen(
     var pendingProtectionContentType by remember { mutableStateOf<ContentType?>(null) }
     var pendingProtectionCurrentlyProtected by remember { mutableStateOf(false) }
 
+    fun openChannel(channel: Channel) {
+        // The player needs the provider connection the check may be using.
+        viewModel.stopChannelCheck()
+        onChannelClick(channel)
+    }
     fun showChannelActions(channel: Channel) {
         actionsChannel = channel; actionsMovie = null; actionsSeries = null
         actionsIsFavorite = channel.isFavorite
@@ -1040,7 +1077,7 @@ fun SearchScreen(
                             pendingSeries?.let { viewModel.unlockCategory(it.providerId, it.categoryId) }
                             showPinDialog = false
                             pinError = null
-                            pendingChannel?.let { onChannelClick(it) }
+                            pendingChannel?.let { openChannel(it) }
                             pendingMovie?.let { onMovieClick(it) }
                             pendingSeries?.let { onSeriesClick(it) }
                             pendingChannel = null
@@ -1073,6 +1110,14 @@ fun SearchScreen(
     var resultsFocused by remember { mutableStateOf(false) }
     var focusedResultRow by remember { mutableIntStateOf(0) }
     fun onResultRowFocused(row: Int) { focusedResultRow = row }
+    val firstChannelFocusRequester = remember { FocusRequester() }
+    val showsChannelGrid = selectedTab == SearchTab.LIVE
+    ShowBestChannelAfterCheck(
+        ranking = channelRanking,
+        channelFocused = { showsChannelGrid && resultsFocused },
+        scrollToStart = { if (showsChannelGrid) resultsListState.requestScrollToItem(0) },
+        firstChannel = firstChannelFocusRequester
+    )
     // Left leaves for the input pane only from the first card of a row; the legend says so.
     var resultAtRowStart by remember { mutableStateOf(true) }
     fun onResultColumnFocused(atStart: Boolean) { resultAtRowStart = atStart }
@@ -1096,12 +1141,21 @@ fun SearchScreen(
     var leftPaneFocused by remember { mutableStateOf(true) }
     var tabsFocused by remember { mutableStateOf(false) }
     var refineFocused by remember { mutableStateOf(false) }
+    var checkFocused by remember { mutableStateOf(false) }
+    val checkFocusRequester = remember { FocusRequester() }
+    // A locked channel is not opened behind the user's back, not even to test it.
+    val checkableChannels = uiState.channels.filterNot { channel ->
+        isLocked(channel.providerId, channel.categoryId, channel.isAdult, channel.isUserProtected)
+    }
+    val showCheckBar = hasResults && checkableChannels.isNotEmpty() &&
+        (selectedTab == SearchTab.ALL || selectedTab == SearchTab.LIVE)
     val hintContext = when {
         searchFieldFocused -> SearchHintContext.FIELD
         leftPaneFocused -> SearchHintContext.LEFT_PANE
         resultsFocused -> if (focusedResultRow <= 0) SearchHintContext.TOP_RESULT else SearchHintContext.RESULTS
         refineFocused -> SearchHintContext.REFINE
-        tabsFocused -> SearchHintContext.TABS
+        // Same keys as on the tabs: OK selects, Down leads to the results.
+        tabsFocused || checkFocused -> SearchHintContext.TABS
         else -> null
     }
     val filteredEmpty = uiState.filteredEmpty
@@ -1109,7 +1163,6 @@ fun SearchScreen(
     val showRefinementBar = uiState.hasActiveProvider && uiState.isQuerySearchable && !uiState.isLoading &&
         (hasResults || filteredEmpty)
 
-    val refinements by viewModel.refinements.collectAsStateWithLifecycle()
     var refinementSheet by remember { mutableStateOf<SearchRefinementSheet?>(null) }
     var lastRefinementSheet by remember { mutableStateOf<SearchRefinementSheet?>(null) }
     var focusRemoveFiltersOnClose by remember { mutableStateOf(false) }
@@ -1240,6 +1293,7 @@ fun SearchScreen(
                 selectedTab = selectedTab,
                 recentQueries = recentQueries,
                 uiState = uiState,
+                channelChecks = channelChecks,
                 nowMs = nowMs,
                 isLocked = { providerId, categoryId, isAdult, isUserProtected -> isLocked(providerId, categoryId, isAdult, isUserProtected) },
                 onChannelActivate = { channel, locked ->
@@ -1247,7 +1301,7 @@ fun SearchScreen(
                         pendingChannel = channel
                         showPinDialog = true
                     } else {
-                        onChannelClick(channel)
+                        openChannel(channel)
                     }
                 },
                 onMovieActivate = { movie, locked ->
@@ -1325,6 +1379,23 @@ fun SearchScreen(
                             )
                         }
                     }
+                    if (showCheckBar) {
+                        StreamCheckBar(
+                            state = channelChecks.barStateFor(checkableChannels),
+                            onStart = { channelChecks.onStart(checkableChannels) },
+                            onStop = channelChecks.onStop,
+                            // Room for the focus ring under the tab pills.
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = LocalAppSpacing.current.xs)
+                                .onFocusChanged { checkFocused = it.hasFocus },
+                            buttonModifier = Modifier
+                                .focusRequester(checkFocusRequester)
+                                .focusProperties {
+                                    up = if (selectedTabTarget.isComposed()) selectedTabFocus else FocusRequester.Default
+                                }
+                        )
+                    }
                     // Fades the rows at the edges they scroll under with backdrop-coloured strips, not an offscreen mask
                     // over the whole results pane (about 7 ms of TV GPU time on the Movies list in PR 5).
                     val fadeBackdropAt = rememberBrowseFadeBackdrop()
@@ -1338,9 +1409,13 @@ fun SearchScreen(
                             .focusProperties {
                                 exit = { direction ->
                                     when (direction) {
-                                        // Up from the top row goes to the selected tab, not to whatever is nearest.
-                                        FocusDirection.Up ->
-                                            if (selectedTabTarget.isComposed()) selectedTabFocus else FocusRequester.Default
+                                        // Up from the top row goes to the channel check, or without one to the
+                                        // selected tab, not to whatever is nearest.
+                                        FocusDirection.Up -> when {
+                                            showCheckBar -> checkFocusRequester
+                                            selectedTabTarget.isComposed() -> selectedTabFocus
+                                            else -> FocusRequester.Default
+                                        }
                                         // The results are the last row and the last column of the page: Down and the
                                         // end side stay put instead of jumping to the recents or to Sort.
                                         FocusDirection.Down -> FocusRequester.Cancel
@@ -1445,6 +1520,7 @@ fun SearchScreen(
                                                 keySelector = { it.id },
                                                 onColumnFocused = ::onResultColumnFocused,
                                                 onSeeAll = seeAllFor(uiState.channels.size, SearchTab.LIVE),
+                                                ranking = channelRanking,
                                                 modifier = Modifier.trackResultRow(0, ::onResultRowFocused)
                                             ) { channel ->
                                                 val channelLocked = isLocked(
@@ -1463,12 +1539,13 @@ fun SearchScreen(
                                                         isRecording = channel.id in recordingChannelIds,
                                                         isScheduledRecording = channel.id in scheduledChannelIds,
                                                         guideMatch = uiState.guidePrograms[channel.id],
+                                                        checkBadge = channelChecks.badgeFor(channel),
                                                         onClick = {
                                                             if (channelLocked) {
                                                                 pendingChannel = channel
                                                                 showPinDialog = true
                                                             } else {
-                                                                onChannelClick(channel)
+                                                                openChannel(channel)
                                                             }
                                                         },
                                                         onLongClick = { showChannelActions(channel) }
@@ -1582,8 +1659,10 @@ fun SearchScreen(
                                                 onColumnFocused = ::onResultColumnFocused,
                                                 channels = row,
                                                 columns = channelColumns,
+                                                firstFocusRequester = firstChannelFocusRequester.takeIf { rowIndex == 0 },
                                                 nowMs = nowMs,
                                                 guidePrograms = uiState.guidePrograms,
+                                                checkBadge = channelChecks::badgeFor,
                                                 providerLabel = { channel ->
                                                     uiState.providerLabel(channel.providerId, uiState.channelsSpanProviders)
                                                 },
@@ -1600,7 +1679,7 @@ fun SearchScreen(
                                                         pendingChannel = channel
                                                         showPinDialog = true
                                                     } else {
-                                                        onChannelClick(channel)
+                                                        openChannel(channel)
                                                     }
                                                 },
                                                 onChannelLongClick = { channel -> showChannelActions(channel) }
@@ -1693,6 +1772,7 @@ fun SearchScreen(
                 if (relevant && hintContext != null) {
                     SearchRemoteHints(
                         context = hintContext,
+                        upLeadsToCheck = showCheckBar,
                         atRowStart = resultAtRowStart,
                         hasResults = hasResults,
                         keyboardVisible = WindowInsets.isImeVisible
@@ -1734,6 +1814,7 @@ private fun Modifier.trackResultRow(row: Int, onFocused: (Int) -> Unit): Modifie
 @Composable
 private fun SearchRemoteHints(
     context: SearchHintContext,
+    upLeadsToCheck: Boolean,
     hasResults: Boolean,
     keyboardVisible: Boolean,
     atRowStart: Boolean,
@@ -1761,7 +1842,10 @@ private fun SearchRemoteHints(
         when (context) {
             SearchHintContext.TOP_RESULT -> {
                 SearchRemoteHint(listOf(ok), R.string.search_hint_action_open)
-                SearchRemoteHint(listOf(up), R.string.search_hint_action_up)
+                SearchRemoteHint(
+                    listOf(up),
+                    if (upLeadsToCheck) com.streamvault.core.ui.R.string.stream_check_start else R.string.search_hint_action_up
+                )
                 SearchRemoteHint(listOf(down), R.string.search_hint_action_more)
                 SearchRowHints(side, toResults, atRowStart)
             }
@@ -2105,9 +2189,19 @@ private fun <T : Any> SearchResultRail(
     onColumnFocused: (atStart: Boolean) -> Unit,
     onSeeAll: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    ranking: Map<ChannelCheckKey, ChannelCheckState.Verdict> = emptyMap(),
     itemContent: @Composable (T) -> Unit
 ) {
-    Box(modifier = modifier) {
+    val rowState = rememberLazyListState()
+    val firstItemFocusRequester = remember { FocusRequester() }
+    var railFocused by remember { mutableStateOf(false) }
+    ShowBestChannelAfterCheck(
+        ranking = ranking,
+        channelFocused = { railFocused },
+        scrollToStart = { rowState.requestScrollToItem(0) },
+        firstChannel = firstItemFocusRequester
+    )
+    Box(modifier = modifier.onFocusChanged { railFocused = it.hasFocus }) {
         // No inset, so the rail starts under the scope pills; the pane gap above is kept small for the same reason.
         CategoryRow(
             title = title,
@@ -2116,10 +2210,36 @@ private fun <T : Any> SearchResultRail(
             onSeeAll = onSeeAll,
             contentInset = 0.dp,
             headerTopPadding = LocalAppSpacing.current.xs,
+            rowState = rowState,
+            firstItemFocusRequester = firstItemFocusRequester,
             onItemFocused = { item -> onColumnFocused(item == items.firstOrNull()) }
         ) { item ->
             itemContent(item)
         }
+    }
+}
+
+/**
+ * A finished check sorts the channels by quality ([ranking] changes): the list then shows its start, where the best
+ * ones are. If focus was on a channel it moves to the best one, because its own card may be gone from view.
+ */
+@Composable
+private fun ShowBestChannelAfterCheck(
+    ranking: Map<ChannelCheckKey, ChannelCheckState.Verdict>,
+    channelFocused: () -> Boolean,
+    scrollToStart: () -> Unit,
+    firstChannel: FocusRequester
+) {
+    var shownRanking by remember { mutableStateOf(ranking) }
+    // Read before the new order is laid out: a card that leaves the list takes the focus with it.
+    val hadFocus = remember(ranking) { channelFocused() }
+    LaunchedEffect(ranking) {
+        if (ranking == shownRanking) return@LaunchedEffect
+        shownRanking = ranking
+        scrollToStart()
+        if (!hadFocus) return@LaunchedEffect
+        withFrameNanos { }
+        firstChannel.requestFocusSafely(tag = "SearchScreen", target = "Best channel")
     }
 }
 
@@ -2158,12 +2278,14 @@ private fun SearchChannelGridRow(
     columns: Int,
     nowMs: Long,
     guidePrograms: Map<Long, Program>,
+    checkBadge: (Channel) -> StreamCheckBadge?,
     providerLabel: (Channel) -> String?,
     isLocked: (Channel) -> Boolean,
     onChannelClick: (Channel, Boolean) -> Unit,
     onChannelLongClick: (Channel) -> Unit,
     onColumnFocused: (atStart: Boolean) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    firstFocusRequester: FocusRequester? = null
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -2171,12 +2293,14 @@ private fun SearchChannelGridRow(
     ) {
         channels.forEachIndexed { column, channel ->
             val locked = isLocked(channel)
-            Box(modifier = Modifier.weight(1f).trackResultColumn(column, onColumnFocused)) {
+            val focusTarget = if (column == 0 && firstFocusRequester != null) Modifier.focusRequester(firstFocusRequester) else Modifier
+            Box(modifier = Modifier.weight(1f).then(focusTarget).trackResultColumn(column, onColumnFocused)) {
                 LiveChannelRowSurface(
                     channel = channel,
                     nowMs = nowMs,
                     sourceBadgeLabel = providerLabel(channel),
                     isLocked = locked,
+                    checkBadge = checkBadge(channel).takeUnless { locked },
                     onClick = { onChannelClick(channel, locked) },
                     onLongClick = { onChannelLongClick(channel) },
                     guideMatch = guidePrograms[channel.id]

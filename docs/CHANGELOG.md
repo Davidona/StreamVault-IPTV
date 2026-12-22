@@ -7,6 +7,7 @@ All notable product changes are recorded in this document.
 ### Added
 
 - Search can look in the TV guide too. Turn on "Include TV guide" on the Search screen, on TV and phone, and search for a team, a show or a film: Live TV results then also list the channels that have it on now, with the programme. Switch from "On now" to "Next 24 h" under the toggle to add the channels showing it later, with its start time; those showing it now still come first. Words can be in any order and accents do not matter. The guide is off by default, and both choices are remembered and included in backups.
+- "Check channels" in Search (All and Live TV) and in a sports event's channel list, on TV and phone. It opens each channel in turn without showing it and writes what it measured on the channel: the real resolution, frame rate and bitrate, "Not working", "Black screen", or "Audio only". A channel is only marked as a problem after two separate tests agree; if the account or this device may be the cause, it says "Couldn't check" instead. When the check ends, the channels are sorted best first: by resolution, then frame rate, then bitrate, with channels that have problems last; in Search, choosing A-Z in Sort keeps your order. The check uses one connection, gives way to recordings and playback, and stops when you open a channel or leave.
 
 ### Fixed
 

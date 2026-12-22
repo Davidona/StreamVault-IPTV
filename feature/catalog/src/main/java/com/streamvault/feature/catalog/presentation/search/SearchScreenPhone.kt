@@ -73,6 +73,10 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.components.SearchInput
+import com.streamvault.core.ui.components.streamcheck.StreamCheckBadge
+import com.streamvault.core.ui.components.streamcheck.StreamCheckBar
+import com.streamvault.core.ui.components.streamcheck.StreamCheckPill
+import com.streamvault.core.ui.components.streamcheck.streamCheckLabel
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
 import com.streamvault.core.ui.components.phone.PhoneSectionHeader
@@ -150,6 +154,7 @@ internal fun SearchScreenPhone(
     selectedTab: SearchTab,
     recentQueries: List<String>,
     uiState: SearchUiState,
+    channelChecks: ChannelChecksUi,
     nowMs: Long,
     isLocked: (providerId: Long, categoryId: Long?, isAdult: Boolean, isUserProtected: Boolean) -> Boolean,
     onChannelActivate: (Channel, Boolean) -> Unit,
@@ -350,6 +355,7 @@ internal fun SearchScreenPhone(
 
                 else -> PhoneSearchResults(
                     uiState = uiState,
+                    channelChecks = channelChecks,
                     selectedTab = selectedTab,
                     nowMs = nowMs,
                     availableWidth = availableWidth,
@@ -717,6 +723,7 @@ private fun PhoneSearchLoading(modifier: Modifier = Modifier) {
 @Composable
 private fun PhoneSearchResults(
     uiState: SearchUiState,
+    channelChecks: ChannelChecksUi,
     selectedTab: SearchTab,
     nowMs: Long,
     availableWidth: Dp,
@@ -745,6 +752,16 @@ private fun PhoneSearchResults(
     val channelLimit = if (allScope) AllScopeChannelLimit else Int.MAX_VALUE
     val posterRowLimit = if (allScope) AllScopePosterRows else Int.MAX_VALUE
     val posterLimit = if (allScope) spec.columns * AllScopePosterRows else Int.MAX_VALUE
+    // A finished check sorts the channels by quality. The list would follow the channel that was at the top of the
+    // screen to its new place; showing the best ones is more useful.
+    val ranking = channelChecks.ranking
+    var shownRanking by remember { mutableStateOf(ranking) }
+    LaunchedEffect(ranking) {
+        if (ranking == shownRanking) return@LaunchedEffect
+        shownRanking = ranking
+        val top = listState.layoutInfo.visibleItemsInfo.firstOrNull()?.key as? String
+        if (top?.startsWith(ChannelKeyPrefix) == true) listState.requestScrollToItem(0)
+    }
     fun seeAllFor(show: Boolean, tab: SearchTab): (() -> Unit)? = if (show) { { onSeeAll(tab) } } else null
 
     FocusSafeLazyColumn(
@@ -771,6 +788,19 @@ private fun PhoneSearchResults(
                     onAction = seeAllFor(uiState.channels.size > channelLimit, SearchTab.LIVE),
                 )
             }
+            // A locked channel is not opened behind the user's back, not even to test it.
+            val checkable = uiState.channels.filterNot { isLocked(it.providerId, it.categoryId, it.isAdult, it.isUserProtected) }
+            if (checkable.isNotEmpty()) {
+                item(key = "check-live") {
+                    StreamCheckBar(
+                        state = channelChecks.barStateFor(checkable),
+                        onStart = { channelChecks.onStart(checkable) },
+                        onStop = channelChecks.onStop,
+                        modifier = Modifier.fillMaxWidth(),
+                        buttonMinHeight = SearchTouchTarget,
+                    )
+                }
+            }
             channelRows(
                 channels = uiState.channels.take(channelLimit),
                 columns = if (roomy) 2 else 1,
@@ -784,6 +814,7 @@ private fun PhoneSearchResults(
                     isRecording = channel.id in recordingChannelIds,
                     isScheduledRecording = channel.id in scheduledChannelIds,
                     guideMatch = uiState.guidePrograms[channel.id],
+                    checkBadge = channelChecks.badgeFor(channel).takeUnless { locked },
                     onClick = { onChannelActivate(channel, locked) },
                     onActions = { onChannelActions(channel) },
                 )
@@ -854,6 +885,8 @@ private fun PhoneSearchResults(
     }
 }
 
+private const val ChannelKeyPrefix = "channel-"
+
 /**
  * Channel rows: one per line, or [columns] equal columns per line on a tablet. Each lazy item is one line, so the
  * list stays the only scrolling container.
@@ -865,11 +898,11 @@ private fun LazyListScope.channelRows(
     row: @Composable (Channel) -> Unit,
 ) {
     if (columns <= 1) {
-        items(channels, key = { "channel-${it.id}" }) { channel -> row(channel) }
+        items(channels, key = { "$ChannelKeyPrefix${it.id}" }) { channel -> row(channel) }
         return
     }
     val lines = channels.chunked(columns)
-    items(lines, key = { line -> "channel-line-" + line.joinToString("-") { it.id.toString() } }) { line ->
+    items(lines, key = { line -> "${ChannelKeyPrefix}line-" + line.joinToString("-") { it.id.toString() } }) { line ->
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(gap),
@@ -956,6 +989,7 @@ private fun PhoneChannelRow(
     isRecording: Boolean,
     isScheduledRecording: Boolean,
     guideMatch: Program?,
+    checkBadge: StreamCheckBadge?,
     onClick: () -> Unit,
     onActions: () -> Unit,
     modifier: Modifier = Modifier,
@@ -966,6 +1000,7 @@ private fun PhoneChannelRow(
     val catchUpDescription = if (hasUsableArchive && !locked) stringResource(R.string.a11y_catch_up_available) else null
     val cardProgram = channel.cardProgram(guideMatch, nowMs)
     val programDescription = if (locked) null else cardProgram?.spokenLabel()
+    val checkLabel = checkBadge?.let { streamCheckLabel(it) }
     val channelDescription = buildString {
         append(
             channel.displayNumber?.let { stringResource(R.string.a11y_channel_with_number, it, channel.name) }
@@ -978,6 +1013,10 @@ private fun PhoneChannelRow(
         if (catchUpDescription != null) {
             append(". ")
             append(catchUpDescription)
+        }
+        if (checkLabel != null) {
+            append(". ")
+            append(checkLabel)
         }
     }
     Row(
@@ -1053,6 +1092,7 @@ private fun PhoneChannelRow(
                             verticalArrangement = Arrangement.spacedBy(spacing.xxs),
                         ) {
                             if (cardProgram?.isUpcoming != true) PhoneChannelBadge(stringResource(R.string.card_live_badge))
+                            checkBadge?.let { StreamCheckPill(it) }
                             if (hasUsableArchive) PhoneChannelBadge(stringResource(R.string.badge_catch_up))
                             if (isRecording) {
                                 PhoneChannelBadge(stringResource(R.string.badge_recording))
