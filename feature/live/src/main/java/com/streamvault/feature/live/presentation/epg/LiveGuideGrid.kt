@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.Program
-import com.streamvault.feature.live.presentation.model.guideLookupKey
+import com.streamvault.feature.live.presentation.model.guideRowKey
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 
@@ -188,7 +188,7 @@ fun LiveGuideGrid(
                             if (hasMoreChannels && !isLoadingMoreChannels) onRequestMoreChannels()
                         }
                     }
-                    val programs = channel.guideLookupKey()?.let { lookupKey ->
+                    val programs = channel.guideRowKey()?.let { lookupKey ->
                         programsByChannel[lookupKey].orEmpty()
                     }.orEmpty()
                     val isFirstRow = index == 0

@@ -33,6 +33,7 @@ import com.streamvault.domain.repository.LiveChannelOrderSaveResult
 import com.streamvault.domain.policy.applyProviderCategoryDisplayPreferences
 import com.streamvault.domain.playback.orderedByRequestedRawIds
 import com.streamvault.feature.live.presentation.model.guideLookupKey
+import com.streamvault.feature.live.presentation.model.guideRowKey
 import com.streamvault.feature.live.presentation.model.GuideCacheKey
 import com.streamvault.feature.live.presentation.model.GuideCachePolicy
 import com.streamvault.domain.model.LiveTvChannelMode
@@ -359,7 +360,7 @@ class HomeViewModel @Inject constructor(
             }.collectLatest { (channels, favorites, epgProgramMap) ->
                 val favoriteIds = favorites.map { it.contentId }.toSet()
                 val markedChannels = channels.map { channel ->
-                    val program = channel.guideLookupKey()?.let { lookupKey -> epgProgramMap[lookupKey] }
+                    val program = channel.guideRowKey()?.let { lookupKey -> epgProgramMap[lookupKey] }
                     if (favoriteIds.contains(channel.id)) {
                         channel.copy(isFavorite = true, currentProgram = program)
                     } else {
@@ -1453,7 +1454,7 @@ class HomeViewModel @Inject constructor(
         epgJob = null
         epgChannels = channels
         if (!epgScreenActive) return
-        val lookupKeys = channels.mapNotNull(Channel::guideLookupKey).distinct().toSet()
+        val lookupKeys = channels.mapNotNull(Channel::guideRowKey).distinct().toSet()
 
         epgJob = viewModelScope.launch {
             while (true) {
@@ -1496,8 +1497,13 @@ class HomeViewModel @Inject constructor(
                     startTime = now - EPG_WINDOW_BEHIND_MS,
                     endTime = now + EPG_WINDOW_AHEAD_MS
                 )
-                putAll(fresh)
-                val freshCurrent = fresh.mapNotNull { (key, programs) ->
+                // Stream ids repeat between providers, so the merged window is keyed per provider.
+                val freshByRow = providerChannels.mapNotNull { channel ->
+                    val rowKey = channel.guideRowKey() ?: return@mapNotNull null
+                    channel.guideLookupKey()?.let(fresh::get)?.let { rowKey to it }
+                }.toMap()
+                putAll(freshByRow)
+                val freshCurrent = freshByRow.mapNotNull { (key, programs) ->
                     currentProgramAt(programs, now)?.let { key to it }
                 }.toMap()
                 putAll(
@@ -1571,7 +1577,7 @@ class HomeViewModel @Inject constructor(
                     clearEmptyGuideKeys(providerId, setOf(cacheKey.lookupKey))
                 }
             }
-            programs.takeIf { it.isNotEmpty() }?.let { cacheKey.lookupKey to it }
+            programs.takeIf { it.isNotEmpty() }?.let { found -> channel.guideRowKey()?.let { it to found } }
         }.toMap()
     }
 

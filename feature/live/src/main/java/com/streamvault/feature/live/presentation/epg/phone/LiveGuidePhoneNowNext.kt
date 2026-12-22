@@ -52,7 +52,7 @@ import com.streamvault.feature.live.R
 import com.streamvault.feature.live.presentation.epg.currentLiveGuideNow
 import com.streamvault.feature.live.presentation.epg.liveEpgChannelKeys
 import com.streamvault.feature.live.presentation.epg.prepareLiveGuideRowCells
-import com.streamvault.feature.live.presentation.model.guideLookupKey
+import com.streamvault.feature.live.presentation.model.guideRowKey
 import com.streamvault.feature.live.presentation.time.LocalLiveTimeFormat
 import com.streamvault.feature.live.presentation.time.createLiveTimeFormatter
 import com.streamvault.feature.live.presentation.time.rememberSystemZoneId
@@ -205,7 +205,7 @@ internal fun LiveGuidePhoneNowNextList(
                 }
             }
             val programs = remember(programsByChannel, channel) {
-                channel.guideLookupKey()?.let { programsByChannel[it] }.orEmpty()
+                channel.guideRowKey()?.let { programsByChannel[it] }.orEmpty()
             }
             val nowNext = remember(programs, windowStart, windowEnd, displayTime) {
                 liveGuidePhoneNowNext(programs, windowStart, windowEnd, displayTime)

@@ -808,6 +808,42 @@ class HomeViewModelTest {
         verify(combinedM3uRepository, org.mockito.kotlin.times(2)).getCombinedCategories(profile.id)
     }
 
+    @Test fun `combined list shows each provider its own programme for a shared stream id`() = runTest {
+        val profile = com.streamvault.domain.model.CombinedM3uProfile(
+            id = 31L, identityKey = "combined-home-profile", name = "Family",
+            members = listOf(7L, 8L).map {
+                com.streamvault.domain.model.CombinedM3uProfileMember(profileId = 31L, providerId = it, priority = 0)
+            }
+        )
+        val news = Channel(id = 1L, name = "News", providerId = 7L, streamId = 101L)
+        val sports = Channel(id = 2L, name = "Sports", providerId = 8L, streamId = 101L)
+        val now = System.currentTimeMillis()
+        fun onAir(title: String) = mapOf(
+            "101" to listOf(program("101", now - 60 * minute, now + 60 * minute, title))
+        )
+        whenever(combinedM3uRepository.getActiveLiveSource()).thenReturn(
+            flowOf(ActiveLiveSource.CombinedM3uSource(profile.id))
+        )
+        whenever(combinedM3uRepository.getProfile(profile.id)).thenReturn(profile)
+        whenever(combinedM3uRepository.getProfiles()).thenReturn(flowOf(listOf(profile)))
+        whenever(combinedM3uRepository.getCombinedCategories(profile.id)).thenReturn(flowOf(emptyList()))
+        whenever(combinedM3uRepository.getCombinedAllChannels(profile.id)).thenReturn(flowOf(listOf(news, sports)))
+        whenever(preferencesRepository.getCombinedLiveCategoryOrder(profile.identityKey))
+            .thenReturn(flowOf(com.streamvault.domain.model.LiveCategoryOrder()))
+        whenever(epgRepository.getResolvedProgramsForChannels(eq(7L), any(), any(), any())).thenReturn(onAir("Bulletin"))
+        whenever(epgRepository.getResolvedProgramsForChannels(eq(8L), any(), any(), any())).thenReturn(onAir("Match"))
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.selectCategory(
+            viewModel.uiState.value.categories.first { it.id == ChannelRepository.ALL_CHANNELS_ID }
+        )
+        advanceUntilIdle()
+
+        assertThat(programOf(news.id)).isEqualTo("Bulletin")
+        assertThat(programOf(sports.id)).isEqualTo("Match")
+    }
+
     @Test fun `provider reorder loads the entire category not the first browse page`() = runTest {
         val (category, channels) = prepareProviderReorder()
         assertThat(viewModel.uiState.value.filteredChannels).hasSize(200)

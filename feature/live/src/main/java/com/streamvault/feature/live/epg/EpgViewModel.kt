@@ -3,6 +3,7 @@ package com.streamvault.feature.live.epg
 import com.streamvault.domain.util.runSuspendCatching
 import com.streamvault.domain.playback.isArchivePlayable
 import com.streamvault.feature.live.presentation.model.guideLookupKey
+import com.streamvault.feature.live.presentation.model.guideRowKey
 import androidx.lifecycle.ViewModel
 import kotlin.coroutines.cancellation.CancellationException
 import androidx.lifecycle.viewModelScope
@@ -1733,7 +1734,7 @@ class EpgViewModel @Inject constructor(
         }
         val previousChannels = previous?.visibleChannels.orEmpty().associateBy(Channel::id)
         val retainedPrograms = visibleChannels.mapNotNull { channel ->
-            val key = channel.guideLookupKey() ?: return@mapNotNull null
+            val key = channel.guideRowKey() ?: return@mapNotNull null
             val previousChannel = previousChannels[channel.id] ?: return@mapNotNull null
             if (previousChannel.providerId != channel.providerId ||
                 previousChannel.streamId != channel.streamId ||
@@ -1747,7 +1748,7 @@ class EpgViewModel @Inject constructor(
         }.toMap()
         val programsByChannel = retainedPrograms + guideResult.programsByChannel.filterValues { it.isNotEmpty() }
         val computedChannelsWithSchedule = statChannels.count { channel ->
-            channel.guideLookupKey()
+            channel.guideRowKey()
                 ?.let { lookupKey -> programsByChannel[lookupKey].orEmpty().isNotEmpty() }
                 ?: false
         }
@@ -2205,10 +2206,11 @@ class EpgViewModel @Inject constructor(
             epgRepository.getResolvedProgramsForChannels(providerId, channelIds, windowStart, windowEnd)
         }.getOrElse { emptyMap() }
             .filterKeys { it !in sentinelLookupKeys }
+            .byGuideRowKey(channels)
 
         // 2. For channels not covered by resolution, fall back to legacy provider-native query.
         val unresolvedChannels = channels.filterNot(GuideCachePolicy::isSentinelChannel).filter { channel ->
-            val key = channel.guideLookupKey()
+            val key = channel.guideRowKey()
             key == null || resolvedPrograms[key].isNullOrEmpty()
         }
         val legacyPrograms: Map<String, List<Program>> = if (unresolvedChannels.isNotEmpty()) {
@@ -2264,7 +2266,7 @@ class EpgViewModel @Inject constructor(
                 putAll(result.programsByChannel)
             }
         }
-        val guideKeys = channels.mapNotNull(Channel::guideLookupKey).distinct()
+        val guideKeys = channels.mapNotNull(Channel::guideRowKey).distinct()
         return GuideProgramsResult(
             programsByChannel = mergedProgramsByChannel,
             failedCount = countMissingLiveGuideEntries(channels, mergedProgramsByChannel)
@@ -2454,7 +2456,7 @@ class EpgViewModel @Inject constructor(
                     }
                 }
                 if (programs.isNotEmpty()) {
-                    partial[cacheKey.lookupKey] = programs
+                    channel.guideRowKey()?.let { rowKey -> partial[rowKey] = programs }
                 }
             }
             resolvedPrograms.putAll(partial)
@@ -2515,7 +2517,7 @@ class EpgViewModel @Inject constructor(
         }
 
         val displayChannels = candidateChannels.filter { channel ->
-            val programs = channel.guideLookupKey()
+            val programs = channel.guideRowKey()
                 ?.let { lookupKey -> candidateProgramsByChannel[lookupKey].orEmpty() }
                 .orEmpty()
             val matchesScheduled = !scheduledOnly || programs.isNotEmpty()
@@ -2531,7 +2533,7 @@ class EpgViewModel @Inject constructor(
             matchesScheduled && matchesMode
         }
         val channelsWithSchedule = candidateChannels.count { channel ->
-            channel.guideLookupKey()
+            channel.guideRowKey()
                 ?.let { lookupKey -> candidateProgramsByChannel[lookupKey].orEmpty().isNotEmpty() }
                 ?: false
         }
@@ -2553,13 +2555,9 @@ class EpgViewModel @Inject constructor(
         searchQuery: String
     ): Pair<List<Channel>, Map<String, List<Program>>> {
         val scopedChannels = loadGuideSearchScopeChannels(baseSnapshot)
-        val scopedChannelsByLookup = scopedChannels.mapNotNull { channel ->
-            channel.guideLookupKey()?.let { lookupKey -> lookupKey to channel }
-        }.toMap()
-
         val metadataMatchedLookupKeys = scopedChannels.filter { channel ->
             channel.matchesGuideMetadataSearch(searchQuery)
-        }.mapNotNull(Channel::guideLookupKey).toSet()
+        }.mapNotNull(Channel::guideRowKey).toSet()
 
         val isCombinedScope = baseSnapshot.providerId == 0L
         val providerScopes = searchProviderScopes(baseSnapshot, scopedChannels, isCombinedScope)
@@ -2613,22 +2611,19 @@ class EpgViewModel @Inject constructor(
         }
 
         val repositoryMatchedLookupKeys = repositoryMatchedProgramsByGuideKey.keys
-        val matchedLookupKeys = buildList {
-            scopedChannels.forEach { channel ->
-                val lookupKey = channel.guideLookupKey() ?: return@forEach
-                if (lookupKey in metadataMatchedLookupKeys || lookupKey in repositoryMatchedLookupKeys) {
-                    add(lookupKey)
-                }
-            }
-        }.take(MAX_CHANNELS)
+        val matchedChannels = scopedChannels.filter { channel ->
+            val lookupKey = channel.guideRowKey()
+            lookupKey in metadataMatchedLookupKeys || lookupKey in repositoryMatchedLookupKeys
+        }.distinctBy(Channel::guideRowKey).take(MAX_CHANNELS)
+        val matchedLookupKeys = matchedChannels.mapNotNull(Channel::guideRowKey)
 
-        val missingMetadataLookupKeys = matchedLookupKeys.filter { lookupKey ->
+        val missingMetadataChannels = matchedChannels.filter { channel ->
+            val lookupKey = channel.guideRowKey()
             lookupKey in metadataMatchedLookupKeys && lookupKey !in baseSnapshot.baseProgramsByChannel
         }
-        val missingMetadataPrograms = if (missingMetadataLookupKeys.isEmpty()) {
+        val missingMetadataPrograms = if (missingMetadataChannels.isEmpty()) {
             emptyMap()
         } else {
-            val missingMetadataChannels = missingMetadataLookupKeys.mapNotNull(scopedChannelsByLookup::get)
             buildMap<String, List<Program>> {
                 searchProviderScopes(baseSnapshot, missingMetadataChannels, isCombinedScope)
                     .forEach { (providerId, providerChannels) ->
@@ -2658,7 +2653,6 @@ class EpgViewModel @Inject constructor(
             }
         }
 
-        val matchedChannels = matchedLookupKeys.mapNotNull(scopedChannelsByLookup::get)
         val matchedPrograms = matchedLookupKeys.associateWith { lookupKey ->
             if (lookupKey in metadataMatchedLookupKeys) {
                 baseSnapshot.baseProgramsByChannel[lookupKey]
@@ -2697,10 +2691,18 @@ class EpgViewModel @Inject constructor(
             null
         }
         return matched.orEmpty().mapNotNull { (channelId, programs) ->
-            val guideKey = channelsById[channelId]?.guideLookupKey() ?: return@mapNotNull null
+            val guideKey = channelsById[channelId]?.guideRowKey() ?: return@mapNotNull null
             if (programs.isEmpty()) null else guideKey to programs
         }.toMap()
     }
+
+    /** Rekeys one provider's repository result for the guide maps, see [guideRowKey]. */
+    private fun Map<String, List<Program>>.byGuideRowKey(channels: List<Channel>): Map<String, List<Program>> =
+        channels.mapNotNull { channel ->
+            val rowKey = channel.guideRowKey() ?: return@mapNotNull null
+            val programs = channel.guideLookupKey()?.let(::get) ?: return@mapNotNull null
+            rowKey to programs
+        }.toMap()
 
     private fun searchProviderScopes(
         baseSnapshot: GuideBaseSnapshot,
@@ -2730,7 +2732,7 @@ class EpgViewModel @Inject constructor(
         windowStart: Long,
         windowEnd: Long
     ): Map<String, List<Program>> = channels.mapNotNull { channel ->
-        val guideKey = channel.guideLookupKey() ?: return@mapNotNull null
+        val guideKey = channel.guideRowKey() ?: return@mapNotNull null
         val programs = channel.providerProgramLookupKeys()
             .flatMap { providerKey -> programsByProviderKey[providerKey].orEmpty() }
             .distinctBy { program -> Triple(program.id, program.startTime, program.endTime) }

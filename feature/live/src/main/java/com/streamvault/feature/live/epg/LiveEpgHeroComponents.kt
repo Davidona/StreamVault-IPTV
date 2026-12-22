@@ -36,7 +36,7 @@ import com.streamvault.feature.live.presentation.epg.LiveGuideHeroBadge
 import com.streamvault.feature.live.presentation.epg.currentLiveGuideNow
 import com.streamvault.core.ui.image.ChannelLogoBadge
 import com.streamvault.domain.playback.isArchivePlayable
-import com.streamvault.feature.live.presentation.model.guideLookupKey
+import com.streamvault.feature.live.presentation.model.guideRowKey
 import com.streamvault.feature.live.presentation.time.LocalLiveTimeFormat
 import com.streamvault.feature.live.presentation.time.createLiveTimeFormat
 import com.streamvault.core.ui.design.browse.OnSurface
@@ -64,7 +64,7 @@ internal fun resolveGuideHeroSelection(
         ?.let { current -> uiState.channels.firstOrNull { it.id == current.id } }
         ?: uiState.channels.firstOrNull()
         ?: return null
-    val programs = resolvedChannel.guideLookupKey()?.let { lookupKey ->
+    val programs = resolvedChannel.guideRowKey()?.let { lookupKey ->
         uiState.programsByChannel[lookupKey].orEmpty()
     }.orEmpty()
     val resolvedProgram = focusedProgram?.let { focused ->

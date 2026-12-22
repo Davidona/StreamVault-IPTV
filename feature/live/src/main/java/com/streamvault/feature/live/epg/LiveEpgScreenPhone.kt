@@ -55,7 +55,7 @@ import com.streamvault.feature.live.presentation.epg.phone.liveGuidePhoneHourChi
 import com.streamvault.feature.live.presentation.epg.phone.liveGuidePhoneInnerGutter
 import com.streamvault.feature.live.presentation.epg.phone.liveGuidePhoneIsTimeOnScreen
 import com.streamvault.feature.live.presentation.epg.phone.liveGuidePhoneScrollFor
-import com.streamvault.feature.live.presentation.model.guideLookupKey
+import com.streamvault.feature.live.presentation.model.guideRowKey
 import com.streamvault.feature.live.presentation.time.LocalLiveTimeFormat
 import com.streamvault.feature.live.presentation.time.createLiveTimeFormatter
 import com.streamvault.feature.live.presentation.time.rememberSystemZoneId
@@ -412,7 +412,7 @@ private fun LiveEpgPhoneGuide(
     val scheduleChannel = scheduleChannelId?.let { id -> uiState.channels.firstOrNull { it.id == id } }
     if (scheduleChannel != null) {
         val schedulePrograms = remember(scheduleChannel, uiState.programsByChannel) {
-            scheduleChannel.guideLookupKey()?.let { uiState.programsByChannel[it] }.orEmpty()
+            scheduleChannel.guideRowKey()?.let { uiState.programsByChannel[it] }.orEmpty()
         }
         LiveGuidePhoneScheduleSheet(
             channel = scheduleChannel,

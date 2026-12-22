@@ -55,6 +55,7 @@ All notable product changes are recorded in this document.
 - Turning on "A/V Sync Adjustment" now works in the player: the sync button appears and your saved offsets are applied.
 - A combined source with two categories of the same name (for example "Sports" and "SPORTS") no longer crashes the category list, and both categories can be opened.
 - The preview in the TV guide no longer keeps playing after you leave the app.
+- In a combined source, channels from different providers no longer show each other's programmes, and search, record and reminders use the right one.
 
 ## [1.3.0]
 

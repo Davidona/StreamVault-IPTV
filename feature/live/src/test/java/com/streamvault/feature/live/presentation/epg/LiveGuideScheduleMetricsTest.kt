@@ -18,7 +18,7 @@ class LiveGuideScheduleMetricsTest {
     @Test
     fun `schedule metrics count channels by distinct lookup keys`() {
         val duplicate = Channel(id = 3L, name = "Duplicate", epgChannelId = "scheduled")
-        val programs = mapOf("scheduled" to listOf(scheduledProgram))
+        val programs = mapOf("0:scheduled" to listOf(scheduledProgram))
 
         assertThat(
             countMissingLiveGuideEntries(
@@ -36,7 +36,7 @@ class LiveGuideScheduleMetricsTest {
 
     @Test
     fun `upcoming guide data requires a program ending after the window start`() {
-        val programs = mapOf("scheduled" to listOf(scheduledProgram))
+        val programs = mapOf("0:scheduled" to listOf(scheduledProgram))
 
         assertThat(hasUpcomingLiveGuideData(programs, windowStart = 150L)).isTrue()
         assertThat(hasUpcomingLiveGuideData(programs, windowStart = 200L)).isFalse()

@@ -1,6 +1,7 @@
 package com.streamvault.feature.live.epg
 
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.feature.live.presentation.model.guideRowKey
 import com.google.common.truth.Truth.assertWithMessage
 import android.app.Application
 import androidx.lifecycle.ViewModel
@@ -267,12 +268,12 @@ class EpgViewModelTest {
         whenever(epgRepository.getResolvedProgramsForChannels(eq(provider.id), any(), any(), any()))
             .thenReturn(mapOf("101" to listOf(program)))
         val viewModel = createViewModel()
-        waitForUiState { viewModel.uiState.value.programsByChannel["101"] == listOf(program) }
+        waitForUiState { viewModel.uiState.value.programsByChannel["1:101"] == listOf(program) }
 
         whenever(epgRepository.getResolvedProgramsForChannels(eq(provider.id), any(), any(), any())).thenReturn(emptyMap())
         emissions.value = listOf(channel.copy(name = "Updated channel"))
         waitForUiState { viewModel.uiState.value.channels.firstOrNull()?.name == "Updated channel" }
-        assertThat(viewModel.uiState.value.programsByChannel["101"]).containsExactly(program)
+        assertThat(viewModel.uiState.value.programsByChannel["1:101"]).containsExactly(program)
         assertThat(viewModel.uiState.value.channelsWithSchedule).isEqualTo(1)
         assertThat(viewModel.uiState.value.failedScheduleCount).isEqualTo(0)
 
@@ -293,7 +294,7 @@ class EpgViewModelTest {
         whenever(epgRepository.getResolvedProgramsForChannels(eq(provider.id), any(), any(), any()))
             .thenReturn(mapOf("101" to listOf(program)))
         val viewModel = createViewModel()
-        waitForUiState { viewModel.uiState.value.programsByChannel["101"] == listOf(program) }
+        waitForUiState { viewModel.uiState.value.programsByChannel["1:101"] == listOf(program) }
 
         whenever(epgRepository.getResolvedProgramsForChannels(eq(provider.id), any(), any(), any())).thenReturn(emptyMap())
         activeProvider.value = provider.copy(guideSourcePolicy = com.streamvault.domain.model.GuideSourcePolicy.DISABLED)
@@ -589,8 +590,8 @@ class EpgViewModelTest {
         testDispatcher.scheduler.advanceTimeBy(1_000L)
         waitForUiStateWithoutIdle { viewModel.uiState.value.loadedChannelCount == 60 }
         assertThat(viewModel.requestChannelWindow(700L)).isTrue()
-        waitForUiState { viewModel.uiState.value.programsByChannel["700"].orEmpty().isNotEmpty() }
-        waitForUiState { viewModel.uiState.value.programsByChannel["1"].orEmpty().isNotEmpty() }
+        waitForUiState { viewModel.uiState.value.programsByChannel["1:700"].orEmpty().isNotEmpty() }
+        waitForUiState { viewModel.uiState.value.programsByChannel["1:1"].orEmpty().isNotEmpty() }
     }
 
     private fun waitForUiStateWithoutIdle(condition: () -> Boolean) {
@@ -633,7 +634,7 @@ class EpgViewModelTest {
         waitForUiState { viewModel.uiState.value.channelsWithSchedule == 60 }
         viewModel.requestMoreChannels()
         waitForUiState { viewModel.uiState.value.channels.size == 61 }
-        waitForUiState { viewModel.uiState.value.programsByChannel["61"].orEmpty().isNotEmpty() }
+        waitForUiState { viewModel.uiState.value.programsByChannel["1:61"].orEmpty().isNotEmpty() }
         assertThat(viewModel.uiState.value.channelsWithSchedule).isEqualTo(61)
         assertThat(viewModel.uiState.value.failedScheduleCount).isEqualTo(0)
     }
@@ -685,9 +686,9 @@ class EpgViewModelTest {
         val viewModel = createViewModel()
 
         advanceUntilIdle()
-        waitForUiState { viewModel.uiState.value.programsByChannel.keys == setOf("one") }
+        waitForUiState { viewModel.uiState.value.programsByChannel.keys == setOf("1:one") }
 
-        assertThat(viewModel.uiState.value.programsByChannel.keys).containsExactly("one")
+        assertThat(viewModel.uiState.value.programsByChannel.keys).containsExactly("1:one")
         verify(epgRepository, atLeastOnce()).getResolvedProgramsForChannels(eq(provider.id), eq(listOf(1L, 2L)), any(), any())
         verify(epgRepository, atLeastOnce()).getProgramsForChannelsSnapshot(eq(provider.id), eq(listOf("one", "two")), any(), any())
         verify(epgRepository, never()).getProgramsForChannel(any(), any(), any(), any())
@@ -739,9 +740,9 @@ class EpgViewModelTest {
         val viewModel = createViewModel()
 
         advanceUntilIdle()
-        waitForUiState { viewModel.uiState.value.programsByChannel[streamId.toString()].orEmpty().isNotEmpty() }
+        waitForUiState { viewModel.uiState.value.programsByChannel["1:$streamId"].orEmpty().isNotEmpty() }
 
-        assertThat(viewModel.uiState.value.programsByChannel.keys).containsExactly(streamId.toString())
+        assertThat(viewModel.uiState.value.programsByChannel.keys).containsExactly("1:$streamId")
         verify(epgRepository, atLeastOnce()).getProgramsForChannelsSnapshot(eq(provider.id), eq(listOf("native.one", streamId.toString())), any(), any())
     }
 
@@ -852,7 +853,7 @@ class EpgViewModelTest {
             viewModel.uiState.value.selectedCategoryId == 10L &&
                 !viewModel.uiState.value.isRefreshing &&
                 viewModel.uiState.value.channels.map { it.id } == listOf(1L) &&
-                viewModel.uiState.value.programsByChannel.keys == setOf("one")
+                viewModel.uiState.value.programsByChannel.keys == setOf("1:one")
         }
         viewModel.updateProgramSearchQuery("Headline")
         testDispatcher.scheduler.advanceTimeBy(200L)
@@ -860,11 +861,11 @@ class EpgViewModelTest {
         waitForUiState {
             viewModel.uiState.value.programSearchQuery == "Headline" &&
                 viewModel.uiState.value.channels.map { it.id } == listOf(2L) &&
-                viewModel.uiState.value.programsByChannel.keys == setOf("two")
+                viewModel.uiState.value.programsByChannel.keys == setOf("1:two")
         }
 
         assertThat(viewModel.uiState.value.channels.map { it.id }).containsExactly(2L)
-        assertThat(viewModel.uiState.value.programsByChannel.keys).containsExactly("two")
+        assertThat(viewModel.uiState.value.programsByChannel.keys).containsExactly("1:two")
         assertThat(viewModel.uiState.value.programSearchQuery).isEqualTo("Headline")
         verify(epgRepository).searchPrograms(eq(provider.id), eq("Headline"), any(), any(), eq(10L), any())
         verify(epgRepository, never()).getProgramsForChannel(any(), any(), any(), any())
@@ -939,7 +940,7 @@ class EpgViewModelTest {
         }
 
         assertThat(viewModel.uiState.value.channels.map { it.id }).containsExactly(2L)
-        assertThat(viewModel.uiState.value.programsByChannel["two"].orEmpty().map { it.title })
+        assertThat(viewModel.uiState.value.programsByChannel["1:two"].orEmpty().map { it.title })
             .containsExactly("Headline Update")
         verify(epgRepository).searchResolvedPrograms(
             eq(provider.id), eq("Headline"), any(), any(), eq(listOf(1L, 2L)), any()
@@ -1022,7 +1023,7 @@ class EpgViewModelTest {
             viewModel.uiState.value.selectedCategoryId == 10L &&
                 !viewModel.uiState.value.isRefreshing &&
                 viewModel.uiState.value.channels.map { it.id } == listOf(1L, 2L) &&
-                viewModel.uiState.value.programsByChannel.keys == setOf("one", "two")
+                viewModel.uiState.value.programsByChannel.keys == setOf("1:one", "1:two")
         }
         viewModel.updateProgramSearchQuery("BBC")
         testDispatcher.scheduler.advanceTimeBy(200L)
@@ -1030,11 +1031,11 @@ class EpgViewModelTest {
         waitForUiState {
             viewModel.uiState.value.programSearchQuery == "BBC" &&
                 viewModel.uiState.value.channels.map { it.id } == listOf(1L) &&
-                viewModel.uiState.value.programsByChannel["one"]?.size == 2
+                viewModel.uiState.value.programsByChannel["1:one"]?.size == 2
         }
 
         assertThat(viewModel.uiState.value.channels.map { it.id }).containsExactly(1L)
-        assertThat(viewModel.uiState.value.programsByChannel["one"]?.map(Program::title))
+        assertThat(viewModel.uiState.value.programsByChannel["1:one"]?.map(Program::title))
             .containsExactly("Breakfast", "Midday Update")
         assertThat(viewModel.uiState.value.programSearchQuery).isEqualTo("BBC")
     }
@@ -1380,6 +1381,30 @@ class EpgViewModelTest {
     }
 
     @Test
+    fun `combined guide keeps the schedules of providers that reuse a stream id apart`() = runTest {
+        val fixture = setUpCombinedSearch(ChannelRepository.ALL_CHANNELS_ID)
+        // Both panels number their channel 101.
+        val one = fixture.one.copy(streamId = 101L)
+        val two = fixture.two.copy(streamId = 101L)
+        whenever(combinedM3uRepository.getCombinedAllChannels(77L)).thenReturn(flowOf(listOf(one, two)))
+        val news = combinedSearchProgram(1L, "101", 1L).copy(title = "News")
+        val sports = combinedSearchProgram(2L, "101", 2L).copy(title = "Sports")
+        whenever(epgRepository.getResolvedProgramsForChannels(eq(1L), any(), any(), any()))
+            .thenReturn(mapOf("101" to listOf(news)))
+        whenever(epgRepository.getResolvedProgramsForChannels(eq(2L), any(), any(), any()))
+            .thenReturn(mapOf("101" to listOf(sports)))
+
+        advanceUntilIdle()
+        waitForUiState {
+            fixture.viewModel.uiState.value.programsByChannel.size == 2
+        }
+
+        val programs = fixture.viewModel.uiState.value.programsByChannel
+        assertThat(programs[one.guideRowKey()]).containsExactly(news)
+        assertThat(programs[two.guideRowKey()]).containsExactly(sports)
+    }
+
+    @Test
     fun `combined guide search on All Channels fans out to member providers`() = runTest {
         val fixture = setUpCombinedSearch(ChannelRepository.ALL_CHANNELS_ID)
         val viewModel = fixture.viewModel
@@ -1391,7 +1416,7 @@ class EpgViewModelTest {
         advanceUntilIdle()
         waitForUiState {
             viewModel.uiState.value.programSearchQuery == "Derby" &&
-                viewModel.uiState.value.programsByChannel.keys == setOf("one", "two")
+                viewModel.uiState.value.programsByChannel.keys == setOf("1:one", "2:two")
         }
 
         assertThat(viewModel.uiState.value.channels.map { it.id }).containsExactly(101L, 201L)
@@ -1416,7 +1441,7 @@ class EpgViewModelTest {
         advanceUntilIdle()
         waitForUiState {
             viewModel.uiState.value.programSearchQuery == "Derby" &&
-                viewModel.uiState.value.programsByChannel.keys == setOf("one", "two")
+                viewModel.uiState.value.programsByChannel.keys == setOf("1:one", "2:two")
         }
 
         assertThat(viewModel.uiState.value.channels.map { it.id }).containsExactly(101L, 201L)
