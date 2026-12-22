@@ -4,6 +4,7 @@ import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.VirtualGroup
 import com.streamvault.domain.repository.FavoriteRepository
+import kotlinx.coroutines.flow.first
 
 data class VodDialogSelection<T>(
     val selectedItem: T,
@@ -59,16 +60,32 @@ suspend fun updateVodGroupMembership(
     contentType: ContentType,
     shouldBeMember: Boolean,
     favoriteRepository: FavoriteRepository
-): List<Long> {
+): Result<List<Long>> {
     val encodedGroupId = toStoredVodGroupId(groupId)
-    if (shouldBeMember) {
+    val change = if (shouldBeMember) {
         favoriteRepository.addFavorite(providerId, itemId, contentType, groupId = encodedGroupId)
     } else {
         favoriteRepository.removeFavorite(providerId, itemId, contentType, groupId = encodedGroupId)
     }
-    return favoriteRepository.getGroupMemberships(providerId, itemId, contentType)
-        .map(::toVirtualVodGroupId)
+    if (change is Result.Error) return change
+    return Result.success(
+        favoriteRepository.getGroupMemberships(providerId, itemId, contentType)
+            .map(::toVirtualVodGroupId)
+    )
 }
+
+/**
+ * Category ids of the groups on [memberIds] that cannot take a title of [titleProviderId]: a group belongs to one
+ * provider, and a combined source lists the groups of all its members.
+ */
+suspend fun foreignVodGroupIds(
+    memberIds: List<Long>,
+    titleProviderId: Long,
+    contentType: ContentType,
+    favoriteRepository: FavoriteRepository
+): Set<Long> = memberIds.filter { it != titleProviderId }
+    .flatMap { favoriteRepository.getGroups(it, contentType).first() }
+    .mapTo(mutableSetOf()) { toVirtualVodGroupId(it.id) }
 
 suspend fun createVodGroup(
     providerId: Long,

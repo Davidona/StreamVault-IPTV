@@ -470,6 +470,7 @@
   <string name="vod_msg_moved_back_to_live">Przeniesiono „%1$s” z powrotem do telewizji na żywo</string>
   <string name="vod_msg_group_created">Utworzono grupę %1$s</string>
   <string name="vod_msg_group_created_added">Utworzono grupę %1$s i dodano %2$s</string>
+  <string name="vod_msg_group_add_failed">Nie udało się dodać %1$s do grupy %2$s</string>
   <string name="vod_msg_category_hidden">Ukryto kategorię %1$s</string>
   <string name="vod_msg_category_pinned">Przypięto %1$s</string>
   <string name="vod_msg_category_unpinned">Odpięto %1$s</string>

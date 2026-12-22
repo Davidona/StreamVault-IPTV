@@ -456,6 +456,7 @@
   <string name="vod_msg_moved_back_to_live">„%1$s“ е вратено на ТВ во живо</string>
   <string name="vod_msg_group_created">Групата %1$s е создадена</string>
   <string name="vod_msg_group_created_added">Групата %1$s е создадена и е додадено %2$s</string>
+  <string name="vod_msg_group_add_failed">%1$s не можеше да се додаде во групата %2$s</string>
   <string name="vod_msg_category_hidden">Категоријата %1$s е скриена</string>
   <string name="vod_msg_category_pinned">%1$s е закачено</string>
   <string name="vod_msg_category_unpinned">%1$s е откачено</string>

@@ -456,6 +456,7 @@
   <string name="vod_msg_moved_back_to_live">«%1$s» به تلویزیون زنده بازگردانده شد</string>
   <string name="vod_msg_group_created">گروه %1$s ایجاد شد</string>
   <string name="vod_msg_group_created_added">گروه %1$s ایجاد و %2$s اضافه شد</string>
+  <string name="vod_msg_group_add_failed">افزودن %1$s به گروه %2$s ممکن نشد</string>
   <string name="vod_msg_category_hidden">دسته %1$s پنهان شد</string>
   <string name="vod_msg_category_pinned">%1$s سنجاق شد</string>
   <string name="vod_msg_category_unpinned">سنجاق %1$s برداشته شد</string>

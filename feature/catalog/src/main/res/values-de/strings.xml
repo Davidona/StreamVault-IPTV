@@ -470,6 +470,7 @@
   <string name="vod_msg_moved_back_to_live">„%1$s“ zurück zu Live-TV verschoben</string>
   <string name="vod_msg_group_created">Gruppe %1$s erstellt</string>
   <string name="vod_msg_group_created_added">Gruppe %1$s erstellt und %2$s hinzugefügt</string>
+  <string name="vod_msg_group_add_failed">%1$s konnte nicht zur Gruppe %2$s hinzugefügt werden</string>
   <string name="vod_msg_category_hidden">Kategorie %1$s ausgeblendet</string>
   <string name="vod_msg_category_pinned">%1$s angeheftet</string>
   <string name="vod_msg_category_unpinned">%1$s gelöst</string>

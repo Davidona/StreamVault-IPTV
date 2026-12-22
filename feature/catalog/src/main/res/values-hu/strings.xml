@@ -470,6 +470,7 @@
   <string name="vod_msg_moved_back_to_live">„%1$s” visszahelyezve az élő TV-be</string>
   <string name="vod_msg_group_created">A(z) %1$s csoport létrehozva</string>
   <string name="vod_msg_group_created_added">A(z) %1$s csoport létrehozva, hozzáadva: %2$s</string>
+  <string name="vod_msg_group_add_failed">Nem sikerült hozzáadni ezt: %1$s, a(z) %2$s csoporthoz</string>
   <string name="vod_msg_category_hidden">A(z) %1$s kategória elrejtve</string>
   <string name="vod_msg_category_pinned">%1$s kitűzve</string>
   <string name="vod_msg_category_unpinned">%1$s kitűzése megszüntetve</string>

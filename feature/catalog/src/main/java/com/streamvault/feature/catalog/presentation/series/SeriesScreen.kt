@@ -426,7 +426,9 @@ private fun SeriesScreenBody(
         val series = uiState.selectedSeriesForDialog!!
         com.streamvault.feature.catalog.presentation.components.dialogs.AddToGroupDialog(
             contentTitle = series.name,
-            groups = uiState.categories.filter { it.isVirtual && it.id != VodBrowseDefaults.FAVORITES_SENTINEL_ID },
+            groups = uiState.categories.filter {
+                it.isVirtual && it.id != VodBrowseDefaults.FAVORITES_SENTINEL_ID && it.id !in uiState.dialogForeignGroupIds
+            },
             isFavorite = series.isFavorite,
             memberOfGroups = uiState.dialogGroupMemberships,
             onDismiss = { viewModel.onDismissDialog() },

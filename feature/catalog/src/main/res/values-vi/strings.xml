@@ -470,6 +470,7 @@
   <string name="vod_msg_moved_back_to_live">Đã chuyển “%1$s” trở lại TV trực tiếp</string>
   <string name="vod_msg_group_created">Đã tạo nhóm %1$s</string>
   <string name="vod_msg_group_created_added">Đã tạo nhóm %1$s và thêm %2$s</string>
+  <string name="vod_msg_group_add_failed">Không thể thêm %1$s vào nhóm %2$s</string>
   <string name="vod_msg_category_hidden">Đã ẩn danh mục %1$s</string>
   <string name="vod_msg_category_pinned">Đã ghim %1$s</string>
   <string name="vod_msg_category_unpinned">Đã bỏ ghim %1$s</string>

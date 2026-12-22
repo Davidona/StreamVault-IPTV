@@ -456,6 +456,7 @@
   <string name="vod_msg_moved_back_to_live">Ibinalik ang “%1$s” sa Live TV</string>
   <string name="vod_msg_group_created">Nagawa ang grupong %1$s</string>
   <string name="vod_msg_group_created_added">Nagawa ang grupong %1$s at naidagdag ang %2$s</string>
+  <string name="vod_msg_group_add_failed">Hindi naidagdag ang %1$s sa grupong %2$s</string>
   <string name="vod_msg_category_hidden">Itinago ang kategoryang %1$s</string>
   <string name="vod_msg_category_pinned">Na-pin ang %1$s</string>
   <string name="vod_msg_category_unpinned">Na-unpin ang %1$s</string>

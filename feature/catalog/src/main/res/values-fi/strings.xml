@@ -470,6 +470,7 @@
   <string name="vod_msg_moved_back_to_live">”%1$s” siirretty takaisin suoriin lähetyksiin</string>
   <string name="vod_msg_group_created">Ryhmä %1$s luotu</string>
   <string name="vod_msg_group_created_added">Ryhmä %1$s luotu ja %2$s lisätty</string>
+  <string name="vod_msg_group_add_failed">Kohdetta %1$s ei voitu lisätä ryhmään %2$s</string>
   <string name="vod_msg_category_hidden">Luokka %1$s piilotettu</string>
   <string name="vod_msg_category_pinned">%1$s kiinnitetty</string>
   <string name="vod_msg_category_unpinned">%1$s irrotettu</string>

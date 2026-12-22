@@ -470,6 +470,7 @@
   <string name="vod_msg_moved_back_to_live">„%1$s“ vráceno do živé televize</string>
   <string name="vod_msg_group_created">Skupina %1$s byla vytvořena</string>
   <string name="vod_msg_group_created_added">Skupina %1$s byla vytvořena a byl přidán %2$s</string>
+  <string name="vod_msg_group_add_failed">%1$s se nepodařilo přidat do skupiny %2$s</string>
   <string name="vod_msg_category_hidden">Kategorie %1$s byla skryta</string>
   <string name="vod_msg_category_pinned">%1$s připnuto</string>
   <string name="vod_msg_category_unpinned">%1$s odepnuto</string>

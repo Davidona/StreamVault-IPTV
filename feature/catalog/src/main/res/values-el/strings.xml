@@ -470,6 +470,7 @@
   <string name="vod_msg_moved_back_to_live">Το «%1$s» επέστρεψε στη ζωντανή τηλεόραση</string>
   <string name="vod_msg_group_created">Δημιουργήθηκε η ομάδα %1$s</string>
   <string name="vod_msg_group_created_added">Δημιουργήθηκε η ομάδα %1$s και προστέθηκε το %2$s</string>
+  <string name="vod_msg_group_add_failed">Δεν ήταν δυνατή η προσθήκη του %1$s στην ομάδα %2$s</string>
   <string name="vod_msg_category_hidden">Η κατηγορία %1$s αποκρύφθηκε</string>
   <string name="vod_msg_category_pinned">Το %1$s καρφιτσώθηκε</string>
   <string name="vod_msg_category_unpinned">Το %1$s ξεκαρφιτσώθηκε</string>

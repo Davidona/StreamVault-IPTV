@@ -470,6 +470,7 @@
   <string name="vod_msg_moved_back_to_live">«%1$s» flyttet tilbake til direkte-TV</string>
   <string name="vod_msg_group_created">Gruppen %1$s er opprettet</string>
   <string name="vod_msg_group_created_added">Gruppen %1$s er opprettet, og %2$s er lagt til</string>
+  <string name="vod_msg_group_add_failed">Kunne ikke legge til %1$s i gruppen %2$s</string>
   <string name="vod_msg_category_hidden">Kategorien %1$s er skjult</string>
   <string name="vod_msg_category_pinned">%1$s er festet</string>
   <string name="vod_msg_category_unpinned">%1$s er løsnet</string>

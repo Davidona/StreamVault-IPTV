@@ -470,6 +470,7 @@
   <string name="vod_msg_moved_back_to_live">“%1$s” canlı TV’ye geri taşındı</string>
   <string name="vod_msg_group_created">%1$s grubu oluşturuldu</string>
   <string name="vod_msg_group_created_added">%1$s grubu oluşturuldu ve %2$s eklendi</string>
+  <string name="vod_msg_group_add_failed">%1$s, %2$s grubuna eklenemedi</string>
   <string name="vod_msg_category_hidden">%1$s kategorisi gizlendi</string>
   <string name="vod_msg_category_pinned">%1$s sabitlendi</string>
   <string name="vod_msg_category_unpinned">%1$s sabitlemesi kaldırıldı</string>

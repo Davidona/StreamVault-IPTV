@@ -1,5 +1,9 @@
 package com.streamvault.feature.catalog.presentation.movies
 
+import org.mockito.kotlin.eq
+import org.mockito.kotlin.anyOrNull
+import com.streamvault.domain.model.VirtualGroup
+import com.streamvault.domain.model.Result
 import org.mockito.kotlin.verify
 import com.streamvault.feature.catalog.presentation.vod.VodCategoryKey
 import com.streamvault.domain.model.VodCategoryHydrationRequest
@@ -153,6 +157,50 @@ class MoviesViewModelTest {
             traktCustomLists = customLists,
             traktDiscovery = discovery,
         )
+    }
+
+    @Test
+    fun `a combined source offers and creates groups on the title's own provider`() = runTest(scheduler) {
+        stubCommon()
+        val other = provider.copy(id = 2L, name = "Other")
+        whenever(providerRepository.getProviders()).thenReturn(flowOf(listOf(provider, other)))
+        val profile = CombinedM3uProfile(
+            id = 3L,
+            name = "Both",
+            options = CombinedSourceOptions(includeMovies = true),
+            members = listOf(
+                CombinedM3uProfileMember(profileId = 3L, providerId = 1L, priority = 0),
+                CombinedM3uProfileMember(profileId = 3L, providerId = 2L, priority = 1)
+            )
+        )
+        val firstProvidersGroup = VirtualGroup(id = 11L, providerId = 1L, name = "Kids", contentType = ContentType.MOVIE)
+        whenever(favoriteRepository.getGroups(1L, ContentType.MOVIE)).thenReturn(flowOf(listOf(firstProvidersGroup)))
+        whenever(getCustomCategories.invoke(any<List<Long>>(), any())).thenReturn(
+            flowOf(listOf(Category(id = -11L, name = "Kids", type = ContentType.MOVIE, isVirtual = true)))
+        )
+        whenever(favoriteRepository.getGroupMemberships(any(), any(), any())).thenReturn(emptyList())
+        whenever(favoriteRepository.isFavorite(any(), any(), any())).thenReturn(false)
+        whenever(favoriteRepository.createGroup(eq(2L), eq("Kids"), anyOrNull(), eq(ContentType.MOVIE))).thenReturn(
+            Result.success(VirtualGroup(id = 12L, providerId = 2L, name = "Kids", contentType = ContentType.MOVIE))
+        )
+        whenever(favoriteRepository.addFavorite(2L, 700L, ContentType.MOVIE, 12L)).thenReturn(Result.error("rejected"))
+        whenever(context.getString(eq(R.string.vod_msg_group_add_failed), any(), any())).thenReturn("add failed")
+
+        val viewModel = createViewModel(combinedProfile = profile)
+        try {
+            runCurrent()
+            viewModel.onShowDialog(Movie(id = 700L, name = "Theirs", providerId = 2L))
+            runCurrent()
+            assertThat(viewModel.uiState.value.dialogForeignGroupIds).containsExactly(-11L)
+
+            viewModel.createCustomGroup("Kids")
+            runCurrent()
+
+            verify(favoriteRepository).createGroup(eq(2L), eq("Kids"), anyOrNull(), eq(ContentType.MOVIE))
+            assertThat(viewModel.uiState.value.userMessage).isEqualTo("add failed")
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
     }
 
     @Test

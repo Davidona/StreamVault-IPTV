@@ -456,6 +456,7 @@
   <string name="vod_msg_moved_back_to_live">已將「%1$s」移回直播電視</string>
   <string name="vod_msg_group_created">已建立群組 %1$s</string>
   <string name="vod_msg_group_created_added">已建立群組 %1$s 並新增 %2$s</string>
+  <string name="vod_msg_group_add_failed">無法將%1$s加入群組%2$s</string>
   <string name="vod_msg_category_hidden">已隱藏類別 %1$s</string>
   <string name="vod_msg_category_pinned">已釘選 %1$s</string>
   <string name="vod_msg_category_unpinned">已取消釘選 %1$s</string>

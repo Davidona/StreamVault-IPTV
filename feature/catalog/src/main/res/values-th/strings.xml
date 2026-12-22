@@ -456,6 +456,7 @@
   <string name="vod_msg_moved_back_to_live">ย้าย “%1$s” กลับไปยังทีวีสดแล้ว</string>
   <string name="vod_msg_group_created">สร้างกลุ่ม %1$s แล้ว</string>
   <string name="vod_msg_group_created_added">สร้างกลุ่ม %1$s และเพิ่ม %2$s แล้ว</string>
+  <string name="vod_msg_group_add_failed">ไม่สามารถเพิ่ม %1$s ไปยังกลุ่ม %2$s</string>
   <string name="vod_msg_category_hidden">ซ่อนหมวดหมู่ %1$s แล้ว</string>
   <string name="vod_msg_category_pinned">ปักหมุด %1$s แล้ว</string>
   <string name="vod_msg_category_unpinned">เลิกปักหมุด %1$s แล้ว</string>

@@ -470,6 +470,7 @@
   <string name="vod_msg_moved_back_to_live">「%1$s」をライブTVに戻しました</string>
   <string name="vod_msg_group_created">グループ「%1$s」を作成しました</string>
   <string name="vod_msg_group_created_added">グループ「%1$s」を作成し、%2$s を追加しました</string>
+  <string name="vod_msg_group_add_failed">%1$s をグループ %2$s に追加できませんでした</string>
   <string name="vod_msg_category_hidden">カテゴリ「%1$s」を非表示にしました</string>
   <string name="vod_msg_category_pinned">%1$s をピン留めしました</string>
   <string name="vod_msg_category_unpinned">%1$s のピン留めを解除しました</string>

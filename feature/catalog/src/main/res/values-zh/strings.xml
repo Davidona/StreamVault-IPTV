@@ -470,6 +470,7 @@
   <string name="vod_msg_moved_back_to_live">已将“%1$s”移回直播电视</string>
   <string name="vod_msg_group_created">已创建分组 %1$s</string>
   <string name="vod_msg_group_created_added">已创建分组 %1$s 并添加 %2$s</string>
+  <string name="vod_msg_group_add_failed">无法将%1$s添加到分组%2$s</string>
   <string name="vod_msg_category_hidden">已隐藏分类 %1$s</string>
   <string name="vod_msg_category_pinned">已置顶 %1$s</string>
   <string name="vod_msg_category_unpinned">已取消置顶 %1$s</string>

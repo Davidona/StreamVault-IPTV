@@ -470,6 +470,7 @@
   <string name="vod_msg_moved_back_to_live">‘%1$s’ teruggezet naar live-tv</string>
   <string name="vod_msg_group_created">Groep %1$s gemaakt</string>
   <string name="vod_msg_group_created_added">Groep %1$s gemaakt en %2$s toegevoegd</string>
+  <string name="vod_msg_group_add_failed">Kan %1$s niet toevoegen aan de groep %2$s</string>
   <string name="vod_msg_category_hidden">Categorie %1$s verborgen</string>
   <string name="vod_msg_category_pinned">%1$s vastgezet</string>
   <string name="vod_msg_category_unpinned">%1$s losgemaakt</string>

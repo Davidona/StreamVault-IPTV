@@ -66,6 +66,7 @@ All notable product changes are recorded in this document.
 - Movie and series pages now update Resume, progress bars and watched marks when you come back from the player.
 - Filters such as Unwatched, Favorites and Top rated, and sorting by release date, now cover the whole category instead of stopping at 200 titles.
 - Movie and series categories from a Stalker portal now load when opened in a combined source.
+- In a combined source, adding a movie or series to a group now works for every provider, and a failed add is no longer reported as done.
 
 ## [1.3.0]
 

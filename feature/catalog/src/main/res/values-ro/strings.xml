@@ -470,6 +470,7 @@
   <string name="vod_msg_moved_back_to_live">„%1$s” a fost mutat înapoi la TV în direct</string>
   <string name="vod_msg_group_created">Grupul %1$s a fost creat</string>
   <string name="vod_msg_group_created_added">Grupul %1$s a fost creat și s-a adăugat %2$s</string>
+  <string name="vod_msg_group_add_failed">%1$s nu a putut fi adăugat în grupul %2$s</string>
   <string name="vod_msg_category_hidden">Categoria %1$s a fost ascunsă</string>
   <string name="vod_msg_category_pinned">%1$s a fost fixat</string>
   <string name="vod_msg_category_unpinned">%1$s nu mai este fixat</string>

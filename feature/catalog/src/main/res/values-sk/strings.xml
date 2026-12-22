@@ -456,6 +456,7 @@
   <string name="vod_msg_moved_back_to_live">„%1$s“ vrátené do živej televízie</string>
   <string name="vod_msg_group_created">Skupina %1$s bola vytvorená</string>
   <string name="vod_msg_group_created_added">Skupina %1$s bola vytvorená a pridané bolo %2$s</string>
+  <string name="vod_msg_group_add_failed">%1$s sa nepodarilo pridať do skupiny %2$s</string>
   <string name="vod_msg_category_hidden">Kategória %1$s bola skrytá</string>
   <string name="vod_msg_category_pinned">%1$s pripnuté</string>
   <string name="vod_msg_category_unpinned">%1$s odpnuté</string>

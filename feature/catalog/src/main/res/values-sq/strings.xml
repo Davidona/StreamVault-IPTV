@@ -456,6 +456,7 @@
   <string name="vod_msg_moved_back_to_live">“%1$s” u kthye te TV në drejtpërdrejt</string>
   <string name="vod_msg_group_created">Grupi %1$s u krijua</string>
   <string name="vod_msg_group_created_added">Grupi %1$s u krijua dhe u shtua %2$s</string>
+  <string name="vod_msg_group_add_failed">%1$s nuk mund të shtohej te grupi %2$s</string>
   <string name="vod_msg_category_hidden">Kategoria %1$s u fsheh</string>
   <string name="vod_msg_category_pinned">%1$s u gozhdua</string>
   <string name="vod_msg_category_unpinned">%1$s u çgozhdua</string>

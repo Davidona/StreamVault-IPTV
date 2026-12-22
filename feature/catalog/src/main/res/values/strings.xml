@@ -508,6 +508,7 @@
   <string name="vod_msg_moved_back_to_live">Moved \'%1$s\' back to Live TV</string>
   <string name="vod_msg_group_created">Created group %1$s</string>
   <string name="vod_msg_group_created_added">Created group %1$s and added %2$s</string>
+  <string name="vod_msg_group_add_failed">Could not add %1$s to the group %2$s</string>
   <string name="vod_msg_category_hidden">Hidden category %1$s</string>
   <string name="vod_msg_category_pinned">Pinned %1$s</string>
   <string name="vod_msg_category_unpinned">Unpinned %1$s</string>

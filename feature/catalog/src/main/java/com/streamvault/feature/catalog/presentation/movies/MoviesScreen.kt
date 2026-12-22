@@ -416,7 +416,9 @@ private fun MoviesScreenBody(
         val movie = uiState.selectedMovieForDialog!!
         com.streamvault.feature.catalog.presentation.components.dialogs.AddToGroupDialog(
             contentTitle = movie.name,
-            groups = uiState.categories.filter { it.isVirtual && it.id != VodBrowseDefaults.FAVORITES_SENTINEL_ID },
+            groups = uiState.categories.filter {
+                it.isVirtual && it.id != VodBrowseDefaults.FAVORITES_SENTINEL_ID && it.id !in uiState.dialogForeignGroupIds
+            },
             isFavorite = movie.isFavorite,
             memberOfGroups = uiState.dialogGroupMemberships,
             onDismiss = { viewModel.onDismissDialog() },

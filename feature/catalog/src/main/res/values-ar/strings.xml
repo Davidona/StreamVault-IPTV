@@ -470,6 +470,7 @@
   <string name="vod_msg_moved_back_to_live">تمت إعادة «%1$s» إلى البث المباشر</string>
   <string name="vod_msg_group_created">تم إنشاء المجموعة %1$s</string>
   <string name="vod_msg_group_created_added">تم إنشاء المجموعة %1$s وإضافة %2$s</string>
+  <string name="vod_msg_group_add_failed">تعذّرت إضافة %1$s إلى المجموعة %2$s</string>
   <string name="vod_msg_category_hidden">تم إخفاء الفئة %1$s</string>
   <string name="vod_msg_category_pinned">تم تثبيت %1$s</string>
   <string name="vod_msg_category_unpinned">تم إلغاء تثبيت %1$s</string>

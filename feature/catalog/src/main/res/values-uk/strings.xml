@@ -470,6 +470,7 @@
   <string name="vod_msg_moved_back_to_live">«%1$s» повернуто до прямого ефіру</string>
   <string name="vod_msg_group_created">Групу %1$s створено</string>
   <string name="vod_msg_group_created_added">Групу %1$s створено, додано: %2$s</string>
+  <string name="vod_msg_group_add_failed">Не вдалося додати %1$s до групи %2$s</string>
   <string name="vod_msg_category_hidden">Категорію %1$s приховано</string>
   <string name="vod_msg_category_pinned">%1$s закріплено</string>
   <string name="vod_msg_category_unpinned">%1$s відкріплено</string>

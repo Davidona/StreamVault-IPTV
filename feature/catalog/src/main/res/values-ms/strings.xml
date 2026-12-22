@@ -456,6 +456,7 @@
   <string name="vod_msg_moved_back_to_live">“%1$s” dialihkan semula ke TV Langsung</string>
   <string name="vod_msg_group_created">Kumpulan %1$s dicipta</string>
   <string name="vod_msg_group_created_added">Kumpulan %1$s dicipta dan %2$s ditambah</string>
+  <string name="vod_msg_group_add_failed">Tidak dapat menambahkan %1$s ke kumpulan %2$s</string>
   <string name="vod_msg_category_hidden">Kategori %1$s disembunyikan</string>
   <string name="vod_msg_category_pinned">%1$s disemat</string>
   <string name="vod_msg_category_unpinned">Semat %1$s dibuang</string>

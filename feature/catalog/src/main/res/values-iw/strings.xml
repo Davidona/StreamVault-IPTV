@@ -470,6 +470,7 @@
   <string name="vod_msg_moved_back_to_live">„%1$s” הוחזר לשידור חי</string>
   <string name="vod_msg_group_created">הקבוצה %1$s נוצרה</string>
   <string name="vod_msg_group_created_added">הקבוצה %1$s נוצרה ו-%2$s נוסף</string>
+  <string name="vod_msg_group_add_failed">לא ניתן היה להוסיף את %1$s לקבוצה %2$s</string>
   <string name="vod_msg_category_hidden">הקטגוריה %1$s הוסתרה</string>
   <string name="vod_msg_category_pinned">%1$s ננעץ</string>
   <string name="vod_msg_category_unpinned">הנעיצה של %1$s בוטלה</string>

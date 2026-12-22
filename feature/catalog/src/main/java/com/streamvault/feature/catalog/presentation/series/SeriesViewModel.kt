@@ -55,6 +55,7 @@ import com.streamvault.domain.usecase.MarkAsWatched
 import com.streamvault.domain.usecase.RemoveContinueWatchingItem
 import com.streamvault.domain.usecase.GetCustomCategories
 import com.streamvault.feature.catalog.presentation.vod.createVodGroup
+import com.streamvault.feature.catalog.presentation.vod.foreignVodGroupIds
 import com.streamvault.feature.catalog.presentation.vod.incrementVodSelectedCategoryLoadLimit
 import com.streamvault.feature.catalog.presentation.vod.buildVodPreviewCatalog
 import com.streamvault.feature.catalog.presentation.vod.buildVodSearchCatalog
@@ -1160,11 +1161,18 @@ class SeriesViewModel @Inject constructor(
             val isFavorite = rawSeriesIds.any { rawSeriesId ->
                 favoriteRepository.isFavorite(series.providerId, rawSeriesId, ContentType.SERIES)
             }
+            val foreignGroupIds = foreignVodGroupIds(
+                memberIds = activeProviderId?.let(::membersOf).orEmpty(),
+                titleProviderId = series.providerId,
+                contentType = ContentType.SERIES,
+                favoriteRepository = favoriteRepository
+            )
             _uiState.update {
                 it.copy(
                     showDialog = true,
                     selectedSeriesForDialog = series.copy(isFavorite = isFavorite),
-                    dialogGroupMemberships = memberships
+                    dialogGroupMemberships = memberships,
+                    dialogForeignGroupIds = foreignGroupIds
                 )
             }
         }
@@ -1222,7 +1230,7 @@ class SeriesViewModel @Inject constructor(
 
     fun addToGroup(series: Series, group: Category) {
         viewModelScope.launch {
-            val memberships = updateVodGroupMembership(
+            val result = updateVodGroupMembership(
                 providerId = series.providerId,
                 itemId = series.selectedRawSeriesId(),
                 groupId = group.id,
@@ -1230,7 +1238,13 @@ class SeriesViewModel @Inject constructor(
                 shouldBeMember = true,
                 favoriteRepository = favoriteRepository
             )
-            _uiState.update { it.copy(dialogGroupMemberships = memberships) }
+            _uiState.update {
+                if (result is Result.Success) {
+                    it.copy(dialogGroupMemberships = result.data)
+                } else {
+                    it.copy(userMessage = appContext.getString(R.string.vod_msg_group_add_failed, series.name, group.name))
+                }
+            }
         }
     }
 
@@ -1264,28 +1278,32 @@ class SeriesViewModel @Inject constructor(
 
         viewModelScope.launch {
             val providerId = activeProviderId ?: return@launch
-            when (val result = createVodGroup(membersOf(providerId).first(), normalizedName, ContentType.SERIES, favoriteRepository)) {
+            val selectedSeries = _uiState.value.selectedSeriesForDialog
+            // A group only takes titles of its own provider.
+            val groupProviderId = selectedSeries?.providerId ?: membersOf(providerId).first()
+            when (val result = createVodGroup(groupProviderId, normalizedName, ContentType.SERIES, favoriteRepository)) {
                 is Result.Success -> {
-                    val selectedSeries = _uiState.value.selectedSeriesForDialog
-                    val memberships = if (selectedSeries != null) {
+                    val added = selectedSeries?.let {
                         updateVodGroupMembership(
-                            providerId = selectedSeries.providerId,
-                            itemId = selectedSeries.selectedRawSeriesId(),
+                            providerId = it.providerId,
+                            itemId = it.selectedRawSeriesId(),
                             groupId = result.data.id,
                             contentType = ContentType.SERIES,
                             shouldBeMember = true,
                             favoriteRepository = favoriteRepository
                         )
-                    } else {
-                        _uiState.value.dialogGroupMemberships
                     }
                     _uiState.update {
                         it.copy(
-                            dialogGroupMemberships = memberships,
-                            userMessage = if (selectedSeries != null) {
-                                appContext.getString(R.string.vod_msg_group_created_added, normalizedName, selectedSeries.name)
-                            } else {
-                                appContext.getString(R.string.vod_msg_group_created, normalizedName)
+                            dialogGroupMemberships = (added as? Result.Success)?.data ?: it.dialogGroupMemberships,
+                            userMessage = when {
+                                selectedSeries == null ->
+                                    appContext.getString(R.string.vod_msg_group_created, normalizedName)
+                                added is Result.Error ->
+                                    appContext.getString(R.string.vod_msg_group_add_failed, selectedSeries.name, normalizedName)
+                                else -> appContext.getString(
+                                    R.string.vod_msg_group_created_added, normalizedName, selectedSeries.name
+                                )
                             }
                         )
                     }
@@ -1855,8 +1873,12 @@ class SeriesViewModel @Inject constructor(
             return appContext.getString(R.string.vod_group_name_reserved)
         }
 
-        val duplicate = _uiState.value.categories.any { category ->
-            category.id != currentGroupId && category.name.equals(name, ignoreCase = true)
+        val state = _uiState.value
+        // Another provider's group of the same name cannot take the title in the dialog, so it does not block one.
+        val foreignGroupIds = state.dialogForeignGroupIds.takeIf { state.selectedSeriesForDialog != null }.orEmpty()
+        val duplicate = state.categories.any { category ->
+            category.id != currentGroupId && category.id !in foreignGroupIds &&
+                category.name.equals(name, ignoreCase = true)
         }
         return if (duplicate) appContext.getString(R.string.vod_group_series_exists) else null
     }
@@ -2088,6 +2110,8 @@ data class SeriesUiState(
     val providerCategories: List<Category> = emptyList(),
     val pinnedCategoryIds: Set<Long> = emptySet(),
     val dialogGroupMemberships: List<Long> = emptyList(),
+    /** Groups of other providers than the dialog title's; they are not offered. */
+    val dialogForeignGroupIds: Set<Long> = emptySet(),
     val userMessage: String? = null,
     val selectedCategoryForOptions: Category? = null,
     val showRenameGroupDialog: Boolean = false,

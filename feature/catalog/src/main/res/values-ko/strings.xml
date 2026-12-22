@@ -470,6 +470,7 @@
   <string name="vod_msg_moved_back_to_live">‘%1$s’을(를) 실시간 TV로 되돌렸습니다</string>
   <string name="vod_msg_group_created">그룹 %1$s을(를) 만들었습니다</string>
   <string name="vod_msg_group_created_added">그룹 %1$s을(를) 만들고 %2$s을(를) 추가했습니다</string>
+  <string name="vod_msg_group_add_failed">%1$s 항목을 %2$s 그룹에 추가할 수 없습니다</string>
   <string name="vod_msg_category_hidden">%1$s 카테고리를 숨겼습니다</string>
   <string name="vod_msg_category_pinned">%1$s을(를) 고정했습니다</string>
   <string name="vod_msg_category_unpinned">%1$s 고정을 해제했습니다</string>

@@ -456,6 +456,7 @@
   <string name="vod_msg_moved_back_to_live">“%1$s” को लाइव टीवी में वापस ले जाया गया</string>
   <string name="vod_msg_group_created">समूह %1$s बनाया गया</string>
   <string name="vod_msg_group_created_added">समूह %1$s बनाया गया और %2$s जोड़ा गया</string>
+  <string name="vod_msg_group_add_failed">%1$s को समूह %2$s में जोड़ा नहीं जा सका</string>
   <string name="vod_msg_category_hidden">श्रेणी %1$s छिपाई गई</string>
   <string name="vod_msg_category_pinned">%1$s पिन किया गया</string>
   <string name="vod_msg_category_unpinned">%1$s अनपिन किया गया</string>
