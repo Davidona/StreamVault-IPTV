@@ -16,6 +16,9 @@ enum class CastStartResult {
     UNSUPPORTED
 }
 
+/** What the receiver is doing with the media this app loaded. [durationMs] is 0 for live or unknown. */
+data class CastRemotePlayback(val isPlaying: Boolean, val positionMs: Long, val durationMs: Long)
+
 sealed interface CastPlaybackEvent {
     data class MediaLoadSucceeded(
         val title: String,

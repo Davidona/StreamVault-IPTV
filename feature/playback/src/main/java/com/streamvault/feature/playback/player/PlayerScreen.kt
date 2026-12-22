@@ -201,6 +201,9 @@ fun PlayerScreen(
     val playerEngine by viewModel.activePlayerEngine.collectAsStateWithLifecycle()
     val playbackState by playerEngine.playbackState.collectAsStateWithLifecycle()
     val isPlaying by playerEngine.isPlaying.collectAsStateWithLifecycle()
+    val castPlayback by viewModel.castPlayback.collectAsStateWithLifecycle()
+    // What the transport controls act on. Picture-in-picture and the like stay with the phone's engine.
+    val controlsIsPlaying = castPlayback?.isPlaying ?: isPlaying
     val renderSurfaceType by playerEngine.renderSurfaceType.collectAsStateWithLifecycle()
     val showControls by viewModel.showControls.collectAsStateWithLifecycle()
     val videoFormat by viewModel.videoFormat.collectAsStateWithLifecycle()
@@ -968,8 +971,8 @@ fun PlayerScreen(
                     }
                     PlayerInputAction.TogglePlayback -> {
                         // Pausing must not let the countdown start the next episode underneath.
-                        if (isPlaying && viewModel.autoPlayCountdown.value != null) viewModel.cancelAutoPlay()
-                        if (isPlaying) viewModel.pause() else viewModel.play()
+                        if (controlsIsPlaying && viewModel.autoPlayCountdown.value != null) viewModel.cancelAutoPlay()
+                        if (controlsIsPlaying) viewModel.pause() else viewModel.play()
                         true
                     }
                     PlayerInputAction.Play -> {
@@ -1046,7 +1049,7 @@ fun PlayerScreen(
             playerEngine = playerEngine,
             contentType = contentType,
             isCatchUpPlayback = isCatchUpPlayback,
-            isPlaying = isPlaying,
+            isPlaying = controlsIsPlaying,
             showControls = showControls,
             // The channel banner is not a reason to swallow a tap: the tap opens the controls over it.
             anyOverlayVisible = anyOverlayVisible && !(channelInfoOverlayVisible &&
@@ -1192,7 +1195,7 @@ fun PlayerScreen(
             contentType = contentType,
             isCatchUpPlayback = isCatchUpPlayback,
             onlineSubtitleSearchAvailable = onlineSubtitleSearchAvailable,
-            isPlaying = isPlaying,
+            isPlaying = controlsIsPlaying,
             currentChannel = currentChannel,
             currentChannelName = currentChannel?.name,
             displayChannelNumber = displayChannelNumber,
@@ -1441,7 +1444,7 @@ fun PlayerScreen(
                 channelListFocusRequester = channelListFocusRequester,
                 categoryListFocusRequester = categoryListFocusRequester,
                 channelInfoFocusRequester = channelInfoFocusRequester,
-                isPlaying = isPlaying,
+                isPlaying = controlsIsPlaying,
                 aspectRatioLabel = aspectRatioName,
                 showDiagnostics = showDiagnostics,
                 videoFormat = videoFormat,

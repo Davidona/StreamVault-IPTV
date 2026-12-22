@@ -13,6 +13,8 @@ import com.google.android.gms.cast.HlsVideoSegmentFormat
 import com.google.android.gms.cast.MediaInfo
 import com.google.android.gms.cast.MediaLoadRequestData
 import com.google.android.gms.cast.MediaMetadata
+import com.google.android.gms.cast.MediaSeekOptions
+import com.google.android.gms.cast.MediaStatus
 import com.google.android.gms.cast.MediaTrack
 import com.google.android.gms.cast.framework.CastContext
 import com.google.android.gms.cast.framework.CastSession
@@ -96,9 +98,59 @@ class CastManager @Inject constructor(
     private val mainHandler = Handler(Looper.getMainLooper())
     private val remoteProgress = CastRemoteProgressTracker()
     private var progressClient: RemoteMediaClient? = null
-    private val progressListener = RemoteMediaClient.ProgressListener { progress, _ ->
-        remoteProgress.onProgress(progress)
+    private val progressListener = RemoteMediaClient.ProgressListener { progress, duration ->
+        remoteProgress.onProgress(progress, duration)
+        publishRemotePlayback()
     }
+    private val _remotePlayback = MutableStateFlow<CastRemotePlayback?>(null)
+    val remotePlayback: StateFlow<CastRemotePlayback?> = _remotePlayback.asStateFlow()
+    private val remoteStateCallback = object : RemoteMediaClient.Callback() {
+        override fun onStatusUpdated() = publishRemotePlayback()
+    }
+    /** A seek the receiver has not confirmed yet, so quick skips add up. */
+    private var pendingSeekMs: Long? = null
+
+    private fun publishRemotePlayback() {
+        val client = progressClient ?: return
+        _remotePlayback.value = CastRemotePlayback(
+            isPlaying = !client.isPaused && client.playerState != MediaStatus.PLAYER_STATE_IDLE,
+            positionMs = pendingSeekMs ?: client.approximateStreamPosition,
+            durationMs = if (client.isLiveStream) 0L else client.streamDuration.coerceAtLeast(0L)
+        )
+    }
+
+    /** Transport for the media this app loaded; no-ops without a receiver. */
+    fun play() {
+        progressClient?.play()
+    }
+
+    fun pause() {
+        progressClient?.pause()
+    }
+
+    fun seekTo(positionMs: Long) {
+        val client = progressClient ?: return
+        val target = positionMs.coerceAtLeast(0L)
+        pendingSeekMs = target
+        publishRemotePlayback()
+        client.seek(MediaSeekOptions.Builder().setPosition(target).build()).setResultCallback {
+            if (pendingSeekMs == target) pendingSeekMs = null
+            publishRemotePlayback()
+        }
+    }
+
+    fun seekBy(deltaMs: Long) {
+        val client = progressClient ?: return
+        val durationMs = if (client.isLiveStream) 0L else client.streamDuration
+        seekTo(castSkipTargetMs(pendingSeekMs ?: client.approximateStreamPosition, deltaMs, durationMs))
+    }
+
+    fun seekToLiveEdge() {
+        progressClient?.seek(MediaSeekOptions.Builder().setIsSeekToInfinite(true).build())
+    }
+
+    /** Position of the item on the receiver so far, without ending its tracking. */
+    fun peekRemoteProgress(): CastRemoteProgress? = remoteProgress.peek()
 
     /**
      * Position the receiver reached for the VOD item this app loaded, with that item, or null for
@@ -111,12 +163,16 @@ class CastManager @Inject constructor(
         if (progressClient === client) return
         detachProgressListener()
         client.addProgressListener(progressListener, PROGRESS_INTERVAL_MS)
+        client.registerCallback(remoteStateCallback)
         progressClient = client
     }
 
     private fun detachProgressListener() {
         progressClient?.removeProgressListener(progressListener)
+        progressClient?.unregisterCallback(remoteStateCallback)
         progressClient = null
+        pendingSeekMs = null
+        _remotePlayback.value = null
         clearPendingTrackSelection()
     }
 
@@ -492,6 +548,7 @@ class CastManager @Inject constructor(
             return false
         }
         remoteProgress.onMediaLoaded(request.isLive, progressItem)
+        pendingSeekMs = null
         attachProgressListener(session)
         val metadataType = if (request.isLive) MediaMetadata.MEDIA_TYPE_TV_SHOW else MediaMetadata.MEDIA_TYPE_MOVIE
         val metadata = MediaMetadata(metadataType).apply {

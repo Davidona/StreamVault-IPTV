@@ -36,23 +36,27 @@ import com.streamvault.feature.playback.cast.toCastUnsupportedMessageRes
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-fun PlayerViewModel.castCurrentMedia(onRouteSelectionRequired: () -> Unit) {
+fun PlayerViewModel.castCurrentMedia(onRouteSelectionRequired: () -> Unit) =
+    launchCast(onRouteSelectionRequired, switched = null)
+
+/** Casts what is on screen, or [switched]: an item chosen while casting, which the phone never loaded. */
+internal fun PlayerViewModel.launchCast(onRouteSelectionRequired: () -> Unit, switched: CastSwitchedContent?) {
     // Only the latest zap's load may run: older ones are cancelled so they cannot finish later.
     val requested = castContentIdentity()
     // Read now, while the phone still plays this item: after a zap its stats belong to the old one.
-    val phonePlaysItem = playerEngine.playbackState.value == PlaybackState.READY
+    val phonePlaysItem = switched == null && playerEngine.playbackState.value == PlaybackState.READY
     val stats = playerEngine.playerStats.value
     val playingAudioMimeType = stats.audioCodec.takeIf { phonePlaysItem }
     val playingVideoMimeType = stats.videoCodec.takeIf { phonePlaysItem }
     val unsupportedAudioFormat = castUnsupportedAudioFormatName(playingAudioMimeType)
-    val vodDurationMs = playerEngine.duration.value.takeIf { it > 0L }
+    val vodDurationMs = if (switched != null) switched.durationMs else playerEngine.duration.value.takeIf { it > 0L }
     val audioLanguage = playerEngine.availableAudioTracks.value.firstOrNull { it.isSelected }
         ?.language?.takeIf { it.isNotBlank() }
     playerCastCoordinator.launchLoad(viewModelScope) {
         castPlaybackReportMode = CastPlaybackReportMode.NONE
         castAudioConversion = CastAudioConversion.NONE
-        val result = buildCastRequestResult()
-        if (requested != castContentIdentity()) return@launchLoad
+        val result = switched?.let { switchedCastRequestResult(it) } ?: buildCastRequestResult()
+        if (isCastRequestSuperseded(requested, switched)) return@launchLoad
         val request = when (result) {
             is PlayerCastRequestResult.Success -> result.request
             is PlayerCastRequestResult.Failure -> {
@@ -86,7 +90,7 @@ fun PlayerViewModel.castCurrentMedia(onRouteSelectionRequired: () -> Unit) {
 
         val startResult = playerCastCoordinator.startCasting(request, bridgeSource, castProgressItem(vodDurationMs))
         if (!shouldTrackCastAfterContentChange(startResult)) resumeAfterReleasedCast()
-        if (requested != castContentIdentity()) {
+        if (isCastRequestSuperseded(requested, switched)) {
             // The receiver already took the old media: keep tracking the session so its load
             // events still set castingFromThisPlayer and the cast state is not lost.
             if (shouldTrackCastAfterContentChange(startResult)) {
@@ -125,6 +129,34 @@ fun PlayerViewModel.castCurrentMedia(onRouteSelectionRequired: () -> Unit) {
             }
         }
     }
+}
+
+/** A switched live channel's metadata can arrive during the load, so its channel id does not count. */
+private fun PlayerViewModel.isCastRequestSuperseded(
+    requested: CastContentIdentity,
+    switched: CastSwitchedContent?
+): Boolean {
+    val current = castContentIdentity()
+    return requested != if (switched != null) current.copy(channelId = requested.channelId) else current
+}
+
+private suspend fun PlayerViewModel.switchedCastRequestResult(switched: CastSwitchedContent): PlayerCastRequestResult {
+    val isLive = currentContentType == ContentType.LIVE
+    val channel = currentChannelFlow.value?.takeIf { isLive && it.id == currentContentId }
+    // As for a first cast: the stable portal URL does not expire on the receiver.
+    val streamInfo = channel?.let { playerChannelCoordinator.getStreamInfo(it, preferStableUrl = true).getOrNull() }
+        ?: switched.streamInfo
+    return toPlayerCastRequestResult(
+        playerCastCoordinator.buildFromStreamInfo(
+            streamInfo = streamInfo,
+            title = currentTitle,
+            subtitle = null,
+            artworkUrl = currentArtworkUrl ?: channel?.logoUrl,
+            isLive = isLive,
+            startPositionMs = switched.startPositionMs
+        ),
+        streamInfo = streamInfo
+    )
 }
 
 /** Stops the phone's own playback so the audio bridge is the only connection to the provider. */

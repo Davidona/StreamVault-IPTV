@@ -46,6 +46,7 @@ All notable product changes are recorded in this document.
 - Casting a live channel with converted audio no longer freezes on the TV when the provider closes the connection.
 - Where you stopped watching a movie or episode on the TV is now kept, also when the phone converted its audio.
 - Changing channel, or casting over something already playing on the TV, no longer leaves the converted cast dead.
+- While casting, the player's play, pause and seek controls now work the TV, and picking another episode or channel plays it on the TV instead of the phone.
 
 ## [1.3.0]
 

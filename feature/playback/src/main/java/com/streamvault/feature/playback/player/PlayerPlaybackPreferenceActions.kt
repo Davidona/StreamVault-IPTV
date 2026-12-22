@@ -253,6 +253,11 @@ fun PlayerViewModel.selectLiveVariant(rawChannelId: Long) {
                 internalChannelId = updatedChannel.id
             )
         }
+        if (castingFromThisPlayer) {
+            // Another stream of the channel: the receiver switches to it.
+            castInsteadOfPlaying(streamInfo, com.streamvault.core.navigation.PlaybackStartMode.START_OVER, requestVersion)
+            return@launch
+        }
         if (!preparePlayer(streamInfo.copy(title = streamInfo.title ?: currentTitle), requestVersion)) return@launch
         playerEngine.play()
     }
@@ -279,6 +284,11 @@ fun PlayerViewModel.selectStreamFormat(formatUrl: String) {
             contentType = ContentType.LIVE
         ) ?: return@launch
         if (!isActivePlaybackSession(requestVersion, formatUrl)) return@launch
+        if (castingFromThisPlayer) {
+            // Another stream of the channel: the receiver switches to it.
+            castInsteadOfPlaying(streamInfo, com.streamvault.core.navigation.PlaybackStartMode.START_OVER, requestVersion)
+            return@launch
+        }
         if (!preparePlayer(streamInfo.copy(title = streamInfo.title ?: currentTitle), requestVersion)) return@launch
         playerEngine.play()
     }
@@ -446,7 +456,11 @@ fun PlayerViewModel.useGlobalAudioVideoOffset() {
 fun PlayerViewModel.seekTo(positionMs: Long) {
     webhookState.discontinuity = true
     notifyUserActivity()
-    playerEngine.seekTo(positionMs)
+    when {
+        !castingFromThisPlayer -> playerEngine.seekTo(positionMs)
+        // A live bar counts in the phone's rewind buffer, which means nothing to the receiver.
+        transportDurationMs > 0L -> playerCastCoordinator.seekTo(positionMs)
+    }
     clearSeekPreview()
 }
 

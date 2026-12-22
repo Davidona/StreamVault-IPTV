@@ -613,7 +613,17 @@ class PlayerViewModel @Inject constructor(
     val liveTranslationDetectedLanguage: StateFlow<String?> = _liveTranslationDetectedLanguage.asStateFlow()
     internal var castPlaybackReportMode: CastPlaybackReportMode = CastPlaybackReportMode.NONE
     /** True once a cast started from this player loaded on the receiver, until the session ends. */
-    internal var castingFromThisPlayer: Boolean = false
+    internal var castingFromThisPlayer: Boolean
+        get() = castingFromThisPlayerFlow.value
+        set(value) {
+            castingFromThisPlayerFlow.value = value
+        }
+    private val castingFromThisPlayerFlow = MutableStateFlow(false)
+    /** Non-null while this player casts: the controls show and drive the receiver, not the phone. */
+    val castPlayback: StateFlow<com.streamvault.feature.playback.cast.CastRemotePlayback?> =
+        combine(castingFromThisPlayerFlow, playerCastCoordinator.remotePlayback) { casting, remote ->
+            remote.takeIf { casting }
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     private var downloadPlaybackSlotActive = false
     private var currentPlaybackUsesDownloadSlot = false
     private var externalProviderPlaybackHold = false
@@ -971,7 +981,10 @@ class PlayerViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
-            playerPreferencesCoordinator.playerMediaSessionEnabled
+            // While casting, media keys belong to the Cast session; this one would play on the phone.
+            combine(playerPreferencesCoordinator.playerMediaSessionEnabled, castingFromThisPlayerFlow) { enabled, casting ->
+                enabled && !casting
+            }
                 .combine(activePlayerEngineFlow) { enabled, engine -> engine to enabled }
                 .collect { (engine, enabled) -> engine.setMediaSessionEnabled(enabled) }
         }
@@ -1960,7 +1973,8 @@ class PlayerViewModel @Inject constructor(
             playbackSessionScope(requestVersion)?.launch {
                 contentSwitchFlush?.join()
                 if (!isActivePlaybackSession(requestVersion)) return@launch
-                if (stremioPlaybackReference == null && playerPreviewCoordinator.tryAdoptFullscreenHandoff(
+                if (stremioPlaybackReference == null && !castingFromThisPlayer &&
+                    playerPreviewCoordinator.tryAdoptFullscreenHandoff(
                         channelId = internalChannelId,
                         providerId = providerId,
                         contentType = currentContentType,
@@ -2078,6 +2092,14 @@ class PlayerViewModel @Inject constructor(
                 currentStreamUrl = playbackLogicalUrl
                 currentContentId = playbackContentId
                 if (!isActivePlaybackSession(requestVersion, playbackLogicalUrl)) return@launch
+                if (castingFromThisPlayer) {
+                    castInsteadOfPlaying(
+                        streamInfo = streamInfo,
+                        startMode = if (showResumePrompt && !isSingleStream) startMode else PlaybackStartMode.START_OVER,
+                        requestVersion = requestVersion
+                    )
+                    return@launch
+                }
                 // Closed again below, or by the user's answer when the prompt is shown.
                 if (showResumePrompt && !isSingleStream && startMode != PlaybackStartMode.START_OVER &&
                     currentContentType != ContentType.LIVE

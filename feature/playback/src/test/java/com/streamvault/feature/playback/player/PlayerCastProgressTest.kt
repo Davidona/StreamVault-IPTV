@@ -41,6 +41,15 @@ class PlayerCastProgressTest {
     }
 
     @Test
+    fun `the receiver supplies the duration of an item the phone never loaded`() {
+        val tracker = CastRemoteProgressTracker()
+        tracker.onMediaLoaded(isLive = false, item = movie.copy(totalDurationMs = 0L))
+        tracker.onProgress(60_000L, durationMs = 90_000L)
+
+        assertThat(castProgressToSave(tracker.consume(), null, nowMs = 1L)?.totalDurationMs).isEqualTo(90_000L)
+    }
+
+    @Test
     fun `nothing is saved for live, position 0 or an unknown item`() {
         val live = movie.copy(contentType = ContentType.LIVE)
 

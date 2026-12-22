@@ -43,19 +43,33 @@ class CastRemoteProgressTracker {
         tracking = !isLive
     }
 
-    fun onProgress(positionMs: Long) {
+    fun onProgress(positionMs: Long, durationMs: Long = 0L) {
+        // The receiver knows the duration of an item the phone never loaded.
+        val loaded = item
+        if (tracking && durationMs > 0L && loaded != null && loaded.totalDurationMs <= 0L) {
+            item = loaded.copy(totalDurationMs = durationMs)
+        }
         // A receiver that finished or was closed reports 0: keep the last real position.
         if (tracking && positionMs > 0L) this.positionMs = positionMs
     }
 
+    /** The last known position, left in place. */
+    fun peek(): CastRemoteProgress? = positionMs?.let { CastRemoteProgress(it, item) }
+
     /** Returns the last known position and clears it, so it is applied at most once. */
     fun consume(): CastRemoteProgress? {
-        val value = positionMs?.let { CastRemoteProgress(it, item) }
+        val value = peek()
         positionMs = null
         item = null
         tracking = false
         return value
     }
+}
+
+/** Where a skip by [deltaMs] from [positionMs] lands; [durationMs] is 0 when unknown. */
+internal fun castSkipTargetMs(positionMs: Long, deltaMs: Long, durationMs: Long): Long {
+    val target = (positionMs + deltaMs).coerceAtLeast(0L)
+    return if (durationMs > 0L) target.coerceAtMost(durationMs) else target
 }
 
 /**

@@ -11,6 +11,7 @@ import com.streamvault.feature.playback.cast.CastMediaRequestBuildResult
 import com.streamvault.feature.playback.cast.CastMediaRequestFactory
 import com.streamvault.feature.playback.cast.CastPlaybackCoordinator
 import com.streamvault.feature.playback.cast.CastPlaybackEvent
+import com.streamvault.feature.playback.cast.CastRemotePlayback
 import com.streamvault.feature.playback.cast.CastRemoteProgress
 import com.streamvault.feature.playback.cast.CastStartResult
 import kotlinx.coroutines.CoroutineScope
@@ -34,6 +35,20 @@ class PlayerCastCoordinator @Inject constructor(
         progressItem: PlaybackHistory? = null
     ): CastStartResult =
         playbackCoordinator.startCasting(request, bridge, progressItem)
+
+    val remotePlayback: StateFlow<CastRemotePlayback?> = castManager.remotePlayback
+
+    internal fun play() = castManager.play()
+
+    internal fun pause() = castManager.pause()
+
+    internal fun seekTo(positionMs: Long) = castManager.seekTo(positionMs)
+
+    internal fun seekBy(deltaMs: Long) = castManager.seekBy(deltaMs)
+
+    internal fun seekToLiveEdge() = castManager.seekToLiveEdge()
+
+    internal fun peekRemoteProgress(): CastRemoteProgress? = castManager.peekRemoteProgress()
 
     private val loadJobs = CastLoadJobHolder()
 

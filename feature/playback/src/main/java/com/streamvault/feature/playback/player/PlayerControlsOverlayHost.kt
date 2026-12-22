@@ -95,8 +95,13 @@ internal fun PlayerControlsOverlayHost(
     onBackToMenu: () -> Unit = {}
 ) {
     val observeControls = visible || showChapterSheet || showPlaybackSettingsSheet
-    val currentPosition by playerEngine.currentPosition.collectAsControlsState(observeControls)
-    val duration by playerEngine.duration.collectAsControlsState(observeControls)
+    val enginePosition by playerEngine.currentPosition.collectAsControlsState(observeControls)
+    val engineDuration by playerEngine.duration.collectAsControlsState(observeControls)
+    // While casting a video, the timeline is the receiver's; the phone's engine is paused or stopped.
+    val castPlayback by viewModel.castPlayback.collectAsControlsState(observeControls)
+    val castTimeline = castPlayback?.takeIf { it.durationMs > 0L }
+    val currentPosition = castTimeline?.positionMs ?: enginePosition
+    val duration = castTimeline?.durationMs ?: engineDuration
     val chapters by playerEngine.chapters.collectAsControlsState(observeControls)
     val currentProgram by viewModel.currentProgram.collectAsControlsState(observeControls)
     val playbackTitle by viewModel.playbackTitle.collectAsControlsState(observeControls)

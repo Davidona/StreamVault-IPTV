@@ -411,8 +411,10 @@ private class PlayerGestureController(
                     mode = when {
                         horizontal && live -> GestureMode.Channel
                         horizontal -> {
-                            startPosition = engine.currentPosition.value
-                            duration = engine.duration.value
+                            // While casting, the drag seeks the receiver from where it is.
+                            val remote = viewModel.castPlayback.value
+                            startPosition = remote?.positionMs ?: engine.currentPosition.value
+                            duration = remote?.durationMs ?: engine.duration.value
                             if (duration > 0L) {
                                 viewModel.setScrubbingMode(true)
                                 GestureMode.Scrub
