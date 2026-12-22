@@ -249,7 +249,8 @@ class SyncManagerTest {
         )
 
         private val stubs = mutableMapOf<String, MutableList<StubbedResponse>>()
-        val requestedActions = mutableListOf<String>()
+        // OkHttp runs the interceptor on several threads at once; a plain list can lose an entry.
+        val requestedActions: MutableList<String> = java.util.concurrent.CopyOnWriteArrayList()
 
         fun respond(action: String, body: String, code: Int = 200) {
             stubs.getOrPut(action) { mutableListOf() }
@@ -275,8 +276,7 @@ class SyncManagerTest {
                             code = 500,
                             body = """{"error":"missing stub for $action"}"""
                         )
-                        queued.size > 1 -> queued.removeAt(0)
-                        else -> queued.first()
+                        else -> synchronized(queued) { if (queued.size > 1) queued.removeAt(0) else queued.first() }
                     }
                     Response.Builder()
                         .request(request)
