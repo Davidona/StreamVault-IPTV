@@ -686,6 +686,41 @@ class RecordingManagerImplTest {
     }
 
     @Test
+    fun `stop at the end of a window that captured nothing fails the run`(): Unit = runBlocking {
+        val now = System.currentTimeMillis()
+        val run = scheduledRun(
+            id = "outage-to-the-end",
+            status = RecordingStatus.RECORDING,
+            startMs = now - 3_600_000L,
+            endMs = now - 1L
+        )
+        whenever(recordingRunDao.getById(run.id)).thenReturn(run)
+
+        createManager().stopRecording(run.id)
+
+        verify(recordingRunDao).update(
+            argThat { id == run.id && status == RecordingStatus.FAILED && failureCategory == RecordingFailureCategory.NETWORK }
+        )
+        verify(recordingRunDao, never()).update(argThat { status == RecordingStatus.COMPLETED })
+    }
+
+    @Test
+    fun `stop at the end of a window keeps a captured part as completed`(): Unit = runBlocking {
+        val now = System.currentTimeMillis()
+        val run = scheduledRun(
+            id = "outage-after-data",
+            status = RecordingStatus.RECORDING,
+            startMs = now - 3_600_000L,
+            endMs = now - 1L
+        ).copy(bytesWritten = 32L)
+        whenever(recordingRunDao.getById(run.id)).thenReturn(run)
+
+        createManager().stopRecording(run.id)
+
+        verify(recordingRunDao).update(argThat { id == run.id && status == RecordingStatus.COMPLETED })
+    }
+
+    @Test
     fun `reconciliation failure classification separates transient infrastructure from permanent data`() {
         val lockedDatabase: SQLiteException = mock()
         val constraintFailure: SQLiteException = mock()

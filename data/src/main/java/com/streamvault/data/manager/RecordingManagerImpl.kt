@@ -376,6 +376,11 @@ class RecordingManagerImpl @Inject constructor(
 
         alarmScheduler.cancel(recordingId)
         val now = System.currentTimeMillis()
+        if (run.status == RecordingStatus.RECORDING && run.bytesWritten <= 0L && now >= run.scheduledEndMs) {
+            // The window ended while the stream was still being retried: nothing to call completed.
+            markRunFailed(recordingId, STREAM_ENDED_EARLY_REASON, RecordingFailureCategory.NETWORK)
+            return@withContext Result.success(Unit)
+        }
         val newStatus = when (run.status) {
             RecordingStatus.RECORDING -> RecordingStatus.COMPLETED
             RecordingStatus.SCHEDULED -> RecordingStatus.CANCELLED

@@ -5,6 +5,7 @@ import android.util.Log
 import com.streamvault.data.remote.http.useCancellableResponse
 import com.streamvault.domain.settings.PlaybackQualityLimit
 import com.streamvault.domain.model.LivePlaybackIdentity
+import com.streamvault.domain.util.LivePlaybackCaptureBackpressureException
 import com.streamvault.domain.util.LivePlaybackByteTap
 import com.streamvault.domain.util.LivePlaybackSessionRegistry
 import com.streamvault.domain.util.LivePlaybackStreamKind
@@ -42,6 +43,8 @@ data class CaptureProgress(
 
 private const val MAX_TRANSIENT_RETRIES = 3
 private const val RETRY_BACKOFF_BASE_MS = 15_000L
+private const val RETRY_BACKOFF_MAX_MS = 60_000L
+private const val RETRY_WAIT_SLICE_MS = 500L
 private const val STALL_TIMEOUT_MS = 60_000L
 private const val HEALTHY_STREAM_RESET_MS = 60_000L
 private const val HLS_SHARED_POLL_INTERVAL_MS = 500L
@@ -102,34 +105,48 @@ internal class RecordingHttpStatusException(val code: Int) :
     IOException("Recording stream failed with HTTP $code")
 
 /**
- * Transient-failure budget for one live capture. It limits consecutive reconnects, not reconnects
- * over the whole recording: once data has flowed for [healthyResetMs] after a failure, the budget
- * is restored, so a provider that drops the connection every so often does not end the recording.
+ * Back-off between reconnects of one live capture: 15, 30, then every 60 seconds. The number of
+ * reconnects is not limited, the scheduled end is. Once data has flowed for [healthyResetMs] after
+ * a failure, the back-off starts over.
  */
-internal class TransientRetryBudget(
-    private val maxRetries: Int = MAX_TRANSIENT_RETRIES,
+internal class RetryBackoff(
     private val healthyResetMs: Long = HEALTHY_STREAM_RESET_MS
 ) {
     var retryCount: Int = 0
         private set
     private var healthySinceMs: Long? = null
 
-    /** Records a transient failure. Returns false when the budget is exhausted. */
-    fun tryConsume(): Boolean {
+    /** Records a failure and returns how long to wait before the next attempt. */
+    fun nextDelayMs(): Long {
         healthySinceMs = null
-        if (retryCount >= maxRetries) return false
         retryCount++
-        return true
+        return (RETRY_BACKOFF_BASE_MS shl (retryCount - 1).coerceAtMost(2))
+            .coerceAtMost(RETRY_BACKOFF_MAX_MS)
     }
 
     /** Records that stream data arrived at [nowMs]. */
     fun onData(nowMs: Long) {
         if (retryCount == 0) return
         val since = healthySinceMs ?: nowMs.also { healthySinceMs = it }
-        if (nowMs - since >= healthyResetMs) {
-            retryCount = 0
-            healthySinceMs = null
-        }
+        if (nowMs - since >= healthyResetMs) reset()
+    }
+
+    fun reset() {
+        retryCount = 0
+        healthySinceMs = null
+    }
+}
+
+/**
+ * Waits before a reconnect, but not past the scheduled end. Returns early when the player takes the
+ * channel over, so the recording can read the player's data. Stop and cancel interrupt the delay.
+ */
+private suspend fun awaitRetry(delayMs: Long, remainingMs: Long, handover: DirectConnectionHandover?) {
+    var leftMs = minOf(delayMs, remainingMs)
+    while (leftMs > 0L && handover?.isPreempted != true) {
+        val stepMs = minOf(leftMs, RETRY_WAIT_SLICE_MS)
+        delay(stepMs)
+        leftMs -= stepMs
     }
 }
 
@@ -151,6 +168,9 @@ private fun checkRecordingResponse(response: okhttp3.Response, source: ResolvedR
     throw RecordingHttpStatusException(response.code)
 }
 
+/** No data arrived for [STALL_TIMEOUT_MS]. */
+internal class RecordingStalledException(message: String) : IOException(message)
+
 internal fun isTransientFailure(error: Throwable): Boolean {
     if (error is RecordingHttpStatusException) {
         // Server-side errors and throttling are routinely momentary on IPTV panels and CDNs.
@@ -162,10 +182,24 @@ internal fun isTransientFailure(error: Throwable): Boolean {
         error is java.net.ConnectException ||
         error is java.net.UnknownHostException ||
         error is UnexpectedRecordingStreamEndException ||
+        error is RecordingStalledException ||
         (error is IOException && ("timeout" in msg || "reset" in msg || "broken pipe" in msg))
 }
 
-/** A live HLS media segment can 404 briefly around a playlist rollover; retry it within the budget. */
+/**
+ * Whether a failed read of the stream is tried again. Before anything was captured only momentary
+ * failures are, so a wrong link, a refused login or an unsupported stream fails at once. Once data
+ * was captured the stream is known to work, so every network or server answer is retried: after an
+ * outage a provider may answer 401, 403 or 404 for a while.
+ */
+internal fun isRetryableCaptureFailure(error: Throwable, hasData: Boolean): Boolean = when (error) {
+    // Both are IOExceptions that another attempt cannot fix.
+    is UnsupportedRecordingException, is LivePlaybackCaptureBackpressureException -> false
+    is IOException -> hasData || isTransientFailure(error)
+    else -> false
+}
+
+/** A live HLS media segment can 404 briefly around a playlist rollover. */
 internal fun isTransientSegmentFailure(error: Throwable): Boolean =
     isTransientFailure(error) || (error is RecordingHttpStatusException && error.code == 404)
 
@@ -201,6 +235,9 @@ class TsPassThroughCaptureEngine @Inject constructor(
 
     override val sourceType: RecordingSourceType = RecordingSourceType.TS
 
+    /** Wall clock; tests use virtual time. */
+    internal var clock: () -> Long = System::currentTimeMillis
+
     override suspend fun capture(
         source: ResolvedRecordingSource,
         outputTarget: RecordingOutputTarget,
@@ -209,9 +246,12 @@ class TsPassThroughCaptureEngine @Inject constructor(
         onProgress: suspend (CaptureProgress) -> Unit,
         qualityLimit: PlaybackQualityLimit
     ) {
-        val startMs = System.currentTimeMillis()
+        val startMs = clock()
         var bytesWritten = 0L
-        val retryBudget = TransientRetryBudget()
+        val retryBackoff = RetryBackoff()
+        var lastFailure: Throwable? = null
+        // Set when the file could not be written; such an error is not a network outage.
+        var outputFailed = false
         val client = recordingHttpClientFactory.create(source.networkProfile)
         val headers = effectiveHttpRequestProperties(source.headers, source.userAgent)
         val requestFingerprint = source.livePlaybackIdentity?.let {
@@ -222,17 +262,27 @@ class TsPassThroughCaptureEngine @Inject constructor(
         output.use { sink ->
             suspend fun reportBytes(count: Int) {
                 bytesWritten += count
-                val now = System.currentTimeMillis()
+                lastFailure = null
+                val now = clock()
                 val elapsedMs = (now - startMs).coerceAtLeast(1L)
                 onProgress(
                     CaptureProgress(
                         bytesWritten = bytesWritten,
                         averageThroughputBytesPerSecond = (bytesWritten * 1000L) / elapsedMs,
                         lastProgressAtMs = now,
-                        retryCount = retryBudget.retryCount
+                        retryCount = retryBackoff.retryCount
                     )
                 )
-                retryBudget.onData(now)
+                retryBackoff.onData(now)
+            }
+
+            fun writeOutput(write: () -> Unit) {
+                try {
+                    write()
+                } catch (e: IOException) {
+                    outputFailed = true
+                    throw e
+                }
             }
 
             val identity = source.livePlaybackIdentity
@@ -242,7 +292,7 @@ class TsPassThroughCaptureEngine @Inject constructor(
             try {
                 var preferShared = identity != null
                 var waitStartMs = 0L
-                while (kotlinx.coroutines.currentCoroutineContext().isActive && System.currentTimeMillis() < scheduledEndMs) {
+                while (kotlinx.coroutines.currentCoroutineContext().isActive && clock() < scheduledEndMs) {
                     if (preferShared && identity != null) {
                         // The player's request when it is playing this channel (it may differ from ours),
                         // otherwise the one this recording was resolved with.
@@ -277,7 +327,7 @@ class TsPassThroughCaptureEngine @Inject constructor(
                     handover?.reset()
                     var handedOver = false
                     directLoop@ while (kotlinx.coroutines.currentCoroutineContext().isActive &&
-                        System.currentTimeMillis() < scheduledEndMs
+                        clock() < scheduledEndMs
                     ) {
                         try {
                             val request = Request.Builder().url(source.url).apply {
@@ -289,26 +339,26 @@ class TsPassThroughCaptureEngine @Inject constructor(
                                 val body = response.body ?: throw IOException("Recording stream returned an empty body")
                                 body.byteStream().use { input ->
                                     val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-                                    var lastDataAt = System.currentTimeMillis()
+                                    var lastDataAt = clock()
                                     while (true) {
                                         kotlinx.coroutines.currentCoroutineContext().ensureActive()
-                                        if (scheduledEndMs <= System.currentTimeMillis()) break
-                                        if (System.currentTimeMillis() - lastDataAt > STALL_TIMEOUT_MS) {
-                                            throw IOException("Recording stream stalled — no data received for ${STALL_TIMEOUT_MS / 1000}s")
+                                        if (scheduledEndMs <= clock()) break
+                                        if (clock() - lastDataAt > STALL_TIMEOUT_MS) {
+                                            throw RecordingStalledException("Recording stream stalled — no data received for ${STALL_TIMEOUT_MS / 1000}s")
                                         }
                                         val read = input.read(buffer)
                                         if (read < 0) {
-                                            if (System.currentTimeMillis() < scheduledEndMs) {
+                                            if (clock() < scheduledEndMs) {
                                                 throw UnexpectedRecordingStreamEndException()
                                             }
                                             break
                                         }
                                         if (read == 0) continue
-                                        lastDataAt = System.currentTimeMillis()
-                                        sink.write(buffer, 0, read)
+                                        lastDataAt = clock()
+                                        writeOutput { sink.write(buffer, 0, read) }
                                         reportBytes(read)
                                     }
-                                    sink.flush()
+                                    writeOutput { sink.flush() }
                                 }
                             }
                             break // Normal completion
@@ -318,12 +368,19 @@ class TsPassThroughCaptureEngine @Inject constructor(
                                 handedOver = true
                                 break@directLoop
                             }
-                            if (!isTransientFailure(e) || !retryBudget.tryConsume()) throw e
-                            val backoff = RETRY_BACKOFF_BASE_MS * (1L shl (retryBudget.retryCount - 1).coerceAtMost(3))
-                            val remainingMs = scheduledEndMs - System.currentTimeMillis()
-                            if (remainingMs <= 0L) break
-                            delay(backoff.coerceAtMost(remainingMs))
-                            if (backoff >= remainingMs) throw e
+                            val retry = if (outputFailed) {
+                                isTransientFailure(e) && retryBackoff.retryCount < MAX_TRANSIENT_RETRIES
+                            } else {
+                                isRetryableCaptureFailure(e, hasData = bytesWritten > 0L)
+                            }
+                            if (!retry) throw e
+                            outputFailed = false
+                            lastFailure = e
+                            awaitRetry(retryBackoff.nextDelayMs(), scheduledEndMs - clock(), handover)
+                            if (handover?.consumePreempt() == true) {
+                                handedOver = true
+                                break@directLoop
+                            }
                         }
                     }
                     if (!handedOver) break
@@ -331,6 +388,8 @@ class TsPassThroughCaptureEngine @Inject constructor(
                     preferShared = true
                     waitStartMs = 0L
                 }
+                // The window ended during an outage: a recording with data is kept, an empty one failed.
+                if (bytesWritten == 0L) lastFailure?.let { throw it }
             } finally {
                 handover?.close()
             }
@@ -346,7 +405,7 @@ class TsPassThroughCaptureEngine @Inject constructor(
     ): Boolean {
         var stalled = false
         while (kotlinx.coroutines.currentCoroutineContext().isActive &&
-            System.currentTimeMillis() < scheduledEndMs
+            clock() < scheduledEndMs
         ) {
             val chunk = withTimeoutOrNull(STALL_TIMEOUT_MS) { capture.readChunk() ?: SHARED_STREAM_ENDED }
             if (chunk == null) {
@@ -389,6 +448,9 @@ class HlsLiveCaptureEngine @Inject constructor(
     /** How long shared data may be stale once the player left the channel before going direct. */
     internal var playerGoneAfterMs: Long = HLS_PLAYER_GONE_MS
 
+    /** Wall clock; tests use virtual time. */
+    internal var clock: () -> Long = System::currentTimeMillis
+
     override suspend fun capture(
         source: ResolvedRecordingSource,
         outputTarget: RecordingOutputTarget,
@@ -399,7 +461,8 @@ class HlsLiveCaptureEngine @Inject constructor(
     ) {
         val startMs = monotonicNowMs()
         var bytesWritten = 0L
-        var retryCount = 0
+        val retryBackoff = RetryBackoff()
+        var lastFailure: Throwable? = null
         val client = recordingHttpClientFactory.create(source.networkProfile)
         val headers = effectiveHttpRequestProperties(source.headers, source.userAgent)
         val requestFingerprint = source.livePlaybackIdentity?.let {
@@ -445,14 +508,36 @@ class HlsLiveCaptureEngine @Inject constructor(
                 var lastWrittenMapIdentity: String? = null
                 var sharedRecordingStarted = false
                 val byteRangeState = HlsByteRangeState()
-                var lastDataAt = System.currentTimeMillis()
-                while (kotlinx.coroutines.currentCoroutineContext().isActive && System.currentTimeMillis() < scheduledEndMs) {
-                    val now = System.currentTimeMillis()
+                var highestWrittenSequence = -1L
+                var lastDataAt = clock()
+
+                suspend fun retryAfter(failure: Throwable) {
+                    lastFailure = failure
+                    val delayMs = retryBackoff.nextDelayMs()
+                    if (sharedHlsCapture != null) {
+                        // Keep reading the player's data; a long wait would overflow its buffer.
+                        delay(HLS_SHARED_POLL_INTERVAL_MS)
+                    } else {
+                        awaitRetry(delayMs, scheduledEndMs - clock(), handover)
+                        // A variant link can die with the outage, so ask the source again.
+                        currentPlaylistUrl = source.url
+                        activeVariantUrls = emptyList()
+                    }
+                    lastDataAt = clock()
+                }
+
+                while (kotlinx.coroutines.currentCoroutineContext().isActive && clock() < scheduledEndMs) {
+                    val now = clock()
                     val sharedCapture = sharedHlsCapture
                     if (now - lastDataAt > STALL_TIMEOUT_MS &&
                         (sharedCapture == null || sharedCapture.isPlaybackActive())
                     ) {
-                        throw IOException("HLS recording stalled — no new segments for ${STALL_TIMEOUT_MS / 1000}s")
+                        retryAfter(
+                            RecordingStalledException(
+                                "HLS recording stalled — no new segments for ${STALL_TIMEOUT_MS / 1000}s"
+                            )
+                        )
+                        continue
                     }
                     sharedCapture?.throwIfFailed()
                     if (sharedCapture != null) {
@@ -470,7 +555,7 @@ class HlsLiveCaptureEngine @Inject constructor(
                             sharedViaSession = false
                             activeVariantUrls = emptyList()
                             currentPlaylistUrl = source.url
-                            retryCount = 0
+                            retryBackoff.reset()
                             handover?.reset()
                             Log.i(
                                 RECORDING_CAPTURE_TAG,
@@ -488,8 +573,8 @@ class HlsLiveCaptureEngine @Inject constructor(
                             activeVariantUrls = emptyList()
                             currentPlaylistUrl = attached.sessionUrl ?: source.url
                             sharedRecordingStarted = false
-                            retryCount = 0
-                            lastDataAt = System.currentTimeMillis()
+                            retryBackoff.reset()
+                            lastDataAt = clock()
                             Log.i(RECORDING_CAPTURE_TAG, "HLS recording source=foreground-playback reason=handover")
                             continue
                         }
@@ -516,14 +601,8 @@ class HlsLiveCaptureEngine @Inject constructor(
                             }
                         } catch (e: Throwable) {
                             if (handover?.isPreempted == true) continue
-                            if (!isTransientFailure(e) || retryCount >= MAX_TRANSIENT_RETRIES) throw e
-                            retryCount++
-                            val remainingMs = scheduledEndMs - System.currentTimeMillis()
-                            if (remainingMs <= 0L) break
-                            delay(
-                                (RETRY_BACKOFF_BASE_MS * (1L shl (retryCount - 1).coerceAtMost(3)))
-                                    .coerceAtMost(remainingMs)
-                            )
+                            if (!isRetryableCaptureFailure(e, hasData = bytesWritten > 0L)) throw e
+                            retryAfter(e)
                             continue
                         }
                     }
@@ -567,6 +646,15 @@ class HlsLiveCaptureEngine @Inject constructor(
                             // Cache key bytes by URI so rotated keys are fetched once each
                             val keyCache = mutableMapOf<String, ByteArray>()
                             var newSegmentsThisRound = false
+                            var resourceFailure: Throwable? = null
+                            // A server that restarted numbers its segments from the start again.
+                            val newest = playlist.segments.lastOrNull()?.mediaSequenceNumber
+                            if (retryBackoff.retryCount > 0 && newest != null &&
+                                newest < highestWrittenSequence - playlist.segments.size
+                            ) {
+                                seenSegments.clear()
+                                highestWrittenSequence = -1L
+                            }
                             val skippedBeforeStart = ArrayList<String>()
                             for (segment in playlist.segments) {
                                 kotlinx.coroutines.currentCoroutineContext().ensureActive()
@@ -598,8 +686,10 @@ class HlsLiveCaptureEngine @Inject constructor(
                                         fetchBytes(segment.uri, headers, client, source, segment.byteRange, handover)
                                     } catch (e: Throwable) {
                                         if (handover?.isPreempted == true) break
-                                        if (!isTransientSegmentFailure(e) || retryCount >= MAX_TRANSIENT_RETRIES) throw e
-                                        retryCount++
+                                        val rollover = isTransientSegmentFailure(e) &&
+                                            retryBackoff.retryCount < MAX_TRANSIENT_RETRIES
+                                        if (!rollover && !isRetryableCaptureFailure(e, bytesWritten > 0L)) throw e
+                                        resourceFailure = e
                                         break // Retry this segment on the next playlist refresh.
                                     }
                                 }
@@ -609,8 +699,8 @@ class HlsLiveCaptureEngine @Inject constructor(
                                         resolveKeyBytes(segKey, activeCapture, keyCache, headers, client, source, handover)
                                     } catch (e: Throwable) {
                                         if (handover?.isPreempted == true) break
-                                        if (!isTransientFailure(e) || retryCount >= MAX_TRANSIENT_RETRIES) throw e
-                                        retryCount++
+                                        if (!isRetryableCaptureFailure(e, bytesWritten > 0L)) throw e
+                                        resourceFailure = e
                                         break
                                     } ?: break
                                     decryptAes128(bytes, keyBytes, segKey.iv, segment.mediaSequenceNumber)
@@ -642,8 +732,8 @@ class HlsLiveCaptureEngine @Inject constructor(
                                             fetchBytes(map.uri, headers, client, source, map.byteRange, handover)
                                         } catch (e: Throwable) {
                                             if (handover?.isPreempted == true) break
-                                            if (!isTransientFailure(e) || retryCount >= MAX_TRANSIENT_RETRIES) throw e
-                                            retryCount++
+                                            if (!isRetryableCaptureFailure(e, bytesWritten > 0L)) throw e
+                                            resourceFailure = e
                                             break
                                         }
                                     }
@@ -655,8 +745,8 @@ class HlsLiveCaptureEngine @Inject constructor(
                                             resolveKeyBytes(mapKey, activeCapture, keyCache, headers, client, source, handover)
                                         } catch (e: Throwable) {
                                             if (handover?.isPreempted == true) break
-                                            if (!isTransientFailure(e) || retryCount >= MAX_TRANSIENT_RETRIES) throw e
-                                            retryCount++
+                                            if (!isRetryableCaptureFailure(e, bytesWritten > 0L)) throw e
+                                            resourceFailure = e
                                             break
                                         } ?: break
                                         decryptAes128(
@@ -681,26 +771,39 @@ class HlsLiveCaptureEngine @Inject constructor(
                                     sharedRecordingStarted = true
                                 }
                                 seenSegments += segmentIdentity
+                                highestWrittenSequence = maxOf(highestWrittenSequence, segment.mediaSequenceNumber)
                                 capturedSegment?.let { activeCapture?.consume(it) }
                                 bytesWritten += payload.size
                                 newSegmentsThisRound = true
-                                lastDataAt = System.currentTimeMillis()
+                                lastDataAt = clock()
+                                lastFailure = null
                                 val elapsedMs = (monotonicNowMs() - startMs).coerceAtLeast(1L)
                                 onProgress(
                                     CaptureProgress(
                                         bytesWritten = bytesWritten,
                                         averageThroughputBytesPerSecond = (bytesWritten * 1000L) / elapsedMs,
-                                        lastProgressAtMs = System.currentTimeMillis(),
-                                        retryCount = retryCount
+                                        lastProgressAtMs = clock(),
+                                        retryCount = retryBackoff.retryCount
                                     )
                                 )
-                                if (System.currentTimeMillis() >= scheduledEndMs) break
+                                if (clock() >= scheduledEndMs) break
                             }
                             sink.flush()
-                            if (newSegmentsThisRound) retryCount = 0
+                            if (newSegmentsThisRound) retryBackoff.reset()
+                            val failure = resourceFailure
+                            if (failure != null) {
+                                // The first retries go at the refresh pace; a longer outage backs off.
+                                if (retryBackoff.retryCount >= MAX_TRANSIENT_RETRIES) {
+                                    retryAfter(failure)
+                                    continue
+                                }
+                                lastFailure = failure
+                                retryBackoff.nextDelayMs()
+                            }
                             if (playlist.endList) {
-                                if (System.currentTimeMillis() < scheduledEndMs) {
-                                    throw UnexpectedRecordingStreamEndException()
+                                if (clock() < scheduledEndMs) {
+                                    retryAfter(UnexpectedRecordingStreamEndException())
+                                    continue
                                 }
                                 break
                             }
@@ -709,6 +812,8 @@ class HlsLiveCaptureEngine @Inject constructor(
                         }
                     }
                 }
+                // The window ended during an outage: a recording with data is kept, an empty one failed.
+                if (bytesWritten == 0L) lastFailure?.let { throw it }
             }
         } finally {
             sharedHlsCapture?.close()

@@ -4,12 +4,16 @@ import android.content.ContentResolver
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.domain.model.RecordingSourceType
 import com.streamvault.domain.model.LivePlaybackIdentity
+import com.streamvault.domain.model.RecordingFailureCategory
 import com.streamvault.domain.util.LivePlaybackByteTap
+import com.streamvault.domain.util.LivePlaybackCaptureBackpressureException
 import com.streamvault.domain.util.effectiveHttpRequestProperties
 import com.streamvault.domain.util.livePlaybackRequestFingerprint
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.cancelAndJoin
@@ -26,6 +30,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.mockito.kotlin.mock
 
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class RecordingCaptureEngineTest {
 
     @get:Rule
@@ -71,21 +76,19 @@ class RecordingCaptureEngineTest {
                     }
                 })
                 .build()
-            val engine = HlsLiveCaptureEngine(client)
+            val engine = HlsLiveCaptureEngine(client).apply { clock = { testScheduler.currentTime } }
             val outputFile = tempFolder.newFile("capture.ts")
 
-            expectUnexpectedEnd {
-                engine.capture(
-                    source = ResolvedRecordingSource(
-                        url = "https://example.com/live.m3u8",
-                        sourceType = RecordingSourceType.HLS
-                    ),
-                    outputTarget = RecordingOutputTarget.FileTarget(outputFile),
-                    contentResolver = mock<ContentResolver>(),
-                    scheduledEndMs = System.currentTimeMillis() + 60_000,
-                    onProgress = {}
-                )
-            }
+            engine.capture(
+                source = ResolvedRecordingSource(
+                    url = "https://example.com/live.m3u8",
+                    sourceType = RecordingSourceType.HLS
+                ),
+                outputTarget = RecordingOutputTarget.FileTarget(outputFile),
+                contentResolver = mock<ContentResolver>(),
+                scheduledEndMs = 60_000,
+                onProgress = {}
+            )
 
             assertThat(segmentAttempts.get()).isEqualTo(2)
             assertThat(outputFile.readText()).isEqualTo("segment-payload")
@@ -105,54 +108,187 @@ class RecordingCaptureEngineTest {
                     }
                 })
                 .build()
-            val engine = TsPassThroughCaptureEngine(client)
+            val engine = TsPassThroughCaptureEngine(client).apply { clock = { testScheduler.currentTime } }
             val outputFile = tempFolder.newFile("ts-capture.ts")
 
-            expectUnexpectedEnd {
-                engine.capture(
-                    source = ResolvedRecordingSource(
-                        url = "https://example.com/live.ts",
-                        sourceType = RecordingSourceType.TS
-                    ),
-                    outputTarget = RecordingOutputTarget.FileTarget(outputFile),
-                    contentResolver = mock<ContentResolver>(),
-                    scheduledEndMs = System.currentTimeMillis() + 600_000,
-                    onProgress = {}
-                )
-            }
+            engine.capture(
+                source = tsSource(),
+                outputTarget = RecordingOutputTarget.FileTarget(outputFile),
+                contentResolver = mock<ContentResolver>(),
+                scheduledEndMs = 200_000,
+                onProgress = {}
+            )
 
-            // 503, then three clean early closes; the budget of 3 consecutive retries is spent last.
-            assertThat(attempts.get()).isEqualTo(4)
-            assertThat(outputFile.readText()).isEqualTo("payload".repeat(3))
+            // 503 at 0 s, then clean early closes at 15, 45, 105 and 165 s.
+            assertThat(attempts.get()).isEqualTo(5)
+            assertThat(outputFile.readText()).isEqualTo("payload".repeat(4))
         }
     }
 
     @Test
-    fun retryBudgetIsRestoredAfterAMinuteOfHealthyData() {
-        val budget = TransientRetryBudget(maxRetries = 3, healthyResetMs = 60_000L)
-        repeat(3) { assertThat(budget.tryConsume()).isTrue() }
+    fun retryBackoffIsCappedAtAMinuteAndStartsOverAfterHealthyData() {
+        val backoff = RetryBackoff(healthyResetMs = 60_000L)
+        assertThat(List(5) { backoff.nextDelayMs() })
+            .containsExactly(15_000L, 30_000L, 60_000L, 60_000L, 60_000L)
+            .inOrder()
 
-        budget.onData(1_000L)
-        budget.onData(30_000L)
-        assertThat(budget.retryCount).isEqualTo(3)
+        backoff.onData(1_000L)
+        backoff.onData(30_000L)
+        assertThat(backoff.retryCount).isEqualTo(5)
 
-        budget.onData(61_000L)
-        assertThat(budget.retryCount).isEqualTo(0)
-        repeat(3) { assertThat(budget.tryConsume()).isTrue() }
-        assertThat(budget.tryConsume()).isFalse()
+        backoff.onData(61_000L)
+        assertThat(backoff.retryCount).isEqualTo(0)
+        assertThat(backoff.nextDelayMs()).isEqualTo(15_000L)
     }
 
     @Test
-    fun retryBudgetHealthyWindowRestartsAfterEachFailure() {
-        val budget = TransientRetryBudget(maxRetries = 3, healthyResetMs = 60_000L)
-        assertThat(budget.tryConsume()).isTrue()
-        budget.onData(0L)
-        assertThat(budget.tryConsume()).isTrue()
-        budget.onData(59_000L)
-        budget.onData(100_000L)
+    fun retryBackoffHealthyWindowRestartsAfterEachFailure() {
+        val backoff = RetryBackoff(healthyResetMs = 60_000L)
+        backoff.nextDelayMs()
+        backoff.onData(0L)
+        backoff.nextDelayMs()
+        backoff.onData(59_000L)
+        backoff.onData(100_000L)
 
-        assertThat(budget.retryCount).isEqualTo(2)
+        assertThat(backoff.retryCount).isEqualTo(2)
     }
+
+    @Test
+    fun onlyAStreamThatAlreadyWorkedRetriesARefusalFromTheServer() {
+        listOf(401, 403, 404).forEach { code ->
+            assertThat(isRetryableCaptureFailure(RecordingHttpStatusException(code), hasData = false)).isFalse()
+            assertThat(isRetryableCaptureFailure(RecordingHttpStatusException(code), hasData = true)).isTrue()
+        }
+        val drm = UnsupportedRecordingException("DRM", RecordingFailureCategory.DRM_UNSUPPORTED)
+        assertThat(isRetryableCaptureFailure(drm, hasData = true)).isFalse()
+        assertThat(isRetryableCaptureFailure(LivePlaybackCaptureBackpressureException(), hasData = true)).isFalse()
+        assertThat(isRetryableCaptureFailure(IllegalStateException("disk full"), hasData = true)).isFalse()
+    }
+
+    @Test
+    fun tsCaptureOutlastsALongOutageAndAppendsAfterIt() = runTest {
+        val client = scriptedClient { chain ->
+            val now = testScheduler.currentTime
+            when {
+                now == 0L -> response(chain, 200, "before")
+                now < 180_000L -> response(chain, 503, "")
+                else -> response(chain, 200, "after")
+            }
+        }
+        val output = tempFolder.newFile("ts-outage.ts")
+
+        TsPassThroughCaptureEngine(client).apply { clock = { testScheduler.currentTime } }.capture(
+            tsSource(), RecordingOutputTarget.FileTarget(output), mock<ContentResolver>(), 250_000, {}
+        )
+
+        assertThat(output.readText()).isEqualTo("beforeafter")
+    }
+
+    @Test
+    fun tsCaptureKeepsWhatItHasWhenTheWindowEndsDuringAnOutage() = runTest {
+        val attempts = AtomicInteger()
+        val client = scriptedClient { chain ->
+            if (attempts.incrementAndGet() == 1) response(chain, 200, "before") else response(chain, 403, "")
+        }
+        val output = tempFolder.newFile("ts-window-end.ts")
+
+        TsPassThroughCaptureEngine(client).apply { clock = { testScheduler.currentTime } }.capture(
+            tsSource(), RecordingOutputTarget.FileTarget(output), mock<ContentResolver>(), 300_000, {}
+        )
+
+        assertThat(output.readText()).isEqualTo("before")
+        assertThat(testScheduler.currentTime).isEqualTo(300_000)
+        assertThat(attempts.get()).isGreaterThan(4)
+    }
+
+    @Test
+    fun tsCaptureThatNeverGotDataFailsWithItsLastErrorAtTheEnd() = runTest {
+        val client = scriptedClient { chain -> response(chain, 503, "") }
+
+        val failure = runCatching {
+            TsPassThroughCaptureEngine(client).apply { clock = { testScheduler.currentTime } }.capture(
+                tsSource(), RecordingOutputTarget.FileTarget(tempFolder.newFile("ts-empty.ts")),
+                mock<ContentResolver>(), 300_000, {}
+            )
+        }.exceptionOrNull()
+
+        assertThat(failure).isInstanceOf(RecordingHttpStatusException::class.java)
+        assertThat(testScheduler.currentTime).isEqualTo(300_000)
+    }
+
+    @Test
+    fun tsCaptureRefusedBeforeAnyDataFailsAtOnce() = runTest {
+        val attempts = AtomicInteger()
+        val client = scriptedClient { chain ->
+            attempts.incrementAndGet()
+            response(chain, 403, "")
+        }
+
+        val failure = runCatching {
+            TsPassThroughCaptureEngine(client).apply { clock = { testScheduler.currentTime } }.capture(
+                tsSource(), RecordingOutputTarget.FileTarget(tempFolder.newFile("ts-denied.ts")),
+                mock<ContentResolver>(), 300_000, {}
+            )
+        }.exceptionOrNull()
+
+        assertThat(failure).isInstanceOf(RecordingHttpStatusException::class.java)
+        assertThat(attempts.get()).isEqualTo(1)
+        assertThat(testScheduler.currentTime).isEqualTo(0)
+    }
+
+    @Test
+    fun cancellingInterruptsTheBackOffWait() = runBlocking {
+        val attempts = AtomicInteger()
+        val client = scriptedClient { chain ->
+            attempts.incrementAndGet()
+            response(chain, 503, "")
+        }
+        val output = tempFolder.newFile("ts-cancel.ts")
+        val job = launch(Dispatchers.IO) {
+            TsPassThroughCaptureEngine(client).capture(
+                tsSource(), RecordingOutputTarget.FileTarget(output), mock<ContentResolver>(),
+                System.currentTimeMillis() + 600_000, {}
+            )
+        }
+        withTimeout(5_000) { while (attempts.get() == 0) delay(10) }
+        delay(200)
+
+        withTimeout(2_000) { job.cancelAndJoin() }
+
+        assertThat(attempts.get()).isEqualTo(1)
+    }
+
+    @Test
+    fun hlsCaptureTreatsAStalledPlaylistAsAnOutageAndCarriesOn() = runTest {
+        fun playlist(vararg names: String) = "#EXTM3U\n#EXT-X-TARGETDURATION:2\n" +
+            names.joinToString("") { "#EXTINF:2,\n$it\n" }
+        val client = scriptedClient { chain ->
+            val url = chain.request().url.toString()
+            val body = when {
+                url.endsWith("a.ts") -> "A"
+                url.endsWith("b.ts") -> "B"
+                testScheduler.currentTime < 200_000L -> playlist("a.ts")
+                else -> playlist("a.ts", "b.ts")
+            }
+            response(chain, 200, body)
+        }
+        val output = tempFolder.newFile("hls-stall.ts")
+
+        HlsLiveCaptureEngine(client).apply { clock = { testScheduler.currentTime } }.capture(
+            ResolvedRecordingSource("https://example.com/live.m3u8", RecordingSourceType.HLS),
+            RecordingOutputTarget.FileTarget(output), mock<ContentResolver>(), 400_000, {}
+        )
+
+        assertThat(output.readText()).isEqualTo("AB")
+    }
+
+    private fun tsSource() = ResolvedRecordingSource(
+        url = "https://example.com/live.ts",
+        sourceType = RecordingSourceType.TS
+    )
+
+    private fun scriptedClient(answer: (Interceptor.Chain) -> Response) =
+        OkHttpClient.Builder().addInterceptor(Interceptor(answer)).build()
 
     @Test
     fun httpStatusClassificationTreatsServerErrorsAsTransient() {
@@ -175,11 +311,6 @@ class RecordingCaptureEngineTest {
             .message("OK")
             .body(body.toResponseBody("application/vnd.apple.mpegurl".toMediaType()))
             .build()
-
-    private suspend fun expectUnexpectedEnd(block: suspend () -> Unit) {
-        val failure = runCatching { block() }.exceptionOrNull()
-        assertThat(failure).isInstanceOf(UnexpectedRecordingStreamEndException::class.java)
-    }
 
     @Test
     fun sharedRecordingStartsAtAvailableNewSegmentWithoutWaitingForOldPlaylistEntries() = runTest {
@@ -246,6 +377,7 @@ class RecordingCaptureEngineTest {
             }
             .build()
         val engine = HlsLiveCaptureEngine(RecordingHttpClientFactory { client }, tap)
+            .apply { clock = { testScheduler.currentTime } }
         val firstOutput = tempFolder.newFile("shared-first.ts")
         val firstSegmentWritten = CompletableDeferred<Unit>()
         val firstUpdater = launch {
@@ -258,7 +390,7 @@ class RecordingCaptureEngineTest {
                 source,
                 RecordingOutputTarget.FileTarget(firstOutput),
                 mock<ContentResolver>(),
-                System.currentTimeMillis() + 60_000,
+                testScheduler.currentTime + 60_000,
                 onProgress = { firstSegmentWritten.complete(Unit) }
             )
         }
@@ -277,16 +409,14 @@ class RecordingCaptureEngineTest {
             )
             publish("second.ts", encrypt("B"))
         }
-        expectUnexpectedEnd {
-            withTimeout(10_000) {
-                engine.capture(
-                    source,
-                    RecordingOutputTarget.FileTarget(secondOutput),
-                    mock<ContentResolver>(),
-                    System.currentTimeMillis() + 60_000,
-                    onProgress = {}
-                )
-            }
+        withTimeout(10_000) {
+            engine.capture(
+                source,
+                RecordingOutputTarget.FileTarget(secondOutput),
+                mock<ContentResolver>(),
+                testScheduler.currentTime + 5_000,
+                onProgress = {}
+            )
         }
         secondUpdater.join()
 
@@ -347,12 +477,12 @@ class RecordingCaptureEngineTest {
             }
             publish("index.m3u8", playlist + "#EXT-X-ENDLIST\n", true)
         }
-        expectUnexpectedEnd {
-            HlsLiveCaptureEngine(RecordingHttpClientFactory { client }, tap).capture(
+        HlsLiveCaptureEngine(RecordingHttpClientFactory { client }, tap)
+            .apply { clock = { testScheduler.currentTime } }
+            .capture(
                 source, RecordingOutputTarget.FileTarget(outputFile), mock<ContentResolver>(),
-                System.currentTimeMillis() + 60_000, {}
+                10_000, {}
             )
-        }
         assertThat(outputFile.readText()).isEqualTo(if (encrypted) "INITABC" else "ABC")
     }
 }
