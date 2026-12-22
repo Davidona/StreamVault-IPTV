@@ -658,6 +658,25 @@ fun LiveHomeScreen(
                 var focusRestoreNonce by rememberSaveable { mutableStateOf(0) }
                 var focusedRemoteShortcutTarget by remember { mutableStateOf<FocusedRemoteShortcutTarget?>(null) }
 
+                // Click and the "play channel" remote button share this, so both ask for the PIN.
+                fun playChannel(channel: Channel) {
+                    if (isChannelLocked(channel)) {
+                        pendingUnlockChannel = channel
+                        showPinDialog = true
+                        return
+                    }
+                    if (isProMode && viewModel.isPreviewing(channel.id) && !viewModel.beginPreviewHandoff(channel)) {
+                        viewModel.clearPreview()
+                    }
+                    onChannelClick(
+                        channel,
+                        uiState.selectedCategory,
+                        resolveProviderForChannel(channel),
+                        (uiState.activeLiveSource as? ActiveLiveSource.CombinedM3uSource)?.profileId,
+                        uiState.selectedCombinedSourceProviderId
+                    )
+                }
+
                 fun requestChannelFocus(channelId: Long?): Boolean {
                     val resolvedChannelId = channelId ?: return false
                     return channelFocusRequesters[resolvedChannelId]
@@ -940,15 +959,7 @@ fun LiveHomeScreen(
                                         if (target.channel.isFavorite) viewModel.removeFavorite(target.channel)
                                         else viewModel.addFavorite(target.channel)
                                     },
-                                    onPlayChannel = {
-                                        onChannelClick(
-                                            target.channel,
-                                            uiState.selectedCategory,
-                                            resolveProviderForChannel(target.channel),
-                                            (uiState.activeLiveSource as? ActiveLiveSource.CombinedM3uSource)?.profileId,
-                                            uiState.selectedCombinedSourceProviderId
-                                        )
-                                    },
+                                    onPlayChannel = { playChannel(target.channel) },
                                     onAddToSplitScreen = { requestSplitScreen(target.channel) },
                                     onOpenGuide = { onNavigate(LiveRoutePatterns.EPG) }
                                 )
@@ -1265,33 +1276,11 @@ fun LiveHomeScreen(
                                             } else if (ignoreNextClick) {
                                                 ignoreNextClick = false
                                             } else if (!uiState.showDialog) {
-                                                if (isLocked) {
-                                                    pendingUnlockChannel = channel
-                                                    showPinDialog = true
-                                                } else if (isProMode) {
-                                                    if (viewModel.isPreviewing(channel.id)) {
-                                                        val handedOff = viewModel.beginPreviewHandoff(channel)
-                                                        if (!handedOff) {
-                                                            viewModel.clearPreview()
-                                                        }
-                                                        onChannelClick(
-                                                            channel,
-                                                            uiState.selectedCategory,
-                                                            resolveProviderForChannel(channel),
-                                                            (uiState.activeLiveSource as? ActiveLiveSource.CombinedM3uSource)?.profileId,
-                                                            uiState.selectedCombinedSourceProviderId
-                                                        )
-                                                    } else {
-                                                        viewModel.previewChannel(channel)
-                                                    }
+                                                // Pro mode previews on the first click; a locked channel goes to the PIN.
+                                                if (!isLocked && isProMode && !viewModel.isPreviewing(channel.id)) {
+                                                    viewModel.previewChannel(channel)
                                                 } else {
-                                                    onChannelClick(
-                                                        channel,
-                                                        uiState.selectedCategory,
-                                                        resolveProviderForChannel(channel),
-                                                        (uiState.activeLiveSource as? ActiveLiveSource.CombinedM3uSource)?.profileId,
-                                                        uiState.selectedCombinedSourceProviderId
-                                                    )
+                                                    playChannel(channel)
                                                 }
                                             }
                                         },

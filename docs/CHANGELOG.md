@@ -15,6 +15,7 @@ All notable product changes are recorded in this document.
 - A refresh that was interrupted or failed no longer stops all later automatic updates of that playlist, and devices already stuck recover by themselves.
 - The startup channel no longer opens a locked, adult or hidden channel without a PIN. The next allowed favourite or recent channel plays instead, or Live TV opens.
 - Split screen no longer plays a locked channel without the PIN. You are asked for it from Live TV and from the split screen channel picker, and locked channels are removed from split screen after the app locks again.
+- The "Play channel" remote button on Live TV now asks for the PIN on a locked channel, like a normal click does.
 
 ## [1.3.0]
 
