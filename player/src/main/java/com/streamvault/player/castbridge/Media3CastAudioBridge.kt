@@ -44,6 +44,20 @@ class Media3CastAudioBridge @Inject constructor(
         Media3CastBridgeSession(context, okHttpClient, request).also { it.start() }
 }
 
+/** What the bridge does when its source stops delivering, at its end or with an error. */
+internal enum class BridgeSourceEndAction { FINISH, RECONNECT, FAIL }
+
+/**
+ * A VOD that ends is complete. A live stream never is: panels close the connection cleanly, so it
+ * is reopened like after an error, within the same retry budget.
+ */
+internal fun bridgeSourceEndAction(isLive: Boolean, isError: Boolean, retries: Int, maxRetries: Int): BridgeSourceEndAction =
+    when {
+        isLive && retries < maxRetries -> BridgeSourceEndAction.RECONNECT
+        isLive || isError -> BridgeSourceEndAction.FAIL
+        else -> BridgeSourceEndAction.FINISH
+    }
+
 /**
  * One conversion: a player with no screen and no speaker on its own thread. Its video renderer
  * passes samples through, its audio sink encodes AAC, and the pipeline cuts both into segments.
@@ -235,7 +249,7 @@ private class Media3CastBridgeSession(
 
         override fun onPlaybackStateChanged(playbackState: Int) {
             Log.i(TAG, "bridge player state=$playbackState segments=${store.liveSegmentCount}")
-            if (playbackState == Player.STATE_ENDED) pipeline.onEndOfStream()
+            if (playbackState == Player.STATE_ENDED) handleEnded()
         }
 
         override fun onPositionDiscontinuity(
@@ -254,16 +268,35 @@ private class Media3CastBridgeSession(
     private fun handlePlayerError(error: PlaybackException) {
         val exoPlayer = player ?: return
         Log.w(TAG, "bridge player error code=${error.errorCodeName} retry=$retries")
-        if (!isLive || retries >= MAX_LIVE_RETRIES) {
+        if (bridgeSourceEndAction(isLive, isError = true, retries, MAX_LIVE_RETRIES) == BridgeSourceEndAction.FAIL) {
             fail(CastBridgeFailure.SOURCE_ERROR)
             return
         }
+        reconnectLive(exoPlayer, seekToDefault = error.cause is BehindLiveWindowException)
+    }
+
+    private fun handleEnded() {
+        val exoPlayer = player ?: return
+        when (bridgeSourceEndAction(isLive, isError = false, retries, MAX_LIVE_RETRIES)) {
+            BridgeSourceEndAction.FINISH -> pipeline.onEndOfStream()
+            BridgeSourceEndAction.FAIL -> fail(CastBridgeFailure.SOURCE_ERROR)
+            BridgeSourceEndAction.RECONNECT -> {
+                Log.i(TAG, "bridge live source ended retry=$retries")
+                reconnectLive(exoPlayer, seekToDefault = true)
+            }
+        }
+    }
+
+    /** Prepares the source again after a delay that grows until a segment is stored. */
+    private fun reconnectLive(exoPlayer: ExoPlayer, seekToDefault: Boolean) {
         retries++
         val delayMs = RETRY_BASE_DELAY_MS shl (retries - 1)
         handler.postDelayed({
             if (released) return@postDelayed
             pipeline.restartTimeline(discontinuity = true)
-            if (error.cause is BehindLiveWindowException) exoPlayer.seekToDefaultPosition()
+            // prepare() does nothing on an ended player until it is stopped.
+            if (exoPlayer.playbackState == Player.STATE_ENDED) exoPlayer.stop()
+            if (seekToDefault) exoPlayer.seekToDefaultPosition()
             exoPlayer.prepare()
         }, delayMs)
     }

@@ -43,6 +43,7 @@ All notable product changes are recorded in this document.
 - Provider changes you cancel, or that the app reports as not saved, are no longer applied later in the background.
 - Pressing Pause or Rewind on live TV with full storage, or changing channel right after, no longer crashes the app.
 - Rewinding a movie that is cast with converted audio now plays instead of buffering forever.
+- Casting a live channel with converted audio no longer freezes on the TV when the provider closes the connection.
 
 ## [1.3.0]
 
