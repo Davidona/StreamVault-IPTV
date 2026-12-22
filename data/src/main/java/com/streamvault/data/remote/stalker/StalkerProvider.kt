@@ -1385,26 +1385,13 @@ is Result.Success -> {
                     }
                 }
 
-                val needsRebootstrap = allowRebootstrap &&
-                    orderedCandidates.any { variant ->
-                        resolveStalkerPlaybackAdapter(
-                            descriptor = descriptor,
-                            variant = variant,
-                            portalProfileHint = accountProfile.portalProfile.takeUnless {
-                                it == StalkerPortalProfile.MAG_BASIC
-                            } ?: portalProfileHint,
-                            preferredMode = preferredPlaybackMode,
-                            backendHint = accountProfile.fingerprintEvidence.playbackBackendHint
-                                .takeUnless { it == StalkerPlaybackBackendHint.AUTO }
-                                ?: playbackBackendHint,
-                            cookieModeHint = accountProfile.fingerprintEvidence.cookieMode
-                                .takeUnless { it == StalkerCookieMode.NONE }
-                                ?: cookieModeHint
-                        ).allowsRebootstrap(descriptor, accountProfile)
-                    } &&
+                // A dead token (another box on the same MAC, or a portal restart) can hit any
+                // channel or title, so the channel's flags do not matter here. One renewal per
+                // request, and only if no other request has already replaced this session.
+                if (allowRebootstrap &&
                     isAuthorizationFailure(lastError?.message.orEmpty(), lastError?.exception)
-                if (needsRebootstrap) {
-                    invalidateAuthentication()
+                ) {
+                    invalidateIfCurrent(session.token)
                     return resolvePlaybackInfoInternal(
                         kind = kind,
                         descriptor = descriptor,

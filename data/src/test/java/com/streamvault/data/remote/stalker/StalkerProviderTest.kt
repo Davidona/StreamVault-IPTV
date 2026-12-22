@@ -2037,6 +2037,57 @@ class StalkerProviderTest {
     }
 
     @Test
+    fun resolvePlaybackInfo_renews_the_session_once_for_a_plain_channel_with_a_dead_token() = runTest {
+        val api = FakeStalkerApiService(
+            profile = StalkerProviderProfile(accountName = "Room"),
+            uniqueTokens = true,
+            createLinkResultQueue = ArrayDeque(listOf(rejectedTokenLink()))
+        )
+
+        val result = plainChannelProvider(api).resolvePlaybackInfo(
+            kind = StalkerStreamKind.LIVE,
+            cmd = "ffmpeg http://localhost/ch/1_"
+        )
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat(api.authenticateCalls).isEqualTo(2)
+        assertThat(api.createLinkCalls).isEqualTo(2)
+    }
+
+    @Test
+    fun resolvePlaybackInfo_gives_up_after_one_session_renewal() = runTest {
+        val api = FakeStalkerApiService(
+            profile = StalkerProviderProfile(accountName = "Room"),
+            uniqueTokens = true,
+            createLinkResultsByCmd = mapOf("ffmpeg http://localhost/ch/1_" to rejectedTokenLink())
+        )
+
+        val result = plainChannelProvider(api).resolvePlaybackInfo(
+            kind = StalkerStreamKind.LIVE,
+            cmd = "ffmpeg http://localhost/ch/1_"
+        )
+
+        assertThat(result).isInstanceOf(Result.Error::class.java)
+        assertThat(api.authenticateCalls).isEqualTo(2)
+        assertThat(api.createLinkCalls).isEqualTo(2)
+    }
+
+    private fun rejectedTokenLink(): Result<String> = Result.error(
+        "Authorization failed.",
+        StalkerApiError.Authorization("Authorization failed.")
+    )
+
+    private fun plainChannelProvider(api: StalkerApiService) = StalkerProvider(
+        providerId = 7,
+        api = api,
+        portalUrl = "https://portal.example.com/c/",
+        macAddress = "00:1A:79:12:34:56",
+        deviceProfile = "MAG322",
+        timezone = "UTC",
+        locale = "en"
+    )
+
+    @Test
     fun authenticate_persists_effective_learned_mag_identity() = runTest {
         val provider = StalkerProvider(
             providerId = 7,
@@ -2183,6 +2234,7 @@ class StalkerProviderTest {
         private val vodFiles: List<StalkerItemRecord> = emptyList(),
         private val vodFilesResult: Result<List<StalkerItemRecord>>? = null,
         private val createLinkResultsByCmd: Map<String, Result<String>> = emptyMap(),
+        private val createLinkResultQueue: ArrayDeque<Result<String>> = ArrayDeque(),
         private val vodPageResultsByPage: Map<Int, StalkerPagedItems> = emptyMap(),
         private val uniqueTokens: Boolean = false,
         private val categoriesInterceptor: (suspend (ContentType, StalkerSession) -> Result<List<StalkerCategoryRecord>>?)? = null
@@ -2390,6 +2442,7 @@ class StalkerProviderTest {
         ): Result<String> {
             createLinkCalls += 1
             createLinkCmds += cmd
+            createLinkResultQueue.removeFirstOrNull()?.let { return it }
             return createLinkResultsByCmd[cmd] ?: Result.success(createLinkUrl)
         }
 

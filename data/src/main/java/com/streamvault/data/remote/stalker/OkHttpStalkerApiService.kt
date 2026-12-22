@@ -26,6 +26,7 @@ import com.streamvault.domain.model.StalkerTransportGrant
 import com.streamvault.domain.model.DiscoveryBudget
 import com.streamvault.domain.util.StreamEntryUrlPolicy
 import com.streamvault.data.util.runSuspendCatching
+import java.io.BufferedInputStream
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
@@ -1900,12 +1901,16 @@ class OkHttpStalkerApiService @Inject constructor(
     ): JsonElement {
         val charset = runCatching { java.nio.charset.Charset.forName(charsetName) }
             .getOrDefault(Charsets.UTF_8)
-        val reader = JsonReader(InputStreamReader(stream, charset)).apply { isLenient = true }
+        // Keeps the start of the body readable after the JSON reader has buffered past it.
+        val body = BufferedInputStream(stream).apply { mark(CREATE_LINK_REREAD_LIMIT_BYTES) }
+        val reader = JsonReader(InputStreamReader(body, charset)).apply { isLenient = true }
         try {
             if (reader.peek() == JsonToken.END_DOCUMENT) {
                 throw StalkerApiError.EmptyBody("Portal returned an empty response${actionSuffix(action)}.")
             }
             if (reader.peek() != JsonToken.BEGIN_OBJECT) {
+                // Ministra answers a dead token with plain text such as "Authorization failed.".
+                plainTextAuthorizationError(body, charset)?.let { throw it }
                 throw StalkerApiError.Malformed(
                     "Portal returned an unreadable playback response${actionSuffix(action)}."
                 )
@@ -1940,6 +1945,23 @@ class OkHttpStalkerApiService @Inject constructor(
                 "Portal returned an unreadable playback response${actionSuffix(action)}."
             )
         }
+    }
+
+    private fun plainTextAuthorizationError(
+        body: BufferedInputStream,
+        charset: java.nio.charset.Charset
+    ): StalkerApiError.Authorization? {
+        body.reset()
+        val prefix = ByteArray(PLAIN_TEXT_ERROR_SNIFF_BYTES)
+        var length = 0
+        while (length < prefix.size) {
+            val read = body.read(prefix, length, prefix.size - length)
+            if (read < 0) break
+            length += read
+        }
+        val text = String(prefix, 0, length, charset).trim().trim('"')
+        // An HTML page comes from a proxy or firewall, not from the portal's login layer.
+        return if (looksLikeHtml(text)) null else authorizationMessage(text)
     }
 
     /**
@@ -4486,6 +4508,8 @@ class OkHttpStalkerApiService @Inject constructor(
         private const val MAX_OPERATION_ATTEMPTS = 3
         private const val MAX_RETRY_DELAY_MILLIS = 30_000L
         private const val HTML_ERROR_SNIFF_BYTES = 2_048L
+        private const val PLAIN_TEXT_ERROR_SNIFF_BYTES = 512
+        private const val CREATE_LINK_REREAD_LIMIT_BYTES = 64 * 1024
         private const val CREATE_LINK_SNIFF_BYTES = 1_024L
         private const val PORTAL_BASE_HINT_TIMEOUT_MILLIS = 8_000L
         private const val SESSION_SCOPE_IDLE_MILLIS = 30 * 60_000L

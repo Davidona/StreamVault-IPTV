@@ -3614,6 +3614,24 @@ class OkHttpStalkerApiServiceTest {
     }
 
     @Test
+    fun createLink_reads_a_plain_text_rejection_as_an_authorization_failure() = runTest {
+        val service = OkHttpStalkerApiService(
+            okHttpClient = fakeClient("create_link" to "Authorization failed."),
+            json = Json { ignoreUnknownKeys = true }
+        )
+
+        val result = service.createLink(
+            session = stalkerSession(),
+            profile = stalkerProfile(),
+            kind = StalkerStreamKind.LIVE,
+            cmd = "ffmpeg http://localhost/ch/1_"
+        )
+
+        assertThat((result as Result.Error).exception)
+            .isInstanceOf(StalkerApiError.Authorization::class.java)
+    }
+
+    @Test
     fun authenticate_do_auth_true_is_a_successful_login() = runTest {
         val actions = mutableListOf<String>()
         val service = credentialPortal(doAuthBody = """{"js":true}""", actions = actions)

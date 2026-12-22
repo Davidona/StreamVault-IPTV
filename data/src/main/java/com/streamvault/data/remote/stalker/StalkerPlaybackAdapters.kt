@@ -19,13 +19,6 @@ internal interface StalkerPlaybackAdapter {
     fun allowsDirectBypass(variant: StalkerCommandVariant): Boolean
 
     fun requiresCreateLink(variant: StalkerCommandVariant): Boolean
-
-    fun allowsRebootstrap(
-        descriptor: StalkerPlaybackDescriptor,
-        accountProfile: StalkerProviderProfile
-    ): Boolean = descriptor.capabilities.usesTemporaryLinks ||
-        accountProfile.ambiguousState ||
-        descriptor.primaryMode == StalkerPlaybackMode.MULTI_CMD
 }
 
 internal object DirectOrCreateLinkAdapter : StalkerPlaybackAdapter {

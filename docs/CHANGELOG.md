@@ -37,6 +37,7 @@ All notable product changes are recorded in this document.
 - Backups of very large libraries no longer fail for lack of memory while collecting protected titles.
 - Large channel lists open and update faster, and starting a channel no longer rebuilds them when nothing visible would change.
 - Stalker portals that need a login and password can be added again, and a wrong password is now reported as a failed login.
+- Stalker channels and films no longer stay unplayable for up to half an hour after the portal drops the login, for example when a second box uses the same MAC.
 
 ## [1.3.0]
 
