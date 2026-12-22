@@ -116,6 +116,7 @@ fun PlayerViewModel.setAspectRatio(ratio: AspectRatio) {
 fun PlayerViewModel.dismissResumePrompt(resume: Boolean) {
     val prompt = _resumePrompt.value
     _resumePrompt.value = ResumePromptState()
+    resumeChoiceGate.settle(prepareRequestVersion)
     if (resume && prompt.positionMs > 0) {
         webhookState.discontinuity = true
         playerEngine.seekTo(prompt.positionMs)

@@ -34,6 +34,7 @@ internal suspend fun PlayerViewModel.reportWebhookPlayback(state: PlaybackState 
     }
     // Preparation can still contain old position/metadata. Do not start the next item with them.
     if (readySideEffectsRequestVersion != prepareRequestVersion) return
+    if (isResumeChoiceOpen) return
     val version = prepareRequestVersion
     val snapshot = webhookState
     if (currentContentType == ContentType.MOVIE && currentContentId > 0 && (snapshot.movieVersion != version ||

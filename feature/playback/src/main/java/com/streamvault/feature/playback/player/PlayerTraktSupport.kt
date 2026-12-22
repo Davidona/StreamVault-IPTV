@@ -30,7 +30,10 @@ internal suspend fun PlayerViewModel.reportTraktPlayback(state: PlaybackState = 
         else -> null // Live, catch-up, recordings, trailers, and unidentified external URLs are excluded.
     }
     if (version != prepareRequestVersion) return
-    playerTraktCoordinator.report(version, identity, traktPlaybackPhase(state, playerEngine.isPlaying.value),
+    // Never start a scrobble while the resume choice is open: it would report a position near 0.
+    val phase = if (isResumeChoiceOpen) TraktPlaybackPhase.PAUSED
+        else traktPlaybackPhase(state, playerEngine.isPlaying.value)
+    playerTraktCoordinator.report(version, identity, phase,
         playerEngine.currentPosition.value, playerEngine.duration.value,
         eligibility = when {
             isCatchUpPlayback() -> TraktPlaybackEligibility.CATCH_UP

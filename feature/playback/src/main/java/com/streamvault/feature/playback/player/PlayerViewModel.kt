@@ -406,6 +406,7 @@ class PlayerViewModel @Inject constructor(
     internal val prepareRequestVersion: Long
         get() = playbackSessionCoordinator.currentId
     internal var readySideEffectsRequestVersion: Long? = null
+    internal val resumeChoiceGate = ResumeChoiceGate()
     internal var currentArtworkUrl: String?
         get() = playerPlaybackContextCoordinator.currentArtworkUrl
         set(value) {
@@ -715,7 +716,8 @@ class PlayerViewModel @Inject constructor(
         viewModelScope.launch {
             while (true) {
                 stremioEventDispatcher.update(
-                    currentStremioPlaybackReference, playerEngine.currentPosition.value,
+                    currentStremioPlaybackReference.takeUnless { isResumeChoiceOpen },
+                    playerEngine.currentPosition.value,
                     playerEngine.duration.value, playerEngine.isPlaying.value,
                     playerEngine.playbackState.value == PlaybackState.READY,
                     playerEngine.playbackState.value in setOf(PlaybackState.ENDED, PlaybackState.ERROR),
@@ -2080,7 +2082,17 @@ class PlayerViewModel @Inject constructor(
                 currentStreamUrl = playbackLogicalUrl
                 currentContentId = playbackContentId
                 if (!isActivePlaybackSession(requestVersion, playbackLogicalUrl)) return@launch
-                if (!preparePlayer(streamInfo, requestVersion)) return@launch
+                // Closed again below, or by the user's answer when the prompt is shown.
+                if (showResumePrompt && !isSingleStream && startMode != PlaybackStartMode.START_OVER &&
+                    currentContentType != ContentType.LIVE
+                ) {
+                    resumeChoiceGate.open(requestVersion)
+                }
+                if (!preparePlayer(streamInfo, requestVersion)) {
+                    // No question will be asked. If a retry of this session plays, its progress counts.
+                    resumeChoiceGate.settle(requestVersion)
+                    return@launch
+                }
 
                 // Check for resume position after the player is fully prepared (VOD only).
                 // Doing this after preparePlayer ensures pause() acts on the live player instance,
@@ -2131,6 +2143,7 @@ class PlayerViewModel @Inject constructor(
                         }
                     }
                 }
+                if (!_resumePrompt.value.show) resumeChoiceGate.settle(requestVersion)
             }
         }
         
