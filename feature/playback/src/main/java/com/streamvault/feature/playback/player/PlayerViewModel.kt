@@ -293,6 +293,7 @@ class PlayerViewModel @Inject constructor(
     )
     val playbackResolutionUiState: StateFlow<PlaybackResolutionUiState> =
         _playbackResolutionUiState.asStateFlow()
+    internal val recoveringFromError: StateFlow<Boolean> get() = playerRecoveryExecutionCoordinator.recovering
 
     internal var channelInfoHideJob: Job? = null
     internal var liveOverlayHideJob: Job? = null
@@ -388,7 +389,11 @@ class PlayerViewModel @Inject constructor(
         logRepositoryFailure = { operation, result -> logRepositoryFailure(operation, result) },
         fallbackToPreviousChannel = { reason -> fallbackToPreviousChannel(reason) },
         hasLastChannel = { hasLastChannel() },
-        onRecoveryExhausted = { finishWebhookPlayback(failed = true) },
+        onRecoveryExhausted = {
+            // The error panel has the last word; the watchdog must not add its own notice later.
+            zapBufferWatchdogJob?.cancel()
+            finishWebhookPlayback(failed = true)
+        },
         localizeMessage = { message -> message.resolve(appContext) },
         tryFallbackToAvcEpisodeVariant = { requestVersion, playbackUrl -> tryFallbackToAvcEpisodeVariant(requestVersion, playbackUrl) },
         handleEpisodeReplacementError = { error ->

@@ -2720,6 +2720,12 @@ class Media3PlayerEngine @Inject constructor(
                 else if ((startupRefreshGate.isPending || liveMpegTsEndRecovery.isPending) &&
                     state in setOf(Player.STATE_IDLE, Player.STATE_ENDED)) PlaybackState.BUFFERING
                 else if (liveMpegTsEndRecovery.abandoned && state == Player.STATE_IDLE) PlaybackState.ENDED
+                else if (isIdleAfterFatalError(
+                        playerState = state,
+                        engineState = _playbackState.value,
+                        playerHasError = exoPlayer?.playerError != null
+                    )
+                ) PlaybackState.ERROR
                 else when (state) {
                     Player.STATE_IDLE -> PlaybackState.IDLE
                     Player.STATE_BUFFERING -> PlaybackState.BUFFERING
@@ -4132,9 +4138,20 @@ class Media3PlayerEngine @Inject constructor(
 }
 
 /**
- * Whether play() must re-prepare because playback stopped on a fatal error. ExoPlayer reports
- * STATE_IDLE right after onPlayerError, which overwrites ERROR in the engine state, so the player's
- * retained error is the reliable signal; a pending source retry restarts playback by itself.
+ * ExoPlayer reports STATE_IDLE right after onPlayerError. That must not replace the ERROR the engine
+ * just published. While a retry is pending the engine state is not ERROR, and a new prepare() clears
+ * the player's error, so neither is held in ERROR.
+ */
+internal fun isIdleAfterFatalError(
+    playerState: Int,
+    engineState: PlaybackState,
+    playerHasError: Boolean
+): Boolean = playerState == Player.STATE_IDLE && engineState == PlaybackState.ERROR && playerHasError
+
+/**
+ * Whether play() must re-prepare because playback stopped on a fatal error. The player's retained
+ * error counts as well as the engine state, which a later transition may have replaced; a pending
+ * source retry restarts playback by itself.
  */
 internal fun shouldRestartAfterFatalError(
     playerHasError: Boolean,

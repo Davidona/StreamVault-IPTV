@@ -32,6 +32,19 @@ class PlayerRecoveryExecutionCoordinatorTest {
     }
 
     @Test
+    fun `an error counts as recovering until the last attempt is over`() = runTest {
+        val port = RecordingRecoveryPort()
+        val coordinator = PlayerRecoveryExecutionCoordinator()
+
+        coordinator.handlePlaybackError(
+            request = request(PlayerError.SourceError("source failed")), sessionScope = this, port = port)
+        assertThat(coordinator.recovering.value).isTrue()
+
+        advanceUntilIdle()
+        assertThat(coordinator.recovering.value).isFalse()
+    }
+
+    @Test
     fun `stale playback errors are ignored`() = runTest {
         val port = RecordingRecoveryPort().apply { active = false }
         val coordinator = PlayerRecoveryExecutionCoordinator()

@@ -29,6 +29,7 @@ import com.streamvault.feature.playback.R
 import com.streamvault.feature.playback.player.isPlayerChannelLocked
 import com.streamvault.feature.playback.player.parentalPinLockoutMinutes
 import com.streamvault.player.PlayerEngine
+import com.streamvault.player.PlayerError
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineStart
@@ -82,6 +83,7 @@ class MultiViewViewModel @Inject constructor(
     private val lastDroppedFramesBySlot = mutableMapOf<Int, Int>()
     private val slotStartupJobs = mutableMapOf<Int, kotlinx.coroutines.Job>()
     private val slotErrorJobs = mutableMapOf<Int, kotlinx.coroutines.Job>()
+    private val lastSlotErrors = mutableMapOf<Int, PlayerError?>()
     private val slotGenerations = mutableMapOf<Int, Long>()
     private var slotInitVersion: Long = 0L
     private var initJob: kotlinx.coroutines.Job? = null
@@ -892,9 +894,11 @@ class MultiViewViewModel @Inject constructor(
 
     private fun observeSlotErrors(index: Int, engine: PlayerEngine, initVersion: Long) {
         slotErrorJobs.remove(index)?.cancel()
+        lastSlotErrors.remove(index)
         slotErrorJobs[index] = viewModelScope.launch {
             combine(engine.error, engine.isPlaying, engine.playbackState) { error, _, _ -> error }.collect { error ->
                 if (initVersion != slotInitVersion) return@collect
+                lastSlotErrors[index] = error
                 reportLiveUsage()
                 if (error != null) {
                     updateSlot(index) { current ->
@@ -1005,13 +1009,17 @@ class MultiViewViewModel @Inject constructor(
         val lowMemory = memoryPressure == MultiViewMemoryPressure.LOW
         var bufferingSlots = 0
         var errorSlots = 0
+        var loadErrorSlots = 0
         var totalDroppedFrames = 0
         var droppedFramesDelta = 0
 
         engines.forEach { (index, engine) ->
             when (engine.playbackState.value) {
                 com.streamvault.player.PlaybackState.BUFFERING -> bufferingSlots += 1
-                com.streamvault.player.PlaybackState.ERROR -> errorSlots += 1
+                com.streamvault.player.PlaybackState.ERROR -> {
+                    errorSlots += 1
+                    if (isDeviceLoadError(lastSlotErrors[index])) loadErrorSlots += 1
+                }
                 else -> Unit
             }
 
@@ -1030,7 +1038,7 @@ class MultiViewViewModel @Inject constructor(
         }
         val loadScore = multiViewLoadScore(
             bufferingSlots = bufferingSlots,
-            errorSlots = errorSlots,
+            errorSlots = loadErrorSlots,
             droppedFramesDelta = droppedFramesDelta,
             memoryPressure = memoryPressure,
             thermalPenalty = thermalPenalty
@@ -1040,7 +1048,7 @@ class MultiViewViewModel @Inject constructor(
             thermalStatus == MultiViewThermalStatus.CRITICAL ||
             loadScore >= 8 ||
             (bufferingSlots >= 2 && droppedFramesDelta >= 10) ||
-            errorSlots >= 2
+            loadErrorSlots >= 2
         val stable = loadScore <= 2 &&
             !lowMemory &&
             (thermalStatus == MultiViewThermalStatus.NORMAL ||
@@ -1264,6 +1272,13 @@ internal fun classifyMultiViewMemoryPressure(
     totalMemBytes > 0L && availMemBytes < totalMemBytes / 10L -> MultiViewMemoryPressure.MILD
     else -> MultiViewMemoryPressure.NONE
 }
+
+/**
+ * A dead link or refused stream holds no decoder, so it must not put healthy tiles on standby.
+ * Decoder and unexplained failures still count towards the load.
+ */
+internal fun isDeviceLoadError(error: PlayerError?): Boolean =
+    error !is PlayerError.NetworkError && error !is PlayerError.SourceError && error !is PlayerError.DrmError
 
 internal fun multiViewLoadScore(
     bufferingSlots: Int,

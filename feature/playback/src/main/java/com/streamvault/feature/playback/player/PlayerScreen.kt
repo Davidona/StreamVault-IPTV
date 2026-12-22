@@ -209,6 +209,10 @@ fun PlayerScreen(
     val videoFormat by viewModel.videoFormat.collectAsStateWithLifecycle()
     val playerError by viewModel.playerError.collectAsStateWithLifecycle()
     val playbackResolutionUiState by viewModel.playbackResolutionUiState.collectAsStateWithLifecycle()
+    val recoveringFromError by viewModel.recoveringFromError.collectAsStateWithLifecycle()
+    // Not while another source is being tried: the panel would flash up and take the focus.
+    val engineErrorVisible = playbackResolutionUiState == PlaybackResolutionUiState.Idle &&
+        playbackState == PlaybackState.ERROR && !recoveringFromError
     val traktTrackingStatus by viewModel.playerTraktCoordinator.status.collectAsStateWithLifecycle()
     val currentChannel by viewModel.currentChannel.collectAsStateWithLifecycle()
     val autoPlayCountdown by viewModel.autoPlayCountdown.collectAsStateWithLifecycle()
@@ -420,7 +424,7 @@ fun PlayerScreen(
     val nextEpisodeCountdownVisible = !isInPictureInPictureMode && autoPlayCountdown != null
     // The error panel owns focus (its Retry button), so the root must not take it back.
     val errorOverlayVisible = playbackResolutionUiState is PlaybackResolutionUiState.Failure ||
-        (playbackResolutionUiState == PlaybackResolutionUiState.Idle && playbackState == PlaybackState.ERROR)
+        engineErrorVisible
     val anyOverlayVisible = liveOverlayVisible || nextEpisodeCountdownVisible || modalState.hasVisibleModal || showDiagnostics || showClosePlaybackConfirmation || connectionPrompt != null || errorOverlayVisible
     val backButtonHasBlockingOverlay =
         (liveOverlayVisible && !channelInfoOverlayVisible) ||
@@ -1158,7 +1162,7 @@ fun PlayerScreen(
         }
 
         // Engine error overlay
-        if (playbackResolutionUiState == PlaybackResolutionUiState.Idle && playbackState == PlaybackState.ERROR) {
+        if (engineErrorVisible) {
             PlayerErrorOverlay(
                 playerError = playerError,
                 contentType = contentType,

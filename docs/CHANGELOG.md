@@ -48,6 +48,7 @@ All notable product changes are recorded in this document.
 - Changing channel, or casting over something already playing on the TV, no longer leaves the converted cast dead.
 - While casting, the player's play, pause and seek controls now work the TV, and picking another episode or channel plays it on the TV instead of the phone.
 - Some channels played once and then showed a format error when you came back to them. They now open every time.
+- When a channel or movie fails to play you now see the error, instead of an endless spinner or a black screen.
 
 ## [1.3.0]
 

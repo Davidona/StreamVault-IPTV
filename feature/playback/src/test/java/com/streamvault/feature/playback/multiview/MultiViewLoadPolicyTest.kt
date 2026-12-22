@@ -1,6 +1,7 @@
 package com.streamvault.feature.playback.multiview
 
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.player.PlayerError
 import org.junit.Test
 
 class MultiViewLoadPolicyTest {
@@ -16,6 +17,14 @@ class MultiViewLoadPolicyTest {
             thermalPenalty = 4
         )
         assertThat(score).isEqualTo(6)
+    }
+
+    @Test
+    fun deadStreams_doNotCountAsDeviceLoad() {
+        assertThat(isDeviceLoadError(PlayerError.SourceError("403"))).isFalse()
+        assertThat(isDeviceLoadError(PlayerError.NetworkError("timeout"))).isFalse()
+        assertThat(isDeviceLoadError(PlayerError.DecoderError("decoder"))).isTrue()
+        assertThat(isDeviceLoadError(null)).isTrue()
     }
 
     @Test
