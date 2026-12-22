@@ -21,6 +21,7 @@ import com.streamvault.domain.sync.SyncMessageCode
 internal interface XtreamIncrementalIndexOperations {
     suspend fun beginSnapshot(providerId: Long, contentType: ContentType)
     suspend fun finishSnapshot(providerId: Long, contentType: ContentType)
+    suspend fun countStoredItems(providerId: Long, contentType: ContentType): Int
 
     fun monotonicTimeMillis(): Long = System.nanoTime() / 1_000_000L
 
@@ -402,7 +403,13 @@ internal class XtreamIncrementalIndexExecutor(
                 skippedMalformedRows > 0 -> "PARTIAL"
                 else -> "SUCCESS"
             }
-            if (finalState == "SUCCESS") operations.finishSnapshot(provider.id, contentType)
+            if (finalState == "SUCCESS") {
+                if (indexedRows == 0 && operations.countStoredItems(provider.id, contentType) > 0) {
+                    keepStoredCatalog(provider.id, contentType, indexedCategories.size, now)
+                    return
+                }
+                operations.finishSnapshot(provider.id, contentType)
+            }
             val priorityWasNotPresent = priorityCategoryId != null &&
                 indexedCategories.none { it.categoryId == priorityCategoryId }
             upsertJob(
@@ -519,6 +526,10 @@ internal class XtreamIncrementalIndexExecutor(
                 is Result.Success -> {
                     val finishedAt = System.currentTimeMillis()
                     val acceptedCount = indexedRows.coerceAtLeast(streamResult.data)
+                    if (acceptedCount == 0 && operations.countStoredItems(provider.id, contentType) > 0) {
+                        keepStoredCatalog(provider.id, contentType, totalCategories, now)
+                        return Result.success(0)
+                    }
                     operations.finishSnapshot(provider.id, contentType)
                     upsertJob(
                         providerId = provider.id,
@@ -547,6 +558,37 @@ internal class XtreamIncrementalIndexExecutor(
                 operations.restoreMovieWatchProgress(provider.id)
             }
         }
+    }
+
+    /**
+     * Panels in maintenance or overloaded answer with an empty list, so an empty catalog never
+     * replaces a stored one (Live TV does the same). PARTIAL keeps the section from counting as
+     * fresh, and the reset cursor makes the next run ask for the full list again.
+     */
+    private suspend fun keepStoredCatalog(
+        providerId: Long,
+        contentType: ContentType,
+        totalCategories: Int,
+        startedAt: Long
+    ) {
+        val keptAt = System.currentTimeMillis()
+        operations.log("Provider $providerId returned no ${contentType.name} items; keeping the stored ones")
+        upsertJob(
+            providerId = providerId,
+            section = contentType.name,
+            state = "PARTIAL",
+            now = keptAt,
+            totalCategories = totalCategories,
+            completedCategories = 0,
+            nextCategoryIndex = 0,
+            failedCategories = 0,
+            indexedRows = 0,
+            skippedMalformedRows = 0,
+            clearPriority = true,
+            lastAttemptAt = startedAt,
+            lastError = "Provider returned an empty catalog; the stored library was kept."
+        )
+        operations.updateSummaryMetadata(providerId, contentType, 0, "PARTIAL", keptAt)
     }
 
     private fun shouldAttemptFullStream(

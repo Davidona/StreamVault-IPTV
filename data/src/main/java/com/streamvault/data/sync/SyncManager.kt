@@ -426,6 +426,10 @@ class SyncManager @Inject constructor(
                     finishSnapshot = { providerId, type ->
                         xtreamIndexBatcher.finishSnapshot(providerId, type.name)
                     },
+                    countStoredItems = { providerId, type ->
+                        if (type == ContentType.MOVIE) movieDao.getCount(providerId).first()
+                        else seriesDao.getCount(providerId).first()
+                    },
                     getCategories = { providerId, contentType ->
                         categoryDao.getByProviderAndTypeSync(providerId, contentType.name)
                     },

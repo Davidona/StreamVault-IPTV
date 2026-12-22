@@ -507,6 +507,45 @@ class XtreamIncrementalIndexExecutorTest {
         assertThat(operations.updates.last().state).isEqualTo("SUCCESS")
     }
 
+    @Test fun `empty bulk answer keeps the stored library and leaves the section to be retried`() = runTest {
+        val operations = FakeOperations(listOf(category(1L)), streamMovieResult = Result.success(0), storedItems = 100)
+
+        XtreamIncrementalIndexExecutor(operations).processSummary(provider(), mock(), ContentType.MOVIE, 4, onProgress = null)
+
+        assertThat(operations.snapshots).doesNotContain("finish")
+        val saved = operations.updates.last()
+        assertThat(saved.state).isEqualTo("PARTIAL")
+        assertThat(saved.nextCategoryIndex).isEqualTo(0)
+        assertThat(saved.lastSuccessAt).isNull()
+        assertThat(operations.metadataUpdates).containsExactly(ContentType.MOVIE, 0, "PARTIAL")
+    }
+
+    @Test fun `every category answering empty keeps the stored library`() = runTest {
+        val operations = FakeOperations(
+            listOf(category(1L), category(2L)),
+            streamMovieResult = Result.error("unreadable"),
+            storedItems = 100
+        )
+
+        XtreamIncrementalIndexExecutor(operations).processSummary(provider(), mock(), ContentType.MOVIE, null, onProgress = null)
+
+        assertThat(operations.fetchedCategoryIds).containsExactly(1L, 2L)
+        assertThat(operations.snapshots).doesNotContain("finish")
+        val saved = operations.updates.last()
+        assertThat(saved.state).isEqualTo("PARTIAL")
+        assertThat(saved.nextCategoryIndex).isEqualTo(0)
+        assertThat(saved.completedCategories).isEqualTo(0)
+    }
+
+    @Test fun `empty answer for an empty library completes the section`() = runTest {
+        val operations = FakeOperations(listOf(category(1L)), streamMovieResult = Result.success(0))
+
+        XtreamIncrementalIndexExecutor(operations).processSummary(provider(), mock(), ContentType.MOVIE, 4, onProgress = null)
+
+        assertThat(operations.snapshots).contains("finish")
+        assertThat(operations.updates.last().state).isEqualTo("SUCCESS")
+    }
+
     private class FakeOperations(
         var categories: List<CategoryEntity>,
         private val job: XtreamIndexJobEntity? = null,
@@ -515,7 +554,8 @@ class XtreamIncrementalIndexExecutorTest {
         private val categoryFailure: Throwable = IOException("category failed"),
         private val cancelCategoryId: Long? = null,
         private val movieRowsByCategory: Map<Long, Int> = emptyMap(),
-        private val categoryDurationMillis: Long = 1L
+        private val categoryDurationMillis: Long = 1L,
+        private val storedItems: Int = 0
     ) : XtreamIncrementalIndexOperations {
         val updates = mutableListOf<CatalogIndexJobUpdate>()
         val fetchedCategoryIds = mutableListOf<Long>()
@@ -524,6 +564,7 @@ class XtreamIncrementalIndexExecutorTest {
         val snapshots = mutableListOf<String>()
         override suspend fun beginSnapshot(providerId: Long, contentType: ContentType) { snapshots += "begin" }
         override suspend fun finishSnapshot(providerId: Long, contentType: ContentType) { snapshots += "finish" }
+        override suspend fun countStoredItems(providerId: Long, contentType: ContentType) = storedItems
         private var elapsedRealtimeMillis = 0L
 
         override fun monotonicTimeMillis() = elapsedRealtimeMillis

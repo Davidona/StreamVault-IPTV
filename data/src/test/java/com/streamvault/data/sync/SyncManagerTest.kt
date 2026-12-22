@@ -114,6 +114,7 @@ import org.mockito.kotlin.check
 import org.mockito.kotlin.doSuspendableAnswer
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.never
 import org.mockito.kotlin.reset
 import org.mockito.kotlin.verify
 import java.io.IOException
@@ -1892,6 +1893,19 @@ class SyncManagerTest {
                     job.indexedRows == 0
             }
         ).isTrue()
+    }
+
+    @Test
+    fun `empty Xtream movie category list keeps the stored categories`() = runTest {
+        val mgr = buildManager(providerType = ProviderType.XTREAM_CODES)
+        xtreamBackend.respond(action = "get_vod_categories", body = "[]")
+
+        val result = mgr.retrySection(providerId = 1L, section = SyncRepairSection.MOVIES)
+        advanceUntilIdle()
+
+        assertThat(result.isSuccess).isTrue()
+        assertThat(xtreamBackend.requestedActions).contains("get_vod_categories")
+        verify(catalogSyncDao, never()).deleteStaleCategoriesForStage(any(), any(), any())
     }
 
     @Test
