@@ -91,6 +91,41 @@ class CombinedCategoryModesTest {
     }
 
     @Test
+    fun notMerged_categoriesSharingANameKeepDistinctStableIds() = runTest {
+        arrange(mergeLiveCategories = false)
+        // One member with "SPORTS" and "Sports", listed in either order between refreshes.
+        val upper = Category(id = 13L, name = "SPORTS")
+        val lower = Category(id = 10L, name = "Sports")
+        whenever(channelRepository.getCategories(1L)).thenReturn(flowOf(listOf(upper, lower)))
+        whenever(channelRepository.getCategories(2L)).thenReturn(flowOf(emptyList()))
+
+        suspend fun idsByCategory() = repository.getCombinedCategories(7L).first()
+            .associate { it.bindings.single().categoryId to it.category.id }
+        val first = idsByCategory()
+        whenever(channelRepository.getCategories(1L)).thenReturn(flowOf(listOf(lower, upper)))
+        val refreshed = idsByCategory()
+
+        assertThat(first.values.toSet()).hasSize(2)
+        assertThat(refreshed).isEqualTo(first)
+        // The first one keeps the id that saved orders and choices already hold.
+        assertThat(first[10L]).isEqualTo(CombinedCategoryIdentity.idForName("A \u203A Sports"))
+
+        // Hiding it must not hand its id to the other one.
+        whenever(preferencesRepository.getHiddenCategoryIds(1L, ContentType.LIVE)).thenReturn(flowOf(setOf(10L)))
+        assertThat(idsByCategory()).containsExactly(13L, first.getValue(13L))
+    }
+
+    @Test
+    fun splitIds_sameProviderNameAndCategoryAcrossMembersDiffer() {
+        val ids = CombinedCategoryIdentity.splitIds(
+            mapOf((2L to 5L) to "Same \u203A News", (1L to 9L) to "Same \u203A News")
+        )
+
+        assertThat(ids[1L to 9L]).isEqualTo(CombinedCategoryIdentity.idForName("Same \u203A News"))
+        assertThat(ids[2L to 5L]).isNotEqualTo(ids[1L to 9L])
+    }
+
+    @Test
     fun merged_groupsSameNamedCategoriesAcrossMembers() = runTest {
         arrange(mergeLiveCategories = true)
 

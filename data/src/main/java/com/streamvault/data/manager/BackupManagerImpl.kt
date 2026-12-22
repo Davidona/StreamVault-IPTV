@@ -3428,7 +3428,7 @@ class BackupManagerImpl @Inject constructor(
         val providerById = providers.associateBy { it.id }
         val result = mutableListOf<PortableCombinedCategoryOrderBackup>()
         for (profile in profileDao.getAll().first()) {
-            val names = mutableListOf<String>()
+            val names = linkedMapOf<Pair<Long, Long>, String>()
             for (member in memberDao.getForProfileSync(profile.id).filter { it.enabled }) {
                 val provider = providerById[member.providerId]
                 if (provider == null) {
@@ -3436,24 +3436,28 @@ class BackupManagerImpl @Inject constructor(
                     continue
                 }
                 val categories = categoryDao?.getByProviderAndTypeSync(provider.id, ContentType.LIVE.name)
-                    ?.map { it.name }
+                    ?.map { it.categoryId to it.name }
                     ?: categoryRepository.getCategories(provider.id).first()
                         .filter { it.type == ContentType.LIVE && !it.isVirtual }
-                        .map { it.name }
-                names += categories
-                    .map { rawName ->
-                        CombinedCategoryIdentity.effectiveName(
-                            mergeLiveCategories = profile.mergeLiveCategories,
-                            providerName = provider.name,
-                            categoryName = rawName
-                        )
-                    }
-                    .map(CombinedCategoryIdentity::keyForName)
-                    .filter(String::isNotBlank)
+                        .map { it.id to it.name }
+                categories.forEach { (categoryId, rawName) ->
+                    names[provider.id to categoryId] = CombinedCategoryIdentity.effectiveName(
+                        mergeLiveCategories = profile.mergeLiveCategories,
+                        providerName = provider.name,
+                        categoryName = rawName
+                    )
+                }
             }
-            val distinctNames = names.distinct()
-            val idToKey = distinctNames.groupBy(CombinedCategoryIdentity::idForKey)
-                .mapNotNull { (id, keys) -> keys.singleOrNull()?.let { id to it } }
+            // Split profiles give same-named categories their own ids; all of them export the shared key.
+            val splitIds = if (profile.mergeLiveCategories) emptyMap() else CombinedCategoryIdentity.splitIds(names)
+            val idToKey = names.entries
+                .map { (source, name) ->
+                    val key = CombinedCategoryIdentity.keyForName(name)
+                    (splitIds[source] ?: CombinedCategoryIdentity.idForKey(key)) to key
+                }
+                .filter { (_, key) -> key.isNotBlank() }
+                .groupBy({ it.first }, { it.second })
+                .mapNotNull { (id, keys) -> keys.distinct().singleOrNull()?.let { id to it } }
                 .toMap()
             val saved = preferencesRepository.getCombinedLiveCategoryOrder(profile.identityKey).first()
             fun portableKeys(ids: List<Long>): List<String> = ids.mapNotNull { id ->
@@ -3919,7 +3923,7 @@ class BackupManagerImpl @Inject constructor(
         // Mirrors Combined M3U category generation: split profiles name categories "<provider> > <category>".
         val mergeLiveCategories = combinedM3uProfileDao?.getById(combinedSource.profileId)?.mergeLiveCategories ?: true
         val providerNamesById = providers.associate { it.id to it.name }
-        val candidates = members.flatMap { member ->
+        val named = members.flatMap { member ->
             categoriesByProvider[member.providerId].orEmpty()
                 .asSequence()
                 .filter { category ->
@@ -3933,10 +3937,15 @@ class BackupManagerImpl @Inject constructor(
                         providerName = providerNamesById[member.providerId].orEmpty(),
                         categoryName = category.name
                     )
-                    CombinedCategoryIdentity.keyForName(name) to name
+                    (member.providerId to category.id) to name
                 }
                 .toList()
-        }.filter { (key, _) -> CombinedCategoryIdentity.idForKey(key) == categoryId }
+        }.toMap()
+        val splitIds = if (mergeLiveCategories) emptyMap() else CombinedCategoryIdentity.splitIds(named)
+        val candidates = named.entries
+            .map { (source, name) -> Triple(source, CombinedCategoryIdentity.keyForName(name), name) }
+            .filter { (source, key, _) -> (splitIds[source] ?: CombinedCategoryIdentity.idForKey(key)) == categoryId }
+            .map { (_, key, name) -> key to name }
         val matchingKeys = candidates.map { it.first }.distinct()
         val matchingKey = matchingKeys.singleOrNull() ?: return null
         return candidates.firstOrNull { it.first == matchingKey }?.second
@@ -4950,21 +4959,30 @@ class BackupManagerImpl @Inject constructor(
                                 .filter { it.type == ContentType.LIVE && !it.isVirtual }
                                 .map { category ->
                                     // Split profiles key categories by "<provider> > <category>"; merged by raw name.
-                                    CombinedCategoryIdentity.effectiveName(
+                                    (provider.id to category.id) to CombinedCategoryIdentity.effectiveName(
                                         mergeLiveCategories = profile.mergeLiveCategories,
                                         providerName = provider.name,
                                         categoryName = category.name
                                     )
                                 }
                         }
-                        .map(CombinedCategoryIdentity::keyForName)
-                        .filter(String::isNotBlank)
-                        .distinct()
-                    val currentCategoryIds = categoryNames.map(CombinedCategoryIdentity::idForKey)
-                    val currentIdsByKey = categoryNames.associateWith(CombinedCategoryIdentity::idForKey)
+                        .toMap()
+                    val splitIds = if (profile.mergeLiveCategories) {
+                        emptyMap()
+                    } else CombinedCategoryIdentity.splitIds(categoryNames)
+                    // A saved key stands for every category of that name, so all of them get its place and pin.
+                    val currentIdsByKey = categoryNames.entries
+                        .map { (source, name) ->
+                            val key = CombinedCategoryIdentity.keyForName(name)
+                            key to (splitIds[source] ?: CombinedCategoryIdentity.idForKey(key))
+                        }
+                        .filter { (key, _) -> key.isNotBlank() }
+                        .groupBy({ it.first }, { it.second })
+                        .mapValues { it.value.distinct() }
+                    val currentCategoryIds = currentIdsByKey.values.flatten()
                     // A key saved by 1.2.8 for a multi-group M3U title ("sports;hd", or "<provider> > sports;hd"
                     // in a split profile) follows the primary group in 1.2.9, unless the exact key still exists.
-                    fun resolveSavedKey(key: String): Long? = currentIdsByKey[key]
+                    fun resolveSavedKey(key: String): List<Long>? = currentIdsByKey[key]
                         ?: legacyM3uPrimaryGroupName(key)?.let { currentIdsByKey[CombinedCategoryIdentity.keyForName(it)] }
                     if (currentIdsByKey.isNotEmpty() && keys.isNotEmpty() && keys.none { resolveSavedKey(it) != null }) {
                         // Local categories exist but none match the saved keys: they came from the other
@@ -4974,9 +4992,10 @@ class BackupManagerImpl @Inject constructor(
                         unresolved += context.getString(R.string.backup_live_order_restore_issue)
                         return@forEach
                     }
-                    val pins = saved.pinnedCategoryKeys.mapNotNull(::resolveSavedKey).toSet()
-                    val normalIds = (saved.normalCategoryKeys.mapNotNull(::resolveSavedKey) + currentCategoryIds).distinct()
-                    val pinnedIds = (saved.pinnedOrderCategoryKeys.mapNotNull(::resolveSavedKey) + pins).distinct()
+                    fun resolveSavedKeys(saved: List<String>): List<Long> = saved.flatMap { resolveSavedKey(it).orEmpty() }
+                    val pins = resolveSavedKeys(saved.pinnedCategoryKeys).toSet()
+                    val normalIds = (resolveSavedKeys(saved.normalCategoryKeys) + currentCategoryIds).distinct()
+                    val pinnedIds = (resolveSavedKeys(saved.pinnedOrderCategoryKeys) + pins).distinct()
                     val identity = profile.identityKey
                     val current = preferencesRepository.getCombinedLiveCategoryOrder(identity).first()
                     val requested = com.streamvault.domain.model.LiveCategoryOrder(

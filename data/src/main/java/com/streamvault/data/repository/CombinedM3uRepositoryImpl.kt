@@ -352,6 +352,22 @@ class CombinedM3uRepositoryImpl @Inject constructor(
                 }
                 combine(categoryFlows) { memberCategories ->
                     if (profile?.options?.mergeLiveCategories == false) {
+                        val ids = CombinedCategoryIdentity.splitIds(
+                            memberCategories.flatMap { (member, categories, _) ->
+                                categories
+                                    .filter {
+                                        !it.isVirtual &&
+                                            it.id != com.streamvault.domain.repository.ChannelRepository.ALL_CHANNELS_ID
+                                    }
+                                    .map { category ->
+                                        (member.providerId to category.id) to CombinedCategoryIdentity.effectiveName(
+                                            mergeLiveCategories = false,
+                                            providerName = member.providerName,
+                                            categoryName = category.name
+                                        )
+                                    }
+                            }.toMap()
+                        )
                         return@combine memberCategories.asList()
                             .sortedBy { it.first.priority }
                             .flatMap { (member, categories, hiddenCategoryIds) ->
@@ -367,7 +383,7 @@ class CombinedM3uRepositoryImpl @Inject constructor(
                                             providerName = member.providerName,
                                             categoryName = category.name
                                         )
-                                        val id = CombinedCategoryIdentity.idForName(composedName)
+                                        val id = ids.getValue(member.providerId to category.id)
                                         CombinedCategory(
                                             category = category.copy(
                                                 id = id,
