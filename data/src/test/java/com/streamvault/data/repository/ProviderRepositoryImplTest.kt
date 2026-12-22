@@ -127,6 +127,7 @@ class ProviderRepositoryImplTest {
     private val movieCategoryHydrationDao: MovieCategoryHydrationDao = mock()
     private val seriesCategoryHydrationDao: SeriesCategoryHydrationDao = mock()
     private val providerDeletionCleanupDao: ProviderDeletionCleanupDao = mock()
+    private val searchHistoryDao: com.streamvault.data.local.dao.SearchHistoryDao = mock()
     private val providerDeletionCleanupEnqueuer: ProviderDeletionCleanupEnqueuer = mock()
     private val providerConfigRevisionDao: ProviderConfigRevisionDao = mock()
     private val providerWorkflowRunner: ProviderWorkflowRunner = mock()
@@ -186,6 +187,7 @@ class ProviderRepositoryImplTest {
         providerCapabilityResolver = providerCapabilityResolver,
         typedProviderClientFactory = typedProviderClientFactory,
         liveChannelOrderRepository = liveChannelOrderRepository,
+        searchHistoryDao = searchHistoryDao,
         combinedProfileDao = combinedProfiles,
         combinedMemberDao = combinedMembers,
         sectionTransitions = sectionTransitions,
@@ -601,6 +603,7 @@ class ProviderRepositoryImplTest {
             ProviderDeletionCleanupWorker.LIVE_USAGE
         ).inOrder()
         verify(programDao).deleteByProviderChunk(eq(7L), any())
+        verify(searchHistoryDao).deleteByProvider(7L)
         verify(providerDao).delete(7L)
         verify(providerDeletionCleanupEnqueuer, org.mockito.kotlin.atLeastOnce()).enqueue()
         verify(recordingAlarmScheduler, never()).cancel(any())

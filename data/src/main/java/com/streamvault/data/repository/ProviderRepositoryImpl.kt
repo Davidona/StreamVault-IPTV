@@ -146,6 +146,7 @@ class ProviderRepositoryImpl @Inject constructor(
     private val providerCapabilityResolver: ProviderCapabilityResolver,
     private val typedProviderClientFactory: TypedProviderClientFactory,
     private val liveChannelOrderRepository: LiveChannelOrderRepository,
+    private val searchHistoryDao: SearchHistoryDao,
     private val combinedProfileDao: CombinedM3uProfileDao? = null,
     private val combinedMemberDao: CombinedM3uProfileMemberDao? = null,
     private val sectionTransitions: ProviderSectionTransitions? = null,
@@ -516,6 +517,8 @@ class ProviderRepositoryImpl @Inject constructor(
                     ProviderDeletionCleanupEntity(id = 0, providerId = id, action = ProviderDeletionCleanupWorker.SYNC_RUNTIME) +
                     ProviderDeletionCleanupEntity(id = 0, providerId = id, action = ProviderDeletionCleanupWorker.LIVE_USAGE)
             )
+            // search_history has no foreign key to the provider.
+            searchHistoryDao.deleteByProvider(id)
             providerDao.delete(id)
             completedWeight += PROVIDER_ROW_STEP_WEIGHT
             pendingCleanupActions = providerDeletionCleanupDao.countByProvider(id)

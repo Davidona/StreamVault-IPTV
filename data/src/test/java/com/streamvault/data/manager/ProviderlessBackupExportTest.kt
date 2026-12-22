@@ -53,7 +53,7 @@ class ProviderlessBackupExportTest {
             object : DatabaseTransactionRunner {
                 override suspend fun <T> inTransaction(block: suspend () -> T): T = block()
             }, Gson(), channelDao = database.channelDao(), seriesDao = database.seriesDao(),
-            stremioAddonDao = database.stremioAddonDao()
+            stremioAddonDao = database.stremioAddonDao(), searchHistoryDao = database.searchHistoryDao()
         )
         output = File.createTempFile("providerless-export-", ".json", context.cacheDir)
     }
@@ -98,6 +98,17 @@ class ProviderlessBackupExportTest {
         assertThat(backup.portableMultiViewPresets?.values?.flatten()).isEmpty()
         // Export is read-only; it sanitizes the snapshot, not the user's preferences.
         assertThat(preferences.lastActiveProviderId.first()).isEqualTo(18)
+    }
+
+    @Test
+    fun `searches of a deleted provider are skipped and searches without a provider are exported`() = runBlocking {
+        database.searchHistoryDao().record("of deleted provider", "ALL", 18, 1_000)
+        database.searchHistoryDao().record("without provider", "ALL", 0, 2_000)
+
+        val backup = assertExportSucceeds()
+
+        assertThat(backup.portableSearchHistory?.map { it.query }).containsExactly("without provider")
+        Unit
     }
 
     @Test

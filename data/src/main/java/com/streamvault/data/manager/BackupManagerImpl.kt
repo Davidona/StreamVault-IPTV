@@ -862,13 +862,6 @@ class BackupManagerImpl @Inject constructor(
                     )
                 }
             }
-            if (skippedOrphans.isNotEmpty()) {
-                android.util.Log.w(
-                    "BackupManager",
-                    "Backup export skipped entries whose catalog item no longer exists: " +
-                        skippedOrphans.entries.joinToString { (section, count) -> "$section=$count" }
-                )
-            }
             val portableProtectedContent = providers.takeIf { plan.exportSavedLibrary }.orEmpty().flatMap { provider ->
                 val reference = provider.toBackupProviderReference()
                 val providerSeries = seriesDao.getByProviderSync(provider.id)
@@ -990,14 +983,16 @@ class BackupManagerImpl @Inject constructor(
                     }
                 )
             }
-            val portableSearchHistory = searchHistoryDao.takeIf { plan.exportPreferences }?.getAllSync()?.map { history ->
+            val portableSearchHistory = searchHistoryDao.takeIf { plan.exportPreferences }?.getAllSync()?.mapNotNull { history ->
+                // Provider 0 is a search that belongs to no provider.
                 val providerReference = if (history.providerId == 0L) {
                     null
                 } else {
                     providersById[history.providerId]?.toBackupProviderReference()
-                        ?: return@withContext Result.error(
-                            "Cannot export Search History: '${history.query}' references missing provider ${history.providerId}"
-                        )
+                        ?: run {
+                            countSkipped("search history", 1)
+                            return@mapNotNull null
+                        }
                 }
                 PortableSearchHistoryBackup(
                     query = history.query,
@@ -1005,6 +1000,14 @@ class BackupManagerImpl @Inject constructor(
                     provider = providerReference,
                     usedAt = history.usedAt,
                     useCount = history.useCount
+                )
+            }
+
+            if (skippedOrphans.isNotEmpty()) {
+                android.util.Log.w(
+                    "BackupManager",
+                    "Backup export skipped entries whose catalog item or provider no longer exists: " +
+                        skippedOrphans.entries.joinToString { (section, count) -> "$section=$count" }
                 )
             }
 
