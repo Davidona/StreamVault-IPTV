@@ -142,6 +142,9 @@
   <string name="search_filters_remove">清除篩選 (%1$d)</string>
   <string name="search_filters_reset">重設</string>
   <string name="search_filters_show_results">顯示結果 (%1$d)</string>
+  <string name="search_include_guide">包含節目表</string>
+  <string name="search_guide_on_now">正在播出</string>
+  <string name="search_guide_next_24h">未來24小時</string>
   <string name="search_hint_action_browse">瀏覽結果</string>
   <string name="search_hint_action_first">第一個結果</string>
   <string name="search_hint_action_keyboard_close">關閉鍵盤</string>

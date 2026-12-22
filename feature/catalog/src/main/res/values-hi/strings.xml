@@ -142,6 +142,9 @@
   <string name="search_filters_remove">फ़िल्टर हटाएं (%1$d)</string>
   <string name="search_filters_reset">रीसेट करें</string>
   <string name="search_filters_show_results">नतीजे दिखाएं (%1$d)</string>
+  <string name="search_include_guide">टीवी गाइड शामिल करें</string>
+  <string name="search_guide_on_now">अभी</string>
+  <string name="search_guide_next_24h">अगले 24 घंटे</string>
   <string name="search_hint_action_browse">नतीजे देखें</string>
   <string name="search_hint_action_first">पहला नतीजा</string>
   <string name="search_hint_action_keyboard_close">कीबोर्ड बंद करें</string>

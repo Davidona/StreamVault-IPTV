@@ -142,6 +142,9 @@
   <string name="search_filters_remove">Уклони филтере (%1$d)</string>
   <string name="search_filters_reset">Поништи</string>
   <string name="search_filters_show_results">Прикажи резултате (%1$d)</string>
+  <string name="search_include_guide">Укључи ТВ водич</string>
+  <string name="search_guide_on_now">Сада</string>
+  <string name="search_guide_next_24h">Наредна 24 ч</string>
   <string name="search_hint_action_browse">Прегледај резултате</string>
   <string name="search_hint_action_first">Први резултат</string>
   <string name="search_hint_action_keyboard_close">Затвори тастатуру</string>

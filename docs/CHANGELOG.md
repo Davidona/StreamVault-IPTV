@@ -4,6 +4,10 @@ All notable product changes are recorded in this document.
 
 ## [1.3.1]
 
+### Added
+
+- Search can look in the TV guide too. Turn on "Include TV guide" on the Search screen, on TV and phone, and search for a team, a show or a film: Live TV results then also list the channels that have it on now, with the programme. Switch from "On now" to "Next 24 h" under the toggle to add the channels showing it later, with its start time; those showing it now still come first. Words can be in any order and accents do not matter. The guide is off by default, and both choices are remembered and included in backups.
+
 ### Fixed
 
 - Greek, Hebrew, Chinese, Croatian, Polish, Norwegian, Korean and Romanian: the texts for "Schedule by time" and for starting, scheduling and stopping a recording were unreadable symbols. They are readable again.

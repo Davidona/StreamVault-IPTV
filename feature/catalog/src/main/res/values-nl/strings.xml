@@ -142,6 +142,9 @@
   <string name="search_filters_remove">Filters verwijderen (%1$d)</string>
   <string name="search_filters_reset">Resetten</string>
   <string name="search_filters_show_results">Resultaten tonen (%1$d)</string>
+  <string name="search_include_guide">Tv-gids meenemen</string>
+  <string name="search_guide_on_now">Nu</string>
+  <string name="search_guide_next_24h">Komende 24 uur</string>
   <string name="search_hint_action_browse">Door resultaten bladeren</string>
   <string name="search_hint_action_first">Eerste resultaat</string>
   <string name="search_hint_action_keyboard_close">Toetsenbord sluiten</string>

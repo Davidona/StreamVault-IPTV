@@ -142,6 +142,9 @@
   <string name="search_filters_remove">Hapus filter (%1$d)</string>
   <string name="search_filters_reset">Atur ulang</string>
   <string name="search_filters_show_results">Tampilkan hasil (%1$d)</string>
+  <string name="search_include_guide">Sertakan panduan TV</string>
+  <string name="search_guide_on_now">Sedang tayang</string>
+  <string name="search_guide_next_24h">24 jam ke depan</string>
   <string name="search_hint_action_browse">Telusuri hasil</string>
   <string name="search_hint_action_first">Hasil pertama</string>
   <string name="search_hint_action_keyboard_close">Tutup keyboard</string>

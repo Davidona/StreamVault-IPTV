@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
@@ -95,12 +97,16 @@ import com.streamvault.core.ui.layout.isRoomyPhoneLayout
 import com.streamvault.domain.model.CatalogCompleteness
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.Movie
+import com.streamvault.domain.model.Program
 import com.streamvault.domain.model.Series
 import com.streamvault.domain.playback.archivePlaybackCapability
 import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.presentation.components.MovieCard
 import com.streamvault.feature.catalog.presentation.components.SeriesCard
+import com.streamvault.feature.catalog.presentation.components.cardProgram
 import com.streamvault.feature.catalog.presentation.components.channelProgressFraction
+import com.streamvault.feature.catalog.presentation.components.label
+import com.streamvault.feature.catalog.presentation.components.spokenLabel
 import com.streamvault.feature.catalog.presentation.components.phone.PhonePosterGridSpec
 import com.streamvault.feature.catalog.presentation.components.phone.phoneInnerGutter
 import com.streamvault.feature.catalog.presentation.components.phone.CatalogPhoneMetrics
@@ -162,6 +168,7 @@ internal fun SearchScreenPhone(
     val searchFocusRequester = remember { FocusRequester() }
     val listState = rememberLazyListState()
     val refinements by viewModel.refinements.collectAsStateWithLifecycle()
+    val guideOptions by viewModel.guideOptions.collectAsStateWithLifecycle()
     var refinementSheet by remember { mutableStateOf<PhoneRefinementSheet?>(null) }
     // Saved with the destination: coming back from a result must not open the keyboard a second time.
     var keyboardOpenedOnce by rememberSaveable { mutableStateOf(false) }
@@ -251,6 +258,10 @@ internal fun SearchScreenPhone(
             refinements = refinements,
             onSortClick = { refinementSheet = PhoneRefinementSheet.SORT },
             onFiltersClick = { refinementSheet = PhoneRefinementSheet.FILTERS },
+            // Upright, the guide controls have rows of their own under the chips.
+            guideOptions = guideOptions.takeIf { landscape && uiState.canSearchGuide },
+            onIncludeGuideChange = viewModel::setIncludeGuide,
+            onGuideUpcomingChange = viewModel::setGuideUpcoming,
         )
     }
 
@@ -273,6 +284,17 @@ internal fun SearchScreenPhone(
                 field(Modifier.widthIn(max = SearchFieldMaxWidth).fillMaxWidth())
             }
             chips(Modifier.fillMaxWidth(), true)
+            if (uiState.canSearchGuide) {
+                SearchGuideControls(
+                    options = guideOptions,
+                    onEnabledChange = viewModel::setIncludeGuide,
+                    onUpcomingChange = viewModel::setGuideUpcoming,
+                    minHeight = SearchTouchTarget,
+                    modifier = Modifier
+                        .padding(horizontal = inner)
+                        .widthIn(max = SearchFieldMaxWidth),
+                )
+            }
         }
 
         BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
@@ -361,6 +383,10 @@ private fun PhoneScopeChips(
     refinements: SearchRefinements,
     onSortClick: () -> Unit,
     onFiltersClick: () -> Unit,
+    /** Null leaves the guide controls out of the row. */
+    guideOptions: SearchGuideOptions?,
+    onIncludeGuideChange: (Boolean) -> Unit,
+    onGuideUpcomingChange: (Boolean) -> Unit,
     reachesEdges: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -393,6 +419,26 @@ private fun PhoneScopeChips(
                 onClick = { onTabSelected(tab) },
                 selectedStateLabel = selectedStateLabel,
             )
+        }
+        if (guideOptions != null) {
+            item(key = "guide") {
+                PhoneChip(
+                    text = stringResource(R.string.search_include_guide),
+                    selected = guideOptions.enabled,
+                    onClick = { onIncludeGuideChange(!guideOptions.enabled) },
+                    selectedStateLabel = selectedStateLabel,
+                )
+            }
+            if (guideOptions.enabled) {
+                item(key = "guide-window") {
+                    SearchGuideWindowSwitch(
+                        includeUpcoming = guideOptions.includeUpcoming,
+                        onUpcomingChange = onGuideUpcomingChange,
+                        minHeight = SearchTouchTarget,
+                        modifier = Modifier.width(IntrinsicSize.Max),
+                    )
+                }
+            }
         }
         if (showRefinementBar) {
             item(key = "sort") {
@@ -737,6 +783,7 @@ private fun PhoneSearchResults(
                     locked = locked,
                     isRecording = channel.id in recordingChannelIds,
                     isScheduledRecording = channel.id in scheduledChannelIds,
+                    guideMatch = uiState.guidePrograms[channel.id],
                     onClick = { onChannelActivate(channel, locked) },
                     onActions = { onChannelActions(channel) },
                 )
@@ -908,6 +955,7 @@ private fun PhoneChannelRow(
     locked: Boolean,
     isRecording: Boolean,
     isScheduledRecording: Boolean,
+    guideMatch: Program?,
     onClick: () -> Unit,
     onActions: () -> Unit,
     modifier: Modifier = Modifier,
@@ -916,16 +964,16 @@ private fun PhoneChannelRow(
     val lockedLabel = stringResource(R.string.a11y_locked)
     val hasUsableArchive = channel.archivePlaybackCapability().canBuildReplayCandidate
     val catchUpDescription = if (hasUsableArchive && !locked) stringResource(R.string.a11y_catch_up_available) else null
-    val nowPlayingDescription = channel.currentProgram?.title?.takeIf { it.isNotBlank() && !locked }
-        ?.let { stringResource(R.string.a11y_now_playing, it) }
+    val cardProgram = channel.cardProgram(guideMatch, nowMs)
+    val programDescription = if (locked) null else cardProgram?.spokenLabel()
     val channelDescription = buildString {
         append(
             channel.displayNumber?.let { stringResource(R.string.a11y_channel_with_number, it, channel.name) }
                 ?: channel.name
         )
-        if (nowPlayingDescription != null) {
+        if (programDescription != null) {
             append(". ")
-            append(nowPlayingDescription)
+            append(programDescription)
         }
         if (catchUpDescription != null) {
             append(". ")
@@ -1004,7 +1052,7 @@ private fun PhoneChannelRow(
                             horizontalArrangement = Arrangement.spacedBy(spacing.xxs),
                             verticalArrangement = Arrangement.spacedBy(spacing.xxs),
                         ) {
-                            PhoneChannelBadge(stringResource(R.string.card_live_badge))
+                            if (cardProgram?.isUpcoming != true) PhoneChannelBadge(stringResource(R.string.card_live_badge))
                             if (hasUsableArchive) PhoneChannelBadge(stringResource(R.string.badge_catch_up))
                             if (isRecording) {
                                 PhoneChannelBadge(stringResource(R.string.badge_recording))
@@ -1013,7 +1061,6 @@ private fun PhoneChannelRow(
                             }
                         }
                     }
-                    val program = channel.currentProgram
                     if (locked) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -1033,15 +1080,16 @@ private fun PhoneChannelRow(
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
-                    } else if (program != null) {
+                    } else if (cardProgram != null) {
+                        val program = cardProgram.program
                         Text(
-                            text = program.title,
+                            text = cardProgram.label(),
                             style = MaterialTheme.typography.bodySmall,
                             color = BrowseColors.TextSecondary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        LinearProgressIndicator(
+                        if (!cardProgram.isUpcoming) LinearProgressIndicator(
                             progress = {
                                 channelProgressFraction(
                                     nowMs = nowMs,

@@ -142,6 +142,9 @@
   <string name="search_filters_remove">Убрать фильтры (%1$d)</string>
   <string name="search_filters_reset">Сбросить</string>
   <string name="search_filters_show_results">Показать результаты (%1$d)</string>
+  <string name="search_include_guide">Искать в телепрограмме</string>
+  <string name="search_guide_on_now">Сейчас</string>
+  <string name="search_guide_next_24h">Ближайшие 24 ч</string>
   <string name="search_hint_action_browse">Просмотр результатов</string>
   <string name="search_hint_action_first">Первый результат</string>
   <string name="search_hint_action_keyboard_close">Закрыть клавиатуру</string>

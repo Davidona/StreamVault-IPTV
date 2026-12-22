@@ -142,6 +142,9 @@
   <string name="search_filters_remove">إزالة عوامل التصفية (%1$d)</string>
   <string name="search_filters_reset">إعادة ضبط</string>
   <string name="search_filters_show_results">عرض النتائج (%1$d)</string>
+  <string name="search_include_guide">تضمين دليل البرامج</string>
+  <string name="search_guide_on_now">يعرض الآن</string>
+  <string name="search_guide_next_24h">الـ24 ساعة القادمة</string>
   <string name="search_hint_action_browse">تصفح النتائج</string>
   <string name="search_hint_action_first">النتيجة الأولى</string>
   <string name="search_hint_action_keyboard_close">إغلاق لوحة المفاتيح</string>

@@ -546,6 +546,8 @@ class PreferencesRepository @Inject constructor(
         val PLAYER_BACK_BUTTON_VISIBILITY = stringPreferencesKey("player_back_button_visibility")
         val PLAYER_CONFIRM_CLOSE_PLAYBACK = booleanPreferencesKey("player_confirm_close_playback")
         val SHOW_CLOSE_BUTTON = booleanPreferencesKey("show_close_button")
+        val SEARCH_INCLUDE_GUIDE = booleanPreferencesKey("search_include_guide")
+        val SEARCH_GUIDE_UPCOMING = booleanPreferencesKey("search_guide_upcoming")
         val PLAYER_FAST_RETRY_ON_TRANSIENT_FAILURES =
             booleanPreferencesKey("player_fast_retry_on_transient_failures")
         val PLAYER_DECODER_MODE = stringPreferencesKey("player_decoder_mode")
@@ -816,6 +818,16 @@ class PreferencesRepository @Inject constructor(
 
     override val showCloseButton: Flow<Boolean> = context.dataStore.data.map { preferences ->
         preferences[PreferencesKeys.SHOW_CLOSE_BUTTON] ?: false
+    }.distinctUntilChanged()
+
+    /** Whether Search also finds channels by the programmes in their TV guide. */
+    val searchIncludeGuide: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[PreferencesKeys.SEARCH_INCLUDE_GUIDE] ?: false
+    }.distinctUntilChanged()
+
+    /** Whether that guide search also covers the next 24 hours, not only what is on now. */
+    val searchGuideUpcoming: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[PreferencesKeys.SEARCH_GUIDE_UPCOMING] ?: false
     }.distinctUntilChanged()
 
     override val playerFastRetryOnTransientFailures: Flow<Boolean> = context.dataStore.data.map { preferences ->
@@ -1730,6 +1742,18 @@ class PreferencesRepository @Inject constructor(
     override suspend fun setShowCloseButton(enabled: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.SHOW_CLOSE_BUTTON] = enabled
+        }
+    }
+
+    suspend fun setSearchIncludeGuide(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.SEARCH_INCLUDE_GUIDE] = enabled
+        }
+    }
+
+    suspend fun setSearchGuideUpcoming(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.SEARCH_GUIDE_UPCOMING] = enabled
         }
     }
 

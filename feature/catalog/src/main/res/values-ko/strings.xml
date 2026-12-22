@@ -142,6 +142,9 @@
   <string name="search_filters_remove">필터 해제 (%1$d)</string>
   <string name="search_filters_reset">초기화</string>
   <string name="search_filters_show_results">결과 보기 (%1$d)</string>
+  <string name="search_include_guide">편성표 포함</string>
+  <string name="search_guide_on_now">지금 방송 중</string>
+  <string name="search_guide_next_24h">앞으로 24시간</string>
   <string name="search_hint_action_browse">결과 둘러보기</string>
   <string name="search_hint_action_first">첫 번째 결과</string>
   <string name="search_hint_action_keyboard_close">키보드 닫기</string>

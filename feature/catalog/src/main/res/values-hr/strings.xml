@@ -142,6 +142,9 @@
   <string name="search_filters_remove">Ukloni filtre (%1$d)</string>
   <string name="search_filters_reset">Poništi</string>
   <string name="search_filters_show_results">Prikaži rezultate (%1$d)</string>
+  <string name="search_include_guide">Uključi TV vodič</string>
+  <string name="search_guide_on_now">Sada</string>
+  <string name="search_guide_next_24h">Sljedeća 24 h</string>
   <string name="search_hint_action_browse">Pregledaj rezultate</string>
   <string name="search_hint_action_first">Prvi rezultat</string>
   <string name="search_hint_action_keyboard_close">Zatvori tipkovnicu</string>

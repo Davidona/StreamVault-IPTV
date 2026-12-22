@@ -18,14 +18,18 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -47,11 +51,17 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.tv.material3.ButtonDefaults
@@ -644,21 +654,157 @@ private fun RefinementChip(
     }
 }
 
-@OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun GuideOnlyRow(
     checked: Boolean,
     onClick: () -> Unit
 ) {
-    val spacing = LocalAppSpacing.current
     val selectedLabel = stringResource(R.string.a11y_selected)
+    SearchCheckRow(
+        text = stringResource(R.string.search_filter_guide_only),
+        checked = checked,
+        onClick = onClick,
+        modifier = Modifier.semantics {
+            selected = checked
+            if (checked) stateDescription = selectedLabel
+        }
+    )
+}
+
+/** Turns the TV guide on or off as a source of the search and, while it is on, picks how far ahead it looks. */
+@Composable
+internal fun SearchGuideControls(
+    options: SearchGuideOptions,
+    onEnabledChange: (Boolean) -> Unit,
+    onUpcomingChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    minHeight: Dp = 0.dp
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs)
+    ) {
+        SearchCheckRow(
+            text = stringResource(R.string.search_include_guide),
+            checked = options.enabled,
+            onClick = { onEnabledChange(!options.enabled) },
+            modifier = Modifier
+                .heightIn(min = minHeight)
+                .semantics {
+                    role = Role.Switch
+                    toggleableState = ToggleableState(options.enabled)
+                }
+        )
+        if (options.enabled) {
+            SearchGuideWindowSwitch(
+                includeUpcoming = options.includeUpcoming,
+                onUpcomingChange = onUpcomingChange,
+                minHeight = minHeight,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+}
+
+/** Two halves of one control, "On now" and "Next 24 h". Moving onto it always lands on the one in use. */
+@OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
+@Composable
+internal fun SearchGuideWindowSwitch(
+    includeUpcoming: Boolean,
+    onUpcomingChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    minHeight: Dp = 0.dp
+) {
+    val onNow = remember { FocusRequester() }
+    val upcoming = remember { FocusRequester() }
+    val spacing = LocalAppSpacing.current
+    Row(
+        modifier = modifier
+            .height(IntrinsicSize.Min)
+            .background(BrowseColors.ControlContainer, BrowseShapes.Control)
+            .focusProperties { enter = { if (includeUpcoming) upcoming else onNow } }
+            .focusGroup()
+            .selectableGroup()
+            .padding(spacing.xxs),
+        // Room for the focus ring of one half, so it is never drawn over the pale fill of the other.
+        horizontalArrangement = Arrangement.spacedBy(spacing.xs)
+    ) {
+        GuideWindowSegment(
+            text = stringResource(R.string.search_guide_on_now),
+            selected = !includeUpcoming,
+            onClick = { onUpcomingChange(false) },
+            minHeight = minHeight,
+            modifier = Modifier.weight(1f).focusRequester(onNow)
+        )
+        GuideWindowSegment(
+            text = stringResource(R.string.search_guide_next_24h),
+            selected = includeUpcoming,
+            onClick = { onUpcomingChange(true) },
+            minHeight = minHeight,
+            modifier = Modifier.weight(1f).focusRequester(upcoming)
+        )
+    }
+}
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun GuideWindowSegment(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    minHeight: Dp,
+    modifier: Modifier = Modifier
+) {
+    val spacing = LocalAppSpacing.current
     TvClickableSurface(
-        modifier = Modifier
-            .fillMaxWidth()
+        modifier = modifier
+            .fillMaxHeight()
             .semantics {
-                selected = checked
-                if (checked) stateDescription = selectedLabel
+                role = Role.RadioButton
+                this.selected = selected
             },
+        onClick = onClick,
+        shape = ClickableSurfaceDefaults.shape(BrowseShapes.Control),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = SelectedChipFocusScale),
+        colors = refinementControlColors(selected),
+        border = selectableFocusBorder(BrowseShapes.Control)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .heightIn(min = minHeight)
+                .padding(horizontal = spacing.xs, vertical = spacing.xs),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(spacing.xxs, Alignment.CenterHorizontally)
+        ) {
+            // The one in use is also marked by a check and bold text, never by the fill color alone (rule 10).
+            if (selected) {
+                Icon(imageVector = Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp))
+            }
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false)
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun SearchCheckRow(
+    text: String,
+    checked: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val spacing = LocalAppSpacing.current
+    TvClickableSurface(
+        modifier = modifier.fillMaxWidth(),
         onClick = onClick,
         shape = ClickableSurfaceDefaults.shape(BrowseShapes.Control),
         scale = ClickableSurfaceDefaults.scale(focusedScale = SelectedChipFocusScale),
@@ -671,7 +817,7 @@ private fun GuideOnlyRow(
             horizontalArrangement = Arrangement.spacedBy(spacing.sm)
         ) {
             Text(
-                text = stringResource(R.string.search_filter_guide_only),
+                text = text,
                 style = MaterialTheme.typography.bodyMedium,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,

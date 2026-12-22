@@ -142,6 +142,9 @@
   <string name="search_filters_remove">Отстрани ги филтрите (%1$d)</string>
   <string name="search_filters_reset">Ресетирај</string>
   <string name="search_filters_show_results">Прикажи резултати (%1$d)</string>
+  <string name="search_include_guide">Вклучи ТВ водич</string>
+  <string name="search_guide_on_now">Сега</string>
+  <string name="search_guide_next_24h">Следни 24 ч</string>
   <string name="search_hint_action_browse">Прелистај ги резултатите</string>
   <string name="search_hint_action_first">Прв резултат</string>
   <string name="search_hint_action_keyboard_close">Затвори ја тастатурата</string>

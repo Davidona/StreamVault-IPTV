@@ -21,6 +21,9 @@ import com.streamvault.domain.model.CombinedM3uProfileMember
 import com.streamvault.domain.model.CombinedSourceOptions
 import com.streamvault.domain.repository.EpgRepository
 import com.streamvault.domain.repository.FavoriteRepository
+import com.streamvault.domain.repository.GuideChannelMatch
+import com.streamvault.domain.repository.GuideSearchRepository
+import com.streamvault.domain.repository.GuideSearchResult
 import com.streamvault.domain.model.Program
 import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.domain.usecase.SearchContent
@@ -33,6 +36,7 @@ import com.streamvault.domain.trakt.TraktFavorites
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -64,6 +68,7 @@ class SearchViewModelTest {
     private val recordingManager: RecordingManager = mock()
     private val epgRepository: EpgRepository = mock()
     private val combinedM3uRepository: CombinedM3uRepository = mock()
+    private val guideSearchRepository: GuideSearchRepository = mock()
 
     private lateinit var viewModel: SearchViewModel
 
@@ -73,6 +78,8 @@ class SearchViewModelTest {
         whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(null))
         whenever(combinedM3uRepository.getActiveLiveSource()).thenReturn(flowOf(null))
         whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
+        whenever(preferencesRepository.searchIncludeGuide).thenReturn(flowOf(false))
+        whenever(preferencesRepository.searchGuideUpcoming).thenReturn(flowOf(false))
         whenever(preferencesRepository.getHiddenCategoryIds(any(), any())).thenReturn(flowOf(emptySet()))
         whenever(preferencesRepository.getHiddenChannelIds(any())).thenReturn(flowOf(emptySet()))
         whenever(preferencesRepository.getRecentSearchQueries(any(), anyOrNull(), any())).thenReturn(flowOf(emptyList()))
@@ -92,7 +99,8 @@ class SearchViewModelTest {
             recordingManager,
             com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
             epgRepository,
-            combinedM3uRepository
+            combinedM3uRepository,
+            guideSearchRepository
         )
     }
 
@@ -243,6 +251,105 @@ class SearchViewModelTest {
         collectorJob.cancel()
     }
 
+    @Test
+    fun `the guide switch adds channels after the name matches without waiting for the guide`() = runTest {
+        whenever(providerRepository.getActiveProvider()).thenReturn(
+            flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))
+        )
+        val includeGuide = MutableStateFlow(false)
+        whenever(preferencesRepository.searchIncludeGuide).thenReturn(includeGuide)
+        whenever(preferencesRepository.getHiddenChannelIds(eq(5L))).thenReturn(flowOf(setOf(3L)))
+        fun channel(id: Long) = Channel(id = id, name = "C$id", streamUrl = "u", providerId = 5L)
+        whenever(searchContent.invoke(any(), any(), any(), any()))
+            .thenReturn(flowOf(SearchContentResult(channels = listOf(channel(1L)))))
+        val game = Program(channelId = "x", title = "Arsenal v Chelsea", startTime = 1L, endTime = 2L)
+        whenever(guideSearchRepository.searchChannels(any(), any(), any(), any())).thenReturn(
+            flow {
+                delay(1_000)
+                emit(GuideSearchResult(listOf(1L, 2L, 3L).map { GuideChannelMatch(channel(it), game) }, isComplete = true))
+            }
+        )
+        viewModel = newViewModel()
+        val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
+        viewModel.onQueryChange("chelsea")
+        testScheduler.advanceTimeBy(400)
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.channels.map { it.id }).containsExactly(1L)
+        verify(guideSearchRepository, org.mockito.kotlin.never()).searchChannels(any(), any(), any(), any())
+
+        includeGuide.value = true
+        testScheduler.advanceTimeBy(100)
+        runCurrent()
+        assertThat(viewModel.uiState.value.isLoading).isFalse()
+        assertThat(viewModel.uiState.value.channels.map { it.id }).containsExactly(1L)
+
+        advanceUntilIdle()
+        val state = viewModel.uiState.value
+        assertThat(state.channels.map { it.id }).containsExactly(1L, 2L).inOrder()
+        assertThat(state.guidePrograms.keys).containsExactly(1L, 2L)
+        assertThat(state.tabCounts[SearchTab.LIVE]).isEqualTo(2)
+        collectorJob.cancel()
+    }
+
+    @Test
+    fun `the guide search covers what is on now until the next 24 hours are picked`() = runTest {
+        whenever(providerRepository.getActiveProvider()).thenReturn(
+            flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))
+        )
+        val upcoming = MutableStateFlow(false)
+        whenever(preferencesRepository.searchIncludeGuide).thenReturn(flowOf(true))
+        whenever(preferencesRepository.searchGuideUpcoming).thenReturn(upcoming)
+        val game = Program(channelId = "x", title = "Arsenal v Chelsea", startTime = 1L, endTime = 2L)
+        fun result(vararg ids: Long) = flowOf(
+            GuideSearchResult(
+                ids.map { GuideChannelMatch(Channel(id = it, name = "C$it", streamUrl = "u", providerId = 5L), game) },
+                isComplete = true
+            )
+        )
+        whenever(guideSearchRepository.searchChannels(any(), any(), any(), eq(false))).thenReturn(result(1L))
+        whenever(guideSearchRepository.searchChannels(any(), any(), any(), eq(true))).thenReturn(result(1L, 2L))
+        viewModel = newViewModel()
+        val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
+        viewModel.onQueryChange("chelsea")
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.channels.map { it.id }).containsExactly(1L)
+
+        upcoming.value = true
+        advanceUntilIdle()
+        assertThat(viewModel.guideOptions.value).isEqualTo(SearchGuideOptions(enabled = true, includeUpcoming = true))
+        assertThat(viewModel.uiState.value.channels.map { it.id }).containsExactly(1L, 2L).inOrder()
+        collectorJob.cancel()
+    }
+
+    @Test
+    fun `a search with only guide results loads until the guide answers and survives its failure`() = runTest {
+        whenever(providerRepository.getActiveProvider()).thenReturn(
+            flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))
+        )
+        whenever(preferencesRepository.searchIncludeGuide).thenReturn(flowOf(true))
+        whenever(guideSearchRepository.searchChannels(any(), any(), any(), any())).thenReturn(
+            flow {
+                delay(1_000)
+                throw IllegalStateException("guide")
+            }
+        )
+        viewModel = newViewModel()
+        val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
+        viewModel.onQueryChange("chelsea")
+        testScheduler.advanceTimeBy(400)
+        runCurrent()
+        assertThat(viewModel.uiState.value.isLoading).isTrue()
+
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.isLoading).isFalse()
+        assertThat(viewModel.uiState.value.isEmpty).isTrue()
+        assertThat(viewModel.uiState.value.hasSearchError).isFalse()
+        collectorJob.cancel()
+    }
+
     private fun newViewModel() = SearchViewModel(
         providerRepository,
         searchContent,
@@ -253,7 +360,8 @@ class SearchViewModelTest {
         recordingManager,
         com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
         epgRepository,
-        combinedM3uRepository
+        combinedM3uRepository,
+        guideSearchRepository
     )
 
     @Test
@@ -279,7 +387,8 @@ class SearchViewModelTest {
             recordingManager,
             com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
             epgRepository,
-            combinedM3uRepository
+            combinedM3uRepository,
+            guideSearchRepository
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -323,7 +432,8 @@ class SearchViewModelTest {
             recordingManager,
             com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
             epgRepository,
-            combinedM3uRepository
+            combinedM3uRepository,
+            guideSearchRepository
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -375,7 +485,8 @@ class SearchViewModelTest {
             recordingManager,
             com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
             epgRepository,
-            combinedM3uRepository
+            combinedM3uRepository,
+            guideSearchRepository
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -415,7 +526,8 @@ class SearchViewModelTest {
             recordingManager,
             com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
             epgRepository,
-            combinedM3uRepository
+            combinedM3uRepository,
+            guideSearchRepository
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -479,7 +591,8 @@ class SearchViewModelTest {
             recordingManager,
             com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
             epgRepository,
-            combinedM3uRepository
+            combinedM3uRepository,
+            guideSearchRepository
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -515,7 +628,8 @@ class SearchViewModelTest {
             recordingManager,
             com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
             epgRepository,
-            combinedM3uRepository
+            combinedM3uRepository,
+            guideSearchRepository
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -574,7 +688,8 @@ class SearchViewModelTest {
             recordingManager,
             com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
             epgRepository,
-            combinedM3uRepository
+            combinedM3uRepository,
+            guideSearchRepository
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -614,7 +729,8 @@ class SearchViewModelTest {
             recordingManager,
             com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
             epgRepository,
-            combinedM3uRepository
+            combinedM3uRepository,
+            guideSearchRepository
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -655,7 +771,8 @@ class SearchViewModelTest {
             recordingManager,
             favorites,
             epgRepository,
-            combinedM3uRepository
+            combinedM3uRepository,
+            guideSearchRepository
         )
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
         advanceUntilIdle()

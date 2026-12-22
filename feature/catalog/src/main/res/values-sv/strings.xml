@@ -142,6 +142,9 @@
   <string name="search_filters_remove">Ta bort filter (%1$d)</string>
   <string name="search_filters_reset">Återställ</string>
   <string name="search_filters_show_results">Visa resultat (%1$d)</string>
+  <string name="search_include_guide">Ta med tv-tablå</string>
+  <string name="search_guide_on_now">Nu</string>
+  <string name="search_guide_next_24h">Kommande 24 h</string>
   <string name="search_hint_action_browse">Bläddra bland resultat</string>
   <string name="search_hint_action_first">Första resultatet</string>
   <string name="search_hint_action_keyboard_close">Stäng tangentbordet</string>

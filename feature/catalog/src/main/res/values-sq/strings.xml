@@ -142,6 +142,9 @@
   <string name="search_filters_remove">Hiq filtrat (%1$d)</string>
   <string name="search_filters_reset">Rivendos</string>
   <string name="search_filters_show_results">Shfaq rezultatet (%1$d)</string>
+  <string name="search_include_guide">Përfshi udhëzuesin TV</string>
+  <string name="search_guide_on_now">Tani</string>
+  <string name="search_guide_next_24h">24 orët e ardhshme</string>
   <string name="search_hint_action_browse">Shfleto rezultatet</string>
   <string name="search_hint_action_first">Rezultati i parë</string>
   <string name="search_hint_action_keyboard_close">Mbyll tastierën</string>

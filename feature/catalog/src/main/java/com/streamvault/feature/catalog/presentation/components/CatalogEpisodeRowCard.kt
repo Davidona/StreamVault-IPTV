@@ -82,6 +82,7 @@ import com.streamvault.domain.playback.archivePlaybackCapability
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.Episode
 import com.streamvault.domain.model.Movie
+import com.streamvault.domain.model.Program
 import com.streamvault.domain.model.Series
 
 @Composable
@@ -91,7 +92,8 @@ fun LiveChannelRowCard(
     nowMs: Long,
     sourceBadgeLabel: String? = null,
     modifier: Modifier = Modifier,
-    rowHeight: Dp = 68.dp
+    rowHeight: Dp = 68.dp,
+    guideMatch: Program? = null
 ) {
     val isUltraCompact = rowHeight <= 60.dp
     val isDense = rowHeight <= 56.dp
@@ -102,6 +104,7 @@ fun LiveChannelRowCard(
     val contentSpacing = if (isUltraCompact) 8.dp else 10.dp
     val badgeSpacing = if (isUltraCompact) 3.dp else 4.dp
     val hasUsableArchive = channel.archivePlaybackCapability().canBuildReplayCandidate
+    val shown = channel.cardProgram(guideMatch, nowMs)
 
     Box(
         modifier = modifier
@@ -142,7 +145,9 @@ fun LiveChannelRowCard(
                         horizontalArrangement = Arrangement.spacedBy(badgeSpacing),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        StatusPill(label = stringResource(R.string.card_live_badge), containerColor = AppColors.Live)
+                        if (shown?.isUpcoming != true) {
+                            StatusPill(label = stringResource(R.string.card_live_badge), containerColor = AppColors.Live)
+                        }
                         sourceBadgeLabel?.takeIf { it.isNotBlank() }?.let { label ->
                             StatusPill(
                                 label = label,
@@ -175,16 +180,16 @@ fun LiveChannelRowCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                val program = channel.currentProgram
-                if (program != null) {
+                if (shown != null) {
+                    val program = shown.program
                     Text(
-                        text = program.title,
+                        text = shown.label(),
                         style = if (isDense) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodySmall,
                         color = AppColors.TextSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-                    if (!isDense) {
+                    if (!isDense && !shown.isUpcoming) {
                         LinearProgressIndicator(
                             progress = {
                                 channelProgressFraction(
@@ -224,7 +229,8 @@ fun LiveChannelRowSurface(
     isLocked: Boolean = false,
     isReorderMode: Boolean = false,
     isDragging: Boolean = false,
-    rowHeight: Dp = 68.dp
+    rowHeight: Dp = 68.dp,
+    guideMatch: Program? = null
 ) {
     var isFocused by remember { mutableStateOf(false) }
     val sounds = rememberTvInteractionSounds()
@@ -239,9 +245,9 @@ fun LiveChannelRowSurface(
                 stringResource(R.string.a11y_channel_with_number, it, channel.name)
             } ?: channel.name
         )
-        channel.currentProgram?.title?.takeIf { it.isNotBlank() }?.let {
+        channel.cardProgram(guideMatch, nowMs)?.spokenLabel()?.let {
             append(". ")
-            append(stringResource(R.string.a11y_now_playing, it))
+            append(it)
         }
         if (channel.isFavorite) {
             append(". ")
@@ -315,7 +321,8 @@ fun LiveChannelRowSurface(
                 nowMs = nowMs,
                 sourceBadgeLabel = sourceBadgeLabel,
                 modifier = Modifier.fillMaxWidth(),
-                rowHeight = rowHeight
+                rowHeight = rowHeight,
+                guideMatch = guideMatch
             )
             if (isLocked) {
                 Box(

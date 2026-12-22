@@ -142,6 +142,9 @@
   <string name="search_filters_remove">Szűrők törlése (%1$d)</string>
   <string name="search_filters_reset">Visszaállítás</string>
   <string name="search_filters_show_results">Találatok megjelenítése (%1$d)</string>
+  <string name="search_include_guide">Műsorújság is</string>
+  <string name="search_guide_on_now">Most</string>
+  <string name="search_guide_next_24h">Következő 24 óra</string>
   <string name="search_hint_action_browse">Találatok böngészése</string>
   <string name="search_hint_action_first">Első találat</string>
   <string name="search_hint_action_keyboard_close">Billentyűzet bezárása</string>

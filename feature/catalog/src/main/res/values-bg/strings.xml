@@ -142,6 +142,9 @@
   <string name="search_filters_remove">Премахване на филтрите (%1$d)</string>
   <string name="search_filters_reset">Нулиране</string>
   <string name="search_filters_show_results">Показване на резултатите (%1$d)</string>
+  <string name="search_include_guide">Включи ТВ програмата</string>
+  <string name="search_guide_on_now">В момента</string>
+  <string name="search_guide_next_24h">Следващите 24 ч</string>
   <string name="search_hint_action_browse">Преглед на резултатите</string>
   <string name="search_hint_action_first">Първи резултат</string>
   <string name="search_hint_action_keyboard_close">Затваряне на клавиатурата</string>

@@ -142,6 +142,9 @@
   <string name="search_filters_remove">Κατάργηση φίλτρων (%1$d)</string>
   <string name="search_filters_reset">Επαναφορά</string>
   <string name="search_filters_show_results">Εμφάνιση αποτελεσμάτων (%1$d)</string>
+  <string name="search_include_guide">Συμπερίληψη οδηγού προγράμματος</string>
+  <string name="search_guide_on_now">Τώρα</string>
+  <string name="search_guide_next_24h">Επόμενες 24 ώρες</string>
   <string name="search_hint_action_browse">Περιήγηση στα αποτελέσματα</string>
   <string name="search_hint_action_first">Πρώτο αποτέλεσμα</string>
   <string name="search_hint_action_keyboard_close">Κλείσιμο πληκτρολογίου</string>

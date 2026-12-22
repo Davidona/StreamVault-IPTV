@@ -142,6 +142,9 @@
   <string name="search_filters_remove">Filtreleri kaldır (%1$d)</string>
   <string name="search_filters_reset">Sıfırla</string>
   <string name="search_filters_show_results">Sonuçları göster (%1$d)</string>
+  <string name="search_include_guide">TV rehberini dahil et</string>
+  <string name="search_guide_on_now">Şu an</string>
+  <string name="search_guide_next_24h">Sonraki 24 saat</string>
   <string name="search_hint_action_browse">Sonuçlara göz at</string>
   <string name="search_hint_action_first">İlk sonuç</string>
   <string name="search_hint_action_keyboard_close">Klavyeyi kapat</string>

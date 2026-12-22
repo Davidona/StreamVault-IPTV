@@ -142,6 +142,9 @@
   <string name="search_filters_remove">הסרת מסננים (%1$d)</string>
   <string name="search_filters_reset">איפוס</string>
   <string name="search_filters_show_results">הצגת תוצאות (%1$d)</string>
+  <string name="search_include_guide">כולל מדריך השידורים</string>
+  <string name="search_guide_on_now">עכשיו</string>
+  <string name="search_guide_next_24h">24 השעות הבאות</string>
   <string name="search_hint_action_browse">עיון בתוצאות</string>
   <string name="search_hint_action_first">התוצאה הראשונה</string>
   <string name="search_hint_action_keyboard_close">סגירת המקלדת</string>

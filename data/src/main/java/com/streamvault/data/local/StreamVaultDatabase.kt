@@ -108,6 +108,7 @@ abstract class StreamVaultDatabase : RoomDatabase() {
     abstract fun tmdbIdentityDao(): TmdbIdentityDao
     abstract fun searchHistoryDao(): SearchHistoryDao
     abstract fun searchDao(): SearchDao
+    abstract fun guideSearchDao(): GuideSearchDao
     abstract fun syncMetadataDao(): SyncMetadataDao
     abstract fun movieCategoryHydrationDao(): MovieCategoryHydrationDao
     abstract fun seriesCategoryHydrationDao(): SeriesCategoryHydrationDao

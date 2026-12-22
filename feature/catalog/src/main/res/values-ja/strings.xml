@@ -142,6 +142,9 @@
   <string name="search_filters_remove">フィルターを解除 (%1$d)</string>
   <string name="search_filters_reset">リセット</string>
   <string name="search_filters_show_results">結果を表示 (%1$d)</string>
+  <string name="search_include_guide">番組表も検索</string>
+  <string name="search_guide_on_now">放送中</string>
+  <string name="search_guide_next_24h">今後24時間</string>
   <string name="search_hint_action_browse">結果を見る</string>
   <string name="search_hint_action_first">最初の結果</string>
   <string name="search_hint_action_keyboard_close">キーボードを閉じる</string>

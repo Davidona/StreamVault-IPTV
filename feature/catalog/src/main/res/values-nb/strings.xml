@@ -142,6 +142,9 @@
   <string name="search_filters_remove">Fjern filtre (%1$d)</string>
   <string name="search_filters_reset">Tilbakestill</string>
   <string name="search_filters_show_results">Vis resultater (%1$d)</string>
+  <string name="search_include_guide">Ta med programoversikt</string>
+  <string name="search_guide_on_now">På nå</string>
+  <string name="search_guide_next_24h">Neste 24 t</string>
   <string name="search_hint_action_browse">Bla gjennom resultater</string>
   <string name="search_hint_action_first">Første resultat</string>
   <string name="search_hint_action_keyboard_close">Lukk tastaturet</string>

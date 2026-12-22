@@ -142,6 +142,9 @@
   <string name="search_filters_remove">حذف فیلترها (%1$d)</string>
   <string name="search_filters_reset">بازنشانی</string>
   <string name="search_filters_show_results">نمایش نتایج (%1$d)</string>
+  <string name="search_include_guide">شامل راهنمای برنامه</string>
+  <string name="search_guide_on_now">اکنون</string>
+  <string name="search_guide_next_24h">۲۴ ساعت آینده</string>
   <string name="search_hint_action_browse">مرور نتایج</string>
   <string name="search_hint_action_first">نتیجه اول</string>
   <string name="search_hint_action_keyboard_close">بستن صفحه‌کلید</string>

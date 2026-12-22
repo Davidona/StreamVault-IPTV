@@ -123,6 +123,8 @@ import com.streamvault.domain.model.LegacyProvider
 import com.streamvault.domain.model.contentPolicy
 import com.streamvault.domain.repository.EpgRepository
 import com.streamvault.domain.repository.FavoriteRepository
+import com.streamvault.domain.repository.GuideSearchRepository
+import com.streamvault.domain.repository.GuideSearchResult
 import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.domain.usecase.SearchContent
 import com.streamvault.domain.usecase.SearchContentResult
@@ -157,6 +159,7 @@ class SearchViewModel @Inject constructor(
     private val traktFavorites: TraktFavorites,
     private val epgRepository: EpgRepository,
     private val combinedM3uRepository: CombinedM3uRepository,
+    private val guideSearchRepository: GuideSearchRepository,
 ) : ViewModel() {
     private companion object {
         const val MAX_RECENT_QUERIES = 6
@@ -185,6 +188,16 @@ class SearchViewModel @Inject constructor(
     val refinements: StateFlow<SearchRefinements> = combine(_selectedTab, _refinementsByTab) { tab, byTab ->
         byTab[tab] ?: SearchRefinements()
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SearchRefinements())
+
+    private val savedGuideOptions: Flow<SearchGuideOptions> = combine(
+        preferencesRepository.searchIncludeGuide,
+        preferencesRepository.searchGuideUpcoming,
+        ::SearchGuideOptions
+    )
+
+    /** Whether and how the search also uses the TV guide. Remembered between visits. */
+    val guideOptions: StateFlow<SearchGuideOptions> = savedGuideOptions
+        .stateIn(viewModelScope, SharingStarted.Eagerly, SearchGuideOptions())
 
     private val _parentalControlLevel = MutableStateFlow(0)
     private val _activeProviderId = MutableStateFlow<Long?>(null)
@@ -280,13 +293,15 @@ class SearchViewModel @Inject constructor(
         searchSources,
         _query.debounce(300),
         _parentalControlLevel,
-        refinementsActive
-    ) { sources, query, level, refined ->
+        refinementsActive,
+        savedGuideOptions
+    ) { sources, query, level, refined, guide ->
         SearchFilterParams(
             resultLimit = if (refined) REFINED_SEARCH_RESULT_LIMIT else MAX_SEARCH_RESULTS_PER_SECTION,
             sources = sources,
             query = query,
-            level = level
+            level = level,
+            guide = guide
         )
     }
 
@@ -298,10 +313,11 @@ class SearchViewModel @Inject constructor(
         val level = params.level
         val unlockedIds = params.sources.unlockedCategoryIds
         val unlockedByProvider = params.sources.unlockedByProvider
-        // Same search with a deeper limit: keep showing the current results instead of a loading flash.
+        // Same search with a deeper limit or other guide options: keep showing the current results instead of a
+        // loading flash.
         val previous = lastSearchParams
-        val deeperOnly = previous != null && previous != params &&
-            previous.copy(resultLimit = params.resultLimit) == params
+        val sameQuery = previous != null && previous != params &&
+            previous.copy(resultLimit = params.resultLimit, guide = params.guide) == params
         lastSearchParams = params
 
         val trimmedQueryLength = params.query.trim().length
@@ -325,7 +341,9 @@ class SearchViewModel @Inject constructor(
                     channels = merged.channels,
                     movies = merged.movies,
                     series = merged.series,
-                    isLoading = false,
+                    guidePrograms = merged.guidePrograms,
+                    // "No matches" would be premature while the guide is still being searched.
+                    isLoading = merged.isEmpty && merged.guidePending,
                     hasSearched = true,
                     hasSearchError = merged.searchFailed,
                     catalogCompleteness = merged.catalogCompleteness,
@@ -342,7 +360,7 @@ class SearchViewModel @Inject constructor(
                     seriesSpanProviders = merged.series.spansProviders { it.providerId }
                 )
             }.onStart {
-                if (deeperOnly) return@onStart
+                if (sameQuery) return@onStart
                 emit(
                     SearchUiState(
                         isLoading = true,
@@ -372,18 +390,27 @@ class SearchViewModel @Inject constructor(
         val contributesSeries = providerId in plan.seriesProviderIds
         val filterAdult = !AdultContentVisibilityPolicy.showInAggregatedSurfaces(params.level)
         val categoryNames = if (contributesLive) liveCategoryNames(providerId) else flowOf(emptyMap())
+        val guideMatches = if (contributesLive && params.guide.enabled) {
+            searchGuide(providerId, params)
+        } else {
+            flowOf(GuideSearchResult(isComplete = true))
+        }
+        fun isVisible(channel: Channel): Boolean =
+            // Hidden channels and channels in hidden live categories stay hidden in search,
+            // as they are in Live TV browse.
+            channel.id !in visibility.hiddenChannelIds &&
+                channel.categoryId?.let(visibility.hiddenLiveCategoryIds::contains) != true &&
+                (!filterAdult || (!channel.isAdult && !channel.isUserProtected))
         return searchContent(
             providerId = providerId,
             query = params.query,
             scope = plan.scopeFor(providerId),
             maxResultsPerSection = params.resultLimit
-        ).map { results ->
-            // Hidden channels and channels in hidden live categories stay hidden in search,
-            // as they are in Live TV browse.
-            val visibleChannels = if (!contributesLive) emptyList() else results.channels.filter { channel ->
-                channel.id !in visibility.hiddenChannelIds &&
-                    channel.categoryId?.let(visibility.hiddenLiveCategoryIds::contains) != true &&
-                    (!filterAdult || (!channel.isAdult && !channel.isUserProtected))
+        ).combine(guideMatches) { results, guide -> results to guide }.map { (results, guide) ->
+            // Channels found by name come first; the guide adds the others after them.
+            val visibleGuideMatches = guide.matches.filter { isVisible(it.channel) }
+            val visibleChannels = if (!contributesLive) emptyList() else {
+                (results.channels.filter(::isVisible) + visibleGuideMatches.map { it.channel }).distinctBy { it.id }
             }
             // Looked up here, before the category names join, which emits twice (placeholder, then names).
             ProviderSearchOutcome(
@@ -400,6 +427,8 @@ class SearchViewModel @Inject constructor(
                         (!filterAdult || (!series.isAdult && !series.isUserProtected))
                 },
                 programs = currentProgramsFor(providerId, visibleChannels),
+                guidePrograms = visibleGuideMatches.associate { it.channel.id to it.program },
+                guidePending = !guide.isComplete,
                 searchFailed = results.searchFailed,
                 catalogCompleteness = results.catalogCompleteness
             )
@@ -441,6 +470,12 @@ class SearchViewModel @Inject constructor(
         }
     }
 
+    /** Starts empty so the results found by name never wait for the guide. A failed guide search only adds nothing. */
+    private fun searchGuide(providerId: Long, params: SearchFilterParams): Flow<GuideSearchResult> =
+        guideSearchRepository.searchChannels(providerId, params.query, params.resultLimit, params.guide.includeUpcoming)
+            .onStart { emit(GuideSearchResult()) }
+            .catch { emit(GuideSearchResult(isComplete = true)) }
+
     private fun liveCategoryNames(providerId: Long): Flow<Map<Long, String>> =
         categoryRepository.getCategories(providerId)
             .map { categories -> categories.filter { it.type == ContentType.LIVE }.associate { it.id to it.name } }
@@ -477,6 +512,14 @@ class SearchViewModel @Inject constructor(
 
     fun onQueryChange(newQuery: String) {
         _query.value = newQuery
+    }
+
+    fun setIncludeGuide(include: Boolean) {
+        viewModelScope.launch { preferencesRepository.setSearchIncludeGuide(include) }
+    }
+
+    fun setGuideUpcoming(includeUpcoming: Boolean) {
+        viewModelScope.launch { preferencesRepository.setSearchGuideUpcoming(includeUpcoming) }
     }
 
     fun onSearchSubmitted() {
@@ -611,8 +654,12 @@ private data class SearchFilterParams(
     val resultLimit: Int,
     val sources: SearchSources,
     val query: String,
-    val level: Int
+    val level: Int,
+    val guide: SearchGuideOptions
 )
+
+/** How the search uses the TV guide: not at all, for what is on now, or for the next 24 hours as well. */
+data class SearchGuideOptions(val enabled: Boolean = false, val includeUpcoming: Boolean = false)
 
 /** Which providers feed each section, in result order, and the names to label them with. */
 private data class SearchSourcePlan(
@@ -666,6 +713,9 @@ private data class ProviderSearchOutcome(
     val movies: List<Movie>,
     val series: List<Series>,
     val programs: Map<String, Program>,
+    /** The programme that matched, by the id of each channel the guide search found. */
+    val guidePrograms: Map<Long, Program>,
+    val guidePending: Boolean,
     val searchFailed: Boolean,
     val catalogCompleteness: CatalogCompleteness
 )
@@ -674,9 +724,13 @@ private data class MergedSearchResults(
     val channels: List<Channel>,
     val movies: List<Movie>,
     val series: List<Series>,
+    val guidePrograms: Map<Long, Program>,
+    val guidePending: Boolean,
     val searchFailed: Boolean,
     val catalogCompleteness: CatalogCompleteness
-)
+) {
+    val isEmpty: Boolean get() = channels.isEmpty() && movies.isEmpty() && series.isEmpty()
+}
 
 /**
  * Live comes from every enabled member of the active combined source; Movies and Series only when the profile
@@ -743,6 +797,9 @@ private fun mergeSearchOutcomes(
         channels = interleaveByRank(plan.liveProviderIds.map { byProvider[it]?.channels.orEmpty() }, limit),
         movies = interleaveByRank(plan.movieProviderIds.map { byProvider[it]?.movies.orEmpty() }, limit),
         series = interleaveByRank(plan.seriesProviderIds.map { byProvider[it]?.series.orEmpty() }, limit),
+        // Channel ids are unique across providers.
+        guidePrograms = outcomes.fold(emptyMap()) { all, outcome -> all + outcome.guidePrograms },
+        guidePending = outcomes.any { it.guidePending },
         searchFailed = outcomes.isNotEmpty() && outcomes.all { it.searchFailed },
         // The least complete catalog decides what the notice says.
         catalogCompleteness = outcomes.maxOfOrNull { it.catalogCompleteness } ?: CatalogCompleteness.COMPLETE
@@ -803,6 +860,8 @@ data class SearchUiState(
     val channels: List<Channel> = emptyList(),
     val movies: List<Movie> = emptyList(),
     val series: List<Series> = emptyList(),
+    /** The programme that matched, by channel id, for channels found through the TV guide. */
+    val guidePrograms: Map<Long, Program> = emptyMap(),
     val isLoading: Boolean = false,
     val hasSearched: Boolean = false,
     val hasSearchError: Boolean = false,
@@ -826,6 +885,7 @@ data class SearchUiState(
 ) {
     val isEmpty: Boolean get() = hasSearched && channels.isEmpty() && movies.isEmpty() && series.isEmpty()
     val totalResults: Int get() = channels.size + movies.size + series.size
+    val canSearchGuide: Boolean get() = hasActiveProvider && SearchTab.LIVE !in hiddenTabs
     // True even when the search also failed: partial results the filters hide still need an undo path.
     val filteredEmpty: Boolean get() = isEmpty && unfilteredTotal > 0
 
@@ -848,6 +908,7 @@ fun SearchScreen(
     val query by viewModel.query.collectAsStateWithLifecycle()
     val selectedTab by viewModel.selectedTab.collectAsStateWithLifecycle()
     val recentQueries by viewModel.recentQueries.collectAsStateWithLifecycle()
+    val guideOptions by viewModel.guideOptions.collectAsStateWithLifecycle()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     // A tab the active provider no longer has content for falls back to All.
     LaunchedEffect(selectedTab, uiState.hiddenTabs) {
@@ -1224,6 +1285,9 @@ fun SearchScreen(
                             onSearch = viewModel::onSearchSubmitted,
                             onRecentQuerySelected = viewModel::onRecentQuerySelected,
                             onClearRecentQueries = viewModel::clearRecentQueries,
+                            guideOptions = guideOptions.takeIf { uiState.canSearchGuide },
+                            onIncludeGuideChange = viewModel::setIncludeGuide,
+                            onGuideUpcomingChange = viewModel::setGuideUpcoming,
                             focusRequester = searchFocusRequester,
                             resultsFocusRequester = resultsFocusRequester,
                             selectedStateLabel = selectedStateLabel,
@@ -1398,6 +1462,7 @@ fun SearchScreen(
                                                         isLocked = channelLocked,
                                                         isRecording = channel.id in recordingChannelIds,
                                                         isScheduledRecording = channel.id in scheduledChannelIds,
+                                                        guideMatch = uiState.guidePrograms[channel.id],
                                                         onClick = {
                                                             if (channelLocked) {
                                                                 pendingChannel = channel
@@ -1518,6 +1583,7 @@ fun SearchScreen(
                                                 channels = row,
                                                 columns = channelColumns,
                                                 nowMs = nowMs,
+                                                guidePrograms = uiState.guidePrograms,
                                                 providerLabel = { channel ->
                                                     uiState.providerLabel(channel.providerId, uiState.channelsSpanProviders)
                                                 },
@@ -1845,6 +1911,10 @@ private fun SearchInputPane(
     onSearch: () -> Unit,
     onRecentQuerySelected: (String) -> Unit,
     onClearRecentQueries: () -> Unit,
+    /** Null when there is no live source, and so no guide to search. */
+    guideOptions: SearchGuideOptions?,
+    onIncludeGuideChange: (Boolean) -> Unit,
+    onGuideUpcomingChange: (Boolean) -> Unit,
     focusRequester: FocusRequester,
     resultsFocusRequester: FocusRequester,
     selectedStateLabel: String,
@@ -1872,6 +1942,13 @@ private fun SearchInputPane(
                     jumpToResults
                 }
         )
+        if (guideOptions != null) {
+            SearchGuideControls(
+                options = guideOptions,
+                onEnabledChange = onIncludeGuideChange,
+                onUpcomingChange = onGuideUpcomingChange
+            )
+        }
         if (recentQueries.isNotEmpty()) {
             Row(
                 modifier = Modifier
@@ -2080,6 +2157,7 @@ private fun SearchChannelGridRow(
     channels: List<Channel>,
     columns: Int,
     nowMs: Long,
+    guidePrograms: Map<Long, Program>,
     providerLabel: (Channel) -> String?,
     isLocked: (Channel) -> Boolean,
     onChannelClick: (Channel, Boolean) -> Unit,
@@ -2100,7 +2178,8 @@ private fun SearchChannelGridRow(
                     sourceBadgeLabel = providerLabel(channel),
                     isLocked = locked,
                     onClick = { onChannelClick(channel, locked) },
-                    onLongClick = { onChannelLongClick(channel) }
+                    onLongClick = { onChannelLongClick(channel) },
+                    guideMatch = guidePrograms[channel.id]
                 )
             }
         }

@@ -142,6 +142,9 @@
   <string name="search_filters_remove">Filter entfernen (%1$d)</string>
   <string name="search_filters_reset">Zurücksetzen</string>
   <string name="search_filters_show_results">Ergebnisse anzeigen (%1$d)</string>
+  <string name="search_include_guide">Programmführer einbeziehen</string>
+  <string name="search_guide_on_now">Jetzt</string>
+  <string name="search_guide_next_24h">Nächste 24 Std.</string>
   <string name="search_hint_action_browse">Ergebnisse durchblättern</string>
   <string name="search_hint_action_first">Erstes Ergebnis</string>
   <string name="search_hint_action_keyboard_close">Tastatur schließen</string>

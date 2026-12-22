@@ -142,6 +142,9 @@
   <string name="search_filters_remove">Elimină filtrele (%1$d)</string>
   <string name="search_filters_reset">Resetează</string>
   <string name="search_filters_show_results">Afișează rezultatele (%1$d)</string>
+  <string name="search_include_guide">Include ghidul TV</string>
+  <string name="search_guide_on_now">Acum</string>
+  <string name="search_guide_next_24h">Următoarele 24 h</string>
   <string name="search_hint_action_browse">Parcurge rezultatele</string>
   <string name="search_hint_action_first">Primul rezultat</string>
   <string name="search_hint_action_keyboard_close">Închide tastatura</string>

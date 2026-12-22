@@ -142,6 +142,9 @@
   <string name="search_filters_remove">Supprimer les filtres (%1$d)</string>
   <string name="search_filters_reset">Réinitialiser</string>
   <string name="search_filters_show_results">Afficher les résultats (%1$d)</string>
+  <string name="search_include_guide">Inclure le guide TV</string>
+  <string name="search_guide_on_now">En cours</string>
+  <string name="search_guide_next_24h">24 h à venir</string>
   <string name="search_hint_action_browse">Parcourir les résultats</string>
   <string name="search_hint_action_first">Premier résultat</string>
   <string name="search_hint_action_keyboard_close">Fermer le clavier</string>

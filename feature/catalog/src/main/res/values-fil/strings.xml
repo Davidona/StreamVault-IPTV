@@ -142,6 +142,9 @@
   <string name="search_filters_remove">Alisin ang mga filter (%1$d)</string>
   <string name="search_filters_reset">I-reset</string>
   <string name="search_filters_show_results">Ipakita ang mga resulta (%1$d)</string>
+  <string name="search_include_guide">Isama ang gabay sa TV</string>
+  <string name="search_guide_on_now">Ngayon</string>
+  <string name="search_guide_next_24h">Susunod na 24 oras</string>
   <string name="search_hint_action_browse">I-browse ang mga resulta</string>
   <string name="search_hint_action_first">Unang resulta</string>
   <string name="search_hint_action_keyboard_close">Isara ang keyboard</string>

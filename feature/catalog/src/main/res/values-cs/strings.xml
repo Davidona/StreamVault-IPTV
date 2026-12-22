@@ -142,6 +142,9 @@
   <string name="search_filters_remove">Odebrat filtry (%1$d)</string>
   <string name="search_filters_reset">Resetovat</string>
   <string name="search_filters_show_results">Zobrazit výsledky (%1$d)</string>
+  <string name="search_include_guide">Zahrnout TV program</string>
+  <string name="search_guide_on_now">Právě vysílá</string>
+  <string name="search_guide_next_24h">Příštích 24 h</string>
   <string name="search_hint_action_browse">Procházet výsledky</string>
   <string name="search_hint_action_first">První výsledek</string>
   <string name="search_hint_action_keyboard_close">Zavřít klávesnici</string>

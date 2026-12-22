@@ -142,6 +142,9 @@
   <string name="search_filters_remove">Xóa bộ lọc (%1$d)</string>
   <string name="search_filters_reset">Đặt lại</string>
   <string name="search_filters_show_results">Hiện kết quả (%1$d)</string>
+  <string name="search_include_guide">Bao gồm hướng dẫn chương trình</string>
+  <string name="search_guide_on_now">Đang phát</string>
+  <string name="search_guide_next_24h">24 giờ tới</string>
   <string name="search_hint_action_browse">Duyệt kết quả</string>
   <string name="search_hint_action_first">Kết quả đầu tiên</string>
   <string name="search_hint_action_keyboard_close">Đóng bàn phím</string>

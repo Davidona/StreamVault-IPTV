@@ -142,6 +142,9 @@
   <string name="search_filters_remove">Poista suodattimet (%1$d)</string>
   <string name="search_filters_reset">Nollaa</string>
   <string name="search_filters_show_results">Näytä tulokset (%1$d)</string>
+  <string name="search_include_guide">Sisällytä ohjelmaopas</string>
+  <string name="search_guide_on_now">Nyt</string>
+  <string name="search_guide_next_24h">Seuraavat 24 h</string>
   <string name="search_hint_action_browse">Selaa tuloksia</string>
   <string name="search_hint_action_first">Ensimmäinen tulos</string>
   <string name="search_hint_action_keyboard_close">Sulje näppäimistö</string>

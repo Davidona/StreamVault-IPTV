@@ -93,6 +93,10 @@
   <string name="search_filters_remove">Remove filters (%1$d)</string>
   <string name="search_filters_reset">Reset</string>
   <string name="search_filters_show_results">Show results (%1$d)</string>
+  <string name="search_guide_upcoming" translatable="false">%1$s · %2$s</string>
+  <string name="search_include_guide">Include TV guide</string>
+  <string name="search_guide_on_now">On now</string>
+  <string name="search_guide_next_24h">Next 24 h</string>
   <string name="search_hint_action_browse">Browse results</string>
   <string name="search_hint_action_first">First result</string>
   <string name="search_hint_action_keyboard_close">Close keyboard</string>

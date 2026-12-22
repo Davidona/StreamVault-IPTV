@@ -142,6 +142,9 @@
   <string name="search_filters_remove">Прибрати фільтри (%1$d)</string>
   <string name="search_filters_reset">Скинути</string>
   <string name="search_filters_show_results">Показати результати (%1$d)</string>
+  <string name="search_include_guide">Шукати в телепрограмі</string>
+  <string name="search_guide_on_now">Зараз</string>
+  <string name="search_guide_next_24h">Найближчі 24 год</string>
   <string name="search_hint_action_browse">Перегляд результатів</string>
   <string name="search_hint_action_first">Перший результат</string>
   <string name="search_hint_action_keyboard_close">Закрити клавіатуру</string>
