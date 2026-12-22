@@ -194,7 +194,7 @@ class StremioAccountService(
         // No item cap: the response body is already bounded (8 MiB in StremioAccountApi), uploads and
         // imports are processed in batches of 100 with checkpoints, so large libraries just take longer.
         val remote=remoteArray.mapNotNull { it.takeIf { it.isJsonObject }?.asJsonObject }
-            .filter { !it.text("_id").isNullOrBlank() }.associateBy { it.text("_id")!! }
+            .filter { !it.text("_id").isNullOrBlank() }.associateBy { it.text("_id")!! }.toMutableMap()
         val local=localItems()
         val oldBaseline=baseline()
         val knownRemote=session.getAsJsonObject("remote") ?: JsonObject()
@@ -203,8 +203,33 @@ class StremioAccountService(
         val importing=session.getAsJsonObject("importing") ?: JsonObject().also { session.add("importing",it) }
         for ((id,item) in local) {
             if (importing.has(id)) continue
-            if (oldBaseline[id]==item.signature()) continue
             val cloud=remote[id]
+            // Both sides already have it but were never reconciled (first sync after linking):
+            // the newer progress wins, and the item stays saved if either side saved it.
+            if (cloud!=null && !knownRemote.has(id)) {
+                val origins=session.getAsJsonObject("origins") ?: JsonObject().also { session.add("origins",it) }
+                origins.addProperty(id,item.addon.installFingerprint())
+                if (cloudIsNewer(item,cloud)) {
+                    if (item.saved && !cloud.inLibrary()) {
+                        val merged=cloud.deepCopy().apply {
+                            addProperty("removed",false)
+                            addProperty("temp",false)
+                            addProperty("_mtime",Instant.ofEpochMilli(now()).toString())
+                        }
+                        outgoing+=merged
+                        remote[id]=merged
+                    }
+                } else {
+                    // Episodes only the cloud knows are still brought in.
+                    runSuspendCatching { import(cloud,keepLocal=true) }.onFailure {
+                        logger.warning("Stremio library merge failed: ${it.javaClass.simpleName}")
+                    }
+                    outgoing+=export(item.copy(saved=item.saved || cloud.inLibrary()),cloud)
+                    localWins+=id
+                }
+                continue
+            }
+            if (oldBaseline[id]==item.signature()) continue
             val oldMtime=knownRemote.getAsJsonObject(id)?.text("_mtime")
             val cloudChanged=cloud!=null && cloud.text("_mtime")!=oldMtime
             val localAt=item.changedAt.coerceAtLeast(session.number("connectedAt"))
@@ -331,7 +356,24 @@ class StremioAccountService(
         return output
     }
 
-    private suspend fun import(item: JsonObject) {
+    private fun cloudIsNewer(item: LocalItem,cloud: JsonObject): Boolean {
+        val localAt=item.records.maxOfOrNull { maxOf(it.lastWatchedAt,it.dismissedAtMs) } ?: return true
+        val progress=cloud.getAsJsonObject("state") ?: return false
+        val lastWatched=progress.text("lastWatched")
+        val cloudAt=when {
+            !lastWatched.isNullOrBlank() -> lastWatched.instantMs()
+            // _mtime also moves on removal or a library add, so it only dates real progress.
+            !cloud.flag("removed") && (progress.number("timeOffset")>0 || progress.number("timesWatched")>0 ||
+                progress.number("flaggedWatched")>0) -> cloud.text("_mtime").instantMs()
+            else -> null
+        } ?: return false
+        return cloudAt>=localAt
+    }
+
+    private fun JsonObject.inLibrary(): Boolean = !flag("removed") && !flag("temp")
+
+    /** With [keepLocal], only adds what this device does not have yet and never removes a save. */
+    private suspend fun import(item: JsonObject,keepLocal: Boolean=false) {
         val id=item.text("_id") ?: return
         val type=StremioMediaType.fromTypeName(item.text("type"))
         if(type==StremioMediaType.TV || type==StremioMediaType.UNKNOWN) return
@@ -349,11 +391,11 @@ class StremioAccountService(
         addon ?: throw MissingMetadataAddonException()
         origins.addProperty(id,addon.installFingerprint())
         val progress=item.getAsJsonObject("state") ?: JsonObject()
-        val saved=!item.flag("removed") && !item.flag("temp")
-        check(!addons.setCatalogEnabled(addon.id,stremioLibraryKey(type,id),saved).isError)
-        check(!addons.setCatalogEnabled(addon.id,stremioNotificationsKey(type,id),!progress.flag("noNotif")).isError)
+        val saved=item.inLibrary()
+        if(saved || !keepLocal) check(!addons.setCatalogEnabled(addon.id,stremioLibraryKey(type,id),saved).isError)
+        if(!keepLocal) check(!addons.setCatalogEnabled(addon.id,stremioNotificationsKey(type,id),!progress.flag("noNotif")).isError)
         val video=progress.text("video_id") ?: id.takeIf { type==StremioMediaType.MOVIE }
-        val last=progress.text("lastWatched").instantMs() ?: 0L
+        val last=progress.text("lastWatched").instantMs()
         val meta=if(type==StremioMediaType.SERIES && !progress.text("watched").isNullOrBlank()) metadata(addon,type,id) else null
         val videos=meta?.let { StremioWatchedField.orderedVideos(it.videos).map { v -> v.id } }.orEmpty()
         val watched=StremioWatchedField.decode(progress.text("watched"),videos)
@@ -361,6 +403,7 @@ class StremioAccountService(
         val records=ids.mapNotNull { exact ->
             val key=stremioPlaybackContentKey(type.typeName,exact,if(type==StremioMediaType.SERIES) id else null,addon.installFingerprint()) ?: return@mapNotNull null
             val previous=histories.get(key)
+            if(keepLocal && previous!=null) return@mapNotNull null
             val current=exact==video
             val seen=when {
                 type==StremioMediaType.MOVIE -> progress.number("timesWatched")>0 || progress.number("flaggedWatched")>0
@@ -372,7 +415,7 @@ class StremioAccountService(
                 item.text("name") ?: id,item.text("poster"),
                 resumePositionMs=if(current) progress.number("timeOffset").coerceAtLeast(0) else previous?.resumePositionMs ?: 0,
                 totalDurationMs=if(current) progress.number("duration").coerceAtLeast(0) else previous?.totalDurationMs ?: 0,
-                watched=seen,lastWatchedAt=if(current) last else previous?.lastWatchedAt ?: 0,
+                watched=seen,lastWatchedAt=(if(current) last else null) ?: previous?.lastWatchedAt ?: 0,
                 catalogOriginKey=addon.installFingerprint(),dismissedAtMs=if(current) 0 else previous?.dismissedAtMs ?: 0)
         }
         if(records.isNotEmpty()) check(!histories.saveAll(records).isError)

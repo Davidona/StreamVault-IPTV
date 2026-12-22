@@ -105,6 +105,46 @@ class StremioAccountServiceTest {
         val body=JsonParser.parseString(exchange.body.readUtf8()).asJsonObject
         assertEquals("LoginWithToken",body.text("type"));assertEquals("transfer-token",body.text("token"))
     }
+    @Test fun firstSyncKeepsNewerLocalProgressAndUploadsIt()=runBlocking {
+        history.value=listOf(movie());cloud.add(cloudMovie())
+        service.beginLink();service.pollLink()
+        assertEquals(15_000L,history.value.single().resumePositionMs)
+        val change=uploaded.single()
+        assertEquals(15_000L,change.getAsJsonObject("state").number("timeOffset"))
+        assertFalse(change.flag("removed"))
+        assertEquals("keep",change.text("serverExtra"))
+        assertTrue(addonFlow.value.single().catalogSettings[stremioLibraryKey(StremioMediaType.MOVIE,"tt123")]!!)
+    }
+    @Test fun firstSyncDoesNotLetAnOlderRemovedCloudItemDropLocalProgressOrSave()=runBlocking {
+        val key=stremioLibraryKey(StremioMediaType.MOVIE,"tt123")
+        addonFlow.value=listOf(addon.copy(catalogSettings=mapOf(key to true)))
+        history.value=listOf(movie())
+        cloud.add(cloudMovie().apply { addProperty("removed",true);addProperty("_mtime",Instant.ofEpochMilli(now+5_000).toString()) })
+        session()
+        assertTrue(service.sync())
+        assertEquals(15_000L,history.value.single().resumePositionMs)
+        assertTrue(addonFlow.value.single().catalogSettings[key]!!)
+        assertFalse(uploaded.single().flag("removed"))
+    }
+    @Test fun firstSyncImportsNewerCloudProgressButKeepsTheLocalSave()=runBlocking {
+        val key=stremioLibraryKey(StremioMediaType.MOVIE,"tt123")
+        addonFlow.value=listOf(addon.copy(catalogSettings=mapOf(key to true)))
+        history.value=listOf(movie().copy(lastWatchedAt=now-50_000))
+        cloud.add(cloudMovie().apply { addProperty("removed",true) })
+        session()
+        assertTrue(service.sync())
+        assertEquals(40_000L,history.value.single().resumePositionMs)
+        assertTrue(addonFlow.value.single().catalogSettings[key]!!)
+        assertFalse(uploaded.single().flag("removed"))
+        assertEquals(40_000L,uploaded.single().getAsJsonObject("state").number("timeOffset"))
+    }
+    @Test fun firstSyncKeepsLocalProgressWhenTheCloudTimeCannotBeRead()=runBlocking {
+        history.value=listOf(movie().copy(lastWatchedAt=now-50_000))
+        cloud.add(cloudMovie().apply { getAsJsonObject("state").addProperty("lastWatched","yesterday") })
+        session()
+        assertTrue(service.sync())
+        assertEquals(15_000L,history.value.single().resumePositionMs)
+    }
     @Test fun cloudLibraryAndProgressImportWithCanonicalIdentity()=runBlocking {
         session();cloud.add(cloudMovie())
         assertTrue(service.sync())
