@@ -240,6 +240,7 @@ fun LiveHomeScreen(
     var pinError by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingUnlockCategory by remember { mutableStateOf<Category?>(null) }
     var pendingUnlockChannel by remember { mutableStateOf<Channel?>(null) }
+    var pendingUnlockSplitChannel by remember { mutableStateOf<Channel?>(null) }
     var pendingLockToggleCategory by remember { mutableStateOf<Category?>(null) }
     val scope = rememberCoroutineScope()
 
@@ -300,6 +301,7 @@ fun LiveHomeScreen(
                 pinError = null
                 pendingUnlockCategory = null
                 pendingUnlockChannel = null
+                pendingUnlockSplitChannel = null
             }
             pendingSplitPlannerChannel != null -> pendingSplitPlannerChannel = null
             uiState.showDeleteGroupDialog -> viewModel.cancelDeleteGroup()
@@ -325,6 +327,16 @@ fun LiveHomeScreen(
         }
     }
 
+    fun requestSplitScreen(channel: Channel) {
+        if (viewModel.admitToSplitScreen(channel)) {
+            pendingSplitPlannerChannel = channel
+        } else {
+            viewModel.onDismissDialog()
+            pendingUnlockSplitChannel = channel
+            showPinDialog = true
+        }
+    }
+
     LiveHomeDialogsHost(
         uiState = uiState,
         viewModel = viewModel,
@@ -332,6 +344,7 @@ fun LiveHomeScreen(
         pinError = pinError,
         pendingUnlockCategory = pendingUnlockCategory,
         pendingUnlockChannel = pendingUnlockChannel,
+        pendingUnlockSplitChannel = pendingUnlockSplitChannel,
         pendingLockToggleCategory = pendingLockToggleCategory,
         showAddQuickFilterDialog = showAddQuickFilterDialog,
         showSplitManagerDialog = showSplitManagerDialog,
@@ -340,6 +353,8 @@ fun LiveHomeScreen(
         onPinErrorChange = { pinError = it },
         onPendingUnlockCategoryChange = { pendingUnlockCategory = it },
         onPendingUnlockChannelChange = { pendingUnlockChannel = it },
+        onPendingUnlockSplitChannelChange = { pendingUnlockSplitChannel = it },
+        onRequestSplitScreen = { requestSplitScreen(it) },
         onPendingLockToggleCategoryChange = { pendingLockToggleCategory = it },
         onShowAddQuickFilterDialogChange = { showAddQuickFilterDialog = it },
         onShowSplitManagerDialogChange = { showSplitManagerDialog = it },
@@ -934,7 +949,7 @@ fun LiveHomeScreen(
                                             uiState.selectedCombinedSourceProviderId
                                         )
                                     },
-                                    onAddToSplitScreen = { pendingSplitPlannerChannel = target.channel },
+                                    onAddToSplitScreen = { requestSplitScreen(target.channel) },
                                     onOpenGuide = { onNavigate(LiveRoutePatterns.EPG) }
                                 )
                                 is FocusedRemoteShortcutTarget.CategoryTarget -> {

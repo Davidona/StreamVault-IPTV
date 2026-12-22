@@ -5,6 +5,8 @@ import android.app.ActivityManager
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import com.streamvault.domain.manager.ParentalControlManager
+import com.streamvault.domain.manager.ParentalControlSessionState
+import com.streamvault.domain.manager.ParentalControlSessionStore
 import com.streamvault.domain.model.ActiveLiveSource
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.CombinedM3uProfile
@@ -357,7 +359,67 @@ class MultiViewViewModelTest {
         clear(viewModel)
     }
 
-    private fun createViewModel() = MultiViewViewModel(
+    @Test
+    fun initSlots_emptiesTilesOfLockedChannelsThatWereNotUnlocked() {
+        val session = givenParentalSession(level = 1)
+        session.unlockChannel(0L, 2L)
+        manager.setSlots(listOf(channel(1).copy(isAdult = true), channel(2).copy(isAdult = true), channel(3), null))
+        val viewModel = createViewModel(session)
+        dispatcher.scheduler.runCurrent()
+
+        viewModel.initSlots()
+        dispatcher.scheduler.runCurrent()
+
+        assertThat(manager.slots.value.map { it?.id }).containsExactly(null, 2L, 3L, null).inOrder()
+        clear(viewModel)
+    }
+
+    @Test
+    fun initSlots_emptiesAnUnlockedChannelAgainOnceTheAppRelocked() {
+        val session = givenParentalSession(level = 1)
+        session.unlockChannel(0L, 1L)
+        manager.setSlots(listOf(channel(1).copy(isUserProtected = true), null, null, null))
+        val viewModel = createViewModel(session)
+        dispatcher.scheduler.runCurrent()
+        viewModel.initSlots()
+        dispatcher.scheduler.runCurrent()
+        assertThat(manager.slots.value[0]?.id).isEqualTo(1L)
+
+        session.clearUnlockedCategories()
+        viewModel.initSlots()
+        dispatcher.scheduler.runCurrent()
+
+        assertThat(manager.slots.value[0]).isNull()
+        clear(viewModel)
+    }
+
+    @Test
+    fun replaceFocusedSlot_refusesALockedChannelUntilItIsUnlocked() {
+        val session = givenParentalSession(level = 1)
+        val locked = channel(5).copy(isAdult = true)
+        val viewModel = createViewModel(session)
+        dispatcher.scheduler.runCurrent()
+
+        viewModel.replaceFocusedSlot(locked)
+        dispatcher.scheduler.runCurrent()
+        assertThat(manager.slots.value[0]).isNull()
+        assertThat(viewModel.isPickerChannelLocked(locked)).isTrue()
+
+        viewModel.unlockPickerChannel(locked)
+        viewModel.replaceFocusedSlot(locked)
+        dispatcher.scheduler.runCurrent()
+        assertThat(manager.slots.value[0]?.id).isEqualTo(5L)
+        clear(viewModel)
+    }
+
+    private fun givenParentalSession(level: Int): ParentalControlManager {
+        whenever(preferences.parentalControlLevel).thenReturn(flowOf(level))
+        val store: ParentalControlSessionStore = mock()
+        whenever(store.readSessionState()).thenReturn(ParentalControlSessionState())
+        return ParentalControlManager(store)
+    }
+
+    private fun createViewModel(session: ParentalControlManager = parentalControl) = MultiViewViewModel(
         context = context,
         multiViewManager = manager,
         playerEngineProvider = playerEngineProvider,
@@ -367,7 +429,7 @@ class MultiViewViewModelTest {
         playbackHistoryRepository = history,
         providerRepository = providers,
         combinedM3uRepository = combined,
-        parentalControlManager = parentalControl,
+        parentalControlManager = session,
         unlockParentalCategory = unlockParentalCategory,
         hardwareDecoderCapacity = object : HardwareDecoderCapacity {
             override fun maxConcurrentDecoders() = Int.MAX_VALUE

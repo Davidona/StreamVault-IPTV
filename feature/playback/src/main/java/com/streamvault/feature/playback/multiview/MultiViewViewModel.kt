@@ -31,6 +31,7 @@ import com.streamvault.feature.playback.player.parentalPinLockoutMinutes
 import com.streamvault.player.PlayerEngine
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -83,6 +84,7 @@ class MultiViewViewModel @Inject constructor(
     private val slotErrorJobs = mutableMapOf<Int, kotlinx.coroutines.Job>()
     private val slotGenerations = mutableMapOf<Int, Long>()
     private var slotInitVersion: Long = 0L
+    private var initJob: kotlinx.coroutines.Job? = null
     private val liveUsageOwner = "multiview:${java.util.UUID.randomUUID()}"
     private var playbackSessionActive: Boolean = false
     private var currentProviderId: Long? = null
@@ -202,7 +204,22 @@ class MultiViewViewModel @Inject constructor(
         parentalControlManager.unlockCategory(providerId, categoryId)
     }
 
+    fun isPickerChannelLocked(channel: Channel): Boolean =
+        isPlayerChannelLocked(
+            channel = channel,
+            categories = _uiState.value.pickerState.categories,
+            activeCategory = null,
+            parentalControlLevel = _uiState.value.parentalControlLevel,
+            unlockedCategoryIds = unlockedCategoryIds(),
+            unlockedChannelIds = emptySet()
+        ) && !parentalControlManager.isChannelUnlocked(channel.providerId, channel.id)
+
+    fun unlockPickerChannel(channel: Channel) {
+        parentalControlManager.unlockChannel(channel.providerId, channel.id)
+    }
+
     fun releasePlayersForBackground() {
+        initJob?.cancel()
         reportLiveUsage(stop = true)
         playbackSessionActive = false
         telemetryJob?.cancel()
@@ -212,14 +229,24 @@ class MultiViewViewModel @Inject constructor(
 
     /** Called when MultiViewScreen is opened — spins up player engines for occupied slots */
     fun initSlots() {
-        playbackSessionActive = true
-        normalizeCenteredTwoSlotLayoutIfNeeded()
+        // Stays off until locked tiles are gone, so nothing else starts them in the meantime.
+        playbackSessionActive = false
+        initJob?.cancel()
         val initVersion = ++slotInitVersion
         telemetryJob?.cancel()
         cancelSlotStartupJobs()
         cancelSlotErrorJobs()
         releaseActivePlayers()
         lastDroppedFramesBySlot.clear()
+        initJob = viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            clearLockedTiles()
+            if (initVersion == slotInitVersion) startPlannedSlots(initVersion)
+        }
+    }
+
+    private fun startPlannedSlots(initVersion: Long) {
+        playbackSessionActive = true
+        normalizeCenteredTwoSlotLayoutIfNeeded()
         val slots = buildPlannedSlots()
         publishSlots(slots)
 
@@ -242,6 +269,19 @@ class MultiViewViewModel @Inject constructor(
         applyFocusAudio(0)
         showSelectionBorderTemporarily()
         startTelemetryMonitoring()
+    }
+
+    /** Empties the tiles whose channel would need the PIN, for example after the app relocked. */
+    private suspend fun clearLockedTiles() {
+        val channels = multiViewManager.slots.value.filterNotNull()
+        if (channels.isEmpty()) return
+        val allowedIds = withoutLockedChannels(channels).mapTo(mutableSetOf()) { it.id }
+        multiViewManager.slots.value.forEachIndexed { index, channel ->
+            if (channel != null && channel.id !in allowedIds) {
+                multiViewManager.clearSlot(index)
+                if (pinnedAudioSlotIndex == index) pinnedAudioSlotIndex = null
+            }
+        }
     }
 
     /** The tiles the manager holds, each marked active or held back (device policy or provider cap). */
@@ -521,8 +561,13 @@ class MultiViewViewModel @Inject constructor(
 
     fun replaceFocusedSlot(channel: Channel) {
         val slotIndex = _uiState.value.focusedSlotIndex
-        multiViewManager.setChannel(slotIndex, channel)
-        restartPlaybackIfActive()
+        // Read now: closing the picker right after this drops its category unlock.
+        val unlockedIds = unlockedCategoryIds()
+        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            if (withoutLockedChannels(listOf(channel), unlockedIds).isEmpty()) return@launch
+            multiViewManager.setChannel(slotIndex, channel)
+            restartPlaybackIfActive()
+        }
     }
 
     fun removeFocusedSlot() {
@@ -599,7 +644,8 @@ class MultiViewViewModel @Inject constructor(
             val channelIds = preferencesRepository.getMultiViewPreset(presetIndex).first()
             if (channelIds.isEmpty() || channelIds.all { it <= 0L }) return@launch
             val validIds = channelIds.filter { it > 0L }
-            val channels = withoutParentallyLockedPresetChannels(channelRepository.getChannelsByIds(validIds).first())
+            // Presets store raw channel ids, so a saved tile can point at a channel that is now locked.
+            val channels = withoutLockedChannels(channelRepository.getChannelsByIds(validIds).first())
                 .associateByAnyRawId()
             // Rebuild a fixed-size plan preserving slot positions; 0L entries become empty slots.
             val plan: List<com.streamvault.domain.model.Channel?> = List(MultiViewManager.MAX_SLOTS) { index ->
@@ -612,28 +658,42 @@ class MultiViewViewModel @Inject constructor(
     }
 
     /**
-     * Presets store raw channel ids, so a saved tile can point at a channel that is now locked.
-     * Same rule as the player: at levels 1 and 2 a locked channel leaves its tile empty.
+     * The channels that may play without asking for the PIN. Same lock rule as the player; a
+     * protected channel let through here stays allowed until the app relocks.
      */
-    private suspend fun withoutParentallyLockedPresetChannels(channels: List<Channel>): List<Channel> {
+    private suspend fun withoutLockedChannels(
+        channels: List<Channel>,
+        unlockedIds: Set<Long>? = null
+    ): List<Channel> {
         val level = preferencesRepository.parentalControlLevel.first()
-        if (level !in 1..2) return channels
-        val unlockedCategoryIds = parentalControlManager.unlockedCategoriesByProvider.value.values
-            .flatMap { ids -> ids.map { kotlin.math.abs(it) } }
-            .toSet()
+        if (level <= 0) return channels
+        val unlockedCategoryIds = unlockedIds ?: unlockedCategoryIds()
         val categoriesByProvider = channels.map { it.providerId }.filter { it > 0L }.distinct()
             .associateWith { providerId -> channelRepository.getCategoriesSnapshot(providerId) }
-        return channels.filterNot { channel ->
-            isPlayerChannelLocked(
+        return channels.filter { channel ->
+            fun lockedWith(unlocked: Set<Long>) = isPlayerChannelLocked(
                 channel = channel,
                 categories = categoriesByProvider[channel.providerId].orEmpty(),
                 activeCategory = null,
-                parentalControlLevel = level,
-                unlockedCategoryIds = unlockedCategoryIds,
+                parentalControlLevel = 1,
+                unlockedCategoryIds = unlocked,
                 unlockedChannelIds = emptySet()
             )
+            if (!lockedWith(emptySet())) return@filter true
+            // Level 3 hides protected content, so no unlock applies there.
+            val allowed = level < 3 && (
+                parentalControlManager.isChannelUnlocked(channel.providerId, channel.id) ||
+                    !lockedWith(unlockedCategoryIds)
+                )
+            if (allowed) parentalControlManager.unlockChannel(channel.providerId, channel.id)
+            allowed
         }
     }
+
+    private fun unlockedCategoryIds(): Set<Long> =
+        parentalControlManager.unlockedCategoriesByProvider.value.values
+            .flatMap { ids -> ids.map { kotlin.math.abs(it) } }
+            .toSet()
 
     fun isQueued(channelId: Long): Boolean = multiViewManager.isQueued(channelId)
 
@@ -741,7 +801,7 @@ class MultiViewViewModel @Inject constructor(
     }
 
     fun backToPickerCategories() {
-        currentProviderId?.let { parentalControlManager.clearUnlockedCategories(it) }
+        currentProviderId?.let { parentalControlManager.retainUnlockedCategory(it, null) }
         _uiState.value = _uiState.value.copy(
             pickerState = _uiState.value.pickerState.copy(
                 selectedCategory = null,
@@ -753,7 +813,7 @@ class MultiViewViewModel @Inject constructor(
     }
 
     fun resetPicker() {
-        currentProviderId?.let { parentalControlManager.clearUnlockedCategories(it) }
+        currentProviderId?.let { parentalControlManager.retainUnlockedCategory(it, null) }
         _uiState.value = _uiState.value.copy(pickerState = MultiViewPickerState())
     }
 

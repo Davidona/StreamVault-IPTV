@@ -81,6 +81,7 @@ import com.streamvault.player.PlaybackState
 import com.streamvault.player.PlayerEngine
 import com.streamvault.feature.live.presentation.home.HomePreviewUiState
 import com.streamvault.feature.live.presentation.home.HomeUiState
+import com.streamvault.feature.live.presentation.home.isLiveHomeChannelLocked
 import dagger.hilt.android.lifecycle.HiltViewModel
 import com.streamvault.feature.live.R
 import java.util.concurrent.CancellationException
@@ -1974,6 +1975,26 @@ class HomeViewModel @Inject constructor(
 
     suspend fun verifyPin(pin: String): Boolean {
         return preferencesRepository.verifyParentalPin(pin)
+    }
+
+    /** False when the PIN is needed before [channel] may go to split screen. */
+    fun admitToSplitScreen(channel: Channel): Boolean {
+        val state = _uiState.value
+        fun lockedAt(level: Int, unlockedCategoryIds: Set<Long>) = isLiveHomeChannelLocked(
+            channel, state.categories, state.selectedCategory, level, unlockedCategoryIds
+        )
+        if (!lockedAt(1, emptySet())) return true
+        if (lockedAt(state.parentalControlLevel, state.unlockedCategoryIds) &&
+            !parentalControlManager.isChannelUnlocked(channel.providerId, channel.id)
+        ) {
+            return false
+        }
+        unlockForSplitScreen(channel)
+        return true
+    }
+
+    fun unlockForSplitScreen(channel: Channel) {
+        parentalControlManager.unlockChannel(channel.providerId, channel.id)
     }
 
     /** Why the last PIN was rejected: no PIN set, a lockout, or a wrong PIN. */

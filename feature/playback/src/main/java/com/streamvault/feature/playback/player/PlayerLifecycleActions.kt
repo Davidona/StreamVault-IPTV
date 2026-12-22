@@ -471,6 +471,7 @@ internal fun PlayerViewModel.clearPlaybackTimers() {
 }
 
 fun PlayerViewModel.handOffPlaybackToMultiView(): Job? {
+    allowPlayingChannelInMultiView()
     val progressFlush = queueForcedProgressFlush()
     episodeSourceState.reset(prepareRequestVersion)
     clearPreloadWindow()
@@ -485,6 +486,20 @@ fun PlayerViewModel.handOffPlaybackToMultiView(): Job? {
     playbackSessionCoordinator.invalidate()
     playerEngine.stop()
     return progressFlush
+}
+
+/** The channel on screen is already playing, so multi-view must not ask for its PIN again. */
+private fun PlayerViewModel.allowPlayingChannelInMultiView() {
+    val channel = currentChannel.value ?: return
+    val protected = isPlayerChannelLocked(
+        channel = channel,
+        categories = availableCategoriesFlow.value,
+        activeCategory = null,
+        parentalControlLevel = 1,
+        unlockedCategoryIds = emptySet(),
+        unlockedChannelIds = emptySet()
+    )
+    if (protected) parentalControlManager.unlockChannel(channel.providerId, channel.id)
 }
 
 private fun PlayerViewModel.rememberCatchUpPositionForReentry() {

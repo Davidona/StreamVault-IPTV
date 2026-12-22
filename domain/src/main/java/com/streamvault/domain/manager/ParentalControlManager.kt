@@ -16,6 +16,8 @@ class ParentalControlManager @Inject constructor(
     val unlockedCategoriesByProvider: StateFlow<Map<Long, Set<Long>>> =
         _unlockedCategoriesByProvider.asStateFlow()
 
+    private val unlockedChannelIdsByProvider = MutableStateFlow<Map<Long, Set<Long>>>(emptyMap())
+
     private val _clearGeneration = MutableStateFlow(0L)
 
     /** Increments on every [clearUnlockedCategories], so holders of local unlock state can drop it too. */
@@ -58,6 +60,19 @@ class ParentalControlManager @Inject constructor(
     fun isCategoryUnlocked(providerId: Long, categoryId: Long): Boolean =
         _unlockedCategoriesByProvider.value[providerId]?.contains(categoryId) == true
 
+    /**
+     * Remembers a single channel the user may play, for screens that start it later (split screen).
+     * It lasts until [clearUnlockedCategories]; browsing to another category keeps it.
+     */
+    fun unlockChannel(providerId: Long, channelId: Long) {
+        unlockedChannelIdsByProvider.update { current ->
+            current + (providerId to current[providerId].orEmpty() + channelId)
+        }
+    }
+
+    fun isChannelUnlocked(providerId: Long, channelId: Long): Boolean =
+        unlockedChannelIdsByProvider.value[providerId]?.contains(channelId) == true
+
     fun retainUnlockedCategory(providerId: Long, categoryId: Long?) {
         _unlockedCategoriesByProvider.update { current ->
             val retainedCategoryIds = categoryId
@@ -76,6 +91,9 @@ class ParentalControlManager @Inject constructor(
 
     fun clearUnlockedCategories(providerId: Long? = null) {
         _unlockedCategoriesByProvider.update { current ->
+            if (providerId == null) emptyMap() else current - providerId
+        }
+        unlockedChannelIdsByProvider.update { current ->
             if (providerId == null) emptyMap() else current - providerId
         }
         _clearGeneration.update { it + 1 }

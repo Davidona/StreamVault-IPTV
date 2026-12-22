@@ -171,6 +171,8 @@ internal fun MultiViewScreenPhone(
             onUpdateSearch = viewModel::updatePickerSearch,
             onVerifyPin = viewModel::verifyPin,
             onUnlockCategory = viewModel::unlockPickerCategory,
+            isChannelLocked = viewModel::isPickerChannelLocked,
+            onUnlockChannel = viewModel::unlockPickerChannel,
             onReplace = { channel ->
                 viewModel.replaceFocusedSlot(channel)
                 showPicker = false

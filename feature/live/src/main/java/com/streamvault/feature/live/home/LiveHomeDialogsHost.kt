@@ -53,6 +53,7 @@ fun LiveHomeDialogsHost(
     pinError: String?,
     pendingUnlockCategory: Category?,
     pendingUnlockChannel: Channel?,
+    pendingUnlockSplitChannel: Channel?,
     pendingLockToggleCategory: Category?,
     showAddQuickFilterDialog: Boolean,
     showSplitManagerDialog: Boolean,
@@ -61,6 +62,8 @@ fun LiveHomeDialogsHost(
     onPinErrorChange: (String?) -> Unit,
     onPendingUnlockCategoryChange: (Category?) -> Unit,
     onPendingUnlockChannelChange: (Channel?) -> Unit,
+    onPendingUnlockSplitChannelChange: (Channel?) -> Unit,
+    onRequestSplitScreen: (Channel) -> Unit,
     onPendingLockToggleCategoryChange: (Category?) -> Unit,
     onShowAddQuickFilterDialogChange: (Boolean) -> Unit,
     onShowSplitManagerDialogChange: (Boolean) -> Unit,
@@ -92,6 +95,7 @@ fun LiveHomeDialogsHost(
                 onPinErrorChange(null)
                 onPendingUnlockCategoryChange(null)
                 onPendingUnlockChannelChange(null)
+                onPendingUnlockSplitChannelChange(null)
             },
             onPinEntered = { pin ->
                 scope.launch {
@@ -132,6 +136,12 @@ fun LiveHomeDialogsHost(
                             val combinedProfileId = (uiState.activeLiveSource as? ActiveLiveSource.CombinedM3uSource)?.profileId
                             onChannelClick(channel, uiState.selectedCategory, resolveProviderForChannel(channel), combinedProfileId, uiState.selectedCombinedSourceProviderId)
                             onPendingUnlockChannelChange(null)
+                        }
+
+                        pendingUnlockSplitChannel?.let { channel ->
+                            viewModel.unlockForSplitScreen(channel)
+                            onPendingSplitPlannerChannelChange(channel)
+                            onPendingUnlockSplitChannelChange(null)
                         }
 
                         pendingLockToggleCategory?.let { category ->
@@ -307,7 +317,7 @@ fun LiveHomeDialogsHost(
                     uiState.currentCombinedProfileMembers.count { it.enabled } > 1
                 ) null else { name -> viewModel.createCustomGroup(name) },
                 isQueuedForSplitScreen = isChannelQueuedForMultiView(channel.id),
-                onOpenSplitScreenPlanner = { onPendingSplitPlannerChannelChange(channel) },
+                onOpenSplitScreenPlanner = { onRequestSplitScreen(channel) },
                 onRemoveFromRecent = if (uiState.selectedCategory?.id == VirtualCategoryIds.RECENT) {
                     {
                         viewModel.removeChannelFromRecent(channel)

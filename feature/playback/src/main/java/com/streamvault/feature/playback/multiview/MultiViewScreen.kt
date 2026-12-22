@@ -225,6 +225,8 @@ fun MultiViewScreen(
                 onUpdateSearch = viewModel::updatePickerSearch,
                 onVerifyPin = viewModel::verifyPin,
                 onUnlockCategory = viewModel::unlockPickerCategory,
+                isChannelLocked = viewModel::isPickerChannelLocked,
+                onUnlockChannel = viewModel::unlockPickerChannel,
                 onReplace = { channel ->
                     viewModel.replaceFocusedSlot(channel)
                     showReplacementPicker = false
@@ -800,6 +802,8 @@ internal fun ReplaceSlotDialog(
     onUpdateSearch: (String) -> Unit,
     onVerifyPin: suspend (String) -> MultiViewPinResult,
     onUnlockCategory: (Long) -> Unit,
+    isChannelLocked: (com.streamvault.domain.model.Channel) -> Boolean,
+    onUnlockChannel: (com.streamvault.domain.model.Channel) -> Unit,
     onReplace: (com.streamvault.domain.model.Channel) -> Unit
 ) {
     var catSearch by remember { mutableStateOf("") }
@@ -819,6 +823,7 @@ internal fun ReplaceSlotDialog(
     var showPinDialog by remember { mutableStateOf(false) }
     var pinError by remember { mutableStateOf<String?>(null) }
     var pendingLockedCategory by remember { mutableStateOf<com.streamvault.domain.model.Category?>(null) }
+    var pendingLockedChannel by remember { mutableStateOf<com.streamvault.domain.model.Channel?>(null) }
 
     fun isCategoryLocked(cat: com.streamvault.domain.model.Category): Boolean =
         parentalControlLevel in 1..2 && (cat.isAdult || cat.isUserProtected)
@@ -941,7 +946,15 @@ internal fun ReplaceSlotDialog(
                             items(filtered, key = { it.id }) { channel ->
                                 PremiumDialogActionButton(
                                     label = channel.name,
-                                    onClick = { onReplace(channel) }
+                                    onClick = {
+                                        if (isChannelLocked(channel)) {
+                                            pendingLockedChannel = channel
+                                            pinError = null
+                                            showPinDialog = true
+                                        } else {
+                                            onReplace(channel)
+                                        }
+                                    }
                                 )
                             }
                         }
@@ -971,6 +984,7 @@ internal fun ReplaceSlotDialog(
                 showPinDialog = false
                 pinError = null
                 pendingLockedCategory = null
+                pendingLockedChannel = null
             },
             onPinEntered = { pin ->
                 scope.launch {
@@ -983,6 +997,14 @@ internal fun ReplaceSlotDialog(
                                 pinError = null
                                 pendingLockedCategory = null
                                 onSelectCategory(cat)
+                            }
+                            val lockedChannel = pendingLockedChannel
+                            if (lockedChannel != null) {
+                                onUnlockChannel(lockedChannel)
+                                showPinDialog = false
+                                pinError = null
+                                pendingLockedChannel = null
+                                onReplace(lockedChannel)
                             }
                         }
                         MultiViewPinResult.NotSet -> pinError = pinNotSetMessage

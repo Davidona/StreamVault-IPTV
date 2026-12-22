@@ -219,6 +219,20 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun `split screen needs the PIN for a locked channel until it is unlocked`() = runTest {
+        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(1))
+        viewModel = createViewModel()
+        runCurrent()
+        val locked = Channel(id = 7L, name = "Locked", streamUrl = "", providerId = 1L, isAdult = true)
+
+        assertThat(viewModel.admitToSplitScreen(locked)).isFalse()
+        verify(parentalControlManager, never()).unlockChannel(any(), any())
+
+        whenever(parentalControlManager.isChannelUnlocked(1L, 7L)).thenReturn(true)
+        assertThat(viewModel.admitToSplitScreen(locked)).isTrue()
+    }
+
+    @Test
     fun `when switchProvider is called, it delegates to repository`() = runTest {
         viewModel.switchProvider(1L)
         runCurrent()
