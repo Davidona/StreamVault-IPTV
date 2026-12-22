@@ -68,8 +68,15 @@ internal data class TorrentFileInfo(
 )
 
 internal interface TorrentFileStreamer {
-    fun fileInfo(token: String): TorrentFileInfo
-    fun stream(token: String, start: Long, endInclusive: Long, output: java.io.OutputStream)
+    /** Both calls may wait for the torrent; they give up once [isClientConnected] turns false. */
+    fun fileInfo(token: String, isClientConnected: () -> Boolean): TorrentFileInfo
+    fun stream(
+        token: String,
+        start: Long,
+        endInclusive: Long,
+        output: java.io.OutputStream,
+        isClientConnected: () -> Boolean
+    )
 }
 
 /** Owns the torrent session and exposes only selected files through loopback HTTP. */
@@ -208,16 +215,22 @@ internal class TorrentEngine(
         runCatching { sessionManager.maxPeers(MAX_PEERS) }
     }
 
-    override fun fileInfo(token: String): TorrentFileInfo {
+    override fun fileInfo(token: String, isClientConnected: () -> Boolean): TorrentFileInfo {
         val torrent = sessions[token] ?: throw StreamHttpException(404, "Stream session has ended")
         torrent.touch()
-        val file = awaitResolvedFile(torrent)
+        val file = awaitResolvedFile(torrent, isClientConnected)
         return TorrentFileInfo(file.name, file.size, contentType(file.name))
     }
 
-    override fun stream(token: String, start: Long, endInclusive: Long, output: java.io.OutputStream) {
+    override fun stream(
+        token: String,
+        start: Long,
+        endInclusive: Long,
+        output: java.io.OutputStream,
+        isClientConnected: () -> Boolean
+    ) {
         val torrent = sessions[token] ?: throw StreamHttpException(404, "Stream session has ended")
-        val file = awaitResolvedFile(torrent)
+        val file = awaitResolvedFile(torrent, isClientConnected)
         if (start < 0 || start >= file.size || endInclusive < start || endInclusive >= file.size) {
             throw StreamHttpException(416, "Requested range is outside the selected file")
         }
@@ -227,7 +240,7 @@ internal class TorrentEngine(
             if (torrent.cancelled.get()) throw StreamHttpException(410, "Playback session has ended")
             torrent.touch()
             val length = minOf(CHUNK_BYTES.toLong(), endInclusive - cursor + 1L).toInt()
-            awaitPieces(torrent, file, cursor, length)
+            awaitPieces(torrent, file, cursor, length, isClientConnected)
             torrent.handle?.flushCache()
             RandomAccessFile(file.file, "r").use { input ->
                 input.seek(cursor)
@@ -379,13 +392,23 @@ internal class TorrentEngine(
         else -> "application/octet-stream"
     }
 
-    private fun awaitResolvedFile(torrent: TorrentSession): ResolvedTorrentFile {
+    private fun awaitResolvedFile(
+        torrent: TorrentSession,
+        isClientConnected: () -> Boolean
+    ): ResolvedTorrentFile {
         val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(STREAM_READY_TIMEOUT_SECONDS)
-        synchronized(torrent.readyMonitor) {
-            while (torrent.resolvedFile == null && torrent.failure == null && !torrent.cancelled.get()) {
-                val remaining = deadline - System.nanoTime()
-                if (remaining <= 0L) throw StreamHttpException(503, "Timed out waiting for torrent metadata")
-                TimeUnit.NANOSECONDS.timedWait(torrent.readyMonitor, remaining)
+        fun isPending() = torrent.resolvedFile == null && torrent.failure == null && !torrent.cancelled.get()
+        while (isPending()) {
+            val remaining = deadline - System.nanoTime()
+            if (remaining <= 0L) throw StreamHttpException(503, "Timed out waiting for torrent metadata")
+            if (!isClientConnected()) throw StreamHttpException(499, "Client closed the connection")
+            synchronized(torrent.readyMonitor) {
+                if (isPending()) {
+                    TimeUnit.NANOSECONDS.timedWait(
+                        torrent.readyMonitor,
+                        minOf(remaining, TimeUnit.MILLISECONDS.toNanos(CLIENT_CHECK_MILLIS))
+                    )
+                }
             }
         }
         if (torrent.cancelled.get()) throw StreamHttpException(410, "Playback session has ended")
@@ -393,7 +416,13 @@ internal class TorrentEngine(
         throw StreamHttpException(503, torrent.failure ?: "Torrent metadata is unavailable")
     }
 
-    private fun awaitPieces(torrent: TorrentSession, file: ResolvedTorrentFile, offset: Long, length: Int) {
+    private fun awaitPieces(
+        torrent: TorrentSession,
+        file: ResolvedTorrentFile,
+        offset: Long,
+        length: Int,
+        isClientConnected: () -> Boolean
+    ) {
         val handle = torrent.handle ?: throw StreamHttpException(503, "Torrent engine is not ready")
         val absoluteStart = file.fileOffset + offset
         val absoluteEnd = absoluteStart + length - 1L
@@ -425,6 +454,8 @@ internal class TorrentEngine(
                     }
                 }
                 if (ready) return
+                // An abandoned request (seek, retry, player closed) must free its worker.
+                if (!isClientConnected()) throw StreamHttpException(499, "Client closed the connection")
                 Thread.sleep(PIECE_POLL_MILLIS)
             }
             throw StreamHttpException(503, "Timed out waiting for torrent pieces")
@@ -553,6 +584,7 @@ internal class TorrentEngine(
         private const val MAX_PIECE_DEADLINE_MS = 20_000
         private const val PIECE_DEADLINE_STEP_MS = 500
         private const val PIECE_POLL_MILLIS = 125L
+        private const val CLIENT_CHECK_MILLIS = 500L
         private const val METADATA_POLL_MILLIS = 250L
         private const val METADATA_TIMEOUT_SECONDS = 180L
         private const val STREAM_READY_TIMEOUT_SECONDS = 180L

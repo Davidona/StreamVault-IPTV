@@ -58,6 +58,7 @@ All notable product changes are recorded in this document.
 - In a combined source, channels from different providers no longer show each other's programmes, and search, record and reminders use the right one.
 - The TV guide opens faster and uses less memory on All Channels and large categories.
 - With a free Highlightly key the sports hub used up the daily request limit within minutes. It now asks far less often, so it keeps working through the day.
+- Torrent playback no longer hangs after seeking or when a torrent is slow to start.
 
 ## [1.3.0]
 
