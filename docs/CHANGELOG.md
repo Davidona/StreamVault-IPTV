@@ -2,6 +2,10 @@
 
 All notable product changes are recorded in this document.
 
+## [1.3.1]
+
+### Fixed
+
 ## [1.3.0]
 
 ### Added
