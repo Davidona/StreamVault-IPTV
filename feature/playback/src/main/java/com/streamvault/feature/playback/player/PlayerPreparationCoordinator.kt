@@ -217,6 +217,8 @@ class PlayerPreparationCoordinator @Inject constructor(
         engine.setPlaybackBufferMode(playerPreferencesCoordinator.playerPlaybackBufferMode.first())
         engine.setVodHttpProtocolMode(playerPreferencesCoordinator.playerVodHttpProtocolMode.first())
         engine.setFastRetryOnTransientFailures(playerPreferencesCoordinator.playerFastRetryOnTransientFailures.first())
+        // The switch comes first: an engine with sync off keeps every offset at zero.
+        engine.setAudioVideoSyncEnabled(playerPreferencesCoordinator.playerAudioVideoSyncEnabled.first())
         engine.setAudioVideoOffsetMs(audioVideoOffsetMs)
     }
 

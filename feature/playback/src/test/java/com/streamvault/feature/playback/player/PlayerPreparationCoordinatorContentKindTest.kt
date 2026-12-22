@@ -57,6 +57,7 @@ class PlayerPreparationCoordinatorContentKindTest {
             whenever(playerPlaybackBufferMode).thenReturn(flowOf(PlaybackBufferMode.AUTO))
             whenever(playerVodHttpProtocolMode).thenReturn(flowOf(VodHttpProtocolMode.COMPATIBILITY_HTTP1))
             whenever(playerFastRetryOnTransientFailures).thenReturn(flowOf(false))
+            whenever(playerAudioVideoSyncEnabled).thenReturn(flowOf(true))
             whenever(playbackQualityPreferences).thenReturn(flowOf(PlaybackQualityPreferences()))
         }
         val coordinator = PlayerPreparationCoordinator(
@@ -84,6 +85,12 @@ class PlayerPreparationCoordinatorContentKindTest {
         val expected = replacement.copy(playbackContentKind = PlaybackContentKind.ON_DEMAND)
         assertThat(result).isEqualTo(PlayerPreparationCoordinator.Result.Success(expected, null))
         verify(engine).prepare(expected)
+        // The sync switch reaches the engine before the offset, or the engine would drop the offset.
+        org.mockito.kotlin.inOrder(engine) {
+            verify(engine).setAudioVideoSyncEnabled(true)
+            verify(engine).setAudioVideoOffsetMs(0)
+            verify(engine).prepare(expected)
+        }
 
         val guarded = coordinator.prepare(
             PlayerPreparationCoordinator.Request(

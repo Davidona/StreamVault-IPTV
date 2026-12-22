@@ -52,6 +52,7 @@ All notable product changes are recorded in this document.
 - A sleep or idle timer now stops playback that runs with the screen off or in the background, and nothing starts again by itself when you return.
 - On phones, a long drag on the seek bar is no longer lost when the player controls hide.
 - Choosing an episode while the next-episode countdown was showing no longer leaves the countdown stuck on screen.
+- Turning on "A/V Sync Adjustment" now works in the player: the sync button appears and your saved offsets are applied.
 
 ## [1.3.0]
 

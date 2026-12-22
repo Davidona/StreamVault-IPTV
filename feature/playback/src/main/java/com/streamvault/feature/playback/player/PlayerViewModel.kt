@@ -1000,6 +1000,12 @@ class PlayerViewModel @Inject constructor(
                 .collect { (engine, enabled) -> engine.setFastRetryOnTransientFailures(enabled) }
         }
         viewModelScope.launch {
+            // The offset collector below follows the engine's switch, so this also applies the offsets.
+            playerPreferencesCoordinator.playerAudioVideoSyncEnabled
+                .combine(activePlayerEngineFlow) { enabled, engine -> engine to enabled }
+                .collect { (engine, enabled) -> engine.setAudioVideoSyncEnabled(enabled) }
+        }
+        viewModelScope.launch {
             currentChannelFlow
                 .map { it?.id }
                 .distinctUntilChanged()
