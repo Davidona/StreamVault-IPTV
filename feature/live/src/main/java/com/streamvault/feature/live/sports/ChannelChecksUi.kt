@@ -44,5 +44,5 @@ internal data class ChannelChecksUi(
     }
 
     private fun StreamQuality.badge(result: StreamCheckResult) =
-        StreamCheckBadge(result, width, height, bitrateBps, framesPerSecond)
+        StreamCheckBadge(result, width, height, bitrateBps, framesPerSecond, efficientCodec)
 }

@@ -23,4 +23,7 @@
     <string name="stream_check_fps">%1$d кадр/с</string>
     <string name="stream_check_mbps">%1$s Мбит/с</string>
     <string name="stream_check_kbps">%1$s кбит/с</string>
+    <string name="stream_check_level_best">%1$s, отлично</string>
+    <string name="stream_check_level_good">%1$s, хорошо</string>
+    <string name="stream_check_level_weak">%1$s, слабо</string>
 </resources>

@@ -10,6 +10,7 @@ import androidx.annotation.OptIn
 import androidx.core.content.edit
 import androidx.media3.common.C
 import androidx.media3.common.Format
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.Tracks
@@ -125,7 +126,8 @@ class Media3ChannelStreamProbe @Inject constructor(
                         hasAudioTrack = events.hasAudio,
                         videoSupported = events.videoSupported,
                         quality = StreamQuality(
-                            events.width, events.height, events.bitrate.bitrateBps, frameRate.framesPerSecond
+                            events.width, events.height, events.bitrate.bitrateBps, frameRate.framesPerSecond,
+                            events.efficientCodec
                         ),
                         bitrateMediaMs = events.bitrate.measuredMs,
                         visibleSamples = frames.visibleSamples,
@@ -198,6 +200,8 @@ class Media3ChannelStreamProbe @Inject constructor(
         /** Codec and size range: a device can read frames of one kind of video and return blanks for another. */
         var pictureClass: String? = null
             private set
+        var efficientCodec = false
+            private set
 
         /** The decoder's own output size; the stream header is only used when nothing was decoded. */
         val width get() = if (decodedWidth > 0) decodedWidth else formatWidth
@@ -225,6 +229,7 @@ class Media3ChannelStreamProbe @Inject constructor(
             decoderReuseEvaluation: DecoderReuseEvaluation?
         ) {
             pictureClass = "readable:${format.sampleMimeType}:${if (format.height > FULL_HD_LINES) "uhd" else "hd"}"
+            efficientCodec = isEfficientVideoCodec(format.sampleMimeType)
             if (format.width <= 0 || format.height <= 0) return
             formatWidth = format.width
             formatHeight = format.height
@@ -274,6 +279,13 @@ class Media3ChannelStreamProbe @Inject constructor(
         const val START_BUFFER_MS = 500
         const val BUFFER_BYTES = 24 * 1024 * 1024
     }
+}
+
+/** Codecs that need clearly less bitrate than H.264 for the same picture. Dolby Vision is carried by HEVC or AV1. */
+@OptIn(UnstableApi::class)
+internal fun isEfficientVideoCodec(sampleMimeType: String?): Boolean = when (sampleMimeType) {
+    MimeTypes.VIDEO_H265, MimeTypes.VIDEO_AV1, MimeTypes.VIDEO_VP9, MimeTypes.VIDEO_DOLBY_VISION -> true
+    else -> false
 }
 
 internal fun failureOf(error: Throwable): StreamFailure = when (PlayerErrorClassifier.classify(error)) {

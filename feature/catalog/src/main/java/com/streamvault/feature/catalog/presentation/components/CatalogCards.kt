@@ -348,7 +348,7 @@ fun ChannelCard(
                     containerAlpha = ArtworkPillAlpha
                 )
             }
-            checkBadge?.let { StreamCheckPill(it, cornerRadius = 4.dp, compact = true) }
+            checkBadge?.let { StreamCheckPill(it, cornerRadius = 4.dp) }
         }
 
         if (isLocked) {

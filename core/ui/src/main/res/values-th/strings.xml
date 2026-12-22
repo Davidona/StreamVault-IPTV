@@ -23,4 +23,7 @@
     <string name="stream_check_fps">%1$d fps</string>
     <string name="stream_check_mbps">%1$s Mbps</string>
     <string name="stream_check_kbps">%1$s kbps</string>
+    <string name="stream_check_level_best">%1$s, ยอดเยี่ยม</string>
+    <string name="stream_check_level_good">%1$s, ดี</string>
+    <string name="stream_check_level_weak">%1$s, ต่ำ</string>
 </resources>

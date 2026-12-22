@@ -23,4 +23,7 @@
     <string name="stream_check_fps">%1$d kuvaa/s</string>
     <string name="stream_check_mbps">%1$s Mbit/s</string>
     <string name="stream_check_kbps">%1$s kbit/s</string>
+    <string name="stream_check_level_best">%1$s, erinomainen</string>
+    <string name="stream_check_level_good">%1$s, hyvä</string>
+    <string name="stream_check_level_weak">%1$s, heikko</string>
 </resources>

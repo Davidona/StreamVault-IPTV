@@ -23,4 +23,7 @@
     <string name="stream_check_fps">%1$d fps</string>
     <string name="stream_check_mbps">%1$s Mbit/s</string>
     <string name="stream_check_kbps">%1$s kbit/s</string>
+    <string name="stream_check_level_best">%1$s, kiváló</string>
+    <string name="stream_check_level_good">%1$s, jó</string>
+    <string name="stream_check_level_weak">%1$s, gyenge</string>
 </resources>

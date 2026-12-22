@@ -23,4 +23,7 @@
     <string name="stream_check_fps">%1$d إطار/ث</string>
     <string name="stream_check_mbps">%1$s ميغابت/ث</string>
     <string name="stream_check_kbps">%1$s كيلوبت/ث</string>
+    <string name="stream_check_level_best">%1$s، ممتاز</string>
+    <string name="stream_check_level_good">%1$s، جيد</string>
+    <string name="stream_check_level_weak">%1$s، ضعيف</string>
 </resources>

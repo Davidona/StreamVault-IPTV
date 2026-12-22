@@ -23,4 +23,7 @@
     <string name="stream_check_fps">%1$d fps</string>
     <string name="stream_check_mbps">%1$s Mb/sn</string>
     <string name="stream_check_kbps">%1$s kb/sn</string>
+    <string name="stream_check_level_best">%1$s, mükemmel</string>
+    <string name="stream_check_level_good">%1$s, iyi</string>
+    <string name="stream_check_level_weak">%1$s, zayıf</string>
 </resources>

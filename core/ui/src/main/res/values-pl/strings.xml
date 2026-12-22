@@ -23,4 +23,7 @@
     <string name="stream_check_fps">%1$d kl./s</string>
     <string name="stream_check_mbps">%1$s Mb/s</string>
     <string name="stream_check_kbps">%1$s kb/s</string>
+    <string name="stream_check_level_best">%1$s, doskonale</string>
+    <string name="stream_check_level_good">%1$s, dobrze</string>
+    <string name="stream_check_level_weak">%1$s, słabo</string>
 </resources>
