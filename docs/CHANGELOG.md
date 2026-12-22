@@ -18,6 +18,7 @@ All notable product changes are recorded in this document.
 - The "Play channel" remote button on Live TV now asks for the PIN on a locked channel, like a normal click does.
 - Channels from an M3U playlist now appear in the playlist's order, so "Move up" and "Move down" in your own playlists show in Live TV. Refresh the playlist once after updating.
 - Stalker: opening a locked movie or series category no longer removes the lock from its titles, and new titles in it are locked too.
+- With parental control set to Hidden, adult movies and series no longer appear in the Movies and Series screens.
 
 ## [1.3.0]
 

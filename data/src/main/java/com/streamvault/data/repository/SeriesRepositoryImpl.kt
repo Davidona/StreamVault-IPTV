@@ -149,7 +149,7 @@ class SeriesRepositoryImpl @Inject constructor(
             preferencesRepository.parentalControlLevel
         ) { entities, level: Int ->
             if (level >= 3) {
-                entities.filter { !it.isUserProtected }
+                entities.filter { !it.isAdult && !it.isUserProtected }
             } else {
                 entities
             }
@@ -164,7 +164,7 @@ class SeriesRepositoryImpl @Inject constructor(
         val hideProtected = preferencesRepository.parentalControlLevel.first() >= 3
         val rows = ids.chunked(400).flatMap { seriesDao.getByProviderTmdbIdsSync(providerId, it) }
             .asSequence()
-            .filterNot { hideProtected && it.isUserProtected }
+            .filterNot { hideProtected && (it.isAdult || it.isUserProtected) }
             .map { it.toDomain() }
             .toList()
         return buildPresentedSeries(rows, seriesPresentationSettingsFlow.first())
@@ -179,7 +179,7 @@ class SeriesRepositoryImpl @Inject constructor(
                     preferencesRepository.parentalControlLevel
                 ) { entities, level: Int ->
                     if (level >= 3) {
-                        entities.filter { !it.isUserProtected }
+                        entities.filter { !it.isAdult && !it.isUserProtected }
                     } else {
                         entities
                     }
@@ -203,7 +203,7 @@ class SeriesRepositoryImpl @Inject constructor(
                 preferencesRepository.parentalControlLevel
             ) { entities, level: Int ->
                 if (level >= 3) {
-                    entities.filter { !it.isUserProtected }
+                    entities.filter { !it.isAdult && !it.isUserProtected }
                 } else {
                     entities
                 }
@@ -223,7 +223,7 @@ class SeriesRepositoryImpl @Inject constructor(
                     preferencesRepository.parentalControlLevel
                 ) { entities, level: Int ->
                     if (level >= 3) {
-                        entities.filter { !it.isUserProtected }
+                        entities.filter { !it.isAdult && !it.isUserProtected }
                     } else {
                         entities
                     }
@@ -284,7 +284,7 @@ class SeriesRepositoryImpl @Inject constructor(
                 val categoryGroupFlows: List<Flow<Pair<Long?, List<Series>>>> = previewCategories.map { cat ->
                     seriesDao.getByCategoryPreview(providerId, cat.categoryId, limitPerCategory)
                         .map { entities ->
-                            val items = if (level >= 3) entities.filter { !it.isUserProtected } else entities
+                            val items = if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
                             (cat.categoryId as Long?) to items.map { it.toDomain() }
                         }
                 }
@@ -307,7 +307,7 @@ class SeriesRepositoryImpl @Inject constructor(
             preferencesRepository.parentalControlLevel
         ) { entities, level: Int ->
             if (level >= 3) {
-                entities.filter { !it.isUserProtected }
+                entities.filter { !it.isAdult && !it.isUserProtected }
             } else {
                 entities
             }
@@ -338,7 +338,7 @@ class SeriesRepositoryImpl @Inject constructor(
             preferencesRepository.parentalControlLevel
         ) { entities, level: Int ->
             if (level >= 3) {
-                entities.filter { !it.isUserProtected }
+                entities.filter { !it.isAdult && !it.isUserProtected }
             } else {
                 entities
             }
@@ -354,7 +354,7 @@ class SeriesRepositoryImpl @Inject constructor(
             preferencesRepository.parentalControlLevel
         ) { entities, level: Int ->
             if (level >= 3) {
-                entities.filter { !it.isUserProtected }
+                entities.filter { !it.isAdult && !it.isUserProtected }
             } else {
                 entities
             }
@@ -378,7 +378,7 @@ class SeriesRepositoryImpl @Inject constructor(
             preferencesRepository.parentalControlLevel
         ) { entities, level: Int ->
             if (level >= 3) {
-                entities.filter { !it.isUserProtected }
+                entities.filter { !it.isAdult && !it.isUserProtected }
             } else {
                 entities
             }
@@ -389,8 +389,12 @@ class SeriesRepositoryImpl @Inject constructor(
     }
 
     override fun getSeriesByIds(ids: List<Long>): Flow<List<Series>> =
-        observeInChunks(ids.distinct()) { chunk -> seriesDao.getByIds(chunk) }
-            .map { entities -> entities.map { it.toDomain() } }
+        combine(
+            observeInChunks(ids.distinct()) { chunk -> seriesDao.getByIds(chunk) },
+            preferencesRepository.parentalControlLevel
+        ) { entities, level: Int ->
+            entities.filter { level < 3 || (!it.isAdult && !it.isUserProtected) }.map { it.toDomain() }
+        }
 
     override fun getCategories(providerId: Long): Flow<List<Category>> =
         combine(
@@ -527,7 +531,7 @@ class SeriesRepositoryImpl @Inject constructor(
                 preferencesRepository.parentalControlLevel
             ) { entities, level: Int ->
                 if (level >= 3) {
-                    entities.filter { !it.isUserProtected }
+                    entities.filter { !it.isAdult && !it.isUserProtected }
                 } else {
                     entities
                 }
@@ -998,7 +1002,7 @@ class SeriesRepositoryImpl @Inject constructor(
                         ),
                         preferencesRepository.parentalControlLevel
                     ) { entities, level ->
-                        if (level >= 3) entities.filter { !it.isUserProtected } else entities
+                        if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
                     }.map { entities ->
                         entities.map { it.toDomain() }
                             .rankSearchResults(normalizedSearch) { it.name }
@@ -1017,7 +1021,7 @@ class SeriesRepositoryImpl @Inject constructor(
                                         seriesDao.getTopRatedByCategoryPreview(query.providerId, categoryId, fetchLimit),
                                         preferencesRepository.parentalControlLevel
                                     ) { entities, level ->
-                                        if (level >= 3) entities.filter { !it.isUserProtected } else entities
+                                        if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
                                     }.map { entities -> entities.map { it.toDomain() } }
                                 )
                             }
@@ -1032,7 +1036,7 @@ class SeriesRepositoryImpl @Inject constructor(
                                         seriesDao.getReleasedByCategoryPreview(query.providerId, categoryId, fetchLimit),
                                         preferencesRepository.parentalControlLevel
                                     ) { entities, level ->
-                                        if (level >= 3) entities.filter { !it.isUserProtected } else entities
+                                        if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
                                     }.map { entities -> entities.map { it.toDomain() } }
                                 )
                             }
@@ -1040,7 +1044,7 @@ class SeriesRepositoryImpl @Inject constructor(
                             seriesDao.getReleasedPreview(query.providerId, fetchLimit),
                             preferencesRepository.parentalControlLevel
                         ) { entities, level ->
-                            if (level >= 3) entities.filter { !it.isUserProtected } else entities
+                            if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
                         }.map { entities -> entities.map { it.toDomain() } }
                     }
                     query.sortBy == LibrarySortBy.UPDATED || query.filterBy.type == LibraryFilterType.RECENTLY_UPDATED -> {
@@ -1052,7 +1056,7 @@ class SeriesRepositoryImpl @Inject constructor(
                                         seriesDao.getFreshByCategoryPreview(query.providerId, categoryId, fetchLimit),
                                         preferencesRepository.parentalControlLevel
                                     ) { entities, level ->
-                                        if (level >= 3) entities.filter { !it.isUserProtected } else entities
+                                        if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
                                     }.map { entities -> entities.map { it.toDomain() } }
                                 )
                             }
@@ -1067,7 +1071,7 @@ class SeriesRepositoryImpl @Inject constructor(
                                         seriesDao.getByCategoryPage(query.providerId, categoryId, fetchLimit, 0),
                                         preferencesRepository.parentalControlLevel
                                     ) { entities, level ->
-                                        if (level >= 3) entities.filter { !it.isUserProtected } else entities
+                                        if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
                                     }.map { entities -> entities.map { it.toDomain() } }
                                 )
                             }
@@ -1075,7 +1079,7 @@ class SeriesRepositoryImpl @Inject constructor(
                             seriesDao.getByProviderPage(query.providerId, fetchLimit, 0),
                             preferencesRepository.parentalControlLevel
                         ) { entities, level ->
-                            if (level >= 3) entities.filter { !it.isUserProtected } else entities
+                            if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
                         }.map { entities -> entities.map { it.toDomain() } }
                     }
                 }
@@ -1091,7 +1095,7 @@ class SeriesRepositoryImpl @Inject constructor(
                                 seriesDao.getFavoritesByCategoryPage(query.providerId, categoryId, fetchLimit, 0),
                                 preferencesRepository.parentalControlLevel
                             ) { entities, level ->
-                                if (level >= 3) entities.filter { !it.isUserProtected } else entities
+                                if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
                             }.map { entities -> entities.map { it.toDomain() } }
                         )
                     }
@@ -1099,7 +1103,7 @@ class SeriesRepositoryImpl @Inject constructor(
                     seriesDao.getFavoritesByProviderPage(query.providerId, fetchLimit, 0),
                     preferencesRepository.parentalControlLevel
                 ) { entities, level ->
-                    if (level >= 3) entities.filter { !it.isUserProtected } else entities
+                    if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
                 }.map { entities -> entities.map { it.toDomain() } }
             }
             normalizedSearch.isBlank() &&
@@ -1113,7 +1117,7 @@ class SeriesRepositoryImpl @Inject constructor(
                                 seriesDao.getInProgressByCategoryPage(query.providerId, categoryId, fetchLimit, 0),
                                 preferencesRepository.parentalControlLevel
                             ) { entities, level ->
-                                if (level >= 3) entities.filter { !it.isUserProtected } else entities
+                                if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
                             }.map { entities -> entities.map { it.toDomain() } }
                         )
                     }
@@ -1121,7 +1125,7 @@ class SeriesRepositoryImpl @Inject constructor(
                     seriesDao.getInProgressByProviderPage(query.providerId, fetchLimit, 0),
                     preferencesRepository.parentalControlLevel
                 ) { entities, level ->
-                    if (level >= 3) entities.filter { !it.isUserProtected } else entities
+                    if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
                 }.map { entities -> entities.map { it.toDomain() } }
             }
             normalizedSearch.isBlank() &&
@@ -1135,7 +1139,7 @@ class SeriesRepositoryImpl @Inject constructor(
                                 seriesDao.getUnwatchedByCategoryPage(query.providerId, categoryId, fetchLimit, 0),
                                 preferencesRepository.parentalControlLevel
                             ) { entities, level ->
-                                if (level >= 3) entities.filter { !it.isUserProtected } else entities
+                                if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
                             }.map { entities -> entities.map { it.toDomain() } }
                         )
                     }
@@ -1143,7 +1147,7 @@ class SeriesRepositoryImpl @Inject constructor(
                     seriesDao.getUnwatchedByProviderPage(query.providerId, fetchLimit, 0),
                     preferencesRepository.parentalControlLevel
                 ) { entities, level ->
-                    if (level >= 3) entities.filter { !it.isUserProtected } else entities
+                    if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
                 }.map { entities -> entities.map { it.toDomain() } }
             }
             normalizedSearch.isBlank() &&
@@ -1157,7 +1161,7 @@ class SeriesRepositoryImpl @Inject constructor(
                                 seriesDao.getByRecentActivityCategoryPage(query.providerId, categoryId, fetchLimit, 0),
                                 preferencesRepository.parentalControlLevel
                             ) { entities, level ->
-                                if (level >= 3) entities.filter { !it.isUserProtected } else entities
+                                if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
                             }.map { entities -> entities.map { it.toDomain() } }
                         )
                     }
@@ -1165,7 +1169,7 @@ class SeriesRepositoryImpl @Inject constructor(
                     seriesDao.getByRecentActivityProviderPage(query.providerId, fetchLimit, 0),
                     preferencesRepository.parentalControlLevel
                 ) { entities, level ->
-                    if (level >= 3) entities.filter { !it.isUserProtected } else entities
+                    if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
                 }.map { entities -> entities.map { it.toDomain() } }
             }
             else -> null
@@ -1184,7 +1188,7 @@ class SeriesRepositoryImpl @Inject constructor(
                     source,
                     preferencesRepository.parentalControlLevel
                 ) { entities, level ->
-                    if (level >= 3) entities.filter { !it.isUserProtected } else entities
+                    if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
                 }.map { entities -> entities.map { it.toDomain() } }
             )
         }
@@ -1542,7 +1546,7 @@ class SeriesRepositoryImpl @Inject constructor(
         val ordered = ids.mapNotNull { id ->
             byId[id]?.takeIf {
                 (query.sortBy != LibrarySortBy.RATING || it.rating > 0) &&
-                    (!hideProtected || !it.isUserProtected) && it.categoryId !in hiddenCategories &&
+                    (!hideProtected || !it.isAdult && !it.isUserProtected) && it.categoryId !in hiddenCategories &&
                     (query.categoryId == null || it.categoryId == query.categoryId)
             }?.let { if (id in favoriteIds) it.copy(isFavorite = true) else it }
         }
@@ -1626,7 +1630,7 @@ class SeriesRepositoryImpl @Inject constructor(
                 return true
             }
             val visibleBatch = if (parentalLevel >= 3) {
-                batch.filterNot { it.isUserProtected }
+                batch.filterNot { it.isAdult || it.isUserProtected }
             } else {
                 batch
             }

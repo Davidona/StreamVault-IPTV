@@ -148,6 +148,25 @@ class SeriesRepositoryImplTest {
     }
 
     @Test
+    fun `hidden level drops adult and locked series from id lists and previews`() = runTest {
+        val rows = listOf(
+            SeriesBrowseEntity(id = 1L, seriesId = 101L, name = "Open", providerId = 7L),
+            SeriesBrowseEntity(id = 2L, seriesId = 102L, name = "Adult", providerId = 7L, isAdult = true),
+            SeriesBrowseEntity(id = 3L, seriesId = 103L, name = "Locked", providerId = 7L, isUserProtected = true)
+        )
+        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(3))
+        whenever(seriesDao.getByIds(listOf(1L, 2L, 3L))).thenReturn(flowOf(rows))
+        whenever(seriesDao.getTopRatedPreview(7L, 10)).thenReturn(flowOf(rows))
+        val repository = createRepository()
+
+        val byIds = repository.getSeriesByIds(listOf(1L, 2L, 3L)).first()
+        val topRated = repository.getTopRatedPreview(7L, 10).first()
+
+        assertThat(byIds.map { it.id }).containsExactly(1L)
+        assertThat(topRated.map { it.id }).containsExactly(1L)
+    }
+
+    @Test
     fun `getSeriesByCategory does not hydrate xtream category when local cache is empty`() = runTest {
         whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
         whenever(preferencesRepository.xtreamBase64TextCompatibility).thenReturn(flowOf(false))

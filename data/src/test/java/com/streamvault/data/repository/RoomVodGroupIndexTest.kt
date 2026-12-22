@@ -9,6 +9,7 @@ import com.streamvault.data.local.entity.SeriesEntity
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.VodDuplicateConfidence
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
@@ -86,6 +87,24 @@ class RoomVodGroupIndexTest {
         val temple = page.slots.filter { slot -> slot.memberIds.any(ids::contains) }
         assertThat(temple.single().memberIds).containsExactly(ids[0])
         assertThat(page.totalCount).isEqualTo(51)
+    }
+
+    @Test
+    fun hiddenLevelQueriesLeaveOutAdultAndLockedTitles() = runBlocking<Unit> {
+        val dao = database.movieDao()
+        val open = dao.insert(MovieEntity(name = "Open title", streamId = 1, providerId = PROVIDER, categoryId = 1))
+        dao.insert(MovieEntity(name = "Adult title", streamId = 2, providerId = PROVIDER, categoryId = 1, isAdult = true))
+        dao.insert(MovieEntity(name = "Locked title", streamId = 3, providerId = PROVIDER, categoryId = 1, isUserProtected = true))
+
+        val page = index.page(ContentType.MOVIE, request(hideProtected = true))!!
+        assertThat(page.slots.flatMap { it.memberIds }).containsExactly(open)
+        assertThat(page.totalCount).isEqualTo(1)
+        assertThat(dao.getGroupingRows(PROVIDER, null, true, "LIBRARY").map { it.id }).containsExactly(open)
+        assertThat(dao.getByProviderUnprotected(PROVIDER).first().map { it.id }).containsExactly(open)
+        assertThat(dao.getByCategoryUnprotected(PROVIDER, 1).first().map { it.id }).containsExactly(open)
+        assertThat(
+            dao.searchPage(PROVIDER, "title*", "title", "title%", includeProtected = 0, limit = 10, offset = 0).map { it.id }
+        ).containsExactly(open)
     }
 
     @Test

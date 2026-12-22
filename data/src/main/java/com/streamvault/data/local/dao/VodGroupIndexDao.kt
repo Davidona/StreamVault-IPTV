@@ -53,7 +53,7 @@ interface VodGroupIndexDao {
         LEFT JOIN vod_group_members g ON g.content_type = 'MOVIE' AND g.content_id = m.id
         WHERE m.provider_id = :providerId
           AND (:categoryId IS NULL OR m.category_id = :categoryId)
-          AND (:hideProtected = 0 OR m.is_user_protected = 0)
+          AND (:hideProtected = 0 OR (m.is_user_protected = 0 AND m.is_adult = 0))
           AND (:sortBy != 'RATING' OR m.rating > 0)
           AND (m.category_id IS NULL OR m.category_id NOT IN (:hiddenCategoryIds))
         GROUP BY 1
@@ -84,7 +84,7 @@ interface VodGroupIndexDao {
         LEFT JOIN vod_group_members g ON g.content_type = 'MOVIE' AND g.content_id = m.id
         WHERE m.provider_id = :providerId
           AND (:categoryId IS NULL OR m.category_id = :categoryId)
-          AND (:hideProtected = 0 OR m.is_user_protected = 0)
+          AND (:hideProtected = 0 OR (m.is_user_protected = 0 AND m.is_adult = 0))
           AND (:sortBy != 'RATING' OR m.rating > 0)
           AND (m.category_id IS NULL OR m.category_id NOT IN (:hiddenCategoryIds))
         """
@@ -107,7 +107,7 @@ interface VodGroupIndexDao {
           AND (:includeLikely = 1 OR g.confidence != 'LIKELY')
           AND m.provider_id = :providerId
           AND (:categoryId IS NULL OR m.category_id = :categoryId)
-          AND (:hideProtected = 0 OR m.is_user_protected = 0)
+          AND (:hideProtected = 0 OR (m.is_user_protected = 0 AND m.is_adult = 0))
           AND (:sortBy != 'RATING' OR m.rating > 0)
           AND (m.category_id IS NULL OR m.category_id NOT IN (:hiddenCategoryIds))
         ORDER BY g.content_id
@@ -131,7 +131,7 @@ interface VodGroupIndexDao {
         LEFT JOIN vod_group_members g ON g.content_type = 'SERIES' AND g.content_id = s.id
         WHERE s.provider_id = :providerId
           AND (:categoryId IS NULL OR s.category_id = :categoryId)
-          AND (:hideProtected = 0 OR s.is_user_protected = 0)
+          AND (:hideProtected = 0 OR (s.is_user_protected = 0 AND s.is_adult = 0))
           AND (:sortBy != 'RATING' OR s.rating > 0)
           AND (s.category_id IS NULL OR s.category_id NOT IN (:hiddenCategoryIds))
         GROUP BY 1
@@ -161,7 +161,7 @@ interface VodGroupIndexDao {
         LEFT JOIN vod_group_members g ON g.content_type = 'SERIES' AND g.content_id = s.id
         WHERE s.provider_id = :providerId
           AND (:categoryId IS NULL OR s.category_id = :categoryId)
-          AND (:hideProtected = 0 OR s.is_user_protected = 0)
+          AND (:hideProtected = 0 OR (s.is_user_protected = 0 AND s.is_adult = 0))
           AND (:sortBy != 'RATING' OR s.rating > 0)
           AND (s.category_id IS NULL OR s.category_id NOT IN (:hiddenCategoryIds))
         """
@@ -184,7 +184,7 @@ interface VodGroupIndexDao {
           AND (:includeLikely = 1 OR g.confidence != 'LIKELY')
           AND s.provider_id = :providerId
           AND (:categoryId IS NULL OR s.category_id = :categoryId)
-          AND (:hideProtected = 0 OR s.is_user_protected = 0)
+          AND (:hideProtected = 0 OR (s.is_user_protected = 0 AND s.is_adult = 0))
           AND (:sortBy != 'RATING' OR s.rating > 0)
           AND (s.category_id IS NULL OR s.category_id NOT IN (:hiddenCategoryIds))
         ORDER BY g.content_id

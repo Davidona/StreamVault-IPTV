@@ -1186,6 +1186,7 @@ class MovieRepositoryImplTest {
             rating = 7.9f
         ).copy(releaseDate = "2016-11-11", year = "2016")
         whenever(movieDao.getByIds(listOf(101L, 102L))).thenReturn(flowOf(listOf(hdVersion, fhdVersion)))
+        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
 
         val result = createRepository(
             duplicateHandlingMode = VodDuplicateHandlingMode.SMART,
@@ -1194,6 +1195,26 @@ class MovieRepositoryImplTest {
 
         assertThat(result.map { it.id }).containsExactly(101L, 102L).inOrder()
         assertThat(result.all { it.variants.isEmpty() }).isTrue()
+    }
+
+    @Test
+    fun `hidden level drops adult and locked movies from id lists and previews`() = runTest {
+        val open = movieEntity(id = 101L, name = "Open", genre = "Drama", categoryId = 42L, rating = 7f)
+        val adult = movieEntity(id = 102L, name = "Adult", genre = "Drama", categoryId = 42L, rating = 8f)
+            .copy(isAdult = true)
+        val locked = movieEntity(id = 103L, name = "Locked", genre = "Drama", categoryId = 42L, rating = 9f)
+            .copy(isUserProtected = true)
+        val rows = listOf(open, adult, locked)
+        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(3))
+        whenever(movieDao.getByIds(listOf(101L, 102L, 103L))).thenReturn(flowOf(rows))
+        whenever(movieDao.getTopRatedPreview(7L, 10)).thenReturn(flowOf(rows))
+        val repository = createRepository()
+
+        val byIds = repository.getMoviesByIds(listOf(101L, 102L, 103L)).first()
+        val topRated = repository.getTopRatedPreview(7L, 10).first()
+
+        assertThat(byIds.map { it.id }).containsExactly(101L)
+        assertThat(topRated.map { it.id }).containsExactly(101L)
     }
 
     @Test

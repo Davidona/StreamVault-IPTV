@@ -1370,7 +1370,7 @@ interface MovieDao : UserContentBindingQueries {
         FROM movies
         WHERE provider_id = :providerId
           AND (:categoryId IS NULL OR category_id = :categoryId)
-          AND (:hideProtected = 0 OR is_user_protected = 0)
+          AND (:hideProtected = 0 OR (is_user_protected = 0 AND is_adult = 0))
           AND (:sortBy != 'RATING' OR rating > 0)
         ORDER BY CASE WHEN :sortBy = 'RATING' THEN rating END DESC,
                  CASE WHEN :sortBy = 'RELEASE' THEN COALESCE(release_date, '') END DESC,
@@ -1395,7 +1395,7 @@ interface MovieDao : UserContentBindingQueries {
     fun getByProvider(providerId: Long): Flow<List<MovieBrowseEntity>>
 
     /** SQL-level parental filter — avoids loading protected items into memory. */
-    @Query("SELECT * FROM movies WHERE provider_id = :providerId AND is_user_protected = 0 ORDER BY added_at DESC, name ASC, id ASC")
+    @Query("SELECT * FROM movies WHERE provider_id = :providerId AND is_user_protected = 0 AND is_adult = 0 ORDER BY added_at DESC, name ASC, id ASC")
     fun getByProviderUnprotected(providerId: Long): Flow<List<MovieBrowseEntity>>
 
     @Query("SELECT id, name, genre, category_name, year FROM movies WHERE provider_id = :providerId AND id > :lastId ORDER BY id ASC LIMIT :limit")
@@ -1760,7 +1760,7 @@ interface MovieDao : UserContentBindingQueries {
     ): List<MovieBrowseEntity>
 
     /** SQL-level parental filter per category. */
-    @Query("SELECT * FROM movies WHERE provider_id = :providerId AND category_id = :categoryId AND is_user_protected = 0 ORDER BY added_at DESC, name ASC, id ASC")
+    @Query("SELECT * FROM movies WHERE provider_id = :providerId AND category_id = :categoryId AND is_user_protected = 0 AND is_adult = 0 ORDER BY added_at DESC, name ASC, id ASC")
     fun getByCategoryUnprotected(providerId: Long, categoryId: Long): Flow<List<MovieBrowseEntity>>
 
     @Query("SELECT * FROM movies WHERE provider_id = :providerId AND category_id = :categoryId ORDER BY added_at DESC, name ASC, id ASC LIMIT :limit OFFSET :offset")
@@ -1987,7 +1987,7 @@ interface MovieDao : UserContentBindingQueries {
         JOIN movies_fts ON m.id = movies_fts.rowid
         WHERE m.provider_id = :providerId
           AND movies_fts MATCH :query
-          AND (:includeProtected != 0 OR m.is_user_protected = 0)
+          AND (:includeProtected != 0 OR (m.is_user_protected = 0 AND m.is_adult = 0))
         ORDER BY
           CASE
             WHEN LOWER(m.name) = LOWER(:rawQuery) THEN 0
@@ -2016,7 +2016,7 @@ interface MovieDao : UserContentBindingQueries {
         WHERE m.provider_id = :providerId
           AND m.category_id = :categoryId
           AND movies_fts MATCH :query
-          AND (:includeProtected != 0 OR m.is_user_protected = 0)
+          AND (:includeProtected != 0 OR (m.is_user_protected = 0 AND m.is_adult = 0))
         ORDER BY
           CASE
             WHEN LOWER(m.name) = LOWER(:rawQuery) THEN 0
@@ -2417,7 +2417,7 @@ interface SeriesDao : UserContentBindingQueries {
         FROM series
         WHERE provider_id = :providerId
           AND (:categoryId IS NULL OR category_id = :categoryId)
-          AND (:hideProtected = 0 OR is_user_protected = 0)
+          AND (:hideProtected = 0 OR (is_user_protected = 0 AND is_adult = 0))
           AND (:sortBy != 'RATING' OR rating > 0)
         ORDER BY CASE WHEN :sortBy = 'RATING' THEN rating END DESC,
                  CASE WHEN :sortBy = 'RELEASE' THEN COALESCE(release_date, '') END DESC,
@@ -3149,7 +3149,7 @@ interface SeriesDao : UserContentBindingQueries {
         JOIN series_fts ON s.id = series_fts.rowid
         WHERE s.provider_id = :providerId
           AND series_fts MATCH :query
-          AND (:includeProtected != 0 OR s.is_user_protected = 0)
+          AND (:includeProtected != 0 OR (s.is_user_protected = 0 AND s.is_adult = 0))
         ORDER BY
           CASE
             WHEN LOWER(s.name) = LOWER(:rawQuery) THEN 0
@@ -3178,7 +3178,7 @@ interface SeriesDao : UserContentBindingQueries {
         WHERE s.provider_id = :providerId
           AND s.category_id = :categoryId
           AND series_fts MATCH :query
-          AND (:includeProtected != 0 OR s.is_user_protected = 0)
+          AND (:includeProtected != 0 OR (s.is_user_protected = 0 AND s.is_adult = 0))
         ORDER BY
           CASE
             WHEN LOWER(s.name) = LOWER(:rawQuery) THEN 0
