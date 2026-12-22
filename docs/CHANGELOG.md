@@ -8,6 +8,7 @@ All notable product changes are recorded in this document.
 
 - Greek, Hebrew, Chinese, Croatian, Polish, Norwegian, Korean and Romanian: the texts for "Schedule by time" and for starting, scheduling and stopping a recording were unreadable symbols. They are readable again.
 - Leaving the player while the "Resume?" question was open no longer erases your saved position.
+- While a repeating recording runs, the player now shows it as recording and "Stop recording" stops it, instead of cancelling the next run and ending the series.
 
 ## [1.3.0]
 

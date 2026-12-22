@@ -1261,11 +1261,7 @@ class PlayerViewModel @Inject constructor(
 
     internal fun refreshCurrentChannelRecording(items: List<RecordingItem> = _recordingItems.value) {
         val channelId = currentChannelFlow.value?.id ?: -1L
-        currentChannelFlowRecording.value = items.firstOrNull {
-            it.providerId == currentProviderId &&
-                it.channelId == channelId &&
-                (it.status == RecordingStatus.RECORDING || it.status == RecordingStatus.SCHEDULED)
-        }
+        currentChannelFlowRecording.value = selectChannelRecording(items, currentProviderId, channelId)
     }
 
     private fun handleRecordingStateChanges(

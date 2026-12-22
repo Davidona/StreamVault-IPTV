@@ -8,6 +8,7 @@ import com.streamvault.domain.manager.ScheduledRecordingConflict
 import com.streamvault.domain.model.LivePlaybackIdentity
 import com.streamvault.domain.model.RecordingItem
 import com.streamvault.domain.model.RecordingRequest
+import com.streamvault.domain.model.RecordingStatus
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.usecase.ScheduleRecording
 import com.streamvault.domain.usecase.ScheduleRecordingCommand
@@ -16,6 +17,20 @@ import com.streamvault.domain.usecase.ScheduleRecordingWindowCommand
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharedFlow
 import javax.inject.Inject
+
+/**
+ * The recording the player shows and stops for a channel: the running one, else the next scheduled
+ * one. A repeating recording has both at once, because the next run is created when one starts.
+ */
+internal fun selectChannelRecording(
+    items: List<RecordingItem>,
+    providerId: Long,
+    channelId: Long
+): RecordingItem? {
+    val channelItems = items.filter { it.providerId == providerId && it.channelId == channelId }
+    return channelItems.firstOrNull { it.status == RecordingStatus.RECORDING }
+        ?: channelItems.filter { it.status == RecordingStatus.SCHEDULED }.minByOrNull { it.scheduledStartMs }
+}
 
 /** Owns recording observation and player-originated recording commands. */
 class PlayerRecordingCoordinator @Inject constructor(
