@@ -11,6 +11,7 @@ All notable product changes are recorded in this document.
 - While a repeating recording runs, the player now shows it as recording and "Stop recording" stops it, instead of cancelling the next run and ending the series.
 - A temporary empty answer from an Xtream provider no longer wipes your movie or series library, categories and parental locks; the app keeps what you have and tries again.
 - New movies and series added by your provider to a locked category are now locked too, and ones that had slipped through get locked at the next library update.
+- On Android 7.1 to 10, a Stalker sync no longer fails and loses the new live channels when one channel category cannot be loaded.
 
 ## [1.3.0]
 
