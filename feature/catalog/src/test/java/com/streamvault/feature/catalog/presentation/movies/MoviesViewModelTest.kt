@@ -1,5 +1,7 @@
 package com.streamvault.feature.catalog.presentation.movies
 
+import com.streamvault.domain.repository.CategoryRepository
+import com.streamvault.feature.catalog.presentation.vod.VodParentalAccess
 import com.streamvault.domain.repository.CombinedM3uRepository
 import com.streamvault.domain.usecase.ObserveVodSectionSource
 import android.content.Context
@@ -124,6 +126,13 @@ class MoviesViewModelTest {
                 }
             ),
             parentalControlManager = mock<ParentalControlManager>(defaultAnswer = flowDefaults),
+            vodParentalAccess = VodParentalAccess(
+                preferencesRepository,
+                mock<CategoryRepository>(defaultAnswer = flowDefaults),
+                mock<ParentalControlManager>(defaultAnswer = flowDefaults),
+                repository,
+                mock()
+            ),
             m3uClassificationRepository = mock<M3uClassificationRepository>(),
             traktFavorites = NoopTraktFavorites(),
             traktAccount = account,

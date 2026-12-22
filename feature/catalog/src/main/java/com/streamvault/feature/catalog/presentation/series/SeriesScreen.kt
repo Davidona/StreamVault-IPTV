@@ -180,6 +180,36 @@ private fun SeriesScreenBody(
     var pendingSeries by remember { mutableStateOf<Series?>(null) }
     var pendingCategory by remember { mutableStateOf<Category?>(null) }
     var pendingContinueWatchingRemoval by remember { mutableStateOf<PlaybackHistory?>(null) }
+    var pendingContinueWatchingAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val pinScope = rememberCoroutineScope()
+    // Continue Watching plays without passing a title card, so it asks for the PIN here.
+    val runWithPin: (PlaybackHistory, () -> Unit) -> Unit = { history, action ->
+        pinScope.launch {
+            if (viewModel.requiresPin(history)) {
+                pinError = null
+                pendingContinueWatchingAction = action
+                showPinDialog = true
+            } else {
+                action()
+            }
+        }
+    }
+    val playContinueWatching: (PlaybackHistory) -> Unit = { history ->
+        runWithPin(history) { onContinueWatchingPlay(history) }
+    }
+    val openContinueWatchingDetails: (PlaybackHistory) -> Unit = { history ->
+        runWithPin(history) {
+            val rawSeriesId = history.seriesId ?: history.contentId
+            val presentedSeries = uiState.libraryLensRows[SeriesLibraryLens.CONTINUE].orEmpty().firstOrNull { series ->
+                series.rawSeriesIdsForNavigation().contains(rawSeriesId)
+            }
+            if (presentedSeries != null) {
+                onSeriesClick(presentedSeries)
+            } else {
+                onSeriesIdClick(rawSeriesId)
+            }
+        }
+    }
 
     HandleVodUserMessage(
         userMessage = uiState.userMessage,
@@ -200,14 +230,17 @@ private fun SeriesScreenBody(
             pinError = null
             pendingSeries = null
             pendingCategory = null
+            pendingContinueWatchingAction = null
         },
         onVerified = {
             showPinDialog = false
             pinError = null
             pendingSeries?.let(onSeriesClick)
             pendingCategory?.let(viewModel::unlockCategory)
+            pendingContinueWatchingAction?.invoke()
             pendingSeries = null
             pendingCategory = null
+            pendingContinueWatchingAction = null
         },
         onErrorChange = { pinError = it },
         verifyPin = viewModel::verifyPin,
@@ -237,7 +270,8 @@ private fun SeriesScreenBody(
                 onSeriesClick = onSeriesClick,
                 onSeriesIdClick = onSeriesIdClick,
                 onFeaturedPlay = onFeaturedPlay,
-                onContinueWatchingPlay = onContinueWatchingPlay,
+                onContinueWatchingPlay = playContinueWatching,
+                onContinueWatchingOpenDetails = openContinueWatchingDetails,
                 onRequestContinueWatchingRemoval = { pendingContinueWatchingRemoval = it },
                 onProtectedSeriesClick = { series ->
                     pendingCategory = null
@@ -326,7 +360,8 @@ private fun SeriesScreenBody(
                 onRequestContinueWatchingRemoval = { pendingContinueWatchingRemoval = it },
                 onContinueWatchingRemove = viewModel::onRemoveContinueWatching,
                 onContinueWatchingMarkWatched = (viewModel::onMarkContinueWatchingWatched).takeUnless { isIncognito },
-                onContinueWatchingPlay = onContinueWatchingPlay,
+                onContinueWatchingPlay = playContinueWatching,
+                onContinueWatchingOpenDetails = openContinueWatchingDetails,
                 onProtectedSeriesClick = { series ->
                     pendingCategory = null
                     pendingSeries = series
@@ -456,6 +491,7 @@ private fun SeriesVodContent(
     onContinueWatchingRemove: (PlaybackHistory) -> Unit,
     onContinueWatchingMarkWatched: ((PlaybackHistory) -> Unit)?,
     onContinueWatchingPlay: (PlaybackHistory) -> Unit,
+    onContinueWatchingOpenDetails: (PlaybackHistory) -> Unit,
     selectedFilterType: LibraryFilterType,
     onSelectedFilterTypeChange: (LibraryFilterType) -> Unit,
     selectedSortBy: LibrarySortBy,
@@ -502,7 +538,6 @@ private fun SeriesVodContent(
     val traktTrendingLabel = stringResource(R.string.trakt_discovery_trending_series)
     val traktPopularLabel = stringResource(R.string.trakt_discovery_popular_series)
     val favoriteSeries = uiState.seriesByCategory[uiState.favoriteCategoryKey].orEmpty()
-    val continueSeries = uiState.libraryLensRows[SeriesLibraryLens.CONTINUE].orEmpty()
     val freshSeries = uiState.libraryLensRows[SeriesLibraryLens.FRESH].orEmpty()
     val topRatedSeries = uiState.libraryLensRows[SeriesLibraryLens.TOP_RATED].orEmpty()
     val continueWatching = uiState.continueWatching
@@ -884,24 +919,13 @@ private fun SeriesVodContent(
             }
             if (continueWatching.isNotEmpty()) {
             item(key = "continue_watching") {
-                val openContinueWatchingDetails: (PlaybackHistory) -> Unit = { history ->
-                    val rawSeriesId = history.seriesId ?: history.contentId
-                    val presentedSeries = continueSeries.firstOrNull { series ->
-                        series.rawSeriesIdsForNavigation().contains(rawSeriesId)
-                    }
-                    if (presentedSeries != null) {
-                        onSeriesClick(presentedSeries)
-                    } else {
-                        onSeriesIdClick(rawSeriesId)
-                    }
-                }
                 ContinueWatchingRow(
                         items = continueWatching,
-                        onItemClick = openContinueWatchingDetails,
+                        onItemClick = onContinueWatchingOpenDetails,
                         menu = ContinueWatchingMenuActions(
                             onResume = onContinueWatchingPlay,
                             onRemove = onContinueWatchingRemove,
-                            onOpenDetails = openContinueWatchingDetails,
+                            onOpenDetails = onContinueWatchingOpenDetails,
                             onMarkWatched = onContinueWatchingMarkWatched
                         )
                     )

@@ -201,6 +201,12 @@ fun DashboardScreen(
     val openSeries: (Series) -> Unit = { series ->
         runWithPin({ viewModel.requiresPin(series) }) { onSeriesClick(series) }
     }
+    val playHistory: (PlaybackHistory) -> Unit = { history ->
+        runWithPin({ viewModel.requiresPin(history) }) { onPlaybackHistoryClick(history) }
+    }
+    val openHistoryDetails: (PlaybackHistory) -> Unit = { history ->
+        runWithPin({ viewModel.requiresPin(history) }) { onOpenHistoryDetails(history) }
+    }
     ProtectedVodPinDialog(
         visible = pendingPinAction != null,
         error = pinError,
@@ -349,8 +355,8 @@ fun DashboardScreen(
                     onMovieClick = openMovie,
                     onPlayMovie = playMovie,
                     onSeriesClick = openSeries,
-                    onPlaybackHistoryClick = onPlaybackHistoryClick,
-                    onOpenHistoryDetails = onOpenHistoryDetails,
+                    onPlaybackHistoryClick = playHistory,
+                    onOpenHistoryDetails = openHistoryDetails,
                     stremioContent = stremioContent
                 )
                 return@scaffold
@@ -390,13 +396,13 @@ fun DashboardScreen(
             }
             val presentedSeriesFor: (PlaybackHistory) -> Series? = { history -> uiState.continueWatchingSeries.presentedFor(history) }
             val onContinueWatchingItemClick: (PlaybackHistory) -> Unit = { history ->
-                presentedSeriesFor(history)?.let(openSeries) ?: onPlaybackHistoryClick(history)
+                presentedSeriesFor(history)?.let(openSeries) ?: playHistory(history)
             }
             val continueWatchingMenu = ContinueWatchingMenuActions(
-                onResume = onPlaybackHistoryClick,
+                onResume = playHistory,
                 onRemove = viewModel::onRemoveContinueWatching,
                 onOpenDetails = { history ->
-                    presentedSeriesFor(history)?.let(openSeries) ?: onOpenHistoryDetails(history)
+                    presentedSeriesFor(history)?.let(openSeries) ?: openHistoryDetails(history)
                 },
                 onMarkWatched = (viewModel::onMarkContinueWatchingWatched).takeUnless { isIncognito }
             )
@@ -427,11 +433,11 @@ fun DashboardScreen(
                                 resolve = viewModel::resolveHomeHero,
                                 topInset = LocalTopBarContentInset.current,
                                 actionModifier = initialFocusModifier,
-                                onResume = onPlaybackHistoryClick,
+                                onResume = playHistory,
                                 onPlayMovie = playMovie,
                                 onOpenSeries = openSeries,
                                 onOpenMovie = openMovie,
-                                onOpenHistoryDetails = onOpenHistoryDetails
+                                onOpenHistoryDetails = openHistoryDetails
                             )
                         }
                     }
@@ -602,7 +608,7 @@ fun DashboardScreen(
                     AppHomeDashboardShelf.CONTINUE_WATCHING_MOVIES -> ContinueWatchingRow(
                         title = stringResource(R.string.dashboard_continue_watching_movies),
                         items = uiState.continueWatchingMovies,
-                        onItemClick = onPlaybackHistoryClick,
+                        onItemClick = playHistory,
                         menu = continueWatchingMenu,
                         initialFocusModifier = initialFocusModifier.takeIf { initialFocusShelf == section } ?: Modifier
                     )

@@ -12,6 +12,7 @@ import com.streamvault.domain.model.ActiveLiveSource
 import com.streamvault.domain.model.AppHomeDashboardShelf
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.Channel
+import com.streamvault.domain.model.CombinedVodScope
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.Favorite
 import com.streamvault.domain.model.Movie
@@ -289,6 +290,7 @@ class DashboardViewModel @Inject constructor(
         liveProviderIds: List<Long>,
         combinedProfileId: Long?
     ): Flow<DashboardUiState> {
+        val combinedScopeId = combinedProfileId?.let(CombinedVodScope::scopeId)
         val movieShelf = preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.MOVIE)
             .flatMapLatest { hiddenCategoryIds ->
                 combine(
@@ -432,7 +434,7 @@ class DashboardViewModel @Inject constructor(
         val baseContentShelves = combine(
             observeFavoriteChannels(liveProviderIds).onStart { emit(emptyList()) },
             observeRecentChannels(liveProviderIds).onStart { emit(emptyList()) },
-            observeContinueWatching(liveProviderIds.toSet()).onStart { emit(ContinueWatchingShelf()) },
+            observeContinueWatching(liveProviderIds.toSet(), combinedScopeId).onStart { emit(ContinueWatchingShelf()) },
             movieShelf.onStart { emit(emptyList()) },
             seriesShelf.onStart { emit(emptyList()) }
         ) { favoriteChannels, recentChannels, continueWatchingShelf, recentMovies, recentSeries ->
@@ -451,8 +453,10 @@ class DashboardViewModel @Inject constructor(
             baseContentShelves,
             observeFavoriteMovies(liveProviderIds).onStart { emit(emptyList()) },
             observeFavoriteSeries(liveProviderIds).onStart { emit(emptyList()) },
-            observeContinueWatchingByScope(liveProviderIds.toSet(), ContinueWatchingScope.MOVIES).onStart { emit(emptyList()) },
-            observeContinueWatchingByScope(liveProviderIds.toSet(), ContinueWatchingScope.SERIES).onStart { emit(emptyList()) }
+            observeContinueWatchingByScope(liveProviderIds.toSet(), ContinueWatchingScope.MOVIES, combinedScopeId)
+                .onStart { emit(emptyList()) },
+            observeContinueWatchingByScope(liveProviderIds.toSet(), ContinueWatchingScope.SERIES, combinedScopeId)
+                .onStart { emit(emptyList()) }
         ) { shelves, favoriteMovies, favoriteSeries, continueWatchingMovies, continueWatchingSeriesItems ->
             shelves.copy(
                 favoriteMovies = favoriteMovies,
@@ -585,6 +589,8 @@ class DashboardViewModel @Inject constructor(
 
     suspend fun requiresPin(series: Series): Boolean = vodParentalAccess.requiresPin(series)
 
+    suspend fun requiresPin(history: PlaybackHistory): Boolean = vodParentalAccess.requiresPin(history)
+
     suspend fun verifyPin(pin: String): Boolean = preferencesRepository.verifyParentalPin(pin)
 
     suspend fun explainRejectedPin(): com.streamvault.domain.usecase.ParentalPinRejection =
@@ -653,11 +659,17 @@ class DashboardViewModel @Inject constructor(
             ) { isAdult || isUserProtected }
         }
 
-    private fun observeContinueWatching(providerIds: Set<Long>): Flow<ContinueWatchingShelf> =
-        getContinueWatching(
-            providerIds = providerIds,
-            limit = CONTINUE_WATCHING_LIMIT,
-            scope = ContinueWatchingScope.ALL_VOD
+    private fun observeContinueWatching(
+        providerIds: Set<Long>,
+        combinedScopeId: Long?
+    ): Flow<ContinueWatchingShelf> =
+        vodParentalAccess.filterContinueWatching(
+            getContinueWatching(
+                providerIds = providerIds,
+                limit = CONTINUE_WATCHING_LIMIT,
+                scope = ContinueWatchingScope.ALL_VOD
+            ),
+            combinedScopeId
         ).flatMapLatest { result ->
             when (result) {
                 is ContinueWatchingResult.Items -> {
@@ -696,12 +708,16 @@ class DashboardViewModel @Inject constructor(
 
     private fun observeContinueWatchingByScope(
         providerIds: Set<Long>,
-        scope: ContinueWatchingScope
+        scope: ContinueWatchingScope,
+        combinedScopeId: Long?
     ): Flow<List<PlaybackHistory>> =
-        getContinueWatching(
-            providerIds = providerIds,
-            limit = CONTINUE_WATCHING_LIMIT,
-            scope = scope
+        vodParentalAccess.filterContinueWatching(
+            getContinueWatching(
+                providerIds = providerIds,
+                limit = CONTINUE_WATCHING_LIMIT,
+                scope = scope
+            ),
+            combinedScopeId
         ).map { result ->
             when (result) {
                 is ContinueWatchingResult.Items -> result.items

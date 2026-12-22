@@ -10,6 +10,7 @@ import com.streamvault.domain.policy.applyProviderCategoryDisplayPreferences
 import com.streamvault.domain.model.VodViewMode
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.manager.ParentalControlManager
+import com.streamvault.feature.catalog.presentation.vod.VodParentalAccess
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.CategorySortMode
 import com.streamvault.domain.model.ContentType
@@ -137,6 +138,7 @@ class SeriesViewModel @Inject constructor(
     private val getCustomCategories: GetCustomCategories,
     private val observeVodSectionSource: ObserveVodSectionSource,
     private val parentalControlManager: ParentalControlManager,
+    private val vodParentalAccess: VodParentalAccess,
     private val m3uClassificationRepository: M3uClassificationRepository,
     private val traktFavorites: TraktFavorites,
     private val traktAccount: TraktAccount,
@@ -728,10 +730,13 @@ class SeriesViewModel @Inject constructor(
                 .filterNotNull()
                 .collectLatest { provider ->
                     launch {
-                        continueWatchingOf(
-                            providerId = provider.id,
-                            limit = 20,
-                            scope = ContinueWatchingScope.SERIES
+                        vodParentalAccess.filterContinueWatching(
+                            continueWatchingOf(
+                                providerId = provider.id,
+                                limit = 20,
+                                scope = ContinueWatchingScope.SERIES
+                            ),
+                            scopeId = provider.id
                         )
                             .collect { result ->
                                 _uiState.update {
@@ -1114,6 +1119,8 @@ class SeriesViewModel @Inject constructor(
             else onOpenDetails(history.seriesId ?: history.contentId)
         }
     }
+
+    suspend fun requiresPin(history: PlaybackHistory): Boolean = vodParentalAccess.requiresPin(history)
 
     suspend fun verifyPin(pin: String): Boolean {
         return preferencesRepository.verifyParentalPin(pin)

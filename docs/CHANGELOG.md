@@ -20,6 +20,7 @@ All notable product changes are recorded in this document.
 - Stalker: opening a locked movie or series category no longer removes the lock from its titles, and new titles in it are locked too.
 - With parental control set to Hidden, adult movies and series no longer appear in the Movies and Series screens.
 - Locked movies and series opened from Home now ask for the parental PIN, as they already do in Movies, Series and Search.
+- Continue Watching now leaves out hidden categories and, with parental control set to Private or Hidden, protected titles; at Locked it asks for the PIN.
 
 ## [1.3.0]
 

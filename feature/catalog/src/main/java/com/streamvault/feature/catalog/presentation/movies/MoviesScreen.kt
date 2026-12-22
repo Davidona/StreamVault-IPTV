@@ -179,6 +179,26 @@ private fun MoviesScreenBody(
     var pendingMovie by remember { mutableStateOf<Movie?>(null) }
     var pendingCategory by remember { mutableStateOf<Category?>(null) }
     var pendingContinueWatchingRemoval by remember { mutableStateOf<PlaybackHistory?>(null) }
+    var pendingContinueWatchingAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val pinScope = rememberCoroutineScope()
+    // Continue Watching plays without passing a title card, so it asks for the PIN here.
+    val runWithPin: (PlaybackHistory, () -> Unit) -> Unit = { history, action ->
+        pinScope.launch {
+            if (viewModel.requiresPin(history)) {
+                pinError = null
+                pendingContinueWatchingAction = action
+                showPinDialog = true
+            } else {
+                action()
+            }
+        }
+    }
+    val playContinueWatching: (PlaybackHistory) -> Unit = { history ->
+        runWithPin(history) { onContinueWatchingPlay(history) }
+    }
+    val openContinueWatchingDetails: (PlaybackHistory) -> Unit = { history ->
+        runWithPin(history) { onContinueWatchingOpenDetails(history) }
+    }
 
     HandleVodUserMessage(
         userMessage = uiState.userMessage,
@@ -199,14 +219,17 @@ private fun MoviesScreenBody(
             pinError = null
             pendingMovie = null
             pendingCategory = null
+            pendingContinueWatchingAction = null
         },
         onVerified = {
             showPinDialog = false
             pinError = null
             pendingMovie?.let(onMovieClick)
             pendingCategory?.let(viewModel::unlockCategory)
+            pendingContinueWatchingAction?.invoke()
             pendingMovie = null
             pendingCategory = null
+            pendingContinueWatchingAction = null
         },
         onErrorChange = { pinError = it },
         verifyPin = viewModel::verifyPin,
@@ -235,8 +258,8 @@ private fun MoviesScreenBody(
                 isIncognito = isIncognito,
                 onMovieClick = onMovieClick,
                 onPlayMovie = onPlayMovie,
-                onContinueWatchingPlay = onContinueWatchingPlay,
-                onContinueWatchingOpenDetails = onContinueWatchingOpenDetails,
+                onContinueWatchingPlay = playContinueWatching,
+                onContinueWatchingOpenDetails = openContinueWatchingDetails,
                 onRequestContinueWatchingRemoval = { pendingContinueWatchingRemoval = it },
                 onProtectedMovieClick = { movie ->
                     pendingCategory = null
@@ -321,12 +344,12 @@ private fun MoviesScreenBody(
                 onMovieClick = onMovieClick,
                 onPlayMovie = onPlayMovie,
                 topInset = topInset,
-                onContinueWatchingPlay = onContinueWatchingPlay,
+                onContinueWatchingPlay = playContinueWatching,
                 onRequestContinueWatchingRemoval = { pendingContinueWatchingRemoval = it },
                 onContinueWatchingMenu = ContinueWatchingMenuActions(
-                    onResume = onContinueWatchingPlay,
+                    onResume = playContinueWatching,
                     onRemove = viewModel::onRemoveContinueWatching,
-                    onOpenDetails = onContinueWatchingOpenDetails,
+                    onOpenDetails = openContinueWatchingDetails,
                     onMarkWatched = (viewModel::onMarkContinueWatchingWatched).takeUnless { isIncognito }
                 ),
                 onProtectedMovieClick = { movie ->

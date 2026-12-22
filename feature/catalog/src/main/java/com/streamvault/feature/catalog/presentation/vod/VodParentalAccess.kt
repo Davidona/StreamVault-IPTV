@@ -3,23 +3,36 @@ package com.streamvault.feature.catalog.presentation.vod
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.manager.ParentalControlManager
 import com.streamvault.domain.model.Category
+import com.streamvault.domain.model.CombinedVodScope
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.Movie
+import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.Series
 import com.streamvault.domain.repository.CategoryRepository
+import com.streamvault.domain.repository.MovieRepository
+import com.streamvault.domain.repository.SeriesRepository
+import com.streamvault.domain.usecase.ContinueWatchingResult
 import com.streamvault.domain.util.AdultContentVisibilityPolicy
 import javax.inject.Inject
 import kotlin.math.abs
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 
 /**
- * The parental rules for one movie or series. A title is protected when it is adult or user-locked, or sits in an
+ * The parental rules for movies, series and Continue Watching. A title is protected when it is adult or user-locked, or sits in an
  * adult or locked category.
  */
 class VodParentalAccess @Inject constructor(
     private val preferencesRepository: PreferencesRepository,
     private val categoryRepository: CategoryRepository,
-    private val parentalControlManager: ParentalControlManager
+    private val parentalControlManager: ParentalControlManager,
+    private val movieRepository: MovieRepository,
+    private val seriesRepository: SeriesRepository
 ) {
     /** True when opening or playing [movie] must first be unlocked with the parental PIN. */
     suspend fun requiresPin(movie: Movie): Boolean =
@@ -28,6 +41,88 @@ class VodParentalAccess @Inject constructor(
     /** True when opening [series] must first be unlocked with the parental PIN. */
     suspend fun requiresPin(series: Series): Boolean =
         requiresPin(series.providerId, series.categoryId, series.isAdult || series.isUserProtected, ContentType.SERIES)
+
+    /** True when resuming or opening a Continue Watching entry must first be unlocked with the parental PIN. */
+    suspend fun requiresPin(history: PlaybackHistory): Boolean {
+        val title = titleOf(history) ?: return false
+        return requiresPin(history.providerId, title.categoryId, title.isProtected, title.type)
+    }
+
+    /**
+     * Continue Watching as it may be listed: titles in hidden categories are always left out, and protected titles
+     * from level 2. [scopeId] is the combined source whose hidden categories also apply, when there is one.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun filterContinueWatching(
+        results: Flow<ContinueWatchingResult>,
+        scopeId: Long? = null
+    ): Flow<ContinueWatchingResult> = results.flatMapLatest { result ->
+        if (result !is ContinueWatchingResult.Items || result.items.isEmpty()) {
+            flowOf(result)
+        } else {
+            listable(result.items, scopeId).map { ContinueWatchingResult.Items(it) }
+        }
+    }
+
+    private fun listable(history: List<PlaybackHistory>, scopeId: Long?): Flow<List<PlaybackHistory>> {
+        val providerRules = history.map { it.providerId }.distinct().map { providerId ->
+            combine(
+                hiddenCategories(providerId),
+                categoryRepository.getCategories(providerId)
+            ) { hidden, categories -> providerId to ProviderRules(hidden, categories) }
+        }
+        val scopeHidden = scopeId?.takeIf(CombinedVodScope::isScope)?.let(::hiddenCategories)
+            ?: flowOf(HiddenCategories())
+        return combine(
+            preferencesRepository.parentalControlLevel,
+            combine(providerRules) { it.toMap() },
+            scopeHidden
+        ) { level, rules, combined ->
+            history.filter { item ->
+                // A title that is no longer in the catalogue cannot be checked and stays.
+                val title = titleOf(item) ?: return@filter true
+                val categoryId = title.categoryId
+                val providerRule = rules.getValue(item.providerId)
+                val hidden = categoryId != null && (
+                    categoryId in providerRule.hidden.of(title.type) ||
+                        CombinedVodScope.categoryId(item.providerId, categoryId) in combined.of(title.type)
+                    )
+                !hidden && (
+                    AdultContentVisibilityPolicy.showInAggregatedSurfaces(level) ||
+                        !(title.isProtected || providerRule.categories.isLockedCategory(categoryId, title.type))
+                    )
+            }
+        }
+    }
+
+    private fun hiddenCategories(providerId: Long): Flow<HiddenCategories> = combine(
+        preferencesRepository.getHiddenCategoryIds(providerId, ContentType.MOVIE),
+        preferencesRepository.getHiddenCategoryIds(providerId, ContentType.SERIES)
+    ) { movies, series -> HiddenCategories(movies, series) }
+
+    /** The movie, or the series an episode belongs to, behind a history entry. */
+    private suspend fun titleOf(history: PlaybackHistory): Title? = when (history.contentType) {
+        ContentType.MOVIE, ContentType.VOD -> movieRepository.getMovie(history.contentId)?.let {
+            Title(it.categoryId, it.isAdult || it.isUserProtected, ContentType.MOVIE)
+        }
+        ContentType.SERIES, ContentType.SERIES_EPISODE -> {
+            // An episode's own id says nothing about its series.
+            val seriesId = history.seriesId
+                ?: history.contentId.takeIf { history.contentType == ContentType.SERIES }
+            seriesId?.let { seriesRepository.getSeriesById(it) }?.let {
+                Title(it.categoryId, it.isAdult || it.isUserProtected, ContentType.SERIES)
+            }
+        }
+        ContentType.LIVE -> null
+    }
+
+    private data class Title(val categoryId: Long?, val isProtected: Boolean, val type: ContentType)
+
+    private data class HiddenCategories(val movies: Set<Long> = emptySet(), val series: Set<Long> = emptySet()) {
+        fun of(type: ContentType): Set<Long> = if (type == ContentType.MOVIE) movies else series
+    }
+
+    private data class ProviderRules(val hidden: HiddenCategories, val categories: List<Category>)
 
     private suspend fun requiresPin(
         providerId: Long,
