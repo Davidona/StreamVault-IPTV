@@ -640,13 +640,16 @@ fun FocusSafeLazyColumn(
     val bringIntoViewSpec = remember(fadePx, topClearancePx) {
         ClearOfFadeBringIntoViewSpec(startInsetPx = maxOf(fadePx, topClearancePx), endInsetPx = fadePx)
     }
+    // The ring room beside the rows lies over whatever is next to the list (in Live TV, the category panel), so the
+    // painted strips stop at the rows. With an edgeBleed the items themselves reach into that room and must fade there.
+    val fadeSideInset = if (edgeBleed > 0.dp) 0.dp else FocusOverflowPadding
     CompositionLocalProvider(LocalBringIntoViewSpec provides bringIntoViewSpec) {
         LazyColumn(
             // The ring room beside the rows is bled out of the layout, so the rows keep their width and position.
             modifier = modifier.bleed(start = FocusOverflowPadding + edgeBleed, end = FocusOverflowPadding + edgeBleed, vertical = 0.dp).then(
                 when {
                     fadeHeight <= 0.dp -> Modifier
-                    fadeBackdropAt != null -> Modifier.fadeToBackdropVertically(state, fadeHeight, fadeBackdropAt)
+                    fadeBackdropAt != null -> Modifier.fadeToBackdropVertically(state, fadeHeight, fadeBackdropAt, fadeSideInset)
                     else -> Modifier.fadeWhenMoreContentVertically(state, fadeHeight)
                 }
             ),
@@ -729,7 +732,8 @@ fun ProvideClearOfFadeBringIntoView(fadeHeight: Dp, content: @Composable () -> U
 /**
  * Edge fade for a scroller that sits on a known backdrop: paints [fadeHeight] strips from the backdrop colour to
  * transparent over the scrolled content, on the edges that have more content behind them. [backdropAt] gets the
- * strip's outer edge as a y offset inside this node and returns the colour behind it.
+ * strip's outer edge as a y offset inside this node and returns the colour behind it. [sideInset] keeps the strips
+ * that far from the node's left and right edges, for a node that is wider than the backdrop it scrolls on.
  *
  * [fadeWhenMoreContentVertically] masks the content in an offscreen layer instead, which re-renders the whole
  * scroller each frame; in a dialog list that cost about 2 to 5 ms of GPU p50 on the TV (13.2 ms before the redesign,
@@ -739,22 +743,26 @@ fun Modifier.fadeToBackdropVertically(
     state: ScrollableState,
     fadeHeight: Dp,
     backdropAt: (edgeY: Float) -> Color,
+    sideInset: Dp = 0.dp,
 ): Modifier = drawWithContent {
     drawContent()
+    val inset = sideInset.toPx()
+    val stripWidth = (size.width - inset * 2f).coerceAtLeast(0f)
     val fade = fadeHeight.toPx().coerceAtMost(size.height / 2f)
     if (state.canScrollBackward) {
         val color = backdropAt(0f)
         drawRect(
             brush = Brush.verticalGradient(listOf(color, color.copy(alpha = 0f)), startY = 0f, endY = fade),
-            size = Size(size.width, fade),
+            topLeft = Offset(inset, 0f),
+            size = Size(stripWidth, fade),
         )
     }
     if (state.canScrollForward) {
         val color = backdropAt(size.height)
         drawRect(
             brush = Brush.verticalGradient(listOf(color.copy(alpha = 0f), color), startY = size.height - fade, endY = size.height),
-            topLeft = Offset(0f, size.height - fade),
-            size = Size(size.width, fade),
+            topLeft = Offset(inset, size.height - fade),
+            size = Size(stripWidth, fade),
         )
     }
 }

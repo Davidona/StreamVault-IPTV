@@ -6,4 +6,24 @@
     <string name="episode_number_label">एपिसोड %1$d</string>
     <string name="pin_entry_backspace">अंतिम अंक हटाएं</string>
     <string name="search_input_clear">खोज साफ़ करें</string>
+    <string name="stream_check_start">चैनल जाँचें</string>
+    <string name="stream_check_stop">जाँच रोकें</string>
+    <string name="stream_check_hint">रिज़ॉल्यूशन, बिटरेट और तस्वीर जाँचता है</string>
+    <string name="stream_check_progress">%2$d में से %1$d जाँचे गए</string>
+    <string name="stream_check_count_working">चालू: %1$d</string>
+    <string name="stream_check_count_problems">समस्या वाले: %1$d</string>
+    <string name="stream_check_count_unknown">जाँच नहीं हो सकी: %1$d</string>
+    <string name="stream_check_checking">जाँच हो रही है…</string>
+    <string name="stream_check_checking_again">फिर से जाँच हो रही है…</string>
+    <string name="stream_check_working">चालू है</string>
+    <string name="stream_check_not_working">काम नहीं कर रहा</string>
+    <string name="stream_check_black_screen">काली स्क्रीन</string>
+    <string name="stream_check_audio_only">सिर्फ़ ऑडियो</string>
+    <string name="stream_check_unknown">जाँच नहीं हो सकी</string>
+    <string name="stream_check_fps">%1$d fps</string>
+    <string name="stream_check_mbps">%1$s Mbps</string>
+    <string name="stream_check_kbps">%1$s kbps</string>
+    <string name="stream_check_level_best">%1$s, उत्कृष्ट</string>
+    <string name="stream_check_level_good">%1$s, अच्छा</string>
+    <string name="stream_check_level_weak">%1$s, कमज़ोर</string>
 </resources>

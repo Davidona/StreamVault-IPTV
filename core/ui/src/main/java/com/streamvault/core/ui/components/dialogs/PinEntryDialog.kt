@@ -49,7 +49,6 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.tv.material3.Border
-import androidx.tv.material3.Button
 import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
@@ -57,6 +56,7 @@ import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.FocusSpec
 import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
+import com.streamvault.core.ui.interaction.CenteredButton
 import com.streamvault.core.ui.interaction.mouseClickable
 import com.streamvault.core.ui.theme.ErrorColor
 import kotlinx.coroutines.delay
@@ -202,7 +202,7 @@ fun PinEntryDialog(
                                                 Spacer(modifier = Modifier.fillMaxWidth().height(48.dp))
                                             } else {
                                                 val isBackspace = key == BACKSPACE_KEY
-                                                Button(
+                                                CenteredButton(
                                                     onClick = { handleKeyPress(key) },
                                                     modifier = Modifier.fillMaxWidth()
                                                         .then(
@@ -243,7 +243,7 @@ fun PinEntryDialog(
                 val cancel: @Composable () -> Unit = {
                     val dismissHandler = { if (canInteract) onDismissRequest() }
                     // Tertiary: text only, no stroke at rest; focus adds the ring and a filled container.
-                    Button(
+                    CenteredButton(
                         onClick = dismissHandler,
                         modifier = Modifier.dialogFooter().mouseClickable(onClick = dismissHandler),
                         colors = ButtonDefaults.colors(

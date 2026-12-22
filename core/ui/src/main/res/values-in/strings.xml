@@ -6,4 +6,24 @@
     <string name="episode_number_label">Episode %1$d</string>
     <string name="pin_entry_backspace">Hapus digit terakhir</string>
     <string name="search_input_clear">Hapus pencarian</string>
+    <string name="stream_check_start">Periksa saluran</string>
+    <string name="stream_check_stop">Hentikan pemeriksaan</string>
+    <string name="stream_check_hint">Menguji resolusi, bitrate, dan gambar</string>
+    <string name="stream_check_progress">Diperiksa %1$d dari %2$d</string>
+    <string name="stream_check_count_working">Berfungsi: %1$d</string>
+    <string name="stream_check_count_problems">Bermasalah: %1$d</string>
+    <string name="stream_check_count_unknown">Gagal diperiksa: %1$d</string>
+    <string name="stream_check_checking">Memeriksa…</string>
+    <string name="stream_check_checking_again">Memeriksa lagi…</string>
+    <string name="stream_check_working">Berfungsi</string>
+    <string name="stream_check_not_working">Tidak berfungsi</string>
+    <string name="stream_check_black_screen">Layar hitam</string>
+    <string name="stream_check_audio_only">Hanya audio</string>
+    <string name="stream_check_unknown">Gagal diperiksa</string>
+    <string name="stream_check_fps">%1$d fps</string>
+    <string name="stream_check_mbps">%1$s Mbps</string>
+    <string name="stream_check_kbps">%1$s kbps</string>
+    <string name="stream_check_level_best">%1$s, sangat baik</string>
+    <string name="stream_check_level_good">%1$s, baik</string>
+    <string name="stream_check_level_weak">%1$s, lemah</string>
 </resources>

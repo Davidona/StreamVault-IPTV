@@ -6,4 +6,24 @@
     <string name="episode_number_label">Επεισόδιο %1$d</string>
     <string name="pin_entry_backspace">Διαγραφή τελευταίου ψηφίου</string>
     <string name="search_input_clear">Απαλοιφή αναζήτησης</string>
+    <string name="stream_check_start">Έλεγχος καναλιών</string>
+    <string name="stream_check_stop">Διακοπή ελέγχου</string>
+    <string name="stream_check_hint">Ελέγχει ανάλυση, ρυθμό bit και εικόνα</string>
+    <string name="stream_check_progress">Ελέγχθηκαν %1$d από %2$d</string>
+    <string name="stream_check_count_working">Λειτουργούν: %1$d</string>
+    <string name="stream_check_count_problems">Προβλήματα: %1$d</string>
+    <string name="stream_check_count_unknown">Δεν ελέγχθηκαν: %1$d</string>
+    <string name="stream_check_checking">Έλεγχος…</string>
+    <string name="stream_check_checking_again">Νέος έλεγχος…</string>
+    <string name="stream_check_working">Λειτουργεί</string>
+    <string name="stream_check_not_working">Δεν λειτουργεί</string>
+    <string name="stream_check_black_screen">Μαύρη οθόνη</string>
+    <string name="stream_check_audio_only">Μόνο ήχος</string>
+    <string name="stream_check_unknown">Αδυναμία ελέγχου</string>
+    <string name="stream_check_fps">%1$d fps</string>
+    <string name="stream_check_mbps">%1$s Mbps</string>
+    <string name="stream_check_kbps">%1$s kbps</string>
+    <string name="stream_check_level_best">%1$s, άριστο</string>
+    <string name="stream_check_level_good">%1$s, καλό</string>
+    <string name="stream_check_level_weak">%1$s, χαμηλό</string>
 </resources>

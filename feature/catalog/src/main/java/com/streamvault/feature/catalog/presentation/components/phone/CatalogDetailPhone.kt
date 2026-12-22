@@ -325,14 +325,21 @@ internal fun PhoneDetailPlayButton(
             .heightIn(min = CatalogDetailPhoneMetrics.MinTouchTarget),
         colors = browsePrimaryButtonColors(),
     ) {
-        Icon(imageVector = Icons.Filled.PlayArrow, contentDescription = null)
-        Spacer(Modifier.width(spacing.xs))
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
+        // The button is wider than its label; without a full-width row the label would sit at the start.
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(imageVector = Icons.Filled.PlayArrow, contentDescription = null)
+            Spacer(Modifier.width(spacing.xs))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 

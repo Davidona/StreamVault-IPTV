@@ -13,7 +13,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Border
-import androidx.tv.material3.Button
 import androidx.tv.material3.ButtonBorder
 import androidx.tv.material3.ButtonColors
 import androidx.tv.material3.ButtonDefaults
@@ -33,10 +32,10 @@ import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.LocalBrowseVisuals
+import com.streamvault.core.ui.design.cardFocusBorder
 import com.streamvault.core.ui.design.focusRingButtonBorder
 import com.streamvault.core.ui.design.pressedBorderFor
 import com.streamvault.core.ui.design.secondaryButtonColors
-import com.streamvault.core.ui.design.selectableFocusBorder
 
 /**
  * Drop-in replacement for TV Material3 Surface(onClick) that automatically adds
@@ -55,7 +54,7 @@ fun TvClickableSurface(
         contentColor = BrowseColors.TextPrimary,
         focusedContentColor = BrowseColors.TextPrimary,
     ) else ClickableSurfaceDefaults.colors(),
-    border: ClickableSurfaceBorder = if (LocalBrowseVisuals.current) selectableFocusBorder(BrowseShapes.Control) else ClickableSurfaceDefaults.border(),
+    border: ClickableSurfaceBorder = if (LocalBrowseVisuals.current) cardFocusBorder() else ClickableSurfaceDefaults.border(),
     scale: ClickableSurfaceScale = if (LocalBrowseVisuals.current) ClickableSurfaceDefaults.scale(focusedScale = 1.035f) else ClickableSurfaceDefaults.scale(),
     glow: ClickableSurfaceGlow = ClickableSurfaceDefaults.glow(),
     interactionSource: MutableInteractionSource? = null,
@@ -120,7 +119,7 @@ fun TvButton(
 ) {
     val activationTracker = remember { RemoteKeyActivationTracker() }
     val buttonInteractionSource = interactionSource ?: remember { MutableInteractionSource() }
-    Button(
+    CenteredButton(
         onClick = onClick,
         modifier = modifier
             .activateOnRemoteKey(tracker = activationTracker, enabled = enabled, onClick = onClick)
@@ -133,16 +132,17 @@ fun TvButton(
         colors = colors,
         border = border,
         contentPadding = contentPadding,
-        // TV gets `content` back untouched. A phone button is at least 48dp tall and centres its label in that height.
-        content = phoneCenteredButtonContent(contentPadding, PhoneButtonMinHeight, content),
+        minHeight = touchButtonMinHeight(),
+        content = content,
     )
 }
 
 /**
  * TV Material's [Button] exactly as the library ships it, plus touch. Same defaults and the same look and key
- * handling on TV as a raw `Button`; the only addition is [mouseClickable], without which a TV Material button
- * ignores a finger completely. Use it where a screen relies on the library defaults. [TvButton] is the app-styled
- * button and is what new code should reach for.
+ * handling on TV as a raw `Button`, with two additions: [mouseClickable], without which a TV Material button
+ * ignores a finger completely, and a label that stays centred when the button is made taller ([CenteredButton]).
+ * Use it where a screen relies on the library defaults. [TvButton] is the app-styled button and is what new code
+ * should reach for.
  */
 @Composable
 fun TvMaterialButton(
@@ -159,7 +159,7 @@ fun TvMaterialButton(
     content: @Composable RowScope.() -> Unit,
 ) {
     val buttonInteractionSource = interactionSource ?: remember { MutableInteractionSource() }
-    Button(
+    CenteredButton(
         onClick = onClick,
         modifier = modifier.mouseClickable(
             onClick = onClick,
@@ -206,7 +206,8 @@ fun TvIconButton(
         focusedContentColor = AppColors.TextPrimary,
     ),
     border: ButtonBorder = if (LocalBrowseVisuals.current) {
-        val focusRing = Border(BorderStroke(2.dp, BrowseColors.Focus), shape = BrowseShapes.Control)
+        // No shape: the ring sits on the button's edge and takes the button's own shape, round ones included.
+        val focusRing = Border(BorderStroke(2.dp, BrowseColors.Focus))
         IconButtonDefaults.border(focusedBorder = focusRing, pressedBorder = pressedBorderFor(focusRing))
     } else IconButtonDefaults.border(),
     content: @Composable BoxScope.() -> Unit,

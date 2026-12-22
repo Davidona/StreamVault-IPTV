@@ -6,4 +6,24 @@
     <string name="episode_number_label">Jakso %1$d</string>
     <string name="pin_entry_backspace">Poista viimeinen numero</string>
     <string name="search_input_clear">Tyhjennä haku</string>
+    <string name="stream_check_start">Tarkista kanavat</string>
+    <string name="stream_check_stop">Lopeta tarkistus</string>
+    <string name="stream_check_hint">Testaa tarkkuuden, bittinopeuden ja kuvan</string>
+    <string name="stream_check_progress">Tarkistettu %1$d/%2$d</string>
+    <string name="stream_check_count_working">Toimii: %1$d</string>
+    <string name="stream_check_count_problems">Ongelmia: %1$d</string>
+    <string name="stream_check_count_unknown">Ei voitu tarkistaa: %1$d</string>
+    <string name="stream_check_checking">Tarkistetaan…</string>
+    <string name="stream_check_checking_again">Tarkistetaan uudelleen…</string>
+    <string name="stream_check_working">Toimii</string>
+    <string name="stream_check_not_working">Ei toimi</string>
+    <string name="stream_check_black_screen">Musta kuva</string>
+    <string name="stream_check_audio_only">Vain ääni</string>
+    <string name="stream_check_unknown">Ei voitu tarkistaa</string>
+    <string name="stream_check_fps">%1$d kuvaa/s</string>
+    <string name="stream_check_mbps">%1$s Mbit/s</string>
+    <string name="stream_check_kbps">%1$s kbit/s</string>
+    <string name="stream_check_level_best">%1$s, erinomainen</string>
+    <string name="stream_check_level_good">%1$s, hyvä</string>
+    <string name="stream_check_level_weak">%1$s, heikko</string>
 </resources>

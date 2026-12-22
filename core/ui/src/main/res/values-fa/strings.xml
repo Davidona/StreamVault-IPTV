@@ -6,4 +6,24 @@
     <string name="episode_number_label">قسمت %1$d</string>
     <string name="pin_entry_backspace">حذف آخرین رقم</string>
     <string name="search_input_clear">پاک کردن جستجو</string>
+    <string name="stream_check_start">بررسی کانال‌ها</string>
+    <string name="stream_check_stop">توقف بررسی</string>
+    <string name="stream_check_hint">وضوح، نرخ بیت و تصویر را می‌سنجد</string>
+    <string name="stream_check_progress">%1$d از %2$d بررسی شد</string>
+    <string name="stream_check_count_working">سالم: %1$d</string>
+    <string name="stream_check_count_problems">مشکل‌دار: %1$d</string>
+    <string name="stream_check_count_unknown">بررسی‌نشده: %1$d</string>
+    <string name="stream_check_checking">در حال بررسی…</string>
+    <string name="stream_check_checking_again">در حال بررسی دوباره…</string>
+    <string name="stream_check_working">سالم</string>
+    <string name="stream_check_not_working">کار نمی‌کند</string>
+    <string name="stream_check_black_screen">صفحهٔ سیاه</string>
+    <string name="stream_check_audio_only">فقط صدا</string>
+    <string name="stream_check_unknown">بررسی ممکن نشد</string>
+    <string name="stream_check_fps">%1$d فریم/ث</string>
+    <string name="stream_check_mbps">%1$s مگابیت/ث</string>
+    <string name="stream_check_kbps">%1$s کیلوبیت/ث</string>
+    <string name="stream_check_level_best">%1$s، عالی</string>
+    <string name="stream_check_level_good">%1$s، خوب</string>
+    <string name="stream_check_level_weak">%1$s، ضعیف</string>
 </resources>

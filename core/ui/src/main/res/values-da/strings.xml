@@ -6,4 +6,24 @@
     <string name="episode_number_label">Afsnit %1$d</string>
     <string name="pin_entry_backspace">Slet sidste ciffer</string>
     <string name="search_input_clear">Ryd søgning</string>
+    <string name="stream_check_start">Tjek kanaler</string>
+    <string name="stream_check_stop">Stop tjek</string>
+    <string name="stream_check_hint">Tester opløsning, bithastighed og billede</string>
+    <string name="stream_check_progress">Tjekket %1$d af %2$d</string>
+    <string name="stream_check_count_working">Virker: %1$d</string>
+    <string name="stream_check_count_problems">Problemer: %1$d</string>
+    <string name="stream_check_count_unknown">Kunne ikke tjekkes: %1$d</string>
+    <string name="stream_check_checking">Tjekker…</string>
+    <string name="stream_check_checking_again">Tjekker igen…</string>
+    <string name="stream_check_working">Virker</string>
+    <string name="stream_check_not_working">Virker ikke</string>
+    <string name="stream_check_black_screen">Sort skærm</string>
+    <string name="stream_check_audio_only">Kun lyd</string>
+    <string name="stream_check_unknown">Kunne ikke tjekkes</string>
+    <string name="stream_check_fps">%1$d fps</string>
+    <string name="stream_check_mbps">%1$s Mbit/s</string>
+    <string name="stream_check_kbps">%1$s kbit/s</string>
+    <string name="stream_check_level_best">%1$s, fremragende</string>
+    <string name="stream_check_level_good">%1$s, godt</string>
+    <string name="stream_check_level_weak">%1$s, svagt</string>
 </resources>

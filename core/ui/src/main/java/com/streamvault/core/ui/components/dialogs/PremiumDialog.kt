@@ -55,7 +55,6 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import androidx.tv.material3.Button
 import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
@@ -74,7 +73,7 @@ import com.streamvault.core.ui.design.contentOnColor
 import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.interaction.mouseClickable
-import com.streamvault.core.ui.interaction.phoneCenteredButtonContent
+import com.streamvault.core.ui.interaction.CenteredButton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -401,9 +400,9 @@ internal fun ColumnScope.PremiumDialogScrollableBody(
                 modifier = Modifier
                     .fillMaxWidth()
                     .onGloballyPositioned { viewportTop = it.positionInRoot().y }
-                    .fadeToBackdropVertically(scrollState, ScrollFadeHeight) { edgeY ->
+                    .fadeToBackdropVertically(scrollState, ScrollFadeHeight, backdropAt = { edgeY ->
                         panelBackdrop.colorAt(palette, viewportTop + edgeY)
-                    }
+                    })
                     .verticalScroll(scrollState)
             ) {
                 Column(
@@ -500,9 +499,6 @@ private fun PremiumDialogButtonColors.toButtonColors() = ButtonDefaults.colors(
     disabledContentColor = disabledContent
 )
 
-// Any standard-height button qualifies for phone label centring; see phoneCenteredButtonContent.
-private val PhoneCenteredFrom = 44.dp
-
 /** Phone layouts need 48dp touch targets. The television keeps the button's own height: the modifier is untouched there. */
 @Composable
 private fun Modifier.phoneMinTouchHeight(): Modifier =
@@ -526,7 +522,7 @@ fun PremiumDialogActionButton(
         destructiveRestAlpha = ActionButtonDestructiveAlpha
     )
 
-    Button(
+    CenteredButton(
         onClick = { if (canInteract) onClick() },
         enabled = enabled,
         modifier = modifier.fillMaxWidth().phoneMinTouchHeight().mouseClickable(enabled = enabled, onClick = { if (canInteract) onClick() }),
@@ -538,8 +534,7 @@ fun PremiumDialogActionButton(
             )
         ),
         scale = ButtonDefaults.scale(focusedScale = if (LocalBrowseVisuals.current) BrowseFocusSpec.FocusedScale else FocusSpec.FocusedScale),
-        // Phone only: keeps the label centred in the 48dp touch target. The television gets the lambda as is.
-        content = phoneCenteredButtonContent(ButtonDefaults.ContentPadding, PhoneCenteredFrom) {
+        content = {
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelLarge
@@ -569,7 +564,7 @@ fun PremiumDialogCheckRow(
         destructiveRestAlpha = ActionButtonDestructiveAlpha
     )
 
-    Button(
+    CenteredButton(
         onClick = { if (canInteract) onToggle() },
         modifier = modifier
             .fillMaxWidth()
@@ -642,7 +637,7 @@ fun PremiumDialogFooterButton(
         destructiveRestAlpha = FooterButtonDestructiveAlpha
     )
 
-    Button(
+    CenteredButton(
         onClick = { if (canInteract) onClick() },
         enabled = enabled,
         modifier = modifier.phoneMinTouchHeight().mouseClickable(enabled = enabled, onClick = { if (canInteract) onClick() }),
@@ -654,7 +649,7 @@ fun PremiumDialogFooterButton(
             )
         ),
         scale = ButtonDefaults.scale(focusedScale = if (LocalBrowseVisuals.current) BrowseFocusSpec.FocusedScale else FocusSpec.FocusedScale),
-        content = phoneCenteredButtonContent(ButtonDefaults.ContentPadding, PhoneCenteredFrom) {
+        content = {
             Text(text = label, style = MaterialTheme.typography.labelLarge)
         }
     )

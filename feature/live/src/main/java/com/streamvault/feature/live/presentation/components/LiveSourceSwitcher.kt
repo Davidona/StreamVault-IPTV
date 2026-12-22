@@ -116,6 +116,8 @@ fun LiveSourceSwitcher(
                 .mouseClickable(focusRequester = toggleRequester, onClick = { onExpandedChange(!expanded) }),
             shape = ClickableSurfaceDefaults.shape(BrowseShapes.Artwork),
             colors = secondarySurfaceColors(),
+            // The library's default 1.1 scale pushes the ring past the panel, which clips it.
+            scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
             border = selectableFocusBorder(BrowseShapes.Artwork)
         ) {
             Row(

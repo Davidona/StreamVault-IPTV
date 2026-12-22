@@ -45,6 +45,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,6 +54,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
@@ -87,6 +89,11 @@ import com.streamvault.domain.sports.provider.ProviderGameState
 import com.streamvault.domain.sports.provider.ProviderAttributionFormat
 import androidx.tv.material3.Text
 import kotlinx.coroutines.delay
+import com.streamvault.core.ui.components.streamcheck.StreamCheckBadge
+import com.streamvault.core.ui.components.streamcheck.StreamCheckBar
+import com.streamvault.core.ui.components.streamcheck.StreamCheckPill
+import com.streamvault.core.ui.components.streamcheck.StreamCheckSession
+import com.streamvault.core.ui.components.streamcheck.streamCheckLabel
 import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.FocusSafeLazyRow
@@ -99,6 +106,7 @@ import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import androidx.tv.material3.ClickableSurfaceDefaults
 import com.streamvault.domain.model.Channel
+import com.streamvault.domain.streamcheck.rankedByCheck
 import com.streamvault.feature.live.R
 import com.streamvault.feature.live.api.LiveChannelPlaybackRequest
 import com.streamvault.feature.live.api.LiveHomeScaffoldContent
@@ -122,6 +130,9 @@ fun SportsHubScreen(
 ) {
     val viewModel: SportsHubViewModel = hiltViewModel()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val channelCheckStates by viewModel.channelChecks.collectAsStateWithLifecycle()
+    val channelCheckProgress by viewModel.channelCheckProgress.collectAsStateWithLifecycle()
+    val channelCheckRanking by viewModel.channelCheckRanking.collectAsStateWithLifecycle()
     scaffold(LiveRoutePatterns.SPORTS, stringResource(R.string.nav_sports), null) {
         SportsHubLayoutContent(
             state = state,
@@ -138,7 +149,16 @@ fun SportsHubScreen(
             onForgetChannelForEvent = viewModel::forgetChannelForEvent,
             onLoadStandings = viewModel::loadStandings,
             onLoadExtraDetails = viewModel::loadExtraDetails,
+            channelChecks = ChannelChecksUi(
+                states = channelCheckStates,
+                progress = channelCheckProgress,
+                ranking = channelCheckRanking,
+                onStart = viewModel::checkChannels,
+                onStop = viewModel::stopChannelCheck,
+            ),
             onPlayBroadcast = { broadcast ->
+                // The player needs the provider connection the check may be using.
+                viewModel.stopChannelCheck()
                 onPlaybackRequested(
                     LiveChannelPlaybackRequest(
                         channel = broadcast.channel,
@@ -173,6 +193,7 @@ internal fun SportsHubContent(
     onLoadStandings: suspend (SportsEvent) -> LoadedSportsStandings?,
     onLoadExtraDetails: suspend (SportsEvent) -> LoadedSportsEventExtraDetails?,
     onPlayBroadcast: (SportsBroadcast) -> Unit,
+    channelChecks: ChannelChecksUi = ChannelChecksUi(),
 ) {
     var detailsEvent by remember { mutableStateOf<SportsEvent?>(null) }
     var manualPickerEvent by remember { mutableStateOf<SportsEvent?>(null) }
@@ -295,6 +316,7 @@ internal fun SportsHubContent(
         SportsEventDetailsDialog(
             event = event,
             nowMillis = state.nowMillis,
+            channelChecks = channelChecks,
             onLoadStandings = onLoadStandings,
             onLoadExtraDetails = onLoadExtraDetails,
             onDismiss = { detailsEvent = null },
@@ -743,10 +765,47 @@ private fun SportsChannelButton(
     }
 }
 
+/** A channel in the event dialog: one full-width line with the check result at its end. */
+@Composable
+private fun SportsChannelRowButton(
+    channel: Channel,
+    checkBadge: StreamCheckBadge?,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val spacing = LocalAppSpacing.current
+    val playLabel = stringResource(R.string.live_sports_play_channel_content_description, channel.name)
+    val accessibilityLabel = listOfNotNull(playLabel, checkBadge?.let { streamCheckLabel(it) }).joinToString(". ")
+    TvButton(
+        onClick = onClick,
+        modifier = modifier.semantics { contentDescription = accessibilityLabel },
+        // A line this wide grows past the dialog's edge at the usual focus scale.
+        scale = ButtonDefaults.scale(focusedScale = 1.01f),
+        contentPadding = PaddingValues(horizontal = spacing.sm, vertical = spacing.xs),
+    ) {
+        Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
+        Spacer(Modifier.width(spacing.xs))
+        ChannelLogoBadge(channelName = channel.name, logoUrl = channel.logoUrl, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.width(spacing.xs))
+        Text(
+            text = channel.name,
+            style = MaterialTheme.typography.bodyMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        if (checkBadge != null) {
+            Spacer(Modifier.width(spacing.xs))
+            StreamCheckPill(checkBadge)
+        }
+    }
+}
+
 @Composable
 private fun SportsEventDetailsDialog(
     event: SportsEvent,
     nowMillis: Long,
+    channelChecks: ChannelChecksUi,
     onDismiss: () -> Unit,
     onFindAnotherChannel: () -> Unit,
     onForgetChoice: () -> Unit,
@@ -755,7 +814,21 @@ private fun SportsEventDetailsDialog(
     onLoadExtraDetails: suspend (SportsEvent) -> LoadedSportsEventExtraDetails?,
 ) {
     val firstChannelFocusRequester = remember(event.id) { FocusRequester() }
-    val displayBroadcasts = event.broadcastsForPresentation()
+    val displayBroadcasts = event.broadcastsForPresentation().rankedByCheck(channelChecks.ranking) { it.channel }
+    val detailsScroll = rememberScrollState()
+    var focusedChannelKey by remember(event.id) { mutableStateOf<String?>(null) }
+    var shownRanking by remember { mutableStateOf(channelChecks.ranking) }
+    val rowHadFocus = remember(channelChecks.ranking) { focusedChannelKey != null }
+    // A finished check sorts the rows by quality. Focus on a row moves to the best channel at the top; its own row may
+    // have moved out of view.
+    LaunchedEffect(channelChecks.ranking) {
+        if (channelChecks.ranking == shownRanking) return@LaunchedEffect
+        shownRanking = channelChecks.ranking
+        if (!rowHadFocus) return@LaunchedEffect
+        detailsScroll.scrollTo(0)
+        firstChannelFocusRequester.requestFocusSafely()
+    }
+    StreamCheckSession(running = channelChecks.progress != null, onStop = channelChecks.onStop)
     val standingsScope = rememberCoroutineScope()
     var standings by remember(event.id) { mutableStateOf<LoadedSportsStandings?>(null) }
     var standingsLoading by remember(event.id) { mutableStateOf(false) }
@@ -779,13 +852,14 @@ private fun SportsEventDetailsDialog(
                 Text(event.title, fontSize = 22.sp, fontWeight = FontWeight.Bold,
                     color = BrowseColors.TextPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(formatEventTime(event, showDate = true), fontSize = 12.sp, color = BrowseColors.TextSecondary)
-                val detailsScroll = rememberScrollState()
                 // Mixed text and buttons, so the column keeps its own scroll; the fade marks the cut edge and the
                 // focused channel button is scrolled clear of it.
                 ProvideClearOfFadeBringIntoView(MoreContentFadeHeight) {
                     Column(Modifier.weight(1f, fill = false).fillMaxWidth()
                         .fadeWhenMoreContentVertically(detailsScroll, MoreContentFadeHeight)
-                        .verticalScroll(detailsScroll).padding(4.dp),
+                        // The scrolling column clips at its edge, so the focus rings need room inside it.
+                        .verticalScroll(detailsScroll)
+                        .padding(horizontal = LocalAppSpacing.current.sm, vertical = LocalAppSpacing.current.xxs),
                         verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(R.string.live_sports_channel_choices, event.broadcasts.size),
                             fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = BrowseColors.TextPrimary)
@@ -796,11 +870,29 @@ private fun SportsEventDetailsDialog(
                                     maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
+                        val eventChannels = displayBroadcasts.map { it.channel }
+                        if (eventChannels.isNotEmpty()) {
+                            StreamCheckBar(
+                                state = channelChecks.barStateFor(eventChannels),
+                                onStart = { channelChecks.onStart(eventChannels) },
+                                onStop = channelChecks.onStop,
+                                modifier = Modifier.fillMaxWidth().padding(vertical = LocalAppSpacing.current.xxs),
+                            )
+                        }
                         displayBroadcasts.forEachIndexed { index, broadcast ->
-                            SportsChannelButton(channel = broadcast.channel, compact = true,
-                                modifier = Modifier.fillMaxWidth().then(
-                                    if (index == 0) Modifier.focusRequester(firstChannelFocusRequester) else Modifier),
-                                onClick = { onPlayBroadcast(broadcast) })
+                            val rowKey = broadcast.channelIdentityKey()
+                            // Keyed, so a row keeps its focus when the list is sorted.
+                            key(rowKey) {
+                                SportsChannelRowButton(channel = broadcast.channel,
+                                    checkBadge = channelChecks.badgeFor(broadcast.channel),
+                                    modifier = Modifier.fillMaxWidth()
+                                        .then(if (index == 0) Modifier.focusRequester(firstChannelFocusRequester) else Modifier)
+                                        .onFocusChanged {
+                                            if (it.hasFocus) focusedChannelKey = rowKey
+                                            else if (focusedChannelKey == rowKey) focusedChannelKey = null
+                                        },
+                                    onClick = { onPlayBroadcast(broadcast) })
+                            }
                         }
                         Spacer(Modifier.height(2.dp))
                         Text(sportsDescriptionForPresentation(event.description).ifBlank { stringResource(R.string.epg_hero_no_program_description) },

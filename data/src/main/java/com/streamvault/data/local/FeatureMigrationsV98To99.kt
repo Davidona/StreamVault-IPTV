@@ -79,6 +79,26 @@ internal object FeatureMigrationsV98To99 {
             "WHEN 'SERIES' THEN 'SERIES' WHEN 'SERIES_EPISODE' THEN 'SERIES_EPISODE' " +
             "ELSE $column END"
 
+    /**
+     * Only a content id that has a legacy alias row can hold duplicates (the unique index covers the rest), so
+     * other rows are skipped. The unary `+` keeps SQLite off the provider_id index, where each row is
+     * compared with the provider's whole history (5 s for 10,000 rows on a desktop PC, far longer on a TV box).
+     */
+    internal val dedupePlaybackHistorySql: String =
+        "DELETE FROM playback_history WHERE content_id IN (" +
+            "SELECT content_id FROM playback_history WHERE content_type <> (${canonical("content_type")})) " +
+            "AND EXISTS (" +
+            "SELECT 1 FROM playback_history AS other WHERE other.id <> playback_history.id " +
+            "AND +other.provider_id = playback_history.provider_id AND other.content_id = playback_history.content_id " +
+            "AND (${canonical("other.content_type")}) = (${canonical("playback_history.content_type")}) " +
+            "AND (other.last_watched_at > playback_history.last_watched_at OR (" +
+            "other.last_watched_at = playback_history.last_watched_at AND (" +
+            "(other.content_type = (${canonical("other.content_type")}) " +
+            "AND playback_history.content_type <> (${canonical("playback_history.content_type")})) " +
+            "OR ((other.content_type = (${canonical("other.content_type")})) = " +
+            "(playback_history.content_type = (${canonical("playback_history.content_type")})) " +
+            "AND other.id < playback_history.id)))))"
+
     private fun normalizeLegacyContentTypes(db: SupportSQLiteDatabase) {
         // favorites: unique (provider_id, content_id, content_type, group_key).
         // A row is dropped when another row with the same key and canonical type is canonical itself or has a lower id.
@@ -93,19 +113,7 @@ internal object FeatureMigrationsV98To99 {
         db.execSQL("UPDATE favorites SET content_type = ${canonical("content_type")} WHERE content_type <> (${canonical("content_type")})")
 
         // playback_history: unique (content_id, content_type, provider_id). The row with the later last_watched_at wins.
-        db.execSQL(
-            "DELETE FROM playback_history WHERE EXISTS (" +
-                "SELECT 1 FROM playback_history AS other WHERE other.id <> playback_history.id " +
-                "AND other.provider_id = playback_history.provider_id AND other.content_id = playback_history.content_id " +
-                "AND (${canonical("other.content_type")}) = (${canonical("playback_history.content_type")}) " +
-                "AND (other.last_watched_at > playback_history.last_watched_at OR (" +
-                "other.last_watched_at = playback_history.last_watched_at AND (" +
-                "(other.content_type = (${canonical("other.content_type")}) " +
-                "AND playback_history.content_type <> (${canonical("playback_history.content_type")})) " +
-                "OR ((other.content_type = (${canonical("other.content_type")})) = " +
-                "(playback_history.content_type = (${canonical("playback_history.content_type")})) " +
-                "AND other.id < playback_history.id)))))"
-        )
+        db.execSQL(dedupePlaybackHistorySql)
         db.execSQL(
             "UPDATE playback_history SET content_type = ${canonical("content_type")} " +
                 "WHERE content_type <> (${canonical("content_type")})"

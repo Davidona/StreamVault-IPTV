@@ -6,4 +6,24 @@
     <string name="episode_number_label">Tập %1$d</string>
     <string name="pin_entry_backspace">Xóa chữ số cuối</string>
     <string name="search_input_clear">Xóa tìm kiếm</string>
+    <string name="stream_check_start">Kiểm tra kênh</string>
+    <string name="stream_check_stop">Dừng kiểm tra</string>
+    <string name="stream_check_hint">Kiểm tra độ phân giải, tốc độ bit và hình ảnh</string>
+    <string name="stream_check_progress">Đã kiểm tra %1$d/%2$d</string>
+    <string name="stream_check_count_working">Hoạt động: %1$d</string>
+    <string name="stream_check_count_problems">Có lỗi: %1$d</string>
+    <string name="stream_check_count_unknown">Không kiểm tra được: %1$d</string>
+    <string name="stream_check_checking">Đang kiểm tra…</string>
+    <string name="stream_check_checking_again">Đang kiểm tra lại…</string>
+    <string name="stream_check_working">Hoạt động</string>
+    <string name="stream_check_not_working">Không hoạt động</string>
+    <string name="stream_check_black_screen">Màn hình đen</string>
+    <string name="stream_check_audio_only">Chỉ có âm thanh</string>
+    <string name="stream_check_unknown">Không kiểm tra được</string>
+    <string name="stream_check_fps">%1$d fps</string>
+    <string name="stream_check_mbps">%1$s Mbps</string>
+    <string name="stream_check_kbps">%1$s kbps</string>
+    <string name="stream_check_level_best">%1$s, xuất sắc</string>
+    <string name="stream_check_level_good">%1$s, tốt</string>
+    <string name="stream_check_level_weak">%1$s, yếu</string>
 </resources>

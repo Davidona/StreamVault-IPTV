@@ -6,4 +6,24 @@
     <string name="episode_number_label">Епизод %1$d</string>
     <string name="pin_entry_backspace">Изтриване на последната цифра</string>
     <string name="search_input_clear">Изчистване на търсенето</string>
+    <string name="stream_check_start">Проверка на каналите</string>
+    <string name="stream_check_stop">Спиране на проверката</string>
+    <string name="stream_check_hint">Проверява резолюция, битрейт и картина</string>
+    <string name="stream_check_progress">Проверени: %1$d от %2$d</string>
+    <string name="stream_check_count_working">Работят: %1$d</string>
+    <string name="stream_check_count_problems">С проблем: %1$d</string>
+    <string name="stream_check_count_unknown">Непроверени: %1$d</string>
+    <string name="stream_check_checking">Проверява се…</string>
+    <string name="stream_check_checking_again">Проверява се отново…</string>
+    <string name="stream_check_working">Работи</string>
+    <string name="stream_check_not_working">Не работи</string>
+    <string name="stream_check_black_screen">Черен екран</string>
+    <string name="stream_check_audio_only">Само звук</string>
+    <string name="stream_check_unknown">Неуспешна проверка</string>
+    <string name="stream_check_fps">%1$d кадъра/с</string>
+    <string name="stream_check_mbps">%1$s Mbps</string>
+    <string name="stream_check_kbps">%1$s kbps</string>
+    <string name="stream_check_level_best">%1$s, отлично</string>
+    <string name="stream_check_level_good">%1$s, добре</string>
+    <string name="stream_check_level_weak">%1$s, слабо</string>
 </resources>

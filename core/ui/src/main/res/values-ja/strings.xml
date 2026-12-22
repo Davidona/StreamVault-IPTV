@@ -6,4 +6,24 @@
     <string name="episode_number_label">エピソード %1$d</string>
     <string name="pin_entry_backspace">最後の数字を削除</string>
     <string name="search_input_clear">検索をクリア</string>
+    <string name="stream_check_start">チャンネルを確認</string>
+    <string name="stream_check_stop">確認を停止</string>
+    <string name="stream_check_hint">解像度、ビットレート、映像をテストします</string>
+    <string name="stream_check_progress">%2$d件中%1$d件を確認済み</string>
+    <string name="stream_check_count_working">正常: %1$d</string>
+    <string name="stream_check_count_problems">問題あり: %1$d</string>
+    <string name="stream_check_count_unknown">確認不可: %1$d</string>
+    <string name="stream_check_checking">確認中…</string>
+    <string name="stream_check_checking_again">再確認中…</string>
+    <string name="stream_check_working">正常</string>
+    <string name="stream_check_not_working">視聴不可</string>
+    <string name="stream_check_black_screen">黒い画面</string>
+    <string name="stream_check_audio_only">音声のみ</string>
+    <string name="stream_check_unknown">確認できません</string>
+    <string name="stream_check_fps">%1$d fps</string>
+    <string name="stream_check_mbps">%1$s Mbps</string>
+    <string name="stream_check_kbps">%1$s kbps</string>
+    <string name="stream_check_level_best">%1$s、非常に良い</string>
+    <string name="stream_check_level_good">%1$s、良好</string>
+    <string name="stream_check_level_weak">%1$s、低い</string>
 </resources>

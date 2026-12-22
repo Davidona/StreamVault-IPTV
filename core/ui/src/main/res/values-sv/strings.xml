@@ -6,4 +6,24 @@
     <string name="episode_number_label">Avsnitt %1$d</string>
     <string name="pin_entry_backspace">Ta bort sista siffran</string>
     <string name="search_input_clear">Rensa sökningen</string>
+    <string name="stream_check_start">Kontrollera kanaler</string>
+    <string name="stream_check_stop">Stoppa kontrollen</string>
+    <string name="stream_check_hint">Testar upplösning, bithastighet och bild</string>
+    <string name="stream_check_progress">Kontrollerat %1$d av %2$d</string>
+    <string name="stream_check_count_working">Fungerar: %1$d</string>
+    <string name="stream_check_count_problems">Problem: %1$d</string>
+    <string name="stream_check_count_unknown">Kunde inte kontrolleras: %1$d</string>
+    <string name="stream_check_checking">Kontrollerar…</string>
+    <string name="stream_check_checking_again">Kontrollerar igen…</string>
+    <string name="stream_check_working">Fungerar</string>
+    <string name="stream_check_not_working">Fungerar inte</string>
+    <string name="stream_check_black_screen">Svart skärm</string>
+    <string name="stream_check_audio_only">Endast ljud</string>
+    <string name="stream_check_unknown">Kunde inte kontrolleras</string>
+    <string name="stream_check_fps">%1$d fps</string>
+    <string name="stream_check_mbps">%1$s Mbit/s</string>
+    <string name="stream_check_kbps">%1$s kbit/s</string>
+    <string name="stream_check_level_best">%1$s, utmärkt</string>
+    <string name="stream_check_level_good">%1$s, bra</string>
+    <string name="stream_check_level_weak">%1$s, svagt</string>
 </resources>
