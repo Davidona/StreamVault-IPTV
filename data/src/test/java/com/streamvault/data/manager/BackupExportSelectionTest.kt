@@ -135,7 +135,9 @@ class BackupExportSelectionTest {
             assertThat(output.readText().contains("provider-secret")).isEqualTo(selection.exportProviders)
             assertThat(output.readText().contains("addon-secret")).isEqualTo(selection.exportStremioAddons)
             if (selection.exportPreferences) {
-                assertThat(json["preferences"].asJsonObject.has("hiddenChannels_18")).isEqualTo(selection.exportSavedLibrary)
+                assertThat(json["preferences"].asJsonObject.has("hiddenChannels_18")).isFalse()
+                assertThat(json["portableProviderPreferences"].asJsonObject["hiddenChannels"].asJsonArray.size())
+                    .isEqualTo(if (selection.exportSavedLibrary) 1 else 0)
             }
             val inspected = ImportBackup(manager).inspect(InspectBackupCommand(output.toURI().toString()))
             assertWithMessage("inspect mask=%s", mask).that(inspected).isInstanceOf(InspectBackupResult.Success::class.java)
@@ -296,6 +298,46 @@ class BackupExportSelectionTest {
         database.providerDao().insert(ProviderEntity(id = 99, name = "Incomplete", type = ProviderType.XTREAM_CODES))
         assertThat(manager.exportConfig(output.toURI().toString(), plan(64))).isInstanceOf(Result.Success::class.java)
         assertThat(manager.exportConfig(output.toURI().toString(), plan(2))).isInstanceOf(Result.Error::class.java)
+    }
+
+    @Test
+    fun `long hidden lists and a large add-on manifest export a backup that can be read back`() = runBlocking {
+        val hiddenIds = (10_001L..12_000L).toSet()
+        preferences.setHiddenChannelIds(18, hiddenIds)
+        preferences.setHiddenCategoryIds(18, ContentType.LIVE, hiddenIds)
+        val manifest = "{\"description\":\"" + "a".repeat(20_000) + "\"}"
+        database.stremioAddonDao().insert(StremioAddonEntity(installUrl = "https://addon.example/big/manifest.json",
+            manifestId = "big", name = "Big", version = "1.0.0", manifestJson = manifest, enabled = true,
+            sortOrder = 1, catalogSettingsJson = "{}", createdAt = 1, updatedAt = 1))
+
+        val result = manager.exportConfig(output.toURI().toString(), BackupExportPlan())
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat(manager.inspectBackup(output.toURI().toString())).isInstanceOf(Result.Success::class.java)
+        val keys = JsonParser.parseString(output.readText()).asJsonObject["preferences"].asJsonObject.keySet()
+        assertThat(keys.filter { it.startsWith("hidden") }).isEmpty()
+    }
+
+    @Test
+    fun `a backup the importer would reject is reported as failed and not kept`() = runBlocking {
+        // JSON writes this character as six, so it fits a database row but not the importer's limit.
+        database.stremioAddonDao().insert(StremioAddonEntity(installUrl = "https://addon.example/huge/manifest.json",
+            manifestId = "huge", name = "Huge", version = "1.0.0", manifestJson = "\u0001".repeat(900_000),
+            enabled = true, sortOrder = 1, catalogSettingsJson = "{}", createdAt = 1, updatedAt = 1))
+
+        val result = manager.exportConfig(output.toURI().toString(), plan(64))
+
+        assertThat((result as Result.Error).message).contains("string longer than")
+        assertThat(output.exists()).isFalse()
+    }
+
+    @Test
+    fun `an older backup with strings over 8192 characters can be inspected`() = runBlocking {
+        val hidden = (1..3_000).joinToString(",")
+        output.writeText("""{"version":9,"preferences":{"hiddenChannels_18":"$hidden"}}""")
+
+        assertThat(manager.inspectBackup(output.toURI().toString())).isInstanceOf(Result.Success::class.java)
+        Unit
     }
 
     @Test

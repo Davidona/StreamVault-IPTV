@@ -288,10 +288,7 @@ class BackupManagerImpl @Inject constructor(
         }
     }
 
-    private suspend fun buildExportPreferences(
-        providerEntities: List<ProviderEntity>,
-        includeSavedLibrary: Boolean
-    ): Map<String, String> {
+    private suspend fun buildExportPreferences(providerEntities: List<ProviderEntity>): Map<String, String> {
         val parentalPinBackup = preferencesRepository.exportParentalPinBackup()
         return buildMap<String, String> {
             putAll(automaticSyncPreferenceBackup(providerEntities))
@@ -428,19 +425,8 @@ class BackupManagerImpl @Inject constructor(
             put("guideAnchorTime", (preferencesRepository.guideAnchorTime.first() ?: 0L).toString())
             put("lastActiveProviderId", (preferencesRepository.lastActiveProviderId.first() ?: -1L).toString())
             put("promotedLiveGroupIds", preferencesRepository.promotedLiveGroupIds.first().sorted().joinToString(","))
-            // D13 — hidden channels + hidden categories per provider (per ContentType for cats)
-            providerEntities.forEach { provider ->
-                val hiddenChan = if (includeSavedLibrary) preferencesRepository.getHiddenChannelIds(provider.id).first() else emptySet()
-                if (hiddenChan.isNotEmpty()) {
-                    put("hiddenChannels_${provider.id}", hiddenChan.sorted().joinToString(","))
-                }
-                ContentType.entries.forEach { type ->
-                    val hiddenCat = preferencesRepository.getHiddenCategoryIds(provider.id, type).first()
-                    if (hiddenCat.isNotEmpty()) {
-                        put("hiddenCategories_${provider.id}_${type.name}", hiddenCat.sorted().joinToString(","))
-                    }
-                }
-            }
+            // Hidden channels and categories are not listed here: they travel in the portable
+            // provider preferences, and one joined id list can grow very long.
         }
     }
 
@@ -498,7 +484,7 @@ class BackupManagerImpl @Inject constructor(
             }
 
             // 1. Gather Data
-            val prefs = if (plan.exportPreferences) buildExportPreferences(providerEntities, plan.exportSavedLibrary) else emptyMap()
+            val prefs = if (plan.exportPreferences) buildExportPreferences(providerEntities) else emptyMap()
 
             val sourceProviders = providerEntities.mapNotNull { entity ->
                 providerSnapshotRepository?.getSnapshot(entity.id)?.toLegacyProvider()
@@ -1072,6 +1058,10 @@ class BackupManagerImpl @Inject constructor(
                     tooLarge
                 )
             }
+
+            // Read the file back with the importer's own checks: a backup that cannot be
+            // restored must be reported now, not on the day it is needed.
+            requireRestorable(uriString)
 
             com.streamvault.domain.model.Result.success(Unit)
         } catch (cancelled: CancellationException) {
@@ -2123,6 +2113,29 @@ class BackupManagerImpl @Inject constructor(
         }
     }
 
+    /**
+     * Fails when the importer would refuse the written file. A file that only cannot be read right
+     * now (some cloud folders need a moment, or memory is short) is kept: that says nothing about
+     * its content.
+     */
+    private fun requireRestorable(uriString: String) {
+        try {
+            readBackupData(uriString)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (refused: BackupAdmissionException) {
+            // Our own writer closed the file without an error, so "malformed" means a partial read.
+            if (refused.reason != BackupAdmissionReason.MALFORMED) throw refused
+            android.util.Log.w("BackupManager", "The written backup could not be read back in full")
+        } catch (refused: IllegalArgumentException) {
+            throw refused
+        } catch (error: Exception) {
+            android.util.Log.w("BackupManager", "The written backup could not be checked: ${error.javaClass.simpleName}")
+        } catch (oom: OutOfMemoryError) {
+            android.util.Log.w("BackupManager", "Not enough memory to check the written backup")
+        }
+    }
+
     private fun readBackupData(uriString: String): ParsedBackup? {
         val rawBuffer = openBackupInputStream(uriString)?.use(::readBoundedBytes) ?: return null
         val rawJson = rawBuffer.buffer()
@@ -2131,7 +2144,7 @@ class BackupManagerImpl @Inject constructor(
             AdmissionCheckingReader(
                 InputStreamReader(ByteArrayInputStream(rawJson, 0, rawLength), Charsets.UTF_8),
                 MAX_JSON_DEPTH,
-                MAX_FIELD_CHARS
+                MAX_STRING_CHARS
             ).use { admissionReader ->
                 JsonReader(admissionReader).use { jsonReader ->
                     readBackupData(jsonReader).also(::validateBackupDataLimits)
@@ -2142,6 +2155,9 @@ class BackupManagerImpl @Inject constructor(
         } catch (admission: BackupAdmissionException) {
             throw admission
         } catch (error: Exception) {
+            // Gson wraps what the reader throws; keep the real reason.
+            generateSequence<Throwable>(error) { it.cause }
+                .filterIsInstance<BackupAdmissionException>().firstOrNull()?.let { throw it }
             if (error is MalformedJsonException ||
                 error is EOFException ||
                 error is JsonParseException ||
@@ -3252,10 +3268,10 @@ class BackupManagerImpl @Inject constructor(
             "Backup has too many portable preset entries"
         }
         data.epgSources.orEmpty().forEach { source ->
-            require(source.name.length <= MAX_FIELD_CHARS && source.url.length <= MAX_FIELD_CHARS) {
+            require(source.name.length <= MAX_STRING_CHARS && source.url.length <= MAX_STRING_CHARS) {
                 "Backup contains an overlong EPG source"
             }
-            require(source.timezoneId.orEmpty().length <= MAX_FIELD_CHARS) {
+            require(source.timezoneId.orEmpty().length <= MAX_STRING_CHARS) {
                 "Backup contains an overlong EPG timezone"
             }
             if (source.timezonePolicy == com.streamvault.domain.model.XmltvTimezonePolicy.EXPLICIT_ZONE) {
@@ -3265,7 +3281,7 @@ class BackupManagerImpl @Inject constructor(
             }
         }
         data.preferences.orEmpty().forEach { (key, value) ->
-            require(key.length <= MAX_FIELD_CHARS && value.length <= MAX_FIELD_CHARS) { "Backup contains an overlong preference" }
+            require(key.length <= MAX_STRING_CHARS && value.length <= MAX_STRING_CHARS) { "Backup contains an overlong preference" }
         }
     }
 
@@ -7626,7 +7642,9 @@ internal fun countScheduledRecordingConflicts(
         const val MAX_PROVIDERS = 1_000
         const val MAX_EPG_SOURCES = 10_000
         const val MAX_SECTION_ITEMS = 100_000
-        const val MAX_FIELD_CHARS = 8_192
+        // Only guards against absurd input. An add-on manifest or an old comma-joined list of
+        // ids is one string of many thousand characters.
+        const val MAX_STRING_CHARS = 4 * 1024 * 1024
     }
 }
 

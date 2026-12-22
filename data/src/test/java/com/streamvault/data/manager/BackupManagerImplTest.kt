@@ -1192,7 +1192,7 @@ class BackupManagerImplTest {
 
     @Test
     fun `inspectBackup rejects overlong strings before object allocation`() = runBlocking {
-        val json = """{"version":9,"preferences":{"key":"${"x".repeat(8_193)}"}}"""
+        val json = """{"version":9,"preferences":{"key":"${"x".repeat(4 * 1024 * 1024 + 1)}"}}"""
 
         val error = inspectAdmissionFailure("long-string", json)
 
