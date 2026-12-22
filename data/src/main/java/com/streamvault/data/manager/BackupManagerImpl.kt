@@ -852,9 +852,13 @@ class BackupManagerImpl @Inject constructor(
             }
             val portableProtectedContent = providers.takeIf { plan.exportSavedLibrary }.orEmpty().flatMap { provider ->
                 val reference = provider.toBackupProviderReference()
-                val providerSeries = seriesDao.getByProviderSync(provider.id)
-                val seriesByLocalId = providerSeries.associateBy { it.id }
-                val protectedEpisodes = episodeDao.getByProviderSync(provider.id).filter { it.isUserProtected }
+                // Only protected rows are read: a whole catalog does not fit in a TV box heap.
+                val protectedSeries = seriesDao.getProtectedByProviderSync(provider.id)
+                val protectedEpisodes = episodeDao.getProtectedByProviderSync(provider.id)
+                val seriesByLocalId = protectedEpisodes.map { it.seriesId }.distinct().chunked(400)
+                    .flatMap { seriesDao.getByIdsSync(it) }
+                    .filter { it.providerId == provider.id }
+                    .associateBy { it.id }
                 val orphanedProtectedEpisode = protectedEpisodes.firstOrNull { it.seriesId !in seriesByLocalId }
                 if (orphanedProtectedEpisode != null) {
                     return@withContext Result.error(
@@ -862,13 +866,13 @@ class BackupManagerImpl @Inject constructor(
                     )
                 }
                 buildList {
-                    channelDao.getByProviderSync(provider.id).filter { it.isUserProtected }.forEach { channel ->
+                    channelDao.getProtectedByProviderSync(provider.id).forEach { channel ->
                         add(PortableProtectedContentBackup(channel.toPortableContentReference(reference)))
                     }
-                    movieDao.getByProviderSync(provider.id).filter { it.isUserProtected }.forEach { movie ->
+                    movieDao.getProtectedByProviderSync(provider.id).forEach { movie ->
                         add(PortableProtectedContentBackup(movie.toPortableContentReference(reference)))
                     }
-                    providerSeries.filter { it.isUserProtected }.forEach { series ->
+                    protectedSeries.forEach { series ->
                         add(PortableProtectedContentBackup(series.toPortableContentReference(reference)))
                     }
                     protectedEpisodes.forEach { episode ->

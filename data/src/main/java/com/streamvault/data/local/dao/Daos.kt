@@ -640,6 +640,9 @@ abstract class ChannelDao {
     @Query("SELECT * FROM channels WHERE provider_id = :providerId")
     abstract suspend fun getByProviderSync(providerId: Long): List<ChannelEntity>
 
+    @Query("SELECT * FROM channels WHERE provider_id = :providerId AND is_user_protected = 1")
+    abstract suspend fun getProtectedByProviderSync(providerId: Long): List<ChannelEntity>
+
     @Query("SELECT * FROM channels WHERE provider_id = :providerId AND id IN (SELECT id FROM channels WHERE provider_id = :providerId AND category_id = :categoryId UNION ALL SELECT channel_id FROM channel_category_memberships WHERE provider_id = :providerId AND category_id = :categoryId)")
     abstract suspend fun getByCategorySync(providerId: Long, categoryId: Long): List<ChannelEntity>
 
@@ -2126,6 +2129,9 @@ interface MovieDao : UserContentBindingQueries {
     @Query("SELECT * FROM movies WHERE provider_id = :providerId")
     suspend fun getByProviderSync(providerId: Long): List<MovieEntity>
 
+    @Query("SELECT * FROM movies WHERE provider_id = :providerId AND is_user_protected = 1")
+    suspend fun getProtectedByProviderSync(providerId: Long): List<MovieEntity>
+
     @Query("SELECT * FROM movies WHERE provider_id = :providerId AND tmdb_id = :tmdbId")
     suspend fun getByProviderAndTmdbIdSync(providerId: Long, tmdbId: Long): List<MovieEntity>
 
@@ -3267,6 +3273,9 @@ interface SeriesDao : UserContentBindingQueries {
     @Query("SELECT * FROM series WHERE provider_id = :providerId")
     suspend fun getByProviderSync(providerId: Long): List<SeriesEntity>
 
+    @Query("SELECT * FROM series WHERE provider_id = :providerId AND is_user_protected = 1")
+    suspend fun getProtectedByProviderSync(providerId: Long): List<SeriesEntity>
+
     @Query("SELECT * FROM series WHERE provider_id = :providerId AND tmdb_id = :tmdbId")
     suspend fun getByProviderAndTmdbIdSync(providerId: Long, tmdbId: Long): List<SeriesEntity>
 
@@ -3499,6 +3508,9 @@ interface EpisodeDao : UserContentBindingQueries {
 
     @Query("SELECT * FROM episodes WHERE provider_id = :providerId")
     suspend fun getByProviderSync(providerId: Long): List<EpisodeEntity>
+
+    @Query("SELECT * FROM episodes WHERE provider_id = :providerId AND is_user_protected = 1")
+    suspend fun getProtectedByProviderSync(providerId: Long): List<EpisodeEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(episode: EpisodeEntity): Long

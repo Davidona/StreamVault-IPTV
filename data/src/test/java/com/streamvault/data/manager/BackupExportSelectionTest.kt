@@ -10,9 +10,12 @@ import com.streamvault.data.local.DatabaseTransactionRunner
 import com.streamvault.data.local.StreamVaultDatabase
 import com.streamvault.data.local.entity.ChannelEntity
 import com.streamvault.data.local.entity.ChannelPreferenceEntity
+import com.streamvault.data.local.entity.EpisodeEntity
 import com.streamvault.data.local.entity.FavoriteEntity
+import com.streamvault.data.local.entity.MovieEntity
 import com.streamvault.data.local.entity.PlaybackHistoryEntity
 import com.streamvault.data.local.entity.ProviderEntity
+import com.streamvault.data.local.entity.SeriesEntity
 import com.streamvault.data.local.entity.StremioAddonEntity
 import com.streamvault.data.local.entity.StremioPlaybackHistoryEntity
 import com.streamvault.data.preferences.PreferencesRepository
@@ -104,6 +107,29 @@ class BackupExportSelectionTest {
 
     @After
     fun tearDown() { database.close(); output.delete() }
+
+    @Test
+    fun `protected content export holds exactly the protected rows and their parent series identity`() = runBlocking {
+        database.channelDao().insert(ChannelEntity(id = 901, streamId = 43, providerId = 18, name = "Locked channel",
+            streamUrl = "https://example.com/locked", isUserProtected = true))
+        database.movieDao().insert(MovieEntity(id = 1, streamId = 51, providerId = 18, name = "Locked movie",
+            isUserProtected = true))
+        database.movieDao().insert(MovieEntity(id = 2, streamId = 52, providerId = 18, name = "Open movie"))
+        database.seriesDao().insert(SeriesEntity(id = 1, seriesId = 61, providerId = 18, name = "Open series"))
+        database.seriesDao().insert(SeriesEntity(id = 2, seriesId = 62, providerId = 18, name = "Locked series",
+            isUserProtected = true))
+        database.episodeDao().insert(EpisodeEntity(id = 1, episodeId = 71, providerId = 18, seriesId = 1,
+            title = "Locked episode", episodeNumber = 1, seasonNumber = 1, isUserProtected = true))
+        database.episodeDao().insert(EpisodeEntity(id = 2, episodeId = 72, providerId = 18, seriesId = 1,
+            title = "Open episode", episodeNumber = 2, seasonNumber = 1))
+
+        val result = manager.exportConfig(output.toURI().toString(), plan(127))
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        val exported = JsonParser.parseString(output.readText()).asJsonObject["portableProtectedContent"].asJsonArray
+        assertThat(exported.map { it.asJsonObject["content"].asJsonObject["name"].asString })
+            .containsExactly("Locked channel", "Locked movie", "Locked series", "Locked episode").inOrder()
+    }
 
     @Test
     fun `all 127 nonempty selections omit unselected fields and inspect with matching import choices`() = runBlocking {

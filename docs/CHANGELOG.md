@@ -34,6 +34,7 @@ All notable product changes are recorded in this document.
 - Restoring a backup with "Keep existing" no longer overwrites newer watch progress, your track and version choices, manual guide matches or split-screen presets.
 - One episode that Trakt does not know no longer stops your watch history from uploading; it is counted as unmatched and the rest is sent.
 - Linking or re-linking a Stremio account no longer replaces newer watch progress on this device with older account data, and saved titles stay saved.
+- Backups of very large libraries no longer fail for lack of memory while collecting protected titles.
 
 ## [1.3.0]
 
