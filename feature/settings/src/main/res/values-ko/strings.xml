@@ -434,6 +434,7 @@
     <string name="settings_category_status_auto_locked">자동 잠김</string>
     <string name="settings_category_status_hidden">숨김</string>
     <string name="settings_unhide_category">숨기기 해제</string>
+    <string name="settings_category_hidden_in">%1$s에서 숨김</string>
     <string name="settings_hide_category">숨기기</string>
     <string name="settings_hide_all_categories">모두 숨기기</string>
     <string name="settings_unhide_all_categories">모두 숨기기 해제</string>

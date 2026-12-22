@@ -481,6 +481,7 @@
     <string name="settings_category_status_auto_locked">قفل خودکار</string>
     <string name="settings_category_status_hidden">پنهان</string>
     <string name="settings_unhide_category">نمایش</string>
+    <string name="settings_category_hidden_in">پنهان در %1$s</string>
     <string name="settings_hide_category">پنهان کردن</string>
     <string name="settings_hide_all_categories">پنهان کردن همه</string>
     <string name="settings_unhide_all_categories">نمایش همه</string>

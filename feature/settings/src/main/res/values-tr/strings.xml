@@ -434,6 +434,7 @@
     <string name="settings_category_status_auto_locked">Otomatik Kilitli</string>
     <string name="settings_category_status_hidden">Gizli</string>
     <string name="settings_unhide_category">Gizlemeyi Kaldır</string>
+    <string name="settings_category_hidden_in">%1$s içinde gizli</string>
     <string name="settings_hide_category">Gizle</string>
     <string name="settings_hide_all_categories">Tümünü Gizle</string>
     <string name="settings_unhide_all_categories">Tümünün Gizlemesini Kaldır</string>

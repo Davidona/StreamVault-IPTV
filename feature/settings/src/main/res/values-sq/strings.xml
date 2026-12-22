@@ -481,6 +481,7 @@
     <string name="settings_category_status_auto_locked">Autokyçur</string>
     <string name="settings_category_status_hidden">Fshehur</string>
     <string name="settings_unhide_category">Shfaq</string>
+    <string name="settings_category_hidden_in">E fshehur në %1$s</string>
     <string name="settings_hide_category">Fshih</string>
     <string name="settings_hide_all_categories">Fshih të gjitha</string>
     <string name="settings_unhide_all_categories">Shfaq të gjitha</string>

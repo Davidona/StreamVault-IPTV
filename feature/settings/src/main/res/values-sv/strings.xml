@@ -434,6 +434,7 @@
     <string name="settings_category_status_auto_locked">Automatiskt låst</string>
     <string name="settings_category_status_hidden">Dold</string>
     <string name="settings_unhide_category">Visa</string>
+    <string name="settings_category_hidden_in">Dold i %1$s</string>
     <string name="settings_hide_category">Dölj</string>
     <string name="settings_hide_all_categories">Dölj alla</string>
     <string name="settings_unhide_all_categories">Visa alla</string>

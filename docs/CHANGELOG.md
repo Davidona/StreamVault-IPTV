@@ -67,6 +67,7 @@ All notable product changes are recorded in this document.
 - Filters such as Unwatched, Favorites and Top rated, and sorting by release date, now cover the whole category instead of stopping at 200 titles.
 - Movie and series categories from a Stalker portal now load when opened in a combined source.
 - In a combined source, adding a movie or series to a group now works for every provider, and a failed add is no longer reported as done.
+- Movie and series categories hidden in a combined source can be shown again from the provider's category controls in Settings.
 
 ## [1.3.0]
 

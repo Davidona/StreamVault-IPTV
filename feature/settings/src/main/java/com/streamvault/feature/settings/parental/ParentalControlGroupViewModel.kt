@@ -8,28 +8,40 @@ import androidx.lifecycle.viewModelScope
 import com.streamvault.domain.manager.ParentalControlManager
 import com.streamvault.domain.settings.SettingsPreferences
 import com.streamvault.domain.model.Category
+import com.streamvault.domain.model.CombinedVodScope
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.repository.CategoryRepository
+import com.streamvault.domain.repository.CombinedM3uRepository
 import com.streamvault.feature.settings.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+/** A combined source that hides one of this provider's categories under its own [scopeId]. */
+data class HiddenInSource(val scopeId: Long, val name: String)
 
 data class CategoryControlItem(
     val category: Category,
     val isProtected: Boolean,
     val isHidden: Boolean,
-    val isInitiallyProtected: Boolean
+    val isInitiallyProtected: Boolean,
+    /** Combined sources in which this category was hidden; restoring it here restores it there too. */
+    val hiddenInSources: List<HiddenInSource> = emptyList()
 ) {
     val key: String = categoryControlKey(category)
 }
@@ -47,12 +59,14 @@ data class ParentalControlGroupUiState(
     val userMessage: String? = null
 )
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class ParentalControlGroupViewModel @Inject constructor(
     @ApplicationContext private val appContext: Context,
     private val categoryRepository: CategoryRepository,
     private val preferencesRepository: SettingsPreferences,
     private val parentalControlManager: ParentalControlManager,
+    private val combinedM3uRepository: CombinedM3uRepository,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
@@ -85,6 +99,28 @@ class ParentalControlGroupViewModel @Inject constructor(
         )
     }
 
+    // Movies and series hidden on a combined source's screens are stored under that source, not the provider.
+    private val combinedHidden: Flow<List<CombinedHidden>> = combinedM3uRepository.getProfiles()
+        .map { profiles -> profiles.filter { profile -> profile.members.any { it.providerId == providerId } } }
+        .flatMapLatest { profiles ->
+            if (profiles.isEmpty()) {
+                flowOf(emptyList())
+            } else {
+                combine(profiles.map { profile ->
+                    val scopeId = CombinedVodScope.scopeId(profile.id)
+                    combine(
+                        preferencesRepository.getHiddenCategoryIds(scopeId, ContentType.MOVIE),
+                        preferencesRepository.getHiddenCategoryIds(scopeId, ContentType.SERIES)
+                    ) { movies, series ->
+                        CombinedHidden(
+                            source = HiddenInSource(scopeId, profile.name),
+                            idsByType = mapOf(ContentType.MOVIE to movies, ContentType.SERIES to series)
+                        )
+                    }
+                }) { it.toList() }
+            }
+        }
+
     val uiState: StateFlow<ParentalControlGroupUiState> = categoryRepository.getCategories(providerId)
         .combine(hiddenCategoriesByType) { categories, hiddenByType ->
             categories to hiddenByType
@@ -101,6 +137,9 @@ class ParentalControlGroupViewModel @Inject constructor(
                 pendingProtection = _pendingProtection.value,
                 userMessage = _userMessage.value
             )
+        }
+        .combine(combinedHidden) { inputs, combined ->
+            inputs.copy(combinedHidden = combined)
         }
         .combine(_pendingProtection) { inputs, pendingProtection ->
             inputs.copy(pendingProtection = pendingProtection)
@@ -188,6 +227,16 @@ class ParentalControlGroupViewModel @Inject constructor(
                 categoryId = item.category.id,
                 hidden = !item.isHidden
             )
+            if (item.isHidden) {
+                item.hiddenInSources.forEach { source ->
+                    preferencesRepository.setCategoryHidden(
+                        providerId = source.scopeId,
+                        type = item.category.type,
+                        categoryId = CombinedVodScope.categoryId(providerId, item.category.id),
+                        hidden = false
+                    )
+                }
+            }
             _userMessage.value = if (item.isHidden) {
                 appContext.getString(R.string.settings_msg_category_restored, item.category.name)
             } else {
@@ -220,7 +269,24 @@ class ParentalControlGroupViewModel @Inject constructor(
                 type = type,
                 categoryIds = emptySet()
             )
+            unhideInCombinedSources(type)
             _userMessage.value = appContext.getString(R.string.settings_msg_type_categories_restored, appContext.getString(contentTypeMessageLabel(type)))
+        }
+    }
+
+    /** Restores this provider's categories only; the other members of a combined source keep theirs hidden. */
+    private suspend fun unhideInCombinedSources(type: ContentType) {
+        val sources = combinedHidden.first().filter { !it.idsByType[type].isNullOrEmpty() }
+        if (sources.isEmpty()) return
+        val ownIds = categoryRepository.getCategories(providerId).first()
+            .filter { it.type == type }
+            .mapTo(mutableSetOf()) { CombinedVodScope.categoryId(providerId, it.id) }
+        sources.forEach { hidden ->
+            preferencesRepository.setHiddenCategoryIds(
+                providerId = hidden.source.scopeId,
+                type = type,
+                categoryIds = hidden.idsByType[type].orEmpty() - ownIds
+            )
         }
     }
 
@@ -301,7 +367,13 @@ private data class CategoryUiInputs(
     val hasParentalPin: Boolean,
     val query: String,
     val pendingProtection: Map<String, Boolean>,
-    val userMessage: String?
+    val userMessage: String?,
+    val combinedHidden: List<CombinedHidden> = emptyList()
+)
+
+private data class CombinedHidden(
+    val source: HiddenInSource,
+    val idsByType: Map<ContentType, Set<Long>>
 )
 
 private fun buildUiState(
@@ -316,11 +388,16 @@ private fun buildUiState(
         } else {
             inputs.pendingProtection[categoryControlKey(category)] ?: category.isUserProtected
         }
+        val combinedId = CombinedVodScope.categoryId(providerId, category.id)
+        val hiddenInSources = inputs.combinedHidden
+            .filter { combinedId in it.idsByType[category.type].orEmpty() }
+            .map { it.source }
         CategoryControlItem(
             category = category,
             isProtected = isProtected,
-            isHidden = category.id in inputs.hiddenByType[category.type].orEmpty(),
-            isInitiallyProtected = isInitiallyProtected
+            isHidden = category.id in inputs.hiddenByType[category.type].orEmpty() || hiddenInSources.isNotEmpty(),
+            isInitiallyProtected = isInitiallyProtected,
+            hiddenInSources = hiddenInSources
         )
     }
     return ParentalControlGroupUiState(
@@ -331,12 +408,8 @@ private fun buildUiState(
         hasParentalPin = inputs.hasParentalPin,
         hasPendingProtectionChanges = inputs.pendingProtection.isNotEmpty(),
         pendingProtectionChangeCount = inputs.pendingProtection.size,
-        hiddenCategoryCount = inputs.categories.count { category ->
-            category.id in inputs.hiddenByType[category.type].orEmpty()
-        },
-        visibleCategoryCount = inputs.categories.count { category ->
-            category.id !in inputs.hiddenByType[category.type].orEmpty()
-        },
+        hiddenCategoryCount = items.count { it.isHidden },
+        visibleCategoryCount = items.count { !it.isHidden },
         userMessage = inputs.userMessage
     )
 }

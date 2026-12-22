@@ -481,6 +481,7 @@
     <string name="settings_category_status_auto_locked">Автоматично заключено</string>
     <string name="settings_category_status_hidden">Скрито</string>
     <string name="settings_unhide_category">Покажи</string>
+    <string name="settings_category_hidden_in">Скрита в %1$s</string>
     <string name="settings_hide_category">Скрий</string>
     <string name="settings_hide_all_categories">Скрий всички</string>
     <string name="settings_unhide_all_categories">Покажи всички</string>

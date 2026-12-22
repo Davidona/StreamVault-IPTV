@@ -438,6 +438,7 @@
     <string name="settings_category_status_auto_locked">Automaattisesti lukittu</string>
     <string name="settings_category_status_hidden">Piilotettu</string>
     <string name="settings_unhide_category">Näytä</string>
+    <string name="settings_category_hidden_in">Piilotettu lähteessä %1$s</string>
     <string name="settings_hide_category">Piilota</string>
     <string name="settings_hide_all_categories">Piilota kaikki</string>
     <string name="settings_unhide_all_categories">Näytä kaikki</string>

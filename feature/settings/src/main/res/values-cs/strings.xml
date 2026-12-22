@@ -450,6 +450,7 @@
     <string name="settings_category_status_auto_locked">Automaticky zamčeno</string>
     <string name="settings_category_status_hidden">Skryto</string>
     <string name="settings_unhide_category">Zobrazit</string>
+    <string name="settings_category_hidden_in">Skryto v %1$s</string>
     <string name="settings_hide_category">Skrýt</string>
     <string name="settings_hide_all_categories">Skrýt vše</string>
     <string name="settings_unhide_all_categories">Zobrazit vše</string>

@@ -434,6 +434,7 @@
     <string name="settings_category_status_auto_locked">Automatikusan zárolva</string>
     <string name="settings_category_status_hidden">Elrejtve</string>
     <string name="settings_unhide_category">Visszaállítás</string>
+    <string name="settings_category_hidden_in">Elrejtve itt: %1$s</string>
     <string name="settings_hide_category">Elrejtés</string>
     <string name="settings_hide_all_categories">Összes elrejtése</string>
     <string name="settings_unhide_all_categories">Összes visszaállítása</string>

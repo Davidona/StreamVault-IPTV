@@ -477,6 +477,7 @@
     <string name="settings_category_status_auto_locked">自动锁定</string>
     <string name="settings_category_status_hidden">已隐藏</string>
     <string name="settings_unhide_category">取消隐藏</string>
+    <string name="settings_category_hidden_in">已在%1$s中隐藏</string>
     <string name="settings_hide_category">隐藏</string>
     <string name="settings_hide_all_categories">全部隐藏</string>
     <string name="settings_unhide_all_categories">全部取消隐藏</string>

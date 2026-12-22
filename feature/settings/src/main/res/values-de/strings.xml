@@ -434,6 +434,7 @@
     <string name="settings_category_status_auto_locked">Automatisch gesperrt</string>
     <string name="settings_category_status_hidden">Ausgeblendet</string>
     <string name="settings_unhide_category">Einblenden</string>
+    <string name="settings_category_hidden_in">Ausgeblendet in %1$s</string>
     <string name="settings_hide_category">Ausblenden</string>
     <string name="settings_hide_all_categories">Alle ausblenden</string>
     <string name="settings_unhide_all_categories">Alle einblenden</string>

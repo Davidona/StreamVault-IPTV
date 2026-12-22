@@ -428,6 +428,7 @@
     <string name="settings_category_status_auto_locked">مقفل تلقائيًا</string>
     <string name="settings_category_status_hidden">مخفي</string>
     <string name="settings_unhide_category">إظهار</string>
+    <string name="settings_category_hidden_in">مخفية في %1$s</string>
     <string name="settings_hide_category">إخفاء</string>
     <string name="settings_hide_all_categories">إخفاء الكل</string>
     <string name="settings_unhide_all_categories">إظهار الكل</string>

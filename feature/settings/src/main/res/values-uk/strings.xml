@@ -440,6 +440,7 @@
     <string name="settings_category_status_auto_locked">Автоблоковано</string>
     <string name="settings_category_status_hidden">Приховано</string>
     <string name="settings_unhide_category">Показати</string>
+    <string name="settings_category_hidden_in">Прихована в %1$s</string>
     <string name="settings_hide_category">Приховати</string>
     <string name="settings_hide_all_categories">Приховати всі</string>
     <string name="settings_unhide_all_categories">Показати всі</string>

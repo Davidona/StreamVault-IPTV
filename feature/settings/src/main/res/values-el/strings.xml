@@ -434,6 +434,7 @@
     <string name="settings_category_status_auto_locked">Αυτόματο κλείδωμα</string>
     <string name="settings_category_status_hidden">Κρυφό</string>
     <string name="settings_unhide_category">Εμφάνιση</string>
+    <string name="settings_category_hidden_in">Κρυφή σε %1$s</string>
     <string name="settings_hide_category">Απόκρυψη</string>
     <string name="settings_hide_all_categories">Απόκρυψη Όλων</string>
     <string name="settings_unhide_all_categories">Εμφάνιση Όλων</string>

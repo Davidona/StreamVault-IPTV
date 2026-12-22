@@ -788,6 +788,15 @@ private fun CategoryVisibilityCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
+                if (item.hiddenInSources.isNotEmpty()) {
+                    Text(
+                        text = hiddenInSourcesLabel(item),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.primaryText,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
 
             Text(
@@ -803,6 +812,10 @@ private fun CategoryVisibilityCard(
         }
     }
 }
+
+@Composable
+internal fun hiddenInSourcesLabel(item: CategoryControlItem): String =
+    stringResource(R.string.settings_category_hidden_in, item.hiddenInSources.joinToString { it.name })
 
 @Composable
 internal fun EmptyCategoryMessage() {

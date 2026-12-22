@@ -512,6 +512,7 @@
     <string name="settings_category_status_auto_locked">Auto-Locked</string>
     <string name="settings_category_status_hidden">Hidden</string>
     <string name="settings_unhide_category">Unhide</string>
+    <string name="settings_category_hidden_in">Hidden in %1$s</string>
     <string name="settings_hide_category">Hide</string>
     <string name="settings_hide_all_categories">Hide All</string>
     <string name="settings_unhide_all_categories">Unhide All</string>

@@ -480,6 +480,7 @@
     <string name="settings_category_status_auto_locked">自動鎖定</string>
     <string name="settings_category_status_hidden">已隱藏</string>
     <string name="settings_unhide_category">取消隱藏</string>
+    <string name="settings_category_hidden_in">已在%1$s中隱藏</string>
     <string name="settings_hide_category">隱藏</string>
     <string name="settings_hide_all_categories">全部隱藏</string>
     <string name="settings_unhide_all_categories">全部取消隱藏</string>

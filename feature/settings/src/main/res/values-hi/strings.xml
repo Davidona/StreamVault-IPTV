@@ -481,6 +481,7 @@
     <string name="settings_category_status_auto_locked">स्वतः लॉक</string>
     <string name="settings_category_status_hidden">छिपी</string>
     <string name="settings_unhide_category">दिखाएँ</string>
+    <string name="settings_category_hidden_in">%1$s में छिपी हुई</string>
     <string name="settings_hide_category">छिपाएँ</string>
     <string name="settings_hide_all_categories">सभी छिपाएँ</string>
     <string name="settings_unhide_all_categories">सभी दिखाएँ</string>

@@ -439,6 +439,7 @@
     <string name="settings_category_status_auto_locked">Blocat automat</string>
     <string name="settings_category_status_hidden">Ascuns</string>
     <string name="settings_unhide_category">Afișează</string>
+    <string name="settings_category_hidden_in">Ascunsă în %1$s</string>
     <string name="settings_hide_category">Ascunde</string>
     <string name="settings_hide_all_categories">Ascunde tot</string>
     <string name="settings_unhide_all_categories">Afișează tot</string>

@@ -266,6 +266,7 @@ internal fun ParentalControlGroupBodyPhone(
                                         stringResource(R.string.settings_hide_category)
                                     },
                                     icon = if (item.isHidden) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                                    note = if (item.hiddenInSources.isNotEmpty()) hiddenInSourcesLabel(item) else null,
                                     enabled = true,
                                     onClick = { viewModel.toggleCategoryHidden(item) }
                                 )
@@ -393,6 +394,7 @@ private fun PhoneCategoryRow(
     icon: ImageVector,
     enabled: Boolean,
     onClick: () -> Unit,
+    note: String? = null,
 ) {
     val spacing = LocalAppSpacing.current
     val colors = SettingsDesignTokens.colors(AppColors.current)
@@ -422,14 +424,24 @@ private fun PhoneCategoryRow(
             horizontalArrangement = Arrangement.spacedBy(spacing.sm),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall,
-                color = colors.primaryText,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = colors.primaryText,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (note != null) {
+                    Text(
+                        text = note,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.primaryText,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
             Icon(
                 imageVector = icon,
                 contentDescription = null,

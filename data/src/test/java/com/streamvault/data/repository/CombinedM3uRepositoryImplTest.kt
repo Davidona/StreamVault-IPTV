@@ -14,6 +14,9 @@ import com.streamvault.domain.model.LegacyProvider
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.repository.ProviderRepository
+import com.streamvault.data.preferences.PreferencesRepository
+import com.streamvault.domain.model.CombinedVodScope
+import com.streamvault.domain.model.ContentType
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
@@ -30,6 +33,7 @@ class CombinedM3uRepositoryImplTest {
     private val profileDao: CombinedM3uProfileDao = mock()
     private val memberDao: CombinedM3uProfileMemberDao = mock()
     private val providerRepository: ProviderRepository = mock()
+    private val preferencesRepository: PreferencesRepository = mock()
     private var transactionsStarted = 0
     private var transactionDepth = 0
     private var insertsOutsideTransaction = 0
@@ -50,13 +54,25 @@ class CombinedM3uRepositoryImplTest {
         profileDao = profileDao,
         memberDao = memberDao,
         channelRepository = mock(),
-        preferencesRepository = mock(),
+        preferencesRepository = preferencesRepository,
         providerRepository = providerRepository,
         liveChannelOrders = mock(),
         settings = mock(),
         liveUsage = mock(),
         transactionRunner = transactionRunner
     )
+
+    @Test
+    fun `deleteProfile removes the categories hidden in that combined source`() = runTest {
+        whenever(preferencesRepository.activeLiveSource).thenReturn(flowOf(null))
+
+        val result = repository.deleteProfile(5L)
+
+        assertThat(result is Result.Success).isTrue()
+        val scope = CombinedVodScope.scopeId(5L)
+        verify(preferencesRepository).setHiddenCategoryIds(scope, ContentType.MOVIE, emptySet())
+        verify(preferencesRepository).setHiddenCategoryIds(scope, ContentType.SERIES, emptySet())
+    }
 
     @Test
     fun `createProfile inserts the profile and every member inside one transaction`() = runTest {

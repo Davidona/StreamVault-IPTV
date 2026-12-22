@@ -481,6 +481,7 @@
     <string name="settings_category_status_auto_locked">Auto-Locked</string>
     <string name="settings_category_status_hidden">Nakatago</string>
     <string name="settings_unhide_category">Ipakita</string>
+    <string name="settings_category_hidden_in">Nakatago sa %1$s</string>
     <string name="settings_hide_category">Itago</string>
     <string name="settings_hide_all_categories">Itago Lahat</string>
     <string name="settings_unhide_all_categories">Ipakita Lahat</string>

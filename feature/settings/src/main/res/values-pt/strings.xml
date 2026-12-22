@@ -434,6 +434,7 @@
     <string name="settings_category_status_auto_locked">Bloqueado automaticamente</string>
     <string name="settings_category_status_hidden">Oculto</string>
     <string name="settings_unhide_category">Mostrar</string>
+    <string name="settings_category_hidden_in">Oculta em %1$s</string>
     <string name="settings_hide_category">Ocultar</string>
     <string name="settings_hide_all_categories">Ocultar tudo</string>
     <string name="settings_unhide_all_categories">Mostrar tudo</string>
