@@ -3632,6 +3632,72 @@ class OkHttpStalkerApiServiceTest {
     }
 
     @Test
+    fun createArchiveLink_finds_the_programme_of_the_portal_day_and_asks_for_its_recording() = runTest {
+        val start = java.time.Instant.parse("2024-01-01T23:30:00Z").epochSecond
+        val requests = mutableListOf<okhttp3.HttpUrl>()
+        val service = archivePortal(programmeStart = start + 60, requests = requests)
+
+        val result = service.createArchiveLink(
+            session = stalkerSession(),
+            profile = archiveProfile(),
+            channelId = "1200",
+            startSeconds = start
+        )
+
+        assertThat((result as Result.Success).data).isEqualTo("http://storage.example.com/rec/77.ts")
+        // 23:30 UTC is already the next day in the portal's time zone.
+        assertThat(requests.first().queryParameter("date")).isEqualTo("2024-01-02")
+        val link = requests.single { it.queryParameter("action") == "create_link" }
+        assertThat(link.queryParameter("type")).isEqualTo("tv_archive")
+        assertThat(link.queryParameter("cmd")).isEqualTo("auto /media/77.mpg")
+    }
+
+    @Test
+    fun createArchiveLink_asks_for_no_link_without_a_matching_programme() = runTest {
+        val start = java.time.Instant.parse("2024-01-01T10:00:00Z").epochSecond
+        val requests = mutableListOf<okhttp3.HttpUrl>()
+        val service = archivePortal(programmeStart = start + 3_600, requests = requests)
+
+        val result = service.createArchiveLink(stalkerSession(), archiveProfile(), "1200", start)
+
+        assertThat(result).isInstanceOf(Result.Error::class.java)
+        assertThat(requests.none { it.queryParameter("action") == "create_link" }).isTrue()
+    }
+
+    private fun archivePortal(
+        programmeStart: Long,
+        requests: MutableList<okhttp3.HttpUrl>
+    ) = OkHttpStalkerApiService(
+        okHttpClient = OkHttpClient.Builder()
+            .addInterceptor { chain ->
+                val request = chain.request()
+                requests += request.url
+                val body = if (request.url.queryParameter("action") == "create_link") {
+                    """{"js":{"cmd":"ffmpeg http://storage.example.com/rec/77.ts"}}"""
+                } else {
+                    """{"js":{"total_items":1,"max_page_items":10,"data":[{"id":"77","name":"News","start_timestamp":"$programmeStart","stop_timestamp":"${programmeStart + 1800}"}]}}"""
+                }
+                Response.Builder()
+                    .request(request)
+                    .protocol(Protocol.HTTP_1_1)
+                    .code(200)
+                    .message("OK")
+                    .body(body.toResponseBody("application/json".toMediaType()))
+                    .build()
+            }
+            .build(),
+        json = Json { ignoreUnknownKeys = true }
+    )
+
+    private fun archiveProfile() = buildStalkerDeviceProfile(
+        portalUrl = "https://portal.example.com/c",
+        macAddress = "00:1A:79:12:34:56",
+        deviceProfile = "MAG250",
+        timezone = "Europe/Berlin",
+        locale = "en"
+    )
+
+    @Test
     fun authenticate_do_auth_true_is_a_successful_login() = runTest {
         val actions = mutableListOf<String>()
         val service = credentialPortal(doAuthBody = """{"js":true}""", actions = actions)

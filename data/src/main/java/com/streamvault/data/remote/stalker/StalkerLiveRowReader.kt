@@ -31,7 +31,7 @@ internal object StalkerLiveRowReader {
         "genre_id", "category_name", "number", "logo", "screenshot_uri", "cover", "xmltv_id", "epg_id",
         "cmd", "cmd_1", "cmd_2", "cmd_3", "mc_cmd", "use_http_tmp_link", "nginx_secure_link",
         "flussonic_tmp_link", "wowza_tmp_link", "use_load_balancing", "allow_local_timeshift",
-        "allow_local_pvr", "allow_remote_pvr", "archive", "description", "plot", "actors", "director",
+        "allow_local_pvr", "allow_remote_pvr", "archive", "enable_tv_archive", "description", "plot", "actors", "director",
         "genres_str", "genre", "year", "released", "added", "rating_imdb", "rating", "tmdb_id",
         "trailer_url", "backdrop_path", "container_extension", "censored", "is_series"
     )

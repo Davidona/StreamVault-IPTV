@@ -1360,6 +1360,99 @@ class OkHttpStalkerApiService @Inject constructor(
         "period" to periodHours.coerceAtLeast(1).toString()
     )
 
+    override suspend fun createArchiveLink(
+        session: StalkerSession,
+        profile: StalkerDeviceProfile,
+        channelId: String,
+        startSeconds: Long
+    ): Result<String> = runApiCall("Failed to resolve archive link", maxAttempts = 1) {
+        val programmeId = findArchiveProgrammeId(session, profile, channelId, startSeconds)
+            ?: throw StalkerApiError.ContentUnavailable(portalReason = "no_archive_programme")
+        val payload = try {
+            requestJson(
+                url = createLinkLoadUrl(session),
+                profile = profile,
+                referer = session.portalReferer,
+                token = session.token,
+                query = mapOf(
+                    "type" to "tv_archive",
+                    "action" to "create_link",
+                    "JsHttpRequest" to "1-xml",
+                    "cmd" to "auto /media/$programmeId.mpg",
+                    "series" to "",
+                    "forced_storage" to "",
+                    "disable_ad" to "0",
+                    "download" to "0"
+                )
+            )
+        } catch (direct: DirectCreateLinkResponse) {
+            return@runApiCall direct.playbackUrl
+        }
+        val command = payload.findString("cmd").orEmpty()
+        val playbackUrl = StreamEntryUrlPolicy.encodeIllegalCharacters(
+            command.substringAfter(' ', missingDelimiterValue = command).trim()
+        )
+        val host = runCatching { URI(playbackUrl).host }.getOrNull()?.lowercase(Locale.ROOT)
+        if (!StreamEntryUrlPolicy.isAllowed(playbackUrl) || host in setOf("localhost", "127.0.0.1")) {
+            throw StalkerApiError.Malformed("Portal returned no usable archive link.")
+        }
+        playbackUrl
+    }
+
+    /**
+     * The guide stored by the app has no portal programme ids, so the channel's archive list for
+     * that day (in the portal's time zone) is read and matched by start time.
+     */
+    private suspend fun findArchiveProgrammeId(
+        session: StalkerSession,
+        profile: StalkerDeviceProfile,
+        channelId: String,
+        startSeconds: Long
+    ): String? {
+        val zoneId = profile.timezone.toPortalZoneId()
+        // Usually one day; two when the programme starts right around midnight.
+        val dates = listOf(-ARCHIVE_START_TOLERANCE_SECONDS, ARCHIVE_START_TOLERANCE_SECONDS)
+            .map { offset -> Instant.ofEpochSecond(startSeconds + offset).atZone(zoneId).toLocalDate() }
+            .distinct()
+        var best: Pair<Long, String>? = null
+        for (date in dates) {
+            for (page in 1..ARCHIVE_GUIDE_MAX_PAGES) {
+                val payload = requestJson(
+                    url = session.loadUrl,
+                    profile = profile,
+                    referer = session.portalReferer,
+                    token = session.token,
+                    query = mapOf(
+                        "type" to "epg",
+                        "action" to "get_simple_data_table",
+                        "JsHttpRequest" to "1-xml",
+                        "ch_id" to channelId,
+                        "date" to date.toString(),
+                        "p" to page.toString()
+                    )
+                )
+                val programmes = payload.toProgramRecords(channelId, profile.timezone)
+                programmes.forEach { programme ->
+                    val distance = kotlin.math.abs(programme.startTimeMillis / 1_000L - startSeconds)
+                    if (distance <= ARCHIVE_START_TOLERANCE_SECONDS &&
+                        programme.id.isNotEmpty() && programme.id.all(Char::isDigit) &&
+                        distance < (best?.first ?: Long.MAX_VALUE)
+                    ) {
+                        best = distance to programme.id
+                    }
+                }
+                val totalItems = payload.findString("total_items")?.toIntOrNull()
+                val pageSize = payload.findString("max_page_items")?.toIntOrNull()
+                val pastTarget = programmes.any {
+                    it.startTimeMillis / 1_000L > startSeconds + ARCHIVE_START_TOLERANCE_SECONDS
+                }
+                val lastPage = totalItems != null && pageSize != null && page * pageSize >= totalItems
+                if (programmes.isEmpty() || pastTarget || lastPage) break
+            }
+        }
+        return best?.second
+    }
+
     override suspend fun createLink(
         session: StalkerSession,
         profile: StalkerDeviceProfile,
@@ -3582,7 +3675,8 @@ class OkHttpStalkerApiService @Inject constructor(
             allowLocalTimeshift = findBoolean("allow_local_timeshift") == true || findString("allow_local_timeshift") == "1",
             allowLocalPvr = findBoolean("allow_local_pvr") == true || findString("allow_local_pvr") == "1",
             allowRemotePvr = findBoolean("allow_remote_pvr") == true || findString("allow_remote_pvr") == "1",
-            archiveAvailable = findBoolean("archive") == true || findString("archive") == "1"
+            archiveAvailable = findBoolean("archive") == true || findString("archive") == "1" ||
+                findBoolean("enable_tv_archive") == true || findString("enable_tv_archive") == "1"
         )
         val alternateCommands = extractAlternateCommands()
         val descriptor = buildStalkerPlaybackDescriptor(
@@ -3674,7 +3768,8 @@ class OkHttpStalkerApiService @Inject constructor(
             allowLocalTimeshift = findBoolean("allow_local_timeshift") == true || findString("allow_local_timeshift") == "1",
             allowLocalPvr = findBoolean("allow_local_pvr") == true || findString("allow_local_pvr") == "1",
             allowRemotePvr = findBoolean("allow_remote_pvr") == true || findString("allow_remote_pvr") == "1",
-            archiveAvailable = findBoolean("archive") == true || findString("archive") == "1"
+            archiveAvailable = findBoolean("archive") == true || findString("archive") == "1" ||
+                findBoolean("enable_tv_archive") == true || findString("enable_tv_archive") == "1"
         )
         val descriptor = buildStalkerPlaybackDescriptor(
             primaryCmd = findString("cmd"),
@@ -4536,6 +4631,8 @@ class OkHttpStalkerApiService @Inject constructor(
         private const val MAX_RETRY_DELAY_MILLIS = 30_000L
         private const val HTML_ERROR_SNIFF_BYTES = 2_048L
         private const val PLAIN_TEXT_ERROR_SNIFF_BYTES = 512
+        private const val ARCHIVE_START_TOLERANCE_SECONDS = 5 * 60L
+        private const val ARCHIVE_GUIDE_MAX_PAGES = 10
         private const val CREATE_LINK_REREAD_LIMIT_BYTES = 64 * 1024
         private const val CREATE_LINK_SNIFF_BYTES = 1_024L
         private const val PORTAL_BASE_HINT_TIMEOUT_MILLIS = 8_000L

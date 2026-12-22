@@ -359,6 +359,17 @@ data class StalkerProgramRecord(
 )
 
 interface StalkerApiService {
+    /**
+     * Asks the portal for its own recording of the programme of [channelId] that starts at
+     * [startSeconds] (`tv_archive` `create_link`). An error means the portal has no usable link.
+     */
+    suspend fun createArchiveLink(
+        session: StalkerSession,
+        profile: StalkerDeviceProfile,
+        channelId: String,
+        startSeconds: Long
+    ): Result<String> = Result.error("Portal archive links are not supported")
+
     suspend fun authenticate(profile: StalkerDeviceProfile): Result<Pair<StalkerSession, StalkerProviderProfile>>
 
     /** Removes all in-memory transport/session state owned by one provider. */
