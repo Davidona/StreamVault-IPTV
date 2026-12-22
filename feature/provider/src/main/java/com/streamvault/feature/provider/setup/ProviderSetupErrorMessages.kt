@@ -1,6 +1,8 @@
 package com.streamvault.feature.provider.setup
 
 import android.content.Context
+import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.provider.HttpStatusFailure
 import com.streamvault.domain.provider.ProviderSetupDetail
 import com.streamvault.domain.provider.ProviderSetupFailure
 import com.streamvault.domain.provider.ProviderSetupFailureKind
@@ -8,6 +10,7 @@ import com.streamvault.domain.provider.findProviderInputError
 import com.streamvault.domain.provider.findProviderSetupDetail
 import com.streamvault.domain.usecase.ValidateAndAddProviderResult
 import com.streamvault.feature.provider.R
+import java.io.IOException
 import java.io.InterruptedIOException
 import java.net.ConnectException
 import java.net.NoRouteToHostException
@@ -162,6 +165,51 @@ internal object ProviderSetupErrorMessages {
                 failure.hasCause<NoRouteToHostException>() ||
                 providerFailure?.kind == ProviderSetupFailureKind.NETWORK ->
                 context.getString(R.string.setup_error_cannot_reach_server)
+
+            else -> context.getString(R.string.setup_error_generic)
+        }
+    }
+
+    /** The reason the sync of an already saved provider failed. */
+    fun syncFailure(context: Context, failure: Throwable, type: ProviderType): String {
+        val providerFailure = failure.findProviderSetupFailure()
+        val input = failure.findProviderInputError()
+        val status = generateSequence(failure) { it.cause }
+            .filterIsInstance<HttpStatusFailure>().firstOrNull()?.statusCode
+            ?: providerFailure?.statusCode
+        return when {
+            input != null -> ProviderInputMessages.format(context, input)
+
+            providerFailure?.kind == ProviderSetupFailureKind.CREDENTIALS_UNREADABLE ->
+                context.getString(R.string.setup_error_credentials_unreadable)
+
+            failure.hasCause<SSLException>() || failure.hasCause<CertificateException>() ->
+                context.getString(R.string.setup_error_tls_untrusted)
+
+            providerFailure?.kind == ProviderSetupFailureKind.AUTHENTICATION || status == 401 ->
+                context.getString(R.string.setup_error_login_failed)
+
+            status == 408 || status == 429 || (status != null && status in 500..599) ->
+                context.getString(R.string.setup_error_server_busy)
+
+            status != null && status in 400..499 ->
+                context.getString(R.string.setup_error_server_refused, status)
+
+            providerFailure?.kind == ProviderSetupFailureKind.RESPONSE_TOO_LARGE ->
+                context.getString(R.string.setup_error_response_too_large)
+
+            providerFailure?.kind == ProviderSetupFailureKind.PARSING ->
+                context.getString(R.string.setup_error_unreadable_data)
+
+            failure.hasCause<IOException>() || providerFailure?.kind == ProviderSetupFailureKind.NETWORK ->
+                context.getString(
+                    if (type == ProviderType.STALKER_PORTAL) R.string.setup_error_cannot_reach_portal
+                    else R.string.setup_error_cannot_reach_server
+                )
+
+            // The playlist importer reports unusable content (no entries, not M3U) this way.
+            type == ProviderType.M3U && failure.hasCause<IllegalStateException>() ->
+                context.getString(R.string.setup_error_unreadable_data)
 
             else -> context.getString(R.string.setup_error_generic)
         }

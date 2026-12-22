@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">Cổng này yêu cầu luồng Ministra API-v3 có bản quyền. Kích hoạt API-v3 tách biệt với MAG cổ điển và cần cấu hình OAuth hoặc giấy phép do nhà cung cấp cấp.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s là thử nghiệm và chưa có thuật toán ID phần cứng được xác minh. Hãy nhập các trường số sê-ri và danh tính thiết bị đã thu thập, hoặc dùng Tự động.</string>
     <string name="setup_error_generic">Đã xảy ra lỗi khi thêm nhà cung cấp này. Hãy kiểm tra thông tin và thử lại.</string>
+    <string name="setup_error_server_refused">Máy chủ đã từ chối yêu cầu (HTTP %1$d). Hãy kiểm tra địa chỉ và tài khoản của bạn.</string>
+    <string name="setup_error_edit_refresh_failed">Đã lưu thay đổi, nhưng làm mới không thành công nên thay đổi có thể chưa được áp dụng: %1$s</string>
     <string name="setup_progress_authenticating">Đang xác thực...</string>
     <string name="setup_progress_profile_accepted">Đã chấp nhận hồ sơ</string>
     <string name="setup_progress_profile_accepted_checking">Đã chấp nhận hồ sơ; đang kiểm tra danh mục</string>

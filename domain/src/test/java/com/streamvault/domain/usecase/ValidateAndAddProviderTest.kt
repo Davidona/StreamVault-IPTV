@@ -293,6 +293,36 @@ class ValidateAndAddProviderTest {
     }
 
     @Test
+    fun saved_with_warning_carries_the_reason_the_sync_failed() = runTest {
+        val cause = IllegalStateException("Playlist is empty")
+        val repository = FakeProviderRepository().apply {
+            xtreamResult = Result.error(
+                "initial sync failed",
+                ProviderSavedWithSyncErrorException(
+                    provider = provider(id = 7L, name = "Premium", type = ProviderType.XTREAM_CODES),
+                    message = "initial sync failed",
+                    cause = cause
+                )
+            )
+        }
+        val useCase = ValidateAndAddProvider(
+            providerSetupInputValidator = FakeProviderSetupInputValidator(),
+            providerRepository = repository
+        )
+
+        val result = useCase.loginXtream(
+            XtreamProviderSetupCommand(
+                serverUrl = "https://example.com",
+                username = "alice",
+                password = "secret",
+                name = "Premium"
+            )
+        )
+
+        assertThat((result as ValidateAndAddProviderResult.SavedWithWarning).syncFailure).isSameInstanceAs(cause)
+    }
+
+    @Test
     fun maps_saved_provider_sync_failure_to_saved_with_warning() = runTest {
         val repository = FakeProviderRepository().apply {
             xtreamResult = Result.error(

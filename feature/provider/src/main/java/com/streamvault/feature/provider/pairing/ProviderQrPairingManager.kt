@@ -9,6 +9,8 @@ import android.util.Log
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
+import com.streamvault.domain.repository.ProviderRepository
+import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.ChannelLogoSourcePolicy
 import com.streamvault.domain.model.GuideSourcePolicy
 import com.streamvault.domain.model.ProviderEpgSyncMode
@@ -51,6 +53,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -71,6 +74,7 @@ private const val TAG = "ProviderQrPairing"
 class ProviderQrPairingManager @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val validateAndAddProvider: ValidateAndAddProvider,
+    private val providerRepository: ProviderRepository,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val secureRandom = SecureRandom()
@@ -327,6 +331,7 @@ class ProviderQrPairingManager @Inject constructor(
                         context.getString(R.string.setup_phone_pairing_receiving),
                     )
                     try {
+                        val idsBefore = providerRepository.getProviders().first().map { it.id }.toSet()
                         val result = try {
                             addProviderFromForm(form, session, phoneContext)
                         } catch (error: CancellationException) {
@@ -355,7 +360,11 @@ class ProviderQrPairingManager @Inject constructor(
                                         200,
                                         successPage(
                                             phoneContext,
-                                            result.warning?.let { phoneContext.getString(R.string.setup_provider_saved_resume) },
+                                            result.syncFailure?.let {
+                                                ProviderSetupErrorMessages.syncFailure(phoneContext, it, result.providerType)
+                                            } ?: result.warning?.let {
+                                                phoneContext.getString(R.string.setup_provider_saved_resume)
+                                            },
                                         ),
                                     )
                                 }
@@ -367,6 +376,10 @@ class ProviderQrPairingManager @Inject constructor(
                                         createdProviderId = result.providerId,
                                         createdProviderName = result.providerName,
                                         completionWarning = result.warning,
+                                        syncError = result.syncFailure?.let {
+                                            ProviderSetupErrorMessages.syncFailure(context, it, result.providerType)
+                                        },
+                                        createdNewProvider = result.providerId !in idsBefore,
                                         offerCombinedAttach = result.offerCombinedAttach,
                                     ),
                                 )
@@ -526,13 +539,16 @@ class ProviderQrPairingManager @Inject constructor(
             is ValidateAndAddProviderResult.Success -> ProviderPairingSubmitResult.Added(
                 providerId = result.provider.id,
                 providerName = result.provider.name,
+                providerType = result.provider.type,
                 offerCombinedAttach = type == "m3u" || xtreamPlaylistUrl,
             )
 
             is ValidateAndAddProviderResult.SavedWithWarning -> ProviderPairingSubmitResult.Added(
                 providerId = result.provider.id,
                 providerName = result.provider.name,
+                providerType = result.provider.type,
                 warning = result.warning,
+                syncFailure = result.syncFailure,
                 offerCombinedAttach = type == "m3u" || xtreamPlaylistUrl,
             )
 
@@ -1001,7 +1017,9 @@ class ProviderQrPairingManager @Inject constructor(
         data class Added(
             val providerId: Long,
             val providerName: String,
+            val providerType: ProviderType,
             val warning: String? = null,
+            val syncFailure: Throwable? = null,
             val offerCombinedAttach: Boolean = false,
         ) : ProviderPairingSubmitResult
 
@@ -1030,6 +1048,9 @@ data class ProviderQrPairingState(
     val createdProviderId: Long? = null,
     val createdProviderName: String? = null,
     val completionWarning: String? = null,
+    /** Why the sync of the saved provider failed, in the app's language. */
+    val syncError: String? = null,
+    val createdNewProvider: Boolean = false,
     val offerCombinedAttach: Boolean = false,
     val pendingStalkerCommand: StalkerProviderSetupCommand? = null,
     val stalkerTransportChallenge: StalkerTransportChallenge? = null,

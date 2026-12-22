@@ -317,6 +317,8 @@
     <string name="setup_input_ministra_unsupported">此入口網站需要授權的 Ministra API-v3 流程。API-v3 啟用與傳統 MAG 分開，需要提供者核發的 OAuth 或授權設定。</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s 為實驗性功能，沒有經過驗證的硬體 ID 演算法。請輸入擷取到的序號和裝置身分欄位，或使用「自動」。</string>
     <string name="setup_error_generic">新增此提供者時發生錯誤。請檢查詳細資料後再試一次。</string>
+    <string name="setup_error_server_refused">伺服器拒絕了要求（HTTP %1$d）。請檢查網址和您的帳戶。</string>
+    <string name="setup_error_edit_refresh_failed">變更已儲存，但重新整理失敗，因此可能尚未生效：%1$s</string>
     <string name="setup_progress_authenticating">正在驗證身分...</string>
     <string name="setup_progress_profile_accepted">設定檔已接受</string>
     <string name="setup_progress_profile_accepted_checking">設定檔已接受；正在檢查目錄</string>

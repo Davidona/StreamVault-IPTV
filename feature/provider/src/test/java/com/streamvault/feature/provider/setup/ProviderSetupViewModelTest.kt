@@ -881,6 +881,83 @@ class ProviderSetupViewModelTest {
         assertThat(command.firstValue.repairConnection).isTrue()
     }
 
+    private fun m3uProvider(id: Long) = Provider(
+        id = id, name = "List $id", type = ProviderType.M3U, serverUrl = "https://list$id.invalid",
+        m3uUrl = "https://list$id.invalid/a.m3u", isActive = false)
+
+    private fun failedSync(provider: Provider) = ValidateAndAddProviderResult.SavedWithWarning(
+        provider, "Playlist saved, but initial sync failed", java.net.UnknownHostException("list.invalid"))
+
+    private val cannotReach =
+        fakeString(com.streamvault.feature.provider.R.string.setup_error_cannot_reach_server)
+
+    @Test
+    fun `a new provider whose first sync failed keeps setup open with the reason`() = runTest {
+        whenever(validateAndAddProvider.addM3u(any(), any())).thenReturn(failedSync(m3uProvider(5L)))
+        val viewModel = newViewModel()
+
+        viewModel.addM3u("https://list5.invalid/a.m3u", "List", "", "")
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertThat(state.error).isEqualTo(cannotReach)
+        assertThat(state.isLoading).isFalse()
+        assertThat(state.completionWarning).isNull()
+        assertThat(state.onboardingCompletion)
+            .isEqualTo(ProviderSetupViewModel.OnboardingCompletion.NONE)
+    }
+
+    @Test
+    fun `a corrected retry replaces the provider the failed attempt saved`() = runTest {
+        whenever(validateAndAddProvider.addM3u(any(), any())).thenReturn(
+            failedSync(m3uProvider(5L)),
+            ValidateAndAddProviderResult.Success(m3uProvider(6L)))
+        whenever(providerRepository.getProvider(5L)).thenReturn(m3uProvider(5L))
+        val viewModel = newViewModel()
+
+        viewModel.addM3u("https://list5.invalid/a.m3u", "List", "", "")
+        advanceUntilIdle()
+        verify(providerRepository, never()).deleteProvider(any(), org.mockito.kotlin.anyOrNull())
+        viewModel.addM3u("https://list6.invalid/a.m3u", "List", "", "")
+        advanceUntilIdle()
+
+        verify(providerRepository).deleteProvider(eq(5L), org.mockito.kotlin.anyOrNull())
+        assertThat(viewModel.uiState.value.onboardingCompletion)
+            .isEqualTo(ProviderSetupViewModel.OnboardingCompletion.READY)
+    }
+
+    @Test
+    fun `a provider saved before this screen is never replaced`() = runTest {
+        whenever(providerRepository.getProviders()).thenReturn(flowOf(listOf(m3uProvider(5L))))
+        whenever(validateAndAddProvider.addM3u(any(), any())).thenReturn(
+            failedSync(m3uProvider(5L)),
+            ValidateAndAddProviderResult.Success(m3uProvider(6L)))
+        whenever(providerRepository.getProvider(5L)).thenReturn(m3uProvider(5L))
+        val viewModel = newViewModel()
+
+        viewModel.addM3u("https://list5.invalid/a.m3u", "List", "", "")
+        advanceUntilIdle()
+        viewModel.addM3u("https://list6.invalid/a.m3u", "List", "", "")
+        advanceUntilIdle()
+
+        verify(providerRepository, never()).deleteProvider(any(), org.mockito.kotlin.anyOrNull())
+    }
+
+    @Test
+    fun `an edit whose refresh failed says so with the reason`() = runTest {
+        whenever(providerRepository.getProvider(5L)).thenReturn(m3uProvider(5L))
+        whenever(validateAndAddProvider.addM3u(any(), any())).thenReturn(failedSync(m3uProvider(5L)))
+        val viewModel = newViewModel()
+        viewModel.loadProvider(5L)
+        advanceUntilIdle()
+
+        viewModel.addM3u("https://list5.invalid/b.m3u", "List", "", "")
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.error).isEqualTo(
+            fakeString(com.streamvault.feature.provider.R.string.setup_error_edit_refresh_failed, cannotReach))
+    }
+
     private fun newViewModel() = ProviderSetupViewModel(
         appContext = fakeStringContext(),
         providerRepository = providerRepository,

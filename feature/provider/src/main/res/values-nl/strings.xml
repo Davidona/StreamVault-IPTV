@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">Deze portal vereist de gelicentieerde Ministra API-v3-flow. API-v3-activering staat los van klassiek MAG en vereist door de provider uitgegeven OAuth- of licentieconfiguratie.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s is experimenteel en heeft geen geverifieerd algoritme voor hardware-ID. Voer de vastgelegde velden voor serienummer en apparaatidentiteit in, of gebruik Automatisch.</string>
     <string name="setup_error_generic">Er is iets misgegaan bij het toevoegen van deze provider. Controleer de gegevens en probeer het opnieuw.</string>
+    <string name="setup_error_server_refused">De server heeft het verzoek geweigerd (HTTP %1$d). Controleer het adres en je account.</string>
+    <string name="setup_error_edit_refresh_failed">Je wijzigingen zijn opgeslagen, maar vernieuwen is mislukt, dus ze worden mogelijk nog niet gebruikt: %1$s</string>
     <string name="setup_progress_authenticating">Verifiëren...</string>
     <string name="setup_progress_profile_accepted">Profiel geaccepteerd</string>
     <string name="setup_progress_profile_accepted_checking">Profiel geaccepteerd; catalogus controleren</string>

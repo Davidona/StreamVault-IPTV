@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">Този портал изисква лицензирания процес Ministra API-v3. Активирането на API-v3 е отделно от класическия MAG и изисква OAuth или лицензна конфигурация, издадена от доставчика.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s е експериментален и няма проверен алгоритъм за хардуерен ID. Въведете записаните полета за сериен номер и идентичност на устройството или използвайте Автоматично.</string>
     <string name="setup_error_generic">Нещо се обърка при добавянето на този доставчик. Проверете данните и опитайте отново.</string>
+    <string name="setup_error_server_refused">Сървърът отхвърли заявката (HTTP %1$d). Проверете адреса и акаунта си.</string>
+    <string name="setup_error_edit_refresh_failed">Промените са запазени, но обновяването е неуспешно, така че може още да не се използват: %1$s</string>
     <string name="setup_progress_authenticating">Удостоверяване...</string>
     <string name="setup_progress_profile_accepted">Профилът е приет</string>
     <string name="setup_progress_profile_accepted_checking">Профилът е приет; проверка на каталога</string>

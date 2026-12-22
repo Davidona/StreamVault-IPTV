@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">Αυτή η πύλη απαιτεί την αδειοδοτημένη ροή Ministra API-v3. Η ενεργοποίηση API-v3 είναι ξεχωριστή από το κλασικό MAG και απαιτεί διαμόρφωση OAuth ή άδειας που εκδίδεται από τον πάροχο.</string>
     <string name="setup_input_stalker_profile_needs_identity">Το %1$s είναι πειραματικό και δεν έχει επαληθευμένο αλγόριθμο αναγνωριστικού υλικού. Εισαγάγετε τα καταγεγραμμένα πεδία σειριακού αριθμού και ταυτότητας συσκευής ή χρησιμοποιήστε Αυτόματο.</string>
     <string name="setup_error_generic">Κάτι πήγε στραβά κατά την προσθήκη αυτού του παρόχου. Ελέγξτε τα στοιχεία και δοκιμάστε ξανά.</string>
+    <string name="setup_error_server_refused">Ο διακομιστής απέρριψε το αίτημα (HTTP %1$d). Ελέγξτε τη διεύθυνση και τον λογαριασμό σας.</string>
+    <string name="setup_error_edit_refresh_failed">Οι αλλαγές σας αποθηκεύτηκαν, αλλά η ανανέωση απέτυχε, επομένως ίσως δεν χρησιμοποιούνται ακόμη: %1$s</string>
     <string name="setup_progress_authenticating">Έλεγχος ταυτότητας...</string>
     <string name="setup_progress_profile_accepted">Το προφίλ έγινε αποδεκτό</string>
     <string name="setup_progress_profile_accepted_checking">Το προφίλ έγινε αποδεκτό· έλεγχος καταλόγου</string>

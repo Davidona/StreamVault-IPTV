@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">Portal ini memerlukan aliran Ministra API-v3 berlesen. Pengaktifan API-v3 berasingan daripada MAG klasik dan memerlukan konfigurasi OAuth atau lesen yang dikeluarkan penyedia.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s adalah eksperimen dan tiada algoritma ID perkakasan yang disahkan. Masukkan medan nombor siri dan identiti peranti yang ditangkap, atau gunakan Automatik.</string>
     <string name="setup_error_generic">Sesuatu tidak kena semasa menambah penyedia ini. Semak butiran dan cuba lagi.</string>
+    <string name="setup_error_server_refused">Pelayan menolak permintaan (HTTP %1$d). Semak alamat dan akaun anda.</string>
+    <string name="setup_error_edit_refresh_failed">Perubahan anda telah disimpan, tetapi muat semula gagal, jadi mungkin belum digunakan: %1$s</string>
     <string name="setup_progress_authenticating">Mengesahkan...</string>
     <string name="setup_progress_profile_accepted">Profil diterima</string>
     <string name="setup_progress_profile_accepted_checking">Profil diterima; menyemak katalog</string>

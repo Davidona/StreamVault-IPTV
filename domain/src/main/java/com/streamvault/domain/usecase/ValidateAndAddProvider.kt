@@ -113,7 +113,12 @@ data class JellyfinQuickConnectProviderSetupCommand(
 
 sealed class ValidateAndAddProviderResult {
     data class Success(val provider: Provider) : ValidateAndAddProviderResult()
-    data class SavedWithWarning(val provider: Provider, val warning: String) : ValidateAndAddProviderResult()
+    /** [syncFailure] is set when the first sync failed; null when the sync simply continues later. */
+    data class SavedWithWarning(
+        val provider: Provider,
+        val warning: String,
+        val syncFailure: Throwable? = null
+    ) : ValidateAndAddProviderResult()
     /**
      * [error] is the typed reason and is what the UI must localize; [message] is English
      * diagnostic text. [error] is null only when a custom validator supplied no typed reason.
@@ -550,7 +555,8 @@ class ValidateAndAddProvider @Inject constructor(
                     if (savedWithWarning != null) {
                         ValidateAndAddProviderResult.SavedWithWarning(
                             provider = savedWithWarning.provider,
-                            warning = savedWithWarning.message ?: message
+                            warning = savedWithWarning.message ?: message,
+                            syncFailure = savedWithWarning.cause
                         )
                     } else {
                         ValidateAndAddProviderResult.Error(message, exception)

@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">Ez a portál a licencelt Ministra API-v3 folyamatot igényli. Az API-v3 aktiválás elkülönül a klasszikus MAG-tól, és a szolgáltató által kiadott OAuth- vagy licenckonfigurációt igényel.</string>
     <string name="setup_input_stalker_profile_needs_identity">A(z) %1$s kísérleti, és nincs ellenőrzött hardverazonosító-algoritmusa. Adja meg a rögzített sorozatszám- és eszközazonosító-mezőket, vagy használja az Automatikus beállítást.</string>
     <string name="setup_error_generic">Hiba történt a szolgáltató hozzáadásakor. Ellenőrizze az adatokat, és próbálja újra.</string>
+    <string name="setup_error_server_refused">A szerver elutasította a kérést (HTTP %1$d). Ellenőrizd a címet és a fiókodat.</string>
+    <string name="setup_error_edit_refresh_failed">A módosítások mentve, de a frissítés nem sikerült, ezért lehet, hogy még nincsenek használatban: %1$s</string>
     <string name="setup_progress_authenticating">Hitelesítés...</string>
     <string name="setup_progress_profile_accepted">Profil elfogadva</string>
     <string name="setup_progress_profile_accepted_checking">Profil elfogadva; katalógus ellenőrzése</string>

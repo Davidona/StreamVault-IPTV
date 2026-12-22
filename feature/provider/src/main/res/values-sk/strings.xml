@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">Tento portál vyžaduje licencovaný postup Ministra API-v3. Aktivácia API-v3 je oddelená od klasického MAG a vyžaduje konfiguráciu OAuth alebo licencie od poskytovateľa.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s je experimentálny a nemá overený algoritmus hardvérového ID. Zadajte zachytené polia sériového čísla a identity zariadenia alebo použite Automaticky.</string>
     <string name="setup_error_generic">Pri pridávaní tohto poskytovateľa sa niečo pokazilo. Skontrolujte údaje a skúste to znova.</string>
+    <string name="setup_error_server_refused">Server požiadavku odmietol (HTTP %1$d). Skontrolujte adresu a svoj účet.</string>
+    <string name="setup_error_edit_refresh_failed">Zmeny boli uložené, ale obnovenie zlyhalo, takže sa ešte nemusia používať: %1$s</string>
     <string name="setup_progress_authenticating">Overuje sa...</string>
     <string name="setup_progress_profile_accepted">Profil prijatý</string>
     <string name="setup_progress_profile_accepted_checking">Profil prijatý; kontroluje sa katalóg</string>

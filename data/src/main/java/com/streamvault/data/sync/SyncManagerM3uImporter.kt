@@ -18,6 +18,7 @@ import com.streamvault.data.remote.http.toGenericRequestProfile
 import com.streamvault.data.remote.http.withRequestProfile
 import com.streamvault.data.util.AdultContentClassifier
 import com.streamvault.data.util.UrlSecurityPolicy
+import com.streamvault.domain.provider.HttpStatusFailure
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.repository.M3uClassificationRepository
@@ -662,7 +663,7 @@ internal class SyncManagerM3uImporter(
         )
         if (response.code in 500..599 || response.code == 429) {
             // Transient — the retry wrapper will attempt again automatically.
-            throw IOException("Transient HTTP ${response.code}")
+            throw TransientPlaylistHttpException(response.code)
         }
         // Non-transient failures: produce an actionable message so the user understands
         // exactly why this source was skipped (especially relevant for CombinedM3U profiles).
@@ -931,7 +932,12 @@ internal class SyncManagerM3uImporter(
  * explanation or URL-policy rejection). [SyncErrorSanitizer] keeps the message (after URL and
  * credential redaction) instead of collapsing it to a generic "Playlist download failed.".
  */
-internal class PlaylistDownloadException(message: String, val statusCode: Int? = null) : IllegalStateException(message)
+internal class PlaylistDownloadException(message: String, override val statusCode: Int? = null) :
+    IllegalStateException(message), HttpStatusFailure
+
+/** An [IOException], so the download is retried. */
+internal class TransientPlaylistHttpException(override val statusCode: Int) :
+    IOException("Transient HTTP $statusCode"), HttpStatusFailure
 
 internal class CatalogAdmissionExceeded(message: String) : IllegalStateException(message)
 

@@ -92,6 +92,8 @@ class ProviderSetupViewModel @Inject constructor(
     // Xtream, M3U and Jellyfin (password) connect/sync job, so the user can cancel it.
     private var providerSetupJob: kotlinx.coroutines.Job? = null
     private var pendingStalkerCommand: StalkerProviderSetupCommand? = null
+    // A new provider this screen saved whose first sync failed; the next attempt replaces it.
+    private var unsyncedProviderId: Long? = null
 
     init {
         viewModelScope.launch {
@@ -191,6 +193,13 @@ class ProviderSetupViewModel @Inject constructor(
         providerQrPairingManager.consumeCompletion()
         if (_uiState.value.isEditing) return
         val providerId = pairingState.createdProviderId ?: return
+        pairingState.syncError?.let { reason ->
+            if (pairingState.createdNewProvider) unsyncedProviderId = providerId
+            _uiState.update {
+                it.copy(isLoading = false, error = reason, validationError = null, syncProgress = null)
+            }
+            return
+        }
         viewModelScope.launch {
             val activeCombinedProfileId = if (pairingState.offerCombinedAttach) {
                 (combinedM3uRepository.getActiveLiveSource().first()
@@ -603,6 +612,8 @@ class ProviderSetupViewModel @Inject constructor(
             _uiState.update {
                 it.copy(isLoading = true, validationError = null, syncProgress = appContext.getString(R.string.setup_connecting))
             }
+            val idsBefore = savedProviderIds()
+
             val setupResult = validateAndAddProvider.loginStalker(
                 command,
                 onProgress = { progress ->
@@ -615,6 +626,10 @@ class ProviderSetupViewModel @Inject constructor(
             )
             // A user Cancel (or a replaced submit) must not surface as a setup error.
             ensureActive()
+            if (showSyncFailure(setupResult, command.existingProviderId, idsBefore)) {
+                pendingStalkerCommand = null
+                return@launch
+            }
             when (val result = setupResult) {
                 is ValidateAndAddProviderResult.Success -> {
                     pendingStalkerCommand = null
@@ -713,6 +728,8 @@ class ProviderSetupViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true, validationError = null, syncProgress = appContext.getString(R.string.setup_connecting)) }
             val existingId = if (_uiState.value.isEditing) _uiState.value.existingProviderId else null
 
+            val idsBefore = savedProviderIds()
+
             val setupResult = validateAndAddProvider.loginXtream(
                 XtreamProviderSetupCommand(
                     serverUrl = serverUrl,
@@ -738,6 +755,7 @@ class ProviderSetupViewModel @Inject constructor(
             )
             // A user Cancel (or a replaced submit) must not surface as a setup error.
             ensureActive()
+            if (showSyncFailure(setupResult, existingId, idsBefore)) return@launch
             when (val result = setupResult) {
                 is ValidateAndAddProviderResult.Success -> {
                     _uiState.update {
@@ -819,6 +837,8 @@ class ProviderSetupViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true, validationError = null, syncProgress = appContext.getString(R.string.setup_validating)) }
             val existingId = if (_uiState.value.isEditing) _uiState.value.existingProviderId else null
 
+            val idsBefore = savedProviderIds()
+
             val setupResult = validateAndAddProvider.addM3u(
                 M3uProviderSetupCommand(
                     url = url,
@@ -843,6 +863,7 @@ class ProviderSetupViewModel @Inject constructor(
             )
             // A user Cancel (or a replaced submit) must not surface as a setup error.
             ensureActive()
+            if (showSyncFailure(setupResult, existingId, idsBefore)) return@launch
             when (val result = setupResult) {
                 is ValidateAndAddProviderResult.Success -> {
                     // Only prompt to attach to the active combined profile for newly created
@@ -950,6 +971,8 @@ class ProviderSetupViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true, validationError = null, syncProgress = appContext.getString(R.string.setup_connecting)) }
             val existingId = if (_uiState.value.isEditing) _uiState.value.existingProviderId else null
 
+            val idsBefore = savedProviderIds()
+
             val setupResult = validateAndAddProvider.loginJellyfin(
                 JellyfinProviderSetupCommand(
                     serverUrl = serverUrl,
@@ -970,6 +993,7 @@ class ProviderSetupViewModel @Inject constructor(
             )
             // A user Cancel (or a replaced submit) must not surface as a setup error.
             ensureActive()
+            if (showSyncFailure(setupResult, existingId, idsBefore)) return@launch
             when (val result = setupResult) {
                 is ValidateAndAddProviderResult.Success -> {
                     _uiState.update {
@@ -1047,6 +1071,8 @@ class ProviderSetupViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true, validationError = null, syncProgress = appContext.getString(R.string.setup_connecting)) }
             val existingId = if (_uiState.value.isEditing) _uiState.value.existingProviderId else null
 
+            val idsBefore = savedProviderIds()
+
             val setupResult = validateAndAddProvider.loginJellyfinQuickConnect(
                 JellyfinQuickConnectProviderSetupCommand(
                     serverUrl = serverUrl,
@@ -1068,6 +1094,7 @@ class ProviderSetupViewModel @Inject constructor(
             )
             // A user Cancel (or a replaced submit) must not surface as a setup error.
             ensureActive()
+            if (showSyncFailure(setupResult, existingId, idsBefore)) return@launch
             when (val result = setupResult) {
                 is ValidateAndAddProviderResult.Success -> {
                     _uiState.update {
@@ -1366,6 +1393,53 @@ class ProviderSetupViewModel @Inject constructor(
                 loginSuccess = it.onboardingCompletion == OnboardingCompletion.READY
             )
         }
+    }
+
+    private suspend fun savedProviderIds(): Set<Long> =
+        providerRepository.getProviders().first().mapTo(mutableSetOf()) { it.id }
+
+    /**
+     * Keeps setup open with the reason when the sync of the saved provider failed, and drops the
+     * provider an earlier failed attempt left behind. Returns false when there is nothing to report.
+     */
+    private suspend fun showSyncFailure(
+        result: ValidateAndAddProviderResult,
+        existingId: Long?,
+        idsBefore: Set<Long>
+    ): Boolean {
+        val saved = when (result) {
+            is ValidateAndAddProviderResult.Success -> result.provider
+            is ValidateAndAddProviderResult.SavedWithWarning -> result.provider
+            else -> return false
+        }
+        val failure = (result as? ValidateAndAddProviderResult.SavedWithWarning)?.syncFailure
+        if (existingId == null) {
+            val previous = unsyncedProviderId
+            // Never a provider that existed before this screen: the address may match one.
+            val createdHere = saved.id !in idsBefore || saved.id == previous
+            if (previous != null && previous != saved.id) deleteIfNeverSynced(previous)
+            unsyncedProviderId = saved.id.takeIf { failure != null && createdHere }
+        }
+        if (failure == null) return false
+        val reason = ProviderSetupErrorMessages.syncFailure(appContext, failure, saved.type)
+        _uiState.update {
+            it.copy(
+                isLoading = false,
+                error = if (existingId == null) {
+                    reason
+                } else {
+                    appContext.getString(R.string.setup_error_edit_refresh_failed, reason)
+                },
+                validationError = null,
+                syncProgress = null
+            )
+        }
+        return true
+    }
+
+    private suspend fun deleteIfNeverSynced(providerId: Long) {
+        val provider = providerRepository.getProvider(providerId) ?: return
+        if (!provider.isActive && provider.lastSyncedAt == 0L) providerRepository.deleteProvider(providerId)
     }
 
     fun dismissCompletionWarning() {

@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">พอร์ทัลนี้ต้องใช้โฟลว์ Ministra API-v3 ที่มีลิขสิทธิ์ การเปิดใช้งาน API-v3 แยกจาก MAG แบบคลาสสิก และต้องมีการกำหนดค่า OAuth หรือใบอนุญาตที่ผู้ให้บริการออกให้</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s เป็นฟีเจอร์ทดลองและไม่มีอัลกอริทึม hardware ID ที่ผ่านการยืนยัน ให้ป้อนฟิลด์หมายเลขซีเรียลและข้อมูลอุปกรณ์ที่จับได้ หรือใช้อัตโนมัติ</string>
     <string name="setup_error_generic">เกิดข้อผิดพลาดขณะเพิ่มผู้ให้บริการนี้ ตรวจสอบรายละเอียดแล้วลองอีกครั้ง</string>
+    <string name="setup_error_server_refused">เซิร์ฟเวอร์ปฏิเสธคำขอ (HTTP %1$d) โปรดตรวจสอบที่อยู่และบัญชีของคุณ</string>
+    <string name="setup_error_edit_refresh_failed">บันทึกการเปลี่ยนแปลงแล้ว แต่รีเฟรชไม่สำเร็จ จึงอาจยังไม่มีผล: %1$s</string>
     <string name="setup_progress_authenticating">กำลังยืนยันตัวตน...</string>
     <string name="setup_progress_profile_accepted">ยอมรับโปรไฟล์แล้ว</string>
     <string name="setup_progress_profile_accepted_checking">ยอมรับโปรไฟล์แล้ว กำลังตรวจสอบแคตตาล็อก</string>

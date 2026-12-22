@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">Acest portal necesită fluxul licențiat Ministra API-v3. Activarea API-v3 este separată de MAG clasic și necesită configurare OAuth sau de licență emisă de furnizor.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s este experimental și nu are un algoritm verificat pentru ID-ul hardware. Introduceți câmpurile capturate pentru numărul de serie și identitatea dispozitivului sau folosiți Automat.</string>
     <string name="setup_error_generic">A apărut o problemă la adăugarea acestui furnizor. Verificați detaliile și încercați din nou.</string>
+    <string name="setup_error_server_refused">Serverul a refuzat solicitarea (HTTP %1$d). Verificați adresa și contul.</string>
+    <string name="setup_error_edit_refresh_failed">Modificările au fost salvate, dar actualizarea a eșuat, deci este posibil să nu fie încă folosite: %1$s</string>
     <string name="setup_progress_authenticating">Se autentifică...</string>
     <string name="setup_progress_profile_accepted">Profil acceptat</string>
     <string name="setup_progress_profile_accepted_checking">Profil acceptat; se verifică catalogul</string>

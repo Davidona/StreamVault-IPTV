@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">Este portal requer o fluxo licenciado Ministra API-v3. A ativação da API-v3 é separada do MAG clássico e requer configuração OAuth ou de licença emitida pelo provedor.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s é experimental e não tem um algoritmo de ID de hardware verificado. Insira os campos de número de série e identidade do dispositivo capturados, ou use Automático.</string>
     <string name="setup_error_generic">Ocorreu um erro ao adicionar este provedor. Verifique os detalhes e tente novamente.</string>
+    <string name="setup_error_server_refused">O servidor recusou o pedido (HTTP %1$d). Verifique o endereço e a sua conta.</string>
+    <string name="setup_error_edit_refresh_failed">As alterações foram guardadas, mas a atualização falhou, por isso podem ainda não estar em uso: %1$s</string>
     <string name="setup_progress_authenticating">A autenticar...</string>
     <string name="setup_progress_profile_accepted">Perfil aceite</string>
     <string name="setup_progress_profile_accepted_checking">Perfil aceite; a verificar o catálogo</string>

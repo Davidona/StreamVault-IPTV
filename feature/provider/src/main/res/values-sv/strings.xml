@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">Den här portalen kräver det licensierade Ministra API-v3-flödet. API-v3-aktivering är skild från klassisk MAG och kräver OAuth- eller licenskonfiguration från leverantören.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s är experimentell och saknar en verifierad algoritm för hårdvaru-ID. Ange de insamlade fälten för serienummer och enhetsidentitet, eller använd Automatisk.</string>
     <string name="setup_error_generic">Något gick fel när leverantören skulle läggas till. Kontrollera uppgifterna och försök igen.</string>
+    <string name="setup_error_server_refused">Servern nekade begäran (HTTP %1$d). Kontrollera adressen och ditt konto.</string>
+    <string name="setup_error_edit_refresh_failed">Dina ändringar sparades, men uppdateringen misslyckades, så de kanske inte används än: %1$s</string>
     <string name="setup_progress_authenticating">Autentiserar...</string>
     <string name="setup_progress_profile_accepted">Profil godkänd</string>
     <string name="setup_progress_profile_accepted_checking">Profil godkänd; kontrollerar katalogen</string>

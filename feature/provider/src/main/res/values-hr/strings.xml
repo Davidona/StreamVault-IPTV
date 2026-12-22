@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">Ovaj portal zahtijeva licencirani Ministra API-v3 tijek. API-v3 aktivacija odvojena je od klasičnog MAG-a i zahtijeva OAuth ili licencijsku konfiguraciju koju izdaje pružatelj.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s je eksperimentalan i nema provjeren algoritam hardverskog ID-a. Unesite snimljena polja serijskog broja i identiteta uređaja ili koristite Automatski.</string>
     <string name="setup_error_generic">Došlo je do pogreške pri dodavanju ovog pružatelja. Provjerite podatke i pokušajte ponovno.</string>
+    <string name="setup_error_server_refused">Poslužitelj je odbio zahtjev (HTTP %1$d). Provjerite adresu i svoj račun.</string>
+    <string name="setup_error_edit_refresh_failed">Promjene su spremljene, ali osvježavanje nije uspjelo pa se možda još ne koriste: %1$s</string>
     <string name="setup_progress_authenticating">Autentifikacija...</string>
     <string name="setup_progress_profile_accepted">Profil prihvaćen</string>
     <string name="setup_progress_profile_accepted_checking">Profil prihvaćen; provjera kataloga</string>

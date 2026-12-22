@@ -1961,7 +1961,7 @@ class ProviderRepositoryImpl @Inject constructor(
                         ProviderSavedWithSyncErrorException(
                             provider = providerData.copy(status = ProviderStatus.PARTIAL, isActive = false),
                             message = message,
-                            cause = syncResult.exception
+                            cause = syncResult.exception ?: Exception(syncResult.message)
                         )
                     )
                 }
@@ -1980,7 +1980,8 @@ class ProviderRepositoryImpl @Inject constructor(
                 ProviderSavedWithSyncErrorException(
                     provider = providerData.copy(status = ProviderStatus.PARTIAL, isActive = staysActive),
                     message = message,
-                    cause = syncResult.exception
+                    // A cause marks a failed sync, not one that only continues later.
+                    cause = syncResult.exception ?: Exception(syncResult.message)
                 )
             )
         }

@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">Ce portail nécessite le flux Ministra API-v3 sous licence. L\'activation API-v3 est distincte du MAG classique et nécessite une configuration OAuth ou de licence fournie par le fournisseur.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s est expérimental et n\'a pas d\'algorithme d\'ID matériel vérifié. Saisissez les champs de numéro de série et d\'identité de l\'appareil capturés, ou utilisez Automatique.</string>
     <string name="setup_error_generic">Une erreur s\'est produite lors de l\'ajout de ce fournisseur. Vérifiez les détails et réessayez.</string>
+    <string name="setup_error_server_refused">Le serveur a refusé la requête (HTTP %1$d). Vérifiez l\'adresse et votre compte.</string>
+    <string name="setup_error_edit_refresh_failed">Vos modifications ont été enregistrées, mais l\'actualisation a échoué : elles ne sont peut-être pas encore appliquées : %1$s</string>
     <string name="setup_progress_authenticating">Authentification...</string>
     <string name="setup_progress_profile_accepted">Profil accepté</string>
     <string name="setup_progress_profile_accepted_checking">Profil accepté ; vérification du catalogue</string>

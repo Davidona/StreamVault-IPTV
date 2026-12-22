@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">تتطلب هذه البوابة مسار Ministra API-v3 المرخّص. تفعيل API-v3 منفصل عن MAG الكلاسيكي ويحتاج إلى إعداد OAuth أو ترخيص صادر عن المزوّد.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s تجريبي وليس له خوارزمية معرّف أجهزة موثّقة. أدخل حقول الرقم التسلسلي وهوية الجهاز الملتقطة، أو استخدم تلقائي.</string>
     <string name="setup_error_generic">حدث خطأ أثناء إضافة هذا المزوّد. تحقق من التفاصيل وحاول مرة أخرى.</string>
+    <string name="setup_error_server_refused">رفض الخادم الطلب (HTTP %1$d). تحقق من العنوان ومن حسابك.</string>
+    <string name="setup_error_edit_refresh_failed">تم حفظ تغييراتك، لكن التحديث فشل، لذا قد لا تكون مطبّقة بعد: %1$s</string>
     <string name="setup_progress_authenticating">جارٍ المصادقة...</string>
     <string name="setup_progress_profile_accepted">تم قبول الملف الشخصي</string>
     <string name="setup_progress_profile_accepted_checking">تم قبول الملف الشخصي؛ جارٍ فحص الكتالوج</string>

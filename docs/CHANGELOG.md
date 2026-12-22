@@ -24,6 +24,7 @@ All notable product changes are recorded in this document.
 - A network drop of a minute or two no longer ends a recording; it keeps reconnecting until the scheduled end and appends to the same file.
 - A daily or weekly recording set while the programme is already on now records the whole programme on later days, not from the time you pressed the button.
 - Pressing Back on the first provider setup screen could leave an empty or frozen screen; it now returns to the welcome screen.
+- A playlist or account that failed to load was reported as "Provider saved"; setup now stays open and shows the reason, so the details can be corrected and tried again.
 
 ## [1.3.0]
 

@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">इस पोर्टल के लिए लाइसेंस प्राप्त Ministra API-v3 फ़्लो आवश्यक है। API-v3 सक्रियण क्लासिक MAG से अलग है और इसके लिए प्रदाता द्वारा जारी OAuth या लाइसेंस कॉन्फ़िगरेशन चाहिए।</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s प्रायोगिक है और इसमें सत्यापित हार्डवेयर ID एल्गोरिदम नहीं है। कैप्चर किए गए सीरियल और डिवाइस पहचान फ़ील्ड दर्ज करें, या स्वचालित का उपयोग करें।</string>
     <string name="setup_error_generic">इस प्रदाता को जोड़ते समय कुछ गड़बड़ हो गई। विवरण जाँचें और फिर प्रयास करें।</string>
+    <string name="setup_error_server_refused">सर्वर ने अनुरोध अस्वीकार कर दिया (HTTP %1$d)। पता और अपना खाता जाँचें।</string>
+    <string name="setup_error_edit_refresh_failed">आपके बदलाव सहेज लिए गए, पर रीफ़्रेश विफल रहा, इसलिए हो सकता है वे अभी लागू न हों: %1$s</string>
     <string name="setup_progress_authenticating">प्रमाणित किया जा रहा है...</string>
     <string name="setup_progress_profile_accepted">प्रोफ़ाइल स्वीकार की गई</string>
     <string name="setup_progress_profile_accepted_checking">प्रोफ़ाइल स्वीकार की गई; कैटलॉग जाँचा जा रहा है</string>

@@ -317,6 +317,8 @@
     <string name="setup_input_ministra_unsupported">This portal requires the licensed Ministra API-v3 flow. API-v3 activation is separate from classic MAG and needs provider-issued OAuth or license configuration.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s is experimental and has no verified hardware ID algorithm. Enter captured serial and device identity fields, or use Automatic.</string>
     <string name="setup_error_generic">Something went wrong while adding this provider. Check the details and try again.</string>
+    <string name="setup_error_server_refused">The server refused the request (HTTP %1$d). Check the address and your account.</string>
+    <string name="setup_error_edit_refresh_failed">Your changes were saved, but the refresh failed, so they may not be in use yet: %1$s</string>
     <string name="setup_progress_authenticating">Authenticating...</string>
     <string name="setup_progress_profile_accepted">Profile accepted</string>
     <string name="setup_progress_profile_accepted_checking">Profile accepted; checking catalog</string>

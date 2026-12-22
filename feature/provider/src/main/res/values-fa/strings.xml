@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">این پورتال به جریان دارای مجوز Ministra API-v3 نیاز دارد. فعال‌سازی API-v3 جدا از MAG کلاسیک است و به پیکربندی OAuth یا مجوز صادرشده توسط ارائه‌دهنده نیاز دارد.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s آزمایشی است و الگوریتم تأییدشده‌ای برای شناسه سخت‌افزار ندارد. فیلدهای شماره سریال و هویت دستگاه ثبت‌شده را وارد کنید یا از خودکار استفاده کنید.</string>
     <string name="setup_error_generic">هنگام افزودن این ارائه‌دهنده مشکلی پیش آمد. جزئیات را بررسی کنید و دوباره تلاش کنید.</string>
+    <string name="setup_error_server_refused">سرور درخواست را رد کرد (HTTP %1$d). نشانی و حساب خود را بررسی کنید.</string>
+    <string name="setup_error_edit_refresh_failed">تغییرات شما ذخیره شد، اما تازه‌سازی ناموفق بود، بنابراین ممکن است هنوز اعمال نشده باشند: %1$s</string>
     <string name="setup_progress_authenticating">در حال احراز هویت...</string>
     <string name="setup_progress_profile_accepted">نمایه پذیرفته شد</string>
     <string name="setup_progress_profile_accepted_checking">نمایه پذیرفته شد؛ در حال بررسی کاتالوگ</string>
