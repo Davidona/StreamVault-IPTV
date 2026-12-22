@@ -2142,10 +2142,9 @@ class EpgViewModel @Inject constructor(
                 }
         } else {
             combine(
-                channelRepository.getChannelsByCategory(providerId, categoryId),
-                channelRepository.getChannelsWithoutErrors(providerId, categoryId),
+                channelRepository.getChannelsPreferringHealthy(providerId, categoryId),
                 favoriteRepository.getFavorites(providerId, ContentType.LIVE)
-            ) { channelsByNumber, healthyChannels, _ -> healthyChannels.ifEmpty { channelsByNumber } }
+            ) { channels, _ -> channels }
         }
         return com.streamvault.domain.usecase.ObserveLiveChannelOrdering(providerRepository, liveChannelOrderRepository,
             preferencesRepository, liveWatchUsageRepository)(providerId, categoryId, membership)

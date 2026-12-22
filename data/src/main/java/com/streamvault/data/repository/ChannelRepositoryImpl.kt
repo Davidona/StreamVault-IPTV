@@ -216,6 +216,10 @@ class ChannelRepositoryImpl @Inject constructor(
         observeChannels(channelFlowWithoutErrors(providerId, categoryId), providerId, categoryId)
             .map(::sortChannelsByNumber)
 
+    override fun getChannelsPreferringHealthy(providerId: Long, categoryId: Long): Flow<List<Channel>> =
+        observeChannelPage(channelFlow(providerId, categoryId), providerId, categoryId, preferHealthy = true)
+            .map { it.channels }
+
     override fun getChannelsWithoutErrorsPage(
         providerId: Long,
         categoryId: Long,
@@ -491,7 +495,8 @@ class ChannelRepositoryImpl @Inject constructor(
     private fun observeChannelPage(
         source: Flow<List<ChannelBrowseEntity>>,
         providerId: Long,
-        browsedCategoryId: Long? = null
+        browsedCategoryId: Long? = null,
+        preferHealthy: Boolean = false
     ): Flow<ChannelPage> = combine(
         combine(
             source,
@@ -518,19 +523,23 @@ class ChannelRepositoryImpl @Inject constructor(
             onlyIrrelevantObservationsDiffer(old.settings, new.settings, new.entities)
     }.map { (entities, level, unlockedCats, settings, hiddenIds, hideDecorativeRows) ->
         val categoryUnlocked = isBrowsedCategoryUnlocked(browsedCategoryId, unlockedCats)
-        val filtered = applyVisibilityFilter(entities, level, unlockedCats, hideDecorativeRows, categoryUnlocked)
+        val visible = applyVisibilityFilter(entities, level, unlockedCats, hideDecorativeRows, categoryUnlocked)
             .filterNot { it.id in hiddenIds }
-        ChannelPage(
-            channels = applyNumbering(
-                buildPresentedChannels(
-                    filtered,
-                    settings,
-                    unlockedCats,
-                    categoryUnlocked = categoryUnlocked,
-                    stalkerPortalUrlForProvider = { stalkerPortalRoot(providerId) }
-                ),
-                settings.numberingMode
+        // Failing channels drop out before variants are grouped, as in the *WithoutErrors queries.
+        val healthy = if (preferHealthy) visible.filter { it.errorCount == 0 } else emptyList()
+        val channels = applyNumbering(
+            buildPresentedChannels(
+                healthy.ifEmpty { visible },
+                settings,
+                unlockedCats,
+                categoryUnlocked = categoryUnlocked,
+                stalkerPortalUrlForProvider = { stalkerPortalRoot(providerId) }
             ),
+            settings.numberingMode
+        )
+        ChannelPage(
+            // The healthy list is ordered like getChannelsWithoutErrors, the fallback like the full list.
+            channels = if (healthy.isEmpty()) channels else sortChannelsByNumber(channels),
             rawRowCount = entities.size
         )
     }.flowOn(Dispatchers.Default)

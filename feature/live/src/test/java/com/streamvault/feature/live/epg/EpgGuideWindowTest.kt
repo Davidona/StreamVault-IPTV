@@ -140,7 +140,7 @@ class EpgGuideWindowTest {
         whenever(preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.LIVE)).thenReturn(flowOf(emptySet()))
         whenever(parentalControlManager.unlockedCategoriesForProvider(provider.id)).thenReturn(flowOf(emptySet()))
         whenever(channelRepository.getChannelsByCategory(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(channels))
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(channels))
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(channels))
         whenever(preferencesRepository.guideDensity).thenReturn(flowOf(null))
         whenever(preferencesRepository.guideChannelMode).thenReturn(flowOf(null))
         whenever(preferencesRepository.guideDefaultCategoryId).thenReturn(flowOf(ChannelRepository.ALL_CHANNELS_ID))
@@ -195,7 +195,7 @@ class EpgGuideWindowTest {
         .map { @Suppress("UNCHECKED_CAST") (it.arguments[1] as List<Long>) }
 
     private fun channelQueryCount(): Int = org.mockito.Mockito.mockingDetails(channelRepository).invocations
-        .count { it.method.name == "getChannelsByCategory" || it.method.name == "getChannelsWithoutErrors" }
+        .count { it.method.name == "getChannelsByCategory" || it.method.name == "getChannelsPreferringHealthy" }
 
     @Test
     fun `a guide following now re-anchors once now passes the window mid-point`() = runTest {

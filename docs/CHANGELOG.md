@@ -56,6 +56,7 @@ All notable product changes are recorded in this document.
 - A combined source with two categories of the same name (for example "Sports" and "SPORTS") no longer crashes the category list, and both categories can be opened.
 - The preview in the TV guide no longer keeps playing after you leave the app.
 - In a combined source, channels from different providers no longer show each other's programmes, and search, record and reminders use the right one.
+- The TV guide opens faster and uses less memory on All Channels and large categories.
 
 ## [1.3.0]
 

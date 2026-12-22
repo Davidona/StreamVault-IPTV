@@ -117,7 +117,7 @@ class EpgViewModelTest {
         whenever(favoriteRepository.getFavorites(any<Long>(), eq(ContentType.LIVE))).thenReturn(flowOf(emptyList()))
         whenever(favoriteRepository.getFavorites(any<List<Long>>(), eq(ContentType.LIVE))).thenReturn(flowOf(emptyList()))
         whenever(channelRepository.getChannelsByCategory(any(), any())).thenReturn(flowOf(emptyList()))
-        whenever(channelRepository.getChannelsWithoutErrors(any(), any())).thenReturn(flowOf(emptyList()))
+        whenever(channelRepository.getChannelsPreferringHealthy(any(), any())).thenReturn(flowOf(emptyList()))
         whenever(recordingManager.observeRecordingItems()).thenReturn(flowOf(emptyList()))
         whenever(programReminderManager.observeUpcomingReminders()).thenReturn(flowOf(emptyList()))
         whenever(application.getString(any())).thenAnswer { "resource-${it.arguments[0]}" }
@@ -179,7 +179,7 @@ class EpgViewModelTest {
         whenever(preferencesRepository.getCategorySortMode(provider.id, ContentType.LIVE)).thenReturn(flowOf(CategorySortMode.DEFAULT))
         whenever(parentalControlManager.unlockedCategoriesForProvider(provider.id)).thenReturn(flowOf(emptySet()))
         whenever(channelRepository.getChannelsByCategory(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(channels))
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(channels))
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(channels))
         whenever(preferencesRepository.guideDensity).thenReturn(flowOf(null))
         whenever(preferencesRepository.guideChannelMode).thenReturn(flowOf(null))
         whenever(preferencesRepository.guideDefaultCategoryId).thenReturn(flowOf(ChannelRepository.ALL_CHANNELS_ID))
@@ -262,7 +262,7 @@ class EpgViewModelTest {
         configureGuide(provider, listOf(channel))
         val emissions = MutableStateFlow(listOf(channel))
         whenever(channelRepository.getChannelsByCategory(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(emissions)
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(emissions)
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(emissions)
         val program = Program(id = 1L, channelId = "one", title = "Headline", startTime = System.currentTimeMillis() - 60_000L,
             endTime = System.currentTimeMillis() + 60_000L, providerId = provider.id)
         whenever(epgRepository.getResolvedProgramsForChannels(eq(provider.id), any(), any(), any()))
@@ -367,7 +367,7 @@ class EpgViewModelTest {
         configureGuide(provider, channels)
         val emissions = MutableStateFlow(channels)
         whenever(channelRepository.getChannelsByCategory(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(emissions)
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(emissions)
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(emissions)
         val viewModel = createViewModel()
         waitForUiState { viewModel.uiState.value.loadedChannelCount == 60 }
 
@@ -474,7 +474,7 @@ class EpgViewModelTest {
         configureGuide(provider, channels)
         val emissions = MutableStateFlow(channels)
         whenever(channelRepository.getChannelsByCategory(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(emissions)
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(emissions)
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(emissions)
         val viewModel = createViewModel()
         waitForUiState { viewModel.uiState.value.loadedChannelCount == 60 }
         assertThat(viewModel.requestChannelWindow(700L)).isTrue()
@@ -658,7 +658,7 @@ class EpgViewModelTest {
         whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(listOf(Category(id = 10L, name = "News"))))
         whenever(channelRepository.getChannels(provider.id)).thenReturn(flowOf(channels))
         whenever(channelRepository.getChannelsByCategory(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(channels))
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(channels))
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(channels))
         whenever(favoriteRepository.getFavorites(provider.id, ContentType.LIVE)).thenReturn(flowOf(emptyList()))
         whenever(preferencesRepository.guideDensity).thenReturn(flowOf(null))
         whenever(preferencesRepository.guideChannelMode).thenReturn(flowOf(null))
@@ -713,7 +713,7 @@ class EpgViewModelTest {
         whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(listOf(Category(id = 10L, name = "News"))))
         whenever(channelRepository.getChannels(provider.id)).thenReturn(flowOf(channels))
         whenever(channelRepository.getChannelsByCategory(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(channels))
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(channels))
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(channels))
         whenever(favoriteRepository.getFavorites(provider.id, ContentType.LIVE)).thenReturn(flowOf(emptyList()))
         whenever(preferencesRepository.guideDensity).thenReturn(flowOf(null))
         whenever(preferencesRepository.guideChannelMode).thenReturn(flowOf(null))
@@ -762,7 +762,7 @@ class EpgViewModelTest {
         whenever(parentalControlManager.unlockedCategoriesForProvider(originalProvider.id)).thenReturn(flowOf(emptySet()))
         whenever(channelRepository.getCategories(originalProvider.id)).thenReturn(flowOf(listOf(Category(id = 10L, name = "News"))))
         whenever(channelRepository.getChannelsByCategory(originalProvider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(emptyList()))
-        whenever(channelRepository.getChannelsWithoutErrors(originalProvider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(emptyList()))
+        whenever(channelRepository.getChannelsPreferringHealthy(originalProvider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(emptyList()))
         whenever(favoriteRepository.getFavorites(originalProvider.id, ContentType.LIVE)).thenReturn(flowOf(emptyList()))
         whenever(preferencesRepository.guideDensity).thenReturn(flowOf(null))
         whenever(preferencesRepository.guideChannelMode).thenReturn(flowOf(null))
@@ -802,8 +802,8 @@ class EpgViewModelTest {
         whenever(channelRepository.getChannels(provider.id)).thenReturn(flowOf(channels))
         whenever(channelRepository.getChannelsByCategory(provider.id, 10L)).thenReturn(flowOf(channels))
         whenever(channelRepository.getChannelsByCategory(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(listOf(loadedChannel)))
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(listOf(loadedChannel)))
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, 10L)).thenReturn(flowOf(listOf(loadedChannel)))
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(listOf(loadedChannel)))
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, 10L)).thenReturn(flowOf(listOf(loadedChannel)))
         whenever(favoriteRepository.getFavorites(provider.id, ContentType.LIVE)).thenReturn(flowOf(emptyList()))
         whenever(preferencesRepository.guideDensity).thenReturn(flowOf(null))
         whenever(preferencesRepository.guideChannelMode).thenReturn(flowOf(null))
@@ -890,8 +890,8 @@ class EpgViewModelTest {
         whenever(channelRepository.getChannels(provider.id)).thenReturn(flowOf(channels))
         whenever(channelRepository.getChannelsByCategory(provider.id, 10L)).thenReturn(flowOf(channels))
         whenever(channelRepository.getChannelsByCategory(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(listOf(loadedChannel)))
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(listOf(loadedChannel)))
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, 10L)).thenReturn(flowOf(listOf(loadedChannel)))
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(listOf(loadedChannel)))
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, 10L)).thenReturn(flowOf(listOf(loadedChannel)))
         whenever(favoriteRepository.getFavorites(provider.id, ContentType.LIVE)).thenReturn(flowOf(emptyList()))
         whenever(preferencesRepository.guideDensity).thenReturn(flowOf(null))
         whenever(preferencesRepository.guideChannelMode).thenReturn(flowOf(null))
@@ -968,8 +968,8 @@ class EpgViewModelTest {
         whenever(channelRepository.getChannelsByCategory(provider.id, 10L)).thenReturn(flowOf(channels))
         whenever(channelRepository.getChannelsByCategory(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(channels))
         whenever(channelRepository.getChannelsByCategory(provider.id, 10L)).thenReturn(flowOf(channels))
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(channels))
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, 10L)).thenReturn(flowOf(channels))
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(channels))
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, 10L)).thenReturn(flowOf(channels))
         whenever(favoriteRepository.getFavorites(provider.id, ContentType.LIVE)).thenReturn(flowOf(emptyList()))
         whenever(preferencesRepository.guideDensity).thenReturn(flowOf(null))
         whenever(preferencesRepository.guideChannelMode).thenReturn(flowOf(null))
@@ -1074,13 +1074,13 @@ class EpgViewModelTest {
         whenever(channelRepository.getChannelsByCategory(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(
             flowOf(listOf(healthyChannel, unhealthyFavorite))
         )
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(
             flowOf(listOf(healthyChannel))
         )
         whenever(channelRepository.getChannelsByCategory(provider.id, 10L)).thenReturn(
             flowOf(listOf(healthyChannel, unhealthyFavorite))
         )
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, 10L)).thenReturn(
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, 10L)).thenReturn(
             flowOf(listOf(healthyChannel))
         )
         whenever(channelRepository.getChannelsByIds(listOf(unhealthyFavorite.id))).thenReturn(
@@ -1140,13 +1140,13 @@ class EpgViewModelTest {
         whenever(channelRepository.getChannelsByCategory(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(
             flowOf(listOf(firstPageChannel))
         )
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(
             flowOf(listOf(firstPageChannel))
         )
         whenever(channelRepository.getChannelsByCategory(provider.id, 10L)).thenReturn(
             flowOf(listOf(firstPageChannel))
         )
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, 10L)).thenReturn(
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, 10L)).thenReturn(
             flowOf(listOf(firstPageChannel))
         )
         whenever(channelRepository.getChannelsByCategory(provider.id, 10L)).thenReturn(
@@ -1210,7 +1210,7 @@ class EpgViewModelTest {
         whenever(parentalControlManager.unlockedCategoriesForProvider(provider.id)).thenReturn(flowOf(emptySet()))
         whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(listOf(Category(id = 10L, name = "News", count = 1))))
         whenever(channelRepository.getChannelsByCategory(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(channels))
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(channels))
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(channels))
         whenever(favoriteRepository.getFavorites(provider.id, ContentType.LIVE)).thenReturn(flowOf(emptyList()))
         whenever(preferencesRepository.guideDensity).thenReturn(flowOf(null))
         whenever(preferencesRepository.guideChannelMode).thenReturn(flowOf(null))
@@ -1457,7 +1457,7 @@ class EpgViewModelTest {
         configureGuide(provider, channels)
         runBlocking { whenever(providerRepository.getProvider(provider.id)).thenReturn(provider) }
         whenever(channelRepository.getChannelsByCategory(provider.id, 10L)).thenReturn(flowOf(channels))
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, 10L)).thenReturn(flowOf(channels))
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, 10L)).thenReturn(flowOf(channels))
         // Saved preferences that differ from every navigation argument below.
         whenever(preferencesRepository.guideDefaultCategoryId).thenReturn(flowOf(ChannelRepository.ALL_CHANNELS_ID))
         whenever(preferencesRepository.guideFavoritesOnly).thenReturn(flowOf(true))

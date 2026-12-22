@@ -30,6 +30,11 @@ interface ChannelRepository {
     fun getChannelsByNumber(providerId: Long, categoryId: Long = ALL_CHANNELS_ID): Flow<List<Channel>>
     fun getChannelsWithoutErrors(providerId: Long, categoryId: Long = ALL_CHANNELS_ID): Flow<List<Channel>>
     fun getChannelsWithoutErrorsPage(providerId: Long, categoryId: Long = ALL_CHANNELS_ID, limit: Int): Flow<List<Channel>>
+    /**
+     * [getChannelsWithoutErrors], or the whole [getChannelsByCategory] list when that is empty, read
+     * with one query. Use it where the full list would otherwise be loaded only as a fallback.
+     */
+    fun getChannelsPreferringHealthy(providerId: Long, categoryId: Long = ALL_CHANNELS_ID): Flow<List<Channel>>
     suspend fun getChannelsByCategoryPageOffset(providerId: Long, categoryId: Long, limit: Int, offset: Int): List<Channel>
     suspend fun getChannelsWithoutErrorsPageOffset(providerId: Long, categoryId: Long, limit: Int, offset: Int): List<Channel>
 

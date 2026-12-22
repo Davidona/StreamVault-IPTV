@@ -333,6 +333,24 @@ class ChannelRepositoryImplTest {
     }
 
     @Test
+    fun `preferring healthy reads one query and falls back to every channel when all fail`() = runTest {
+        fun row(id: Long, name: String, errors: Int) = ChannelBrowseEntity(
+            id = id, streamId = 100L + id, name = name, categoryId = 10L, streamUrl = "https://stream/$id",
+            number = id.toInt(), providerId = 7L, errorCount = errors
+        )
+        val rows = MutableStateFlow(listOf(row(1L, "Good", 0), row(2L, "Bad", 3)))
+        whenever(channelDao.getByCategory(7L, 10L)).thenReturn(rows)
+        whenever(parentalControlManager.unlockedCategoriesForProvider(7L)).thenReturn(flowOf(emptySet()))
+        val result = createRepository().getChannelsPreferringHealthy(7L, 10L)
+
+        assertThat(result.first().map { it.name }).containsExactly("Good")
+
+        rows.value = listOf(row(2L, "Bad", 3))
+        assertThat(result.first().map { it.name }).containsExactly("Bad")
+        verify(channelDao, never()).getByCategoryWithoutErrors(any(), any())
+    }
+
+    @Test
     fun `unnumbered channels keep their playlist position instead of sorting by name`() = runTest {
         whenever(channelDao.getByCategoryWithoutErrors(7L, 10L)).thenReturn(
             flowOf(
