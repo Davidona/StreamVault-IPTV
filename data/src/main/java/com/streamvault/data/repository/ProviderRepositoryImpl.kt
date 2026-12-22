@@ -154,6 +154,7 @@ class ProviderRepositoryImpl @Inject constructor(
 ) : ProviderRepository {
     private companion object {
         const val XTREAM_GUIDE_BATCH_CONCURRENCY = 4
+        const val EDIT_CANCELLED_REASON = "Edit cancelled by user."
         const val BACKGROUND_EPG_START_DELAY_MS = 15_000L
         // Row-equivalent weights for non-row delete steps so the progress bar still moves
         // meaningfully on providers with tiny (or empty) catalogs.
@@ -1496,6 +1497,11 @@ class ProviderRepositoryImpl @Inject constructor(
                 } catch (cancelled: CancellationException) {
                     // Authentication state is provider-scoped. A cancelled edit must not leave
                     // the old active configuration using the replacement session/recipe.
+                    if (ProviderSetupCancelledException.isCausedBy(cancelled)) {
+                        onboardingTarget.pendingEdit?.let { pending ->
+                            rejectProviderEdit(pending.candidate.id, pending.revision, EDIT_CANCELLED_REASON)
+                        }
+                    }
                     restoreStalkerEditIfStillPending(
                         existingProvider = existingProvider,
                         pendingEdit = onboardingTarget.pendingEdit,
@@ -1530,6 +1536,14 @@ class ProviderRepositoryImpl @Inject constructor(
                             previousPortalState = previousPortalState
                         )
                     if (restored) {
+                        // The message below promises the edit is gone, so it must not be retried.
+                        onboardingTarget.pendingEdit?.let { pending ->
+                            rejectProviderEdit(
+                                pending.candidate.id,
+                                pending.revision,
+                                "Initial readiness failed."
+                            )
+                        }
                         Result.error(
                             "The new Stalker settings were not saved because initial readiness failed. The previous provider configuration is still active.",
                             onboardingResult.exception?.cause ?: onboardingResult.exception
@@ -1596,29 +1610,39 @@ class ProviderRepositoryImpl @Inject constructor(
         require(candidate.id != 0L) { "A provider edit requires an existing provider ID." }
         val secureCandidate = candidate.toSecureEntity()
         val now = System.currentTimeMillis()
-        val revision = transactionRunner.inTransaction {
-            val nextRevision = providerConfigRevisionDao.latestRevision(candidate.id) + 1L
-            val configurationGeneration =
-                (providerSnapshotDao.getConfig(candidate.id)?.configurationGeneration ?: 0L) + 1L
-            providerConfigRevisionDao.supersedeOlder(candidate.id, nextRevision, now)
-            providerConfigRevisionDao.upsert(
-                ProviderConfigRevisionEntity(
-                    providerId = candidate.id,
-                    revision = nextRevision,
-                    configJson = ProviderConfigRevisionCodec(
-                        gson,
-                        providerConfigurationCodec,
-                        credentialCrypto
-                    ).encode(candidate, configurationGeneration),
-                    state = ProviderConfigRevisionState.PENDING,
-                    createdAt = now,
-                    updatedAt = now
+        var stagedRevision: Long? = null
+        val revision = try {
+            transactionRunner.inTransaction {
+                val nextRevision = providerConfigRevisionDao.latestRevision(candidate.id) + 1L
+                val configurationGeneration =
+                    (providerSnapshotDao.getConfig(candidate.id)?.configurationGeneration ?: 0L) + 1L
+                providerConfigRevisionDao.supersedeOlder(candidate.id, nextRevision, now)
+                providerConfigRevisionDao.upsert(
+                    ProviderConfigRevisionEntity(
+                        providerId = candidate.id,
+                        revision = nextRevision,
+                        configJson = ProviderConfigRevisionCodec(
+                            gson,
+                            providerConfigurationCodec,
+                            credentialCrypto
+                        ).encode(candidate, configurationGeneration),
+                        state = ProviderConfigRevisionState.PENDING,
+                        createdAt = now,
+                        updatedAt = now
+                    )
                 )
-            )
-            check(providerConfigRevisionDao.claimForSync(candidate.id, nextRevision, now) == 1) {
-                "Pending provider edit could not be claimed for synchronization."
+                check(providerConfigRevisionDao.claimForSync(candidate.id, nextRevision, now) == 1) {
+                    "Pending provider edit could not be claimed for synchronization."
+                }
+                stagedRevision = nextRevision
+                nextRevision
             }
-            nextRevision
+        } catch (cancelled: CancellationException) {
+            // Cancel pressed just as the edit was being staged.
+            if (ProviderSetupCancelledException.isCausedBy(cancelled)) {
+                stagedRevision?.let { rejectProviderEdit(candidate.id, it, EDIT_CANCELLED_REASON) }
+            }
+            throw cancelled
         }
         return PendingProviderEdit(revision, candidate, secureCandidate).also { pendingEdit ->
             // If the process dies during the foreground sync, WorkManager retains this delayed
@@ -1679,12 +1703,18 @@ class ProviderRepositoryImpl @Inject constructor(
         }
     } catch (error: kotlinx.coroutines.CancellationException) {
         target.pendingEdit?.let { pendingEdit ->
-            withContext(NonCancellable) {
-                providerConfigRevisionDao.releaseForRetry(
-                    pendingEdit.candidate.id,
-                    pendingEdit.revision,
-                    System.currentTimeMillis()
-                )
+            // The user's Cancel drops the edit. Any other cancellation (screen teardown, a
+            // stopped process) leaves it for background recovery.
+            if (ProviderSetupCancelledException.isCausedBy(error)) {
+                rejectProviderEdit(pendingEdit.candidate.id, pendingEdit.revision, EDIT_CANCELLED_REASON)
+            } else {
+                withContext(NonCancellable) {
+                    providerConfigRevisionDao.releaseForRetry(
+                        pendingEdit.candidate.id,
+                        pendingEdit.revision,
+                        System.currentTimeMillis()
+                    )
+                }
             }
         }
         // An explicit user Cancel on a brand-new provider discards the half-onboarded row, which
@@ -1809,7 +1839,10 @@ class ProviderRepositoryImpl @Inject constructor(
                 val isCurrentUncommitted = state in setOf(
                     ProviderConfigRevisionState.PENDING,
                     ProviderConfigRevisionState.SYNCING,
-                    ProviderConfigRevisionState.FAILED
+                    ProviderConfigRevisionState.FAILED,
+                    // Rejected just now (cancelled or definitively refused), not replaced by a
+                    // newer edit: that is what the latest-revision check below rules out.
+                    ProviderConfigRevisionState.SUPERSEDED
                 ) && providerConfigRevisionDao.latestRevision(pendingEdit.candidate.id) == pendingEdit.revision
                 if (!isCurrentUncommitted) return@inTransaction false
                 providerDao.update(existingProvider.toEntity())
@@ -1989,6 +2022,18 @@ class ProviderRepositoryImpl @Inject constructor(
             )
         }
         is Result.Loading -> Result.error("Unexpected loading state")
+        }
+    }
+
+    /** Retires a staged edit for good and removes the background work that would apply it. */
+    private suspend fun rejectProviderEdit(providerId: Long, revision: Long, reason: String) {
+        withContext(NonCancellable) {
+            providerConfigRevisionDao.markRejected(providerId, revision, reason, System.currentTimeMillis())
+            runCatching {
+                ProviderSyncWorker.cancelProviderConfigRevision(appContext, providerId, revision)
+            }.onFailure { error ->
+                logger.warning("Failed to cancel provider edit recovery: ${error.message}")
+            }
         }
     }
 

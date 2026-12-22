@@ -890,6 +890,7 @@ class ProviderSyncWorker(
                     WorkRequest.MIN_BACKOFF_MILLIS,
                     TimeUnit.MILLISECONDS
                 )
+                .addTag(providerConfigRevisionWorkTag(providerId, revision))
                 .build()
 
             WorkManager.getInstance(context).enqueueUniqueWork(
@@ -898,6 +899,15 @@ class ProviderSyncWorker(
                 request
             )
         }
+
+        /** Removes only this revision's recovery; other work for the provider keeps running. */
+        fun cancelProviderConfigRevision(context: Context, providerId: Long, revision: Long) {
+            WorkManager.getInstance(context)
+                .cancelAllWorkByTag(providerConfigRevisionWorkTag(providerId, revision))
+        }
+
+        private fun providerConfigRevisionWorkTag(providerId: Long, revision: Long): String =
+            "provider-config-revision-$providerId-$revision"
     }
 
     private suspend fun reconcileTargetedProviderStatus(

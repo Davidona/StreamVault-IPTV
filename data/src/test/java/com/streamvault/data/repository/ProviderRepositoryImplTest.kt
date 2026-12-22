@@ -1419,6 +1419,61 @@ class ProviderRepositoryImplTest {
         verify(providerConfigRevisionDao, never()).markFailed(any(), any(), any(), any())
     }
 
+    private suspend fun stubM3uEditCancelledDuringSync(cause: kotlinx.coroutines.CancellationException) {
+        val editTarget = Provider(
+            id = 5L,
+            name = "Playlist A",
+            type = ProviderType.M3U,
+            serverUrl = "https://example.com/a.m3u",
+            m3uUrl = "https://example.com/a.m3u",
+            status = ProviderStatus.ACTIVE
+        )
+        whenever(providerSnapshotDao.findProviderIdByIdentityKey(any())).thenReturn(editTarget.id)
+        whenever(providerDao.getById(editTarget.id)).thenReturn(editTarget.toEntity())
+        whenever(providerCapabilityResolver.snapshot(editTarget.id)).thenReturn(editTarget.toProviderSnapshot())
+        whenever(
+            syncManager.syncWithProviderOverride(
+                any(), any(), anyOrNull(), anyOrNull(), any(), anyOrNull(), anyOrNull()
+            )
+        ).thenAnswer { throw cause }
+    }
+
+    private suspend fun editCancelledM3u() {
+        try {
+            repository.validateM3u(
+                url = "https://example.com/a.m3u",
+                name = "Playlist A renamed",
+                epgSyncMode = ProviderEpgSyncMode.BACKGROUND,
+                m3uVodClassificationEnabled = false,
+                onProgress = null,
+                id = 5L
+            )
+            org.junit.Assert.fail("expected cancellation")
+        } catch (expected: kotlinx.coroutines.CancellationException) {
+            // propagated
+        }
+    }
+
+    @Test
+    fun `an edit the user cancels is rejected and never left for background recovery`() = runTest {
+        stubM3uEditCancelledDuringSync(com.streamvault.domain.provider.ProviderSetupCancelledException())
+
+        editCancelledM3u()
+
+        verify(providerConfigRevisionDao).markRejected(eq(5L), eq(1L), any(), any())
+        verify(providerConfigRevisionDao, never()).releaseForRetry(any(), any(), any())
+    }
+
+    @Test
+    fun `an edit interrupted without a user cancel stays recoverable`() = runTest {
+        stubM3uEditCancelledDuringSync(kotlinx.coroutines.CancellationException("screen closed"))
+
+        editCancelledM3u()
+
+        verify(providerConfigRevisionDao).releaseForRetry(eq(5L), eq(1L), any())
+        verify(providerConfigRevisionDao, never()).markRejected(any(), any(), any(), any())
+    }
+
     // ── Turning sections off on an existing provider (Phase 4) ─────────────────────────
 
     private val purger: ProviderSectionDataPurger = mock()

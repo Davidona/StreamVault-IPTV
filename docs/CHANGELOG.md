@@ -40,6 +40,7 @@ All notable product changes are recorded in this document.
 - Stalker channels and films no longer stay unplayable for up to half an hour after the portal drops the login, for example when a second box uses the same MAC.
 - One broken channel no longer stops a Stalker portal from logging in again, and portals that only offer films can now be added.
 - Replay on Stalker portals that record channels themselves now asks the portal for the recording instead of showing the live channel.
+- Provider changes you cancel, or that the app reports as not saved, are no longer applied later in the background.
 
 ## [1.3.0]
 
