@@ -13,6 +13,7 @@ All notable product changes are recorded in this document.
 - New movies and series added by your provider to a locked category are now locked too, and ones that had slipped through get locked at the next library update.
 - On Android 7.1 to 10, a Stalker sync no longer fails and loses the new live channels when one channel category cannot be loaded.
 - A refresh that was interrupted or failed no longer stops all later automatic updates of that playlist, and devices already stuck recover by themselves.
+- The startup channel no longer opens a locked, adult or hidden channel without a PIN. The next allowed favourite or recent channel plays instead, or Live TV opens.
 
 ## [1.3.0]
 

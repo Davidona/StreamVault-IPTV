@@ -35,6 +35,9 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.any
+import com.streamvault.app.tv.TvSurfaceParentalGate
 import org.mockito.kotlin.whenever
 import org.mockito.kotlin.doSuspendableAnswer
 
@@ -358,7 +361,8 @@ class AppNavigationCoordinatorTest {
             favoriteRepository = favoriteRepository,
             playbackHistoryRepository = mock<PlaybackHistoryRepository>(),
             channelRepository = channelRepository,
-            providerRepository = providerRepository
+            providerRepository = providerRepository,
+            parentalGate = mock<TvSurfaceParentalGate> { onBlocking { allowsChannel(any()) } doReturn true }
         )
         return AppNavigationCoordinator(
             commandIds = ids,

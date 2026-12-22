@@ -1,5 +1,6 @@
 package com.streamvault.app.navigation
 
+import com.streamvault.app.tv.TvSurfaceParentalGate
 import com.streamvault.core.navigation.AppDestination
 import com.streamvault.core.navigation.PlayerNavigationRequest
 import com.streamvault.data.preferences.PreferencesRepository
@@ -26,7 +27,8 @@ class StartupNavigationResolver @Inject constructor(
     private val favoriteRepository: FavoriteRepository,
     private val playbackHistoryRepository: PlaybackHistoryRepository,
     private val channelRepository: ChannelRepository,
-    private val providerRepository: ProviderRepository
+    private val providerRepository: ProviderRepository,
+    private val parentalGate: TvSurfaceParentalGate
 ) {
     fun destinationFor(landingDestination: AppLandingDestination): AppDestination =
         landingDestination.toAppDestination()
@@ -86,13 +88,11 @@ class StartupNavigationResolver @Inject constructor(
         virtualCategoryId: Long
     ): PlayerNavigationRequest? {
         if (channelIds.isEmpty()) return null
-        val hiddenChannelIdsByProvider = sourceContext.providerIds.associateWith { providerId ->
-            preferencesRepository.getHiddenChannelIds(providerId).first()
-        }
         for (channelId in channelIds.distinct()) {
             val channel = channelRepository.getChannel(channelId) ?: continue
             if (channel.providerId !in sourceContext.providerIds) continue
-            if (channel.id in hiddenChannelIdsByProvider[channel.providerId].orEmpty()) continue
+            // Startup plays without asking for a PIN, so locked and hidden channels are passed over.
+            if (!parentalGate.allowsChannel(channel)) continue
             return channel.toLivePlayerRequest(
                 categoryId = virtualCategoryId,
                 providerId = channel.providerId,
