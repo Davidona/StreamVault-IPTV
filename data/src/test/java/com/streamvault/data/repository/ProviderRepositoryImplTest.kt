@@ -113,6 +113,7 @@ class ProviderRepositoryImplTest {
     private val seriesDao: SeriesDao = mock()
     private val programDao: ProgramDao = mock()
     private val recordingRunDao: RecordingRunDao = mock()
+    private val recordingManager: com.streamvault.domain.manager.RecordingManager = mock()
     private val programReminderDao: ProgramReminderDao = mock()
     private val stalkerApiService: StalkerApiService = mock()
     private val xtreamApiService: XtreamApiService = mock()
@@ -191,6 +192,7 @@ class ProviderRepositoryImplTest {
         combinedProfileDao = combinedProfiles,
         combinedMemberDao = combinedMembers,
         sectionTransitions = sectionTransitions,
+        recordingManager = { recordingManager },
         appContext = appContext
     )
 
@@ -582,6 +584,22 @@ class ProviderRepositoryImplTest {
             .getAsJsonArray("disabledContentSections")
             .map { it.asString }
         assertThat(storedSections).containsExactly("MOVIES")
+    }
+
+    @Test
+    fun `deleteProvider releases recordings and detaches finished ones before the provider row goes`() = runTest {
+        whenever(recordingRunDao.getIdsByProvider(7L)).thenReturn(emptyList())
+        whenever(programReminderDao.getIdsByProvider(7L)).thenReturn(emptyList())
+
+        repository.deleteProvider(7L)
+
+        val order = org.mockito.kotlin.inOrder(recordingManager, recordingRunDao, providerDao)
+        order.verify(recordingManager).releaseProviderRecordings(7L)
+        order.verify(recordingRunDao).deleteUnfinishedByProvider(7L)
+        order.verify(recordingRunDao).detachRunsFromProvider(7L)
+        order.verify(recordingRunDao).deleteUnusedSchedulesByProvider(7L)
+        order.verify(recordingRunDao).detachSchedulesFromProvider(7L)
+        order.verify(providerDao).delete(7L)
     }
 
     @Test

@@ -144,7 +144,7 @@
     <string name="settings_recording_search_hint">Aufnahmen suchen</string>
     <string name="settings_recording_play">Spielen</string>
     <string name="settings_provider_delete_title">Anbieter löschen</string>
-    <string name="settings_provider_delete_description">%1$s löschen? Dadurch werden die Kanäle, Programme und Synchronisierungsdaten dauerhaft entfernt.</string>
+    <string name="settings_provider_delete_description">%1$s löschen? Dadurch werden die Kanäle, Programme und Synchronisierungsdaten dauerhaft entfernt. Fertige Aufnahmen bleiben erhalten, geplante Aufnahmen werden entfernt.</string>
     <string name="settings_restore_job_status">Stellen Sie %1$s · %2$s wieder her</string>
     <string name="settings_restore_provider_status">%1$s – %2$d angewendet, %3$d wartet, %4$d fehlgeschlagen</string>
     <string name="settings_restore_retry">Versuchen Sie es noch einmal</string>

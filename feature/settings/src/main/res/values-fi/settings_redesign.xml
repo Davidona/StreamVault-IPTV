@@ -144,7 +144,7 @@
     <string name="settings_recording_search_hint">Hae tallenteita</string>
     <string name="settings_recording_play">Pelaa</string>
     <string name="settings_provider_delete_title">Poista palveluntarjoaja</string>
-    <string name="settings_provider_delete_description">Poistetaanko %1$s? Tämä poistaa pysyvästi sen kanavat, ohjelmat ja synkronointitiedot.</string>
+    <string name="settings_provider_delete_description">Poistetaanko %1$s? Tämä poistaa pysyvästi sen kanavat, ohjelmat ja synkronointitiedot. Valmiit tallennukset säilytetään; ajastetut tallennukset poistetaan.</string>
     <string name="settings_restore_job_status">Palauta %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — %2$d käytössä, %3$d odottaa, %4$d epäonnistui</string>
     <string name="settings_restore_retry">Yritä uudelleen</string>

@@ -145,7 +145,7 @@
     <string name="settings_recording_search_hint">Căutați înregistrări</string>
     <string name="settings_recording_play">Joacă</string>
     <string name="settings_provider_delete_title">Ștergeți furnizorul</string>
-    <string name="settings_provider_delete_description">Ștergeți %1$s? Aceasta elimină definitiv canalele, programele și datele de sincronizare.</string>
+    <string name="settings_provider_delete_description">Ștergeți %1$s? Aceasta elimină definitiv canalele, programele și datele de sincronizare. Înregistrările finalizate sunt păstrate; cele programate sunt eliminate.</string>
     <string name="settings_restore_job_status">Restaurați %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — %2$d aplicat, %3$d în așteptare, %4$d eșuat</string>
     <string name="settings_restore_retry">Reîncercați</string>

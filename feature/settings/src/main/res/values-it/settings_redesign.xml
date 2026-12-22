@@ -144,7 +144,7 @@
     <string name="settings_recording_search_hint">Cerca registrazioni</string>
     <string name="settings_recording_play">Gioca</string>
     <string name="settings_provider_delete_title">Elimina fornitore</string>
-    <string name="settings_provider_delete_description">Eliminare %1$s? Ciò rimuoverà permanentemente i suoi canali, programmi e dati di sincronizzazione.</string>
+    <string name="settings_provider_delete_description">Eliminare %1$s? Ciò rimuoverà permanentemente i suoi canali, programmi e dati di sincronizzazione. Le registrazioni completate vengono conservate; quelle programmate vengono rimosse.</string>
     <string name="settings_restore_job_status">Ripristina %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s: %2$d applicato, %3$d in attesa, %4$d non riuscito</string>
     <string name="settings_restore_retry">Riprova</string>

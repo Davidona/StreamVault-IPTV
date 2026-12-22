@@ -144,7 +144,7 @@
     <string name="settings_recording_search_hint">搜索录音</string>
     <string name="settings_recording_play">玩</string>
     <string name="settings_provider_delete_title">删除提供商</string>
-    <string name="settings_provider_delete_description">删除%1$s？这将永久删除其频道、节目和同步数据。</string>
+    <string name="settings_provider_delete_description">删除%1$s？这将永久删除其频道、节目和同步数据。已完成的录制会保留，已预约的录制会被移除。</string>
     <string name="settings_restore_job_status">恢复%1$s·%2$s</string>
     <string name="settings_restore_provider_status">%1$s — %2$d 已应用，%3$d 等待，%4$d 失败</string>
     <string name="settings_restore_retry">重试</string>

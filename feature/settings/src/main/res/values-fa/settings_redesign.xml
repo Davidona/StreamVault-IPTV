@@ -144,7 +144,7 @@
     <string name="settings_recording_search_hint">جستجوی ضبط‌ها</string>
     <string name="settings_recording_play">پخش</string>
     <string name="settings_provider_delete_title">حذف ارائه‌دهنده</string>
-    <string name="settings_provider_delete_description">«%1$s» حذف شود؟ این کار کانال‌ها، برنامه‌ها و داده‌های همگام‌سازی آن را برای همیشه حذف می‌کند.</string>
+    <string name="settings_provider_delete_description">«%1$s» حذف شود؟ این کار کانال‌ها، برنامه‌ها و داده‌های همگام‌سازی آن را برای همیشه حذف می‌کند. ضبط‌های تمام‌شده نگه داشته می‌شوند و ضبط‌های زمان‌بندی‌شده حذف می‌شوند.</string>
     <string name="settings_restore_job_status">بازیابی %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — %2$d اعمال‌شده، %3$d در انتظار، %4$d ناموفق</string>
     <string name="settings_restore_retry">تلاش مجدد</string>

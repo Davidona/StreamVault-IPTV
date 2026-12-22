@@ -59,6 +59,9 @@ public fun recordingDisplaySubtitle(item: RecordingItem): String? {
     return if (title.isNotBlank() && title != item.channelName) item.channelName else null
 }
 
+/** A recording whose provider was deleted can be played and deleted, not retried. */
+internal fun RecordingItem.canRetry(): Boolean = status == RecordingStatus.FAILED && providerId > 0L
+
 public fun RecordingItem.hasPlayableOutput(): Boolean {
     if (outputUri.isNullOrBlank() && outputPath.isNullOrBlank()) return false
     return when (status) {

@@ -144,7 +144,7 @@
     <string name="settings_recording_search_hint">Søk i opptak</string>
     <string name="settings_recording_play">Spill</string>
     <string name="settings_provider_delete_title">Slett leverandør</string>
-    <string name="settings_provider_delete_description">Vil du slette %1$s? Dette fjerner kanalene, programmene og synkroniseringsdataene permanent.</string>
+    <string name="settings_provider_delete_description">Vil du slette %1$s? Dette fjerner kanalene, programmene og synkroniseringsdataene permanent. Ferdige opptak beholdes; planlagte opptak fjernes.</string>
     <string name="settings_restore_job_status">Gjenopprett %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — %2$d brukt, %3$d venter, %4$d mislyktes</string>
     <string name="settings_restore_retry">Prøv på nytt</string>

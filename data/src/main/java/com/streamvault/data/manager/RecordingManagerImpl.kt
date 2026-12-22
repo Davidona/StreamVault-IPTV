@@ -202,6 +202,8 @@ class RecordingManagerImpl @Inject constructor(
      * a previous process, and starting capture for it would reopen (truncate) the partial output.
      */
     private val runsStartedThisProcess = ConcurrentHashMap.newKeySet<String>()
+    /** Runs ended because their provider is being deleted; no capture may start for them any more. */
+    private val releasedRunIds = ConcurrentHashMap.newKeySet<String>()
     private val recordingMutex = Mutex()
     private val scheduledConflictEvents = MutableSharedFlow<ScheduledRecordingConflict>(extraBufferCapacity = 4)
     /** How long a due scheduled recording waits for the player's answer; tests shorten it. */
@@ -663,9 +665,52 @@ class RecordingManagerImpl @Inject constructor(
         Result.success(Unit)
     }
 
+    override suspend fun releaseProviderRecordings(providerId: Long): Unit = withContext(Dispatchers.IO) {
+        // Captures first, and without recordingMutex: a job that is just finishing needs it to end.
+        recordingRunDao.getRecordingRuns()
+            .filter { it.providerId == providerId }
+            .forEach { keepStoppedCapture(it) }
+        // Holds off promotions, so no scheduled run can start while they are being removed. Read after
+        // the captures stopped, so that a next run one of them created is removed too.
+        recordingMutex.withLock {
+            recordingRunDao.getByStatus(RecordingStatus.SCHEDULED)
+                .filter { it.providerId == providerId }
+                .forEach { run ->
+                    releasedRunIds.add(run.id)
+                    alarmScheduler.cancel(run.id)
+                    recordingRunDao.delete(run.id)
+                }
+        }
+    }
+
+    /** Stops a capture and keeps what it wrote as a finished recording; an empty one is removed. */
+    private suspend fun keepStoppedCapture(run: RecordingRunEntity) {
+        releasedRunIds.add(run.id)
+        alarmScheduler.cancel(run.id)
+        cancelActiveJob(run.id)
+        // The joined job has flushed its last progress.
+        val stopped = recordingRunDao.getById(run.id) ?: return
+        if (stopped.status == RecordingStatus.RECORDING && stopped.bytesWritten > 0L) {
+            val now = System.currentTimeMillis()
+            recordingRunDao.update(
+                stopped.copy(status = RecordingStatus.COMPLETED, endedAtMs = now, terminalAtMs = now, updatedAt = now)
+            )
+        } else if (stopped.bytesWritten <= 0L) {
+            deleteOutputTarget(
+                context,
+                stopped.outputUri,
+                stopped.outputDisplayPath,
+                stopped.outputCredentialsEncrypted,
+                credentialCrypto
+            )
+            recordingRunDao.delete(run.id)
+        }
+    }
+
     override suspend fun retryRecording(recordingId: String): Result<Unit> = withContext(Dispatchers.IO) {
         runSuspendCatching {
             val run = recordingRunDao.getById(recordingId) ?: return@withContext Result.error("Recording not found")
+            if (run.providerId <= 0L) return@withContext Result.error("Recording provider no longer exists.")
             val schedule = recordingScheduleDao.getById(run.scheduleId) ?: return@withContext Result.error("Recording schedule not found")
             val now = System.currentTimeMillis()
             // Retry the failed run's own window: for a recurring series the schedule row holds the
@@ -1178,7 +1223,7 @@ class RecordingManagerImpl @Inject constructor(
         // Check and register atomically so two start commands for one run never open two
         // engines on the same output target.
         val registered = activeJobsMutex.withLock {
-            if (activeJobs[run.id]?.isActive == true) {
+            if (activeJobs[run.id]?.isActive == true || run.id in releasedRunIds) {
                 false
             } else {
                 activeJobs[run.id] = activeCapture

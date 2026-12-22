@@ -144,7 +144,7 @@
     <string name="settings_recording_search_hint">रिकॉर्डिंग खोजें</string>
     <string name="settings_recording_play">चलाएँ</string>
     <string name="settings_provider_delete_title">प्रोवाइडर हटाएँ</string>
-    <string name="settings_provider_delete_description">“%1$s” को हटाएँ? इससे इसके चैनल, प्रोग्राम और सिंक डेटा स्थायी रूप से हट जाएँगे।</string>
+    <string name="settings_provider_delete_description">“%1$s” को हटाएँ? इससे इसके चैनल, प्रोग्राम और सिंक डेटा स्थायी रूप से हट जाएँगे। पूरी हो चुकी रिकॉर्डिंग रखी जाती हैं; शेड्यूल की गई रिकॉर्डिंग हटा दी जाती हैं।</string>
     <string name="settings_restore_job_status">रीस्टोर %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — %2$d लागू, %3$d प्रतीक्षारत, %4$d विफल</string>
     <string name="settings_restore_retry">फिर से प्रयास करें</string>

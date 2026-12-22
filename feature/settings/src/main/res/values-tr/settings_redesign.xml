@@ -144,7 +144,7 @@
     <string name="settings_recording_search_hint">Kayıtları ara</string>
     <string name="settings_recording_play">Oyna</string>
     <string name="settings_provider_delete_title">Sağlayıcıyı sil</string>
-    <string name="settings_provider_delete_description">%1$s silinsin mi? Bu, kanallarını, programlarını ve senkronizasyon verilerini kalıcı olarak kaldırır.</string>
+    <string name="settings_provider_delete_description">%1$s silinsin mi? Bu, kanallarını, programlarını ve senkronizasyon verilerini kalıcı olarak kaldırır. Tamamlanan kayıtlar saklanır; zamanlanan kayıtlar kaldırılır.</string>
     <string name="settings_restore_job_status">%1$s · %2$s\'i geri yükle</string>
     <string name="settings_restore_provider_status">%1$s — %2$d uygulandı, %3$d bekleniyor, %4$d başarısız oldu</string>
     <string name="settings_restore_retry">Yeniden dene</string>

@@ -144,7 +144,7 @@
     <string name="settings_recording_search_hint">Rechercher des enregistrements</string>
     <string name="settings_recording_play">Jouer</string>
     <string name="settings_provider_delete_title">Supprimer le fournisseur</string>
-    <string name="settings_provider_delete_description">Supprimer %1$s ? Cela supprime définitivement ses chaînes, programmes et données de synchronisation.</string>
+    <string name="settings_provider_delete_description">Supprimer %1$s ? Cela supprime définitivement ses chaînes, programmes et données de synchronisation. Les enregistrements terminés sont conservés ; les enregistrements programmés sont supprimés.</string>
     <string name="settings_restore_job_status">Restaurer %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — %2$d appliqué, %3$d en attente, %4$d a échoué</string>
     <string name="settings_restore_retry">Réessayer</string>

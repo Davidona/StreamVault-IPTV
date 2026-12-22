@@ -14,9 +14,9 @@ Every schema change must satisfy this checklist before the database version is a
 
 ## Current verification requirements
 
-- Current schema: v107.
-- Exported historical origins: v1 and v3-v102 (v103-v107 are also committed); v2 has no committed Room schema export.
-- Required migration coverage: `StreamVaultDatabaseMigrationTest` must validate exported origins through v107 plus populated direct/multi-hop preservation fixtures and the legacy Stremio schema fixture described below.
+- Current schema: v108.
+- Exported historical origins: v1 and v3-v102 (v103-v108 are also committed); v2 has no committed Room schema export.
+- Required migration coverage: `StreamVaultDatabaseMigrationTest` must validate exported origins through v108 plus populated direct/multi-hop preservation fixtures and the legacy Stremio schema fixture described below.
 - Migration 78 → 79 scopes episode uniqueness to the owning series and expires hydrated series detail timestamps.
 - Migration 79 → 80 adds the four Xtream live receipt columns; migration 80 → 81 creates the durable Stalker live-category retry table and its provider index.
 - Migration 82 → 83 stores playback-quality preferences. Migration 83 → 84 repairs legacy Stremio schema variants and adds the recording network profile. Migration 84 → 85 adds Stremio add-on/history tables and download request metadata. Migration 85 → 86 normalizes databases upgraded from either branch lineage.
@@ -34,6 +34,7 @@ Every schema change must satisfy this checklist before the database version is a
 - Migration 104 → 105 creates `playback_history_removals` (removed movie and episode history rows, kept so watch progress sync can pass the removal on) with a CASCADE FK to `providers` and a unique index on `(provider_id, content_type, remote_content_id, parent_remote_content_id)`. `parent_remote_content_id` is `NOT NULL` (empty string for none) because SQLite treats NULLs as distinct in unique indexes. Nothing is backfilled; removals made before v105 were never recorded.
 - Migration 105 → 106 creates the empty `combined_vod_group_members` and `combined_vod_group_state` tables (CASCADE from `combined_m3u_profiles`). Their staleness triggers are created at runtime, like the `vod_group_*` ones.
 - Migration 106 → 107 adds `sort_order INTEGER NOT NULL DEFAULT 0` to `channels` and `channel_import_stage`: the position of the channel in its M3U playlist. Channel browse order is `number, sort_order, id`, and the two `(provider_id, [category_id,] number, id)` indexes are replaced by ones that include `sort_order`. Existing rows stay 0 (the old order) until the next successful refresh. The position is not part of the sync fingerprint; the sync updates it on its own, with Room's channel FTS update triggers dropped and restored around the statement in the same transaction.
+- Migration 107 → 108 rebuilds `recording_schedules` and `recording_runs` without their foreign key to `providers`, so finished recordings survive the deletion of their provider. All rows and indexes are kept. The runs are parked in a plain table while the schedules are rebuilt, so no drop can cascade into them; the CASCADE from schedules to runs stays.
 - Release 1.2.8 (and 1.2.7) shipped v97. `Release128UpgradeTest` and `migrate97ToCurrent_release128Upgrade…` upgrade a v97 database with a filled row in every table and check that every value survives.
 - The pre-merge Stremio branch independently exported schema v80 with the same version number but no Xtream receipt columns, the old `(provider_id, episode_id)` episode index, and Stremio add-on/history tables. The migration path repairs that variant, preserving Stremio rows and invalidating affected hydrated-series cache timestamps; keep its populated migration fixture.
 ## Validation (2026-10-10)

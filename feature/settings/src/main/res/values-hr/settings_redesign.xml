@@ -145,7 +145,7 @@
     <string name="settings_recording_search_hint">Pretraži snimke</string>
     <string name="settings_recording_play">Reproduciraj</string>
     <string name="settings_provider_delete_title">Izbriši pružatelja</string>
-    <string name="settings_provider_delete_description">Izbrisati „%1$s”? Time se trajno uklanjaju njegovi kanali, programi i podaci sinkronizacije.</string>
+    <string name="settings_provider_delete_description">Izbrisati „%1$s”? Time se trajno uklanjaju njegovi kanali, programi i podaci sinkronizacije. Dovršene snimke ostaju, a zakazana snimanja se uklanjaju.</string>
     <string name="settings_restore_job_status">Vraćanje %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — %2$d primijenjeno, %3$d čeka, %4$d neuspješno</string>
     <string name="settings_restore_retry">Ponovi</string>

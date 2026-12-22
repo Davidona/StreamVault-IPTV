@@ -144,7 +144,7 @@
     <string name="settings_recording_search_hint">Kërko në regjistrime</string>
     <string name="settings_recording_play">Luaj</string>
     <string name="settings_provider_delete_title">Fshi ofruesin</string>
-    <string name="settings_provider_delete_description">Të fshihet “%1$s”? Kjo heq përgjithmonë kanalet, programet dhe të dhënat e sinkronizimit të tij.</string>
+    <string name="settings_provider_delete_description">Të fshihet “%1$s”? Kjo heq përgjithmonë kanalet, programet dhe të dhënat e sinkronizimit të tij. Regjistrimet e përfunduara ruhen; regjistrimet e planifikuara hiqen.</string>
     <string name="settings_restore_job_status">Rikthimi %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — %2$d të zbatuar, %3$d në pritje, %4$d të dështuar</string>
     <string name="settings_restore_retry">Riprovo</string>

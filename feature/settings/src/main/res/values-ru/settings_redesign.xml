@@ -146,7 +146,7 @@
     <string name="settings_recording_search_hint">Поиск записей</string>
     <string name="settings_recording_play">Играть</string>
     <string name="settings_provider_delete_title">Удалить провайдера</string>
-    <string name="settings_provider_delete_description">Удалить %1$s? При этом каналы, программы и данные синхронизации будут удалены без возможности восстановления.</string>
+    <string name="settings_provider_delete_description">Удалить %1$s? При этом каналы, программы и данные синхронизации будут удалены без возможности восстановления. Готовые записи сохраняются, запланированные удаляются.</string>
     <string name="settings_restore_job_status">Восстановить %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — %2$d применен, %3$d ожидает, %4$d не удалось</string>
     <string name="settings_restore_retry">Повторить попытку</string>

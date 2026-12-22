@@ -116,6 +116,28 @@ class RecordingManagerImplTest {
     }
 
     @Test
+    fun `releasing a provider removes pending runs and keeps what a running capture recorded`(): Unit = runBlocking {
+        val manager = createManager()
+        val pending = scheduledRun(id = "pending")
+        val running = scheduledRun(id = "running", status = RecordingStatus.RECORDING).copy(bytesWritten = 512L)
+        val otherProvider = scheduledRun(id = "other").copy(providerId = 8L)
+        whenever(recordingRunDao.getByStatus(RecordingStatus.SCHEDULED)).thenReturn(listOf(pending, otherProvider))
+        whenever(recordingRunDao.getRecordingRuns()).thenReturn(listOf(running))
+        whenever(recordingRunDao.getById("running")).thenReturn(running)
+
+        manager.releaseProviderRecordings(7L)
+
+        verify(alarmScheduler).cancel("pending")
+        verify(recordingRunDao).delete("pending")
+        verify(recordingRunDao, never()).delete("other")
+        verify(recordingRunDao, never()).delete("running")
+        val saved = argumentCaptor<RecordingRunEntity>()
+        verify(recordingRunDao).update(saved.capture())
+        assertThat(saved.firstValue.status).isEqualTo(RecordingStatus.COMPLETED)
+        assertThat(saved.firstValue.bytesWritten).isEqualTo(512L)
+    }
+
+    @Test
     fun `scheduleRecording validates before inserting schedule`() = runBlocking {
         val existing = scheduledRun(id = "existing")
         runBlocking {

@@ -144,7 +144,7 @@
     <string name="settings_recording_search_hint">Maghanap ng recording</string>
     <string name="settings_recording_play">I-play</string>
     <string name="settings_provider_delete_title">Burahin ang provider</string>
-    <string name="settings_provider_delete_description">Burahin ang “%1$s”? Permanenteng inaalis nito ang mga channel, programa, at sync data nito.</string>
+    <string name="settings_provider_delete_description">Burahin ang “%1$s”? Permanenteng inaalis nito ang mga channel, programa, at sync data nito. Itatago ang mga natapos na recording; aalisin ang mga naka-iskedyul.</string>
     <string name="settings_restore_job_status">Restore %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — %2$d naipatupad, %3$d naghihintay, %4$d nabigo</string>
     <string name="settings_restore_retry">Subukan muli</string>

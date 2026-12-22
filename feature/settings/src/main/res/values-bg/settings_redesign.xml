@@ -144,7 +144,7 @@
     <string name="settings_recording_search_hint">Търсене в записите</string>
     <string name="settings_recording_play">Възпроизвеждане</string>
     <string name="settings_provider_delete_title">Изтриване на доставчик</string>
-    <string name="settings_provider_delete_description">Да се изтрие ли „%1$s“? Това окончателно премахва каналите, предаванията и данните за синхронизация.</string>
+    <string name="settings_provider_delete_description">Да се изтрие ли „%1$s“? Това окончателно премахва каналите, предаванията и данните за синхронизация. Завършените записи се запазват, а насрочените се премахват.</string>
     <string name="settings_restore_job_status">Възстановяване %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — %2$d приложени, %3$d чакащи, %4$d неуспешни</string>
     <string name="settings_restore_retry">Повторен опит</string>

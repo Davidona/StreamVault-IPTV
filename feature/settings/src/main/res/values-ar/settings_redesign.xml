@@ -148,7 +148,7 @@
     <string name="settings_recording_search_hint">تسجيلات البحث</string>
     <string name="settings_recording_play">العب</string>
     <string name="settings_provider_delete_title">حذف الموفر</string>
-    <string name="settings_provider_delete_description">هل تريد حذف %1$s؟ يؤدي هذا إلى إزالة القنوات والبرامج وبيانات المزامنة نهائيًا.</string>
+    <string name="settings_provider_delete_description">هل تريد حذف %1$s؟ يؤدي هذا إلى إزالة القنوات والبرامج وبيانات المزامنة نهائيًا. يتم الاحتفاظ بالتسجيلات المكتملة، وتُزال التسجيلات المجدولة.</string>
     <string name="settings_restore_job_status">استعادة %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — تم تطبيق %2$d، انتظار %3$d، فشل %4$d</string>
     <string name="settings_restore_retry">أعد المحاولة</string>

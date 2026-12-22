@@ -143,7 +143,7 @@
     <string name="settings_recording_search_hint">ค้นหาการบันทึก</string>
     <string name="settings_recording_play">เล่น</string>
     <string name="settings_provider_delete_title">ลบผู้ให้บริการ</string>
-    <string name="settings_provider_delete_description">ลบ “%1$s” หรือไม่? การทำเช่นนี้จะลบช่อง รายการ และข้อมูลการซิงค์อย่างถาวร</string>
+    <string name="settings_provider_delete_description">ลบ “%1$s” หรือไม่? การทำเช่นนี้จะลบช่อง รายการ และข้อมูลการซิงค์อย่างถาวร การบันทึกที่เสร็จแล้วจะยังอยู่ ส่วนการบันทึกที่ตั้งเวลาไว้จะถูกนำออก</string>
     <string name="settings_restore_job_status">กู้คืน %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — ใช้แล้ว %2$d, รออยู่ %3$d, ล้มเหลว %4$d</string>
     <string name="settings_restore_retry">ลองอีกครั้ง</string>

@@ -146,7 +146,7 @@
     <string name="settings_recording_search_hint">Hľadať v nahrávkach</string>
     <string name="settings_recording_play">Prehrať</string>
     <string name="settings_provider_delete_title">Odstrániť poskytovateľa</string>
-    <string name="settings_provider_delete_description">Odstrániť „%1$s“? Natrvalo odstráni jeho kanály, programy a údaje synchronizácie.</string>
+    <string name="settings_provider_delete_description">Odstrániť „%1$s“? Natrvalo odstráni jeho kanály, programy a údaje synchronizácie. Dokončené nahrávky zostanú zachované, naplánované sa odstránia.</string>
     <string name="settings_restore_job_status">Obnovenie %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — %2$d použitých, %3$d čakajúcich, %4$d zlyhaných</string>
     <string name="settings_restore_retry">Skúsiť znova</string>

@@ -143,7 +143,7 @@
     <string name="settings_recording_search_hint">Cari rakaman</string>
     <string name="settings_recording_play">Main</string>
     <string name="settings_provider_delete_title">Padam penyedia</string>
-    <string name="settings_provider_delete_description">Padam “%1$s”? Ini akan membuang saluran, rancangan dan data penyegerakannya secara kekal.</string>
+    <string name="settings_provider_delete_description">Padam “%1$s”? Ini akan membuang saluran, rancangan dan data penyegerakannya secara kekal. Rakaman yang selesai disimpan; rakaman berjadual dibuang.</string>
     <string name="settings_restore_job_status">Pulihkan %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — %2$d digunakan, %3$d menunggu, %4$d gagal</string>
     <string name="settings_restore_retry">Cuba lagi</string>

@@ -143,7 +143,7 @@
     <string name="settings_recording_search_hint">搜尋錄影</string>
     <string name="settings_recording_play">播放</string>
     <string name="settings_provider_delete_title">刪除供應商</string>
-    <string name="settings_provider_delete_description">要刪除「%1$s」嗎？這會永久移除其頻道、節目與同步資料。</string>
+    <string name="settings_provider_delete_description">要刪除「%1$s」嗎？這會永久移除其頻道、節目與同步資料。已完成的錄影會保留，預約的錄影會移除。</string>
     <string name="settings_restore_job_status">還原 %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — 已套用 %2$d 個，等待中 %3$d 個，失敗 %4$d 個</string>
     <string name="settings_restore_retry">重試</string>

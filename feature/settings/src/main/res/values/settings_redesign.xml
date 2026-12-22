@@ -144,7 +144,7 @@
     <string name="settings_recording_search_hint">Search recordings</string>
     <string name="settings_recording_play">Play</string>
     <string name="settings_provider_delete_title">Delete provider</string>
-    <string name="settings_provider_delete_description">Delete “%1$s”? This permanently removes its channels, programs, and sync data.</string>
+    <string name="settings_provider_delete_description">Delete “%1$s”? This permanently removes its channels, programs, and sync data. Finished recordings are kept; scheduled recordings are removed.</string>
     <string name="settings_restore_job_status">Restore %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — %2$d applied, %3$d waiting, %4$d failed</string>
     <string name="settings_restore_retry">Retry</string>

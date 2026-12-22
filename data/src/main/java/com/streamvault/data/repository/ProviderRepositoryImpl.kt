@@ -108,6 +108,7 @@ import java.net.URI
 import java.util.UUID
 import java.util.logging.Logger
 import javax.inject.Inject
+import com.streamvault.domain.manager.RecordingManager
 import javax.inject.Singleton
 import dagger.hilt.android.qualifiers.ApplicationContext
 
@@ -150,6 +151,8 @@ class ProviderRepositoryImpl @Inject constructor(
     private val combinedProfileDao: CombinedM3uProfileDao? = null,
     private val combinedMemberDao: CombinedM3uProfileMemberDao? = null,
     private val sectionTransitions: ProviderSectionTransitions? = null,
+    // Lazy: the recording manager sits on top of the provider data.
+    private val recordingManager: dagger.Lazy<RecordingManager>,
     @param:ApplicationContext private val appContext: Context
 ) : ProviderRepository {
     private companion object {
@@ -474,6 +477,8 @@ class ProviderRepositoryImpl @Inject constructor(
         }
 
         reportProgress("Preparing to remove provider...", ProviderDeleteStep.PREPARING)
+        // Before the catalogue goes: a running capture still uses the connection.
+        recordingManager.get().releaseProviderRecordings(id)
         // Large child tables go first, in bounded chunks with one short transaction each, so the
         // single Room writer is never held for the whole delete and the progress bar moves. The
         // providers row (and the cleanup tombstones) go last: if the process dies part-way the
@@ -520,6 +525,11 @@ class ProviderRepositoryImpl @Inject constructor(
             )
             // search_history has no foreign key to the provider.
             searchHistoryDao.deleteByProvider(id)
+            // Neither have recordings: finished ones stay, the rest goes.
+            recordingRunDao.deleteUnfinishedByProvider(id)
+            recordingRunDao.detachRunsFromProvider(id)
+            recordingRunDao.deleteUnusedSchedulesByProvider(id)
+            recordingRunDao.detachSchedulesFromProvider(id)
             providerDao.delete(id)
             completedWeight += PROVIDER_ROW_STEP_WEIGHT
             pendingCleanupActions = providerDeletionCleanupDao.countByProvider(id)

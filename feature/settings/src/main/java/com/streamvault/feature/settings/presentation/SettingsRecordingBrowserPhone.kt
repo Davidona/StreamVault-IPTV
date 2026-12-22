@@ -676,7 +676,7 @@ private fun PhoneRecordingActions(
         if (item.hasPlayableOutput()) {
             add(PhoneRecordingAction(stringResource(R.string.settings_recording_play), onPlay))
         }
-        if (item.status == RecordingStatus.FAILED) {
+        if (item.canRetry()) {
             add(PhoneRecordingAction(stringResource(R.string.settings_recording_retry), onRetry))
         }
         if (item.status == RecordingStatus.RECORDING) {

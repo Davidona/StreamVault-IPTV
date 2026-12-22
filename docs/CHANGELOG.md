@@ -71,6 +71,7 @@ All notable product changes are recorded in this document.
 - Recordings could stall or have gaps when the screen was off or the TV box was in standby. The device now stays awake while a recording runs.
 - Restoring a backup could turn a repeating or retried recording into one that ran for days. Recordings now come back with their own times, including from backups made earlier.
 - Without the "Alarms & reminders" permission a scheduled recording could fail with no warning. The app now explains this before scheduling and offers to open the setting.
+- Deleting a provider removed its recordings from the app and could leave one recording in the background. Finished recordings are now kept and can still be played and deleted.
 
 ## [1.3.0]
 

@@ -144,7 +144,7 @@
     <string name="settings_recording_search_hint">Cari rekaman</string>
     <string name="settings_recording_play">Mainkan</string>
     <string name="settings_provider_delete_title">Hapus penyedia</string>
-    <string name="settings_provider_delete_description">Hapus %1$s? Tindakan ini akan menghapus saluran, program, dan data sinkronisasi secara permanen.</string>
+    <string name="settings_provider_delete_description">Hapus %1$s? Tindakan ini akan menghapus saluran, program, dan data sinkronisasi secara permanen. Rekaman yang sudah selesai tetap disimpan; rekaman terjadwal dihapus.</string>
     <string name="settings_restore_job_status">Pulihkan %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — %2$d diterapkan, %3$d menunggu, %4$d gagal</string>
     <string name="settings_restore_retry">Coba lagi</string>

@@ -144,7 +144,7 @@
     <string name="settings_recording_search_hint">Sök inspelningar</string>
     <string name="settings_recording_play">Spela</string>
     <string name="settings_provider_delete_title">Ta bort leverantör</string>
-    <string name="settings_provider_delete_description">Ta bort %1$s? Detta tar permanent bort dess kanaler, program och synkroniseringsdata.</string>
+    <string name="settings_provider_delete_description">Ta bort %1$s? Detta tar permanent bort dess kanaler, program och synkroniseringsdata. Färdiga inspelningar behålls; schemalagda inspelningar tas bort.</string>
     <string name="settings_restore_job_status">Återställ %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — %2$d tillämpas, %3$d väntar, %4$d misslyckades</string>
     <string name="settings_restore_retry">Försök igen</string>

@@ -144,7 +144,7 @@
     <string name="settings_recording_search_hint">Felvételek keresése</string>
     <string name="settings_recording_play">Játssz</string>
     <string name="settings_provider_delete_title">Szolgáltató törlése</string>
-    <string name="settings_provider_delete_description">Törli a %1$s-et? Ezzel véglegesen eltávolítja a csatornáit, programjait és szinkronizálási adatait.</string>
+    <string name="settings_provider_delete_description">Törli a %1$s-et? Ezzel véglegesen eltávolítja a csatornáit, programjait és szinkronizálási adatait. A kész felvételek megmaradnak, az ütemezett felvételek törlődnek.</string>
     <string name="settings_restore_job_status">%1$s · %2$s visszaállítása</string>
     <string name="settings_restore_provider_status">%1$s — %2$d alkalmazva, %3$d várakozás, %4$d sikertelen</string>
     <string name="settings_restore_retry">Próbálja újra</string>

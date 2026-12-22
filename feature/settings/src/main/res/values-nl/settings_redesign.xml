@@ -144,7 +144,7 @@
     <string name="settings_recording_search_hint">Zoek opnames</string>
     <string name="settings_recording_play">Spelen</string>
     <string name="settings_provider_delete_title">Aanbieder verwijderen</string>
-    <string name="settings_provider_delete_description">%1$s verwijderen? Hierdoor worden de kanalen, programma\'s en synchronisatiegegevens permanent verwijderd.</string>
+    <string name="settings_provider_delete_description">%1$s verwijderen? Hierdoor worden de kanalen, programma\'s en synchronisatiegegevens permanent verwijderd. Voltooide opnamen blijven bewaard; geplande opnamen worden verwijderd.</string>
     <string name="settings_restore_job_status">Herstel %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — %2$d toegepast, %3$d wacht, %4$d mislukt</string>
     <string name="settings_restore_retry">Opnieuw proberen</string>

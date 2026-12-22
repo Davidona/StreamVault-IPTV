@@ -104,7 +104,7 @@ public fun RecordingDetailActions(
             )
         }
         if (item.status == RecordingStatus.COMPLETED || item.status == RecordingStatus.FAILED || item.status == RecordingStatus.CANCELLED) {
-            if (item.status == RecordingStatus.FAILED) {
+            if (item.canRetry()) {
                 CompactRecordingActionChip(
                     label = stringResource(R.string.settings_recording_retry),
                     accent = Primary,

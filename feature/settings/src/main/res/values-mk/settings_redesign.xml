@@ -144,7 +144,7 @@
     <string name="settings_recording_search_hint">Пребарај снимки</string>
     <string name="settings_recording_play">Пушти</string>
     <string name="settings_provider_delete_title">Избриши провајдер</string>
-    <string name="settings_provider_delete_description">Да се избрише “%1$s”? Ова трајно ги отстранува неговите канали, програми и податоци за синхронизација.</string>
+    <string name="settings_provider_delete_description">Да се избрише “%1$s”? Ова трајно ги отстранува неговите канали, програми и податоци за синхронизација. Завршените снимки се задржуваат, а закажаните снимања се отстрануваат.</string>
     <string name="settings_restore_job_status">Враќање %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — %2$d применети, %3$d во чекање, %4$d неуспешни</string>
     <string name="settings_restore_retry">Обиди се повторно</string>

@@ -146,7 +146,7 @@
     <string name="settings_recording_search_hint">Wyszukaj nagrania</string>
     <string name="settings_recording_play">Zagraj</string>
     <string name="settings_provider_delete_title">Usuń dostawcę</string>
-    <string name="settings_provider_delete_description">Usunąć %1$s? Spowoduje to trwałe usunięcie kanałów, programów i danych synchronizacji.</string>
+    <string name="settings_provider_delete_description">Usunąć %1$s? Spowoduje to trwałe usunięcie kanałów, programów i danych synchronizacji. Ukończone nagrania zostaną zachowane, a zaplanowane usunięte.</string>
     <string name="settings_restore_job_status">Przywróć %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — %2$d zastosowany, %3$d czeka, %4$d nie powiódł się</string>
     <string name="settings_restore_retry">Spróbuj ponownie</string>

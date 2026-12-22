@@ -144,7 +144,7 @@
     <string name="settings_recording_search_hint">Αναζήτηση εγγραφών</string>
     <string name="settings_recording_play">Παίξτε</string>
     <string name="settings_provider_delete_title">Διαγραφή παρόχου</string>
-    <string name="settings_provider_delete_description">Διαγραφή %1$s; Αυτό καταργεί οριστικά τα κανάλια, τα προγράμματα και τα δεδομένα συγχρονισμού του.</string>
+    <string name="settings_provider_delete_description">Διαγραφή %1$s; Αυτό καταργεί οριστικά τα κανάλια, τα προγράμματα και τα δεδομένα συγχρονισμού του. Οι ολοκληρωμένες εγγραφές διατηρούνται, ενώ οι προγραμματισμένες καταργούνται.</string>
     <string name="settings_restore_job_status">Επαναφορά %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — Εφαρμόστηκε το %2$d, %3$d σε αναμονή, %4$d απέτυχε</string>
     <string name="settings_restore_retry">Επανάληψη</string>

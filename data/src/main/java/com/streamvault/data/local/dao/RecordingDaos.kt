@@ -35,6 +35,35 @@ interface RecordingRunDao {
     @Query("SELECT id FROM recording_runs WHERE provider_id = :providerId")
     suspend fun getIdsByProvider(providerId: Long): List<String>
 
+    // The four queries below run, in this order, in the transaction that deletes a provider. What
+    // remains are finished recordings, moved to provider 0 so that no later code can mistake them
+    // for another provider's.
+
+    /** Pending runs, and finished ones that left no file behind. */
+    @Query(
+        "DELETE FROM recording_runs WHERE provider_id = :providerId " +
+            "AND (status = 'SCHEDULED' OR (status IN ('FAILED', 'CANCELLED') AND bytes_written <= 0))"
+    )
+    suspend fun deleteUnfinishedByProvider(providerId: Long)
+
+    @Query(
+        "UPDATE recording_runs SET provider_id = 0, recurrence = 'NONE', recurring_rule_id = NULL " +
+            "WHERE provider_id = :providerId"
+    )
+    suspend fun detachRunsFromProvider(providerId: Long)
+
+    @Query(
+        "DELETE FROM recording_schedules WHERE provider_id = :providerId " +
+            "AND id NOT IN (SELECT schedule_id FROM recording_runs)"
+    )
+    suspend fun deleteUnusedSchedulesByProvider(providerId: Long)
+
+    @Query(
+        "UPDATE recording_schedules SET provider_id = 0, enabled = 0, recurrence = 'NONE', " +
+            "recurring_rule_id = NULL WHERE provider_id = :providerId"
+    )
+    suspend fun detachSchedulesFromProvider(providerId: Long)
+
     @Query(
         """
         SELECT

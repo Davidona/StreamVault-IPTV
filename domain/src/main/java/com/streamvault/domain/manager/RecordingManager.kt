@@ -72,6 +72,12 @@ interface RecordingManager {
      * with inexact alarms and may start a few minutes late until the user allows exact alarms.
      */
     fun canScheduleExactAlarms(): Boolean = true
+
+    /**
+     * Ends everything that still needs [providerId] before it is deleted: running captures stop and
+     * keep what they recorded, scheduled and repeating recordings are removed with their alarms.
+     */
+    suspend fun releaseProviderRecordings(providerId: Long) {}
     suspend fun deleteRecording(recordingId: String): Result<Unit>
     suspend fun retryRecording(recordingId: String): Result<Unit> = Result.error("Retry is not supported by this recording manager.")
     suspend fun setScheduleEnabled(recordingId: String, enabled: Boolean): Result<Unit> =

@@ -145,7 +145,7 @@
     <string name="settings_recording_search_hint">חפש הקלטות</string>
     <string name="settings_recording_play">שחק</string>
     <string name="settings_provider_delete_title">מחק ספק</string>
-    <string name="settings_provider_delete_description">למחוק את %1$s? פעולה זו מסירה לצמיתות את הערוצים, התוכניות ונתוני הסנכרון שלו.</string>
+    <string name="settings_provider_delete_description">למחוק את %1$s? פעולה זו מסירה לצמיתות את הערוצים, התוכניות ונתוני הסנכרון שלו. הקלטות שהסתיימו נשמרות; הקלטות מתוזמנות מוסרות.</string>
     <string name="settings_restore_job_status">שחזר את %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — %2$d הוחל, %3$d ממתין, %4$d נכשל</string>
     <string name="settings_restore_retry">נסה שוב</string>

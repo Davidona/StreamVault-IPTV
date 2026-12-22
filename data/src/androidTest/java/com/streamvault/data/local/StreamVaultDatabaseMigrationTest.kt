@@ -59,6 +59,33 @@ class StreamVaultDatabaseMigrationTest {
     }
 
     @Test
+    fun migrate107To108_keepsRecordings() {
+        val databaseName = "streamvault-migrate-107-108-recordings"
+        val schedule = "INSERT INTO recording_schedules (id, provider_id, channel_id, channel_name, stream_url, " +
+            "requested_start_ms, requested_end_ms, recurrence, enabled, is_manual, priority, created_at, updated_at) " +
+            "VALUES (4, 0, 7, 'One', 'http://example.org/1', 1, 2, 'NONE', 1, 0, 0, 1, 1)"
+        val run = "INSERT INTO recording_runs (id, schedule_id, provider_id, channel_id, channel_name, stream_url, " +
+            "scheduled_start_ms, scheduled_end_ms, recurrence, status, source_type, headers_json, " +
+            "network_profile_json, bytes_written, average_throughput_bps, retry_count, failure_category, " +
+            "schedule_enabled, priority, exact_alarm_armed, created_at, updated_at) VALUES ('run', 4, 0, 7, 'One', " +
+            "'http://example.org/1', 1, 2, 'NONE', 'COMPLETED', 'TS', '{}', '{}', 99, 0, 0, 'NONE', 1, 0, 0, 1, 1)"
+        val database = migrationTestHelper.createDatabase(databaseName, 107)
+        // No provider row on purpose: only the kept rows matter here.
+        database.execSQL("PRAGMA foreign_keys = OFF")
+        database.execSQL(schedule)
+        database.execSQL(run)
+        database.close()
+
+        val migrated = migrationTestHelper.runMigrationsAndValidate(
+            databaseName, 108, true, FeatureMigrationsV107To108.MIGRATION_107_108
+        )
+        assertEquals(99L, firstLong(migrated, "SELECT bytes_written FROM recording_runs WHERE id = 'run'"))
+        assertEquals(1L, firstLong(migrated, "SELECT COUNT(*) FROM recording_schedules"))
+        assertFalse(exists(migrated, "PRAGMA foreign_key_check"))
+        migrated.close()
+    }
+
+    @Test
     fun migrate91To92_assignsStableCombinedProfileIdentities() {
         val databaseName = "streamvault-migrate-91-92-profile-identity"
         val database = migrationTestHelper.createDatabase(databaseName, 91)
