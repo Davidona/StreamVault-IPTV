@@ -67,6 +67,10 @@ class TraktApiClient(
     private val episodeIds = object : LinkedHashMap<TraktMediaIdentity.EpisodeId, Long>(128, .75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<TraktMediaIdentity.EpisodeId, Long>?) = size > 128
     }
+    /** Episodes Trakt answered 404 for, kept until the process ends so each sync does not ask again. */
+    private val unknownEpisodes = object : LinkedHashMap<TraktMediaIdentity.EpisodeId, Unit>(128, .75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<TraktMediaIdentity.EpisodeId, Unit>?) = size > 512
+    }
 
     override suspend fun history(accessToken: String, page: Int): TraktHistoryPage {
         require(page in 1..10000)
@@ -454,8 +458,17 @@ class TraktApiClient(
 
     private suspend fun resolveEpisodeTraktId(accessToken: String, identity: TraktMediaIdentity.EpisodeId): Long? {
         synchronized(episodeIds) { episodeIds[identity] }?.let { return it }
+        if (synchronized(unknownEpisodes) { unknownEpisodes[identity] } != null) return null
         val showId = resolveShowTraktId(accessToken, identity.showTmdbId) ?: return null
-        val episode = gson.fromJson(request("shows/$showId/seasons/${identity.season}/episodes/${identity.number}", accessToken), JsonObject::class.java)
+        val body = try {
+            request("shows/$showId/seasons/${identity.season}/episodes/${identity.number}", accessToken)
+        } catch (failure: TraktApiException) {
+            // The episode is numbered differently on Trakt. Only this item is unmatched.
+            if (failure.status != 404) throw failure
+            synchronized(unknownEpisodes) { unknownEpisodes[identity] = Unit }
+            return null
+        }
+        val episode = gson.fromJson(body, JsonObject::class.java)
         val season = episode["season"]?.takeUnless { it.isJsonNull }?.asInt
         val number = episode["number"]?.takeUnless { it.isJsonNull }?.asInt
         if (season != identity.season || number != identity.number) return null

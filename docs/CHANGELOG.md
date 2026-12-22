@@ -32,6 +32,7 @@ All notable product changes are recorded in this document.
 - Backups with many hidden channels or categories, or with a large add-on, can now be restored, and an export that could not be restored now reports an error.
 - Restoring a backup with "Keep existing" no longer unhides channels and categories you hid on this device, and restoring only preferences now brings back the backup's hidden channels.
 - Restoring a backup with "Keep existing" no longer overwrites newer watch progress, your track and version choices, manual guide matches or split-screen presets.
+- One episode that Trakt does not know no longer stops your watch history from uploading; it is counted as unmatched and the rest is sent.
 
 ## [1.3.0]
 
