@@ -2348,10 +2348,16 @@ interface MovieDao : UserContentBindingQueries {
         // Rows this write inserts get ids above the floor; only they are fallback candidates.
         val bindingFloor = captureUserContentBindingFloor(providerId, ContentTypeNames.MOVIE_TYPES)
         val existingByRemoteId = getIdMappings(providerId).associate { it.remoteId to it.id }
+        // The provider knows nothing about locks: keep the stored ones.
+        val protectedIds = getProtectedItemIds(providerId).toSet()
         val remapped = movies
             .distinctBy { it.streamId }
-            .map { entity -> entity.copy(id = existingByRemoteId[entity.streamId] ?: 0L) }
+            .map { entity ->
+                val id = existingByRemoteId[entity.streamId] ?: 0L
+                entity.copy(id = id, isUserProtected = entity.isUserProtected || id in protectedIds)
+            }
         insertAll(remapped)
+        protectItemsInProtectedCategories(providerId)
         bindUserContentAfterCatalogWrite(providerId, ContentTypeNames.MOVIE_TYPES, System.currentTimeMillis(), bindingFloor)
         restoreWatchProgress(providerId)
     }
@@ -2376,6 +2382,9 @@ interface MovieDao : UserContentBindingQueries {
 
     @Query("UPDATE movies SET is_user_protected = 0 WHERE provider_id = :providerId")
     suspend fun clearItemProtectionByProvider(providerId: Long)
+
+    @Query("SELECT id FROM movies WHERE provider_id = :providerId AND is_user_protected = 1")
+    suspend fun getProtectedItemIds(providerId: Long): List<Long>
 
     /** Locks the titles that sit in a locked category. Never removes a lock. */
     @Query("UPDATE movies SET is_user_protected = 1 WHERE provider_id = :providerId AND is_user_protected = 0 AND category_id IN (SELECT category_id FROM categories WHERE provider_id = :providerId AND type IN ('MOVIE', 'VOD') AND is_user_protected = 1)")
@@ -3423,6 +3432,7 @@ interface SeriesDao : UserContentBindingQueries {
                 }
             }
         insertAll(remapped)
+        protectItemsInProtectedCategories(providerId)
         bindUserContentAfterCatalogWrite(providerId, ContentTypeNames.SERIES_TYPES, System.currentTimeMillis(), bindingFloor)
     }
 

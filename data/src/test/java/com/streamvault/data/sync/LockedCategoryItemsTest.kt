@@ -55,4 +55,45 @@ class LockedCategoryItemsTest {
             db.close()
         }
     }
+
+    @Test
+    fun `loading a category page keeps locks and locks new titles of a locked category`() = runTest {
+        val db = Room.inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), StreamVaultDatabase::class.java)
+            .allowMainThreadQueries().build()
+        try {
+            db.providerDao().insert(ProviderEntity(id = 1L, name = "Fixture", type = ProviderType.STALKER_PORTAL))
+            db.categoryDao().insertAll(
+                listOf(
+                    CategoryEntity(categoryId = 42L, name = "Locked", type = ContentType.MOVIE, providerId = 1L, isUserProtected = true),
+                    CategoryEntity(categoryId = 52L, name = "Locked", type = ContentType.SERIES, providerId = 1L, isUserProtected = true)
+                )
+            )
+            val lockedAlone = MovieEntity(streamId = 3L, name = "Locked alone", categoryId = 43L, providerId = 1L)
+            db.movieDao().insertAll(listOf(lockedAlone.copy(isUserProtected = true)))
+
+            // A page straight from the portal never carries a lock.
+            db.movieDao().upsertCategoryPage(
+                1L,
+                listOf(
+                    MovieEntity(streamId = 1L, name = "In locked", categoryId = 42L, providerId = 1L),
+                    MovieEntity(streamId = 2L, name = "Open", categoryId = 43L, providerId = 1L),
+                    lockedAlone
+                )
+            )
+            db.seriesDao().upsertCategoryPage(
+                1L,
+                listOf(
+                    SeriesEntity(seriesId = 1L, name = "In locked", categoryId = 52L, providerId = 1L),
+                    SeriesEntity(seriesId = 2L, name = "Open", categoryId = 53L, providerId = 1L)
+                )
+            )
+
+            assertThat(db.movieDao().getByProviderSync(1L).filter { it.isUserProtected }.map { it.streamId })
+                .containsExactly(1L, 3L)
+            assertThat(db.seriesDao().getByProviderSync(1L).filter { it.isUserProtected }.map { it.seriesId })
+                .containsExactly(1L)
+        } finally {
+            db.close()
+        }
+    }
 }
