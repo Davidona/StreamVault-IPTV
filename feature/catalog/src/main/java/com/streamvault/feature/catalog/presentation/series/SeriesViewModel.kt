@@ -13,6 +13,7 @@ import com.streamvault.domain.manager.ParentalControlManager
 import com.streamvault.feature.catalog.presentation.vod.VodParentalAccess
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.CategorySortMode
+import com.streamvault.domain.model.CombinedVodScope
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.LibraryFilterBy
 import com.streamvault.domain.model.LibraryFilterType
@@ -629,7 +630,9 @@ class SeriesViewModel @Inject constructor(
                         val hiddenCategoryIds = values[4] as Set<Long>
                         val sortMode = values[5] as CategorySortMode
                         SeriesCategorySelectionDependencies(
-                            providerCategoryCounts = if (provider.type == ProviderType.STALKER_PORTAL) {
+                            providerCategoryCounts = if (
+                                provider.type == ProviderType.STALKER_PORTAL || CombinedVodScope.isScope(provider.id)
+                            ) {
                                 catalogSnapshot.categoryCounts
                             } else emptyMap(),
                             allFavorites = allFavorites,
@@ -673,7 +676,10 @@ class SeriesViewModel @Inject constructor(
                         SelectedSeriesCategoryRequest(
                             providerId = provider.id,
                             selectedCategory = selection.selectedCategory,
-                            selectedProviderCategoryItemCount = if (provider.type == ProviderType.STALKER_PORTAL) {
+                            // A combined source may have Stalker members: reload when fetched pages arrive too.
+                            selectedProviderCategoryItemCount = if (
+                                provider.type == ProviderType.STALKER_PORTAL || CombinedVodScope.isScope(provider.id)
+                            ) {
                                 dependencies.providerCategories.firstOrNull { it.id == selection.selectedCategory?.providerCategoryId }?.id
                                     ?.let { dependencies.providerCategoryCounts[it] ?: dependencies.providerCategoryCounts.values.sum() }
                                     ?: dependencies.providerCategoryCounts.values.sum()
@@ -1317,7 +1323,7 @@ class SeriesViewModel @Inject constructor(
     private fun resolveProviderCategoryId(categoryKey: VodCategoryKey?): Long? {
         val categoryId = categoryKey?.providerCategoryId ?: return null
         return _uiState.value.providerCategories
-            .firstOrNull { it.id == categoryId && !it.isVirtual && it.id > 0L }
+            .firstOrNull { it.id == categoryId && !it.isVirtual }
             ?.id
     }
 

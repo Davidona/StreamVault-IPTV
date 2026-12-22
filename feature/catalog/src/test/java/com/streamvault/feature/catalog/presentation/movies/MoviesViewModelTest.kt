@@ -1,5 +1,14 @@
 package com.streamvault.feature.catalog.presentation.movies
 
+import org.mockito.kotlin.verify
+import com.streamvault.feature.catalog.presentation.vod.VodCategoryKey
+import com.streamvault.domain.model.VodCategoryHydrationRequest
+import com.streamvault.domain.model.PagedResult
+import com.streamvault.domain.model.CombinedVodScope
+import com.streamvault.domain.model.CombinedM3uProfileMember
+import com.streamvault.domain.model.CombinedSourceOptions
+import com.streamvault.domain.model.CombinedM3uProfile
+import com.streamvault.domain.model.ActiveLiveSource
 import com.streamvault.domain.repository.CategoryRepository
 import com.streamvault.feature.catalog.presentation.vod.VodParentalAccess
 import com.streamvault.domain.repository.CombinedM3uRepository
@@ -102,6 +111,7 @@ class MoviesViewModelTest {
     private fun createViewModel(
         accountState: MutableStateFlow<TraktAccountState> = MutableStateFlow(TraktAccountState()),
         customLists: com.streamvault.domain.trakt.TraktCustomLists = FakeTraktCustomLists(),
+        combinedProfile: CombinedM3uProfile? = null,
     ): MoviesViewModel {
         val account: TraktAccount = mock()
         whenever(account.state).thenReturn(accountState)
@@ -122,7 +132,10 @@ class MoviesViewModelTest {
                 providerRepository,
                 mock<CombinedM3uRepository>(defaultAnswer = flowDefaults).also { combined ->
                     // No combined source active: the section follows the active provider.
-                    whenever(combined.getActiveLiveSource()).thenReturn(flowOf(null))
+                    whenever(combined.getActiveLiveSource()).thenReturn(
+                        flowOf(combinedProfile?.let { ActiveLiveSource.CombinedM3uSource(it.id) })
+                    )
+                    whenever(combined.getProfiles()).thenReturn(flowOf(listOfNotNull(combinedProfile)))
                 }
             ),
             parentalControlManager = mock<ParentalControlManager>(defaultAnswer = flowDefaults),
@@ -140,6 +153,49 @@ class MoviesViewModelTest {
             traktCustomLists = customLists,
             traktDiscovery = discovery,
         )
+    }
+
+    @Test
+    fun `a category of a combined source is fetched on open and on load more`() = runTest(scheduler) {
+        stubCommon()
+        val profile = CombinedM3uProfile(
+            id = 3L,
+            name = "Both",
+            options = CombinedSourceOptions(includeMovies = true),
+            members = listOf(CombinedM3uProfileMember(profileId = 3L, providerId = 1L, priority = 0))
+        )
+        val scope = CombinedVodScope.scopeId(profile.id)
+        val categoryId = CombinedVodScope.categoryId(1L, 5L)
+        val counts = MutableStateFlow(mapOf(categoryId to 1))
+        var browses = 0
+        whenever(repository.getCategories(scope)).thenReturn(flowOf(listOf(category.copy(id = categoryId))))
+        whenever(repository.getCategoryItemCounts(scope)).thenReturn(counts)
+        whenever(repository.getLibraryCount(scope)).thenReturn(flowOf(1))
+        whenever(repository.getCategoryPreviewRows(any(), any(), any())).thenReturn(flowOf(emptyMap()))
+        whenever(repository.browseMovies(any())).thenAnswer {
+            browses++
+            flowOf(PagedResult<Movie>(emptyList(), totalCount = 0, offset = 0, limit = 40, hasMoreRemote = true))
+        }
+
+        val viewModel = createViewModel(combinedProfile = profile)
+        try {
+            runCurrent()
+            viewModel.selectCategory(VodCategoryKey.provider(categoryId))
+            runCurrent()
+            verify(repository).requestCategoryHydration(scope, categoryId, VodCategoryHydrationRequest.OPEN)
+
+            viewModel.loadMoreSelectedCategory()
+            runCurrent()
+            verify(repository).requestCategoryHydration(scope, categoryId, VodCategoryHydrationRequest.NEXT_PAGE)
+
+            val browsesBeforeNewRows = browses
+            counts.value = mapOf(categoryId to 15)
+            advanceTimeBy(1_000)
+            runCurrent()
+            assertThat(browses).isGreaterThan(browsesBeforeNewRows)
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
     }
 
     @Test

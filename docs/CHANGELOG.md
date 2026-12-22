@@ -65,6 +65,7 @@ All notable product changes are recorded in this document.
 - A passing network or server error no longer deletes a half-finished download; it retries and Resume continues where it stopped.
 - Movie and series pages now update Resume, progress bars and watched marks when you come back from the player.
 - Filters such as Unwatched, Favorites and Top rated, and sorting by release date, now cover the whole category instead of stopping at 200 titles.
+- Movie and series categories from a Stalker portal now load when opened in a combined source.
 
 ## [1.3.0]
 
