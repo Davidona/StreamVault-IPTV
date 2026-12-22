@@ -7945,12 +7945,17 @@ private fun ScheduledRecordingBackup.backupIdentity(): Triple<String, String, St
 
 internal fun com.streamvault.domain.model.RecordingItem.toScheduledRecordingBackup(
     provider: com.streamvault.domain.model.LegacyProvider,
-    schedule: RecordingScheduleEntity?
+    schedule: RecordingScheduleEntity?,
+    nowMs: Long = System.currentTimeMillis()
 ): ScheduledRecordingBackup {
-    val requestedStart = schedule?.requestedStartMs ?: scheduledStartMs
-    val requestedEnd = schedule?.requestedEndMs ?: scheduledEndMs
-    val paddingBeforeMs = (requestedStart - scheduledStartMs).coerceAtLeast(0L)
-    val paddingAfterMs = (scheduledEndMs - requestedEnd).coerceAtLeast(0L)
+    val window = recordingBackupWindow(
+        requestedStartMs = schedule?.requestedStartMs ?: scheduledStartMs,
+        requestedEndMs = schedule?.requestedEndMs ?: scheduledEndMs,
+        runStartMs = scheduledStartMs,
+        runEndMs = scheduledEndMs,
+        recurrence = recurrence,
+        nowMs = nowMs
+    )
     return ScheduledRecordingBackup(
         providerServerUrl = provider.serverUrl,
         providerUsername = provider.username,
@@ -7960,10 +7965,10 @@ internal fun com.streamvault.domain.model.RecordingItem.toScheduledRecordingBack
         streamUrl = streamUrl,
         scheduledStartMs = scheduledStartMs,
         scheduledEndMs = scheduledEndMs,
-        requestedStartMs = requestedStart,
-        requestedEndMs = requestedEnd,
-        paddingBeforeMs = paddingBeforeMs,
-        paddingAfterMs = paddingAfterMs,
+        requestedStartMs = window.requestedStartMs,
+        requestedEndMs = window.requestedEndMs,
+        paddingBeforeMs = window.paddingBeforeMs,
+        paddingAfterMs = window.paddingAfterMs,
         programTitle = programTitle,
         recurrence = recurrence,
         recurringRuleId = schedule?.recurringRuleId ?: recurringRuleId,
@@ -7971,15 +7976,34 @@ internal fun com.streamvault.domain.model.RecordingItem.toScheduledRecordingBack
     )
 }
 
-internal fun ScheduledRecordingBackup.toRecordingRequest(providerId: Long): RecordingRequest {
-    val restoredRequestedStartMs = requestedStartMs ?: scheduledStartMs
-    val restoredRequestedEndMs = requestedEndMs ?: scheduledEndMs
-    val restoredPaddingBeforeMs = paddingBeforeMs
+internal fun ScheduledRecordingBackup.toRecordingRequest(
+    providerId: Long,
+    nowMs: Long = System.currentTimeMillis()
+): RecordingRequest {
+    var restoredRequestedStartMs = requestedStartMs ?: scheduledStartMs
+    var restoredRequestedEndMs = requestedEndMs ?: scheduledEndMs
+    var restoredPaddingBeforeMs = paddingBeforeMs
         ?: requestedStartMs?.let { (it - scheduledStartMs).coerceAtLeast(0L) }
         ?: 0L
-    val restoredPaddingAfterMs = paddingAfterMs
+    var restoredPaddingAfterMs = paddingAfterMs
         ?: requestedEndMs?.let { (scheduledEndMs - it).coerceAtLeast(0L) }
         ?: 0L
+    // Older versions measured the padding of later and retried runs from the first airing, which
+    // would record for days.
+    if (restoredPaddingBeforeMs > MAX_RECORDING_PADDING_MS || restoredPaddingAfterMs > MAX_RECORDING_PADDING_MS) {
+        val window = recordingBackupWindow(
+            requestedStartMs = restoredRequestedStartMs,
+            requestedEndMs = restoredRequestedEndMs,
+            runStartMs = scheduledStartMs,
+            runEndMs = scheduledEndMs,
+            recurrence = recurrence,
+            nowMs = nowMs
+        )
+        restoredRequestedStartMs = window.requestedStartMs
+        restoredRequestedEndMs = window.requestedEndMs
+        restoredPaddingBeforeMs = window.paddingBeforeMs
+        restoredPaddingAfterMs = window.paddingAfterMs
+    }
     return RecordingRequest(
         providerId = providerId,
         channelId = channelId,
