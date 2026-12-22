@@ -22,12 +22,14 @@ interface ChannelStreamProbe {
  * [width] and [height] come from the decoded picture, [bitrateBps] from the bytes received per second of media, and
  * [framesPerSecond] from the times of the decoded frames, as a whole number (29.97 is 30).
  * Zero size, a null bitrate or a null frame rate means it could not be measured.
+ * [efficientCodec] is set for HEVC, VP9 and AV1, which need clearly less bitrate than H.264 for the same picture.
  */
 data class StreamQuality(
     val width: Int = 0,
     val height: Int = 0,
     val bitrateBps: Long? = null,
-    val framesPerSecond: Int? = null
+    val framesPerSecond: Int? = null,
+    val efficientCodec: Boolean = false
 ) {
     val hasSize: Boolean get() = width > 0 && height > 0
 }
