@@ -17,6 +17,7 @@ import androidx.core.content.FileProvider
 import androidx.core.content.ContextCompat
 import com.streamvault.app.BuildConfig
 import com.streamvault.app.R
+import com.streamvault.torrent.TorrentHold
 import com.streamvault.torrent.TorrentPlaybackService
 import com.streamvault.domain.manager.TorrentStorageFullException
 import com.streamvault.feature.playback.api.CastMediaRequest
@@ -498,13 +499,24 @@ class StreamVaultPluginManager @Inject constructor(
     suspend fun preparePlaybackUrl(url: String): Result<Unit> =
         preparePlaybackStreamInfo(StreamInfo(url = url)).map { Unit }
 
-    suspend fun preparePlaybackStreamInfo(streamInfo: StreamInfo): Result<StreamInfo> = withContext(Dispatchers.IO) {
+    /** For previews and detail screens, which never release what they prepare. */
+    suspend fun preparePlaybackStreamInfo(streamInfo: StreamInfo): Result<StreamInfo> =
+        preparePlayback(streamInfo, TorrentHold.NONE)
+
+    /** For the player: what this returns stays alive until [stopPreparedPlayback] releases it. */
+    suspend fun preparePlayerStreamInfo(streamInfo: StreamInfo): Result<StreamInfo> =
+        preparePlayback(streamInfo, TorrentHold.PLAYER)
+
+    private suspend fun preparePlayback(
+        streamInfo: StreamInfo,
+        torrentHold: TorrentHold
+    ): Result<StreamInfo> = withContext(Dispatchers.IO) {
         val url = streamInfo.url
         if (url.isBlank()) return@withContext Result.success(streamInfo)
         val isMagnet = isMagnetPlaybackUrl(url)
         if (isMagnet) {
             return@withContext runCatching {
-                val prepared = TorrentPlaybackService.prepare(context, url)
+                val prepared = TorrentPlaybackService.prepare(context, url, torrentHold)
                 check(isSafeTorrentPlaybackOutputUrl(prepared.outputUrl)) {
                     "Built-in torrent engine returned an invalid local playback URL"
                 }
@@ -584,7 +596,8 @@ class StreamVaultPluginManager @Inject constructor(
     /** Stops a plugin session previously associated with the prepared output URL. */
     fun stopPreparedPlayback(streamInfo: StreamInfo) {
         val outputUrl = streamInfo.url
-        if (preparedTorrentOutputs.remove(outputUrl)) {
+        // Kept in the set: the engine counts the holds, and the same file can be held more than once.
+        if (outputUrl in preparedTorrentOutputs) {
             TorrentPlaybackService.stopPlayback(outputUrl)
             return
         }

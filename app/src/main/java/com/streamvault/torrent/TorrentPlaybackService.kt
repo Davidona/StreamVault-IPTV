@@ -190,21 +190,21 @@ class TorrentPlaybackService : Service() {
             Thread(runnable, "torrent-engine").apply { isDaemon = true }
         }
 
-        internal fun prepare(context: Context, magnet: String): PreparedTorrent {
-            return prepareInternal(context, magnet, forDownload = false)
+        internal fun prepare(context: Context, magnet: String, hold: TorrentHold): PreparedTorrent {
+            return prepareInternal(context, magnet, hold)
         }
 
         internal fun prepareDownload(context: Context, magnet: String): PreparedTorrent {
-            return prepareInternal(context, magnet, forDownload = true)
+            return prepareInternal(context, magnet, TorrentHold.DOWNLOAD)
         }
 
         private fun prepareInternal(
             context: Context,
             magnet: String,
-            forDownload: Boolean
+            hold: TorrentHold
         ): PreparedTorrent {
             val service = ensureStarted(context)
-            val prepared = checkNotNull(service.engine).prepare(magnet, forDownload)
+            val prepared = checkNotNull(service.engine).prepare(magnet, hold)
             service.mainHandler.removeCallbacks(service.refreshNotification)
             service.mainHandler.removeCallbacks(service.idleStop)
             service.mainHandler.post(service.refreshNotification)
@@ -231,7 +231,7 @@ class TorrentPlaybackService : Service() {
 
         internal fun stopPlayback(outputUrl: String) {
             val service = instance ?: return
-            service.engine?.stop(outputUrl)
+            service.engine?.release(outputUrl, TorrentHold.PLAYER)
             service.stopServiceIfIdle()
         }
 

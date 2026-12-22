@@ -100,7 +100,7 @@ internal class TorrentEngine(
         Thread(runnable, "torrent-metadata").apply { isDaemon = true }
     }
     private val sessions = ConcurrentHashMap<String, TorrentSession>()
-    private val byHash = ConcurrentHashMap<String, TorrentSession>()
+    private val byHash = ConcurrentHashMap<String, SharedTorrent>()
     private val closed = AtomicBoolean(false)
     @Volatile private var loopbackBaseUrl: String? = null
 
@@ -113,18 +113,18 @@ internal class TorrentEngine(
     }
 
     @Synchronized
-    fun prepare(rawMagnet: String, forDownload: Boolean = false): PreparedTorrent = TorrentStorageLocations.withCacheLock {
+    fun prepare(rawMagnet: String, hold: TorrentHold): PreparedTorrent = TorrentStorageLocations.withCacheLock {
         check(!closed.get()) { "Torrent engine is stopping" }
         val magnet = MagnetLinkParser.parse(rawMagnet)
             ?: throw IllegalArgumentException("The add-on returned an invalid or unsupported magnet link")
-        byHash[magnet.infoHash]?.let { existing ->
-            check(existing.magnet.selectedFileIndex == magnet.selectedFileIndex) {
-                "This torrent is already playing a different file"
+        val running = byHash[magnet.infoHash]
+        sessions.values
+            .firstOrNull { it.shared === running && it.magnet.selectedFileIndex == magnet.selectedFileIndex }
+            ?.let { existing ->
+                existing.holds.acquire(hold)
+                existing.touch()
+                return@withCacheLock existing.prepared
             }
-            if (forDownload) existing.forDownload = true
-            existing.touch()
-            return@withCacheLock existing.prepared
-        }
 
         val token = UUID.randomUUID().toString().replace("-", "")
         val serverBaseUrl = checkNotNull(loopbackBaseUrl) { "Loopback stream server is not ready" }
@@ -133,26 +133,35 @@ internal class TorrentEngine(
             outputUrl = "$serverBaseUrl/stream/$token",
             displayName = magnet.displayName ?: "Torrent stream"
         )
-        val saveDirectory = File(root, magnet.infoHash.lowercase()).canonicalFile
+        // Another file of a running torrent joins it; its priorities follow once it is resolved.
+        val shared = running ?: SharedTorrent(magnet.infoHash, saveDirectoryFor(magnet.infoHash))
+        val torrent = TorrentSession(shared, magnet, prepared).apply { holds.acquire(hold) }
+        sessions[token] = torrent
+        byHash[magnet.infoHash] = shared
+        try {
+            if (running == null) {
+                // Upload mode allows peer discovery and metadata exchange without downloading unwanted files.
+                sessionManager.download(magnet.toEngineUri(), shared.saveDirectory, TorrentFlags.UPLOAD_MODE)
+            }
+            resolverExecutor.execute { resolveMetadata(torrent) }
+        } catch (error: Throwable) {
+            sessions.remove(token)
+            if (running == null) {
+                byHash.remove(magnet.infoHash, shared)
+                shared.saveDirectory.deleteRecursively()
+            }
+            throw IllegalStateException("Unable to start torrent: ${safeMessage(error)}", error)
+        }
+        prepared
+    }
+
+    private fun saveDirectoryFor(infoHash: String): File {
+        val saveDirectory = File(root, infoHash.lowercase()).canonicalFile
         require(saveDirectory.path.startsWith(root.path + File.separator)) {
             "Torrent storage path is outside the configured directory"
         }
         check(saveDirectory.mkdirs() || saveDirectory.isDirectory) { "Torrent storage could not be created" }
-
-        val torrent = TorrentSession(magnet, prepared, saveDirectory, forDownload)
-        sessions[token] = torrent
-        byHash[magnet.infoHash] = torrent
-        try {
-            // Upload mode allows peer discovery and metadata exchange without downloading unwanted files.
-            sessionManager.download(magnet.toEngineUri(), saveDirectory, TorrentFlags.UPLOAD_MODE)
-            resolverExecutor.execute { resolveMetadata(torrent) }
-        } catch (error: Throwable) {
-            sessions.remove(token)
-            byHash.remove(magnet.infoHash, torrent)
-            saveDirectory.deleteRecursively()
-            throw IllegalStateException("Unable to start torrent: ${safeMessage(error)}", error)
-        }
-        prepared
+        return saveDirectory
     }
 
     fun setLoopbackBaseUrl(value: String) {
@@ -163,9 +172,12 @@ internal class TorrentEngine(
         loopbackBaseUrl = value
     }
 
-    fun stop(outputUrl: String) = TorrentStorageLocations.withCacheLock {
+    /** Gives up one [hold] on the file behind [outputUrl]; the last one ends its session. */
+    fun release(outputUrl: String, hold: TorrentHold): Unit = TorrentStorageLocations.withCacheLock {
         val token = tokenOf(outputUrl) ?: return@withCacheLock
-        sessions.remove(token)?.let(::stopSession)
+        val session = sessions[token] ?: return@withCacheLock
+        session.holds.release(hold)
+        if (!session.holds.isHeld && sessions.remove(token, session)) stopSession(session)
     }
 
     fun stopAll() = TorrentStorageLocations.withCacheLock {
@@ -190,7 +202,7 @@ internal class TorrentEngine(
      */
     fun enforceStorageLimit() = TorrentStorageLocations.withCacheLock {
         val available = availableStorageBytes() ?: return@withCacheLock
-        sessions.values.filter { it.resolvedFile != null }.forEach { torrent ->
+        sessions.values.filter { it.resolvedFile != null }.map { it.shared }.distinct().forEach { torrent ->
             setDownloadPaused(
                 torrent,
                 TorrentCachePolicy.shouldPauseDownloading(available, torrent.downloadPaused)
@@ -198,7 +210,7 @@ internal class TorrentEngine(
         }
     }
 
-    private fun setDownloadPaused(torrent: TorrentSession, paused: Boolean) {
+    private fun setDownloadPaused(torrent: SharedTorrent, paused: Boolean) {
         if (torrent.downloadPaused == paused) return
         val handle = torrent.handle ?: return
         runCatching {
@@ -236,14 +248,15 @@ internal class TorrentEngine(
         val rateDown = runCatching { sessionManager.downloadRate() }.getOrDefault(0L).coerceAtLeast(0L)
         val rateUp = runCatching { sessionManager.uploadRate() }.getOrDefault(0L).coerceAtLeast(0L)
         val currentSessions = sessions.values.toList()
-        val peers = currentSessions.sumOf { session ->
-            runCatching { session.handle?.peerInfo()?.size ?: 0 }.getOrDefault(0)
+        val torrentCount = currentSessions.map { it.shared }.distinct().size
+        val peers = currentSessions.map { it.shared }.distinct().sumOf { torrent ->
+            runCatching { torrent.handle?.peerInfo()?.size ?: 0 }.getOrDefault(0)
         }
         val label = when {
             currentSessions.isEmpty() -> "Ready; no active torrent sessions"
             currentSessions.any { it.failure != null } -> "A torrent could not be prepared"
             currentSessions.any { it.resolvedFile == null } -> "Waiting for torrent metadata"
-            else -> "Streaming ${currentSessions.size} torrent${if (currentSessions.size == 1) "" else "s"}"
+            else -> "Streaming $torrentCount torrent${if (torrentCount == 1) "" else "s"}"
         }
         val names = currentSessions.map { session ->
             session.resolvedFile?.name ?: session.magnet.displayName ?: "Resolving torrent metadata"
@@ -341,13 +354,13 @@ internal class TorrentEngine(
                 }
                 if (info?.isValid() == true && info.numFiles() > 0) break
                 if (torrent.cancelled.get()) {
-                    handle?.takeIf(TorrentHandle::isValid)?.let { runCatching { sessionManager.remove(it) } }
+                    removeIfAbandoned(torrent.shared, handle)
                     return
                 }
                 Thread.sleep(METADATA_POLL_MILLIS)
             }
             if (torrent.cancelled.get()) {
-                handle?.takeIf(TorrentHandle::isValid)?.let { runCatching { sessionManager.remove(it) } }
+                removeIfAbandoned(torrent.shared, handle)
                 return
             }
             if (handle?.isValid() != true || info?.isValid() != true || info.numFiles() == 0) {
@@ -379,15 +392,16 @@ internal class TorrentEngine(
             )
             checkFileFits(torrent, handle, resolved)
 
-            val priorities = Priority.array(Priority.IGNORE, info.numFiles())
-            priorities[selectedIndex] = Priority.DEFAULT
-            handle.prioritizeFiles(priorities)
-            handle.unsetFlags(TorrentFlags.UPLOAD_MODE)
-            handle.resume()
-
-            handle.setSequentialRange((fileOffset / pieceLength).toInt())
-
-            torrent.resolvedFile = resolved
+            val readyHandle: TorrentHandle = handle
+            val fileCount = info.numFiles()
+            TorrentStorageLocations.withCacheLock {
+                if (torrent.cancelled.get()) return@withCacheLock
+                torrent.resolvedFile = resolved
+                applyFilePriorities(torrent.shared, fileCount)
+                if (!torrent.shared.downloadPaused) readyHandle.unsetFlags(TorrentFlags.UPLOAD_MODE)
+                readyHandle.resume()
+                readyHandle.setSequentialRange((fileOffset / pieceLength).toInt())
+            }
             torrent.touch()
             torrent.readyMonitor.synchronizedNotifyAll()
         } catch (error: Throwable) {
@@ -407,7 +421,7 @@ internal class TorrentEngine(
                 .filterNot(handle::havePiece)
                 .sumOf { pieceBytesInSelectedFile(file, it) }
             // A download also writes its own copy of the file.
-            val required = missing * if (torrent.forDownload) 2L else 1L
+            val required = missing * if (torrent.holds.isDownload) 2L else 1L
             var available = availableStorageBytes()
                 ?: throw IllegalStateException(appContext.getString(R.string.torrent_storage_check_failed))
             if (!TorrentCachePolicy.fits(required, available)) {
@@ -429,17 +443,47 @@ internal class TorrentEngine(
             }
         }
 
+    /** Ends one file's session; the torrent itself goes with its last file. */
     private fun stopSession(torrent: TorrentSession) {
-        byHash.remove(torrent.magnet.infoHash, torrent)
         torrent.cancelled.set(true)
         torrent.readyMonitor.synchronizedNotifyAll()
-        torrent.handle?.let { handle ->
-            if (runCatching { handle.isValid() }.getOrDefault(false)) {
-                runCatching { handle.pause() }
-                runCatching { sessionManager.remove(handle) }
+        val shared = torrent.shared
+        if (sessions.values.any { it.shared === shared }) {
+            val info = torrent.resolvedFile?.info ?: return
+            runCatching {
+                applyFilePriorities(shared, info.numFiles())
+                shared.handle?.clearPieceDeadlines()
             }
+            return
         }
-        torrent.saveDirectory.deleteRecursively()
+        byHash.remove(shared.infoHash, shared)
+        val handle = shared.handle
+            ?: runCatching { sessionManager.find(Sha1Hash.parseHex(shared.infoHash)) }.getOrNull()
+        removeFromEngine(handle)
+        shared.saveDirectory.deleteRecursively()
+    }
+
+    /** A cancelled metadata wait must not remove a torrent that other files or a new session use. */
+    private fun removeIfAbandoned(torrent: SharedTorrent, handle: TorrentHandle?): Unit =
+        TorrentStorageLocations.withCacheLock {
+            if (byHash[torrent.infoHash] == null) removeFromEngine(handle)
+        }
+
+    private fun removeFromEngine(handle: TorrentHandle?) {
+        if (handle == null || !runCatching { handle.isValid() }.getOrDefault(false)) return
+        runCatching { handle.pause() }
+        runCatching { sessionManager.remove(handle) }
+    }
+
+    /** Downloads exactly the files that still have a session. */
+    private fun applyFilePriorities(torrent: SharedTorrent, fileCount: Int) {
+        val handle = torrent.handle ?: return
+        val priorities = Priority.array(Priority.IGNORE, fileCount)
+        sessions.values
+            .filter { it.shared === torrent }
+            .mapNotNull { it.resolvedFile?.index }
+            .forEach { priorities[it] = Priority.DEFAULT }
+        handle.prioritizeFiles(priorities)
     }
 
     private fun selectFile(requestedIndex: Int?, info: TorrentInfo): Int {
@@ -531,7 +575,7 @@ internal class TorrentEngine(
             }
             if (ready) return
             // Downloading stopped for lack of space: these pieces are not coming.
-            if (torrent.downloadPaused) requireStorageFor(torrent, file, firstPiece..lastPiece)
+            if (torrent.shared.downloadPaused) requireStorageFor(torrent, file, firstPiece..lastPiece)
             // An abandoned request (seek, retry, player closed) must free its worker.
             if (!isClientConnected()) throw StreamHttpException(499, "Client closed the connection")
             Thread.sleep(PIECE_POLL_MILLIS)
@@ -552,9 +596,9 @@ internal class TorrentEngine(
             if (missing <= 0L) return@withCacheLock
             val available = availableStorageBytes()
                 ?: throw StreamHttpException(507, appContext.getString(R.string.torrent_storage_check_failed))
-            val required = missing * if (torrent.forDownload) 2L else 1L
+            val required = missing * if (torrent.holds.isDownload) 2L else 1L
             if (!TorrentCachePolicy.fits(required, available)) {
-                setDownloadPaused(torrent, true)
+                setDownloadPaused(torrent.shared, true)
                 throw StreamHttpException(507, appContext.getString(R.string.torrent_cache_capacity_reached))
             }
         }
@@ -567,10 +611,12 @@ internal class TorrentEngine(
     }
 
     private fun downloadedTemporaryTorrentBytes(): Long = sessions.values
-        .filterNot { it.forDownload }
-        .sumOf { session ->
-        runCatching { session.handle?.status()?.totalDone()?.coerceAtLeast(0L) ?: 0L }.getOrDefault(0L)
-    }
+        .groupBy { it.shared }
+        .filterValues { files -> files.none { it.holds.isDownload } }
+        .keys
+        .sumOf { torrent ->
+            runCatching { torrent.handle?.status()?.totalDone()?.coerceAtLeast(0L) ?: 0L }.getOrDefault(0L)
+        }
 
     private fun availableStorageBytes(): Long? =
         runCatching { StatFs(root.absolutePath).availableBytes }.getOrNull()
@@ -585,20 +631,28 @@ internal class TorrentEngine(
         val info: TorrentInfo
     )
 
+    /** One torrent in libtorrent, shared by the sessions of the files being used from it. */
+    private class SharedTorrent(val infoHash: String, val saveDirectory: File) {
+        @Volatile var handle: TorrentHandle? = null
+        @Volatile var downloadPaused = false
+    }
+
     private class TorrentSession(
+        val shared: SharedTorrent,
         val magnet: MagnetLink,
-        val prepared: PreparedTorrent,
-        val saveDirectory: File,
-        @Volatile var forDownload: Boolean
+        val prepared: PreparedTorrent
     ) {
+        val holds = TorrentHolds()
+        var handle: TorrentHandle?
+            get() = shared.handle
+            set(value) { shared.handle = value }
+        val saveDirectory: File get() = shared.saveDirectory
         val cancelled = AtomicBoolean(false)
         val readyMonitor = Object()
-        @Volatile var handle: TorrentHandle? = null
         @Volatile var info: TorrentInfo? = null
         @Volatile var resolvedFile: ResolvedTorrentFile? = null
         @Volatile var failure: String? = null
         @Volatile var storageFull = false
-        @Volatile var downloadPaused = false
         @Volatile var lastTouchedElapsedRealtime: Long = SystemClock.elapsedRealtime()
 
         fun touch() {

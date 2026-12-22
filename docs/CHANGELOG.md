@@ -60,6 +60,7 @@ All notable product changes are recorded in this document.
 - With a free Highlightly key the sports hub used up the daily request limit within minutes. It now asks far less often, so it keeps working through the day.
 - Torrent playback no longer hangs after seeking or when a torrent is slow to start.
 - Large torrent files no longer stop part way and get deleted; files that do not fit in free storage now say so before playback starts.
+- The next episode from the same torrent now plays, and torrents you moved away from no longer keep downloading.
 
 ## [1.3.0]
 

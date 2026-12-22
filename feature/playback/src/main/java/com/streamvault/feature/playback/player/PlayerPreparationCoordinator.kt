@@ -34,8 +34,35 @@ class PlayerPreparationCoordinator @Inject constructor(
     private val playerEngineCoordinator: PlayerEngineCoordinator,
     private val playerContentResolver: PlayerContentResolver
 ) {
-    internal fun stopPlayback(streamInfo: StreamInfo?) {
-        streamInfo?.let(streamPreparer::stop)
+    /** The prepared stream this player still has to release, and the address it came from. */
+    private var heldStream: StreamInfo? = null
+    private var heldSourceUrl: String? = null
+
+    /** Releases everything this player holds, plus [current] if it was taken over from elsewhere. */
+    internal fun stopPlayback(current: StreamInfo?) {
+        val held = heldStream
+        releaseHeldStream()
+        current?.takeIf { it.url != held?.url }?.let(streamPreparer::stop)
+    }
+
+    private fun releaseHeldStream() {
+        val held = heldStream ?: return
+        heldStream = null
+        heldSourceUrl = null
+        streamPreparer.stop(held)
+    }
+
+    /** Takes over [prepared] and releases what the player moved away from. */
+    private fun holdPreparedStream(sourceUrl: String, prepared: StreamInfo) {
+        // Preparing the prepared address again starts nothing new.
+        if (sourceUrl == heldStream?.url) return
+        val previous = heldStream
+        heldStream = prepared
+        heldSourceUrl = sourceUrl
+        // Preparing a magnet again takes another hold on the same output, so the old one still goes.
+        if (previous != null && (previous.url != prepared.url || isMagnetUrl(sourceUrl))) {
+            streamPreparer.stop(previous)
+        }
     }
 
     internal data class Request(
@@ -82,8 +109,25 @@ class PlayerPreparationCoordinator @Inject constructor(
             )
         }
 
+        val sourceUrl = request.streamInfo.url
+        if (releasesBeforePreparing(heldSourceUrl, heldStream?.url, sourceUrl)) {
+            // Free the old torrent's peers and storage before the next one is measured. The engine
+            // stops first so that it does not report the ended stream as an error.
+            playerEngineCoordinator.currentEngine.stop()
+            releaseHeldStream()
+        }
+
         var preparedStreamInfo = request.streamInfo
-        when (val pluginPrepareResult = streamPreparer.prepare(request.streamInfo)) {
+        var sourceResult = streamPreparer.prepare(request.streamInfo)
+        if (sourceResult is DomainResult.Error && sourceUrl != heldSourceUrl &&
+            isSameTorrent(heldSourceUrl, sourceUrl) && isCurrent()
+        ) {
+            // The other file of the held torrent may be what fills the storage; drop it and try once more.
+            playerEngineCoordinator.currentEngine.stop()
+            releaseHeldStream()
+            sourceResult = streamPreparer.prepare(request.streamInfo)
+        }
+        when (val pluginPrepareResult = sourceResult) {
             is DomainResult.Error -> {
                 return Result.Failure(
                     message = UiMessage.raw(pluginPrepareResult.message),
@@ -92,10 +136,13 @@ class PlayerPreparationCoordinator @Inject constructor(
             }
 
             DomainResult.Loading -> Unit
-            is DomainResult.Success -> preparedStreamInfo = pluginPrepareResult.data.copy(
-                playbackContentKind = request.streamInfo.playbackContentKind,
-                livePlaybackIdentity = request.streamInfo.livePlaybackIdentity
-            )
+            is DomainResult.Success -> {
+                preparedStreamInfo = pluginPrepareResult.data.copy(
+                    playbackContentKind = request.streamInfo.playbackContentKind,
+                    livePlaybackIdentity = request.streamInfo.livePlaybackIdentity
+                )
+                holdPreparedStream(sourceUrl, preparedStreamInfo)
+            }
         }
 
         var probeCacheKey: String? = null
@@ -158,6 +205,8 @@ class PlayerPreparationCoordinator @Inject constructor(
         if (expiry != null && expiry > 0L && expiry < System.currentTimeMillis()) {
             return null
         }
+        // Preparing a magnet starts a torrent; a neighbor that may never play must not.
+        if (isMagnetUrl(streamInfo.url)) return null
         val prepared = when (val result = streamPreparer.prepare(streamInfo)) {
             is DomainResult.Error -> return null
             DomainResult.Loading -> streamInfo
@@ -300,4 +349,24 @@ class PlayerPreparationCoordinator @Inject constructor(
         val port = proxyPort ?: return null
         return Proxy(Proxy.Type.HTTP, InetSocketAddress(host, port))
     }
+}
+
+private val MAGNET_INFO_HASH = Regex("[?&]xt=urn:btih:([A-Za-z0-9]+)", RegexOption.IGNORE_CASE)
+
+private fun isMagnetUrl(url: String): Boolean = url.trimStart().startsWith("magnet:", ignoreCase = true)
+
+/**
+ * Whether a held torrent is given up before [nextSourceUrl] is prepared rather than after. It stays
+ * while the same item or another file of the same torrent is prepared, so that its session survives.
+ * Other held streams are released once their successor is ready.
+ */
+internal fun releasesBeforePreparing(heldSourceUrl: String?, heldUrl: String?, nextSourceUrl: String): Boolean {
+    if (heldUrl == null || heldSourceUrl == null || !isMagnetUrl(heldSourceUrl)) return false
+    if (nextSourceUrl == heldUrl || nextSourceUrl == heldSourceUrl) return false
+    return !isSameTorrent(heldSourceUrl, nextSourceUrl)
+}
+
+private fun isSameTorrent(first: String?, second: String): Boolean {
+    val firstHash = first?.let { MAGNET_INFO_HASH.find(it)?.groupValues?.get(1) } ?: return false
+    return firstHash.equals(MAGNET_INFO_HASH.find(second)?.groupValues?.get(1), ignoreCase = true)
 }
