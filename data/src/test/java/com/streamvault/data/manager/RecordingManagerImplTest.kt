@@ -89,8 +89,16 @@ class RecordingManagerImplTest {
     private val alarmScheduler: RecordingAlarmScheduler = mock()
     private val preferencesRepository: PreferencesRepository = mock()
     private val recordingServiceLauncher: RecordingServiceLauncher = mock()
+    private var inTransaction = false
     private val transactionRunner = object : DatabaseTransactionRunner {
-        override suspend fun <T> inTransaction(block: suspend () -> T): T = block()
+        override suspend fun <T> inTransaction(block: suspend () -> T): T {
+            inTransaction = true
+            return try {
+                block()
+            } finally {
+                inTransaction = false
+            }
+        }
     }
 
     private val tempRoot = File("build/tmp/recording-manager-tests/${UUID.randomUUID()}").apply { mkdirs() }
@@ -164,6 +172,23 @@ class RecordingManagerImplTest {
                     scheduledStartMs > series.scheduledStartMs
             }
         )
+    }
+
+    @Test
+    fun `force scheduling stores the schedule and its run in one transaction`(): Unit = runBlocking {
+        val stored = mutableListOf<Pair<String, Boolean>>()
+        whenever(recordingScheduleDao.insert(any())).thenAnswer {
+            stored += "schedule" to inTransaction
+            17L
+        }
+        whenever(recordingRunDao.insert(any())).thenAnswer {
+            stored += "run" to inTransaction
+            Unit
+        }
+
+        createManager().forceScheduleRecording(recordingRequest())
+
+        assertThat(stored).containsExactly("schedule" to true, "run" to true).inOrder()
     }
 
     @Test

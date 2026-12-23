@@ -479,6 +479,7 @@ All notable product changes are recorded in this document.
 - Stopping one scheduled airing of a repeating recording no longer ends the whole series.
 - Removed unused code from the recording settings.
 - A recording cut off in its last minute is now kept as a finished recording instead of showing as failed.
+- A recording scheduled with "Replace" can no longer be left half saved if the app closes at that moment.
 
 ## [1.3.0]
 

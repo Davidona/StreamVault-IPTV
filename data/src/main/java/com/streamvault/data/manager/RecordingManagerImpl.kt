@@ -719,28 +719,7 @@ class RecordingManagerImpl @Inject constructor(
 
             val recurringRuleId = request.recurringRuleId
                 ?: request.recurrence.takeIf { it != RecordingRecurrence.NONE }?.let { UUID.randomUUID().toString() }
-            val scheduleId = recordingScheduleDao.insert(
-                RecordingScheduleEntity(
-                    providerId = request.providerId,
-                    channelId = request.channelId,
-                    channelName = request.channelName,
-                    streamUrl = request.streamUrl,
-                    programTitle = request.programTitle,
-                    requestedStartMs = request.scheduledStartMs,
-                    requestedEndMs = request.scheduledEndMs,
-                    recurrence = request.recurrence,
-                    recurringRuleId = recurringRuleId,
-                    enabled = true,
-                    isManual = false,
-                    priority = request.priority
-                )
-            )
-            val run = createPendingRun(
-                scheduleId = scheduleId,
-                request = request.copy(recurringRuleId = recurringRuleId)
-            )
-
-            recordingMutex.withLock {
+            val run = recordingMutex.withLock {
                 val replaced = runsToReplace(request.providerId, request.scheduledStartMs, request.scheduledEndMs)
                 for (conflict in replaced) {
                     cancelActiveJob(conflict.id)
@@ -761,10 +740,11 @@ class RecordingManagerImpl @Inject constructor(
                         )
                     )
                 }
-                recordingRunDao.insert(run)
+                val newRun = insertScheduledRun(request, recurringRuleId)
                 // Only a run that never started still has to schedule the rest of its series.
                 replaced.filter { it.status == RecordingStatus.SCHEDULED }
                     .forEach { spawnNextOccurrenceSafely(it) }
+                newRun
             }
 
             scheduleStartAlarmOrFail(run.id, run.scheduledStartMs)
@@ -2038,22 +2018,28 @@ class RecordingManagerImpl @Inject constructor(
     ): Pair<RecordingRunEntity, Boolean> = recordingMutex.withLock {
         findSameRecording(request)?.let { return@withLock it to false }
         validateRecordingWindowOrThrow(request.scheduledStartMs, request.scheduledEndMs, request.providerId)
-        transactionRunner.inTransaction {
-            val scheduleId = recordingScheduleDao.insert(
-                buildScheduleEntity(
-                    request = request,
-                    recurrence = request.recurrence,
-                    recurringRuleId = recurringRuleId,
-                    isManual = false
-                )
+        insertScheduledRun(request, recurringRuleId) to true
+    }
+
+    /** The schedule and its first run are stored together, never one without the other. */
+    private suspend fun insertScheduledRun(
+        request: RecordingRequest,
+        recurringRuleId: String?
+    ): RecordingRunEntity = transactionRunner.inTransaction {
+        val scheduleId = recordingScheduleDao.insert(
+            buildScheduleEntity(
+                request = request,
+                recurrence = request.recurrence,
+                recurringRuleId = recurringRuleId,
+                isManual = false
             )
-            val run = createPendingRun(
-                scheduleId = scheduleId,
-                request = request.copy(recurringRuleId = recurringRuleId)
-            )
-            recordingRunDao.insert(run)
-            run to true
-        }
+        )
+        val run = createPendingRun(
+            scheduleId = scheduleId,
+            request = request.copy(recurringRuleId = recurringRuleId)
+        )
+        recordingRunDao.insert(run)
+        run
     }
 
     private fun buildScheduleEntity(
