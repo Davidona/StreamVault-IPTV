@@ -196,7 +196,7 @@
     <string name="player_up_next">Næste</string>
     <string name="player_variants_short">Varianter</string>
     <string name="player_video_quality">Videokvalitet</string>
-    <string name="series_seasons">Årstider</string>
+    <string name="series_seasons">Sæsoner</string>
     <string name="settings_recording_status_recording">Optagelse</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="player_subtitle_delay_hint">Negative værdier viser undertekster tidligere; positive værdier viser dem senere.</string>

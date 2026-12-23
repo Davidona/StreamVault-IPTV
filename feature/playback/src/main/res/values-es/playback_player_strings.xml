@@ -10,7 +10,7 @@
         <item quantity="other">Catch-up disponible (%1$d días)</item>
     </plurals>
     <string name="epg_no_info">Sin información de EPG</string>
-    <string name="epg_now_playing">Ahora jugando</string>
+    <string name="epg_now_playing">En reproducción</string>
     <string name="epg_title">Guía de TV</string>
     <string name="epg_up_next">A continuación</string>
     <string name="epg_upcoming_schedule">Próxima programación</string>
@@ -66,7 +66,7 @@
     <string name="player_channel_variants">Variantes del canal</string>
     <string name="player_close">Cerrar</string>
     <string name="player_diagnostics_active_decoder">Decodificador activo</string>
-    <string name="player_diagnostics_alternates">Corrientes alternativas</string>
+    <string name="player_diagnostics_alternates">Transmisiones alternativas</string>
     <string name="player_diagnostics_archive">Archivo</string>
     <string name="player_diagnostics_audio_codec">Códec de audio</string>
     <string name="player_diagnostics_audio_decoder">Decodificador de audio</string>
@@ -129,7 +129,7 @@
     <string name="player_live_buffer_start">Inicio del buffer</string>
     <string name="player_live_channel">Canal %1$d</string>
     <string name="player_live_dvr_controls">Reproductor</string>
-    <string name="player_live_now">Ahora jugando</string>
+    <string name="player_live_now">En reproducción</string>
     <string name="player_live_offset">%1$s atrás del directo</string>
     <string name="player_live_ready">LIVE</string>
     <string name="player_live_rewind_badge">LOCAL DVR</string>
@@ -189,7 +189,7 @@
     <string name="player_track_audio">Seleccionar pista de audio</string>
     <string name="player_track_off">Apagado</string>
     <string name="player_track_subs">Seleccionar subtítulos</string>
-    <string name="player_try_alternate_stream">Corriente alternativa</string>
+    <string name="player_try_alternate_stream">Probar otra ruta</string>
     <string name="player_type_channel_number">Escriba el número de canal</string>
     <string name="player_type_movie">película</string>
     <string name="player_type_series">Serie</string>
@@ -197,7 +197,7 @@
     <string name="player_up_next">A continuación</string>
     <string name="player_variants_short">Variantes</string>
     <string name="player_video_quality">Calidad de vídeo</string>
-    <string name="series_seasons">Estaciones</string>
+    <string name="series_seasons">Temporadas</string>
     <string name="settings_recording_status_recording">Grabando</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="player_search_online_subtitles" tools:ignore="MissingTranslation">Buscar subtítulos en línea</string>

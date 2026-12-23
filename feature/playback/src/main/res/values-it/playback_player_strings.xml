@@ -94,7 +94,7 @@
     <string name="player_diagnostics_section_source">Fonte</string>
     <string name="player_diagnostics_section_video">Video</string>
     <string name="player_diagnostics_source">Fonte</string>
-    <string name="player_diagnostics_stream_class">Lezione in streaming</string>
+    <string name="player_diagnostics_stream_class">Classe dello stream</string>
     <string name="player_diagnostics_surface">Superficie</string>
     <string name="player_diagnostics_title">Diagnostica della riproduzione</string>
     <string name="player_diagnostics_troubleshooting">Risoluzione dei problemi</string>

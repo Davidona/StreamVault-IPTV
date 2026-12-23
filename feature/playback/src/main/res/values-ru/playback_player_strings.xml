@@ -42,7 +42,7 @@
     <string name="player_audio">Аудио</string>
     <string name="player_auto_play_cancel">Отмена</string>
     <string name="player_auto_play_countdown">Воспроизведение через %1$d с</string>
-    <string name="player_auto_play_play_now">Играть сейчас</string>
+    <string name="player_auto_play_play_now">Воспроизвести сейчас</string>
     <string name="player_av_sync_channel">Канал</string>
     <string name="player_av_sync_global">Глобальный</string>
     <string name="player_av_sync_minus_50">A/V sync -50 ms</string>

@@ -23,7 +23,7 @@
     <string name="multiview_audio_pinned_badge">Audio angepinnt</string>
     <string name="multiview_replace_slot">Steckplatz ersetzen</string>
     <string name="multiview_remove_slot">Steckplatz entfernen</string>
-    <string name="multiview_pin_audio">Pin-Audio</string>
+    <string name="multiview_pin_audio">Audio anheften</string>
     <string name="multiview_audio_follow_focus">Folgen Sie dem Fokus</string>
     <string name="multiview_replace_title">Ersetzen Sie den fokussierten Slot</string>
     <string name="multiview_replace_empty">Verwenden Sie zuerst Live-TV-Favoriten oder aktuelle Kanäle, damit hier Ersatzoptionen angezeigt werden.</string>

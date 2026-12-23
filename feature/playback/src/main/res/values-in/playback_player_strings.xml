@@ -8,7 +8,7 @@
         <item quantity="other">Catch-up tersedia (%1$d hari)</item>
     </plurals>
     <string name="epg_no_info">Tidak ada informasi EPG</string>
-    <string name="epg_now_playing">Sedang Dimainkan</string>
+    <string name="epg_now_playing">Sedang Diputar</string>
     <string name="epg_title">Panduan TV</string>
     <string name="epg_up_next">Selanjutnya</string>
     <string name="epg_upcoming_schedule">Jadwal Mendatang</string>
@@ -127,7 +127,7 @@
     <string name="player_live_buffer_start">Awal buffer</string>
     <string name="player_live_channel">Saluran %1$d</string>
     <string name="player_live_dvr_controls">Pemutar</string>
-    <string name="player_live_now">Sedang Dimainkan</string>
+    <string name="player_live_now">Sedang Diputar</string>
     <string name="player_live_offset">%1$s di belakang siaran</string>
     <string name="player_live_ready">LIVE</string>
     <string name="player_live_rewind_badge">LOCAL DVR</string>

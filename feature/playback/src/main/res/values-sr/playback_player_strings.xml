@@ -120,7 +120,7 @@
     <string name="player_channel_variants">Варијанте канала</string>
     <string name="player_close">Затвори</string>
     <string name="player_diagnostics_active_decoder">Активни декодер</string>
-    <string name="player_diagnostics_alternates">Алтернативни токови</string>
+    <string name="player_diagnostics_alternates">Алтернативни стримови</string>
     <string name="player_diagnostics_archive">Архива</string>
     <string name="player_diagnostics_audio_codec">Аудио кодек</string>
     <string name="player_diagnostics_audio_decoder">Аудио декодер</string>

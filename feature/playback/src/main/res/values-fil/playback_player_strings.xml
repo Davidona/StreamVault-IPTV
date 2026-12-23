@@ -45,7 +45,7 @@
     </plurals>
     <string name="epg_catchup_available_unknown" tools:ignore="MissingTranslation">May catch-up</string>
     <string name="epg_no_info">Walang impormasyon sa EPG</string>
-    <string name="epg_now_playing">Tumutugtog Ngayon</string>
+    <string name="epg_now_playing">Nagpe-play Ngayon</string>
     <string name="epg_title">Gabay sa TV</string>
     <string name="epg_up_next">Susunod</string>
     <string name="epg_upcoming_schedule">Paparating na Iskedyul</string>
@@ -186,7 +186,7 @@
     <string name="player_live_buffer_start">Simula ng buffer</string>
     <string name="player_live_channel">Channel %1$d</string>
     <string name="player_live_dvr_controls">Player</string>
-    <string name="player_live_now">Tumutugtog Ngayon</string>
+    <string name="player_live_now">Nagpe-play Ngayon</string>
     <string name="player_live_offset">Nahuhuli ng %1$s sa live</string>
     <string name="player_live_ready">LIVE</string>
     <string name="player_live_rewind_badge">LOCAL DVR</string>

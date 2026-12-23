@@ -11,7 +11,7 @@
         <item quantity="other">Recuperare disponibilă (%1$d de zile)</item>
     </plurals>
     <string name="epg_no_info">Nu există informații EPG</string>
-    <string name="epg_now_playing">Acum se joacă</string>
+    <string name="epg_now_playing">Se redă acum</string>
     <string name="epg_title">Ghid TV</string>
     <string name="epg_up_next">Următorul</string>
     <string name="epg_upcoming_schedule">Programul viitor</string>
@@ -130,7 +130,7 @@
     <string name="player_live_buffer_start">Început buffer</string>
     <string name="player_live_channel">Canalul %1$d</string>
     <string name="player_live_dvr_controls">Player</string>
-    <string name="player_live_now">Acum se joacă</string>
+    <string name="player_live_now">Se redă acum</string>
     <string name="player_live_offset">%1$s în urmă față de LIVE</string>
     <string name="player_live_ready">LIVE</string>
     <string name="player_live_rewind_badge">DVR LOCAL</string>
@@ -143,7 +143,7 @@
     <string name="player_more">Mai multe</string>
     <string name="player_muted_badge">Dezactivat</string>
     <string name="player_next_label">Următorul:</string>
-    <string name="player_no_guide_data">Fără date de ghidare</string>
+    <string name="player_no_guide_data">Nu există date în ghidul TV</string>
     <string name="player_open_guide_action">Deschideți Ghidul</string>
     <string name="player_open_in_external_player">Deschideți în player extern</string>
     <string name="player_pause">Pauză</string>
@@ -198,7 +198,7 @@
     <string name="player_up_next">Urmează</string>
     <string name="player_variants_short">Variante</string>
     <string name="player_video_quality">Calitate video</string>
-    <string name="series_seasons">anotimpuri</string>
+    <string name="series_seasons">Sezoane</string>
     <string name="settings_recording_status_recording">Înregistrare</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="player_search_online_subtitles">Căutați subtitrări online</string>

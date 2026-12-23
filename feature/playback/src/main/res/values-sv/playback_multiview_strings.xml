@@ -23,7 +23,7 @@
     <string name="multiview_audio_pinned_badge">Ljud fäst</string>
     <string name="multiview_replace_slot">Byt ut plats</string>
     <string name="multiview_remove_slot">Ta bort spåret</string>
-    <string name="multiview_pin_audio">Pin ljud</string>
+    <string name="multiview_pin_audio">Fäst ljud</string>
     <string name="multiview_audio_follow_focus">Följ fokus</string>
     <string name="multiview_replace_title">Byt ut fokuserad plats</string>
     <string name="multiview_replace_empty">Använd Live TV-favoriter eller senaste kanaler först så visas ersättningsval här.</string>

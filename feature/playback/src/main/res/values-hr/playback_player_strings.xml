@@ -120,7 +120,7 @@
     <string name="player_channel_variants">Varijante kanala</string>
     <string name="player_close">Zatvori</string>
     <string name="player_diagnostics_active_decoder">Aktivni dekoder</string>
-    <string name="player_diagnostics_alternates">Alternativni tokovi</string>
+    <string name="player_diagnostics_alternates">Alternativni prijenosi</string>
     <string name="player_diagnostics_archive">Arhiva</string>
     <string name="player_diagnostics_audio_codec">Audio kodek</string>
     <string name="player_diagnostics_audio_decoder">Audio dekoder</string>

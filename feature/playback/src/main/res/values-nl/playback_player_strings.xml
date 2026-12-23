@@ -9,7 +9,7 @@
         <item quantity="other">Inhalen mogelijk (%1$d dagen)</item>
     </plurals>
     <string name="epg_no_info">Geen EPG-informatie</string>
-    <string name="epg_now_playing">Nu aan het spelen</string>
+    <string name="epg_now_playing">Nu te zien</string>
     <string name="epg_title">TV-gids</string>
     <string name="epg_up_next">Volgende</string>
     <string name="epg_upcoming_schedule">Komend schema</string>
@@ -65,7 +65,7 @@
     <string name="player_channel_variants">Zendervarianten</string>
     <string name="player_close">Sluiten</string>
     <string name="player_diagnostics_active_decoder">Actieve decoder</string>
-    <string name="player_diagnostics_alternates">Alternatieve stromen</string>
+    <string name="player_diagnostics_alternates">Alternatieve streams</string>
     <string name="player_diagnostics_archive">Archief</string>
     <string name="player_diagnostics_audio_codec">Audiocodec</string>
     <string name="player_diagnostics_audio_decoder">Audiodecoder</string>
@@ -128,7 +128,7 @@
     <string name="player_live_buffer_start">Bufferstart</string>
     <string name="player_live_channel">Kanaal %1$d</string>
     <string name="player_live_dvr_controls">Speler</string>
-    <string name="player_live_now">Nu aan het spelen</string>
+    <string name="player_live_now">Nu te zien</string>
     <string name="player_live_offset">%1$s achter live</string>
     <string name="player_live_ready">LIVE</string>
     <string name="player_live_rewind_badge">LOCAL DVR</string>

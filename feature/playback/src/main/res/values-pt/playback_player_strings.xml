@@ -10,7 +10,7 @@
         <item quantity="other">Catch-up disponível (%1$d dias)</item>
     </plurals>
     <string name="epg_no_info">Nenhuma informação de EPG</string>
-    <string name="epg_now_playing">Agora jogando</string>
+    <string name="epg_now_playing">Reproduzindo agora</string>
     <string name="epg_title">Guia de TV</string>
     <string name="epg_up_next">A seguir</string>
     <string name="epg_upcoming_schedule">Próxima programação</string>
@@ -129,7 +129,7 @@
     <string name="player_live_buffer_start">Início do buffer</string>
     <string name="player_live_channel">Canal %1$d</string>
     <string name="player_live_dvr_controls">Player</string>
-    <string name="player_live_now">Agora jogando</string>
+    <string name="player_live_now">Reproduzindo agora</string>
     <string name="player_live_offset">%1$s atrás do ao vivo</string>
     <string name="player_live_ready">AO VIVO</string>
     <string name="player_live_rewind_badge">DVR LOCAL</string>

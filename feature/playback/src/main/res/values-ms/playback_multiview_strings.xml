@@ -20,10 +20,10 @@
     <string name="multiview_preset_label">Pratetap %1$d</string>
     <string name="multiview_preset_save">Simpan %1$d</string>
     <string name="multiview_audio_badge">Audio</string>
-    <string name="multiview_audio_pinned_badge">Audio Dipin</string>
+    <string name="multiview_audio_pinned_badge">Audio Disemat</string>
     <string name="multiview_replace_slot">Ganti Slot</string>
     <string name="multiview_remove_slot">Buang Slot</string>
-    <string name="multiview_pin_audio">Pin Audio</string>
+    <string name="multiview_pin_audio">Semat audio</string>
     <string name="multiview_audio_follow_focus">Ikut Fokus</string>
     <string name="multiview_replace_title">Ganti Slot Difokus</string>
     <string name="multiview_replace_empty">Gunakan kegemaran TV Langsung atau saluran terkini dahulu supaya pilihan gantian muncul di sini.</string>

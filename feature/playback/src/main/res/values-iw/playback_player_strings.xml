@@ -13,7 +13,7 @@
         <item quantity="other">צפייה חוזרת זמינה (%1$d ימים)</item>
     </plurals>
     <string name="epg_no_info">אין מידע על EPG</string>
-    <string name="epg_now_playing">עכשיו משחק</string>
+    <string name="epg_now_playing">מתנגן כעת</string>
     <string name="epg_title">מדריך טלוויזיה</string>
     <string name="epg_up_next">למעלה הבא</string>
     <string name="epg_upcoming_schedule">לוח זמנים קרוב</string>
@@ -69,7 +69,7 @@
     <string name="player_channel_variants">גרסאות ערוץ</string>
     <string name="player_close">סגור</string>
     <string name="player_diagnostics_active_decoder">מפענח פעיל</string>
-    <string name="player_diagnostics_alternates">זרמים חלופיים</string>
+    <string name="player_diagnostics_alternates">שידורים חלופיים</string>
     <string name="player_diagnostics_archive">ארכיון</string>
     <string name="player_diagnostics_audio_codec">Codec אודיו</string>
     <string name="player_diagnostics_audio_decoder">מפענח אודיו</string>
@@ -97,7 +97,7 @@
     <string name="player_diagnostics_section_source">מקור</string>
     <string name="player_diagnostics_section_video">וידאו</string>
     <string name="player_diagnostics_source">מקור</string>
-    <string name="player_diagnostics_stream_class">שיעור זרם</string>
+    <string name="player_diagnostics_stream_class">סוג השידור</string>
     <string name="player_diagnostics_surface">משטח</string>
     <string name="player_diagnostics_title">אבחון השמעה</string>
     <string name="player_diagnostics_troubleshooting">פתרון בעיות</string>
@@ -132,7 +132,7 @@
     <string name="player_live_buffer_start">תחילת באפר</string>
     <string name="player_live_channel">ערוץ %1$d</string>
     <string name="player_live_dvr_controls">נגן</string>
-    <string name="player_live_now">עכשיו משחק</string>
+    <string name="player_live_now">מתנגן כעת</string>
     <string name="player_live_offset">%1$s מאחורי LIVE</string>
     <string name="player_live_ready">LIVE</string>
     <string name="player_live_rewind_badge">DVR מקומי</string>
@@ -192,7 +192,7 @@
     <string name="player_track_audio">בחר רצועת אודיו</string>
     <string name="player_track_off">כבוי</string>
     <string name="player_track_subs">בחר כתוביות</string>
-    <string name="player_try_alternate_stream">זרם חלופי</string>
+    <string name="player_try_alternate_stream">נסה נתיב אחר</string>
     <string name="player_type_channel_number">הקלד מספר ערוץ</string>
     <string name="player_type_movie">סרט</string>
     <string name="player_type_series">סדרה</string>

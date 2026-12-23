@@ -23,7 +23,7 @@
     <string name="multiview_audio_pinned_badge">Lyd fastgjort</string>
     <string name="multiview_replace_slot">Udskift slot</string>
     <string name="multiview_remove_slot">Fjern slot</string>
-    <string name="multiview_pin_audio">Pin lyd</string>
+    <string name="multiview_pin_audio">Fastgør lyd</string>
     <string name="multiview_audio_follow_focus">Følg fokus</string>
     <string name="multiview_replace_title">Udskift fokuseret slot</string>
     <string name="multiview_replace_empty">Brug først Live TV-favoritter eller seneste kanaler, så vises erstatningsvalg her.</string>

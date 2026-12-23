@@ -9,7 +9,7 @@
         <item quantity="other">Kiinniotto saatavilla (%1$d päivää)</item>
     </plurals>
     <string name="epg_no_info">Ei EPG-tietoja</string>
-    <string name="epg_now_playing">Nyt pelaa</string>
+    <string name="epg_now_playing">Nyt toistetaan</string>
     <string name="epg_title">TV-opas</string>
     <string name="epg_up_next">Seuraavaksi</string>
     <string name="epg_upcoming_schedule">Tuleva aikataulu</string>
@@ -128,7 +128,7 @@
     <string name="player_live_buffer_start">Puskurin alku</string>
     <string name="player_live_channel">Kanava %1$d</string>
     <string name="player_live_dvr_controls">Soitin</string>
-    <string name="player_live_now">Nyt pelaa</string>
+    <string name="player_live_now">Nyt toistetaan</string>
     <string name="player_live_offset">%1$s LIVE:n takana</string>
     <string name="player_live_ready">LIVE</string>
     <string name="player_live_rewind_badge">PAIKALLINEN DVR</string>
@@ -196,7 +196,7 @@
     <string name="player_up_next">Seuraavaksi</string>
     <string name="player_variants_short">Variantit</string>
     <string name="player_video_quality">Videon laatu</string>
-    <string name="series_seasons">Vuodenajat</string>
+    <string name="series_seasons">Kaudet</string>
     <string name="settings_recording_status_recording">Tallennus</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="player_subtitle_delay_hint">Negatiiviset arvot näyttävät tekstitykset aiemmin; positiiviset arvot näyttävät ne myöhemmin.</string>

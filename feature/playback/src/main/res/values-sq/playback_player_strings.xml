@@ -45,7 +45,7 @@
     </plurals>
     <string name="epg_catchup_available_unknown" tools:ignore="MissingTranslation">Catch-up i disponueshëm</string>
     <string name="epg_no_info">Nuk ka informacion EPG</string>
-    <string name="epg_now_playing">Po luhet tani</string>
+    <string name="epg_now_playing">Po shfaqet tani</string>
     <string name="epg_title">Guida TV</string>
     <string name="epg_up_next">Në vijim</string>
     <string name="epg_upcoming_schedule">Orari në vijim</string>
@@ -186,7 +186,7 @@
     <string name="player_live_buffer_start">Fillimi i buferit</string>
     <string name="player_live_channel">Kanali %1$d</string>
     <string name="player_live_dvr_controls">Luajtësi</string>
-    <string name="player_live_now">Po luhet tani</string>
+    <string name="player_live_now">Po shfaqet tani</string>
     <string name="player_live_offset">%1$s pas transmetimit drejtpërdrejt</string>
     <string name="player_live_ready">LIVE</string>
     <string name="player_live_rewind_badge">LOCAL DVR</string>

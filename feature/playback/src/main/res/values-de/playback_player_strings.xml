@@ -9,7 +9,7 @@
         <item quantity="other">Catch-up verfügbar (%1$d Tage)</item>
     </plurals>
     <string name="epg_no_info">Keine EPG-Informationen</string>
-    <string name="epg_now_playing">Jetzt gespielt</string>
+    <string name="epg_now_playing">Läuft gerade</string>
     <string name="epg_title">TV-Guide</string>
     <string name="epg_up_next">Als nächstes</string>
     <string name="epg_upcoming_schedule">Kommender Zeitplan</string>
@@ -128,7 +128,7 @@
     <string name="player_live_buffer_start">Pufferanfang</string>
     <string name="player_live_channel">Kanal %1$d</string>
     <string name="player_live_dvr_controls">Player</string>
-    <string name="player_live_now">Jetzt gespielt</string>
+    <string name="player_live_now">Läuft gerade</string>
     <string name="player_live_offset">%1$s hinter live</string>
     <string name="player_live_ready">LIVE</string>
     <string name="player_live_rewind_badge">LOKALER DVR</string>
@@ -196,7 +196,7 @@
     <string name="player_up_next">Als Nächstes</string>
     <string name="player_variants_short">Varianten</string>
     <string name="player_video_quality">Videoqualität</string>
-    <string name="series_seasons">Jahreszeiten</string>
+    <string name="series_seasons">Staffeln</string>
     <string name="settings_recording_status_recording">Aufnahme</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="player_search_online_subtitles">Online-Untertitel suchen</string>

@@ -9,7 +9,7 @@
         <item quantity="other">Visszanézés elérhető (%1$d nap)</item>
     </plurals>
     <string name="epg_no_info">Nincs EPG-információ</string>
-    <string name="epg_now_playing">Most játszik</string>
+    <string name="epg_now_playing">Most megy</string>
     <string name="epg_title">TV-útmutató</string>
     <string name="epg_up_next">Következik</string>
     <string name="epg_upcoming_schedule">Közelgő műsorok</string>
@@ -128,7 +128,7 @@
     <string name="player_live_buffer_start">Puffer eleje</string>
     <string name="player_live_channel">Csatorna %1$d</string>
     <string name="player_live_dvr_controls">Lejátszó</string>
-    <string name="player_live_now">Most játszik</string>
+    <string name="player_live_now">Most megy</string>
     <string name="player_live_offset">%1$s az élő mögött</string>
     <string name="player_live_ready">ÉLŐ</string>
     <string name="player_live_rewind_badge">HELYI DVR</string>
@@ -196,7 +196,7 @@
     <string name="player_up_next">Következő</string>
     <string name="player_variants_short">Változatok</string>
     <string name="player_video_quality">Videóminőség</string>
-    <string name="series_seasons">Évszakok</string>
+    <string name="series_seasons">Évadok</string>
     <string name="settings_recording_status_recording">Felvétel</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="player_search_online_subtitles" tools:ignore="MissingTranslation">Online feliratok keresése</string>
