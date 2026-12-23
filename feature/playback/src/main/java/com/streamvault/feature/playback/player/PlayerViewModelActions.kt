@@ -8,6 +8,7 @@ import com.streamvault.feature.playback.R
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.ExactRecordingAlarmAccessException
 import com.streamvault.domain.model.LivePlaybackIdentity
+import com.streamvault.domain.model.RecordingConflictException
 import com.streamvault.domain.model.RecordingRecurrence
 import com.streamvault.domain.model.RecordingRequest
 import com.streamvault.domain.model.RecordingWifiRequiredException
@@ -408,6 +409,14 @@ internal fun recordingFailureMessageRes(error: Result.Error): Int = when (error.
     else -> R.string.player_recording_failed_notice
 }
 
+/** A conflict says what is in the way, in a message the recording manager already localized. */
+internal fun recordingFailureMessage(error: Result.Error, text: (Int) -> String): String =
+    if (error.exception is RecordingConflictException && error.message.isNotBlank()) {
+        error.message
+    } else {
+        text(recordingFailureMessageRes(error))
+    }
+
 fun PlayerViewModel.startManualRecording() {
     val channel = currentChannel.value
     if (currentContentType != ContentType.LIVE || channel == null || currentProviderId <= 0) {
@@ -432,7 +441,7 @@ fun PlayerViewModel.startManualRecording() {
         val mayStopEarly = playerRecordingCoordinator.mayExceedBackgroundTimeAllowance(result)
         showPlayerNotice(
             message = if (result is Result.Error) {
-                appContext.getString(recordingFailureMessageRes(result))
+                recordingFailureMessage(result, appContext::getString)
             } else if (mayStopEarly) {
                 appContext.getString(R.string.player_recording_started_time_limit_notice, channel.name)
             } else {
@@ -484,7 +493,7 @@ fun PlayerViewModel.scheduleRecordingByTime(
         val inexactAlarm = result is Result.Success && !playerRecordingCoordinator.canScheduleExactAlarms()
         showPlayerNotice(
             message = if (result is Result.Error) {
-                appContext.getString(recordingFailureMessageRes(result))
+                recordingFailureMessage(result, appContext::getString)
             } else if (inexactAlarm) {
                 appContext.getString(R.string.player_recording_scheduled_inexact_notice, title)
             } else if (mayStopEarly) {
@@ -518,7 +527,7 @@ private fun PlayerViewModel.scheduleRecordingInternal(recurrence: RecordingRecur
         val inexactAlarm = result is Result.Success && !playerRecordingCoordinator.canScheduleExactAlarms()
         showPlayerNotice(
             message = if (result is Result.Error) {
-                appContext.getString(recordingFailureMessageRes(result))
+                recordingFailureMessage(result, appContext::getString)
             } else if (inexactAlarm) {
                 appContext.getString(R.string.player_recording_scheduled_inexact_notice, title)
             } else if (mayStopEarly) {
