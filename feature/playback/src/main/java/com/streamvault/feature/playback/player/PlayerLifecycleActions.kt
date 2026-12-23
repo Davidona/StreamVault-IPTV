@@ -108,6 +108,10 @@ private fun PlayerViewModel.canSaveEngineProgress(): Boolean =
     isEngineMediaForCurrentContent(readySideEffectsRequestVersion, prepareRequestVersion) &&
         !isResumeChoiceOpen
 
+/** An engine that stopped or never started reports 0, which must not replace a stored position. */
+private fun PlayerViewModel.hasProgressToSave(): Boolean =
+    canSaveEngineProgress() && playerEngine.currentPosition.value > 0L
+
 /** Whether playback should come back when the app returns, judged from playback intent. */
 internal fun shouldResumeAfterBackground(
     isPlaying: Boolean,
@@ -157,7 +161,7 @@ internal fun PlayerViewModel.playIfForeground() {
 /** Captures the old content before prepare mutates the shared playback context. */
 internal fun PlayerViewModel.queueContentSwitchProgressFlush(): Job? {
     if (currentContentType == ContentType.LIVE) return null
-    if (!canSaveEngineProgress()) return null
+    if (!hasProgressToSave()) return null
     // Autoplay marks the episode watched right before switching; don't save it back as in progress.
     val coveredByCompletion = isSwitchSaveCoveredByCompletion(
         completion = persistedCompletion,
@@ -202,9 +206,9 @@ internal fun PlayerViewModel.queueContentSwitchProgressFlush(): Job? {
  */
 internal fun PlayerViewModel.queueForcedProgressFlush(): Job? {
     if (currentContentType == ContentType.LIVE) return null
-    if (!canSaveEngineProgress()) {
+    if (!hasProgressToSave()) {
         // The next item is still resolving (the engine still reports the previous item's position),
-        // or the resume choice is still open.
+        // the resume choice is still open, or nothing has played.
         return viewModelScope.launch {
             logRepositoryFailure(
                 operation = "Flush pending playback progress at lifecycle boundary",
