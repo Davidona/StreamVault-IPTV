@@ -474,11 +474,19 @@ class SyncManager @Inject constructor(
                         )
                     },
                     upsertSeriesSummaryBatch = ::upsertXtreamSeriesSummaryBatch,
-                    streamMovies = { _, api, adultCategoryIds, onBatch ->
-                        api.streamVodSummaries(adultCategoryIds = adultCategoryIds, onBatch = onBatch)
+                    streamMovies = { _, api, adultCategoryIds, onSkippedRows, onBatch ->
+                        api.streamVodSummaries(
+                            adultCategoryIds = adultCategoryIds,
+                            onSkippedRows = onSkippedRows,
+                            onBatch = onBatch
+                        )
                     },
-                    streamSeries = { _, api, adultCategoryIds, onBatch ->
-                        api.streamSeriesSummaries(adultCategoryIds = adultCategoryIds, onBatch = onBatch)
+                    streamSeries = { _, api, adultCategoryIds, onSkippedRows, onBatch ->
+                        api.streamSeriesSummaries(
+                            adultCategoryIds = adultCategoryIds,
+                            onSkippedRows = onSkippedRows,
+                            onBatch = onBatch
+                        )
                     },
                     upsertJob = catalogIndexJobStore::upsert,
                     updateSummaryMetadata = ::updateXtreamSummaryMetadata,

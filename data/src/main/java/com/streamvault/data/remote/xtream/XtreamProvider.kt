@@ -255,12 +255,13 @@ class XtreamProvider(
         categoryId: Long? = null,
         batchSize: Int = STREAM_SUMMARY_BATCH_SIZE,
         adultCategoryIds: Set<Long>? = null,
+        onSkippedRows: (Int) -> Unit = {},
         onBatch: suspend (List<Movie>) -> Unit
     ): Result<Int> = try {
         val resolvedAdultCategoryIds = adultCategoryIds ?: loadAdultCategoryIds(ContentType.MOVIE)
         val buffer = mutableListOf<Movie>()
         var acceptedCount = 0
-        var malformedRows = false
+        var skippedRows = 0
         api.streamVodStreams(
             XtreamUrlFactory.buildPlayerApiUrl(
                 serverUrl = serverUrl,
@@ -271,7 +272,7 @@ class XtreamProvider(
             ),
             requestProfile
         ) { stream ->
-            mapVodStream(stream, resolvedAdultCategoryIds).also { if (it == null) malformedRows = true }?.let { movie ->
+            mapVodStream(stream, resolvedAdultCategoryIds).also { if (it == null) skippedRows++ }?.let { movie ->
                 buffer += movie
                 acceptedCount++
                 if (buffer.size >= batchSize) {
@@ -283,7 +284,12 @@ class XtreamProvider(
         if (buffer.isNotEmpty()) {
             onBatch(buffer.toList())
         }
-        if (malformedRows) throw XtreamParsingException("Malformed VOD summary coverage")
+        if (skippedRows > 0) {
+            if (!isAcceptableSkippedRows(acceptedCount, skippedRows)) {
+                throw XtreamParsingException("Malformed VOD summary coverage")
+            }
+            onSkippedRows(skippedRows)
+        }
         Result.success(acceptedCount)
     } catch (e: CancellationException) {
         throw e
@@ -408,12 +414,13 @@ class XtreamProvider(
         categoryId: Long? = null,
         batchSize: Int = STREAM_SUMMARY_BATCH_SIZE,
         adultCategoryIds: Set<Long>? = null,
+        onSkippedRows: (Int) -> Unit = {},
         onBatch: suspend (List<Series>) -> Unit
     ): Result<Int> = try {
         val resolvedAdultCategoryIds = adultCategoryIds ?: loadAdultCategoryIds(ContentType.SERIES)
         val buffer = mutableListOf<Series>()
         var acceptedCount = 0
-        var malformedRows = false
+        var skippedRows = 0
         api.streamSeriesList(
             XtreamUrlFactory.buildPlayerApiUrl(
                 serverUrl = serverUrl,
@@ -424,7 +431,7 @@ class XtreamProvider(
             ),
             requestProfile
         ) { item ->
-            mapSeriesItem(item, resolvedAdultCategoryIds).also { if (it == null) malformedRows = true }?.let { series ->
+            mapSeriesItem(item, resolvedAdultCategoryIds).also { if (it == null) skippedRows++ }?.let { series ->
                 buffer += series
                 acceptedCount++
                 if (buffer.size >= batchSize) {
@@ -436,7 +443,12 @@ class XtreamProvider(
         if (buffer.isNotEmpty()) {
             onBatch(buffer.toList())
         }
-        if (malformedRows) throw XtreamParsingException("Malformed series summary coverage")
+        if (skippedRows > 0) {
+            if (!isAcceptableSkippedRows(acceptedCount, skippedRows)) {
+                throw XtreamParsingException("Malformed series summary coverage")
+            }
+            onSkippedRows(skippedRows)
+        }
         Result.success(acceptedCount)
     } catch (e: CancellationException) {
         throw e
@@ -1046,6 +1058,10 @@ class XtreamProvider(
             addedAt = parseXtreamAddedAtMillis(added)
         )
     }
+
+    /** A few broken rows are a fault in the panel's data; more than 5% means a broken answer. */
+    private fun isAcceptableSkippedRows(accepted: Int, skipped: Int): Boolean =
+        skipped * 20L <= accepted.toLong() + skipped
 
     private fun mapVodStream(
         stream: XtreamStream,

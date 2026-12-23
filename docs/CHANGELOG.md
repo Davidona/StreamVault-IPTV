@@ -138,6 +138,7 @@ All notable product changes are recorded in this document.
 - Opening a Stalker category while its preview was still loading could show nothing or a spinner that never stopped. The category now loads.
 - On Stalker portals a PIN lock on a Series category could disappear after new titles were indexed. The lock and the category's position now stay.
 - A Stalker portal that briefly returned no categories no longer removes your movie and series categories and their locks.
+- A single broken title on an Xtream panel no longer makes movie and series updates slow or stop them.
 
 ## [1.3.0]
 

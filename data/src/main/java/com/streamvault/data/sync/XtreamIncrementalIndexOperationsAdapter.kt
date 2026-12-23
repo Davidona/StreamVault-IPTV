@@ -23,8 +23,8 @@ internal data class XtreamIncrementalIndexCallbacks(
     val fetchSeriesCategory: suspend (Provider, XtreamProvider, CategoryEntity) -> TimedCategoryOutcome<Series>,
     val upsertMovieSummaryBatch: suspend (Long, List<Movie>, Long) -> Int,
     val upsertSeriesSummaryBatch: suspend (Long, List<Series>, Long) -> Int,
-    val streamMovies: suspend (Provider, XtreamProvider, Set<Long>, suspend (List<Movie>) -> Unit) -> Result<Int>,
-    val streamSeries: suspend (Provider, XtreamProvider, Set<Long>, suspend (List<Series>) -> Unit) -> Result<Int>,
+    val streamMovies: suspend (Provider, XtreamProvider, Set<Long>, (Int) -> Unit, suspend (List<Movie>) -> Unit) -> Result<Int>,
+    val streamSeries: suspend (Provider, XtreamProvider, Set<Long>, (Int) -> Unit, suspend (List<Series>) -> Unit) -> Result<Int>,
     val upsertJob: suspend (CatalogIndexJobUpdate) -> Unit,
     val updateSummaryMetadata: suspend (Long, ContentType, Int, String, Long) -> Unit,
     val scheduleIndex: (Long, ContentType) -> Unit,
@@ -90,15 +90,17 @@ internal class CallbackXtreamIncrementalIndexOperations(
         provider: Provider,
         api: XtreamProvider,
         adultCategoryIds: Set<Long>,
+        onSkippedRows: (Int) -> Unit,
         onBatch: suspend (List<Movie>) -> Unit
-    ): Result<Int> = callbacks.streamMovies(provider, api, adultCategoryIds, onBatch)
+    ): Result<Int> = callbacks.streamMovies(provider, api, adultCategoryIds, onSkippedRows, onBatch)
 
     override suspend fun streamSeries(
         provider: Provider,
         api: XtreamProvider,
         adultCategoryIds: Set<Long>,
+        onSkippedRows: (Int) -> Unit,
         onBatch: suspend (List<Series>) -> Unit
-    ): Result<Int> = callbacks.streamSeries(provider, api, adultCategoryIds, onBatch)
+    ): Result<Int> = callbacks.streamSeries(provider, api, adultCategoryIds, onSkippedRows, onBatch)
 
     override suspend fun upsertJob(update: CatalogIndexJobUpdate) = callbacks.upsertJob(update)
 
