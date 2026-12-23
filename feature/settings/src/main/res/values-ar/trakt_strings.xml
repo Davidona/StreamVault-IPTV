@@ -59,8 +59,8 @@
     <string name="trakt_custom_lists_no_items">لا تحتوي هذه القائمة على عناصر أفلام أو عروض أو مواسم أو حلقات مدعومة.</string>
     <plurals name="trakt_custom_list_open_with_privacy">
         <item quantity="zero">%1$s · %2$d عنصرًا · %3$s</item>
-        <item quantity="one">%1$s · عنصر %2$d · %3$s</item>
-        <item quantity="two">%1$s · عنصران %2$d · %3$s</item>
+        <item quantity="one">%1$s · %2$d عنصر · %3$s</item>
+        <item quantity="two">%1$s · %2$d عنصران · %3$s</item>
         <item quantity="few">%1$s · %2$d عناصر · %3$s</item>
         <item quantity="many">%1$s · %2$d عنصرًا · %3$s</item>
         <item quantity="other">%1$s · %2$d عنصرًا · %3$s</item>
@@ -81,8 +81,8 @@
     <string name="trakt_custom_list_items_truncated">عرض أول 200 عنصر.</string>
     <plurals name="trakt_sync_imported_count">
         <item quantity="zero">تم استيراد %1$d عنصرًا محليًا.</item>
-        <item quantity="one">تم استيراد عنصر محلي %1$d.</item>
-        <item quantity="two">تم استيراد عنصرين محليين %1$d.</item>
+        <item quantity="one">تم استيراد %1$d عنصر محلي.</item>
+        <item quantity="two">تم استيراد %1$d عنصرين محليين.</item>
         <item quantity="few">تم استيراد %1$d عناصر محلية.</item>
         <item quantity="many">تم استيراد %1$d عنصرًا محليًا.</item>
         <item quantity="other">تم استيراد %1$d عنصرًا محليًا.</item>

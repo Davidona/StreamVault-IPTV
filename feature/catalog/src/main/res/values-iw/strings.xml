@@ -70,7 +70,7 @@
   <string name="continue_watching_time_left_m">נותרו %1$d דק׳</string>
   <string name="continue_watching_title">המשך לצפות</string>
   <plurals name="dashboard_channels_format">
-      <item quantity="one">ערוץ %1$d</item>
+      <item quantity="one">%1$d ערוץ</item>
       <item quantity="two">%1$d ערוצים</item>
       <item quantity="many">%1$d ערוצים</item>
       <item quantity="other">%1$d ערוצים</item>
@@ -95,7 +95,7 @@
   <string name="dashboard_open_movies">פתח סרטים</string>
   <string name="dashboard_open_series">סדרה פתוחה</string>
   <plurals name="dashboard_pinned_channels_format">
-      <item quantity="one">מוצמד · ערוץ %1$d</item>
+      <item quantity="one">מוצמד · %1$d ערוץ</item>
       <item quantity="two">מוצמד · %1$d ערוצים</item>
       <item quantity="many">מוצמד · %1$d ערוצים</item>
       <item quantity="other">מוצמד · %1$d ערוצים</item>
@@ -220,7 +220,7 @@
   <string name="favorites_move_up">העבר למיקום מוקדם יותר</string>
   <string name="favorites_no_favorites">הספרייה השמורה ריקה</string>
   <plurals name="favorites_overview_groups">
-      <item quantity="one">בקבוצה מותאמת אישית %1$d.</item>
+      <item quantity="one">ב-%1$d קבוצה מותאמת אישית.</item>
       <item quantity="two">ב-%1$d קבוצות מותאמות אישית.</item>
       <item quantity="many">ב-%1$d קבוצות מותאמות אישית.</item>
       <item quantity="other">ב-%1$d קבוצות מותאמות אישית.</item>
@@ -266,7 +266,7 @@
   <string name="library_filter_empty">אין פריטים שתואמים למסנן זה.</string>
   <string name="library_filter_title">ספריית סינון</string>
   <plurals name="library_full_browse_subtitle">
-      <item quantity="one">כותר %1$d זמין</item>
+      <item quantity="one">%1$d כותר זמין</item>
       <item quantity="two">%1$d כותרים זמינים</item>
       <item quantity="many">%1$d כותרים זמינים</item>
       <item quantity="other">%1$d כותרים זמינים</item>
@@ -282,7 +282,7 @@
   <string name="library_lens_top_rated">מדורג מוביל</string>
   <string name="library_load_more">טען עוד (%1$d/%2$d)</string>
   <plurals name="library_saved_active_summary">
-      <item quantity="one">פריט %1$d בתצוגה השמורה הזו</item>
+      <item quantity="one">%1$d פריט בתצוגה השמורה הזו</item>
       <item quantity="two">%1$d פריטים בתצוגה השמורה הזו</item>
       <item quantity="many">%1$d פריטים בתצוגה השמורה הזו</item>
       <item quantity="other">%1$d פריטים בתצוגה השמורה הזו</item>

@@ -84,8 +84,8 @@
     <string name="stremio_item_sources_loading">جارٍ التحقق من المصادر...</string>
     <plurals name="stremio_item_sources_remaining">
         <item quantity="zero">التحقق من المصادر · يتبقى %1$d من مقدمي الخدمات</item>
-        <item quantity="one">التحقق من المصادر · يتبقى مقدم خدمة %1$d</item>
-        <item quantity="two">التحقق من المصادر · يتبقى مقدما خدمة %1$d</item>
+        <item quantity="one">التحقق من المصادر · يتبقى %1$d مقدم خدمة</item>
+        <item quantity="two">التحقق من المصادر · يتبقى %1$d مقدما خدمة</item>
         <item quantity="few">التحقق من المصادر · يتبقى %1$d من مقدمي الخدمات</item>
         <item quantity="many">التحقق من المصادر · يتبقى %1$d من مقدمي الخدمات</item>
         <item quantity="other">التحقق من المصادر · يتبقى %1$d من مقدمي الخدمات</item>

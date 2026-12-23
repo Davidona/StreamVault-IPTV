@@ -413,14 +413,14 @@
     <string name="settings_backup_section_recordings">לוחות זמנים להקלטה</string>
     <string name="settings_backup_section_stremio_addons">תוספים של Stremio</string>
     <plurals name="settings_backup_conflict_count">
-        <item quantity="one">קונפליקט %1$d</item>
+        <item quantity="one">%1$d קונפליקט</item>
         <item quantity="two">%1$d קונפליקטים</item>
         <item quantity="many">%1$d קונפליקטים</item>
         <item quantity="other">%1$d קונפליקטים</item>
     </plurals>
     <string name="settings_backup_no_conflicts">אין קונפליקטים</string>
     <plurals name="settings_backup_item_count">
-        <item quantity="one">פריט %1$d</item>
+        <item quantity="one">%1$d פריט</item>
         <item quantity="two">%1$d פריטים</item>
         <item quantity="many">%1$d פריטים</item>
         <item quantity="other">%1$d פריטים</item>
@@ -446,7 +446,7 @@
     <string name="settings_category_protection_reset">איפוס</string>
     <string name="settings_category_visibility_summary_title">שינויי הנראות חלים מיד</string>
     <plurals name="settings_category_visibility_summary_body">
-        <item quantity="one">קטגוריה %1$d מוסתרת כרגע עבור פלייליסט זה. הסתרה ושחזור אינם דורשים PIN.</item>
+        <item quantity="one">%1$d קטגוריה מוסתרת כרגע עבור פלייליסט זה. הסתרה ושחזור אינם דורשים PIN.</item>
         <item quantity="two">%1$d קטגוריות מוסתרות כרגע עבור פלייליסט זה. הסתרה ושחזור אינם דורשים PIN.</item>
         <item quantity="many">%1$d קטגוריות מוסתרות כרגע עבור פלייליסט זה. הסתרה ושחזור אינם דורשים PIN.</item>
         <item quantity="other">%1$d קטגוריות מוסתרות כרגע עבור פלייליסט זה. הסתרה ושחזור אינם דורשים PIN.</item>
@@ -606,7 +606,7 @@
     <string name="settings_recording_pattern_title">תבנית שם קובץ</string>
     <string name="settings_recording_retention_title">מדיניות שמירה</string>
     <plurals name="settings_recording_retention_days">
-        <item quantity="one">יום %1$d</item>
+        <item quantity="one">%1$d יום</item>
         <item quantity="two">%1$d ימים</item>
         <item quantity="many">%1$d ימים</item>
         <item quantity="other">%1$d ימים</item>
@@ -772,7 +772,7 @@
     <string name="settings_auto_sync_status_window">ממתין לחלון הזמן המועדף</string>
     <string name="settings_auto_sync_start">החלון מתחיל ב-</string>
     <plurals name="settings_opensubtitles_remaining">
-        <item quantity="one">נותרה הורדה %1$d היום</item>
+        <item quantity="one">נותרה %1$d הורדה היום</item>
         <item quantity="two">נותרו %1$d הורדות היום</item>
         <item quantity="many">נותרו %1$d הורדות היום</item>
         <item quantity="other">נותרו %1$d הורדות היום</item>
@@ -876,7 +876,7 @@
     <string name="settings_auto_sync_sections_heading">תוכן לרענון</string>
     <string name="settings_select_live_clock_size">בחר גודל שעון</string>
     <plurals name="settings_opensubtitles_daily_allowance">
-        <item quantity="one">הורדה %1$d ביום</item>
+        <item quantity="one">%1$d הורדה ביום</item>
         <item quantity="two">%1$d הורדות ביום</item>
         <item quantity="many">%1$d הורדות ביום</item>
         <item quantity="other">%1$d הורדות ביום</item>
@@ -1066,7 +1066,7 @@
     <string name="webhook_history">היסטוריה (חלון ניסיון חוזר של 24 שעות)</string>
     <string name="webhook_interval">מרווח התקדמות</string>
     <plurals name="webhook_seconds">
-        <item quantity="one">שנייה %1$d</item>
+        <item quantity="one">%1$d שנייה</item>
         <item quantity="two">%1$d שניות</item>
         <item quantity="many">%1$d שניות</item>
         <item quantity="other">%1$d שניות</item>

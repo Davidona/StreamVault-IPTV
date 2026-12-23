@@ -58,7 +58,7 @@
     <string name="trakt_custom_lists_not_loaded">רענן כדי לטעון את הרשימות שלך.</string>
     <string name="trakt_custom_lists_no_items">לרשימה הזו אין פריטים נתמכים של סרט, תוכנית, עונה או פרק.</string>
     <plurals name="trakt_custom_list_open_with_privacy">
-        <item quantity="one">%1$s · פריט %2$d · %3$s</item>
+        <item quantity="one">%1$s · %2$d פריט · %3$s</item>
         <item quantity="two">%1$s · %2$d פריטים · %3$s</item>
         <item quantity="many">%1$s · %2$d פריטים · %3$s</item>
         <item quantity="other">%1$s · %2$d פריטים · %3$s</item>
@@ -78,8 +78,8 @@
     <string name="trakt_custom_lists_move_down">העברה למטה</string>
     <string name="trakt_custom_list_items_truncated">מציג את 200 הפריטים הראשונים.</string>
     <plurals name="trakt_sync_imported_count">
-        <item quantity="one">פריט מקומי %1$d מיובא.</item>
-        <item quantity="two">פריטים מקומיים %1$d מיובאים.</item>
-        <item quantity="other">פריטים מקומיים %1$d מיובאים.</item>
+        <item quantity="one">%1$d פריט מקומי יובא.</item>
+        <item quantity="two">%1$d פריטים מקומיים יובאו.</item>
+        <item quantity="other">%1$d פריטים מקומיים יובאו.</item>
     </plurals>
 </resources>

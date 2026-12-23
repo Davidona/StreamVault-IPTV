@@ -9,7 +9,7 @@
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">סדרות</string>
   <plurals name="sync_items_indexed_format">
-      <item quantity="one">פריט %1$d הוכן</item>
+      <item quantity="one">%1$d פריט הוכן</item>
       <item quantity="two">%1$d פריטים הוכנו</item>
       <item quantity="many">%1$d פריטים הוכנו</item>
       <item quantity="other">%1$d פריטים הוכנו</item>
@@ -72,7 +72,7 @@
     <string name="plugins_empty_title">לא הותקנו תוספים</string>
     <string name="plugins_empty_description">יש להתקין אפליקציית לוויין תואמת של StreamVault, או לבדוק שוב תוסף שהותקן מחוץ ל-StreamVault.</string>
     <plurals name="plugins_provider_sources_count">
-        <item quantity="one">מקור ספק %1$d זמין</item>
+        <item quantity="one">%1$d מקור ספק זמין</item>
         <item quantity="two">%1$d מקורות ספק זמינים</item>
         <item quantity="many">%1$d מקורות ספק זמינים</item>
         <item quantity="other">%1$d מקורות ספק זמינים</item>

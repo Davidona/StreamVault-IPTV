@@ -71,8 +71,8 @@
   <string name="continue_watching_title">متابعة المشاهدة</string>
   <plurals name="dashboard_channels_format">
       <item quantity="zero">%1$d قناة</item>
-      <item quantity="one">قناة %1$d</item>
-      <item quantity="two">قناتان %1$d</item>
+      <item quantity="one">%1$d قناة</item>
+      <item quantity="two">%1$d قناتان</item>
       <item quantity="few">%1$d قنوات</item>
       <item quantity="many">%1$d قناة</item>
       <item quantity="other">%1$d قناة</item>
@@ -98,8 +98,8 @@
   <string name="dashboard_open_series">فتح المسلسلات</string>
   <plurals name="dashboard_pinned_channels_format">
       <item quantity="zero">مثبّت · %1$d قناة</item>
-      <item quantity="one">مثبّت · قناة %1$d</item>
-      <item quantity="two">مثبّت · قناتان %1$d</item>
+      <item quantity="one">مثبّت · %1$d قناة</item>
+      <item quantity="two">مثبّت · %1$d قناتان</item>
       <item quantity="few">مثبّت · %1$d قنوات</item>
       <item quantity="many">مثبّت · %1$d قناة</item>
       <item quantity="other">مثبّت · %1$d قناة</item>
@@ -225,8 +225,8 @@
   <string name="favorites_no_favorites">المكتبة المحفوظة فارغة</string>
   <plurals name="favorites_overview_groups">
       <item quantity="zero">عبر %1$d مجموعة مخصصة.</item>
-      <item quantity="one">عبر مجموعة مخصصة %1$d.</item>
-      <item quantity="two">عبر مجموعتين مخصصتين %1$d.</item>
+      <item quantity="one">عبر %1$d مجموعة مخصصة.</item>
+      <item quantity="two">عبر %1$d مجموعتين مخصصتين.</item>
       <item quantity="few">عبر %1$d مجموعات مخصصة.</item>
       <item quantity="many">عبر %1$d مجموعة مخصصة.</item>
       <item quantity="other">عبر %1$d مجموعة مخصصة.</item>
@@ -273,8 +273,8 @@
   <string name="library_filter_title">تصفية المكتبة</string>
   <plurals name="library_full_browse_subtitle">
       <item quantity="zero">%1$d عنوانًا متاحًا</item>
-      <item quantity="one">عنوان %1$d متاح</item>
-      <item quantity="two">عنوانان %1$d متاحان</item>
+      <item quantity="one">%1$d عنوان متاح</item>
+      <item quantity="two">%1$d عنوانان متاحان</item>
       <item quantity="few">%1$d عناوين متاحة</item>
       <item quantity="many">%1$d عنوانًا متاحًا</item>
       <item quantity="other">%1$d عنوانًا متاحًا</item>
@@ -291,8 +291,8 @@
   <string name="library_load_more">تحميل المزيد (%1$d/%2$d)</string>
   <plurals name="library_saved_active_summary">
       <item quantity="zero">%1$d عنصرًا في هذا العرض المحفوظ</item>
-      <item quantity="one">عنصر %1$d في هذا العرض المحفوظ</item>
-      <item quantity="two">عنصران %1$d في هذا العرض المحفوظ</item>
+      <item quantity="one">%1$d عنصر في هذا العرض المحفوظ</item>
+      <item quantity="two">%1$d عنصران في هذا العرض المحفوظ</item>
       <item quantity="few">%1$d عناصر في هذا العرض المحفوظ</item>
       <item quantity="many">%1$d عنصرًا في هذا العرض المحفوظ</item>
       <item quantity="other">%1$d عنصرًا في هذا العرض المحفوظ</item>
@@ -348,8 +348,8 @@
   <string name="saved_group_demote_home">إزالة من الصفحة الرئيسية</string>
   <plurals name="saved_group_manage_promoted">
       <item quantity="zero">مثبّت في الصفحة الرئيسية • %1$d عنصرًا</item>
-      <item quantity="one">مثبّت في الصفحة الرئيسية • عنصر %1$d</item>
-      <item quantity="two">مثبّت في الصفحة الرئيسية • عنصران %1$d</item>
+      <item quantity="one">مثبّت في الصفحة الرئيسية • %1$d عنصر</item>
+      <item quantity="two">مثبّت في الصفحة الرئيسية • %1$d عنصران</item>
       <item quantity="few">مثبّت في الصفحة الرئيسية • %1$d عناصر</item>
       <item quantity="many">مثبّت في الصفحة الرئيسية • %1$d عنصرًا</item>
       <item quantity="other">مثبّت في الصفحة الرئيسية • %1$d عنصرًا</item>

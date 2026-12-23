@@ -91,7 +91,7 @@
     <string name="settings_epg_matches_manual">%1$d ידני</string>
     <string name="settings_epg_matches_unresolved">%1$d ללא EPG</string>
     <plurals name="settings_epg_matches_weak">
-        <item quantity="one">התאמה חלשה %1$d</item>
+        <item quantity="one">%1$d התאמה חלשה</item>
         <item quantity="two">%1$d התאמות חלשות</item>
         <item quantity="many">%1$d התאמות חלשות</item>
         <item quantity="other">%1$d התאמות חלשות</item>
@@ -148,7 +148,7 @@
     <string name="settings_combined_include_series_on">הקטע סדרות מציג את הסדרות של כל הספקים במקור זה.</string>
     <string name="settings_combined_include_series_off">הקטע סדרות מציג רק את הסדרות של הספק הראשון.</string>
     <plurals name="settings_recording_items_count">
-        <item quantity="one">%1$d מתוך הקלטה %2$d</item>
+        <item quantity="one">%1$d מתוך %2$d הקלטה</item>
         <item quantity="two">%1$d מתוך %2$d הקלטות</item>
         <item quantity="many">%1$d מתוך %2$d הקלטות</item>
         <item quantity="other">%1$d מתוך %2$d הקלטות</item>

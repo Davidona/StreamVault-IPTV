@@ -406,8 +406,8 @@
     <string name="settings_backup_section_stremio_addons">إضافات Stremio</string>
     <plurals name="settings_backup_conflict_count">
         <item quantity="zero">%1$d تعارضًا</item>
-        <item quantity="one">تعارض %1$d</item>
-        <item quantity="two">تعارضان %1$d</item>
+        <item quantity="one">%1$d تعارض</item>
+        <item quantity="two">%1$d تعارضان</item>
         <item quantity="few">%1$d تعارضات</item>
         <item quantity="many">%1$d تعارضًا</item>
         <item quantity="other">%1$d تعارضًا</item>
@@ -415,8 +415,8 @@
     <string name="settings_backup_no_conflicts">لا توجد تعارضات</string>
     <plurals name="settings_backup_item_count">
         <item quantity="zero">%1$d عنصرًا</item>
-        <item quantity="one">عنصر %1$d</item>
-        <item quantity="two">عنصران %1$d</item>
+        <item quantity="one">%1$d عنصر</item>
+        <item quantity="two">%1$d عنصران</item>
         <item quantity="few">%1$d عناصر</item>
         <item quantity="many">%1$d عنصرًا</item>
         <item quantity="other">%1$d عنصرًا</item>
@@ -443,8 +443,8 @@
     <string name="settings_category_visibility_summary_title">تُطبَّق تغييرات الظهور فورًا</string>
     <plurals name="settings_category_visibility_summary_body">
         <item quantity="zero">تم إخفاء %1$d فئة حاليًا لهذه القائمة. لا يتطلب الإخفاء والاستعادة إدخال PIN.</item>
-        <item quantity="one">تم إخفاء فئة %1$d حاليًا لهذه القائمة. لا يتطلب الإخفاء والاستعادة إدخال PIN.</item>
-        <item quantity="two">تم إخفاء فئتين %1$d حاليًا لهذه القائمة. لا يتطلب الإخفاء والاستعادة إدخال PIN.</item>
+        <item quantity="one">تم إخفاء %1$d فئة حاليًا لهذه القائمة. لا يتطلب الإخفاء والاستعادة إدخال PIN.</item>
+        <item quantity="two">تم إخفاء %1$d فئتين حاليًا لهذه القائمة. لا يتطلب الإخفاء والاستعادة إدخال PIN.</item>
         <item quantity="few">تم إخفاء %1$d فئات حاليًا لهذه القائمة. لا يتطلب الإخفاء والاستعادة إدخال PIN.</item>
         <item quantity="many">تم إخفاء %1$d فئة حاليًا لهذه القائمة. لا يتطلب الإخفاء والاستعادة إدخال PIN.</item>
         <item quantity="other">تم إخفاء %1$d فئة حاليًا لهذه القائمة. لا يتطلب الإخفاء والاستعادة إدخال PIN.</item>
@@ -595,8 +595,8 @@
     <string name="settings_recording_retention_title">سياسة الاحتفاظ</string>
     <plurals name="settings_recording_retention_days">
         <item quantity="zero">%1$d يومًا</item>
-        <item quantity="one">يوم %1$d</item>
-        <item quantity="two">يومان %1$d</item>
+        <item quantity="one">%1$d يوم</item>
+        <item quantity="two">%1$d يومان</item>
         <item quantity="few">%1$d أيام</item>
         <item quantity="many">%1$d يومًا</item>
         <item quantity="other">%1$d يومًا</item>
@@ -782,8 +782,8 @@
     <string name="settings_opensubtitles_sign_out_subtitle">ستُزال بيانات اعتماد OpenSubtitles المحفوظة من هذا الجهاز.</string>
     <plurals name="settings_opensubtitles_remaining">
         <item quantity="zero">تبقّى %1$d تنزيلًا اليوم</item>
-        <item quantity="one">تبقّى تنزيل %1$d اليوم</item>
-        <item quantity="two">تبقّى تنزيلان %1$d اليوم</item>
+        <item quantity="one">تبقّى %1$d تنزيل اليوم</item>
+        <item quantity="two">تبقّى %1$d تنزيلان اليوم</item>
         <item quantity="few">تبقّى %1$d تنزيلات اليوم</item>
         <item quantity="many">تبقّى %1$d تنزيلًا اليوم</item>
         <item quantity="other">تبقّى %1$d تنزيلًا اليوم</item>
@@ -791,8 +791,8 @@
     <string name="settings_opensubtitles_remaining_one">تبقّى تنزيل واحد اليوم</string>
     <plurals name="settings_opensubtitles_daily_allowance">
         <item quantity="zero">%1$d تنزيلًا يوميًا</item>
-        <item quantity="one">تنزيل %1$d يوميًا</item>
-        <item quantity="two">تنزيلان %1$d يوميًا</item>
+        <item quantity="one">%1$d تنزيل يوميًا</item>
+        <item quantity="two">%1$d تنزيلان يوميًا</item>
         <item quantity="few">%1$d تنزيلات يوميًا</item>
         <item quantity="many">%1$d تنزيلًا يوميًا</item>
         <item quantity="other">%1$d تنزيلًا يوميًا</item>
@@ -1090,8 +1090,8 @@
     <string name="webhook_interval">الفاصل الزمني للتقدم</string>
     <plurals name="webhook_seconds">
         <item quantity="zero">%1$d ثانية</item>
-        <item quantity="one">ثانية %1$d</item>
-        <item quantity="two">ثانيتان %1$d</item>
+        <item quantity="one">%1$d ثانية</item>
+        <item quantity="two">%1$d ثانيتان</item>
         <item quantity="few">%1$d ثوانٍ</item>
         <item quantity="many">%1$d ثانية</item>
         <item quantity="other">%1$d ثانية</item>

@@ -95,8 +95,8 @@
     <string name="settings_epg_matches_unresolved">%1$d بدون EPG</string>
     <plurals name="settings_epg_matches_weak">
         <item quantity="zero">%1$d تطابقًا ضعيفًا</item>
-        <item quantity="one">تطابق ضعيف %1$d</item>
-        <item quantity="two">تطابقان ضعيفان %1$d</item>
+        <item quantity="one">%1$d تطابق ضعيف</item>
+        <item quantity="two">%1$d تطابقان ضعيفان</item>
         <item quantity="few">%1$d تطابقات ضعيفة</item>
         <item quantity="many">%1$d تطابقًا ضعيفًا</item>
         <item quantity="other">%1$d تطابقًا ضعيفًا</item>
