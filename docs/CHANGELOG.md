@@ -217,6 +217,7 @@ All notable product changes are recorded in this document.
 - On phones, movie and series pages now show "Also on" so you can open the same title from another provider in a combined source.
 - When the TV cannot play a stream your phone converted for it, the app now tells you and continues on the phone instead of leaving both silent.
 - When the TV can no longer read a stream your phone converts for it, for example after you leave home, the phone now stops downloading it after a few minutes.
+- A converted live channel no longer freezes on the TV when the source restarts in the middle of the stream.
 
 ## [1.3.0]
 

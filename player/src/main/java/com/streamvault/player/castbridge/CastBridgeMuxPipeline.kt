@@ -31,6 +31,8 @@ internal class CastBridgeMuxPipeline(
     private var discontinuityPending = false
     private var timeOffsetUs: Long? = null
     private var lastOutputEndUs = Long.MIN_VALUE
+    /** Live: the latest video time of this timeline, to notice a source that starts over. */
+    private var latestVideoPtsUs = Long.MIN_VALUE
     private var fragmentSequence = 1
     /** Timed video waiting for the AAC format, from the first keyframe on. */
     private val heldVideo = ArrayList<BridgeSample>()
@@ -68,11 +70,24 @@ internal class CastBridgeMuxPipeline(
         // A delimiter-only or parameter-set-only unit is not a frame; it would also give the next
         // frame a 1-tick decode slot.
         if (!containsVideoSlice(converted, isHevc)) return
+        if (policy is SegmentationPolicy.Live) {
+            // Decode times cannot go back, so after a jump back nothing would fill a segment.
+            if (latestVideoPtsUs != Long.MIN_VALUE && latestVideoPtsUs - ptsUs > MAX_BACKWARD_JUMP_US) {
+                restartTimeline(discontinuity = true)
+            }
+            latestVideoPtsUs = maxOf(latestVideoPtsUs, ptsUs)
+        }
         dtsAssigner.push(ptsUs, isKeyFrame, converted)
     }
 
     fun onAudioFrame(ptsUs: Long, data: ByteArray) {
         if (failed) return
+        // Audio still in the encoder from before a jump back would block all audio that follows it.
+        if (policy is SegmentationPolicy.Live && latestVideoPtsUs != Long.MIN_VALUE &&
+            ptsUs - latestVideoPtsUs > MAX_AUDIO_LEAD_US
+        ) {
+            return
+        }
         val sample = BridgeSample(ptsUs, ptsUs, true, data)
         if (initTracks == null) {
             heldAudio += sample
@@ -93,6 +108,7 @@ internal class CastBridgeMuxPipeline(
      */
     fun restartTimeline(discontinuity: Boolean, newPolicy: SegmentationPolicy = policy) {
         policy = newPolicy
+        latestVideoPtsUs = Long.MIN_VALUE
         dtsAssigner.reset()
         heldVideo.clear()
         heldAudio.clear()
@@ -251,6 +267,9 @@ internal class CastBridgeMuxPipeline(
         /** Output timelines start here so reordered decode times never go negative. */
         const val LIVE_TIMELINE_START_US = 10_000_000L
         private const val MAX_HOLD_US = 8_000_000L
+        /** Far beyond B-frame reordering, and short enough that a smaller jump only stalls briefly. */
+        private const val MAX_BACKWARD_JUMP_US = 3_000_000L
+        private const val MAX_AUDIO_LEAD_US = 5_000_000L
         private const val MAX_VIDEO_SAMPLE_GAP_US = 1_000_000L
         private const val MAX_AUDIO_SAMPLE_GAP_US = 200_000L
         private const val DEFAULT_SAMPLE_DURATION_US = 40_000L

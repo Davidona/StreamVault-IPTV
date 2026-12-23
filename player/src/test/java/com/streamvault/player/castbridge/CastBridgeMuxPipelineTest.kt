@@ -117,6 +117,26 @@ class CastBridgeMuxPipelineTest {
     }
 
     @Test
+    fun `a jump back in the source timestamps starts a new timeline`() {
+        pipeline.onVideoFormat(testVideoFormat())
+        pipeline.onAudioFormat(testAudioFormat())
+        feed(fromUs = 100_000_000L, untilUs = 105_000_000L)
+        val before = store.liveSegmentCount
+
+        // The panel started the source over, and one old audio frame is still on its way out.
+        pipeline.onVideoSample(10_000_000L, true, annexBFrame(true))
+        pipeline.onAudioFrame(105_000_000L, ByteArray(20) { 3 })
+        feed(fromUs = 10_040_000L, untilUs = 17_000_000L)
+
+        assertThat(store.liveSegmentCount).isAtLeast(before + 2)
+        assertThat(store.playlist()!!).contains("#EXT-X-DISCONTINUITY")
+        val tracks = parseFmp4InitTracks(store.read("init-0.mp4")!!.body)
+        val audioTrack = tracks.first { it.handler == Fmp4Handler.AUDIO }
+        val last = parseFragment(store.read(liveSegmentName(store.liveSegmentCount - 1L))!!.body)
+        assertThat(last.trafs.first { it.trackId == audioTrack.trackId }.trun.sampleCount).isAtLeast(90)
+    }
+
+    @Test
     fun `a restart continues the timeline after a discontinuity`() {
         pipeline.onVideoFormat(testVideoFormat())
         pipeline.onAudioFormat(testAudioFormat())
