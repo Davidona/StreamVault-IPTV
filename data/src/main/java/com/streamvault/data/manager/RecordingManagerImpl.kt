@@ -868,7 +868,11 @@ class RecordingManagerImpl @Inject constructor(
                 scheduledEndMs = retryEndMs,
                 alarmStartAtMs = retryStartMs
             )
-            recordingRunDao.insert(retriedRun)
+            recordingMutex.withLock {
+                val (programmeStartMs, programmeEndMs) = programmeWindow(retriedRun)
+                validateRecordingWindowOrThrow(programmeStartMs, programmeEndMs, retriedRun.providerId)
+                recordingRunDao.insert(retriedRun)
+            }
             scheduleStartAlarmOrFail(retriedRun.id, retriedRun.scheduledStartMs)
         }.fold(
             onSuccess = { Result.success(Unit) },

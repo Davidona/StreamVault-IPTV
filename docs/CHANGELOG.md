@@ -481,6 +481,7 @@ All notable product changes are recorded in this document.
 - A recording cut off in its last minute is now kept as a finished recording instead of showing as failed.
 - A recording scheduled with "Replace" can no longer be left half saved if the app closes at that moment.
 - Setting a daily or weekly recording for a programme that was already set to record no longer records it twice.
+- "Retry" on a failed recording now says so right away when the connection limit or another recording is in the way.
 
 ## [1.3.0]
 

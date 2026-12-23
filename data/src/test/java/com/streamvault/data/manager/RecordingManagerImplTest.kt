@@ -655,6 +655,22 @@ class RecordingManagerImplTest {
     }
 
     @Test
+    fun `retry is refused while the provider connection is taken`(): Unit = runBlocking {
+        whenever(providerDao.getById(any())).thenReturn(providerEntity().copy(type = ProviderType.XTREAM_CODES))
+        val failed = scheduledRun(id = "failed", status = RecordingStatus.FAILED)
+        val other = scheduledRun(id = "other").copy(channelId = 200L)
+        whenever(recordingRunDao.getById(failed.id)).thenReturn(failed)
+        whenever(recordingScheduleDao.getById(failed.scheduleId)).thenReturn(singleSchedule(failed))
+        whenever(recordingRunDao.getOverlapping(any(), any())).thenReturn(listOf(other))
+
+        val result = createManager(snapshotDao = snapshotDaoWithLimit(1)).retryRecording(failed.id)
+
+        assertThat((result as Result.Error).exception)
+            .isInstanceOf(com.streamvault.domain.model.RecordingConflictException::class.java)
+        verify(recordingRunDao, never()).insert(any())
+    }
+
+    @Test
     fun `startManualRecording routes capture through foreground service`() = runBlocking {
         val request = recordingRequest()
         whenever(recordingSourceResolver.resolveLiveSource(any(), any(), any())).thenReturn(resolvedSource())
