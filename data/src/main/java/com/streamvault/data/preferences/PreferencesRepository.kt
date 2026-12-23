@@ -2985,6 +2985,17 @@ class PreferencesRepository @Inject constructor(
         context.dataStore.edit { it[stringSetPreferencesKey("trakt_unknown_uploads_$account")] = value }
     }
 
+    /**
+     * Completions that could not be told to [account] yet because the title had no TMDB number. They
+     * are still uploaded once it has one, although the upload mark has passed them.
+     */
+    suspend fun getTraktUnresolvedCompletions(account: String): Set<String>? =
+        context.dataStore.data.first()[stringSetPreferencesKey("trakt_unresolved_$account")]
+
+    suspend fun setTraktUnresolvedCompletions(account: String, values: Set<String>) {
+        context.dataStore.edit { it[stringSetPreferencesKey("trakt_unresolved_$account")] = values }
+    }
+
     override val enabled: Flow<Boolean> = context.dataStore.data.map { preferences ->
         preferences[PreferencesKeys.WATCH_PROGRESS_SYNC_ENABLED] ?: true
     }.distinctUntilChanged()

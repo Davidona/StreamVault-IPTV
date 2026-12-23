@@ -137,6 +137,11 @@ class TraktHistorySyncService @Inject constructor(
                 val newestByIdentity = linkedMapOf<TraktMediaIdentity, TraktHistoryUpload>()
                 val coverageToleranceByIdentity = mutableMapOf<TraktMediaIdentity, Long>()
                 var unresolvedLocal = 0
+                // Older than the mark says nothing about these: they were never compared with Trakt.
+                val uploadMark = preferences?.getTraktUploadMarkMs(owner) ?: 0L
+                val remembered = preferences?.getTraktUnresolvedCompletions(owner).orEmpty()
+                val stillUnresolved = mutableListOf<Pair<String, Long>>()
+                val rememberedByIdentity = mutableMapOf<TraktMediaIdentity, Pair<String, Long>>()
                 while (localRows.isNotEmpty()) {
                     if (!sameAccount()) return@withLock TraktHistorySyncResult.Failure(
                         TraktSyncFailure.ACCOUNT_CHANGED, imported, uploaded)
@@ -179,13 +184,22 @@ class TraktHistorySyncService @Inject constructor(
                             }
                             else -> null
                         }
+                        val rowKey = "${row.contentType.name}:${row.providerId}:${row.contentId}"
                         if (identity == null) {
                             unresolvedLocal++
+                            if (row.lastWatchedAt > uploadMark || rowKey in remembered) {
+                                stillUnresolved += rowKey to row.lastWatchedAt
+                            }
                         } else {
                             val upload = TraktHistoryUpload(identity, row.lastWatchedAt)
                             val existing = newestByIdentity[identity]
                             if (existing == null || upload.watchedAtMs > existing.watchedAtMs) {
                                 newestByIdentity[identity] = upload
+                                if (rowKey in remembered) {
+                                    rememberedByIdentity[identity] = rowKey to row.lastWatchedAt
+                                } else {
+                                    rememberedByIdentity.remove(identity)
+                                }
                                 coverageToleranceByIdentity[identity] =
                                     TraktHistoryIndex.scrobbleCoverageToleranceMs(row.totalDurationMs)
                             }
@@ -204,9 +218,8 @@ class TraktHistorySyncService @Inject constructor(
                 }
                 // A scrobbled play is recorded when STOP is sent, before lastWatchedAt stops moving.
                 // Older than the mark but not on Trakt means it was deleted there: leave it deleted.
-                val uploadMark = preferences?.getTraktUploadMarkMs(owner) ?: 0L
                 val missingEvents = newestByIdentity.values.filterNot {
-                    it.watchedAtMs <= uploadMark ||
+                    (it.watchedAtMs <= uploadMark && it.media !in rememberedByIdentity) ||
                         index.contains(it.media, it.watchedAtMs, coverageToleranceByIdentity[it.media] ?: 0L)
                 }
                 // Titles Trakt did not know go last, so they cannot take every slot and hold the others back.
@@ -235,6 +248,15 @@ class TraktHistorySyncService @Inject constructor(
                 } else {
                     unmatched += unresolvedLocal
                 }
+                // Before the mark moves: what has no number, or waits for the next batch, is kept. Rows
+                // that were sent, are on Trakt or are gone drop out.
+                val waiting = (untried + retries).drop(MAX_UPLOADS_PER_SYNC)
+                    .mapNotNull { rememberedByIdentity[it.media] }
+                val keep = (stillUnresolved + waiting)
+                    .sortedByDescending { it.second }
+                    .take(MAX_REMEMBERED_UNRESOLVED)
+                    .mapTo(mutableSetOf()) { it.first }
+                if (keep != remembered) preferences?.setTraktUnresolvedCompletions(owner, keep)
                 // Only once nothing is left over: a backlog larger than one batch continues next time.
                 if (untried.size <= MAX_UPLOADS_PER_SYNC) {
                     // Never beyond now, so a row from a device with a wrong clock cannot hide later viewings.
@@ -259,5 +281,6 @@ class TraktHistorySyncService @Inject constructor(
         const val LOCAL_HISTORY_PAGE_SIZE = 5_000
         const val MAX_UPLOADS_PER_SYNC = 100
         const val MAX_REMEMBERED_UNKNOWN = 2_000
+        const val MAX_REMEMBERED_UNRESOLVED = 500
     }
 }
