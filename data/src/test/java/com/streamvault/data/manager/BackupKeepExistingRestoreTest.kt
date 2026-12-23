@@ -78,13 +78,21 @@ class BackupKeepExistingRestoreTest {
         val transactions = object : DatabaseTransactionRunner {
             override suspend fun <T> inTransaction(block: suspend () -> T): T = block()
         }
+        val coordinator = PendingBackupRestoreCoordinator(
+            database.backupRestoreLedgerDao(), database.providerDao(), database.favoriteDao(), database.virtualGroupDao(),
+            database.playbackHistoryDao(), database.channelDao(), database.movieDao(), database.seriesDao(),
+            database.episodeDao(), database.searchHistoryDao(), database.channelPreferenceDao(),
+            database.channelEpgMappingDao(), database.epgSourceDao(), preferences, snapshots, recordings, Gson(),
+            database.categoryDao(), transactions
+        )
         manager = BackupManagerImpl(
             context, preferences, mock(), database.providerDao(), database.favoriteDao(), database.virtualGroupDao(),
             database.playbackHistoryDao(), database.movieDao(), database.episodeDao(), categories,
             database.recordingScheduleDao(), recordings, transactions, Gson(),
             providerSnapshotRepository = snapshots, channelDao = database.channelDao(), seriesDao = database.seriesDao(),
             channelPreferenceDao = database.channelPreferenceDao(),
-            playbackQualityPreferenceDao = database.playbackQualityPreferenceDao()
+            playbackQualityPreferenceDao = database.playbackQualityPreferenceDao(),
+            backupRestoreLedgerDao = database.backupRestoreLedgerDao(), pendingBackupRestoreCoordinator = coordinator
         )
         input = File.createTempFile("keep-existing-", ".json", context.cacheDir)
         // DataStore outlives a test, so start from a known state.

@@ -368,6 +368,7 @@ class FavoriteRepositoryImplTest {
             favorite(id = 3, contentId = 103, position = 2_048)
         )
 
+        stubStored(favorites)
         val result = repository.reorderFavorites(favorites)
 
         assertThat(result.isSuccess).isTrue()

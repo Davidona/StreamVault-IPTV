@@ -138,7 +138,7 @@ class FavoritesViewModelTest {
                 )
             )
         }
-        whenever(channelRepository.getChannelsByIds(any())).thenReturn(
+        whenever(channelRepository.getChannelsByIds(any(), any())).thenReturn(
             flowOf(listOf(Channel(id = 70L, name = "Seven", providerId = 7L), Channel(id = 80L, name = "Eight", providerId = 8L)))
         )
 

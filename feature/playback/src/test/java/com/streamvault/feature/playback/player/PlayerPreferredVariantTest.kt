@@ -11,7 +11,7 @@ import org.junit.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.mock
-import org.mockito.kotlin.times
+import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyBlocking
 import org.mockito.kotlin.verifyNoInteractions
 import org.mockito.kotlin.whenever
@@ -38,9 +38,10 @@ class PlayerPreferredVariantTest {
         whenever(viewModel.prepareRequestVersion).thenReturn(3L)
 
         viewModel.saveVariantThatPlayed()
-        viewModel.saveVariantThatPlayed()
 
-        verifyBlocking(preferences, times(1)) { setPreferredLiveVariant(2L, "news", 41L) }
+        verifyBlocking(preferences) { setPreferredLiveVariant(2L, "news", 41L) }
+        // Cleared, so the next READY of the same session does not write it again.
+        verify(viewModel).variantAwaitingPlayback = null
     }
 
     @Test

@@ -49,6 +49,7 @@ class PlayerRetryPositionTest {
         whenever(viewModel.prepareRequestVersion).thenReturn(3L)
         whenever(viewModel.readySideEffectsRequestVersion).thenAnswer { readyVersion }
         whenever(viewModel.resumeChoiceGate).thenReturn(ResumeChoiceGate())
+        whenever(viewModel.resumePrompt).thenReturn(MutableStateFlow(ResumePromptState()))
         whenever(viewModel.isSingleStreamFlow).thenReturn(MutableStateFlow(false))
         whenever(viewModel.castConnectionState).thenReturn(MutableStateFlow(CastConnectionState.DISCONNECTED))
         whenever(viewModel.playerPlaybackContextCoordinator).thenReturn(mock())

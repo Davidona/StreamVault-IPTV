@@ -1185,6 +1185,7 @@ class HomeViewModelTest {
     @Test fun `locking a category ends the unlocks given earlier`() = runTest {
         prepareProviderReorder(20)
         whenever(categoryRepository.setCategoryProtection(any(), any(), any(), any())).thenReturn(Result.success(Unit))
+        whenever(application.getString(any(), any())).thenReturn("test-message")
         clearInvocations(parentalControlManager)
 
         viewModel.toggleCategoryLock(Category(id = 4L, name = "News", type = ContentType.LIVE))

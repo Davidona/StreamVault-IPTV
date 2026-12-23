@@ -630,6 +630,8 @@ class MoviesViewModelTest {
     @Test
     fun `a movie watched in another version is neither unwatched nor in progress`() = runTest(scheduler) {
         stubCommon()
+        whenever(repository.getCategories(1L)).thenReturn(flowOf(listOf(category)))
+        whenever(repository.getCategoryItemCounts(1L)).thenReturn(flowOf(mapOf(5L to 1)))
         fun version(id: Long) = VodMovieVariant(
             rawMovieId = id, name = "A", streamUrl = "u$id", streamId = id, containerExtension = null,
             releaseDate = null, year = null, durationSeconds = 0, rating = 0f, addedAt = 0L,

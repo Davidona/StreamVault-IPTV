@@ -121,7 +121,7 @@ class MovieDetailViewModelParentalTest {
     }
 
     @Test
-    fun `related lists protected movies only up to level 1`() = runBlocking {
+    fun `related lists protected movies only up to level 1`(): Unit = runBlocking {
         assertThat(relatedIds(viewModel(0))).containsExactly(11L, 12L, 13L).inOrder()
         assertThat(relatedIds(viewModel(1))).containsExactly(11L, 12L, 13L).inOrder()
         assertThat(relatedIds(viewModel(2))).containsExactly(13L)

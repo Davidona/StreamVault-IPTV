@@ -2,6 +2,8 @@ package com.streamvault.data.manager
 
 import android.content.Context
 import androidx.room.Room
+import androidx.work.Configuration
+import androidx.work.WorkManager
 import com.google.common.truth.Truth.assertThat
 import com.google.gson.Gson
 import com.streamvault.data.local.DatabaseTransactionRunner
@@ -55,6 +57,8 @@ class BackupCombinedSettingsRestoreTest {
     @Before
     fun setUp() = runBlocking {
         val context: Context = RuntimeEnvironment.getApplication()
+        // Restored sync settings are handed to it.
+        if (!WorkManager.isInitialized()) WorkManager.initialize(context, Configuration.Builder().build())
         database = Room.inMemoryDatabaseBuilder(context, StreamVaultDatabase::class.java).allowMainThreadQueries().build()
         preferences = PreferencesRepository(context, database.channelPreferenceDao(), database.playbackQualityPreferenceDao(),
             database.searchHistoryDao(), mock())
@@ -80,13 +84,21 @@ class BackupCombinedSettingsRestoreTest {
         val transactions = object : DatabaseTransactionRunner {
             override suspend fun <T> inTransaction(block: suspend () -> T): T = block()
         }
+        val coordinator = PendingBackupRestoreCoordinator(
+            database.backupRestoreLedgerDao(), database.providerDao(), database.favoriteDao(), database.virtualGroupDao(),
+            database.playbackHistoryDao(), database.channelDao(), database.movieDao(), database.seriesDao(),
+            database.episodeDao(), database.searchHistoryDao(), database.channelPreferenceDao(),
+            database.channelEpgMappingDao(), database.epgSourceDao(), preferences, snapshots, recordings, Gson(),
+            database.categoryDao(), transactions
+        )
         manager = BackupManagerImpl(
             context, preferences, mock(), database.providerDao(), database.favoriteDao(), database.virtualGroupDao(),
             database.playbackHistoryDao(), database.movieDao(), database.episodeDao(), categories,
             database.recordingScheduleDao(), recordings, transactions, Gson(),
             providerSnapshotRepository = snapshots, channelDao = database.channelDao(), seriesDao = database.seriesDao(),
             combinedM3uProfileDao = database.combinedM3uProfileDao(),
-            combinedM3uProfileMemberDao = database.combinedM3uProfileMemberDao()
+            combinedM3uProfileMemberDao = database.combinedM3uProfileMemberDao(),
+            backupRestoreLedgerDao = database.backupRestoreLedgerDao(), pendingBackupRestoreCoordinator = coordinator
         )
         output = File.createTempFile("combined-restore-", ".json", context.cacheDir)
     }
@@ -135,5 +147,6 @@ class BackupCombinedSettingsRestoreTest {
             )
         )
         assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat((result as Result.Success).data.failedSections).isEmpty()
     }
 }

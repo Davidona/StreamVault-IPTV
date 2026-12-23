@@ -681,6 +681,8 @@ class SearchViewModelTest {
 
         unlocked.value = setOf(7L)
         advanceUntilIdle()
+        // The collector is background work, which advanceUntilIdle does not wait for.
+        runCurrent()
 
         assertThat(states).isNotEmpty()
         assertThat(states.none { it.isLoading || it.movies.isEmpty() }).isTrue()

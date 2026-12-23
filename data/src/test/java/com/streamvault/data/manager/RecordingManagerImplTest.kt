@@ -144,9 +144,9 @@ class RecordingManagerImplTest {
         verify(recordingRunDao, never()).delete("other")
         verify(recordingRunDao, never()).delete("running")
         val saved = argumentCaptor<RecordingRunEntity>()
-        verify(recordingRunDao).update(saved.capture())
-        assertThat(saved.firstValue.status).isEqualTo(RecordingStatus.COMPLETED)
-        assertThat(saved.firstValue.bytesWritten).isEqualTo(512L)
+        // The manager's own first pass may write the running row as well.
+        verify(recordingRunDao, atLeastOnce()).update(saved.capture())
+        assertThat(saved.allValues.any { it.status == RecordingStatus.COMPLETED && it.bytesWritten == 512L }).isTrue()
     }
 
     @Test
@@ -1433,7 +1433,8 @@ class RecordingManagerImplTest {
 
         createManager().reconcileRecordingState()
 
-        verify(recordingRunDao).update(
+        // The manager's own first pass may get there as well; the mock keeps handing out the old row.
+        verify(recordingRunDao, atLeastOnce()).update(
             argThat {
                 id == interrupted.id && status == RecordingStatus.COMPLETED &&
                     failureReason == RecordingFailureReasonCodes.INTERRUPTED

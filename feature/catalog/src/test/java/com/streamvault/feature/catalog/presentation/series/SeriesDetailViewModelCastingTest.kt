@@ -386,7 +386,7 @@ class SeriesDetailViewModelCastingTest {
     }
 
     @Test
-    fun `a grouped series reads the history of every version at once`() = runBlocking {
+    fun `a grouped series reads the history of every version at once`(): Unit = runBlocking {
         val preferences = mock<PreferencesRepository>()
         whenever(preferences.getHiddenCategoryIds(any(), any())).thenReturn(flowOf(emptySet()))
         whenever(preferences.parentalControlLevel).thenReturn(flowOf(0))

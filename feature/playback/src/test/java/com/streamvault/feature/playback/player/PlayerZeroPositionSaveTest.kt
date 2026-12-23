@@ -40,6 +40,7 @@ class PlayerZeroPositionSaveTest {
         whenever(viewModel.readySideEffectsRequestVersion).thenReturn(3L)
         whenever(viewModel.prepareRequestVersion).thenReturn(3L)
         whenever(viewModel.resumeChoiceGate).thenReturn(ResumeChoiceGate())
+        whenever(viewModel.resumePrompt).thenReturn(MutableStateFlow(ResumePromptState()))
 
         viewModel.queueForcedProgressFlush()
 
