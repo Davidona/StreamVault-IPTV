@@ -473,7 +473,7 @@
     <string name="settings_update_current_message">Você já tem a versão mais recente do StreamVault.</string>
     <string name="settings_sync_option_sync_now">Sincronizar agora</string>
     <string name="settings_sync_option_rebuild_index">Reconstruir índice</string>
-    <string name="settings_sync_option_tv">Sincronizar TV</string>
+    <string name="settings_sync_option_tv">TV ao vivo</string>
     <string name="settings_sync_option_movies">Sincronizar filmes</string>
     <string name="settings_sync_option_series">Séries</string>
     <string name="settings_sync_option_epg">Sincronizar EPG</string>
@@ -573,7 +573,7 @@
     <string name="settings_no_providers_subtitle">Adicione um provedor para desbloquear a reprodução, orientar dados e o resto da experiência de TV.</string>
     <string name="settings_recording_storage_title">Armazenamento de gravação</string>
     <string name="settings_recording_storage_unknown">Armazenamento indisponível</string>
-    <string name="settings_recording_storage_ready">Armazenamento pronto para gravação local ao vivo</string>
+    <string name="settings_recording_storage_ready">Armazenamento pronto para gravação</string>
     <string name="settings_recording_storage_unavailable">O armazenamento não é gravável para gravação</string>
     <string name="settings_recording_active_label">Ativo</string>
     <string name="settings_recording_scheduled_label">Agendado</string>

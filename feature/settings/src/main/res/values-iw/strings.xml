@@ -478,7 +478,7 @@
     <string name="settings_update_current_message">כבר מותקנת אצלכם הגרסה האחרונה של StreamVault.</string>
     <string name="settings_sync_option_sync_now">סנכרן עכשיו</string>
     <string name="settings_sync_option_rebuild_index">בנה מחדש את האינדקס</string>
-    <string name="settings_sync_option_tv">סנכרן טלוויזיה</string>
+    <string name="settings_sync_option_tv">טלוויזיה בשידור חי</string>
     <string name="settings_sync_option_movies">סנכרן סרטים</string>
     <string name="settings_sync_option_series">סדרות</string>
     <string name="settings_sync_option_epg">סנכרן מדריך</string>
@@ -583,7 +583,7 @@
     </plurals>
     <string name="settings_recording_storage_title">אחסון הקלטות</string>
     <string name="settings_recording_storage_unknown">אחסון לא זמין</string>
-    <string name="settings_recording_storage_ready">אחסון מוכן להקלטה חיה מקומית</string>
+    <string name="settings_recording_storage_ready">האחסון מוכן להקלטה</string>
     <string name="settings_recording_storage_unavailable">האחסון אינו ניתן לכתיבה להקלטה</string>
     <string name="settings_recording_active_label">פעיל</string>
     <string name="settings_recording_scheduled_label">מתוזמן</string>

@@ -516,7 +516,7 @@
     <string name="settings_update_current_message">您已拥有最新的 StreamVault 版本。</string>
     <string name="settings_sync_option_sync_now">立即同步</string>
     <string name="settings_sync_option_rebuild_index">重建索引</string>
-    <string name="settings_sync_option_tv">同步电视</string>
+    <string name="settings_sync_option_tv">直播电视</string>
     <string name="settings_sync_option_movies">同步电影</string>
     <string name="settings_sync_option_series">剧集</string>
     <string name="settings_sync_option_epg">同步EPG</string>
@@ -645,7 +645,7 @@
     </plurals>
     <string name="settings_recording_storage_title">录制存储</string>
     <string name="settings_recording_storage_unknown">存储不可用</string>
-    <string name="settings_recording_storage_ready">存储已就绪，可进行本地直播录制</string>
+    <string name="settings_recording_storage_ready">存储已就绪，可进行录制</string>
     <string name="settings_recording_storage_unavailable">存储不可用于录制</string>
     <string name="settings_recording_active_label">进行中</string>
     <string name="settings_recording_scheduled_label">已安排</string>

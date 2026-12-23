@@ -473,7 +473,7 @@
     <string name="settings_update_current_message">이미 최신 StreamVault 버전을 사용 중입니다.</string>
     <string name="settings_sync_option_sync_now">지금 동기화</string>
     <string name="settings_sync_option_rebuild_index">인덱스 재구축</string>
-    <string name="settings_sync_option_tv">TV 동기화</string>
+    <string name="settings_sync_option_tv">라이브 TV</string>
     <string name="settings_sync_option_movies">영화 동기화</string>
     <string name="settings_sync_option_series">시리즈</string>
     <string name="settings_sync_option_epg">EPG 동기화</string>
@@ -573,7 +573,7 @@
     <string name="settings_no_providers_subtitle">제공자를 추가하면 재생, 가이드 데이터, 그리고 TV 환경의 나머지 기능을 사용할 수 있습니다.</string>
     <string name="settings_recording_storage_title">녹화 저장소</string>
     <string name="settings_recording_storage_unknown">저장소를 사용할 수 없음</string>
-    <string name="settings_recording_storage_ready">로컬 라이브 녹화용 저장소 준비됨</string>
+    <string name="settings_recording_storage_ready">녹화용 저장소 준비됨</string>
     <string name="settings_recording_storage_unavailable">저장소에 녹화할 수 없습니다</string>
     <string name="settings_recording_active_label">활성</string>
     <string name="settings_recording_scheduled_label">예약됨</string>

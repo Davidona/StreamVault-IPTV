@@ -473,7 +473,7 @@
     <string name="settings_update_current_message">Már a StreamVault legújabb kiadását használja.</string>
     <string name="settings_sync_option_sync_now">Szinkronizálás most</string>
     <string name="settings_sync_option_rebuild_index">Index újraépítése</string>
-    <string name="settings_sync_option_tv">TV szinkronizálása</string>
+    <string name="settings_sync_option_tv">Élő TV</string>
     <string name="settings_sync_option_movies">Filmek szinkronizálása</string>
     <string name="settings_sync_option_series">Sorozatok</string>
     <string name="settings_sync_option_epg">EPG szinkronizálása</string>
@@ -573,7 +573,7 @@
     <string name="settings_no_providers_subtitle">Adj hozzá egy szolgáltatót a lejátszás, az EPG-adatok és a TV-élmény többi részének feloldásához.</string>
     <string name="settings_recording_storage_title">Felvétel tárolása</string>
     <string name="settings_recording_storage_unknown">A tárhely nem érhető el</string>
-    <string name="settings_recording_storage_ready">A tárhely készen áll a helyi élő felvételre</string>
+    <string name="settings_recording_storage_ready">A tárhely készen áll a felvételre</string>
     <string name="settings_recording_storage_unavailable">A tárhely nem írható felvételhez</string>
     <string name="settings_recording_active_label">Aktív</string>
     <string name="settings_recording_scheduled_label">Ütemezett</string>

@@ -479,7 +479,7 @@
     <string name="settings_update_current_message">У вас уже установлена последняя версия StreamVault.</string>
     <string name="settings_sync_option_sync_now">Синхронизировать</string>
     <string name="settings_sync_option_rebuild_index">Перестроить индекс</string>
-    <string name="settings_sync_option_tv">Синхронизировать ТВ</string>
+    <string name="settings_sync_option_tv">Прямой эфир</string>
     <string name="settings_sync_option_movies">Синхронизировать фильмы</string>
     <string name="settings_sync_option_series">Сериалы</string>
     <string name="settings_sync_option_epg">Синхронизировать EPG</string>
@@ -585,7 +585,7 @@
     </plurals>
     <string name="settings_recording_storage_title">Хранилище записей</string>
     <string name="settings_recording_storage_unknown">Хранилище недоступно</string>
-    <string name="settings_recording_storage_ready">Хранилище готово для локальной записи эфира</string>
+    <string name="settings_recording_storage_ready">Хранилище готово для записи</string>
     <string name="settings_recording_storage_unavailable">Хранилище недоступно для записи</string>
     <string name="settings_recording_active_label">Активные</string>
     <string name="settings_recording_scheduled_label">Запланированные</string>

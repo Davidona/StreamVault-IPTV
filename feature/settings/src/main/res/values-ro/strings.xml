@@ -478,7 +478,7 @@
     <string name="settings_update_current_message">Ai deja cea mai recentă versiune StreamVault.</string>
     <string name="settings_sync_option_sync_now">Sincronizează Acum</string>
     <string name="settings_sync_option_rebuild_index">Reconstruiește Index</string>
-    <string name="settings_sync_option_tv">Sincronizați televizorul</string>
+    <string name="settings_sync_option_tv">TV în direct</string>
     <string name="settings_sync_option_movies">Sincronizare filme</string>
     <string name="settings_sync_option_series">Seriale</string>
     <string name="settings_sync_option_epg">Sincronizare EPG</string>
@@ -583,7 +583,7 @@
     </plurals>
     <string name="settings_recording_storage_title">Stocare de înregistrare</string>
     <string name="settings_recording_storage_unknown">Stocare indisponibilă</string>
-    <string name="settings_recording_storage_ready">Stocare gata pentru înregistrarea live locală</string>
+    <string name="settings_recording_storage_ready">Stocare pregătită pentru înregistrare</string>
     <string name="settings_recording_storage_unavailable">Stocarea nu poate fi scrisă pentru înregistrare</string>
     <string name="settings_recording_active_label">Activ</string>
     <string name="settings_recording_scheduled_label">Programat</string>

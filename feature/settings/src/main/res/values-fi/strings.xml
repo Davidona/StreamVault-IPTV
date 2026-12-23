@@ -477,7 +477,7 @@
     <string name="settings_update_current_message">Sinulla on jo uusin StreamVault-versio.</string>
     <string name="settings_sync_option_sync_now">Synkronoi nyt</string>
     <string name="settings_sync_option_rebuild_index">Rakenna hakemisto uudelleen</string>
-    <string name="settings_sync_option_tv">Synkronoi televisio</string>
+    <string name="settings_sync_option_tv">Live-TV</string>
     <string name="settings_sync_option_movies">Synkronoi elokuvia</string>
     <string name="settings_sync_option_series">Sync-sarja</string>
     <string name="settings_sync_option_epg">Synkronoi EPG</string>
@@ -577,7 +577,7 @@
     <string name="settings_no_providers_subtitle">Lisää palveluntarjoaja avataksesi toiston, opastiedon ja muun TV-kokemuksen.</string>
     <string name="settings_recording_storage_title">Tallennustallennus</string>
     <string name="settings_recording_storage_unknown">Tallennustila ei ole käytettävissä</string>
-    <string name="settings_recording_storage_ready">Tallennus valmiina paikallista live-tallennusta varten</string>
+    <string name="settings_recording_storage_ready">Tallennustila valmiina tallentamiseen</string>
     <string name="settings_recording_storage_unavailable">Tallennustilaan ei voi kirjoittaa tallennusta varten</string>
     <string name="settings_recording_active_label">Aktiivinen</string>
     <string name="settings_recording_scheduled_label">Aikataulutettu</string>

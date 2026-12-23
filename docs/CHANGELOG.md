@@ -378,6 +378,7 @@ All notable product changes are recorded in this document.
 - On Android 13 and newer, the language picked in Android's app settings and the one picked inside the app now stay the same.
 - Quotation marks around titles and names in messages are shown again.
 - Backup, sync, update-check and provider check times and the Stremio guide now follow your 12-hour or 24-hour clock setting.
+- The Live TV sync option and the recording storage status now say the right thing in all languages.
 
 ## [1.3.0]
 

@@ -468,7 +468,7 @@
     <string name="settings_update_current_message">لديك بالفعل أحدث إصدار من StreamVault.</string>
     <string name="settings_sync_option_sync_now">مزامنة الآن</string>
     <string name="settings_sync_option_rebuild_index">إعادة بناء الفهرس</string>
-    <string name="settings_sync_option_tv">مزامنة القنوات</string>
+    <string name="settings_sync_option_tv">البث المباشر</string>
     <string name="settings_sync_option_movies">مزامنة الأفلام</string>
     <string name="settings_sync_option_series">المسلسلات</string>
     <string name="settings_sync_option_epg">مزامنة EPG</string>
@@ -565,7 +565,7 @@
     <string name="settings_no_providers_subtitle">أضف مزودًا لتمكين التشغيل وبيانات الدليل وبقية تجربة التلفزيون.</string>
     <string name="settings_recording_storage_title">تخزين التسجيل</string>
     <string name="settings_recording_storage_unknown">التخزين غير متاح</string>
-    <string name="settings_recording_storage_ready">التخزين جاهز للتسجيل المباشر المحلي</string>
+    <string name="settings_recording_storage_ready">التخزين جاهز للتسجيل</string>
     <string name="settings_recording_storage_unavailable">التخزين غير قابل للكتابة للتسجيل</string>
     <string name="settings_recording_active_label">نشط</string>
     <string name="settings_recording_scheduled_label">مجدول</string>

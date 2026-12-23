@@ -473,7 +473,7 @@
     <string name="settings_update_current_message">Bạn đã có bản phát hành StreamVault mới nhất.</string>
     <string name="settings_sync_option_sync_now">Đồng Bộ Ngay</string>
     <string name="settings_sync_option_rebuild_index">Xây Dựng Lại Chỉ Mục</string>
-    <string name="settings_sync_option_tv">Đồng bộ hóa TV</string>
+    <string name="settings_sync_option_tv">TV trực tiếp</string>
     <string name="settings_sync_option_movies">Đồng bộ phim</string>
     <string name="settings_sync_option_series">Phim bộ</string>
     <string name="settings_sync_option_epg">Đồng bộ hóa EPG</string>
@@ -573,7 +573,7 @@
     <string name="settings_no_providers_subtitle">Thêm nhà cung cấp để mở khóa phát lại, dữ liệu hướng dẫn và các tính năng TV còn lại.</string>
     <string name="settings_recording_storage_title">Bộ nhớ ghi</string>
     <string name="settings_recording_storage_unknown">Không có bộ nhớ</string>
-    <string name="settings_recording_storage_ready">Bộ nhớ sẵn sàng cho ghi trực tiếp cục bộ</string>
+    <string name="settings_recording_storage_ready">Bộ nhớ sẵn sàng để ghi</string>
     <string name="settings_recording_storage_unavailable">Bộ nhớ không thể ghi</string>
     <string name="settings_recording_active_label">Đang hoạt động</string>
     <string name="settings_recording_scheduled_label">Đã lên lịch</string>

@@ -477,7 +477,7 @@
     <string name="settings_update_current_message">Du har allerede den nyeste StreamVault-utgaven.</string>
     <string name="settings_sync_option_sync_now">Synkroniser nå</string>
     <string name="settings_sync_option_rebuild_index">Gjenoppbygg indeks</string>
-    <string name="settings_sync_option_tv">Synkroniser TV</string>
+    <string name="settings_sync_option_tv">Direktesendt TV</string>
     <string name="settings_sync_option_movies">Synkroniser filmer</string>
     <string name="settings_sync_option_series">Serier</string>
     <string name="settings_sync_option_epg">Synkroniser EPG</string>
@@ -581,7 +581,7 @@
     </plurals>
     <string name="settings_recording_storage_title">Opptakslagring</string>
     <string name="settings_recording_storage_unknown">Lagring utilgjengelig</string>
-    <string name="settings_recording_storage_ready">Lagring klar for lokalt liveopptak</string>
+    <string name="settings_recording_storage_ready">Lagring klar for opptak</string>
     <string name="settings_recording_storage_unavailable">Lagring er ikke skrivbar for opptak</string>
     <string name="settings_recording_active_label">Aktiv</string>
     <string name="settings_recording_scheduled_label">Planlagt</string>

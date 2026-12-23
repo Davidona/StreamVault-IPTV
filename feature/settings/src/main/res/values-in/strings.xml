@@ -473,7 +473,7 @@
     <string name="settings_update_current_message">Anda sudah memiliki rilis StreamVault terbaru.</string>
     <string name="settings_sync_option_sync_now">Sinkronkan Sekarang</string>
     <string name="settings_sync_option_rebuild_index">Bangun Ulang Indeks</string>
-    <string name="settings_sync_option_tv">Sinkronkan TV</string>
+    <string name="settings_sync_option_tv">Siaran langsung</string>
     <string name="settings_sync_option_movies">Sinkronkan Film</string>
     <string name="settings_sync_option_series">Serial</string>
     <string name="settings_sync_option_epg">Sinkronkan EPG</string>
@@ -573,7 +573,7 @@
     <string name="settings_no_providers_subtitle">Tambahkan penyedia untuk membuka kunci pemutaran, memandu data, dan pengalaman TV lainnya.</string>
     <string name="settings_recording_storage_title">Penyimpanan Rekaman</string>
     <string name="settings_recording_storage_unknown">Penyimpanan tidak tersedia</string>
-    <string name="settings_recording_storage_ready">Penyimpanan siap untuk rekaman live lokal</string>
+    <string name="settings_recording_storage_ready">Penyimpanan siap untuk merekam</string>
     <string name="settings_recording_storage_unavailable">Penyimpanan tidak dapat ditulisi untuk direkam</string>
     <string name="settings_recording_active_label">Aktif</string>
     <string name="settings_recording_scheduled_label">Dijadwalkan</string>
