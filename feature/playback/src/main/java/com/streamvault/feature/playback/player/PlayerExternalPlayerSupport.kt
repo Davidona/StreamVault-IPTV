@@ -2,6 +2,16 @@ package com.streamvault.feature.playback.player
 
 import com.streamvault.domain.model.ExternalPlaybackMode
 import com.streamvault.domain.model.StreamInfo
+import com.streamvault.feature.playback.api.ExternalPlayerLaunchOutcome
+
+/**
+ * After an automatic handoff the internal engine holds no stream, so coming back would show a dead
+ * black player. A launch from the player's own button keeps the paused stream and stays.
+ */
+internal fun leavesPlayerAfterExternalLaunch(
+    outcome: ExternalPlayerLaunchOutcome,
+    automaticHandoff: Boolean
+): Boolean = automaticHandoff && outcome == ExternalPlayerLaunchOutcome.LAUNCHED
 
 /** A resolved stream the screen should hand to an external player app. */
 internal data class ExternalPlayerLaunchRequest(

@@ -304,6 +304,7 @@ fun PlayerScreen(
 
     val externalLaunchContext = androidx.compose.ui.platform.LocalContext.current
     val externalPlayerChooserTitle = stringResource(R.string.player_open_in_external_player)
+    val leaveAfterExternalHandoff by androidx.compose.runtime.rememberUpdatedState(onBack)
     val launchExternalPlayer = remember(playbackPlatformHost, viewModel, externalLaunchContext) {
         { request: ExternalPlayerLaunchRequest, fallbackToInternal: Boolean ->
             val outcome = playbackPlatformHost?.launchExternalPlayer(
@@ -313,7 +314,12 @@ fun PlayerScreen(
                 title = request.title
             ) ?: ExternalPlayerLaunchOutcome.NO_HANDLER
             when (outcome) {
-                ExternalPlayerLaunchOutcome.LAUNCHED -> if (!fallbackToInternal) viewModel.pause()
+                ExternalPlayerLaunchOutcome.LAUNCHED ->
+                    if (leavesPlayerAfterExternalLaunch(outcome, fallbackToInternal)) {
+                        leaveAfterExternalHandoff()
+                    } else {
+                        viewModel.pause()
+                    }
                 ExternalPlayerLaunchOutcome.NO_HANDLER -> {
                     viewModel.showPlayerNotice(
                         message = externalLaunchContext.getString(

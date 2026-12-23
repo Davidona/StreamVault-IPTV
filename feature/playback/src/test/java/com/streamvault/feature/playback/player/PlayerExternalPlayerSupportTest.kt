@@ -5,6 +5,7 @@ import com.streamvault.domain.model.DrmInfo
 import com.streamvault.domain.model.DrmScheme
 import com.streamvault.domain.model.ExternalPlaybackMode
 import com.streamvault.domain.model.StreamInfo
+import com.streamvault.feature.playback.api.ExternalPlayerLaunchOutcome
 import org.junit.Test
 
 class PlayerExternalPlayerSupportTest {
@@ -21,6 +22,14 @@ class PlayerExternalPlayerSupportTest {
         assertThat(isExternalPlayerLaunchableUrl("  ")).isFalse()
         assertThat(isExternalPlayerLaunchableUrl("xtream://provider/live/1")).isFalse()
         assertThat(isExternalPlayerLaunchableUrl("file:///sdcard/a.mp4")).isFalse()
+    }
+
+    @Test
+    fun `only a successful automatic handoff leaves the player`() {
+        assertThat(leavesPlayerAfterExternalLaunch(ExternalPlayerLaunchOutcome.LAUNCHED, true)).isTrue()
+        assertThat(leavesPlayerAfterExternalLaunch(ExternalPlayerLaunchOutcome.LAUNCHED, false)).isFalse()
+        assertThat(leavesPlayerAfterExternalLaunch(ExternalPlayerLaunchOutcome.NO_HANDLER, true)).isFalse()
+        assertThat(leavesPlayerAfterExternalLaunch(ExternalPlayerLaunchOutcome.FAILED, true)).isFalse()
     }
 
     @Test
