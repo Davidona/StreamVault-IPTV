@@ -129,6 +129,9 @@
   <string name="dashboard_updated_series_badge">סדרה מעודכנת</string>
   <string name="dashboard_warning_review">פתח את פרטי הספק</string>
   <string name="dashboard_warning_title">ספק זקוק לתשומת לב</string>
+  <string name="dashboard_account_expired">החשבון שלך אצל ספק זה פג. יש לחדש אותו מול הספק.</string>
+  <string name="dashboard_account_disabled">הספק שלך השבית או חסם את החשבון הזה.</string>
+  <string name="dashboard_account_expires_soon">המינוי שלך מסתיים בתאריך %1$s.</string>
   <string name="dashboard_watch_live">צפו בשידור חי</string>
   <string name="download_button_label">הורדה</string>
   <string name="search_filter_any">הכל</string>

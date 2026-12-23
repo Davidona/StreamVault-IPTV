@@ -129,6 +129,9 @@
   <string name="dashboard_updated_series_badge">Seria actualizată</string>
   <string name="dashboard_warning_review">Deschideți detaliile furnizorului</string>
   <string name="dashboard_warning_title">Furnizorul are nevoie de atenție</string>
+  <string name="dashboard_account_expired">Contul dvs. la acest furnizor a expirat. Reînnoiți-l la furnizor.</string>
+  <string name="dashboard_account_disabled">Furnizorul dvs. a dezactivat sau a blocat acest cont.</string>
+  <string name="dashboard_account_expires_soon">Abonamentul dvs. expiră la %1$s.</string>
   <string name="dashboard_watch_live">Urmărește în direct</string>
   <string name="download_button_label">Descărcați</string>
   <string name="search_filter_any">Oricare</string>

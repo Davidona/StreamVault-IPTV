@@ -129,6 +129,9 @@
   <string name="dashboard_updated_series_badge">Frissített sorozat</string>
   <string name="dashboard_warning_review">Szolgáltató részletei megnyitása</string>
   <string name="dashboard_warning_title">A szolgáltató figyelmet igényel</string>
+  <string name="dashboard_account_expired">Az ennél a szolgáltatónál lévő fiókja lejárt. Újítsa meg a szolgáltatójánál.</string>
+  <string name="dashboard_account_disabled">A szolgáltatója letiltotta ezt a fiókot.</string>
+  <string name="dashboard_account_expires_soon">Előfizetése ekkor jár le: %1$s.</string>
   <string name="dashboard_watch_live">Nézd élőben</string>
   <string name="download_button_label">Letöltés</string>
   <string name="search_filter_any">Bármelyik</string>

@@ -129,6 +129,9 @@
   <string name="dashboard_updated_series_badge">Bijgewerkte serie</string>
   <string name="dashboard_warning_review">Open Providergegevens</string>
   <string name="dashboard_warning_title">Aanbieder heeft aandacht nodig</string>
+  <string name="dashboard_account_expired">Je account bij deze provider is verlopen. Verleng het bij je provider.</string>
+  <string name="dashboard_account_disabled">Je provider heeft dit account uitgeschakeld of geblokkeerd.</string>
+  <string name="dashboard_account_expires_soon">Je abonnement eindigt op %1$s.</string>
   <string name="dashboard_watch_live">Kijk live</string>
   <string name="download_button_label">Download</string>
   <string name="search_filter_any">Alle</string>

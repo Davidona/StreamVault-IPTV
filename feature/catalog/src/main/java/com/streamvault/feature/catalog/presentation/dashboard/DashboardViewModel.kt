@@ -573,7 +573,10 @@ class DashboardViewModel @Inject constructor(
                     expirationDate = provider.expirationDate,
                     maxConnections = provider.maxConnections
                 ),
-                providerWarnings = SyncWarningFormatter.formatState(appContext, syncState),
+                providerWarnings = listOfNotNull(
+                    dashboardAccountNotice(provider.type, provider.status, provider.expirationDate, System.currentTimeMillis())
+                        ?.message(appContext)
+                ) + SyncWarningFormatter.formatState(appContext, syncState),
                 updateNotice = snapshot.updateNotice,
                 isLoading = false
             )

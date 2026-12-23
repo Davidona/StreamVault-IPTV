@@ -129,6 +129,9 @@
   <string name="dashboard_updated_series_badge">Serie actualizada</string>
   <string name="dashboard_warning_review">Abrir detalles del proveedor</string>
   <string name="dashboard_warning_title">El proveedor necesita atención</string>
+  <string name="dashboard_account_expired">Tu cuenta con este proveedor ha caducado. Renuévala con tu proveedor.</string>
+  <string name="dashboard_account_disabled">Tu proveedor ha desactivado o bloqueado esta cuenta.</string>
+  <string name="dashboard_account_expires_soon">Tu suscripción termina el %1$s.</string>
   <string name="dashboard_watch_live">Ver en vivo</string>
   <string name="download_button_label">Descargar</string>
   <string name="search_filter_any">Cualquiera</string>

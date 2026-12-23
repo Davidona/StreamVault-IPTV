@@ -129,6 +129,9 @@
   <string name="dashboard_updated_series_badge">Aktualisierte Serie</string>
   <string name="dashboard_warning_review">Öffnen Sie die Anbieterdetails</string>
   <string name="dashboard_warning_title">Anbieter braucht Aufmerksamkeit</string>
+  <string name="dashboard_account_expired">Dein Konto bei diesem Anbieter ist abgelaufen. Verlängere es bei deinem Anbieter.</string>
+  <string name="dashboard_account_disabled">Dein Anbieter hat dieses Konto deaktiviert oder gesperrt.</string>
+  <string name="dashboard_account_expires_soon">Dein Abonnement endet am %1$s.</string>
   <string name="dashboard_watch_live">Live ansehen</string>
   <string name="download_button_label">Herunterladen</string>
   <string name="search_filter_any">Beliebig</string>

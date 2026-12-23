@@ -129,6 +129,9 @@
   <string name="dashboard_updated_series_badge">Oppdatert serie</string>
   <string name="dashboard_warning_review">Åpne leverandørdetaljer</string>
   <string name="dashboard_warning_title">Leverandøren trenger oppmerksomhet</string>
+  <string name="dashboard_account_expired">Kontoen din hos denne leverandøren er utløpt. Forny den hos leverandøren.</string>
+  <string name="dashboard_account_disabled">Leverandøren din har deaktivert eller utestengt denne kontoen.</string>
+  <string name="dashboard_account_expires_soon">Abonnementet ditt utløper %1$s.</string>
   <string name="dashboard_watch_live">Se direkte</string>
   <string name="download_button_label">Last ned</string>
   <string name="search_filter_any">Alle</string>

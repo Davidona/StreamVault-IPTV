@@ -129,6 +129,9 @@
   <string name="dashboard_updated_series_badge">مسلسلات محدَّثة</string>
   <string name="dashboard_warning_review">فتح تفاصيل المزوّد</string>
   <string name="dashboard_warning_title">مزوّد يحتاج إلى مراجعة</string>
+  <string name="dashboard_account_expired">انتهت صلاحية حسابك لدى هذا المزود. جدده لدى مزودك.</string>
+  <string name="dashboard_account_disabled">قام مزودك بتعطيل هذا الحساب أو حظره.</string>
+  <string name="dashboard_account_expires_soon">ينتهي اشتراكك في %1$s.</string>
   <string name="dashboard_watch_live">مشاهدة البث المباشر</string>
   <string name="download_button_label">تنزيل</string>
   <string name="search_filter_any">أي</string>

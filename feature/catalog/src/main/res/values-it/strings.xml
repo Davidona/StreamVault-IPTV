@@ -129,6 +129,9 @@
   <string name="dashboard_updated_series_badge">Serie aggiornata</string>
   <string name="dashboard_warning_review">Apri Dettagli fornitore</string>
   <string name="dashboard_warning_title">Il fornitore ha bisogno di attenzione</string>
+  <string name="dashboard_account_expired">Il tuo account presso questo provider è scaduto. Rinnovalo con il tuo provider.</string>
+  <string name="dashboard_account_disabled">Il tuo provider ha disattivato o bannato questo account.</string>
+  <string name="dashboard_account_expires_soon">Il tuo abbonamento termina il %1$s.</string>
   <string name="dashboard_watch_live">Guarda dal vivo</string>
   <string name="download_button_label">Scarica</string>
   <string name="search_filter_any">Qualsiasi</string>

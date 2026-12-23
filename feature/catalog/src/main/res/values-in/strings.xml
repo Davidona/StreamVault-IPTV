@@ -129,6 +129,9 @@
   <string name="dashboard_updated_series_badge">Seri yang diperbarui</string>
   <string name="dashboard_warning_review">Buka Detail Penyedia</string>
   <string name="dashboard_warning_title">Penyedia Perlu Perhatian</string>
+  <string name="dashboard_account_expired">Akun Anda di penyedia ini telah kedaluwarsa. Perpanjang melalui penyedia Anda.</string>
+  <string name="dashboard_account_disabled">Penyedia Anda telah menonaktifkan atau memblokir akun ini.</string>
+  <string name="dashboard_account_expires_soon">Langganan Anda berakhir pada %1$s.</string>
   <string name="dashboard_watch_live">Tonton Langsung</string>
   <string name="download_button_label">Unduh</string>
   <string name="search_filter_any">Apa saja</string>

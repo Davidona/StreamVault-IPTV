@@ -129,6 +129,9 @@
   <string name="dashboard_updated_series_badge">अपडेट की गई सीरीज़</string>
   <string name="dashboard_warning_review">प्रदाता विवरण खोलें</string>
   <string name="dashboard_warning_title">प्रदाता पर ध्यान दें</string>
+  <string name="dashboard_account_expired">इस प्रदाता के साथ आपका खाता समाप्त हो गया है। इसे अपने प्रदाता से नवीनीकृत कराएँ।</string>
+  <string name="dashboard_account_disabled">आपके प्रदाता ने इस खाते को अक्षम या प्रतिबंधित कर दिया है।</string>
+  <string name="dashboard_account_expires_soon">आपकी सदस्यता %1$s को समाप्त होगी।</string>
   <string name="dashboard_watch_live">लाइव देखें</string>
   <string name="download_button_label">डाउनलोड</string>
   <string name="search_filter_any">कोई भी</string>

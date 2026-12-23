@@ -129,6 +129,9 @@
   <string name="dashboard_updated_series_badge">ซีรีส์อัปเดต</string>
   <string name="dashboard_warning_review">เปิดรายละเอียดผู้ให้บริการ</string>
   <string name="dashboard_warning_title">ผู้ให้บริการต้องได้รับการดูแล</string>
+  <string name="dashboard_account_expired">บัญชีของคุณกับผู้ให้บริการรายนี้หมดอายุแล้ว โปรดต่ออายุกับผู้ให้บริการ</string>
+  <string name="dashboard_account_disabled">ผู้ให้บริการปิดใช้งานหรือแบนบัญชีนี้แล้ว</string>
+  <string name="dashboard_account_expires_soon">การสมัครสมาชิกของคุณจะสิ้นสุดในวันที่ %1$s</string>
   <string name="dashboard_watch_live">ดูทีวีสด</string>
   <string name="download_button_label">ดาวน์โหลด</string>
   <string name="search_filter_any">ใดก็ได้</string>

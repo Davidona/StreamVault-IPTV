@@ -269,4 +269,14 @@ class RoomProviderSnapshotRepositoryTest {
         gson = gson,
         workDispatcher = dispatcher
     )
+
+    @Test
+    fun `only a blocked or unblocked account changes the stored status`() {
+        assertThat(accountStatusToStore(ProviderStatus.ACTIVE, ProviderStatus.EXPIRED))
+            .isEqualTo(ProviderStatus.EXPIRED)
+        assertThat(accountStatusToStore(ProviderStatus.EXPIRED, ProviderStatus.ACTIVE))
+            .isEqualTo(ProviderStatus.ACTIVE)
+        assertThat(accountStatusToStore(ProviderStatus.PARTIAL, ProviderStatus.ACTIVE)).isNull()
+        assertThat(accountStatusToStore(ProviderStatus.ERROR, ProviderStatus.UNKNOWN)).isNull()
+    }
 }

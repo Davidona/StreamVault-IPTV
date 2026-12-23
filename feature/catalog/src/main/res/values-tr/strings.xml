@@ -129,6 +129,9 @@
   <string name="dashboard_updated_series_badge">Güncellenen dizi</string>
   <string name="dashboard_warning_review">Sağlayıcı Ayrıntılarını Aç</string>
   <string name="dashboard_warning_title">Sağlayıcıya Dikkat Gerekli</string>
+  <string name="dashboard_account_expired">Bu sağlayıcıdaki hesabınızın süresi doldu. Sağlayıcınızdan yenileyin.</string>
+  <string name="dashboard_account_disabled">Sağlayıcınız bu hesabı devre dışı bıraktı veya yasakladı.</string>
+  <string name="dashboard_account_expires_soon">Aboneliğiniz %1$s tarihinde sona eriyor.</string>
   <string name="dashboard_watch_live">Canlı İzle</string>
   <string name="download_button_label">İndir</string>
   <string name="search_filter_any">Herhangi biri</string>

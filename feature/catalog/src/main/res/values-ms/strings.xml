@@ -129,6 +129,9 @@
   <string name="dashboard_updated_series_badge">Siri dikemas kini</string>
   <string name="dashboard_warning_review">Buka Butiran Penyedia</string>
   <string name="dashboard_warning_title">Penyedia Perlu Perhatian</string>
+  <string name="dashboard_account_expired">Akaun anda dengan penyedia ini telah tamat tempoh. Perbaharuinya melalui penyedia anda.</string>
+  <string name="dashboard_account_disabled">Penyedia anda telah melumpuhkan atau menyekat akaun ini.</string>
+  <string name="dashboard_account_expires_soon">Langganan anda tamat pada %1$s.</string>
   <string name="dashboard_watch_live">Tonton Langsung</string>
   <string name="download_button_label">Muat Turun</string>
   <string name="search_filter_any">Mana-mana</string>

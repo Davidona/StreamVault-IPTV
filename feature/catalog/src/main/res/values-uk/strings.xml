@@ -129,6 +129,9 @@
   <string name="dashboard_updated_series_badge">Оновлені серіали</string>
   <string name="dashboard_warning_review">Відкрити деталі провайдера</string>
   <string name="dashboard_warning_title">Провайдеру потрібна увага</string>
+  <string name="dashboard_account_expired">Термін дії вашого облікового запису в цього провайдера минув. Поновіть його в провайдера.</string>
+  <string name="dashboard_account_disabled">Провайдер вимкнув або заблокував цей обліковий запис.</string>
+  <string name="dashboard_account_expires_soon">Ваша підписка закінчується %1$s.</string>
   <string name="dashboard_watch_live">Дивитися наживо</string>
   <string name="download_button_label">Завантажити</string>
   <string name="search_filter_any">Будь-який</string>

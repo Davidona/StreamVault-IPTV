@@ -129,6 +129,9 @@
   <string name="dashboard_updated_series_badge">업데이트된 시리즈</string>
   <string name="dashboard_warning_review">공급자 상세 열기</string>
   <string name="dashboard_warning_title">공급자 확인 필요</string>
+  <string name="dashboard_account_expired">이 제공업체의 계정이 만료되었습니다. 제공업체에서 갱신하세요.</string>
+  <string name="dashboard_account_disabled">제공업체에서 이 계정을 비활성화하거나 차단했습니다.</string>
+  <string name="dashboard_account_expires_soon">구독이 %1$s에 종료됩니다.</string>
   <string name="dashboard_watch_live">라이브 시청</string>
   <string name="download_button_label">다운로드</string>
   <string name="search_filter_any">상관없음</string>

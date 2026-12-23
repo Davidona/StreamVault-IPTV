@@ -129,6 +129,9 @@
   <string name="dashboard_updated_series_badge">Seriale të përditësuar</string>
   <string name="dashboard_warning_review">Hap detajet e ofruesit</string>
   <string name="dashboard_warning_title">Ofruesi kërkon vëmendje</string>
+  <string name="dashboard_account_expired">Llogaria juaj te ky ofrues ka skaduar. Rinovojeni te ofruesi juaj.</string>
+  <string name="dashboard_account_disabled">Ofruesi juaj e ka çaktivizuar ose bllokuar këtë llogari.</string>
+  <string name="dashboard_account_expires_soon">Abonimi juaj përfundon më %1$s.</string>
   <string name="dashboard_watch_live">Shiko live</string>
   <string name="download_button_label">Shkarko</string>
   <string name="search_filter_any">Çfarëdo</string>

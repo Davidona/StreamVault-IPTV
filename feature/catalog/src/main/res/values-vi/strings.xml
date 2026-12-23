@@ -129,6 +129,9 @@
   <string name="dashboard_updated_series_badge">loạt cập nhật</string>
   <string name="dashboard_warning_review">Mở chi tiết nhà cung cấp</string>
   <string name="dashboard_warning_title">Nhà cung cấp cần chú ý</string>
+  <string name="dashboard_account_expired">Tài khoản của bạn tại nhà cung cấp này đã hết hạn. Hãy gia hạn với nhà cung cấp.</string>
+  <string name="dashboard_account_disabled">Nhà cung cấp đã vô hiệu hóa hoặc cấm tài khoản này.</string>
+  <string name="dashboard_account_expires_soon">Gói đăng ký của bạn kết thúc vào %1$s.</string>
   <string name="dashboard_watch_live">Xem trực tiếp</string>
   <string name="download_button_label">Tải xuống</string>
   <string name="search_filter_any">Bất kỳ</string>

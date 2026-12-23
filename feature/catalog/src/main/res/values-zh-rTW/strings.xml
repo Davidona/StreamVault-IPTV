@@ -129,6 +129,9 @@
   <string name="dashboard_updated_series_badge">已更新影集</string>
   <string name="dashboard_warning_review">開啟供應商詳細資訊</string>
   <string name="dashboard_warning_title">供應商需要注意</string>
+  <string name="dashboard_account_expired">您在此供應商的帳戶已過期。請向供應商續訂。</string>
+  <string name="dashboard_account_disabled">您的供應商已停用或封鎖此帳戶。</string>
+  <string name="dashboard_account_expires_soon">您的訂閱將於 %1$s 到期。</string>
   <string name="dashboard_watch_live">觀看直播</string>
   <string name="download_button_label">下載</string>
   <string name="search_filter_any">不限</string>

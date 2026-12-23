@@ -129,6 +129,9 @@
   <string name="dashboard_updated_series_badge">Uppdaterad serie</string>
   <string name="dashboard_warning_review">Öppna leverantörsdetaljer</string>
   <string name="dashboard_warning_title">Leverantören behöver uppmärksamhet</string>
+  <string name="dashboard_account_expired">Ditt konto hos den här leverantören har gått ut. Förnya det hos din leverantör.</string>
+  <string name="dashboard_account_disabled">Din leverantör har inaktiverat eller spärrat det här kontot.</string>
+  <string name="dashboard_account_expires_soon">Din prenumeration upphör %1$s.</string>
   <string name="dashboard_watch_live">Se live</string>
   <string name="download_button_label">Ladda ner</string>
   <string name="search_filter_any">Alla</string>

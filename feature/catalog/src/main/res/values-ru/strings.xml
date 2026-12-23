@@ -129,6 +129,9 @@
   <string name="dashboard_updated_series_badge">Обновлённые сериалы</string>
   <string name="dashboard_warning_review">Открыть сведения о провайдере</string>
   <string name="dashboard_warning_title">Провайдер требует внимания</string>
+  <string name="dashboard_account_expired">Срок действия вашей учётной записи у этого провайдера истёк. Продлите её у провайдера.</string>
+  <string name="dashboard_account_disabled">Провайдер отключил или заблокировал эту учётную запись.</string>
+  <string name="dashboard_account_expires_soon">Ваша подписка заканчивается %1$s.</string>
   <string name="dashboard_watch_live">Смотреть в прямом эфире</string>
   <string name="download_button_label">Скачать</string>
   <string name="search_filter_any">Любой</string>

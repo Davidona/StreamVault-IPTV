@@ -129,6 +129,9 @@
   <string name="dashboard_updated_series_badge">Обновени сериали</string>
   <string name="dashboard_warning_review">Отвори данните на доставчика</string>
   <string name="dashboard_warning_title">Доставчикът изисква внимание</string>
+  <string name="dashboard_account_expired">Акаунтът ви при този доставчик е изтекъл. Подновете го при доставчика си.</string>
+  <string name="dashboard_account_disabled">Доставчикът ви е деактивирал или блокирал този акаунт.</string>
+  <string name="dashboard_account_expires_soon">Абонаментът ви изтича на %1$s.</string>
   <string name="dashboard_watch_live">Гледай на живо</string>
   <string name="download_button_label">Изтегли</string>
   <string name="search_filter_any">Всички</string>

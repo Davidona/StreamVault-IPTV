@@ -129,6 +129,9 @@
   <string name="dashboard_updated_series_badge">سریال به‌روزرسانی‌شده</string>
   <string name="dashboard_warning_review">باز کردن جزئیات سرویس‌دهنده</string>
   <string name="dashboard_warning_title">سرویس‌دهنده نیاز به توجه دارد</string>
+  <string name="dashboard_account_expired">حساب شما نزد این ارائه‌دهنده منقضی شده است. آن را از ارائه‌دهنده خود تمدید کنید.</string>
+  <string name="dashboard_account_disabled">ارائه‌دهنده شما این حساب را غیرفعال یا مسدود کرده است.</string>
+  <string name="dashboard_account_expires_soon">اشتراک شما در %1$s پایان می‌یابد.</string>
   <string name="dashboard_watch_live">تماشای زنده</string>
   <string name="download_button_label">دانلود</string>
   <string name="search_filter_any">همه</string>

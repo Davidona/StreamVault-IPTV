@@ -129,6 +129,9 @@
   <string name="dashboard_updated_series_badge">更新されたシリーズ</string>
   <string name="dashboard_warning_review">プロバイダー詳細を開く</string>
   <string name="dashboard_warning_title">プロバイダーの確認が必要です</string>
+  <string name="dashboard_account_expired">このプロバイダーのアカウントは期限切れです。プロバイダーで更新してください。</string>
+  <string name="dashboard_account_disabled">プロバイダーがこのアカウントを無効化または停止しました。</string>
+  <string name="dashboard_account_expires_soon">ご契約は%1$sに終了します。</string>
   <string name="dashboard_watch_live">ライブ視聴</string>
   <string name="download_button_label">ダウンロード</string>
   <string name="search_filter_any">指定なし</string>

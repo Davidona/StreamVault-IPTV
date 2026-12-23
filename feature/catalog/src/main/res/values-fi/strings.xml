@@ -129,6 +129,9 @@
   <string name="dashboard_updated_series_badge">Päivitetty sarja</string>
   <string name="dashboard_warning_review">Avaa Palveluntarjoajan tiedot</string>
   <string name="dashboard_warning_title">Palveluntarjoaja tarvitsee huomiota</string>
+  <string name="dashboard_account_expired">Tilisi tällä palveluntarjoajalla on vanhentunut. Uusi se palveluntarjoajaltasi.</string>
+  <string name="dashboard_account_disabled">Palveluntarjoajasi on poistanut tämän tilin käytöstä tai estänyt sen.</string>
+  <string name="dashboard_account_expires_soon">Tilauksesi päättyy %1$s.</string>
   <string name="dashboard_watch_live">Katso suorana</string>
   <string name="download_button_label">Lataa</string>
   <string name="search_filter_any">Mikä tahansa</string>

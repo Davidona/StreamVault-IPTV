@@ -60,6 +60,28 @@ abstract class ProviderSnapshotDao {
     @Query("UPDATE provider_account_runtime SET catalog_layout_detection_version = 0 WHERE provider_id = :providerId")
     abstract suspend fun invalidateCatalogLayoutDetection(providerId: Long)
 
+    @Query(
+        """
+        UPDATE provider_account_runtime SET
+            max_connections = :maxConnections,
+            expiration_date = :expirationDate,
+            api_version = COALESCE(:apiVersion, api_version),
+            allowed_output_formats_json = :allowedOutputFormatsJson,
+            server_timezone = COALESCE(:serverTimezone, server_timezone),
+            observed_at = :observedAt
+        WHERE provider_id = :providerId
+        """
+    )
+    abstract suspend fun updateAccountObservation(
+        providerId: Long,
+        maxConnections: Int,
+        expirationDate: Long?,
+        apiVersion: String?,
+        allowedOutputFormatsJson: String,
+        serverTimezone: String?,
+        observedAt: Long
+    )
+
     @Query("UPDATE provider_account_runtime SET server_timezone = :serverTimezone WHERE provider_id = :providerId")
     abstract suspend fun updateServerTimezone(providerId: Long, serverTimezone: String)
 

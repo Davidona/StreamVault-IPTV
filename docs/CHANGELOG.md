@@ -78,6 +78,7 @@ All notable product changes are recorded in this document.
 - One press could delete a recording or end a repeating one. The app now asks first, and for a repeating recording you can cancel only the next run or the whole series.
 - After a successful Sync Now or automatic refresh the provider no longer keeps showing an old error and last-synced time.
 - Movies and series without a category no longer disappear when the provider's full list fails and the app loads them category by category.
+- A renewed or expired subscription now shows up after a sync without editing the provider, and Home warns when the account is expired, disabled or about to end.
 
 ## [1.3.0]
 

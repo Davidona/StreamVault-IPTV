@@ -75,6 +75,7 @@ import com.streamvault.data.remote.xtream.XtreamUrlFactory
 import com.streamvault.data.security.CredentialCrypto
 import com.streamvault.data.provider.TypedProviderClientFactory
 import com.streamvault.data.provider.XtreamClientOptions
+import com.streamvault.data.provider.toAccountRuntime
 import com.streamvault.data.provider.StalkerPlaybackCapabilityCache
 import com.streamvault.data.util.AdultContentClassifier
 import com.streamvault.data.util.runSuspendCatching
@@ -122,6 +123,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.coroutineContext
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
@@ -140,6 +142,7 @@ import com.streamvault.domain.sync.SyncMessageCode
 private const val TAG = "SyncManager"
 private const val XTREAM_FALLBACK_STAGE_BATCH_SIZE = 500
 private const val STALKER_INDEX_CATEGORY_SLICE_SIZE = 32
+private const val ACCOUNT_REFRESH_TIMEOUT_MILLIS = 10_000L
 private val LIVE_CATEGORY_SEQUENTIAL_MODE_WARNING = syncMessage(SyncMessageCode.WARN_LIVE_SEQUENTIAL_MODE)
 private const val XTREAM_AVOID_FULL_CATALOG_COOLDOWN_MILLIS = 6 * 60 * 60 * 1000L
 private const val XTREAM_MOVIE_REQUEST_TIMEOUT_MILLIS = 60_000L
@@ -1462,6 +1465,8 @@ class SyncManager @Inject constructor(
                     ?: syncProviderSnapshotAdapter.toSnapshot(provider)
             }
             try {
+                // Setup and edits pass a candidate which has just logged in.
+                if (providerOverride == null) refreshXtreamAccount(provider)
                 // An edit sync commits its candidate configuration inside the first catalog
                 // transaction, so catalog writes must judge sections by the candidate until then.
                 val candidatePolicy = providerOverride?.let { CandidatePolicyContext(providerId, it.contentPolicy()) }
@@ -1732,6 +1737,7 @@ class SyncManager @Inject constructor(
         }
 
         try {
+            if (section != SyncRepairSection.EPG) refreshXtreamAccount(provider)
             val persistedSnapshot = syncProviderSnapshotAdapter.getSnapshot(providerId)
                 ?: syncProviderSnapshotAdapter.toSnapshot(provider)
             val snapshot = persistedSnapshot
@@ -2813,6 +2819,33 @@ class SyncManager @Inject constructor(
             } == true
 
 
+
+    /**
+     * Xtream only reports expiry, connection limit and status at login, so ask once per catalog
+     * sync. Best effort: the sync itself reports what is wrong with the server.
+     */
+    private suspend fun refreshXtreamAccount(provider: Provider) {
+        if (provider.type != ProviderType.XTREAM_CODES) return
+        val snapshots = providerSnapshotRepository ?: return
+        try {
+            // On IO so the limit is wall-clock time.
+            val result = withContext(Dispatchers.IO) {
+                withTimeoutOrNull(ACCOUNT_REFRESH_TIMEOUT_MILLIS) {
+                    createXtreamSyncProvider(provider).authenticate()
+                }
+            }
+            val account = (result as? com.streamvault.domain.model.Result.Success)?.data ?: return
+            snapshots.recordAccountObservation(
+                provider.id,
+                account.toAccountRuntime().copy(observedAt = System.currentTimeMillis()),
+                account.status
+            )
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            Log.w(TAG, "Account refresh failed for provider ${provider.id}: ${syncErrorSanitizer.throwableMessage(error)}")
+        }
+    }
 
     /**
      * Brings the provider row's badge and "last synced" time up to date after a refresh that did

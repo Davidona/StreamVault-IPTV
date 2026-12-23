@@ -129,6 +129,9 @@
   <string name="dashboard_updated_series_badge">Na-update na serye</string>
   <string name="dashboard_warning_review">Buksan ang Detalye ng Provider</string>
   <string name="dashboard_warning_title">Kailangan ng Atensyon ang Provider</string>
+  <string name="dashboard_account_expired">Nag-expire na ang account mo sa provider na ito. I-renew ito sa iyong provider.</string>
+  <string name="dashboard_account_disabled">Na-disable o na-ban ng iyong provider ang account na ito.</string>
+  <string name="dashboard_account_expires_soon">Matatapos ang subscription mo sa %1$s.</string>
   <string name="dashboard_watch_live">Manood ng Live</string>
   <string name="download_button_label">I-download</string>
   <string name="search_filter_any">Alinman</string>

@@ -129,6 +129,9 @@
   <string name="dashboard_updated_series_badge">Ажурирани серии</string>
   <string name="dashboard_warning_review">Отвори детали за провајдерот</string>
   <string name="dashboard_warning_title">Провајдерот бара внимание</string>
+  <string name="dashboard_account_expired">Вашата сметка кај овој давател истече. Обновете ја кај давателот.</string>
+  <string name="dashboard_account_disabled">Вашиот давател ја оневозможи или блокира оваа сметка.</string>
+  <string name="dashboard_account_expires_soon">Вашата претплата завршува на %1$s.</string>
   <string name="dashboard_watch_live">Гледај во живо</string>
   <string name="download_button_label">Преземи</string>
   <string name="search_filter_any">Било кое</string>

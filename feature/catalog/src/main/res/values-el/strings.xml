@@ -129,6 +129,9 @@
   <string name="dashboard_updated_series_badge">Ενημερωμένες σειρές</string>
   <string name="dashboard_warning_review">Άνοιγμα λεπτομερειών παρόχου</string>
   <string name="dashboard_warning_title">Ο πάροχος χρειάζεται προσοχή</string>
+  <string name="dashboard_account_expired">Ο λογαριασμός σας σε αυτόν τον πάροχο έχει λήξει. Ανανεώστε τον στον πάροχό σας.</string>
+  <string name="dashboard_account_disabled">Ο πάροχός σας έχει απενεργοποιήσει ή αποκλείσει αυτόν τον λογαριασμό.</string>
+  <string name="dashboard_account_expires_soon">Η συνδρομή σας λήγει στις %1$s.</string>
   <string name="dashboard_watch_live">Παρακολούθηση ζωντανά</string>
   <string name="download_button_label">Λήψη</string>
   <string name="search_filter_any">Οποιοδήποτε</string>

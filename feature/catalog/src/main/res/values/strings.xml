@@ -187,6 +187,9 @@
   <string name="dashboard_updated_series_badge">Updated series</string>
   <string name="dashboard_warning_review">Open Provider Details</string>
   <string name="dashboard_warning_title">Provider Needs Attention</string>
+  <string name="dashboard_account_expired">Your account with this provider has expired. Renew it with your provider.</string>
+  <string name="dashboard_account_disabled">Your provider has disabled or banned this account.</string>
+  <string name="dashboard_account_expires_soon">Your subscription ends on %1$s.</string>
   <string name="dashboard_watch_live">Watch Live</string>
   <string name="download_button_label">Download</string>
   <string name="series_episode_download_cd">Download %1$s</string>

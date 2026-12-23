@@ -129,11 +129,42 @@ class RoomProviderSnapshotRepository internal constructor(
         snapshotDao.updateServerTimezone(providerId, serverTimezone)
     }
 
+    override suspend fun recordAccountObservation(
+        providerId: Long,
+        account: ProviderAccountRuntime,
+        status: ProviderStatus
+    ) {
+        snapshotDao.updateAccountObservation(
+            providerId = providerId,
+            maxConnections = account.maxConnections,
+            expirationDate = account.expirationDate,
+            apiVersion = account.apiVersion,
+            allowedOutputFormatsJson = gson.toJson(account.allowedOutputFormats),
+            serverTimezone = account.serverTimezone,
+            observedAt = account.observedAt
+        )
+        val current = providerDao.getById(providerId)?.status ?: return
+        accountStatusToStore(current, status)?.let { providerDao.updateStatus(providerId, it) }
+    }
+
     override suspend fun updateCatalogLayout(providerId: Long, layout: CatalogLayout, detectionVersion: Int) {
         snapshotDao.updateCatalogLayout(providerId, layout, detectionVersion)
     }
 
     private companion object {
         const val TAG = "ProviderSnapshotRepository"
+    }
+}
+
+/**
+ * The provider status a login changes, or null to leave the sync-owned status as it is. A login
+ * only says something when the server blocks the account, or calls a blocked one active again.
+ */
+internal fun accountStatusToStore(current: ProviderStatus, reported: ProviderStatus): ProviderStatus? {
+    val blocked = setOf(ProviderStatus.EXPIRED, ProviderStatus.DISABLED)
+    return when {
+        reported in blocked && reported != current -> reported
+        reported == ProviderStatus.ACTIVE && current in blocked -> ProviderStatus.ACTIVE
+        else -> null
     }
 }

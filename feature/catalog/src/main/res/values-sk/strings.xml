@@ -129,6 +129,9 @@
   <string name="dashboard_updated_series_badge">Aktualizované seriály</string>
   <string name="dashboard_warning_review">Otvoriť podrobnosti poskytovateľa</string>
   <string name="dashboard_warning_title">Poskytovateľ vyžaduje pozornosť</string>
+  <string name="dashboard_account_expired">Platnosť vášho účtu u tohto poskytovateľa vypršala. Obnovte si ho u svojho poskytovateľa.</string>
+  <string name="dashboard_account_disabled">Váš poskytovateľ tento účet deaktivoval alebo zablokoval.</string>
+  <string name="dashboard_account_expires_soon">Vaše predplatné sa končí %1$s.</string>
   <string name="dashboard_watch_live">Sledovať naživo</string>
   <string name="download_button_label">Stiahnuť</string>
   <string name="search_filter_any">Akýkoľvek</string>

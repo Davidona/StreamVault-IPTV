@@ -274,7 +274,8 @@ class SyncManagerTest {
                 .addInterceptor { chain ->
                     val request = chain.request()
                     val action = request.url.queryParameter("action").orEmpty()
-                    requestedActions += action
+                    // Logins (no action) are not catalog requests.
+                    if (action.isNotEmpty()) requestedActions += action
                     val queued = stubs[action]
                     val stub = when {
                         queued == null -> StubbedResponse(
@@ -473,6 +474,9 @@ class SyncManagerTest {
         }
     }
 
+    private val recordedAccounts =
+        mutableListOf<Pair<com.streamvault.domain.model.ProviderAccountRuntime, ProviderStatus>>()
+
     /** The provider DAO of the manager built last. */
     private lateinit var providerDao: FakeProviderDao
 
@@ -639,6 +643,14 @@ class SyncManagerTest {
         providerWorkflowCommitFence = commitFence,
         typedProviderClientFactory = typedProviderClientFactory,
         providerSnapshotRepository = object : ProviderSnapshotRepository {
+            override suspend fun recordAccountObservation(
+                providerId: Long,
+                account: com.streamvault.domain.model.ProviderAccountRuntime,
+                status: ProviderStatus
+            ) {
+                recordedAccounts += account to status
+            }
+
             override suspend fun getSnapshot(providerId: Long) =
                 configuredProvider?.takeIf { it.id == providerId }?.toProviderSnapshot()
 
@@ -1277,6 +1289,21 @@ class SyncManagerTest {
 
         assertThat(providerDao.statusWrites)
             .containsExactly(ProviderStatus.EXPIRED to true)
+    }
+
+    @Test
+    fun `manual refresh stores what the login reports about the account`() = runTest {
+        val manager = buildManager()
+        stubXtreamLiveCatalog()
+        xtreamBackend.respond(action = "", body =
+            """{"user_info":{"auth":1,"status":"Active","exp_date":"1900000000","max_connections":"4"},"server_info":{}}""")
+
+        manager.syncSection(1L, SyncRepairSection.LIVE)
+
+        val (account, status) = recordedAccounts.single()
+        assertThat(account.maxConnections).isEqualTo(4)
+        assertThat(account.expirationDate).isEqualTo(1_900_000_000_000L)
+        assertThat(status).isEqualTo(ProviderStatus.ACTIVE)
     }
 
     @Test

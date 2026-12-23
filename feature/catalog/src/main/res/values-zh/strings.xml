@@ -129,6 +129,9 @@
   <string name="dashboard_updated_series_badge">已更新剧集</string>
   <string name="dashboard_warning_review">打开提供商详情</string>
   <string name="dashboard_warning_title">提供商需要注意</string>
+  <string name="dashboard_account_expired">您在此提供商的账户已过期。请向提供商续订。</string>
+  <string name="dashboard_account_disabled">您的提供商已停用或封禁此账户。</string>
+  <string name="dashboard_account_expires_soon">您的订阅将于 %1$s 到期。</string>
   <string name="dashboard_watch_live">观看直播</string>
   <string name="download_button_label">下载</string>
   <string name="search_filter_any">不限</string>
