@@ -156,28 +156,44 @@ class DriveWatchProgressSync internal constructor(
 
         val deviceId = state.deviceId()
         val file = WatchProgressFile(deviceId, deviceName(), writtenAt = 0L, entries, removals)
-        val hash = sha256(WatchProgressFileCodec.encode(file))
-        val unchanged = hash == state.lastUploadHash()
-        val bytes = WatchProgressFileCodec.encode(file.copy(writtenAt = now))
+        val storedOffset = state.clockOffsetMs()
+        val lastHash = state.lastUploadHash()
         val ownName = WatchProgressFileCodec.fileName(deviceId)
         val session = drive.withSession { session ->
             val files = session.list(WatchProgressFileCodec.FILE_PREFIX)
             val own = files.firstOrNull { it.name == ownName }
+            var offset = storedOffset
+            var shared = file.shiftedToSharedTime(offset, now)
+            var hash = sha256(WatchProgressFileCodec.encode(shared))
             // An unchanged payload is skipped only if the file is really there: after switching Google accounts,
             // or if the file was deleted, the same payload must be written again.
-            val upload = own == null || !unchanged
-            if (upload) session.upload(ownName, own?.id, bytes)
+            val upload = own == null || hash != lastHash
+            if (upload) {
+                val id = session.upload(ownName, own?.id, shared.encodedAt(now + offset))
+                // Drive just stamped the file with Google's clock. If this device's clock turns out to be
+                // wrong by a different amount than assumed, the file is written again with the right times.
+                val uploadedAt = session.list(WatchProgressFileCodec.FILE_PREFIX)
+                    .firstOrNull { it.id == id }?.modifiedAtMs?.takeIf { it > 0L }
+                val measured = uploadedAt?.let { WatchProgressMergePolicy.clockOffsetMs(it, clock(), offset) }
+                if (measured != null && measured != offset) {
+                    offset = measured
+                    shared = file.shiftedToSharedTime(offset, now)
+                    hash = sha256(WatchProgressFileCodec.encode(shared))
+                    session.upload(ownName, id, shared.encodedAt(now + offset))
+                }
+            }
             // Ages are measured against the newest file in the folder (Google's clock), never this device's
             // clock: a device with a wrong date must not delete the other devices' files.
             val newest = files.mapNotNull { it.modifiedAtMs }.maxOrNull()
             files.filter { it.name != ownName && isStale(it, newest) }.forEach { session.delete(it.id) }
-            upload
+            Pushed(upload, hash, offset)
         }
         return when (session) {
             is Result.Success -> {
-                if (session.data) state.setLastUploadHash(hash)
+                if (session.data.uploaded) state.setLastUploadHash(session.data.hash)
+                if (session.data.clockOffsetMs != storedOffset) state.setClockOffsetMs(session.data.clockOffsetMs)
                 state.setLastSyncedAtMs(now)
-                log("progress-push entries=${entries.size} removals=${removals.size} uploaded=${session.data}")
+                log("progress-push entries=${entries.size} removals=${removals.size} uploaded=${session.data.uploaded}")
                 Result.success(Unit)
             }
             is Result.Error -> {
@@ -187,6 +203,19 @@ class DriveWatchProgressSync internal constructor(
             Result.Loading -> Result.Error("loading")
         }
     }
+
+    private class Pushed(val uploaded: Boolean, val hash: String, val clockOffsetMs: Long)
+
+    private fun WatchProgressFile.shiftedToSharedTime(offsetMs: Long, localNowMs: Long): WatchProgressFile {
+        fun shared(time: Long) = WatchProgressMergePolicy.toSharedTime(time, offsetMs, localNowMs)
+        return copy(
+            entries = entries.map { it.copy(lastWatchedAt = shared(it.lastWatchedAt)) },
+            removed = removed.map { it.copy(removedAt = shared(it.removedAt)) },
+        )
+    }
+
+    private fun WatchProgressFile.encodedAt(writtenAt: Long): ByteArray =
+        WatchProgressFileCodec.encode(copy(writtenAt = writtenAt))
 
     override suspend fun pull(): Result<Int> {
         if (!settings.enabled.first() || !drive.isSignedIn) return Result.success(0)
@@ -220,6 +249,7 @@ class DriveWatchProgressSync internal constructor(
         ).take(16)
         val ownName = WatchProgressFileCodec.fileName(state.deviceId())
         val markers = state.appliedMarkers()
+        val clockOffset = state.clockOffsetMs()
 
         val session = drive.withSession { session ->
             val files = session.list(WatchProgressFileCodec.FILE_PREFIX).filter { it.name != ownName }
@@ -250,7 +280,7 @@ class DriveWatchProgressSync internal constructor(
         }
         val decodedFiles = downloaded.files.associate { file ->
             file.id to downloaded.bytes[file.id]?.let(WatchProgressFileCodec::decode)
-                ?.withCorrectedTimes(file.modifiedAtMs)
+                ?.withCorrectedTimes(file.modifiedAtMs, clockOffset)
         }
         decodedFiles.values.filterNotNull().flatMap { it.removed }.forEach { removal ->
             val providerId = providerIdByKey[removal.providerKey] ?: return@forEach
@@ -466,9 +496,14 @@ class DriveWatchProgressSync internal constructor(
     private fun isStale(file: DriveAppDataFile, newestMs: Long?): Boolean =
         newestMs != null && file.modifiedAtMs?.let { newestMs - it > STALE_FILE_MS } == true
 
-    /** The file with every time corrected for the writing device's clock (see [WatchProgressMergePolicy.correctedRemoteTime]). */
-    private fun WatchProgressFile.withCorrectedTimes(uploadedAtMs: Long?): WatchProgressFile {
-        fun corrected(time: Long) = WatchProgressMergePolicy.correctedRemoteTime(time, writtenAt, uploadedAtMs)
+    /**
+     * The file with every time corrected for the writing device's clock (see
+     * [WatchProgressMergePolicy.correctedRemoteTime]) and then put on this device's clock, like the local rows.
+     */
+    private fun WatchProgressFile.withCorrectedTimes(uploadedAtMs: Long?, clockOffsetMs: Long): WatchProgressFile {
+        fun corrected(time: Long) = WatchProgressMergePolicy.toLocalTime(
+            WatchProgressMergePolicy.correctedRemoteTime(time, writtenAt, uploadedAtMs), clockOffsetMs
+        )
         return copy(
             entries = entries.map { it.copy(lastWatchedAt = corrected(it.lastWatchedAt)) },
             removed = removed.map { it.copy(removedAt = corrected(it.removedAt)) },

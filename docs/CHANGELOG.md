@@ -229,6 +229,7 @@ All notable product changes are recorded in this document.
 - With live rewind on, opening a channel from its preview no longer keeps a second connection to your provider that reconnects every second or so.
 - Restoring a backup file during setup now works on TV boxes without a file picker: you choose from the backups StreamVault finds, or browse for one.
 - After restoring a backup, movie and episode cards show your progress right away and the Unwatched filter no longer lists titles you have watched.
+- A device whose clock is slow or fast no longer loses its own newer watch progress when it syncs through Google Drive.
 
 ## [1.3.0]
 

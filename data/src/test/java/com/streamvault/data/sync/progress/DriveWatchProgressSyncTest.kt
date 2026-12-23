@@ -44,6 +44,8 @@ class DriveWatchProgressSyncTest {
         var runBlockTwice = false
         var error: String? = null
         var nextId = 1
+        /** Google's clock at upload time; 0 means the upload time is unknown. */
+        var serverNow = 0L
         val files = LinkedHashMap<String, DriveAppDataFile>()
         val contents = HashMap<String, ByteArray>()
         val uploads = mutableListOf<String>()
@@ -67,7 +69,7 @@ class DriveWatchProgressSyncTest {
             override suspend fun upload(name: String, existingId: String?, bytes: ByteArray): String {
                 uploads += "$name:${existingId ?: "new"}"
                 val id = existingId ?: "id${nextId++}"
-                files[id] = DriveAppDataFile(id, name, 0L, bytes.size.toLong())
+                files[id] = DriveAppDataFile(id, name, serverNow, bytes.size.toLong())
                 contents[id] = bytes
                 return id
             }
@@ -93,6 +95,9 @@ class DriveWatchProgressSyncTest {
         override suspend fun setLastUploadHash(hash: String) { this.hash = hash }
         override suspend fun appliedMarkers() = markers
         override suspend fun setAppliedMarkers(markers: Map<String, String>) { this.markers = markers }
+        var clockOffset = 0L
+        override suspend fun clockOffsetMs() = clockOffset
+        override suspend fun setClockOffsetMs(value: Long) { clockOffset = value }
         override suspend fun setLastSyncedAtMs(value: Long) { lastSynced = value }
     }
 
@@ -575,6 +580,38 @@ class DriveWatchProgressSyncTest {
         verify(history).applyRemoteProgress(captured.capture(), any())
         val upsert = captured.firstValue.single() as RemoteProgressChange.Upsert
         assertThat(upsert.candidate.lastWatchedAt).isEqualTo(uploadedAt - 5_000)
+    }
+
+    @Test
+    fun `push from a slow clock publishes times on Google's clock`() = runTest {
+        val slow = 3L * 60 * 60 * 1000
+        drive.serverNow = now + slow
+        stubPush(localHistory())
+        sync.push()
+        val written = WatchProgressFileCodec.decode(drive.contents.values.single())!!
+        assertThat(written.entries.single().lastWatchedAt).isEqualTo(now - 1000 + slow)
+        assertThat(written.writtenAt).isEqualTo(now + slow)
+        assertThat(state.clockOffset).isEqualTo(slow)
+
+        // The same history again is not uploaded again.
+        drive.uploads.clear()
+        sync.push()
+        assertThat(drive.uploads).isEmpty()
+    }
+
+    @Test
+    fun `pull puts remote times on a slow local clock`() = runTest {
+        val slow = 3L * 60 * 60 * 1000
+        state.clockOffset = slow
+        // Watched on another device an hour ago, which this device's clock would have called four hours ago.
+        val entry = remoteEntry().copy(lastWatchedAt = now + slow - 3_600_000)
+        drive.put("streamvault_progress_other.json", now + slow, remoteFile(listOf(entry)))
+        stubApply(1)
+        sync.pull()
+        val captured = org.mockito.kotlin.argumentCaptor<List<RemoteProgressChange>>()
+        verify(history).applyRemoteProgress(captured.capture(), any())
+        val upsert = captured.firstValue.single() as RemoteProgressChange.Upsert
+        assertThat(upsert.candidate.lastWatchedAt).isEqualTo(now - 3_600_000)
     }
 
     @Test

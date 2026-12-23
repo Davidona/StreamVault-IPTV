@@ -523,6 +523,7 @@ class PreferencesRepository @Inject constructor(
         val WATCH_PROGRESS_SYNC_DEVICE_ID = stringPreferencesKey("watch_progress_sync_device_id")
         val WATCH_PROGRESS_SYNC_UPLOAD_HASH = stringPreferencesKey("watch_progress_sync_upload_hash")
         val WATCH_PROGRESS_SYNC_APPLIED_MARKERS = stringPreferencesKey("watch_progress_sync_applied_markers")
+        val WATCH_PROGRESS_SYNC_CLOCK_OFFSET = longPreferencesKey("watch_progress_sync_clock_offset_ms")
         val VOD_CATEGORY_LOAD_MODE = stringPreferencesKey("vod_category_load_mode")
         val VOD_DUPLICATE_HANDLING_MODE = stringPreferencesKey("vod_duplicate_handling_mode")
         val VOD_VARIANT_PREFERENCE_MODE = stringPreferencesKey("vod_variant_preference_mode")
@@ -3021,6 +3022,13 @@ class PreferencesRepository @Inject constructor(
 
     override suspend fun setLastUploadHash(hash: String) {
         context.dataStore.edit { it[PreferencesKeys.WATCH_PROGRESS_SYNC_UPLOAD_HASH] = hash }
+    }
+
+    override suspend fun clockOffsetMs(): Long =
+        context.dataStore.data.first()[PreferencesKeys.WATCH_PROGRESS_SYNC_CLOCK_OFFSET] ?: 0L
+
+    override suspend fun setClockOffsetMs(value: Long) {
+        context.dataStore.edit { it[PreferencesKeys.WATCH_PROGRESS_SYNC_CLOCK_OFFSET] = value }
     }
 
     override suspend fun appliedMarkers(): Map<String, String> {
