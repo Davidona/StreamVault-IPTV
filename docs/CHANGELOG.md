@@ -107,6 +107,7 @@ All notable product changes are recorded in this document.
 - Split screen now pauses other apps' music and goes quiet during calls and voice assistants.
 - Catch-up now works for playlist channels that need their own user agent, referrer, cookies or decryption keys.
 - Adult, locked and hidden movies and series no longer appear in the Android TV home screen recommendation rows.
+- After leaving the app or letting the TV sleep, the player asks for the PIN again before opening a locked channel; the channel already playing carries on.
 
 ## [1.3.0]
 

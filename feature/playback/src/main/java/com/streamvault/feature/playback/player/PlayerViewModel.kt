@@ -215,6 +215,7 @@ class PlayerViewModel @Inject constructor(
 
     // Channels and categories unlocked with the parental PIN during this player session. The
     // channel the player was opened on is added on entry because the opening screen gated it.
+    // Both are emptied when the app relocks.
     internal val parentalSessionUnlockedChannelIds = mutableSetOf<Long>()
     internal val parentalSessionUnlockedCategoryIds = mutableSetOf<Long>()
     internal val parentalPinPromptFlow = MutableStateFlow<PlayerParentalPinPrompt?>(null)
@@ -729,6 +730,13 @@ class PlayerViewModel @Inject constructor(
         }
         observeCastPlaybackEvents()
         observeCastConnectionForLocalPlayback()
+        viewModelScope.launch {
+            dropUnlocksOnRelock(
+                parentalControlManager.clearGeneration,
+                parentalSessionUnlockedChannelIds,
+                parentalSessionUnlockedCategoryIds
+            )
+        }
         viewModelScope.launch {
             while (true) {
                 stremioEventDispatcher.update(

@@ -5,6 +5,8 @@ import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.Channel
 import com.streamvault.feature.playback.R
 import kotlin.math.abs
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -77,6 +79,15 @@ internal fun nextUnlockedChannelIndex(
         if (!isLocked(index)) return index
     }
     return -1
+}
+
+/**
+ * Empties the player's own PIN unlocks every time the app relocks. What is already playing goes
+ * on, but whatever is opened next asks for the PIN again.
+ */
+internal suspend fun dropUnlocksOnRelock(clearGeneration: Flow<Long>, vararg unlocks: MutableSet<Long>) {
+    // The first value is the generation the player started in, not a relock.
+    clearGeneration.drop(1).collect { unlocks.forEach { it.clear() } }
 }
 
 /** Whole minutes left in a PIN lockout, rounded up so the user never retries too early. */
