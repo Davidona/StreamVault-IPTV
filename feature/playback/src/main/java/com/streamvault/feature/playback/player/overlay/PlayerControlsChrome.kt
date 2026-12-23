@@ -1,5 +1,7 @@
 package com.streamvault.feature.playback.player.overlay
 
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import com.streamvault.core.ui.layout.AdaptiveRow
 
 import com.streamvault.core.ui.layout.isPortraitLayout
@@ -1885,6 +1887,9 @@ private fun LiveTimeshiftScrubber(
                     }
                 }
 
+                // The slider mirrors in right-to-left layouts, so the key that rewinds is on the other side.
+                val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+
                 // Timeline slider
                 Slider(
                     value = scrubberFraction,
@@ -1918,9 +1923,11 @@ private fun LiveTimeshiftScrubber(
                             if (event.nativeKeyEvent.action != android.view.KeyEvent.ACTION_DOWN) {
                                 return@onPreviewKeyEvent false
                             }
+                            val rewindKey = if (isRtl) android.view.KeyEvent.KEYCODE_DPAD_RIGHT else android.view.KeyEvent.KEYCODE_DPAD_LEFT
+                            val forwardKey = if (isRtl) android.view.KeyEvent.KEYCODE_DPAD_LEFT else android.view.KeyEvent.KEYCODE_DPAD_RIGHT
                             when (event.nativeKeyEvent.keyCode) {
-                                android.view.KeyEvent.KEYCODE_DPAD_LEFT -> { latestSeekBackward(); true }
-                                android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                                rewindKey -> { latestSeekBackward(); true }
+                                forwardKey -> {
                                     if (timeshiftUiState.canSeekToLive) latestSeekForward() else latestSeekToLiveEdge()
                                     true
                                 }

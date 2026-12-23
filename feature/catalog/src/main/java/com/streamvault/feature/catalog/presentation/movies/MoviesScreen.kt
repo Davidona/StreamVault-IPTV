@@ -1,5 +1,7 @@
 ﻿package com.streamvault.feature.catalog.presentation.movies
 
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import com.streamvault.feature.catalog.presentation.components.LocalVodProviderLabels
 import androidx.compose.runtime.CompositionLocalProvider
 import com.streamvault.core.ui.design.BrowseColors
@@ -1232,6 +1234,7 @@ private fun MoviesVodContent(
             gridItemsIndexed(filteredGridMovies, key = { _, item -> item.id }) { position, movie ->
                 val isLocked = isMovieLocked(movie)
                 val isDraggingThis = draggingMovie == movie
+                val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
                 MovieCard(
                     movie = movie,
                     isLocked = isLocked,
@@ -1246,7 +1249,7 @@ private fun MoviesVodContent(
                                     if (event.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) {
                                         false
                                     } else {
-                                        when (vodReorderMoveDirection(event.nativeKeyEvent.keyCode)) {
+                                        when (vodReorderMoveDirection(event.nativeKeyEvent.keyCode, isRtl)) {
                                             VodReorderMoveDirection.EARLIER -> {
                                                 onMoveReorderItemUp(movie)
                                                 true
@@ -1707,6 +1710,7 @@ private fun MoviesVodClassicContent(
                     gridItems(filteredGridMovies, key = { it.id }) { movie ->
                         val isLocked = isMovieLocked(movie)
                         val isDraggingThis = draggingMovie == movie
+                        val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
                         MovieCard(
                             movie = movie,
                             isLocked = isLocked,
@@ -1721,7 +1725,7 @@ private fun MoviesVodClassicContent(
                                         if (event.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) {
                                             false
                                         } else {
-                                            when (vodReorderMoveDirection(event.nativeKeyEvent.keyCode)) {
+                                            when (vodReorderMoveDirection(event.nativeKeyEvent.keyCode, isRtl)) {
                                                 VodReorderMoveDirection.EARLIER -> {
                                                     onMoveReorderItemUp(movie)
                                                     true

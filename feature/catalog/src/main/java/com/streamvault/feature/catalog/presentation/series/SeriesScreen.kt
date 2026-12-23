@@ -1,5 +1,7 @@
 ﻿package com.streamvault.feature.catalog.presentation.series
 
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import com.streamvault.feature.catalog.presentation.components.LocalVodProviderLabels
 import androidx.compose.runtime.CompositionLocalProvider
 import com.streamvault.core.ui.design.BrowseColors
@@ -1265,6 +1267,7 @@ private fun SeriesVodContent(
             gridItemsIndexed(filteredGridSeries, key = { _, item -> item.id }) { position, series ->
                 val isLocked = isSeriesLocked(series)
                 val isDraggingThis = draggingSeries == series
+                val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
                 SeriesCard(
                     series = series,
                     isLocked = isLocked,
@@ -1279,7 +1282,7 @@ private fun SeriesVodContent(
                                     if (event.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) {
                                         false
                                     } else {
-                                        when (vodReorderMoveDirection(event.nativeKeyEvent.keyCode)) {
+                                        when (vodReorderMoveDirection(event.nativeKeyEvent.keyCode, isRtl)) {
                                             VodReorderMoveDirection.EARLIER -> {
                                                 onMoveReorderItemUp(series)
                                                 true
@@ -1741,6 +1744,7 @@ private fun SeriesVodClassicContent(
                     gridItems(filteredGridSeries, key = { it.id }) { series ->
                         val isLocked = isSeriesLocked(series)
                         val isDraggingThis = draggingSeries == series
+                        val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
                         SeriesCard(
                             series = series,
                             isLocked = isLocked,
@@ -1755,7 +1759,7 @@ private fun SeriesVodClassicContent(
                                         if (event.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) {
                                             false
                                         } else {
-                                            when (vodReorderMoveDirection(event.nativeKeyEvent.keyCode)) {
+                                            when (vodReorderMoveDirection(event.nativeKeyEvent.keyCode, isRtl)) {
                                                 VodReorderMoveDirection.EARLIER -> {
                                                     onMoveReorderItemUp(series)
                                                     true

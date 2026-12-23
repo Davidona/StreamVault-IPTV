@@ -23,15 +23,15 @@ class CatalogVodHelpersTest {
 
     @Test
     fun reorderMoveDirection_treatsGridArrowsAsEarlierOrLater() {
-        assertThat(vodReorderMoveDirection(KeyEvent.KEYCODE_DPAD_UP))
+        assertThat(vodReorderMoveDirection(KeyEvent.KEYCODE_DPAD_UP, rtl = false))
             .isEqualTo(VodReorderMoveDirection.EARLIER)
-        assertThat(vodReorderMoveDirection(KeyEvent.KEYCODE_DPAD_LEFT))
+        assertThat(vodReorderMoveDirection(KeyEvent.KEYCODE_DPAD_LEFT, rtl = false))
             .isEqualTo(VodReorderMoveDirection.EARLIER)
-        assertThat(vodReorderMoveDirection(KeyEvent.KEYCODE_DPAD_DOWN))
+        assertThat(vodReorderMoveDirection(KeyEvent.KEYCODE_DPAD_DOWN, rtl = false))
             .isEqualTo(VodReorderMoveDirection.LATER)
-        assertThat(vodReorderMoveDirection(KeyEvent.KEYCODE_DPAD_RIGHT))
+        assertThat(vodReorderMoveDirection(KeyEvent.KEYCODE_DPAD_RIGHT, rtl = false))
             .isEqualTo(VodReorderMoveDirection.LATER)
-        assertThat(vodReorderMoveDirection(KeyEvent.KEYCODE_BACK)).isNull()
+        assertThat(vodReorderMoveDirection(KeyEvent.KEYCODE_BACK, rtl = false)).isNull()
     }
 
     @Test
@@ -166,6 +166,16 @@ class CatalogVodHelpersTest {
         assertThat(result.grouped[VodBrowseDefaults.FAVORITES_CATEGORY].orEmpty().map(Movie::id))
             .containsExactly(2L, 1L)
             .inOrder()
+    }
+
+    @Test
+    fun `left and right swap in a right to left layout`() {
+        assertThat(vodReorderMoveDirection(KeyEvent.KEYCODE_DPAD_LEFT, rtl = true))
+            .isEqualTo(VodReorderMoveDirection.LATER)
+        assertThat(vodReorderMoveDirection(KeyEvent.KEYCODE_DPAD_RIGHT, rtl = true))
+            .isEqualTo(VodReorderMoveDirection.EARLIER)
+        assertThat(vodReorderMoveDirection(KeyEvent.KEYCODE_DPAD_UP, rtl = true))
+            .isEqualTo(VodReorderMoveDirection.EARLIER)
     }
 }
 

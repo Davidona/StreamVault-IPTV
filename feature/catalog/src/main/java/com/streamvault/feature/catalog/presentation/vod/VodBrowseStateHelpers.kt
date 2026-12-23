@@ -74,11 +74,14 @@ enum class VodReorderMoveDirection {
     LATER
 }
 
-fun vodReorderMoveDirection(keyCode: Int): VodReorderMoveDirection? = when (keyCode) {
-    android.view.KeyEvent.KEYCODE_DPAD_UP,
-    android.view.KeyEvent.KEYCODE_DPAD_LEFT -> VodReorderMoveDirection.EARLIER
-    android.view.KeyEvent.KEYCODE_DPAD_DOWN,
-    android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> VodReorderMoveDirection.LATER
+/** The poster grid mirrors in right-to-left layouts, where the earlier neighbour is on the right. */
+fun vodReorderMoveDirection(keyCode: Int, rtl: Boolean): VodReorderMoveDirection? = when (keyCode) {
+    android.view.KeyEvent.KEYCODE_DPAD_UP -> VodReorderMoveDirection.EARLIER
+    android.view.KeyEvent.KEYCODE_DPAD_DOWN -> VodReorderMoveDirection.LATER
+    android.view.KeyEvent.KEYCODE_DPAD_LEFT ->
+        if (rtl) VodReorderMoveDirection.LATER else VodReorderMoveDirection.EARLIER
+    android.view.KeyEvent.KEYCODE_DPAD_RIGHT ->
+        if (rtl) VodReorderMoveDirection.EARLIER else VodReorderMoveDirection.LATER
     else -> null
 }
 
