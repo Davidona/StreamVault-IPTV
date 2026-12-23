@@ -10,6 +10,7 @@
     <string name="player_subtitle_delay_reset" tools:ignore="MissingTranslation">بازنشانی تأخیر</string>
     <string name="player_subtitle_loaded" tools:ignore="MissingTranslation">%1$s بارگذاری شد. پخشکننده در حال بارگذاری زیرنویس است.</string>
     <string name="player_subtitle_invalid_file" tools:ignore="MissingTranslation">یک فایل زیرنویس معتبر .srt انتخاب کنید.</string>
+    <string name="player_subtitle_unsupported_format">یک فایل زیرنویس انتخاب کنید: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large" tools:ignore="MissingTranslation">حجم فایل زیرنویس باید ۲۰ مگابایت یا کمتر باشد.</string>
     <string name="player_subtitle_load_failed" tools:ignore="MissingTranslation">بارگذاری این فایل زیرنویس ممکن نشد.</string>
     <string name="player_subtitle_search_title" tools:ignore="MissingTranslation">یافتن زیرنویس</string>

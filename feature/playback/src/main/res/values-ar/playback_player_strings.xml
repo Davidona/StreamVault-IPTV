@@ -218,6 +218,7 @@
     <string name="player_subtitle_delay_reset">إعادة تعيين التأخير</string>
     <string name="player_subtitle_loaded">تم تحميل %1$s. يقوم المشغّل بتحميل الترجمة.</string>
     <string name="player_subtitle_invalid_file">اختر ملف ترجمة .srt صالحًا.</string>
+    <string name="player_subtitle_unsupported_format">اختر ملف ترجمة: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large">يجب ألا يتجاوز حجم ملف الترجمة 20 ميغابايت.</string>
     <string name="player_subtitle_load_failed">تعذّر تحميل ملف الترجمة هذا.</string>
     <string name="player_subtitle_search_title">البحث عن ترجمات</string>

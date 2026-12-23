@@ -231,6 +231,7 @@
     <string name="player_skip_recap">Пропустить пересказ</string>
     <string name="player_subtitle_delay_later">Показывать субтитры на %1$d мс позже</string>
     <string name="player_subtitle_invalid_file">Выберите допустимый файл субтитров .srt.</string>
+    <string name="player_subtitle_unsupported_format">Выберите файл субтитров: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_search_all_languages">Все языки</string>
     <string name="player_subtitle_search_applied">Файл %1$s добавлен. Плеер загружает субтитры.</string>
     <string name="player_subtitle_delay_earlier">Показывать субтитры на %1$d мс раньше</string>

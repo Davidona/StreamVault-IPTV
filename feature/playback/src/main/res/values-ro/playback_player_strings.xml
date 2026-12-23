@@ -212,6 +212,7 @@
     <string name="player_subtitle_delay_reset">Resetați întârzierea</string>
     <string name="player_subtitle_loaded">%1$s încărcat. Playerul încarcă subtitrarea.</string>
     <string name="player_subtitle_invalid_file">Alegeți un fișier de subtitrare .srt valid.</string>
+    <string name="player_subtitle_unsupported_format">Alegeți un fișier de subtitrare: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large">Fișierele de subtitrare trebuie să aibă cel mult 20 MB.</string>
     <string name="player_subtitle_load_failed">Nu s-a putut încărca acest fișier de subtitrare.</string>
     <string name="player_subtitle_search_title">Găsiți subtitrări</string>

@@ -208,6 +208,7 @@
     <string name="player_subtitle_delay_reset">Nulstil forskydning</string>
     <string name="player_subtitle_load_from_device">Indlæs SRT fra enhed</string>
     <string name="player_subtitle_invalid_file">Vælg en gyldig .srt-undertekstfil.</string>
+    <string name="player_subtitle_unsupported_format">Vælg en undertekstfil: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large">Undertekstfiler må højst være 20 MB.</string>
     <string name="player_subtitle_load_failed">Kunne ikke indlæse denne undertekstfil.</string>
     <string name="player_subtitle_loaded">%1$s indlæst. Afspilleren indlæser underteksten.</string>

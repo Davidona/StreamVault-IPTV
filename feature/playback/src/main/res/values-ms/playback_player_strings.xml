@@ -10,6 +10,7 @@
     <string name="player_subtitle_delay_reset" tools:ignore="MissingTranslation">Set semula kelewatan</string>
     <string name="player_subtitle_loaded" tools:ignore="MissingTranslation">%1$s dimuatkan. Pemain sedang memuatkan sari kata.</string>
     <string name="player_subtitle_invalid_file" tools:ignore="MissingTranslation">Pilih fail sari kata .srt yang sah.</string>
+    <string name="player_subtitle_unsupported_format">Pilih fail sari kata: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large" tools:ignore="MissingTranslation">Fail sari kata mestilah 20 MB atau lebih kecil.</string>
     <string name="player_subtitle_load_failed" tools:ignore="MissingTranslation">Fail sari kata ini tidak dapat dimuatkan.</string>
     <string name="player_subtitle_search_title" tools:ignore="MissingTranslation">Cari sari kata</string>

@@ -214,6 +214,7 @@
     <string name="player_subtitle_delay_reset">Скинути затримку</string>
     <string name="player_subtitle_loaded">%1$s завантажено. Плеєр завантажує субтитри.</string>
     <string name="player_subtitle_invalid_file">Виберіть дійсний файл субтитрів .srt.</string>
+    <string name="player_subtitle_unsupported_format">Виберіть файл субтитрів: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large">Файли субтитрів мають бути не більше 20 МБ.</string>
     <string name="player_subtitle_load_failed">Не вдалося завантажити цей файл субтитрів.</string>
     <string name="player_subtitle_search_title">Знайти субтитри</string>

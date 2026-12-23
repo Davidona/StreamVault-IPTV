@@ -210,6 +210,7 @@
     <string name="player_subtitle_delay_reset">Återställ fördröjning</string>
     <string name="player_subtitle_loaded">%1$s laddad. Spelaren laddar undertexten.</string>
     <string name="player_subtitle_invalid_file">Välj en giltig .srt-undertextfil.</string>
+    <string name="player_subtitle_unsupported_format">Välj en undertextfil: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large">Undertextfiler får vara högst 20 MB.</string>
     <string name="player_subtitle_load_failed">Det gick inte att läsa in undertextfilen.</string>
     <string name="player_subtitle_search_title">Hitta undertexter</string>

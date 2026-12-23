@@ -210,6 +210,7 @@
     <string name="player_subtitle_delay_reset" tools:ignore="MissingTranslation">Késleltetés visszaállítása</string>
     <string name="player_subtitle_loaded" tools:ignore="MissingTranslation">%1$s betöltve. A lejátszó betölti a feliratot.</string>
     <string name="player_subtitle_invalid_file" tools:ignore="MissingTranslation">Válasszon érvényes .srt feliratfájlt.</string>
+    <string name="player_subtitle_unsupported_format">Válasszon feliratfájlt: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large" tools:ignore="MissingTranslation">A feliratfájlok legfeljebb 20 MB méretűek lehetnek.</string>
     <string name="player_subtitle_load_failed" tools:ignore="MissingTranslation">Nem sikerült betölteni ezt a feliratfájlt.</string>
     <string name="player_subtitle_search_title" tools:ignore="MissingTranslation">Feliratok keresése</string>

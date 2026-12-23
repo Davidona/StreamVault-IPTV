@@ -205,6 +205,7 @@
     <string name="player_subtitle_delay_reset">Resetuj opóźnienie</string>
     <string name="player_subtitle_loaded">Wczytano %1$s. Odtwarzacz ładuje napisy.</string>
     <string name="player_subtitle_invalid_file">Wybierz prawidłowy plik napisów .srt.</string>
+    <string name="player_subtitle_unsupported_format">Wybierz plik z napisami: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large">Pliki napisów mogą mieć maksymalnie 20 MB.</string>
     <string name="player_subtitle_load_failed">Nie udało się wczytać tego pliku napisów.</string>
     <string name="player_subtitle_search_title">Znajdź napisy</string>

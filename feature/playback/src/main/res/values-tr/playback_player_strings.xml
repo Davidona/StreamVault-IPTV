@@ -11,6 +11,7 @@
     <string name="player_subtitle_delay_reset">Gecikmeyi sıfırla</string>
     <string name="player_subtitle_loaded">%1$s yüklendi. Oynatıcı altyazıyı yüklüyor.</string>
     <string name="player_subtitle_invalid_file">Geçerli bir .srt altyazı dosyası seçin.</string>
+    <string name="player_subtitle_unsupported_format">Bir altyazı dosyası seçin: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large">Altyazı dosyaları 20 MB veya daha küçük olmalıdır.</string>
     <string name="player_subtitle_load_failed">Bu altyazı dosyası yüklenemedi.</string>
     <string name="player_subtitle_search_title">Altyazı bul</string>

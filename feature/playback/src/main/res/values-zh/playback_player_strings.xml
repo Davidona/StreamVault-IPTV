@@ -209,6 +209,7 @@
     <string name="player_subtitle_delay_reset">重置延迟</string>
     <string name="player_subtitle_loaded">已加载 %1$s。播放器正在加载字幕。</string>
     <string name="player_subtitle_invalid_file">请选择有效的 .srt 字幕文件。</string>
+    <string name="player_subtitle_unsupported_format">请选择字幕文件：.srt, .vtt, .ass, .ssa</string>
     <string name="player_subtitle_file_too_large">字幕文件必须为 20 MB 或更小。</string>
     <string name="player_subtitle_load_failed">无法加载此字幕文件。</string>
     <string name="player_subtitle_search_title">查找字幕</string>

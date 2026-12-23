@@ -209,6 +209,7 @@
     <string name="player_subtitle_delay_reset">Đặt lại độ trễ</string>
     <string name="player_subtitle_loaded">Đã tải %1$s. Trình phát đang tải phụ đề.</string>
     <string name="player_subtitle_invalid_file">Chọn tệp phụ đề .srt hợp lệ.</string>
+    <string name="player_subtitle_unsupported_format">Chọn tệp phụ đề: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large">Tệp phụ đề phải có kích thước từ 20 MB trở xuống.</string>
     <string name="player_subtitle_load_failed">Không thể tải tệp phụ đề này.</string>
     <string name="player_subtitle_search_title">Tìm phụ đề</string>

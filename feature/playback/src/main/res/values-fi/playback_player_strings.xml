@@ -227,6 +227,7 @@
     <string name="player_skip_recap">Ohita kertaus</string>
     <string name="player_subtitle_delay_later">Näytä tekstitykset %1$d ms myöhemmin</string>
     <string name="player_subtitle_invalid_file">Valitse kelvollinen .srt-tekstitystiedosto.</string>
+    <string name="player_subtitle_unsupported_format">Valitse tekstitystiedosto: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_search_all_languages">Kaikki kielet</string>
     <string name="player_subtitle_search_applied">%1$s lisätty. Soitin lataa tekstitystä.</string>
     <string name="player_subtitle_delay_earlier">Näytä tekstitykset %1$d ms aiemmin</string>

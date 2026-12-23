@@ -213,6 +213,7 @@
     <string name="player_subtitle_delay_reset">אפס השהיה</string>
     <string name="player_subtitle_loaded">%1$s נטען. הנגן טוען את הכתוביות.</string>
     <string name="player_subtitle_invalid_file">בחר קובץ כתוביות .srt חוקי.</string>
+    <string name="player_subtitle_unsupported_format">יש לבחור קובץ כתוביות: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large">קובצי כתוביות חייבים להיות בגודל 20 MB או פחות.</string>
     <string name="player_subtitle_load_failed">לא ניתן לטעון את קובץ הכתוביות הזה.</string>
     <string name="player_subtitle_search_title">מצא כתוביות</string>

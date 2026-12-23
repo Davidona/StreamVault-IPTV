@@ -10,6 +10,7 @@
     <string name="player_subtitle_delay_reset" tools:ignore="MissingTranslation">重設延遲</string>
     <string name="player_subtitle_loaded" tools:ignore="MissingTranslation">已載入 %1$s。播放器正在載入字幕。</string>
     <string name="player_subtitle_invalid_file" tools:ignore="MissingTranslation">請選擇有效的 .srt 字幕檔案。</string>
+    <string name="player_subtitle_unsupported_format">請選擇字幕檔案：.srt, .vtt, .ass, .ssa</string>
     <string name="player_subtitle_file_too_large" tools:ignore="MissingTranslation">字幕檔案必須為 20 MB 或更小。</string>
     <string name="player_subtitle_load_failed" tools:ignore="MissingTranslation">無法載入此字幕檔案。</string>
     <string name="player_subtitle_search_title" tools:ignore="MissingTranslation">尋找字幕</string>

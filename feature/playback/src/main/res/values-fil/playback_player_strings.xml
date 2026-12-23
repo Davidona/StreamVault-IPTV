@@ -10,6 +10,7 @@
     <string name="player_subtitle_delay_reset" tools:ignore="MissingTranslation">I-reset ang delay</string>
     <string name="player_subtitle_loaded" tools:ignore="MissingTranslation">Na-load ang %1$s. Nilo-load ng player ang subtitle.</string>
     <string name="player_subtitle_invalid_file" tools:ignore="MissingTranslation">Pumili ng valid na .srt subtitle file.</string>
+    <string name="player_subtitle_unsupported_format">Pumili ng subtitle file: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large" tools:ignore="MissingTranslation">Dapat 20 MB o mas maliit ang mga subtitle file.</string>
     <string name="player_subtitle_load_failed" tools:ignore="MissingTranslation">Hindi ma-load ang subtitle file na ito.</string>
     <string name="player_subtitle_search_title" tools:ignore="MissingTranslation">Maghanap ng subtitle</string>

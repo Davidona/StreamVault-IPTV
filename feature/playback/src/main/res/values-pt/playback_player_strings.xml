@@ -210,6 +210,7 @@
     <string name="player_subtitle_delay_reset">Redefinir atraso</string>
     <string name="player_subtitle_loaded">%1$s carregado. O player está carregando a legenda.</string>
     <string name="player_subtitle_invalid_file">Escolha um arquivo de legenda .srt válido.</string>
+    <string name="player_subtitle_unsupported_format">Escolha um arquivo de legendas: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large">Os arquivos de legenda devem ter 20 MB ou menos.</string>
     <string name="player_subtitle_load_failed">Não foi possível carregar este arquivo de legenda.</string>
     <string name="player_subtitle_search_title">Encontrar legendas</string>

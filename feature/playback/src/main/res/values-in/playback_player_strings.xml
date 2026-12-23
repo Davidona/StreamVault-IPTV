@@ -226,6 +226,7 @@
     <string name="player_skip_recap">Lewati Rekap</string>
     <string name="player_subtitle_delay_later">Tampilkan subtitle %1$d ms lebih lambat</string>
     <string name="player_subtitle_invalid_file">Pilih file subtitle .srt yang valid.</string>
+    <string name="player_subtitle_unsupported_format">Pilih file subtitle: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_search_all_languages">Semua bahasa</string>
     <string name="player_subtitle_search_applied">%1$s ditambahkan. Pemutar sedang memuat subtitle.</string>
     <string name="player_subtitle_delay_earlier">Tampilkan subtitle %1$d ms lebih awal</string>

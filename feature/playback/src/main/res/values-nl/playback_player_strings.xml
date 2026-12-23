@@ -227,6 +227,7 @@
     <string name="player_skip_recap">Samenvatting overslaan</string>
     <string name="player_subtitle_delay_later">Ondertitels %1$d ms later tonen</string>
     <string name="player_subtitle_invalid_file">Kies een geldig .srt-ondertitelbestand.</string>
+    <string name="player_subtitle_unsupported_format">Kies een ondertitelbestand: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_search_all_languages">Alle talen</string>
     <string name="player_subtitle_search_applied">%1$s toegevoegd. De speler laadt de ondertitel.</string>
     <string name="player_subtitle_delay_earlier">Ondertitels %1$d ms eerder tonen</string>

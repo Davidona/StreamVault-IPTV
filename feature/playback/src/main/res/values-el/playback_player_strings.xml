@@ -210,6 +210,7 @@
     <string name="player_subtitle_delay_reset">Επαναφορά καθυστέρησης</string>
     <string name="player_subtitle_loaded">Το %1$s φορτώθηκε. Ο παίκτης φορτώνει τον υπότιτλο.</string>
     <string name="player_subtitle_invalid_file">Επιλέξτε ένα έγκυρο αρχείο υποτίτλων .srt.</string>
+    <string name="player_subtitle_unsupported_format">Επιλέξτε ένα αρχείο υποτίτλων: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large">Τα αρχεία υποτίτλων πρέπει να είναι 20 MB ή μικρότερα.</string>
     <string name="player_subtitle_load_failed">Δεν ήταν δυνατή η φόρτωση αυτού του αρχείου υποτίτλων.</string>
     <string name="player_subtitle_search_title">Εύρεση υποτίτλων</string>

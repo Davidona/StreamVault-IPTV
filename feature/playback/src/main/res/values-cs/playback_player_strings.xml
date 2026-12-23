@@ -231,6 +231,7 @@
     <string name="player_skip_recap">Přeskočit rekapitulaci</string>
     <string name="player_subtitle_delay_later">Zobrazit titulky o %1$d ms později</string>
     <string name="player_subtitle_invalid_file">Vyberte platný soubor titulků .srt.</string>
+    <string name="player_subtitle_unsupported_format">Vyberte soubor s titulky: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_search_all_languages">Všechny jazyky</string>
     <string name="player_subtitle_search_applied">%1$s přidáno. Přehrávač načítá titulky.</string>
     <string name="player_subtitle_delay_earlier">Zobrazit titulky o %1$d ms dříve</string>

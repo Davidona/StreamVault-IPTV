@@ -10,6 +10,7 @@
     <string name="player_subtitle_delay_reset" tools:ignore="MissingTranslation">Reset delay</string>
     <string name="player_subtitle_loaded" tools:ignore="MissingTranslation">%1$s loaded. The player is loading the subtitle.</string>
     <string name="player_subtitle_invalid_file" tools:ignore="MissingTranslation">Choose a valid .srt subtitle file.</string>
+    <string name="player_subtitle_unsupported_format">Choose a subtitle file: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large" tools:ignore="MissingTranslation">Subtitle files must be 20 MB or smaller.</string>
     <string name="player_subtitle_load_failed" tools:ignore="MissingTranslation">Could not load this subtitle file.</string>
     <string name="player_subtitle_search_title" tools:ignore="MissingTranslation">Find subtitles</string>

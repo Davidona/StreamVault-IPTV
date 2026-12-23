@@ -211,6 +211,7 @@
     <string name="player_subtitle_delay_reset" tools:ignore="MissingTranslation">Restablecer retardo</string>
     <string name="player_subtitle_loaded" tools:ignore="MissingTranslation">%1$s cargado. El reproductor está cargando el subtítulo.</string>
     <string name="player_subtitle_invalid_file" tools:ignore="MissingTranslation">Elige un archivo de subtítulos .srt válido.</string>
+    <string name="player_subtitle_unsupported_format">Elige un archivo de subtítulos: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large" tools:ignore="MissingTranslation">Los archivos de subtítulos deben ser de 20 MB o menos.</string>
     <string name="player_subtitle_load_failed" tools:ignore="MissingTranslation">No se pudo cargar este archivo de subtítulos.</string>
     <string name="player_subtitle_search_title" tools:ignore="MissingTranslation">Buscar subtítulos</string>

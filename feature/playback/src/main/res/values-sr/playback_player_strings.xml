@@ -10,6 +10,7 @@
     <string name="player_subtitle_delay_reset" tools:ignore="MissingTranslation">Ресетуј кашњење</string>
     <string name="player_subtitle_loaded" tools:ignore="MissingTranslation">%1$s учитан. Плејер учитава титл.</string>
     <string name="player_subtitle_invalid_file" tools:ignore="MissingTranslation">Изаберите исправну .srt датотеку титла.</string>
+    <string name="player_subtitle_unsupported_format">Изаберите датотеку са титловима: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large" tools:ignore="MissingTranslation">Датотеке титлова морају бити 20 MB или мање.</string>
     <string name="player_subtitle_load_failed" tools:ignore="MissingTranslation">Није могуће учитати ову датотеку титла.</string>
     <string name="player_subtitle_search_title" tools:ignore="MissingTranslation">Пронађи титлове</string>

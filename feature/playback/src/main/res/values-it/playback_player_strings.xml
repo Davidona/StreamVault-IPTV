@@ -211,6 +211,7 @@
     <string name="player_subtitle_delay_reset" tools:ignore="MissingTranslation">Reimposta ritardo</string>
     <string name="player_subtitle_loaded" tools:ignore="MissingTranslation">%1$s caricato. Il lettore sta caricando il sottotitolo.</string>
     <string name="player_subtitle_invalid_file" tools:ignore="MissingTranslation">Scegli un file di sottotitoli .srt valido.</string>
+    <string name="player_subtitle_unsupported_format">Scegli un file di sottotitoli: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large" tools:ignore="MissingTranslation">I file dei sottotitoli devono essere di 20 MB o meno.</string>
     <string name="player_subtitle_load_failed" tools:ignore="MissingTranslation">Impossibile caricare questo file di sottotitoli.</string>
     <string name="player_subtitle_search_title" tools:ignore="MissingTranslation">Trova sottotitoli</string>

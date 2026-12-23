@@ -10,6 +10,7 @@
     <string name="player_subtitle_delay_reset" tools:ignore="MissingTranslation">Нулиране на закъснението</string>
     <string name="player_subtitle_loaded" tools:ignore="MissingTranslation">%1$s е зареден. Плеърът зарежда субтитрите.</string>
     <string name="player_subtitle_invalid_file" tools:ignore="MissingTranslation">Изберете валиден .srt файл със субтитри.</string>
+    <string name="player_subtitle_unsupported_format">Изберете файл със субтитри: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large" tools:ignore="MissingTranslation">Файловете със субтитри трябва да са 20 MB или по-малки.</string>
     <string name="player_subtitle_load_failed" tools:ignore="MissingTranslation">Този файл със субтитри не можа да бъде зареден.</string>
     <string name="player_subtitle_search_title" tools:ignore="MissingTranslation">Намиране на субтитри</string>

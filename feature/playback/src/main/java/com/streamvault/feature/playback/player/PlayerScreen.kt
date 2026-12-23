@@ -265,7 +265,13 @@ fun PlayerScreen(
         uri?.let(viewModel::loadLocalSrtSubtitle)
     }
     val pickLocalSubtitle: () -> Unit = {
-        localSubtitlePicker.launchPicker(pickerContext, arrayOf("application/x-subrip", "text/plain", "application/octet-stream"))
+        localSubtitlePicker.launchPicker(
+            pickerContext,
+            arrayOf(
+                "application/x-subrip", "text/vtt", "text/x-ssa", "text/x-ass", "application/x-ass",
+                "text/plain", "application/octet-stream"
+            )
+        )
     }
 
     DisposableEffect(viewModel) {

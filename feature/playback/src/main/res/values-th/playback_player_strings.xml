@@ -10,6 +10,7 @@
     <string name="player_subtitle_delay_reset" tools:ignore="MissingTranslation">รีเซ็ตการหน่วง</string>
     <string name="player_subtitle_loaded" tools:ignore="MissingTranslation">โหลด %1$s แล้ว เครื่องเล่นกำลังโหลดคำบรรยาย</string>
     <string name="player_subtitle_invalid_file" tools:ignore="MissingTranslation">เลือกไฟล์คำบรรยาย .srt ที่ถูกต้อง</string>
+    <string name="player_subtitle_unsupported_format">เลือกไฟล์คำบรรยาย: .srt, .vtt, .ass, .ssa</string>
     <string name="player_subtitle_file_too_large" tools:ignore="MissingTranslation">ไฟล์คำบรรยายต้องมีขนาดไม่เกิน 20 MB</string>
     <string name="player_subtitle_load_failed" tools:ignore="MissingTranslation">ไม่สามารถโหลดไฟล์คำบรรยายนี้ได้</string>
     <string name="player_subtitle_search_title" tools:ignore="MissingTranslation">ค้นหาคำบรรยาย</string>

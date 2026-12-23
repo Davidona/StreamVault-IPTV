@@ -209,6 +209,7 @@
     <string name="player_subtitle_delay_reset">遅延をリセット</string>
     <string name="player_subtitle_loaded">%1$s を読み込みました。プレーヤーが字幕を読み込んでいます。</string>
     <string name="player_subtitle_invalid_file">有効な .srt 字幕ファイルを選択してください。</string>
+    <string name="player_subtitle_unsupported_format">字幕ファイルを選択してください: .srt, .vtt, .ass, .ssa</string>
     <string name="player_subtitle_file_too_large">字幕ファイルは 20 MB 以下にしてください。</string>
     <string name="player_subtitle_load_failed">この字幕ファイルを読み込めませんでした。</string>
     <string name="player_subtitle_search_title">字幕を検索</string>
