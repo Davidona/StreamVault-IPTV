@@ -10,7 +10,10 @@ data class SearchHitEntity(
     @ColumnInfo(name = "content_id") val contentId: Long,
     @ColumnInfo(name = "title") val title: String,
     @ColumnInfo(name = "section_rank") val sectionRank: Int,
-    @ColumnInfo(name = "match_rank") val matchRank: Int
+    @ColumnInfo(name = "match_rank") val matchRank: Int,
+    @ColumnInfo(name = "category_id") val categoryId: Long? = null,
+    @ColumnInfo(name = "is_adult") val isAdult: Boolean = false,
+    @ColumnInfo(name = "is_user_protected") val isUserProtected: Boolean = false
 )
 
 @Dao
@@ -50,7 +53,10 @@ abstract class SearchDao {
                        WHEN LOWER(c.name) = LOWER(:rawQuery) THEN 0
                        WHEN LOWER(c.name) LIKE LOWER(:prefixLike) ESCAPE '\' THEN 1
                        ELSE 2
-                   END AS match_rank
+                   END AS match_rank,
+                   c.category_id AS category_id,
+                   c.is_adult AS is_adult,
+                   c.is_user_protected AS is_user_protected
             FROM channels c
             WHERE c.provider_id = :providerId
               AND c.id IN (SELECT rowid FROM channels_fts WHERE channels_fts MATCH :ftsQuery LIMIT :ftsCandidateCap)
@@ -67,7 +73,10 @@ abstract class SearchDao {
                        WHEN LOWER(m.name) = LOWER(:rawQuery) THEN 0
                        WHEN LOWER(m.name) LIKE LOWER(:prefixLike) ESCAPE '\' THEN 1
                        ELSE 2
-                   END AS match_rank
+                   END AS match_rank,
+                   m.category_id AS category_id,
+                   m.is_adult AS is_adult,
+                   m.is_user_protected AS is_user_protected
             FROM movies m
             WHERE m.provider_id = :providerId
               AND m.id IN (SELECT rowid FROM movies_fts WHERE movies_fts MATCH :ftsQuery LIMIT :ftsCandidateCap)
@@ -84,7 +93,10 @@ abstract class SearchDao {
                        WHEN LOWER(s.name) = LOWER(:rawQuery) THEN 0
                        WHEN LOWER(s.name) LIKE LOWER(:prefixLike) ESCAPE '\' THEN 1
                        ELSE 2
-                   END AS match_rank
+                   END AS match_rank,
+                   s.category_id AS category_id,
+                   s.is_adult AS is_adult,
+                   s.is_user_protected AS is_user_protected
             FROM series s
             WHERE s.provider_id = :providerId
               AND s.id IN (SELECT rowid FROM series_fts WHERE series_fts MATCH :ftsQuery LIMIT :ftsCandidateCap)
@@ -114,7 +126,10 @@ abstract class SearchDao {
                    WHEN LOWER(c.name) = LOWER(:rawQuery) THEN 0
                    WHEN LOWER(c.name) LIKE LOWER(:prefixLike) ESCAPE '\' THEN 1
                    ELSE 2
-               END AS match_rank
+               END AS match_rank,
+               c.category_id AS category_id,
+               c.is_adult AS is_adult,
+               c.is_user_protected AS is_user_protected
         FROM channels c
         WHERE c.provider_id = :providerId
           AND c.id IN (SELECT rowid FROM channels_fts WHERE channels_fts MATCH :ftsQuery LIMIT :ftsCandidateCap)
@@ -141,7 +156,10 @@ abstract class SearchDao {
                    WHEN LOWER(m.name) = LOWER(:rawQuery) THEN 0
                    WHEN LOWER(m.name) LIKE LOWER(:prefixLike) ESCAPE '\' THEN 1
                    ELSE 2
-               END AS match_rank
+               END AS match_rank,
+               m.category_id AS category_id,
+               m.is_adult AS is_adult,
+               m.is_user_protected AS is_user_protected
         FROM movies m
         WHERE m.provider_id = :providerId
           AND m.id IN (SELECT rowid FROM movies_fts WHERE movies_fts MATCH :ftsQuery LIMIT :ftsCandidateCap)
@@ -168,7 +186,10 @@ abstract class SearchDao {
                    WHEN LOWER(s.name) = LOWER(:rawQuery) THEN 0
                    WHEN LOWER(s.name) LIKE LOWER(:prefixLike) ESCAPE '\' THEN 1
                    ELSE 2
-               END AS match_rank
+               END AS match_rank,
+               s.category_id AS category_id,
+               s.is_adult AS is_adult,
+               s.is_user_protected AS is_user_protected
         FROM series s
         WHERE s.provider_id = :providerId
           AND s.id IN (SELECT rowid FROM series_fts WHERE series_fts MATCH :ftsQuery LIMIT :ftsCandidateCap)

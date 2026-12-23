@@ -10,6 +10,7 @@ import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.model.VodDuplicateHandlingMode
 import com.streamvault.domain.model.VodVariantPreferenceMode
 import com.streamvault.domain.model.Channel
+import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.Result
@@ -50,6 +51,7 @@ class SearchRepositoryImplTest {
         on { preferredAudioLanguage } doReturn(flowOf(null))
         on { parentalControlLevel } doReturn(flowOf(0))
         on { getHiddenCategoryIds(any(), any()) } doReturn(flowOf(emptySet()))
+        on { getHiddenChannelIds(any()) } doReturn(flowOf(emptySet()))
     }
 
     private val repository = SearchRepositoryImpl(
@@ -252,6 +254,24 @@ class SearchRepositoryImplTest {
         assertThat(results.last().isAwaitingRemote).isFalse()
         assertThat(results.last().movies.map { it.id }).containsExactly(5L)
         assertThat(results.last().movies.single().isUserProtected).isTrue()
+    }
+
+    @Test
+    fun `hidden channels and categories do not use up the section limit`() = runTest {
+        whenever(preferences.getHiddenCategoryIds(PROVIDER_ID, ContentType.LIVE)).thenReturn(flowOf(setOf(8L)))
+        whenever(searchDao.searchLive(eq(PROVIDER_ID), any(), any(), any(), eq(5_000), any()))
+            .thenReturn(
+                flowOf(
+                    (1L..130L).map { hit("LIVE", it, "News $it", 0).copy(categoryId = 8L) } +
+                        hit("LIVE", 500L, "World News", 2).copy(categoryId = 9L)
+                )
+            )
+        whenever(channelRepository.getChannelsByIds(listOf(500L)))
+            .thenReturn(flowOf(listOf(Channel(id = 500L, name = "World News", categoryId = 9L))))
+
+        val result = repository.searchContent(PROVIDER_ID, "news", true, false, false, LIMIT).first()
+
+        assertThat(result.channels.map { it.id }).containsExactly(500L)
     }
 
     private fun hit(

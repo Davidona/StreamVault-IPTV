@@ -271,6 +271,7 @@ All notable product changes are recorded in this document.
 - The featured card on Movies and Series no longer stalls or crashes on very large libraries when set to Recently added, Latest release, Random or For you.
 - Typing in the Multiview channel picker no longer lags with very large channel lists.
 - Search now shows movies and series that a Stalker portal finds on its server, even before the app has indexed them.
+- Hiding categories or channels no longer makes Search show only a few results, or none, when more visible matches exist.
 
 ## [1.3.0]
 
