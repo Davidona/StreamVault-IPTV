@@ -107,6 +107,7 @@ class LiveTranslationSession(
         var chunkStartMs: Long? = null
         var chunkEndMs = 0L
         var fallbackPositionMs = playerEngine.currentPosition.value
+        val failures = UploadFailureBudget()
         for (buffer in audioBuffers) {
             if (!scope.isActive) return
             val activeSessionId = sessionId ?: return
@@ -120,7 +121,7 @@ class LiveTranslationSession(
             if (chunkEndMs - activeChunkStartMs < UPLOAD_CHUNK_MS) {
                 continue
             }
-            uploadChunk(activeSessionId, chunk.toByteArray(), activeChunkStartMs, chunkEndMs)
+            failures.attempt { uploadChunk(activeSessionId, chunk.toByteArray(), activeChunkStartMs, chunkEndMs) }
             chunk.reset()
             chunkStartMs = null
             delay(50L)
@@ -170,6 +171,29 @@ class LiveTranslationSession(
 
     private fun clearCues() {
         playerEngine.setInjectedSubtitleText(null)
+    }
+}
+
+private const val MAX_UPLOAD_FAILURES = 4
+private const val UPLOAD_RETRY_STEP_MS = 1_000L
+
+/**
+ * One timeout or server error must not end the captions: a failed chunk is skipped after a short
+ * wait, and only [MAX_UPLOAD_FAILURES] failures in a row are passed on.
+ */
+internal class UploadFailureBudget {
+    private var failures = 0
+
+    suspend fun attempt(upload: suspend () -> Unit) {
+        try {
+            upload()
+            failures = 0
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (error: Exception) {
+            if (++failures >= MAX_UPLOAD_FAILURES) throw error
+            delay(failures * UPLOAD_RETRY_STEP_MS)
+        }
     }
 }
 

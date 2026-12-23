@@ -71,6 +71,8 @@ internal suspend fun PlayerViewModel.evaluateLiveTranslationSession() {
         },
         onError = { detail ->
             val reason = detail.ifBlank { appContext.getString(R.string.player_live_translation_service_error) }
+            // The session is over, so the menu must not keep showing translation as on.
+            stopLiveTranslationSession()
             showPlayerNotice(
                 message = appContext.getString(R.string.player_live_translation_unavailable, reason),
                 recoveryType = PlayerRecoveryType.NETWORK
