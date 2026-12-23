@@ -131,6 +131,15 @@ class PendingBackupRestoreKeepExistingTest {
         Unit
     }
 
+    @Test
+    fun `restored progress is copied onto the movie row`() = runBlocking {
+        restore(BackupConflictStrategy.REPLACE_EXISTING, historyWatchedAt = 3_000)
+
+        assertThat(database.movieDao().getById(901)?.watchProgress).isEqualTo(1_000)
+        assertThat(database.movieDao().getById(901)?.lastWatchedAt).isEqualTo(3_000)
+        Unit
+    }
+
     private suspend fun history() = requireNotNull(database.playbackHistoryDao().get(901, ContentType.MOVIE.name, 18))
 
     private suspend fun restore(strategy: BackupConflictStrategy, historyWatchedAt: Long) {

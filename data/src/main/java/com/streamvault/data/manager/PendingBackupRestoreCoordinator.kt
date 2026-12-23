@@ -536,7 +536,11 @@ class PendingBackupRestoreCoordinator @Inject constructor(
                 favoriteDao.deleteGroupedByProviderAndType(providerId, it.name)
                 virtualGroupDao.deleteByProviderAndType(providerId, it.name)
             }
-            SECTION_PLAYBACK_HISTORY -> scope.contentType?.let { playbackHistoryDao.deleteByProviderAndType(providerId, it.name) }
+            SECTION_PLAYBACK_HISTORY -> scope.contentType?.let {
+                playbackHistoryDao.deleteByProviderAndType(providerId, it.name)
+                movieDao.syncWatchProgressFromHistoryByProvider(providerId)
+                episodeDao.syncWatchProgressFromHistoryByProvider(providerId)
+            }
             SECTION_PROTECTED_CONTENT -> when (scope.contentType) {
                 ContentType.LIVE -> channelDao.resetProtectionToCategoryState(providerId)
                 ContentType.MOVIE, ContentType.VOD -> movieDao.resetProtectionToCategoryState(providerId)
@@ -671,6 +675,12 @@ class PendingBackupRestoreCoordinator @Inject constructor(
                 parentRemoteContentId = backup.content.parentRemoteContentId
             )
         )
+        // Cards and watch filters read the progress copied onto the movie or episode row.
+        when (backup.content.contentType) {
+            ContentType.MOVIE -> movieDao.syncWatchProgressFromHistory(resolved.localId, providerId)
+            ContentType.SERIES_EPISODE -> episodeDao.syncWatchProgressFromHistory(resolved.localId, providerId)
+            else -> Unit
+        }
         return true
     }
 
