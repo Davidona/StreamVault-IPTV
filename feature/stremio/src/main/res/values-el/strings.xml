@@ -79,6 +79,7 @@
     <string name="stremio_item_no_episode_ids">Οι ροές επεισοδίων δεν είναι διαθέσιμες μέχρι τα μεταδεδομένα να παρέχουν ακριβές αναγνωριστικό βίντεο.</string>
     <string name="stremio_item_streams_for">Ροές για %1$s</string>
     <string name="stremio_item_season_number">Σεζόν %1$d</string>
+    <string name="stremio_item_season_other">Άλλα</string>
     <string name="stremio_item_change_episode">Αλλαγή επεισοδίου</string>
     <string name="stremio_item_sources_loading">Έλεγχος πηγών…</string>
     <plurals name="stremio_item_sources_remaining">

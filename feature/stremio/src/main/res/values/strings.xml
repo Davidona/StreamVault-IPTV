@@ -65,6 +65,7 @@
     <string name="stremio_item_find_streams">Find streams</string>
     <string name="stremio_item_streams_for">Streams for %1$s</string>
     <string name="stremio_item_season_number">Season %1$d</string>
+    <string name="stremio_item_season_other">Other</string>
     <string name="stremio_item_change_episode">Change episode</string>
     <string name="stremio_item_sources_loading">Checking sources…</string>
     <plurals name="stremio_item_sources_remaining">

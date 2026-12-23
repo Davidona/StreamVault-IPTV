@@ -79,6 +79,7 @@
     <string name="stremio_item_no_episode_ids">Jaksokohtaiset toistolähteet eivät ole käytettävissä, ennen kuin metatiedot tarjoavat tarkan videotunnisteen.</string>
     <string name="stremio_item_streams_for">Kohteen %1$s toistolähteet</string>
     <string name="stremio_item_season_number">Kausi %1$d</string>
+    <string name="stremio_item_season_other">Muut</string>
     <string name="stremio_item_change_episode">Vaihda jakso</string>
     <string name="stremio_item_sources_loading">Tarkistetaan lähteitä…</string>
     <plurals name="stremio_item_sources_remaining">

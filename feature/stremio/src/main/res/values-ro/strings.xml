@@ -79,6 +79,7 @@
     <string name="stremio_item_no_episode_ids">Fluxurile episodului nu sunt disponibile până când metadatele furnizează un ID video exact.</string>
     <string name="stremio_item_streams_for">Surse pentru %1$s</string>
     <string name="stremio_item_season_number">Sezonul %1$d</string>
+    <string name="stremio_item_season_other">Altele</string>
     <string name="stremio_item_change_episode">Schimbă episodul</string>
     <string name="stremio_item_sources_loading">Se verifică sursele…</string>
     <plurals name="stremio_item_sources_remaining">

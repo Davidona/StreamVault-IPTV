@@ -79,6 +79,7 @@
     <string name="stremio_item_no_episode_ids">Źródła odcinków są niedostępne, dopóki metadane nie podadzą dokładnego identyfikatora wideo.</string>
     <string name="stremio_item_streams_for">Źródła odtwarzania dla %1$s</string>
     <string name="stremio_item_season_number">Sezon %1$d</string>
+    <string name="stremio_item_season_other">Inne</string>
     <string name="stremio_item_change_episode">Zmień odcinek</string>
     <string name="stremio_item_sources_loading">Sprawdzanie źródeł…</string>
     <plurals name="stremio_item_sources_remaining">

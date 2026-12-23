@@ -80,6 +80,7 @@
     <string name="stremio_item_no_episode_ids">Gli stream degli episodi non sono disponibili finché i metadati non forniscono un ID video esatto.</string>
     <string name="stremio_item_streams_for">Stream per %1$s</string>
     <string name="stremio_item_season_number">Stagione %1$d</string>
+    <string name="stremio_item_season_other">Altro</string>
     <string name="stremio_item_change_episode">Cambia episodio</string>
     <string name="stremio_item_sources_loading">Verifica delle sorgenti…</string>
     <plurals name="stremio_item_sources_remaining">

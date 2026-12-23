@@ -79,6 +79,7 @@
     <string name="stremio_item_no_episode_ids">जब तक मेटाडेटा सटीक वीडियो ID नहीं देता, एपिसोड स्ट्रीम उपलब्ध नहीं हैं।</string>
     <string name="stremio_item_streams_for">%1$s के लिए स्ट्रीम</string>
     <string name="stremio_item_season_number">सीज़न %1$d</string>
+    <string name="stremio_item_season_other">अन्य</string>
     <string name="stremio_item_change_episode">एपिसोड बदलें</string>
     <string name="stremio_item_sources_loading">स्रोत जाँचे जा रहे हैं…</string>
     <plurals name="stremio_item_sources_remaining">

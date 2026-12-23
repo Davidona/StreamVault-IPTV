@@ -203,9 +203,9 @@ private fun StremioItemDetailContent(
     val uriHandler = LocalUriHandler.current
     var externalFailed by remember { mutableStateOf(false) }
     var selectedSeason by rememberSaveable(state.preview.id) { mutableStateOf<Int?>(null) }
-    val seasons = state.videos.mapNotNull { it.season }.distinct().sorted()
+    val seasons = stremioSeasonGroups(state.videos)
     LaunchedEffect(seasons) {
-        if (selectedSeason !in seasons) selectedSeason = seasons.firstOrNull()
+        if (selectedSeason !in seasons) selectedSeason = defaultStremioSeason(seasons)
     }
     val listState = rememberLazyListState()
     val findStreamsFocus = remember { FocusRequester() }
@@ -349,7 +349,7 @@ private fun StremioItemDetailContent(
                                     modifier = if (season == selectedSeason) Modifier.focusRequester(selectedSeasonFocus) else Modifier
                                 ) {
                                     Text(
-                                        text = stringResource(R.string.stremio_item_season_number, season),
+                                        text = stremioSeasonLabel(season),
                                         color = if (season == selectedSeason) AppColors.TextPrimary else AppColors.TextSecondary
                                     )
                                 }
@@ -358,7 +358,7 @@ private fun StremioItemDetailContent(
                     }
                 }
                 items(
-                    state.videos.filter { state.preview.type != StremioMediaType.SERIES || selectedSeason == null || it.season == selectedSeason },
+                    state.videos.filter { state.preview.type != StremioMediaType.SERIES || it.isInSeasonGroup(selectedSeason) },
                     key = { "episode:${it.id}" }
                 ) { video ->
                     TvClickableSurface(
@@ -417,7 +417,8 @@ private fun StremioItemDetailContent(
                             )
                         }
                         TvButton(onClick = {
-                            selectedSeason = state.selectedVideo?.season ?: selectedSeason
+                            selectedSeason = state.selectedVideo?.let { it.season ?: StremioOtherSeason }
+                                ?.takeIf { it in seasons } ?: selectedSeason
                             onClearSelectedEpisode()
                         }) { Text(stringResource(if (state.preview.type == StremioMediaType.SERIES) R.string.stremio_item_change_episode else R.string.stremio_item_videos)) }
                     }

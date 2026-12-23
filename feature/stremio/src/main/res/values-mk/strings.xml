@@ -79,6 +79,7 @@
     <string name="stremio_item_no_episode_ids">Преносите на епизодите се недостапни додека метаподатоците не обезбедат точен ID на видеото.</string>
     <string name="stremio_item_streams_for">Преноси за %1$s</string>
     <string name="stremio_item_season_number">Сезона %1$d</string>
+    <string name="stremio_item_season_other">Друго</string>
     <string name="stremio_item_change_episode">Смени епизода</string>
     <string name="stremio_item_sources_loading">Се проверуваат изворите…</string>
     <plurals name="stremio_item_sources_remaining">

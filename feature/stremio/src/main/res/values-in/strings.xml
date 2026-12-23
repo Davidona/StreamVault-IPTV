@@ -79,6 +79,7 @@
     <string name="stremio_item_no_episode_ids">Streaming episode tidak tersedia hingga metadata menyediakan ID video yang tepat.</string>
     <string name="stremio_item_streams_for">Streaming untuk %1$s</string>
     <string name="stremio_item_season_number">Musim %1$d</string>
+    <string name="stremio_item_season_other">Lainnya</string>
     <string name="stremio_item_change_episode">Ganti episode</string>
     <string name="stremio_item_sources_loading">Memeriksa sumber…</string>
     <plurals name="stremio_item_sources_remaining">

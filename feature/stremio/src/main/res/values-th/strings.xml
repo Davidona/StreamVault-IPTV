@@ -79,6 +79,7 @@
     <string name="stremio_item_no_episode_ids">สตรีมของตอนจะไม่พร้อมใช้งานจนกว่าข้อมูลเมตาจะระบุรหัสวิดีโอที่แน่นอน</string>
     <string name="stremio_item_streams_for">สตรีมสำหรับ %1$s</string>
     <string name="stremio_item_season_number">ซีซัน %1$d</string>
+    <string name="stremio_item_season_other">อื่นๆ</string>
     <string name="stremio_item_change_episode">เปลี่ยนตอน</string>
     <string name="stremio_item_sources_loading">กำลังตรวจสอบแหล่งเล่น…</string>
     <plurals name="stremio_item_sources_remaining">

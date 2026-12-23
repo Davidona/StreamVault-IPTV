@@ -79,6 +79,7 @@
     <string name="stremio_item_no_episode_ids">Las fuentes del episodio estarán disponibles cuando los metadatos proporcionen un ID de vídeo exacto.</string>
     <string name="stremio_item_streams_for">Fuentes de %1$s</string>
     <string name="stremio_item_season_number">Temporada %1$d</string>
+    <string name="stremio_item_season_other">Otros</string>
     <string name="stremio_item_change_episode">Cambiar episodio</string>
     <string name="stremio_item_sources_loading">Buscando fuentes…</string>
     <plurals name="stremio_item_sources_remaining">

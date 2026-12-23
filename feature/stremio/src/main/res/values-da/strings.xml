@@ -79,6 +79,7 @@
     <string name="stremio_item_no_episode_ids">Episode-streams er ikke tilgængelige, før metadata leverer et nøjagtigt video-id.</string>
     <string name="stremio_item_streams_for">Streams for %1$s</string>
     <string name="stremio_item_season_number">Sæson %1$d</string>
+    <string name="stremio_item_season_other">Andet</string>
     <string name="stremio_item_change_episode">Skift episode</string>
     <string name="stremio_item_sources_loading">Kontrollerer kilder...</string>
     <plurals name="stremio_item_sources_remaining">

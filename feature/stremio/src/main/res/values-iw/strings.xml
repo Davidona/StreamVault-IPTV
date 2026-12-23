@@ -79,6 +79,7 @@
     <string name="stremio_item_no_episode_ids">מקורות הפרק יהיו זמינים לאחר שהמטא-נתונים יספקו מזהה וידאו מדויק.</string>
     <string name="stremio_item_streams_for">מקורות עבור %1$s</string>
     <string name="stremio_item_season_number">עונה %1$d</string>
+    <string name="stremio_item_season_other">אחר</string>
     <string name="stremio_item_change_episode">החלפת פרק</string>
     <string name="stremio_item_sources_loading">בודק מקורות…</string>
     <plurals name="stremio_item_sources_remaining">

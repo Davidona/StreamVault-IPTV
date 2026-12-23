@@ -79,6 +79,7 @@
     <string name="stremio_item_no_episode_ids">لا تتوفر تدفقات الحلقة حتى توفر البيانات الوصفية معرّف فيديو دقيق.</string>
     <string name="stremio_item_streams_for">تدفقات لـ %1$s</string>
     <string name="stremio_item_season_number">الموسم %1$d</string>
+    <string name="stremio_item_season_other">أخرى</string>
     <string name="stremio_item_change_episode">تغيير الحلقة</string>
     <string name="stremio_item_sources_loading">جارٍ التحقق من المصادر...</string>
     <plurals name="stremio_item_sources_remaining">

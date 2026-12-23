@@ -422,6 +422,7 @@ All notable product changes are recorded in this document.
 - After first setting up the app, opening it from a search or a file no longer adds an extra Home screen to go back through.
 - A torrent paused for more than 30 minutes is no longer deleted, so you can resume it after a long break.
 - Retry on a torrent that found no peers or timed out now really tries again instead of failing at once.
+- Stremio shows now open on Season 1 instead of Specials, and extra videos without a season appear under "Other".
 
 ## [1.3.0]
 

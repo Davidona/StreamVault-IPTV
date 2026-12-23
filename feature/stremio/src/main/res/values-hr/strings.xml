@@ -79,6 +79,7 @@
     <string name="stremio_item_no_episode_ids">Tokovi epizoda nisu dostupni dok metapodaci ne pruže točan ID videa.</string>
     <string name="stremio_item_streams_for">Tokovi za %1$s</string>
     <string name="stremio_item_season_number">Sezona %1$d</string>
+    <string name="stremio_item_season_other">Ostalo</string>
     <string name="stremio_item_change_episode">Promijeni epizodu</string>
     <string name="stremio_item_sources_loading">Provjera izvora…</string>
     <plurals name="stremio_item_sources_remaining">

@@ -79,6 +79,7 @@
     <string name="stremio_item_no_episode_ids">Streamy epizod nejsou k dispozici, dokud metadata neposkytnou přesné ID videa.</string>
     <string name="stremio_item_streams_for">Streamy pro %1$s</string>
     <string name="stremio_item_season_number">Sezóna %1$d</string>
+    <string name="stremio_item_season_other">Ostatní</string>
     <string name="stremio_item_change_episode">Změnit epizodu</string>
     <string name="stremio_item_sources_loading">Kontrola zdrojů…</string>
     <plurals name="stremio_item_sources_remaining">

@@ -79,6 +79,7 @@
     <string name="stremio_item_no_episode_ids">Avsnittsströmmar är inte tillgängliga förrän metadata anger ett exakt video-ID.</string>
     <string name="stremio_item_streams_for">Strömmar för %1$s</string>
     <string name="stremio_item_season_number">Säsong %1$d</string>
+    <string name="stremio_item_season_other">Övrigt</string>
     <string name="stremio_item_change_episode">Byt avsnitt</string>
     <string name="stremio_item_sources_loading">Kontrollerar källor…</string>
     <plurals name="stremio_item_sources_remaining">

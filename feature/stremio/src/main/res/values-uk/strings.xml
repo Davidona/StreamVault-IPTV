@@ -80,6 +80,7 @@
     <string name="stremio_item_no_episode_ids">Джерела епізодів недоступні, доки метадані не нададуть точний ідентифікатор відео.</string>
     <string name="stremio_item_streams_for">Джерела для %1$s</string>
     <string name="stremio_item_season_number">Сезон %1$d</string>
+    <string name="stremio_item_season_other">Інше</string>
     <string name="stremio_item_change_episode">Змінити епізод</string>
     <string name="stremio_item_sources_loading">Перевірка джерел…</string>
     <plurals name="stremio_item_sources_remaining">

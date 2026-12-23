@@ -79,6 +79,7 @@
     <string name="stremio_item_no_episode_ids">Потоки эпизодов недоступны, пока метаданные не предоставят точный идентификатор видео.</string>
     <string name="stremio_item_streams_for">Потоки для %1$s</string>
     <string name="stremio_item_season_number">Сезон %1$d</string>
+    <string name="stremio_item_season_other">Другое</string>
     <string name="stremio_item_change_episode">Сменить эпизод</string>
     <string name="stremio_item_sources_loading">Проверка источников…</string>
     <plurals name="stremio_item_sources_remaining">

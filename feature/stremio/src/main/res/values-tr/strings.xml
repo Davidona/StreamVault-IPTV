@@ -79,6 +79,7 @@
     <string name="stremio_item_no_episode_ids">Meta veriler tam bir video kimliği sağlayana kadar bölüm yayınları kullanılamaz.</string>
     <string name="stremio_item_streams_for">%1$s için yayınlar</string>
     <string name="stremio_item_season_number">Sezon %1$d</string>
+    <string name="stremio_item_season_other">Diğer</string>
     <string name="stremio_item_change_episode">Bölümü değiştir</string>
     <string name="stremio_item_sources_loading">Kaynaklar kontrol ediliyor…</string>
     <plurals name="stremio_item_sources_remaining">

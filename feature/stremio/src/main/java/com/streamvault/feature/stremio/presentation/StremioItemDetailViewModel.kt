@@ -222,7 +222,7 @@ class StremioItemDetailViewModel @Inject constructor(
     fun setSeasonWatched(season: Int?, watched: Boolean) {
         val current = state.value
         if (current.libraryBusy || !contentAccess.canAccessContentNow()) return
-        val videos = current.videos.filter { (season == null || it.season == season) &&
+        val videos = current.videos.filter { it.isInSeasonGroup(season) &&
             (!watched || it.releaseInstant()?.let { release -> release <= java.time.Instant.now() } != false) }
         val origin = current.catalogOriginKey ?: return
         viewModelScope.launch {

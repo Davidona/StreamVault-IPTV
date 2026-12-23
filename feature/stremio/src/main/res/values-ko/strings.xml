@@ -79,6 +79,7 @@
     <string name="stremio_item_no_episode_ids">메타데이터가 정확한 비디오 ID를 제공할 때까지 에피소드 스트림을 사용할 수 없습니다.</string>
     <string name="stremio_item_streams_for">%1$s의 스트림</string>
     <string name="stremio_item_season_number">시즌 %1$d</string>
+    <string name="stremio_item_season_other">기타</string>
     <string name="stremio_item_change_episode">에피소드 변경</string>
     <string name="stremio_item_sources_loading">소스 확인 중…</string>
     <plurals name="stremio_item_sources_remaining">

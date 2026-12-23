@@ -79,6 +79,7 @@
     <string name="stremio_item_no_episode_ids">Afleveringsstreams zijn niet beschikbaar totdat metadata een exacte video-ID levert.</string>
     <string name="stremio_item_streams_for">Streams voor %1$s</string>
     <string name="stremio_item_season_number">Seizoen %1$d</string>
+    <string name="stremio_item_season_other">Overig</string>
     <string name="stremio_item_change_episode">Aflevering wijzigen</string>
     <string name="stremio_item_sources_loading">Bronnen controleren…</string>
     <plurals name="stremio_item_sources_remaining">

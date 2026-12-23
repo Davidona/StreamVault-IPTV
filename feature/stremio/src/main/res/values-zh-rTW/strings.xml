@@ -79,6 +79,7 @@
     <string name="stremio_item_no_episode_ids">在中繼資料提供確切的影片 ID 之前，無法使用劇集串流。</string>
     <string name="stremio_item_streams_for">%1$s 的串流</string>
     <string name="stremio_item_season_number">第 %1$d 季</string>
+    <string name="stremio_item_season_other">其他</string>
     <string name="stremio_item_change_episode">變更集數</string>
     <string name="stremio_item_sources_loading">正在檢查來源…</string>
     <plurals name="stremio_item_sources_remaining">

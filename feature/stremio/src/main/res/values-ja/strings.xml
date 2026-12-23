@@ -79,6 +79,7 @@
     <string name="stremio_item_no_episode_ids">メタデータが正確なビデオIDを提供するまで、エピソードのストリームは利用できません。</string>
     <string name="stremio_item_streams_for">%1$s のストリーム</string>
     <string name="stremio_item_season_number">シーズン %1$d</string>
+    <string name="stremio_item_season_other">その他</string>
     <string name="stremio_item_change_episode">エピソードを変更</string>
     <string name="stremio_item_sources_loading">再生ソースを確認しています…</string>
     <plurals name="stremio_item_sources_remaining">

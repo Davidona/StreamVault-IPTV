@@ -118,9 +118,9 @@ internal fun StremioItemDetailPhone(
     var externalFailed by remember { mutableStateOf(false) }
     var linkFailed by remember { mutableStateOf(false) }
     var selectedSeason by rememberSaveable(state.preview.id) { mutableStateOf<Int?>(null) }
-    val seasons = state.videos.mapNotNull { it.season }.distinct().sorted()
+    val seasons = stremioSeasonGroups(state.videos)
     LaunchedEffect(seasons) {
-        if (selectedSeason !in seasons) selectedSeason = seasons.firstOrNull()
+        if (selectedSeason !in seasons) selectedSeason = defaultStremioSeason(seasons)
     }
     val isMovieFlow = state.preview.type == StremioMediaType.TV || state.metadata?.isLive == true || state.videos.isEmpty()
     val showEpisodeList = state.requestedVideoId == null ||
@@ -128,7 +128,8 @@ internal fun StremioItemDetailPhone(
     val episodeSelected = !isMovieFlow && !state.metadataLoading && state.videos.isNotEmpty() && !showEpisodeList
     // Back from a chosen episode returns to the episode list, as the Change episode button does.
     BackHandler(enabled = episodeSelected) {
-        selectedSeason = state.selectedVideo?.season ?: selectedSeason
+        selectedSeason = state.selectedVideo?.let { it.season ?: StremioOtherSeason }
+            ?.takeIf { it in seasons } ?: selectedSeason
         onClearSelectedEpisode()
     }
 
@@ -424,7 +425,7 @@ internal fun StremioItemDetailPhone(
                             ) {
                                 items(seasons, key = { "season:$it" }) { season ->
                                     StremioPhoneChip(
-                                        label = stringResource(R.string.stremio_item_season_number, season),
+                                        label = stremioSeasonLabel(season),
                                         selected = season == selectedSeason,
                                         onClick = { selectedSeason = season },
                                     )
@@ -434,7 +435,7 @@ internal fun StremioItemDetailPhone(
                     }
                     items(
                         state.videos.filter {
-                            state.preview.type != StremioMediaType.SERIES || selectedSeason == null || it.season == selectedSeason
+                            state.preview.type != StremioMediaType.SERIES || it.isInSeasonGroup(selectedSeason)
                         },
                         key = { "episode:${it.id}" }
                     ) { video ->
@@ -513,7 +514,8 @@ internal fun StremioItemDetailPhone(
                                 else R.string.stremio_item_videos
                             ),
                             onClick = {
-                                selectedSeason = state.selectedVideo?.season ?: selectedSeason
+                                selectedSeason = state.selectedVideo?.let { it.season ?: StremioOtherSeason }
+                                    ?.takeIf { it in seasons } ?: selectedSeason
                                 onClearSelectedEpisode()
                             },
                             modifier = Modifier.fillMaxWidth(),

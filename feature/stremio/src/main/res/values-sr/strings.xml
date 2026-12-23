@@ -79,6 +79,7 @@
     <string name="stremio_item_no_episode_ids">Извори епизода нису доступни док метаподаци не обезбеде тачан ID видеа.</string>
     <string name="stremio_item_streams_for">Извори за %1$s</string>
     <string name="stremio_item_season_number">Сезона %1$d</string>
+    <string name="stremio_item_season_other">Остало</string>
     <string name="stremio_item_change_episode">Промени епизоду</string>
     <string name="stremio_item_sources_loading">Провера извора…</string>
     <plurals name="stremio_item_sources_remaining">

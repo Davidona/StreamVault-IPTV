@@ -79,6 +79,7 @@
     <string name="stremio_item_no_episode_ids">Transmetimet e episodeve nuk disponohen derisa metadatat të ofrojnë një ID të saktë videoje.</string>
     <string name="stremio_item_streams_for">Transmetime për %1$s</string>
     <string name="stremio_item_season_number">Sezoni %1$d</string>
+    <string name="stremio_item_season_other">Të tjera</string>
     <string name="stremio_item_change_episode">Ndrysho episodin</string>
     <string name="stremio_item_sources_loading">Po kontrollohen burimet…</string>
     <plurals name="stremio_item_sources_remaining">

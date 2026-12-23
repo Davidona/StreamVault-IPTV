@@ -79,6 +79,7 @@
     <string name="stremio_item_no_episode_ids">Hindi available ang mga stream ng episode hangga\'t walang ibinigay na eksaktong video ID ang metadata.</string>
     <string name="stremio_item_streams_for">Mga stream para sa %1$s</string>
     <string name="stremio_item_season_number">Season %1$d</string>
+    <string name="stremio_item_season_other">Iba pa</string>
     <string name="stremio_item_change_episode">Palitan ang episode</string>
     <string name="stremio_item_sources_loading">Tinitignan ang mga source…</string>
     <plurals name="stremio_item_sources_remaining">
