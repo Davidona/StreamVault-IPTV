@@ -1224,6 +1224,17 @@ class SeriesRepositoryImplTest {
     }
 
     @Test
+    fun `a shorter episode list with new ids replaces the stored one`() {
+        val stored = (1L..10L).toList()
+
+        assertThat(shouldAdoptRemoteEpisodes(remoteIds = (101L..109L).toList(), storedIds = stored)).isTrue()
+        assertThat(shouldAdoptRemoteEpisodes(remoteIds = listOf(1L, 2L), storedIds = stored)).isFalse()
+        assertThat(shouldAdoptRemoteEpisodes(remoteIds = (1L..9L).toList(), storedIds = stored)).isFalse()
+        assertThat(shouldAdoptRemoteEpisodes(remoteIds = emptyList(), storedIds = stored)).isFalse()
+        assertThat(shouldAdoptRemoteEpisodes(remoteIds = listOf(1L), storedIds = emptyList())).isTrue()
+    }
+
+    @Test
     fun `getSeriesDetails uses provider series id for stalker details`() = runTest {
         val seriesEntity = SeriesEntity(
             id = 15L,

@@ -80,6 +80,7 @@ All notable product changes are recorded in this document.
 - Movies and series without a category no longer disappear when the provider's full list fails and the app loads them category by category.
 - A renewed or expired subscription now shows up after a sync without editing the provider, and Home warns when the account is expired, disabled or about to end.
 - Adding an expired or banned account now says so instead of saving an empty source, and the account stays marked as such.
+- A series the provider uploaded again with fewer episodes now shows the new episodes instead of old ones that no longer play.
 
 ## [1.3.0]
 

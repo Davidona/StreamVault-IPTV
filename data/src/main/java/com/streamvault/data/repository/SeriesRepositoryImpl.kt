@@ -735,8 +735,10 @@ class SeriesRepositoryImpl @Inject constructor(
                         }
                     }
 
-                val adoptRemoteEpisodes = episodesToPersist.isNotEmpty() &&
-                    (persistedEpisodesBefore.isEmpty() || episodesToPersist.size >= persistedEpisodesBefore.size)
+                val adoptRemoteEpisodes = shouldAdoptRemoteEpisodes(
+                    remoteIds = episodesToPersist.map { it.episodeId },
+                    storedIds = persistedEpisodesBefore.map { it.episodeId }
+                )
 
                 if (adoptRemoteEpisodes) {
                     episodeDao.replaceAll(seriesEntity.id, providerId, episodesToPersist)
@@ -2047,4 +2049,16 @@ class SeriesRepositoryImpl @Inject constructor(
     private fun logUnreadableProviderCredentials(providerId: Long) {
         Log.w(TAG, "Skipping series provider work because stored credentials are unreadable (providerId=$providerId)")
     }
+}
+
+/**
+ * Whether a fetched episode list replaces the stored one. A shorter list made of stored ids looks
+ * like a partial answer and is ignored; one made mostly of unknown ids means the provider uploaded
+ * the series again, and the stored ids no longer play.
+ */
+internal fun shouldAdoptRemoteEpisodes(remoteIds: List<Long>, storedIds: List<Long>): Boolean {
+    if (remoteIds.isEmpty()) return false
+    if (remoteIds.size >= storedIds.size) return true
+    val stored = storedIds.toHashSet()
+    return remoteIds.count { it in stored } * 2 < remoteIds.size
 }
