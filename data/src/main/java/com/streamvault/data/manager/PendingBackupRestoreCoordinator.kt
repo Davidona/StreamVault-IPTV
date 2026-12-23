@@ -4,6 +4,7 @@ import com.google.gson.Gson
 import com.streamvault.data.local.DatabaseTransactionRunner
 import com.streamvault.data.matching.CatalogContentMatcher
 import com.streamvault.data.local.dao.BackupRestoreLedgerDao
+import com.streamvault.data.local.dao.CatalogNameEntry
 import com.streamvault.data.local.dao.ChannelDao
 import com.streamvault.data.local.dao.ChannelPreferenceDao
 import com.streamvault.data.epg.storedPin
@@ -21,11 +22,7 @@ import com.streamvault.data.local.dao.SeriesDao
 import com.streamvault.data.local.dao.VirtualGroupDao
 import com.streamvault.data.local.entity.BackupRestoreItemEntity
 import com.streamvault.data.local.entity.CategoryEntity
-import com.streamvault.data.local.entity.ChannelEntity
-import com.streamvault.data.local.entity.EpisodeEntity
 import com.streamvault.data.local.entity.FavoriteEntity
-import com.streamvault.data.local.entity.MovieEntity
-import com.streamvault.data.local.entity.SeriesEntity
 import com.streamvault.data.local.entity.ChannelPreferenceEntity
 import com.streamvault.data.local.entity.ChannelEpgMappingEntity
 import com.streamvault.data.local.entity.PlaybackHistoryEntity
@@ -855,24 +852,27 @@ class PendingBackupRestoreCoordinator @Inject constructor(
         }.also { cache?.providers = it }
     }
 
-    /** Full catalog scans are only name/URL fallbacks; load each at most once per apply pass. */
-    private suspend fun <T> cachedCatalog(
+    /**
+     * Full catalog scans are only name/URL fallbacks; load each at most once per apply pass, and
+     * only the matching columns: whole rows of a large catalog do not fit in a TV box heap.
+     */
+    private suspend fun cachedCatalog(
         providerId: Long,
-        select: (RestorePassCache) -> ConcurrentHashMap<Long, List<T>>,
-        load: suspend () -> List<T>
-    ): List<T> {
-        val cache = currentCoroutineContext()[RestorePassCache]?.let(select) ?: return load()
+        select: (RestorePassCache) -> ConcurrentHashMap<Long, List<CatalogNameEntry>>,
+        load: suspend () -> List<CatalogNameEntry>
+    ): List<CatalogNameEntry> {
+        val cache = currentCoroutineContext()[RestorePassCache]?.let(select) ?: return load().orEmpty()
         cache[providerId]?.let { return it }
-        return load().also { cache[providerId] = it }
+        return load().orEmpty().also { cache[providerId] = it }
     }
 
     /** Per-pass memo of provider snapshots and full catalog reads, carried in the coroutine context. */
     private class RestorePassCache : AbstractCoroutineContextElement(RestorePassCache) {
         companion object Key : CoroutineContext.Key<RestorePassCache>
-        val channels = ConcurrentHashMap<Long, List<ChannelEntity>>()
-        val movies = ConcurrentHashMap<Long, List<MovieEntity>>()
-        val series = ConcurrentHashMap<Long, List<SeriesEntity>>()
-        val episodes = ConcurrentHashMap<Long, List<EpisodeEntity>>()
+        val channels = ConcurrentHashMap<Long, List<CatalogNameEntry>>()
+        val movies = ConcurrentHashMap<Long, List<CatalogNameEntry>>()
+        val series = ConcurrentHashMap<Long, List<CatalogNameEntry>>()
+        val episodes = ConcurrentHashMap<Long, List<CatalogNameEntry>>()
         @Volatile var providers: List<LegacyProvider>? = null
     }
 
@@ -955,14 +955,14 @@ class PendingBackupRestoreCoordinator @Inject constructor(
             ContentType.LIVE -> {
                 remoteLong?.let { channelDao.getByStreamId(providerId, it) }
                     ?.let { ResolvedContent(it.id, ContentType.LIVE) }
-                    ?: cachedCatalog(providerId, { it.channels }) { channelDao.getByProviderSync(providerId) }
+                    ?: cachedCatalog(providerId, { it.channels }) { channelDao.getNameEntriesByProvider(providerId) }
                         .resolveUnique(reference, { it.name }, { it.streamUrl })
                         ?.let { ResolvedContent(it.id, ContentType.LIVE) }
             }
             ContentType.VOD, ContentType.MOVIE -> {
                 remoteLong?.let { movieDao.getByStreamId(providerId, it) }
                     ?.let { ResolvedContent(it.id, ContentType.MOVIE) }
-                    ?: cachedCatalog(providerId, { it.movies }) { movieDao.getByProviderSync(providerId) }
+                    ?: cachedCatalog(providerId, { it.movies }) { movieDao.getNameEntriesByProvider(providerId) }
                         .resolveUnique(reference, { it.name }, { it.streamUrl })
                         ?.let { ResolvedContent(it.id, ContentType.MOVIE) }
             }
@@ -971,7 +971,7 @@ class PendingBackupRestoreCoordinator @Inject constructor(
                 (seriesDao.getByProviderSeriesId(providerId, reference.remoteContentId)
                     ?: remoteLong?.let { seriesDao.getBySeriesId(providerId, it) })
                     ?.let { ResolvedContent(it.id, ContentType.SERIES) }
-                    ?: cachedCatalog(providerId, { it.series }) { seriesDao.getByProviderSync(providerId) }
+                    ?: cachedCatalog(providerId, { it.series }) { seriesDao.getNameEntriesByProvider(providerId) }
                         .resolveUnique(reference, { it.name }, { null })
                         ?.let { ResolvedContent(it.id, ContentType.SERIES) }
             }
@@ -987,13 +987,14 @@ class PendingBackupRestoreCoordinator @Inject constructor(
                         episodeDao.getAllByProviderAndEpisodeId(providerId, remoteEpisodeId).singleOrNull()
                     }
                 }
-                val episode = byRemoteId ?: run {
+                val episode = byRemoteId?.let { CatalogNameEntry(it.id, it.title, it.streamUrl, it.seriesId) } ?: run {
                     val candidates = if (parentSeriesId != null) {
                         episodeDao.getEntitiesBySeriesSync(parentSeriesId)
+                            .map { CatalogNameEntry(it.id, it.title, it.streamUrl, it.seriesId) }
                     } else {
-                        cachedCatalog(providerId, { it.episodes }) { episodeDao.getByProviderSync(providerId) }
+                        cachedCatalog(providerId, { it.episodes }) { episodeDao.getNameEntriesByProvider(providerId) }
                     }
-                    candidates.resolveUnique(reference, { it.title }, { it.streamUrl })
+                    candidates.resolveUnique(reference, { it.name }, { it.streamUrl })
                 }
                 episode?.let { ResolvedContent(it.id, ContentType.SERIES_EPISODE, seriesId = it.seriesId) }
             }

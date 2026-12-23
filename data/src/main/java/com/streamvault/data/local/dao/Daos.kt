@@ -16,6 +16,14 @@ data class SortKeyRekeyRow(
     @ColumnInfo(name = "sort_name") val sortName: String
 )
 
+/** What matching a restored item by name or URL needs, without loading whole catalog rows. */
+data class CatalogNameEntry(
+    val id: Long,
+    val name: String,
+    val streamUrl: String? = null,
+    val seriesId: Long? = null
+)
+
 data class RemoteIdMapping(
     @ColumnInfo(name = "id") val id: Long,
     @ColumnInfo(name = "remote_id") val remoteId: Long
@@ -682,6 +690,9 @@ abstract class ChannelDao {
 
     @Query("SELECT * FROM channels WHERE provider_id = :providerId")
     abstract suspend fun getByProviderSync(providerId: Long): List<ChannelEntity>
+
+    @Query("SELECT id, name, stream_url AS streamUrl, NULL AS seriesId FROM channels WHERE provider_id = :providerId")
+    abstract suspend fun getNameEntriesByProvider(providerId: Long): List<CatalogNameEntry>
 
     @Query("SELECT * FROM channels WHERE provider_id = :providerId AND is_user_protected = 1")
     abstract suspend fun getProtectedByProviderSync(providerId: Long): List<ChannelEntity>
@@ -2234,6 +2245,9 @@ interface MovieDao : UserContentBindingQueries {
     @Query("SELECT * FROM movies WHERE provider_id = :providerId")
     suspend fun getByProviderSync(providerId: Long): List<MovieEntity>
 
+    @Query("SELECT id, name, stream_url AS streamUrl, NULL AS seriesId FROM movies WHERE provider_id = :providerId")
+    suspend fun getNameEntriesByProvider(providerId: Long): List<CatalogNameEntry>
+
     @Query("SELECT * FROM movies WHERE provider_id = :providerId AND is_user_protected = 1")
     suspend fun getProtectedByProviderSync(providerId: Long): List<MovieEntity>
 
@@ -3437,6 +3451,9 @@ interface SeriesDao : UserContentBindingQueries {
     @Query("SELECT * FROM series WHERE provider_id = :providerId")
     suspend fun getByProviderSync(providerId: Long): List<SeriesEntity>
 
+    @Query("SELECT id, name, NULL AS streamUrl, NULL AS seriesId FROM series WHERE provider_id = :providerId")
+    suspend fun getNameEntriesByProvider(providerId: Long): List<CatalogNameEntry>
+
     @Query("SELECT * FROM series WHERE provider_id = :providerId AND is_user_protected = 1")
     suspend fun getProtectedByProviderSync(providerId: Long): List<SeriesEntity>
 
@@ -3674,6 +3691,12 @@ interface EpisodeDao : UserContentBindingQueries {
 
     @Query("SELECT * FROM episodes WHERE provider_id = :providerId")
     suspend fun getByProviderSync(providerId: Long): List<EpisodeEntity>
+
+    @Query(
+        "SELECT id, title AS name, stream_url AS streamUrl, series_id AS seriesId " +
+            "FROM episodes WHERE provider_id = :providerId"
+    )
+    suspend fun getNameEntriesByProvider(providerId: Long): List<CatalogNameEntry>
 
     @Query("SELECT * FROM episodes WHERE provider_id = :providerId AND is_user_protected = 1")
     suspend fun getProtectedByProviderSync(providerId: Long): List<EpisodeEntity>

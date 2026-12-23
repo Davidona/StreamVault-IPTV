@@ -466,6 +466,7 @@ All notable product changes are recorded in this document.
 - Categories you hid in a combined source's Movies and Series are now backed up and restored.
 - The default category you chose in a combined source is now backed up and restored.
 - Deleting a combined source now also removes its pinned categories and category sort order.
+- Finishing a restore on a large catalog now needs much less memory, so it is less likely to run out on TV boxes.
 
 ## [1.3.0]
 
