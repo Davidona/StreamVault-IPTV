@@ -985,6 +985,22 @@ class HomeViewModelTest {
         verify(preferencesRepository).setDefaultCategory(-900L)
     }
 
+    @Test fun `only a provider category can be locked`() = runTest {
+        prepareProviderReorder(20)
+        val allChannels = Category(id = ChannelRepository.ALL_CHANNELS_ID, name = "All Channels", type = ContentType.LIVE)
+        val favorites = Category(id = VirtualCategoryIds.FAVORITES, name = "Favorites", type = ContentType.LIVE, isVirtual = true)
+        val group = Category(id = -5L, name = "Mine", type = ContentType.LIVE, isVirtual = true)
+
+        listOf(allChannels, favorites, group).forEach { category ->
+            assertThat(viewModel.canToggleCategoryLock(category)).isFalse()
+            viewModel.toggleCategoryLock(category)
+        }
+        advanceUntilIdle()
+
+        verify(categoryRepository, never()).setCategoryProtection(any(), any(), any(), any())
+        assertThat(viewModel.canToggleCategoryLock(Category(id = 4L, name = "News", type = ContentType.LIVE))).isTrue()
+    }
+
     @Test fun `combined source opens on the default category`() = runTest {
         prepareCombinedSource(emptyList())
         whenever(preferencesRepository.defaultCategoryId).thenReturn(flowOf(ChannelRepository.ALL_CHANNELS_ID))

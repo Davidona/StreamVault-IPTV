@@ -2112,10 +2112,14 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    fun canToggleCategoryLock(category: Category): Boolean = categoryWriteTargets(category).isNotEmpty()
+    /** Only a provider's own category has a database row to lock; All Channels, Favorites, Recent and groups do not. */
+    fun canToggleCategoryLock(category: Category): Boolean =
+        !category.isVirtual && category.id != ChannelRepository.ALL_CHANNELS_ID &&
+            categoryWriteTargets(category).isNotEmpty()
 
     fun toggleCategoryLock(category: Category) {
-        val targets = categoryWriteTargets(category).ifEmpty { return }
+        if (!canToggleCategoryLock(category)) return
+        val targets = categoryWriteTargets(category)
         viewModelScope.launch {
             val newStatus = !category.isUserProtected
             val results = targets.map { (providerId, categoryId) ->
