@@ -1338,6 +1338,9 @@ class EpgViewModel @Inject constructor(
         }
     }
 
+    val unlockedCategoriesByProvider: StateFlow<Map<Long, Set<Long>>>
+        get() = parentalControlManager.unlockedCategoriesByProvider
+
     fun onProgramTargetOpened() {
         _programTarget.value = null
     }
@@ -1346,8 +1349,8 @@ class EpgViewModel @Inject constructor(
     private suspend fun needsPin(channel: Channel): Boolean {
         val level = preferencesRepository.parentalControlLevel.first()
         val categories = channelRepository.getCategories(channel.providerId).first().associateBy { it.id }
-        return isLiveGuideChannelLocked(channel, categories, level) &&
-            channel.categoryId !in parentalControlManager.unlockedCategoriesForProvider(channel.providerId).first()
+        val unlocked = parentalControlManager.unlockedCategoriesForProvider(channel.providerId).first()
+        return isLiveGuideChannelLocked(channel, categories, level, unlocked)
     }
 
     /** The category of a combined source that holds the provider category the guide was opened for. */

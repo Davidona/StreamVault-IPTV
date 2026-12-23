@@ -185,6 +185,7 @@ fun LiveEpgScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val overrideUiState by viewModel.overrideUiState.collectAsStateWithLifecycle()
     val programReminderUiState by viewModel.programReminderUiState.collectAsStateWithLifecycle()
+    val unlockedByProvider by viewModel.unlockedCategoriesByProvider.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_START) {
         viewModel.reconcileProgramReminders()
     }
@@ -476,7 +477,7 @@ fun LiveEpgScreen(
             onOpenOptions = { showGuideOptions = true },
             // Same lock check and hand-off as "Watch Live" in the programme dialog; there is no preview pane to start.
             onPlayChannel = { channel ->
-                if (isGuideChannelLocked(channel, categoriesById, uiState.parentalControlLevel)) {
+                if (isGuideChannelLocked(channel, categoriesById, uiState.parentalControlLevel, unlockedByProvider)) {
                     requestLockedGuideAction(LockedGuideAction.PlayChannel(channel, returnRoute))
                 } else {
                     viewModel.handoffOrClearForFullscreen(channel)
@@ -490,7 +491,7 @@ fun LiveEpgScreen(
                 }
             },
             onProgramClick = { channel, program ->
-                if (isGuideChannelLocked(channel, categoriesById, uiState.parentalControlLevel)) {
+                if (isGuideChannelLocked(channel, categoriesById, uiState.parentalControlLevel, unlockedByProvider)) {
                     requestLockedGuideAction(LockedGuideAction.OpenProgram(channel, program))
                 } else {
                     selectedProgram = channel to program
@@ -554,7 +555,7 @@ fun LiveEpgScreen(
             onOpenOptions = { showGuideOptions = true },
             onGuideInteract = { topNavVisible = true },
             onChannelClick = { channel ->
-                if (isGuideChannelLocked(channel, categoriesById, uiState.parentalControlLevel)) {
+                if (isGuideChannelLocked(channel, categoriesById, uiState.parentalControlLevel, unlockedByProvider)) {
                     requestLockedGuideAction(LockedGuideAction.PlayChannel(channel, returnRoute))
                 } else if (uiState.previewChannelId == channel.id) {
                     viewModel.handoffOrClearForFullscreen(channel)
@@ -582,7 +583,7 @@ fun LiveEpgScreen(
             },
             onChannelLongClick = { channel, currentProgram ->
                 topNavVisible = false
-                if (isGuideChannelLocked(channel, categoriesById, uiState.parentalControlLevel)) {
+                if (isGuideChannelLocked(channel, categoriesById, uiState.parentalControlLevel, unlockedByProvider)) {
                     requestLockedGuideAction(LockedGuideAction.PlayChannel(channel, returnRoute))
                 } else {
                     val program = currentProgram ?: run {
@@ -602,7 +603,7 @@ fun LiveEpgScreen(
             },
             onProgramClick = { channel, program ->
                 topNavVisible = false
-                if (isGuideChannelLocked(channel, categoriesById, uiState.parentalControlLevel)) {
+                if (isGuideChannelLocked(channel, categoriesById, uiState.parentalControlLevel, unlockedByProvider)) {
                     requestLockedGuideAction(LockedGuideAction.OpenProgram(channel, program))
                 } else {
                     selectedProgram = channel to program
@@ -857,7 +858,7 @@ fun LiveEpgScreen(
                 onDismiss = { selectedProgram = null },
                 onWatchLive = {
                     selectedProgram = null
-                    if (isGuideChannelLocked(channel, categoriesById, uiState.parentalControlLevel)) {
+                    if (isGuideChannelLocked(channel, categoriesById, uiState.parentalControlLevel, unlockedByProvider)) {
                         requestLockedGuideAction(LockedGuideAction.PlayChannel(channel, returnRoute))
                     } else {
                         viewModel.handoffOrClearForFullscreen(channel)
@@ -873,7 +874,7 @@ fun LiveEpgScreen(
                 onWatchArchive = if (canWatchArchive) {
                     {
                         selectedProgram = null
-                        if (isGuideChannelLocked(channel, categoriesById, uiState.parentalControlLevel)) {
+                        if (isGuideChannelLocked(channel, categoriesById, uiState.parentalControlLevel, unlockedByProvider)) {
                             requestLockedGuideAction(LockedGuideAction.PlayArchive(channel, program, returnRoute))
                         } else {
                             playArchive(channel, program, returnRoute)
@@ -1100,7 +1101,10 @@ internal fun isGuideCategoryLocked(category: Category, parentalControlLevel: Int
 private fun isGuideChannelLocked(
     channel: Channel,
     categoriesById: Map<Long, Category>,
-    parentalControlLevel: Int
-): Boolean = isLiveGuideChannelLocked(channel, categoriesById, parentalControlLevel)
+    parentalControlLevel: Int,
+    unlockedByProvider: Map<Long, Set<Long>>
+): Boolean = isLiveGuideChannelLocked(
+    channel, categoriesById, parentalControlLevel, unlockedByProvider[channel.providerId].orEmpty()
+)
 
 
