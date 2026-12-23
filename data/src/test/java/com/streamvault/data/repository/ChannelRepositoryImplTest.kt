@@ -76,6 +76,7 @@ class ChannelRepositoryImplTest {
         whenever(preferencesRepository.m3uCatchUpQueryFormat).thenReturn(flowOf("?utc={utc}"))
         whenever(preferencesRepository.hideDecorativeLiveRows).thenReturn(flowOf(true))
         whenever(preferencesRepository.getHiddenChannelIds(any())).thenReturn(flowOf(emptySet()))
+        whenever(preferencesRepository.getHiddenCategoryIds(any(), any())).thenReturn(flowOf(emptySet()))
         whenever(providerSnapshotDao.getConfigSync(any())).thenReturn(null)
     }
 
@@ -1106,6 +1107,21 @@ class ChannelRepositoryImplTest {
 
     private fun withoutObservations(channel: Channel) =
         channel.copy(variants = channel.variants.map { it.copy(observedQuality = LiveChannelObservedQuality()) })
+
+    @Test
+    fun `searchChannels reads further only when something is hidden`() = runTest {
+        whenever(channelDao.search(eq(7L), any(), any())).thenReturn(flowOf(emptyList()))
+        whenever(channelDao.getSearchCandidatesByProviderAfter(eq(7L), any(), any())).thenReturn(emptyList())
+        whenever(parentalControlManager.unlockedCategoriesForProvider(7L)).thenReturn(flowOf(emptySet()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.LIVE.name)).thenReturn(flowOf(emptyList()))
+
+        createRepository().searchChannels(7L, "news").first()
+        verify(channelDao).search(eq(7L), any(), eq(500))
+
+        whenever(preferencesRepository.getHiddenCategoryIds(7L, ContentType.LIVE)).thenReturn(flowOf(setOf(10L)))
+        createRepository().searchChannels(7L, "news").first()
+        verify(channelDao).search(eq(7L), any(), eq(5_000))
+    }
 
     private fun createRepository() = ChannelRepositoryImpl(
         channelDao = channelDao,

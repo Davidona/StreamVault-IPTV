@@ -127,6 +127,38 @@ class VodLibraryBrowseTest {
     }
 
     @Test
+    fun `hidden categories do not use up the search results`() = runBlocking<Unit> {
+        // 250 hidden matches come before the three visible ones by name.
+        val names = (1..250).map { "\u0424\u0438\u043b\u044c\u043c %04d".format(it) } +
+            (251..253).map { "\u0424\u0438\u043b\u044c\u043c %04d".format(it) }
+        database.movieDao().insertAll(
+            names.mapIndexed { index, name ->
+                val id = index + 1L
+                MovieEntity(
+                    id = id, streamId = id, name = name, providerId = PROVIDER,
+                    categoryId = if (id <= 250) HIDDEN_CATEGORY else CATEGORY
+                )
+            }
+        )
+        database.seriesDao().insertAll(
+            names.mapIndexed { index, name ->
+                val id = index + 1L
+                SeriesEntity(
+                    id = id, seriesId = id, name = name, providerId = PROVIDER,
+                    categoryId = if (id <= 250) HIDDEN_CATEGORY else CATEGORY
+                )
+            }
+        )
+        whenever(preferences.getHiddenCategoryIds(any(), any())).thenReturn(flowOf(setOf(HIDDEN_CATEGORY)))
+        val query = "\u0424\u0438\u043b\u044c\u043c"
+
+        assertThat(movieRepository().searchMovies(PROVIDER, query).first().map { it.id })
+            .containsExactly(251L, 252L, 253L)
+        assertThat(seriesRepository().searchSeries(PROVIDER, query).first().map { it.id })
+            .containsExactly(251L, 252L, 253L)
+    }
+
+    @Test
     fun `unwatched reaches past 200 titles and pages to the end`() = runBlocking {
         insertMovies()
         (1L..10L).forEach { watch(it, ContentType.MOVIE, resumeMs = 1_000L) }

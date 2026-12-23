@@ -21,6 +21,7 @@ import com.streamvault.data.remote.xtream.XtreamStreamUrlResolver
 import com.streamvault.data.util.rankSearchResults
 import com.streamvault.data.util.toFtsPrefixQuery
 import com.streamvault.data.util.toSqlPrefixLikePattern
+import com.streamvault.domain.util.AdultContentVisibilityPolicy
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.ChannelLogoSourcePolicy
 import com.streamvault.domain.model.GuideSourcePolicy
@@ -78,6 +79,7 @@ class ChannelRepositoryImpl @Inject constructor(
         const val TAG = "ChannelRepository"
         const val CATEGORY_FLOW_BUILD_TRACE = "StreamVault.CategoryFlow.Build"
         const val GLOBAL_SEARCH_LIMIT = 500
+        const val FILTERED_SEARCH_LIMIT = 5_000
         const val CATEGORY_SEARCH_LIMIT = 300
         const val MIN_SEARCH_QUERY_LENGTH = 2
         const val SEARCH_FALLBACK_PAGE_SIZE = 512
@@ -327,7 +329,16 @@ class ChannelRepositoryImpl @Inject constructor(
 
     override fun searchChannels(providerId: Long, query: String): Flow<List<Channel>> {
         val favoritesFlow = favoriteDao.getGlobalByType(providerId, ContentType.LIVE.name)
-        return searchChannelEntities(providerId, ChannelRepository.ALL_CHANNELS_ID, query, GLOBAL_SEARCH_LIMIT)
+        return flow {
+            // Hidden and protected channels are dropped after the query, so read further when there are any.
+            val nothingHidden = preferencesRepository.getHiddenChannelIds(providerId).first().isEmpty() &&
+                preferencesRepository.getHiddenCategoryIds(providerId, ContentType.LIVE).first().isEmpty() &&
+                AdultContentVisibilityPolicy.showInAggregatedSurfaces(
+                    preferencesRepository.parentalControlLevel.first()
+                )
+            val limit = if (nothingHidden) GLOBAL_SEARCH_LIMIT else FILTERED_SEARCH_LIMIT
+            emitAll(searchChannelEntities(providerId, ChannelRepository.ALL_CHANNELS_ID, query, limit))
+        }
             .let { flow -> observeChannels(flow, providerId) }
             .map { channels ->
                 channels.rankSearchResults(query) { channel ->

@@ -30,6 +30,7 @@ import com.streamvault.data.util.pageVodGroups
 import com.streamvault.data.util.buildPresentedSeries
 import com.streamvault.data.util.presentSeriesGroup
 import com.streamvault.data.util.seriesLogicalGroupId
+import com.streamvault.domain.util.AdultContentVisibilityPolicy
 import com.streamvault.domain.model.*
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.Result.Success
@@ -98,6 +99,7 @@ class SeriesRepositoryImpl @Inject constructor(
         const val MAX_SQL_HIDDEN_CATEGORY_IDS = 900
         const val TAG = "SeriesRepository"
         const val SEARCH_RESULT_LIMIT = 200
+        const val FILTERED_SEARCH_LIMIT = 5_000
         const val SEARCH_OVERSAMPLE_LIMIT = 500
         const val LITERAL_SEARCH_LIMIT = 5_000
         const val MIN_SEARCH_QUERY_LENGTH = 2
@@ -547,28 +549,37 @@ class SeriesRepositoryImpl @Inject constructor(
         query.trim().takeIf { it.length >= MIN_SEARCH_QUERY_LENGTH || it.containsCjk() }.let { searchable ->
             if (searchable == null) {
             flowOf(emptyList())
-            } else combine(
-                safeSeriesSearchFlow(
-                    source = seriesSearchSource(providerId, searchable, categoryId = null, limit = SEARCH_RESULT_LIMIT),
-                    fallback = { fallbackSeriesSearch(providerId, query.trim(), SEARCH_RESULT_LIMIT) },
-                    rawQuery = query.trim()
-                ),
-                preferencesRepository.parentalControlLevel
-            ) { entities, level: Int ->
-                if (level >= 3) {
-                    entities.filter { !it.isAdult && !it.isUserProtected }
-                } else {
-                    entities
-                }
-            }.map { list ->
-                list.map { it.toDomain() }
-                    .rankSearchResults(query) { it.name }
-            }.combine(favoriteDao.getGlobalByType(providerId, ContentType.SERIES.name)) { series, favorites ->
-                val favoriteIds = favorites.map { it.contentId }.toSet()
-                series.map { if (it.id in favoriteIds) it.copy(isFavorite = true) else it }
-            }.combine(seriesPresentationSettingsFlow) { series, settings ->
-                buildPresentedSeries(series, settings)
-            }.flowOn(Dispatchers.Default)
+            } else flow {
+                // Hidden and protected titles are dropped after the query, so read further when there are any.
+                val hiddenCategoryIds =
+                    preferencesRepository.getHiddenCategoryIds(providerId, ContentType.SERIES).first()
+                val showsProtected = AdultContentVisibilityPolicy.showInAggregatedSurfaces(
+                    preferencesRepository.parentalControlLevel.first()
+                )
+                val limit = if (hiddenCategoryIds.isEmpty() && showsProtected) SEARCH_RESULT_LIMIT
+                    else FILTERED_SEARCH_LIMIT
+                val results = combine(
+                    safeSeriesSearchFlow(
+                        source = seriesSearchSource(providerId, searchable, categoryId = null, limit = limit),
+                        fallback = { fallbackSeriesSearch(providerId, query.trim(), limit) },
+                        rawQuery = query.trim()
+                    ),
+                    preferencesRepository.parentalControlLevel
+                ) { entities, level: Int ->
+                    entities.filterNot {
+                        it.categoryId in hiddenCategoryIds || level >= 3 && (it.isAdult || it.isUserProtected)
+                    }
+                }.map { list ->
+                    list.map { it.toDomain() }
+                        .rankSearchResults(query) { it.name }
+                }.combine(favoriteDao.getGlobalByType(providerId, ContentType.SERIES.name)) { series, favorites ->
+                    val favoriteIds = favorites.map { it.contentId }.toSet()
+                    series.map { if (it.id in favoriteIds) it.copy(isFavorite = true) else it }
+                }.combine(seriesPresentationSettingsFlow) { series, settings ->
+                    buildPresentedSeries(series, settings)
+                }.flowOn(Dispatchers.Default)
+                emitAll(results)
+            }
         }
 
     override suspend fun getSeriesById(seriesId: Long): Series? =

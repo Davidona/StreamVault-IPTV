@@ -46,6 +46,7 @@ import com.streamvault.data.util.movieLogicalGroupId
 import com.streamvault.data.util.rankSearchResults
 import com.streamvault.data.util.toFtsPrefixQuery
 import com.streamvault.data.util.toSqlPrefixLikePattern
+import com.streamvault.domain.util.AdultContentVisibilityPolicy
 import com.streamvault.domain.model.FeaturedPoolRequest
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.CatalogLayout
@@ -128,6 +129,7 @@ class MovieRepositoryImpl @Inject constructor(
         const val MAX_SQL_HIDDEN_CATEGORY_IDS = 900
         const val TAG = "MovieRepository"
         const val SEARCH_RESULT_LIMIT = 200
+        const val FILTERED_SEARCH_LIMIT = 5_000
         const val SEARCH_OVERSAMPLE_LIMIT = 500
         const val LITERAL_SEARCH_LIMIT = 5_000
         const val MIN_SEARCH_QUERY_LENGTH = 2
@@ -614,28 +616,37 @@ class MovieRepositoryImpl @Inject constructor(
         query.trim().takeIf { it.length >= MIN_SEARCH_QUERY_LENGTH || it.containsCjk() }.let { searchable ->
             if (searchable == null) {
             flowOf(emptyList())
-            } else combine(
-                safeMovieSearchFlow(
-                    source = movieSearchSource(providerId, searchable, categoryId = null, limit = SEARCH_RESULT_LIMIT),
-                    fallback = { fallbackMovieSearch(providerId, query.trim(), SEARCH_RESULT_LIMIT) },
-                    rawQuery = query.trim()
-                ),
-                preferencesRepository.parentalControlLevel
-            ) { entities, level: Int ->
-                if (level >= 3) {
-                    entities.filter { !it.isAdult && !it.isUserProtected }
-                } else {
-                    entities
-                }
-            }.map { list ->
-                list.map { it.toDomain() }
-                    .rankSearchResults(query) { it.name }
-            }.combine(favoriteDao.getGlobalByType(providerId, ContentType.MOVIE.name)) { movies, favorites ->
-                val favoriteIds = favorites.map { it.contentId }.toSet()
-                movies.map { if (it.id in favoriteIds) it.copy(isFavorite = true) else it }
-            }.combine(moviePresentationSettingsFlow) { movies, settings ->
-                buildPresentedMovies(movies, settings)
-            }.flowOn(Dispatchers.Default)
+            } else flow {
+                // Hidden and protected titles are dropped after the query, so read further when there are any.
+                val hiddenCategoryIds =
+                    preferencesRepository.getHiddenCategoryIds(providerId, ContentType.MOVIE).first()
+                val showsProtected = AdultContentVisibilityPolicy.showInAggregatedSurfaces(
+                    preferencesRepository.parentalControlLevel.first()
+                )
+                val limit = if (hiddenCategoryIds.isEmpty() && showsProtected) SEARCH_RESULT_LIMIT
+                    else FILTERED_SEARCH_LIMIT
+                val results = combine(
+                    safeMovieSearchFlow(
+                        source = movieSearchSource(providerId, searchable, categoryId = null, limit = limit),
+                        fallback = { fallbackMovieSearch(providerId, query.trim(), limit) },
+                        rawQuery = query.trim()
+                    ),
+                    preferencesRepository.parentalControlLevel
+                ) { entities, level: Int ->
+                    entities.filterNot {
+                        it.categoryId in hiddenCategoryIds || level >= 3 && (it.isAdult || it.isUserProtected)
+                    }
+                }.map { list ->
+                    list.map { it.toDomain() }
+                        .rankSearchResults(query) { it.name }
+                }.combine(favoriteDao.getGlobalByType(providerId, ContentType.MOVIE.name)) { movies, favorites ->
+                    val favoriteIds = favorites.map { it.contentId }.toSet()
+                    movies.map { if (it.id in favoriteIds) it.copy(isFavorite = true) else it }
+                }.combine(moviePresentationSettingsFlow) { movies, settings ->
+                    buildPresentedMovies(movies, settings)
+                }.flowOn(Dispatchers.Default)
+                emitAll(results)
+            }
         }
 
     override suspend fun getMovie(movieId: Long): Movie? =
