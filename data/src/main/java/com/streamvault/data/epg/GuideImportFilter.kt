@@ -29,8 +29,8 @@ internal class GuideImportFilter(
     var dropped = false
         private set
 
-    fun onChannel(xmltvId: String, displayName: String) {
-        if (xmltvId.fold() in ids || EpgNameNormalizer.normalize(displayName) in names) {
+    fun onChannel(xmltvId: String, displayName: String, otherNames: List<String> = emptyList()) {
+        if (xmltvId.fold() in ids || (otherNames + displayName).any { EpgNameNormalizer.normalize(it) in names }) {
             wantedById[xmltvId] = true
         }
     }

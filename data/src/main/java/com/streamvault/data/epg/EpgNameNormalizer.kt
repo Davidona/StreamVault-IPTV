@@ -60,6 +60,19 @@ object EpgNameNormalizer {
     }
 
     /**
+     * The value of `epg_channels.normalized_name`: the key of the name shown, then the keys of the
+     * guide channel's other display names, one per line.
+     */
+    fun storedKeys(displayName: String, otherNames: List<String> = emptyList()): String {
+        val primary = normalize(displayName)
+        val others = otherNames.map(::normalize).filter { it != primary && isMatchableKey(it) }.distinct()
+        return (listOf(primary) + others).joinToString("\n")
+    }
+
+    /** The keys of the other display names held by a value of [storedKeys]. */
+    fun otherKeys(stored: String): List<String> = stored.split('\n').drop(1)
+
+    /**
      * Whether a normalized key is distinctive enough for a fuzzy name match. Empty keys and
      * keys that are only digits and quality tags ("hd", "4k", "1", "hd1") would match
      * unrelated channels, so they need at least one letter outside those tags.

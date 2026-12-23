@@ -607,7 +607,7 @@ class EpgSourceRepositoryImpl @Inject constructor(
                                 }
                             },
                             onChannel = { xmltvChannel ->
-                                importFilter?.onChannel(xmltvChannel.id, xmltvChannel.displayName)
+                                importFilter?.onChannel(xmltvChannel.id, xmltvChannel.displayName, xmltvChannel.displayNames)
                                 declaredChannelIds += xmltvChannel.id
                                 undeclaredProgrammeChannelIds -= xmltvChannel.id
                                 channelBatch.add(
@@ -615,7 +615,10 @@ class EpgSourceRepositoryImpl @Inject constructor(
                                         epgSourceId = stagingId,
                                         xmltvChannelId = xmltvChannel.id,
                                         displayName = xmltvChannel.displayName,
-                                        normalizedName = EpgNameNormalizer.normalize(xmltvChannel.displayName),
+                                        normalizedName = EpgNameNormalizer.storedKeys(
+                                            xmltvChannel.displayName,
+                                            xmltvChannel.displayNames
+                                        ),
                                         iconUrl = xmltvChannel.iconUrl
                                     )
                                 )

@@ -330,6 +330,7 @@ All notable product changes are recorded in this document.
 - The last programme before midnight, and programmes with a broken end time, are no longer missing from the guide.
 - Programme pictures in the guide are no longer replaced by rating or actor icons.
 - Guide titles in Hebrew and Indonesian are now preferred on devices set to those languages.
+- Guide channels listed under several names are now matched to your channels by any of them, after the guide's next refresh.
 
 ## [1.3.0]
 

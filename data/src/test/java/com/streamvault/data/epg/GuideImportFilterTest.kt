@@ -48,4 +48,13 @@ class GuideImportFilterTest {
         assertThat(filter.keep("somebody.else")).isTrue()
         assertThat(filter.dropped).isFalse()
     }
+
+    @Test
+    fun `a guide channel wanted under another display name is kept`() {
+        val filter = GuideImportFilter(emptyList(), listOf("BBC One"), emptyList(), unwantedBudget = 0)
+        filter.onChannel("bbc.london", "BBC One London", listOf("BBC One London", "BBC One"))
+
+        assertThat(filter.keep("bbc.london")).isTrue()
+        assertThat(filter.keep("other")).isFalse()
+    }
 }

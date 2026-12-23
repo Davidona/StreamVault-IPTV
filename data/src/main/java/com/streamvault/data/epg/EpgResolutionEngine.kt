@@ -124,6 +124,8 @@ class EpgResolutionEngine @Inject constructor(
         val exactIdIndex = mutableMapOf<Long, ExactIdIndex>()
         // sourceId -> (normalizedName -> xmltvChannelId)
         val nameIndex = mutableMapOf<Long, Map<String, String>>()
+        // The same for the other display names of each guide channel.
+        val otherNameIndex = mutableMapOf<Long, Map<String, String>>()
 
         for ((sourceId, epgChannels) in epgChannelsBySource) {
             exactIdIndex[sourceId] = ExactIdIndex.build(epgChannels.map { it.xmltvChannelId })
@@ -138,6 +140,17 @@ class EpgResolutionEngine @Inject constructor(
                 }
             }
             nameIndex[sourceId] = nameMap
+            // A name several guide channels also go by ("BBC One" on every region) picks none of them.
+            val otherNames = HashMap<String, String?>()
+            for (ch in epgChannels) {
+                for (key in EpgNameNormalizer.otherKeys(ch.normalizedName)) {
+                    val taken = key in otherNames && otherNames[key] != ch.xmltvChannelId
+                    otherNames[key] = if (taken) null else ch.xmltvChannelId
+                }
+            }
+            otherNameIndex[sourceId] = buildMap {
+                otherNames.forEach { (key, id) -> if (id != null) put(key, id) }
+            }
         }
 
         // Large merged guides declare many channels they carry no programmes for.
@@ -205,10 +218,13 @@ class EpgResolutionEngine @Inject constructor(
                     channelEpgId?.let { exactIdIndex[sid]?.lookup(it) }?.let { sid to it }
                 }
                 val channelNormalizedName = EpgNameNormalizer.normalize(channel.name)
+                // First display names of every source come before any other name.
                 val nameCandidates = if (EpgNameNormalizer.isMatchableKey(channelNormalizedName)) {
-                    enabledAssignments.mapNotNull { assignment ->
-                        val sid = assignment.epgSourceId
-                        nameIndex[sid]?.get(channelNormalizedName)?.let { sid to it }
+                    listOf(nameIndex, otherNameIndex).flatMap { index ->
+                        enabledAssignments.mapNotNull { assignment ->
+                            val sid = assignment.epgSourceId
+                            index[sid]?.get(channelNormalizedName)?.let { sid to it }
+                        }
                     }
                 } else {
                     emptyList()

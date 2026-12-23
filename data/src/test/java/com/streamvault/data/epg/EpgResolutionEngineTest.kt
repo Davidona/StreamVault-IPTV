@@ -757,6 +757,37 @@ class EpgResolutionEngineTest {
 
     // ── Helpers ────────────────────────────────────────────────────
 
+    @Test
+    fun `resolveForProvider_matchesAnotherDisplayNameOnlyWhenNoFirstNameAndNoOtherChannelDoes`() = runTest {
+        val other = makeChannel(id = 1, name = "BBC One")
+        val first = makeChannel(id = 2, name = "ITV")
+        val shared = makeChannel(id = 3, name = "Regional")
+        whenever(channelDao.getByProviderSync(PROVIDER_ID)).thenReturn(listOf(other, first, shared))
+        whenever(providerEpgSourceDao.getEnabledForProviderSync(PROVIDER_ID)).thenReturn(
+            listOf(ProviderEpgSourceEntity(id = 1, providerId = PROVIDER_ID, epgSourceId = SOURCE_1, priority = 0))
+        )
+        fun guideChannel(id: Long, xmltvId: String, vararg names: String) = EpgChannelEntity(
+            id = id, epgSourceId = SOURCE_1, xmltvChannelId = xmltvId, displayName = names.first(),
+            normalizedName = EpgNameNormalizer.storedKeys(names.first(), names.toList())
+        )
+        whenever(epgChannelDao.getBySources(listOf(SOURCE_1))).thenReturn(listOf(
+            guideChannel(1, "bbc.london", "BBC One London", "BBC One"),
+            guideChannel(2, "itv.alias", "ITV London", "ITV", "Regional"),
+            guideChannel(3, "itv", "ITV"),
+            guideChannel(4, "other.region", "Other", "Regional")
+        ))
+        whenever(channelEpgMappingDao.getForProvider(PROVIDER_ID)).thenReturn(emptyList())
+
+        engine.resolveForProvider(PROVIDER_ID)
+
+        val captor = argumentCaptor<List<ChannelEpgMappingEntity>>()
+        verify(channelEpgMappingDao).replaceForProvider(any(), captor.capture())
+        val byChannel = captor.firstValue.associateBy { it.providerChannelId }
+        assertThat(byChannel.getValue(1L).xmltvChannelId).isEqualTo("bbc.london")
+        assertThat(byChannel.getValue(2L).xmltvChannelId).isEqualTo("itv")
+        assertThat(byChannel.getValue(3L).sourceType).isEqualTo(EpgSourceType.NONE.name)
+    }
+
     private fun makeChannel(
         id: Long,
         name: String,
