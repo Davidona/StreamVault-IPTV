@@ -15,6 +15,7 @@ import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.data.preferences.PreferencesRepository
+import com.streamvault.domain.model.CategorySortMode
 import com.streamvault.domain.model.CombinedVodScope
 import com.streamvault.domain.model.ContentType
 import kotlinx.coroutines.flow.first
@@ -72,6 +73,19 @@ class CombinedM3uRepositoryImplTest {
         val scope = CombinedVodScope.scopeId(5L)
         verify(preferencesRepository).setHiddenCategoryIds(scope, ContentType.MOVIE, emptySet())
         verify(preferencesRepository).setHiddenCategoryIds(scope, ContentType.SERIES, emptySet())
+    }
+
+    @Test
+    fun `deleteProfile removes the pins and sort order of that combined source`() = runTest {
+        whenever(preferencesRepository.activeLiveSource).thenReturn(flowOf(null))
+
+        repository.deleteProfile(5L)
+
+        val scope = CombinedVodScope.scopeId(5L)
+        listOf(ContentType.MOVIE, ContentType.SERIES).forEach { type ->
+            verify(preferencesRepository).setPinnedCategoryIds(scope, type, emptySet())
+            verify(preferencesRepository).setCategorySortMode(scope, type, CategorySortMode.DEFAULT)
+        }
     }
 
     @Test

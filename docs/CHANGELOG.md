@@ -465,6 +465,7 @@ All notable product changes are recorded in this document.
 - Restoring an older backup with "Replace" no longer removes your empty custom groups.
 - Categories you hid in a combined source's Movies and Series are now backed up and restored.
 - The default category you chose in a combined source is now backed up and restored.
+- Deleting a combined source now also removes its pinned categories and category sort order.
 
 ## [1.3.0]
 

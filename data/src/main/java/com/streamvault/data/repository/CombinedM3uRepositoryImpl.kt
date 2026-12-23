@@ -18,6 +18,7 @@ import com.streamvault.domain.model.CombinedCategoryIdentity
 import com.streamvault.domain.util.joinProviderNames
 import com.streamvault.domain.model.CombinedM3uProfile
 import com.streamvault.domain.model.CombinedVodScope
+import com.streamvault.domain.model.CategorySortMode
 import com.streamvault.domain.model.CombinedSourceOptions
 import com.streamvault.domain.model.CombinedSourceException
 import com.streamvault.domain.model.ManagedPlaylists
@@ -182,10 +183,12 @@ class CombinedM3uRepositoryImpl @Inject constructor(
         return try {
         val activeSource = preferencesRepository.activeLiveSource.first()
         profileDao.delete(profileId)
-        // Categories hidden on this source's movie and series screens belong to it alone.
+        // Hidden and pinned categories and the sort order of this source's screens belong to it alone.
         val vodScopeId = CombinedVodScope.scopeId(profileId)
         listOf(ContentType.MOVIE, ContentType.SERIES).forEach { type ->
             preferencesRepository.setHiddenCategoryIds(vodScopeId, type, emptySet())
+            preferencesRepository.setPinnedCategoryIds(vodScopeId, type, emptySet())
+            preferencesRepository.setCategorySortMode(vodScopeId, type, CategorySortMode.DEFAULT)
         }
         if (activeSource is ActiveLiveSource.CombinedM3uSource && activeSource.profileId == profileId) {
             preferencesRepository.setActiveLiveSource(null)
