@@ -895,7 +895,13 @@ class HomeViewModel @Inject constructor(
                             }
                         }
                     }
-                    combinedChannels.map { channels -> LoadedChannelList(channels) }
+                    // A normal combined category searches in the database above.
+                    val searched = if (category.id == ChannelRepository.ALL_CHANNELS_ID || category.isVirtual) {
+                        combinedChannels.searchedByName(queryFlow)
+                    } else {
+                        combinedChannels
+                    }
+                    searched.map { channels -> LoadedChannelList(channels) }
                 } else if (category.isVirtual) {
                     val providerId = _uiState.value.provider?.id ?: run {
                         channelLoadPending = false
@@ -909,16 +915,7 @@ class HomeViewModel @Inject constructor(
                         observeOrderedVirtualLiveChannels(category, _uiState.value)
                     }
 
-                    combine(orderedFlow, queryFlow) { channels, query ->
-                        val trimmedQuery = query.trim()
-                        if (trimmedQuery.isBlank()) {
-                            channels
-                        } else if (trimmedQuery.length < MIN_CHANNEL_SEARCH_QUERY_LENGTH) {
-                            emptyList()
-                        } else {
-                            channels.filter { it.name.contains(trimmedQuery, ignoreCase = true) }
-                        }
-                    }.map { channels -> LoadedChannelList(channels) }
+                    orderedFlow.searchedByName(queryFlow).map { channels -> LoadedChannelList(channels) }
                 } else {
                     val provider = _uiState.value.provider ?: run {
                         channelLoadPending = false
@@ -1064,6 +1061,18 @@ class HomeViewModel @Inject constructor(
             }
         }
     }
+
+    private fun Flow<List<Channel>>.searchedByName(queryFlow: Flow<String>): Flow<List<Channel>> =
+        combine(this, queryFlow) { channels, query ->
+            val trimmedQuery = query.trim()
+            if (trimmedQuery.isBlank()) {
+                channels
+            } else if (trimmedQuery.length < MIN_CHANNEL_SEARCH_QUERY_LENGTH) {
+                emptyList()
+            } else {
+                channels.filter { it.name.contains(trimmedQuery, ignoreCase = true) }
+            }
+        }.flowOn(computeDispatcher)
 
     fun updateCategorySearchQuery(query: String) {
         if (_uiState.value.isChannelReorderMode) return

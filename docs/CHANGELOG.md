@@ -191,6 +191,7 @@ All notable product changes are recorded in this document.
 - Live translation now survives a brief service error, and switches itself off with a message if the service stays unreachable.
 - Live translation on a channel with audio passthrough now tells you why there are no captions and which setting to change.
 - Choosing a file or folder on a TV box without a file picker now shows a message instead of closing the app.
+- With a combined source, searching in All Channels, Favorites, Recent or a group now filters the list instead of doing nothing.
 
 ## [1.3.0]
 

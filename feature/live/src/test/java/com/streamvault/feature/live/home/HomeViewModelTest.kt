@@ -857,7 +857,56 @@ class HomeViewModelTest {
         verify(combinedM3uRepository, org.mockito.kotlin.times(2)).getCombinedCategories(profile.id)
     }
 
+    @Test fun `search filters combined all channels and recent`() = runTest {
+        val news = Channel(id = 1L, name = "News", providerId = 7L, streamId = 101L)
+        val sports = Channel(id = 2L, name = "Sports", providerId = 8L, streamId = 102L)
+        prepareCombinedSource(listOf(news, sports))
+        whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(eq(7L), any())).thenReturn(flowOf(
+            listOf(news, sports).map {
+                PlaybackHistory(
+                    contentId = it.id, contentType = ContentType.LIVE, providerId = 7L,
+                    title = it.name, streamUrl = "http://stream/${it.id}"
+                )
+            }
+        ))
+        whenever(channelRepository.getChannelsByIds(any(), any())).thenReturn(flowOf(listOf(news, sports)))
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        listOf(ChannelRepository.ALL_CHANNELS_ID, VirtualCategoryIds.RECENT).forEach { categoryId ->
+
+            viewModel.updateChannelSearchQuery("")
+            viewModel.selectCategory(viewModel.uiState.value.categories.first { it.id == categoryId })
+            advanceUntilIdle()
+            viewModel.updateChannelSearchQuery("spor")
+            advanceUntilIdle()
+            assertThat(viewModel.uiState.value.filteredChannels.map { it.name }).containsExactly("Sports")
+        }
+    }
+
+    private suspend fun prepareCombinedSource(
+        channels: List<Channel>
+    ): com.streamvault.domain.model.CombinedM3uProfile {
+        val profile = com.streamvault.domain.model.CombinedM3uProfile(
+            id = 31L, identityKey = "combined-home-profile", name = "Family",
+            members = listOf(7L, 8L).map {
+                com.streamvault.domain.model.CombinedM3uProfileMember(profileId = 31L, providerId = it, priority = 0)
+            }
+        )
+        whenever(combinedM3uRepository.getActiveLiveSource()).thenReturn(
+            flowOf(ActiveLiveSource.CombinedM3uSource(profile.id))
+        )
+        whenever(combinedM3uRepository.getProfile(profile.id)).thenReturn(profile)
+        whenever(combinedM3uRepository.getProfiles()).thenReturn(flowOf(listOf(profile)))
+        whenever(combinedM3uRepository.getCombinedCategories(profile.id)).thenReturn(flowOf(emptyList()))
+        whenever(combinedM3uRepository.getCombinedAllChannels(profile.id)).thenReturn(flowOf(channels))
+        whenever(preferencesRepository.getCombinedLiveCategoryOrder(profile.identityKey))
+            .thenReturn(flowOf(com.streamvault.domain.model.LiveCategoryOrder()))
+        return profile
+    }
+
     @Test fun `combined list shows each provider its own programme for a shared stream id`() = runTest {
+
         val profile = com.streamvault.domain.model.CombinedM3uProfile(
             id = 31L, identityKey = "combined-home-profile", name = "Family",
             members = listOf(7L, 8L).map {
