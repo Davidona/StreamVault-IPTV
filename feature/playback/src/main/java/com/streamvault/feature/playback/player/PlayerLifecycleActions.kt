@@ -444,6 +444,9 @@ fun PlayerViewModel.onAppForegrounded() {
     endBackgroundPlayback()
     if (isAppInForeground) return
     isAppInForeground = true
+    pendingRewindLostNotice?.takeIf { it.first == prepareRequestVersion }
+        ?.let { showPlayerNotice(message = it.second) }
+    pendingRewindLostNotice = null
     val restartAfterCast = restartAfterCastOnForeground && !receiverHasPlayback
     restartAfterCastOnForeground = false
     if (restartAfterCast) {

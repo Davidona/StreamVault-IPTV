@@ -619,6 +619,8 @@ class PlayerViewModel @Inject constructor(
     internal var shouldResumeAfterForeground: Boolean = false
     /** A timer stopped playback while the app was hidden: what is still loading must not resume it. */
     internal var timerStoppedHiddenPlayback: Boolean = false
+    /** A notice about lost rewind that nobody could see yet, with the playback session it is about. */
+    internal var pendingRewindLostNotice: Pair<Long, String>? = null
     /** Next-episode autoplay that came due (or was counting down) while the app was hidden. */
     internal var deferredAutoPlay: DeferredAutoPlay? = null
     /** The completion just saved for the current item, so switching items doesn't save it back as in progress. */
@@ -687,6 +689,15 @@ class PlayerViewModel @Inject constructor(
             state.status != LiveTimeshiftStatus.DISABLED &&
             state.status != LiveTimeshiftStatus.UNSUPPORTED &&
             state.status != LiveTimeshiftStatus.FAILED
+        // The rewind controls go away with the buffer, so only a notice can say why.
+        if (isRewindLostBehindLive(_timeshiftUiState.value.engineState, state)) {
+            val message = state.message.orEmpty()
+            if (isAppInForeground) {
+                showPlayerNotice(message = message)
+            } else {
+                pendingRewindLostNotice = prepareRequestVersion to message
+            }
+        }
         _timeshiftUiState.value = PlayerTimeshiftUiState(
             available = visibleForLiveUi,
             enabledForSession = timeshiftConfig.enabled,
