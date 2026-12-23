@@ -4,6 +4,7 @@ import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.data.util.caseInsensitiveContainsGlob
 import com.streamvault.data.epg.EpgResolutionEngine
 import com.streamvault.data.local.DatabaseTransactionRunner
 import com.streamvault.data.local.dao.ChannelEpgMappingDao
@@ -325,7 +326,7 @@ class EpgSourceRepositoryImplTest {
         whenever(epgSourceDao.getAllSync()).thenReturn(
             listOf(EpgSourceEntity(id = 10L, name = "Primary", url = "https://example.com/epg.xml"))
         )
-        whenever(epgChannelDao.searchBySource(10L, "%bbc%", 150)).thenReturn(
+        whenever(epgChannelDao.searchBySource(10L, caseInsensitiveContainsGlob("bbc"), 150)).thenReturn(
             listOf(
                 EpgChannelEntity(id = 1L, epgSourceId = 10L, xmltvChannelId = "bbc.one", displayName = "BBC One")
             )

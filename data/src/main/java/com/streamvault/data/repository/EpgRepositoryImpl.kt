@@ -2,6 +2,7 @@ package com.streamvault.data.repository
 
 import java.util.Locale
 import android.util.Log
+import com.streamvault.data.util.caseInsensitiveContainsGlob
 import com.streamvault.data.local.DatabaseTransactionRunner
 import com.streamvault.data.local.dao.ChannelDao
 import com.streamvault.data.local.dao.ProgramDao
@@ -133,11 +134,6 @@ class EpgRepositoryImpl @Inject constructor(
         private const val NOW_AND_NEXT_REFRESH_INTERVAL_MS = 60L * 1000L
         private const val PROVIDER_XMLTV_DEFAULT_TIMEZONE = "UTC"
         internal const val EMPTY_GUIDE_MESSAGE = "EPG contained no programmes; kept the existing guide"
-
-        private fun String.escapeSqlLike(escape: Char = '\\'): String =
-            this.replace("$escape", "$escape$escape")
-                .replace("%", "$escape%")
-                .replace("_", "${escape}_")
     }
 
     override fun getProgramsForChannel(
@@ -230,12 +226,12 @@ class EpgRepositoryImpl @Inject constructor(
     ): Flow<List<Program>> {
         val normalizedQuery = query.trim()
         if (normalizedQuery.length < 2) return flowOf(emptyList())
-        val escaped = normalizedQuery.escapeSqlLike()
+        val pattern = caseInsensitiveContainsGlob(normalizedQuery)
         return preferencesRepository.epgTimeShiftMinutes(providerId).flatMapLatest { minutes ->
             val offsetMs = minutes * 60_000L
             programDao.searchPrograms(
                 providerId = providerId,
-                queryPattern = "%$escaped%",
+                queryPattern = pattern,
                 startTime = startTime - offsetMs,
                 endTime = endTime - offsetMs,
                 categoryId = categoryId,

@@ -3,6 +3,7 @@ package com.streamvault.data.repository
 import android.content.Context
 import android.net.Uri
 import android.util.Log
+import com.streamvault.data.util.caseInsensitiveContainsGlob
 import com.streamvault.data.epg.EpgNameNormalizer
 import com.streamvault.data.epg.EpgResolutionEngine
 import com.streamvault.data.epg.GuideImportFilter
@@ -839,16 +840,8 @@ class EpgSourceRepositoryImpl @Inject constructor(
         val sourceNamesById = epgSourceDao.getAllSync().associate { it.id to it.name }
         val trimmedQuery = query.trim()
 
-        // Build escaped LIKE pattern; blank query fetches all (up to limit per source)
-        val pattern = if (trimmedQuery.isBlank()) {
-            "%"
-        } else {
-            val escaped = trimmedQuery
-                .replace("\\", "\\\\")
-                .replace("%", "\\%")
-                .replace("_", "\\_")
-            "%$escaped%"
-        }
+        // Blank query fetches all (up to limit per source)
+        val pattern = if (trimmedQuery.isBlank()) "*" else caseInsensitiveContainsGlob(trimmedQuery)
 
         return assignments.flatMap { assignment ->
             val sourceName = sourceNamesById[assignment.epgSourceId].orEmpty()

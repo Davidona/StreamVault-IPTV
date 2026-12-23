@@ -1,6 +1,7 @@
 package com.streamvault.data.epg
 
 import android.util.Log
+import com.streamvault.data.util.caseInsensitiveContainsGlob
 import com.streamvault.data.local.dao.ChannelDao
 import com.streamvault.data.local.dao.ChannelEpgMappingDao
 import com.streamvault.data.local.dao.EpgChannelDao
@@ -498,7 +499,7 @@ class EpgResolutionEngine @Inject constructor(
         if (trimmed.length < 2 || limit <= 0) return@withContext emptyMap()
         val guideSourcePolicy = providerSnapshotDao.getConfig(providerId)?.guideSourcePolicy ?: GuideSourcePolicy.AUTO
         if (!allowsExternalMappings(guideSourcePolicy)) return@withContext emptyMap()
-        val pattern = "%" + trimmed.escapeLike() + "%"
+        val pattern = caseInsensitiveContainsGlob(trimmed)
         // Channels with a per-channel guide offset see the shared XMLTV programmes at another time, so
         // the stored-time window is widened by the offsets and every row is re-checked after shifting.
         val shiftByChannel = channelDao.getNonZeroEpgShifts(providerId).orEmpty()
@@ -531,9 +532,6 @@ class EpgResolutionEngine @Inject constructor(
     /** Moves each programme by [shiftMinutes] and keeps those still overlapping the requested window. */
     private fun List<Program>.shiftIntoWindow(shiftMinutes: Int, startTime: Long, endTime: Long): List<Program> =
         map { it.shiftedByMinutes(shiftMinutes) }.filter { it.overlapsWindow(startTime, endTime) }
-
-    private fun String.escapeLike(): String =
-        replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
     private fun allowsExternalMappings(policy: GuideSourcePolicy): Boolean =
         policy == GuideSourcePolicy.AUTO || policy == GuideSourcePolicy.EXTERNAL_ONLY

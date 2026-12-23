@@ -3843,8 +3843,8 @@ interface ProgramDao {
           AND programs.end_time > :startTime
           AND programs.start_time < :endTime
           AND (
-              LOWER(programs.title) LIKE LOWER(:queryPattern) ESCAPE '\'
-              OR LOWER(programs.description) LIKE LOWER(:queryPattern) ESCAPE '\'
+              programs.title GLOB :queryPattern
+              OR programs.description GLOB :queryPattern
           )
           AND (
               :categoryId IS NULL
@@ -4890,9 +4890,9 @@ interface EpgChannelDao {
     @Query("""
         SELECT * FROM epg_channels
         WHERE epg_source_id = :sourceId
-          AND (LOWER(xmltv_channel_id) LIKE LOWER(:pattern) ESCAPE '\'
-               OR LOWER(display_name) LIKE LOWER(:pattern) ESCAPE '\'
-               OR LOWER(normalized_name) LIKE LOWER(:pattern) ESCAPE '\')
+          AND (xmltv_channel_id GLOB :pattern
+               OR display_name GLOB :pattern
+               OR normalized_name GLOB :pattern)
         ORDER BY display_name ASC
         LIMIT :limit
     """)
@@ -4954,8 +4954,8 @@ interface EpgProgrammeDao {
     suspend fun getForChannels(sourceId: Long, channelIds: List<String>, startTime: Long, endTime: Long): List<EpgProgrammeEntity>
 
     /**
-     * External-guide programmes in the window whose title or description matches [queryPattern] (a LIKE
-     * pattern escaped with `\`), for channels of [providerId] that are mapped to an external source.
+     * External-guide programmes in the window whose title or description matches [queryPattern] (a GLOB
+     * pattern, see caseInsensitiveContainsGlob), for channels of [providerId] that are mapped to an external source.
      * Each mapped channel is a range scan on the (source, channel, start) index.
      */
     @Query("""
@@ -4969,8 +4969,8 @@ interface EpgProgrammeDao {
           AND epg_programmes.end_time > :startTime
           AND epg_programmes.start_time < :endTime
           AND (
-              LOWER(epg_programmes.title) LIKE LOWER(:queryPattern) ESCAPE '\'
-              OR LOWER(epg_programmes.description) LIKE LOWER(:queryPattern) ESCAPE '\'
+              epg_programmes.title GLOB :queryPattern
+              OR epg_programmes.description GLOB :queryPattern
           )
         ORDER BY epg_programmes.start_time ASC, channel_epg_mappings.provider_channel_id ASC
         LIMIT :limit
@@ -4996,8 +4996,8 @@ interface EpgProgrammeDao {
           AND epg_programmes.end_time > :startTime
           AND epg_programmes.start_time < :endTime
           AND (
-              LOWER(epg_programmes.title) LIKE LOWER(:queryPattern) ESCAPE '\'
-              OR LOWER(epg_programmes.description) LIKE LOWER(:queryPattern) ESCAPE '\'
+              epg_programmes.title GLOB :queryPattern
+              OR epg_programmes.description GLOB :queryPattern
           )
         ORDER BY epg_programmes.start_time ASC, channel_epg_mappings.provider_channel_id ASC
         LIMIT :limit
