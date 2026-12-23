@@ -2,6 +2,7 @@ package com.streamvault.data.local.dao
 
 import androidx.room.*
 import androidx.sqlite.db.SupportSQLiteQuery
+import com.streamvault.data.epg.mergeWithCurrentPins
 import com.streamvault.data.local.entity.*
 import com.streamvault.domain.model.ProviderStatus
 import com.streamvault.domain.model.ProviderType
@@ -5055,11 +5056,13 @@ abstract class ChannelEpgMappingDao {
     @Query("DELETE FROM channel_epg_mappings WHERE provider_id = :providerId AND is_manual_override = 0")
     abstract suspend fun deleteAutomaticByProvider(providerId: Long)
 
+    /** Writes a resolution pass without undoing pins the user set or cleared while it ran. */
     @Transaction
     open suspend fun replaceForProvider(providerId: Long, mappings: List<ChannelEpgMappingEntity>) {
+        val merged = mergeWithCurrentPins(getForProvider(providerId), mappings)
         deleteByProvider(providerId)
-        if (mappings.isNotEmpty()) {
-            insertAll(mappings)
+        if (merged.isNotEmpty()) {
+            insertAll(merged)
         }
     }
 
