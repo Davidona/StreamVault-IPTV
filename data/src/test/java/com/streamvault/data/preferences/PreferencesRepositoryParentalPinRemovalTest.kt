@@ -48,4 +48,29 @@ class PreferencesRepositoryParentalPinRemovalTest {
         assertThat(repository.parentalControlLevel.first()).isEqualTo(0)
         assertThat(repository.verifyParentalPin("1234")).isFalse()
     }
+
+    @Test
+    fun `a first PIN turns protection on again, changing a PIN leaves the level alone`() = runBlocking {
+        val repository = PreferencesRepository(
+            context = context,
+            channelPreferenceDao = mock<ChannelPreferenceDao>(),
+            playbackQualityPreferenceDao = mock(),
+            searchHistoryDao = mock<SearchHistoryDao>(),
+            corruptionRecovery = mock<PreferencesCorruptionRecovery>(),
+        )
+        repository.setParentalPin("1234")
+        repository.removeParentalPin()
+
+        repository.setParentalPin("5678")
+        assertThat(repository.parentalControlLevel.first()).isEqualTo(1)
+
+        repository.setParentalControlLevel(0)
+        repository.setParentalPin("2468")
+        assertThat(repository.parentalControlLevel.first()).isEqualTo(0)
+
+        // A restore writes the PIN on its own path and keeps the restored level.
+        repository.removeParentalPin()
+        repository.restoreParentalPinBackup(ParentalPinBackupData(hash = "hash", saltBase64 = "c2FsdA=="))
+        assertThat(repository.parentalControlLevel.first()).isEqualTo(0)
+    }
 }

@@ -2279,6 +2279,10 @@ class PreferencesRepository @Inject constructor(
         val hash = hashPin(pin, salt)
         val saltBase64 = java.util.Base64.getEncoder().encodeToString(salt)
         context.dataStore.edit { preferences ->
+            // A first PIN over level Off (which removing the PIN leaves behind) protects as on a new install.
+            if (!hasStoredParentalPin(preferences) && preferences[PreferencesKeys.PARENTAL_CONTROL_LEVEL] == 0) {
+                preferences[PreferencesKeys.PARENTAL_CONTROL_LEVEL] = 1
+            }
             preferences[PreferencesKeys.PARENTAL_PIN_HASH] = hash
             preferences[PreferencesKeys.PARENTAL_PIN_SALT] = saltBase64
             preferences.remove(PreferencesKeys.LEGACY_PARENTAL_PIN)
