@@ -11,6 +11,7 @@ import com.streamvault.core.navigation.NavigationActions
 import com.streamvault.core.navigation.NavigationCommand
 import com.streamvault.core.navigation.NavigationOptions
 import com.streamvault.core.navigation.PlayerNavigationRequest
+import com.streamvault.core.ui.platform.offerNavigationArgumentAgain
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.MovieDetailPresentationHint
 import com.streamvault.domain.model.Series
@@ -68,7 +69,24 @@ internal class NavControllerNavigator(
         navController.navigate(AppRouteCodec.encode(destination)) {
             apply(options, rootDestinationId)
         }
+        offerArgumentAgain(destination)
         return true
+    }
+
+    // A single-top or restored entry keeps what it remembers, including that its argument was already applied.
+    private fun offerArgumentAgain(destination: AppDestination) {
+        val entry = navController.currentBackStackEntry ?: return
+        val arguments = entry.arguments ?: return
+        val carriesRequested = when (destination) {
+            is AppDestination.LiveTv ->
+                destination.categoryId != null && arguments.getLong("categoryId") == destination.categoryId
+            is AppDestination.Search ->
+                !destination.query.isNullOrBlank() && arguments.getString("query") == destination.query
+            is AppDestination.Settings ->
+                !destination.backupUri.isNullOrBlank() && arguments.getString("backupUri") == destination.backupUri
+            else -> false
+        }
+        if (carriesRequested) entry.savedStateHandle.offerNavigationArgumentAgain()
     }
 
     override fun openMovieDetail(movie: Movie, returnDestination: AppDestination?) {

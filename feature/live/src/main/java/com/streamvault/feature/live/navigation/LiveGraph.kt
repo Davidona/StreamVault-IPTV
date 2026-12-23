@@ -4,6 +4,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.streamvault.core.ui.platform.oneTimeArgument
 import com.streamvault.feature.live.api.LiveArchivePlaybackRequest
 import com.streamvault.feature.live.api.LiveChannelPlaybackRequest
 import com.streamvault.feature.live.api.LiveEpgContent
@@ -36,7 +37,7 @@ fun NavGraphBuilder.registerLiveGraph(
             ?.getLong("categoryId")
             ?.takeIf { it != -1L }
         liveTvContent(
-            initialCategoryId,
+            backStackEntry.savedStateHandle.oneTimeArgument(initialCategoryId),
             onPlaybackRequested,
             onNavigate,
         )

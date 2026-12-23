@@ -178,8 +178,6 @@ public fun SettingsScreen(
         requestedDestination = null
         searchVisible = true
     }
-    var handledInitialBackupImportUri by remember { mutableStateOf<String?>(null) }
-
     var selectedExportPlan by rememberSaveable(stateSaver = BackupExportPlanSaver) {
         mutableStateOf(com.streamvault.domain.manager.BackupExportPlan())
     }
@@ -520,8 +518,6 @@ public fun SettingsScreen(
 
     LaunchedEffect(initialBackupImportUri) {
         val uri = initialBackupImportUri?.takeIf { it.isNotBlank() } ?: return@LaunchedEffect
-        if (handledInitialBackupImportUri == uri) return@LaunchedEffect
-        handledInitialBackupImportUri = uri
         dialogState.selectedCategory = 5
         compactPane = SettingsCompactPane.CONTENT
         viewModel.inspectBackup(uri)

@@ -655,7 +655,7 @@ class HomeViewModelTest {
         return category to channels
     }
 
-    @Test fun `a navigation category is applied only once`() = runTest {
+    @Test fun `a new navigation with the same category selects it again`() = runTest {
         val (category, _) = prepareProviderReorder(20)
 
         viewModel.setPreferredInitialCategory(category.id)
@@ -664,11 +664,11 @@ class HomeViewModelTest {
             viewModel.uiState.value.categories.first { it.id == VirtualCategoryIds.RECENT }
         )
         advanceUntilIdle()
-        // The screen is composed again with the same route argument.
+        // The screen passes each navigation's category once, so a second call is a new navigation.
         viewModel.setPreferredInitialCategory(category.id)
         advanceUntilIdle()
 
-        assertThat(viewModel.uiState.value.selectedCategory?.id).isEqualTo(VirtualCategoryIds.RECENT)
+        assertThat(viewModel.uiState.value.selectedCategory?.id).isEqualTo(category.id)
     }
 
     @Test fun `leaving reorder mode keeps the favorite stars`() = runTest {

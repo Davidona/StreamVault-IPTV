@@ -7,6 +7,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.streamvault.core.navigation.NavigationActions
 import com.streamvault.core.ui.components.shell.UiDestination
+import com.streamvault.core.ui.platform.oneTimeArgument
 import com.streamvault.feature.settings.api.SettingsPlatformHost
 
 /** Stable route patterns owned by the settings feature. */
@@ -48,7 +49,7 @@ fun NavGraphBuilder.registerSettingsGraph(
         val backupUri = backStackEntry.arguments?.getString("backupUri")?.takeIf { it.isNotBlank() }
         val openOpenSubtitlesSignIn = backStackEntry.arguments?.getBoolean("openOpenSubtitlesSignIn") == true
         val openTrakt = backStackEntry.arguments?.getBoolean("openTrakt") == true
-        settingsContent(backupUri, openOpenSubtitlesSignIn, openTrakt, platformHost, navigationDestinations, actions::back)
+        settingsContent(backStackEntry.savedStateHandle.oneTimeArgument(backupUri), openOpenSubtitlesSignIn, openTrakt, platformHost, navigationDestinations, actions::back)
     }
 
     composable(

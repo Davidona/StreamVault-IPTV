@@ -1085,11 +1085,9 @@ fun SearchScreen(
         return categoryId == null || categoryId !in (uiState.unlockedCategoryIdsByProvider[providerId] ?: emptySet())
     }
 
-    // Once per visit: coming back from a result keeps what the user has typed since.
-    var submittedInitialQuery by rememberSaveable { mutableStateOf("") }
+    // The caller passes the query once per navigation, so coming back from a result keeps what was typed since.
     LaunchedEffect(initialQuery) {
-        if (initialQuery.isNotBlank() && initialQuery != submittedInitialQuery) {
-            submittedInitialQuery = initialQuery
+        if (initialQuery.isNotBlank()) {
             viewModel.submitExternalQuery(initialQuery)
             focusManager.clearFocus()
         }

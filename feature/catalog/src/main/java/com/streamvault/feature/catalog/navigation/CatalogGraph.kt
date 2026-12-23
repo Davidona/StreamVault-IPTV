@@ -8,6 +8,7 @@ import androidx.navigation.navArgument
 import com.streamvault.core.navigation.AppDestination
 import com.streamvault.core.navigation.NavigationActions
 import com.streamvault.core.navigation.NavigationOptions
+import com.streamvault.core.ui.platform.oneTimeArgument
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.Episode
@@ -128,7 +129,7 @@ fun NavGraphBuilder.registerCatalogGraph(
     ) { backStackEntry ->
         val query = backStackEntry.arguments?.getString("query").orEmpty()
         SearchScreen(
-            initialQuery = query,
+            initialQuery = backStackEntry.savedStateHandle.oneTimeArgument(query.ifBlank { null }).orEmpty(),
             onChannelClick = { channel ->
                 onPlayChannel(
                     channel,
