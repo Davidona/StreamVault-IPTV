@@ -578,11 +578,17 @@ internal fun PlayerViewModel.handOffPlaybackToExternalPlayer() {
  */
 internal suspend fun PlayerViewModel.recordExternalPlaybackStart() {
     if (currentContentType == ContentType.LIVE) {
-        if (!isCatchUpPlayback()) recordActiveLivePlayback()
+        // A replay counts as watching its channel. Without the channel, the replay's own address
+        // would be stored as the channel's.
+        val channel = currentChannelFlow.value?.sanitizedForPlayer()
+        if (!isCatchUpPlayback() || channel != null) recordActiveLivePlayback(channel)
         return
     }
-    // Stremio entries need a duration, which is not known here.
-    if (currentStremioPlaybackReference != null) return
+    val reference = currentStremioPlaybackReference
+    if (reference != null) {
+        recordExternalStremioStart(reference)
+        return
+    }
     val started = buildPlaybackHistorySnapshot(positionMs = 0L, durationMs = 1L)
         ?.copy(resumePositionMs = 0L, totalDurationMs = 0L)
         ?: return
@@ -597,6 +603,23 @@ internal suspend fun PlayerViewModel.recordExternalPlaybackStart() {
     val result = playbackHistoryCoordinator.updateResumePosition(externalStartHistory(stored, started))
     logRepositoryFailure("Record external playback", result)
     logRepositoryFailure("Save external playback", playbackHistoryCoordinator.flushPendingProgress())
+}
+
+private suspend fun PlayerViewModel.recordExternalStremioStart(
+    reference: com.streamvault.core.navigation.StremioPlaybackReference
+) {
+    val started = buildStremioPlaybackHistorySnapshot(
+        reference = reference,
+        positionMs = 0L,
+        durationMs = 1L,
+        title = currentTitle,
+        posterUrl = currentArtworkUrl
+    )?.copy(totalDurationMs = 0L) ?: return
+    val stored = playbackHistoryCoordinator.getStremioPlaybackHistory(started.contentKey)
+    logRepositoryFailure(
+        "Record external playback",
+        playbackHistoryCoordinator.saveStremioPlaybackHistory(externalStartStremioHistory(stored, started))
+    )
 }
 
 /** Brings back the item that [handOffPlaybackToExternalPlayer] closed. */

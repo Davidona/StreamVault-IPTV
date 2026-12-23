@@ -7,6 +7,7 @@ import com.streamvault.domain.model.DrmScheme
 import com.streamvault.domain.model.ExternalPlaybackMode
 import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.StreamInfo
+import com.streamvault.domain.model.stremio.StremioPlaybackHistory
 import com.streamvault.feature.playback.api.ExternalPlayerLaunchOutcome
 import org.junit.Test
 
@@ -72,6 +73,22 @@ class PlayerExternalPlayerSupportTest {
         assertThat(externalStartHistory(stored, started))
             .isEqualTo(stored.copy(streamUrl = started.streamUrl))
         assertThat(externalStartHistory(null, started)).isEqualTo(started)
+    }
+
+    @Test
+    fun `a stremio title handed to another app keeps its stored progress`() {
+        val stored = StremioPlaybackHistory(
+            contentKey = "movie:tt1", mediaType = "movie", exactVideoId = "tt1", title = "Old",
+            resumePositionMs = 60_000L, totalDurationMs = 600_000L, lastWatchedAt = 1L,
+            catalogOriginKey = "origin", dismissedAtMs = 5L
+        )
+        val started = stored.copy(
+            title = "New", resumePositionMs = 0L, totalDurationMs = 0L, lastWatchedAt = 9L, dismissedAtMs = 0L
+        )
+
+        assertThat(externalStartStremioHistory(stored, started))
+            .isEqualTo(stored.copy(title = "New", lastWatchedAt = 9L, dismissedAtMs = 0L))
+        assertThat(externalStartStremioHistory(null, started)).isEqualTo(started)
     }
 
     @Test

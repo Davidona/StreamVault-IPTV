@@ -4,6 +4,7 @@ import com.streamvault.feature.playback.R
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.ExternalPlaybackMode
 import com.streamvault.domain.model.PlaybackHistory
+import com.streamvault.domain.model.stremio.StremioPlaybackHistory
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.feature.playback.api.ExternalPlayerLaunchOutcome
 
@@ -29,6 +30,17 @@ internal fun externalReturnPositionMs(
 /** [started] has no position, so a stored entry keeps its own and its watched mark. */
 internal fun externalStartHistory(stored: PlaybackHistory?, started: PlaybackHistory): PlaybackHistory =
     stored?.copy(title = started.title, posterUrl = started.posterUrl, streamUrl = started.streamUrl) ?: started
+
+/** [externalStartHistory] for a Stremio title. */
+internal fun externalStartStremioHistory(
+    stored: StremioPlaybackHistory?,
+    started: StremioPlaybackHistory
+): StremioPlaybackHistory = stored?.copy(
+    title = started.title,
+    posterUrl = started.posterUrl,
+    lastWatchedAt = started.lastWatchedAt,
+    dismissedAtMs = 0L
+) ?: started
 
 /** A resolved stream the screen should hand to an external player app. */
 internal data class ExternalPlayerLaunchRequest(
