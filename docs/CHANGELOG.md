@@ -361,6 +361,7 @@ All notable product changes are recorded in this document.
 - Changing the Jellyfin user or server now asks for the password again instead of silently staying signed in as the old account.
 - A short Wi-Fi drop no longer cancels Jellyfin Quick Connect while you are typing the code.
 - Restoring a backup made by a newer app version now says the version is not supported.
+- History restored from a backup after "Clear history" now also comes back on your other synced devices.
 
 ## [1.3.0]
 

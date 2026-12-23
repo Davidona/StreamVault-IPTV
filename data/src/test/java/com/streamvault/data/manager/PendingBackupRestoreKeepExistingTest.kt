@@ -12,6 +12,7 @@ import com.streamvault.data.local.entity.ChannelEpgMappingEntity
 import com.streamvault.data.local.entity.ChannelPreferenceEntity
 import com.streamvault.data.local.entity.MovieEntity
 import com.streamvault.data.local.entity.PlaybackHistoryEntity
+import com.streamvault.data.local.entity.PlaybackHistoryRemovalEntity
 import com.streamvault.data.local.entity.ProviderEntity
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.data.provider.toProviderSnapshot
@@ -78,7 +79,7 @@ class PendingBackupRestoreKeepExistingTest {
             database.playbackHistoryDao(), database.channelDao(), database.movieDao(), database.seriesDao(),
             database.episodeDao(), database.searchHistoryDao(), database.channelPreferenceDao(),
             database.channelEpgMappingDao(), database.epgSourceDao(), preferences, snapshots, mock(), gson,
-            database.categoryDao()
+            database.categoryDao(), removalDao = database.playbackHistoryRemovalDao()
         )
 
         // What this device already has.
@@ -137,6 +138,20 @@ class PendingBackupRestoreKeepExistingTest {
 
         assertThat(database.movieDao().getById(901)?.watchProgress).isEqualTo(1_000)
         assertThat(database.movieDao().getById(901)?.lastWatchedAt).isEqualTo(3_000)
+        Unit
+    }
+
+    @Test
+    fun `restored progress counts as newer than the removal that cleared it`() = runBlocking {
+        database.playbackHistoryRemovalDao().upsert(
+            PlaybackHistoryRemovalEntity(providerId = 18, contentType = ContentType.MOVIE,
+                remoteContentId = requireNotNull(history().remoteContentId), removedAt = 5_000)
+        )
+
+        restore(BackupConflictStrategy.REPLACE_EXISTING, historyWatchedAt = 3_000)
+
+        assertThat(history().lastWatchedAt).isGreaterThan(5_000L)
+        assertThat(database.movieDao().getById(901)?.lastWatchedAt).isEqualTo(history().lastWatchedAt)
         Unit
     }
 

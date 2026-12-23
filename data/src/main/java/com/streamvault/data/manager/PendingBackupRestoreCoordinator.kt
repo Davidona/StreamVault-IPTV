@@ -14,6 +14,7 @@ import com.streamvault.data.local.dao.EpisodeDao
 import com.streamvault.data.local.dao.FavoriteDao
 import com.streamvault.data.local.dao.MovieDao
 import com.streamvault.data.local.dao.PlaybackHistoryDao
+import com.streamvault.data.local.dao.PlaybackHistoryRemovalDao
 import com.streamvault.data.local.dao.ProviderDao
 import com.streamvault.data.local.dao.SearchHistoryDao
 import com.streamvault.data.local.dao.SeriesDao
@@ -100,7 +101,8 @@ class PendingBackupRestoreCoordinator @Inject constructor(
     private val recordingManager: RecordingManager,
     private val gson: Gson,
     private val categoryDao: CategoryDao? = null,
-    private val transactionRunner: DatabaseTransactionRunner? = null
+    private val transactionRunner: DatabaseTransactionRunner? = null,
+    private val removalDao: PlaybackHistoryRemovalDao? = null
 ) {
     private data class ReplaceScopePayload(
         val provider: BackupProviderReference?,
@@ -675,6 +677,7 @@ class PendingBackupRestoreCoordinator @Inject constructor(
                 parentRemoteContentId = backup.content.parentRemoteContentId
             )
         )
+        outdateRemoval(resolved.localId, backup.content.contentType, providerId)
         // Cards and watch filters read the progress copied onto the movie or episode row.
         when (backup.content.contentType) {
             ContentType.MOVIE -> movieDao.syncWatchProgressFromHistory(resolved.localId, providerId)
@@ -682,6 +685,25 @@ class PendingBackupRestoreCoordinator @Inject constructor(
             else -> Unit
         }
         return true
+    }
+
+    /**
+     * A title cleared from history and then restored must count as watched after the removal, or synced
+     * devices keep deleting it. The new times stay in the order of the old ones.
+     */
+    private suspend fun outdateRemoval(contentId: Long, contentType: ContentType, providerId: Long) {
+        val removals = removalDao ?: return
+        val row = playbackHistoryDao.get(contentId, contentType.name, providerId) ?: return
+        val removedAt = removals.removedAt(
+            providerId = providerId,
+            contentType = contentType.name,
+            remoteContentId = row.remoteContentId?.takeIf { it.isNotBlank() } ?: return,
+            parentRemoteContentId = row.parentRemoteContentId.orEmpty()
+        ) ?: return
+        if (row.lastWatchedAt > removedAt) return
+        val sinceRemoval = (clock() - removedAt).coerceAtLeast(0)
+        val position = row.lastWatchedAt.toDouble() / removedAt.coerceAtLeast(1)
+        playbackHistoryDao.insertOrUpdate(row.copy(lastWatchedAt = removedAt + 1 + (sinceRemoval * position).toLong()))
     }
 
     private suspend fun applyProtectedContent(item: BackupRestoreItemEntity, providerId: Long): Boolean {
