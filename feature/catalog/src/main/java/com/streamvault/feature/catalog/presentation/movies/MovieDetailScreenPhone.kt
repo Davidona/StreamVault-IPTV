@@ -25,8 +25,10 @@ import com.streamvault.core.ui.platform.LocalCastAvailable
 import com.streamvault.core.ui.platform.rememberNotificationPermissionAsk
 import com.streamvault.domain.model.ExternalRatings
 import com.streamvault.domain.model.Movie
+import com.streamvault.domain.model.VodCopy
 import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.presentation.components.DetailActionButton
+import com.streamvault.feature.catalog.presentation.components.DetailAlsoOnRow
 import com.streamvault.feature.catalog.presentation.components.openTrailer
 import com.streamvault.feature.catalog.presentation.components.ExternalRatingsStrip
 import com.streamvault.feature.catalog.presentation.components.MovieCard
@@ -76,6 +78,8 @@ internal fun MovieDetailPhone(
     externalRatings: ExternalRatings,
     isLoadingExternalRatings: Boolean,
     relatedContent: List<Movie>,
+    alsoOn: List<VodCopy>,
+    onOpenCopy: (VodCopy) -> Unit,
     traktWatchlistConnected: Boolean,
     traktWatchlistLoaded: Boolean,
     traktWatchlisted: Boolean,
@@ -197,6 +201,8 @@ internal fun MovieDetailPhone(
                 isLoadingExternalRatings = isLoadingExternalRatings,
                 relatedContent = relatedContent,
                 relatedTitle = relatedTitle,
+                alsoOn = alsoOn,
+                onOpenCopy = onOpenCopy,
                 onSelectVariant = onSelectVariant,
                 onRelatedClick = onRelatedClick,
             )
@@ -234,6 +240,8 @@ private fun LazyListScope.movieDetailPhoneContent(
     isLoadingExternalRatings: Boolean,
     relatedContent: List<Movie>,
     relatedTitle: String,
+    alsoOn: List<VodCopy>,
+    onOpenCopy: (VodCopy) -> Unit,
     onSelectVariant: (Long) -> Unit,
     onRelatedClick: (Movie) -> Unit,
 ) {
@@ -248,6 +256,17 @@ private fun LazyListScope.movieDetailPhoneContent(
                     edgeGutterEnd = LocalAppSpacing.current.screenGutter,
                 )
             }
+        }
+    }
+    if (alsoOn.isNotEmpty()) {
+        item(key = "also-on") {
+            DetailAlsoOnRow(
+                copies = alsoOn,
+                onOpenCopy = onOpenCopy,
+                modifier = Modifier.phoneDetailGutter(),
+                edgeGutterStart = LocalAppSpacing.current.screenGutter,
+                edgeGutterEnd = LocalAppSpacing.current.screenGutter,
+            )
         }
     }
     item(key = "plot") { PhoneDetailPlot(text = plot, modifier = Modifier.phoneDetailGutter()) }

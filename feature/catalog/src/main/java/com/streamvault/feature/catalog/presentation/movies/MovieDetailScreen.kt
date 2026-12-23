@@ -266,6 +266,8 @@ private fun MovieDetailContent(
             externalRatings = externalRatings,
             isLoadingExternalRatings = isLoadingExternalRatings,
             relatedContent = relatedContent,
+            alsoOn = alsoOn,
+            onOpenCopy = onOpenCopy,
             traktWatchlistConnected = traktWatchlistConnected,
             traktWatchlistLoaded = traktWatchlistLoaded,
             traktWatchlisted = traktWatchlisted,

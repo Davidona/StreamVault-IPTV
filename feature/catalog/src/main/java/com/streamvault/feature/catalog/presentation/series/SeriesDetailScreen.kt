@@ -319,6 +319,8 @@ private fun SeriesDetailContent(
     if (currentAppLayout().isPhone) {
         SeriesDetailPhone(
             series = series,
+            alsoOn = alsoOn,
+            onOpenCopy = onOpenCopy,
             selectedSeason = selectedSeason,
             resumeEpisode = resumeEpisode,
             unwatchedEpisodeCount = unwatchedEpisodeCount,

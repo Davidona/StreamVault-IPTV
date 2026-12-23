@@ -64,10 +64,12 @@ import com.streamvault.domain.model.Episode
 import com.streamvault.domain.model.ExternalRatings
 import com.streamvault.domain.model.Season
 import com.streamvault.domain.model.Series
+import com.streamvault.domain.model.VodCopy
 import com.streamvault.domain.model.VodSeriesVariant
 import com.streamvault.domain.util.isPlaybackComplete
 import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.presentation.components.DetailActionButton
+import com.streamvault.feature.catalog.presentation.components.DetailAlsoOnRow
 import com.streamvault.feature.catalog.presentation.components.openTrailer
 import com.streamvault.feature.catalog.presentation.components.DetailVariantButton
 import com.streamvault.feature.catalog.presentation.components.ExternalRatingsStrip
@@ -136,6 +138,8 @@ internal fun SeriesDetailPhoneStatus(
 @Composable
 internal fun SeriesDetailPhone(
     series: Series,
+    alsoOn: List<VodCopy>,
+    onOpenCopy: (VodCopy) -> Unit,
     selectedSeason: Season?,
     resumeEpisode: Episode?,
     unwatchedEpisodeCount: Int,
@@ -278,6 +282,17 @@ internal fun SeriesDetailPhone(
                             edgeGutterEnd = LocalAppSpacing.current.screenGutter,
                         )
                     }
+                }
+            }
+            if (alsoOn.isNotEmpty()) {
+                item(key = "also-on") {
+                    DetailAlsoOnRow(
+                        copies = alsoOn,
+                        onOpenCopy = onOpenCopy,
+                        modifier = Modifier.phoneDetailGutter(),
+                        edgeGutterStart = LocalAppSpacing.current.screenGutter,
+                        edgeGutterEnd = LocalAppSpacing.current.screenGutter,
+                    )
                 }
             }
             item(key = "plot") { PhoneDetailPlot(text = plot, modifier = Modifier.phoneDetailGutter()) }
