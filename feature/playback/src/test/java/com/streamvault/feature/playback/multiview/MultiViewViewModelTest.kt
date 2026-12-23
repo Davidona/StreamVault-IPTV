@@ -237,6 +237,23 @@ class MultiViewViewModelTest {
     }
 
     @Test
+    fun planMultiViewSlotAdmission_holdsFailedTilesBeforePlayingOnes() {
+        val plan = planMultiViewSlotAdmission(
+            channels = listOf(channel(1), channel(2), channel(3), channel(4)),
+            deviceActiveSlotLimit = 3,
+            providerConnectionLimits = emptyMap(),
+            failedSlots = setOf(0, 1)
+        )
+
+        assertThat(plan).containsExactly(
+            MultiViewSlotAdmission.Active,
+            MultiViewSlotAdmission.HeldByDevice,
+            MultiViewSlotAdmission.Active,
+            MultiViewSlotAdmission.Active
+        ).inOrder()
+    }
+
+    @Test
     fun setFocus_makesTheFocusedEngineAudibleAndTheOtherEngineSilent() {
         val viewModel = createViewModel()
         dispatcher.scheduler.runCurrent()

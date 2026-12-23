@@ -84,6 +84,8 @@ class MultiViewViewModel @Inject constructor(
     private val slotStartupJobs = mutableMapOf<Int, kotlinx.coroutines.Job>()
     private val slotErrorJobs = mutableMapOf<Int, kotlinx.coroutines.Job>()
     private val lastSlotErrors = mutableMapOf<Int, PlayerError?>()
+    /** Channel id of each tile whose playback failed and has not recovered, also while it is held back. */
+    private val failedTileChannels = mutableMapOf<Int, Long>()
     private val slotGenerations = mutableMapOf<Int, Long>()
     private var slotInitVersion: Long = 0L
     private var initJob: kotlinx.coroutines.Job? = null
@@ -240,6 +242,7 @@ class MultiViewViewModel @Inject constructor(
         cancelSlotErrorJobs()
         releaseActivePlayers()
         lastDroppedFramesBySlot.clear()
+        failedTileChannels.clear()
         initJob = viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
             clearLockedTiles()
             if (initVersion == slotInitVersion) startPlannedSlots(initVersion)
@@ -292,7 +295,10 @@ class MultiViewViewModel @Inject constructor(
         val admissions = planMultiViewSlotAdmission(
             channels = channels,
             deviceActiveSlotLimit = deviceActiveSlotLimit(),
-            providerConnectionLimits = providerConnectionLimits
+            providerConnectionLimits = providerConnectionLimits,
+            failedSlots = channels.indices.filterTo(mutableSetOf()) { index ->
+                channels[index] != null && failedTileChannels[index] == channels[index]?.id
+            }
         )
         return channels.mapIndexed { index, channel ->
             if (channel != null) {
@@ -472,6 +478,7 @@ class MultiViewViewModel @Inject constructor(
                 if (!isCancellation) {
                     slotErrorJobs.remove(index)?.cancel()
                     if (initVersion == slotInitVersion && slotGen == slotGenerations.getOrDefault(index, 0L)) {
+                        slot.channel?.let { failedTileChannels[index] = it.id }
                         updateSlot(index) {
                             it.copy(
                                 isLoading = false,
@@ -900,6 +907,12 @@ class MultiViewViewModel @Inject constructor(
                 if (initVersion != slotInitVersion) return@collect
                 lastSlotErrors[index] = error
                 reportLiveUsage()
+                val channelId = multiViewManager.slots.value.getOrNull(index)?.id
+                if (error != null && channelId != null) {
+                    failedTileChannels[index] = channelId
+                } else {
+                    failedTileChannels.remove(index)
+                }
                 if (error != null) {
                     updateSlot(index) { current ->
                         current.copy(
@@ -1308,22 +1321,25 @@ internal sealed interface MultiViewSlotAdmission {
 }
 
 /**
- * Decides which occupied tiles run, in tile order. A tile runs while the device has an active
- * slot left and its own provider has a connection left; [providerConnectionLimits] holds the cap
- * of each tile's provider (absent means unlimited).
+ * Decides which occupied tiles run. A tile runs while the device has an active slot left and its
+ * own provider has a connection left; [providerConnectionLimits] holds the cap of each tile's
+ * provider (absent means unlimited). Tiles are served in tile order, those in [failedSlots] last,
+ * so a failed tile never takes the place of one that plays.
  */
 internal fun planMultiViewSlotAdmission(
     channels: List<Channel?>,
     deviceActiveSlotLimit: Int,
-    providerConnectionLimits: Map<Long, Int>
+    providerConnectionLimits: Map<Long, Int>,
+    failedSlots: Set<Int> = emptySet()
 ): List<MultiViewSlotAdmission?> {
     var activeCount = 0
     val activeByProvider = mutableMapOf<Long, Int>()
-    return channels.map { channel ->
-        if (channel == null) return@map null
+    val admissions = MutableList<MultiViewSlotAdmission?>(channels.size) { null }
+    channels.indices.sortedBy { it in failedSlots }.forEach { index ->
+        val channel = channels[index] ?: return@forEach
         val providerLimit = providerConnectionLimits[channel.providerId]
         val providerActive = activeByProvider.getOrDefault(channel.providerId, 0)
-        when {
+        admissions[index] = when {
             activeCount >= deviceActiveSlotLimit -> MultiViewSlotAdmission.HeldByDevice
             providerLimit != null && providerActive >= providerLimit ->
                 MultiViewSlotAdmission.HeldByProvider(providerLimit)
@@ -1334,4 +1350,5 @@ internal fun planMultiViewSlotAdmission(
             }
         }
     }
+    return admissions
 }

@@ -102,6 +102,7 @@ All notable product changes are recorded in this document.
 - Pausing or rewinding during the next-episode countdown now works with touch, picture-in-picture, headphones and calls; the next episode no longer starts while you are paused.
 - Retrying a catch-up programme no longer turns it into a live stream, which could restart the replay or record it as the live channel.
 - A movie or episode that the server cuts off early is no longer marked as watched; you get a Retry button and keep your place.
+- When channels in split screen fail and the app has to reduce the number of running tiles, it now pauses the failed ones instead of channels that are playing.
 
 ## [1.3.0]
 
