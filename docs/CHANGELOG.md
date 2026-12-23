@@ -485,6 +485,7 @@ All notable product changes are recorded in this document.
 - When the player cannot start or schedule a recording because of the connection limit or another recording, it now says so.
 - Resuming a download no longer throws away the part already downloaded when the server gives an odd answer.
 - When a download has to start over, the next one in the queue now waits until it has fully finished.
+- In the Android Live TV app, radio and other audio-only channels no longer show "tuning" each time they buffer.
 
 ## [1.3.0]
 

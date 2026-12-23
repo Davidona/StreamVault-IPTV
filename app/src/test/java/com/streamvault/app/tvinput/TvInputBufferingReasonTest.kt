@@ -13,4 +13,10 @@ class TvInputBufferingReasonTest {
         assertThat(tvInputBufferingReason(firstVideoFrameRendered = true))
             .isEqualTo(TvInputManager.VIDEO_UNAVAILABLE_REASON_BUFFERING)
     }
+
+    @Test
+    fun `an audio-only channel that has started reports buffering`() {
+        assertThat(tvInputBufferingReason(firstVideoFrameRendered = false, audioOnlyStarted = true))
+            .isEqualTo(TvInputManager.VIDEO_UNAVAILABLE_REASON_BUFFERING)
+    }
 }

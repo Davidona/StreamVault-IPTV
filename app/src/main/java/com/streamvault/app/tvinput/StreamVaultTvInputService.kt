@@ -70,9 +70,15 @@ import okhttp3.OkHttpClient
 import javax.inject.Inject
 import java.io.IOException
 
-/** Buffering after the picture has appeared is not a new tune, so the TV app must not show one. */
-internal fun tvInputBufferingReason(firstVideoFrameRendered: Boolean): Int =
-    if (firstVideoFrameRendered) {
+/**
+ * Buffering after the picture has appeared, or an audio-only channel has started, is not a new tune,
+ * so the TV app must not show one.
+ */
+internal fun tvInputBufferingReason(
+    firstVideoFrameRendered: Boolean,
+    audioOnlyStarted: Boolean = false
+): Int =
+    if (firstVideoFrameRendered || audioOnlyStarted) {
         TvInputManager.VIDEO_UNAVAILABLE_REASON_BUFFERING
     } else {
         TvInputManager.VIDEO_UNAVAILABLE_REASON_TUNING
@@ -133,6 +139,7 @@ class StreamVaultTvInputService : TvInputService() {
         private val pendingLoadRetries = mutableSetOf<Long>()
         private var startupStream: StreamInfo? = null
         private var firstVideoFrame = false
+        private var audioOnlyStarted = false
         private var outputSurface: Surface? = null
         private var startupTerminal = false
         private var tuneGeneration = 0L
@@ -188,10 +195,13 @@ class StreamVaultTvInputService : TvInputService() {
                 override fun onPlaybackStateChanged(playbackState: Int) {
                     when (playbackState) {
                         Player.STATE_READY -> {
+                            if (!currentTracks.isTypeSelected(C.TRACK_TYPE_VIDEO)) audioOnlyStarted = true
                             notifyVideoAvailable()
                             guarded { updateTimeShiftStatus() }
                         }
-                        Player.STATE_BUFFERING -> notifyVideoUnavailable(tvInputBufferingReason(firstVideoFrame))
+                        Player.STATE_BUFFERING -> notifyVideoUnavailable(
+                            tvInputBufferingReason(firstVideoFrame, audioOnlyStarted)
+                        )
                         Player.STATE_ENDED -> handleStreamEnded()
                         Player.STATE_IDLE -> Unit
                     }
@@ -600,6 +610,7 @@ class StreamVaultTvInputService : TvInputService() {
             startupStream = streamInfo
             startupTerminal = false
             firstVideoFrame = false
+            audioOnlyStarted = false
             pendingLoadRetries.clear()
             startupWatchdog.reset(preserveEpisode)
             // This player bypasses Media3PlayerEngine; own its background-sync signal
