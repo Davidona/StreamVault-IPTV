@@ -128,6 +128,7 @@ All notable product changes are recorded in this document.
 - Channels whose audio the device cannot decode failed and reloaded on every visit. The player now remembers the working audio decoder.
 - On live TV the audio language you picked went back to the default after a reconnect or a playback setting change. It now stays until you change channel.
 - Arabic, Hebrew, Cyrillic, Greek and other subtitle files saved in an older encoding showed as garbled symbols. They now display correctly.
+- When a catch-up programme ended the picture froze. Playback now continues with the next programme or returns to live.
 
 ## [1.3.0]
 

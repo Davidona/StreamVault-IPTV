@@ -150,6 +150,11 @@ internal suspend fun PlayerViewModel.persistPlaybackCompletion() {
 }
 
 internal fun PlayerViewModel.handlePlaybackEnded() {
+    // A replay has the LIVE content type but does end.
+    if (isCatchUpPlayback()) {
+        handleCatchUpEnded()
+        return
+    }
     if (currentContentType == ContentType.LIVE) return
     val requestVersion = prepareRequestVersion
     playbackSessionScope(requestVersion)?.launch {

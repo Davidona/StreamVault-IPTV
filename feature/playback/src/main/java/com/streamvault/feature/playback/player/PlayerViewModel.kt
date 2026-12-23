@@ -288,6 +288,8 @@ class PlayerViewModel @Inject constructor(
     /** Set once an external launch could not happen so later re-preparations stay internal. */
     private var internalPlaybackForced = false
     private var drmKeptInternalVersion = -1L
+    /** When the replay now loaded was opened: the live point its archive can have reached. */
+    internal var catchUpPreparedAtMs = 0L
     private val _externalPlaybackUrl = MutableStateFlow("")
     val externalPlaybackUrl: StateFlow<String> = _externalPlaybackUrl.asStateFlow()
     private val _playbackResolutionUiState = MutableStateFlow<PlaybackResolutionUiState>(
@@ -1859,6 +1861,9 @@ class PlayerViewModel @Inject constructor(
         if (!isCurrent()) return false
         currentResolvedPlaybackUrl = success.streamInfo.url
         currentResolvedStreamInfo = success.streamInfo
+        if (success.streamInfo.playbackContentKind == com.streamvault.domain.model.PlaybackContentKind.CATCH_UP) {
+            catchUpPreparedAtMs = System.currentTimeMillis()
+        }
         readySideEffectsRequestVersion = requestVersion
         refreshLiveTranslationAvailability()
         startTokenRenewalMonitoring(success.streamInfo.expirationTime)
