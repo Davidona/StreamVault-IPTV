@@ -437,6 +437,7 @@ All notable product changes are recorded in this document.
 - On Stalker portals, series listed among the films of a locked category are now locked when the catalogue is indexed.
 - A catalogue update that was stopped with the app no longer keeps showing as syncing.
 - A refresh that fails because the playlist is empty now says so, instead of only reporting that the refresh failed.
+- You can now add a Stalker portal that offers only series.
 
 ## [1.3.0]
 
