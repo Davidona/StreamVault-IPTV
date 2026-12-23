@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.os.LocaleList
+import com.streamvault.core.ui.localization.AppliedAppLocale
 import com.streamvault.core.ui.localization.isSerbianLatin
 import com.streamvault.core.ui.localization.resolveAppLocale
 import java.util.Locale
@@ -76,6 +77,7 @@ internal object AppLanguage {
         @Suppress("DEPRECATION")
         resources.updateConfiguration(updated, resources.displayMetrics)
         Locale.setDefault(locale)
+        AppliedAppLocale.publish(locale.toLanguageTag())
     }
 
     /**

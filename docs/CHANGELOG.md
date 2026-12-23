@@ -379,6 +379,7 @@ All notable product changes are recorded in this document.
 - Quotation marks around titles and names in messages are shown again.
 - Backup, sync, update-check and provider check times and the Stremio guide now follow your 12-hour or 24-hour clock setting.
 - The Live TV sync option and the recording storage status now say the right thing in all languages.
+- Favorites no longer keeps headings in the old language after you change the app language.
 
 ## [1.3.0]
 

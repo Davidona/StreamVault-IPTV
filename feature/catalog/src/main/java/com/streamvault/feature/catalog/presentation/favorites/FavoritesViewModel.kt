@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.streamvault.core.ui.localization.AppliedAppLocale
 import com.streamvault.feature.catalog.R
 import com.streamvault.domain.playback.associateByAnyRawId
 import com.streamvault.domain.model.Channel
@@ -37,6 +38,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
@@ -282,61 +284,64 @@ class FavoritesViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            combine(
-                combine(globalSectionFlow, groupedSectionsFlow) { globalSection, groupedSections ->
-                    buildList {
-                        if (globalSection.items.isNotEmpty()) {
-                            add(globalSection)
+            // Restarted on a language change: titles and subtitles are resolved strings.
+            AppliedAppLocale.languageTag.collectLatest {
+                combine(
+                    combine(globalSectionFlow, groupedSectionsFlow) { globalSection, groupedSections ->
+                        buildList {
+                            if (globalSection.items.isNotEmpty()) {
+                                add(globalSection)
+                            }
+                            addAll(groupedSections)
                         }
-                        addAll(groupedSections)
-                    }
-                },
-                savedHistoryFlow,
-                groupManagementFlow,
-                activeProviderFlow
-            ) { sections, historySnapshot, managedGroups, activeProvider ->
-                SavedLibrarySnapshot(
-                    sections = sections,
-                    history = historySnapshot,
-                    managedGroups = managedGroups,
-                    activeProviderId = activeProvider?.id,
-                    activeProviderName = activeProvider?.name
-                )
-            }.collect { snapshot ->
-                val sections = snapshot.sections
-                val historySnapshot = snapshot.history
-                val managedGroups = snapshot.managedGroups
-                val globalItems = sections
-                    .firstOrNull { it.key == GLOBAL_SECTION_KEY }
-                    ?.items
-                    .orEmpty()
-                _uiState.update { state ->
-                    state.copy(
-                        sections = state.applyReorderPreview(sections),
-                        continueWatching = historySnapshot.continueWatching,
-                        recentLive = historySnapshot.recentLive,
+                    },
+                    savedHistoryFlow,
+                    groupManagementFlow,
+                    activeProviderFlow
+                ) { sections, historySnapshot, managedGroups, activeProvider ->
+                    SavedLibrarySnapshot(
+                        sections = sections,
+                        history = historySnapshot,
                         managedGroups = managedGroups,
-                        summary = SavedLibrarySummary(
-                            totalItems = globalItems.size,
-                            liveCount = globalItems.count { it.favorite.contentType == ContentType.LIVE },
-                            movieCount = globalItems.count { it.favorite.contentType == ContentType.MOVIE },
-                            seriesCount = globalItems.count { it.favorite.contentType == ContentType.SERIES },
-                            customGroupCount = sections.count { it.key != GLOBAL_SECTION_KEY },
-                            continueWatchingCount = historySnapshot.continueWatching.size,
-                            recentLiveCount = historySnapshot.recentLive.size
-                        ),
-                        presetSummary = SavedLibraryPresetSummary(
-                            allSavedCount = globalItems.size,
-                            watchNextCount = historySnapshot.continueWatching.size,
-                            liveRecallCount = historySnapshot.recentLive.size,
-                            movieCount = globalItems.count { it.favorite.contentType == ContentType.MOVIE },
-                            seriesCount = globalItems.count { it.favorite.contentType == ContentType.SERIES },
-                            customGroupCount = sections.count { it.key != GLOBAL_SECTION_KEY }
-                        ),
-                        activeProviderId = snapshot.activeProviderId,
-                        activeProviderName = snapshot.activeProviderName,
-                        isLoading = false
+                        activeProviderId = activeProvider?.id,
+                        activeProviderName = activeProvider?.name
                     )
+                }.collect { snapshot ->
+                    val sections = snapshot.sections
+                    val historySnapshot = snapshot.history
+                    val managedGroups = snapshot.managedGroups
+                    val globalItems = sections
+                        .firstOrNull { it.key == GLOBAL_SECTION_KEY }
+                        ?.items
+                        .orEmpty()
+                    _uiState.update { state ->
+                        state.copy(
+                            sections = state.applyReorderPreview(sections),
+                            continueWatching = historySnapshot.continueWatching,
+                            recentLive = historySnapshot.recentLive,
+                            managedGroups = managedGroups,
+                            summary = SavedLibrarySummary(
+                                totalItems = globalItems.size,
+                                liveCount = globalItems.count { it.favorite.contentType == ContentType.LIVE },
+                                movieCount = globalItems.count { it.favorite.contentType == ContentType.MOVIE },
+                                seriesCount = globalItems.count { it.favorite.contentType == ContentType.SERIES },
+                                customGroupCount = sections.count { it.key != GLOBAL_SECTION_KEY },
+                                continueWatchingCount = historySnapshot.continueWatching.size,
+                                recentLiveCount = historySnapshot.recentLive.size
+                            ),
+                            presetSummary = SavedLibraryPresetSummary(
+                                allSavedCount = globalItems.size,
+                                watchNextCount = historySnapshot.continueWatching.size,
+                                liveRecallCount = historySnapshot.recentLive.size,
+                                movieCount = globalItems.count { it.favorite.contentType == ContentType.MOVIE },
+                                seriesCount = globalItems.count { it.favorite.contentType == ContentType.SERIES },
+                                customGroupCount = sections.count { it.key != GLOBAL_SECTION_KEY }
+                            ),
+                            activeProviderId = snapshot.activeProviderId,
+                            activeProviderName = snapshot.activeProviderName,
+                            isLoading = false
+                        )
+                    }
                 }
             }
         }

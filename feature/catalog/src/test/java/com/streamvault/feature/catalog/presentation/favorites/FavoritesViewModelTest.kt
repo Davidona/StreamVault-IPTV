@@ -2,6 +2,7 @@ package com.streamvault.feature.catalog.presentation.favorites
 
 import android.content.Context
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.core.ui.localization.AppliedAppLocale
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.Favorite
@@ -83,6 +84,30 @@ class FavoritesViewModelTest {
             getContinueWatching = getContinueWatching,
             traktFavorites = com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
         )
+    }
+
+    @Test
+    fun `section labels follow a language change`() = runTest {
+        var language = "en"
+        whenever(appContext.getString(any())).thenAnswer { "$language-${it.arguments[0]}" }
+        whenever(movieRepository.getMoviesByIds(any())).thenReturn(
+            flowOf(listOf(Movie(id = 1001L, name = "First", providerId = 7L)))
+        )
+        providers.value = listOf(
+            LegacyProvider(id = 7L, name = "Fixture", type = ProviderType.XTREAM_CODES, serverUrl = "http://fixture.test")
+        )
+        activeProvider.value = providers.value.single()
+        favorites.value = listOf(
+            Favorite(id = 101L, providerId = 7L, contentId = 1001L, contentType = ContentType.MOVIE, position = 0)
+        )
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.sections.single().title).startsWith("en-")
+
+        language = "de"
+        AppliedAppLocale.publish("de")
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.sections.single().title).startsWith("de-")
     }
 
     @Test
