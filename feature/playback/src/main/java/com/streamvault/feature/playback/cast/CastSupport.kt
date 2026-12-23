@@ -102,6 +102,36 @@ internal class CastBridgeReceiverWatch(private val url: String) {
             playerState == MediaStatus.PLAYER_STATE_IDLE && idleReason == MediaStatus.IDLE_REASON_ERROR
 }
 
+/** Tells whether the receiver played the loaded media to its end. */
+internal class CastReplayWatch {
+    private var url: String? = null
+    private var played = false
+
+    var finished = false
+        private set
+
+    fun onLoad(url: String?) {
+        this.url = url
+        played = false
+        finished = false
+    }
+
+    fun onStatus(contentId: String?, playerState: Int, idleReason: Int) {
+        if (contentId != null && contentId != url) {
+            // Someone else's media: its end is not ours.
+            played = false
+            finished = false
+        } else if (playerState != MediaStatus.PLAYER_STATE_IDLE) {
+            if (contentId != null) {
+                played = true
+                finished = false
+            }
+        } else if (played && idleReason == MediaStatus.IDLE_REASON_FINISHED) {
+            finished = true
+        }
+    }
+}
+
 /**
  * Decides when a converted stream has lost its receiver, so the phone stops downloading for nobody.
  *

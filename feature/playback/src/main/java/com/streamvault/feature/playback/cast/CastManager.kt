@@ -109,6 +109,10 @@ class CastManager @Inject constructor(
         override fun onStatusUpdated() = checkBridgeStillPlaying()
     }
     private val mainHandler = Handler(Looper.getMainLooper())
+    /** What the last load was for, so that Play can start it again once the receiver finished it. */
+    private var lastLoaded: PendingCast? = null
+    private var lastLoadedConversion = CastAudioConversion.NONE
+    private val replayWatch = CastReplayWatch()
     private val remoteProgress = CastRemoteProgressTracker()
     private var progressClient: RemoteMediaClient? = null
     /** The media this app last loaded; positions of other media are not this item's. */
@@ -133,6 +137,7 @@ class CastManager @Inject constructor(
 
     private fun publishRemotePlayback() {
         val client = progressClient ?: return
+        replayWatch.onStatus(client.mediaInfo?.contentId, client.playerState, client.idleReason)
         _remotePlayback.value = CastRemotePlayback(
             isPlaying = !client.isPaused && client.playerState != MediaStatus.PLAYER_STATE_IDLE,
             positionMs = pendingSeekMs ?: client.approximateStreamPosition,
@@ -142,7 +147,27 @@ class CastManager @Inject constructor(
 
     /** Transport for the media this app loaded; no-ops without a receiver. */
     fun play() {
-        progressClient?.play()
+        val client = progressClient ?: return
+        // A finished item is gone from the receiver: Play has to load it again.
+        if (replayWatch.finished) replay() else client.play()
+    }
+
+    private fun replay() {
+        val session = castContext?.sessionManager?.currentCastSession?.takeIf { it.isConnected } ?: return
+        val last = lastLoaded ?: return
+        // A second press while this loads must not load again.
+        replayWatch.onLoad(null)
+        val converted = lastLoadedConversion == CastAudioConversion.CONVERTED
+        launchPendingCast(
+            session,
+            PendingCast(
+                title = last.title,
+                direct = last.direct?.copy(startPositionMs = 0L),
+                bridged = last.bridged?.takeIf { converted }?.copy(startPositionMs = 0L),
+                bridge = last.bridge?.takeIf { converted },
+                progressItem = last.progressItem
+            )
+        )
     }
 
     fun pause() {
@@ -482,7 +507,7 @@ class CastManager @Inject constructor(
                     rewriteRequiredReason = null,
                     headers = emptyMap()
                 )
-                return loadMedia(session, converted, pending.progressItem, CastAudioConversion.CONVERTED)
+                return loadMedia(session, converted, pending, CastAudioConversion.CONVERTED)
             }
             val direct = pending.direct
             stopBridge()
@@ -491,11 +516,11 @@ class CastManager @Inject constructor(
                 return false
             }
             val conversion = if (notNeeded) CastAudioConversion.NONE else CastAudioConversion.FAILED
-            return loadMedia(session, direct, pending.progressItem, conversion)
+            return loadMedia(session, direct, pending, conversion)
         }
         val direct = pending.direct ?: return false
         stopBridge()
-        return loadMedia(session, direct, pending.progressItem, CastAudioConversion.NONE)
+        return loadMedia(session, direct, pending, CastAudioConversion.NONE)
     }
 
     /**
@@ -586,7 +611,7 @@ class CastManager @Inject constructor(
     private fun loadMedia(
         session: CastSession,
         request: CastMediaRequest,
-        progressItem: PlaybackHistory?,
+        pending: PendingCast,
         conversion: CastAudioConversion
     ): Boolean {
         val remoteMediaClient = session.remoteMediaClient ?: run {
@@ -596,7 +621,10 @@ class CastManager @Inject constructor(
         // The item being replaced, before its position is forgotten.
         saveRemoteProgress()
         loadedUrl = request.url
-        remoteProgress.onMediaLoaded(request.isLive, progressItem)
+        lastLoaded = pending
+        lastLoadedConversion = conversion
+        replayWatch.onLoad(request.url)
+        remoteProgress.onMediaLoaded(request.isLive, pending.progressItem)
         pendingSeekMs = null
         attachProgressListener(session)
         val metadataType = if (request.isLive) MediaMetadata.MEDIA_TYPE_TV_SHOW else MediaMetadata.MEDIA_TYPE_MOVIE

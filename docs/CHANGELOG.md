@@ -491,6 +491,7 @@ All notable product changes are recorded in this document.
 - Plugin settings now reject numbers outside the allowed range and show which range is allowed.
 - A Stremio library title that none of your add-ons can open no longer makes every sync report an error.
 - After you change an add-on's address, titles synced from your Stremio account stay with that add-on.
+- When casting, pressing Play after the TV reached the end of a video now starts it again from the beginning instead of doing nothing.
 
 ## [1.3.0]
 
