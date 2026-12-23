@@ -77,6 +77,8 @@ interface PlayerEngine {
     val videoFormat: StateFlow<VideoFormat>
     val error: Flow<PlayerError?>
     val retryStatus: StateFlow<PlayerRetryStatus?>
+    /** Paused by a call or another short audio interruption, after which playback resumes by itself. */
+    val isResumePendingAfterFocusLoss: StateFlow<Boolean> get() = NoResumePending
     val playerStats: StateFlow<PlayerStats>
 
     // Tracks
@@ -205,6 +207,8 @@ interface PlayerEngine {
     fun releaseRenderView(renderView: View)
     fun resetLiveHandoffGrace() {}
 }
+
+private val NoResumePending: StateFlow<Boolean> = kotlinx.coroutines.flow.MutableStateFlow(false)
 
 data class PlayerRetryStatus(
     val attempt: Int,

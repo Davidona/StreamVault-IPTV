@@ -935,6 +935,9 @@ class Media3PlayerEngine @Inject constructor(
         )
     }
 
+    override val isResumePendingAfterFocusLoss: StateFlow<Boolean>
+        get() = audioFocusController.resumePendingOnGain
+
     /**
      * Focus loss or denial leaves playback paused; remember whether playback was wanted so a later
      * regain (or an unmute that re-acquires focus) resumes it without overriding a user pause.

@@ -122,6 +122,14 @@ internal fun shouldTrackPlaybackProgress(
     isPlaying: Boolean
 ): Boolean = isPlaying && (isAppInForeground || backgroundPlaybackActive)
 
+/** Whether background playback still needs its service: it plays, or is about to again. */
+internal fun isBackgroundPlaybackStillNeeded(
+    isPlaying: Boolean,
+    playbackState: PlaybackState,
+    hasPendingRetry: Boolean,
+    resumePendingAfterFocusLoss: Boolean
+): Boolean = isPlaying || playbackState == PlaybackState.BUFFERING || hasPendingRetry || resumePendingAfterFocusLoss
+
 /**
  * With the "continue in background" setting on, playback that is running (or about to) when the
  * app is left keeps going instead of pausing.
@@ -387,9 +395,11 @@ private fun PlayerViewModel.watchBackgroundPlayback() {
         combine(
             playerEngine.isPlaying,
             playerEngine.playbackState,
-            playerEngine.retryStatus
-        ) { playing, state, retry ->
-            playing || state == PlaybackState.BUFFERING || retry != null
+            playerEngine.retryStatus,
+            playerEngine.isResumePendingAfterFocusLoss
+        ) { playing, state, retry, resumePending ->
+            // A call longer than the grace period must not cost the service and its wake lock.
+            isBackgroundPlaybackStillNeeded(playing, state, retry != null, resumePending)
         }
             .debounce(BACKGROUND_PLAYBACK_IDLE_GRACE_MS)
             .first { active -> !active }

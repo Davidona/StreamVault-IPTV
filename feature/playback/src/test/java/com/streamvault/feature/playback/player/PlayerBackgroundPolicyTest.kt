@@ -17,6 +17,12 @@ class PlayerBackgroundPolicyTest {
     }
 
     @Test
+    fun serviceStaysWhileAShortAudioInterruptionHoldsPlayback() {
+        assertThat(isBackgroundPlaybackStillNeeded(false, PlaybackState.READY, false, true)).isTrue()
+        assertThat(isBackgroundPlaybackStillNeeded(false, PlaybackState.READY, false, false)).isFalse()
+    }
+
+    @Test
     fun userPausedStreamStaysPaused() {
         assertThat(shouldResumeAfterBackground(false, false, PlaybackState.READY)).isFalse()
     }
