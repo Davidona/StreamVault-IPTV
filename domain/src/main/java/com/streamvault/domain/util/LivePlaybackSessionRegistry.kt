@@ -70,6 +70,10 @@ class LivePlaybackSessionRegistry @Inject constructor() {
     fun currentFor(identity: LivePlaybackIdentity): LivePlaybackSession? =
         state.value?.takeIf { it.identity == identity }
 
+    /** True while a recording of [identity] is running, on its own connection or on the player's bytes. */
+    fun isRecording(identity: LivePlaybackIdentity): Boolean =
+        synchronized(lock) { directConnections.values.any { it.identity == identity } }
+
     /**
      * Publishes [session] as the foreground live playback, owned by [owner] (the player engine).
      * Call before the player opens its upstream. Release callbacks of matching recordings run on the

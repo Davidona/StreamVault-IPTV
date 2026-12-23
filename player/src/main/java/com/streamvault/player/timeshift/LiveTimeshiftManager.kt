@@ -103,9 +103,8 @@ internal suspend fun stopOwnedTimeshiftCapture(
  * second provider connection (single-connection Xtream lines drop one of two parallel streams).
  *
  * The loop re-attaches whenever the player's source closes or is replaced (reconnect, URL
- * renewal). While the player is not reading live (for example while it plays a snapshot),
- * nothing is captured; [onDetached] lets the caller close the partial chunk so the gap is not
- * counted as buffered media.
+ * renewal). While [attach] returns null nothing is captured; [onDetached] lets the caller close
+ * the partial chunk so the gap is not counted as buffered media.
  */
 internal suspend fun captureFromLivePlaybackTap(
     attach: () -> LivePlaybackByteTap.Capture?,
@@ -174,6 +173,11 @@ internal class DefaultLiveTimeshiftManager internal constructor(
     appOkHttpClient: OkHttpClient,
     private val livePlaybackByteTap: LivePlaybackByteTap,
     /**
+     * True while a recording of this channel needs the provider line: it takes over when the player
+     * leaves live, so rewind capture then opens no connection of its own.
+     */
+    private val isChannelRecording: (LivePlaybackIdentity) -> Boolean = { false },
+    /**
      * Monotonic clock for chunk duration, rotation, window trimming and throttling. Wall-clock changes (NTP sync,
      * DVB TDT) must never affect them. Injectable for tests.
      */
@@ -184,7 +188,7 @@ internal class DefaultLiveTimeshiftManager internal constructor(
         @ApplicationContext context: Context,
         appOkHttpClient: OkHttpClient,
         livePlaybackByteTap: LivePlaybackByteTap
-    ) : this(context, appOkHttpClient, livePlaybackByteTap, { SystemClock.elapsedRealtime() })
+    ) : this(context, appOkHttpClient, livePlaybackByteTap, monotonicClockMs = { SystemClock.elapsedRealtime() })
 
     // Rewind capture downloads live media; keep it out of the app's HTTP disk cache.
     private val okHttpClient: OkHttpClient = appOkHttpClient.newBuilder().cache(null).build()
@@ -821,6 +825,15 @@ internal class DefaultLiveTimeshiftManager internal constructor(
         private val window = TimeshiftRollingWindow<ProgressiveChunk>(effectiveDepthMs, windowByteBudget, references)
         /** Re-bases timestamps after each connection join so the concatenated snapshot stays continuous. */
         private val continuity = TsTimestampContinuity()
+        /** Captured total at the last snapshot: a player that stays paused stops at one window depth. */
+        @Volatile private var awayFromMs = 0L
+        private var awayFailures = 0
+        private var awayRetryAtMs = 0L
+
+        override fun onPlayerReadingLiveChanged(reading: Boolean) {
+            // The player is about to reconnect to the provider: drop our own request so the two never overlap.
+            if (reading && streamInfo.livePlaybackIdentity != null) cancelActiveCall()
+        }
 
         override suspend fun capture() {
             val identity = streamInfo.livePlaybackIdentity
@@ -840,6 +853,7 @@ internal class DefaultLiveTimeshiftManager internal constructor(
                     val source = playbackSource ?: streamInfo
                     val headers = effectivePlaybackRequestProperties(source.headers, source.userAgent)
                     livePlaybackByteTap.attach(identity, livePlaybackRequestFingerprint(source.url, headers))
+                        ?: pausedConnection(identity, source.url, headers)
                 },
                 onBytes = { bytes ->
                     val packets = continuity.process(bytes)
@@ -862,6 +876,86 @@ internal class DefaultLiveTimeshiftManager internal constructor(
                 },
                 attachPollMs = PLAYBACK_TAP_ATTACH_POLL_MS
             )
+        }
+
+        /**
+         * The player shows a snapshot, so it holds no provider connection and publishes no bytes:
+         * this one is read instead until the player goes back to live. Null while that is not wanted.
+         */
+        private fun pausedConnection(
+            identity: LivePlaybackIdentity,
+            url: String,
+            headers: Map<String, String>
+        ): LivePlaybackByteTap.Capture? {
+            if (playerReadingLive) {
+                awayFailures = 0
+                awayRetryAtMs = 0L
+                return null
+            }
+            if (!mayReadWhilePaused(identity)) return null
+            if (awayFailures > MAX_PROGRESSIVE_RETRIES || monotonicClockMs() < awayRetryAtMs) return null
+            return PausedConnection(identity, url, headers)
+        }
+
+        private fun mayReadWhilePaused(identity: LivePlaybackIdentity): Boolean =
+            !playerReadingLive && !isChannelRecording(identity) &&
+                window.capturedTotalMs - awayFromMs < effectiveDepthMs
+
+        /** Failures only end this capture attempt; the buffer and the rewind session stay usable. */
+        private inner class PausedConnection(
+            private val identity: LivePlaybackIdentity,
+            private val url: String,
+            private val headers: Map<String, String>
+        ) : LivePlaybackByteTap.Capture {
+            private var call: okhttp3.Call? = null
+            private var response: Response? = null
+            private val buffer = ByteArray(PROGRESSIVE_READ_BUFFER_SIZE)
+            private var receivedBytes = false
+
+            override suspend fun readChunk(): ByteArray? {
+                currentCoroutineContext().ensureActive()
+                if (!mayReadWhilePaused(identity)) return null
+                return try {
+                    val input = (response ?: open()).body?.byteStream() ?: return null
+                    val read = input.read(buffer)
+                    if (read <= 0) return null
+                    receivedBytes = true
+                    buffer.copyOf(read)
+                } catch (error: Exception) {
+                    // The message would carry the stream URL.
+                    Log.w("LiveTimeshift", "Live rewind capture while paused failed: ${error.javaClass.simpleName}")
+                    null
+                }
+            }
+
+            private fun open(): Response {
+                val request = Request.Builder().url(url).apply {
+                    headers.forEach { (key, value) -> header(key, value) }
+                }.build()
+                val opened = trackCall(request)
+                call = opened
+                // The player may have gone back to live before the call was tracked.
+                if (playerReadingLive) opened.cancel()
+                val result = opened.execute()
+                response = result
+                if (!result.isSuccessful) throw IOException("Timeshift stream failed with HTTP ${result.code}")
+                return result
+            }
+
+            override fun close() {
+                val opened = call ?: return
+                opened.cancel()
+                response?.close()
+                clearTrackedCall(opened)
+                if (receivedBytes) {
+                    awayFailures = 0
+                    awayRetryAtMs = monotonicClockMs() + PROGRESSIVE_EOF_RECONNECT_DELAY_MS
+                } else if (!playerReadingLive) {
+                    awayFailures++
+                    awayRetryAtMs = monotonicClockMs() +
+                        (1_000L shl (awayFailures - 1).coerceAtMost(5)).coerceAtMost(MAX_RETRY_DELAY_MS)
+                }
+            }
         }
 
         private suspend fun captureFromOwnConnection() {
@@ -925,6 +1019,7 @@ internal class DefaultLiveTimeshiftManager internal constructor(
          * [TimeshiftConcatDataSource] as one continuous TS stream), not a copy of them.
          */
         protected override suspend fun createSnapshot(): LiveTimeshiftSnapshot? {
+            awayFromMs = window.capturedTotalMs
             val lease = leaseWindow(window) { "ts" } ?: run {
                 activeSnapshot = null
                 return null

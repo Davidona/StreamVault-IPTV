@@ -430,7 +430,13 @@ class Media3PlayerEngine @Inject constructor(
     override val renderSurfaceType: StateFlow<PlayerRenderSurfaceType> = _renderSurfaceType.asStateFlow()
     private var lastPlaybackSupportSnapshotAtMs = 0L
 
-    private val liveTimeshiftManager: LiveTimeshiftManager = DefaultLiveTimeshiftManager(context, okHttpClient, livePlaybackByteTap)
+    private val liveTimeshiftManager: LiveTimeshiftManager = DefaultLiveTimeshiftManager(
+        context,
+        okHttpClient,
+        livePlaybackByteTap,
+        isChannelRecording = { livePlaybackSessionRegistry?.isRecording(it) == true },
+        monotonicClockMs = { SystemClock.elapsedRealtime() }
+    )
     private val timeshiftCleanupScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var timeshiftCleanupJob: Job? = null
     private val _timeshiftState = MutableStateFlow(LiveTimeshiftState())

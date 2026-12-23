@@ -178,6 +178,7 @@ All notable product changes are recorded in this document.
 - On some HLS channels live rewind no longer stops recording after you return to live.
 - Fast-forwarding near the end of paused live TV no longer jumps to live and skips what you have not watched.
 - After a long pause on live TV the time behind live is shown correctly and Go to live stays available.
+- Pausing live TV on MPEG-TS channels now keeps recording, so pressing Play continues where you paused instead of jumping to live.
 
 ## [1.3.0]
 

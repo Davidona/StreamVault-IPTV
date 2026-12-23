@@ -1,0 +1,94 @@
+package com.streamvault.player.timeshift
+
+import android.content.Context
+import com.google.common.truth.Truth.assertThat
+import com.streamvault.domain.model.LivePlaybackIdentity
+import com.streamvault.domain.model.PlaybackContentKind
+import com.streamvault.domain.model.StreamInfo
+import com.streamvault.domain.model.StreamType
+import com.streamvault.domain.util.LivePlaybackByteTap
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import okhttp3.OkHttpClient
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import okio.Buffer
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+
+/**
+ * MPEG-TS rewind copies the player's bytes. While the player shows a snapshot nothing is published,
+ * so capture reads the provider itself, and only then.
+ */
+@RunWith(RobolectricTestRunner::class)
+class ProgressivePausedCaptureTest {
+
+    private val context: Context = RuntimeEnvironment.getApplication()
+    private val server = MockWebServer()
+    private var recording = false
+    private val manager = DefaultLiveTimeshiftManager(
+        context,
+        OkHttpClient(),
+        LivePlaybackByteTap(),
+        isChannelRecording = { recording },
+        monotonicClockMs = { System.nanoTime() / 1_000_000L }
+    )
+
+    @Before
+    fun setUp() {
+        val body = Buffer().write(ByteArray(188 * 600) { 0x47 })
+        server.enqueue(MockResponse().setBody(body).throttleBody(188, 50, TimeUnit.MILLISECONDS))
+        server.start()
+    }
+
+    @After
+    fun tearDown() {
+        runBlocking { manager.close() }
+        server.shutdown()
+    }
+
+    private suspend fun start() = manager.startSession(
+        StreamInfo(
+            url = server.url("/live.ts").toString(),
+            streamType = StreamType.MPEG_TS,
+            playbackContentKind = PlaybackContentKind.LIVE,
+            livePlaybackIdentity = LivePlaybackIdentity(providerId = 1L, channelId = 2L)
+        ),
+        channelKey = "paused",
+        config = TimeshiftConfig(enabled = true, depthMinutes = 15)
+    )
+
+    @Test
+    fun `capture reads the provider only while the player shows a snapshot`() = runBlocking {
+        start()
+        delay(700L)
+        assertThat(server.requestCount).isEqualTo(0)
+
+        manager.setPlayerReadingLive(false)
+        withTimeout(20_000L) { while (manager.capturedTotalMs() <= 0L) delay(50L) }
+
+        manager.setPlayerReadingLive(true)
+        delay(1_000L)
+        val captured = manager.capturedTotalMs()
+        delay(2_500L)
+        assertThat(manager.capturedTotalMs()).isEqualTo(captured)
+        assertThat(server.requestCount).isEqualTo(1)
+    }
+
+    @Test
+    fun `no own connection while a recording of the channel is running`() = runBlocking {
+        recording = true
+        start()
+
+        manager.setPlayerReadingLive(false)
+        delay(1_500L)
+
+        assertThat(server.requestCount).isEqualTo(0)
+    }
+}
