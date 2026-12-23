@@ -342,6 +342,63 @@ class StalkerRequestCoordinatorTest {
     }
 
     @Test
+    fun aWaiterTakesOverWhenTheCallerRunningTheSharedRequestIsCancelled() = runTest {
+        val coordinator = StalkerRequestCoordinator()
+        val descriptor = StalkerRequestDescriptor("MOVIE", "CATEGORY", categoryKey = "7")
+        val release = CompletableDeferred<Unit>()
+        val runs = AtomicInteger()
+        fun load() = async {
+            coordinator.execute(92L, StalkerRequestPriority.OPEN_CATEGORY, descriptor) {
+                runs.incrementAndGet()
+                release.await()
+                "items"
+            }
+        }
+        val preview = load()
+        runCurrent()
+        val open = load()
+        val other = load()
+        runCurrent()
+
+        preview.cancel()
+        runCurrent()
+        release.complete(Unit)
+
+        assertThat(open.await()).isEqualTo("items")
+        assertThat(other.await()).isEqualTo("items")
+        assertThat(preview.isCancelled).isTrue()
+        assertThat(runs.get()).isEqualTo(2)
+    }
+
+    @Test
+    fun cancellationWithoutTakeoverDoesNotRunTheSharedRequestAgain() = runTest {
+        val coordinator = StalkerRequestCoordinator()
+        val descriptor = StalkerRequestDescriptor("MOVIE", "CATEGORY", categoryKey = "8")
+        val release = CompletableDeferred<Unit>()
+        val runs = AtomicInteger()
+        fun load() = async {
+            coordinator.execute(93L, StalkerRequestPriority.OPEN_CATEGORY, descriptor) {
+                runs.incrementAndGet()
+                release.await()
+                "items"
+            }
+        }
+        val owner = load()
+        runCurrent()
+        val waiter = load()
+        runCurrent()
+
+        waiter.cancel()
+        runCurrent()
+        assertThat(waiter.isCancelled).isTrue()
+        owner.cancel()
+        advanceUntilIdle()
+
+        assertThat(runs.get()).isEqualTo(1)
+        assertThat(coordinator.snapshot(93L).active).isEqualTo(0)
+    }
+
+    @Test
     fun metadataConcurrencyIsCappedAtTwo() = runTest {
         val coordinator = StalkerRequestCoordinator()
         val active = AtomicInteger()

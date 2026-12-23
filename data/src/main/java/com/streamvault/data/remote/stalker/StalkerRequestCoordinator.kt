@@ -13,6 +13,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -153,16 +154,20 @@ class StalkerRequestCoordinator internal constructor(
         hydratePersistedState(providerId, state)
         val requestKey = descriptor.dedupeKey()
         val deferred = CompletableDeferred<Any?>()
-        var owner = false
-        val shared = state.mutex.withLock {
-            state.inFlight[requestKey]?.also { return@withLock it }
-            state.inFlight[requestKey] = deferred
-            owner = true
-            deferred
-        }
-        if (!owner) {
-            @Suppress("UNCHECKED_CAST")
-            return shared.await() as T
+        while (true) {
+            val shared = state.mutex.withLock {
+                val running = state.inFlight[requestKey]?.takeUnless { it.isCancelled }
+                if (running == null) state.inFlight[requestKey] = deferred
+                running
+            } ?: break
+            try {
+                @Suppress("UNCHECKED_CAST")
+                return shared.await() as T
+            } catch (cancelled: CancellationException) {
+                // Rethrows when this caller was cancelled. Otherwise only the caller running the
+                // shared request was, so one of the waiters runs it instead.
+                currentCoroutineContext().ensureActive()
+            }
         }
 
         val waiter = Waiter(tickets.incrementAndGet(), priority)

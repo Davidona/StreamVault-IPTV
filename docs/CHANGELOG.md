@@ -135,6 +135,7 @@ All notable product changes are recorded in this document.
 - Some Stalker channels did not play when the portal passed the stream on to another server. That server now receives the correct address.
 - When a Stalker stream failed or you switched back to a channel, retrying could reuse a link that no longer worked. A retry now asks the portal for a new one.
 - Replay on Stalker channels could offer programmes the portal had already deleted. It now follows the number of days the portal keeps, from the next channel sync.
+- Opening a Stalker category while its preview was still loading could show nothing or a spinner that never stopped. The category now loads.
 
 ## [1.3.0]
 
