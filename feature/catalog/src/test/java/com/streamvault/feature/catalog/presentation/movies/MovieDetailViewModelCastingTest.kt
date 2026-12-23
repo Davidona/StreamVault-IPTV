@@ -20,6 +20,7 @@ import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.StreamInfo
+import com.streamvault.domain.model.VodMovieVariant
 import com.streamvault.domain.repository.DownloadManager
 import com.streamvault.domain.repository.ExternalRatingsRepository
 import com.streamvault.domain.repository.FavoriteRepository
@@ -54,6 +55,7 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
 class MovieDetailViewModelCastingTest {
@@ -304,6 +306,42 @@ class MovieDetailViewModelCastingTest {
         }
     }
 
+    @Test
+    fun `a favorite on another version fills the heart and is removed with it`() = runBlocking<Unit> {
+        val favorites: FavoriteRepository = mock()
+        val movie = movie().let { it.copy(variants = listOf(version(it.id), version(it.id + 1))) }
+        whenever(favorites.isFavorite(movie.providerId, movie.id + 1, ContentType.MOVIE)).thenReturn(true)
+        val viewModel = createViewModel(movie = movie, favoriteRepository = favorites)
+
+        try {
+            withTimeout(5_000L) { viewModel.uiState.first { it.movie?.isFavorite == true } }
+            viewModel.toggleFavorite()
+            withTimeout(5_000L) { viewModel.uiState.first { it.movie?.isFavorite == false } }
+
+            verify(favorites).removeFavorite(movie.providerId, movie.id, ContentType.MOVIE)
+            verify(favorites).removeFavorite(movie.providerId, movie.id + 1, ContentType.MOVIE)
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
+    private fun version(id: Long) = VodMovieVariant(
+        rawMovieId = id,
+        name = "Movie",
+        streamUrl = "https://example.test/$id.mp4",
+        streamId = id,
+        containerExtension = "mp4",
+        releaseDate = null,
+        year = null,
+        durationSeconds = 0,
+        rating = 0f,
+        addedAt = 0L,
+        qualityScore = 0,
+        recencyScore = 0L,
+        reliabilityScore = 0,
+        label = "$id",
+    )
+
     private suspend fun createViewModel(
         movie: Movie = movie(),
         streamInfo: StreamInfo = StreamInfo(url = "https://example.test/movie.m3u8"),
@@ -312,6 +350,7 @@ class MovieDetailViewModelCastingTest {
         traktRatings: TraktRatings = com.streamvault.feature.catalog.presentation.NoopTraktRatings(),
         vodCopies: List<com.streamvault.domain.model.VodCopy> = emptyList(),
         failFirstLoad: Boolean = false,
+        favoriteRepository: FavoriteRepository = mock(),
     ): MovieDetailViewModel {
         val provider = Provider(
             id = movie.providerId,
@@ -323,7 +362,6 @@ class MovieDetailViewModelCastingTest {
         val providerRepository: ProviderRepository = mock()
         val playbackHistoryRepository: PlaybackHistoryRepository = mock()
         val externalRatingsRepository: ExternalRatingsRepository = mock()
-        val favoriteRepository: FavoriteRepository = mock()
 
         whenever(movieRepository.getMovie(movie.id)).thenReturn(movie)
         whenever(movieRepository.getMovieDetails(eq(provider.id), eq(movie.id), anyOrNull()))

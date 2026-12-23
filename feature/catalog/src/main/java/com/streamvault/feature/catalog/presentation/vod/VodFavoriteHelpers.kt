@@ -44,6 +44,14 @@ suspend fun <T> loadVodDialogSelection(
     )
 }
 
+/** A grouped title is a favorite when any of its versions is, as in the grid. */
+suspend fun isAnyVodFavorite(
+    providerId: Long,
+    itemIds: List<Long>,
+    contentType: ContentType,
+    favoriteRepository: FavoriteRepository
+): Boolean = itemIds.any { favoriteRepository.isFavorite(providerId, it, contentType) }
+
 suspend fun setVodFavorite(
     providerId: Long,
     itemId: Long,

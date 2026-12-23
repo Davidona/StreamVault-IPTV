@@ -414,6 +414,7 @@ All notable product changes are recorded in this document.
 - The Stop button on a remote now stops playback even when the controls or a panel are open.
 - With TalkBack on, player controls no longer disappear while you are still using them, and the system's time-to-take-action setting is respected.
 - Multi-view now leaves room for a running recording within your provider's connection limit, and the held tile says a recording is using the connection.
+- A movie or series with several versions now shows the same favorite heart on its page as in the list, and removing it there removes it everywhere.
 
 ## [1.3.0]
 

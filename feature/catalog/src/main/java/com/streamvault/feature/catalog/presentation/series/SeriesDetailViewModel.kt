@@ -59,6 +59,7 @@ import com.streamvault.feature.catalog.api.CatalogMessage
 import com.streamvault.feature.catalog.api.CatalogStreamPreparer
 import com.streamvault.feature.catalog.api.CatalogUiEvent
 import com.streamvault.feature.catalog.navigation.CatalogRoutePatterns
+import com.streamvault.feature.catalog.presentation.vod.isAnyVodFavorite
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
@@ -334,7 +335,7 @@ class SeriesDetailViewModel @Inject constructor(
             when (val result = seriesRepository.getSeriesDetails(providerId, requestedSeriesId, knownPresentationHint)) {
                 is Result.Success -> {
                     val isFavoriteDeferred = viewModelScope.async {
-                        favoriteRepository.isFavorite(providerId, result.data.id, ContentType.SERIES)
+                        isAnyVodFavorite(providerId, result.data.versionIds(), ContentType.SERIES, favoriteRepository)
                     }
                     loadExternalRatings(result.data)
                     startUnwatchedCountCollection(providerId, result.data.id)
@@ -583,7 +584,10 @@ class SeriesDetailViewModel @Inject constructor(
             if (newState) {
                 favoriteRepository.addFavorite(series.providerId, series.id, ContentType.SERIES)
             } else {
-                favoriteRepository.removeFavorite(series.providerId, series.id, ContentType.SERIES)
+                // The favorite may be on another version than the one shown.
+                series.versionIds().forEach { id ->
+                    favoriteRepository.removeFavorite(series.providerId, id, ContentType.SERIES)
+                }
             }
             _uiState.update { it.copy(series = series.copy(isFavorite = newState)) }
             effectiveTraktTmdbId(_uiState.value)?.let { tmdbId ->
@@ -980,3 +984,6 @@ private enum class CastPlaybackReportMode {
     FAILURES_ONLY,
     SUCCESS_AND_FAILURE
 }
+
+/** The row on screen and every other version grouped with it. */
+private fun Series.versionIds(): List<Long> = (listOf(id) + variants.map { it.rawSeriesId }).distinct()

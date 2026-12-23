@@ -50,6 +50,7 @@ import com.streamvault.feature.catalog.api.CatalogMessage
 import com.streamvault.feature.catalog.api.CatalogStreamPreparer
 import com.streamvault.feature.catalog.api.CatalogUiEvent
 import com.streamvault.feature.catalog.navigation.CatalogRoutePatterns
+import com.streamvault.feature.catalog.presentation.vod.isAnyVodFavorite
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -237,7 +238,10 @@ class MovieDetailViewModel @Inject constructor(
             if (newState) {
                 favoriteRepository.addFavorite(movie.providerId, movie.id, ContentType.MOVIE)
             } else {
-                favoriteRepository.removeFavorite(movie.providerId, movie.id, ContentType.MOVIE)
+                // The favorite may be on another version than the one shown.
+                movie.versionIds().forEach { id ->
+                    favoriteRepository.removeFavorite(movie.providerId, id, ContentType.MOVIE)
+                }
             }
             _uiState.update { it.copy(movie = movie.copy(isFavorite = newState)) }
             movie.tmdbId?.takeIf { it > 0L }?.let { tmdbId ->
@@ -469,7 +473,7 @@ class MovieDetailViewModel @Inject constructor(
             contentType = ContentType.MOVIE,
             providerId = providerId
         )
-        val isFavorite = favoriteRepository.isFavorite(providerId, movie.id, ContentType.MOVIE)
+        val isFavorite = isAnyVodFavorite(providerId, movie.versionIds(), ContentType.MOVIE, favoriteRepository)
         val resumePositionMs = movieResumePositionMs(movie, playbackHistory, fallbackProgressMs = movie.watchProgress)
         _uiState.update {
             it.copy(
@@ -539,6 +543,9 @@ class MovieDetailViewModel @Inject constructor(
 }
 
 private const val HISTORY_WINDOW = 100
+
+/** The row on screen and every other version grouped with it. */
+private fun Movie.versionIds(): List<Long> = (listOf(id) + variants.map { it.rawMovieId }).distinct()
 
 /** Where Resume starts, or 0 when there is nothing to resume (barely started or finished). */
 internal fun movieResumePositionMs(movie: Movie, history: PlaybackHistory?, fallbackProgressMs: Long): Long {
