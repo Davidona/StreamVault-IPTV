@@ -3,6 +3,16 @@ package com.streamvault.data.repository
 import com.streamvault.data.parser.M3uPlaybackMetadataCodec
 import com.streamvault.domain.model.DrmInfo
 import com.streamvault.domain.model.StreamInfo
+import com.streamvault.domain.model.StreamType
+
+/**
+ * [withM3uPlaybackMetadata] for a replay. Its address is not the live one, so a format the
+ * resolver already recognised wins over the manifest type declared for the live stream.
+ */
+internal fun StreamInfo.withM3uReplayMetadata(rawMetadata: String?): StreamInfo {
+    val merged = withM3uPlaybackMetadata(rawMetadata)
+    return if (streamType == StreamType.UNKNOWN) merged else merged.copy(streamType = streamType)
+}
 
 /** Applies persisted, provider-neutral M3U playback metadata to a resolved stream. */
 internal fun StreamInfo.withM3uPlaybackMetadata(rawMetadata: String?): StreamInfo {

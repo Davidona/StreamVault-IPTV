@@ -42,8 +42,17 @@ internal suspend fun PlayerViewModel.resolveCurrentItemStreamInfo(logicalUrl: St
         currentContentId = currentContentId,
         currentProviderId = currentProviderId,
         currentContentType = currentContentType,
-        resolveStreamInfo = ::resolvePlaybackStreamInfo
+        resolveStreamInfo = if (isCatchUpPlayback()) this::resolveArchiveStreamInfo else ::resolvePlaybackStreamInfo
     )
+
+/** Resolves a replay address, with what the playlist declares for its channel. */
+internal suspend fun PlayerViewModel.resolveArchiveStreamInfo(
+    logicalUrl: String,
+    channelId: Long,
+    providerId: Long,
+    contentType: ContentType
+): StreamInfo? = resolvePlaybackStreamInfo(logicalUrl, channelId, providerId, contentType)
+    ?.let { playerContentResolver.withReplayMetadata(channelId, it) }
 
 internal suspend fun PlayerViewModel.startCatchUpPlayback(
     urls: List<String>,
@@ -94,7 +103,7 @@ internal suspend fun PlayerViewModel.startCatchUpPlayback(
             title = currentTitle,
             currentContentId = currentContentId,
             currentProviderId = currentProviderId,
-            resolveStreamInfo = ::resolvePlaybackStreamInfo
+            resolveStreamInfo = this::resolveArchiveStreamInfo
         ) ?: run {
             android.util.Log.w(
                 "PlayerVM",

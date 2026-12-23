@@ -105,6 +105,7 @@ All notable product changes are recorded in this document.
 - When channels in split screen fail and the app has to reduce the number of running tiles, it now pauses the failed ones instead of channels that are playing.
 - A split-screen tile that failed now recovers when the stream does and has a Retry button.
 - Split screen now pauses other apps' music and goes quiet during calls and voice assistants.
+- Catch-up now works for playlist channels that need their own user agent, referrer, cookies or decryption keys.
 
 ## [1.3.0]
 

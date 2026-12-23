@@ -1522,7 +1522,8 @@ class PlayerViewModel @Inject constructor(
                         channel = snapshot.channel,
                         timelinePrograms = snapshot.timelinePrograms,
                         providerId = snapshot.providerId,
-                        isCurrent = { isActivePlaybackSession(requestVersion) }
+                        isCurrent = { isActivePlaybackSession(requestVersion) },
+                        withReplayMetadata = { playerContentResolver.withReplayMetadata(snapshot.channel.id, it) }
                     )
 
                 else -> null

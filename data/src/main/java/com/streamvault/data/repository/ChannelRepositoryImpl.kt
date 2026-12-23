@@ -383,6 +383,9 @@ class ChannelRepositoryImpl @Inject constructor(
         ).firstOrNull()
     }
 
+    override suspend fun withReplayMetadata(channelId: Long, streamInfo: StreamInfo): StreamInfo =
+        streamInfo.withM3uReplayMetadata(channelDao.getById(channelId)?.playbackMetadataJson)
+
     override suspend fun getStreamInfo(channel: Channel, preferStableUrl: Boolean): Result<StreamInfo> = try {
         val persistedChannel = channelDao.getById(channel.selectedVariantId)
             ?: channelDao.getById(channel.id)

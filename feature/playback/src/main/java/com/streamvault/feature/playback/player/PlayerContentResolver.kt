@@ -35,6 +35,9 @@ class PlayerContentResolver @Inject constructor(
     private val playerPlaybackResolver: PlayerPlaybackResolver,
     @ApplicationContext private val appContext: Context
 ) {
+    internal suspend fun withReplayMetadata(channelId: Long, streamInfo: StreamInfo): StreamInfo =
+        channelRepository.withReplayMetadata(channelId, streamInfo)
+
     internal suspend fun resolvePlaybackStream(
         logicalUrl: String,
         internalContentId: Long,

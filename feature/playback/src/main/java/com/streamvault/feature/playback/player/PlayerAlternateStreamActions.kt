@@ -156,7 +156,7 @@ internal fun PlayerViewModel.tryNextCatchUpVariantInternal(): Boolean {
             title = currentTitle,
             currentContentId = currentContentId,
             currentProviderId = currentProviderId,
-            resolveStreamInfo = ::resolvePlaybackStreamInfo
+            resolveStreamInfo = this@tryNextCatchUpVariantInternal::resolveArchiveStreamInfo
         )
             ?: return@launch
         if (!isActivePlaybackSession(requestVersion, nextStream)) return@launch

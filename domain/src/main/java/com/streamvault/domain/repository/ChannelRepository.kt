@@ -60,6 +60,11 @@ interface ChannelRepository {
     fun searchChannels(providerId: Long, query: String): Flow<List<Channel>>
     suspend fun getChannel(channelId: Long): Channel?
     suspend fun getStreamInfo(channel: Channel, preferStableUrl: Boolean = false): Result<StreamInfo>
+    /**
+     * A replay's [streamInfo] with the headers and DRM the playlist declares for its channel.
+     * [getStreamInfo] already includes them for the live address.
+     */
+    suspend fun withReplayMetadata(channelId: Long, streamInfo: StreamInfo): StreamInfo = streamInfo
     suspend fun refreshChannels(providerId: Long): Result<Unit>
     fun getChannelsByIds(ids: List<Long>): Flow<List<Channel>>
     suspend fun incrementChannelErrorCount(channelId: Long): Result<Unit>

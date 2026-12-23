@@ -6,6 +6,7 @@ import com.streamvault.domain.model.Program
 import com.streamvault.domain.model.Series
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.Result
+import com.streamvault.domain.model.StreamInfo
 import com.streamvault.player.PlayerPreloadContentType
 import com.streamvault.player.PlayerPreloadItem
 import com.streamvault.player.PlayerPreloadWindow
@@ -92,7 +93,8 @@ class PlayerPreloadWindowCoordinator @Inject constructor(
         channel: Channel,
         timelinePrograms: List<Program>,
         providerId: Long,
-        isCurrent: () -> Boolean
+        isCurrent: () -> Boolean,
+        withReplayMetadata: suspend (StreamInfo) -> StreamInfo = { it }
     ): PlayerPreloadWindow? {
         if (!isCurrent()) return null
         val neighbors = buildCatchUpPreloadNeighbors(
@@ -149,7 +151,9 @@ class PlayerPreloadWindowCoordinator @Inject constructor(
                     currentEpisode = null
                 ).streamInfo ?: continue
                 if (!isCurrent()) return null
-                val prepared = playerPreparationCoordinator.prepareStreamForPreload(resolved) ?: continue
+                // The same headers and DRM as playback, or the preloaded source would not be reused.
+                val prepared = playerPreparationCoordinator.prepareStreamForPreload(withReplayMetadata(resolved))
+                    ?: continue
                 if (!isCurrent()) return null
                 items += PlayerPreloadItem(
                     key = key,
