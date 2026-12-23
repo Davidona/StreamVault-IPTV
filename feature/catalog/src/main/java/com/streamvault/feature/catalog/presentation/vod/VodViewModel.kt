@@ -522,7 +522,8 @@ class VodViewModel @Inject constructor(
                         normalizedName
                     )
                 }
-                is Result.Error -> _userMessage.value = result.message
+                is Result.Error -> _userMessage.value =
+                    appContext.getString(R.string.vod_msg_group_create_failed, normalizedName)
                 Result.Loading -> Unit
             }
         }

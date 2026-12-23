@@ -523,6 +523,7 @@ All notable product changes are recorded in this document.
 - Recommended movies now follow what you watched and how movies are rated, instead of mostly how new they are.
 - Search no longer keeps saying that the search index is being built after a refresh that finished with warnings.
 - After changing the app language, labels on Home, Movies, Series, Live TV and the Guide now change straight away.
+- When a new group cannot be created on the video library screen, you now see a message in your language instead of a technical error.
 
 ## [1.3.0]
 

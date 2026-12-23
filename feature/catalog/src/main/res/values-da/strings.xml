@@ -514,6 +514,7 @@
   <string name="vod_msg_category_unpinned">Fastgørelsen af %1$s er fjernet</string>
   <string name="vod_msg_group_renamed">Gruppen er omdøbt til %1$s</string>
   <string name="vod_msg_group_rename_failed">Gruppen %1$s kunne ikke omdøbes. Prøv igen.</string>
+  <string name="vod_msg_group_create_failed">Gruppen %1$s kunne ikke oprettes. Prøv igen.</string>
   <string name="vod_msg_group_deleted">Gruppen %1$s er slettet</string>
   <string name="vod_error_load_movies">Film kunne ikke indlæses</string>
   <string name="vod_error_load_series">Serier kunne ikke indlæses</string>

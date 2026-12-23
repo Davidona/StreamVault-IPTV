@@ -526,6 +526,7 @@
   <string name="vod_msg_category_unpinned">%1$s откреплено</string>
   <string name="vod_msg_group_renamed">Группа переименована в %1$s</string>
   <string name="vod_msg_group_rename_failed">Не удалось переименовать группу «%1$s». Повторите попытку.</string>
+  <string name="vod_msg_group_create_failed">Не удалось создать группу «%1$s». Повторите попытку.</string>
   <string name="vod_msg_group_deleted">Группа %1$s удалена</string>
   <string name="vod_error_load_movies">Не удалось загрузить фильмы</string>
   <string name="vod_error_load_series">Не удалось загрузить сериалы</string>

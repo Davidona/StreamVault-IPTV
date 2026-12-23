@@ -499,6 +499,7 @@
   <string name="vod_msg_category_unpinned">Na-unpin ang %1$s</string>
   <string name="vod_msg_group_renamed">Pinalitan ang pangalan ng grupo ng %1$s</string>
   <string name="vod_msg_group_rename_failed">Hindi mapalitan ang pangalan ng grupong %1$s. Subukang muli.</string>
+  <string name="vod_msg_group_create_failed">Hindi magawa ang grupong %1$s. Subukang muli.</string>
   <string name="vod_msg_group_deleted">Na-delete ang grupong %1$s</string>
   <string name="vod_error_load_movies">Hindi ma-load ang mga pelikula</string>
   <string name="vod_error_load_series">Hindi ma-load ang mga serye</string>

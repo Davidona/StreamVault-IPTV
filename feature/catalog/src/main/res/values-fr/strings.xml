@@ -520,6 +520,7 @@
   <string name="vod_msg_category_unpinned">%1$s désépinglé</string>
   <string name="vod_msg_group_renamed">Groupe renommé en %1$s</string>
   <string name="vod_msg_group_rename_failed">Impossible de renommer le groupe %1$s. Réessayez.</string>
+  <string name="vod_msg_group_create_failed">Impossible de créer le groupe %1$s. Réessayez.</string>
   <string name="vod_msg_group_deleted">Groupe %1$s supprimé</string>
   <string name="vod_error_load_movies">Impossible de charger les films</string>
   <string name="vod_error_load_series">Impossible de charger les séries</string>

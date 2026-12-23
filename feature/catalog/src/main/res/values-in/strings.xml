@@ -508,6 +508,7 @@
   <string name="vod_msg_category_unpinned">Sematan %1$s dilepas</string>
   <string name="vod_msg_group_renamed">Grup diubah namanya menjadi %1$s</string>
   <string name="vod_msg_group_rename_failed">Nama grup %1$s tidak dapat diubah. Coba lagi.</string>
+  <string name="vod_msg_group_create_failed">Grup %1$s tidak dapat dibuat. Coba lagi.</string>
   <string name="vod_msg_group_deleted">Grup %1$s dihapus</string>
   <string name="vod_error_load_movies">Gagal memuat film</string>
   <string name="vod_error_load_series">Gagal memuat serial</string>

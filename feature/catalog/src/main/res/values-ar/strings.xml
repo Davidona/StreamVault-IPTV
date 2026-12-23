@@ -538,6 +538,7 @@
   <string name="vod_msg_category_unpinned">تم إلغاء تثبيت %1$s</string>
   <string name="vod_msg_group_renamed">تمت إعادة تسمية المجموعة إلى %1$s</string>
   <string name="vod_msg_group_rename_failed">تعذّرت إعادة تسمية المجموعة %1$s. حاول مجددًا.</string>
+  <string name="vod_msg_group_create_failed">تعذّر إنشاء المجموعة %1$s. حاول مجددًا.</string>
   <string name="vod_msg_group_deleted">تم حذف المجموعة %1$s</string>
   <string name="vod_error_load_movies">تعذّر تحميل الأفلام</string>
   <string name="vod_error_load_series">تعذّر تحميل المسلسلات</string>

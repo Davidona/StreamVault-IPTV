@@ -520,6 +520,7 @@
   <string name="vod_msg_category_unpinned">%1$s desfijado</string>
   <string name="vod_msg_group_renamed">Grupo renombrado a %1$s</string>
   <string name="vod_msg_group_rename_failed">No se pudo cambiar el nombre del grupo %1$s. Inténtalo de nuevo.</string>
+  <string name="vod_msg_group_create_failed">No se pudo crear el grupo %1$s. Inténtalo de nuevo.</string>
   <string name="vod_msg_group_deleted">Grupo %1$s eliminado</string>
   <string name="vod_error_load_movies">No se pudieron cargar las películas</string>
   <string name="vod_error_load_series">No se pudieron cargar las series</string>

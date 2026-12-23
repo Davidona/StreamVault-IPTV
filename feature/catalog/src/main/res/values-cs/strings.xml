@@ -526,6 +526,7 @@
   <string name="vod_msg_category_unpinned">%1$s odepnuto</string>
   <string name="vod_msg_group_renamed">Skupina byla přejmenována na %1$s</string>
   <string name="vod_msg_group_rename_failed">Skupinu %1$s se nepodařilo přejmenovat. Zkuste to znovu.</string>
+  <string name="vod_msg_group_create_failed">Skupinu %1$s se nepodařilo vytvořit. Zkuste to znovu.</string>
   <string name="vod_msg_group_deleted">Skupina %1$s byla smazána</string>
   <string name="vod_error_load_movies">Filmy se nepodařilo načíst</string>
   <string name="vod_error_load_series">Seriály se nepodařilo načíst</string>

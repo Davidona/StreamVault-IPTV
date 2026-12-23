@@ -508,6 +508,7 @@
   <string name="vod_msg_category_unpinned">已取消置顶 %1$s</string>
   <string name="vod_msg_group_renamed">分组已重命名为 %1$s</string>
   <string name="vod_msg_group_rename_failed">无法重命名分组 %1$s。请重试。</string>
+  <string name="vod_msg_group_create_failed">无法创建分组 %1$s。请重试。</string>
   <string name="vod_msg_group_deleted">已删除分组 %1$s</string>
   <string name="vod_error_load_movies">无法加载电影</string>
   <string name="vod_error_load_series">无法加载剧集</string>

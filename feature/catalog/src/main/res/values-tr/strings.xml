@@ -514,6 +514,7 @@
   <string name="vod_msg_category_unpinned">%1$s sabitlemesi kaldırıldı</string>
   <string name="vod_msg_group_renamed">Grubun adı %1$s olarak değiştirildi</string>
   <string name="vod_msg_group_rename_failed">%1$s grubunun adı değiştirilemedi. Tekrar deneyin.</string>
+  <string name="vod_msg_group_create_failed">%1$s grubu oluşturulamadı. Tekrar deneyin.</string>
   <string name="vod_msg_group_deleted">%1$s grubu silindi</string>
   <string name="vod_error_load_movies">Filmler yüklenemedi</string>
   <string name="vod_error_load_series">Diziler yüklenemedi</string>

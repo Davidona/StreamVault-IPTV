@@ -499,6 +499,7 @@
   <string name="vod_msg_category_unpinned">%1$s е откачено</string>
   <string name="vod_msg_group_renamed">Групата е преименувана на %1$s</string>
   <string name="vod_msg_group_rename_failed">Групата %1$s не можа да бъде преименувана. Опитайте отново.</string>
+  <string name="vod_msg_group_create_failed">Групата %1$s не можа да бъде създадена. Опитайте отново.</string>
   <string name="vod_msg_group_deleted">Групата %1$s е изтрита</string>
   <string name="vod_error_load_movies">Филмите не можаха да се заредят</string>
   <string name="vod_error_load_series">Сериалите не можаха да се заредят</string>

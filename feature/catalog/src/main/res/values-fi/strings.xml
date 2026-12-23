@@ -514,6 +514,7 @@
   <string name="vod_msg_category_unpinned">%1$s irrotettu</string>
   <string name="vod_msg_group_renamed">Ryhmän uusi nimi on %1$s</string>
   <string name="vod_msg_group_rename_failed">Ryhmää %1$s ei voitu nimetä uudelleen. Yritä uudelleen.</string>
+  <string name="vod_msg_group_create_failed">Ryhmää %1$s ei voitu luoda. Yritä uudelleen.</string>
   <string name="vod_msg_group_deleted">Ryhmä %1$s poistettu</string>
   <string name="vod_error_load_movies">Elokuvien lataaminen epäonnistui</string>
   <string name="vod_error_load_series">Sarjojen lataaminen epäonnistui</string>

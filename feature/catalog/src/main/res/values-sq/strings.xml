@@ -499,6 +499,7 @@
   <string name="vod_msg_category_unpinned">%1$s u çgozhdua</string>
   <string name="vod_msg_group_renamed">Grupi u riemërtua në %1$s</string>
   <string name="vod_msg_group_rename_failed">Grupi %1$s nuk mund të riemërtohej. Provo përsëri.</string>
+  <string name="vod_msg_group_create_failed">Grupi %1$s nuk mund të krijohej. Provo përsëri.</string>
   <string name="vod_msg_group_deleted">Grupi %1$s u fshi</string>
   <string name="vod_error_load_movies">Filmat nuk mund të ngarkoheshin</string>
   <string name="vod_error_load_series">Serialet nuk mund të ngarkoheshin</string>
