@@ -64,7 +64,7 @@ class BackupKeepExistingRestoreTest {
         val recordings: RecordingManager = mock()
         whenever(recordings.observeRecordingItems()).thenReturn(flowOf(emptyList()))
         whenever(recordings.observeStorageState()).thenReturn(flowOf(RecordingStorageState()))
-        val provider = LegacyProvider(id = 18, name = "Source", type = ProviderType.XTREAM_CODES))
+        val provider = LegacyProvider(id = 18, name = "Source", type = ProviderType.XTREAM_CODES,
             serverUrl = "https://example.com", username = "user", password = "secret")
         val snapshots: ProviderSnapshotRepository = mock()
         whenever(snapshots.getSnapshot(18)).thenReturn(provider.toProviderSnapshot())

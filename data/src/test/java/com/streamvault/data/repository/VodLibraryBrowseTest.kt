@@ -253,7 +253,7 @@ class VodLibraryBrowseTest {
     }
 
     @Test
-    fun `at the hidden level rows are filled with visible movies and counts leave the others out`() = runBlocking {
+    fun `at the hidden level rows are filled with visible movies and counts leave the others out`() = runBlocking<Unit> {
         insertMovies { movie ->
             when {
                 movie.id > 290 -> movie.copy(isAdult = true)

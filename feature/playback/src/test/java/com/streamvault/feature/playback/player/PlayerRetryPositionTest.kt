@@ -43,6 +43,9 @@ class PlayerRetryPositionTest {
         }
     }.also { viewModel ->
         whenever(viewModel.playerEngine).thenReturn(engine)
+        // Read as a field for the default arguments of preparePlayer, so a stub does not reach it.
+        PlayerViewModel::class.java.getDeclaredField("episodeSourceState").apply { isAccessible = true }
+            .set(viewModel, PlayerEpisodeSourceState())
         whenever(viewModel.isAppInForeground).thenReturn(true)
         whenever(viewModel.currentContentId).thenReturn(9L)
         whenever(viewModel.currentTitle).thenReturn("Title")

@@ -737,7 +737,7 @@ class SearchViewModelTest {
             SearchTab.MOVIES, 2,
             SearchTab.SERIES, 1
         )
-        verify(searchContent).invoke(eq(5L), eq("news"), eq(SearchContentScope.ALL), eq(120))
+        verify(searchContent).invoke(eq(5L), eq("news"), eq(SearchContentScope.ALL), eq(120), any(), any())
         collectorJob.cancel()
     }
 
@@ -1002,7 +1002,7 @@ class SearchViewModelTest {
             .thenReturn(flowOf(ActiveLiveSource.CombinedM3uSource(9L)))
         whenever(combinedM3uRepository.getProfiles()).thenReturn(flowOf(listOf(combinedProfile(options))))
         for (providerId in listOf(5L, 6L)) {
-            whenever(searchContent.invoke(eq(providerId), any(), any(), any())).thenReturn(
+            whenever(searchContent.invoke(eq(providerId), any(), any(), any(), any(), any())).thenReturn(
                 flowOf(
                     SearchContentResult(
                         channels = listOf(Channel(id = providerId * 10, name = "News $providerId", streamUrl = "u", providerId = providerId, categoryId = 1L)),
@@ -1036,8 +1036,8 @@ class SearchViewModelTest {
         assertThat(state.movies.map { it.providerId }).containsExactly(5L)
         assertThat(state.series.map { it.providerId }).containsExactly(5L)
         // Provider 6 only contributes Live, provider 5 contributes everything.
-        verify(searchContent).invoke(eq(5L), eq("news"), eq(SearchContentScope.ALL), any())
-        verify(searchContent).invoke(eq(6L), eq("news"), eq(SearchContentScope.LIVE), any())
+        verify(searchContent).invoke(eq(5L), eq("news"), eq(SearchContentScope.ALL), any(), any(), any())
+        verify(searchContent).invoke(eq(6L), eq("news"), eq(SearchContentScope.LIVE), any(), any(), any())
     }
 
     @Test
@@ -1083,7 +1083,7 @@ class SearchViewModelTest {
         whenever(preferencesRepository.getHiddenCategoryIds(eq(CombinedVodScope.scopeId(9L)), eq(ContentType.MOVIE)))
             .thenReturn(flowOf(setOf(CombinedVodScope.categoryId(providerId = 6L, categoryId = 3L))))
         for (providerId in listOf(5L, 6L)) {
-            whenever(searchContent.invoke(eq(providerId), any(), any(), any())).thenReturn(
+            whenever(searchContent.invoke(eq(providerId), any(), any(), any(), any(), any())).thenReturn(
                 flowOf(
                     SearchContentResult(
                         movies = listOf(Movie(id = providerId * 10 + 1, name = "News Movie $providerId", providerId = providerId, categoryId = 3L))
@@ -1103,7 +1103,7 @@ class SearchViewModelTest {
         // Id 10 is hidden in provider 6 and category 1 is hidden in provider 5; neither may leak across.
         whenever(preferencesRepository.getHiddenChannelIds(eq(6L))).thenReturn(flowOf(setOf(50L)))
         whenever(preferencesRepository.getHiddenCategoryIds(eq(5L), eq(ContentType.LIVE))).thenReturn(flowOf(setOf(1L)))
-        whenever(searchContent.invoke(eq(5L), any(), any(), any())).thenReturn(
+        whenever(searchContent.invoke(eq(5L), any(), any(), any(), any(), any())).thenReturn(
             flowOf(
                 SearchContentResult(
                     channels = listOf(
@@ -1113,7 +1113,7 @@ class SearchViewModelTest {
                 )
             )
         )
-        whenever(searchContent.invoke(eq(6L), any(), any(), any())).thenReturn(
+        whenever(searchContent.invoke(eq(6L), any(), any(), any(), any(), any())).thenReturn(
             flowOf(
                 SearchContentResult(
                     channels = listOf(
@@ -1156,7 +1156,7 @@ class SearchViewModelTest {
 
         assertThat(state.channels).hasSize(1)
         assertThat(state.channelsSpanProviders).isFalse()
-        verify(searchContent).invoke(eq(5L), eq("news"), eq(SearchContentScope.ALL), any())
+        verify(searchContent).invoke(eq(5L), eq("news"), eq(SearchContentScope.ALL), any(), any(), any())
     }
 
     @Test

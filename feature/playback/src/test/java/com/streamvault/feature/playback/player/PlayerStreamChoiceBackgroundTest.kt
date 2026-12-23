@@ -47,6 +47,9 @@ class PlayerStreamChoiceBackgroundTest {
             }
         }
         whenever(viewModel.playerEngine).thenReturn(engine)
+        // Read as a field for the default arguments of preparePlayer, so a stub does not reach it.
+        PlayerViewModel::class.java.getDeclaredField("episodeSourceState").apply { isAccessible = true }
+            .set(viewModel, PlayerEpisodeSourceState())
         whenever(viewModel.currentChannelFlow)
             .thenReturn(MutableStateFlow<Channel?>(Channel(id = 7L, name = "News", providerId = 3L)))
         whenever(viewModel.currentStreamUrl).thenReturn("http://example.test/live.ts")
