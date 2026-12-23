@@ -1,5 +1,6 @@
 package com.streamvault.app.tv
 
+import androidx.core.content.edit
 import com.streamvault.domain.util.runSuspendCatching
 import android.content.ContentUris
 import android.content.ContentValues
@@ -254,7 +255,7 @@ class WatchNextManager @Inject constructor(
         val dismissedAt = preferences.getLong(key, 0L)
         if (dismissedAt == 0L) return false
         if (lastWatchedAt <= dismissedAt) return true
-        preferences.edit().remove(key).apply()
+        preferences.edit { remove(key) }
         return false
     }
 
