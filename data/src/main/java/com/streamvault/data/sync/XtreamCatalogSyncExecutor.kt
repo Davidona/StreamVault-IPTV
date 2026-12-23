@@ -1024,11 +1024,13 @@ internal class XtreamCatalogSyncExecutor(
         val fetchedIds = fetchedCategories.orEmpty().mapTo(HashSet()) { it.categoryId }
         val storedCategories = categoryDao.getByProviderAndTypeSync(providerId, ContentType.LIVE.name)
             .associateBy { it.categoryId }
-        val candidates = channelDao.getByProviderSync(providerId).filter { channel ->
-            val categoryId = channel.categoryId ?: return@filter true
+        // Picks the categories first, so the channels of fetched ones are never loaded.
+        val unfetchedIds = channelDao.getCategoryIdsInUse(providerId).filter { categoryId ->
             categoryId !in fetchedIds &&
                 storedCategories[categoryId].let { it == null || it.name == "Category $categoryId" }
         }
+        val candidates = channelDao.getUncategorizedByProviderSync(providerId) +
+            unfetchedIds.chunked(900).flatMap { channelDao.getByCategoryIdsSync(providerId, it) }
         val retained = syncCatalogStore.stageMissingChannels(providerId, sessionId, candidates)
         if (retained.isEmpty()) return LiveCatalogSnapshot(fetchedCategories, retained)
         val retainedCategories = retained.mapNotNull { storedCategories[it.categoryId] }

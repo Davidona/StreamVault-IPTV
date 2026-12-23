@@ -694,6 +694,16 @@ abstract class ChannelDao {
     @Query("SELECT id, name, stream_url AS streamUrl, NULL AS seriesId FROM channels WHERE provider_id = :providerId")
     abstract suspend fun getNameEntriesByProvider(providerId: Long): List<CatalogNameEntry>
 
+    @Query("SELECT DISTINCT category_id FROM channels WHERE provider_id = :providerId AND category_id IS NOT NULL")
+    abstract suspend fun getCategoryIdsInUse(providerId: Long): List<Long>
+
+    @Query("SELECT * FROM channels WHERE provider_id = :providerId AND category_id IS NULL")
+    abstract suspend fun getUncategorizedByProviderSync(providerId: Long): List<ChannelEntity>
+
+    /** At most 900 [categoryIds] a call: old SQLite binds no more than 999 values. */
+    @Query("SELECT * FROM channels WHERE provider_id = :providerId AND category_id IN (:categoryIds)")
+    abstract suspend fun getByCategoryIdsSync(providerId: Long, categoryIds: List<Long>): List<ChannelEntity>
+
     @Query("SELECT * FROM channels WHERE provider_id = :providerId AND is_user_protected = 1")
     abstract suspend fun getProtectedByProviderSync(providerId: Long): List<ChannelEntity>
 

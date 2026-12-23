@@ -390,6 +390,9 @@ class SyncManagerTest {
             org.mockito.kotlin.whenever(categoryDao.getByProviderAndTypeSync(any(), any())).thenReturn(emptyList())
             org.mockito.kotlin.whenever(channelDao.getCount(any())).thenReturn(flowOf(0))
             org.mockito.kotlin.whenever(channelDao.getByProviderSync(any())).thenReturn(emptyList())
+            org.mockito.kotlin.whenever(channelDao.getCategoryIdsInUse(any())).thenReturn(emptyList())
+            org.mockito.kotlin.whenever(channelDao.getUncategorizedByProviderSync(any())).thenReturn(emptyList())
+            org.mockito.kotlin.whenever(channelDao.getByCategoryIdsSync(any(), any())).thenReturn(emptyList())
             org.mockito.kotlin.whenever(movieDao.getCount(any())).thenReturn(flowOf(0))
             org.mockito.kotlin.whenever(movieDao.getCountByCategory(any(), any())).thenReturn(flowOf(0))
             org.mockito.kotlin.whenever(movieDao.getByProviderSync(any())).thenReturn(emptyList())
@@ -1730,10 +1733,12 @@ class SyncManagerTest {
             providerId = 1L
         )
         runBlocking {
-            org.mockito.kotlin.whenever(channelDao.getByProviderSync(1L)).thenReturn(
-                // No category, a category the panel dropped, and a listed one.
-                listOf(stored(3003L, null), stored(4004L, 5L), stored(5005L, 1L))
-            )
+            // No category, a category the panel dropped, a listed one and one it never listed.
+            org.mockito.kotlin.whenever(channelDao.getCategoryIdsInUse(1L)).thenReturn(listOf(5L, 1L, 9L))
+            org.mockito.kotlin.whenever(channelDao.getUncategorizedByProviderSync(1L))
+                .thenReturn(listOf(stored(3003L, null)))
+            org.mockito.kotlin.whenever(channelDao.getByCategoryIdsSync(1L, listOf(9L)))
+                .thenReturn(listOf(stored(6006L, 9L)))
             org.mockito.kotlin.whenever(categoryDao.getByProviderAndTypeSync(1L, ContentType.LIVE.name)).thenReturn(
                 listOf(CategoryEntity(categoryId = 5L, name = "Dropped", type = ContentType.LIVE, providerId = 1L))
             )
@@ -1757,8 +1762,11 @@ class SyncManagerTest {
         val inserted = argumentCaptor<List<com.streamvault.data.local.entity.ChannelImportStageEntity>>()
         verify(catalogSyncDao, atLeastOnce()).insertChannelStages(inserted.capture())
         val streamIds = inserted.allValues.flatten().map { it.streamId }
-        assertThat(streamIds).contains(3003L)
+        assertThat(streamIds).containsAtLeast(3003L, 6006L)
         assertThat(streamIds).containsNoneOf(4004L, 5005L)
+        // The channels of listed and removed categories are not even read.
+        verify(channelDao).getByCategoryIdsSync(1L, listOf(9L))
+        verify(channelDao, org.mockito.kotlin.never()).getByProviderSync(any())
     }
 
     @Test
