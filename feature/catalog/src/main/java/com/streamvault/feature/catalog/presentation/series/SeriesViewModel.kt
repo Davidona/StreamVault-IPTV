@@ -890,7 +890,8 @@ class SeriesViewModel @Inject constructor(
         activeProviderId?.let { providerId ->
             parentalControlManager.retainUnlockedCategory(
                 providerId = providerId,
-                categoryId = resolveProviderCategoryId(categoryKey)
+                // Unlocks are stored as absolute ids; Stalker and combined ids are negative.
+                categoryId = resolveProviderCategoryId(categoryKey)?.let { kotlin.math.abs(it) }
             )
         }
         selectVodCategory(

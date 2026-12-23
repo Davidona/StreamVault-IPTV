@@ -93,6 +93,7 @@ class MoviesViewModelTest {
     } as org.mockito.stubbing.Answer<Any>
 
     private val providerRepository: ProviderRepository = mock(defaultAnswer = flowDefaults)
+    private val parentalControlManager: ParentalControlManager = mock(defaultAnswer = flowDefaults)
     private val repository: MovieRepository = mock(defaultAnswer = flowDefaults)
     private val preferencesRepository: PreferencesRepository = mock(defaultAnswer = flowDefaults)
     private val playbackHistoryRepository: PlaybackHistoryRepository = mock(defaultAnswer = flowDefaults)
@@ -142,7 +143,7 @@ class MoviesViewModelTest {
                     whenever(combined.getProfiles()).thenReturn(flowOf(listOfNotNull(combinedProfile)))
                 }
             ),
-            parentalControlManager = mock<ParentalControlManager>(defaultAnswer = flowDefaults),
+            parentalControlManager = parentalControlManager,
             vodParentalAccess = VodParentalAccess(
                 preferencesRepository,
                 mock<CategoryRepository>(defaultAnswer = flowDefaults),
@@ -231,6 +232,8 @@ class MoviesViewModelTest {
             viewModel.selectCategory(VodCategoryKey.provider(categoryId))
             runCurrent()
             verify(repository).requestCategoryHydration(scope, categoryId, VodCategoryHydrationRequest.OPEN)
+            // The unlock is stored as an absolute id, so opening the category must keep it under that.
+            verify(parentalControlManager).retainUnlockedCategory(scope, -categoryId)
 
             viewModel.loadMoreSelectedCategory()
             runCurrent()

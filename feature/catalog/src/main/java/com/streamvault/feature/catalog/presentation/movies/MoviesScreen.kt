@@ -569,6 +569,7 @@ private fun MoviesVodContent(
                 isAdult = movie.isAdult,
                 isUserProtected = movie.isUserProtected,
                 categoryId = movie.categoryId,
+                providerId = movie.providerId,
                 parentalControlLevel = uiState.parentalControlLevel,
                 unlockedCategoryIds = uiState.unlockedCategoryIds
             )
@@ -1369,6 +1370,7 @@ private fun MoviesVodClassicContent(
                 isAdult = movie.isAdult,
                 isUserProtected = movie.isUserProtected,
                 categoryId = movie.categoryId,
+                providerId = movie.providerId,
                 parentalControlLevel = uiState.parentalControlLevel,
                 unlockedCategoryIds = uiState.unlockedCategoryIds
             )

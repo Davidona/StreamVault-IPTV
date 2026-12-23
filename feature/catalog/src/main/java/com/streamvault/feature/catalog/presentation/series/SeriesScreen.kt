@@ -580,6 +580,7 @@ private fun SeriesVodContent(
                 isAdult = series.isAdult,
                 isUserProtected = series.isUserProtected,
                 categoryId = series.categoryId,
+                providerId = series.providerId,
                 parentalControlLevel = uiState.parentalControlLevel,
                 unlockedCategoryIds = uiState.unlockedCategoryIds
             )
@@ -1403,6 +1404,7 @@ private fun SeriesVodClassicContent(
                 isAdult = series.isAdult,
                 isUserProtected = series.isUserProtected,
                 categoryId = series.categoryId,
+                providerId = series.providerId,
                 parentalControlLevel = uiState.parentalControlLevel,
                 unlockedCategoryIds = uiState.unlockedCategoryIds
             )
