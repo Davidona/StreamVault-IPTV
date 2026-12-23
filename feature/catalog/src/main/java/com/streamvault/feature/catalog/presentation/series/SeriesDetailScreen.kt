@@ -147,6 +147,10 @@ fun SeriesDetailScreen(
         explainRejectedPin = viewModel::explainRejectedPin
     )
 
+    val selectVersion: (Long) -> Unit = { id ->
+        runWithPin({ viewModel.versionRequiresPin(id) }) { viewModel.selectSeriesVariant(id) }
+    }
+
     LaunchedEffect(viewModel, context, platformHost) {
         viewModel.uiEvents.collect { event ->
             when (event) {
@@ -175,7 +179,7 @@ fun SeriesDetailScreen(
             errorMessage = loadErrorMessage,
             onRetry = viewModel::retry,
             variants = uiState.availableVariants,
-            onSelectVariant = viewModel::selectSeriesVariant,
+            onSelectVariant = selectVersion,
             onBack = onBack
         )
         return
@@ -200,7 +204,7 @@ fun SeriesDetailScreen(
             SeriesVersionSelector(
                 variants = uiState.availableVariants,
                 selectedVariantId = -1L,
-                onSelectVariant = viewModel::selectSeriesVariant
+                onSelectVariant = selectVersion
             )
         }
         return
@@ -233,7 +237,7 @@ fun SeriesDetailScreen(
         onToggleTraktWatchlist = if (uiState.traktWatchlistConnected) viewModel::toggleTraktWatchlist else onOpenSettings,
         onRateOnTrakt = { ratingDialogOpen = true },
         onToggleFavorite = viewModel::toggleFavorite,
-        onSelectVariant = viewModel::selectSeriesVariant,
+        onSelectVariant = selectVersion,
         onSeasonSelected = viewModel::selectSeason,
         episodeVersions = uiState.episodeVersions,
         onSelectEpisodeVersion = viewModel::selectEpisodeVersion,

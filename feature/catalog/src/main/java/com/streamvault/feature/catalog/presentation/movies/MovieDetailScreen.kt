@@ -204,7 +204,9 @@ fun MovieDetailScreen(
                 onDownload = viewModel::downloadMovie,
                 onCast = viewModel::castMovie,
                 onToggleFavorite = viewModel::toggleFavorite,
-                onSelectVariant = viewModel::selectMovieVariant,
+                onSelectVariant = { id ->
+                    runWithPin({ viewModel.versionRequiresPin(id) }) { viewModel.selectMovieVariant(id) }
+                },
                 onRelatedClick = { related ->
                     runWithPin({ viewModel.requiresPin(related) }) { onOpenRelatedMovie(related) }
                 },

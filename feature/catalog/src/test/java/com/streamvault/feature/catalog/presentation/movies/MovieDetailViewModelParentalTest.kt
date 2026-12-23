@@ -162,4 +162,16 @@ class MovieDetailViewModelParentalTest {
         parentalControlManager.unlockCategory(2L, 8L)
         assertThat(viewModel(1).requiresPin(copy)).isFalse()
     }
+
+    @Test
+    fun `switching to a protected version asks for the PIN`() = runBlocking {
+        whenever(movieRepository.getMovie(20L)).thenReturn(movie(20L, providerId = 2L, categoryId = 8L))
+        assertThat(viewModel(0).versionRequiresPin(20L)).isFalse()
+        assertThat(viewModel(1).versionRequiresPin(20L)).isTrue()
+        assertThat(viewModel(2).versionRequiresPin(20L)).isTrue()
+        assertThat(viewModel(3).versionRequiresPin(20L)).isFalse()
+
+        parentalControlManager.unlockCategory(2L, 8L)
+        assertThat(viewModel(1).versionRequiresPin(20L)).isFalse()
+    }
 }

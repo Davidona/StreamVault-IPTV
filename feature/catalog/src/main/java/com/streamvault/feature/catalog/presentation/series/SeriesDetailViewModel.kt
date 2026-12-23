@@ -598,6 +598,10 @@ class SeriesDetailViewModel @Inject constructor(
         lockoutRemainingMs = preferencesRepository.parentalPinLockoutRemainingMs()
     )
 
+    /** Another version of the series on screen can sit in another category. */
+    suspend fun versionRequiresPin(rawSeriesId: Long): Boolean =
+        rawSeriesId != _uiState.value.series?.id && vodParentalAccess.requiresPinForSeries(rawSeriesId)
+
     fun toggleFavorite() {
         val series = _uiState.value.series ?: return
         viewModelScope.launch {

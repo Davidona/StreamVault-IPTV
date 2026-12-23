@@ -253,6 +253,10 @@ class MovieDetailViewModel @Inject constructor(
         lockoutRemainingMs = preferencesRepository.parentalPinLockoutRemainingMs()
     )
 
+    /** Another version of the movie on screen can sit in another category. */
+    suspend fun versionRequiresPin(rawMovieId: Long): Boolean =
+        rawMovieId != _uiState.value.movie?.id && vodParentalAccess.requiresPinForMovie(rawMovieId)
+
     fun toggleFavorite() {
         val movie = _uiState.value.movie ?: return
         viewModelScope.launch {
