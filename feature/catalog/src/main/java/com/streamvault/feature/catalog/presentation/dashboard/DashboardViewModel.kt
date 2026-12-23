@@ -1002,12 +1002,6 @@ class DashboardViewModel @Inject constructor(
         !AdultContentVisibilityPolicy.showInAggregatedSurfaces(level) &&
             (category.isAdult || category.isUserProtected)
 
-    private fun titleLooksExplicit(title: String): Boolean {
-        val normalized = title.lowercase()
-        val explicitTerms = listOf("porn", "porno", "xxx", "adult", "18+", "sex", "erotic", "hentai")
-        return explicitTerms.any { term -> normalized.contains(term) }
-    }
-
     private fun parseDateScore(raw: String?): Long? {
         if (raw.isNullOrBlank()) return null
 
@@ -1268,3 +1262,10 @@ internal const val FAVORITE_CHANNEL_LIMIT = 12
 internal fun filterFavoriteChannelsForHome(channels: List<Channel>, level: Int): List<Channel> =
     AdultContentVisibilityPolicy.filterForAggregatedSurface(channels, level) { isAdult || isUserProtected }
         .take(FAVORITE_CHANNEL_LIMIT)
+
+// Only words that no innocent title uses: "Sex Education", "Young Adult" and "Adult Swim" are not
+// adult by their title. Adult categories are flagged separately.
+private val explicitTitleRegex = Regex("porn|xxx|hentai|\\berotic|\\badults only\\b|18\\+")
+
+internal fun titleLooksExplicit(title: String): Boolean =
+    explicitTitleRegex.containsMatchIn(title.lowercase())
