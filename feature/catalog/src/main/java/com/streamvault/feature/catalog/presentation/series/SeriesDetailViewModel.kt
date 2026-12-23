@@ -341,7 +341,7 @@ class SeriesDetailViewModel @Inject constructor(
                     startUnwatchedCountCollection(providerId, result.data.id)
                     val selectedSeasonNumber = _uiState.value.selectedSeason?.seasonNumber
                     val series = result.data.copy(seasons = dedupeSeasons(result.data.seasons))
-                    refreshEpisodeHistory(series)
+                    refreshEpisodeHistory(series.seasons.flatMap { it.episodes }, series.providerId, series.id)
                     val resumeEpisode = findResumeEpisode(series)
                     _uiState.update {
                         it.copy(
@@ -432,7 +432,13 @@ class SeriesDetailViewModel @Inject constructor(
             if (alternates.isEmpty()) return@launch
             alternates.forEach { detailsByVersion[it.id] = it }
             val combined = groupSeriesEpisodes(currentSeries, alternates)
-            refreshEpisodeHistory(combined.series)
+            // The count covers every version, so a watched episode needs its history however old it is.
+            refreshEpisodeHistory(
+                episodes = combined.series.seasons.flatMap { it.episodes } + combined.versions.values.flatten(),
+                providerId = combined.series.providerId,
+                seriesId = combined.series.id,
+                limit = Int.MAX_VALUE
+            )
             val seasons = combined.series.seasons
             unwatchedCountJob?.cancel()
             countsGroupedEpisodes = true
@@ -443,7 +449,7 @@ class SeriesDetailViewModel @Inject constructor(
                         ?: seasons.firstOrNull(),
                     resumeEpisode = findResumeEpisode(combined.series),
                     episodeVersions = combined.versions,
-                    unwatchedEpisodeCount = countUnwatched(combined.series)
+                    unwatchedEpisodeCount = countUnwatched(combined.series, episodeHistory)
                 )
             }
             applyEpisodeHistory()
@@ -514,7 +520,8 @@ class SeriesDetailViewModel @Inject constructor(
                 ),
                 resumeEpisode = resume,
                 episodeVersions = versions,
-                unwatchedEpisodeCount = if (countsGroupedEpisodes) countUnwatched(updated) else it.unwatchedEpisodeCount
+                unwatchedEpisodeCount =
+                    if (countsGroupedEpisodes) countUnwatched(updated, history) else it.unwatchedEpisodeCount
             )
         }
     }
@@ -534,13 +541,9 @@ class SeriesDetailViewModel @Inject constructor(
                 series = updated,
                 selectedSeason = seasons.firstOrNull { it.seasonNumber == state.selectedSeason?.seasonNumber },
                 resumeEpisode = findResumeEpisode(updated),
-                unwatchedEpisodeCount = countUnwatched(updated)
+                unwatchedEpisodeCount = countUnwatched(updated, episodeHistory)
             )
         }
-    }
-
-    private fun countUnwatched(series: Series): Int = series.seasons.sumOf { season ->
-        season.episodes.count { !isPlaybackComplete(it.watchProgress, it.durationSeconds * 1_000L) }
     }
 
     private suspend fun loadAvailableVariants(requestedSeriesId: Long) {
@@ -840,20 +843,28 @@ class SeriesDetailViewModel @Inject constructor(
     private fun findResumeEpisode(series: Series): Episode? = findResumeEpisode(series, episodeHistory)
 
     /** Loads playback history for the most recently watched episodes so completion uses history, not provider metadata. */
-    private suspend fun refreshEpisodeHistory(series: Series) {
-        val recent = series.seasons
-            .flatMap { it.episodes }
-            .filter { it.lastWatchedAt > 0L || it.watchProgress > 0L }
-            .sortedByDescending { it.lastWatchedAt }
-            .take(RESUME_HISTORY_LOOKUP_LIMIT)
+    private suspend fun refreshEpisodeHistory(
+        episodes: List<Episode>,
+        providerId: Long,
+        seriesId: Long,
+        limit: Int = RESUME_HISTORY_LOOKUP_LIMIT
+    ) {
+        val recent = if (limit == Int.MAX_VALUE) {
+            episodes.distinctBy { it.id }
+        } else {
+            episodes
+                .filter { it.lastWatchedAt > 0L || it.watchProgress > 0L }
+                .sortedByDescending { it.lastWatchedAt }
+                .take(limit)
+        }
         val loaded = mutableMapOf<Long, PlaybackHistory>()
         for (ep in recent) {
             try {
                 playbackHistoryRepository.getPlaybackHistory(
                     contentId = ep.id,
                     contentType = ContentType.SERIES_EPISODE,
-                    providerId = series.providerId,
-                    seriesId = series.id,
+                    providerId = providerId,
+                    seriesId = ep.seriesId.takeIf { it > 0L } ?: seriesId,
                     seasonNumber = ep.seasonNumber,
                     episodeNumber = ep.episodeNumber
                 )?.let { loaded[ep.id] = it }
@@ -900,6 +911,10 @@ internal fun isEpisodeComplete(episode: Episode, history: PlaybackHistory?): Boo
     val progress = maxOf(episode.watchProgress, history?.resumePositionMs ?: 0L)
     return isPlaybackComplete(progress, episode.durationSeconds.toLong() * 1000L)
 }
+
+/** Episodes of a grouped series that are not finished, by the same rule as the watched marks. */
+internal fun countUnwatched(series: Series, history: Map<Long, PlaybackHistory>): Int =
+    series.seasons.sumOf { season -> season.episodes.count { !isEpisodeComplete(it, history[it.id]) } }
 
 /**
  * The episode the series page offers, by the same rule as Continue Watching: the one watched last decides.

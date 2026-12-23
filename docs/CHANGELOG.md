@@ -428,6 +428,7 @@ All notable product changes are recorded in this document.
 - Online subtitle search now finds specials and titles that carry a provider tag such as "EN - " or "|FR|".
 - When your OpenSubtitles daily download limit is used up you now get a clear message instead of an HTTP error.
 - Searching with the Unwatched filter no longer hides a series just because you finished one of its episodes.
+- The unwatched episode count of a series with several versions no longer includes episodes you already watched.
 
 ## [1.3.0]
 
