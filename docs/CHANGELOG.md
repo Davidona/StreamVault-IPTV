@@ -171,6 +171,7 @@ All notable product changes are recorded in this document.
 - Signing in to Trakt with a code no longer fails because of a brief network problem while you approve it.
 - Adding or removing a favorite on the combined Movies and Series screen now updates Trakt too.
 - The Android TV home screen now updates when you remove or finish a title, clear history, lock or hide a category, or switch provider.
+- The Android TV "Play Next" row now shows one card per series and drops the series when its latest episode is finished.
 
 ## [1.3.0]
 

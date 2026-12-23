@@ -19,6 +19,9 @@ import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.repository.PlaybackHistoryRepository
 import com.streamvault.domain.repository.ProviderRepository
+import com.streamvault.domain.usecase.ContinueWatchingResult
+import com.streamvault.domain.usecase.GetContinueWatching
+import com.streamvault.domain.usecase.isPlaybackFinished
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -47,6 +50,7 @@ class WatchNextManager @Inject constructor(
     private val parentalGate: TvSurfaceParentalGate
 ) {
     private val updateMutex = Mutex()
+    private val getContinueWatching = GetContinueWatching(playbackHistoryRepository)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     @OptIn(FlowPreview::class)
     private val historyRefresh: Job by lazy { scope.launch {
@@ -122,7 +126,13 @@ class WatchNextManager @Inject constructor(
             if (activeProviderId == null || history.providerId != activeProviderId) return@withLock
             runSuspendCatching {
                 val key = watchNextKey(history)
-                val existingEntries = loadExistingEntries()
+                val allEntries = loadExistingEntries()
+                // Like Continue watching, a series is its latest episode: its other episodes leave.
+                val superseded = history.seriesId?.takeIf { it > 0L }?.let { seriesId ->
+                    allEntries.filter { (otherKey, entry) -> otherKey != key && entry.seriesId == seriesId }
+                }.orEmpty()
+                superseded.values.forEach { deleteWatchNextEntry(it.id) }
+                val existingEntries = allEntries - superseded.keys
                 val existing = existingEntries[key]
                 if (!isEligibleForWatchNext(history) || !parentalGate.allowsHistory(history)) {
                     existing?.let { deleteWatchNextEntry(it.id) }
@@ -152,31 +162,32 @@ class WatchNextManager @Inject constructor(
     }
 
     /**
-     * Resumable, parental-allowed rows for the active provider. History is shared with live
-     * zapping and finished titles, so the window widens until enough rows are found.
+     * The app's own Continue watching shelf for the active provider (one card per series, finished titles gone),
+     * reduced to the parental-allowed rows the launcher can show.
      */
-    private suspend fun loadWatchNextHistory(providerId: Long): List<PlaybackHistory> {
-        var window = WATCH_NEXT_HISTORY_WINDOW
-        while (true) {
-            val rows = playbackHistoryRepository.getRecentlyWatchedByProvider(providerId, limit = window).first()
-            val candidates = selectWatchNextHistoryEntries(providerId, rows, maxItems = Int.MAX_VALUE)
-            val allowed = mutableListOf<PlaybackHistory>()
-            for (chunk in candidates.chunked(MAX_WATCH_NEXT_ITEMS)) {
-                allowed += parentalGate.filterHistory(providerId, chunk)
-                if (allowed.size >= MAX_WATCH_NEXT_ITEMS) break
-            }
-            if (allowed.size >= MAX_WATCH_NEXT_ITEMS || rows.size < window || window >= MAX_HISTORY_WINDOW) {
-                return allowed.take(MAX_WATCH_NEXT_ITEMS)
-            }
-            window = (window * 4).coerceAtMost(MAX_HISTORY_WINDOW)
+    internal suspend fun loadWatchNextHistory(providerId: Long): List<PlaybackHistory> {
+        val result = getContinueWatching(
+            providerId = providerId,
+            limit = SHELF_CANDIDATES,
+            requireResumePosition = true
+        ).first()
+        // Rows already on the launcher stay as they are when the shelf cannot be read.
+        check(result is ContinueWatchingResult.Items) { "Continue watching unavailable" }
+        val candidates = selectWatchNextHistoryEntries(providerId, result.items, maxItems = Int.MAX_VALUE)
+        val allowed = mutableListOf<PlaybackHistory>()
+        for (chunk in candidates.chunked(MAX_WATCH_NEXT_ITEMS)) {
+            allowed += parentalGate.filterHistory(providerId, chunk)
+            if (allowed.size >= MAX_WATCH_NEXT_ITEMS) break
         }
+        return allowed.take(MAX_WATCH_NEXT_ITEMS)
     }
 
     private fun loadExistingEntries(): Map<String, ExistingWatchNextEntry> {
         val projection = arrayOf(
             BaseColumns._ID,
             COLUMN_INTERNAL_PROVIDER_ID,
-            COLUMN_LAST_ENGAGEMENT_TIME_UTC_MILLIS
+            COLUMN_LAST_ENGAGEMENT_TIME_UTC_MILLIS,
+            COLUMN_SERIES_KEY
         )
         return context.contentResolver.query(
             watchNextProgramsUri,
@@ -188,6 +199,7 @@ class WatchNextManager @Inject constructor(
             val idIndex = cursor.getColumnIndexOrThrow(BaseColumns._ID)
             val keyIndex = cursor.getColumnIndexOrThrow(COLUMN_INTERNAL_PROVIDER_ID)
             val lastEngagementIndex = cursor.getColumnIndex(COLUMN_LAST_ENGAGEMENT_TIME_UTC_MILLIS)
+            val seriesIndex = cursor.getColumnIndex(COLUMN_SERIES_KEY)
             buildMap {
                 while (cursor.moveToNext()) {
                     put(
@@ -197,7 +209,8 @@ class WatchNextManager @Inject constructor(
                             lastEngagementAtMs = lastEngagementIndex
                                 .takeIf { it >= 0 }
                                 ?.let(cursor::getLong)
-                                ?: 0L
+                                ?: 0L,
+                            seriesId = seriesIndex.takeIf { it >= 0 }?.let(cursor::getLong) ?: 0L
                         )
                     )
                 }
@@ -248,6 +261,7 @@ class WatchNextManager @Inject constructor(
 
         return ContentValues().apply {
             put(COLUMN_INTERNAL_PROVIDER_ID, watchNextKey(history))
+            put(COLUMN_SERIES_KEY, history.seriesId ?: 0L)
             put(COLUMN_TYPE, watchNextProgramType(history.contentType))
             put(COLUMN_TITLE, history.title)
             put(COLUMN_DESCRIPTION, context.getString(R.string.saved_preset_watch_next))
@@ -284,7 +298,7 @@ class WatchNextManager @Inject constructor(
         if (history.contentType != ContentType.MOVIE && history.contentType != ContentType.SERIES_EPISODE) {
             return false
         }
-        return history.resumePositionMs < history.totalDurationMs * WATCH_NEXT_COMPLETION_THRESHOLD
+        return !history.isPlaybackFinished()
     }
 
     private fun watchNextKey(history: PlaybackHistory): String =
@@ -292,16 +306,15 @@ class WatchNextManager @Inject constructor(
 
     private data class ExistingWatchNextEntry(
         val id: Long,
-        val lastEngagementAtMs: Long
+        val lastEngagementAtMs: Long,
+        val seriesId: Long
     )
 
     private companion object {
         const val TAG = "WatchNextManager"
         const val WATCH_NEXT_PROGRAMS_URI = "content://android.media.tv/watch_next_program"
         const val MAX_WATCH_NEXT_ITEMS = 12
-        const val WATCH_NEXT_HISTORY_WINDOW = 40
-        const val MAX_HISTORY_WINDOW = 2_000
-        const val WATCH_NEXT_COMPLETION_THRESHOLD = 0.95f
+        const val SHELF_CANDIDATES = 100
         const val COLUMN_INTERNAL_PROVIDER_ID = "internal_provider_id"
         const val COLUMN_TYPE = "type"
         const val COLUMN_TITLE = "title"
@@ -313,6 +326,8 @@ class WatchNextManager @Inject constructor(
         const val COLUMN_DURATION_MILLIS = "duration_millis"
         const val COLUMN_LAST_ENGAGEMENT_TIME_UTC_MILLIS = "last_engagement_time_utc_millis"
         const val COLUMN_WATCH_NEXT_TYPE = "watch_next_type"
+        // App-private column of the row; holds the local series id of an episode card.
+        const val COLUMN_SERIES_KEY = "internal_provider_flag1"
     }
 
     private val watchNextProgramsUri: Uri
@@ -332,7 +347,7 @@ internal fun selectWatchNextHistoryEntries(
             history.resumePositionMs > 0L &&
                 history.totalDurationMs > 0L &&
                 (history.contentType == ContentType.MOVIE || history.contentType == ContentType.SERIES_EPISODE) &&
-                history.resumePositionMs < history.totalDurationMs * 0.95f
+                !history.isPlaybackFinished()
         }
         .distinctBy { history -> "${history.providerId}:${history.contentType.name}:${history.contentId}" }
         .sortedByDescending { it.lastWatchedAt }

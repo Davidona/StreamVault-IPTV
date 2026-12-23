@@ -22,6 +22,7 @@ import kotlinx.coroutines.test.runTest
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.argumentCaptor
+import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
@@ -240,6 +241,34 @@ class WatchNextManagerTest {
 
         verify(resolver, never()).insert(any(), any())
         verify(resolver, never()).update(any(), any(), anyOrNull(), anyOrNull())
+    }
+
+    @Test
+    fun `a series gets one card from its latest episode and none once that one is finished`() = runTest {
+        val older = history(contentId = 2L, providerId = 5L, lastWatchedAt = 100L).copy(seriesId = 7L)
+        val latest = history(contentId = 3L, providerId = 5L, lastWatchedAt = 200L).copy(seriesId = 7L)
+        val repository = mock<PlaybackHistoryRepository>()
+        val gate = mock<TvSurfaceParentalGate> {
+            onBlocking { filterHistory(any(), any()) } doAnswer { it.getArgument(1) }
+        }
+        val manager = WatchNextManager(
+            context = mock(),
+            playbackHistoryRepository = repository,
+            providerRepository = activeProvider(5L),
+            stremioHistory = mock(),
+            stremioAddons = mock(),
+            preferences = mock(),
+            parental = com.streamvault.feature.stremio.presentation.NoopStremioCatalogParentalAccess,
+            parentalGate = gate
+        )
+        whenever(repository.getContinueWatchingCandidates(any(), any()))
+            .thenReturn(kotlinx.coroutines.flow.flowOf(listOf(latest, older)))
+
+        assertThat(manager.loadWatchNextHistory(5L).map { it.contentId }).containsExactly(3L)
+
+        whenever(repository.getContinueWatchingCandidates(any(), any()))
+            .thenReturn(kotlinx.coroutines.flow.flowOf(listOf(latest.copy(resumePositionMs = 10_000L), older)))
+        assertThat(manager.loadWatchNextHistory(5L)).isEmpty()
     }
 
     private fun allowAllGate(): TvSurfaceParentalGate = mock {
