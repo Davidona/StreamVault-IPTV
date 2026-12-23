@@ -187,6 +187,7 @@ All notable product changes are recorded in this document.
 - Pressing Retry on one add-on no longer stops the other add-ons from delivering their streams.
 - Adding a title to your Library or marking it watched no longer throws the catalog back to the first page.
 - The Stremio Library now opens without waiting for every add-on and keeps titles and posters when an add-on is offline.
+- Stremio stream lists now show the file name, size and seeders the add-on sends, so you can tell the sources apart.
 
 ## [1.3.0]
 

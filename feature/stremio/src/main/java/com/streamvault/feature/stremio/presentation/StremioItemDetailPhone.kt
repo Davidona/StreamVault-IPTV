@@ -607,13 +607,23 @@ internal fun StremioItemDetailPhone(
                             )
                         }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
+                            val streamText = stremioStreamText(stream, kindLabel)
                             Text(
-                                stream.title ?: stream.name ?: stream.description ?: kindLabel,
+                                streamText.title,
                                 style = MaterialTheme.typography.titleSmall,
                                 color = BrowseColors.TextPrimary,
                                 maxLines = 3,
                                 overflow = TextOverflow.Ellipsis,
                             )
+                            streamText.details?.let { details ->
+                                Text(
+                                    details,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = BrowseColors.TextSecondary,
+                                    maxLines = 4,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(spacing.xs),
                                 verticalAlignment = Alignment.CenterVertically,

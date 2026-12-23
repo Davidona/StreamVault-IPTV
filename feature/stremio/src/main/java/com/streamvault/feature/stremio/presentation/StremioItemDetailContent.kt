@@ -527,11 +527,21 @@ private fun StremioItemDetailContent(
                         horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            val streamText = stremioStreamText(stream, streamKindLabel)
                             Text(
-                                stream.title ?: stream.name ?: stream.description ?: streamKindLabel,
+                                streamText.title,
                                 style = MaterialTheme.typography.titleMedium,
                                 color = AppColors.TextPrimary
                             )
+                            streamText.details?.let { details ->
+                                Text(
+                                    details,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = AppColors.TextSecondary,
+                                    maxLines = 4,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                                 StatusPill(
                                     label = streamKindLabel,
