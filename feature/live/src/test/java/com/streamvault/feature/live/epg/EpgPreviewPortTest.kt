@@ -165,6 +165,28 @@ class EpgPreviewPortTest {
     }
 
     @Test
+    fun `guide preview error goes away once the player plays again`() = runTest {
+        val channel = Channel(id = 15L, name = "Guide Five", providerId = 7L, streamUrl = "https://example.test/live")
+        val streamInfo = StreamInfo(url = channel.streamUrl)
+        whenever(channelRepository.getStreamInfo(channel)).thenReturn(Result.Success(streamInfo))
+        whenever(streamPreparer.prepare(streamInfo)).thenReturn(Result.Success(streamInfo))
+        whenever(application.getString(any())).thenReturn("preview failed")
+        val playbackState = MutableStateFlow(PlaybackState.IDLE)
+        whenever(playerEngine.playbackState).thenReturn(playbackState)
+        val viewModel = createViewModel()
+
+        viewModel.previewChannel(channel)
+        advanceUntilIdle()
+        playbackState.value = PlaybackState.ERROR
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.previewErrorMessage).isEqualTo("preview failed")
+
+        playbackState.value = PlaybackState.READY
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.previewErrorMessage).isNull()
+    }
+
+    @Test
     fun `guide fullscreen handoff clears local preview only after port accepts`() = runTest {
         val channel = Channel(id = 13L, name = "Guide Three", providerId = 7L, streamUrl = "https://example.test/live")
         val streamInfo = StreamInfo(url = channel.streamUrl)

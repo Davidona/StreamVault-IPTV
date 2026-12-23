@@ -525,13 +525,19 @@ class EpgViewModel @Inject constructor(
                 previewErrorMessage = null
             )
         }
+        // Only a message about the player goes away when it plays again, not one about loading the channel.
+        var playerFailed = false
         previewPlaybackJob = viewModelScope.launch {
             engine.playbackState.collectLatest { state ->
                 if (!isActivePreviewSession(version, channel.id)) return@collectLatest
+                if (state == PlaybackState.ERROR) playerFailed = true
+                val recovered = state == PlaybackState.READY && playerFailed
+                if (recovered) playerFailed = false
                 _uiState.update { s ->
                     s.copy(
                         isPreviewLoading = state == PlaybackState.IDLE || state == PlaybackState.BUFFERING,
                         previewErrorMessage = when {
+                            recovered -> null
                             state == PlaybackState.ERROR && s.previewErrorMessage.isNullOrBlank() ->
                                 appContext.getString(R.string.live_preview_failed)
                             else -> s.previewErrorMessage
@@ -544,6 +550,7 @@ class EpgViewModel @Inject constructor(
             engine.error.collectLatest { error ->
                 if (!isActivePreviewSession(version, channel.id)) return@collectLatest
                 if (error != null) {
+                    playerFailed = true
                     _uiState.update {
                         it.copy(
                             isPreviewLoading = false,
@@ -662,6 +669,8 @@ class EpgViewModel @Inject constructor(
                 if (!isActivePreviewSession(version, session.channelId)) return@collectLatest
                 if (state == PlaybackState.ERROR && _uiState.value.previewErrorMessage == null) {
                     _uiState.update { it.copy(previewErrorMessage = appContext.getString(R.string.live_preview_failed)) }
+                } else if (state == PlaybackState.READY) {
+                    _uiState.update { it.copy(previewErrorMessage = null) }
                 }
             }
         }
