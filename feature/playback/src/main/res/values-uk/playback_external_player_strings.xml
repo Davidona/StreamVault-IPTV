@@ -3,6 +3,7 @@
     <string name="player_external_player_not_found_internal">Зовнішній програвач не знайдено. Відтворення у вбудованому програвачі.</string>
     <string name="player_external_player_failed_internal">Не вдалося відкрити зовнішній програвач. Відтворення у вбудованому програвачі.</string>
     <string name="player_external_player_drm_internal">Цей захищений потік можна відтворити лише в застосунку.</string>
+    <string name="player_external_player_connection_internal">Цьому потоку потрібні налаштування підключення застосунку, тому він відтворюється лише в застосунку.</string>
     <string name="player_external_player_not_found">Зовнішній програвач не знайдено.</string>
     <string name="player_external_player_failed">Не вдалося відкрити зовнішній програвач.</string>
 </resources>

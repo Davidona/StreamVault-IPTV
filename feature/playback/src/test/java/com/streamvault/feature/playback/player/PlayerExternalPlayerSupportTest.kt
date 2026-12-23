@@ -13,6 +13,18 @@ import org.junit.Test
 class PlayerExternalPlayerSupportTest {
 
     @Test
+    fun `a stream that needs the app's connection settings stays inside`() {
+        val url = "https://example.com/live.m3u8"
+
+        assertThat(canHandToExternalPlayer(StreamInfo(url = url, proxyHost = "proxy.local", proxyPort = 8080))).isFalse()
+        assertThat(canHandToExternalPlayer(StreamInfo(url = url, allowInvalidSsl = true))).isFalse()
+        // No certificate to overlook on plain http.
+        assertThat(
+            canHandToExternalPlayer(StreamInfo(url = "http://example.com/live.m3u8", allowInvalidSsl = true))
+        ).isTrue()
+    }
+
+    @Test
     fun `http and https urls are launchable`() {
         assertThat(isExternalPlayerLaunchableUrl("http://example.com/live.ts")).isTrue()
         assertThat(isExternalPlayerLaunchableUrl("  HTTPS://example.com/a.m3u8 ")).isTrue()

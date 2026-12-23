@@ -1,5 +1,6 @@
 package com.streamvault.feature.playback.player
 
+import com.streamvault.feature.playback.R
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.ExternalPlaybackMode
 import com.streamvault.domain.model.PlaybackHistory
@@ -39,9 +40,19 @@ internal data class ExternalPlayerLaunchRequest(
     val title: String? = null
 )
 
-/** Another app gets no licence or keys, so DRM streams stay in the internal player. */
+/** Another app gets no licence or keys, and cannot take over the proxy or certificate settings. */
 internal fun canHandToExternalPlayer(streamInfo: StreamInfo): Boolean =
-    streamInfo.drmInfo == null && isExternalPlayerLaunchableUrl(streamInfo.url)
+    externalPlayerKeptInternalMessage(streamInfo) == null && isExternalPlayerLaunchableUrl(streamInfo.url)
+
+/** Why this stream has to play in the app, or null when another player may have it. */
+internal fun externalPlayerKeptInternalMessage(streamInfo: StreamInfo): Int? = when {
+    streamInfo.drmInfo != null -> R.string.player_external_player_drm_internal
+    streamInfo.proxyHost.isNotBlank() && streamInfo.proxyPort != null ->
+        R.string.player_external_player_connection_internal
+    streamInfo.allowInvalidSsl && streamInfo.url.trim().startsWith("https://", ignoreCase = true) ->
+        R.string.player_external_player_connection_internal
+    else -> null
+}
 
 /** The request headers the internal player would send for [streamInfo]. */
 internal fun externalPlayerHeaders(streamInfo: StreamInfo?): Map<String, String> {

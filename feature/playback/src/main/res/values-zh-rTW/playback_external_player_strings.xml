@@ -3,6 +3,7 @@
     <string name="player_external_player_not_found_internal">找不到外部播放器。正在使用內建播放器播放。</string>
     <string name="player_external_player_failed_internal">無法開啟外部播放器。正在使用內建播放器播放。</string>
     <string name="player_external_player_drm_internal">此受保護的串流只能在應用程式內播放。</string>
+    <string name="player_external_player_connection_internal">此串流需要應用程式本身的連線設定，因此只能在應用程式內播放。</string>
     <string name="player_external_player_not_found">找不到外部播放器。</string>
     <string name="player_external_player_failed">無法開啟外部播放器。</string>
 </resources>

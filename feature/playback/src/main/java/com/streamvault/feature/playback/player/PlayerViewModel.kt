@@ -299,7 +299,7 @@ class PlayerViewModel @Inject constructor(
     internal var liveStreamSwitchJob: Job? = null
     /** The next prepare brings that item back here, whatever the external player setting says. */
     internal var keepInternalForNextPrepare = false
-    private var drmKeptInternalVersion = -1L
+    private var keptInternalNoticeVersion = -1L
     /** When the replay now loaded was opened: the live point its archive can have reached. */
     internal var catchUpPreparedAtMs = 0L
     private val _externalPlaybackUrl = MutableStateFlow("")
@@ -1923,9 +1923,10 @@ class PlayerViewModel @Inject constructor(
                 showChooser = externalMode.showsExternalPlayerChooser()
             )
         }
-        if (deferToExternal && success.streamInfo.drmInfo != null && drmKeptInternalVersion != requestVersion) {
-            drmKeptInternalVersion = requestVersion
-            showPlayerNotice(message = appContext.getString(R.string.player_external_player_drm_internal))
+        val keptInternalMessage = externalPlayerKeptInternalMessage(success.streamInfo)
+        if (deferToExternal && keptInternalMessage != null && keptInternalNoticeVersion != requestVersion) {
+            keptInternalNoticeVersion = requestVersion
+            showPlayerNotice(message = appContext.getString(keptInternalMessage))
         }
         return true
     }
@@ -1934,8 +1935,8 @@ class PlayerViewModel @Inject constructor(
     internal fun externalLaunchRequestFromOverlay(showChooser: Boolean): ExternalPlayerLaunchRequest? {
         val url = externalPlaybackUrl.value
         if (!isExternalPlayerLaunchableUrl(url)) return null
-        if (currentResolvedStreamInfo?.drmInfo != null) {
-            showPlayerNotice(message = appContext.getString(R.string.player_external_player_drm_internal))
+        currentResolvedStreamInfo?.let(::externalPlayerKeptInternalMessage)?.let { message ->
+            showPlayerNotice(message = appContext.getString(message))
             return null
         }
         return buildExternalLaunchRequest(url, showChooser)

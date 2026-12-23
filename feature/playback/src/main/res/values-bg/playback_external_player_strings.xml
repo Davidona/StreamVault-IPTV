@@ -3,6 +3,7 @@
     <string name="player_external_player_not_found_internal">Не е намерен външен плеър. Възпроизвеждане във вградения плеър.</string>
     <string name="player_external_player_failed_internal">Външният плеър не можа да се отвори. Възпроизвеждане във вградения плеър.</string>
     <string name="player_external_player_drm_internal">Този защитен поток може да се възпроизвежда само в приложението.</string>
+    <string name="player_external_player_connection_internal">Този поток изисква настройките за връзка на приложението, затова може да се възпроизвежда само в него.</string>
     <string name="player_external_player_not_found">Не е намерен външен плеър.</string>
     <string name="player_external_player_failed">Външният плеър не можа да се отвори.</string>
 </resources>

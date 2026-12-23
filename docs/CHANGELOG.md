@@ -499,6 +499,7 @@ All notable product changes are recorded in this document.
 - When rewind has to be dropped because the device is low on memory, a message now explains why a paused channel is back at live.
 - Live translation now works on channels whose audio is decoded in high-precision (float) form, instead of staying silent.
 - HLS and DASH movies and episodes no longer jump back to the start when the player has to reload the stream.
+- Streams that need a proxy or "allow invalid certificates" now play inside the app, with a message, instead of being sent to an external player that cannot use those settings.
 
 ## [1.3.0]
 

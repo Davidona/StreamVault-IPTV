@@ -3,6 +3,7 @@
     <string name="player_external_player_not_found_internal">Walang nakitang external player. Magpe-play sa internal player.</string>
     <string name="player_external_player_failed_internal">Hindi mabuksan ang external player. Magpe-play sa internal player.</string>
     <string name="player_external_player_drm_internal">Sa loob lang ng app mapapanood ang protektadong stream na ito.</string>
+    <string name="player_external_player_connection_internal">Kailangan ng stream na ito ang mga setting ng koneksyon ng app, kaya sa loob lang ng app ito mapapanood.</string>
     <string name="player_external_player_not_found">Walang nakitang external player.</string>
     <string name="player_external_player_failed">Hindi mabuksan ang external player.</string>
 </resources>

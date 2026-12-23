@@ -3,6 +3,7 @@
     <string name="player_external_player_not_found_internal">Δεν βρέθηκε εξωτερικό πρόγραμμα αναπαραγωγής. Αναπαραγωγή στο ενσωματωμένο πρόγραμμα.</string>
     <string name="player_external_player_failed_internal">Δεν ήταν δυνατό το άνοιγμα του εξωτερικού προγράμματος αναπαραγωγής. Αναπαραγωγή στο ενσωματωμένο πρόγραμμα.</string>
     <string name="player_external_player_drm_internal">Αυτή η προστατευμένη ροή μπορεί να αναπαραχθεί μόνο μέσα στην εφαρμογή.</string>
+    <string name="player_external_player_connection_internal">Αυτή η ροή χρειάζεται τις ρυθμίσεις σύνδεσης της εφαρμογής, γι\' αυτό παίζει μόνο μέσα στην εφαρμογή.</string>
     <string name="player_external_player_not_found">Δεν βρέθηκε εξωτερικό πρόγραμμα αναπαραγωγής.</string>
     <string name="player_external_player_failed">Δεν ήταν δυνατό το άνοιγμα του εξωτερικού προγράμματος αναπαραγωγής.</string>
 </resources>

@@ -3,6 +3,7 @@
     <string name="player_external_player_not_found_internal">לא נמצא נגן חיצוני. מנגן בנגן הפנימי.</string>
     <string name="player_external_player_failed_internal">לא ניתן היה לפתוח את הנגן החיצוני. מנגן בנגן הפנימי.</string>
     <string name="player_external_player_drm_internal">את השידור המוגן הזה אפשר להפעיל רק בתוך האפליקציה.</string>
+    <string name="player_external_player_connection_internal">השידור הזה צריך את הגדרות החיבור של האפליקציה, ולכן אפשר לנגן אותו רק בתוך האפליקציה.</string>
     <string name="player_external_player_not_found">לא נמצא נגן חיצוני.</string>
     <string name="player_external_player_failed">לא ניתן היה לפתוח את הנגן החיצוני.</string>
 </resources>

@@ -3,6 +3,7 @@
     <string name="player_external_player_not_found_internal">No se encontró ningún reproductor externo. Reproduciendo en el reproductor interno.</string>
     <string name="player_external_player_failed_internal">No se pudo abrir el reproductor externo. Reproduciendo en el reproductor interno.</string>
     <string name="player_external_player_drm_internal">Esta emisión protegida solo se puede reproducir en la aplicación.</string>
+    <string name="player_external_player_connection_internal">Esta emisión necesita los ajustes de conexión de la aplicación, por lo que solo se puede reproducir dentro de ella.</string>
     <string name="player_external_player_not_found">No se encontró ningún reproductor externo.</string>
     <string name="player_external_player_failed">No se pudo abrir el reproductor externo.</string>
 </resources>

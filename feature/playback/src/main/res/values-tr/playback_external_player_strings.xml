@@ -3,6 +3,7 @@
     <string name="player_external_player_not_found_internal">Harici oynatıcı bulunamadı. Dahili oynatıcıda oynatılıyor.</string>
     <string name="player_external_player_failed_internal">Harici oynatıcı açılamadı. Dahili oynatıcıda oynatılıyor.</string>
     <string name="player_external_player_drm_internal">Bu korumalı yayın yalnızca uygulama içinde oynatılabilir.</string>
+    <string name="player_external_player_connection_internal">Bu yayın uygulamanın kendi bağlantı ayarlarını gerektirdiği için yalnızca uygulama içinde oynatılabilir.</string>
     <string name="player_external_player_not_found">Harici oynatıcı bulunamadı.</string>
     <string name="player_external_player_failed">Harici oynatıcı açılamadı.</string>
 </resources>
