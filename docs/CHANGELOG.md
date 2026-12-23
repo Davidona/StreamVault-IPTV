@@ -331,6 +331,7 @@ All notable product changes are recorded in this document.
 - Programme pictures in the guide are no longer replaced by rating or actor icons.
 - Guide titles in Hebrew and Indonesian are now preferred on devices set to those languages.
 - Guide channels listed under several names are now matched to your channels by any of them, after the guide's next refresh.
+- Channels of a category you show again now have their external guide straight away.
 
 ## [1.3.0]
 

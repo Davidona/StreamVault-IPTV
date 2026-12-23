@@ -70,8 +70,9 @@ class EpgResolutionEngine @Inject constructor(
         hiddenLiveCategoryIds: Set<Long> = emptySet()
     ): EpgResolutionSummary = withContext(Dispatchers.Default) {
         val allChannels = channelDao.getByProviderSync(providerId)
-        val channels = allChannels
-            .filterNot { channel -> channel.categoryId != null && channel.categoryId in hiddenLiveCategoryIds }
+        val hiddenChannelIds = allChannels
+            .filter { channel -> channel.categoryId != null && channel.categoryId in hiddenLiveCategoryIds }
+            .mapTo(HashSet()) { it.id }
         val guideSourcePolicy = providerSnapshotDao.getConfig(providerId)?.guideSourcePolicy ?: GuideSourcePolicy.AUTO
         if (allChannels.isEmpty()) {
             channelEpgMappingDao.deleteByProvider(providerId)
@@ -83,21 +84,12 @@ class EpgResolutionEngine @Inject constructor(
         val existingMappings = channelEpgMappingDao.getForProvider(providerId)
         val rowsWithPin = existingMappings.filter { it.storedPin() != null }
             .associateBy { it.providerChannelId }
-        val visibleChannelIds = channels.mapTo(HashSet(channels.size)) { it.id }
-        val hiddenManualOverrides = if (rowsWithPin.isEmpty() || channels.size == allChannels.size) {
-            emptyList()
-        } else {
-            allChannels
-                .filter { it.id !in visibleChannelIds }
-                .mapNotNull { rowsWithPin[it.id] }
-        }
+        val hiddenManualOverrides = hiddenChannelIds.mapNotNull(rowsWithPin::get)
+        // Other hidden channels are matched too: showing a category again must not wait for a sync.
+        val channels = allChannels.filterNot { it.id in hiddenChannelIds && it.id in rowsWithPin }
 
         if (channels.isEmpty()) {
-            if (hiddenManualOverrides.isEmpty()) {
-                channelEpgMappingDao.deleteByProvider(providerId)
-            } else {
-                channelEpgMappingDao.replaceForProvider(providerId, hiddenManualOverrides)
-            }
+            channelEpgMappingDao.replaceForProvider(providerId, hiddenManualOverrides)
             return@withContext EpgResolutionSummary()
         }
 
@@ -185,6 +177,8 @@ class EpgResolutionEngine @Inject constructor(
         var unresolvedCount = 0
 
         val mappings = channels.map { channel ->
+            // The summary counts the channels the user can see.
+            val counted = if (channel.id in hiddenChannelIds) 0 else 1
             val existing = existingMappingsByChannel[channel.id]
             // 1. Check for manual override
             val manual = rowsWithPin[channel.id]?.storedPin()
@@ -199,7 +193,7 @@ class EpgResolutionEngine @Inject constructor(
                     // Its source is disabled or unassigned: match automatically until it is back.
                     dormantPin = manual
                 } else {
-                    manualMatches++
+                    manualMatches += counted
                     return@map manual.copy(
                         matchedAt = manual.matchedAt.takeIf { it > 0L } ?: now,
                         failedAttempts = 0,
@@ -234,7 +228,7 @@ class EpgResolutionEngine @Inject constructor(
                 val exact = exactWithProgrammes
                     ?: exactCandidates.firstOrNull().takeIf { nameWithProgrammes == null }
                 if (exact != null) {
-                    exactIdMatches++
+                    exactIdMatches += counted
                     return@automatic ChannelEpgMappingEntity(
                         providerChannelId = channel.id,
                         providerId = providerId,
@@ -251,7 +245,7 @@ class EpgResolutionEngine @Inject constructor(
                 }
                 val byName = nameWithProgrammes ?: nameCandidates.firstOrNull()
                 if (byName != null) {
-                    normalizedNameMatches++
+                    normalizedNameMatches += counted
                     return@automatic ChannelEpgMappingEntity(
                         providerChannelId = channel.id,
                         providerId = providerId,
@@ -269,7 +263,7 @@ class EpgResolutionEngine @Inject constructor(
 
                 // 4. Fall back to provider-native EPG
                 if (allowProviderNativeMappings && channelEpgId != null && channelEpgId in providerNativeChannelIds) {
-                    providerNativeMatches++
+                    providerNativeMatches += counted
                     return@automatic ChannelEpgMappingEntity(
                         providerChannelId = channel.id,
                         providerId = providerId,
@@ -286,7 +280,7 @@ class EpgResolutionEngine @Inject constructor(
                 }
 
                 // 5. No EPG
-                unresolvedCount++
+                unresolvedCount += counted
                 Log.v(TAG, "Unresolved: channel=${channel.name} (id=${channel.id}), " +
                     "epgId=${channelEpgId ?: "null"}, " +
                     "normalizedName=$channelNormalizedName, " +
@@ -311,15 +305,16 @@ class EpgResolutionEngine @Inject constructor(
 
         channelEpgMappingDao.replaceForProvider(providerId, mappings + hiddenManualOverrides)
 
+        val visibleMappings = mappings.filterNot { it.providerChannelId in hiddenChannelIds }
         val summary = EpgResolutionSummary(
-            totalChannels = channels.size,
+            totalChannels = allChannels.size - hiddenChannelIds.size,
             exactIdMatches = exactIdMatches,
             normalizedNameMatches = normalizedNameMatches,
             providerNativeMatches = providerNativeMatches,
             manualMatches = manualMatches,
             unresolvedChannels = unresolvedCount,
-            lowConfidenceChannels = mappings.count { it.confidence > 0f && it.confidence < LOW_CONFIDENCE_THRESHOLD },
-            rematchCandidateChannels = mappings.count {
+            lowConfidenceChannels = visibleMappings.count { it.confidence > 0f && it.confidence < LOW_CONFIDENCE_THRESHOLD },
+            rematchCandidateChannels = visibleMappings.count {
                 it.failedAttempts < MAX_REMATCH_ATTEMPTS &&
                     (it.sourceType == EpgSourceType.NONE.name || (it.confidence > 0f && it.confidence < LOW_CONFIDENCE_THRESHOLD))
             }

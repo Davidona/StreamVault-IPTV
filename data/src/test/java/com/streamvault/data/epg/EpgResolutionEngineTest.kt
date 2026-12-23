@@ -788,6 +788,27 @@ class EpgResolutionEngineTest {
         assertThat(byChannel.getValue(3L).sourceType).isEqualTo(EpgSourceType.NONE.name)
     }
 
+    @Test
+    fun `resolveForProvider_hiddenCategoryIsMatchedButNotCounted`() = runTest {
+        val hidden = makeChannel(id = 2, name = "Sky Sports 1", epgChannelId = "sky1").copy(categoryId = 50L)
+        whenever(channelDao.getByProviderSync(PROVIDER_ID)).thenReturn(listOf(hidden))
+        whenever(providerEpgSourceDao.getEnabledForProviderSync(PROVIDER_ID)).thenReturn(
+            listOf(ProviderEpgSourceEntity(id = 1, providerId = PROVIDER_ID, epgSourceId = SOURCE_1, priority = 0))
+        )
+        whenever(epgChannelDao.getBySources(listOf(SOURCE_1))).thenReturn(
+            listOf(EpgChannelEntity(id = 1, epgSourceId = SOURCE_1, xmltvChannelId = "sky1", displayName = "Sky"))
+        )
+        whenever(channelEpgMappingDao.getForProvider(PROVIDER_ID)).thenReturn(emptyList())
+
+        val summary = engine.resolveForProvider(PROVIDER_ID, hiddenLiveCategoryIds = setOf(50L))
+
+        assertThat(summary.totalChannels).isEqualTo(0)
+        assertThat(summary.exactIdMatches).isEqualTo(0)
+        val captor = argumentCaptor<List<ChannelEpgMappingEntity>>()
+        verify(channelEpgMappingDao).replaceForProvider(any(), captor.capture())
+        assertThat(captor.firstValue.single().xmltvChannelId).isEqualTo("sky1")
+    }
+
     private fun makeChannel(
         id: Long,
         name: String,
