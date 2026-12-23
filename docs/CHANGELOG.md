@@ -149,6 +149,7 @@ All notable product changes are recorded in this document.
 - Editing a playlist provider with a get.php link no longer changes it into a different kind of provider.
 - A channel matched by hand to a guide source that you turn off or remove now uses another guide instead of old data; the match returns when the source does.
 - "+1" channels no longer get the guide of the channel without the delay, and names with "+" now match names that spell out "Plus".
+- Channels matched to an extra guide source that has no listings for them now use another source or your provider's guide instead of showing nothing.
 
 ## [1.3.0]
 

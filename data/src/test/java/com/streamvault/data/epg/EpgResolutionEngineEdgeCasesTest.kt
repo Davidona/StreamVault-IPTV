@@ -56,6 +56,7 @@ class EpgResolutionEngineEdgeCasesTest {
     fun setup() {
         runTest {
             whenever(programDao.getChannelIdsWithPrograms(any(), any())).thenReturn(emptyList())
+            whenever(programDao.getForChannelsSync(any(), any(), any(), any())).thenReturn(emptyList())
             whenever(providerSnapshotDao.getConfig(any())).thenReturn(config())
             // Unstubbed list-returning DAO calls return null from Mockito; default them to empty.
             whenever(channelEpgMappingDao.getForProvider(any())).thenReturn(emptyList())
@@ -187,6 +188,44 @@ class EpgResolutionEngineEdgeCasesTest {
         assertThat(row.isManualOverride).isTrue()
         assertThat(row.epgSourceId).isEqualTo(SOURCE_1)
         assertThat(row.xmltvChannelId).isEqualTo("manual.1")
+    }
+
+    @Test
+    fun `a later source with programmes beats one that only declares the channel`() = runTest {
+        whenever(channelDao.getByProviderSync(PROVIDER_ID)).thenReturn(listOf(channel(1, "A", "a.id")))
+        whenever(providerEpgSourceDao.getEnabledForProviderSync(PROVIDER_ID)).thenReturn(
+            listOf(assignment(SOURCE_1, 0), assignment(SOURCE_2, 1))
+        )
+        whenever(epgChannelDao.getBySources(listOf(SOURCE_1, SOURCE_2))).thenReturn(
+            listOf(
+                EpgChannelEntity(id = 1, epgSourceId = SOURCE_1, xmltvChannelId = "a.id", displayName = "A"),
+                EpgChannelEntity(id = 2, epgSourceId = SOURCE_2, xmltvChannelId = "a.id", displayName = "A")
+            )
+        )
+        whenever(epgProgrammeDao.getChannelIdsForSource(SOURCE_2)).thenReturn(listOf("a.id"))
+
+        engine.resolveForProvider(PROVIDER_ID)
+
+        assertThat(replaced().single().epgSourceId).isEqualTo(SOURCE_2)
+    }
+
+    @Test
+    fun `an empty external match reads the provider guide unless the policy is external only`() = runTest {
+        whenever(channelEpgMappingDao.getForChannels(PROVIDER_ID, listOf(1L))).thenReturn(listOf(externalMapping(1, "x")))
+        whenever(channelDao.getGuideLookupsByIds(listOf(1L))).thenReturn(
+            listOf(ChannelGuideLookupEntity(id = 1, streamId = 0, epgChannelId = "own.id"))
+        )
+        whenever(epgProgrammeDao.getForChannels(SOURCE_1, listOf("x"), 0L, 10_000L)).thenReturn(emptyList())
+        whenever(programDao.getForChannelsSync(PROVIDER_ID, listOf("own.id"), 0L, 10_000L)).thenReturn(
+            listOf(ProgramBrowseEntity(providerId = PROVIDER_ID, channelId = "own.id", title = "Own", startTime = 1L, endTime = 2L))
+        )
+
+        val automatic = engine.getResolvedProgrammes(PROVIDER_ID, listOf(1L), 0L, 10_000L)
+        whenever(providerSnapshotDao.getConfig(PROVIDER_ID)).thenReturn(config(GuideSourcePolicy.EXTERNAL_ONLY))
+        val externalOnly = engine.getResolvedProgrammes(PROVIDER_ID, listOf(1L), 0L, 10_000L)
+
+        assertThat(automatic.getValue("own.id").map { it.title }).containsExactly("Own")
+        assertThat(externalOnly).isEmpty()
     }
 
     // ── tie breaks ─────────────────────────────────────────────────

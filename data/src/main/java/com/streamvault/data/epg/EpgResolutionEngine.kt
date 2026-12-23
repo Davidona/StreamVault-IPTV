@@ -32,6 +32,7 @@ import javax.inject.Singleton
  * 1. Manual override (future)
  * 2. External source with exact ID match (highest-priority source first)
  * 3. External source with normalized name match (highest-priority source first)
+ *    In 2 and 3 a guide channel that has programmes beats one that is only declared.
  * 4. Provider-native EPG if available
  * 5. No EPG
  *
@@ -138,6 +139,12 @@ class EpgResolutionEngine @Inject constructor(
             nameIndex[sourceId] = nameMap
         }
 
+        // Large merged guides declare many channels they carry no programmes for.
+        val idsWithProgrammes = sourceIds.associateWith { sourceId ->
+            epgProgrammeDao.getChannelIdsForSource(sourceId).orEmpty().toHashSet()
+        }
+        fun Pair<Long, String>.hasProgrammes() = second in idsWithProgrammes[first].orEmpty()
+
         // Check which channels have provider-native EPG data
         val providerEpgChannelIds = channels.mapNotNull { it.epgChannelId?.trim()?.takeIf(String::isNotEmpty) }
         val providerNativeChannelIds = if (providerEpgChannelIds.isNotEmpty()) {
@@ -191,53 +198,56 @@ class EpgResolutionEngine @Inject constructor(
             val automatic = run automatic@{
                 val channelEpgId = channel.epgChannelId?.trim()?.takeIf(String::isNotEmpty)
 
-                // 2. Try external sources in priority order — exact ID match
-                for (assignment in enabledAssignments) {
+                // 2 and 3. External sources in priority order: exact ID, then normalized name
+                val exactCandidates = enabledAssignments.mapNotNull { assignment ->
                     val sid = assignment.epgSourceId
-                    val index = exactIdIndex[sid] ?: continue
-                    val matchedXmltvId = channelEpgId?.let(index::lookup)
-                    if (matchedXmltvId != null) {
-                        exactIdMatches++
-                        return@automatic ChannelEpgMappingEntity(
-                            providerChannelId = channel.id,
-                            providerId = providerId,
-                            sourceType = EpgSourceType.EXTERNAL.name,
-                            epgSourceId = sid,
-                            xmltvChannelId = matchedXmltvId,
-                            matchType = EpgMatchType.EXACT_ID.name,
-                            confidence = 1.0f,
-                            matchedAt = now,
-                            failedAttempts = 0,
-                            source = "tvg_id",
-                            updatedAt = now
-                        )
-                    }
+                    channelEpgId?.let { exactIdIndex[sid]?.lookup(it) }?.let { sid to it }
                 }
-
-                // 3. Try external sources — normalized name match
                 val channelNormalizedName = EpgNameNormalizer.normalize(channel.name)
-                if (EpgNameNormalizer.isMatchableKey(channelNormalizedName)) {
-                    for (assignment in enabledAssignments) {
+                val nameCandidates = if (EpgNameNormalizer.isMatchableKey(channelNormalizedName)) {
+                    enabledAssignments.mapNotNull { assignment ->
                         val sid = assignment.epgSourceId
-                        val nIndex = nameIndex[sid] ?: continue
-                        val matchedXmltvId = nIndex[channelNormalizedName]
-                        if (matchedXmltvId != null) {
-                            normalizedNameMatches++
-                            return@automatic ChannelEpgMappingEntity(
-                                providerChannelId = channel.id,
-                                providerId = providerId,
-                                sourceType = EpgSourceType.EXTERNAL.name,
-                                epgSourceId = sid,
-                                xmltvChannelId = matchedXmltvId,
-                                matchType = EpgMatchType.NORMALIZED_NAME.name,
-                                confidence = 0.7f,
-                                matchedAt = now,
-                                failedAttempts = 0,
-                                source = "name_match",
-                                updatedAt = now
-                            )
-                        }
+                        nameIndex[sid]?.get(channelNormalizedName)?.let { sid to it }
                     }
+                } else {
+                    emptyList()
+                }
+                val exactWithProgrammes = exactCandidates.firstOrNull { it.hasProgrammes() }
+                val nameWithProgrammes = nameCandidates.firstOrNull { it.hasProgrammes() }
+                val exact = exactWithProgrammes
+                    ?: exactCandidates.firstOrNull().takeIf { nameWithProgrammes == null }
+                if (exact != null) {
+                    exactIdMatches++
+                    return@automatic ChannelEpgMappingEntity(
+                        providerChannelId = channel.id,
+                        providerId = providerId,
+                        sourceType = EpgSourceType.EXTERNAL.name,
+                        epgSourceId = exact.first,
+                        xmltvChannelId = exact.second,
+                        matchType = EpgMatchType.EXACT_ID.name,
+                        confidence = 1.0f,
+                        matchedAt = now,
+                        failedAttempts = 0,
+                        source = "tvg_id",
+                        updatedAt = now
+                    )
+                }
+                val byName = nameWithProgrammes ?: nameCandidates.firstOrNull()
+                if (byName != null) {
+                    normalizedNameMatches++
+                    return@automatic ChannelEpgMappingEntity(
+                        providerChannelId = channel.id,
+                        providerId = providerId,
+                        sourceType = EpgSourceType.EXTERNAL.name,
+                        epgSourceId = byName.first,
+                        xmltvChannelId = byName.second,
+                        matchType = EpgMatchType.NORMALIZED_NAME.name,
+                        confidence = 0.7f,
+                        matchedAt = now,
+                        failedAttempts = 0,
+                        source = "name_match",
+                        updatedAt = now
+                    )
                 }
 
                 // 4. Fall back to provider-native EPG
@@ -354,6 +364,7 @@ class EpgResolutionEngine @Inject constructor(
         }
 
         val result = mutableMapOf<String, List<Program>>()
+        val externalWithoutProgrammes = mutableListOf<ChannelEpgMappingEntity>()
 
         // Group external mappings by source
         val externalBySource = mappings
@@ -386,6 +397,8 @@ class EpgResolutionEngine @Inject constructor(
                     .orEmpty()
                 if (progs.isNotEmpty()) {
                     result[lookupKey] = progs
+                } else {
+                    externalWithoutProgrammes += mapping
                 }
             }
         }
@@ -393,8 +406,15 @@ class EpgResolutionEngine @Inject constructor(
         // For PROVIDER type, we don't need to query — the existing ProgramDao path
         // in EpgRepositoryImpl handles that. But we can include them here for completeness
         // of the resolved query path.
+        // An external match with nothing to show falls back to the provider's guide too, unless the
+        // policy allows external guides only.
         val providerMappings = if (allowsProviderNativeMappings(guideSourcePolicy)) {
-            mappings.filter { it.sourceType == EpgSourceType.PROVIDER.name && it.xmltvChannelId != null }
+            mappings.filter { it.sourceType == EpgSourceType.PROVIDER.name && it.xmltvChannelId != null } +
+                externalWithoutProgrammes.mapNotNull { mapping ->
+                    val epgId = channelById[mapping.providerChannelId]?.epgChannelId?.trim()
+                        ?.takeIf(String::isNotEmpty) ?: return@mapNotNull null
+                    mapping.copy(sourceType = EpgSourceType.PROVIDER.name, epgSourceId = null, xmltvChannelId = epgId)
+                }
         } else {
             emptyList()
         }

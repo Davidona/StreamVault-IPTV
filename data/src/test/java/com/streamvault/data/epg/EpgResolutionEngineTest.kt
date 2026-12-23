@@ -55,6 +55,7 @@ class EpgResolutionEngineTest {
     fun setup() {
         runTest {
             whenever(programDao.getChannelIdsWithPrograms(any(), any())).thenReturn(emptyList())
+            whenever(programDao.getForChannelsSync(any(), any(), any(), any())).thenReturn(emptyList())
             whenever(providerSnapshotDao.getConfig(any())).thenReturn(makeProviderConfig())
         }
         engine = EpgResolutionEngine(
