@@ -98,6 +98,20 @@ class SyncManagerM3uImporterTest {
         assertThat(fixture.finalized).isFalse()
     }
 
+    @Test
+    fun `relative entries resolve against the address after a redirect`() = runTest {
+        val fixture = fixture(
+            body = playlistEntry("News", "streams/news.ts").toByteArray(),
+            limits = CatalogSizeLimits(maxM3uDecompressedBytes = 4_096, maxM3uLineBytes = 1_024),
+            finalUrl = "https://cdn.example.net/lists/list.m3u"
+        )
+        val channels = captureChannels(fixture)
+
+        fixture.importer.importPlaylist(provider(), onProgress = null)
+
+        assertThat(channels().single().streamUrl).isEqualTo("https://cdn.example.net/lists/streams/news.ts")
+    }
+
     private suspend fun captureChannels(fixture: Fixture): () -> List<com.streamvault.data.local.entity.ChannelEntity> {
         val staged = mutableListOf<com.streamvault.data.local.entity.ChannelEntity>()
         doAnswer { invocation ->
@@ -736,6 +750,8 @@ class SyncManagerM3uImporterTest {
         reportedLength: Long = -1L,
         contentType: MediaType? = null,
         firstAttemptBody: (() -> ResponseBody)? = null,
+        // The address the response came from, when the server redirected.
+        finalUrl: String? = null,
         retryTransient: suspend (suspend () -> Unit) -> Unit = { operation -> operation() }
     ): Fixture {
         val store = mock<SyncCatalogStore>()
@@ -795,7 +811,9 @@ class SyncManagerM3uImporterTest {
                 val responseBody = firstAttemptBody?.takeIf { requestCount == 1 }?.invoke()
                     ?: TestResponseBody(body, reportedLength, contentType)
                 Response.Builder()
-                    .request(chain.request())
+                    .request(
+                        finalUrl?.let { chain.request().newBuilder().url(it).build() } ?: chain.request()
+                    )
                     .protocol(Protocol.HTTP_1_1)
                     .code(200)
                     .message("OK")

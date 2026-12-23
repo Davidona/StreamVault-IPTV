@@ -470,7 +470,7 @@ internal class SyncManagerM3uImporter(
                         enforceInvalidEntryRatio()
                         },
                         declaredCharset = streamed.declaredCharset,
-                        baseUrl = provider.m3uUrl.ifBlank { provider.serverUrl },
+                        baseUrl = streamed.baseUrl,
                         // Well-formed URLs with a scheme the player cannot open are not
                         // malformed input: warn about them instead of failing the ratio guard.
                         onUnsupportedUrl = {
@@ -647,6 +647,7 @@ internal class SyncManagerM3uImporter(
                             contentEncoding = response.header("Content-Encoding"),
                             contentLength = body.contentLength().takeIf { it >= 0L },
                             sourceName = urlStr,
+                            baseUrl = response.request.url.toString(),
                             declaredCharset = body.contentType()?.charset(null)
                         )
                     )
