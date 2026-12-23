@@ -284,6 +284,7 @@ All notable product changes are recorded in this document.
 - Deleting a saved group now asks you to confirm, and you are told if deleting or removing did not work.
 - Playing a partly captured recording stored on a network share now works after it failed or was cancelled.
 - Scheduling a long recording is no longer refused when earlier recordings in that time run one after another and a slot stays free.
+- Scheduling the same programme a second time no longer creates a duplicate recording.
 
 ## [1.3.0]
 

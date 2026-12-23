@@ -223,7 +223,7 @@ class RecordingManagerImplTest {
 
     @Test
     fun `scheduleRecording validates before inserting schedule`() = runBlocking {
-        val existing = scheduledRun(id = "existing")
+        val existing = scheduledRun(id = "existing").copy(channelId = 200L)
         runBlocking {
             whenever(recordingStorageDao.get()).thenReturn(defaultStorage(maxSimultaneousRecordings = 1))
             whenever(recordingRunDao.getOverlapping(any(), any())).thenReturn(listOf(existing))
@@ -264,6 +264,35 @@ class RecordingManagerImplTest {
         // Both busy moments are full, so one run is given up in each.
         assertThat(recordingsToReplace(runs, 7L, 2, null).map { it.id }).containsExactly("early", "late")
         assertThat(recordingsToReplace(listOf(early, late), 7L, 2, null)).isEmpty()
+    }
+
+    @Test
+    fun `scheduling the same programme twice keeps one recording`(): Unit = runBlocking {
+        val start = System.currentTimeMillis() + 3_600_000L
+        val existing = scheduledRun(id = "existing", startMs = start, endMs = start + 3_600_000L)
+        whenever(recordingStorageDao.get()).thenReturn(defaultStorage(maxSimultaneousRecordings = 1))
+        whenever(recordingRunDao.getOverlapping(any(), any())).thenReturn(listOf(existing))
+        val request = recordingRequest().copy(scheduledStartMs = start, scheduledEndMs = start + 3_600_000L)
+
+        val result = createManager().scheduleRecording(request)
+
+        assertThat((result as Result.Success).data.id).isEqualTo("existing")
+        verify(recordingRunDao, never()).insert(any())
+        verify(alarmScheduler, never()).scheduleStart(any(), any())
+    }
+
+    @Test
+    fun `scheduling another time window of the same channel adds a recording`(): Unit = runBlocking {
+        val start = System.currentTimeMillis() + 3_600_000L
+        val existing = scheduledRun(id = "existing", startMs = start, endMs = start + 3_600_000L)
+        whenever(recordingRunDao.getOverlapping(any(), any())).thenReturn(listOf(existing))
+        whenever(recordingScheduleDao.insert(any())).thenReturn(17L)
+        val request = recordingRequest().copy(scheduledStartMs = start, scheduledEndMs = start + 7_200_000L)
+
+        val result = createManager().scheduleRecording(request)
+
+        assertThat((result as Result.Success).data.id).isNotEqualTo("existing")
+        verify(recordingRunDao).insert(any())
     }
 
     @Test

@@ -8126,7 +8126,10 @@ internal suspend fun importScheduledRecordingBackups(
         }
         when (val result = recordingManager.scheduleRecording(scheduled.toRecordingRequest(provider.id))) {
             is Result.Success -> {
-                if (conflict != null && conflictStrategy == BackupConflictStrategy.REPLACE_EXISTING) {
+                // The same id means the existing schedule already is this one: keep it.
+                if (conflict != null && conflict.id != result.data.id &&
+                    conflictStrategy == BackupConflictStrategy.REPLACE_EXISTING
+                ) {
                     when (val cancelResult = recordingManager.cancelRecording(conflict.id)) {
                         is Result.Success -> existingSchedules.remove(conflict)
                         is Result.Error -> {

@@ -370,9 +370,10 @@ class RecordingManagerImpl @Inject constructor(
 
             val recurringRuleId = request.recurringRuleId
                 ?: request.recurrence.takeIf { it != RecordingRecurrence.NONE }?.let { UUID.randomUUID().toString() }
-            val run = persistScheduledRun(request, recurringRuleId)
+            val (run, isNew) = persistScheduledRun(request, recurringRuleId)
 
-            scheduleStartAlarmOrFail(run.id, run.scheduledStartMs)
+            // A run that was already there keeps its own alarm.
+            if (isNew) scheduleStartAlarmOrFail(run.id, run.scheduledStartMs)
             run.toStandaloneDomain()
         }.fold(
             onSuccess = { Result.success(it) },
@@ -1966,10 +1967,31 @@ class RecordingManagerImpl @Inject constructor(
         }
     }
 
+    /**
+     * A pending or running recording that already covers exactly what [request] asks for. Two
+     * requests for a programme that is on air both mean "from now", so only their end has to match.
+     */
+    private suspend fun findSameRecording(request: RecordingRequest): RecordingRunEntity? {
+        val nowMs = System.currentTimeMillis()
+        return plannedRunsOverlapping(request.scheduledStartMs, request.scheduledEndMs).firstOrNull { run ->
+            if (run.providerId != request.providerId || run.channelId != request.channelId) return@firstOrNull false
+            // A series is not covered by a single recording of its first airing.
+            if (request.recurrence != RecordingRecurrence.NONE && run.recurrence != request.recurrence) {
+                return@firstOrNull false
+            }
+            val (startMs, endMs) = programmeWindow(run)
+            endMs == request.scheduledEndMs &&
+                (startMs == request.scheduledStartMs ||
+                    (startMs <= nowMs && request.scheduledStartMs <= nowMs))
+        }
+    }
+
+    /** Returns the run and whether it is new. */
     private suspend fun persistScheduledRun(
         request: RecordingRequest,
         recurringRuleId: String?
-    ): RecordingRunEntity = recordingMutex.withLock {
+    ): Pair<RecordingRunEntity, Boolean> = recordingMutex.withLock {
+        findSameRecording(request)?.let { return@withLock it to false }
         validateRecordingWindowOrThrow(request.scheduledStartMs, request.scheduledEndMs, request.providerId)
         transactionRunner.inTransaction {
             val scheduleId = recordingScheduleDao.insert(
@@ -1985,7 +2007,7 @@ class RecordingManagerImpl @Inject constructor(
                 request = request.copy(recurringRuleId = recurringRuleId)
             )
             recordingRunDao.insert(run)
-            run
+            run to true
         }
     }
 
