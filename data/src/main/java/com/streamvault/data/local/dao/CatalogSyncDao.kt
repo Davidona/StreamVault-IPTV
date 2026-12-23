@@ -1172,11 +1172,11 @@ interface CatalogSyncDao {
         WHERE stage.session_id = :sessionId
           AND stage.provider_id = :providerId
           AND stage.rowid BETWEEN :fromKey AND :toKey
-          AND NOT EXISTS (
-              SELECT 1
+          -- Not NOT EXISTS: no index matches the key expression, so it would scan the series per staged row.
+          AND stage.provider_series_key NOT IN (
+              SELECT COALESCE(NULLIF(existing.provider_series_id, ''), CAST(existing.series_id AS TEXT))
               FROM series AS existing
-              WHERE existing.provider_id = stage.provider_id
-                AND COALESCE(NULLIF(existing.provider_series_id, ''), CAST(existing.series_id AS TEXT)) = stage.provider_series_key
+              WHERE existing.provider_id = :providerId
           )
         """
     )
