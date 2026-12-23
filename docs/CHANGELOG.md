@@ -535,6 +535,7 @@ All notable product changes are recorded in this document.
 - Stremio titles and catch-up programmes opened in another player app now show up in your watch history and recent channels.
 - A single stream from a server whose name contains an underscore now shows that name.
 - A split screen tile that fails while playing now explains why in your language instead of showing technical English text.
+- Split screen now keeps to the connection limit of Stalker portals that allow more than one stream.
 
 ## [1.3.0]
 

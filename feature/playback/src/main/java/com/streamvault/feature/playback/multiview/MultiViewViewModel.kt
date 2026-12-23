@@ -20,6 +20,7 @@ import com.streamvault.domain.model.matchesNameSearch
 import com.streamvault.domain.model.LiveWatchSample
 import com.streamvault.domain.model.liveWatchTargetOrNull
 import com.streamvault.domain.model.Result
+import com.streamvault.domain.model.LegacyProvider
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.feature.playback.player.resolvePlaybackErrorMessage
 import com.streamvault.domain.model.RecordingStatus
@@ -212,9 +213,7 @@ class MultiViewViewModel @Inject constructor(
                 val nextLimits = buildMap<Long, Int> {
                     providerIds.forEach { providerId ->
                         providerRepository.getProvider(providerId)
-                            ?.takeIf { it.type == ProviderType.XTREAM_CODES }
-                            ?.maxConnections
-                            ?.takeIf { it > 0 }
+                            ?.let(::splitScreenConnectionLimit)
                             ?.let { put(providerId, it) }
                     }
                 }
@@ -1372,6 +1371,14 @@ class MultiViewViewModel @Inject constructor(
             MultiViewPerformanceMode.MAXIMUM -> R.string.multiview_policy_maximum
         }
     )
+}
+
+/** The account's cap on streams at once, or null when it is not known. */
+internal fun splitScreenConnectionLimit(provider: LegacyProvider): Int? = when (provider.type) {
+    ProviderType.XTREAM_CODES -> provider.maxConnections.takeIf { it > 0 }
+    // A portal that reports no cap is stored as 1, so only a higher number is known to be real.
+    ProviderType.STALKER_PORTAL -> provider.maxConnections.takeIf { it > 1 }
+    ProviderType.M3U, ProviderType.JELLYFIN -> null
 }
 
 /**

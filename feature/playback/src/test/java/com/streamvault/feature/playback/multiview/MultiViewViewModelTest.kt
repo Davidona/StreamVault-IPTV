@@ -361,6 +361,17 @@ class MultiViewViewModelTest {
     }
 
     @Test
+    fun `a portal's cap applies only when it can be told from the stored default`() {
+        fun portal(maxConnections: Int) = LegacyProvider(
+            id = 7L, name = "Portal", type = ProviderType.STALKER_PORTAL,
+            serverUrl = "http://example.test", maxConnections = maxConnections
+        )
+
+        assertThat(splitScreenConnectionLimit(portal(2))).isEqualTo(2)
+        assertThat(splitScreenConnectionLimit(portal(1))).isNull()
+    }
+
+    @Test
     fun `a tile shows the app's wording and not the player's error text`() {
         val failed = MultiViewSlot(index = 0, channel = channel(1))
             .withEngineError(PlayerError.NetworkError("Unable to resolve host"), mock(), "Network problem")
