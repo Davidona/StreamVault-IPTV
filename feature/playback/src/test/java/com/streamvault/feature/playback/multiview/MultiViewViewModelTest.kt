@@ -5,7 +5,9 @@ import android.app.ActivityManager
 import android.content.Context
 import android.media.AudioManager
 import androidx.lifecycle.ViewModel
+import com.streamvault.domain.manager.ActiveRecordingConnection
 import com.streamvault.domain.manager.ParentalControlManager
+import com.streamvault.domain.manager.RecordingManager
 import com.streamvault.domain.manager.ParentalControlSessionState
 import com.streamvault.domain.manager.ParentalControlSessionStore
 import com.streamvault.domain.model.ActiveLiveSource
@@ -14,7 +16,11 @@ import com.streamvault.domain.model.CombinedM3uProfile
 import com.streamvault.domain.model.CombinedM3uProfileMember
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.Favorite
+import com.streamvault.domain.model.LegacyProvider
 import com.streamvault.domain.model.PlaybackHistory
+import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.model.RecordingItem
+import com.streamvault.domain.model.RecordingStatus
 import com.streamvault.domain.repository.CombinedM3uRepository
 import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.domain.repository.FavoriteRepository
@@ -65,6 +71,7 @@ class MultiViewViewModelTest {
     private val parentalControl: ParentalControlManager = mock()
     private val unlockParentalCategory: UnlockParentalCategory = mock()
     private val downloadManager: com.streamvault.domain.repository.DownloadManager = mock()
+    private val recordingManager: RecordingManager = mock()
 
     @Before
     fun setUp() {
@@ -89,6 +96,7 @@ class MultiViewViewModelTest {
         whenever(preferences.lastActiveProviderId).thenReturn(flowOf(null))
         whenever(providers.getActiveProvider()).thenReturn(flowOf(null))
         whenever(combined.getActiveLiveSource()).thenReturn(flowOf(null))
+        whenever(recordingManager.observeRecordingItems()).thenReturn(flowOf(emptyList()))
     }
 
     @After
@@ -237,6 +245,66 @@ class MultiViewViewModelTest {
             MultiViewSlotAdmission.Active,
             null
         ).inOrder()
+    }
+
+    @Test
+    fun planMultiViewSlotAdmission_leavesRoomForRunningRecordings() {
+        val tiles = listOf(channel(1).copy(providerId = 7), channel(2).copy(providerId = 7), null, null)
+
+        val plan = planMultiViewSlotAdmission(
+            channels = tiles,
+            deviceActiveSlotLimit = 4,
+            providerConnectionLimits = mapOf(7L to 2),
+            providerRecordingConnections = mapOf(7L to 1)
+        )
+
+        assertThat(plan).containsExactly(
+            MultiViewSlotAdmission.Active,
+            MultiViewSlotAdmission.HeldByRecording(2),
+            null,
+            null
+        ).inOrder()
+    }
+
+    @Test
+    fun initSlots_holdsATileWhileARecordingUsesTheConnection() {
+        whenever(preferences.multiViewRespectProviderConnectionLimit).thenReturn(flowOf(true))
+        whenever(preferences.multiViewPerformanceMode).thenReturn(flowOf(MultiViewPerformanceMode.MAXIMUM.name))
+        val recording = RecordingItem(
+            id = "rec",
+            providerId = 7L,
+            channelId = 9L,
+            channelName = "Nine",
+            streamUrl = "https://example.test/9.ts",
+            scheduledStartMs = 0L,
+            scheduledEndMs = 1L,
+            status = RecordingStatus.RECORDING
+        )
+        whenever(recordingManager.observeRecordingItems()).thenReturn(flowOf(listOf(recording)))
+        kotlinx.coroutines.runBlocking {
+            whenever(providers.getProvider(7L)).thenReturn(
+                LegacyProvider(
+                    id = 7L,
+                    name = "Seven",
+                    type = ProviderType.XTREAM_CODES,
+                    serverUrl = "https://example.test",
+                    maxConnections = 2
+                )
+            )
+            whenever(recordingManager.getActiveRecordingConnections(7L))
+                .thenReturn(listOf(ActiveRecordingConnection("rec", 7L, 9L, "Nine")))
+        }
+        manager.setSlots(listOf(channel(1).copy(providerId = 7), channel(2).copy(providerId = 7), null, null))
+        val viewModel = createViewModel()
+        dispatcher.scheduler.runCurrent()
+
+        viewModel.initSlots()
+        dispatcher.scheduler.runCurrent()
+
+        assertThat(viewModel.uiState.value.slots[0].performanceBlockedReason).isNull()
+        assertThat(viewModel.uiState.value.slots[1].performanceBlockedReason)
+            .isEqualTo("res:${R.string.multiview_held_recording}")
+        clear(viewModel)
     }
 
     @Test
@@ -551,7 +619,8 @@ class MultiViewViewModelTest {
         hardwareDecoderCapacity = object : HardwareDecoderCapacity {
             override fun maxConcurrentDecoders() = Int.MAX_VALUE
         },
-        downloadManager = downloadManager
+        downloadManager = downloadManager,
+        recordingManager = recordingManager
     )
 
     private fun channel(id: Long) = Channel(

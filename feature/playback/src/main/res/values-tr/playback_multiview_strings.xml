@@ -55,6 +55,7 @@
     <string name="multiview_no_channels">Kanal bulunamadı</string>
     <string name="multiview_replace_back">Geri</string>
     <string name="multiview_held_provider_limit">Sağlayıcının bağlantı sınırı nedeniyle bekletiliyor (en fazla yayın: %1$d).</string>
+    <string name="multiview_held_recording">Bekletiliyor: bir kayıt sağlayıcının bir bağlantısını kullanıyor (en fazla yayın: %1$d).</string>
     <string name="multiview_held_device_policy">Bu cihaz katmanı için “%1$s” politikası nedeniyle bekletiliyor.</string>
     <string name="multiview_throttled_thermal">Isı baskısı, Bölünmüş Ekran’ın ek yuvaları beklemede tutmasına neden oldu.</string>
     <string name="multiview_throttled_load">Sürekli yük, Bölünmüş Ekran’ın bu cihazdaki etkin kod çözücü sayısını azaltmasına neden oldu.</string>

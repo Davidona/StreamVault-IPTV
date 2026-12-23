@@ -54,6 +54,7 @@
     <string name="multiview_no_channels">No se encontraron canales</string>
     <string name="multiview_replace_back">Atrás</string>
     <string name="multiview_held_provider_limit">En espera por el límite de conexiones del proveedor (máx. de transmisiones: %1$d).</string>
+    <string name="multiview_held_recording">En espera: una grabación está usando una conexión del proveedor (máx. de transmisiones: %1$d).</string>
     <string name="multiview_held_device_policy">En espera por la política «%1$s» de este nivel de dispositivo.</string>
     <string name="multiview_throttled_thermal">La carga térmica obligó a la pantalla dividida a dejar los espacios adicionales en espera.</string>
     <string name="multiview_throttled_load">La carga sostenida obligó a la pantalla dividida a reducir los decodificadores activos en este dispositivo.</string>

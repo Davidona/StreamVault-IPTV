@@ -54,6 +54,7 @@
     <string name="multiview_no_channels">Nem található csatorna</string>
     <string name="multiview_replace_back">Vissza</string>
     <string name="multiview_held_provider_limit">A szolgáltató kapcsolatkorlátja miatt visszatartva (legfeljebb %1$d adatfolyam).</string>
+    <string name="multiview_held_recording">Visszatartva: egy felvétel a szolgáltató egyik kapcsolatát használja (legfeljebb %1$d adatfolyam).</string>
     <string name="multiview_held_device_policy">A készülékszint „%1$s” szabálya miatt visszatartva.</string>
     <string name="multiview_throttled_thermal">A hőterhelés miatt az osztott képernyő a további helyeket készenlétben tartja.</string>
     <string name="multiview_throttled_load">A tartós terhelés miatt az osztott képernyő csökkentette az aktív dekódereket ezen az eszközön.</string>

@@ -54,6 +54,7 @@
     <string name="multiview_no_channels">Δεν βρέθηκαν κανάλια</string>
     <string name="multiview_replace_back">Πίσω</string>
     <string name="multiview_held_provider_limit">Σε αναμονή λόγω του ορίου συνδέσεων του παρόχου (μέγ. ροές: %1$d).</string>
+    <string name="multiview_held_recording">Σε αναμονή: μια εγγραφή χρησιμοποιεί μία σύνδεση του παρόχου (μέγ. ροές: %1$d).</string>
     <string name="multiview_held_device_policy">Σε αναμονή λόγω της πολιτικής «%1$s» για αυτήν την κατηγορία συσκευής.</string>
     <string name="multiview_throttled_thermal">Η θερμική πίεση ανάγκασε τη διαιρεμένη οθόνη να κρατήσει τις επιπλέον θέσεις σε αναμονή.</string>
     <string name="multiview_throttled_load">Το συνεχές φορτίο ανάγκασε τη διαιρεμένη οθόνη να μειώσει τους ενεργούς αποκωδικοποιητές σε αυτήν τη συσκευή.</string>

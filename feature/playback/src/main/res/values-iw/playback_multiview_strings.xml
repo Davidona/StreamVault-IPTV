@@ -54,6 +54,7 @@
     <string name="multiview_no_channels">לא נמצאו ערוצים</string>
     <string name="multiview_replace_back">חזרה</string>
     <string name="multiview_held_provider_limit">הוחזק בגלל מגבלת החיבורים של הספק (מקסימום שידורים: %1$d).</string>
+    <string name="multiview_held_recording">הוחזק: הקלטה משתמשת באחד החיבורים של הספק (מקסימום שידורים: %1$d).</string>
     <string name="multiview_held_device_policy">הוחזק בגלל מדיניות „%1$s” עבור רמת המכשיר הזו.</string>
     <string name="multiview_throttled_thermal">עומס תרמי אילץ את המסך המפוצל להשאיר משבצות נוספות במצב המתנה.</string>
     <string name="multiview_throttled_load">עומס מתמשך אילץ את המסך המפוצל להפחית מפענחים פעילים במכשיר זה.</string>

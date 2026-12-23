@@ -54,6 +54,7 @@
     <string name="multiview_no_channels">Walang nahanap na channel</string>
     <string name="multiview_replace_back">Bumalik</string>
     <string name="multiview_held_provider_limit">Pinigilan dahil sa limitasyon ng koneksyon ng provider (pinakamaraming stream: %1$d).</string>
+    <string name="multiview_held_recording">Pinigilan: may recording na gumagamit ng koneksyon ng provider (pinakamaraming stream: %1$d).</string>
     <string name="multiview_held_device_policy">Pinigilan ng patakarang %1$s para sa antas ng device na ito.</string>
     <string name="multiview_throttled_thermal">Pinilit ng thermal pressure ang Split Screen na ilagay sa standby ang mga karagdagang slot.</string>
     <string name="multiview_throttled_load">Pinilit ng tuloy-tuloy na load ang Split Screen na bawasan ang mga aktibong decoder sa device na ito.</string>

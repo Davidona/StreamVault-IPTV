@@ -54,6 +54,7 @@
     <string name="multiview_no_channels">Saluran tidak ditemukan</string>
     <string name="multiview_replace_back">Kembali</string>
     <string name="multiview_held_provider_limit">Ditahan karena batas koneksi penyedia (maks. siaran: %1$d).</string>
+    <string name="multiview_held_recording">Ditahan: sebuah rekaman sedang memakai koneksi penyedia (maks. siaran: %1$d).</string>
     <string name="multiview_held_device_policy">Ditahan oleh kebijakan %1$s untuk tingkat perangkat ini.</string>
     <string name="multiview_throttled_thermal">Tekanan panas membuat Layar Terpisah menahan slot tambahan dalam mode siaga.</string>
     <string name="multiview_throttled_load">Beban berkelanjutan membuat Layar Terpisah mengurangi dekoder aktif di perangkat ini.</string>

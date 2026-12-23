@@ -12,6 +12,7 @@ import com.streamvault.player.applyLivePlaybackQualityLimits
 import com.streamvault.player.di.AuxiliaryPlayerEngine
 import com.streamvault.domain.playback.associateByAnyRawId
 import com.streamvault.domain.manager.ParentalControlManager
+import com.streamvault.domain.manager.RecordingManager
 import com.streamvault.domain.model.ActiveLiveSource
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.Channel
@@ -20,6 +21,7 @@ import com.streamvault.domain.model.LiveWatchSample
 import com.streamvault.domain.model.liveWatchTargetOrNull
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.model.RecordingStatus
 import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.domain.repository.CombinedM3uRepository
 import com.streamvault.domain.repository.DownloadManager
@@ -45,6 +47,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.isActive
@@ -67,7 +70,8 @@ class MultiViewViewModel @Inject constructor(
     private val parentalControlManager: ParentalControlManager,
     private val unlockParentalCategory: UnlockParentalCategory,
     private val hardwareDecoderCapacity: HardwareDecoderCapacity,
-    private val downloadManager: DownloadManager
+    private val downloadManager: DownloadManager,
+    private val recordingManager: RecordingManager
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MultiViewUiState())
@@ -86,6 +90,8 @@ class MultiViewViewModel @Inject constructor(
     private var runtimeActiveSlotLimit: Int = MultiViewManager.MAX_SLOTS
     /** Connection caps of the providers whose channels are in the tiles (Xtream only), by provider id. */
     private var providerConnectionLimits: Map<Long, Int> = emptyMap()
+    /** Connections running recordings hold on those providers. A tile never shares one with a recording. */
+    private var providerRecordingConnections: Map<Long, Int> = emptyMap()
     private var sustainedStressSamples: Int = 0
     private var stableSamples: Int = 0
     private var lastPolicyAdjustmentAt: Long = 0L
@@ -189,14 +195,19 @@ class MultiViewViewModel @Inject constructor(
             // providers), not to the app's active provider.
             combine(
                 multiViewManager.slots,
-                preferencesRepository.multiViewRespectProviderConnectionLimit
-            ) { slotChannels, respectProviderLimit ->
-                if (!respectProviderLimit) {
+                preferencesRepository.multiViewRespectProviderConnectionLimit,
+                // Only which recordings are running matters; progress writes re-emit the list.
+                recordingManager.observeRecordingItems().map { items ->
+                    items.filter { it.status == RecordingStatus.RECORDING }.map { it.id }.toSet()
+                }.distinctUntilChanged()
+            ) { slotChannels, respectProviderLimit, runningRecordings ->
+                val providerIds = if (!respectProviderLimit) {
                     emptyList()
                 } else {
                     slotChannels.mapNotNull { channel -> channel?.providerId?.takeIf { it > 0L } }.distinct()
                 }
-            }.distinctUntilChanged().collectLatest { providerIds ->
+                providerIds to runningRecordings
+            }.distinctUntilChanged().collectLatest { (providerIds, _) ->
                 val nextLimits = buildMap<Long, Int> {
                     providerIds.forEach { providerId ->
                         providerRepository.getProvider(providerId)
@@ -206,8 +217,12 @@ class MultiViewViewModel @Inject constructor(
                             ?.let { put(providerId, it) }
                     }
                 }
-                if (providerConnectionLimits != nextLimits) {
+                val nextRecordings = nextLimits.keys.associateWith { providerId ->
+                    recordingManager.getActiveRecordingConnections(providerId).size
+                }.filterValues { it > 0 }
+                if (providerConnectionLimits != nextLimits || providerRecordingConnections != nextRecordings) {
                     providerConnectionLimits = nextLimits
+                    providerRecordingConnections = nextRecordings
                     if (multiViewManager.hasAnyChannel) {
                         restartPlaybackIfActive()
                     }
@@ -338,6 +353,7 @@ class MultiViewViewModel @Inject constructor(
             channels = channels,
             deviceActiveSlotLimit = deviceActiveSlotLimit(),
             providerConnectionLimits = providerConnectionLimits,
+            providerRecordingConnections = providerRecordingConnections,
             failedSlots = channels.indices.filterTo(mutableSetOf()) { index ->
                 channels[index] != null && failedTileChannels[index] == channels[index]?.id
             }
@@ -348,6 +364,8 @@ class MultiViewViewModel @Inject constructor(
                     MultiViewSlotAdmission.Active, null -> null
                     is MultiViewSlotAdmission.HeldByProvider ->
                         context.getString(R.string.multiview_held_provider_limit, admission.limit)
+                    is MultiViewSlotAdmission.HeldByRecording ->
+                        context.getString(R.string.multiview_held_recording, admission.limit)
                     MultiViewSlotAdmission.HeldByDevice ->
                         context.getString(
                             R.string.multiview_held_device_policy,
@@ -1426,19 +1444,22 @@ internal sealed interface MultiViewSlotAdmission {
     data object Active : MultiViewSlotAdmission
     data object HeldByDevice : MultiViewSlotAdmission
     data class HeldByProvider(val limit: Int) : MultiViewSlotAdmission
+    /** The provider would have had a connection for this tile, but a recording is using it. */
+    data class HeldByRecording(val limit: Int) : MultiViewSlotAdmission
 }
 
 /**
  * Decides which occupied tiles run. A tile runs while the device has an active slot left and its
  * own provider has a connection left; [providerConnectionLimits] holds the cap of each tile's
- * provider (absent means unlimited). Tiles are served in tile order, those in [failedSlots] last,
+ * provider (absent means unlimited) and [providerRecordingConnections] how many of those recordings hold. Tiles are served in tile order, those in [failedSlots] last,
  * so a failed tile never takes the place of one that plays.
  */
 internal fun planMultiViewSlotAdmission(
     channels: List<Channel?>,
     deviceActiveSlotLimit: Int,
     providerConnectionLimits: Map<Long, Int>,
-    failedSlots: Set<Int> = emptySet()
+    failedSlots: Set<Int> = emptySet(),
+    providerRecordingConnections: Map<Long, Int> = emptyMap()
 ): List<MultiViewSlotAdmission?> {
     var activeCount = 0
     val activeByProvider = mutableMapOf<Long, Int>()
@@ -1451,6 +1472,9 @@ internal fun planMultiViewSlotAdmission(
             activeCount >= deviceActiveSlotLimit -> MultiViewSlotAdmission.HeldByDevice
             providerLimit != null && providerActive >= providerLimit ->
                 MultiViewSlotAdmission.HeldByProvider(providerLimit)
+            providerLimit != null &&
+                providerActive >= providerLimit - providerRecordingConnections.getOrDefault(channel.providerId, 0) ->
+                MultiViewSlotAdmission.HeldByRecording(providerLimit)
             else -> {
                 activeCount++
                 activeByProvider[channel.providerId] = providerActive + 1

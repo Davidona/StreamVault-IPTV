@@ -54,6 +54,7 @@
     <string name="multiview_no_channels">Tiada saluran ditemui</string>
     <string name="multiview_replace_back">Kembali</string>
     <string name="multiview_held_provider_limit">Ditahan oleh had sambungan pembekal (strim maksimum: %1$d).</string>
+    <string name="multiview_held_recording">Ditahan: satu rakaman sedang menggunakan sambungan pembekal (strim maksimum: %1$d).</string>
     <string name="multiview_held_device_policy">Ditahan oleh dasar %1$s untuk tahap peranti ini.</string>
     <string name="multiview_throttled_thermal">Tekanan haba memaksa Skrin Terbahagi menahan slot tambahan dalam siap sedia.</string>
     <string name="multiview_throttled_load">Beban berterusan memaksa Skrin Terbahagi mengurangkan penyahkod aktif pada peranti ini.</string>

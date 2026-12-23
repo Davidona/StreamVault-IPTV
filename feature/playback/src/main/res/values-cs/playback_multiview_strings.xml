@@ -54,6 +54,7 @@
     <string name="multiview_no_channels">Nebyly nalezeny žádné kanály</string>
     <string name="multiview_replace_back">Zpět</string>
     <string name="multiview_held_provider_limit">Pozastaveno kvůli limitu připojení poskytovatele (max. streamů: %1$d).</string>
+    <string name="multiview_held_recording">Pozastaveno: nahrávání využívá jedno z připojení poskytovatele (max. streamů: %1$d).</string>
     <string name="multiview_held_device_policy">Pozastaveno zásadou „%1$s“ pro tuto třídu zařízení.</string>
     <string name="multiview_throttled_thermal">Kvůli přehřátí musela rozdělená obrazovka ponechat další pozice v pohotovostním režimu.</string>
     <string name="multiview_throttled_load">Trvalé zatížení přinutilo rozdělenou obrazovku snížit počet aktivních dekodérů v tomto zařízení.</string>

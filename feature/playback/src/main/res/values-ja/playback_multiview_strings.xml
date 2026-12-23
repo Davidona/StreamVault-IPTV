@@ -54,6 +54,7 @@
     <string name="multiview_no_channels">チャンネルが見つかりません</string>
     <string name="multiview_replace_back">戻る</string>
     <string name="multiview_held_provider_limit">プロバイダーの接続数上限により保留されています（最大ストリーム数: %1$d）。</string>
+    <string name="multiview_held_recording">録画がプロバイダーの接続を使用しているため保留されています（最大ストリーム数: %1$d）。</string>
     <string name="multiview_held_device_policy">このデバイス階層の「%1$s」ポリシーにより保留されています。</string>
     <string name="multiview_throttled_thermal">温度上昇のため、分割画面は追加のスロットをスタンバイにしました。</string>
     <string name="multiview_throttled_load">高負荷が続いたため、分割画面はこのデバイスのアクティブなデコーダーを減らしました。</string>

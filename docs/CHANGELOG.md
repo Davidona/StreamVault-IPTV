@@ -413,6 +413,7 @@ All notable product changes are recorded in this document.
 - Swiping up to raise the volume on a phone now also turns off the player's mute.
 - The Stop button on a remote now stops playback even when the controls or a panel are open.
 - With TalkBack on, player controls no longer disappear while you are still using them, and the system's time-to-take-action setting is respected.
+- Multi-view now leaves room for a running recording within your provider's connection limit, and the held tile says a recording is using the connection.
 
 ## [1.3.0]
 

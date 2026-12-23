@@ -54,6 +54,7 @@
     <string name="multiview_no_channels">Nu s-a găsit niciun canal</string>
     <string name="multiview_replace_back">Înapoi</string>
     <string name="multiview_held_provider_limit">Reținut din cauza limitei de conexiuni a furnizorului (fluxuri max.: %1$d).</string>
+    <string name="multiview_held_recording">Reținut: o înregistrare folosește o conexiune a furnizorului (fluxuri max.: %1$d).</string>
     <string name="multiview_held_device_policy">Reținut de politica „%1$s” pentru acest nivel de dispozitiv.</string>
     <string name="multiview_throttled_thermal">Încălzirea excesivă a forțat ecranul divizat să țină sloturile suplimentare în standby.</string>
     <string name="multiview_throttled_load">Încărcarea susținută a forțat ecranul divizat să reducă decodoarele active de pe acest dispozitiv.</string>

@@ -54,6 +54,7 @@
     <string name="multiview_no_channels">Keine Sender gefunden</string>
     <string name="multiview_replace_back">Zurück</string>
     <string name="multiview_held_provider_limit">Wegen des Verbindungslimits des Anbieters zurückgehalten (max. Streams: %1$d).</string>
+    <string name="multiview_held_recording">Zurückgehalten: Eine Aufnahme belegt eine Verbindung des Anbieters (max. Streams: %1$d).</string>
     <string name="multiview_held_device_policy">Durch die Richtlinie „%1$s“ für diese Geräteklasse zurückgehalten.</string>
     <string name="multiview_throttled_thermal">Wegen thermischer Belastung hält der geteilte Bildschirm zusätzliche Plätze im Standby.</string>
     <string name="multiview_throttled_load">Durch anhaltende Last hat der geteilte Bildschirm die aktiven Decoder auf diesem Gerät reduziert.</string>

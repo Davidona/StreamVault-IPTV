@@ -54,6 +54,7 @@
     <string name="multiview_no_channels">कोई चैनल नहीं मिला</string>
     <string name="multiview_replace_back">वापस</string>
     <string name="multiview_held_provider_limit">प्रदाता की कनेक्शन सीमा के कारण रोका गया (अधिकतम स्ट्रीम: %1$d)।</string>
+    <string name="multiview_held_recording">रोका गया: एक रिकॉर्डिंग प्रदाता का एक कनेक्शन इस्तेमाल कर रही है (अधिकतम स्ट्रीम: %1$d)।</string>
     <string name="multiview_held_device_policy">इस डिवाइस स्तर की “%1$s” नीति के कारण रोका गया।</string>
     <string name="multiview_throttled_thermal">थर्मल दबाव के कारण स्प्लिट स्क्रीन को अतिरिक्त स्लॉट स्टैंडबाय में रखने पड़े।</string>
     <string name="multiview_throttled_load">लगातार लोड के कारण स्प्लिट स्क्रीन को इस डिवाइस पर सक्रिय डिकोडर कम करने पड़े।</string>

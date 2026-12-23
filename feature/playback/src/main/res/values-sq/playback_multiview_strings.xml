@@ -54,6 +54,7 @@
     <string name="multiview_no_channels">Nuk u gjetën kanale</string>
     <string name="multiview_replace_back">Prapa</string>
     <string name="multiview_held_provider_limit">I mbajtur për shkak të kufirit të lidhjeve të ofruesit (maks. transmetime: %1$d).</string>
+    <string name="multiview_held_recording">I mbajtur: një regjistrim po përdor një lidhje të ofruesit (maks. transmetime: %1$d).</string>
     <string name="multiview_held_device_policy">I mbajtur nga politika «%1$s» për këtë nivel pajisjeje.</string>
     <string name="multiview_throttled_thermal">Presioni termik e detyroi ekranin e ndarë t’i mbajë vendet shtesë në gatishmëri.</string>
     <string name="multiview_throttled_load">Ngarkesa e vazhdueshme e detyroi ekranin e ndarë të ulë dekoduesit aktivë në këtë pajisje.</string>

@@ -54,6 +54,7 @@
     <string name="multiview_no_channels">Fant ingen kanaler</string>
     <string name="multiview_replace_back">Tilbake</string>
     <string name="multiview_held_provider_limit">Holdt tilbake av leverandørens tilkoblingsgrense (maks. strømmer: %1$d).</string>
+    <string name="multiview_held_recording">Holdt tilbake: et opptak bruker en av leverandørens tilkoblinger (maks. strømmer: %1$d).</string>
     <string name="multiview_held_device_policy">Holdt tilbake av «%1$s»-regelen for dette enhetsnivået.</string>
     <string name="multiview_throttled_thermal">Varmebelastning tvang delt skjerm til å holde ekstra plasser i hvilemodus.</string>
     <string name="multiview_throttled_load">Vedvarende belastning tvang delt skjerm til å redusere aktive dekodere på denne enheten.</string>

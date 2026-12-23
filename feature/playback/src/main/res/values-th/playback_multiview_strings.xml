@@ -54,6 +54,7 @@
     <string name="multiview_no_channels">ไม่พบช่อง</string>
     <string name="multiview_replace_back">ย้อนกลับ</string>
     <string name="multiview_held_provider_limit">ถูกระงับเนื่องจากขีดจำกัดการเชื่อมต่อของผู้ให้บริการ (สตรีมสูงสุด: %1$d)</string>
+    <string name="multiview_held_recording">ถูกระงับเนื่องจากมีการบันทึกใช้การเชื่อมต่อของผู้ให้บริการอยู่ (สตรีมสูงสุด: %1$d)</string>
     <string name="multiview_held_device_policy">ถูกระงับโดยนโยบาย “%1$s” สำหรับระดับอุปกรณ์นี้</string>
     <string name="multiview_throttled_thermal">ความร้อนสูงทำให้หน้าจอแยกต้องพักช่องเพิ่มเติมไว้ในโหมดสแตนด์บาย</string>
     <string name="multiview_throttled_load">โหลดที่สูงต่อเนื่องทำให้หน้าจอแยกต้องลดจำนวนตัวถอดรหัสที่ทำงานบนอุปกรณ์นี้</string>

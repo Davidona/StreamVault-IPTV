@@ -54,6 +54,7 @@
     <string name="multiview_no_channels">Không tìm thấy kênh</string>
     <string name="multiview_replace_back">Quay lại</string>
     <string name="multiview_held_provider_limit">Bị giữ lại do giới hạn kết nối của nhà cung cấp (số luồng tối đa: %1$d).</string>
+    <string name="multiview_held_recording">Bị giữ lại: một bản ghi đang dùng một kết nối của nhà cung cấp (số luồng tối đa: %1$d).</string>
     <string name="multiview_held_device_policy">Bị giữ lại do chính sách “%1$s” cho hạng thiết bị này.</string>
     <string name="multiview_throttled_thermal">Áp lực nhiệt buộc chế độ chia đôi màn hình giữ các ô bổ sung ở chế độ chờ.</string>
     <string name="multiview_throttled_load">Tải kéo dài buộc chế độ chia đôi màn hình giảm số bộ giải mã đang hoạt động trên thiết bị này.</string>

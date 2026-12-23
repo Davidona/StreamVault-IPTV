@@ -54,6 +54,7 @@
     <string name="multiview_no_channels">Nema pronađenih kanala</string>
     <string name="multiview_replace_back">Natrag</string>
     <string name="multiview_held_provider_limit">Zadržano zbog ograničenja veza pružatelja (maks. prijenosa: %1$d).</string>
+    <string name="multiview_held_recording">Zadržano: snimanje koristi jednu vezu pružatelja (maks. prijenosa: %1$d).</string>
     <string name="multiview_held_device_policy">Zadržano zbog pravila „%1$s” za ovu razinu uređaja.</string>
     <string name="multiview_throttled_thermal">Zbog toplinskog opterećenja podijeljeni zaslon dodatna mjesta drži u mirovanju.</string>
     <string name="multiview_throttled_load">Zbog trajnog opterećenja podijeljeni zaslon smanjuje aktivne dekodere na ovom uređaju.</string>

@@ -54,6 +54,7 @@
     <string name="multiview_no_channels">未找到频道</string>
     <string name="multiview_replace_back">返回</string>
     <string name="multiview_held_provider_limit">因提供商连接数限制而暂缓（最多 %1$d 路流）。</string>
+    <string name="multiview_held_recording">录制正在占用提供商的连接，因此暂缓（最多 %1$d 路流）。</string>
     <string name="multiview_held_device_policy">因该设备等级的“%1$s”策略而暂缓。</string>
     <string name="multiview_throttled_thermal">受温度压力影响，分屏将多余的分屏位置置于待机状态。</string>
     <string name="multiview_throttled_load">持续高负载迫使分屏减少此设备上的活动解码器。</string>
