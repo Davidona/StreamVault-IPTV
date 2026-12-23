@@ -153,7 +153,7 @@ All notable product changes are recorded in this document.
 - With a guide time shift set, programmes loaded on the spot now show the shifted times right away instead of jumping a little later.
 - Very large guide files now keep the listings for your own channels, wherever they are in the file.
 - When a guide address has listings but none match your channels, the app now says so, with the number of programmes skipped, instead of calling the guide empty.
-- After you enter your own guide address for a playlist, the guide from the playlist header no longer takes priority over it.
+- After you enter your own guide address for a playlist, the guide from the playlist header no longer takes priority over it. It still fills in channels your address does not cover.
 - With BallDontLie, opening "On now" no longer hides tonight's games under "Today", and a sport with only later games no longer makes the whole list fail.
 - Scores no longer disappear from every match on days with many games.
 - Finished and postponed matches now stay under "Today" with their result or state instead of vanishing after half an hour, and are no longer marked LIVE.
@@ -211,7 +211,7 @@ All notable product changes are recorded in this document.
 - Searching Movies or Series in a combined source no longer mixes two providers' categories in one row or opens empty rows.
 - Going back from a movie or series page no longer drops the lower category rows and throws you higher up the Movies or Series screen.
 - An open movie or series category now updates after you watch something or change the catalog, for example "Unwatched" drops a film you finished.
-- The "In progress" and "Unwatched" filters in Favorites, groups, Trakt lists and unified VOD now treat series correctly, for example a show with one watched episode stays under "Unwatched".
+- The "Resume" and "Unwatched" filters in Favorites, groups, Trakt lists and unified VOD now treat series correctly, for example a show with one watched episode stays under "Unwatched".
 - In unified VOD, sorting or filtering a large category now shows the titles loaded so far instead of a spinner that may never end.
 - Reordering Favorites in a combined source now shows and saves the favorites of all its providers, not only the first one.
 - On phones, movie and series pages now show "Also on" so you can open the same title from another provider in a combined source.
@@ -300,10 +300,8 @@ All notable product changes are recorded in this document.
 - A rare timing problem that could leave every queued download stuck is fixed.
 - The message for an empty required plugin setting now appears in your language.
 - Downloads of unknown size now show a moving bar and the amount downloaded instead of staying at 0%.
-- Internal: releases can no longer be published unsigned, from the wrong branch or over an existing version.
 - Opening a playlist from a file manager no longer lands in backup restore, and unsupported files get a clear message.
 - Downloads and plugin installs no longer fail on devices whose external storage is not available.
-- Internal: a test now catches a sync worker that stops passing on cancellation.
 - Hiding or locking a channel updates Live Channels again after the provider chosen for it has been deleted.
 - StreamVault no longer lists itself in the device's global search, where it could never show results.
 - Turning on background playback now asks for the notification permission, so the playback controls show.
@@ -381,10 +379,9 @@ All notable product changes are recorded in this document.
 - The Live TV sync option and the recording storage status now say the right thing in all languages.
 - Favorites no longer keeps headings in the old language after you change the app language.
 - The message after a Trakt import now words the number of items correctly in Arabic, Czech, Polish, Russian, Ukrainian and other languages.
-- Counts of channels, items, days, downloads and similar now use the correct singular and plural forms in every language.
-- Internal cleanup of untranslatable sync status text; nothing visible changes.
+- Many counts of channels, items, days, downloads and similar now use the correct singular and plural forms.
 - A remote colour button set to favourite or lock can now undo what it just did without moving focus away first.
-- "Lock category" is no longer offered for All Channels, Favorites, Recent or custom groups, where it said "locked" but locked nothing.
+- "Lock Group" is no longer offered for All Channels, Favorites, Recent or custom groups, where it said "locked" but locked nothing.
 - Searching categories by the name shown on screen, for example a translated "All Channels", no longer finds nothing or empties the Live TV channel list.
 - Channel numbers shown while searching in Live TV now match the numbers the player uses, so typing a number tunes the channel you saw.
 - "Now playing" in Live TV fills in within a few minutes when the guide finishes downloading, instead of staying empty for up to an hour.
@@ -396,7 +393,6 @@ All notable product changes are recorded in this document.
 - When adjusting an EPG match with several guide sources, every source now appears in the list, and a shortened list says to type more.
 - "Adjust EPG match" is no longer offered for providers whose guide source setting would ignore the chosen match.
 - "Favorites only" in the guide now works when a custom group is selected.
-- Internal cleanup of unused guide screen parts, with no visible change.
 - "Retry" on a Live TV category loading error now tries again instead of doing nothing.
 - Creating, renaming or deleting a group no longer claims success when it failed.
 - Home is no longer blank when there is nothing to show yet; it offers to open Live TV or to customise Home.
@@ -420,7 +416,7 @@ All notable product changes are recorded in this document.
 - If your start screen is Stremio add-ons, pressing Back no longer closes the app without warning.
 - Going back no longer lands on Live TV or the Guide after your provider's section has been turned off.
 - After first setting up the app, opening it from a search or a file no longer adds an extra Home screen to go back through.
-- A torrent paused for more than 30 minutes is no longer deleted, so you can resume it after a long break.
+- A torrent paused for more than 30 minutes is now kept for up to 12 hours, so you can resume it after a long break.
 - Retry on a torrent that found no peers or timed out now really tries again instead of failing at once.
 - Stremio shows now open on Season 1 instead of Specials, and extra videos without a season appear under "Other".
 - You can now load .vtt, .ass and .ssa subtitle files from your device, not only .srt.
@@ -438,7 +434,6 @@ All notable product changes are recorded in this document.
 - A catalogue update that was stopped with the app no longer keeps showing as syncing.
 - A refresh that fails because the playlist is empty now says so, instead of only reporting that the refresh failed.
 - You can now add a Stalker portal that offers only series.
-- Removed unused internal code.
 - A Stalker portal now signs in again after its serial number or device IDs change, instead of reusing the old session.
 - After you edit a Stalker portal, the next update tries fast channel loading again instead of relying on what the old settings could do.
 - Favourites and watch history are no longer moved to a different stream when two links differ only in a short value such as key=101.
@@ -475,9 +470,8 @@ All notable product changes are recorded in this document.
 - Opening a watched title and backing out no longer adds it to the TV's Watch Next row.
 - Titles you removed from history no longer come back from Trakt after about three months.
 - A title you removed from history no longer comes back from Trakt through another provider.
-- The In progress filter no longer shows movies and series you already finished or marked watched.
+- The "Resume" filter no longer shows movies and series you already finished or marked watched.
 - Stopping one scheduled airing of a repeating recording no longer ends the whole series.
-- Removed unused code from the recording settings.
 - A recording cut off in its last minute is now kept as a finished recording instead of showing as failed.
 - A recording scheduled with "Replace" can no longer be left half saved if the app closes at that moment.
 - Setting a daily or weekly recording for a programme that was already set to record no longer records it twice.
@@ -548,12 +542,7 @@ All notable product changes are recorded in this document.
 - In Serbian, a few screens (TV input setup, live sports, guide time zone, the welcome screen) no longer switch to Latin script.
 - The Cast button in the player is now translated in the languages that showed the English word, and the Stop Casting button reads correctly.
 - More counts, such as items being removed with a provider, guide matches and installed add-ons, now read correctly in every language.
-- Fixed wrongly translated words on settings screens in several languages.
-- Fixed wrongly translated words on live screens in several languages.
-- Fixed wrongly translated words on playback screens in several languages.
-- Fixed wrongly translated words on catalog screens in several languages.
-- Fixed wrongly translated words on system screens in several languages.
-- Fixed wrongly translated words in several languages.
+- Many wrongly translated words are corrected, for example "Seasons" of a series as seasons of the year and "live" as "alive".
 
 ## [1.3.0]
 
