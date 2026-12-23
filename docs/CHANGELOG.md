@@ -323,6 +323,7 @@ All notable product changes are recorded in this document.
 - Starting a movie or episode no longer sometimes shows "Channel not found" over it.
 - Casting an episode you already finished now starts it from the beginning.
 - Changing the speed while watching one video no longer changes your "Default Playback Speed" for all videos.
+- Installed video players that were reported as "not found" or missing from the chooser are now offered.
 
 ## [1.3.0]
 

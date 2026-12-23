@@ -24,7 +24,7 @@ import java.lang.RuntimeException
  *   - action: `Intent.ACTION_VIEW`
  *   - data: the parsed [Uri]
  *   - type: MIME type inferred from the URL extension via [inferExternalPlayerMimeType]
- *   - category: `Intent.CATEGORY_BROWSABLE`
+ *   - no category: players need not declare `BROWSABLE`
  */
 object ExternalPlayerLauncher {
     private val allowedExternalPlayerSchemes = setOf(
@@ -75,7 +75,6 @@ object ExternalPlayerLauncher {
 
         return Intent(Intent.ACTION_VIEW).apply {
             setDataAndType(parsed, inferExternalPlayerMimeType(trimmed))
-            addCategory(Intent.CATEGORY_BROWSABLE)
             // Downloads and recordings are content URIs the other app can't open without this.
             if (parsed.scheme.equals("content", ignoreCase = true)) {
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)

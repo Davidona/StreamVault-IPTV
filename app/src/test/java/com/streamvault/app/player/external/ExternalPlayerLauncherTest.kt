@@ -57,7 +57,8 @@ class ExternalPlayerLauncherTest {
         assertThat(intent.action).isEqualTo(Intent.ACTION_VIEW)
         assertThat(intent.data.toString()).isEqualTo("https://example.com/stream.m3u8")
         assertThat(intent.type).isEqualTo("application/x-mpegURL")
-        assertThat(intent.categories).contains(Intent.CATEGORY_BROWSABLE)
+        // Players need not declare BROWSABLE, so asking for it would hide them.
+        assertThat(intent.categories.orEmpty()).doesNotContain(Intent.CATEGORY_BROWSABLE)
     }
 
     @Test
@@ -68,7 +69,8 @@ class ExternalPlayerLauncherTest {
 
         assertThat(intent.action).isEqualTo(Intent.ACTION_VIEW)
         assertThat(intent.type).isEqualTo("video/mp2t")
-        assertThat(intent.categories).contains(Intent.CATEGORY_BROWSABLE)
+        // Players need not declare BROWSABLE, so asking for it would hide them.
+        assertThat(intent.categories.orEmpty()).doesNotContain(Intent.CATEGORY_BROWSABLE)
     }
 
     @Test
