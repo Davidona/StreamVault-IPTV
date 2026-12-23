@@ -465,6 +465,7 @@ class ProviderRepositoryImpl @Inject constructor(
             ).coerceAtLeast(1)
         var completedWeight = 0
         var pendingCleanupActions = 0
+        val wasActive = providerDao.getById(id)?.isActive == true
 
         fun reportProgress(message: String, step: ProviderDeleteStep, count: Int = 0) {
             onProgress?.invoke(
@@ -543,15 +544,15 @@ class ProviderRepositoryImpl @Inject constructor(
             logger.warning("WAL checkpoint after provider delete failed: ${e::class.java.simpleName}")
         }
         try {
-            if (preferencesRepository.activeLiveSource.first() == ActiveLiveSource.ProviderSource(id)) {
-                preferencesRepository.setActiveLiveSource(null)
-            }
+            val wasLiveSource = preferencesRepository.activeLiveSource.first() == ActiveLiveSource.ProviderSource(id)
+            if (wasLiveSource) preferencesRepository.setActiveLiveSource(null)
+            if (wasActive || wasLiveSource) activateReplacementProvider()
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
             // The provider is already deleted. Keep deletion successful; the live-source
             // repository also filters out references to missing providers.
-            logger.warning("Could not clear the saved live source for deleted provider $id")
+            logger.warning("Could not select another source after deleting provider $id")
         }
         stalkerApiService.invalidateSessionScopes(id)
         reportProgress("Provider library removed.", ProviderDeleteStep.LIBRARY_REMOVED)
@@ -605,6 +606,21 @@ class ProviderRepositoryImpl @Inject constructor(
         } catch (e: Exception) {
             Result.error("Failed to set active provider: ${e.message}", e)
         }
+    }
+
+    /**
+     * The provider in use was deleted: the first one with content takes its place, the one Live TV
+     * is already on before any other. A combined live source stays selected. Surface refreshes stay
+     * with the callers, as for a manual switch.
+     */
+    private suspend fun activateReplacementProvider() {
+        val watched = (preferencesRepository.activeLiveSource.first() as? ActiveLiveSource.ProviderSource)?.providerId
+        val next = providerDao.getAllSync().sortedByDescending { it.id == watched }.firstOrNull {
+            hasUsableLiveCatalogForActivation(it.id, it.type, channelDao, categoryDao, syncMetadataRepository)
+        } ?: return
+        activeSelectionMutex.withLock { providerDao.setActive(next.id) }
+        followAutomaticActivation(next.id)
+        syncManager.scheduleAutomaticSyncCheck()
     }
 
     private suspend fun hasOtherActiveProvider(providerId: Long): Boolean =

@@ -1300,6 +1300,23 @@ class ProviderRepositoryImplTest {
     }
 
     @Test
+    fun `deleting the active provider activates the next one and moves the live source`() = runTest {
+        whenever(preferencesRepository.activeLiveSource)
+            .thenReturn(flowOf(ActiveLiveSource.ProviderSource(1L)), flowOf(null))
+        whenever(recordingRunDao.getIdsByProvider(1L)).thenReturn(emptyList())
+        whenever(programReminderDao.getIdsByProvider(1L)).thenReturn(emptyList())
+        whenever(providerDao.getById(1L)).thenReturn(xtreamEntity(1L, active = true))
+        whenever(providerDao.getAllSync()).thenReturn(listOf(xtreamEntity(2L, active = false)))
+        whenever(channelDao.getCount(2L)).thenReturn(flowOf(5))
+
+        createRepository().deleteProvider(1L)
+
+        verify(providerDao).setActive(2L)
+        verify(preferencesRepository).setLastActiveProviderId(2L)
+        verify(preferencesRepository).setActiveLiveSource(ActiveLiveSource.ProviderSource(2L))
+    }
+
+    @Test
     fun `reconcile moves the active provider to the live source the user is watching`() = runTest {
         whenever(preferencesRepository.activeLiveSource).thenReturn(flowOf(ActiveLiveSource.ProviderSource(1L)))
         whenever(providerDao.getAllSync()).thenReturn(listOf(xtreamEntity(1L, active = false), xtreamEntity(2L, active = true)))
