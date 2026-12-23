@@ -68,7 +68,8 @@ class RepositoryCancellationTest {
             playbackHistoryDao = mock(),
             categoryDao = mock(),
             classificationDao = mock(),
-            transactionRunner = runner
+            transactionRunner = runner,
+            episodeMetadata = mock()
         )
         assertThrows(CancellationException::class.java) {
             kotlinx.coroutines.runBlocking { repository.getCategoryItems(1L, 2L) }

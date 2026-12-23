@@ -261,6 +261,7 @@ All notable product changes are recorded in this document.
 - Watching through Android TV Live Channels now recovers from repeated stream drops and short network errors instead of showing the channel as unavailable until you retune.
 - Renaming a stream in your own playlist no longer turns it into a new channel that loses its hidden state, custom order and guide choice.
 - Downloading a playlist movie that needs its own headers now works, and a DRM-protected one says why it cannot be downloaded.
+- Playlist items moved to Series keep their headers and DRM, so they still play and download; items moved earlier recover with the next playlist refresh.
 
 ## [1.3.0]
 

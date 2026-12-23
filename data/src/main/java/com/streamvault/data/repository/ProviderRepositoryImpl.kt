@@ -1,5 +1,6 @@
 package com.streamvault.data.repository
 
+import com.streamvault.data.manager.M3uEpisodeMetadataStore
 import com.streamvault.data.local.dao.chunkedQuery
 import com.streamvault.domain.model.Provider as StableProvider
 
@@ -536,6 +537,8 @@ class ProviderRepositoryImpl @Inject constructor(
             completedWeight += PROVIDER_ROW_STEP_WEIGHT
             pendingCleanupActions = providerDeletionCleanupDao.countByProvider(id)
         }
+        // Headers kept for playlist items moved to Series; they can hold cookies and keys.
+        runCatching { M3uEpisodeMetadataStore.deleteProvider(appContext.filesDir, id) }
         try {
             transactionRunner.checkpointWal()
         } catch (cancelled: CancellationException) {

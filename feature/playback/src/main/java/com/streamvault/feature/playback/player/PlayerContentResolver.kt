@@ -200,8 +200,11 @@ internal suspend fun resolvePlayerPlaybackStreamInfo(
                             it.id == internalContentId ||
                                 it.playbackEpisodeIdentity() == internalContentId
                         }
-                // Resuming a deleted download: the series isn't loaded yet and its URL leads nowhere.
-                } ?: if (isLocalMediaUrl(logicalUrl)) seriesRepository.getEpisodeById(internalContentId) else null
+                // The series isn't loaded yet when playback starts, or when resuming a deleted download
+                // whose URL leads nowhere. Only the episode knows its playlist headers and DRM.
+                } ?: seriesRepository.getEpisodeById(internalContentId)?.takeIf {
+                    isLocalMediaUrl(logicalUrl) || (it.providerId == providerId && it.streamUrl == logicalUrl)
+                }
                 episode?.let {
                     fallbackStreamId = it.episodeId.takeIf { episodeId -> episodeId > 0L } ?: it.id
                     fallbackContainerExtension = it.containerExtension

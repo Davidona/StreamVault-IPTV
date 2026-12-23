@@ -127,6 +127,33 @@ class PlayerContentResolutionSupportTest {
     }
 
     @Test
+    fun `resolvePlayerPlaybackStreamInfo uses the stored episode before the series is loaded`() = runBlocking<Unit> {
+        val episode = episode(id = 21L, stableEpisodeId = 321L)
+        val seriesRepository: SeriesRepository = mock()
+        whenever(seriesRepository.getEpisodeById(21L)).thenReturn(episode)
+        whenever(seriesRepository.getEpisodeStreamInfo(eq(episode)))
+            .thenReturn(Result.success(StreamInfo(url = episode.streamUrl, userAgent = "PlaylistAgent")))
+
+        val result = resolvePlayerPlaybackStreamInfo(
+            logicalUrl = episode.streamUrl,
+            internalContentId = 21L,
+            providerId = episode.providerId,
+            contentType = ContentType.SERIES_EPISODE,
+            currentTitle = "Current Title",
+            currentSeries = null,
+            currentEpisode = null,
+            channelRepository = mock<ChannelRepository>(),
+            movieRepository = mock<MovieRepository>(),
+            seriesRepository = seriesRepository,
+            playerPlaybackResolver = mock<PlayerPlaybackResolver>(),
+            unsupportedPlaybackPathMessage = { "unsupported" },
+            unexpectedResolutionFailureMessage = { "unexpected" }
+        )
+
+        assertThat(result.streamInfo?.userAgent).isEqualTo("PlaylistAgent")
+    }
+
+    @Test
     fun `resolvePlayerPlaybackStreamInfo uses current episode playback identity`() = runBlocking {
         val episode = episode(id = 21L, stableEpisodeId = 321L)
         val expected = StreamInfo(

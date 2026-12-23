@@ -2,6 +2,7 @@ package com.streamvault.data.repository
 
 import android.database.sqlite.SQLiteException
 import android.util.Log
+import com.streamvault.data.manager.M3uEpisodeMetadataStore
 import com.streamvault.data.local.dao.*
 import com.streamvault.data.local.entity.*
 import com.streamvault.data.mapper.*
@@ -87,7 +88,8 @@ class SeriesRepositoryImpl @Inject constructor(
     private val stalkerRequestCoordinator: StalkerRequestCoordinator,
     private val providerCapabilityResolver: ProviderCapabilityResolver,
     private val typedProviderClientFactory: TypedProviderClientFactory,
-    private val vodGroupIndex: VodGroupIndex
+    private val vodGroupIndex: VodGroupIndex,
+    private val episodeMetadata: M3uEpisodeMetadataStore
 ) : SeriesRepository {
     private companion object {
         const val MAX_BACKGROUND_CATEGORY_REFRESHES = 256
@@ -863,7 +865,7 @@ class SeriesRepositoryImpl @Inject constructor(
                     expirationTime = resolvedStream.expirationTime,
                     playbackContentKind = PlaybackContentKind.ON_DEMAND,
                     sidecarSubtitles = resolvedStream.sidecarSubtitles
-                )
+                ).withM3uPlaybackMetadata(episodeMetadata.get(episode.providerId, episode.episodeId))
             )
         } ?: Result.error("No stream URL available for episode: ${episode.titleOrCode()}")
     } catch (cancelled: kotlinx.coroutines.CancellationException) {

@@ -341,7 +341,8 @@ class VodLibraryBrowseTest {
         stalkerRequestCoordinator = com.streamvault.data.remote.stalker.StalkerRequestCoordinator(),
         providerCapabilityResolver = mock(),
         typedProviderClientFactory = mock(),
-        vodGroupIndex = VodGroupIndex.Unavailable
+        vodGroupIndex = VodGroupIndex.Unavailable,
+        episodeMetadata = mock()
     )
 
     private companion object {

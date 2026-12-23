@@ -82,6 +82,8 @@ class DownloadManagerImpl @Inject constructor(
      * cache-less derivative of the app client, built once. Torrent downloads resolve to a local
      * stream URL and go through this same client.
      */
+    private val episodeMetadata by lazy { M3uEpisodeMetadataStore(context.filesDir) }
+
     private val downloadHttpClient: OkHttpClient by lazy { okHttpClient.uncachedForDownloads() }
 
     private val activeJobs = ConcurrentHashMap<String, Job>()
@@ -1006,7 +1008,9 @@ class DownloadManagerImpl @Inject constructor(
     }
 
     private suspend fun playlistMetadata(entity: DownloadEntity): String? {
-        if (entity.contentType != DownloadContentType.MOVIE) return null
+        if (entity.contentType == DownloadContentType.SERIES_EPISODE) {
+            return entity.sourceStreamId?.let { episodeMetadata.get(entity.providerId, it) }
+        }
         // A refresh can give the movie a new row, so the stream id is the second way to find it.
         val movie = movieDao.getById(entity.contentId)?.takeIf { it.providerId == entity.providerId }
             ?: entity.sourceStreamId?.let { movieDao.getByStreamId(entity.providerId, it) }
