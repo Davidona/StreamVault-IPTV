@@ -143,6 +143,7 @@ All notable product changes are recorded in this document.
 - A server asking for a long pause no longer leaves syncing spinning for hours; you see how long is left, and Sync now tries again at once.
 - Catch-up now works for playlists that set it once for the whole list or use tvg-rec.
 - Deleting the provider you were using now switches to another one instead of leaving the screens empty.
+- Servers on your own network can be reached by name again when a custom secure DNS server is set.
 
 ## [1.3.0]
 

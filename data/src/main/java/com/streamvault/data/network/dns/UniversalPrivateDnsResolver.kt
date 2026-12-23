@@ -241,7 +241,7 @@ class UniversalPrivateDnsResolver private constructor(
 
         val cleanHost = hostname.trim().trimEnd('.')
         if (cleanHost.isEmpty()) throw UnknownHostException("Empty hostname")
-        if (cleanHost.equals("localhost", ignoreCase = true) || isIpLiteral(cleanHost)) {
+        if (isIpLiteral(cleanHost) || isLocalName(cleanHost)) {
             return systemDns.lookup(cleanHost)
         }
 
@@ -378,6 +378,13 @@ class UniversalPrivateDnsResolver private constructor(
         }
     }
 
+    /**
+     * Names only the local network can resolve (`nas`, `jellyfin.lan`). A public server answers
+     * "no such name" for them, which is never retried through Android's DNS.
+     */
+    private fun isLocalName(host: String): Boolean =
+        !host.contains('.') || LOCAL_SUFFIXES.any { host.endsWith(it, ignoreCase = true) }
+
     private fun isIpLiteral(host: String): Boolean = IPV4_REGEX.matches(host) || host.contains(':')
 
     companion object {
@@ -386,6 +393,8 @@ class UniversalPrivateDnsResolver private constructor(
         const val BACKUP_KEY_DOH_URL = "privateDnsDohUrl"
         const val BACKUP_KEY_STRICT = "privateDnsStrictFailClosed"
         val BACKUP_KEYS = listOf(BACKUP_KEY_MODE, BACKUP_KEY_HOSTNAME, BACKUP_KEY_DOH_URL, BACKUP_KEY_STRICT)
+
+        private val LOCAL_SUFFIXES = listOf(".local", ".lan", ".home", ".home.arpa", ".internal")
 
         private const val DATASTORE_NAME = "private_dns_preferences"
         private const val MAX_CACHE_ENTRIES = 512
