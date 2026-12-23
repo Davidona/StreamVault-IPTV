@@ -84,14 +84,15 @@ internal object SettingsSyncNotices {
 
     /**
      * Warnings for one section receipt. A partial receipt is always [SettingsSyncWarningKind.INCOMPLETE].
-     * A complete receipt yields one NOTICE per recognised notice and a single INCOMPLETE for anything else.
+     * A complete receipt yields one NOTICE per recognised notice and a single INCOMPLETE for anything
+     * that is not a notice. A notice without a text here is not shown.
      */
     fun warningsFor(section: SettingsSyncSection, partial: Boolean, receiptWarnings: List<String>): List<SettingsSyncWarning> {
         if (partial) return listOf(SettingsSyncWarning(section, SettingsSyncWarningKind.INCOMPLETE))
         if (receiptWarnings.isEmpty()) return emptyList()
         val notices = receiptWarnings.filter(::isNotice)
             .map { SettingsSyncWarning(section, SettingsSyncWarningKind.NOTICE, it) }
-        val hasOther = receiptWarnings.any { !isNotice(it) }
+        val hasOther = receiptWarnings.any { !SyncMessages.isNotice(it) }
         return (if (hasOther) listOf(SettingsSyncWarning(section, SettingsSyncWarningKind.INCOMPLETE)) else emptyList()) + notices
     }
 }

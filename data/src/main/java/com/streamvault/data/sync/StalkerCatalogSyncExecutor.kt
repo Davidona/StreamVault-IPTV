@@ -53,6 +53,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicInteger
 import com.streamvault.domain.sync.SyncMessageCode
+import com.streamvault.domain.sync.SyncMessages
 
 private const val STALKER_EXECUTOR_TAG = "StalkerCatalogSync"
 private const val STALKER_MAX_PARALLEL_CATEGORY_FETCHES = 2
@@ -358,7 +359,7 @@ internal class StalkerCatalogSyncExecutor(
         }
         readinessTracker.ready(provider.id, warnings.size)
         return SyncOutcome(
-            partial = warnings.isNotEmpty(),
+            partial = warnings.any { !SyncMessages.isNotice(it) },
             warnings = warnings.distinct(),
             stagedMutations = activatedLiveMutations,
             continuationWork = continuationWork,
@@ -431,7 +432,7 @@ internal class StalkerCatalogSyncExecutor(
         emitCatalogProgress(provider.id, Section.LIVE, null, liveCatalogResult.acceptedCount)
         warnings += liveCatalogResult.warnings
         return SyncOutcome(
-            partial = warnings.isNotEmpty(),
+            partial = warnings.any { !SyncMessages.isNotice(it) },
             warnings = warnings.distinct(),
             stagedMutations = liveCatalogResult.acceptedCount,
             activation = if (liveCatalogResult.catalogApplied) {

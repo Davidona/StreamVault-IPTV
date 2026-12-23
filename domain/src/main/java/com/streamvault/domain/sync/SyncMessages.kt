@@ -146,6 +146,10 @@ object SyncMessages {
     val NOTICE_CODES: Set<SyncMessageCode> = setOf(
         SyncMessageCode.WARN_M3U_INSECURE_STREAMS,
         SyncMessageCode.WARN_M3U_SKIPPED_SERIES_EPISODES,
+        // These say how the channels were loaded. A category that failed or was cut short has a
+        // warning of its own.
+        SyncMessageCode.WARN_LIVE_BULK_RECOVERED_PER_CATEGORY,
+        SyncMessageCode.WARN_LIVE_SEQUENTIAL_MODE,
     )
 
     /** True when [raw] is an informational notice rather than a sign of an incomplete refresh. */

@@ -55,6 +55,13 @@ class SettingsSyncNoticesTest {
     }
 
     @Test
+    fun `complete receipt loaded category by category shows nothing`() {
+        val recovered = SyncMessages.encode(SyncMessageCode.WARN_LIVE_BULK_RECOVERED_PER_CATEGORY)
+        assertThat(SettingsSyncNotices.warningsFor(SettingsSyncSection.LIVE, partial = false, receiptWarnings = listOf(recovered)))
+            .isEmpty()
+    }
+
+    @Test
     fun `partial receipt stays INCOMPLETE and unknown warnings fall back to the generic message`() {
         val skipped = SyncMessages.encode(SyncMessageCode.WARN_M3U_SKIPPED_SERIES_EPISODES, 2)
         assertThat(SettingsSyncNotices.warningsFor(SettingsSyncSection.LIVE, partial = true, receiptWarnings = listOf(skipped)))

@@ -4662,6 +4662,58 @@ class SyncManagerTest {
         assertThat(sync.await()).isInstanceOf(Result.Success::class.java)
     }
 
+    private suspend fun stalkerManagerWithoutBulkLive(bulkFails: Boolean): SyncManager {
+        val provider = sampleProvider(ProviderType.STALKER_PORTAL).copy(
+            serverUrl = "http://example.com", username = "", password = "",
+            stalkerMacAddress = "00:11:22:33:44:55", epgSyncMode = ProviderEpgSyncMode.SKIP
+        )
+        val manager = buildManager(providerType = ProviderType.STALKER_PORTAL, providerEntity = provider)
+        org.mockito.kotlin.whenever(stalkerApiService.authenticate(any())).thenReturn(
+            Result.success(
+                StalkerSession(
+                    loadUrl = "http://example.com/stalker_portal/server/load.php",
+                    portalReferer = "http://example.com/stalker_portal/c/",
+                    token = "token"
+                ) to StalkerProviderProfile(accountName = "Stalker")
+            )
+        )
+        org.mockito.kotlin.whenever(stalkerApiService.getLiveCategories(any(), any())).thenReturn(
+            Result.success(listOf(StalkerCategoryRecord("10", "News")))
+        )
+        if (bulkFails) {
+            stalkerApiService.stubStreamLiveStreamsError("Bulk live request failed")
+        } else {
+            stalkerApiService.stubStreamLiveStreams(emptyList())
+        }
+        org.mockito.kotlin.whenever(stalkerApiService.getLiveStreams(any(), any(), eq("10"))).thenReturn(
+            Result.success(listOf(StalkerItemRecord("100", "News", categoryId = "10", cmd = "ffmpeg http://example.com/news.ts")))
+        )
+        org.mockito.kotlin.whenever(stalkerApiService.getVodCategories(any(), any())).thenReturn(Result.success(emptyList()))
+        org.mockito.kotlin.whenever(stalkerApiService.getSeriesCategories(any(), any())).thenReturn(Result.success(emptyList()))
+        return manager
+    }
+
+    @Test
+    fun `stalker sync loaded by category after a failed bulk request is complete`() = runTest {
+        val manager = stalkerManagerWithoutBulkLive(bulkFails = true)
+
+        val result = manager.sync(providerId = 1L, force = false)
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat(manager.currentSyncState(1L)).isInstanceOf(SyncState.Success::class.java)
+    }
+
+    @Test
+    fun `stalker section refresh of a portal with an empty bulk list is complete`() = runTest {
+        val manager = stalkerManagerWithoutBulkLive(bulkFails = false)
+
+        val result = manager.syncSection(1L, SyncRepairSection.LIVE, null)
+
+        val section = (result as Result.Success).data
+        assertThat(section.partial).isFalse()
+        assertThat(section.catalogChanged).isTrue()
+    }
+
     @Test
     fun sync_stalker_keeps_live_coverage_stale_when_a_fallback_category_fails() = runTest {
         val provider = sampleProvider(ProviderType.STALKER_PORTAL).copy(
