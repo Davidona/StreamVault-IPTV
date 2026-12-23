@@ -123,10 +123,6 @@
     <string name="live_source_unavailable_short">Unavailable</string>
     <string name="nav_live_tv">Live TV</string>
     <string name="playlist_no_provider">No Provider</string>
-    <string name="epg_archive_provider_hint">This provider supports catch-up for the channel, but this program is not marked archive-ready in the current guide window.</string>
-    <string name="epg_archive_ready_hint">Archive or catch-up playback should be available for this program.</string>
-    <string name="epg_archive_stale_hint">Guide data looks stale, so replay availability may be incomplete until the guide refreshes.</string>
-    <string name="epg_archive_unavailable_hint">Archive playback is not available for this channel.</string>
     <string name="epg_clear_search">Clear Search</string>
     <string name="epg_clear_search_close">Clear &amp; Close</string>
     <string name="epg_day_selector_label">Browse by day</string>
@@ -153,7 +149,6 @@
     <string name="epg_filter_label">Guide Filter</string>
     <string name="epg_filter_short">Categories</string>
     <string name="epg_hero_no_program_description">Program details are limited for this entry.</string>
-    <string name="epg_hero_no_schedule_hint">This channel has no guide entries in the current window.</string>
     <string name="epg_jump_back">-3h</string>
     <string name="epg_jump_back_half_hour">-30m</string>
     <string name="epg_jump_forward">+3h</string>
@@ -201,18 +196,7 @@
     <string name="epg_program_reminder_cancel">Cancel Reminder</string>
     <string name="epg_program_reminder_loading">Updating Reminder...</string>
     <string name="epg_program_reminder_set">Remind Me</string>
-    <string name="epg_program_replay_partial">Provider catch-up only</string>
-    <string name="epg_program_replay_ready">Archive-ready</string>
-    <string name="epg_program_status_title">Replay Status</string>
     <string name="epg_program_unknown_value">Unknown</string>
-    <string name="epg_provider_troubleshooting_incomplete_metadata">Replay may fail because the provider advertises catch-up without enough playback metadata.</string>
-    <string name="epg_provider_troubleshooting_m3u_best_effort">M3U replay is best effort and depends on the playlist catch-up template.</string>
-    <string name="epg_provider_troubleshooting_no_archive">This channel is not flagged as archive-ready by the provider.</string>
-    <string name="epg_provider_troubleshooting_ready">Replay metadata is present, but the provider may still reject this specific program window.</string>
-    <string name="epg_provider_troubleshooting_stale">Guide freshness is low, so replay mapping may still be incomplete until the guide refreshes.</string>
-    <string name="epg_provider_troubleshooting_stalker_ready">Portal archive metadata is present; playback will request an archive link for the selected window.</string>
-    <string name="epg_provider_troubleshooting_title">Provider Troubleshooting</string>
-    <string name="epg_provider_troubleshooting_xtream_ready">Xtream replay metadata is present; playback will use the channel stream id and selected archive window.</string>
     <string name="epg_recording_conflict_body">&quot;%1$s&quot; conflicts with: %2$s. Replace the conflicting recording(s)?</string>
     <string name="epg_recording_conflict_cancel">Cancel</string>
     <string name="epg_recording_conflict_replace">Replace</string>
@@ -222,7 +206,6 @@
     <string name="epg_retry_hint">Try again or switch to another category.</string>
     <string name="epg_schedule_daily_recording">Record Daily</string>
     <string name="epg_schedule_recording">Record</string>
-    <string name="epg_schedule_summary_short">%1$d/%2$d with guide</string>
     <string name="epg_schedule_weekly_recording">Record Weekly</string>
     <string name="epg_scheduled_only_hint">Turn off Scheduled only or switch to another category.</string>
     <string name="epg_search_apply">Search</string>
@@ -230,7 +213,6 @@
     <string name="epg_search_label">Program Search</string>
     <string name="epg_search_placeholder">Search titles in the current guide window...</string>
     <string name="epg_show_app_navigation">Show App Nav</string>
-    <string name="epg_stale_short">Guide may be stale</string>
     <string name="epg_stale_warning">Guide data looks incomplete or stale for this selection.</string>
     <string name="epg_time_controls">Guide Window</string>
     <string name="epg_title">TV Guide</string>
@@ -375,7 +357,6 @@
     <string name="home_recent_ordering_hint">Channels are ordered by when you last watched them, newest first. Watching a channel moves it to the top.</string>
     <string name="live_parental_pin_not_set">No parental PIN is set. Create one in Settings &gt; Privacy to open protected content.</string>
     <string name="live_parental_pin_locked_out">Too many incorrect PINs. Try again in %1$d min.</string>
-    <string name="epg_updated_just_now">Updated just now</string>
     <string name="epg_updated_minutes_ago">%1$d min ago</string>
     <string name="epg_source_combined_m3u">Combined source</string>
     <string name="epg_source_m3u_playlist">M3U Playlist</string>

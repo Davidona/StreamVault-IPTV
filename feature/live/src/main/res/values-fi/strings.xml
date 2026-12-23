@@ -22,10 +22,6 @@
     <string name="hidden_channels_dialog_unhide_all">Näytä kaikki</string>
     <string name="live_quick_filter_hidden_categories">Piilotetut kategoriat (%1$d)</string>
     <string name="live_quick_filter_hidden_channels">Piilotetut kanavat (%1$d)</string>
-    <string name="epg_provider_troubleshooting_incomplete_metadata">Toisto voi epäonnistua, koska palveluntarjoaja ilmoittaa catch-upin ilman riittäviä toiston metatietoja.</string>
-    <string name="epg_provider_troubleshooting_m3u_best_effort">M3U-toisto on parhaimman yrityksen varassa ja riippuu soittolistan catch-up-mallista.</string>
-    <string name="epg_provider_troubleshooting_stalker_ready">Portaalin arkiston metatiedot ovat olemassa; toisto pyytää arkistolinkin valitulle ikkunalle.</string>
-    <string name="epg_provider_troubleshooting_xtream_ready">Xtream-toiston metatiedot ovat olemassa; toisto käyttää kanavan stream-tunnusta ja valittua arkistoikkunaa.</string>
     <string name="home_error_load_failed">Kanavien lataaminen epäonnistui. Tarkista yhteys ja yritä uudelleen.</string>
     <string name="settings_live_tv_quick_filter_blank">Anna suodatin ennen tallentamista.</string>
     <string name="settings_live_tv_quick_filter_duplicate">%1$s on jo tallennettu.</string>
@@ -127,10 +123,6 @@
     <string name="live_source_unavailable_short">Ei saatavilla</string>
     <string name="nav_live_tv">Live-TV</string>
     <string name="playlist_no_provider">Ei Palveluntarjoajaa</string>
-    <string name="epg_archive_provider_hint">Tämä palveluntarjoaja tukee kanavan kiinniottoa, mutta tätä ohjelmaa ei ole merkitty arkistointivalmiiksi nykyisessä opasikkunassa.</string>
-    <string name="epg_archive_ready_hint">Arkisto- tai seurantatoiston pitäisi olla saatavilla tälle ohjelmalle.</string>
-    <string name="epg_archive_stale_hint">Opastiedot näyttävät vanhentuneilta, joten toiston saatavuus voi olla epätäydellinen, kunnes opas päivittyy.</string>
-    <string name="epg_archive_unavailable_hint">Arkistotoisto ei ole käytettävissä tälle kanavalle.</string>
     <string name="epg_clear_search">Tyhjennä haku</string>
     <string name="epg_clear_search_close">Tyhjennä ja sulje</string>
     <string name="epg_day_selector_label">Selaa päiväkohtaisesti</string>
@@ -157,7 +149,6 @@
     <string name="epg_filter_label">Ohjaussuodatin</string>
     <string name="epg_filter_short">Kategoriat</string>
     <string name="epg_hero_no_program_description">Tämän kohteen ohjelmatiedot ovat rajalliset.</string>
-    <string name="epg_hero_no_schedule_hint">Tällä kanavalla ei ole ohjelmatietoja nykyisessä aikavälissä.</string>
     <string name="epg_jump_back">-3h</string>
     <string name="epg_jump_back_half_hour">-30m</string>
     <string name="epg_jump_forward">+3h</string>
@@ -205,14 +196,7 @@
     <string name="epg_program_reminder_cancel">Peru muistutus</string>
     <string name="epg_program_reminder_loading">Päivitetään muistutusta...</string>
     <string name="epg_program_reminder_set">Muistutus</string>
-    <string name="epg_program_replay_partial">Vain palveluntarjoajan kiinniotto</string>
-    <string name="epg_program_replay_ready">Arkistovalmis</string>
-    <string name="epg_program_status_title">Toiston tila</string>
     <string name="epg_program_unknown_value">Tuntematon</string>
-    <string name="epg_provider_troubleshooting_no_archive">Palveluntarjoaja ei ole merkinnyt tätä kanavaa arkistointivalmiiksi.</string>
-    <string name="epg_provider_troubleshooting_ready">Toiston metatiedot ovat olemassa, mutta palveluntarjoaja voi silti hylätä tämän tietyn ohjelmaikkunan.</string>
-    <string name="epg_provider_troubleshooting_stale">Oppaan tuoreus on alhainen, joten toistokartoitus voi silti olla kesken, kunnes opas päivittyy.</string>
-    <string name="epg_provider_troubleshooting_title">Palveluntarjoajan vianetsintä</string>
     <string name="epg_recording_conflict_body">\"%1$s\" on ristiriidassa: %2$s. Korvataanko ristiriitainen tallennus?</string>
     <string name="epg_recording_conflict_cancel">Peruuta</string>
     <string name="epg_recording_conflict_replace">Korvaa</string>
@@ -222,7 +206,6 @@
     <string name="epg_retry_hint">Yritä uudelleen tai vaihda toiseen luokkaan.</string>
     <string name="epg_schedule_daily_recording">Tallenna päivittäin</string>
     <string name="epg_schedule_recording">Tallenna</string>
-    <string name="epg_schedule_summary_short">%1$d/%2$d oppaassa</string>
     <string name="epg_schedule_weekly_recording">Tallenna viikoittain</string>
     <string name="epg_scheduled_only_hint">Poista käytöstä Vain aikataulutetut tai vaihda toiseen kategoriaan.</string>
     <string name="epg_search_apply">Haku</string>
@@ -230,7 +213,6 @@
     <string name="epg_search_label">Ohjelmahaku</string>
     <string name="epg_search_placeholder">Hae otsikoita nykyisestä opasikkunasta...</string>
     <string name="epg_show_app_navigation">Näytä sovelluksen navigointi</string>
-    <string name="epg_stale_short">Opas voi olla vanhentunut</string>
     <string name="epg_stale_warning">Tämän valinnan opastiedot näyttävät epätäydelliseltä tai vanhentuneelta.</string>
     <string name="epg_time_controls">Opas-ikkuna</string>
     <string name="epg_title">TV-opas</string>
@@ -375,7 +357,6 @@
     <string name="home_recent_ordering_hint">Kanavat järjestetään viimeisimmän katselun mukaan uusimmasta alkaen. Kun katsot kanavaa, se siirtyy listan kärkeen.</string>
     <string name="live_parental_pin_not_set">Lapsilukon PIN-koodia ei ole asetettu. Luo se kohdassa Asetukset &gt; Yksityisyys avataksesi suojatun sisällön.</string>
     <string name="live_parental_pin_locked_out">Liian monta väärää PIN-koodia. Yritä uudelleen %1$d min kuluttua.</string>
-    <string name="epg_updated_just_now">Päivitetty juuri nyt</string>
     <string name="epg_updated_minutes_ago">%1$d min sitten</string>
     <string name="epg_source_combined_m3u">Yhdistetty lähde</string>
     <string name="epg_source_m3u_playlist">M3U-soittolista</string>

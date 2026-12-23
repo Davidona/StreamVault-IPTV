@@ -123,10 +123,6 @@
     <string name="live_source_unavailable_short">Tidak tersedia</string>
     <string name="nav_live_tv">TV Langsung</string>
     <string name="playlist_no_provider">Tiada Penyedia</string>
-    <string name="epg_archive_provider_hint">Penyedia ini menyokong tontonan semula untuk saluran ini, tetapi program ini tidak ditandakan sedia arkib dalam tetingkap panduan semasa.</string>
-    <string name="epg_archive_ready_hint">Main balik arkib atau tontonan semula sepatutnya tersedia untuk program ini.</string>
-    <string name="epg_archive_stale_hint">Data panduan nampak usang, jadi ketersediaan main semula mungkin tidak lengkap sehingga panduan dimuat semula.</string>
-    <string name="epg_archive_unavailable_hint">Main balik arkib tidak tersedia untuk saluran ini.</string>
     <string name="epg_clear_search">Kosongkan Carian</string>
     <string name="epg_clear_search_close">Kosongkan &amp; Tutup</string>
     <string name="epg_day_selector_label">Layari mengikut hari</string>
@@ -153,7 +149,6 @@
     <string name="epg_filter_label">Penapis Panduan</string>
     <string name="epg_filter_short">Kategori</string>
     <string name="epg_hero_no_program_description">Butiran program terhad untuk entri ini.</string>
-    <string name="epg_hero_no_schedule_hint">Saluran ini tiada entri panduan dalam tetingkap semasa.</string>
     <string name="epg_jump_back">-3h</string>
     <string name="epg_jump_back_half_hour">-30m</string>
     <string name="epg_jump_forward">+3h</string>
@@ -201,18 +196,7 @@
     <string name="epg_program_reminder_cancel">Batal Peringatan</string>
     <string name="epg_program_reminder_loading">Mengemas kini peringatan...</string>
     <string name="epg_program_reminder_set">Ingatkan Saya</string>
-    <string name="epg_program_replay_partial">Tontonan semula penyedia sahaja</string>
-    <string name="epg_program_replay_ready">Sedia arkib</string>
-    <string name="epg_program_status_title">Status Main Semula</string>
     <string name="epg_program_unknown_value">Tidak diketahui</string>
-    <string name="epg_provider_troubleshooting_incomplete_metadata">Main semula mungkin gagal kerana penyedia mengiklankan tontonan semula tanpa metadata main balik yang mencukupi.</string>
-    <string name="epg_provider_troubleshooting_m3u_best_effort">Main semula M3U adalah ikhtiar terbaik dan bergantung pada templat tontonan semula senarai main.</string>
-    <string name="epg_provider_troubleshooting_no_archive">Saluran ini tidak ditandakan sedia arkib oleh penyedia.</string>
-    <string name="epg_provider_troubleshooting_ready">Metadata main semula tersedia, tetapi penyedia mungkin masih menolak tetingkap program khusus ini.</string>
-    <string name="epg_provider_troubleshooting_stale">Kesegaran panduan rendah, jadi pemetaan main semula mungkin tidak lengkap sehingga panduan dimuat semula.</string>
-    <string name="epg_provider_troubleshooting_stalker_ready">Metadata arkib portal tersedia; main balik akan meminta pautan arkib untuk tetingkap yang dipilih.</string>
-    <string name="epg_provider_troubleshooting_title">Penyelesaian Masalah Penyedia</string>
-    <string name="epg_provider_troubleshooting_xtream_ready">Metadata main semula Xtream tersedia; main balik akan menggunakan id strim saluran dan tetingkap arkib yang dipilih.</string>
     <string name="epg_recording_conflict_body">&quot;%1$s&quot; bercanggah dengan: %2$s. Gantikan rakaman yang bercanggah?</string>
     <string name="epg_recording_conflict_cancel">Batal</string>
     <string name="epg_recording_conflict_replace">Gantikan</string>
@@ -222,7 +206,6 @@
     <string name="epg_retry_hint">Cuba lagi atau tukar ke kategori lain.</string>
     <string name="epg_schedule_daily_recording">Rakam Harian</string>
     <string name="epg_schedule_recording">Rakam</string>
-    <string name="epg_schedule_summary_short">%1$d/%2$d dengan panduan</string>
     <string name="epg_schedule_weekly_recording">Rakam Mingguan</string>
     <string name="epg_scheduled_only_hint">Matikan Dijadualkan sahaja atau tukar ke kategori lain.</string>
     <string name="epg_search_apply">Cari</string>
@@ -230,7 +213,6 @@
     <string name="epg_search_label">Carian Program</string>
     <string name="epg_search_placeholder">Cari tajuk dalam tetingkap panduan semasa...</string>
     <string name="epg_show_app_navigation">Tunjukkan Navigasi Apl</string>
-    <string name="epg_stale_short">Panduan mungkin usang</string>
     <string name="epg_stale_warning">Data panduan nampak tidak lengkap atau usang untuk pilihan ini.</string>
     <string name="epg_time_controls">Tetingkap Panduan</string>
     <string name="epg_title">Panduan TV</string>
@@ -375,7 +357,6 @@
     <string name="home_recent_ordering_hint">Saluran disusun mengikut masa terakhir ditonton, dengan yang terkini di atas. Apabila anda menonton saluran, saluran itu akan berpindah ke bahagian atas.</string>
     <string name="live_parental_pin_not_set">PIN ibu bapa belum ditetapkan. Cipta PIN dalam Tetapan &gt; Privasi untuk membuka kandungan yang dilindungi.</string>
     <string name="live_parental_pin_locked_out">Terlalu banyak PIN yang salah. Cuba lagi dalam %1$d min.</string>
-    <string name="epg_updated_just_now">Baru dikemas kini</string>
     <string name="epg_updated_minutes_ago">%1$d min lalu</string>
     <string name="epg_source_combined_m3u">Sumber gabungan</string>
     <string name="epg_source_m3u_playlist">Senarai Main M3U</string>

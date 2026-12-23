@@ -123,10 +123,6 @@
     <string name="live_source_unavailable_short">در دسترس نیست</string>
     <string name="nav_live_tv">تلویزیون زنده</string>
     <string name="playlist_no_provider">بدون ارائه‌دهنده</string>
-    <string name="epg_archive_provider_hint">این ارائه‌دهنده از پخش تأخیری برای این کانال پشتیبانی می‌کند، اما این برنامه در پنجره فعلی راهنما به عنوان آماده آرشیو علامت‌گذاری نشده است.</string>
-    <string name="epg_archive_ready_hint">پخش آرشیو یا تأخیری باید برای این برنامه در دسترس باشد.</string>
-    <string name="epg_archive_stale_hint">داده‌های راهنما قدیمی به نظر می‌رسند، بنابراین دسترس‌پذیری پخش مجدد تا به‌روزرسانی راهنما ممکن است ناقص باشد.</string>
-    <string name="epg_archive_unavailable_hint">پخش آرشیو برای این کانال در دسترس نیست.</string>
     <string name="epg_clear_search">پاک کردن جستجو</string>
     <string name="epg_clear_search_close">پاک کردن و بستن</string>
     <string name="epg_day_selector_label">مرور بر اساس روز</string>
@@ -153,7 +149,6 @@
     <string name="epg_filter_label">فیلتر راهنما</string>
     <string name="epg_filter_short">دسته‌ها</string>
     <string name="epg_hero_no_program_description">جزئیات برنامه برای این مورد محدود است.</string>
-    <string name="epg_hero_no_schedule_hint">این کانال در پنجره فعلی هیچ ورودی راهنمایی ندارد.</string>
     <string name="epg_jump_back">-3h</string>
     <string name="epg_jump_back_half_hour">-30m</string>
     <string name="epg_jump_forward">+3h</string>
@@ -201,18 +196,7 @@
     <string name="epg_program_reminder_cancel">لغو یادآور</string>
     <string name="epg_program_reminder_loading">در حال به‌روزرسانی یادآور...</string>
     <string name="epg_program_reminder_set">یادآوری کن</string>
-    <string name="epg_program_replay_partial">فقط پخش تأخیری ارائه‌دهنده</string>
-    <string name="epg_program_replay_ready">آماده آرشیو</string>
-    <string name="epg_program_status_title">وضعیت پخش مجدد</string>
     <string name="epg_program_unknown_value">نامشخص</string>
-    <string name="epg_provider_troubleshooting_incomplete_metadata">پخش مجدد ممکن است ناموفق باشد زیرا ارائه‌دهنده پخش تأخیری را بدون فراداده پخش کافی اعلام کرده است.</string>
-    <string name="epg_provider_troubleshooting_m3u_best_effort">پخش مجدد M3U تضمینی نیست و به قالب پخش تأخیری فهرست پخش بستگی دارد.</string>
-    <string name="epg_provider_troubleshooting_no_archive">این کانال توسط ارائه‌دهنده به عنوان آماده آرشیو علامت‌گذاری نشده است.</string>
-    <string name="epg_provider_troubleshooting_ready">فراداده پخش مجدد موجود است، اما ارائه‌دهنده ممکن است همچنان این پنجره برنامه خاص را رد کند.</string>
-    <string name="epg_provider_troubleshooting_stale">تازگی داده‌های راهنما پایین است، بنابراین نگاشت پخش مجدد تا به‌روزرسانی راهنما ممکن است ناقص بماند.</string>
-    <string name="epg_provider_troubleshooting_stalker_ready">فراداده آرشیو پورتال موجود است؛ پخش برای پنجره انتخاب‌شده یک پیوند آرشیو درخواست می‌کند.</string>
-    <string name="epg_provider_troubleshooting_title">عیب‌یابی ارائه‌دهنده</string>
-    <string name="epg_provider_troubleshooting_xtream_ready">فراداده پخش مجدد Xtream موجود است؛ پخش از شناسه استریم کانال و پنجره آرشیو انتخاب‌شده استفاده می‌کند.</string>
     <string name="epg_recording_conflict_body">&quot;%1$s&quot; با %2$s تداخل دارد. ضبط‌های متداخل جایگزین شوند؟</string>
     <string name="epg_recording_conflict_cancel">لغو</string>
     <string name="epg_recording_conflict_replace">جایگزینی</string>
@@ -222,7 +206,6 @@
     <string name="epg_retry_hint">دوباره تلاش کنید یا به دسته دیگری بروید.</string>
     <string name="epg_schedule_daily_recording">ضبط روزانه</string>
     <string name="epg_schedule_recording">ضبط</string>
-    <string name="epg_schedule_summary_short">%1$d/%2$d با راهنما</string>
     <string name="epg_schedule_weekly_recording">ضبط هفتگی</string>
     <string name="epg_scheduled_only_hint">«فقط زمان‌بندی‌شده» را خاموش کنید یا به دسته دیگری بروید.</string>
     <string name="epg_search_apply">جستجو</string>
@@ -230,7 +213,6 @@
     <string name="epg_search_label">جستجوی برنامه</string>
     <string name="epg_search_placeholder">جستجوی عنوان‌ها در پنجره فعلی راهنما...</string>
     <string name="epg_show_app_navigation">نمایش ناوبری برنامه</string>
-    <string name="epg_stale_short">راهنما ممکن است قدیمی باشد</string>
     <string name="epg_stale_warning">داده‌های راهنما برای این انتخاب ناقص یا قدیمی به نظر می‌رسند.</string>
     <string name="epg_time_controls">پنجره راهنما</string>
     <string name="epg_title">راهنمای تلویزیون</string>
@@ -375,7 +357,6 @@
     <string name="home_recent_ordering_hint">کانال‌ها بر اساس آخرین زمان تماشا مرتب می‌شوند و تازه‌ترین مورد اول است. با تماشای یک کانال، به بالای فهرست می‌آید.</string>
     <string name="live_parental_pin_not_set">پین کنترل والدین تنظیم نشده است. برای باز کردن محتوای محافظت‌شده، از تنظیمات &gt; حریم خصوصی یک پین بسازید.</string>
     <string name="live_parental_pin_locked_out">تعداد پین‌های نادرست بیش از حد است. %1$d دقیقه دیگر دوباره امتحان کنید.</string>
-    <string name="epg_updated_just_now">همین الان به‌روزرسانی شد</string>
     <string name="epg_updated_minutes_ago">%1$d دقیقه پیش</string>
     <string name="epg_source_combined_m3u">منبع ترکیبی</string>
     <string name="epg_source_m3u_playlist">فهرست پخش M3U</string>

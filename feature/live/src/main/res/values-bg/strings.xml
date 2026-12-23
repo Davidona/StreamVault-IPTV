@@ -123,10 +123,6 @@
     <string name="live_source_unavailable_short">Недостъпен</string>
     <string name="nav_live_tv">ТВ на живо</string>
     <string name="playlist_no_provider">Няма доставчик</string>
-    <string name="epg_archive_provider_hint">Този доставчик поддържа гледане назад за канала, но тази програма не е отбелязана като готова за архив в текущия прозорец на програмата.</string>
-    <string name="epg_archive_ready_hint">Възпроизвеждането от архив или гледането назад трябва да е налично за тази програма.</string>
-    <string name="epg_archive_stale_hint">Данните за програмата изглеждат остарели, затова наличността за повторение може да е непълна, докато програмата се обнови.</string>
-    <string name="epg_archive_unavailable_hint">Възпроизвеждането от архив не е налично за този канал.</string>
     <string name="epg_clear_search">Изчисти търсенето</string>
     <string name="epg_clear_search_close">Изчисти &amp; затвори</string>
     <string name="epg_day_selector_label">Разглеждане по дни</string>
@@ -153,7 +149,6 @@
     <string name="epg_filter_label">Филтър на програмата</string>
     <string name="epg_filter_short">Категории</string>
     <string name="epg_hero_no_program_description">Подробностите за тази програма са ограничени.</string>
-    <string name="epg_hero_no_schedule_hint">Този канал няма записи в програмата за текущия прозорец.</string>
     <string name="epg_jump_back">-3h</string>
     <string name="epg_jump_back_half_hour">-30m</string>
     <string name="epg_jump_forward">+3h</string>
@@ -201,18 +196,7 @@
     <string name="epg_program_reminder_cancel">Отмени напомнянето</string>
     <string name="epg_program_reminder_loading">Обновяване на напомнянето...</string>
     <string name="epg_program_reminder_set">Напомни ми</string>
-    <string name="epg_program_replay_partial">Само архив от доставчика</string>
-    <string name="epg_program_replay_ready">Готово за архив</string>
-    <string name="epg_program_status_title">Състояние на повторението</string>
     <string name="epg_program_unknown_value">Неизвестно</string>
-    <string name="epg_provider_troubleshooting_incomplete_metadata">Повторението може да се провали, защото доставчикът предлага гледане назад без достатъчно метаданни за възпроизвеждане.</string>
-    <string name="epg_provider_troubleshooting_m3u_best_effort">Повторението чрез M3U е без гаранция и зависи от шаблона за гледане назад в плейлиста.</string>
-    <string name="epg_provider_troubleshooting_no_archive">Този канал не е отбелязан като готов за архив от доставчика.</string>
-    <string name="epg_provider_troubleshooting_ready">Метаданните за повторение са налични, но доставчикът може все още да отхвърли този конкретен прозорец на програмата.</string>
-    <string name="epg_provider_troubleshooting_stale">Данните за програмата са остарели, затова съпоставянето за повторение може да е непълно, докато програмата се обнови.</string>
-    <string name="epg_provider_troubleshooting_stalker_ready">Метаданните за архив от портала са налични; възпроизвеждането ще заяви връзка към архив за избрания прозорец.</string>
-    <string name="epg_provider_troubleshooting_title">Отстраняване на проблеми с доставчика</string>
-    <string name="epg_provider_troubleshooting_xtream_ready">Метаданните за повторение от Xtream са налични; възпроизвеждането ще използва идентификатора на потока на канала и избрания прозорец на архива.</string>
     <string name="epg_recording_conflict_body">&quot;%1$s&quot; конфликтира с: %2$s. Да се заменят ли конфликтните записи?</string>
     <string name="epg_recording_conflict_cancel">Отказ</string>
     <string name="epg_recording_conflict_replace">Замени</string>
@@ -222,7 +206,6 @@
     <string name="epg_retry_hint">Опитайте отново или превключете на друга категория.</string>
     <string name="epg_schedule_daily_recording">Запис всеки ден</string>
     <string name="epg_schedule_recording">Запис</string>
-    <string name="epg_schedule_summary_short">%1$d/%2$d с програма</string>
     <string name="epg_schedule_weekly_recording">Запис всяка седмица</string>
     <string name="epg_scheduled_only_hint">Изключете „Само планирани“ или превключете на друга категория.</string>
     <string name="epg_search_apply">Търсене</string>
@@ -230,7 +213,6 @@
     <string name="epg_search_label">Търсене на програми</string>
     <string name="epg_search_placeholder">Търсене на заглавия в текущия прозорец на програмата...</string>
     <string name="epg_show_app_navigation">Покажи навигацията на приложението</string>
-    <string name="epg_stale_short">Програмата може да е остаряла</string>
     <string name="epg_stale_warning">Данните за програмата изглеждат непълни или остарели за тази селекция.</string>
     <string name="epg_time_controls">Прозорец на програмата</string>
     <string name="epg_title">ТВ справочник</string>
@@ -376,7 +358,6 @@
     <string name="home_recent_ordering_hint">Каналите са подредени според последното гледане, като най-скоро гледаните са най-отгоре. При гледане каналът се премества най-отгоре.</string>
     <string name="live_parental_pin_not_set">Няма зададен родителски ПИН. Създайте го в Настройки &gt; Поверителност, за да отворите защитеното съдържание.</string>
     <string name="live_parental_pin_locked_out">Твърде много грешни ПИН кодове. Опитайте отново след %1$d мин.</string>
-    <string name="epg_updated_just_now">Току-що обновено</string>
     <string name="epg_updated_minutes_ago">преди %1$d мин</string>
     <string name="epg_source_combined_m3u">Комбиниран източник</string>
     <string name="epg_source_m3u_playlist">M3U плейлист</string>

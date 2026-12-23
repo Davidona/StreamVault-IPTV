@@ -22,10 +22,6 @@
     <string name="hidden_channels_dialog_unhide_all">すべて表示</string>
     <string name="live_quick_filter_hidden_categories">非表示のカテゴリ (%1$d)</string>
     <string name="live_quick_filter_hidden_channels">非表示のチャンネル (%1$d)</string>
-    <string name="epg_provider_troubleshooting_incomplete_metadata">プロバイダーが十分な再生メタデータなしで追っかけ再生を提供しているため、再生に失敗する場合があります。</string>
-    <string name="epg_provider_troubleshooting_m3u_best_effort">M3U のリプレイはベストエフォートであり、プレイリストの追っかけ再生テンプレートに依存します。</string>
-    <string name="epg_provider_troubleshooting_stalker_ready">ポータルのアーカイブメタデータがあります。再生では選択した期間のアーカイブリンクを要求します。</string>
-    <string name="epg_provider_troubleshooting_xtream_ready">Xtream のリプレイメタデータがあります。再生ではチャンネルのストリーム ID と選択したアーカイブ期間を使用します。</string>
     <string name="home_error_load_failed">チャンネルの読み込みに失敗しました。接続を確認して、もう一度お試しください。</string>
     <string name="settings_live_tv_quick_filter_blank">保存する前にフィルターを入力してください。</string>
     <string name="settings_live_tv_quick_filter_duplicate">%1$s はすでに保存されています。</string>
@@ -126,10 +122,6 @@
     <string name="live_source_unavailable_short">利用不可</string>
     <string name="nav_live_tv">ライブテレビ</string>
     <string name="playlist_no_provider">プロバイダーなし</string>
-    <string name="epg_archive_provider_hint">このプロバイダーはチャンネルのキャッチアップに対応していますが、この番組は現在の番組表範囲でアーカイブ対応としてマークされていません。</string>
-    <string name="epg_archive_ready_hint">この番組ではアーカイブまたはキャッチアップ再生が利用できるはずです。</string>
-    <string name="epg_archive_stale_hint">番組表データが古いため、番組表が更新されるまで再生可能な番組が一部表示されない場合があります。</string>
-    <string name="epg_archive_unavailable_hint">このチャンネルではアーカイブ再生は利用できません。</string>
     <string name="epg_clear_search">検索をクリア</string>
     <string name="epg_clear_search_close">クリア＆クローズ</string>
     <string name="epg_day_selector_label">日付で見る</string>
@@ -156,7 +148,6 @@
     <string name="epg_filter_label">ガイドフィルター</string>
     <string name="epg_filter_short">カテゴリ</string>
     <string name="epg_hero_no_program_description">この番組の詳細情報は限られています。</string>
-    <string name="epg_hero_no_schedule_hint">このチャンネルには現在の表示範囲に番組表がありません。</string>
     <string name="epg_jump_back">-3時間</string>
     <string name="epg_jump_back_half_hour">-30分</string>
     <string name="epg_jump_forward">+3時間</string>
@@ -204,14 +195,7 @@
     <string name="epg_program_reminder_cancel">リマインダーをキャンセル</string>
     <string name="epg_program_reminder_loading">リマインダーを更新中...</string>
     <string name="epg_program_reminder_set">リマインダーを設定</string>
-    <string name="epg_program_replay_partial">プロバイダーの追っかけ再生のみ</string>
-    <string name="epg_program_replay_ready">アーカイブ対応</string>
-    <string name="epg_program_status_title">再生ステータス</string>
     <string name="epg_program_unknown_value">不明</string>
-    <string name="epg_provider_troubleshooting_no_archive">このチャンネルは、プロバイダー側でアーカイブ対応として設定されていません。</string>
-    <string name="epg_provider_troubleshooting_ready">再生メタデータはありますが、プロバイダーがこの特定の番組枠を拒否する場合があります。</string>
-    <string name="epg_provider_troubleshooting_stale">番組表の鮮度が低いため、番組表が更新されるまで再生マッピングが不完全な場合があります。</string>
-    <string name="epg_provider_troubleshooting_title">プロバイダーのトラブルシューティング</string>
     <string name="epg_recording_conflict_body">「%1$s」は%2$sと競合しています。競合する録画を置き換えますか？</string>
     <string name="epg_recording_conflict_cancel">キャンセル</string>
     <string name="epg_recording_conflict_replace">置き換える</string>
@@ -221,7 +205,6 @@
     <string name="epg_retry_hint">もう一度試すか、別のカテゴリに切り替えてください。</string>
     <string name="epg_schedule_daily_recording">毎日録画</string>
     <string name="epg_schedule_recording">録画</string>
-    <string name="epg_schedule_summary_short">番組表あり %1$d/%2$d</string>
     <string name="epg_schedule_weekly_recording">毎週録画</string>
     <string name="epg_scheduled_only_hint">予定ありのみをオフにするか、別のカテゴリに切り替えてください。</string>
     <string name="epg_search_apply">検索</string>
@@ -229,7 +212,6 @@
     <string name="epg_search_label">番組検索</string>
     <string name="epg_search_placeholder">現在のガイド範囲でタイトルを検索...</string>
     <string name="epg_show_app_navigation">アプリナビを表示</string>
-    <string name="epg_stale_short">番組表が古い可能性があります</string>
     <string name="epg_stale_warning">この選択の番組データは不完全または古い可能性があります。</string>
     <string name="epg_time_controls">ガイド範囲</string>
     <string name="epg_title">テレビガイド</string>
@@ -376,7 +358,6 @@
     <string name="home_recent_ordering_hint">チャンネルは最後に視聴した順に並び、最も最近見たものが先頭に表示されます。視聴すると、そのチャンネルが先頭に移動します。</string>
     <string name="live_parental_pin_not_set">ペアレンタルPINが設定されていません。保護されたコンテンツを開くには、設定 &gt; プライバシーでPINを作成してください。</string>
     <string name="live_parental_pin_locked_out">PINの誤入力が多すぎます。%1$d分後にもう一度お試しください。</string>
-    <string name="epg_updated_just_now">たった今更新</string>
     <string name="epg_updated_minutes_ago">%1$d 分前</string>
     <string name="epg_source_combined_m3u">結合ソース</string>
     <string name="epg_source_m3u_playlist">M3U プレイリスト</string>

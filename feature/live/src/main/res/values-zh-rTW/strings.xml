@@ -123,10 +123,6 @@
     <string name="live_source_unavailable_short">無法使用</string>
     <string name="nav_live_tv">直播電視</string>
     <string name="playlist_no_provider">無供應商</string>
-    <string name="epg_archive_provider_hint">此供應商支援該頻道的回看，但此節目在目前節目表時間範圍內未標記為可歸檔。</string>
-    <string name="epg_archive_ready_hint">此節目應可進行歸檔或回看播放。</string>
-    <string name="epg_archive_stale_hint">節目表資料看起來已過期，因此在節目表重新整理前，回放可用性可能不完整。</string>
-    <string name="epg_archive_unavailable_hint">此頻道不支援歸檔播放。</string>
     <string name="epg_clear_search">清除搜尋</string>
     <string name="epg_clear_search_close">清除並關閉</string>
     <string name="epg_day_selector_label">依日期瀏覽</string>
@@ -153,7 +149,6 @@
     <string name="epg_filter_label">節目表篩選</string>
     <string name="epg_filter_short">分類</string>
     <string name="epg_hero_no_program_description">此項目的節目詳情有限。</string>
-    <string name="epg_hero_no_schedule_hint">此頻道在目前時間範圍內沒有節目表項目。</string>
     <string name="epg_jump_back">-3小時</string>
     <string name="epg_jump_back_half_hour">-30分鐘</string>
     <string name="epg_jump_forward">+3小時</string>
@@ -201,18 +196,7 @@
     <string name="epg_program_reminder_cancel">取消提醒</string>
     <string name="epg_program_reminder_loading">正在更新提醒...</string>
     <string name="epg_program_reminder_set">提醒我</string>
-    <string name="epg_program_replay_partial">僅供應商回看</string>
-    <string name="epg_program_replay_ready">可歸檔</string>
-    <string name="epg_program_status_title">回放狀態</string>
     <string name="epg_program_unknown_value">未知</string>
-    <string name="epg_provider_troubleshooting_incomplete_metadata">供應商聲稱支援回看，但缺少足夠的播放中繼資料，回放可能失敗。</string>
-    <string name="epg_provider_troubleshooting_m3u_best_effort">M3U 回放為盡力而為，取決於播放清單的回看範本。</string>
-    <string name="epg_provider_troubleshooting_no_archive">此頻道未被供應商標記為可歸檔。</string>
-    <string name="epg_provider_troubleshooting_ready">回放中繼資料已存在，但供應商仍可能拒絕此特定節目時段。</string>
-    <string name="epg_provider_troubleshooting_stale">節目表即時性偏低，因此在節目表重新整理前，回放對應可能仍不完整。</string>
-    <string name="epg_provider_troubleshooting_stalker_ready">入口網站的歸檔中繼資料已存在；播放將為所選時段要求歸檔連結。</string>
-    <string name="epg_provider_troubleshooting_title">供應商疑難排解</string>
-    <string name="epg_provider_troubleshooting_xtream_ready">Xtream 回放中繼資料已存在；播放將使用頻道串流 ID 與所選歸檔時段。</string>
     <string name="epg_recording_conflict_body">“%1$s”與下列項目衝突：%2$s。要取代衝突的錄影嗎？</string>
     <string name="epg_recording_conflict_cancel">取消</string>
     <string name="epg_recording_conflict_replace">取代</string>
@@ -222,7 +206,6 @@
     <string name="epg_retry_hint">請重試或切換至其他分類。</string>
     <string name="epg_schedule_daily_recording">每日錄影</string>
     <string name="epg_schedule_recording">錄影</string>
-    <string name="epg_schedule_summary_short">%1$d/%2$d 個有節目表</string>
     <string name="epg_schedule_weekly_recording">每週錄影</string>
     <string name="epg_scheduled_only_hint">關閉“僅顯示已排程”或切換至其他分類。</string>
     <string name="epg_search_apply">搜尋</string>
@@ -230,7 +213,6 @@
     <string name="epg_search_label">節目搜尋</string>
     <string name="epg_search_placeholder">搜尋目前節目表時間範圍內的標題...</string>
     <string name="epg_show_app_navigation">顯示應用程式導覽</string>
-    <string name="epg_stale_short">節目表可能已過期</string>
     <string name="epg_stale_warning">此選取範圍的節目表資料似乎不完整或已過期。</string>
     <string name="epg_time_controls">節目表時間範圍</string>
     <string name="epg_title">電視節目表</string>
@@ -375,7 +357,6 @@
     <string name="home_recent_ordering_hint">頻道依最後觀看時間排序，最近觀看的頻道會排在最前面。觀看某個頻道後，它會移至清單頂端。</string>
     <string name="live_parental_pin_not_set">尚未設定家長監護 PIN。請在 設定 &gt; 隱私 中建立 PIN，以開啟受保護的內容。</string>
     <string name="live_parental_pin_locked_out">PIN 錯誤次數過多。請在 %1$d 分鐘後再試一次。</string>
-    <string name="epg_updated_just_now">剛剛更新</string>
     <string name="epg_updated_minutes_ago">%1$d 分鐘前</string>
     <string name="epg_source_combined_m3u">組合來源</string>
     <string name="epg_source_m3u_playlist">M3U 播放清單</string>

@@ -22,10 +22,6 @@
     <string name="hidden_channels_dialog_unhide_all">全部取消隐藏</string>
     <string name="live_quick_filter_hidden_categories">隐藏的分类（%1$d）</string>
     <string name="live_quick_filter_hidden_channels">隐藏的频道（%1$d）</string>
-    <string name="epg_provider_troubleshooting_incomplete_metadata">提供商声称支持回看但缺少足够的播放元数据，回放可能失败。</string>
-    <string name="epg_provider_troubleshooting_m3u_best_effort">M3U 回放为尽力而为，取决于播放列表的回看模板。</string>
-    <string name="epg_provider_troubleshooting_stalker_ready">门户归档元数据已存在；播放将为所选时间窗请求归档链接。</string>
-    <string name="epg_provider_troubleshooting_xtream_ready">Xtream 回放元数据已存在；播放将使用频道流 ID 和所选归档时间窗。</string>
     <string name="home_error_load_failed">频道加载失败。请检查网络连接后重试。</string>
     <string name="settings_live_tv_quick_filter_blank">请先输入筛选内容再保存。</string>
     <string name="settings_live_tv_quick_filter_duplicate">%1$s 已保存。</string>
@@ -127,10 +123,6 @@
     <string name="live_source_unavailable_short">不可用</string>
     <string name="nav_live_tv">直播电视</string>
     <string name="playlist_no_provider">无提供商</string>
-    <string name="epg_archive_provider_hint">此提供商支持该频道的回看，但当前节目在当前节目时间范围内未标记为可归档。</string>
-    <string name="epg_archive_ready_hint">此节目应可进行归档或回看播放。</string>
-    <string name="epg_archive_stale_hint">节目数据看起来已过期，因此在节目表刷新前，回放可用性可能不完整。</string>
-    <string name="epg_archive_unavailable_hint">此频道不支持归档播放。</string>
     <string name="epg_clear_search">清除搜索</string>
     <string name="epg_clear_search_close">清除并关闭</string>
     <string name="epg_day_selector_label">按日期浏览</string>
@@ -157,7 +149,6 @@
     <string name="epg_filter_label">节目指南筛选</string>
     <string name="epg_filter_short">分类</string>
     <string name="epg_hero_no_program_description">此条目的节目详情有限。</string>
-    <string name="epg_hero_no_schedule_hint">此频道在当前时间范围内没有节目条目。</string>
     <string name="epg_jump_back">-3小时</string>
     <string name="epg_jump_back_half_hour">-30分钟</string>
     <string name="epg_jump_forward">+3小时</string>
@@ -205,14 +196,7 @@
     <string name="epg_program_reminder_cancel">取消提醒</string>
     <string name="epg_program_reminder_loading">正在更新提醒...</string>
     <string name="epg_program_reminder_set">提醒我</string>
-    <string name="epg_program_replay_partial">仅提供回看</string>
-    <string name="epg_program_replay_ready">可归档</string>
-    <string name="epg_program_status_title">回放状态</string>
     <string name="epg_program_unknown_value">未知</string>
-    <string name="epg_provider_troubleshooting_no_archive">该频道未被提供商标记为可回看。</string>
-    <string name="epg_provider_troubleshooting_ready">已存在回看元数据，但提供商仍可能拒绝此特定节目时段。</string>
-    <string name="epg_provider_troubleshooting_stale">节目指南更新不够及时，回看映射可能在指南刷新前仍不完整。</string>
-    <string name="epg_provider_troubleshooting_title">提供商故障排查</string>
     <string name="epg_recording_conflict_body">\"%1$s\" 与以下冲突：%2$s。替换冲突的录制？</string>
     <string name="epg_recording_conflict_cancel">取消</string>
     <string name="epg_recording_conflict_replace">替换</string>
@@ -222,7 +206,6 @@
     <string name="epg_retry_hint">请重试或切换到其他分类。</string>
     <string name="epg_schedule_daily_recording">每日录制</string>
     <string name="epg_schedule_recording">录制</string>
-    <string name="epg_schedule_summary_short">%1$d/%2$d 个有节目表</string>
     <string name="epg_schedule_weekly_recording">每周录制</string>
     <string name="epg_scheduled_only_hint">关闭“仅显示已安排”或切换到其他分类。</string>
     <string name="epg_search_apply">搜索</string>
@@ -230,7 +213,6 @@
     <string name="epg_search_label">节目搜索</string>
     <string name="epg_search_placeholder">搜索当前节目指南窗口中的标题...</string>
     <string name="epg_show_app_navigation">显示应用导航</string>
-    <string name="epg_stale_short">节目表可能已过期</string>
     <string name="epg_stale_warning">此选择的节目数据似乎不完整或已过期。</string>
     <string name="epg_time_controls">节目指南窗口</string>
     <string name="epg_title">电视节目指南</string>
@@ -375,7 +357,6 @@
     <string name="home_recent_ordering_hint">频道按最近观看时间排序，最近观看的排在最前面。观看某个频道后，它会移到列表顶部。</string>
     <string name="live_parental_pin_not_set">尚未设置家长控制 PIN。请在 设置 &gt; 隐私 中创建 PIN，以打开受保护的内容。</string>
     <string name="live_parental_pin_locked_out">PIN 错误次数过多。请在 %1$d 分钟后重试。</string>
-    <string name="epg_updated_just_now">刚刚更新</string>
     <string name="epg_updated_minutes_ago">%1$d 分钟前</string>
     <string name="epg_source_combined_m3u">组合源</string>
     <string name="epg_source_m3u_playlist">M3U 播放列表</string>

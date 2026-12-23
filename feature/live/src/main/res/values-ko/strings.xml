@@ -22,10 +22,6 @@
     <string name="hidden_channels_dialog_unhide_all">모두 표시</string>
     <string name="live_quick_filter_hidden_categories">숨긴 카테고리 (%1$d)</string>
     <string name="live_quick_filter_hidden_channels">숨긴 채널 (%1$d)</string>
-    <string name="epg_provider_troubleshooting_incomplete_metadata">제공업체가 충분한 재생 메타데이터 없이 다시보기를 제공한다고 표시하여 다시보기가 실패할 수 있습니다.</string>
-    <string name="epg_provider_troubleshooting_m3u_best_effort">M3U 다시보기는 최선의 노력으로 제공되며 재생목록의 다시보기 템플릿에 따라 달라집니다.</string>
-    <string name="epg_provider_troubleshooting_stalker_ready">포털 아카이브 메타데이터가 있습니다. 선택한 구간에 대한 아카이브 링크를 요청하여 재생합니다.</string>
-    <string name="epg_provider_troubleshooting_xtream_ready">Xtream 다시보기 메타데이터가 있습니다. 채널 스트림 ID와 선택한 아카이브 구간을 사용하여 재생합니다.</string>
     <string name="home_error_load_failed">채널을 불러오지 못했습니다. 연결을 확인한 후 다시 시도하세요.</string>
     <string name="settings_live_tv_quick_filter_blank">저장하기 전에 필터를 입력하세요.</string>
     <string name="settings_live_tv_quick_filter_duplicate">%1$s은(는) 이미 저장되어 있습니다.</string>
@@ -127,10 +123,6 @@
     <string name="live_source_unavailable_short">사용 불가</string>
     <string name="nav_live_tv">라이브 TV</string>
     <string name="playlist_no_provider">제공자 없음</string>
-    <string name="epg_archive_provider_hint">이 제공업체는 이 채널의 다시보기를 지원하지만, 현재 가이드 창에서는 이 프로그램이 아카이브 가능으로 표시되지 않았습니다.</string>
-    <string name="epg_archive_ready_hint">이 프로그램은 아카이브 또는 다시보기 재생이 가능해야 합니다.</string>
-    <string name="epg_archive_stale_hint">가이드 데이터가 오래된 것 같아, 가이드가 새로고침될 때까지 다시보기 가능 여부가 불완전할 수 있습니다.</string>
-    <string name="epg_archive_unavailable_hint">이 채널은 아카이브 재생을 사용할 수 없습니다.</string>
     <string name="epg_clear_search">검색 지우기</string>
     <string name="epg_clear_search_close">지우기 및 닫기</string>
     <string name="epg_day_selector_label">날짜별 보기</string>
@@ -157,7 +149,6 @@
     <string name="epg_filter_label">가이드 필터</string>
     <string name="epg_filter_short">카테고리</string>
     <string name="epg_hero_no_program_description">이 항목의 프로그램 정보가 제한적입니다.</string>
-    <string name="epg_hero_no_schedule_hint">이 채널에는 현재 범위의 가이드 항목이 없습니다.</string>
     <string name="epg_jump_back">-3시간</string>
     <string name="epg_jump_back_half_hour">-30분</string>
     <string name="epg_jump_forward">+3시간</string>
@@ -205,14 +196,7 @@
     <string name="epg_program_reminder_cancel">알림 취소</string>
     <string name="epg_program_reminder_loading">알림 업데이트 중...</string>
     <string name="epg_program_reminder_set">알림 설정</string>
-    <string name="epg_program_replay_partial">제공업체 다시보기만 가능</string>
-    <string name="epg_program_replay_ready">아카이브 가능</string>
-    <string name="epg_program_status_title">다시보기 상태</string>
     <string name="epg_program_unknown_value">알 수 없음</string>
-    <string name="epg_provider_troubleshooting_no_archive">이 채널은 제공업체에서 아카이브 가능으로 표시되지 않았습니다.</string>
-    <string name="epg_provider_troubleshooting_ready">다시보기 메타데이터는 있지만, 제공업체가 이 특정 프로그램 구간을 거부할 수 있습니다.</string>
-    <string name="epg_provider_troubleshooting_stale">가이드 최신도가 낮아, 가이드가 새로고침될 때까지 다시보기 매핑이 불완전할 수 있습니다.</string>
-    <string name="epg_provider_troubleshooting_title">제공업체 문제 해결</string>
     <string name="epg_recording_conflict_body">\"%1$s\"이(가) %2$s과(와) 충돌합니다. 충돌하는 녹화를 교체하시겠습니까?</string>
     <string name="epg_recording_conflict_cancel">취소</string>
     <string name="epg_recording_conflict_replace">교체</string>
@@ -222,7 +206,6 @@
     <string name="epg_retry_hint">다시 시도하거나 다른 카테고리로 전환하세요.</string>
     <string name="epg_schedule_daily_recording">매일 녹화</string>
     <string name="epg_schedule_recording">녹화</string>
-    <string name="epg_schedule_summary_short">가이드 있음 %1$d/%2$d</string>
     <string name="epg_schedule_weekly_recording">매주 녹화</string>
     <string name="epg_scheduled_only_hint">예약만 끄거나 다른 카테고리로 전환하세요.</string>
     <string name="epg_search_apply">찾다</string>
@@ -230,7 +213,6 @@
     <string name="epg_search_label">프로그램 검색</string>
     <string name="epg_search_placeholder">현재 가이드 범위에서 제목 검색...</string>
     <string name="epg_show_app_navigation">앱 탐색 표시</string>
-    <string name="epg_stale_short">가이드가 오래됐을 수 있음</string>
     <string name="epg_stale_warning">이 선택 항목의 가이드 데이터가 불완전하거나 오래된 것 같습니다.</string>
     <string name="epg_time_controls">가이드 범위</string>
     <string name="epg_title">TV 가이드</string>
@@ -375,7 +357,6 @@
     <string name="home_recent_ordering_hint">채널은 마지막으로 시청한 시간 순으로 정렬되며, 가장 최근 채널이 먼저 표시됩니다. 채널을 시청하면 목록 맨 위로 이동합니다.</string>
     <string name="live_parental_pin_not_set">자녀 보호 PIN이 설정되지 않았습니다. 보호된 콘텐츠를 열려면 설정 &gt; 개인정보에서 PIN을 만드세요.</string>
     <string name="live_parental_pin_locked_out">잘못된 PIN을 너무 많이 입력했습니다. %1$d분 후에 다시 시도하세요.</string>
-    <string name="epg_updated_just_now">방금 업데이트됨</string>
     <string name="epg_updated_minutes_ago">%1$d분 전</string>
     <string name="epg_source_combined_m3u">통합 소스</string>
     <string name="epg_source_m3u_playlist">M3U 재생목록</string>

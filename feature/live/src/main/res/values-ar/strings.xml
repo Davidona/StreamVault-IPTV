@@ -22,10 +22,6 @@
     <string name="hidden_channels_dialog_unhide_all">إظهار الكل</string>
     <string name="live_quick_filter_hidden_categories">الفئات المخفية (%1$d)</string>
     <string name="live_quick_filter_hidden_channels">القنوات المخفية (%1$d)</string>
-    <string name="epg_provider_troubleshooting_incomplete_metadata">قد تفشل الإعادة لأن المزوّد يعلن دعم catch-up بدون بيانات وصفية كافية للتشغيل.</string>
-    <string name="epg_provider_troubleshooting_m3u_best_effort">إعادة M3U بأفضل جهد وتعتمد على قالب catch-up الخاص بقائمة التشغيل.</string>
-    <string name="epg_provider_troubleshooting_stalker_ready">البيانات الوصفية لأرشيف البوابة متوفرة؛ سيطلب التشغيل رابط أرشيف للنافذة المحددة.</string>
-    <string name="epg_provider_troubleshooting_xtream_ready">البيانات الوصفية لإعادة Xtream متوفرة؛ سيستخدم التشغيل معرّف بث القناة ونافذة الأرشيف المحددة.</string>
     <string name="home_error_load_failed">فشل تحميل القنوات. يُرجى التحقق من الاتصال والمحاولة مرة أخرى.</string>
     <string name="settings_live_tv_quick_filter_blank">أدخل فلترًا قبل حفظه.</string>
     <string name="settings_live_tv_quick_filter_duplicate">%1$s محفوظ بالفعل.</string>
@@ -126,10 +122,6 @@
     <string name="live_source_unavailable_short">غير متاح</string>
     <string name="nav_live_tv">البث المباشر</string>
     <string name="playlist_no_provider">لا يوجد مزود</string>
-    <string name="epg_archive_provider_hint">يدعم هذا المزود الإعادة للقناة، لكن هذا البرنامج غير مميز كجاهز للأرشيف في نافذة الدليل الحالية.</string>
-    <string name="epg_archive_ready_hint">يجب أن تكون إعادة التشغيل من الأرشيف أو الإعادة متاحة لهذا البرنامج.</string>
-    <string name="epg_archive_stale_hint">تبدو بيانات الدليل قديمة، لذا قد تكون إتاحة الإعادة غير مكتملة حتى يتم تحديث الدليل.</string>
-    <string name="epg_archive_unavailable_hint">إعادة التشغيل من الأرشيف غير متاحة لهذه القناة.</string>
     <string name="epg_clear_search">مسح البحث</string>
     <string name="epg_clear_search_close">مسح وإغلاق</string>
     <string name="epg_day_selector_label">تصفح حسب اليوم</string>
@@ -156,7 +148,6 @@
     <string name="epg_filter_label">فلتر الدليل</string>
     <string name="epg_filter_short">الفئات</string>
     <string name="epg_hero_no_program_description">تفاصيل البرنامج محدودة لهذا الإدخال.</string>
-    <string name="epg_hero_no_schedule_hint">لا توجد إدخالات دليل لهذه القناة في النافذة الحالية.</string>
     <string name="epg_jump_back">-3س</string>
     <string name="epg_jump_back_half_hour">-30د</string>
     <string name="epg_jump_forward">+3س</string>
@@ -204,14 +195,7 @@
     <string name="epg_program_reminder_cancel">إلغاء التذكير</string>
     <string name="epg_program_reminder_loading">جارٍ تحديث التذكير...</string>
     <string name="epg_program_reminder_set">تذكيري</string>
-    <string name="epg_program_replay_partial">إعادة مشاهدة من المزوّد فقط</string>
-    <string name="epg_program_replay_ready">جاهز للأرشفة</string>
-    <string name="epg_program_status_title">حالة الإعادة</string>
     <string name="epg_program_unknown_value">غير معروف</string>
-    <string name="epg_provider_troubleshooting_no_archive">هذه القناة غير مميزة كجاهزة للأرشفة من المزوّد.</string>
-    <string name="epg_provider_troubleshooting_ready">بيانات الإعادة متوفرة، لكن المزوّد قد يرفض هذه الفترة الزمنية المحددة.</string>
-    <string name="epg_provider_troubleshooting_stale">حداثة الدليل منخفضة، لذا قد يظل ربط الإعادة غير مكتمل حتى يتم تحديث الدليل.</string>
-    <string name="epg_provider_troubleshooting_title">استكشاف مشاكل المزوّد</string>
     <string name="epg_recording_conflict_body">«%1$s» يتعارض مع: %2$s. استبدال التسجيل(ات) المتعارضة؟</string>
     <string name="epg_recording_conflict_cancel">إلغاء</string>
     <string name="epg_recording_conflict_replace">استبدال</string>
@@ -221,7 +205,6 @@
     <string name="epg_retry_hint">حاول مرة أخرى أو انتقل إلى فئة أخرى.</string>
     <string name="epg_schedule_daily_recording">تسجيل يومي</string>
     <string name="epg_schedule_recording">تسجيل</string>
-    <string name="epg_schedule_summary_short">%1$d/%2$d مع دليل</string>
     <string name="epg_schedule_weekly_recording">تسجيل أسبوعي</string>
     <string name="epg_scheduled_only_hint">أوقف خيار «المجدول فقط» أو انتقل إلى فئة أخرى.</string>
     <string name="epg_search_apply">بحث</string>
@@ -229,7 +212,6 @@
     <string name="epg_search_label">بحث البرامج</string>
     <string name="epg_search_placeholder">ابحث عن العناوين في نافذة الدليل الحالية...</string>
     <string name="epg_show_app_navigation">إظهار تنقل التطبيق</string>
-    <string name="epg_stale_short">قد يكون الدليل قديماً</string>
     <string name="epg_stale_warning">تبدو بيانات الدليل غير مكتملة أو قديمة لهذا الاختيار.</string>
     <string name="epg_time_controls">نافذة الدليل</string>
     <string name="epg_title">دليل التلفزيون</string>
@@ -375,7 +357,6 @@
     <string name="home_recent_ordering_hint">تُرتَّب القنوات حسب وقت آخر مشاهدة، من الأحدث إلى الأقدم. تؤدي مشاهدة قناة إلى نقلها إلى الأعلى.</string>
     <string name="live_parental_pin_not_set">لم يتم تعيين رمز PIN للرقابة الأبوية. أنشئ رمزًا من الإعدادات &gt; الخصوصية لفتح المحتوى المحمي.</string>
     <string name="live_parental_pin_locked_out">محاولات PIN خاطئة كثيرة. حاول مرة أخرى بعد %1$d دقيقة.</string>
-    <string name="epg_updated_just_now">تم التحديث للتو</string>
     <string name="epg_updated_minutes_ago">قبل %1$d د</string>
     <string name="epg_source_combined_m3u">مصدر مدمج</string>
     <string name="epg_source_m3u_playlist">قائمة تشغيل M3U</string>

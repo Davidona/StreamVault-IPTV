@@ -12,10 +12,6 @@
     <string name="m3u_series_name">Nom de la série</string>
     <string name="m3u_series_review_subtitle">Examinez les suggestions automatiques ou attribuez chaque entrée à une série, une saison et un épisode.</string>
     <string name="m3u_series_review_title">Organiser les séries dans %1$s</string>
-    <string name="epg_provider_troubleshooting_incomplete_metadata">Le replay peut échouer car le fournisseur annonce le rattrapage sans suffisamment de métadonnées de lecture.</string>
-    <string name="epg_provider_troubleshooting_m3u_best_effort">Le replay M3U est fourni au mieux et dépend du modèle de rattrapage de la playlist.</string>
-    <string name="epg_provider_troubleshooting_stalker_ready">Les métadonnées d’archive du portail sont présentes ; la lecture demandera un lien d’archive pour la fenêtre sélectionnée.</string>
-    <string name="epg_provider_troubleshooting_xtream_ready">Les métadonnées de replay Xtream sont présentes ; la lecture utilisera l’identifiant de flux de la chaîne et la fenêtre d’archive sélectionnée.</string>
     <string name="home_error_load_failed">Échec du chargement des chaînes. Veuillez vérifier votre connexion et réessayer.</string>
     <string name="settings_live_tv_quick_filter_blank">Saisissez un filtre avant de l’enregistrer.</string>
     <string name="settings_live_tv_quick_filter_duplicate">%1$s est déjà enregistré.</string>
@@ -126,10 +122,6 @@
     <string name="live_source_unavailable_short">Indisponible</string>
     <string name="nav_live_tv">Télévision en direct</string>
     <string name="playlist_no_provider">Aucun fournisseur</string>
-    <string name="epg_archive_provider_hint">Ce fournisseur prend en charge le rattrapage de la chaîne, mais ce programme n’est pas marqué comme prêt à être archivé dans la fenêtre de guide actuelle.</string>
-    <string name="epg_archive_ready_hint">La lecture d’archive ou de rattrapage devrait être disponible pour ce programme.</string>
-    <string name="epg_archive_stale_hint">Les données du guide semblent obsolètes, donc la disponibilité du replay peut être incomplète jusqu’à la mise à jour du guide.</string>
-    <string name="epg_archive_unavailable_hint">La lecture des archives n’est pas disponible pour cette chaîne.</string>
     <string name="epg_clear_search">Effacer la recherche</string>
     <string name="epg_clear_search_close">Effacer et fermer</string>
     <string name="epg_day_selector_label">Naviguer par jour</string>
@@ -156,7 +148,6 @@
     <string name="epg_filter_label">Filtre de guidage</string>
     <string name="epg_filter_short">Catégories</string>
     <string name="epg_hero_no_program_description">Les détails du programme sont limités pour cette entrée.</string>
-    <string name="epg_hero_no_schedule_hint">Cette chaîne n’a aucune entrée dans le guide pour la période actuelle.</string>
     <string name="epg_jump_back">-3 h</string>
     <string name="epg_jump_back_half_hour">-30 min</string>
     <string name="epg_jump_forward">+3 h</string>
@@ -204,14 +195,7 @@
     <string name="epg_program_reminder_cancel">Annuler le rappel</string>
     <string name="epg_program_reminder_loading">Mise à jour du rappel…</string>
     <string name="epg_program_reminder_set">Me rappeler</string>
-    <string name="epg_program_replay_partial">Rattrapage du fournisseur uniquement</string>
-    <string name="epg_program_replay_ready">Prêt pour l’archivage</string>
-    <string name="epg_program_status_title">Statut de replay</string>
     <string name="epg_program_unknown_value">Inconnu</string>
-    <string name="epg_provider_troubleshooting_no_archive">Ce canal n’est pas marqué comme prêt à être archivé par le fournisseur.</string>
-    <string name="epg_provider_troubleshooting_ready">Les métadonnées de replay sont présentes, mais le fournisseur peut toujours rejeter cette fenêtre de programme spécifique.</string>
-    <string name="epg_provider_troubleshooting_stale">La fraîcheur du guide est faible, le mappage de replay peut donc encore être incomplet jusqu’à ce que le guide soit actualisé.</string>
-    <string name="epg_provider_troubleshooting_title">Dépannage du fournisseur</string>
     <string name="epg_recording_conflict_body">\"%1$s\" est en conflit avec : %2$s. Remplacer l’enregistrement en conflit ?</string>
     <string name="epg_recording_conflict_cancel">Annuler</string>
     <string name="epg_recording_conflict_replace">Remplacer</string>
@@ -221,7 +205,6 @@
     <string name="epg_retry_hint">Réessayez ou passez à une autre catégorie.</string>
     <string name="epg_schedule_daily_recording">Enregistrer quotidiennement</string>
     <string name="epg_schedule_recording">Enregistrer</string>
-    <string name="epg_schedule_summary_short">%1$d/%2$d avec guide</string>
     <string name="epg_schedule_weekly_recording">Enregistrer chaque semaine</string>
     <string name="epg_scheduled_only_hint">Désactivez Planifié uniquement ou passez à une autre catégorie.</string>
     <string name="epg_search_apply">Recherche</string>
@@ -229,7 +212,6 @@
     <string name="epg_search_label">Recherche de programmes</string>
     <string name="epg_search_placeholder">Rechercher des titres dans la fenêtre actuelle du guide...</string>
     <string name="epg_show_app_navigation">Afficher la navigation de l’appli</string>
-    <string name="epg_stale_short">Le guide peut être obsolète</string>
     <string name="epg_stale_warning">Les données du guide semblent incomplètes ou obsolètes pour cette sélection.</string>
     <string name="epg_time_controls">Fenêtre de guidage</string>
     <string name="epg_title">Guide télé</string>
@@ -375,7 +357,6 @@
     <string name="home_recent_ordering_hint">Les chaînes sont classées selon leur dernière heure de visionnage, la plus récente en premier. Regarder une chaîne la place en haut de la liste.</string>
     <string name="live_parental_pin_not_set">Aucun code PIN parental n\'est défini. Créez-en un dans Paramètres &gt; Confidentialité pour ouvrir le contenu protégé.</string>
     <string name="live_parental_pin_locked_out">Trop de codes PIN incorrects. Réessayez dans %1$d min.</string>
-    <string name="epg_updated_just_now">Mis à jour à l’instant</string>
     <string name="epg_updated_minutes_ago">il y a %1$d min</string>
     <string name="epg_source_combined_m3u">Source combinée</string>
     <string name="epg_source_m3u_playlist">Playlist M3U</string>

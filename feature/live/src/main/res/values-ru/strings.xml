@@ -22,10 +22,6 @@
     <string name="hidden_channels_dialog_unhide_all">Показать все</string>
     <string name="live_quick_filter_hidden_categories">Скрытые категории (%1$d)</string>
     <string name="live_quick_filter_hidden_channels">Скрытые каналы (%1$d)</string>
-    <string name="epg_provider_troubleshooting_incomplete_metadata">Архив может не работать, потому что провайдер заявляет поддержку catch-up без достаточных метаданных воспроизведения.</string>
-    <string name="epg_provider_troubleshooting_m3u_best_effort">Воспроизведение архива M3U не гарантируется и зависит от шаблона catch-up в плейлисте.</string>
-    <string name="epg_provider_troubleshooting_stalker_ready">Метаданные архива портала присутствуют; воспроизведение запросит ссылку архива для выбранного окна.</string>
-    <string name="epg_provider_troubleshooting_xtream_ready">Метаданные архива Xtream присутствуют; воспроизведение будет использовать id потока канала и выбранное окно архива.</string>
     <string name="home_error_load_failed">Не удалось загрузить каналы. Проверьте подключение и попробуйте снова.</string>
     <string name="settings_live_tv_quick_filter_blank">Введите фильтр перед сохранением.</string>
     <string name="settings_live_tv_quick_filter_duplicate">%1$s уже сохранён.</string>
@@ -126,10 +122,6 @@
     <string name="live_source_unavailable_short">Недоступно</string>
     <string name="nav_live_tv">Прямой эфир</string>
     <string name="playlist_no_provider">Нет провайдера</string>
-    <string name="epg_archive_provider_hint">Этот провайдер поддерживает catch-up для канала, но эта программа не помечена как доступная для архива в текущем окне программы.</string>
-    <string name="epg_archive_ready_hint">Для этой программы должен быть доступен архив или воспроизведение catch-up.</string>
-    <string name="epg_archive_stale_hint">Данные программы выглядят устаревшими, поэтому доступность повтора может быть неполной до обновления программы.</string>
-    <string name="epg_archive_unavailable_hint">Воспроизведение архива для этого канала недоступно.</string>
     <string name="epg_clear_search">Очистить поиск</string>
     <string name="epg_clear_search_close">Очистить и закрыть</string>
     <string name="epg_day_selector_label">Просмотр по дням</string>
@@ -156,7 +148,6 @@
     <string name="epg_filter_label">Фильтр гида</string>
     <string name="epg_filter_short">Категории</string>
     <string name="epg_hero_no_program_description">Для этой передачи доступно мало сведений.</string>
-    <string name="epg_hero_no_schedule_hint">У этого канала нет передач в текущем окне.</string>
     <string name="epg_jump_back">-3 ч</string>
     <string name="epg_jump_back_half_hour">-30 мин</string>
     <string name="epg_jump_forward">+3 ч</string>
@@ -204,14 +195,7 @@
     <string name="epg_program_reminder_cancel">Отменить напоминание</string>
     <string name="epg_program_reminder_loading">Обновление напоминания...</string>
     <string name="epg_program_reminder_set">Напомнить</string>
-    <string name="epg_program_replay_partial">Только catch-up провайдера</string>
-    <string name="epg_program_replay_ready">Архив доступен</string>
-    <string name="epg_program_status_title">Статус архива</string>
     <string name="epg_program_unknown_value">Неизвестно</string>
-    <string name="epg_provider_troubleshooting_no_archive">Этот канал не отмечен провайдером как доступный для архива.</string>
-    <string name="epg_provider_troubleshooting_ready">Метаданные архива есть, но провайдер всё равно может отклонить этот конкретный временной интервал.</string>
-    <string name="epg_provider_troubleshooting_stale">Данные EPG устарели, поэтому сопоставление архива может быть неполным до обновления гида.</string>
-    <string name="epg_provider_troubleshooting_title">Проблемы провайдера</string>
     <string name="epg_recording_conflict_body">«%1$s» конфликтует с: %2$s. Заменить конфликтующие записи?</string>
     <string name="epg_recording_conflict_cancel">Отмена</string>
     <string name="epg_recording_conflict_replace">Заменить</string>
@@ -221,7 +205,6 @@
     <string name="epg_retry_hint">Попробуйте снова или переключитесь на другую категорию.</string>
     <string name="epg_schedule_daily_recording">Записывать ежедневно</string>
     <string name="epg_schedule_recording">Записать</string>
-    <string name="epg_schedule_summary_short">%1$d/%2$d с программой</string>
     <string name="epg_schedule_weekly_recording">Записывать еженедельно</string>
     <string name="epg_scheduled_only_hint">Отключите «Только с программой» или переключитесь на другую категорию.</string>
     <string name="epg_search_apply">Поиск</string>
@@ -229,7 +212,6 @@
     <string name="epg_search_label">Поиск программ</string>
     <string name="epg_search_placeholder">Поиск по названиям в текущем окне гида...</string>
     <string name="epg_show_app_navigation">Показать навигацию приложения</string>
-    <string name="epg_stale_short">Программа может быть устаревшей</string>
     <string name="epg_stale_warning">Данные программы для этого выбора могут быть неполными или устаревшими.</string>
     <string name="epg_time_controls">Окно гида</string>
     <string name="epg_title">Телегид</string>
@@ -376,7 +358,6 @@
     <string name="home_recent_ordering_hint">Каналы расположены по времени последнего просмотра: недавно просмотренные — сверху. При просмотре канал перемещается в начало списка.</string>
     <string name="live_parental_pin_not_set">Родительский PIN-код не задан. Создайте его в разделе Настройки &gt; Конфиденциальность, чтобы открыть защищённый контент.</string>
     <string name="live_parental_pin_locked_out">Слишком много неверных PIN-кодов. Повторите попытку через %1$d мин.</string>
-    <string name="epg_updated_just_now">Только что обновлено</string>
     <string name="epg_updated_minutes_ago">%1$d мин назад</string>
     <string name="epg_source_combined_m3u">Объединённый источник</string>
     <string name="epg_source_m3u_playlist">Плейлист M3U</string>

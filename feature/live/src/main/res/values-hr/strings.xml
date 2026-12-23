@@ -123,10 +123,6 @@
     <string name="live_source_unavailable_short">Nedostupno</string>
     <string name="nav_live_tv">TV uživo</string>
     <string name="playlist_no_provider">Nema pružatelja</string>
-    <string name="epg_archive_provider_hint">Ovaj pružatelj podržava odgođeno gledanje za kanal, ali ova emisija nije označena kao spremna za arhivu u trenutnom prozoru vodiča.</string>
-    <string name="epg_archive_ready_hint">Reprodukcija iz arhive ili odgođeno gledanje trebali bi biti dostupni za ovu emisiju.</string>
-    <string name="epg_archive_stale_hint">Podaci vodiča izgledaju zastarjelo pa dostupnost reprodukcije može biti nepotpuna dok se vodič ne osvježi.</string>
-    <string name="epg_archive_unavailable_hint">Reprodukcija iz arhive nije dostupna za ovaj kanal.</string>
     <string name="epg_clear_search">Očisti pretraživanje</string>
     <string name="epg_clear_search_close">Očisti i zatvori</string>
     <string name="epg_day_selector_label">Pregledaj po danu</string>
@@ -153,7 +149,6 @@
     <string name="epg_filter_label">Filtar vodiča</string>
     <string name="epg_filter_short">Kategorije</string>
     <string name="epg_hero_no_program_description">Detalji emisije ograničeni su za ovaj unos.</string>
-    <string name="epg_hero_no_schedule_hint">Ovaj kanal nema unosa u vodiču u trenutnom prozoru.</string>
     <string name="epg_jump_back">-3h</string>
     <string name="epg_jump_back_half_hour">-30m</string>
     <string name="epg_jump_forward">+3h</string>
@@ -201,18 +196,7 @@
     <string name="epg_program_reminder_cancel">Otkaži podsjetnik</string>
     <string name="epg_program_reminder_loading">Ažuriranje podsjetnika...</string>
     <string name="epg_program_reminder_set">Podsjeti me</string>
-    <string name="epg_program_replay_partial">Samo odgođeno gledanje kod pružatelja</string>
-    <string name="epg_program_replay_ready">Spremno za arhivu</string>
-    <string name="epg_program_status_title">Status reprodukcije</string>
     <string name="epg_program_unknown_value">Nepoznato</string>
-    <string name="epg_provider_troubleshooting_incomplete_metadata">Reprodukcija može ne uspjeti jer pružatelj nudi odgođeno gledanje bez dovoljno metapodataka za reprodukciju.</string>
-    <string name="epg_provider_troubleshooting_m3u_best_effort">M3U reprodukcija nije zajamčena; ovisi o predlošku odgođenog gledanja na popisu.</string>
-    <string name="epg_provider_troubleshooting_no_archive">Pružatelj nije označio ovaj kanal kao spreman za arhivu.</string>
-    <string name="epg_provider_troubleshooting_ready">Metapodaci za reprodukciju postoje, ali pružatelj ipak može odbiti ovaj konkretni prozor emisije.</string>
-    <string name="epg_provider_troubleshooting_stale">Svježina vodiča je niska pa mapiranje reprodukcije može ostati nepotpuno dok se vodič ne osvježi.</string>
-    <string name="epg_provider_troubleshooting_stalker_ready">Metapodaci arhive portala postoje; reprodukcija će zatražiti vezu arhive za odabrani prozor.</string>
-    <string name="epg_provider_troubleshooting_title">Rješavanje problema s pružateljem</string>
-    <string name="epg_provider_troubleshooting_xtream_ready">Metapodaci Xtream reprodukcije postoje; reprodukcija će upotrijebiti ID toka kanala i odabrani prozor arhive.</string>
     <string name="epg_recording_conflict_body">&quot;%1$s&quot; je u sukobu s: %2$s. Zamijeniti sukobljena snimanja?</string>
     <string name="epg_recording_conflict_cancel">Otkaži</string>
     <string name="epg_recording_conflict_replace">Zamijeni</string>
@@ -222,7 +206,6 @@
     <string name="epg_retry_hint">Pokušajte ponovno ili prijeđite na drugu kategoriju.</string>
     <string name="epg_schedule_daily_recording">Snimaj svaki dan</string>
     <string name="epg_schedule_recording">Snimi</string>
-    <string name="epg_schedule_summary_short">%1$d/%2$d s vodičem</string>
     <string name="epg_schedule_weekly_recording">Snimaj svaki tjedan</string>
     <string name="epg_scheduled_only_hint">Isključite opciju Samo zakazano ili prijeđite na drugu kategoriju.</string>
     <string name="epg_search_apply">Pretraži</string>
@@ -230,7 +213,6 @@
     <string name="epg_search_label">Pretraživanje emisija</string>
     <string name="epg_search_placeholder">Pretraži naslove u trenutnom prozoru vodiča...</string>
     <string name="epg_show_app_navigation">Prikaži navigaciju aplikacije</string>
-    <string name="epg_stale_short">Vodič je možda zastario</string>
     <string name="epg_stale_warning">Podaci vodiča izgledaju nepotpuno ili zastarjelo za ovaj odabir.</string>
     <string name="epg_time_controls">Prozor vodiča</string>
     <string name="epg_title">TV vodič</string>
@@ -375,7 +357,6 @@
     <string name="home_recent_ordering_hint">Kanali su poredani prema vremenu posljednjeg gledanja, od najnovijeg. Gledanjem kanala premješta se na vrh popisa.</string>
     <string name="live_parental_pin_not_set">Roditeljski PIN nije postavljen. Izradite ga u Postavke &gt; Privatnost kako biste otvorili zaštićeni sadržaj.</string>
     <string name="live_parental_pin_locked_out">Previše netočnih PIN-ova. Pokušajte ponovno za %1$d min.</string>
-    <string name="epg_updated_just_now">Upravo ažurirano</string>
     <string name="epg_updated_minutes_ago">prije %1$d min</string>
     <string name="epg_source_combined_m3u">Kombinirani izvor</string>
     <string name="epg_source_m3u_playlist">M3U popis za reprodukciju</string>

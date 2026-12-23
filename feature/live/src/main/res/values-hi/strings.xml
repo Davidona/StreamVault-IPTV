@@ -123,10 +123,6 @@
     <string name="live_source_unavailable_short">अनुपलब्ध</string>
     <string name="nav_live_tv">लाइव TV</string>
     <string name="playlist_no_provider">कोई प्रदाता नहीं</string>
-    <string name="epg_archive_provider_hint">यह प्रदाता इस चैनल के लिए कैच-अप का समर्थन करता है, लेकिन यह कार्यक्रम वर्तमान गाइड विंडो में आर्काइव-तैयार चिह्नित नहीं है।</string>
-    <string name="epg_archive_ready_hint">इस कार्यक्रम के लिए आर्काइव या कैच-अप प्लेबैक उपलब्ध होना चाहिए।</string>
-    <string name="epg_archive_stale_hint">गाइड डेटा पुराना लगता है, इसलिए गाइड रीफ़्रेश होने तक रीप्ले उपलब्धता अपूर्ण हो सकती है।</string>
-    <string name="epg_archive_unavailable_hint">इस चैनल के लिए आर्काइव प्लेबैक उपलब्ध नहीं है।</string>
     <string name="epg_clear_search">खोज साफ़ करें</string>
     <string name="epg_clear_search_close">साफ़ करें और बंद करें</string>
     <string name="epg_day_selector_label">दिन के अनुसार ब्राउज़ करें</string>
@@ -153,7 +149,6 @@
     <string name="epg_filter_label">गाइड फ़िल्टर</string>
     <string name="epg_filter_short">श्रेणियाँ</string>
     <string name="epg_hero_no_program_description">इस प्रविष्टि के लिए कार्यक्रम विवरण सीमित है।</string>
-    <string name="epg_hero_no_schedule_hint">वर्तमान विंडो में इस चैनल की कोई गाइड प्रविष्टि नहीं है।</string>
     <string name="epg_jump_back">-3h</string>
     <string name="epg_jump_back_half_hour">-30m</string>
     <string name="epg_jump_forward">+3h</string>
@@ -201,18 +196,7 @@
     <string name="epg_program_reminder_cancel">अनुस्मारक रद्द करें</string>
     <string name="epg_program_reminder_loading">अनुस्मारक अपडेट हो रहा है...</string>
     <string name="epg_program_reminder_set">मुझे याद दिलाएँ</string>
-    <string name="epg_program_replay_partial">केवल प्रदाता कैच-अप</string>
-    <string name="epg_program_replay_ready">आर्काइव-तैयार</string>
-    <string name="epg_program_status_title">रीप्ले स्थिति</string>
     <string name="epg_program_unknown_value">अज्ञात</string>
-    <string name="epg_provider_troubleshooting_incomplete_metadata">रीप्ले विफल हो सकता है क्योंकि प्रदाता पर्याप्त प्लेबैक मेटाडेटा के बिना कैच-अप का दावा करता है।</string>
-    <string name="epg_provider_troubleshooting_m3u_best_effort">M3U रीप्ले अधिकतम प्रयास पर आधारित है और प्लेलिस्ट कैच-अप टेम्पलेट पर निर्भर करता है।</string>
-    <string name="epg_provider_troubleshooting_no_archive">यह चैनल प्रदाता द्वारा आर्काइव-तैयार चिह्नित नहीं है।</string>
-    <string name="epg_provider_troubleshooting_ready">रीप्ले मेटाडेटा मौजूद है, लेकिन प्रदाता अभी भी इस विशिष्ट कार्यक्रम विंडो को अस्वीकार कर सकता है।</string>
-    <string name="epg_provider_troubleshooting_stale">गाइड की ताज़गी कम है, इसलिए गाइड रीफ़्रेश होने तक रीप्ले मैपिंग अपूर्ण हो सकती है।</string>
-    <string name="epg_provider_troubleshooting_stalker_ready">पोर्टल आर्काइव मेटाडेटा मौजूद है; प्लेबैक चयनित विंडो के लिए आर्काइव लिंक का अनुरोध करेगा।</string>
-    <string name="epg_provider_troubleshooting_title">प्रदाता समस्या निवारण</string>
-    <string name="epg_provider_troubleshooting_xtream_ready">Xtream रीप्ले मेटाडेटा मौजूद है; प्लेबैक चैनल स्ट्रीम id और चयनित आर्काइव विंडो का उपयोग करेगा।</string>
     <string name="epg_recording_conflict_body">&quot;%1$s&quot; का टकराव इससे है: %2$s। टकराव वाली रिकॉर्डिंग बदलें?</string>
     <string name="epg_recording_conflict_cancel">रद्द करें</string>
     <string name="epg_recording_conflict_replace">बदलें</string>
@@ -222,7 +206,6 @@
     <string name="epg_retry_hint">दोबारा प्रयास करें या किसी अन्य श्रेणी पर स्विच करें।</string>
     <string name="epg_schedule_daily_recording">रोज़ रिकॉर्ड करें</string>
     <string name="epg_schedule_recording">रिकॉर्ड करें</string>
-    <string name="epg_schedule_summary_short">%1$d/%2$d गाइड के साथ</string>
     <string name="epg_schedule_weekly_recording">साप्ताहिक रिकॉर्ड करें</string>
     <string name="epg_scheduled_only_hint">केवल शेड्यूल किया गया बंद करें या किसी अन्य श्रेणी पर स्विच करें।</string>
     <string name="epg_search_apply">खोजें</string>
@@ -230,7 +213,6 @@
     <string name="epg_search_label">कार्यक्रम खोज</string>
     <string name="epg_search_placeholder">वर्तमान गाइड विंडो में शीर्षक खोजें...</string>
     <string name="epg_show_app_navigation">ऐप नेव दिखाएँ</string>
-    <string name="epg_stale_short">गाइड पुराना हो सकता है</string>
     <string name="epg_stale_warning">इस चयन के लिए गाइड डेटा अपूर्ण या पुराना लगता है।</string>
     <string name="epg_time_controls">गाइड विंडो</string>
     <string name="epg_title">TV गाइड</string>
@@ -376,7 +358,6 @@
     <string name="home_recent_ordering_hint">चैनल पिछली बार देखे जाने के समय के अनुसार क्रम में हैं, सबसे नया पहले। किसी चैनल को देखने पर वह सूची में सबसे ऊपर आ जाता है।</string>
     <string name="live_parental_pin_not_set">कोई पैरेंटल PIN सेट नहीं है। सुरक्षित सामग्री खोलने के लिए सेटिंग्स &gt; गोपनीयता में एक PIN बनाएं।</string>
     <string name="live_parental_pin_locked_out">बहुत अधिक गलत PIN दर्ज किए गए। %1$d मिनट बाद फिर से कोशिश करें।</string>
-    <string name="epg_updated_just_now">अभी अपडेट किया गया</string>
     <string name="epg_updated_minutes_ago">%1$d मिनट पहले</string>
     <string name="epg_source_combined_m3u">संयुक्त स्रोत</string>
     <string name="epg_source_m3u_playlist">M3U प्लेलिस्ट</string>

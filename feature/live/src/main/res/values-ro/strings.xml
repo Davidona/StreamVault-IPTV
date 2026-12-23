@@ -22,10 +22,6 @@
     <string name="hidden_channels_dialog_unhide_all">Afișați toate</string>
     <string name="live_quick_filter_hidden_categories">Categorii ascunse (%1$d)</string>
     <string name="live_quick_filter_hidden_channels">Canale ascunse (%1$d)</string>
-    <string name="epg_provider_troubleshooting_incomplete_metadata">Reluarea poate eșua deoarece furnizorul anunță catch-up fără suficiente metadate de redare.</string>
-    <string name="epg_provider_troubleshooting_m3u_best_effort">Reluarea M3U se face cu efort maxim și depinde de șablonul de catch-up al listei de redare.</string>
-    <string name="epg_provider_troubleshooting_stalker_ready">Metadatele de arhivă ale portalului sunt prezente; redarea va solicita un link de arhivă pentru fereastra selectată.</string>
-    <string name="epg_provider_troubleshooting_xtream_ready">Metadatele de reluare Xtream sunt prezente; redarea va folosi ID-ul fluxului canalului și fereastra de arhivă selectată.</string>
     <string name="home_error_load_failed">Nu s-au încărcat canalele. Vă rugăm să vă verificați conexiunea și să încercați din nou.</string>
     <string name="settings_live_tv_quick_filter_blank">Introdu un filtru înainte de a-l salva.</string>
     <string name="settings_live_tv_quick_filter_duplicate">%1$s este deja salvat.</string>
@@ -126,10 +122,6 @@
     <string name="live_source_unavailable_short">Indisponibil</string>
     <string name="nav_live_tv">TV în direct</string>
     <string name="playlist_no_provider">Niciun furnizor</string>
-    <string name="epg_archive_provider_hint">Acest furnizor acceptă catch-up pentru canal, dar acest program nu este marcat ca gata de arhivare în fereastra curentă a ghidului.</string>
-    <string name="epg_archive_ready_hint">Arhivarea sau redarea de recuperare ar trebui să fie disponibilă pentru acest program.</string>
-    <string name="epg_archive_stale_hint">Datele ghidului par învechite, așa că disponibilitatea reluării poate fi incompletă până când ghidul se reîmprospătează.</string>
-    <string name="epg_archive_unavailable_hint">Redarea arhivei nu este disponibilă pentru acest canal.</string>
     <string name="epg_clear_search">Ștergeți căutarea</string>
     <string name="epg_clear_search_close">Șterge și închide</string>
     <string name="epg_day_selector_label">Răsfoiți pe zi</string>
@@ -156,7 +148,6 @@
     <string name="epg_filter_label">Filtru de ghidare</string>
     <string name="epg_filter_short">Categorii</string>
     <string name="epg_hero_no_program_description">Detaliile programului sunt limitate pentru această intrare.</string>
-    <string name="epg_hero_no_schedule_hint">Acest canal nu are intrări în ghid în fereastra curentă.</string>
     <string name="epg_jump_back">-3h</string>
     <string name="epg_jump_back_half_hour">-30m</string>
     <string name="epg_jump_forward">+3h</string>
@@ -204,14 +195,7 @@
     <string name="epg_program_reminder_cancel">Anulează Reminder</string>
     <string name="epg_program_reminder_loading">Se actualizează reminder-ul...</string>
     <string name="epg_program_reminder_set">Amintește-mi</string>
-    <string name="epg_program_replay_partial">Numai furnizorul de recuperare</string>
-    <string name="epg_program_replay_ready">Pregătit pentru arhivă</string>
-    <string name="epg_program_status_title">Stare reluare</string>
     <string name="epg_program_unknown_value">Necunoscut</string>
-    <string name="epg_provider_troubleshooting_no_archive">Acest canal nu este marcat ca fiind pregătit pentru arhivare de către furnizor.</string>
-    <string name="epg_provider_troubleshooting_ready">Metadatele de redare sunt prezente, dar furnizorul poate respinge totuși această fereastră specifică a programului.</string>
-    <string name="epg_provider_troubleshooting_stale">Prospețimea ghidului este scăzută, așa că maparea reluării poate fi încă incompletă până când ghidul se reîmprospătează.</string>
-    <string name="epg_provider_troubleshooting_title">Depanarea furnizorului</string>
     <string name="epg_recording_conflict_body">\"%1$s\" intră în conflict cu: %2$s. Înlocuiești înregistrarea/înregistrările conflictuale?</string>
     <string name="epg_recording_conflict_cancel">Anulează</string>
     <string name="epg_recording_conflict_replace">Înlocuiește</string>
@@ -221,7 +205,6 @@
     <string name="epg_retry_hint">Încearcă din nou sau treci la altă categorie.</string>
     <string name="epg_schedule_daily_recording">Înregistrează Zilnic</string>
     <string name="epg_schedule_recording">Înregistrează</string>
-    <string name="epg_schedule_summary_short">%1$d/%2$d cu ghid</string>
     <string name="epg_schedule_weekly_recording">Înregistrează Săptămânal</string>
     <string name="epg_scheduled_only_hint">Dezactivați Numai programat sau comutați la o altă categorie.</string>
     <string name="epg_search_apply">Căutare</string>
@@ -229,7 +212,6 @@
     <string name="epg_search_label">Căutare program</string>
     <string name="epg_search_placeholder">Căutați titluri în fereastra curentă a ghidului...</string>
     <string name="epg_show_app_navigation">Afișează navigarea aplicației</string>
-    <string name="epg_stale_short">Ghidul poate fi învechit</string>
     <string name="epg_stale_warning">Datele ghidului par incomplete sau învechite pentru această selecție.</string>
     <string name="epg_time_controls">Fereastra de ghidare</string>
     <string name="epg_title">Ghid TV</string>
@@ -375,7 +357,6 @@
     <string name="home_recent_ordering_hint">Canalele sunt ordonate după ultima vizionare, cu cea mai recentă prima. Când urmărești un canal, acesta ajunge în partea de sus.</string>
     <string name="live_parental_pin_not_set">Nu este setat niciun PIN parental. Creează unul în Setări &gt; Confidențialitate pentru a deschide conținutul protejat.</string>
     <string name="live_parental_pin_locked_out">Prea multe PIN-uri incorecte. Încearcă din nou peste %1$d min.</string>
-    <string name="epg_updated_just_now">Actualizat chiar acum</string>
     <string name="epg_updated_minutes_ago">acum %1$d min</string>
     <string name="epg_source_combined_m3u">Sursă combinată</string>
     <string name="epg_source_m3u_playlist">Playlist M3U</string>

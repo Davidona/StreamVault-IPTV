@@ -22,10 +22,6 @@
     <string name="hidden_channels_dialog_unhide_all">Alle einblenden</string>
     <string name="live_quick_filter_hidden_categories">Ausgeblendete Kategorien (%1$d)</string>
     <string name="live_quick_filter_hidden_channels">Ausgeblendete Kanäle (%1$d)</string>
-    <string name="epg_provider_troubleshooting_incomplete_metadata">Die Wiedergabe kann fehlschlagen, weil der Anbieter Catch-up ohne ausreichende Wiedergabe-Metadaten bewirbt.</string>
-    <string name="epg_provider_troubleshooting_m3u_best_effort">M3U-Replay ist eine Best-Effort-Funktion und hängt von der Catch-up-Vorlage der Playlist ab.</string>
-    <string name="epg_provider_troubleshooting_stalker_ready">Portal-Archiv-Metadaten sind vorhanden; die Wiedergabe fordert einen Archivlink für das ausgewählte Fenster an.</string>
-    <string name="epg_provider_troubleshooting_xtream_ready">Xtream-Wiedergabe-Metadaten sind vorhanden; die Wiedergabe verwendet die Kanal-Stream-ID und das ausgewählte Archivfenster.</string>
     <string name="home_error_load_failed">Kanäle konnten nicht geladen werden. Bitte Verbindung prüfen und erneut versuchen.</string>
     <string name="settings_live_tv_quick_filter_blank">Geben Sie einen Filter ein, bevor Sie ihn speichern.</string>
     <string name="settings_live_tv_quick_filter_duplicate">%1$s ist bereits gespeichert.</string>
@@ -126,10 +122,6 @@
     <string name="live_source_unavailable_short">Nicht verfügbar</string>
     <string name="nav_live_tv">Live-TV</string>
     <string name="playlist_no_provider">Kein Anbieter</string>
-    <string name="epg_archive_provider_hint">Dieser Anbieter unterstützt Catch-up für den Kanal, aber dieses Programm ist im aktuellen Guide-Fenster nicht als archivbereit markiert.</string>
-    <string name="epg_archive_ready_hint">Archiv- oder Catch-up-Wiedergabe sollte für dieses Programm verfügbar sein.</string>
-    <string name="epg_archive_stale_hint">Guide-Daten wirken veraltet, daher kann die Wiedergabeverfügbarkeit bis zur Guide-Aktualisierung unvollständig sein.</string>
-    <string name="epg_archive_unavailable_hint">Archiv-Wiedergabe ist für diesen Kanal nicht verfügbar.</string>
     <string name="epg_clear_search">Suche löschen</string>
     <string name="epg_clear_search_close">Löschen &amp; schließen</string>
     <string name="epg_day_selector_label">Durchsuchen Sie nach Tag</string>
@@ -156,7 +148,6 @@
     <string name="epg_filter_label">Guide-Filter</string>
     <string name="epg_filter_short">Kategorien</string>
     <string name="epg_hero_no_program_description">Für diesen Eintrag sind nur eingeschränkte Programmdetails verfügbar.</string>
-    <string name="epg_hero_no_schedule_hint">Dieser Kanal hat im aktuellen Zeitraum keine Guide-Einträge.</string>
     <string name="epg_jump_back">-3 Std.</string>
     <string name="epg_jump_back_half_hour">-30 Min.</string>
     <string name="epg_jump_forward">+3 Std.</string>
@@ -204,14 +195,7 @@
     <string name="epg_program_reminder_cancel">Erinnerung abbrechen</string>
     <string name="epg_program_reminder_loading">Erinnerung wird aktualisiert…</string>
     <string name="epg_program_reminder_set">Erinnern</string>
-    <string name="epg_program_replay_partial">Nur Nachholbedarf des Anbieters</string>
-    <string name="epg_program_replay_ready">Archivbereit</string>
-    <string name="epg_program_status_title">Wiedergabestatus</string>
     <string name="epg_program_unknown_value">Unbekannt</string>
-    <string name="epg_provider_troubleshooting_no_archive">Dieser Kanal ist vom Anbieter nicht als archivbereit gekennzeichnet.</string>
-    <string name="epg_provider_troubleshooting_ready">Wiedergabe-Metadaten sind vorhanden, aber der Anbieter kann dieses konkrete Programmfenster dennoch ablehnen.</string>
-    <string name="epg_provider_troubleshooting_stale">Die Aktualität des Guides ist gering, daher kann die Zuordnung für die Wiedergabe bis zur Guide-Aktualisierung noch unvollständig sein.</string>
-    <string name="epg_provider_troubleshooting_title">Fehlerbehebung beim Anbieter</string>
     <string name="epg_recording_conflict_body">\"%1$s\" steht im Konflikt mit: %2$s. Konfliktierende Aufnahme(n) ersetzen?</string>
     <string name="epg_recording_conflict_cancel">Abbrechen</string>
     <string name="epg_recording_conflict_replace">Ersetzen</string>
@@ -221,7 +205,6 @@
     <string name="epg_retry_hint">Versuchen Sie es erneut oder wechseln Sie zu einer anderen Kategorie.</string>
     <string name="epg_schedule_daily_recording">Täglich aufnehmen</string>
     <string name="epg_schedule_recording">Aufnehmen</string>
-    <string name="epg_schedule_summary_short">%1$d/%2$d mit Guide</string>
     <string name="epg_schedule_weekly_recording">Wöchentlich aufnehmen</string>
     <string name="epg_scheduled_only_hint">Nur Geplant deaktivieren oder zu einer anderen Kategorie wechseln.</string>
     <string name="epg_search_apply">Suchen</string>
@@ -229,7 +212,6 @@
     <string name="epg_search_label">Programmsuche</string>
     <string name="epg_search_placeholder">Titel im aktuellen Guide-Fenster suchen...</string>
     <string name="epg_show_app_navigation">App-Navigation anzeigen</string>
-    <string name="epg_stale_short">Guide könnte veraltet sein</string>
     <string name="epg_stale_warning">Guide-Daten wirken für diese Auswahl unvollständig oder veraltet.</string>
     <string name="epg_time_controls">Guide-Zeitraum</string>
     <string name="epg_title">TV-Guide</string>
@@ -375,7 +357,6 @@
     <string name="home_recent_ordering_hint">Die Sender werden nach dem letzten Ansehen sortiert, der zuletzt gesehene steht zuerst. Wenn du einen Sender ansiehst, rückt er nach oben.</string>
     <string name="live_parental_pin_not_set">Es ist keine Jugendschutz-PIN festgelegt. Erstellen Sie eine unter Einstellungen &gt; Privatsphäre, um geschützte Inhalte zu öffnen.</string>
     <string name="live_parental_pin_locked_out">Zu viele falsche PIN-Eingaben. Versuchen Sie es in %1$d Min. erneut.</string>
-    <string name="epg_updated_just_now">Gerade aktualisiert</string>
     <string name="epg_updated_minutes_ago">vor %1$d Min.</string>
     <string name="epg_source_combined_m3u">Kombinierte Quelle</string>
     <string name="epg_source_m3u_playlist">M3U-Playlist</string>

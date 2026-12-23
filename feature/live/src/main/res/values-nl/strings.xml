@@ -22,10 +22,6 @@
     <string name="hidden_channels_dialog_unhide_all">Alles zichtbaar maken</string>
     <string name="live_quick_filter_hidden_categories">Verborgen categorieën (%1$d)</string>
     <string name="live_quick_filter_hidden_channels">Verborgen kanalen (%1$d)</string>
-    <string name="epg_provider_troubleshooting_incomplete_metadata">Herhalen kan mislukken omdat de aanbieder inhaalondersteuning adverteert zonder voldoende afspeelmetadata.</string>
-    <string name="epg_provider_troubleshooting_m3u_best_effort">M3U-herhaling is een beste poging en is afhankelijk van het inhaalsjabloon van de afspeellijst.</string>
-    <string name="epg_provider_troubleshooting_stalker_ready">Portaalarchiefmetadata is aanwezig; bij afspelen wordt een archieflink aangevraagd voor het geselecteerde venster.</string>
-    <string name="epg_provider_troubleshooting_xtream_ready">Xtream-herhalingsmetadata is aanwezig; bij afspelen worden de stream-id van het kanaal en het geselecteerde archiefvenster gebruikt.</string>
     <string name="home_error_load_failed">Kan kanalen niet laden. Controleer uw verbinding en probeer het opnieuw.</string>
     <string name="settings_live_tv_quick_filter_blank">Voer een filter in voordat u het opslaat.</string>
     <string name="settings_live_tv_quick_filter_duplicate">%1$s is al opgeslagen.</string>
@@ -126,10 +122,6 @@
     <string name="live_source_unavailable_short">Niet beschikbaar</string>
     <string name="nav_live_tv">Live-tv</string>
     <string name="playlist_no_provider">Geen aanbieder</string>
-    <string name="epg_archive_provider_hint">Deze aanbieder ondersteunt catch-up voor de zender, maar dit programma is in het huidige gidsvenster niet als archiefklaar gemarkeerd.</string>
-    <string name="epg_archive_ready_hint">Voor dit programma moet archief- of inhaalweergave beschikbaar zijn.</string>
-    <string name="epg_archive_stale_hint">Gidsgegevens zien er verouderd uit, dus de beschikbaarheid van herhalingen kan onvolledig zijn totdat de gids wordt vernieuwd.</string>
-    <string name="epg_archive_unavailable_hint">Archiefweergave is niet beschikbaar voor dit kanaal.</string>
     <string name="epg_clear_search">Zoekopdracht wissen</string>
     <string name="epg_clear_search_close">Duidelijk &amp; Sluiten</string>
     <string name="epg_day_selector_label">Blader per dag</string>
@@ -156,7 +148,6 @@
     <string name="epg_filter_label">Gidsfilter</string>
     <string name="epg_filter_short">Categorieën</string>
     <string name="epg_hero_no_program_description">Programmagegevens zijn beperkt voor dit item.</string>
-    <string name="epg_hero_no_schedule_hint">Dit kanaal heeft geen gidsitems in het huidige venster.</string>
     <string name="epg_jump_back">-3u</string>
     <string name="epg_jump_back_half_hour">-30m</string>
     <string name="epg_jump_forward">+3u</string>
@@ -204,14 +195,7 @@
     <string name="epg_program_reminder_cancel">Herinnering annuleren</string>
     <string name="epg_program_reminder_loading">Herinnering bijwerken...</string>
     <string name="epg_program_reminder_set">Herinner mij</string>
-    <string name="epg_program_replay_partial">Alleen inhaalslag door de aanbieder</string>
-    <string name="epg_program_replay_ready">Klaar voor archiveren</string>
-    <string name="epg_program_status_title">Herhalingsstatus</string>
     <string name="epg_program_unknown_value">Onbekend</string>
-    <string name="epg_provider_troubleshooting_no_archive">Dit kanaal is door de provider niet gemarkeerd als gereed voor archief.</string>
-    <string name="epg_provider_troubleshooting_ready">Replay-metagegevens zijn aanwezig, maar de provider kan dit specifieke programmavenster nog steeds weigeren.</string>
-    <string name="epg_provider_troubleshooting_stale">De versheid van de gids is laag, dus de toewijzing van herhalingen kan nog steeds onvolledig zijn totdat de gids wordt vernieuwd.</string>
-    <string name="epg_provider_troubleshooting_title">Problemen met leveranciers oplossen</string>
     <string name="epg_recording_conflict_body">\"%1$s\" conflicteert met: %2$s. De conflicterende opname(s) vervangen?</string>
     <string name="epg_recording_conflict_cancel">Annuleren</string>
     <string name="epg_recording_conflict_replace">Vervangen</string>
@@ -221,7 +205,6 @@
     <string name="epg_retry_hint">Probeer het opnieuw of schakel over naar een andere categorie.</string>
     <string name="epg_schedule_daily_recording">Dagelijks opnemen</string>
     <string name="epg_schedule_recording">Opnemen</string>
-    <string name="epg_schedule_summary_short">%1$d/%2$d met gids</string>
     <string name="epg_schedule_weekly_recording">Wekelijks opnemen</string>
     <string name="epg_scheduled_only_hint">Schakel Alleen gepland uit of schakel over naar een andere categorie.</string>
     <string name="epg_search_apply">Zoekopdracht</string>
@@ -229,7 +212,6 @@
     <string name="epg_search_label">Programma zoeken</string>
     <string name="epg_search_placeholder">Titels zoeken in het huidige gidsvenster...</string>
     <string name="epg_show_app_navigation">App-navigatie tonen</string>
-    <string name="epg_stale_short">Gids kan verouderd zijn</string>
     <string name="epg_stale_warning">Gidsgegevens zien er voor deze selectie onvolledig of verouderd uit.</string>
     <string name="epg_time_controls">Gidsvenster</string>
     <string name="epg_title">TV-gids</string>
@@ -375,7 +357,6 @@
     <string name="home_recent_ordering_hint">Kanalen staan op volgorde van wanneer je ze voor het laatst hebt bekeken, met de nieuwste bovenaan. Als je een kanaal bekijkt, komt het bovenaan te staan.</string>
     <string name="live_parental_pin_not_set">Er is geen ouderlijke pincode ingesteld. Maak er een aan via Instellingen &gt; Privacy om beschermde inhoud te openen.</string>
     <string name="live_parental_pin_locked_out">Te veel onjuiste pincodes. Probeer het over %1$d min opnieuw.</string>
-    <string name="epg_updated_just_now">Zojuist bijgewerkt</string>
     <string name="epg_updated_minutes_ago">%1$d min geleden</string>
     <string name="epg_source_combined_m3u">Gecombineerde bron</string>
     <string name="epg_source_m3u_playlist">M3U-afspeellijst</string>

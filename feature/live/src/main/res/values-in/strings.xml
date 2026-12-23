@@ -22,10 +22,6 @@
     <string name="hidden_channels_dialog_unhide_all">Tampilkan semua</string>
     <string name="live_quick_filter_hidden_categories">Kategori tersembunyi (%1$d)</string>
     <string name="live_quick_filter_hidden_channels">Saluran tersembunyi (%1$d)</string>
-    <string name="epg_provider_troubleshooting_incomplete_metadata">Pemutaran ulang mungkin gagal karena penyedia mengiklankan catch-up tanpa metadata pemutaran yang cukup.</string>
-    <string name="epg_provider_troubleshooting_m3u_best_effort">Pemutaran ulang M3U bersifat upaya terbaik dan bergantung pada templat catch-up daftar putar.</string>
-    <string name="epg_provider_troubleshooting_stalker_ready">Metadata arsip portal tersedia; pemutaran akan meminta tautan arsip untuk jendela yang dipilih.</string>
-    <string name="epg_provider_troubleshooting_xtream_ready">Metadata pemutaran ulang Xtream tersedia; pemutaran akan menggunakan ID streaming saluran dan jendela arsip yang dipilih.</string>
     <string name="home_error_load_failed">Gagal memuat saluran. Silakan periksa koneksi Anda dan coba lagi.</string>
     <string name="settings_live_tv_quick_filter_blank">Masukkan filter sebelum menyimpannya.</string>
     <string name="settings_live_tv_quick_filter_duplicate">%1$s sudah disimpan.</string>
@@ -126,10 +122,6 @@
     <string name="live_source_unavailable_short">Tidak tersedia</string>
     <string name="nav_live_tv">siaran langsung</string>
     <string name="playlist_no_provider">Tidak Ada Penyedia</string>
-    <string name="epg_archive_provider_hint">Penyedia ini mendukung catch-up untuk saluran tersebut, namun program ini tidak ditandai sebagai arsip siap di jendela panduan saat ini.</string>
-    <string name="epg_archive_ready_hint">Arsip atau pemutaran lanjutan harus tersedia untuk program ini.</string>
-    <string name="epg_archive_stale_hint">Data panduan tampak basi, sehingga ketersediaan pemutaran ulang mungkin tidak lengkap hingga panduan disegarkan.</string>
-    <string name="epg_archive_unavailable_hint">Pemutaran arsip tidak tersedia untuk saluran ini.</string>
     <string name="epg_clear_search">Hapus Pencarian</string>
     <string name="epg_clear_search_close">Hapus &amp; Tutup</string>
     <string name="epg_day_selector_label">Telusuri berdasarkan hari</string>
@@ -156,7 +148,6 @@
     <string name="epg_filter_label">Filter Panduan</string>
     <string name="epg_filter_short">Kategori</string>
     <string name="epg_hero_no_program_description">Detail program terbatas untuk entri ini.</string>
-    <string name="epg_hero_no_schedule_hint">Saluran ini tidak memiliki entri panduan dalam rentang waktu saat ini.</string>
     <string name="epg_jump_back">-3 jam</string>
     <string name="epg_jump_back_half_hour">-30 mnt</string>
     <string name="epg_jump_forward">+3 jam</string>
@@ -204,14 +195,7 @@
     <string name="epg_program_reminder_cancel">Batalkan Pengingat</string>
     <string name="epg_program_reminder_loading">Memperbarui Pengingat...</string>
     <string name="epg_program_reminder_set">Ingatkan Saya</string>
-    <string name="epg_program_replay_partial">Hanya untuk mengejar ketertinggalan penyedia</string>
-    <string name="epg_program_replay_ready">Siap diarsipkan</string>
-    <string name="epg_program_status_title">Status Pemutaran Ulang</string>
     <string name="epg_program_unknown_value">Tidak diketahui</string>
-    <string name="epg_provider_troubleshooting_no_archive">Saluran ini tidak ditandai sebagai saluran siap arsip oleh penyedia.</string>
-    <string name="epg_provider_troubleshooting_ready">Metadata pemutaran ulang ada, namun penyedia masih dapat menolak jendela program khusus ini.</string>
-    <string name="epg_provider_troubleshooting_stale">Kesegaran panduan rendah, jadi pemetaan ulang mungkin masih belum lengkap hingga panduan disegarkan.</string>
-    <string name="epg_provider_troubleshooting_title">Pemecahan Masalah Penyedia</string>
     <string name="epg_recording_conflict_body">\"%1$s\" konflik dengan: %2$s. Ganti rekaman yang konflik?</string>
     <string name="epg_recording_conflict_cancel">Batal</string>
     <string name="epg_recording_conflict_replace">Ganti</string>
@@ -221,7 +205,6 @@
     <string name="epg_retry_hint">Coba lagi atau beralih ke kategori lain.</string>
     <string name="epg_schedule_daily_recording">Rekam Harian</string>
     <string name="epg_schedule_recording">Rekam</string>
-    <string name="epg_schedule_summary_short">%1$d/%2$d dengan panduan</string>
     <string name="epg_schedule_weekly_recording">Rekam Mingguan</string>
     <string name="epg_scheduled_only_hint">Nonaktifkan Hanya terjadwal atau alihkan ke kategori lain.</string>
     <string name="epg_search_apply">Mencari</string>
@@ -229,7 +212,6 @@
     <string name="epg_search_label">Pencarian Program</string>
     <string name="epg_search_placeholder">Cari judul di jendela panduan saat ini...</string>
     <string name="epg_show_app_navigation">Tampilkan Navigasi Aplikasi</string>
-    <string name="epg_stale_short">Panduan mungkin usang</string>
     <string name="epg_stale_warning">Data panduan tampaknya tidak lengkap atau basi untuk pilihan ini.</string>
     <string name="epg_time_controls">Jendela Panduan</string>
     <string name="epg_title">Panduan TV</string>
@@ -375,7 +357,6 @@
     <string name="home_recent_ordering_hint">Saluran diurutkan berdasarkan waktu terakhir ditonton, dengan yang terbaru di atas. Saat Anda menonton saluran, saluran itu pindah ke urutan teratas.</string>
     <string name="live_parental_pin_not_set">PIN orang tua belum diatur. Buat PIN di Pengaturan &gt; Privasi untuk membuka konten yang dilindungi.</string>
     <string name="live_parental_pin_locked_out">Terlalu banyak PIN yang salah. Coba lagi dalam %1$d mnt.</string>
-    <string name="epg_updated_just_now">Baru saja diperbarui</string>
     <string name="epg_updated_minutes_ago">%1$d mnt lalu</string>
     <string name="epg_source_combined_m3u">Sumber gabungan</string>
     <string name="epg_source_m3u_playlist">Playlist M3U</string>

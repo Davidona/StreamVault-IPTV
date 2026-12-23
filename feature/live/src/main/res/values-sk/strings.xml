@@ -123,10 +123,6 @@
     <string name="live_source_unavailable_short">Nedostupné</string>
     <string name="nav_live_tv">Živá TV</string>
     <string name="playlist_no_provider">Žiadny poskytovateľ</string>
-    <string name="epg_archive_provider_hint">Tento poskytovateľ podporuje spätné prehrávanie tohto kanála, ale tento program nie je v aktuálnom okne sprievodcu označený ako pripravený pre archív.</string>
-    <string name="epg_archive_ready_hint">Pre tento program by malo byť dostupné prehrávanie z archívu alebo spätné prehrávanie.</string>
-    <string name="epg_archive_stale_hint">Údaje sprievodcu vyzerajú zastarané, takže dostupnosť prehrávania môže byť neúplná, kým sa sprievodca neobnoví.</string>
-    <string name="epg_archive_unavailable_hint">Prehrávanie z archívu nie je pre tento kanál dostupné.</string>
     <string name="epg_clear_search">Vymazať vyhľadávanie</string>
     <string name="epg_clear_search_close">Vymazať a zavrieť</string>
     <string name="epg_day_selector_label">Prehliadať podľa dňa</string>
@@ -153,7 +149,6 @@
     <string name="epg_filter_label">Filter sprievodcu</string>
     <string name="epg_filter_short">Kategórie</string>
     <string name="epg_hero_no_program_description">Podrobnosti programu sú pre túto položku obmedzené.</string>
-    <string name="epg_hero_no_schedule_hint">Tento kanál nemá v aktuálnom okne žiadne položky sprievodcu.</string>
     <string name="epg_jump_back">-3h</string>
     <string name="epg_jump_back_half_hour">-30m</string>
     <string name="epg_jump_forward">+3h</string>
@@ -201,18 +196,7 @@
     <string name="epg_program_reminder_cancel">Zrušiť pripomienku</string>
     <string name="epg_program_reminder_loading">Aktualizuje sa pripomienka...</string>
     <string name="epg_program_reminder_set">Pripomenúť</string>
-    <string name="epg_program_replay_partial">Iba spätné prehrávanie poskytovateľa</string>
-    <string name="epg_program_replay_ready">Pripravené pre archív</string>
-    <string name="epg_program_status_title">Stav prehrávania</string>
     <string name="epg_program_unknown_value">Neznáme</string>
-    <string name="epg_provider_troubleshooting_incomplete_metadata">Prehrávanie môže zlyhať, pretože poskytovateľ inzeruje spätné prehrávanie bez dostatočných metadát prehrávania.</string>
-    <string name="epg_provider_troubleshooting_m3u_best_effort">Prehrávanie M3U je len najlepšou snahou a závisí od šablóny spätného prehrávania v playliste.</string>
-    <string name="epg_provider_troubleshooting_no_archive">Poskytovateľ neoznačil tento kanál ako pripravený pre archív.</string>
-    <string name="epg_provider_troubleshooting_ready">Metadáta prehrávania sú k dispozícii, ale poskytovateľ môže toto konkrétne okno programu stále odmietnuť.</string>
-    <string name="epg_provider_troubleshooting_stale">Aktuálnosť sprievodcu je nízka, takže mapovanie prehrávania môže byť neúplné, kým sa sprievodca neobnoví.</string>
-    <string name="epg_provider_troubleshooting_stalker_ready">Metadáta archívu portálu sú k dispozícii; prehrávanie vyžiada odkaz na archív pre zvolené okno.</string>
-    <string name="epg_provider_troubleshooting_title">Riešenie problémov s poskytovateľom</string>
-    <string name="epg_provider_troubleshooting_xtream_ready">Metadáta prehrávania Xtream sú k dispozícii; prehrávanie použije ID streamu kanála a zvolené okno archívu.</string>
     <string name="epg_recording_conflict_body">&quot;%1$s&quot; koliduje s: %2$s. Nahradiť kolidujúce nahrávky?</string>
     <string name="epg_recording_conflict_cancel">Zrušiť</string>
     <string name="epg_recording_conflict_replace">Nahradiť</string>
@@ -222,7 +206,6 @@
     <string name="epg_retry_hint">Skúste znova alebo prepnite na inú kategóriu.</string>
     <string name="epg_schedule_daily_recording">Nahrávať denne</string>
     <string name="epg_schedule_recording">Nahrať</string>
-    <string name="epg_schedule_summary_short">%1$d/%2$d so sprievodcom</string>
     <string name="epg_schedule_weekly_recording">Nahrávať týždenne</string>
     <string name="epg_scheduled_only_hint">Vypnite Iba naplánované alebo prepnite na inú kategóriu.</string>
     <string name="epg_search_apply">Hľadať</string>
@@ -230,7 +213,6 @@
     <string name="epg_search_label">Vyhľadávanie programu</string>
     <string name="epg_search_placeholder">Hľadať názvy v aktuálnom okne sprievodcu...</string>
     <string name="epg_show_app_navigation">Zobraziť navigáciu aplikácie</string>
-    <string name="epg_stale_short">Sprievodca môže byť zastaraný</string>
     <string name="epg_stale_warning">Údaje sprievodcu pre tento výber vyzerajú neúplné alebo zastarané.</string>
     <string name="epg_time_controls">Okno sprievodcu</string>
     <string name="epg_title">TV sprievodca</string>
@@ -375,7 +357,6 @@
     <string name="home_recent_ordering_hint">Kanály sú zoradené podľa posledného sledovania, najnovší je navrchu. Počas sledovania sa kanál presunie na začiatok zoznamu.</string>
     <string name="live_parental_pin_not_set">Rodičovský PIN nie je nastavený. Vytvorte ho v časti Nastavenia &gt; Súkromie, aby ste mohli otvoriť chránený obsah.</string>
     <string name="live_parental_pin_locked_out">Príliš veľa nesprávnych PIN kódov. Skúste to znova o %1$d min.</string>
-    <string name="epg_updated_just_now">Práve aktualizované</string>
     <string name="epg_updated_minutes_ago">pred %1$d min</string>
     <string name="epg_source_combined_m3u">Kombinovaný zdroj</string>
     <string name="epg_source_m3u_playlist">Playlist M3U</string>

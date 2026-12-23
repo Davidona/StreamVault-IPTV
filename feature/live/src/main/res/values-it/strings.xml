@@ -22,10 +22,6 @@
     <string name="hidden_channels_dialog_unhide_all">Mostra tutti</string>
     <string name="live_quick_filter_hidden_categories">Categorie nascoste (%1$d)</string>
     <string name="live_quick_filter_hidden_channels">Canali nascosti (%1$d)</string>
-    <string name="epg_provider_troubleshooting_incomplete_metadata">La riproduzione potrebbe non riuscire perché il provider dichiara il recupero senza metadati di riproduzione sufficienti.</string>
-    <string name="epg_provider_troubleshooting_m3u_best_effort">La riproduzione M3U è di tipo best effort e dipende dal modello di recupero della playlist.</string>
-    <string name="epg_provider_troubleshooting_stalker_ready">I metadati di archivio del portale sono presenti; la riproduzione richiederà un link di archivio per la finestra selezionata.</string>
-    <string name="epg_provider_troubleshooting_xtream_ready">I metadati di riproduzione Xtream sono presenti; la riproduzione userà l\'ID flusso del canale e la finestra di archivio selezionata.</string>
     <string name="home_error_load_failed">Impossibile caricare i canali. Controlla la connessione e riprova.</string>
     <string name="settings_live_tv_quick_filter_blank">Inserisci un filtro prima di salvarlo.</string>
     <string name="settings_live_tv_quick_filter_duplicate">%1$s è già salvato.</string>
@@ -126,10 +122,6 @@
     <string name="live_source_unavailable_short">Non disponibile</string>
     <string name="nav_live_tv">TV in diretta</string>
     <string name="playlist_no_provider">Nessun fornitore</string>
-    <string name="epg_archive_provider_hint">Questo provider supporta il catch-up per il canale, ma questo programma non è contrassegnato come pronto per l\'archivio nella finestra guida corrente.</string>
-    <string name="epg_archive_ready_hint">Per questo programma dovrebbe essere disponibile la riproduzione di archivio o di recupero.</string>
-    <string name="epg_archive_stale_hint">I dati della guida sembrano obsoleti, pertanto la disponibilità della riproduzione potrebbe essere incompleta finché la guida non viene aggiornata.</string>
-    <string name="epg_archive_unavailable_hint">La riproduzione dall\'archivio non è disponibile per questo canale.</string>
     <string name="epg_clear_search">Cancella ricerca</string>
     <string name="epg_clear_search_close">Cancella e chiudi</string>
     <string name="epg_day_selector_label">Sfoglia per giorno</string>
@@ -156,7 +148,6 @@
     <string name="epg_filter_label">Filtro guida</string>
     <string name="epg_filter_short">Categorie</string>
     <string name="epg_hero_no_program_description">I dettagli del programma sono limitati per questa voce.</string>
-    <string name="epg_hero_no_schedule_hint">Questo canale non ha voci guida nella finestra corrente.</string>
     <string name="epg_jump_back">-3h</string>
     <string name="epg_jump_back_half_hour">-30m</string>
     <string name="epg_jump_forward">+3h</string>
@@ -204,14 +195,7 @@
     <string name="epg_program_reminder_cancel">Annulla promemoria</string>
     <string name="epg_program_reminder_loading">Aggiornamento promemoria...</string>
     <string name="epg_program_reminder_set">Ricordami</string>
-    <string name="epg_program_replay_partial">Solo recupero del fornitore</string>
-    <string name="epg_program_replay_ready">Pronto per l\'archiviazione</string>
-    <string name="epg_program_status_title">Stato della riproduzione</string>
     <string name="epg_program_unknown_value">Sconosciuto</string>
-    <string name="epg_provider_troubleshooting_no_archive">Questo canale non è contrassegnato come pronto per l\'archivio dal provider.</string>
-    <string name="epg_provider_troubleshooting_ready">I metadati della riproduzione sono presenti, ma il provider potrebbe comunque rifiutare questa specifica finestra del programma.</string>
-    <string name="epg_provider_troubleshooting_stale">L\'aggiornamento della guida è basso, quindi la mappatura della riproduzione potrebbe essere ancora incompleta finché la guida non si aggiorna.</string>
-    <string name="epg_provider_troubleshooting_title">Risoluzione dei problemi del fornitore</string>
     <string name="epg_recording_conflict_body">\"%1$s\" è in conflitto con: %2$s. Sostituire le registrazioni in conflitto?</string>
     <string name="epg_recording_conflict_cancel">Annulla</string>
     <string name="epg_recording_conflict_replace">Sostituisci</string>
@@ -221,7 +205,6 @@
     <string name="epg_retry_hint">Riprova o passa a un\'altra categoria.</string>
     <string name="epg_schedule_daily_recording">Registra quotidianamente</string>
     <string name="epg_schedule_recording">Registra</string>
-    <string name="epg_schedule_summary_short">%1$d/%2$d con guida</string>
     <string name="epg_schedule_weekly_recording">Registra settimanalmente</string>
     <string name="epg_scheduled_only_hint">Disattiva Solo programmato o passa a un\'altra categoria.</string>
     <string name="epg_search_apply">Ricerca</string>
@@ -229,7 +212,6 @@
     <string name="epg_search_label">Ricerca programmi</string>
     <string name="epg_search_placeholder">Cerca i titoli nella finestra della guida corrente...</string>
     <string name="epg_show_app_navigation">Mostra navigazione app</string>
-    <string name="epg_stale_short">La guida potrebbe essere obsoleta</string>
     <string name="epg_stale_warning">I dati della guida sembrano incompleti o obsoleti per questa selezione.</string>
     <string name="epg_time_controls">Finestra Guida</string>
     <string name="epg_title">Guida televisiva</string>
@@ -375,7 +357,6 @@
     <string name="home_recent_ordering_hint">I canali sono ordinati in base a quanto recentemente sono stati visti; il più recente è in cima. Guardare un canale lo sposta al primo posto.</string>
     <string name="live_parental_pin_not_set">Nessun PIN parentale impostato. Creane uno in Impostazioni &gt; Privacy per aprire i contenuti protetti.</string>
     <string name="live_parental_pin_locked_out">Troppi PIN errati. Riprova tra %1$d min.</string>
-    <string name="epg_updated_just_now">Aggiornato proprio ora</string>
     <string name="epg_updated_minutes_ago">%1$d min fa</string>
     <string name="epg_source_combined_m3u">Sorgente combinata</string>
     <string name="epg_source_m3u_playlist">Playlist M3U</string>

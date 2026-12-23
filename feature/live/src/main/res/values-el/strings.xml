@@ -22,10 +22,6 @@
     <string name="hidden_channels_dialog_unhide_all">Επαναφορά όλων</string>
     <string name="live_quick_filter_hidden_categories">Κρυφές κατηγορίες (%1$d)</string>
     <string name="live_quick_filter_hidden_channels">Κρυφά κανάλια (%1$d)</string>
-    <string name="epg_provider_troubleshooting_incomplete_metadata">Η επανάληψη μπορεί να αποτύχει επειδή ο πάροχος διαφημίζει catch-up χωρίς αρκετά μεταδεδομένα αναπαραγωγής.</string>
-    <string name="epg_provider_troubleshooting_m3u_best_effort">Η επανάληψη M3U γίνεται με βάση τις δυνατότητες και εξαρτάται από το πρότυπο catch-up της λίστας αναπαραγωγής.</string>
-    <string name="epg_provider_troubleshooting_stalker_ready">Τα μεταδεδομένα αρχείου του portal υπάρχουν· η αναπαραγωγή θα ζητήσει σύνδεσμο αρχείου για το επιλεγμένο παράθυρο.</string>
-    <string name="epg_provider_troubleshooting_xtream_ready">Τα μεταδεδομένα επανάληψης Xtream υπάρχουν· η αναπαραγωγή θα χρησιμοποιήσει το αναγνωριστικό ροής του καναλιού και το επιλεγμένο παράθυρο αρχείου.</string>
     <string name="home_error_load_failed">Αποτυχία φόρτωσης καναλιών. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.</string>
     <string name="settings_live_tv_quick_filter_blank">Εισαγάγετε ένα φίλτρο πριν το αποθηκεύσετε.</string>
     <string name="settings_live_tv_quick_filter_duplicate">Το %1$s είναι ήδη αποθηκευμένο.</string>
@@ -126,10 +122,6 @@
     <string name="live_source_unavailable_short">Μη διαθέσιμο</string>
     <string name="nav_live_tv">Ζωντανή TV</string>
     <string name="playlist_no_provider">Χωρίς πάροχο</string>
-    <string name="epg_archive_provider_hint">Αυτός ο πάροχος υποστηρίζει catch-up για το κανάλι, αλλά αυτό το πρόγραμμα δεν έχει επισημανθεί ως έτοιμο για αρχείο στο τρέχον εύρος οδηγού.</string>
-    <string name="epg_archive_ready_hint">Θα πρέπει να είναι διαθέσιμη αναπαραγωγή αρχείου ή catch-up για αυτό το πρόγραμμα.</string>
-    <string name="epg_archive_stale_hint">Τα δεδομένα οδηγού φαίνονται παλιά, οπότε η διαθεσιμότητα επανάληψης μπορεί να είναι ελλιπής μέχρι να ανανεωθεί ο οδηγός.</string>
-    <string name="epg_archive_unavailable_hint">Η αναπαραγωγή αρχείου δεν είναι διαθέσιμη για αυτό το κανάλι.</string>
     <string name="epg_clear_search">Εκκαθάριση αναζήτησης</string>
     <string name="epg_clear_search_close">Εκκαθάριση &amp; Κλείσιμο</string>
     <string name="epg_day_selector_label">Περιήγηση ανά ημέρα</string>
@@ -156,7 +148,6 @@
     <string name="epg_filter_label">Φίλτρο οδηγού</string>
     <string name="epg_filter_short">Κατηγορίες</string>
     <string name="epg_hero_no_program_description">Οι λεπτομέρειες του προγράμματος είναι περιορισμένες για αυτή την καταχώρηση.</string>
-    <string name="epg_hero_no_schedule_hint">Αυτό το κανάλι δεν έχει καταχωρήσεις οδηγού στο τρέχον εύρος.</string>
     <string name="epg_jump_back">-3ω</string>
     <string name="epg_jump_back_half_hour">-30λ</string>
     <string name="epg_jump_forward">+3ω</string>
@@ -204,14 +195,7 @@
     <string name="epg_program_reminder_cancel">Ακύρωση Υπενθύμισης</string>
     <string name="epg_program_reminder_loading">Ενημέρωση Υπενθύμισης...</string>
     <string name="epg_program_reminder_set">Υπενθύμιση</string>
-    <string name="epg_program_replay_partial">Μόνο catch-up του παρόχου</string>
-    <string name="epg_program_replay_ready">Έτοιμο για αρχείο</string>
-    <string name="epg_program_status_title">Κατάσταση επανάληψης</string>
     <string name="epg_program_unknown_value">Άγνωστο</string>
-    <string name="epg_provider_troubleshooting_no_archive">Αυτό το κανάλι δεν έχει επισημανθεί από τον πάροχο ως έτοιμο για αρχείο.</string>
-    <string name="epg_provider_troubleshooting_ready">Τα μεταδεδομένα επανάληψης υπάρχουν, αλλά ο πάροχος μπορεί να απορρίψει αυτό το συγκεκριμένο χρονικό παράθυρο προγράμματος.</string>
-    <string name="epg_provider_troubleshooting_stale">Η ενημέρωση του οδηγού είναι χαμηλή, οπότε η αντιστοίχιση επανάληψης μπορεί να παραμένει ελλιπής μέχρι να ανανεωθεί ο οδηγός.</string>
-    <string name="epg_provider_troubleshooting_title">Αντιμετώπιση προβλημάτων παρόχου</string>
     <string name="epg_recording_conflict_body">\"%1$s\" συγκρούεται με: %2$s. Αντικατάσταση συγκρουόμενων εγγραφών;</string>
     <string name="epg_recording_conflict_cancel">Ακύρωση</string>
     <string name="epg_recording_conflict_replace">Αντικατάσταση</string>
@@ -221,7 +205,6 @@
     <string name="epg_retry_hint">Δοκιμάστε ξανά ή αλλάξτε σε άλλη κατηγορία.</string>
     <string name="epg_schedule_daily_recording">Καθημερινή Εγγραφή</string>
     <string name="epg_schedule_recording">Εγγραφή</string>
-    <string name="epg_schedule_summary_short">%1$d/%2$d με οδηγό</string>
     <string name="epg_schedule_weekly_recording">Εβδομαδιαία Εγγραφή</string>
     <string name="epg_scheduled_only_hint">Απενεργοποιήστε το Μόνο προγραμματισμένα ή αλλάξτε σε άλλη κατηγορία.</string>
     <string name="epg_search_apply">Ερευνα</string>
@@ -229,7 +212,6 @@
     <string name="epg_search_label">Αναζήτηση προγράμματος</string>
     <string name="epg_search_placeholder">Αναζήτηση τίτλων στο τρέχον εύρος οδηγού...</string>
     <string name="epg_show_app_navigation">Εμφάνιση πλοήγησης εφαρμογής</string>
-    <string name="epg_stale_short">Ο οδηγός ίσως είναι παλιός</string>
     <string name="epg_stale_warning">Τα δεδομένα οδηγού φαίνονται ελλιπή ή παλιά για αυτή την επιλογή.</string>
     <string name="epg_time_controls">Εύρος οδηγού</string>
     <string name="epg_title">Οδηγός TV</string>
@@ -375,7 +357,6 @@
     <string name="home_recent_ordering_hint">Τα κανάλια ταξινομούνται με βάση την τελευταία προβολή, με το πιο πρόσφατο πρώτο. Όταν παρακολουθείτε ένα κανάλι, μετακινείται στην κορυφή.</string>
     <string name="live_parental_pin_not_set">Δεν έχει οριστεί γονικό PIN. Δημιουργήστε ένα στις Ρυθμίσεις &gt; Απόρρητο για να ανοίξετε το προστατευμένο περιεχόμενο.</string>
     <string name="live_parental_pin_locked_out">Πάρα πολλά λανθασμένα PIN. Δοκιμάστε ξανά σε %1$d λεπ.</string>
-    <string name="epg_updated_just_now">Ενημερώθηκε μόλις τώρα</string>
     <string name="epg_updated_minutes_ago">πριν από %1$d λεπτά</string>
     <string name="epg_source_combined_m3u">Συνδυασμένη πηγή</string>
     <string name="epg_source_m3u_playlist">Λίστα αναπαραγωγής M3U</string>

@@ -22,10 +22,6 @@
     <string name="hidden_channels_dialog_unhide_all">Mostrar todos</string>
     <string name="live_quick_filter_hidden_categories">Categorias ocultas (%1$d)</string>
     <string name="live_quick_filter_hidden_channels">Canais ocultos (%1$d)</string>
-    <string name="epg_provider_troubleshooting_incomplete_metadata">A reprodução pode falhar porque o provedor anuncia catch-up sem metadados de reprodução suficientes.</string>
-    <string name="epg_provider_troubleshooting_m3u_best_effort">A reprodução M3U é de melhor esforço e depende do modelo de catch-up da playlist.</string>
-    <string name="epg_provider_troubleshooting_stalker_ready">Os metadados de arquivo do portal estão presentes; a reprodução solicitará um link de arquivo para a janela selecionada.</string>
-    <string name="epg_provider_troubleshooting_xtream_ready">Os metadados de reprodução Xtream estão presentes; a reprodução usará o id de stream do canal e a janela de arquivo selecionada.</string>
     <string name="home_error_load_failed">Falha ao carregar canais. Verifique sua conexão e tente novamente.</string>
     <string name="settings_live_tv_quick_filter_blank">Digite um filtro antes de salvá-lo.</string>
     <string name="settings_live_tv_quick_filter_duplicate">%1$s já está salvo.</string>
@@ -126,10 +122,6 @@
     <string name="live_source_unavailable_short">Indisponível</string>
     <string name="nav_live_tv">TV ao vivo</string>
     <string name="playlist_no_provider">Nenhum provedor</string>
-    <string name="epg_archive_provider_hint">Este provedor suporta atualização do canal, mas este programa não está marcado como pronto para arquivamento na janela do guia atual.</string>
-    <string name="epg_archive_ready_hint">A reprodução de arquivo ou atualização deve estar disponível para este programa.</string>
-    <string name="epg_archive_stale_hint">Os dados do guia parecem desatualizados, portanto a disponibilidade da reprodução pode ficar incompleta até que o guia seja atualizado.</string>
-    <string name="epg_archive_unavailable_hint">A reprodução de arquivo não está disponível para este canal.</string>
     <string name="epg_clear_search">Limpar pesquisa</string>
     <string name="epg_clear_search_close">Limpar e fechar</string>
     <string name="epg_day_selector_label">Navegue por dia</string>
@@ -156,7 +148,6 @@
     <string name="epg_filter_label">Filtro de guia</string>
     <string name="epg_filter_short">Categorias</string>
     <string name="epg_hero_no_program_description">Os detalhes do programa são limitados para esta entrada.</string>
-    <string name="epg_hero_no_schedule_hint">Este canal não tem entradas no guia na janela atual.</string>
     <string name="epg_jump_back">-3h</string>
     <string name="epg_jump_back_half_hour">-30m</string>
     <string name="epg_jump_forward">+3h</string>
@@ -204,14 +195,7 @@
     <string name="epg_program_reminder_cancel">Cancelar lembrete</string>
     <string name="epg_program_reminder_loading">Atualizando lembrete...</string>
     <string name="epg_program_reminder_set">Lembrar-me</string>
-    <string name="epg_program_replay_partial">Apenas atualização do provedor</string>
-    <string name="epg_program_replay_ready">Pronto para arquivar</string>
-    <string name="epg_program_status_title">Status de repetição</string>
     <string name="epg_program_unknown_value">Desconhecido</string>
-    <string name="epg_provider_troubleshooting_no_archive">Este canal não é sinalizado como pronto para arquivamento pelo provedor.</string>
-    <string name="epg_provider_troubleshooting_ready">Os metadados de reprodução estão presentes, mas o provedor ainda pode rejeitar esta janela específica do programa.</string>
-    <string name="epg_provider_troubleshooting_stale">A atualização do guia é baixa, então o mapeamento de reprodução ainda pode estar incompleto até que o guia seja atualizado.</string>
-    <string name="epg_provider_troubleshooting_title">Solução de problemas do provedor</string>
     <string name="epg_recording_conflict_body">\"%1$s\" conflita com: %2$s. Substituir a(s) gravação(ões) em conflito?</string>
     <string name="epg_recording_conflict_cancel">Cancelar</string>
     <string name="epg_recording_conflict_replace">Substituir</string>
@@ -221,7 +205,6 @@
     <string name="epg_retry_hint">Tente novamente ou mude para outra categoria.</string>
     <string name="epg_schedule_daily_recording">Gravar diariamente</string>
     <string name="epg_schedule_recording">Gravar</string>
-    <string name="epg_schedule_summary_short">%1$d/%2$d com guia</string>
     <string name="epg_schedule_weekly_recording">Gravar semanalmente</string>
     <string name="epg_scheduled_only_hint">Desative Somente agendado ou mude para outra categoria.</string>
     <string name="epg_search_apply">Procurar</string>
@@ -229,7 +212,6 @@
     <string name="epg_search_label">Pesquisa de programas</string>
     <string name="epg_search_placeholder">Pesquisar títulos na janela do guia atual...</string>
     <string name="epg_show_app_navigation">Mostrar navegação do app</string>
-    <string name="epg_stale_short">O guia pode estar desatualizado</string>
     <string name="epg_stale_warning">Os dados do guia parecem incompletos ou obsoletos para esta seleção.</string>
     <string name="epg_time_controls">Janela Guia</string>
     <string name="epg_title">Guia de TV</string>
@@ -375,7 +357,6 @@
     <string name="home_recent_ordering_hint">Os canais são ordenados pela última vez em que foram vistos, com o mais recente primeiro. Ao ver um canal, ele passa para o topo.</string>
     <string name="live_parental_pin_not_set">Nenhum PIN de controle dos pais foi definido. Crie um em Configurações &gt; Privacidade para abrir o conteúdo protegido.</string>
     <string name="live_parental_pin_locked_out">Muitos PINs incorretos. Tente novamente em %1$d min.</string>
-    <string name="epg_updated_just_now">Atualizado agora mesmo</string>
     <string name="epg_updated_minutes_ago">há %1$d min</string>
     <string name="epg_source_combined_m3u">Origem combinada</string>
     <string name="epg_source_m3u_playlist">Lista M3U</string>

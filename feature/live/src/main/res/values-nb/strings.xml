@@ -22,10 +22,6 @@
     <string name="hidden_channels_dialog_unhide_all">Vis alle</string>
     <string name="live_quick_filter_hidden_categories">Skjulte kategorier (%1$d)</string>
     <string name="live_quick_filter_hidden_channels">Skjulte kanaler (%1$d)</string>
-    <string name="epg_provider_troubleshooting_incomplete_metadata">Avspilling kan mislykkes fordi leverandøren annonserer catch-up uten nok avspillingsmetadata.</string>
-    <string name="epg_provider_troubleshooting_m3u_best_effort">M3U-avspilling gjøres etter beste evne og avhenger av spillelistens catch-up-mal.</string>
-    <string name="epg_provider_troubleshooting_stalker_ready">Portalens arkivmetadata finnes; avspillingen ber om en arkivlenke for det valgte vinduet.</string>
-    <string name="epg_provider_troubleshooting_xtream_ready">Xtream-metadata for avspilling finnes; avspillingen bruker kanalens strøm-ID og det valgte arkivvinduet.</string>
     <string name="home_error_load_failed">Kunne ikke laste kanaler. Sjekk tilkoblingen og prøv igjen.</string>
     <string name="settings_live_tv_quick_filter_blank">Skriv inn et filter før du lagrer det.</string>
     <string name="settings_live_tv_quick_filter_duplicate">%1$s er allerede lagret.</string>
@@ -126,10 +122,6 @@
     <string name="live_source_unavailable_short">Utilgjengelig</string>
     <string name="nav_live_tv">Direktesendt TV</string>
     <string name="playlist_no_provider">Ingen leverandør</string>
-    <string name="epg_archive_provider_hint">Denne leverandøren støtter catch-up for kanalen, men dette programmet er ikke merket som arkivklart i det gjeldende guidevinduet.</string>
-    <string name="epg_archive_ready_hint">Arkiv- eller catch-up-avspilling skal være tilgjengelig for dette programmet.</string>
-    <string name="epg_archive_stale_hint">Guidedataene ser utdaterte ut, så tilgjengeligheten for avspilling kan være ufullstendig til guiden oppdateres.</string>
-    <string name="epg_archive_unavailable_hint">Arkivavspilling er ikke tilgjengelig for denne kanalen.</string>
     <string name="epg_clear_search">Tøm søk</string>
     <string name="epg_clear_search_close">Fjern og lukk</string>
     <string name="epg_day_selector_label">Bla etter dag</string>
@@ -156,7 +148,6 @@
     <string name="epg_filter_label">Guidefilter</string>
     <string name="epg_filter_short">Kategorier</string>
     <string name="epg_hero_no_program_description">Programdetaljene er begrenset for denne oppføringen.</string>
-    <string name="epg_hero_no_schedule_hint">Denne kanalen har ingen guideoppføringer i det gjeldende vinduet.</string>
     <string name="epg_jump_back">-3t</string>
     <string name="epg_jump_back_half_hour">-30m</string>
     <string name="epg_jump_forward">+3t</string>
@@ -204,14 +195,7 @@
     <string name="epg_program_reminder_cancel">Avbryt påminnelse</string>
     <string name="epg_program_reminder_loading">Oppdaterer påminnelse...</string>
     <string name="epg_program_reminder_set">Påminn meg</string>
-    <string name="epg_program_replay_partial">Kun catch-up fra leverandør</string>
-    <string name="epg_program_replay_ready">Arkivklar</string>
-    <string name="epg_program_status_title">Avspillingsstatus</string>
     <string name="epg_program_unknown_value">Ukjent</string>
-    <string name="epg_provider_troubleshooting_no_archive">Denne kanalen er ikke merket som arkivklar av leverandøren.</string>
-    <string name="epg_provider_troubleshooting_ready">Metadata for avspilling finnes, men leverandøren kan fortsatt avvise dette spesifikke programvinduet.</string>
-    <string name="epg_provider_troubleshooting_stale">Guideoppdateringen er lav, så kartleggingen for avspilling kan fortsatt være ufullstendig til guiden oppdateres.</string>
-    <string name="epg_provider_troubleshooting_title">Feilsøking for leverandør</string>
     <string name="epg_recording_conflict_body">\"%1$s\" er i konflikt med: %2$s. Erstatt konflikterende opptak?</string>
     <string name="epg_recording_conflict_cancel">Avbryt</string>
     <string name="epg_recording_conflict_replace">Erstatt</string>
@@ -221,7 +205,6 @@
     <string name="epg_retry_hint">Prøv igjen eller bytt til en annen kategori.</string>
     <string name="epg_schedule_daily_recording">Ta opp daglig</string>
     <string name="epg_schedule_recording">Ta opp</string>
-    <string name="epg_schedule_summary_short">%1$d/%2$d med guide</string>
     <string name="epg_schedule_weekly_recording">Ta opp ukentlig</string>
     <string name="epg_scheduled_only_hint">Slå av bare planlagt eller bytt til en annen kategori.</string>
     <string name="epg_search_apply">Søk</string>
@@ -229,7 +212,6 @@
     <string name="epg_search_label">Programsøk</string>
     <string name="epg_search_placeholder">Søk i titler i det gjeldende guidevinduet...</string>
     <string name="epg_show_app_navigation">Vis appnavigasjon</string>
-    <string name="epg_stale_short">Guiden kan være utdatert</string>
     <string name="epg_stale_warning">Guidedata ser ufullstendige eller foreldede ut for dette utvalget.</string>
     <string name="epg_time_controls">Veiledningsvindu</string>
     <string name="epg_title">TV-guide</string>
@@ -375,7 +357,6 @@
     <string name="home_recent_ordering_hint">Kanalene sorteres etter når de sist ble sett, med den nyeste først. Når du ser på en kanal, flyttes den øverst.</string>
     <string name="live_parental_pin_not_set">Ingen foreldre-PIN er angitt. Opprett en under Innstillinger &gt; Personvern for å åpne beskyttet innhold.</string>
     <string name="live_parental_pin_locked_out">For mange feil PIN-koder. Prøv igjen om %1$d min.</string>
-    <string name="epg_updated_just_now">Nettopp oppdatert</string>
     <string name="epg_updated_minutes_ago">%1$d min. siden</string>
     <string name="epg_source_combined_m3u">Kombinert kilde</string>
     <string name="epg_source_m3u_playlist">M3U-spilleliste</string>

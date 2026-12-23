@@ -123,10 +123,6 @@
     <string name="live_source_unavailable_short">I padisponueshëm</string>
     <string name="nav_live_tv">Live TV</string>
     <string name="playlist_no_provider">Pa ofrues</string>
-    <string name="epg_archive_provider_hint">Ky ofrues mbështet shikimin me vonesë për kanalin, por ky program nuk është shënuar si gati për arkiv në dritaren aktuale të guidës.</string>
-    <string name="epg_archive_ready_hint">Riprodhimi nga arkivi ose shikimi me vonesë duhet të jetë i disponueshëm për këtë program.</string>
-    <string name="epg_archive_stale_hint">Të dhënat e guidës duken të vjetruara, kështu që disponueshmëria e riprodhimit mund të jetë e paplotë derisa guida të rifreskohet.</string>
-    <string name="epg_archive_unavailable_hint">Riprodhimi nga arkivi nuk disponohet për këtë kanal.</string>
     <string name="epg_clear_search">Pastro kërkimin</string>
     <string name="epg_clear_search_close">Pastro &amp; Mbyll</string>
     <string name="epg_day_selector_label">Shfletim sipas ditës</string>
@@ -153,7 +149,6 @@
     <string name="epg_filter_label">Filtri i guidës</string>
     <string name="epg_filter_short">Kategoritë</string>
     <string name="epg_hero_no_program_description">Detajet e programit janë të kufizuara për këtë zë.</string>
-    <string name="epg_hero_no_schedule_hint">Ky kanal nuk ka zëra guide në dritaren aktuale.</string>
     <string name="epg_jump_back">-3h</string>
     <string name="epg_jump_back_half_hour">-30m</string>
     <string name="epg_jump_forward">+3h</string>
@@ -201,18 +196,7 @@
     <string name="epg_program_reminder_cancel">Anulo kujtuesin</string>
     <string name="epg_program_reminder_loading">Po përditësohet kujtuesi...</string>
     <string name="epg_program_reminder_set">Më kujto</string>
-    <string name="epg_program_replay_partial">Vetëm me vonesë nga ofruesi</string>
-    <string name="epg_program_replay_ready">Gati për arkiv</string>
-    <string name="epg_program_status_title">Statusi i riprodhimit</string>
     <string name="epg_program_unknown_value">I panjohur</string>
-    <string name="epg_provider_troubleshooting_incomplete_metadata">Riprodhimi mund të dështojë sepse ofruesi njofton shikim me vonesë pa metadatë të mjaftueshme riprodhimi.</string>
-    <string name="epg_provider_troubleshooting_m3u_best_effort">Riprodhimi M3U bëhet sipas mundësive dhe varet nga shablloni i shikimit me vonesë i listës së luajtjes.</string>
-    <string name="epg_provider_troubleshooting_no_archive">Ky kanal nuk është shënuar si gati për arkiv nga ofruesi.</string>
-    <string name="epg_provider_troubleshooting_ready">Metadatat e riprodhimit ekzistojnë, por ofruesi mund ta refuzojë ende këtë dritare të caktuar programi.</string>
-    <string name="epg_provider_troubleshooting_stale">Të dhënat e guidës janë të vjetruara, kështu që përputhja e riprodhimit mund të mbetet e paplotë derisa guida të rifreskohet.</string>
-    <string name="epg_provider_troubleshooting_stalker_ready">Metadatat e arkivit të portalit ekzistojnë; riprodhimi do të kërkojë një lidhje arkivi për dritaren e zgjedhur.</string>
-    <string name="epg_provider_troubleshooting_title">Zgjidhja e problemeve të ofruesit</string>
-    <string name="epg_provider_troubleshooting_xtream_ready">Metadatat e riprodhimit Xtream ekzistojnë; riprodhimi do të përdorë ID-në e transmetimit të kanalit dhe dritaren e zgjedhur të arkivit.</string>
     <string name="epg_recording_conflict_body">&quot;%1$s&quot; ka konflikt me: %2$s. Të zëvendësohen regjistrimet në konflikt?</string>
     <string name="epg_recording_conflict_cancel">Anulo</string>
     <string name="epg_recording_conflict_replace">Zëvendëso</string>
@@ -222,7 +206,6 @@
     <string name="epg_retry_hint">Provo përsëri ose kalo në një kategori tjetër.</string>
     <string name="epg_schedule_daily_recording">Regjistro çdo ditë</string>
     <string name="epg_schedule_recording">Regjistro</string>
-    <string name="epg_schedule_summary_short">%1$d/%2$d me guidë</string>
     <string name="epg_schedule_weekly_recording">Regjistro çdo javë</string>
     <string name="epg_scheduled_only_hint">Çaktivizo \'Vetëm me program\' ose kalo në një kategori tjetër.</string>
     <string name="epg_search_apply">Kërko</string>
@@ -230,7 +213,6 @@
     <string name="epg_search_label">Kërkimi i programeve</string>
     <string name="epg_search_placeholder">Kërko titujt në dritaren aktuale të guidës...</string>
     <string name="epg_show_app_navigation">Shfaq navigimin e aplikacionit</string>
-    <string name="epg_stale_short">Guida mund të jetë e vjetruar</string>
     <string name="epg_stale_warning">Të dhënat e guidës duken të paplota ose të vjetruara për këtë përzgjedhje.</string>
     <string name="epg_time_controls">Dritarja e guidës</string>
     <string name="epg_title">Guida e TV-së</string>
@@ -375,7 +357,6 @@
     <string name="home_recent_ordering_hint">Kanalet renditen sipas kohës së shikimit të fundit, me më të fundit në krye. Kur shikoni një kanal, ai kalon në krye të listës.</string>
     <string name="live_parental_pin_not_set">Nuk është caktuar asnjë PIN prindëror. Krijoni një te Cilësimet &gt; Privatësia për të hapur përmbajtjen e mbrojtur.</string>
     <string name="live_parental_pin_locked_out">Shumë PIN të pasaktë. Provoni përsëri pas %1$d min.</string>
-    <string name="epg_updated_just_now">U përditësua pikërisht tani</string>
     <string name="epg_updated_minutes_ago">%1$d min më parë</string>
     <string name="epg_source_combined_m3u">Burim i kombinuar</string>
     <string name="epg_source_m3u_playlist">Listë luajtjeje M3U</string>

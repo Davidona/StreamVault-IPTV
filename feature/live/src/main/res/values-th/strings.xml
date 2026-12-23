@@ -123,10 +123,6 @@
     <string name="live_source_unavailable_short">ใช้งานไม่ได้</string>
     <string name="nav_live_tv">ทีวีสด</string>
     <string name="playlist_no_provider">ไม่มีผู้ให้บริการ</string>
-    <string name="epg_archive_provider_hint">ผู้ให้บริการนี้รองรับการเล่นย้อนหลังของช่องนี้ แต่รายการนี้ยังไม่ถูกระบุว่าพร้อมเล่นย้อนหลังในช่วงผังรายการปัจจุบัน</string>
-    <string name="epg_archive_ready_hint">รายการนี้น่าจะสามารถเล่นย้อนหลังได้</string>
-    <string name="epg_archive_stale_hint">ข้อมูลผังรายการดูจะล้าสมัย ความพร้อมในการเล่นย้อนหลังอาจไม่ครบถ้วนจนกว่าผังจะรีเฟรช</string>
-    <string name="epg_archive_unavailable_hint">ช่องนี้ไม่รองรับการเล่นย้อนหลัง</string>
     <string name="epg_clear_search">ล้างการค้นหา</string>
     <string name="epg_clear_search_close">ล้างและปิด</string>
     <string name="epg_day_selector_label">เรียกดูตามวัน</string>
@@ -153,7 +149,6 @@
     <string name="epg_filter_label">ตัวกรองผังรายการ</string>
     <string name="epg_filter_short">หมวดหมู่</string>
     <string name="epg_hero_no_program_description">รายละเอียดของรายการนี้มีจำกัด</string>
-    <string name="epg_hero_no_schedule_hint">ช่องนี้ไม่มีข้อมูลในผังรายการช่วงเวลาปัจจุบัน</string>
     <string name="epg_jump_back">-3h</string>
     <string name="epg_jump_back_half_hour">-30m</string>
     <string name="epg_jump_forward">+3h</string>
@@ -201,18 +196,7 @@
     <string name="epg_program_reminder_cancel">ยกเลิกการแจ้งเตือน</string>
     <string name="epg_program_reminder_loading">กำลังอัปเดตการแจ้งเตือน...</string>
     <string name="epg_program_reminder_set">แจ้งเตือนฉัน</string>
-    <string name="epg_program_replay_partial">ย้อนหลังผ่านผู้ให้บริการเท่านั้น</string>
-    <string name="epg_program_replay_ready">พร้อมเล่นย้อนหลัง</string>
-    <string name="epg_program_status_title">สถานะการเล่นย้อนหลัง</string>
     <string name="epg_program_unknown_value">ไม่ทราบ</string>
-    <string name="epg_provider_troubleshooting_incomplete_metadata">การเล่นย้อนหลังอาจล้มเหลว เพราะผู้ให้บริการแจ้งรองรับย้อนหลังโดยไม่มีข้อมูลเมตาสำหรับเล่นเพียงพอ</string>
-    <string name="epg_provider_troubleshooting_m3u_best_effort">การเล่นย้อนหลังผ่าน M3U เป็นแบบเท่าที่ทำได้ และขึ้นอยู่กับเทมเพลตย้อนหลังของเพลย์ลิสต์</string>
-    <string name="epg_provider_troubleshooting_no_archive">ผู้ให้บริการไม่ได้ระบุว่าช่องนี้พร้อมเล่นย้อนหลัง</string>
-    <string name="epg_provider_troubleshooting_ready">มีข้อมูลเมตาสำหรับการเล่นย้อนหลังแล้ว แต่ผู้ให้บริการอาจยังปฏิเสธช่วงรายการนี้</string>
-    <string name="epg_provider_troubleshooting_stale">ข้อมูลผังรายการยังไม่เป็นปัจจุบัน การจับคู่ย้อนหลังอาจยังไม่ครบถ้วนจนกว่าผังจะรีเฟรช</string>
-    <string name="epg_provider_troubleshooting_stalker_ready">มีข้อมูลเมตาสำหรับเล่นย้อนหลังของพอร์ทัลแล้ว การเล่นจะขอลิงก์ย้อนหลังสำหรับช่วงเวลาที่เลือก</string>
-    <string name="epg_provider_troubleshooting_title">การแก้ไขปัญหาผู้ให้บริการ</string>
-    <string name="epg_provider_troubleshooting_xtream_ready">มีข้อมูลเมตาสำหรับเล่นย้อนหลังของ Xtream แล้ว การเล่นจะใช้รหัสสตรีมของช่องและช่วงเวลาย้อนหลังที่เลือก</string>
     <string name="epg_recording_conflict_body">&quot;%1$s&quot; ขัดแย้งกับ: %2$s แทนที่รายการบันทึกที่ขัดแย้งหรือไม่</string>
     <string name="epg_recording_conflict_cancel">ยกเลิก</string>
     <string name="epg_recording_conflict_replace">แทนที่</string>
@@ -222,7 +206,6 @@
     <string name="epg_retry_hint">ลองอีกครั้งหรือสลับไปหมวดหมู่อื่น</string>
     <string name="epg_schedule_daily_recording">บันทึกทุกวัน</string>
     <string name="epg_schedule_recording">บันทึก</string>
-    <string name="epg_schedule_summary_short">%1$d/%2$d มีผังรายการ</string>
     <string name="epg_schedule_weekly_recording">บันทึกทุกสัปดาห์</string>
     <string name="epg_scheduled_only_hint">ปิดตัวกรองเฉพาะที่ตั้งเวลาไว้ หรือสลับไปหมวดหมู่อื่น</string>
     <string name="epg_search_apply">ค้นหา</string>
@@ -230,7 +213,6 @@
     <string name="epg_search_label">ค้นหารายการ</string>
     <string name="epg_search_placeholder">ค้นหาชื่อเรื่องในหน้าต่างผังรายการปัจจุบัน...</string>
     <string name="epg_show_app_navigation">แสดงแถบนำทางแอป</string>
-    <string name="epg_stale_short">ผังรายการอาจล้าสมัย</string>
     <string name="epg_stale_warning">ข้อมูลผังรายการสำหรับการเลือกนี้ดูไม่ครบถ้วนหรือล้าสมัย</string>
     <string name="epg_time_controls">ช่วงเวลาผังรายการ</string>
     <string name="epg_title">ผังรายการทีวี</string>
@@ -376,7 +358,6 @@
     <string name="home_recent_ordering_hint">ช่องจะเรียงตามเวลาที่ดูล่าสุด โดยรายการที่ดูล่าสุดจะแสดงก่อน เมื่อคุณดูช่อง ช่องนั้นจะย้ายไปอยู่บนสุด</string>
     <string name="live_parental_pin_not_set">ยังไม่ได้ตั้ง PIN ควบคุมโดยผู้ปกครอง สร้าง PIN ได้ที่ ตั้งค่า &gt; ความเป็นส่วนตัว เพื่อเปิดเนื้อหาที่ได้รับการป้องกัน</string>
     <string name="live_parental_pin_locked_out">ป้อน PIN ผิดหลายครั้งเกินไป ลองอีกครั้งใน %1$d นาที</string>
-    <string name="epg_updated_just_now">เพิ่งอัปเดต</string>
     <string name="epg_updated_minutes_ago">%1$d นาทีที่แล้ว</string>
     <string name="epg_source_combined_m3u">แหล่งรวม</string>
     <string name="epg_source_m3u_playlist">เพลย์ลิสต์ M3U</string>

@@ -22,10 +22,6 @@
     <string name="hidden_channels_dialog_unhide_all">Összes megjelenítése</string>
     <string name="live_quick_filter_hidden_categories">Rejtett kategóriák (%1$d)</string>
     <string name="live_quick_filter_hidden_channels">Rejtett csatornák (%1$d)</string>
-    <string name="epg_provider_troubleshooting_incomplete_metadata">A visszajátszás sikertelen lehet, mert a szolgáltató visszanézést hirdet, de nincs elég lejátszási metaadat.</string>
-    <string name="epg_provider_troubleshooting_m3u_best_effort">Az M3U visszajátszás csak legjobb erőfeszítés alapján működik, és a lejátszási lista catch-up sablonjától függ.</string>
-    <string name="epg_provider_troubleshooting_stalker_ready">A portál archív metaadatai elérhetők; a lejátszás archív hivatkozást kér a kiválasztott idősávhoz.</string>
-    <string name="epg_provider_troubleshooting_xtream_ready">Az Xtream visszajátszási metaadatai elérhetők; a lejátszás a csatorna stream-azonosítóját és a kiválasztott archív idősávot használja.</string>
     <string name="home_error_load_failed">Nem sikerült betölteni a csatornákat. Ellenőrizze a kapcsolatot, majd próbálja újra.</string>
     <string name="settings_live_tv_quick_filter_blank">Adjon meg egy szűrőt a mentés előtt.</string>
     <string name="settings_live_tv_quick_filter_duplicate">%1$s már mentve van.</string>
@@ -126,10 +122,6 @@
     <string name="live_source_unavailable_short">Nem elérhető</string>
     <string name="nav_live_tv">Élő TV</string>
     <string name="playlist_no_provider">Nincs szolgáltató</string>
-    <string name="epg_archive_provider_hint">Ez a szolgáltató támogatja a csatorna visszanézését, de ez a műsor a jelenlegi útmutató-idősávban nincs archívként jelölve.</string>
-    <string name="epg_archive_ready_hint">Ehhez a műsorhoz archív vagy visszanézési lejátszás elérhető lehet.</string>
-    <string name="epg_archive_stale_hint">Az útmutató adatai elavultnak tűnnek, ezért a visszajátszás elérhetősége hiányos lehet, amíg az útmutató frissül.</string>
-    <string name="epg_archive_unavailable_hint">Az archív lejátszás nem érhető el ennél a csatornánál.</string>
     <string name="epg_clear_search">Keresés törlése</string>
     <string name="epg_clear_search_close">Törlés és bezárás</string>
     <string name="epg_day_selector_label">Böngészés nap szerint</string>
@@ -156,7 +148,6 @@
     <string name="epg_filter_label">Műsorújság szűrő</string>
     <string name="epg_filter_short">Kategóriák</string>
     <string name="epg_hero_no_program_description">Ehhez a bejegyzéshez korlátozottak a műsor részletei.</string>
-    <string name="epg_hero_no_schedule_hint">Ehhez a csatornához nincs műsorújság-bejegyzés az aktuális időszakban.</string>
     <string name="epg_jump_back">-3ó</string>
     <string name="epg_jump_back_half_hour">-30 m</string>
     <string name="epg_jump_forward">+3ó</string>
@@ -204,14 +195,7 @@
     <string name="epg_program_reminder_cancel">Emlékeztető törlése</string>
     <string name="epg_program_reminder_loading">Emlékeztető frissítése...</string>
     <string name="epg_program_reminder_set">Emlékeztető beállítása</string>
-    <string name="epg_program_replay_partial">Csak szolgáltatói visszanézés</string>
-    <string name="epg_program_replay_ready">Archívra kész</string>
-    <string name="epg_program_status_title">Visszajátszás állapota</string>
     <string name="epg_program_unknown_value">Ismeretlen</string>
-    <string name="epg_provider_troubleshooting_no_archive">A szolgáltató ezt a csatornát nem jelölte archívra késznek.</string>
-    <string name="epg_provider_troubleshooting_ready">A visszajátszás metaadatai elérhetők, de a szolgáltató mégis elutasíthatja ezt a konkrét műsoridősávot.</string>
-    <string name="epg_provider_troubleshooting_stale">Az útmutató frissessége alacsony, ezért a visszajátszás hozzárendelése még hiányos lehet, amíg az útmutató frissül.</string>
-    <string name="epg_provider_troubleshooting_title">Szolgáltatói hibaelhárítás</string>
     <string name="epg_recording_conflict_body">\"%1$s\" ütközik ezzel: %2$s. Lecseréljük az ütköző felvétel(eke)t?</string>
     <string name="epg_recording_conflict_cancel">Mégse</string>
     <string name="epg_recording_conflict_replace">Csere</string>
@@ -221,7 +205,6 @@
     <string name="epg_retry_hint">Próbálja újra, vagy váltson másik kategóriára.</string>
     <string name="epg_schedule_daily_recording">Napi felvétel</string>
     <string name="epg_schedule_recording">Felvétel</string>
-    <string name="epg_schedule_summary_short">%1$d/%2$d útmutatóval</string>
     <string name="epg_schedule_weekly_recording">Heti felvétel</string>
     <string name="epg_scheduled_only_hint">Kapcsolja ki a Csak ütemezett opciót, vagy váltson másik kategóriára.</string>
     <string name="epg_search_apply">Keresés</string>
@@ -229,7 +212,6 @@
     <string name="epg_search_label">Programkeresés</string>
     <string name="epg_search_placeholder">Címek keresése az aktuális műsorújságban...</string>
     <string name="epg_show_app_navigation">Alkalmazásnavigáció megjelenítése</string>
-    <string name="epg_stale_short">Az útmutató elavult lehet</string>
     <string name="epg_stale_warning">Az útmutató adatai ennél a kiválasztásnál hiányosnak vagy elavultnak tűnnek.</string>
     <string name="epg_time_controls">Műsorújság-ablak</string>
     <string name="epg_title">TV-útmutató</string>
@@ -375,7 +357,6 @@
     <string name="home_recent_ordering_hint">A csatornák az utolsó megtekintés ideje szerint vannak sorba rendezve, a legutóbb nézettel kezdve. Megtekintéskor a csatorna a lista elejére kerül.</string>
     <string name="live_parental_pin_not_set">Nincs beállítva szülői PIN-kód. Hozzon létre egyet a Beállítások &gt; Adatvédelem menüben a védett tartalom megnyitásához.</string>
     <string name="live_parental_pin_locked_out">Túl sok hibás PIN-kód. Próbálja újra %1$d perc múlva.</string>
-    <string name="epg_updated_just_now">Épp most frissítve</string>
     <string name="epg_updated_minutes_ago">%1$d perce</string>
     <string name="epg_source_combined_m3u">Összevont forrás</string>
     <string name="epg_source_m3u_playlist">M3U-lejátszási lista</string>

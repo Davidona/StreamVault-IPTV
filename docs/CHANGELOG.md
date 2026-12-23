@@ -396,6 +396,7 @@ All notable product changes are recorded in this document.
 - When adjusting an EPG match with several guide sources, every source now appears in the list, and a shortened list says to type more.
 - "Adjust EPG match" is no longer offered for providers whose guide source setting would ignore the chosen match.
 - "Favorites only" in the guide now works when a custom group is selected.
+- Internal cleanup of unused guide screen parts, with no visible change.
 
 ## [1.3.0]
 
