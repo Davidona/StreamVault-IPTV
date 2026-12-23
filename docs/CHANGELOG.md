@@ -397,6 +397,7 @@ All notable product changes are recorded in this document.
 - "Adjust EPG match" is no longer offered for providers whose guide source setting would ignore the chosen match.
 - "Favorites only" in the guide now works when a custom group is selected.
 - Internal cleanup of unused guide screen parts, with no visible change.
+- "Retry" on a Live TV category loading error now tries again instead of doing nothing.
 
 ## [1.3.0]
 

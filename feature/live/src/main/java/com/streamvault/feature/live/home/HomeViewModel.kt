@@ -871,11 +871,22 @@ class HomeViewModel @Inject constructor(
         _preferredInitialCategoryId.value = categoryId
     }
 
-    /** Reloads the selected category's channels, for example after a load error. */
+    /**
+     * Reloads the selected category's channels, for example after a load error. With no category selected it was
+     * the category load that failed, so that is run again.
+     */
     fun retryChannels() {
         if (_uiState.value.isChannelReorderMode || _uiState.value.isSavingChannelOrder) return
-        val category = _uiState.value.selectedCategory ?: return
-        loadChannelsForCategory(category)
+        val category = _uiState.value.selectedCategory
+        if (category != null) {
+            loadChannelsForCategory(category)
+            return
+        }
+        when (val source = _uiState.value.activeLiveSource) {
+            is ActiveLiveSource.ProviderSource -> loadCategoriesAndChannels(source.providerId)
+            is ActiveLiveSource.CombinedM3uSource -> loadCombinedCategoriesAndChannels(source.profileId)
+            null -> Unit
+        }
     }
 
     private fun combinedMembersOf(categoryId: Long): Set<Pair<Long, Long>> =

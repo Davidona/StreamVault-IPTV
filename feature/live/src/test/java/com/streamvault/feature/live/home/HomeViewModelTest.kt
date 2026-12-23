@@ -770,6 +770,24 @@ class HomeViewModelTest {
         assertThat(viewModel.uiState.value.filteredChannels).isEqualTo(channels)
     }
 
+    @Test fun `retry after a failed category load loads the categories again`() = runTest {
+        val (category, channels) = prepareProviderReorder(20) {
+            whenever(channelRepository.getCategories(71L)).thenReturn(
+                kotlinx.coroutines.flow.flow { throw IllegalStateException("boom") },
+                flowOf(listOf(Category(id = 12L, name = "Sports", count = 20)))
+            )
+        }
+        assertThat(viewModel.uiState.value.errorMessage).isNotNull()
+        assertThat(viewModel.uiState.value.selectedCategory).isNull()
+
+        viewModel.retryChannels()
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.errorMessage).isNull()
+        assertThat(viewModel.uiState.value.selectedCategory?.id).isEqualTo(category.id)
+        assertThat(viewModel.uiState.value.filteredChannels).isEqualTo(channels)
+    }
+
     @Test fun `re-selecting the category after a channel load error retries the load`() = runTest {
         val (category, channels) = prepareProviderReorder(20)
         whenever(channelRepository.getChannelsByCategoryPage(eq(71L), eq(category.id), any()))
