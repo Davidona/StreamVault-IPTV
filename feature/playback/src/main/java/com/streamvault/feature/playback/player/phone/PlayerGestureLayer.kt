@@ -269,9 +269,9 @@ private class PlayerGestureController(
 
     fun onDoubleTap(xFraction: Float) {
         if (state.locked) return
+        val seek = doubleTapSeekDirection(xFraction, rtl)
         when {
-            xFraction < 1f / 3f -> if (!live) viewModel.seekBy(SeekDirection.BACKWARD, doubleTapSeekMs)
-            xFraction > 2f / 3f -> if (!live) viewModel.seekBy(SeekDirection.FORWARD, doubleTapSeekMs)
+            seek != null -> if (!live) viewModel.seekBy(seek, doubleTapSeekMs)
             else -> if (playing) viewModel.pause() else viewModel.play()
         }
     }
@@ -418,7 +418,7 @@ private class PlayerGestureController(
                 when (mode) {
                     GestureMode.Scrub -> {
                         val span = min(duration, max(ScrubMinSpanMs, duration / ScrubDurationDivisor))
-                        scrubTarget = (startPosition + (total.x / width * span).toLong()).coerceIn(0L, duration)
+                        scrubTarget = scrubTargetMs(startPosition, total.x / width, span, duration, rtl)
                         viewModel.updateSeekPreview(scrubTarget)
                         hud = GestureHud.Scrub(scrubTarget, scrubTarget - startPosition)
                     }
@@ -492,6 +492,25 @@ private class PlayerGestureController(
         // Flags 0: no system volume panel, the pill is the feedback.
         audio.setStreamVolume(AudioManager.STREAM_MUSIC, (level * maxVolume).roundToInt(), 0)
     }
+}
+
+/**
+ * The side of the picture that was double tapped, as a seek. Null for the middle third. Right-to-left layouts
+ * mirror the seek bar, the skip buttons and the remote's Left and Right, so the sides swap here too.
+ */
+internal fun doubleTapSeekDirection(xFraction: Float, rtl: Boolean): SeekDirection? {
+    val fromStart = if (rtl) 1f - xFraction else xFraction
+    return when {
+        fromStart < 1f / 3f -> SeekDirection.BACKWARD
+        fromStart > 2f / 3f -> SeekDirection.FORWARD
+        else -> null
+    }
+}
+
+/** Where a horizontal drag of [dragFraction] of the width lands. It runs the same way as the seek bar. */
+internal fun scrubTargetMs(startMs: Long, dragFraction: Float, spanMs: Long, durationMs: Long, rtl: Boolean): Long {
+    val forward = if (rtl) -dragFraction else dragFraction
+    return (startMs + (forward * spanMs).toLong()).coerceIn(0L, durationMs)
 }
 
 private tailrec fun Context.gestureHostActivity(): Activity? = when (this) {

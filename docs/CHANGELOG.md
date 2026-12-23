@@ -409,6 +409,7 @@ All notable product changes are recorded in this document.
 - Multi-view, Plugins, Home sync warnings and portal search now show errors in your language instead of technical English text.
 - Sliding your finger while holding for 2x speed no longer seeks, changes channel or changes volume or brightness.
 - When you play a single stream on a phone, the swipe and picture-in-picture buttons for changing channel no longer show, since there is no other channel.
+- In Arabic, Hebrew and other right-to-left languages, swiping or double tapping the video now seeks in the same direction as the seek bar.
 
 ## [1.3.0]
 
