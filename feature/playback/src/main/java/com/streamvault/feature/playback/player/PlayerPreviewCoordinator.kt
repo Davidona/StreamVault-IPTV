@@ -84,6 +84,8 @@ class PlayerPreviewCoordinator @Inject constructor(
             channelId = channelId,
             providerId = providerId.takeIf { it > 0L }
         ) ?: return false
+        // The preview no longer stops this stream, so the player releases it, adopted or not.
+        preparationCoordinator.adoptStream(session.streamInfo)
 
         if (shouldBypassForFireTvLiveHls(session.streamInfo)) {
             logInfo("Skipping preview handoff for Fire TV live HLS; fullscreen will prepare a fresh session.")

@@ -47,6 +47,20 @@ class PlayerPreviewCoordinatorTest {
         Dispatchers.resetMain()
     }
 
+    @Test
+    fun `a preview stream that is not adopted is still released by the player`() = runTest(testDispatcher) {
+        whenever(preferencesCoordinator.playerExternalPlaybackMode)
+            .thenReturn(flowOf(ExternalPlaybackMode.EXTERNAL_PLAYER))
+        val channel = Channel(id = 7L, name = "News", providerId = 3L)
+
+        val adopted = adopt(coordinator(), channel, PreviewHandoffSource.HOME)
+
+        assertThat(adopted).isFalse()
+        verify(preparationCoordinator).adoptStream(
+            StreamInfo(url = "https://example.com/live.m3u8", title = "News")
+        )
+    }
+
     private fun coordinator(): PlayerPreviewCoordinator = PlayerPreviewCoordinator(
         handoffManager = handoffManager,
         engineCoordinator = engineCoordinator,
