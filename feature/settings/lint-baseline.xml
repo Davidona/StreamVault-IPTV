@@ -622,72 +622,6 @@
 
     <issue
         id="MissingQuantity"
-        message="For locale &quot;iw&quot; (Hebrew) the following quantity should also be defined: `many` (e.g. &quot;20 שנה&quot;)"
-        errorLine1="    &lt;plurals name=&quot;settings_diagnostic_movie_warnings&quot;>"
-        errorLine2="    ^">
-        <location
-            file="src/main/res/values-iw/settings_redesign.xml"
-            line="23"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="MissingQuantity"
-        message="For locale &quot;iw&quot; (Hebrew) the following quantity should also be defined: `many` (e.g. &quot;20 שנה&quot;)"
-        errorLine1="  &lt;plurals name=&quot;settings_sync_notice_m3u_insecure_streams&quot;>"
-        errorLine2="  ^">
-        <location
-            file="src/main/res/values-iw/settings_sync_notices.xml"
-            line="3"
-            column="3"/>
-    </issue>
-
-    <issue
-        id="MissingQuantity"
-        message="For locale &quot;iw&quot; (Hebrew) the following quantity should also be defined: `many` (e.g. &quot;20 שנה&quot;)"
-        errorLine1="  &lt;plurals name=&quot;settings_sync_notice_m3u_skipped_series_episodes&quot;>"
-        errorLine2="  ^">
-        <location
-            file="src/main/res/values-iw/settings_sync_notices.xml"
-            line="8"
-            column="3"/>
-    </issue>
-
-    <issue
-        id="MissingQuantity"
-        message="For locale &quot;iw&quot; (Hebrew) the following quantity should also be defined: `many` (e.g. &quot;20 שנה&quot;)"
-        errorLine1="    &lt;plurals name=&quot;settings_live_tv_quick_filters_count&quot;>"
-        errorLine2="    ^">
-        <location
-            file="src/main/res/values-iw/strings.xml"
-            line="303"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="MissingQuantity"
-        message="For locale &quot;iw&quot; (Hebrew) the following quantity should also be defined: `many` (e.g. &quot;20 שנה&quot;)"
-        errorLine1="    &lt;plurals name=&quot;settings_provider_inventory_count&quot;>"
-        errorLine2="    ^">
-        <location
-            file="src/main/res/values-iw/strings.xml"
-            line="576"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="MissingQuantity"
-        message="For locale &quot;iw&quot; (Hebrew) the following quantity should also be defined: `many` (e.g. &quot;20 שנה&quot;)"
-        errorLine1="    &lt;plurals name=&quot;settings_auto_sync_hours&quot;>"
-        errorLine2="    ^">
-        <location
-            file="src/main/res/values-iw/strings.xml"
-            line="724"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="MissingQuantity"
         message="For locale &quot;ar&quot; (Arabic) the following quantities should also be defined: `few` (e.g. &quot;3&quot;), `many` (e.g. &quot;11&quot;), `two` (e.g. &quot;2&quot;), `zero` (e.g. &quot;0&quot;)"
         errorLine1="    &lt;plurals name=&quot;trakt_sync_imported_count&quot;>"
         errorLine2="    ^">
@@ -704,17 +638,6 @@
         errorLine2="    ^">
         <location
             file="src/main/res/values-cs/trakt_strings.xml"
-            line="74"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="MissingQuantity"
-        message="For locale &quot;iw&quot; (Hebrew) the following quantities should also be defined: `many` (e.g. &quot;20 שנה&quot;), `two` (e.g. &quot;שנתיים&quot;)"
-        errorLine1="    &lt;plurals name=&quot;trakt_sync_imported_count&quot;>"
-        errorLine2="    ^">
-        <location
-            file="src/main/res/values-iw/trakt_strings.xml"
             line="74"
             column="5"/>
     </issue>

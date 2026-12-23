@@ -80,6 +80,7 @@
     <plurals name="trakt_sync_imported_count">
         <item quantity="one">%1$d פריט מקומי יובא.</item>
         <item quantity="two">%1$d פריטים מקומיים יובאו.</item>
+        <item quantity="many">%1$d פריטים מקומיים יובאו.</item>
         <item quantity="other">%1$d פריטים מקומיים יובאו.</item>
     </plurals>
 </resources>

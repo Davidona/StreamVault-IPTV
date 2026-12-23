@@ -554,16 +554,19 @@
   <plurals name="vod_chip_groups_count">
     <item quantity="one">%1$d קבוצה</item>
     <item quantity="two">%1$d קבוצות</item>
+    <item quantity="many">%1$d קבוצות</item>
     <item quantity="other">%1$d קבוצות</item>
   </plurals>
   <plurals name="vod_chip_items_count">
     <item quantity="one">%1$d פריט</item>
     <item quantity="two">%1$d פריטים</item>
+    <item quantity="many">%1$d פריטים</item>
     <item quantity="other">%1$d פריטים</item>
   </plurals>
   <plurals name="vod_chip_picks_count">
     <item quantity="one">%1$d בחירה</item>
     <item quantity="two">%1$d בחירות</item>
+    <item quantity="many">%1$d בחירות</item>
     <item quantity="other">%1$d בחירות</item>
   </plurals>
   <string name="vod_version_audio">שמע ב%1$s</string>
@@ -582,11 +585,13 @@
   <plurals name="sync_msg_m3u_insecure_streams">
     <item quantity="one">כתובת זרם לא מאובטחת אחת בפלייליסט נדחתה (%1$d).</item>
     <item quantity="two">%1$d כתובות זרם לא מאובטחות בפלייליסט נדחו.</item>
+    <item quantity="many">%1$d כתובות זרם לא מאובטחות בפלייליסט נדחו.</item>
     <item quantity="other">%1$d כתובות זרם לא מאובטחות בפלייליסט נדחו.</item>
   </plurals>
   <plurals name="sync_msg_m3u_skipped_series_episodes">
     <item quantity="one">פרקי סדרות שדולגו: %1$d. הוסיפו את החשבון הזה כ-Xtream Codes כדי לראות סדרות.</item>
     <item quantity="two">פרקי סדרות שדולגו: %1$d. הוסיפו את החשבון הזה כ-Xtream Codes כדי לראות סדרות.</item>
+    <item quantity="many">פרקי סדרות שדולגו: %1$d. הוסיפו את החשבון הזה כ-Xtream Codes כדי לראות סדרות.</item>
     <item quantity="other">פרקי סדרות שדולגו: %1$d. הוסיפו את החשבון הזה כ-Xtream Codes כדי לראות סדרות.</item>
   </plurals>
   <string name="sync_msg_m3u_classification_failed">לא ניתן היה לסווג פריט בפלייליסט: %1$s</string>
@@ -609,6 +614,7 @@
   <plurals name="sync_msg_stalker_guide_windowed">
     <item quantity="one">המדריך החלופי של הפורטל הוגבל לערוץ %1$d אחד בהרצה זו; הרצות עתידיות ברקע יעברו על שאר הערוצים בסבב.</item>
     <item quantity="two">המדריך החלופי של הפורטל הוגבל ל-%1$d ערוצים בהרצה זו; הרצות עתידיות ברקע יעברו על שאר הערוצים בסבב.</item>
+    <item quantity="many">המדריך החלופי של הפורטל הוגבל ל-%1$d ערוצים בהרצה זו; הרצות עתידיות ברקע יעברו על שאר הערוצים בסבב.</item>
     <item quantity="other">המדריך החלופי של הפורטל הוגבל ל-%1$d ערוצים בהרצה זו; הרצות עתידיות ברקע יעברו על שאר הערוצים בסבב.</item>
   </plurals>
   <string name="sync_msg_stalker_guide_incomplete">ייבוא מדריך הפורטל נראה חלקי. תוכניות: %1$s. ערוצים: %2$s. נתוני המדריך הקיימים נשמרו עבור היתר.</string>

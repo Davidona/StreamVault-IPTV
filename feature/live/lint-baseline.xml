@@ -12,26 +12,4 @@
             column="29"/>
     </issue>
 
-    <issue
-        id="MissingQuantity"
-        message="For locale &quot;iw&quot; (Hebrew) the following quantity should also be defined: `many` (e.g. &quot;20 שנה&quot;)"
-        errorLine1="    &lt;plurals name=&quot;epg_picker_matches_count&quot;>"
-        errorLine2="    ^">
-        <location
-            file="src/main/res/values-iw/strings.xml"
-            line="439"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="MissingQuantity"
-        message="For locale &quot;iw&quot; (Hebrew) the following quantity should also be defined: `many` (e.g. &quot;20 שנה&quot;)"
-        errorLine1="    &lt;plurals name=&quot;epg_picker_channels_count&quot;>"
-        errorLine2="    ^">
-        <location
-            file="src/main/res/values-iw/strings.xml"
-            line="444"
-            column="5"/>
-    </issue>
-
 </issues>

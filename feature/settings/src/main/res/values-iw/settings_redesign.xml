@@ -23,6 +23,7 @@
     <plurals name="settings_diagnostic_movie_warnings">
         <item quantity="one">לסרטים יש אזהרת %1$d זכורה</item>
         <item quantity="two">לסרטים יש %1$d אזהרות זכורות</item>
+        <item quantity="many">לסרטים יש אזהרות זכרו של %1$d</item>
         <item quantity="other">לסרטים יש אזהרות זכרו של %1$d</item>
     </plurals>
     <string name="settings_database_health">בריאות מסד הנתונים</string>

@@ -3,21 +3,25 @@
 <plurals name="settings_timeout_seconds">
         <item quantity="one">%d שנייה</item>
         <item quantity="two">%d שניות</item>
+        <item quantity="many">%d שניות</item>
         <item quantity="other">%d שניות</item>
     </plurals>
 <plurals name="settings_timer_minutes">
         <item quantity="one">%1$d דקה</item>
         <item quantity="two">%1$d דקות</item>
+        <item quantity="many">%1$d דקות</item>
         <item quantity="other">%1$d דקות</item>
     </plurals>
 <plurals name="settings_top_navigation_count">
         <item quantity="one">%d כרטיסייה</item>
         <item quantity="two">%d כרטיסיות</item>
+        <item quantity="many">%d כרטיסיות</item>
         <item quantity="other">%d כרטיסיות</item>
     </plurals>
 <plurals name="settings_home_dashboard_count">
         <item quantity="one">%d מדף</item>
         <item quantity="two">%d מדפים</item>
+        <item quantity="many">%d מדפים</item>
         <item quantity="other">%d מדפים</item>
     </plurals>
 </resources>

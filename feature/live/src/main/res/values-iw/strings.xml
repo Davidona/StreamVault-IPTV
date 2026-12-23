@@ -423,11 +423,13 @@
     <plurals name="epg_picker_matches_count">
         <item quantity="one">%d התאמה</item>
         <item quantity="two">%d התאמות</item>
+        <item quantity="many">%d התאמות</item>
         <item quantity="other">%d התאמות</item>
     </plurals>
     <plurals name="epg_picker_channels_count">
         <item quantity="one">%d ערוץ</item>
         <item quantity="two">%d ערוצים</item>
+        <item quantity="many">%d ערוצים</item>
         <item quantity="other">%d ערוצים</item>
     </plurals>
     <string name="live_phone_pinned">מוצמד</string>

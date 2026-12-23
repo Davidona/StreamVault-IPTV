@@ -19,6 +19,7 @@
   <plurals name="library_count_saved_items">
     <item quantity="one">%d פריט שמור</item>
     <item quantity="two">%d פריטים שמורים</item>
+    <item quantity="many">%d פריטים שמורים</item>
     <item quantity="other">%d פריטים שמורים</item>
   </plurals>
 
