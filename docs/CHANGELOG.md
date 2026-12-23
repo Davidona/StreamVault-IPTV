@@ -310,6 +310,7 @@ All notable product changes are recorded in this document.
 - In Live TV, a short pause to buffer no longer looks like the channel is being tuned again.
 - Updating the Live TV guide for very large channel lists uses much less memory on TV boxes.
 - Channels that need a plugin now play from Live Channels as they do in the app.
+- Sound the device can play beyond its advertised limits, such as some multichannel audio, is no longer reported as unsupported or missing from the audio menu.
 
 ## [1.3.0]
 

@@ -119,6 +119,25 @@ class PlayerTrackControllerAudioSelectionTest {
         assertThat(parameters.disabledTrackTypes).contains(C.TRACK_TYPE_TEXT)
     }
 
+    @Test
+    fun `audio that only exceeds the reported capabilities stays in the list`() {
+        controller.onTracksChanged(
+            Tracks(
+                listOf(
+                    Tracks.Group(
+                        englishGroup,
+                        false,
+                        intArrayOf(C.FORMAT_EXCEEDS_CAPABILITIES),
+                        booleanArrayOf(true)
+                    ),
+                    Tracks.Group(frenchGroup, false, intArrayOf(C.FORMAT_UNSUPPORTED_SUBTYPE), booleanArrayOf(false))
+                )
+            )
+        )
+
+        assertThat(controller.availableAudioTracks.value.map { it.language }).containsExactly("en")
+    }
+
     private fun audioGroup(id: String, language: String, label: String) = TrackGroup(
         id,
         Format.Builder()

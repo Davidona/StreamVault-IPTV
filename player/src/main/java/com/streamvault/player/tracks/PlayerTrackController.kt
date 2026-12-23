@@ -370,7 +370,8 @@ class PlayerTrackController(
                     )
                     if (isText && isSidecarSubtitleFormatId(format.id)) sidecarSubtitleTrackIds += id
                     when {
-                        isAudio && group.isTrackSupported(index, false) -> audioTracks += track
+                        // Media3 also plays audio that only exceeds the advertised capabilities.
+                        isAudio && group.isTrackSupported(index, true) -> audioTracks += track
                         isText && group.isTrackSupported(index, false) -> subtitleTracks += track
                         isVideo && group.isTrackSupported(index, false) -> videoTracks += track
                     }

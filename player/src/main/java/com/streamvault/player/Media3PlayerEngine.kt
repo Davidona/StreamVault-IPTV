@@ -2864,7 +2864,8 @@ class Media3PlayerEngine @Inject constructor(
                     }
                     if (hasAudioGroups && trackController.availableAudioTracks.value.isEmpty()) {
                         val mimeTypes = audioMimeTypes(tracks)
-                        val audioSupport = analyzeTrackTypeSupport(tracks, C.TRACK_TYPE_AUDIO)
+                        val audioSupport =
+                            analyzeTrackTypeSupport(tracks, C.TRACK_TYPE_AUDIO, allowExceedsCapabilities = true)
                         if (audioSupport == TrackTypeSupport.UNPLAYABLE_DRM) {
                             // Encrypted audio without usable keys: a different decoder cannot help.
                             audioCodecUnsupportedReported = true
