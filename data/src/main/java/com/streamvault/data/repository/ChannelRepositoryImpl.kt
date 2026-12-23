@@ -20,6 +20,7 @@ import com.streamvault.data.remote.stalker.StalkerLogoUrlResolver
 import com.streamvault.data.remote.xtream.XtreamStreamUrlResolver
 import com.streamvault.data.util.rankSearchResults
 import com.streamvault.data.util.toFtsPrefixQuery
+import com.streamvault.data.util.toSqlPrefixLikePattern
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.ChannelLogoSourcePolicy
 import com.streamvault.domain.model.Channel
@@ -600,22 +601,32 @@ class ChannelRepositoryImpl @Inject constructor(
         query: String,
         limit: Int
     ): Flow<List<ChannelBrowseEntity>> =
-        query.trim().takeIf { it.length >= MIN_SEARCH_QUERY_LENGTH || it.containsCjk() }?.toFtsPrefixQuery().let { ftsQuery ->
-            if (ftsQuery.isNullOrBlank()) {
-                flowOf(emptyList())
-            } else if (categoryId == ChannelRepository.ALL_CHANNELS_ID) {
-                safeSearchFlow(
-                    source = channelDao.search(providerId, ftsQuery, limit),
-                    fallback = { fallbackChannelSearch(providerId, categoryId, query.trim(), limit) },
-                    rawQuery = query.trim()
-                )
-            } else {
-                safeSearchFlow(
-                    source = channelDao.searchByCategory(providerId, categoryId, ftsQuery, limit),
-                    fallback = { fallbackChannelSearch(providerId, categoryId, query.trim(), limit) },
-                    rawQuery = query.trim()
-                )
+        query.trim().let { rawQuery ->
+            if (rawQuery.length < MIN_SEARCH_QUERY_LENGTH && !rawQuery.containsCjk()) {
+                return@let flowOf(emptyList())
             }
+            // "C+" or "E!" leave one letter for FTS; those are matched as written instead.
+            val ftsQuery = rawQuery.toFtsPrefixQuery()
+            val source = when {
+                ftsQuery == null -> {
+                    val prefixLike = rawQuery.toSqlPrefixLikePattern()
+                    channelDao.searchByName(
+                        providerId = providerId,
+                        categoryId = categoryId.takeIf { it != ChannelRepository.ALL_CHANNELS_ID },
+                        rawQuery = rawQuery,
+                        prefixLike = prefixLike,
+                        containsLike = "%$prefixLike",
+                        limit = limit
+                    )
+                }
+                categoryId == ChannelRepository.ALL_CHANNELS_ID -> channelDao.search(providerId, ftsQuery, limit)
+                else -> channelDao.searchByCategory(providerId, categoryId, ftsQuery, limit)
+            }
+            safeSearchFlow(
+                source = source,
+                fallback = { fallbackChannelSearch(providerId, categoryId, rawQuery, limit) },
+                rawQuery = rawQuery
+            )
         }
 
     private fun buildChannelsForRequestedIds(

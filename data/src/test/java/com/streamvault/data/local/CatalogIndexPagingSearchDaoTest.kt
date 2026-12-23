@@ -74,11 +74,7 @@ class CatalogIndexPagingSearchDaoTest {
 
     @Test
     fun channelBrowsePagesWithDuplicateNumbersAreStableAndUseBrowseIndex() = runBlocking {
-        database.openHelper.writableDatabase.execSQL(
-            "INSERT INTO provider_configs (provider_id, type, schema_version, configuration_generation, identity_key, " +
-                "encrypted_config_json, guide_source_policy, channel_logo_source_policy, updated_at) " +
-                "VALUES (1, 'M3U', 1, 1, 'k', '{}', 'AUTO', 'SUPPLIER_PREFERRED', 1)"
-        )
+        insertProviderConfig()
         val ids = (1L..25L).toList()
         database.channelDao().insertAll(ids.map { channel(it, "Ch $it", number = 0) })
         val seen = mutableListOf<Long>()
@@ -93,6 +89,42 @@ class CatalogIndexPagingSearchDaoTest {
             .use { while (it.moveToNext()) plan += it.getString(3) }
         assertTrue(plan.toString(), plan.none { it.contains("TEMP B-TREE") })
         assertTrue(plan.toString(), plan.any { it.contains("index_channels_provider_id_number_sort_order_id") })
+    }
+
+    private fun insertProviderConfig() {
+        database.openHelper.writableDatabase.execSQL(
+            "INSERT INTO provider_configs (provider_id, type, schema_version, configuration_generation, identity_key, " +
+                "encrypted_config_json, guide_source_policy, channel_logo_source_policy, updated_at) " +
+                "VALUES (1, 'M3U', 1, 1, 'k', '{}', 'AUTO', 'SUPPLIER_PREFERRED', 1)"
+        )
+    }
+
+    @Test
+    fun literalNameSearchKeepsProviderAndCategoryAndTakesTheTextAsWritten() = runBlocking {
+        insertProviderConfig()
+        database.movieDao().insertAll(
+            listOf(
+                movie(1L, "Best of C+"),
+                movie(2L, "C+ Action"),
+                movie(3L, "C Action"),
+                movie(4L, "C+ Elsewhere", provider = 2L),
+                movie(5L, "C+ Drama").copy(categoryId = 11L)
+            )
+        )
+        database.seriesDao().insertAll(
+            listOf(SeriesEntity(id = 1L, seriesId = 1L, name = "E! News", providerId = 1L, categoryId = 10L))
+        )
+        database.channelDao().insertAll(listOf(channel(1L, "C+ Sport", number = 1), channel(2L, "Sport", number = 2)))
+
+        val all = database.movieDao().searchByName(1L, null, "C+", "C+%", "%C+%", 10).first()
+        val inCategory = database.movieDao().searchByName(1L, 10L, "C+", "C+%", "%C+%", 10).first()
+        val series = database.seriesDao().searchByName(1L, null, "E!", "E!%", "%E!%", 10).first()
+        val channels = database.channelDao().searchByName(1L, 10L, "C+", "C+%", "%C+%", 10).first()
+
+        assertEquals(setOf(1L, 2L, 5L), all.map { it.id }.toSet())
+        assertEquals(listOf(2L, 1L), inCategory.map { it.id })
+        assertEquals(listOf(1L), series.map { it.id })
+        assertEquals(listOf(1L), channels.map { it.id })
     }
 
     @Test

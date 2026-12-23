@@ -1062,6 +1062,27 @@ class MovieRepositoryImplTest {
     }
 
     @Test
+    fun `movie searches match a name FTS cannot express as written`() = runTest {
+        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
+        whenever(movieDao.searchByName(eq(7L), anyOrNull(), eq("C+"), eq("C+%"), eq("%C+%"), any())).thenReturn(
+            flowOf(listOf(movieEntity(id = 105L, name = "C+ Story", genre = "Action", categoryId = 42L, rating = 6.0f)))
+        )
+        whenever(favoriteDao.getAllByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
+        whenever(playbackHistoryDao.getByProvider(7L)).thenReturn(flowOf(emptyList()))
+        val repository = createRepository()
+
+        val searched = repository.searchMovies(7L, "C+").first()
+        val browsed = repository.browseMovies(
+            LibraryBrowseQuery(providerId = 7L, searchQuery = "C+", offset = 0, limit = 20)
+        ).first()
+
+        assertThat(searched.map { it.name }).containsExactly("C+ Story")
+        assertThat(browsed.items.map { it.name }).containsExactly("C+ Story")
+        verify(movieDao, never()).searchPage(eq(7L), any(), any(), any(), any(), any(), any())
+    }
+
+    @Test
     fun `searchMovies returns empty without like fallback when fts has no rows`() = runTest {
         whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
         whenever(movieDao.search(eq(7L), any(), any())).thenReturn(flowOf(emptyList()))

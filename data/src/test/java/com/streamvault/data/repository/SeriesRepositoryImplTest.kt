@@ -1329,6 +1329,20 @@ class SeriesRepositoryImplTest {
     }
 
     @Test
+    fun `series search matches a name FTS cannot express as written`() = runTest {
+        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
+        whenever(seriesDao.searchByName(eq(7L), anyOrNull(), eq("E!"), eq("E!%"), eq("%E!%"), any())).thenReturn(
+            flowOf(listOf(SeriesBrowseEntity(id = 18L, seriesId = 1800L, name = "E! News", providerId = 7L)))
+        )
+        whenever(favoriteDao.getAllByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
+
+        val result = createRepository().searchSeries(7L, "E!").first()
+
+        assertThat(result.map { it.name }).containsExactly("E! News")
+    }
+
+    @Test
     fun `searchSeries returns empty without like fallback when fts has no rows`() = runTest {
         whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
         whenever(seriesDao.search(eq(7L), any(), any())).thenReturn(flowOf(emptyList()))

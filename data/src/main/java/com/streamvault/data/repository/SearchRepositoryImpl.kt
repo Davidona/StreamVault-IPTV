@@ -16,6 +16,7 @@ import com.streamvault.data.util.observeVodPresentationSettings
 import com.streamvault.data.util.ftsCandidateCap
 import com.streamvault.data.util.requiresNormalizedSearch
 import com.streamvault.data.util.toFtsPrefixQuery
+import com.streamvault.data.util.toSqlPrefixLikePattern
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.CatalogLayout
 import com.streamvault.domain.model.CatalogCompleteness
@@ -634,16 +635,6 @@ class SearchRepositoryImpl @Inject constructor(
     private fun <T> List<T>.reorderByIds(ids: List<Long>, idSelector: (T) -> Long): List<T> {
         val byId = associateBy(idSelector)
         return ids.mapNotNull(byId::get)
-    }
-
-    private fun String.toSqlPrefixLikePattern(): String = buildString {
-        this@toSqlPrefixLikePattern.forEach { char ->
-            when (char) {
-                '\\', '%', '_' -> append('\\').append(char)
-                else -> append(char)
-            }
-        }
-        append('%')
     }
 
     private fun logFtsLookup(

@@ -462,6 +462,43 @@ abstract class ChannelDao {
     @Query("SELECT * FROM channels WHERE provider_id = :providerId AND id IN (SELECT id FROM channels WHERE provider_id = :providerId AND category_id = :categoryId UNION ALL SELECT channel_id FROM channel_category_memberships WHERE provider_id = :providerId AND category_id = :categoryId) ORDER BY number ASC, sort_order ASC, id ASC LIMIT :limit OFFSET :offset")
     abstract fun getByCategoryPage(providerId: Long, categoryId: Long, limit: Int, offset: Int): Flow<List<ChannelEntity>>
 
+    /** Literal substring search, for names FTS cannot express, such as "C+" or "E!". */
+    @Query(
+        """
+        SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
+               c.epg_channel_id, c.number, c.sort_order, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
+               c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
+               c.provider_id,
+               (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
+               (SELECT channel_logo_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS channel_logo_source_policy,
+               ec.icon_url AS epg_icon_url,
+               c.is_adult, c.is_user_protected, c.logical_group_id, c.error_count
+        FROM channels c
+        JOIN providers p ON p.id = c.provider_id
+        LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
+        LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
+        WHERE c.provider_id = :providerId
+          AND (:categoryId IS NULL OR c.id IN (SELECT id FROM channels WHERE provider_id = :providerId AND category_id = :categoryId UNION ALL SELECT channel_id FROM channel_category_memberships WHERE provider_id = :providerId AND category_id = :categoryId))
+          AND c.name LIKE :containsLike ESCAPE '\'
+        ORDER BY
+          CASE
+            WHEN LOWER(c.name) = LOWER(:rawQuery) THEN 0
+            WHEN c.name LIKE :prefixLike ESCAPE '\' THEN 1
+            ELSE 2
+          END ASC,
+          c.name ASC, c.id ASC
+        LIMIT :limit
+        """
+    )
+    abstract fun searchByName(
+        providerId: Long,
+        categoryId: Long?,
+        rawQuery: String,
+        prefixLike: String,
+        containsLike: String,
+        limit: Int
+    ): Flow<List<ChannelBrowseEntity>>
+
     @Query(
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
@@ -2075,6 +2112,33 @@ interface MovieDao : UserContentBindingQueries {
         offset: Int
     ): List<MovieBrowseEntity>
 
+    /** Literal substring search, for names FTS cannot express, such as "C+" or "E!". */
+    @Query(
+        """
+        SELECT m.* FROM movies m
+        WHERE m.provider_id = :providerId
+          AND (:categoryId IS NULL OR m.category_id = :categoryId)
+          AND m.name LIKE :containsLike ESCAPE '\'
+        ORDER BY
+          CASE
+            WHEN LOWER(m.name) = LOWER(:rawQuery) THEN 0
+            WHEN m.name LIKE :prefixLike ESCAPE '\' THEN 1
+            ELSE 2
+          END ASC,
+          m.sort_name ASC,
+          m.id ASC
+        LIMIT :limit
+        """
+    )
+    fun searchByName(
+        providerId: Long,
+        categoryId: Long?,
+        rawQuery: String,
+        prefixLike: String,
+        containsLike: String,
+        limit: Int
+    ): Flow<List<MovieBrowseEntity>>
+
     @Query(
         """
         SELECT m.* FROM movies m
@@ -3271,6 +3335,33 @@ interface SeriesDao : UserContentBindingQueries {
         limit: Int,
         offset: Int
     ): List<SeriesBrowseEntity>
+
+    /** Literal substring search, for names FTS cannot express, such as "C+" or "E!". */
+    @Query(
+        """
+        SELECT s.* FROM series s
+        WHERE s.provider_id = :providerId
+          AND (:categoryId IS NULL OR s.category_id = :categoryId)
+          AND s.name LIKE :containsLike ESCAPE '\'
+        ORDER BY
+          CASE
+            WHEN LOWER(s.name) = LOWER(:rawQuery) THEN 0
+            WHEN s.name LIKE :prefixLike ESCAPE '\' THEN 1
+            ELSE 2
+          END ASC,
+          s.sort_name ASC,
+          s.id ASC
+        LIMIT :limit
+        """
+    )
+    fun searchByName(
+        providerId: Long,
+        categoryId: Long?,
+        rawQuery: String,
+        prefixLike: String,
+        containsLike: String,
+        limit: Int
+    ): Flow<List<SeriesBrowseEntity>>
 
     @Query(
         """

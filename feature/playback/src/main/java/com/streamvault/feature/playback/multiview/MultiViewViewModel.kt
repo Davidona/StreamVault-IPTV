@@ -14,6 +14,7 @@ import com.streamvault.domain.manager.ParentalControlManager
 import com.streamvault.domain.model.ActiveLiveSource
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.Channel
+import com.streamvault.domain.model.matchesNameSearch
 import com.streamvault.domain.model.LiveWatchSample
 import com.streamvault.domain.model.liveWatchTargetOrNull
 import com.streamvault.domain.model.Result
@@ -901,7 +902,7 @@ class MultiViewViewModel @Inject constructor(
         // A big list takes long enough to filter that typing would stutter on the main thread.
         pickerSearchJob = viewModelScope.launch {
             val filtered = withContext(Dispatchers.Default) {
-                channels.filter { it.name.contains(query, ignoreCase = true) }
+                channels.filter { it.matchesNameSearch(query) }
             }
             val current = _uiState.value.pickerState
             // The picker may have moved to another category meanwhile.

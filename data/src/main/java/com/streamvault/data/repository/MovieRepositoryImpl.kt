@@ -45,6 +45,7 @@ import com.streamvault.data.util.presentMovieGroup
 import com.streamvault.data.util.movieLogicalGroupId
 import com.streamvault.data.util.rankSearchResults
 import com.streamvault.data.util.toFtsPrefixQuery
+import com.streamvault.data.util.toSqlPrefixLikePattern
 import com.streamvault.domain.model.FeaturedPoolRequest
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.CatalogLayout
@@ -128,6 +129,7 @@ class MovieRepositoryImpl @Inject constructor(
         const val TAG = "MovieRepository"
         const val SEARCH_RESULT_LIMIT = 200
         const val SEARCH_OVERSAMPLE_LIMIT = 500
+        const val LITERAL_SEARCH_LIMIT = 5_000
         const val MIN_SEARCH_QUERY_LENGTH = 2
         const val SEARCH_FALLBACK_PAGE_SIZE = 512
         const val BROWSE_WINDOW_BUFFER = 80
@@ -609,12 +611,12 @@ class MovieRepositoryImpl @Inject constructor(
     }
 
     override fun searchMovies(providerId: Long, query: String): Flow<List<Movie>> =
-        query.trim().takeIf { it.length >= MIN_SEARCH_QUERY_LENGTH || it.containsCjk() }?.toFtsPrefixQuery().let { ftsQuery ->
-            if (ftsQuery.isNullOrBlank()) {
+        query.trim().takeIf { it.length >= MIN_SEARCH_QUERY_LENGTH || it.containsCjk() }.let { searchable ->
+            if (searchable == null) {
             flowOf(emptyList())
             } else combine(
                 safeMovieSearchFlow(
-                    source = movieDao.search(providerId, ftsQuery, SEARCH_RESULT_LIMIT),
+                    source = movieSearchSource(providerId, searchable, categoryId = null, limit = SEARCH_RESULT_LIMIT),
                     fallback = { fallbackMovieSearch(providerId, query.trim(), SEARCH_RESULT_LIMIT) },
                     rawQuery = query.trim()
                 ),
@@ -1004,11 +1006,10 @@ class MovieRepositoryImpl @Inject constructor(
         val fetchLimit = browseFetchLimit(query)
         val fastFlow: Flow<List<Movie>>? = when {
             (normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH || normalizedSearch.containsCjk()) -> {
-                val ftsQuery = normalizedSearch.toFtsPrefixQuery() ?: return flowOf(emptyList())
                 query.categoryId?.let { categoryId ->
                     combine(
                         safeMovieSearchFlow(
-                            source = movieDao.searchByCategory(query.providerId, categoryId, ftsQuery, SEARCH_OVERSAMPLE_LIMIT),
+                            source = movieSearchSource(query.providerId, normalizedSearch, categoryId, SEARCH_OVERSAMPLE_LIMIT),
                             fallback = {
                                 fallbackMovieSearch(
                                     query.providerId,
@@ -1028,7 +1029,7 @@ class MovieRepositoryImpl @Inject constructor(
                     }
                 } ?: combine(
                     safeMovieSearchFlow(
-                        source = movieDao.search(query.providerId, ftsQuery, SEARCH_RESULT_LIMIT),
+                        source = movieSearchSource(query.providerId, normalizedSearch, categoryId = null, limit = SEARCH_RESULT_LIMIT),
                         fallback = {
                             fallbackMovieSearch(query.providerId, normalizedSearch, SEARCH_RESULT_LIMIT)
                         },
@@ -1580,7 +1581,8 @@ class MovieRepositoryImpl @Inject constructor(
 
     // The SQL page reads exact spellings only, so scripts with spelling variants take the merged search.
     private fun supportsFastMovieSearchBrowse(query: LibraryBrowseQuery): Boolean =
-        !query.searchQuery.requiresNormalizedSearch() &&
+        query.searchQuery.trim().toFtsPrefixQuery() != null &&
+            !query.searchQuery.requiresNormalizedSearch() &&
             query.filterBy.type == LibraryFilterType.ALL &&
             query.sortBy in setOf(LibrarySortBy.LIBRARY, LibrarySortBy.TITLE)
 
@@ -1599,6 +1601,33 @@ class MovieRepositoryImpl @Inject constructor(
         return sequenceOf(movie.name, movie.genre, movie.categoryName, movie.year)
             .filterNotNull()
             .any { value -> SearchTextNormalizer.normalize(value).contains(normalizedQuery) }
+    }
+
+    /** FTS rows for [query], or for names such as "C+" or "E!", which FTS cannot express, literal matches. */
+    private fun movieSearchSource(
+        providerId: Long,
+        query: String,
+        categoryId: Long?,
+        limit: Int
+    ): Flow<List<MovieBrowseEntity>> {
+        val ftsQuery = query.toFtsPrefixQuery()
+        if (ftsQuery == null) {
+            val prefixLike = query.toSqlPrefixLikePattern()
+            return movieDao.searchByName(
+                providerId = providerId,
+                categoryId = categoryId,
+                rawQuery = query,
+                prefixLike = prefixLike,
+                containsLike = "%$prefixLike",
+                // Hidden categories are dropped from the whole library afterwards, so read well past the cap.
+                limit = if (categoryId == null) maxOf(limit, LITERAL_SEARCH_LIMIT) else limit
+            )
+        }
+        return if (categoryId == null) {
+            movieDao.search(providerId, ftsQuery, limit)
+        } else {
+            movieDao.searchByCategory(providerId, categoryId, ftsQuery, limit)
+        }
     }
 
     private fun safeMovieSearchFlow(
@@ -1667,18 +1696,6 @@ class MovieRepositoryImpl @Inject constructor(
                 )
             )
         }
-    }
-
-    private fun String.toSqlPrefixLikePattern(): String {
-        val escaped = buildString(length) {
-            this@toSqlPrefixLikePattern.forEach { char ->
-                when (char) {
-                    '%', '_', '\\' -> append('\\')
-                }
-                append(char)
-            }
-        }
-        return "$escaped%"
     }
 
     private suspend fun ensureXtreamCategoryLoaded(

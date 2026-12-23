@@ -48,6 +48,7 @@ import com.streamvault.domain.model.ActiveLiveSourceOption
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.CategorySortMode
 import com.streamvault.domain.model.Channel
+import com.streamvault.domain.model.matchesNameSearch
 import com.streamvault.domain.model.ChannelNumberingMode
 import com.streamvault.domain.model.CombinedCategory
 import com.streamvault.domain.model.CombinedM3uProfileMember
@@ -988,7 +989,7 @@ class HomeViewModel @Inject constructor(
                                     )
                                     !SearchQueryRules.isSearchable(trimmed, MIN_CHANNEL_SEARCH_QUERY_LENGTH) -> LoadedChannelList(emptyList())
                                     else -> {
-                                        val matches = sorted.filter { it.name.contains(trimmed, ignoreCase = true) }
+                                        val matches = sorted.filter { it.matchesNameSearch(trimmed) }
                                         LoadedChannelList(
                                             channels = matches.take(searchLimit),
                                             numberingList = sorted,
@@ -1132,7 +1133,7 @@ class HomeViewModel @Inject constructor(
                 LoadedChannelList(emptyList())
             } else {
                 LoadedChannelList(
-                    channels = channels.filter { it.name.contains(trimmedQuery, ignoreCase = true) },
+                    channels = channels.filter { it.matchesNameSearch(trimmedQuery) },
                     numberingList = channels
                 )
             }

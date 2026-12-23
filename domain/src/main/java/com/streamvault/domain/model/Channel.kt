@@ -98,6 +98,13 @@ data class Channel(
     }
 }
 
+/**
+ * Matches the shown name and the provider's own names: a grouped channel is shown with a cleaned one,
+ * for example "C + Action" for "C+ Action".
+ */
+fun Channel.matchesNameSearch(query: String): Boolean =
+    name.contains(query, ignoreCase = true) || variants.any { it.originalName.contains(query, ignoreCase = true) }
+
 data class ChannelQualityOption(
     val label: String,
     val height: Int? = null,

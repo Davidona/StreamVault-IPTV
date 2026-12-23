@@ -19,6 +19,7 @@ import com.streamvault.domain.model.LiveChannelObservedQuality
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ChannelNumberingMode
 import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.matchesNameSearch
 import com.streamvault.domain.model.GroupedChannelLabelMode
 import com.streamvault.domain.model.LiveChannelGroupingMode
 import com.streamvault.domain.model.LiveVariantPreferenceMode
@@ -37,6 +38,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
+import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.any
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
@@ -971,6 +973,33 @@ class ChannelRepositoryImplTest {
         val result = repository.searchChannels(7L, "news").first()
 
         assertThat(result.map { it.name }).containsExactly("News One")
+    }
+
+    @Test
+    fun `searchChannels matches a name FTS cannot express as written`() = runTest {
+        whenever(channelDao.searchByName(eq(7L), anyOrNull(), eq("C+"), eq("C+%"), eq("%C+%"), any())).thenReturn(
+            flowOf(
+                listOf(
+                    ChannelBrowseEntity(
+                        id = 101L,
+                        streamId = 201L,
+                        name = "C+ Action",
+                        streamUrl = "https://stream/c-action",
+                        number = 11,
+                        providerId = 7L
+                    )
+                )
+            )
+        )
+        whenever(parentalControlManager.unlockedCategoriesForProvider(7L)).thenReturn(flowOf(emptySet()))
+        whenever(favoriteDao.getAllByType(7L, ContentType.LIVE.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.LIVE.name)).thenReturn(flowOf(emptyList()))
+
+        val result = createRepository().searchChannels(7L, "C+").first()
+
+        assertThat(result.map { it.id }).containsExactly(101L)
+        // The list shows "C + Action"; filtering it again by the typed text must keep it.
+        assertThat(result.single().matchesNameSearch("C+")).isTrue()
     }
 
     @Test

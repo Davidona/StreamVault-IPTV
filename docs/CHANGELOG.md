@@ -403,6 +403,7 @@ All notable product changes are recorded in this document.
 - The menu on a recent channel on Home now offers to remove it from favorites for every favorite channel, not only those shown on Home.
 - Pinning two categories with the same name now shows both rows on Home.
 - Turning off portal search now also applies to the main Search screen.
+- Searching inside the Live TV, Movies and Series lists now finds names such as C+, M+ or E!.
 
 ## [1.3.0]
 
