@@ -258,6 +258,7 @@ All notable product changes are recorded in this document.
 - A plugin that was slow to start was silently skipped and playback failed with an unrelated error; the app now waits longer, remembers what the plugin plays, and says when it did not answer.
 - "Test connection" and other plugin actions used the old settings and threw away what you had typed; your changes are now saved first and kept.
 - Downloads now say why they failed or paused (storage full, access refused, file not found and more), and you get a notification when one finishes or fails.
+- Watching through Android TV Live Channels now recovers from repeated stream drops and short network errors instead of showing the channel as unavailable until you retune.
 
 ## [1.3.0]
 

@@ -37,6 +37,7 @@ import com.streamvault.app.tv.TvSurfaceParentalGate
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.util.BoundedExpiringCache
+import com.streamvault.domain.util.runSuspendCatching
 import com.streamvault.domain.model.StreamType
 import com.streamvault.domain.model.PlaybackContentKind
 import com.streamvault.domain.sync.AutomaticSyncActivity
@@ -54,12 +55,14 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.net.InetSocketAddress
 import java.net.Proxy
 import okhttp3.OkHttpClient
@@ -105,6 +108,9 @@ class StreamVaultTvInputService : TvInputService() {
         private val startupRefreshGate = StartupRefreshGate()
         private val endRecovery = LiveMpegTsEndRecovery()
         private val surfaceRecovery = LiveMpegTsEndRecovery()
+        private val recoveryBudget = TvInputRecoveryBudget(endRecovery, surfaceRecovery)
+        private var networkRetryJob: Job? = null
+        private var tunedChannel: Channel? = null
         private var surfaceRecoveryGeneration: Long? = null
         private var endRecoveryGeneration: Long? = null
         private val pendingLoadRetries = mutableSetOf<Long>()
@@ -143,7 +149,9 @@ class StreamVaultTvInputService : TvInputService() {
                     if (Log.isLoggable(TAG, Log.DEBUG)) Log.d(TAG,
                         "lifecycle event=player-error code=${error.errorCode} surfaceValid=${outputSurface?.isValid} stream=${startupStream != null} terminal=$startupTerminal")
                     val info = startupStream ?: return
-                    if (startupTerminal || startupRefreshGate.isPending || endRecovery.isPending || surfaceRecovery.isPending) return
+                    if (startupTerminal || startupRefreshGate.isPending || endRecovery.isPending || surfaceRecovery.isPending ||
+                        networkRetryJob?.isActive == true
+                    ) return
                     val eligible = canRecoverTvInputSurfaceError(info, inferStreamType(info), firstVideoFrame,
                         player.playWhenReady, pendingLoadRetries.isNotEmpty(), outputSurface != null, error.errorCode)
                     if (surfaceRecovery.onEnded(android.os.SystemClock.elapsedRealtime(), eligible)) {
@@ -154,6 +162,7 @@ class StreamVaultTvInputService : TvInputService() {
                         player.stop()
                         return
                     }
+                    if (retryAfterNetworkError(info, error.errorCode)) return
                     startupTerminal = true
                     AutomaticSyncActivity.stopped(playbackOwner)
                     notifyVideoUnavailable(TvInputManager.VIDEO_UNAVAILABLE_REASON_UNKNOWN)
@@ -210,6 +219,11 @@ class StreamVaultTvInputService : TvInputService() {
                             " owned=${tunedProviderId?.let { AutomaticSyncActivity.isProviderPlaybackActive(it) } ?: false}" +
                             " globalOwned=${AutomaticSyncActivity.hasPlayback}")
                     }
+                    recoveryBudget.onTick(
+                        android.os.SystemClock.elapsedRealtime(),
+                        healthy = info != null && !startupTerminal && player.isPlaying &&
+                            player.playbackState == Player.STATE_READY
+                    )
                     if (surfaceRecovery.isPending) {
                         when (surfaceRecovery.evaluate(
                             android.os.SystemClock.elapsedRealtime(),
@@ -240,7 +254,7 @@ class StreamVaultTvInputService : TvInputService() {
                         )) {
                             StartupRefreshGate.Action.READY -> info?.let {
                                 Log.i(TAG, "live-ts-end transfers-drained refresh=1")
-                                safePrepareStream(it, preserveEpisode = true)
+                                prepareWithFreshLink(it, tuneGeneration)
                             }
                             StartupRefreshGate.Action.GIVE_UP -> {
                                 Log.w(TAG, "live-ts-end refresh-abandoned reason=transfers-not-drained")
@@ -287,8 +301,34 @@ class StreamVaultTvInputService : TvInputService() {
             }
         }
 
+        /** Links can be one-time or expire, so a recovery asks for the channel's address again. */
+        private suspend fun prepareWithFreshLink(previous: StreamInfo, generation: Long) {
+            val fresh = tunedChannel?.let { channel ->
+                withTimeoutOrNull(RESOLVE_TIMEOUT_MS) {
+                    runSuspendCatching { channelRepository.getStreamInfo(channel).getOrNull() }.getOrNull()
+                }
+            }
+            if (generation != tuneGeneration || startupTerminal) return
+            safePrepareStream(fresh ?: previous, preserveEpisode = true)
+        }
+
+        private fun retryAfterNetworkError(info: StreamInfo, errorCode: Int): Boolean {
+            val delayMs = recoveryBudget.networkRetryDelayMs(info, errorCode) ?: return false
+            val generation = tuneGeneration
+            Log.i(TAG, "network-retry code=$errorCode delayMs=$delayMs")
+            notifyVideoUnavailable(TvInputManager.VIDEO_UNAVAILABLE_REASON_TUNING)
+            networkRetryJob = scope.launch {
+                delay(delayMs)
+                if (generation == tuneGeneration) prepareWithFreshLink(info, generation)
+            }
+            return true
+        }
+
         override fun onTune(channelUri: Uri): Boolean {
             val generation = ++tuneGeneration
+            networkRetryJob?.cancel()
+            tunedChannel = null
+            recoveryBudget.reset()
             guarded {
                 lastTimeShiftAvailable = false
                 notifyTimeShiftStatusChanged(TvInputManager.TIME_SHIFT_STATUS_UNAVAILABLE)
@@ -517,6 +557,7 @@ class StreamVaultTvInputService : TvInputService() {
             notifyContentAllowed()
             notifyChannelRetuned(channelUri)
             tunedProviderId = channel.providerId
+            tunedChannel = channel
             prepareStream(streamInfo, preserveEpisode = false)
         }
 
@@ -541,6 +582,7 @@ class StreamVaultTvInputService : TvInputService() {
         }
 
         private fun failStartup() {
+            networkRetryJob?.cancel()
             surfaceRecovery.reset(preserveAttempt = true)
             surfaceRecoveryGeneration = null
             startupRefreshGate.clear()
@@ -679,6 +721,7 @@ class StreamVaultTvInputService : TvInputService() {
 
     private companion object {
         const val TAG = "StreamVaultTvInput"
+        const val RESOLVE_TIMEOUT_MS = 10_000L
         const val DEFAULT_USER_AGENT = "StreamVaultTvInput"
         const val CHANNEL_COLUMN_INTERNAL_PROVIDER_DATA = "internal_provider_data"
         const val ENTRY_SEPARATOR = ":"
