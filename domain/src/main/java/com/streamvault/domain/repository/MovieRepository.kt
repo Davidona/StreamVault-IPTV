@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.map
 
 interface MovieRepository {
     fun getMovies(providerId: Long): Flow<List<Movie>>
+    fun getFeaturedPool(providerId: Long, request: com.streamvault.domain.model.FeaturedPoolRequest): Flow<List<Movie>> =
+        getMovies(providerId)
     /** Loads only active-provider rows with the requested Trakt/TMDB identities. */
     suspend fun getMoviesByTmdbIds(providerId: Long, tmdbIds: List<Long>): List<Movie> = emptyList()
     fun getMoviesByCategory(providerId: Long, categoryId: Long): Flow<List<Movie>>

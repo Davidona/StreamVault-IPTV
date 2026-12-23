@@ -41,6 +41,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.combine
@@ -145,6 +146,20 @@ class SeriesRepositoryImpl @Inject constructor(
         SupervisorJob() + Dispatchers.IO.limitedParallelism(XTREAM_CATEGORY_HYDRATION_CONCURRENCY)
     )
     private val seriesPresentationSettingsFlow = preferencesRepository.observeVodPresentationSettings()
+
+    override fun getFeaturedPool(providerId: Long, request: FeaturedPoolRequest): Flow<List<Series>> =
+        seriesDao.getFeaturedPool(
+            providerId = providerId,
+            orderBy = request.order.name,
+            // SQLite on older Android takes under 1000 variables; the caller filters the rest.
+            excludedCategoryIds = request.excludedCategoryIds.take(900),
+            excludeAdult = request.excludeAdult,
+            sampleMultiplier = request.sampleMultiplier,
+            limit = request.limit
+        ).distinctUntilChanged()
+            .combine(seriesPresentationSettingsFlow) { entities, settings ->
+                buildPresentedSeries(entities.map { it.toDomain() }, settings)
+            }.flowOn(Dispatchers.Default)
 
     override fun getSeries(providerId: Long): Flow<List<Series>> =
         combine(

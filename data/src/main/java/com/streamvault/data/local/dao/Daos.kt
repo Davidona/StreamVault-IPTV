@@ -1405,6 +1405,29 @@ interface MovieDao : UserContentBindingQueries {
     suspend fun getByProviderTmdbIdsSync(providerId: Long, ids: List<Long>): List<MovieEntity>
     @Query("SELECT * FROM movies WHERE provider_id = :providerId AND sort_name = :sortName LIMIT 20")
     suspend fun getByProviderSortNameSync(providerId: Long, sortName: String): List<MovieEntity>
+    /** A bounded pool for the featured card; [orderBy] is a FeaturedPoolOrder name. */
+    @Query(
+        """
+        SELECT * FROM movies
+        WHERE provider_id = :providerId
+          AND (:excludeAdult = 0 OR (is_user_protected = 0 AND is_adult = 0))
+          AND (category_id IS NULL OR category_id NOT IN (:excludedCategoryIds))
+        ORDER BY CASE WHEN :orderBy = 'NEWEST' THEN added_at END DESC,
+                 CASE WHEN :orderBy = 'LATEST_RELEASE' THEN (CASE WHEN release_date GLOB '[0-9][0-9][0-9][0-9]*' THEN release_date ELSE COALESCE(year, '') END) END DESC,
+                 CASE WHEN :orderBy = 'SAMPLE' THEN (id * :sampleMultiplier) % 1000003 END,
+                 id DESC
+        LIMIT :limit
+        """
+    )
+    fun getFeaturedPool(
+        providerId: Long,
+        orderBy: String,
+        excludedCategoryIds: List<Long>,
+        excludeAdult: Boolean,
+        sampleMultiplier: Long,
+        limit: Int
+    ): Flow<List<MovieBrowseEntity>>
+
     @Query("SELECT * FROM movies WHERE provider_id = :providerId ORDER BY added_at DESC, name ASC, id ASC")
     fun getByProvider(providerId: Long): Flow<List<MovieBrowseEntity>>
 
@@ -2462,6 +2485,29 @@ interface SeriesDao : UserContentBindingQueries {
     suspend fun getByProviderTmdbIdsSync(providerId: Long, ids: List<Long>): List<SeriesEntity>
     @Query("SELECT * FROM series WHERE provider_id = :providerId AND sort_name = :sortName LIMIT 20")
     suspend fun getByProviderSortNameSync(providerId: Long, sortName: String): List<SeriesEntity>
+    /** A bounded pool for the featured card; [orderBy] is a FeaturedPoolOrder name. */
+    @Query(
+        """
+        SELECT * FROM series
+        WHERE provider_id = :providerId
+          AND (:excludeAdult = 0 OR (is_user_protected = 0 AND is_adult = 0))
+          AND (category_id IS NULL OR category_id NOT IN (:excludedCategoryIds))
+        ORDER BY CASE WHEN :orderBy = 'NEWEST' THEN last_modified END DESC,
+                 CASE WHEN :orderBy = 'LATEST_RELEASE' THEN release_date END DESC,
+                 CASE WHEN :orderBy = 'SAMPLE' THEN (id * :sampleMultiplier) % 1000003 END,
+                 id DESC
+        LIMIT :limit
+        """
+    )
+    fun getFeaturedPool(
+        providerId: Long,
+        orderBy: String,
+        excludedCategoryIds: List<Long>,
+        excludeAdult: Boolean,
+        sampleMultiplier: Long,
+        limit: Int
+    ): Flow<List<SeriesBrowseEntity>>
+
     @Query("SELECT * FROM series WHERE provider_id = :providerId ORDER BY last_modified DESC, name ASC, id ASC")
     fun getByProvider(providerId: Long): Flow<List<SeriesBrowseEntity>>
 

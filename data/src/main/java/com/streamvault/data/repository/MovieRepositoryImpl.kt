@@ -45,6 +45,7 @@ import com.streamvault.data.util.presentMovieGroup
 import com.streamvault.data.util.movieLogicalGroupId
 import com.streamvault.data.util.rankSearchResults
 import com.streamvault.data.util.toFtsPrefixQuery
+import com.streamvault.domain.model.FeaturedPoolRequest
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.CatalogLayout
 import com.streamvault.domain.model.ContentType
@@ -173,6 +174,20 @@ class MovieRepositoryImpl @Inject constructor(
         SupervisorJob() + Dispatchers.IO.limitedParallelism(XTREAM_CATEGORY_HYDRATION_CONCURRENCY)
     )
     private val moviePresentationSettingsFlow = preferencesRepository.observeVodPresentationSettings()
+
+    override fun getFeaturedPool(providerId: Long, request: FeaturedPoolRequest): Flow<List<Movie>> =
+        movieDao.getFeaturedPool(
+            providerId = providerId,
+            orderBy = request.order.name,
+            // SQLite on older Android takes under 1000 variables; the caller filters the rest.
+            excludedCategoryIds = request.excludedCategoryIds.take(900),
+            excludeAdult = request.excludeAdult,
+            sampleMultiplier = request.sampleMultiplier,
+            limit = request.limit
+        ).distinctUntilChanged()
+            .combine(moviePresentationSettingsFlow) { entities, settings ->
+                buildPresentedMovies(entities.map { it.toDomain() }, settings)
+            }.flowOn(Dispatchers.Default)
 
     override fun getMovies(providerId: Long): Flow<List<Movie>> =
         preferencesRepository.parentalControlLevel.flatMapLatest { level ->

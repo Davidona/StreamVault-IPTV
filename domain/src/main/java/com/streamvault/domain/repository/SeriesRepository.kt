@@ -17,6 +17,8 @@ import kotlinx.coroutines.flow.map
 
 interface SeriesRepository {
     fun getSeries(providerId: Long): Flow<List<Series>>
+    fun getFeaturedPool(providerId: Long, request: com.streamvault.domain.model.FeaturedPoolRequest): Flow<List<Series>> =
+        getSeries(providerId)
     /** Loads only active-provider rows with the requested Trakt/TMDB identities. */
     suspend fun getSeriesByTmdbIds(providerId: Long, tmdbIds: List<Long>): List<Series> = emptyList()
     fun getSeriesByCategory(providerId: Long, categoryId: Long): Flow<List<Series>>

@@ -26,18 +26,38 @@ internal fun observeVodFeatured(
             if (selectedMode == VodFeaturedMode.HIDDEN) return@flatMapLatest flowOf(null)
             val recent = playback.getRecentlyWatchedByProvider(provider.id, 5000)
             val resumeMode = selectedMode == VodFeaturedMode.CONTINUE_WATCHING || selectedMode == VodFeaturedMode.UP_NEXT
-            val movieRows = if (series) null else if (!resumeMode) movies!!.getMovies(provider.id)
-                else recent.flatMapLatest { rows ->
-                    val ids = rows.filter { it.contentType == ContentType.MOVIE || it.contentType == ContentType.VOD }
-                        .map { it.contentId }.distinct()
-                    if (ids.isEmpty()) flowOf(emptyList()) else movies!!.getMoviesByIds(ids)
-                }
-            val seriesRows = if (!series) null else if (!resumeMode) shows!!.getSeries(provider.id)
-                else recent.flatMapLatest { rows ->
-                    val ids = rows.filter { it.contentType == ContentType.SERIES || it.contentType == ContentType.SERIES_EPISODE }
-                        .map { it.seriesId ?: it.contentId }.distinct()
-                    if (ids.isEmpty()) flowOf(emptyList()) else shows!!.getSeriesByIds(ids)
-                }
+            val hiddenIds = preferences.getHiddenCategoryIds(provider.id, if (series) ContentType.SERIES else ContentType.MOVIE)
+            // Titles with history: the resume modes pick among them, Random and For you need them to know what was seen.
+            val watchedIds = recent.map { rows ->
+                rows.filter {
+                    if (series) it.contentType == ContentType.SERIES || it.contentType == ContentType.SERIES_EPISODE
+                    else it.contentType == ContentType.MOVIE || it.contentType == ContentType.VOD
+                }.map { if (series) it.seriesId ?: it.contentId else it.contentId }.distinct()
+            }.distinctUntilChanged()
+            val order = when (selectedMode) {
+                VodFeaturedMode.LATEST_RELEASE -> FeaturedPoolOrder.LATEST_RELEASE
+                VodFeaturedMode.RANDOM -> FeaturedPoolOrder.SAMPLE
+                else -> FeaturedPoolOrder.NEWEST
+            }
+            val needsWatched = selectedMode == VodFeaturedMode.RANDOM || selectedMode == VodFeaturedMode.FOR_YOU
+            val poolRequest = combine(hiddenIds, preferences.parentalControlLevel) { hidden, level ->
+                FeaturedPoolRequest(order, hidden, excludeAdult = level > 0, seed = seed)
+            }.distinctUntilChanged()
+            fun <T> rows(
+                pool: (FeaturedPoolRequest) -> Flow<List<T>>,
+                byIds: (List<Long>) -> Flow<List<T>>,
+                idOf: (T) -> Long,
+            ): Flow<List<T>> {
+                val watched = watchedIds.flatMapLatest { ids -> if (ids.isEmpty()) flowOf(emptyList()) else byIds(ids) }
+                if (resumeMode) return watched
+                val pooled = poolRequest.flatMapLatest(pool)
+                return if (!needsWatched) pooled
+                    else pooled.combine(watched) { items, seen -> (items + seen).distinctBy(idOf) }
+            }
+            val movieRows = if (series) null else rows(
+                { movies!!.getFeaturedPool(provider.id, it) }, { movies!!.getMoviesByIds(it) }, Movie::id)
+            val seriesRows = if (!series) null else rows(
+                { shows!!.getFeaturedPool(provider.id, it) }, { shows!!.getSeriesByIds(it) }, Series::id)
             val candidates = if (series) seriesRows!!.map { items -> items.map {
                 FeaturedCandidate(it.id, it.providerId, it.name, it.plot, it.releaseDate, it.lastModified,
                     it.genre, it.rating, it.tmdbId, series = it)
@@ -54,7 +74,7 @@ internal fun observeVodFeatured(
                     it.genre, it.rating, it.tmdbId, movie = it)
             } }
             combine(candidates, recent,
-                preferences.getHiddenCategoryIds(provider.id, if (series) ContentType.SERIES else ContentType.MOVIE),
+                hiddenIds,
                 preferences.parentalControlLevel, activeWatchlist) { items, history, hidden, level, watch ->
                 val safe = items.filter { item ->
                     val category = item.movie?.categoryId ?: item.series?.categoryId
