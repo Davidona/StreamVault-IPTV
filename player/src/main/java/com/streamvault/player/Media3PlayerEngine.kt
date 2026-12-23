@@ -1931,6 +1931,12 @@ class Media3PlayerEngine @Inject constructor(
         _mediaTitle.value = null
         _chapters.value = emptyList()
         trackController.resetSelections(preserveVideoSelection = preserveRetryState && !mediaChanged)
+        trackController.onMediaPrepared(
+            mediaId = mediaId,
+            sameContent = preserveRetryState ||
+                streamInfo.playbackContentKind == PlaybackContentKind.TIMESHIFT_LOCAL ||
+                streamInfo === activeLiveTimeshiftStreamInfo
+        )
         statsCollector.reset()
         bufferingTracker.reset(recovering = preserveRetryState && !mediaChanged)
         videoStallDetector.reset()

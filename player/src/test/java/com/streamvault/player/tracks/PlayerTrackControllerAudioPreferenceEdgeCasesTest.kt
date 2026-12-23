@@ -150,11 +150,13 @@ class PlayerTrackControllerAudioPreferenceEdgeCasesTest {
     }
 
     @Test
-    fun `clearing the preference stops re-applying an earlier manual choice`() {
+    fun `another title does not get an earlier manual choice`() {
+        controller.onMediaPrepared("first", sameContent = false)
         controller.onTracksChanged(tracks)
         controller.setVodTrackPreferences(player, VodTrackPreferences(audio = VodTrackPreference(language = "en")))
         controller.selectAudioTrack(player, "audio-fr")
 
+        controller.onMediaPrepared("second", sameContent = false)
         controller.setVodTrackPreferences(player, null)
         parameters = parameters.buildUpon().clearOverridesOfType(C.TRACK_TYPE_AUDIO).build()
         reapply()

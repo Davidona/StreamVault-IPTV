@@ -67,6 +67,29 @@ class PlayerTrackControllerAudioSelectionTest {
     }
 
     @Test
+    fun `a live audio choice is applied again after a re-prepare and dropped with the media`() {
+        controller.onMediaPrepared("channel-1", sameContent = false)
+        controller.onTracksChanged(tracks)
+        controller.selectAudioTrack(player, "audio-fr")
+
+        fun prepareAgain(mediaId: String, sameContent: Boolean) {
+            controller.resetSelections()
+            controller.onMediaPrepared(mediaId, sameContent)
+            parameters = TrackSelectionParameters.Builder(context).build()
+            controller.onTracksChanged(tracks)
+            controller.applyVodTrackPreferences(player)
+        }
+
+        prepareAgain("channel-1", sameContent = false)
+        assertThat(parameters.overrides[frenchGroup]?.trackIndices).containsExactly(0)
+        prepareAgain("channel-1-fresh-link", sameContent = true)
+        assertThat(parameters.overrides[frenchGroup]?.trackIndices).containsExactly(0)
+
+        prepareAgain("channel-2", sameContent = false)
+        assertThat(parameters.overrides).isEmpty()
+    }
+
+    @Test
     fun `manual audio choice without a vod preference does not create one`() {
         controller.onTracksChanged(tracks)
         controller.selectAudioTrack(player, "audio-fr")
