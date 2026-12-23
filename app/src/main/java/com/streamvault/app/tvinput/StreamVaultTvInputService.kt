@@ -69,6 +69,14 @@ import okhttp3.OkHttpClient
 import javax.inject.Inject
 import java.io.IOException
 
+/** Buffering after the picture has appeared is not a new tune, so the TV app must not show one. */
+internal fun tvInputBufferingReason(firstVideoFrameRendered: Boolean): Int =
+    if (firstVideoFrameRendered) {
+        TvInputManager.VIDEO_UNAVAILABLE_REASON_BUFFERING
+    } else {
+        TvInputManager.VIDEO_UNAVAILABLE_REASON_TUNING
+    }
+
 @AndroidEntryPoint
 class StreamVaultTvInputService : TvInputService() {
 
@@ -174,7 +182,7 @@ class StreamVaultTvInputService : TvInputService() {
                             notifyVideoAvailable()
                             guarded { updateTimeShiftStatus() }
                         }
-                        Player.STATE_BUFFERING -> notifyVideoUnavailable(TvInputManager.VIDEO_UNAVAILABLE_REASON_TUNING)
+                        Player.STATE_BUFFERING -> notifyVideoUnavailable(tvInputBufferingReason(firstVideoFrame))
                         Player.STATE_ENDED -> handleStreamEnded()
                         Player.STATE_IDLE -> Unit
                     }
