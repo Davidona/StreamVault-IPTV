@@ -115,6 +115,7 @@ All notable product changes are recorded in this document.
 - Cancelling the PIN dialog for locking or unlocking a Live TV category no longer changes it the next time a PIN is entered.
 - When a Live TV preview cannot start, the previous channel stops instead of playing on under the new channel's name.
 - Replacing a conflicting recording now cancels only as many recordings as needed, keeps repeating recordings going, and lists only what will really be cancelled.
+- A scheduled recording that cannot start at once, for example because the network or a network share is not ready yet, is now tried again for several minutes instead of failing immediately.
 
 ## [1.3.0]
 

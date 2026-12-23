@@ -113,6 +113,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -152,6 +153,14 @@ private const val INTERRUPTED_RESUMED_REASON =
     "Recording was interrupted after the app process stopped. The rest of the recording continues in a new part."
 /** An interrupted recording is resumed only when at least this much of its window remains. */
 private const val MIN_RESUME_WINDOW_MS = 60_000L
+/** Waits between attempts to start a scheduled recording: about 14 minutes in all. */
+private val START_RETRY_DELAYS_MS = listOf(15_000L, 30_000L) + List(13) { 60_000L }
+
+/** Something that may well be in order a little later stops a scheduled recording from starting. */
+private class RecordingStartBlockedException(
+    message: String,
+    val category: RecordingFailureCategory
+) : IOException(message)
 
 internal class ActiveCapture(private val job: Job) {
     private val cancellationRequested = AtomicBoolean(false)
@@ -209,6 +218,8 @@ class RecordingManagerImpl @Inject constructor(
     /** How long a due scheduled recording waits for the player's answer; tests shorten it. */
     internal var scheduledConflictTimeoutMs: Long = SCHEDULED_CONFLICT_DECISION_TIMEOUT_MS
     private val pendingScheduledConflicts = ConcurrentHashMap<String, CompletableDeferred<Boolean>>()
+    /** Tests shorten these. */
+    internal var startRetryDelaysMs: List<Long> = START_RETRY_DELAYS_MS
     private val legacyStateFile by lazy { File(File(context.filesDir, "recordings"), "recordings_state.json") }
 
     init {
@@ -985,22 +996,52 @@ class RecordingManagerImpl @Inject constructor(
         // treat it as an interrupted recording.
         val markedPromoting = promotingRecordingIds.add(recordingId)
         try {
-            promoteScheduledRecordingOrThrow(recordingId)
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (error: Throwable) {
-            // Do not log exception messages here: source and storage errors can contain credentials.
-            Log.w(TAG, "Scheduled recording promotion failed (${error.javaClass.simpleName})")
-            val reason = error.message?.takeIf(String::isNotBlank) ?: "Capture failed to start."
-            runSuspendCatching {
-                markRunFailed(recordingId, reason, inferFailureCategory(error))
-            }.onFailure { markError ->
-                Log.e(TAG, "Unable to mark recording $recordingId as failed (${markError.javaClass.simpleName})")
-            }
-            Result.error(reason, error)
+            promoteScheduledRecordingWithRetries(recordingId)
         } finally {
             if (markedPromoting) promotingRecordingIds.remove(recordingId)
         }
+    }
+
+    /**
+     * A box that has just woken, a share or a portal that is slow: a start that fails is tried again
+     * while the programme runs. The wait happens here, in the already running foreground service,
+     * because an inexact alarm may not start that service a second time.
+     */
+    private suspend fun promoteScheduledRecordingWithRetries(recordingId: String): Result<Unit> {
+        var attempt = 0
+        while (true) {
+            try {
+                return promoteScheduledRecordingOrThrow(recordingId)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Throwable) {
+                // Do not log exception messages here: source and storage errors can contain credentials.
+                Log.w(TAG, "Scheduled recording promotion failed (${error.javaClass.simpleName})")
+                val reason = error.message?.takeIf(String::isNotBlank) ?: "Capture failed to start."
+                val retryDelayMs = startRetryDelaysMs.getOrNull(attempt++)
+                if (retryDelayMs != null && mayRetryStart(recordingId, error, retryDelayMs)) {
+                    delay(retryDelayMs)
+                    // Turned off while waiting: leave it as it is.
+                    if (recordingRunDao.getById(recordingId)?.scheduleEnabled == false) return Result.error(reason, error)
+                    continue
+                }
+                runSuspendCatching {
+                    val category = (error as? RecordingStartBlockedException)?.category ?: inferFailureCategory(error)
+                    markRunFailed(recordingId, reason, category)
+                }.onFailure { markError ->
+                    Log.e(TAG, "Unable to mark recording $recordingId as failed (${markError.javaClass.simpleName})")
+                }
+                return Result.error(reason, error)
+            }
+        }
+    }
+
+    /** Only a run that has not started, with programme left to record after the wait. */
+    private suspend fun mayRetryStart(recordingId: String, error: Throwable, delayMs: Long): Boolean {
+        if (error is UnsupportedRecordingException) return false
+        val run = runSuspendCatching { recordingRunDao.getById(recordingId) }.getOrNull() ?: return false
+        return run.status == RecordingStatus.SCHEDULED && run.scheduleEnabled &&
+            System.currentTimeMillis() + delayMs < run.scheduledEndMs
     }
 
     override val connectionConflicts: SharedFlow<ScheduledRecordingConflict> =
@@ -1077,9 +1118,11 @@ class RecordingManagerImpl @Inject constructor(
                     val source = resolveRecordableSource(run.providerId, run.channelId, run.streamUrl)
                     val storage = ensureStorageStateSync()
                     if (!storage.isWritable) {
-                        // Fail the run (and spawn the next occurrence) instead of leaving it SCHEDULED to refire.
-                        markRunFailed(run.id, "Recording storage is not writable.", RecordingFailureCategory.STORAGE)
-                        return Result.error("Recording storage is not writable.")
+                        // A USB drive may not be mounted yet.
+                        throw RecordingStartBlockedException(
+                            "Recording storage is not writable.",
+                            RecordingFailureCategory.STORAGE
+                        )
                     }
                     val availableBytes = storage.availableBytes
                     if (availableBytes != null && availableBytes < MIN_FREE_SPACE_BYTES) {
@@ -1087,8 +1130,10 @@ class RecordingManagerImpl @Inject constructor(
                         return Result.error("Not enough disk space to start recording.")
                     }
                     if (preferencesRepository.recordingWifiOnly.first() && !isOnWifi()) {
-                        markRunFailed(run.id, "Recording requires Wi-Fi but device is not on Wi-Fi.", RecordingFailureCategory.NETWORK)
-                        return Result.error("Recording requires Wi-Fi connection.")
+                        throw RecordingStartBlockedException(
+                            "Recording requires Wi-Fi but device is not on Wi-Fi.",
+                            RecordingFailureCategory.NETWORK
+                        )
                     }
                     val outputTarget = if (!run.outputUri.isNullOrBlank() || !run.outputDisplayPath.isNullOrBlank()) {
                         existingOutputTarget(run)

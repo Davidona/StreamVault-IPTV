@@ -491,7 +491,7 @@ class RecordingManagerImplTest {
             }
 
             val result = withTimeout(1_000L) {
-                createManager().promoteScheduledRecording(run.id)
+                createManager(startRetryDelaysMs = emptyList()).promoteScheduledRecording(run.id)
             }
 
             assertThat(result).isInstanceOf(Result.Error::class.java)
@@ -629,7 +629,7 @@ class RecordingManagerImplTest {
                 throw java.net.UnknownHostException("provider.example")
             }
 
-            val result = createManager().promoteScheduledRecording(run.id)
+            val result = createManager(startRetryDelaysMs = emptyList()).promoteScheduledRecording(run.id)
 
             assertThat(result).isInstanceOf(Result.Error::class.java)
             verify(recordingRunDao).update(argThat { id == run.id && status == RecordingStatus.FAILED })
@@ -1210,7 +1210,7 @@ class RecordingManagerImplTest {
             defaultStorage().copy(smbUrl = "smb://nas/recordings", isWritable = false)
         )
 
-        val result = createManager().promoteScheduledRecording(run.id)
+        val result = createManager(startRetryDelaysMs = emptyList()).promoteScheduledRecording(run.id)
 
         assertThat(result).isInstanceOf(Result.Error::class.java)
         verify(recordingRunDao).update(
@@ -1253,6 +1253,55 @@ class RecordingManagerImplTest {
         assertThat(output.length()).isEqualTo(64L)
     }
 
+    @Test
+    fun `a scheduled start that fails for the moment is tried again`(): Unit = runBlocking {
+        val run = scheduledRun(id = "slow-network")
+        whenever(recordingRunDao.getById(run.id)).thenReturn(run)
+        var attempts = 0
+        whenever(recordingSourceResolver.resolveLiveSource(any(), any(), any())).thenAnswer {
+            if (++attempts < 3) throw java.net.UnknownHostException("provider.example")
+            resolvedSource()
+        }
+
+        val result = createManager(startRetryDelaysMs = listOf(1L, 1L, 1L)).promoteScheduledRecording(run.id)
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat(attempts).isEqualTo(3)
+        verify(recordingRunDao).update(argThat { id == run.id && status == RecordingStatus.RECORDING })
+    }
+
+    @Test
+    fun `start retries are limited and then fail the run once`(): Unit = runBlocking {
+        val run = scheduledRun(id = "never-reachable")
+        whenever(recordingRunDao.getById(run.id)).thenReturn(run)
+        var attempts = 0
+        whenever(recordingSourceResolver.resolveLiveSource(any(), any(), any())).thenAnswer {
+            attempts++
+            throw java.net.UnknownHostException("provider.example")
+        }
+
+        val result = createManager(startRetryDelaysMs = listOf(1L, 1L)).promoteScheduledRecording(run.id)
+
+        assertThat(result).isInstanceOf(Result.Error::class.java)
+        assertThat(attempts).isEqualTo(3)
+        verify(recordingRunDao, times(1)).update(argThat { id == run.id && status == RecordingStatus.FAILED })
+    }
+
+    @Test
+    fun `a start is not retried once the programme would be over`(): Unit = runBlocking {
+        val run = scheduledRun(id = "nearly-over", endMs = System.currentTimeMillis() + 5_000L)
+        whenever(recordingRunDao.getById(run.id)).thenReturn(run)
+        var attempts = 0
+        whenever(recordingSourceResolver.resolveLiveSource(any(), any(), any())).thenAnswer {
+            attempts++
+            throw java.net.UnknownHostException("provider.example")
+        }
+
+        createManager(startRetryDelaysMs = listOf(10_000L)).promoteScheduledRecording(run.id)
+
+        assertThat(attempts).isEqualTo(1)
+    }
+
     private fun recurringRunWithOverlappingFilm(ruleId: String): Pair<RecordingRunEntity, RecordingRunEntity> {
         val dayMs = 24L * 60 * 60_000L
         val run = scheduledRun(
@@ -1291,7 +1340,8 @@ class RecordingManagerImplTest {
     private fun createManager(
         registry: LivePlaybackSessionRegistry = LivePlaybackSessionRegistry(),
         snapshotDao: ProviderSnapshotDao? = null,
-        channelDao: ChannelDao? = null
+        channelDao: ChannelDao? = null,
+        startRetryDelaysMs: List<Long>? = null
     ) = RecordingManagerImpl(
         context = context,
         gson = Gson(),
@@ -1309,7 +1359,7 @@ class RecordingManagerImplTest {
         providerSnapshotDao = snapshotDao,
         livePlaybackSessionRegistry = registry,
         channelDao = channelDao
-    )
+    ).also { manager -> startRetryDelaysMs?.let { manager.startRetryDelaysMs = it } }
 
     private fun defaultStorage(maxSimultaneousRecordings: Int = 2) = RecordingStorageEntity(
         outputDirectory = tempRoot.absolutePath,
