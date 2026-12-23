@@ -322,11 +322,13 @@ interface CatalogSyncDao {
     )
     suspend fun insertMissingCategoriesFromStage(providerId: Long, sessionId: Long, type: String)
 
+    /** A locked category stays when the list leaves it out: deleting it would drop the lock. */
     @Query(
         """
         DELETE FROM categories
         WHERE provider_id = :providerId
           AND type = :type
+          AND is_user_protected = 0
           AND NOT EXISTS (
               SELECT 1
               FROM category_import_stage AS stage

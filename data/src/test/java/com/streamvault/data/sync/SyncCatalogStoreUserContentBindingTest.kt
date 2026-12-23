@@ -125,6 +125,25 @@ class SyncCatalogStoreUserContentBindingTest {
         }
     }
 
+    @Test
+    fun `a shorter category list keeps the locked categories and drops the others`() = runBlocking<Unit> {
+        val all = listOf(1L, 2L, 3L).map { category(it, ContentType.MOVIE) }
+        store.replaceCategories(PROVIDER, ContentType.MOVIE.name, all)
+        db.categoryDao().updateProtectionStatus(PROVIDER, 2, ContentType.MOVIE.name, true)
+
+        store.replaceCategories(PROVIDER, ContentType.MOVIE.name, all.take(1))
+        store.replaceCategories(PROVIDER, ContentType.MOVIE.name, all)
+
+        val stored = db.categoryDao().getByProviderAndTypeSync(PROVIDER, ContentType.MOVIE.name)
+        assertThat(stored.filter { it.isUserProtected }.map { it.categoryId }).containsExactly(2L)
+
+        store.replaceCategories(PROVIDER, ContentType.MOVIE.name, all.take(1))
+
+        assertThat(
+            db.categoryDao().getByProviderAndTypeSync(PROVIDER, ContentType.MOVIE.name).map { it.categoryId }
+        ).containsExactly(1L, 2L)
+    }
+
     private fun applyStore(batched: Boolean) = SyncCatalogStore(
         db.channelDao(), db.movieDao(), db.seriesDao(), db.categoryDao(),
         db.catalogSyncDao(), db.tmdbIdentityDao(), RoomDatabaseTransactionRunner(db),

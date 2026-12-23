@@ -486,7 +486,7 @@ internal class SyncCatalogStore(
     private val emptyCategoryReplies = ConcurrentHashMap<Pair<Long, String>, Int>()
 
     /**
-     * [replaceCategories], except that an empty reply keeps the stored categories (and their locks):
+     * [replaceCategories], except that an empty reply keeps the stored categories:
      * it is more likely a portal problem than a real change. As with the M3U shrink guard, the
      * [EMPTY_CATEGORY_REPLIES_TO_ACCEPT]th empty reply in a row is believed, so a provider that
      * really dropped them is not stuck with them.
@@ -904,9 +904,8 @@ internal class SyncCatalogStore(
                 val stage = stagedByCategoryId[current.categoryId] ?: return@mapNotNull null
                 if (current.syncFingerprint == stage.syncFingerprint) return@mapNotNull null
                 // User-set protection is preserved across provider metadata changes (rename,
-                // parent, adult-flag). Protection is removed only when the category identity
-                // truly disappears (deleteStaleCategoriesForStage cascade) or via explicit
-                // user action — never by a harmless provider-side metadata drift.
+                // parent, adult-flag), and a locked category that the list leaves out is kept.
+                // Only an explicit user action removes a lock.
                 current.copy(
                     name = stage.name,
                     parentId = stage.parentId,
