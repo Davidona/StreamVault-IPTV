@@ -37,6 +37,8 @@ import kotlinx.coroutines.yield
 import kotlin.coroutines.coroutineContext
 import kotlin.random.Random
 
+private const val STAGED_LOOKUP_CHUNK_SIZE = 500
+
 internal class SyncCatalogStore(
     private val channelDao: ChannelDao,
     private val movieDao: MovieDao,
@@ -510,6 +512,16 @@ internal class SyncCatalogStore(
 
     suspend fun stageChannelBatch(providerId: Long, sessionId: Long, channels: List<ChannelEntity>) {
         stageChannelBatchInternal(providerId, sessionId, channels, null)
+    }
+
+    /** Stages the [channels] whose stream the session does not hold yet, and returns them. */
+    suspend fun stageMissingChannels(providerId: Long, sessionId: Long, channels: List<ChannelEntity>): List<ChannelEntity> {
+        val stagedIds = channels.map { it.streamId }.chunked(STAGED_LOOKUP_CHUNK_SIZE)
+            .flatMap { catalogSyncDao.getStagedChannelCategories(providerId, sessionId, it) }
+            .mapTo(HashSet()) { it.streamId }
+        val missing = channels.filterNot { it.streamId in stagedIds }
+        if (missing.isNotEmpty()) stageChannelBatch(providerId, sessionId, missing)
+        return missing
     }
 
     /** M3U-only staging uses the stage-table key for bounded-memory duplicate detection. */

@@ -931,14 +931,20 @@ internal class XtreamCatalogSyncExecutor(
         val acceptedCount = when (val liveResult = liveSyncResult.catalogResult) {
             is CatalogStrategyResult.Success -> {
                 liveSyncResult.stagedSessionId?.let { sessionId ->
-                    val mergedCategories = mergeVisibleLiveCategoriesWithHiddenStoredContent(
+                    var mergedCategories = mergeVisibleLiveCategoriesWithHiddenStoredContent(
                         providerId,
                         liveSyncResult.categories,
                         hiddenLiveCategoryIds
                     )
                     if (hiddenLiveCategoryIds.isNotEmpty()) mergeHiddenChannelsIntoStaging(providerId, sessionId, hiddenLiveCategoryIds)
+                    var retainedCount = 0
+                    if (liveResult.strategyName == "category_bulk") {
+                        val retained = mergeUnfetchedChannelsIntoStaging(providerId, sessionId, mergedCategories)
+                        mergedCategories = retained.categories
+                        retainedCount = retained.channels.size
+                    }
                     syncCatalogStore.applyStagedLiveCatalog(providerId, sessionId, mergedCategories, afterCatalogApply)
-                    liveSyncResult.stagedAcceptedCount
+                    liveSyncResult.stagedAcceptedCount + retainedCount
                 } ?: run {
                     val liveCatalog = mergeVisibleLiveSyncWithHiddenStoredContent(
                         providerId,
@@ -1003,6 +1009,33 @@ internal class XtreamCatalogSyncExecutor(
         val hiddenChannels = channelDao.getByProviderSync(providerId)
             .filter { channel -> channel.categoryId != null && channel.categoryId in hiddenLiveCategoryIds }
         if (hiddenChannels.isNotEmpty()) syncCatalogStore.stageChannelBatch(providerId, sessionId, hiddenChannels)
+    }
+
+    /**
+     * A sync by category cannot fetch channels without a category, or in one the panel does not
+     * list, so their absence says nothing and the stored rows are staged again. A stored category
+     * with a real name was listed once: its channels are deleted like any other.
+     */
+    private suspend fun mergeUnfetchedChannelsIntoStaging(
+        providerId: Long,
+        sessionId: Long,
+        fetchedCategories: List<CategoryEntity>?
+    ): LiveCatalogSnapshot {
+        val fetchedIds = fetchedCategories.orEmpty().mapTo(HashSet()) { it.categoryId }
+        val storedCategories = categoryDao.getByProviderAndTypeSync(providerId, ContentType.LIVE.name)
+            .associateBy { it.categoryId }
+        val candidates = channelDao.getByProviderSync(providerId).filter { channel ->
+            val categoryId = channel.categoryId ?: return@filter true
+            categoryId !in fetchedIds &&
+                storedCategories[categoryId].let { it == null || it.name == "Category $categoryId" }
+        }
+        val retained = syncCatalogStore.stageMissingChannels(providerId, sessionId, candidates)
+        if (retained.isEmpty()) return LiveCatalogSnapshot(fetchedCategories, retained)
+        val retainedCategories = retained.mapNotNull { storedCategories[it.categoryId] }
+        return LiveCatalogSnapshot(
+            categories = fetchedCategories?.let { (it + retainedCategories).distinctBy { c -> c.categoryId to c.type } },
+            channels = retained
+        )
     }
 
     private suspend fun mergeVisibleLiveCategoriesWithHiddenStoredContent(

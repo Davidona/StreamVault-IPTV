@@ -1700,6 +1700,51 @@ class SyncManagerTest {
     }
 
     @Test
+    fun `sync_xtream_category_mode_keeps_channels_it_cannot_fetch`() = runTest {
+        val provider = sampleProvider(ProviderType.XTREAM_CODES).copy(
+            xtreamLiveSyncMode = ProviderXtreamLiveSyncMode.CATEGORY_BY_CATEGORY
+        )
+        val mgr = buildManager(providerType = ProviderType.XTREAM_CODES, providerEntity = provider)
+        fun stored(streamId: Long, categoryId: Long?) = ChannelEntity(
+            streamId = streamId,
+            name = "Stored $streamId",
+            streamUrl = "xtream://1/live/$streamId?ext=ts",
+            categoryId = categoryId,
+            providerId = 1L
+        )
+        runBlocking {
+            org.mockito.kotlin.whenever(channelDao.getByProviderSync(1L)).thenReturn(
+                // No category, a category the panel dropped, and a listed one.
+                listOf(stored(3003L, null), stored(4004L, 5L), stored(5005L, 1L))
+            )
+            org.mockito.kotlin.whenever(categoryDao.getByProviderAndTypeSync(1L, ContentType.LIVE.name)).thenReturn(
+                listOf(CategoryEntity(categoryId = 5L, name = "Dropped", type = ContentType.LIVE, providerId = 1L))
+            )
+            org.mockito.kotlin.whenever(catalogSyncDao.getStagedChannelCategories(any(), any(), any()))
+                .thenReturn(emptyList())
+        }
+        xtreamBackend.respond(
+            action = "get_live_categories",
+            body = """[{"category_id":"1","category_name":"News"}]"""
+        )
+        xtreamBackend.respond(
+            action = "get_live_streams",
+            body = """[{"name":"Visible Channel","stream_id":1001,"category_id":"1","num":1}]"""
+        )
+        stubXtreamEmptyVodAndSeriesCategories()
+
+        val result = mgr.sync(1L, force = false)
+        advanceUntilIdle()
+
+        assertThat(result.isSuccess).isTrue()
+        val inserted = argumentCaptor<List<com.streamvault.data.local.entity.ChannelImportStageEntity>>()
+        verify(catalogSyncDao, atLeastOnce()).insertChannelStages(inserted.capture())
+        val streamIds = inserted.allValues.flatten().map { it.streamId }
+        assertThat(streamIds).contains(3003L)
+        assertThat(streamIds).containsNoneOf(4004L, 5005L)
+    }
+
+    @Test
     fun `sync_xtream_recreates hidden category shells when provider catalog rows were deleted`() = runTest {
         val provider = sampleProvider(ProviderType.XTREAM_CODES).copy(
             xtreamLiveSyncMode = ProviderXtreamLiveSyncMode.CATEGORY_BY_CATEGORY
