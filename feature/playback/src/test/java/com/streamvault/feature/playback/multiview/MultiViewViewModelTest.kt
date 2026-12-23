@@ -3,6 +3,7 @@ package com.streamvault.feature.playback.multiview
 import com.google.common.truth.Truth.assertThat
 import android.app.ActivityManager
 import android.content.Context
+import android.media.AudioManager
 import androidx.lifecycle.ViewModel
 import com.streamvault.domain.manager.ParentalControlManager
 import com.streamvault.domain.manager.ParentalControlSessionState
@@ -37,6 +38,8 @@ import org.junit.After
 import org.junit.Before
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyVararg
+import org.mockito.kotlin.argumentCaptor
+import org.mockito.kotlin.atLeastOnce
 import org.mockito.kotlin.clearInvocations
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.times
@@ -285,6 +288,34 @@ class MultiViewViewModelTest {
         dispatcher.scheduler.runCurrent()
 
         verify(playerEngineProvider, times(2)).get()
+        clear(viewModel)
+    }
+
+    @Test
+    fun audioFocus_lossSilencesTheAudibleTileAndGainRestoresIt() {
+        val audioManager: AudioManager = mock()
+        whenever(context.getSystemService(Context.AUDIO_SERVICE)).thenReturn(audioManager)
+        whenever(audioManager.requestAudioFocus(any(), any(), any()))
+            .thenReturn(AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
+        val viewModel = createViewModel()
+        dispatcher.scheduler.runCurrent()
+        val engine: PlayerEngine = mock()
+        attachEngine(viewModel, 0, engine)
+        viewModel.requestAudioFocus()
+        val listener = argumentCaptor<AudioManager.OnAudioFocusChangeListener>()
+        verify(audioManager).requestAudioFocus(listener.capture(), any(), any())
+        clearInvocations(engine)
+
+        listener.firstValue.onAudioFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+        val silenced = argumentCaptor<Float>()
+        verify(engine, atLeastOnce()).setVolume(silenced.capture())
+        assertThat(silenced.lastValue).isEqualTo(0f)
+        clearInvocations(engine)
+
+        listener.firstValue.onAudioFocusChange(AudioManager.AUDIOFOCUS_GAIN)
+        val restored = argumentCaptor<Float>()
+        verify(engine, atLeastOnce()).setVolume(restored.capture())
+        assertThat(restored.lastValue).isEqualTo(1f)
         clear(viewModel)
     }
 

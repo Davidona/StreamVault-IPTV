@@ -2,6 +2,7 @@ package com.streamvault.feature.playback.multiview
 
 import android.app.ActivityManager
 import android.content.Context
+import android.media.AudioManager
 import android.os.Build
 import android.os.PowerManager
 import androidx.lifecycle.ViewModel
@@ -30,6 +31,7 @@ import com.streamvault.feature.playback.player.isPlayerChannelLocked
 import com.streamvault.feature.playback.player.parentalPinLockoutMinutes
 import com.streamvault.player.PlayerEngine
 import com.streamvault.player.PlayerError
+import com.streamvault.player.audio.PlayerAudioFocusController
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineStart
@@ -98,6 +100,27 @@ class MultiViewViewModel @Inject constructor(
     val slotsFlow = multiViewManager.slots
 
     private val playerEngines = mutableMapOf<Int, PlayerEngine>()
+
+    /** One audio focus for the whole screen; the tiles' own engines bypass theirs. */
+    private val audioFocusController: PlayerAudioFocusController? by lazy {
+        if (context.getSystemService(Context.AUDIO_SERVICE) !is AudioManager) return@lazy null
+        PlayerAudioFocusController(
+            context = context,
+            applyVolume = { volume ->
+                focusVolume = volume
+                applyFocusAudio(_uiState.value.focusedSlotIndex)
+            },
+            setPlayWhenReady = { allowed ->
+                focusSilenced = !allowed
+                applyFocusAudio(_uiState.value.focusedSlotIndex)
+            }
+        )
+    }
+    private var audioFocusRequested = false
+    /** Volume of the audible tile under the current focus: lower while another app asks to duck. */
+    private var focusVolume = 1f
+    /** Another app or a call has the focus, so no tile is heard. Live tiles keep playing. */
+    private var focusSilenced = false
 
     init {
         viewModelScope.launch {
@@ -460,6 +483,7 @@ class MultiViewViewModel @Inject constructor(
                 // Success: publish engine
                 playerEngines[index] = localEngine
                 enginePublished = true
+                if (!audioFocusRequested) requestAudioFocus()
 
                 // Copy the engine into the slot UI state as well
                 updateSlot(index) {
@@ -505,6 +529,7 @@ class MultiViewViewModel @Inject constructor(
     }
 
     fun setFocus(slotIndex: Int) {
+        reclaimAudioFocus()
         if (_uiState.value.focusedSlotIndex != slotIndex) {
             reportLiveUsage()
             _uiState.value = _uiState.value.copy(focusedSlotIndex = slotIndex)
@@ -526,10 +551,32 @@ class MultiViewViewModel @Inject constructor(
         val audibleIndex = pinnedAudioSlotIndex
             ?.takeIf { playerEngines.containsKey(it) }
             ?: focusedIndex
+        val audibleVolume = if (focusSilenced) 0f else focusVolume
         playerEngines.forEach { (index, engine) ->
-            if (index == audibleIndex) engine.setVolume(1f) else engine.setVolume(0f)
+            if (index == audibleIndex) engine.setVolume(audibleVolume) else engine.setVolume(0f)
         }
         reportLiveUsage()
+    }
+
+    internal fun requestAudioFocus() {
+        val controller = audioFocusController ?: return
+        audioFocusRequested = true
+        focusSilenced = !controller.requestAudioFocusIfNeeded()
+    }
+
+    /** Takes the focus back when the viewer acts on the screen after another app took it. */
+    private fun reclaimAudioFocus() {
+        if (!focusSilenced) return
+        requestAudioFocus()
+        applyFocusAudio(_uiState.value.focusedSlotIndex)
+    }
+
+    private fun releaseAudioFocus() {
+        if (!audioFocusRequested) return
+        audioFocusController?.onPauseOrStop()
+        audioFocusRequested = false
+        focusSilenced = false
+        focusVolume = 1f
     }
 
     /** Assign a channel to a specific slot (0–3). Called from dialog or AddToGroupDialog. */
@@ -552,6 +599,7 @@ class MultiViewViewModel @Inject constructor(
             updateSlot(slotIndex) { it.copy(isLoading = false, playerEngine = null) }
         }
         multiViewManager.clearSlot(slotIndex)
+        if (playerEngines.isEmpty()) releaseAudioFocus()
         if (pinnedAudioSlotIndex == slotIndex) {
             pinnedAudioSlotIndex = null
         }
@@ -603,6 +651,7 @@ class MultiViewViewModel @Inject constructor(
     fun pinAudioToFocusedSlot() {
         val focusedIndex = _uiState.value.focusedSlotIndex
         if (!playerEngines.containsKey(focusedIndex)) return  // Cannot pin audio to a slot without an active engine
+        reclaimAudioFocus()
         reportLiveUsage()
         pinnedAudioSlotIndex = focusedIndex
         _uiState.value = _uiState.value.copy(
@@ -613,6 +662,7 @@ class MultiViewViewModel @Inject constructor(
     }
 
     fun clearPinnedAudio() {
+        reclaimAudioFocus()
         reportLiveUsage()
         pinnedAudioSlotIndex = null
         _uiState.value = _uiState.value.copy(
@@ -765,6 +815,7 @@ class MultiViewViewModel @Inject constructor(
             runCatching { engine.release() }
         }
         playerEngines.clear()
+        releaseAudioFocus()
         _uiState.value = _uiState.value.copy(
             slots = _uiState.value.slots.map { slot ->
                 if (slot.isEmpty) slot else slot.copy(isLoading = false, playerEngine = null)

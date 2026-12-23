@@ -104,6 +104,7 @@ All notable product changes are recorded in this document.
 - A movie or episode that the server cuts off early is no longer marked as watched; you get a Retry button and keep your place.
 - When channels in split screen fail and the app has to reduce the number of running tiles, it now pauses the failed ones instead of channels that are playing.
 - A split-screen tile that failed now recovers when the stream does and has a Retry button.
+- Split screen now pauses other apps' music and goes quiet during calls and voice assistants.
 
 ## [1.3.0]
 
