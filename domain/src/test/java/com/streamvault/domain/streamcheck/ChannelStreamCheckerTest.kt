@@ -199,6 +199,35 @@ class ChannelStreamCheckerTest {
     }
 
     @Test
+    fun `every stream that was opened is released, also when the check stops`() = runTest {
+        script(1L, failed(StreamFailure.NOT_FOUND), failed(StreamFailure.NOT_FOUND))
+        val checker = checker()
+        checker.start(this, listOf(channel(1L)))
+        advanceUntilIdle()
+        assertThat(released).containsExactly(1L, 1L)
+
+        released.clear()
+        checker.start(this, listOf(channel(HANGING)))
+        runCurrent()
+        assertThat(released).isEmpty()
+        checker.stop()
+        advanceUntilIdle()
+        assertThat(released).containsExactly(HANGING)
+    }
+
+    @Test
+    fun `the address the player is on is left running`() = runTest {
+        script(1L, visible)
+        sessions.register(Any(), LivePlaybackSession(LivePlaybackIdentity(99L, 1L), "http://p.example/live/1"))
+
+        checker().start(this, listOf(channel(1L)))
+        advanceUntilIdle()
+
+        assertThat(probed).containsExactly(1L)
+        assertThat(released).isEmpty()
+    }
+
+    @Test
     fun `old results are forgotten`() = runTest {
         script(1L, visible)
         val checker = checker()
@@ -213,11 +242,16 @@ class ChannelStreamCheckerTest {
     }
 
     private var hangingClosed = false
+    private val released = mutableListOf<Long>()
 
     private fun TestScope.checker() = ChannelStreamChecker(
         source = object : ChannelStreamSource {
             override suspend fun resolve(channel: Channel): Result<StreamInfo> =
                 Result.success(StreamInfo(url = "http://p.example/live/${channel.id}"))
+
+            override fun release(streamInfo: StreamInfo) {
+                released += streamInfo.url.substringAfterLast('/').toLong()
+            }
         },
         probe = object : ChannelStreamProbe {
             override suspend fun probe(streamInfo: StreamInfo): StreamProbeOutcome {
