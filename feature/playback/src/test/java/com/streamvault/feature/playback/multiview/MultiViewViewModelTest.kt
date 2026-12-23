@@ -361,6 +361,14 @@ class MultiViewViewModelTest {
     }
 
     @Test
+    fun `a tile shows the app's wording and not the player's error text`() {
+        val failed = MultiViewSlot(index = 0, channel = channel(1))
+            .withEngineError(PlayerError.NetworkError("Unable to resolve host"), mock(), "Network problem")
+
+        assertThat(failed.errorMessage).isEqualTo("Network problem")
+    }
+
+    @Test
     fun engineError_leavesTheTileOnceTheSameEnginePreparesAgain() {
         val engine: PlayerEngine = mock()
         val failed = MultiViewSlot(index = 0, channel = channel(1))

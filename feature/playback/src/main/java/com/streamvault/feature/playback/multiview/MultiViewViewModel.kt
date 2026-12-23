@@ -21,6 +21,7 @@ import com.streamvault.domain.model.LiveWatchSample
 import com.streamvault.domain.model.liveWatchTargetOrNull
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.feature.playback.player.resolvePlaybackErrorMessage
 import com.streamvault.domain.model.RecordingStatus
 import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.domain.repository.CombinedM3uRepository
@@ -1039,7 +1040,11 @@ class MultiViewViewModel @Inject constructor(
                 } else {
                     failedTileChannels.remove(index)
                 }
-                updateSlot(index) { it.withEngineError(error, engine) }
+                // Text the app has no wording for is the player's own; the tile's title is enough then.
+                val message = error?.let(::resolvePlaybackErrorMessage)
+                    ?.takeIf { it.raw == null }
+                    ?.resolve(context)
+                updateSlot(index) { it.withEngineError(error, engine, message) }
             }
         }
     }
@@ -1373,8 +1378,12 @@ class MultiViewViewModel @Inject constructor(
  * The tile after [engine] reported [error]. An engine reports null once it prepares again, which
  * takes its own earlier error off the tile; a failure to start (no engine) stays.
  */
-internal fun MultiViewSlot.withEngineError(error: PlayerError?, engine: PlayerEngine): MultiViewSlot = when {
-    error != null -> copy(isLoading = false, hasError = true, errorMessage = error.message, playerEngine = engine)
+internal fun MultiViewSlot.withEngineError(
+    error: PlayerError?,
+    engine: PlayerEngine,
+    message: String? = null
+): MultiViewSlot = when {
+    error != null -> copy(isLoading = false, hasError = true, errorMessage = message, playerEngine = engine)
     hasError && playerEngine === engine -> copy(hasError = false, errorMessage = null)
     else -> this
 }

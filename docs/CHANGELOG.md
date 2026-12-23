@@ -534,6 +534,7 @@ All notable product changes are recorded in this document.
 - A backup version of a channel that does not work is no longer remembered as your preferred one, and the player now says when it cannot open it.
 - Stremio titles and catch-up programmes opened in another player app now show up in your watch history and recent channels.
 - A single stream from a server whose name contains an underscore now shows that name.
+- A split screen tile that fails while playing now explains why in your language instead of showing technical English text.
 
 ## [1.3.0]
 
