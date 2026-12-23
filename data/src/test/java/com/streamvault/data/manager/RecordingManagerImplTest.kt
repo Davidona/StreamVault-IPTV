@@ -1042,6 +1042,48 @@ class RecordingManagerImplTest {
     }
 
     @Test
+    fun `expired recordings are removed after the alarms, and a share that is gone is tried once`(): Unit = runBlocking {
+        val now = System.currentTimeMillis()
+        fun expired(id: String, uri: String?) = scheduledRun(id = id, status = RecordingStatus.COMPLETED)
+            .copy(outputUri = uri, bytesWritten = 10L)
+        val first = expired("first", "smb://nas/tv/a.ts")
+        val second = expired("second", "smb://NAS/tv/b.ts")
+        val local = expired("local", null)
+        val pending = scheduledRun(id = "pending")
+        whenever(recordingStorageDao.get()).thenReturn(defaultStorage().copy(retentionDays = 1))
+        whenever(recordingRunDao.getExpiredRuns(any())).thenReturn(listOf(first, second, local))
+        whenever(recordingRunDao.getAlarmManagedScheduledRuns()).thenReturn(listOf(pending))
+        val manager = createManager()
+        val tried = java.util.Collections.synchronizedList(mutableListOf<String>())
+        var armedBeforeDeleting = false
+        manager.expiredOutputDeleter = { run, onSmbFailure ->
+            tried += run.id
+            armedBeforeDeleting = org.mockito.Mockito.mockingDetails(alarmScheduler).invocations
+                .any { it.method.name.startsWith("scheduleStart") }
+            if (run.id == "local") true else false.also { onSmbFailure(java.net.UnknownHostException("nas")) }
+        }
+
+        manager.reconcileRecordingState()
+
+        assertThat(tried).contains("local")
+        assertThat(tried).doesNotContain("second")
+        assertThat(armedBeforeDeleting).isTrue()
+        verify(recordingRunDao, atLeastOnce()).delete("local")
+        verify(recordingRunDao, never()).delete("first")
+        assertThat(now).isGreaterThan(0L)
+    }
+
+    @Test
+    fun `a failing clean-up of expired recordings does not fail the reconcile`(): Unit = runBlocking {
+        whenever(recordingStorageDao.get()).thenReturn(defaultStorage().copy(retentionDays = 1))
+        whenever(recordingRunDao.getExpiredRuns(any())).thenThrow(IllegalStateException("broken"))
+
+        val result = createManager().reconcileRecordingState()
+
+        assertThat(result).isInstanceOf(RecordingReconciliationResult.Complete::class.java)
+    }
+
+    @Test
     fun `reconcileRecordingState quarantines malformed row and reports partial outcome`(): Unit = runBlocking {
         val malformed = scheduledRun(id = "malformed-row")
         whenever(recordingRunDao.getAlarmManagedScheduledRuns()).thenReturn(listOf(malformed))

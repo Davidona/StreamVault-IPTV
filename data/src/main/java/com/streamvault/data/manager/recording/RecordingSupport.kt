@@ -18,9 +18,14 @@ import com.streamvault.domain.model.RecordingStorageState
 import com.streamvault.domain.util.LivePlaybackCaptureBackpressureException
 import java.io.File
 import java.io.FileOutputStream
+import java.net.SocketException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import jcifs.smb.SmbException
+import jcifs.util.transport.TransportException
 import org.json.JSONObject
 
 private const val DEFAULT_RECORDINGS_DIR_NAME = "recordings"
@@ -304,14 +309,15 @@ internal fun deleteOutputTarget(
     outputUri: String?,
     outputPath: String?,
     outputCredentialsEncrypted: String?,
-    credentialCrypto: CredentialCrypto
+    credentialCrypto: CredentialCrypto,
+    onSmbFailure: (Throwable) -> Unit = {}
 ): Boolean {
     if (outputUri?.startsWith("smb://", ignoreCase = true) == true) {
         return runCatching {
             val credentials = decodeSmbCredentials(outputCredentialsEncrypted, credentialCrypto)
                 ?: throw IllegalStateException("SMB credentials are unavailable.")
             SmbRecordingStorage.deleteFile(outputUri, credentials)
-        }.isSuccess
+        }.onFailure(onSmbFailure).isSuccess
     }
 
     val documentGone = outputUri.isNullOrBlank() || runCatching {
@@ -330,6 +336,27 @@ internal fun deleteOutputTarget(
     }.getOrDefault(false)
     return documentGone && fileGone
 }
+
+/** `server/share` of an SMB link, in lower case; null for any other output. */
+internal fun smbShareOf(outputUri: String?): String? =
+    outputUri?.takeIf { it.startsWith("smb://", ignoreCase = true) }
+        ?.substring("smb://".length)
+        ?.split('/')
+        ?.take(2)
+        ?.joinToString("/")
+        ?.lowercase(Locale.ROOT)
+
+private const val SMB_STATUS_BAD_NETWORK_NAME = 0xC00000CC.toInt()
+private const val SMB_STATUS_LOGON_FAILURE = 0xC000006D.toInt()
+
+/** True when [error] is about reaching the share at all, not about one file on it. */
+internal fun isShareUnreachable(error: Throwable): Boolean =
+    generateSequence(error) { it.cause }.take(8).any { cause ->
+        cause is UnknownHostException || cause is SocketException || cause is SocketTimeoutException ||
+            cause is TransportException ||
+            cause is SmbException &&
+            (cause.ntStatus == SMB_STATUS_BAD_NETWORK_NAME || cause.ntStatus == SMB_STATUS_LOGON_FAILURE)
+    }
 
 private fun isDocumentFolderReachable(context: Context, documentUri: Uri): Boolean {
     // Only a document inside a picked folder tells which folder that is.

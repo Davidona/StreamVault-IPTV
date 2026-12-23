@@ -72,6 +72,8 @@ import com.streamvault.data.manager.recording.recordingFailureNotificationTextRe
 import com.streamvault.data.manager.recording.resolveStorageDetails
 import com.streamvault.data.manager.recording.sanitizeRecordingFileName
 import com.streamvault.data.manager.recording.toEntity
+import com.streamvault.data.manager.recording.isShareUnreachable
+import com.streamvault.data.manager.recording.smbShareOf
 import com.streamvault.data.manager.recording.toDomain
 import com.streamvault.domain.manager.ActiveRecordingConnection
 import com.streamvault.domain.manager.ConnectionBlocker
@@ -231,6 +233,9 @@ class RecordingManagerImpl @Inject constructor(
     private val pendingScheduledConflicts = ConcurrentHashMap<String, CompletableDeferred<Boolean>>()
     /** Tests shorten these. */
     internal var startRetryDelaysMs: List<Long> = START_RETRY_DELAYS_MS
+    /** Deletes the file of an expired recording; tests replace it. */
+    internal var expiredOutputDeleter: (RecordingRunEntity, (Throwable) -> Unit) -> Boolean =
+        { run, onSmbFailure -> deleteRunOutput(run, onSmbFailure) }
     private val legacyStateFile by lazy { File(File(context.filesDir, "recordings"), "recordings_state.json") }
 
     init {
@@ -779,13 +784,14 @@ class RecordingManagerImpl @Inject constructor(
     }
 
     /** False when [run] recorded something and its file could not be deleted. */
-    private fun deleteRunOutput(run: RecordingRunEntity): Boolean {
+    private fun deleteRunOutput(run: RecordingRunEntity, onSmbFailure: (Throwable) -> Unit = {}): Boolean {
         val deleted = deleteOutputTarget(
             context,
             run.outputUri,
             run.outputDisplayPath,
             run.outputCredentialsEncrypted,
-            credentialCrypto
+            credentialCrypto,
+            onSmbFailure
         )
         return deleted || run.bytesWritten <= 0L
     }
@@ -996,7 +1002,6 @@ class RecordingManagerImpl @Inject constructor(
         var rowsRepaired = 0
         try {
             ensureStorageState()
-            pruneExpiredRecordings()
             val scheduledRuns = recordingRunDao.getAlarmManagedScheduledRuns()
                 .filter { it.scheduleEnabled && it.status == RecordingStatus.SCHEDULED }
                 // A run being promoted already had its start alarm fire; re-arming would fire it again.
@@ -1086,6 +1091,11 @@ class RecordingManagerImpl @Inject constructor(
                     rowsRepaired++
                 }
             }
+            // Last: deleting files on a share that is gone takes long, and the alarms must not wait.
+            runSuspendCatching { pruneExpiredRecordings() }
+                .onFailure { error ->
+                    Log.w(TAG, "Unable to remove expired recordings (${error.javaClass.simpleName})")
+                }
             val summary = RecordingReconciliationSummary(
                 rowsInspected = rowsInspected,
                 rowsRepaired = rowsRepaired,
@@ -1566,7 +1576,14 @@ class RecordingManagerImpl @Inject constructor(
         if (retentionDays <= 0) return
         val thresholdMs = System.currentTimeMillis() - retentionDays.toLong() * 86_400_000L
         // A recording whose file cannot be deleted now is kept and tried again next time.
-        val pruned = recordingRunDao.getExpiredRuns(thresholdMs).filter { deleteRunOutput(it) }
+        val unreachableShares = mutableSetOf<String>()
+        val pruned = recordingRunDao.getExpiredRuns(thresholdMs).filter { run ->
+            val share = smbShareOf(run.outputUri)
+            // Each file of a share that is gone would wait for its own connection timeout.
+            share !in unreachableShares && expiredOutputDeleter(run) { error ->
+                if (share != null && isShareUnreachable(error)) unreachableShares += share
+            }
+        }
         pruned.forEach { recordingRunDao.delete(it.id) }
         if (pruned.isNotEmpty()) {
             Log.i(TAG, "Pruned ${pruned.size} recording(s) older than $retentionDays days")
