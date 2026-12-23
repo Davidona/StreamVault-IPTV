@@ -1302,7 +1302,7 @@ class MovieRepositoryImplTest {
         val rows = listOf(open, adult, locked)
         whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(3))
         whenever(movieDao.getByIds(listOf(101L, 102L, 103L))).thenReturn(flowOf(rows))
-        whenever(movieDao.getTopRatedPreview(7L, 10)).thenReturn(flowOf(rows))
+        whenever(movieDao.getTopRatedPreviewUnprotected(7L, 10)).thenReturn(flowOf(rows.take(1)))
         val repository = createRepository()
 
         val byIds = repository.getMoviesByIds(listOf(101L, 102L, 103L)).first()

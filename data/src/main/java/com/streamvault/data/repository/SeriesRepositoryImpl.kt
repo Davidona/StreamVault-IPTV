@@ -239,16 +239,10 @@ class SeriesRepositoryImpl @Inject constructor(
         flow {
             ensureXtreamCategoryLoaded(providerId, categoryId, requiredCount = limit)
             emitAll(
-                combine(
-                    seriesDao.getByCategoryPreview(providerId, categoryId, limit),
-                    preferencesRepository.parentalControlLevel
-                ) { entities, level: Int ->
-                    if (level >= 3) {
-                        entities.filter { !it.isAdult && !it.isUserProtected }
-                    } else {
-                        entities
-                    }
-                }.map { list -> list.map { it.toDomain() } }
+                byParentalLevel(
+                    all = { seriesDao.getByCategoryPreview(providerId, categoryId, limit) },
+                    unprotected = { seriesDao.getByCategoryPreviewUnprotected(providerId, categoryId, limit) }
+                ).map { list -> list.map { it.toDomain() } }
                     .combine(seriesPresentationSettingsFlow) { list, settings ->
                         buildPresentedSeries(list, settings).take(limit)
                     }.flowOn(Dispatchers.Default)
@@ -303,11 +297,14 @@ class SeriesRepositoryImpl @Inject constructor(
                     }
                 }
                 val categoryGroupFlows: List<Flow<Pair<Long?, List<Series>>>> = previewCategories.map { cat ->
-                    seriesDao.getByCategoryPreview(providerId, cat.categoryId, limitPerCategory)
-                        .map { entities ->
-                            val items = if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
-                            (cat.categoryId as Long?) to items.map { it.toDomain() }
-                        }
+                    val preview = if (level >= 3) {
+                        seriesDao.getByCategoryPreviewUnprotected(providerId, cat.categoryId, limitPerCategory)
+                    } else {
+                        seriesDao.getByCategoryPreview(providerId, cat.categoryId, limitPerCategory)
+                    }
+                    preview.map { entities ->
+                        (cat.categoryId as Long?) to entities.map { it.toDomain() }
+                    }
                 }
                 combine(
                     combine(categoryGroupFlows) { pairs ->
@@ -323,16 +320,10 @@ class SeriesRepositoryImpl @Inject constructor(
         }
 
     override fun getTopRatedPreview(providerId: Long, limit: Int): Flow<List<Series>> =
-        combine(
-            seriesDao.getTopRatedPreview(providerId, limit),
-            preferencesRepository.parentalControlLevel
-        ) { entities, level: Int ->
-            if (level >= 3) {
-                entities.filter { !it.isAdult && !it.isUserProtected }
-            } else {
-                entities
-            }
-        }.map { list -> list.map { it.toDomain() } }
+        byParentalLevel(
+            all = { seriesDao.getTopRatedPreview(providerId, limit) },
+            unprotected = { seriesDao.getTopRatedPreviewUnprotected(providerId, limit) }
+        ).map { list -> list.map { it.toDomain() } }
             .combine(seriesPresentationSettingsFlow) { list, settings ->
                 buildPresentedSeries(list, settings).take(limit)
             }.flowOn(Dispatchers.Default)
@@ -350,36 +341,28 @@ class SeriesRepositoryImpl @Inject constructor(
                     .take(limit)
             }
         }
-        return combine(
-            seriesDao.getTopRatedPreviewExcludingHiddenCategories(
-                providerId = providerId,
-                hiddenCategoryIds = hiddenCategoryIds.toList(),
-                limit = limit
-            ),
-            preferencesRepository.parentalControlLevel
-        ) { entities, level: Int ->
-            if (level >= 3) {
-                entities.filter { !it.isAdult && !it.isUserProtected }
-            } else {
-                entities
+        return byParentalLevel(
+            all = {
+                seriesDao.getTopRatedPreviewExcludingHiddenCategories(
+                    providerId, hiddenCategoryIds.toList(), limit
+                )
+            },
+            unprotected = {
+                seriesDao.getTopRatedPreviewExcludingHiddenCategoriesUnprotected(
+                    providerId, hiddenCategoryIds.toList(), limit
+                )
             }
-        }.map { list -> list.map { it.toDomain() } }
+        ).map { list -> list.map { it.toDomain() } }
             .combine(seriesPresentationSettingsFlow) { list, settings ->
                 buildPresentedSeries(list, settings).take(limit)
             }.flowOn(Dispatchers.Default)
     }
 
     override fun getFreshPreview(providerId: Long, limit: Int): Flow<List<Series>> =
-        combine(
-            seriesDao.getFreshPreview(providerId, limit),
-            preferencesRepository.parentalControlLevel
-        ) { entities, level: Int ->
-            if (level >= 3) {
-                entities.filter { !it.isAdult && !it.isUserProtected }
-            } else {
-                entities
-            }
-        }.map { list -> list.map { it.toDomain() } }
+        byParentalLevel(
+            all = { seriesDao.getFreshPreview(providerId, limit) },
+            unprotected = { seriesDao.getFreshPreviewUnprotected(providerId, limit) }
+        ).map { list -> list.map { it.toDomain() } }
             .combine(seriesPresentationSettingsFlow) { list, settings ->
                 buildPresentedSeries(list, settings).take(limit)
             }.flowOn(Dispatchers.Default)
@@ -396,20 +379,18 @@ class SeriesRepositoryImpl @Inject constructor(
                     .take(limit)
             }
         }
-        return combine(
-            seriesDao.getFreshPreviewExcludingHiddenCategories(
-                providerId = providerId,
-                hiddenCategoryIds = hiddenCategoryIds.toList(),
-                limit = limit
-            ),
-            preferencesRepository.parentalControlLevel
-        ) { entities, level: Int ->
-            if (level >= 3) {
-                entities.filter { !it.isAdult && !it.isUserProtected }
-            } else {
-                entities
+        return byParentalLevel(
+            all = {
+                seriesDao.getFreshPreviewExcludingHiddenCategories(
+                    providerId, hiddenCategoryIds.toList(), limit
+                )
+            },
+            unprotected = {
+                seriesDao.getFreshPreviewExcludingHiddenCategoriesUnprotected(
+                    providerId, hiddenCategoryIds.toList(), limit
+                )
             }
-        }.map { list -> list.map { it.toDomain() } }
+        ).map { list -> list.map { it.toDomain() } }
             .combine(seriesPresentationSettingsFlow) { list, settings ->
                 buildPresentedSeries(list, settings).take(limit)
             }.flowOn(Dispatchers.Default)
@@ -437,12 +418,25 @@ class SeriesRepositoryImpl @Inject constructor(
         }
 
     override fun getCategoryItemCounts(providerId: Long): Flow<Map<Long, Int>> =
-        seriesDao.getCategoryCounts(providerId).map { counts ->
+        byParentalLevel(
+            all = { seriesDao.getCategoryCounts(providerId) },
+            unprotected = { seriesDao.getCategoryCountsUnprotected(providerId) }
+        ).map { counts ->
             counts.associate { it.categoryId to it.item_count }
         }
 
     override fun getLibraryCount(providerId: Long): Flow<Int> =
-        seriesDao.getCount(providerId)
+        byParentalLevel(
+            all = { seriesDao.getCount(providerId) },
+            unprotected = { seriesDao.getCountUnprotected(providerId) }
+        )
+
+    /** Reads [unprotected] at the hidden parental level, so that its row limit and counts leave hidden titles out. */
+    private fun <T> byParentalLevel(all: () -> Flow<T>, unprotected: () -> Flow<T>): Flow<T> =
+        preferencesRepository.parentalControlLevel
+            .map { level -> level >= 3 }
+            .distinctUntilChanged()
+            .flatMapLatest { hidden -> if (hidden) unprotected() else all() }
 
     override fun browseSeries(query: LibraryBrowseQuery): Flow<PagedResult<Series>> {
         return flow {
@@ -1168,8 +1162,15 @@ class SeriesRepositoryImpl @Inject constructor(
         val totalCount = if (window.exhausted) {
             window.totalVisibleCount
         } else {
-            (query.categoryId?.let { seriesDao.getCountByCategory(query.providerId, it) }
-                ?: seriesDao.getCount(query.providerId)).first()
+            query.categoryId?.let { categoryId ->
+                byParentalLevel(
+                    all = { seriesDao.getCountByCategory(query.providerId, categoryId) },
+                    unprotected = {
+                        seriesDao.getCategoryCountsUnprotected(query.providerId)
+                            .map { counts -> counts.firstOrNull { it.categoryId == categoryId }?.item_count ?: 0 }
+                    }
+                ).first()
+            } ?: getLibraryCount(query.providerId).first()
         }
 
         val hasMoreRemote = query.categoryId?.let { categoryId ->

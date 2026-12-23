@@ -537,6 +537,7 @@ All notable product changes are recorded in this document.
 - A split screen tile that fails while playing now explains why in your language instead of showing technical English text.
 - Split screen now keeps to the connection limit of Stalker portals that allow more than one stream.
 - In a combined source, hiding movie or series categories no longer makes search show fewer results than there are.
+- With locked content hidden, Home and the Movies and Series rows are filled with visible titles again, and their counts no longer include hidden ones.
 
 ## [1.3.0]
 

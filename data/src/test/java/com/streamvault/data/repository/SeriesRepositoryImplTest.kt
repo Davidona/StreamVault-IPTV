@@ -157,7 +157,7 @@ class SeriesRepositoryImplTest {
         )
         whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(3))
         whenever(seriesDao.getByIds(listOf(1L, 2L, 3L))).thenReturn(flowOf(rows))
-        whenever(seriesDao.getTopRatedPreview(7L, 10)).thenReturn(flowOf(rows))
+        whenever(seriesDao.getTopRatedPreviewUnprotected(7L, 10)).thenReturn(flowOf(rows.take(1)))
         val repository = createRepository()
 
         val byIds = repository.getSeriesByIds(listOf(1L, 2L, 3L)).first()

@@ -253,6 +253,26 @@ class VodLibraryBrowseTest {
     }
 
     @Test
+    fun `at the hidden level rows are filled with visible movies and counts leave the others out`() = runBlocking {
+        insertMovies { movie ->
+            when {
+                movie.id > 290 -> movie.copy(isAdult = true)
+                movie.id > 280 -> movie.copy(isUserProtected = true)
+                else -> movie
+            }
+        }
+        whenever(preferences.parentalControlLevel).thenReturn(flowOf(3))
+        val repository = movieRepository()
+
+        assertThat(repository.getFreshPreview(PROVIDER, 20).first().map { it.id })
+            .containsExactlyElementsIn((261L..280L).reversed()).inOrder()
+        assertThat(repository.getFreshPreviewExcludingHiddenCategories(PROVIDER, setOf(HIDDEN_CATEGORY), 20).first())
+            .hasSize(20)
+        assertThat(repository.getLibraryCount(PROVIDER).first()).isEqualTo(280)
+        assertThat(repository.getCategoryItemCounts(PROVIDER).first()).containsExactly(CATEGORY, 280)
+    }
+
+    @Test
     fun `all movies and its count leave out hidden and excluded categories`() = runBlocking {
         insertMovies { movie ->
             when {

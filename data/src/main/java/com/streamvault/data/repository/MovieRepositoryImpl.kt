@@ -267,16 +267,10 @@ class MovieRepositoryImpl @Inject constructor(
                 requiredCount = limit
             )
             emitAll(
-                combine(
-                    movieDao.getByCategoryPreview(providerId, categoryId, limit),
-                    preferencesRepository.parentalControlLevel
-                ) { entities, level: Int ->
-                    if (level >= 3) {
-                        entities.filter { !it.isAdult && !it.isUserProtected }
-                    } else {
-                        entities
-                    }
-                }.map { list -> list.map { it.toDomain() } }
+                byParentalLevel(
+                    all = { movieDao.getByCategoryPreview(providerId, categoryId, limit) },
+                    unprotected = { movieDao.getByCategoryPreviewUnprotected(providerId, categoryId, limit) }
+                ).map { list -> list.map { it.toDomain() } }
                     .combine(moviePresentationSettingsFlow) { movies, settings ->
                         buildPresentedMovies(movies, settings).take(limit)
                     }.flowOn(Dispatchers.Default)
@@ -325,11 +319,14 @@ class MovieRepositoryImpl @Inject constructor(
                 }
                 // SQL LIMIT applied per-category — avoids loading the full catalog into memory
                 val categoryGroupFlows: List<Flow<Pair<Long?, List<Movie>>>> = previewCategories.map { cat ->
-                    movieDao.getByCategoryPreview(providerId, cat.categoryId, limitPerCategory)
-                        .map { entities ->
-                            val items = if (level >= 3) entities.filter { !it.isAdult && !it.isUserProtected } else entities
-                            (cat.categoryId as Long?) to items.map { it.toDomain() }
-                        }
+                    val preview = if (level >= 3) {
+                        movieDao.getByCategoryPreviewUnprotected(providerId, cat.categoryId, limitPerCategory)
+                    } else {
+                        movieDao.getByCategoryPreview(providerId, cat.categoryId, limitPerCategory)
+                    }
+                    preview.map { entities ->
+                        (cat.categoryId as Long?) to entities.map { it.toDomain() }
+                    }
                 }
                 combine(
                     combine(categoryGroupFlows) { pairs ->
@@ -345,16 +342,10 @@ class MovieRepositoryImpl @Inject constructor(
         }
 
     override fun getTopRatedPreview(providerId: Long, limit: Int): Flow<List<Movie>> =
-        combine(
-            movieDao.getTopRatedPreview(providerId, limit),
-            preferencesRepository.parentalControlLevel
-        ) { entities, level: Int ->
-            if (level >= 3) {
-                entities.filter { !it.isAdult && !it.isUserProtected }
-            } else {
-                entities
-            }
-        }.map { list -> list.map { it.toDomain() } }
+        byParentalLevel(
+            all = { movieDao.getTopRatedPreview(providerId, limit) },
+            unprotected = { movieDao.getTopRatedPreviewUnprotected(providerId, limit) }
+        ).map { list -> list.map { it.toDomain() } }
             .combine(moviePresentationSettingsFlow) { movies, settings ->
                 buildPresentedMovies(movies, settings).take(limit)
             }.flowOn(Dispatchers.Default)
@@ -372,20 +363,18 @@ class MovieRepositoryImpl @Inject constructor(
                     .take(limit)
             }
         }
-        return combine(
-            movieDao.getTopRatedPreviewExcludingHiddenCategories(
-                providerId = providerId,
-                hiddenCategoryIds = hiddenCategoryIds.toList(),
-                limit = limit
-            ),
-            preferencesRepository.parentalControlLevel
-        ) { entities, level: Int ->
-            if (level >= 3) {
-                entities.filter { !it.isAdult && !it.isUserProtected }
-            } else {
-                entities
+        return byParentalLevel(
+            all = {
+                movieDao.getTopRatedPreviewExcludingHiddenCategories(
+                    providerId, hiddenCategoryIds.toList(), limit
+                )
+            },
+            unprotected = {
+                movieDao.getTopRatedPreviewExcludingHiddenCategoriesUnprotected(
+                    providerId, hiddenCategoryIds.toList(), limit
+                )
             }
-        }.map { list -> list.map { it.toDomain() } }
+        ).map { list -> list.map { it.toDomain() } }
             .combine(moviePresentationSettingsFlow) { movies, settings ->
                 buildPresentedMovies(movies, settings).take(limit)
             }.flowOn(Dispatchers.Default)
@@ -395,16 +384,10 @@ class MovieRepositoryImpl @Inject constructor(
         preferencesRepository.getHiddenCategoryIds(providerId, ContentType.MOVIE)
 
     override fun getFreshPreview(providerId: Long, limit: Int): Flow<List<Movie>> =
-        combine(
-            movieDao.getFreshPreview(providerId, limit),
-            preferencesRepository.parentalControlLevel
-        ) { entities, level: Int ->
-            if (level >= 3) {
-                entities.filter { !it.isAdult && !it.isUserProtected }
-            } else {
-                entities
-            }
-        }.map { list -> list.map { it.toDomain() } }
+        byParentalLevel(
+            all = { movieDao.getFreshPreview(providerId, limit) },
+            unprotected = { movieDao.getFreshPreviewUnprotected(providerId, limit) }
+        ).map { list -> list.map { it.toDomain() } }
             .combine(moviePresentationSettingsFlow) { movies, settings ->
                 buildPresentedMovies(movies, settings).take(limit)
             }.flowOn(Dispatchers.Default)
@@ -421,20 +404,18 @@ class MovieRepositoryImpl @Inject constructor(
                     .take(limit)
             }
         }
-        return combine(
-            movieDao.getFreshPreviewExcludingHiddenCategories(
-                providerId = providerId,
-                hiddenCategoryIds = hiddenCategoryIds.toList(),
-                limit = limit
-            ),
-            preferencesRepository.parentalControlLevel
-        ) { entities, level: Int ->
-            if (level >= 3) {
-                entities.filter { !it.isAdult && !it.isUserProtected }
-            } else {
-                entities
+        return byParentalLevel(
+            all = {
+                movieDao.getFreshPreviewExcludingHiddenCategories(
+                    providerId, hiddenCategoryIds.toList(), limit
+                )
+            },
+            unprotected = {
+                movieDao.getFreshPreviewExcludingHiddenCategoriesUnprotected(
+                    providerId, hiddenCategoryIds.toList(), limit
+                )
             }
-        }.map { list -> list.map { it.toDomain() } }
+        ).map { list -> list.map { it.toDomain() } }
             .combine(moviePresentationSettingsFlow) { movies, settings ->
                 buildPresentedMovies(movies, settings).take(limit)
             }.flowOn(Dispatchers.Default)
@@ -511,12 +492,25 @@ class MovieRepositoryImpl @Inject constructor(
         }
 
     override fun getCategoryItemCounts(providerId: Long): Flow<Map<Long, Int>> =
-        movieDao.getCategoryCounts(providerId).map { counts ->
+        byParentalLevel(
+            all = { movieDao.getCategoryCounts(providerId) },
+            unprotected = { movieDao.getCategoryCountsUnprotected(providerId) }
+        ).map { counts ->
             counts.associate { it.categoryId to it.item_count }
         }
 
     override fun getLibraryCount(providerId: Long): Flow<Int> =
-        movieDao.getCount(providerId)
+        byParentalLevel(
+            all = { movieDao.getCount(providerId) },
+            unprotected = { movieDao.getCountUnprotected(providerId) }
+        )
+
+    /** Reads [unprotected] at the hidden parental level, so that its row limit and counts leave hidden titles out. */
+    private fun <T> byParentalLevel(all: () -> Flow<T>, unprotected: () -> Flow<T>): Flow<T> =
+        preferencesRepository.parentalControlLevel
+            .map { level -> level >= 3 }
+            .distinctUntilChanged()
+            .flatMapLatest { hidden -> if (hidden) unprotected() else all() }
 
     override fun browseMovies(query: LibraryBrowseQuery): Flow<PagedResult<Movie>> {
         return flow {
@@ -1171,8 +1165,15 @@ class MovieRepositoryImpl @Inject constructor(
         val totalCount = if (window.exhausted) {
             window.totalVisibleCount
         } else {
-            (query.categoryId?.let { movieDao.getCountByCategory(query.providerId, it) }
-                ?: movieDao.getCount(query.providerId)).first()
+            query.categoryId?.let { categoryId ->
+                byParentalLevel(
+                    all = { movieDao.getCountByCategory(query.providerId, categoryId) },
+                    unprotected = {
+                        movieDao.getCategoryCountsUnprotected(query.providerId)
+                            .map { counts -> counts.firstOrNull { it.categoryId == categoryId }?.item_count ?: 0 }
+                    }
+                ).first()
+            } ?: getLibraryCount(query.providerId).first()
         }
 
         val hasMoreRemote = query.categoryId?.let { categoryId ->

@@ -1876,8 +1876,14 @@ interface MovieDao : UserContentBindingQueries {
     @Query("SELECT * FROM movies WHERE provider_id = :providerId AND category_id = :categoryId ORDER BY added_at DESC, name ASC, id ASC LIMIT :limit")
     fun getByCategoryPreview(providerId: Long, categoryId: Long, limit: Int): Flow<List<MovieBrowseEntity>>
 
+    @Query("SELECT * FROM movies WHERE provider_id = :providerId AND category_id = :categoryId AND is_user_protected = 0 AND is_adult = 0 ORDER BY added_at DESC, name ASC, id ASC LIMIT :limit")
+    fun getByCategoryPreviewUnprotected(providerId: Long, categoryId: Long, limit: Int): Flow<List<MovieBrowseEntity>>
+
     @Query("SELECT * FROM movies WHERE provider_id = :providerId AND rating > 0 ORDER BY rating DESC, name ASC LIMIT :limit")
     fun getTopRatedPreview(providerId: Long, limit: Int): Flow<List<MovieBrowseEntity>>
+
+    @Query("SELECT * FROM movies WHERE provider_id = :providerId AND rating > 0 AND is_user_protected = 0 AND is_adult = 0 ORDER BY rating DESC, name ASC LIMIT :limit")
+    fun getTopRatedPreviewUnprotected(providerId: Long, limit: Int): Flow<List<MovieBrowseEntity>>
 
     @Query(
         """
@@ -1890,6 +1896,23 @@ interface MovieDao : UserContentBindingQueries {
         """
     )
     fun getTopRatedPreviewExcludingHiddenCategories(
+        providerId: Long,
+        hiddenCategoryIds: List<Long>,
+        limit: Int
+    ): Flow<List<MovieBrowseEntity>>
+
+    @Query(
+        """
+        SELECT * FROM movies
+        WHERE provider_id = :providerId
+          AND rating > 0
+          AND (category_id IS NULL OR category_id NOT IN (:hiddenCategoryIds))
+          AND is_user_protected = 0 AND is_adult = 0
+        ORDER BY rating DESC, name ASC
+        LIMIT :limit
+        """
+    )
+    fun getTopRatedPreviewExcludingHiddenCategoriesUnprotected(
         providerId: Long,
         hiddenCategoryIds: List<Long>,
         limit: Int
@@ -1956,6 +1979,9 @@ interface MovieDao : UserContentBindingQueries {
     @Query("SELECT * FROM movies WHERE provider_id = :providerId AND added_at > 0 ORDER BY added_at DESC, name ASC, id ASC LIMIT :limit")
     fun getFreshPreview(providerId: Long, limit: Int): Flow<List<MovieBrowseEntity>>
 
+    @Query("SELECT * FROM movies WHERE provider_id = :providerId AND added_at > 0 AND is_user_protected = 0 AND is_adult = 0 ORDER BY added_at DESC, name ASC, id ASC LIMIT :limit")
+    fun getFreshPreviewUnprotected(providerId: Long, limit: Int): Flow<List<MovieBrowseEntity>>
+
     @Query(
         """
         SELECT * FROM movies
@@ -1967,6 +1993,23 @@ interface MovieDao : UserContentBindingQueries {
         """
     )
     fun getFreshPreviewExcludingHiddenCategories(
+        providerId: Long,
+        hiddenCategoryIds: List<Long>,
+        limit: Int
+    ): Flow<List<MovieBrowseEntity>>
+
+    @Query(
+        """
+        SELECT * FROM movies
+        WHERE provider_id = :providerId
+          AND added_at > 0
+          AND (category_id IS NULL OR category_id NOT IN (:hiddenCategoryIds))
+          AND is_user_protected = 0 AND is_adult = 0
+        ORDER BY added_at DESC, name ASC, id ASC
+        LIMIT :limit
+        """
+    )
+    fun getFreshPreviewExcludingHiddenCategoriesUnprotected(
         providerId: Long,
         hiddenCategoryIds: List<Long>,
         limit: Int
@@ -2504,8 +2547,14 @@ interface MovieDao : UserContentBindingQueries {
     @Query("SELECT category_id, COUNT(*) as item_count FROM movies WHERE provider_id = :providerId AND category_id IS NOT NULL GROUP BY category_id")
     fun getCategoryCounts(providerId: Long): Flow<List<CategoryCount>>
 
+    @Query("SELECT category_id, COUNT(*) as item_count FROM movies WHERE provider_id = :providerId AND category_id IS NOT NULL AND is_user_protected = 0 AND is_adult = 0 GROUP BY category_id")
+    fun getCategoryCountsUnprotected(providerId: Long): Flow<List<CategoryCount>>
+
     @Query("SELECT COUNT(*) FROM movies WHERE provider_id = :providerId")
     fun getCount(providerId: Long): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM movies WHERE provider_id = :providerId AND is_user_protected = 0 AND is_adult = 0")
+    fun getCountUnprotected(providerId: Long): Flow<Int>
 
     @Query("SELECT COUNT(*) FROM movies WHERE provider_id = :providerId AND category_id = :categoryId")
     fun getCountByCategory(providerId: Long, categoryId: Long): Flow<Int>
@@ -3123,8 +3172,14 @@ interface SeriesDao : UserContentBindingQueries {
     @Query("SELECT * FROM series WHERE provider_id = :providerId AND category_id = :categoryId ORDER BY last_modified DESC, name ASC, id ASC LIMIT :limit")
     fun getByCategoryPreview(providerId: Long, categoryId: Long, limit: Int): Flow<List<SeriesBrowseEntity>>
 
+    @Query("SELECT * FROM series WHERE provider_id = :providerId AND category_id = :categoryId AND is_user_protected = 0 AND is_adult = 0 ORDER BY last_modified DESC, name ASC, id ASC LIMIT :limit")
+    fun getByCategoryPreviewUnprotected(providerId: Long, categoryId: Long, limit: Int): Flow<List<SeriesBrowseEntity>>
+
     @Query("SELECT * FROM series WHERE provider_id = :providerId ORDER BY rating DESC, name ASC LIMIT :limit")
     fun getTopRatedPreview(providerId: Long, limit: Int): Flow<List<SeriesBrowseEntity>>
+
+    @Query("SELECT * FROM series WHERE provider_id = :providerId AND is_user_protected = 0 AND is_adult = 0 ORDER BY rating DESC, name ASC LIMIT :limit")
+    fun getTopRatedPreviewUnprotected(providerId: Long, limit: Int): Flow<List<SeriesBrowseEntity>>
 
     @Query(
         """
@@ -3136,6 +3191,22 @@ interface SeriesDao : UserContentBindingQueries {
         """
     )
     fun getTopRatedPreviewExcludingHiddenCategories(
+        providerId: Long,
+        hiddenCategoryIds: List<Long>,
+        limit: Int
+    ): Flow<List<SeriesBrowseEntity>>
+
+    @Query(
+        """
+        SELECT * FROM series
+        WHERE provider_id = :providerId
+          AND (category_id IS NULL OR category_id NOT IN (:hiddenCategoryIds))
+          AND is_user_protected = 0 AND is_adult = 0
+        ORDER BY rating DESC, name ASC
+        LIMIT :limit
+        """
+    )
+    fun getTopRatedPreviewExcludingHiddenCategoriesUnprotected(
         providerId: Long,
         hiddenCategoryIds: List<Long>,
         limit: Int
@@ -3201,6 +3272,9 @@ interface SeriesDao : UserContentBindingQueries {
     @Query("SELECT * FROM series WHERE provider_id = :providerId AND last_modified > 0 ORDER BY last_modified DESC, name ASC LIMIT :limit")
     fun getFreshPreview(providerId: Long, limit: Int): Flow<List<SeriesBrowseEntity>>
 
+    @Query("SELECT * FROM series WHERE provider_id = :providerId AND last_modified > 0 AND is_user_protected = 0 AND is_adult = 0 ORDER BY last_modified DESC, name ASC LIMIT :limit")
+    fun getFreshPreviewUnprotected(providerId: Long, limit: Int): Flow<List<SeriesBrowseEntity>>
+
     @Query(
         """
         SELECT * FROM series
@@ -3212,6 +3286,23 @@ interface SeriesDao : UserContentBindingQueries {
         """
     )
     fun getFreshPreviewExcludingHiddenCategories(
+        providerId: Long,
+        hiddenCategoryIds: List<Long>,
+        limit: Int
+    ): Flow<List<SeriesBrowseEntity>>
+
+    @Query(
+        """
+        SELECT * FROM series
+        WHERE provider_id = :providerId
+          AND last_modified > 0
+          AND (category_id IS NULL OR category_id NOT IN (:hiddenCategoryIds))
+          AND is_user_protected = 0 AND is_adult = 0
+        ORDER BY last_modified DESC, name ASC
+        LIMIT :limit
+        """
+    )
+    fun getFreshPreviewExcludingHiddenCategoriesUnprotected(
         providerId: Long,
         hiddenCategoryIds: List<Long>,
         limit: Int
@@ -3649,8 +3740,14 @@ interface SeriesDao : UserContentBindingQueries {
     @Query("SELECT category_id, COUNT(*) as item_count FROM series WHERE provider_id = :providerId AND category_id IS NOT NULL GROUP BY category_id")
     fun getCategoryCounts(providerId: Long): Flow<List<CategoryCount>>
 
+    @Query("SELECT category_id, COUNT(*) as item_count FROM series WHERE provider_id = :providerId AND category_id IS NOT NULL AND is_user_protected = 0 AND is_adult = 0 GROUP BY category_id")
+    fun getCategoryCountsUnprotected(providerId: Long): Flow<List<CategoryCount>>
+
     @Query("SELECT COUNT(*) FROM series WHERE provider_id = :providerId")
     fun getCount(providerId: Long): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM series WHERE provider_id = :providerId AND is_user_protected = 0 AND is_adult = 0")
+    fun getCountUnprotected(providerId: Long): Flow<Int>
 
     @Query("SELECT COUNT(*) FROM series WHERE provider_id = :providerId AND category_id = :categoryId")
     fun getCountByCategory(providerId: Long, categoryId: Long): Flow<Int>
