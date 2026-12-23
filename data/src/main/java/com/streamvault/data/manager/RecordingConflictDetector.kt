@@ -59,6 +59,30 @@ internal fun Iterable<RecordingRunEntity>.findRecordingRunCapacityConflict(
     return null
 }
 
+/**
+ * The fewest of the [overlapping] runs whose removal leaves room for one more recording of
+ * [providerId]. Waiting runs are given up before running ones, then lower priority, then the newest.
+ */
+internal fun recordingsToReplace(
+    overlapping: List<RecordingRunEntity>,
+    providerId: Long,
+    maxSimultaneousRecordings: Int,
+    providerMaxConnections: Int?
+): List<RecordingRunEntity> {
+    val byExpendability = overlapping.sortedWith(
+        compareBy<RecordingRunEntity> { it.status == RecordingStatus.RECORDING }
+            .thenBy { it.priority }
+            .thenByDescending { it.createdAt }
+    )
+    // The provider's connections first: only its own runs free one.
+    val sameProvider = byExpendability.filter { it.providerId == providerId }
+    val replaced = sameProvider.take(
+        providerMaxConnections?.let { (sameProvider.size - it + 1).coerceAtLeast(0) } ?: 0
+    )
+    val overTotal = (overlapping.size - replaced.size - maxSimultaneousRecordings + 1).coerceAtLeast(0)
+    return replaced + byExpendability.filterNot { it in replaced }.take(overTotal)
+}
+
 internal fun RecordingRunEntity.toConflictFailure(
     conflictStartMs: Long,
     conflictEndMs: Long,

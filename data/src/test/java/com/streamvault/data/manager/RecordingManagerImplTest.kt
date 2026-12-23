@@ -138,6 +138,59 @@ class RecordingManagerImplTest {
     }
 
     @Test
+    fun `force scheduling frees one slot and keeps the replaced series going`(): Unit = runBlocking {
+        val series = scheduledRun(
+            id = "series",
+            recurrence = RecordingRecurrence.DAILY,
+            recurringRuleId = "rule-force"
+        ).copy(createdAt = 2L)
+        val running = scheduledRun(id = "running", status = RecordingStatus.RECORDING).copy(createdAt = 1L)
+        whenever(recordingRunDao.getOverlapping(any(), any())).thenReturn(listOf(running, series))
+        whenever(recordingRunDao.getById("series")).thenReturn(series)
+        whenever(recordingRunDao.getByStatus(RecordingStatus.SCHEDULED)).thenReturn(emptyList())
+        whenever(recordingScheduleDao.insert(any())).thenReturn(17L)
+
+        val result = createManager().forceScheduleRecording(recordingRequest())
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        verify(recordingRunDao).update(argThat { id == "series" && status == RecordingStatus.CANCELLED })
+        verify(recordingRunDao, never()).update(argThat { id == "running" })
+        verify(alarmScheduler, never()).cancel("running")
+        verify(recordingRunDao).insert(
+            argThat {
+                recurringRuleId == "rule-force" && status == RecordingStatus.SCHEDULED &&
+                    scheduledStartMs > series.scheduledStartMs
+            }
+        )
+    }
+
+    @Test
+    fun `force scheduling keeps the progress of the recording it stops`(): Unit = runBlocking {
+        val before = scheduledRun(id = "running", status = RecordingStatus.RECORDING)
+        whenever(recordingStorageDao.get()).thenReturn(defaultStorage(maxSimultaneousRecordings = 1))
+        whenever(recordingRunDao.getOverlapping(any(), any())).thenReturn(listOf(before))
+        whenever(recordingRunDao.getById("running")).thenReturn(before.copy(bytesWritten = 4_096L))
+        whenever(recordingScheduleDao.insert(any())).thenReturn(17L)
+
+        createManager().forceScheduleRecording(recordingRequest())
+
+        verify(recordingRunDao).update(
+            argThat { id == "running" && status == RecordingStatus.CANCELLED && bytesWritten == 4_096L }
+        )
+    }
+
+    @Test
+    fun `replacing for a full provider takes that provider's run, and no more than needed`() {
+        val other = scheduledRun(id = "other").copy(providerId = 8L, createdAt = 3L)
+        val own = scheduledRun(id = "own").copy(createdAt = 1L)
+
+        assertThat(recordingsToReplace(listOf(other, own), 7L, 3, 1).map { it.id }).containsExactly("own")
+        assertThat(recordingsToReplace(listOf(other, own), 7L, 2, 1).map { it.id }).containsExactly("own")
+        assertThat(recordingsToReplace(listOf(other, own), 7L, 2, null).map { it.id }).containsExactly("other")
+        assertThat(recordingsToReplace(listOf(other, own), 7L, 3, null)).isEmpty()
+    }
+
+    @Test
     fun `scheduleRecording validates before inserting schedule`() = runBlocking {
         val existing = scheduledRun(id = "existing")
         runBlocking {

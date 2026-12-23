@@ -584,11 +584,24 @@ class RecordingManagerImpl @Inject constructor(
         )
 
     override suspend fun getConflictingRecordings(startMs: Long, endMs: Long, providerId: Long): List<RecordingItem> = withContext(Dispatchers.IO) {
+        // Only what forceScheduleRecording would cancel, so the replace dialog names no more than that.
+        runsToReplace(providerId, startMs, endMs).map { it.toStandaloneDomain() }
+    }
+
+    private suspend fun plannedRunsOverlapping(startMs: Long, endMs: Long): List<RecordingRunEntity> =
         recordingRunDao.getOverlapping(startMs, endMs)
             .filter { it.status == RecordingStatus.SCHEDULED || it.status == RecordingStatus.RECORDING }
             .filter { it.scheduleEnabled }
-            .map { it.toStandaloneDomain() }
-    }
+
+    private suspend fun runsToReplace(providerId: Long, startMs: Long, endMs: Long): List<RecordingRunEntity> =
+        recordingsToReplace(
+            overlapping = plannedRunsOverlapping(startMs, endMs),
+            providerId = providerId,
+            maxSimultaneousRecordings = ensureStorageStateSync().maxSimultaneousRecordings,
+            providerMaxConnections = providerDao.getById(providerId)?.let { provider ->
+                connectionLimitFor(provider.reportsConnectionLimit(), providerId)
+            }
+        )
 
     override suspend fun forceScheduleRecording(request: RecordingRequest): Result<RecordingItem> = withContext(Dispatchers.IO) {
         runSuspendCatching {
@@ -621,15 +634,18 @@ class RecordingManagerImpl @Inject constructor(
             )
 
             recordingMutex.withLock {
-                val overlapping = recordingRunDao.getOverlapping(request.scheduledStartMs, request.scheduledEndMs)
-                    .filter { it.status == RecordingStatus.SCHEDULED || it.status == RecordingStatus.RECORDING }
-                    .filter { it.scheduleEnabled }
-                for (conflict in overlapping) {
+                val replaced = runsToReplace(request.providerId, request.scheduledStartMs, request.scheduledEndMs)
+                for (conflict in replaced) {
                     cancelActiveJob(conflict.id)
                     alarmScheduler.cancel(conflict.id)
+                    // Re-read: the stopped capture has just saved its progress.
+                    val current = recordingRunDao.getById(conflict.id) ?: continue
+                    if (current.status != RecordingStatus.SCHEDULED && current.status != RecordingStatus.RECORDING) {
+                        continue
+                    }
                     val now = System.currentTimeMillis()
                     recordingRunDao.update(
-                        conflict.copy(
+                        current.copy(
                             status = RecordingStatus.CANCELLED,
                             failureReason = "Replaced by ${request.programTitle ?: request.channelName}",
                             terminalAtMs = now,
@@ -639,6 +655,9 @@ class RecordingManagerImpl @Inject constructor(
                     )
                 }
                 recordingRunDao.insert(run)
+                // Only a run that never started still has to schedule the rest of its series.
+                replaced.filter { it.status == RecordingStatus.SCHEDULED }
+                    .forEach { spawnNextOccurrenceSafely(it) }
             }
 
             scheduleStartAlarmOrFail(run.id, run.scheduledStartMs)
