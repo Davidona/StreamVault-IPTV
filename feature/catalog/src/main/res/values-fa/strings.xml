@@ -418,6 +418,13 @@
   <string name="vod_rating_tmdb">TMDb</string>
   <string name="vod_sync_needed_subtitle">این سرویس‌دهنده را به‌روزرسانی کنید تا فیلم‌ها و سریال‌ها به کتابخانه وارد شوند.</string>
   <string name="vod_sync_needed_title">نیاز به همگام‌سازی</string>
+    <string name="vod_importing_title">در حال وارد کردن…</string>
+    <string name="vod_importing_subtitle">عنوان‌ها با دریافت شدن اینجا نمایش داده می‌شوند.</string>
+    <string name="vod_refresh_now">به‌روزرسانی اکنون</string>
+    <string name="vod_refresh_failed_subtitle">آخرین به‌روزرسانی ناموفق بود. اتصال را بررسی کنید و دوباره تلاش کنید.</string>
+    <string name="vod_nothing_imported_subtitle">آخرین به‌روزرسانی بدون هیچ موردی تمام شد. اگر انتظار داشتید، دوباره به‌روزرسانی کنید.</string>
+    <string name="vod_no_movies_from_provider">فیلمی از این ارائه‌دهنده وجود ندارد</string>
+    <string name="vod_no_series_from_provider">سریالی از این ارائه‌دهنده وجود ندارد</string>
   <string name="vod_unavailable_subtitle">این سرویس‌دهنده کاتالوگ‌های جداگانه فیلم و سریال ارائه می‌دهد.</string>
   <string name="vod_unavailable_title">VOD در دسترس نیست</string>
 

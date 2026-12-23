@@ -418,6 +418,13 @@
   <string name="vod_rating_tmdb">TMDb</string>
   <string name="vod_sync_needed_subtitle">حدّث هذا المزود لاستيراد الأفلام والمسلسلات إلى المكتبة.</string>
   <string name="vod_sync_needed_title">المزامنة مطلوبة</string>
+    <string name="vod_importing_title">جارٍ الاستيراد…</string>
+    <string name="vod_importing_subtitle">ستظهر العناوين هنا فور وصولها.</string>
+    <string name="vod_refresh_now">تحديث الآن</string>
+    <string name="vod_refresh_failed_subtitle">فشل آخر تحديث. تحقّق من الاتصال وحاول مجددًا.</string>
+    <string name="vod_nothing_imported_subtitle">انتهى آخر تحديث دون أي عناوين. حدّث مجددًا إذا كنت تتوقع وجودها.</string>
+    <string name="vod_no_movies_from_provider">لا توجد أفلام لدى هذا المزوّد</string>
+    <string name="vod_no_series_from_provider">لا توجد مسلسلات لدى هذا المزوّد</string>
   <string name="vod_unavailable_subtitle">يعرض هذا المزوّد كتالوجات منفصلة للأفلام والمسلسلات.</string>
   <string name="vod_unavailable_title">VOD غير متاح</string>
 

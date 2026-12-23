@@ -7,6 +7,8 @@ import com.streamvault.domain.util.releaseOrder
 import com.streamvault.domain.util.runSuspendCatching
 import com.streamvault.feature.catalog.presentation.vod.sortedByVodTitle
 import android.content.Context
+import com.streamvault.feature.catalog.presentation.vod.VodLibrarySync
+import com.streamvault.feature.catalog.presentation.vod.VodLibrarySyncMonitor
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.streamvault.domain.policy.applyProviderCategoryDisplayPreferences
@@ -150,6 +152,7 @@ class SeriesViewModel @Inject constructor(
     private val traktWatchlist: TraktWatchlist,
     private val traktCustomLists: TraktCustomLists,
     private val traktDiscovery: TraktDiscovery,
+    private val librarySyncMonitor: VodLibrarySyncMonitor,
 ) : ViewModel() {
     private companion object {
         const val MIN_SEARCH_QUERY_LENGTH = 2
@@ -266,6 +269,13 @@ class SeriesViewModel @Inject constructor(
 
     init {
         observeFeaturedCard()
+
+        viewModelScope.launch {
+            sectionProvider
+                .filterNotNull()
+                .flatMapLatest { provider -> librarySyncMonitor.observe(membersOf(provider.id)) }
+                .collect { sync -> _uiState.update { it.copy(librarySync = sync) } }
+        }
 
         viewModelScope.launch {
             providerRepository.getProviders().collectLatest { providers ->
@@ -1018,6 +1028,14 @@ class SeriesViewModel @Inject constructor(
 
     fun selectFullLibraryBrowse() {
         selectCategory(VodBrowseDefaults.FULL_LIBRARY_CATEGORY)
+    }
+
+    private var libraryRefreshJob: Job? = null
+
+    fun refreshLibrary() {
+        val members = activeProviderId?.let(::membersOf) ?: return
+        if (libraryRefreshJob?.isActive == true) return
+        libraryRefreshJob = viewModelScope.launch { librarySyncMonitor.refresh(members) }
     }
 
     fun retry() {
@@ -2161,7 +2179,8 @@ data class SeriesUiState(
     val isReorderMode: Boolean = false,
     val reorderCategory: Category? = null,
     val filteredSeries: List<Series> = emptyList(),
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val librarySync: VodLibrarySync = VodLibrarySync.NEEDS_REFRESH
 ) {
     /** Name shown for [key]; null for reserved keys, which the UI localizes. */
     fun categoryLabel(key: VodCategoryKey): String? =

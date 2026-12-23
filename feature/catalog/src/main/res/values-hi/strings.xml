@@ -418,6 +418,13 @@
   <string name="vod_rating_tmdb">TMDb</string>
   <string name="vod_sync_needed_subtitle">लाइब्रेरी में फ़िल्में और सीरीज़ आयात करने के लिए इस प्रदाता को रीफ़्रेश करें।</string>
   <string name="vod_sync_needed_title">सिंक आवश्यक</string>
+    <string name="vod_importing_title">आयात हो रहा है…</string>
+    <string name="vod_importing_subtitle">शीर्षक आते ही यहाँ दिखते हैं।</string>
+    <string name="vod_refresh_now">अभी रीफ़्रेश करें</string>
+    <string name="vod_refresh_failed_subtitle">पिछला रीफ़्रेश विफल रहा। कनेक्शन जाँचें और फिर कोशिश करें।</string>
+    <string name="vod_nothing_imported_subtitle">पिछले रीफ़्रेश में कुछ नहीं मिला। अगर आपको उम्मीद थी, तो फिर रीफ़्रेश करें।</string>
+    <string name="vod_no_movies_from_provider">इस प्रदाता से कोई फ़िल्म नहीं</string>
+    <string name="vod_no_series_from_provider">इस प्रदाता से कोई सीरीज़ नहीं</string>
   <string name="vod_unavailable_subtitle">यह प्रदाता अलग फ़िल्म और सीरीज़ कैटलॉग प्रदान करता है।</string>
   <string name="vod_unavailable_title">VOD उपलब्ध नहीं है</string>
 

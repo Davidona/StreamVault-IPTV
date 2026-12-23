@@ -418,6 +418,13 @@
   <string name="vod_rating_tmdb">TMDb</string>
   <string name="vod_sync_needed_subtitle">Obnovte tohto poskytovateľa a importujte filmy a seriály do knižnice.</string>
   <string name="vod_sync_needed_title">Je potrebná synchronizácia</string>
+    <string name="vod_importing_title">Importuje sa…</string>
+    <string name="vod_importing_subtitle">Tituly sa tu zobrazujú postupne, ako prichádzajú.</string>
+    <string name="vod_refresh_now">Obnoviť teraz</string>
+    <string name="vod_refresh_failed_subtitle">Posledné obnovenie zlyhalo. Skontrolujte pripojenie a skúste to znova.</string>
+    <string name="vod_nothing_imported_subtitle">Posledné obnovenie neprinieslo žiadny titul. Ak nejaké čakáte, obnovte znova.</string>
+    <string name="vod_no_movies_from_provider">Tento poskytovateľ nemá žiadne filmy</string>
+    <string name="vod_no_series_from_provider">Tento poskytovateľ nemá žiadne seriály</string>
   <string name="vod_unavailable_subtitle">Tento poskytovateľ ponúka samostatné katalógy filmov a seriálov.</string>
   <string name="vod_unavailable_title">VOD nie je k dispozícii</string>
 

@@ -418,6 +418,13 @@
   <string name="vod_rating_tmdb">TMDb</string>
   <string name="vod_sync_needed_subtitle">I-refresh ang provider na ito para mag-import ng pelikula at serye sa library.</string>
   <string name="vod_sync_needed_title">Kailangan ng Sync</string>
+    <string name="vod_importing_title">Ini-import…</string>
+    <string name="vod_importing_subtitle">Lumalabas dito ang mga pamagat habang dumarating.</string>
+    <string name="vod_refresh_now">I-refresh ngayon</string>
+    <string name="vod_refresh_failed_subtitle">Nabigo ang huling pag-refresh. Suriin ang koneksyon at subukang muli.</string>
+    <string name="vod_nothing_imported_subtitle">Walang nakuha sa huling pag-refresh. Mag-refresh muli kung may inaasahan ka.</string>
+    <string name="vod_no_movies_from_provider">Walang pelikula mula sa provider na ito</string>
+    <string name="vod_no_series_from_provider">Walang serye mula sa provider na ito</string>
   <string name="vod_unavailable_subtitle">Naglalabas ang provider na ito ng hiwalay na catalog para sa Mga Pelikula at Serye.</string>
   <string name="vod_unavailable_title">Hindi available ang VOD</string>
 

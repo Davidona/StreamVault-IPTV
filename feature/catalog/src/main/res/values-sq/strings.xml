@@ -418,6 +418,13 @@
   <string name="vod_rating_tmdb">TMDb</string>
   <string name="vod_sync_needed_subtitle">Rifresko këtë ofrues për të importuar filma dhe seriale në bibliotekë.</string>
   <string name="vod_sync_needed_title">Kërkohet sinkronizim</string>
+    <string name="vod_importing_title">Po importohet…</string>
+    <string name="vod_importing_subtitle">Titujt shfaqen këtu ndërsa mbërrijnë.</string>
+    <string name="vod_refresh_now">Rifresko tani</string>
+    <string name="vod_refresh_failed_subtitle">Rifreskimi i fundit dështoi. Kontrollo lidhjen dhe provo përsëri.</string>
+    <string name="vod_nothing_imported_subtitle">Rifreskimi i fundit përfundoi pa asnjë. Rifresko përsëri nëse prisje disa.</string>
+    <string name="vod_no_movies_from_provider">Asnjë film nga ky ofrues</string>
+    <string name="vod_no_series_from_provider">Asnjë serial nga ky ofrues</string>
   <string name="vod_unavailable_subtitle">Ky ofrues ekspozon katalogë të veçantë për Filmat dhe Serialet.</string>
   <string name="vod_unavailable_title">VOD nuk disponohet</string>
 

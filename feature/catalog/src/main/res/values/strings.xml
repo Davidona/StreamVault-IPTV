@@ -471,6 +471,13 @@
   <string name="vod_rating_tmdb">TMDb</string>
   <string name="vod_sync_needed_subtitle">Refresh this provider to import movies and series into the library.</string>
   <string name="vod_sync_needed_title">Sync needed</string>
+    <string name="vod_importing_title">Importing…</string>
+    <string name="vod_importing_subtitle">Titles appear here as they arrive.</string>
+    <string name="vod_refresh_now">Refresh now</string>
+    <string name="vod_refresh_failed_subtitle">The last refresh failed. Check your connection and try again.</string>
+    <string name="vod_nothing_imported_subtitle">The last refresh finished without any. Refresh again if you expected some.</string>
+    <string name="vod_no_movies_from_provider">No movies from this provider</string>
+    <string name="vod_no_series_from_provider">No series from this provider</string>
   <string name="vod_unavailable_subtitle">This provider exposes separate Movies and Series catalogs.</string>
   <string name="vod_unavailable_title">VOD is unavailable</string>
 

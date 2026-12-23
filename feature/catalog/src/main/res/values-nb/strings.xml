@@ -418,6 +418,13 @@
   <string name="vod_rating_tmdb">TMDb</string>
   <string name="vod_sync_needed_subtitle">Oppdater denne leverandøren for å importere filmer og serier til biblioteket.</string>
   <string name="vod_sync_needed_title">Synkronisering nødvendig</string>
+    <string name="vod_importing_title">Importerer…</string>
+    <string name="vod_importing_subtitle">Titler vises her etter hvert som de kommer.</string>
+    <string name="vod_refresh_now">Oppdater nå</string>
+    <string name="vod_refresh_failed_subtitle">Forrige oppdatering mislyktes. Sjekk tilkoblingen og prøv igjen.</string>
+    <string name="vod_nothing_imported_subtitle">Forrige oppdatering ga ingen. Oppdater igjen hvis du ventet noen.</string>
+    <string name="vod_no_movies_from_provider">Ingen filmer fra denne leverandøren</string>
+    <string name="vod_no_series_from_provider">Ingen serier fra denne leverandøren</string>
   <string name="vod_unavailable_subtitle">Denne leverandøren har separate film- og seriekataloger.</string>
   <string name="vod_unavailable_title">VOD er utilgjengelig</string>
 

@@ -156,6 +156,7 @@ class SeriesViewModelTest {
             traktWatchlist = NoopTraktWatchlist(),
             traktCustomLists = customLists,
             traktDiscovery = discovery,
+            librarySyncMonitor = mock(defaultAnswer = flowDefaults),
         )
     }
 

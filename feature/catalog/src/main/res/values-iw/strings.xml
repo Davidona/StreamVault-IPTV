@@ -418,6 +418,13 @@
   <string name="vod_rating_tmdb">TMDb</string>
   <string name="vod_sync_needed_subtitle">רענן ספק זה כדי לייבא סרטים וסדרות לספרייה.</string>
   <string name="vod_sync_needed_title">נדרש סנכרון</string>
+    <string name="vod_importing_title">מייבא…</string>
+    <string name="vod_importing_subtitle">הכותרים מופיעים כאן עם קבלתם.</string>
+    <string name="vod_refresh_now">רענון עכשיו</string>
+    <string name="vod_refresh_failed_subtitle">הרענון האחרון נכשל. בדקו את החיבור ונסו שוב.</string>
+    <string name="vod_nothing_imported_subtitle">הרענון האחרון הסתיים בלי אף כותר. רעננו שוב אם ציפיתם לכאלה.</string>
+    <string name="vod_no_movies_from_provider">אין סרטים מספק זה</string>
+    <string name="vod_no_series_from_provider">אין סדרות מספק זה</string>
   <string name="vod_unavailable_subtitle">ספק זה חושף קטלוגים נפרדים של סרטים וסדרות.</string>
   <string name="vod_unavailable_title">VOD אינו זמין</string>
 

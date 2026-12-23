@@ -418,6 +418,13 @@
   <string name="vod_rating_tmdb">TMDb</string>
   <string name="vod_sync_needed_subtitle">รีเฟรชผู้ให้บริการนี้เพื่อนำเข้าภาพยนตร์และซีรีส์สู่คลัง</string>
   <string name="vod_sync_needed_title">ต้องซิงค์</string>
+    <string name="vod_importing_title">กำลังนำเข้า…</string>
+    <string name="vod_importing_subtitle">รายการจะปรากฏที่นี่เมื่อได้รับ</string>
+    <string name="vod_refresh_now">รีเฟรชตอนนี้</string>
+    <string name="vod_refresh_failed_subtitle">การรีเฟรชครั้งล่าสุดล้มเหลว ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
+    <string name="vod_nothing_imported_subtitle">การรีเฟรชครั้งล่าสุดไม่พบรายการใด หากควรมี ให้รีเฟรชอีกครั้ง</string>
+    <string name="vod_no_movies_from_provider">ไม่มีภาพยนตร์จากผู้ให้บริการนี้</string>
+    <string name="vod_no_series_from_provider">ไม่มีซีรีส์จากผู้ให้บริการนี้</string>
   <string name="vod_unavailable_subtitle">ผู้ให้บริการนี้มีแค็ตตาล็อกภาพยนตร์และซีรีส์แยกกัน</string>
   <string name="vod_unavailable_title">VOD ใช้งานไม่ได้</string>
 

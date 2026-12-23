@@ -418,6 +418,13 @@
   <string name="vod_rating_tmdb">TMDb</string>
   <string name="vod_sync_needed_subtitle">Päivitä tämä palveluntarjoaja tuodaksesi elokuvat ja sarjat kirjastoon.</string>
   <string name="vod_sync_needed_title">Synkronointi tarvitaan</string>
+    <string name="vod_importing_title">Tuodaan…</string>
+    <string name="vod_importing_subtitle">Nimikkeet näkyvät täällä sitä mukaa kuin ne saapuvat.</string>
+    <string name="vod_refresh_now">Päivitä nyt</string>
+    <string name="vod_refresh_failed_subtitle">Viimeisin päivitys epäonnistui. Tarkista yhteys ja yritä uudelleen.</string>
+    <string name="vod_nothing_imported_subtitle">Viimeisin päivitys ei tuonut yhtään. Päivitä uudelleen, jos odotit niitä.</string>
+    <string name="vod_no_movies_from_provider">Tältä palveluntarjoajalta ei ole elokuvia</string>
+    <string name="vod_no_series_from_provider">Tältä palveluntarjoajalta ei ole sarjoja</string>
   <string name="vod_unavailable_subtitle">Tämä palveluntarjoaja tarjoaa erilliset elokuva- ja sarjaluettelot.</string>
   <string name="vod_unavailable_title">VOD ei ole käytettävissä</string>
 

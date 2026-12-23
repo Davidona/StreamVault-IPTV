@@ -94,6 +94,7 @@ fun NavGraphBuilder.registerCatalogGraph(
             onContinueWatchingPlay = { history -> onPlayHistory(history, AppDestination.Movies) },
             onContinueWatchingOpenDetails = { history -> openHistoryDetails(actions, history, AppDestination.Movies) },
             scaffold = scaffold,
+            onAddProvider = { actions.navigate(AppDestination.ProviderSetup()) },
         )
     }
 
@@ -109,6 +110,7 @@ fun NavGraphBuilder.registerCatalogGraph(
             },
             onContinueWatchingPlay = { history -> onPlayHistory(history, AppDestination.Series) },
             scaffold = scaffold,
+            onAddProvider = { actions.navigate(AppDestination.ProviderSetup()) },
         )
     }
 

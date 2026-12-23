@@ -93,6 +93,7 @@ import com.streamvault.feature.catalog.api.CatalogNavigationChrome
 import com.streamvault.feature.catalog.api.CatalogScaffoldContent
 import com.streamvault.core.ui.components.shell.AppMessageState
 import com.streamvault.feature.catalog.presentation.components.DetailActionButton
+import com.streamvault.feature.catalog.presentation.components.VodEmptyLibrary
 import com.streamvault.feature.catalog.presentation.components.VodActionChip
 import com.streamvault.feature.catalog.presentation.components.VodActionChipRow
 import com.streamvault.feature.catalog.presentation.components.VodCategoryOption
@@ -139,6 +140,7 @@ fun SeriesScreen(
     onFeaturedPlay: (PlaybackHistory) -> Unit = {},
     onContinueWatchingPlay: (PlaybackHistory) -> Unit,
     scaffold: CatalogScaffoldContent,
+    onAddProvider: () -> Unit,
     viewModel: SeriesViewModel = hiltViewModel()
 ) {
     // A combined source: tiles name the provider each title comes from.
@@ -150,6 +152,7 @@ fun SeriesScreen(
             onFeaturedPlay = { history -> viewModel.onTitleOpened(); onFeaturedPlay(history) },
             onContinueWatchingPlay = { history -> viewModel.onTitleOpened(); onContinueWatchingPlay(history) },
             scaffold = scaffold,
+            onAddProvider = onAddProvider,
             viewModel = viewModel
         )
     }
@@ -163,6 +166,7 @@ private fun SeriesScreenBody(
     onFeaturedPlay: (PlaybackHistory) -> Unit = {},
     onContinueWatchingPlay: (PlaybackHistory) -> Unit,
     scaffold: CatalogScaffoldContent,
+    onAddProvider: () -> Unit,
     viewModel: SeriesViewModel
 ) {
     LaunchedEffect(viewModel) {
@@ -337,14 +341,25 @@ private fun SeriesScreenBody(
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 AppMessageState(
                     title = stringResource(R.string.home_add_first_provider),
-                    subtitle = stringResource(R.string.home_add_first_provider_subtitle)
+                    subtitle = stringResource(R.string.home_add_first_provider_subtitle),
+                    action = {
+                        DetailActionButton(
+                            label = stringResource(R.string.settings_add_provider),
+                            onClick = onAddProvider,
+                            modifier = Modifier.focusRequester(initialContentFocusRequester),
+                            primary = true,
+                            icon = null
+                        )
+                    }
                 )
             }
         } else if (!uiState.hasActiveProvider || (uiState.selectedCategory == null && uiState.seriesByCategory.isEmpty() && uiState.libraryCount == 0 && uiState.searchQuery.isBlank() && !uiState.isLoadingPreviewRows)) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                AppMessageState(
-                    title = stringResource(R.string.vod_sync_needed_title),
-                    subtitle = stringResource(R.string.vod_sync_needed_subtitle)
+                VodEmptyLibrary(
+                    sync = uiState.librarySync,
+                    noTitlesTitle = stringResource(R.string.vod_no_series_from_provider),
+                    onRefresh = viewModel::refreshLibrary.takeIf { uiState.hasActiveProvider },
+                    actionModifier = Modifier.focusRequester(initialContentFocusRequester)
                 )
             }
         } else if (uiState.selectedCategory == null && uiState.searchQuery.isBlank() && uiState.seriesByCategory.isEmpty() && !uiState.isLoadingPreviewRows) {

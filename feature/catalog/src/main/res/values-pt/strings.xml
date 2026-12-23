@@ -418,6 +418,13 @@
   <string name="vod_rating_tmdb">TMDb</string>
   <string name="vod_sync_needed_subtitle">Atualize este provedor para importar filmes e séries para a biblioteca.</string>
   <string name="vod_sync_needed_title">Sincronização necessária</string>
+    <string name="vod_importing_title">Importando…</string>
+    <string name="vod_importing_subtitle">Os títulos aparecem aqui conforme chegam.</string>
+    <string name="vod_refresh_now">Atualizar agora</string>
+    <string name="vod_refresh_failed_subtitle">A última atualização falhou. Verifique a conexão e tente novamente.</string>
+    <string name="vod_nothing_imported_subtitle">A última atualização terminou sem nenhum. Atualize de novo se esperava algum.</string>
+    <string name="vod_no_movies_from_provider">Nenhum filme deste fornecedor</string>
+    <string name="vod_no_series_from_provider">Nenhuma série deste fornecedor</string>
   <string name="vod_unavailable_subtitle">Este provedor expõe catálogos separados de Filmes e Séries.</string>
   <string name="vod_unavailable_title">O VOD não está disponível</string>
 

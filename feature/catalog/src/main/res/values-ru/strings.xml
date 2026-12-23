@@ -418,6 +418,13 @@
   <string name="vod_rating_tmdb">TMDb</string>
   <string name="vod_sync_needed_subtitle">Обновите провайдера для импорта фильмов и сериалов в библиотеку.</string>
   <string name="vod_sync_needed_title">Требуется синхронизация</string>
+    <string name="vod_importing_title">Импорт…</string>
+    <string name="vod_importing_subtitle">Фильмы и сериалы появляются здесь по мере загрузки.</string>
+    <string name="vod_refresh_now">Обновить сейчас</string>
+    <string name="vod_refresh_failed_subtitle">Последнее обновление не удалось. Проверьте подключение и повторите попытку.</string>
+    <string name="vod_nothing_imported_subtitle">Последнее обновление ничего не принесло. Обновите ещё раз, если что-то должно быть.</string>
+    <string name="vod_no_movies_from_provider">У этого поставщика нет фильмов</string>
+    <string name="vod_no_series_from_provider">У этого поставщика нет сериалов</string>
   <string name="vod_unavailable_subtitle">Этот провайдер предоставляет отдельные каталоги фильмов и сериалов.</string>
   <string name="vod_unavailable_title">VOD недоступен</string>
 

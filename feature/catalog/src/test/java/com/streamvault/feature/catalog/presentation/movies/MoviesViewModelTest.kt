@@ -158,6 +158,7 @@ class MoviesViewModelTest {
             traktWatchlist = NoopTraktWatchlist(),
             traktCustomLists = customLists,
             traktDiscovery = discovery,
+            librarySyncMonitor = mock(defaultAnswer = flowDefaults),
         )
     }
 

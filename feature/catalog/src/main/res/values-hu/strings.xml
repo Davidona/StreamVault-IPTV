@@ -418,6 +418,13 @@
   <string name="vod_rating_tmdb">TMDb</string>
   <string name="vod_sync_needed_subtitle">Frissítse ezt a szolgáltatót, hogy filmeket és sorozatokat importáljon a könyvtárba.</string>
   <string name="vod_sync_needed_title">Szinkronizálás szükséges</string>
+    <string name="vod_importing_title">Importálás…</string>
+    <string name="vod_importing_subtitle">A címek érkezésükkor jelennek meg itt.</string>
+    <string name="vod_refresh_now">Frissítés most</string>
+    <string name="vod_refresh_failed_subtitle">Az utolsó frissítés sikertelen volt. Ellenőrizze a kapcsolatot, és próbálja újra.</string>
+    <string name="vod_nothing_imported_subtitle">Az utolsó frissítés egyet sem hozott. Frissítsen újra, ha számított rájuk.</string>
+    <string name="vod_no_movies_from_provider">Ettől a szolgáltatótól nincsenek filmek</string>
+    <string name="vod_no_series_from_provider">Ettől a szolgáltatótól nincsenek sorozatok</string>
   <string name="vod_unavailable_subtitle">Ez a szolgáltató külön film- és sorozatkatalógust tesz elérhetővé.</string>
   <string name="vod_unavailable_title">A VOD nem érhető el</string>
 

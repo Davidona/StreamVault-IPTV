@@ -418,6 +418,13 @@
   <string name="vod_rating_tmdb">TMDb</string>
   <string name="vod_sync_needed_subtitle">Vernieuw deze provider om films en series in de bibliotheek te importeren.</string>
   <string name="vod_sync_needed_title">Synchronisatie vereist</string>
+    <string name="vod_importing_title">Importeren…</string>
+    <string name="vod_importing_subtitle">Titels verschijnen hier zodra ze binnenkomen.</string>
+    <string name="vod_refresh_now">Nu vernieuwen</string>
+    <string name="vod_refresh_failed_subtitle">De laatste vernieuwing is mislukt. Controleer de verbinding en probeer het opnieuw.</string>
+    <string name="vod_nothing_imported_subtitle">De laatste vernieuwing leverde niets op. Vernieuw opnieuw als je wel iets verwachtte.</string>
+    <string name="vod_no_movies_from_provider">Geen films van deze provider</string>
+    <string name="vod_no_series_from_provider">Geen series van deze provider</string>
   <string name="vod_unavailable_subtitle">Deze aanbieder biedt aparte catalogi voor films en series.</string>
   <string name="vod_unavailable_title">VOD is niet beschikbaar</string>
 

@@ -418,6 +418,13 @@
   <string name="vod_rating_tmdb">TMDb</string>
   <string name="vod_sync_needed_subtitle">Освежете го овој провајдер за да увезете филмови и серии во библиотеката.</string>
   <string name="vod_sync_needed_title">Потребна е синхронизација</string>
+    <string name="vod_importing_title">Се увезува…</string>
+    <string name="vod_importing_subtitle">Насловите се појавуваат тука како што пристигнуваат.</string>
+    <string name="vod_refresh_now">Освежи сега</string>
+    <string name="vod_refresh_failed_subtitle">Последното освежување не успеа. Проверете ја врската и обидете се повторно.</string>
+    <string name="vod_nothing_imported_subtitle">Последното освежување заврши без ниту еден. Освежете повторно ако очекувавте такви.</string>
+    <string name="vod_no_movies_from_provider">Нема филмови од овој давател</string>
+    <string name="vod_no_series_from_provider">Нема серии од овој давател</string>
   <string name="vod_unavailable_subtitle">Овој провајдер нуди одделни каталози за филмови и серии.</string>
   <string name="vod_unavailable_title">VOD е недостапен</string>
 

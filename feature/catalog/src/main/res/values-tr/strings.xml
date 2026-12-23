@@ -418,6 +418,13 @@
   <string name="vod_rating_tmdb">TMDb</string>
   <string name="vod_sync_needed_subtitle">Filmleri ve dizileri kitaplığa aktarmak için bu sağlayıcıyı yenileyin.</string>
   <string name="vod_sync_needed_title">Senkronizasyon gerekli</string>
+    <string name="vod_importing_title">İçe aktarılıyor…</string>
+    <string name="vod_importing_subtitle">İçerikler geldikçe burada görünür.</string>
+    <string name="vod_refresh_now">Şimdi yenile</string>
+    <string name="vod_refresh_failed_subtitle">Son yenileme başarısız oldu. Bağlantıyı kontrol edip tekrar deneyin.</string>
+    <string name="vod_nothing_imported_subtitle">Son yenileme hiçbir şey getirmedi. Beklediğiniz içerik varsa yeniden yenileyin.</string>
+    <string name="vod_no_movies_from_provider">Bu sağlayıcıda film yok</string>
+    <string name="vod_no_series_from_provider">Bu sağlayıcıda dizi yok</string>
   <string name="vod_unavailable_subtitle">Bu sağlayıcı ayrı Film ve Dizi katalogları sunar.</string>
   <string name="vod_unavailable_title">VOD kullanılamıyor</string>
 

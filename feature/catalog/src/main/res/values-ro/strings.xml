@@ -418,6 +418,13 @@
   <string name="vod_rating_tmdb">TMDb</string>
   <string name="vod_sync_needed_subtitle">Reîmprospătează furnizorul pentru a importa filme și seriale în bibliotecă.</string>
   <string name="vod_sync_needed_title">Sincronizare necesară</string>
+    <string name="vod_importing_title">Se importă…</string>
+    <string name="vod_importing_subtitle">Titlurile apar aici pe măsură ce sosesc.</string>
+    <string name="vod_refresh_now">Actualizează acum</string>
+    <string name="vod_refresh_failed_subtitle">Ultima actualizare a eșuat. Verificați conexiunea și încercați din nou.</string>
+    <string name="vod_nothing_imported_subtitle">Ultima actualizare nu a adus niciunul. Actualizați din nou dacă vă așteptați la unele.</string>
+    <string name="vod_no_movies_from_provider">Niciun film de la acest furnizor</string>
+    <string name="vod_no_series_from_provider">Niciun serial de la acest furnizor</string>
   <string name="vod_unavailable_subtitle">Acest furnizor expune cataloage separate de Filme și Seriale.</string>
   <string name="vod_unavailable_title">VOD este indisponibil</string>
 

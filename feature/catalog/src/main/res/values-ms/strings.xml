@@ -418,6 +418,13 @@
   <string name="vod_rating_tmdb">TMDb</string>
   <string name="vod_sync_needed_subtitle">Muat semula penyedia ini untuk mengimport filem dan siri ke dalam pustaka.</string>
   <string name="vod_sync_needed_title">Penyegerakan diperlukan</string>
+    <string name="vod_importing_title">Mengimport…</string>
+    <string name="vod_importing_subtitle">Tajuk muncul di sini apabila diterima.</string>
+    <string name="vod_refresh_now">Muat semula sekarang</string>
+    <string name="vod_refresh_failed_subtitle">Muat semula terakhir gagal. Semak sambungan dan cuba lagi.</string>
+    <string name="vod_nothing_imported_subtitle">Muat semula terakhir selesai tanpa sebarang hasil. Muat semula lagi jika anda menjangkakannya.</string>
+    <string name="vod_no_movies_from_provider">Tiada filem daripada penyedia ini</string>
+    <string name="vod_no_series_from_provider">Tiada siri daripada penyedia ini</string>
   <string name="vod_unavailable_subtitle">Penyedia ini menyediakan katalog Filem dan Siri yang berasingan.</string>
   <string name="vod_unavailable_title">VOD tidak tersedia</string>
 

@@ -280,6 +280,7 @@ All notable product changes are recorded in this document.
 - Sports no longer lists the same match twice when the guide and the score provider write a team's name differently.
 - Sports now tells you when your sports provider rejects the key, hits its request limit or cannot be reached.
 - When Movies, Series or a title's page fails to load you can now press Retry instead of leaving and coming back.
+- An empty Movies or Series page now shows that the import is still running, or gives you a button to refresh or add a provider.
 
 ## [1.3.0]
 

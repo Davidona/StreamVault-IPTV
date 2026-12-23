@@ -418,6 +418,13 @@
   <string name="vod_rating_tmdb">TMDb</string>
   <string name="vod_sync_needed_subtitle">이 공급자를 새로 고쳐 영화와 시리즈를 라이브러리로 가져옵니다.</string>
   <string name="vod_sync_needed_title">동기화 필요</string>
+    <string name="vod_importing_title">가져오는 중…</string>
+    <string name="vod_importing_subtitle">콘텐츠가 도착하는 대로 여기에 표시됩니다.</string>
+    <string name="vod_refresh_now">지금 새로고침</string>
+    <string name="vod_refresh_failed_subtitle">마지막 새로고침에 실패했습니다. 연결을 확인하고 다시 시도하세요.</string>
+    <string name="vod_nothing_imported_subtitle">마지막 새로고침에서 항목을 찾지 못했습니다. 있어야 한다면 다시 새로고침하세요.</string>
+    <string name="vod_no_movies_from_provider">이 제공업체에는 영화가 없습니다</string>
+    <string name="vod_no_series_from_provider">이 제공업체에는 시리즈가 없습니다</string>
   <string name="vod_unavailable_subtitle">이 제공업체는 영화와 시리즈 카탈로그를 별도로 제공합니다.</string>
   <string name="vod_unavailable_title">VOD를 사용할 수 없습니다</string>
 

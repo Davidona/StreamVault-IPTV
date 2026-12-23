@@ -418,6 +418,13 @@
   <string name="vod_rating_tmdb">TMDb</string>
   <string name="vod_sync_needed_subtitle">Làm mới nhà cung cấp này để nhập phim và series vào thư viện.</string>
   <string name="vod_sync_needed_title">Cần đồng bộ</string>
+    <string name="vod_importing_title">Đang nhập…</string>
+    <string name="vod_importing_subtitle">Nội dung xuất hiện ở đây khi được tải về.</string>
+    <string name="vod_refresh_now">Làm mới ngay</string>
+    <string name="vod_refresh_failed_subtitle">Lần làm mới gần nhất không thành công. Hãy kiểm tra kết nối và thử lại.</string>
+    <string name="vod_nothing_imported_subtitle">Lần làm mới gần nhất không có nội dung nào. Hãy làm mới lại nếu bạn cho rằng phải có.</string>
+    <string name="vod_no_movies_from_provider">Nhà cung cấp này không có phim</string>
+    <string name="vod_no_series_from_provider">Nhà cung cấp này không có phim bộ</string>
   <string name="vod_unavailable_subtitle">Nhà cung cấp này có danh mục Phim và Series riêng.</string>
   <string name="vod_unavailable_title">VOD không khả dụng</string>
 

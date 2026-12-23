@@ -418,6 +418,13 @@
   <string name="vod_rating_tmdb">TMDb</string>
   <string name="vod_sync_needed_subtitle">重新整理此供應商，以將電影和影集匯入媒體庫。</string>
   <string name="vod_sync_needed_title">需要同步</string>
+    <string name="vod_importing_title">正在匯入…</string>
+    <string name="vod_importing_subtitle">內容抵達後會顯示在這裡。</string>
+    <string name="vod_refresh_now">立即重新整理</string>
+    <string name="vod_refresh_failed_subtitle">上次重新整理失敗。請檢查網路連線後再試一次。</string>
+    <string name="vod_nothing_imported_subtitle">上次重新整理未取得任何內容。如果應該有內容，請再重新整理一次。</string>
+    <string name="vod_no_movies_from_provider">此供應商沒有電影</string>
+    <string name="vod_no_series_from_provider">此供應商沒有影集</string>
   <string name="vod_unavailable_subtitle">此供應商分別提供電影和影集目錄。</string>
   <string name="vod_unavailable_title">VOD 無法使用</string>
 

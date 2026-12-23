@@ -418,6 +418,13 @@
   <string name="vod_rating_tmdb">TMDb</string>
   <string name="vod_sync_needed_subtitle">Perbarui penyedia ini untuk mengimpor film dan serial ke pustaka.</string>
   <string name="vod_sync_needed_title">Sinkronisasi diperlukan</string>
+    <string name="vod_importing_title">Mengimpor…</string>
+    <string name="vod_importing_subtitle">Judul muncul di sini begitu diterima.</string>
+    <string name="vod_refresh_now">Segarkan sekarang</string>
+    <string name="vod_refresh_failed_subtitle">Penyegaran terakhir gagal. Periksa koneksi Anda lalu coba lagi.</string>
+    <string name="vod_nothing_imported_subtitle">Penyegaran terakhir selesai tanpa hasil. Segarkan lagi jika Anda mengharapkannya.</string>
+    <string name="vod_no_movies_from_provider">Tidak ada film dari penyedia ini</string>
+    <string name="vod_no_series_from_provider">Tidak ada serial dari penyedia ini</string>
   <string name="vod_unavailable_subtitle">Penyedia ini mengekspos katalog Film dan Serial yang terpisah.</string>
   <string name="vod_unavailable_title">VOD tidak tersedia</string>
 

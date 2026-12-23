@@ -418,6 +418,13 @@
   <string name="vod_rating_tmdb">TMDb</string>
   <string name="vod_sync_needed_subtitle">刷新此提供商以将电影和剧集导入库。</string>
   <string name="vod_sync_needed_title">需要同步</string>
+    <string name="vod_importing_title">正在导入…</string>
+    <string name="vod_importing_subtitle">内容到达后会显示在这里。</string>
+    <string name="vod_refresh_now">立即刷新</string>
+    <string name="vod_refresh_failed_subtitle">上次刷新失败。请检查网络连接后重试。</string>
+    <string name="vod_nothing_imported_subtitle">上次刷新未获得任何内容。如果应该有内容，请再次刷新。</string>
+    <string name="vod_no_movies_from_provider">该提供商没有电影</string>
+    <string name="vod_no_series_from_provider">该提供商没有剧集</string>
   <string name="vod_unavailable_subtitle">此提供商分别提供电影和剧集目录。</string>
   <string name="vod_unavailable_title">VOD 不可用</string>
 

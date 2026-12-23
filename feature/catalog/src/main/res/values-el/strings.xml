@@ -418,6 +418,13 @@
   <string name="vod_rating_tmdb">TMDb</string>
   <string name="vod_sync_needed_subtitle">Ανανεώστε αυτόν τον πάροχο για εισαγωγή ταινιών και σειρών στη βιβλιοθήκη.</string>
   <string name="vod_sync_needed_title">Απαιτείται συγχρονισμός</string>
+    <string name="vod_importing_title">Εισαγωγή…</string>
+    <string name="vod_importing_subtitle">Οι τίτλοι εμφανίζονται εδώ καθώς φτάνουν.</string>
+    <string name="vod_refresh_now">Ανανέωση τώρα</string>
+    <string name="vod_refresh_failed_subtitle">Η τελευταία ανανέωση απέτυχε. Ελέγξτε τη σύνδεση και δοκιμάστε ξανά.</string>
+    <string name="vod_nothing_imported_subtitle">Η τελευταία ανανέωση ολοκληρώθηκε χωρίς κανέναν. Ανανεώστε ξανά αν περιμένατε κάποιους.</string>
+    <string name="vod_no_movies_from_provider">Δεν υπάρχουν ταινίες από αυτόν τον πάροχο</string>
+    <string name="vod_no_series_from_provider">Δεν υπάρχουν σειρές από αυτόν τον πάροχο</string>
   <string name="vod_unavailable_subtitle">Αυτός ο πάροχος εκθέτει ξεχωριστούς καταλόγους Ταινιών και Σειρών.</string>
   <string name="vod_unavailable_title">Το VOD δεν είναι διαθέσιμο</string>
 

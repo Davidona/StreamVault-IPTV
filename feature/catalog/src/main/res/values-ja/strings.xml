@@ -418,6 +418,13 @@
   <string name="vod_rating_tmdb">TMDb</string>
   <string name="vod_sync_needed_subtitle">このプロバイダーを更新して映画とシリーズをライブラリに取り込みます。</string>
   <string name="vod_sync_needed_title">同期が必要</string>
+    <string name="vod_importing_title">インポート中…</string>
+    <string name="vod_importing_subtitle">取得した作品から順にここに表示されます。</string>
+    <string name="vod_refresh_now">今すぐ更新</string>
+    <string name="vod_refresh_failed_subtitle">前回の更新に失敗しました。接続を確認してもう一度お試しください。</string>
+    <string name="vod_nothing_imported_subtitle">前回の更新では1件もありませんでした。あるはずの場合はもう一度更新してください。</string>
+    <string name="vod_no_movies_from_provider">このプロバイダーに映画はありません</string>
+    <string name="vod_no_series_from_provider">このプロバイダーにシリーズはありません</string>
   <string name="vod_unavailable_subtitle">このプロバイダーは映画とシリーズのカタログを別々に提供しています。</string>
   <string name="vod_unavailable_title">VOD は利用できません</string>
 
