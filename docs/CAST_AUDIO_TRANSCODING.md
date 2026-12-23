@@ -48,7 +48,8 @@ provider ──HTTP──▶ phone: headless ExoPlayer (app's data-source stack)
    `MediaCodecAudioRenderer`) with a custom **`AacEncodingAudioSink`** instead of the
    `AudioTrack` sink. It is modelled on the existing `LiveAudioTapAudioSink`. It takes 16-bit PCM,
    downmixes to stereo with Media3's `ChannelMixingAudioProcessor`, and encodes AAC-LC
-   48 kHz / 192 kb/s with `MediaCodec` (`c2.android.aac.encoder` exists on every device). The sink
+   48 kHz / 192 kb/s with `MediaCodec` (`c2.android.aac.encoder` exists on every device). Input at
+   88.2 to 192 kHz is first brought down to 44.1 or 48 kHz by a whole factor. The sink
    reports its position from the PCM it consumed, so it acts as the player clock.
 4. **Muxer.** *As built:* Media3 `FragmentedMp4Muxer` (new dependency
    `androidx.media3:media3-muxer:1.11.0`, same version as the rest of Media3) writes only the init

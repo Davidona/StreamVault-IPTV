@@ -291,6 +291,7 @@ All notable product changes are recorded in this document.
 - The guide now tells you when a programme reminder could not be set or removed.
 - Casting with audio conversion is less likely to stall or drop with the phone's screen off on Android 10 to 13.
 - A live channel cast with converted audio can now be paused on the TV for longer without losing its place.
+- Casting a file with 88.2 to 192 kHz audio now sends the sound instead of playing without it.
 
 ## [1.3.0]
 
