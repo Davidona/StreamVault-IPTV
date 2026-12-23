@@ -396,13 +396,16 @@ internal class BallDontLieProvider(
     private fun mapGame(
         element: JsonElement,
         sport: SportApi,
-        requestedDates: List<LocalDate>,
+        // Null for a single-game lookup, which was not asked for by date.
+        requestedDates: List<LocalDate>?,
     ): GameSnapshot {
         val obj = element.asJsonObject
         val rawId = obj.text("id")?.takeIf(NUMERIC_ID::matches) ?: throw IllegalArgumentException()
         val start = (obj.text("datetime") ?: obj.text("date"))?.let(::parseInstant)
         val rawDate = obj.text("date")?.let(::parseDate)
-        if (start == null && rawDate != null && rawDate !in requestedDates) throw IllegalArgumentException()
+        if (start == null && rawDate != null && requestedDates != null && rawDate !in requestedDates) {
+            throw IllegalArgumentException()
+        }
         val home = competitor(obj, sport, listOf("home_team", "homeTeam"), listOf("home_team_id", "homeTeamId"), ProviderCompetitorRole.HOME)
         val away = competitor(
             obj,
@@ -454,7 +457,7 @@ internal class BallDontLieProvider(
                     ?.let { if (it.isJsonArray) it.asJsonArray.firstOrNull() else it }
                     ?: return invalidResponse()
                 val mapped = runCatching {
-                    mapGame(element, sport, emptyList())
+                    mapGame(element, sport, requestedDates = null)
                 }.getOrNull() ?: return invalidResponse()
                 SportsProviderResult.Success(mapped)
             }

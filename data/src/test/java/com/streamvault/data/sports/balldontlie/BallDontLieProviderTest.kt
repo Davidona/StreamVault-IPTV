@@ -164,6 +164,27 @@ class BallDontLieProviderTest {
     }
 
     @Test
+    fun `a single-game lookup accepts a game that has only a date`() = runTest {
+        val game = JsonParser.parseString(readFixture("balldontlie_nba_games.json"))
+            .asJsonObject.getAsJsonArray("data").single().asJsonObject
+        game.remove("datetime")
+        game.addProperty("date", "2026-10-17")
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse =
+                when (request.requestUrl?.encodedPath) {
+                    "/account/v1/subscriptions" -> fixture("balldontlie_subscriptions.json")
+                    "/v1/games/15907925" -> MockResponse().setBody("""{"data":$game}""")
+                    else -> MockResponse().setResponseCode(404)
+                }
+        }
+        val provider = adapter(FakeStore(config("nba"), credentials()))
+
+        val scores = provider.liveScores(ProviderScoreRequest(setOf("nba:15907925")))
+
+        assertThat((scores as SportsProviderResult.Success).value.items).hasSize(1)
+    }
+
+    @Test
     fun `a sport with only later games gives an empty list, and a wider request still sees them`() = runTest {
         val provider = adapter(FakeStore(config("nba"), credentials()))
         val from = Instant.parse("2026-10-17T00:00:00Z")
