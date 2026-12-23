@@ -7,6 +7,7 @@ import com.streamvault.domain.model.SyncMetadata
 import com.streamvault.domain.model.VodSyncMode
 import com.streamvault.domain.model.XmltvTimezonePolicy
 import com.streamvault.domain.model.EpgSourceOrigin
+import com.streamvault.domain.model.GuideSourcePolicy
 import com.streamvault.domain.model.ProviderEpgSourceAssignment
 import com.streamvault.domain.repository.EpgSourceRepository
 import com.streamvault.domain.repository.SyncMetadataRepository
@@ -75,7 +76,7 @@ internal class M3uCatalogSyncExecutor(
             movieCount = if (movies) stats.movieCount else metadata.movieCount
         ))
         val warnings = stats.warnings.toMutableList()
-        if (provider.epgUrl.isBlank()) assignPlaylistEpgSources(provider, stats, warnings)
+        assignPlaylistEpgSources(provider, stats, warnings)
         return SyncOutcome(partial = warnings.any { !SyncMessages.isNotice(it) }, warnings = warnings.distinct(),
             activation = SyncActivation.ACTIVATED_CATALOG)
     }
@@ -110,9 +111,7 @@ internal class M3uCatalogSyncExecutor(
             }
             stagedMutations = stats.liveCount + stats.movieCount
             warnings += stats.warnings
-            if (provider.epgUrl.isBlank()) {
-                assignPlaylistEpgSources(provider, stats, warnings)
-            }
+            assignPlaylistEpgSources(provider, stats, warnings)
             metadata = metadata.copy(
                 lastLiveSync = now,
                 lastLiveSuccess = now,
@@ -246,6 +245,11 @@ internal class M3uCatalogSyncExecutor(
         stats: M3uImportStats,
         warnings: MutableList<String>
     ) {
+        // An EPG URL entered on the provider replaces the guide named by the playlist header.
+        if (provider.epgUrl.isNotBlank()) {
+            removeReplacedPlaylistSources(provider, stats.header.tvgUrls.toSet(), warnings)
+            return
+        }
         val existingSourcesByUrl = epgSourceRepository.getAllSources().first().associateBy { it.url }
         val currentAssignments = epgSourceRepository.getAssignmentsForProvider(provider.id).first()
         val assignedSourceIds = currentAssignments.mapTo(mutableSetOf()) { it.epgSourceId }
@@ -305,6 +309,33 @@ internal class M3uCatalogSyncExecutor(
         cleanupOrphanedPlaylistSources()
     }
 
+    private suspend fun removeReplacedPlaylistSources(
+        provider: Provider,
+        headerUrls: Set<String>,
+        warnings: MutableList<String>
+    ) {
+        // With an external-only or disabled policy the entered URL is never loaded, so the header
+        // guide is still the one in use.
+        if (provider.guideSourcePolicy == GuideSourcePolicy.EXTERNAL_ONLY ||
+            provider.guideSourcePolicy == GuideSourcePolicy.DISABLED
+        ) return
+        try {
+            val assignments = epgSourceRepository.getAssignmentsForProvider(provider.id).first()
+            val sharedSourceIds = assignments
+                .filter { it.epgSourceOrigin == EpgSourceOrigin.PLAYLIST }
+                .map { it.epgSourceId }
+                .filter { sourceId -> epgSourceRepository.getProviderIdsForSource(sourceId).any { it != provider.id } }
+                .toSet()
+            val replaced = playlistAssignmentsReplacedByEpgUrl(assignments, provider.epgUrl, headerUrls, sharedSourceIds)
+            replaced.forEach { epgSourceRepository.unassignSourceFromProvider(provider.id, it.epgSourceId) }
+            if (replaced.isNotEmpty()) cleanupOrphanedPlaylistSources()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            warnings += syncMessage(SyncMessageCode.WARN_M3U_EPG_SOURCE_REMOVE_FAILED, sanitizeThrowableMessage(e))
+        }
+    }
+
     private suspend fun cleanupOrphanedPlaylistSources() {
         // Unassigned PLAYLIST sources that nobody references any more are dead weight (their
         // channels and programmes would otherwise live forever); best-effort, maintenance retries.
@@ -334,4 +365,20 @@ internal fun playlistAssignmentsToRemove(
     return currentAssignments.filter {
         it.epgSourceOrigin == EpgSourceOrigin.PLAYLIST && it.epgSourceUrl !in headerUrls
     }
+}
+
+/**
+ * The header-derived assignments that the provider's own EPG URL takes over from. A playlist source
+ * this header does not name but another provider uses was added here by hand, so it stays; so does
+ * a source at the entered address itself, which also matches channels by name.
+ */
+internal fun playlistAssignmentsReplacedByEpgUrl(
+    currentAssignments: List<ProviderEpgSourceAssignment>,
+    epgUrl: String,
+    headerUrls: Set<String>,
+    sharedSourceIds: Set<Long>
+): List<ProviderEpgSourceAssignment> = currentAssignments.filter {
+    it.epgSourceOrigin == EpgSourceOrigin.PLAYLIST &&
+        it.epgSourceUrl != epgUrl.trim() &&
+        (it.epgSourceUrl in headerUrls || it.epgSourceId !in sharedSourceIds)
 }

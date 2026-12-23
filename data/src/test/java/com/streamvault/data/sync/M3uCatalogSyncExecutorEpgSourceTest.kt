@@ -5,6 +5,7 @@ import com.streamvault.data.parser.M3uParser
 import com.streamvault.domain.model.EpgSource
 import com.streamvault.domain.model.EpgSourceOrigin
 import com.streamvault.domain.model.LegacyProvider
+import com.streamvault.domain.model.ProviderEpgSourceAssignment
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.repository.EpgSourceRepository
@@ -60,5 +61,27 @@ class M3uCatalogSyncExecutorEpgSourceTest {
         )
 
         assertThat(events).containsExactly("assign:42", "cleanup").inOrder()
+    }
+
+    @Test
+    fun `an entered EPG URL removes header guides and keeps the ones added by hand`() {
+        fun assignment(id: Long, url: String, origin: EpgSourceOrigin = EpgSourceOrigin.PLAYLIST) =
+            ProviderEpgSourceAssignment(providerId = 7L, epgSourceId = id, epgSourceUrl = url, epgSourceOrigin = origin)
+        val assignments = listOf(
+            assignment(1L, "https://header"),
+            assignment(2L, "https://older-header"),
+            assignment(3L, "https://other-playlist"),
+            assignment(4L, "https://mine", EpgSourceOrigin.USER),
+            assignment(5L, "https://entered")
+        )
+
+        val replaced = playlistAssignmentsReplacedByEpgUrl(
+            assignments,
+            epgUrl = "https://entered",
+            headerUrls = setOf("https://header", "https://entered"),
+            sharedSourceIds = setOf(1L, 3L)
+        )
+
+        assertThat(replaced.map { it.epgSourceId }).containsExactly(1L, 2L)
     }
 }
