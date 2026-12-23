@@ -575,6 +575,8 @@
   <string name="sync_msg_section_movies">Фильмы</string>
   <string name="sync_msg_section_series">Сериалы</string>
   <string name="sync_msg_section_epg">Телегид</string>
+  <string name="sync_msg_sync_failed">Последняя синхронизация не удалась. Попробуйте синхронизировать ещё раз.</string>
+  <string name="sync_msg_sync_warning">Последняя синхронизация завершилась с ошибками.</string>
   <string name="sync_msg_m3u_epg_url_too_long">Слишком длинный URL телегида из заголовка плейлиста проигнорирован.</string>
   <string name="sync_msg_m3u_epg_url_unsupported">Неподдерживаемый URL телегида из заголовка плейлиста проигнорирован.</string>
   <plurals name="sync_msg_m3u_insecure_streams">

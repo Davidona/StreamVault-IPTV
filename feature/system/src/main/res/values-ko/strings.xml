@@ -97,6 +97,7 @@
     <string name="plugins_deactivate_confirm">비활성화</string>
     <string name="plugins_review_settings">강조 표시된 플러그인 설정을 확인하세요</string>
     <string name="plugins_operation_running">플러그인 작업이 아직 실행 중입니다</string>
+    <string name="plugins_load_failed">설치된 플러그인을 확인할 수 없습니다. 다시 시도하세요.</string>
     <string name="downloads_section_movies">영화</string>
     <string name="downloads_section_other_episodes">기타 에피소드</string>
   <string name="welcome_phone_title">어디서나 즐기는 프리미엄 IPTV</string>

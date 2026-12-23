@@ -103,6 +103,7 @@
     <string name="plugins_deactivate_confirm">Вимкнути</string>
     <string name="plugins_review_settings">Перевірте виділені налаштування плагіна</string>
     <string name="plugins_operation_running">Операція з плагіном ще виконується</string>
+    <string name="plugins_load_failed">Не вдалося перевірити встановлені плагіни. Повторіть спробу.</string>
     <string name="downloads_section_movies">Фільми</string>
     <string name="downloads_section_other_episodes">Інші серії</string>
   <string name="welcome_phone_title">Преміум IPTV, де б ви не були</string>

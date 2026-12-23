@@ -1,5 +1,6 @@
 ﻿package com.streamvault.feature.catalog.presentation.vod
 
+import android.util.Log
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -811,6 +812,11 @@ class VodViewModel @Inject constructor(
                         generation == portalSearchGeneration &&
                         activeProvider.value?.id == providerId
                     ) {
+                        // The screen shows a translated message; the technical text is only logged.
+                        runCatching {
+                            Log.w("VodViewModel", "Portal search failed: " +
+                                result.message.replace(Regex("[a-zA-Z][a-zA-Z0-9+.-]*://\\S+"), "<address>"))
+                        }
                         portalSearch.value = portalSearch.value.copy(
                             isLoading = false,
                             error = result.message

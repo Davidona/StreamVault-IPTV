@@ -99,6 +99,7 @@
     <string name="plugins_deactivate_confirm">Deactivate</string>
     <string name="plugins_review_settings">Review the highlighted plugin settings</string>
     <string name="plugins_operation_running">Plugin operation is still running</string>
+    <string name="plugins_load_failed">Could not check the installed plugins. Try again.</string>
     <string name="downloads_section_movies">Movies</string>
     <string name="downloads_section_other_episodes">Other episodes</string>
     <string name="welcome_phone_title">Premium IPTV, wherever you are</string>

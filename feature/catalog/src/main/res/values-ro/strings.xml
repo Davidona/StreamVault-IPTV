@@ -566,6 +566,8 @@
   <string name="sync_msg_section_movies">Filme</string>
   <string name="sync_msg_section_series">Seriale</string>
   <string name="sync_msg_section_epg">Ghid TV</string>
+  <string name="sync_msg_sync_failed">Ultima sincronizare a eșuat. Încercați să sincronizați din nou.</string>
+  <string name="sync_msg_sync_warning">Ultima sincronizare s-a încheiat cu probleme.</string>
   <string name="sync_msg_m3u_epg_url_too_long">A fost ignorat un URL de ghid prea lung din antetul listei de redare.</string>
   <string name="sync_msg_m3u_epg_url_unsupported">A fost ignorat un URL de ghid neacceptat din antetul listei de redare.</string>
   <plurals name="sync_msg_m3u_insecure_streams">

@@ -99,6 +99,7 @@
     <string name="plugins_deactivate_confirm">निष्क्रिय करें</string>
     <string name="plugins_review_settings">हाइलाइट की गई प्लगइन सेटिंग की समीक्षा करें</string>
     <string name="plugins_operation_running">प्लगइन ऑपरेशन अभी चल रहा है</string>
+    <string name="plugins_load_failed">इंस्टॉल किए गए प्लगइन जाँचे नहीं जा सके। फिर कोशिश करें।</string>
     <string name="downloads_section_movies">फ़िल्में</string>
     <string name="downloads_section_other_episodes">अन्य एपिसोड</string>
   <string name="welcome_phone_title">प्रीमियम IPTV, जहाँ भी आप हों</string>

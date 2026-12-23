@@ -548,6 +548,8 @@
   <string name="sync_msg_section_movies">영화</string>
   <string name="sync_msg_section_series">시리즈</string>
   <string name="sync_msg_section_epg">편성표</string>
+  <string name="sync_msg_sync_failed">마지막 동기화에 실패했습니다. 다시 동기화해 보세요.</string>
+  <string name="sync_msg_sync_warning">마지막 동기화가 일부 문제와 함께 완료되었습니다.</string>
   <string name="sync_msg_m3u_epg_url_too_long">재생목록 헤더의 너무 긴 편성표 URL을 무시했습니다.</string>
   <string name="sync_msg_m3u_epg_url_unsupported">재생목록 헤더의 지원되지 않는 편성표 URL을 무시했습니다.</string>
   <plurals name="sync_msg_m3u_insecure_streams">

@@ -557,6 +557,8 @@
   <string name="sync_msg_section_movies">Filme</string>
   <string name="sync_msg_section_series">Serien</string>
   <string name="sync_msg_section_epg">TV-Programm</string>
+  <string name="sync_msg_sync_failed">Die letzte Synchronisierung ist fehlgeschlagen. Synchronisiere erneut.</string>
+  <string name="sync_msg_sync_warning">Bei der letzten Synchronisierung sind Probleme aufgetreten.</string>
   <string name="sync_msg_m3u_epg_url_too_long">Eine zu lange Programm-URL aus dem Playlist-Header wurde ignoriert.</string>
   <string name="sync_msg_m3u_epg_url_unsupported">Eine nicht unterstützte Programm-URL aus dem Playlist-Header wurde ignoriert.</string>
   <plurals name="sync_msg_m3u_insecure_streams">

@@ -99,6 +99,7 @@
     <string name="plugins_deactivate_confirm">Deaktiver</string>
     <string name="plugins_review_settings">Se gjennom de uthevede innstillingene for programtillegget</string>
     <string name="plugins_operation_running">Operasjonen for programtillegget pågår fortsatt</string>
+    <string name="plugins_load_failed">Kunne ikke kontrollere de installerte programtilleggene. Prøv igjen.</string>
     <string name="downloads_section_movies">Filmer</string>
     <string name="downloads_section_other_episodes">Andre episoder</string>
   <string name="welcome_phone_title">Premium IPTV, uansett hvor du er</string>

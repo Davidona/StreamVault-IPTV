@@ -97,6 +97,7 @@
     <string name="plugins_deactivate_confirm">無効にする</string>
     <string name="plugins_review_settings">強調表示されたプラグイン設定を確認してください</string>
     <string name="plugins_operation_running">プラグインの操作はまだ実行中です</string>
+    <string name="plugins_load_failed">インストール済みのプラグインを確認できませんでした。もう一度お試しください。</string>
     <string name="downloads_section_movies">映画</string>
     <string name="downloads_section_other_episodes">その他のエピソード</string>
   <string name="welcome_phone_title">どこでも楽しめるプレミアムIPTV</string>

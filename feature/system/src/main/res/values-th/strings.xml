@@ -97,6 +97,7 @@
     <string name="plugins_deactivate_confirm">ปิดใช้งาน</string>
     <string name="plugins_review_settings">ตรวจสอบการตั้งค่าปลั๊กอินที่ไฮไลต์ไว้</string>
     <string name="plugins_operation_running">การดำเนินการของปลั๊กอินยังคงทำงานอยู่</string>
+    <string name="plugins_load_failed">ตรวจสอบปลั๊กอินที่ติดตั้งไว้ไม่ได้ ลองอีกครั้ง</string>
     <string name="downloads_section_movies">ภาพยนตร์</string>
     <string name="downloads_section_other_episodes">ตอนอื่นๆ</string>
   <string name="welcome_phone_title">IPTV พรีเมียม ไม่ว่าคุณจะอยู่ที่ไหน</string>

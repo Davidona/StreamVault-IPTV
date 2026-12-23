@@ -103,6 +103,7 @@
     <string name="plugins_deactivate_confirm">Dezaktywuj</string>
     <string name="plugins_review_settings">Sprawdź wyróżnione ustawienia wtyczki</string>
     <string name="plugins_operation_running">Operacja wtyczki jest nadal w toku</string>
+    <string name="plugins_load_failed">Nie udało się sprawdzić zainstalowanych wtyczek. Spróbuj ponownie.</string>
     <string name="downloads_section_movies">Filmy</string>
     <string name="downloads_section_other_episodes">Pozostałe odcinki</string>
   <string name="welcome_phone_title">Premium IPTV, gdziekolwiek jesteś</string>

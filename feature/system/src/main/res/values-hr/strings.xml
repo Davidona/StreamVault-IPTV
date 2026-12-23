@@ -101,6 +101,7 @@
     <string name="plugins_deactivate_confirm">Deaktiviraj</string>
     <string name="plugins_review_settings">Pregledajte istaknute postavke dodatka</string>
     <string name="plugins_operation_running">Operacija dodatka još traje</string>
+    <string name="plugins_load_failed">Instalirane dodatke nije bilo moguće provjeriti. Pokušajte ponovno.</string>
     <string name="downloads_section_movies">Filmovi</string>
     <string name="downloads_section_other_episodes">Ostale epizode</string>
   <string name="welcome_phone_title">Premium IPTV, gdje god bili</string>

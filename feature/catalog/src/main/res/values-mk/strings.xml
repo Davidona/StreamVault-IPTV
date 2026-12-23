@@ -543,6 +543,8 @@
   <string name="sync_msg_section_movies">Филмови</string>
   <string name="sync_msg_section_series">Серии</string>
   <string name="sync_msg_section_epg">ТВ водич</string>
+  <string name="sync_msg_sync_failed">Последната синхронизација не успеа. Обидете се повторно да синхронизирате.</string>
+  <string name="sync_msg_sync_warning">Последната синхронизација заврши со проблеми.</string>
   <string name="sync_msg_m3u_epg_url_too_long">Игнориран е премногу долг URL на водичот од заглавието на плејлистата.</string>
   <string name="sync_msg_m3u_epg_url_unsupported">Игнориран е неподдржан URL на водичот од заглавието на плејлистата.</string>
   <plurals name="sync_msg_m3u_insecure_streams">

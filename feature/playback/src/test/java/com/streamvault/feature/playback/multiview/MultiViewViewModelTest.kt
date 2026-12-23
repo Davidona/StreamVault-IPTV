@@ -273,6 +273,25 @@ class MultiViewViewModelTest {
     }
 
     @Test
+    fun `a tile that cannot start shows no technical text`() {
+        kotlinx.coroutines.runBlocking {
+            whenever(channels.getStreamInfo(any(), any()))
+                .thenReturn(com.streamvault.domain.model.Result.error("Unable to resolve host example.test"))
+        }
+        manager.setSlots(listOf(channel(1), null, null, null))
+        val viewModel = createViewModel()
+        dispatcher.scheduler.runCurrent()
+
+        viewModel.initSlots()
+        dispatcher.scheduler.advanceTimeBy(5_000)
+        dispatcher.scheduler.runCurrent()
+
+        assertThat(viewModel.uiState.value.slots[0].hasError).isTrue()
+        assertThat(viewModel.uiState.value.slots[0].errorMessage).isNull()
+        clear(viewModel)
+    }
+
+    @Test
     fun engineError_leavesTheTileOnceTheSameEnginePreparesAgain() {
         val engine: PlayerEngine = mock()
         val failed = MultiViewSlot(index = 0, channel = channel(1))

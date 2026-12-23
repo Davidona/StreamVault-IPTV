@@ -97,6 +97,7 @@
     <string name="plugins_deactivate_confirm">停用</string>
     <string name="plugins_review_settings">請檢查標示的外掛程式設定</string>
     <string name="plugins_operation_running">外掛程式作業仍在執行</string>
+    <string name="plugins_load_failed">無法檢查已安裝的外掛程式。請再試一次。</string>
     <string name="downloads_section_movies">電影</string>
     <string name="downloads_section_other_episodes">其他集數</string>
   <string name="welcome_phone_title">頂級 IPTV，隨時隨地</string>

@@ -561,6 +561,8 @@
   <string name="sync_msg_section_movies">Filmy</string>
   <string name="sync_msg_section_series">Seriály</string>
   <string name="sync_msg_section_epg">TV program</string>
+  <string name="sync_msg_sync_failed">Posledná synchronizácia zlyhala. Skúste synchronizovať znova.</string>
+  <string name="sync_msg_sync_warning">Posledná synchronizácia sa skončila s problémami.</string>
   <string name="sync_msg_m3u_epg_url_too_long">Príliš dlhá adresa URL programu z hlavičky zoznamu skladieb bola ignorovaná.</string>
   <string name="sync_msg_m3u_epg_url_unsupported">Nepodporovaná adresa URL programu z hlavičky zoznamu skladieb bola ignorovaná.</string>
   <plurals name="sync_msg_m3u_insecure_streams">

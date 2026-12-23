@@ -575,6 +575,8 @@
   <string name="sync_msg_section_movies">Фільми</string>
   <string name="sync_msg_section_series">Серіали</string>
   <string name="sync_msg_section_epg">ТВ-програма</string>
+  <string name="sync_msg_sync_failed">Остання синхронізація не вдалася. Спробуйте синхронізувати ще раз.</string>
+  <string name="sync_msg_sync_warning">Остання синхронізація завершилася з проблемами.</string>
   <string name="sync_msg_m3u_epg_url_too_long">Надто довгу URL-адресу телепрограми із заголовка плейлиста проігноровано.</string>
   <string name="sync_msg_m3u_epg_url_unsupported">Непідтримувану URL-адресу телепрограми із заголовка плейлиста проігноровано.</string>
   <plurals name="sync_msg_m3u_insecure_streams">

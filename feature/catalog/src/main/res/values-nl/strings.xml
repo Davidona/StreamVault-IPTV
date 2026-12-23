@@ -557,6 +557,8 @@
   <string name="sync_msg_section_movies">Films</string>
   <string name="sync_msg_section_series">Series</string>
   <string name="sync_msg_section_epg">Tv-gids</string>
+  <string name="sync_msg_sync_failed">De laatste synchronisatie is mislukt. Probeer opnieuw te synchroniseren.</string>
+  <string name="sync_msg_sync_warning">De laatste synchronisatie is met problemen voltooid.</string>
   <string name="sync_msg_m3u_epg_url_too_long">Een te lange gids-URL uit de playlistheader is genegeerd.</string>
   <string name="sync_msg_m3u_epg_url_unsupported">Een niet-ondersteunde gids-URL uit de playlistheader is genegeerd.</string>
   <plurals name="sync_msg_m3u_insecure_streams">

@@ -99,6 +99,7 @@
     <string name="plugins_deactivate_confirm">Poista käytöstä</string>
     <string name="plugins_review_settings">Tarkista korostetut laajennuksen asetukset</string>
     <string name="plugins_operation_running">Laajennuksen toiminto on vielä käynnissä</string>
+    <string name="plugins_load_failed">Asennettuja laajennuksia ei voitu tarkistaa. Yritä uudelleen.</string>
     <string name="downloads_section_movies">Elokuvat</string>
     <string name="downloads_section_other_episodes">Muut jaksot</string>
   <string name="welcome_phone_title">Premium-IPTV, missä tahansa</string>

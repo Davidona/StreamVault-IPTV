@@ -1,5 +1,6 @@
 package com.streamvault.feature.playback.multiview
 
+import android.util.Log
 import android.app.ActivityManager
 import android.content.Context
 import android.media.AudioManager
@@ -520,13 +521,16 @@ class MultiViewViewModel @Inject constructor(
                 val isCancellation = e is kotlinx.coroutines.CancellationException
                 if (!isCancellation) {
                     slotErrorJobs.remove(index)?.cancel()
+                    // Only the type is logged: the message can contain the stream address.
+                    runCatching { Log.w("MultiViewViewModel", "Tile $index failed to start: ${e.javaClass.simpleName}") }
                     if (initVersion == slotInitVersion && slotGen == slotGenerations.getOrDefault(index, 0L)) {
                         slot.channel?.let { failedTileChannels[index] = it.id }
                         updateSlot(index) {
                             it.copy(
                                 isLoading = false,
                                 hasError = true,
-                                errorMessage = e.message,
+                                // The tile's own title says the stream failed, in the app's language.
+                                errorMessage = null,
                                 playerEngine = null
                             )
                         }

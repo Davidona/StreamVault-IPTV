@@ -543,6 +543,8 @@
   <string name="sync_msg_section_movies">फ़िल्में</string>
   <string name="sync_msg_section_series">सीरीज़</string>
   <string name="sync_msg_section_epg">ईपीजी</string>
+  <string name="sync_msg_sync_failed">पिछला सिंक विफल रहा। फिर से सिंक करके देखें।</string>
+  <string name="sync_msg_sync_warning">पिछला सिंक कुछ समस्याओं के साथ पूरा हुआ।</string>
   <string name="sync_msg_m3u_epg_url_too_long">प्लेलिस्ट हेडर के बहुत लंबे गाइड URL को अनदेखा किया गया।</string>
   <string name="sync_msg_m3u_epg_url_unsupported">प्लेलिस्ट हेडर के असमर्थित गाइड URL को अनदेखा किया गया।</string>
   <plurals name="sync_msg_m3u_insecure_streams">

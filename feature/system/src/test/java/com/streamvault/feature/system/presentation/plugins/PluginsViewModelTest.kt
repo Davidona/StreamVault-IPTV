@@ -52,6 +52,19 @@ class PluginsViewModelTest {
     }
 
     @Test
+    fun refreshFailureShowsATranslatedMessageInsteadOfTheExceptionText() = runTest {
+        val port = mock<SystemPluginManagementPort>()
+        wheneverBlocking { port.discoverPlugins() }.thenThrow(IllegalStateException("binder died"))
+        wheneverBlocking { port.providerSources() }.thenReturn(emptyList())
+
+        val viewModel = PluginsViewModel(port, fakeSystemContext())
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.userMessage)
+            .isEqualTo(fakeSystemString(com.streamvault.feature.system.R.string.plugins_load_failed))
+    }
+
+    @Test
     fun blankInstallUrlPublishesExistingValidationMessage() = runTest {
         val port = mock<SystemPluginManagementPort>()
         wheneverBlocking { port.discoverPlugins() }.thenReturn(emptyList())

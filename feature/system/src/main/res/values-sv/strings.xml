@@ -99,6 +99,7 @@
     <string name="plugins_deactivate_confirm">Inaktivera</string>
     <string name="plugins_review_settings">Granska de markerade tilläggsinställningarna</string>
     <string name="plugins_operation_running">Tilläggsåtgärden pågår fortfarande</string>
+    <string name="plugins_load_failed">Det gick inte att kontrollera installerade insticksprogram. Försök igen.</string>
     <string name="downloads_section_movies">Filmer</string>
     <string name="downloads_section_other_episodes">Övriga avsnitt</string>
   <string name="welcome_phone_title">Premium-IPTV, var du än är</string>

@@ -534,6 +534,8 @@
   <string name="sync_msg_section_movies">電影</string>
   <string name="sync_msg_section_series">影集</string>
   <string name="sync_msg_section_epg">EPG</string>
+  <string name="sync_msg_sync_failed">上次同步失敗。請重新同步。</string>
+  <string name="sync_msg_sync_warning">上次同步已完成，但出現一些問題。</string>
   <string name="sync_msg_m3u_epg_url_too_long">已忽略播放清單標頭中過長的節目表網址。</string>
   <string name="sync_msg_m3u_epg_url_unsupported">已忽略播放清單標頭中不支援的節目表網址。</string>
   <plurals name="sync_msg_m3u_insecure_streams">

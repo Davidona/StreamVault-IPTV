@@ -552,6 +552,8 @@
   <string name="sync_msg_section_movies">Филмови</string>
   <string name="sync_msg_section_series">Серије</string>
   <string name="sync_msg_section_epg">ЕПГ</string>
+  <string name="sync_msg_sync_failed">Последња синхронизација није успела. Покушајте поново да синхронизујете.</string>
+  <string name="sync_msg_sync_warning">Последња синхронизација је завршена са проблемима.</string>
   <string name="sync_msg_m3u_epg_url_too_long">Занемарена је предугачка адреса водича из заглавља листе за репродукцију.</string>
   <string name="sync_msg_m3u_epg_url_unsupported">Занемарена је неподржана адреса водича из заглавља листе за репродукцију.</string>
   <plurals name="sync_msg_m3u_insecure_streams">

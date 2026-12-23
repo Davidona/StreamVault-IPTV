@@ -99,6 +99,7 @@
     <string name="plugins_deactivate_confirm">I-deactivate</string>
     <string name="plugins_review_settings">Suriin ang mga naka-highlight na setting ng plugin</string>
     <string name="plugins_operation_running">Tumatakbo pa ang operasyon ng plugin</string>
+    <string name="plugins_load_failed">Hindi masuri ang mga naka-install na plugin. Subukan ulit.</string>
     <string name="downloads_section_movies">Mga Pelikula</string>
     <string name="downloads_section_other_episodes">Iba pang episode</string>
   <string name="welcome_phone_title">Premium IPTV, saan ka man naroroon</string>

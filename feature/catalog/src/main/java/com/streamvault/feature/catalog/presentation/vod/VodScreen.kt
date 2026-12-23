@@ -530,7 +530,7 @@ private fun SelectedVodCategory(
                     item(key = "vod_search_error", span = { GridItemSpan(maxLineSpan) }) {
                         AppMessageState(
                             title = stringResource(R.string.search_title),
-                            subtitle = error
+                            subtitle = stringResource(R.string.search_error_subtitle)
                         )
                     }
                 }

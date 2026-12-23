@@ -557,6 +557,8 @@
   <string name="sync_msg_section_movies">Filmer</string>
   <string name="sync_msg_section_series">Serier</string>
   <string name="sync_msg_section_epg">EPG</string>
+  <string name="sync_msg_sync_failed">Den senaste synkroniseringen misslyckades. Försök synkronisera igen.</string>
+  <string name="sync_msg_sync_warning">Den senaste synkroniseringen slutfördes med problem.</string>
   <string name="sync_msg_m3u_epg_url_too_long">En alltför lång guide-URL i spellistans huvud ignorerades.</string>
   <string name="sync_msg_m3u_epg_url_unsupported">En guide-URL som inte stöds i spellistans huvud ignorerades.</string>
   <plurals name="sync_msg_m3u_insecure_streams">

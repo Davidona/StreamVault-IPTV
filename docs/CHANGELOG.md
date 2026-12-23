@@ -406,6 +406,7 @@ All notable product changes are recorded in this document.
 - Searching inside the Live TV, Movies and Series lists now finds names such as C+, M+ or E!.
 - The Stremio add-on directory and guide now offer Retry when loading fails, instead of also saying nothing was found.
 - Adding a provider from a phone now shows the time left, and says clearly when there is no local network or the QR code has expired.
+- Multi-view, Plugins, Home sync warnings and portal search now show errors in your language instead of technical English text.
 
 ## [1.3.0]
 

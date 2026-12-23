@@ -103,6 +103,7 @@
     <string name="plugins_deactivate_confirm">Deaktivovat</string>
     <string name="plugins_review_settings">Zkontrolujte zvýrazněná nastavení doplňku</string>
     <string name="plugins_operation_running">Operace doplňku stále probíhá</string>
+    <string name="plugins_load_failed">Nainstalované pluginy se nepodařilo zkontrolovat. Zkuste to znovu.</string>
     <string name="downloads_section_movies">Filmy</string>
     <string name="downloads_section_other_episodes">Další epizody</string>
   <string name="welcome_phone_title">Prémiové IPTV, kdekoli jste</string>

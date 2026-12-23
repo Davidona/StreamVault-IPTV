@@ -593,6 +593,8 @@
   <string name="sync_msg_section_movies">الأفلام</string>
   <string name="sync_msg_section_series">المسلسلات</string>
   <string name="sync_msg_section_epg">دليل البرامج</string>
+  <string name="sync_msg_sync_failed">فشلت آخر مزامنة. حاول المزامنة مرة أخرى.</string>
+  <string name="sync_msg_sync_warning">اكتملت آخر مزامنة مع وجود مشكلات.</string>
   <string name="sync_msg_m3u_epg_url_too_long">تم تجاهل رابط دليل طويل جدًا من ترويسة قائمة التشغيل.</string>
   <string name="sync_msg_m3u_epg_url_unsupported">تم تجاهل رابط دليل غير مدعوم من ترويسة قائمة التشغيل.</string>
   <plurals name="sync_msg_m3u_insecure_streams">

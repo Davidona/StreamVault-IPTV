@@ -566,6 +566,8 @@
   <string name="sync_msg_section_movies">Films</string>
   <string name="sync_msg_section_series">Séries</string>
   <string name="sync_msg_section_epg">Guide TV</string>
+  <string name="sync_msg_sync_failed">La dernière synchronisation a échoué. Relancez la synchronisation.</string>
+  <string name="sync_msg_sync_warning">La dernière synchronisation s\'est terminée avec des problèmes.</string>
   <string name="sync_msg_m3u_epg_url_too_long">Une URL de guide trop longue dans l\'en-tête de la playlist a été ignorée.</string>
   <string name="sync_msg_m3u_epg_url_unsupported">Une URL de guide non prise en charge dans l\'en-tête de la playlist a été ignorée.</string>
   <plurals name="sync_msg_m3u_insecure_streams">

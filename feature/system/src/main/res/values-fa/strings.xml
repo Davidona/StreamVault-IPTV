@@ -99,6 +99,7 @@
     <string name="plugins_deactivate_confirm">غیرفعال کردن</string>
     <string name="plugins_review_settings">تنظیمات برجسته‌شده افزونه را بررسی کنید</string>
     <string name="plugins_operation_running">عملیات افزونه هنوز در حال اجراست</string>
+    <string name="plugins_load_failed">بررسی افزونه‌های نصب‌شده ممکن نبود. دوباره تلاش کنید.</string>
     <string name="downloads_section_movies">فیلم‌ها</string>
     <string name="downloads_section_other_episodes">قسمت‌های دیگر</string>
     <string name="welcome_phone_title">IPTV ویژه، هر جا که باشید</string>

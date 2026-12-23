@@ -99,6 +99,7 @@
     <string name="plugins_deactivate_confirm">Devre dışı bırak</string>
     <string name="plugins_review_settings">Vurgulanan eklenti ayarlarını gözden geçirin</string>
     <string name="plugins_operation_running">Eklenti işlemi hâlâ çalışıyor</string>
+    <string name="plugins_load_failed">Yüklü eklentiler denetlenemedi. Tekrar deneyin.</string>
     <string name="downloads_section_movies">Filmler</string>
     <string name="downloads_section_other_episodes">Diğer bölümler</string>
   <string name="welcome_phone_title">Premium IPTV, nerede olursanız olun</string>

@@ -557,6 +557,8 @@
   <string name="sync_msg_section_movies">Elokuvat</string>
   <string name="sync_msg_section_series">Sarjat</string>
   <string name="sync_msg_section_epg">Ohjelmaopas</string>
+  <string name="sync_msg_sync_failed">Viimeisin synkronointi epäonnistui. Yritä synkronoida uudelleen.</string>
+  <string name="sync_msg_sync_warning">Viimeisin synkronointi päättyi ongelmiin.</string>
   <string name="sync_msg_m3u_epg_url_too_long">Soittolistan otsikon liian pitkä opas-URL ohitettiin.</string>
   <string name="sync_msg_m3u_epg_url_unsupported">Soittolistan otsikon tukematon opas-URL ohitettiin.</string>
   <plurals name="sync_msg_m3u_insecure_streams">

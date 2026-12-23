@@ -1,6 +1,7 @@
 package com.streamvault.feature.catalog.presentation.dashboard
 
 import android.content.Context
+import android.util.Log
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import com.streamvault.domain.model.SyncState
@@ -11,8 +12,7 @@ import com.streamvault.feature.catalog.R
 
 /**
  * Renders sync warnings and errors for the Dashboard from their typed [SyncMessageCode], never from the
- * English diagnostic text. Unknown codes and legacy untokenized text fall back to [plainText], which
- * can never contain a `[sm:` token.
+ * English diagnostic text. Unknown codes and untokenized text become a general translated message.
  */
 internal object SyncWarningFormatter {
 
@@ -77,34 +77,35 @@ internal object SyncWarningFormatter {
     /** Every code this formatter renders from a resource. */
     val mappedCodes: Set<SyncMessageCode> get() = specs.keys
 
-    /** Localized text for one warning; unknown codes and legacy text fall back to [plainText]. */
-    fun format(context: Context, raw: String): String {
-        val message = SyncMessages.decode(raw) ?: return plainText(raw)
-        val spec = specs[message.code] ?: return plainText(raw)
-        return render(context, message, spec) ?: plainText(raw)
-    }
+    /** Localized text for one warning; text without a known code becomes a general message. */
+    fun format(context: Context, raw: String): String =
+        localized(context, raw) ?: fallback(context, raw, R.string.sync_msg_sync_warning)
 
-    /**
-     * Text for a failed sync. A tokenized message is localized; anything else is shown as plain text
-     * because this module has no generic "sync failed" string to substitute.
-     */
-    fun formatError(context: Context, raw: String): String = format(context, raw)
+    /** Text for a failed sync. */
+    fun formatError(context: Context, raw: String): String =
+        localized(context, raw) ?: fallback(context, raw, R.string.sync_msg_sync_failed)
 
     /**
      * Dashboard lines for a provider's sync state: degradations of a partial sync, the failure of an
      * errored sync, and the informational notices of a sync that completed in full.
      */
     fun formatState(context: Context, state: SyncState?): List<String> = when (state) {
-        is SyncState.Partial -> state.warnings.map { format(context, it) }
-        is SyncState.Success -> state.notices.map { format(context, it) }
+        is SyncState.Partial -> state.warnings.map { format(context, it) }.distinct()
+        is SyncState.Success -> state.notices.map { format(context, it) }.distinct()
         is SyncState.Error -> listOf(formatError(context, state.message))
         else -> emptyList()
     }
 
-    /** [raw] without any `[sm:...]` token; the English diagnostic text, or [raw] itself. */
-    fun plainText(raw: String): String {
-        SyncMessages.decode(raw)?.let { return it.english }
-        return raw.replace(LEADING_TOKEN, "")
+    private fun localized(context: Context, raw: String): String? {
+        val message = SyncMessages.decode(raw) ?: return null
+        val spec = specs[message.code] ?: return null
+        return render(context, message, spec)
+    }
+
+    /** The English diagnostic text goes to the log only, with addresses removed. */
+    private fun fallback(context: Context, raw: String, @StringRes general: Int): String {
+        runCatching { Log.w("SyncWarningFormatter", "Sync message: " + raw.replace(ADDRESS, "<address>")) }
+        return context.getString(general)
     }
 
     private fun render(context: Context, message: SyncMessage, spec: Spec): String? {
@@ -129,5 +130,5 @@ internal object SyncWarningFormatter {
         else -> value
     }
 
-    private val LEADING_TOKEN = Regex("^\\[sm:[^\\]]*]\\s?")
+    private val ADDRESS = Regex("[a-zA-Z][a-zA-Z0-9+.-]*://\\S+")
 }

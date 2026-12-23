@@ -557,6 +557,8 @@
   <string name="sync_msg_section_movies">Ταινίες</string>
   <string name="sync_msg_section_series">Σειρές</string>
   <string name="sync_msg_section_epg">Τηλεοπτικός οδηγός</string>
+  <string name="sync_msg_sync_failed">Ο τελευταίος συγχρονισμός απέτυχε. Δοκιμάστε να συγχρονίσετε ξανά.</string>
+  <string name="sync_msg_sync_warning">Ο τελευταίος συγχρονισμός ολοκληρώθηκε με προβλήματα.</string>
   <string name="sync_msg_m3u_epg_url_too_long">Αγνοήθηκε μια υπερβολικά μεγάλη διεύθυνση URL οδηγού από την κεφαλίδα της λίστας αναπαραγωγής.</string>
   <string name="sync_msg_m3u_epg_url_unsupported">Αγνοήθηκε μια μη υποστηριζόμενη διεύθυνση URL οδηγού από την κεφαλίδα της λίστας αναπαραγωγής.</string>
   <plurals name="sync_msg_m3u_insecure_streams">

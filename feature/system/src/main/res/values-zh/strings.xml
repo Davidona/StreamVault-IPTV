@@ -97,6 +97,7 @@
     <string name="plugins_deactivate_confirm">停用</string>
     <string name="plugins_review_settings">请检查突出显示的插件设置</string>
     <string name="plugins_operation_running">插件操作仍在运行</string>
+    <string name="plugins_load_failed">无法检查已安装的插件。请重试。</string>
     <string name="downloads_section_movies">电影</string>
     <string name="downloads_section_other_episodes">其他剧集</string>
   <string name="welcome_phone_title">高端 IPTV，随时随地</string>

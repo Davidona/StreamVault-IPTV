@@ -97,6 +97,7 @@
     <string name="plugins_deactivate_confirm">Nonaktifkan</string>
     <string name="plugins_review_settings">Tinjau pengaturan plugin yang disorot</string>
     <string name="plugins_operation_running">Operasi plugin masih berjalan</string>
+    <string name="plugins_load_failed">Tidak dapat memeriksa plugin yang terpasang. Coba lagi.</string>
     <string name="downloads_section_movies">Film</string>
     <string name="downloads_section_other_episodes">Episode lainnya</string>
   <string name="welcome_phone_title">IPTV premium, di mana pun Anda berada</string>

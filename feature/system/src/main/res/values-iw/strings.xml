@@ -103,6 +103,7 @@
     <string name="plugins_deactivate_confirm">השבתה</string>
     <string name="plugins_review_settings">בדקו את הגדרות התוסף המסומנות</string>
     <string name="plugins_operation_running">פעולת התוסף עדיין רצה</string>
+    <string name="plugins_load_failed">לא ניתן היה לבדוק את התוספים המותקנים. נסו שוב.</string>
     <string name="downloads_section_movies">סרטים</string>
     <string name="downloads_section_other_episodes">פרקים נוספים</string>
   <string name="welcome_phone_title">IPTV פרימיום, בכל מקום שבו אתם</string>

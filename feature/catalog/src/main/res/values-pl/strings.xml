@@ -575,6 +575,8 @@
   <string name="sync_msg_section_movies">Filmy</string>
   <string name="sync_msg_section_series">Seriale</string>
   <string name="sync_msg_section_epg">Program TV</string>
+  <string name="sync_msg_sync_failed">Ostatnia synchronizacja nie powiodła się. Spróbuj zsynchronizować ponownie.</string>
+  <string name="sync_msg_sync_warning">Ostatnia synchronizacja zakończyła się z problemami.</string>
   <string name="sync_msg_m3u_epg_url_too_long">Pominięto zbyt długi adres URL przewodnika programowego z nagłówka playlisty.</string>
   <string name="sync_msg_m3u_epg_url_unsupported">Pominięto nieobsługiwany adres URL przewodnika programowego z nagłówka playlisty.</string>
   <plurals name="sync_msg_m3u_insecure_streams">

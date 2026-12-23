@@ -599,6 +599,8 @@
   <string name="sync_msg_section_movies">Movies</string>
   <string name="sync_msg_section_series">Series</string>
   <string name="sync_msg_section_epg">EPG</string>
+  <string name="sync_msg_sync_failed">The last sync failed. Try syncing again.</string>
+  <string name="sync_msg_sync_warning">The last sync finished with problems.</string>
   <string name="sync_msg_m3u_epg_url_too_long">Ignored an over-long guide URL from the playlist header.</string>
   <string name="sync_msg_m3u_epg_url_unsupported">Ignored an unsupported guide URL from the playlist header.</string>
   <plurals name="sync_msg_m3u_insecure_streams">

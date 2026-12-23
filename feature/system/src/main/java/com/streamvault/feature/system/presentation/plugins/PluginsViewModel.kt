@@ -1,5 +1,6 @@
 package com.streamvault.feature.system.presentation.plugins
 
+import android.util.Log
 import com.streamvault.domain.util.runSuspendCatching
 import android.content.Context
 import android.net.Uri
@@ -81,6 +82,10 @@ class PluginsViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true, syncProgress = null) }
             val result = runSuspendCatching { pluginManagement.discoverPlugins() }
             val sources = runSuspendCatching { pluginManagement.providerSources() }
+            val failure = result.exceptionOrNull() ?: sources.exceptionOrNull()
+            failure?.let { error ->
+                runCatching { Log.w("PluginsViewModel", "Plugin check failed: ${error.javaClass.simpleName}") }
+            }
             _uiState.update { state ->
                 state.copy(
                     plugins = result.getOrDefault(emptyList()),
@@ -94,8 +99,7 @@ class PluginsViewModel @Inject constructor(
                     },
                     // Keep the message from the action that triggered this refresh (e.g. an install
                     // error); a successful refresh must not wipe it.
-                    userMessage = result.exceptionOrNull()?.message
-                        ?: sources.exceptionOrNull()?.message
+                    userMessage = failure?.let { appContext.getString(R.string.plugins_load_failed) }
                         ?: state.userMessage
                 )
             }

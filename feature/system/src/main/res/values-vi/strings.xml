@@ -97,6 +97,7 @@
     <string name="plugins_deactivate_confirm">Tắt</string>
     <string name="plugins_review_settings">Hãy xem lại các cài đặt plugin được đánh dấu</string>
     <string name="plugins_operation_running">Thao tác plugin vẫn đang chạy</string>
+    <string name="plugins_load_failed">Không thể kiểm tra các plugin đã cài đặt. Hãy thử lại.</string>
     <string name="downloads_section_movies">Phim</string>
     <string name="downloads_section_other_episodes">Các tập khác</string>
   <string name="welcome_phone_title">IPTV cao cấp, dù bạn ở đâu</string>

@@ -548,6 +548,8 @@
   <string name="sync_msg_section_movies">Phim</string>
   <string name="sync_msg_section_series">Phim bộ</string>
   <string name="sync_msg_section_epg">EPG</string>
+  <string name="sync_msg_sync_failed">Lần đồng bộ gần nhất không thành công. Hãy thử đồng bộ lại.</string>
+  <string name="sync_msg_sync_warning">Lần đồng bộ gần nhất đã hoàn tất nhưng có sự cố.</string>
   <string name="sync_msg_m3u_epg_url_too_long">Đã bỏ qua URL hướng dẫn chương trình quá dài trong phần đầu danh sách phát.</string>
   <string name="sync_msg_m3u_epg_url_unsupported">Đã bỏ qua URL hướng dẫn chương trình không được hỗ trợ trong phần đầu danh sách phát.</string>
   <plurals name="sync_msg_m3u_insecure_streams">

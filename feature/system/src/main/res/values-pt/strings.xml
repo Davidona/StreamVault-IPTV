@@ -101,6 +101,7 @@
     <string name="plugins_deactivate_confirm">Desativar</string>
     <string name="plugins_review_settings">Reveja as definições do plugin realçadas</string>
     <string name="plugins_operation_running">A operação do plugin ainda está em curso</string>
+    <string name="plugins_load_failed">Não foi possível verificar os plugins instalados. Tente novamente.</string>
     <string name="downloads_section_movies">Filmes</string>
     <string name="downloads_section_other_episodes">Outros episódios</string>
   <string name="welcome_phone_title">IPTV premium, onde você estiver</string>

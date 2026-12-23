@@ -99,6 +99,7 @@
     <string name="plugins_deactivate_confirm">Απενεργοποίηση</string>
     <string name="plugins_review_settings">Ελέγξτε τις επισημασμένες ρυθμίσεις του πρόσθετου</string>
     <string name="plugins_operation_running">Η λειτουργία του πρόσθετου εκτελείται ακόμη</string>
+    <string name="plugins_load_failed">Δεν ήταν δυνατός ο έλεγχος των εγκατεστημένων προσθηκών. Δοκιμάστε ξανά.</string>
     <string name="downloads_section_movies">Ταινίες</string>
     <string name="downloads_section_other_episodes">Άλλα επεισόδια</string>
   <string name="welcome_phone_title">Premium IPTV, όπου κι αν βρίσκεστε</string>
