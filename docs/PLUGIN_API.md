@@ -234,6 +234,10 @@ exact `output_url` returned by that plugin; the plugin should stop the matching 
 foreground-service resources. Stop delivery is best effort, so the plugin must
 also clean up expired or abandoned sessions itself.
 
+StreamVault may stop waiting for a `MSG_PREPARE_PLAYBACK` answer, for example when
+the user changes channel. It still reads an answer that comes within the request
+timeout, and then sends `MSG_STOP_PLAYBACK` for the unused `output_url`.
+
 `scheme` accepts `widevine`, `playready`, `clearkey`, or their platform UUID
 aliases (`com.widevine.alpha`, `com.microsoft.playready`, `org.w3.clearkey`).
 For `SMOOTH_STREAMING` + `clearkey`, StreamVault normalizes the ISML

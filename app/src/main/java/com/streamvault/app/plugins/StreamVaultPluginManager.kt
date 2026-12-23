@@ -100,7 +100,7 @@ class StreamVaultPluginManager @Inject constructor(
     private val json: Json
 ) : ProviderSourceRegistry {
     private val playbackCleanupScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val preparedPlaybackOwners = ConcurrentHashMap<String, InstalledStreamVaultPlugin>()
+    private val playbackSessions = PluginPlaybackSessions(playbackCleanupScope, ::sendStopPlayback)
     private val preparedTorrentOutputs = ConcurrentHashMap.newKeySet<String>()
     private val prefs = context.getSharedPreferences("streamvault_plugins", Context.MODE_PRIVATE)
     private val manifestStore = PluginManifestStore(prefs, json)
@@ -534,6 +534,16 @@ class StreamVaultPluginManager @Inject constructor(
         streamInfo: StreamInfo,
         torrentHold: TorrentHold,
         onTorrentHeld: (String) -> Unit = {}
+    ): Result<StreamInfo> =
+        playbackSessions.prepare({ (it as? Result.Success)?.data?.url }) { pluginRequests ->
+            prepareStream(streamInfo, torrentHold, onTorrentHeld, pluginRequests)
+        }
+
+    private suspend fun prepareStream(
+        streamInfo: StreamInfo,
+        torrentHold: TorrentHold,
+        onTorrentHeld: (String) -> Unit,
+        pluginRequests: PluginPlaybackSessions.Requests
     ): Result<StreamInfo> = withContext(Dispatchers.IO) {
         val url = streamInfo.url
         if (url.isBlank()) return@withContext Result.success(streamInfo)
@@ -593,13 +603,15 @@ class StreamVaultPluginManager @Inject constructor(
             handles = { it.getBoolean(StreamVaultPluginContract.KEY_HANDLED, false) },
             ask = { plugin ->
                 try {
-                    messengerClient.send(
-                        packageName = plugin.packageName,
-                        serviceClassName = plugin.serviceClassName,
-                        what = StreamVaultPluginContract.MSG_PREPARE_PLAYBACK,
-                        data = Bundle().apply { putString(StreamVaultPluginContract.KEY_INPUT_URL, url) },
-                        timeoutMillis = PLAYBACK_PREPARE_TIMEOUT_MILLIS
-                    )
+                    pluginRequests.ask(plugin, { answered: Bundle -> openedOutputUrl(url, answered) }) {
+                        messengerClient.send(
+                            packageName = plugin.packageName,
+                            serviceClassName = plugin.serviceClassName,
+                            what = StreamVaultPluginContract.MSG_PREPARE_PLAYBACK,
+                            data = Bundle().apply { putString(StreamVaultPluginContract.KEY_INPUT_URL, url) },
+                            timeoutMillis = PLAYBACK_PREPARE_TIMEOUT_MILLIS
+                        )
+                    }
                 } catch (timeout: PluginTimeoutException) {
                     throw timeout
                 } catch (cancelled: CancellationException) {
@@ -616,9 +628,7 @@ class StreamVaultPluginManager @Inject constructor(
             is PlaybackAnswer.Handled -> {
                 val (plugin, response) = answer
                 if (response.getBoolean(StreamVaultPluginContract.KEY_SUCCESS, false)) {
-                    val preparedInfo = applyPlaybackPreparationResponse(streamInfo, response)
-                    preparedPlaybackOwners[preparedInfo.url] = plugin
-                    Result.success(preparedInfo)
+                    Result.success(applyPlaybackPreparationResponse(streamInfo, response))
                 } else {
                     Result.error(response.getString(StreamVaultPluginContract.KEY_MESSAGE).orEmpty()
                         .ifBlank { "${plugin.displayName} could not prepare playback" })
@@ -642,20 +652,22 @@ class StreamVaultPluginManager @Inject constructor(
             TorrentPlaybackService.stopPlayback(outputUrl)
             return
         }
-        val plugin = preparedPlaybackOwners.remove(outputUrl) ?: return
-        playbackCleanupScope.launch {
-            runPluginCatching {
-                withPluginPlaybackDeadline(PLAYBACK_HANDLER_TIMEOUT_MILLIS) {
-                    messengerClient.send(
-                        packageName = plugin.packageName,
-                        serviceClassName = plugin.serviceClassName,
-                        what = StreamVaultPluginContract.MSG_STOP_PLAYBACK,
-                        data = Bundle().apply {
-                            putString(StreamVaultPluginContract.KEY_OUTPUT_URL, outputUrl)
-                        },
-                        timeoutMillis = PLAYBACK_HANDLER_TIMEOUT_MILLIS
-                    )
-                }
+        val plugin = playbackSessions.release(outputUrl) ?: return
+        playbackCleanupScope.launch { sendStopPlayback(plugin, outputUrl) }
+    }
+
+    private suspend fun sendStopPlayback(plugin: InstalledStreamVaultPlugin, outputUrl: String) {
+        runPluginCatching {
+            withPluginPlaybackDeadline(PLAYBACK_HANDLER_TIMEOUT_MILLIS) {
+                messengerClient.send(
+                    packageName = plugin.packageName,
+                    serviceClassName = plugin.serviceClassName,
+                    what = StreamVaultPluginContract.MSG_STOP_PLAYBACK,
+                    data = Bundle().apply {
+                        putString(StreamVaultPluginContract.KEY_OUTPUT_URL, outputUrl)
+                    },
+                    timeoutMillis = PLAYBACK_HANDLER_TIMEOUT_MILLIS
+                )
             }
         }
     }
@@ -695,6 +707,14 @@ class StreamVaultPluginManager @Inject constructor(
 
     suspend fun rewriteCastUrl(url: String): String? =
         rewriteCastUrl(CastMediaRequest(url = url, title = "StreamVault"))
+
+    /** The address of the session [response] opened, or null if it opened none. */
+    private fun openedOutputUrl(inputUrl: String, response: Bundle): String? {
+        if (!response.getBoolean(StreamVaultPluginContract.KEY_HANDLED, false) ||
+            !response.getBoolean(StreamVaultPluginContract.KEY_SUCCESS, false)
+        ) return null
+        return response.getString(StreamVaultPluginContract.KEY_OUTPUT_URL).orEmpty().ifBlank { inputUrl }
+    }
 
     private fun applyPlaybackPreparationResponse(
         streamInfo: StreamInfo,
