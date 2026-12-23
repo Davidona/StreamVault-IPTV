@@ -90,6 +90,7 @@ All notable product changes are recorded in this document.
 - A guide match you picked or removed while the guide was updating could revert on its own. It now stays.
 - On some Stalker portals the guide update never counted as done and kept repeating. It now finishes.
 - On Stalker portals, updating the guide removed earlier programmes. They now stay available for catch-up.
+- Opening a movie or episode you had already watched and going straight back no longer removes its watched mark.
 
 ## [1.3.0]
 

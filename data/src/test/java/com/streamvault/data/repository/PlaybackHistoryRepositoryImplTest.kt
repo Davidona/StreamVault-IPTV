@@ -125,6 +125,42 @@ class PlaybackHistoryRepositoryImplTest {
         verify(historyDao, never()).deleteByProviderAndType(7, ContentType.LIVE.name)
     }
 
+    @Test fun `opening a watched title and backing out keeps the watched mark and position`() = runTest {
+        whenever(preferencesRepository.isIncognitoMode).thenReturn(flowOf(false))
+        for (status in listOf(PlaybackWatchedStatus.COMPLETED_AUTO, PlaybackWatchedStatus.COMPLETED_MANUAL)) {
+            whenever(historyDao.get(10, ContentType.MOVIE.name, 5)).thenReturn(
+                movieHistory(resumePositionMs = 600_000, totalDurationMs = 600_000)
+                    .copy(watchedStatus = status).toEntity()
+            )
+            val repository = repository()
+
+            for (position in listOf(0L, 30_000L)) {
+                assertThat(repository.updateResumePosition(movieHistory(position, 600_000)).isSuccess).isTrue()
+            }
+            assertThat(repository.updateResumePosition(movieHistory(0, 0)).isSuccess).isTrue()
+            assertThat(repository.flushPendingProgress().isSuccess).isTrue()
+        }
+
+        verify(historyDao, never()).insertOrUpdate(org.mockito.kotlin.any())
+    }
+
+    @Test fun `a real rewatch of a watched title is in progress again`() = runTest {
+        whenever(preferencesRepository.isIncognitoMode).thenReturn(flowOf(false))
+        whenever(historyDao.get(10, ContentType.MOVIE.name, 5)).thenReturn(
+            movieHistory(resumePositionMs = 600_000, totalDurationMs = 600_000)
+                .copy(watchedStatus = PlaybackWatchedStatus.COMPLETED_MANUAL).toEntity()
+        )
+        val repository = repository()
+
+        repository.updateResumePosition(movieHistory(90_000, 600_000))
+        repository.flushPendingProgress()
+
+        verify(historyDao).insertOrUpdate(check {
+            assertThat(it.resumePositionMs).isEqualTo(90_000L)
+            assertThat(it.watchedStatus).isEqualTo(PlaybackWatchedStatus.IN_PROGRESS.name)
+        })
+    }
+
     private val historyDao: PlaybackHistoryDao = mock()
     private val preferencesRepository: PreferencesRepository = mock()
     private val movieDao: MovieDao = mock()

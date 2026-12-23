@@ -303,6 +303,7 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
                 val key = history.playbackKey()
                 val existing = pendingResumeUpdates[key]
                     ?: dao.get(history.contentId, history.contentType.name, history.providerId)?.toDomain()
+                if (existing != null && keepsWatchedMark(existing, history)) return@withLock
 
                 val updatedHistory = history.copy(
                     streamUrl = XtreamUrlFactory.sanitizePersistedStreamUrl(history.streamUrl, history.providerId),
@@ -662,6 +663,19 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
         movieDao.syncWatchProgressFromHistoryByProvider(providerId)
         episodeDao.syncWatchProgressFromHistoryByProvider(providerId)
     }
+    /**
+     * A watched title starts again from the beginning, so opening it and backing out saves a position near zero.
+     * Such a save is ignored (mark, position and last-watched time stay) until a real rewatch has got somewhere.
+     * Removing the title from history deletes the row, so it can be saved as unwatched again.
+     */
+    private fun keepsWatchedMark(existing: PlaybackHistory, update: PlaybackHistory): Boolean {
+        val watched = existing.watchedStatus == PlaybackWatchedStatus.COMPLETED_AUTO ||
+            existing.watchedStatus == PlaybackWatchedStatus.COMPLETED_MANUAL
+        return watched &&
+            update.resumePositionMs < MIN_REWATCH_POSITION_MS &&
+            !isPlaybackComplete(update.resumePositionMs, update.totalDurationMs, DEFAULT_PLAYBACK_COMPLETION_THRESHOLD)
+    }
+
     private fun resolveWatchedStatus(
         resumePositionMs: Long,
         totalDurationMs: Long,
@@ -683,6 +697,7 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
 }
 
 private const val RESUME_POSITION_FLUSH_INTERVAL_MS = 30_000L
+private const val MIN_REWATCH_POSITION_MS = 60_000L
 
 private data class PlaybackKey(
     val contentId: Long,
