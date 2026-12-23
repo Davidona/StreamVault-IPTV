@@ -441,6 +441,7 @@ All notable product changes are recorded in this document.
 - Removed unused internal code.
 - A Stalker portal now signs in again after its serial number or device IDs change, instead of reusing the old session.
 - After you edit a Stalker portal, the next update tries fast channel loading again instead of relying on what the old settings could do.
+- Favourites and watch history are no longer moved to a different stream when two links differ only in a short value such as key=101.
 
 ## [1.3.0]
 

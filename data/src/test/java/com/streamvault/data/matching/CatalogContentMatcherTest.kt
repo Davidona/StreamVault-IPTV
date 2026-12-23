@@ -61,6 +61,18 @@ class CatalogContentMatcherTest {
     }
 
     @Test
+    fun `urlKey tells apart streams picked by a short key or ts value`() {
+        val rows = listOf(Row(1, "Sport", "http://a.example/play.php?key=102"))
+
+        assertThat(resolve(rows, "http://a.example/play.php?key=101", "News")).isNull()
+        assertThat(CatalogContentMatcher.urlKey("http://a.example/play.php?ts=7"))
+            .isNotEqualTo(CatalogContentMatcher.urlKey("http://a.example/play.php?ts=8"))
+        // Timestamps still do not count.
+        assertThat(CatalogContentMatcher.urlKey("http://a.example/1.ts?ts=1767225600"))
+            .isEqualTo(CatalogContentMatcher.urlKey("http://a.example/1.ts?ts=1767229999"))
+    }
+
+    @Test
     fun `resolveUnique picks the single url match even when names are ambiguous`() {
         val rows = listOf(
             Row(1, "News", "http://a.example/1.ts"),
