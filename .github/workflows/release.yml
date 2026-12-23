@@ -38,6 +38,27 @@ jobs:
           echo "release_tag=v$VERSION_NAME" >> "$GITHUB_OUTPUT"
           echo "apk_name=StreamVault-$VERSION_NAME.apk" >> "$GITHUB_OUTPUT"
 
+      # A stable release goes to every user: only from master, and never over an existing tag.
+      - name: Check that this run may release
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ steps.app_version.outputs.release_tag }}
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/master" ]; then
+            echo "::error::Releases are built from master only. This run was started on $GITHUB_REF."
+            exit 1
+          fi
+
+          status=0
+          git ls-remote --exit-code --tags origin "refs/tags/$RELEASE_TAG" > /dev/null || status=$?
+          if [ "$status" -eq 0 ]; then
+            echo "::error::Tag $RELEASE_TAG already exists. Raise versionName and versionCode in app/build.gradle.kts first."
+            exit 1
+          elif [ "$status" -ne 2 ]; then
+            echo "::error::Could not check whether tag $RELEASE_TAG exists."
+            exit 1
+          fi
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -48,7 +69,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Prepare optional signing files
+      - name: Prepare signing files
         shell: bash
         env:
           RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
@@ -56,19 +77,27 @@ jobs:
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
-          if [ -n "$RELEASE_KEYSTORE_BASE64" ] && [ -n "$RELEASE_STORE_PASSWORD" ] && [ -n "$RELEASE_KEY_ALIAS" ] && [ -n "$RELEASE_KEY_PASSWORD" ]; then
-            mkdir -p keystore
-            echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > keystore/release.jks
-            printf '%s\n' \
-              'storeFile=keystore/release.jks' \
-              "storePassword=$RELEASE_STORE_PASSWORD" \
-              "keyAlias=$RELEASE_KEY_ALIAS" \
-              "keyPassword=$RELEASE_KEY_PASSWORD" \
-              > keystore.properties
-            echo "Release signing files prepared."
-          else
-            echo "No signing secrets configured. Building unsigned release APK."
+          # An unsigned APK cannot be installed, so a missing secret stops the run. Only names are printed.
+          missing=""
+          for name in RELEASE_KEYSTORE_BASE64 RELEASE_STORE_PASSWORD RELEASE_KEY_ALIAS RELEASE_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              missing="$missing $name"
+            fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Signing secrets are empty:$missing. Set them in the repository secrets."
+            exit 1
           fi
+
+          mkdir -p keystore
+          echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > keystore/release.jks
+          printf '%s\n' \
+            'storeFile=keystore/release.jks' \
+            "storePassword=$RELEASE_STORE_PASSWORD" \
+            "keyAlias=$RELEASE_KEY_ALIAS" \
+            "keyPassword=$RELEASE_KEY_PASSWORD" \
+            > keystore.properties
+          echo "Release signing files prepared."
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
@@ -93,7 +122,11 @@ jobs:
       - name: Build release APK
         env:
           OPENSUBTITLES_API_KEY: ${{ secrets.OPENSUBTITLES_API_KEY }}
-        run: ./gradlew --console=plain :app:assembleRelease
+        run: |
+          # The app builds without these, with the feature switched off.
+          [ -n "$TRAKT_CLIENT_ID" ] || echo "::warning::TRAKT_CLIENT_ID is empty: Trakt sign-in will not work in this build."
+          [ -n "$OPENSUBTITLES_API_KEY" ] || echo "::warning::OPENSUBTITLES_API_KEY is empty: OpenSubtitles search will not work in this build."
+          ./gradlew --console=plain :app:assembleRelease
 
       - name: Verify native 16 KiB page alignment
         run: python3 tools/check-native-page-alignment.py app/build/outputs/apk/release/*.apk

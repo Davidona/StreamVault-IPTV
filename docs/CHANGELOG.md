@@ -300,6 +300,7 @@ All notable product changes are recorded in this document.
 - A rare timing problem that could leave every queued download stuck is fixed.
 - The message for an empty required plugin setting now appears in your language.
 - Downloads of unknown size now show a moving bar and the amount downloaded instead of staying at 0%.
+- Internal: releases can no longer be published unsigned, from the wrong branch or over an existing version.
 
 ## [1.3.0]
 
