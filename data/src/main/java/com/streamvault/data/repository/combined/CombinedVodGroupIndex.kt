@@ -75,6 +75,14 @@ class CombinedVodGroupIndex @Inject constructor(
         }
     }
 
+    /** Row ids grouped with [contentId] in "All", itself included; empty when it is in no stored group. */
+    internal suspend fun groupContentIds(
+        profileId: Long,
+        type: ContentType,
+        contentId: Long,
+        includeLikely: Boolean
+    ): List<Long> = dao.getGroupContentIds(profileId, type.name, contentId, includeLikely)
+
     /** The page, or null when no groups have been built yet (a build is then started). */
     internal suspend fun page(type: ContentType, request: CombinedGroupPageRequest): VodGroupPage? {
         if (type != ContentType.MOVIE && type != ContentType.SERIES) return null

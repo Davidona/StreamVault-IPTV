@@ -28,6 +28,24 @@ interface CombinedVodGroupDao {
     @Query("UPDATE combined_vod_group_state SET built_at = :builtAt WHERE profile_id = :profileId AND content_type = :contentType")
     suspend fun markBuilt(profileId: Long, contentType: String, builtAt: Long)
 
+    /** [contentId] and the titles stored in its group; empty when it is in none. */
+    @Query(
+        """
+        SELECT content_id FROM combined_vod_group_members
+        WHERE profile_id = :profileId AND content_type = :contentType
+          AND (:includeLikely = 1 OR confidence != 'LIKELY')
+          AND anchor_id IN (SELECT anchor_id FROM combined_vod_group_members
+                            WHERE profile_id = :profileId AND content_type = :contentType AND content_id = :contentId)
+        ORDER BY content_id
+        """
+    )
+    suspend fun getGroupContentIds(
+        profileId: Long,
+        contentType: String,
+        contentId: Long,
+        includeLikely: Boolean
+    ): List<Long>
+
     @Query("DELETE FROM combined_vod_group_members WHERE profile_id = :profileId AND content_type = :contentType")
     suspend fun deleteMembers(profileId: Long, contentType: String)
 

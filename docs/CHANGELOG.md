@@ -263,6 +263,7 @@ All notable product changes are recorded in this document.
 - Downloading a playlist movie that needs its own headers now works, and a DRM-protected one says why it cannot be downloaded.
 - Playlist items moved to Series keep their headers and DRM, so they still play and download; items moved earlier recover with the next playlist refresh.
 - Searching in Arabic, Greek, Cyrillic or Hebrew now finds titles spelled with or without accents and marks, also when an exact match exists.
+- A movie or series merged in the combined "All" view now lists its other copies under "Also on", even when they are named differently.
 
 ## [1.3.0]
 
