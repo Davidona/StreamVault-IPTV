@@ -56,4 +56,17 @@ class PlayerCastControlTest {
         assertThat(tracker.peek()?.positionMs).isEqualTo(42_000L)
         assertThat(tracker.consume()?.positionMs).isEqualTo(42_000L)
     }
+
+    @Test
+    fun `the phone takes over when an item chosen while casting does not reach the TV`() {
+        // The TV still has the previous item.
+        assertThat(shouldResumeAfterFailedCast(true, castingFromThisPlayer = true, switchPending = true)).isTrue()
+        // The first cast failed.
+        assertThat(shouldResumeAfterFailedCast(true, castingFromThisPlayer = false, switchPending = false)).isTrue()
+        assertThat(shouldResumeAfterFailedCast(true, castingFromThisPlayer = false, switchPending = true)).isTrue()
+        // The TV confirmed the item, so a later failed request leaves it there.
+        assertThat(shouldResumeAfterFailedCast(true, castingFromThisPlayer = true, switchPending = false)).isFalse()
+        // The phone never stopped.
+        assertThat(shouldResumeAfterFailedCast(false, castingFromThisPlayer = false, switchPending = false)).isFalse()
+    }
 }

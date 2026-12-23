@@ -462,6 +462,22 @@ class CastManager @Inject constructor(
         _connectionState.value = CastConnectionState.DISCONNECTED
     }
 
+    /** Ends the media on the receiver, and any conversion for it, but keeps the session. */
+    fun stopMedia() {
+        saveRemoteProgress()
+        pendingRequest = null
+        subtitlePreparer.stop()
+        cancelLoad()
+        // A late answer to the last load must not report anything.
+        loadGeneration++
+        stopBridge()
+        clearPendingTrackSelection()
+        // Nothing to save or play again from here on.
+        loadedUrl = null
+        lastLoaded = null
+        progressClient?.stop()
+    }
+
     fun onRouteChooserClosed() {
         val request = pendingRequest ?: return
         mainHandler.postDelayed({

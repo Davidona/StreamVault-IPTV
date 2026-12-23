@@ -632,6 +632,7 @@ internal fun PlayerViewModel.changeChannel(index: Int, isAutoFallback: Boolean =
     if (castingToReceiver) {
         // The phone's stream was stopped above; if the cast fails, this channel starts here.
         castReleasedLocalPlayback = true
+        castSwitchPending = true
         castCurrentMedia(onRouteSelectionRequired = {})
     } else playbackSessionScope(requestVersion)?.launch {
         val streamInfo = resolvePlaybackStreamInfo(channel.streamUrl, channel.id, channel.providerId, ContentType.LIVE)

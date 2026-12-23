@@ -22,6 +22,16 @@ internal class CastSwitchedContent(
     val durationMs: Long?
 )
 
+/**
+ * Whether the phone must play what it stopped for a cast that failed. While the receiver still has
+ * an earlier item of this player, only a failed switch to another item brings playback back.
+ */
+internal fun shouldResumeAfterFailedCast(
+    releasedLocalPlayback: Boolean,
+    castingFromThisPlayer: Boolean,
+    switchPending: Boolean
+): Boolean = releasedLocalPlayback && (!castingFromThisPlayer || switchPending)
+
 /** Sends a stream the user chose to the receiver when it has playback, else prepares it here. */
 internal suspend fun PlayerViewModel.prepareOrCast(streamInfo: StreamInfo, requestVersion: Long): Boolean {
     if (!receiverHasPlayback) return preparePlayer(streamInfo, requestVersion)
@@ -48,6 +58,7 @@ internal suspend fun PlayerViewModel.castInsteadOfPlaying(
     playerEngine.stop()
     // If the cast fails, this item starts here.
     castReleasedLocalPlayback = true
+    castSwitchPending = true
 
     val isLive = currentContentType == ContentType.LIVE
     var startPositionMs = 0L

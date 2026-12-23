@@ -12,6 +12,8 @@ import kotlinx.coroutines.launch
 class CastLoadJobHolder {
     private var job: Job? = null
 
+    val isActive: Boolean get() = job?.isActive == true
+
     fun launch(scope: CoroutineScope, block: suspend CoroutineScope.() -> Unit): Job {
         job?.cancel()
         return scope.launch(block = block).also { job = it }

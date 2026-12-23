@@ -58,6 +58,12 @@ class PlayerCastCoordinator @Inject constructor(
     internal fun launchLoad(scope: CoroutineScope, block: suspend CoroutineScope.() -> Unit): Job =
         loadJobs.launch(scope, block)
 
+    /** True while the latest cast load is still on its way to the receiver. */
+    internal val isLoading: Boolean get() = loadJobs.isActive
+
+    /** Ends what the receiver plays, without ending the cast session. */
+    internal fun stopReceiverMedia() = castManager.stopMedia()
+
     /** Position the receiver reached for the VOD item it was given, once; null for live or unknown. */
     internal fun consumeRemoteProgress(): CastRemoteProgress? = castManager.consumeRemoteProgress()
 

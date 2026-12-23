@@ -129,7 +129,8 @@ internal fun PlayerViewModel.launchCast(onRouteSelectionRequired: () -> Unit, sw
         val startResult = playerCastCoordinator.startCasting(request, bridgeSource, castProgressItem(vodDurationMs))
         if (!shouldTrackCastAfterContentChange(startResult)) {
             castLoadPending = false
-            resumeAfterReleasedCast()
+            // A newer choice brings its own cast; this one must not take the TV away from it.
+            if (!castSwitchPending || !isCastRequestSuperseded(requested, switched)) resumeAfterReleasedCast()
         }
         if (isCastRequestSuperseded(requested, switched)) {
             // The receiver already took the old media: keep tracking the session so its load
@@ -205,14 +206,26 @@ private fun PlayerViewModel.releaseLocalPlaybackForCast() {
     // Stopping resets position and duration, so save them first. A 0 would overwrite a saved position.
     if (playerEngine.currentPosition.value > 0L) queueForcedProgressFlush()
     castReleasedLocalPlayback = true
+    // Converting anew ends the conversion the receiver was playing.
+    if (castingFromThisPlayer) castSwitchPending = true
     playerEngine.stop()
 }
 
 /** The cast that stopped the phone's playback did not reach the TV: play here again. */
 private fun PlayerViewModel.resumeAfterReleasedCast() {
-    if (!castReleasedLocalPlayback || castingFromThisPlayer) return
+    if (!shouldResumeAfterFailedCast(castReleasedLocalPlayback, castingFromThisPlayer, castSwitchPending)) return
+    var remotePositionMs: Long? = null
+    if (castSwitchPending) {
+        // First end what the TV still plays, so the provider never sees two connections.
+        remotePositionMs = playerCastCoordinator.peekRemoteProgress()
+            ?.takeIf { isCurrentCastItem(it.item) }?.positionMs
+        playerCastCoordinator.stopReceiverMedia()
+        castSwitchPending = false
+        castingFromThisPlayer = false
+        lastCastConvertedAudio = false
+    }
     castReleasedLocalPlayback = false
-    resumeLocalPlaybackAfterCast()
+    resumeLocalPlaybackAfterCast(remotePositionMs)
 }
 
 /** True when a cast start already reached the receiver (or is waiting on a route), so it must stay tracked. */
@@ -266,6 +279,7 @@ internal fun PlayerViewModel.observeCastConnectionForLocalPlayback() {
                 castingFromThisPlayer = false
                 lastCastConvertedAudio = false
                 castReleasedLocalPlayback = false
+                castSwitchPending = false
                 if (resumeHere) resumeLocalPlaybackAfterCast(remotePositionMs)
             }
         }
@@ -325,7 +339,8 @@ private fun PlayerViewModel.handleCastPlaybackEvent(event: CastPlaybackEvent) {
     }
     // Every other event ends the wait for the receiver.
     castLoadPending = false
-    if (event is CastPlaybackEvent.MediaLoadFailed) resumeAfterReleasedCast()
+    // While a newer load is still being prepared, its own result decides.
+    if (event is CastPlaybackEvent.MediaLoadFailed && !playerCastCoordinator.isLoading) resumeAfterReleasedCast()
     val reportMode = castPlaybackReportMode
     if (reportMode == CastPlaybackReportMode.NONE) return
     if (event is CastPlaybackEvent.RouteSelectionCancelled) {
@@ -335,6 +350,7 @@ private fun PlayerViewModel.handleCastPlaybackEvent(event: CastPlaybackEvent) {
     if (event is CastPlaybackEvent.MediaLoadSucceeded) {
         // Only casts this player requested set a report mode; another screen's cast does not.
         castingFromThisPlayer = true
+        castSwitchPending = false
     }
     val isSuccess = event is CastPlaybackEvent.MediaLoadSucceeded
     if (isSuccess && reportMode == CastPlaybackReportMode.FAILURES_ONLY) {
@@ -358,6 +374,7 @@ private fun PlayerViewModel.returnToPhoneAfterReceiverFailure(event: CastPlaybac
     castingFromThisPlayer = false
     lastCastConvertedAudio = false
     castReleasedLocalPlayback = false
+    castSwitchPending = false
     resumeLocalPlaybackAfterCast(remote?.takeIf { isCurrentCastItem(it.item) }?.positionMs)
     showPlayerNotice(message = toPlayerCastPlaybackMessage(event), recoveryType = PlayerRecoveryType.SOURCE)
 }
