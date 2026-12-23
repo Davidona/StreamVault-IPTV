@@ -123,6 +123,14 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
         ) { history -> history.providerId == providerId }
     }
 
+    override fun getRecentlyWatchedLiveByProvider(providerId: Long, limit: Int): Flow<List<PlaybackHistory>> {
+        return mergedRecentHistory(
+            persisted = dao.getRecentlyWatchedLiveByProvider(providerId, limit)
+                .map { list -> list.map { it.toDomain() } },
+            limit = limit
+        ) { history -> history.providerId == providerId && history.contentType == ContentType.LIVE }
+    }
+
     override fun getRecentlyWatchedByProviders(providerIds: Set<Long>, limit: Int): Flow<List<PlaybackHistory>> {
         if (providerIds.isEmpty()) {
             return kotlinx.coroutines.flow.flowOf(emptyList())

@@ -4413,6 +4413,9 @@ interface PlaybackHistoryDao {
     @Query("SELECT * FROM playback_history WHERE provider_id = :providerId AND ${UserContentBindingSql.HISTORY_RESOLVABLE} ORDER BY last_watched_at DESC LIMIT :limit")
     fun getRecentlyWatchedByProvider(providerId: Long, limit: Int = 100): Flow<List<PlaybackHistoryLiteEntity>>
 
+    @Query("SELECT * FROM playback_history WHERE provider_id = :providerId AND content_type = 'LIVE' AND ${UserContentBindingSql.HISTORY_RESOLVABLE} ORDER BY last_watched_at DESC LIMIT :limit")
+    fun getRecentlyWatchedLiveByProvider(providerId: Long, limit: Int): Flow<List<PlaybackHistoryLiteEntity>>
+
     @Query("SELECT * FROM playback_history WHERE provider_id IN (:providerIds) AND ${UserContentBindingSql.HISTORY_RESOLVABLE} ORDER BY last_watched_at DESC LIMIT :limit")
     fun getRecentlyWatchedByProviders(providerIds: Set<Long>, limit: Int = 100): Flow<List<PlaybackHistoryLiteEntity>>
 

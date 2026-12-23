@@ -22,6 +22,11 @@ interface PlaybackHistoryRepository {
     }
     fun getRecentlyWatchedByProvider(providerId: Long, limit: Int = 100): Flow<List<PlaybackHistory>>
     fun getRecentlyWatchedByProviders(providerIds: Set<Long>, limit: Int = 100): Flow<List<PlaybackHistory>>
+    /** Newest-first live rows only, so that films and episodes do not push channels out of [limit]. */
+    fun getRecentlyWatchedLiveByProvider(providerId: Long, limit: Int): Flow<List<PlaybackHistory>> =
+        getRecentlyWatchedByProvider(providerId).map { rows ->
+            rows.filter { it.contentType == ContentType.LIVE }.take(limit)
+        }
     /**
      * Newest-first history rows that can still be continue-watching candidates: never LIVE and
      * not clearly finished. Exact completion, scope and de-duplication are applied by the caller.

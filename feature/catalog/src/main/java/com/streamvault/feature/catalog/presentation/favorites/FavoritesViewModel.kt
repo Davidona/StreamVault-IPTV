@@ -719,7 +719,7 @@ class FavoritesViewModel @Inject constructor(
 
         val recentHistoryLimit = 18
         val historyFlow: Flow<List<PlaybackHistory>> = if (providerIds.size == 1) {
-            playbackHistoryRepository.getRecentlyWatchedByProvider(providerIds.first(), limit = recentHistoryLimit)
+            playbackHistoryRepository.getRecentlyWatchedLiveByProvider(providerIds.first(), limit = recentHistoryLimit)
         } else {
             playbackHistoryRepository.getRecentlyWatched(limit = recentHistoryLimit)
                 .map { history -> history.filter { entry -> entry.providerId in providerIds } }

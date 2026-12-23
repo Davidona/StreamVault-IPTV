@@ -802,7 +802,7 @@ class DashboardViewModel @Inject constructor(
 
     private fun observeRecentLiveIds(providerIds: List<Long>, limit: Int): Flow<List<Long>> = when (providerIds.size) {
         0 -> flowOf(emptyList())
-        1 -> playbackHistoryRepository.getRecentlyWatchedByProvider(providerIds.first(), limit)
+        1 -> playbackHistoryRepository.getRecentlyWatchedLiveByProvider(providerIds.first(), limit)
             .map { history ->
                 history
                     .filter { it.contentType == ContentType.LIVE }
@@ -812,7 +812,7 @@ class DashboardViewModel @Inject constructor(
                     .take(limit)
             }
         else -> combine(providerIds.map { providerId ->
-            playbackHistoryRepository.getRecentlyWatchedByProvider(providerId, limit)
+            playbackHistoryRepository.getRecentlyWatchedLiveByProvider(providerId, limit)
         }) { histories ->
             histories.toList()
                 .flatMap { it }

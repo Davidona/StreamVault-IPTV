@@ -26,7 +26,7 @@ class PlayerHistoryCoordinator @Inject constructor(
     internal fun sampleLiveUsage(sample: com.streamvault.domain.model.LiveWatchSample) = repository.sampleLiveUsage(sample)
 
     internal fun recentlyWatchedByProvider(providerId: Long, limit: Int): Flow<List<PlaybackHistory>> =
-        repository.getRecentlyWatchedByProvider(providerId, limit)
+        repository.getRecentlyWatchedLiveByProvider(providerId, limit)
 
     internal suspend fun getPlaybackHistory(
         contentId: Long,

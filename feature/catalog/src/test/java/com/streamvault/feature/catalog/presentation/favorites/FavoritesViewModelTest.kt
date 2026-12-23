@@ -65,7 +65,7 @@ class FavoritesViewModelTest {
             .thenReturn(flowOf(emptyMap()))
         whenever(preferencesRepository.promotedLiveGroupIds).thenReturn(flowOf(emptySet()))
         whenever(playbackHistoryRepository.getRecentlyWatched(any())).thenReturn(flowOf(emptyList()))
-        whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(any(), any())).thenReturn(flowOf(emptyList()))
+        whenever(playbackHistoryRepository.getRecentlyWatchedLiveByProvider(any(), any())).thenReturn(flowOf(emptyList()))
         whenever(getContinueWatching.invoke(any<Set<Long>>(), any(), any(), any()))
             .thenReturn(flowOf(com.streamvault.domain.usecase.ContinueWatchingResult.Items(emptyList())))
         whenever(appContext.getString(any())).thenAnswer { "resource-${it.arguments[0]}" }

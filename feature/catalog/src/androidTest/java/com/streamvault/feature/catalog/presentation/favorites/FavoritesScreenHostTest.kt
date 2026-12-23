@@ -103,7 +103,7 @@ class FavoritesScreenHostTest {
         )
         whenever(playbackHistoryRepository.getRecentlyWatched(any()))
             .thenReturn(flowOf(emptyList()))
-        whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(any(), any()))
+        whenever(playbackHistoryRepository.getRecentlyWatchedLiveByProvider(any(), any()))
             .thenReturn(flowOf(emptyList()))
         whenever(playbackHistoryRepository.getContinueWatchingCandidates(any(), any()))
             .thenReturn(flowOf(emptyList()))

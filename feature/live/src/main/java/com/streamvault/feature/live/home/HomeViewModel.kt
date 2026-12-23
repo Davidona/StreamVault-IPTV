@@ -919,7 +919,7 @@ class HomeViewModel @Inject constructor(
                         return@launch
                     }
                     val orderedFlow = if (category.id == VirtualCategoryIds.RECENT) {
-                        playbackHistoryRepository.getRecentlyWatchedByProvider(providerId, limit = RECENT_CHANNEL_LIMIT)
+                        playbackHistoryRepository.getRecentlyWatchedLiveByProvider(providerId, limit = RECENT_CHANNEL_LIMIT)
                             .map { it.toRecentLiveContentIds() }
                             .flatMapLatest { ids -> loadChannelsByOrderedIds(ids) }
                     } else {
@@ -1742,7 +1742,7 @@ class HomeViewModel @Inject constructor(
         recentChannelsJob?.cancel()
         recentChannelsJob = viewModelScope.launch {
             combine(
-                playbackHistoryRepository.getRecentlyWatchedByProvider(providerId, limit = RECENT_CHANNEL_LIMIT)
+                playbackHistoryRepository.getRecentlyWatchedLiveByProvider(providerId, limit = RECENT_CHANNEL_LIMIT)
                     .map { it.toRecentLiveContentIds() }
                     .flatMapLatest { ids -> loadChannelsByOrderedIds(ids) },
                 preferencesRepository.parentalControlLevel
@@ -2740,10 +2740,10 @@ class HomeViewModel @Inject constructor(
 
     private fun observeRecentLiveIds(providerIds: List<Long>, limit: Int): Flow<List<Long>> = when (providerIds.size) {
         0 -> flowOf(emptyList())
-        1 -> playbackHistoryRepository.getRecentlyWatchedByProvider(providerIds.first(), limit)
+        1 -> playbackHistoryRepository.getRecentlyWatchedLiveByProvider(providerIds.first(), limit)
             .map { history -> history.toRecentLiveContentIds().take(limit) }
         else -> combine(providerIds.map { providerId ->
-            playbackHistoryRepository.getRecentlyWatchedByProvider(providerId, limit)
+            playbackHistoryRepository.getRecentlyWatchedLiveByProvider(providerId, limit)
         }) { histories ->
             histories.toList()
                 .flatMap { it }
