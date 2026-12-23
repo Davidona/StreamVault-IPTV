@@ -2031,6 +2031,13 @@ class SyncManager @Inject constructor(
         }
     }
 
+    /** Every index job this process writes is newer than this. */
+    private val createdAt = System.currentTimeMillis()
+
+    override suspend fun requeueInterruptedIndexJobs() {
+        xtreamIndexJobDao.requeueInterrupted(createdAt)
+    }
+
     override suspend fun reconcileStalkerIndexWorkAtStartup() {
         stalkerIndexContinuationCoordinator.reconcileAtStartup()
     }

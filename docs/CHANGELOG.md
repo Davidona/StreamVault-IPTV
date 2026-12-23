@@ -435,6 +435,7 @@ All notable product changes are recorded in this document.
 - A channel, movie or series that your provider moves into a locked category is now locked at the next refresh.
 - A locked category no longer loses its lock when your provider's category list comes back shorter than before.
 - On Stalker portals, series listed among the films of a locked category are now locked when the catalogue is indexed.
+- A catalogue update that was stopped with the app no longer keeps showing as syncing.
 
 ## [1.3.0]
 

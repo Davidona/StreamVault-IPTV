@@ -218,4 +218,7 @@ interface ProviderSyncLifecycle {
     suspend fun onProviderDeleted(providerId: Long)
 
     suspend fun reconcileStalkerIndexWorkAtStartup()
+
+    /** Stops jobs of a killed process from showing as running. */
+    suspend fun requeueInterruptedIndexJobs()
 }

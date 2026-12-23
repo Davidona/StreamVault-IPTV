@@ -85,6 +85,9 @@ internal class AppStartupCoordinator internal constructor(
             providerTask("reminder-restoration", programReminderManager) {
                 it.restoreScheduledReminders()
             },
+            providerTask("interrupted-index-job-requeue", providerSyncLifecycle) {
+                it.requeueInterruptedIndexJobs()
+            },
             providerTask("stalker-index-work-reconciliation", providerSyncLifecycle) {
                 it.reconcileStalkerIndexWorkAtStartup()
             },

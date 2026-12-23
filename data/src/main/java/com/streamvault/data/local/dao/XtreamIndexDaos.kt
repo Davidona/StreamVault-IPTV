@@ -442,6 +442,10 @@ interface XtreamIndexJobDao {
         requestedAt: Long
     ): Int
 
+    /** A job left RUNNING from before [startedAt] belongs to a process that was killed. */
+    @Query("UPDATE xtream_index_jobs SET state = 'QUEUED' WHERE state = 'RUNNING' AND updated_at < :startedAt")
+    suspend fun requeueInterrupted(startedAt: Long): Int
+
     /** True while any section of the provider still has index work that a worker should pick up. */
     @Query(
         """
