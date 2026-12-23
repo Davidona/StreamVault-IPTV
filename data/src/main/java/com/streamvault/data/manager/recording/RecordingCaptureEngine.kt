@@ -761,9 +761,10 @@ class HlsLiveCaptureEngine @Inject constructor(
                             var resourceFailure: Throwable? = null
                             // A server that restarted numbers its segments from the start again.
                             val newest = playlist.segments.lastOrNull()?.mediaSequenceNumber
-                            if (retryBackoff.retryCount > 0 && newest != null &&
+                            var numberingRestarted = newest != null &&
                                 newest < highestWrittenSequence - playlist.segments.size
-                            ) {
+                            if (retryBackoff.retryCount > 0 && numberingRestarted) {
+                                numberingRestarted = false
                                 seenSegments.clear()
                                 highestWrittenSequence = -1L
                             }
@@ -906,6 +907,12 @@ class HlsLiveCaptureEngine @Inject constructor(
                                 if (activeCapture != null && !sharedRecordingStarted) {
                                     seenSegments.addAll(skippedBeforeStart)
                                     sharedRecordingStarted = true
+                                }
+                                if (numberingRestarted) {
+                                    // Follow the new numbers, or the next retry takes this window for a restart again.
+                                    numberingRestarted = false
+                                    seenSegments.removeAll { it.startsWith("#") }
+                                    highestWrittenSequence = -1L
                                 }
                                 seenSegments.addAll(segmentIdentities)
                                 highestWrittenSequence = maxOf(highestWrittenSequence, segment.mediaSequenceNumber)

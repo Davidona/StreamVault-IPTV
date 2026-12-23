@@ -149,10 +149,10 @@ class RecordingCaptureEngineTest {
     fun hlsCaptureTellsUnnumberedSegmentsApartByTheirAddress() = runTest {
         // Without the sequence tag both refreshes call their only segment number 0.
         val output = capturePathTokenPlaylists { n ->
-            "#EXTINF:2,\n/hls/$n/" + (if (n == 1) "a.ts" else "b.ts") + "\n"
+            "#EXTINF:2,\n" + (if (n == 1) "/hls/1/a.ts" else "/hls/2/b.ts") + "\n"
         }
 
-        assertThat(output).isEqualTo("abb")
+        assertThat(output).isEqualTo("ab")
     }
 
     @Test
