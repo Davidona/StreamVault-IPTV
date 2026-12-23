@@ -459,4 +459,7 @@
     <string name="epg_load_more">טעינת פריטים נוספים</string>
     <string name="epg_reminder_reason_notifications_off">ההתראות לתזכורות תוכניות כבויות.</string>
     <string name="epg_reminder_reason_category_off">קטגוריית ההתראות „תזכורות לתוכניות” כבויה.</string>
+    <string name="epg_reminder_set_failed">לא ניתן להגדיר את התזכורת.</string>
+    <string name="epg_reminder_remove_failed">לא ניתן להסיר את התזכורת.</string>
+    <string name="epg_reminder_program_started">התוכנית הזו כבר התחילה.</string>
 </resources>

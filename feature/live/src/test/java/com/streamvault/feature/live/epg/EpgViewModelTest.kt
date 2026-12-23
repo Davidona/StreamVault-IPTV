@@ -1679,6 +1679,22 @@ class EpgViewModelTest {
     }
 
     @Test
+    fun `a reminder that cannot be set is reported`() = runTest(testDispatcher) {
+        val (channel, program, _) = recordingFixture()
+        whenever(programReminderManager.scheduleReminder(any(), any(), any(), any(), any()))
+            .thenReturn(com.streamvault.domain.model.Result.error("alarm limit"))
+        whenever(programReminderManager.isReminderScheduled(any(), any(), any(), any())).thenReturn(false)
+        configureGuide(Provider(id = 9L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://example.test"), listOf(channel))
+        val viewModel = createViewModel()
+
+        viewModel.toggleProgramReminder(channel, program)
+        waitForUiState { viewModel.uiState.value.reminderMessage != null }
+
+        assertThat(viewModel.uiState.value.reminderMessage)
+            .isEqualTo("resource-${com.streamvault.feature.live.R.string.epg_reminder_set_failed}")
+    }
+
+    @Test
     fun `typed recording conflict opens the conflict dialog regardless of message text`() = runTest(testDispatcher) {
         val (channel, program, existing) = recordingFixture()
         whenever(scheduleRecording.invoke(any())).thenReturn(

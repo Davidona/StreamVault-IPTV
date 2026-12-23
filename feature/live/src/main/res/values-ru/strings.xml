@@ -462,4 +462,7 @@
     <string name="epg_load_more">Загрузить ещё</string>
     <string name="epg_reminder_reason_notifications_off">Уведомления о напоминаниях о передачах отключены.</string>
     <string name="epg_reminder_reason_category_off">Категория уведомлений «Напоминания о передачах» отключена.</string>
+    <string name="epg_reminder_set_failed">Не удалось установить напоминание.</string>
+    <string name="epg_reminder_remove_failed">Не удалось удалить напоминание.</string>
+    <string name="epg_reminder_program_started">Эта передача уже началась.</string>
 </resources>

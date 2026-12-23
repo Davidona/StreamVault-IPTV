@@ -457,4 +457,7 @@
     <string name="epg_load_more">Mehr laden</string>
     <string name="epg_reminder_reason_notifications_off">Benachrichtigungen für Sendungserinnerungen sind deaktiviert.</string>
     <string name="epg_reminder_reason_category_off">Die Benachrichtigungskategorie „Sendungserinnerungen“ ist deaktiviert.</string>
+    <string name="epg_reminder_set_failed">Die Erinnerung konnte nicht eingerichtet werden.</string>
+    <string name="epg_reminder_remove_failed">Die Erinnerung konnte nicht entfernt werden.</string>
+    <string name="epg_reminder_program_started">Diese Sendung hat bereits begonnen.</string>
 </resources>

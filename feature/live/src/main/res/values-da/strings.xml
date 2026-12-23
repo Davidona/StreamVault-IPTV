@@ -457,4 +457,7 @@
     <string name="epg_load_more">Indlæs mere</string>
     <string name="epg_reminder_reason_notifications_off">Notifikationer om programpåmindelser er slået fra.</string>
     <string name="epg_reminder_reason_category_off">Notifikationskategorien “Programpåmindelser” er slået fra.</string>
+    <string name="epg_reminder_set_failed">Påmindelsen kunne ikke indstilles.</string>
+    <string name="epg_reminder_remove_failed">Påmindelsen kunne ikke fjernes.</string>
+    <string name="epg_reminder_program_started">Dette program er allerede startet.</string>
 </resources>

@@ -457,4 +457,7 @@
     <string name="epg_load_more">Mag-load ng higit pa</string>
     <string name="epg_reminder_reason_notifications_off">Naka-off ang mga notification para sa mga paalala ng programa.</string>
     <string name="epg_reminder_reason_category_off">Naka-off ang kategorya ng notification na “Mga paalala sa programa”.</string>
+    <string name="epg_reminder_set_failed">Hindi maitakda ang paalala.</string>
+    <string name="epg_reminder_remove_failed">Hindi maalis ang paalala.</string>
+    <string name="epg_reminder_program_started">Nagsimula na ang programang ito.</string>
 </resources>

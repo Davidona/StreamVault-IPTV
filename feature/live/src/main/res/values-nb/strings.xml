@@ -457,4 +457,7 @@
     <string name="epg_load_more">Last mer</string>
     <string name="epg_reminder_reason_notifications_off">Varsler for programpåminnelser er slått av.</string>
     <string name="epg_reminder_reason_category_off">Varslingskategorien «Programpåminnelser» er slått av.</string>
+    <string name="epg_reminder_set_failed">Kunne ikke angi påminnelsen.</string>
+    <string name="epg_reminder_remove_failed">Kunne ikke fjerne påminnelsen.</string>
+    <string name="epg_reminder_program_started">Dette programmet har allerede startet.</string>
 </resources>

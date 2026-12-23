@@ -462,4 +462,7 @@
     <string name="epg_load_more">Завантажити ще</string>
     <string name="epg_reminder_reason_notifications_off">Сповіщення для нагадувань про передачі вимкнено.</string>
     <string name="epg_reminder_reason_category_off">Категорію сповіщень «Нагадування про передачі» вимкнено.</string>
+    <string name="epg_reminder_set_failed">Не вдалося встановити нагадування.</string>
+    <string name="epg_reminder_remove_failed">Не вдалося видалити нагадування.</string>
+    <string name="epg_reminder_program_started">Ця передача вже почалася.</string>
 </resources>

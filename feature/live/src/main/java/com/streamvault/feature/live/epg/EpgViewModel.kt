@@ -998,7 +998,7 @@ class EpgViewModel @Inject constructor(
             )
         }
         viewModelScope.launch {
-            if (isScheduled) {
+            val result = if (isScheduled) {
                 programReminderManager.cancelReminder(
                     providerId = providerId,
                     channelId = channelId,
@@ -1012,6 +1012,16 @@ class EpgViewModel @Inject constructor(
                     channelName = channel.name,
                     program = program
                 )
+            }
+            if (result is Result.Error) {
+                val message = appContext.getString(
+                    when {
+                        isScheduled -> R.string.epg_reminder_remove_failed
+                        program.startTime <= System.currentTimeMillis() -> R.string.epg_reminder_program_started
+                        else -> R.string.epg_reminder_set_failed
+                    }
+                )
+                _uiState.update { it.copy(reminderMessage = message) }
             }
             loadProgramReminderState(channel, program)
         }

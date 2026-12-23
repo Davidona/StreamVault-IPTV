@@ -457,4 +457,7 @@
     <string name="epg_load_more">Meer laden</string>
     <string name="epg_reminder_reason_notifications_off">Meldingen voor programmaherinneringen staan uit.</string>
     <string name="epg_reminder_reason_category_off">De meldingscategorie ‘Programmaherinneringen’ staat uit.</string>
+    <string name="epg_reminder_set_failed">De herinnering kon niet worden ingesteld.</string>
+    <string name="epg_reminder_remove_failed">De herinnering kon niet worden verwijderd.</string>
+    <string name="epg_reminder_program_started">Dit programma is al begonnen.</string>
 </resources>

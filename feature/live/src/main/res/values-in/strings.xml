@@ -457,4 +457,7 @@
     <string name="epg_load_more">Muat lebih banyak</string>
     <string name="epg_reminder_reason_notifications_off">Notifikasi untuk pengingat acara dinonaktifkan.</string>
     <string name="epg_reminder_reason_category_off">Kategori notifikasi “Pengingat program” dinonaktifkan.</string>
+    <string name="epg_reminder_set_failed">Pengingat tidak dapat disetel.</string>
+    <string name="epg_reminder_remove_failed">Pengingat tidak dapat dihapus.</string>
+    <string name="epg_reminder_program_started">Acara ini sudah dimulai.</string>
 </resources>

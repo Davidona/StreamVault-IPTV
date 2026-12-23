@@ -461,4 +461,7 @@
     <string name="epg_load_more">Načíst další</string>
     <string name="epg_reminder_reason_notifications_off">Oznámení pro připomenutí pořadů jsou vypnutá.</string>
     <string name="epg_reminder_reason_category_off">Kategorie oznámení „Připomenutí pořadů“ je vypnutá.</string>
+    <string name="epg_reminder_set_failed">Připomenutí se nepodařilo nastavit.</string>
+    <string name="epg_reminder_remove_failed">Připomenutí se nepodařilo odebrat.</string>
+    <string name="epg_reminder_program_started">Tento pořad už začal.</string>
 </resources>

@@ -457,4 +457,7 @@
     <string name="epg_load_more">Carica altri</string>
     <string name="epg_reminder_reason_notifications_off">Le notifiche dei promemoria dei programmi sono disattivate.</string>
     <string name="epg_reminder_reason_category_off">La categoria di notifiche “Promemoria programmi” è disattivata.</string>
+    <string name="epg_reminder_set_failed">Impossibile impostare il promemoria.</string>
+    <string name="epg_reminder_remove_failed">Impossibile rimuovere il promemoria.</string>
+    <string name="epg_reminder_program_started">Questo programma è già iniziato.</string>
 </resources>

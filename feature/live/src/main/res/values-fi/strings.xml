@@ -457,4 +457,7 @@
     <string name="epg_load_more">Lataa lisää</string>
     <string name="epg_reminder_reason_notifications_off">Ohjelmamuistutusten ilmoitukset ovat pois käytöstä.</string>
     <string name="epg_reminder_reason_category_off">Ilmoitusluokka ”Ohjelmamuistutukset” on pois käytöstä.</string>
+    <string name="epg_reminder_set_failed">Muistutusta ei voitu asettaa.</string>
+    <string name="epg_reminder_remove_failed">Muistutusta ei voitu poistaa.</string>
+    <string name="epg_reminder_program_started">Tämä ohjelma on jo alkanut.</string>
 </resources>

@@ -457,4 +457,7 @@
     <string name="epg_load_more">Ladda mer</string>
     <string name="epg_reminder_reason_notifications_off">Aviseringar för programpåminnelser är avstängda.</string>
     <string name="epg_reminder_reason_category_off">Aviseringskategorin ”Programpåminnelser” är avstängd.</string>
+    <string name="epg_reminder_set_failed">Det gick inte att ställa in påminnelsen.</string>
+    <string name="epg_reminder_remove_failed">Det gick inte att ta bort påminnelsen.</string>
+    <string name="epg_reminder_program_started">Det här programmet har redan börjat.</string>
 </resources>

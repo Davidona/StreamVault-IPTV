@@ -457,4 +457,7 @@
     <string name="epg_load_more">Φόρτωση περισσότερων</string>
     <string name="epg_reminder_reason_notifications_off">Οι ειδοποιήσεις για υπενθυμίσεις προγραμμάτων είναι απενεργοποιημένες.</string>
     <string name="epg_reminder_reason_category_off">Η κατηγορία ειδοποιήσεων «Υπενθυμίσεις προγραμμάτων» είναι απενεργοποιημένη.</string>
+    <string name="epg_reminder_set_failed">Δεν ήταν δυνατή η ρύθμιση της υπενθύμισης.</string>
+    <string name="epg_reminder_remove_failed">Δεν ήταν δυνατή η κατάργηση της υπενθύμισης.</string>
+    <string name="epg_reminder_program_started">Αυτό το πρόγραμμα έχει ήδη ξεκινήσει.</string>
 </resources>

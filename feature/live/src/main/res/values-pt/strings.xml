@@ -457,4 +457,7 @@
     <string name="epg_load_more">Carregar mais</string>
     <string name="epg_reminder_reason_notifications_off">As notificações de lembretes de programas estão desativadas.</string>
     <string name="epg_reminder_reason_category_off">A categoria de notificações “Lembretes de programas” está desativada.</string>
+    <string name="epg_reminder_set_failed">Não foi possível definir o lembrete.</string>
+    <string name="epg_reminder_remove_failed">Não foi possível remover o lembrete.</string>
+    <string name="epg_reminder_program_started">Este programa já começou.</string>
 </resources>

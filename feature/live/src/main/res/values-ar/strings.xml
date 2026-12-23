@@ -465,4 +465,7 @@
     <string name="epg_load_more">تحميل المزيد</string>
     <string name="epg_reminder_reason_notifications_off">إشعارات تذكيرات البرامج متوقفة.</string>
     <string name="epg_reminder_reason_category_off">فئة الإشعارات «تذكيرات البرامج» متوقفة.</string>
+    <string name="epg_reminder_set_failed">تعذّر ضبط التذكير.</string>
+    <string name="epg_reminder_remove_failed">تعذّرت إزالة التذكير.</string>
+    <string name="epg_reminder_program_started">بدأ هذا البرنامج بالفعل.</string>
 </resources>

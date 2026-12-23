@@ -457,4 +457,7 @@
     <string name="epg_load_more">加载更多</string>
     <string name="epg_reminder_reason_notifications_off">节目提醒的通知已关闭。</string>
     <string name="epg_reminder_reason_category_off">“节目提醒”通知类别已关闭。</string>
+    <string name="epg_reminder_set_failed">无法设置提醒。</string>
+    <string name="epg_reminder_remove_failed">无法移除提醒。</string>
+    <string name="epg_reminder_program_started">此节目已经开始。</string>
 </resources>

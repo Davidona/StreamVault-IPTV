@@ -457,4 +457,7 @@
     <string name="epg_load_more">Ngarko më shumë</string>
     <string name="epg_reminder_reason_notifications_off">Njoftimet për kujtuesit e programeve janë çaktivizuar.</string>
     <string name="epg_reminder_reason_category_off">Kategoria e njoftimeve “Kujtesa për programet” është çaktivizuar.</string>
+    <string name="epg_reminder_set_failed">Kujtuesi nuk mund të vendosej.</string>
+    <string name="epg_reminder_remove_failed">Kujtuesi nuk mund të hiqej.</string>
+    <string name="epg_reminder_program_started">Ky program ka filluar tashmë.</string>
 </resources>

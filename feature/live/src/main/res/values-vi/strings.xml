@@ -456,4 +456,7 @@
     <string name="epg_load_more">Tải thêm</string>
     <string name="epg_reminder_reason_notifications_off">Thông báo cho lời nhắc chương trình đang tắt.</string>
     <string name="epg_reminder_reason_category_off">Danh mục thông báo “Nhắc nhở chương trình” đang tắt.</string>
+    <string name="epg_reminder_set_failed">Không thể đặt lời nhắc.</string>
+    <string name="epg_reminder_remove_failed">Không thể xóa lời nhắc.</string>
+    <string name="epg_reminder_program_started">Chương trình này đã bắt đầu.</string>
 </resources>

@@ -457,4 +457,7 @@
     <string name="epg_load_more">Charger plus</string>
     <string name="epg_reminder_reason_notifications_off">Les notifications des rappels de programmes sont désactivées.</string>
     <string name="epg_reminder_reason_category_off">La catégorie de notifications « Rappels de programmes » est désactivée.</string>
+    <string name="epg_reminder_set_failed">Impossible de définir le rappel.</string>
+    <string name="epg_reminder_remove_failed">Impossible de supprimer le rappel.</string>
+    <string name="epg_reminder_program_started">Ce programme a déjà commencé.</string>
 </resources>

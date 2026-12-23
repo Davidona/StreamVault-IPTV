@@ -455,4 +455,7 @@
     <string name="epg_load_more">Muat lagi</string>
     <string name="epg_reminder_reason_notifications_off">Pemberitahuan untuk peringatan program dimatikan.</string>
     <string name="epg_reminder_reason_category_off">Kategori pemberitahuan “Peringatan program” dimatikan.</string>
+    <string name="epg_reminder_set_failed">Peringatan tidak dapat ditetapkan.</string>
+    <string name="epg_reminder_remove_failed">Peringatan tidak dapat dialih keluar.</string>
+    <string name="epg_reminder_program_started">Rancangan ini sudah bermula.</string>
 </resources>

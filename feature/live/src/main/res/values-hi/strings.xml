@@ -458,4 +458,7 @@
     <string name="epg_load_more">और लोड करें</string>
     <string name="epg_reminder_reason_notifications_off">कार्यक्रम रिमाइंडर की सूचनाएँ बंद हैं।</string>
     <string name="epg_reminder_reason_category_off">“कार्यक्रम रिमाइंडर” सूचना श्रेणी बंद है।</string>
+    <string name="epg_reminder_set_failed">रिमाइंडर सेट नहीं किया जा सका।</string>
+    <string name="epg_reminder_remove_failed">रिमाइंडर हटाया नहीं जा सका।</string>
+    <string name="epg_reminder_program_started">यह कार्यक्रम पहले ही शुरू हो चुका है।</string>
 </resources>

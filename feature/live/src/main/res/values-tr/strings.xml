@@ -459,4 +459,7 @@
     <string name="epg_load_more">Daha fazla yükle</string>
     <string name="epg_reminder_reason_notifications_off">Program hatırlatıcılarının bildirimleri kapalı.</string>
     <string name="epg_reminder_reason_category_off">“Program hatırlatıcıları” bildirim kategorisi kapalı.</string>
+    <string name="epg_reminder_set_failed">Hatırlatıcı ayarlanamadı.</string>
+    <string name="epg_reminder_remove_failed">Hatırlatıcı kaldırılamadı.</string>
+    <string name="epg_reminder_program_started">Bu program zaten başladı.</string>
 </resources>

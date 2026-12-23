@@ -459,4 +459,7 @@
     <string name="epg_load_more">Учитај још</string>
     <string name="epg_reminder_reason_notifications_off">Обавештења за подсетнике на емисије су искључена.</string>
     <string name="epg_reminder_reason_category_off">Категорија обавештења „Подсетници за емисије“ је искључена.</string>
+    <string name="epg_reminder_set_failed">Подсетник није могао да се постави.</string>
+    <string name="epg_reminder_remove_failed">Подсетник није могао да се уклони.</string>
+    <string name="epg_reminder_program_started">Ова емисија је већ почела.</string>
 </resources>

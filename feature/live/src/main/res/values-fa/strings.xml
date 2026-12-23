@@ -457,4 +457,7 @@
     <string name="epg_load_more">بارگذاری بیشتر</string>
     <string name="epg_reminder_reason_notifications_off">اعلان‌های یادآور برنامه خاموش است.</string>
     <string name="epg_reminder_reason_category_off">دسته اعلان «یادآورهای برنامه» خاموش است.</string>
+    <string name="epg_reminder_set_failed">تنظیم یادآور ممکن نشد.</string>
+    <string name="epg_reminder_remove_failed">حذف یادآور ممکن نشد.</string>
+    <string name="epg_reminder_program_started">این برنامه قبلاً شروع شده است.</string>
 </resources>

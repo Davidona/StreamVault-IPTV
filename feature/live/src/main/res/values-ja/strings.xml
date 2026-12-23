@@ -456,4 +456,7 @@
     <string name="epg_load_more">もっと読み込む</string>
     <string name="epg_reminder_reason_notifications_off">番組リマインダーの通知がオフになっています。</string>
     <string name="epg_reminder_reason_category_off">通知カテゴリ「番組リマインダー」がオフになっています。</string>
+    <string name="epg_reminder_set_failed">リマインダーを設定できませんでした。</string>
+    <string name="epg_reminder_remove_failed">リマインダーを削除できませんでした。</string>
+    <string name="epg_reminder_program_started">この番組はすでに始まっています。</string>
 </resources>

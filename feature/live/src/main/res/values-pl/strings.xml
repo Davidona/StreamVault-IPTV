@@ -461,4 +461,7 @@
     <string name="epg_load_more">Wczytaj więcej</string>
     <string name="epg_reminder_reason_notifications_off">Powiadomienia o przypomnieniach o programach są wyłączone.</string>
     <string name="epg_reminder_reason_category_off">Kategoria powiadomień „Przypomnienia o programach” jest wyłączona.</string>
+    <string name="epg_reminder_set_failed">Nie udało się ustawić przypomnienia.</string>
+    <string name="epg_reminder_remove_failed">Nie udało się usunąć przypomnienia.</string>
+    <string name="epg_reminder_program_started">Ten program już się rozpoczął.</string>
 </resources>

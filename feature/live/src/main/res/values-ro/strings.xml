@@ -459,4 +459,7 @@
     <string name="epg_load_more">Încarcă mai multe</string>
     <string name="epg_reminder_reason_notifications_off">Notificările pentru mementourile de programe sunt dezactivate.</string>
     <string name="epg_reminder_reason_category_off">Categoria de notificări „Mementouri pentru emisiuni” este dezactivată.</string>
+    <string name="epg_reminder_set_failed">Mementoul nu a putut fi setat.</string>
+    <string name="epg_reminder_remove_failed">Mementoul nu a putut fi eliminat.</string>
+    <string name="epg_reminder_program_started">Acest program a început deja.</string>
 </resources>

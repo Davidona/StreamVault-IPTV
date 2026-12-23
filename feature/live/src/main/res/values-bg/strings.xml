@@ -458,4 +458,7 @@
     <string name="epg_load_more">Зареждане на още</string>
     <string name="epg_reminder_reason_notifications_off">Известията за напомняния за предавания са изключени.</string>
     <string name="epg_reminder_reason_category_off">Категорията известия „Напомняния за програми“ е изключена.</string>
+    <string name="epg_reminder_set_failed">Напомнянето не можа да бъде зададено.</string>
+    <string name="epg_reminder_remove_failed">Напомнянето не можа да бъде премахнато.</string>
+    <string name="epg_reminder_program_started">Това предаване вече е започнало.</string>
 </resources>

@@ -461,4 +461,7 @@
     <string name="epg_load_more">Načítať ďalšie</string>
     <string name="epg_reminder_reason_notifications_off">Upozornenia na pripomienky programov sú vypnuté.</string>
     <string name="epg_reminder_reason_category_off">Kategória upozornení „Pripomienky relácií“ je vypnutá.</string>
+    <string name="epg_reminder_set_failed">Pripomienku sa nepodarilo nastaviť.</string>
+    <string name="epg_reminder_remove_failed">Pripomienku sa nepodarilo odstrániť.</string>
+    <string name="epg_reminder_program_started">Tento program sa už začal.</string>
 </resources>

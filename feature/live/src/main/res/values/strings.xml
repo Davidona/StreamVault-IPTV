@@ -457,4 +457,7 @@
     <string name="epg_load_more">Load more</string>
     <string name="epg_reminder_reason_notifications_off">Notifications for program reminders are turned off.</string>
     <string name="epg_reminder_reason_category_off">The “Program reminders” notification category is turned off.</string>
+    <string name="epg_reminder_set_failed">The reminder couldn\'t be set.</string>
+    <string name="epg_reminder_remove_failed">The reminder couldn\'t be removed.</string>
+    <string name="epg_reminder_program_started">This programme has already started.</string>
 </resources>
