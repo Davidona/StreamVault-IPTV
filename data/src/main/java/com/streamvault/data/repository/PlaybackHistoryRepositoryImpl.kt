@@ -178,6 +178,19 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
         )
     }
 
+    override suspend fun getEpisodeHistoryForSeries(providerId: Long, seriesIds: List<Long>): List<PlaybackHistory> {
+        // Chunks of 900: old SQLite allows 999 values.
+        val persisted = seriesIds.distinct().chunked(900)
+            .flatMap { dao.getEpisodeHistoryForSeriesIds(providerId, it) }
+            .map { it.toDomain() }
+        val pending = pendingResumeUpdates.values.filter {
+            it.providerId == providerId && it.contentType == ContentType.SERIES_EPISODE &&
+                (it.seriesId == null || it.seriesId in seriesIds)
+        }
+        // A position not written yet replaces the stored row.
+        return (persisted.associateBy { it.contentId } + pending.associateBy { it.contentId }).values.toList()
+    }
+
     override suspend fun getPlaybackHistory(
         contentId: Long,
         contentType: ContentType,

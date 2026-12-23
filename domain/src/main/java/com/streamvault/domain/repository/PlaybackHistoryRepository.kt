@@ -41,6 +41,8 @@ interface PlaybackHistoryRepository {
     suspend fun getSeriesWatchState(seriesIds: List<Long>): SeriesWatchState = SeriesWatchState()
     /** Exact provider/series match, including progress waiting to be flushed. */
     suspend fun getLatestEpisodeHistoryForSeries(providerId: Long, seriesId: Long): PlaybackHistory? = null
+    /** All episode history of these series, plus the provider's episode rows that name no series. */
+    suspend fun getEpisodeHistoryForSeries(providerId: Long, seriesIds: List<Long>): List<PlaybackHistory> = emptyList()
     suspend fun getPlaybackHistory(
         contentId: Long,
         contentType: ContentType,

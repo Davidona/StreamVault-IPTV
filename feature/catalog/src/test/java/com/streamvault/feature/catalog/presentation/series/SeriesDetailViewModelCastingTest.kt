@@ -1,5 +1,8 @@
 package com.streamvault.feature.catalog.presentation.series
 
+import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.PlaybackWatchedStatus
+import com.streamvault.domain.model.PlaybackHistory
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.google.common.truth.Truth.assertThat
@@ -372,6 +375,42 @@ class SeriesDetailViewModelCastingTest {
         }
     }
 
+    @Test
+    fun `a grouped series reads the history of every version at once`() = runBlocking {
+        val preferences = mock<PreferencesRepository>()
+        whenever(preferences.getHiddenCategoryIds(any(), any())).thenReturn(flowOf(emptySet()))
+        whenever(preferences.parentalControlLevel).thenReturn(flowOf(0))
+        val history = mock<PlaybackHistoryRepository>()
+        fun watched(contentId: Long, seriesId: Long, episodeNumber: Int) = PlaybackHistory(
+            contentId = contentId, contentType = ContentType.SERIES_EPISODE, providerId = 1L, title = "E",
+            streamUrl = "u", seriesId = seriesId, seasonNumber = 1, episodeNumber = episodeNumber,
+            watchedStatus = PlaybackWatchedStatus.COMPLETED_MANUAL
+        )
+        // Episode 2 has a row from before its id changed.
+        whenever(history.getEpisodeHistoryForSeries(1L, listOf(30L, 31L)))
+            .thenReturn(listOf(watched(21L, 30L, 1), watched(99L, 30L, 2)))
+        val selected = series(
+            episodes = listOf(episode(id = 21L), episode(id = 22L, episodeNumber = 2), episode(id = 23L, episodeNumber = 3))
+        ).copy(variants = listOf(variant(rawSeriesId = 30L), variant(rawSeriesId = 31L)))
+        val other = series(episodes = listOf(episode(id = 41L).copy(seriesId = 31L))).copy(id = 31L)
+        val viewModel = createViewModel(
+            series = selected,
+            variantSeriesId = 31L,
+            variantDetailsResult = Result.success(other),
+            preferencesRepository = preferences,
+            playbackHistoryRepository = history
+        )
+
+        try {
+            val state = withTimeout(5_000L) { viewModel.uiState.first { it.episodeVersions.isNotEmpty() } }
+
+            assertThat(state.unwatchedEpisodeCount).isEqualTo(1)
+            verify(history, never()).getPlaybackHistory(any(), any(), any(), anyOrNull(), anyOrNull(), anyOrNull())
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
     private suspend fun createViewModel(
         series: Series = series(),
         streamInfo: StreamInfo = StreamInfo(url = "https://example.test/episode.m3u8"),
@@ -383,6 +422,7 @@ class SeriesDetailViewModelCastingTest {
         variantDetailsResult: Result<Series>? = null,
         variants: List<VodSeriesVariant> = emptyList(),
         preferencesRepository: PreferencesRepository = mock(),
+        playbackHistoryRepository: PlaybackHistoryRepository = mock(),
     ): SeriesDetailViewModel {
         val provider = Provider(
             id = series.providerId,
@@ -392,7 +432,6 @@ class SeriesDetailViewModelCastingTest {
         )
         val seriesRepository: SeriesRepository = mock()
         val providerRepository: ProviderRepository = mock()
-        val playbackHistoryRepository: PlaybackHistoryRepository = mock()
         val externalRatingsRepository: ExternalRatingsRepository = mock()
         val favoriteRepository: FavoriteRepository = mock()
 
@@ -400,6 +439,9 @@ class SeriesDetailViewModelCastingTest {
         whenever(seriesRepository.getSeriesById(series.id)).thenReturn(series)
         whenever(seriesRepository.getSeriesDetails(eq(provider.id), eq(series.id), anyOrNull()))
             .thenReturn(detailsResult)
+        (variantDetailsResult as? Result.Success)?.data?.let { variant ->
+            whenever(seriesRepository.getSeriesById(variant.id)).thenReturn(variant)
+        }
         variantDetailsResult?.let { variantResult ->
             whenever(seriesRepository.getSeriesDetails(eq(provider.id), eq(variantSeriesId), anyOrNull()))
                 .thenReturn(variantResult)

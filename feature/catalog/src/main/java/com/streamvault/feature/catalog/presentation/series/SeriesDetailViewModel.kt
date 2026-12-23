@@ -442,11 +442,10 @@ class SeriesDetailViewModel @Inject constructor(
             alternates.forEach { detailsByVersion[it.id] = it }
             val combined = groupSeriesEpisodes(currentSeries, alternates)
             // The count covers every version, so a watched episode needs its history however old it is.
-            refreshEpisodeHistory(
+            refreshGroupedEpisodeHistory(
                 episodes = combined.series.seasons.flatMap { it.episodes } + combined.versions.values.flatten(),
                 providerId = combined.series.providerId,
-                seriesId = combined.series.id,
-                limit = Int.MAX_VALUE
+                seriesId = combined.series.id
             )
             val seasons = combined.series.seasons
             unwatchedCountJob?.cancel()
@@ -894,21 +893,37 @@ class SeriesDetailViewModel @Inject constructor(
 
     private fun findResumeEpisode(series: Series): Episode? = findResumeEpisode(series, episodeHistory)
 
-    /** Loads playback history for the most recently watched episodes so completion uses history, not provider metadata. */
-    private suspend fun refreshEpisodeHistory(
-        episodes: List<Episode>,
-        providerId: Long,
-        seriesId: Long,
-        limit: Int = RESUME_HISTORY_LOOKUP_LIMIT
-    ) {
-        val recent = if (limit == Int.MAX_VALUE) {
-            episodes.distinctBy { it.id }
-        } else {
-            episodes
-                .filter { it.lastWatchedAt > 0L || it.watchProgress > 0L }
-                .sortedByDescending { it.lastWatchedAt }
-                .take(limit)
+    /** The history of every version's episodes, read at once: a long grouped series has thousands. */
+    private suspend fun refreshGroupedEpisodeHistory(episodes: List<Episode>, providerId: Long, seriesId: Long) {
+        fun Episode.ownSeriesId(): Long = this.seriesId.takeIf { it > 0L } ?: seriesId
+        episodeHistory = try {
+            val rows = playbackHistoryRepository.getEpisodeHistoryForSeries(
+                providerId = providerId,
+                seriesIds = episodes.map { it.ownSeriesId() }.distinct()
+            )
+            val byId = rows.associateBy { it.contentId }
+            // As for a single episode: without a row of its own, the last one for its season and number.
+            val byNumber = rows.sortedBy { it.lastWatchedAt }
+                .associateBy { Triple(it.seriesId, it.seasonNumber, it.episodeNumber) }
+            episodes.mapNotNull { episode ->
+                val row = byId[episode.id]
+                    ?: byNumber[Triple(episode.ownSeriesId(), episode.seasonNumber, episode.episodeNumber)]
+                row?.let { episode.id to it }
+            }.toMap()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            // Fall back to provider metadata.
+            emptyMap()
         }
+    }
+
+    /** Loads playback history for the most recently watched episodes so completion uses history, not provider metadata. */
+    private suspend fun refreshEpisodeHistory(episodes: List<Episode>, providerId: Long, seriesId: Long) {
+        val recent = episodes
+            .filter { it.lastWatchedAt > 0L || it.watchProgress > 0L }
+            .sortedByDescending { it.lastWatchedAt }
+            .take(RESUME_HISTORY_LOOKUP_LIMIT)
         val loaded = mutableMapOf<Long, PlaybackHistory>()
         for (ep in recent) {
             try {

@@ -4671,6 +4671,16 @@ interface PlaybackHistoryDao {
         episodeNumber: Int
     ): PlaybackHistoryEntity?
 
+    @Query(
+        """
+        SELECT * FROM playback_history
+        WHERE content_type = 'SERIES_EPISODE'
+          AND provider_id = :providerId
+          AND (series_id IS NULL OR series_id IN (:seriesIds))
+        """
+    )
+    suspend fun getEpisodeHistoryForSeriesIds(providerId: Long, seriesIds: List<Long>): List<PlaybackHistoryEntity>
+
     /** Raw REPLACE; use [insertOrUpdate], which keeps the stored identity and refreshes it. */
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertOrUpdateReplacing(history: PlaybackHistoryEntity)
