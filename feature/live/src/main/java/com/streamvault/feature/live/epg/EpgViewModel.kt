@@ -19,6 +19,7 @@ import com.streamvault.domain.policy.liveFavoritesOrderScope
 import com.streamvault.domain.policy.liveOrderKeys
 import com.streamvault.domain.policy.reconcileVisibleMembership
 import com.streamvault.domain.policy.liveProviderOrderIdentity
+import com.streamvault.domain.playback.hasAnyRawId
 import com.streamvault.domain.playback.orderedByRequestedRawIds
 import com.streamvault.domain.manager.ParentalControlManager
 import com.streamvault.domain.manager.ProgramReminderManager
@@ -1457,7 +1458,7 @@ class EpgViewModel @Inject constructor(
                         } else {
                             preferredChannels.filterNot { channel -> channel.categoryId in request.hiddenCategoryIds }
                         },
-                        favoriteChannelIds = favoriteIds
+                        favoriteChannelIds = preferredChannels.withShownFavoriteIds(favoriteIds)
                     )
                 }.distinctUntilChanged().collectLatest { channelSelection ->
                     publishGuideWindows(
@@ -1479,6 +1480,10 @@ class EpgViewModel @Inject constructor(
                 }
             }
     }
+
+    /** Adds the id each grouped favourite is shown under, so the grid marks it whichever variant was saved. */
+    private fun List<Channel>.withShownFavoriteIds(favoriteIds: Set<Long>): Set<Long> =
+        favoriteIds + filter { it.hasAnyRawId(favoriteIds) }.map { it.id }
 
     private suspend fun observeCombinedGuide(profileId: Long) {
         val profileIdentity = combinedM3uRepository.getProfile(profileId)?.identityKey ?: return
@@ -1566,10 +1571,14 @@ class EpgViewModel @Inject constructor(
                 observeLiveFavorites(providerIds)
             ) { channels, favorites ->
                 val favoriteIds = favorites.map { it.contentId }.toSet()
-                val preferredChannels = if (request.favoritesOnly) channels.filter { it.id in favoriteIds } else channels
+                val preferredChannels = if (request.favoritesOnly) {
+                    channels.filter { it.hasAnyRawId(favoriteIds) }
+                } else {
+                    channels
+                }
                 GuideChannelSelection(
                     channels = preferredChannels,
-                    favoriteChannelIds = favoriteIds
+                    favoriteChannelIds = preferredChannels.withShownFavoriteIds(favoriteIds)
                 )
             }.collectLatest { channelSelection ->
                 publishGuideWindows(

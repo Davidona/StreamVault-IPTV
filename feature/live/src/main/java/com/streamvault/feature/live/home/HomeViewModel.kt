@@ -31,6 +31,7 @@ import com.streamvault.domain.model.LiveChannelOrderScope
 import com.streamvault.domain.repository.LiveChannelOrderRepository
 import com.streamvault.domain.repository.LiveChannelOrderSaveResult
 import com.streamvault.domain.policy.applyProviderCategoryDisplayPreferences
+import com.streamvault.domain.playback.hasAnyRawId
 import com.streamvault.domain.playback.orderedByRequestedRawIds
 import com.streamvault.feature.live.presentation.model.guideLookupKey
 import com.streamvault.feature.live.presentation.model.guideRowKey
@@ -361,7 +362,7 @@ class HomeViewModel @Inject constructor(
                 val favoriteIds = favorites.map { it.contentId }.toSet()
                 val markedChannels = channels.map { channel ->
                     val program = channel.guideRowKey()?.let { lookupKey -> epgProgramMap[lookupKey] }
-                    if (favoriteIds.contains(channel.id)) {
+                    if (channel.hasAnyRawId(favoriteIds)) {
                         channel.copy(isFavorite = true, currentProgram = program)
                     } else {
                         channel.copy(isFavorite = false, currentProgram = program)
@@ -1653,12 +1654,15 @@ class HomeViewModel @Inject constructor(
 
     fun removeFavorite(channel: Channel) {
         viewModelScope.launch {
-            favoriteRepository.removeFavorite(
-                providerId = channel.providerId,
-                contentId = channel.id,
-                contentType = ContentType.LIVE,
-                groupId = null
-            )
+            // The favourite may have been saved on another quality variant than the one shown.
+            channel.allVariantRawIds().forEach { id ->
+                favoriteRepository.removeFavorite(
+                    providerId = channel.providerId,
+                    contentId = id,
+                    contentType = ContentType.LIVE,
+                    groupId = null
+                )
+            }
             onDismissDialog()
             _uiState.update { it.copy(userMessage = appContext.getString(R.string.home_removed_from_favorites, channel.name)) }
         }
@@ -1850,12 +1854,14 @@ class HomeViewModel @Inject constructor(
         if (!category.isVirtual || category.id in setOf(VirtualCategoryIds.FAVORITES, VirtualCategoryIds.RECENT)) return
         viewModelScope.launch {
             val groupId = -category.id
-            favoriteRepository.removeFavorite(
-                providerId = channel.providerId,
-                contentId = channel.id,
-                contentType = ContentType.LIVE,
-                groupId = groupId
-            )
+            channel.allVariantRawIds().forEach { id ->
+                favoriteRepository.removeFavorite(
+                    providerId = channel.providerId,
+                    contentId = id,
+                    contentType = ContentType.LIVE,
+                    groupId = groupId
+                )
+            }
             onDismissDialog()
             _uiState.update { it.copy(userMessage = appContext.getString(R.string.home_msg_removed_from_group, channel.name, category.name)) }
         }
@@ -1887,8 +1893,8 @@ class HomeViewModel @Inject constructor(
             val favorites = favoritesFlow.first()
             val favoriteMap = favorites.associateBy { it.contentId }
 
-            val reorderedFavorites = currentList.mapNotNull { ch ->
-                favoriteMap[ch.id]
+            val reorderedFavorites = currentList.flatMap { ch ->
+                ch.allVariantRawIds().mapNotNull(favoriteMap::get)
             }
 
             favoriteRepository.reorderFavorites(reorderedFavorites)
@@ -1914,7 +1920,9 @@ class HomeViewModel @Inject constructor(
             it.copy(showDialog = true, selectedChannelForDialog = channel, dialogForeignGroupIds = emptySet())
         }
         viewModelScope.launch {
-            val memberships = favoriteRepository.getGroupMemberships(channel.providerId, channel.id, ContentType.LIVE)
+            val memberships = channel.allVariantRawIds()
+                .flatMap { favoriteRepository.getGroupMemberships(channel.providerId, it, ContentType.LIVE) }
+                .distinct()
             _uiState.update { it.copy(dialogGroupMemberships = memberships.map { groupId -> -kotlin.math.abs(groupId) }) }
         }
         viewModelScope.launch {
@@ -2238,7 +2246,9 @@ class HomeViewModel @Inject constructor(
 
     fun removeChannelFromRecent(channel: Channel) {
         viewModelScope.launch {
-            playbackHistoryRepository.removeFromHistory(channel.id, ContentType.LIVE, channel.providerId)
+            channel.allVariantRawIds().forEach { id ->
+                playbackHistoryRepository.removeFromHistory(id, ContentType.LIVE, channel.providerId)
+            }
         }
     }
 
@@ -2554,7 +2564,10 @@ class HomeViewModel @Inject constructor(
                     val favorites = if (groupId == null) observeLiveFavorites(currentLiveProviderIds()).first()
                         else favoriteRepository.getFavoritesByGroup(groupId).first()
                     val byIdentity = favorites.associateBy { it.providerId to it.contentId }
-                    check(favoriteRepository.reorderFavorites(currentList.mapNotNull { byIdentity[it.providerId to it.id] }) is Result.Success)
+                    val reordered = currentList.flatMap { channel ->
+                        channel.allVariantRawIds().mapNotNull { byIdentity[channel.providerId to it] }
+                    }
+                    check(favoriteRepository.reorderFavorites(reordered) is Result.Success)
                 }
                 if (reorderSession === session) {
                     reorderSession = null

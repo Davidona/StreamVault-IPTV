@@ -943,7 +943,40 @@ class HomeViewModelTest {
         assertThat(viewModel.uiState.value.selectedCategory?.id).isEqualTo(ChannelRepository.ALL_CHANNELS_ID)
     }
 
+    @Test fun `a favorite saved on another quality variant is marked and removed`() = runTest {
+        val shown = Channel(
+            id = 77L, name = "News", providerId = 7L,
+            variants = listOf(77L, 78L).map { rawId ->
+                LiveChannelVariant(
+                    rawChannelId = rawId, logicalGroupId = "news", providerId = 7L, originalName = "News $rawId",
+                    canonicalName = "News", streamUrl = "http://stream/$rawId"
+                )
+            },
+            selectedVariantId = 77L
+        )
+        prepareCombinedSource(listOf(shown))
+        whenever(favoriteRepository.getFavorites(any<List<Long>>(), eq(ContentType.LIVE))).thenReturn(flowOf(listOf(
+            Favorite(id = 1L, providerId = 7L, contentId = 78L, contentType = ContentType.LIVE)
+        )))
+        viewModel = createViewModel()
+        advanceUntilIdle()
+        viewModel.selectCategory(
+            viewModel.uiState.value.categories.first { it.id == ChannelRepository.ALL_CHANNELS_ID }
+        )
+        advanceUntilIdle()
+
+        val listed = viewModel.uiState.value.filteredChannels.single()
+        assertThat(listed.isFavorite).isTrue()
+
+        viewModel.removeFavorite(listed)
+        viewModel.removeChannelFromRecent(listed)
+        advanceUntilIdle()
+        verify(favoriteRepository).removeFavorite(7L, 78L, ContentType.LIVE, null)
+        verify(playbackHistoryRepository).removeFromHistory(78L, ContentType.LIVE, 7L)
+    }
+
     private suspend fun prepareCombinedSource(
+
 
         channels: List<Channel>
     ): com.streamvault.domain.model.CombinedM3uProfile {
