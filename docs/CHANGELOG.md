@@ -237,6 +237,7 @@ All notable product changes are recorded in this document.
 - Restoring a backup with Replace now asks for the parental PIN, so locks can no longer be removed without it.
 - Removed the "Load entire VOD category on open" setting, which had no effect.
 - Leaving the M3U catch-up query format empty now really turns that fallback off.
+- Ordering channels from your phone now shows a reachable address while a VPN is on.
 
 ## [1.3.0]
 
