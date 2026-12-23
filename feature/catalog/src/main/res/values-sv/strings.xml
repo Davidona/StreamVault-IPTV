@@ -503,6 +503,9 @@
   <string name="favorites_msg_moved">%1$s flyttades till den valda gruppen.</string>
   <string name="favorites_msg_move_failed">Det gick inte att flytta %1$s: %2$s</string>
   <string name="favorites_msg_group_deleted">Gruppen %1$s raderades.</string>
+    <string name="favorites_delete_group_body">Ta bort \'%1$s\'? Objekten finns kvar i Sparat.</string>
+    <string name="favorites_msg_group_delete_failed">Det gick inte att ta bort gruppen %1$s. Försök igen.</string>
+    <string name="favorites_msg_remove_failed">Det gick inte att ta bort %1$s. Försök igen.</string>
   <string name="favorites_msg_merge_failed">Det gick inte att slå ihop %1$s: %2$s</string>
   <string name="favorites_msg_reorder_failed">Det gick inte att spara den nya ordningen: %1$s</string>
   <string name="favorites_unknown_error">Okänt fel</string>

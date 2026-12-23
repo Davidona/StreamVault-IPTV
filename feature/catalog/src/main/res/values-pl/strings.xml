@@ -503,6 +503,9 @@
   <string name="favorites_msg_moved">Przeniesiono %1$s do wybranej grupy.</string>
   <string name="favorites_msg_move_failed">Nie można przenieść %1$s: %2$s</string>
   <string name="favorites_msg_group_deleted">Usunięto grupę %1$s.</string>
+    <string name="favorites_delete_group_body">Usunąć \'%1$s\'? Pozycje pozostaną w zapisanych.</string>
+    <string name="favorites_msg_group_delete_failed">Nie udało się usunąć grupy %1$s. Spróbuj ponownie.</string>
+    <string name="favorites_msg_remove_failed">Nie udało się usunąć pozycji %1$s. Spróbuj ponownie.</string>
   <string name="favorites_msg_merge_failed">Nie można scalić %1$s: %2$s</string>
   <string name="favorites_msg_reorder_failed">Nie można zapisać nowej kolejności: %1$s</string>
   <string name="favorites_unknown_error">Nieznany błąd</string>

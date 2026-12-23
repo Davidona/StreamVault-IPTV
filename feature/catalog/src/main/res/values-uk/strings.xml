@@ -503,6 +503,9 @@
   <string name="favorites_msg_moved">%1$s переміщено до вибраної групи.</string>
   <string name="favorites_msg_move_failed">Не вдалося перемістити %1$s: %2$s</string>
   <string name="favorites_msg_group_deleted">Групу %1$s видалено.</string>
+    <string name="favorites_delete_group_body">Видалити «%1$s»? Елементи залишаться в збережених.</string>
+    <string name="favorites_msg_group_delete_failed">Не вдалося видалити групу «%1$s». Повторіть спробу.</string>
+    <string name="favorites_msg_remove_failed">Не вдалося прибрати «%1$s». Повторіть спробу.</string>
   <string name="favorites_msg_merge_failed">Не вдалося об’єднати %1$s: %2$s</string>
   <string name="favorites_msg_reorder_failed">Не вдалося зберегти новий порядок: %1$s</string>
   <string name="favorites_unknown_error">Невідома помилка</string>

@@ -503,6 +503,9 @@
   <string name="favorites_msg_moved">已将 %1$s 移至所选分组。</string>
   <string name="favorites_msg_move_failed">无法移动 %1$s：%2$s</string>
   <string name="favorites_msg_group_deleted">已删除分组 %1$s。</string>
+    <string name="favorites_delete_group_body">删除“%1$s”？其中的项目仍保留在已保存中。</string>
+    <string name="favorites_msg_group_delete_failed">无法删除分组 %1$s。请重试。</string>
+    <string name="favorites_msg_remove_failed">无法移除 %1$s。请重试。</string>
   <string name="favorites_msg_merge_failed">无法合并 %1$s：%2$s</string>
   <string name="favorites_msg_reorder_failed">无法保存新顺序：%1$s</string>
   <string name="favorites_unknown_error">未知错误</string>

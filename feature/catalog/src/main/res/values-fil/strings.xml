@@ -489,6 +489,9 @@
   <string name="favorites_msg_moved">Inilipat ang %1$s sa napiling grupo.</string>
   <string name="favorites_msg_move_failed">Hindi mailipat ang %1$s: %2$s</string>
   <string name="favorites_msg_group_deleted">Na-delete ang grupong %1$s.</string>
+    <string name="favorites_delete_group_body">I-delete ang \'%1$s\'? Mananatili sa Na-save ang mga item nito.</string>
+    <string name="favorites_msg_group_delete_failed">Hindi ma-delete ang grupong %1$s. Subukang muli.</string>
+    <string name="favorites_msg_remove_failed">Hindi maalis ang %1$s. Subukang muli.</string>
   <string name="favorites_msg_merge_failed">Hindi maisama ang %1$s: %2$s</string>
   <string name="favorites_msg_reorder_failed">Hindi ma-save ang bagong ayos: %1$s</string>
   <string name="favorites_unknown_error">Hindi kilalang error</string>

@@ -489,6 +489,9 @@
   <string name="favorites_msg_moved">%1$s dialihkan ke kumpulan yang dipilih.</string>
   <string name="favorites_msg_move_failed">Tidak dapat mengalihkan %1$s: %2$s</string>
   <string name="favorites_msg_group_deleted">Kumpulan %1$s dipadam.</string>
+    <string name="favorites_delete_group_body">Padam \'%1$s\'? Itemnya kekal dalam Disimpan.</string>
+    <string name="favorites_msg_group_delete_failed">Kumpulan %1$s tidak dapat dipadam. Cuba lagi.</string>
+    <string name="favorites_msg_remove_failed">%1$s tidak dapat dialih keluar. Cuba lagi.</string>
   <string name="favorites_msg_merge_failed">Tidak dapat menggabungkan %1$s: %2$s</string>
   <string name="favorites_msg_reorder_failed">Tidak dapat menyimpan susunan baharu: %1$s</string>
   <string name="favorites_unknown_error">Ralat tidak diketahui</string>

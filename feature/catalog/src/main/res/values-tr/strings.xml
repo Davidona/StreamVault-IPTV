@@ -503,6 +503,9 @@
   <string name="favorites_msg_moved">%1$s seçilen gruba taşındı.</string>
   <string name="favorites_msg_move_failed">%1$s taşınamadı: %2$s</string>
   <string name="favorites_msg_group_deleted">%1$s grubu silindi.</string>
+    <string name="favorites_delete_group_body">\'%1$s\' silinsin mi? İçindekiler Kaydedilenler\'de kalır.</string>
+    <string name="favorites_msg_group_delete_failed">%1$s grubu silinemedi. Tekrar deneyin.</string>
+    <string name="favorites_msg_remove_failed">%1$s kaldırılamadı. Tekrar deneyin.</string>
   <string name="favorites_msg_merge_failed">%1$s birleştirilemedi: %2$s</string>
   <string name="favorites_msg_reorder_failed">Yeni sıra kaydedilemedi: %1$s</string>
   <string name="favorites_unknown_error">Bilinmeyen hata</string>

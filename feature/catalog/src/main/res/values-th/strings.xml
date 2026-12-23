@@ -489,6 +489,9 @@
   <string name="favorites_msg_moved">ย้าย %1$s ไปยังกลุ่มที่เลือกแล้ว</string>
   <string name="favorites_msg_move_failed">ไม่สามารถย้าย %1$s: %2$s</string>
   <string name="favorites_msg_group_deleted">ลบกลุ่ม %1$s แล้ว</string>
+    <string name="favorites_delete_group_body">ลบ \'%1$s\' หรือไม่ รายการข้างในจะยังอยู่ในรายการที่บันทึก</string>
+    <string name="favorites_msg_group_delete_failed">ลบกลุ่ม %1$s ไม่ได้ โปรดลองอีกครั้ง</string>
+    <string name="favorites_msg_remove_failed">นำ %1$s ออกไม่ได้ โปรดลองอีกครั้ง</string>
   <string name="favorites_msg_merge_failed">ไม่สามารถรวม %1$s: %2$s</string>
   <string name="favorites_msg_reorder_failed">ไม่สามารถบันทึกลำดับใหม่: %1$s</string>
   <string name="favorites_unknown_error">ข้อผิดพลาดที่ไม่ทราบสาเหตุ</string>

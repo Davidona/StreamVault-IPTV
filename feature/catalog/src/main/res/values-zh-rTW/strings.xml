@@ -489,6 +489,9 @@
   <string name="favorites_msg_moved">已將 %1$s 移至所選群組。</string>
   <string name="favorites_msg_move_failed">無法移動 %1$s：%2$s</string>
   <string name="favorites_msg_group_deleted">已刪除群組 %1$s。</string>
+    <string name="favorites_delete_group_body">要刪除「%1$s」嗎？其中的項目仍會保留在已儲存中。</string>
+    <string name="favorites_msg_group_delete_failed">無法刪除群組 %1$s。請再試一次。</string>
+    <string name="favorites_msg_remove_failed">無法移除 %1$s。請再試一次。</string>
   <string name="favorites_msg_merge_failed">無法合併 %1$s：%2$s</string>
   <string name="favorites_msg_reorder_failed">無法儲存新順序：%1$s</string>
   <string name="favorites_unknown_error">未知錯誤</string>

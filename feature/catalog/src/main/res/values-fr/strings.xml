@@ -503,6 +503,9 @@
   <string name="favorites_msg_moved">%1$s déplacé vers le groupe sélectionné.</string>
   <string name="favorites_msg_move_failed">Impossible de déplacer %1$s : %2$s</string>
   <string name="favorites_msg_group_deleted">Groupe %1$s supprimé.</string>
+    <string name="favorites_delete_group_body">Supprimer \'%1$s\' ? Ses éléments restent dans les favoris enregistrés.</string>
+    <string name="favorites_msg_group_delete_failed">Impossible de supprimer le groupe %1$s. Réessayez.</string>
+    <string name="favorites_msg_remove_failed">Impossible de retirer %1$s. Réessayez.</string>
   <string name="favorites_msg_merge_failed">Impossible de fusionner %1$s : %2$s</string>
   <string name="favorites_msg_reorder_failed">Impossible d’enregistrer le nouvel ordre : %1$s</string>
   <string name="favorites_unknown_error">Erreur inconnue</string>

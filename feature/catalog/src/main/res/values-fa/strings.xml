@@ -489,6 +489,9 @@
   <string name="favorites_msg_moved">%1$s به گروه انتخاب‌شده منتقل شد.</string>
   <string name="favorites_msg_move_failed">انتقال %1$s ممکن نبود: %2$s</string>
   <string name="favorites_msg_group_deleted">گروه %1$s حذف شد.</string>
+    <string name="favorites_delete_group_body">«%1$s» حذف شود؟ موارد آن در ذخیره‌شده‌ها می‌مانند.</string>
+    <string name="favorites_msg_group_delete_failed">حذف گروه %1$s ممکن نشد. دوباره تلاش کنید.</string>
+    <string name="favorites_msg_remove_failed">حذف %1$s ممکن نشد. دوباره تلاش کنید.</string>
   <string name="favorites_msg_merge_failed">ادغام %1$s ممکن نبود: %2$s</string>
   <string name="favorites_msg_reorder_failed">ذخیره ترتیب جدید ممکن نبود: %1$s</string>
   <string name="favorites_unknown_error">خطای ناشناخته</string>

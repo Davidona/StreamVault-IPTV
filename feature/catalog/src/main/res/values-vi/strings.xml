@@ -503,6 +503,9 @@
   <string name="favorites_msg_moved">Đã chuyển %1$s sang nhóm đã chọn.</string>
   <string name="favorites_msg_move_failed">Không thể chuyển %1$s: %2$s</string>
   <string name="favorites_msg_group_deleted">Đã xóa nhóm %1$s.</string>
+    <string name="favorites_delete_group_body">Xóa \'%1$s\'? Các mục trong đó vẫn nằm trong Đã lưu.</string>
+    <string name="favorites_msg_group_delete_failed">Không thể xóa nhóm %1$s. Hãy thử lại.</string>
+    <string name="favorites_msg_remove_failed">Không thể gỡ %1$s. Hãy thử lại.</string>
   <string name="favorites_msg_merge_failed">Không thể gộp %1$s: %2$s</string>
   <string name="favorites_msg_reorder_failed">Không thể lưu thứ tự mới: %1$s</string>
   <string name="favorites_unknown_error">Lỗi không xác định</string>

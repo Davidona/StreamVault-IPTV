@@ -489,6 +489,9 @@
   <string name="favorites_msg_moved">%1$s je premješteno u odabranu grupu.</string>
   <string name="favorites_msg_move_failed">Premještanje %1$s nije uspjelo: %2$s</string>
   <string name="favorites_msg_group_deleted">Grupa %1$s je izbrisana.</string>
+    <string name="favorites_delete_group_body">Izbrisati \'%1$s\'? Stavke ostaju u spremljenima.</string>
+    <string name="favorites_msg_group_delete_failed">Grupu %1$s nije bilo moguće izbrisati. Pokušajte ponovno.</string>
+    <string name="favorites_msg_remove_failed">%1$s nije bilo moguće ukloniti. Pokušajte ponovno.</string>
   <string name="favorites_msg_merge_failed">Spajanje %1$s nije uspjelo: %2$s</string>
   <string name="favorites_msg_reorder_failed">Spremanje novog redoslijeda nije uspjelo: %1$s</string>
   <string name="favorites_unknown_error">Nepoznata pogreška</string>

@@ -542,6 +542,9 @@
   <string name="favorites_msg_moved">Moved %1$s to the selected group.</string>
   <string name="favorites_msg_move_failed">Unable to move %1$s: %2$s</string>
   <string name="favorites_msg_group_deleted">Deleted group %1$s.</string>
+    <string name="favorites_delete_group_body">Delete \'%1$s\'? Its items stay in Saved.</string>
+    <string name="favorites_msg_group_delete_failed">Could not delete the group %1$s. Try again.</string>
+    <string name="favorites_msg_remove_failed">Could not remove %1$s. Try again.</string>
   <string name="favorites_msg_merge_failed">Unable to merge %1$s: %2$s</string>
   <string name="favorites_msg_reorder_failed">Unable to save reorder: %1$s</string>
   <string name="favorites_unknown_error">Unknown error</string>

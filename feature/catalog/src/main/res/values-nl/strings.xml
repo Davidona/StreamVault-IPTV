@@ -503,6 +503,9 @@
   <string name="favorites_msg_moved">%1$s verplaatst naar de geselecteerde groep.</string>
   <string name="favorites_msg_move_failed">%1$s kan niet worden verplaatst: %2$s</string>
   <string name="favorites_msg_group_deleted">Groep %1$s verwijderd.</string>
+    <string name="favorites_delete_group_body">\'%1$s\' verwijderen? De items blijven bij Opgeslagen staan.</string>
+    <string name="favorites_msg_group_delete_failed">De groep %1$s kan niet worden verwijderd. Probeer het opnieuw.</string>
+    <string name="favorites_msg_remove_failed">%1$s kan niet worden verwijderd. Probeer het opnieuw.</string>
   <string name="favorites_msg_merge_failed">%1$s kan niet worden samengevoegd: %2$s</string>
   <string name="favorites_msg_reorder_failed">Nieuwe volgorde opslaan mislukt: %1$s</string>
   <string name="favorites_unknown_error">Onbekende fout</string>

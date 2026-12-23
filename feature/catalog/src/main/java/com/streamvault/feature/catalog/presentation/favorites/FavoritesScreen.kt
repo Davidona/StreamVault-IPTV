@@ -41,6 +41,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.streamvault.feature.catalog.presentation.components.dialogs.DeleteGroupDialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -691,6 +694,19 @@ fun FavoritesScreen(
         )
     }
 
+    var groupPendingDelete by remember { mutableStateOf<SavedGroupManagementUiModel?>(null) }
+    groupPendingDelete?.let { group ->
+        DeleteGroupDialog(
+            groupName = group.group.name,
+            body = stringResource(R.string.favorites_delete_group_body, group.group.name),
+            onDismissRequest = { groupPendingDelete = null },
+            onConfirmDelete = {
+                groupPendingDelete = null
+                viewModel.deleteManagedGroup(group)
+            }
+        )
+    }
+
             uiState.managedGroupDialog?.let { group ->
         SavedGroupOptionsDialog(
             group = group,
@@ -710,7 +726,10 @@ fun FavoritesScreen(
                 { viewModel.toggleHomePromotion(group) }
             } else null,
             onMerge = { viewModel.startMergeGroup(group) },
-            onDelete = { viewModel.deleteManagedGroup(group) }
+            onDelete = {
+                groupPendingDelete = group
+                viewModel.dismissSavedDialog()
+            }
         )
     }
 

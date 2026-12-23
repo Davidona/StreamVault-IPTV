@@ -489,6 +489,9 @@
   <string name="favorites_msg_moved">%1$s u zhvendos te grupi i zgjedhur.</string>
   <string name="favorites_msg_move_failed">%1$s nuk mund të zhvendosej: %2$s</string>
   <string name="favorites_msg_group_deleted">Grupi %1$s u fshi.</string>
+    <string name="favorites_delete_group_body">Të fshihet \'%1$s\'? Artikujt mbeten te Të ruajturat.</string>
+    <string name="favorites_msg_group_delete_failed">Grupi %1$s nuk mund të fshihej. Provo përsëri.</string>
+    <string name="favorites_msg_remove_failed">%1$s nuk mund të hiqej. Provo përsëri.</string>
   <string name="favorites_msg_merge_failed">%1$s nuk mund të bashkohej: %2$s</string>
   <string name="favorites_msg_reorder_failed">Renditja e re nuk mund të ruhej: %1$s</string>
   <string name="favorites_unknown_error">Gabim i panjohur</string>

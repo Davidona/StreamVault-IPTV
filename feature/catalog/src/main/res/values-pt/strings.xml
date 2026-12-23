@@ -503,6 +503,9 @@
   <string name="favorites_msg_moved">%1$s movido para o grupo selecionado.</string>
   <string name="favorites_msg_move_failed">Não foi possível mover %1$s: %2$s</string>
   <string name="favorites_msg_group_deleted">Grupo %1$s eliminado.</string>
+    <string name="favorites_delete_group_body">Excluir \'%1$s\'? Os itens continuam em Salvos.</string>
+    <string name="favorites_msg_group_delete_failed">Não foi possível excluir o grupo %1$s. Tente novamente.</string>
+    <string name="favorites_msg_remove_failed">Não foi possível remover %1$s. Tente novamente.</string>
   <string name="favorites_msg_merge_failed">Não foi possível unir %1$s: %2$s</string>
   <string name="favorites_msg_reorder_failed">Não foi possível guardar a nova ordem: %1$s</string>
   <string name="favorites_unknown_error">Erro desconhecido</string>

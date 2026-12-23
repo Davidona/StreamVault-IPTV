@@ -503,6 +503,9 @@
   <string name="favorites_msg_moved">%1$s siirretty valittuun ryhmään.</string>
   <string name="favorites_msg_move_failed">Kohteen %1$s siirtäminen epäonnistui: %2$s</string>
   <string name="favorites_msg_group_deleted">Ryhmä %1$s poistettu.</string>
+    <string name="favorites_delete_group_body">Poistetaanko \'%1$s\'? Sen kohteet säilyvät Tallennetuissa.</string>
+    <string name="favorites_msg_group_delete_failed">Ryhmää %1$s ei voitu poistaa. Yritä uudelleen.</string>
+    <string name="favorites_msg_remove_failed">Kohdetta %1$s ei voitu poistaa. Yritä uudelleen.</string>
   <string name="favorites_msg_merge_failed">Kohteen %1$s yhdistäminen epäonnistui: %2$s</string>
   <string name="favorites_msg_reorder_failed">Uuden järjestyksen tallentaminen epäonnistui: %1$s</string>
   <string name="favorites_unknown_error">Tuntematon virhe</string>

@@ -503,6 +503,9 @@
   <string name="favorites_msg_moved">%1$s áthelyezve a kiválasztott csoportba.</string>
   <string name="favorites_msg_move_failed">Nem sikerült áthelyezni: %1$s – %2$s</string>
   <string name="favorites_msg_group_deleted">A(z) %1$s csoport törölve.</string>
+    <string name="favorites_delete_group_body">Törli ezt: \'%1$s\'? Az elemei a Mentettek között maradnak.</string>
+    <string name="favorites_msg_group_delete_failed">A(z) %1$s csoportot nem sikerült törölni. Próbálja újra.</string>
+    <string name="favorites_msg_remove_failed">A(z) %1$s elemet nem sikerült eltávolítani. Próbálja újra.</string>
   <string name="favorites_msg_merge_failed">Nem sikerült egyesíteni: %1$s – %2$s</string>
   <string name="favorites_msg_reorder_failed">Az új sorrend mentése sikertelen: %1$s</string>
   <string name="favorites_unknown_error">Ismeretlen hiba</string>

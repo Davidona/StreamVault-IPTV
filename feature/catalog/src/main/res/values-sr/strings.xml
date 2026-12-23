@@ -489,6 +489,9 @@
   <string name="favorites_msg_moved">%1$s је премештено у изабрану групу.</string>
   <string name="favorites_msg_move_failed">Није могуће преместити %1$s: %2$s</string>
   <string name="favorites_msg_group_deleted">Група %1$s је обрисана.</string>
+    <string name="favorites_delete_group_body">Избрисати \'%1$s\'? Ставке остају у сачуваним.</string>
+    <string name="favorites_msg_group_delete_failed">Групу %1$s није било могуће избрисати. Покушајте поново.</string>
+    <string name="favorites_msg_remove_failed">%1$s није било могуће уклонити. Покушајте поново.</string>
   <string name="favorites_msg_merge_failed">Није могуће спојити %1$s: %2$s</string>
   <string name="favorites_msg_reorder_failed">Чување новог редоследа није успело: %1$s</string>
   <string name="favorites_unknown_error">Непозната грешка</string>

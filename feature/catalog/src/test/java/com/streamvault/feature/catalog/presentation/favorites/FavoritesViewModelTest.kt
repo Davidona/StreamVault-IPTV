@@ -169,6 +169,23 @@ class FavoritesViewModelTest {
     }
 
     @Test
+    fun `a group that could not be deleted is not reported as deleted`() = runTest {
+        whenever(favoriteRepository.deleteGroup(5L)).thenReturn(Result.error("disk full"))
+
+        viewModel.deleteManagedGroup(
+            SavedGroupManagementUiModel(
+                group = com.streamvault.domain.model.VirtualGroup(id = 5L, providerId = 7L, name = "Weekend"),
+                itemCount = 2,
+                isPromotedOnHome = false,
+            )
+        )
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.userMessage)
+            .isEqualTo("resource-" + com.streamvault.feature.catalog.R.string.favorites_msg_group_delete_failed)
+    }
+
+    @Test
     fun `saving reorder sends the preview order and exits edit mode`() = runTest {
         val provider = LegacyProvider(
             id = 7L,

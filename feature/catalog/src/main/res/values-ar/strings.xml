@@ -503,6 +503,9 @@
   <string name="favorites_msg_moved">تم نقل %1$s إلى المجموعة المحددة.</string>
   <string name="favorites_msg_move_failed">تعذّر نقل %1$s: %2$s</string>
   <string name="favorites_msg_group_deleted">تم حذف المجموعة %1$s.</string>
+    <string name="favorites_delete_group_body">هل تريد حذف \'%1$s\'؟ ستبقى عناصرها في المحفوظات.</string>
+    <string name="favorites_msg_group_delete_failed">تعذّر حذف المجموعة %1$s. حاول مجددًا.</string>
+    <string name="favorites_msg_remove_failed">تعذّرت إزالة %1$s. حاول مجددًا.</string>
   <string name="favorites_msg_merge_failed">تعذّر دمج %1$s: %2$s</string>
   <string name="favorites_msg_reorder_failed">تعذّر حفظ الترتيب الجديد: %1$s</string>
   <string name="favorites_unknown_error">خطأ غير معروف</string>

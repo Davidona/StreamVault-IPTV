@@ -503,6 +503,9 @@
   <string name="favorites_msg_moved">%1$s er flyttet til den valgte gruppen.</string>
   <string name="favorites_msg_move_failed">Kunne ikke flytte %1$s: %2$s</string>
   <string name="favorites_msg_group_deleted">Gruppen %1$s er slettet.</string>
+    <string name="favorites_delete_group_body">Slette \'%1$s\'? Elementene blir liggende i Lagret.</string>
+    <string name="favorites_msg_group_delete_failed">Kunne ikke slette gruppen %1$s. Prøv igjen.</string>
+    <string name="favorites_msg_remove_failed">Kunne ikke fjerne %1$s. Prøv igjen.</string>
   <string name="favorites_msg_merge_failed">Kunne ikke slå sammen %1$s: %2$s</string>
   <string name="favorites_msg_reorder_failed">Kunne ikke lagre ny rekkefølge: %1$s</string>
   <string name="favorites_unknown_error">Ukjent feil</string>

@@ -503,6 +503,9 @@
   <string name="favorites_msg_moved">%1$s を選択したグループに移動しました。</string>
   <string name="favorites_msg_move_failed">%1$s を移動できません: %2$s</string>
   <string name="favorites_msg_group_deleted">グループ「%1$s」を削除しました。</string>
+    <string name="favorites_delete_group_body">「%1$s」を削除しますか？中の項目は保存済みに残ります。</string>
+    <string name="favorites_msg_group_delete_failed">グループ「%1$s」を削除できませんでした。もう一度お試しください。</string>
+    <string name="favorites_msg_remove_failed">「%1$s」を削除できませんでした。もう一度お試しください。</string>
   <string name="favorites_msg_merge_failed">%1$s を統合できません: %2$s</string>
   <string name="favorites_msg_reorder_failed">新しい並び順を保存できません: %1$s</string>
   <string name="favorites_unknown_error">不明なエラー</string>

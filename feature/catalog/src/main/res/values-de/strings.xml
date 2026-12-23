@@ -503,6 +503,9 @@
   <string name="favorites_msg_moved">%1$s in die ausgewählte Gruppe verschoben.</string>
   <string name="favorites_msg_move_failed">%1$s konnte nicht verschoben werden: %2$s</string>
   <string name="favorites_msg_group_deleted">Gruppe %1$s gelöscht.</string>
+    <string name="favorites_delete_group_body">\'%1$s\' löschen? Die Einträge bleiben unter Gespeichert.</string>
+    <string name="favorites_msg_group_delete_failed">Die Gruppe %1$s konnte nicht gelöscht werden. Versuche es erneut.</string>
+    <string name="favorites_msg_remove_failed">%1$s konnte nicht entfernt werden. Versuche es erneut.</string>
   <string name="favorites_msg_merge_failed">%1$s konnte nicht zusammengeführt werden: %2$s</string>
   <string name="favorites_msg_reorder_failed">Neue Reihenfolge konnte nicht gespeichert werden: %1$s</string>
   <string name="favorites_unknown_error">Unbekannter Fehler</string>

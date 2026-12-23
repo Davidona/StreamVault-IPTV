@@ -489,6 +489,9 @@
   <string name="favorites_msg_moved">%1$s bolo presunuté do vybranej skupiny.</string>
   <string name="favorites_msg_move_failed">%1$s sa nepodarilo presunúť: %2$s</string>
   <string name="favorites_msg_group_deleted">Skupina %1$s bola odstránená.</string>
+    <string name="favorites_delete_group_body">Odstrániť \'%1$s\'? Položky zostanú v uložených.</string>
+    <string name="favorites_msg_group_delete_failed">Skupinu %1$s sa nepodarilo odstrániť. Skúste to znova.</string>
+    <string name="favorites_msg_remove_failed">Položku %1$s sa nepodarilo odobrať. Skúste to znova.</string>
   <string name="favorites_msg_merge_failed">%1$s sa nepodarilo zlúčiť: %2$s</string>
   <string name="favorites_msg_reorder_failed">Nové poradie sa nepodarilo uložiť: %1$s</string>
   <string name="favorites_unknown_error">Neznáma chyba</string>

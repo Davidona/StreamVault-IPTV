@@ -503,6 +503,9 @@
   <string name="favorites_msg_moved">%1$s bylo přesunuto do vybrané skupiny.</string>
   <string name="favorites_msg_move_failed">%1$s se nepodařilo přesunout: %2$s</string>
   <string name="favorites_msg_group_deleted">Skupina %1$s byla smazána.</string>
+    <string name="favorites_delete_group_body">Smazat \'%1$s\'? Položky zůstanou v uložených.</string>
+    <string name="favorites_msg_group_delete_failed">Skupinu %1$s se nepodařilo smazat. Zkuste to znovu.</string>
+    <string name="favorites_msg_remove_failed">Položku %1$s se nepodařilo odebrat. Zkuste to znovu.</string>
   <string name="favorites_msg_merge_failed">%1$s se nepodařilo sloučit: %2$s</string>
   <string name="favorites_msg_reorder_failed">Nové pořadí se nepodařilo uložit: %1$s</string>
   <string name="favorites_unknown_error">Neznámá chyba</string>

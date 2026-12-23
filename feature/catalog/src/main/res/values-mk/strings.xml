@@ -489,6 +489,9 @@
   <string name="favorites_msg_moved">%1$s е преместено во избраната група.</string>
   <string name="favorites_msg_move_failed">%1$s не може да се премести: %2$s</string>
   <string name="favorites_msg_group_deleted">Групата %1$s е избришана.</string>
+    <string name="favorites_delete_group_body">Да се избрише \'%1$s\'? Ставките остануваат во „Зачувани“.</string>
+    <string name="favorites_msg_group_delete_failed">Групата %1$s не можеше да се избрише. Обидете се повторно.</string>
+    <string name="favorites_msg_remove_failed">%1$s не можеше да се отстрани. Обидете се повторно.</string>
   <string name="favorites_msg_merge_failed">%1$s не може да се спои: %2$s</string>
   <string name="favorites_msg_reorder_failed">Не успеа зачувувањето на новиот редослед: %1$s</string>
   <string name="favorites_unknown_error">Непозната грешка</string>

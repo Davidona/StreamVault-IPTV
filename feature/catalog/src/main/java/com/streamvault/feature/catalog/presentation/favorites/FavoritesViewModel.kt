@@ -425,12 +425,22 @@ class FavoritesViewModel @Inject constructor(
 
     fun removeFromSavedContext(item: FavoriteUiModel) {
         viewModelScope.launch {
-            favoriteRepository.removeFavorite(
+            val removal = favoriteRepository.removeFavorite(
                 providerId = item.favorite.providerId,
                 contentId = item.favorite.contentId,
                 contentType = item.favorite.contentType,
                 groupId = item.favorite.groupId
             )
+            if (removal is Result.Error) {
+                _uiState.update {
+                    it.copy(
+                        itemDialogItem = null,
+                        itemMoveTargets = emptyList(),
+                        userMessage = appContext.getString(R.string.favorites_msg_remove_failed, item.title)
+                    )
+                }
+                return@launch
+            }
             val traktSyncFailed = item.favorite.groupId == null && syncTraktFavoriteRemoval(item)
             _uiState.update {
                 it.copy(
@@ -508,7 +518,15 @@ class FavoritesViewModel @Inject constructor(
 
     fun deleteManagedGroup(group: SavedGroupManagementUiModel) {
         viewModelScope.launch {
-            favoriteRepository.deleteGroup(group.group.id)
+            if (favoriteRepository.deleteGroup(group.group.id) !is Result.Success) {
+                _uiState.update {
+                    it.copy(
+                        managedGroupDialog = null,
+                        userMessage = appContext.getString(R.string.favorites_msg_group_delete_failed, group.group.name)
+                    )
+                }
+                return@launch
+            }
             if (group.group.contentType == ContentType.LIVE) {
                 val currentPromoted = preferencesRepository.promotedLiveGroupIds.first()
                 preferencesRepository.setPromotedLiveGroupIds(currentPromoted - group.group.id)
