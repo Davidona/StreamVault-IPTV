@@ -26,6 +26,7 @@ import javax.crypto.spec.IvParameterSpec
 import javax.crypto.spec.SecretKeySpec
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
@@ -150,6 +151,56 @@ private suspend fun awaitRetry(delayMs: Long, remainingMs: Long, handover: Direc
     }
 }
 
+/** The answers a panel or CDN gives for a link that has run out. */
+private val LINK_DENIED_HTTP_CODES = setOf(401, 403, 410)
+private const val LINK_RENEWAL_MIN_INTERVAL_MS = 60_000L
+
+internal fun isLinkDeniedFailure(error: Throwable): Boolean =
+    error is RecordingHttpStatusException && error.code in LINK_DENIED_HTTP_CODES
+
+/**
+ * The link a capture reads from. It is looked up again when it has expired or is refused, at most
+ * once a minute; what a repeated refusal means is left to the usual retry rules.
+ */
+internal class RecordingLink(
+    initial: ResolvedRecordingSource,
+    private val engineType: RecordingSourceType,
+    private val clock: () -> Long
+) {
+    var source: ResolvedRecordingSource = initial
+        private set
+    private var renewedAtMs: Long? = null
+
+    /** True when a new link was fetched for a refused one, so the request is worth repeating at once. */
+    suspend fun renewAfter(error: Throwable): Boolean = isLinkDeniedFailure(error) && renew()
+
+    /** True when an expired link was replaced. */
+    suspend fun renewIfExpired(): Boolean {
+        val expiresAtMs = source.expirationTime ?: return false
+        return clock() >= expiresAtMs && renew()
+    }
+
+    private suspend fun renew(): Boolean {
+        val renewer = source.renew ?: return false
+        val now = clock()
+        renewedAtMs?.let { if (now - it < LINK_RENEWAL_MIN_INTERVAL_MS) return false }
+        renewedAtMs = now
+        val renewed = try {
+            renewer()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            // Do not log exception messages here: source errors can contain credentials.
+            Log.w(RECORDING_CAPTURE_TAG, "Unable to renew the recording link (${error.javaClass.simpleName})")
+            null
+        } ?: return false
+        // This engine cannot switch to another container in the middle of a file.
+        if (renewed.sourceType != engineType && renewed.sourceType != RecordingSourceType.UNKNOWN) return false
+        source = renewed.copy(renew = renewer)
+        return true
+    }
+}
+
 private fun checkRecordingResponse(response: okhttp3.Response, source: ResolvedRecordingSource) {
     if (response.isSuccessful) return
     if (response.code == 403 || response.code == 401) {
@@ -252,10 +303,19 @@ class TsPassThroughCaptureEngine @Inject constructor(
         var lastFailure: Throwable? = null
         // Set when the file could not be written; such an error is not a network outage.
         var outputFailed = false
-        val client = recordingHttpClientFactory.create(source.networkProfile)
-        val headers = effectiveHttpRequestProperties(source.headers, source.userAgent)
-        val requestFingerprint = source.livePlaybackIdentity?.let {
+        val link = RecordingLink(source, sourceType, clock)
+        var client = recordingHttpClientFactory.create(source.networkProfile)
+        var headers = effectiveHttpRequestProperties(source.headers, source.userAgent)
+        var requestFingerprint = source.livePlaybackIdentity?.let {
             livePlaybackRequestFingerprint(source.url, headers)
+        }
+        fun useRenewedLink() {
+            val renewed = link.source
+            client = recordingHttpClientFactory.create(renewed.networkProfile)
+            headers = effectiveHttpRequestProperties(renewed.headers, renewed.userAgent)
+            requestFingerprint = source.livePlaybackIdentity?.let {
+                livePlaybackRequestFingerprint(renewed.url, headers)
+            }
         }
         val output = outputTarget.openOutputStream(contentResolver, append = false)
             ?: throw IOException("Could not open recording output target")
@@ -330,12 +390,13 @@ class TsPassThroughCaptureEngine @Inject constructor(
                         clock() < scheduledEndMs
                     ) {
                         try {
-                            val request = Request.Builder().url(source.url).apply {
+                            if (link.renewIfExpired()) useRenewedLink()
+                            val request = Request.Builder().url(link.source.url).apply {
                                 headers.forEach { (key, value) -> header(key, value) }
                             }.build()
                             val call = client.newCall(request).let { handover?.track(it) ?: it }
                             call.useCancellableResponse { response ->
-                                checkRecordingResponse(response, source)
+                                checkRecordingResponse(response, link.source)
                                 val body = response.body ?: throw IOException("Recording stream returned an empty body")
                                 body.byteStream().use { input ->
                                     val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
@@ -367,6 +428,10 @@ class TsPassThroughCaptureEngine @Inject constructor(
                                 // The player opened this channel: our request was cancelled for it.
                                 handedOver = true
                                 break@directLoop
+                            }
+                            if (!outputFailed && link.renewAfter(e)) {
+                                useRenewedLink()
+                                continue
                             }
                             val retry = if (outputFailed) {
                                 isTransientFailure(e) && retryBackoff.retryCount < MAX_TRANSIENT_RETRIES
@@ -463,10 +528,19 @@ class HlsLiveCaptureEngine @Inject constructor(
         var bytesWritten = 0L
         val retryBackoff = RetryBackoff()
         var lastFailure: Throwable? = null
-        val client = recordingHttpClientFactory.create(source.networkProfile)
-        val headers = effectiveHttpRequestProperties(source.headers, source.userAgent)
-        val requestFingerprint = source.livePlaybackIdentity?.let {
+        val link = RecordingLink(source, sourceType, clock)
+        var client = recordingHttpClientFactory.create(source.networkProfile)
+        var headers = effectiveHttpRequestProperties(source.headers, source.userAgent)
+        var requestFingerprint = source.livePlaybackIdentity?.let {
             livePlaybackRequestFingerprint(source.url, headers)
+        }
+        fun useRenewedLink() {
+            val renewed = link.source
+            client = recordingHttpClientFactory.create(renewed.networkProfile)
+            headers = effectiveHttpRequestProperties(renewed.headers, renewed.userAgent)
+            requestFingerprint = source.livePlaybackIdentity?.let {
+                livePlaybackRequestFingerprint(renewed.url, headers)
+            }
         }
         val output = outputTarget.openOutputStream(contentResolver)
             ?: throw IOException("Could not open recording output target")
@@ -520,7 +594,7 @@ class HlsLiveCaptureEngine @Inject constructor(
                     } else {
                         awaitRetry(delayMs, scheduledEndMs - clock(), handover)
                         // A variant link can die with the outage, so ask the source again.
-                        currentPlaylistUrl = source.url
+                        currentPlaylistUrl = link.source.url
                         activeVariantUrls = emptyList()
                     }
                     lastDataAt = clock()
@@ -554,7 +628,7 @@ class HlsLiveCaptureEngine @Inject constructor(
                             sharedHlsCapture = null
                             sharedViaSession = false
                             activeVariantUrls = emptyList()
-                            currentPlaylistUrl = source.url
+                            currentPlaylistUrl = link.source.url
                             retryBackoff.reset()
                             handover?.reset()
                             Log.i(
@@ -571,7 +645,7 @@ class HlsLiveCaptureEngine @Inject constructor(
                             sharedHlsCapture = attached.capture
                             sharedViaSession = attached.viaSession
                             activeVariantUrls = emptyList()
-                            currentPlaylistUrl = attached.sessionUrl ?: source.url
+                            currentPlaylistUrl = attached.sessionUrl ?: link.source.url
                             sharedRecordingStarted = false
                             retryBackoff.reset()
                             lastDataAt = clock()
@@ -595,12 +669,23 @@ class HlsLiveCaptureEngine @Inject constructor(
                         requireNotNull(sharedPlaylist).bytes.toString(Charsets.UTF_8)
                     } else {
                         try {
-                            fetchText(currentPlaylistUrl, headers, client, source, handover).let {
+                            if (link.renewIfExpired()) {
+                                useRenewedLink()
+                                currentPlaylistUrl = link.source.url
+                                activeVariantUrls = emptyList()
+                            }
+                            fetchText(currentPlaylistUrl, headers, client, link.source, handover).let {
                                 fetchedFinalUrl = it.finalUrl
                                 it.text
                             }
                         } catch (e: Throwable) {
                             if (handover?.isPreempted == true) continue
+                            if (link.renewAfter(e)) {
+                                useRenewedLink()
+                                currentPlaylistUrl = link.source.url
+                                activeVariantUrls = emptyList()
+                                continue
+                            }
                             if (!isRetryableCaptureFailure(e, hasData = bytesWritten > 0L)) throw e
                             retryAfter(e)
                             continue
@@ -683,12 +768,16 @@ class HlsLiveCaptureEngine @Inject constructor(
                                     capturedSegment.bytes
                                 } else {
                                     try {
-                                        fetchBytes(segment.uri, headers, client, source, segment.byteRange, handover)
+                                        fetchBytes(segment.uri, headers, client, link.source, segment.byteRange, handover)
                                     } catch (e: Throwable) {
                                         if (handover?.isPreempted == true) break
                                         val rollover = isTransientSegmentFailure(e) &&
                                             retryBackoff.retryCount < MAX_TRANSIENT_RETRIES
-                                        if (!rollover && !isRetryableCaptureFailure(e, bytesWritten > 0L)) throw e
+                                        if (!rollover && !isLinkDeniedFailure(e) &&
+                                            !isRetryableCaptureFailure(e, bytesWritten > 0L)
+                                        ) {
+                                            throw e
+                                        }
                                         resourceFailure = e
                                         break // Retry this segment on the next playlist refresh.
                                     }
@@ -696,10 +785,10 @@ class HlsLiveCaptureEngine @Inject constructor(
                                 val segKey = segment.key?.takeIf { it.method.equals("AES-128", ignoreCase = true) }
                                 val payload = if (segKey != null) {
                                     val keyBytes = try {
-                                        resolveKeyBytes(segKey, activeCapture, keyCache, headers, client, source, handover)
+                                        resolveKeyBytes(segKey, activeCapture, keyCache, headers, client, link.source, handover)
                                     } catch (e: Throwable) {
                                         if (handover?.isPreempted == true) break
-                                        if (!isRetryableCaptureFailure(e, bytesWritten > 0L)) throw e
+                                        if (!isLinkDeniedFailure(e) && !isRetryableCaptureFailure(e, bytesWritten > 0L)) throw e
                                         resourceFailure = e
                                         break
                                     } ?: break
@@ -729,10 +818,10 @@ class HlsLiveCaptureEngine @Inject constructor(
                                         capturedMap?.bytes ?: break
                                     } else {
                                         try {
-                                            fetchBytes(map.uri, headers, client, source, map.byteRange, handover)
+                                            fetchBytes(map.uri, headers, client, link.source, map.byteRange, handover)
                                         } catch (e: Throwable) {
                                             if (handover?.isPreempted == true) break
-                                            if (!isRetryableCaptureFailure(e, bytesWritten > 0L)) throw e
+                                            if (!isLinkDeniedFailure(e) && !isRetryableCaptureFailure(e, bytesWritten > 0L)) throw e
                                             resourceFailure = e
                                             break
                                         }
@@ -742,10 +831,10 @@ class HlsLiveCaptureEngine @Inject constructor(
                                         mapBytes
                                     } else {
                                         val mapKeyBytes = try {
-                                            resolveKeyBytes(mapKey, activeCapture, keyCache, headers, client, source, handover)
+                                            resolveKeyBytes(mapKey, activeCapture, keyCache, headers, client, link.source, handover)
                                         } catch (e: Throwable) {
                                             if (handover?.isPreempted == true) break
-                                            if (!isRetryableCaptureFailure(e, bytesWritten > 0L)) throw e
+                                            if (!isLinkDeniedFailure(e) && !isRetryableCaptureFailure(e, bytesWritten > 0L)) throw e
                                             resourceFailure = e
                                             break
                                         } ?: break
@@ -792,6 +881,14 @@ class HlsLiveCaptureEngine @Inject constructor(
                             if (newSegmentsThisRound) retryBackoff.reset()
                             val failure = resourceFailure
                             if (failure != null) {
+                                if (link.renewAfter(failure)) {
+                                    useRenewedLink()
+                                    currentPlaylistUrl = link.source.url
+                                    activeVariantUrls = emptyList()
+                                    continue
+                                }
+                                // Refused again before anything arrived: the new link is no better.
+                                if (isLinkDeniedFailure(failure) && bytesWritten == 0L) throw failure
                                 // The first retries go at the refresh pace; a longer outage backs off.
                                 if (retryBackoff.retryCount >= MAX_TRANSIENT_RETRIES) {
                                     retryAfter(failure)

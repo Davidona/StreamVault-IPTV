@@ -118,6 +118,7 @@ All notable product changes are recorded in this document.
 - A scheduled recording that cannot start at once, for example because the network or a network share is not ready yet, is now tried again for several minutes instead of failing immediately.
 - A recording stopped before anything was received now shows as failed instead of an empty completed file, and one that was cut off (for example by a power cut) now says that it was interrupted.
 - Two programmes that follow each other can now both be recorded with extra minutes before and after, even with only one connection; the extra minutes are shortened where the two meet.
+- Recordings no longer fail when the provider's stream link expires or is changed; the app fetches a new link and carries on.
 
 ## [1.3.0]
 

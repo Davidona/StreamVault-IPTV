@@ -1301,7 +1301,8 @@ class RecordingManagerImpl @Inject constructor(
                 null
             },
             expirationTime = run.expirationTime,
-            providerLabel = run.providerLabel
+            providerLabel = run.providerLabel,
+            renew = { resolveRecordableSource(run.providerId, run.channelId, run.streamUrl) }
         )
         val engine = when (source.sourceType) {
             RecordingSourceType.HLS -> hlsLiveCaptureEngine

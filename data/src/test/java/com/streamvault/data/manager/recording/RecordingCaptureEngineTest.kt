@@ -96,6 +96,105 @@ class RecordingCaptureEngineTest {
     }
 
     @Test
+    fun tsCaptureRenewsARefusedLink() {
+        runTest {
+            val client = OkHttpClient.Builder()
+                .addInterceptor(Interceptor { chain ->
+                    if (chain.request().url.toString().endsWith("fresh.ts")) {
+                        response(chain, 200, "payload")
+                    } else {
+                        response(chain, 403, "")
+                    }
+                })
+                .build()
+            val engine = TsPassThroughCaptureEngine(client).apply { clock = { testScheduler.currentTime } }
+            val outputFile = tempFolder.newFile("renewed.ts")
+            var renewals = 0
+
+            engine.capture(
+                source = ResolvedRecordingSource(
+                    url = "https://example.com/stale.ts",
+                    sourceType = RecordingSourceType.TS,
+                    renew = {
+                        renewals++
+                        ResolvedRecordingSource("https://example.com/fresh.ts", RecordingSourceType.TS)
+                    }
+                ),
+                outputTarget = RecordingOutputTarget.FileTarget(outputFile),
+                contentResolver = mock<ContentResolver>(),
+                scheduledEndMs = 1,
+                onProgress = {}
+            )
+
+            assertThat(renewals).isEqualTo(1)
+            assertThat(outputFile.readText()).startsWith("payload")
+        }
+    }
+
+    @Test
+    fun hlsCaptureRenewsAnExpiredLinkBeforeUsingIt() {
+        runTest {
+            val requested = mutableListOf<String>()
+            val client = OkHttpClient.Builder()
+                .addInterceptor(Interceptor { chain ->
+                    val url = chain.request().url.toString()
+                    requested += url
+                    if (url.endsWith(".m3u8")) {
+                        response(chain, 200, "#EXTM3U\n#EXTINF:2,\nhttps://example.com/a.ts\n#EXT-X-ENDLIST\n")
+                    } else {
+                        response(chain, 200, "A")
+                    }
+                })
+                .build()
+            val engine = HlsLiveCaptureEngine(client).apply { clock = { testScheduler.currentTime } }
+            val outputFile = tempFolder.newFile("expired.ts")
+
+            engine.capture(
+                source = ResolvedRecordingSource(
+                    url = "https://example.com/stale.m3u8",
+                    sourceType = RecordingSourceType.HLS,
+                    expirationTime = 0L,
+                    renew = { ResolvedRecordingSource("https://example.com/fresh.m3u8", RecordingSourceType.HLS) }
+                ),
+                outputTarget = RecordingOutputTarget.FileTarget(outputFile),
+                contentResolver = mock<ContentResolver>(),
+                scheduledEndMs = 10_000,
+                onProgress = {}
+            )
+
+            assertThat(requested.first()).isEqualTo("https://example.com/fresh.m3u8")
+            assertThat(outputFile.readText()).isEqualTo("A")
+        }
+    }
+
+    @Test
+    fun aRefusedLinkThatStaysRefusedStillFailsAtOnce() {
+        runTest {
+            val attempts = AtomicInteger(0)
+            val client = OkHttpClient.Builder()
+                .addInterceptor(Interceptor { chain ->
+                    attempts.incrementAndGet()
+                    response(chain, 401, "")
+                })
+                .build()
+            val engine = TsPassThroughCaptureEngine(client).apply { clock = { testScheduler.currentTime } }
+
+            val failure = runCatching {
+                engine.capture(
+                    source = tsSource().copy(renew = { tsSource() }),
+                    outputTarget = RecordingOutputTarget.FileTarget(tempFolder.newFile("denied.ts")),
+                    contentResolver = mock<ContentResolver>(),
+                    scheduledEndMs = 200_000,
+                    onProgress = {}
+                )
+            }.exceptionOrNull()
+
+            assertThat(failure).isInstanceOf(RecordingHttpStatusException::class.java)
+            assertThat(attempts.get()).isEqualTo(2)
+        }
+    }
+
+    @Test
     fun tsCaptureRetriesHttp5xxInsteadOfFailingTheRecording() {
         runTest {
             val attempts = AtomicInteger(0)
