@@ -4,12 +4,16 @@ import android.os.Bundle
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.SavedStateHandle
 import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavDestination
 import androidx.navigation.NavHostController
+import androidx.navigation.NavOptionsBuilder
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.core.navigation.AppDestination
+import com.streamvault.core.navigation.NavigationCommand
 import com.streamvault.core.navigation.NavigationOptions
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.kotlin.any
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
@@ -46,6 +50,27 @@ class NavControllerNavigatorTest {
 
         assertThat(NavControllerNavigator(navController).back()).isTrue()
         verify(navController).popBackStack()
+    }
+
+    @Test
+    fun theWelcomeReplacementIsDroppedOnceWelcomeIsGone() {
+        val resumed = mock<Lifecycle> { on { currentState } doReturn Lifecycle.State.RESUMED }
+        val settings = mock<NavDestination> { on { route } doReturn AppRoutePatterns.SETTINGS_DESTINATION }
+        val entry = mock<NavBackStackEntry> {
+            on { lifecycle } doReturn resumed
+            on { destination } doReturn settings
+        }
+        val navController = mock<NavHostController> { on { currentBackStackEntry } doReturn entry }
+
+        val done = NavControllerNavigator(navController).execute(
+            NavigationCommand.Navigate(
+                AppDestination.Home,
+                NavigationOptions(popUpTo = AppDestination.Welcome, inclusive = true, onlyFromPopUpTo = true)
+            )
+        )
+
+        assertThat(done).isTrue()
+        verify(navController, never()).navigate(any<String>(), any<NavOptionsBuilder.() -> Unit>())
     }
 
     @Test

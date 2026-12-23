@@ -258,22 +258,26 @@ class AppNavigationCoordinator @Inject constructor(
      * On a cold start the external request arrives while Welcome is still the root and the
      * startup navigation (which pops Welcome) is suppressed. Replace Welcome with Home first so
      * Back from the external target returns to Home instead of a Welcome screen that can no
-     * longer navigate away.
+     * longer navigate away. Without a startup request the app can also be past Welcome already
+     * (first-run setup, restore after process death); then no Home is added.
      */
     private fun submitExternalCommand(command: NavigationCommand) {
         if (!startupNavigationRequested && !coldStartExternalHandled) {
             coldStartExternalHandled = true
+            val opensHome = command is NavigationCommand.Navigate && command.destination == AppDestination.Home
             enqueue(
                 NavigationCommand.Navigate(
                     destination = AppDestination.Home,
                     options = NavigationOptions(
                         launchSingleTop = true,
                         popUpTo = AppDestination.Welcome,
-                        inclusive = true
+                        inclusive = true,
+                        // A request for Home itself still has to get there.
+                        onlyFromPopUpTo = !opensHome
                     )
                 )
             )
-            if (command is NavigationCommand.Navigate && command.destination == AppDestination.Home) return
+            if (opensHome) return
         }
         submit(command)
     }

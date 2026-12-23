@@ -21,7 +21,9 @@ data class NavigationOptions(
     val popUpTo: AppDestination? = null,
     val inclusive: Boolean = false,
     /** Pops up to the current root (first real) back stack entry; used for top-level tab switches. */
-    val popUpToRoot: Boolean = false
+    val popUpToRoot: Boolean = false,
+    /** Does nothing unless [popUpTo] is the screen showing when the command runs. */
+    val onlyFromPopUpTo: Boolean = false
 ) : Serializable
 
 sealed interface NavigationCommand : Serializable {

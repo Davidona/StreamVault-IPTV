@@ -337,7 +337,8 @@ class AppNavigationCoordinatorTest {
         com.streamvault.core.navigation.NavigationOptions(
             launchSingleTop = true,
             popUpTo = AppDestination.Welcome,
-            inclusive = true
+            inclusive = true,
+            onlyFromPopUpTo = true
         )
     )
 

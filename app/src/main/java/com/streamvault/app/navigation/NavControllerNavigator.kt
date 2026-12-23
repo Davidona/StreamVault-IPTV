@@ -65,6 +65,12 @@ internal class NavControllerNavigator(
         if (navController.currentBackStackEntry?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.RESUMED) != true) {
             return false
         }
+        // Done, not postponed: the screen it was meant to replace is gone.
+        if (options.onlyFromPopUpTo &&
+            navController.currentBackStackEntry?.destination?.route != options.popUpTo?.let(::popUpToRoute)
+        ) {
+            return true
+        }
         val rootDestinationId = if (options.popUpToRoot) rootDestinationId() else null
         navController.navigate(AppRouteCodec.encode(destination)) {
             apply(options, rootDestinationId)
