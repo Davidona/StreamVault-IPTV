@@ -73,6 +73,12 @@ interface DownloadManager {
     fun onPlaybackStopped()
 
     /**
+     * Notify downloads that the phone streams from the provider to convert a cast. Held like
+     * playback, and apart from it: the player is stopped then and reports that.
+     */
+    fun setCastStreaming(active: Boolean) = Unit
+
+    /**
      * Delete a download by [id], removing its persisted state.
      */
     suspend fun deleteDownload(id: String): Result<Unit>

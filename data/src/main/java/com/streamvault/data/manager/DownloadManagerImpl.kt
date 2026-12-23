@@ -96,6 +96,8 @@ class DownloadManagerImpl @Inject constructor(
     @Volatile private var playbackActive = false
     /** The in-app player reported playback (see [onPlaybackStarted]). */
     @Volatile private var playerPlaying = false
+    /** The phone streams for a converted cast (see [setCastStreaming]). */
+    @Volatile private var castStreaming = false
     /** "Pause downloads while playing" setting (default off). */
     @Volatile private var pauseDuringPlaybackEnabled = false
     private val playbackGateLock = Any()
@@ -245,8 +247,15 @@ class DownloadManagerImpl @Inject constructor(
         applicationScope.launch(Dispatchers.IO) { runSuspendCatching { applyPlaybackGate() } }
     }
 
+    override fun setCastStreaming(active: Boolean) {
+        castStreaming = active
+        if (!active) updatePlaybackHold()
+        applicationScope.launch(Dispatchers.IO) { runSuspendCatching { applyPlaybackGate() } }
+    }
+
     private fun updatePlaybackHold(): Boolean = synchronized(playbackGateLock) {
-        shouldHoldDownloadsForPlayback(playerPlaying, pauseDuringPlaybackEnabled).also { playbackActive = it }
+        shouldHoldDownloadsForPlayback(playerPlaying || castStreaming, pauseDuringPlaybackEnabled)
+            .also { playbackActive = it }
     }
 
     /**

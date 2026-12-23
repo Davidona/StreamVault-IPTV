@@ -22,6 +22,8 @@ import com.google.android.gms.cast.framework.SessionManagerListener
 import com.google.android.gms.cast.framework.media.RemoteMediaClient
 import com.google.android.gms.common.GoogleApiAvailability
 import com.streamvault.domain.model.PlaybackHistory
+import com.streamvault.domain.repository.DownloadManager
+import com.streamvault.domain.util.LivePlaybackSessionRegistry
 import com.streamvault.feature.playback.api.CastHlsSegmentFormat
 import com.streamvault.feature.playback.api.CastMediaRequest
 import com.streamvault.feature.playback.api.CastTrackPreferences
@@ -56,7 +58,9 @@ class CastManager @Inject constructor(
     private val subtitlePreparer: CastSubtitlePreparer,
     private val audioBridge: CastAudioBridge,
     private val mediaServer: CastMediaServer,
-    private val bridgeForeground: CastBridgeForegroundController
+    private val bridgeForeground: CastBridgeForegroundController,
+    liveSessions: LivePlaybackSessionRegistry,
+    downloadManager: DownloadManager
 ) {
 
     private val _connectionState = MutableStateFlow(CastConnectionState.UNAVAILABLE)
@@ -93,7 +97,11 @@ class CastManager @Inject constructor(
     }
 
     private var activeBridge: ActiveBridge? = null
-    private val bridgeStarter = CastBridgeStarter(audioBridge, mediaServer, bridgeForeground)
+    private val bridgeStarter =
+        CastBridgeStarter(audioBridge, mediaServer, bridgeForeground, liveSessions, downloadManager)
+
+    /** True while the phone converts, or starts to convert, a stream for the receiver. */
+    val isConverting: Boolean get() = bridgeStarter.isBusy
     private val bridgeStatusCallback = object : RemoteMediaClient.Callback() {
         override fun onStatusUpdated() = checkBridgeStillPlaying()
     }
@@ -484,7 +492,8 @@ class CastManager @Inject constructor(
                 durationMs = source.durationMs,
                 audioLanguage = source.audioLanguage
             ),
-            receiverName = castSession.castDevice?.friendlyName
+            receiverName = castSession.castDevice?.friendlyName,
+            liveIdentity = source.liveIdentity
         ) ?: return null
         val active = ActiveBridge(started, request.title)
         activeBridge = active

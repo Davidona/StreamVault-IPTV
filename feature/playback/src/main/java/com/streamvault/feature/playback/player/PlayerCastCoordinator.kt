@@ -38,6 +38,8 @@ class PlayerCastCoordinator @Inject constructor(
 
     val remotePlayback: StateFlow<CastRemotePlayback?> = castManager.remotePlayback
 
+    internal val isConverting: Boolean get() = castManager.isConverting
+
     internal fun play() = castManager.play()
 
     internal fun pause() = castManager.pause()

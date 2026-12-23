@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.streamvault.feature.playback.R
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.ExactRecordingAlarmAccessException
+import com.streamvault.domain.model.LivePlaybackIdentity
 import com.streamvault.domain.model.RecordingRecurrence
 import com.streamvault.domain.model.RecordingRequest
 import com.streamvault.domain.model.Result
@@ -38,6 +39,16 @@ import com.streamvault.feature.playback.cast.toCastPlaybackMessageRes
 import com.streamvault.feature.playback.cast.toCastUnsupportedMessageRes
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+
+/**
+ * A converted cast keeps running when its player screen is left. A screen that opens something
+ * meanwhile takes the cast over, so the item goes to the TV and the phone opens no second stream.
+ */
+internal fun PlayerViewModel.adoptRunningConversion() {
+    if (castingFromThisPlayer || !playerCastCoordinator.isConverting) return
+    castingFromThisPlayer = true
+    lastCastConvertedAudio = true
+}
 
 fun PlayerViewModel.castCurrentMedia(onRouteSelectionRequired: () -> Unit) =
     launchCast(onRouteSelectionRequired, switched = null)
@@ -85,6 +96,8 @@ internal fun PlayerViewModel.launchCast(onRouteSelectionRequired: () -> Unit, sw
                 streamInfo = it,
                 durationMs = vodDurationMs.takeIf { !request.isLive },
                 audioLanguage = audioLanguage,
+                liveIdentity = LivePlaybackIdentity(requested.providerId, requested.contentId)
+                    .takeIf { request.isLive && requested.providerId > 0L && requested.contentId > 0L },
                 releaseLocalPlayback = ::releaseLocalPlaybackForCast
             )
         }
@@ -186,14 +199,16 @@ private fun PlayerViewModel.castContentIdentity(): CastContentIdentity = CastCon
     contentType = currentContentType,
     contentId = currentContentId,
     channelId = currentChannelFlow.value?.id,
-    streamUrl = currentStreamUrl
+    streamUrl = currentStreamUrl,
+    providerId = currentProviderId
 )
 
 internal data class CastContentIdentity(
     val contentType: ContentType,
     val contentId: Long,
     val channelId: Long?,
-    val streamUrl: String
+    val streamUrl: String,
+    val providerId: Long
 )
 
 internal fun PlayerViewModel.observeCastPlaybackEvents() {

@@ -1,5 +1,6 @@
 package com.streamvault.feature.playback.cast
 
+import com.streamvault.domain.model.LivePlaybackIdentity
 import com.streamvault.domain.model.StreamInfo
 
 enum class CastConnectionState {
@@ -54,6 +55,8 @@ class CastAudioBridgeSource(
     val durationMs: Long?,
     /** The phone's audio language, so the same track is converted. */
     val audioLanguage: String?,
+    /** The live channel, so recordings count the connection the conversion holds; null for VOD. */
+    val liveIdentity: LivePlaybackIdentity? = null,
     /** Stops the phone's own playback first, so the provider sees a single connection. */
     val releaseLocalPlayback: () -> Unit
 )

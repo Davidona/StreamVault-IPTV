@@ -1956,6 +1956,7 @@ class PlayerViewModel @Inject constructor(
         _resumePrompt.value = ResumePromptState()
         internalPlaybackForced = false
         _externalLaunchRequest.value = null
+        adoptRunningConversion()
         val hasArchiveRequest = hasArchivePlaybackIdentity(
             contentType = contentType,
             archiveStartMs = archiveStartMs,

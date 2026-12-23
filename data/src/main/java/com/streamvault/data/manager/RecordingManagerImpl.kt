@@ -1159,14 +1159,16 @@ class RecordingManagerImpl @Inject constructor(
      */
     private suspend fun resolveScheduledPlaybackConflict(recordingId: String): Result<Unit>? {
         val run = recordingRunDao.getById(recordingId)?.takeIf { it.status == RecordingStatus.SCHEDULED } ?: return null
-        val playing = livePlaybackSessionRegistry.current.value?.identity ?: return null
+        val session = livePlaybackSessionRegistry.current.value ?: return null
+        val playing = session.identity
         val provider = providerDao.getById(run.providerId) ?: return null
         val limit = connectionLimitFor(provider.reportsConnectionLimit(), run.providerId) ?: return null
         val check = connectionsInUseAfter(
             change = ConnectionChange.StartRecording(run.providerId, run.channelId),
             activeRecordings = getActiveRecordingConnections(run.providerId),
             currentPlayback = playing,
-            providerMaxConnections = limit
+            providerMaxConnections = limit,
+            playbackShareable = session.shareable
         )
         val playingChannelId = check.playingChannelId
         if (check.allowed || check.blockedBy != ConnectionBlocker.PLAYBACK || playingChannelId == null) return null
@@ -2181,13 +2183,15 @@ class RecordingManagerImpl @Inject constructor(
             return PROVIDER_CONNECTION_LIMIT_MESSAGE
         }
         if (startsNowChannelId != null) {
-            val playing = livePlaybackSessionRegistry.current.value?.identity
+            val session = livePlaybackSessionRegistry.current.value
+            val playing = session?.identity
             val limit = connectionLimitFor(provider.reportsConnectionLimit(), providerId)
             val check = connectionsInUseAfter(
                 change = ConnectionChange.StartRecording(providerId, startsNowChannelId),
                 activeRecordings = getActiveRecordingConnections(providerId),
                 currentPlayback = playing,
-                providerMaxConnections = limit
+                providerMaxConnections = limit,
+                playbackShareable = session?.shareable != false
             )
             if (!check.allowed) {
                 val playingChannelId = check.playingChannelId

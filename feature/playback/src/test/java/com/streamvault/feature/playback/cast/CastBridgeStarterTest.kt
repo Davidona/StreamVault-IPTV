@@ -1,7 +1,10 @@
 package com.streamvault.feature.playback.cast
 
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.domain.model.LivePlaybackIdentity
 import com.streamvault.domain.model.StreamInfo
+import com.streamvault.domain.repository.DownloadManager
+import com.streamvault.domain.util.LivePlaybackSessionRegistry
 import com.streamvault.player.castbridge.CastAudioBridge
 import com.streamvault.player.castbridge.CastBridgeFailure
 import com.streamvault.player.castbridge.CastBridgeRequest
@@ -16,6 +19,8 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.kotlin.mock
+import org.mockito.kotlin.verify
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
@@ -49,7 +54,10 @@ class CastBridgeStarterTest {
             log += "service stop"
         }
     }
-    private val starter = CastBridgeStarter(bridge, CastMediaServer { "127.0.0.1" }, foreground)
+    private val liveSessions = LivePlaybackSessionRegistry()
+    private val downloads = mock<DownloadManager>()
+    private val starter =
+        CastBridgeStarter(bridge, CastMediaServer { "127.0.0.1" }, foreground, liveSessions, downloads)
     private val request = CastBridgeRequest(StreamInfo(url = "http://provider.test/1.ts"), isLive = true)
 
     @Test
@@ -61,6 +69,24 @@ class CastBridgeStarterTest {
         starter.release(started)
 
         assertThat(log).containsExactly("service start", "bridge start", "bridge stop", "service stop").inOrder()
+    }
+
+    @Test
+    fun `a running conversion counts as a connection recordings cannot share`() = runBlocking<Unit> {
+        val identity = LivePlaybackIdentity(providerId = 1L, channelId = 5L)
+
+        val started = starter.start(request, "TV", identity)!!
+
+        assertThat(starter.isBusy).isTrue()
+        assertThat(liveSessions.current.value?.identity).isEqualTo(identity)
+        assertThat(liveSessions.current.value?.shareable).isFalse()
+        verify(downloads).setCastStreaming(true)
+
+        starter.release(started)
+
+        assertThat(starter.isBusy).isFalse()
+        assertThat(liveSessions.current.value).isNull()
+        verify(downloads).setCastStreaming(false)
     }
 
     @Test

@@ -44,7 +44,7 @@ data class ConnectionCheck(
      * [ConnectionChange.PlayChannel] they are the recordings that would have to stop.
      */
     val connectionHoldingRecordings: List<ActiveRecordingConnection> = emptyList(),
-    /** For [ConnectionBlocker.PLAYBACK]: the playing channel the user would have to leave. */
+    /** For [ConnectionBlocker.PLAYBACK]: the other playing channel the user would have to leave. */
     val playingChannelId: Long? = null
 )
 
@@ -57,12 +57,15 @@ data class ConnectionCheck(
  *
  * @param activeRecordings all running recordings (any provider; others are ignored)
  * @param currentPlayback the foreground live playback before the change, or null
+ * @param playbackShareable false when a recording cannot read [currentPlayback]'s bytes (a converted
+ * cast), so even a recording of the same channel needs its own connection
  */
 fun connectionsInUseAfter(
     change: ConnectionChange,
     activeRecordings: List<ActiveRecordingConnection>,
     currentPlayback: LivePlaybackIdentity?,
-    providerMaxConnections: Int?
+    providerMaxConnections: Int?,
+    playbackShareable: Boolean = true
 ): ConnectionCheck {
     val providerId = when (change) {
         is ConnectionChange.PlayChannel -> change.providerId
@@ -75,9 +78,10 @@ fun connectionsInUseAfter(
         is ConnectionChange.StartRecording ->
             currentPlayback?.takeIf { it.providerId == providerId }?.channelId
     }
-    val holding = recordings.filter { it.channelId != playedChannelId }
+    val sharedChannelId = playedChannelId.takeIf { playbackShareable }
+    val holding = recordings.filter { it.channelId != sharedChannelId }
     val newRecordingConnections = (change as? ConnectionChange.StartRecording)
-        ?.let { if (it.channelId == playedChannelId) 0 else 1 } ?: 0
+        ?.let { if (it.channelId == sharedChannelId) 0 else 1 } ?: 0
     val playbackConnections = if (playedChannelId != null) 1 else 0
     val recordingConnections = holding.size + newRecordingConnections
     val inUse = recordingConnections + playbackConnections
@@ -97,6 +101,10 @@ fun connectionsInUseAfter(
         connectionsInUse = inUse,
         blockedBy = blocker,
         connectionHoldingRecordings = holding,
-        playingChannelId = playedChannelId.takeIf { blocker == ConnectionBlocker.PLAYBACK }
+        // Recording the cast channel itself: there is no other channel to switch from.
+        playingChannelId = playedChannelId.takeIf {
+            blocker == ConnectionBlocker.PLAYBACK &&
+                it != (change as? ConnectionChange.StartRecording)?.channelId
+        }
     )
 }

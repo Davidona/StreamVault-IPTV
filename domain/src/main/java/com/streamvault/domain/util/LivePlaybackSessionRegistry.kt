@@ -27,7 +27,9 @@ data class LivePlaybackSession(
     val proxyHost: String = "",
     val proxyPort: Int? = null,
     val streamKind: LivePlaybackStreamKind = LivePlaybackStreamKind.OTHER,
-    val expirationTime: Long? = null
+    val expirationTime: Long? = null,
+    /** False when a recording of the same channel cannot read these bytes and needs its own connection. */
+    val shareable: Boolean = true
 ) {
     /** Request headers as sent upstream (User-Agent folded in), identical to what the player sends. */
     val requestHeaders: Map<String, String>
