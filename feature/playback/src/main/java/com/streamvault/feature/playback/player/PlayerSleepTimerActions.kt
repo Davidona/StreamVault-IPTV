@@ -174,6 +174,7 @@ internal fun PlayerViewModel.expirePlaybackTimer(isStopTimer: Boolean) {
     cancelAutoPlay()
     if (expiry == PlaybackTimerExpiry.PAUSE_IN_BACKGROUND) {
         stopBackgroundPlayback()
+        timerStoppedHiddenPlayback = true
         sleepTimerExitEmitted = false
         return
     }

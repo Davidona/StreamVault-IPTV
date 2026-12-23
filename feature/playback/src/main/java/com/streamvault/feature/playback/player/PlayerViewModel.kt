@@ -617,6 +617,8 @@ class PlayerViewModel @Inject constructor(
     internal var isLiveUsageScreenActive: Boolean = false
     internal val liveUsageOwner = "primary:${java.util.UUID.randomUUID()}"
     internal var shouldResumeAfterForeground: Boolean = false
+    /** A timer stopped playback while the app was hidden: what is still loading must not resume it. */
+    internal var timerStoppedHiddenPlayback: Boolean = false
     /** Next-episode autoplay that came due (or was counting down) while the app was hidden. */
     internal var deferredAutoPlay: DeferredAutoPlay? = null
     /** The completion just saved for the current item, so switching items doesn't save it back as in progress. */
@@ -1901,7 +1903,7 @@ class PlayerViewModel @Inject constructor(
             if (!isAppInForeground && !backgroundPlaybackActive.value) {
                 // Engine.prepare auto-plays; the app was backgrounded while this was resolving.
                 playerEngine.pause()
-                shouldResumeAfterForeground = true
+                shouldResumeAfterForeground = !timerStoppedHiddenPlayback
             }
             maybeStartLiveTimeshift(success.streamInfo)
         } else {

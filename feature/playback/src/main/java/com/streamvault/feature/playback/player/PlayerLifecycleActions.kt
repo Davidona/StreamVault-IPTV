@@ -150,7 +150,7 @@ internal fun PlayerViewModel.playIfForeground() {
     if (isAppInForeground || backgroundPlaybackActive.value) {
         playerEngine.play()
     } else {
-        shouldResumeAfterForeground = true
+        shouldResumeAfterForeground = !timerStoppedHiddenPlayback
     }
 }
 
@@ -440,6 +440,7 @@ fun PlayerViewModel.stopBackgroundPlayback() {
 
 fun PlayerViewModel.onAppForegrounded() {
     isLiveUsageScreenActive = true
+    timerStoppedHiddenPlayback = false
     endBackgroundPlayback()
     if (isAppInForeground) return
     isAppInForeground = true
