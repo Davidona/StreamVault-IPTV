@@ -128,6 +128,20 @@ class HighlightlyRequestBudgetTest {
         assertThat(server.requests.count { it == "nba|$day" }).isEqualTo(1)
     }
 
+    @Test
+    fun `scores for more than thirty games come from the schedule without further requests`() = runTest {
+        repeat(31) { server.games += Game("football", it + 1, day, LocalTime.of(9, 0)) }
+        val provider = provider()
+        provider.events(todayRequest())
+        val sent = server.requests.size
+
+        val ids = (1..31).map { "football:$it" }.toSet() + "football:999"
+        val result = (provider as LiveScoreProvider).liveScores(ProviderScoreRequest(ids))
+
+        assertThat((result as SportsProviderResult.Success).value.items).hasSize(31)
+        assertThat(server.requests.size).isEqualTo(sent)
+    }
+
     private fun todayRequest() = ProviderEventRequest(
         from = Instant.parse("2026-10-17T00:00:00Z"),
         until = Instant.parse("2026-10-18T00:00:00Z"),

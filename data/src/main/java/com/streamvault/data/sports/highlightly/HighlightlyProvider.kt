@@ -628,10 +628,11 @@ internal class HighlightlyProvider(
 
     /**
      * Each game with the time it was fetched. Games come from the schedule already held, which carries
-     * the scores; only a game missing from it costs a request of its own.
+     * the scores; only a game missing from it costs a request of its own. A larger batch than
+     * [MAX_SCORE_EVENTS] is answered from the schedule alone, so it never costs requests.
      */
     private suspend fun loadMatchesForIds(ids: Set<String>): SportsProviderResult<List<Pair<GameSnapshot, Instant>>> {
-        if (ids.size > MAX_SCORE_EVENTS) return responseTooLarge()
+        val mayRequestSingleGames = ids.size <= MAX_SCORE_EVENTS
         val parsed = ids.map { parseEventId(it) ?: return invalidConfiguration() }
         val credentials = storedCredentials() ?: return invalidConfiguration()
         val accountFingerprint = fingerprint(credentials.secret)
@@ -652,6 +653,7 @@ internal class HighlightlyProvider(
                 results += known
                 continue
             }
+            if (!mayRequestSingleGames) continue
             val refused = refuseExtra(accountFingerprint)
             if (refused != null) {
                 failure = refused
