@@ -143,6 +143,9 @@ class HomeViewModel @Inject constructor(
         // Refetch once the window has aged this much, so it always still covers now + 1h.
         const val EPG_WINDOW_REFETCH_MS = 60L * 60L * 1000L
         const val EPG_MIN_ROLLOVER_DELAY_MS = 15_000L
+        // An empty window may only mean the guide is still downloading: ask again soon, less often each time.
+        const val EPG_EMPTY_RETRY_MS = 60_000L
+        const val EPG_EMPTY_RETRY_MAX_MS = 5L * 60L * 1000L
     }
 
     /** Test seam for the wall clock used by the now-playing selection. */
@@ -1523,9 +1526,16 @@ class HomeViewModel @Inject constructor(
         val lookupKeys = channels.mapNotNull(Channel::guideRowKey).distinct().toSet()
 
         epgJob = viewModelScope.launch {
+            var emptyRetryMs = EPG_EMPTY_RETRY_MS
             while (true) {
                 val fetchedAt = clock()
                 val window = loadEpgWindow(channels, fetchedAt)
+                val refetchAt = fetchedAt + if (lookupKeys.isNotEmpty() && window.values.all { it.isEmpty() }) {
+                    emptyRetryMs.also { emptyRetryMs = minOf(it * 2, EPG_EMPTY_RETRY_MAX_MS) }
+                } else {
+                    emptyRetryMs = EPG_EMPTY_RETRY_MS
+                    EPG_WINDOW_REFETCH_MS
+                }
                 // Re-select "now" from the fetched window as programmes end, without a new fetch.
                 while (true) {
                     val now = clock()
@@ -1541,7 +1551,6 @@ class HomeViewModel @Inject constructor(
                         }
                     }
                     if (!epgRolloverEnabled) return@launch
-                    val refetchAt = fetchedAt + EPG_WINDOW_REFETCH_MS
                     if (now >= refetchAt) break
                     // Next programme boundary (a current one ending or a later one starting).
                     val nextBoundary = window.values.asSequence().flatten()

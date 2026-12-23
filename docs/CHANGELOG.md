@@ -387,6 +387,7 @@ All notable product changes are recorded in this document.
 - "Lock category" is no longer offered for All Channels, Favorites, Recent or custom groups, where it said "locked" but locked nothing.
 - Searching categories by the name shown on screen, for example a translated "All Channels", no longer finds nothing or empties the Live TV channel list.
 - Channel numbers shown while searching in Live TV now match the numbers the player uses, so typing a number tunes the channel you saw.
+- "Now playing" in Live TV fills in within a few minutes when the guide finishes downloading, instead of staying empty for up to an hour.
 
 ## [1.3.0]
 

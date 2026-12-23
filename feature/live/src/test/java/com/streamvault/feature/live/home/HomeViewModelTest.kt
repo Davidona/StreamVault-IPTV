@@ -2045,6 +2045,20 @@ class HomeViewModelTest {
         assertThat(programOf(2L)).isNull()
     }
 
+    @Test fun `an empty guide window is asked for again within minutes`() = virtualEpgTest {
+        whenever(epgRepository.getResolvedProgramsForChannels(any(), any(), any(), any())).thenReturn(
+            emptyMap(),
+            mapOf("1" to listOf(program("1", EPG_T0 - 30 * minute, EPG_T0 + 40 * minute, "A")))
+        )
+        prepareProviderReorder(20)
+        assertThat(programOf(1L)).isNull()
+
+        testDispatcher.scheduler.advanceTimeBy(minute)
+        testDispatcher.scheduler.runCurrent()
+
+        assertThat(programOf(1L)).isEqualTo("A")
+    }
+
     @Test fun `current programme rolls over when it ends without a refetch`() = virtualEpgTest {
         stubEpg()
         prepareProviderReorder(20)
