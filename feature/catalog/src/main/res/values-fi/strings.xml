@@ -201,7 +201,7 @@
   <string name="favorites_content_type_episode">Jakso</string>
   <string name="favorites_content_type_episode_format">Jakso S%1$d E%2$d</string>
   <string name="favorites_content_type_live">Livenä</string>
-  <string name="favorites_content_type_series">sarja</string>
+  <string name="favorites_content_type_series">Sarjat</string>
   <string name="favorites_continue_short">Jatka</string>
   <string name="favorites_continue_subtitle">Poimi keskeneräiset elokuvat ja sarjat tallennetusta keskittimestä.</string>
   <string name="favorites_continue_title">Jatka katselua</string>
@@ -318,7 +318,7 @@
   <string name="nav_home">Etusivu</string>
   <string name="nav_live_tv">Live-TV</string>
   <string name="nav_movies">Elokuvat</string>
-  <string name="nav_series">sarja</string>
+  <string name="nav_series">Sarjat</string>
   <string name="nav_settings">Asetukset</string>
   <string name="nav_vod">VOD</string>
   <string name="pin_dialog_cancel">Peruuta</string>
@@ -386,7 +386,7 @@
   <string name="search_results_count">%1$s %2$d</string>
   <string name="search_results_count_capped">%1$s &#x2066;%2$d+&#x2069;</string>
   <string name="search_screen_subtitle">Etsi kanavia, elokuvia ja sarjoja poistumatta TV-tilasta.</string>
-  <string name="search_series">sarja</string>
+  <string name="search_series">Sarjat</string>
   <string name="search_title">Etsi</string>
   <string name="search_type_to_search">Kirjoita vähintään 2 merkkiä etsiäksesi</string>
   <string name="series_categories_title">Luokat</string>

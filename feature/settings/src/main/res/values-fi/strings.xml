@@ -430,7 +430,7 @@
     <string name="nav_live_tv">Live-TV</string>
     <string name="nav_movies">Elokuvat</string>
     <string name="nav_vod">VOD</string>
-    <string name="nav_series">sarja</string>
+    <string name="nav_series">Sarjat</string>
     <string name="settings_category_mode_protection">Lukitse / Avaa</string>
     <string name="settings_category_mode_visibility">Piilota / Näytä</string>
     <string name="settings_category_protection_summary_title">Lukitusmuutokset tarkistetaan ennen käyttöönottoa</string>
@@ -564,7 +564,7 @@
     <string name="settings_provider_diagnostics_title">Palveluntarjoajan diagnostiikka</string>
     <string name="settings_diagnostic_live">Livenä</string>
     <string name="settings_diagnostic_movies">Elokuvat</string>
-    <string name="settings_diagnostic_series">sarja</string>
+    <string name="settings_diagnostic_series">Sarjat</string>
     <string name="settings_diagnostic_epg">EPG</string>
     <string name="settings_catalog_count_indexing">Indeksoidaan</string>
     <string name="settings_diagnostic_status">Viimeisimmän synkronoinnin tila: %1$s</string>

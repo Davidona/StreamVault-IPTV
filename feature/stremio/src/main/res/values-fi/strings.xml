@@ -8,7 +8,7 @@
     <string name="stremio_browse_title">Selaa Stremio-luetteloita</string>
     <string name="stremio_browse_hint">Elokuvat, sarjat ja suora TV lisäosistasi</string>
     <string name="stremio_media_movies">Elokuvat</string>
-    <string name="stremio_media_series">sarja</string>
+    <string name="stremio_media_series">Sarjat</string>
     <string name="stremio_media_tv">Suora TV</string>
     <string name="stremio_continue_watching">Jatka katselua</string>
     <string name="stremio_cancel">Peruuta</string>
