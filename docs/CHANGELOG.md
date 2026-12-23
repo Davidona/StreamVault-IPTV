@@ -275,6 +275,7 @@ All notable product changes are recorded in this document.
 - Search results now show which items are favorites, and you can remove a favorite from there.
 - Locking a category or adding a favorite now updates the search results you are looking at, without moving them.
 - With grouped channels, searching for one version of a channel (for example its 4K feed) now finds the channel.
+- Home now updates right away after you turn Movies or Series off for a provider or change the members of a combined source.
 
 ## [1.3.0]
 

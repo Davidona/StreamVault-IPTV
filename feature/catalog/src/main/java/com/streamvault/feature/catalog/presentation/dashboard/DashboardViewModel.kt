@@ -155,16 +155,8 @@ class DashboardViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
-            combine(
-                combinedM3uRepository.getActiveLiveSource(),
-                providerRepository.getActiveProvider()
-            ) { activeSource, activeProvider ->
-                Pair(activeSource ?: activeProvider?.id?.let { ActiveLiveSource.ProviderSource(it) }, activeProvider)
-            }
-                .distinctUntilChanged { old, new ->
-                    old.first == new.first && old.second?.id == new.second?.id
-                }
-                .flatMapLatest { (activeSource, activeProvider) ->
+            observeDashboardSource(combinedM3uRepository, providerRepository)
+                .flatMapLatest { (activeSource, activeProvider, combinedMemberIds) ->
                     flow {
                         if (activeSource == null && activeProvider == null) {
                             emit(DashboardUiState(isLoading = false))
@@ -183,12 +175,7 @@ class DashboardViewModel @Inject constructor(
                             }
 
                             is ActiveLiveSource.CombinedM3uSource -> {
-                                val liveProviderIds = combinedM3uRepository.getProfile(activeSource.profileId)
-                                    ?.members
-                                    .orEmpty()
-                                    .filter { it.enabled }
-                                    .map { it.providerId }
-                                    .distinct()
+                                val liveProviderIds = combinedMemberIds
                                 val provider = activeProvider?.takeIf { it.id in liveProviderIds }
                                     ?: liveProviderIds.firstOrNull()?.let { providerRepository.getProvider(it) }
                                     ?: run {
