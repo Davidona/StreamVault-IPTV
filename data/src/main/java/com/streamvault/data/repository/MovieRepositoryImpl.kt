@@ -1203,46 +1203,59 @@ class MovieRepositoryImpl @Inject constructor(
         val grouping = presentationSettings.duplicateHandlingMode != VodDuplicateHandlingMode.SHOW_ALL
         // Grouping and hidden categories are applied to the rows, so the page is cut after them.
         val windowed = grouping || hiddenCategories.isNotEmpty()
-        val pageLimit = if (windowed) {
+        var pageLimit = if (windowed) {
             ((query.offset.toLong() + query.limit + 1) * MAX_VOD_GROUP_MEMBERS)
                 .coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
         } else query.limit + 1
         val rawOffset = if (windowed) 0 else query.offset
-        val rows = query.categoryId?.let { categoryId ->
-            movieDao.searchByCategoryPage(
+        suspend fun readRows(limit: Int) =
+            query.categoryId?.let { categoryId ->
+                movieDao.searchByCategoryPage(
+                    providerId = query.providerId,
+                    categoryId = categoryId,
+                    query = ftsQuery,
+                    rawQuery = normalizedSearch,
+                    prefixLike = normalizedSearch.toSqlPrefixLikePattern(),
+                    includeProtected = includeProtected,
+                    limit = limit,
+                    offset = rawOffset
+                )
+            } ?: movieDao.searchPage(
                 providerId = query.providerId,
-                categoryId = categoryId,
                 query = ftsQuery,
                 rawQuery = normalizedSearch,
                 prefixLike = normalizedSearch.toSqlPrefixLikePattern(),
                 includeProtected = includeProtected,
-                limit = pageLimit,
+                limit = limit,
                 offset = rawOffset
             )
-        } ?: movieDao.searchPage(
-            providerId = query.providerId,
-            query = ftsQuery,
-            rawQuery = normalizedSearch,
-            prefixLike = normalizedSearch.toSqlPrefixLikePattern(),
-            includeProtected = includeProtected,
-            limit = pageLimit,
-            offset = rawOffset
-        )
         val favoriteIds = favoriteDao.getAllByType(query.providerId, ContentType.MOVIE.name)
             .first()
             .asSequence()
             .filter { it.groupId == null }
             .map { it.contentId }
             .toSet()
-        val candidates = rows.filterNot { it.categoryId in hiddenCategories }.map { it.toDomain() }
-            .map { if (it.id in favoriteIds) it.copy(isFavorite = true) else it }
-        val presented = buildPresentedMovies(candidates, presentationSettings)
+        fun present(rows: List<MovieBrowseEntity>): List<Movie> {
+            val candidates = rows.filterNot { it.categoryId in hiddenCategories }.map { it.toDomain() }
+                .map { if (it.id in favoriteIds) it.copy(isFavorite = true) else it }
+            return buildPresentedMovies(candidates, presentationSettings)
+        }
+        var rows = readRows(pageLimit)
+        var presented = present(rows)
+        // Most rows can be in hidden categories: read further before saying there is nothing more.
+        if (windowed && rows.size == pageLimit && pageLimit < FILTERED_SEARCH_LIMIT &&
+            presented.size <= query.offset + query.limit
+        ) {
+            pageLimit = FILTERED_SEARCH_LIMIT
+            rows = readRows(pageLimit)
+            presented = present(rows)
+        }
         val items = presented.drop(if (windowed) query.offset else 0).take(query.limit)
         val hasMore = if (windowed) presented.size > query.offset + query.limit else rows.size > query.limit
 
         return PagedResult(
             items = items,
-            totalCount = if (windowed && rows.size < pageLimit) presented.size
+            totalCount = if (windowed && (rows.size < pageLimit || !hasMore)) presented.size
                 else query.offset + items.size + if (hasMore) 1 else 0,
             offset = query.offset,
             limit = query.limit,

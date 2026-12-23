@@ -159,6 +159,35 @@ class VodLibraryBrowseTest {
     }
 
     @Test
+    fun `a search under All reads past a first page that is mostly hidden`() = runBlocking {
+        // More hidden matches than the first read takes, all before the 100 visible ones by name.
+        insertMovies(count = 900) { if (it.id <= 800) it.copy(categoryId = HIDDEN_CATEGORY) else it }
+        database.seriesDao().insertAll(
+            (1L..900L).map {
+                SeriesEntity(
+                    id = it, seriesId = it, name = "Series %04d".format(it), providerId = PROVIDER,
+                    categoryId = if (it <= 800) HIDDEN_CATEGORY else CATEGORY
+                )
+            }
+        )
+        whenever(preferences.getHiddenCategoryIds(any(), any())).thenReturn(flowOf(setOf(HIDDEN_CATEGORY)))
+        val movies = movieRepository()
+        val series = seriesRepository()
+
+        for (offset in listOf(0, 60)) {
+            val query = LibraryBrowseQuery(providerId = PROVIDER, offset = offset, limit = 60)
+            val moviePage = movies.browseMovies(query.copy(searchQuery = "movie")).first()
+            val seriesPage = series.browseSeries(query.copy(searchQuery = "series")).first()
+
+            for (page in listOf(moviePage, seriesPage)) {
+                assertThat(page.items).hasSize(if (offset == 0) 60 else 40)
+                assertThat(page.totalCount).isEqualTo(100)
+                assertThat(page.hasNextPage).isEqualTo(offset == 0)
+            }
+        }
+    }
+
+    @Test
     fun `unwatched reaches past 200 titles and pages to the end`() = runBlocking {
         insertMovies()
         (1L..10L).forEach { watch(it, ContentType.MOVIE, resumeMs = 1_000L) }

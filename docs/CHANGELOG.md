@@ -502,6 +502,7 @@ All notable product changes are recorded in this document.
 - Streams that need a proxy or "allow invalid certificates" now play inside the app, with a message, instead of being sent to an external player that cannot use those settings.
 - The Stop key on a remote or keyboard now closes the player even when nothing on screen is selected, instead of only pausing.
 - In a combined source, filtered Movies and Series lists keep the chosen order and no longer reshuffle on "Load more".
+- In Movies and Series, a search with most categories hidden now keeps loading the visible matches instead of stopping early.
 
 ## [1.3.0]
 
