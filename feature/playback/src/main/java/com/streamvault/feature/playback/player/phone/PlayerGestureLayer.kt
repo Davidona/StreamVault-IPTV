@@ -79,6 +79,7 @@ import com.streamvault.feature.playback.player.seekTo
 import com.streamvault.feature.playback.player.setAspectRatio
 import com.streamvault.feature.playback.player.setScrubbingMode
 import com.streamvault.feature.playback.player.toggleControls
+import com.streamvault.feature.playback.player.toggleMute
 import com.streamvault.feature.playback.player.updateSeekPreview
 import com.streamvault.player.PlayerEngine
 import kotlin.math.abs
@@ -438,6 +439,8 @@ private class PlayerGestureController(
                     GestureMode.Volume -> {
                         val level = (startLevel - total.y / height).coerceIn(0f, 1f)
                         applyVolume(level)
+                        // The player's own mute is separate and remembered: turning the volume up must be heard.
+                        if (total.y < 0f && engine.isMuted.value) viewModel.toggleMute()
                         hud = GestureHud.Level(brightness = false, fraction = level)
                     }
                     else -> Unit
