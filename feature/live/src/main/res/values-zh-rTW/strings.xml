@@ -453,4 +453,6 @@
     <string name="live_source_single_stream">單一串流</string>
     <string name="live_source_no_content_yet">此供應商尚無內容。同步會在背景繼續。</string>
     <string name="epg_load_more">載入更多</string>
+    <string name="epg_reminder_reason_notifications_off">節目提醒的通知已關閉。</string>
+    <string name="epg_reminder_reason_category_off">「節目提醒」通知類別已關閉。</string>
 </resources>

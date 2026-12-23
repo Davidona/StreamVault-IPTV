@@ -455,4 +455,6 @@
     <string name="live_source_single_stream">Enkele stream</string>
     <string name="live_source_no_content_yet">Deze aanbieder heeft nog geen inhoud. De synchronisatie gaat door op de achtergrond.</string>
     <string name="epg_load_more">Meer laden</string>
+    <string name="epg_reminder_reason_notifications_off">Meldingen voor programmaherinneringen staan uit.</string>
+    <string name="epg_reminder_reason_category_off">De meldingscategorie ‘Programmaherinneringen’ staat uit.</string>
 </resources>

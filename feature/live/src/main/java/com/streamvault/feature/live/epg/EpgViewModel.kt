@@ -104,6 +104,7 @@ import com.streamvault.feature.live.presentation.epg.shiftGuideAnchorByDays
 import com.streamvault.feature.live.presentation.epg.GuideChannelMode
 import com.streamvault.feature.live.presentation.epg.GuideDensity
 import com.streamvault.feature.live.presentation.epg.programReminderDeliveryIssue
+import com.streamvault.feature.live.presentation.epg.programReminderReasonRes
 import com.streamvault.feature.live.presentation.epg.isLiveGuideCategoryAccessible
 import com.streamvault.feature.live.presentation.epg.isLiveGuideChannelLocked
 import com.streamvault.feature.live.presentation.epg.resolveUnlockedCombinedCategoryIds
@@ -448,7 +449,7 @@ class EpgViewModel @Inject constructor(
                 .distinctUntilChanged()
                 .collectLatest { issue ->
                     if (issue != null) {
-                        val reason = issue.reason ?: appContext.getString(R.string.epg_reminder_reason_default)
+                        val reason = appContext.getString(programReminderReasonRes(issue.reason))
                         val message = appContext.getString(
                             R.string.epg_reminder_not_delivered,
                             issue.programTitle,

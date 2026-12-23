@@ -1342,6 +1342,18 @@ class RecordingManagerImplTest {
     }
 
     @Test
+    fun `a full provider connection limit is reported as a conflict`(): Unit = runBlocking {
+        whenever(providerDao.getById(any())).thenReturn(providerEntity().copy(type = ProviderType.XTREAM_CODES))
+        val other = scheduledRun(id = "other-xtream").copy(channelId = 200L)
+        whenever(recordingRunDao.getOverlapping(any(), any())).thenReturn(listOf(other))
+
+        val result = createManager(snapshotDao = snapshotDaoWithLimit(1)).scheduleRecording(recordingRequest())
+
+        assertThat((result as Result.Error).exception)
+            .isInstanceOf(com.streamvault.domain.model.RecordingConflictException::class.java)
+    }
+
+    @Test
     fun `next recurring occurrence on an M3U provider is not skipped beside another recording`() {
         runBlocking {
             val (run, overlapping) = recurringRunWithOverlappingFilm("rule-m3u")

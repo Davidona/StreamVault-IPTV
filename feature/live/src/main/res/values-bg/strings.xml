@@ -456,4 +456,6 @@
     <string name="live_source_single_stream">Единичен стрийм</string>
     <string name="live_source_no_content_yet">Този доставчик все още няма съдържание. Синхронизирането продължава във фонов режим.</string>
     <string name="epg_load_more">Зареждане на още</string>
+    <string name="epg_reminder_reason_notifications_off">Известията за напомняния за предавания са изключени.</string>
+    <string name="epg_reminder_reason_category_off">Категорията известия „Напомняния за програми“ е изключена.</string>
 </resources>

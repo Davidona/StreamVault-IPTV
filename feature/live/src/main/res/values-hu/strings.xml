@@ -455,4 +455,6 @@
     <string name="live_source_single_stream">Egyedi stream</string>
     <string name="live_source_no_content_yet">Ennek a szolgáltatónak még nincs tartalma. A szinkronizálás a háttérben folytatódik.</string>
     <string name="epg_load_more">Továbbiak betöltése</string>
+    <string name="epg_reminder_reason_notifications_off">A műsoremlékeztetők értesítései ki vannak kapcsolva.</string>
+    <string name="epg_reminder_reason_category_off">A(z) „Műsoremlékeztetők” értesítési kategória ki van kapcsolva.</string>
 </resources>

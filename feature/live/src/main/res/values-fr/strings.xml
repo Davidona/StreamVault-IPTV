@@ -455,4 +455,6 @@
     <string name="live_source_single_stream">Flux unique</string>
     <string name="live_source_no_content_yet">Ce fournisseur n\'a pas encore de contenu. Sa synchronisation continue en arrière-plan.</string>
     <string name="epg_load_more">Charger plus</string>
+    <string name="epg_reminder_reason_notifications_off">Les notifications des rappels de programmes sont désactivées.</string>
+    <string name="epg_reminder_reason_category_off">La catégorie de notifications « Rappels de programmes » est désactivée.</string>
 </resources>

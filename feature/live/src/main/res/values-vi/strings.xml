@@ -454,4 +454,6 @@
     <string name="live_source_single_stream">Luồng đơn</string>
     <string name="live_source_no_content_yet">Nhà cung cấp này chưa có nội dung. Quá trình đồng bộ vẫn tiếp tục trong nền.</string>
     <string name="epg_load_more">Tải thêm</string>
+    <string name="epg_reminder_reason_notifications_off">Thông báo cho lời nhắc chương trình đang tắt.</string>
+    <string name="epg_reminder_reason_category_off">Danh mục thông báo “Nhắc nhở chương trình” đang tắt.</string>
 </resources>

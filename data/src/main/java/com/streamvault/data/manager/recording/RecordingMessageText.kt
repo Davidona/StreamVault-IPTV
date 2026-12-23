@@ -49,6 +49,9 @@ internal fun recordingMessageTextRes(message: String?): Int? = when {
     message == RecordingAlarmScheduler.ALARM_SERVICE_UNAVAILABLE_REASON -> R.string.recording_error_alarm
     message == "The selected program has already ended. Refresh the guide and try again." ->
         R.string.recording_error_program_ended
+    // The schedule use cases, when the guide or the chosen time gives nothing to record.
+    message.startsWith("Recording needs") ||
+        message == "The selected recording time is invalid." -> R.string.recording_error_setup
     else -> null
 }
 

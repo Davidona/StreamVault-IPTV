@@ -454,4 +454,6 @@
     <string name="live_source_single_stream">単一ストリーム</string>
     <string name="live_source_no_content_yet">このプロバイダーにはまだコンテンツがありません。同期はバックグラウンドで続行されます。</string>
     <string name="epg_load_more">もっと読み込む</string>
+    <string name="epg_reminder_reason_notifications_off">番組リマインダーの通知がオフになっています。</string>
+    <string name="epg_reminder_reason_category_off">通知カテゴリ「番組リマインダー」がオフになっています。</string>
 </resources>

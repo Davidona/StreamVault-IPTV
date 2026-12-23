@@ -455,4 +455,6 @@
     <string name="live_source_single_stream">单个流</string>
     <string name="live_source_no_content_yet">此提供商暂无内容。同步将在后台继续。</string>
     <string name="epg_load_more">加载更多</string>
+    <string name="epg_reminder_reason_notifications_off">节目提醒的通知已关闭。</string>
+    <string name="epg_reminder_reason_category_off">“节目提醒”通知类别已关闭。</string>
 </resources>

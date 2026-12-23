@@ -457,4 +457,6 @@
     <string name="live_source_single_stream">Pojedinačni stream</string>
     <string name="live_source_no_content_yet">Ovaj pružatelj još nema sadržaja. Sinkronizacija se nastavlja u pozadini.</string>
     <string name="epg_load_more">Učitaj više</string>
+    <string name="epg_reminder_reason_notifications_off">Obavijesti za podsjetnike na emisije su isključene.</string>
+    <string name="epg_reminder_reason_category_off">Kategorija obavijesti „Podsjetnici za emisije” je isključena.</string>
 </resources>

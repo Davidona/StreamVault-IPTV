@@ -453,4 +453,6 @@
     <string name="live_source_single_stream">Strim tunggal</string>
     <string name="live_source_no_content_yet">Penyedia ini belum mempunyai kandungan. Penyegerakannya diteruskan di latar belakang.</string>
     <string name="epg_load_more">Muat lagi</string>
+    <string name="epg_reminder_reason_notifications_off">Pemberitahuan untuk peringatan program dimatikan.</string>
+    <string name="epg_reminder_reason_category_off">Kategori pemberitahuan “Peringatan program” dimatikan.</string>
 </resources>

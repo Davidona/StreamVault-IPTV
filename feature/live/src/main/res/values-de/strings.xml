@@ -455,4 +455,6 @@
     <string name="live_source_single_stream">Einzelner Stream</string>
     <string name="live_source_no_content_yet">Dieser Anbieter hat noch keine Inhalte. Die Synchronisierung läuft im Hintergrund weiter.</string>
     <string name="epg_load_more">Mehr laden</string>
+    <string name="epg_reminder_reason_notifications_off">Benachrichtigungen für Sendungserinnerungen sind deaktiviert.</string>
+    <string name="epg_reminder_reason_category_off">Die Benachrichtigungskategorie „Sendungserinnerungen“ ist deaktiviert.</string>
 </resources>

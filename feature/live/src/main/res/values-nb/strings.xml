@@ -455,4 +455,6 @@
     <string name="live_source_single_stream">Enkelt strøm</string>
     <string name="live_source_no_content_yet">Denne leverandøren har ikke noe innhold ennå. Synkroniseringen fortsetter i bakgrunnen.</string>
     <string name="epg_load_more">Last mer</string>
+    <string name="epg_reminder_reason_notifications_off">Varsler for programpåminnelser er slått av.</string>
+    <string name="epg_reminder_reason_category_off">Varslingskategorien «Programpåminnelser» er slått av.</string>
 </resources>

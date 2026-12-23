@@ -459,4 +459,6 @@
     <string name="live_source_single_stream">Pojedynczy strumień</string>
     <string name="live_source_no_content_yet">Ten dostawca nie ma jeszcze treści. Synchronizacja trwa w tle.</string>
     <string name="epg_load_more">Wczytaj więcej</string>
+    <string name="epg_reminder_reason_notifications_off">Powiadomienia o przypomnieniach o programach są wyłączone.</string>
+    <string name="epg_reminder_reason_category_off">Kategoria powiadomień „Przypomnienia o programach” jest wyłączona.</string>
 </resources>

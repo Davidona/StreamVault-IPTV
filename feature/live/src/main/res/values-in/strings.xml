@@ -455,4 +455,6 @@
     <string name="live_source_single_stream">Stream tunggal</string>
     <string name="live_source_no_content_yet">Penyedia ini belum memiliki konten. Sinkronisasinya berlanjut di latar belakang.</string>
     <string name="epg_load_more">Muat lebih banyak</string>
+    <string name="epg_reminder_reason_notifications_off">Notifikasi untuk pengingat acara dinonaktifkan.</string>
+    <string name="epg_reminder_reason_category_off">Kategori notifikasi “Pengingat program” dinonaktifkan.</string>
 </resources>

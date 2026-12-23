@@ -455,4 +455,6 @@
     <string name="live_source_single_stream">پخش تکی</string>
     <string name="live_source_no_content_yet">این ارائه‌دهنده هنوز محتوایی ندارد. همگام‌سازی در پس‌زمینه ادامه دارد.</string>
     <string name="epg_load_more">بارگذاری بیشتر</string>
+    <string name="epg_reminder_reason_notifications_off">اعلان‌های یادآور برنامه خاموش است.</string>
+    <string name="epg_reminder_reason_category_off">دسته اعلان «یادآورهای برنامه» خاموش است.</string>
 </resources>

@@ -2323,6 +2323,8 @@ class RecordingManagerImpl @Inject constructor(
         startsNowChannelId: Long? = null
     ) {
         validateRecordingWindow(startMs, endMs, providerId, startsNowChannelId)?.let { message ->
+            // A full provider is a conflict like a full device: the screens can offer to replace.
+            if (message == PROVIDER_CONNECTION_LIMIT_MESSAGE) throw RecordingConflictException(message)
             throw IllegalStateException(message)
         }
     }

@@ -455,4 +455,6 @@
     <string name="live_source_single_stream">Enskild stream</string>
     <string name="live_source_no_content_yet">Den här leverantören har inget innehåll än. Synkroniseringen fortsätter i bakgrunden.</string>
     <string name="epg_load_more">Ladda mer</string>
+    <string name="epg_reminder_reason_notifications_off">Aviseringar för programpåminnelser är avstängda.</string>
+    <string name="epg_reminder_reason_category_off">Aviseringskategorin ”Programpåminnelser” är avstängd.</string>
 </resources>

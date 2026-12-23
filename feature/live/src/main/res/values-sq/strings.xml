@@ -455,4 +455,6 @@
     <string name="live_source_single_stream">Transmetim i vetëm</string>
     <string name="live_source_no_content_yet">Ky ofrues nuk ka ende përmbajtje. Sinkronizimi vazhdon në sfond.</string>
     <string name="epg_load_more">Ngarko më shumë</string>
+    <string name="epg_reminder_reason_notifications_off">Njoftimet për kujtuesit e programeve janë çaktivizuar.</string>
+    <string name="epg_reminder_reason_category_off">Kategoria e njoftimeve “Kujtesa për programet” është çaktivizuar.</string>
 </resources>

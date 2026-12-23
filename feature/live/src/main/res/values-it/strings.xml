@@ -455,4 +455,6 @@
     <string name="live_source_single_stream">Stream singolo</string>
     <string name="live_source_no_content_yet">Questo provider non ha ancora contenuti. La sincronizzazione continua in background.</string>
     <string name="epg_load_more">Carica altri</string>
+    <string name="epg_reminder_reason_notifications_off">Le notifiche dei promemoria dei programmi sono disattivate.</string>
+    <string name="epg_reminder_reason_category_off">La categoria di notifiche “Promemoria programmi” è disattivata.</string>
 </resources>

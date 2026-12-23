@@ -463,4 +463,6 @@
     <string name="live_source_single_stream">بث واحد</string>
     <string name="live_source_no_content_yet">لا يوجد محتوى لدى هذا المزوّد بعد. تستمر المزامنة في الخلفية.</string>
     <string name="epg_load_more">تحميل المزيد</string>
+    <string name="epg_reminder_reason_notifications_off">إشعارات تذكيرات البرامج متوقفة.</string>
+    <string name="epg_reminder_reason_category_off">فئة الإشعارات «تذكيرات البرامج» متوقفة.</string>
 </resources>

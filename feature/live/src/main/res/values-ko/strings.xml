@@ -455,4 +455,6 @@
     <string name="live_source_single_stream">단일 스트림</string>
     <string name="live_source_no_content_yet">이 공급자에는 아직 콘텐츠가 없습니다. 동기화는 백그라운드에서 계속됩니다.</string>
     <string name="epg_load_more">더 보기</string>
+    <string name="epg_reminder_reason_notifications_off">프로그램 알림에 대한 알림이 꺼져 있습니다.</string>
+    <string name="epg_reminder_reason_category_off">‘프로그램 알림’ 알림 카테고리가 꺼져 있습니다.</string>
 </resources>

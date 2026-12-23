@@ -456,4 +456,6 @@
     <string name="live_source_single_stream">एकल स्ट्रीम</string>
     <string name="live_source_no_content_yet">इस प्रोवाइडर में अभी कोई सामग्री नहीं है। इसका सिंक बैकग्राउंड में जारी है।</string>
     <string name="epg_load_more">और लोड करें</string>
+    <string name="epg_reminder_reason_notifications_off">कार्यक्रम रिमाइंडर की सूचनाएँ बंद हैं।</string>
+    <string name="epg_reminder_reason_category_off">“कार्यक्रम रिमाइंडर” सूचना श्रेणी बंद है।</string>
 </resources>

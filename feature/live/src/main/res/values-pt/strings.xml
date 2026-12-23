@@ -455,4 +455,6 @@
     <string name="live_source_single_stream">Transmissão única</string>
     <string name="live_source_no_content_yet">Este provedor ainda não tem conteúdo. A sincronização continua em segundo plano.</string>
     <string name="epg_load_more">Carregar mais</string>
+    <string name="epg_reminder_reason_notifications_off">As notificações de lembretes de programas estão desativadas.</string>
+    <string name="epg_reminder_reason_category_off">A categoria de notificações “Lembretes de programas” está desativada.</string>
 </resources>

@@ -457,4 +457,6 @@
     <string name="live_source_single_stream">Tek yayın</string>
     <string name="live_source_no_content_yet">Bu sağlayıcıda henüz içerik yok. Eşitleme arka planda devam ediyor.</string>
     <string name="epg_load_more">Daha fazla yükle</string>
+    <string name="epg_reminder_reason_notifications_off">Program hatırlatıcılarının bildirimleri kapalı.</string>
+    <string name="epg_reminder_reason_category_off">“Program hatırlatıcıları” bildirim kategorisi kapalı.</string>
 </resources>

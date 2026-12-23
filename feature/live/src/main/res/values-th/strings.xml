@@ -454,4 +454,6 @@
     <string name="live_source_single_stream">สตรีมเดี่ยว</string>
     <string name="live_source_no_content_yet">ผู้ให้บริการนี้ยังไม่มีเนื้อหา การซิงค์จะดำเนินต่อในเบื้องหลัง</string>
     <string name="epg_load_more">โหลดเพิ่มเติม</string>
+    <string name="epg_reminder_reason_notifications_off">การแจ้งเตือนสำหรับการเตือนรายการปิดอยู่</string>
+    <string name="epg_reminder_reason_category_off">หมวดหมู่การแจ้งเตือน “การเตือนรายการ” ปิดอยู่</string>
 </resources>

@@ -455,4 +455,6 @@
     <string name="live_source_single_stream">Μεμονωμένη ροή</string>
     <string name="live_source_no_content_yet">Αυτός ο πάροχος δεν έχει ακόμη περιεχόμενο. Ο συγχρονισμός συνεχίζεται στο παρασκήνιο.</string>
     <string name="epg_load_more">Φόρτωση περισσότερων</string>
+    <string name="epg_reminder_reason_notifications_off">Οι ειδοποιήσεις για υπενθυμίσεις προγραμμάτων είναι απενεργοποιημένες.</string>
+    <string name="epg_reminder_reason_category_off">Η κατηγορία ειδοποιήσεων «Υπενθυμίσεις προγραμμάτων» είναι απενεργοποιημένη.</string>
 </resources>

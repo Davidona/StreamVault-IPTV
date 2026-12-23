@@ -455,4 +455,6 @@
     <string name="live_source_single_stream">Yksittäinen striimi</string>
     <string name="live_source_no_content_yet">Tällä palveluntarjoajalla ei ole vielä sisältöä. Synkronointi jatkuu taustalla.</string>
     <string name="epg_load_more">Lataa lisää</string>
+    <string name="epg_reminder_reason_notifications_off">Ohjelmamuistutusten ilmoitukset ovat pois käytöstä.</string>
+    <string name="epg_reminder_reason_category_off">Ilmoitusluokka ”Ohjelmamuistutukset” on pois käytöstä.</string>
 </resources>

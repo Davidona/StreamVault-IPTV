@@ -460,4 +460,6 @@
     <string name="live_source_single_stream">Один потік</string>
     <string name="live_source_no_content_yet">Цей провайдер ще не має вмісту. Синхронізація триває у фоновому режимі.</string>
     <string name="epg_load_more">Завантажити ще</string>
+    <string name="epg_reminder_reason_notifications_off">Сповіщення для нагадувань про передачі вимкнено.</string>
+    <string name="epg_reminder_reason_category_off">Категорію сповіщень «Нагадування про передачі» вимкнено.</string>
 </resources>

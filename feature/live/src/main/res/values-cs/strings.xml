@@ -459,4 +459,6 @@
     <string name="live_source_single_stream">Jednotlivý stream</string>
     <string name="live_source_no_content_yet">Tento poskytovatel zatím nemá žádný obsah. Synchronizace pokračuje na pozadí.</string>
     <string name="epg_load_more">Načíst další</string>
+    <string name="epg_reminder_reason_notifications_off">Oznámení pro připomenutí pořadů jsou vypnutá.</string>
+    <string name="epg_reminder_reason_category_off">Kategorie oznámení „Připomenutí pořadů“ je vypnutá.</string>
 </resources>

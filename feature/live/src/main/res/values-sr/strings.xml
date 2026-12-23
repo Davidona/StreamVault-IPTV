@@ -457,4 +457,6 @@
     <string name="live_source_single_stream">Појединачни стрим</string>
     <string name="live_source_no_content_yet">Овај провајдер још нема садржај. Синхронизација се наставља у позадини.</string>
     <string name="epg_load_more">Учитај још</string>
+    <string name="epg_reminder_reason_notifications_off">Обавештења за подсетнике на емисије су искључена.</string>
+    <string name="epg_reminder_reason_category_off">Категорија обавештења „Подсетници за емисије“ је искључена.</string>
 </resources>
