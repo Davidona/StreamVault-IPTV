@@ -26,7 +26,6 @@ import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.BrightnessMedium
 import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.FastRewind
-import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.Speed
@@ -36,7 +35,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -92,9 +90,6 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 /** A drag starting this close to an edge belongs to the system back and home gestures. */
 private val GestureEdgeGuard = 24.dp
-
-/** How long the unlock button stays after a tap on a locked player. */
-private const val UnlockButtonVisibleMs = 3_000L
 
 /** How long the heads-up pill lingers after the finger lifts. */
 private const val HudLingerMs = 800L
@@ -185,13 +180,6 @@ internal fun PlayerGestureLayer(
             controller.hud = null
         }
     }
-    LaunchedEffect(controller.unlockToken) {
-        if (controller.unlockToken > 0) {
-            controller.unlockVisible = true
-            delay(UnlockButtonVisibleMs)
-            controller.unlockVisible = false
-        }
-    }
 
     Box(
         modifier = modifier
@@ -220,24 +208,6 @@ internal fun PlayerGestureLayer(
                 GestureHudPill(hud)
             }
         }
-        if (state.locked && controller.unlockVisible) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .playerPhoneSafeArea()
-                    .padding(bottom = spacing.md),
-            ) {
-                PlayerPhoneIconButton(
-                    icon = Icons.Filled.LockOpen,
-                    contentDescription = stringResource(R.string.player_phone_unlock),
-                    onClick = {
-                        state.locked = false
-                        controller.unlockVisible = false
-                        viewModel.notifyUserActivity()
-                    },
-                )
-            }
-        }
     }
 }
 
@@ -262,8 +232,6 @@ private class PlayerGestureController(
 
     var hud by mutableStateOf<GestureHud?>(null)
     var hudHeld by mutableStateOf(false)
-    var unlockToken by mutableIntStateOf(0)
-    var unlockVisible by mutableStateOf(false)
 
     private var holdActive = false
 
@@ -287,7 +255,8 @@ private class PlayerGestureController(
     fun onTap() {
         viewModel.notifyUserActivity()
         when {
-            state.locked -> unlockToken += 1
+            // The lock layer above takes the touches; while an error suspends the lock a tap does nothing.
+            state.locked -> Unit
             overlayVisible -> viewModel.closeOverlays()
             else -> viewModel.toggleControls()
         }

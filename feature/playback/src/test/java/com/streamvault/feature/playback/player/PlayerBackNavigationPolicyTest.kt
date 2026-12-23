@@ -33,6 +33,13 @@ class PlayerBackNavigationPolicyTest {
     }
 
     @Test
+    fun `Back on a touch-locked player only shows the unlock button`() {
+        val state = PlayerBackNavigationState(touchLocked = true, hasAutoPlayCountdown = true, showControls = true)
+
+        assertThat(playerBackAction(state)).isEqualTo(PlayerBackAction.SHOW_UNLOCK_BUTTON)
+    }
+
+    @Test
     fun `dialogs close before live overlays`() {
         val state = PlayerBackNavigationState(
             showChannelInfoOverlay = true,

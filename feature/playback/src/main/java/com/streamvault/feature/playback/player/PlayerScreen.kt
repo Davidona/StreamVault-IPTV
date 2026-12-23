@@ -36,6 +36,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import com.streamvault.feature.playback.player.phone.LocalPlayerPhoneState
+import com.streamvault.feature.playback.player.phone.PlayerPhoneState
+import com.streamvault.feature.playback.player.phone.PlayerTouchLockLayer
 import com.streamvault.feature.playback.player.phone.restartAutoHideOnTouch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -448,6 +450,10 @@ fun PlayerScreen(
     // The error panel owns focus (its Retry button), so the root must not take it back.
     val errorOverlayVisible = playbackResolutionUiState is PlaybackResolutionUiState.Failure ||
         engineErrorVisible
+    // Held here so that Back and the lock layer see the phone player's touch lock. A playback error suspends the
+    // lock, so its buttons and Back can be used to get out.
+    val playerPhoneState = remember { PlayerPhoneState() }
+    val touchLockActive = playerPhoneState.locked && !errorOverlayVisible
     val anyOverlayVisible = liveOverlayVisible || nextEpisodeCountdownVisible || modalState.hasVisibleModal || showDiagnostics || showClosePlaybackConfirmation || connectionPrompt != null || errorOverlayVisible
     val backButtonHasBlockingOverlay =
         (liveOverlayVisible && !channelInfoOverlayVisible) ||
@@ -667,6 +673,7 @@ fun PlayerScreen(
                 PlayerBackNavigationState(
                     hasConnectionPrompt = connectionPrompt != null,
                     showClosePlaybackConfirmation = showClosePlaybackConfirmation,
+                    touchLocked = playerPhoneState.locked && !errorOverlayVisible,
                     hasPendingNumericChannelInput = viewModel.hasPendingNumericChannelInput(),
                     hasAutoPlayCountdown = autoPlayCountdown != null,
                     hasPlayerNotice = playerNotice != null,
@@ -693,6 +700,7 @@ fun PlayerScreen(
                 )
             }) {
                 PlayerBackAction.ANSWER_CONNECTION_PROMPT -> viewModel.connectionPromptController.onBack()
+                PlayerBackAction.SHOW_UNLOCK_BUTTON -> playerPhoneState.showUnlockButton()
                 PlayerBackAction.CLEAR_NUMERIC_CHANNEL_INPUT -> viewModel.clearNumericChannelInput()
                 PlayerBackAction.CANCEL_AUTO_PLAY -> viewModel.cancelAutoPlay()
                 PlayerBackAction.DISMISS_PLAYER_NOTICE -> viewModel.dismissPlayerNotice()
@@ -731,7 +739,7 @@ fun PlayerScreen(
             }
     }
 
-    BackHandler(enabled = !resumePrompt.show) {
+    BackHandler(enabled = !resumePrompt.show || touchLockActive) {
         handleBackPress()
     }
 
@@ -822,6 +830,7 @@ fun PlayerScreen(
     PlayerPhoneFrame(
         isInPictureInPictureMode = isInPictureInPictureMode,
         rotateOnStart = viewModel.phoneRotateOnPlaybackStart,
+        state = playerPhoneState,
         lowerContent = {
             if (contentType == "LIVE") {
                 PlayerPhoneLiveLowerArea(
@@ -1503,6 +1512,11 @@ fun PlayerScreen(
                 onTransientPanelVisibilityChanged = { channelInfoSubPanelOpen = it },
                 channelInfoPanelCloseRequests = channelInfoPanelCloseRequests
             )
+        }
+
+        // Last, so it covers every overlay above.
+        if (touchLockActive && !isInPictureInPictureMode) {
+            PlayerTouchLockLayer(state = playerPhoneState, onUnlock = viewModel::notifyUserActivity)
         }
     }
     }
