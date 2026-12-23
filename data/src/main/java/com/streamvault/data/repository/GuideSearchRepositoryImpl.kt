@@ -2,12 +2,14 @@ package com.streamvault.data.repository
 
 import com.streamvault.data.epg.GuideSearchQuery
 import com.streamvault.data.epg.GuideSearchTerms
+import com.streamvault.data.epg.GuideSearchVisibility
 import com.streamvault.data.epg.GuideTextMatch
 import com.streamvault.data.local.dao.ChannelDao
 import com.streamvault.data.local.dao.GuideProgrammeHit
 import com.streamvault.data.local.dao.GuideSearchDao
 import com.streamvault.data.local.dao.ProviderSnapshotDao
 import com.streamvault.data.preferences.PreferencesRepository
+import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.GuideSourcePolicy
 import com.streamvault.domain.model.Program
 import com.streamvault.domain.model.overlapsWindow
@@ -17,6 +19,7 @@ import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.domain.repository.GuideChannelMatch
 import com.streamvault.domain.repository.GuideSearchRepository
 import com.streamvault.domain.repository.GuideSearchResult
+import com.streamvault.domain.util.AdultContentVisibilityPolicy
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
@@ -54,7 +57,14 @@ class GuideSearchRepositoryImpl @Inject constructor(
             providerShiftMinutes = preferencesRepository.getEpgTimeShiftMinutes(providerId),
             channelShiftMinutes = channelDao.getNonZeroEpgShifts(providerId).map { it.epgShiftMinutes }.distinct(),
             now = now,
-            limit = limit
+            limit = limit,
+            hiddenChannelIds = preferencesRepository.getHiddenChannelIds(providerId).first(),
+            visibility = GuideSearchVisibility(
+                hiddenCategoryIds = preferencesRepository.getHiddenCategoryIds(providerId, ContentType.LIVE).first(),
+                includeProtected = AdultContentVisibilityPolicy.showInAggregatedSurfaces(
+                    preferencesRepository.parentalControlLevel.first()
+                )
+            )
         )
         // What is on air is a few rows per channel, so it is found and shown before the much larger rest of the day.
         val onNow = search(scope, later = false)
@@ -80,10 +90,16 @@ class GuideSearchRepositoryImpl @Inject constructor(
 
         if (scope.policy != GuideSourcePolicy.PROVIDER_ONLY) {
             val byEntry = guideSearchDao.findProgrammes(
-                GuideSearchQuery.externalGuides(scope.providerId, scope.terms, storedStart, storedEnd, MAX_PROGRAMMES, later)
+                GuideSearchQuery.externalGuides(
+                    scope.providerId, scope.terms, storedStart, storedEnd, MAX_PROGRAMMES, later, scope.visibility
+                )
             ).matching(scope).groupBy { it.sourceId to it.guideKey }
             byEntry.keys.map { it.second }.distinct().chunked(MAX_KEYS_PER_QUERY).forEach { keys ->
                 guideSearchDao.getExternalGuideChannels(scope.providerId, keys).forEach { channel ->
+                    // Hidden and protected channels must not use up the limit.
+                    if (channel.channelId in scope.hiddenChannelIds ||
+                        !scope.visibility.shows(channel.categoryId, channel.isAdult, channel.isUserProtected)
+                    ) return@forEach
                     byEntry[channel.sourceId to channel.guideKey]?.forEach { programme ->
                         offer(channel.channelId, channel.epgShiftMinutes, programme)
                     }
@@ -92,13 +108,18 @@ class GuideSearchRepositoryImpl @Inject constructor(
         }
         if (scope.policy != GuideSourcePolicy.EXTERNAL_ONLY) {
             val byKey = guideSearchDao.findProgrammes(
-                GuideSearchQuery.nativeGuide(scope.providerId, scope.terms, storedStart, storedEnd, MAX_PROGRAMMES, later)
+                GuideSearchQuery.nativeGuide(
+                    scope.providerId, scope.terms, storedStart, storedEnd, MAX_PROGRAMMES, later, scope.visibility
+                )
             ).matching(scope).groupBy { it.guideKey.trim() }
             val externalWins = scope.policy != GuideSourcePolicy.PROVIDER_ONLY
             byKey.keys.chunked(MAX_KEYS_PER_QUERY).forEach { keys ->
                 guideSearchDao.getNativeGuideChannels(
                     scope.providerId, keys, externalWins, scope.now, scope.providerShiftMinutes
                 ).forEach { channel ->
+                    if (channel.channelId in scope.hiddenChannelIds ||
+                        !scope.visibility.shows(channel.categoryId, channel.isAdult, channel.isUserProtected)
+                    ) return@forEach
                     listOfNotNull(channel.epgChannelId?.trim(), channel.streamId.takeIf { it > 0L }?.toString())
                         .distinct()
                         .flatMap { byKey[it].orEmpty() }
@@ -140,7 +161,9 @@ class GuideSearchRepositoryImpl @Inject constructor(
         val providerShiftMinutes: Int,
         val channelShiftMinutes: List<Int>,
         val now: Long,
-        val limit: Int
+        val limit: Int,
+        val hiddenChannelIds: Set<Long>,
+        val visibility: GuideSearchVisibility
     )
 
     private class MatchedProgramme(

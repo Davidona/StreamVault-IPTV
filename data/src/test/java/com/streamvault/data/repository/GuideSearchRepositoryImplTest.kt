@@ -4,6 +4,7 @@ import androidx.room.Room
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.data.epg.GuideSearchQuery
 import com.streamvault.data.epg.GuideSearchTerms
+import com.streamvault.data.epg.GuideSearchVisibility
 import com.streamvault.data.local.StreamVaultDatabase
 import com.streamvault.data.local.dao.ProviderSnapshotDao
 import com.streamvault.data.local.entity.ChannelEntity
@@ -53,6 +54,9 @@ class GuideSearchRepositoryImplTest {
         }
         sourceId = database.epgSourceDao().insert(EpgSourceEntity(name = "Guide", url = "http://guide/epg.xml"))
         whenever(preferences.getEpgTimeShiftMinutes(any())).thenReturn(0)
+        whenever(preferences.getHiddenChannelIds(any())).thenReturn(flowOf(emptySet()))
+        whenever(preferences.getHiddenCategoryIds(any(), any())).thenReturn(flowOf(emptySet()))
+        whenever(preferences.parentalControlLevel).thenReturn(flowOf(0))
         whenever(channelRepository.getChannelsByIds(any(), any())).thenAnswer { call ->
             flowOf(call.getArgument<List<Long>>(0).map { Channel(id = it, name = "C$it", providerId = PROVIDER) })
         }
@@ -105,6 +109,41 @@ class GuideSearchRepositoryImplTest {
         native("sport", "Arsenal v Chelsea", -30, 60)
 
         assertThat(search("arsenal").last().ids()).containsExactly(empty, ended)
+    }
+
+    @Test
+    fun `hidden and protected channels do not use up the limit`() = runTest {
+        whenever(preferences.getHiddenCategoryIds(any(), any())).thenReturn(flowOf(setOf(5L)))
+        whenever(preferences.getHiddenChannelIds(any())).thenReturn(flowOf(setOf(2L)))
+        whenever(preferences.parentalControlLevel).thenReturn(flowOf(2))
+        channel(1, epgId = "hidden.category", category = 5L)
+        channel(2, epgId = "sport")
+        channel(3, epgId = "adult", adult = true)
+        val visible = channel(4, epgId = "sport")
+        val shown = channel(5, epgId = null, category = 6L)
+        map(channel(6, epgId = null, category = 5L), "ext.hidden")
+        map(shown, "ext.shown")
+        native("hidden.category", "Chelsea Live", -40, 60)
+        native("adult", "Chelsea Live", -40, 60)
+        native("sport", "Chelsea Live", -30, 60)
+        external("ext.hidden", "Chelsea Live", -40, 60)
+        external("ext.shown", "Chelsea Live", -20, 60)
+
+        assertThat(search("chelsea", limit = 2).last().ids()).containsExactly(visible, shown).inOrder()
+        val terms = GuideSearchTerms.parse("chelsea")!!
+        val visibility = GuideSearchVisibility(hiddenCategoryIds = setOf(5L), includeProtected = false)
+        assertThat(
+            database.guideSearchDao().findProgrammes(
+                GuideSearchQuery.nativeGuide(PROVIDER, terms, now, now + 1, 10, visibility = visibility)
+            ).map { it.guideKey }
+        ).containsExactly("sport")
+        assertThat(
+            database.guideSearchDao().findProgrammes(
+                GuideSearchQuery.externalGuides(PROVIDER, terms, now, now + 1, 10, visibility = visibility)
+            ).map { it.guideKey }
+        ).containsExactly("ext.shown")
+        assertThat(plan(GuideSearchQuery.nativeGuide(PROVIDER, terms, now, now + 1, 10, visibility = visibility)))
+            .contains("index_programs_provider_id_start_time_end_time (provider_id=? AND start_time>? AND start_time<?)")
     }
 
     @Test
@@ -235,9 +274,19 @@ class GuideSearchRepositoryImplTest {
 
     private fun GuideSearchResult.laterIds() = later.map { it.channel.id }
 
-    private fun channel(streamId: Long, epgId: String?, provider: Long = PROVIDER, shift: Int = 0): Long = runBlocking {
+    private fun channel(
+        streamId: Long,
+        epgId: String?,
+        provider: Long = PROVIDER,
+        shift: Int = 0,
+        category: Long? = null,
+        adult: Boolean = false
+    ): Long = runBlocking {
         database.channelDao().insert(
-            ChannelEntity(name = "C$streamId", streamId = streamId, providerId = provider, epgChannelId = epgId, epgShiftMinutes = shift)
+            ChannelEntity(
+                name = "C$streamId", streamId = streamId, providerId = provider, epgChannelId = epgId,
+                epgShiftMinutes = shift, categoryId = category, isAdult = adult
+            )
         )
     }
 

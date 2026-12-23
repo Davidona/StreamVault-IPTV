@@ -22,7 +22,10 @@ data class ExternalGuideChannel(
     @ColumnInfo(name = "channel_id") val channelId: Long,
     @ColumnInfo(name = "source_id") val sourceId: Long,
     @ColumnInfo(name = "guide_key") val guideKey: String,
-    @ColumnInfo(name = "epg_shift_minutes") val epgShiftMinutes: Int
+    @ColumnInfo(name = "epg_shift_minutes") val epgShiftMinutes: Int,
+    @ColumnInfo(name = "category_id") val categoryId: Long?,
+    @ColumnInfo(name = "is_adult") val isAdult: Boolean,
+    @ColumnInfo(name = "is_user_protected") val isUserProtected: Boolean
 )
 
 /** A channel that shows the provider's own guide, which lists it under its EPG id or its stream id. */
@@ -30,7 +33,10 @@ data class NativeGuideChannel(
     @ColumnInfo(name = "channel_id") val channelId: Long,
     @ColumnInfo(name = "epg_channel_id") val epgChannelId: String?,
     @ColumnInfo(name = "stream_id") val streamId: Long,
-    @ColumnInfo(name = "epg_shift_minutes") val epgShiftMinutes: Int
+    @ColumnInfo(name = "epg_shift_minutes") val epgShiftMinutes: Int,
+    @ColumnInfo(name = "category_id") val categoryId: Long?,
+    @ColumnInfo(name = "is_adult") val isAdult: Boolean,
+    @ColumnInfo(name = "is_user_protected") val isUserProtected: Boolean
 )
 
 /** Lookups behind the guide option of Search. The programme queries are built by `GuideSearchQuery`. */
@@ -41,7 +47,8 @@ interface GuideSearchDao {
 
     @Query(
         """
-        SELECT c.id AS channel_id, m.epg_source_id AS source_id, m.xmltv_channel_id AS guide_key, c.epg_shift_minutes
+        SELECT c.id AS channel_id, m.epg_source_id AS source_id, m.xmltv_channel_id AS guide_key, c.epg_shift_minutes,
+            c.category_id, c.is_adult, c.is_user_protected
         FROM channel_epg_mappings m
         JOIN channels c ON c.id = m.provider_channel_id
         WHERE m.provider_id = :providerId
@@ -58,7 +65,8 @@ interface GuideSearchDao {
      */
     @Query(
         """
-        SELECT c.id AS channel_id, c.epg_channel_id, c.stream_id, c.epg_shift_minutes
+        SELECT c.id AS channel_id, c.epg_channel_id, c.stream_id, c.epg_shift_minutes,
+            c.category_id, c.is_adult, c.is_user_protected
         FROM channels c
         WHERE c.provider_id = :providerId
           AND (TRIM(c.epg_channel_id) IN (:guideKeys) OR CAST(c.stream_id AS TEXT) IN (:guideKeys))
