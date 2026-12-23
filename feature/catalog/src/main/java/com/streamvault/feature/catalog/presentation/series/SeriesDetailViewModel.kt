@@ -857,6 +857,10 @@ internal fun isEpisodeComplete(episode: Episode, history: PlaybackHistory?): Boo
     return isPlaybackComplete(progress, episode.durationSeconds.toLong() * 1000L)
 }
 
+/**
+ * The episode the series page offers, by the same rule as Continue Watching: the one watched last decides.
+ * Unfinished, it is resumed; finished, the one after it follows, and an older half-watched one stays behind.
+ */
 internal fun findResumeEpisode(series: Series, history: Map<Long, PlaybackHistory> = emptyMap()): Episode? {
     // Regular seasons come before Season 0 (Specials) so an unwatched series
     // suggests S1E1 rather than a special.
@@ -864,16 +868,15 @@ internal fun findResumeEpisode(series: Series, history: Map<Long, PlaybackHistor
         .sortedWith(regularSeasonsFirst)
         .flatMap { season -> season.episodes.sortedBy { it.episodeNumber } }
     fun lastWatched(ep: Episode) = maxOf(ep.lastWatchedAt, history[ep.id]?.lastWatchedAt ?: 0L)
-    // Prefer the most-recently-watched in-progress episode
-    val inProgress = ordered
-        .filter { ep ->
-            val h = history[ep.id]
-            maxOf(ep.watchProgress, h?.resumePositionMs ?: 0L) > 5000L && !isEpisodeComplete(ep, h)
-        }
-        .maxByOrNull(::lastWatched)
-    if (inProgress != null) return inProgress
-    // Fall back to the first episode that has never been started
-    return ordered.firstOrNull { ep -> lastWatched(ep) == 0L && history[ep.id] == null }
+    fun started(ep: Episode) = lastWatched(ep) > 0L || ep.watchProgress > 0L || history[ep.id] != null
+    // Reversed, so that of episodes marked at the same moment the furthest one counts.
+    val latest = ordered.asReversed().filter(::started).maxByOrNull(::lastWatched)
+    if (latest != null) {
+        if (!isEpisodeComplete(latest, history[latest.id])) return latest
+        ordered.getOrNull(ordered.indexOf(latest) + 1)?.let { return it }
+    }
+    // Nothing watched yet, or the last episode is finished: the first one never started.
+    return ordered.firstOrNull { ep -> !started(ep) }
 }
 
 private val regularSeasonsFirst: Comparator<Season> =

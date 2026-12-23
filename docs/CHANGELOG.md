@@ -203,6 +203,7 @@ All notable product changes are recorded in this document.
 - Changing a channel's guide match no longer sends the guide back to the first rows.
 - When the guide updates, the highlight now stays on the programme you selected instead of moving to another one.
 - The guide now remembers the "Favorites only" filter when you leave and open it again.
+- The series page no longer offers to resume an old half-watched episode after you have finished later ones.
 
 ## [1.3.0]
 
