@@ -95,7 +95,7 @@
     <string name="plugins_activating">Aktiverar %1$s...</string>
     <string name="plugins_deactivating">Inaktiverar %1$s...</string>
     <string name="plugins_deactivate_title">Inaktivera %1$s?</string>
-    <string name="plugins_deactivate_message">Detta tar bort leverantören som tillägget lade till, med favoriter och visningshistorik.</string>
+    <string name="plugins_deactivate_message">Detta tar bort leverantören som insticksprogrammet lade till, med favoriter och visningshistorik.</string>
     <string name="plugins_deactivate_confirm">Inaktivera</string>
     <string name="plugins_review_settings">Granska de markerade tilläggsinställningarna</string>
     <string name="plugins_operation_running">Tilläggsåtgärden pågår fortfarande</string>

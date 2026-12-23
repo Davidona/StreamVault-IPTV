@@ -23,7 +23,7 @@
     <string name="recording_confirm_series_all">Всю серію</string>
     <string name="recording_confirm_unreachable_title">Файл недоступний</string>
     <string name="recording_confirm_unreachable_body">«%1$s»: перевірте диск або мережеву папку. Після вилучення зі списку файл залишиться на місці.</string>
-    <string name="recording_confirm_unreachable_action">Лише зі списку</string>
+    <string name="recording_confirm_unreachable_action">Вилучити лише зі списку</string>
     <string name="pin_entry_backspace">Видалити останню цифру</string>
     <string name="search_input_clear">Очистити пошук</string>
     <string name="stream_check_start">Перевірити канали</string>

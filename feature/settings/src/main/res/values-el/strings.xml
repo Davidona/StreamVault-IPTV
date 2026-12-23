@@ -1293,7 +1293,7 @@
     <string name="settings_quality_saved_limit_provider">Ολόκληρος ο πάροχος</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (όλες οι εκδόσεις)</string>
     <string name="settings_quality_saved_limit_unknown">Το στοιχείο δεν υπάρχει πια στη λίστα</string>
-    <string name="settings_live_timeshift_dash_note">Στα κανάλια DASH, η ζωντανή επαναφορά κατεβάζει τη ροή δεύτερη φορά. Χρησιμοποιεί επιπλέον δεδομένα και μία ακόμη σύνδεση στον πάροχο.</string>
+    <string name="settings_live_timeshift_dash_note">Στα κανάλια DASH, η τοπική επανάληψη κατεβάζει τη ροή δεύτερη φορά. Χρησιμοποιεί επιπλέον δεδομένα και μία ακόμη σύνδεση στον πάροχο.</string>
     <string name="settings_pin_not_set">Δεν έχει οριστεί γονικό PIN. Δημιουργήστε ένα στις Ρυθμίσεις &gt; Απόρρητο για να ανοίξετε το προστατευμένο περιεχόμενο.</string>
     <string name="settings_guide_error_epg_url_invalid">Η διεύθυνση URL του οδηγού δεν έγινε δεκτή: %1$s</string>
     <string name="settings_guide_error_epg_zero_programs">Η εισαγωγή του οδηγού δεν επέστρεψε προγράμματα· ο οδηγός ζωντανής τηλεόρασης ίσως χρειάζεται την εναλλακτική λύση του παρόχου.</string>

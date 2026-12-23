@@ -97,7 +97,7 @@
     <string name="plugins_activating">Aktiviranje: %1$s...</string>
     <string name="plugins_deactivating">Deaktiviranje: %1$s...</string>
     <string name="plugins_deactivate_title">Deaktivirati %1$s?</string>
-    <string name="plugins_deactivate_message">Time se uklanja davatelj koji je dodao ovaj dodatak, zajedno s favoritima i poviješću gledanja.</string>
+    <string name="plugins_deactivate_message">Time se uklanja pružatelj koji je dodao ovaj dodatak, zajedno s favoritima i poviješću gledanja.</string>
     <string name="plugins_deactivate_confirm">Deaktiviraj</string>
     <string name="plugins_review_settings">Pregledajte istaknute postavke dodatka</string>
     <string name="plugins_operation_running">Operacija dodatka još traje</string>

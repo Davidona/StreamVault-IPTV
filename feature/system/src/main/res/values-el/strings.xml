@@ -33,7 +33,7 @@
   <string name="downloads_reason_server">Ο διακομιστής επέστρεψε σφάλμα</string>
   <string name="downloads_reason_network">Πρόβλημα σύνδεσης δικτύου</string>
   <string name="downloads_reason_not_video">Ο διακομιστής δεν έστειλε βίντεο</string>
-  <string name="downloads_reason_stream_only">Αυτός ο τίτλος μπορεί μόνο να μεταδοθεί ζωντανά</string>
+  <string name="downloads_reason_stream_only">Αυτός ο τίτλος είναι διαθέσιμος μόνο ως ροή</string>
   <string name="downloads_reason_drm">Το βίντεο προστατεύεται με DRM και δεν μπορεί να ληφθεί</string>
   <string name="downloads_reason_waiting_playback">Αναμονή για διακοπή της αναπαραγωγής</string>
   <string name="downloads_reason_interrupted">Η λήψη διακόπηκε</string>

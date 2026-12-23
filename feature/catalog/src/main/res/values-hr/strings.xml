@@ -140,8 +140,8 @@
   <string name="dashboard_updated_series_badge">Ažurirane serije</string>
   <string name="dashboard_warning_review">Otvori detalje pružatelja</string>
   <string name="dashboard_warning_title">Pružatelj zahtijeva pažnju</string>
-  <string name="dashboard_account_expired">Vaš račun kod ovog davatelja usluge je istekao. Obnovite ga kod svog davatelja usluge.</string>
-  <string name="dashboard_account_disabled">Vaš davatelj usluge onemogućio je ili blokirao ovaj račun.</string>
+  <string name="dashboard_account_expired">Vaš račun kod ovog pružatelja je istekao. Obnovite ga kod svog pružatelja.</string>
+  <string name="dashboard_account_disabled">Vaš pružatelj onemogućio je ili blokirao ovaj račun.</string>
   <string name="dashboard_account_expires_soon">Vaša pretplata istječe %1$s.</string>
   <string name="dashboard_watch_live">Gledaj uživo</string>
   <string name="download_button_label">Preuzmi</string>

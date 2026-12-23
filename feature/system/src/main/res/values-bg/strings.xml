@@ -99,7 +99,7 @@
     <string name="plugins_deactivate_confirm">Деактивиране</string>
     <string name="plugins_review_settings">Прегледайте маркираните настройки на добавката</string>
     <string name="plugins_operation_running">Операцията с добавката още се изпълнява</string>
-    <string name="plugins_load_failed">Инсталираните добавки не можаха да бъдат проверени. Опитайте отново.</string>
+    <string name="plugins_load_failed">Инсталираните приставки не можаха да бъдат проверени. Опитайте отново.</string>
     <string name="downloads_section_movies">Филми</string>
     <string name="downloads_section_other_episodes">Други епизоди</string>
   <string name="welcome_phone_title">Премиум IPTV, където и да сте</string>

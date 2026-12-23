@@ -236,7 +236,7 @@
     <string name="live_sports_on_now">Nu</string>
     <string name="live_sports_live_badge">LIVE</string>
     <string name="live_sports_status_unconfirmed">Begonnen, niet bevestigd</string>
-    <string name="live_sports_status_suspended">Gestaakt</string>
+    <string name="live_sports_status_suspended">Onderbroken</string>
     <string name="live_sports_status_delayed">Vertraagd</string>
     <string name="live_sports_status_postponed">Uitgesteld</string>
     <string name="live_sports_status_cancelled">Geannuleerd</string>
