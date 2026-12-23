@@ -148,8 +148,8 @@
     <string name="settings_auto_play_next_episode_subtitle">عرض عداد تنازلي لمدة 10 ثوانٍ والانتقال تلقائياً إلى الحلقة التالية عند انتهاء الحالية.</string>
     <string name="settings_default_playback_speed">سرعة التشغيل الافتراضية</string>
     <string name="settings_ethernet_quality_cap">تفضيل جودة Ethernet</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">إعادة محاولة سريعة عند الأخطاء المؤقتة</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">إعادة المحاولة كل 500 مللي ثانية عند فشل البث المباشر بدلاً من زيادة المهلة تدريجياً.</string>
     <string name="settings_ffmpeg_compatibility_clear">مسح بيانات التوافق المُكتسبة</string>
     <string name="settings_ffmpeg_compatibility_clear_value">إعادة تعيين</string>
     <string name="settings_ffmpeg_compatibility_memory">تذكّر إصلاحات التوافق</string>

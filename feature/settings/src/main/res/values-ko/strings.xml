@@ -148,8 +148,8 @@
     <string name="settings_auto_play_next_episode_subtitle">10초 카운트다운을 표시하고 에피소드가 끝나면 자동으로 다음 에피소드로 넘어갑니다.</string>
     <string name="settings_default_playback_speed">기본 재생 속도</string>
     <string name="settings_ethernet_quality_cap">이더넷 화질 우선순위</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">일시적 오류 시 빠른 재시도</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">실시간 재생에 실패하면 간격을 늘리지 않고 500ms마다 다시 시도합니다.</string>
     <string name="settings_ffmpeg_compatibility_clear">학습된 호환성 데이터 지우기</string>
     <string name="settings_ffmpeg_compatibility_clear_value">초기화</string>
     <string name="settings_ffmpeg_compatibility_memory">호환성 수정 기억</string>

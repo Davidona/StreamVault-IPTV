@@ -156,8 +156,8 @@
     <string name="settings_auto_play_next_episode_subtitle">แสดงการนับถอยหลัง 10 วินาทีและไปยังตอนถัดไปโดยอัตโนมัติเมื่อตอนสิ้นสุด</string>
     <string name="settings_default_playback_speed">ความเร็วเล่นเริ่มต้น</string>
     <string name="settings_ethernet_quality_cap">คุณภาพที่ต้องการสำหรับอีเทอร์เน็ต</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">ลองใหม่อย่างรวดเร็วเมื่อเกิดข้อผิดพลาดชั่วคราว</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">เมื่อการเล่นสดล้มเหลว ให้ลองใหม่ทุก 500 มิลลิวินาทีแทนการเว้นช่วงนานขึ้นเรื่อยๆ</string>
     <string name="settings_ffmpeg_compatibility_clear">ล้างข้อมูลความเข้ากันได้ที่เรียนรู้ไว้</string>
     <string name="settings_ffmpeg_compatibility_clear_value">รีเซ็ต</string>
     <string name="settings_ffmpeg_compatibility_memory">จดจำการแก้ไขความเข้ากันได้</string>

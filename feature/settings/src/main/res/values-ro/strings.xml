@@ -148,8 +148,8 @@
     <string name="settings_auto_play_next_episode_subtitle">Afișează o numărătoare inversă de 10 secunde și trece automat la episodul următor când unul se termină.</string>
     <string name="settings_default_playback_speed">Viteza de redare implicită</string>
     <string name="settings_ethernet_quality_cap">Preferință de calitate Ethernet</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">Reîncercare rapidă la erori temporare</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">Când redarea în direct eșuează, reîncearcă la fiecare 500 ms în loc de pauze tot mai lungi.</string>
     <string name="settings_ffmpeg_compatibility_clear">Ștergeți datele de compatibilitate învățate</string>
     <string name="settings_ffmpeg_compatibility_clear_value">Resetați</string>
     <string name="settings_ffmpeg_compatibility_memory">Rețineți corecțiile de compatibilitate</string>

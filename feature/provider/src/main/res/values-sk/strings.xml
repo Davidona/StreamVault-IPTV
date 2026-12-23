@@ -95,8 +95,8 @@
     <string name="setup_username">Používateľské meno</string>
     <string name="setup_password">Heslo</string>
     <string name="setup_name">Názov</string>
-    <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
-    <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
+    <string name="settings_drive_signin">Prihlásiť sa do Google Drive</string>
+    <string name="settings_drive_pull">Obnoviť z Drive</string>
     <string name="setup_import_from_drive">Importovať z Disku</string>
     <string name="setup_backup_none_found">Nenašli sa žiadne zálohy. Zálohy uložené pred preinštalovaním sa nemusia zobraziť. Vyhľadajte súbor, obnovte z Disku Google alebo otvorte súbor zálohy v StreamVault zo správcu súborov.</string>
     <string name="setup_backup_browse">Prehľadávať súbory</string>
@@ -382,6 +382,10 @@
     <string name="setup_sync_preparing_section">Pripravuje sa: %1$s...</string>
     <string name="setup_sync_loading_live_channels">Načítavanie živých kanálov...</string>
     <string name="setup_sync_loading_live_channels_count">Načítavanie živých kanálov... importované: %1$s</string>
+    <string name="setup_sync_loading_live_tv">Načítavajú sa kanály živej TV...</string>
+    <string name="setup_sync_loading_live_tv_count">Načítavajú sa kanály živej TV...\nSpracované kanály: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Ukladajú sa kanály živej TV...</string>
+    <string name="setup_sync_live_tv_ready">Živá TV je pripravená.</string>
     <string name="setup_sync_bulk_live_slow">Hromadná požiadavka na živé kanály je pomalá; namiesto toho sa načítavajú kategórie...</string>
     <string name="setup_sync_restoring_backup">Obnovujú sa voľby zálohy...</string>
     <string name="setup_sync_marking_index_stale">Existujúce riadky indexu sa označujú ako zastarané...</string>
@@ -389,6 +393,7 @@
     <string name="setup_sync_preparing_index_rebuild">Pripravuje sa prebudovanie indexu...</string>
     <string name="setup_sync_loading_category">Načítavanie: %1$s...</string>
     <string name="setup_sync_indexing_section">Indexuje sa: %1$s...</string>
+    <string name="setup_sync_indexing_section_category">Indexuje sa: %1$s: %2$s</string>
     <string name="setup_backup_section_providers">Poskytovatelia</string>
     <string name="setup_backup_section_combined_m3u">Kombinované zdroje</string>
     <string name="setup_backup_section_epg_sources">Zdroje EPG</string>

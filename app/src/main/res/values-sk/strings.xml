@@ -285,6 +285,7 @@
     <string name="torrent_cache_capacity_reached">Prehrávanie torrentu dosiahlo limit dočasného úložiska. Vymažte vyrovnávaciu pamäť alebo uvoľnite miesto a skúste to znova.</string>
     <string name="torrent_file_too_large">Tento súbor sa do voľného úložiska nezmestí. Potrebuje %1$s, ale použiť možno len %2$s. Uvoľnite miesto alebo vyberte menší zdroj.</string>
     <string name="torrent_storage_check_failed">Voľné úložisko sa nepodarilo skontrolovať. Prehrávanie torrentu nemôže bezpečne pokračovať.</string>
+    <string name="torrent_resolving_metadata">Získavajú sa údaje o torrente…</string>
     <string name="nav_extensions">Rozšírenia</string>
     <string name="nav_sports">Šport</string>
     <string name="stremio_new_episode_channel">Oznámenia o nových epizódach</string>

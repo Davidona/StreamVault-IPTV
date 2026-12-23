@@ -148,8 +148,8 @@
     <string name="settings_auto_play_next_episode_subtitle">Bir bölüm bittiğinde 10 saniyelik geri sayım göster ve sonraki bölüme otomatik geç.</string>
     <string name="settings_default_playback_speed">Varsayılan Oynatma Hızı</string>
     <string name="settings_ethernet_quality_cap">Ethernet Kalite Tercihi</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">Geçici hatalarda hızlı yeniden deneme</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">Canlı oynatma başarısız olduğunda, giderek uzayan beklemeler yerine 500 ms\'de bir yeniden dene.</string>
     <string name="settings_ffmpeg_compatibility_clear">Öğrenilen uyumluluk verilerini temizle</string>
     <string name="settings_ffmpeg_compatibility_clear_value">Sıfırla</string>
     <string name="settings_ffmpeg_compatibility_memory">Uyumluluk düzeltmelerini hatırla</string>

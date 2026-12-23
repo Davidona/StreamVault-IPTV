@@ -382,6 +382,10 @@
     <string name="setup_sync_preparing_section">جارٍ تجهيز %1$s...</string>
     <string name="setup_sync_loading_live_channels">جارٍ تحميل قنوات البث المباشر...</string>
     <string name="setup_sync_loading_live_channels_count">جارٍ تحميل قنوات البث المباشر... تم استيراد %1$s</string>
+    <string name="setup_sync_loading_live_tv">جارٍ تحميل قنوات البث المباشر...</string>
+    <string name="setup_sync_loading_live_tv_count">جارٍ تحميل قنوات البث المباشر...\nالقنوات التي تمت معالجتها: %1$s</string>
+    <string name="setup_sync_saving_live_tv">جارٍ حفظ قنوات البث المباشر...</string>
+    <string name="setup_sync_live_tv_ready">البث المباشر جاهز.</string>
     <string name="setup_sync_bulk_live_slow">طلب قنوات البث المباشر المجمّع بطيء؛ سيتم تحميل الفئات بدلاً من ذلك...</string>
     <string name="setup_sync_restoring_backup">جارٍ استعادة اختيارات النسخة الاحتياطية...</string>
     <string name="setup_sync_marking_index_stale">جارٍ وضع علامة قديم على صفوف الفهرس الحالية...</string>
@@ -389,6 +393,7 @@
     <string name="setup_sync_preparing_index_rebuild">جارٍ تجهيز إعادة بناء الفهرس...</string>
     <string name="setup_sync_loading_category">جارٍ تحميل %1$s...</string>
     <string name="setup_sync_indexing_section">جارٍ فهرسة %1$s...</string>
+    <string name="setup_sync_indexing_section_category">جارٍ فهرسة %1$s: %2$s</string>
     <string name="setup_backup_section_providers">المزوّدون</string>
     <string name="setup_backup_section_combined_m3u">المصادر المدمجة</string>
     <string name="setup_backup_section_epg_sources">مصادر EPG</string>

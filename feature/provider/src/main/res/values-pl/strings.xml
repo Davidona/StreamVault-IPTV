@@ -67,8 +67,8 @@
     <string name="setup_import_backup">Importuj kopię zapasową</string>
     <string name="setup_info_stalker_body">Adres URL portalu oraz adres MAC zatwierdzony przez dostawcę.</string>
     <string name="setup_stalker">Stalker</string>
-    <string name="settings_drive_signin">Sign in to Google Drive</string>
-    <string name="settings_drive_pull">Restore from Drive</string>
+    <string name="settings_drive_signin">Zaloguj się do Dysku Google</string>
+    <string name="settings_drive_pull">Przywróć z Dysku</string>
     <string name="setup_import_from_drive">Importuj z Dysku Google</string>
     <string name="setup_backup_none_found">Nie znaleziono tu kopii zapasowych. Kopie zapisane przed ponowną instalacją mogą nie być widoczne. Wyszukaj plik, przywróć z Dysku Google lub otwórz plik kopii w StreamVault z menedżera plików.</string>
     <string name="setup_backup_browse">Przeglądaj pliki</string>
@@ -382,6 +382,10 @@
     <string name="setup_sync_preparing_section">Przygotowywanie: %1$s...</string>
     <string name="setup_sync_loading_live_channels">Wczytywanie kanałów na żywo...</string>
     <string name="setup_sync_loading_live_channels_count">Wczytywanie kanałów na żywo... zaimportowano: %1$s</string>
+    <string name="setup_sync_loading_live_tv">Wczytywanie kanałów telewizji na żywo...</string>
+    <string name="setup_sync_loading_live_tv_count">Wczytywanie kanałów telewizji na żywo...\nPrzetworzone kanały: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Zapisywanie kanałów telewizji na żywo...</string>
+    <string name="setup_sync_live_tv_ready">Telewizja na żywo jest gotowa.</string>
     <string name="setup_sync_bulk_live_slow">Zbiorcze żądanie transmisji na żywo jest wolne; wczytywanie kategorii zamiast tego...</string>
     <string name="setup_sync_restoring_backup">Przywracanie wybranych elementów kopii zapasowej...</string>
     <string name="setup_sync_marking_index_stale">Oznaczanie istniejących wierszy indeksu jako nieaktualnych...</string>
@@ -389,6 +393,7 @@
     <string name="setup_sync_preparing_index_rebuild">Przygotowywanie przebudowy indeksu...</string>
     <string name="setup_sync_loading_category">Wczytywanie: %1$s...</string>
     <string name="setup_sync_indexing_section">Indeksowanie: %1$s...</string>
+    <string name="setup_sync_indexing_section_category">Indeksowanie: %1$s: %2$s</string>
     <string name="setup_backup_section_providers">Dostawcy</string>
     <string name="setup_backup_section_combined_m3u">Połączone źródła</string>
     <string name="setup_backup_section_epg_sources">Źródła EPG</string>

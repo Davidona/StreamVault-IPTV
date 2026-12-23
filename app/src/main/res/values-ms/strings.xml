@@ -285,6 +285,7 @@
     <string name="torrent_cache_capacity_reached">Main balik torrent mencapai had storan sementara. Kosongkan cache atau ruang storan, kemudian cuba lagi.</string>
     <string name="torrent_file_too_large">Fail ini tidak muat dalam storan kosong. Ia memerlukan %1$s, tetapi hanya %2$s boleh digunakan. Kosongkan ruang atau pilih sumber yang lebih kecil.</string>
     <string name="torrent_storage_check_failed">Storan yang tersedia tidak dapat diperiksa. Main balik torrent tidak dapat diteruskan dengan selamat.</string>
+    <string name="torrent_resolving_metadata">Mendapatkan butiran torrent…</string>
 
     <string name="nav_extensions">Sambungan</string>
     <string name="nav_sports">Sukan</string>

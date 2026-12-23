@@ -234,6 +234,7 @@
     <string name="torrent_cache_capacity_reached">وصل تشغيل التورنت إلى حد التخزين المؤقت. امسح الذاكرة أو أفرغ مساحة ثم حاول مرة أخرى.</string>
     <string name="torrent_file_too_large">لا تتسع مساحة التخزين الحرة لهذا الملف. يحتاج إلى %1$s، لكن المتاح للاستخدام %2$s فقط. أفرغ بعض المساحة أو اختر مصدرًا أصغر.</string>
     <string name="torrent_storage_check_failed">تعذر التحقق من مساحة التخزين المتاحة، ولا يمكن متابعة تشغيل التورنت بأمان.</string>
+    <string name="torrent_resolving_metadata">جارٍ جلب تفاصيل التورنت…</string>
     <string name="nav_extensions">التمديدات</string>
     <string name="nav_sports">الرياضة</string>
     <string name="stremio_new_episode_channel">إشعارات الحلقات الجديدة</string>

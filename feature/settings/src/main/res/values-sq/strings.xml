@@ -156,8 +156,8 @@
     <string name="settings_auto_play_next_episode_subtitle">Shfaq një numërim mbrapsht 10-sekondësh dhe kalo automatikisht në episodin tjetër kur mbaron njëri.</string>
     <string name="settings_default_playback_speed">Shpejtësia e parazgjedhur e riprodhimit</string>
     <string name="settings_ethernet_quality_cap">Preferenca e cilësisë për Ethernet</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">Riprovim i shpejtë për gabime të përkohshme</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">Kur luajtja drejtpërdrejt dështon, provo sërish çdo 500 ms në vend të pritjeve gjithnjë më të gjata.</string>
     <string name="settings_ffmpeg_compatibility_clear">Pastro të dhënat e mësuara të përputhshmërisë</string>
     <string name="settings_ffmpeg_compatibility_clear_value">Rivendos</string>
     <string name="settings_ffmpeg_compatibility_memory">Mba mend rregullimet e përputhshmërisë</string>

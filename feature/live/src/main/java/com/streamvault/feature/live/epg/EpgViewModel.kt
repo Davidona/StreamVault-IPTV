@@ -58,6 +58,7 @@ import com.streamvault.domain.usecase.ObserveLiveChannelOrdering
 import com.streamvault.domain.usecase.ScheduleRecording
 import com.streamvault.domain.usecase.ScheduleRecordingCommand
 import com.streamvault.domain.usecase.recordingRequestStartMs
+import com.streamvault.data.manager.recording.recordingMessageText
 import com.streamvault.data.preferences.PreferencesRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineStart
@@ -1062,7 +1063,8 @@ class EpgViewModel @Inject constructor(
                     val notice = when {
                         result.exception is RecordingConflictException ->
                             appContext.getString(R.string.epg_recording_conflict_notice)
-                        else -> result.message.orEmpty().ifBlank {
+                        // The schedule use case words its own refusals in English.
+                        else -> (recordingMessageText(appContext, result.message) ?: result.message).ifBlank {
                             appContext.getString(R.string.epg_recording_failed_notice)
                         }
                     }

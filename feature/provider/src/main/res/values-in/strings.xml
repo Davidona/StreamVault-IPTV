@@ -67,8 +67,8 @@
     <string name="setup_import_backup">Impor Cadangan</string>
     <string name="setup_info_stalker_body">URL portal beserta alamat MAC yang disetujui penyedia.</string>
     <string name="setup_stalker">Stalker</string>
-    <string name="settings_drive_signin">Sign in to Google Drive</string>
-    <string name="settings_drive_pull">Restore from Drive</string>
+    <string name="settings_drive_signin">Masuk ke Google Drive</string>
+    <string name="settings_drive_pull">Pulihkan dari Drive</string>
     <string name="setup_import_from_drive">Impor dari Drive</string>
     <string name="setup_backup_none_found">Tidak ada cadangan di sini. Cadangan yang disimpan sebelum instal ulang mungkin tidak tercantum. Telusuri file, pulihkan dari Google Drive, atau buka file cadangan dengan StreamVault dari pengelola file.</string>
     <string name="setup_backup_browse">Telusuri file</string>
@@ -382,6 +382,10 @@
     <string name="setup_sync_preparing_section">Menyiapkan %1$s...</string>
     <string name="setup_sync_loading_live_channels">Memuat saluran langsung...</string>
     <string name="setup_sync_loading_live_channels_count">Memuat saluran langsung... %1$s diimpor</string>
+    <string name="setup_sync_loading_live_tv">Memuat saluran TV Langsung...</string>
+    <string name="setup_sync_loading_live_tv_count">Memuat saluran TV Langsung...\nSaluran diproses: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Menyimpan saluran TV Langsung...</string>
+    <string name="setup_sync_live_tv_ready">TV Langsung siap.</string>
     <string name="setup_sync_bulk_live_slow">Permintaan langsung massal lambat; memuat kategori sebagai gantinya...</string>
     <string name="setup_sync_restoring_backup">Memulihkan pilihan cadangan...</string>
     <string name="setup_sync_marking_index_stale">Menandai baris indeks yang ada sebagai usang...</string>
@@ -389,6 +393,7 @@
     <string name="setup_sync_preparing_index_rebuild">Menyiapkan pembangunan ulang indeks...</string>
     <string name="setup_sync_loading_category">Memuat %1$s...</string>
     <string name="setup_sync_indexing_section">Mengindeks %1$s...</string>
+    <string name="setup_sync_indexing_section_category">Mengindeks %1$s: %2$s</string>
     <string name="setup_backup_section_providers">Penyedia</string>
     <string name="setup_backup_section_combined_m3u">Sumber gabungan</string>
     <string name="setup_backup_section_epg_sources">Sumber EPG</string>

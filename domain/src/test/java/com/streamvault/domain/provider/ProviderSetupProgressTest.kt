@@ -1,6 +1,8 @@
 package com.streamvault.domain.provider
 
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.domain.sync.SyncMessageCode
+import com.streamvault.domain.sync.SyncMessages
 import org.junit.Test
 
 class ProviderSetupProgressTest {
@@ -16,6 +18,8 @@ class ProviderSetupProgressTest {
         assertThat(ProviderSetupProgress.Step(ProviderSetupStep.TRYING_PROFILE, "MAG250").englishText)
             .isEqualTo("Trying MAG250")
         assertThat(ProviderSetupProgress.Sync("Syncing").englishText).isEqualTo("Syncing")
+        val coded = SyncMessages.encode(SyncMessageCode.PROGRESS_SAVING_LIVE_TV)
+        assertThat(ProviderSetupProgress.Sync(coded).englishText).isEqualTo("Saving Live TV channels...")
     }
 
     @Test

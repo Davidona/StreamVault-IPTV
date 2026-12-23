@@ -67,8 +67,8 @@
     <string name="setup_import_backup">Importera säkerhetskopia</string>
     <string name="setup_info_stalker_body">Portal-URL plus en leverantörsgodkänd MAC-adress.</string>
     <string name="setup_stalker">Stalker</string>
-    <string name="settings_drive_signin">Sign in to Google Drive</string>
-    <string name="settings_drive_pull">Restore from Drive</string>
+    <string name="settings_drive_signin">Logga in på Google Drive</string>
+    <string name="settings_drive_pull">Återställ från Drive</string>
     <string name="setup_import_from_drive">Importera från Drive</string>
     <string name="setup_backup_none_found">Inga säkerhetskopior hittades här. Kopior som sparats före en ominstallation visas kanske inte. Bläddra till filen, återställ från Google Drive eller öppna säkerhetskopian med StreamVault från en filhanterare.</string>
     <string name="setup_backup_browse">Bläddra bland filer</string>
@@ -382,6 +382,10 @@
     <string name="setup_sync_preparing_section">Förbereder %1$s...</string>
     <string name="setup_sync_loading_live_channels">Läser in live-kanaler...</string>
     <string name="setup_sync_loading_live_channels_count">Läser in live-kanaler... %1$s importerade</string>
+    <string name="setup_sync_loading_live_tv">Läser in live-TV-kanaler...</string>
+    <string name="setup_sync_loading_live_tv_count">Läser in live-TV-kanaler...\nBehandlade kanaler: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Sparar live-TV-kanaler...</string>
+    <string name="setup_sync_live_tv_ready">Live-TV är klart.</string>
     <string name="setup_sync_bulk_live_slow">Massbegäran för live är långsam; läser in kategorier i stället...</string>
     <string name="setup_sync_restoring_backup">Återställer säkerhetskopieringsval...</string>
     <string name="setup_sync_marking_index_stale">Markerar befintliga indexrader som inaktuella...</string>
@@ -389,6 +393,7 @@
     <string name="setup_sync_preparing_index_rebuild">Förbereder ombyggnad av index...</string>
     <string name="setup_sync_loading_category">Läser in %1$s...</string>
     <string name="setup_sync_indexing_section">Indexerar %1$s...</string>
+    <string name="setup_sync_indexing_section_category">Indexerar %1$s: %2$s</string>
     <string name="setup_backup_section_providers">Leverantörer</string>
     <string name="setup_backup_section_combined_m3u">Kombinerade källor</string>
     <string name="setup_backup_section_epg_sources">EPG-källor</string>

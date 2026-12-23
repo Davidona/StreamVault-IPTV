@@ -232,6 +232,7 @@
     <string name="torrent_cache_capacity_reached">Воспроизведение торрента достигло лимита временного хранилища. Очистите кэш или освободите место и повторите попытку.</string>
     <string name="torrent_file_too_large">Этот файл не помещается в свободную память. Требуется %1$s, а доступно только %2$s. Освободите место или выберите источник меньшего размера.</string>
     <string name="torrent_storage_check_failed">Не удалось проверить доступное место. Воспроизведение торрента нельзя безопасно продолжить.</string>
+    <string name="torrent_resolving_metadata">Получение сведений о торренте…</string>
     <string name="nav_extensions">Расширения</string>
     <string name="nav_sports">Спорт</string>
     <string name="stremio_new_episode_channel">Уведомления о новых сериях</string>

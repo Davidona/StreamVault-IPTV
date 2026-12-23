@@ -156,8 +156,8 @@
     <string name="settings_auto_play_next_episode_subtitle">Tunjukkan kira detik 10 saat dan maju secara automatik ke episod seterusnya apabila satu episod tamat.</string>
     <string name="settings_default_playback_speed">Kelajuan Main Balik Lalai</string>
     <string name="settings_ethernet_quality_cap">Keutamaan Kualiti Ethernet</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">Cuba semula pantas semasa ralat sementara</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">Cuba lagi setiap 500 ms apabila main balik langsung gagal, bukan dengan jeda yang makin lama.</string>
     <string name="settings_ffmpeg_compatibility_clear">Kosongkan data keserasian yang dipelajari</string>
     <string name="settings_ffmpeg_compatibility_clear_value">Set semula</string>
     <string name="settings_ffmpeg_compatibility_memory">Ingat pembetulan keserasian</string>

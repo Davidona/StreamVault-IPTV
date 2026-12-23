@@ -148,8 +148,8 @@
     <string name="settings_auto_play_next_episode_subtitle">10秒のカウントダウンを表示し、エピソード終了時に自動的に次のエピソードに進みます。</string>
     <string name="settings_default_playback_speed">デフォルト再生速度</string>
     <string name="settings_ethernet_quality_cap">Ethernetの画質設定</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">一時的なエラー時にすばやく再試行</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">ライブ再生に失敗したとき、間隔を延ばさず500ミリ秒ごとに再試行します。</string>
     <string name="settings_ffmpeg_compatibility_clear">学習済み互換性データを消去</string>
     <string name="settings_ffmpeg_compatibility_clear_value">リセット</string>
     <string name="settings_ffmpeg_compatibility_memory">互換性修正を記憶</string>

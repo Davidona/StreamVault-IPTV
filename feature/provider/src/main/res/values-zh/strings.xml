@@ -67,8 +67,8 @@
     <string name="setup_import_backup">导入备份</string>
     <string name="setup_info_stalker_body">门户 URL 加上提供商批准的 MAC 地址。</string>
     <string name="setup_stalker">Stalker</string>
-    <string name="settings_drive_signin">Sign in to Google Drive</string>
-    <string name="settings_drive_pull">Restore from Drive</string>
+    <string name="settings_drive_signin">登录 Google Drive</string>
+    <string name="settings_drive_pull">从 Drive 恢复</string>
     <string name="setup_import_from_drive">从 Drive 导入</string>
     <string name="setup_backup_none_found">此处未找到备份。重新安装前保存的备份可能不会列出。请浏览查找文件、从 Google 云端硬盘恢复，或在文件管理器中用 StreamVault 打开备份文件。</string>
     <string name="setup_backup_browse">浏览文件</string>
@@ -382,6 +382,10 @@
     <string name="setup_sync_preparing_section">正在准备%1$s...</string>
     <string name="setup_sync_loading_live_channels">正在加载直播频道...</string>
     <string name="setup_sync_loading_live_channels_count">正在加载直播频道... 已导入 %1$s 个</string>
+    <string name="setup_sync_loading_live_tv">正在加载直播电视频道...</string>
+    <string name="setup_sync_loading_live_tv_count">正在加载直播电视频道...\n已处理频道：%1$s</string>
+    <string name="setup_sync_saving_live_tv">正在保存直播电视频道...</string>
+    <string name="setup_sync_live_tv_ready">直播电视已就绪。</string>
     <string name="setup_sync_bulk_live_slow">批量直播请求较慢；改为加载分类...</string>
     <string name="setup_sync_restoring_backup">正在恢复备份选项...</string>
     <string name="setup_sync_marking_index_stale">正在将现有索引行标记为过期...</string>
@@ -389,6 +393,7 @@
     <string name="setup_sync_preparing_index_rebuild">正在准备重建索引...</string>
     <string name="setup_sync_loading_category">正在加载%1$s...</string>
     <string name="setup_sync_indexing_section">正在为%1$s建立索引...</string>
+    <string name="setup_sync_indexing_section_category">正在为%1$s建立索引: %2$s</string>
     <string name="setup_backup_section_providers">提供商</string>
     <string name="setup_backup_section_combined_m3u">组合源</string>
     <string name="setup_backup_section_epg_sources">EPG 来源</string>

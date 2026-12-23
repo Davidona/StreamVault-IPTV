@@ -232,6 +232,7 @@
     <string name="torrent_cache_capacity_reached">Η αναπαραγωγή torrent έφτασε το όριο προσωρινής αποθήκευσης. Εκκαθαρίστε την cache ή ελευθερώστε χώρο και δοκιμάστε ξανά.</string>
     <string name="torrent_file_too_large">Το αρχείο δεν χωράει στον ελεύθερο αποθηκευτικό χώρο. Χρειάζεται %1$s, αλλά μπορούν να χρησιμοποιηθούν μόνο %2$s. Ελευθερώστε χώρο ή επιλέξτε μια μικρότερη πηγή.</string>
     <string name="torrent_storage_check_failed">Δεν ήταν δυνατός ο έλεγχος του διαθέσιμου χώρου. Η αναπαραγωγή torrent δεν μπορεί να συνεχιστεί με ασφάλεια.</string>
+    <string name="torrent_resolving_metadata">Λήψη στοιχείων του torrent…</string>
     <string name="nav_extensions">Επεκτάσεις</string>
     <string name="nav_sports">Αθλητικά</string>
     <string name="stremio_new_episode_channel">Ειδοποιήσεις νέων επεισοδίων</string>

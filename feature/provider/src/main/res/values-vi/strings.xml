@@ -67,8 +67,8 @@
     <string name="setup_import_backup">Nhập Sao Lưu</string>
     <string name="setup_info_stalker_body">URL cổng cộng với địa chỉ MAC được nhà cung cấp chấp thuận.</string>
     <string name="setup_stalker">Stalker</string>
-    <string name="settings_drive_signin">Sign in to Google Drive</string>
-    <string name="settings_drive_pull">Restore from Drive</string>
+    <string name="settings_drive_signin">Đăng nhập vào Google Drive</string>
+    <string name="settings_drive_pull">Khôi phục từ Drive</string>
     <string name="setup_import_from_drive">Nhập từ Drive</string>
     <string name="setup_backup_none_found">Không tìm thấy bản sao lưu nào ở đây. Bản sao lưu được lưu trước khi cài lại có thể không hiện. Hãy duyệt tìm tệp, khôi phục từ Google Drive hoặc mở tệp sao lưu bằng StreamVault từ trình quản lý tệp.</string>
     <string name="setup_backup_browse">Duyệt tệp</string>
@@ -382,6 +382,10 @@
     <string name="setup_sync_preparing_section">Đang chuẩn bị %1$s...</string>
     <string name="setup_sync_loading_live_channels">Đang tải kênh trực tiếp...</string>
     <string name="setup_sync_loading_live_channels_count">Đang tải kênh trực tiếp... đã nhập %1$s</string>
+    <string name="setup_sync_loading_live_tv">Đang tải các kênh truyền hình trực tiếp...</string>
+    <string name="setup_sync_loading_live_tv_count">Đang tải các kênh truyền hình trực tiếp...\nSố kênh đã xử lý: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Đang lưu các kênh truyền hình trực tiếp...</string>
+    <string name="setup_sync_live_tv_ready">Truyền hình trực tiếp đã sẵn sàng.</string>
     <string name="setup_sync_bulk_live_slow">Yêu cầu hàng loạt cho kênh trực tiếp chậm; đang tải theo danh mục thay thế...</string>
     <string name="setup_sync_restoring_backup">Đang khôi phục lựa chọn sao lưu...</string>
     <string name="setup_sync_marking_index_stale">Đang đánh dấu các dòng chỉ mục hiện có là cũ...</string>
@@ -389,6 +393,7 @@
     <string name="setup_sync_preparing_index_rebuild">Đang chuẩn bị xây dựng lại chỉ mục...</string>
     <string name="setup_sync_loading_category">Đang tải %1$s...</string>
     <string name="setup_sync_indexing_section">Đang lập chỉ mục %1$s...</string>
+    <string name="setup_sync_indexing_section_category">Đang lập chỉ mục %1$s: %2$s</string>
     <string name="setup_backup_section_providers">Nhà cung cấp</string>
     <string name="setup_backup_section_combined_m3u">Nguồn kết hợp</string>
     <string name="setup_backup_section_epg_sources">Nguồn EPG</string>

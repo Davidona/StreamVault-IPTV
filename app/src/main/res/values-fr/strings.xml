@@ -244,6 +244,7 @@
     <string name="torrent_cache_capacity_reached">La lecture du torrent a atteint la limite de stockage temporaire. Videz le cache ou libérez de la place, puis réessayez.</string>
     <string name="torrent_file_too_large">Ce fichier ne tient pas dans l\'espace libre. Il nécessite %1$s, mais seuls %2$s sont utilisables. Libérez de la place ou choisissez une source plus petite.</string>
     <string name="torrent_storage_check_failed">Impossible de vérifier le stockage disponible. La lecture du torrent ne peut pas continuer en toute sécurité.</string>
+    <string name="torrent_resolving_metadata">Récupération des informations du torrent…</string>
     <string name="nav_extensions">Extensions</string>
     <string name="nav_sports">Sports</string>
     <string name="stremio_new_episode_channel">Notifications de nouveaux épisodes</string>

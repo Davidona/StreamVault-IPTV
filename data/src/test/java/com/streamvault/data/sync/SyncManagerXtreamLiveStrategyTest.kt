@@ -158,7 +158,9 @@ class SyncManagerXtreamLiveStrategyTest {
             onProgress = progressMessages::add
         )
 
-        assertThat(progressMessages.last()).isEqualTo("${XtreamLiveProgressLabels.LOADING}\n1 channel processed")
+        assertThat(progressMessages.last()).isEqualTo(
+            syncMessage(com.streamvault.domain.sync.SyncMessageCode.PROGRESS_LOADING_LIVE_TV_COUNT, 1)
+        )
         assertThat(progressMessages).doesNotContain(XtreamLiveProgressLabels.READY)
 
         assertThat(payload.catalogResult).isInstanceOf(CatalogStrategyResult.Success::class.java)

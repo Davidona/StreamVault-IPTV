@@ -382,6 +382,10 @@
     <string name="setup_sync_preparing_section">Preparando %1$s...</string>
     <string name="setup_sync_loading_live_channels">Cargando canales en vivo...</string>
     <string name="setup_sync_loading_live_channels_count">Cargando canales en vivo... %1$s importados</string>
+    <string name="setup_sync_loading_live_tv">Cargando canales de TV en directo...</string>
+    <string name="setup_sync_loading_live_tv_count">Cargando canales de TV en directo...\nCanales procesados: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Guardando canales de TV en directo...</string>
+    <string name="setup_sync_live_tv_ready">La TV en directo está lista.</string>
     <string name="setup_sync_bulk_live_slow">La solicitud masiva de canales en vivo es lenta; se cargarán las categorías en su lugar...</string>
     <string name="setup_sync_restoring_backup">Restaurando opciones de la copia de seguridad...</string>
     <string name="setup_sync_marking_index_stale">Marcando filas de índice existentes como obsoletas...</string>
@@ -389,6 +393,7 @@
     <string name="setup_sync_preparing_index_rebuild">Preparando reconstrucción del índice...</string>
     <string name="setup_sync_loading_category">Cargando %1$s...</string>
     <string name="setup_sync_indexing_section">Indexando %1$s...</string>
+    <string name="setup_sync_indexing_section_category">Indexando %1$s: %2$s</string>
     <string name="setup_backup_section_providers">Proveedores</string>
     <string name="setup_backup_section_combined_m3u">Fuentes combinadas</string>
     <string name="setup_backup_section_epg_sources">Fuentes EPG</string>

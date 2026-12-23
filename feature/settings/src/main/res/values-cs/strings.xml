@@ -148,8 +148,8 @@
     <string name="settings_auto_play_next_episode_subtitle">Zobrazit 10sekundový odpočet a automaticky přejít na další epizodu po skončení aktuální.</string>
     <string name="settings_default_playback_speed">Výchozí rychlost přehrávání</string>
     <string name="settings_ethernet_quality_cap">Předvolba kvality Ethernetu</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">Rychlé opakování při dočasných chybách</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">Při chybách živého vysílání opakovat po 500 ms místo postupně se prodlužujících prodlev.</string>
     <string name="settings_ffmpeg_compatibility_clear">Vymazat naučená data kompatibility</string>
     <string name="settings_ffmpeg_compatibility_clear_value">Resetovat</string>
     <string name="settings_ffmpeg_compatibility_memory">Pamatovat si opravy kompatibility</string>

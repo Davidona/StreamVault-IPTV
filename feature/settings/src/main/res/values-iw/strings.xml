@@ -148,8 +148,8 @@
     <string name="settings_auto_play_next_episode_subtitle">הצג ספירה לאחור של 10 שניות ועבור אוטומטית לפרק הבא כשפרק מסתיים.</string>
     <string name="settings_default_playback_speed">מהירות השמעה ברירת מחדל</string>
     <string name="settings_ethernet_quality_cap">העדפת איכות Ethernet</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">ניסיון חוזר מהיר בתקלות זמניות</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">בכשל בניגון שידור חי, לנסות שוב כל 500 אלפיות שנייה במקום להמתין יותר ויותר.</string>
     <string name="settings_ffmpeg_compatibility_clear">נקה נתוני תאימות שנלמדו</string>
     <string name="settings_ffmpeg_compatibility_clear_value">איפוס</string>
     <string name="settings_ffmpeg_compatibility_memory">זכור תיקוני תאימות</string>

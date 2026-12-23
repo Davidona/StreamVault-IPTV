@@ -148,8 +148,8 @@
     <string name="settings_auto_play_next_episode_subtitle">Näyttää 10 sekunnin lähtölaskennan ja siirtyy automaattisesti seuraavaan jaksoon.</string>
     <string name="settings_default_playback_speed">Oletustoistonopeus</string>
     <string name="settings_ethernet_quality_cap">Ethernet-laatuasetus</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">Nopea uusi yritys tilapäisissä virheissä</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">Yritä suoran toiston virheissä uudelleen 500 ms:n välein pitenevien taukojen sijaan.</string>
     <string name="settings_ffmpeg_compatibility_clear">Tyhjennä opitut yhteensopivuustiedot</string>
     <string name="settings_ffmpeg_compatibility_clear_value">Nollaa</string>
     <string name="settings_ffmpeg_compatibility_memory">Muista yhteensopivuuskorjaukset</string>

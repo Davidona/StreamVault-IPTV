@@ -50,6 +50,11 @@ enum class SyncMessageCode(val english: String) {
     PROGRESS_PREPARING_INDEX_REBUILD("Preparing index rebuild..."),
     PROGRESS_LOADING_CATEGORY("Loading %1\$s..."),
     PROGRESS_INDEXING_SECTION("Indexing %1\$s..."),
+    PROGRESS_INDEXING_CATEGORY("Indexing %1\$s: %2\$s"),
+    PROGRESS_LOADING_LIVE_TV("Loading Live TV channels..."),
+    PROGRESS_LOADING_LIVE_TV_COUNT("Loading Live TV channels...\nChannels processed: %1\$s"),
+    PROGRESS_SAVING_LIVE_TV("Saving Live TV channels..."),
+    PROGRESS_LIVE_TV_READY("Live TV ready."),
 
     // Warnings.
     WARN_SERVER_RETRY_LATER("The server asked the app to wait before loading more. Minutes left: %1\$s."),

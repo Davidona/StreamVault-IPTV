@@ -67,8 +67,8 @@
     <string name="setup_import_backup">ייבא גיבוי</string>
     <string name="setup_info_stalker_body">כתובת URL של פורטל וכתובת MAC מאושרת על ידי הספק.</string>
     <string name="setup_stalker">Stalker</string>
-    <string name="settings_drive_signin">Sign in to Google Drive</string>
-    <string name="settings_drive_pull">Restore from Drive</string>
+    <string name="settings_drive_signin">התחבר ל-Google Drive</string>
+    <string name="settings_drive_pull">שחזר מ-Drive</string>
     <string name="setup_import_from_drive">ייבוא מ-Drive</string>
     <string name="setup_backup_none_found">לא נמצאו כאן גיבויים. ייתכן שגיבויים שנשמרו לפני התקנה מחדש לא יופיעו. אפשר לאתר את הקובץ, לשחזר מ-Google Drive או לפתוח את קובץ הגיבוי באמצעות StreamVault ממנהל קבצים.</string>
     <string name="setup_backup_browse">עיון בקבצים</string>
@@ -382,6 +382,10 @@
     <string name="setup_sync_preparing_section">מכין את %1$s...</string>
     <string name="setup_sync_loading_live_channels">טוען ערוצי שידור חי...</string>
     <string name="setup_sync_loading_live_channels_count">טוען ערוצי שידור חי... יובאו %1$s</string>
+    <string name="setup_sync_loading_live_tv">טוען ערוצי שידור חי...</string>
+    <string name="setup_sync_loading_live_tv_count">טוען ערוצי שידור חי...\nערוצים שעובדו: %1$s</string>
+    <string name="setup_sync_saving_live_tv">שומר ערוצי שידור חי...</string>
+    <string name="setup_sync_live_tv_ready">השידור החי מוכן.</string>
     <string name="setup_sync_bulk_live_slow">בקשת השידור החי הכוללת איטית; טוען קטגוריות במקום זאת...</string>
     <string name="setup_sync_restoring_backup">משחזר את הבחירות מהגיבוי...</string>
     <string name="setup_sync_marking_index_stale">מסמן שורות אינדקס קיימות כמיושנות...</string>
@@ -389,6 +393,7 @@
     <string name="setup_sync_preparing_index_rebuild">מכין בנייה מחדש של האינדקס...</string>
     <string name="setup_sync_loading_category">טוען את %1$s...</string>
     <string name="setup_sync_indexing_section">יוצר אינדקס של %1$s...</string>
+    <string name="setup_sync_indexing_section_category">יוצר אינדקס של %1$s: %2$s</string>
     <string name="setup_backup_section_providers">ספקים</string>
     <string name="setup_backup_section_combined_m3u">מקורות משולבים</string>
     <string name="setup_backup_section_epg_sources">מקורות מדריך שידורים</string>

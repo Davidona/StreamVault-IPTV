@@ -288,7 +288,11 @@ internal class XtreamIncrementalIndexExecutor(
                 operations.progress(
                     provider.id,
                     onProgress,
-                    "Indexing ${sectionLabel(contentType)}: ${category.name}"
+                    syncMessage(
+                        SyncMessageCode.PROGRESS_INDEXING_CATEGORY,
+                        syncSection(sectionLabel(contentType)),
+                        category.name
+                    )
                 )
                 val outcome = when (contentType) {
                     ContentType.MOVIE -> operations.fetchMovieCategory(provider, api, category)

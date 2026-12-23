@@ -148,8 +148,8 @@
     <string name="settings_auto_play_next_episode_subtitle">Αντίστροφη μέτρηση 10 δευτερολέπτων και αυτόματη προώθηση στο επόμενο επεισόδιο.</string>
     <string name="settings_default_playback_speed">Προεπιλεγμένη ταχύτητα αναπαραγωγής</string>
     <string name="settings_ethernet_quality_cap">Προτίμηση ποιότητας Ethernet</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">Γρήγορη επανάληψη σε προσωρινά σφάλματα</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">Νέα προσπάθεια κάθε 500 ms σε σφάλματα ζωντανής αναπαραγωγής αντί για ολοένα μεγαλύτερες παύσεις.</string>
     <string name="settings_ffmpeg_compatibility_clear">Εκκαθάριση εκμαθημένων δεδομένων συμβατότητας</string>
     <string name="settings_ffmpeg_compatibility_clear_value">Επαναφορά</string>
     <string name="settings_ffmpeg_compatibility_memory">Απομνημόνευση διορθώσεων συμβατότητας</string>

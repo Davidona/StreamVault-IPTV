@@ -67,8 +67,8 @@
     <string name="setup_import_backup">Tuo varmuuskopio</string>
     <string name="setup_info_stalker_body">Portaalin URL ja palveluntarjoajan hyväksymä MAC-osoite.</string>
     <string name="setup_stalker">Stalker</string>
-    <string name="settings_drive_signin">Sign in to Google Drive</string>
-    <string name="settings_drive_pull">Restore from Drive</string>
+    <string name="settings_drive_signin">Kirjaudu Google Driveen</string>
+    <string name="settings_drive_pull">Palauta Drivesta</string>
     <string name="setup_import_from_drive">Tuo Drivesta</string>
     <string name="setup_backup_none_found">Varmuuskopioita ei löytynyt. Ennen uudelleenasennusta tallennetut kopiot eivät välttämättä näy. Selaa tiedostoon, palauta Google Drivesta tai avaa varmuuskopiotiedosto StreamVaultilla tiedostonhallinnasta.</string>
     <string name="setup_backup_browse">Selaa tiedostoja</string>
@@ -382,6 +382,10 @@
     <string name="setup_sync_preparing_section">Valmistellaan: %1$s...</string>
     <string name="setup_sync_loading_live_channels">Ladataan suoria kanavia...</string>
     <string name="setup_sync_loading_live_channels_count">Ladataan suoria kanavia... %1$s tuotu</string>
+    <string name="setup_sync_loading_live_tv">Ladataan suoran TV:n kanavia...</string>
+    <string name="setup_sync_loading_live_tv_count">Ladataan suoran TV:n kanavia...\nKäsitellyt kanavat: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Tallennetaan suoran TV:n kanavia...</string>
+    <string name="setup_sync_live_tv_ready">Suora TV on valmis.</string>
     <string name="setup_sync_bulk_live_slow">Suorien kanavien joukkohaku on hidas; ladataan sen sijaan luokkia...</string>
     <string name="setup_sync_restoring_backup">Palautetaan varmuuskopion valintoja...</string>
     <string name="setup_sync_marking_index_stale">Merkitään olemassa olevat hakemistorivit vanhentuneiksi...</string>
@@ -389,6 +393,7 @@
     <string name="setup_sync_preparing_index_rebuild">Valmistellaan hakemiston uudelleenrakennusta...</string>
     <string name="setup_sync_loading_category">Ladataan: %1$s...</string>
     <string name="setup_sync_indexing_section">Indeksoidaan: %1$s...</string>
+    <string name="setup_sync_indexing_section_category">Indeksoidaan: %1$s: %2$s</string>
     <string name="setup_backup_section_providers">Palveluntarjoajat</string>
     <string name="setup_backup_section_combined_m3u">Yhdistetyt lähteet</string>
     <string name="setup_backup_section_epg_sources">EPG-lähteet</string>

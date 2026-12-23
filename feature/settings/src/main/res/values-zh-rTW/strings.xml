@@ -156,8 +156,8 @@
     <string name="settings_auto_play_next_episode_subtitle">顯示 10 秒倒數，並在一集結束時自動前往下一集。</string>
     <string name="settings_default_playback_speed">預設播放速度</string>
     <string name="settings_ethernet_quality_cap">乙太網路畫質偏好</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">遇到暫時性錯誤時快速重試</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">直播播放失敗時每 500 毫秒重試一次，而非逐漸拉長間隔。</string>
     <string name="settings_ffmpeg_compatibility_clear">清除已學習的相容性資料</string>
     <string name="settings_ffmpeg_compatibility_clear_value">重設</string>
     <string name="settings_ffmpeg_compatibility_memory">記住相容性修正</string>

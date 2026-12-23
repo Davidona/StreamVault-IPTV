@@ -166,8 +166,8 @@
     <string name="settings_auto_play_next_episode_subtitle">Show a 10-second countdown and automatically advance to the next episode when one ends.</string>
     <string name="settings_default_playback_speed">Default Playback Speed</string>
     <string name="settings_ethernet_quality_cap">Ethernet Quality Preference</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">Fast retry on transient failures</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
     <string name="settings_ffmpeg_compatibility_clear">Clear learned compatibility data</string>
     <string name="settings_ffmpeg_compatibility_clear_value">Reset</string>
     <string name="settings_ffmpeg_compatibility_memory">Remember compatibility fixes</string>

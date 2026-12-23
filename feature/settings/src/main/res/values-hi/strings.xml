@@ -156,8 +156,8 @@
     <string name="settings_auto_play_next_episode_subtitle">10-सेकंड की उलटी गिनती दिखाएँ और एपिसोड खत्म होने पर स्वतः अगले पर जाएँ।</string>
     <string name="settings_default_playback_speed">डिफ़ॉल्ट प्लेबैक गति</string>
     <string name="settings_ethernet_quality_cap">ईथरनेट गुणवत्ता प्राथमिकता</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">अस्थायी गड़बड़ी पर तुरंत दोबारा कोशिश</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">लाइव प्लेबैक रुकने पर इंतज़ार बढ़ाने के बजाय हर 500 ms पर दोबारा कोशिश करें।</string>
     <string name="settings_ffmpeg_compatibility_clear">सीखा गया अनुकूलता डेटा साफ़ करें</string>
     <string name="settings_ffmpeg_compatibility_clear_value">रीसेट</string>
     <string name="settings_ffmpeg_compatibility_memory">अनुकूलता सुधार याद रखें</string>

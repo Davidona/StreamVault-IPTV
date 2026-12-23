@@ -148,8 +148,8 @@
     <string name="settings_auto_play_next_episode_subtitle">Hiển thị đếm ngược 10 giây và tự động chuyển sang tập tiếp theo khi tập kết thúc.</string>
     <string name="settings_default_playback_speed">Tốc độ phát mặc định</string>
     <string name="settings_ethernet_quality_cap">Ưu tiên chất lượng Ethernet</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">Thử lại nhanh khi gặp lỗi tạm thời</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">Khi phát trực tiếp bị lỗi, thử lại mỗi 500 ms thay vì chờ lâu dần.</string>
     <string name="settings_ffmpeg_compatibility_clear">Xóa dữ liệu tương thích đã học</string>
     <string name="settings_ffmpeg_compatibility_clear_value">Đặt lại</string>
     <string name="settings_ffmpeg_compatibility_memory">Ghi nhớ các bản sửa tương thích</string>

@@ -232,6 +232,7 @@
     <string name="torrent_cache_capacity_reached">Pemutaran torrent mencapai batas penyimpanan sementara. Hapus cache atau kosongkan ruang lalu coba lagi.</string>
     <string name="torrent_file_too_large">File ini tidak muat di penyimpanan kosong. Dibutuhkan %1$s, tetapi hanya %2$s yang bisa dipakai. Kosongkan ruang atau pilih sumber yang lebih kecil.</string>
     <string name="torrent_storage_check_failed">Penyimpanan yang tersedia tidak dapat diperiksa. Pemutaran torrent tidak dapat dilanjutkan dengan aman.</string>
+    <string name="torrent_resolving_metadata">Mengambil detail torrent…</string>
     <string name="nav_extensions">Ekstensi</string>
     <string name="nav_sports">Olahraga</string>
     <string name="stremio_new_episode_channel">Notifikasi episode baru</string>

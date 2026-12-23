@@ -95,8 +95,8 @@
     <string name="setup_username">Username</string>
     <string name="setup_password">Password</string>
     <string name="setup_name">Name</string>
-    <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
-    <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
+    <string name="settings_drive_signin">Sign in to Google Drive</string>
+    <string name="settings_drive_pull">Restore from Drive</string>
     <string name="setup_import_from_drive">Import from Drive</string>
     <string name="setup_backup_none_found">No backups were found here. Backups saved before a reinstall may not be listed. Browse for the file, restore from Google Drive, or open the backup file with StreamVault from a file manager.</string>
     <string name="setup_backup_browse">Browse files</string>
@@ -381,6 +381,10 @@
     <string name="setup_sync_preparing_section">Preparing %1$s...</string>
     <string name="setup_sync_loading_live_channels">Loading live channels...</string>
     <string name="setup_sync_loading_live_channels_count">Loading live channels... %1$s imported</string>
+    <string name="setup_sync_loading_live_tv">Loading Live TV channels...</string>
+    <string name="setup_sync_loading_live_tv_count">Loading Live TV channels...\nChannels processed: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Saving Live TV channels...</string>
+    <string name="setup_sync_live_tv_ready">Live TV ready.</string>
     <string name="setup_sync_bulk_live_slow">Bulk live request is slow; loading categories instead...</string>
     <string name="setup_sync_restoring_backup">Restoring backup choices...</string>
     <string name="setup_sync_marking_index_stale">Marking existing index rows as stale...</string>
@@ -388,6 +392,7 @@
     <string name="setup_sync_preparing_index_rebuild">Preparing index rebuild...</string>
     <string name="setup_sync_loading_category">Loading %1$s...</string>
     <string name="setup_sync_indexing_section">Indexing %1$s...</string>
+    <string name="setup_sync_indexing_section_category">Indexing %1$s: %2$s</string>
     <string name="setup_backup_section_providers">Providers</string>
     <string name="setup_backup_section_combined_m3u">Combined sources</string>
     <string name="setup_backup_section_epg_sources">EPG sources</string>

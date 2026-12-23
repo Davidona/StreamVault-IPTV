@@ -233,6 +233,7 @@
     <string name="torrent_cache_capacity_reached">Torrentuppspelningen nådde gränsen för tillfällig lagring. Rensa cachen eller frigör utrymme och försök igen.</string>
     <string name="torrent_file_too_large">Filen får inte plats i det lediga lagringsutrymmet. Den kräver %1$s, men bara %2$s kan användas. Frigör utrymme eller välj en mindre källa.</string>
     <string name="torrent_storage_check_failed">Det gick inte att kontrollera tillgängligt lagringsutrymme. Torrentuppspelningen kan inte fortsätta på ett säkert sätt.</string>
+    <string name="torrent_resolving_metadata">Hämtar information om torrenten…</string>
     <string name="nav_extensions">Tillägg</string>
     <string name="nav_sports">Sport</string>
     <string name="stremio_new_episode_channel">Aviseringar om nya avsnitt</string>

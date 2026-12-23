@@ -255,6 +255,25 @@ class ProviderSetupErrorMessagesCoverageTest {
     }
 
     @Test
+    fun `xtream live and index progress is localized`() {
+        val count = com.streamvault.domain.sync.SyncMessages.encode(
+            com.streamvault.domain.sync.SyncMessageCode.PROGRESS_LOADING_LIVE_TV_COUNT, 7,
+        )
+        assertThat(SyncMessageFormatter.format(context, count))
+            .isEqualTo(fakeString(R.string.setup_sync_loading_live_tv_count, "7"))
+        val indexing = com.streamvault.domain.sync.SyncMessages.encode(
+            com.streamvault.domain.sync.SyncMessageCode.PROGRESS_INDEXING_CATEGORY,
+            com.streamvault.domain.sync.SyncMessages.SECTION_MOVIES, "Drama",
+        )
+        assertThat(SyncMessageFormatter.format(context, indexing)).isEqualTo(
+            fakeString(
+                R.string.setup_sync_indexing_section_category,
+                fakeString(R.string.setup_sync_section_movies), "Drama",
+            )
+        )
+    }
+
+    @Test
     fun `every progress code has a localized mapping`() {
         com.streamvault.domain.sync.SyncMessageCode.entries
             .filter { it.name.startsWith("PROGRESS_") }

@@ -67,8 +67,8 @@
     <string name="setup_import_backup">Back-up importeren</string>
     <string name="setup_info_stalker_body">Portal-URL plus een door de provider goedgekeurd MAC-adres.</string>
     <string name="setup_stalker">Stalker</string>
-    <string name="settings_drive_signin">Sign in to Google Drive</string>
-    <string name="settings_drive_pull">Restore from Drive</string>
+    <string name="settings_drive_signin">Aanmelden bij Google Drive</string>
+    <string name="settings_drive_pull">Herstellen vanaf Drive</string>
     <string name="setup_import_from_drive">Importeren vanaf Drive</string>
     <string name="setup_backup_none_found">Hier zijn geen back-ups gevonden. Back-ups van vóór een herinstallatie worden mogelijk niet getoond. Blader naar het bestand, herstel vanaf Google Drive of open het back-upbestand met StreamVault vanuit een bestandsbeheerder.</string>
     <string name="setup_backup_browse">Bestanden zoeken</string>
@@ -382,6 +382,10 @@
     <string name="setup_sync_preparing_section">%1$s voorbereiden...</string>
     <string name="setup_sync_loading_live_channels">Live-zenders laden...</string>
     <string name="setup_sync_loading_live_channels_count">Live-zenders laden... %1$s geïmporteerd</string>
+    <string name="setup_sync_loading_live_tv">Live-tv-zenders laden...</string>
+    <string name="setup_sync_loading_live_tv_count">Live-tv-zenders laden...\nVerwerkte zenders: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Live-tv-zenders opslaan...</string>
+    <string name="setup_sync_live_tv_ready">Live-tv is klaar.</string>
     <string name="setup_sync_bulk_live_slow">Bulkverzoek voor live is traag; in plaats daarvan worden categorieën geladen...</string>
     <string name="setup_sync_restoring_backup">Back-upkeuzes herstellen...</string>
     <string name="setup_sync_marking_index_stale">Bestaande indexrijen als verouderd markeren...</string>
@@ -389,6 +393,7 @@
     <string name="setup_sync_preparing_index_rebuild">Heropbouw van index voorbereiden...</string>
     <string name="setup_sync_loading_category">%1$s laden...</string>
     <string name="setup_sync_indexing_section">%1$s indexeren...</string>
+    <string name="setup_sync_indexing_section_category">%1$s indexeren: %2$s</string>
     <string name="setup_backup_section_providers">Providers</string>
     <string name="setup_backup_section_combined_m3u">Gecombineerde bronnen</string>
     <string name="setup_backup_section_epg_sources">EPG-bronnen</string>

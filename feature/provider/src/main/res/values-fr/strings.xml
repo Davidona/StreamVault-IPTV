@@ -382,6 +382,10 @@
     <string name="setup_sync_preparing_section">Préparation de %1$s...</string>
     <string name="setup_sync_loading_live_channels">Chargement des chaînes en direct...</string>
     <string name="setup_sync_loading_live_channels_count">Chargement des chaînes en direct... %1$s importées</string>
+    <string name="setup_sync_loading_live_tv">Chargement des chaînes de la TV en direct...</string>
+    <string name="setup_sync_loading_live_tv_count">Chargement des chaînes de la TV en direct...\nChaînes traitées : %1$s</string>
+    <string name="setup_sync_saving_live_tv">Enregistrement des chaînes de la TV en direct...</string>
+    <string name="setup_sync_live_tv_ready">La TV en direct est prête.</string>
     <string name="setup_sync_bulk_live_slow">La requête groupée en direct est lente ; chargement par catégories à la place...</string>
     <string name="setup_sync_restoring_backup">Restauration des choix de la sauvegarde...</string>
     <string name="setup_sync_marking_index_stale">Marquage des lignes d\'index existantes comme obsolètes...</string>
@@ -389,6 +393,7 @@
     <string name="setup_sync_preparing_index_rebuild">Préparation de la reconstruction de l\'index...</string>
     <string name="setup_sync_loading_category">Chargement de %1$s...</string>
     <string name="setup_sync_indexing_section">Indexation de %1$s...</string>
+    <string name="setup_sync_indexing_section_category">Indexation de %1$s: %2$s</string>
     <string name="setup_backup_section_providers">Fournisseurs</string>
     <string name="setup_backup_section_combined_m3u">Sources combinées</string>
     <string name="setup_backup_section_epg_sources">Sources de guide TV</string>

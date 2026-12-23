@@ -95,8 +95,8 @@
     <string name="setup_username">Emri i përdoruesit</string>
     <string name="setup_password">Fjalëkalimi</string>
     <string name="setup_name">Emri</string>
-    <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
-    <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
+    <string name="settings_drive_signin">Hyr në Google Drive</string>
+    <string name="settings_drive_pull">Rikthe nga Drive</string>
     <string name="setup_import_from_drive">Importo nga Drive</string>
     <string name="setup_backup_none_found">Nuk u gjetën kopje rezervë këtu. Kopjet e ruajtura para riinstalimit mund të mos shfaqen. Kërkoni skedarin, riktheni nga Google Drive ose hapeni skedarin me StreamVault nga një menaxher skedarësh.</string>
     <string name="setup_backup_browse">Shfleto skedarët</string>
@@ -382,6 +382,10 @@
     <string name="setup_sync_preparing_section">Po përgatitet: %1$s...</string>
     <string name="setup_sync_loading_live_channels">Po ngarkohen kanalet live...</string>
     <string name="setup_sync_loading_live_channels_count">Po ngarkohen kanalet live... u importuan %1$s</string>
+    <string name="setup_sync_loading_live_tv">Po ngarkohen kanalet e TV-së drejtpërdrejt...</string>
+    <string name="setup_sync_loading_live_tv_count">Po ngarkohen kanalet e TV-së drejtpërdrejt...\nKanale të përpunuara: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Po ruhen kanalet e TV-së drejtpërdrejt...</string>
+    <string name="setup_sync_live_tv_ready">TV-ja drejtpërdrejt është gati.</string>
     <string name="setup_sync_bulk_live_slow">Kërkesa në masë për live është e ngadaltë; po ngarkohen kategoritë në vend të saj...</string>
     <string name="setup_sync_restoring_backup">Po rikthehen zgjedhjet e kopjes rezervë...</string>
     <string name="setup_sync_marking_index_stale">Rreshtat ekzistues të indeksit po shënohen si të vjetruar...</string>
@@ -389,6 +393,7 @@
     <string name="setup_sync_preparing_index_rebuild">Po përgatitet rindërtimi i indeksit...</string>
     <string name="setup_sync_loading_category">Po ngarkohet: %1$s...</string>
     <string name="setup_sync_indexing_section">Po indeksohet: %1$s...</string>
+    <string name="setup_sync_indexing_section_category">Po indeksohet: %1$s: %2$s</string>
     <string name="setup_backup_section_providers">Ofruesit</string>
     <string name="setup_backup_section_combined_m3u">Burime të kombinuara</string>
     <string name="setup_backup_section_epg_sources">Burimet EPG</string>

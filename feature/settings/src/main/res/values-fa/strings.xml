@@ -156,8 +156,8 @@
     <string name="settings_auto_play_next_episode_subtitle">نمایش شمارش معکوس 10 ثانیه‌ای و رفتن خودکار به قسمت بعدی پس از پایان قسمت.</string>
     <string name="settings_default_playback_speed">سرعت پخش پیش‌فرض</string>
     <string name="settings_ethernet_quality_cap">ترجیح کیفیت اترنت</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">تلاش مجدد سریع هنگام خطاهای گذرا</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">در خطاهای پخش زنده، به‌جای فاصله‌های فزاینده، هر ۵۰۰ میلی‌ثانیه دوباره تلاش شود.</string>
     <string name="settings_ffmpeg_compatibility_clear">پاک کردن داده‌های سازگاری آموخته‌شده</string>
     <string name="settings_ffmpeg_compatibility_clear_value">بازنشانی</string>
     <string name="settings_ffmpeg_compatibility_memory">به خاطر سپردن اصلاحات سازگاری</string>

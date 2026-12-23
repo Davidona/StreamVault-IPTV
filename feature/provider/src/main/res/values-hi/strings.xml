@@ -95,8 +95,8 @@
     <string name="setup_username">उपयोगकर्ता नाम</string>
     <string name="setup_password">पासवर्ड</string>
     <string name="setup_name">नाम</string>
-    <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
-    <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
+    <string name="settings_drive_signin">Google Drive में साइन इन करें</string>
+    <string name="settings_drive_pull">Drive से पुनर्स्थापित करें</string>
     <string name="setup_import_from_drive">Drive से आयात करें</string>
     <string name="setup_backup_none_found">यहाँ कोई बैकअप नहीं मिला। दोबारा इंस्टॉल करने से पहले सहेजे गए बैकअप शायद सूची में न दिखें। फ़ाइल ब्राउज़ करें, Google Drive से रीस्टोर करें, या किसी फ़ाइल मैनेजर से बैकअप फ़ाइल को StreamVault से खोलें।</string>
     <string name="setup_backup_browse">फ़ाइलें ब्राउज़ करें</string>
@@ -382,6 +382,10 @@
     <string name="setup_sync_preparing_section">%1$s तैयार हो रहा है...</string>
     <string name="setup_sync_loading_live_channels">लाइव चैनल लोड हो रहे हैं...</string>
     <string name="setup_sync_loading_live_channels_count">लाइव चैनल लोड हो रहे हैं... %1$s आयात हुए</string>
+    <string name="setup_sync_loading_live_tv">लाइव टीवी चैनल लोड हो रहे हैं...</string>
+    <string name="setup_sync_loading_live_tv_count">लाइव टीवी चैनल लोड हो रहे हैं...\nप्रोसेस किए गए चैनल: %1$s</string>
+    <string name="setup_sync_saving_live_tv">लाइव टीवी चैनल सहेजे जा रहे हैं...</string>
+    <string name="setup_sync_live_tv_ready">लाइव टीवी तैयार है।</string>
     <string name="setup_sync_bulk_live_slow">बल्क लाइव अनुरोध धीमा है; इसके बजाय श्रेणियां लोड हो रही हैं...</string>
     <string name="setup_sync_restoring_backup">बैकअप के विकल्प पुनर्स्थापित हो रहे हैं...</string>
     <string name="setup_sync_marking_index_stale">मौजूदा इंडेक्स पंक्तियों को पुराना चिह्नित किया जा रहा है...</string>
@@ -389,6 +393,7 @@
     <string name="setup_sync_preparing_index_rebuild">इंडेक्स का पुनर्निर्माण तैयार हो रहा है...</string>
     <string name="setup_sync_loading_category">%1$s लोड हो रहा है...</string>
     <string name="setup_sync_indexing_section">%1$s इंडेक्स हो रहा है...</string>
+    <string name="setup_sync_indexing_section_category">%1$s इंडेक्स हो रहा है: %2$s</string>
     <string name="setup_backup_section_providers">प्रदाता</string>
     <string name="setup_backup_section_combined_m3u">संयुक्त स्रोत</string>
     <string name="setup_backup_section_epg_sources">EPG स्रोत</string>

@@ -148,8 +148,8 @@
     <string name="settings_auto_play_next_episode_subtitle">Vis en 10-sekunders nedtelling og gå automatisk til neste episode når én slutter.</string>
     <string name="settings_default_playback_speed">Standard avspillingshastighet</string>
     <string name="settings_ethernet_quality_cap">Ethernet-kvalitetspreferanse</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">Raskt nytt forsøk ved midlertidige feil</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">Prøv på nytt hvert 500. ms når direkteavspilling feiler, i stedet for stadig lengre pauser.</string>
     <string name="settings_ffmpeg_compatibility_clear">Tøm lærte kompatibilitetsdata</string>
     <string name="settings_ffmpeg_compatibility_clear_value">Tilbakestill</string>
     <string name="settings_ffmpeg_compatibility_memory">Husk kompatibilitetsfikser</string>

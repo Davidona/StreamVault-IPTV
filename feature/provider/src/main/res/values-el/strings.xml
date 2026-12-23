@@ -67,8 +67,8 @@
     <string name="setup_import_backup">Εισαγωγή Αντιγράφου</string>
     <string name="setup_info_stalker_body">URL πύλης και MAC διεύθυνση εγκεκριμένη από πάροχο.</string>
     <string name="setup_stalker">Stalker</string>
-    <string name="settings_drive_signin">Sign in to Google Drive</string>
-    <string name="settings_drive_pull">Restore from Drive</string>
+    <string name="settings_drive_signin">Σύνδεση στο Google Drive</string>
+    <string name="settings_drive_pull">Επαναφορά από το Drive</string>
     <string name="setup_import_from_drive">Εισαγωγή από το Drive</string>
     <string name="setup_backup_none_found">Δεν βρέθηκαν αντίγραφα ασφαλείας εδώ. Τα αντίγραφα που αποθηκεύτηκαν πριν από επανεγκατάσταση ενδέχεται να μην εμφανίζονται. Αναζητήστε το αρχείο, κάντε επαναφορά από το Google Drive ή ανοίξτε το αρχείο με το StreamVault από μια διαχείριση αρχείων.</string>
     <string name="setup_backup_browse">Αναζήτηση αρχείων</string>
@@ -382,6 +382,10 @@
     <string name="setup_sync_preparing_section">Προετοιμασία %1$s...</string>
     <string name="setup_sync_loading_live_channels">Φόρτωση ζωντανών καναλιών...</string>
     <string name="setup_sync_loading_live_channels_count">Φόρτωση ζωντανών καναλιών... Εισήχθησαν %1$s</string>
+    <string name="setup_sync_loading_live_tv">Φόρτωση καναλιών ζωντανής τηλεόρασης...</string>
+    <string name="setup_sync_loading_live_tv_count">Φόρτωση καναλιών ζωντανής τηλεόρασης...\nΚανάλια που επεξεργάστηκαν: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Αποθήκευση καναλιών ζωντανής τηλεόρασης...</string>
+    <string name="setup_sync_live_tv_ready">Η ζωντανή τηλεόραση είναι έτοιμη.</string>
     <string name="setup_sync_bulk_live_slow">Το μαζικό αίτημα ζωντανών καναλιών είναι αργό· φόρτωση κατηγοριών αντί αυτού...</string>
     <string name="setup_sync_restoring_backup">Επαναφορά επιλογών αντιγράφου ασφαλείας...</string>
     <string name="setup_sync_marking_index_stale">Επισήμανση υπαρχουσών γραμμών ευρετηρίου ως παλιών...</string>
@@ -389,6 +393,7 @@
     <string name="setup_sync_preparing_index_rebuild">Προετοιμασία αναδόμησης ευρετηρίου...</string>
     <string name="setup_sync_loading_category">Φόρτωση %1$s...</string>
     <string name="setup_sync_indexing_section">Δημιουργία ευρετηρίου %1$s...</string>
+    <string name="setup_sync_indexing_section_category">Δημιουργία ευρετηρίου %1$s: %2$s</string>
     <string name="setup_backup_section_providers">Πάροχοι</string>
     <string name="setup_backup_section_combined_m3u">Συνδυασμένες πηγές</string>
     <string name="setup_backup_section_epg_sources">Πηγές EPG</string>

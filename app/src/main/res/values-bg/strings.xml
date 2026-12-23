@@ -288,6 +288,7 @@
     <string name="torrent_cache_capacity_reached">Поточното възпроизвеждане достигна лимита за временно съхранение. Изчистете кеша или освободете място и опитайте отново.</string>
     <string name="torrent_file_too_large">Файлът не се побира в свободното място. Нужни са %1$s, а могат да се използват само %2$s. Освободете място или изберете по-малък източник.</string>
     <string name="torrent_storage_check_failed">Свободното място не можа да бъде проверено. Възпроизвеждането на торент не може да продължи безопасно.</string>
+    <string name="torrent_resolving_metadata">Получаване на данните за торента…</string>
     <string name="nav_extensions">Разширения</string>
     <string name="nav_sports">Спорт</string>
     <string name="stremio_new_episode_channel">Известия за нови епизоди</string>

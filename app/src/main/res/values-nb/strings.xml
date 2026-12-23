@@ -232,6 +232,7 @@
     <string name="torrent_cache_capacity_reached">Torrentavspillingen nådde grensen for midlertidig lagring. Tøm bufferen eller frigjør plass, og prøv igjen.</string>
     <string name="torrent_file_too_large">Filen får ikke plass på ledig lagringsplass. Den trenger %1$s, men bare %2$s kan brukes. Frigjør plass eller velg en mindre kilde.</string>
     <string name="torrent_storage_check_failed">Tilgjengelig lagringsplass kunne ikke kontrolleres. Torrentavspillingen kan ikke fortsette trygt.</string>
+    <string name="torrent_resolving_metadata">Henter informasjon om torrenten…</string>
     <string name="nav_extensions">Utvidelser</string>
     <string name="nav_sports">Sport</string>
     <string name="stremio_new_episode_channel">Varsler om nye episoder</string>

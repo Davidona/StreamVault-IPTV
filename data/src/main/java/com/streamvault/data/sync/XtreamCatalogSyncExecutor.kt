@@ -709,7 +709,7 @@ internal class XtreamCatalogSyncExecutor(
                 Section.LIVE,
                 current = 0,
                 total = 0,
-                currentLabel = XtreamLiveProgressLabels.LOADING,
+                currentLabel = "",
                 itemsIndexed = 0
             )
         )
@@ -825,7 +825,7 @@ internal class XtreamCatalogSyncExecutor(
                 section = Section.LIVE,
                 current = 1,
                 total = 1,
-                currentLabel = XtreamLiveProgressLabels.READY,
+                currentLabel = "",
                 itemsIndexed = committedChannelCount
             )
         )
@@ -919,7 +919,7 @@ internal class XtreamCatalogSyncExecutor(
                 section = Section.LIVE,
                 current = 0,
                 total = 0,
-                currentLabel = XtreamLiveProgressLabels.SAVING,
+                currentLabel = "",
                 itemsIndexed = liveSyncResult.stagedAcceptedCount
             )
         )
@@ -987,7 +987,7 @@ internal class XtreamCatalogSyncExecutor(
                 section = Section.LIVE,
                 current = 1,
                 total = 1,
-                currentLabel = XtreamLiveProgressLabels.READY,
+                currentLabel = "",
                 itemsIndexed = committedChannelCount
             )
         )

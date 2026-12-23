@@ -232,6 +232,7 @@
     <string name="torrent_cache_capacity_reached">ניגון הטורנט הגיע למגבלת האחסון הזמני. יש לנקות את המטמון או לפנות מקום ולנסות שוב.</string>
     <string name="torrent_file_too_large">הקובץ הזה לא נכנס בשטח האחסון הפנוי. נדרשים %1$s, אבל אפשר להשתמש רק ב-%2$s. פנו מקום או בחרו מקור קטן יותר.</string>
     <string name="torrent_storage_check_failed">לא ניתן לבדוק את נפח האחסון הזמין. אי אפשר להמשיך לנגן את הטורנט בבטחה.</string>
+    <string name="torrent_resolving_metadata">מקבל את פרטי הטורנט…</string>
     <string name="nav_extensions">הרחבות</string>
     <string name="nav_sports">ספורט</string>
     <string name="stremio_new_episode_channel">התראות על פרקים חדשים</string>

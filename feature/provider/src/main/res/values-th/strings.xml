@@ -95,8 +95,8 @@
     <string name="setup_username">ชื่อผู้ใช้</string>
     <string name="setup_password">รหัสผ่าน</string>
     <string name="setup_name">ชื่อ</string>
-    <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
-    <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
+    <string name="settings_drive_signin">ลงชื่อเข้าใช้ Google Drive</string>
+    <string name="settings_drive_pull">กู้คืนจาก Drive</string>
     <string name="setup_import_from_drive">นำเข้าจาก Drive</string>
     <string name="setup_backup_none_found">ไม่พบข้อมูลสำรองที่นี่ ข้อมูลสำรองที่บันทึกก่อนติดตั้งใหม่อาจไม่แสดงในรายการ เรียกดูไฟล์ กู้คืนจาก Google ไดรฟ์ หรือเปิดไฟล์สำรองด้วย StreamVault จากแอปจัดการไฟล์</string>
     <string name="setup_backup_browse">เรียกดูไฟล์</string>
@@ -382,6 +382,10 @@
     <string name="setup_sync_preparing_section">กำลังเตรียม%1$s...</string>
     <string name="setup_sync_loading_live_channels">กำลังโหลดช่องสด...</string>
     <string name="setup_sync_loading_live_channels_count">กำลังโหลดช่องสด... นำเข้าแล้ว %1$s</string>
+    <string name="setup_sync_loading_live_tv">กำลังโหลดช่องทีวีสด...</string>
+    <string name="setup_sync_loading_live_tv_count">กำลังโหลดช่องทีวีสด...\nช่องที่ประมวลผลแล้ว: %1$s</string>
+    <string name="setup_sync_saving_live_tv">กำลังบันทึกช่องทีวีสด...</string>
+    <string name="setup_sync_live_tv_ready">ทีวีสดพร้อมแล้ว</string>
     <string name="setup_sync_bulk_live_slow">คำขอช่องสดแบบกลุ่มช้า กำลังโหลดตามหมวดหมู่แทน...</string>
     <string name="setup_sync_restoring_backup">กำลังกู้คืนตัวเลือกการสำรองข้อมูล...</string>
     <string name="setup_sync_marking_index_stale">กำลังทำเครื่องหมายแถวดัชนีที่มีอยู่ว่าล้าสมัย...</string>
@@ -389,6 +393,7 @@
     <string name="setup_sync_preparing_index_rebuild">กำลังเตรียมสร้างดัชนีใหม่...</string>
     <string name="setup_sync_loading_category">กำลังโหลด%1$s...</string>
     <string name="setup_sync_indexing_section">กำลังสร้างดัชนี%1$s...</string>
+    <string name="setup_sync_indexing_section_category">กำลังสร้างดัชนี%1$s: %2$s</string>
     <string name="setup_backup_section_providers">ผู้ให้บริการ</string>
     <string name="setup_backup_section_combined_m3u">แหล่งรวม</string>
     <string name="setup_backup_section_epg_sources">แหล่ง EPG</string>

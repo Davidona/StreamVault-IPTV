@@ -95,8 +95,8 @@
     <string name="setup_username">Корисничко име</string>
     <string name="setup_password">Лозинка</string>
     <string name="setup_name">Име</string>
-    <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
-    <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
+    <string name="settings_drive_signin">Најави се на Google Drive</string>
+    <string name="settings_drive_pull">Врати од Drive</string>
     <string name="setup_import_from_drive">Увези од Drive</string>
     <string name="setup_backup_none_found">Тука не се пронајдени резервни копии. Копиите зачувани пред повторна инсталација може да не се прикажат. Побарајте ја датотеката, вратете од Google Drive или отворете ја резервната копија со StreamVault од управник со датотеки.</string>
     <string name="setup_backup_browse">Прелистај датотеки</string>
@@ -382,6 +382,10 @@
     <string name="setup_sync_preparing_section">Подготовка на %1$s...</string>
     <string name="setup_sync_loading_live_channels">Вчитување канали во живо...</string>
     <string name="setup_sync_loading_live_channels_count">Вчитување канали во живо... увезени %1$s</string>
+    <string name="setup_sync_loading_live_tv">Се вчитуваат каналите на ТВ во живо...</string>
+    <string name="setup_sync_loading_live_tv_count">Се вчитуваат каналите на ТВ во живо...\nОбработени канали: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Се зачувуваат каналите на ТВ во живо...</string>
+    <string name="setup_sync_live_tv_ready">ТВ во живо е подготвена.</string>
     <string name="setup_sync_bulk_live_slow">Масовното барање за програми во живо е бавно; наместо тоа се вчитуваат категории...</string>
     <string name="setup_sync_restoring_backup">Враќање на избраното од резервната копија...</string>
     <string name="setup_sync_marking_index_stale">Означување на постојните редови од индексот како застарени...</string>
@@ -389,6 +393,7 @@
     <string name="setup_sync_preparing_index_rebuild">Подготовка на повторното градење на индексот...</string>
     <string name="setup_sync_loading_category">Вчитување на %1$s...</string>
     <string name="setup_sync_indexing_section">Индексирање на %1$s...</string>
+    <string name="setup_sync_indexing_section_category">Индексирање на %1$s: %2$s</string>
     <string name="setup_backup_section_providers">Провајдери</string>
     <string name="setup_backup_section_combined_m3u">Комбинирани извори</string>
     <string name="setup_backup_section_epg_sources">EPG извори</string>

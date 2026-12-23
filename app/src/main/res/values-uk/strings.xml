@@ -232,6 +232,7 @@
     <string name="torrent_cache_capacity_reached">Відтворення торрента досягло ліміту тимчасового сховища. Очистьте кеш або звільніть місце й повторіть спробу.</string>
     <string name="torrent_file_too_large">Цей файл не вміщується у вільне сховище. Потрібно %1$s, а доступно лише %2$s. Звільніть місце або виберіть менше джерело.</string>
     <string name="torrent_storage_check_failed">Не вдалося перевірити доступне сховище. Відтворення торрента не можна безпечно продовжити.</string>
+    <string name="torrent_resolving_metadata">Отримання відомостей про торент…</string>
     <string name="nav_extensions">Розширення</string>
     <string name="nav_sports">Спорт</string>
     <string name="stremio_new_episode_channel">Сповіщення про нові серії</string>

@@ -95,8 +95,8 @@
     <string name="setup_username">Корисничко име</string>
     <string name="setup_password">Лозинка</string>
     <string name="setup_name">Назив</string>
-    <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
-    <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
+    <string name="settings_drive_signin">Пријавите се на Google Drive</string>
+    <string name="settings_drive_pull">Врати из Drive-а</string>
     <string name="setup_import_from_drive">Увези са Drive-а</string>
     <string name="setup_backup_none_found">Овде нису пронађене резервне копије. Копије сачуване пре поновне инсталације можда нису наведене. Потражите датотеку, вратите са Google диска или отворите датотеку копије помоћу StreamVault-а из менаџера датотека.</string>
     <string name="setup_backup_browse">Прегледај датотеке</string>
@@ -382,6 +382,10 @@
     <string name="setup_sync_preparing_section">Припрема: %1$s...</string>
     <string name="setup_sync_loading_live_channels">Учитавање канала уживо...</string>
     <string name="setup_sync_loading_live_channels_count">Учитавање канала уживо... увезено: %1$s</string>
+    <string name="setup_sync_loading_live_tv">Учитавају се канали телевизије уживо...</string>
+    <string name="setup_sync_loading_live_tv_count">Учитавају се канали телевизије уживо...\nОбрађени канали: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Чувају се канали телевизије уживо...</string>
+    <string name="setup_sync_live_tv_ready">Телевизија уживо је спремна.</string>
     <string name="setup_sync_bulk_live_slow">Груписани захтев за канале уживо је спор; уместо тога се учитавају категорије...</string>
     <string name="setup_sync_restoring_backup">Враћање избора из резервне копије...</string>
     <string name="setup_sync_marking_index_stale">Означавање постојећих редова индекса као застарелих...</string>
@@ -389,6 +393,7 @@
     <string name="setup_sync_preparing_index_rebuild">Припрема поновне изградње индекса...</string>
     <string name="setup_sync_loading_category">Учитавање: %1$s...</string>
     <string name="setup_sync_indexing_section">Индексирање: %1$s...</string>
+    <string name="setup_sync_indexing_section_category">Индексирање: %1$s: %2$s</string>
     <string name="setup_backup_section_providers">Провајдери</string>
     <string name="setup_backup_section_combined_m3u">Комбиновани извори</string>
     <string name="setup_backup_section_epg_sources">EPG извори</string>

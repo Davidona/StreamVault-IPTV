@@ -156,8 +156,8 @@
     <string name="settings_auto_play_next_episode_subtitle">Прикажува одбројување од 10 секунди и автоматски преминува на следната епизода кога едната ќе заврши.</string>
     <string name="settings_default_playback_speed">Стандардна брзина на репродукција</string>
     <string name="settings_ethernet_quality_cap">Преференца за квалитет на Ethernet</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">Брз повторен обид при привремени грешки</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">Обид на секои 500 ms кога преносот во живо ќе откаже, наместо сè подолги паузи.</string>
     <string name="settings_ffmpeg_compatibility_clear">Исчисти ги научените податоци за компатибилност</string>
     <string name="settings_ffmpeg_compatibility_clear_value">Ресетирај</string>
     <string name="settings_ffmpeg_compatibility_memory">Запомни ги поправките за компатибилност</string>

@@ -67,7 +67,7 @@
     <string name="setup_import_backup">Importar backup</string>
     <string name="setup_info_stalker_body">URL do portal mais um endereço MAC aprovado pelo provedor.</string>
     <string name="setup_stalker">Stalker</string>
-    <string name="settings_drive_signin">Fazer login no Google Drive</string>
+    <string name="settings_drive_signin">Entrar no Google Drive</string>
     <string name="settings_drive_pull">Restaurar do Drive</string>
     <string name="setup_import_from_drive">Importar do Drive</string>
     <string name="setup_backup_none_found">Nenhum backup encontrado aqui. Backups salvos antes de uma reinstalação podem não aparecer. Procure o arquivo, restaure do Google Drive ou abra o arquivo de backup com o StreamVault em um gerenciador de arquivos.</string>
@@ -382,6 +382,10 @@
     <string name="setup_sync_preparing_section">Preparando %1$s...</string>
     <string name="setup_sync_loading_live_channels">Carregando canais ao vivo...</string>
     <string name="setup_sync_loading_live_channels_count">Carregando canais ao vivo... %1$s importados</string>
+    <string name="setup_sync_loading_live_tv">Carregando canais de TV ao vivo...</string>
+    <string name="setup_sync_loading_live_tv_count">Carregando canais de TV ao vivo...\nCanais processados: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Salvando canais de TV ao vivo...</string>
+    <string name="setup_sync_live_tv_ready">A TV ao vivo está pronta.</string>
     <string name="setup_sync_bulk_live_slow">A solicitação em massa de canais ao vivo está lenta; carregando categorias em vez disso...</string>
     <string name="setup_sync_restoring_backup">Restaurando opções do backup...</string>
     <string name="setup_sync_marking_index_stale">Marcando linhas de índice existentes como desatualizadas...</string>
@@ -389,6 +393,7 @@
     <string name="setup_sync_preparing_index_rebuild">Preparando reconstrução do índice...</string>
     <string name="setup_sync_loading_category">Carregando %1$s...</string>
     <string name="setup_sync_indexing_section">Indexando %1$s...</string>
+    <string name="setup_sync_indexing_section_category">Indexando %1$s: %2$s</string>
     <string name="setup_backup_section_providers">Provedores</string>
     <string name="setup_backup_section_combined_m3u">Origens combinadas</string>
     <string name="setup_backup_section_epg_sources">Fontes de EPG</string>

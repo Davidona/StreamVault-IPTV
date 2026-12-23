@@ -148,8 +148,8 @@
     <string name="settings_auto_play_next_episode_subtitle">Toon een aftelling van 10 seconden en ga automatisch naar de volgende aflevering wanneer een aflevering eindigt.</string>
     <string name="settings_default_playback_speed">Standaard afspeelsnelheid</string>
     <string name="settings_ethernet_quality_cap">Ethernet-kwaliteitsvoorkeur</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">Snel opnieuw proberen bij tijdelijke fouten</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">Bij fouten tijdens live afspelen om de 500 ms opnieuw proberen in plaats van steeds langer wachten.</string>
     <string name="settings_ffmpeg_compatibility_clear">Geleerd compatibiliteitsgegevens wissen</string>
     <string name="settings_ffmpeg_compatibility_clear_value">Resetten</string>
     <string name="settings_ffmpeg_compatibility_memory">Compatibiliteitsoplossingen onthouden</string>

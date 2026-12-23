@@ -1,13 +1,12 @@
 package com.streamvault.data.sync
 
-import java.text.NumberFormat
+import com.streamvault.domain.sync.SyncMessageCode
 
 /** Unknown-total progress for the setup callback; readiness belongs to catalog promotion. */
 internal class XtreamLiveLoadingProgress(
     private val clockMillis: () -> Long = { System.nanoTime() / 1_000_000L },
     private val publish: (String) -> Unit
 ) {
-    private val numberFormat = NumberFormat.getIntegerInstance()
     private var lastPublishedAt: Long? = null
     private var lastPublishedCount = 0
 
@@ -28,7 +27,6 @@ internal class XtreamLiveLoadingProgress(
         if (!force && previous != null && now - previous < 250L) return
         lastPublishedAt = now
         lastPublishedCount = count
-        val noun = if (count == 1) "channel" else "channels"
-        publish("${XtreamLiveProgressLabels.LOADING}\n${numberFormat.format(count)} $noun processed")
+        publish(syncMessage(SyncMessageCode.PROGRESS_LOADING_LIVE_TV_COUNT, count))
     }
 }

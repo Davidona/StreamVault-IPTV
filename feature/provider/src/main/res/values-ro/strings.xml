@@ -67,8 +67,8 @@
     <string name="setup_import_backup">Importă Backup</string>
     <string name="setup_info_stalker_body">URL portal plus adresă MAC aprobată de furnizor.</string>
     <string name="setup_stalker">Stalker</string>
-    <string name="settings_drive_signin">Sign in to Google Drive</string>
-    <string name="settings_drive_pull">Restore from Drive</string>
+    <string name="settings_drive_signin">Conectați-vă la Google Drive</string>
+    <string name="settings_drive_pull">Restaurați din Drive</string>
     <string name="setup_import_from_drive">Importați din Drive</string>
     <string name="setup_backup_none_found">Nu s-au găsit copii de rezervă aici. Copiile salvate înainte de reinstalare pot să nu apară. Căutați fișierul, restaurați din Google Drive sau deschideți fișierul cu StreamVault dintr-un manager de fișiere.</string>
     <string name="setup_backup_browse">Răsfoiți fișierele</string>
@@ -382,6 +382,10 @@
     <string name="setup_sync_preparing_section">Se pregătește %1$s...</string>
     <string name="setup_sync_loading_live_channels">Se încarcă canalele în direct...</string>
     <string name="setup_sync_loading_live_channels_count">Se încarcă canalele în direct... %1$s importate</string>
+    <string name="setup_sync_loading_live_tv">Se încarcă posturile TV în direct...</string>
+    <string name="setup_sync_loading_live_tv_count">Se încarcă posturile TV în direct...\nPosturi procesate: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Se salvează posturile TV în direct...</string>
+    <string name="setup_sync_live_tv_ready">TV în direct este gata.</string>
     <string name="setup_sync_bulk_live_slow">Solicitarea în bloc pentru canalele în direct este lentă; se încarcă categoriile în schimb...</string>
     <string name="setup_sync_restoring_backup">Se restaurează opțiunile din copia de rezervă...</string>
     <string name="setup_sync_marking_index_stale">Se marchează rândurile de index existente ca învechite...</string>
@@ -389,6 +393,7 @@
     <string name="setup_sync_preparing_index_rebuild">Se pregătește reconstruirea indexului...</string>
     <string name="setup_sync_loading_category">Se încarcă %1$s...</string>
     <string name="setup_sync_indexing_section">Se indexează %1$s...</string>
+    <string name="setup_sync_indexing_section_category">Se indexează %1$s: %2$s</string>
     <string name="setup_backup_section_providers">Furnizori</string>
     <string name="setup_backup_section_combined_m3u">Surse combinate</string>
     <string name="setup_backup_section_epg_sources">Surse EPG</string>

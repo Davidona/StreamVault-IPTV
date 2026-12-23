@@ -46,7 +46,7 @@ class TorrentPlaybackService : Service() {
             } else {
                 val label = snapshot.activeSessions.firstOrNull()
                     ?.let { getString(R.string.download_in_progress, it) }
-                    ?: getString(R.string.home_loading)
+                    ?: getString(R.string.torrent_resolving_metadata)
                 startForegroundCompat(buildNotification(label))
                 mainHandler.postDelayed(this, NOTIFICATION_REFRESH_MILLIS)
             }

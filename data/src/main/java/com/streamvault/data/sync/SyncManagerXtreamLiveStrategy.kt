@@ -375,7 +375,7 @@ internal class SyncManagerXtreamLiveStrategy(
                     section = Section.LIVE,
                     current = 0,
                     total = 0,
-                    currentLabel = XtreamLiveProgressLabels.LOADING,
+                    currentLabel = "",
                     itemsIndexed = acceptedCount
                 )
             )

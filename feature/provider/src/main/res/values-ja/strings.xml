@@ -67,8 +67,8 @@
     <string name="setup_import_backup">バックアップをインポート</string>
     <string name="setup_info_stalker_body">ポータルURLとプロバイダー承認済みMACアドレス。</string>
     <string name="setup_stalker">Stalker</string>
-    <string name="settings_drive_signin">Sign in to Google Drive</string>
-    <string name="settings_drive_pull">Restore from Drive</string>
+    <string name="settings_drive_signin">Google Drive にサインイン</string>
+    <string name="settings_drive_pull">Drive から復元</string>
     <string name="setup_import_from_drive">Drive からインポート</string>
     <string name="setup_backup_none_found">バックアップが見つかりません。再インストール前に保存したバックアップは表示されない場合があります。ファイルを参照するか、Google ドライブから復元するか、ファイルマネージャーからバックアップファイルを StreamVault で開いてください。</string>
     <string name="setup_backup_browse">ファイルを参照</string>
@@ -382,6 +382,10 @@
     <string name="setup_sync_preparing_section">%1$sを準備しています...</string>
     <string name="setup_sync_loading_live_channels">ライブチャンネルを読み込んでいます...</string>
     <string name="setup_sync_loading_live_channels_count">ライブチャンネルを読み込んでいます... %1$s件インポート済み</string>
+    <string name="setup_sync_loading_live_tv">ライブTVのチャンネルを読み込んでいます...</string>
+    <string name="setup_sync_loading_live_tv_count">ライブTVのチャンネルを読み込んでいます...\n処理済みチャンネル: %1$s</string>
+    <string name="setup_sync_saving_live_tv">ライブTVのチャンネルを保存しています...</string>
+    <string name="setup_sync_live_tv_ready">ライブTVの準備ができました。</string>
     <string name="setup_sync_bulk_live_slow">一括ライブリクエストが遅いため、代わりにカテゴリを読み込んでいます...</string>
     <string name="setup_sync_restoring_backup">バックアップの選択内容を復元しています...</string>
     <string name="setup_sync_marking_index_stale">既存のインデックス行を古いものとしてマークしています...</string>
@@ -389,6 +393,7 @@
     <string name="setup_sync_preparing_index_rebuild">インデックスの再構築を準備しています...</string>
     <string name="setup_sync_loading_category">%1$sを読み込んでいます...</string>
     <string name="setup_sync_indexing_section">%1$sをインデックス化しています...</string>
+    <string name="setup_sync_indexing_section_category">%1$sをインデックス化しています: %2$s</string>
     <string name="setup_backup_section_providers">プロバイダー</string>
     <string name="setup_backup_section_combined_m3u">結合ソース</string>
     <string name="setup_backup_section_epg_sources">EPGソース</string>

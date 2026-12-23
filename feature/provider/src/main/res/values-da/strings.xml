@@ -67,8 +67,8 @@
     <string name="setup_import_backup">Importér backup</string>
     <string name="setup_info_stalker_body">Portal-URL og en udbydergodkendt MAC-adresse.</string>
     <string name="setup_stalker">Stalker</string>
-    <string name="settings_drive_signin">Sign in to Google Drive</string>
-    <string name="settings_drive_pull">Restore from Drive</string>
+    <string name="settings_drive_signin">Log ind på Google Drev</string>
+    <string name="settings_drive_pull">Gendan fra Drev</string>
     <string name="setup_import_from_drive">Importér fra Drev</string>
     <string name="setup_backup_none_found">Der blev ikke fundet nogen sikkerhedskopier her. Kopier gemt før en geninstallation vises måske ikke. Find filen, gendan fra Google Drev, eller åbn sikkerhedskopien med StreamVault fra en filhåndtering.</string>
     <string name="setup_backup_browse">Gennemse filer</string>
@@ -382,6 +382,10 @@
     <string name="setup_sync_preparing_section">Forbereder %1$s...</string>
     <string name="setup_sync_loading_live_channels">Indlæser live-kanaler...</string>
     <string name="setup_sync_loading_live_channels_count">Indlæser live-kanaler... %1$s importeret</string>
+    <string name="setup_sync_loading_live_tv">Indlæser live-tv-kanaler...</string>
+    <string name="setup_sync_loading_live_tv_count">Indlæser live-tv-kanaler...\nBehandlede kanaler: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Gemmer live-tv-kanaler...</string>
+    <string name="setup_sync_live_tv_ready">Live-tv er klar.</string>
     <string name="setup_sync_bulk_live_slow">Masseanmodningen om live-kanaler er langsom; indlæser kategorier i stedet...</string>
     <string name="setup_sync_restoring_backup">Gendanner valg fra sikkerhedskopi...</string>
     <string name="setup_sync_marking_index_stale">Markerer eksisterende indeksrækker som forældede...</string>
@@ -389,6 +393,7 @@
     <string name="setup_sync_preparing_index_rebuild">Forbereder genopbygning af indeks...</string>
     <string name="setup_sync_loading_category">Indlæser %1$s...</string>
     <string name="setup_sync_indexing_section">Indekserer %1$s...</string>
+    <string name="setup_sync_indexing_section_category">Indekserer %1$s: %2$s</string>
     <string name="setup_backup_section_providers">Udbydere</string>
     <string name="setup_backup_section_combined_m3u">Kombinerede kilder</string>
     <string name="setup_backup_section_epg_sources">EPG-kilder</string>

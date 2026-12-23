@@ -156,8 +156,8 @@
     <string name="settings_auto_play_next_episode_subtitle">Prikazuje odbrojavanje od 10 sekundi i automatski prelazi na sljedeću epizodu kad jedna završi.</string>
     <string name="settings_default_playback_speed">Zadana brzina reprodukcije</string>
     <string name="settings_ethernet_quality_cap">Postavka kvalitete za Ethernet</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">Brzi ponovni pokušaj kod privremenih pogrešaka</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">Kod pogrešaka prijenosa uživo pokušaj ponovno svakih 500 ms umjesto sve duljih stanki.</string>
     <string name="settings_ffmpeg_compatibility_clear">Očisti naučene podatke o kompatibilnosti</string>
     <string name="settings_ffmpeg_compatibility_clear_value">Resetiraj</string>
     <string name="settings_ffmpeg_compatibility_memory">Zapamti popravke kompatibilnosti</string>

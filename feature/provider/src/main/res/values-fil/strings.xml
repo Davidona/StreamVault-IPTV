@@ -95,8 +95,8 @@
     <string name="setup_username">Username</string>
     <string name="setup_password">Password</string>
     <string name="setup_name">Pangalan</string>
-    <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
-    <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
+    <string name="settings_drive_signin">Mag-sign in sa Google Drive</string>
+    <string name="settings_drive_pull">I-restore mula sa Drive</string>
     <string name="setup_import_from_drive">Mag-import mula sa Drive</string>
     <string name="setup_backup_none_found">Walang nakitang backup dito. Maaaring hindi nakalista ang mga backup na na-save bago ang muling pag-install. I-browse ang file, i-restore mula sa Google Drive, o buksan ang backup file gamit ang StreamVault mula sa file manager.</string>
     <string name="setup_backup_browse">I-browse ang mga file</string>
@@ -382,6 +382,10 @@
     <string name="setup_sync_preparing_section">Inihahanda ang %1$s...</string>
     <string name="setup_sync_loading_live_channels">Nilo-load ang mga live na channel...</string>
     <string name="setup_sync_loading_live_channels_count">Nilo-load ang mga live na channel... %1$s ang na-import</string>
+    <string name="setup_sync_loading_live_tv">Nilo-load ang mga channel ng Live TV...</string>
+    <string name="setup_sync_loading_live_tv_count">Nilo-load ang mga channel ng Live TV...\nMga naprosesong channel: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Sine-save ang mga channel ng Live TV...</string>
+    <string name="setup_sync_live_tv_ready">Handa na ang Live TV.</string>
     <string name="setup_sync_bulk_live_slow">Mabagal ang bulk na live request; mga kategorya na lang ang ilo-load...</string>
     <string name="setup_sync_restoring_backup">Ibinabalik ang mga pinili sa backup...</string>
     <string name="setup_sync_marking_index_stale">Minamarkahang luma na ang mga umiiral na row ng index...</string>
@@ -389,6 +393,7 @@
     <string name="setup_sync_preparing_index_rebuild">Inihahanda ang muling pagbuo ng index...</string>
     <string name="setup_sync_loading_category">Nilo-load ang %1$s...</string>
     <string name="setup_sync_indexing_section">Ini-index ang %1$s...</string>
+    <string name="setup_sync_indexing_section_category">Ini-index ang %1$s: %2$s</string>
     <string name="setup_backup_section_providers">Mga provider</string>
     <string name="setup_backup_section_combined_m3u">Mga combined source</string>
     <string name="setup_backup_section_epg_sources">Mga source ng EPG</string>

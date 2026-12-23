@@ -95,8 +95,8 @@
     <string name="setup_username">Korisničko ime</string>
     <string name="setup_password">Lozinka</string>
     <string name="setup_name">Naziv</string>
-    <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
-    <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
+    <string name="settings_drive_signin">Prijavite se na Google Drive</string>
+    <string name="settings_drive_pull">Vrati s Drivea</string>
     <string name="setup_import_from_drive">Uvezi s Drivea</string>
     <string name="setup_backup_none_found">Ovdje nisu pronađene sigurnosne kopije. Kopije spremljene prije ponovne instalacije možda nisu navedene. Potražite datoteku, vratite s Google diska ili otvorite datoteku kopije aplikacijom StreamVault iz upravitelja datoteka.</string>
     <string name="setup_backup_browse">Pregledaj datoteke</string>
@@ -382,6 +382,10 @@
     <string name="setup_sync_preparing_section">Priprema: %1$s...</string>
     <string name="setup_sync_loading_live_channels">Učitavanje live kanala...</string>
     <string name="setup_sync_loading_live_channels_count">Učitavanje live kanala... uvezeno: %1$s</string>
+    <string name="setup_sync_loading_live_tv">Učitavanje kanala televizije uživo...</string>
+    <string name="setup_sync_loading_live_tv_count">Učitavanje kanala televizije uživo...\nObrađeni kanali: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Spremanje kanala televizije uživo...</string>
+    <string name="setup_sync_live_tv_ready">Televizija uživo je spremna.</string>
     <string name="setup_sync_bulk_live_slow">Skupni live zahtjev je spor; umjesto toga učitavaju se kategorije...</string>
     <string name="setup_sync_restoring_backup">Vraćanje odabira iz sigurnosne kopije...</string>
     <string name="setup_sync_marking_index_stale">Označavanje postojećih redaka indeksa kao zastarjelih...</string>
@@ -389,6 +393,7 @@
     <string name="setup_sync_preparing_index_rebuild">Priprema ponovne izgradnje indeksa...</string>
     <string name="setup_sync_loading_category">Učitavanje: %1$s...</string>
     <string name="setup_sync_indexing_section">Indeksiranje: %1$s...</string>
+    <string name="setup_sync_indexing_section_category">Indeksiranje: %1$s: %2$s</string>
     <string name="setup_backup_section_providers">Pružatelji</string>
     <string name="setup_backup_section_combined_m3u">Kombinirani izvori</string>
     <string name="setup_backup_section_epg_sources">EPG izvori</string>

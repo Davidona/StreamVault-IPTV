@@ -95,8 +95,8 @@
     <string name="setup_username">نام کاربری</string>
     <string name="setup_password">رمز عبور</string>
     <string name="setup_name">نام</string>
-    <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
-    <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
+    <string name="settings_drive_signin">ورود به Google Drive</string>
+    <string name="settings_drive_pull">بازیابی از Drive</string>
     <string name="setup_import_from_drive">وارد کردن از Drive</string>
     <string name="setup_backup_none_found">هیچ نسخهٔ پشتیبانی اینجا پیدا نشد. ممکن است نسخه‌هایی که پیش از نصب دوباره ذخیره شده‌اند نمایش داده نشوند. فایل را مرور کنید، از Google Drive بازیابی کنید یا فایل پشتیبان را از یک مدیر فایل با StreamVault باز کنید.</string>
     <string name="setup_backup_browse">مرور فایل‌ها</string>
@@ -382,6 +382,10 @@
     <string name="setup_sync_preparing_section">در حال آماده‌سازی %1$s...</string>
     <string name="setup_sync_loading_live_channels">در حال بارگذاری کانال‌های زنده...</string>
     <string name="setup_sync_loading_live_channels_count">در حال بارگذاری کانال‌های زنده... %1$s وارد شد</string>
+    <string name="setup_sync_loading_live_tv">در حال بارگیری کانال‌های تلویزیون زنده...</string>
+    <string name="setup_sync_loading_live_tv_count">در حال بارگیری کانال‌های تلویزیون زنده...\nکانال‌های پردازش‌شده: %1$s</string>
+    <string name="setup_sync_saving_live_tv">در حال ذخیره کانال‌های تلویزیون زنده...</string>
+    <string name="setup_sync_live_tv_ready">تلویزیون زنده آماده است.</string>
     <string name="setup_sync_bulk_live_slow">درخواست گروهی کانال‌های زنده کند است؛ به‌جای آن دسته‌ها بارگذاری می‌شوند...</string>
     <string name="setup_sync_restoring_backup">در حال بازیابی انتخاب‌های پشتیبان...</string>
     <string name="setup_sync_marking_index_stale">در حال علامت‌گذاری ردیف‌های نمایه موجود به‌عنوان قدیمی...</string>
@@ -389,6 +393,7 @@
     <string name="setup_sync_preparing_index_rebuild">در حال آماده‌سازی بازسازی نمایه...</string>
     <string name="setup_sync_loading_category">در حال بارگذاری %1$s...</string>
     <string name="setup_sync_indexing_section">در حال نمایه‌سازی %1$s...</string>
+    <string name="setup_sync_indexing_section_category">در حال نمایه‌سازی %1$s: %2$s</string>
     <string name="setup_backup_section_providers">ارائه‌دهندگان</string>
     <string name="setup_backup_section_combined_m3u">منابع ترکیبی</string>
     <string name="setup_backup_section_epg_sources">منابع EPG</string>

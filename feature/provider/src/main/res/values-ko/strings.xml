@@ -67,8 +67,8 @@
     <string name="setup_import_backup">백업 가져오기</string>
     <string name="setup_info_stalker_body">포털 URL과 공급자 승인된 MAC 주소.</string>
     <string name="setup_stalker">Stalker</string>
-    <string name="settings_drive_signin">Sign in to Google Drive</string>
-    <string name="settings_drive_pull">Restore from Drive</string>
+    <string name="settings_drive_signin">Google Drive에 로그인</string>
+    <string name="settings_drive_pull">Drive에서 복원</string>
     <string name="setup_import_from_drive">Drive에서 가져오기</string>
     <string name="setup_backup_none_found">백업을 찾지 못했습니다. 재설치 전에 저장한 백업은 목록에 나타나지 않을 수 있습니다. 파일을 찾아보거나 Google Drive에서 복원하거나 파일 관리자에서 StreamVault로 백업 파일을 여세요.</string>
     <string name="setup_backup_browse">파일 찾아보기</string>
@@ -382,6 +382,10 @@
     <string name="setup_sync_preparing_section">%1$s 준비 중...</string>
     <string name="setup_sync_loading_live_channels">라이브 채널 불러오는 중...</string>
     <string name="setup_sync_loading_live_channels_count">라이브 채널 불러오는 중... %1$s개 가져옴</string>
+    <string name="setup_sync_loading_live_tv">실시간 TV 채널을 불러오는 중...</string>
+    <string name="setup_sync_loading_live_tv_count">실시간 TV 채널을 불러오는 중...\n처리한 채널: %1$s</string>
+    <string name="setup_sync_saving_live_tv">실시간 TV 채널을 저장하는 중...</string>
+    <string name="setup_sync_live_tv_ready">실시간 TV가 준비되었습니다.</string>
     <string name="setup_sync_bulk_live_slow">대량 라이브 요청이 느립니다. 대신 카테고리를 불러오는 중...</string>
     <string name="setup_sync_restoring_backup">백업 선택 항목 복원 중...</string>
     <string name="setup_sync_marking_index_stale">기존 색인 행을 오래된 항목으로 표시하는 중...</string>
@@ -389,6 +393,7 @@
     <string name="setup_sync_preparing_index_rebuild">색인 재구성 준비 중...</string>
     <string name="setup_sync_loading_category">%1$s 불러오는 중...</string>
     <string name="setup_sync_indexing_section">%1$s 색인 생성 중...</string>
+    <string name="setup_sync_indexing_section_category">%1$s 색인 생성 중: %2$s</string>
     <string name="setup_backup_section_providers">제공업체</string>
     <string name="setup_backup_section_combined_m3u">통합 소스</string>
     <string name="setup_backup_section_epg_sources">EPG 소스</string>

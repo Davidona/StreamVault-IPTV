@@ -67,8 +67,8 @@
     <string name="setup_import_backup">Импортировать резервную копию</string>
     <string name="setup_info_stalker_body">URL портала и MAC-адрес, одобренный провайдером.</string>
     <string name="setup_stalker">Stalker</string>
-    <string name="settings_drive_signin">Sign in to Google Drive</string>
-    <string name="settings_drive_pull">Restore from Drive</string>
+    <string name="settings_drive_signin">Войти в Google Drive</string>
+    <string name="settings_drive_pull">Восстановить из Drive</string>
     <string name="setup_import_from_drive">Импортировать из Drive</string>
     <string name="setup_backup_none_found">Резервные копии здесь не найдены. Копии, сохранённые до переустановки, могут не отображаться. Найдите файл через обзор, восстановите из Google Drive или откройте файл копии в StreamVault из файлового менеджера.</string>
     <string name="setup_backup_browse">Обзор файлов</string>
@@ -382,6 +382,10 @@
     <string name="setup_sync_preparing_section">Подготовка: %1$s...</string>
     <string name="setup_sync_loading_live_channels">Загрузка каналов прямого эфира...</string>
     <string name="setup_sync_loading_live_channels_count">Загрузка каналов прямого эфира... импортировано: %1$s</string>
+    <string name="setup_sync_loading_live_tv">Загрузка телеканалов прямого эфира...</string>
+    <string name="setup_sync_loading_live_tv_count">Загрузка телеканалов прямого эфира...\nОбработано каналов: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Сохранение телеканалов прямого эфира...</string>
+    <string name="setup_sync_live_tv_ready">Прямой эфир готов.</string>
     <string name="setup_sync_bulk_live_slow">Массовый запрос прямого эфира выполняется медленно; вместо него загружаются категории...</string>
     <string name="setup_sync_restoring_backup">Восстановление выбранных данных резервной копии...</string>
     <string name="setup_sync_marking_index_stale">Пометка существующих строк индекса как устаревших...</string>
@@ -389,6 +393,7 @@
     <string name="setup_sync_preparing_index_rebuild">Подготовка перестроения индекса...</string>
     <string name="setup_sync_loading_category">Загрузка: %1$s...</string>
     <string name="setup_sync_indexing_section">Индексация: %1$s...</string>
+    <string name="setup_sync_indexing_section_category">Индексация: %1$s: %2$s</string>
     <string name="setup_backup_section_providers">Провайдеры</string>
     <string name="setup_backup_section_combined_m3u">Объединённые источники</string>
     <string name="setup_backup_section_epg_sources">Источники EPG</string>

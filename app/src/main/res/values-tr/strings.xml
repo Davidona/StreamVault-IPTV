@@ -286,6 +286,7 @@
     <string name="torrent_cache_capacity_reached">Torrent oynatımı geçici depolama sınırına ulaştı. Önbelleği temizleyin veya cihazda yer açıp tekrar deneyin.</string>
     <string name="torrent_file_too_large">Bu dosya boş depolama alanına sığmıyor. %1$s gerekiyor, ancak yalnızca %2$s kullanılabilir. Yer açın veya daha küçük bir kaynak seçin.</string>
     <string name="torrent_storage_check_failed">Kullanılabilir depolama alanı kontrol edilemedi. Torrent oynatımı güvenli şekilde sürdürülemez.</string>
+    <string name="torrent_resolving_metadata">Torrent bilgileri alınıyor…</string>
     <string name="nav_sports">Spor</string>
     <string name="stremio_new_episode_channel">Yeni bölüm bildirimleri</string>
     <string name="stremio_new_episode_count">Yeni bölümler: %1$d</string>

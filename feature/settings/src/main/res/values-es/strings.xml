@@ -148,8 +148,8 @@
     <string name="settings_auto_play_next_episode_subtitle">Muestra una cuenta regresiva de 10 segundos y avanza automáticamente al siguiente episodio cuando termina uno.</string>
     <string name="settings_default_playback_speed">Velocidad de reproducción predeterminada</string>
     <string name="settings_ethernet_quality_cap">Preferencia de calidad de Ethernet</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">Reintento rápido ante fallos temporales</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">Reintentar cada 500 ms si falla la reproducción en directo, en lugar de esperar cada vez más.</string>
     <string name="settings_ffmpeg_compatibility_clear">Borrar datos de compatibilidad aprendidos</string>
     <string name="settings_ffmpeg_compatibility_clear_value">Restablecer</string>
     <string name="settings_ffmpeg_compatibility_memory">Recordar correcciones de compatibilidad</string>

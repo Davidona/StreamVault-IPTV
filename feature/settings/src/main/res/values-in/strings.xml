@@ -148,8 +148,8 @@
     <string name="settings_auto_play_next_episode_subtitle">Tampilkan hitung mundur 10 detik dan otomatis lanjut ke episode berikutnya saat satu episode berakhir.</string>
     <string name="settings_default_playback_speed">Kecepatan Pemutaran Default</string>
     <string name="settings_ethernet_quality_cap">Preferensi Kualitas Ethernet</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">Coba ulang cepat saat gangguan sementara</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">Coba lagi tiap 500 md saat siaran langsung gagal, bukan dengan jeda yang makin lama.</string>
     <string name="settings_ffmpeg_compatibility_clear">Hapus data kompatibilitas yang dipelajari</string>
     <string name="settings_ffmpeg_compatibility_clear_value">Setel ulang</string>
     <string name="settings_ffmpeg_compatibility_memory">Ingat perbaikan kompatibilitas</string>

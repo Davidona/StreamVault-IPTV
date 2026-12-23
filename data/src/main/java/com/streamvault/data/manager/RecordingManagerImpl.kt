@@ -5,10 +5,12 @@ import android.database.sqlite.SQLiteException
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.util.Log
+import androidx.annotation.StringRes
 import androidx.core.net.toUri
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.streamvault.data.local.dao.ChannelDao
+import com.streamvault.data.R
 import com.streamvault.domain.settings.PlaybackConnectionType
 import com.streamvault.domain.settings.PlaybackQualityLimit
 import com.streamvault.domain.settings.PlaybackQualityPolicyInput
@@ -43,6 +45,10 @@ import com.streamvault.data.manager.recording.TsPassThroughCaptureEngine
 import com.streamvault.data.manager.recording.UnexpectedRecordingStreamEndException
 import com.streamvault.data.manager.recording.UnsupportedRecordingException
 import com.streamvault.data.manager.recording.reportsConnectionLimit
+import com.streamvault.data.manager.recording.SKIPPED_BY_USER_REASON
+import com.streamvault.data.manager.recording.REPLACED_BY_REASON_PREFIX
+import com.streamvault.data.manager.recording.recordingMessageText
+import com.streamvault.data.manager.recording.displayedRecordingFailureReason
 import com.streamvault.data.platform.DataSyncInterval
 import com.streamvault.data.platform.DataSyncQuotaOwner
 import com.streamvault.data.platform.DataSyncTimeAllowance
@@ -74,6 +80,7 @@ import com.streamvault.domain.manager.SCHEDULED_CONFLICT_DECISION_TIMEOUT_MS
 import com.streamvault.domain.manager.ScheduledRecordingConflict
 import com.streamvault.domain.manager.connectionsInUseAfter
 import com.streamvault.domain.model.ProviderConnectionInUseException
+import com.streamvault.domain.model.ExactRecordingAlarmAccessException
 import com.streamvault.domain.model.RecordingConflictException
 import com.streamvault.domain.util.LivePlaybackSessionRegistry
 import com.streamvault.domain.model.RecordingFailureCategory
@@ -140,17 +147,17 @@ internal fun isTransientRecordingReconciliationFailure(error: Throwable): Boolea
     }
     else -> false
 }
-private const val SCHEDULED_CONFLICT_SKIPPED_MESSAGE =
+internal const val SCHEDULED_CONFLICT_SKIPPED_MESSAGE =
     "Skipped: you chose to keep watching another channel on your only connection."
-private const val WINDOW_ALREADY_ENDED_REASON = "The scheduled recording window had already ended when the recording was due to start."
-private const val PROVIDER_CONNECTION_LIMIT_MESSAGE = "Recording exceeds the provider connection limit for this account."
+internal const val WINDOW_ALREADY_ENDED_REASON = "The scheduled recording window had already ended when the recording was due to start."
+internal const val PROVIDER_CONNECTION_LIMIT_MESSAGE = "Recording exceeds the provider connection limit for this account."
 private const val FAILURE_NOTIFICATION_CHANNEL_ID = "streamvault_recording_failure"
 private const val FAILURE_NOTIFICATION_ID_BASE = 5000
 private const val FAILURE_NOTIFICATION_SUMMARY_ID = 5001
 private const val FAILURE_NOTIFICATION_GROUP = "streamvault_recording_failures"
 private const val FOREGROUND_SERVICE_TIMEOUT_REASON = RecordingFailureReasonCodes.FOREGROUND_SERVICE_TIME_LIMIT
 private const val TIME_LIMIT_NOTIFICATION_ID_BASE = 5100
-private const val INTERRUPTED_RESUMED_REASON =
+internal const val INTERRUPTED_RESUMED_REASON =
     "Recording was interrupted after the app process stopped. The rest of the recording continues in a new part."
 /** An interrupted recording is resumed only when at least this much of its window remains. */
 private const val MIN_RESUME_WINDOW_MS = 60_000L
@@ -269,7 +276,7 @@ class RecordingManagerImpl @Inject constructor(
     }
 
     override fun observeRecordingItems(): Flow<List<RecordingItem>> =
-        recordingRunDao.observeAll().map { runs -> runs.map { it.toDomain() } }
+        recordingRunDao.observeAll().map { runs -> runs.map { it.toDomain().withDisplayedFailureReason() } }
 
     // Progress writes re-emit every run; only a count change should re-post the service notification.
     override fun observeActiveRecordingCount(): Flow<Int> =
@@ -289,7 +296,7 @@ class RecordingManagerImpl @Inject constructor(
             val storage = ensureStorageStateSync()
             if (!storage.isWritable) {
                 Log.w(TAG, "Manual recording failed at storage validation")
-                return@withContext Result.error("Recording storage is not writable.")
+                return@withContext userError("Recording storage is not writable.")
             }
             // A manual recording needs no exact alarm: the capture ends itself at the scheduled
             // end, and the stop alarm is only a backstop that falls back to an inexact alarm.
@@ -348,7 +355,7 @@ class RecordingManagerImpl @Inject constructor(
             onSuccess = { Result.success(it) },
             onFailure = { error ->
                 Log.w(TAG, "Manual recording failed at $failureStage")
-                Result.error(error.message ?: "Failed to start recording", error)
+                userError(error.message, error)
             }
         )
     }
@@ -357,7 +364,7 @@ class RecordingManagerImpl @Inject constructor(
         runSuspendCatching {
             val storage = ensureStorageStateSync()
             if (!storage.isWritable) {
-                return@withContext Result.error("Recording storage is not writable.")
+                return@withContext userError("Recording storage is not writable.")
             }
 
             val recurringRuleId = request.recurringRuleId
@@ -368,13 +375,13 @@ class RecordingManagerImpl @Inject constructor(
             run.toStandaloneDomain()
         }.fold(
             onSuccess = { Result.success(it) },
-            onFailure = { error -> Result.error(error.message ?: "Failed to schedule recording", error) }
+            onFailure = { error -> userError(error.message, error) }
         )
     }
 
     override suspend fun stopRecording(recordingId: String): Result<Unit> = withContext(Dispatchers.IO) {
         val initialRun = recordingRunDao.getById(recordingId)
-            ?: return@withContext Result.error("Recording not found")
+            ?: return@withContext userError("Recording not found")
         if (initialRun.status != RecordingStatus.RECORDING && initialRun.status != RecordingStatus.SCHEDULED) {
             alarmScheduler.cancel(recordingId)
             return@withContext Result.success(Unit)
@@ -382,7 +389,7 @@ class RecordingManagerImpl @Inject constructor(
 
         cancelActiveJob(recordingId)
         val run = recordingRunDao.getById(recordingId)
-            ?: return@withContext Result.error("Recording not found")
+            ?: return@withContext userError("Recording not found")
         if (run.status != RecordingStatus.RECORDING && run.status != RecordingStatus.SCHEDULED) {
             alarmScheduler.cancel(recordingId)
             return@withContext Result.success(Unit)
@@ -426,7 +433,7 @@ class RecordingManagerImpl @Inject constructor(
 
     override suspend fun stopRecordingForForegroundServiceTimeout(recordingId: String): Result<Unit> = withContext(Dispatchers.IO) {
         val initialRun = recordingRunDao.getById(recordingId)
-            ?: return@withContext Result.error("Recording not found")
+            ?: return@withContext userError("Recording not found")
         if (initialRun.status != RecordingStatus.RECORDING) {
             alarmScheduler.cancel(recordingId)
             return@withContext Result.success(Unit)
@@ -436,7 +443,7 @@ class RecordingManagerImpl @Inject constructor(
         try {
             cancelActiveJob(recordingId)
             val run = recordingRunDao.getById(recordingId)
-                ?: return@withContext Result.error("Recording not found")
+                ?: return@withContext userError("Recording not found")
             if (run.status != RecordingStatus.RECORDING) {
                 alarmScheduler.cancel(recordingId)
                 return@withContext Result.success(Unit)
@@ -481,7 +488,7 @@ class RecordingManagerImpl @Inject constructor(
     override suspend fun failScheduledRecordingForegroundUnavailable(recordingId: String): Result<Unit> =
         withContext(Dispatchers.IO) {
             val run = recordingRunDao.getById(recordingId)
-                ?: return@withContext Result.error("Recording not found")
+                ?: return@withContext userError("Recording not found")
             // Only a run still waiting for its start can be failed this way; a RECORDING run keeps going.
             if (run.status != RecordingStatus.SCHEDULED || recordingId in promotingRecordingIds) {
                 return@withContext Result.success(Unit)
@@ -500,7 +507,7 @@ class RecordingManagerImpl @Inject constructor(
     override suspend fun failScheduledRecordingBackgroundStartRefused(recordingId: String): Result<Unit> =
         withContext(Dispatchers.IO) {
             val run = recordingRunDao.getById(recordingId)
-                ?: return@withContext Result.error("Recording not found")
+                ?: return@withContext userError("Recording not found")
             if (run.status != RecordingStatus.SCHEDULED || recordingId in promotingRecordingIds) {
                 return@withContext Result.success(Unit)
             }
@@ -513,7 +520,7 @@ class RecordingManagerImpl @Inject constructor(
         }
 
     override suspend fun cancelRecording(recordingId: String): Result<Unit> = withContext(Dispatchers.IO) {
-        val initialRun = recordingRunDao.getById(recordingId) ?: return@withContext Result.error("Recording not found")
+        val initialRun = recordingRunDao.getById(recordingId) ?: return@withContext userError("Recording not found")
         cancelActiveJob(recordingId)
         // Re-read after the capture stopped so its final progress and output are not rolled back.
         val run = recordingRunDao.getById(recordingId) ?: initialRun
@@ -551,9 +558,9 @@ class RecordingManagerImpl @Inject constructor(
     }
 
     override suspend fun skipOccurrence(recordingId: String): Result<Unit> = withContext(Dispatchers.IO) {
-        val run = recordingRunDao.getById(recordingId) ?: return@withContext Result.error("Recording not found")
+        val run = recordingRunDao.getById(recordingId) ?: return@withContext userError("Recording not found")
         if (run.status != RecordingStatus.SCHEDULED) {
-            return@withContext Result.error("Only scheduled recordings can be skipped.")
+            return@withContext userError("Only scheduled recordings can be skipped.", fallback = R.string.recording_failure_unknown)
         }
         cancelActiveJob(recordingId)
         alarmScheduler.cancel(recordingId)
@@ -561,7 +568,7 @@ class RecordingManagerImpl @Inject constructor(
         recordingRunDao.update(
             run.copy(
                 status = RecordingStatus.CANCELLED,
-                failureReason = "Skipped by user",
+                failureReason = SKIPPED_BY_USER_REASON,
                 terminalAtMs = now,
                 endedAtMs = now,
                 updatedAt = now
@@ -691,7 +698,7 @@ class RecordingManagerImpl @Inject constructor(
         runSuspendCatching {
             val storage = ensureStorageStateSync()
             if (!storage.isWritable) {
-                return@withContext Result.error("Recording storage is not writable.")
+                return@withContext userError("Recording storage is not writable.")
             }
 
             val recurringRuleId = request.recurringRuleId
@@ -731,7 +738,7 @@ class RecordingManagerImpl @Inject constructor(
                     recordingRunDao.update(
                         current.copy(
                             status = RecordingStatus.CANCELLED,
-                            failureReason = "Replaced by ${request.programTitle ?: request.channelName}",
+                            failureReason = REPLACED_BY_REASON_PREFIX + (request.programTitle ?: request.channelName),
                             terminalAtMs = now,
                             endedAtMs = now,
                             updatedAt = now
@@ -748,28 +755,28 @@ class RecordingManagerImpl @Inject constructor(
             run.toStandaloneDomain()
         }.fold(
             onSuccess = { Result.success(it) },
-            onFailure = { error -> Result.error(error.message ?: "Failed to force-schedule recording", error) }
+            onFailure = { error -> userError(error.message, error) }
         )
     }
 
     override suspend fun deleteRecording(recordingId: String): Result<Unit> = withContext(Dispatchers.IO) {
-        val run = recordingRunDao.getById(recordingId) ?: return@withContext Result.error("Recording not found")
+        val run = recordingRunDao.getById(recordingId) ?: return@withContext userError("Recording not found")
         if (run.status == RecordingStatus.SCHEDULED || run.status == RecordingStatus.RECORDING) {
-            return@withContext Result.error("Only finished recordings can be deleted.")
+            return@withContext userError("Only finished recordings can be deleted.", fallback = R.string.recording_failure_unknown)
         }
         // The row is the only way back to the file, so it stays while the file does.
         if (!deleteRunOutput(run)) {
             val failure = RecordingFileNotDeletedException()
-            return@withContext Result.error(failure.message.orEmpty(), failure)
+            return@withContext userError(failure.message, failure, R.string.recording_failure_storage)
         }
         recordingRunDao.delete(recordingId)
         Result.success(Unit)
     }
 
     override suspend fun removeRecordingFromList(recordingId: String): Result<Unit> = withContext(Dispatchers.IO) {
-        val run = recordingRunDao.getById(recordingId) ?: return@withContext Result.error("Recording not found")
+        val run = recordingRunDao.getById(recordingId) ?: return@withContext userError("Recording not found")
         if (run.status == RecordingStatus.SCHEDULED || run.status == RecordingStatus.RECORDING) {
-            return@withContext Result.error("Only finished recordings can be removed.")
+            return@withContext userError("Only finished recordings can be removed.", fallback = R.string.recording_failure_unknown)
         }
         recordingRunDao.delete(recordingId)
         Result.success(Unit)
@@ -831,9 +838,9 @@ class RecordingManagerImpl @Inject constructor(
 
     override suspend fun retryRecording(recordingId: String): Result<Unit> = withContext(Dispatchers.IO) {
         runSuspendCatching {
-            val run = recordingRunDao.getById(recordingId) ?: return@withContext Result.error("Recording not found")
-            if (run.providerId <= 0L) return@withContext Result.error("Recording provider no longer exists.")
-            val schedule = recordingScheduleDao.getById(run.scheduleId) ?: return@withContext Result.error("Recording schedule not found")
+            val run = recordingRunDao.getById(recordingId) ?: return@withContext userError("Recording not found")
+            if (run.providerId <= 0L) return@withContext userError("Recording provider no longer exists.")
+            val schedule = recordingScheduleDao.getById(run.scheduleId) ?: return@withContext userError("Recording schedule not found")
             val now = System.currentTimeMillis()
             // Retry the failed run's own window: for a recurring series the schedule row holds the
             // first occurrence's window. The run's window already includes padding.
@@ -869,13 +876,13 @@ class RecordingManagerImpl @Inject constructor(
             scheduleStartAlarmOrFail(retriedRun.id, retriedRun.scheduledStartMs)
         }.fold(
             onSuccess = { Result.success(Unit) },
-            onFailure = { error -> Result.error(error.message ?: "Failed to retry recording", error) }
+            onFailure = { error -> userError(error.message, error) }
         )
     }
 
     override suspend fun setScheduleEnabled(recordingId: String, enabled: Boolean): Result<Unit> = withContext(Dispatchers.IO) {
-        val run = recordingRunDao.getById(recordingId) ?: return@withContext Result.error("Recording not found")
-        val schedule = recordingScheduleDao.getById(run.scheduleId) ?: return@withContext Result.error("Recording schedule not found")
+        val run = recordingRunDao.getById(recordingId) ?: return@withContext userError("Recording not found")
+        val schedule = recordingScheduleDao.getById(run.scheduleId) ?: return@withContext userError("Recording schedule not found")
         val now = System.currentTimeMillis()
         recordingScheduleDao.update(schedule.copy(enabled = enabled, updatedAt = now))
         recordingRunDao.update(run.copy(scheduleEnabled = enabled, updatedAt = now))
@@ -917,7 +924,7 @@ class RecordingManagerImpl @Inject constructor(
             entity.toDomain(credentialCrypto)
         }.fold(
             onSuccess = { Result.success(it) },
-            onFailure = { error -> Result.error(error.message ?: "Failed to update recording storage", error) }
+            onFailure = { error -> userError(error.message, error, R.string.recording_failure_storage) }
         )
     }
 
@@ -957,7 +964,7 @@ class RecordingManagerImpl @Inject constructor(
                 storage.toDomain(credentialCrypto)
             }.fold(
                 onSuccess = { Result.success(it) },
-                onFailure = { error -> Result.error(error.message ?: "Failed to connect to the SMB recording folder", error) }
+                onFailure = { error -> userError(error.message, error, R.string.recording_error_smb_connect) }
             )
         }
 
@@ -2296,6 +2303,23 @@ class RecordingManagerImpl @Inject constructor(
         !run.outputDisplayPath.isNullOrBlank() -> RecordingOutputTarget.FileTarget(File(run.outputDisplayPath))
         else -> throw IllegalStateException("Recording output target is unavailable.")
     }
+
+    /** A failed call with a message the screens show as it is; [detail] is the English diagnostic. */
+    private fun userError(
+        detail: String?,
+        cause: Throwable? = null,
+        @StringRes fallback: Int = R.string.recording_error_setup
+    ): Result.Error {
+        val text = if (cause is ExactRecordingAlarmAccessException) {
+            context.getString(R.string.recording_error_alarm)
+        } else {
+            recordingMessageText(context, detail) ?: context.getString(fallback)
+        }
+        return Result.error(text.orEmpty(), cause)
+    }
+
+    private fun RecordingItem.withDisplayedFailureReason(): RecordingItem =
+        copy(failureReason = displayedRecordingFailureReason(context, failureCategory, failureReason))
 
     private fun RecordingRunEntity.toStandaloneDomain(): RecordingItem = RecordingItem(
         id = id,

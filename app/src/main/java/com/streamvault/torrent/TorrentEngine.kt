@@ -36,7 +36,8 @@ internal data class TorrentStatusSnapshot(
     val uploadBytesPerSecond: Long,
     val peers: Int,
     val label: String,
-    val activeSessions: List<String>
+    /** File or torrent names; null while the torrent has no name yet. */
+    val activeSessions: List<String?>
 ) {
     val summary: String
         get() = buildString {
@@ -50,7 +51,7 @@ internal data class TorrentStatusSnapshot(
             append(formatRate(uploadBytesPerSecond))
             if (activeSessions.isNotEmpty()) {
                 append("\n")
-                append(activeSessions.joinToString("\n"))
+                append(activeSessions.filterNotNull().joinToString("\n"))
             }
         }
 
@@ -259,7 +260,7 @@ internal class TorrentEngine(
             else -> "Streaming $torrentCount torrent${if (torrentCount == 1) "" else "s"}"
         }
         val names = currentSessions.map { session ->
-            session.resolvedFile?.name ?: session.magnet.displayName ?: "Resolving torrent metadata"
+            session.resolvedFile?.name ?: session.magnet.displayName
         }
         return TorrentStatusSnapshot(currentSessions.size, rateDown, rateUp, peers, label, names)
     }

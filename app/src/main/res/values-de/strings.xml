@@ -232,6 +232,7 @@
     <string name="torrent_cache_capacity_reached">Die Torrent-Wiedergabe hat das Limit für temporären Speicher erreicht. Leere den Cache oder gib Speicherplatz frei und versuche es erneut.</string>
     <string name="torrent_file_too_large">Diese Datei passt nicht in den freien Speicher. Sie benötigt %1$s, aber nur %2$s sind nutzbar. Gib Speicherplatz frei oder wähle eine kleinere Quelle.</string>
     <string name="torrent_storage_check_failed">Der verfügbare Speicher konnte nicht geprüft werden. Die Torrent-Wiedergabe kann nicht sicher fortgesetzt werden.</string>
+    <string name="torrent_resolving_metadata">Torrent-Details werden abgerufen…</string>
     <string name="nav_extensions">Erweiterungen</string>
     <string name="nav_sports">Sport</string>
     <string name="stremio_new_episode_channel">Benachrichtigungen zu neuen Folgen</string>

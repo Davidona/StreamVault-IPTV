@@ -95,8 +95,8 @@
     <string name="setup_username">使用者名稱</string>
     <string name="setup_password">密碼</string>
     <string name="setup_name">名稱</string>
-    <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
-    <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
+    <string name="settings_drive_signin">登入 Google Drive</string>
+    <string name="settings_drive_pull">從 Drive 還原</string>
     <string name="setup_import_from_drive">從 Drive 匯入</string>
     <string name="setup_backup_none_found">這裡找不到備份。重新安裝前儲存的備份可能不會列出。請瀏覽尋找檔案、從 Google 雲端硬碟還原，或在檔案管理員中用 StreamVault 開啟備份檔。</string>
     <string name="setup_backup_browse">瀏覽檔案</string>
@@ -381,6 +381,10 @@
     <string name="setup_sync_preparing_section">正在準備%1$s...</string>
     <string name="setup_sync_loading_live_channels">正在載入直播頻道...</string>
     <string name="setup_sync_loading_live_channels_count">正在載入直播頻道... 已匯入 %1$s 個</string>
+    <string name="setup_sync_loading_live_tv">正在載入直播電視頻道...</string>
+    <string name="setup_sync_loading_live_tv_count">正在載入直播電視頻道...\n已處理頻道：%1$s</string>
+    <string name="setup_sync_saving_live_tv">正在儲存直播電視頻道...</string>
+    <string name="setup_sync_live_tv_ready">直播電視已就緒。</string>
     <string name="setup_sync_bulk_live_slow">批次直播請求較慢；改為載入分類...</string>
     <string name="setup_sync_restoring_backup">正在還原備份選項...</string>
     <string name="setup_sync_marking_index_stale">正在將現有索引列標記為過期...</string>
@@ -388,6 +392,7 @@
     <string name="setup_sync_preparing_index_rebuild">正在準備重建索引...</string>
     <string name="setup_sync_loading_category">正在載入%1$s...</string>
     <string name="setup_sync_indexing_section">正在為%1$s建立索引...</string>
+    <string name="setup_sync_indexing_section_category">正在為%1$s建立索引: %2$s</string>
     <string name="setup_backup_section_providers">供應商</string>
     <string name="setup_backup_section_combined_m3u">組合來源</string>
     <string name="setup_backup_section_epg_sources">EPG 來源</string>

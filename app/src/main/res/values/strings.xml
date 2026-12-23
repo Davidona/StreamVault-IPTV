@@ -287,6 +287,7 @@
     <string name="torrent_cache_capacity_reached">Torrent playback reached its temporary storage limit. Clear the cache or free device storage, then try again.</string>
     <string name="torrent_file_too_large">This file does not fit in the free storage. It needs %1$s, but only %2$s can be used. Free up space or choose a smaller source.</string>
     <string name="torrent_storage_check_failed">Available storage could not be checked. Torrent playback cannot continue safely.</string>
+    <string name="torrent_resolving_metadata">Getting torrent details…</string>
     <string name="nav_sports">Sports</string>
     <string name="stremio_new_episode_channel">New episode notifications</string>
     <string name="stremio_new_episode_count">New episodes: %1$d</string>

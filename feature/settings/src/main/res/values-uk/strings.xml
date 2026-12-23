@@ -148,8 +148,8 @@
     <string name="settings_auto_play_next_episode_subtitle">Показати 10-секундний відлік та автоматично перейти до наступного епізоду після завершення поточного.</string>
     <string name="settings_default_playback_speed">Швидкість відтворення за замовчуванням</string>
     <string name="settings_ethernet_quality_cap">Перевага якості Ethernet</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">Швидка повторна спроба при тимчасових збоях</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">Якщо пряма трансляція зривається, повторювати кожні 500 мс замість дедалі довших пауз.</string>
     <string name="settings_ffmpeg_compatibility_clear">Очистити засвоєні дані сумісності</string>
     <string name="settings_ffmpeg_compatibility_clear_value">Скинути</string>
     <string name="settings_ffmpeg_compatibility_memory">Запам’ятовувати виправлення сумісності</string>

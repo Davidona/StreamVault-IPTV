@@ -67,8 +67,8 @@
     <string name="setup_import_backup">Yedeği İçe Aktar</string>
     <string name="setup_info_stalker_body">Portal URL\'si ve sağlayıcı onaylı MAC adresi.</string>
     <string name="setup_stalker">Stalker</string>
-    <string name="settings_drive_signin">Sign in to Google Drive</string>
-    <string name="settings_drive_pull">Restore from Drive</string>
+    <string name="settings_drive_signin">Google Drive\'a giriş yap</string>
+    <string name="settings_drive_pull">Drive\'dan Geri Yükle</string>
     <string name="setup_import_from_drive">Drive\'dan İçe Aktar</string>
     <string name="setup_backup_none_found">Burada yedek bulunamadı. Yeniden yüklemeden önce kaydedilen yedekler listelenmeyebilir. Dosyaya göz atın, Google Drive\'dan geri yükleyin veya yedek dosyasını bir dosya yöneticisinden StreamVault ile açın.</string>
     <string name="setup_backup_browse">Dosyalara göz at</string>
@@ -382,6 +382,10 @@
     <string name="setup_sync_preparing_section">%1$s hazırlanıyor...</string>
     <string name="setup_sync_loading_live_channels">Canlı kanallar yükleniyor...</string>
     <string name="setup_sync_loading_live_channels_count">Canlı kanallar yükleniyor... %1$s içe aktarıldı</string>
+    <string name="setup_sync_loading_live_tv">Canlı TV kanalları yükleniyor...</string>
+    <string name="setup_sync_loading_live_tv_count">Canlı TV kanalları yükleniyor...\nİşlenen kanal: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Canlı TV kanalları kaydediliyor...</string>
+    <string name="setup_sync_live_tv_ready">Canlı TV hazır.</string>
     <string name="setup_sync_bulk_live_slow">Toplu canlı istek yavaş; bunun yerine kategoriler yükleniyor...</string>
     <string name="setup_sync_restoring_backup">Yedek seçimleri geri yükleniyor...</string>
     <string name="setup_sync_marking_index_stale">Mevcut dizin satırları eski olarak işaretleniyor...</string>
@@ -389,6 +393,7 @@
     <string name="setup_sync_preparing_index_rebuild">Dizin yeniden oluşturma hazırlanıyor...</string>
     <string name="setup_sync_loading_category">%1$s yükleniyor...</string>
     <string name="setup_sync_indexing_section">%1$s dizinleniyor...</string>
+    <string name="setup_sync_indexing_section_category">%1$s dizinleniyor: %2$s</string>
     <string name="setup_backup_section_providers">Sağlayıcılar</string>
     <string name="setup_backup_section_combined_m3u">Birleşik kaynaklar</string>
     <string name="setup_backup_section_epg_sources">EPG kaynakları</string>

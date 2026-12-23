@@ -95,8 +95,8 @@
     <string name="setup_username">Nama Pengguna</string>
     <string name="setup_password">Kata Laluan</string>
     <string name="setup_name">Nama</string>
-    <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
-    <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
+    <string name="settings_drive_signin">Log masuk ke Google Drive</string>
+    <string name="settings_drive_pull">Pulihkan dari Drive</string>
     <string name="setup_import_from_drive">Import dari Drive</string>
     <string name="setup_backup_none_found">Tiada sandaran ditemui di sini. Sandaran yang disimpan sebelum pemasangan semula mungkin tidak disenaraikan. Semak imbas fail, pulihkan daripada Google Drive atau buka fail sandaran dengan StreamVault daripada pengurus fail.</string>
     <string name="setup_backup_browse">Semak imbas fail</string>
@@ -382,6 +382,10 @@
     <string name="setup_sync_preparing_section">Menyediakan %1$s...</string>
     <string name="setup_sync_loading_live_channels">Memuatkan saluran langsung...</string>
     <string name="setup_sync_loading_live_channels_count">Memuatkan saluran langsung... %1$s diimport</string>
+    <string name="setup_sync_loading_live_tv">Memuatkan saluran TV Langsung...</string>
+    <string name="setup_sync_loading_live_tv_count">Memuatkan saluran TV Langsung...\nSaluran diproses: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Menyimpan saluran TV Langsung...</string>
+    <string name="setup_sync_live_tv_ready">TV Langsung sedia.</string>
     <string name="setup_sync_bulk_live_slow">Permintaan langsung pukal perlahan; memuatkan kategori sebagai ganti...</string>
     <string name="setup_sync_restoring_backup">Memulihkan pilihan sandaran...</string>
     <string name="setup_sync_marking_index_stale">Menandakan baris indeks sedia ada sebagai lapuk...</string>
@@ -389,6 +393,7 @@
     <string name="setup_sync_preparing_index_rebuild">Menyediakan pembinaan semula indeks...</string>
     <string name="setup_sync_loading_category">Memuatkan %1$s...</string>
     <string name="setup_sync_indexing_section">Mengindeks %1$s...</string>
+    <string name="setup_sync_indexing_section_category">Mengindeks %1$s: %2$s</string>
     <string name="setup_backup_section_providers">Penyedia</string>
     <string name="setup_backup_section_combined_m3u">Sumber gabungan</string>
     <string name="setup_backup_section_epg_sources">Sumber EPG</string>

@@ -285,6 +285,7 @@
     <string name="torrent_cache_capacity_reached">Luajtja e torrentit arriti kufirin e hapësirës së përkohshme. Pastro memorien ose liro hapësirë dhe provo përsëri.</string>
     <string name="torrent_file_too_large">Ky skedar nuk hyn në hapësirën e lirë. Kërkon %1$s, por mund të përdoren vetëm %2$s. Lironi hapësirë ose zgjidhni një burim më të vogël.</string>
     <string name="torrent_storage_check_failed">Nuk mund të kontrollohej hapësira e disponueshme. Luajtja e torrentit nuk mund të vazhdojë në mënyrë të sigurt.</string>
+    <string name="torrent_resolving_metadata">Po merren të dhënat e torrentit…</string>
     <string name="nav_extensions">Zgjerimet</string>
     <string name="nav_sports">Sport</string>
     <string name="stremio_new_episode_channel">Njoftime për episode të reja</string>

@@ -67,8 +67,8 @@
     <string name="setup_import_backup">Backup importieren</string>
     <string name="setup_info_stalker_body">Portal-URL und eine vom Anbieter genehmigte MAC-Adresse.</string>
     <string name="setup_stalker">Stalker</string>
-    <string name="settings_drive_signin">Sign in to Google Drive</string>
-    <string name="settings_drive_pull">Restore from Drive</string>
+    <string name="settings_drive_signin">Bei Google Drive anmelden</string>
+    <string name="settings_drive_pull">Von Drive wiederherstellen</string>
     <string name="setup_import_from_drive">Aus Drive importieren</string>
     <string name="setup_backup_none_found">Hier wurden keine Sicherungen gefunden. Vor einer Neuinstallation gespeicherte Sicherungen werden eventuell nicht angezeigt. Suche die Datei, stelle sie aus Google Drive wieder her oder öffne die Sicherungsdatei über einen Dateimanager mit StreamVault.</string>
     <string name="setup_backup_browse">Dateien durchsuchen</string>
@@ -382,6 +382,10 @@
     <string name="setup_sync_preparing_section">%1$s wird vorbereitet...</string>
     <string name="setup_sync_loading_live_channels">Live-Kanäle werden geladen...</string>
     <string name="setup_sync_loading_live_channels_count">Live-Kanäle werden geladen... %1$s importiert</string>
+    <string name="setup_sync_loading_live_tv">Live-TV-Sender werden geladen...</string>
+    <string name="setup_sync_loading_live_tv_count">Live-TV-Sender werden geladen...\nVerarbeitete Sender: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Live-TV-Sender werden gespeichert...</string>
+    <string name="setup_sync_live_tv_ready">Live-TV ist bereit.</string>
     <string name="setup_sync_bulk_live_slow">Die Massenabfrage für Live-Kanäle ist langsam; stattdessen werden Kategorien geladen...</string>
     <string name="setup_sync_restoring_backup">Backup-Auswahl wird wiederhergestellt...</string>
     <string name="setup_sync_marking_index_stale">Vorhandene Indexzeilen werden als veraltet markiert...</string>
@@ -389,6 +393,7 @@
     <string name="setup_sync_preparing_index_rebuild">Neuaufbau des Index wird vorbereitet...</string>
     <string name="setup_sync_loading_category">%1$s wird geladen...</string>
     <string name="setup_sync_indexing_section">%1$s wird indiziert...</string>
+    <string name="setup_sync_indexing_section_category">%1$s wird indiziert: %2$s</string>
     <string name="setup_backup_section_providers">Anbieter</string>
     <string name="setup_backup_section_combined_m3u">Kombinierte Quellen</string>
     <string name="setup_backup_section_epg_sources">EPG-Quellen</string>

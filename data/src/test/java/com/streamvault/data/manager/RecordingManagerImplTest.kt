@@ -64,6 +64,7 @@ import org.junit.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.argumentCaptor
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.doSuspendableAnswer
 import org.mockito.kotlin.atLeastOnce
 import org.mockito.kotlin.argThat
@@ -76,7 +77,7 @@ import org.mockito.kotlin.whenever
 
 class RecordingManagerImplTest {
 
-    private val context: Context = mock()
+    private val context: Context = mock { on { getString(any<Int>()) } doReturn "recording message" }
     private val providerDao: ProviderDao = mock()
     private val recordingScheduleDao: RecordingScheduleDao = mock()
     private val recordingRunDao: RecordingRunDao = mock()

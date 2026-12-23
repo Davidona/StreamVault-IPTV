@@ -232,6 +232,7 @@
     <string name="torrent_cache_capacity_reached">A reprodução do torrent atingiu o limite de armazenamento temporário. Limpe o cache ou libere espaço e tente novamente.</string>
     <string name="torrent_file_too_large">Este arquivo não cabe no armazenamento livre. Ele precisa de %1$s, mas só é possível usar %2$s. Libere espaço ou escolha uma fonte menor.</string>
     <string name="torrent_storage_check_failed">Não foi possível verificar o armazenamento disponível. A reprodução do torrent não pode continuar com segurança.</string>
+    <string name="torrent_resolving_metadata">Obtendo os detalhes do torrent…</string>
     <string name="nav_extensions">Extensões</string>
     <string name="nav_sports">Desporto</string>
     <string name="stremio_new_episode_channel">Notificações de novos episódios</string>

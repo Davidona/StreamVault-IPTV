@@ -148,8 +148,8 @@
     <string name="settings_auto_play_next_episode_subtitle">10 másodperces visszaszámlálást mutat és automatikusan a következő epizódra lép, amikor az aktuális véget ér.</string>
     <string name="settings_default_playback_speed">Alapértelmezett lejátszási sebesség</string>
     <string name="settings_ethernet_quality_cap">Ethernet minőségi preferencia</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">Gyors újrapróbálkozás átmeneti hibáknál</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">Élő lejátszási hiba esetén 500 ms-onként próbálja újra, egyre hosszabb várakozás helyett.</string>
     <string name="settings_ffmpeg_compatibility_clear">Tanult kompatibilitási adatok törlése</string>
     <string name="settings_ffmpeg_compatibility_clear_value">Visszaállítás</string>
     <string name="settings_ffmpeg_compatibility_memory">Kompatibilitási javítások megjegyzése</string>
