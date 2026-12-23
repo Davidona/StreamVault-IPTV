@@ -20,8 +20,9 @@ internal class CastBridgeSegmentStore(
 ) {
     sealed interface Mode {
         data class Live(
-            val windowSegments: Int = 8,
-            val maxBytes: Long = 48L * 1024 * 1024,
+            // Long enough to pause on the TV for a while; [maxBytes] shortens it for heavy streams.
+            val windowSegments: Int = 90,
+            val maxBytes: Long = 96L * 1024 * 1024,
             val waitMs: Long = 6_000L
         ) : Mode
 

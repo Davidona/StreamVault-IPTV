@@ -62,6 +62,16 @@ class CastBridgeSegmentStoreTest {
     }
 
     @Test
+    fun `the default live window keeps a minute and more for a paused receiver`() {
+        val store = CastBridgeSegmentStore(CastBridgeSegmentStore.Mode.Live())
+        store.putInit(0, byteArrayOf(1))
+        repeat(60) { store.addLiveSegment(0, 2_000_000L, discontinuity = false, bytes = byteArrayOf(2)) }
+
+        assertThat(store.liveSegmentCount).isEqualTo(60)
+        assertThat(store.read("live-0.m4s")).isNotNull()
+    }
+
+    @Test
     fun `target duration grows with the longest segment and never shrinks`() {
         val store = CastBridgeSegmentStore(CastBridgeSegmentStore.Mode.Live(windowSegments = 1))
         store.putInit(0, byteArrayOf(1))

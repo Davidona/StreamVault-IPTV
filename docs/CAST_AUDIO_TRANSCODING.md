@@ -58,7 +58,7 @@ provider ──HTTP──▶ phone: headless ExoPlayer (app's data-source stack)
    segmenter cut, which VOD needs for its fixed grid. Media3 gives only presentation times, so
    `VideoDtsAssigner` derives decode times from a reorder buffer of 8 samples.
 5. **Segment store and playlist.** Segments live in RAM.
-   - Live: a sliding window of 8 segments, capped at 48 MB, with `#EXT-X-MEDIA-SEQUENCE`. A source
+   - Live: a sliding window of up to 90 segments (about 3 minutes), capped at 96 MB, with `#EXT-X-MEDIA-SEQUENCE`. A source
      restart (retry, provider reconnect) adds `#EXT-X-DISCONTINUITY` and a new init segment.
    - VOD: see [VOD](#vod).
 
@@ -184,7 +184,7 @@ late, so the bridge's first connect uses the existing live retry policy (backoff
 failing at once. Provider credentials in the URL also no longer leave the phone.
 
 **Latency and memory.** Live delay grows by about 3 segments (6–10 s), plus about 5 s at startup.
-RAM is capped at 48 MB of segments.
+RAM is capped at 96 MB of segments.
 
 ## Feasibility: Media3 Transformer vs a custom pipeline
 
