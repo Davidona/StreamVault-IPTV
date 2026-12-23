@@ -232,6 +232,7 @@ All notable product changes are recorded in this document.
 - A device whose clock is slow or fast no longer loses its own newer watch progress when it syncs through Google Drive.
 - When the TV restore list cannot show an older backup, for example after reinstalling, the app now says why and lets you browse for the file.
 - Importing the same backup again while an earlier restore is still waiting for a sync now restores everything again, including providers you deleted in between.
+- Google Drive problems now show a clear message in your language instead of an internal code, and a full Drive is reported as such.
 
 ## [1.3.0]
 

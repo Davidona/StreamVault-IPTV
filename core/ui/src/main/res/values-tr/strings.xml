@@ -47,4 +47,13 @@
     <string name="stream_check_level_good">%1$s, iyi</string>
     <string name="stream_check_level_weak">%1$s, zayıf</string>
     <string name="file_picker_unavailable">Bu cihazda dosya seçici yok.</string>
+    <string name="drive_error_play_services">Google Play Hizmetleri bu cihazda kullanılamıyor, bu nedenle Google Drive burada kullanılamaz.</string>
+    <string name="drive_error_not_signed_in">Google Drive\'da oturum açmadınız.</string>
+    <string name="drive_error_no_backup">Google Drive\'da yedek bulunamadı.</string>
+    <string name="drive_error_network">Google Drive\'a ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="drive_error_auth">Google Drive erişimi reddedildi. Tekrar oturum açın.</string>
+    <string name="drive_error_export">Yedek oluşturulamadı.</string>
+    <string name="drive_error_import">Google Drive\'daki yedek okunamadı.</string>
+    <string name="drive_error_too_large">Dosya, Google Drive yedeği için çok büyük.</string>
+    <string name="drive_error_storage_full">Google Drive depolama alanınız dolu. Yer açıp tekrar deneyin.</string>
 </resources>

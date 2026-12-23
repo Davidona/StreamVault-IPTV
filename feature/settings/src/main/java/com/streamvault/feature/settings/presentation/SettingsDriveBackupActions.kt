@@ -1,5 +1,6 @@
 package com.streamvault.feature.settings.presentation
 
+import com.streamvault.core.ui.platform.driveErrorText
 import com.streamvault.domain.util.runSuspendCatching
 import androidx.activity.result.ActivityResultLauncher
 import android.content.Context
@@ -90,7 +91,7 @@ class SettingsDriveBackupActions(
                     }
                     is Result.Error -> state.copy(
                         driveIsBusy = false,
-                        userMessage = appContext.getString(R.string.settings_drive_msg_signin_failed, result.message)
+                        userMessage = appContext.getString(R.string.settings_drive_msg_signin_failed, appContext.driveErrorText(result.message))
                     )
                     is Result.Loading -> state.copy(driveIsBusy = false)
                 }
@@ -113,7 +114,7 @@ class SettingsDriveBackupActions(
                     is Result.Error -> state.copy(
                         driveIsBusy = false,
                         drivePendingSignIn = null,
-                        userMessage = appContext.getString(R.string.settings_drive_msg_signin_failed, result.message)
+                        userMessage = appContext.getString(R.string.settings_drive_msg_signin_failed, appContext.driveErrorText(result.message))
                     )
                     is Result.Loading -> state.copy(driveIsBusy = false)
                 }
@@ -149,7 +150,7 @@ class SettingsDriveBackupActions(
                         driveBackupOptions = emptyList(),
                         driveBackupManagementOptions = emptyList(),
                         pendingDriveCredentials = null,
-                        userMessage = appContext.getString(R.string.settings_drive_msg_signout_failed, result.message)
+                        userMessage = appContext.getString(R.string.settings_drive_msg_signout_failed, appContext.driveErrorText(result.message))
                     )
                     is Result.Loading -> state.copy(
                         driveIsBusy = false,
@@ -200,7 +201,7 @@ class SettingsDriveBackupActions(
                 uiState.update {
                     it.copy(
                         driveIsBusy = false,
-                        userMessage = appContext.getString(R.string.settings_drive_msg_push_failed, backupResult.message)
+                        userMessage = appContext.getString(R.string.settings_drive_msg_push_failed, appContext.driveErrorText(backupResult.message))
                     )
                 }
                 return@launch
@@ -324,7 +325,7 @@ class SettingsDriveBackupActions(
                     it.copy(
                         driveIsBusy = false,
                         driveBackupManagementOptions = emptyList(),
-                        userMessage = appContext.getString(R.string.settings_drive_msg_manage_failed, result.message),
+                        userMessage = appContext.getString(R.string.settings_drive_msg_manage_failed, appContext.driveErrorText(result.message)),
                     )
                 }
                 is Result.Loading -> uiState.update { it.copy(driveIsBusy = false) }
@@ -374,7 +375,7 @@ class SettingsDriveBackupActions(
                 is Result.Error -> uiState.update {
                     it.copy(
                         driveIsBusy = false,
-                        userMessage = appContext.getString(R.string.settings_drive_msg_delete_failed, result.message),
+                        userMessage = appContext.getString(R.string.settings_drive_msg_delete_failed, appContext.driveErrorText(result.message)),
                     )
                 }
                 is Result.Loading -> uiState.update { it.copy(driveIsBusy = false) }
@@ -390,7 +391,7 @@ class SettingsDriveBackupActions(
                     driveIsBusy = false,
                     driveBackupOptions = emptyList(),
                     pendingDriveCredentials = null,
-                    userMessage = appContext.getString(R.string.settings_drive_msg_pull_failed, pullResult.message)
+                    userMessage = appContext.getString(R.string.settings_drive_msg_pull_failed, appContext.driveErrorText(pullResult.message))
                 )
             }
             return
@@ -427,7 +428,7 @@ class SettingsDriveBackupActions(
     }
 
     private fun resultMessage(result: Result<*>): String = when (result) {
-        is Result.Error -> result.message
+        is Result.Error -> appContext.driveErrorText(result.message)
         is Result.Loading -> appContext.getString(R.string.settings_drive_reason_loading)
         is Result.Success -> appContext.getString(R.string.settings_drive_reason_unknown)
     }

@@ -47,4 +47,13 @@
     <string name="stream_check_level_good">%1$s，良好</string>
     <string name="stream_check_level_weak">%1$s，偏低</string>
     <string name="file_picker_unavailable">此设备上没有可用的文件选择器。</string>
+    <string name="drive_error_play_services">此设备不支持 Google Play 服务，因此无法使用 Google 云端硬盘。</string>
+    <string name="drive_error_not_signed_in">您尚未登录 Google 云端硬盘。</string>
+    <string name="drive_error_no_backup">在 Google 云端硬盘上未找到备份。</string>
+    <string name="drive_error_network">无法连接到 Google 云端硬盘。请检查网络连接后重试。</string>
+    <string name="drive_error_auth">对 Google 云端硬盘的访问被拒绝。请重新登录。</string>
+    <string name="drive_error_export">无法创建备份。</string>
+    <string name="drive_error_import">无法读取来自 Google 云端硬盘的备份。</string>
+    <string name="drive_error_too_large">文件过大，无法备份到 Google 云端硬盘。</string>
+    <string name="drive_error_storage_full">您的 Google 云端硬盘存储空间已满。请释放空间后重试。</string>
 </resources>

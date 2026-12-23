@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.streamvault.feature.provider.pairing.ProviderQrPairingManager
 import com.streamvault.feature.provider.pairing.ProviderQrPairingState
+import com.streamvault.core.ui.platform.driveErrorText
 import com.streamvault.domain.provider.ProviderSetupCancelledException
 import com.streamvault.domain.manager.BackupConflictStrategy
 import com.streamvault.domain.manager.BackupRestoreOutcome
@@ -130,7 +131,7 @@ class ProviderSetupViewModel @Inject constructor(
                 }
                 is DomainResult.Error -> {
                     _uiState.update {
-                        it.copy(error = appContext.getString(R.string.setup_drive_signin_unavailable, request.message))
+                        it.copy(error = appContext.getString(R.string.setup_drive_signin_unavailable, appContext.driveErrorText(request.message)))
                     }
                 }
                 is DomainResult.Loading -> Unit
@@ -239,7 +240,7 @@ class ProviderSetupViewModel @Inject constructor(
                 is DomainResult.Success -> Unit
                 is DomainResult.Error -> {
                     _uiState.update {
-                        it.copy(error = appContext.getString(R.string.setup_drive_signin_failed, signIn.message))
+                        it.copy(error = appContext.getString(R.string.setup_drive_signin_failed, appContext.driveErrorText(signIn.message)))
                     }
                 }
                 is DomainResult.Loading -> Unit
@@ -289,7 +290,7 @@ class ProviderSetupViewModel @Inject constructor(
                             syncProgress = null,
                             driveBackupOptions = emptyList(),
                             pendingDriveCredentials = null,
-                            error = appContext.getString(R.string.setup_drive_pull_failed, listResult.message)
+                            error = appContext.getString(R.string.setup_drive_pull_failed, appContext.driveErrorText(listResult.message))
                         )
                     }
                 }
@@ -342,7 +343,7 @@ class ProviderSetupViewModel @Inject constructor(
                             syncProgress = null,
                             driveBackupOptions = emptyList(),
                             pendingDriveCredentials = null,
-                            error = appContext.getString(R.string.setup_drive_pull_failed, pullResult.message)
+                            error = appContext.getString(R.string.setup_drive_pull_failed, appContext.driveErrorText(pullResult.message))
                         )
                     }
                 }

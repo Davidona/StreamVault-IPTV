@@ -47,4 +47,13 @@
     <string name="stream_check_level_good">%1$s, gut</string>
     <string name="stream_check_level_weak">%1$s, schwach</string>
     <string name="file_picker_unavailable">Auf diesem Gerät ist keine Dateiauswahl verfügbar.</string>
+    <string name="drive_error_play_services">Google Play-Dienste sind auf diesem Gerät nicht verfügbar, daher kann Google Drive hier nicht verwendet werden.</string>
+    <string name="drive_error_not_signed_in">Du bist nicht bei Google Drive angemeldet.</string>
+    <string name="drive_error_no_backup">Auf Google Drive wurde keine Sicherung gefunden.</string>
+    <string name="drive_error_network">Google Drive ist nicht erreichbar. Prüfe die Internetverbindung und versuche es erneut.</string>
+    <string name="drive_error_auth">Der Zugriff auf Google Drive wurde verweigert. Melde dich erneut an.</string>
+    <string name="drive_error_export">Die Sicherung konnte nicht erstellt werden.</string>
+    <string name="drive_error_import">Die Sicherung aus Google Drive konnte nicht gelesen werden.</string>
+    <string name="drive_error_too_large">Die Datei ist für eine Google Drive-Sicherung zu groß.</string>
+    <string name="drive_error_storage_full">Dein Google Drive-Speicher ist voll. Gib Speicherplatz frei und versuche es erneut.</string>
 </resources>
