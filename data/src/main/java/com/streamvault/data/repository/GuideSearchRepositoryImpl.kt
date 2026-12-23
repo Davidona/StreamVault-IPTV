@@ -96,7 +96,9 @@ class GuideSearchRepositoryImpl @Inject constructor(
             ).matching(scope).groupBy { it.guideKey.trim() }
             val externalWins = scope.policy != GuideSourcePolicy.PROVIDER_ONLY
             byKey.keys.chunked(MAX_KEYS_PER_QUERY).forEach { keys ->
-                guideSearchDao.getNativeGuideChannels(scope.providerId, keys, externalWins).forEach { channel ->
+                guideSearchDao.getNativeGuideChannels(
+                    scope.providerId, keys, externalWins, scope.now, scope.providerShiftMinutes
+                ).forEach { channel ->
                     listOfNotNull(channel.epgChannelId?.trim(), channel.streamId.takeIf { it > 0L }?.toString())
                         .distinct()
                         .flatMap { byKey[it].orEmpty() }

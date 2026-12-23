@@ -52,7 +52,10 @@ interface GuideSearchDao {
     )
     suspend fun getExternalGuideChannels(providerId: Long, guideKeys: List<String>): List<ExternalGuideChannel>
 
-    /** With [externalWins], channels mapped to an external guide are left out: they do not show the provider's. */
+    /**
+     * With [externalWins], channels are left out whose external guide has programmes that have not ended: they
+     * do not show the provider's. One whose external match is empty falls back to the provider's guide.
+     */
     @Query(
         """
         SELECT c.id AS channel_id, c.epg_channel_id, c.stream_id, c.epg_shift_minutes
@@ -64,6 +67,11 @@ interface GuideSearchDao {
               OR NOT EXISTS (
                   SELECT 1 FROM channel_epg_mappings m
                   WHERE m.provider_id = c.provider_id AND m.provider_channel_id = c.id AND m.source_type = 'EXTERNAL'
+                    AND EXISTS (
+                        SELECT 1 FROM epg_programmes p
+                        WHERE p.epg_source_id = m.epg_source_id AND p.xmltv_channel_id = m.xmltv_channel_id
+                          AND p.end_time > :now - (c.epg_shift_minutes + :providerShiftMinutes) * 60000
+                    )
               )
           )
         """
@@ -71,6 +79,8 @@ interface GuideSearchDao {
     suspend fun getNativeGuideChannels(
         providerId: Long,
         guideKeys: List<String>,
-        externalWins: Boolean
+        externalWins: Boolean,
+        now: Long,
+        providerShiftMinutes: Int
     ): List<NativeGuideChannel>
 }

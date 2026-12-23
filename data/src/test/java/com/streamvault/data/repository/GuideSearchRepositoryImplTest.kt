@@ -96,6 +96,18 @@ class GuideSearchRepositoryImplTest {
     }
 
     @Test
+    fun `reads the provider guide for a channel whose external match has nothing to show`() = runTest {
+        val empty = channel(1, epgId = "sport")
+        val ended = channel(2, epgId = "sport")
+        map(empty, "ext.empty")
+        map(ended, "ext.ended")
+        external("ext.ended", "Yesterday", -120, -60)
+        native("sport", "Arsenal v Chelsea", -30, 60)
+
+        assertThat(search("arsenal").last().ids()).containsExactly(empty, ended)
+    }
+
+    @Test
     fun `leaves out finished programmes, those over a day away and other providers`() = runTest {
         channel(1, epgId = "sport")
         channel(2, epgId = "sport", provider = OTHER_PROVIDER)
