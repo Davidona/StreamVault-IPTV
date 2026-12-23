@@ -267,7 +267,7 @@ private fun PlayerViewModel.switchToLiveVariant(updatedChannel: Channel, rawChan
             castInsteadOfPlaying(streamInfo, com.streamvault.core.navigation.PlaybackStartMode.START_OVER, requestVersion)
         } else {
             if (!preparePlayer(streamInfo.copy(title = streamInfo.title ?: currentTitle), requestVersion)) return@launch
-            playerEngine.play()
+            playIfForeground()
         }
         playerPreferencesCoordinator.setPreferredLiveVariant(
             providerId = updatedChannel.providerId,
@@ -311,7 +311,7 @@ fun PlayerViewModel.selectStreamFormat(formatUrl: String) {
                 return@launch
             }
             if (!preparePlayer(streamInfo.copy(title = streamInfo.title ?: currentTitle), requestVersion)) return@launch
-            playerEngine.play()
+            playIfForeground()
         }
     }
 }

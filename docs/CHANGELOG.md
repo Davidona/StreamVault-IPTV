@@ -530,6 +530,7 @@ All notable product changes are recorded in this document.
 - Webhooks no longer report a film or episode as completed when the server cut it off early; it is reported as stopped by an error.
 - On Android 16, Back on the "Resume?" question now behaves as it does elsewhere in the player, including asking before closing if you turned that on.
 - A plugin's stream started by the Live TV preview is now ended properly when the channel opens full screen on Fire TV or in another player app.
+- Picking another quality or stream format and then leaving the app at once no longer starts the channel playing in the background.
 
 ## [1.3.0]
 
