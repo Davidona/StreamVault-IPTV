@@ -5412,6 +5412,27 @@ class SyncManagerTest {
     }
 
     @Test
+    fun `refreshPlaylistCatalog_publishes_the_finished_sync_state`() = runTest {
+        val playlist = tempFolder.newFile("refresh.m3u")
+        playlist.writeText(
+            """
+            #EXTM3U
+            #EXTINF:-1 group-title="News",Channel
+            https://live.example.com/channel.ts
+            """.trimIndent()
+        )
+        val url = playlist.toURI().toString()
+        val provider = sampleProvider(ProviderType.M3U).copy(serverUrl = url, m3uUrl = url)
+        val mgr = buildManager(providerType = ProviderType.M3U, providerEntity = provider)
+
+        val result = mgr.refreshPlaylistCatalog(1L, null)
+        advanceUntilIdle()
+
+        assertThat(result.isSuccess).isTrue()
+        assertThat(mgr.currentSyncState(1L)).isInstanceOf(SyncState.Success::class.java)
+    }
+
+    @Test
     fun `sync_m3u_skipped_series_episodes_publish_success_with_notice`() = runTest {
         val playlist = tempFolder.newFile("series-playlist.m3u")
         playlist.writeText(

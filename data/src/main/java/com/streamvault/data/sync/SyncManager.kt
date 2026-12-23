@@ -1694,12 +1694,38 @@ class SyncManager @Inject constructor(
 
     private suspend fun refreshPlaylist(providerId: Long, live: Boolean, movies: Boolean, onProgress: ((String) -> Unit)?): Result<com.streamvault.domain.sync.ProviderSectionSyncResult> = withProviderLock(providerId) {
         val provider = loadCompatibilityProvider(providerId) ?: return@withProviderLock Result.error("Provider configuration is unavailable")
+        val progressSession = beginProgressSession(providerId)
+        publishSyncState(providerId, SyncState.Syncing(syncMessage(SyncMessageCode.PROGRESS_DOWNLOADING_PLAYLIST)))
         try {
             val outcome = m3uCatalogExecutor.refreshCatalog(provider, live, movies, onProgress)
+            updateSyncStatusMetadata(
+                providerId = providerId,
+                status = if (outcome.requiresPartialActivation) "PARTIAL" else "SUCCESS"
+            )
             recordRefreshedProviderRow(providerId, outcome.partial)
+            // Favorites and history from a restored backup wait for the items to exist.
+            progress(providerId, onProgress, syncMessage(SyncMessageCode.PROGRESS_RESTORING_BACKUP))
+            pendingBackupRestoreCoordinator?.applyForProvider(providerId, countAttempt = true)
+            publishSyncState(
+                providerId,
+                if (outcome.requiresPartialActivation) {
+                    SyncState.Partial("Playlist refresh completed with warnings", outcome.warnings)
+                } else {
+                    SyncState.Success(notices = outcome.warnings)
+                }
+            )
             Result.success(com.streamvault.domain.sync.ProviderSectionSyncResult(partial = outcome.partial, warnings = outcome.warnings, catalogChanged = true))
-        } catch (cancelled: CancellationException) { throw cancelled }
-        catch (error: Exception) { Result.error(syncErrorSanitizer.userMessage(error, "Playlist refresh failed"), error) }
+        } catch (cancelled: CancellationException) {
+            syncStatusPublicationCoordinator.resetRun(progressSession)
+            throw cancelled
+        } catch (error: Exception) {
+            val safeMessage = syncErrorSanitizer.userMessage(error, "Playlist refresh failed")
+            updateSyncStatusMetadata(providerId = providerId, status = syncFailureStatus(provider, error))
+            publishSyncState(providerId, SyncState.Error(safeMessage, error))
+            Result.error(safeMessage, error)
+        } finally {
+            finishProgressSession(progressSession)
+        }
     }
 
     override suspend fun refreshScheduledSection(providerId: Long, section: SyncRepairSection): Result<com.streamvault.domain.sync.ProviderSectionSyncResult> = executeSection(

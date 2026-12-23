@@ -345,6 +345,7 @@ All notable product changes are recorded in this document.
 - Channels in a playlist behind a redirect or short link now play when the playlist uses relative addresses.
 - Single stream links with a username and password, an underscore in the server name or unusual characters now play with the headers you entered.
 - A very long cookie or other header is now kept when you save a stream to a playlist.
+- Refreshing a playlist now shows that it is running and applies restored favorites and history straight away.
 
 ## [1.3.0]
 
