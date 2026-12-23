@@ -450,6 +450,7 @@ All notable product changes are recorded in this document.
 - Stalker portals whose guide is read channel by channel no longer lose it just because one channel has none.
 - A channel no longer shows the logo of a hand-picked guide match while the guide source setting ignores that match.
 - The last guide error in Settings is now shown in your language instead of an internal code and English text.
+- Refreshing only Live TV of a playlist now also picks up changes to the guide addresses in the playlist header.
 
 ## [1.3.0]
 

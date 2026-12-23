@@ -5700,6 +5700,32 @@ class SyncManagerTest {
     }
 
     @Test
+    fun `live only m3u refresh adds the guide named by the playlist header`() = runTest {
+        val guideUrl = "https://epg.example.com/header.xml"
+        val playlist = tempFolder.newFile("live-only-epg-playlist.m3u")
+        playlist.writeText(
+            """
+                #EXTM3U x-tvg-url="$guideUrl"
+                #EXTINF:-1 tvg-id="news",News
+                https://live.example.com/news.ts
+            """.trimIndent()
+        )
+        val provider = sampleProvider(ProviderType.M3U).copy(
+            serverUrl = playlist.toURI().toString(),
+            m3uUrl = playlist.toURI().toString(),
+            epgUrl = ""
+        )
+        val manager = buildManager(providerType = ProviderType.M3U, providerEntity = provider)
+
+        val result = manager.syncSection(1L, SyncRepairSection.LIVE)
+        advanceUntilIdle()
+
+        assertThat(result.isSuccess).isTrue()
+        verify(epgSourceRepo).addSource(eq("Playlist EPG 1"), eq(guideUrl), any(), anyOrNull(), eq(EpgSourceOrigin.PLAYLIST))
+        verify(epgSourceRepo).assignSourceToProvider(1L, 1L, 0)
+    }
+
+    @Test
     fun `sync_m3u_unassigns_only_playlist_origin_sources_the_header_no_longer_lists`() = runTest {
         val keptUrl = "https://epg.example.com/kept.xml"
         val playlist = tempFolder.newFile("origin-epg-playlist.m3u")

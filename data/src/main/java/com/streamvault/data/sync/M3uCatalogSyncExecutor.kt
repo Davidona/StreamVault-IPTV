@@ -194,9 +194,11 @@ internal class M3uCatalogSyncExecutor(
         val metadata = (syncMetadataRepository.getMetadata(provider.id) ?: SyncMetadata(provider.id))
             .copy(lastLiveSync = now, lastLiveSuccess = now, liveCount = stats.liveCount)
         syncMetadataRepository.updateMetadata(metadata)
+        val warnings = stats.warnings.toMutableList()
+        assignPlaylistEpgSources(provider, stats, warnings)
         return SyncOutcome(
-            partial = stats.warnings.any { !SyncMessages.isNotice(it) },
-            warnings = stats.warnings.distinct(),
+            partial = warnings.any { !SyncMessages.isNotice(it) },
+            warnings = warnings.distinct(),
             stagedMutations = stats.liveCount,
             activation = SyncActivation.ACTIVATED_CATALOG
         )
