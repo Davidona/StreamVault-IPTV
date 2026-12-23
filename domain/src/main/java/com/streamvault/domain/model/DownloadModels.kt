@@ -31,6 +31,7 @@ enum class DownloadSourceType {
 object DownloadFailureReasonCodes {
     const val NOT_A_VIDEO = "streamvault:download_reply_not_a_video"
     const val STREAM_ONLY = "streamvault:download_stream_only"
+    const val DRM_PROTECTED = "streamvault:download_drm_protected"
     const val STORAGE_FULL = "streamvault:download_storage_full"
     const val STORAGE = "streamvault:download_storage_error"
     const val NETWORK = "streamvault:download_network_error"
@@ -55,6 +56,7 @@ enum class DownloadProblem {
     NETWORK,
     NOT_A_VIDEO,
     STREAM_ONLY,
+    DRM_PROTECTED,
     WAITING_FOR_PLAYBACK,
     INTERRUPTED
 }
@@ -69,6 +71,7 @@ fun downloadProblemOf(storedReason: String?): DownloadProblem? = when (storedRea
     DownloadFailureReasonCodes.NETWORK -> DownloadProblem.NETWORK
     DownloadFailureReasonCodes.NOT_A_VIDEO -> DownloadProblem.NOT_A_VIDEO
     DownloadFailureReasonCodes.STREAM_ONLY -> DownloadProblem.STREAM_ONLY
+    DownloadFailureReasonCodes.DRM_PROTECTED -> DownloadProblem.DRM_PROTECTED
     DownloadFailureReasonCodes.WAITING_FOR_PLAYBACK -> DownloadProblem.WAITING_FOR_PLAYBACK
     DownloadFailureReasonCodes.HOST_LOST,
     DownloadFailureReasonCodes.SERVICE_TIMEOUT,

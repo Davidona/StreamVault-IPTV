@@ -31,6 +31,7 @@
   <string name="downloads_reason_network">网络连接有问题</string>
   <string name="downloads_reason_not_video">服务器没有发送视频</string>
   <string name="downloads_reason_stream_only">此内容只能在线播放</string>
+  <string name="downloads_reason_drm">此视频受 DRM 保护，无法下载</string>
   <string name="downloads_reason_waiting_playback">正在等待播放停止</string>
   <string name="downloads_reason_interrupted">下载已中断</string>
   <string name="downloads_item_title">未命名下载</string>

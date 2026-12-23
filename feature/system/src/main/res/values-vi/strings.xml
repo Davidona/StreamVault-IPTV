@@ -31,6 +31,7 @@
   <string name="downloads_reason_network">Sự cố kết nối mạng</string>
   <string name="downloads_reason_not_video">Máy chủ không gửi video</string>
   <string name="downloads_reason_stream_only">Nội dung này chỉ có thể xem trực tuyến</string>
+  <string name="downloads_reason_drm">Video này được bảo vệ bằng DRM nên không thể tải xuống</string>
   <string name="downloads_reason_waiting_playback">Đang chờ dừng phát</string>
   <string name="downloads_reason_interrupted">Quá trình tải xuống bị gián đoạn</string>
   <string name="downloads_item_title">Bản tải xuống không tên</string>

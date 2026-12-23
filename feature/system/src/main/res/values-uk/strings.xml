@@ -31,6 +31,7 @@
   <string name="downloads_reason_network">Проблема з підключенням до мережі</string>
   <string name="downloads_reason_not_video">Сервер не надіслав відео</string>
   <string name="downloads_reason_stream_only">Це можна лише дивитися онлайн</string>
+  <string name="downloads_reason_drm">Це відео захищене DRM, тому його не можна завантажити</string>
   <string name="downloads_reason_waiting_playback">Очікування зупинки відтворення</string>
   <string name="downloads_reason_interrupted">Завантаження було перервано</string>
   <string name="downloads_item_title">Завантаження без назви</string>

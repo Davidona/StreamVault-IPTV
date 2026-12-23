@@ -31,6 +31,7 @@
   <string name="downloads_reason_network">Problém se síťovým připojením</string>
   <string name="downloads_reason_not_video">Server neposlal video</string>
   <string name="downloads_reason_stream_only">Tento titul lze pouze streamovat</string>
+  <string name="downloads_reason_drm">Toto video je chráněno DRM, a proto ho nelze stáhnout</string>
   <string name="downloads_reason_waiting_playback">Čeká se na ukončení přehrávání</string>
   <string name="downloads_reason_interrupted">Stahování bylo přerušeno</string>
   <string name="downloads_item_title">Stahování bez názvu</string>

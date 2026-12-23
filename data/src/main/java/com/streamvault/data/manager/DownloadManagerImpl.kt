@@ -12,11 +12,13 @@ import android.webkit.MimeTypeMap
 import androidx.core.content.FileProvider
 import androidx.documentfile.provider.DocumentFile
 import com.streamvault.data.local.dao.DownloadDao
+import com.streamvault.data.local.dao.MovieDao
 import com.streamvault.data.local.entity.DownloadEntity
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.data.remote.http.useCancellableResponse
 import com.streamvault.data.remote.xtream.ResolvedStreamUrl
 import com.streamvault.data.remote.xtream.XtreamStreamUrlResolver
+import com.streamvault.data.repository.withM3uPlaybackMetadata
 import com.streamvault.data.util.runSuspendCatching
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.DownloadContentType
@@ -27,6 +29,7 @@ import com.streamvault.domain.model.DownloadStatus
 import com.streamvault.domain.util.StreamEntryUrlPolicy
 import com.streamvault.domain.model.DownloadSourceType
 import com.streamvault.domain.model.DownloadStorageConfig
+import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.manager.TorrentDownloadStreamResolver
 import com.streamvault.domain.repository.DownloadManager
@@ -66,6 +69,7 @@ import okhttp3.Request
 class DownloadManagerImpl @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val downloadDao: DownloadDao,
+    private val movieDao: MovieDao,
     private val preferencesRepository: PreferencesRepository,
     private val okHttpClient: OkHttpClient,
     private val xtreamStreamUrlResolver: XtreamStreamUrlResolver,
@@ -965,7 +969,7 @@ class DownloadManagerImpl @Inject constructor(
         ) {
             DownloadSourceType.PROVIDER -> {
                 val logicalUrl = entity.sourceStreamUrl?.takeIf { it.isNotBlank() } ?: entity.streamUrl
-                runSuspendCatching {
+                val resolved = runSuspendCatching {
                     xtreamStreamUrlResolver.resolveAndCommitMetadata(
                         url = logicalUrl,
                         fallbackProviderId = entity.providerId,
@@ -975,6 +979,7 @@ class DownloadManagerImpl @Inject constructor(
                         preferStableUrl = true
                     )
                 }.getOrNull()
+                withPlaylistHeaders(entity, resolved)
             }
             DownloadSourceType.DIRECT_URL -> ResolvedStreamUrl(
                 url = entity.streamUrl,
@@ -984,6 +989,28 @@ class DownloadManagerImpl @Inject constructor(
                 url = torrentDownloadStreamResolver.resolve(entity.streamUrl)
             )
         }
+    }
+
+    /** [resolved] with the headers the playlist entry carries, as playback sends them. */
+    private suspend fun withPlaylistHeaders(
+        entity: DownloadEntity,
+        resolved: ResolvedStreamUrl?
+    ): ResolvedStreamUrl? {
+        val metadata = playlistMetadata(entity) ?: return resolved
+        val base = resolved ?: ResolvedStreamUrl(url = entity.streamUrl)
+        val stream = StreamInfo(url = base.url, headers = base.headers, userAgent = base.userAgent)
+            .withM3uPlaybackMetadata(metadata)
+        // The saved file would still be encrypted and could not be played.
+        if (stream.drmInfo != null) throw DownloadDrmProtectedException()
+        return base.copy(headers = stream.headers, userAgent = stream.userAgent)
+    }
+
+    private suspend fun playlistMetadata(entity: DownloadEntity): String? {
+        if (entity.contentType != DownloadContentType.MOVIE) return null
+        // A refresh can give the movie a new row, so the stream id is the second way to find it.
+        val movie = movieDao.getById(entity.contentId)?.takeIf { it.providerId == entity.providerId }
+            ?: entity.sourceStreamId?.let { movieDao.getByStreamId(entity.providerId, it) }
+        return movie?.playbackMetadataJson
     }
 
     private fun DownloadContentType.toPlaybackContentType(): ContentType = when (this) {

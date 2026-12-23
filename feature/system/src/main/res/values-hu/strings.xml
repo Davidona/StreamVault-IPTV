@@ -31,6 +31,7 @@
   <string name="downloads_reason_network">Hálózati kapcsolati probléma</string>
   <string name="downloads_reason_not_video">A kiszolgáló nem küldött videót</string>
   <string name="downloads_reason_stream_only">Ez a cím csak streamelhető</string>
+  <string name="downloads_reason_drm">A videó DRM-védelemmel rendelkezik, ezért nem tölthető le</string>
   <string name="downloads_reason_waiting_playback">Várakozás a lejátszás leállítására</string>
   <string name="downloads_reason_interrupted">A letöltés megszakadt</string>
   <string name="downloads_item_title">Cím nélküli letöltés</string>

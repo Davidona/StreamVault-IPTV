@@ -31,6 +31,7 @@
   <string name="downloads_reason_network">Problem s mrežnom vezom</string>
   <string name="downloads_reason_not_video">Poslužitelj nije poslao videozapis</string>
   <string name="downloads_reason_stream_only">Ovaj se naslov može samo strujati</string>
+  <string name="downloads_reason_drm">Ovaj je videozapis zaštićen DRM-om pa se ne može preuzeti</string>
   <string name="downloads_reason_waiting_playback">Čeka se zaustavljanje reprodukcije</string>
   <string name="downloads_reason_interrupted">Preuzimanje je prekinuto</string>
   <string name="downloads_item_title">Preuzimanje bez naslova</string>

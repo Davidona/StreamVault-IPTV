@@ -31,6 +31,7 @@
   <string name="downloads_reason_network">नेटवर्क कनेक्शन में समस्या</string>
   <string name="downloads_reason_not_video">सर्वर ने वीडियो नहीं भेजा</string>
   <string name="downloads_reason_stream_only">यह शीर्षक सिर्फ़ स्ट्रीम किया जा सकता है</string>
+  <string name="downloads_reason_drm">यह वीडियो DRM से सुरक्षित है, इसलिए इसे डाउनलोड नहीं किया जा सकता</string>
   <string name="downloads_reason_waiting_playback">प्लेबैक रुकने का इंतज़ार है</string>
   <string name="downloads_reason_interrupted">डाउनलोड बाधित हुआ</string>
   <string name="downloads_item_title">बिना शीर्षक डाउनलोड</string>

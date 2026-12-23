@@ -31,6 +31,7 @@
   <string name="downloads_reason_network">Masalah sambungan rangkaian</string>
   <string name="downloads_reason_not_video">Pelayan tidak menghantar video</string>
   <string name="downloads_reason_stream_only">Tajuk ini hanya boleh distrim</string>
+  <string name="downloads_reason_drm">Video ini dilindungi DRM, jadi ia tidak boleh dimuat turun</string>
   <string name="downloads_reason_waiting_playback">Menunggu main balik berhenti</string>
   <string name="downloads_reason_interrupted">Muat turun terganggu</string>
   <string name="downloads_item_title">Muat turun tanpa tajuk</string>

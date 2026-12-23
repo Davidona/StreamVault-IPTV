@@ -31,6 +31,7 @@
   <string name="downloads_reason_network">Problem z połączeniem sieciowym</string>
   <string name="downloads_reason_not_video">Serwer nie wysłał filmu</string>
   <string name="downloads_reason_stream_only">Ten tytuł można tylko odtwarzać strumieniowo</string>
+  <string name="downloads_reason_drm">Ten film jest chroniony przez DRM, więc nie można go pobrać</string>
   <string name="downloads_reason_waiting_playback">Czeka na zakończenie odtwarzania</string>
   <string name="downloads_reason_interrupted">Pobieranie zostało przerwane</string>
   <string name="downloads_item_title">Pobieranie bez tytułu</string>

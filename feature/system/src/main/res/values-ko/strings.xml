@@ -31,6 +31,7 @@
   <string name="downloads_reason_network">네트워크 연결에 문제가 있습니다</string>
   <string name="downloads_reason_not_video">서버가 동영상을 보내지 않았습니다</string>
   <string name="downloads_reason_stream_only">이 작품은 스트리밍만 가능합니다</string>
+  <string name="downloads_reason_drm">이 동영상은 DRM으로 보호되어 있어 다운로드할 수 없습니다</string>
   <string name="downloads_reason_waiting_playback">재생이 멈추기를 기다리는 중</string>
   <string name="downloads_reason_interrupted">다운로드가 중단되었습니다</string>
   <string name="downloads_item_title">제목 없는 다운로드</string>

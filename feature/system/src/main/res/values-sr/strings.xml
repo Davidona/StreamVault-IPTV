@@ -31,6 +31,7 @@
   <string name="downloads_reason_network">Проблем са мрежном везом</string>
   <string name="downloads_reason_not_video">Сервер није послао видео</string>
   <string name="downloads_reason_stream_only">Овај наслов може само да се стримује</string>
+  <string name="downloads_reason_drm">Овај видео је заштићен DRM-ом, па не може да се преузме</string>
   <string name="downloads_reason_waiting_playback">Чека се заустављање репродукције</string>
   <string name="downloads_reason_interrupted">Преузимање је прекинуто</string>
   <string name="downloads_item_title">Преузимање без наслова</string>

@@ -31,6 +31,7 @@
   <string name="downloads_reason_network">ネットワーク接続に問題があります</string>
   <string name="downloads_reason_not_video">サーバーから動画が送られませんでした</string>
   <string name="downloads_reason_stream_only">この作品はストリーミング専用です</string>
+  <string name="downloads_reason_drm">この動画はDRMで保護されているため、ダウンロードできません</string>
   <string name="downloads_reason_waiting_playback">再生の停止を待っています</string>
   <string name="downloads_reason_interrupted">ダウンロードが中断されました</string>
   <string name="downloads_item_title">無題のダウンロード</string>

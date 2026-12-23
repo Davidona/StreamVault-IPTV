@@ -31,6 +31,7 @@
   <string name="downloads_reason_network">Verkkoyhteydessä on ongelma</string>
   <string name="downloads_reason_not_video">Palvelin ei lähettänyt videota</string>
   <string name="downloads_reason_stream_only">Tätä nimikettä voi vain suoratoistaa</string>
+  <string name="downloads_reason_drm">Video on DRM-suojattu, joten sitä ei voi ladata</string>
   <string name="downloads_reason_waiting_playback">Odotetaan toiston päättymistä</string>
   <string name="downloads_reason_interrupted">Lataus keskeytyi</string>
   <string name="downloads_item_title">Nimetön lataus</string>

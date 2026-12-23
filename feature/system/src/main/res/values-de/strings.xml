@@ -31,6 +31,7 @@
   <string name="downloads_reason_network">Problem mit der Netzwerkverbindung</string>
   <string name="downloads_reason_not_video">Der Server hat kein Video gesendet</string>
   <string name="downloads_reason_stream_only">Dieser Titel kann nur gestreamt werden</string>
+  <string name="downloads_reason_drm">Dieses Video ist DRM-geschützt und kann daher nicht heruntergeladen werden</string>
   <string name="downloads_reason_waiting_playback">Wartet auf das Ende der Wiedergabe</string>
   <string name="downloads_reason_interrupted">Der Download wurde unterbrochen</string>
   <string name="downloads_item_title">Unbenannter Download</string>

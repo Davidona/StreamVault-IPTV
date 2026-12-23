@@ -31,6 +31,7 @@
   <string name="downloads_reason_network">Problemă de conexiune la rețea</string>
   <string name="downloads_reason_not_video">Serverul nu a trimis un videoclip</string>
   <string name="downloads_reason_stream_only">Acest titlu poate fi doar redat online</string>
+  <string name="downloads_reason_drm">Acest videoclip este protejat prin DRM și nu poate fi descărcat</string>
   <string name="downloads_reason_waiting_playback">Se așteaptă oprirea redării</string>
   <string name="downloads_reason_interrupted">Descărcarea a fost întreruptă</string>
   <string name="downloads_item_title">Descărcare fără titlu</string>

@@ -30,6 +30,7 @@
   <string name="downloads_reason_network">Problema de ligação à rede</string>
   <string name="downloads_reason_not_video">O servidor não enviou um vídeo</string>
   <string name="downloads_reason_stream_only">Este título só pode ser visto por streaming</string>
+  <string name="downloads_reason_drm">Este vídeo está protegido por DRM e não pode ser transferido</string>
   <string name="downloads_reason_waiting_playback">A aguardar o fim da reprodução</string>
   <string name="downloads_reason_interrupted">A transferência foi interrompida</string>
   <string name="downloads_item_title">Download sem título</string>

@@ -31,6 +31,7 @@
   <string name="downloads_reason_network">การเชื่อมต่อเครือข่ายมีปัญหา</string>
   <string name="downloads_reason_not_video">เซิร์ฟเวอร์ไม่ได้ส่งวิดีโอ</string>
   <string name="downloads_reason_stream_only">เรื่องนี้รับชมแบบสตรีมได้เท่านั้น</string>
+  <string name="downloads_reason_drm">วิดีโอนี้มีการป้องกันด้วย DRM จึงดาวน์โหลดไม่ได้</string>
   <string name="downloads_reason_waiting_playback">กำลังรอให้การเล่นหยุด</string>
   <string name="downloads_reason_interrupted">การดาวน์โหลดถูกขัดจังหวะ</string>
   <string name="downloads_item_title">การดาวน์โหลดที่ไม่มีชื่อ</string>

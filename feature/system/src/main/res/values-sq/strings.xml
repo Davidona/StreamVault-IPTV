@@ -31,6 +31,7 @@
   <string name="downloads_reason_network">Problem me lidhjen e rrjetit</string>
   <string name="downloads_reason_not_video">Serveri nuk dërgoi video</string>
   <string name="downloads_reason_stream_only">Ky titull mund të transmetohet vetëm drejtpërdrejt</string>
+  <string name="downloads_reason_drm">Kjo video mbrohet me DRM, prandaj nuk mund të shkarkohet</string>
   <string name="downloads_reason_waiting_playback">Po pritet të ndalojë luajtja</string>
   <string name="downloads_reason_interrupted">Shkarkimi u ndërpre</string>
   <string name="downloads_item_title">Shkarkim pa titull</string>

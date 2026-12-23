@@ -260,6 +260,7 @@ All notable product changes are recorded in this document.
 - Downloads now say why they failed or paused (storage full, access refused, file not found and more), and you get a notification when one finishes or fails.
 - Watching through Android TV Live Channels now recovers from repeated stream drops and short network errors instead of showing the channel as unavailable until you retune.
 - Renaming a stream in your own playlist no longer turns it into a new channel that loses its hidden state, custom order and guide choice.
+- Downloading a playlist movie that needs its own headers now works, and a DRM-protected one says why it cannot be downloaded.
 
 ## [1.3.0]
 

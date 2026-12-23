@@ -31,6 +31,7 @@
   <string name="downloads_reason_network">Masalah koneksi jaringan</string>
   <string name="downloads_reason_not_video">Server tidak mengirim video</string>
   <string name="downloads_reason_stream_only">Judul ini hanya bisa di-streaming</string>
+  <string name="downloads_reason_drm">Video ini dilindungi DRM sehingga tidak dapat diunduh</string>
   <string name="downloads_reason_waiting_playback">Menunggu pemutaran berhenti</string>
   <string name="downloads_reason_interrupted">Unduhan terputus</string>
   <string name="downloads_item_title">Unduhan tanpa judul</string>

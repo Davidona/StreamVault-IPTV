@@ -31,6 +31,7 @@
   <string name="downloads_reason_network">May problema sa koneksyon sa network</string>
   <string name="downloads_reason_not_video">Hindi nagpadala ng video ang server</string>
   <string name="downloads_reason_stream_only">Mai-stream lang ang pamagat na ito</string>
+  <string name="downloads_reason_drm">Protektado ng DRM ang video na ito kaya hindi ito mada-download</string>
   <string name="downloads_reason_waiting_playback">Hinihintay na huminto ang playback</string>
   <string name="downloads_reason_interrupted">Naantala ang pag-download</string>
   <string name="downloads_item_title">Walang pamagat na download</string>

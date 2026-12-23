@@ -50,6 +50,7 @@
   <string name="downloads_reason_network">Network connection problem</string>
   <string name="downloads_reason_not_video">The server did not send a video</string>
   <string name="downloads_reason_stream_only">This title can only be streamed</string>
+  <string name="downloads_reason_drm">This video is DRM protected, so it cannot be downloaded</string>
   <string name="downloads_reason_waiting_playback">Waiting for playback to stop</string>
   <string name="downloads_reason_interrupted">The download was interrupted</string>
   <string name="downloads_item_title">Untitled download</string>

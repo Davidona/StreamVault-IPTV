@@ -31,6 +31,7 @@
   <string name="downloads_reason_network">Problem med netværksforbindelsen</string>
   <string name="downloads_reason_not_video">Serveren sendte ikke en video</string>
   <string name="downloads_reason_stream_only">Denne titel kan kun streames</string>
+  <string name="downloads_reason_drm">Videoen er DRM-beskyttet og kan derfor ikke downloades</string>
   <string name="downloads_reason_waiting_playback">Venter på, at afspilningen stopper</string>
   <string name="downloads_reason_interrupted">Downloaden blev afbrudt</string>
   <string name="downloads_item_title">Download uden titel</string>

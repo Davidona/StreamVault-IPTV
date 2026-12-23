@@ -126,6 +126,9 @@ internal class DownloadRejectedReplyException(reason: String) : IOException(reas
 /** The source is a streaming manifest, not a file: asking again changes nothing. */
 internal class DownloadStreamOnlyException : Exception(DownloadFailureReasonCodes.STREAM_ONLY)
 
+/** The stream is encrypted: a copy of it could not be played. */
+internal class DownloadDrmProtectedException : Exception(DownloadFailureReasonCodes.DRM_PROTECTED)
+
 internal const val DOWNLOAD_SNIFF_BYTES = 512
 
 /** For a reply [isVideoReply] refused: whether it was an HLS or DASH manifest. */
@@ -165,7 +168,9 @@ private val GONE_HTTP_CODES = setOf(404, 410)
 
 internal fun classifyDownloadFailure(error: Throwable, networkAvailable: Boolean): DownloadFailureKind {
     if (isPermanentDownloadStorageFailure(error)) return DownloadFailureKind.PERMANENT
-    if (error is DownloadStreamOnlyException) return DownloadFailureKind.BLOCKED
+    if (error is DownloadStreamOnlyException || error is DownloadDrmProtectedException) {
+        return DownloadFailureKind.BLOCKED
+    }
     if (error is HttpDownloadException) {
         return when {
             error.code in GONE_HTTP_CODES -> DownloadFailureKind.PERMANENT
@@ -193,7 +198,7 @@ internal fun storedDownloadFailureReason(error: Throwable, networkAvailable: Boo
         full -> DownloadFailureReasonCodes.STORAGE_FULL
         isPermanentDownloadStorageFailure(error) -> DownloadFailureReasonCodes.STORAGE
         error is HttpDownloadException || error is DownloadStreamOnlyException ||
-            error is DownloadRejectedReplyException -> error.message.orEmpty()
+            error is DownloadRejectedReplyException || error is DownloadDrmProtectedException -> error.message.orEmpty()
         !networkAvailable || error is SocketException || error is InterruptedIOException ||
             error is UnknownHostException || error is SSLException || error is EOFException ||
             error is ProtocolException -> DownloadFailureReasonCodes.NETWORK

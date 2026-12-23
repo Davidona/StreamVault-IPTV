@@ -44,6 +44,7 @@
   <string name="downloads_reason_network">مشکل در اتصال شبکه</string>
   <string name="downloads_reason_not_video">سرور ویدیویی نفرستاد</string>
   <string name="downloads_reason_stream_only">این عنوان فقط قابل پخش آنلاین است</string>
+  <string name="downloads_reason_drm">این ویدیو با DRM محافظت شده است و نمی‌توان آن را بارگیری کرد</string>
   <string name="downloads_reason_waiting_playback">در انتظار توقف پخش</string>
   <string name="downloads_reason_interrupted">دانلود قطع شد</string>
   <string name="downloads_item_title">دانلود بدون عنوان</string>

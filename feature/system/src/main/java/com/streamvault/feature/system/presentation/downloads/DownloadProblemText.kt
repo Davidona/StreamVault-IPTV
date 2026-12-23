@@ -20,6 +20,7 @@ fun downloadProblemTextRes(problem: DownloadProblem): Int = when (problem) {
     DownloadProblem.NETWORK -> R.string.downloads_reason_network
     DownloadProblem.NOT_A_VIDEO -> R.string.downloads_reason_not_video
     DownloadProblem.STREAM_ONLY -> R.string.downloads_reason_stream_only
+    DownloadProblem.DRM_PROTECTED -> R.string.downloads_reason_drm
     DownloadProblem.WAITING_FOR_PLAYBACK -> R.string.downloads_reason_waiting_playback
     DownloadProblem.INTERRUPTED -> R.string.downloads_reason_interrupted
 }

@@ -31,6 +31,7 @@
   <string name="downloads_reason_network">Probleem met de netwerkverbinding</string>
   <string name="downloads_reason_not_video">De server heeft geen video gestuurd</string>
   <string name="downloads_reason_stream_only">Deze titel kan alleen worden gestreamd</string>
+  <string name="downloads_reason_drm">Deze video is beveiligd met DRM en kan daarom niet worden gedownload</string>
   <string name="downloads_reason_waiting_playback">Wacht tot het afspelen stopt</string>
   <string name="downloads_reason_interrupted">De download is onderbroken</string>
   <string name="downloads_item_title">Naamloze download</string>

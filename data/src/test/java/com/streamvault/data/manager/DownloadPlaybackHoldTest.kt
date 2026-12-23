@@ -62,6 +62,7 @@ class DownloadPlaybackHoldTest {
         manager = DownloadManagerImpl(
             context = context,
             downloadDao = database.downloadDao(),
+            movieDao = org.mockito.kotlin.mock(),
             preferencesRepository = preferences,
             okHttpClient = OkHttpClient(),
             xtreamStreamUrlResolver = mock<XtreamStreamUrlResolver>(),

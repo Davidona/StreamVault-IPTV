@@ -31,6 +31,7 @@
   <string name="downloads_reason_network">Problem med nätverksanslutningen</string>
   <string name="downloads_reason_not_video">Servern skickade ingen video</string>
   <string name="downloads_reason_stream_only">Den här titeln kan bara strömmas</string>
+  <string name="downloads_reason_drm">Videon är DRM-skyddad och kan därför inte laddas ned</string>
   <string name="downloads_reason_waiting_playback">Väntar på att uppspelningen ska stoppas</string>
   <string name="downloads_reason_interrupted">Nedladdningen avbröts</string>
   <string name="downloads_item_title">Namnlös nedladdning</string>

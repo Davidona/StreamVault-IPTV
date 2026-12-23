@@ -31,6 +31,7 @@
   <string name="downloads_reason_network">Проблем с мрежовата връзка</string>
   <string name="downloads_reason_not_video">Сървърът не изпрати видео</string>
   <string name="downloads_reason_stream_only">Това заглавие може само да се гледа онлайн</string>
+  <string name="downloads_reason_drm">Това видео е защитено с DRM и не може да бъде изтеглено</string>
   <string name="downloads_reason_waiting_playback">Изчаква спиране на възпроизвеждането</string>
   <string name="downloads_reason_interrupted">Изтеглянето беше прекъснато</string>
   <string name="downloads_item_title">Изтегляне без заглавие</string>
