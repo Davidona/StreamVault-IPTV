@@ -15,7 +15,7 @@
       <item quantity="other">%1$d פריטים הוכנו</item>
   </plurals>
   <string name="welcome_tagline">IPTV פרימיום לסלון</string>
-  <string name="welcome_subtitle">הישען אחורה אל ערוצים חיים, צפייה בהתעדכנות, סרטים וסדרות עם חווית Android TV של צד ראשון.</string>
+  <string name="welcome_subtitle">הישען אחורה אל ערוצי שידור חי, צפייה בהתעדכנות, סרטים וסדרות עם חווית Android TV של צד ראשון.</string>
   <string name="settings_cancel">בטל</string>
   <string name="nav_downloads">הורדות</string>
   <string name="downloads_loading">טוען הורדות...</string>
