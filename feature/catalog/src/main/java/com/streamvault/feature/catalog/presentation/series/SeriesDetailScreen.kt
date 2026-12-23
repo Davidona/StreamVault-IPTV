@@ -241,8 +241,16 @@ fun SeriesDetailScreen(
         onSeasonSelected = viewModel::selectSeason,
         episodeVersions = uiState.episodeVersions,
         onSelectEpisodeVersion = viewModel::selectEpisodeVersion,
-        onEpisodeClick = { episode -> onEpisodeClick(episode, series.sourceFor(episode)) },
-        onResumeClick = onResumeClick ?: { episode -> onEpisodeClick(episode, series.sourceFor(episode)) },
+        onEpisodeClick = { episode ->
+            runWithPin({ viewModel.episodeRequiresPin(episode) }) {
+                onEpisodeClick(episode, series.sourceFor(episode))
+            }
+        },
+        onResumeClick = { episode ->
+            runWithPin({ viewModel.episodeRequiresPin(episode) }) {
+                onResumeClick?.invoke(episode) ?: onEpisodeClick(episode, series.sourceFor(episode))
+            }
+        },
         onCopyEpisodeUrl = { episode ->
             when (val result = viewModel.resolveCopyStreamUrl(episode)) {
                 is Result.Success -> result.data
@@ -253,8 +261,14 @@ fun SeriesDetailScreen(
         onDownloadEpisode = { episode ->
             viewModel.downloadEpisode(episode)
         },
-        onCastResumeEpisode = viewModel::castResumeEpisode,
-        onCastEpisode = viewModel::castEpisode,
+        onCastResumeEpisode = {
+            uiState.resumeEpisode?.let { episode ->
+                runWithPin({ viewModel.episodeRequiresPin(episode) }) { viewModel.castEpisode(episode) }
+            }
+        },
+        onCastEpisode = { episode ->
+            runWithPin({ viewModel.episodeRequiresPin(episode) }) { viewModel.castEpisode(episode) }
+        },
         onBack = onBack
     )
     if (ratingDialogOpen) {

@@ -602,6 +602,16 @@ class SeriesDetailViewModel @Inject constructor(
     suspend fun versionRequiresPin(rawSeriesId: Long): Boolean =
         rawSeriesId != _uiState.value.series?.id && vodParentalAccess.requiresPinForSeries(rawSeriesId)
 
+    /**
+     * Episodes can be merged in from another version of the series, in another category. A protected
+     * version needs the PIN, unless the series on screen is protected itself and so was already unlocked.
+     */
+    suspend fun episodeRequiresPin(episode: Episode): Boolean {
+        val open = _uiState.value.series ?: return false
+        return episode.seriesId > 0L && episode.seriesId != open.id &&
+            vodParentalAccess.requiresPinForSeries(episode.seriesId) && !vodParentalAccess.requiresPin(open)
+    }
+
     fun toggleFavorite() {
         val series = _uiState.value.series ?: return
         viewModelScope.launch {
@@ -761,10 +771,6 @@ class SeriesDetailViewModel @Inject constructor(
                 Result.Loading -> Unit
             }
         }
-    }
-
-    fun castResumeEpisode() {
-        _uiState.value.resumeEpisode?.let(::castEpisode)
     }
 
     fun castEpisode(episode: Episode) {

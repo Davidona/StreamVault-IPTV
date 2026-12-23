@@ -511,6 +511,7 @@ All notable product changes are recorded in this document.
 - On portals with one combined movies and series screen, locked and adult categories and titles opened without the parental PIN. They now ask for it.
 - The "Related" row on a movie page, and the copies of a movie or series from other providers, opened locked and adult titles without the parental PIN. They now ask for it, and at Private and Hidden "Related" no longer lists them.
 - Switching to another version of a movie or series that is locked or adult now asks for the parental PIN.
+- A series page could play episodes taken from a locked or adult version of the series without the parental PIN. It now asks for it.
 
 ## [1.3.0]
 

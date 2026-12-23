@@ -8,6 +8,15 @@ import com.streamvault.domain.manager.ParentalControlManager
 import com.streamvault.domain.manager.ParentalControlSessionState
 import com.streamvault.domain.manager.ParentalControlSessionStore
 import com.streamvault.domain.model.Category
+import com.streamvault.domain.repository.VodCopyRepository
+import com.streamvault.domain.repository.PlaybackHistoryRepository
+import com.streamvault.domain.repository.FavoriteRepository
+import com.streamvault.domain.repository.ExternalRatingsRepository
+import com.streamvault.domain.model.Result
+import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.model.LegacyProvider
+import com.streamvault.domain.model.ExternalRatings
+import com.streamvault.domain.model.Episode
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.Series
 import com.streamvault.domain.model.VodCopy
@@ -27,6 +36,9 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
+import org.mockito.kotlin.any
+import org.mockito.kotlin.anyOrNull
+import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 
@@ -53,10 +65,28 @@ class SeriesDetailViewModelParentalTest {
     private fun series(id: Long, providerId: Long = 2L, categoryId: Long = 8L) =
         Series(id = id, name = "Show", providerId = providerId, categoryId = categoryId)
 
-    private fun viewModel(level: Int): SeriesDetailViewModel {
+    private fun viewModel(level: Int, shown: Series? = null): SeriesDetailViewModel {
         val providerRepository: ProviderRepository = mock()
         val castPort: CatalogCastPort = mock()
-        whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(null))
+        whenever(providerRepository.getActiveProvider()).thenReturn(
+            flowOf(shown?.let { LegacyProvider(id = 2L, name = "P", type = ProviderType.XTREAM_CODES, serverUrl = "") })
+        )
+        val history: PlaybackHistoryRepository = mock()
+        val favorites: FavoriteRepository = mock()
+        val ratings: ExternalRatingsRepository = mock()
+        val copies: VodCopyRepository = mock()
+        runBlocking {
+            if (shown != null) {
+                whenever(seriesRepository.getSeriesById(shown.id)).thenReturn(shown)
+                whenever(seriesRepository.getSeriesDetails(eq(2L), eq(shown.id), anyOrNull()))
+                    .thenReturn(Result.success(shown))
+            }
+            whenever(history.getUnwatchedCount(any(), any())).thenReturn(flowOf(0))
+            whenever(history.getRecentlyWatchedByProvider(any(), any())).thenReturn(flowOf(emptyList()))
+            whenever(favorites.isFavorite(any(), any(), any())).thenReturn(false)
+            whenever(ratings.getRatings(any())).thenReturn(Result.success(ExternalRatings.unavailable()))
+            whenever(copies.otherSeriesCopies(any())).thenReturn(emptyList())
+        }
         whenever(castPort.playbackEvents).thenReturn(MutableSharedFlow())
         whenever(preferences.parentalControlLevel).thenReturn(flowOf(level))
         whenever(categoryRepository.getCategories(2L)).thenReturn(
@@ -64,12 +94,12 @@ class SeriesDetailViewModelParentalTest {
         )
         return SeriesDetailViewModel(
             appContext = mock(),
-            savedStateHandle = SavedStateHandle(mapOf("seriesId" to 10L)),
+            savedStateHandle = SavedStateHandle(mapOf("seriesId" to (shown?.id ?: 10L))),
             seriesRepository = seriesRepository,
             providerRepository = providerRepository,
-            playbackHistoryRepository = mock(),
-            externalRatingsRepository = mock(),
-            favoriteRepository = mock(),
+            playbackHistoryRepository = history,
+            externalRatingsRepository = ratings,
+            favoriteRepository = favorites,
             preferencesRepository = preferences,
             streamPreparer = mock(),
             downloadManager = mock(),
@@ -79,7 +109,7 @@ class SeriesDetailViewModelParentalTest {
             traktFavorites = NoopTraktFavorites(),
             traktRatings = NoopTraktRatings(),
             traktShowLookup = mock(),
-            vodCopyRepository = mock(),
+            vodCopyRepository = copies,
             vodParentalAccess = VodParentalAccess(
                 preferences, categoryRepository, parentalControlManager, mock(), seriesRepository
             )
@@ -110,5 +140,28 @@ class SeriesDetailViewModelParentalTest {
 
         parentalControlManager.unlockCategory(2L, 8L)
         assertThat(viewModel(1).versionRequiresPin(20L)).isFalse()
+    }
+
+    @Test
+    fun `an episode from a protected other version asks for the PIN`() = runBlocking {
+        val shown = series(10L, categoryId = 5L)
+        whenever(seriesRepository.getSeriesById(20L)).thenReturn(series(20L))
+        fun episode(seriesId: Long) =
+            Episode(id = 1L, title = "E", episodeNumber = 1, seasonNumber = 1, seriesId = seriesId, providerId = 2L)
+
+        listOf(1, 2).forEach { level ->
+            val viewModel = viewModel(level, shown)
+
+            assertThat(viewModel.episodeRequiresPin(episode(20L))).isTrue()
+            assertThat(viewModel.episodeRequiresPin(episode(10L))).isFalse()
+        }
+        listOf(0, 3).forEach { level ->
+            assertThat(viewModel(level, shown).episodeRequiresPin(episode(20L))).isFalse()
+        }
+        // The series on screen is protected itself: the PIN was already asked for on the way in.
+        assertThat(viewModel(1, series(30L)).episodeRequiresPin(episode(20L))).isFalse()
+
+        parentalControlManager.unlockCategory(2L, 8L)
+        assertThat(viewModel(1, shown).episodeRequiresPin(episode(20L))).isFalse()
     }
 }
