@@ -94,7 +94,7 @@ class StartupNavigationResolverTest {
         whenever(combinedM3uRepository.getActiveLiveSource()).thenReturn(
             flowOf(ActiveLiveSource.ProviderSource(7L))
         )
-        whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(7L, 24)).thenReturn(
+        whenever(playbackHistoryRepository.getRecentlyWatchedLiveByProvider(7L, 24)).thenReturn(
             flowOf(
                 listOf(
                     history(41L, 100L),
@@ -177,7 +177,7 @@ class StartupNavigationResolverTest {
         whenever(combinedM3uRepository.getActiveLiveSource()).thenReturn(
             flowOf(ActiveLiveSource.ProviderSource(7L))
         )
-        whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(7L, 24)).thenReturn(
+        whenever(playbackHistoryRepository.getRecentlyWatchedLiveByProvider(7L, 24)).thenReturn(
             flowOf(listOf(history(42L, 200L)))
         )
         whenever(preferencesRepository.getHiddenChannelIds(7L)).thenReturn(flowOf(emptySet()))
@@ -208,7 +208,7 @@ class StartupNavigationResolverTest {
         whenever(combinedM3uRepository.getActiveLiveSource()).thenReturn(
             flowOf(ActiveLiveSource.ProviderSource(7L))
         )
-        whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(7L, 24)).thenReturn(
+        whenever(playbackHistoryRepository.getRecentlyWatchedLiveByProvider(7L, 24)).thenReturn(
             flowOf(listOf(history(42L, 200L)))
         )
         whenever(channelRepository.getChannel(42L)).thenReturn(channel(42L, 7L).copy(isAdult = true))

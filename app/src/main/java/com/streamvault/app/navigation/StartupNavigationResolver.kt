@@ -66,15 +66,12 @@ class StartupNavigationResolver @Inject constructor(
 
     private suspend fun resolveLastWatchedStartupTarget(): PlayerNavigationRequest? {
         val context = resolveLiveStartupContext() ?: return null
-        val recentHistory = when (context) {
-            is LiveStartupContext.Provider ->
-                playbackHistoryRepository.getRecentlyWatchedByProvider(context.providerId, limit = 24).first()
-            is LiveStartupContext.Combined ->
-                playbackHistoryRepository.getRecentlyWatchedByProviders(context.providerIds.toSet(), limit = 24).first()
+        // Channel rows only, so that films and episodes do not push channels out of the limit.
+        val recentHistory = context.providerIds.flatMap { providerId ->
+            playbackHistoryRepository.getRecentlyWatchedLiveByProvider(providerId, limit = 24).first()
         }
         return resolveStartupChannelTarget(
             channelIds = recentHistory
-                .filter { it.contentType == ContentType.LIVE }
                 .sortedByDescending { it.lastWatchedAt }
                 .map { it.contentId },
             sourceContext = context,

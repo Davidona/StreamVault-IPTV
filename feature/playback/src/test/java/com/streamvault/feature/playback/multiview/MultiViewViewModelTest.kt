@@ -124,7 +124,8 @@ class MultiViewViewModelTest {
         whenever(favorites.getFavorites(listOf(1L, 2L), ContentType.LIVE)).thenReturn(
             flowOf(listOf(Favorite(providerId = 2L, contentId = 20L, contentType = ContentType.LIVE)))
         )
-        whenever(history.getRecentlyWatchedByProviders(setOf(1L, 2L), 12)).thenReturn(
+        whenever(history.getRecentlyWatchedLiveByProvider(2L, 12)).thenReturn(flowOf(emptyList()))
+        whenever(history.getRecentlyWatchedLiveByProvider(1L, 12)).thenReturn(
             flowOf(
                 listOf(
                     PlaybackHistory(

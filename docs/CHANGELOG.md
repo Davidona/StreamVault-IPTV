@@ -512,6 +512,7 @@ All notable product changes are recorded in this document.
 - The "Related" row on a movie page, and the copies of a movie or series from other providers, opened locked and adult titles without the parental PIN. They now ask for it, and at Private and Hidden "Related" no longer lists them.
 - Switching to another version of a movie or series that is locked or adult now asks for the parental PIN.
 - A series page could play episodes taken from a locked or adult version of the series without the parental PIN. It now asks for it.
+- Starting on your last watched channel, and the recent channels offered in split screen, now still work after you have watched several movies or episodes.
 
 ## [1.3.0]
 

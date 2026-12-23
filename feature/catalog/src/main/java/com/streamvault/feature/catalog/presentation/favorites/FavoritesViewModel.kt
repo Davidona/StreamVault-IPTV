@@ -741,12 +741,10 @@ class FavoritesViewModel @Inject constructor(
         }
 
         val recentHistoryLimit = 18
-        val historyFlow: Flow<List<PlaybackHistory>> = if (providerIds.size == 1) {
-            playbackHistoryRepository.getRecentlyWatchedLiveByProvider(providerIds.first(), limit = recentHistoryLimit)
-        } else {
-            playbackHistoryRepository.getRecentlyWatched(limit = recentHistoryLimit)
-                .map { history -> history.filter { entry -> entry.providerId in providerIds } }
-        }
+        // Channel rows only, so that films and episodes do not push channels out of the limit.
+        val historyFlow: Flow<List<PlaybackHistory>> = combine(
+            providerIds.map { playbackHistoryRepository.getRecentlyWatchedLiveByProvider(it, recentHistoryLimit) }
+        ) { perProvider -> perProvider.flatMap { it }.sortedByDescending { it.lastWatchedAt } }
 
         return combine(
             getContinueWatching(

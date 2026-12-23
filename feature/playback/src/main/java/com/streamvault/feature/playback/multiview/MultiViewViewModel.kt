@@ -980,11 +980,12 @@ class MultiViewViewModel @Inject constructor(
                     } else {
                         favoriteRepository.getFavorites(candidateProviderIds, com.streamvault.domain.model.ContentType.LIVE)
                     }
-                    val historyFlow = if (combinedProviderIds.isEmpty()) {
-                        playbackHistoryRepository.getRecentlyWatchedByProvider(candidateProviderIds.first(), limit = 12)
-                    } else {
-                        playbackHistoryRepository.getRecentlyWatchedByProviders(candidateProviderIds.toSet(), limit = 12)
-                    }
+                    // Channel rows only, so that films and episodes do not push channels out of the limit.
+                    val historyFlow = combine(
+                        candidateProviderIds.map {
+                            playbackHistoryRepository.getRecentlyWatchedLiveByProvider(it, limit = 12)
+                        }
+                    ) { perProvider -> perProvider.flatMap { it }.sortedByDescending { it.lastWatchedAt }.take(12) }
                     combine(favoritesFlow, historyFlow) { favorites, history ->
                         val favoriteIds = favorites.map { it.contentId }
                         val historyIds = history.map { it.contentId }

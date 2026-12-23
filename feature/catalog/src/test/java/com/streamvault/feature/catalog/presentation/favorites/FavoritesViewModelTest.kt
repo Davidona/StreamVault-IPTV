@@ -4,10 +4,12 @@ import android.content.Context
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.core.ui.localization.AppliedAppLocale
 import com.streamvault.data.preferences.PreferencesRepository
+import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.Favorite
 import com.streamvault.domain.model.LegacyProvider
 import com.streamvault.domain.model.Movie
+import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.repository.ChannelRepository
@@ -28,6 +30,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
+import org.mockito.kotlin.eq
 import org.mockito.kotlin.never
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
@@ -111,6 +114,38 @@ class FavoritesViewModelTest {
         advanceUntilIdle()
 
         assertThat(viewModel.uiState.value.sections.single().title).startsWith("de-")
+    }
+
+    @Test
+    fun `recent channels of several providers come from their channel history`() = runTest {
+        providers.value = listOf(7L, 8L).map {
+            LegacyProvider(id = it, name = "Fixture $it", type = ProviderType.XTREAM_CODES, serverUrl = "http://fixture.test")
+        }
+        activeProvider.value = providers.value.first()
+        listOf(7L to 100L, 8L to 200L).forEach { (providerId, watchedAt) ->
+            whenever(playbackHistoryRepository.getRecentlyWatchedLiveByProvider(eq(providerId), any())).thenReturn(
+                flowOf(
+                    listOf(
+                        PlaybackHistory(
+                            contentId = providerId * 10,
+                            contentType = ContentType.LIVE,
+                            providerId = providerId,
+                            title = "Channel",
+                            streamUrl = "",
+                            lastWatchedAt = watchedAt
+                        )
+                    )
+                )
+            )
+        }
+        whenever(channelRepository.getChannelsByIds(any())).thenReturn(
+            flowOf(listOf(Channel(id = 70L, name = "Seven", providerId = 7L), Channel(id = 80L, name = "Eight", providerId = 8L)))
+        )
+
+        viewModel.selectProviderScope(SavedLibraryProviderScope.ALL_PROVIDERS)
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.recentLive.map { it.title }).containsExactly("Eight", "Seven").inOrder()
     }
 
     @Test
