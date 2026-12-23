@@ -382,7 +382,9 @@ fun PlayerScreen(
     }
 
     // Buttons of the picture-in-picture window. A television has no such window and drops them.
-    val pictureInPictureControls = rememberPlayerPictureInPictureControls(contentType, isCatchUpPlayback, isPlaying)
+    val pictureInPictureControls = rememberPlayerPictureInPictureControls(
+        contentType, isCatchUpPlayback, isSingleStream, isPlaying
+    )
     DisposableEffect(playbackPlatformHost, viewModel) {
         playbackPlatformHost?.setPictureInPictureActionHandler(viewModel::runPictureInPictureAction)
         onDispose { playbackPlatformHost?.setPictureInPictureActionHandler(null) }
@@ -1100,6 +1102,7 @@ fun PlayerScreen(
             playerEngine = playerEngine,
             contentType = contentType,
             isCatchUpPlayback = isCatchUpPlayback,
+            isSingleStream = isSingleStream,
             isPlaying = controlsIsPlaying,
             showControls = showControls,
             // The channel banner is not a reason to swallow a tap: the tap opens the controls over it.

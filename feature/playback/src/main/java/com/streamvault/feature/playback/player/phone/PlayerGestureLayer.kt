@@ -135,6 +135,7 @@ internal fun PlayerGestureLayer(
     playerEngine: PlayerEngine,
     contentType: String,
     isCatchUpPlayback: Boolean,
+    isSingleStream: Boolean,
     isPlaying: Boolean,
     showControls: Boolean,
     anyOverlayVisible: Boolean,
@@ -160,6 +161,7 @@ internal fun PlayerGestureLayer(
     val doubleTapSeekMs by viewModel.phoneDoubleTapSeekMs.collectAsStateWithLifecycle()
     SideEffect {
         controller.live = live
+        controller.singleStream = isSingleStream
         controller.playing = isPlaying
         controller.overlayVisible = anyOverlayVisible
         controller.rtl = rtl
@@ -220,6 +222,9 @@ private class PlayerGestureController(
     private val activity: Activity?,
 ) {
     var live = false
+
+    /** One stream opened by address: there is no other channel to swipe to. */
+    var singleStream = false
     var playing = false
     var overlayVisible = false
     var rtl = false
@@ -383,7 +388,7 @@ private class PlayerGestureController(
                     dragMoved = true
                     val horizontal = abs(total.x) > abs(total.y)
                     mode = when {
-                        horizontal && live -> GestureMode.Channel
+                        horizontal && live -> if (singleStream) GestureMode.Ignored else GestureMode.Channel
                         horizontal -> {
                             // While casting, the drag seeks the receiver from where it is.
                             val remote = viewModel.castPlayback.value

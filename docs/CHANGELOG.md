@@ -408,6 +408,7 @@ All notable product changes are recorded in this document.
 - Adding a provider from a phone now shows the time left, and says clearly when there is no local network or the QR code has expired.
 - Multi-view, Plugins, Home sync warnings and portal search now show errors in your language instead of technical English text.
 - Sliding your finger while holding for 2x speed no longer seeks, changes channel or changes volume or brightness.
+- When you play a single stream on a phone, the swipe and picture-in-picture buttons for changing channel no longer show, since there is no other channel.
 
 ## [1.3.0]
 
