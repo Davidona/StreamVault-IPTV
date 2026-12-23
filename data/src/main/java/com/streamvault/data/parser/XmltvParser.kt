@@ -430,14 +430,14 @@ class XmltvParser {
                     XmlPullParser.TEXT -> {
                         if (inProgramme) {
                             when (currentTag) {
-                                "title" -> if (currentTitle == null || (!titleLangPreferred && isPreferredLang(pendingTitleLang))) {
+                                "title" -> if (currentTitle == null || (!titleLangPreferred && isPreferredXmltvLang(pendingTitleLang))) {
                                     currentTitle = parser.text
                                     currentLang = pendingTitleLang
-                                    titleLangPreferred = isPreferredLang(pendingTitleLang)
+                                    titleLangPreferred = isPreferredXmltvLang(pendingTitleLang)
                                 }
-                                "desc" -> if (currentDescription == null || (!descLangPreferred && isPreferredLang(pendingDescLang))) {
+                                "desc" -> if (currentDescription == null || (!descLangPreferred && isPreferredXmltvLang(pendingDescLang))) {
                                     currentDescription = parser.text
-                                    descLangPreferred = isPreferredLang(pendingDescLang)
+                                    descLangPreferred = isPreferredXmltvLang(pendingDescLang)
                                 }
                                 "category" -> parser.text?.trim()?.takeIf { it.isNotEmpty() }?.let(currentCategories::add)
                                 "rating" -> currentRating = parser.text?.trim()?.takeIf { it.isNotEmpty() }
@@ -555,14 +555,6 @@ class XmltvParser {
             dateIssues.log(logger)
         }
         return XmltvParseResult(rootClosed && trackedInput.endsWithRootClose())
-    }
-
-    /** True when an XMLTV `lang` attribute matches the device language (e.g. "fr" or "fr-CA"). */
-    private fun isPreferredLang(lang: String?): Boolean {
-        val value = lang?.trim()?.lowercase(Locale.ROOT)?.takeIf { it.isNotEmpty() } ?: return false
-        val device = Locale.getDefault().language.lowercase(Locale.ROOT)
-        if (device.isEmpty()) return false
-        return value == device || value.startsWith("$device-") || value.startsWith("${device}_")
     }
 
     private fun requireXmltvField(value: String?, limits: XmltvIngestionLimits) {

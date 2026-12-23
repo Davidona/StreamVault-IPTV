@@ -5,10 +5,19 @@ import java.util.Locale
 
 /** True when an XMLTV `lang` attribute matches the device language (e.g. "fr" or "fr-CA"). */
 internal fun isPreferredXmltvLang(lang: String?): Boolean {
-    val value = lang?.trim()?.lowercase(Locale.ROOT)?.takeIf { it.isNotEmpty() } ?: return false
+    val value = lang?.trim()?.lowercase(Locale.ROOT)?.substringBefore('-')?.substringBefore('_')
+        ?.takeIf { it.isNotEmpty() } ?: return false
     val device = Locale.getDefault().language.lowercase(Locale.ROOT)
     if (device.isEmpty()) return false
-    return value == device || value.startsWith("$device-") || value.startsWith("${device}_")
+    return currentLanguageCode(value) == currentLanguageCode(device)
+}
+
+/** Android can still report the withdrawn codes for Hebrew, Indonesian and Yiddish; feeds use either. */
+private fun currentLanguageCode(code: String): String = when (code) {
+    "iw" -> "he"
+    "in" -> "id"
+    "ji" -> "yi"
+    else -> code
 }
 
 private fun isValidXmltvProgramme(

@@ -1017,4 +1017,18 @@ class XmltvParserTest {
         assertThat(external.single().imageUrl).isEqualTo("poster.png")
         assertThat(native).containsExactly("poster.png")
     }
+
+    @Test
+    fun `old and new codes of Hebrew and Indonesian are the same language`() {
+        val original = java.util.Locale.getDefault()
+        try {
+            listOf("he" to "iw", "iw" to "he-IL", "id" to "in", "in" to "id").forEach { (device, feed) ->
+                java.util.Locale.setDefault(java.util.Locale(device))
+                assertThat(isPreferredXmltvLang(feed)).isTrue()
+                assertThat(isPreferredXmltvLang("en")).isFalse()
+            }
+        } finally {
+            java.util.Locale.setDefault(original)
+        }
+    }
 }

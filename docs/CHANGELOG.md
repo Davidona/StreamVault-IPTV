@@ -329,6 +329,7 @@ All notable product changes are recorded in this document.
 - A guide you add without choosing a timezone now loads even if its times have no timezone; they are read as UTC.
 - The last programme before midnight, and programmes with a broken end time, are no longer missing from the guide.
 - Programme pictures in the guide are no longer replaced by rating or actor icons.
+- Guide titles in Hebrew and Indonesian are now preferred on devices set to those languages.
 
 ## [1.3.0]
 
