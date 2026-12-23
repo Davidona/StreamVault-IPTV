@@ -23,8 +23,9 @@ internal class TvPreparedStream(
             runSuspendCatching { resolve(streamInfo).getOrNull() }.getOrNull()
         } ?: return null
         if (!isWanted()) {
-            // The same address means a plugin session that is still in use.
-            if (held.none { it.url == prepared.url }) stop(prepared)
+            // The same address is still in use, so it is not stopped now. It is remembered, as
+            // every preparation of a torrent took its own hold on it.
+            if (held.none { it.url == prepared.url }) stop(prepared) else held = held + prepared
             return null
         }
         // An entry with the same address stays: a torrent is held once per preparation, while

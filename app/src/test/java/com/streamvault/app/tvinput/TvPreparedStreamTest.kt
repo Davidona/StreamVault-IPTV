@@ -35,4 +35,14 @@ class TvPreparedStreamTest {
         assertThat(preparedStream.prepare(StreamInfo(url = "plugin://late")) { false }).isNull()
         assertThat(stopped).containsExactly("http://local/one", "http://local/late").inOrder()
     }
+
+    @Test
+    fun `a late preparation of the playing address is released with it`(): Unit = runBlocking {
+        preparedStream.prepare(StreamInfo(url = "plugin://one")) { true }
+        preparedStream.prepare(StreamInfo(url = "plugin://one")) { false }
+
+        preparedStream.release()
+
+        assertThat(stopped).containsExactly("http://local/one", "http://local/one")
+    }
 }
