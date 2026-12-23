@@ -64,4 +64,8 @@ private fun typedStreamHeaderPolicy(
 
 /** The stream's host, shown in place of a channel or provider name for a single-stream session. */
 internal fun singleStreamHostLabel(streamUrl: String): String? =
-    runCatching { URI(streamUrl.trim()).host }.getOrNull()?.takeIf { it.isNotBlank() }
+    runCatching {
+        val uri = URI(streamUrl.trim())
+        // URI reports no host for a name with an underscore, so take it from the authority.
+        uri.host ?: uri.rawAuthority?.substringAfterLast('@')?.substringBefore(':')
+    }.getOrNull()?.takeIf { it.isNotBlank() }

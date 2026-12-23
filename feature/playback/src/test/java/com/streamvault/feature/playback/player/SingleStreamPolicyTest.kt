@@ -74,6 +74,7 @@ class SingleStreamPolicyTest {
     fun `host label is the stream host or null`() {
         assertThat(singleStreamHostLabel("https://cdn.example.com:8080/a/b.m3u8")).isEqualTo("cdn.example.com")
         assertThat(singleStreamHostLabel("rtsp://192.168.1.5/stream")).isEqualTo("192.168.1.5")
+        assertThat(singleStreamHostLabel("http://user:pw@my_nas:8000/live.ts")).isEqualTo("my_nas")
         assertThat(singleStreamHostLabel("not a url")).isNull()
     }
 }
