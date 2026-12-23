@@ -1512,7 +1512,8 @@ class BackupManagerImpl @Inject constructor(
                                 it,
                                 skipProviderScopedReferences = portablePreferences != null,
                                 skipSportsProviderReferences = !restoreSportsSourceReferences,
-                                parentalVerified = plan.parentalVerified
+                                parentalVerified = plan.parentalVerified,
+                                keepExistingLists = plan.conflictStrategy == BackupConflictStrategy.KEEP_EXISTING
                             )
                         }
                         val preferenceUnresolved = portablePreferences?.let { portable ->
@@ -1537,7 +1538,8 @@ class BackupManagerImpl @Inject constructor(
                                 storedProviders,
                                 // Writing them here would drop what was hidden on this device. From
                                 // version 14 the pending restore items add them (and Replace clears first).
-                                writeHiddenLists = backupData.version < 14
+                                writeHiddenLists = backupData.version < 14,
+                                keepExisting = plan.conflictStrategy == BackupConflictStrategy.KEEP_EXISTING
                             )
                         }.orEmpty()
                         unresolvedReferences += preferenceUnresolved
@@ -1583,18 +1585,19 @@ class BackupManagerImpl @Inject constructor(
                     checkpoint.presetsComplete -> importedSections += BackupSection.SPLIT_SCREEN_PRESETS.english
                     else -> try {
                         checkpoint = checkpoint.ensurePreferenceSnapshot()
+                        val keepExisting = plan.conflictStrategy == BackupConflictStrategy.KEEP_EXISTING
                         val portableUnresolved = portablePresets?.let {
                             if (backupData.version >= 14 && backupData.portableMultiViewPresetsV14 != null) {
                                 emptyList()
                             } else {
-                                restorePortableMultiViewPresets(it, storedProviders)
+                                restorePortableMultiViewPresets(it, storedProviders, keepExisting)
                             }
                         }.orEmpty()
                         unresolvedReferences += portableUnresolved
                         if (portablePresets == null) {
-                            preferencesRepository.setMultiViewPreset(0, presets?.get("preset_1").orEmpty())
-                            preferencesRepository.setMultiViewPreset(1, presets?.get("preset_2").orEmpty())
-                            preferencesRepository.setMultiViewPreset(2, presets?.get("preset_3").orEmpty())
+                            listOf("preset_1", "preset_2", "preset_3").forEachIndexed { index, presetName ->
+                                restoreMultiViewPreset(index, presets?.get(presetName).orEmpty(), keepExisting)
+                            }
                         }
                         checkpoint = checkpoint.copy(
                             presetsComplete = portableUnresolved.isEmpty(),
@@ -4856,7 +4859,8 @@ class BackupManagerImpl @Inject constructor(
 
     private suspend fun restorePortableMultiViewPresets(
         presets: Map<String, List<PortableChannelReference>>,
-        storedProviders: List<Provider>
+        storedProviders: List<Provider>,
+        keepExisting: Boolean
     ): List<String> {
         val unresolved = mutableListOf<String>()
         listOf("preset_1", "preset_2", "preset_3").forEachIndexed { index, presetName ->
@@ -4876,12 +4880,20 @@ class BackupManagerImpl @Inject constructor(
                     }
             }
             if (presetUnresolved.isEmpty()) {
-                preferencesRepository.setMultiViewPreset(index, channelIds)
+                restoreMultiViewPreset(index, channelIds, keepExisting)
             } else {
                 unresolved += presetUnresolved
             }
         }
         return unresolved.distinct()
+    }
+
+    /** "Keep existing" only fills a preset this device has not set up. */
+    private suspend fun restoreMultiViewPreset(index: Int, channelIds: List<Long>, keepExisting: Boolean) {
+        if (keepExisting &&
+            (channelIds.isEmpty() || preferencesRepository.getMultiViewPreset(index).first().isNotEmpty())
+        ) return
+        preferencesRepository.setMultiViewPreset(index, channelIds)
     }
 
     /** Legacy profile IDs were local row IDs; never resolve them directly on another device. */
@@ -4924,7 +4936,8 @@ class BackupManagerImpl @Inject constructor(
     private suspend fun restorePortableProviderPreferences(
         portable: PortableProviderPreferencesBackup,
         storedProviders: List<Provider>,
-        writeHiddenLists: Boolean
+        writeHiddenLists: Boolean,
+        keepExisting: Boolean
     ): List<String> {
         // Backups written by older releases may contain this known false-positive warning.
         // It describes a missing active-provider sentinel, not a broken provider reference.
@@ -5468,7 +5481,11 @@ class BackupManagerImpl @Inject constructor(
                         }
                 }.toSet()
                 if (hiddenChannelUnresolved.isEmpty()) {
-                    preferencesRepository.setHiddenChannelIds(provider.id, channelIds)
+                    if (keepExisting) {
+                        preferencesRepository.addHiddenChannelIds(provider.id, channelIds)
+                    } else {
+                        preferencesRepository.setHiddenChannelIds(provider.id, channelIds)
+                    }
                 } else {
                     unresolved += hiddenChannelUnresolved
                 }
@@ -5484,7 +5501,11 @@ class BackupManagerImpl @Inject constructor(
                             }
                     }.toSet()
                     if (categoryUnresolved.isEmpty()) {
-                        preferencesRepository.setHiddenCategoryIds(provider.id, type, ids)
+                        if (keepExisting) {
+                            preferencesRepository.addHiddenCategoryIds(provider.id, type, ids)
+                        } else {
+                            preferencesRepository.setHiddenCategoryIds(provider.id, type, ids)
+                        }
                     } else {
                         unresolved += categoryUnresolved
                     }
@@ -5772,7 +5793,9 @@ class BackupManagerImpl @Inject constructor(
         prefs: Map<String, String>,
         skipProviderScopedReferences: Boolean = false,
         skipSportsProviderReferences: Boolean = false,
-        parentalVerified: Boolean = false
+        parentalVerified: Boolean = false,
+        /** True for a "Keep existing" import: hidden lists are added to, not replaced. */
+        keepExistingLists: Boolean = false
     ) {
         privateDnsResolver?.restoreFromBackup(prefs)
         prefs["automaticSyncDefaults"]?.let { encoded ->
@@ -6163,7 +6186,11 @@ class BackupManagerImpl @Inject constructor(
             .forEach { (key, value) ->
                 val providerId = key.removePrefix("hiddenChannels_").toLongOrNull() ?: return@forEach
                 val ids = value.split(",").mapNotNull { it.toLongOrNull() }.toSet()
-                preferencesRepository.setHiddenChannelIds(providerId, ids)
+                if (keepExistingLists) {
+                    preferencesRepository.addHiddenChannelIds(providerId, ids)
+                } else {
+                    preferencesRepository.setHiddenChannelIds(providerId, ids)
+                }
             }
         // D13 — restore hidden categories per provider per content type
         prefs.entries.takeUnless { skipProviderScopedReferences }.orEmpty()
@@ -6174,7 +6201,11 @@ class BackupManagerImpl @Inject constructor(
                 val providerId = rest[0].toLongOrNull() ?: return@forEach
                 val type = ContentType.entries.firstOrNull { it.name == rest[1] } ?: return@forEach
                 val ids = value.split(",").mapNotNull { it.toLongOrNull() }.toSet()
-                preferencesRepository.setHiddenCategoryIds(providerId, type, ids)
+                if (keepExistingLists) {
+                    preferencesRepository.addHiddenCategoryIds(providerId, type, ids)
+                } else {
+                    preferencesRepository.setHiddenCategoryIds(providerId, type, ids)
+                }
             }
         prefs.entries.takeUnless { skipProviderScopedReferences }.orEmpty()
             .filter { it.key.startsWith("pinnedCategories_") }

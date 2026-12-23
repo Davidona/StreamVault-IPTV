@@ -3327,6 +3327,24 @@ class PreferencesRepository @Inject constructor(
         }
     }
 
+    /** Adds to the hidden channels in one edit; what is already hidden stays hidden. */
+    suspend fun addHiddenChannelIds(providerId: Long, channelIds: Set<Long>) {
+        addIds(stringPreferencesKey(hiddenChannelsKey(providerId)), channelIds)
+    }
+
+    /** Adds to the hidden categories in one edit; what is already hidden stays hidden. */
+    suspend fun addHiddenCategoryIds(providerId: Long, type: ContentType, categoryIds: Set<Long>) {
+        addIds(stringPreferencesKey(hiddenCategoriesKey(providerId, type)), categoryIds)
+    }
+
+    private suspend fun addIds(key: Preferences.Key<String>, ids: Set<Long>) {
+        if (ids.isEmpty()) return
+        context.dataStore.edit { preferences ->
+            val current = preferences[key]?.split(',')?.mapNotNull { it.toLongOrNull() }.orEmpty()
+            preferences[key] = (current.toSet() + ids).sorted().joinToString(",")
+        }
+    }
+
     suspend fun getSportsEventChannelPicks(
         eventIds: Set<String>,
         nowMillis: Long = System.currentTimeMillis(),

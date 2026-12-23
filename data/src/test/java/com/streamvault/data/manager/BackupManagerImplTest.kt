@@ -127,6 +127,7 @@ import org.mockito.kotlin.doThrow
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
+import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
@@ -2721,7 +2722,7 @@ class BackupManagerImplTest {
         val imported = (result as Result.Success).data
         assertThat(imported.outcome).isEqualTo(BackupRestoreOutcome.PARTIAL)
         assertThat(imported.unresolvedReferences).contains("Provider https://missing (user)")
-        verify(preferencesRepository, never()).setHiddenChannelIds(2L, setOf(99L))
+        verify(preferencesRepository, never()).addHiddenChannelIds(2L, setOf(99L))
         Unit
     }
 
@@ -2788,7 +2789,7 @@ class BackupManagerImplTest {
         val imported = (result as Result.Success).data
         assertThat(imported.outcome).isEqualTo(BackupRestoreOutcome.PARTIAL)
         assertThat(imported.unresolvedReferences).contains("Hidden channel Missing (stream 401) at https://example.com")
-        verify(preferencesRepository, never()).setHiddenChannelIds(targetProvider.id, setOf(140L))
+        verify(preferencesRepository, never()).addHiddenChannelIds(targetProvider.id, setOf(140L))
         Unit
     }
 
@@ -2837,7 +2838,7 @@ class BackupManagerImplTest {
 
         val imported = (result as Result.Success).data
         assertThat(imported.outcome).isEqualTo(BackupRestoreOutcome.COMPLETE)
-        verify(preferencesRepository).setHiddenCategoryIds(targetProvider.id, ContentType.LIVE, setOf(50L))
+        verify(preferencesRepository).addHiddenCategoryIds(targetProvider.id, ContentType.LIVE, setOf(50L))
         Unit
     }
 
@@ -2887,7 +2888,7 @@ class BackupManagerImplTest {
         val imported = (result as Result.Success).data
         assertThat(imported.unresolvedReferences).isEmpty()
         assertThat(imported.outcome).isEqualTo(BackupRestoreOutcome.COMPLETE)
-        verify(preferencesRepository).setHiddenCategoryIds(targetProvider.id, ContentType.LIVE, setOf(60L))
+        verify(preferencesRepository).addHiddenCategoryIds(targetProvider.id, ContentType.LIVE, setOf(60L))
         Unit
     }
 
@@ -2936,7 +2937,7 @@ class BackupManagerImplTest {
 
         val imported = (result as Result.Success).data
         assertThat(imported.outcome).isEqualTo(BackupRestoreOutcome.PARTIAL)
-        verify(preferencesRepository, never()).setHiddenCategoryIds(targetProvider.id, ContentType.LIVE, setOf(60L))
+        verify(preferencesRepository, never()).addHiddenCategoryIds(targetProvider.id, ContentType.LIVE, setOf(60L))
         Unit
     }
 
@@ -4883,7 +4884,7 @@ class BackupManagerImplTest {
         val imported = (result as Result.Success).data
         assertThat(imported.outcome).isEqualTo(BackupRestoreOutcome.COMPLETE)
         assertThat(imported.unresolvedReferences).isEmpty()
-        verify(preferencesRepository).setHiddenCategoryIds(7L, ContentType.LIVE, setOf(50L))
+        verify(preferencesRepository).addHiddenCategoryIds(7L, ContentType.LIVE, setOf(50L))
     }
 
     @Test
@@ -5382,8 +5383,8 @@ class BackupManagerImplTest {
         verify(preferencesRepository).setLastActiveProviderId(7L)
         verify(preferencesRepository).setGuideDefaultCategoryId(150L)
         verify(preferencesRepository).setPromotedLiveGroupIds(setOf(160L))
-        verify(preferencesRepository).setHiddenChannelIds(7L, setOf(140L))
-        verify(preferencesRepository).setHiddenCategoryIds(7L, ContentType.LIVE, setOf(150L))
+        verify(preferencesRepository).addHiddenChannelIds(7L, setOf(140L))
+        verify(preferencesRepository).addHiddenCategoryIds(7L, ContentType.LIVE, setOf(150L))
         verify(preferencesRepository).setPinnedCategoryIds(7L, ContentType.LIVE, setOf(150L))
         verify(preferencesRepository).setCategorySortMode(
             7L,
@@ -5393,7 +5394,7 @@ class BackupManagerImplTest {
         verify(preferencesRepository).setEpgTimeShiftMinutes(7L, 30)
         verify(preferencesRepository).replacePreferredLiveVariants(7L, mapOf("news" to 400L))
         verify(preferencesRepository).replacePreferredVodVariants(7L, mapOf("movie" to 401L))
-        verify(preferencesRepository, never()).setHiddenChannelIds(2L, setOf(40L))
+        verify(preferencesRepository, never()).addHiddenChannelIds(2L, setOf(40L))
     }
 
     @Test
@@ -5491,8 +5492,8 @@ class BackupManagerImplTest {
         assertThat((result as Result.Success).data.outcome).isEqualTo(BackupRestoreOutcome.COMPLETE)
         verify(preferencesRepository).setGuideDefaultCategoryId(50L)
         verify(preferencesRepository).setPromotedLiveGroupIds(setOf(60L))
-        verify(preferencesRepository).setHiddenChannelIds(2L, setOf(40L))
-        verify(preferencesRepository).setHiddenCategoryIds(2L, ContentType.LIVE, setOf(50L))
+        verify(preferencesRepository).addHiddenChannelIds(2L, setOf(40L))
+        verify(preferencesRepository).addHiddenCategoryIds(2L, ContentType.LIVE, setOf(50L))
     }
 
     @Test
@@ -5571,7 +5572,9 @@ class BackupManagerImplTest {
             assertThat(result).isInstanceOf(Result.Success::class.java)
             assertThat((result as Result.Success).data.outcome)
                 .isEqualTo(BackupRestoreOutcome.COMPLETE)
-            verify(preferencesRepository).setHiddenChannelIds(targetProvider.id, emptySet())
+            // "Keep existing" leaves the hidden channels of this device alone.
+            verify(preferencesRepository, if (conflictStrategy == BackupConflictStrategy.KEEP_EXISTING) never() else times(1))
+                .setHiddenChannelIds(targetProvider.id, emptySet())
             assertThat(insertCalls).isEqualTo(0)
             assertThat(updateCalls).isEqualTo(
                 if (conflictStrategy == BackupConflictStrategy.KEEP_EXISTING) 0 else 1

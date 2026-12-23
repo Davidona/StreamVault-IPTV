@@ -1,0 +1,135 @@
+package com.streamvault.data.manager
+
+import android.content.Context
+import androidx.room.Room
+import com.google.common.truth.Truth.assertThat
+import com.google.gson.Gson
+import com.streamvault.data.local.DatabaseTransactionRunner
+import com.streamvault.data.local.StreamVaultDatabase
+import com.streamvault.data.local.entity.ChannelEntity
+import com.streamvault.data.local.entity.ProviderEntity
+import com.streamvault.data.preferences.PreferencesRepository
+import com.streamvault.data.provider.toProviderSnapshot
+import com.streamvault.domain.manager.BackupConflictStrategy
+import com.streamvault.domain.manager.BackupData
+import com.streamvault.domain.manager.BackupImportPlan
+import com.streamvault.domain.manager.BackupProviderReference
+import com.streamvault.domain.manager.PortableChannelReference
+import com.streamvault.domain.manager.PortableProviderPreferencesBackup
+import com.streamvault.domain.manager.RecordingManager
+import com.streamvault.domain.model.LegacyProvider
+import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.model.RecordingStorageState
+import com.streamvault.domain.model.Result
+import com.streamvault.domain.repository.CategoryRepository
+import com.streamvault.domain.repository.ProviderSnapshotRepository
+import java.io.File
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.mockito.kotlin.mock
+import org.mockito.kotlin.whenever
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+/** What a "Keep existing" or "Replace" import does to settings this device already has. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class BackupKeepExistingRestoreTest {
+    private lateinit var database: StreamVaultDatabase
+    private lateinit var preferences: PreferencesRepository
+    private lateinit var manager: BackupManagerImpl
+    private lateinit var input: File
+
+    private val reference = BackupProviderReference("https://example.com", "user")
+
+    @Before
+    fun setUp() = runBlocking {
+        val context: Context = RuntimeEnvironment.getApplication()
+        database = Room.inMemoryDatabaseBuilder(context, StreamVaultDatabase::class.java).allowMainThreadQueries().build()
+        preferences = PreferencesRepository(context, database.channelPreferenceDao(), database.playbackQualityPreferenceDao(),
+            database.searchHistoryDao(), mock())
+        val recordings: RecordingManager = mock()
+        whenever(recordings.observeRecordingItems()).thenReturn(flowOf(emptyList()))
+        whenever(recordings.observeStorageState()).thenReturn(flowOf(RecordingStorageState()))
+        val provider = LegacyProvider(id = 18, name = "Source", type = ProviderType.XTREAM_CODES,
+            serverUrl = "https://example.com", username = "user", password = "secret")
+        val snapshots: ProviderSnapshotRepository = mock()
+        whenever(snapshots.getSnapshot(18)).thenReturn(provider.toProviderSnapshot())
+        val categories: CategoryRepository = mock()
+        whenever(categories.getCategories(18)).thenReturn(flowOf(emptyList()))
+        database.providerDao().insert(ProviderEntity(id = 18, name = provider.name, type = provider.type))
+        listOf(900L to 42L, 910L to 43L).forEach { (id, streamId) ->
+            database.channelDao().insert(ChannelEntity(id = id, streamId = streamId, providerId = 18,
+                name = "Channel $streamId", streamUrl = "https://example.com/$streamId"))
+        }
+        val transactions = object : DatabaseTransactionRunner {
+            override suspend fun <T> inTransaction(block: suspend () -> T): T = block()
+        }
+        manager = BackupManagerImpl(
+            context, preferences, mock(), database.providerDao(), database.favoriteDao(), database.virtualGroupDao(),
+            database.playbackHistoryDao(), database.movieDao(), database.episodeDao(), categories,
+            database.recordingScheduleDao(), recordings, transactions, Gson(),
+            providerSnapshotRepository = snapshots, channelDao = database.channelDao(), seriesDao = database.seriesDao(),
+            channelPreferenceDao = database.channelPreferenceDao(),
+            playbackQualityPreferenceDao = database.playbackQualityPreferenceDao()
+        )
+        input = File.createTempFile("keep-existing-", ".json", context.cacheDir)
+        // DataStore outlives a test, so start from a known state.
+        preferences.setHiddenChannelIds(18, setOf(910))
+        repeat(3) { preferences.setMultiViewPreset(it, emptyList()) }
+        preferences.setMultiViewPreset(0, listOf(910))
+    }
+
+    @After
+    fun tearDown() { database.close(); input.delete() }
+
+    @Test
+    fun `keep existing adds the hidden channels of an older file and keeps a preset of this device`() = runBlocking {
+        import(olderFile(), BackupConflictStrategy.KEEP_EXISTING)
+
+        assertThat(preferences.getHiddenChannelIds(18).first()).containsExactly(900L, 910L)
+        assertThat(preferences.getMultiViewPreset(0).first()).containsExactly(910L)
+        // A preset the device had not set up is filled from the file.
+        assertThat(preferences.getMultiViewPreset(1).first()).containsExactly(900L)
+        Unit
+    }
+
+    @Test
+    fun `replace takes the hidden channels and presets of an older file`() = runBlocking {
+        import(olderFile(), BackupConflictStrategy.REPLACE_EXISTING)
+
+        assertThat(preferences.getHiddenChannelIds(18).first()).containsExactly(900L)
+        assertThat(preferences.getMultiViewPreset(0).first()).containsExactly(900L)
+        Unit
+    }
+
+    private fun olderFile(): BackupData {
+        val channel = PortableChannelReference(reference, 42, "Channel 42", "https://example.com/42")
+        return BackupData(
+            version = 13,
+            portableProviderPreferences = PortableProviderPreferencesBackup(
+                providers = listOf(reference), hiddenChannels = listOf(channel)
+            ),
+            portableMultiViewPresets = mapOf("preset_1" to listOf(channel), "preset_2" to listOf(channel))
+        )
+    }
+
+    private suspend fun import(data: BackupData, strategy: BackupConflictStrategy) {
+        input.writeText(Gson().toJson(data))
+        val result = manager.importConfig(
+            input.toURI().toString(),
+            BackupImportPlan(
+                importPreferences = true, importProviders = false, importSavedLibrary = false,
+                importPlaybackHistory = false, importMultiViewPresets = true, importRecordingSchedules = false,
+                importStremioAddons = false, conflictStrategy = strategy
+            )
+        )
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+    }
+}

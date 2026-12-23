@@ -459,6 +459,7 @@ All notable product changes are recorded in this document.
 - On very busy days BallDontLie games are shown instead of failing with a "response too large" error.
 - "On now" no longer contacts football-data.org every minute, so its request limit lasts longer.
 - Channels showing a women's, youth or reserve match are no longer suggested for the senior team's match.
+- Importing an older backup with "Keep existing" no longer replaces your hidden channels, hidden categories or split-screen presets; it adds what is missing.
 
 ## [1.3.0]
 
