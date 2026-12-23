@@ -26,6 +26,7 @@ import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.LegacyProvider
 import com.streamvault.domain.model.Movie
+import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.repository.MovieRepository
 import com.streamvault.domain.repository.FavoriteRepository
@@ -313,6 +314,46 @@ class MoviesViewModelTest {
             viewModel.resetPreviewRowsForScreenEntry()
             runCurrent()
             assertThat(requested.last()).isEqualTo(6)
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
+    @Test
+    fun `the open category is read again after playback, but not for every saved position`() = runTest(scheduler) {
+        stubCommon()
+        whenever(repository.getCategories(1L)).thenReturn(flowOf(listOf(category)))
+        whenever(repository.getCategoryItemCounts(1L)).thenReturn(flowOf(mapOf(5L to 1)))
+        val history = MutableStateFlow<List<PlaybackHistory>>(emptyList())
+        whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(any(), any())).thenReturn(history)
+        var browses = 0
+        whenever(repository.browseMovies(any())).thenAnswer {
+            browses++
+            flowOf(PagedResult<Movie>(emptyList(), totalCount = 0, offset = 0, limit = 40))
+        }
+        fun watched(positionMs: Long) = PlaybackHistory(
+            contentId = 7L, contentType = ContentType.MOVIE, providerId = 1L, title = "M", streamUrl = "",
+            resumePositionMs = positionMs, totalDurationMs = 1_000_000L, lastWatchedAt = positionMs
+        )
+
+        val viewModel = createViewModel()
+        try {
+            runCurrent()
+            viewModel.selectFullLibraryBrowse()
+            runCurrent()
+            val opened = browses
+
+            history.value = listOf(watched(1_000L))
+            runCurrent()
+            assertThat(browses).isEqualTo(opened + 1)
+
+            history.value = listOf(watched(2_000L))
+            runCurrent()
+            assertThat(browses).isEqualTo(opened + 1)
+
+            history.value = listOf(watched(999_000L))
+            runCurrent()
+            assertThat(browses).isEqualTo(opened + 2)
         } finally {
             viewModel.viewModelScope.cancel()
         }

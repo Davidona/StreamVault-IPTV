@@ -104,6 +104,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -234,6 +235,8 @@ class MoviesViewModel @Inject constructor(
     private val _selectedLibraryFilterType = MutableStateFlow(LibraryFilterType.ALL)
     private val _selectedLibrarySortBy = MutableStateFlow(LibrarySortBy.LIBRARY)
     private val _previewBatchSize = MutableStateFlow(INITIAL_PREVIEW_BATCH_SIZE)
+    /** The category grid is read once per request; a new number makes it read again. */
+    private val gridRevision = MutableStateFlow(0)
     private val latestCatalogCounts = MutableStateFlow(MovieCatalogCounts())
     private var activeProviderId: Long? = null
     private var remotePageRequestInFlight = false
@@ -587,6 +590,23 @@ class MoviesViewModel @Inject constructor(
             }
         }
 
+        // Only a title starting or finishing counts, not every saved position while it plays.
+        viewModelScope.launch {
+            sectionProvider
+                .filterNotNull()
+                .distinctUntilChangedBy { it.id }
+                .flatMapLatest { provider ->
+                    recentlyWatchedOf(provider.id, limit = 24)
+                        .map { rows ->
+                            rows.filter { it.contentType == ContentType.MOVIE }
+                                .mapTo(mutableSetOf()) { Triple(it.contentId, it.resumePositionMs > 0L, it.isPlaybackFinished()) }
+                        }
+                        .distinctUntilChanged()
+                        .drop(1)
+                }
+                .collect { gridRevision.update { it + 1 } }
+        }
+
         viewModelScope.launch {
             preferencesRepository.vodViewMode.collectLatest { mode ->
                 _uiState.update { it.copy(vodViewMode = VodViewMode.fromStorage(mode)) }
@@ -661,6 +681,8 @@ class MoviesViewModel @Inject constructor(
                         dependencies.copy(traktDiscoveryState = discoveryState)
                     }.combine(traktCustomLists.state) { dependencies, listsState ->
                         dependencies.copy(traktListsState = listsState)
+                    }.combine(gridRevision) { dependencies, revision ->
+                        dependencies.copy(gridRevision = revision)
                     }.combine(
                         combine(
                             _uiState.map { it.selectedCategory }.distinctUntilChanged(),
@@ -680,15 +702,13 @@ class MoviesViewModel @Inject constructor(
                     ) { dependencies, selection ->
                         SelectedMovieCategoryRequest(
                             providerId = provider.id,
+                            gridRevision = dependencies.gridRevision,
                             selectedCategory = selection.selectedCategory,
-                            // A combined source may have Stalker members: reload when fetched pages arrive too.
-                            selectedProviderCategoryItemCount = if (
-                                provider.type == ProviderType.STALKER_PORTAL || CombinedVodScope.isScope(provider.id)
-                            ) {
+                            // Reload when titles arrive or leave: fetched pages, a sync, "Move back to Live".
+                            selectedProviderCategoryItemCount =
                                 dependencies.providerCategories.firstOrNull { it.id == selection.selectedCategory?.providerCategoryId }?.id
                                     ?.let { dependencies.providerCategoryCounts[it] ?: dependencies.providerCategoryCounts.values.sum() }
-                                    ?: dependencies.providerCategoryCounts.values.sum()
-                            } else 0,
+                                    ?: dependencies.providerCategoryCounts.values.sum(),
                             loadLimit = selection.loadLimit,
                             query = selection.query,
                             filterType = selection.filterType,
@@ -1071,6 +1091,8 @@ class MoviesViewModel @Inject constructor(
 
     fun resetPreviewRowsForScreenEntry() {
         if (_uiState.value.featured?.mode == com.streamvault.domain.model.VodFeaturedMode.RANDOM) observeFeaturedCard()
+        // What was watched or changed while away must show in the open category.
+        gridRevision.update { it + 1 }
         // Coming back keeps the shelves as far as they were scrolled.
         if (openedTitle) {
             openedTitle = false
@@ -2007,6 +2029,7 @@ private data class MovieLibraryLensDependencies(
 )
 
 private data class MovieCategorySelectionDependencies(
+    val gridRevision: Int = 0,
     val allFavorites: List<com.streamvault.domain.model.Favorite>,
     val customCategories: List<Category>,
     val providerCategories: List<Category>,
@@ -2020,6 +2043,7 @@ private data class MovieCategorySelectionDependencies(
 
 private data class SelectedMovieCategoryRequest(
     val providerId: Long,
+    val gridRevision: Int,
     val selectedCategory: VodCategoryKey?,
     val selectedProviderCategoryItemCount: Int,
     val loadLimit: Int,

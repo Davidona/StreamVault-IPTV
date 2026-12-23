@@ -233,6 +233,8 @@ class SeriesViewModel @Inject constructor(
     private val _selectedLibraryFilterType = MutableStateFlow(LibraryFilterType.ALL)
     private val _selectedLibrarySortBy = MutableStateFlow(LibrarySortBy.LIBRARY)
     private val _previewBatchSize = MutableStateFlow(INITIAL_PREVIEW_BATCH_SIZE)
+    /** The category grid is read once per request; a new number makes it read again. */
+    private val gridRevision = MutableStateFlow(0)
     private val latestCatalogCounts = MutableStateFlow(SeriesCatalogCounts())
     private var activeProviderId: Long? = null
     private var remotePageRequestInFlight = false
@@ -636,11 +638,7 @@ class SeriesViewModel @Inject constructor(
                         val hiddenCategoryIds = values[4] as Set<Long>
                         val sortMode = values[5] as CategorySortMode
                         SeriesCategorySelectionDependencies(
-                            providerCategoryCounts = if (
-                                provider.type == ProviderType.STALKER_PORTAL || CombinedVodScope.isScope(provider.id)
-                            ) {
-                                catalogSnapshot.categoryCounts
-                            } else emptyMap(),
+                            providerCategoryCounts = catalogSnapshot.categoryCounts,
                             allFavorites = allFavorites,
                             customCategories = customCategories,
                             providerCategories = applyProviderCategoryDisplayPreferences(
@@ -662,6 +660,8 @@ class SeriesViewModel @Inject constructor(
                         dependencies.copy(traktDiscoveryState = discoveryState)
                     }.combine(traktCustomLists.state) { dependencies, listsState ->
                         dependencies.copy(traktListsState = listsState)
+                    }.combine(gridRevision) { dependencies, revision ->
+                        dependencies.copy(gridRevision = revision)
                     }.combine(
                         combine(
                             _uiState.map { it.selectedCategory }.distinctUntilChanged(),
@@ -681,15 +681,13 @@ class SeriesViewModel @Inject constructor(
                     ) { dependencies, selection ->
                         SelectedSeriesCategoryRequest(
                             providerId = provider.id,
+                            gridRevision = dependencies.gridRevision,
                             selectedCategory = selection.selectedCategory,
-                            // A combined source may have Stalker members: reload when fetched pages arrive too.
-                            selectedProviderCategoryItemCount = if (
-                                provider.type == ProviderType.STALKER_PORTAL || CombinedVodScope.isScope(provider.id)
-                            ) {
+                            // Reload when titles arrive or leave: fetched pages, a sync, "Move back to Live".
+                            selectedProviderCategoryItemCount =
                                 dependencies.providerCategories.firstOrNull { it.id == selection.selectedCategory?.providerCategoryId }?.id
                                     ?.let { dependencies.providerCategoryCounts[it] ?: dependencies.providerCategoryCounts.values.sum() }
-                                    ?: dependencies.providerCategoryCounts.values.sum()
-                            } else 0,
+                                    ?: dependencies.providerCategoryCounts.values.sum(),
                             loadLimit = selection.loadLimit,
                             query = selection.query,
                             filterType = selection.filterType,
@@ -1070,6 +1068,8 @@ class SeriesViewModel @Inject constructor(
 
     fun resetPreviewRowsForScreenEntry() {
         if (_uiState.value.featured?.mode == com.streamvault.domain.model.VodFeaturedMode.RANDOM) observeFeaturedCard()
+        // What was watched or changed while away must show in the open category.
+        gridRevision.update { it + 1 }
         // Coming back keeps the shelves as far as they were scrolled.
         if (openedTitle) {
             openedTitle = false
@@ -2023,6 +2023,7 @@ private data class SeriesLibraryLensDependencies(
 )
 
 private data class SeriesCategorySelectionDependencies(
+    val gridRevision: Int = 0,
     val allFavorites: List<com.streamvault.domain.model.Favorite>,
     val history: List<PlaybackHistory>,
     val customCategories: List<Category>,
@@ -2037,6 +2038,7 @@ private data class SeriesCategorySelectionDependencies(
 
 private data class SelectedSeriesCategoryRequest(
     val providerId: Long,
+    val gridRevision: Int,
     val selectedCategory: VodCategoryKey?,
     val selectedProviderCategoryItemCount: Int,
     val loadLimit: Int,
