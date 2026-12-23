@@ -694,7 +694,8 @@ class ProviderRepositoryImpl @Inject constructor(
                 preferredLiveStreamFormat = config.preferredLiveStreamFormat,
                 disabledContentSections = config.disabledContentSections,
                 onProgress = onProgress,
-                id = request.existingProviderId
+                id = request.existingProviderId,
+                serverUrlSchemeAdded = request.serverUrlSchemeAdded
             )
             is M3uConfig -> validateM3u(
                 url = config.playlistUrl,
@@ -772,12 +773,15 @@ class ProviderRepositoryImpl @Inject constructor(
         preferredLiveStreamFormat: LiveStreamFormatMode? = null,
         disabledContentSections: Set<ProviderContentSection>? = null,
         onProgress: ((ProviderSetupProgress) -> Unit)? = null,
-        id: Long? = null
+        id: Long? = null,
+        serverUrlSchemeAdded: Boolean = false
     ): Result<Provider> = try {
         val normalizedServerUrl = ProviderInputSanitizer.normalizeUrl(serverUrl)
         val normalizedUsername = ProviderInputSanitizer.normalizeUsername(username)
         val normalizedName = ProviderInputSanitizer.normalizeProviderName(name)
-        val resolvedServerUrl = ProviderUrlProtocolResolver.resolve(normalizedServerUrl)
+        val resolvedServerUrl = ProviderUrlProtocolResolver.resolve(normalizedServerUrl, httpUserAgent).let {
+            if (serverUrlSchemeAdded) ProviderUrlProtocolResolver.resolvePreferringHttp(it, httpUserAgent) else it
+        }
 
         ProviderInputSanitizer.validateUrlIssue(resolvedServerUrl)?.let { issue ->
             return invalidInput(issue)
@@ -954,7 +958,8 @@ class ProviderRepositoryImpl @Inject constructor(
         id: Long? = null
     ): Result<Provider> = try {
         val normalizedUrl = ProviderUrlProtocolResolver.resolve(
-            ProviderInputSanitizer.normalizeUrl(url)
+            ProviderInputSanitizer.normalizeUrl(url),
+            httpUserAgent
         )
         val normalizedName = ProviderInputSanitizer.normalizeProviderName(name)
 

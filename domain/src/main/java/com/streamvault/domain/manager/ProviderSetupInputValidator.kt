@@ -9,7 +9,9 @@ data class ValidatedXtreamProviderInput(
     val password: String,
     val name: String,
     val httpUserAgent: String,
-    val httpHeaders: String
+    val httpHeaders: String,
+    // True when the typed address had no scheme and http:// was added.
+    val serverUrlSchemeAdded: Boolean = false
 )
 
 data class ValidatedM3uProviderInput(

@@ -33,7 +33,8 @@ class ProviderSetupInputValidatorImpl @Inject constructor() : ProviderSetupInput
         httpHeaders: String
     ): Result<ValidatedXtreamProviderInput> {
         // Accept scheme-less hosts and pasted get.php playlist links, like the M3U tab and phone pairing do.
-        val xtreamInput = splitXtreamPlaylistLink(ProviderInputSanitizer.normalizeUrl(serverUrl))
+        val typedUrl = ProviderInputSanitizer.normalizeUrl(serverUrl)
+        val xtreamInput = splitXtreamPlaylistLink(typedUrl)
         val normalizedServerUrl = xtreamInput.serverUrl
         val normalizedUsername = ProviderInputSanitizer.normalizeUsername(xtreamInput.username ?: username)
         val normalizedPassword = ProviderInputSanitizer.normalizePassword(xtreamInput.password ?: password)
@@ -68,7 +69,8 @@ class ProviderSetupInputValidatorImpl @Inject constructor() : ProviderSetupInput
                 password = normalizedPassword,
                 name = normalizedName,
                 httpUserAgent = normalizedHttpUserAgent,
-                httpHeaders = normalizedHttpHeaders
+                httpHeaders = normalizedHttpHeaders,
+                serverUrlSchemeAdded = !SCHEME_PREFIX_REGEX.containsMatchIn(typedUrl)
             )
         )
     }

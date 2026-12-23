@@ -254,7 +254,8 @@ class ValidateAndAddProvider @Inject constructor(
                     ProviderSetupRequest.Configured(
                         name = validated.data.name,
                         configuration = configuration,
-                        existingProviderId = command.existingProviderId
+                        existingProviderId = command.existingProviderId,
+                        serverUrlSchemeAdded = validated.data.serverUrlSchemeAdded
                     ),
                     onProgress = onProgress
                 ).toUseCaseResult()

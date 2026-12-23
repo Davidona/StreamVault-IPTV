@@ -355,6 +355,7 @@ All notable product changes are recorded in this document.
 - Baseball and cricket standings no longer show last year's table in spring and summer.
 - Scores now show for every listed game, not only the first few of each sport.
 - Abandoned matches are now shown as cancelled instead of finished.
+- Adding a server that only works over https no longer fails when the address is typed without "https://".
 
 ## [1.3.0]
 

@@ -233,6 +233,16 @@ class ProviderSetupInputValidatorImplTest {
     }
 
     @Test
+    fun `validateXtream records whether the scheme was added`() {
+        fun schemeAdded(url: String) =
+            (validator.validateXtream(url, "u", "p", false, "", "", "") as Result.Success).data.serverUrlSchemeAdded
+
+        assertThat(schemeAdded("panel.example.com")).isTrue()
+        assertThat(schemeAdded("http://panel.example.com")).isFalse()
+        assertThat(schemeAdded("HTTPS://panel.example.com")).isFalse()
+    }
+
+    @Test
     fun `validateXtream splits pasted get php link into server username and password`() {
         val result = validator.validateXtream(
             serverUrl = "http://myiptv.example:8080/get.php?username=u1&password=p%401&type=m3u_plus&output=ts",
