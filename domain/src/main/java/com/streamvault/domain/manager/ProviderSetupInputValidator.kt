@@ -94,8 +94,7 @@ interface ProviderSetupInputValidator {
         serverUrl: String,
         username: String,
         password: String,
-        name: String,
-        allowBlankPassword: Boolean = false
+        name: String
     ): Result<ValidatedJellyfinProviderInput>
 
     fun validateJellyfinQuickConnect(

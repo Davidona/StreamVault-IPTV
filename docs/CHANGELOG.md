@@ -357,6 +357,7 @@ All notable product changes are recorded in this document.
 - Abandoned matches are now shown as cancelled instead of finished.
 - Adding a server that only works over https no longer fails when the address is typed without "https://".
 - A Jellyfin address copied from the browser's address bar now works.
+- Jellyfin users without a password can now be added, and passwords that start or end with a space work.
 
 ## [1.3.0]
 

@@ -311,7 +311,7 @@ class ProviderSetupInputValidatorImplTest {
             .isEqualTo(ProviderInputError(ProviderInputIssue.XTREAM_URL_SCHEME))
         assertThat(issueOf(validator.validateM3u("", "", "", "")))
             .isEqualTo(ProviderInputError(ProviderInputIssue.M3U_URL_REQUIRED))
-        assertThat(issueOf(validator.validateJellyfin("", "u", "p", "", false)))
+        assertThat(issueOf(validator.validateJellyfin("", "u", "p", "")))
             .isEqualTo(ProviderInputError(ProviderInputIssue.JELLYFIN_SERVER_URL_REQUIRED))
     }
 
@@ -335,7 +335,7 @@ class ProviderSetupInputValidatorImplTest {
 
     @Test
     fun `validateJellyfin keeps a scheme-less LAN address for the http-https probe and trims trailing slash`() {
-        val result = validator.validateJellyfin("  192.168.1.10:8096/  ", "alice", "pw", "", false)
+        val result = validator.validateJellyfin("  192.168.1.10:8096/  ", "alice", "pw", "")
 
         val data = (result as Result.Success).data
         assertThat(data.serverUrl).isEqualTo("192.168.1.10:8096")
@@ -344,17 +344,17 @@ class ProviderSetupInputValidatorImplTest {
 
     @Test
     fun `validateJellyfin lowercases an uppercase scheme and rejects whitespace in the host`() {
-        val ok = validator.validateJellyfin("HTTP://Jelly.local:8096/", "alice", "pw", "", false)
+        val ok = validator.validateJellyfin("HTTP://Jelly.local:8096/", "alice", "pw", "")
         assertThat((ok as Result.Success).data.serverUrl).isEqualTo("http://Jelly.local:8096")
 
-        assertThat(issueOf(validator.validateJellyfin("http://my host:8096", "alice", "pw", "", false)))
+        assertThat(issueOf(validator.validateJellyfin("http://my host:8096", "alice", "pw", "")))
             .isEqualTo(ProviderInputError(ProviderInputIssue.URL_WHITESPACE))
     }
 
     @Test
     fun `validateJellyfin drops the web client page from a pasted browser address`() {
         fun url(typed: String) =
-            (validator.validateJellyfin(typed, "alice", "pw", "", false) as Result.Success).data.serverUrl
+            (validator.validateJellyfin(typed, "alice", "pw", "") as Result.Success).data.serverUrl
 
         assertThat(url("http://host:8096/web/index.html#!/home")).isEqualTo("http://host:8096")
         assertThat(url("http://host:8096/web/#/home.html?x=1")).isEqualTo("http://host:8096")
@@ -365,8 +365,17 @@ class ProviderSetupInputValidatorImplTest {
     }
 
     @Test
+    fun `validateJellyfin keeps the password as typed and accepts an empty one`() {
+        fun password(typed: String) =
+            (validator.validateJellyfin("http://h.example", "alice", typed, "") as Result.Success).data.password
+
+        assertThat(password(" pw ")).isEqualTo(" pw ")
+        assertThat(password("")).isEmpty()
+    }
+
+    @Test
     fun `validateJellyfin requires a username`() {
-        assertThat(issueOf(validator.validateJellyfin("http://h.example:8096", "   ", "pw", "", false)))
+        assertThat(issueOf(validator.validateJellyfin("http://h.example:8096", "   ", "pw", "")))
             .isEqualTo(ProviderInputError(ProviderInputIssue.JELLYFIN_USERNAME_REQUIRED))
     }
 

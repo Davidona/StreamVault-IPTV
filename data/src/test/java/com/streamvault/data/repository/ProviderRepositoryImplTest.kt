@@ -27,6 +27,7 @@ import com.streamvault.data.local.entity.ProviderDeletionCleanupEntity
 import com.streamvault.data.manager.recording.RecordingAlarmScheduler
 import com.streamvault.data.manager.reminder.ProgramReminderAlarmScheduler
 import com.streamvault.data.preferences.PreferencesRepository
+import com.streamvault.data.remote.jellyfin.JellyfinHttpException
 import com.streamvault.data.remote.jellyfin.JellyfinProvider
 import com.streamvault.data.remote.jellyfin.JellyfinQuickConnectAuthenticationResult
 import com.streamvault.data.remote.stalker.StalkerApiService
@@ -1487,6 +1488,20 @@ class ProviderRepositoryImplTest {
             eq(5L), any(), anyOrNull(), anyOrNull(), any(), staged.capture(), anyOrNull()
         )
         assertThat(staged.firstValue.name).isEqualTo("Home Jellyfin")
+        verify(providerDao, never()).insert(any())
+    }
+
+    @Test
+    fun `a jellyfin user without a password is signed in with an empty one`() = runTest {
+        whenever(jellyfinProvider.authenticate(any(), any(), any())).thenReturn(
+            Result.error("refused", JellyfinHttpException("Jellyfin login failed with HTTP 401", 401))
+        )
+
+        val result = repository.loginJellyfin(serverUrl = "https://example.com", username = "kids", password = "", name = "")
+
+        verify(jellyfinProvider).authenticate("https://example.com", "kids", "")
+        assertThat((result as Result.Error).exception.findProviderInputError()?.issue)
+            .isEqualTo(ProviderInputIssue.JELLYFIN_PASSWORD_ENTRY_REQUIRED)
         verify(providerDao, never()).insert(any())
     }
 

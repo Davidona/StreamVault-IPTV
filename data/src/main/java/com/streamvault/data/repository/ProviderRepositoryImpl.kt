@@ -37,6 +37,7 @@ import com.streamvault.data.provider.toTypedConfiguration
 import com.streamvault.data.provider.toLegacyProvider
 import com.streamvault.data.provider.guidePolicy
 import com.streamvault.data.provider.logoPolicy
+import com.streamvault.data.remote.jellyfin.JellyfinHttpException
 import com.streamvault.data.remote.jellyfin.JellyfinProvider
 import com.streamvault.data.remote.stalker.StalkerApiService
 import com.streamvault.data.remote.stalker.StalkerResolvedCategoryHandoff
@@ -1085,16 +1086,23 @@ class ProviderRepositoryImpl @Inject constructor(
             val kept = existingProvider?.takeIf { id == null && it.lastSyncedAt > 0L }
             val disabledSections = disabledContentSections?.takeIf { it.isNotEmpty() } ?: kept?.disabledContentSections
             val authResult = when {
-                normalizedPassword.isNotBlank() -> {
+                // Left empty on a saved account: keep its token. A new account may have no password.
+                normalizedPassword.isEmpty() && existingProvider != null -> existingProvider.password
+                else -> {
                     onProgress?.invoke(ProviderSetupProgress.Step(ProviderSetupStep.SIGNING_IN_JELLYFIN))
                     when (val loginResult = jellyfinProvider.authenticate(normalizedServerUrl, normalizedUsername, normalizedPassword)) {
                         is Result.Success -> loginResult.data
-                        is Result.Error -> return Result.error(loginResult.message, loginResult.exception)
+                        is Result.Error -> {
+                            val refused = (loginResult.exception as? JellyfinHttpException)?.statusCode == 401
+                            return if (refused && normalizedPassword.isEmpty()) {
+                                invalidInput(ProviderInputIssue.JELLYFIN_PASSWORD_ENTRY_REQUIRED)
+                            } else {
+                                Result.error(loginResult.message, loginResult.exception)
+                            }
+                        }
                         is Result.Loading -> return Result.error("Unexpected loading state")
                     }
                 }
-                existingProvider != null -> existingProvider.password
-                else -> return invalidInput(ProviderInputIssue.JELLYFIN_PASSWORD_ENTRY_REQUIRED)
             }
             val onboardingTarget = if (existingProvider != null) {
                 val updated = existingProvider.copy(

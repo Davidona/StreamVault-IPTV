@@ -1054,8 +1054,7 @@ private class FakeProviderSetupInputValidator(
         serverUrl: String,
         username: String,
         password: String,
-        name: String,
-        allowBlankPassword: Boolean
+        name: String
     ): Result<ValidatedJellyfinProviderInput> = jellyfinResult
 
     override fun validateJellyfinQuickConnect(

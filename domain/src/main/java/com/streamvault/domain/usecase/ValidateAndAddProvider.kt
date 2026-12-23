@@ -485,7 +485,6 @@ class ValidateAndAddProvider @Inject constructor(
                 serverUrl = command.serverUrl,
                 username = command.username,
                 password = command.password,
-                allowBlankPassword = command.existingProviderId != null,
                 name = command.name
             )
         ) {

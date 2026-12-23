@@ -286,8 +286,7 @@ class ProviderSetupInputValidatorImpl @Inject constructor() : ProviderSetupInput
         serverUrl: String,
         username: String,
         password: String,
-        name: String,
-        allowBlankPassword: Boolean
+        name: String
     ): Result<ValidatedJellyfinProviderInput> {
         val url = when (val urlResult = normalizeJellyfinServerUrl(serverUrl)) {
             is Result.Error -> return urlResult
@@ -297,8 +296,8 @@ class ProviderSetupInputValidatorImpl @Inject constructor() : ProviderSetupInput
         val trimmedName = jellyfinProviderName(name, url)
         val trimmedUser = ProviderInputSanitizer.normalizeUsername(username)
         if (trimmedUser.isBlank()) return invalid(ProviderInputIssue.JELLYFIN_USERNAME_REQUIRED)
-        if (!allowBlankPassword && password.isBlank()) return invalid(ProviderInputIssue.JELLYFIN_PASSWORD_REQUIRED)
-        return Result.success(ValidatedJellyfinProviderInput(serverUrl = url, username = trimmedUser, password = password.trim(), name = trimmedName))
+        // Jellyfin users may have no password, and spaces at either end belong to it.
+        return Result.success(ValidatedJellyfinProviderInput(serverUrl = url, username = trimmedUser, password = password, name = trimmedName))
     }
 
     override fun validateJellyfinQuickConnect(serverUrl: String, name: String): Result<ValidatedJellyfinQuickConnectProviderInput> {
