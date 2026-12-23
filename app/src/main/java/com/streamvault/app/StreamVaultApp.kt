@@ -17,6 +17,7 @@ import coil3.request.crossfade
 import com.streamvault.app.diagnostics.CrashReportStore
 import com.streamvault.app.diagnostics.RuntimeDiagnosticsManager
 import com.streamvault.core.ui.accessibility.isReducedMotionEnabled
+import com.streamvault.data.local.DamagedDatabaseStore
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.streamvault.data.network.dns.UniversalPrivateDnsResolver
 import com.streamvault.data.preferences.PreferencesRepository
@@ -144,6 +145,7 @@ class StreamVaultApp : Application(), SingletonImageLoader.Factory {
         // Open Room once the process has completed lightweight setup, then admit
         // database-backed maintenance through the Phase 5 startup coordinator.
         databaseStartupCoordinator.start()
+        applicationScope.launch { DamagedDatabaseStore(this@StreamVaultApp).deleteExpiredCopy() }
         applicationScope.launch {
             databaseStartupCoordinator.state
                 .filterIsInstance<DatabaseStartupState.Ready>()

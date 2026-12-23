@@ -41,6 +41,37 @@ class DamagedDatabaseStoreTest {
     }
 
     @Test
+    fun `the copy is deleted thirty days after the damage`() {
+        database.writeText("data")
+        File(database.path + "-wal").writeText("log")
+        File(database.path + "-shm").writeText("index")
+        // Last written long before the damage.
+        database.setLastModified(1_000L)
+        val damagedAt = 1_700_000_000_000L
+        store.moveAside(now = damagedAt)
+        store.dismissNotice()
+
+        store.deleteExpiredCopy(now = damagedAt + DamagedDatabaseStore.COPY_RETENTION_MILLIS - 1)
+        assertThat(copy.exists()).isTrue()
+
+        store.deleteExpiredCopy(now = damagedAt + DamagedDatabaseStore.COPY_RETENTION_MILLIS)
+        assertThat(copy.exists()).isFalse()
+        assertThat(File(copy.path + "-wal").exists()).isFalse()
+        assertThat(File(copy.path + "-shm").exists()).isFalse()
+    }
+
+    @Test
+    fun `the copy is kept while the user has not been told`() {
+        database.writeText("data")
+        val damagedAt = 1_700_000_000_000L
+        store.moveAside(now = damagedAt)
+
+        store.deleteExpiredCopy(now = damagedAt + 2 * DamagedDatabaseStore.COPY_RETENTION_MILLIS)
+
+        assertThat(copy.readText()).isEqualTo("data")
+    }
+
+    @Test
     fun `a later failure replaces the old copy and its log`() {
         database.writeText("old")
         File(database.path + "-wal").writeText("old log")
