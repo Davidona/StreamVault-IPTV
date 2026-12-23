@@ -184,6 +184,7 @@ All notable product changes are recorded in this document.
 - Pasting a new configured link for a Stremio add-on no longer loses its Continue Watching and history.
 - Stremio account sync no longer shows "failed" every time because of one add-on; it finishes and names the add-ons it could not add.
 - Brazilian Portuguese and Chinese add-on subtitles now show their language instead of "und" and can be selected automatically.
+- Pressing Retry on one add-on no longer stops the other add-ons from delivering their streams.
 
 ## [1.3.0]
 

@@ -450,6 +450,40 @@ class StremioItemDetailViewModelTest {
     }
 
     @Test
+    fun `retry does not cancel the addons that are still loading`() = runTest(dispatcher) {
+        val slow = CompletableDeferred<Unit>()
+        val repository = ItemRepositoryFake(addon(11L))
+        repository.streamResponder = { _, addonIds ->
+            if (addonIds == null) {
+                slow.await()
+                StremioResourceResolution(
+                    results = listOf(attributedStream(21L, "slow-21")),
+                    failures = listOf(failure(22L)),
+                    candidateCount = 2,
+                    completedAddonIds = listOf(21L, 22L)
+                )
+            } else {
+                StremioResourceResolution(results = listOf(attributedStream(22L, "new-22")), candidateCount = 1)
+            }
+        }
+        val viewModel = viewModel(repository, "movie", "tt123")
+        advanceUntilIdle()
+
+        viewModel.loadStreams("tt123")
+        runCurrent()
+        viewModel.retryStreamsForAddon(22L)
+        advanceUntilIdle()
+        assertThat(viewModel.state.value.streamsLoading).isTrue()
+        slow.complete(Unit)
+        advanceUntilIdle()
+
+        assertThat(viewModel.state.value.streams.map { it.resource.title }).containsExactly("slow-21", "new-22")
+            .inOrder()
+        assertThat(viewModel.state.value.streamFailures).isEmpty()
+        assertThat(viewModel.state.value.streamsLoading).isFalse()
+    }
+
+    @Test
     fun `changing episode cancels prior fanout and only publishes current id`() = runTest(dispatcher) {
         val firstStarted = CompletableDeferred<Unit>()
         val repository = ItemRepositoryFake(addon(11L)).apply {
