@@ -137,6 +137,7 @@ All notable product changes are recorded in this document.
 - Replay on Stalker channels could offer programmes the portal had already deleted. It now follows the number of days the portal keeps, from the next channel sync.
 - Opening a Stalker category while its preview was still loading could show nothing or a spinner that never stopped. The category now loads.
 - On Stalker portals a PIN lock on a Series category could disappear after new titles were indexed. The lock and the category's position now stay.
+- A Stalker portal that briefly returned no categories no longer removes your movie and series categories and their locks.
 
 ## [1.3.0]
 

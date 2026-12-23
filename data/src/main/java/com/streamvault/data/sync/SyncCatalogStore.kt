@@ -29,6 +29,7 @@ import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.ProviderContentPolicy
 import java.net.URI
 import java.security.MessageDigest
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
@@ -72,6 +73,7 @@ internal class SyncCatalogStore(
     companion object {
         private const val TAG = "SyncCatalogStore"
         private const val STAGE_BATCH_SIZE = 500
+        private const val EMPTY_CATEGORY_REPLIES_TO_ACCEPT = 3
         const val DEFAULT_APPLY_BATCH_ROWS = 2000
         private const val CATEGORY_SCOPE_QUERY_CHUNK_SIZE = 400
         private const val STAGED_CATEGORY_QUERY_CHUNK_SIZE = 900
@@ -475,6 +477,35 @@ internal class SyncCatalogStore(
         } finally {
             clearSession(providerId, sessionId)
         }
+    }
+
+    /** Empty category replies in a row for a provider and type that already has categories. */
+    private val emptyCategoryReplies = ConcurrentHashMap<Pair<Long, String>, Int>()
+
+    /**
+     * [replaceCategories], except that an empty reply keeps the stored categories (and their locks):
+     * it is more likely a portal problem than a real change. As with the M3U shrink guard, the
+     * [EMPTY_CATEGORY_REPLIES_TO_ACCEPT]th empty reply in a row is believed, so a provider that
+     * really dropped them is not stuck with them.
+     *
+     * @return the number of categories that stand after the call.
+     */
+    suspend fun replaceCategoriesUnlessEmptyReply(
+        providerId: Long,
+        type: String,
+        categories: List<CategoryEntity>
+    ): Int {
+        val key = providerId to type
+        if (categories.isEmpty()) {
+            val stored = categoryDao.getByProviderAndTypeSync(providerId, type).size
+            if (stored > 0 && emptyCategoryReplies.merge(key, 1, Int::plus)!! < EMPTY_CATEGORY_REPLIES_TO_ACCEPT) {
+                Log.w(TAG, "Provider $providerId returned no $type categories; keeping the $stored stored ones")
+                return stored
+            }
+        }
+        emptyCategoryReplies.remove(key)
+        replaceCategories(providerId, type, categories)
+        return categories.size
     }
 
     suspend fun stageChannelBatch(providerId: Long, sessionId: Long, channels: List<ChannelEntity>) {

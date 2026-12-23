@@ -227,7 +227,7 @@ internal class StalkerCatalogSyncExecutor(
             }
             emitCatalogProgress(provider.id, Section.VOD, categories.size, metadata.liveCount)
             val storedCategoryType = if (effectiveCatalogLayout == CatalogLayout.UNIFIED_VOD) ContentType.VOD else ContentType.MOVIE
-            syncCatalogStore.replaceCategories(
+            val categoryCount = syncCatalogStore.replaceCategoriesUnlessEmptyReply(
                 providerId = provider.id,
                 type = storedCategoryType.name,
                 categories = categories.mapIndexed { index, category ->
@@ -252,8 +252,8 @@ internal class StalkerCatalogSyncExecutor(
                 provider.id,
                 if (storedCategoryType == ContentType.VOD) ContentType.MOVIE.name else ContentType.VOD.name
             )
-            movieCategoryCount = categories.size
-            sectionExecutor.queueIndexSection(provider.id, ContentType.MOVIE, categories.size, now)
+            movieCategoryCount = categoryCount
+            sectionExecutor.queueIndexSection(provider.id, ContentType.MOVIE, categoryCount, now)
             metadata = metadata.copy(
                 lastMovieSync = now,
                 lastMovieAttempt = now,
@@ -285,7 +285,7 @@ internal class StalkerCatalogSyncExecutor(
                 is Result.Loading -> throw IllegalStateException("Unexpected loading state")
             }
             emitCatalogProgress(provider.id, Section.SERIES, categories.size, metadata.liveCount)
-            syncCatalogStore.replaceCategories(
+            val categoryCount = syncCatalogStore.replaceCategoriesUnlessEmptyReply(
                 providerId = provider.id,
                 type = ContentType.SERIES.name,
                 categories = categories.mapIndexed { index, category ->
@@ -301,8 +301,8 @@ internal class StalkerCatalogSyncExecutor(
                 }
             )
             catalogActivated = true
-            seriesCategoryCount = categories.size
-            sectionExecutor.queueIndexSection(provider.id, ContentType.SERIES, categories.size, now)
+            seriesCategoryCount = categoryCount
+            sectionExecutor.queueIndexSection(provider.id, ContentType.SERIES, categoryCount, now)
             metadata = metadata.copy(
                 lastSeriesSync = now,
                 seriesCount = seriesDao.getCount(provider.id).first()
