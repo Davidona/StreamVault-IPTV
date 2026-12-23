@@ -445,4 +445,5 @@
     <string name="epg_reminder_set_failed">Напомнянето не можа да бъде зададено.</string>
     <string name="epg_reminder_remove_failed">Напомнянето не можа да бъде премахнато.</string>
     <string name="epg_reminder_program_started">Това предаване вече е започнало.</string>
+    <string name="favorite_add_failed">Неуспешно добавяне към любимите. Опитайте отново.</string>
 </resources>

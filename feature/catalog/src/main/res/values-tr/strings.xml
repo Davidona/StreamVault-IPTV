@@ -629,4 +629,5 @@
   <string name="cast_started_audio_converted">Bağlı cihaza yayınlanıyor. Telefonunuz, TV’nin oynatabilmesi için sesi dönüştürüyor.</string>
   <string name="cast_audio_conversion_failed">Bağlı cihaza yayınlanıyor ancak telefonunuz sesi dönüştüremedi. TV sesi olmadan oynatabilir.</string>
   <string name="cast_audio_conversion_stopped">Telefonunuz TV için ses dönüştürmeyi durdurdu. Sesi geri getirmek için tekrar yayınlayın.</string>
+    <string name="favorite_add_failed">Favorilere eklenemedi. Tekrar deneyin.</string>
 </resources>

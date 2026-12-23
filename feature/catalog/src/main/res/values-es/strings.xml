@@ -641,4 +641,5 @@
   <string name="cast_started_audio_converted">Transmitiendo al dispositivo conectado. Tu teléfono convierte el audio para que la TV pueda reproducirlo.</string>
   <string name="cast_audio_conversion_failed">Transmitiendo al dispositivo conectado, pero tu teléfono no pudo convertir el audio. Puede que la TV lo reproduzca sin sonido.</string>
   <string name="cast_audio_conversion_stopped">Tu teléfono dejó de convertir el audio para la TV. Vuelve a transmitir para recuperar el sonido.</string>
+    <string name="favorite_add_failed">No se pudo añadir a favoritos. Inténtalo de nuevo.</string>
 </resources>

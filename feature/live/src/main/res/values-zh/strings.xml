@@ -444,4 +444,5 @@
     <string name="epg_reminder_set_failed">无法设置提醒。</string>
     <string name="epg_reminder_remove_failed">无法移除提醒。</string>
     <string name="epg_reminder_program_started">此节目已经开始。</string>
+    <string name="favorite_add_failed">无法添加到收藏。请重试。</string>
 </resources>

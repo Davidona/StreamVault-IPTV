@@ -445,4 +445,5 @@
     <string name="epg_reminder_set_failed">Потсетникот не можеше да се постави.</string>
     <string name="epg_reminder_remove_failed">Потсетникот не можеше да се отстрани.</string>
     <string name="epg_reminder_program_started">Оваа емисија веќе започна.</string>
+    <string name="favorite_add_failed">Не можеше да се додаде во омилени. Обидете се повторно.</string>
 </resources>

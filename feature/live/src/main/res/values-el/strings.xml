@@ -444,4 +444,5 @@
     <string name="epg_reminder_set_failed">Δεν ήταν δυνατή η ρύθμιση της υπενθύμισης.</string>
     <string name="epg_reminder_remove_failed">Δεν ήταν δυνατή η κατάργηση της υπενθύμισης.</string>
     <string name="epg_reminder_program_started">Αυτό το πρόγραμμα έχει ήδη ξεκινήσει.</string>
+    <string name="favorite_add_failed">Δεν ήταν δυνατή η προσθήκη στα αγαπημένα. Δοκιμάστε ξανά.</string>
 </resources>

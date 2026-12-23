@@ -444,4 +444,5 @@
     <string name="epg_reminder_set_failed">Kunne ikke angi påminnelsen.</string>
     <string name="epg_reminder_remove_failed">Kunne ikke fjerne påminnelsen.</string>
     <string name="epg_reminder_program_started">Dette programmet har allerede startet.</string>
+    <string name="favorite_add_failed">Kunne ikke legge til i favoritter. Prøv igjen.</string>
 </resources>

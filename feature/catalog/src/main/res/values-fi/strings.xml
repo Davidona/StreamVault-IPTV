@@ -629,4 +629,5 @@
   <string name="cast_started_audio_converted">Lähetetään yhdistettyyn laitteeseen. Puhelin muuntaa äänen, jotta televisio voi toistaa sen.</string>
   <string name="cast_audio_conversion_failed">Lähetetään yhdistettyyn laitteeseen, mutta puhelin ei pystynyt muuntamaan ääntä. Televisio voi toistaa sen ilman ääntä.</string>
   <string name="cast_audio_conversion_stopped">Puhelin lopetti äänen muuntamisen televisiolle. Palauta ääni lähettämällä uudelleen.</string>
+    <string name="favorite_add_failed">Suosikkeihin lisääminen epäonnistui. Yritä uudelleen.</string>
 </resources>

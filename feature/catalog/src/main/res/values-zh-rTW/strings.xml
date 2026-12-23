@@ -602,4 +602,5 @@
   <string name="cast_started_audio_converted">正在投放到已連線的裝置。手機正在轉換音訊，讓電視可以播放。</string>
   <string name="cast_audio_conversion_failed">正在投放到已連線的裝置，但手機無法轉換音訊。電視可能沒有聲音。</string>
   <string name="cast_audio_conversion_stopped">手機已停止為電視轉換音訊。請重新投放以恢復聲音。</string>
+    <string name="favorite_add_failed">無法加入收藏。請再試一次。</string>
 </resources>

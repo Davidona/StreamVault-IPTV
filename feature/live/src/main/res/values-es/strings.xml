@@ -444,4 +444,5 @@
     <string name="epg_reminder_set_failed">No se pudo crear el recordatorio.</string>
     <string name="epg_reminder_remove_failed">No se pudo quitar el recordatorio.</string>
     <string name="epg_reminder_program_started">Este programa ya ha empezado.</string>
+    <string name="favorite_add_failed">No se pudo añadir a favoritos. Inténtalo de nuevo.</string>
 </resources>

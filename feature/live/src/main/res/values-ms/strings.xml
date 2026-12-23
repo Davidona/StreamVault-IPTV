@@ -442,4 +442,5 @@
     <string name="epg_reminder_set_failed">Peringatan tidak dapat ditetapkan.</string>
     <string name="epg_reminder_remove_failed">Peringatan tidak dapat dialih keluar.</string>
     <string name="epg_reminder_program_started">Rancangan ini sudah bermula.</string>
+    <string name="favorite_add_failed">Tidak dapat menambahkan pada kegemaran. Cuba lagi.</string>
 </resources>

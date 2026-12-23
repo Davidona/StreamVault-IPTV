@@ -629,4 +629,5 @@
   <string name="cast_started_audio_converted">Caster til den tilsluttede enhed. Din telefon konverterer lyden, så tv’et kan afspille den.</string>
   <string name="cast_audio_conversion_failed">Caster til den tilsluttede enhed, men din telefon kunne ikke konvertere lyden. Tv’et afspiller det måske uden lyd.</string>
   <string name="cast_audio_conversion_stopped">Din telefon er holdt op med at konvertere lyden til tv’et. Cast igen for at få lyden tilbage.</string>
+    <string name="favorite_add_failed">Kunne ikke føje til favoritter. Prøv igen.</string>
 </resources>

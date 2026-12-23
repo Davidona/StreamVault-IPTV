@@ -614,4 +614,5 @@
   <string name="cast_started_audio_converted">कनेक्ट किए गए डिवाइस पर कास्ट हो रहा है। आपका फ़ोन ऑडियो बदल रहा है, ताकि टीवी उसे चला सके।</string>
   <string name="cast_audio_conversion_failed">कनेक्ट किए गए डिवाइस पर कास्ट हो रहा है, लेकिन आपका फ़ोन ऑडियो नहीं बदल सका। टीवी पर आवाज़ नहीं आ सकती।</string>
   <string name="cast_audio_conversion_stopped">आपके फ़ोन ने टीवी के लिए ऑडियो बदलना बंद कर दिया। आवाज़ वापस पाने के लिए फिर से कास्ट करें।</string>
+    <string name="favorite_add_failed">पसंदीदा में नहीं जोड़ा जा सका। फिर से कोशिश करें।</string>
 </resources>

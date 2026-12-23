@@ -1256,7 +1256,11 @@ class MoviesViewModel @Inject constructor(
 
     fun addFavorite(movie: Movie) {
         viewModelScope.launch {
-            setVodFavorite(movie.providerId, movie.selectedRawMovieId(), ContentType.MOVIE, true, favoriteRepository)
+            val added = setVodFavorite(movie.providerId, movie.selectedRawMovieId(), ContentType.MOVIE, true, favoriteRepository)
+            if (added is Result.Error) {
+                _uiState.update { it.copy(userMessage = appContext.getString(R.string.favorite_add_failed)) }
+                return@launch
+            }
             _uiState.update { it.copy(selectedMovieForDialog = movie.copy(isFavorite = true)) }
             syncTraktFavorite(movie.tmdbId, true)
         }

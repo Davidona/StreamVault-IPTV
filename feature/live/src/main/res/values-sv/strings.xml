@@ -444,4 +444,5 @@
     <string name="epg_reminder_set_failed">Det gick inte att ställa in påminnelsen.</string>
     <string name="epg_reminder_remove_failed">Det gick inte att ta bort påminnelsen.</string>
     <string name="epg_reminder_program_started">Det här programmet har redan börjat.</string>
+    <string name="favorite_add_failed">Det gick inte att lägga till i favoriter. Försök igen.</string>
 </resources>

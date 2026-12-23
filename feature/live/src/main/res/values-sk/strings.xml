@@ -448,4 +448,5 @@
     <string name="epg_reminder_set_failed">Pripomienku sa nepodarilo nastaviť.</string>
     <string name="epg_reminder_remove_failed">Pripomienku sa nepodarilo odstrániť.</string>
     <string name="epg_reminder_program_started">Tento program sa už začal.</string>
+    <string name="favorite_add_failed">Nepodarilo sa pridať do obľúbených. Skúste to znova.</string>
 </resources>

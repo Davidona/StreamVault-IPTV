@@ -629,4 +629,5 @@
   <string name="cast_started_audio_converted">Casten naar het verbonden apparaat. Je telefoon zet het geluid om zodat de tv het kan afspelen.</string>
   <string name="cast_audio_conversion_failed">Casten naar het verbonden apparaat, maar je telefoon kon het geluid niet omzetten. De tv speelt het mogelijk zonder geluid af.</string>
   <string name="cast_audio_conversion_stopped">Je telefoon is gestopt met het omzetten van het geluid voor de tv. Cast opnieuw om het geluid te herstellen.</string>
+    <string name="favorite_add_failed">Toevoegen aan favorieten is niet gelukt. Probeer het opnieuw.</string>
 </resources>

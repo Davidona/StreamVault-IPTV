@@ -448,4 +448,5 @@
     <string name="epg_reminder_set_failed">Připomenutí se nepodařilo nastavit.</string>
     <string name="epg_reminder_remove_failed">Připomenutí se nepodařilo odebrat.</string>
     <string name="epg_reminder_program_started">Tento pořad už začal.</string>
+    <string name="favorite_add_failed">Nepodařilo se přidat do oblíbených. Zkuste to znovu.</string>
 </resources>

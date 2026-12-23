@@ -617,4 +617,5 @@
   <string name="cast_started_audio_converted">正在投放到已连接的设备。手机正在转换音频，以便电视播放。</string>
   <string name="cast_audio_conversion_failed">正在投放到已连接的设备，但手机无法转换音频。电视可能没有声音。</string>
   <string name="cast_audio_conversion_stopped">手机已停止为电视转换音频。请重新投放以恢复声音。</string>
+    <string name="favorite_add_failed">无法添加到收藏。请重试。</string>
 </resources>

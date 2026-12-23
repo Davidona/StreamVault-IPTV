@@ -446,4 +446,5 @@
     <string name="epg_reminder_set_failed">Подсетник није могао да се постави.</string>
     <string name="epg_reminder_remove_failed">Подсетник није могао да се уклони.</string>
     <string name="epg_reminder_program_started">Ова емисија је већ почела.</string>
+    <string name="favorite_add_failed">Додавање у омиљене није успело. Покушајте поново.</string>
 </resources>

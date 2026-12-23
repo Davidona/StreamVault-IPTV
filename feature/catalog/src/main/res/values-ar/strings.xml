@@ -677,4 +677,5 @@
   <string name="cast_started_audio_converted">جارٍ الإرسال إلى الجهاز المتصل. يحوّل هاتفك الصوت ليتمكن التلفزيون من تشغيله.</string>
   <string name="cast_audio_conversion_failed">جارٍ الإرسال إلى الجهاز المتصل، لكن هاتفك لم يتمكن من تحويل الصوت. قد يعمل التلفزيون دون صوت.</string>
   <string name="cast_audio_conversion_stopped">أوقف هاتفك تحويل الصوت للتلفزيون. أعد الإرسال لاستعادة الصوت.</string>
+    <string name="favorite_add_failed">تعذّرت الإضافة إلى المفضلة. حاول مرة أخرى.</string>
 </resources>

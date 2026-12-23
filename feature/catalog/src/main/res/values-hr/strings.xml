@@ -626,4 +626,5 @@
   <string name="cast_started_audio_converted">Prijenos na povezani uređaj. Telefon pretvara zvuk kako bi ga televizor mogao reproducirati.</string>
   <string name="cast_audio_conversion_failed">Prijenos na povezani uređaj, ali telefon nije uspio pretvoriti zvuk. Televizor ga možda reproducira bez zvuka.</string>
   <string name="cast_audio_conversion_stopped">Telefon je prestao pretvarati zvuk za televizor. Ponovno pokrenite prijenos da biste vratili zvuk.</string>
+    <string name="favorite_add_failed">Dodavanje u favorite nije uspjelo. Pokušajte ponovno.</string>
 </resources>

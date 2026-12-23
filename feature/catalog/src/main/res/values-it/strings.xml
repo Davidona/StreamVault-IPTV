@@ -641,4 +641,5 @@
   <string name="cast_started_audio_converted">Trasmissione al dispositivo connesso. Il telefono converte l’audio in modo che la TV possa riprodurlo.</string>
   <string name="cast_audio_conversion_failed">Trasmissione al dispositivo connesso, ma il telefono non è riuscito a convertire l’audio. La TV potrebbe riprodurlo senza audio.</string>
   <string name="cast_audio_conversion_stopped">Il telefono ha smesso di convertire l’audio per la TV. Trasmetti di nuovo per ripristinare l’audio.</string>
+    <string name="favorite_add_failed">Impossibile aggiungere ai preferiti. Riprova.</string>
 </resources>

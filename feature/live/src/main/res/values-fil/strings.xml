@@ -444,4 +444,5 @@
     <string name="epg_reminder_set_failed">Hindi maitakda ang paalala.</string>
     <string name="epg_reminder_remove_failed">Hindi maalis ang paalala.</string>
     <string name="epg_reminder_program_started">Nagsimula na ang programang ito.</string>
+    <string name="favorite_add_failed">Hindi naidagdag sa mga paborito. Subukan ulit.</string>
 </resources>

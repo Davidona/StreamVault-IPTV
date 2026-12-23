@@ -614,4 +614,5 @@
   <string name="cast_started_audio_converted">Nagka-cast sa nakakonektang device. Kino-convert ng phone mo ang audio para ma-play ito ng TV.</string>
   <string name="cast_audio_conversion_failed">Nagka-cast sa nakakonektang device, pero hindi nakonvert ng phone mo ang audio. Maaaring walang tunog sa TV.</string>
   <string name="cast_audio_conversion_stopped">Huminto ang phone mo sa pag-convert ng audio para sa TV. Mag-cast ulit para maibalik ang tunog.</string>
+    <string name="favorite_add_failed">Hindi naidagdag sa mga paborito. Subukan ulit.</string>
 </resources>

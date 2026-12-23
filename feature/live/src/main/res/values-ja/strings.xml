@@ -443,4 +443,5 @@
     <string name="epg_reminder_set_failed">リマインダーを設定できませんでした。</string>
     <string name="epg_reminder_remove_failed">リマインダーを削除できませんでした。</string>
     <string name="epg_reminder_program_started">この番組はすでに始まっています。</string>
+    <string name="favorite_add_failed">お気に入りに追加できませんでした。もう一度お試しください。</string>
 </resources>

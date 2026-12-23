@@ -21,6 +21,7 @@ internal fun Context.catalogMessageText(message: CatalogMessage): String = when 
     CatalogMessage.DownloadStreamOnly -> getString(R.string.download_error_stream_only)
     CatalogMessage.TraktWatchlistFailed -> getString(R.string.trakt_watchlist_failed)
     CatalogMessage.TraktLimitReached -> getString(R.string.trakt_limit_reached)
+    CatalogMessage.FavoriteAddFailed -> getString(R.string.favorite_add_failed)
     CatalogMessage.TraktFavoriteSyncFailed -> getString(R.string.trakt_favorite_sync_failed)
     CatalogMessage.TraktRatingSaved -> getString(R.string.trakt_rating_saved)
     CatalogMessage.TraktRatingFailed -> getString(R.string.trakt_rating_failed)

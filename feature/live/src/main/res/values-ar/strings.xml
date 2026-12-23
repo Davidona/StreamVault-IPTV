@@ -452,4 +452,5 @@
     <string name="epg_reminder_set_failed">تعذّر ضبط التذكير.</string>
     <string name="epg_reminder_remove_failed">تعذّرت إزالة التذكير.</string>
     <string name="epg_reminder_program_started">بدأ هذا البرنامج بالفعل.</string>
+    <string name="favorite_add_failed">تعذّرت الإضافة إلى المفضلة. حاول مرة أخرى.</string>
 </resources>

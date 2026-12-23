@@ -1252,7 +1252,11 @@ class SeriesViewModel @Inject constructor(
 
     fun addFavorite(series: Series) {
         viewModelScope.launch {
-            setVodFavorite(series.providerId, series.selectedRawSeriesId(), ContentType.SERIES, true, favoriteRepository)
+            val added = setVodFavorite(series.providerId, series.selectedRawSeriesId(), ContentType.SERIES, true, favoriteRepository)
+            if (added is Result.Error) {
+                _uiState.update { it.copy(userMessage = appContext.getString(R.string.favorite_add_failed)) }
+                return@launch
+            }
             _uiState.update { it.copy(selectedSeriesForDialog = series.copy(isFavorite = true)) }
             syncTraktFavorite(series.tmdbId, true)
         }

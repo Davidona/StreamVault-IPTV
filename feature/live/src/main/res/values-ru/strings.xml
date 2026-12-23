@@ -449,4 +449,5 @@
     <string name="epg_reminder_set_failed">Не удалось установить напоминание.</string>
     <string name="epg_reminder_remove_failed">Не удалось удалить напоминание.</string>
     <string name="epg_reminder_program_started">Эта передача уже началась.</string>
+    <string name="favorite_add_failed">Не удалось добавить в избранное. Повторите попытку.</string>
 </resources>

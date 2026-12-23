@@ -444,4 +444,5 @@
     <string name="epg_reminder_set_failed">Az emlékeztetőt nem sikerült beállítani.</string>
     <string name="epg_reminder_remove_failed">Az emlékeztetőt nem sikerült eltávolítani.</string>
     <string name="epg_reminder_program_started">Ez a műsor már elkezdődött.</string>
+    <string name="favorite_add_failed">Nem sikerült hozzáadni a kedvencekhez. Próbáld újra.</string>
 </resources>

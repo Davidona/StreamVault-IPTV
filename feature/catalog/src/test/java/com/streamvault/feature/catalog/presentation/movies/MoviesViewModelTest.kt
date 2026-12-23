@@ -207,6 +207,25 @@ class MoviesViewModelTest {
     }
 
     @Test
+    fun `a failed add to favorites is reported as failed`() = runTest(scheduler) {
+        stubCommon()
+        whenever(favoriteRepository.addFavorite(1L, 700L, ContentType.MOVIE)).thenReturn(Result.error("disk full"))
+        whenever(context.getString(R.string.favorite_add_failed)).thenReturn("add failed")
+
+        val viewModel = createViewModel()
+        try {
+            runCurrent()
+
+            viewModel.addFavorite(Movie(id = 700L, name = "Title", providerId = 1L))
+            runCurrent()
+
+            assertThat(viewModel.uiState.value.userMessage).isEqualTo("add failed")
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
+    @Test
     fun `a failed group rename or delete is reported as failed`() = runTest(scheduler) {
         stubCommon()
         whenever(favoriteRepository.renameGroup(5L, "Other")).thenReturn(Result.error("disk full"))

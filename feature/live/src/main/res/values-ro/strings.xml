@@ -446,4 +446,5 @@
     <string name="epg_reminder_set_failed">Mementoul nu a putut fi setat.</string>
     <string name="epg_reminder_remove_failed">Mementoul nu a putut fi eliminat.</string>
     <string name="epg_reminder_program_started">Acest program a început deja.</string>
+    <string name="favorite_add_failed">Nu s-a putut adăuga la favorite. Încercați din nou.</string>
 </resources>

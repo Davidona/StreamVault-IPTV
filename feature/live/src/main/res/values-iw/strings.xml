@@ -446,4 +446,5 @@
     <string name="epg_reminder_set_failed">לא ניתן להגדיר את התזכורת.</string>
     <string name="epg_reminder_remove_failed">לא ניתן להסיר את התזכורת.</string>
     <string name="epg_reminder_program_started">התוכנית הזו כבר התחילה.</string>
+    <string name="favorite_add_failed">לא ניתן להוסיף למועדפים. נסו שוב.</string>
 </resources>

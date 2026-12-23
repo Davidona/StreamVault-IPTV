@@ -671,4 +671,5 @@
   <string name="cast_started_audio_converted">Casting to the connected device. Your phone converts the audio so the TV can play it.</string>
   <string name="cast_audio_conversion_failed">Casting to the connected device, but your phone could not convert the audio. The TV may play it without sound.</string>
   <string name="cast_audio_conversion_stopped">Your phone stopped converting the audio for the TV. Cast again to restore the sound.</string>
+    <string name="favorite_add_failed">Could not add to favorites. Try again.</string>
 </resources>

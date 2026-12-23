@@ -1737,14 +1737,19 @@ class HomeViewModel @Inject constructor(
 
     fun addFavorite(channel: Channel) {
         viewModelScope.launch {
-            favoriteRepository.addFavorite(
+            val result = favoriteRepository.addFavorite(
                 providerId = channel.providerId,
                 contentId = channel.id,
                 contentType = ContentType.LIVE,
                 groupId = null
             )
             onDismissDialog()
-            _uiState.update { it.copy(userMessage = appContext.getString(R.string.home_added_to_favorites, channel.name)) }
+            val message = if (result is Result.Error) {
+                appContext.getString(R.string.favorite_add_failed)
+            } else {
+                appContext.getString(R.string.home_added_to_favorites, channel.name)
+            }
+            _uiState.update { it.copy(userMessage = message) }
         }
     }
 

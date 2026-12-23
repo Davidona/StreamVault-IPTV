@@ -444,4 +444,5 @@
     <string name="epg_reminder_set_failed">Pengingat tidak dapat disetel.</string>
     <string name="epg_reminder_remove_failed">Pengingat tidak dapat dihapus.</string>
     <string name="epg_reminder_program_started">Acara ini sudah dimulai.</string>
+    <string name="favorite_add_failed">Tidak dapat menambahkan ke favorit. Coba lagi.</string>
 </resources>

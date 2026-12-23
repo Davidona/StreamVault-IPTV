@@ -444,4 +444,5 @@
     <string name="epg_reminder_set_failed">The reminder couldn\'t be set.</string>
     <string name="epg_reminder_remove_failed">The reminder couldn\'t be removed.</string>
     <string name="epg_reminder_program_started">This programme has already started.</string>
+    <string name="favorite_add_failed">Could not add to favorites. Try again.</string>
 </resources>

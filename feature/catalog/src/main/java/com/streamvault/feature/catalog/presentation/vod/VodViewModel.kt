@@ -428,12 +428,16 @@ class VodViewModel @Inject constructor(
                     setActionFavorite(dialog.item.providerId, itemId, dialog.item.contentType(), false)
                 }
             } else {
-                setActionFavorite(
+                val added = setActionFavorite(
                     dialog.item.providerId,
                     dialog.item.selectedActionId(),
                     dialog.item.contentType(),
                     true
                 )
+                if (added is Result.Error) {
+                    _userMessage.value = appContext.getString(R.string.favorite_add_failed)
+                    return@launch
+                }
             }
             refreshActionDialog(dialog.item, generation)
             val item = dialog.item
@@ -536,12 +540,10 @@ class VodViewModel @Inject constructor(
         itemId: Long,
         contentType: ContentType,
         isFavorite: Boolean
-    ) {
-        if (isFavorite) {
-            favoriteRepository.addFavorite(providerId, itemId, contentType)
-        } else {
-            favoriteRepository.removeFavorite(providerId, itemId, contentType)
-        }
+    ): Result<Unit> = if (isFavorite) {
+        favoriteRepository.addFavorite(providerId, itemId, contentType)
+    } else {
+        favoriteRepository.removeFavorite(providerId, itemId, contentType)
     }
 
     private suspend fun updateActionGroupMembership(

@@ -54,6 +54,7 @@ enum class CatalogMessage {
     TraktWatchlistFailed,
     TraktLimitReached,
     TraktFavoriteSyncFailed,
+    FavoriteAddFailed,
     TraktRatingSaved,
     TraktRatingFailed,
     SeriesVariantLoadFailed,

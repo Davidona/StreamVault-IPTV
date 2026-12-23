@@ -641,4 +641,5 @@
   <string name="cast_started_audio_converted">Diffusion vers l’appareil connecté. Votre téléphone convertit le son pour que le téléviseur puisse le lire.</string>
   <string name="cast_audio_conversion_failed">Diffusion vers l’appareil connecté, mais votre téléphone n’a pas pu convertir le son. Le téléviseur risque de le lire sans son.</string>
   <string name="cast_audio_conversion_stopped">Votre téléphone a arrêté de convertir le son pour le téléviseur. Relancez la diffusion pour retrouver le son.</string>
+    <string name="favorite_add_failed">Impossible d\'ajouter aux favoris. Réessayez.</string>
 </resources>

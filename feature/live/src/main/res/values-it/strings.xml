@@ -444,4 +444,5 @@
     <string name="epg_reminder_set_failed">Impossibile impostare il promemoria.</string>
     <string name="epg_reminder_remove_failed">Impossibile rimuovere il promemoria.</string>
     <string name="epg_reminder_program_started">Questo programma è già iniziato.</string>
+    <string name="favorite_add_failed">Impossibile aggiungere ai preferiti. Riprova.</string>
 </resources>

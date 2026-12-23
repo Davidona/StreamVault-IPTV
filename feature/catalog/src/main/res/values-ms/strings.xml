@@ -605,4 +605,5 @@
   <string name="cast_started_audio_converted">Menghantar ke peranti yang disambungkan. Telefon anda menukar audio supaya TV dapat memainkannya.</string>
   <string name="cast_audio_conversion_failed">Menghantar ke peranti yang disambungkan, tetapi telefon anda tidak dapat menukar audio. TV mungkin memainkannya tanpa bunyi.</string>
   <string name="cast_audio_conversion_stopped">Telefon anda berhenti menukar audio untuk TV. Hantar sekali lagi untuk memulihkan bunyi.</string>
+    <string name="favorite_add_failed">Tidak dapat menambahkan pada kegemaran. Cuba lagi.</string>
 </resources>

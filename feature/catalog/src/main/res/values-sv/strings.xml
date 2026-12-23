@@ -629,4 +629,5 @@
   <string name="cast_started_audio_converted">Castar till den anslutna enheten. Telefonen konverterar ljudet så att tv:n kan spela upp det.</string>
   <string name="cast_audio_conversion_failed">Castar till den anslutna enheten, men telefonen kunde inte konvertera ljudet. Tv:n kan spela upp utan ljud.</string>
   <string name="cast_audio_conversion_stopped">Telefonen slutade konvertera ljudet för tv:n. Casta igen för att få tillbaka ljudet.</string>
+    <string name="favorite_add_failed">Det gick inte att lägga till i favoriter. Försök igen.</string>
 </resources>

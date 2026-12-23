@@ -653,4 +653,5 @@
   <string name="cast_started_audio_converted">Odesílání do připojeného zařízení. Telefon převádí zvuk, aby ho televize mohla přehrát.</string>
   <string name="cast_audio_conversion_failed">Odesílání do připojeného zařízení, ale telefon zvuk nedokázal převést. Televize může hrát bez zvuku.</string>
   <string name="cast_audio_conversion_stopped">Telefon přestal převádět zvuk pro televizi. Zvuk obnovíte novým odesláním.</string>
+    <string name="favorite_add_failed">Nepodařilo se přidat do oblíbených. Zkuste to znovu.</string>
 </resources>

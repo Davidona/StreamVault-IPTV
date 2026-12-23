@@ -443,4 +443,5 @@
     <string name="epg_reminder_set_failed">Không thể đặt lời nhắc.</string>
     <string name="epg_reminder_remove_failed">Không thể xóa lời nhắc.</string>
     <string name="epg_reminder_program_started">Chương trình này đã bắt đầu.</string>
+    <string name="favorite_add_failed">Không thể thêm vào mục yêu thích. Hãy thử lại.</string>
 </resources>

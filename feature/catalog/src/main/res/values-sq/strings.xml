@@ -614,4 +614,5 @@
   <string name="cast_started_audio_converted">Po transmetohet në pajisjen e lidhur. Telefoni yt po e konverton zërin që televizori ta luajë.</string>
   <string name="cast_audio_conversion_failed">Po transmetohet në pajisjen e lidhur, por telefoni yt nuk e konvertoi dot zërin. Televizori mund ta luajë pa zë.</string>
   <string name="cast_audio_conversion_stopped">Telefoni yt e ndali konvertimin e zërit për televizorin. Transmetoje sërish për ta rikthyer zërin.</string>
+    <string name="favorite_add_failed">Nuk mund të shtohej te të preferuarat. Provo përsëri.</string>
 </resources>

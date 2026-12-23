@@ -446,4 +446,5 @@
     <string name="epg_reminder_set_failed">Hatırlatıcı ayarlanamadı.</string>
     <string name="epg_reminder_remove_failed">Hatırlatıcı kaldırılamadı.</string>
     <string name="epg_reminder_program_started">Bu program zaten başladı.</string>
+    <string name="favorite_add_failed">Favorilere eklenemedi. Tekrar deneyin.</string>
 </resources>

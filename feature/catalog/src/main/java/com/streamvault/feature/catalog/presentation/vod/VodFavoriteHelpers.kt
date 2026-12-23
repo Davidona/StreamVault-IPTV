@@ -58,12 +58,10 @@ suspend fun setVodFavorite(
     contentType: ContentType,
     isFavorite: Boolean,
     favoriteRepository: FavoriteRepository
-) {
-    if (isFavorite) {
-        favoriteRepository.addFavorite(providerId, itemId, contentType)
-    } else {
-        favoriteRepository.removeFavorite(providerId, itemId, contentType)
-    }
+): Result<Unit> = if (isFavorite) {
+    favoriteRepository.addFavorite(providerId, itemId, contentType)
+} else {
+    favoriteRepository.removeFavorite(providerId, itemId, contentType)
 }
 
 suspend fun updateVodGroupMembership(

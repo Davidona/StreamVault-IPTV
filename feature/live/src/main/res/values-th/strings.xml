@@ -443,4 +443,5 @@
     <string name="epg_reminder_set_failed">ตั้งการเตือนไม่ได้</string>
     <string name="epg_reminder_remove_failed">ลบการเตือนไม่ได้</string>
     <string name="epg_reminder_program_started">รายการนี้เริ่มแล้ว</string>
+    <string name="favorite_add_failed">เพิ่มในรายการโปรดไม่สำเร็จ ลองอีกครั้ง</string>
 </resources>

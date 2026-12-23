@@ -444,4 +444,5 @@
     <string name="epg_reminder_set_failed">Die Erinnerung konnte nicht eingerichtet werden.</string>
     <string name="epg_reminder_remove_failed">Die Erinnerung konnte nicht entfernt werden.</string>
     <string name="epg_reminder_program_started">Diese Sendung hat bereits begonnen.</string>
+    <string name="favorite_add_failed">Konnte nicht zu den Favoriten hinzugefügt werden. Versuche es noch einmal.</string>
 </resources>

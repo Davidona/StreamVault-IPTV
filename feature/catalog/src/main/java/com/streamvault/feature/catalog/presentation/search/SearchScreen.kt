@@ -638,7 +638,11 @@ class SearchViewModel @Inject constructor(
             if (!favorited) {
                 favoriteRepository.removeFavorite(providerId, contentId, contentType)
             } else {
-                favoriteRepository.addFavorite(providerId, contentId, contentType)
+                val added = favoriteRepository.addFavorite(providerId, contentId, contentType)
+                if (added is com.streamvault.domain.model.Result.Error) {
+                    _uiEvents.emit(CatalogUiEvent.ShowMessage(CatalogMessage.FavoriteAddFailed))
+                    return@launch
+                }
             }
             val traktType = when (contentType) {
                 ContentType.MOVIE -> TraktFavoriteType.MOVIE

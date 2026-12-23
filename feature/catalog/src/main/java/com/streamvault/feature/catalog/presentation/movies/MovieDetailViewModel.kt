@@ -241,7 +241,10 @@ class MovieDetailViewModel @Inject constructor(
         viewModelScope.launch {
             val newState = !movie.isFavorite
             if (newState) {
-                favoriteRepository.addFavorite(movie.providerId, movie.id, ContentType.MOVIE)
+                if (favoriteRepository.addFavorite(movie.providerId, movie.id, ContentType.MOVIE) is Result.Error) {
+                    _uiEvents.emit(CatalogUiEvent.ShowMessage(CatalogMessage.FavoriteAddFailed))
+                    return@launch
+                }
             } else {
                 // The favorite may be on another version than the one shown.
                 movie.versionIds().forEach { id ->

@@ -444,4 +444,5 @@
     <string name="epg_reminder_set_failed">Kujtuesi nuk mund të vendosej.</string>
     <string name="epg_reminder_remove_failed">Kujtuesi nuk mund të hiqej.</string>
     <string name="epg_reminder_program_started">Ky program ka filluar tashmë.</string>
+    <string name="favorite_add_failed">Nuk mund të shtohej te të preferuarat. Provo përsëri.</string>
 </resources>

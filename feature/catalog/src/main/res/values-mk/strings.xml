@@ -614,4 +614,5 @@
   <string name="cast_started_audio_converted">Пренесување на поврзаниот уред. Телефонот го конвертира звукот за телевизорот да може да го пушти.</string>
   <string name="cast_audio_conversion_failed">Пренесување на поврзаниот уред, но телефонот не можеше да го конвертира звукот. Телевизорот можеби ќе го пушти без звук.</string>
   <string name="cast_audio_conversion_stopped">Телефонот престана да го конвертира звукот за телевизорот. Пренесете повторно за да се врати звукот.</string>
+    <string name="favorite_add_failed">Не можеше да се додаде во омилени. Обидете се повторно.</string>
 </resources>

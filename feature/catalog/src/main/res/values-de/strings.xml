@@ -629,4 +629,5 @@
   <string name="cast_started_audio_converted">Casting auf das verbundene Gerät. Dein Smartphone wandelt den Ton um, damit der Fernseher ihn wiedergeben kann.</string>
   <string name="cast_audio_conversion_failed">Casting auf das verbundene Gerät, aber dein Smartphone konnte den Ton nicht umwandeln. Der Fernseher spielt es möglicherweise ohne Ton ab.</string>
   <string name="cast_audio_conversion_stopped">Dein Smartphone hat die Tonumwandlung für den Fernseher beendet. Starte das Casting erneut, um den Ton wiederherzustellen.</string>
+    <string name="favorite_add_failed">Konnte nicht zu den Favoriten hinzugefügt werden. Versuche es noch einmal.</string>
 </resources>

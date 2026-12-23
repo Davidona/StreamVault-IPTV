@@ -444,4 +444,5 @@
     <string name="epg_reminder_set_failed">Não foi possível definir o lembrete.</string>
     <string name="epg_reminder_remove_failed">Não foi possível remover o lembrete.</string>
     <string name="epg_reminder_program_started">Este programa já começou.</string>
+    <string name="favorite_add_failed">Não foi possível adicionar aos favoritos. Tente novamente.</string>
 </resources>

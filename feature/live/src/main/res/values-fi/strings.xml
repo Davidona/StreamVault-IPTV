@@ -444,4 +444,5 @@
     <string name="epg_reminder_set_failed">Muistutusta ei voitu asettaa.</string>
     <string name="epg_reminder_remove_failed">Muistutusta ei voitu poistaa.</string>
     <string name="epg_reminder_program_started">Tämä ohjelma on jo alkanut.</string>
+    <string name="favorite_add_failed">Suosikkeihin lisääminen epäonnistui. Yritä uudelleen.</string>
 </resources>

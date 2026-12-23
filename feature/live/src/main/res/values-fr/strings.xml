@@ -444,4 +444,5 @@
     <string name="epg_reminder_set_failed">Impossible de définir le rappel.</string>
     <string name="epg_reminder_remove_failed">Impossible de supprimer le rappel.</string>
     <string name="epg_reminder_program_started">Ce programme a déjà commencé.</string>
+    <string name="favorite_add_failed">Impossible d\'ajouter aux favoris. Réessayez.</string>
 </resources>

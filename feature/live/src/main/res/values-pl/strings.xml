@@ -448,4 +448,5 @@
     <string name="epg_reminder_set_failed">Nie udało się ustawić przypomnienia.</string>
     <string name="epg_reminder_remove_failed">Nie udało się usunąć przypomnienia.</string>
     <string name="epg_reminder_program_started">Ten program już się rozpoczął.</string>
+    <string name="favorite_add_failed">Nie udało się dodać do ulubionych. Spróbuj ponownie.</string>
 </resources>

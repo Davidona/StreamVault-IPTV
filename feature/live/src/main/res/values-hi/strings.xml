@@ -445,4 +445,5 @@
     <string name="epg_reminder_set_failed">रिमाइंडर सेट नहीं किया जा सका।</string>
     <string name="epg_reminder_remove_failed">रिमाइंडर हटाया नहीं जा सका।</string>
     <string name="epg_reminder_program_started">यह कार्यक्रम पहले ही शुरू हो चुका है।</string>
+    <string name="favorite_add_failed">पसंदीदा में नहीं जोड़ा जा सका। फिर से कोशिश करें।</string>
 </resources>

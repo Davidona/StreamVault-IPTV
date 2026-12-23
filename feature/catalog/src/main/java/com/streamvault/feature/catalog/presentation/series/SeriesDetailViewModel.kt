@@ -588,7 +588,10 @@ class SeriesDetailViewModel @Inject constructor(
         viewModelScope.launch {
             val newState = !series.isFavorite
             if (newState) {
-                favoriteRepository.addFavorite(series.providerId, series.id, ContentType.SERIES)
+                if (favoriteRepository.addFavorite(series.providerId, series.id, ContentType.SERIES) is Result.Error) {
+                    _uiEvents.emit(CatalogUiEvent.ShowMessage(CatalogMessage.FavoriteAddFailed))
+                    return@launch
+                }
             } else {
                 // The favorite may be on another version than the one shown.
                 series.versionIds().forEach { id ->
