@@ -70,6 +70,32 @@ open class TvSurfaceParentalGate @Inject constructor(
         ChannelVisibility(level, hiddenChannels, hiddenCategories, lockedCategories, protectedChannels)
     }.distinctUntilChanged()
 
+    /**
+     * The same for movies and series: everything besides the history itself that decides which titles may
+     * appear in Watch Next and the launcher rows.
+     */
+    open fun catalogVisibility(providerId: Long): Flow<CatalogVisibility> = combine(
+        preferences.parentalControlLevel,
+        preferences.getHiddenCategoryIds(providerId, ContentType.MOVIE),
+        preferences.getHiddenCategoryIds(providerId, ContentType.SERIES),
+        preferences.getHiddenCategoryIds(providerId, ContentType.VOD),
+        categories.getCategories(providerId).map { all ->
+            all.filter { it.type != ContentType.LIVE && (it.isAdult || it.isUserProtected) }
+                .map { it.type to it.id }
+                .toSet()
+        }
+    ) { level, hiddenMovies, hiddenSeries, hiddenVod, lockedCategories ->
+        CatalogVisibility(level, hiddenMovies, hiddenSeries, hiddenVod, lockedCategories)
+    }.distinctUntilChanged()
+
+    data class CatalogVisibility(
+        val parentalLevel: Int,
+        val hiddenMovieCategoryIds: Set<Long>,
+        val hiddenSeriesCategoryIds: Set<Long>,
+        val hiddenVodCategoryIds: Set<Long>,
+        val lockedCategories: Set<Pair<ContentType, Long>>
+    )
+
     data class ChannelVisibility(
         val parentalLevel: Int,
         val hiddenChannelIds: Set<Long>,

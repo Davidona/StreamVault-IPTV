@@ -48,6 +48,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.debounce
@@ -138,8 +139,9 @@ class LauncherRecommendationsManager @Inject constructor(
     }
     @Volatile
     private var lastRefreshAtMs: Long = 0L
+    private var deferredRefresh: Job? = null
 
-    suspend fun refreshRecommendations(force: Boolean = false) = withContext(Dispatchers.IO) {
+    suspend fun refreshRecommendations(force: Boolean = false): Unit = withContext(Dispatchers.IO) {
         if (!context.isTelevisionDevice()) return@withContext
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return@withContext
 
@@ -149,8 +151,20 @@ class LauncherRecommendationsManager @Inject constructor(
         refreshMutex.withLock {
             val now = System.currentTimeMillis()
             if (!force && lastRefreshAtMs > 0L && now - lastRefreshAtMs < MIN_REFRESH_INTERVAL_MS) {
+                // Not dropped: the change that asked for it shows once the interval is over.
+                if (deferredRefresh?.isActive != true) {
+                    val wait = MIN_REFRESH_INTERVAL_MS - (now - lastRefreshAtMs)
+                    deferredRefresh = scope.launch {
+                        delay(wait)
+                        deferredRefresh = null
+                        refreshRecommendations(force = true)
+                    }
+                }
                 return@withLock
             }
+            // This run covers whatever was waiting.
+            deferredRefresh?.cancel()
+            deferredRefresh = null
 
             val provider = resolveActiveProvider()
             if (provider == null) {
