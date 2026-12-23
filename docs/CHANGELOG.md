@@ -346,6 +346,7 @@ All notable product changes are recorded in this document.
 - Single stream links with a username and password, an underscore in the server name or unusual characters now play with the headers you entered.
 - A very long cookie or other header is now kept when you save a stream to a playlist.
 - Refreshing a playlist now shows that it is running and applies restored favorites and history straight away.
+- When your provider gives a movie or series ID to a different title, the old plot, cast and artwork are no longer shown for it.
 
 ## [1.3.0]
 

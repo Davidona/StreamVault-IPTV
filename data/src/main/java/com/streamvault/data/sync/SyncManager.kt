@@ -2639,6 +2639,17 @@ class SyncManager @Inject constructor(
 
     private fun mergeMovieSummary(existing: MovieEntity?, summary: MovieEntity): MovieEntity {
         if (existing == null) return summary
+        // Another film under the same id: none of the stored details belong to it. The user's
+        // progress and lock stay, because a wrong guess could not bring them back.
+        if (isReusedRemoteId(existing.name, existing.tmdbId, summary.name, summary.tmdbId)) {
+            return summary.copy(
+                id = existing.id,
+                watchProgress = existing.watchProgress,
+                watchCount = existing.watchCount,
+                lastWatchedAt = existing.lastWatchedAt,
+                isUserProtected = existing.isUserProtected
+            )
+        }
         val preserveDetails = existing.cacheState == "DETAIL_HYDRATED" && existing.detailHydratedAt > 0L
         return summary.copy(
             id = existing.id,
@@ -2668,6 +2679,13 @@ class SyncManager @Inject constructor(
 
     private fun mergeSeriesSummary(existing: SeriesEntity?, summary: SeriesEntity): SeriesEntity {
         if (existing == null) return summary
+        if (isReusedRemoteId(existing.name, existing.tmdbId, summary.name, summary.tmdbId)) {
+            return summary.copy(
+                id = existing.id,
+                providerSeriesId = summary.providerSeriesId ?: existing.providerSeriesId,
+                isUserProtected = existing.isUserProtected
+            )
+        }
         val preserveDetails = existing.cacheState == "DETAIL_HYDRATED" && existing.detailHydratedAt > 0L
         return summary.copy(
             id = existing.id,
