@@ -225,7 +225,7 @@ class CombinedAwareMovieRepository @Inject constructor(
     private fun <R> withBindings(providerId: Long, block: () -> Flow<R>): Flow<R> =
         flow { emit(fanOut.categories(providerId, base::getCategories).first()) }.flatMapLatest { block() }
 
-    private companion object {
+    internal companion object {
         val MOVIE_FIELDS = VodItemFields<Movie>(
             id = Movie::id,
             name = Movie::name,

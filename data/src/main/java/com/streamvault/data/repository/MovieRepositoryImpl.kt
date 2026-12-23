@@ -1561,7 +1561,7 @@ class MovieRepositoryImpl @Inject constructor(
 
         val sorted = when (query.sortBy) {
             LibrarySortBy.LIBRARY -> filtered
-            LibrarySortBy.TITLE -> filtered.sortedBy { it.name.lowercase() }
+            LibrarySortBy.TITLE -> filtered.sortedBy { catalogSortKey(it.name) }
             LibrarySortBy.RELEASE -> filtered.sortedWith(releaseOrder(Movie::releaseDate, Movie::year, Movie::addedAt))
             LibrarySortBy.UPDATED -> filtered.sortedByDescending(::movieAddedScore)
             LibrarySortBy.RATING -> filtered.sortedByDescending { it.rating }

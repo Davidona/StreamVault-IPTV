@@ -2,6 +2,7 @@ package com.streamvault.data.repository
 
 import androidx.room.Room
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
 import com.streamvault.data.local.StreamVaultDatabase
 import com.streamvault.data.local.entity.EpisodeEntity
 import com.streamvault.data.local.entity.FavoriteEntity
@@ -10,11 +11,20 @@ import com.streamvault.data.local.entity.PlaybackHistoryEntity
 import com.streamvault.data.local.entity.ProviderEntity
 import com.streamvault.data.local.entity.SeriesEntity
 import com.streamvault.data.preferences.PreferencesRepository
+import com.streamvault.data.repository.combined.CombinedAwareMovieRepository
+import com.streamvault.data.repository.combined.CombinedAwareSeriesRepository
+import com.streamvault.data.repository.combined.CombinedVodFanOut
+import com.streamvault.data.repository.combined.VodItemFields
+import com.streamvault.domain.model.CombinedM3uProfile
+import com.streamvault.domain.model.CombinedM3uProfileMember
+import com.streamvault.domain.model.CombinedVodScope
 import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.LegacyProvider
 import com.streamvault.domain.model.LibraryBrowseQuery
 import com.streamvault.domain.model.LibraryFilterBy
 import com.streamvault.domain.model.LibraryFilterType
 import com.streamvault.domain.model.LibrarySortBy
+import com.streamvault.domain.model.PagedResult
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.VodDuplicateHandlingMode
 import com.streamvault.domain.model.VodVariantPreferenceMode
@@ -293,6 +303,108 @@ class VodLibraryBrowseTest {
         }
     }
 
+    @Test
+    fun `a combined source merges movies in the order of each member's query`() = runBlocking {
+        database.movieDao().insertAll(
+            MIXED_NAMES.mapIndexed { index, name ->
+                val id = index + 1L
+                MovieEntity(
+                    id = id,
+                    streamId = id,
+                    name = name,
+                    providerId = PROVIDER,
+                    addedAt = id * 5 % 13,
+                    releaseDate = if (index % 3 == 0) null else "20%02d-01-01".format(id * 7 % 13),
+                    year = if (index % 2 == 0) "19%02d".format(id * 3 % 13) else null,
+                    rating = (id * 11 % 7).toFloat(),
+                    lastWatchedAt = id * 9 % 13
+                )
+            }
+        )
+        (1L..6L).forEach { watch(it, ContentType.MOVIE, resumeMs = 1_000L) }
+        (1L..8L).forEach { favorite(it, ContentType.MOVIE) }
+        val repository = movieRepository()
+
+        assertMergeFollowsMembers(CombinedAwareMovieRepository.MOVIE_FIELDS) { query ->
+            repository.browseMovies(query).first()
+        }
+    }
+
+    @Test
+    fun `a combined source merges series in the order of each member's query`() = runBlocking {
+        database.seriesDao().insertAll(
+            MIXED_NAMES.mapIndexed { index, name ->
+                val id = index + 1L
+                SeriesEntity(
+                    id = id,
+                    seriesId = id,
+                    name = name,
+                    providerId = PROVIDER,
+                    lastModified = id * 5 % 13,
+                    releaseDate = if (index % 3 == 0) null else "20%02d-01-01".format(id * 7 % 13),
+                    rating = (id * 11 % 7).toFloat()
+                )
+            }
+        )
+        database.episodeDao().insertAll(
+            (1L..6L).map { EpisodeEntity(id = it, title = "E", episodeNumber = 1, seasonNumber = 1, seriesId = it, providerId = PROVIDER) }
+        )
+        (1L..6L).forEach { watch(it, ContentType.SERIES_EPISODE, resumeMs = 10L, totalMs = 100L, seriesId = it) }
+        (1L..8L).forEach { favorite(it, ContentType.SERIES) }
+        val repository = seriesRepository()
+
+        // As the combined repository: series rows carry no watch time, and [watch] stores the id as the time.
+        assertMergeFollowsMembers(
+            CombinedAwareSeriesRepository.SERIES_FIELDS,
+            lastWatchedAt = { if (it.id <= 6L) it.id else 0L }
+        ) { query -> repository.browseSeries(query).first() }
+    }
+
+    /** Splits each real result between two members: merging them must give the query's own order again. */
+    private suspend fun <T> assertMergeFollowsMembers(
+        fields: VodItemFields<T>,
+        lastWatchedAt: (T) -> Long = fields.lastWatchedAt,
+        browse: suspend (LibraryBrowseQuery) -> PagedResult<T>
+    ) {
+        val profile = CombinedM3uProfile(
+            id = 7,
+            name = "Mix",
+            members = listOf(1L, 2L).map { CombinedM3uProfileMember(profileId = 7, providerId = it, priority = it.toInt()) }
+        )
+        val providers = listOf(1L, 2L).map {
+            LegacyProvider(id = it, name = "Member $it", type = ProviderType.M3U, serverUrl = "http://member$it")
+        }
+        val fanOut = CombinedVodFanOut(
+            profiles = { flowOf(listOf(profile)) },
+            providers = { flowOf(providers) },
+            fields = fields
+        )
+        for (filter in LibraryFilterType.entries) {
+            for (sort in LibrarySortBy.entries) {
+                val query = LibraryBrowseQuery(
+                    providerId = PROVIDER,
+                    sortBy = sort,
+                    filterBy = LibraryFilterBy(filter),
+                    limit = 100
+                )
+                val own = browse(query).items
+                val merged = fanOut.browse(
+                    query.copy(providerId = CombinedVodScope.scopeId(7)),
+                    categories = { flowOf(emptyList()) },
+                    base = { member ->
+                        val part = own.filter { fields.id(it) % 2 == member.providerId % 2 }
+                        flowOf(PagedResult(part, part.size, 0, member.limit))
+                    },
+                    lastWatchedAt = lastWatchedAt
+                ).items
+
+                assertWithMessage("$filter by $sort").that(own.size).isAtLeast(6)
+                assertWithMessage("$filter by $sort").that(merged.map(fields.id))
+                    .containsExactlyElementsIn(own.map(fields.id)).inOrder()
+            }
+        }
+    }
+
     private suspend fun watch(
         contentId: Long,
         type: ContentType,
@@ -368,5 +480,10 @@ class VodLibraryBrowseTest {
         const val CATEGORY = 5L
         const val HIDDEN_CATEGORY = 6L
         const val EXCLUDED_CATEGORY = 777L
+        /** Their title order differs from the order of the raw names. */
+        val MIXED_NAMES = listOf(
+            "zulu", "Apple", "\u00c9lite", "banana", "Mango", "cherry",
+            "Zebra", "apricot", "\u00e9cole", "Delta", "echo", "Banana Split"
+        )
     }
 }

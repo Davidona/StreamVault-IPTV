@@ -235,22 +235,28 @@ internal class CombinedVodFanOut<T>(
         return items.sortedWith(comparatorFor(query.sortBy, query.filterBy.type, lastWatchedAt))
     }
 
+    /** The order of a member's own query, see VodLibraryQuery: the chosen sort first, the filter only for "Library". */
     fun comparatorFor(
         sortBy: LibrarySortBy,
         filter: LibraryFilterType = LibraryFilterType.ALL,
         lastWatchedAt: (T) -> Long = fields.lastWatchedAt,
     ): Comparator<T> {
         val tieBreak = compareBy(fields.name).thenBy(fields.id)
-        return when {
-            sortBy == LibrarySortBy.TITLE ->
-                compareBy<T> { catalogSortKey(fields.name(it)) }.thenBy(fields.id)
-            sortBy == LibrarySortBy.RATING || filter == LibraryFilterType.TOP_RATED ->
-                compareByDescending(fields.rating).then(tieBreak)
-            sortBy == LibrarySortBy.RELEASE ->
-                fields.releaseOrder.then(tieBreak)
-            sortBy == LibrarySortBy.WATCH_COUNT ->
-                compareByDescending(lastWatchedAt).then(tieBreak)
-            else -> compareByDescending(fields.freshness).then(tieBreak)
+        // As the sort_name column.
+        val byTitle = compareBy<T> { catalogSortKey(fields.name(it)) }.thenBy(fields.id)
+        val byFreshness = compareByDescending(fields.freshness).then(tieBreak)
+        val byRating = compareByDescending(fields.rating).then(tieBreak)
+        return when (sortBy) {
+            LibrarySortBy.LIBRARY -> when (filter) {
+                LibraryFilterType.TOP_RATED -> byRating
+                LibraryFilterType.ALL, LibraryFilterType.RECENTLY_UPDATED -> byFreshness
+                else -> byTitle
+            }
+            LibrarySortBy.TITLE -> byTitle
+            LibrarySortBy.RELEASE -> fields.releaseOrder.then(tieBreak)
+            LibrarySortBy.UPDATED -> byFreshness
+            LibrarySortBy.RATING -> byRating
+            LibrarySortBy.WATCH_COUNT -> compareByDescending(lastWatchedAt).then(tieBreak)
         }
     }
 

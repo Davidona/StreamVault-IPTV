@@ -1548,7 +1548,7 @@ class SeriesRepositoryImpl @Inject constructor(
 
         val sorted = when (query.sortBy) {
             LibrarySortBy.LIBRARY -> filtered
-            LibrarySortBy.TITLE -> filtered.sortedBy { it.name.lowercase() }
+            LibrarySortBy.TITLE -> filtered.sortedBy { catalogSortKey(it.name) }
             LibrarySortBy.RELEASE -> filtered.sortedWith(releaseOrder(Series::releaseDate, { null }, Series::lastModified))
             LibrarySortBy.UPDATED -> filtered.sortedByDescending(::seriesUpdatedScore)
             LibrarySortBy.RATING -> filtered.sortedByDescending { it.rating }
