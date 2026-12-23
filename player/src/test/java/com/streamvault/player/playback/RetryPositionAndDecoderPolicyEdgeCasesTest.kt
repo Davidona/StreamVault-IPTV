@@ -101,11 +101,11 @@ class RetryPositionAndDecoderPolicyEdgeCasesTest {
     // ---- preservesPositionOnReprepare ----
 
     @Test
-    fun `reprepare preserves position for progressive and on demand ts only`() {
+    fun `reprepare preserves position for progressive and on demand streams except rtsp`() {
         for (type in ResolvedStreamType.entries) {
             for (kind in PlaybackContentKind.entries) {
                 val expected = type == ResolvedStreamType.PROGRESSIVE ||
-                    (type == ResolvedStreamType.MPEG_TS_LIVE && kind == PlaybackContentKind.ON_DEMAND)
+                    (kind == PlaybackContentKind.ON_DEMAND && type != ResolvedStreamType.RTSP)
                 assertThat(preservesPositionOnReprepare(type, kind)).isEqualTo(expected)
             }
         }

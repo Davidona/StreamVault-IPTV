@@ -39,14 +39,15 @@ internal fun resolveSettingChangeSeekPositionMs(
 ): Long? = positionMs?.takeIf { it > 0L && !isLivePlayback(playbackContentKind, resolvedStreamType) }
 
 /**
- * True when a re-prepare of the current source should restore the playback position. A movie or episode served
- * as a `.ts` file resolves to [ResolvedStreamType.MPEG_TS_LIVE] but is a finite, seekable file.
+ * True when a re-prepare of the current source should restore the playback position. A movie or episode is
+ * finite and seekable also when it is an HLS or DASH stream, or a `.ts` file that resolves to
+ * [ResolvedStreamType.MPEG_TS_LIVE].
  */
 internal fun preservesPositionOnReprepare(
     resolvedStreamType: ResolvedStreamType,
     playbackContentKind: PlaybackContentKind
 ): Boolean = resolvedStreamType == ResolvedStreamType.PROGRESSIVE ||
-    isOnDemandMpegTs(resolvedStreamType, playbackContentKind)
+    (playbackContentKind == PlaybackContentKind.ON_DEMAND && resolvedStreamType != ResolvedStreamType.RTSP)
 
 private fun isOnDemandMpegTs(
     resolvedStreamType: ResolvedStreamType,
