@@ -7,6 +7,7 @@ import com.streamvault.data.util.caseInsensitiveContainsGlob
 import com.streamvault.data.epg.EpgNameNormalizer
 import com.streamvault.data.epg.EpgResolutionEngine
 import com.streamvault.data.epg.GuideImportFilter
+import com.streamvault.data.epg.pinSource
 import com.streamvault.data.epg.storedPin
 import com.streamvault.data.local.dao.ChannelDao
 import com.streamvault.data.local.DatabaseTransactionRunner
@@ -906,6 +907,7 @@ class EpgSourceRepositoryImpl @Inject constructor(
                 xmltvChannelId = candidate.xmltvChannelId,
                 matchType = EpgMatchType.MANUAL.name,
                 confidence = 1.0f,
+                source = pinSource(channelDao?.getById(channelId)?.streamId ?: 0L),
                 isManualOverride = true,
                 updatedAt = System.currentTimeMillis()
             )

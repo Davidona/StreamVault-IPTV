@@ -11,6 +11,25 @@ import com.streamvault.domain.model.EpgSourceType
  */
 internal const val DORMANT_PIN_PREFIX = "pin:"
 
+/**
+ * The `source` of a pinned row: `override:<streamId>`, so the pin can follow its channel when the
+ * provider drops it and lists it again under a new row id, plus `:<time>` while it is gone.
+ */
+private const val PIN_SOURCE = "override"
+
+internal fun pinSource(streamId: Long, missingSince: Long? = null): String = when {
+    streamId <= 0L -> PIN_SOURCE
+    missingSince == null -> "$PIN_SOURCE:$streamId"
+    else -> "$PIN_SOURCE:$streamId:$missingSince"
+}
+
+internal fun ChannelEpgMappingEntity.pinnedStreamId(): Long? = pinSourcePart(1)
+
+internal fun ChannelEpgMappingEntity.pinMissingSince(): Long? = pinSourcePart(2)
+
+private fun ChannelEpgMappingEntity.pinSourcePart(index: Int): Long? =
+    source?.split(':')?.takeIf { it.first() == PIN_SOURCE }?.getOrNull(index)?.toLongOrNull()
+
 /** The user's pin of this row, whether it is in use or waiting for its source; null without one. */
 internal fun ChannelEpgMappingEntity.storedPin(): ChannelEpgMappingEntity? {
     if (isManualOverride) return this
@@ -25,7 +44,7 @@ internal fun ChannelEpgMappingEntity.storedPin(): ChannelEpgMappingEntity? {
         matchType = EpgMatchType.MANUAL.name,
         confidence = 1.0f,
         failedAttempts = 0,
-        source = "override",
+        source = PIN_SOURCE,
         isManualOverride = true
     )
 }

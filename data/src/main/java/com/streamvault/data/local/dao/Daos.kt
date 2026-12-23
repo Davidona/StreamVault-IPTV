@@ -5151,7 +5151,11 @@ interface EpgProgrammeDao {
 
 @Dao
 abstract class ChannelEpgMappingDao {
-    @Query("SELECT provider_channel_id FROM channel_epg_mappings WHERE provider_id = :providerId AND xmltv_channel_id = :xmltvChannelId ORDER BY is_manual_override DESC, confidence DESC LIMIT 1")
+    @Query(
+        "SELECT provider_channel_id FROM channel_epg_mappings WHERE provider_id = :providerId AND xmltv_channel_id = :xmltvChannelId " +
+            "AND provider_channel_id IN (SELECT id FROM channels) " +
+            "ORDER BY is_manual_override DESC, confidence DESC LIMIT 1"
+    )
     abstract suspend fun findChannelIdByXmltvId(providerId: Long, xmltvChannelId: String): Long?
 
     @Query("SELECT * FROM channel_epg_mappings WHERE provider_id = :providerId")
@@ -5194,6 +5198,13 @@ abstract class ChannelEpgMappingDao {
     @Query("UPDATE channel_epg_mappings SET source = NULL WHERE source LIKE 'pin:' || :sourceId || ':%'")
     abstract suspend fun forgetDormantPinsForSource(sourceId: Long)
 
+    /** Re-points a pin whose channel came back under [channelId], replacing that channel's match. */
+    @Transaction
+    open suspend fun movePin(pin: ChannelEpgMappingEntity, channelId: Long) {
+        deleteForChannel(pin.providerId, channelId)
+        upsert(pin.copy(providerChannelId = channelId))
+    }
+
     /** Writes a resolution pass without undoing pins the user set or cleared while it ran. */
     @Transaction
     open suspend fun replaceForProvider(providerId: Long, mappings: List<ChannelEpgMappingEntity>) {
@@ -5208,6 +5219,7 @@ abstract class ChannelEpgMappingDao {
         SELECT source_type, match_type, COUNT(*) as cnt
         FROM channel_epg_mappings
         WHERE provider_id = :providerId
+          AND provider_channel_id IN (SELECT id FROM channels)
         GROUP BY source_type, match_type
     """)
     abstract suspend fun getResolutionStats(providerId: Long): List<EpgResolutionStatRow>

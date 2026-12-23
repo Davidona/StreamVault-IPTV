@@ -809,6 +809,41 @@ class EpgResolutionEngineTest {
         assertThat(captor.firstValue.single().xmltvChannelId).isEqualTo("sky1")
     }
 
+    @Test
+    fun `resolveForProvider_pinFollowsAChannelThatWasDroppedAndListedAgain`() = runTest {
+        val pin = ChannelEpgMappingEntity(
+            id = 7, providerChannelId = 2, providerId = PROVIDER_ID,
+            sourceType = EpgSourceType.EXTERNAL.name, epgSourceId = SOURCE_1,
+            xmltvChannelId = "sky", matchType = EpgMatchType.MANUAL.name,
+            confidence = 1.0f, source = "override:500", isManualOverride = true
+        )
+        whenever(channelEpgMappingDao.getForProvider(PROVIDER_ID)).thenReturn(listOf(pin))
+        whenever(providerEpgSourceDao.getEnabledForProviderSync(PROVIDER_ID)).thenReturn(
+            listOf(ProviderEpgSourceEntity(id = 1, providerId = PROVIDER_ID, epgSourceId = SOURCE_1, priority = 0))
+        )
+
+        whenever(epgChannelDao.getBySources(listOf(SOURCE_1))).thenReturn(emptyList())
+
+        // Gone: the pin is kept and remembers since when.
+        whenever(channelDao.getByProviderSync(PROVIDER_ID)).thenReturn(emptyList())
+        engine.resolveForProvider(PROVIDER_ID)
+        val kept = argumentCaptor<List<ChannelEpgMappingEntity>>()
+        verify(channelEpgMappingDao).replaceForProvider(any(), kept.capture())
+        assertThat(kept.firstValue.single().source).startsWith("override:500:")
+
+        // Back under a new row id.
+        whenever(channelDao.getByProviderSync(PROVIDER_ID))
+            .thenReturn(listOf(makeChannel(id = 9, name = "Sky", streamId = 500)))
+        engine.resolveForProvider(PROVIDER_ID)
+        verify(channelEpgMappingDao).movePin(pin, 9L)
+        val written = argumentCaptor<List<ChannelEpgMappingEntity>>()
+        verify(channelEpgMappingDao, times(2)).replaceForProvider(any(), written.capture())
+        val rebound = written.allValues.last().single()
+        assertThat(rebound.providerChannelId).isEqualTo(9L)
+        assertThat(rebound.xmltvChannelId).isEqualTo("sky")
+        assertThat(rebound.source).isEqualTo("override:500")
+    }
+
     private fun makeChannel(
         id: Long,
         name: String,

@@ -9,9 +9,11 @@ import com.streamvault.data.local.dao.EpgProgrammeDao
 import com.streamvault.data.local.dao.ProgramDao
 import com.streamvault.data.local.dao.ProviderSnapshotDao
 import com.streamvault.data.local.dao.ProviderEpgSourceDao
+import com.streamvault.data.local.entity.ChannelEntity
 import com.streamvault.data.local.entity.ChannelEpgMappingEntity
 import com.streamvault.data.mapper.toDomain
 import com.streamvault.data.mapper.toDomainProgram
+import com.streamvault.data.sync.DatabaseMaintenanceManager
 import com.streamvault.domain.model.EpgMatchType
 import com.streamvault.domain.model.EpgResolutionSummary
 import com.streamvault.domain.model.EpgSourceType
@@ -54,6 +56,8 @@ class EpgResolutionEngine @Inject constructor(
         private const val LOW_CONFIDENCE_THRESHOLD = 0.7f
         private const val MAX_REMATCH_ATTEMPTS = 6
         private const val SHIFTED_SEARCH_LIMIT_FACTOR = 4
+        /** How long the pin of a channel the provider no longer lists is kept, as for favorites. */
+        private const val MISSING_PIN_GRACE_MS = DatabaseMaintenanceManager.ORPHAN_GRACE_MILLIS
     }
 
     /**
@@ -74,14 +78,20 @@ class EpgResolutionEngine @Inject constructor(
             .filter { channel -> channel.categoryId != null && channel.categoryId in hiddenLiveCategoryIds }
             .mapTo(HashSet()) { it.id }
         val guideSourcePolicy = providerSnapshotDao.getConfig(providerId)?.guideSourcePolicy ?: GuideSourcePolicy.AUTO
+        val now = System.currentTimeMillis()
+        val existingMappings = rebindReturnedPins(providerId, allChannels)
+        val missingPins = pinsOfMissingChannels(existingMappings, allChannels, now)
         if (allChannels.isEmpty()) {
-            channelEpgMappingDao.deleteByProvider(providerId)
+            if (missingPins.isEmpty()) {
+                channelEpgMappingDao.deleteByProvider(providerId)
+            } else {
+                channelEpgMappingDao.replaceForProvider(providerId, missingPins)
+            }
             return@withContext EpgResolutionSummary()
         }
 
         // Preserve existing manual overrides, including those of channels that are only hidden:
         // replaceForProvider rewrites every row, and un-hiding a category must not lose the user's pins.
-        val existingMappings = channelEpgMappingDao.getForProvider(providerId)
         val rowsWithPin = existingMappings.filter { it.storedPin() != null }
             .associateBy { it.providerChannelId }
         val hiddenManualOverrides = hiddenChannelIds.mapNotNull(rowsWithPin::get)
@@ -89,7 +99,7 @@ class EpgResolutionEngine @Inject constructor(
         val channels = allChannels.filterNot { it.id in hiddenChannelIds && it.id in rowsWithPin }
 
         if (channels.isEmpty()) {
-            channelEpgMappingDao.replaceForProvider(providerId, hiddenManualOverrides)
+            channelEpgMappingDao.replaceForProvider(providerId, hiddenManualOverrides + missingPins)
             return@withContext EpgResolutionSummary()
         }
 
@@ -169,7 +179,6 @@ class EpgResolutionEngine @Inject constructor(
 
         val existingMappingsByChannel = existingMappings.associateBy { it.providerChannelId }
 
-        val now = System.currentTimeMillis()
         var exactIdMatches = 0
         var normalizedNameMatches = 0
         var providerNativeMatches = 0
@@ -197,7 +206,7 @@ class EpgResolutionEngine @Inject constructor(
                     return@map manual.copy(
                         matchedAt = manual.matchedAt.takeIf { it > 0L } ?: now,
                         failedAttempts = 0,
-                        source = "override",
+                        source = pinSource(channel.streamId),
                         updatedAt = now
                     )
                 }
@@ -303,7 +312,7 @@ class EpgResolutionEngine @Inject constructor(
             dormantPin?.let { automatic.withDormantPin(it) } ?: automatic
         }
 
-        channelEpgMappingDao.replaceForProvider(providerId, mappings + hiddenManualOverrides)
+        channelEpgMappingDao.replaceForProvider(providerId, mappings + hiddenManualOverrides + missingPins)
 
         val visibleMappings = mappings.filterNot { it.providerChannelId in hiddenChannelIds }
         val summary = EpgResolutionSummary(
@@ -321,6 +330,44 @@ class EpgResolutionEngine @Inject constructor(
         )
         Log.d(TAG, "Resolution for provider $providerId: $summary")
         summary
+    }
+
+    /** The stored rows, with the pin of a dropped channel moved to the row it came back under. */
+    private suspend fun rebindReturnedPins(
+        providerId: Long,
+        channels: List<ChannelEntity>
+    ): List<ChannelEpgMappingEntity> {
+        var rows = channelEpgMappingDao.getForProvider(providerId).orEmpty()
+        val channelIds = channels.mapTo(HashSet(channels.size)) { it.id }
+        val orphans = rows.filter { it.isManualOverride && it.providerChannelId !in channelIds }
+        if (orphans.isEmpty()) return rows
+        val channelsByStream = channels.filter { it.streamId > 0L }.associateBy { it.streamId }
+        for (orphan in orphans) {
+            val target = orphan.pinnedStreamId()?.let(channelsByStream::get) ?: continue
+            // A pin set on the returned channel meanwhile wins.
+            if (rows.any { it.providerChannelId == target.id && it.storedPin() != null }) continue
+            channelEpgMappingDao.movePin(orphan, target.id)
+            rows = rows.filterNot { it.providerChannelId == target.id || it.id == orphan.id } +
+                orphan.copy(providerChannelId = target.id)
+        }
+        return rows
+    }
+
+    /** Pins to keep for channels that are gone for now and may come back. */
+    private fun pinsOfMissingChannels(
+        rows: List<ChannelEpgMappingEntity>,
+        channels: List<ChannelEntity>,
+        now: Long
+    ): List<ChannelEpgMappingEntity> {
+        val channelIds = channels.mapTo(HashSet(channels.size)) { it.id }
+        val streamIds = channels.mapTo(HashSet(channels.size)) { it.streamId }
+        return rows.mapNotNull { row ->
+            if (!row.isManualOverride || row.providerChannelId in channelIds) return@mapNotNull null
+            val streamId = row.pinnedStreamId()?.takeIf { it !in streamIds } ?: return@mapNotNull null
+            val missingSince = row.pinMissingSince() ?: now
+            row.copy(source = pinSource(streamId, missingSince))
+                .takeIf { now - missingSince <= MISSING_PIN_GRACE_MS }
+        }
     }
 
     /**
