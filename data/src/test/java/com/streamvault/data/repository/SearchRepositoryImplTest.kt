@@ -13,6 +13,7 @@ import com.streamvault.domain.model.VodDuplicateHandlingMode
 import com.streamvault.domain.model.VodVariantPreferenceMode
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.LiveChannelVariant
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.Result
@@ -326,6 +327,31 @@ class SearchRepositoryImplTest {
         assertThat(latest.movies.single().isFavorite).isTrue()
         collector.cancel()
     }
+
+    @Test
+    fun `a grouped channel found by a variant that is not selected is kept`() = runTest {
+        val grouped = Channel(
+            id = 1L,
+            name = "Sports 1",
+            variants = listOf(variant(1L, "Sports 1 HD"), variant(2L, "Sports 1 4K"))
+        )
+        whenever(searchDao.searchLive(eq(PROVIDER_ID), any(), any(), any(), eq(LIMIT), any()))
+            .thenReturn(flowOf(listOf(hit("LIVE", 2L, "Sports 1 4K", 0))))
+        whenever(channelRepository.getChannelsByIds(listOf(2L))).thenReturn(flowOf(listOf(grouped)))
+
+        val result = repository.searchContent(PROVIDER_ID, "sports 1 4k", true, false, false, LIMIT).first()
+
+        assertThat(result.channels.map { it.id }).containsExactly(1L)
+    }
+
+    private fun variant(id: Long, name: String) = LiveChannelVariant(
+        rawChannelId = id,
+        logicalGroupId = "sports-1",
+        providerId = PROVIDER_ID,
+        originalName = name,
+        canonicalName = "Sports 1",
+        streamUrl = "http://test/$id"
+    )
 
     private fun hit(
         contentType: String,

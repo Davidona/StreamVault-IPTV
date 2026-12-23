@@ -274,6 +274,7 @@ All notable product changes are recorded in this document.
 - Hiding categories or channels no longer makes Search show only a few results, or none, when more visible matches exist.
 - Search results now show which items are favorites, and you can remove a favorite from there.
 - Locking a category or adding a favorite now updates the search results you are looking at, without moving them.
+- With grouped channels, searching for one version of a channel (for example its 4K feed) now finds the channel.
 
 ## [1.3.0]
 

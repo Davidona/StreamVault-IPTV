@@ -542,7 +542,7 @@ class SearchRepositoryImpl @Inject constructor(
             }
         ) { channels, movies, series ->
             SearchRepositoryResult(
-                channels = channels.reorderByIds(channelIds) { it.id },
+                channels = channels.reorderByVariantIds(channelIds),
                 movies = movies.reorderByIds(movieIds) { it.id },
                 series = series.reorderByIds(seriesIds) { it.id }
             )
@@ -578,6 +578,13 @@ class SearchRepositoryImpl @Inject constructor(
             .sortedWith(compareBy<SearchHitEntity> { it.matchRank }.thenBy { it.title })
             .map { it.contentId }
             .distinct()
+
+    /** A grouped channel stands for all its variants, and the one that matched need not be the selected one. */
+    private fun List<Channel>.reorderByVariantIds(ids: List<Long>): List<Channel> {
+        val byId = associateBy(Channel::id)
+        val byVariantId = flatMap { channel -> channel.allVariantRawIds().map { it to channel } }.toMap()
+        return ids.mapNotNull { byId[it] ?: byVariantId[it] }.distinctBy(Channel::id)
+    }
 
     private fun <T> List<T>.reorderByIds(ids: List<Long>, idSelector: (T) -> Long): List<T> {
         val byId = associateBy(idSelector)
