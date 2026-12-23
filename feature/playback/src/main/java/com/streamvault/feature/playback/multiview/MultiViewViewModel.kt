@@ -20,6 +20,7 @@ import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.domain.repository.CombinedM3uRepository
+import com.streamvault.domain.repository.DownloadManager
 import com.streamvault.domain.repository.FavoriteRepository
 import com.streamvault.domain.repository.PlaybackHistoryRepository
 import com.streamvault.domain.repository.ProviderRepository
@@ -63,7 +64,8 @@ class MultiViewViewModel @Inject constructor(
     private val combinedM3uRepository: CombinedM3uRepository,
     private val parentalControlManager: ParentalControlManager,
     private val unlockParentalCategory: UnlockParentalCategory,
-    private val hardwareDecoderCapacity: HardwareDecoderCapacity
+    private val hardwareDecoderCapacity: HardwareDecoderCapacity,
+    private val downloadManager: DownloadManager
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MultiViewUiState())
@@ -96,6 +98,7 @@ class MultiViewViewModel @Inject constructor(
     private var initJob: kotlinx.coroutines.Job? = null
     private val liveUsageOwner = "multiview:${java.util.UUID.randomUUID()}"
     private var playbackSessionActive: Boolean = false
+    private var holdingDownloads = false
     private var currentProviderId: Long? = null
     private var lastPerformanceMode: MultiViewPerformanceMode? = null
 
@@ -255,6 +258,17 @@ class MultiViewViewModel @Inject constructor(
         telemetryJob?.cancel()
         telemetryJob = null
         releaseActivePlayers()
+        updateDownloadHold()
+    }
+
+    /** "Pause downloads while playing" counts the tiles as playback. */
+    private fun updateDownloadHold() {
+        val streaming = playbackSessionActive && _uiState.value.slots.withIndex().any { (index, slot) ->
+            multiViewManager.slots.value.getOrNull(index) != null && slot.performanceBlockedReason == null
+        }
+        if (streaming == holdingDownloads) return
+        holdingDownloads = streaming
+        downloadManager.setMultiViewStreaming(streaming)
     }
 
     /** Called when MultiViewScreen is opened — spins up player engines for occupied slots */
@@ -377,6 +391,7 @@ class MultiViewViewModel @Inject constructor(
                 )
             )
         )
+        updateDownloadHold()
     }
 
     /**
@@ -608,6 +623,7 @@ class MultiViewViewModel @Inject constructor(
         }
         _uiState.value = _uiState.value.copy(pinnedAudioSlotIndex = pinnedAudioSlotIndex)
         reportLiveUsage()
+        updateDownloadHold()
     }
 
     /** Clear all slots */
@@ -617,6 +633,7 @@ class MultiViewViewModel @Inject constructor(
         multiViewManager.clearAll()
         pinnedAudioSlotIndex = null
         _uiState.value = _uiState.value.copy(pinnedAudioSlotIndex = null)
+        updateDownloadHold()
     }
 
     /** Starts the focused tile's failed playback again. */

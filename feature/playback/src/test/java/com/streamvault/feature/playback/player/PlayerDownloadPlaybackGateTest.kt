@@ -46,6 +46,16 @@ class PlayerDownloadPlaybackGateTest {
     }
 
     @Test
+    fun `playing a downloaded file holds nothing`() {
+        gate.onPlayerState(isPlaying = true, state = PlaybackState.READY, isLocalFile = true)
+        assertThat(events).isEmpty()
+
+        gate.onPlayerState(isPlaying = true, state = PlaybackState.READY)
+        gate.onPlayerState(isPlaying = true, state = PlaybackState.READY, isLocalFile = true)
+        assertThat(events).containsExactly("started", "stopped").inOrder()
+    }
+
+    @Test
     fun `leaving the player always releases a held queue and only once`() {
         gate.release()
         gate.onPlayerState(isPlaying = true, state = PlaybackState.READY)

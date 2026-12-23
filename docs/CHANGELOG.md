@@ -295,6 +295,7 @@ All notable product changes are recorded in this document.
 - The live rewind settings now say that on DASH channels rewind uses a second provider connection and extra data.
 - Downloads you or Android stopped no longer start again by themselves; press Resume to continue them.
 - A resumed download no longer joins the old start to a different file the provider has since put in its place.
+- "Pause downloads while playing" now also pauses them in multiview, and playing a downloaded file no longer holds the queue.
 
 ## [1.3.0]
 

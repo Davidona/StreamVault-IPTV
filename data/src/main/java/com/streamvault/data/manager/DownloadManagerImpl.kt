@@ -107,6 +107,8 @@ class DownloadManagerImpl @Inject constructor(
     @Volatile private var playerPlaying = false
     /** The phone streams for a converted cast (see [setCastStreaming]). */
     @Volatile private var castStreaming = false
+    /** Multiview tiles are streaming (see [setMultiViewStreaming]). */
+    @Volatile private var multiViewStreaming = false
     /** "Pause downloads while playing" setting (default off). */
     @Volatile private var pauseDuringPlaybackEnabled = false
     private val playbackGateLock = Any()
@@ -277,8 +279,17 @@ class DownloadManagerImpl @Inject constructor(
         applicationScope.launch(Dispatchers.IO) { runSuspendCatching { applyPlaybackGate() } }
     }
 
+    override fun setMultiViewStreaming(active: Boolean) {
+        multiViewStreaming = active
+        if (!active) updatePlaybackHold()
+        applicationScope.launch(Dispatchers.IO) { runSuspendCatching { applyPlaybackGate() } }
+    }
+
     private fun updatePlaybackHold(): Boolean = synchronized(playbackGateLock) {
-        shouldHoldDownloadsForPlayback(playerPlaying || castStreaming, pauseDuringPlaybackEnabled)
+        shouldHoldDownloadsForPlayback(
+            playerPlaying || castStreaming || multiViewStreaming,
+            pauseDuringPlaybackEnabled
+        )
             .also { playbackActive = it }
     }
 

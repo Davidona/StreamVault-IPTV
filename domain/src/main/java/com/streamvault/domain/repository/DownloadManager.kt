@@ -79,6 +79,12 @@ interface DownloadManager {
     fun setCastStreaming(active: Boolean) = Unit
 
     /**
+     * Notify downloads that multiview tiles stream from the provider. Held like playback, and apart
+     * from it, so that closing the player does not release multiview's hold.
+     */
+    fun setMultiViewStreaming(active: Boolean) = Unit
+
+    /**
      * Delete a download by [id], removing its persisted state.
      */
     suspend fun deleteDownload(id: String): Result<Unit>

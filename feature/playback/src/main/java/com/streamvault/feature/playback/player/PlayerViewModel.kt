@@ -733,7 +733,9 @@ class PlayerViewModel @Inject constructor(
         viewModelScope.launch {
             activePlayerEngineFlow.flatMapLatest { engine ->
                 kotlinx.coroutines.flow.combine(engine.isPlaying, engine.playbackState) { playing, state -> playing to state }
-            }.collect { (playing, state) -> playerDownloadPlaybackGate.onPlayerState(playing, state) }
+            }.collect { (playing, state) ->
+                playerDownloadPlaybackGate.onPlayerState(playing, state, isLocalMediaUrl(currentStreamUrl))
+            }
         }
         observeCastPlaybackEvents()
         observeCastConnectionForLocalPlayback()

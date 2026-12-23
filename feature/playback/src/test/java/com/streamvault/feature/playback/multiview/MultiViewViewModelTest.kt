@@ -64,6 +64,7 @@ class MultiViewViewModelTest {
     private val combined: CombinedM3uRepository = mock()
     private val parentalControl: ParentalControlManager = mock()
     private val unlockParentalCategory: UnlockParentalCategory = mock()
+    private val downloadManager: com.streamvault.domain.repository.DownloadManager = mock()
 
     @Before
     fun setUp() {
@@ -152,6 +153,20 @@ class MultiViewViewModelTest {
             .isEqualTo("res:${R.string.multiview_held_device_policy}")
         assertThat(viewModel.uiState.value.slots.filter(MultiViewSlot::isEmpty).map(MultiViewSlot::index))
             .containsExactly(2, 3).inOrder()
+        clear(viewModel)
+    }
+
+    @Test
+    fun `tiles hold downloads until the screen lets go of its players`() {
+        manager.setSlots(listOf(channel(1), null, null, null))
+        val viewModel = createViewModel()
+        dispatcher.scheduler.runCurrent()
+
+        viewModel.initSlots()
+        verify(downloadManager).setMultiViewStreaming(true)
+
+        viewModel.releasePlayersForBackground()
+        verify(downloadManager).setMultiViewStreaming(false)
         clear(viewModel)
     }
 
@@ -516,7 +531,8 @@ class MultiViewViewModelTest {
         unlockParentalCategory = unlockParentalCategory,
         hardwareDecoderCapacity = object : HardwareDecoderCapacity {
             override fun maxConcurrentDecoders() = Int.MAX_VALUE
-        }
+        },
+        downloadManager = downloadManager
     )
 
     private fun channel(id: Long) = Channel(
