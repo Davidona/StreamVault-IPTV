@@ -162,7 +162,7 @@
     <string name="a11y_locked">I kyçur</string>
     <string name="a11y_favorite">I preferuar</string>
     <string name="a11y_catch_up_available">Shikim me vonesë i disponueshëm</string>
-    <string name="a11y_now_playing">Tani po luhet %1$s</string>
+    <string name="a11y_now_playing">Po shfaqet tani: %1$s</string>
     <string name="a11y_channel_with_number">Kanali %1$d, %2$s</string>
 
 

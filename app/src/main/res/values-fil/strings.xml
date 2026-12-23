@@ -162,7 +162,7 @@
     <string name="a11y_locked">Naka-lock</string>
     <string name="a11y_favorite">Paborito</string>
     <string name="a11y_catch_up_available">May catch-up</string>
-    <string name="a11y_now_playing">Tumutugtog ngayon ang %1$s</string>
+    <string name="a11y_now_playing">Nagpe-play ngayon ang %1$s</string>
     <string name="a11y_channel_with_number">Channel %1$d, %2$s</string>
 
 

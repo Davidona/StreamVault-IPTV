@@ -123,7 +123,7 @@
     <string name="a11y_locked">Blocat</string>
     <string name="a11y_favorite">Favorit</string>
     <string name="a11y_catch_up_available">Catch-up disponibil</string>
-    <string name="a11y_now_playing">Se joacă acum %1$s</string>
+    <string name="a11y_now_playing">Se redă acum: %1$s</string>
     <string name="a11y_channel_with_number">Canalul %1$d, %2$s</string>
     <string name="player_next">URMĂTORUL</string>
     <string name="player_recording_started">Înregistrarea a început pentru %1$s.</string>
@@ -137,8 +137,8 @@
     <string name="player_action_recent_short">Recente</string>
     <string name="player_diagnostics_decoder">Decodor</string>
     <string name="epg_search_short">Căutare programe</string>
-    <string name="epg_show_options">Afișați opțiunile de ghidare</string>
-    <string name="epg_hide_options">Ascundeți opțiunile de ghidare</string>
+    <string name="epg_show_options">Afișați opțiunile ghidului</string>
+    <string name="epg_hide_options">Ascundeți opțiunile ghidului</string>
     <string name="epg_showing_channels">Se afișează %1$d din %2$d canale</string>
     <string name="epg_schedule_summary">Datele ghid disponibile pe %1$d din %2$d canale</string>
     <string name="epg_window_label">%1$s - %2$s</string>

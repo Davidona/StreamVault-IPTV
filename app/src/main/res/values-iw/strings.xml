@@ -123,7 +123,7 @@
     <string name="a11y_locked">נעול</string>
     <string name="a11y_favorite">מועדף</string>
     <string name="a11y_catch_up_available">השג זמין</string>
-    <string name="a11y_now_playing">עכשיו משחק %1$s</string>
+    <string name="a11y_now_playing">מתנגן כעת: %1$s</string>
     <string name="a11y_channel_with_number">ערוץ %1$d, %2$s</string>
     <string name="player_next">הבא</string>
     <string name="player_recording_started">ההקלטה החלה עבור %1$s.</string>

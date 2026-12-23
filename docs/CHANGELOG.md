@@ -553,6 +553,7 @@ All notable product changes are recorded in this document.
 - Fixed wrongly translated words on playback screens in several languages.
 - Fixed wrongly translated words on catalog screens in several languages.
 - Fixed wrongly translated words on system screens in several languages.
+- Fixed wrongly translated words in several languages.
 
 ## [1.3.0]
 

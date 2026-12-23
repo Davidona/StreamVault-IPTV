@@ -123,7 +123,7 @@
     <string name="a11y_locked">Lezárva</string>
     <string name="a11y_favorite">Kedvenc</string>
     <string name="a11y_catch_up_available">Visszanézés elérhető</string>
-    <string name="a11y_now_playing">Most játszik %1$s</string>
+    <string name="a11y_now_playing">Most megy: %1$s</string>
     <string name="a11y_channel_with_number">Csatorna %1$d, %2$s</string>
     <string name="player_next">KÖV.</string>
     <string name="player_recording_started">A felvétel elindult ehhez: %1$s.</string>

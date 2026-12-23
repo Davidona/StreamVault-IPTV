@@ -123,7 +123,7 @@
     <string name="a11y_locked">Gesperrt</string>
     <string name="a11y_favorite">Favorit</string>
     <string name="a11y_catch_up_available">Catch-up verfügbar</string>
-    <string name="a11y_now_playing">Spielt gerade %1$s</string>
+    <string name="a11y_now_playing">Läuft gerade: %1$s</string>
     <string name="a11y_channel_with_number">Kanal %1$d, %2$s</string>
     <string name="player_next">WEITER</string>
     <string name="player_recording_started">Aufnahme für %1$s gestartet.</string>

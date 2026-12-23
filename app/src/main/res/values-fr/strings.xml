@@ -125,7 +125,7 @@
     <string name="a11y_locked">Verrouillé</string>
     <string name="a11y_favorite">Favoris</string>
     <string name="a11y_catch_up_available">Rattrapage disponible</string>
-    <string name="a11y_now_playing">Je joue actuellement à %1$s</string>
+    <string name="a11y_now_playing">Lecture en cours : %1$s</string>
     <string name="a11y_channel_with_number">Canal %1$d, %2$s</string>
     <string name="player_next">SUIVANT</string>
     <string name="player_recording_started">L’enregistrement a commencé pour %1$s.</string>
