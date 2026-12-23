@@ -214,6 +214,14 @@ class StremioAccountServiceTest {
         assertTrue(history.value.isEmpty())
         assertTrue(addonFlow.value.all { it.catalogSettings.isEmpty() })
     }
+    @Test fun aTitleNoAddonCanOpenStaysPendingWithoutFailingTheSync()=runBlocking<Unit> {
+        addonFlow.value=emptyList()
+        session();cloud.add(cloudMovie())
+        assertTrue(service.sync())
+        assertNull(service.state.value.error)
+        assertEquals(now,store.value.number("lastSyncAt"))
+        assertTrue(store.value.getAsJsonObject("importing").has("tt123"))
+    }
     @Test fun partialImportRetriesOnlyUnfinishedItemsAndDoesNotRecordSuccess()=runBlocking {
         session()
         cloud.add(cloudMovie())

@@ -18,7 +18,7 @@ import kotlinx.coroutines.sync.withLock
 
 private val LOOPBACK_HOSTS = setOf("127.0.0.1", "localhost", "[::1]")
 private class StremioSyncPrivacyException : Exception()
-private class MissingMetadataAddonException : Exception()
+private class MissingMetadataAddonException(val noAddonCanOpen: Boolean) : Exception()
 private class StremioSyncTimeoutException : Exception()
 /** One account session; cloud metadata remains intact when a client does not understand a field. */
 class StremioAccountService(
@@ -270,8 +270,9 @@ class StremioAccountService(
                 } catch(cancel:CancellationException) { throw cancel
                 } catch(error:Exception) {
                     logger.warning("Stremio library import failed: ${error.javaClass.simpleName}")
-                    // An item that waits for an add-on we could not add stays pending; the warning covers it.
-                    if (!(error is MissingMetadataAddonException && failedNames.isNotEmpty())) importFailed=true
+                    // A title no add-on here can open stays pending until one can, which is not a failed sync.
+                    // So does one that waits for an add-on we could not add; the warning covers it.
+                    if (!(error is MissingMetadataAddonException && (error.noAddonCanOpen || failedNames.isNotEmpty()))) importFailed=true
                 }
             }
             val imported=localItems()
@@ -398,8 +399,8 @@ class StremioAccountService(
             // Cloud library IDs have no provider namespace. Only IMDb IDs can safely
             // select among multiple metadata providers without an established origin.
             addon=if(id.matches(Regex("tt[0-9]+"))) candidates.firstOrNull() else candidates.singleOrNull()
+            if(addon==null) throw MissingMetadataAddonException(noAddonCanOpen=candidates.isEmpty())
         }
-        addon ?: throw MissingMetadataAddonException()
         origins.addProperty(id,addon.installFingerprint())
         val progress=item.getAsJsonObject("state") ?: JsonObject()
         val saved=item.inLibrary()

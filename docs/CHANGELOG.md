@@ -489,6 +489,7 @@ All notable product changes are recorded in this document.
 - Changing torrent channels very quickly in the Android Live TV app can no longer leave a torrent running in the background.
 - Updating a plugin that renamed its internal service no longer adds its provider a second time.
 - Plugin settings now reject numbers outside the allowed range and show which range is allowed.
+- A Stremio library title that none of your add-ons can open no longer makes every sync report an error.
 
 ## [1.3.0]
 
