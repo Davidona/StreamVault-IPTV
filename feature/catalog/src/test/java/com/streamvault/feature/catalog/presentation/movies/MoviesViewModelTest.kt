@@ -286,6 +286,39 @@ class MoviesViewModelTest {
     }
 
     @Test
+    fun `coming back from a title keeps the shelves, entering the section resets them`() = runTest(scheduler) {
+        stubCommon()
+        whenever(repository.getCategories(1L))
+            .thenReturn(flowOf((1L..10L).map { category.copy(id = it, name = "C$it") }))
+        whenever(repository.getCategoryItemCounts(1L)).thenReturn(flowOf((1L..10L).associateWith { 1 }))
+        val requested = mutableListOf<Int>()
+        whenever(repository.getCategoryPreviewRows(any(), any(), any())).thenAnswer { invocation ->
+            val ids = invocation.getArgument<List<Long>>(1)
+            requested += ids.size
+            flowOf(ids.associateWith { emptyList<Movie>() })
+        }
+
+        val viewModel = createViewModel()
+        try {
+            runCurrent()
+            viewModel.loadMorePreviewRows()
+            runCurrent()
+            assertThat(requested.last()).isEqualTo(10)
+
+            viewModel.onTitleOpened()
+            viewModel.resetPreviewRowsForScreenEntry()
+            runCurrent()
+            assertThat(requested.last()).isEqualTo(10)
+
+            viewModel.resetPreviewRowsForScreenEntry()
+            runCurrent()
+            assertThat(requested.last()).isEqualTo(6)
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
+    @Test
     fun `categories and counts are subscribed once even though three pipelines consume them`() = runTest(scheduler) {
         stubCommon()
         var categorySubscriptions = 0

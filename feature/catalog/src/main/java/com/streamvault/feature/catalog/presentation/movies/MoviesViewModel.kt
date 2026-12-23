@@ -1062,8 +1062,20 @@ class MoviesViewModel @Inject constructor(
         }
     }
 
+    private var openedTitle = false
+
+    /** The screen is left for a title's page or the player, and Back returns to the same place. */
+    fun onTitleOpened() {
+        openedTitle = true
+    }
+
     fun resetPreviewRowsForScreenEntry() {
         if (_uiState.value.featured?.mode == com.streamvault.domain.model.VodFeaturedMode.RANDOM) observeFeaturedCard()
+        // Coming back keeps the shelves as far as they were scrolled.
+        if (openedTitle) {
+            openedTitle = false
+            return
+        }
         _previewBatchSize.value = INITIAL_PREVIEW_BATCH_SIZE
         _uiState.update { state ->
             if (state.selectedCategory != null || state.searchQuery.isNotBlank()) {

@@ -142,10 +142,10 @@ fun MoviesScreen(
     val providerLabels by viewModel.providerLabels.collectAsStateWithLifecycle()
     CompositionLocalProvider(LocalVodProviderLabels provides providerLabels) {
         MoviesScreenBody(
-            onMovieClick = onMovieClick,
-            onPlayMovie = onPlayMovie,
-            onContinueWatchingPlay = onContinueWatchingPlay,
-            onContinueWatchingOpenDetails = onContinueWatchingOpenDetails,
+            onMovieClick = { movie -> viewModel.onTitleOpened(); onMovieClick(movie) },
+            onPlayMovie = { movie -> viewModel.onTitleOpened(); onPlayMovie(movie) },
+            onContinueWatchingPlay = { history -> viewModel.onTitleOpened(); onContinueWatchingPlay(history) },
+            onContinueWatchingOpenDetails = { history -> viewModel.onTitleOpened(); onContinueWatchingOpenDetails(history) },
             scaffold = scaffold,
             viewModel = viewModel
         )

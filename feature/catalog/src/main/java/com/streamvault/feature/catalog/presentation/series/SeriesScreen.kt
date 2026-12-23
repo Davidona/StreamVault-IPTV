@@ -143,10 +143,10 @@ fun SeriesScreen(
     val providerLabels by viewModel.providerLabels.collectAsStateWithLifecycle()
     CompositionLocalProvider(LocalVodProviderLabels provides providerLabels) {
         SeriesScreenBody(
-            onSeriesClick = onSeriesClick,
-            onSeriesIdClick = onSeriesIdClick,
-            onFeaturedPlay = onFeaturedPlay,
-            onContinueWatchingPlay = onContinueWatchingPlay,
+            onSeriesClick = { series -> viewModel.onTitleOpened(); onSeriesClick(series) },
+            onSeriesIdClick = { seriesId -> viewModel.onTitleOpened(); onSeriesIdClick(seriesId) },
+            onFeaturedPlay = { history -> viewModel.onTitleOpened(); onFeaturedPlay(history) },
+            onContinueWatchingPlay = { history -> viewModel.onTitleOpened(); onContinueWatchingPlay(history) },
             scaffold = scaffold,
             viewModel = viewModel
         )

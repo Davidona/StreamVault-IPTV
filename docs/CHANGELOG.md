@@ -209,6 +209,7 @@ All notable product changes are recorded in this document.
 - Sorting by release date in Favorites, groups, Trakt lists, combined sources and unified VOD no longer puts titles without a date first.
 - The "Browse all" count in Movies and Series no longer includes titles from hidden categories.
 - Searching Movies or Series in a combined source no longer mixes two providers' categories in one row or opens empty rows.
+- Going back from a movie or series page no longer drops the lower category rows and throws you higher up the Movies or Series screen.
 
 ## [1.3.0]
 
