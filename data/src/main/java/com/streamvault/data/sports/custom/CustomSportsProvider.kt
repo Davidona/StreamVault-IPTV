@@ -116,7 +116,11 @@ internal class CustomSportsProvider(
         }
         // Keep completed scopes when another route stalls. Indexing results preserves the
         // definition's precedence (specific leagues before aggregate routes).
-        val requests = if (definition.events.dailyRequests) {
+        // An endpoint that only knows {date} has to be asked for each date, or a window that began
+        // yesterday gets yesterday's games alone.
+        val singleDateOnly = "{date}" in definition.events.endpoint &&
+            RANGE_PLACEHOLDERS.none { it in definition.events.endpoint }
+        val requests = if (definition.events.dailyRequests || singleDateOnly) {
             val first = LocalDate.ofInstant(request.from, ZoneOffset.UTC)
             val last = LocalDate.ofInstant(request.until.minusNanos(1), ZoneOffset.UTC)
             val days = java.time.temporal.ChronoUnit.DAYS.between(first, last) + 1
@@ -570,6 +574,7 @@ internal class CustomSportsProvider(
         const val TEST_WINDOW_SECONDS = 24 * 60 * 60L
         const val MAX_COMBINED_EVENT_ROWS = 10_000
         const val MAX_SCORE_EVENT_IDS = 50
+        val RANGE_PLACEHOLDERS = listOf("{fromDate}", "{toDate}", "{fromDateFormatted}", "{toDateFormatted}")
         const val MAX_SCORE_ROWS = 1_000
         const val MAX_DETAIL_EVENT_IDS = 50
         const val MAX_DETAIL_ROWS = 1_000

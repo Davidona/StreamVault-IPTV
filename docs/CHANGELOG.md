@@ -164,6 +164,7 @@ All notable product changes are recorded in this document.
 - Women's and youth matches keep their "(W)" or "(U21)" marker and no longer get the senior match's score.
 - Repeats marked in German, French, Spanish, Arabic and other languages are no longer listed as live matches.
 - Matches that only a score service knows about now show their start time instead of an invented six-hour span, and stop counting as live much sooner.
+- Custom sports sources that are queried by a single date no longer show only yesterday's matches.
 
 ## [1.3.0]
 
