@@ -1140,12 +1140,7 @@ class EpgViewModel @Inject constructor(
                 is com.streamvault.domain.model.Result.Error -> {
                     _overrideUiState.update { it.copy(isSaving = false, error = result.message) }
                 }
-                else -> {
-                    guideFallbackJob?.cancel()
-                    baseGuideSnapshot.value = null
-                    dismissEpgOverride()
-                    refresh()
-                }
+                else -> reloadAfterEpgMatchChange(channel)
             }
         }
     }
@@ -1158,14 +1153,19 @@ class EpgViewModel @Inject constructor(
                 is com.streamvault.domain.model.Result.Error -> {
                     _overrideUiState.update { it.copy(isSaving = false, error = result.message) }
                 }
-                else -> {
-                    guideFallbackJob?.cancel()
-                    baseGuideSnapshot.value = null
-                    dismissEpgOverride()
-                    refresh()
-                }
+                else -> reloadAfterEpgMatchChange(channel)
             }
         }
+    }
+
+    /** Drops only this channel's old programmes; the loaded rows stay, so focus and scroll do too. */
+    private fun reloadAfterEpgMatchChange(channel: Channel) {
+        guideFallbackJob?.cancel()
+        channel.guideRowKey()?.let { key ->
+            baseGuideSnapshot.update { it?.copy(baseProgramsByChannel = it.baseProgramsByChannel - key) }
+        }
+        dismissEpgOverride()
+        refresh()
     }
 
     fun jumpToNow() {

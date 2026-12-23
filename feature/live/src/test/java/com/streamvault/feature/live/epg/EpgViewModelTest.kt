@@ -465,7 +465,35 @@ class EpgViewModelTest {
     }
 
     @Test
+    fun `changing an EPG match keeps the loaded rows and drops the old programmes`() = runTest {
+        val provider = Provider(id = 1L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://provider.example.com")
+        val channels = (1L..300L).map { Channel(id = it, name = "Channel $it", providerId = provider.id, streamId = it) }
+        configureGuide(provider, channels)
+        stubPrograms(provider, setOf(150L))
+        whenever(epgSourceRepository.getOverrideCandidates(any(), any(), any())).thenReturn(emptyList())
+        whenever(epgSourceRepository.clearManualOverride(provider.id, 150L))
+            .thenReturn(com.streamvault.domain.model.Result.success(Unit))
+        val viewModel = createViewModel()
+        waitForUiState { viewModel.uiState.value.loadedChannelCount == 60 }
+        viewModel.requestMoreChannels()
+        waitForUiState { viewModel.uiState.value.loadedChannelCount == 120 && !viewModel.uiState.value.isLoadingMoreChannels }
+        viewModel.requestMoreChannels()
+        waitForUiState { viewModel.uiState.value.loadedChannelCount == 180 && !viewModel.uiState.value.isLoadingMoreChannels }
+        val key = checkNotNull(channels[149].guideRowKey())
+        assertThat(viewModel.uiState.value.programsByChannel[key]).isNotEmpty()
+
+        stubPrograms(provider, emptySet())
+        viewModel.openEpgOverride(channels[149])
+        viewModel.clearEpgOverride()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.loadedChannelCount).isEqualTo(180)
+        assertThat(viewModel.uiState.value.programsByChannel[key].orEmpty()).isEmpty()
+    }
+
+    @Test
     fun `focus restore to a far channel loads its page in one request`() = runTest {
+
 
         val provider = Provider(id = 1L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://provider.example.com")
         val channels = (1L..1000L).map { Channel(id = it, name = "Channel $it", providerId = provider.id, streamId = it) }
