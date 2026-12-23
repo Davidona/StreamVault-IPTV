@@ -231,8 +231,7 @@ internal fun JellyfinProviderSetupForm(
         password = password,
         onPasswordChange = onPasswordChange,
         quickConnectCode = quickConnectCode,
-        onQuickConnectRequest = onQuickConnectRequest,
-        isEditing = uiState.isEditing
+        onQuickConnectRequest = onQuickConnectRequest
     )
     FormErrors(uiState.validationError, uiState.error)
     if (showPrimaryAction) {

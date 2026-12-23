@@ -1116,8 +1116,7 @@ class ProviderRepositoryImpl @Inject constructor(
             )
             val normalizedName = ProviderInputSanitizer.normalizeProviderName(name)
             ProviderInputSanitizer.validateUrlIssue(normalizedServerUrl)?.let { return invalidInput(it) }
-            val providerName = normalizedName.ifBlank { automaticProviderName(normalizedServerUrl) }
-            val existingProvider = id?.let { loadLegacyProvider(it) }
+            val editedProvider = id?.let { loadLegacyProvider(it) }
             onProgress?.invoke(ProviderSetupProgress.Step(ProviderSetupStep.REQUESTING_QUICK_CONNECT_CODE))
             val quickConnect = when (val quickConnectResult = jellyfinProvider.authenticateQuickConnect(
                 serverUrl = normalizedServerUrl, onCode = onCode, onProgress = onProgress
@@ -1126,8 +1125,21 @@ class ProviderRepositoryImpl @Inject constructor(
                 is Result.Error -> return Result.error(quickConnectResult.message, quickConnectResult.exception)
                 is Result.Loading -> return Result.error("Unexpected loading state")
             }
+            // Who signed in is only known after approval: that account's saved provider is updated,
+            // as a password login would.
+            val approvedUsername = quickConnect.userName.ifBlank { editedProvider?.username.orEmpty() }
+            val accountOwner = approvedUsername.takeIf { it.isNotBlank() }?.let {
+                findProviderByConfigurationIdentity(JellyfinConfig(normalizedServerUrl, it, ""))
+            }
+            if (id != null && accountOwner != null && accountOwner.id != id) {
+                return invalidInput(ProviderInputIssue.DUPLICATE_JELLYFIN_PROVIDER)
+            }
+            val existingProvider = editedProvider ?: accountOwner?.let { loadLegacyProvider(it.id) }
+            val providerName = normalizedName.ifBlank {
+                existingProvider?.name ?: automaticProviderName(normalizedServerUrl)
+            }
             val onboardingTarget = saveJellyfinProvider(providerName = providerName,
-                serverUrl = normalizedServerUrl, username = quickConnect.userName.ifBlank { providerName },
+                serverUrl = normalizedServerUrl, username = approvedUsername.ifBlank { providerName },
                 password = quickConnect.accessToken, existingProvider = existingProvider)
             handleInitialOnboardingSync(
                 providerData = onboardingTarget.providerData,

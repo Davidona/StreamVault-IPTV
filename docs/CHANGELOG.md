@@ -145,6 +145,7 @@ All notable product changes are recorded in this document.
 - Deleting the provider you were using now switches to another one instead of leaving the screens empty.
 - Servers on your own network can be reached by name again when a custom secure DNS server is set.
 - After Quick Connect failed or timed out, its code no longer stays on screen and Cancel stops the sign-in that is actually running.
+- Quick Connect can now sign you back into a saved Jellyfin account, including from the edit screen.
 
 ## [1.3.0]
 

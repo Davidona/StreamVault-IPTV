@@ -28,6 +28,7 @@ import com.streamvault.data.manager.recording.RecordingAlarmScheduler
 import com.streamvault.data.manager.reminder.ProgramReminderAlarmScheduler
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.data.remote.jellyfin.JellyfinProvider
+import com.streamvault.data.remote.jellyfin.JellyfinQuickConnectAuthenticationResult
 import com.streamvault.data.remote.stalker.StalkerApiService
 import com.streamvault.data.remote.stalker.StalkerApiError
 import com.streamvault.data.remote.stalker.StalkerDeviceProfile
@@ -1454,6 +1455,39 @@ class ProviderRepositoryImplTest {
         assertThat(result.isError).isTrue()
         verify(providerConfigRevisionDao).markRejected(eq(editTarget.id), eq(1L), any(), any())
         verify(providerConfigRevisionDao, never()).markFailed(any(), any(), any(), any())
+    }
+
+    @Test
+    fun `quick connect signs back into the saved jellyfin account instead of adding it again`() = runTest {
+        val saved = Provider(
+            id = 5L,
+            name = "Home Jellyfin",
+            type = ProviderType.JELLYFIN,
+            serverUrl = "https://example.com",
+            username = "joe",
+            status = ProviderStatus.ACTIVE
+        )
+        whenever(jellyfinProvider.authenticateQuickConnect(any(), anyOrNull(), anyOrNull())).thenReturn(
+            Result.success(JellyfinQuickConnectAuthenticationResult("new-token", "u1", "joe"))
+        )
+        whenever(providerSnapshotDao.findProviderIdByIdentityKey(any())).thenReturn(saved.id)
+        whenever(providerDao.getById(saved.id)).thenReturn(saved.toEntity())
+        whenever(providerCapabilityResolver.snapshot(saved.id)).thenReturn(saved.toProviderSnapshot())
+        whenever(providerConfigRevisionDao.getState(any(), any())).thenReturn(ProviderConfigRevisionState.SYNCING)
+        whenever(
+            syncManager.syncWithProviderOverride(
+                any(), any(), anyOrNull(), anyOrNull(), any(), anyOrNull(), anyOrNull()
+            )
+        ).thenReturn(Result.error("offline"))
+
+        repository.loginJellyfinQuickConnect(serverUrl = "https://example.com", name = "")
+
+        val staged = argumentCaptor<Provider>()
+        verify(syncManager).syncWithProviderOverride(
+            eq(5L), any(), anyOrNull(), anyOrNull(), any(), staged.capture(), anyOrNull()
+        )
+        assertThat(staged.firstValue.name).isEqualTo("Home Jellyfin")
+        verify(providerDao, never()).insert(any())
     }
 
     private suspend fun stubM3uEditCancelledDuringSync(cause: kotlinx.coroutines.CancellationException) {
