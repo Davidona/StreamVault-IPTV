@@ -40,4 +40,5 @@
     <string name="player_phone_fullscreen">Volledig scherm</string>
     <string name="player_phone_channels">Zenders</string>
     <string name="player_live_translation_passthrough">Audio-passthrough staat aan. Kies “Passthrough uitschakelen” bij Instellingen > Afspelen.</string>
+    <string name="player_recording_wifi_only">‘Alleen via wifi opnemen’ staat aan en dit apparaat is niet met wifi verbonden.</string>
 </resources>

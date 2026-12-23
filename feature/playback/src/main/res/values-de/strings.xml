@@ -40,4 +40,5 @@
     <string name="player_phone_fullscreen">Vollbild</string>
     <string name="player_phone_channels">Sender</string>
     <string name="player_live_translation_passthrough">Audio-Passthrough ist aktiv. Wähle unter Einstellungen > Wiedergabe „Passthrough deaktivieren“.</string>
+    <string name="player_recording_wifi_only">„Nur über WLAN aufnehmen“ ist aktiviert und dieses Gerät ist nicht im WLAN.</string>
 </resources>

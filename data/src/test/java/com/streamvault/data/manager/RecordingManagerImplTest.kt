@@ -308,6 +308,19 @@ class RecordingManagerImplTest {
     }
 
     @Test
+    fun `manual recording is refused off Wi-Fi when recording is limited to Wi-Fi`(): Unit = runBlocking {
+        // The mocked context has no connectivity service, so the device is not on Wi-Fi.
+        whenever(preferencesRepository.recordingWifiOnly).thenReturn(flowOf(true))
+        whenever(recordingSourceResolver.resolveLiveSource(any(), any(), any())).thenReturn(resolvedSource())
+
+        val result = createManager().startManualRecording(recordingRequest())
+
+        assertThat(result).isInstanceOf(Result.Error::class.java)
+        verify(recordingRunDao, never()).insert(any())
+        verify(recordingServiceLauncher, never()).startCapture(any(), any())
+    }
+
+    @Test
     fun `manual recording starts without exact alarm access`() = runBlocking {
         whenever(alarmScheduler.canScheduleExactAlarms()).thenReturn(false)
         whenever(recordingSourceResolver.resolveLiveSource(any(), any(), any())).thenReturn(resolvedSource())

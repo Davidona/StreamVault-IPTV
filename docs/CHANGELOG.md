@@ -285,6 +285,7 @@ All notable product changes are recorded in this document.
 - Playing a partly captured recording stored on a network share now works after it failed or was cancelled.
 - Scheduling a long recording is no longer refused when earlier recordings in that time run one after another and a slot stays free.
 - Scheduling the same programme a second time no longer creates a duplicate recording.
+- "Record on Wi-Fi only" now also applies to Record now, which tells you why it did not start.
 
 ## [1.3.0]
 

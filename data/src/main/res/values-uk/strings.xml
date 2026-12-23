@@ -43,4 +43,5 @@
     <string name="sync_notification_channel_name">Фонова синхронізація</string>
     <string name="sync_notification_catalog_title">Оновлення каналів і плейлистів</string>
     <string name="sync_notification_guide_title">Оновлення телепрограми</string>
+    <string name="recording_error_wifi_only">Увімкнено «Записувати лише через Wi-Fi», а цей пристрій не підключено до Wi-Fi.</string>
 </resources>

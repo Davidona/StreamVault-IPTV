@@ -43,4 +43,5 @@
     <string name="sync_notification_channel_name">Arka planda eşitleme</string>
     <string name="sync_notification_catalog_title">Kanallar ve oynatma listeleri güncelleniyor</string>
     <string name="sync_notification_guide_title">TV rehberi güncelleniyor</string>
+    <string name="recording_error_wifi_only">“Yalnızca Wi-Fi ile kaydet” açık ve bu cihaz Wi-Fi ağında değil.</string>
 </resources>

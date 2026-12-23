@@ -10,6 +10,7 @@ import com.streamvault.domain.model.ExactRecordingAlarmAccessException
 import com.streamvault.domain.model.LivePlaybackIdentity
 import com.streamvault.domain.model.RecordingRecurrence
 import com.streamvault.domain.model.RecordingRequest
+import com.streamvault.domain.model.RecordingWifiRequiredException
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.usecase.ScheduleRecordingCommand
@@ -401,12 +402,11 @@ internal fun selectLiveRecordingStreamUrl(
     channelStreamUrl: String
 ): String = if (isCatchUpPlayback && channelStreamUrl.isNotBlank()) channelStreamUrl else playingStreamUrl
 
-internal fun recordingFailureMessageRes(error: Result.Error): Int =
-    if (error.exception is ExactRecordingAlarmAccessException) {
-        R.string.player_recording_exact_alarm_required
-    } else {
-        R.string.player_recording_failed_notice
-    }
+internal fun recordingFailureMessageRes(error: Result.Error): Int = when (error.exception) {
+    is ExactRecordingAlarmAccessException -> R.string.player_recording_exact_alarm_required
+    is RecordingWifiRequiredException -> R.string.player_recording_wifi_only
+    else -> R.string.player_recording_failed_notice
+}
 
 fun PlayerViewModel.startManualRecording() {
     val channel = currentChannel.value

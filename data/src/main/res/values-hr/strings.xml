@@ -43,4 +43,5 @@
     <string name="sync_notification_channel_name">Sinkronizacija u pozadini</string>
     <string name="sync_notification_catalog_title">Ažuriranje kanala i popisa za reprodukciju</string>
     <string name="sync_notification_guide_title">Ažuriranje TV vodiča</string>
+    <string name="recording_error_wifi_only">Uključena je opcija „Snimaj samo putem Wi-Fi mreže”, a ovaj uređaj nije na Wi-Fi mreži.</string>
 </resources>

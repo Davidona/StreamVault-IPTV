@@ -43,4 +43,5 @@
     <string name="sync_notification_channel_name">همگام‌سازی در پس‌زمینه</string>
     <string name="sync_notification_catalog_title">در حال به‌روزرسانی کانال‌ها و فهرست‌های پخش</string>
     <string name="sync_notification_guide_title">در حال به‌روزرسانی راهنمای تلویزیون</string>
+    <string name="recording_error_wifi_only">گزینه «ضبط فقط با Wi-Fi» روشن است و این دستگاه به Wi-Fi وصل نیست.</string>
 </resources>

@@ -6,6 +6,7 @@ import com.streamvault.data.R
 import com.streamvault.data.manager.INTERRUPTED_RESUMED_REASON
 import com.streamvault.data.manager.PROVIDER_CONNECTION_LIMIT_MESSAGE
 import com.streamvault.data.manager.SCHEDULED_CONFLICT_SKIPPED_MESSAGE
+import com.streamvault.data.manager.WIFI_REQUIRED_REASON
 import com.streamvault.data.manager.WINDOW_ALREADY_ENDED_REASON
 import com.streamvault.domain.model.RecordingFailureCategory
 import com.streamvault.domain.model.RecordingFailureReasonCodes
@@ -34,6 +35,7 @@ internal fun recordingMessageTextRes(message: String?): Int? = when {
     message == STREAM_ENDED_EARLY_REASON -> R.string.recording_failure_stream_ended
     message == BACKGROUND_START_REFUSED_REASON -> R.string.recording_failure_background_start
     message == PROVIDER_CONNECTION_LIMIT_MESSAGE -> R.string.recording_failure_provider_limit
+    message == WIFI_REQUIRED_REASON -> R.string.recording_error_wifi_only
     message.startsWith("Recording conflicts with") ||
         message.startsWith("Skipped recurring occurrence") -> R.string.recording_failure_conflict
     message == "Recording storage is not writable." ||

@@ -40,4 +40,5 @@
     <string name="player_phone_fullscreen">फ़ुल स्क्रीन</string>
     <string name="player_phone_channels">चैनल</string>
     <string name="player_live_translation_passthrough">ऑडियो पासथ्रू चालू है। सेटिंग > प्लेबैक में “पासथ्रू अक्षम करें” चुनें।</string>
+    <string name="player_recording_wifi_only">“केवल Wi-Fi पर रिकॉर्ड करें” चालू है और यह डिवाइस Wi-Fi पर नहीं है।</string>
 </resources>

@@ -43,4 +43,5 @@
     <string name="sync_notification_channel_name">Sincronização em segundo plano</string>
     <string name="sync_notification_catalog_title">Atualizando canais e playlists</string>
     <string name="sync_notification_guide_title">Atualizando o guia de TV</string>
+    <string name="recording_error_wifi_only">A opção “Gravar apenas por Wi-Fi” está ativada e este dispositivo não está ligado por Wi-Fi.</string>
 </resources>

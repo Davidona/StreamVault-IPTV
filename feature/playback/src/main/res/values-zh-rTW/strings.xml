@@ -37,4 +37,5 @@
     <string name="player_phone_fullscreen">全螢幕</string>
     <string name="player_phone_channels">頻道</string>
     <string name="player_live_translation_passthrough">音訊直通已開啟。請在「設定 > 播放」中選擇「停用直通」。</string>
+    <string name="player_recording_wifi_only">「僅透過 Wi-Fi 錄影」已開啟，但這部裝置未連上 Wi-Fi。</string>
 </resources>

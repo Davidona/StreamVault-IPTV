@@ -43,4 +43,5 @@
     <string name="sync_notification_channel_name">Penyegerakan latar belakang</string>
     <string name="sync_notification_catalog_title">Mengemas kini saluran dan senarai main</string>
     <string name="sync_notification_guide_title">Mengemas kini panduan TV</string>
+    <string name="recording_error_wifi_only">“Rakam melalui Wi-Fi sahaja” dihidupkan dan peranti ini tidak menggunakan Wi-Fi.</string>
 </resources>

@@ -43,4 +43,5 @@
     <string name="sync_notification_channel_name">Синхронизация на заден план</string>
     <string name="sync_notification_catalog_title">Актуализиране на каналите и плейлистите</string>
     <string name="sync_notification_guide_title">Актуализиране на телевизионната програма</string>
+    <string name="recording_error_wifi_only">Включена е опцията „Запис само през Wi-Fi“, а устройството не е свързано с Wi-Fi.</string>
 </resources>

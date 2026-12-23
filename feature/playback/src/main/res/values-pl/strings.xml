@@ -46,4 +46,5 @@
     <string name="player_phone_fullscreen">Pełny ekran</string>
     <string name="player_phone_channels">Kanały</string>
     <string name="player_live_translation_passthrough">Przekazywanie dźwięku jest włączone. Wybierz „Wyłącz przekazywanie” w Ustawienia > Odtwarzanie.</string>
+    <string name="player_recording_wifi_only">Włączona jest opcja „Nagrywaj tylko przez Wi-Fi”, a to urządzenie nie jest połączone z Wi-Fi.</string>
 </resources>

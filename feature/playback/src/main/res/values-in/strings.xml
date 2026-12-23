@@ -37,4 +37,5 @@
     <string name="player_phone_fullscreen">Layar penuh</string>
     <string name="player_phone_channels">Saluran</string>
     <string name="player_live_translation_passthrough">Passthrough audio aktif. Pilih “Nonaktifkan passthrough” di Setelan > Pemutaran.</string>
+    <string name="player_recording_wifi_only">“Rekam hanya lewat Wi-Fi” aktif dan perangkat ini tidak terhubung ke Wi-Fi.</string>
 </resources>

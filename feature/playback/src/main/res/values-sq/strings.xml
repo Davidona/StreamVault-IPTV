@@ -40,4 +40,5 @@
     <string name="player_phone_fullscreen">Ekran i plotë</string>
     <string name="player_phone_channels">Kanalet</string>
     <string name="player_live_translation_passthrough">Passthrough i audios është aktiv. Zgjidhni “Çaktivizo passthrough” te Cilësimet > Riprodhimi.</string>
+    <string name="player_recording_wifi_only">“Regjistro vetëm me Wi-Fi” është aktiv dhe kjo pajisje nuk është në Wi-Fi.</string>
 </resources>

@@ -43,4 +43,5 @@
     <string name="sync_notification_channel_name">Sincronizzazione in background</string>
     <string name="sync_notification_catalog_title">Aggiornamento di canali e playlist</string>
     <string name="sync_notification_guide_title">Aggiornamento della guida TV</string>
+    <string name="recording_error_wifi_only">L’opzione “Registra solo con Wi-Fi” è attiva e questo dispositivo non è connesso al Wi-Fi.</string>
 </resources>

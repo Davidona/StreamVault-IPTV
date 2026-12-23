@@ -97,6 +97,7 @@ import com.streamvault.domain.model.RecordingSourceType
 import com.streamvault.domain.model.RecordingStatus
 import com.streamvault.domain.model.RecordingStorageConfig
 import com.streamvault.domain.model.RecordingStorageState
+import com.streamvault.domain.model.RecordingWifiRequiredException
 import com.streamvault.domain.model.RecordingFailureReasonCodes
 import com.streamvault.domain.model.LivePlaybackIdentity
 import com.streamvault.domain.model.Result
@@ -152,6 +153,7 @@ internal const val SCHEDULED_CONFLICT_SKIPPED_MESSAGE =
     "Skipped: you chose to keep watching another channel on your only connection."
 internal const val WINDOW_ALREADY_ENDED_REASON = "The scheduled recording window had already ended when the recording was due to start."
 internal const val PROVIDER_CONNECTION_LIMIT_MESSAGE = "Recording exceeds the provider connection limit for this account."
+internal const val WIFI_REQUIRED_REASON = "Recording requires Wi-Fi but device is not on Wi-Fi."
 private const val FAILURE_NOTIFICATION_CHANNEL_ID = "streamvault_recording_failure"
 private const val FAILURE_NOTIFICATION_ID_BASE = 5000
 private const val FAILURE_NOTIFICATION_SUMMARY_ID = 5001
@@ -298,6 +300,10 @@ class RecordingManagerImpl @Inject constructor(
             if (!storage.isWritable) {
                 Log.w(TAG, "Manual recording failed at storage validation")
                 return@withContext userError("Recording storage is not writable.")
+            }
+            // The setting is checked at the start only; a running capture outlives a network change.
+            if (preferencesRepository.recordingWifiOnly.first() && !isOnWifi()) {
+                return@withContext userError(WIFI_REQUIRED_REASON, RecordingWifiRequiredException(WIFI_REQUIRED_REASON))
             }
             // A manual recording needs no exact alarm: the capture ends itself at the scheduled
             // end, and the stop alarm is only a backstop that falls back to an inexact alarm.
@@ -1248,7 +1254,7 @@ class RecordingManagerImpl @Inject constructor(
                     }
                     if (preferencesRepository.recordingWifiOnly.first() && !isOnWifi()) {
                         throw RecordingStartBlockedException(
-                            "Recording requires Wi-Fi but device is not on Wi-Fi.",
+                            WIFI_REQUIRED_REASON,
                             RecordingFailureCategory.NETWORK
                         )
                     }

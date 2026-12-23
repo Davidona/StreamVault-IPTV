@@ -43,4 +43,5 @@
     <string name="sync_notification_channel_name">Taustasynkronointi</string>
     <string name="sync_notification_catalog_title">Päivitetään kanavia ja soittolistoja</string>
     <string name="sync_notification_guide_title">Päivitetään TV-opasta</string>
+    <string name="recording_error_wifi_only">”Tallenna vain Wi-Fi-verkossa” on käytössä, eikä tämä laite ole Wi-Fi-verkossa.</string>
 </resources>

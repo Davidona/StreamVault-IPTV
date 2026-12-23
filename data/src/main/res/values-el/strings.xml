@@ -43,4 +43,5 @@
     <string name="sync_notification_channel_name">Συγχρονισμός στο παρασκήνιο</string>
     <string name="sync_notification_catalog_title">Ενημέρωση καναλιών και λιστών αναπαραγωγής</string>
     <string name="sync_notification_guide_title">Ενημέρωση του τηλεοπτικού οδηγού</string>
+    <string name="recording_error_wifi_only">Η επιλογή «Εγγραφή μόνο με Wi-Fi» είναι ενεργή και αυτή η συσκευή δεν είναι σε Wi-Fi.</string>
 </resources>

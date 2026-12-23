@@ -43,4 +43,5 @@
     <string name="sync_notification_channel_name">Background sync</string>
     <string name="sync_notification_catalog_title">Updating channels and playlists</string>
     <string name="sync_notification_guide_title">Updating the TV guide</string>
+    <string name="recording_error_wifi_only">“Record on Wi-Fi only” is turned on and this device is not on Wi-Fi.</string>
 </resources>

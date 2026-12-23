@@ -43,4 +43,5 @@
     <string name="sync_notification_channel_name">백그라운드 동기화</string>
     <string name="sync_notification_catalog_title">채널 및 재생목록을 업데이트하는 중</string>
     <string name="sync_notification_guide_title">TV 편성표를 업데이트하는 중</string>
+    <string name="recording_error_wifi_only">‘Wi-Fi에서만 녹화’가 켜져 있으나 이 기기는 Wi-Fi에 연결되어 있지 않습니다.</string>
 </resources>

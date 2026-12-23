@@ -40,4 +40,5 @@
     <string name="player_phone_fullscreen">Pantalla completa</string>
     <string name="player_phone_channels">Canales</string>
     <string name="player_live_translation_passthrough">El passthrough de audio está activado. Elige «Desactivar passthrough» en Ajustes > Reproducción.</string>
+    <string name="player_recording_wifi_only">La opción «Grabar solo con Wi-Fi» está activada y este dispositivo no está conectado a una red Wi-Fi.</string>
 </resources>

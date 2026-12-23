@@ -43,4 +43,5 @@
     <string name="sync_notification_channel_name">Đồng bộ nền</string>
     <string name="sync_notification_catalog_title">Đang cập nhật kênh và danh sách phát</string>
     <string name="sync_notification_guide_title">Đang cập nhật hướng dẫn TV</string>
+    <string name="recording_error_wifi_only">“Chỉ ghi qua Wi-Fi” đang bật và thiết bị này không dùng Wi-Fi.</string>
 </resources>
