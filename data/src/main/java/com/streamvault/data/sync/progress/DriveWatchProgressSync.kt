@@ -128,6 +128,17 @@ class DriveWatchProgressSync internal constructor(
         }
     }
 
+    /**
+     * The stored correction was measured against the clock as it was before the change, so it is dropped. The
+     * empty hash makes the next push write the file again, which measures the new clock.
+     */
+    suspend fun onDeviceClockChanged() {
+        if (state.clockOffsetMs() == 0L) return
+        state.setClockOffsetMs(0L)
+        state.setLastUploadHash(MEASURE_AGAIN)
+        requestPush(immediate = true)
+    }
+
     override suspend fun push(): Result<Unit> {
         if (!settings.enabled.first() || !drive.isSignedIn || history.isIncognitoModeEnabled()) {
             return Result.success(Unit)
@@ -221,6 +232,9 @@ class DriveWatchProgressSync internal constructor(
 
     override suspend fun pull(): Result<Int> {
         if (!settings.enabled.first() || !drive.isSignedIn) return Result.success(0)
+        // After a clock change, measure before any remote time is moved onto this clock. A failed push does not
+        // stop the pull.
+        if (state.lastUploadHash() == MEASURE_AGAIN) push()
         return try {
             doPull()
         } catch (cancelled: CancellationException) {
@@ -517,6 +531,7 @@ class DriveWatchProgressSync internal constructor(
     companion object {
         const val TAG = "DriveSync"
         const val MAX_ENTRIES = 500
+        private const val MEASURE_AGAIN = ""
         const val REMOVAL_RETENTION_MS = 90L * 24 * 60 * 60 * 1000
         const val LOCAL_REMOVAL_RETENTION_MS = 5L * 365 * 24 * 60 * 60 * 1000
         const val STALE_FILE_MS = 180L * 24 * 60 * 60 * 1000

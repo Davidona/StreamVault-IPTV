@@ -602,6 +602,36 @@ class DriveWatchProgressSyncTest {
     }
 
     @Test
+    fun `after a clock change the old correction is dropped and measured again before a pull`() = runTest {
+        stubPush(localHistory())
+        sync.push()
+        // Measured while the clock was three hours fast; it is right now.
+        state.clockOffset = -3 * 60 * 60 * 1000L
+        drive.uploads.clear()
+
+        sync.onDeviceClockChanged()
+
+        assertThat(state.clockOffset).isEqualTo(0)
+        assertThat(scheduler.pushes).containsExactly(true)
+        stubApply(0)
+        sync.pull()
+        assertThat(drive.uploads).hasSize(1)
+        assertThat(state.hash).isNotEmpty()
+    }
+
+    @Test
+    fun `a clock change with no stored correction changes nothing`() = runTest {
+        stubPush(localHistory())
+        sync.push()
+        val hash = state.hash
+
+        sync.onDeviceClockChanged()
+
+        assertThat(state.hash).isEqualTo(hash)
+        assertThat(scheduler.pushes).isEmpty()
+    }
+
+    @Test
     fun `pull puts remote times on a slow local clock`() = runTest {
         val slow = 3L * 60 * 60 * 1000
         state.clockOffset = slow
