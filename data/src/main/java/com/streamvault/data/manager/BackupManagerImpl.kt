@@ -865,12 +865,9 @@ class BackupManagerImpl @Inject constructor(
                     .flatMap { seriesDao.getByIdsSync(it) }
                     .filter { it.providerId == provider.id }
                     .associateBy { it.id }
-                val orphanedProtectedEpisode = protectedEpisodes.firstOrNull { it.seriesId !in seriesByLocalId }
-                if (orphanedProtectedEpisode != null) {
-                    return@withContext Result.error(
-                        "Cannot export Protected Content: episode '${orphanedProtectedEpisode.title}' has no parent series identity"
-                    )
-                }
+                // A sync running during the export can leave an episode without its series.
+                val exportableEpisodes = protectedEpisodes.filter { it.seriesId in seriesByLocalId }
+                countSkipped("protected episodes", protectedEpisodes.size - exportableEpisodes.size)
                 buildList {
                     channelDao.getProtectedByProviderSync(provider.id).forEach { channel ->
                         add(PortableProtectedContentBackup(channel.toPortableContentReference(reference)))
@@ -881,7 +878,7 @@ class BackupManagerImpl @Inject constructor(
                     protectedSeries.forEach { series ->
                         add(PortableProtectedContentBackup(series.toPortableContentReference(reference)))
                     }
-                    protectedEpisodes.forEach { episode ->
+                    exportableEpisodes.forEach { episode ->
                         add(
                             PortableProtectedContentBackup(
                                 episode.toPortableContentReference(reference, checkNotNull(seriesByLocalId[episode.seriesId]))

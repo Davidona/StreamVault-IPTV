@@ -132,6 +132,18 @@ class BackupExportSelectionTest {
     }
 
     @Test
+    fun `a protected episode without its series is skipped instead of failing the export`() = runBlocking {
+        database.openHelper.writableDatabase.execSQL("PRAGMA foreign_keys = OFF")
+        database.episodeDao().insert(EpisodeEntity(id = 1, episodeId = 71, providerId = 18, seriesId = 999,
+            title = "Lone episode", episodeNumber = 1, seasonNumber = 1, isUserProtected = true))
+
+        val result = manager.exportConfig(output.toURI().toString(), plan(127))
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat(output.readText()).doesNotContain("Lone episode")
+    }
+
+    @Test
     fun `all 127 nonempty selections omit unselected fields and inspect with matching import choices`() = runBlocking {
         for (mask in 1..127) {
             val selection = plan(mask)
