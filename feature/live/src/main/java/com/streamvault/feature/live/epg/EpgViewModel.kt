@@ -724,9 +724,12 @@ class EpgViewModel @Inject constructor(
     fun unlockCategory(categoryId: Long) {
         if (_uiState.value.combinedProfileId != null) {
             // Combined guide: the category id is synthetic, so unlock it for every member provider.
-            combinedCategoriesById[categoryId]?.bindings?.forEach { binding ->
-                parentalControlManager.unlockCategory(binding.providerId, binding.categoryId)
-            }
+            // One call per provider: each call replaces what was unlocked for that provider.
+            combinedCategoriesById[categoryId]?.bindings.orEmpty()
+                .groupBy { it.providerId }
+                .forEach { (providerId, bindings) ->
+                    parentalControlManager.unlockCategories(providerId, bindings.map { it.categoryId }.toSet())
+                }
             return
         }
         val providerId = baseGuideSnapshot.value?.providerId?.takeIf { it > 0L } ?: return

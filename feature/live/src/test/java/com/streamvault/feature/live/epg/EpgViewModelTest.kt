@@ -1557,6 +1557,31 @@ class EpgViewModelTest {
     }
 
     @Test
+    fun `unlocking a combined category unlocks all of a provider's categories at once`() = runTest {
+        val fixture = setUpCombinedSearch(ChannelRepository.ALL_CHANNELS_ID)
+        val merged = CombinedCategory(
+            category = Category(id = 10L, name = "Sports"),
+            bindings = listOf(
+                CombinedCategoryBinding(providerId = 1L, providerName = "One", categoryId = 10L),
+                CombinedCategoryBinding(providerId = 1L, providerName = "One", categoryId = 11L),
+                CombinedCategoryBinding(providerId = 2L, providerName = "Two", categoryId = 20L)
+            )
+        )
+        whenever(combinedM3uRepository.getCombinedCategories(77L)).thenReturn(flowOf(listOf(merged)))
+        advanceUntilIdle()
+        waitForUiState {
+            fixture.viewModel.uiState.value.combinedProfileId != null &&
+                fixture.viewModel.uiState.value.categories.any { it.id == 10L }
+        }
+
+        fixture.viewModel.unlockCategory(10L)
+
+        verify(parentalControlManager).unlockCategories(1L, setOf(10L, 11L))
+        verify(parentalControlManager).unlockCategories(2L, setOf(20L))
+        verify(parentalControlManager, never()).unlockCategory(any(), any())
+    }
+
+    @Test
     fun `combined guide search on All Channels fans out to member providers`() = runTest {
         val fixture = setUpCombinedSearch(ChannelRepository.ALL_CHANNELS_ID)
         val viewModel = fixture.viewModel
