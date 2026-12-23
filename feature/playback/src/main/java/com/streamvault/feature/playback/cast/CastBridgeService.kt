@@ -73,7 +73,8 @@ class DefaultCastBridgeForegroundController @Inject constructor(
 
 /**
  * Foreground service for the Cast audio bridge: an ongoing notification with a Stop action, and
- * a partial wake lock plus a Wi-Fi lock so the CPU and radio keep up with the screen off.
+ * a partial wake lock plus a Wi-Fi lock so the CPU and, up to Android 13, the radio keep up with
+ * the screen off.
  */
 @AndroidEntryPoint
 class CastBridgeService : Service() {
@@ -138,12 +139,10 @@ class CastBridgeService : Service() {
                 ?.apply { setReferenceCounted(false); acquire() }
         }
         if (wifiLock == null) {
-            val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                WifiManager.WIFI_MODE_FULL_LOW_LATENCY
-            } else {
-                @Suppress("DEPRECATION")
-                WifiManager.WIFI_MODE_FULL_HIGH_PERF
-            }
+            // Not LOW_LATENCY: that mode only holds with the screen on and the app in front.
+            // From Android 14 on the system treats HIGH_PERF like it, so no lock helps there.
+            @Suppress("DEPRECATION")
+            val mode = WifiManager.WIFI_MODE_FULL_HIGH_PERF
             wifiLock = applicationContext.getSystemService(WifiManager::class.java)
                 ?.createWifiLock(mode, "StreamVault:CastAudioBridge")
                 ?.apply { setReferenceCounted(false); acquire() }
