@@ -103,6 +103,9 @@ internal interface XtreamIncrementalIndexOperations {
     fun log(message: String)
 }
 
+/** Some categories could not be indexed; the rest of the section was. */
+internal class XtreamIndexPartialException(message: String, cause: Throwable?) : java.io.IOException(message, cause)
+
 internal class XtreamIncrementalIndexExecutor(
     private val operations: XtreamIncrementalIndexOperations
 ) {
@@ -467,7 +470,7 @@ internal class XtreamIncrementalIndexExecutor(
             if (failedCategories > 0 || (skippedCategories > 0 && !hasMoreCategories)) {
                 // Keep the durable cursor at the failed category and let the owning
                 // worker apply its retry backoff instead of reporting success.
-                throw java.io.IOException(
+                throw XtreamIndexPartialException(
                     "${sectionLabel(contentType)} indexing completed partially.",
                     lastError
                 )

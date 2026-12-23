@@ -89,6 +89,7 @@ enum class SyncMessageCode(val english: String) {
     WARN_EXTERNAL_EPG_RESOLUTION_FAILED("External EPG resolution failed."),
     WARN_INDEX_REBUILD_NOT_QUEUED("%1\$s index rebuild could not be queued."),
     WARN_INDEXING_FAILED("%1\$s indexing failed: %2\$s"),
+    WARN_INDEXING_PARTIAL("%1\$s indexing completed partially."),
     WARN_LIVE_CATEGORIES_RECOVERED_BULK("Live categories failed; recovered using bulk live channels."),
     WARN_LIVE_BULK_RECOVERED_PER_CATEGORY("Bulk live request failed; recovered using per-category live fetches."),
     WARN_LIVE_CATEGORY_BULK_UNAVAILABLE("Live category-bulk strategy was unavailable because no categories were returned."),

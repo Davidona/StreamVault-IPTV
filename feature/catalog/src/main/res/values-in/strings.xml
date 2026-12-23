@@ -585,6 +585,7 @@
   <string name="sync_msg_external_epg_resolution_failed">Gagal mencocokkan data panduan eksternal.</string>
   <string name="sync_msg_index_rebuild_not_queued">Pembangunan ulang indeks %1$s tidak dapat diantrekan.</string>
   <string name="sync_msg_indexing_failed">Pengindeksan %1$s gagal: %2$s</string>
+  <string name="sync_msg_indexing_partial">Pengindeksan %1$s hanya selesai sebagian.</string>
   <string name="sync_msg_live_categories_recovered_bulk">Kategori langsung gagal; dipulihkan menggunakan daftar saluran langsung massal.</string>
   <string name="sync_msg_live_bulk_recovered_per_category">Permintaan langsung massal gagal; dipulihkan dengan memuat setiap kategori.</string>
   <string name="sync_msg_live_category_bulk_unavailable">Strategi massal kategori langsung tidak tersedia karena tidak ada kategori yang dikembalikan.</string>

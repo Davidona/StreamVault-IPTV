@@ -597,6 +597,7 @@
   <string name="sync_msg_external_epg_resolution_failed">Η αντιστοίχιση των εξωτερικών δεδομένων οδηγού απέτυχε.</string>
   <string name="sync_msg_index_rebuild_not_queued">Η αναδημιουργία του ευρετηρίου για %1$s δεν ήταν δυνατό να μπει στην ουρά.</string>
   <string name="sync_msg_indexing_failed">Η ευρετηρίαση για %1$s απέτυχε: %2$s</string>
+  <string name="sync_msg_indexing_partial">Η ευρετηρίαση για %1$s ολοκληρώθηκε μερικώς.</string>
   <string name="sync_msg_live_categories_recovered_bulk">Οι κατηγορίες ζωντανής τηλεόρασης απέτυχαν· έγινε ανάκτηση μέσω της μαζικής λίστας ζωντανών καναλιών.</string>
   <string name="sync_msg_live_bulk_recovered_per_category">Το μαζικό αίτημα ζωντανής τηλεόρασης απέτυχε· έγινε ανάκτηση με φόρτωση κάθε κατηγορίας ξεχωριστά.</string>
   <string name="sync_msg_live_category_bulk_unavailable">Η στρατηγική μαζικής φόρτωσης κατηγοριών ζωντανής τηλεόρασης δεν ήταν διαθέσιμη επειδή δεν επιστράφηκαν κατηγορίες.</string>

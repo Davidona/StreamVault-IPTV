@@ -645,6 +645,7 @@
   <string name="sync_msg_external_epg_resolution_failed">فشلت مطابقة بيانات الدليل الخارجي.</string>
   <string name="sync_msg_index_rebuild_not_queued">تعذر وضع إعادة بناء فهرس %1$s في قائمة الانتظار.</string>
   <string name="sync_msg_indexing_failed">فشلت فهرسة %1$s: %2$s</string>
+  <string name="sync_msg_indexing_partial">اكتملت فهرسة %1$s جزئيًا.</string>
   <string name="sync_msg_live_categories_recovered_bulk">فشل تحميل فئات البث المباشر؛ تمت الاستعادة باستخدام قائمة قنوات البث المباشر المجمّعة.</string>
   <string name="sync_msg_live_bulk_recovered_per_category">فشل طلب البث المباشر المجمّع؛ تمت الاستعادة بتحميل كل فئة على حدة.</string>
   <string name="sync_msg_live_category_bulk_unavailable">تعذر استخدام أسلوب التحميل المجمّع لفئات البث المباشر لأنه لم تُرجع أي فئات.</string>

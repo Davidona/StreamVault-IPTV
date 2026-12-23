@@ -597,6 +597,7 @@
   <string name="sync_msg_external_epg_resolution_failed">Harici rehber verileri eşleştirilemedi.</string>
   <string name="sync_msg_index_rebuild_not_queued">%1$s dizin yeniden oluşturma işlemi kuyruğa alınamadı.</string>
   <string name="sync_msg_indexing_failed">%1$s dizinleme başarısız oldu: %2$s</string>
+  <string name="sync_msg_indexing_partial">%1$s dizinleme yalnızca kısmen tamamlandı.</string>
   <string name="sync_msg_live_categories_recovered_bulk">Canlı kategoriler başarısız oldu; toplu canlı kanal listesi kullanılarak kurtarıldı.</string>
   <string name="sync_msg_live_bulk_recovered_per_category">Toplu canlı istek başarısız oldu; her kategori ayrı ayrı yüklenerek kurtarıldı.</string>
   <string name="sync_msg_live_category_bulk_unavailable">Hiç kategori döndürülmediği için canlı kategori toplu stratejisi kullanılamadı.</string>

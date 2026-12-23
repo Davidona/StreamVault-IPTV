@@ -597,6 +597,7 @@
   <string name="sync_msg_external_epg_resolution_failed">Samsvar med eksterne guidedata mislyktes.</string>
   <string name="sync_msg_index_rebuild_not_queued">Gjenoppbyggingen av indeksen for %1$s kunne ikke settes i kø.</string>
   <string name="sync_msg_indexing_failed">Indeksering av %1$s mislyktes: %2$s</string>
+  <string name="sync_msg_indexing_partial">Indeksering av %1$s ble bare delvis fullført.</string>
   <string name="sync_msg_live_categories_recovered_bulk">Direktekategoriene mislyktes. Gjenopprettet via den samlede listen over direktekanaler.</string>
   <string name="sync_msg_live_bulk_recovered_per_category">Den samlede direkteforespørselen mislyktes. Gjenopprettet ved å laste hver kategori.</string>
   <string name="sync_msg_live_category_bulk_unavailable">Samlet henting av direktekategorier var utilgjengelig fordi ingen kategorier ble returnert.</string>

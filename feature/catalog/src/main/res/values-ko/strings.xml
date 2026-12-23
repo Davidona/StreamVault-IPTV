@@ -585,6 +585,7 @@
   <string name="sync_msg_external_epg_resolution_failed">외부 편성표 데이터를 매칭하지 못했습니다.</string>
   <string name="sync_msg_index_rebuild_not_queued">%1$s 색인 재구성을 대기열에 추가하지 못했습니다.</string>
   <string name="sync_msg_indexing_failed">%1$s 색인 생성에 실패했습니다: %2$s</string>
+  <string name="sync_msg_indexing_partial">%1$s 색인 생성이 일부만 완료되었습니다.</string>
   <string name="sync_msg_live_categories_recovered_bulk">실시간 카테고리를 불러오지 못해 전체 실시간 채널 목록을 사용하여 복구했습니다.</string>
   <string name="sync_msg_live_bulk_recovered_per_category">실시간 일괄 요청에 실패하여 각 카테고리를 개별로 불러와 복구했습니다.</string>
   <string name="sync_msg_live_category_bulk_unavailable">카테고리가 반환되지 않아 실시간 카테고리 일괄 방식을 사용할 수 없었습니다.</string>

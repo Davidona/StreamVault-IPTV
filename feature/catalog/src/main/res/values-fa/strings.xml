@@ -582,6 +582,7 @@
   <string name="sync_msg_external_epg_resolution_failed">تطبیق داده‌های راهنمای خارجی ناموفق بود.</string>
   <string name="sync_msg_index_rebuild_not_queued">بازسازی نمایه %1$s در صف قرار نگرفت.</string>
   <string name="sync_msg_indexing_failed">نمایه‌سازی %1$s ناموفق بود: %2$s</string>
+  <string name="sync_msg_indexing_partial">نمایه‌سازی %1$s به‌طور ناقص انجام شد.</string>
   <string name="sync_msg_live_categories_recovered_bulk">دسته‌بندی‌های زنده ناموفق بود؛ با استفاده از فهرست کلی کانال‌های زنده بازیابی شد.</string>
   <string name="sync_msg_live_bulk_recovered_per_category">درخواست کلی زنده ناموفق بود؛ با بارگیری تک‌تک دسته‌بندی‌ها بازیابی شد.</string>
   <string name="sync_msg_live_category_bulk_unavailable">راهبرد دریافت یکجای دسته‌بندی‌های زنده در دسترس نبود چون هیچ دسته‌بندی‌ای برگردانده نشد.</string>

@@ -597,6 +597,7 @@
   <string name="sync_msg_external_epg_resolution_failed">Упаривање спољних података водича није успело.</string>
   <string name="sync_msg_index_rebuild_not_queued">Поновну изградњу индекса за %1$s није било могуће ставити у ред.</string>
   <string name="sync_msg_indexing_failed">Индексирање за %1$s није успело: %2$s</string>
+  <string name="sync_msg_indexing_partial">Индексирање за %1$s је само делимично завршено.</string>
   <string name="sync_msg_live_categories_recovered_bulk">Категорије уживо нису успеле; опоравак је обављен помоћу заједничке листе канала уживо.</string>
   <string name="sync_msg_live_bulk_recovered_per_category">Заједнички захтев за уживо није успео; опоравак је обављен учитавањем сваке категорије посебно.</string>
   <string name="sync_msg_live_category_bulk_unavailable">Стратегија заједничког учитавања категорија уживо није била доступна јер ниједна категорија није враћена.</string>

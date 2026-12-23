@@ -582,6 +582,7 @@
   <string name="sync_msg_external_epg_resolution_failed">Съпоставянето на външните данни за програмата е неуспешно.</string>
   <string name="sync_msg_index_rebuild_not_queued">Възстановяването на индекса за %1$s не можа да бъде поставено в опашката.</string>
   <string name="sync_msg_indexing_failed">Индексирането на %1$s е неуспешно: %2$s</string>
+  <string name="sync_msg_indexing_partial">Индексирането на %1$s завърши частично.</string>
   <string name="sync_msg_live_categories_recovered_bulk">Категориите на телевизията на живо не се заредиха; възстановени са чрез общия списък с канали на живо.</string>
   <string name="sync_msg_live_bulk_recovered_per_category">Общата заявка за телевизия на живо е неуспешна; възстановена е чрез зареждане на всяка категория поотделно.</string>
   <string name="sync_msg_live_category_bulk_unavailable">Стратегията за групово зареждане на категории на живо не беше налична, защото не бяха върнати категории.</string>

@@ -609,6 +609,7 @@
   <string name="sync_msg_external_epg_resolution_failed">Potrivirea datelor externe ale ghidului a eșuat.</string>
   <string name="sync_msg_index_rebuild_not_queued">Reconstruirea indexului pentru %1$s nu a putut fi pusă în coadă.</string>
   <string name="sync_msg_indexing_failed">Indexarea pentru %1$s a eșuat: %2$s</string>
+  <string name="sync_msg_indexing_partial">Indexarea pentru %1$s s-a finalizat doar parțial.</string>
   <string name="sync_msg_live_categories_recovered_bulk">Categoriile TV în direct au eșuat; au fost recuperate folosind lista globală de canale în direct.</string>
   <string name="sync_msg_live_bulk_recovered_per_category">Cererea globală pentru TV în direct a eșuat; datele au fost recuperate încărcând fiecare categorie.</string>
   <string name="sync_msg_live_category_bulk_unavailable">Strategia globală pe categorii TV în direct nu a fost disponibilă deoarece nu a fost returnată nicio categorie.</string>

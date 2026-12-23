@@ -2119,6 +2119,8 @@ class SyncManagerTest {
 
         assertThat(result).isInstanceOf(Result.Error::class.java)
         assertThat((result as Result.Error).exception).isInstanceOf(java.io.IOException::class.java)
+        // A code the app can translate, not the English text of the exception.
+        assertThat(result.message).startsWith("[sm:WARN_INDEXING_PARTIAL|MOVIES]")
         val jobs = argumentCaptor<XtreamIndexJobEntity>()
         verify(xtreamIndexJobDao, atLeastOnce()).upsert(jobs.capture())
         assertThat(jobs.allValues.last().state).isEqualTo("PARTIAL")

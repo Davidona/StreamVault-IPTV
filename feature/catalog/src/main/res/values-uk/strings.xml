@@ -621,6 +621,7 @@
   <string name="sync_msg_external_epg_resolution_failed">Не вдалося зіставити зовнішні дані телепрограми.</string>
   <string name="sync_msg_index_rebuild_not_queued">Не вдалося поставити в чергу перебудову індексу для розділу «%1$s».</string>
   <string name="sync_msg_indexing_failed">Не вдалося виконати індексацію розділу «%1$s»: %2$s</string>
+  <string name="sync_msg_indexing_partial">Індексацію розділу «%1$s» виконано лише частково.</string>
   <string name="sync_msg_live_categories_recovered_bulk">Категорії прямого ефіру не завантажилися; відновлено за допомогою загального списку каналів прямого ефіру.</string>
   <string name="sync_msg_live_bulk_recovered_per_category">Загальний запит прямого ефіру не вдався; відновлено завантаженням кожної категорії окремо.</string>
   <string name="sync_msg_live_category_bulk_unavailable">Стратегія загального завантаження категорій прямого ефіру була недоступна, бо категорій не повернуто.</string>

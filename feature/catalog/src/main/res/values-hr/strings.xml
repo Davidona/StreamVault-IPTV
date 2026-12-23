@@ -594,6 +594,7 @@
   <string name="sync_msg_external_epg_resolution_failed">Usklađivanje podataka vanjskog vodiča nije uspjelo.</string>
   <string name="sync_msg_index_rebuild_not_queued">Ponovna izgradnja indeksa %1$s nije se mogla staviti u red.</string>
   <string name="sync_msg_indexing_failed">Indeksiranje %1$s nije uspjelo: %2$s</string>
+  <string name="sync_msg_indexing_partial">Indeksiranje %1$s dovršeno je samo djelomično.</string>
   <string name="sync_msg_live_categories_recovered_bulk">Kategorije uživo nisu uspjele; oporavak je izvršen pomoću skupnog popisa kanala uživo.</string>
   <string name="sync_msg_live_bulk_recovered_per_category">Skupni zahtjev za uživo nije uspio; oporavak je izvršen učitavanjem svake kategorije posebno.</string>
   <string name="sync_msg_live_category_bulk_unavailable">Strategija skupnog dohvaćanja kategorija uživo nije bila dostupna jer nije vraćena nijedna kategorija.</string>

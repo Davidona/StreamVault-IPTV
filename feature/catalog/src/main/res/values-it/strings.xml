@@ -609,6 +609,7 @@
   <string name="sync_msg_external_epg_resolution_failed">Associazione dei dati della guida esterna non riuscita.</string>
   <string name="sync_msg_index_rebuild_not_queued">Impossibile mettere in coda la ricostruzione dell\'indice %1$s.</string>
   <string name="sync_msg_indexing_failed">Indicizzazione %1$s non riuscita: %2$s</string>
+  <string name="sync_msg_indexing_partial">Indicizzazione %1$s completata solo in parte.</string>
   <string name="sync_msg_live_categories_recovered_bulk">Categorie live non riuscite; recuperate usando l\'elenco completo dei canali live.</string>
   <string name="sync_msg_live_bulk_recovered_per_category">La richiesta completa dei canali live non è riuscita; recuperati caricando ogni categoria.</string>
   <string name="sync_msg_live_category_bulk_unavailable">La strategia di caricamento completo delle categorie live non era disponibile perché non è stata restituita alcuna categoria.</string>

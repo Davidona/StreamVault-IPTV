@@ -582,6 +582,7 @@
   <string name="sync_msg_external_epg_resolution_failed">Совпаѓањето на податоците од надворешниот водич не успеа.</string>
   <string name="sync_msg_index_rebuild_not_queued">Повторното градење на индексот %1$s не може да се стави во редица.</string>
   <string name="sync_msg_indexing_failed">Индексирањето на %1$s не успеа: %2$s</string>
+  <string name="sync_msg_indexing_partial">Индексирањето на %1$s заврши само делумно.</string>
   <string name="sync_msg_live_categories_recovered_bulk">Категориите во живо не успеаја; обновени се со користење на масовната листа на канали во живо.</string>
   <string name="sync_msg_live_bulk_recovered_per_category">Масовното барање за во живо не успеа; обновено е со вчитување на секоја категорија посебно.</string>
   <string name="sync_msg_live_category_bulk_unavailable">Масовната стратегија за категории во живо не беше достапна бидејќи не беа вратени категории.</string>

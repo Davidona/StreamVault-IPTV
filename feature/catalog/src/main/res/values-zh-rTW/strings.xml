@@ -570,6 +570,7 @@
   <string name="sync_msg_external_epg_resolution_failed">比對外部節目表資料失敗。</string>
   <string name="sync_msg_index_rebuild_not_queued">無法將%1$s索引重建加入佇列。</string>
   <string name="sync_msg_indexing_failed">%1$s建立索引失敗：%2$s</string>
+  <string name="sync_msg_indexing_partial">%1$s索引僅部分完成。</string>
   <string name="sync_msg_live_categories_recovered_bulk">直播分類失敗；已使用整批直播頻道清單復原。</string>
   <string name="sync_msg_live_bulk_recovered_per_category">整批直播要求失敗；已改為逐一載入分類來復原。</string>
   <string name="sync_msg_live_category_bulk_unavailable">由於未傳回任何分類，直播分類整批策略無法使用。</string>

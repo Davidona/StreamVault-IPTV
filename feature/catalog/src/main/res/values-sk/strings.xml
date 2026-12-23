@@ -606,6 +606,7 @@
   <string name="sync_msg_external_epg_resolution_failed">Priradenie externých údajov programu zlyhalo.</string>
   <string name="sync_msg_index_rebuild_not_queued">Prebudovanie indexu pre %1$s sa nepodarilo zaradiť do frontu.</string>
   <string name="sync_msg_indexing_failed">Indexovanie (%1$s) zlyhalo: %2$s</string>
+  <string name="sync_msg_indexing_partial">Indexovanie (%1$s) sa dokončilo len čiastočne.</string>
   <string name="sync_msg_live_categories_recovered_bulk">Kategórie živého vysielania zlyhali; údaje sa obnovili z hromadného zoznamu kanálov živého vysielania.</string>
   <string name="sync_msg_live_bulk_recovered_per_category">Hromadná požiadavka na živé vysielanie zlyhala; údaje sa obnovili načítaním každej kategórie osobitne.</string>
   <string name="sync_msg_live_category_bulk_unavailable">Hromadná stratégia kategórií živého vysielania bola nedostupná, pretože sa nevrátili žiadne kategórie.</string>

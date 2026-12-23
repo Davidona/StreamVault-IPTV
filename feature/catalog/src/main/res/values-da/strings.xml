@@ -597,6 +597,7 @@
   <string name="sync_msg_external_epg_resolution_failed">Matchning af eksterne guidedata mislykkedes.</string>
   <string name="sync_msg_index_rebuild_not_queued">Genopbygningen af indekset for %1$s kunne ikke sættes i kø.</string>
   <string name="sync_msg_indexing_failed">Indeksering af %1$s mislykkedes: %2$s</string>
+  <string name="sync_msg_indexing_partial">Indeksering af %1$s blev kun delvist gennemført.</string>
   <string name="sync_msg_live_categories_recovered_bulk">Live-kategorierne mislykkedes; gendannet ved hjælp af den samlede liste over live-kanaler.</string>
   <string name="sync_msg_live_bulk_recovered_per_category">Den samlede live-anmodning mislykkedes; gendannet ved at indlæse hver kategori for sig.</string>
   <string name="sync_msg_live_category_bulk_unavailable">Strategien med samlet indlæsning af live-kategorier var ikke tilgængelig, fordi der ikke blev returneret nogen kategorier.</string>

@@ -585,6 +585,7 @@
   <string name="sync_msg_external_epg_resolution_failed">匹配外部节目指南数据失败。</string>
   <string name="sync_msg_index_rebuild_not_queued">无法将%1$s索引重建加入队列。</string>
   <string name="sync_msg_indexing_failed">%1$s索引失败：%2$s</string>
+  <string name="sync_msg_indexing_partial">%1$s索引仅部分完成。</string>
   <string name="sync_msg_live_categories_recovered_bulk">直播分类失败；已使用批量直播频道列表恢复。</string>
   <string name="sync_msg_live_bulk_recovered_per_category">批量直播请求失败；已通过逐个加载分类恢复。</string>
   <string name="sync_msg_live_category_bulk_unavailable">由于未返回任何分类，直播分类批量策略不可用。</string>

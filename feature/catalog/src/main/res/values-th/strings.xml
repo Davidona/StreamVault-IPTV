@@ -570,6 +570,7 @@
   <string name="sync_msg_external_epg_resolution_failed">จับคู่ข้อมูลคู่มือรายการภายนอกไม่สำเร็จ</string>
   <string name="sync_msg_index_rebuild_not_queued">ไม่สามารถจัดคิวการสร้างดัชนี%1$sใหม่ได้</string>
   <string name="sync_msg_indexing_failed">การจัดทำดัชนี%1$sไม่สำเร็จ: %2$s</string>
+  <string name="sync_msg_indexing_partial">จัดทำดัชนี%1$sเสร็จเพียงบางส่วน</string>
   <string name="sync_msg_live_categories_recovered_bulk">หมวดหมู่ทีวีสดไม่สำเร็จ กู้คืนโดยใช้รายชื่อช่องทีวีสดแบบรวม</string>
   <string name="sync_msg_live_bulk_recovered_per_category">คำขอทีวีสดแบบรวมไม่สำเร็จ กู้คืนโดยโหลดทีละหมวดหมู่</string>
   <string name="sync_msg_live_category_bulk_unavailable">กลยุทธ์หมวดหมู่ทีวีสดแบบรวมใช้ไม่ได้เนื่องจากไม่มีหมวดหมู่ที่ส่งกลับมา</string>

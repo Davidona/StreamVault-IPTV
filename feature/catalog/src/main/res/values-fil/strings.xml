@@ -582,6 +582,7 @@
   <string name="sync_msg_external_epg_resolution_failed">Nabigo ang pagtutugma ng panlabas na data ng gabay.</string>
   <string name="sync_msg_index_rebuild_not_queued">Hindi mailagay sa pila ang muling pagbuo ng index ng %1$s.</string>
   <string name="sync_msg_indexing_failed">Nabigo ang pag-index ng %1$s: %2$s</string>
+  <string name="sync_msg_indexing_partial">Bahagya lang natapos ang pag-index ng %1$s.</string>
   <string name="sync_msg_live_categories_recovered_bulk">Nabigo ang mga live na kategorya; na-recover gamit ang bulk na listahan ng live na channel.</string>
   <string name="sync_msg_live_bulk_recovered_per_category">Nabigo ang bulk na live na kahilingan; na-recover sa pamamagitan ng pag-load ng bawat kategorya.</string>
   <string name="sync_msg_live_category_bulk_unavailable">Hindi available ang estratehiyang category-bulk ng live dahil walang naibalik na kategorya.</string>

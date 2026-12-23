@@ -54,6 +54,7 @@ internal object SyncWarningFormatter {
         SyncMessageCode.WARN_EXTERNAL_EPG_RESOLUTION_FAILED to Spec(R.string.sync_msg_external_epg_resolution_failed),
         SyncMessageCode.WARN_INDEX_REBUILD_NOT_QUEUED to Spec(R.string.sync_msg_index_rebuild_not_queued, sectionArgs = setOf(0)),
         SyncMessageCode.WARN_INDEXING_FAILED to Spec(R.string.sync_msg_indexing_failed, sectionArgs = setOf(0)),
+        SyncMessageCode.WARN_INDEXING_PARTIAL to Spec(R.string.sync_msg_indexing_partial, sectionArgs = setOf(0)),
         SyncMessageCode.WARN_LIVE_CATEGORIES_RECOVERED_BULK to Spec(R.string.sync_msg_live_categories_recovered_bulk),
         SyncMessageCode.WARN_LIVE_BULK_RECOVERED_PER_CATEGORY to Spec(R.string.sync_msg_live_bulk_recovered_per_category),
         SyncMessageCode.WARN_LIVE_CATEGORY_BULK_UNAVAILABLE to Spec(R.string.sync_msg_live_category_bulk_unavailable),

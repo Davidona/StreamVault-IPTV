@@ -597,6 +597,7 @@
   <string name="sync_msg_external_epg_resolution_failed">Ulkoisten oppaan tietojen täsmäytys epäonnistui.</string>
   <string name="sync_msg_index_rebuild_not_queued">Hakemiston %1$s uudelleenrakennusta ei voitu asettaa jonoon.</string>
   <string name="sync_msg_indexing_failed">Kohteen %1$s indeksointi epäonnistui: %2$s</string>
+  <string name="sync_msg_indexing_partial">Kohteen %1$s indeksointi valmistui vain osittain.</string>
   <string name="sync_msg_live_categories_recovered_bulk">Suorien kategorioiden haku epäonnistui; palautettiin suorien kanavien kokonaisluettelon avulla.</string>
   <string name="sync_msg_live_bulk_recovered_per_category">Suorien kanavien kokonaishaku epäonnistui; palautettiin lataamalla jokainen kategoria erikseen.</string>
   <string name="sync_msg_live_category_bulk_unavailable">Suorien kategorioiden kokonaishakustrategia ei ollut käytettävissä, koska kategorioita ei palautettu.</string>

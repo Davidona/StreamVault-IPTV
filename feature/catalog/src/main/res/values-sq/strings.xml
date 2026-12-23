@@ -582,6 +582,7 @@
   <string name="sync_msg_external_epg_resolution_failed">Përputhja e të dhënave të jashtme të guidës dështoi.</string>
   <string name="sync_msg_index_rebuild_not_queued">Rindërtimi i indeksit të %1$s nuk mund të vihej në radhë.</string>
   <string name="sync_msg_indexing_failed">Indeksimi i %1$s dështoi: %2$s</string>
+  <string name="sync_msg_indexing_partial">Indeksimi i %1$s u përfundua vetëm pjesërisht.</string>
   <string name="sync_msg_live_categories_recovered_bulk">Kategoritë live dështuan; u rikuperuan duke përdorur listën e plotë të kanaleve live.</string>
   <string name="sync_msg_live_bulk_recovered_per_category">Kërkesa e plotë live dështoi; u rikuperua duke ngarkuar çdo kategori veç e veç.</string>
   <string name="sync_msg_live_category_bulk_unavailable">Strategjia e plotë sipas kategorive live nuk ishte e disponueshme sepse nuk u kthyen kategori.</string>

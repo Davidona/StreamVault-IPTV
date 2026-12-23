@@ -1984,7 +1984,12 @@ class SyncManager @Inject constructor(
                 }
                 failures += failure
                 sawRetryableFailure = sawRetryableFailure || state != "FAILED_PERMANENT"
-                warnings += syncMessage(SyncMessageCode.WARN_INDEXING_FAILED, syncSection(contentType.name.lowercase().replaceFirstChar { it.titlecase() }), sanitizeThrowableMessage(failure))
+                val label = syncSection(contentType.name.lowercase().replaceFirstChar { it.titlecase() })
+                warnings += if (failure is XtreamIndexPartialException) {
+                    syncMessage(SyncMessageCode.WARN_INDEXING_PARTIAL, label)
+                } else {
+                    syncMessage(SyncMessageCode.WARN_INDEXING_FAILED, label, sanitizeThrowableMessage(failure))
+                }
             }
         }
 

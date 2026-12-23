@@ -443,6 +443,7 @@ All notable product changes are recorded in this document.
 - After you edit a Stalker portal, the next update tries fast channel loading again instead of relying on what the old settings could do.
 - Favourites and watch history are no longer moved to a different stream when two links differ only in a short value such as key=101.
 - On Stalker portals, opening a screen no longer waits behind background loading that had already asked for the same page.
+- The warning that indexing only partly completed is now shown in your language.
 
 ## [1.3.0]
 

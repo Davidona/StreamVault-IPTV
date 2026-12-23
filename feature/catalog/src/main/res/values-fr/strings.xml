@@ -609,6 +609,7 @@
   <string name="sync_msg_external_epg_resolution_failed">Échec de la mise en correspondance des données de guide externes.</string>
   <string name="sync_msg_index_rebuild_not_queued">La reconstruction de l\'index %1$s n\'a pas pu être mise en file d\'attente.</string>
   <string name="sync_msg_indexing_failed">Échec de l\'indexation de %1$s : %2$s</string>
+  <string name="sync_msg_indexing_partial">L\'indexation de %1$s n\'est que partiellement terminée.</string>
   <string name="sync_msg_live_categories_recovered_bulk">Échec des catégories en direct ; récupération à l\'aide de la liste globale des chaînes en direct.</string>
   <string name="sync_msg_live_bulk_recovered_per_category">Échec de la requête globale en direct ; récupération en chargeant chaque catégorie.</string>
   <string name="sync_msg_live_category_bulk_unavailable">La stratégie globale par catégorie en direct n\'était pas disponible car aucune catégorie n\'a été renvoyée.</string>

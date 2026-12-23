@@ -639,6 +639,7 @@
   <string name="sync_msg_external_epg_resolution_failed">Matching external guide data failed.</string>
   <string name="sync_msg_index_rebuild_not_queued">The %1$s index rebuild could not be queued.</string>
   <string name="sync_msg_indexing_failed">%1$s indexing failed: %2$s</string>
+  <string name="sync_msg_indexing_partial">%1$s indexing completed partially.</string>
   <string name="sync_msg_live_categories_recovered_bulk">Live categories failed; recovered using the bulk live channel list.</string>
   <string name="sync_msg_live_bulk_recovered_per_category">The bulk live request failed; recovered by loading each category.</string>
   <string name="sync_msg_live_category_bulk_unavailable">The live category-bulk strategy was unavailable because no categories were returned.</string>

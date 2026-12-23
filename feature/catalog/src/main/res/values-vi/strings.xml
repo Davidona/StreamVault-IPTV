@@ -585,6 +585,7 @@
   <string name="sync_msg_external_epg_resolution_failed">Đối chiếu dữ liệu hướng dẫn chương trình bên ngoài không thành công.</string>
   <string name="sync_msg_index_rebuild_not_queued">Không thể xếp hàng việc dựng lại chỉ mục %1$s.</string>
   <string name="sync_msg_indexing_failed">Lập chỉ mục %1$s không thành công: %2$s</string>
+  <string name="sync_msg_indexing_partial">Lập chỉ mục %1$s chỉ hoàn tất một phần.</string>
   <string name="sync_msg_live_categories_recovered_bulk">Các danh mục trực tiếp không thành công; đã khôi phục bằng danh sách kênh trực tiếp gộp.</string>
   <string name="sync_msg_live_bulk_recovered_per_category">Yêu cầu trực tiếp gộp không thành công; đã khôi phục bằng cách tải từng danh mục.</string>
   <string name="sync_msg_live_category_bulk_unavailable">Chiến lược gộp danh mục trực tiếp không khả dụng vì không có danh mục nào được trả về.</string>

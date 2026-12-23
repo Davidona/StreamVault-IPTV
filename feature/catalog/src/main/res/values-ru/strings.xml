@@ -621,6 +621,7 @@
   <string name="sync_msg_external_epg_resolution_failed">Не удалось сопоставить данные внешнего телегида.</string>
   <string name="sync_msg_index_rebuild_not_queued">Не удалось поставить в очередь перестроение индекса: %1$s.</string>
   <string name="sync_msg_indexing_failed">Не удалось выполнить индексацию (%1$s): %2$s</string>
+  <string name="sync_msg_indexing_partial">Индексация (%1$s) выполнена только частично.</string>
   <string name="sync_msg_live_categories_recovered_bulk">Не удалось загрузить категории прямого эфира; данные восстановлены из общего списка каналов прямого эфира.</string>
   <string name="sync_msg_live_bulk_recovered_per_category">Не удалось выполнить общий запрос прямого эфира; данные восстановлены загрузкой каждой категории по отдельности.</string>
   <string name="sync_msg_live_category_bulk_unavailable">Общая стратегия загрузки категорий прямого эфира недоступна: категории не были возвращены.</string>

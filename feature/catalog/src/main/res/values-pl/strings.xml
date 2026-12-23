@@ -621,6 +621,7 @@
   <string name="sync_msg_external_epg_resolution_failed">Dopasowanie zewnętrznych danych przewodnika programowego nie powiodło się.</string>
   <string name="sync_msg_index_rebuild_not_queued">Nie udało się zakolejkować przebudowy indeksu: %1$s.</string>
   <string name="sync_msg_indexing_failed">Indeksowanie (%1$s) nie powiodło się: %2$s</string>
+  <string name="sync_msg_indexing_partial">Indeksowanie (%1$s) zakończyło się tylko częściowo.</string>
   <string name="sync_msg_live_categories_recovered_bulk">Pobranie kategorii telewizji na żywo nie powiodło się; odzyskano je z zbiorczej listy kanałów na żywo.</string>
   <string name="sync_msg_live_bulk_recovered_per_category">Zbiorcze żądanie telewizji na żywo nie powiodło się; odzyskano dane, ładując każdą kategorię osobno.</string>
   <string name="sync_msg_live_category_bulk_unavailable">Zbiorcza strategia kategorii telewizji na żywo była niedostępna, ponieważ nie zwrócono żadnych kategorii.</string>

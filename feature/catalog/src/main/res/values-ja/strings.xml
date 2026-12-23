@@ -585,6 +585,7 @@
   <string name="sync_msg_external_epg_resolution_failed">外部番組表データの照合に失敗しました。</string>
   <string name="sync_msg_index_rebuild_not_queued">%1$sのインデックス再構築をキューに追加できませんでした。</string>
   <string name="sync_msg_indexing_failed">%1$sのインデックス作成に失敗しました: %2$s</string>
+  <string name="sync_msg_indexing_partial">%1$sのインデックス作成は一部のみ完了しました。</string>
   <string name="sync_msg_live_categories_recovered_bulk">ライブカテゴリの取得に失敗したため、ライブチャンネル一括リストを使用して復旧しました。</string>
   <string name="sync_msg_live_bulk_recovered_per_category">ライブの一括リクエストに失敗したため、各カテゴリを個別に読み込んで復旧しました。</string>
   <string name="sync_msg_live_category_bulk_unavailable">カテゴリが返されなかったため、ライブカテゴリ一括方式は利用できませんでした。</string>

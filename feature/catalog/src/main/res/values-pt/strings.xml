@@ -609,6 +609,7 @@
   <string name="sync_msg_external_epg_resolution_failed">Falha ao fazer a correspondência dos dados de guia externos.</string>
   <string name="sync_msg_index_rebuild_not_queued">Não foi possível colocar na fila a reconstrução do índice de %1$s.</string>
   <string name="sync_msg_indexing_failed">Falha na indexação de %1$s: %2$s</string>
+  <string name="sync_msg_indexing_partial">A indexação de %1$s foi concluída apenas em parte.</string>
   <string name="sync_msg_live_categories_recovered_bulk">Falha nas categorias de TV ao vivo; recuperadas com a lista em massa de canais ao vivo.</string>
   <string name="sync_msg_live_bulk_recovered_per_category">Falha no pedido em massa de TV ao vivo; recuperado ao carregar cada categoria.</string>
   <string name="sync_msg_live_category_bulk_unavailable">A estratégia em massa por categoria de TV ao vivo não estava disponível porque não foram devolvidas categorias.</string>

@@ -582,6 +582,7 @@
   <string name="sync_msg_external_epg_resolution_failed">बाहरी गाइड डेटा का मिलान विफल रहा।</string>
   <string name="sync_msg_index_rebuild_not_queued">%1$s इंडेक्स का पुनर्निर्माण कतार में नहीं जोड़ा जा सका।</string>
   <string name="sync_msg_indexing_failed">%1$s की इंडेक्सिंग विफल रही: %2$s</string>
+  <string name="sync_msg_indexing_partial">%1$s की इंडेक्सिंग आंशिक रूप से पूरी हुई।</string>
   <string name="sync_msg_live_categories_recovered_bulk">लाइव श्रेणियाँ विफल रहीं; थोक लाइव चैनल सूची की मदद से पुनर्प्राप्त किया गया।</string>
   <string name="sync_msg_live_bulk_recovered_per_category">थोक लाइव अनुरोध विफल रहा; हर श्रेणी को अलग से लोड करके पुनर्प्राप्त किया गया।</string>
   <string name="sync_msg_live_category_bulk_unavailable">लाइव श्रेणी-थोक रणनीति उपलब्ध नहीं थी क्योंकि कोई श्रेणी नहीं मिली।</string>

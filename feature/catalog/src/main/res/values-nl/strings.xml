@@ -597,6 +597,7 @@
   <string name="sync_msg_external_epg_resolution_failed">Het koppelen van externe gidsgegevens is mislukt.</string>
   <string name="sync_msg_index_rebuild_not_queued">Het opnieuw opbouwen van de index voor %1$s kon niet in de wachtrij worden geplaatst.</string>
   <string name="sync_msg_indexing_failed">Indexeren van %1$s mislukt: %2$s</string>
+  <string name="sync_msg_indexing_partial">Indexeren van %1$s is slechts gedeeltelijk voltooid.</string>
   <string name="sync_msg_live_categories_recovered_bulk">Live-categorieën mislukt; hersteld met de bulklijst van livekanalen.</string>
   <string name="sync_msg_live_bulk_recovered_per_category">De bulkaanvraag voor live is mislukt; hersteld door elke categorie afzonderlijk te laden.</string>
   <string name="sync_msg_live_category_bulk_unavailable">De bulkstrategie voor live-categorieën was niet beschikbaar omdat er geen categorieën zijn teruggegeven.</string>
