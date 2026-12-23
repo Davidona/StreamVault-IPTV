@@ -101,6 +101,7 @@ internal class SyncErrorSanitizer {
         return when {
             normalized.contains("no accessible catalog data") ->
                 "Provider authenticated, but the account has no accessible catalog data. Check that the MAC is activated and assigned a package on the provider side."
+            normalized.contains("playlist is empty") -> "Playlist is empty or contains no supported entries."
             normalized.contains("empty") && normalized.contains("catalog") -> "Provider returned an empty catalog."
             normalized.contains("playlist") && normalized.contains("http") -> "Playlist download failed."
             normalized.contains("epg") -> "Guide download failed."

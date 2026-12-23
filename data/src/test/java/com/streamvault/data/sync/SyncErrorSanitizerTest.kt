@@ -45,6 +45,16 @@ class SyncErrorSanitizerTest {
     }
 
     @Test
+    fun emptyPlaylist_keepsItsReason() {
+        val message = sanitizer.userMessage(
+            IllegalStateException("Playlist is empty or contains no supported entries"),
+            fallback = "Sync failed."
+        )
+
+        assertThat(message).isEqualTo("Playlist is empty or contains no supported entries.")
+    }
+
+    @Test
     fun plainIllegalStateMentioningPlaylistAndHttp_stillGeneric() {
         val message = sanitizer.userMessage(
             IllegalStateException("playlist http something odd"),
