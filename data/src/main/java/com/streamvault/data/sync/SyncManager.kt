@@ -788,7 +788,6 @@ class SyncManager @Inject constructor(
 
     private suspend fun loadCompatibilityProvider(providerId: Long): Provider? =
         syncProviderSnapshotAdapter.getLegacyProvider(providerId)
-    val syncState: StateFlow<SyncState> = syncStatusPublicationCoordinator.syncState
     val syncStatesByProvider: StateFlow<Map<Long, SyncState>> =
         syncStatusPublicationCoordinator.syncStatesByProvider
 
@@ -1135,7 +1134,7 @@ class SyncManager @Inject constructor(
             lastError = null
         )
         val stateSession = syncStatusPublicationCoordinator.beginStateSession(providerId, SyncStateLane.GUIDE)
-        publishSyncState(stateSession, SyncState.Syncing("Downloading EPG..."))
+        publishSyncState(stateSession, SyncState.Syncing(syncMessage(SyncMessageCode.PROGRESS_DOWNLOADING_EPG)))
 
         return try {
             val snapshot = syncProviderSnapshotAdapter.getSnapshot(providerId)
@@ -1465,7 +1464,7 @@ class SyncManager @Inject constructor(
                 }
             val catalogCommitGate = CatalogCommitGate(afterCatalogApply ?: {})
             progressSession = beginProgressSession(providerId)
-            publishSyncState(providerId, SyncState.Syncing("Starting..."))
+            publishSyncState(providerId, SyncState.Syncing(syncMessage(SyncMessageCode.PROGRESS_STARTING)))
 
             val snapshot = if (providerOverride != null) {
                 syncProviderSnapshotAdapter.toSnapshot(provider)
@@ -1573,7 +1572,7 @@ class SyncManager @Inject constructor(
         }
 
         val progressSession = beginProgressSession(providerId)
-        publishSyncState(providerId, SyncState.Syncing("Preparing index rebuild..."))
+        publishSyncState(providerId, SyncState.Syncing(syncMessage(SyncMessageCode.PROGRESS_PREPARING_INDEX_REBUILD)))
         val now = System.currentTimeMillis()
         val warnings = mutableListOf<String>()
 
@@ -1752,7 +1751,7 @@ class SyncManager @Inject constructor(
         }
 
         val progressSession = beginProgressSession(providerId)
-        publishSyncState(providerId, SyncState.Syncing("Retrying ${section.name}..."))
+        publishSyncState(providerId, SyncState.Syncing(syncMessage(SyncMessageCode.PROGRESS_RETRYING_SECTION, syncSection(section.name))))
         var epgAttemptAt = 0L
         var epgHasRetryableFailure = false
 
