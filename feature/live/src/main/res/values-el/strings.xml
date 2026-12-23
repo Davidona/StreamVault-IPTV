@@ -451,4 +451,5 @@
     <string name="live_order_editor_hint_phone">Πατήστε μια γραμμή και μετακινήστε τη με τα βέλη. Αποθηκεύστε τη σειρά όταν τελειώσετε.</string>
     <string name="live_source_single_stream">Μεμονωμένη ροή</string>
     <string name="live_source_no_content_yet">Αυτός ο πάροχος δεν έχει ακόμη περιεχόμενο. Ο συγχρονισμός συνεχίζεται στο παρασκήνιο.</string>
+    <string name="epg_load_more">Φόρτωση περισσότερων</string>
 </resources>

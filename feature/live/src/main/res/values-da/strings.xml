@@ -451,4 +451,5 @@
     <string name="live_order_editor_hint_phone">Tryk på en række, og flyt den med pilene. Gem rækkefølgen, når du er færdig.</string>
     <string name="live_source_single_stream">Enkelt stream</string>
     <string name="live_source_no_content_yet">Denne udbyder har intet indhold endnu. Synkroniseringen fortsætter i baggrunden.</string>
+    <string name="epg_load_more">Indlæs mere</string>
 </resources>

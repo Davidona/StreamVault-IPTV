@@ -359,6 +359,46 @@ class EpgViewModelTest {
     }
 
     @Test
+    fun `a guide filter that matches nothing on the first page loads further pages itself`() = runTest {
+        val provider = Provider(id = 1L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://provider.example.com")
+        val channels = (1L..600L).map { Channel(id = it, name = "Channel $it", providerId = provider.id, streamId = it) }
+        configureGuide(provider, channels)
+        whenever(preferencesRepository.guideScheduledOnly).thenReturn(flowOf(true))
+        stubPrograms(provider, setOf(75L, 500L))
+        val viewModel = createViewModel()
+
+        waitForUiState { viewModel.uiState.value.channels.map { it.id } == listOf(75L) }
+
+        // Nothing but channel 500 matches now: paging stops after a few empty pages and offers more.
+        stubPrograms(provider, setOf(500L))
+        viewModel.jumpForward()
+        waitForUiState { viewModel.uiState.value.canLoadMoreFilteredChannels }
+        assertThat(viewModel.uiState.value.channels).isEmpty()
+
+        repeat(3) {
+            if (viewModel.uiState.value.channels.isEmpty()) {
+                waitForUiState { viewModel.uiState.value.canLoadMoreFilteredChannels }
+                viewModel.loadMoreFilteredChannels()
+                testDispatcher.scheduler.advanceUntilIdle()
+            }
+        }
+        assertThat(viewModel.uiState.value.channels.map { it.id }).containsExactly(500L)
+    }
+
+    private fun stubPrograms(provider: Provider, idsWithPrograms: Set<Long>) = runBlocking {
+        whenever(epgRepository.getResolvedProgramsForChannels(eq(provider.id), any(), any(), any()))
+            .thenAnswer { invocation ->
+                val ids: List<Long> = invocation.getArgument(1)
+                val start: Long = invocation.getArgument(2)
+                val end: Long = invocation.getArgument(3)
+                ids.filter { it in idsWithPrograms }.associate { id ->
+                    id.toString() to listOf(Program(id = id, channelId = id.toString(), title = "Program $id",
+                        startTime = start, endTime = end, providerId = provider.id))
+                }
+            }
+    }
+
+    @Test
     fun `guide keeps loaded channel pages when the snapshot is republished`() = runTest {
         val provider = Provider(id = 1L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://provider.example.com")
         val channels = (1L..150L).map {
@@ -522,9 +562,12 @@ class EpgViewModelTest {
         val provider = Provider(id = 1L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://provider.example.com")
         val channels = (1L..1000L).map { Channel(id = it, name = "Channel $it", providerId = provider.id, streamId = it) }
         configureGuide(provider, channels)
+        // One visible row, so the guide shows its grid and does not page on by itself.
+        stubPrograms(provider, setOf(1L))
         val viewModel = createViewModel()
         waitForUiState { viewModel.uiState.value.loadedChannelCount == 60 }
         viewModel.toggleScheduledOnly()
+
         testDispatcher.scheduler.advanceUntilIdle()
 
         assertThat(viewModel.requestChannelWindow(700L)).isTrue()

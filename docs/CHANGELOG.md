@@ -198,6 +198,7 @@ All notable product changes are recorded in this document.
 - Hidden channels can now be brought back from a category's options, even when the Quick filters button is turned off.
 - Coming back to Live TV from the Guide or Multi-view no longer jumps back to an older category.
 - Channel up/down and the player's channel list now follow the same order as the Live list when only some channels have numbers.
+- A guide filter no longer says there are no channels just because the first 60 channels do not match.
 
 ## [1.3.0]
 

@@ -448,15 +448,15 @@ fun LiveEpgScreen(
                 else ->
                     stringResource(R.string.epg_stale_warning)
             },
-            actionLabel = if (uiState.programSearchQuery.isNotBlank()) {
-                stringResource(R.string.epg_clear_search)
-            } else {
-                stringResource(R.string.epg_retry)
+            actionLabel = when {
+                uiState.programSearchQuery.isNotBlank() -> stringResource(R.string.epg_clear_search)
+                uiState.canLoadMoreFilteredChannels -> stringResource(R.string.epg_load_more)
+                else -> stringResource(R.string.epg_retry)
             },
-            onAction = if (uiState.programSearchQuery.isNotBlank()) {
-                viewModel::clearProgramSearch
-            } else {
-                viewModel::refresh
+            onAction = when {
+                uiState.programSearchQuery.isNotBlank() -> viewModel::clearProgramSearch
+                uiState.canLoadMoreFilteredChannels -> viewModel::loadMoreFilteredChannels
+                else -> viewModel::refresh
             }
         )
 

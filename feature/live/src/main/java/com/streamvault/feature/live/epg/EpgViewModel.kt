@@ -153,6 +153,8 @@ data class EpgUiState(
     val reminderMessage: String? = null,
     val pendingRecordingConflict: RecordingConflictInfo? = null,
     val hasMoreChannels: Boolean = false,
+    // A filter matched nothing in the loaded pages and automatic paging stopped.
+    val canLoadMoreFilteredChannels: Boolean = false,
     // Counts loaded rows before schedule/search filters, so a filtered page still advances paging.
     val loadedChannelCount: Int = 0,
     val isLoadingMoreChannels: Boolean = false,
@@ -413,6 +415,7 @@ class EpgViewModel @Inject constructor(
         restoreGuidePreferences()
         observeGuideBase()
         observeGuidePresentation()
+        observeEmptyFilteredGuide()
         observeReminderDeliveryIssues()
         observeFollowNow()
         viewModelScope.launch {
@@ -706,6 +709,25 @@ class EpgViewModel @Inject constructor(
             filterActive = isGuideFilterActive(),
             consecutiveEmptyPages = emptyFilterPageStreak
         )
+
+    /** When a filter hides every loaded row there is no grid to ask for the next page, so ask here. */
+    private fun observeEmptyFilteredGuide() {
+        viewModelScope.launch {
+            _uiState.map { state ->
+                state.loadedChannelCount.takeIf {
+                    state.channels.isEmpty() && state.hasMoreChannels && !state.isLoadingMoreChannels &&
+                        it == baseGuideSnapshot.value?.visibleChannels?.size
+                }
+            }.distinctUntilChanged().collect { if (it != null) requestMoreChannels() }
+        }
+    }
+
+    fun loadMoreFilteredChannels() {
+        emptyFilterPageStreak = 0
+        _uiState.update {
+            it.copy(hasMoreChannels = true, canLoadMoreFilteredChannels = false, isInitialLoading = true)
+        }
+    }
 
     fun requestMoreChannels() {
         val snapshot = baseGuideSnapshot.value ?: return
@@ -1957,6 +1979,14 @@ class EpgViewModel @Inject constructor(
                 if (lastFilterActive && !filterActive && !searchActive) enrichGuideSnapshot(baseSnapshot)
                 lastFilterActive = filterActive
 
+                val hasMore = resolveGuideHasMoreChannels(
+                    baseHasMore = baseSnapshot.hasMoreChannels,
+                    searchActive = searchActive,
+                    filterActive = filterActive,
+                    consecutiveEmptyPages = emptyFilterPageStreak
+                )
+                val filterMatchedNothing = filterActive && !searchActive && displaySnapshot.channels.isEmpty()
+
                 _uiState.update {
                     it.copy(
                         currentProviderName = baseSnapshot.currentProviderName,
@@ -1973,7 +2003,8 @@ class EpgViewModel @Inject constructor(
                         favoriteChannelIds = baseSnapshot.favoriteChannelIds,
                         channels = displaySnapshot.channels,
                         programsByChannel = displaySnapshot.programsByChannel,
-                        isInitialLoading = false,
+                        // Still looking through later pages: show loading, not "no channels".
+                        isInitialLoading = filterMatchedNothing && hasMore,
                         isRefreshing = false,
                         error = null,
                         totalChannelCount = displaySnapshot.totalChannelCount,
@@ -1984,12 +2015,8 @@ class EpgViewModel @Inject constructor(
                         guideAnchorTime = baseSnapshot.guideAnchorTime,
                         guideWindowStart = baseSnapshot.guideWindowStart,
                         guideWindowEnd = baseSnapshot.guideWindowEnd,
-                        hasMoreChannels = resolveGuideHasMoreChannels(
-                            baseHasMore = baseSnapshot.hasMoreChannels,
-                            searchActive = searchActive,
-                            filterActive = filterActive,
-                            consecutiveEmptyPages = emptyFilterPageStreak
-                        ),
+                        hasMoreChannels = hasMore,
+                        canLoadMoreFilteredChannels = filterMatchedNothing && !hasMore && baseSnapshot.hasMoreChannels,
                         loadedChannelCount = loadedCount
                     )
                 }
