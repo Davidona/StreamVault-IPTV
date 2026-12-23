@@ -21,6 +21,9 @@
     <string name="recording_confirm_series_body">„%1$s” se ponavlja. Otkazati samo ovaj put ili cijelu seriju?</string>
     <string name="recording_confirm_series_this_time">Samo ovaj put</string>
     <string name="recording_confirm_series_all">Cijelu seriju</string>
+    <string name="recording_confirm_unreachable_title">Datoteka nije dostupna</string>
+    <string name="recording_confirm_unreachable_body">„%1$s”: provjerite pogon ili mrežno dijeljenje. Uklanjanjem s popisa datoteka ostaje na mjestu.</string>
+    <string name="recording_confirm_unreachable_action">Ukloni samo s popisa</string>
     <string name="pin_entry_backspace">Izbriši zadnju znamenku</string>
     <string name="search_input_clear">Očisti pretragu</string>
     <string name="stream_check_start">Provjeri kanale</string>

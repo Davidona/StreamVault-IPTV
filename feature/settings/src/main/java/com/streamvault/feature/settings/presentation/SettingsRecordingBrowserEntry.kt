@@ -1,6 +1,7 @@
 package com.streamvault.feature.settings.presentation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import com.streamvault.domain.model.RecordingItem
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.platform.ExactAlarmPromptDialog
@@ -34,6 +35,14 @@ internal fun SettingsRecordingBrowserDialog(
         onConfirm = run,
         onThisTimeOnly = { viewModel.skipOccurrence(item.id) }
     )
+
+    LaunchedEffect(uiState.unreachableRecordingId) {
+        val id = uiState.unreachableRecordingId ?: return@LaunchedEffect
+        uiState.recordingItems.firstOrNull { it.id == id }?.let { item ->
+            confirmFirst(RecordingAction.REMOVE_FROM_LIST, item) { viewModel.removeRecordingFromList(id) }
+        }
+        viewModel.unreachableRecordingAsked()
+    }
 
     RecordingBrowserDialog(
         recordingItems = uiState.recordingItems,

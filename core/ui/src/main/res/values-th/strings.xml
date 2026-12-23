@@ -21,6 +21,9 @@
     <string name="recording_confirm_series_body">“%1$s” บันทึกซ้ำ ต้องการยกเลิกเฉพาะครั้งนี้หรือทั้งชุด</string>
     <string name="recording_confirm_series_this_time">เฉพาะครั้งนี้</string>
     <string name="recording_confirm_series_all">ทั้งชุด</string>
+    <string name="recording_confirm_unreachable_title">เข้าถึงไฟล์ไม่ได้</string>
+    <string name="recording_confirm_unreachable_body">“%1$s”: ตรวจสอบไดรฟ์หรือโฟลเดอร์แชร์ในเครือข่าย การลบออกจากรายการจะไม่ลบไฟล์</string>
+    <string name="recording_confirm_unreachable_action">ลบออกจากรายการเท่านั้น</string>
     <string name="pin_entry_backspace">ลบหลักสุดท้าย</string>
     <string name="search_input_clear">ล้างการค้นหา</string>
     <string name="stream_check_start">ตรวจสอบช่อง</string>

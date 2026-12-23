@@ -21,6 +21,9 @@
     <string name="recording_confirm_series_body">「%1$s」は繰り返し録画です。今回だけ取り消しますか、それともすべて取り消しますか？</string>
     <string name="recording_confirm_series_this_time">今回のみ</string>
     <string name="recording_confirm_series_all">すべて</string>
+    <string name="recording_confirm_unreachable_title">ファイルにアクセスできません</string>
+    <string name="recording_confirm_unreachable_body">「%1$s」: ドライブまたはネットワーク共有を確認してください。一覧から削除してもファイルは残ります。</string>
+    <string name="recording_confirm_unreachable_action">一覧からのみ削除</string>
     <string name="pin_entry_backspace">最後の数字を削除</string>
     <string name="search_input_clear">検索をクリア</string>
     <string name="stream_check_start">チャンネルを確認</string>

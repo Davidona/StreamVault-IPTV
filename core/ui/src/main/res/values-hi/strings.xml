@@ -21,6 +21,9 @@
     <string name="recording_confirm_series_body">“%1$s” दोहराया जाता है। केवल इस बार रद्द करें या पूरी शृंखला?</string>
     <string name="recording_confirm_series_this_time">केवल इस बार</string>
     <string name="recording_confirm_series_all">पूरी शृंखला</string>
+    <string name="recording_confirm_unreachable_title">फ़ाइल तक पहुँचा नहीं जा सका</string>
+    <string name="recording_confirm_unreachable_body">“%1$s”: ड्राइव या नेटवर्क शेयर जाँचें। सूची से हटाने पर फ़ाइल अपनी जगह पर रहती है।</string>
+    <string name="recording_confirm_unreachable_action">सिर्फ़ सूची से हटाएँ</string>
     <string name="pin_entry_backspace">अंतिम अंक हटाएं</string>
     <string name="search_input_clear">खोज साफ़ करें</string>
     <string name="stream_check_start">चैनल जाँचें</string>

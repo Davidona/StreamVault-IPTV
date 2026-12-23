@@ -21,6 +21,9 @@
     <string name="recording_confirm_series_body">„%1$s“ sa opakuje. Zrušiť iba tentoraz, alebo celú sériu?</string>
     <string name="recording_confirm_series_this_time">Iba tentoraz</string>
     <string name="recording_confirm_series_all">Celú sériu</string>
+    <string name="recording_confirm_unreachable_title">Súbor nie je dostupný</string>
+    <string name="recording_confirm_unreachable_body">„%1$s“: skontrolujte disk alebo sieťové zdieľanie. Odstránením zo zoznamu zostane súbor na mieste.</string>
+    <string name="recording_confirm_unreachable_action">Odstrániť len zo zoznamu</string>
     <string name="pin_entry_backspace">Zmazať poslednú číslicu</string>
     <string name="search_input_clear">Vymazať hľadanie</string>
     <string name="stream_check_start">Skontrolovať kanály</string>

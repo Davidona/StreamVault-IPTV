@@ -21,6 +21,9 @@
     <string name="recording_confirm_series_body">“%1$s” gentages. Vil du kun annullere denne gang eller hele serien?</string>
     <string name="recording_confirm_series_this_time">Kun denne gang</string>
     <string name="recording_confirm_series_all">Hele serien</string>
+    <string name="recording_confirm_unreachable_title">Filen kunne ikke nås</string>
+    <string name="recording_confirm_unreachable_body">“%1$s”: tjek drevet eller netværksdelingen. Fjernes den fra listen, bliver filen liggende.</string>
+    <string name="recording_confirm_unreachable_action">Fjern kun fra listen</string>
     <string name="pin_entry_backspace">Slet sidste ciffer</string>
     <string name="search_input_clear">Ryd søgning</string>
     <string name="stream_check_start">Tjek kanaler</string>

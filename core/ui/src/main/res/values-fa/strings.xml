@@ -21,6 +21,9 @@
     <string name="recording_confirm_series_body">«%1$s» تکرار می‌شود. فقط این بار لغو شود یا کل مجموعه؟</string>
     <string name="recording_confirm_series_this_time">فقط این بار</string>
     <string name="recording_confirm_series_all">کل مجموعه</string>
+    <string name="recording_confirm_unreachable_title">دسترسی به فایل ممکن نشد</string>
+    <string name="recording_confirm_unreachable_body">«%1$s»: درایو یا پوشه اشتراکی شبکه را بررسی کنید. حذف از فهرست، فایل را سر جایش نگه می‌دارد.</string>
+    <string name="recording_confirm_unreachable_action">فقط حذف از فهرست</string>
     <string name="pin_entry_backspace">حذف آخرین رقم</string>
     <string name="search_input_clear">پاک کردن جستجو</string>
     <string name="stream_check_start">بررسی کانال‌ها</string>

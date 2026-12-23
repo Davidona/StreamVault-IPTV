@@ -262,4 +262,15 @@ class RecordingSupportEdgeCasesTest {
         assertThat(recordingFailureNotificationTextRes(RecordingFailureCategory.NETWORK, nearMiss))
             .isEqualTo(R.string.recording_failure_network)
     }
+
+    // ---- deleting ----
+
+    @Test
+    fun `a file on an unplugged drive is not taken for deleted`() {
+        val mounted = setOf("/storage/emulated/0")
+
+        assertThat(isStorageVolumeMissing("/storage/1A2B-3C4D/rec/a.ts") { it in mounted }).isTrue()
+        assertThat(isStorageVolumeMissing("/storage/emulated/0/Movies/a.ts") { it in mounted }).isFalse()
+        assertThat(isStorageVolumeMissing("/data/user/0/app/files/a.ts") { false }).isFalse()
+    }
 }

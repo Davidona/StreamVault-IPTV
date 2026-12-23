@@ -21,6 +21,9 @@
     <string name="recording_confirm_series_body">Umuulit ang “%1$s”. Ngayon lang ba ang kakanselahin, o ang buong serye?</string>
     <string name="recording_confirm_series_this_time">Ngayon lang</string>
     <string name="recording_confirm_series_all">Buong serye</string>
+    <string name="recording_confirm_unreachable_title">Hindi maabot ang file</string>
+    <string name="recording_confirm_unreachable_body">“%1$s”: tingnan ang drive o network share. Mananatili ang file kapag inalis ito sa listahan.</string>
+    <string name="recording_confirm_unreachable_action">Alisin sa listahan lang</string>
     <string name="pin_entry_backspace">Burahin ang huling digit</string>
     <string name="search_input_clear">I-clear ang paghahanap</string>
     <string name="stream_check_start">Suriin ang mga channel</string>

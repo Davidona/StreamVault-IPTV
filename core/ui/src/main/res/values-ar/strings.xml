@@ -21,6 +21,9 @@
     <string name="recording_confirm_series_body">«%1$s» يتكرر. هل تريد إلغاء هذه المرة فقط أم السلسلة بأكملها؟</string>
     <string name="recording_confirm_series_this_time">هذه المرة فقط</string>
     <string name="recording_confirm_series_all">السلسلة بأكملها</string>
+    <string name="recording_confirm_unreachable_title">تعذّر الوصول إلى الملف</string>
+    <string name="recording_confirm_unreachable_body">«%1$s»: تحقّق من محرك الأقراص أو مشاركة الشبكة. الإزالة من القائمة تُبقي الملف في مكانه.</string>
+    <string name="recording_confirm_unreachable_action">الإزالة من القائمة فقط</string>
     <string name="pin_entry_backspace">حذف الرقم الأخير</string>
     <string name="search_input_clear">مسح البحث</string>
     <string name="stream_check_start">فحص القنوات</string>

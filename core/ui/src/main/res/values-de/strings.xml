@@ -21,6 +21,9 @@
     <string name="recording_confirm_series_body">„%1$s“ wird wiederholt. Nur dieses Mal abbrechen oder die ganze Serie?</string>
     <string name="recording_confirm_series_this_time">Nur dieses Mal</string>
     <string name="recording_confirm_series_all">Ganze Serie</string>
+    <string name="recording_confirm_unreachable_title">Datei nicht erreichbar</string>
+    <string name="recording_confirm_unreachable_body">„%1$s“: Laufwerk oder Netzwerkfreigabe prüfen. Beim Entfernen aus der Liste bleibt die Datei erhalten.</string>
+    <string name="recording_confirm_unreachable_action">Nur aus Liste entfernen</string>
     <string name="pin_entry_backspace">Letzte Ziffer löschen</string>
     <string name="search_input_clear">Suche löschen</string>
     <string name="stream_check_start">Sender prüfen</string>

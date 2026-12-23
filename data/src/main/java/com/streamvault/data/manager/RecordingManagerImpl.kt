@@ -77,6 +77,7 @@ import com.streamvault.domain.model.ProviderConnectionInUseException
 import com.streamvault.domain.model.RecordingConflictException
 import com.streamvault.domain.util.LivePlaybackSessionRegistry
 import com.streamvault.domain.model.RecordingFailureCategory
+import com.streamvault.domain.model.RecordingFileNotDeletedException
 import com.streamvault.domain.model.RecordingItem
 import com.streamvault.domain.model.RecordingRecurrence
 import com.streamvault.domain.model.RecordingReconciliationResult
@@ -756,15 +757,34 @@ class RecordingManagerImpl @Inject constructor(
         if (run.status == RecordingStatus.SCHEDULED || run.status == RecordingStatus.RECORDING) {
             return@withContext Result.error("Only finished recordings can be deleted.")
         }
-        deleteOutputTarget(
+        // The row is the only way back to the file, so it stays while the file does.
+        if (!deleteRunOutput(run)) {
+            val failure = RecordingFileNotDeletedException()
+            return@withContext Result.error(failure.message.orEmpty(), failure)
+        }
+        recordingRunDao.delete(recordingId)
+        Result.success(Unit)
+    }
+
+    override suspend fun removeRecordingFromList(recordingId: String): Result<Unit> = withContext(Dispatchers.IO) {
+        val run = recordingRunDao.getById(recordingId) ?: return@withContext Result.error("Recording not found")
+        if (run.status == RecordingStatus.SCHEDULED || run.status == RecordingStatus.RECORDING) {
+            return@withContext Result.error("Only finished recordings can be removed.")
+        }
+        recordingRunDao.delete(recordingId)
+        Result.success(Unit)
+    }
+
+    /** False when [run] recorded something and its file could not be deleted. */
+    private fun deleteRunOutput(run: RecordingRunEntity): Boolean {
+        val deleted = deleteOutputTarget(
             context,
             run.outputUri,
             run.outputDisplayPath,
             run.outputCredentialsEncrypted,
             credentialCrypto
         )
-        recordingRunDao.delete(recordingId)
-        Result.success(Unit)
+        return deleted || run.bytesWritten <= 0L
     }
 
     override suspend fun releaseProviderRecordings(providerId: Long): Unit = withContext(Dispatchers.IO) {
@@ -1514,19 +1534,11 @@ class RecordingManagerImpl @Inject constructor(
         val retentionDays = storage.retentionDays ?: return
         if (retentionDays <= 0) return
         val thresholdMs = System.currentTimeMillis() - retentionDays.toLong() * 86_400_000L
-        val expired = recordingRunDao.getExpiredRuns(thresholdMs)
-        expired.forEach { run ->
-            deleteOutputTarget(
-                context,
-                run.outputUri,
-                run.outputDisplayPath,
-                run.outputCredentialsEncrypted,
-                credentialCrypto
-            )
-            recordingRunDao.delete(run.id)
-        }
-        if (expired.isNotEmpty()) {
-            Log.i(TAG, "Pruned ${expired.size} recording(s) older than $retentionDays days")
+        // A recording whose file cannot be deleted now is kept and tried again next time.
+        val pruned = recordingRunDao.getExpiredRuns(thresholdMs).filter { deleteRunOutput(it) }
+        pruned.forEach { recordingRunDao.delete(it.id) }
+        if (pruned.isNotEmpty()) {
+            Log.i(TAG, "Pruned ${pruned.size} recording(s) older than $retentionDays days")
         }
     }
 

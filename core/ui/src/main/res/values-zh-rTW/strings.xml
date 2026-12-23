@@ -21,6 +21,9 @@
     <string name="recording_confirm_series_body">「%1$s」為重複錄影。只取消這一次，還是整個系列？</string>
     <string name="recording_confirm_series_this_time">僅這一次</string>
     <string name="recording_confirm_series_all">整個系列</string>
+    <string name="recording_confirm_unreachable_title">無法存取檔案</string>
+    <string name="recording_confirm_unreachable_body">「%1$s」：請檢查磁碟機或網路共用資料夾。從清單移除不會刪除檔案。</string>
+    <string name="recording_confirm_unreachable_action">僅從清單移除</string>
     <string name="pin_entry_backspace">刪除最後一位數字</string>
     <string name="search_input_clear">清除搜尋</string>
     <string name="stream_check_start">檢測頻道</string>

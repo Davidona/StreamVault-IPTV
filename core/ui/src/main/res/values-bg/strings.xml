@@ -21,6 +21,9 @@
     <string name="recording_confirm_series_body">„%1$s“ се повтаря. Да се отмени само този път или цялата поредица?</string>
     <string name="recording_confirm_series_this_time">Само този път</string>
     <string name="recording_confirm_series_all">Цялата поредица</string>
+    <string name="recording_confirm_unreachable_title">Файлът не е достъпен</string>
+    <string name="recording_confirm_unreachable_body">„%1$s“: проверете диска или мрежовия дял. Премахването от списъка оставя файла на мястото му.</string>
+    <string name="recording_confirm_unreachable_action">Само от списъка</string>
     <string name="pin_entry_backspace">Изтриване на последната цифра</string>
     <string name="search_input_clear">Изчистване на търсенето</string>
     <string name="stream_check_start">Проверка на каналите</string>

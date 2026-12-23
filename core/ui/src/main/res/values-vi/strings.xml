@@ -21,6 +21,9 @@
     <string name="recording_confirm_series_body">“%1$s” được ghi lặp lại. Chỉ hủy lần này hay cả chuỗi?</string>
     <string name="recording_confirm_series_this_time">Chỉ lần này</string>
     <string name="recording_confirm_series_all">Cả chuỗi</string>
+    <string name="recording_confirm_unreachable_title">Không truy cập được tệp</string>
+    <string name="recording_confirm_unreachable_body">“%1$s”: hãy kiểm tra ổ đĩa hoặc thư mục chia sẻ mạng. Xóa khỏi danh sách vẫn giữ nguyên tệp.</string>
+    <string name="recording_confirm_unreachable_action">Chỉ xóa khỏi danh sách</string>
     <string name="pin_entry_backspace">Xóa chữ số cuối</string>
     <string name="search_input_clear">Xóa tìm kiếm</string>
     <string name="stream_check_start">Kiểm tra kênh</string>

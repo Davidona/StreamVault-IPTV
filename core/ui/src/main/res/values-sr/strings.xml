@@ -21,6 +21,9 @@
     <string name="recording_confirm_series_body">„%1$s“ се понавља. Отказати само овај пут или целу серију?</string>
     <string name="recording_confirm_series_this_time">Само овај пут</string>
     <string name="recording_confirm_series_all">Целу серију</string>
+    <string name="recording_confirm_unreachable_title">Датотека није доступна</string>
+    <string name="recording_confirm_unreachable_body">„%1$s“: проверите диск или мрежно дељење. Уклањањем са листе датотека остаје на месту.</string>
+    <string name="recording_confirm_unreachable_action">Уклони само са листе</string>
     <string name="pin_entry_backspace">Обриши последњу цифру</string>
     <string name="search_input_clear">Обриши претрагу</string>
     <string name="stream_check_start">Провери канале</string>

@@ -1769,6 +1769,14 @@ class SettingsViewModel @Inject constructor(
         recordingActions.deleteRecording(viewModelScope, recordingId)
     }
 
+    fun unreachableRecordingAsked() {
+        recordingActions.unreachableRecordingAsked()
+    }
+
+    fun removeRecordingFromList(recordingId: String) {
+        recordingActions.removeRecordingFromList(viewModelScope, recordingId)
+    }
+
     fun retryRecording(recordingId: String) {
         recordingActions.retryRecording(viewModelScope, recordingId)
     }

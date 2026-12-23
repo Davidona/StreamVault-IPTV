@@ -21,6 +21,9 @@
     <string name="recording_confirm_series_body">„%1$s” se repetă. Anulați doar de data aceasta sau toată seria?</string>
     <string name="recording_confirm_series_this_time">Doar de data aceasta</string>
     <string name="recording_confirm_series_all">Toată seria</string>
+    <string name="recording_confirm_unreachable_title">Fișierul nu poate fi accesat</string>
+    <string name="recording_confirm_unreachable_body">„%1$s”: verificați unitatea sau partajarea de rețea. Eliminarea din listă lasă fișierul la locul lui.</string>
+    <string name="recording_confirm_unreachable_action">Elimină doar din listă</string>
     <string name="pin_entry_backspace">Șterge ultima cifră</string>
     <string name="search_input_clear">Șterge căutarea</string>
     <string name="stream_check_start">Verifică canalele</string>

@@ -21,6 +21,9 @@
     <string name="recording_confirm_series_body">“%1$s” repeats. Cancel only this time, or the whole series?</string>
     <string name="recording_confirm_series_this_time">This time only</string>
     <string name="recording_confirm_series_all">Whole series</string>
+    <string name="recording_confirm_unreachable_title">The file could not be reached</string>
+    <string name="recording_confirm_unreachable_body">“%1$s”: check the drive or network share. Removing it from the list leaves the file where it is.</string>
+    <string name="recording_confirm_unreachable_action">Remove from list only</string>
     <string name="pin_entry_backspace">Delete last digit</string>
     <string name="search_input_clear">Clear search</string>
     <string name="stream_check_start">Check channels</string>

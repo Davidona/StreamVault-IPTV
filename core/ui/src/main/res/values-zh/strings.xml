@@ -21,6 +21,9 @@
     <string name="recording_confirm_series_body">“%1$s”是重复录制。仅取消本次，还是整个系列？</string>
     <string name="recording_confirm_series_this_time">仅本次</string>
     <string name="recording_confirm_series_all">整个系列</string>
+    <string name="recording_confirm_unreachable_title">无法访问文件</string>
+    <string name="recording_confirm_unreachable_body">“%1$s”：请检查驱动器或网络共享。从列表中移除不会删除文件。</string>
+    <string name="recording_confirm_unreachable_action">仅从列表移除</string>
     <string name="pin_entry_backspace">删除最后一位数字</string>
     <string name="search_input_clear">清除搜索</string>
     <string name="stream_check_start">检测频道</string>

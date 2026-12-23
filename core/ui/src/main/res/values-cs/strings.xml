@@ -21,6 +21,9 @@
     <string name="recording_confirm_series_body">„%1$s“ se opakuje. Zrušit jen tentokrát, nebo celou sérii?</string>
     <string name="recording_confirm_series_this_time">Jen tentokrát</string>
     <string name="recording_confirm_series_all">Celou sérii</string>
+    <string name="recording_confirm_unreachable_title">Soubor není dostupný</string>
+    <string name="recording_confirm_unreachable_body">„%1$s“: zkontrolujte disk nebo síťové sdílení. Odebráním ze seznamu zůstane soubor na místě.</string>
+    <string name="recording_confirm_unreachable_action">Odebrat jen ze seznamu</string>
     <string name="pin_entry_backspace">Smazat poslední číslici</string>
     <string name="search_input_clear">Vymazat hledání</string>
     <string name="stream_check_start">Zkontrolovat kanály</string>

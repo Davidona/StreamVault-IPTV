@@ -21,6 +21,9 @@
     <string name="recording_confirm_series_body">“%1$s” yineleniyor. Yalnızca bu kez mi, tüm seri mi iptal edilsin?</string>
     <string name="recording_confirm_series_this_time">Yalnızca bu kez</string>
     <string name="recording_confirm_series_all">Tüm seri</string>
+    <string name="recording_confirm_unreachable_title">Dosyaya erişilemedi</string>
+    <string name="recording_confirm_unreachable_body">“%1$s”: sürücüyü veya ağ paylaşımını kontrol edin. Listeden kaldırmak dosyayı yerinde bırakır.</string>
+    <string name="recording_confirm_unreachable_action">Yalnızca listeden kaldır</string>
     <string name="pin_entry_backspace">Son rakamı sil</string>
     <string name="search_input_clear">Aramayı temizle</string>
     <string name="stream_check_start">Kanalları denetle</string>

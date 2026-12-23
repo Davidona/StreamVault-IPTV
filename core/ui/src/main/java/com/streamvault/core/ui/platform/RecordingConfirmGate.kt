@@ -27,7 +27,12 @@ import com.streamvault.core.ui.theme.SurfaceElevated
 import com.streamvault.core.ui.theme.TextSecondary
 
 /** A press that ends or removes a recording and cannot be taken back. */
-enum class RecordingAction { STOP, CANCEL_SCHEDULE, DELETE }
+enum class RecordingAction {
+    STOP, CANCEL_SCHEDULE, DELETE,
+
+    /** Asked when a file could not be deleted: forget the entry and leave the file. */
+    REMOVE_FROM_LIST
+}
 
 data class RecordingConfirmation(
     val action: RecordingAction,
@@ -89,11 +94,13 @@ fun RecordingConfirmDialog(gate: RecordingConfirmGate) {
         RecordingAction.STOP -> R.string.recording_confirm_stop_title
         RecordingAction.CANCEL_SCHEDULE -> R.string.recording_confirm_series_title
         RecordingAction.DELETE -> R.string.recording_confirm_delete_title
+        RecordingAction.REMOVE_FROM_LIST -> R.string.recording_confirm_unreachable_title
     }
     val body = when (confirmation.action) {
         RecordingAction.STOP -> R.string.recording_confirm_stop_body
         RecordingAction.CANCEL_SCHEDULE -> R.string.recording_confirm_series_body
         RecordingAction.DELETE -> R.string.recording_confirm_delete_body
+        RecordingAction.REMOVE_FROM_LIST -> R.string.recording_confirm_unreachable_body
     }
     AppAlertDialog(
         onDismissRequest = gate::dismiss,
@@ -120,6 +127,7 @@ fun RecordingConfirmDialog(gate: RecordingConfirmGate) {
                                 RecordingAction.STOP -> R.string.recording_confirm_stop_action
                                 RecordingAction.CANCEL_SCHEDULE -> R.string.recording_confirm_series_all
                                 RecordingAction.DELETE -> R.string.recording_confirm_delete_action
+                                RecordingAction.REMOVE_FROM_LIST -> R.string.recording_confirm_unreachable_action
                             }
                         )
                     )

@@ -21,6 +21,9 @@
     <string name="recording_confirm_series_body">‘%1$s’은(는) 반복 녹화입니다. 이번만 취소할까요, 전체를 취소할까요?</string>
     <string name="recording_confirm_series_this_time">이번만</string>
     <string name="recording_confirm_series_all">전체 반복</string>
+    <string name="recording_confirm_unreachable_title">파일에 접근할 수 없음</string>
+    <string name="recording_confirm_unreachable_body">“%1$s”: 드라이브나 네트워크 공유를 확인하세요. 목록에서 제거해도 파일은 그대로 남습니다.</string>
+    <string name="recording_confirm_unreachable_action">목록에서만 제거</string>
     <string name="pin_entry_backspace">마지막 숫자 삭제</string>
     <string name="search_input_clear">검색어 지우기</string>
     <string name="stream_check_start">채널 검사</string>

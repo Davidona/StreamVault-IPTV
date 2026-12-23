@@ -21,6 +21,9 @@
     <string name="recording_confirm_series_body">«%1$s» gjentas. Vil du avbryte bare denne gangen eller hele serien?</string>
     <string name="recording_confirm_series_this_time">Bare denne gangen</string>
     <string name="recording_confirm_series_all">Hele serien</string>
+    <string name="recording_confirm_unreachable_title">Får ikke tilgang til filen</string>
+    <string name="recording_confirm_unreachable_body">«%1$s»: kontroller stasjonen eller nettverksdelingen. Fjernes den fra listen, blir filen liggende.</string>
+    <string name="recording_confirm_unreachable_action">Fjern bare fra listen</string>
     <string name="pin_entry_backspace">Slett siste siffer</string>
     <string name="search_input_clear">Tøm søket</string>
     <string name="stream_check_start">Sjekk kanaler</string>

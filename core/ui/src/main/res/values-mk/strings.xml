@@ -21,6 +21,9 @@
     <string name="recording_confirm_series_body">„%1$s“ се повторува. Да се откаже само овој пат или целата серија?</string>
     <string name="recording_confirm_series_this_time">Само овој пат</string>
     <string name="recording_confirm_series_all">Целата серија</string>
+    <string name="recording_confirm_unreachable_title">Датотеката не е достапна</string>
+    <string name="recording_confirm_unreachable_body">„%1$s“: проверете го дискот или мрежното споделување. Отстранувањето од списокот ја остава датотеката на место.</string>
+    <string name="recording_confirm_unreachable_action">Само од списокот</string>
     <string name="pin_entry_backspace">Избриши ја последната цифра</string>
     <string name="search_input_clear">Исчисти го пребарувањето</string>
     <string name="stream_check_start">Провери канали</string>

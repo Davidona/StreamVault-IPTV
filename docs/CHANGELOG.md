@@ -120,6 +120,7 @@ All notable product changes are recorded in this document.
 - Two programmes that follow each other can now both be recorded with extra minutes before and after, even with only one connection; the extra minutes are shortened where the two meet.
 - Recordings no longer fail when the provider's stream link expires or is changed; the app fetches a new link and carries on.
 - Recordings of some streams no longer repeat the same few seconds over and over and grow far too large.
+- Deleting a recording while its drive or network share is unavailable used to say it was deleted and leave the file behind; now the app says the file could not be reached and lets you keep the entry or remove it from the list only.
 
 ## [1.3.0]
 

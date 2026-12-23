@@ -21,6 +21,9 @@
     <string name="recording_confirm_series_body">“%1$s” si ripete. Annullare solo questa volta o tutta la serie?</string>
     <string name="recording_confirm_series_this_time">Solo questa volta</string>
     <string name="recording_confirm_series_all">Tutta la serie</string>
+    <string name="recording_confirm_unreachable_title">File non raggiungibile</string>
+    <string name="recording_confirm_unreachable_body">«%1$s»: controlla l’unità o la condivisione di rete. Rimuovendola dall’elenco il file resta dov’è.</string>
+    <string name="recording_confirm_unreachable_action">Rimuovi solo dall’elenco</string>
     <string name="pin_entry_backspace">Elimina l\'ultima cifra</string>
     <string name="search_input_clear">Cancella ricerca</string>
     <string name="stream_check_start">Controlla canali</string>

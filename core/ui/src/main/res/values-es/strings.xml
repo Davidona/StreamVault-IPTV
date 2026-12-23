@@ -21,6 +21,9 @@
     <string name="recording_confirm_series_body">«%1$s» se repite. ¿Cancelar solo esta vez o toda la serie?</string>
     <string name="recording_confirm_series_this_time">Solo esta vez</string>
     <string name="recording_confirm_series_all">Toda la serie</string>
+    <string name="recording_confirm_unreachable_title">No se puede acceder al archivo</string>
+    <string name="recording_confirm_unreachable_body">«%1$s»: comprueba la unidad o el recurso de red. Si la quitas de la lista, el archivo se queda donde está.</string>
+    <string name="recording_confirm_unreachable_action">Quitar solo de la lista</string>
     <string name="pin_entry_backspace">Borrar el último dígito</string>
     <string name="search_input_clear">Borrar búsqueda</string>
     <string name="stream_check_start">Comprobar canales</string>

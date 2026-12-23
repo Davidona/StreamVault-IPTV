@@ -191,6 +191,35 @@ class RecordingManagerImplTest {
     }
 
     @Test
+    fun `removing from the list drops the entry and leaves the file`(): Unit = runBlocking {
+        val file = File(tempRoot, "unreachable.ts").apply { writeText("video") }
+        val run = scheduledRun(id = "run-1", status = RecordingStatus.COMPLETED)
+            .copy(outputDisplayPath = file.absolutePath, bytesWritten = 5L)
+        whenever(recordingRunDao.getById("run-1")).thenReturn(run)
+
+        val result = createManager().removeRecordingFromList("run-1")
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        verify(recordingRunDao).delete("run-1")
+        assertThat(file.exists()).isTrue()
+    }
+
+    @Test
+    fun `a recording whose file cannot be deleted stays in the list`(): Unit = runBlocking {
+        // A folder with something in it: File.delete refuses it.
+        val stuck = File(tempRoot, "stuck.ts").apply { File(this, "inside").apply { mkdirs() } }
+        val run = scheduledRun(id = "stuck", status = RecordingStatus.COMPLETED)
+            .copy(outputDisplayPath = stuck.absolutePath, bytesWritten = 64L)
+        whenever(recordingRunDao.getById(run.id)).thenReturn(run)
+
+        val result = createManager().deleteRecording(run.id)
+
+        assertThat((result as Result.Error).exception)
+            .isInstanceOf(com.streamvault.domain.model.RecordingFileNotDeletedException::class.java)
+        verify(recordingRunDao, never()).delete(run.id)
+    }
+
+    @Test
     fun `scheduleRecording validates before inserting schedule`() = runBlocking {
         val existing = scheduledRun(id = "existing")
         runBlocking {

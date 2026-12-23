@@ -21,6 +21,9 @@
     <string name="recording_confirm_series_body">“%1$s” përsëritet. Të anulohet vetëm këtë herë apo e gjithë seria?</string>
     <string name="recording_confirm_series_this_time">Vetëm këtë herë</string>
     <string name="recording_confirm_series_all">E gjithë seria</string>
+    <string name="recording_confirm_unreachable_title">Skedari nuk mund të arrihej</string>
+    <string name="recording_confirm_unreachable_body">“%1$s”: kontrolloni diskun ose ndarjen në rrjet. Heqja nga lista e lë skedarin aty ku është.</string>
+    <string name="recording_confirm_unreachable_action">Hiqe vetëm nga lista</string>
     <string name="pin_entry_backspace">Fshi shifrën e fundit</string>
     <string name="search_input_clear">Pastro kërkimin</string>
     <string name="stream_check_start">Kontrollo kanalet</string>

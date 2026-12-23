@@ -176,6 +176,8 @@ data class SettingsUiState(
     // to providers once the import confirm completes.
     val pendingDriveCredentials: List<ProviderCredentials>? = null,
     val recordingItems: List<RecordingItem> = emptyList(),
+    /** Set when a delete could not reach the file, until the user has been asked what to do. */
+    val unreachableRecordingId: String? = null,
     val recordingStorageState: RecordingStorageState = RecordingStorageState(),
     val wifiOnlyRecording: Boolean = false,
     val pauseDownloadsDuringPlayback: Boolean = false,

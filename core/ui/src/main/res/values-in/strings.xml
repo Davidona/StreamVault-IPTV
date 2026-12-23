@@ -21,6 +21,9 @@
     <string name="recording_confirm_series_body">“%1$s” berulang. Batalkan kali ini saja, atau seluruh seri?</string>
     <string name="recording_confirm_series_this_time">Kali ini saja</string>
     <string name="recording_confirm_series_all">Seluruh seri</string>
+    <string name="recording_confirm_unreachable_title">File tidak dapat dijangkau</string>
+    <string name="recording_confirm_unreachable_body">“%1$s”: periksa drive atau berbagi jaringan. Menghapusnya dari daftar tidak menghapus file.</string>
+    <string name="recording_confirm_unreachable_action">Hapus dari daftar saja</string>
     <string name="pin_entry_backspace">Hapus digit terakhir</string>
     <string name="search_input_clear">Hapus pencarian</string>
     <string name="stream_check_start">Periksa saluran</string>

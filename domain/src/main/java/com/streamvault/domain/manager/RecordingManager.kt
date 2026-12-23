@@ -79,6 +79,9 @@ interface RecordingManager {
      */
     suspend fun releaseProviderRecordings(providerId: Long) {}
     suspend fun deleteRecording(recordingId: String): Result<Unit>
+    /** Forgets a finished recording and leaves its file: the way out when the file can no longer be reached. */
+    suspend fun removeRecordingFromList(recordingId: String): Result<Unit> =
+        Result.error("Removing from the list is not supported by this recording manager.")
     suspend fun retryRecording(recordingId: String): Result<Unit> = Result.error("Retry is not supported by this recording manager.")
     suspend fun setScheduleEnabled(recordingId: String, enabled: Boolean): Result<Unit> =
         Result.error("Schedule enablement is not supported by this recording manager.")

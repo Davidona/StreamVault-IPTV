@@ -21,6 +21,9 @@
     <string name="recording_confirm_series_body">\"%1$s\" חוזרת. לבטל רק את הפעם הזו או את כל הסדרה?</string>
     <string name="recording_confirm_series_this_time">רק הפעם</string>
     <string name="recording_confirm_series_all">כל הסדרה</string>
+    <string name="recording_confirm_unreachable_title">אין גישה לקובץ</string>
+    <string name="recording_confirm_unreachable_body">\"%1$s\": בדקו את הכונן או את שיתוף הרשת. הסרה מהרשימה משאירה את הקובץ במקומו.</string>
+    <string name="recording_confirm_unreachable_action">הסרה מהרשימה בלבד</string>
     <string name="pin_entry_backspace">מחיקת הספרה האחרונה</string>
     <string name="search_input_clear">ניקוי החיפוש</string>
     <string name="stream_check_start">בדיקת ערוצים</string>

@@ -21,6 +21,9 @@
     <string name="recording_confirm_series_body">A(z) „%1$s” ismétlődik. Csak ezt az alkalmat törli, vagy a teljes sorozatot?</string>
     <string name="recording_confirm_series_this_time">Csak most</string>
     <string name="recording_confirm_series_all">Teljes sorozat</string>
+    <string name="recording_confirm_unreachable_title">A fájl nem érhető el</string>
+    <string name="recording_confirm_unreachable_body">„%1$s”: ellenőrizze a meghajtót vagy a hálózati megosztást. A listáról való eltávolítás után a fájl a helyén marad.</string>
+    <string name="recording_confirm_unreachable_action">Csak a listáról</string>
     <string name="pin_entry_backspace">Utolsó számjegy törlése</string>
     <string name="search_input_clear">Keresés törlése</string>
     <string name="stream_check_start">Csatornák ellenőrzése</string>

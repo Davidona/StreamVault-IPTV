@@ -21,6 +21,9 @@
     <string name="recording_confirm_series_body">”%1$s” upprepas. Avbryta bara den här gången eller hela serien?</string>
     <string name="recording_confirm_series_this_time">Bara den här gången</string>
     <string name="recording_confirm_series_all">Hela serien</string>
+    <string name="recording_confirm_unreachable_title">Det gick inte att nå filen</string>
+    <string name="recording_confirm_unreachable_body">”%1$s”: kontrollera enheten eller nätverksresursen. Tas den bort från listan ligger filen kvar.</string>
+    <string name="recording_confirm_unreachable_action">Ta bara bort från listan</string>
     <string name="pin_entry_backspace">Ta bort sista siffran</string>
     <string name="search_input_clear">Rensa sökningen</string>
     <string name="stream_check_start">Kontrollera kanaler</string>

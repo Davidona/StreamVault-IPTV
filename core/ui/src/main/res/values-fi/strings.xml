@@ -21,6 +21,9 @@
     <string name="recording_confirm_series_body">”%1$s” toistuu. Perutaanko vain tämä kerta vai koko sarja?</string>
     <string name="recording_confirm_series_this_time">Vain tämä kerta</string>
     <string name="recording_confirm_series_all">Koko sarja</string>
+    <string name="recording_confirm_unreachable_title">Tiedostoon ei saatu yhteyttä</string>
+    <string name="recording_confirm_unreachable_body">”%1$s”: tarkista asema tai verkkojako. Luettelosta poistaminen jättää tiedoston paikalleen.</string>
+    <string name="recording_confirm_unreachable_action">Poista vain luettelosta</string>
     <string name="pin_entry_backspace">Poista viimeinen numero</string>
     <string name="search_input_clear">Tyhjennä haku</string>
     <string name="stream_check_start">Tarkista kanavat</string>
