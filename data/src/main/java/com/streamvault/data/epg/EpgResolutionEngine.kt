@@ -100,7 +100,11 @@ class EpgResolutionEngine @Inject constructor(
         // replaceForProvider rewrites every row, and un-hiding a category must not lose the user's pins.
         val rowsWithPin = existingMappings.filter { it.storedPin() != null }
             .associateBy { it.providerChannelId }
-        val hiddenManualOverrides = hiddenChannelIds.mapNotNull(rowsWithPin::get)
+        val streamIdByChannel = allChannels.associate { it.id to it.streamId }
+        // Also written back with their stream id, so these pins can follow their channel too.
+        val hiddenManualOverrides = hiddenChannelIds.mapNotNull { channelId ->
+            rowsWithPin[channelId]?.withPinnedStream(streamIdByChannel.getValue(channelId))
+        }
         // Other hidden channels are matched too: showing a category again must not wait for a sync.
         val channels = allChannels.filterNot { it.id in hiddenChannelIds && it.id in rowsWithPin }
 
@@ -217,11 +221,11 @@ class EpgResolutionEngine @Inject constructor(
                 if (!isMappingAllowed(manual, guideSourcePolicy)) {
                     // A pin the guide policy excludes stays stored as it is: reads leave it out,
                     // and it applies again when the policy allows its source.
-                    if (existing?.isManualOverride == true) return@map existing
-                    dormantPin = manual
+                    if (existing?.isManualOverride == true) return@map existing.withPinnedStream(channel.streamId)
+                    dormantPin = manual.copy(source = pinSource(channel.streamId))
                 } else if (manual.sourceType == EpgSourceType.EXTERNAL.name && manual.epgSourceId !in sourceIds) {
                     // Its source is disabled or unassigned: match automatically until it is back.
-                    dormantPin = manual
+                    dormantPin = manual.copy(source = pinSource(channel.streamId))
                 } else {
                     manualMatches += counted
                     return@map manual.copy(
@@ -370,11 +374,11 @@ class EpgResolutionEngine @Inject constructor(
     ): List<ChannelEpgMappingEntity> {
         var rows = channelEpgMappingDao.getForProvider(providerId).orEmpty()
         val channelIds = channels.mapTo(HashSet(channels.size)) { it.id }
-        val orphans = rows.filter { it.isManualOverride && it.providerChannelId !in channelIds }
+        val orphans = rows.filter { it.providerChannelId !in channelIds && it.storedPin() != null }
         if (orphans.isEmpty()) return rows
         val channelsByStream = channels.filter { it.streamId > 0L }.associateBy { it.streamId }
         for (orphan in orphans) {
-            val target = orphan.pinnedStreamId()?.let(channelsByStream::get) ?: continue
+            val target = orphan.storedPin()?.pinnedStreamId()?.let(channelsByStream::get) ?: continue
             // A pin set on the returned channel meanwhile wins.
             if (rows.any { it.providerChannelId == target.id && it.storedPin() != null }) continue
             channelEpgMappingDao.movePin(orphan, target.id)
@@ -393,10 +397,11 @@ class EpgResolutionEngine @Inject constructor(
         val channelIds = channels.mapTo(HashSet(channels.size)) { it.id }
         val streamIds = channels.mapTo(HashSet(channels.size)) { it.streamId }
         return rows.mapNotNull { row ->
-            if (!row.isManualOverride || row.providerChannelId in channelIds) return@mapNotNull null
-            val streamId = row.pinnedStreamId()?.takeIf { it !in streamIds } ?: return@mapNotNull null
-            val missingSince = row.pinMissingSince() ?: now
-            row.copy(source = pinSource(streamId, missingSince))
+            if (row.providerChannelId in channelIds) return@mapNotNull null
+            val pin = row.storedPin() ?: return@mapNotNull null
+            val streamId = pin.pinnedStreamId()?.takeIf { it !in streamIds } ?: return@mapNotNull null
+            val missingSince = pin.pinMissingSince() ?: now
+            row.withPinnedStream(streamId, missingSince)
                 .takeIf { now - missingSince <= MISSING_PIN_GRACE_MS }
         }
     }

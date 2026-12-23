@@ -850,6 +850,63 @@ class EpgResolutionEngineTest {
         assertThat(rebound.source).isEqualTo("override:500")
     }
 
+    @Test
+    fun `a set aside pin follows a channel that was dropped and listed again`() = runTest {
+        var rows = listOf(
+            ChannelEpgMappingEntity(
+                id = 7, providerChannelId = 2, providerId = PROVIDER_ID,
+                sourceType = EpgSourceType.EXTERNAL.name, epgSourceId = SOURCE_1,
+                xmltvChannelId = "sky:hd", matchType = EpgMatchType.MANUAL.name,
+                confidence = 1.0f, source = "override", isManualOverride = true
+            )
+        )
+        whenever(channelEpgMappingDao.getForProvider(PROVIDER_ID)).thenAnswer { rows }
+        whenever(channelEpgMappingDao.replaceForProvider(eq(PROVIDER_ID), any())).thenAnswer {
+            rows = it.getArgument(1)
+            Unit
+        }
+        // Its source is off, and the pin is older than the stream id stored with pins.
+        whenever(providerEpgSourceDao.getEnabledForProviderSync(PROVIDER_ID)).thenReturn(emptyList())
+        whenever(channelDao.getByProviderSync(PROVIDER_ID))
+            .thenReturn(listOf(makeChannel(id = 2, name = "Sky", streamId = 500)))
+        engine.resolveForProvider(PROVIDER_ID)
+
+        whenever(channelDao.getByProviderSync(PROVIDER_ID)).thenReturn(emptyList())
+        engine.resolveForProvider(PROVIDER_ID)
+        val missing = rows.single()
+        assertThat(missing.storedPin()?.pinMissingSince()).isNotNull()
+
+        whenever(channelDao.getByProviderSync(PROVIDER_ID))
+            .thenReturn(listOf(makeChannel(id = 9, name = "Sky", streamId = 500)))
+        engine.resolveForProvider(PROVIDER_ID)
+
+        verify(channelEpgMappingDao).movePin(missing, 9L)
+        val pin = rows.single().storedPin()
+        assertThat(rows.single().providerChannelId).isEqualTo(9L)
+        assertThat(pin?.xmltvChannelId).isEqualTo("sky:hd")
+        assertThat(pin?.pinnedStreamId()).isEqualTo(500L)
+        assertThat(pin?.pinMissingSince()).isNull()
+    }
+
+    @Test
+    fun `an older pin of a hidden channel gets its stream id`() = runTest {
+        val pin = ChannelEpgMappingEntity(
+            id = 7, providerChannelId = 1, providerId = PROVIDER_ID,
+            sourceType = EpgSourceType.EXTERNAL.name, epgSourceId = SOURCE_1,
+            xmltvChannelId = "sky", matchType = EpgMatchType.MANUAL.name,
+            confidence = 1.0f, source = "override", isManualOverride = true
+        )
+        whenever(channelDao.getByProviderSync(PROVIDER_ID))
+            .thenReturn(listOf(makeChannel(id = 1, name = "Sky", streamId = 500).copy(categoryId = 3L)))
+        whenever(channelEpgMappingDao.getForProvider(PROVIDER_ID)).thenReturn(listOf(pin))
+
+        engine.resolveForProvider(PROVIDER_ID, hiddenLiveCategoryIds = setOf(3L))
+
+        val captor = argumentCaptor<List<ChannelEpgMappingEntity>>()
+        verify(channelEpgMappingDao).replaceForProvider(any(), captor.capture())
+        assertThat(captor.firstValue.single().source).isEqualTo("override:500")
+    }
+
     // ── playlist header guide beside an entered EPG URL ────────────
 
     @Test

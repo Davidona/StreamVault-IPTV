@@ -7,9 +7,12 @@ import com.streamvault.domain.model.EpgSourceType
 /**
  * A pin whose source is disabled or unassigned cannot be shown, but must return with the source.
  * There is one row per channel, so meanwhile that row holds the automatic match and remembers the
- * pin in its `source` column, as `pin:<epgSourceId>:<xmltvChannelId>`.
+ * pin in its `source` column, as `pin:<epgSourceId>:<xmltvChannelId>`, followed by the pinned stream
+ * behind a separator no guide id contains.
  */
 internal const val DORMANT_PIN_PREFIX = "pin:"
+
+private const val DORMANT_STREAM_SEPARATOR = '\u001F'
 
 /**
  * The `source` of a pinned row: `override:<streamId>`, so the pin can follow its channel when the
@@ -36,7 +39,9 @@ internal fun ChannelEpgMappingEntity.storedPin(): ChannelEpgMappingEntity? {
     val encoded = source?.takeIf { it.startsWith(DORMANT_PIN_PREFIX) }
         ?.removePrefix(DORMANT_PIN_PREFIX) ?: return null
     val sourceId = encoded.substringBefore(':').toLongOrNull() ?: return null
-    val xmltvId = encoded.substringAfter(':', "").takeIf(String::isNotEmpty) ?: return null
+    val target = encoded.substringAfter(':', "")
+    val xmltvId = target.substringBefore(DORMANT_STREAM_SEPARATOR).takeIf(String::isNotEmpty) ?: return null
+    val stream = target.substringAfter(DORMANT_STREAM_SEPARATOR, "")
     return copy(
         sourceType = EpgSourceType.EXTERNAL.name,
         epgSourceId = sourceId,
@@ -44,14 +49,31 @@ internal fun ChannelEpgMappingEntity.storedPin(): ChannelEpgMappingEntity? {
         matchType = EpgMatchType.MANUAL.name,
         confidence = 1.0f,
         failedAttempts = 0,
-        source = PIN_SOURCE,
+        source = if (stream.isEmpty()) PIN_SOURCE else "$PIN_SOURCE:$stream",
         isManualOverride = true
     )
 }
 
 /** This automatic row, remembering [pin] until its source is back. */
-internal fun ChannelEpgMappingEntity.withDormantPin(pin: ChannelEpgMappingEntity): ChannelEpgMappingEntity =
-    copy(source = "$DORMANT_PIN_PREFIX${pin.epgSourceId}:${pin.xmltvChannelId}")
+internal fun ChannelEpgMappingEntity.withDormantPin(pin: ChannelEpgMappingEntity): ChannelEpgMappingEntity {
+    val stream = if (pin.pinnedStreamId() == null) {
+        ""
+    } else {
+        DORMANT_STREAM_SEPARATOR + pin.source.orEmpty().substringAfter(':')
+    }
+    return copy(source = "$DORMANT_PIN_PREFIX${pin.epgSourceId}:${pin.xmltvChannelId}$stream")
+}
+
+/** This row with its pin, in use or set aside, recorded as belonging to [streamId]. */
+internal fun ChannelEpgMappingEntity.withPinnedStream(
+    streamId: Long,
+    missingSince: Long? = null
+): ChannelEpgMappingEntity {
+    val pin = storedPin()
+    if (pin == null || streamId <= 0L) return this
+    val source = pinSource(streamId, missingSince)
+    return if (isManualOverride) copy(source = source) else withDormantPin(pin.copy(source = source))
+}
 
 /**
  * Combines the rows of a finished resolution pass with the rows stored at the moment they are
