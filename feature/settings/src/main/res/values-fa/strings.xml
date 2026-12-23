@@ -1264,4 +1264,5 @@
     <string name="settings_quality_saved_limit_provider">کل ارائه‌دهنده</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (همه نسخه‌ها)</string>
     <string name="settings_quality_saved_limit_unknown">مورد دیگر در فهرست نیست</string>
+    <string name="settings_live_timeshift_dash_note">در کانال‌های DASH، بازگشت زنده پخش را بار دوم دانلود می‌کند. این کار داده بیشتر و یک اتصال دیگر به ارائه‌دهنده مصرف می‌کند.</string>
 </resources>

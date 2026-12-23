@@ -1272,4 +1272,5 @@
     <string name="settings_quality_saved_limit_provider">Весь провайдер</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (все версии)</string>
     <string name="settings_quality_saved_limit_unknown">Элемента больше нет в списке</string>
+    <string name="settings_live_timeshift_dash_note">На каналах DASH перемотка прямого эфира загружает поток второй раз. Это расходует дополнительный трафик и ещё одно подключение к провайдеру.</string>
 </resources>

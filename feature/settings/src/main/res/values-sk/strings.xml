@@ -1270,4 +1270,5 @@
     <string name="settings_quality_saved_limit_provider">Celý poskytovateľ</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (všetky verzie)</string>
     <string name="settings_quality_saved_limit_unknown">Položka už nie je v zozname</string>
+    <string name="settings_live_timeshift_dash_note">Na kanáloch DASH sťahuje pretáčanie naživo stream druhýkrát. Spotrebuje ďalšie dáta a jedno pripojenie k poskytovateľovi navyše.</string>
 </resources>

@@ -1266,4 +1266,5 @@
     <string name="settings_quality_saved_limit_provider">Ολόκληρος ο πάροχος</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (όλες οι εκδόσεις)</string>
     <string name="settings_quality_saved_limit_unknown">Το στοιχείο δεν υπάρχει πια στη λίστα</string>
+    <string name="settings_live_timeshift_dash_note">Στα κανάλια DASH, η ζωντανή επαναφορά κατεβάζει τη ροή δεύτερη φορά. Χρησιμοποιεί επιπλέον δεδομένα και μία ακόμη σύνδεση στον πάροχο.</string>
 </resources>

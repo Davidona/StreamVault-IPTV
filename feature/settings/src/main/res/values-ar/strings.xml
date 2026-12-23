@@ -1278,4 +1278,5 @@
     <string name="settings_quality_saved_limit_provider">المزوّد بالكامل</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (كل النسخ)</string>
     <string name="settings_quality_saved_limit_unknown">العنصر لم يعد في القائمة</string>
+    <string name="settings_live_timeshift_dash_note">في قنوات DASH، يقوم الترجيع المباشر بتنزيل البث مرة ثانية. وهذا يستهلك بيانات إضافية واتصالًا إضافيًا بالمزوّد.</string>
 </resources>

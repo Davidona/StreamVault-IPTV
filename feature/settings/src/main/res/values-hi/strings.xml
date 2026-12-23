@@ -1264,4 +1264,5 @@
     <string name="settings_quality_saved_limit_provider">पूरा प्रदाता</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (सभी वर्शन)</string>
     <string name="settings_quality_saved_limit_unknown">आइटम अब सूची में नहीं है</string>
+    <string name="settings_live_timeshift_dash_note">DASH चैनलों पर लाइव रिवाइंड स्ट्रीम को दूसरी बार डाउनलोड करता है। इसमें अतिरिक्त डेटा और प्रदाता का एक और कनेक्शन लगता है।</string>
 </resources>

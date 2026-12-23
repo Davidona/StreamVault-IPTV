@@ -1266,4 +1266,5 @@
     <string name="settings_quality_saved_limit_provider">Tüm sağlayıcı</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (tüm sürümler)</string>
     <string name="settings_quality_saved_limit_unknown">Öğe artık listede yok</string>
+    <string name="settings_live_timeshift_dash_note">DASH kanallarında canlı geri sarma, yayını ikinci kez indirir. Fazladan veri ve sağlayıcıya bir bağlantı daha kullanır.</string>
 </resources>

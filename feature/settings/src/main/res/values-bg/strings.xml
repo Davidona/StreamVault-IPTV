@@ -1264,4 +1264,5 @@
     <string name="settings_quality_saved_limit_provider">Целият доставчик</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (всички версии)</string>
     <string name="settings_quality_saved_limit_unknown">Елементът вече не е в списъка</string>
+    <string name="settings_live_timeshift_dash_note">При DASH канали превъртането на живо изтегля потока втори път. Това използва допълнителни данни и още една връзка с доставчика.</string>
 </resources>

@@ -1266,4 +1266,5 @@
     <string name="settings_quality_saved_limit_provider">Hele udbyderen</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (alle versioner)</string>
     <string name="settings_quality_saved_limit_unknown">Elementet findes ikke længere på listen</string>
+    <string name="settings_live_timeshift_dash_note">På DASH-kanaler henter live-tilbagespoling streamen en ekstra gang. Det bruger ekstra data og endnu en forbindelse til udbyderen.</string>
 </resources>

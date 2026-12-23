@@ -749,6 +749,14 @@ public fun LazyListScope.settingsPlaybackSection(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(horizontal = spacing.xs)
                 )
+                Text(
+                    text = stringResource(R.string.settings_live_timeshift_dash_note),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = AppColors.current.textSecondary,
+                    maxLines = 5,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = spacing.xs)
+                )
                 ClickableSettingsRow(
                     label = stringResource(R.string.settings_live_stream_format_title),
                     value = formatLiveStreamFormatModeLabel(liveStreamFormatMode),

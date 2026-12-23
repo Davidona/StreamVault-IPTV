@@ -1263,4 +1263,5 @@
     <string name="settings_quality_saved_limit_provider">Toàn bộ nhà cung cấp</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (mọi phiên bản)</string>
     <string name="settings_quality_saved_limit_unknown">Mục không còn trong danh sách</string>
+    <string name="settings_live_timeshift_dash_note">Với kênh DASH, tua lại trực tiếp tải luồng thêm một lần nữa. Việc này tốn thêm dữ liệu và một kết nối nữa tới nhà cung cấp.</string>
 </resources>

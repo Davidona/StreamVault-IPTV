@@ -1262,4 +1262,5 @@
     <string name="settings_quality_saved_limit_provider">整个提供商</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s(所有版本)</string>
     <string name="settings_quality_saved_limit_unknown">该项目已不在列表中</string>
+    <string name="settings_live_timeshift_dash_note">对于 DASH 频道，直播回退会再下载一次视频流，因此会消耗额外流量，并多占用一个服务商连接。</string>
 </resources>

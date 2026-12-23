@@ -1262,4 +1262,5 @@
     <string name="settings_quality_saved_limit_provider">Provedor inteiro</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (todas as versões)</string>
     <string name="settings_quality_saved_limit_unknown">O item não está mais na lista</string>
+    <string name="settings_live_timeshift_dash_note">Nos canais DASH, o retrocesso em direto transfere a emissão uma segunda vez. Gasta dados adicionais e mais uma ligação ao fornecedor.</string>
 </resources>

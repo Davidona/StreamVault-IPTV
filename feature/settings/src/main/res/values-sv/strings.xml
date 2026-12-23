@@ -1266,4 +1266,5 @@
     <string name="settings_quality_saved_limit_provider">Hela leverantören</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (alla versioner)</string>
     <string name="settings_quality_saved_limit_unknown">Objektet finns inte kvar i listan</string>
+    <string name="settings_live_timeshift_dash_note">På DASH-kanaler hämtar livespolningen strömmen en gång till. Det använder extra data och ytterligare en anslutning hos leverantören.</string>
 </resources>

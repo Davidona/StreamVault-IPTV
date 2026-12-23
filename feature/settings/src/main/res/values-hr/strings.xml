@@ -1267,4 +1267,5 @@
     <string name="settings_quality_saved_limit_provider">Cijeli pružatelj</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (sve verzije)</string>
     <string name="settings_quality_saved_limit_unknown">Stavka više nije na popisu</string>
+    <string name="settings_live_timeshift_dash_note">Na DASH kanalima premotavanje uživo preuzima stream još jednom. Troši dodatne podatke i još jednu vezu s pružateljem.</string>
 </resources>

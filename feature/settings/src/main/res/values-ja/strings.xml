@@ -1264,4 +1264,5 @@
     <string name="settings_quality_saved_limit_provider">プロバイダー全体</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s(すべてのバージョン)</string>
     <string name="settings_quality_saved_limit_unknown">このアイテムはリストにありません</string>
+    <string name="settings_live_timeshift_dash_note">DASHチャンネルでは、ライブ巻き戻しのためにストリームをもう一度ダウンロードします。追加の通信量と、プロバイダーへの接続がもう1つ必要です。</string>
 </resources>

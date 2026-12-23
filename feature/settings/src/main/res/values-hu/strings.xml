@@ -1266,4 +1266,5 @@
     <string name="settings_quality_saved_limit_provider">Teljes szolgáltató</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (minden verzió)</string>
     <string name="settings_quality_saved_limit_unknown">A tétel már nincs a listában</string>
+    <string name="settings_live_timeshift_dash_note">DASH-csatornákon az élő visszatekerés másodszor is letölti az adást. Ez több adatot és még egy szolgáltatói kapcsolatot használ.</string>
 </resources>

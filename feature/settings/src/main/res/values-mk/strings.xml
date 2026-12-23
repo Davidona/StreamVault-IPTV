@@ -1264,4 +1264,5 @@
     <string name="settings_quality_saved_limit_provider">Целиот провајдер</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (сите верзии)</string>
     <string name="settings_quality_saved_limit_unknown">Ставката веќе не е на листата</string>
+    <string name="settings_live_timeshift_dash_note">Кај DASH каналите, премотувањето во живо го презема преносот уште еднаш. Троши дополнителни податоци и уште една врска кон давателот.</string>
 </resources>

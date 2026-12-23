@@ -1266,4 +1266,5 @@
     <string name="settings_quality_saved_limit_provider">Seluruh penyedia</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (semua versi)</string>
     <string name="settings_quality_saved_limit_unknown">Item tidak lagi ada dalam daftar</string>
+    <string name="settings_live_timeshift_dash_note">Pada saluran DASH, putar ulang langsung mengunduh siaran untuk kedua kalinya. Ini memakai data tambahan dan satu koneksi penyedia lagi.</string>
 </resources>

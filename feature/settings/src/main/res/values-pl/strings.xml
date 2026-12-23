@@ -1272,4 +1272,5 @@
     <string name="settings_quality_saved_limit_provider">Cały dostawca</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (wszystkie wersje)</string>
     <string name="settings_quality_saved_limit_unknown">Element nie znajduje się już na liście</string>
+    <string name="settings_live_timeshift_dash_note">Na kanałach DASH przewijanie na żywo pobiera strumień po raz drugi. Zużywa to dodatkowe dane i jeszcze jedno połączenie z dostawcą.</string>
 </resources>

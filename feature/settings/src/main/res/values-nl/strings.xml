@@ -1266,4 +1266,5 @@
     <string name="settings_quality_saved_limit_provider">Hele aanbieder</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (alle versies)</string>
     <string name="settings_quality_saved_limit_unknown">Item staat niet meer in de lijst</string>
+    <string name="settings_live_timeshift_dash_note">Op DASH-zenders downloadt live terugspoelen de stream een tweede keer. Dat kost extra data en nog een verbinding met de provider.</string>
 </resources>

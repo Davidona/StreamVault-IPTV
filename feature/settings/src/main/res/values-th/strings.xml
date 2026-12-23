@@ -1261,4 +1261,5 @@
     <string name="settings_quality_saved_limit_provider">ผู้ให้บริการทั้งหมด</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (ทุกเวอร์ชัน)</string>
     <string name="settings_quality_saved_limit_unknown">รายการนี้ไม่อยู่ในรายการแล้ว</string>
+    <string name="settings_live_timeshift_dash_note">ในช่อง DASH การย้อนดูสดจะดาวน์โหลดสตรีมเป็นครั้งที่สอง จึงใช้ข้อมูลเพิ่มและใช้การเชื่อมต่อกับผู้ให้บริการอีกหนึ่งรายการ</string>
 </resources>

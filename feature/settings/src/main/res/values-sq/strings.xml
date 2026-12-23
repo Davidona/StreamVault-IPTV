@@ -1264,4 +1264,5 @@
     <string name="settings_quality_saved_limit_provider">I gjithë ofruesi</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (të gjitha versionet)</string>
     <string name="settings_quality_saved_limit_unknown">Elementi nuk është më në listë</string>
+    <string name="settings_live_timeshift_dash_note">Në kanalet DASH, kthimi mbrapa i drejtpërdrejtë e shkarkon transmetimin për herë të dytë. Përdor të dhëna shtesë dhe edhe një lidhje me ofruesin.</string>
 </resources>
