@@ -328,6 +328,7 @@ All notable product changes are recorded in this document.
 - A guide download that stops part way no longer removes the later days of the programme guide, and is downloaded again on the next refresh.
 - A guide you add without choosing a timezone now loads even if its times have no timezone; they are read as UTC.
 - The last programme before midnight, and programmes with a broken end time, are no longer missing from the guide.
+- Programme pictures in the guide are no longer replaced by rating or actor icons.
 
 ## [1.3.0]
 

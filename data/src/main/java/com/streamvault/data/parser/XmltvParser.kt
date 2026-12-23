@@ -358,6 +358,7 @@ class XmltvParser {
         var currentRating: String? = null
         var inRating = false
         var inProgramme = false
+        var programmeDepth = 0
         var currentTag: String? = null
         var parsedCount = 0
         val stopInference = StopInference<Program>(
@@ -377,6 +378,7 @@ class XmltvParser {
                         when (parser.name) {
                             "programme" -> {
                                 inProgramme = true
+                                programmeDepth = parser.depth
                                 currentChannelId = parser.getAttributeValue(null, "channel")?.trim()
                                 currentStart = parseDate(parser.getAttributeValue(null, "start"), parsingZoneId, dateIssues)
                                 currentEnd = parseDate(parser.getAttributeValue(null, "stop"), parsingZoneId, dateIssues)
@@ -409,7 +411,8 @@ class XmltvParser {
                                 }
                             }
                             "icon" -> {
-                                if (inProgramme) {
+                                // Icons inside <rating> or <credits> are badges, not the artwork.
+                                if (inProgramme && parser.depth == programmeDepth + 1) {
                                     currentImageUrl = parser.getAttributeValue(null, "src")
                                 }
                             }

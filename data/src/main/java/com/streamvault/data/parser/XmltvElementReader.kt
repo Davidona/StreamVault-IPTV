@@ -46,6 +46,7 @@ internal class XmltvElementReader(
 
     // Programme state
     private var inProgramme = false
+    private var programmeDepth = 0
     private var currentChannelId: String? = null
     private var currentTitle: String? = null
     private var currentDescription: String? = null
@@ -137,13 +138,15 @@ internal class XmltvElementReader(
     private fun startIcon() {
         if (inChannel) {
             channelIconUrl = parser.getAttributeValue(null, "src")
-        } else if (inProgramme) {
+        } else if (inProgramme && parser.depth == programmeDepth + 1) {
+            // Icons inside <rating> or <credits> are badges, not the artwork.
             currentImageUrl = parser.getAttributeValue(null, "src")
         }
     }
 
     private fun startProgramme() {
         inProgramme = true
+        programmeDepth = parser.depth
         currentChannelId = parser.getAttributeValue(null, "channel")?.trim()
         currentStart = parseDate(parser.getAttributeValue(null, "start"))
         currentEnd = parseDate(parser.getAttributeValue(null, "stop"))
