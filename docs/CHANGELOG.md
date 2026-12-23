@@ -303,6 +303,7 @@ All notable product changes are recorded in this document.
 - Internal: releases can no longer be published unsigned, from the wrong branch or over an existing version.
 - Opening a playlist from a file manager no longer lands in backup restore, and unsupported files get a clear message.
 - Downloads and plugin installs no longer fail on devices whose external storage is not available.
+- Internal: a test now catches a sync worker that stops passing on cancellation.
 
 ## [1.3.0]
 
