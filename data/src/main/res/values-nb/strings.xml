@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Noen innstillinger for rekkefølgen på direktesendt TV kunne ikke gjenopprettes.</string>
+    <string name="opensubtitles_download_quota_used">Du har brukt opp dagens nedlastingskvote hos OpenSubtitles.</string>
     <string name="recording_failure_channel_name">Mislykkede opptak</string>
     <string name="recording_failure_channel_description">Varsler når et planlagt opptak mislykkes</string>
     <string name="recording_failure_title">Opptaket mislyktes: %1$s</string>

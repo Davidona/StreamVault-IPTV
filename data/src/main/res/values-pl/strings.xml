@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Nie udało się przywrócić niektórych ustawień kolejności kanałów na żywo.</string>
+    <string name="opensubtitles_download_quota_used">Wykorzystano dzisiejszy limit pobierania z OpenSubtitles.</string>
     <string name="recording_failure_channel_name">Nieudane nagrania</string>
     <string name="recording_failure_channel_description">Powiadomienia o niepowodzeniu zaplanowanego nagrania</string>
     <string name="recording_failure_title">Nagranie nie powiodło się: %1$s</string>

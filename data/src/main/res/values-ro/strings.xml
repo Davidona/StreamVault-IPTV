@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Unele setări privind ordinea canalelor TV în direct nu au putut fi restaurate.</string>
+    <string name="opensubtitles_download_quota_used">Ați folosit toată cota de descărcări OpenSubtitles pentru azi.</string>
     <string name="recording_failure_channel_name">Înregistrări eșuate</string>
     <string name="recording_failure_channel_description">Alerte când o înregistrare programată eșuează</string>
     <string name="recording_failure_title">Înregistrarea a eșuat: %1$s</string>

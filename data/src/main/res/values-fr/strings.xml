@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Certains réglages de classement des chaînes de télévision en direct sont impossibles à restaurer.</string>
+    <string name="opensubtitles_download_quota_used">Vous avez épuisé votre quota de téléchargements OpenSubtitles pour aujourd’hui.</string>
     <string name="recording_failure_channel_name">Échecs d\'enregistrement</string>
     <string name="recording_failure_channel_description">Alertes lorsqu\'un enregistrement programmé échoue</string>
     <string name="recording_failure_title">Échec de l\'enregistrement : %1$s</string>

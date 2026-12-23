@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">无法恢复部分直播电视排序设置。</string>
+    <string name="opensubtitles_download_quota_used">今天的 OpenSubtitles 下载额度已用完。</string>
     <string name="recording_failure_channel_name">录制失败</string>
     <string name="recording_failure_channel_description">计划录制失败时发出提醒</string>
     <string name="recording_failure_title">录制失败：%1$s</string>

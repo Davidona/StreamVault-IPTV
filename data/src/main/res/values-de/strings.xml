@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Einige Einstellungen zur Reihenfolge des Live-TVs konnten nicht wiederhergestellt werden.</string>
+    <string name="opensubtitles_download_quota_used">Dein heutiges Download-Kontingent bei OpenSubtitles ist aufgebraucht.</string>
     <string name="recording_failure_channel_name">Fehlgeschlagene Aufnahmen</string>
     <string name="recording_failure_channel_description">Hinweise, wenn eine geplante Aufnahme fehlschlägt</string>
     <string name="recording_failure_title">Aufnahme fehlgeschlagen: %1$s</string>

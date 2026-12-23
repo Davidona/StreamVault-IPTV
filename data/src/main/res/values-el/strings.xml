@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Δεν ήταν δυνατή η επαναφορά ορισμένων ρυθμίσεων ταξινόμησης ζωντανής τηλεόρασης.</string>
+    <string name="opensubtitles_download_quota_used">Εξαντλήσατε το σημερινό όριο λήψεων του OpenSubtitles.</string>
     <string name="recording_failure_channel_name">Αποτυχίες εγγραφής</string>
     <string name="recording_failure_channel_description">Ειδοποιήσεις όταν αποτυγχάνει μια προγραμματισμένη εγγραφή</string>
     <string name="recording_failure_title">Η εγγραφή απέτυχε: %1$s</string>

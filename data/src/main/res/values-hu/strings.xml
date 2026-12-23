@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Néhány élő tévécsatorna-sorrend beállítást nem sikerült visszaállítani.</string>
+    <string name="opensubtitles_download_quota_used">A mai OpenSubtitles letöltési keretet felhasználta.</string>
     <string name="recording_failure_channel_name">Sikertelen felvételek</string>
     <string name="recording_failure_channel_description">Értesítések, ha egy ütemezett felvétel meghiúsul</string>
     <string name="recording_failure_title">A felvétel sikertelen: %1$s</string>

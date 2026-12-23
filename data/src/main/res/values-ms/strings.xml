@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Beberapa tetapan susunan TV Langsung tidak dapat dipulihkan.</string>
+    <string name="opensubtitles_download_quota_used">Kuota muat turun OpenSubtitles anda untuk hari ini telah habis.</string>
     <string name="recording_failure_channel_name">Rakaman gagal</string>
     <string name="recording_failure_channel_description">Makluman apabila rakaman berjadual gagal</string>
     <string name="recording_failure_title">Rakaman gagal: %1$s</string>

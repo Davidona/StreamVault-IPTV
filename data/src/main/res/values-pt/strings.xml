@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Não foi possível restaurar algumas configurações de ordenação da TV ao vivo.</string>
+    <string name="opensubtitles_download_quota_used">Sua cota de downloads do OpenSubtitles para hoje acabou.</string>
     <string name="recording_failure_channel_name">Falhas de gravação</string>
     <string name="recording_failure_channel_description">Alertas quando uma gravação agendada falha</string>
     <string name="recording_failure_title">Falha na gravação: %1$s</string>

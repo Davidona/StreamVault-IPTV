@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">लाइव टीवी के क्रम की कुछ सेटिंग बहाल नहीं की जा सकीं।</string>
+    <string name="opensubtitles_download_quota_used">आज के लिए आपकी OpenSubtitles डाउनलोड सीमा पूरी हो चुकी है।</string>
     <string name="recording_failure_channel_name">विफल रिकॉर्डिंग</string>
     <string name="recording_failure_channel_description">शेड्यूल की गई रिकॉर्डिंग विफल होने पर अलर्ट</string>
     <string name="recording_failure_title">रिकॉर्डिंग विफल रही: %1$s</string>

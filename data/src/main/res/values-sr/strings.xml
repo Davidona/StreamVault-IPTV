@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Нека подешавања редоследа ТВ канала уживо нису могла да се обнове.</string>
+    <string name="opensubtitles_download_quota_used">Искористили сте данашњу квоту преузимања са OpenSubtitles.</string>
     <string name="recording_failure_channel_name">Неуспела снимања</string>
     <string name="recording_failure_channel_description">Обавештења када заказано снимање не успе</string>
     <string name="recording_failure_title">Снимање није успело: %1$s</string>

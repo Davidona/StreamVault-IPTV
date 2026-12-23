@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">일부 실시간 TV 정렬 설정을 복원하지 못했습니다.</string>
+    <string name="opensubtitles_download_quota_used">오늘의 OpenSubtitles 다운로드 한도를 모두 사용했습니다.</string>
     <string name="recording_failure_channel_name">녹화 실패</string>
     <string name="recording_failure_channel_description">예약된 녹화가 실패하면 알려 드립니다</string>
     <string name="recording_failure_title">녹화 실패: %1$s</string>

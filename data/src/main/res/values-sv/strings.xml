@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Det gick inte att återställa vissa inställningar för ordningen på direktsänd tv.</string>
+    <string name="opensubtitles_download_quota_used">Din nedladdningskvot hos OpenSubtitles för idag är slut.</string>
     <string name="recording_failure_channel_name">Misslyckade inspelningar</string>
     <string name="recording_failure_channel_description">Aviseringar när en schemalagd inspelning misslyckas</string>
     <string name="recording_failure_title">Inspelningen misslyckades: %1$s</string>

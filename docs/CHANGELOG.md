@@ -426,6 +426,7 @@ All notable product changes are recorded in this document.
 - You can now load .vtt, .ass and .ssa subtitle files from your device, not only .srt.
 - Add-on subtitles in WebVTT or ASS format now show even when their address has no file ending, and you get a message when a subtitle cannot be loaded.
 - Online subtitle search now finds specials and titles that carry a provider tag such as "EN - " or "|FR|".
+- When your OpenSubtitles daily download limit is used up you now get a clear message instead of an HTTP error.
 
 ## [1.3.0]
 

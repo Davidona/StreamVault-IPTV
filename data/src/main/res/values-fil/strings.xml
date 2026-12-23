@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Hindi naibalik ang ilang setting ng pagkakasunod-sunod ng Live TV.</string>
+    <string name="opensubtitles_download_quota_used">Naubos na ang iyong OpenSubtitles download allowance para sa araw na ito.</string>
     <string name="recording_failure_channel_name">Mga nabigong recording</string>
     <string name="recording_failure_channel_description">Mga alerto kapag nabigo ang naka-iskedyul na recording</string>
     <string name="recording_failure_title">Nabigo ang recording: %1$s</string>

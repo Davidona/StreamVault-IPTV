@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Някои настройки за подреждане на телевизионните канали не можаха да бъдат възстановени.</string>
+    <string name="opensubtitles_download_quota_used">Дневният ви лимит за изтегляне от OpenSubtitles е изчерпан.</string>
     <string name="recording_failure_channel_name">Неуспешни записи</string>
     <string name="recording_failure_channel_description">Известия, когато планиран запис е неуспешен</string>
     <string name="recording_failure_title">Записът е неуспешен: %1$s</string>

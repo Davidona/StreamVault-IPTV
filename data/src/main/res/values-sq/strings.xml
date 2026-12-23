@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Disa cilësime të renditjes së kanaleve të drejtpërdrejta nuk mund të riktheheshin.</string>
+    <string name="opensubtitles_download_quota_used">Keni shpenzuar kuotën e sotme të shkarkimeve nga OpenSubtitles.</string>
     <string name="recording_failure_channel_name">Regjistrime të dështuara</string>
     <string name="recording_failure_channel_description">Njoftime kur një regjistrim i planifikuar dështon</string>
     <string name="recording_failure_title">Regjistrimi dështoi: %1$s</string>

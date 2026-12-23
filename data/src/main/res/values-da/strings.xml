@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Nogle indstillinger for rækkefølgen af direkte tv kunne ikke gendannes.</string>
+    <string name="opensubtitles_download_quota_used">Din daglige downloadkvote hos OpenSubtitles er brugt op.</string>
     <string name="recording_failure_channel_name">Mislykkede optagelser</string>
     <string name="recording_failure_channel_description">Underretninger, når en planlagt optagelse mislykkes</string>
     <string name="recording_failure_title">Optagelsen mislykkedes: %1$s</string>

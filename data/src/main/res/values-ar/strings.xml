@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">تعذرت استعادة بعض إعدادات ترتيب البث التلفزيوني المباشر.</string>
+    <string name="opensubtitles_download_quota_used">تم استهلاك حصة التنزيل من OpenSubtitles لهذا اليوم.</string>
     <string name="recording_failure_channel_name">إخفاقات التسجيل</string>
     <string name="recording_failure_channel_description">تنبيهات عند فشل تسجيل مجدول</string>
     <string name="recording_failure_title">فشل التسجيل: %1$s</string>

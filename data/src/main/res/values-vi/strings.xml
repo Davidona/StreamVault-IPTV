@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Không thể khôi phục một số cài đặt thứ tự truyền hình trực tiếp.</string>
+    <string name="opensubtitles_download_quota_used">Bạn đã dùng hết hạn mức tải xuống OpenSubtitles của hôm nay.</string>
     <string name="recording_failure_channel_name">Bản ghi thất bại</string>
     <string name="recording_failure_channel_description">Cảnh báo khi bản ghi đã lên lịch thất bại</string>
     <string name="recording_failure_title">Ghi thất bại: %1$s</string>

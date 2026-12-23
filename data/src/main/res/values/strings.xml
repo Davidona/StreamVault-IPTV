@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Some Live TV ordering settings could not be restored.</string>
+    <string name="opensubtitles_download_quota_used">Your OpenSubtitles download allowance is used for today.</string>
     <string name="recording_failure_channel_name">Recording failures</string>
     <string name="recording_failure_channel_description">Alerts when a scheduled recording fails</string>
     <string name="recording_failure_title">Recording failed: %1$s</string>

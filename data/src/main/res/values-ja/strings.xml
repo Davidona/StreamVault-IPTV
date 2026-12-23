@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">ライブTVの並び順設定の一部を復元できませんでした。</string>
+    <string name="opensubtitles_download_quota_used">本日の OpenSubtitles のダウンロード上限に達しました。</string>
     <string name="recording_failure_channel_name">録画の失敗</string>
     <string name="recording_failure_channel_description">予約録画が失敗したときの通知</string>
     <string name="recording_failure_title">録画に失敗しました: %1$s</string>

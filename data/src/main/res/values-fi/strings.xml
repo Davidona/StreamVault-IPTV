@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Joidenkin suoran TV:n järjestysasetusten palauttaminen epäonnistui.</string>
+    <string name="opensubtitles_download_quota_used">Tämän päivän OpenSubtitles-latauskiintiösi on käytetty.</string>
     <string name="recording_failure_channel_name">Epäonnistuneet tallennukset</string>
     <string name="recording_failure_channel_description">Ilmoitukset, kun ajastettu tallennus epäonnistuu</string>
     <string name="recording_failure_title">Tallennus epäonnistui: %1$s</string>

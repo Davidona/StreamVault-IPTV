@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">بازیابی برخی از تنظیمات ترتیب تلویزیون زنده ممکن نشد.</string>
+    <string name="opensubtitles_download_quota_used">سهمیه دانلود امروز شما در OpenSubtitles تمام شده است.</string>
     <string name="recording_failure_channel_name">ضبط‌های ناموفق</string>
     <string name="recording_failure_channel_description">هشدار هنگام ناموفق بودن ضبط زمان‌بندی‌شده</string>
     <string name="recording_failure_title">ضبط ناموفق بود: %1$s</string>

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Не удалось восстановить некоторые настройки порядка телеканалов.</string>
+    <string name="opensubtitles_download_quota_used">Дневной лимит загрузок OpenSubtitles исчерпан.</string>
     <string name="recording_failure_channel_name">Сбои записи</string>
     <string name="recording_failure_channel_description">Уведомления о сбое запланированной записи</string>
     <string name="recording_failure_title">Не удалось записать: %1$s</string>

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Bazı Canlı TV sıralama ayarları geri yüklenemedi.</string>
+    <string name="opensubtitles_download_quota_used">OpenSubtitles için bugünkü indirme hakkınız doldu.</string>
     <string name="recording_failure_channel_name">Başarısız kayıtlar</string>
     <string name="recording_failure_channel_description">Zamanlanmış bir kayıt başarısız olduğunda uyarılar</string>
     <string name="recording_failure_title">Kayıt başarısız oldu: %1$s</string>

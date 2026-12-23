@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">ไม่สามารถคืนค่าการตั้งค่าลำดับทีวีสดบางรายการได้</string>
+    <string name="opensubtitles_download_quota_used">คุณใช้โควตาดาวน์โหลดของ OpenSubtitles สำหรับวันนี้หมดแล้ว</string>
     <string name="recording_failure_channel_name">การบันทึกที่ล้มเหลว</string>
     <string name="recording_failure_channel_description">แจ้งเตือนเมื่อการบันทึกตามกำหนดล้มเหลว</string>
     <string name="recording_failure_title">บันทึกไม่สำเร็จ: %1$s</string>

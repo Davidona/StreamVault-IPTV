@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Některá nastavení řazení živého vysílání se nepodařilo obnovit.</string>
+    <string name="opensubtitles_download_quota_used">Dnešní limit stahování z OpenSubtitles je vyčerpán.</string>
     <string name="recording_failure_channel_name">Selhání nahrávání</string>
     <string name="recording_failure_channel_description">Upozornění, když naplánované nahrávání selže</string>
     <string name="recording_failure_title">Nahrávání selhalo: %1$s</string>

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Neke postavke redoslijeda TV kanala uživo nije bilo moguće vratiti.</string>
+    <string name="opensubtitles_download_quota_used">Iskoristili ste današnju kvotu preuzimanja s OpenSubtitlesa.</string>
     <string name="recording_failure_channel_name">Neuspjela snimanja</string>
     <string name="recording_failure_channel_description">Obavijesti kada zakazano snimanje ne uspije</string>
     <string name="recording_failure_title">Snimanje nije uspjelo: %1$s</string>

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Non è stato possibile ripristinare alcune impostazioni di ordinamento dei canali TV in diretta.</string>
+    <string name="opensubtitles_download_quota_used">Hai esaurito la quota di download di OpenSubtitles per oggi.</string>
     <string name="recording_failure_channel_name">Registrazioni non riuscite</string>
     <string name="recording_failure_channel_description">Avvisi quando una registrazione programmata non riesce</string>
     <string name="recording_failure_title">Registrazione non riuscita: %1$s</string>

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Sommige instellingen voor de volgorde van live-tv konden niet worden hersteld.</string>
+    <string name="opensubtitles_download_quota_used">Je downloadtegoed bij OpenSubtitles voor vandaag is op.</string>
     <string name="recording_failure_channel_name">Mislukte opnamen</string>
     <string name="recording_failure_channel_description">Meldingen wanneer een geplande opname mislukt</string>
     <string name="recording_failure_title">Opname mislukt: %1$s</string>

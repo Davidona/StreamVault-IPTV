@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">לא ניתן היה לשחזר חלק מהגדרות הסידור של הטלוויזיה בשידור חי.</string>
+    <string name="opensubtitles_download_quota_used">מכסת ההורדות שלך מ-OpenSubtitles להיום נוצלה.</string>
     <string name="recording_failure_channel_name">הקלטות שנכשלו</string>
     <string name="recording_failure_channel_description">התראות כשהקלטה מתוזמנת נכשלת</string>
     <string name="recording_failure_title">ההקלטה נכשלה: %1$s</string>
