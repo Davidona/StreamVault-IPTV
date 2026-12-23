@@ -250,6 +250,11 @@
     <string name="live_sports_on_now">Şu an</string>
     <string name="live_sports_live_badge">CANLI</string>
     <string name="live_sports_status_unconfirmed">Başladı, doğrulanmadı</string>
+    <string name="live_sports_status_suspended">Durduruldu</string>
+    <string name="live_sports_status_delayed">Gecikti</string>
+    <string name="live_sports_status_postponed">Ertelendi</string>
+    <string name="live_sports_status_cancelled">İptal edildi</string>
+    <string name="live_sports_status_finished">Sona erdi</string>
     <string name="live_sports_empty_title">Bu rehberde spor etkinliği yok</string>
     <string name="live_sports_empty_message">Bu görünüme uyan spor etkinlikleri burada gösterilir.</string>
     <string name="live_sports_loading">Spor etkinlikleri aranıyor…</string>

@@ -250,6 +250,11 @@
     <string name="live_sports_on_now">Сейчас</string>
     <string name="live_sports_live_badge">В ЭФИРЕ</string>
     <string name="live_sports_status_unconfirmed">Начался, не подтверждено</string>
+    <string name="live_sports_status_suspended">Приостановлен</string>
+    <string name="live_sports_status_delayed">Задерживается</string>
+    <string name="live_sports_status_postponed">Перенесён</string>
+    <string name="live_sports_status_cancelled">Отменён</string>
+    <string name="live_sports_status_finished">Завершён</string>
     <string name="live_sports_empty_title">В этой программе нет спортивных событий</string>
     <string name="live_sports_empty_message">Здесь появятся спортивные события, подходящие для этого режима.</string>
     <string name="live_sports_loading">Поиск спортивных событий…</string>

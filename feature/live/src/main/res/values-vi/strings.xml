@@ -250,6 +250,11 @@
     <string name="live_sports_on_now">Đang phát</string>
     <string name="live_sports_live_badge">TRỰC TIẾP</string>
     <string name="live_sports_status_unconfirmed">Đã bắt đầu, chưa xác nhận</string>
+    <string name="live_sports_status_suspended">Tạm dừng</string>
+    <string name="live_sports_status_delayed">Bị hoãn giờ</string>
+    <string name="live_sports_status_postponed">Hoãn</string>
+    <string name="live_sports_status_cancelled">Đã hủy</string>
+    <string name="live_sports_status_finished">Đã kết thúc</string>
     <string name="live_sports_empty_title">Không có sự kiện thể thao trong hướng dẫn này</string>
     <string name="live_sports_empty_message">Các sự kiện thể thao phù hợp với chế độ xem này sẽ xuất hiện ở đây.</string>
     <string name="live_sports_loading">Đang tìm sự kiện thể thao…</string>

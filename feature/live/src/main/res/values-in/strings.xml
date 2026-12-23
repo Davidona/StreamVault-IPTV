@@ -250,6 +250,11 @@
     <string name="live_sports_on_now">Sedang tayang</string>
     <string name="live_sports_live_badge">LANGSUNG</string>
     <string name="live_sports_status_unconfirmed">Dimulai, belum dikonfirmasi</string>
+    <string name="live_sports_status_suspended">Dihentikan</string>
+    <string name="live_sports_status_delayed">Tertunda</string>
+    <string name="live_sports_status_postponed">Ditunda</string>
+    <string name="live_sports_status_cancelled">Dibatalkan</string>
+    <string name="live_sports_status_finished">Selesai</string>
     <string name="live_sports_empty_title">Tidak ada acara olahraga di panduan ini</string>
     <string name="live_sports_empty_message">Acara olahraga yang cocok dengan tampilan ini akan muncul di sini.</string>
     <string name="live_sports_loading">Mencari acara olahraga…</string>

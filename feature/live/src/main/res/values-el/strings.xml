@@ -250,6 +250,11 @@
     <string name="live_sports_on_now">Τώρα</string>
     <string name="live_sports_live_badge">ΖΩΝΤΑΝΑ</string>
     <string name="live_sports_status_unconfirmed">Ξεκίνησε, χωρίς επιβεβαίωση</string>
+    <string name="live_sports_status_suspended">Διακόπηκε</string>
+    <string name="live_sports_status_delayed">Καθυστέρηση</string>
+    <string name="live_sports_status_postponed">Αναβλήθηκε</string>
+    <string name="live_sports_status_cancelled">Ακυρώθηκε</string>
+    <string name="live_sports_status_finished">Έληξε</string>
     <string name="live_sports_empty_title">Δεν υπάρχουν αθλητικά γεγονότα σε αυτόν τον οδηγό</string>
     <string name="live_sports_empty_message">Τα αθλητικά γεγονότα που ταιριάζουν με αυτή την προβολή θα εμφανίζονται εδώ.</string>
     <string name="live_sports_loading">Αναζήτηση αθλητικών γεγονότων…</string>

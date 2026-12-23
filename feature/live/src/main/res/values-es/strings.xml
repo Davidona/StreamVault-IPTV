@@ -250,6 +250,11 @@
     <string name="live_sports_on_now">Ahora</string>
     <string name="live_sports_live_badge">EN DIRECTO</string>
     <string name="live_sports_status_unconfirmed">Iniciado, sin confirmar</string>
+    <string name="live_sports_status_suspended">Suspendido</string>
+    <string name="live_sports_status_delayed">Con retraso</string>
+    <string name="live_sports_status_postponed">Aplazado</string>
+    <string name="live_sports_status_cancelled">Cancelado</string>
+    <string name="live_sports_status_finished">Finalizado</string>
     <string name="live_sports_empty_title">No hay eventos deportivos en esta guía</string>
     <string name="live_sports_empty_message">Aquí aparecerán los eventos deportivos que coincidan con esta vista.</string>
     <string name="live_sports_loading">Buscando eventos deportivos…</string>

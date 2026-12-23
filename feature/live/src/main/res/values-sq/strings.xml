@@ -250,6 +250,11 @@
     <string name="live_sports_on_now">Tani</string>
     <string name="live_sports_live_badge">DREJTPËRDREJT</string>
     <string name="live_sports_status_unconfirmed">Filloi, e pakonfirmuar</string>
+    <string name="live_sports_status_suspended">Pezulluar</string>
+    <string name="live_sports_status_delayed">Vonuar</string>
+    <string name="live_sports_status_postponed">Shtyrë</string>
+    <string name="live_sports_status_cancelled">Anuluar</string>
+    <string name="live_sports_status_finished">Përfunduar</string>
     <string name="live_sports_empty_title">Nuk ka ngjarje sportive në këtë udhëzues</string>
     <string name="live_sports_empty_message">Ngjarjet sportive që përputhen me këtë pamje do të shfaqen këtu.</string>
     <string name="live_sports_loading">Po kërkohen ngjarje sportive…</string>

@@ -250,6 +250,11 @@
     <string name="live_sports_on_now">지금 방송 중</string>
     <string name="live_sports_live_badge">생방송</string>
     <string name="live_sports_status_unconfirmed">시작됨, 미확인</string>
+    <string name="live_sports_status_suspended">중단</string>
+    <string name="live_sports_status_delayed">지연</string>
+    <string name="live_sports_status_postponed">연기</string>
+    <string name="live_sports_status_cancelled">취소</string>
+    <string name="live_sports_status_finished">종료</string>
     <string name="live_sports_empty_title">이 편성표에 스포츠 경기가 없습니다</string>
     <string name="live_sports_empty_message">이 보기와 일치하는 스포츠 경기가 여기에 표시됩니다.</string>
     <string name="live_sports_loading">스포츠 경기를 찾는 중…</string>

@@ -250,6 +250,11 @@
     <string name="live_sports_on_now">Nu</string>
     <string name="live_sports_live_badge">DIREKT</string>
     <string name="live_sports_status_unconfirmed">Startad, obekräftad</string>
+    <string name="live_sports_status_suspended">Avbruten</string>
+    <string name="live_sports_status_delayed">Försenad</string>
+    <string name="live_sports_status_postponed">Uppskjuten</string>
+    <string name="live_sports_status_cancelled">Inställd</string>
+    <string name="live_sports_status_finished">Avslutad</string>
     <string name="live_sports_empty_title">Inga sportevenemang i den här guiden</string>
     <string name="live_sports_empty_message">Sportevenemang som matchar den här vyn visas här.</string>
     <string name="live_sports_loading">Söker efter sportevenemang…</string>

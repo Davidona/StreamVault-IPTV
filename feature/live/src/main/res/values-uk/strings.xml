@@ -250,6 +250,11 @@
     <string name="live_sports_on_now">Зараз</string>
     <string name="live_sports_live_badge">НАЖИВО</string>
     <string name="live_sports_status_unconfirmed">Почався, не підтверджено</string>
+    <string name="live_sports_status_suspended">Призупинено</string>
+    <string name="live_sports_status_delayed">Затримується</string>
+    <string name="live_sports_status_postponed">Перенесено</string>
+    <string name="live_sports_status_cancelled">Скасовано</string>
+    <string name="live_sports_status_finished">Завершено</string>
     <string name="live_sports_empty_title">У цьому довіднику немає спортивних подій</string>
     <string name="live_sports_empty_message">Тут будуть спортивні події, що відповідають цьому режиму.</string>
     <string name="live_sports_loading">Пошук спортивних подій…</string>

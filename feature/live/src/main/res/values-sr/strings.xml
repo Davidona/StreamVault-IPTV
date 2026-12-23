@@ -250,6 +250,11 @@
     <string name="live_sports_on_now">Сада</string>
     <string name="live_sports_live_badge">УЖИВО</string>
     <string name="live_sports_status_unconfirmed">Почело, непотврђено</string>
+    <string name="live_sports_status_suspended">Прекинуто</string>
+    <string name="live_sports_status_delayed">Касни</string>
+    <string name="live_sports_status_postponed">Одложено</string>
+    <string name="live_sports_status_cancelled">Отказано</string>
+    <string name="live_sports_status_finished">Завршено</string>
     <string name="live_sports_empty_title">Нема спортских догађаја у овом водичу</string>
     <string name="live_sports_empty_message">Овде ће се приказивати спортски догађаји који одговарају овом приказу.</string>
     <string name="live_sports_loading">Траже се спортски догађаји…</string>

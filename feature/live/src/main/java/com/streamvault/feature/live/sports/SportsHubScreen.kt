@@ -86,8 +86,6 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
 import com.streamvault.domain.sports.provider.ProviderAttributionFormat
-import com.streamvault.domain.sports.provider.ProviderGameState
-import com.streamvault.domain.sports.provider.ProviderGameStatus
 import androidx.tv.material3.Text
 import kotlinx.coroutines.delay
 import com.streamvault.core.ui.components.streamcheck.StreamCheckBadge
@@ -568,19 +566,6 @@ private fun EventEyebrow(event: SportsEvent, isLive: Boolean) {
         }
         SportsProviderCredits(event)
     }
-}
-
-/** The line beside the league that says how the match stands. */
-@Composable
-internal fun sportsStatusText(status: ProviderGameStatus): String {
-    if (status.state == ProviderGameState.STARTED_UNCONFIRMED) {
-        return stringResource(R.string.live_sports_status_unconfirmed)
-    }
-    return listOfNotNull(status.period, status.clock, status.detail)
-        .map(String::trim)
-        .filter(String::isNotEmpty)
-        .distinct()
-        .joinToString(" · ")
 }
 
 @Composable

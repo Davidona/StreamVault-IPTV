@@ -250,6 +250,11 @@
     <string name="live_sports_on_now">正在播出</string>
     <string name="live_sports_live_badge">直播中</string>
     <string name="live_sports_status_unconfirmed">已開賽，未確認</string>
+    <string name="live_sports_status_suspended">中斷</string>
+    <string name="live_sports_status_delayed">延後開賽</string>
+    <string name="live_sports_status_postponed">延期</string>
+    <string name="live_sports_status_cancelled">取消</string>
+    <string name="live_sports_status_finished">已結束</string>
     <string name="live_sports_empty_title">節目指南中沒有體育賽事</string>
     <string name="live_sports_empty_message">符合此檢視條件的體育賽事會顯示在這裡。</string>
     <string name="live_sports_loading">正在尋找體育賽事…</string>

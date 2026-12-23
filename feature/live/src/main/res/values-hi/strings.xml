@@ -250,6 +250,11 @@
     <string name="live_sports_on_now">अभी</string>
     <string name="live_sports_live_badge">लाइव</string>
     <string name="live_sports_status_unconfirmed">शुरू, पुष्टि नहीं</string>
+    <string name="live_sports_status_suspended">निलंबित</string>
+    <string name="live_sports_status_delayed">देरी से</string>
+    <string name="live_sports_status_postponed">स्थगित</string>
+    <string name="live_sports_status_cancelled">रद्द</string>
+    <string name="live_sports_status_finished">समाप्त</string>
     <string name="live_sports_empty_title">इस गाइड में कोई खेल आयोजन नहीं है</string>
     <string name="live_sports_empty_message">इस दृश्य से मेल खाने वाले खेल आयोजन यहाँ दिखाई देंगे।</string>
     <string name="live_sports_loading">खेल आयोजनों को खोजा जा रहा है…</string>
