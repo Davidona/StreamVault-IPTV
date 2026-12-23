@@ -58,7 +58,7 @@
     <string name="nav_live_tv">TV uživo</string>
     <string name="notification_permission_recording_alert_required">Omogućite obavijesti za StreamVault da biste primali upozorenja o neuspješnim snimanjima.</string>
     <string name="notification_permission_reminder_required">Omogućite obavijesti za StreamVault da biste primali podsjetnike za emisije.</string>
-    <string name="player_action_cast">Cast</string>
+    <string name="player_action_cast">Emitiraj</string>
     <string name="player_action_diagnostics">Dijagnostika</string>
     <string name="player_action_format">Format</string>
     <string name="player_action_group">Grupa</string>
@@ -110,7 +110,7 @@
     <string name="player_browse_guide_catchup">Pregledaj vodič</string>
     <string name="player_buffering">Međuspremanje...</string>
     <string name="player_cancel_scheduled_recording">Otkaži zakazano</string>
-    <string name="player_cast">Cast</string>
+    <string name="player_cast">Emitiraj</string>
     <string name="player_catchup_badge">Catch-up</string>
     <string name="player_catchup_options">Catch-up</string>
     <string name="player_channel_list_hint">Odaberite kanal za trenutačno prebacivanje. Tipka Natrag zatvara popis.</string>
@@ -241,7 +241,7 @@
     <string name="player_skip_outro">Preskoči odjavnu špicu</string>
     <string name="player_selected">Odabrano</string>
     <string name="player_stats">Statistika</string>
-    <string name="player_stop_casting">Zaustavi Cast</string>
+    <string name="player_stop_casting">Zaustavi emitiranje</string>
     <string name="player_stop_playback_after">Zaustavi reprodukciju nakon</string>
     <string name="player_stop_recording">Zaustavi snimanje</string>
     <string name="player_stop_timer_status">Zaustavljanje za %1$s</string>

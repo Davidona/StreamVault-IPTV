@@ -56,7 +56,7 @@
     <string name="nav_live_tv">लाइव TV</string>
     <string name="notification_permission_recording_alert_required">रिकॉर्डिंग विफलता अलर्ट पाने के लिए StreamVault की सूचनाएँ सक्षम करें।</string>
     <string name="notification_permission_reminder_required">कार्यक्रम रिमाइंडर पाने के लिए StreamVault की सूचनाएँ सक्षम करें।</string>
-    <string name="player_action_cast">Cast</string>
+    <string name="player_action_cast">कास्ट</string>
     <string name="player_action_diagnostics">डायग्नोस्टिक्स</string>
     <string name="player_action_format">फ़ॉर्मेट</string>
     <string name="player_action_group">समूह</string>
@@ -108,7 +108,7 @@
     <string name="player_browse_guide_catchup">गाइड ब्राउज़ करें</string>
     <string name="player_buffering">बफ़र हो रहा है...</string>
     <string name="player_cancel_scheduled_recording">शेड्यूल रद्द करें</string>
-    <string name="player_cast">Cast</string>
+    <string name="player_cast">कास्ट</string>
     <string name="player_catchup_badge">कैच-अप</string>
     <string name="player_catchup_options">कैच-अप</string>
     <string name="player_channel_list_hint">तुरंत ट्यून करने के लिए चैनल चुनें। बैक दबाने पर सूची बंद हो जाती है।</string>
@@ -239,7 +239,7 @@
     <string name="player_skip_outro">आउट्रो छोड़ें</string>
     <string name="player_selected">चयनित</string>
     <string name="player_stats">आंकड़े</string>
-    <string name="player_stop_casting">Cast बंद करें</string>
+    <string name="player_stop_casting">कास्ट रोकें</string>
     <string name="player_stop_playback_after">इसके बाद प्लेबैक बंद करें</string>
     <string name="player_stop_recording">रिकॉर्डिंग बंद करें</string>
     <string name="player_stop_timer_status">%1$s में बंद होगा</string>

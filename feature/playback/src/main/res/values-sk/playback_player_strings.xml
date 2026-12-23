@@ -60,7 +60,7 @@
     <string name="nav_live_tv">Živé TV</string>
     <string name="notification_permission_recording_alert_required">Povoľte oznámenia pre StreamVault, aby ste dostávali upozornenia na zlyhanie nahrávania.</string>
     <string name="notification_permission_reminder_required">Povoľte oznámenia pre StreamVault, aby ste dostávali pripomienky programov.</string>
-    <string name="player_action_cast">Cast</string>
+    <string name="player_action_cast">Vysielať</string>
     <string name="player_action_diagnostics">Diagnostika</string>
     <string name="player_action_format">Formát</string>
     <string name="player_action_group">Skupina</string>
@@ -112,7 +112,7 @@
     <string name="player_browse_guide_catchup">Prehľadávať program</string>
     <string name="player_buffering">Načítavanie...</string>
     <string name="player_cancel_scheduled_recording">Zrušiť naplánované</string>
-    <string name="player_cast">Cast</string>
+    <string name="player_cast">Vysielať</string>
     <string name="player_catchup_badge">Archív</string>
     <string name="player_catchup_options">Archív</string>
     <string name="player_channel_list_hint">Vyberte kanál a okamžite ho naladíte. Späť zavrie zoznam.</string>
@@ -243,7 +243,7 @@
     <string name="player_skip_outro">Preskočiť záver</string>
     <string name="player_selected">Vybrané</string>
     <string name="player_stats">Štatistiky</string>
-    <string name="player_stop_casting">Zastaviť Cast</string>
+    <string name="player_stop_casting">Zastaviť vysielanie</string>
     <string name="player_stop_playback_after">Zastaviť prehrávanie po</string>
     <string name="player_stop_recording">Zastaviť nahrávanie</string>
     <string name="player_stop_timer_status">Zastaví sa o %1$s</string>

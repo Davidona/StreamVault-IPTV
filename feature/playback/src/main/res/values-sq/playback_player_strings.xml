@@ -56,7 +56,7 @@
     <string name="nav_live_tv">TV drejtpërdrejt</string>
     <string name="notification_permission_recording_alert_required">Aktivizo njoftimet për StreamVault që të marrësh alarme për dështimet e regjistrimeve.</string>
     <string name="notification_permission_reminder_required">Aktivizo njoftimet për StreamVault që të marrësh kujtues për programet.</string>
-    <string name="player_action_cast">Cast</string>
+    <string name="player_action_cast">Transmeto</string>
     <string name="player_action_diagnostics">Diagnostifikimi</string>
     <string name="player_action_format">Formati</string>
     <string name="player_action_group">Grupi</string>
@@ -108,7 +108,7 @@
     <string name="player_browse_guide_catchup">Shfleto guidën</string>
     <string name="player_buffering">Duke u ngarkuar...</string>
     <string name="player_cancel_scheduled_recording">Anulo të planifikuarën</string>
-    <string name="player_cast">Cast</string>
+    <string name="player_cast">Transmeto</string>
     <string name="player_catchup_badge">Catch-up</string>
     <string name="player_catchup_options">Catch-up</string>
     <string name="player_channel_list_hint">Zgjidh një kanal për ta hapur menjëherë. Kthehu për ta mbyllur listën.</string>

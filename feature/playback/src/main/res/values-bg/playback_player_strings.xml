@@ -56,7 +56,7 @@
     <string name="nav_live_tv">Телевизия на живо</string>
     <string name="notification_permission_recording_alert_required">Разрешете известия за StreamVault, за да получавате предупреждения за неуспешен запис.</string>
     <string name="notification_permission_reminder_required">Разрешете известия за StreamVault, за да получавате напомняния за предавания.</string>
-    <string name="player_action_cast">Cast</string>
+    <string name="player_action_cast">Излъчи</string>
     <string name="player_action_diagnostics">Диагностика</string>
     <string name="player_action_format">Формат</string>
     <string name="player_action_group">Група</string>
@@ -108,7 +108,7 @@
     <string name="player_browse_guide_catchup">Преглед на справочника</string>
     <string name="player_buffering">Буфериране...</string>
     <string name="player_cancel_scheduled_recording">Отмяна на планирания запис</string>
-    <string name="player_cast">Cast</string>
+    <string name="player_cast">Излъчи</string>
     <string name="player_catchup_badge">Гледане назад</string>
     <string name="player_catchup_options">Гледане назад</string>
     <string name="player_channel_list_hint">Изберете канал за незабавно превключване. Назад затваря списъка.</string>
@@ -239,7 +239,7 @@
     <string name="player_skip_outro">Пропусни края</string>
     <string name="player_selected">Избрано</string>
     <string name="player_stats">Статистика</string>
-    <string name="player_stop_casting">Спиране на Cast</string>
+    <string name="player_stop_casting">Спиране на излъчването</string>
     <string name="player_stop_playback_after">Спиране на възпроизвеждането след</string>
     <string name="player_stop_recording">Спри записа</string>
     <string name="player_stop_timer_status">Спиране след %1$s</string>

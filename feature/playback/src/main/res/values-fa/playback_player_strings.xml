@@ -56,7 +56,7 @@
     <string name="nav_live_tv">تلویزیون زنده</string>
     <string name="notification_permission_recording_alert_required">برای دریافت هشدارهای شکست ضبط، اعلانهای StreamVault را فعال کنید.</string>
     <string name="notification_permission_reminder_required">برای دریافت یادآورهای برنامه، اعلانهای StreamVault را فعال کنید.</string>
-    <string name="player_action_cast">Cast</string>
+    <string name="player_action_cast">ارسال</string>
     <string name="player_action_diagnostics">عیبیابی</string>
     <string name="player_action_format">قالب</string>
     <string name="player_action_group">گروه</string>
@@ -108,7 +108,7 @@
     <string name="player_browse_guide_catchup">مرور راهنما</string>
     <string name="player_buffering">در حال بارگذاری...</string>
     <string name="player_cancel_scheduled_recording">لغو زمانبندی</string>
-    <string name="player_cast">Cast</string>
+    <string name="player_cast">ارسال</string>
     <string name="player_catchup_badge">تماشای تأخیری</string>
     <string name="player_catchup_options">تماشای تأخیری</string>
     <string name="player_channel_list_hint">برای پخش فوری، یک کانال انتخاب کنید. دکمه بازگشت فهرست را میبندد.</string>
@@ -239,7 +239,7 @@
     <string name="player_skip_outro">پرش از پایانبندی</string>
     <string name="player_selected">انتخابشده</string>
     <string name="player_stats">آمار</string>
-    <string name="player_stop_casting">توقف Cast</string>
+    <string name="player_stop_casting">توقف ارسال</string>
     <string name="player_stop_playback_after">توقف پخش پس از</string>
     <string name="player_stop_recording">توقف ضبط</string>
     <string name="player_stop_timer_status">توقف در %1$s</string>

@@ -176,7 +176,7 @@
     <string name="player_seek_forward_10">+10s</string>
     <string name="player_selected">נבחר</string>
     <string name="player_stats">סטטיסטיקות</string>
-    <string name="player_stop_casting">תפסיק להטיל</string>
+    <string name="player_stop_casting">הפסקת ההעברה</string>
     <string name="player_stop_playback_after">עצור ניגון לאחר</string>
     <string name="player_stop_recording">עצור את ההקלטה</string>
     <string name="player_stop_timer_status">עצור בעוד %1$s</string>

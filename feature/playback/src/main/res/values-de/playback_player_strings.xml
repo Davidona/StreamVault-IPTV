@@ -173,7 +173,7 @@
     <string name="player_seek_forward_10">+10s</string>
     <string name="player_selected">Ausgewählt</string>
     <string name="player_stats">Statistiken</string>
-    <string name="player_stop_casting">Stoppen Sie das Casting</string>
+    <string name="player_stop_casting">Casting beenden</string>
     <string name="player_stop_playback_after">Wiedergabe stoppen nach</string>
     <string name="player_stop_recording">Stoppen Sie die Aufnahme</string>
     <string name="player_stop_timer_status">Stopp in %1$s</string>

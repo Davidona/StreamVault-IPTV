@@ -54,7 +54,7 @@
     <string name="nav_live_tv">TV Langsung</string>
     <string name="notification_permission_recording_alert_required">Dayakan pemberitahuan untuk StreamVault untuk menerima makluman kegagalan rakaman.</string>
     <string name="notification_permission_reminder_required">Dayakan pemberitahuan untuk StreamVault untuk menerima peringatan program.</string>
-    <string name="player_action_cast">Cast</string>
+    <string name="player_action_cast">Hantar</string>
     <string name="player_action_diagnostics">Diagnostik</string>
     <string name="player_action_format">Format</string>
     <string name="player_action_group">Kumpulan</string>
@@ -106,7 +106,7 @@
     <string name="player_browse_guide_catchup">Layari Panduan</string>
     <string name="player_buffering">Penimbalan...</string>
     <string name="player_cancel_scheduled_recording">Batal Dijadualkan</string>
-    <string name="player_cast">Cast</string>
+    <string name="player_cast">Hantar</string>
     <string name="player_catchup_badge">Catch-up</string>
     <string name="player_catchup_options">Catch-up</string>
     <string name="player_channel_list_hint">Pilih saluran untuk menala serta-merta. Kembali menutup senarai.</string>
@@ -237,7 +237,7 @@
     <string name="player_skip_outro">Langkau Outro</string>
     <string name="player_selected">Dipilih</string>
     <string name="player_stats">Statistik</string>
-    <string name="player_stop_casting">Hentikan Cast</string>
+    <string name="player_stop_casting">Henti menghantar</string>
     <string name="player_stop_playback_after">Hentikan Main Balik Selepas</string>
     <string name="player_stop_recording">Hentikan Rakaman</string>
     <string name="player_stop_timer_status">Berhenti dalam %1$s</string>

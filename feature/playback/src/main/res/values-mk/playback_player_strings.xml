@@ -56,7 +56,7 @@
     <string name="nav_live_tv">ТВ во живо</string>
     <string name="notification_permission_recording_alert_required">Овозможете известувања за StreamVault за да добивате предупредувања за неуспешно снимање.</string>
     <string name="notification_permission_reminder_required">Овозможете известувања за StreamVault за да добивате потсетници за програми.</string>
-    <string name="player_action_cast">Cast</string>
+    <string name="player_action_cast">Емитувај</string>
     <string name="player_action_diagnostics">Дијагностика</string>
     <string name="player_action_format">Формат</string>
     <string name="player_action_group">Група</string>
@@ -108,7 +108,7 @@
     <string name="player_browse_guide_catchup">Прегледај водич</string>
     <string name="player_buffering">Се вчитува...</string>
     <string name="player_cancel_scheduled_recording">Откажи закажано</string>
-    <string name="player_cast">Cast</string>
+    <string name="player_cast">Емитувај</string>
     <string name="player_catchup_badge">Catch-up</string>
     <string name="player_catchup_options">Catch-up</string>
     <string name="player_channel_list_hint">Изберете канал за моментално префрлање. Назад ја затвора листата.</string>
@@ -239,7 +239,7 @@
     <string name="player_skip_outro">Прескокни аутро</string>
     <string name="player_selected">Избрано</string>
     <string name="player_stats">Статистика</string>
-    <string name="player_stop_casting">Прекини Cast</string>
+    <string name="player_stop_casting">Запри го емитувањето</string>
     <string name="player_stop_playback_after">Запри репродукција по</string>
     <string name="player_stop_recording">Запри снимање</string>
     <string name="player_stop_timer_status">Запирање за %1$s</string>

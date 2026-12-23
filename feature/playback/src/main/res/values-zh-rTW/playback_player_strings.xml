@@ -54,7 +54,7 @@
     <string name="nav_live_tv">直播電視</string>
     <string name="notification_permission_recording_alert_required">為 StreamVault 啟用通知，以接收錄影失敗警示。</string>
     <string name="notification_permission_reminder_required">為 StreamVault 啟用通知，以接收節目提醒。</string>
-    <string name="player_action_cast">Cast</string>
+    <string name="player_action_cast">投放</string>
     <string name="player_action_diagnostics">診斷</string>
     <string name="player_action_format">格式</string>
     <string name="player_action_group">群組</string>
@@ -106,7 +106,7 @@
     <string name="player_browse_guide_catchup">瀏覽節目表</string>
     <string name="player_buffering">緩衝中...</string>
     <string name="player_cancel_scheduled_recording">取消已排程</string>
-    <string name="player_cast">Cast</string>
+    <string name="player_cast">投放</string>
     <string name="player_catchup_badge">回看</string>
     <string name="player_catchup_options">回看</string>
     <string name="player_channel_list_hint">選擇頻道即可立即轉台。按返回鍵可關閉清單。</string>
