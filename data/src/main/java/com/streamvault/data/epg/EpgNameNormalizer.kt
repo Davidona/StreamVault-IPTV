@@ -13,8 +13,14 @@ import java.util.Locale
  */
 object EpgNameNormalizer {
 
-    /** Quality/codec tags that say nothing about which channel a name refers to. */
-    private val genericTokenRegex = Regex("fhd|uhd|hd|sd|hq|4k|8k|hevc")
+    /**
+     * Quality/codec tags and "+1" style time shifts, which say nothing about which channel a name
+     * refers to.
+     */
+    private val genericTokenRegex = Regex("fhd|uhd|hd|sd|hq|4k|8k|hevc|plus(?=\\d)")
+
+    /** A "+" written directly after a quality tag ("RTL HD+") marks the tag, not another channel. */
+    private val qualityPlusRegex = Regex("\\b(fhd|uhd|hd|sd|4k|8k)\\+(?!\\d)")
 
     // One letter keeps short real names such as "M6" or "W9" matchable.
     private const val MIN_DISTINCTIVE_LETTERS = 1
@@ -25,12 +31,16 @@ object EpgNameNormalizer {
      * - strip accents from Latin letters only (other scripts keep their marks,
      *   e.g. Cyrillic "й" stays distinct from "и")
      * - keep Unicode letters and digits of every script, drop everything else
+     * - except "+", which reads as "plus": "Canal+" is "Canal Plus", and "ITV +1" is not "ITV1"
      *
      * Example: "BBC One HD" → "bbconehd", "НТВ HD" → "нтвhd"
      */
     fun normalize(name: String): String {
         if (name.isBlank()) return ""
-        val decomposed = Normalizer.normalize(name.lowercase(Locale.ROOT), Normalizer.Form.NFD)
+        val spelled = name.lowercase(Locale.ROOT)
+            .replace(qualityPlusRegex, "$1")
+            .replace("+", "plus")
+        val decomposed = Normalizer.normalize(spelled, Normalizer.Form.NFD)
         val builder = StringBuilder(decomposed.length)
         var previousBaseIsLatin = false
         var index = 0

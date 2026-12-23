@@ -148,6 +148,7 @@ All notable product changes are recorded in this document.
 - Quick Connect can now sign you back into a saved Jellyfin account, including from the edit screen.
 - Editing a playlist provider with a get.php link no longer changes it into a different kind of provider.
 - A channel matched by hand to a guide source that you turn off or remove now uses another guide instead of old data; the match returns when the source does.
+- "+1" channels no longer get the guide of the channel without the delay, and names with "+" now match names that spell out "Plus".
 
 ## [1.3.0]
 
