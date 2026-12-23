@@ -311,6 +311,7 @@ All notable product changes are recorded in this document.
 - Updating the Live TV guide for very large channel lists uses much less memory on TV boxes.
 - Channels that need a plugin now play from Live Channels as they do in the app.
 - Sound the device can play beyond its advertised limits, such as some multichannel audio, is no longer reported as unsupported or missing from the audio menu.
+- Forced subtitles for foreign dialogue now show even when the video has no track in your saved subtitle language.
 
 ## [1.3.0]
 

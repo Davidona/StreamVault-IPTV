@@ -150,6 +150,20 @@ class PlayerTrackControllerAudioPreferenceEdgeCasesTest {
     }
 
     @Test
+    fun `a saved subtitle language that is missing leaves text to the forced track policy`() {
+        controller.onTracksChanged(tracks)
+
+        controller.setVodTrackPreferences(
+            player,
+            VodTrackPreferences(subtitle = VodTrackPreference(language = "fr"))
+        )
+
+        assertThat(parameters.disabledTrackTypes).doesNotContain(C.TRACK_TYPE_TEXT)
+        assertThat(parameters.preferredTextLanguages).isEmpty()
+        assertThat(parameters.selectTextByDefault).isFalse()
+    }
+
+    @Test
     fun `another title does not get an earlier manual choice`() {
         controller.onMediaPrepared("first", sameContent = false)
         controller.onTracksChanged(tracks)

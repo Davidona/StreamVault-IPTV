@@ -177,9 +177,16 @@ class PlayerTrackController(
             val waitingForExternal = preference.externalSubtitleDownloadId != null &&
                 preference.trackId.isNullOrBlank()
             builder.clearOverridesOfType(C.TRACK_TYPE_TEXT)
-            if (preference.disabled || waitingForExternal || selected == null) {
+            if (preference.disabled || waitingForExternal) {
                 builder.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
                 _availableSubtitleTracks.update { tracks -> tracks.map { it.copy(isSelected = false) } }
+            } else if (selected == null) {
+                // The saved subtitle is not in this video. Choose as without a preference, so forced lines show.
+                builder.setPreferredTextLanguage(null)
+                builder.applyPreferredTextTrackPolicy(
+                    resolvePreferredTextTrackPolicy(null, context.areSystemCaptionsEnabled()),
+                    context
+                )
             } else {
                 findOverride(player.currentTracks, C.TRACK_TYPE_TEXT, selected.id)?.let { override ->
                     builder
