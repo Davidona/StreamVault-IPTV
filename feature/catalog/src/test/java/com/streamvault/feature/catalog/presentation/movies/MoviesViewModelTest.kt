@@ -118,6 +118,7 @@ class MoviesViewModelTest {
         accountState: MutableStateFlow<TraktAccountState> = MutableStateFlow(TraktAccountState()),
         customLists: com.streamvault.domain.trakt.TraktCustomLists = FakeTraktCustomLists(),
         combinedProfile: CombinedM3uProfile? = null,
+        combinedProfiles: Flow<List<CombinedM3uProfile>> = flowOf(listOfNotNull(combinedProfile)),
     ): MoviesViewModel {
         val account: TraktAccount = mock()
         whenever(account.state).thenReturn(accountState)
@@ -141,7 +142,7 @@ class MoviesViewModelTest {
                     whenever(combined.getActiveLiveSource()).thenReturn(
                         flowOf(combinedProfile?.let { ActiveLiveSource.CombinedM3uSource(it.id) })
                     )
-                    whenever(combined.getProfiles()).thenReturn(flowOf(listOfNotNull(combinedProfile)))
+                    whenever(combined.getProfiles()).thenReturn(combinedProfiles)
                 }
             ),
             parentalControlManager = parentalControlManager,
@@ -328,6 +329,50 @@ class MoviesViewModelTest {
             advanceTimeBy(1_000)
             runCurrent()
             assertThat(viewModel.uiState.value.selectedCategoryItems.map { it.id }).containsExactly(7L)
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
+    @Test
+    fun `a member added to a combined source brings its hidden categories along`() = runTest(scheduler) {
+        stubCommon()
+        val other = provider.copy(id = 2L, name = "Other")
+        whenever(providerRepository.getProviders()).thenReturn(flowOf(listOf(provider, other)))
+        val first = CombinedM3uProfileMember(profileId = 3L, providerId = 1L, priority = 0)
+        val profile = CombinedM3uProfile(
+            id = 3L,
+            name = "Both",
+            options = CombinedSourceOptions(includeMovies = true),
+            members = listOf(first)
+        )
+        val profiles = MutableStateFlow(listOf(profile))
+        val scope = CombinedVodScope.scopeId(profile.id)
+        val kept = CombinedVodScope.categoryId(1L, 5L)
+        val hidden = CombinedVodScope.categoryId(2L, 6L)
+        whenever(preferencesRepository.getHiddenCategoryIds(2L, ContentType.MOVIE)).thenReturn(flowOf(setOf(6L)))
+        whenever(favoriteRepository.getAllFavorites(any<List<Long>>(), any())).thenReturn(flowOf(emptyList()))
+        whenever(getCustomCategories.invoke(any<List<Long>>(), any())).thenReturn(flowOf(emptyList()))
+        whenever(repository.getCategories(scope))
+            .thenReturn(flowOf(listOf(category.copy(id = kept), category.copy(id = hidden))))
+        whenever(repository.getCategoryItemCounts(scope)).thenReturn(flowOf(mapOf(kept to 1, hidden to 1)))
+        whenever(repository.getLibraryCount(scope)).thenReturn(flowOf(2))
+        whenever(repository.getCategoryPreviewRows(any(), any(), any())).thenReturn(flowOf(emptyMap()))
+
+        val viewModel = createViewModel(combinedProfile = profile, combinedProfiles = profiles)
+        try {
+            advanceTimeBy(1_000)
+            runCurrent()
+            assertThat(viewModel.uiState.value.providerCategories.map { it.id }).containsExactly(kept, hidden)
+
+            profiles.value = listOf(
+                profile.copy(
+                    members = listOf(first, CombinedM3uProfileMember(profileId = 3L, providerId = 2L, priority = 1))
+                )
+            )
+            advanceTimeBy(1_000)
+            runCurrent()
+            assertThat(viewModel.uiState.value.providerCategories.map { it.id }).containsExactly(kept)
         } finally {
             viewModel.viewModelScope.cancel()
         }

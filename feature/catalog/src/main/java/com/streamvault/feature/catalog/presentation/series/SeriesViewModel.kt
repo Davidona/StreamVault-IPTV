@@ -184,8 +184,10 @@ class SeriesViewModel @Inject constructor(
         .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
     private val sectionProvider = sectionSource
         .onEach { section -> currentSection = section }
-        .map { section -> section?.scopeProvider() }
+        // A combined source keeps its scope when a member is added or removed, so compare the members too.
+        .map { section -> section?.scopeProvider() to section?.memberProviderIds }
         .distinctUntilChanged()
+        .map { (provider, _) -> provider }
 
     /** Provider names for tiles, only when this section spans more than one provider. */
     val providerLabels: StateFlow<Map<Long, String>> = sectionSource
@@ -221,8 +223,9 @@ class SeriesViewModel @Inject constructor(
 
     private val catalogSnapshots = sectionProvider
         .filterNotNull()
-        .map { it.id }
+        .map { it.id to membersOf(it.id) }
         .distinctUntilChanged()
+        .map { (id, _) -> id }
         .toVodCountsSnapshots(
             categories = { id -> seriesRepository.getCategories(id) },
             categoryCounts = { id -> seriesRepository.getCategoryItemCounts(id) },
