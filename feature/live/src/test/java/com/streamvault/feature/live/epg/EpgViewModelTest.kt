@@ -446,7 +446,27 @@ class EpgViewModelTest {
     }
 
     @Test
+    fun `a name match beyond the loaded page shows its external guide schedule`() = runTest {
+        val provider = Provider(id = 1L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://provider.example.com")
+        val channels = (1L..200L).map {
+            Channel(id = it, name = if (it == 150L) "Zebra" else "Channel $it", providerId = provider.id, streamId = it)
+        }
+        configureGuide(provider, channels)
+        stubPrograms(provider, setOf(150L))
+        val viewModel = createViewModel()
+        waitForUiState { viewModel.uiState.value.loadedChannelCount == 60 }
+
+        viewModel.updateProgramSearchQuery("Zebra")
+
+        waitForUiState { viewModel.uiState.value.channels.map { it.id } == listOf(150L) }
+        val row = viewModel.uiState.value.channels.single()
+        assertThat(viewModel.uiState.value.programsByChannel[row.guideRowKey()].orEmpty().map { it.title })
+            .containsExactly("Program 150")
+    }
+
+    @Test
     fun `focus restore to a far channel loads its page in one request`() = runTest {
+
         val provider = Provider(id = 1L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://provider.example.com")
         val channels = (1L..1000L).map { Channel(id = it, name = "Channel $it", providerId = provider.id, streamId = it) }
         configureGuide(provider, channels)
@@ -554,7 +574,8 @@ class EpgViewModelTest {
         val before = programQueryCount()
         viewModel.updateProgramSearchQuery("n")
         testDispatcher.scheduler.advanceUntilIdle()
-        assertThat(programQueryCount() - before).isEqualTo(0)
+        // Only the shown matches are read, never the 600 rows of the skipped pages.
+        assertThat(programQueryIds().drop(before).flatten().size).isAtMost(EpgViewModel.MAX_CHANNELS)
     }
 
     @Test

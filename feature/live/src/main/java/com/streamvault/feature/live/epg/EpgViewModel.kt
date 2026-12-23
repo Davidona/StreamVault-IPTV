@@ -2731,37 +2731,9 @@ class EpgViewModel @Inject constructor(
             val lookupKey = channel.guideRowKey()
             lookupKey in metadataMatchedLookupKeys && lookupKey !in baseSnapshot.baseProgramsByChannel
         }
-        val missingMetadataPrograms = if (missingMetadataChannels.isEmpty()) {
-            emptyMap()
-        } else {
-            buildMap<String, List<Program>> {
-                searchProviderScopes(baseSnapshot, missingMetadataChannels, isCombinedScope)
-                    .forEach { (providerId, providerChannels) ->
-                        val providerKeys = providerChannels
-                            .flatMap { channel -> channel.providerProgramLookupKeys() }
-                            .distinct()
-                        if (providerKeys.isEmpty()) return@forEach
-                        val (fetchStart, fetchEnd) = providerChannels.storedGuideWindowFor(
-                            baseSnapshot.guideWindowStart,
-                            baseSnapshot.guideWindowEnd
-                        )
-                        val providerPrograms = epgRepository.getProgramsForChannelsSnapshot(
-                            providerId = providerId,
-                            channelIds = providerKeys,
-                            startTime = fetchStart,
-                            endTime = fetchEnd
-                        )
-                        putAll(
-                            mapProviderProgramsByGuideKey(
-                                providerChannels,
-                                providerPrograms,
-                                baseSnapshot.guideWindowStart,
-                                baseSnapshot.guideWindowEnd
-                            )
-                        )
-                    }
-            }
-        }
+        // The same resolved-then-provider load as the grid, so external XMLTV guides are included.
+        val missingMetadataPrograms =
+            loadGuideProgramsForSnapshot(baseSnapshot, missingMetadataChannels).programsByChannel
 
         val matchedPrograms = matchedLookupKeys.associateWith { lookupKey ->
             if (lookupKey in metadataMatchedLookupKeys) {

@@ -199,6 +199,7 @@ All notable product changes are recorded in this document.
 - Coming back to Live TV from the Guide or Multi-view no longer jumps back to an older category.
 - Channel up/down and the player's channel list now follow the same order as the Live list when only some channels have numbers.
 - A guide filter no longer says there are no channels just because the first 60 channels do not match.
+- Searching the guide by channel name no longer shows "No schedule" for channels whose guide comes from an external XMLTV source.
 
 ## [1.3.0]
 
