@@ -96,6 +96,7 @@ fun LiveHomeDialogsHost(
                 onPendingUnlockCategoryChange(null)
                 onPendingUnlockChannelChange(null)
                 onPendingUnlockSplitChannelChange(null)
+                onPendingLockToggleCategoryChange(null)
             },
             onPinEntered = { pin ->
                 scope.launch {

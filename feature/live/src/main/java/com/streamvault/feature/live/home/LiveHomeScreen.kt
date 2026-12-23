@@ -302,6 +302,7 @@ fun LiveHomeScreen(
                 pendingUnlockCategory = null
                 pendingUnlockChannel = null
                 pendingUnlockSplitChannel = null
+                pendingLockToggleCategory = null
             }
             pendingSplitPlannerChannel != null -> pendingSplitPlannerChannel = null
             uiState.showDeleteGroupDialog -> viewModel.cancelDeleteGroup()
