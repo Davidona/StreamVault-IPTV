@@ -222,7 +222,10 @@ class SeriesViewModel @Inject constructor(
         .toVodCountsSnapshots(
             categories = { id -> seriesRepository.getCategories(id) },
             categoryCounts = { id -> seriesRepository.getCategoryItemCounts(id) },
-            libraryCount = { id -> seriesRepository.getLibraryCount(id) }
+            libraryCount = { id -> seriesRepository.getLibraryCount(id) },
+            hiddenCategoryIds = { id ->
+                preferencesRepository.observeHiddenVodCategoryIds(id, membersOf(id), ContentType.SERIES)
+            }
         )
         .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
 

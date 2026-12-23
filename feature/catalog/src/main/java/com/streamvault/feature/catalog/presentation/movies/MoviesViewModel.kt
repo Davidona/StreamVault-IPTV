@@ -223,7 +223,10 @@ class MoviesViewModel @Inject constructor(
         .toVodCountsSnapshots(
             categories = { id -> movieRepository.getCategories(id) },
             categoryCounts = { id -> movieRepository.getCategoryItemCounts(id) },
-            libraryCount = { id -> movieRepository.getLibraryCount(id) }
+            libraryCount = { id -> movieRepository.getLibraryCount(id) },
+            hiddenCategoryIds = { id ->
+                preferencesRepository.observeHiddenVodCategoryIds(id, membersOf(id), ContentType.MOVIE)
+            }
         )
         .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
 

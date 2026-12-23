@@ -207,6 +207,7 @@ All notable product changes are recorded in this document.
 - An open series page no longer jumps back to a loading screen, losing your season and focus, when a sync finishes in the background.
 - Sorting by rating no longer hides movies and series that have no rating; they are listed after the rated ones.
 - Sorting by release date in Favorites, groups, Trakt lists, combined sources and unified VOD no longer puts titles without a date first.
+- The "Browse all" count in Movies and Series no longer includes titles from hidden categories.
 
 ## [1.3.0]
 
