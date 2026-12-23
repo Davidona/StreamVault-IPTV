@@ -107,6 +107,7 @@
     <string name="downloads_delete_file_unreachable">已从列表中移除。无法访问该文件，因此它可能仍在存储设备上。</string>
     <string name="downloads_free_space">可用：%1$s</string>
     <string name="plugins_field_required">%1$s 为必填项</string>
+    <string name="plugins_field_out_of_range">允许范围：%1$s</string>
     <string name="downloads_pin_title">输入 PIN</string>
     <string name="downloads_pin_cancel">取消</string>
     <string name="downloads_pin_incorrect">PIN 错误</string>

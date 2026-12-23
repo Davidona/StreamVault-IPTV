@@ -113,6 +113,7 @@
     <string name="downloads_delete_file_unreachable">Retiré de la liste. Le fichier était inaccessible, il est donc peut-être toujours sur le support.</string>
     <string name="downloads_free_space">Libre : %1$s</string>
     <string name="plugins_field_required">Le champ %1$s est obligatoire</string>
+    <string name="plugins_field_out_of_range">Plage autorisée : %1$s</string>
     <string name="downloads_pin_title">Entrez le code PIN</string>
     <string name="downloads_pin_cancel">Annuler</string>
     <string name="downloads_pin_incorrect">Code PIN incorrect</string>

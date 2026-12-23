@@ -109,6 +109,7 @@
     <string name="downloads_delete_file_unreachable">Borttagen från listan. Filen kunde inte nås, så den kan finnas kvar på enheten.</string>
     <string name="downloads_free_space">Ledigt: %1$s</string>
     <string name="plugins_field_required">%1$s måste anges</string>
+    <string name="plugins_field_out_of_range">Tillåtet intervall: %1$s</string>
     <string name="downloads_pin_title">Ange PIN-kod</string>
     <string name="downloads_pin_cancel">Avbryt</string>
     <string name="downloads_pin_incorrect">Felaktig PIN-kod</string>

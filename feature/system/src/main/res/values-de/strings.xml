@@ -109,6 +109,7 @@
     <string name="downloads_delete_file_unreachable">Aus der Liste entfernt. Die Datei war nicht erreichbar und ist möglicherweise noch auf dem Datenträger.</string>
     <string name="downloads_free_space">Frei: %1$s</string>
     <string name="plugins_field_required">%1$s ist erforderlich</string>
+    <string name="plugins_field_out_of_range">Zulässiger Bereich: %1$s</string>
     <string name="downloads_pin_title">PIN eingeben</string>
     <string name="downloads_pin_cancel">Abbrechen</string>
     <string name="downloads_pin_incorrect">Falsche PIN</string>

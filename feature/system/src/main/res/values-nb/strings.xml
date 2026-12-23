@@ -109,6 +109,7 @@
     <string name="downloads_delete_file_unreachable">Fjernet fra listen. Filen kunne ikke nås, så den kan fortsatt ligge på stasjonen.</string>
     <string name="downloads_free_space">Ledig: %1$s</string>
     <string name="plugins_field_required">%1$s må fylles ut</string>
+    <string name="plugins_field_out_of_range">Tillatt område: %1$s</string>
     <string name="downloads_pin_title">Skriv inn PIN</string>
     <string name="downloads_pin_cancel">Avbryt</string>
     <string name="downloads_pin_incorrect">Feil PIN-kode</string>

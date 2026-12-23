@@ -109,6 +109,7 @@
     <string name="downloads_delete_file_unreachable">Uit de lijst verwijderd. Het bestand was niet bereikbaar en staat mogelijk nog op de schijf.</string>
     <string name="downloads_free_space">Vrij: %1$s</string>
     <string name="plugins_field_required">%1$s is verplicht</string>
+    <string name="plugins_field_out_of_range">Toegestaan bereik: %1$s</string>
     <string name="downloads_pin_title">Voer pincode in</string>
     <string name="downloads_pin_cancel">Annuleer</string>
     <string name="downloads_pin_incorrect">Onjuiste pincode</string>

@@ -488,6 +488,7 @@ All notable product changes are recorded in this document.
 - In the Android Live TV app, radio and other audio-only channels no longer show "tuning" each time they buffer.
 - Changing torrent channels very quickly in the Android Live TV app can no longer leave a torrent running in the background.
 - Updating a plugin that renamed its internal service no longer adds its provider a second time.
+- Plugin settings now reject numbers outside the allowed range and show which range is allowed.
 
 ## [1.3.0]
 

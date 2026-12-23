@@ -107,6 +107,7 @@
     <string name="downloads_delete_file_unreachable">リストから削除しました。ファイルにアクセスできなかったため、ドライブに残っている可能性があります。</string>
     <string name="downloads_free_space">空き: %1$s</string>
     <string name="plugins_field_required">%1$s は必須です</string>
+    <string name="plugins_field_out_of_range">指定できる範囲: %1$s</string>
     <string name="downloads_pin_title">PIN を入力</string>
     <string name="downloads_pin_cancel">キャンセル</string>
     <string name="downloads_pin_incorrect">PINが違います</string>

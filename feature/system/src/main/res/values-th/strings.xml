@@ -107,6 +107,7 @@
     <string name="downloads_delete_file_unreachable">นำออกจากรายการแล้ว เข้าถึงไฟล์ไม่ได้ ไฟล์จึงอาจยังอยู่ในไดรฟ์</string>
     <string name="downloads_free_space">ว่าง: %1$s</string>
     <string name="plugins_field_required">ต้องระบุ %1$s</string>
+    <string name="plugins_field_out_of_range">ช่วงที่อนุญาต: %1$s</string>
     <string name="downloads_pin_title">ป้อน PIN</string>
     <string name="downloads_pin_cancel">ยกเลิก</string>
     <string name="downloads_pin_incorrect">PIN ไม่ถูกต้อง</string>

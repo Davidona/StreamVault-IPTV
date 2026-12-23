@@ -109,6 +109,7 @@
     <string name="downloads_delete_file_unreachable">सूची से हटा दिया गया। फ़ाइल तक नहीं पहुँचा जा सका, इसलिए वह अब भी ड्राइव पर हो सकती है।</string>
     <string name="downloads_free_space">खाली: %1$s</string>
     <string name="plugins_field_required">%1$s आवश्यक है</string>
+    <string name="plugins_field_out_of_range">मान्य सीमा: %1$s</string>
     <string name="downloads_pin_title">PIN दर्ज करें</string>
     <string name="downloads_pin_cancel">रद्द करें</string>
     <string name="downloads_pin_incorrect">गलत PIN</string>

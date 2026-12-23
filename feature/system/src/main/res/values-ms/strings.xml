@@ -108,6 +108,7 @@
     <string name="downloads_delete_file_unreachable">Dialih keluar daripada senarai. Fail tidak dapat dicapai, jadi ia mungkin masih ada pada pemacu.</string>
     <string name="downloads_free_space">Kosong: %1$s</string>
     <string name="plugins_field_required">%1$s diperlukan</string>
+    <string name="plugins_field_out_of_range">Julat yang dibenarkan: %1$s</string>
     <string name="downloads_pin_title">Masukkan PIN</string>
     <string name="downloads_pin_cancel">Batal</string>
     <string name="downloads_pin_incorrect">PIN salah</string>

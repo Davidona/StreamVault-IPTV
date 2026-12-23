@@ -107,6 +107,7 @@
     <string name="downloads_delete_file_unreachable">Đã xóa khỏi danh sách. Không truy cập được tệp nên tệp có thể vẫn còn trên ổ.</string>
     <string name="downloads_free_space">Trống: %1$s</string>
     <string name="plugins_field_required">%1$s là bắt buộc</string>
+    <string name="plugins_field_out_of_range">Phạm vi cho phép: %1$s</string>
     <string name="downloads_pin_title">Nhập mã PIN</string>
     <string name="downloads_pin_cancel">Hủy</string>
     <string name="downloads_pin_incorrect">PIN không đúng</string>

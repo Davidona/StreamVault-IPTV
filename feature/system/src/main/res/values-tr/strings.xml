@@ -109,6 +109,7 @@
     <string name="downloads_delete_file_unreachable">Listeden kaldırıldı. Dosyaya erişilemedi, bu yüzden hâlâ sürücüde olabilir.</string>
     <string name="downloads_free_space">Boş: %1$s</string>
     <string name="plugins_field_required">%1$s alanı zorunludur</string>
+    <string name="plugins_field_out_of_range">İzin verilen aralık: %1$s</string>
     <string name="downloads_pin_title">PIN\'i girin</string>
     <string name="downloads_pin_cancel">İptal</string>
     <string name="downloads_pin_incorrect">PIN yanlış</string>

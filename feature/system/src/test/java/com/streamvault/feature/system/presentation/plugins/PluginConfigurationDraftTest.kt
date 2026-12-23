@@ -69,6 +69,26 @@ class PluginConfigurationDraftTest {
     }
 
     @Test
+    fun numberOutsideItsRangeIsRejectedBeforePluginSave() = runTest {
+        val plugin = pluginFixture()
+        val port = mock<SystemPluginManagementPort>()
+        val snapshot = configurationSnapshot(plugin)
+        wheneverBlocking { port.discoverPlugins() }.thenReturn(listOf(plugin))
+        wheneverBlocking { port.providerSources() }.thenReturn(emptyList())
+        wheneverBlocking { port.loadPluginConfiguration(plugin) }.thenReturn(Result.Success(snapshot))
+
+        val viewModel = PluginsViewModel(port, fakeSystemContext())
+        advanceUntilIdle()
+        viewModel.openPluginConfiguration(plugin)
+        advanceUntilIdle()
+        viewModel.updateConfigurationValue("port", "70000")
+        viewModel.savePluginConfiguration()
+
+        assertThat(viewModel.uiState.value.configuration?.validationErrors)
+            .containsEntry("port", fakeSystemString(R.string.plugins_field_out_of_range, "\u20661 \u2013 65535\u2069"))
+    }
+
+    @Test
     fun validDraftSerializesTypedFieldsAndRefreshesSavedValues() = runTest {
         val plugin = pluginFixture()
         val port = mock<SystemPluginManagementPort>()
@@ -163,7 +183,9 @@ class PluginConfigurationDraftTest {
                                 key = "port",
                                 label = "Port",
                                 type = PluginConfigurationField.TYPE_NUMBER,
-                                required = true
+                                required = true,
+                                min = 1.0,
+                                max = 65535.0
                             ),
                             PluginConfigurationField(
                                 key = "enabled",

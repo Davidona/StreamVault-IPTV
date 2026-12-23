@@ -111,6 +111,7 @@
     <string name="downloads_delete_file_unreachable">Уклоњено са листе. Датотеци није било могуће приступити, па је можда још на диску.</string>
     <string name="downloads_free_space">Слободно: %1$s</string>
     <string name="plugins_field_required">Поље %1$s је обавезно</string>
+    <string name="plugins_field_out_of_range">Дозвољени опсег: %1$s</string>
     <string name="downloads_pin_title">Унесите PIN</string>
     <string name="downloads_pin_cancel">Откажи</string>
     <string name="downloads_pin_incorrect">Погрешан PIN</string>

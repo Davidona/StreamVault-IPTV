@@ -113,6 +113,7 @@
     <string name="downloads_delete_file_unreachable">הוסר מהרשימה. לא הייתה גישה לקובץ, ולכן ייתכן שהוא עדיין בכונן.</string>
     <string name="downloads_free_space">פנוי: %1$s</string>
     <string name="plugins_field_required">השדה %1$s הוא חובה</string>
+    <string name="plugins_field_out_of_range">הטווח המותר: %1$s</string>
     <string name="downloads_pin_title">הזן PIN</string>
     <string name="downloads_pin_cancel">בטל</string>
     <string name="downloads_pin_incorrect">PIN שגוי</string>

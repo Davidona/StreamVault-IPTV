@@ -109,6 +109,7 @@
     <string name="downloads_delete_file_unreachable">Poistettu luettelosta. Tiedostoon ei saatu yhteyttä, joten se voi olla yhä asemalla.</string>
     <string name="downloads_free_space">Vapaana: %1$s</string>
     <string name="plugins_field_required">%1$s on pakollinen</string>
+    <string name="plugins_field_out_of_range">Sallittu väli: %1$s</string>
     <string name="downloads_pin_title">Anna PIN-koodi</string>
     <string name="downloads_pin_cancel">Peruuta</string>
     <string name="downloads_pin_incorrect">Väärä PIN-koodi</string>

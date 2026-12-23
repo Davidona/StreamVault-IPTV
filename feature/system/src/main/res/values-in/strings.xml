@@ -107,6 +107,7 @@
     <string name="downloads_delete_file_unreachable">Dihapus dari daftar. File tidak dapat dijangkau, jadi mungkin masih ada di drive.</string>
     <string name="downloads_free_space">Kosong: %1$s</string>
     <string name="plugins_field_required">%1$s wajib diisi</string>
+    <string name="plugins_field_out_of_range">Rentang yang diizinkan: %1$s</string>
     <string name="downloads_pin_title">Masukkan PIN</string>
     <string name="downloads_pin_cancel">Batalkan</string>
     <string name="downloads_pin_incorrect">PIN salah</string>

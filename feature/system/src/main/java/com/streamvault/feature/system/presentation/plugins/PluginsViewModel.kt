@@ -239,9 +239,11 @@ class PluginsViewModel @Inject constructor(
 
     /** False, with the fields marked, when the draft cannot be saved. */
     private fun checkDraft(configuration: ActivePluginConfiguration): Boolean {
-        val validationErrors = configuration.schema.validate(configuration.draftValues) { label ->
-            appContext.getString(R.string.plugins_field_required, label)
-        }
+        val validationErrors = configuration.schema.validate(
+            configuration.draftValues,
+            requiredMessage = { label -> appContext.getString(R.string.plugins_field_required, label) },
+            rangeMessage = { range -> appContext.getString(R.string.plugins_field_out_of_range, range) }
+        )
         if (validationErrors.isEmpty()) return true
         _uiState.update {
             it.copy(
@@ -364,16 +366,37 @@ private fun PluginConfigurationSchema.toDraftValues(values: JsonObject): Map<Str
 
 private fun PluginConfigurationSchema.validate(
     draftValues: Map<String, String>,
-    requiredMessage: (label: String) -> String
+    requiredMessage: (label: String) -> String,
+    rangeMessage: (range: String) -> String
 ): Map<String, String> =
     fields()
-        .filter { field ->
-            field.required &&
-                !field.readOnly &&
-                field.type != PluginConfigurationField.TYPE_INFO &&
-                draftValues[field.key].orEmpty().isBlank()
+        .filter { !it.readOnly && it.type != PluginConfigurationField.TYPE_INFO }
+        .mapNotNull { field ->
+            val value = draftValues[field.key].orEmpty()
+            when {
+                value.isBlank() -> if (field.required) field.key to requiredMessage(field.label) else null
+                field.isOutOfRange(value) -> field.key to rangeMessage(field.rangeText())
+                else -> null
+            }
         }
-        .associate { it.key to requiredMessage(it.label) }
+        .toMap()
+
+private fun PluginConfigurationField.isOutOfRange(value: String): Boolean {
+    if (type != PluginConfigurationField.TYPE_NUMBER || (min == null && max == null)) return false
+    val number = value.trim().toDoubleOrNull()?.takeIf { it.isFinite() } ?: return true
+    return (min != null && number < min) || (max != null && number > max)
+}
+
+/** The bounds in digits and signs only, kept left to right inside right-to-left text. */
+private fun PluginConfigurationField.rangeText(): String {
+    fun Double.text(): String = java.math.BigDecimal.valueOf(this).stripTrailingZeros().toPlainString()
+    val bounds = when {
+        min == null -> "\u2264 ${max?.text()}"
+        max == null -> "\u2265 ${min.text()}"
+        else -> "${min.text()} \u2013 ${max.text()}"
+    }
+    return "\u2066$bounds\u2069"
+}
 
 private fun PluginConfigurationSchema.toValuesJson(draftValues: Map<String, String>): JsonObject =
     buildJsonObject {

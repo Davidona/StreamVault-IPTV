@@ -113,6 +113,7 @@
     <string name="downloads_delete_file_unreachable">Вилучено зі списку. Файл був недоступний, тому він може й досі бути на накопичувачі.</string>
     <string name="downloads_free_space">Вільно: %1$s</string>
     <string name="plugins_field_required">Поле «%1$s» є обов’язковим</string>
+    <string name="plugins_field_out_of_range">Допустимий діапазон: %1$s</string>
     <string name="downloads_pin_title">Введіть PIN</string>
     <string name="downloads_pin_cancel">Скасувати</string>
     <string name="downloads_pin_incorrect">Невірний PIN</string>

@@ -109,6 +109,7 @@
     <string name="downloads_delete_file_unreachable">Fjernet fra listen. Filen kunne ikke nås, så den ligger måske stadig på drevet.</string>
     <string name="downloads_free_space">Ledigt: %1$s</string>
     <string name="plugins_field_required">%1$s skal udfyldes</string>
+    <string name="plugins_field_out_of_range">Tilladt interval: %1$s</string>
     <string name="downloads_pin_title">Indtast PIN-kode</string>
     <string name="downloads_pin_cancel">Annuller</string>
     <string name="downloads_pin_incorrect">Forkert pinkode</string>

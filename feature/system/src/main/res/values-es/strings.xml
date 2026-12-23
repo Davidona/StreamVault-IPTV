@@ -111,6 +111,7 @@
     <string name="downloads_delete_file_unreachable">Quitado de la lista. No se pudo acceder al archivo, así que puede que siga en la unidad.</string>
     <string name="downloads_free_space">Libre: %1$s</string>
     <string name="plugins_field_required">%1$s es obligatorio</string>
+    <string name="plugins_field_out_of_range">Intervalo permitido: %1$s</string>
     <string name="downloads_pin_title">Introducir PIN</string>
     <string name="downloads_pin_cancel">Cancelar</string>
     <string name="downloads_pin_incorrect">PIN incorrecto</string>

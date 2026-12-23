@@ -109,6 +109,7 @@
     <string name="downloads_delete_file_unreachable">Inalis sa listahan. Hindi maabot ang file, kaya maaaring nasa drive pa ito.</string>
     <string name="downloads_free_space">Libre: %1$s</string>
     <string name="plugins_field_required">Kailangan ang %1$s</string>
+    <string name="plugins_field_out_of_range">Pinapayagang saklaw: %1$s</string>
     <string name="downloads_pin_title">Ilagay ang PIN</string>
     <string name="downloads_pin_cancel">Kanselahin</string>
     <string name="downloads_pin_incorrect">Maling PIN</string>

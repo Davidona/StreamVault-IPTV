@@ -113,6 +113,7 @@
     <string name="downloads_delete_file_unreachable">Удалено из списка. Файл был недоступен, поэтому он может всё ещё находиться на накопителе.</string>
     <string name="downloads_free_space">Свободно: %1$s</string>
     <string name="plugins_field_required">Заполните поле «%1$s»</string>
+    <string name="plugins_field_out_of_range">Допустимый диапазон: %1$s</string>
     <string name="downloads_pin_title">Введите PIN</string>
     <string name="downloads_pin_cancel">Отмена</string>
     <string name="downloads_pin_incorrect">Неверный PIN</string>
