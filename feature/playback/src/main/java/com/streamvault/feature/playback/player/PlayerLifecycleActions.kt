@@ -454,6 +454,8 @@ fun PlayerViewModel.onPlayerScreenDisposed(): Job? {
     // A held CH+/CH- must not commit its zap after the screen is gone.
     cancelPendingKeyRepeatZap()
     val progressFlush = queueForcedProgressFlush()
+    // Re-entering the screen prepares the item again by itself.
+    awaitingReturnFromExternalPlayer = false
     episodeSourceState.reset(prepareRequestVersion)
     clearPreloadWindow()
     if (terminalPlaybackCleanupStarted) {
@@ -522,6 +524,41 @@ private fun PlayerViewModel.allowPlayingChannelInMultiView() {
         unlockedChannelIds = emptySet()
     )
     if (protected) parentalControlManager.unlockChannel(channel.providerId, channel.id)
+}
+
+/**
+ * The stream was handed to another app from the player's own button. Ours is closed, not just paused,
+ * so an account that allows one connection lets the other app in.
+ */
+internal fun PlayerViewModel.handOffPlaybackToExternalPlayer() {
+    if (castingFromThisPlayer) {
+        pause()
+        return
+    }
+    val returnPositionMs = externalReturnPositionMs(
+        contentType = currentContentType,
+        engineMediaIsCurrent = isEngineMediaForCurrentContent(readySideEffectsRequestVersion, prepareRequestVersion),
+        positionMs = playerEngine.currentPosition.value
+    )
+    pendingProcessRestorePosition = returnPositionMs?.let { currentContentId to it }
+    queueForcedProgressFlush()
+    episodeSourceState.reset(prepareRequestVersion)
+    clearPreloadWindow()
+    rememberCatchUpPositionForReentry()
+    playerEngine.stopLiveTimeshift()
+    stopLiveTranslationSession()
+    // Invalidate first, so the stop is not treated as a failure.
+    playbackSessionCoordinator.invalidate()
+    playerEngine.stop()
+    awaitingReturnFromExternalPlayer = true
+}
+
+/** Brings back the item that [handOffPlaybackToExternalPlayer] closed. */
+internal fun PlayerViewModel.resumeAfterExternalPlayer() {
+    if (!awaitingReturnFromExternalPlayer) return
+    awaitingReturnFromExternalPlayer = false
+    keepInternalForNextPrepare = true
+    resumeCurrentItemAfterReentry()
 }
 
 private fun PlayerViewModel.rememberCatchUpPositionForReentry() {

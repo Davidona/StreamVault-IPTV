@@ -45,6 +45,10 @@ internal fun PlayerLifecycleHost(
         viewModel.onAppForegrounded()
     }
 
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        viewModel.resumeAfterExternalPlayer()
+    }
+
     // The keep-alive service follows the view model's decision to continue in the background. This
     // collects without a frame, so it also runs while the activity is stopped.
     LaunchedEffect(playbackPlatformHost, viewModel) {

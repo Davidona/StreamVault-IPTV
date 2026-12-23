@@ -144,6 +144,11 @@ fun PlayerViewModel.play() {
     webhookState.handedOff = false
     webhookState.userPaused = false
     notifyUserActivity()
+    // The external player can share the screen, so we may never leave the foreground.
+    if (awaitingReturnFromExternalPlayer) {
+        resumeAfterExternalPlayer()
+        return
+    }
     if (castingFromThisPlayer) {
         playerCastCoordinator.play()
         return

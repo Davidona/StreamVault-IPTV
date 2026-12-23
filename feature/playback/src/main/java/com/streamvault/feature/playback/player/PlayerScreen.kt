@@ -324,7 +324,7 @@ fun PlayerScreen(
                     if (leavesPlayerAfterExternalLaunch(outcome, fallbackToInternal)) {
                         leaveAfterExternalHandoff()
                     } else {
-                        viewModel.pause()
+                        viewModel.handOffPlaybackToExternalPlayer()
                     }
                 ExternalPlayerLaunchOutcome.NO_HANDLER -> {
                     viewModel.showPlayerNotice(

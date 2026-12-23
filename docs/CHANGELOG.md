@@ -315,6 +315,7 @@ All notable product changes are recorded in this document.
 - Changing a playback setting while watching live TV no longer restarts the channel well behind live.
 - What the player learns about a live channel (buffering and audio decoding) is now remembered even when the provider gives it a new address on every start.
 - A stream that recovers from an error just after you leave the app no longer starts playing in the background, unless background playback is on.
+- "Open in external player" now closes the stream in StreamVault first, so providers that allow one connection no longer refuse the other app.
 
 ## [1.3.0]
 

@@ -1,17 +1,28 @@
 package com.streamvault.feature.playback.player
 
+import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.ExternalPlaybackMode
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.feature.playback.api.ExternalPlayerLaunchOutcome
 
 /**
  * After an automatic handoff the internal engine holds no stream, so coming back would show a dead
- * black player. A launch from the player's own button keeps the paused stream and stays.
+ * black player. A launch from the player's own button stays and prepares the item again on return.
  */
 internal fun leavesPlayerAfterExternalLaunch(
     outcome: ExternalPlayerLaunchOutcome,
     automaticHandoff: Boolean
 ): Boolean = automaticHandoff && outcome == ExternalPlayerLaunchOutcome.LAUNCHED
+
+/**
+ * Where a movie or episode closed for an external player starts again. Null when there is nothing to
+ * restore; history also holds the position, but not for every item or in incognito mode.
+ */
+internal fun externalReturnPositionMs(
+    contentType: ContentType,
+    engineMediaIsCurrent: Boolean,
+    positionMs: Long
+): Long? = positionMs.takeIf { contentType != ContentType.LIVE && engineMediaIsCurrent && it > 0L }
 
 /** A resolved stream the screen should hand to an external player app. */
 internal data class ExternalPlayerLaunchRequest(

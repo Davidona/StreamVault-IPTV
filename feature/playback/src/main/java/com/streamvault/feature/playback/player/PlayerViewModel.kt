@@ -291,6 +291,10 @@ class PlayerViewModel @Inject constructor(
     internal val externalLaunchRequest: StateFlow<ExternalPlayerLaunchRequest?> = _externalLaunchRequest.asStateFlow()
     /** Set once an external launch could not happen so later re-preparations stay internal. */
     private var internalPlaybackForced = false
+    /** Our stream was closed for another app; the item is prepared again when the user is back. */
+    internal var awaitingReturnFromExternalPlayer = false
+    /** The next prepare brings that item back here, whatever the external player setting says. */
+    internal var keepInternalForNextPrepare = false
     private var drmKeptInternalVersion = -1L
     /** When the replay now loaded was opened: the live point its archive can have reached. */
     internal var catchUpPreparedAtMs = 0L
@@ -1399,6 +1403,8 @@ class PlayerViewModel @Inject constructor(
 
     internal fun beginPlaybackSession(): Long {
         _playbackCompleted.value = false
+        // Another item was chosen meanwhile.
+        awaitingReturnFromExternalPlayer = false
         val sessionId = playbackSessionCoordinator.begin().id
         episodeSourceState.reset(sessionId)
         lastTriggeredCreditsChapterStartMs = null
@@ -1964,7 +1970,8 @@ class PlayerViewModel @Inject constructor(
         stremioInlineSubtitles: List<StremioSubtitlePlaybackSource> = emptyList()
     ) {
         _resumePrompt.value = ResumePromptState()
-        internalPlaybackForced = false
+        internalPlaybackForced = keepInternalForNextPrepare
+        keepInternalForNextPrepare = false
         _externalLaunchRequest.value = null
         adoptRunningConversion()
         val hasArchiveRequest = hasArchivePlaybackIdentity(

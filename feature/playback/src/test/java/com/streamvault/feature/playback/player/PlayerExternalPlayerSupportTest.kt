@@ -1,6 +1,7 @@
 package com.streamvault.feature.playback.player
 
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.DrmInfo
 import com.streamvault.domain.model.DrmScheme
 import com.streamvault.domain.model.ExternalPlaybackMode
@@ -30,6 +31,14 @@ class PlayerExternalPlayerSupportTest {
         assertThat(leavesPlayerAfterExternalLaunch(ExternalPlayerLaunchOutcome.LAUNCHED, false)).isFalse()
         assertThat(leavesPlayerAfterExternalLaunch(ExternalPlayerLaunchOutcome.NO_HANDLER, true)).isFalse()
         assertThat(leavesPlayerAfterExternalLaunch(ExternalPlayerLaunchOutcome.FAILED, true)).isFalse()
+    }
+
+    @Test
+    fun `only a playing movie or episode has a position to return to`() {
+        assertThat(externalReturnPositionMs(ContentType.MOVIE, true, 90_000L)).isEqualTo(90_000L)
+        assertThat(externalReturnPositionMs(ContentType.LIVE, true, 90_000L)).isNull()
+        assertThat(externalReturnPositionMs(ContentType.MOVIE, false, 90_000L)).isNull()
+        assertThat(externalReturnPositionMs(ContentType.SERIES_EPISODE, true, 0L)).isNull()
     }
 
     @Test
