@@ -2,12 +2,12 @@
 <resources>
     <string name="dashboard_trakt_watchlist_movies">Filmovi na vašoj Trakt listi za gledanje</string>
     <string name="dashboard_trakt_watchlist_series">TV emisije na vašem Trakt popisu za gledanje</string>
-    <string name="settings_trakt_discovery_title">Trakt kategorije otkrića</string>
-    <string name="settings_trakt_discovery_description">Odaberite koje će se kategorije Popularno i Popularno pojaviti u Filmovima i serijama.</string>
-    <string name="settings_trakt_discovery_trending_movies">Filmovi u trendu na Trakt</string>
-    <string name="settings_trakt_discovery_popular_movies">Popularni filmovi na Trakt</string>
-    <string name="settings_trakt_discovery_trending_series">Serije u trendu na Trakt</string>
-    <string name="settings_trakt_discovery_popular_series">Popularne serije na Trakt</string>
+    <string name="settings_trakt_discovery_title">Trakt kategorije za otkrivanje</string>
+    <string name="settings_trakt_discovery_description">Odaberite koje će se kategorije „U trendu” i „Popularno” prikazivati u Filmovima i Serijama.</string>
+    <string name="settings_trakt_discovery_trending_movies">Filmovi u trendu na Traktu</string>
+    <string name="settings_trakt_discovery_popular_movies">Popularni filmovi na Traktu</string>
+    <string name="settings_trakt_discovery_trending_series">Serije u trendu na Traktu</string>
+    <string name="settings_trakt_discovery_popular_series">Popularne serije na Traktu</string>
     <string name="settings_trakt_discovery_visible">Vidljivo</string>
     <string name="settings_trakt_discovery_hidden">Skriveno</string>
     <string name="trakt_sync_now">Sinkroniziraj sada</string>

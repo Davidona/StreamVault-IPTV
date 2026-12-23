@@ -1,12 +1,12 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="settings_trakt_discovery_title">Trakt 検出カテゴリ</string>
-    <string name="settings_trakt_discovery_description">映画とシリーズに表示されるトレンド カテゴリと人気カテゴリを選択します。</string>
-    <string name="settings_trakt_discovery_trending_movies">Trakt のトレンド映画</string>
+    <string name="settings_trakt_discovery_title">Trakt の発見カテゴリ</string>
+    <string name="settings_trakt_discovery_description">映画とシリーズに表示する「トレンド」と「人気」のカテゴリを選択します。</string>
+    <string name="settings_trakt_discovery_trending_movies">Trakt で話題の映画</string>
     <string name="settings_trakt_discovery_popular_movies">Trakt で人気の映画</string>
-    <string name="settings_trakt_discovery_trending_series">Trakt のトレンド シリーズ</string>
-    <string name="settings_trakt_discovery_popular_series">Trakt の人気シリーズ</string>
-    <string name="settings_trakt_discovery_visible">見える</string>
+    <string name="settings_trakt_discovery_trending_series">Trakt で話題のシリーズ</string>
+    <string name="settings_trakt_discovery_popular_series">Trakt で人気のシリーズ</string>
+    <string name="settings_trakt_discovery_visible">表示</string>
     <string name="settings_trakt_discovery_hidden">非表示</string>
     <string name="trakt_sync_now">今すぐ同期</string>
     <string name="trakt_sync_description">視聴した映画やエピソードを Trakt と同期します。新しいローカルの進行状況と手動による完了は保持されます。</string>

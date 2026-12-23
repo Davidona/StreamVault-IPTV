@@ -1,13 +1,13 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="settings_trakt_discovery_title">Категории обнаружения Trakt</string>
-    <string name="settings_trakt_discovery_description">Выберите, какие категории «Тенденции» и «Популярные» будут отображаться в фильмах и сериалах.</string>
-    <string name="settings_trakt_discovery_trending_movies">Популярные фильмы на Trakt</string>
+    <string name="settings_trakt_discovery_title">Подборки Trakt</string>
+    <string name="settings_trakt_discovery_description">Выберите, какие категории «В тренде» и «Популярные» будут показаны в разделах «Фильмы» и «Сериалы».</string>
+    <string name="settings_trakt_discovery_trending_movies">Фильмы в тренде на Trakt</string>
     <string name="settings_trakt_discovery_popular_movies">Популярные фильмы на Trakt</string>
-    <string name="settings_trakt_discovery_trending_series">Серия трендов на Trakt</string>
+    <string name="settings_trakt_discovery_trending_series">Сериалы в тренде на Trakt</string>
     <string name="settings_trakt_discovery_popular_series">Популярные сериалы на Trakt</string>
-    <string name="settings_trakt_discovery_visible">Видимый</string>
-    <string name="settings_trakt_discovery_hidden">Скрытый</string>
+    <string name="settings_trakt_discovery_visible">Показана</string>
+    <string name="settings_trakt_discovery_hidden">Скрыта</string>
     <string name="trakt_sync_now">Синхронизировать сейчас</string>
     <string name="trakt_sync_description">Синхронизируйте просмотренные фильмы и серии с Trakt. Новый локальный прогресс и ручное заполнение сохраняются.</string>
     <string name="trakt_sync_complete">Импортированный %1$d · Загруженный %2$d · Без изменений %3$d · Несопоставленный %4$d · Пропущенный %5$d</string>

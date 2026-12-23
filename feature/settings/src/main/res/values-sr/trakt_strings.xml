@@ -2,14 +2,14 @@
 <resources>
     <string name="dashboard_trakt_watchlist_movies">Филмови на вашој Trakt листи за гледање</string>
     <string name="dashboard_trakt_watchlist_series">ТВ емисије на вашој Trakt листи за гледање</string>
-    <string name="settings_trakt_discovery_title">Trakt категорије откривања</string>
-    <string name="settings_trakt_discovery_description">Одаберите које се категорије у тренду и популарне појављују у филмовима и серијама.</string>
-    <string name="settings_trakt_discovery_trending_movies">Филмови у тренду на Trakt</string>
-    <string name="settings_trakt_discovery_popular_movies">Популарни филмови на Trakt</string>
-    <string name="settings_trakt_discovery_trending_series">Серија у тренду на Trakt</string>
-    <string name="settings_trakt_discovery_popular_series">Популарне серије на Trakt</string>
+    <string name="settings_trakt_discovery_title">Trakt категорије за откривање</string>
+    <string name="settings_trakt_discovery_description">Изаберите које ће се категорије „У тренду“ и „Популарно“ приказивати у Филмовима и Серијама.</string>
+    <string name="settings_trakt_discovery_trending_movies">Филмови у тренду на Trakt-у</string>
+    <string name="settings_trakt_discovery_popular_movies">Популарни филмови на Trakt-у</string>
+    <string name="settings_trakt_discovery_trending_series">Серије у тренду на Trakt-у</string>
+    <string name="settings_trakt_discovery_popular_series">Популарне серије на Trakt-у</string>
     <string name="settings_trakt_discovery_visible">Видљиво</string>
-    <string name="settings_trakt_discovery_hidden">Хидден</string>
+    <string name="settings_trakt_discovery_hidden">Скривено</string>
     <string name="trakt_sync_now">Синц Нов</string>
     <string name="trakt_sync_description">Синхронизујте своје гледане филмове и епизоде ​​са Trakt. Сачувани су новији локални напредак и ручно довршавање.</string>
     <string name="trakt_sync_complete">Импортед %1$d · Уплоадед %2$d · Унцхангед %3$d · Унматцхед %4$d · Скиппед %5$d</string>

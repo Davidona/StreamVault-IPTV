@@ -1,13 +1,13 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="settings_trakt_discovery_title">Categorii de descoperire Trakt</string>
-    <string name="settings_trakt_discovery_description">Alegeți ce categorii de tendințe și populare apar în Filme și seriale.</string>
+    <string name="settings_trakt_discovery_description">Alegeți ce categorii „În tendințe” și „Populare” apar în Filme și Seriale.</string>
     <string name="settings_trakt_discovery_trending_movies">Filme în tendințe pe Trakt</string>
     <string name="settings_trakt_discovery_popular_movies">Filme populare pe Trakt</string>
-    <string name="settings_trakt_discovery_trending_series">Serii în tendințe pe Trakt</string>
-    <string name="settings_trakt_discovery_popular_series">Serii populare pe Trakt</string>
-    <string name="settings_trakt_discovery_visible">Vizibil</string>
-    <string name="settings_trakt_discovery_hidden">Ascuns</string>
+    <string name="settings_trakt_discovery_trending_series">Seriale în tendințe pe Trakt</string>
+    <string name="settings_trakt_discovery_popular_series">Seriale populare pe Trakt</string>
+    <string name="settings_trakt_discovery_visible">Vizibilă</string>
+    <string name="settings_trakt_discovery_hidden">Ascunsă</string>
     <string name="trakt_sync_now">Sincronizare acum</string>
     <string name="trakt_sync_description">Sincronizați filmele și episoadele vizionate cu Trakt. Progresele locale mai noi și finalizarea manuală sunt păstrate.</string>
     <string name="trakt_sync_complete">%1$d importat · %2$d încărcat · %3$d neschimbat · %4$d fără egal · %5$d ignorat</string>

@@ -1,11 +1,11 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="settings_trakt_discovery_title">Trakt felfedezési kategóriák</string>
-    <string name="settings_trakt_discovery_description">Válassza ki, hogy mely Felkapott és Népszerű kategóriák jelenjenek meg a filmekben és sorozatokban.</string>
-    <string name="settings_trakt_discovery_trending_movies">Felkapott filmek a Trakt</string>
-    <string name="settings_trakt_discovery_popular_movies">Népszerű filmek a Trakt oldalon</string>
-    <string name="settings_trakt_discovery_trending_series">Felkapott sorozat Trakt</string>
-    <string name="settings_trakt_discovery_popular_series">Népszerű sorozat a Trakt</string>
+    <string name="settings_trakt_discovery_title">Trakt felfedező kategóriák</string>
+    <string name="settings_trakt_discovery_description">Válassza ki, mely Felkapott és Népszerű kategóriák jelenjenek meg a Filmek és a Sorozatok között.</string>
+    <string name="settings_trakt_discovery_trending_movies">Felkapott filmek a Trakton</string>
+    <string name="settings_trakt_discovery_popular_movies">Népszerű filmek a Trakton</string>
+    <string name="settings_trakt_discovery_trending_series">Felkapott sorozatok a Trakton</string>
+    <string name="settings_trakt_discovery_popular_series">Népszerű sorozatok a Trakton</string>
     <string name="settings_trakt_discovery_visible">Látható</string>
     <string name="settings_trakt_discovery_hidden">Rejtett</string>
     <string name="trakt_sync_now">Szinkronizálás most</string>

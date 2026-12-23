@@ -542,6 +542,7 @@ All notable product changes are recorded in this document.
 - A series with several versions no longer counts an episode as unwatched after you watched it in another version.
 - When a group cannot be created on Movies or Series, a translated message is shown instead of a technical error.
 - In a combined guide, entering the PIN for a channel now unlocks its category instead of asking again each time.
+- The Trakt discovery settings are translated properly, so "Trending" and "Popular" can be told apart in every language.
 
 ## [1.3.0]
 

@@ -1,13 +1,13 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="settings_trakt_discovery_title">فئات اكتشاف Trakt</string>
-    <string name="settings_trakt_discovery_description">اختر الفئات الشائعة والشائعة التي تظهر في الأفلام والمسلسلات.</string>
+    <string name="settings_trakt_discovery_title">فئات الاكتشاف من Trakt</string>
+    <string name="settings_trakt_discovery_description">اختر فئات «الرائج» و«الشائع» التي تظهر في الأفلام والمسلسلات.</string>
     <string name="settings_trakt_discovery_trending_movies">الأفلام الرائجة على Trakt</string>
-    <string name="settings_trakt_discovery_popular_movies">الأفلام المشهورة على Trakt</string>
-    <string name="settings_trakt_discovery_trending_series">سلسلة رائجة على Trakt</string>
-    <string name="settings_trakt_discovery_popular_series">سلسلة مشهورة على Trakt</string>
-    <string name="settings_trakt_discovery_visible">مرئية</string>
-    <string name="settings_trakt_discovery_hidden">مخفي</string>
+    <string name="settings_trakt_discovery_popular_movies">الأفلام الشائعة على Trakt</string>
+    <string name="settings_trakt_discovery_trending_series">المسلسلات الرائجة على Trakt</string>
+    <string name="settings_trakt_discovery_popular_series">المسلسلات الشائعة على Trakt</string>
+    <string name="settings_trakt_discovery_visible">ظاهرة</string>
+    <string name="settings_trakt_discovery_hidden">مخفية</string>
     <string name="trakt_sync_now">المزامنة الآن</string>
     <string name="trakt_sync_description">قم بمزامنة الأفلام والحلقات التي شاهدتها مع Trakt. يتم الحفاظ على التقدم المحلي الأحدث والإكمال اليدوي.</string>
     <string name="trakt_sync_complete">%1$d مستورد · تم تحميل %2$d · %3$d بدون تغيير · %4$d لا مثيل له · تم تخطي %5$d</string>

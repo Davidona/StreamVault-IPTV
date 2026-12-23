@@ -1,13 +1,13 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="settings_trakt_discovery_title">Trakt קטגוריות גילוי</string>
-    <string name="settings_trakt_discovery_description">בחר אילו קטגוריות פופולריות ופופולריות יופיעו בסרטים ובסדרות.</string>
-    <string name="settings_trakt_discovery_trending_movies">סרטים פופולריים ב-Trakt</string>
+    <string name="settings_trakt_discovery_title">קטגוריות גילוי מ-Trakt</string>
+    <string name="settings_trakt_discovery_description">בחרו אילו קטגוריות של טרנדים ושל תכנים פופולריים יופיעו בסרטים ובסדרות.</string>
+    <string name="settings_trakt_discovery_trending_movies">סרטים חמים ב-Trakt</string>
     <string name="settings_trakt_discovery_popular_movies">סרטים פופולריים ב-Trakt</string>
-    <string name="settings_trakt_discovery_trending_series">סדרות טרנדיות על Trakt</string>
-    <string name="settings_trakt_discovery_popular_series">סדרות פופולריות על Trakt</string>
-    <string name="settings_trakt_discovery_visible">גלוי</string>
-    <string name="settings_trakt_discovery_hidden">מוסתר</string>
+    <string name="settings_trakt_discovery_trending_series">סדרות חמות ב-Trakt</string>
+    <string name="settings_trakt_discovery_popular_series">סדרות פופולריות ב-Trakt</string>
+    <string name="settings_trakt_discovery_visible">מוצגת</string>
+    <string name="settings_trakt_discovery_hidden">מוסתרת</string>
     <string name="trakt_sync_now">סנכרן עכשיו</string>
     <string name="trakt_sync_description">סנכרן את הסרטים והפרקים שצפית עם Trakt. התקדמות מקומית חדשה יותר והשלמה ידנית נשמרת.</string>
     <string name="trakt_sync_complete">מיובא %1$d · הועלה %2$d · ללא שינוי %3$d · ללא התאמה %4$d · דילג על %5$d</string>

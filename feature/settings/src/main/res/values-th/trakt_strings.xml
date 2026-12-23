@@ -2,14 +2,14 @@
 <resources>
     <string name="dashboard_trakt_watchlist_movies">ภาพยนตร์ในรายการเฝ้าดู Trakt ของคุณ</string>
     <string name="dashboard_trakt_watchlist_series">รายการทีวีในรายการเฝ้าดู Trakt ของคุณ</string>
-    <string name="settings_trakt_discovery_title">หมวดหมู่การค้นพบ Trakt</string>
-    <string name="settings_trakt_discovery_description">เลือกหมวดหมู่ยอดนิยมและยอดนิยมที่จะปรากฏในภาพยนตร์และซีรีส์</string>
-    <string name="settings_trakt_discovery_trending_movies">หนังมาแรงบน Trakt</string>
-    <string name="settings_trakt_discovery_popular_movies">หนังดังบน Trakt</string>
-    <string name="settings_trakt_discovery_trending_series">ซีรีส์ที่กำลังมาแรงใน Trakt</string>
-    <string name="settings_trakt_discovery_popular_series">ซีรีส์ยอดนิยมใน Trakt</string>
-    <string name="settings_trakt_discovery_visible">มองเห็นได้</string>
-    <string name="settings_trakt_discovery_hidden">ซ่อน</string>
+    <string name="settings_trakt_discovery_title">หมวดหมู่แนะนำจาก Trakt</string>
+    <string name="settings_trakt_discovery_description">เลือกหมวดหมู่มาแรงและยอดนิยมที่จะแสดงในภาพยนตร์และซีรีส์</string>
+    <string name="settings_trakt_discovery_trending_movies">ภาพยนตร์มาแรงบน Trakt</string>
+    <string name="settings_trakt_discovery_popular_movies">ภาพยนตร์ยอดนิยมบน Trakt</string>
+    <string name="settings_trakt_discovery_trending_series">ซีรีส์มาแรงบน Trakt</string>
+    <string name="settings_trakt_discovery_popular_series">ซีรีส์ยอดนิยมบน Trakt</string>
+    <string name="settings_trakt_discovery_visible">แสดงอยู่</string>
+    <string name="settings_trakt_discovery_hidden">ซ่อนอยู่</string>
     <string name="trakt_sync_now">ซิงค์ทันที</string>
     <string name="trakt_sync_description">ซิงค์ภาพยนตร์และตอนที่คุณดูด้วย Trakt ความคืบหน้าในท้องถิ่นที่ใหม่กว่าและการเสร็จสิ้นด้วยตนเองจะยังคงอยู่</string>
     <string name="trakt_sync_complete">นำเข้า %1$d · อัปโหลด %2$d แล้ว · ไม่เปลี่ยนแปลง %3$d · ไม่ตรงกัน %4$d · ข้าม %5$d</string>

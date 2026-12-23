@@ -1,10 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="settings_trakt_discovery_title">Trakt opdagelseskategorier</string>
-    <string name="settings_trakt_discovery_description">Vælg, hvilke populære og populære kategorier, der skal vises i film og serier.</string>
-    <string name="settings_trakt_discovery_trending_movies">Populære film på Trakt</string>
+    <string name="settings_trakt_discovery_title">Opdagelseskategorier fra Trakt</string>
+    <string name="settings_trakt_discovery_description">Vælg, hvilke kategorier med trends og populære titler der vises i Film og Serier.</string>
+    <string name="settings_trakt_discovery_trending_movies">Film, der trender på Trakt</string>
     <string name="settings_trakt_discovery_popular_movies">Populære film på Trakt</string>
-    <string name="settings_trakt_discovery_trending_series">Trending serie på Trakt</string>
+    <string name="settings_trakt_discovery_trending_series">Serier, der trender på Trakt</string>
     <string name="settings_trakt_discovery_popular_series">Populære serier på Trakt</string>
     <string name="settings_trakt_discovery_visible">Synlig</string>
     <string name="settings_trakt_discovery_hidden">Skjult</string>

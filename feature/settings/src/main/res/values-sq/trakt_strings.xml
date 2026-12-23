@@ -2,14 +2,14 @@
 <resources>
     <string name="dashboard_trakt_watchlist_movies">Filmat në listën tuaj vëzhguese Trakt</string>
     <string name="dashboard_trakt_watchlist_series">Shfaqjet televizive në listën tuaj vëzhguese Trakt</string>
-    <string name="settings_trakt_discovery_title">Trakt kategoritë e zbulimit</string>
-    <string name="settings_trakt_discovery_description">Zgjidhni cilat kategori në tendencë dhe të njohura të shfaqen te Filmat dhe Seritë.</string>
+    <string name="settings_trakt_discovery_title">Kategoritë e zbulimit nga Trakt</string>
+    <string name="settings_trakt_discovery_description">Zgjidhni cilat kategori në trend dhe të njohura të shfaqen te Filmat dhe Seritë.</string>
     <string name="settings_trakt_discovery_trending_movies">Filma në trend në Trakt</string>
     <string name="settings_trakt_discovery_popular_movies">Filma të njohur në Trakt</string>
-    <string name="settings_trakt_discovery_trending_series">Seritë në trend në Trakt</string>
-    <string name="settings_trakt_discovery_popular_series">Seritë e njohura në Trakt</string>
+    <string name="settings_trakt_discovery_trending_series">Seri në trend në Trakt</string>
+    <string name="settings_trakt_discovery_popular_series">Seri të njohura në Trakt</string>
     <string name="settings_trakt_discovery_visible">E dukshme</string>
-    <string name="settings_trakt_discovery_hidden">Fshehur</string>
+    <string name="settings_trakt_discovery_hidden">E fshehur</string>
     <string name="trakt_sync_now">Sinkronizoni tani</string>
     <string name="trakt_sync_description">Sinkronizoni filmat dhe episodet tuaja të shikuara me Trakt. Progresi më i ri lokal dhe kompletimi manual janë ruajtur.</string>
     <string name="trakt_sync_complete">%1$d i importuar · %2$d i ngarkuar · %3$d i pandryshuar · %4$d i pashoq · %5$d i anashkaluar</string>

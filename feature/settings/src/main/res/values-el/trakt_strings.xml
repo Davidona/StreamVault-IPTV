@@ -1,13 +1,13 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="settings_trakt_discovery_title">Trakt κατηγορίες ανακάλυψης</string>
-    <string name="settings_trakt_discovery_description">Επιλέξτε ποιες Τάσεις και Δημοφιλείς κατηγορίες θα εμφανίζονται στις Ταινίες και τις σειρές.</string>
-    <string name="settings_trakt_discovery_trending_movies">Τάσεις ταινίες στο Trakt</string>
+    <string name="settings_trakt_discovery_title">Κατηγορίες ανακάλυψης του Trakt</string>
+    <string name="settings_trakt_discovery_description">Επιλέξτε ποιες κατηγορίες τάσεων και δημοφιλών θα εμφανίζονται στις Ταινίες και τις Σειρές.</string>
+    <string name="settings_trakt_discovery_trending_movies">Ταινίες σε τάση στο Trakt</string>
     <string name="settings_trakt_discovery_popular_movies">Δημοφιλείς ταινίες στο Trakt</string>
-    <string name="settings_trakt_discovery_trending_series">Τάσεις σειρές στο Trakt</string>
+    <string name="settings_trakt_discovery_trending_series">Σειρές σε τάση στο Trakt</string>
     <string name="settings_trakt_discovery_popular_series">Δημοφιλείς σειρές στο Trakt</string>
-    <string name="settings_trakt_discovery_visible">Ορατό</string>
-    <string name="settings_trakt_discovery_hidden">Κρυφό</string>
+    <string name="settings_trakt_discovery_visible">Ορατή</string>
+    <string name="settings_trakt_discovery_hidden">Κρυφή</string>
     <string name="trakt_sync_now">Συγχρονισμός τώρα</string>
     <string name="trakt_sync_description">Συγχρονίστε τις ταινίες και τα επεισόδια που παρακολουθήσατε με το Trakt. Η νεότερη τοπική πρόοδος και η μη αυτόματη συμπλήρωση διατηρούνται.</string>
     <string name="trakt_sync_complete">Εισαγωγή %1$d · Μεταφορτώθηκε %2$d · Αμετάβλητο %3$d · Αταίριαστο %4$d · Παράλειψη %5$d</string>

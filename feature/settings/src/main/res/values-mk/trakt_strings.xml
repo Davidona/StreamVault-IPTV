@@ -2,14 +2,14 @@
 <resources>
     <string name="dashboard_trakt_watchlist_movies">Филмови во вашата листа за следење Trakt</string>
     <string name="dashboard_trakt_watchlist_series">ТВ серии во вашата листа за следење Trakt</string>
-    <string name="settings_trakt_discovery_title">Trakt категории за откривање</string>
-    <string name="settings_trakt_discovery_description">Изберете кои категории во тренд и популарни ќе се појавуваат во Филмови и серии.</string>
+    <string name="settings_trakt_discovery_title">Категории за откривање од Trakt</string>
+    <string name="settings_trakt_discovery_description">Изберете кои категории „Во тренд“ и „Популарни“ ќе се прикажуваат во Филмови и Серии.</string>
     <string name="settings_trakt_discovery_trending_movies">Филмови во тренд на Trakt</string>
     <string name="settings_trakt_discovery_popular_movies">Популарни филмови на Trakt</string>
     <string name="settings_trakt_discovery_trending_series">Серии во тренд на Trakt</string>
     <string name="settings_trakt_discovery_popular_series">Популарни серии на Trakt</string>
-    <string name="settings_trakt_discovery_visible">Видливи</string>
-    <string name="settings_trakt_discovery_hidden">Скриени</string>
+    <string name="settings_trakt_discovery_visible">Видлива</string>
+    <string name="settings_trakt_discovery_hidden">Скриена</string>
     <string name="trakt_sync_now">Синхронизирај сега</string>
     <string name="trakt_sync_description">Синхронизирајте ги гледаните филмови и епизоди со Trakt. Поновиот локален напредок и рачно завршување се зачувани.</string>
     <string name="trakt_sync_complete">Увезено %1$d · Поставено %2$d · Непроменето %3$d · Неспоредливо %4$d · Прескокнато %5$d</string>

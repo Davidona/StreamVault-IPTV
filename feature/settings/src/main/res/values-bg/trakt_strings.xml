@@ -2,14 +2,14 @@
 <resources>
     <string name="dashboard_trakt_watchlist_movies">Филми във вашия списък за гледане на Trakt</string>
     <string name="dashboard_trakt_watchlist_series">Телевизионни предавания във вашия списък за гледане на Trakt</string>
-    <string name="settings_trakt_discovery_title">Trakt категории за откриване</string>
-    <string name="settings_trakt_discovery_description">Изберете кои категории Набиращи популярност и Популярни да се показват във филми и сериали.</string>
-    <string name="settings_trakt_discovery_trending_movies">Набиращи популярност филми на Trakt</string>
-    <string name="settings_trakt_discovery_popular_movies">Популярни филми на Trakt</string>
-    <string name="settings_trakt_discovery_trending_series">Популярни серии на Trakt</string>
-    <string name="settings_trakt_discovery_popular_series">Популярни серии на Trakt</string>
-    <string name="settings_trakt_discovery_visible">Видим</string>
-    <string name="settings_trakt_discovery_hidden">Скрито</string>
+    <string name="settings_trakt_discovery_title">Категории за откриване от Trakt</string>
+    <string name="settings_trakt_discovery_description">Изберете кои категории „Набиращи популярност“ и „Популярни“ да се показват във „Филми“ и „Сериали“.</string>
+    <string name="settings_trakt_discovery_trending_movies">Набиращи популярност филми в Trakt</string>
+    <string name="settings_trakt_discovery_popular_movies">Популярни филми в Trakt</string>
+    <string name="settings_trakt_discovery_trending_series">Набиращи популярност сериали в Trakt</string>
+    <string name="settings_trakt_discovery_popular_series">Популярни сериали в Trakt</string>
+    <string name="settings_trakt_discovery_visible">Показана</string>
+    <string name="settings_trakt_discovery_hidden">Скрита</string>
     <string name="trakt_sync_now">Синхронизиране сега</string>
     <string name="trakt_sync_description">Синхронизирайте вашите гледани филми и епизоди с Trakt. По-новият локален напредък и ръчното попълване се запазват.</string>
     <string name="trakt_sync_complete">Импортиран %1$d · Качен %2$d · Непроменен %3$d · Несъвместим %4$d · Пропуснат %5$d</string>

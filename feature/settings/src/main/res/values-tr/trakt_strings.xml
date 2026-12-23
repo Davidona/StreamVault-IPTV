@@ -1,11 +1,11 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="settings_trakt_discovery_title">Trakt keşif kategorileri</string>
-    <string name="settings_trakt_discovery_description">Filmler ve Dizilerde hangi Trend ve Popüler kategorilerinin görüneceğini seçin.</string>
-    <string name="settings_trakt_discovery_trending_movies">Trakt\'da trend filmler</string>
-    <string name="settings_trakt_discovery_popular_movies">Trakt\'daki popüler filmler</string>
-    <string name="settings_trakt_discovery_trending_series">Trakt\'da trend olan seriler</string>
-    <string name="settings_trakt_discovery_popular_series">Trakt\'daki popüler diziler</string>
+    <string name="settings_trakt_discovery_description">Filmler ve Diziler bölümünde hangi Trend ve Popüler kategorilerinin görüneceğini seçin.</string>
+    <string name="settings_trakt_discovery_trending_movies">Trakt\'ta trend olan filmler</string>
+    <string name="settings_trakt_discovery_popular_movies">Trakt\'taki popüler filmler</string>
+    <string name="settings_trakt_discovery_trending_series">Trakt\'ta trend olan diziler</string>
+    <string name="settings_trakt_discovery_popular_series">Trakt\'taki popüler diziler</string>
     <string name="settings_trakt_discovery_visible">Görünür</string>
     <string name="settings_trakt_discovery_hidden">Gizli</string>
     <string name="trakt_sync_now">Şimdi Eşitle</string>

@@ -1,13 +1,13 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="settings_trakt_discovery_title">Kategorie odkrywania Trakt</string>
-    <string name="settings_trakt_discovery_description">Wybierz, które kategorie zyskujące popularność i popularne mają być wyświetlane w filmach i serialach.</string>
-    <string name="settings_trakt_discovery_trending_movies">Popularne filmy na Trakt</string>
-    <string name="settings_trakt_discovery_popular_movies">Popularne filmy na Trakt</string>
-    <string name="settings_trakt_discovery_trending_series">Popularna seria na Trakt</string>
-    <string name="settings_trakt_discovery_popular_series">Popularna seria na Trakt</string>
-    <string name="settings_trakt_discovery_visible">Widoczne</string>
-    <string name="settings_trakt_discovery_hidden">Ukryty</string>
+    <string name="settings_trakt_discovery_title">Kategorie do odkrywania z Trakt</string>
+    <string name="settings_trakt_discovery_description">Wybierz, które kategorie „Na czasie” i „Popularne” mają być wyświetlane w Filmach i Serialach.</string>
+    <string name="settings_trakt_discovery_trending_movies">Filmy na czasie w Trakt</string>
+    <string name="settings_trakt_discovery_popular_movies">Popularne filmy w Trakt</string>
+    <string name="settings_trakt_discovery_trending_series">Seriale na czasie w Trakt</string>
+    <string name="settings_trakt_discovery_popular_series">Popularne seriale w Trakt</string>
+    <string name="settings_trakt_discovery_visible">Widoczna</string>
+    <string name="settings_trakt_discovery_hidden">Ukryta</string>
     <string name="trakt_sync_now">Synchronizuj teraz</string>
     <string name="trakt_sync_description">Synchronizuj oglądane filmy i odcinki z Trakt. Nowsze postępy lokalne i ręczne uzupełnianie zostaną zachowane.</string>
     <string name="trakt_sync_complete">Zaimportowany %1$d · Przesłany %2$d · Niezmieniony %3$d · Niezrównany %4$d · Pominięty %5$d</string>

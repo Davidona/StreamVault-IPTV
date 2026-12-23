@@ -1,11 +1,11 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="settings_trakt_discovery_title">Kategori penemuan Trakt</string>
-    <string name="settings_trakt_discovery_description">Pilih kategori Trending dan Populer mana yang muncul di Film dan Serial.</string>
+    <string name="settings_trakt_discovery_description">Pilih kategori Trending dan Populer yang muncul di Film dan Serial.</string>
     <string name="settings_trakt_discovery_trending_movies">Film yang sedang tren di Trakt</string>
     <string name="settings_trakt_discovery_popular_movies">Film populer di Trakt</string>
-    <string name="settings_trakt_discovery_trending_series">Seri yang sedang tren di Trakt</string>
-    <string name="settings_trakt_discovery_popular_series">Seri populer di Trakt</string>
+    <string name="settings_trakt_discovery_trending_series">Serial yang sedang tren di Trakt</string>
+    <string name="settings_trakt_discovery_popular_series">Serial populer di Trakt</string>
     <string name="settings_trakt_discovery_visible">Terlihat</string>
     <string name="settings_trakt_discovery_hidden">Tersembunyi</string>
     <string name="trakt_sync_now">Sinkronkan Sekarang</string>

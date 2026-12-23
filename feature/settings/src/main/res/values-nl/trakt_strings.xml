@@ -1,11 +1,11 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="settings_trakt_discovery_title">Trakt detectiecategorieën</string>
-    <string name="settings_trakt_discovery_description">Kies welke categorieën Trending en Populair verschijnen in Films en Series.</string>
-    <string name="settings_trakt_discovery_trending_movies">Populaire films op Trakt</string>
+    <string name="settings_trakt_discovery_title">Ontdekkingscategorieën van Trakt</string>
+    <string name="settings_trakt_discovery_description">Kies welke categorieën met trending en populaire titels bij Films en Series verschijnen.</string>
+    <string name="settings_trakt_discovery_trending_movies">Trending films op Trakt</string>
     <string name="settings_trakt_discovery_popular_movies">Populaire films op Trakt</string>
-    <string name="settings_trakt_discovery_trending_series">Trending-serie op Trakt</string>
-    <string name="settings_trakt_discovery_popular_series">Populaire serie op Trakt</string>
+    <string name="settings_trakt_discovery_trending_series">Trending series op Trakt</string>
+    <string name="settings_trakt_discovery_popular_series">Populaire series op Trakt</string>
     <string name="settings_trakt_discovery_visible">Zichtbaar</string>
     <string name="settings_trakt_discovery_hidden">Verborgen</string>
     <string name="trakt_sync_now">Synchroniseer nu</string>

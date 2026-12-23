@@ -1,13 +1,13 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="settings_trakt_discovery_title">Catégories de découverte Trakt</string>
-    <string name="settings_trakt_discovery_description">Choisissez les catégories Tendances et Populaires qui apparaissent dans les Films et les Séries.</string>
-    <string name="settings_trakt_discovery_trending_movies">Films tendances sur Trakt</string>
+    <string name="settings_trakt_discovery_description">Choisissez les catégories Tendances et Populaires qui apparaissent dans Films et Séries.</string>
+    <string name="settings_trakt_discovery_trending_movies">Films tendance sur Trakt</string>
     <string name="settings_trakt_discovery_popular_movies">Films populaires sur Trakt</string>
-    <string name="settings_trakt_discovery_trending_series">Série tendance sur le Trakt</string>
-    <string name="settings_trakt_discovery_popular_series">Série populaire sur Trakt</string>
-    <string name="settings_trakt_discovery_visible">Visibles</string>
-    <string name="settings_trakt_discovery_hidden">Caché</string>
+    <string name="settings_trakt_discovery_trending_series">Séries tendance sur Trakt</string>
+    <string name="settings_trakt_discovery_popular_series">Séries populaires sur Trakt</string>
+    <string name="settings_trakt_discovery_visible">Visible</string>
+    <string name="settings_trakt_discovery_hidden">Masquée</string>
     <string name="trakt_sync_now">Synchroniser maintenant</string>
     <string name="trakt_sync_description">Synchronisez vos films et épisodes regardés avec le Trakt. Les progrès locaux les plus récents et l\'achèvement manuel sont préservés.</string>
     <string name="trakt_sync_complete">%1$d importé · %2$d téléchargé · %3$d inchangé · %4$d sans correspondance · %5$d ignoré</string>

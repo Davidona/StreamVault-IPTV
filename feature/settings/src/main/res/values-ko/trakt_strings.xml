@@ -1,13 +1,13 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="settings_trakt_discovery_title">Trakt 검색 카테고리</string>
-    <string name="settings_trakt_discovery_description">영화 및 시리즈에 표시할 인기 카테고리와 인기 카테고리를 선택하세요.</string>
-    <string name="settings_trakt_discovery_trending_movies">Trakt의 인기 영화</string>
-    <string name="settings_trakt_discovery_popular_movies">Trakt의 인기 영화</string>
-    <string name="settings_trakt_discovery_trending_series">Trakt의 인기 시리즈</string>
-    <string name="settings_trakt_discovery_popular_series">Trakt의 인기 시리즈</string>
-    <string name="settings_trakt_discovery_visible">보이는</string>
-    <string name="settings_trakt_discovery_hidden">숨겨진</string>
+    <string name="settings_trakt_discovery_title">Trakt 탐색 카테고리</string>
+    <string name="settings_trakt_discovery_description">영화 및 시리즈에 표시할 트렌드 및 인기 카테고리를 선택하세요.</string>
+    <string name="settings_trakt_discovery_trending_movies">Trakt 트렌드 영화</string>
+    <string name="settings_trakt_discovery_popular_movies">Trakt 인기 영화</string>
+    <string name="settings_trakt_discovery_trending_series">Trakt 트렌드 시리즈</string>
+    <string name="settings_trakt_discovery_popular_series">Trakt 인기 시리즈</string>
+    <string name="settings_trakt_discovery_visible">표시됨</string>
+    <string name="settings_trakt_discovery_hidden">숨김</string>
     <string name="trakt_sync_now">지금 동기화</string>
     <string name="trakt_sync_description">시청한 영화와 에피소드를 Trakt와 동기화하세요. 최신 로컬 진행 상황과 수동 완료가 유지됩니다.</string>
     <string name="trakt_sync_complete">가져온 %1$d · 업로드된 %2$d · 변경되지 않은 %3$d · 비교할 수 없는 %4$d · 건너뛴 %5$d</string>

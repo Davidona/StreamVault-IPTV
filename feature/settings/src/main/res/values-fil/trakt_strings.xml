@@ -2,11 +2,11 @@
 <resources>
     <string name="dashboard_trakt_watchlist_movies">Mga pelikula sa iyong Trakt watchlist</string>
     <string name="dashboard_trakt_watchlist_series">Mga palabas sa TV sa iyong Trakt watchlist</string>
-    <string name="settings_trakt_discovery_title">Trakt mga kategorya ng pagtuklas</string>
-    <string name="settings_trakt_discovery_description">Piliin kung aling Trending at Popular na mga kategorya ang lalabas sa Mga Pelikula at Serye.</string>
+    <string name="settings_trakt_discovery_title">Mga kategorya ng pagtuklas sa Trakt</string>
+    <string name="settings_trakt_discovery_description">Piliin kung aling mga kategoryang Trending at Popular ang lalabas sa Mga Pelikula at Serye.</string>
     <string name="settings_trakt_discovery_trending_movies">Mga trending na pelikula sa Trakt</string>
     <string name="settings_trakt_discovery_popular_movies">Mga sikat na pelikula sa Trakt</string>
-    <string name="settings_trakt_discovery_trending_series">Trending na serye sa Trakt</string>
+    <string name="settings_trakt_discovery_trending_series">Mga trending na serye sa Trakt</string>
     <string name="settings_trakt_discovery_popular_series">Mga sikat na serye sa Trakt</string>
     <string name="settings_trakt_discovery_visible">Nakikita</string>
     <string name="settings_trakt_discovery_hidden">Nakatago</string>
