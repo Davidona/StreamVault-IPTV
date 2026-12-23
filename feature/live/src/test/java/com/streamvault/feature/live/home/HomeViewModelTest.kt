@@ -655,7 +655,30 @@ class HomeViewModelTest {
         return category to channels
     }
 
+    @Test fun `leaving reorder mode keeps the favorite stars`() = runTest {
+        whenever(favoriteRepository.getFavorites(71L, ContentType.LIVE)).thenReturn(flowOf(listOf(
+            Favorite(id = 1L, providerId = 71L, contentId = 1L, contentType = ContentType.LIVE)
+        )))
+        val (category, _) = prepareProviderReorder(20)
+        fun firstIsFavorite() = viewModel.uiState.value.filteredChannels.first { it.id == 1L }.isFavorite
+        assertThat(firstIsFavorite()).isTrue()
+
+        viewModel.enterChannelReorderMode(category)
+        advanceUntilIdle()
+        viewModel.exitChannelReorderMode()
+        advanceUntilIdle()
+        assertThat(firstIsFavorite()).isTrue()
+
+        viewModel.enterChannelReorderMode(category)
+        advanceUntilIdle()
+        viewModel.saveChannelReorder()
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.isChannelReorderMode).isFalse()
+        assertThat(firstIsFavorite()).isTrue()
+    }
+
     @Test fun `clearing a category filter that hid the selected category reloads its channels`() = runTest {
+
         val (category, channels) = prepareProviderReorder(20)
         assertThat(viewModel.uiState.value.selectedCategory?.id).isEqualTo(category.id)
         assertThat(viewModel.uiState.value.filteredChannels).isEqualTo(channels)

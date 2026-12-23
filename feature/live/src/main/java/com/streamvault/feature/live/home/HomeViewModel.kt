@@ -168,6 +168,8 @@ class HomeViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), com.streamvault.domain.model.RemoteShortcutPreferences())
 
     private val _localChannels = MutableStateFlow<List<Channel>>(emptyList())
+    // Asks for the stars and programmes to be applied again when the channel rows themselves did not change.
+    private val _decorationRequests = MutableStateFlow(0)
     private val _channelBrowseLimit = MutableStateFlow(CHANNEL_PAGE_SIZE)
     private val _channelSearchLimit = MutableStateFlow(CHANNEL_SEARCH_PAGE_SIZE)
     private val _preferredInitialCategoryId = MutableStateFlow<Long?>(null)
@@ -355,8 +357,9 @@ class HomeViewModel @Inject constructor(
             combine(
                 _localChannels,
                 observeCurrentLiveFavorites(),
-                _epgProgramMap
-            ) { channels: List<Channel>, favorites: List<Favorite>, epgProgramMap: Map<String, Program> ->
+                _epgProgramMap,
+                _decorationRequests
+            ) { channels: List<Channel>, favorites: List<Favorite>, epgProgramMap: Map<String, Program>, _ ->
                 Triple(channels, favorites, epgProgramMap)
             }.collectLatest { (channels, favorites, epgProgramMap) ->
                 val favoriteIds = favorites.map { it.contentId }.toSet()
@@ -1028,7 +1031,12 @@ class HomeViewModel @Inject constructor(
                     // sources (combined, virtual) return every row and never have a next page.
                     val hasMore = resolveHasMoreChannels(loaded.hasMore)
                     channelLoadPending = false
-                    _localChannels.value = displayedChannels
+                    // A StateFlow drops an equal list, but the shown rows may have lost their decoration.
+                    if (_localChannels.value == displayedChannels) {
+                        _decorationRequests.update { it + 1 }
+                    } else {
+                        _localChannels.value = displayedChannels
+                    }
                     _uiState.update {
                         if (it.isChannelReorderMode) it else it.copy(
                             hasChannels = displayedChannels.isNotEmpty(),
@@ -2454,7 +2462,8 @@ class HomeViewModel @Inject constructor(
         if (_uiState.value.isSavingChannelOrder) return
         reorderLoadJob?.cancel()
         reorderSession = null
-        _uiState.update { it.copy(isChannelReorderMode = false, reorderCategory = null, filteredChannels = _localChannels.value) }
+        _uiState.update { it.copy(isChannelReorderMode = false, reorderCategory = null) }
+        _decorationRequests.update { it + 1 }
         _uiState.value.selectedCategory?.let(::loadChannelsForCategory)
     }
 

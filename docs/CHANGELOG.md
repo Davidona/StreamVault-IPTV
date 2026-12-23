@@ -194,6 +194,7 @@ All notable product changes are recorded in this document.
 - With a combined source, searching in All Channels, Favorites, Recent or a group now filters the list instead of doing nothing.
 - With a combined source, hiding a channel or category, removing or clearing recent channels, locking a category and setting a default category now work.
 - With quality grouping on, a favorite, group member or recent channel is still recognised and can be removed after you switch to another quality.
+- Leaving reorder mode no longer drops the favorite stars and the current programme from the channel list.
 
 ## [1.3.0]
 
