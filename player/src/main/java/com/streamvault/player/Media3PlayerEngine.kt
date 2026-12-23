@@ -122,6 +122,7 @@ import com.streamvault.player.playback.isScheduledAppSourceRetryCurrent
 import com.streamvault.player.playback.resolveNextAppSourceRetryAttempt
 import com.streamvault.player.playback.preservesPositionOnReprepare
 import com.streamvault.player.playback.resolveRetrySeekPositionMs
+import com.streamvault.player.playback.resolveSettingChangeSeekPositionMs
 import com.streamvault.player.playback.resolveScheduledRetrySeekPositionMs
 import com.streamvault.player.playback.StreamTypeResolver
 import com.streamvault.player.playback.VideoStallDetector
@@ -1134,7 +1135,7 @@ class Media3PlayerEngine @Inject constructor(
         requestedVideoDecoderMode = videoMode
         lastStreamInfo?.let { streamInfo ->
             val wasPlaying = exoPlayer?.playWhenReady == true
-            val position = exoPlayer?.currentPosition
+            val position = positionToKeepOnSettingChange()
             prepareInternal(streamInfo, preserveRetryState = false, seekPositionMs = position, autoPlay = wasPlaying)
         }
     }
@@ -1150,7 +1151,7 @@ class Media3PlayerEngine @Inject constructor(
             ) != mediaSourceFactory.liveTargetOffsetMsFor(streamInfo, currentResolvedStreamType, mode)
             // Preserving the old live position would override the new target in Media3's
             // speed controller. Rejoin its default position when the user changes that target.
-            val position = exoPlayer?.currentPosition.takeUnless { targetChanged }
+            val position = positionToKeepOnSettingChange().takeUnless { targetChanged }
             prepareInternal(streamInfo, preserveRetryState = false, seekPositionMs = position, autoPlay = wasPlaying)
         }
     }
@@ -1163,7 +1164,7 @@ class Media3PlayerEngine @Inject constructor(
         updateRenderSurfaceForMode()
         lastStreamInfo?.let { streamInfo ->
             val wasPlaying = exoPlayer?.playWhenReady == true
-            val position = exoPlayer?.currentPosition
+            val position = positionToKeepOnSettingChange()
             prepareInternal(streamInfo, preserveRetryState = false, seekPositionMs = position, autoPlay = wasPlaying)
         }
     }
@@ -1173,7 +1174,7 @@ class Media3PlayerEngine @Inject constructor(
         requestedVodHttpProtocolMode = mode
         lastStreamInfo?.let { streamInfo ->
             val wasPlaying = exoPlayer?.playWhenReady == true
-            val position = exoPlayer?.currentPosition
+            val position = positionToKeepOnSettingChange()
             prepareInternal(streamInfo, preserveRetryState = false, seekPositionMs = position, autoPlay = wasPlaying)
         }
     }
@@ -1232,7 +1233,7 @@ class Media3PlayerEngine @Inject constructor(
         val streamInfo = lastStreamInfo ?: return
         val player = exoPlayer ?: return
         val wasPlaying = player.playWhenReady
-        val position = player.currentPosition.takeIf { it > 0L }
+        val position = positionToKeepOnSettingChange()
         prepareInternal(streamInfo, preserveRetryState = true, seekPositionMs = position, autoPlay = wasPlaying)
     }
 
@@ -1265,7 +1266,7 @@ class Media3PlayerEngine @Inject constructor(
         prepareInternal(
             streamInfo = streamInfo,
             preserveRetryState = true,
-            seekPositionMs = player.currentPosition.takeIf { it > 0L },
+            seekPositionMs = positionToKeepOnSettingChange(),
             autoPlay = player.playWhenReady
         )
     }
@@ -3620,6 +3621,13 @@ class Media3PlayerEngine @Inject constructor(
     private fun currentStreamPreservesPositionOnReprepare(): Boolean = preservesPositionOnReprepare(
         currentResolvedStreamType,
         lastStreamInfo?.playbackContentKind ?: PlaybackContentKind.UNKNOWN
+    )
+
+    /** Position for the re-prepare after a setting change; null lets live rejoin its default position. */
+    private fun positionToKeepOnSettingChange(): Long? = resolveSettingChangeSeekPositionMs(
+        positionMs = exoPlayer?.currentPosition,
+        resolvedStreamType = currentResolvedStreamType,
+        playbackContentKind = lastStreamInfo?.playbackContentKind ?: PlaybackContentKind.UNKNOWN
     )
 
     private fun isCurrentStreamLive(): Boolean = isLivePlayback(
