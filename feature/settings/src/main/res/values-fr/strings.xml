@@ -1303,4 +1303,24 @@
     <string name="settings_quality_saved_limit_unknown">Élément absent de la liste</string>
     <string name="settings_live_timeshift_dash_note">Sur les chaînes DASH, le retour arrière en direct télécharge le flux une seconde fois. Cela consomme des données en plus et une connexion supplémentaire chez le fournisseur.</string>
     <string name="settings_pin_not_set">Aucun code PIN parental n\'est défini. Créez-en un dans Paramètres &gt; Confidentialité pour ouvrir le contenu protégé.</string>
+    <string name="settings_guide_error_epg_url_invalid">L\'URL du guide n\'a pas été acceptée : %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">L\'importation du guide n\'a renvoyé aucun programme ; le guide en direct peut nécessiter la solution de repli du fournisseur.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">Échec de la synchronisation du guide (XMLTV) : %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">Aucun identifiant de chaîne du guide ne correspond à vos chaînes. Programmes ignorés : %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">Échec de la synchronisation du guide.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">L\'URL XMLTV du portail n\'est pas valide ; le guide du portail est utilisé à la place.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">L\'importation XMLTV du portail n\'a renvoyé aucun programme ; le guide du portail est utilisé à la place.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">Échec de la synchronisation XMLTV du portail (%1$s) ; le guide du portail est utilisé à la place.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">La synchronisation du guide du portail a été ignorée car aucun identifiant de chaîne de guide valide n\'était disponible.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">La limite de requêtes du portail a été atteinte ; les requêtes de guide restantes ont été annulées.</string>
+    <string name="settings_guide_error_stalker_guide_zero">L\'importation du guide du portail n\'a renvoyé aucun programme.</string>
+    <string name="settings_guide_error_stalker_guide_partial">Guide du portail importé avec des lacunes. Programmes importés : %1$s. Chaînes en échec : %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">La solution de repli du guide du portail a été limitée à %1$d chaîne lors de cette exécution ; les exécutions suivantes en arrière-plan parcourent les chaînes restantes à tour de rôle.</item>
+    <item quantity="many">La solution de repli du guide du portail a été limitée à %1$d de chaînes lors de cette exécution ; les exécutions suivantes en arrière-plan parcourent les chaînes restantes à tour de rôle.</item>
+    <item quantity="other">La solution de repli du guide du portail a été limitée à %1$d chaînes lors de cette exécution ; les exécutions suivantes en arrière-plan parcourent les chaînes restantes à tour de rôle.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">L\'importation du guide du portail semble incomplète. Programmes : %1$s. Chaînes : %2$s. Les données de guide existantes ont été conservées pour le reste.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">Échec de l\'actualisation de la source de guide externe.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">Échec de la mise en correspondance des données de guide externes.</string>
 </resources>

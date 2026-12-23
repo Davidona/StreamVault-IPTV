@@ -1293,4 +1293,23 @@
     <string name="settings_quality_saved_limit_unknown">مورد دیگر در فهرست نیست</string>
     <string name="settings_live_timeshift_dash_note">در کانال‌های DASH، بازگشت زنده پخش را بار دوم دانلود می‌کند. این کار داده بیشتر و یک اتصال دیگر به ارائه‌دهنده مصرف می‌کند.</string>
     <string name="settings_pin_not_set">پین کنترل والدین تنظیم نشده است. برای باز کردن محتوای محافظت‌شده، از تنظیمات &gt; حریم خصوصی یک پین بسازید.</string>
+    <string name="settings_guide_error_epg_url_invalid">نشانی راهنما پذیرفته نشد: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">واردکردن راهنما هیچ برنامه‌ای برنگرداند؛ ممکن است راهنمای زنده به جایگزین ارائه‌دهنده نیاز داشته باشد.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">همگام‌سازی راهنما (XMLTV) ناموفق بود: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">هیچ‌یک از شناسه‌های کانال راهنما با کانال‌های شما مطابقت نداشت. برنامه‌های ردشده: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">همگام‌سازی راهنما ناموفق بود.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">نشانی XMLTV پورتال نامعتبر است؛ به‌جای آن از راهنمای پورتال استفاده می‌شود.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">واردکردن XMLTV پورتال هیچ برنامه‌ای برنگرداند؛ به‌جای آن از راهنمای پورتال استفاده می‌شود.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">همگام‌سازی XMLTV پورتال ناموفق بود (%1$s)؛ به‌جای آن از راهنمای پورتال استفاده می‌شود.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">همگام‌سازی راهنمای پورتال رد شد چون شناسه معتبری برای کانال‌های راهنما در دسترس نبود.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">به محدودیت نرخ درخواست پورتال رسیدید؛ درخواست‌های باقی‌مانده راهنما لغو شدند.</string>
+    <string name="settings_guide_error_stalker_guide_zero">واردکردن راهنمای پورتال هیچ برنامه‌ای برنگرداند.</string>
+    <string name="settings_guide_error_stalker_guide_partial">راهنمای پورتال با کمبودهایی وارد شد. برنامه‌های واردشده: %1$s. کانال‌های ناموفق: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">جایگزین راهنمای پورتال در این اجرا به %1$d کانال محدود شد؛ اجراهای بعدی در پس‌زمینه کانال‌های باقی‌مانده را به‌نوبت پوشش می‌دهند.</item>
+    <item quantity="other">جایگزین راهنمای پورتال در این اجرا به %1$d کانال محدود شد؛ اجراهای بعدی در پس‌زمینه کانال‌های باقی‌مانده را به‌نوبت پوشش می‌دهند.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">واردکردن راهنمای پورتال ناقص به نظر می‌رسید. برنامه‌ها: %1$s. کانال‌ها: %2$s. داده‌های موجود راهنما برای بقیه حفظ شد.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">به‌روزرسانی منبع راهنمای خارجی ناموفق بود.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">تطبیق داده‌های راهنمای خارجی ناموفق بود.</string>
 </resources>

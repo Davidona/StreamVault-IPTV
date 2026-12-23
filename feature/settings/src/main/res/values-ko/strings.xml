@@ -1283,4 +1283,22 @@
     <string name="settings_quality_saved_limit_unknown">이 항목은 더 이상 목록에 없습니다</string>
     <string name="settings_live_timeshift_dash_note">DASH 채널에서는 실시간 되감기를 위해 스트림을 한 번 더 다운로드합니다. 데이터가 추가로 사용되고 제공업체 연결이 하나 더 필요합니다.</string>
     <string name="settings_pin_not_set">자녀 보호 PIN이 설정되지 않았습니다. 보호된 콘텐츠를 열려면 설정 &gt; 개인정보에서 PIN을 만드세요.</string>
+    <string name="settings_guide_error_epg_url_invalid">편성표 URL이 허용되지 않았습니다: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">편성표 가져오기에서 프로그램이 반환되지 않았습니다. 제공업체의 대체 편성표가 필요할 수 있습니다.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">편성표(XMLTV) 동기화에 실패했습니다: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">편성표의 채널 ID가 내 채널과 일치하지 않습니다. 건너뛴 프로그램: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">편성표 동기화에 실패했습니다.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">포털 XMLTV URL이 올바르지 않아 포털 편성표를 대신 사용합니다.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">포털 XMLTV 가져오기에서 프로그램이 반환되지 않아 포털 편성표를 대신 사용합니다.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">포털 XMLTV 동기화에 실패하여(%1$s) 포털 편성표를 대신 사용합니다.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">유효한 편성표 채널 ID가 없어 포털 편성표 동기화를 건너뛰었습니다.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">포털 요청 한도에 도달하여 나머지 편성표 요청을 취소했습니다.</string>
+    <string name="settings_guide_error_stalker_guide_zero">포털 편성표 가져오기에서 프로그램이 반환되지 않았습니다.</string>
+    <string name="settings_guide_error_stalker_guide_partial">포털 편성표를 일부 누락된 상태로 가져왔습니다. 가져온 프로그램: %1$s. 실패한 채널: %2$s(%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="other">이번 실행에서는 포털 편성표 대체 기능이 %1$d개 채널로 제한되었습니다. 이후 백그라운드 실행에서 나머지 채널을 순차적으로 처리합니다.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">포털 편성표 가져오기가 불완전해 보입니다. 프로그램: %1$s. 채널: %2$s. 나머지는 기존 편성표 데이터를 유지했습니다.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">외부 편성표 소스를 새로 고치지 못했습니다.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">외부 편성표 데이터를 매칭하지 못했습니다.</string>
 </resources>

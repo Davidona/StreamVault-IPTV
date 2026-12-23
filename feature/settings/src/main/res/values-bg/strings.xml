@@ -1293,4 +1293,23 @@
     <string name="settings_quality_saved_limit_unknown">Елементът вече не е в списъка</string>
     <string name="settings_live_timeshift_dash_note">При DASH канали превъртането на живо изтегля потока втори път. Това използва допълнителни данни и още една връзка с доставчика.</string>
     <string name="settings_pin_not_set">Няма зададен родителски ПИН. Създайте го в Настройки &gt; Поверителност, за да отворите защитеното съдържание.</string>
+    <string name="settings_guide_error_epg_url_invalid">URL адресът на програмата не беше приет: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">Импортирането на програмата не върна предавания; може да е необходима резервната програма от доставчика за телевизията на живо.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">Синхронизирането на програмата (XMLTV) е неуспешно: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">Никой идентификатор на канал в програмата не съвпадна с вашите канали. Пропуснати предавания: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">Синхронизирането на програмата е неуспешно.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">URL адресът на XMLTV от портала е невалиден; вместо това се използва програмата на портала.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">Импортирането на XMLTV от портала не върна предавания; вместо това се използва програмата на портала.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">Синхронизирането на XMLTV от портала е неуспешно (%1$s); вместо това се използва програмата на портала.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">Синхронизирането на програмата от портала беше пропуснато, защото няма налични валидни идентификатори на канали за програмата.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">Достигнато е ограничението на заявките на портала; останалите заявки за програмата бяха отказани.</string>
+    <string name="settings_guide_error_stalker_guide_zero">Импортирането на програмата от портала не върна предавания.</string>
+    <string name="settings_guide_error_stalker_guide_partial">Програмата от портала е импортирана с пропуски. Импортирани предавания: %1$s. Неуспешни канали: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">Резервната програма от портала беше ограничена до %1$d канал при това изпълнение; следващите фонови изпълнения ще обходят останалите канали.</item>
+    <item quantity="other">Резервната програма от портала беше ограничена до %1$d канала при това изпълнение; следващите фонови изпълнения ще обходят останалите канали.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">Импортирането на програмата от портала изглежда непълно. Предавания: %1$s. Канали: %2$s. За останалото са запазени съществуващите данни за програмата.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">Обновяването на външния източник на програма е неуспешно.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">Съпоставянето на външните данни за програмата е неуспешно.</string>
 </resources>

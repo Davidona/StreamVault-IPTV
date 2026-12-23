@@ -262,9 +262,10 @@ public fun ProviderSettingsCard(
                 }
             }
             guideLastError?.let { reason ->
-                // Technical reason from the last failed guide sync, so a failure is diagnosable without logcat.
+                // The reason from the last failed guide sync, so a failure is diagnosable without logcat.
+                val reasonText = formatGuideLastError(LocalContext.current, reason)
                 Text(
-                    text = stringResource(R.string.settings_provider_guide_last_error, reason),
+                    text = stringResource(R.string.settings_provider_guide_last_error, reasonText),
                     style = MaterialTheme.typography.bodySmall,
                     color = OnSurfaceDim,
                     maxLines = 3,

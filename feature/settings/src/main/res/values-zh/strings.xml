@@ -1283,4 +1283,22 @@
     <string name="settings_quality_saved_limit_unknown">该项目已不在列表中</string>
     <string name="settings_live_timeshift_dash_note">对于 DASH 频道，直播回退会再下载一次视频流，因此会消耗额外流量，并多占用一个服务商连接。</string>
     <string name="settings_pin_not_set">尚未设置家长控制 PIN。请在 设置 &gt; 隐私 中创建 PIN，以打开受保护的内容。</string>
+    <string name="settings_guide_error_epg_url_invalid">节目指南网址未被接受：%1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">节目指南导入未返回任何节目；直播节目指南可能需要使用服务商备用源。</string>
+    <string name="settings_guide_error_epg_xmltv_failed">节目指南（XMLTV）同步失败：%1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">节目指南中没有任何频道 ID 与您的频道匹配。已跳过的节目：%1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">节目指南同步失败。</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">门户 XMLTV 网址无效；改用门户节目指南。</string>
+    <string name="settings_guide_error_portal_xmltv_zero">门户 XMLTV 导入未返回任何节目；改用门户节目指南。</string>
+    <string name="settings_guide_error_portal_xmltv_failed">门户 XMLTV 同步失败（%1$s）；改用门户节目指南。</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">由于没有有效的节目指南频道 ID，已跳过门户节目指南同步。</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">已达到门户的速率限制；其余节目指南请求已取消。</string>
+    <string name="settings_guide_error_stalker_guide_zero">门户节目指南导入未返回任何节目。</string>
+    <string name="settings_guide_error_stalker_guide_partial">门户节目指南已导入，但存在缺失。已导入节目：%1$s。失败的频道：%2$s（%3$s）。</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="other">本次运行中，门户节目指南备用源限制为 %1$d 个频道；之后的后台运行将轮流处理其余频道。</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">门户节目指南导入似乎不完整。节目：%1$s。频道：%2$s。其余部分保留了现有节目指南数据。</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">刷新外部节目指南来源失败。</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">匹配外部节目指南数据失败。</string>
 </resources>

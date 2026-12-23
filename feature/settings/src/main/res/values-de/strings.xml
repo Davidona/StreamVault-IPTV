@@ -1291,4 +1291,23 @@
     <string name="settings_quality_saved_limit_unknown">Eintrag nicht mehr in der Liste</string>
     <string name="settings_live_timeshift_dash_note">Bei DASH-Sendern lädt das Live-Zurückspulen den Stream ein zweites Mal herunter. Das verbraucht zusätzliche Daten und eine weitere Verbindung zum Anbieter.</string>
     <string name="settings_pin_not_set">Es ist keine Jugendschutz-PIN festgelegt. Erstellen Sie eine unter Einstellungen &gt; Privatsphäre, um geschützte Inhalte zu öffnen.</string>
+    <string name="settings_guide_error_epg_url_invalid">Die Programm-URL wurde nicht akzeptiert: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">Der Programmimport hat keine Sendungen geliefert; für das Live-Programm wird möglicherweise der Ersatz des Anbieters benötigt.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">Programmsynchronisierung (XMLTV) fehlgeschlagen: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">Keine Kanal-ID der Programmdaten passt zu deinen Sendern. Übersprungene Sendungen: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">Programmsynchronisierung fehlgeschlagen.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">Die XMLTV-URL des Portals ist ungültig; stattdessen wird das Portalprogramm verwendet.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">Der XMLTV-Import des Portals hat keine Sendungen geliefert; stattdessen wird das Portalprogramm verwendet.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">XMLTV-Synchronisierung des Portals fehlgeschlagen (%1$s); stattdessen wird das Portalprogramm verwendet.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">Die Synchronisierung des Portalprogramms wurde übersprungen, da keine gültigen Programm-Kanal-IDs verfügbar waren.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">Das Anfragelimit des Portals wurde erreicht; die übrigen Programmanfragen wurden abgebrochen.</string>
+    <string name="settings_guide_error_stalker_guide_zero">Der Import des Portalprogramms hat keine Sendungen geliefert.</string>
+    <string name="settings_guide_error_stalker_guide_partial">Das Portalprogramm wurde mit Lücken importiert. Importierte Sendungen: %1$s. Fehlgeschlagene Kanäle: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">Der Portalprogramm-Ersatz wurde in diesem Durchlauf auf %1$d Kanal beschränkt; spätere Hintergrunddurchläufe arbeiten die übrigen Kanäle der Reihe nach ab.</item>
+    <item quantity="other">Der Portalprogramm-Ersatz wurde in diesem Durchlauf auf %1$d Kanäle beschränkt; spätere Hintergrunddurchläufe arbeiten die übrigen Kanäle der Reihe nach ab.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">Der Import des Portalprogramms wirkte unvollständig. Sendungen: %1$s. Kanäle: %2$s. Für den Rest wurden die vorhandenen Programmdaten beibehalten.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">Die Aktualisierung der externen Programmquelle ist fehlgeschlagen.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">Der Abgleich externer Programmdaten ist fehlgeschlagen.</string>
 </resources>

@@ -1295,4 +1295,23 @@
     <string name="settings_quality_saved_limit_unknown">Item staat niet meer in de lijst</string>
     <string name="settings_live_timeshift_dash_note">Op DASH-zenders downloadt live terugspoelen de stream een tweede keer. Dat kost extra data en nog een verbinding met de provider.</string>
     <string name="settings_pin_not_set">Er is geen ouderlijke pincode ingesteld. Maak er een aan via Instellingen &gt; Privacy om beschermde inhoud te openen.</string>
+    <string name="settings_guide_error_epg_url_invalid">De gids-URL is niet geaccepteerd: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">Bij het importeren van de gids zijn geen programma\'s opgehaald; voor de live-gids is mogelijk de terugvaloptie van de aanbieder nodig.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">Synchronisatie van de gids (XMLTV) mislukt: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">Geen enkele zender-ID in de gids komt overeen met je zenders. Overgeslagen programma’s: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">Synchronisatie van de gids mislukt.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">De XMLTV-URL van de portal is ongeldig; de portalgids wordt in plaats daarvan gebruikt.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">Bij het importeren van de XMLTV van de portal zijn geen programma\'s opgehaald; de portalgids wordt in plaats daarvan gebruikt.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">Synchronisatie van de XMLTV van de portal mislukt (%1$s); de portalgids wordt in plaats daarvan gebruikt.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">Synchronisatie van de portalgids is overgeslagen omdat er geen geldige kanaal-ID\'s voor de gids beschikbaar waren.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">De aanvraaglimiet van de portal is bereikt; de resterende gidsaanvragen zijn geannuleerd.</string>
+    <string name="settings_guide_error_stalker_guide_zero">Bij het importeren van de portalgids zijn geen programma\'s opgehaald.</string>
+    <string name="settings_guide_error_stalker_guide_partial">Portalgids met hiaten geïmporteerd. Geïmporteerde programma\'s: %1$s. Mislukte kanalen: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">De terugvaloptie voor de portalgids was in deze run beperkt tot %1$d kanaal; latere achtergrondruns doorlopen de resterende kanalen om beurten.</item>
+    <item quantity="other">De terugvaloptie voor de portalgids was in deze run beperkt tot %1$d kanalen; latere achtergrondruns doorlopen de resterende kanalen om beurten.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">Het importeren van de portalgids leek onvolledig. Programma\'s: %1$s. Kanalen: %2$s. Bestaande gidsgegevens zijn behouden voor de rest.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">Het vernieuwen van de externe gidsbron is mislukt.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">Het koppelen van externe gidsgegevens is mislukt.</string>
 </resources>

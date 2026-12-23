@@ -1315,4 +1315,25 @@
     <string name="settings_quality_saved_limit_unknown">Položka už nie je v zozname</string>
     <string name="settings_live_timeshift_dash_note">Na kanáloch DASH sťahuje pretáčanie naživo stream druhýkrát. Spotrebuje ďalšie dáta a jedno pripojenie k poskytovateľovi navyše.</string>
     <string name="settings_pin_not_set">Rodičovský PIN nie je nastavený. Vytvorte ho v časti Nastavenia &gt; Súkromie, aby ste mohli otvoriť chránený obsah.</string>
+    <string name="settings_guide_error_epg_url_invalid">Adresa URL programu nebola prijatá: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">Import programu nevrátil žiadne relácie; program živého vysielania môže vyžadovať záložné riešenie poskytovateľa.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">Synchronizácia programu (XMLTV) zlyhala: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">Žiadne ID kanála v programe nezodpovedá vašim kanálom. Preskočené relácie: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">Synchronizácia programu zlyhala.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">Adresa URL XMLTV portálu je neplatná; namiesto nej sa použije program portálu.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">Import XMLTV portálu nevrátil žiadne relácie; namiesto neho sa použije program portálu.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">Synchronizácia XMLTV portálu zlyhala (%1$s); namiesto nej sa použije program portálu.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">Synchronizácia programu portálu bola preskočená, pretože neboli k dispozícii žiadne platné ID kanálov programu.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">Bol dosiahnutý limit požiadaviek portálu; zvyšné požiadavky na program boli zrušené.</string>
+    <string name="settings_guide_error_stalker_guide_zero">Import programu portálu nevrátil žiadne relácie.</string>
+    <string name="settings_guide_error_stalker_guide_partial">Program portálu bol importovaný s medzerami. Importované relácie: %1$s. Kanály, ktoré zlyhali: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">Záložné riešenie programu portálu bolo v tomto behu obmedzené na %1$d kanál; ďalšie behy na pozadí postupne prejdú zvyšné kanály.</item>
+    <item quantity="few">Záložné riešenie programu portálu bolo v tomto behu obmedzené na %1$d kanály; ďalšie behy na pozadí postupne prejdú zvyšné kanály.</item>
+    <item quantity="many">Záložné riešenie programu portálu bolo v tomto behu obmedzené na %1$d kanála; ďalšie behy na pozadí postupne prejdú zvyšné kanály.</item>
+    <item quantity="other">Záložné riešenie programu portálu bolo v tomto behu obmedzené na %1$d kanálov; ďalšie behy na pozadí postupne prejdú zvyšné kanály.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">Import programu portálu sa javil ako neúplný. Relácie: %1$s. Kanály: %2$s. Pre zvyšok boli zachované existujúce údaje programu.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">Obnovenie externého zdroja programu zlyhalo.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">Priradenie externých údajov programu zlyhalo.</string>
 </resources>

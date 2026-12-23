@@ -1282,4 +1282,22 @@
     <string name="settings_quality_saved_limit_unknown">Item tidak lagi ada dalam senarai</string>
     <string name="settings_live_timeshift_dash_note">Pada saluran DASH, putar balik langsung memuat turun strim untuk kali kedua. Ia menggunakan data tambahan dan satu lagi sambungan pembekal.</string>
     <string name="settings_pin_not_set">PIN ibu bapa belum ditetapkan. Cipta PIN dalam Tetapan &gt; Privasi untuk membuka kandungan yang dilindungi.</string>
+    <string name="settings_guide_error_epg_url_invalid">URL panduan tidak diterima: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">Import panduan tidak mengembalikan sebarang program; panduan sandaran pembekal mungkin diperlukan.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">Penyegerakan panduan (XMLTV) gagal: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">Tiada ID saluran panduan yang sepadan dengan saluran anda. Rancangan dilangkau: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">Penyegerakan panduan gagal.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">URL XMLTV portal tidak sah; panduan portal digunakan sebagai gantinya.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">Import XMLTV portal tidak mengembalikan sebarang program; panduan portal digunakan sebagai gantinya.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">Penyegerakan XMLTV portal gagal (%1$s); panduan portal digunakan sebagai gantinya.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">Penyegerakan panduan portal dilangkau kerana tiada ID saluran panduan yang sah.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">Had kadar portal telah dicapai; baki permintaan panduan telah dibatalkan.</string>
+    <string name="settings_guide_error_stalker_guide_zero">Import panduan portal tidak mengembalikan sebarang program.</string>
+    <string name="settings_guide_error_stalker_guide_partial">Panduan portal diimport dengan kekosongan. Program diimport: %1$s. Saluran yang gagal: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="other">Panduan sandaran portal dihadkan kepada %1$d saluran pada larian ini; larian latar belakang seterusnya akan memproses baki saluran secara bergilir.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">Import panduan portal kelihatan tidak lengkap. Program: %1$s. Saluran: %2$s. Data panduan sedia ada dikekalkan untuk selebihnya.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">Penyegaran sumber panduan luaran gagal.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">Pemadanan data panduan luaran gagal.</string>
 </resources>

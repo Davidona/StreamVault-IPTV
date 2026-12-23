@@ -1284,4 +1284,22 @@
     <string name="settings_quality_saved_limit_unknown">Mục không còn trong danh sách</string>
     <string name="settings_live_timeshift_dash_note">Với kênh DASH, tua lại trực tiếp tải luồng thêm một lần nữa. Việc này tốn thêm dữ liệu và một kết nối nữa tới nhà cung cấp.</string>
     <string name="settings_pin_not_set">Chưa đặt mã PIN kiểm soát của phụ huynh. Hãy tạo mã trong Cài đặt &gt; Quyền riêng tư để mở nội dung được bảo vệ.</string>
+    <string name="settings_guide_error_epg_url_invalid">URL hướng dẫn chương trình không được chấp nhận: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">Việc nhập hướng dẫn chương trình không trả về chương trình nào; hướng dẫn trực tiếp có thể cần nguồn dự phòng của nhà cung cấp.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">Đồng bộ hướng dẫn chương trình (XMLTV) không thành công: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">Không có ID kênh nào trong hướng dẫn khớp với kênh của bạn. Số chương trình bị bỏ qua: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">Đồng bộ hướng dẫn chương trình không thành công.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">URL XMLTV của cổng không hợp lệ; đang dùng hướng dẫn chương trình của cổng thay thế.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">Việc nhập XMLTV của cổng không trả về chương trình nào; đang dùng hướng dẫn chương trình của cổng thay thế.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">Đồng bộ XMLTV của cổng không thành công (%1$s); đang dùng hướng dẫn chương trình của cổng thay thế.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">Đã bỏ qua đồng bộ hướng dẫn chương trình của cổng vì không có ID kênh hướng dẫn hợp lệ.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">Đã đạt giới hạn tốc độ của cổng; các yêu cầu hướng dẫn chương trình còn lại đã bị hủy.</string>
+    <string name="settings_guide_error_stalker_guide_zero">Việc nhập hướng dẫn chương trình của cổng không trả về chương trình nào.</string>
+    <string name="settings_guide_error_stalker_guide_partial">Đã nhập hướng dẫn chương trình của cổng nhưng còn thiếu. Chương trình đã nhập: %1$s. Kênh không thành công: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="other">Hướng dẫn dự phòng của cổng bị giới hạn ở %1$d kênh trong lần chạy này; các lần chạy nền sau sẽ lần lượt xử lý các kênh còn lại.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">Việc nhập hướng dẫn chương trình của cổng có vẻ chưa đầy đủ. Chương trình: %1$s. Kênh: %2$s. Dữ liệu hướng dẫn hiện có được giữ lại cho phần còn lại.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">Làm mới nguồn hướng dẫn chương trình bên ngoài không thành công.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">Đối chiếu dữ liệu hướng dẫn chương trình bên ngoài không thành công.</string>
 </resources>

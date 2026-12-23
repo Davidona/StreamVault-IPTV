@@ -1339,4 +1339,27 @@
     <string name="settings_quality_saved_limit_unknown">العنصر لم يعد في القائمة</string>
     <string name="settings_live_timeshift_dash_note">في قنوات DASH، يقوم الترجيع المباشر بتنزيل البث مرة ثانية. وهذا يستهلك بيانات إضافية واتصالًا إضافيًا بالمزوّد.</string>
     <string name="settings_pin_not_set">لم يتم تعيين رمز PIN للرقابة الأبوية. أنشئ رمزًا من الإعدادات &gt; الخصوصية لفتح المحتوى المحمي.</string>
+    <string name="settings_guide_error_epg_url_invalid">لم يتم قبول رابط الدليل: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">لم يُرجع استيراد الدليل أي برامج؛ قد يحتاج دليل البث المباشر إلى البديل من المزوّد.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">فشلت مزامنة الدليل (XMLTV): %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">لم يتطابق أي معرّف قناة في الدليل مع قنواتك. البرامج التي تم تخطيها: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">فشلت مزامنة الدليل.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">رابط XMLTV الخاص بالبوابة غير صالح؛ سيتم استخدام دليل البوابة بدلًا منه.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">لم يُرجع استيراد XMLTV من البوابة أي برامج؛ سيتم استخدام دليل البوابة بدلًا منه.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">فشلت مزامنة XMLTV من البوابة (%1$s)؛ سيتم استخدام دليل البوابة بدلًا منه.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">تم تخطي مزامنة دليل البوابة لعدم توفر معرّفات قنوات صالحة للدليل.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">تم بلوغ حد الطلبات في البوابة؛ وأُلغيت طلبات الدليل المتبقية.</string>
+    <string name="settings_guide_error_stalker_guide_zero">لم يُرجع استيراد دليل البوابة أي برامج.</string>
+    <string name="settings_guide_error_stalker_guide_partial">تم استيراد دليل البوابة مع وجود نقص. البرامج المستوردة: %1$s. القنوات التي فشلت: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="zero">اقتصر البديل من دليل البوابة على %1$d قناة في هذه الدورة؛ وستتناوب عمليات الخلفية اللاحقة على القنوات المتبقية.</item>
+    <item quantity="one">اقتصر البديل من دليل البوابة على قناة واحدة (%1$d) في هذه الدورة؛ وستتناوب عمليات الخلفية اللاحقة على القنوات المتبقية.</item>
+    <item quantity="two">اقتصر البديل من دليل البوابة على قناتين (%1$d) في هذه الدورة؛ وستتناوب عمليات الخلفية اللاحقة على القنوات المتبقية.</item>
+    <item quantity="few">اقتصر البديل من دليل البوابة على %1$d قنوات في هذه الدورة؛ وستتناوب عمليات الخلفية اللاحقة على القنوات المتبقية.</item>
+    <item quantity="many">اقتصر البديل من دليل البوابة على %1$d قناة في هذه الدورة؛ وستتناوب عمليات الخلفية اللاحقة على القنوات المتبقية.</item>
+    <item quantity="other">اقتصر البديل من دليل البوابة على %1$d قناة في هذه الدورة؛ وستتناوب عمليات الخلفية اللاحقة على القنوات المتبقية.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">بدا استيراد دليل البوابة غير مكتمل. البرامج: %1$s. القنوات: %2$s. تم الاحتفاظ ببيانات الدليل الحالية لبقية العناصر.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">فشل تحديث مصدر الدليل الخارجي.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">فشلت مطابقة بيانات الدليل الخارجي.</string>
 </resources>

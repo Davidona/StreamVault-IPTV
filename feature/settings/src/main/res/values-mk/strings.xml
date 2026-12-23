@@ -1293,4 +1293,23 @@
     <string name="settings_quality_saved_limit_unknown">Ставката веќе не е на листата</string>
     <string name="settings_live_timeshift_dash_note">Кај DASH каналите, премотувањето во живо го презема преносот уште еднаш. Троши дополнителни податоци и уште една врска кон давателот.</string>
     <string name="settings_pin_not_set">Не е поставен родителски PIN. Креирајте го во Поставки &gt; Приватност за да ја отворите заштитената содржина.</string>
+    <string name="settings_guide_error_epg_url_invalid">URL-адресата на водичот не е прифатена: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">Увозот на водичот не врати програми; можеби е потребен резервниот водич на провајдерот.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">Синхронизацијата на водичот (XMLTV) не успеа: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">Ниту еден ID на канал во водичот не одговара на вашите канали. Прескокнати емисии: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">Синхронизацијата на водичот не успеа.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">XMLTV URL-адресата на порталот е неважечка; наместо тоа се користи водичот на порталот.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">Увозот на XMLTV од порталот не врати програми; наместо тоа се користи водичот на порталот.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">Синхронизацијата на XMLTV од порталот не успеа (%1$s); наместо тоа се користи водичот на порталот.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">Синхронизацијата на водичот на порталот беше прескокната бидејќи немаше достапни важечки ID-а на канали.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">Достигнато е ограничувањето на барања на порталот; преостанатите барања за водичот беа откажани.</string>
+    <string name="settings_guide_error_stalker_guide_zero">Увозот на водичот од порталот не врати програми.</string>
+    <string name="settings_guide_error_stalker_guide_partial">Водичот од порталот е увезен со празнини. Увезени програми: %1$s. Канали што не успеаја: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">Резервниот водич на порталот беше ограничен на %1$d канал во ова извршување; подоцнежните извршувања во заднина ќе ги поминат преостанатите канали.</item>
+    <item quantity="other">Резервниот водич на порталот беше ограничен на %1$d канали во ова извршување; подоцнежните извршувања во заднина ќе ги поминат преостанатите канали.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">Увозот на водичот од порталот изгледа нецелосен. Програми: %1$s. Канали: %2$s. Постојните податоци од водичот се задржани за остатокот.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">Освежувањето на надворешниот извор на водич не успеа.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">Совпаѓањето на податоците од надворешниот водич не успеа.</string>
 </resources>

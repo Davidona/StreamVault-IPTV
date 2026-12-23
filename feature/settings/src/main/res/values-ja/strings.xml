@@ -1285,4 +1285,22 @@
     <string name="settings_quality_saved_limit_unknown">このアイテムはリストにありません</string>
     <string name="settings_live_timeshift_dash_note">DASHチャンネルでは、ライブ巻き戻しのためにストリームをもう一度ダウンロードします。追加の通信量と、プロバイダーへの接続がもう1つ必要です。</string>
     <string name="settings_pin_not_set">ペアレンタルPINが設定されていません。保護されたコンテンツを開くには、設定 &gt; プライバシーでPINを作成してください。</string>
+    <string name="settings_guide_error_epg_url_invalid">番組表URLが受け付けられませんでした: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">番組表のインポートで番組が返されませんでした。プロバイダーのフォールバック番組表が必要な可能性があります。</string>
+    <string name="settings_guide_error_epg_xmltv_failed">番組表(XMLTV)の同期に失敗しました: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">番組表のチャンネル ID がお使いのチャンネルと一致しませんでした。スキップした番組: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">番組表の同期に失敗しました。</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">ポータルのXMLTV URLが無効です。代わりにポータルの番組表を使用します。</string>
+    <string name="settings_guide_error_portal_xmltv_zero">ポータルのXMLTVインポートで番組が返されませんでした。代わりにポータルの番組表を使用します。</string>
+    <string name="settings_guide_error_portal_xmltv_failed">ポータルのXMLTV同期に失敗しました(%1$s)。代わりにポータルの番組表を使用します。</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">有効な番組表チャンネルIDがなかったため、ポータル番組表の同期をスキップしました。</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">ポータルのレート制限に達したため、残りの番組表リクエストをキャンセルしました。</string>
+    <string name="settings_guide_error_stalker_guide_zero">ポータル番組表のインポートで番組が返されませんでした。</string>
+    <string name="settings_guide_error_stalker_guide_partial">ポータル番組表は一部欠落した状態でインポートされました。インポートした番組: %1$s。失敗したチャンネル: %2$s(%3$s)。</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="other">今回の実行ではポータル番組表のフォールバックを%1$dチャンネルに制限しました。残りのチャンネルは、以降のバックグラウンド実行で順番に処理されます。</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">ポータル番組表のインポートは不完全のようです。番組: %1$s。チャンネル: %2$s。残りは既存の番組表データを保持しました。</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">外部番組表ソースの更新に失敗しました。</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">外部番組表データの照合に失敗しました。</string>
 </resources>

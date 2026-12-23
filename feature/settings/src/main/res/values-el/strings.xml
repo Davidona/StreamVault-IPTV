@@ -1295,4 +1295,23 @@
     <string name="settings_quality_saved_limit_unknown">Το στοιχείο δεν υπάρχει πια στη λίστα</string>
     <string name="settings_live_timeshift_dash_note">Στα κανάλια DASH, η ζωντανή επαναφορά κατεβάζει τη ροή δεύτερη φορά. Χρησιμοποιεί επιπλέον δεδομένα και μία ακόμη σύνδεση στον πάροχο.</string>
     <string name="settings_pin_not_set">Δεν έχει οριστεί γονικό PIN. Δημιουργήστε ένα στις Ρυθμίσεις &gt; Απόρρητο για να ανοίξετε το προστατευμένο περιεχόμενο.</string>
+    <string name="settings_guide_error_epg_url_invalid">Η διεύθυνση URL του οδηγού δεν έγινε δεκτή: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">Η εισαγωγή του οδηγού δεν επέστρεψε προγράμματα· ο οδηγός ζωντανής τηλεόρασης ίσως χρειάζεται την εναλλακτική λύση του παρόχου.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">Ο συγχρονισμός του οδηγού (XMLTV) απέτυχε: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">Κανένα αναγνωριστικό καναλιού του οδηγού δεν ταίριαξε με τα κανάλια σας. Εκπομπές που παραλείφθηκαν: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">Ο συγχρονισμός του οδηγού απέτυχε.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">Η διεύθυνση URL XMLTV της πύλης δεν είναι έγκυρη· χρησιμοποιείται αντί αυτής ο οδηγός της πύλης.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">Η εισαγωγή XMLTV της πύλης δεν επέστρεψε προγράμματα· χρησιμοποιείται αντί αυτής ο οδηγός της πύλης.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">Ο συγχρονισμός XMLTV της πύλης απέτυχε (%1$s)· χρησιμοποιείται αντί αυτού ο οδηγός της πύλης.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">Ο συγχρονισμός του οδηγού της πύλης παραλείφθηκε επειδή δεν υπήρχαν διαθέσιμα έγκυρα αναγνωριστικά καναλιών οδηγού.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">Επιτεύχθηκε το όριο αιτημάτων της πύλης· τα υπόλοιπα αιτήματα οδηγού ακυρώθηκαν.</string>
+    <string name="settings_guide_error_stalker_guide_zero">Η εισαγωγή του οδηγού της πύλης δεν επέστρεψε προγράμματα.</string>
+    <string name="settings_guide_error_stalker_guide_partial">Ο οδηγός της πύλης εισήχθη με κενά. Προγράμματα που εισήχθησαν: %1$s. Κανάλια που απέτυχαν: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">Η εναλλακτική λύση οδηγού της πύλης περιορίστηκε σε %1$d κανάλι σε αυτή την εκτέλεση· οι επόμενες εκτελέσεις στο παρασκήνιο θα διατρέξουν εκ περιτροπής τα υπόλοιπα κανάλια.</item>
+    <item quantity="other">Η εναλλακτική λύση οδηγού της πύλης περιορίστηκε σε %1$d κανάλια σε αυτή την εκτέλεση· οι επόμενες εκτελέσεις στο παρασκήνιο θα διατρέξουν εκ περιτροπής τα υπόλοιπα κανάλια.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">Η εισαγωγή του οδηγού της πύλης φαίνεται ελλιπής. Προγράμματα: %1$s. Κανάλια: %2$s. Για τα υπόλοιπα διατηρήθηκαν τα υπάρχοντα δεδομένα οδηγού.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">Η ανανέωση της εξωτερικής πηγής οδηγού απέτυχε.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">Η αντιστοίχιση των εξωτερικών δεδομένων οδηγού απέτυχε.</string>
 </resources>

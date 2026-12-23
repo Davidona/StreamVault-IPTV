@@ -1374,4 +1374,23 @@
     <string name="settings_quality_saved_limit_unknown">Item no longer in the list</string>
     <string name="settings_live_timeshift_dash_note">On DASH channels, live rewind downloads the stream a second time. It uses extra data and one more provider connection.</string>
     <string name="settings_pin_not_set">No parental PIN is set. Create one in Settings &gt; Privacy to open protected content.</string>
+    <string name="settings_guide_error_epg_url_invalid">The guide URL was not accepted: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">The guide import returned no programs; the live guide may need the provider fallback.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">Guide (XMLTV) sync failed: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">No guide channel IDs matched your channels. Programmes skipped: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">Guide sync failed.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">The portal XMLTV URL is invalid; using the portal guide instead.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">The portal XMLTV import returned no programs; using the portal guide instead.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">Portal XMLTV sync failed (%1$s); using the portal guide instead.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">Portal guide sync was skipped because no valid guide channel IDs were available.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">The portal rate limit was reached; the remaining guide requests were cancelled.</string>
+    <string name="settings_guide_error_stalker_guide_zero">The portal guide import returned no programs.</string>
+    <string name="settings_guide_error_stalker_guide_partial">Portal guide imported with gaps. Programs imported: %1$s. Channels that failed: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">The portal guide fallback was limited to %1$d channel this run; later background runs rotate through the remaining channels.</item>
+    <item quantity="other">The portal guide fallback was limited to %1$d channels this run; later background runs rotate through the remaining channels.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">The portal guide import looked incomplete. Programs: %1$s. Channels: %2$s. Existing guide data was kept for the rest.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">Refreshing the external guide source failed.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">Matching external guide data failed.</string>
 </resources>

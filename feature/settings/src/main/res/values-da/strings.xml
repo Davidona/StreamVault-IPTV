@@ -1295,4 +1295,23 @@
     <string name="settings_quality_saved_limit_unknown">Elementet findes ikke længere på listen</string>
     <string name="settings_live_timeshift_dash_note">På DASH-kanaler henter live-tilbagespoling streamen en ekstra gang. Det bruger ekstra data og endnu en forbindelse til udbyderen.</string>
     <string name="settings_pin_not_set">Der er ikke angivet en forældre-PIN. Opret en under Indstillinger &gt; Privatliv for at åbne beskyttet indhold.</string>
+    <string name="settings_guide_error_epg_url_invalid">Guide-URL\'en blev ikke accepteret: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">Guideimporten returnerede ingen programmer; live-guiden har muligvis brug for udbyderens reserveløsning.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">Synkronisering af guide (XMLTV) mislykkedes: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">Ingen kanal-id’er i guiden passede til dine kanaler. Oversprungne programmer: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">Synkronisering af guiden mislykkedes.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">Portalens XMLTV-URL er ugyldig; portalens guide bruges i stedet.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">Portalens XMLTV-import returnerede ingen programmer; portalens guide bruges i stedet.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">Synkronisering af portalens XMLTV mislykkedes (%1$s); portalens guide bruges i stedet.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">Synkronisering af portalguiden blev sprunget over, fordi der ikke var nogen gyldige kanal-id\'er til guiden.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">Portalens anmodningsgrænse blev nået; de resterende guideanmodninger blev annulleret.</string>
+    <string name="settings_guide_error_stalker_guide_zero">Importen af portalguiden returnerede ingen programmer.</string>
+    <string name="settings_guide_error_stalker_guide_partial">Portalguiden blev importeret med huller. Importerede programmer: %1$s. Kanaler, der mislykkedes: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">Portalguidens reserveløsning blev begrænset til %1$d kanal i denne kørsel; senere baggrundskørsler gennemgår de resterende kanaler på skift.</item>
+    <item quantity="other">Portalguidens reserveløsning blev begrænset til %1$d kanaler i denne kørsel; senere baggrundskørsler gennemgår de resterende kanaler på skift.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">Importen af portalguiden så ufuldstændig ud. Programmer: %1$s. Kanaler: %2$s. Eksisterende guidedata blev beholdt for resten.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">Opdatering af den eksterne guidekilde mislykkedes.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">Matchning af eksterne guidedata mislykkedes.</string>
 </resources>

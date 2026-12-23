@@ -1314,4 +1314,24 @@
     <string name="settings_quality_saved_limit_unknown">הפריט כבר לא ברשימה</string>
     <string name="settings_live_timeshift_dash_note">בערוצי DASH, ההרצה לאחור בשידור חי מורידה את השידור פעם נוספת. זה צורך נתונים נוספים וחיבור נוסף לספק.</string>
     <string name="settings_pin_not_set">לא הוגדר קוד PIN לבקרת הורים. צרו קוד בהגדרות &gt; פרטיות כדי לפתוח תוכן מוגן.</string>
+    <string name="settings_guide_error_epg_url_invalid">כתובת המדריך לא התקבלה: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">ייבוא המדריך לא החזיר תוכניות; ייתכן שיש צורך במדריך החלופי של הספק.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">סנכרון המדריך (XMLTV) נכשל: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">אף מזהה ערוץ במדריך לא תואם לערוצים שלך. תוכניות שדולגו: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">סנכרון המדריך נכשל.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">כתובת ה-XMLTV של הפורטל אינה תקינה; נעשה שימוש במדריך הפורטל במקומה.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">ייבוא ה-XMLTV של הפורטל לא החזיר תוכניות; נעשה שימוש במדריך הפורטל במקומו.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">סנכרון ה-XMLTV של הפורטל נכשל (%1$s); נעשה שימוש במדריך הפורטל במקומו.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">סנכרון מדריך הפורטל דולג כי לא היו זמינים מזהי ערוצים תקינים.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">הגעת למגבלת הבקשות של הפורטל; שאר בקשות המדריך בוטלו.</string>
+    <string name="settings_guide_error_stalker_guide_zero">ייבוא מדריך הפורטל לא החזיר תוכניות.</string>
+    <string name="settings_guide_error_stalker_guide_partial">מדריך הפורטל יובא עם פערים. תוכניות שיובאו: %1$s. ערוצים שנכשלו: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">המדריך החלופי של הפורטל הוגבל לערוץ %1$d אחד בהרצה זו; הרצות עתידיות ברקע יעברו על שאר הערוצים בסבב.</item>
+    <item quantity="two">המדריך החלופי של הפורטל הוגבל ל-%1$d ערוצים בהרצה זו; הרצות עתידיות ברקע יעברו על שאר הערוצים בסבב.</item>
+    <item quantity="other">המדריך החלופי של הפורטל הוגבל ל-%1$d ערוצים בהרצה זו; הרצות עתידיות ברקע יעברו על שאר הערוצים בסבב.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">ייבוא מדריך הפורטל נראה חלקי. תוכניות: %1$s. ערוצים: %2$s. נתוני המדריך הקיימים נשמרו עבור היתר.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">רענון מקור המדריך החיצוני נכשל.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">התאמת נתוני המדריך החיצוני נכשלה.</string>
 </resources>

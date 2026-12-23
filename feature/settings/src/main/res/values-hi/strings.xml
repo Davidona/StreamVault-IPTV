@@ -1293,4 +1293,23 @@
     <string name="settings_quality_saved_limit_unknown">आइटम अब सूची में नहीं है</string>
     <string name="settings_live_timeshift_dash_note">DASH चैनलों पर लाइव रिवाइंड स्ट्रीम को दूसरी बार डाउनलोड करता है। इसमें अतिरिक्त डेटा और प्रदाता का एक और कनेक्शन लगता है।</string>
     <string name="settings_pin_not_set">कोई पैरेंटल PIN सेट नहीं है। सुरक्षित सामग्री खोलने के लिए सेटिंग्स &gt; गोपनीयता में एक PIN बनाएं।</string>
+    <string name="settings_guide_error_epg_url_invalid">गाइड URL स्वीकार नहीं किया गया: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">गाइड आयात में कोई कार्यक्रम नहीं मिला; लाइव गाइड के लिए प्रदाता के फ़ॉलबैक की ज़रूरत पड़ सकती है।</string>
+    <string name="settings_guide_error_epg_xmltv_failed">गाइड (XMLTV) सिंक विफल रहा: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">गाइड की कोई भी चैनल आईडी आपके चैनलों से मेल नहीं खाई। छोड़े गए कार्यक्रम: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">गाइड सिंक विफल रहा।</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">पोर्टल का XMLTV URL अमान्य है; इसके बजाय पोर्टल गाइड का उपयोग किया जा रहा है।</string>
+    <string name="settings_guide_error_portal_xmltv_zero">पोर्टल XMLTV आयात में कोई कार्यक्रम नहीं मिला; इसके बजाय पोर्टल गाइड का उपयोग किया जा रहा है।</string>
+    <string name="settings_guide_error_portal_xmltv_failed">पोर्टल XMLTV सिंक विफल रहा (%1$s); इसके बजाय पोर्टल गाइड का उपयोग किया जा रहा है।</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">पोर्टल गाइड सिंक छोड़ दिया गया क्योंकि कोई मान्य गाइड चैनल ID उपलब्ध नहीं थी।</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">पोर्टल की अनुरोध सीमा पूरी हो गई; शेष गाइड अनुरोध रद्द कर दिए गए।</string>
+    <string name="settings_guide_error_stalker_guide_zero">पोर्टल गाइड आयात में कोई कार्यक्रम नहीं मिला।</string>
+    <string name="settings_guide_error_stalker_guide_partial">पोर्टल गाइड कुछ कमियों के साथ आयात हुआ। आयात किए गए कार्यक्रम: %1$s. विफल चैनल: %2$s (%3$s)।</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">इस बार पोर्टल गाइड फ़ॉलबैक को %1$d चैनल तक सीमित रखा गया; आगे के बैकग्राउंड रन शेष चैनलों को बारी-बारी से लेंगे।</item>
+    <item quantity="other">इस बार पोर्टल गाइड फ़ॉलबैक को %1$d चैनलों तक सीमित रखा गया; आगे के बैकग्राउंड रन शेष चैनलों को बारी-बारी से लेंगे।</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">पोर्टल गाइड आयात अधूरा लगा। कार्यक्रम: %1$s. चैनल: %2$s. बाकी के लिए मौजूदा गाइड डेटा रखा गया।</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">बाहरी गाइड स्रोत को रीफ़्रेश करना विफल रहा।</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">बाहरी गाइड डेटा का मिलान विफल रहा।</string>
 </resources>

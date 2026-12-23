@@ -1299,4 +1299,24 @@
     <string name="settings_quality_saved_limit_unknown">Elemento non più presente nell\'elenco</string>
     <string name="settings_live_timeshift_dash_note">Nei canali DASH, il riavvolgimento in diretta scarica il flusso una seconda volta. Consuma più dati e una connessione in più presso il fornitore.</string>
     <string name="settings_pin_not_set">Nessun PIN parentale impostato. Creane uno in Impostazioni &gt; Privacy per aprire i contenuti protetti.</string>
+    <string name="settings_guide_error_epg_url_invalid">L\'URL della guida non è stato accettato: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">L\'importazione della guida non ha restituito programmi; potrebbe essere necessario usare la guida di riserva del provider.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">Sincronizzazione della guida (XMLTV) non riuscita: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">Nessun ID canale della guida corrisponde ai tuoi canali. Programmi ignorati: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">Sincronizzazione della guida non riuscita.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">L\'URL XMLTV del portale non è valido; verrà usata la guida del portale.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">L\'importazione XMLTV del portale non ha restituito programmi; verrà usata la guida del portale.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">Sincronizzazione XMLTV del portale non riuscita (%1$s); verrà usata la guida del portale.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">La sincronizzazione della guida del portale è stata saltata perché non erano disponibili ID di canale validi.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">Limite di richieste del portale raggiunto; le richieste di guida rimanenti sono state annullate.</string>
+    <string name="settings_guide_error_stalker_guide_zero">L\'importazione della guida del portale non ha restituito programmi.</string>
+    <string name="settings_guide_error_stalker_guide_partial">Guida del portale importata con lacune. Programmi importati: %1$s. Canali non riusciti: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">La guida di riserva del portale è stata limitata a %1$d canale in questa esecuzione; le successive esecuzioni in background scorreranno i canali rimanenti.</item>
+    <item quantity="many">La guida di riserva del portale è stata limitata a %1$d di canali in questa esecuzione; le successive esecuzioni in background scorreranno i canali rimanenti.</item>
+    <item quantity="other">La guida di riserva del portale è stata limitata a %1$d canali in questa esecuzione; le successive esecuzioni in background scorreranno i canali rimanenti.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">L\'importazione della guida del portale sembra incompleta. Programmi: %1$s. Canali: %2$s. Per il resto sono stati mantenuti i dati esistenti della guida.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">Aggiornamento della fonte guida esterna non riuscito.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">Associazione dei dati della guida esterna non riuscita.</string>
 </resources>

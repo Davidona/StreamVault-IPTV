@@ -1282,4 +1282,22 @@
     <string name="settings_quality_saved_limit_unknown">รายการนี้ไม่อยู่ในรายการแล้ว</string>
     <string name="settings_live_timeshift_dash_note">ในช่อง DASH การย้อนดูสดจะดาวน์โหลดสตรีมเป็นครั้งที่สอง จึงใช้ข้อมูลเพิ่มและใช้การเชื่อมต่อกับผู้ให้บริการอีกหนึ่งรายการ</string>
     <string name="settings_pin_not_set">ยังไม่ได้ตั้ง PIN ควบคุมโดยผู้ปกครอง สร้าง PIN ได้ที่ ตั้งค่า &gt; ความเป็นส่วนตัว เพื่อเปิดเนื้อหาที่ได้รับการป้องกัน</string>
+    <string name="settings_guide_error_epg_url_invalid">URL ของคู่มือรายการไม่ได้รับการยอมรับ: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">การนำเข้าคู่มือรายการไม่พบรายการใดเลย คู่มือรายการสดอาจต้องใช้แหล่งสำรองของผู้ให้บริการ</string>
+    <string name="settings_guide_error_epg_xmltv_failed">ซิงค์คู่มือรายการ (XMLTV) ไม่สำเร็จ: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">ไม่มีรหัสช่องในคู่มือรายการที่ตรงกับช่องของคุณ รายการที่ข้าม: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">ซิงค์คู่มือรายการไม่สำเร็จ</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">URL XMLTV ของพอร์ทัลไม่ถูกต้อง จึงใช้คู่มือรายการของพอร์ทัลแทน</string>
+    <string name="settings_guide_error_portal_xmltv_zero">การนำเข้า XMLTV ของพอร์ทัลไม่พบรายการใดเลย จึงใช้คู่มือรายการของพอร์ทัลแทน</string>
+    <string name="settings_guide_error_portal_xmltv_failed">ซิงค์ XMLTV ของพอร์ทัลไม่สำเร็จ (%1$s) จึงใช้คู่มือรายการของพอร์ทัลแทน</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">ข้ามการซิงค์คู่มือรายการของพอร์ทัลเนื่องจากไม่มีรหัสช่องของคู่มือรายการที่ถูกต้อง</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">ถึงขีดจำกัดอัตราของพอร์ทัลแล้ว คำขอคู่มือรายการที่เหลือถูกยกเลิก</string>
+    <string name="settings_guide_error_stalker_guide_zero">การนำเข้าคู่มือรายการของพอร์ทัลไม่พบรายการใดเลย</string>
+    <string name="settings_guide_error_stalker_guide_partial">นำเข้าคู่มือรายการของพอร์ทัลแล้วแต่ยังมีช่องว่าง รายการที่นำเข้า: %1$s ช่องที่ไม่สำเร็จ: %2$s (%3$s)</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="other">แหล่งสำรองคู่มือรายการของพอร์ทัลถูกจำกัดไว้ที่ %1$d ช่องในการทำงานครั้งนี้ การทำงานเบื้องหลังครั้งถัดไปจะหมุนเวียนไปยังช่องที่เหลือ</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">การนำเข้าคู่มือรายการของพอร์ทัลดูเหมือนไม่สมบูรณ์ รายการ: %1$s ช่อง: %2$s ข้อมูลคู่มือรายการเดิมถูกเก็บไว้สำหรับส่วนที่เหลือ</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">รีเฟรชแหล่งคู่มือรายการภายนอกไม่สำเร็จ</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">จับคู่ข้อมูลคู่มือรายการภายนอกไม่สำเร็จ</string>
 </resources>

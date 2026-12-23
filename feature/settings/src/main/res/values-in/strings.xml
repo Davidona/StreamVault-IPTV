@@ -1287,4 +1287,22 @@
     <string name="settings_quality_saved_limit_unknown">Item tidak lagi ada dalam daftar</string>
     <string name="settings_live_timeshift_dash_note">Pada saluran DASH, putar ulang langsung mengunduh siaran untuk kedua kalinya. Ini memakai data tambahan dan satu koneksi penyedia lagi.</string>
     <string name="settings_pin_not_set">PIN orang tua belum diatur. Buat PIN di Pengaturan &gt; Privasi untuk membuka konten yang dilindungi.</string>
+    <string name="settings_guide_error_epg_url_invalid">URL panduan tidak diterima: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">Impor panduan tidak menghasilkan program; panduan langsung mungkin memerlukan cadangan dari penyedia.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">Sinkronisasi panduan (XMLTV) gagal: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">Tidak ada ID saluran panduan yang cocok dengan saluran Anda. Program dilewati: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">Sinkronisasi panduan gagal.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">URL XMLTV portal tidak valid; panduan portal digunakan sebagai gantinya.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">Impor XMLTV portal tidak menghasilkan program; panduan portal digunakan sebagai gantinya.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">Sinkronisasi XMLTV portal gagal (%1$s); panduan portal digunakan sebagai gantinya.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">Sinkronisasi panduan portal dilewati karena tidak ada ID saluran panduan yang valid.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">Batas laju portal tercapai; sisa permintaan panduan dibatalkan.</string>
+    <string name="settings_guide_error_stalker_guide_zero">Impor panduan portal tidak menghasilkan program.</string>
+    <string name="settings_guide_error_stalker_guide_partial">Panduan portal diimpor dengan celah. Program yang diimpor: %1$s. Saluran yang gagal: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="other">Cadangan panduan portal dibatasi pada %1$d saluran pada putaran ini; proses latar belakang berikutnya akan bergilir ke saluran yang tersisa.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">Impor panduan portal tampak tidak lengkap. Program: %1$s. Saluran: %2$s. Data panduan yang ada dipertahankan untuk sisanya.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">Gagal menyegarkan sumber panduan eksternal.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">Gagal mencocokkan data panduan eksternal.</string>
 </resources>

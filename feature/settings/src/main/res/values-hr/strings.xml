@@ -1304,4 +1304,24 @@
     <string name="settings_quality_saved_limit_unknown">Stavka više nije na popisu</string>
     <string name="settings_live_timeshift_dash_note">Na DASH kanalima premotavanje uživo preuzima stream još jednom. Troši dodatne podatke i još jednu vezu s pružateljem.</string>
     <string name="settings_pin_not_set">Roditeljski PIN nije postavljen. Izradite ga u Postavke &gt; Privatnost kako biste otvorili zaštićeni sadržaj.</string>
+    <string name="settings_guide_error_epg_url_invalid">URL vodiča nije prihvaćen: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">Uvoz vodiča nije vratio nijednu emisiju; vodiču uživo možda treba zamjensko rješenje pružatelja usluge.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">Sinkronizacija vodiča (XMLTV) nije uspjela: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">Nijedan ID kanala u vodiču ne odgovara vašim kanalima. Preskočene emisije: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">Sinkronizacija vodiča nije uspjela.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">XMLTV URL portala nije valjan; umjesto njega koristi se vodič portala.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">XMLTV uvoz portala nije vratio nijednu emisiju; umjesto njega koristi se vodič portala.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">XMLTV sinkronizacija portala nije uspjela (%1$s); umjesto nje koristi se vodič portala.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">Sinkronizacija vodiča portala preskočena je jer nije bio dostupan nijedan valjani ID kanala vodiča.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">Dosegnuto je ograničenje broja zahtjeva portala; preostali zahtjevi za vodič otkazani su.</string>
+    <string name="settings_guide_error_stalker_guide_zero">Uvoz vodiča portala nije vratio nijednu emisiju.</string>
+    <string name="settings_guide_error_stalker_guide_partial">Vodič portala uvezen je s prazninama. Uvezene emisije: %1$s. Kanali koji nisu uspjeli: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">Zamjensko rješenje vodiča portala ograničeno je u ovom pokretanju na %1$d kanal; kasnija pokretanja u pozadini redom obrađuju preostale kanale.</item>
+    <item quantity="few">Zamjensko rješenje vodiča portala ograničeno je u ovom pokretanju na %1$d kanala; kasnija pokretanja u pozadini redom obrađuju preostale kanale.</item>
+    <item quantity="other">Zamjensko rješenje vodiča portala ograničeno je u ovom pokretanju na %1$d kanala; kasnija pokretanja u pozadini redom obrađuju preostale kanale.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">Uvoz vodiča portala djeluje nepotpuno. Emisije: %1$s. Kanali: %2$s. Postojeći podaci vodiča zadržani su za ostalo.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">Osvježavanje vanjskog izvora vodiča nije uspjelo.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">Usklađivanje podataka vanjskog vodiča nije uspjelo.</string>
 </resources>

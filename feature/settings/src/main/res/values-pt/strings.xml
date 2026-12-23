@@ -1299,4 +1299,24 @@
     <string name="settings_quality_saved_limit_unknown">O item não está mais na lista</string>
     <string name="settings_live_timeshift_dash_note">Nos canais DASH, o retrocesso em direto transfere a emissão uma segunda vez. Gasta dados adicionais e mais uma ligação ao fornecedor.</string>
     <string name="settings_pin_not_set">Nenhum PIN de controle dos pais foi definido. Crie um em Configurações &gt; Privacidade para abrir o conteúdo protegido.</string>
+    <string name="settings_guide_error_epg_url_invalid">O URL do guia não foi aceite: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">A importação do guia não devolveu programas; o guia de TV ao vivo pode precisar da alternativa do fornecedor.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">Falha na sincronização do guia (XMLTV): %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">Nenhum ID de canal do guia corresponde aos seus canais. Programas ignorados: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">Falha na sincronização do guia.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">O URL XMLTV do portal é inválido; a utilizar o guia do portal.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">A importação XMLTV do portal não devolveu programas; a utilizar o guia do portal.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">Falha na sincronização XMLTV do portal (%1$s); a utilizar o guia do portal.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">A sincronização do guia do portal foi ignorada porque não havia IDs de canal de guia válidos disponíveis.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">O limite de pedidos do portal foi atingido; os restantes pedidos de guia foram cancelados.</string>
+    <string name="settings_guide_error_stalker_guide_zero">A importação do guia do portal não devolveu programas.</string>
+    <string name="settings_guide_error_stalker_guide_partial">Guia do portal importado com lacunas. Programas importados: %1$s. Canais com falha: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">A alternativa do guia do portal ficou limitada a %1$d canal nesta execução; as próximas execuções em segundo plano percorrem os canais restantes à vez.</item>
+    <item quantity="many">A alternativa do guia do portal ficou limitada a %1$d de canais nesta execução; as próximas execuções em segundo plano percorrem os canais restantes à vez.</item>
+    <item quantity="other">A alternativa do guia do portal ficou limitada a %1$d canais nesta execução; as próximas execuções em segundo plano percorrem os canais restantes à vez.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">A importação do guia do portal parecia incompleta. Programas: %1$s. Canais: %2$s. Os dados de guia existentes foram mantidos para o restante.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">Falha ao atualizar a fonte de guia externa.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">Falha ao fazer a correspondência dos dados de guia externos.</string>
 </resources>

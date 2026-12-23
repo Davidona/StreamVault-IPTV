@@ -1295,4 +1295,23 @@
     <string name="settings_quality_saved_limit_unknown">Kohde ei ole enää listalla</string>
     <string name="settings_live_timeshift_dash_note">DASH-kanavilla suoran lähetyksen kelaus lataa lähetyksen toiseen kertaan. Se kuluttaa lisää dataa ja yhden yhteyden palveluntarjoajaan.</string>
     <string name="settings_pin_not_set">Lapsilukon PIN-koodia ei ole asetettu. Luo se kohdassa Asetukset &gt; Yksityisyys avataksesi suojatun sisällön.</string>
+    <string name="settings_guide_error_epg_url_invalid">Opas-URL:ää ei hyväksytty: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">Oppaan tuonti ei palauttanut yhtään ohjelmaa; suoran TV:n opas saattaa tarvita palveluntarjoajan varavaihtoehdon.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">Oppaan (XMLTV) synkronointi epäonnistui: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">Yksikään oppaan kanavatunnus ei vastannut kanaviasi. Ohitettuja ohjelmia: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">Oppaan synkronointi epäonnistui.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">Portaalin XMLTV-URL on virheellinen; käytetään sen sijaan portaalin opasta.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">Portaalin XMLTV-tuonti ei palauttanut yhtään ohjelmaa; käytetään sen sijaan portaalin opasta.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">Portaalin XMLTV-synkronointi epäonnistui (%1$s); käytetään sen sijaan portaalin opasta.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">Portaalin oppaan synkronointi ohitettiin, koska kelvollisia oppaan kanavatunnuksia ei ollut saatavilla.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">Portaalin pyyntöraja saavutettiin; loput oppaan pyynnöt peruttiin.</string>
+    <string name="settings_guide_error_stalker_guide_zero">Portaalin oppaan tuonti ei palauttanut yhtään ohjelmaa.</string>
+    <string name="settings_guide_error_stalker_guide_partial">Portaalin opas tuotiin puutteellisena. Tuodut ohjelmat: %1$s. Epäonnistuneet kanavat: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">Portaalin oppaan varavaihtoehto rajattiin tällä ajokerralla %1$d kanavaan; seuraavat taustaajot käyvät läpi loput kanavat vuorotellen.</item>
+    <item quantity="other">Portaalin oppaan varavaihtoehto rajattiin tällä ajokerralla %1$d kanavaan; seuraavat taustaajot käyvät läpi loput kanavat vuorotellen.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">Portaalin oppaan tuonti vaikutti puutteelliselta. Ohjelmat: %1$s. Kanavat: %2$s. Olemassa olevat oppaan tiedot säilytettiin muilta osin.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">Ulkoisen opaslähteen päivitys epäonnistui.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">Ulkoisten oppaan tietojen täsmäytys epäonnistui.</string>
 </resources>

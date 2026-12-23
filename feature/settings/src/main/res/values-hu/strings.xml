@@ -1295,4 +1295,23 @@
     <string name="settings_quality_saved_limit_unknown">A tétel már nincs a listában</string>
     <string name="settings_live_timeshift_dash_note">DASH-csatornákon az élő visszatekerés másodszor is letölti az adást. Ez több adatot és még egy szolgáltatói kapcsolatot használ.</string>
     <string name="settings_pin_not_set">Nincs beállítva szülői PIN-kód. Hozzon létre egyet a Beállítások &gt; Adatvédelem menüben a védett tartalom megnyitásához.</string>
+    <string name="settings_guide_error_epg_url_invalid">A műsorfüzet URL-jét nem fogadta el a rendszer: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">A műsorfüzet importálása nem hozott vissza műsort; az élő műsorfüzethez a szolgáltató tartaléka szükséges lehet.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">A műsorfüzet (XMLTV) szinkronizálása sikertelen: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">A műsorfüzet egyetlen csatornaazonosítója sem egyezik a csatornáiddal. Kihagyott műsorok: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">A műsorfüzet szinkronizálása sikertelen.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">A portál XMLTV URL-je érvénytelen; helyette a portál műsorfüzete lesz használva.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">A portál XMLTV-importálása nem hozott vissza műsort; helyette a portál műsorfüzete lesz használva.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">A portál XMLTV-szinkronizálása sikertelen (%1$s); helyette a portál műsorfüzete lesz használva.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">A portál műsorfüzetének szinkronizálása kimaradt, mert nem állt rendelkezésre érvényes műsorfüzet-csatornaazonosító.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">A portál elérte a kérésszámkorlátot; a hátralévő műsorfüzet-kérések megszakadtak.</string>
+    <string name="settings_guide_error_stalker_guide_zero">A portál műsorfüzetének importálása nem hozott vissza műsort.</string>
+    <string name="settings_guide_error_stalker_guide_partial">A portál műsorfüzete hiányosan lett importálva. Importált műsorok: %1$s. Sikertelen csatornák: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">A portál műsorfüzet-tartaléka ebben a futásban %1$d csatornára lett korlátozva; a későbbi háttérfutások sorban végigmennek a többi csatornán.</item>
+    <item quantity="other">A portál műsorfüzet-tartaléka ebben a futásban %1$d csatornára lett korlátozva; a későbbi háttérfutások sorban végigmennek a többi csatornán.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">A portál műsorfüzetének importálása hiányosnak tűnt. Műsorok: %1$s. Csatornák: %2$s. A meglévő műsorfüzet-adatok a többihez megmaradtak.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">A külső műsorfüzet-forrás frissítése sikertelen.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">A külső műsorfüzet-adatok párosítása sikertelen.</string>
 </resources>

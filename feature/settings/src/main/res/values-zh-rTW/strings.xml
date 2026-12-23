@@ -1282,4 +1282,22 @@
     <string name="settings_quality_saved_limit_unknown">該項目已不在清單中</string>
     <string name="settings_live_timeshift_dash_note">在 DASH 頻道上，直播倒轉會再下載一次串流，因此會使用額外流量，並多占用一個供應商連線。</string>
     <string name="settings_pin_not_set">尚未設定家長監護 PIN。請在 設定 &gt; 隱私 中建立 PIN，以開啟受保護的內容。</string>
+    <string name="settings_guide_error_epg_url_invalid">節目表網址未被接受：%1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">節目表匯入未傳回任何節目；直播節目表可能需要使用供應商備用來源。</string>
+    <string name="settings_guide_error_epg_xmltv_failed">節目表 (XMLTV) 同步失敗：%1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">節目表中沒有任何頻道 ID 與您的頻道相符。已略過的節目：%1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">節目表同步失敗。</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">入口網站 XMLTV 網址無效；改用入口網站節目表。</string>
+    <string name="settings_guide_error_portal_xmltv_zero">入口網站 XMLTV 匯入未傳回任何節目；改用入口網站節目表。</string>
+    <string name="settings_guide_error_portal_xmltv_failed">入口網站 XMLTV 同步失敗 (%1$s)；改用入口網站節目表。</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">由於沒有有效的節目表頻道 ID，已略過入口網站節目表同步。</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">已達到入口網站的速率限制；其餘節目表要求已取消。</string>
+    <string name="settings_guide_error_stalker_guide_zero">入口網站節目表匯入未傳回任何節目。</string>
+    <string name="settings_guide_error_stalker_guide_partial">入口網站節目表已匯入，但有缺漏。已匯入節目：%1$s。失敗的頻道：%2$s (%3$s)。</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="other">本次執行中，入口網站節目表備用來源限制為 %1$d 個頻道；之後的背景執行會輪流處理其餘頻道。</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">入口網站節目表匯入似乎不完整。節目：%1$s。頻道：%2$s。其餘部分保留了現有節目表資料。</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">重新整理外部節目表來源失敗。</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">比對外部節目表資料失敗。</string>
 </resources>

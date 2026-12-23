@@ -1299,4 +1299,24 @@
     <string name="settings_quality_saved_limit_unknown">El elemento ya no está en la lista</string>
     <string name="settings_live_timeshift_dash_note">En los canales DASH, el rebobinado en directo descarga la emisión una segunda vez. Consume más datos y una conexión más con el proveedor.</string>
     <string name="settings_pin_not_set">No hay un PIN parental configurado. Crea uno en Ajustes &gt; Privacidad para abrir el contenido protegido.</string>
+    <string name="settings_guide_error_epg_url_invalid">No se aceptó la URL de la guía: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">La importación de la guía no devolvió ningún programa; es posible que la guía de TV en directo necesite la alternativa del proveedor.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">Error al sincronizar la guía (XMLTV): %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">Ningún ID de canal de la guía coincide con tus canales. Programas omitidos: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">Error al sincronizar la guía.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">La URL XMLTV del portal no es válida; se usará la guía del portal.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">La importación XMLTV del portal no devolvió ningún programa; se usará la guía del portal.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">Error al sincronizar el XMLTV del portal (%1$s); se usará la guía del portal.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">Se omitió la sincronización de la guía del portal porque no había ID de canal de guía válidos.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">Se alcanzó el límite de solicitudes del portal; se cancelaron las solicitudes de guía restantes.</string>
+    <string name="settings_guide_error_stalker_guide_zero">La importación de la guía del portal no devolvió ningún programa.</string>
+    <string name="settings_guide_error_stalker_guide_partial">La guía del portal se importó con lagunas. Programas importados: %1$s. Canales con error: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">La alternativa de la guía del portal se limitó a %1$d canal en esta ejecución; las siguientes ejecuciones en segundo plano irán rotando por los canales restantes.</item>
+    <item quantity="many">La alternativa de la guía del portal se limitó a %1$d de canales en esta ejecución; las siguientes ejecuciones en segundo plano irán rotando por los canales restantes.</item>
+    <item quantity="other">La alternativa de la guía del portal se limitó a %1$d canales en esta ejecución; las siguientes ejecuciones en segundo plano irán rotando por los canales restantes.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">La importación de la guía del portal parecía incompleta. Programas: %1$s. Canales: %2$s. Se conservaron los datos de guía existentes para el resto.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">Error al actualizar la fuente de guía externa.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">Error al asociar los datos de guía externos.</string>
 </resources>

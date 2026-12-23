@@ -1293,4 +1293,23 @@
     <string name="settings_quality_saved_limit_unknown">Wala na ang item sa listahan</string>
     <string name="settings_live_timeshift_dash_note">Sa mga DASH channel, dina-download ng live rewind ang stream sa ikalawang pagkakataon. Gumagamit ito ng dagdag na data at isa pang koneksyon sa provider.</string>
     <string name="settings_pin_not_set">Walang nakatakdang parental PIN. Gumawa nito sa Mga Setting &gt; Privacy para mabuksan ang protektadong content.</string>
+    <string name="settings_guide_error_epg_url_invalid">Hindi tinanggap ang URL ng gabay: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">Walang naibalik na program ang pag-import ng gabay; maaaring kailanganin ng live na gabay ang fallback ng provider.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">Nabigo ang pag-sync ng gabay (XMLTV): %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">Walang channel ID sa gabay na tumugma sa iyong mga channel. Mga nilaktawang programa: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">Nabigo ang pag-sync ng gabay.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">Hindi valid ang XMLTV URL ng portal; gagamitin na lang ang gabay ng portal.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">Walang naibalik na program ang pag-import ng XMLTV ng portal; gagamitin na lang ang gabay ng portal.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">Nabigo ang pag-sync ng XMLTV ng portal (%1$s); gagamitin na lang ang gabay ng portal.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">Nilaktawan ang pag-sync ng gabay ng portal dahil walang available na valid na channel ID ng gabay.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">Naabot ang rate limit ng portal; kinansela ang natitirang mga kahilingan sa gabay.</string>
+    <string name="settings_guide_error_stalker_guide_zero">Walang naibalik na program ang pag-import ng gabay ng portal.</string>
+    <string name="settings_guide_error_stalker_guide_partial">Na-import ang gabay ng portal na may mga kulang. Mga program na na-import: %1$s. Mga channel na nabigo: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">Nalimitahan sa %1$d channel ang fallback ng gabay ng portal sa pagtakbong ito; iikot ng mga susunod na background run ang natitirang mga channel.</item>
+    <item quantity="other">Nalimitahan sa %1$d channel ang fallback ng gabay ng portal sa pagtakbong ito; iikot ng mga susunod na background run ang natitirang mga channel.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">Mukhang hindi kumpleto ang pag-import ng gabay ng portal. Mga program: %1$s. Mga channel: %2$s. Pinanatili ang kasalukuyang data ng gabay para sa iba pa.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">Nabigo ang pag-refresh ng panlabas na source ng gabay.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">Nabigo ang pagtutugma ng panlabas na data ng gabay.</string>
 </resources>

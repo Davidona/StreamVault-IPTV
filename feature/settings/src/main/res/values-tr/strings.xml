@@ -1295,4 +1295,23 @@
     <string name="settings_quality_saved_limit_unknown">Öğe artık listede yok</string>
     <string name="settings_live_timeshift_dash_note">DASH kanallarında canlı geri sarma, yayını ikinci kez indirir. Fazladan veri ve sağlayıcıya bir bağlantı daha kullanır.</string>
     <string name="settings_pin_not_set">Ebeveyn PIN\'i ayarlanmamış. Korumalı içeriği açmak için Ayarlar &gt; Gizlilik bölümünden bir PIN oluşturun.</string>
+    <string name="settings_guide_error_epg_url_invalid">Rehber URL’si kabul edilmedi: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">Rehber içe aktarımı hiç program döndürmedi; canlı rehber için sağlayıcı yedeği gerekebilir.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">Rehber (XMLTV) senkronizasyonu başarısız oldu: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">Rehberdeki hiçbir kanal kimliği kanallarınızla eşleşmedi. Atlanan programlar: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">Rehber senkronizasyonu başarısız oldu.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">Portal XMLTV URL’si geçersiz; bunun yerine portal rehberi kullanılıyor.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">Portal XMLTV içe aktarımı hiç program döndürmedi; bunun yerine portal rehberi kullanılıyor.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">Portal XMLTV senkronizasyonu başarısız oldu (%1$s); bunun yerine portal rehberi kullanılıyor.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">Geçerli rehber kanal kimlikleri bulunmadığı için portal rehberi senkronizasyonu atlandı.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">Portal istek sınırına ulaşıldı; kalan rehber istekleri iptal edildi.</string>
+    <string name="settings_guide_error_stalker_guide_zero">Portal rehberi içe aktarımı hiç program döndürmedi.</string>
+    <string name="settings_guide_error_stalker_guide_partial">Portal rehberi eksiklerle içe aktarıldı. İçe aktarılan programlar: %1$s. Başarısız olan kanallar: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">Portal rehberi yedeği bu çalıştırmada %1$d kanalla sınırlandı; sonraki arka plan çalıştırmaları kalan kanallar arasında dönüşümlü ilerler.</item>
+    <item quantity="other">Portal rehberi yedeği bu çalıştırmada %1$d kanalla sınırlandı; sonraki arka plan çalıştırmaları kalan kanallar arasında dönüşümlü ilerler.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">Portal rehberi içe aktarımı eksik görünüyor. Programlar: %1$s. Kanallar: %2$s. Geri kalanlar için mevcut rehber verileri korundu.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">Harici rehber kaynağı yenilenemedi.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">Harici rehber verileri eşleştirilemedi.</string>
 </resources>

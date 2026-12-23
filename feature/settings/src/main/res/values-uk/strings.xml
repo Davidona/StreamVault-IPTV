@@ -1317,4 +1317,25 @@
     <string name="settings_quality_saved_limit_unknown">Елемента більше немає в списку</string>
     <string name="settings_live_timeshift_dash_note">На каналах DASH перемотування прямого ефіру завантажує потік удруге. Це витрачає додатковий трафік і ще одне підключення до провайдера.</string>
     <string name="settings_pin_not_set">Батьківський PIN-код не задано. Створіть його в Налаштування &gt; Конфіденційність, щоб відкрити захищений вміст.</string>
+    <string name="settings_guide_error_epg_url_invalid">URL-адресу телепрограми не прийнято: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">Імпорт телепрограми не повернув жодної передачі; для телепрограми прямого ефіру може знадобитися резервне джерело провайдера.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">Не вдалося синхронізувати телепрограму (XMLTV): %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">Жоден ідентифікатор каналу в телепрограмі не збігся з вашими каналами. Пропущено передач: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">Не вдалося синхронізувати телепрограму.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">URL-адреса XMLTV порталу недійсна; натомість використовується телепрограма порталу.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">Імпорт XMLTV порталу не повернув жодної передачі; натомість використовується телепрограма порталу.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">Не вдалося синхронізувати XMLTV порталу (%1$s); натомість використовується телепрограма порталу.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">Синхронізацію телепрограми порталу пропущено, оскільки не було дійсних ідентифікаторів каналів телепрограми.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">Досягнуто обмеження запитів порталу; решту запитів телепрограми скасовано.</string>
+    <string name="settings_guide_error_stalker_guide_zero">Імпорт телепрограми порталу не повернув жодної передачі.</string>
+    <string name="settings_guide_error_stalker_guide_partial">Телепрограму порталу імпортовано з прогалинами. Імпортовано передач: %1$s. Каналів із помилками: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">Резервну телепрограму порталу в цьому запуску обмежено %1$d каналом; наступні фонові запуски по черзі проходять решту каналів.</item>
+    <item quantity="few">Резервну телепрограму порталу в цьому запуску обмежено %1$d каналами; наступні фонові запуски по черзі проходять решту каналів.</item>
+    <item quantity="many">Резервну телепрограму порталу в цьому запуску обмежено %1$d каналами; наступні фонові запуски по черзі проходять решту каналів.</item>
+    <item quantity="other">Резервну телепрограму порталу в цьому запуску обмежено %1$d каналу; наступні фонові запуски по черзі проходять решту каналів.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">Імпорт телепрограми порталу виглядає неповним. Передач: %1$s. Каналів: %2$s. Наявні дані телепрограми збережено для решти.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">Не вдалося оновити зовнішнє джерело телепрограми.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">Не вдалося зіставити зовнішні дані телепрограми.</string>
 </resources>
