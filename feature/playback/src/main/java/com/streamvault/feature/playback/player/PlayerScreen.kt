@@ -973,8 +973,6 @@ fun PlayerScreen(
                         true
                     }
                     PlayerInputAction.SeekBackward -> {
-                        // Rewinding out of the credits window abandons the next-episode countdown.
-                        if (viewModel.autoPlayCountdown.value != null) viewModel.cancelAutoPlay()
                         viewModel.seekBackward()
                         true
                     }
@@ -987,8 +985,6 @@ fun PlayerScreen(
                         true
                     }
                     PlayerInputAction.TogglePlayback -> {
-                        // Pausing must not let the countdown start the next episode underneath.
-                        if (controlsIsPlaying && viewModel.autoPlayCountdown.value != null) viewModel.cancelAutoPlay()
                         if (controlsIsPlaying) viewModel.pause() else viewModel.play()
                         true
                     }
@@ -997,7 +993,6 @@ fun PlayerScreen(
                         true
                     }
                     PlayerInputAction.Pause -> {
-                        if (viewModel.autoPlayCountdown.value != null) viewModel.cancelAutoPlay()
                         viewModel.pause()
                         true
                     }

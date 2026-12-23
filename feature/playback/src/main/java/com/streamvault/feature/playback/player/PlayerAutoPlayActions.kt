@@ -46,6 +46,32 @@ internal class PlaybackWatchTimeTracker(
 
 internal fun hasWatchedEnoughForAutoPlay(watchedMs: Long): Boolean = watchedMs >= AUTO_PLAY_MIN_WATCHED_MS
 
+/**
+ * Whether the next-episode countdown waits because playback is paused, by any input, the media
+ * session or audio focus. A player that reached the end is not paused, and one that only buffers
+ * is not either unless the viewer paused it.
+ */
+internal fun isAutoPlayCountdownHeld(
+    playbackState: PlaybackState,
+    isPlaying: Boolean,
+    pausedByUser: Boolean
+): Boolean = !isPlaying && playbackState != PlaybackState.ENDED &&
+    (pausedByUser || playbackState == PlaybackState.READY)
+
+/** Counts [seconds] down, standing still while [isHeld] and going on from there afterwards. */
+internal suspend fun runAutoPlayCountdown(
+    seconds: Int,
+    isHeld: () -> Boolean,
+    onTick: (remaining: Int) -> Unit
+) {
+    var remaining = seconds
+    while (remaining > 0) {
+        onTick(remaining)
+        delay(1_000L)
+        if (!isHeld()) remaining--
+    }
+}
+
 internal data class DeferredAutoPlay(val episode: Episode, val requestVersion: Long)
 
 /** A watched mark saved for the item of [requestVersion] while it was at [positionMs]. */
@@ -203,12 +229,20 @@ internal fun PlayerViewModel.startAutoPlayCountdown(
     autoPlayCountdownJob?.cancel()
     val requestVersion = prepareRequestVersion
     autoPlayCountdownJob = playbackSessionScope()?.launch {
-        for (remaining in seconds downTo 1) {
+        runAutoPlayCountdown(
+            seconds = seconds,
+            isHeld = {
+                isAutoPlayCountdownHeld(
+                    playbackState = playerEngine.playbackState.value,
+                    isPlaying = playerEngine.isPlaying.value,
+                    pausedByUser = webhookState.userPaused
+                )
+            }
+        ) { remaining ->
             _autoPlayCountdown.value = AutoPlayCountdownUiState(
                 episode = episode,
                 secondsRemaining = remaining
             )
-            delay(1_000L)
         }
         _autoPlayCountdown.value = null
         if (!isAppInForeground) {

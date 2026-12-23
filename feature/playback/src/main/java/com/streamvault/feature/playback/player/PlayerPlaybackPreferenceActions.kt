@@ -454,6 +454,7 @@ fun PlayerViewModel.useGlobalAudioVideoOffset() {
 }
 
 fun PlayerViewModel.seekTo(positionMs: Long) {
+    if (positionMs < transportPositionMs) cancelAutoPlay()
     webhookState.discontinuity = true
     notifyUserActivity()
     when {

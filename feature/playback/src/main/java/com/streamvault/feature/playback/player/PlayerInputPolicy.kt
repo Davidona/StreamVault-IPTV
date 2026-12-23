@@ -200,8 +200,8 @@ private fun inputDecision(
     key: PlayerInputKey
 ): PlayerInputDecision {
     if (state.nextEpisodeCountdownVisible) {
-        // Play Now / Cancel own Left, Right and OK; transport keys stay usable (the screen cancels the countdown
-        // when the key pauses playback or seeks backward); everything else must not reach the player behind.
+        // Play Now / Cancel own Left, Right and OK; transport keys stay usable (pausing holds the countdown and
+        // seeking backward cancels it); everything else must not reach the player behind.
         return when (key) {
             PlayerInputKey.Back -> PlayerInputDecision(PlayerInputAction.CancelAutoPlay)
             PlayerInputKey.MediaPlayPause -> PlayerInputDecision(PlayerInputAction.TogglePlayback)

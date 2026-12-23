@@ -17,6 +17,8 @@ fun PlayerViewModel.seekForward() {
 }
 
 fun PlayerViewModel.seekBackward() {
+    // Going back to watch the end again abandons the next-episode countdown.
+    cancelAutoPlay()
     webhookState.discontinuity = true
     notifyUserActivity()
     emitSeekFeedback(SeekDirection.BACKWARD)
@@ -25,6 +27,7 @@ fun PlayerViewModel.seekBackward() {
 
 /** The phone player's double-tap skip: the same skip as [seekForward] / [seekBackward], by the amount set for it. */
 internal fun PlayerViewModel.seekBy(direction: SeekDirection, stepMs: Long) {
+    if (direction == SeekDirection.BACKWARD) cancelAutoPlay()
     webhookState.discontinuity = true
     notifyUserActivity()
     emitSeekFeedback(direction, stepMs)
