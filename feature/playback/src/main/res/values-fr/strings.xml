@@ -40,5 +40,5 @@
     <string name="player_phone_fullscreen">Plein écran</string>
     <string name="player_phone_channels">Chaînes</string>
     <string name="player_live_translation_passthrough">Le passthrough audio est activé. Choisissez « Désactiver le passthrough » dans Paramètres > Lecture.</string>
-    <string name="player_recording_wifi_only">L’option « Enregistrer uniquement en Wi-Fi » est activée et cet appareil n’est pas connecté en Wi-Fi.</string>
+    <string name="player_recording_wifi_only">L’option « Enregistrer sur Wi-Fi uniquement » est activée et cet appareil n’est pas connecté en Wi-Fi.</string>
 </resources>

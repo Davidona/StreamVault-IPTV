@@ -44,5 +44,5 @@
     <string name="sync_notification_channel_name">Synkronisering i bakgrunden</string>
     <string name="sync_notification_catalog_title">Uppdaterar kanaler och spellistor</string>
     <string name="sync_notification_guide_title">Uppdaterar tv-guiden</string>
-    <string name="recording_error_wifi_only">”Spela endast in via Wi-Fi” är på och den här enheten är inte ansluten till Wi-Fi.</string>
+    <string name="recording_error_wifi_only">”Spela in enbart på Wi-Fi” är på och den här enheten är inte ansluten till Wi-Fi.</string>
 </resources>

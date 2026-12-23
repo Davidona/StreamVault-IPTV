@@ -37,5 +37,5 @@
     <string name="player_phone_fullscreen">เต็มหน้าจอ</string>
     <string name="player_phone_channels">ช่อง</string>
     <string name="player_live_translation_passthrough">เปิดใช้ passthrough เสียงอยู่ เลือก “ปิด passthrough” ในการตั้งค่า > การเล่น</string>
-    <string name="player_recording_wifi_only">เปิดใช้ “บันทึกผ่าน Wi-Fi เท่านั้น” อยู่ และอุปกรณ์นี้ไม่ได้เชื่อมต่อ Wi-Fi</string>
+    <string name="player_recording_wifi_only">เปิดใช้ “บันทึกเฉพาะบน Wi-Fi” อยู่ และอุปกรณ์นี้ไม่ได้เชื่อมต่อ Wi-Fi</string>
 </resources>

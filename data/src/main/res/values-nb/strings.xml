@@ -44,5 +44,5 @@
     <string name="sync_notification_channel_name">Synkronisering i bakgrunnen</string>
     <string name="sync_notification_catalog_title">Oppdaterer kanaler og spillelister</string>
     <string name="sync_notification_guide_title">Oppdaterer TV-guiden</string>
-    <string name="recording_error_wifi_only">«Ta opp bare over Wi-Fi» er slått på, og denne enheten er ikke på Wi-Fi.</string>
+    <string name="recording_error_wifi_only">«Ta opp kun på Wi-Fi» er slått på, og denne enheten er ikke på Wi-Fi.</string>
 </resources>

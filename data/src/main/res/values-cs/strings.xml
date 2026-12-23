@@ -44,5 +44,5 @@
     <string name="sync_notification_channel_name">Synchronizace na pozadí</string>
     <string name="sync_notification_catalog_title">Aktualizace kanálů a playlistů</string>
     <string name="sync_notification_guide_title">Aktualizace televizního programu</string>
-    <string name="recording_error_wifi_only">Je zapnuto „Nahrávat jen přes Wi-Fi“ a toto zařízení není připojeno k Wi-Fi.</string>
+    <string name="recording_error_wifi_only">Je zapnuto „Nahrávat pouze na Wi-Fi“ a toto zařízení není připojeno k Wi-Fi.</string>
 </resources>

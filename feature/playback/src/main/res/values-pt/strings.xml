@@ -39,6 +39,6 @@
     <string name="player_phone_rotate">Rodar ecrã</string>
     <string name="player_phone_fullscreen">Ecrã inteiro</string>
     <string name="player_phone_channels">Canais</string>
-    <string name="player_live_translation_passthrough">O passthrough de áudio está ligado. Escolha “Desativar passthrough” em Definições > Reprodução.</string>
-    <string name="player_recording_wifi_only">A opção “Gravar apenas por Wi-Fi” está ativada e este dispositivo não está ligado por Wi-Fi.</string>
+    <string name="player_live_translation_passthrough">O passthrough de áudio está ligado. Escolha “Desativar passthrough” em Configurações > Reprodução.</string>
+    <string name="player_recording_wifi_only">A opção “Gravar somente em Wi-Fi” está ativada e este dispositivo não está ligado por Wi-Fi.</string>
 </resources>

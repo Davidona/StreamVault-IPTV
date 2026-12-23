@@ -37,5 +37,5 @@
     <string name="player_phone_fullscreen">全屏</string>
     <string name="player_phone_channels">频道</string>
     <string name="player_live_translation_passthrough">音频直通已开启。请在“设置 > 播放”中选择“禁用直通”。</string>
-    <string name="player_recording_wifi_only">“仅通过 Wi-Fi 录制”已开启，但此设备未连接 Wi-Fi。</string>
+    <string name="player_recording_wifi_only">“仅在 Wi-Fi 下录制”已开启，但此设备未连接 Wi-Fi。</string>
 </resources>

@@ -44,5 +44,5 @@
     <string name="sync_notification_channel_name">Synchronisatie op de achtergrond</string>
     <string name="sync_notification_catalog_title">Zenders en afspeellijsten worden bijgewerkt</string>
     <string name="sync_notification_guide_title">Tv-gids wordt bijgewerkt</string>
-    <string name="recording_error_wifi_only">‘Alleen via wifi opnemen’ staat aan en dit apparaat is niet met wifi verbonden.</string>
+    <string name="recording_error_wifi_only">‘Alleen opnemen via Wi-Fi’ staat aan en dit apparaat is niet met wifi verbonden.</string>
 </resources>

@@ -44,5 +44,5 @@
     <string name="sync_notification_channel_name">Hintergrundsynchronisierung</string>
     <string name="sync_notification_catalog_title">Kanäle und Playlists werden aktualisiert</string>
     <string name="sync_notification_guide_title">TV-Programm wird aktualisiert</string>
-    <string name="recording_error_wifi_only">„Nur über WLAN aufnehmen“ ist aktiviert und dieses Gerät ist nicht im WLAN.</string>
+    <string name="recording_error_wifi_only">„Nur über Wi-Fi aufnehmen“ ist aktiviert und dieses Gerät ist nicht im WLAN.</string>
 </resources>

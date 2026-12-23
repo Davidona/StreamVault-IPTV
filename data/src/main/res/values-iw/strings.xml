@@ -44,5 +44,5 @@
     <string name="sync_notification_channel_name">סנכרון ברקע</string>
     <string name="sync_notification_catalog_title">מעדכן ערוצים ורשימות השמעה</string>
     <string name="sync_notification_guide_title">מעדכן את מדריך הטלוויזיה</string>
-    <string name="recording_error_wifi_only">האפשרות „הקלטה ב-Wi-Fi בלבד” מופעלת והמכשיר הזה אינו מחובר ל-Wi-Fi.</string>
+    <string name="recording_error_wifi_only">האפשרות „הקלט על Wi-Fi בלבד” מופעלת והמכשיר הזה אינו מחובר ל-Wi-Fi.</string>
 </resources>

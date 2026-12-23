@@ -44,5 +44,5 @@
     <string name="sync_notification_channel_name">बैकग्राउंड सिंक</string>
     <string name="sync_notification_catalog_title">चैनल और प्लेलिस्ट अपडेट हो रहे हैं</string>
     <string name="sync_notification_guide_title">टीवी गाइड अपडेट हो रही है</string>
-    <string name="recording_error_wifi_only">“केवल Wi-Fi पर रिकॉर्ड करें” चालू है और यह डिवाइस Wi-Fi पर नहीं है।</string>
+    <string name="recording_error_wifi_only">“सिर्फ़ Wi-Fi पर रिकॉर्ड करें” चालू है और यह डिवाइस Wi-Fi पर नहीं है।</string>
 </resources>

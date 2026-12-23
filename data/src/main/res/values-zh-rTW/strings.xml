@@ -44,5 +44,5 @@
     <string name="sync_notification_channel_name">背景同步</string>
     <string name="sync_notification_catalog_title">正在更新頻道和播放清單</string>
     <string name="sync_notification_guide_title">正在更新電視節目指南</string>
-    <string name="recording_error_wifi_only">「僅透過 Wi-Fi 錄影」已開啟，但這部裝置未連上 Wi-Fi。</string>
+    <string name="recording_error_wifi_only">「僅在 Wi-Fi 下錄影」已開啟，但這部裝置未連上 Wi-Fi。</string>
 </resources>

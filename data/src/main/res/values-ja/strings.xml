@@ -44,5 +44,5 @@
     <string name="sync_notification_channel_name">バックグラウンド同期</string>
     <string name="sync_notification_catalog_title">チャンネルとプレイリストを更新しています</string>
     <string name="sync_notification_guide_title">テレビ番組表を更新しています</string>
-    <string name="recording_error_wifi_only">「Wi-Fi接続時のみ録画」がオンですが、この端末はWi-Fiに接続されていません。</string>
+    <string name="recording_error_wifi_only">「Wi-Fi のみで録画」がオンですが、この端末はWi-Fiに接続されていません。</string>
 </resources>

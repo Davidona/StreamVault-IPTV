@@ -40,5 +40,5 @@
     <string name="player_phone_fullscreen">Helskärm</string>
     <string name="player_phone_channels">Kanaler</string>
     <string name="player_live_translation_passthrough">Ljud-passthrough är på. Välj ”Inaktivera passthrough” under Inställningar > Uppspelning.</string>
-    <string name="player_recording_wifi_only">”Spela endast in via Wi-Fi” är på och den här enheten är inte ansluten till Wi-Fi.</string>
+    <string name="player_recording_wifi_only">”Spela in enbart på Wi-Fi” är på och den här enheten är inte ansluten till Wi-Fi.</string>
 </resources>

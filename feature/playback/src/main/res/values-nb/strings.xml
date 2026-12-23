@@ -40,5 +40,5 @@
     <string name="player_phone_fullscreen">Fullskjerm</string>
     <string name="player_phone_channels">Kanaler</string>
     <string name="player_live_translation_passthrough">Lydgjennomgang (passthrough) er på. Velg «Deaktiver passthrough» under Innstillinger > Avspilling.</string>
-    <string name="player_recording_wifi_only">«Ta opp bare over Wi-Fi» er slått på, og denne enheten er ikke på Wi-Fi.</string>
+    <string name="player_recording_wifi_only">«Ta opp kun på Wi-Fi» er slått på, og denne enheten er ikke på Wi-Fi.</string>
 </resources>

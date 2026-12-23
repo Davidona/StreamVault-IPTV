@@ -44,5 +44,5 @@
     <string name="sync_notification_channel_name">Sincronizare în fundal</string>
     <string name="sync_notification_catalog_title">Se actualizează canalele și listele de redare</string>
     <string name="sync_notification_guide_title">Se actualizează ghidul TV</string>
-    <string name="recording_error_wifi_only">Opțiunea „Înregistrează doar prin Wi-Fi” este activată, iar acest dispozitiv nu este conectat la Wi-Fi.</string>
+    <string name="recording_error_wifi_only">Opțiunea „Înregistrează doar pe Wi-Fi” este activată, iar acest dispozitiv nu este conectat la Wi-Fi.</string>
 </resources>

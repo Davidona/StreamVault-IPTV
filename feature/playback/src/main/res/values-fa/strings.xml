@@ -40,5 +40,5 @@
     <string name="player_phone_fullscreen">تمام‌صفحه</string>
     <string name="player_phone_channels">کانال‌ها</string>
     <string name="player_live_translation_passthrough">عبور مستقیم صدا روشن است. در تنظیمات > پخش گزینه «غیرفعال کردن عبور مستقیم» را انتخاب کنید.</string>
-    <string name="player_recording_wifi_only">گزینه «ضبط فقط با Wi-Fi» روشن است و این دستگاه به Wi-Fi وصل نیست.</string>
+    <string name="player_recording_wifi_only">گزینه «ضبط فقط روی Wi-Fi» روشن است و این دستگاه به Wi-Fi وصل نیست.</string>
 </resources>

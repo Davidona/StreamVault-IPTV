@@ -44,5 +44,5 @@
     <string name="sync_notification_channel_name">Sinkronisasi latar belakang</string>
     <string name="sync_notification_catalog_title">Memperbarui saluran dan daftar putar</string>
     <string name="sync_notification_guide_title">Memperbarui panduan TV</string>
-    <string name="recording_error_wifi_only">“Rekam hanya lewat Wi-Fi” aktif dan perangkat ini tidak terhubung ke Wi-Fi.</string>
+    <string name="recording_error_wifi_only">“Rekam hanya melalui Wi-Fi” aktif dan perangkat ini tidak terhubung ke Wi-Fi.</string>
 </resources>
