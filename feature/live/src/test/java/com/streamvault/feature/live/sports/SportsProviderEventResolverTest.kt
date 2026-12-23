@@ -140,6 +140,34 @@ class SportsProviderEventResolverTest {
     }
 
     @Test
+    fun `a fixture with both names exact wins over a shortened one in the same guide`() = runTest {
+        val resolver = SportsProviderEventResolver(TestEventLinkCache())
+        fun local(id: String, home: String) = localEvent().copy(
+            id = id,
+            competitors = listOf(SportsCompetitor(home), SportsCompetitor("Arsenal")),
+        )
+        val short = local("epg-short", "Newcastle")
+        val exact = local("epg-exact", "Newcastle United")
+        val event = providerEvent("event-1").copy(
+            title = null,
+            competitors = listOf(
+                team("Newcastle United", ProviderCompetitorRole.HOME),
+                team("Arsenal", ProviderCompetitorRole.AWAY),
+            ),
+        )
+
+        val resolved = resolver.resolve(
+            epgEvents = listOf(short, exact),
+            providerEvents = listOf(SourcedValue(event, providerSource("event-account", "event-1"))),
+            selection = SportsEventSourceSelection(eventInstanceId = "event-account"),
+            now = KICKOFF,
+        )
+
+        assertThat(resolved).hasSize(2)
+        assertThat(resolved.single { it.providerEvent != null }.id).isEqualTo(exact.id)
+    }
+
+    @Test
     fun `short team names do not join different matches`() {
         val provider = providerEvent("event-1").copy(
             title = null,

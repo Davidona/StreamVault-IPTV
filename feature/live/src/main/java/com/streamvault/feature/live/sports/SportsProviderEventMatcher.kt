@@ -187,7 +187,6 @@ internal object SportsProviderEventMatcher {
         get() = when (this) {
             SportsProviderEventMatch.Signal.SPORT -> 0.08f
             SportsProviderEventMatch.Signal.COMPETITORS -> 0.54f
-            // Far enough below COMPETITORS that a fixture with both names exact wins over this one.
             SportsProviderEventMatch.Signal.SHORT_FORM_COMPETITORS -> 0.41f
             SportsProviderEventMatch.Signal.TITLE -> 0.48f
             SportsProviderEventMatch.Signal.LEAGUE -> 0.16f

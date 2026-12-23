@@ -237,7 +237,8 @@ internal class SportsProviderEventResolver @Inject constructor(
             SportsProviderEventMatcher.match(sourced.value, local)
                 ?.takeIf { it.confidence >= SportsEventMergePolicy.MIN_EVENT_IDENTITY_CONFIDENCE }
                 ?.let { local to it }
-        }.sortedWith(compareByDescending<Pair<SportsEvent, SportsProviderEventMatch>> { it.second.confidence }
+        }.preferExactCompetitors { it.second }
+            .sortedWith(compareByDescending<Pair<SportsEvent, SportsProviderEventMatch>> { it.second.confidence }
             .thenBy { it.first.id })
 
         val cachedCandidate = cached?.let { link ->
@@ -266,12 +267,18 @@ internal class SportsProviderEventResolver @Inject constructor(
             val source = proposal.sourced.source as SportsSourceRef.Provider
             source.instanceId to proposal.localEvent.id
         }.values.mapNotNull { contenders ->
-            val ranked = contenders.sortedWith(compareByDescending<ProposedMatch> { it.match.confidence }
+            val ranked = contenders.preferExactCompetitors { it.match }.sortedWith(compareByDescending<ProposedMatch> { it.match.confidence }
                 .thenBy { providerKey(it.sourced) })
             val top = ranked.first()
             val runnerUp = ranked.getOrNull(1)
             if (runnerUp != null && top.match.confidence - runnerUp.match.confidence < LOCAL_MATCH_MARGIN) null else top
         }
+    }
+
+    /** A shortened name counts only when no candidate has both names exact. */
+    private fun <T> List<T>.preferExactCompetitors(match: (T) -> SportsProviderEventMatch): List<T> {
+        if (none { SportsProviderEventMatch.Signal.COMPETITORS in match(it).signals }) return this
+        return filterNot { SportsProviderEventMatch.Signal.SHORT_FORM_COMPETITORS in match(it).signals }
     }
 
     private suspend fun persistLink(match: ProposedMatch, now: Instant) {
