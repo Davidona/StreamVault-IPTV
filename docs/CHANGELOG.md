@@ -478,6 +478,7 @@ All notable product changes are recorded in this document.
 - The In progress filter no longer shows movies and series you already finished or marked watched.
 - Stopping one scheduled airing of a repeating recording no longer ends the whole series.
 - Removed unused code from the recording settings.
+- A recording cut off in its last minute is now kept as a finished recording instead of showing as failed.
 
 ## [1.3.0]
 

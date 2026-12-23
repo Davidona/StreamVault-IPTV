@@ -1834,6 +1834,22 @@ class RecordingManagerImpl @Inject constructor(
     }
 
     private suspend fun markInterruptedRun(run: RecordingRunEntity) {
+        if (run.bytesWritten > 0L) {
+            // What was recorded plays, as for an interrupted run whose window has already ended.
+            val now = System.currentTimeMillis()
+            recordingRunDao.update(
+                run.copy(
+                    status = RecordingStatus.COMPLETED,
+                    failureCategory = RecordingFailureCategory.NONE,
+                    failureReason = RecordingFailureReasonCodes.INTERRUPTED,
+                    endedAtMs = now,
+                    terminalAtMs = now,
+                    updatedAt = now
+                )
+            )
+            alarmScheduler.cancel(run.id)
+            return
+        }
         markRunFailed(
             recordingId = run.id,
             reason = "Recording was interrupted after the app process stopped. Capture was not resumed to avoid overwriting the existing recording.",

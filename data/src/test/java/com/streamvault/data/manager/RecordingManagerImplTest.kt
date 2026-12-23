@@ -1247,6 +1247,29 @@ class RecordingManagerImplTest {
     }
 
     @Test
+    fun `an interrupted recording that is about to end keeps the video it has`(): Unit = runBlocking {
+        val now = System.currentTimeMillis()
+        val interrupted = scheduledRun(
+            id = "interrupted-with-video",
+            status = RecordingStatus.RECORDING,
+            startMs = now - 60L * 60_000L,
+            endMs = now + 20_000L
+        ).copy(bytesWritten = 4_096L)
+        whenever(recordingRunDao.getRecordingRuns()).thenReturn(listOf(interrupted))
+        whenever(recordingRunDao.getById(interrupted.id)).thenReturn(interrupted)
+
+        createManager().reconcileRecordingState()
+
+        verify(recordingRunDao).update(
+            argThat {
+                id == interrupted.id && status == RecordingStatus.COMPLETED &&
+                    failureReason == RecordingFailureReasonCodes.INTERRUPTED
+            }
+        )
+        verify(recordingRunDao, never()).insert(any())
+    }
+
+    @Test
     fun `a recording gets the limit saved for its channel over the provider and general ones`(): Unit = runBlocking {
         val output = File(tempRoot, "limited.ts").apply { createNewFile() }
         val run = scheduledRun(id = "limited").copy(
