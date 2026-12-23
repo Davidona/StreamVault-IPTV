@@ -1,5 +1,6 @@
 package com.streamvault.data.epg
 
+import com.streamvault.data.util.letterSpellings
 import com.streamvault.domain.util.SearchTextNormalizer
 
 /** Where a programme matched. A title says what is on, so it ranks above a mention in the description. */
@@ -51,40 +52,13 @@ internal class GuideSearchTerms private constructor(private val words: List<Stri
                 .takeIf { it.isNotEmpty() }
                 ?.let(::GuideSearchTerms)
 
-        /** Latin, Greek, Cyrillic and Arabic letters by the letter [SearchTextNormalizer] folds them to. */
-        private val spellings: Map<Int, String> by lazy {
-            listOf(0x41..0x5A, 0x61..0x7A, 0xC0..0x17F, 0x370..0x3FF, 0x400..0x45F, 0x620..0x6D3)
-                .flatten()
-                .filter(Character::isLetter)
-                .groupBy { SearchTextNormalizer.normalize(String(Character.toChars(it))) }
-                .filterKeys { it.codePointCount(0, it.length) == 1 }
-                .entries
-                .associate { (folded, letters) ->
-                    folded.codePointAt(0) to letters.asGlobSet()
-                }
-        }
-
-        /** Neighbours become a range: SQLite reads the whole set again at every character of a text. */
-        private fun List<Int>.asGlobSet(): String = buildString {
-            val letters = this@asGlobSet.sorted()
-            var first = 0
-            while (first < letters.size) {
-                var last = first
-                while (last + 1 < letters.size && letters[last + 1] == letters[last] + 1) last++
-                appendCodePoint(letters[first])
-                if (last > first + 1) append('-')
-                if (last > first) appendCodePoint(letters[last])
-                first = last + 1
-            }
-        }
-
         private fun isAscii(word: String): Boolean = word.all { it.code < 0x80 }
 
         // Words hold only letters, marks and digits, so no GLOB metacharacter can come from the query.
         private fun globPattern(word: String): String = buildString {
             append('*')
             word.codePoints().forEach { codePoint ->
-                val letters = spellings[codePoint]
+                val letters = letterSpellings[codePoint]
                 if (letters != null && letters.length > 1) {
                     append('[').append(letters).append(']')
                 } else {

@@ -95,6 +95,16 @@ class ExternalGuideProgrammeSearchTest {
     }
 
     @Test
+    fun `accents do not matter in either direction`() = runTest {
+        listOf("cafe" to "Caf\u00e9 society", "CAF\u00c9" to "cafe society", "\u0435\u043b\u043a\u0430" to "\u0401\u043b\u043a\u0430")
+            .forEach { (typed, stored) ->
+                val matched = database.query("SELECT ? GLOB ?", arrayOf<Any>(stored, caseInsensitiveContainsGlob(typed)))
+                    .use { it.moveToFirst(); it.getInt(0) }
+                assertThat(matched).isEqualTo(1)
+            }
+    }
+
+    @Test
     fun `letter case does not matter in any script`() = runTest {
         val rows = database.epgProgrammeDao().searchMappedProgrammes(
             PROVIDER, caseInsensitiveContainsGlob("EVENING"), WINDOW_START, WINDOW_END, 50

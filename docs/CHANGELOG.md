@@ -452,6 +452,7 @@ All notable product changes are recorded in this document.
 - The last guide error in Settings is now shown in your language instead of an internal code and English text.
 - Refreshing only Live TV of a playlist now also picks up changes to the guide addresses in the playlist header.
 - A server can no longer put guide downloads on hold for more than an hour.
+- Searching the guide now finds titles with and without accents.
 
 ## [1.3.0]
 
