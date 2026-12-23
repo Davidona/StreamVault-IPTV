@@ -76,6 +76,12 @@ interface PlaybackHistoryRepository {
     suspend fun getHistoryRemovals(sinceMs: Long): List<com.streamvault.domain.sync.progress.PlaybackHistoryRemoval> =
         emptyList()
 
+    /**
+     * Whether [history], a title that has no history row, was removed from history at or after [watchedAtMs].
+     */
+    suspend fun wasRemovedFromHistorySince(history: PlaybackHistory, watchedAtMs: Long): Result<Boolean> =
+        Result.success(false)
+
     /** Deletes removal records older than [beforeMs]. */
     suspend fun pruneHistoryRemovals(beforeMs: Long): Result<Unit> = Result.success(Unit)
 

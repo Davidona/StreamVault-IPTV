@@ -107,7 +107,17 @@ class TraktHistorySyncService @Inject constructor(
                         }
                     }
                     if (candidates.isEmpty()) unmatched++
+                    // Removing one provider's copy removes the title: its other copies must not bring it back.
+                    val removed = candidates.size > 1 && candidates.any {
+                        (history.wasRemovedFromHistorySince(it, match.watchedAtMs) as? Result.Success)?.data == true
+                    }
                     for (candidate in candidates) {
+                        if (removed && history.getPlaybackHistory(
+                                candidate.contentId, candidate.contentType, candidate.providerId) == null
+                        ) {
+                            unchanged++
+                            continue
+                        }
                         if (!sameAccount()) return@withLock TraktHistorySyncResult.Failure(TraktSyncFailure.ACCOUNT_CHANGED, imported)
                         when (val result = history.importTraktHistory(candidate, identity, match)) {
                             is Result.Success -> if (result.data) imported++ else unchanged++

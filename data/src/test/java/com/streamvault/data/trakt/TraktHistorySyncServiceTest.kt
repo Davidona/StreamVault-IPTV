@@ -43,6 +43,19 @@ class TraktHistorySyncServiceTest {
         Unit
     }
 
+    @Test fun `removing one provider's copy keeps the other copies from being imported`() = runBlocking {
+        whenever(source.history(1)).thenReturn(page())
+        whenever(movies.getByTmdbIdsSync(listOf(603))).thenReturn(listOf(
+            Movie(id = 10, providerId = 5, name = "Movie", tmdbId = 603).toEntity(),
+            Movie(id = 20, providerId = 6, name = "Movie", tmdbId = 603).toEntity()))
+        whenever(history.wasRemovedFromHistorySince(any(), eq(2000L))).thenAnswer {
+            Result.success((it.arguments[0] as PlaybackHistory).providerId == 5L)
+        }
+        assertEquals(TraktHistorySyncResult.Success(0, 2, 0, 0), service().sync())
+        verify(history, never()).importTraktHistory(any(), any(), any())
+        Unit
+    }
+
     @Test fun `failed later page applies nothing`() = runBlocking {
         whenever(source.history(1)).thenReturn(page(1, true))
         whenever(source.history(2)).thenReturn(TraktHistoryResult.Failure(TraktMessage.NETWORK_ERROR))

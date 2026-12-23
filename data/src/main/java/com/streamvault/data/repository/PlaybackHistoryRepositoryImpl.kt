@@ -282,6 +282,28 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun wasRemovedFromHistorySince(history: PlaybackHistory, watchedAtMs: Long): Result<Boolean> = try {
+        pendingProgressMutex.withLock {
+            Result.success(transactionRunner.inTransaction {
+                if (dao.get(history.contentId, history.contentType.name, history.providerId) != null) {
+                    return@inTransaction false
+                }
+                // The database fills in the catalog keys that removals are recorded under, so the row is
+                // written for the lookup and taken out again.
+                val probe = history.copy(
+                    streamUrl = XtreamUrlFactory.sanitizePersistedStreamUrl(history.streamUrl, history.providerId))
+                dao.insertOrUpdate(probe.toEntity())
+                val removed = wasRemovedSince(probe, watchedAtMs)
+                dao.delete(probe.contentId, probe.contentType.name, probe.providerId)
+                removed
+            })
+        }
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (failure: Exception) {
+        Result.error("Failed to read history removals", failure)
+    }
+
     override suspend fun recordPlayback(history: PlaybackHistory): Result<Unit> {
         return try {
             if (preferencesRepository.isIncognitoMode.first()) {
