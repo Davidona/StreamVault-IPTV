@@ -9,11 +9,44 @@ import com.streamvault.domain.model.LibrarySortBy
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.feature.catalog.R
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
 
 class CatalogVodHelpersTest {
+    @Test
+    fun changingFilterOrSort_clearsTheListBeforeTheNewLoadCanAnswer() {
+        val filter = MutableStateFlow(LibraryFilterType.ALL)
+        val sort = MutableStateFlow(LibrarySortBy.LIBRARY)
+        val limit = MutableStateFlow(500)
+        val state = MutableStateFlow("A")
+        val seen = mutableListOf<String>()
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined)
+        // Stands for a load that answers at once, such as an empty group.
+        fun load(value: Any) {
+            seen += "${state.value} at $value"
+            if (value != LibraryFilterType.ALL && value != LibrarySortBy.LIBRARY) state.value = "loaded $value"
+        }
+        scope.launch { filter.collect { load(it) } }
+        scope.launch { sort.collect { load(it) } }
+        fun setFilter(type: LibraryFilterType) =
+            setVodLibraryFilterType(type, filter, limit, state, { true }) { _, loading -> "loading $loading" }
+
+        setFilter(LibraryFilterType.UNWATCHED)
+        assertThat(state.value).isEqualTo("loaded UNWATCHED")
+        assertThat(limit.value).isEqualTo(VodBrowseDefaults.SELECTED_CATEGORY_PAGE_SIZE)
+
+        setFilter(LibraryFilterType.UNWATCHED)
+        assertThat(state.value).isEqualTo("loaded UNWATCHED")
+
+        setVodLibrarySortBy(LibrarySortBy.TITLE, sort, limit, state, { true }) { _, loading -> "loading $loading" }
+        assertThat(state.value).isEqualTo("loaded TITLE")
+        assertThat(seen).containsAtLeast("loading true at UNWATCHED", "loading true at TITLE")
+        scope.cancel()
+    }
+
     @Test
     fun modernPreview_isHiddenWhileReorderingWithoutSelectedCategory() {
         assertThat(shouldShowVodPreview(selectedCategory = null, isReorderMode = false)).isEqualTo(true)

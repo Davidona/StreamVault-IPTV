@@ -470,6 +470,7 @@ All notable product changes are recorded in this document.
 - Opening a watched title and backing out no longer adds it to the TV's Watch Next row.
 - Titles you removed from history no longer come back from Trakt after about three months.
 - A title you removed from history no longer comes back from Trakt through another provider.
+- In Movies and Series, changing the filter or the sorting of an empty group no longer leaves a loading sign on the screen for good.
 - The "Resume" filter no longer shows movies and series you already finished or marked watched.
 - Stopping one scheduled airing of a repeating recording no longer ends the whole series.
 - A recording cut off in its last minute is now kept as a finished recording instead of showing as failed.

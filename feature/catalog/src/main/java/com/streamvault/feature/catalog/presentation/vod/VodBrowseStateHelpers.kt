@@ -106,11 +106,14 @@ inline fun <State> setVodLibraryFilterType(
         isLoadingSelectedCategory: Boolean
     ) -> State
 ) {
-    selectedLibraryFilterType.value = filterType
-    selectedCategoryLoadLimit.value = VodBrowseDefaults.SELECTED_CATEGORY_PAGE_SIZE
+    // Nothing would load again, so the titles on screen stay.
+    if (selectedLibraryFilterType.value == filterType) return
+    // Clear the list first: the change below can start and finish the load at once.
     uiState.update { state ->
         state.updateState(filterType, hasSelectedCategory(state))
     }
+    selectedCategoryLoadLimit.value = VodBrowseDefaults.SELECTED_CATEGORY_PAGE_SIZE
+    selectedLibraryFilterType.value = filterType
 }
 
 inline fun <State> setVodLibrarySortBy(
@@ -124,11 +127,14 @@ inline fun <State> setVodLibrarySortBy(
         isLoadingSelectedCategory: Boolean
     ) -> State
 ) {
-    selectedLibrarySortBy.value = sortBy
-    selectedCategoryLoadLimit.value = VodBrowseDefaults.SELECTED_CATEGORY_PAGE_SIZE
+    // Nothing would load again, so the titles on screen stay.
+    if (selectedLibrarySortBy.value == sortBy) return
+    // Clear the list first: the change below can start and finish the load at once.
     uiState.update { state ->
         state.updateState(sortBy, hasSelectedCategory(state))
     }
+    selectedCategoryLoadLimit.value = VodBrowseDefaults.SELECTED_CATEGORY_PAGE_SIZE
+    selectedLibrarySortBy.value = sortBy
 }
 
 /**
