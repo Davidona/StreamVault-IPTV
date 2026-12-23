@@ -1,5 +1,6 @@
 package com.streamvault.domain.usecase
 
+import com.streamvault.domain.model.CatalogCompleteness
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.domain.manager.ProviderSyncStateReader
 import com.streamvault.domain.model.Channel
@@ -80,6 +81,19 @@ class SearchContentTest {
         assertThat(result.channels).isEmpty()
         assertThat(result.movies).isEmpty()
         assertThat(result.series).isEmpty()
+    }
+
+    @Test
+    fun doesNotReportIndexingAfterASyncThatEndedWithWarnings() = runTest {
+        val useCase = SearchContent(
+            searchRepository = FakeSearchRepository(movieResults = listOf(Movie(id = 2L, name = "Movie 1"))),
+            providerSyncStateReader = FakeProviderSyncStateReader(SyncState.Partial("Some entries were skipped"))
+        )
+
+        val result = useCase(providerId = 99L, query = "movie", scope = SearchContentScope.MOVIES).first()
+
+        assertThat(result.catalogCompleteness).isEqualTo(CatalogCompleteness.COMPLETE)
+        assertThat(result.isPartialResult).isFalse()
     }
 
     @Test

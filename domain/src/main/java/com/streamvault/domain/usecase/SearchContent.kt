@@ -94,11 +94,8 @@ class SearchContent @Inject constructor(
         return combine(searchFlow, indexingFlow) { outcome, indexWorkActive ->
             val result = outcome.result
             val searchDegraded = outcome.failed
-            val indexingActive = when (providerSyncStateReader.currentSyncState(providerId)) {
-                is SyncState.Syncing,
-                is SyncState.Partial -> true
-                else -> false
-            }
+            // A partial sync has ended: its warnings stay until the next one.
+            val indexingActive = providerSyncStateReader.currentSyncState(providerId) is SyncState.Syncing
             SearchContentResult(
                 channels = result.channels,
                 movies = result.movies,

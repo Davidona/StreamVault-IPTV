@@ -521,6 +521,7 @@ All notable product changes are recorded in this document.
 - Opening a category of a combined source from another screen now shows that category, not the default one.
 - A series page now opens on the season you are watching instead of always on the first season.
 - Recommended movies now follow what you watched and how movies are rated, instead of mostly how new they are.
+- Search no longer keeps saying that the search index is being built after a refresh that finished with warnings.
 
 ## [1.3.0]
 
