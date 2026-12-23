@@ -297,6 +297,7 @@ All notable product changes are recorded in this document.
 - A resumed download no longer joins the old start to a different file the provider has since put in its place.
 - "Pause downloads while playing" now also pauses them in multiview, and playing a downloaded file no longer holds the queue.
 - The Downloads screen now marks files that are missing, says when a file could not be deleted and shows the free space.
+- A rare timing problem that could leave every queued download stuck is fixed.
 
 ## [1.3.0]
 

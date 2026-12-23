@@ -389,6 +389,13 @@ class DownloadManagerImpl @Inject constructor(
             captureDownload(claimed)
         }
         activeJobs[entity.id] = job
+        // A job cancelled before it starts, or one that finds its row changed, never reaches the
+        // cleanup of captureDownload and would block the queue for good.
+        job.invokeOnCompletion {
+            if (activeJobs.remove(entity.id, job)) {
+                applicationScope.launch(Dispatchers.IO) { runSuspendCatching { startNextQueued() } }
+            }
+        }
         job.start()
     }
 
@@ -513,6 +520,13 @@ class DownloadManagerImpl @Inject constructor(
             activeCalls.remove(id)?.cancel()
             job.cancel(PlaybackStartedCancellation())
             job.join()
+            // A job that never started recorded nothing.
+            playbackPausedIds.remove(id)
+            downloadDao.getByIdOnce(id)
+                ?.takeIf { it.ownerId == ownerId && it.status == DownloadStatus.DOWNLOADING }
+                ?.let {
+                    keepPartialDownload(it, DownloadStatus.PAUSED, DownloadFailureReasonCodes.WAITING_FOR_PLAYBACK)
+                }
         }
     }
 
