@@ -763,6 +763,32 @@ class HomeViewModelTest {
         assertThat(viewModel.uiState.value.filteredChannels).isEqualTo(channels.take(1))
     }
 
+    @Test fun `a database search keeps the group numbers the player uses`() = runTest {
+        whenever(preferencesRepository.liveChannelNumberingMode).thenReturn(flowOf(ChannelNumberingMode.GROUP))
+        val (category, channels) = prepareProviderReorder(20)
+        whenever(channelRepository.searchChannelsByCategoryPaged(eq(71L), eq(category.id), eq("Channel 17"), any()))
+            .thenReturn(flowOf(ChannelPage(listOf(channels[16]), 1)))
+
+        viewModel.updateChannelSearchQuery("Channel 17")
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.filteredChannels.map { it.number }).containsExactly(17)
+    }
+
+    @Test fun `a custom order search keeps the group numbers the player uses`() = runTest {
+        whenever(preferencesRepository.liveChannelNumberingMode).thenReturn(flowOf(ChannelNumberingMode.GROUP))
+        whenever(liveChannelOrderRepository.observe(any())).thenReturn(flowOf(
+            com.streamvault.domain.model.LiveChannelOrder(com.streamvault.domain.model.LiveChannelOrderMode.MANUAL,
+                listOf("stream:20"), revision = 1)))
+        prepareProviderReorder(20)
+
+        viewModel.updateChannelSearchQuery("Channel 17")
+        advanceUntilIdle()
+
+        // Channel 20 was moved to the top, so the seventeenth channel is now the eighteenth.
+        assertThat(viewModel.uiState.value.filteredChannels.map { it.number }).containsExactly(18)
+    }
+
     @Test fun `browse advances past 200 and 400 to the last channel and resets on category change`() = runTest {
         val (category, channels) = prepareProviderReorder(525)
         assertThat(viewModel.uiState.value.filteredChannels).hasSize(200)

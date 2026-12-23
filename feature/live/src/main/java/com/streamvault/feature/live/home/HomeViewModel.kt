@@ -891,29 +891,28 @@ class HomeViewModel @Inject constructor(
                             else -> observeOrderedVirtualLiveChannels(category, _uiState.value)
                         }
                     } else {
-                        val combinedCategory = combinedCategoriesById[category.id]
-                        if (combinedCategory == null) {
-                            flowOf(emptyList())
-                        } else {
-                            queryFlow.flatMapLatest { query ->
-                                val trimmedQuery = query.trim()
-                                if (trimmedQuery.isBlank()) {
-                                    combinedM3uRepository.getCombinedChannels(profileId, combinedCategory)
-                                } else if (!SearchQueryRules.isSearchable(trimmedQuery, MIN_CHANNEL_SEARCH_QUERY_LENGTH)) {
-                                    flowOf(emptyList())
-                                } else {
-                                    combinedM3uRepository.searchCombinedChannels(profileId, combinedCategory, trimmedQuery)
-                                }
+                        flowOf(emptyList())
+                    }
+                    // A normal combined category searches in the database.
+                    val searchedCategory = profileId?.let { combinedCategoriesById[category.id] }
+                        ?.takeIf { category.id != ChannelRepository.ALL_CHANNELS_ID && !category.isVirtual }
+                    if (profileId != null && searchedCategory != null) {
+                        queryFlow.flatMapLatest { query ->
+                            val trimmedQuery = query.trim()
+                            if (trimmedQuery.isBlank()) {
+                                combinedM3uRepository.getCombinedChannels(profileId, searchedCategory)
+                                    .map { LoadedChannelList(it) }
+                            } else if (!SearchQueryRules.isSearchable(trimmedQuery, MIN_CHANNEL_SEARCH_QUERY_LENGTH)) {
+                                flowOf(LoadedChannelList(emptyList()))
+                            } else {
+                                combinedM3uRepository.searchCombinedChannels(profileId, searchedCategory, trimmedQuery)
+                                    .map { LoadedChannelList(it) }
+                                    .numberedWithin(combinedM3uRepository.getCombinedChannels(profileId, searchedCategory))
                             }
                         }
-                    }
-                    // A normal combined category searches in the database above.
-                    val searched = if (category.id == ChannelRepository.ALL_CHANNELS_ID || category.isVirtual) {
-                        combinedChannels.searchedByName(queryFlow)
                     } else {
-                        combinedChannels
+                        combinedChannels.searchedByName(queryFlow)
                     }
-                    searched.map { channels -> LoadedChannelList(channels) }
                 } else if (category.isVirtual) {
                     val providerId = _uiState.value.provider?.id ?: run {
                         channelLoadPending = false
@@ -927,7 +926,7 @@ class HomeViewModel @Inject constructor(
                         observeOrderedVirtualLiveChannels(category, _uiState.value)
                     }
 
-                    orderedFlow.searchedByName(queryFlow).map { channels -> LoadedChannelList(channels) }
+                    orderedFlow.searchedByName(queryFlow)
                 } else {
                     val provider = _uiState.value.provider ?: run {
                         channelLoadPending = false
@@ -955,6 +954,7 @@ class HomeViewModel @Inject constructor(
                                         val matches = sorted.filter { it.name.contains(trimmed, ignoreCase = true) }
                                         LoadedChannelList(
                                             channels = matches.take(searchLimit),
+                                            numberingList = sorted,
                                             hasMore = matches.size > searchLimit,
                                             pageQuery = trimmed,
                                             pageLimit = searchLimit
@@ -992,6 +992,7 @@ class HomeViewModel @Inject constructor(
                                                     pageLimit = limit
                                                 )
                                             }
+                                            .numberedWithin(channelRepository.getChannelsByCategory(providerId, category.id))
                                     }
                                 }
                             }
@@ -1011,7 +1012,13 @@ class HomeViewModel @Inject constructor(
                         channels.filter { it.providerId == selectedProviderId }
                     } ?: channels
                     val numbered = when (numberingMode) {
-                        ChannelNumberingMode.GROUP -> byProvider.mapIndexed { index, channel ->
+                        ChannelNumberingMode.GROUP -> loaded.numberingList?.let { wholeList ->
+                            byProvider.numberedAsIn(
+                                selectedCombinedSourceProviderId?.let { selectedProviderId ->
+                                    wholeList.filter { it.providerId == selectedProviderId }
+                                } ?: wholeList
+                            )
+                        } ?: byProvider.mapIndexed { index, channel ->
                             channel.copy(number = index + 1)
                         }
                         ChannelNumberingMode.PROVIDER -> byProvider
@@ -1079,17 +1086,37 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    private fun Flow<List<Channel>>.searchedByName(queryFlow: Flow<String>): Flow<List<Channel>> =
+    private fun Flow<List<Channel>>.searchedByName(queryFlow: Flow<String>): Flow<LoadedChannelList> =
         combine(this, queryFlow) { channels, query ->
             val trimmedQuery = query.trim()
             if (trimmedQuery.isBlank()) {
-                channels
+                LoadedChannelList(channels)
             } else if (!SearchQueryRules.isSearchable(trimmedQuery, MIN_CHANNEL_SEARCH_QUERY_LENGTH)) {
-                emptyList()
+                LoadedChannelList(emptyList())
             } else {
-                channels.filter { it.name.contains(trimmedQuery, ignoreCase = true) }
+                LoadedChannelList(
+                    channels = channels.filter { it.name.contains(trimmedQuery, ignoreCase = true) },
+                    numberingList = channels
+                )
             }
         }.flowOn(computeDispatcher)
+
+    /**
+     * For a database search in Group numbering: the player counts through the whole category, so the results need
+     * it to get their numbers. They are shown at once, without numbers until [wholeList] has loaded.
+     */
+    private fun Flow<LoadedChannelList>.numberedWithin(wholeList: Flow<List<Channel>>): Flow<LoadedChannelList> {
+        val results = this
+        return preferencesRepository.liveChannelNumberingMode.distinctUntilChanged().flatMapLatest { mode ->
+            if (mode != ChannelNumberingMode.GROUP) {
+                results
+            } else {
+                combine(results, wholeList.onStart { emit(emptyList()) }) { loaded, whole ->
+                    loaded.copy(numberingList = whole)
+                }
+            }
+        }
+    }
 
     fun updateCategorySearchQuery(query: String) {
         if (_uiState.value.isChannelReorderMode) return
@@ -2787,8 +2814,22 @@ private data class LoadedChannelList(
     val channels: List<Channel>,
     val hasMore: Boolean? = null,
     val pageQuery: String? = null,
-    val pageLimit: Int = 0
+    val pageLimit: Int = 0,
+    /** The unsearched list [channels] were picked from; Group numbers count through it. Null: through [channels]. */
+    val numberingList: List<Channel>? = null
 )
+
+/** Gives each channel the position it has in [wholeList]; a channel that is not in it gets no number. */
+private fun List<Channel>.numberedAsIn(wholeList: List<Channel>): List<Channel> {
+    val numbers = HashMap<Long, Int>()
+    wholeList.forEachIndexed { index, channel ->
+        channel.allVariantRawIds().forEach { numbers.getOrPut(it) { index + 1 } }
+    }
+    return map { channel ->
+        val number = channel.allVariantRawIds().firstNotNullOfOrNull(numbers::get)
+        if (number == null) channel.copy(number = 0, numberVisible = false) else channel.copy(number = number)
+    }
+}
 
 /**
  * Non-paged sources ([pagedHasMore] null) ignore the browse/search limits and already hold every
