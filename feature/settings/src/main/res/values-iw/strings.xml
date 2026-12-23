@@ -1189,6 +1189,8 @@
     <string name="settings_speedtest_no_data">שרת הבדיקה לא החזיר נתונים</string>
     <string name="settings_msg_xtream_text_decoding_changed">פענוח הטקסט של Xtream השתנה. רענן כל ספק Xtream פעם אחת כדי לייבא מחדש את הכותרים.</string>
     <string name="settings_recording_failure_time_limit">נעצרה מוקדם בגלל המגבלה היומית של Android של 6 שעות להקלטה ברקע.</string>
+    <string name="settings_recording_failure_interrupted">ההקלטה נקטעה. רק החלק שלפני ההפסקה נשמר.</string>
+    <string name="settings_recording_failure_stopped_before_data">נעצרה לפני שהתקבל משהו.</string>
     <string name="settings_category_lock_unsaved_title">לשמור את השינויים בנעילת הקטגוריות?</string>
     <string name="settings_category_lock_unsaved_body">שינית נעילות של קטגוריות אבל עדיין לא שמרת אותן.</string>
     <string name="settings_category_lock_unsaved_keep_editing">להמשיך לערוך</string>

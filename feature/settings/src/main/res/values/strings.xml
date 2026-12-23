@@ -1261,6 +1261,8 @@
     <string name="settings_speedtest_no_data">The test server returned no data</string>
     <string name="settings_msg_xtream_text_decoding_changed">Xtream text decoding changed. Refresh each Xtream provider once to re-import titles.</string>
     <string name="settings_recording_failure_time_limit">Stopped early by Android\'s 6-hour daily limit for background recording.</string>
+    <string name="settings_recording_failure_interrupted">The recording was interrupted. Only the part before the interruption was saved.</string>
+    <string name="settings_recording_failure_stopped_before_data">Stopped before anything was received.</string>
     <string name="settings_category_lock_unsaved_title">Save category lock changes?</string>
     <string name="settings_category_lock_unsaved_body">You changed category locks but have not saved them yet.</string>
     <string name="settings_category_lock_unsaved_keep_editing">Keep editing</string>

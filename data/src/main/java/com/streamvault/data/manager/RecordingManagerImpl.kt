@@ -389,11 +389,23 @@ class RecordingManagerImpl @Inject constructor(
 
         alarmScheduler.cancel(recordingId)
         val now = System.currentTimeMillis()
-        if (run.status == RecordingStatus.RECORDING && run.bytesWritten <= 0L && now >= run.scheduledEndMs) {
-            // The window ended while the stream was still being retried: nothing to call completed.
-            markRunFailed(recordingId, STREAM_ENDED_EARLY_REASON, RecordingFailureCategory.NETWORK)
+        if (run.status == RecordingStatus.RECORDING && run.bytesWritten <= 0L) {
+            // Nothing to call completed. A stop before the end is the user's own, so no notification.
+            val windowEnded = now >= run.scheduledEndMs
+            markRunFailed(
+                recordingId = recordingId,
+                reason = if (windowEnded) {
+                    STREAM_ENDED_EARLY_REASON
+                } else {
+                    RecordingFailureReasonCodes.STOPPED_BEFORE_DATA
+                },
+                category = if (windowEnded) RecordingFailureCategory.NETWORK else RecordingFailureCategory.UNKNOWN,
+                notifyFailure = windowEnded
+            )
             return@withContext Result.success(Unit)
         }
+        // Left behind by a previous process (a power cut, for example): the file stops where that did.
+        val interrupted = run.status == RecordingStatus.RECORDING && recordingId !in runsStartedThisProcess
         val newStatus = when (run.status) {
             RecordingStatus.RECORDING -> RecordingStatus.COMPLETED
             RecordingStatus.SCHEDULED -> RecordingStatus.CANCELLED
@@ -402,6 +414,7 @@ class RecordingManagerImpl @Inject constructor(
         recordingRunDao.update(
             run.copy(
                 status = newStatus,
+                failureReason = if (interrupted) RecordingFailureReasonCodes.INTERRUPTED else run.failureReason,
                 endedAtMs = now,
                 terminalAtMs = now,
                 updatedAt = now

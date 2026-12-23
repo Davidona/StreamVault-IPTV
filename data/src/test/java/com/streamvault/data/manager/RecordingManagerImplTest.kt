@@ -830,6 +830,42 @@ class RecordingManagerImplTest {
     }
 
     @Test
+    fun `stopping before any data arrived does not leave a completed recording`(): Unit = runBlocking {
+        val output = File(tempRoot, "empty-stop.ts").apply { createNewFile() }
+        val run = scheduledRun(id = "stopped-early", status = RecordingStatus.RECORDING)
+            .copy(outputDisplayPath = output.absolutePath)
+        whenever(recordingRunDao.getById(run.id)).thenReturn(run)
+
+        createManager().stopRecording(run.id)
+
+        verify(recordingRunDao).update(argThat { id == run.id && status == RecordingStatus.FAILED })
+        verify(recordingRunDao, never()).update(argThat { status == RecordingStatus.COMPLETED })
+        assertThat(output.exists()).isFalse()
+    }
+
+    @Test
+    fun `an expired recording of a previous process is completed with the interrupted note`(): Unit = runBlocking {
+        val now = System.currentTimeMillis()
+        val run = scheduledRun(
+            id = "power-cut",
+            status = RecordingStatus.RECORDING,
+            startMs = now - 3_600_000L,
+            endMs = now - 1L
+        ).copy(bytesWritten = 32L)
+        whenever(recordingRunDao.getById(run.id)).thenReturn(run)
+        whenever(recordingRunDao.getRecordingRuns()).thenReturn(listOf(run))
+
+        createManager().reconcileRecordingState()
+
+        verify(recordingRunDao, atLeastOnce()).update(
+            argThat {
+                id == run.id && status == RecordingStatus.COMPLETED &&
+                    failureReason == RecordingFailureReasonCodes.INTERRUPTED
+            }
+        )
+    }
+
+    @Test
     fun `reconciliation failure classification separates transient infrastructure from permanent data`() {
         val lockedDatabase: SQLiteException = mock()
         val constraintFailure: SQLiteException = mock()

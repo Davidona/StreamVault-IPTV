@@ -1192,6 +1192,8 @@
     <string name="settings_speedtest_no_data">Testovací server nevrátil žádná data</string>
     <string name="settings_msg_xtream_text_decoding_changed">Dekódování textu Xtream se změnilo. Jednou obnovte každého poskytovatele Xtream, aby se názvy znovu importovaly.</string>
     <string name="settings_recording_failure_time_limit">Předčasně zastaveno denním limitem Androidu 6 hodin pro nahrávání na pozadí.</string>
+    <string name="settings_recording_failure_interrupted">Nahrávání bylo přerušeno. Uložena je jen část před přerušením.</string>
+    <string name="settings_recording_failure_stopped_before_data">Zastaveno dříve, než byla přijata jakákoli data.</string>
     <string name="settings_category_lock_unsaved_title">Uložit změny zámků kategorií?</string>
     <string name="settings_category_lock_unsaved_body">Změnili jste zámky kategorií, ale ještě jste je neuložili.</string>
     <string name="settings_category_lock_unsaved_keep_editing">Pokračovat v úpravách</string>

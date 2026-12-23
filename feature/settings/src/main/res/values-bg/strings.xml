@@ -1184,6 +1184,8 @@
     <string name="settings_speedtest_no_data">Тестовият сървър не върна данни</string>
     <string name="settings_msg_xtream_text_decoding_changed">Декодирането на текст за Xtream е променено. Опреснете всеки Xtream доставчик веднъж, за да се импортират отново заглавията.</string>
     <string name="settings_recording_failure_time_limit">Спрян преждевременно поради дневния лимит на Android от 6 часа за запис във фонов режим.</string>
+    <string name="settings_recording_failure_interrupted">Записът беше прекъснат. Запазена е само частта преди прекъсването.</string>
+    <string name="settings_recording_failure_stopped_before_data">Спрян, преди да бъде получено каквото и да е.</string>
     <string name="settings_category_lock_unsaved_title">Да се запазят ли промените в заключването на категории?</string>
     <string name="settings_category_lock_unsaved_body">Променихте заключванията на категории, но още не сте ги запазили.</string>
     <string name="settings_category_lock_unsaved_keep_editing">Продължете с редактирането</string>

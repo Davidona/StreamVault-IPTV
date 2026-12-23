@@ -1187,6 +1187,8 @@
     <string name="settings_speedtest_no_data">Testni poslužitelj nije vratio podatke</string>
     <string name="settings_msg_xtream_text_decoding_changed">Dekodiranje teksta za Xtream promijenjeno je. Jednom osvježite svakog Xtream pružatelja kako bi se naslovi ponovno uvezli.</string>
     <string name="settings_recording_failure_time_limit">Prijevremeno zaustavljeno zbog Androidova dnevnog ograničenja od 6 sati za snimanje u pozadini.</string>
+    <string name="settings_recording_failure_interrupted">Snimanje je prekinuto. Spremljen je samo dio prije prekida.</string>
+    <string name="settings_recording_failure_stopped_before_data">Zaustavljeno prije nego što je išta primljeno.</string>
     <string name="settings_category_lock_unsaved_title">Spremiti promjene zaključavanja kategorija?</string>
     <string name="settings_category_lock_unsaved_body">Promijenili ste zaključavanja kategorija, ali ih još niste spremili.</string>
     <string name="settings_category_lock_unsaved_keep_editing">Nastavi uređivanje</string>

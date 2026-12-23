@@ -1182,6 +1182,8 @@
     <string name="settings_speedtest_no_data">테스트 서버가 데이터를 반환하지 않았습니다</string>
     <string name="settings_msg_xtream_text_decoding_changed">Xtream 텍스트 디코딩이 변경되었습니다. 제목을 다시 가져오려면 각 Xtream 제공업체를 한 번씩 새로고침하세요.</string>
     <string name="settings_recording_failure_time_limit">백그라운드 녹화에 대한 Android의 하루 6시간 한도로 인해 일찍 중지되었습니다.</string>
+    <string name="settings_recording_failure_interrupted">녹화가 중단되었습니다. 중단 전 부분만 저장되었습니다.</string>
+    <string name="settings_recording_failure_stopped_before_data">아무것도 수신하기 전에 중지되었습니다.</string>
     <string name="settings_category_lock_unsaved_title">카테고리 잠금 변경 사항을 저장할까요?</string>
     <string name="settings_category_lock_unsaved_body">카테고리 잠금을 변경했지만 아직 저장하지 않았습니다.</string>
     <string name="settings_category_lock_unsaved_keep_editing">계속 편집</string>

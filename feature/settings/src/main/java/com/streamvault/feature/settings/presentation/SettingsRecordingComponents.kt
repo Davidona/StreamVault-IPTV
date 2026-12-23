@@ -52,6 +52,10 @@ internal fun localizedRecordingFailureReason(reason: String?): String? {
             stringResource(R.string.settings_recording_failure_output_too_slow)
         RecordingFailureReasonCodes.FOREGROUND_SERVICE_TIME_LIMIT ->
             stringResource(R.string.settings_recording_failure_time_limit)
+        RecordingFailureReasonCodes.INTERRUPTED ->
+            stringResource(R.string.settings_recording_failure_interrupted)
+        RecordingFailureReasonCodes.STOPPED_BEFORE_DATA ->
+            stringResource(R.string.settings_recording_failure_stopped_before_data)
         else -> value
     }
 }

@@ -1184,6 +1184,8 @@
     <string name="settings_speedtest_no_data">Serveri i testimit nuk ktheu të dhëna</string>
     <string name="settings_msg_xtream_text_decoding_changed">Dekodimi i tekstit të Xtream ka ndryshuar. Rifreskoni çdo ofrues Xtream një herë për të importuar sërish titujt.</string>
     <string name="settings_recording_failure_time_limit">U ndal para kohe nga kufiri ditor prej 6 orësh i Android për regjistrimin në sfond.</string>
+    <string name="settings_recording_failure_interrupted">Regjistrimi u ndërpre. U ruajt vetëm pjesa para ndërprerjes.</string>
+    <string name="settings_recording_failure_stopped_before_data">U ndal para se të merrej ndonjë e dhënë.</string>
     <string name="settings_category_lock_unsaved_title">Të ruhen ndryshimet e kyçjes së kategorive?</string>
     <string name="settings_category_lock_unsaved_body">Keni ndryshuar kyçjet e kategorive, por ende nuk i keni ruajtur.</string>
     <string name="settings_category_lock_unsaved_keep_editing">Vazhdo redaktimin</string>

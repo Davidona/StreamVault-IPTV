@@ -38,6 +38,11 @@ object RecordingFailureReasonCodes {
      */
     const val FOREGROUND_SERVICE_TIME_LIMIT =
         "Recording stopped because Android exhausted the foreground-service time allowance."
+
+    /** English diagnostics, localized by UIs like the one above. */
+    const val INTERRUPTED =
+        "Recording was interrupted after the app process stopped. Only the part before the interruption was saved."
+    const val STOPPED_BEFORE_DATA = "Recording was stopped before any data arrived."
 }
 
 enum class RecordingRecurrence {
