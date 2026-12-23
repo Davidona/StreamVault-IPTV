@@ -182,6 +182,11 @@ class RecordingForegroundService : Service() {
         serviceScope.launch {
             try {
                 val manager = entryPoint().recordingManager()
+                // First, so that a start that gets through meanwhile is in the list below.
+                runSuspendCatching { manager.failPendingStartsForForegroundServiceTimeout() }
+                    .onFailure { error ->
+                        Log.e(TAG, "Failed to end waiting recordings after service timeout", error)
+                    }
                 manager.observeRecordingItems().first()
                     .asSequence()
                     .filter { it.status == RecordingStatus.RECORDING }

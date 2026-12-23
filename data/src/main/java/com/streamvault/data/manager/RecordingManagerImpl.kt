@@ -519,6 +519,26 @@ class RecordingManagerImpl @Inject constructor(
             Result.success(Unit)
         }
 
+    override suspend fun failPendingStartsForForegroundServiceTimeout(): Result<Unit> =
+        withContext(Dispatchers.IO) {
+            promotingRecordingIds.toList().forEach { recordingId ->
+                // A start that is under way finishes first, and is then stopped as a running recording.
+                recordingMutex.withLock {
+                    val run = recordingRunDao.getById(recordingId)
+                        ?.takeIf { it.status == RecordingStatus.SCHEDULED && it.scheduleEnabled }
+                        ?: return@withLock
+                    markRunFailedGuarded(
+                        recordingId = recordingId,
+                        reason = FOREGROUND_SERVICE_TIMEOUT_REASON,
+                        category = RecordingFailureCategory.UNKNOWN,
+                        notifyFailure = false
+                    )
+                    postTimeLimitNotification(run.id, run.channelName, run.programTitle, keptPart = false)
+                }
+            }
+            Result.success(Unit)
+        }
+
     override suspend fun failScheduledRecordingBackgroundStartRefused(recordingId: String): Result<Unit> =
         withContext(Dispatchers.IO) {
             val run = recordingRunDao.getById(recordingId)

@@ -58,6 +58,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Test
@@ -998,6 +1000,31 @@ class RecordingManagerImplTest {
         // The next daily occurrence is inserted as a new scheduled run and armed.
         verify(recordingRunDao).insert(argThat { status == RecordingStatus.SCHEDULED && id != run.id })
         verify(alarmScheduler).scheduleStart(any(), any())
+    }
+
+    @Test
+    fun `the time limit fails a start that is waiting and keeps the series going`(): Unit = runBlocking {
+        val run = scheduledRun(id = "waiting", recurrence = RecordingRecurrence.DAILY, recurringRuleId = "rule")
+        var current = run
+        whenever(recordingRunDao.getById(run.id)).thenAnswer { current }
+        whenever(recordingRunDao.update(any())).thenAnswer { current = it.getArgument(0); Unit }
+        whenever(recordingRunDao.getByStatus(RecordingStatus.SCHEDULED)).thenReturn(emptyList())
+        // A share that does not answer: the start is tried again later.
+        whenever(recordingStorageDao.get()).thenReturn(
+            defaultStorage().copy(smbUrl = "smb://nas/recordings", isWritable = false)
+        )
+        whenever(recordingSourceResolver.resolveLiveSource(any(), any(), any())).thenReturn(resolvedSource())
+        // Long enough that the start is still waiting when the limit hits.
+        val manager = createManager(startRetryDelaysMs = listOf(30_000L))
+        val promotion = launch(Dispatchers.IO) { manager.promoteScheduledRecording(run.id) }
+        verify(recordingSourceResolver, timeout(5_000)).resolveLiveSource(any(), any(), any())
+
+        manager.failPendingStartsForForegroundServiceTimeout()
+
+        assertThat(current.status).isEqualTo(RecordingStatus.FAILED)
+        assertThat(current.failureReason).isEqualTo(RecordingFailureReasonCodes.FOREGROUND_SERVICE_TIME_LIMIT)
+        verify(recordingRunDao).insert(argThat { status == RecordingStatus.SCHEDULED && recurringRuleId == "rule" })
+        promotion.cancelAndJoin()
     }
 
     @Test

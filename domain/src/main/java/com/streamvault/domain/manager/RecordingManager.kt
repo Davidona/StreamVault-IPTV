@@ -65,6 +65,11 @@ interface RecordingManager {
      */
     suspend fun failScheduledRecordingBackgroundStartRefused(recordingId: String): Result<Unit> =
         Result.error("Background start failure handling is not supported by this recording manager.")
+    /**
+     * Fails the runs that are still waiting for their start when Android's time limit stops the
+     * capture service, notifies the user and arms their next recurring occurrences.
+     */
+    suspend fun failPendingStartsForForegroundServiceTimeout(): Result<Unit> = Result.success(Unit)
     suspend fun cancelRecording(recordingId: String): Result<Unit>
 
     /**
