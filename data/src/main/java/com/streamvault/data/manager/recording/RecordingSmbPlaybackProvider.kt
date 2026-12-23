@@ -26,7 +26,17 @@ internal interface RecordingSmbPlaybackEntryPoint {
     fun credentialCrypto(): CredentialCrypto
 }
 
-/** Streams completed SMB recordings through an app-private content URI for Media3 playback. */
+/**
+ * Whether a finished run left something to play. A failed or cancelled run keeps what it captured
+ * before it stopped, and the recordings list offers Play for it.
+ */
+internal fun isPlayableRecording(status: RecordingStatus, bytesWritten: Long): Boolean = when (status) {
+    RecordingStatus.COMPLETED -> true
+    RecordingStatus.FAILED, RecordingStatus.CANCELLED -> bytesWritten > 0L
+    RecordingStatus.SCHEDULED, RecordingStatus.RECORDING -> false
+}
+
+/** Streams finished SMB recordings through an app-private content URI for Media3 playback. */
 internal class RecordingSmbPlaybackProvider : ContentProvider() {
     private val streamExecutor by lazy {
         Executors.newCachedThreadPool { runnable ->
@@ -55,8 +65,8 @@ internal class RecordingSmbPlaybackProvider : ContentProvider() {
         val run = runBlocking(Dispatchers.IO) {
             entryPoint.database().recordingRunDao().getById(recordingId)
         } ?: throw FileNotFoundException("Recording not found.")
-        if (run.status != RecordingStatus.COMPLETED) {
-            throw FileNotFoundException("Only completed recordings can be played.")
+        if (!isPlayableRecording(run.status, run.bytesWritten)) {
+            throw FileNotFoundException("This recording has nothing to play.")
         }
         val smbUrl = run.outputUri?.takeIf { it.startsWith("smb://", ignoreCase = true) }
             ?: throw FileNotFoundException("Recording is not stored on an SMB share.")
