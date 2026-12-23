@@ -187,7 +187,7 @@ fun EpgOverlay(
                             fontWeight = FontWeight.Bold
                         )
                         val archiveCapability = currentChannel.archivePlaybackCapability()
-                        if (archiveCapability.canBuildReplayCandidate) {
+                        if (archiveCapability.offersCatchUp) {
                             val catchUpLabel = archiveCapability.windowDays?.let { days ->
                                 pluralStringResource(R.plurals.epg_catchup_available, days, days)
                             } ?: stringResource(R.string.epg_catchup_available_unknown)

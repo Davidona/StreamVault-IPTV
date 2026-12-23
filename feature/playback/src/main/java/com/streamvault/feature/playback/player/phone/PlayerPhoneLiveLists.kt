@@ -549,7 +549,7 @@ internal fun PlayerPhoneGuidePane(
     val upcomingPrograms by viewModel.upcomingPrograms.collectAsStateWithLifecycle()
     val timeFormat = rememberPhoneTimeFormat()
     val archiveCapability = remember(currentChannel) { currentChannel?.archivePlaybackCapability() }
-    val hasArchive = archiveCapability?.canBuildReplayCandidate == true
+    val hasArchive = archiveCapability?.offersCatchUp == true
     val catchUpLabel = archiveCapability?.windowDays?.let { days ->
         pluralStringResource(R.plurals.epg_catchup_available, days, days)
     } ?: stringResource(R.string.epg_catchup_available_unknown)

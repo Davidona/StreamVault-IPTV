@@ -516,6 +516,7 @@ All notable product changes are recorded in this document.
 - Locking a category from Live TV or Search now takes effect at once, also if you had entered the PIN for it earlier.
 - In a combined source with the strictest parental setting, a category no longer takes over the saved order and settings of a hidden category with the same name.
 - Xtream and Stalker channels without catch-up are no longer marked or read out as "Catch-up available".
+- The player no longer offers a Catch-up button on channels your provider says have no archive.
 
 ## [1.3.0]
 
