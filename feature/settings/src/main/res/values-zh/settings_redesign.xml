@@ -90,7 +90,7 @@
     <string name="settings_epg_matches_manual">%1$d说明书</string>
     <string name="settings_epg_matches_unresolved">%1$d 无EPG</string>
     <plurals name="settings_epg_matches_weak">
-        <item quantity="other">%1$d 弱匹配</item>
+        <item quantity="other">%1$d 个弱匹配</item>
     </plurals>
     <plurals name="settings_epg_matches_review">
         <item quantity="other">%1$d 需要审核</item>
@@ -141,7 +141,7 @@
     <string name="settings_combined_include_series_on">“剧集”显示此源中所有提供商的剧集。</string>
     <string name="settings_combined_include_series_off">“剧集”仅显示第一个提供商的剧集。</string>
     <plurals name="settings_recording_items_count">
-        <item quantity="other">%2$d 录音的 %1$d</item>
+        <item quantity="other">%1$d/%2$d 个录制</item>
     </plurals>
     <string name="settings_recording_filter_all">全部</string>
     <string name="settings_recording_search_hint">搜索录音</string>

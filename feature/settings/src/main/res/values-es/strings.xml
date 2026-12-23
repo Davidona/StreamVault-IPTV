@@ -1053,8 +1053,8 @@
     <string name="webhook_interval">Intervalo de progreso</string>
     <plurals name="webhook_seconds">
         <item quantity="one">%1$d segundo</item>
-        <item quantity="many">segundos %1$d</item>
-        <item quantity="other">segundos %1$d</item>
+        <item quantity="many">%1$d segundos</item>
+        <item quantity="other">%1$d segundos</item>
     </plurals>
     <string name="webhook_threshold">Umbral de posición vigilada</string>
     <string name="webhook_movies">Películas</string>

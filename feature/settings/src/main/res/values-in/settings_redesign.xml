@@ -90,7 +90,7 @@
     <string name="settings_epg_matches_manual">Panduan %1$d</string>
     <string name="settings_epg_matches_unresolved">%1$d tanpa EPG</string>
     <plurals name="settings_epg_matches_weak">
-        <item quantity="other">%1$d pertandingan lemah</item>
+        <item quantity="other">%1$d kecocokan lemah</item>
     </plurals>
     <plurals name="settings_epg_matches_review">
         <item quantity="other">%1$d perlu ditinjau</item>
@@ -141,7 +141,7 @@
     <string name="settings_combined_include_series_on">Serial menampilkan serial dari semua penyedia dalam sumber ini.</string>
     <string name="settings_combined_include_series_off">Serial hanya menampilkan serial dari penyedia pertama.</string>
     <plurals name="settings_recording_items_count">
-        <item quantity="other">%1$d dari rekaman %2$d</item>
+        <item quantity="other">%1$d dari %2$d rekaman</item>
     </plurals>
     <string name="settings_recording_filter_all">Semua</string>
     <string name="settings_recording_search_hint">Cari rekaman</string>

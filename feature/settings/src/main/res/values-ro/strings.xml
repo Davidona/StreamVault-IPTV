@@ -419,9 +419,9 @@
     </plurals>
     <string name="settings_backup_no_conflicts">Fără conflicte</string>
     <plurals name="settings_backup_item_count">
-        <item quantity="one">%1$d articol</item>
-        <item quantity="few">%1$d articole</item>
-        <item quantity="other">%1$d de articole</item>
+        <item quantity="one">%1$d element</item>
+        <item quantity="few">%1$d elemente</item>
+        <item quantity="other">%1$d de elemente</item>
     </plurals>
     <string name="settings_provider_category_controls_title">Controale categorii</string>
     <string name="settings_provider_category_controls_subtitle">Blochează, deblochează, ascunde și restaurează categoriile pentru playlistul curent dintr-un singur loc.</string>

@@ -93,8 +93,8 @@
   <string name="dashboard_open_movies">Films openen</string>
   <string name="dashboard_open_series">Open serie</string>
   <plurals name="dashboard_pinned_channels_format">
-      <item quantity="one">Vastgezette · %1$d kanaal</item>
-      <item quantity="other">Vastgezette · %1$d kanalen</item>
+      <item quantity="one">Vastgezet · %1$d kanaal</item>
+      <item quantity="other">Vastgezet · %1$d kanalen</item>
   </plurals>
   <string name="dashboard_provider_connections">Verbindingen</string>
   <string name="dashboard_provider_expires_at">Verloopt op %1$s</string>

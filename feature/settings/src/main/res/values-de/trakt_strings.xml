@@ -58,8 +58,8 @@
     <string name="trakt_custom_lists_not_loaded">Aktualisieren Sie, um Ihre Listen zu laden.</string>
     <string name="trakt_custom_lists_no_items">Diese Liste enthält keine unterstützten Film-, Show-, Staffel- oder Episodenelemente.</string>
     <plurals name="trakt_custom_list_open_with_privacy">
-        <item quantity="one">%1$s · %2$d Artikel · %3$s</item>
-        <item quantity="other">%1$s · %2$d Artikel · %3$s</item>
+        <item quantity="one">%1$s · %2$d Element · %3$s</item>
+        <item quantity="other">%1$s · %2$d Elemente · %3$s</item>
     </plurals>
     <string name="trakt_custom_lists_loading">Listeninformationen werden geladen…</string>
     <string name="trakt_custom_lists_empty">Sie haben noch keine benutzerdefinierten Listen. Erstellen Sie oben eines.</string>

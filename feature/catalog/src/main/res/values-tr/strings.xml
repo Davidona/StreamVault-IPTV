@@ -70,8 +70,8 @@
   <string name="continue_watching_time_left_m">%1$d dk kaldı</string>
   <string name="continue_watching_title">İzlemeye Devam Et</string>
   <plurals name="dashboard_channels_format">
-      <item quantity="one">%1$d kanallar</item>
-      <item quantity="other">%1$d kanallar</item>
+      <item quantity="one">%1$d kanal</item>
+      <item quantity="other">%1$d kanal</item>
   </plurals>
   <string name="dashboard_continue_watching">İzlemeye Devam Et</string>
   <string name="dashboard_continue_watching_movies">İzlemeye Devam Edilen Filmler</string>

@@ -327,8 +327,8 @@
   <string name="saved_group_delete_empty">Ta bort tom grupp</string>
   <string name="saved_group_demote_home">Ta bort från hemmet</string>
   <plurals name="saved_group_manage_promoted">
-      <item quantity="one">Fäst till hem • %1$d objekt</item>
-      <item quantity="other">Fäst till hem • %1$d objekt</item>
+      <item quantity="one">Fäst på Hem • %1$d objekt</item>
+      <item quantity="other">Fäst på Hem • %1$d objekt</item>
   </plurals>
   <string name="saved_group_manage_subtitle">Öppna en grupp eller håll den för att slå ihop, ta bort, ordna om och använda Hem-prioritet.</string>
   <string name="saved_group_manage_title">Hantera anpassade grupper</string>

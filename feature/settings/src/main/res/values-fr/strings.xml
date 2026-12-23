@@ -414,9 +414,9 @@
     </plurals>
     <string name="settings_backup_no_conflicts">Aucun conflit</string>
     <plurals name="settings_backup_item_count">
-        <item quantity="one">%1$d article</item>
-        <item quantity="many">%1$d articles</item>
-        <item quantity="other">%1$d articles</item>
+        <item quantity="one">%1$d élément</item>
+        <item quantity="many">%1$d éléments</item>
+        <item quantity="other">%1$d éléments</item>
     </plurals>
     <string name="settings_provider_category_controls_title">Contrôles des catégories</string>
     <string name="settings_provider_category_controls_subtitle">Verrouillez, déverrouillez, masquez et restaurez les catégories de la playlist actuelle depuis un seul endroit.</string>
@@ -1057,8 +1057,8 @@
     <string name="webhook_interval">Intervalle de progression</string>
     <plurals name="webhook_seconds">
         <item quantity="one">%1$d seconde</item>
-        <item quantity="many">Secondes %1$d</item>
-        <item quantity="other">Secondes %1$d</item>
+        <item quantity="many">%1$d secondes</item>
+        <item quantity="other">%1$d secondes</item>
     </plurals>
     <string name="webhook_threshold">Seuil de position surveillée</string>
     <string name="webhook_movies">Films</string>

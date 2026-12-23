@@ -28,7 +28,7 @@
     <string name="trakt_custom_lists_incognito">รายการ Trakt ไม่พร้อมใช้งานในขณะที่เปิดโหมดไม่ระบุตัวตน</string>
     <string name="trakt_custom_lists_too_large">รายการนี้ใหญ่เกินไปที่จะโหลดทั้งหมดใน StreamVault</string>
     <plurals name="trakt_custom_list_open">
-        <item quantity="other">%1$s · รายการ %2$d</item>
+        <item quantity="other">%1$s · %2$d รายการ</item>
     </plurals>
     <string name="trakt_custom_list_contains_item">%1$s อยู่ในรายการนี้</string>
     <string name="trakt_custom_list_does_not_contain_item">%1$s ไม่ได้อยู่ในรายการนี้</string>

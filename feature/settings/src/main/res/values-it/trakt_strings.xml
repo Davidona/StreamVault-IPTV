@@ -58,9 +58,9 @@
     <string name="trakt_custom_lists_not_loaded">Aggiorna per caricare le tue liste.</string>
     <string name="trakt_custom_lists_no_items">Questo elenco non contiene elementi di film, programmi, stagioni o episodi supportati.</string>
     <plurals name="trakt_custom_list_open_with_privacy">
-        <item quantity="one">%1$s · %2$d articolo · %3$s</item>
-        <item quantity="many">%1$s · %2$d articoli · %3$s</item>
-        <item quantity="other">%1$s · %2$d articoli · %3$s</item>
+        <item quantity="one">%1$s · %2$d elemento · %3$s</item>
+        <item quantity="many">%1$s · %2$d elementi · %3$s</item>
+        <item quantity="other">%1$s · %2$d elementi · %3$s</item>
     </plurals>
     <string name="trakt_custom_lists_loading">Caricamento informazioni elenco…</string>
     <string name="trakt_custom_lists_empty">Non hai ancora elenchi personalizzati. Creane uno sopra.</string>

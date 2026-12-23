@@ -19,7 +19,7 @@
     <string name="trakt_custom_lists_incognito">Danh sách Trakt không khả dụng khi chế độ Ẩn danh đang bật.</string>
     <string name="trakt_custom_lists_too_large">Danh sách này quá lớn để tải hoàn toàn trong StreamVault.</string>
     <plurals name="trakt_custom_list_open">
-        <item quantity="other">%1$s · Vật phẩm %2$d</item>
+        <item quantity="other">%1$s · %2$d mục</item>
     </plurals>
     <string name="trakt_custom_list_contains_item">%1$s nằm trong danh sách này.</string>
     <string name="trakt_custom_list_does_not_contain_item">%1$s không có trong danh sách này.</string>

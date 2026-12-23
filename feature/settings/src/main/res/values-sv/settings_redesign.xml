@@ -90,8 +90,8 @@
     <string name="settings_epg_matches_manual">%1$d manuella</string>
     <string name="settings_epg_matches_unresolved">%1$d utan EPG</string>
     <plurals name="settings_epg_matches_weak">
-        <item quantity="one">%1$d svag match</item>
-        <item quantity="other">%1$d svaga matcher</item>
+        <item quantity="one">%1$d svag träff</item>
+        <item quantity="other">%1$d svaga träffar</item>
     </plurals>
     <plurals name="settings_epg_matches_review">
         <item quantity="one">%1$d behöver ses över</item>

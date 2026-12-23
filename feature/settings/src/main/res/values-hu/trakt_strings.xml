@@ -58,8 +58,8 @@
     <string name="trakt_custom_lists_not_loaded">Frissítsen a listák betöltéséhez.</string>
     <string name="trakt_custom_lists_no_items">Ez a lista nem tartalmaz támogatott filmet, műsort, évadot vagy epizódot.</string>
     <plurals name="trakt_custom_list_open_with_privacy">
-        <item quantity="one">%1$s · %2$d tételek · %3$s</item>
-        <item quantity="other">%1$s · %2$d tételek · %3$s</item>
+        <item quantity="one">%1$s · %2$d elem · %3$s</item>
+        <item quantity="other">%1$s · %2$d elem · %3$s</item>
     </plurals>
     <string name="trakt_custom_lists_loading">Betöltési lista információi…</string>
     <string name="trakt_custom_lists_empty">Még nincsenek egyéni listái. Hozzon létre egyet fent.</string>

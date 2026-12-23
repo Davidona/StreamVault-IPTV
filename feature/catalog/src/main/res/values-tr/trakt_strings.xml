@@ -19,8 +19,8 @@
     <string name="trakt_custom_lists_incognito">Gizli mod açıkken Trakt listeleri kullanılamaz.</string>
     <string name="trakt_custom_lists_too_large">Bu liste tamamen StreamVault\'ya yüklenemeyecek kadar büyük.</string>
     <plurals name="trakt_custom_list_open">
-        <item quantity="one">%1$s · %2$d öğeleri</item>
-        <item quantity="other">%1$s · %2$d öğeleri</item>
+        <item quantity="one">%1$s · %2$d öğe</item>
+        <item quantity="other">%1$s · %2$d öğe</item>
     </plurals>
     <string name="trakt_custom_list_contains_item">%1$s bu listede.</string>
     <string name="trakt_custom_list_does_not_contain_item">%1$s bu listede yok.</string>

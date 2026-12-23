@@ -5,7 +5,7 @@
         </plurals>
     <string name="channel_number_name_format">%1$d. %2$s</string>
     <plurals name="epg_catchup_available">
-        <item quantity="other">Pengejaran tersedia (%1$d hari)</item>
+        <item quantity="other">Catch-up tersedia (%1$d hari)</item>
     </plurals>
     <string name="epg_no_info">Tidak ada informasi EPG</string>
     <string name="epg_now_playing">Sedang Dimainkan</string>

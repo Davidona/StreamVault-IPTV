@@ -19,7 +19,7 @@
     <string name="trakt_custom_lists_incognito">Daftar Trakt tidak tersedia saat mode Penyamaran aktif.</string>
     <string name="trakt_custom_lists_too_large">Daftar ini terlalu besar untuk dimuat seluruhnya di StreamVault.</string>
     <plurals name="trakt_custom_list_open">
-        <item quantity="other">%1$s · Item %2$d</item>
+        <item quantity="other">%1$s · %2$d item</item>
     </plurals>
     <string name="trakt_custom_list_contains_item">%1$s ada dalam daftar ini.</string>
     <string name="trakt_custom_list_does_not_contain_item">%1$s tidak ada dalam daftar ini.</string>

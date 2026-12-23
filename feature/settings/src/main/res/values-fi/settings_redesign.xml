@@ -90,8 +90,8 @@
     <string name="settings_epg_matches_manual">%1$d manuaali</string>
     <string name="settings_epg_matches_unresolved">%1$d ilman EPG:tä</string>
     <plurals name="settings_epg_matches_weak">
-        <item quantity="one">%1$d heikko ottelu</item>
-        <item quantity="other">%1$d heikot ottelut</item>
+        <item quantity="one">%1$d heikko osuma</item>
+        <item quantity="other">%1$d heikkoa osumaa</item>
     </plurals>
     <plurals name="settings_epg_matches_review">
         <item quantity="one">%1$d tarvitsee tarkistuksen</item>

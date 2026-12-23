@@ -413,8 +413,8 @@
     </plurals>
     <string name="settings_backup_no_conflicts">Keine Konflikte</string>
     <plurals name="settings_backup_item_count">
-        <item quantity="one">%1$d Artikel</item>
-        <item quantity="other">%1$d Artikel</item>
+        <item quantity="one">%1$d Element</item>
+        <item quantity="other">%1$d Elemente</item>
     </plurals>
     <string name="settings_provider_category_controls_title">Kategoriensteuerung</string>
     <string name="settings_provider_category_controls_subtitle">Kategorien für die aktuelle Playlist an einem Ort sperren, entsperren, ausblenden und wiederherstellen.</string>

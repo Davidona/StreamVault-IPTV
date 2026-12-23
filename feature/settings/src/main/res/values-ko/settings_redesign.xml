@@ -90,7 +90,7 @@
     <string name="settings_epg_matches_manual">%1$d 매뉴얼</string>
     <string name="settings_epg_matches_unresolved">EPG가 없는 %1$d</string>
     <plurals name="settings_epg_matches_weak">
-        <item quantity="other">%1$d 약한 일치</item>
+        <item quantity="other">약한 일치 %1$d개</item>
     </plurals>
     <plurals name="settings_epg_matches_review">
         <item quantity="other">%1$d 검토 필요</item>
@@ -141,7 +141,7 @@
     <string name="settings_combined_include_series_on">시리즈에는 이 소스에 있는 모든 공급자의 시리즈가 표시됩니다.</string>
     <string name="settings_combined_include_series_off">시리즈에는 첫 번째 공급자의 시리즈만 표시됩니다.</string>
     <plurals name="settings_recording_items_count">
-        <item quantity="other">%2$d 녹음의 %1$d</item>
+        <item quantity="other">녹화 %2$d개 중 %1$d개</item>
     </plurals>
     <string name="settings_recording_filter_all">모두</string>
     <string name="settings_recording_search_hint">녹음 검색</string>

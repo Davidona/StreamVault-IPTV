@@ -90,7 +90,7 @@
     <string name="settings_epg_matches_manual">%1$d マニュアル</string>
     <string name="settings_epg_matches_unresolved">%1$d EPGなし</string>
     <plurals name="settings_epg_matches_weak">
-        <item quantity="other">%1$d 弱い一致</item>
+        <item quantity="other">弱い一致 %1$d 件</item>
     </plurals>
     <plurals name="settings_epg_matches_review">
         <item quantity="other">%1$d 要レビュー</item>
@@ -141,7 +141,7 @@
     <string name="settings_combined_include_series_on">「シリーズ」にはこのソース内のすべてのプロバイダーのシリーズが表示されます。</string>
     <string name="settings_combined_include_series_off">「シリーズ」には最初のプロバイダーのシリーズのみが表示されます。</string>
     <plurals name="settings_recording_items_count">
-        <item quantity="other">%2$d 録画中の %1$d</item>
+        <item quantity="other">録画 %2$d 件中 %1$d 件</item>
     </plurals>
     <string name="settings_recording_filter_all">すべて</string>
     <string name="settings_recording_search_hint">録音の検索</string>

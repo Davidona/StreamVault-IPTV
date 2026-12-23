@@ -60,8 +60,8 @@
     <string name="trakt_custom_lists_not_loaded">Опреснете, за да заредите списъците си.</string>
     <string name="trakt_custom_lists_no_items">Този списък не съдържа поддържани елементи от филм, шоу, сезон или епизод.</string>
     <plurals name="trakt_custom_list_open_with_privacy">
-        <item quantity="one">%1$s · %2$d артикул · %3$s</item>
-        <item quantity="other">%1$s · %2$d артикули · %3$s</item>
+        <item quantity="one">%1$s · %2$d елемент · %3$s</item>
+        <item quantity="other">%1$s · %2$d елемента · %3$s</item>
     </plurals>
     <string name="trakt_custom_lists_loading">Информация за списъка се зарежда…</string>
     <string name="trakt_custom_lists_empty">Все още нямате персонализирани списъци. Създайте такъв по-горе.</string>

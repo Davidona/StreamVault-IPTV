@@ -19,7 +19,7 @@
     <string name="trakt_custom_lists_incognito">Trakt リストは、シークレット モードがオンになっている間は使用できません。</string>
     <string name="trakt_custom_lists_too_large">このリストは大きすぎて StreamVault に完全にロードできません。</string>
     <plurals name="trakt_custom_list_open">
-        <item quantity="other">%1$s · %2$d アイテム</item>
+        <item quantity="other">%1$s · %2$d 件</item>
     </plurals>
     <string name="trakt_custom_list_contains_item">%1$s がこのリストに含まれています。</string>
     <string name="trakt_custom_list_does_not_contain_item">%1$s はこのリストにありません。</string>

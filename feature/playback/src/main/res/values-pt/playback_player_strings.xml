@@ -5,9 +5,9 @@
         </plurals>
     <string name="channel_number_name_format">%1$d. %2$s</string>
     <plurals name="epg_catchup_available">
-        <item quantity="one">Atualização disponível (%1$d dia)</item>
-        <item quantity="many">Atualização disponível (%1$d dias)</item>
-        <item quantity="other">Atualização disponível (%1$d dias)</item>
+        <item quantity="one">Catch-up disponível (%1$d dia)</item>
+        <item quantity="many">Catch-up disponível (%1$d dias)</item>
+        <item quantity="other">Catch-up disponível (%1$d dias)</item>
     </plurals>
     <string name="epg_no_info">Nenhuma informação de EPG</string>
     <string name="epg_now_playing">Agora jogando</string>

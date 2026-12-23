@@ -58,7 +58,7 @@
     <string name="trakt_custom_lists_not_loaded">刷新以加载您的列表。</string>
     <string name="trakt_custom_lists_no_items">此列表没有受支持的电影、节目、季节或剧集项目。</string>
     <plurals name="trakt_custom_list_open_with_privacy">
-        <item quantity="other">%1$s · %2$d 项目 · %3$s</item>
+        <item quantity="other">%1$s · %2$d 项 · %3$s</item>
     </plurals>
     <string name="trakt_custom_lists_loading">正在加载列表信息...</string>
     <string name="trakt_custom_lists_empty">您还没有自定义列表。在上面创建一个。</string>

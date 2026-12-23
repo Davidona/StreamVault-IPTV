@@ -19,9 +19,9 @@
     <string name="trakt_custom_lists_incognito">Las listas Trakt no están disponibles mientras el modo incógnito está activado.</string>
     <string name="trakt_custom_lists_too_large">Esta lista es demasiado grande para cargarla completamente en StreamVault.</string>
     <plurals name="trakt_custom_list_open">
-        <item quantity="one">%1$s · %2$d artículo</item>
-        <item quantity="many">%1$s · %2$d artículos</item>
-        <item quantity="other">%1$s · %2$d artículos</item>
+        <item quantity="one">%1$s · %2$d elemento</item>
+        <item quantity="many">%1$s · %2$d elementos</item>
+        <item quantity="other">%1$s · %2$d elementos</item>
     </plurals>
     <string name="trakt_custom_list_contains_item">%1$s está en esta lista.</string>
     <string name="trakt_custom_list_does_not_contain_item">%1$s no está en esta lista.</string>

@@ -327,8 +327,8 @@
   <string name="saved_group_delete_empty">Üres csoport törlése</string>
   <string name="saved_group_demote_home">Eltávolítás a Főoldalról</string>
   <plurals name="saved_group_manage_promoted">
-      <item quantity="one">Rögzítve a Főoldalon • %1$d elem</item>
-      <item quantity="other">Rögzítve a Főoldalon • %1$d elem</item>
+      <item quantity="one">Rögzítve a Kezdőlapon • %1$d elem</item>
+      <item quantity="other">Rögzítve a Kezdőlapon • %1$d elem</item>
   </plurals>
   <string name="saved_group_manage_subtitle">Nyiss meg egy csoportot, vagy tartsd lenyomva egyesítéshez, törléshez, átrendezéshez és Főoldal-prioritás műveletekhez.</string>
   <string name="saved_group_manage_title">Egyéni csoportok kezelése</string>

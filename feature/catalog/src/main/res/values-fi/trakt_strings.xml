@@ -19,8 +19,8 @@
     <string name="trakt_custom_lists_incognito">Trakt-luettelot eivät ole käytettävissä, kun incognito-tila on käytössä.</string>
     <string name="trakt_custom_lists_too_large">Tämä luettelo on liian suuri ladattavaksi kokonaan StreamVault:ssa.</string>
     <plurals name="trakt_custom_list_open">
-        <item quantity="one">%1$s · %2$d tuote</item>
-        <item quantity="other">%1$s · %2$d tuotteet</item>
+        <item quantity="one">%1$s · %2$d kohde</item>
+        <item quantity="other">%1$s · %2$d kohdetta</item>
     </plurals>
     <string name="trakt_custom_list_contains_item">%1$s on tässä luettelossa.</string>
     <string name="trakt_custom_list_does_not_contain_item">%1$s ei ole tässä luettelossa.</string>

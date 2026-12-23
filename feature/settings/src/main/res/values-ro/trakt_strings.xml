@@ -58,9 +58,9 @@
     <string name="trakt_custom_lists_not_loaded">Actualizați pentru a vă încărca listele.</string>
     <string name="trakt_custom_lists_no_items">Această listă nu are elemente acceptate pentru filme, emisiuni, sezon sau episoade.</string>
     <plurals name="trakt_custom_list_open_with_privacy">
-        <item quantity="one">%1$s · %2$d articol · %3$s</item>
-        <item quantity="few">%1$s · %2$d articole · %3$s</item>
-        <item quantity="other">%1$s · %2$d de articole · %3$s</item>
+        <item quantity="one">%1$s · %2$d element · %3$s</item>
+        <item quantity="few">%1$s · %2$d elemente · %3$s</item>
+        <item quantity="other">%1$s · %2$d de elemente · %3$s</item>
     </plurals>
     <string name="trakt_custom_lists_loading">Se încarcă informațiile din listă…</string>
     <string name="trakt_custom_lists_empty">Încă nu aveți liste personalizate. Creați unul mai sus.</string>

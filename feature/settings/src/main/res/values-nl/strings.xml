@@ -413,8 +413,8 @@
     </plurals>
     <string name="settings_backup_no_conflicts">Geen conflicten</string>
     <plurals name="settings_backup_item_count">
-        <item quantity="one">%1$d artikel</item>
-        <item quantity="other">%1$d artikelen</item>
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
     </plurals>
     <string name="settings_provider_category_controls_title">Categoriebeheer</string>
     <string name="settings_provider_category_controls_subtitle">Vergrendel, ontgrendel, verberg en herstel categorieën voor de huidige playlist op één plek.</string>

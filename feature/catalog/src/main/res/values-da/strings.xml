@@ -327,8 +327,8 @@
   <string name="saved_group_delete_empty">Slet tom gruppe</string>
   <string name="saved_group_demote_home">Fjern fra hjemmet</string>
   <plurals name="saved_group_manage_promoted">
-      <item quantity="one">Fastgjort til hjemmet • %1$d element</item>
-      <item quantity="other">Fastgjort til hjemmet • %1$d elementer</item>
+      <item quantity="one">Fastgjort på Hjem • %1$d element</item>
+      <item quantity="other">Fastgjort på Hjem • %1$d elementer</item>
   </plurals>
   <string name="saved_group_manage_subtitle">Åbn en gruppe eller hold den for at flette, slette, omarrangere og prioritere hjemme.</string>
   <string name="saved_group_manage_title">Administrer brugerdefinerede grupper</string>

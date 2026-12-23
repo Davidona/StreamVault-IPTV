@@ -58,8 +58,8 @@
     <string name="trakt_custom_lists_not_loaded">Listelerinizi yüklemek için yenileyin.</string>
     <string name="trakt_custom_lists_no_items">Bu listede desteklenen bir film, şov, sezon veya bölüm öğesi yok.</string>
     <plurals name="trakt_custom_list_open_with_privacy">
-        <item quantity="one">%1$s · %2$d öğeleri · %3$s</item>
-        <item quantity="other">%1$s · %2$d öğeleri · %3$s</item>
+        <item quantity="one">%1$s · %2$d öğe · %3$s</item>
+        <item quantity="other">%1$s · %2$d öğe · %3$s</item>
     </plurals>
     <string name="trakt_custom_lists_loading">Liste bilgileri yükleniyor…</string>
     <string name="trakt_custom_lists_empty">Henüz özel listeniz yok. Yukarıda bir tane oluşturun.</string>

@@ -94,9 +94,9 @@
   <string name="dashboard_open_movies">Apri Film</string>
   <string name="dashboard_open_series">Serie aperta</string>
   <plurals name="dashboard_pinned_channels_format">
-      <item quantity="one">Canali · %1$d bloccato</item>
-      <item quantity="many">Canali · %1$d bloccati</item>
-      <item quantity="other">Canali · %1$d bloccati</item>
+      <item quantity="one">Fissati · %1$d canale</item>
+      <item quantity="many">Fissati · %1$d canali</item>
+      <item quantity="other">Fissati · %1$d canali</item>
   </plurals>
   <string name="dashboard_provider_connections">Connessioni</string>
   <string name="dashboard_provider_expires_at">Scade %1$s</string>

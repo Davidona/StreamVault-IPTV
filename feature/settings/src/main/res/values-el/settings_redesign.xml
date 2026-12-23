@@ -94,7 +94,7 @@
         <item quantity="other">%1$d αδύναμα ταιριάσματα</item>
     </plurals>
     <plurals name="settings_epg_matches_review">
-        <item quantity="one">Το %1$d χρειάζεται έλεγχο</item>
+        <item quantity="one">%1$d χρειάζεται έλεγχο</item>
         <item quantity="other">%1$d χρειάζονται έλεγχο</item>
     </plurals>
     <string name="settings_epg_no_sources_assigned">Δεν έχουν εκχωρηθεί πηγές EPG</string>

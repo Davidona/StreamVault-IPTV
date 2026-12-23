@@ -337,10 +337,10 @@
   <string name="saved_group_delete_empty">מחק קבוצה ריקה</string>
   <string name="saved_group_demote_home">הסר מהבית</string>
   <plurals name="saved_group_manage_promoted">
-      <item quantity="one">מוצמד לבית • פריט %1$d</item>
-      <item quantity="two">מוצמד לבית • %1$d פריטים</item>
-      <item quantity="many">מוצמד לבית • %1$d פריטים</item>
-      <item quantity="other">מוצמד לבית • %1$d פריטים</item>
+      <item quantity="one">מוצמד למסך הבית • %1$d פריט</item>
+      <item quantity="two">מוצמד למסך הבית • %1$d פריטים</item>
+      <item quantity="many">מוצמד למסך הבית • %1$d פריטים</item>
+      <item quantity="other">מוצמד למסך הבית • %1$d פריטים</item>
   </plurals>
   <string name="saved_group_manage_subtitle">פתח קבוצה או החזק אותה לפעולות מיזוג, מחיקה, סדר מחדש ופעולות עדיפות לבית.</string>
   <string name="saved_group_manage_title">נהל קבוצות מותאמות אישית</string>

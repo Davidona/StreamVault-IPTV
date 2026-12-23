@@ -543,6 +543,7 @@ All notable product changes are recorded in this document.
 - When a group cannot be created on Movies or Series, a translated message is shown instead of a technical error.
 - In a combined guide, entering the PIN for a channel now unlocks its category instead of asking again each time.
 - The Trakt discovery settings are translated properly, so "Trending" and "Popular" can be told apart in every language.
+- Counts such as pinned channels, Trakt list items, weak guide matches and recordings no longer use wrong words in many languages.
 
 ## [1.3.0]
 

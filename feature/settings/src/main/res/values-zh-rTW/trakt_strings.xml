@@ -60,7 +60,7 @@
     <string name="trakt_custom_lists_not_loaded">刷新以加載您的列表。</string>
     <string name="trakt_custom_lists_no_items">此列表沒有受支援的電影、節目、季節或劇集項目。</string>
     <plurals name="trakt_custom_list_open_with_privacy">
-        <item quantity="other">%1$s · %2$d 專案 · %3$s</item>
+        <item quantity="other">%1$s · %2$d 個項目 · %3$s</item>
     </plurals>
     <string name="trakt_custom_lists_loading">正在加載列表資訊...</string>
     <string name="trakt_custom_lists_empty">您還沒有自訂清單。在上面創建一個。</string>

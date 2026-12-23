@@ -90,8 +90,8 @@
     <string name="settings_epg_matches_manual">%1$d मैनुअल</string>
     <string name="settings_epg_matches_unresolved">%1$d बिना EPG</string>
     <plurals name="settings_epg_matches_weak">
-        <item quantity="one">%1$d कमज़ोर मैच</item>
-        <item quantity="other">%1$d कमज़ोर मैच</item>
+        <item quantity="one">%1$d कमज़ोर मिलान</item>
+        <item quantity="other">%1$d कमज़ोर मिलान</item>
     </plurals>
     <plurals name="settings_epg_matches_review">
         <item quantity="one">%1$d समीक्षा आवश्यक</item>

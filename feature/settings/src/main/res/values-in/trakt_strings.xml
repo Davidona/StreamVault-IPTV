@@ -58,7 +58,7 @@
     <string name="trakt_custom_lists_not_loaded">Segarkan untuk memuat daftar Anda.</string>
     <string name="trakt_custom_lists_no_items">Daftar ini tidak memiliki item film, acara, musim, atau episode yang didukung.</string>
     <plurals name="trakt_custom_list_open_with_privacy">
-        <item quantity="other">%1$s · Item %2$d · %3$s</item>
+        <item quantity="other">%1$s · %2$d item · %3$s</item>
     </plurals>
     <string name="trakt_custom_lists_loading">Memuat informasi daftar…</string>
     <string name="trakt_custom_lists_empty">Anda belum memiliki daftar khusus. Buat satu di atas.</string>

@@ -332,9 +332,9 @@
   <string name="saved_group_delete_empty">Ștergeți grupul gol</string>
   <string name="saved_group_demote_home">Eliminați din Acasă</string>
   <plurals name="saved_group_manage_promoted">
-      <item quantity="one">Fixat în Acasă • %1$d articol</item>
-      <item quantity="few">Fixat în Acasă • %1$d articole</item>
-      <item quantity="other">Fixat în Acasă • %1$d de articole</item>
+      <item quantity="one">Fixat în Acasă • %1$d element</item>
+      <item quantity="few">Fixat în Acasă • %1$d elemente</item>
+      <item quantity="other">Fixat în Acasă • %1$d de elemente</item>
   </plurals>
   <string name="saved_group_manage_subtitle">Deschideți un grup sau mențineți-l apăsat pentru acțiuni de îmbinare, ștergere, reordonare și acțiuni cu prioritate Acasă.</string>
   <string name="saved_group_manage_title">Gestionați grupuri personalizate</string>

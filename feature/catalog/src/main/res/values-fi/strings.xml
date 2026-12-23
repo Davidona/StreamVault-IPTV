@@ -327,8 +327,8 @@
   <string name="saved_group_delete_empty">Poista tyhjä ryhmä</string>
   <string name="saved_group_demote_home">Poista kotoa</string>
   <plurals name="saved_group_manage_promoted">
-      <item quantity="one">Kiinnitetty kotiin • %1$d kohde</item>
-      <item quantity="other">Kiinnitetty kotiin • %1$d kohdetta</item>
+      <item quantity="one">Kiinnitetty etusivulle • %1$d kohde</item>
+      <item quantity="other">Kiinnitetty etusivulle • %1$d kohdetta</item>
   </plurals>
   <string name="saved_group_manage_subtitle">Avaa ryhmä tai pidä sitä painettuna yhdistämistä, poistamista, järjestystä ja etusivun prioriteettitoimintoja varten.</string>
   <string name="saved_group_manage_title">Hallitse mukautettuja ryhmiä</string>

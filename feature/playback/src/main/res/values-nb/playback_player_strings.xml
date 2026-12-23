@@ -5,8 +5,8 @@
         </plurals>
     <string name="channel_number_name_format">%1$d. %2$s</string>
     <plurals name="epg_catchup_available">
-        <item quantity="one">Opphenting tilgjengelig (%1$d dag)</item>
-        <item quantity="other">Opphenting tilgjengelig (%1$d dager)</item>
+        <item quantity="one">Catch-up tilgjengelig (%1$d dag)</item>
+        <item quantity="other">Catch-up tilgjengelig (%1$d dager)</item>
     </plurals>
     <string name="epg_no_info">Ingen EPG-informasjon</string>
     <string name="epg_now_playing">Spiller nå</string>

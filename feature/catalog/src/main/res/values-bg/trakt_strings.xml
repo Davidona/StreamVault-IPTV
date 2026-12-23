@@ -28,8 +28,8 @@
     <string name="trakt_custom_lists_incognito">Списъците Trakt не са достъпни, докато режимът инкогнито е включен.</string>
     <string name="trakt_custom_lists_too_large">Този списък е твърде голям, за да се зареди изцяло в StreamVault.</string>
     <plurals name="trakt_custom_list_open">
-        <item quantity="one">%1$s · %2$d артикул</item>
-        <item quantity="other">%1$s · %2$d артикули</item>
+        <item quantity="one">%1$s · %2$d елемент</item>
+        <item quantity="other">%1$s · %2$d елемента</item>
     </plurals>
     <string name="trakt_custom_list_contains_item">%1$s е в този списък.</string>
     <string name="trakt_custom_list_does_not_contain_item">%1$s не е в този списък.</string>
