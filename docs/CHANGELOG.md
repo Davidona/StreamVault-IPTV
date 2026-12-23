@@ -174,6 +174,7 @@ All notable product changes are recorded in this document.
 - The Android TV "Play Next" row now shows one card per series and drops the series when its latest episode is finished.
 - A title you removed from the Android TV "Play Next" row appears there again once you watch more of it.
 - The guide in the TV's Live Channels app no longer runs out when the app has not been opened for a while.
+- In the TV's Live Channels app, switching to a locked or unavailable channel no longer keeps the previous channel playing.
 
 ## [1.3.0]
 

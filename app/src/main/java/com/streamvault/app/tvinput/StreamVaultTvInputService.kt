@@ -303,6 +303,12 @@ class StreamVaultTvInputService : TvInputService() {
             endRecovery.reset()
             endRecoveryGeneration = null
             notifyVideoUnavailable(TvInputManager.VIDEO_UNAVAILABLE_REASON_TUNING)
+            // The new channel may be locked, gone or unplayable, so the previous one ends here.
+            guarded {
+                pendingLoadRetries.clear()
+                subtitleView?.setCues(emptyList())
+                endPreviousTune(player, playbackOwner)
+            }
             scope.launch {
                 tune(channelUri, generation)
             }
@@ -677,4 +683,11 @@ class StreamVaultTvInputService : TvInputService() {
         const val CHANNEL_COLUMN_INTERNAL_PROVIDER_DATA = "internal_provider_data"
         const val ENTRY_SEPARATOR = ":"
     }
+}
+
+/** Stops the picture and sound of the channel tuned before and gives up its hold on background sync. */
+internal fun endPreviousTune(player: Player, playbackOwner: Any) {
+    player.stop()
+    player.clearMediaItems()
+    AutomaticSyncActivity.stopped(playbackOwner)
 }
