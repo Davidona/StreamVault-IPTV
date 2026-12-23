@@ -165,10 +165,19 @@ internal class NavControllerNavigator(
             }
         }
         options.popUpTo?.let { destination ->
-            popUpTo(AppRouteCodec.encode(destination)) {
+            popUpTo(popUpToRoute(destination)) {
                 inclusive = options.inclusive
                 saveState = options.saveState && shouldSaveCurrentState()
             }
         }
     }
+}
+
+/**
+ * Setup opened with an import file or a playlist address carries it in its route, so an encoded
+ * destination without them would not match that entry. The route pattern matches any of them.
+ */
+internal fun popUpToRoute(destination: AppDestination): String = when (destination) {
+    is AppDestination.ProviderSetup -> AppRoutePatterns.PROVIDER_SETUP
+    else -> AppRouteCodec.encode(destination)
 }

@@ -238,6 +238,7 @@ All notable product changes are recorded in this document.
 - Removed the "Load entire VOD category on open" setting, which had no effect.
 - Leaving the M3U catch-up query format empty now really turns that fallback off.
 - Ordering channels from your phone now shows a reachable address while a VPN is on.
+- Pressing Back after adding a provider from an opened playlist file no longer shows the setup form again.
 
 ## [1.3.0]
 

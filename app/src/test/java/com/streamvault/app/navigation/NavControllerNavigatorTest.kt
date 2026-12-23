@@ -3,6 +3,7 @@ package com.streamvault.app.navigation
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.core.navigation.AppDestination
 import org.junit.Test
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
@@ -18,6 +19,14 @@ class NavControllerNavigatorTest {
 
         assertThat(NavControllerNavigator(navController).back()).isFalse()
         verify(navController, never()).popBackStack()
+    }
+
+    @Test
+    fun popUpToSetupMatchesAnySetupEntry() {
+        assertThat(popUpToRoute(AppDestination.ProviderSetup()))
+            .isEqualTo(AppRoutePatterns.PROVIDER_SETUP)
+        assertThat(popUpToRoute(AppDestination.ProviderSetup(importUri = "content://backup")))
+            .isEqualTo(AppRoutePatterns.PROVIDER_SETUP)
     }
 
     @Test
