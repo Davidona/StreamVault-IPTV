@@ -118,14 +118,19 @@ internal class TorrentEngine(
         check(!closed.get()) { "Torrent engine is stopping" }
         val magnet = MagnetLinkParser.parse(rawMagnet)
             ?: throw IllegalArgumentException("The add-on returned an invalid or unsupported magnet link")
+        fun sameFile(session: TorrentSession) =
+            session.shared.infoHash == magnet.infoHash &&
+                session.magnet.selectedFileIndex == magnet.selectedFileIndex
+        // A failed session cannot recover, so asking again must start over.
+        sessions.entries.toList()
+            .filter { (_, session) -> sameFile(session) && session.failure != null }
+            .forEach { (token, session) -> if (sessions.remove(token, session)) stopSession(session) }
+        sessions.values.firstOrNull(::sameFile)?.let { existing ->
+            existing.holds.acquire(hold)
+            existing.touch()
+            return@withCacheLock existing.prepared
+        }
         val running = byHash[magnet.infoHash]
-        sessions.values
-            .firstOrNull { it.shared === running && it.magnet.selectedFileIndex == magnet.selectedFileIndex }
-            ?.let { existing ->
-                existing.holds.acquire(hold)
-                existing.touch()
-                return@withCacheLock existing.prepared
-            }
 
         val token = UUID.randomUUID().toString().replace("-", "")
         val serverBaseUrl = checkNotNull(loopbackBaseUrl) { "Loopback stream server is not ready" }
