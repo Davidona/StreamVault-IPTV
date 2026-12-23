@@ -517,11 +517,14 @@ class DashboardViewModel @Inject constructor(
             snapshot.copy(homeDashboardShelves = homeDashboardShelves)
         }.combine(observeUpdateNotice().onStart { emit(null) }) { snapshot, updateNotice ->
             snapshot.copy(updateNotice = updateNotice)
+        }.combine(observeFavoriteChannelKeys(liveProviderIds).onStart { emit(emptySet()) }) { snapshot, favoriteKeys ->
+            snapshot.copy(favoriteChannelKeys = favoriteKeys)
         }.combine(syncManager.syncStateForProvider(provider.id).onStart { emit(SyncState.Idle) }) { snapshot, syncState ->
             DashboardUiState(
                 provider = provider,
                 homeDashboardShelves = snapshot.homeDashboardShelves,
                 favoriteChannels = snapshot.shelves.favoriteChannels,
+                favoriteChannelKeys = snapshot.favoriteChannelKeys,
                 recentChannels = snapshot.shelves.recentChannels,
                 continueWatching = snapshot.shelves.continueWatching,
                 continueWatchingSeries = snapshot.shelves.continueWatchingSeries,
@@ -609,6 +612,12 @@ class DashboardViewModel @Inject constructor(
             .combine(preferencesRepository.parentalControlLevel) { channels, level ->
                 filterFavoriteChannelsForHome(channels, level)
             }
+
+    /** Every favorite channel, also the ones the shelf leaves out, as (provider id, channel row id). */
+    private fun observeFavoriteChannelKeys(providerIds: List<Long>): Flow<Set<Pair<Long, Long>>> =
+        observeLiveFavorites(providerIds).map { favorites ->
+            favorites.filter { it.groupId == null }.mapTo(HashSet()) { it.providerId to it.contentId }
+        }
 
     private fun observeFavoriteMovies(providerIds: List<Long>): Flow<List<Movie>> =
         observeFavorites(providerIds, ContentType.MOVIE)
@@ -1067,14 +1076,15 @@ class DashboardViewModel @Inject constructor(
         }
     }
 
-    fun onToggleChannelFavorite(channel: Channel, isFavorite: Boolean) {
+    /** Removes [favoriteIds], the rows of [channel] that are favorites, or adds the channel when there are none. */
+    fun onToggleChannelFavorite(channel: Channel, favoriteIds: List<Long>) {
         viewModelScope.launch {
-            val result = if (isFavorite) {
-                favoriteRepository.removeFavorite(channel.providerId, channel.id, ContentType.LIVE)
+            val results = if (favoriteIds.isNotEmpty()) {
+                favoriteIds.map { favoriteRepository.removeFavorite(channel.providerId, it, ContentType.LIVE) }
             } else {
-                favoriteRepository.addFavorite(channel.providerId, channel.id, ContentType.LIVE)
+                listOf(favoriteRepository.addFavorite(channel.providerId, channel.id, ContentType.LIVE))
             }
-            if (result is com.streamvault.domain.model.Result.Error) {
+            if (results.any { it is com.streamvault.domain.model.Result.Error }) {
                 showUserMessage(R.string.channel_menu_action_failed)
             }
         }
@@ -1163,13 +1173,15 @@ private data class DashboardSnapshot(
     val homeDashboardShelves: List<AppHomeDashboardShelf>,
     val updateNotice: DashboardUpdateNotice?,
     val pinnedMovieCategories: Map<String, List<Movie>> = emptyMap(),
-    val pinnedSeriesCategories: Map<String, List<Series>> = emptyMap()
+    val pinnedSeriesCategories: Map<String, List<Series>> = emptyMap(),
+    val favoriteChannelKeys: Set<Pair<Long, Long>> = emptySet()
 )
 
 data class DashboardUiState(
     val provider: Provider? = null,
     val homeDashboardShelves: List<AppHomeDashboardShelf> = AppHomeDashboardShelf.defaultOrder,
     val favoriteChannels: List<Channel> = emptyList(),
+    val favoriteChannelKeys: Set<Pair<Long, Long>> = emptySet(),
     val recentChannels: List<Channel> = emptyList(),
     val continueWatching: List<PlaybackHistory> = emptyList(),
     val continueWatchingSeries: List<Series> = emptyList(),
@@ -1271,6 +1283,10 @@ internal const val FAVORITE_CHANNEL_LIMIT = 12
 internal fun filterFavoriteChannelsForHome(channels: List<Channel>, level: Int): List<Channel> =
     AdultContentVisibilityPolicy.filterForAggregatedSurface(channels, level) { isAdult || isUserProtected }
         .take(FAVORITE_CHANNEL_LIMIT)
+
+/** The rows of [channel] (one per quality when channels are grouped) that are favorites. */
+internal fun favoriteRowIds(channel: Channel, favoriteKeys: Set<Pair<Long, Long>>): List<Long> =
+    channel.allVariantRawIds().filter { (channel.providerId to it) in favoriteKeys }
 
 // Only words that no innocent title uses: "Sex Education", "Young Adult" and "Adult Swim" are not
 // adult by their title. Adult categories are flagged separately.

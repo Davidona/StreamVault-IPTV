@@ -81,6 +81,7 @@ internal fun DashboardUiState.withContentSwitches(): DashboardUiState {
     fun allowed(type: ContentType) = if (type == ContentType.LIVE) live else policy.allows(type)
     return copy(
         favoriteChannels = if (live) favoriteChannels else emptyList(),
+        favoriteChannelKeys = if (live) favoriteChannelKeys else emptySet(),
         recentChannels = if (live) recentChannels else emptyList(),
         liveShortcuts = if (live) liveShortcuts else emptyList(),
         continueWatching = continueWatching.filter { allowed(it.contentType) },

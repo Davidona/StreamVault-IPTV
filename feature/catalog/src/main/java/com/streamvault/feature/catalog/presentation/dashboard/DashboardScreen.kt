@@ -703,8 +703,9 @@ fun DashboardScreen(
 
     channelMenuTarget?.let { channel ->
         val openLabel = stringResource(R.string.channel_menu_open)
-        // The Recent shelf's channel rows do not re-emit when a favorite changes, so read the favorites shelf.
-        val isFavorite = uiState.favoriteChannels.any { it.id == channel.id && it.providerId == channel.providerId }
+        // The favorites shelf holds only a few channels, so ask the whole favorites list.
+        val favoriteIds = favoriteRowIds(channel, uiState.favoriteChannelKeys)
+        val isFavorite = favoriteIds.isNotEmpty()
         val favoriteLabel = stringResource(
             if (isFavorite) R.string.add_group_remove_favorites else R.string.add_group_add_favorites
         )
@@ -713,7 +714,7 @@ fun DashboardScreen(
             title = channel.name,
             entries = listOf(
                 ActionMenuEntry(openLabel) { requestChannelPlay(channel, false) },
-                ActionMenuEntry(favoriteLabel) { viewModel.onToggleChannelFavorite(channel, isFavorite) },
+                ActionMenuEntry(favoriteLabel) { viewModel.onToggleChannelFavorite(channel, favoriteIds) },
                 ActionMenuEntry(removeLabel) {
                     val recent = uiState.recentChannels
                     val index = recent.indexOfFirst { it.id == channel.id }

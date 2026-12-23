@@ -400,6 +400,7 @@ All notable product changes are recorded in this document.
 - "Retry" on a Live TV category loading error now tries again instead of doing nothing.
 - Creating, renaming or deleting a group no longer claims success when it failed.
 - Home is no longer blank when there is nothing to show yet; it offers to open Live TV or to customise Home.
+- The menu on a recent channel on Home now offers to remove it from favorites for every favorite channel, not only those shown on Home.
 
 ## [1.3.0]
 
