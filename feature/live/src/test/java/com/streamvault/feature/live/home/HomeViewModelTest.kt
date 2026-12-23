@@ -1150,6 +1150,22 @@ class HomeViewModelTest {
         verify(parentalControlManager).unlockCategories(8L, setOf(22L, 900L))
     }
 
+    @Test fun `a combined category asked for before the categories load is opened`() = runTest {
+        val sports = com.streamvault.domain.model.CombinedCategory(
+            category = Category(id = -900L, name = "Sports", type = ContentType.LIVE),
+            bindings = listOf(com.streamvault.domain.model.CombinedCategoryBinding(7L, "P7", 11L))
+        )
+        val profile = prepareCombinedSource(emptyList())
+        whenever(combinedM3uRepository.getCombinedCategories(profile.id)).thenReturn(flowOf(listOf(sports)))
+        whenever(combinedM3uRepository.getCombinedChannels(profile.id, sports)).thenReturn(flowOf(emptyList()))
+        viewModel = createViewModel()
+
+        viewModel.setPreferredInitialCategory(-900L)
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.selectedCategory?.id).isEqualTo(-900L)
+    }
+
     @Test fun `only a provider category can be locked`() = runTest {
         prepareProviderReorder(20)
         val allChannels = Category(id = ChannelRepository.ALL_CHANNELS_ID, name = "All Channels", type = ContentType.LIVE)

@@ -518,6 +518,7 @@ All notable product changes are recorded in this document.
 - Xtream and Stalker channels without catch-up are no longer marked or read out as "Catch-up available".
 - The player no longer offers a Catch-up button on channels your provider says have no archive.
 - A locked category in a combined source now opens with your PIN, for all of its providers.
+- Opening a category of a combined source from another screen now shows that category, not the default one.
 
 ## [1.3.0]
 

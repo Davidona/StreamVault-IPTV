@@ -795,6 +795,13 @@ class HomeViewModel @Inject constructor(
                     }
 
                     val currentSelected = _uiState.value.selectedCategory
+                    // Asked for by another screen before the categories were here.
+                    val preferred = _preferredInitialCategoryId.value?.let { id -> categories.find { it.id == id } }
+                    if (preferred != null && currentSelected?.id != preferred.id) {
+                        _preferredInitialCategoryId.value = null
+                        selectCategory(preferred)
+                        return@collect
+                    }
                     val reselected = categories.find { it.id == currentSelected?.id }
                     if (reselected != null) {
                         if (reselected != currentSelected) {
