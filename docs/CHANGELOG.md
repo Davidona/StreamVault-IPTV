@@ -447,6 +447,7 @@ All notable product changes are recorded in this document.
 - A series that the provider replaced with another one under the same number no longer shows the old description and cast.
 - Exporting a backup no longer fails when an old guide match or guide assignment points at a guide source that was deleted.
 - Catch-up on a Stalker portal now finds the portal's recording also when a guide time shift is set.
+- Stalker portals whose guide is read channel by channel no longer lose it just because one channel has none.
 
 ## [1.3.0]
 

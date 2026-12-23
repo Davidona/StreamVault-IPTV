@@ -5189,7 +5189,7 @@ class SyncManagerTest {
     }
 
     @Test
-    fun retrySection_epg_stalker_skips_dead_epg_info_after_first_empty_channel() = runTest {
+    fun retrySection_epg_stalker_skips_dead_epg_info_after_several_empty_channels() = runTest {
         val providerEntity = sampleProvider(ProviderType.STALKER_PORTAL).copy(
             serverUrl = "http://example.com",
             username = "",
@@ -5210,7 +5210,7 @@ class SyncManagerTest {
             )
         )
         org.mockito.kotlin.whenever(channelDao.getGuideSyncEntriesByProvider(1L)).thenReturn(
-            (1..5).map { index ->
+            (1..7).map { index ->
                 ChannelGuideSyncEntity(
                     streamId = 100L + index,
                     name = "Channel $index",
@@ -5219,7 +5219,7 @@ class SyncManagerTest {
             }
         )
         stalkerApiService.stubStreamBulkEpg(programs = emptyList())
-        (1..5).forEach { index ->
+        (1..7).forEach { index ->
             stalkerApiService.stubStreamEpg(channelId = "${100 + index}", programs = emptyList())
         }
         org.mockito.kotlin.whenever(programDao.countByProvider(1L)).thenReturn(0)
@@ -5227,7 +5227,64 @@ class SyncManagerTest {
         val result = manager.retrySection(providerId = 1L, section = SyncRepairSection.EPG)
 
         assertThat(result).isInstanceOf(Result.Success::class.java)
-        org.mockito.kotlin.verify(stalkerApiService, org.mockito.kotlin.times(1))
+        org.mockito.kotlin.verify(stalkerApiService, org.mockito.kotlin.times(5))
+            .streamEpg(any(), any(), any(), any(), any())
+    }
+
+    @Test
+    fun retrySection_epg_stalker_keeps_asking_when_only_the_first_channel_has_no_guide() = runTest {
+        val providerEntity = sampleProvider(ProviderType.STALKER_PORTAL).copy(
+            serverUrl = "http://example.com",
+            username = "",
+            password = "",
+            stalkerMacAddress = "00:11:22:33:44:55",
+            epgSyncMode = ProviderEpgSyncMode.BACKGROUND,
+            epgUrl = ""
+        )
+        val manager = buildManager(providerType = ProviderType.STALKER_PORTAL, providerEntity = providerEntity)
+
+        org.mockito.kotlin.whenever(stalkerApiService.authenticate(any())).thenReturn(
+            Result.success(
+                StalkerSession(
+                    loadUrl = "http://example.com/stalker_portal/server/load.php",
+                    portalReferer = "http://example.com/stalker_portal/c/",
+                    token = "token"
+                ) to StalkerProviderProfile(accountName = "Stalker")
+            )
+        )
+        org.mockito.kotlin.whenever(channelDao.getGuideSyncEntriesByProvider(1L)).thenReturn(
+            (1..7).map { index ->
+                ChannelGuideSyncEntity(
+                    streamId = 100L + index,
+                    name = "Channel $index",
+                    epgChannelId = "guide-$index"
+                )
+            }
+        )
+        stalkerApiService.stubStreamBulkEpg(programs = emptyList())
+        (1..7).forEach { index ->
+            val programs = if (index == 1) {
+                emptyList()
+            } else {
+                listOf(
+                    StalkerProgramRecord(
+                        id = "p$index",
+                        channelId = "${100 + index}",
+                        title = "Show $index",
+                        description = "",
+                        startTimeMillis = 1_700_000_000_000L,
+                        endTimeMillis = 1_700_000_360_000L
+                    )
+                )
+            }
+            stalkerApiService.stubStreamEpg(channelId = "${100 + index}", programs = programs)
+        }
+        org.mockito.kotlin.whenever(programDao.countByProvider(1L)).thenReturn(0)
+
+        val result = manager.retrySection(providerId = 1L, section = SyncRepairSection.EPG)
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        org.mockito.kotlin.verify(stalkerApiService, org.mockito.kotlin.times(7))
             .streamEpg(any(), any(), any(), any(), any())
     }
 

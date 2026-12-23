@@ -335,6 +335,8 @@ internal class ProviderEpgSyncExecutor(
         }
 
         var ignorePerChannelGuide = false
+        var emptyChannelCount = 0
+        var anyChannelHadGuide = false
         fallbackGuideRequests.forEachIndexed { index, request ->
             if (ignorePerChannelGuide) return@forEachIndexed
             progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_DOWNLOADING_PORTAL_EPG, index + 1, fallbackGuideRequests.size))
@@ -370,7 +372,11 @@ internal class ProviderEpgSyncExecutor(
                 }
                 insertBuffer += channelRows
                 if (insertBuffer.size >= STALKER_GUIDE_PROGRAM_BATCH_SIZE) flushPrograms()
-                if (bulkEpgReturnedEmpty && perChannelRecordCount == 0) {
+                if (perChannelRecordCount == 0) emptyChannelCount++ else anyChannelHadGuide = true
+                // Single channels often have no guide; several in a row with none means the portal has none.
+                if (bulkEpgReturnedEmpty && !anyChannelHadGuide &&
+                    emptyChannelCount >= STALKER_EMPTY_CHANNELS_BEFORE_SKIP
+                ) {
                     ignorePerChannelGuide = true
                     Log.w(
                         TAG,
@@ -735,6 +741,7 @@ internal class ProviderEpgSyncExecutor(
         const val STALKER_MIN_HEALTHY_EPG_PROGRAMS = 3
         const val STALKER_PER_CHANNEL_RECORD_SANITY_CAP = 5_000
         const val STALKER_PER_CHANNEL_EPG_REQUESTS_PER_RUN = 48
+        const val STALKER_EMPTY_CHANNELS_BEFORE_SKIP = 5
         const val MAX_CAUSE_DEPTH = 8
         const val MAX_GUIDE_FAILURE_CHARS = 300
     }
