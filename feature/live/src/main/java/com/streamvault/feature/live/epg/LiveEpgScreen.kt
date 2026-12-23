@@ -812,6 +812,9 @@ fun LiveEpgScreen(
         LiveGuideNowProvider {
             val (channel, program) = dialogState
             val reminderProviderId = program.providerId.takeIf { it > 0L } ?: channel.providerId
+            val canAdjustEpgMatch by produceState(false, channel.providerId) {
+                value = viewModel.canAdjustEpgMatch(channel.providerId)
+            }
             LaunchedEffect(channel.id, reminderProviderId, program.channelId, program.title, program.startTime) {
                 viewModel.loadProgramReminderState(channel, program)
             }
@@ -928,7 +931,7 @@ fun LiveEpgScreen(
                 } else {
                     null
                 },
-                onAdjustEpgMatch = channel.takeIf { it.providerId > 0L }?.let {
+                onAdjustEpgMatch = channel.takeIf { it.providerId > 0L && canAdjustEpgMatch }?.let {
                     {
                         selectedProgram = null
                         viewModel.openEpgOverride(channel)

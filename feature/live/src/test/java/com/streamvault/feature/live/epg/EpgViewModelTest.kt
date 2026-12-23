@@ -465,6 +465,21 @@ class EpgViewModelTest {
     }
 
     @Test
+    fun `EPG match cannot be adjusted when the guide policy ignores external sources`() = runTest {
+        val provider = Provider(id = 1L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://provider.example.com")
+        val viewModel = createViewModel()
+
+        fun stubPolicy(policy: com.streamvault.domain.model.GuideSourcePolicy) = runBlocking {
+        configureGuide(provider, emptyList())
+            whenever(providerRepository.getProvider(provider.id)).thenReturn(provider.copy(guideSourcePolicy = policy))
+        }
+        stubPolicy(com.streamvault.domain.model.GuideSourcePolicy.PROVIDER_ONLY)
+        assertThat(viewModel.canAdjustEpgMatch(provider.id)).isFalse()
+        stubPolicy(com.streamvault.domain.model.GuideSourcePolicy.AUTO)
+        assertThat(viewModel.canAdjustEpgMatch(provider.id)).isTrue()
+    }
+
+    @Test
     fun `changing an EPG match keeps the loaded rows and drops the old programmes`() = runTest {
         val provider = Provider(id = 1L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://provider.example.com")
         val channels = (1L..300L).map { Channel(id = it, name = "Channel $it", providerId = provider.id, streamId = it) }

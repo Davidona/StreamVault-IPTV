@@ -939,6 +939,12 @@ class EpgViewModel @Inject constructor(
             )
         }
 
+    /** A manual match is an external one, which these guide policies never use. */
+    suspend fun canAdjustEpgMatch(providerId: Long): Boolean {
+        val policy = providerRepository.getProvider(providerId)?.guideSourcePolicy
+        return policy != GuideSourcePolicy.PROVIDER_ONLY && policy != GuideSourcePolicy.DISABLED
+    }
+
     fun openEpgOverride(channel: Channel) {
         _overrideUiState.value = EpgOverrideUiState(
             channel = channel,
