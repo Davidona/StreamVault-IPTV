@@ -451,6 +451,56 @@ class BackupManagerImplTest {
     }
 
     @Test
+    fun `replace restore of a version 13 file keeps its empty groups in a queued scope`() = runBlocking {
+        val context: Context = mock()
+        val resolver: ContentResolver = mock()
+        val ledgerDao: BackupRestoreLedgerDao = mock()
+        val providerDao: ProviderDao = mock()
+        val backup = BackupData(
+            version = 13,
+            providers = listOf(
+                Provider(id = 5L, name = "Old", type = ProviderType.XTREAM_CODES,
+                    serverUrl = "https://example.com", username = "user")
+            ),
+            virtualGroups = listOf(
+                com.streamvault.domain.model.VirtualGroup(
+                    id = 1L, providerId = 5L, name = "Empty", contentType = ContentType.LIVE)
+            ),
+            favorites = listOf(
+                Favorite(providerId = 5L, contentId = 9L, contentType = ContentType.LIVE, remoteContentId = "42")
+            )
+        )
+        whenever(context.contentResolver).thenReturn(resolver)
+        whenever(resolver.openInputStream(anyOrNull())).thenAnswer {
+            ByteArrayInputStream(Gson().toJson(backup).toByteArray())
+        }
+        whenever(providerDao.getAllSync()).thenReturn(emptyList())
+
+        val result = backupManagerForValidation(
+            context = context,
+            providerDao = providerDao,
+            restoreLedgerDao = ledgerDao
+        ).importConfig(
+            "content://v13-empty-group",
+            BackupImportPlan(
+                importPreferences = false,
+                importProviders = false,
+                importSavedLibrary = true,
+                importPlaybackHistory = false,
+                importMultiViewPresets = false,
+                importRecordingSchedules = false,
+                conflictStrategy = BackupConflictStrategy.REPLACE_EXISTING
+            )
+        )
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        verify(ledgerDao).insertLedger(
+            any(),
+            argThat { items -> items.any { it.section == "CUSTOM_GROUPS" && it.payloadJson.contains("Empty") } }
+        )
+    }
+
+    @Test
     fun `v14 import with Providers unticked never writes provider rows`() = runBlocking {
         val context: Context = mock()
         val resolver: ContentResolver = mock()

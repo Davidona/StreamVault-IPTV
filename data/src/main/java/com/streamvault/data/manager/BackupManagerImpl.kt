@@ -3669,7 +3669,11 @@ class BackupManagerImpl @Inject constructor(
                 val provider = legacyProviders[group.providerId] ?: return@mapNotNull null
                 val members = legacyFavoritePayloads.filter { (groupId) -> groupId == group.id }
                     .map { (_, favorite) -> favorite }
-                if (members.isEmpty()) return@mapNotNull null
+                // An empty group has to be queued when "Replace" will clear its scope later,
+                // or that clear removes it for good.
+                val scopeIsReplaced = plan.conflictStrategy == BackupConflictStrategy.REPLACE_EXISTING &&
+                    provider.stableIdentityKey() to group.contentType in unresolvedFavoriteScopes
+                if (members.isEmpty() && !scopeIsReplaced) return@mapNotNull null
                 PortableCustomGroupBackup(
                     provider = provider,
                     contentType = group.contentType,
