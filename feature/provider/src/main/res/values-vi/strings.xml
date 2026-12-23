@@ -271,6 +271,7 @@
     <string name="setup_input_stalker_url_mac">URL Stalker phải chứa địa chỉ MAC hợp lệ.</string>
     <string name="setup_input_username_required">Vui lòng nhập tên người dùng</string>
     <string name="setup_input_password_required">Vui lòng nhập mật khẩu</string>
+    <string name="setup_input_jellyfin_password_again">Máy chủ hoặc tên người dùng đã thay đổi. Vui lòng nhập lại mật khẩu.</string>
     <string name="setup_input_password_too_long">Mật khẩu quá dài</string>
     <string name="setup_input_password_control">Mật khẩu không được chứa ký tự điều khiển.</string>
     <string name="setup_input_mac_required">Vui lòng nhập địa chỉ MAC</string>

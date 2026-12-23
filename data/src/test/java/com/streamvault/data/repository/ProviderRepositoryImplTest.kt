@@ -1505,6 +1505,34 @@ class ProviderRepositoryImplTest {
         verify(providerDao, never()).insert(any())
     }
 
+    @Test
+    fun `changing the jellyfin user with an empty password does not keep the old token`() = runTest {
+        val saved = Provider(
+            id = 5L,
+            name = "Home Jellyfin",
+            type = ProviderType.JELLYFIN,
+            serverUrl = "https://example.com",
+            username = "dad",
+            password = "dads-token",
+            status = ProviderStatus.ACTIVE
+        )
+        whenever(providerDao.getById(saved.id)).thenReturn(saved.toEntity())
+        whenever(providerCapabilityResolver.snapshot(saved.id)).thenReturn(saved.toProviderSnapshot())
+        whenever(jellyfinProvider.authenticate(any(), any(), any())).thenReturn(
+            Result.error("refused", JellyfinHttpException("Jellyfin login failed with HTTP 401", 401))
+        )
+
+        val result = repository.loginJellyfin(
+            serverUrl = "https://example.com", username = "kids", password = "", name = "", id = saved.id
+        )
+
+        assertThat((result as Result.Error).exception.findProviderInputError()?.issue)
+            .isEqualTo(ProviderInputIssue.JELLYFIN_ACCOUNT_CHANGED)
+        verify(syncManager, never()).syncWithProviderOverride(
+            any(), any(), anyOrNull(), anyOrNull(), any(), anyOrNull(), anyOrNull()
+        )
+    }
+
     private suspend fun stubM3uEditCancelledDuringSync(cause: kotlinx.coroutines.CancellationException) {
         val editTarget = Provider(
             id = 5L,

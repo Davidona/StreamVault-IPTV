@@ -271,6 +271,7 @@
     <string name="setup_input_stalker_url_mac">Dapat may wastong MAC address ang Stalker URL.</string>
     <string name="setup_input_username_required">Ilagay ang username</string>
     <string name="setup_input_password_required">Ilagay ang password</string>
+    <string name="setup_input_jellyfin_password_again">Nagbago ang server o user name. Ilagay muli ang password.</string>
     <string name="setup_input_password_too_long">Masyadong mahaba ang password</string>
     <string name="setup_input_password_control">Hindi maaaring maglaman ng mga control character ang password.</string>
     <string name="setup_input_mac_required">Ilagay ang MAC address</string>

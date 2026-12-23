@@ -271,6 +271,7 @@
     <string name="setup_input_stalker_url_mac">כתובת ה-URL של Stalker חייבת לכלול כתובת MAC תקינה.</string>
     <string name="setup_input_username_required">הזן שם משתמש</string>
     <string name="setup_input_password_required">הזן סיסמה</string>
+    <string name="setup_input_jellyfin_password_again">השרת או שם המשתמש השתנו. הזן את הסיסמה שוב.</string>
     <string name="setup_input_password_too_long">הסיסמה ארוכה מדי</string>
     <string name="setup_input_password_control">הסיסמה לא יכולה להכיל תווי בקרה.</string>
     <string name="setup_input_mac_required">הזן כתובת MAC</string>

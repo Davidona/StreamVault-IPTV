@@ -271,6 +271,7 @@
     <string name="setup_input_stalker_url_mac">Stalker-URL-osoitteen on sisällettävä kelvollinen MAC-osoite.</string>
     <string name="setup_input_username_required">Anna käyttäjänimi</string>
     <string name="setup_input_password_required">Anna salasana</string>
+    <string name="setup_input_jellyfin_password_again">Palvelin tai käyttäjänimi on muuttunut. Anna salasana uudelleen.</string>
     <string name="setup_input_password_too_long">Salasana on liian pitkä</string>
     <string name="setup_input_password_control">Salasana ei saa sisältää ohjausmerkkejä.</string>
     <string name="setup_input_mac_required">Anna MAC-osoite</string>

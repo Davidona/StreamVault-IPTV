@@ -271,6 +271,7 @@
     <string name="setup_input_stalker_url_mac">Stalker-URL:en måste innehålla en giltig MAC-adress.</string>
     <string name="setup_input_username_required">Ange användarnamn</string>
     <string name="setup_input_password_required">Ange lösenord</string>
+    <string name="setup_input_jellyfin_password_again">Servern eller användarnamnet har ändrats. Ange lösenordet igen.</string>
     <string name="setup_input_password_too_long">Lösenordet är för långt</string>
     <string name="setup_input_password_control">Lösenordet får inte innehålla kontrolltecken.</string>
     <string name="setup_input_mac_required">Ange MAC-adress</string>

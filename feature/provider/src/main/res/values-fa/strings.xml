@@ -271,6 +271,7 @@
     <string name="setup_input_stalker_url_mac">نشانی URL استالکر باید شامل یک آدرس MAC معتبر باشد.</string>
     <string name="setup_input_username_required">لطفاً نام کاربری را وارد کنید</string>
     <string name="setup_input_password_required">لطفاً گذرواژه را وارد کنید</string>
+    <string name="setup_input_jellyfin_password_again">سرور یا نام کاربری تغییر کرده است. گذرواژه را دوباره وارد کنید.</string>
     <string name="setup_input_password_too_long">گذرواژه بیش از حد طولانی است</string>
     <string name="setup_input_password_control">گذرواژه نمی‌تواند شامل نویسه‌های کنترلی باشد.</string>
     <string name="setup_input_mac_required">لطفاً آدرس MAC را وارد کنید</string>

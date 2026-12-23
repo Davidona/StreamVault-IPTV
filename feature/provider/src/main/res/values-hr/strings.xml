@@ -271,6 +271,7 @@
     <string name="setup_input_stalker_url_mac">Stalker URL mora sadržavati valjanu MAC adresu.</string>
     <string name="setup_input_username_required">Unesite korisničko ime</string>
     <string name="setup_input_password_required">Unesite lozinku</string>
+    <string name="setup_input_jellyfin_password_again">Poslužitelj ili korisničko ime su promijenjeni. Ponovno unesite lozinku.</string>
     <string name="setup_input_password_too_long">Lozinka je preduga</string>
     <string name="setup_input_password_control">Lozinka ne smije sadržavati kontrolne znakove.</string>
     <string name="setup_input_mac_required">Unesite MAC adresu</string>

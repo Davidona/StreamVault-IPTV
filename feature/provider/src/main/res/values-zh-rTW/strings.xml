@@ -270,6 +270,7 @@
     <string name="setup_input_stalker_url_mac">Stalker URL 必須包含有效的 MAC 位址。</string>
     <string name="setup_input_username_required">請輸入使用者名稱</string>
     <string name="setup_input_password_required">請輸入密碼</string>
+    <string name="setup_input_jellyfin_password_again">伺服器或使用者名稱已變更。請重新輸入密碼。</string>
     <string name="setup_input_password_too_long">密碼過長</string>
     <string name="setup_input_password_control">密碼不能包含控制字元。</string>
     <string name="setup_input_mac_required">請輸入 MAC 位址</string>

@@ -271,6 +271,7 @@
     <string name="setup_input_stalker_url_mac">Stalker URL에는 올바른 MAC 주소가 포함되어야 합니다.</string>
     <string name="setup_input_username_required">사용자 이름을 입력하세요</string>
     <string name="setup_input_password_required">비밀번호를 입력하세요</string>
+    <string name="setup_input_jellyfin_password_again">서버 또는 사용자 이름이 변경되었습니다. 비밀번호를 다시 입력하세요.</string>
     <string name="setup_input_password_too_long">비밀번호가 너무 깁니다</string>
     <string name="setup_input_password_control">비밀번호에 제어 문자를 포함할 수 없습니다.</string>
     <string name="setup_input_mac_required">MAC 주소를 입력하세요</string>

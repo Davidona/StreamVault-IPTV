@@ -80,6 +80,7 @@ enum class ProviderInputIssue(val englishMessage: String) {
     XTREAM_ACCOUNT_DISABLED("The account is disabled or banned."),
     JELLYFIN_USERNAME_REQUIRED("Please enter Jellyfin username"),
     JELLYFIN_PASSWORD_ENTRY_REQUIRED("Please enter Jellyfin password"),
+    JELLYFIN_ACCOUNT_CHANGED("The server or user name changed. Enter the password again."),
     DUPLICATE_XTREAM_PROVIDER("A provider with this server URL and username already exists."),
     DUPLICATE_M3U_PROVIDER("A playlist provider with this URL already exists."),
     DUPLICATE_JELLYFIN_PROVIDER("A Jellyfin provider with this server URL and username already exists."),

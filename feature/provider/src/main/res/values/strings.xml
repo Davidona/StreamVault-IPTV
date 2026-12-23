@@ -270,6 +270,7 @@
     <string name="setup_input_stalker_url_mac">The Stalker URL must include a valid MAC address.</string>
     <string name="setup_input_username_required">Please enter username</string>
     <string name="setup_input_password_required">Please enter password</string>
+    <string name="setup_input_jellyfin_password_again">The server or user name changed. Enter the password again.</string>
     <string name="setup_input_password_too_long">Password is too long</string>
     <string name="setup_input_password_control">Password cannot contain control characters.</string>
     <string name="setup_input_mac_required">Please enter MAC address</string>

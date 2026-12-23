@@ -271,6 +271,7 @@
     <string name="setup_input_stalker_url_mac">Adresa URL Stalker musí obsahovat platnou adresu MAC.</string>
     <string name="setup_input_username_required">Zadejte uživatelské jméno</string>
     <string name="setup_input_password_required">Zadejte heslo</string>
+    <string name="setup_input_jellyfin_password_again">Server nebo uživatelské jméno se změnily. Zadejte heslo znovu.</string>
     <string name="setup_input_password_too_long">Heslo je příliš dlouhé</string>
     <string name="setup_input_password_control">Heslo nesmí obsahovat řídicí znaky.</string>
     <string name="setup_input_mac_required">Zadejte adresu MAC</string>

@@ -1085,9 +1085,13 @@ class ProviderRepositoryImpl @Inject constructor(
             // An add that matches a saved provider updates it: what the form left alone stays as saved.
             val kept = existingProvider?.takeIf { id == null && it.lastSyncedAt > 0L }
             val disabledSections = disabledContentSections?.takeIf { it.isNotEmpty() } ?: kept?.disabledContentSections
+            // A token belongs to one user on one server.
+            val sameAccount = existingProvider != null &&
+                existingProvider.serverUrl.trimEnd('/').equals(normalizedServerUrl.trimEnd('/'), ignoreCase = true) &&
+                existingProvider.username.equals(normalizedUsername, ignoreCase = true)
             val authResult = when {
                 // Left empty on a saved account: keep its token. A new account may have no password.
-                normalizedPassword.isEmpty() && existingProvider != null -> existingProvider.password
+                normalizedPassword.isEmpty() && sameAccount -> existingProvider!!.password
                 else -> {
                     onProgress?.invoke(ProviderSetupProgress.Step(ProviderSetupStep.SIGNING_IN_JELLYFIN))
                     when (val loginResult = jellyfinProvider.authenticate(normalizedServerUrl, normalizedUsername, normalizedPassword)) {
@@ -1095,7 +1099,13 @@ class ProviderRepositoryImpl @Inject constructor(
                         is Result.Error -> {
                             val refused = (loginResult.exception as? JellyfinHttpException)?.statusCode == 401
                             return if (refused && normalizedPassword.isEmpty()) {
-                                invalidInput(ProviderInputIssue.JELLYFIN_PASSWORD_ENTRY_REQUIRED)
+                                invalidInput(
+                                    if (existingProvider == null) {
+                                        ProviderInputIssue.JELLYFIN_PASSWORD_ENTRY_REQUIRED
+                                    } else {
+                                        ProviderInputIssue.JELLYFIN_ACCOUNT_CHANGED
+                                    }
+                                )
                             } else {
                                 Result.error(loginResult.message, loginResult.exception)
                             }
