@@ -1,5 +1,6 @@
 package com.streamvault.feature.catalog.presentation.dashboard
 
+import com.streamvault.core.ui.localization.AppliedAppLocale
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.streamvault.domain.playback.orderedByRequestedRawIds
@@ -155,7 +156,11 @@ class DashboardViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
-            observeDashboardSource(combinedM3uRepository, providerRepository)
+            // Home keeps resolved strings, so a language change builds it again.
+            combine(
+                observeDashboardSource(combinedM3uRepository, providerRepository),
+                AppliedAppLocale.languageTag
+            ) { source, _ -> source }
                 .flatMapLatest { (activeSource, activeProvider, combinedMemberIds) ->
                     flow {
                         if (activeSource == null && activeProvider == null) {

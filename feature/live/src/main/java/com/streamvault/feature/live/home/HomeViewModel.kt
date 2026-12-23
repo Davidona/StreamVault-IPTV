@@ -1,5 +1,7 @@
 package com.streamvault.feature.live.home
 
+import kotlinx.coroutines.flow.drop
+import com.streamvault.core.ui.localization.AppliedAppLocale
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.streamvault.player.applyLivePlaybackQualityLimits
@@ -233,6 +235,10 @@ class HomeViewModel @Inject constructor(
 
     init {
         loadAllProviders()
+        viewModelScope.launch {
+            // Category names are resolved strings, so build them again in the new language.
+            AppliedAppLocale.languageTag.drop(1).collect { reloadCategories() }
+        }
         viewModelScope.launch {
             livePreviewHandoffManager.reverseHandoffOrigin.collect { origin ->
                 if (origin == LivePreviewOrigin.HOME) {
@@ -909,6 +915,10 @@ class HomeViewModel @Inject constructor(
             loadChannelsForCategory(category)
             return
         }
+        reloadCategories()
+    }
+
+    private fun reloadCategories() {
         when (val source = _uiState.value.activeLiveSource) {
             is ActiveLiveSource.ProviderSource -> loadCategoriesAndChannels(source.providerId)
             is ActiveLiveSource.CombinedM3uSource -> loadCombinedCategoriesAndChannels(source.profileId)

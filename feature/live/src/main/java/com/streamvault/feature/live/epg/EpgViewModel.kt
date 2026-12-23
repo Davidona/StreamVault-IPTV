@@ -1,5 +1,6 @@
 package com.streamvault.feature.live.epg
 
+import com.streamvault.core.ui.localization.AppliedAppLocale
 import com.streamvault.domain.util.runSuspendCatching
 import com.streamvault.domain.playback.isArchivePlayable
 import com.streamvault.feature.live.presentation.model.guideLookupKey
@@ -1400,9 +1401,15 @@ class EpgViewModel @Inject constructor(
         viewModelScope.launch {
             combine(
                 combinedM3uRepository.getActiveLiveSource(),
-                providerRepository.getActiveProvider()
-            ) { activeSource, activeProvider ->
-                Pair(activeSource ?: activeProvider?.id?.let { ActiveLiveSource.ProviderSource(it) }, activeProvider)
+                providerRepository.getActiveProvider(),
+                // Category names and summaries are resolved strings.
+                AppliedAppLocale.languageTag
+            ) { activeSource, activeProvider, language ->
+                Triple(
+                    activeSource ?: activeProvider?.id?.let { ActiveLiveSource.ProviderSource(it) },
+                    activeProvider,
+                    language
+                )
             }.distinctUntilChanged().collectLatest { (activeSource, activeProvider) ->
                 if (activeSource == null && activeProvider == null) {
                     guideFallbackJob?.cancel()

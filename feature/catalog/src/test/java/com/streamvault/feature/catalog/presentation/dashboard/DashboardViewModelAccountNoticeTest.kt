@@ -1,5 +1,6 @@
 package com.streamvault.feature.catalog.presentation.dashboard
 
+import com.streamvault.core.ui.localization.AppliedAppLocale
 import android.content.Context
 import androidx.lifecycle.viewModelScope
 import com.google.common.truth.Truth.assertThat
@@ -60,7 +61,8 @@ class DashboardViewModelAccountNoticeTest {
         val account: TraktAccount = mock()
         whenever(account.state).thenReturn(MutableStateFlow(TraktAccountState()))
         val context: Context = mock()
-        whenever(context.getString(any())).thenAnswer { "resource-${it.arguments[0]}" }
+        var language = "en"
+        whenever(context.getString(any())).thenAnswer { "$language-${it.arguments[0]}" }
 
         val viewModel = DashboardViewModel(
             appContext = context,
@@ -84,12 +86,21 @@ class DashboardViewModelAccountNoticeTest {
             traktCustomLists = FakeTraktCustomLists(),
             vodParentalAccess = mock(defaultAnswer = flowDefaults)
         )
-        val expired = "resource-${R.string.dashboard_account_expired}"
+        val expired = "en-${R.string.dashboard_account_expired}"
         assertThat(viewModel.uiState.value.providerWarnings).isEmpty()
 
         providers.value = listOf(provider.copy(status = ProviderStatus.EXPIRED))
         assertThat(viewModel.uiState.value.providerWarnings).containsExactly(expired)
         assertThat(viewModel.uiState.value.providerHealth.status).isEqualTo(ProviderStatus.EXPIRED)
+
+        providers.value = listOf(provider.copy(status = ProviderStatus.DISABLED))
+        assertThat(viewModel.uiState.value.providerWarnings)
+            .containsExactly("en-${R.string.dashboard_account_disabled}")
+
+        language = "fr"
+        AppliedAppLocale.publish("fr")
+        assertThat(viewModel.uiState.value.providerWarnings)
+            .containsExactly("fr-${R.string.dashboard_account_disabled}")
 
         providers.value = listOf(provider)
         assertThat(viewModel.uiState.value.providerWarnings).isEmpty()

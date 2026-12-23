@@ -1,5 +1,6 @@
 ﻿package com.streamvault.feature.catalog.presentation.movies
 
+import com.streamvault.core.ui.localization.AppliedAppLocale
 import com.streamvault.domain.usecase.isPlaybackFinished
 import com.streamvault.domain.util.SearchQueryRules
 import com.streamvault.domain.util.releaseOrder
@@ -183,12 +184,16 @@ class MoviesViewModel @Inject constructor(
     @Volatile private var currentSection: VodSectionSource? = null
     private val sectionSource = observeVodSectionSource(ContentType.MOVIE)
         .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
-    private val sectionProvider = sectionSource
-        .onEach { section -> currentSection = section }
+    // Category names are resolved strings, so the language counts as a change too.
+    private val sectionProvider = combine(
+        sectionSource.onEach { section -> currentSection = section },
+        AppliedAppLocale.languageTag
+    ) { section, language ->
         // A combined source keeps its scope when a member is added or removed, so compare the members too.
-        .map { section -> section?.scopeProvider() to section?.memberProviderIds }
+        Triple(section?.scopeProvider(), section?.memberProviderIds, language)
+    }
         .distinctUntilChanged()
-        .map { (provider, _) -> provider }
+        .map { (provider, _, _) -> provider }
 
     /** Provider names for tiles, only when this section spans more than one provider. */
     val providerLabels: StateFlow<Map<Long, String>> = sectionSource
