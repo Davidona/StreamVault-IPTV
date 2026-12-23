@@ -458,6 +458,7 @@ All notable product changes are recorded in this document.
 - Sports scores no longer all disappear because one game has a date but no start time.
 - On very busy days BallDontLie games are shown instead of failing with a "response too large" error.
 - "On now" no longer contacts football-data.org every minute, so its request limit lasts longer.
+- Channels showing a women's, youth or reserve match are no longer suggested for the senior team's match.
 
 ## [1.3.0]
 

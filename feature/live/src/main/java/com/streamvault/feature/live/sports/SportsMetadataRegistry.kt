@@ -30,6 +30,7 @@ internal object SportsAliasRegistry {
     private val squadMarkerPattern = Regex("(?:$SQUAD_WORDS)")
     private val squadSuffixPattern = Regex("(?: (?:$SQUAD_WORDS))+$")
     private val womenPattern = Regex("(?<= )(?:$WOMEN_WORDS)(?= |$)")
+    private val followingSquadPattern = Regex("(?:$SQUAD_WORDS)(?= |$)")
     private val aliases = mapOf(
         "barca" to "barcelona",
         "barca fc" to "barcelona",
@@ -77,6 +78,24 @@ internal object SportsAliasRegistry {
         val squad = squadSuffixPattern.find(normalized)?.value.orEmpty()
         val name = normalized.removeSuffix(squad)
         return (aliases[name] ?: name) + squad.replace(womenPattern, "women")
+    }
+
+    /**
+     * True when the normalized [text] names [team] itself. "arsenal" followed by "w" or "u21" names another side of
+     * the club.
+     */
+    fun namesTeam(text: String, team: String): Boolean {
+        if (team.isBlank()) return false
+        val padded = " ${text.replace(ageWordsPattern, "u$1")} "
+        val phrase = " $team "
+        var found = false
+        var start = padded.indexOf(phrase)
+        while (start >= 0) {
+            if (followingSquadPattern.matchesAt(padded, start + phrase.length)) return false
+            found = true
+            start = padded.indexOf(phrase, start + 1)
+        }
+        return found
     }
 
     /**
