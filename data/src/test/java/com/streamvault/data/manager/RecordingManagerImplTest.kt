@@ -328,6 +328,69 @@ class RecordingManagerImplTest {
     }
 
     @Test
+    fun `a series over a planned single recording repeats it instead of adding a second one`(): Unit = runBlocking {
+        val start = System.currentTimeMillis() + 3_600_000L
+        val existing = scheduledRun(id = "single", startMs = start, endMs = start + 3_600_000L)
+        whenever(recordingRunDao.getOverlapping(any(), any())).thenReturn(listOf(existing))
+        whenever(recordingScheduleDao.getById(existing.scheduleId)).thenReturn(singleSchedule(existing))
+        val request = recordingRequest().copy(
+            scheduledStartMs = start,
+            scheduledEndMs = start + 3_600_000L,
+            recurrence = RecordingRecurrence.DAILY
+        )
+
+        val result = createManager().scheduleRecording(request)
+
+        assertThat((result as Result.Success).data.id).isEqualTo("single")
+        verify(recordingRunDao, never()).insert(any())
+        verify(recordingRunDao).update(
+            argThat { id == "single" && recurrence == RecordingRecurrence.DAILY && recurringRuleId != null }
+        )
+        verify(recordingScheduleDao).update(
+            argThat { id == existing.scheduleId && recurrence == RecordingRecurrence.DAILY }
+        )
+    }
+
+    @Test
+    fun `a series over a running single recording schedules the next airing`(): Unit = runBlocking {
+        val start = System.currentTimeMillis() - 60_000L
+        val existing = scheduledRun(
+            id = "on-air",
+            status = RecordingStatus.RECORDING,
+            startMs = start,
+            endMs = start + 3_600_000L
+        )
+        whenever(recordingRunDao.getOverlapping(any(), any())).thenReturn(listOf(existing))
+        whenever(recordingRunDao.getByStatus(RecordingStatus.SCHEDULED)).thenReturn(emptyList())
+        whenever(recordingScheduleDao.getById(existing.scheduleId)).thenReturn(singleSchedule(existing))
+        val request = recordingRequest().copy(
+            scheduledStartMs = start,
+            scheduledEndMs = start + 3_600_000L,
+            recurrence = RecordingRecurrence.DAILY
+        )
+
+        createManager().scheduleRecording(request)
+
+        verify(recordingRunDao).insert(
+            argThat {
+                status == RecordingStatus.SCHEDULED && recurrence == RecordingRecurrence.DAILY &&
+                    scheduledStartMs > existing.scheduledStartMs
+            }
+        )
+    }
+
+    private fun singleSchedule(run: RecordingRunEntity) = RecordingScheduleEntity(
+        id = run.scheduleId,
+        providerId = run.providerId,
+        channelId = run.channelId,
+        channelName = run.channelName,
+        streamUrl = run.streamUrl,
+        programTitle = run.programTitle,
+        requestedStartMs = run.scheduledStartMs,
+        requestedEndMs = run.scheduledEndMs
+    )
+
+    @Test
     fun `scheduling another time window of the same channel adds a recording`(): Unit = runBlocking {
         val start = System.currentTimeMillis() + 3_600_000L
         val existing = scheduledRun(id = "existing", startMs = start, endMs = start + 3_600_000L)

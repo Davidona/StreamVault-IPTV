@@ -1995,20 +1995,70 @@ class RecordingManagerImpl @Inject constructor(
     /**
      * A pending or running recording that already covers exactly what [request] asks for. Two
      * requests for a programme that is on air both mean "from now", so only their end has to match.
+     * For a repeating request this can also be a single recording of the airing, which
+     * [repeatPlannedRecording] then turns into the series.
      */
     private suspend fun findSameRecording(request: RecordingRequest): RecordingRunEntity? {
         val nowMs = System.currentTimeMillis()
-        return plannedRunsOverlapping(request.scheduledStartMs, request.scheduledEndMs).firstOrNull { run ->
-            if (run.providerId != request.providerId || run.channelId != request.channelId) return@firstOrNull false
-            // A series is not covered by a single recording of its first airing.
-            if (request.recurrence != RecordingRecurrence.NONE && run.recurrence != request.recurrence) {
-                return@firstOrNull false
+        val covering = plannedRunsOverlapping(request.scheduledStartMs, request.scheduledEndMs).filter { run ->
+            if (run.providerId != request.providerId || run.channelId != request.channelId) return@filter false
+            // Another kind of series does not cover this one.
+            if (request.recurrence != RecordingRecurrence.NONE &&
+                run.recurrence != RecordingRecurrence.NONE &&
+                run.recurrence != request.recurrence
+            ) {
+                return@filter false
             }
             val (startMs, endMs) = programmeWindow(run)
             endMs == request.scheduledEndMs &&
                 (startMs == request.scheduledStartMs ||
                     (startMs <= nowMs && request.scheduledStartMs <= nowMs))
         }
+        return covering.firstOrNull { it.recurrence == request.recurrence } ?: covering.firstOrNull()
+    }
+
+    /**
+     * Makes the single recording [run] the first airing of the series [request] asks for, so the
+     * airing is not recorded twice. A run that is a part or a retry of that series stays as it is.
+     */
+    private suspend fun repeatPlannedRecording(
+        run: RecordingRunEntity,
+        request: RecordingRequest,
+        recurringRuleId: String
+    ): RecordingRunEntity {
+        val schedule = recordingScheduleDao.getById(run.scheduleId)
+        if (schedule != null && schedule.enabled && schedule.recurrence == request.recurrence) return run
+        val series = buildScheduleEntity(request, request.recurrence, recurringRuleId, isManual = false)
+        val started = run.status == RecordingStatus.RECORDING
+        val (repeating, firstAiring) = transactionRunner.inTransaction {
+            // A schedule that already repeats may still carry other runs, so it is left alone.
+            val scheduleId = if (schedule != null && schedule.recurrence == RecordingRecurrence.NONE) {
+                recordingScheduleDao.update(series.copy(id = schedule.id, createdAt = schedule.createdAt))
+                schedule.id
+            } else {
+                recordingScheduleDao.insert(series)
+            }
+            // The padded window of this airing, from which the later ones are counted.
+            val planned = createPendingRun(scheduleId, request.copy(recurringRuleId = recurringRuleId))
+            val repeating = run.copy(
+                scheduleId = scheduleId,
+                recurrence = request.recurrence,
+                recurringRuleId = recurringRuleId,
+                scheduledStartMs = if (started) run.scheduledStartMs else planned.scheduledStartMs,
+                scheduledEndMs = if (started) run.scheduledEndMs else planned.scheduledEndMs,
+                alarmStartAtMs = if (started) run.alarmStartAtMs else planned.alarmStartAtMs,
+                updatedAt = System.currentTimeMillis()
+            )
+            recordingRunDao.update(repeating)
+            repeating to planned.copy(id = run.id)
+        }
+        if (started) {
+            // The next airing is normally scheduled when a run starts, which this one already did.
+            spawnNextOccurrenceSafely(firstAiring)
+        } else if (repeating.scheduledStartMs != run.scheduledStartMs) {
+            scheduleStartAlarmOrFail(repeating.id, repeating.scheduledStartMs)
+        }
+        return repeating
     }
 
     /** Returns the run and whether it is new. */
@@ -2016,7 +2066,15 @@ class RecordingManagerImpl @Inject constructor(
         request: RecordingRequest,
         recurringRuleId: String?
     ): Pair<RecordingRunEntity, Boolean> = recordingMutex.withLock {
-        findSameRecording(request)?.let { return@withLock it to false }
+        findSameRecording(request)?.let { existing ->
+            val repeats = request.recurrence != RecordingRecurrence.NONE && existing.recurrence == RecordingRecurrence.NONE
+            val run = if (repeats && recurringRuleId != null) {
+                repeatPlannedRecording(existing, request, recurringRuleId)
+            } else {
+                existing
+            }
+            return@withLock run to false
+        }
         validateRecordingWindowOrThrow(request.scheduledStartMs, request.scheduledEndMs, request.providerId)
         insertScheduledRun(request, recurringRuleId) to true
     }
