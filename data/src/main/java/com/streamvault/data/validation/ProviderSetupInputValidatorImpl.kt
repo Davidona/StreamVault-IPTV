@@ -317,10 +317,19 @@ class ProviderSetupInputValidatorImpl @Inject constructor() : ProviderSetupInput
      * (ProviderUrlProtocolResolver), so a plain-HTTP LAN server is not forced onto TLS.
      */
     private fun normalizeJellyfinServerUrl(serverUrl: String): Result<String> {
-        val normalized = ProviderInputSanitizer.normalizeUrl(serverUrl).trimEnd('/')
+        val normalized = withoutJellyfinWebPath(ProviderInputSanitizer.normalizeUrl(serverUrl))
         if (normalized.isBlank()) return invalid(ProviderInputIssue.JELLYFIN_SERVER_URL_REQUIRED)
         ProviderInputSanitizer.validateUrlIssue(normalized)?.let { return invalid(it) }
         return Result.success(normalized)
+    }
+
+    // An address copied from the browser ends in the web client's page, such as /web/index.html#!/home.
+    private fun withoutJellyfinWebPath(url: String): String {
+        val address = url.substringBefore('#').substringBefore('?').trimEnd('/')
+        val page = JELLYFIN_WEB_PATH_REGEX.find(address) ?: return address
+        val hostStart = address.indexOf("//").let { if (it < 0) 0 else it + 2 }
+        // "http://web" is a host called web, not a path.
+        return if (page.range.first > hostStart) address.substring(0, page.range.first) else address
     }
 
     private fun jellyfinProviderName(name: String, url: String): String =
@@ -393,6 +402,7 @@ class ProviderSetupInputValidatorImpl @Inject constructor() : ProviderSetupInput
         private val SCHEME_PREFIX_REGEX = Regex("^[A-Za-z][A-Za-z0-9+.-]*://")
         private val LOCAL_SCHEME_REGEX = Regex("^(content|file):", RegexOption.IGNORE_CASE)
         private val WINDOWS_PATH_REGEX = Regex("^[A-Za-z]:[\\\\/]")
+        private val JELLYFIN_WEB_PATH_REGEX = Regex("/web(/index\\.html)?$", RegexOption.IGNORE_CASE)
         private val HEADER_SEPARATOR_REGEX = Regex("\\s*\\|\\s*|[\\r\\n]+")
         private val DISALLOWED_GENERIC_HEADER_NAMES = setOf(
             "authorization",

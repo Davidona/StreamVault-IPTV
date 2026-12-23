@@ -352,6 +352,19 @@ class ProviderSetupInputValidatorImplTest {
     }
 
     @Test
+    fun `validateJellyfin drops the web client page from a pasted browser address`() {
+        fun url(typed: String) =
+            (validator.validateJellyfin(typed, "alice", "pw", "", false) as Result.Success).data.serverUrl
+
+        assertThat(url("http://host:8096/web/index.html#!/home")).isEqualTo("http://host:8096")
+        assertThat(url("http://host:8096/web/#/home.html?x=1")).isEqualTo("http://host:8096")
+        assertThat(url("https://host/jellyfin/web/index.html")).isEqualTo("https://host/jellyfin")
+        assertThat(url("host:8096/web")).isEqualTo("host:8096")
+        assertThat(url("http://web")).isEqualTo("http://web")
+        assertThat(url("http://host/webtv")).isEqualTo("http://host/webtv")
+    }
+
+    @Test
     fun `validateJellyfin requires a username`() {
         assertThat(issueOf(validator.validateJellyfin("http://h.example:8096", "   ", "pw", "", false)))
             .isEqualTo(ProviderInputError(ProviderInputIssue.JELLYFIN_USERNAME_REQUIRED))
