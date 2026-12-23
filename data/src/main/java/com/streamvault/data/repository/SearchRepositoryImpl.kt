@@ -74,14 +74,28 @@ class SearchRepositoryImpl @Inject constructor(
     ): Flow<SearchRepositoryResult> {
         val normalizedQuery = query.trim()
         val ftsQuery = normalizedQuery.toFtsPrefixQuery()
-        if (ftsQuery.isNullOrBlank() || maxResultsPerSection <= 0) {
+        // "C+" or "E!" leave one letter for FTS; those are matched as written instead.
+        if (maxResultsPerSection <= 0 || ftsQuery == null && normalizedQuery.length < MIN_SUBSTRING_QUERY_LENGTH) {
             return flowOf(SearchRepositoryResult())
         }
+
+        fun matches(vodCandidateLimit: Int, hidden: HiddenContent): Flow<SearchRepositoryResult> =
+            if (ftsQuery == null) {
+                searchByName(
+                    providerId, normalizedQuery, includeLive, includeMovies, includeSeries,
+                    maxResultsPerSection, vodCandidateLimit, hidden
+                )
+            } else {
+                searchCatalog(
+                    providerId, normalizedQuery, ftsQuery, includeLive, includeMovies, includeSeries,
+                    maxResultsPerSection, vodCandidateLimit, hidden
+                )
+            }
 
         return flow {
             val hidden = hiddenContent(providerId, includeLive, includeMovies, includeSeries)
             if (!includeMovies && !includeSeries) {
-                emitAll(searchCatalog(providerId, normalizedQuery, ftsQuery, includeLive, false, false, maxResultsPerSection, maxResultsPerSection, hidden))
+                emitAll(matches(maxResultsPerSection, hidden))
                 return@flow
             }
 
@@ -93,10 +107,7 @@ class SearchRepositoryImpl @Inject constructor(
             } else {
                 (maxResultsPerSection.toLong() * MAX_VOD_GROUP_MEMBERS).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
             }
-            emitAll(searchCatalog(
-                providerId, normalizedQuery, ftsQuery, includeLive, includeMovies, includeSeries,
-                maxResultsPerSection, candidateLimit, hidden
-            ).map { result ->
+            emitAll(matches(candidateLimit, hidden).map { result ->
                 val movies = result.movies.filterNot(hidden::hides)
                 val series = result.series.filterNot(hidden::hides)
                 result.copy(
@@ -105,6 +116,38 @@ class SearchRepositoryImpl @Inject constructor(
                     series = buildPresentedSeries(series, settings).take(maxResultsPerSection)
                 )
             })
+        }
+    }
+
+    private fun searchByName(
+        providerId: Long,
+        query: String,
+        includeLive: Boolean,
+        includeMovies: Boolean,
+        includeSeries: Boolean,
+        maxResultsPerSection: Int,
+        vodCandidateLimit: Int,
+        hidden: HiddenContent
+    ): Flow<SearchRepositoryResult> {
+        // Hidden rows are dropped after the query, so read further than the cap when something can be dropped.
+        fun limit(included: Boolean, cap: Int, hides: Boolean) =
+            if (!included) 0 else if (hides) maxOf(cap, FILTERED_HIT_LIMIT) else cap
+        val prefixLike = query.toSqlPrefixLikePattern()
+        return searchDao.searchNameSubstring(
+            providerId = providerId,
+            rawQuery = query,
+            prefixLike = prefixLike,
+            containsLike = "%$prefixLike",
+            liveLimit = limit(includeLive, maxResultsPerSection, hidden.hidesLive),
+            movieLimit = limit(includeMovies, vodCandidateLimit, hidden.hidesVod),
+            seriesLimit = limit(includeSeries, vodCandidateLimit, hidden.hidesVod)
+        ).take(1).flatMapLatest { hits ->
+            val visible = hits.filterNot(hidden::hides)
+                .groupBy { it.contentType }
+                .flatMap { (type, rows) -> rows.take(if (type == LIVE_TYPE) maxResultsPerSection else vodCandidateLimit) }
+            hydrateHits(providerId, visible, includeLive, includeMovies, includeSeries)
+        }.map { result ->
+            result.copy(catalogCompleteness = catalogCompleteness(providerId, includeMovies, includeSeries))
         }
     }
 
@@ -674,6 +717,7 @@ class SearchRepositoryImpl @Inject constructor(
         const val SLOW_TOTAL_LOG_THRESHOLD_MS = 500L
         const val MAX_PORTAL_SEARCH_PAGES = 12
         const val FILTERED_HIT_LIMIT = 5_000
+        const val MIN_SUBSTRING_QUERY_LENGTH = 2
         const val PORTAL_SEARCH_PAGE_TIMEOUT_MS = 15_000L
     }
 

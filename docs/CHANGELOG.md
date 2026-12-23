@@ -337,6 +337,7 @@ All notable product changes are recorded in this document.
 - Refreshing a large Jellyfin series library is much faster.
 - With a combined source, the featured title on Movies and Series now comes from that source and skips the categories hidden there.
 - "Recent activity" sorting of Series in a combined source now shows recently watched series first instead of A to Z.
+- Search now finds names such as C+, M+ or E!.
 
 ## [1.3.0]
 

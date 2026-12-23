@@ -81,6 +81,25 @@ class SearchRepositoryImplTest {
     )
 
     @Test
+    fun `a name FTS cannot express is matched as written`() = runTest {
+        whenever(searchDao.searchNameSubstring(eq(PROVIDER_ID), eq("C+"), eq("C+%"), eq("%C+%"), eq(LIMIT), eq(0), eq(0)))
+            .thenReturn(flowOf(listOf(hit(contentType = "LIVE", contentId = 7L, title = "C+ Action", matchRank = 1))))
+        whenever(channelRepository.getChannelsByIds(listOf(7L)))
+            .thenReturn(flowOf(listOf(Channel(id = 7L, name = "C+ Action"))))
+
+        val result = repository.searchContent(
+            providerId = PROVIDER_ID,
+            query = "C+",
+            includeLive = true,
+            includeMovies = false,
+            includeSeries = false,
+            maxResultsPerSection = LIMIT
+        ).first()
+
+        assertThat(result.channels.map { it.id }).containsExactly(7L)
+    }
+
+    @Test
     fun `empty unified FTS result falls back to the bounded section searches`() = runTest {
         whenever(searchDao.searchAll(eq(PROVIDER_ID), any(), any(), any(), eq(LIMIT), eq(LIMIT), any()))
             .thenReturn(flowOf(emptyList()))
