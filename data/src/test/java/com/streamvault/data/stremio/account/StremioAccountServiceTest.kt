@@ -115,6 +115,15 @@ class StremioAccountServiceTest {
         assertEquals("keep",change.text("serverExtra"))
         assertTrue(addonFlow.value.single().catalogSettings[stremioLibraryKey(StremioMediaType.MOVIE,"tt123")]!!)
     }
+    @Test fun anUnrelatedCloudChangeKeepsTheProgressWatchedLaterOnThisDevice()=runBlocking {
+        history.value=listOf(movie());cloud.add(cloudMovie())
+        session()
+        assertTrue(service.sync())
+        // The same older progress, with another name.
+        cloud.set(0,cloudMovie().apply { addProperty("name","Renamed") })
+        assertTrue(service.sync())
+        assertEquals(15_000L,history.value.single().resumePositionMs)
+    }
     @Test fun firstSyncDoesNotLetAnOlderRemovedCloudItemDropLocalProgressOrSave()=runBlocking {
         val key=stremioLibraryKey(StremioMediaType.MOVIE,"tt123")
         addonFlow.value=listOf(addon.copy(catalogSettings=mapOf(key to true)))

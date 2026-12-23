@@ -416,18 +416,23 @@ class StremioAccountService(
             val previous=histories.get(key)
             if(keepLocal && previous!=null) return@mapNotNull null
             val current=exact==video
-            val seen=when {
+            // Any change to the cloud item brings it here, also one that did not move the playback
+            // position, so a position watched later on this device stays.
+            val localIsNewer=current && previous!=null && last!=null && previous.lastWatchedAt>last
+            val cloudSeen=when {
                 type==StremioMediaType.MOVIE -> progress.number("timesWatched")>0 || progress.number("flaggedWatched")>0
                 watched!=null && exact in videos -> exact in watched
                 current -> progress.number("flaggedWatched")>0
                 else -> previous?.watched ?: false
             }
+            val seen=cloudSeen || localIsNewer && previous?.watched==true
+            val takeCloud=current && !localIsNewer
             StremioPlaybackHistory(key,type.typeName,exact,if(type==StremioMediaType.SERIES) id else null,
                 item.text("name") ?: id,item.text("poster"),
-                resumePositionMs=if(current) progress.number("timeOffset").coerceAtLeast(0) else previous?.resumePositionMs ?: 0,
-                totalDurationMs=if(current) progress.number("duration").coerceAtLeast(0) else previous?.totalDurationMs ?: 0,
-                watched=seen,lastWatchedAt=(if(current) last else null) ?: previous?.lastWatchedAt ?: 0,
-                catalogOriginKey=addon.installFingerprint(),dismissedAtMs=if(current) 0 else previous?.dismissedAtMs ?: 0)
+                resumePositionMs=if(takeCloud) progress.number("timeOffset").coerceAtLeast(0) else previous?.resumePositionMs ?: 0,
+                totalDurationMs=if(takeCloud) progress.number("duration").coerceAtLeast(0) else previous?.totalDurationMs ?: 0,
+                watched=seen,lastWatchedAt=(if(takeCloud) last else null) ?: previous?.lastWatchedAt ?: 0,
+                catalogOriginKey=addon.installFingerprint(),dismissedAtMs=if(takeCloud) 0 else previous?.dismissedAtMs ?: 0)
         }
         if(records.isNotEmpty()) check(!histories.saveAll(records).isError)
     }

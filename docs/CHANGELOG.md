@@ -471,6 +471,7 @@ All notable product changes are recorded in this document.
 - Removing a favorite from Search now also works when it was saved on another version of the channel or title.
 - Reordering favorites no longer disturbs the position of hidden ones.
 - Trakt history upload no longer gets stuck on titles that Trakt does not know.
+- A change in your Stremio account no longer rolls a title back to an older playback position.
 
 ## [1.3.0]
 
