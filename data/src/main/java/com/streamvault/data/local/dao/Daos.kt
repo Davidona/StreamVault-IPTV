@@ -4,6 +4,7 @@ import androidx.room.*
 import androidx.sqlite.db.SupportSQLiteQuery
 import com.streamvault.data.epg.mergeWithCurrentPins
 import com.streamvault.data.local.entity.*
+import com.streamvault.data.sync.isReusedRemoteId
 import com.streamvault.domain.model.ProviderStatus
 import com.streamvault.domain.model.ProviderType
 import kotlinx.coroutines.flow.Flow
@@ -3578,7 +3579,9 @@ interface SeriesDao : UserContentBindingQueries {
                                 ?: incoming.episodePlaybackTemplateUrl
                         )
                     else -> {
-                        val preserveDetails = current.cacheState == "DETAIL_HYDRATED" &&
+                        // Another show under the same id: none of the stored details belong to it.
+                        val reused = isReusedRemoteId(current.name, current.tmdbId, incoming.name, incoming.tmdbId)
+                        val preserveDetails = !reused && current.cacheState == "DETAIL_HYDRATED" &&
                             current.detailHydratedAt > 0L
                         incoming.copy(
                             id = current.id,
@@ -3587,15 +3590,15 @@ interface SeriesDao : UserContentBindingQueries {
                             cast = if (preserveDetails) current.cast else incoming.cast,
                             director = if (preserveDetails) current.director else incoming.director,
                             releaseDate = if (preserveDetails) current.releaseDate else incoming.releaseDate,
-                            tmdbId = incoming.tmdbId ?: current.tmdbId,
-                            youtubeTrailer = incoming.youtubeTrailer ?: current.youtubeTrailer,
+                            tmdbId = incoming.tmdbId ?: current.tmdbId.takeUnless { reused },
+                            youtubeTrailer = incoming.youtubeTrailer ?: current.youtubeTrailer.takeUnless { reused },
                             episodeRunTime = if (preserveDetails) current.episodeRunTime else incoming.episodeRunTime,
                             isUserProtected = current.isUserProtected,
                             cacheState = if (preserveDetails) current.cacheState else incoming.cacheState,
                             detailHydratedAt = if (preserveDetails) current.detailHydratedAt else incoming.detailHydratedAt,
                             remoteStaleAt = if (preserveDetails) current.remoteStaleAt else incoming.remoteStaleAt,
                             episodePlaybackTemplateUrl = incoming.episodePlaybackTemplateUrl
-                                ?: current.episodePlaybackTemplateUrl
+                                ?: current.episodePlaybackTemplateUrl.takeUnless { reused }
                         )
                     }
                 }

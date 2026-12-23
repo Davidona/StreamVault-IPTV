@@ -444,6 +444,7 @@ All notable product changes are recorded in this document.
 - Favourites and watch history are no longer moved to a different stream when two links differ only in a short value such as key=101.
 - On Stalker portals, opening a screen no longer waits behind background loading that had already asked for the same page.
 - The warning that indexing only partly completed is now shown in your language.
+- A series that the provider replaced with another one under the same number no longer shows the old description and cast.
 
 ## [1.3.0]
 
