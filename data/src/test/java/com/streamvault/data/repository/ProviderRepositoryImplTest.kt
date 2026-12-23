@@ -1734,6 +1734,32 @@ class ProviderRepositoryImplTest {
     }
 
     @Test
+    fun `adding a saved playlist again keeps the settings the form left alone`() = runTest {
+        val saved = m3uBefore.copy(
+            lastSyncedAt = 5L,
+            httpUserAgent = "Saved agent",
+            m3uVodClassificationEnabled = true,
+            disabledContentSections = setOf(ProviderContentSection.MOVIES)
+        )
+        stubM3uEdit(commitDuringSync = true, after = saved)
+        whenever(providerCapabilityResolver.snapshot(m3uBefore.id)).thenReturn(saved.toProviderSnapshot())
+
+        sectionRepository().validateM3u(url = m3uBefore.m3uUrl, name = "", httpHeaders = "X-New: 1")
+
+        val candidate = argumentCaptor<Provider>()
+        verify(syncManager).syncWithProviderOverride(
+            any(), any(), anyOrNull(), anyOrNull(), any(), candidate.capture(), anyOrNull()
+        )
+        with(candidate.firstValue) {
+            assertThat(name).isEqualTo("Playlist A")
+            assertThat(httpUserAgent).isEqualTo("Saved agent")
+            assertThat(httpHeaders).isEqualTo("X-New: 1")
+            assertThat(m3uVodClassificationEnabled).isTrue()
+            assertThat(disabledContentSections).containsExactly(ProviderContentSection.MOVIES)
+        }
+    }
+
+    @Test
     fun `an edit that leaves the sections unchanged purges nothing`() = runTest {
         stubM3uEdit(commitDuringSync = true, after = m3uBefore.copy(name = "Playlist A"))
 

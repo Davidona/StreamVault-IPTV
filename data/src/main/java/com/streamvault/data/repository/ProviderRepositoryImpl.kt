@@ -800,6 +800,16 @@ class ProviderRepositoryImpl @Inject constructor(
             findProviderByConfigurationIdentity(XtreamConfig(resolvedServerUrl, normalizedUsername, ""))
                 ?.let { loadLegacyProvider(it.id) }
         }
+        // An add that matches a saved provider updates it: what the form left alone stays as saved.
+        val kept = existingProvider?.takeIf { id == null && it.lastSyncedAt > 0L }
+        val userAgent = httpUserAgent.ifBlank { kept?.httpUserAgent.orEmpty() }
+        val headers = httpHeaders.ifBlank { kept?.httpHeaders.orEmpty() }
+        val epgMode = epgSyncMode.orSaved(ProviderEpgSyncMode.BACKGROUND, kept?.epgSyncMode)
+        val guidePolicy = guideSourcePolicy.orSaved(GuideSourcePolicy.AUTO, kept?.guideSourcePolicy)
+        val logoPolicy = channelLogoSourcePolicy.orSaved(ChannelLogoSourcePolicy.SUPPLIER_PREFERRED, kept?.channelLogoSourcePolicy)
+        val disabledSections = disabledContentSections?.takeIf { it.isNotEmpty() } ?: kept?.disabledContentSections
+        val liveSyncMode = xtreamLiveSyncMode.orSaved(com.streamvault.domain.model.ProviderXtreamLiveSyncMode.AUTO, kept?.xtreamLiveSyncMode)
+        val liveStreamFormat = preferredLiveStreamFormat ?: kept?.preferredLiveStreamFormat
         val effectivePassword = try {
             password.takeIf { it.isNotBlank() }
                 ?: existingProvider?.password
@@ -822,14 +832,14 @@ class ProviderRepositoryImpl @Inject constructor(
                     serverUrl = resolvedServerUrl,
                     username = normalizedUsername,
                     password = effectivePassword,
-                    httpUserAgent = httpUserAgent,
-                    httpHeaders = httpHeaders,
-                    epgSyncMode = epgSyncMode,
-                    guideSourcePolicy = guideSourcePolicy,
-                    channelLogoSourcePolicy = channelLogoSourcePolicy,
-                    liveSyncMode = xtreamLiveSyncMode,
-                    preferredLiveStreamFormat = preferredLiveStreamFormat,
-                    disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections)
+                    httpUserAgent = userAgent,
+                    httpHeaders = headers,
+                    epgSyncMode = epgMode,
+                    guideSourcePolicy = guidePolicy,
+                    channelLogoSourcePolicy = logoPolicy,
+                    liveSyncMode = liveSyncMode,
+                    preferredLiveStreamFormat = liveStreamFormat,
+                    disabledContentSections = ProviderContentPolicy.toStored(disabledSections)
                 ),
                 configurationGeneration = candidateGeneration
             )
@@ -866,14 +876,14 @@ class ProviderRepositoryImpl @Inject constructor(
                         serverUrl = resolvedServerUrl,
                         username = normalizedUsername,
                         password = effectivePassword,
-                        httpUserAgent = httpUserAgent,
-                        httpHeaders = httpHeaders,
-                        epgSyncMode = epgSyncMode,
-                        xtreamLiveSyncMode = xtreamLiveSyncMode,
-                        guideSourcePolicy = guideSourcePolicy,
-                        channelLogoSourcePolicy = channelLogoSourcePolicy,
-                        preferredLiveStreamFormat = preferredLiveStreamFormat,
-                        disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections),
+                        httpUserAgent = userAgent,
+                        httpHeaders = headers,
+                        epgSyncMode = epgMode,
+                        xtreamLiveSyncMode = liveSyncMode,
+                        guideSourcePolicy = guidePolicy,
+                        channelLogoSourcePolicy = logoPolicy,
+                        preferredLiveStreamFormat = liveStreamFormat,
+                        disabledContentSections = ProviderContentPolicy.toStored(disabledSections),
                         isActive = false,
                         status = ProviderStatus.PARTIAL,
                         lastSyncedAt = 0,
@@ -887,14 +897,14 @@ class ProviderRepositoryImpl @Inject constructor(
                 } else {
                     val newData = authResult.data.copy(
                         name = normalizedName.ifBlank { automaticProviderName(resolvedServerUrl) },
-                        httpUserAgent = httpUserAgent,
-                        httpHeaders = httpHeaders,
-                        epgSyncMode = epgSyncMode,
-                        xtreamLiveSyncMode = xtreamLiveSyncMode,
-                        guideSourcePolicy = guideSourcePolicy,
-                        channelLogoSourcePolicy = channelLogoSourcePolicy,
-                        preferredLiveStreamFormat = preferredLiveStreamFormat,
-                        disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections),
+                        httpUserAgent = userAgent,
+                        httpHeaders = headers,
+                        epgSyncMode = epgMode,
+                        xtreamLiveSyncMode = liveSyncMode,
+                        guideSourcePolicy = guidePolicy,
+                        channelLogoSourcePolicy = logoPolicy,
+                        preferredLiveStreamFormat = liveStreamFormat,
+                        disabledContentSections = ProviderContentPolicy.toStored(disabledSections),
                         isActive = false,
                         status = ProviderStatus.PARTIAL
                     )
@@ -969,19 +979,28 @@ class ProviderRepositoryImpl @Inject constructor(
             findProviderByConfigurationIdentity(M3uConfig(normalizedUrl))
                 ?.let { loadLegacyProvider(it.id) }
         }
+        // An add that matches a saved provider updates it: what the form left alone stays as saved.
+        val kept = existingProvider?.takeIf { id == null && it.lastSyncedAt > 0L }
+        val userAgent = httpUserAgent.ifBlank { kept?.httpUserAgent.orEmpty() }
+        val headers = httpHeaders.ifBlank { kept?.httpHeaders.orEmpty() }
+        val epgMode = epgSyncMode.orSaved(ProviderEpgSyncMode.BACKGROUND, kept?.epgSyncMode)
+        val guidePolicy = guideSourcePolicy.orSaved(GuideSourcePolicy.AUTO, kept?.guideSourcePolicy)
+        val logoPolicy = channelLogoSourcePolicy.orSaved(ChannelLogoSourcePolicy.SUPPLIER_PREFERRED, kept?.channelLogoSourcePolicy)
+        val disabledSections = disabledContentSections?.takeIf { it.isNotEmpty() } ?: kept?.disabledContentSections
+        val vodClassification = m3uVodClassificationEnabled || kept?.m3uVodClassificationEnabled == true
 
         val onboardingTarget = if (existingProvider != null) {
             val updated = existingProvider.copy(
                 name = if (normalizedName.isNotBlank()) normalizedName else existingProvider.name,
                 serverUrl = normalizedUrl,
                 m3uUrl = normalizedUrl,
-                httpUserAgent = httpUserAgent,
-                httpHeaders = httpHeaders,
-                epgSyncMode = epgSyncMode,
-                m3uVodClassificationEnabled = m3uVodClassificationEnabled,
-                guideSourcePolicy = guideSourcePolicy,
-                channelLogoSourcePolicy = channelLogoSourcePolicy,
-                disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections),
+                httpUserAgent = userAgent,
+                httpHeaders = headers,
+                epgSyncMode = epgMode,
+                m3uVodClassificationEnabled = vodClassification,
+                guideSourcePolicy = guidePolicy,
+                channelLogoSourcePolicy = logoPolicy,
+                disabledContentSections = ProviderContentPolicy.toStored(disabledSections),
                 isActive = false,
                 status = ProviderStatus.PARTIAL,
                 lastSyncedAt = 0
@@ -997,13 +1016,13 @@ class ProviderRepositoryImpl @Inject constructor(
                 type = ProviderType.M3U,
                 serverUrl = normalizedUrl,
                 m3uUrl = normalizedUrl,
-                httpUserAgent = httpUserAgent,
-                httpHeaders = httpHeaders,
-                epgSyncMode = epgSyncMode,
-                m3uVodClassificationEnabled = m3uVodClassificationEnabled,
-                guideSourcePolicy = guideSourcePolicy,
-                channelLogoSourcePolicy = channelLogoSourcePolicy,
-                disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections),
+                httpUserAgent = userAgent,
+                httpHeaders = headers,
+                epgSyncMode = epgMode,
+                m3uVodClassificationEnabled = vodClassification,
+                guideSourcePolicy = guidePolicy,
+                channelLogoSourcePolicy = logoPolicy,
+                disabledContentSections = ProviderContentPolicy.toStored(disabledSections),
                 isActive = false,
                 status = ProviderStatus.PARTIAL
             )
@@ -1057,6 +1076,9 @@ class ProviderRepositoryImpl @Inject constructor(
                 )?.let { loadLegacyProvider(it.id) }
             }
             val existingProvider = existingProviderEntity
+            // An add that matches a saved provider updates it: what the form left alone stays as saved.
+            val kept = existingProvider?.takeIf { id == null && it.lastSyncedAt > 0L }
+            val disabledSections = disabledContentSections?.takeIf { it.isNotEmpty() } ?: kept?.disabledContentSections
             val authResult = when {
                 normalizedPassword.isNotBlank() -> {
                     onProgress?.invoke(ProviderSetupProgress.Step(ProviderSetupStep.SIGNING_IN_JELLYFIN))
@@ -1071,10 +1093,10 @@ class ProviderRepositoryImpl @Inject constructor(
             }
             val onboardingTarget = if (existingProvider != null) {
                 val updated = existingProvider.copy(
-                    name = providerName.ifBlank { existingProvider.name }, type = ProviderType.JELLYFIN,
+                    name = if (kept != null && normalizedName.isBlank()) kept.name else providerName.ifBlank { existingProvider.name }, type = ProviderType.JELLYFIN,
                     serverUrl = normalizedServerUrl, username = normalizedUsername, password = authResult,
                     m3uUrl = "", epgUrl = "", httpUserAgent = "", httpHeaders = "",
-                    disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections),
+                    disabledContentSections = ProviderContentPolicy.toStored(disabledSections),
                     isActive = false, status = ProviderStatus.PARTIAL, lastSyncedAt = 0
                 )
                 InitialOnboardingTarget(
@@ -1085,7 +1107,7 @@ class ProviderRepositoryImpl @Inject constructor(
             } else {
                 val provider = Provider(name = providerName, type = ProviderType.JELLYFIN,
                     serverUrl = normalizedServerUrl, username = normalizedUsername, password = authResult,
-                    disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections),
+                    disabledContentSections = ProviderContentPolicy.toStored(disabledSections),
                     isActive = false, status = ProviderStatus.PARTIAL)
                 val newId = insertConfiguredProvider(provider)
                 InitialOnboardingTarget(
@@ -1289,6 +1311,26 @@ class ProviderRepositoryImpl @Inject constructor(
                 )
             )?.let { loadLegacyProvider(it.id) }
         }
+        // An add that matches a saved provider updates it: what the form left alone stays as saved.
+        val kept = existingProvider?.takeIf { id == null && it.lastSyncedAt > 0L }
+        val userAgent = httpUserAgent.ifBlank { kept?.httpUserAgent.orEmpty() }
+        val headers = httpHeaders.ifBlank { kept?.httpHeaders.orEmpty() }
+        val epgMode = epgSyncMode.orSaved(ProviderEpgSyncMode.BACKGROUND, kept?.epgSyncMode)
+        val guidePolicy = guideSourcePolicy.orSaved(GuideSourcePolicy.AUTO, kept?.guideSourcePolicy)
+        val logoPolicy = channelLogoSourcePolicy.orSaved(ChannelLogoSourcePolicy.SUPPLIER_PREFERRED, kept?.channelLogoSourcePolicy)
+        val disabledSections = disabledContentSections?.takeIf { it.isNotEmpty() } ?: kept?.disabledContentSections
+        val authModeToUse = authMode.orSaved(StalkerAuthMode.AUTO, kept?.stalkerAuthMode)
+        val profileId = requestedProfileId.orSaved(StalkerCompatibilityProfileIds.AUTO, kept?.stalkerRequestedProfileId?.ifBlank { null })
+        val protocol = protocolPreference.orSaved(StalkerProtocolPreference.AUTO, kept?.stalkerProtocolPreference)
+        val catalog = catalogMode.orSaved(StalkerCatalogMode.BACKGROUND_INDEX, kept?.stalkerCatalogMode)
+        val profileName = normalizedDeviceProfile.ifBlank { kept?.stalkerDeviceProfile.orEmpty() }
+        val timezoneToUse = normalizedTimezone.ifBlank { kept?.stalkerDeviceTimezone.orEmpty() }
+        val localeToUse = normalizedLocale.ifBlank { kept?.stalkerDeviceLocale.orEmpty() }
+        val serial = normalizedSerialNumber.ifBlank { kept?.stalkerSerialNumber.orEmpty() }
+        val device1 = normalizedDeviceId.ifBlank { kept?.stalkerDeviceId.orEmpty() }
+        val device2 = normalizedDeviceId2.ifBlank { kept?.stalkerDeviceId2.orEmpty() }
+        val signatureToUse = normalizedSignature.ifBlank { kept?.stalkerSignature.orEmpty() }
+        val advancedOptions = normalizedAdvancedOptionsJson.ifBlank { kept?.stalkerAdvancedOptionsJson.orEmpty() }
         val effectivePassword = try {
             password.takeIf { it.isNotBlank() }
                 ?: existingProvider?.password
@@ -1327,28 +1369,28 @@ class ProviderRepositoryImpl @Inject constructor(
                     portalUrl = resolvedPortalUrl,
                     device = StalkerDeviceIdentity(
                         macAddress = normalizedMacAddress,
-                        deviceProfile = normalizedDeviceProfile,
-                        timezone = normalizedTimezone,
-                        locale = normalizedLocale,
-                        serialNumber = normalizedSerialNumber,
-                        deviceId = normalizedDeviceId,
-                        deviceId2 = normalizedDeviceId2,
-                        signature = normalizedSignature
+                        deviceProfile = profileName,
+                        timezone = timezoneToUse,
+                        locale = localeToUse,
+                        serialNumber = serial,
+                        deviceId = device1,
+                        deviceId2 = device2,
+                        signature = signatureToUse
                     ),
                     username = normalizedUsername,
                     password = effectivePassword,
-                    httpUserAgent = httpUserAgent,
-                    httpHeaders = httpHeaders,
-                    advancedOptionsJson = normalizedAdvancedOptionsJson,
-                    authMode = authMode,
-                    requestedProfileId = requestedProfileId,
-                    protocolPreference = protocolPreference,
+                    httpUserAgent = userAgent,
+                    httpHeaders = headers,
+                    advancedOptionsJson = advancedOptions,
+                    authMode = authModeToUse,
+                    requestedProfileId = profileId,
+                    protocolPreference = protocol,
                     transportGrant = effectiveTransportGrant,
-                    epgSyncMode = epgSyncMode,
-                    catalogMode = catalogMode,
-                    guideSourcePolicy = guideSourcePolicy,
-                    channelLogoSourcePolicy = channelLogoSourcePolicy,
-                    disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections)
+                    epgSyncMode = epgMode,
+                    catalogMode = catalog,
+                    guideSourcePolicy = guidePolicy,
+                    channelLogoSourcePolicy = logoPolicy,
+                    disabledContentSections = ProviderContentPolicy.toStored(disabledSections)
                 ),
                 configurationGeneration = candidateGeneration,
                 accountRuntime = ProviderAccountRuntime(
@@ -1418,18 +1460,18 @@ class ProviderRepositoryImpl @Inject constructor(
                         serverUrl = resolvedPortalUrl,
                         username = normalizedUsername,
                         password = effectivePassword,
-                        httpUserAgent = httpUserAgent,
-                        httpHeaders = httpHeaders,
+                        httpUserAgent = userAgent,
+                        httpHeaders = headers,
                         stalkerMacAddress = normalizedMacAddress,
                         stalkerDeviceProfile = finalAuthResult.data.stalkerDeviceProfile,
-                        stalkerDeviceTimezone = normalizedTimezone,
-                        stalkerDeviceLocale = normalizedLocale,
-                        stalkerSerialNumber = normalizedSerialNumber,
-                        stalkerDeviceId = normalizedDeviceId,
-                        stalkerDeviceId2 = normalizedDeviceId2,
-                        stalkerSignature = normalizedSignature,
-                        stalkerAdvancedOptionsJson = normalizedAdvancedOptionsJson,
-                        stalkerProtocolPreference = protocolPreference,
+                        stalkerDeviceTimezone = timezoneToUse,
+                        stalkerDeviceLocale = localeToUse,
+                        stalkerSerialNumber = serial,
+                        stalkerDeviceId = device1,
+                        stalkerDeviceId2 = device2,
+                        stalkerSignature = signatureToUse,
+                        stalkerAdvancedOptionsJson = advancedOptions,
+                        stalkerProtocolPreference = protocol,
                         stalkerTransportMode = effectiveTransportGrant?.mode
                             ?: StalkerTransportMode.VERIFIED_HTTPS,
                         stalkerTransportOrigin = effectiveTransportGrant?.origin
@@ -1440,13 +1482,13 @@ class ProviderRepositoryImpl @Inject constructor(
                         stalkerConfigurationGeneration = candidateGeneration,
                         stalkerDiscoverySummary = discoverySummary,
                         stalkerCapabilitiesJson = capabilitySummary,
-                        stalkerRequestedProfileId = requestedProfileId,
+                        stalkerRequestedProfileId = profileId,
                         epgUrl = existingProvider.epgUrl,
-                        epgSyncMode = epgSyncMode,
-                        stalkerCatalogMode = catalogMode,
-                        guideSourcePolicy = guideSourcePolicy,
-                        channelLogoSourcePolicy = channelLogoSourcePolicy,
-                        disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections),
+                        epgSyncMode = epgMode,
+                        stalkerCatalogMode = catalog,
+                        guideSourcePolicy = guidePolicy,
+                        channelLogoSourcePolicy = logoPolicy,
+                        disabledContentSections = ProviderContentPolicy.toStored(disabledSections),
                         m3uVodClassificationEnabled = false,
                         isActive = false,
                         status = ProviderStatus.PARTIAL,
@@ -1465,18 +1507,18 @@ class ProviderRepositoryImpl @Inject constructor(
                         serverUrl = resolvedPortalUrl,
                         username = normalizedUsername,
                         password = effectivePassword,
-                        httpUserAgent = httpUserAgent,
-                        httpHeaders = httpHeaders,
+                        httpUserAgent = userAgent,
+                        httpHeaders = headers,
                         stalkerMacAddress = normalizedMacAddress,
                         stalkerDeviceProfile = finalAuthResult.data.stalkerDeviceProfile,
-                        stalkerDeviceTimezone = normalizedTimezone,
-                        stalkerDeviceLocale = normalizedLocale,
-                        stalkerSerialNumber = normalizedSerialNumber,
-                        stalkerDeviceId = normalizedDeviceId,
-                        stalkerDeviceId2 = normalizedDeviceId2,
-                        stalkerSignature = normalizedSignature,
-                        stalkerAdvancedOptionsJson = normalizedAdvancedOptionsJson,
-                        stalkerProtocolPreference = protocolPreference,
+                        stalkerDeviceTimezone = timezoneToUse,
+                        stalkerDeviceLocale = localeToUse,
+                        stalkerSerialNumber = serial,
+                        stalkerDeviceId = device1,
+                        stalkerDeviceId2 = device2,
+                        stalkerSignature = signatureToUse,
+                        stalkerAdvancedOptionsJson = advancedOptions,
+                        stalkerProtocolPreference = protocol,
                         stalkerTransportMode = effectiveTransportGrant?.mode
                             ?: StalkerTransportMode.VERIFIED_HTTPS,
                         stalkerTransportOrigin = effectiveTransportGrant?.origin
@@ -1487,12 +1529,12 @@ class ProviderRepositoryImpl @Inject constructor(
                         stalkerConfigurationGeneration = 1L,
                         stalkerDiscoverySummary = discoverySummary,
                         stalkerCapabilitiesJson = capabilitySummary,
-                        stalkerRequestedProfileId = requestedProfileId,
-                        epgSyncMode = epgSyncMode,
-                        stalkerCatalogMode = catalogMode,
-                        guideSourcePolicy = guideSourcePolicy,
-                        channelLogoSourcePolicy = channelLogoSourcePolicy,
-                        disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections),
+                        stalkerRequestedProfileId = profileId,
+                        epgSyncMode = epgMode,
+                        stalkerCatalogMode = catalog,
+                        guideSourcePolicy = guidePolicy,
+                        channelLogoSourcePolicy = logoPolicy,
+                        disabledContentSections = ProviderContentPolicy.toStored(disabledSections),
                         m3uVodClassificationEnabled = false,
                         isActive = false,
                         status = ProviderStatus.PARTIAL
@@ -1876,6 +1918,9 @@ class ProviderRepositoryImpl @Inject constructor(
     ): ProviderEntity? = providerSnapshotDao
         .findProviderIdByIdentityKey(providerConfigurationCodec.identityKey(configuration))
         ?.let { providerDao.getById(it) }
+
+    /** A value the add form left at its [default] keeps the [saved] one. */
+    private fun <T : Any> T.orSaved(default: T, saved: T?): T = if (this == default) saved ?: this else this
 
     private suspend fun loadLegacyProvider(providerId: Long): Provider? =
         providerCapabilityResolver.snapshot(providerId)?.toLegacyProvider()
