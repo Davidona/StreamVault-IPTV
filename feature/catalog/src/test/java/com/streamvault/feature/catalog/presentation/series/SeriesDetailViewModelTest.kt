@@ -37,6 +37,7 @@ import com.streamvault.feature.catalog.presentation.CatalogMainDispatcherRule
 import com.streamvault.feature.catalog.presentation.NoopTraktFavorites
 import com.streamvault.feature.catalog.presentation.NoopTraktRatings
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -150,6 +151,32 @@ class SeriesDetailViewModelTest {
     }
 
     @Test
+    fun `only a switch of provider reloads the page`() = runBlocking {
+        val provider = provider()
+        val providers = MutableStateFlow<Provider?>(provider)
+        val viewModel = createViewModel(
+            series = twoSeasonSeries(),
+            lookup = RecordingLookup(result = null),
+            watchlist = FakeWatchlist(connected = false),
+            providers = providers,
+        )
+        try {
+            withTimeout(5_000L) { viewModel.uiState.first { it.series != null } }
+            viewModel.selectSeason(viewModel.uiState.value.series!!.seasons[1])
+
+            providers.value = provider.copy(lastSyncedAt = 99L)
+            assertThat(viewModel.uiState.value.isLoading).isFalse()
+            assertThat(viewModel.uiState.value.selectedSeason?.seasonNumber).isEqualTo(2)
+
+            providers.value = null
+            withTimeout(5_000L) { viewModel.uiState.first { it.errorResId != null } }
+            Unit
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
+    @Test
     fun `season only follows the resume episode when it moved to another season`() {
         val seasons = twoSeasonSeries().seasons
         val s1e1 = seasons[0].episodes[0]
@@ -221,18 +248,22 @@ class SeriesDetailViewModelTest {
         seasons = listOf(Season(seasonNumber = 1)),
     )
 
+    private fun provider() =
+        Provider(id = 1L, name = "Provider", type = ProviderType.XTREAM_CODES, serverUrl = "https://provider.test")
+
     private suspend fun createViewModel(
         series: Series = series(),
         lookup: TraktShowLookup,
         watchlist: TraktWatchlist,
+        providers: Flow<Provider?> = flowOf(provider()),
     ): SeriesDetailViewModel {
-        val provider = Provider(id = 1L, name = "Provider", type = ProviderType.XTREAM_CODES, serverUrl = "https://provider.test")
+        val provider = provider()
         val seriesRepository: SeriesRepository = mock()
         val providerRepository: ProviderRepository = mock()
         val playbackHistoryRepository: PlaybackHistoryRepository = mock()
         val externalRatingsRepository: ExternalRatingsRepository = mock()
         val favoriteRepository: FavoriteRepository = mock()
-        whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(provider))
+        whenever(providerRepository.getActiveProvider()).thenReturn(providers)
         whenever(seriesRepository.getSeriesById(series.id)).thenReturn(series)
         whenever(seriesRepository.getSeriesDetails(eq(provider.id), eq(series.id), anyOrNull()))
             .thenReturn(Result.success(series))

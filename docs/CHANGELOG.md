@@ -204,6 +204,7 @@ All notable product changes are recorded in this document.
 - When the guide updates, the highlight now stays on the programme you selected instead of moving to another one.
 - The guide now remembers the "Favorites only" filter when you leave and open it again.
 - The series page no longer offers to resume an old half-watched episode after you have finished later ones.
+- An open series page no longer jumps back to a loading screen, losing your season and focus, when a sync finishes in the background.
 
 ## [1.3.0]
 
