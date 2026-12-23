@@ -86,6 +86,7 @@ import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.ProviderEpgSyncMode
 import com.streamvault.domain.model.LegacyProvider as Provider
+import com.streamvault.domain.model.ProviderStatus
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.Series
@@ -1674,6 +1675,7 @@ class SyncManager @Inject constructor(
         val provider = loadCompatibilityProvider(providerId) ?: return@withProviderLock Result.error("Provider configuration is unavailable")
         try {
             val outcome = m3uCatalogExecutor.refreshCatalog(provider, live, movies, onProgress)
+            recordRefreshedProviderRow(providerId, outcome.partial)
             Result.success(com.streamvault.domain.sync.ProviderSectionSyncResult(partial = outcome.partial, warnings = outcome.warnings, catalogChanged = true))
         } catch (cancelled: CancellationException) { throw cancelled }
         catch (error: Exception) { Result.error(syncErrorSanitizer.userMessage(error, "Playlist refresh failed"), error) }
@@ -1802,6 +1804,14 @@ class SyncManager @Inject constructor(
                 providerId = providerId,
                 status = if (outcome.requiresPartialActivation) "PARTIAL" else "SUCCESS"
             )
+            // A guide refresh says nothing about the catalog the status badge describes.
+            if (section != SyncRepairSection.EPG) {
+                // Queued indexing is not a problem, so only a really incomplete refresh is partial.
+                recordRefreshedProviderRow(
+                    providerId,
+                    outcome.partial || outcome.activation == SyncActivation.PRESERVED_ACTIVE_CATALOG
+                )
+            }
             progress(providerId, onProgress, syncMessage(SyncMessageCode.PROGRESS_RESTORING_BACKUP))
             pendingBackupRestoreCoordinator?.applyForProvider(providerId, countAttempt = true)
             publishSyncState(
@@ -2800,6 +2810,31 @@ class SyncManager @Inject constructor(
             } == true
 
 
+
+    /**
+     * Brings the provider row's badge and "last synced" time up to date after a refresh that did
+     * not run the full sync. Column-only writes, and it never changes which provider is active.
+     */
+    private suspend fun recordRefreshedProviderRow(providerId: Long, partial: Boolean) {
+        transactionRunner.inTransaction {
+            providerWorkflowCommitFence.assertCanCommit(providerId)
+            val current = providerDao.getById(providerId) ?: return@inTransaction
+            val status = when {
+                // Account states come from the server, not from how a download went.
+                current.status == ProviderStatus.EXPIRED || current.status == ProviderStatus.DISABLED ->
+                    current.status
+                partial || !hasUsableLiveCatalogForActivation(
+                    providerId, current.type, channelDao, categoryDao, syncMetadataRepository
+                ) -> ProviderStatus.PARTIAL
+                else -> ProviderStatus.ACTIVE
+            }
+            if (partial) {
+                providerDao.updateStatus(providerId, status)
+            } else {
+                providerDao.updateStatusAndSyncTime(providerId, status, System.currentTimeMillis())
+            }
+        }
+    }
 
     private suspend fun updateSyncStatusMetadata(providerId: Long, status: String) {
         syncStatusPublicationCoordinator.updateStatus(providerId, status)

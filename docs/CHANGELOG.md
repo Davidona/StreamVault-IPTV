@@ -76,6 +76,7 @@ All notable product changes are recorded in this document.
 - Without the "Alarms & reminders" permission a scheduled recording could fail with no warning. The app now explains this before scheduling and offers to open the setting.
 - Deleting a provider removed its recordings from the app and could leave one recording in the background. Finished recordings are now kept and can still be played and deleted.
 - One press could delete a recording or end a repeating one. The app now asks first, and for a repeating recording you can cancel only the next run or the whole series.
+- After a successful Sync Now or automatic refresh the provider no longer keeps showing an old error and last-synced time.
 
 ## [1.3.0]
 

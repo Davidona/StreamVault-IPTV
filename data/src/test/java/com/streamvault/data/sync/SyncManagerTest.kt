@@ -160,8 +160,13 @@ class SyncManagerTest {
         override suspend fun activate(id: Long) = Unit
         override suspend fun setActive(id: Long) = Unit
         override suspend fun updateName(id: Long, name: String) = Unit
-        override suspend fun updateStatus(id: Long, status: ProviderStatus) = Unit
-        override suspend fun updateStatusAndSyncTime(id: Long, status: ProviderStatus, lastSyncedAt: Long) = Unit
+        val statusWrites = mutableListOf<Pair<ProviderStatus, Boolean>>()
+        override suspend fun updateStatus(id: Long, status: ProviderStatus) {
+            statusWrites += status to false
+        }
+        override suspend fun updateStatusAndSyncTime(id: Long, status: ProviderStatus, lastSyncedAt: Long) {
+            statusWrites += status to true
+        }
         override suspend fun updateStatusAndDeactivate(id: Long, status: ProviderStatus) = Unit
         override suspend fun updateStatusAndSyncTimeAndDeactivate(id: Long, status: ProviderStatus, lastSyncedAt: Long) = Unit
     }
@@ -468,6 +473,9 @@ class SyncManagerTest {
         }
     }
 
+    /** The provider DAO of the manager built last. */
+    private lateinit var providerDao: FakeProviderDao
+
     private fun buildManager(
         providerType: ProviderType = ProviderType.XTREAM_CODES,
         providerPresent: Boolean = true,
@@ -516,11 +524,10 @@ class SyncManagerTest {
             stalkerRemoteIdentityResolver = stalkerRemoteIdentityResolver,
             stalkerPortalStateStore = portalStateStore
         )
+        providerDao = FakeProviderDao(configuredProvider)
         return SyncManager(
         applicationContext = applicationContext,
-        providerDao = FakeProviderDao(
-            configuredProvider
-        ),
+        providerDao = providerDao,
         channelDao = channelDao,
         movieDao = movieDao,
         seriesDao = seriesDao,
@@ -1244,6 +1251,32 @@ class SyncManagerTest {
         assertThat(receipt?.catalogChanged).isTrue()
         assertThat(receipt?.partial).isFalse()
         assertThat(receipt?.queued).isFalse()
+    }
+
+    @Test
+    fun `manual TV refresh clears an old error status and records the sync time`() = runTest {
+        val manager = buildManager(providerEntity =
+            sampleProvider(ProviderType.XTREAM_CODES).copy(status = ProviderStatus.ERROR))
+        stubXtreamLiveCatalog()
+        org.mockito.kotlin.whenever(channelDao.getCount(1L)).thenReturn(flowOf(1))
+
+        assertThat(manager.syncSection(1L, SyncRepairSection.LIVE).isSuccess).isTrue()
+
+        assertThat(providerDao.statusWrites)
+            .containsExactly(ProviderStatus.ACTIVE to true)
+    }
+
+    @Test
+    fun `manual refresh keeps an expired account marked expired`() = runTest {
+        val manager = buildManager(providerEntity =
+            sampleProvider(ProviderType.XTREAM_CODES).copy(status = ProviderStatus.EXPIRED))
+        stubXtreamLiveCatalog()
+        org.mockito.kotlin.whenever(channelDao.getCount(1L)).thenReturn(flowOf(1))
+
+        assertThat(manager.syncSection(1L, SyncRepairSection.LIVE).isSuccess).isTrue()
+
+        assertThat(providerDao.statusWrites)
+            .containsExactly(ProviderStatus.EXPIRED to true)
     }
 
     @Test
