@@ -92,6 +92,7 @@ class EpisodeDaoTest {
 
     @Test
     fun syncWatchProgressFromHistory_updatesEpisodeFromPlaybackHistory() = runTest {
+        insertSeries(id = 91L, providerId = 5L)
         episodeDao.insertAll(
             listOf(
                 EpisodeEntity(
@@ -126,6 +127,8 @@ class EpisodeDaoTest {
 
     @Test
     fun syncWatchProgressFromHistoryByProvider_updatesMatchingEpisodesAndClearsStaleRows() = runTest {
+        insertSeries(id = 91L, providerId = 5L)
+        insertSeries(id = 101L, providerId = 6L)
         episodeDao.insertAll(
             listOf(
                 EpisodeEntity(
@@ -185,5 +188,11 @@ class EpisodeDaoTest {
         assertThat(staleEpisode?.lastWatchedAt).isEqualTo(0L)
         assertThat(otherProviderEpisode?.watchProgress).isEqualTo(3_000L)
         assertThat(otherProviderEpisode?.lastWatchedAt).isEqualTo(4_000L)
+    }
+
+    /** Episodes belong to a series row, and that one to a provider row. */
+    private suspend fun insertSeries(id: Long, providerId: Long) {
+        db.providerDao().insert(ProviderEntity(id = providerId, name = "Provider $providerId", type = ProviderType.XTREAM_CODES))
+        db.seriesDao().insert(SeriesEntity(id = id, seriesId = id, name = "Series $id", providerId = providerId))
     }
 }

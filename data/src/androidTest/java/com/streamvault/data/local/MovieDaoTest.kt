@@ -100,6 +100,7 @@ class MovieDaoTest {
             listOf(
                 MovieEntity(
                     id = 7L,
+                    streamId = 7L,
                     name = "Watched Movie",
                     providerId = 3L,
                     watchProgress = 0L,
@@ -107,6 +108,7 @@ class MovieDaoTest {
                 ),
                 MovieEntity(
                     id = 8L,
+                    streamId = 8L,
                     name = "Stale Movie",
                     providerId = 3L,
                     watchProgress = 9_000L,
@@ -114,6 +116,7 @@ class MovieDaoTest {
                 ),
                 MovieEntity(
                     id = 9L,
+                    streamId = 9L,
                     name = "Other Provider",
                     providerId = 4L,
                     watchProgress = 4_000L,

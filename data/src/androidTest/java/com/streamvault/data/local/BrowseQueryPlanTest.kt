@@ -5,6 +5,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
 import com.streamvault.data.local.entity.MovieEntity
 import com.streamvault.data.local.entity.PlaybackHistoryEntity
 import com.streamvault.data.local.entity.ProviderEntity
@@ -140,7 +141,7 @@ class BrowseQueryPlanTest {
     }
 
     private fun assertUsesIndex(plan: List<String>, indexName: String) {
-        assertThat(plan.any { it.contains(indexName) }).isTrue()
+        assertWithMessage("$indexName in $plan").that(plan.any { it.contains(indexName) }).isTrue()
     }
 
     private fun assertNoTempSort(plan: List<String>) {
