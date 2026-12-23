@@ -256,7 +256,7 @@ private fun LiveGuidePhoneChannelCard(
     val now = currentLiveGuideNow()
     val formatter = rememberTimeFormatter()
     val zone = rememberSystemZoneId()
-    val hasArchive = remember(channel) { channel.archivePlaybackCapability().canBuildReplayCandidate }
+    val hasArchive = remember(channel) { channel.archivePlaybackCapability().offersCatchUp }
     val liveLabel = stringResource(R.string.live_sports_live_badge)
     val archiveLabel = stringResource(R.string.player_archive_badge)
     val favoriteLabel = stringResource(R.string.epg_favorite_badge)

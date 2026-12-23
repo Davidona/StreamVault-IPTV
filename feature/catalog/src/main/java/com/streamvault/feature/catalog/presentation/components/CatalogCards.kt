@@ -198,7 +198,7 @@ fun ChannelCard(
     val channelCardShape = LocalAppShapes.current.small
     val cardProgram = channel.cardProgram(guideMatch, nowMs)
     val checkLabel = checkBadge?.let { streamCheckLabel(it) }
-    val hasUsableArchive = channel.archivePlaybackCapability().canBuildReplayCandidate
+    val hasUsableArchive = channel.archivePlaybackCapability().offersCatchUp
     val channelDescription = buildString {
         append(
             channel.displayNumber?.let {

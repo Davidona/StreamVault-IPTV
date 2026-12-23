@@ -166,7 +166,7 @@ fun ChannelListOverlay(
             }
             itemsIndexed(channels, key = { _, channel -> playerChannelOverlayItemKey(channel) }) { index, channel ->
                 val selected = channel.id == currentChannelId
-                val hasArchive = channel.archivePlaybackCapability().canBuildReplayCandidate
+                val hasArchive = channel.archivePlaybackCapability().offersCatchUp
                 PlayerBrowseRow(
                     selected = selected,
                     onClick = {

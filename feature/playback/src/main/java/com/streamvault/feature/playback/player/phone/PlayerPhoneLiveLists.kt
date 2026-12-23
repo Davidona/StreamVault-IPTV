@@ -316,7 +316,7 @@ private fun PhoneChannelRow(
     onClick: () -> Unit,
 ) {
     val spacing = LocalAppSpacing.current
-    val hasArchive = remember(channel) { channel.archivePlaybackCapability().canBuildReplayCandidate }
+    val hasArchive = remember(channel) { channel.archivePlaybackCapability().offersCatchUp }
     val container = if (playing) BrowseColors.SurfaceElevated else Color.Transparent
     TvClickableSurface(
         onClick = onClick,

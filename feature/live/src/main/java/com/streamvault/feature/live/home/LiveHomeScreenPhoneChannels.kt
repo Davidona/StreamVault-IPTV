@@ -206,7 +206,7 @@ private fun LivePhoneChannelRow(
     val locked = m.isChannelLocked(channel)
     val isReorderMode = uiState.isChannelReorderMode
     val lockedLabel = stringResource(R.string.a11y_locked)
-    val hasArchive = channel.archivePlaybackCapability().canBuildReplayCandidate
+    val hasArchive = channel.archivePlaybackCapability().offersCatchUp
     val sourceBadgeLabel = uiState.currentCombinedProfileMembers
         .firstOrNull { it.providerId == channel.providerId }
         ?.providerName

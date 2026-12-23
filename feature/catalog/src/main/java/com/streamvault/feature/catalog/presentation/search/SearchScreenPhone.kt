@@ -1032,7 +1032,7 @@ private fun PhoneChannelRow(
 ) {
     val spacing = LocalAppSpacing.current
     val lockedLabel = stringResource(R.string.a11y_locked)
-    val hasUsableArchive = channel.archivePlaybackCapability().canBuildReplayCandidate
+    val hasUsableArchive = channel.archivePlaybackCapability().offersCatchUp
     val catchUpDescription = if (hasUsableArchive && !locked) stringResource(R.string.a11y_catch_up_available) else null
     val cardProgram = channel.cardProgram(guideMatch, nowMs)
     val programDescription = if (locked) null else cardProgram?.spokenLabel()

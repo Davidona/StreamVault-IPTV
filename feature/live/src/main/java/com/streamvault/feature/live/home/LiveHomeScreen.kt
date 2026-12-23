@@ -1271,7 +1271,7 @@ fun LiveHomeScreen(
                                         savedLabel = stringResource(R.string.badge_saved),
                                         catchUpLabel = stringResource(R.string.badge_catch_up),
                                         accessibilityDescription = buildString {
-                                            val hasUsableArchive = channel.archivePlaybackCapability().canBuildReplayCandidate
+                                            val hasUsableArchive = channel.archivePlaybackCapability().offersCatchUp
                                             append(
                                                 channel.displayNumber?.let {
                                                     stringResource(R.string.a11y_channel_with_number, it, channel.name)

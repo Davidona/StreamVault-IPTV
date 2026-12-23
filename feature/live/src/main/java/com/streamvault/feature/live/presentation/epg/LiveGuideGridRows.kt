@@ -136,7 +136,7 @@ fun LiveGuideGridRow(
     val currentProgram by remember(programs, now) {
         derivedStateOf { programs.liveCurrentProgramAt(now) }
     }
-    val hasUsableArchive = channel.archivePlaybackCapability().canBuildReplayCandidate
+    val hasUsableArchive = channel.archivePlaybackCapability().offersCatchUp
     val totalDuration = (windowEnd - windowStart).coerceAtLeast(1L)
     val channelPaddingVertical = when (density) {
         GuideDensity.COMPACT -> 3.dp
