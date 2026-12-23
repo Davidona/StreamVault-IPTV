@@ -24,4 +24,5 @@ internal fun Context.catalogMessageText(message: CatalogMessage): String = when 
     CatalogMessage.TraktRatingSaved -> getString(R.string.trakt_rating_saved)
     CatalogMessage.TraktRatingFailed -> getString(R.string.trakt_rating_failed)
     CatalogMessage.SeriesVariantLoadFailed -> getString(R.string.series_episodes_load_failed)
+    CatalogMessage.MovieVariantLoadFailed -> getString(R.string.movie_detail_load_failed)
 }

@@ -217,15 +217,17 @@ class MovieDetailViewModel @Inject constructor(
         val currentMovie = _uiState.value.movie ?: return
         if (rawMovieId <= 0L || rawMovieId == currentMovie.id) return
         viewModelScope.launch {
-            currentMovie.logicalGroupId?.takeIf { it.isNotBlank() }?.let { logicalGroupId ->
-                preferencesRepository.setPreferredVodVariant(currentMovie.providerId, logicalGroupId, rawMovieId)
-            }
             when (val result = movieRepository.getMovieDetails(currentMovie.providerId, rawMovieId, knownPresentationHint)) {
                 is Result.Success -> {
+                    // Remembered only once it loads, so a broken version is not preselected next time.
+                    currentMovie.logicalGroupId?.takeIf { it.isNotBlank() }?.let { logicalGroupId ->
+                        preferencesRepository.setPreferredVodVariant(currentMovie.providerId, logicalGroupId, rawMovieId)
+                    }
                     applyLoadedMovie(currentMovie.providerId, result.data)
                     loadExternalRatings(result.data)
                 }
-                is Result.Error -> _uiState.update { it.copy(error = result.message) }
+                // The page stays on the current version, which has no place for an error text.
+                is Result.Error -> _uiEvents.emit(CatalogUiEvent.ShowMessage(CatalogMessage.MovieVariantLoadFailed))
                 Result.Loading -> Unit
             }
         }

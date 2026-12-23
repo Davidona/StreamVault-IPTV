@@ -56,6 +56,7 @@ import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
+import org.mockito.kotlin.verifyNoInteractions
 import org.mockito.kotlin.whenever
 
 class MovieDetailViewModelCastingTest {
@@ -325,6 +326,30 @@ class MovieDetailViewModelCastingTest {
         }
     }
 
+    @Test
+    fun `a version that fails to load is reported and not remembered`() = runBlocking {
+        val preferences: PreferencesRepository = mock()
+        val movie = movie().copy(logicalGroupId = "group")
+        val viewModel = createViewModel(
+            movie = movie,
+            preferencesRepository = preferences,
+            failingVariantId = movie.id + 1,
+        )
+
+        try {
+            withTimeout(5_000L) { viewModel.uiState.first { it.movie != null } }
+            val event = async(start = CoroutineStart.UNDISPATCHED) { viewModel.uiEvents.first() }
+            viewModel.selectMovieVariant(movie.id + 1)
+
+            assertThat(withTimeout(5_000L) { event.await() })
+                .isEqualTo(CatalogUiEvent.ShowMessage(CatalogMessage.MovieVariantLoadFailed))
+            assertThat(viewModel.uiState.value.movie?.id).isEqualTo(movie.id)
+            verifyNoInteractions(preferences)
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
     private fun version(id: Long) = VodMovieVariant(
         rawMovieId = id,
         name = "Movie",
@@ -351,6 +376,8 @@ class MovieDetailViewModelCastingTest {
         vodCopies: List<com.streamvault.domain.model.VodCopy> = emptyList(),
         failFirstLoad: Boolean = false,
         favoriteRepository: FavoriteRepository = mock(),
+        preferencesRepository: PreferencesRepository = mock(),
+        failingVariantId: Long? = null,
     ): MovieDetailViewModel {
         val provider = Provider(
             id = movie.providerId,
@@ -369,6 +396,10 @@ class MovieDetailViewModelCastingTest {
                 if (failFirstLoad) Result.error("offline") else Result.success(movie),
                 Result.success(movie),
             )
+        failingVariantId?.let {
+            whenever(movieRepository.getMovieDetails(eq(provider.id), eq(it), anyOrNull()))
+                .thenReturn(Result.error("offline"))
+        }
         whenever(movieRepository.getRelatedContent(eq(provider.id), eq(movie.id), any()))
             .thenReturn(flowOf(emptyList()))
         whenever(movieRepository.getStreamInfo(any()))
@@ -397,7 +428,7 @@ class MovieDetailViewModelCastingTest {
             playbackHistoryRepository = playbackHistoryRepository,
             externalRatingsRepository = externalRatingsRepository,
             favoriteRepository = favoriteRepository,
-            preferencesRepository = mock<PreferencesRepository>(),
+            preferencesRepository = preferencesRepository,
             streamPreparer = object : CatalogStreamPreparer {
                 override suspend fun prepare(streamInfo: StreamInfo): Result<StreamInfo> =
                     Result.success(streamInfo)
