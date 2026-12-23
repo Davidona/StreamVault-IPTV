@@ -13,6 +13,7 @@ import com.streamvault.domain.model.LibrarySortBy
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.PagedResult
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.util.releaseOrder
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -55,7 +56,7 @@ class CombinedVodFanOutTest {
         providers = { flowOf(providers) },
         fields = VodItemFields(
             id = Movie::id, name = Movie::name, rating = Movie::rating, freshness = Movie::addedAt,
-            releaseScore = Movie::addedAt, lastWatchedAt = Movie::lastWatchedAt, categoryId = Movie::categoryId,
+            releaseOrder = releaseOrder(Movie::releaseDate, Movie::year, Movie::addedAt), lastWatchedAt = Movie::lastWatchedAt, categoryId = Movie::categoryId,
         ),
     )
     private val categories: (Long) -> Flow<List<Category>> = { flowOf(categoriesByProvider[it].orEmpty()) }

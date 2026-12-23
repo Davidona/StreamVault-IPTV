@@ -32,7 +32,8 @@ internal class VodItemFields<T>(
     val rating: (T) -> Float,
     /** Movies: added_at; series: last_modified. The "Library" and "Updated" order. */
     val freshness: (T) -> Long,
-    val releaseScore: (T) -> Long,
+    /** "Release" order, the same as each member's own query. */
+    val releaseOrder: Comparator<T>,
     val lastWatchedAt: (T) -> Long,
     val categoryId: (T) -> Long?,
 )
@@ -240,7 +241,7 @@ internal class CombinedVodFanOut<T>(
             sortBy == LibrarySortBy.RATING || filter == LibraryFilterType.TOP_RATED ->
                 compareByDescending(fields.rating).then(tieBreak)
             sortBy == LibrarySortBy.RELEASE ->
-                compareByDescending(fields.releaseScore).then(tieBreak)
+                fields.releaseOrder.then(tieBreak)
             sortBy == LibrarySortBy.WATCH_COUNT ->
                 compareByDescending(fields.lastWatchedAt).then(tieBreak)
             else -> compareByDescending(fields.freshness).then(tieBreak)

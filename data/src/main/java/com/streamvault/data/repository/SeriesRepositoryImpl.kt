@@ -35,6 +35,7 @@ import com.streamvault.domain.model.Result.Success
 import com.streamvault.domain.repository.PlaybackHistoryRepository
 import com.streamvault.domain.repository.SeriesDetailsUnavailableException
 import com.streamvault.domain.repository.SeriesRepository
+import com.streamvault.domain.util.releaseOrder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -1541,7 +1542,7 @@ class SeriesRepositoryImpl @Inject constructor(
         val sorted = when (query.sortBy) {
             LibrarySortBy.LIBRARY -> filtered
             LibrarySortBy.TITLE -> filtered.sortedBy { it.name.lowercase() }
-            LibrarySortBy.RELEASE -> filtered.sortedByDescending(::seriesReleaseScore)
+            LibrarySortBy.RELEASE -> filtered.sortedWith(releaseOrder(Series::releaseDate, { null }, Series::lastModified))
             LibrarySortBy.UPDATED -> filtered.sortedByDescending(::seriesUpdatedScore)
             LibrarySortBy.RATING -> filtered.sortedByDescending { it.rating }
             LibrarySortBy.WATCH_COUNT -> filtered.sortedWith(
@@ -2004,13 +2005,6 @@ class SeriesRepositoryImpl @Inject constructor(
         if (ContentCachePolicy.shouldRefresh(detailHydratedAt, XTREAM_DETAIL_REFRESH_TTL_MILLIS, now)) return false
         return true
     }
-
-    private fun seriesReleaseScore(series: Series): Long =
-        series.releaseDate
-            ?.filter { it.isDigit() }
-            ?.take(8)
-            ?.toLongOrNull()
-            ?: seriesUpdatedScore(series)
 
     private fun seriesUpdatedScore(series: Series): Long =
         series.lastModified.takeIf { it > 0L } ?: 0L

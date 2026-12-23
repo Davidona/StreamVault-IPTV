@@ -2,6 +2,7 @@
 
 import com.streamvault.domain.usecase.isPlaybackFinished
 import com.streamvault.domain.util.SearchQueryRules
+import com.streamvault.domain.util.releaseOrder
 import com.streamvault.domain.util.runSuspendCatching
 import com.streamvault.feature.catalog.presentation.vod.sortedByVodTitle
 import android.content.Context
@@ -1938,7 +1939,7 @@ class SeriesViewModel @Inject constructor(
         return when (sortBy) {
             LibrarySortBy.LIBRARY -> filtered
             LibrarySortBy.TITLE -> filtered.sortedByVodTitle { it.name }
-            LibrarySortBy.RELEASE -> filtered.sortedByDescending(::seriesReleaseScore)
+            LibrarySortBy.RELEASE -> filtered.sortedWith(releaseOrder(Series::releaseDate, { null }, Series::lastModified))
             LibrarySortBy.UPDATED -> filtered.sortedByDescending(::seriesUpdatedScore)
             LibrarySortBy.RATING -> filtered.sortedByDescending { it.rating }
             LibrarySortBy.WATCH_COUNT -> filtered.sortedWith(
@@ -1948,13 +1949,6 @@ class SeriesViewModel @Inject constructor(
             )
         }
     }
-
-    private fun seriesReleaseScore(series: Series): Long =
-        series.releaseDate
-            ?.filter { it.isDigit() }
-            ?.take(8)
-            ?.toLongOrNull()
-            ?: seriesUpdatedScore(series)
 
     private fun seriesUpdatedScore(series: Series): Long =
         series.lastModified.takeIf { it > 0L } ?: 0L

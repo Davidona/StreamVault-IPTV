@@ -6,6 +6,7 @@ import com.streamvault.data.repository.MovieRepositoryImpl
 import com.streamvault.data.util.presentMovieGroup
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.VodDuplicateHandlingMode
+import com.streamvault.domain.util.releaseOrder
 import kotlinx.coroutines.flow.onStart
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.CombinedVodScope
@@ -230,12 +231,7 @@ class CombinedAwareMovieRepository @Inject constructor(
             name = Movie::name,
             rating = Movie::rating,
             freshness = Movie::addedAt,
-            releaseScore = { movie ->
-                movie.releaseDate?.filter { it.isDigit() }?.take(8)?.toLongOrNull()
-                    ?: movie.year?.toLongOrNull()
-                    ?: movie.addedAt.takeIf { it > 0L }
-                    ?: 0L
-            },
+            releaseOrder = releaseOrder(Movie::releaseDate, Movie::year, Movie::addedAt),
             lastWatchedAt = Movie::lastWatchedAt,
             categoryId = Movie::categoryId,
         )

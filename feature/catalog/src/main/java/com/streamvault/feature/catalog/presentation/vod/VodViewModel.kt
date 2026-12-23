@@ -29,6 +29,7 @@ import com.streamvault.domain.usecase.ContinueWatchingResult
 import com.streamvault.domain.usecase.ContinueWatchingScope
 import com.streamvault.domain.usecase.GetContinueWatching
 import com.streamvault.domain.usecase.RemoveContinueWatchingItem
+import com.streamvault.domain.util.releaseOrder
 import com.streamvault.feature.catalog.R
 import com.streamvault.domain.trakt.TraktFavoriteType
 import com.streamvault.domain.trakt.TraktFavorites
@@ -881,7 +882,9 @@ class VodViewModel @Inject constructor(
         return when (sortBy) {
             LibrarySortBy.LIBRARY -> filtered
             LibrarySortBy.TITLE -> filtered.sortedByVodTitle { it.title }
-            LibrarySortBy.RELEASE -> filtered.sortedByDescending { it.releaseScore }
+            LibrarySortBy.RELEASE -> filtered.sortedWith(
+                releaseOrder<VodCatalogItem>({ it.releaseDate }, { it.releaseYear }, VodCatalogItem::sortTimestamp)
+            )
             LibrarySortBy.UPDATED -> filtered.sortedByDescending(VodCatalogItem::sortTimestamp)
             LibrarySortBy.RATING -> filtered.sortedByDescending { it.rating }
             LibrarySortBy.WATCH_COUNT -> filtered.sortedWith(
@@ -902,9 +905,14 @@ class VodViewModel @Inject constructor(
         is VodCatalogItem.SeriesItem -> series.rating
     }
 
-    private val VodCatalogItem.releaseScore: Long get() = when (this) {
-        is VodCatalogItem.MovieItem -> movie.releaseDate?.filter(Char::isDigit)?.take(8)?.toLongOrNull() ?: movie.addedAt
-        is VodCatalogItem.SeriesItem -> series.releaseDate?.filter(Char::isDigit)?.take(8)?.toLongOrNull() ?: series.lastModified
+    private val VodCatalogItem.releaseDate: String? get() = when (this) {
+        is VodCatalogItem.MovieItem -> movie.releaseDate
+        is VodCatalogItem.SeriesItem -> series.releaseDate
+    }
+
+    private val VodCatalogItem.releaseYear: String? get() = when (this) {
+        is VodCatalogItem.MovieItem -> movie.year
+        is VodCatalogItem.SeriesItem -> null
     }
 
     private fun isFavorite(item: VodCatalogItem): Boolean = when (item) {

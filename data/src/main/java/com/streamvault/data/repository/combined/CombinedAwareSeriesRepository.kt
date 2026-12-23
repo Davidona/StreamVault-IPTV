@@ -6,6 +6,7 @@ import com.streamvault.data.repository.SeriesRepositoryImpl
 import com.streamvault.data.util.presentSeriesGroup
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.VodDuplicateHandlingMode
+import com.streamvault.domain.util.releaseOrder
 import kotlinx.coroutines.flow.onStart
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.CombinedVodScope
@@ -218,9 +219,7 @@ class CombinedAwareSeriesRepository @Inject constructor(
             name = Series::name,
             rating = Series::rating,
             freshness = { it.lastModified.coerceAtLeast(0L) },
-            releaseScore = { series ->
-                series.releaseDate?.filter { it.isDigit() }?.take(8)?.toLongOrNull() ?: series.lastModified.coerceAtLeast(0L)
-            },
+            releaseOrder = releaseOrder(Series::releaseDate, { null }, Series::lastModified),
             // Series rows carry no watch time; "Recent activity" then falls back to name order across members.
             lastWatchedAt = { 0L },
             categoryId = Series::categoryId,
