@@ -89,7 +89,8 @@ class StremioItemDetailViewModel @Inject constructor(
     private val downloadStarter: StremioDownloadStarter,
     @param:ApplicationContext private val context: Context,
     private val playbackHistoryRepository: com.streamvault.domain.repository.StremioPlaybackHistoryRepository? = null,
-    private val parentalAccess: StremioCatalogParentalAccess = NoopStremioCatalogParentalAccess
+    private val parentalAccess: StremioCatalogParentalAccess = NoopStremioCatalogParentalAccess,
+    private val libraryCache: StremioLibraryMetaCache? = null
 ) : ViewModel() {
 
     private val originAddonId = savedStateHandle.get<Long>(ARG_ORIGIN_ADDON_ID) ?: -1L
@@ -290,6 +291,8 @@ class StremioItemDetailViewModel @Inject constructor(
                             if (saved?.isError == true) _state.update { it.copy(libraryFailed = true) }
                         }
                     } else if (enabled) {
+                        libraryCache?.put(originAddonId, preview.copy(name = current.displayName,
+                            poster = current.displayPoster, genres = current.metadata?.genres ?: preview.genres))
                         repository.setCatalogEnabled(originAddonId, stremioFollowedKey(type, exactId, System.currentTimeMillis()), true)
                     }
                     viewModelScope.launch {

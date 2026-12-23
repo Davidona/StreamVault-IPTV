@@ -186,6 +186,7 @@ All notable product changes are recorded in this document.
 - Brazilian Portuguese and Chinese add-on subtitles now show their language instead of "und" and can be selected automatically.
 - Pressing Retry on one add-on no longer stops the other add-ons from delivering their streams.
 - Adding a title to your Library or marking it watched no longer throws the catalog back to the first page.
+- The Stremio Library now opens without waiting for every add-on and keeps titles and posters when an add-on is offline.
 
 ## [1.3.0]
 
