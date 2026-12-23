@@ -517,6 +517,7 @@ All notable product changes are recorded in this document.
 - In a combined source with the strictest parental setting, a category no longer takes over the saved order and settings of a hidden category with the same name.
 - Xtream and Stalker channels without catch-up are no longer marked or read out as "Catch-up available".
 - The player no longer offers a Catch-up button on channels your provider says have no archive.
+- A locked category in a combined source now opens with your PIN, for all of its providers.
 
 ## [1.3.0]
 

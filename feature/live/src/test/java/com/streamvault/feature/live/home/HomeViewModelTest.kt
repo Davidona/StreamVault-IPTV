@@ -1126,6 +1126,30 @@ class HomeViewModelTest {
         verify(preferencesRepository).setDefaultCategory(-900L)
     }
 
+    @Test fun `a PIN unlocks every member of a combined category`() = runTest {
+        val merged = com.streamvault.domain.model.CombinedCategory(
+            category = Category(id = -900L, name = "Sports", type = ContentType.LIVE, isUserProtected = true),
+            bindings = listOf(7L to 11L, 8L to 22L).map { (providerId, categoryId) ->
+                com.streamvault.domain.model.CombinedCategoryBinding(providerId, "P$providerId", categoryId)
+            }
+        )
+        val profile = prepareCombinedSource(emptyList())
+        whenever(combinedM3uRepository.getCombinedCategories(profile.id)).thenReturn(flowOf(listOf(merged)))
+        whenever(combinedM3uRepository.getCombinedChannels(profile.id, merged)).thenReturn(flowOf(emptyList()))
+        whenever(unlockParentalCategory(any())).thenReturn(Result.success(Unit))
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.unlockCategoryWithPin(viewModel.uiState.value.categories.first { it.id == -900L }, "1234")
+        advanceUntilIdle()
+
+        verify(unlockParentalCategory).invoke(
+            com.streamvault.domain.usecase.UnlockParentalCategoryCommand(providerId = 7L, categoryId = 11L, pin = "1234")
+        )
+        verify(parentalControlManager).unlockCategories(7L, setOf(11L, 900L))
+        verify(parentalControlManager).unlockCategories(8L, setOf(22L, 900L))
+    }
+
     @Test fun `only a provider category can be locked`() = runTest {
         prepareProviderReorder(20)
         val allChannels = Category(id = ChannelRepository.ALL_CHANNELS_ID, name = "All Channels", type = ContentType.LIVE)

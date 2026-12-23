@@ -221,6 +221,8 @@ class HomeViewModel @Inject constructor(
     // A preview handed back from the player for a channel the list does not hold (yet).
     private var offListPreviewChannelId: Long? = null
     private var combinedCategoriesById: Map<Long, CombinedCategory> = emptyMap()
+    // The combined category unlocked with the PIN; its members are locked again when another one is picked.
+    private var unlockedCombinedCategoryId: Long? = null
     // The member categories the shown combined category was loaded with.
     private var loadedCombinedMembers: Set<Pair<Long, Long>> = emptySet()
     private val sessionEmptyGuideKeys = mutableSetOf<GuideCacheKey>()
@@ -843,6 +845,9 @@ class HomeViewModel @Inject constructor(
                     categoryId = category.id.takeIf { !category.isVirtual && it > 0L }
                 )
             }
+        } else if (unlockedCombinedCategoryId != null && unlockedCombinedCategoryId != category.id) {
+            currentCombinedProviderIds().forEach { parentalControlManager.retainUnlockedCategory(it, null) }
+            unlockedCombinedCategoryId = null
         }
         clearPreview()
         _localChannels.value = emptyList()
@@ -2207,17 +2212,29 @@ class HomeViewModel @Inject constructor(
         )
 
     suspend fun unlockCategoryWithPin(category: Category, pin: String): Result<Unit> {
+        val bindings = combinedCategoriesById[category.id]?.bindings.orEmpty()
         val providerId = _uiState.value.provider?.id
-            ?: combinedCategoriesById[category.id]?.bindings?.firstOrNull()?.providerId
+            ?: bindings.firstOrNull()?.providerId
             ?: return Result.error("Locked category context is unavailable.")
         val result = unlockParentalCategory(
             UnlockParentalCategoryCommand(
                 providerId = providerId,
-                categoryId = category.id,
+                // A combined category's own id stands for no provider category.
+                categoryId = bindings.firstOrNull()?.categoryId ?: category.id,
                 pin = pin
             )
         )
         if (result is Result.Success) {
+            if (bindings.isNotEmpty()) {
+                // Every member category, and the combined id for the lock shown on the category itself.
+                bindings.groupBy { it.providerId }.forEach { (memberId, members) ->
+                    parentalControlManager.unlockCategories(
+                        memberId,
+                        members.map { it.categoryId }.toSet() + kotlin.math.abs(category.id)
+                    )
+                }
+                unlockedCombinedCategoryId = category.id
+            }
             selectCategory(category)
         }
         return result
