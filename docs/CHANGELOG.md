@@ -360,6 +360,7 @@ All notable product changes are recorded in this document.
 - Jellyfin users without a password can now be added, and passwords that start or end with a space work.
 - Changing the Jellyfin user or server now asks for the password again instead of silently staying signed in as the old account.
 - A short Wi-Fi drop no longer cancels Jellyfin Quick Connect while you are typing the code.
+- Restoring a backup made by a newer app version now says the version is not supported.
 
 ## [1.3.0]
 

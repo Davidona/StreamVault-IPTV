@@ -38,6 +38,8 @@ import com.streamvault.data.mapper.toDomain
 import com.streamvault.data.provider.toProviderSnapshot
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.data.security.CredentialCrypto
+import com.streamvault.domain.manager.BackupImportIssue
+import com.streamvault.domain.manager.findBackupImportIssue
 import com.streamvault.domain.manager.BackupData
 import com.streamvault.domain.manager.ActiveLiveSourceBackup
 import com.streamvault.domain.manager.BackupConflictStrategy
@@ -1343,12 +1345,19 @@ class BackupManagerImplTest {
 
     @Test
     fun `inspectBackup rejects unsupported version before reading sections`() = runBlocking {
-        val error = inspectAdmissionFailure(
-            "unsupported-version",
-            """{"version":999,"preferences":{"value":"${"x".repeat(8_193)}"}}"""
+        val context: Context = mock()
+        val contentResolver: ContentResolver = mock()
+        whenever(context.contentResolver).thenReturn(contentResolver)
+        whenever(contentResolver.openInputStream(Uri.parse("content://unsupported-version"))).thenReturn(
+            ByteArrayInputStream("""{"version":999,"preferences":{"value":"${"x".repeat(8_193)}"}}""".toByteArray())
         )
 
-        assertThat(error.reason).isEqualTo(BackupAdmissionReason.UNSUPPORTED_VERSION)
+        val result = backupManagerForValidation(context).inspectBackup("content://unsupported-version")
+
+        val exception = (result as Result.Error).exception
+        assertThat(exception.findBackupImportIssue()).isEqualTo(BackupImportIssue.UNSUPPORTED_VERSION)
+        assertThat((exception?.cause as BackupAdmissionException).reason)
+            .isEqualTo(BackupAdmissionReason.UNSUPPORTED_VERSION)
     }
 
     @Test

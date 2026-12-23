@@ -1323,7 +1323,8 @@ class BackupManagerImpl @Inject constructor(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (e: Exception) {
-            Result.error("Failed to inspect backup: ${e.message}", e)
+            val typed = e.asImportIssue()
+            Result.error("Failed to inspect backup: ${typed.message}", typed)
         } catch (oom: OutOfMemoryError) {
             Result.error(BackupImportIssue.FAILED.englishMessage, BackupImportException(BackupImportIssue.FAILED, cause = oom))
         }
@@ -1745,7 +1746,8 @@ class BackupManagerImpl @Inject constructor(
             throw cancelled
         } catch (e: Exception) {
             android.util.Log.e("BackupManager", "Backup import failed", e)
-            com.streamvault.domain.model.Result.error("Failed to import backup: ${e.message}", e)
+            val typed = e.asImportIssue()
+            com.streamvault.domain.model.Result.error("Failed to import backup: ${typed.message}", typed)
         } catch (oom: OutOfMemoryError) {
             android.util.Log.e("BackupManager", "Backup import ran out of memory")
             com.streamvault.domain.model.Result.error(BackupImportIssue.FAILED.englishMessage, BackupImportException(BackupImportIssue.FAILED, cause = oom))
@@ -7752,6 +7754,14 @@ internal class BackupAdmissionException(
     val reason: BackupAdmissionReason,
     message: String
 ) : IOException(message)
+
+// The parser stops at a newer version header, so this is the only place that can name the reason.
+private fun Exception.asImportIssue(): Exception =
+    if ((this as? BackupAdmissionException)?.reason == BackupAdmissionReason.UNSUPPORTED_VERSION) {
+        BackupImportException(BackupImportIssue.UNSUPPORTED_VERSION, cause = this)
+    } else {
+        this
+    }
 
 private fun Provider.backupIdentity(): Triple<String, String, String> =
     Triple(normalizeProviderServerUrl(serverUrl), username.trim(), stalkerMacAddress.normalizedIdentity())
