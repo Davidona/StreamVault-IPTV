@@ -234,6 +234,7 @@ All notable product changes are recorded in this document.
 - Importing the same backup again while an earlier restore is still waiting for a sync now restores everything again, including providers you deleted in between.
 - Google Drive problems now show a clear message in your language instead of an internal code, and a full Drive is reported as such.
 - Adult categories named in Russian, Arabic, Hebrew, Greek, Chinese, Korean and other languages are now recognised and locked by parental control after the next refresh.
+- Restoring a backup with Replace now asks for the parental PIN, so locks can no longer be removed without it.
 
 ## [1.3.0]
 

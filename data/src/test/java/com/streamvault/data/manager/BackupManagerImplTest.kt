@@ -812,6 +812,81 @@ class BackupManagerImplTest {
     }
 
     @Test
+    fun `replace restore keeps locks while the parental pin is unverified`() = runBlocking {
+        replaceProtectedCategories(parentalVerified = false) { repository ->
+            verify(repository, never()).setCategoryProtection(7L, 61L, ContentType.LIVE, false)
+        }
+    }
+
+    @Test
+    fun `replace restore removes locks once the parental pin is verified`() = runBlocking {
+        replaceProtectedCategories(parentalVerified = true) { repository ->
+            verify(repository).setCategoryProtection(7L, 61L, ContentType.LIVE, false)
+        }
+    }
+
+    private suspend fun replaceProtectedCategories(
+        parentalVerified: Boolean,
+        check: suspend (CategoryRepository) -> Unit
+    ) {
+        val context: Context = mock()
+        val contentResolver: ContentResolver = mock()
+        val providerDao: ProviderDao = mock()
+        val categoryRepository: CategoryRepository = mock()
+        val preferences: PreferencesRepository = mock()
+        val provider = Provider(id = 7L, name = "Playlist", type = ProviderType.M3U, serverUrl = "https://example.com", username = "")
+        val backup = BackupData(
+            protectedCategories = listOf(
+                ProtectedCategoryBackup(
+                    providerServerUrl = provider.serverUrl,
+                    providerUsername = "",
+                    categoryId = 60L,
+                    categoryName = "Adult",
+                    type = ContentType.LIVE,
+                    providerType = ProviderType.M3U
+                )
+            )
+        )
+        whenever(context.contentResolver).thenReturn(contentResolver)
+        whenever(contentResolver.openInputStream(Uri.parse("content://replace-locks"))).thenReturn(
+            ByteArrayInputStream(Gson().toJson(backup).toByteArray())
+        )
+        whenever(providerDao.getAllSync()).thenReturn(listOf(provider.toEntity()))
+        whenever(preferences.hasParentalPinNow()).thenReturn(true)
+        whenever(categoryRepository.getCategories(provider.id)).thenReturn(
+            flowOf(
+                listOf(
+                    Category(id = 60L, name = "Adult", type = ContentType.LIVE),
+                    Category(id = 61L, name = "Locked here", type = ContentType.LIVE, isUserProtected = true)
+                )
+            )
+        )
+
+        val result = backupManagerForValidation(
+            context = context,
+            preferencesRepository = preferences,
+            providerDao = providerDao,
+            categoryRepository = categoryRepository,
+            storedProviders = listOf(provider)
+        ).importConfig(
+            uriString = "content://replace-locks",
+            plan = BackupImportPlan(
+                importPreferences = false,
+                importProviders = false,
+                importSavedLibrary = true,
+                importPlaybackHistory = false,
+                importMultiViewPresets = false,
+                importRecordingSchedules = false,
+                conflictStrategy = BackupConflictStrategy.REPLACE_EXISTING,
+                parentalVerified = parentalVerified
+            )
+        )
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        check(categoryRepository)
+    }
+
+    @Test
     fun `import creates protected category placeholder when provider catalog was deleted`() = runBlocking {
         val context: Context = mock()
         val contentResolver: ContentResolver = mock()

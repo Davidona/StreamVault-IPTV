@@ -1276,15 +1276,15 @@ class ProviderSetupViewModel @Inject constructor(
     }
 
     /**
-     * Confirms the pending import. When the device has a parental PIN and the plan includes
-     * Preferences, the import (which could replace or remove that PIN) needs the current PIN:
+     * Confirms the pending import. When the device has a parental PIN and the plan could loosen
+     * parental controls (change the PIN or remove locks), the import needs the current PIN:
      * the first call without [pin] opens the PIN prompt, and a wrong or locked-out PIN keeps it
      * open with an error.
      */
     fun confirmBackupImport(pin: String? = null) {
         val state = _uiState.value
         if (state.isImportingBackup || state.pendingBackupUri == null) return
-        if (!state.backupImportPlan.importPreferences) {
+        if (!state.backupImportPlan.canLoosenParentalControls) {
             startBackupImport(parentalVerified = false)
             return
         }

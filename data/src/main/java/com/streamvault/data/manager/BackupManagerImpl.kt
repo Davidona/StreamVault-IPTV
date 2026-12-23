@@ -1356,6 +1356,8 @@ class BackupManagerImpl @Inject constructor(
                 return@withContext com.streamvault.domain.model.Result.error(BackupImportIssue.CHECKSUM_MISMATCH.englishMessage, BackupImportException(BackupImportIssue.CHECKSUM_MISMATCH))
             }
             val backupData = rawBackupData.withLegacyProviderProjection()
+            // Read before any section runs: restoring preferences can install a PIN from the backup.
+            val mayRemoveLocks = plan.parentalVerified || preferencesRepository.hasParentalPinNow() != true
 
             val restoreKey = buildRestoreKey(rawBackupData, plan)
             var checkpoint = loadOrCreateCheckpoint(restoreKey)
@@ -1408,7 +1410,8 @@ class BackupManagerImpl @Inject constructor(
                         backupData = backupData,
                         plan = plan,
                         initialStoredProviders = storedProviders,
-                        localPlaylistContent = rawBackupData.localPlaylistContentByIdentity()
+                        localPlaylistContent = rawBackupData.localPlaylistContentByIdentity(),
+                        mayRemoveLocks = mayRemoveLocks
                     )
                 } catch (cancelled: CancellationException) {
                     // The Room section is transactional, so nothing was committed; the checkpoint stays RUNNING.
@@ -1692,7 +1695,8 @@ class BackupManagerImpl @Inject constructor(
                 backupData = backupData,
                 plan = plan,
                 restoreKey = restoreKey,
-                storedProviders = storedProviders
+                storedProviders = storedProviders,
+                mayRemoveLocks = mayRemoveLocks
             )
             if (queuedRestore != null) {
                 pendingBackupRestoreCoordinator?.applyGlobal()
@@ -3616,7 +3620,8 @@ class BackupManagerImpl @Inject constructor(
         backupData: BackupData,
         plan: BackupImportPlan,
         restoreKey: String,
-        storedProviders: List<Provider>
+        storedProviders: List<Provider>,
+        mayRemoveLocks: Boolean
     ): QueuedPortableRestore? {
         val legacyProviders = backupData.providers.orEmpty().associate { provider ->
             provider.id to provider.toBackupProviderReference()
@@ -3781,7 +3786,9 @@ class BackupManagerImpl @Inject constructor(
                         persistedContentTypes.forEach { type ->
                             add(RESTORE_SECTION_REPLACE_SCOPE to ReplaceScopePayload(provider, RESTORE_SECTION_FAVORITES, type))
                             add(RESTORE_SECTION_REPLACE_SCOPE to ReplaceScopePayload(provider, RESTORE_SECTION_CUSTOM_GROUPS, type))
-                            add(RESTORE_SECTION_REPLACE_SCOPE to ReplaceScopePayload(provider, RESTORE_SECTION_PROTECTED_CONTENT, type))
+                            if (mayRemoveLocks) {
+                                add(RESTORE_SECTION_REPLACE_SCOPE to ReplaceScopePayload(provider, RESTORE_SECTION_PROTECTED_CONTENT, type))
+                            }
                         }
                         add(RESTORE_SECTION_REPLACE_SCOPE to ReplaceScopePayload(provider, RESTORE_SECTION_MANUAL_EPG, ContentType.LIVE))
                     }
@@ -6359,7 +6366,8 @@ class BackupManagerImpl @Inject constructor(
         backupData: BackupData,
         plan: BackupImportPlan,
         initialStoredProviders: List<Provider>,
-        localPlaylistContent: Map<String, List<String>> = emptyMap()
+        localPlaylistContent: Map<String, List<String>> = emptyMap(),
+        mayRemoveLocks: Boolean
     ): RoomRestoreResult {
         var failedLocalPlaylists = 0
         // Honour the Providers toggle. Portable library/history items do not need the provider rows
@@ -6601,7 +6609,8 @@ class BackupManagerImpl @Inject constructor(
                 unresolvedReferences += restoreSavedLibrary(
                     backupData = backupData,
                     storedProviders = storedProviders,
-                    conflictStrategy = plan.conflictStrategy
+                    conflictStrategy = plan.conflictStrategy,
+                    mayRemoveLocks = mayRemoveLocks
                 )
                 importedSections += BackupSection.SAVED_LIBRARY.english
             } else {
@@ -7026,7 +7035,8 @@ class BackupManagerImpl @Inject constructor(
     private suspend fun restoreSavedLibrary(
         backupData: BackupData,
         storedProviders: List<Provider>,
-        conflictStrategy: BackupConflictStrategy
+        conflictStrategy: BackupConflictStrategy,
+        mayRemoveLocks: Boolean
     ): List<String> {
         val unresolvedReferences = mutableListOf<String>()
         val providerIdMap = resolveProviderIdMap(storedProviders, backupData.providers.orEmpty())
@@ -7220,7 +7230,7 @@ class BackupManagerImpl @Inject constructor(
             }
             val (providerId, type) = scope
             val categories = categoriesByProviderId[providerId].orEmpty()
-            if (conflictStrategy == BackupConflictStrategy.REPLACE_EXISTING) {
+            if (conflictStrategy == BackupConflictStrategy.REPLACE_EXISTING && mayRemoveLocks) {
                 categories.filter { it.type == type && it.isUserProtected && it.id !in categoryIds }
                     .forEach { category ->
                         categoryRepository.setCategoryProtection(

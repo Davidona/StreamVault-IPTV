@@ -578,7 +578,12 @@ data class BackupImportPlan(
      */
     @Transient
     val providerCredentials: List<ProviderCredentials> = emptyList()
-)
+) {
+    /** True when this import could change or remove parental controls, so a set PIN must be asked for. */
+    val canLoosenParentalControls: Boolean
+        get() = importPreferences ||
+            (importSavedLibrary && conflictStrategy == BackupConflictStrategy.REPLACE_EXISTING)
+}
 
 data class BackupExportPlan(
     val exportPreferences: Boolean = true,
