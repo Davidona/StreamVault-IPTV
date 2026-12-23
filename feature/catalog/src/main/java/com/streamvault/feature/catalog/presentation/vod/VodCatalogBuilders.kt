@@ -1,6 +1,7 @@
 ﻿package com.streamvault.feature.catalog.presentation.vod
 
 import com.streamvault.domain.model.Category
+import com.streamvault.domain.model.CombinedVodScope
 import com.streamvault.domain.model.Favorite
 import com.streamvault.feature.catalog.presentation.vod.matchesVodGroupMembership
 
@@ -154,9 +155,13 @@ fun <Item> buildVodSearchCatalog(
     val labels = linkedMapOf<VodCategoryKey, String>()
     providerCategories.forEach { category -> labels[VodCategoryKey.provider(category.id)] = category.oneLineLabel }
     val grouped = linkedMapOf<VodCategoryKey, List<Item>>()
+    // A combined source lists its categories under combined ids, while titles keep their provider's own.
+    val combinedSource = providerCategories.any { CombinedVodScope.isCategory(it.id) }
     enrichedItems
         .groupBy { item ->
-            val categoryId = itemCategoryId(item)
+            val categoryId = itemCategoryId(item)?.let { id ->
+                if (combinedSource) CombinedVodScope.categoryId(itemProviderId(item), id) else id
+            }
             val categoryName = itemCategoryName(item)
             when {
                 categoryId != null -> VodCategoryKey.provider(categoryId).also { key ->
