@@ -450,12 +450,15 @@ class SeriesDetailViewModel @Inject constructor(
             val seasons = combined.series.seasons
             unwatchedCountJob?.cancel()
             countsGroupedEpisodes = true
+            val resume = findResumeEpisode(combined.series)
             _uiState.update {
                 it.copy(
                     series = combined.series,
-                    selectedSeason = seasons.firstOrNull { season -> season.seasonNumber == it.selectedSeason?.seasonNumber }
-                        ?: seasons.firstOrNull(),
-                    resumeEpisode = findResumeEpisode(combined.series),
+                    // Another version may have been watched further: follow resume into its season.
+                    selectedSeason = seasonAfterHistoryChange(
+                        seasons, it.selectedSeason?.seasonNumber, it.resumeEpisode, resume
+                    ),
+                    resumeEpisode = resume,
                     episodeVersions = combined.versions,
                     unwatchedEpisodeCount = countUnwatched(combined.series, episodeHistory)
                 )
@@ -1009,12 +1012,12 @@ private val regularSeasonsFirst: Comparator<Season> =
     compareBy<Season>({ it.seasonNumber <= 0 }, { it.seasonNumber })
 
 /**
- * Season shown when the details open: the season already selected, else the Specials season
- * when resume points into it, else the first regular season, else the first season.
+ * Season shown when the details open: the season already selected, else the one resume points into,
+ * else the first regular season, else the first season.
  */
 internal fun defaultSeason(seasons: List<Season>, selectedSeasonNumber: Int?, resumeEpisode: Episode?): Season? {
     seasons.firstOrNull { it.seasonNumber == selectedSeasonNumber }?.let { return it }
-    resumeEpisode?.takeIf { it.seasonNumber <= 0 }?.let { resume ->
+    resumeEpisode?.let { resume ->
         seasons.firstOrNull { it.seasonNumber == resume.seasonNumber }?.let { return it }
     }
     return seasons.firstOrNull { it.seasonNumber > 0 } ?: seasons.firstOrNull()
