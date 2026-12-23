@@ -103,13 +103,16 @@ internal sealed interface TimeshiftSnapshotEndAction {
 
 internal const val MIN_TIMESHIFT_SNAPSHOT_GROWTH_MS = 1_000L
 
+/** [overshootMs] is how far past the snapshot end a fast-forward aimed. */
 internal fun resolveTimeshiftSnapshotEnd(
     snapshot: LiveTimeshiftSnapshot?,
-    capturedTotalMs: Long
+    capturedTotalMs: Long,
+    overshootMs: Long = 0L
 ): TimeshiftSnapshotEndAction {
     if (snapshot == null) return TimeshiftSnapshotEndAction.ReturnToLive
-    return if (capturedTotalMs - snapshot.capturedEndMs >= MIN_TIMESHIFT_SNAPSHOT_GROWTH_MS) {
-        TimeshiftSnapshotEndAction.ContinueInFreshSnapshot(snapshot.capturedEndMs)
+    val targetMs = snapshot.capturedEndMs + overshootMs
+    return if (capturedTotalMs - targetMs >= MIN_TIMESHIFT_SNAPSHOT_GROWTH_MS) {
+        TimeshiftSnapshotEndAction.ContinueInFreshSnapshot(targetMs)
     } else {
         TimeshiftSnapshotEndAction.ReturnToLive
     }

@@ -176,6 +176,7 @@ All notable product changes are recorded in this document.
 - The guide in the TV's Live Channels app no longer runs out when the app has not been opened for a while.
 - In the TV's Live Channels app, switching to a locked or unavailable channel no longer keeps the previous channel playing.
 - On some HLS channels live rewind no longer stops recording after you return to live.
+- Fast-forwarding near the end of paused live TV no longer jumps to live and skips what you have not watched.
 
 ## [1.3.0]
 

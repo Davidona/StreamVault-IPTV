@@ -149,6 +149,7 @@ import com.streamvault.player.stats.PlayerStatsCollector
 import com.streamvault.player.stats.PlayerTransferByteCounter
 import com.streamvault.player.timeshift.DefaultLiveTimeshiftManager
 import com.streamvault.player.timeshift.LiveTimeshiftBackend
+import com.streamvault.player.timeshift.LiveTimeshiftManager
 import com.streamvault.player.timeshift.LiveTimeshiftSnapshot
 import com.streamvault.player.timeshift.LiveTimeshiftState
 import com.streamvault.player.timeshift.LiveTimeshiftStatus
@@ -429,7 +430,7 @@ class Media3PlayerEngine @Inject constructor(
     override val renderSurfaceType: StateFlow<PlayerRenderSurfaceType> = _renderSurfaceType.asStateFlow()
     private var lastPlaybackSupportSnapshotAtMs = 0L
 
-    private val liveTimeshiftManager = DefaultLiveTimeshiftManager(context, okHttpClient, livePlaybackByteTap)
+    private val liveTimeshiftManager: LiveTimeshiftManager = DefaultLiveTimeshiftManager(context, okHttpClient, livePlaybackByteTap)
     private val timeshiftCleanupScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var timeshiftCleanupJob: Job? = null
     private val _timeshiftState = MutableStateFlow(LiveTimeshiftState())
@@ -1082,7 +1083,11 @@ class Media3PlayerEngine @Inject constructor(
             exoPlayer?.let { player ->
                 val duration = player.duration
                 if (duration != C.TIME_UNSET && player.currentPosition + ms >= duration) {
-                    seekToLiveEdge()
+                    // Media captured after this snapshot was cut continues in a fresh one.
+                    continueAfterTimeshiftSnapshotEnded(
+                        overshootMs = player.currentPosition + ms - duration,
+                        autoPlay = player.playWhenReady
+                    )
                     return
                 }
                 val newPosition = if (duration != C.TIME_UNSET) {
@@ -1372,15 +1377,16 @@ class Media3PlayerEngine @Inject constructor(
      * hand playback back to the live source instead of stopping.
      */
     @MainThread
-    private fun continueAfterTimeshiftSnapshotEnded() {
-        when (val action = resolveTimeshiftSnapshotEnd(activeTimeshiftSnapshot, liveTimeshiftManager.capturedTotalMs())) {
+    private fun continueAfterTimeshiftSnapshotEnded(overshootMs: Long = 0L, autoPlay: Boolean = true) {
+        val capturedTotalMs = liveTimeshiftManager.capturedTotalMs()
+        when (val action = resolveTimeshiftSnapshotEnd(activeTimeshiftSnapshot, capturedTotalMs, overshootMs)) {
             is TimeshiftSnapshotEndAction.ContinueInFreshSnapshot -> {
                 // Only the latest continuation may switch (ENDED plus a play press must not double-prepare).
                 timeshiftTransitionGeneration++
                 _playbackState.value = PlaybackState.BUFFERING
                 switchToTimeshiftSnapshot(
                     positionMs = null,
-                    autoPlay = true,
+                    autoPlay = autoPlay,
                     positionForSnapshot = { snapshot -> snapshot.snapshotPositionFor(action.capturedPositionMs) },
                     onSnapshotUnavailable = { seekToLiveEdge() }
                 )
