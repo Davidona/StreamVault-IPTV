@@ -47,4 +47,21 @@ class SportsEventParserMatchupTest {
         assertThat(SportsEventParser.extractMatchup("Alpha v Beta")).isEqualTo("Alpha" to "Beta")
         assertThat(SportsEventParser.extractMatchup("Alpha @ Beta")).isEqualTo("Alpha" to "Beta")
     }
+
+    @Test
+    fun `womens and youth sides keep their marker and are not the senior teams`() {
+        assertThat(SportsEventParser.extractMatchup("Arsenal (W) vs Chelsea (W)"))
+            .isEqualTo("Arsenal (W)" to "Chelsea (W)")
+        assertThat(SportsEventParser.extractMatchup("Arsenal vs Chelsea (U21) [HD]"))
+            .isEqualTo("Arsenal" to "Chelsea (U21)")
+        assertThat(SportsEventParser.extractMatchup("Arsenal vs Chelsea (England)"))
+            .isEqualTo("Arsenal" to "Chelsea")
+        assertThat(SportsEventParser.canonicalCompetitor("Arsenal (W)"))
+            .isEqualTo(SportsEventParser.canonicalCompetitor("Arsenal Women"))
+        assertThat(SportsEventParser.canonicalCompetitor("Arsenal (W)")).isNotEqualTo("arsenal")
+        assertThat(SportsEventParser.canonicalCompetitor("Chelsea U-21"))
+            .isEqualTo(SportsEventParser.canonicalCompetitor("Chelsea (U21)"))
+        assertThat(SportsEventParser.canonicalCompetitor("Man Utd (W)")).isEqualTo("manchester united women")
+        assertThat(SportsAliasRegistry.aliasesForCanonical("arsenal women")).contains("arsenal w")
+    }
 }

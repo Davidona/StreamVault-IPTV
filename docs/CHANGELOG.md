@@ -161,6 +161,7 @@ All notable product changes are recorded in this document.
 - With TheSportsDB, matches that ended after extra time or penalties, or were postponed or abandoned, are no longer shown as live.
 - With OpenLigaDB, a postponed or delayed match is no longer shown as LIVE; it says "Started, not confirmed" until there is a result. Goals appear sooner while a match is on.
 - Match cards no longer show codes such as "TIMED" or "NS"; they show "Finished", "Postponed" and so on in your language, with the match clock.
+- Women's and youth matches keep their "(W)" or "(U21)" marker and no longer get the senior match's score.
 
 ## [1.3.0]
 
