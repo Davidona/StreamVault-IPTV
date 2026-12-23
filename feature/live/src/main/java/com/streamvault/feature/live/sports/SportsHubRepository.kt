@@ -32,7 +32,6 @@ import com.streamvault.domain.sports.provider.SportsSourceRef
 import javax.inject.Inject
 import javax.inject.Singleton
 import java.time.Instant
-import java.time.Duration
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.async
@@ -489,7 +488,7 @@ internal class SportsHubRepository @Inject constructor(
                         )
                         withContext(Dispatchers.Main.immediate) {
                             publishEvents(
-                                resolved.mapNotNull { it.toSportsHubEvent() }, range, now, window,
+                                resolved.mapNotNull { it.toSportsHubEvent(now) }, range, now, window,
                                 isSuperseded = publishOrder::isProvisionalSuperseded,
                             )
                         }
@@ -535,7 +534,7 @@ internal class SportsHubRepository @Inject constructor(
                         now = Instant.ofEpochMilli(now),
                 )
                 withContext(Dispatchers.Main.immediate) {
-                    publishEvents(catalogResolved.mapNotNull { it.toSportsHubEvent() }, range, now, window)
+                    publishEvents(catalogResolved.mapNotNull { it.toSportsHubEvent(now) }, range, now, window)
                 }
                 val providerResolved = withTimeoutOrNull(ENRICHMENT_TIMEOUT_MS) {
                     sportsProviderEventSourceRouter.enrichBroadcasters(
@@ -550,7 +549,7 @@ internal class SportsHubRepository @Inject constructor(
                 )
                 val resolved = providerResolved.mapNotNull { resolved ->
                     currentCoroutineContext().ensureActive()
-                    resolved.toSportsHubEvent()?.takeIf { event ->
+                    resolved.toSportsHubEvent(now)?.takeIf { event ->
                         eventMatchesRange(event, range, now, window)
                     }?.let { event ->
                         val resolvedEvent = if (event.broadcasts.none { it.channel.streamUrl.isNotBlank() }) {
@@ -614,7 +613,7 @@ internal class SportsHubRepository @Inject constructor(
                     itemCount = baseEvents.size,
                     groupCount = sourcedScoreEvents.size,
                 )
-                resolved.mapNotNull { it.toSportsHubEvent() }
+                resolved.mapNotNull { it.toSportsHubEvent(now) }
             }
             val eventCatalogs = listOf(
                 reusableProviderEvents,
@@ -757,7 +756,7 @@ internal class SportsHubRepository @Inject constructor(
         sportsProviderExtraDetailsRouter.load(event)
     }
 
-    private fun SportsResolvedEvent.toSportsHubEvent(): SportsEvent? {
+    private fun SportsResolvedEvent.toSportsHubEvent(now: Long): SportsEvent? {
         val local = epgEvent
         if (local != null) {
             val resolvedLeague = provenance.league?.value?.name?.takeIf(String::isNotBlank) ?: local.league
@@ -784,23 +783,25 @@ internal class SportsHubRepository @Inject constructor(
                 ?.joinToString(" vs ") { it.name }
             ?: return null
         val startTime = eventStart.toEpochMilli()
-        val endTime = providerEvent.eventEnd?.toEpochMilli() ?: when (providerEvent.status?.state) {
+        val league = providerEvent.league?.name?.takeIf(String::isNotBlank)
+        val sport = SportsProgrammeClassifier.sportForProvider(
+            providerEvent.sport ?: providerEvent.league?.sport, league,
+        ).takeUnless { it == SportType.UNKNOWN } ?: SportType.OTHER
+        val state = providerEvent.status?.state
+        val endTime = providerEvent.eventEnd?.toEpochMilli() ?: when (state) {
             com.streamvault.domain.sports.provider.ProviderGameState.FINAL,
             com.streamvault.domain.sports.provider.ProviderGameState.CANCELLED,
             com.streamvault.domain.sports.provider.ProviderGameState.POSTPONED -> startTime + 1L
-            else -> eventStart.plus(PROVIDER_EVENT_DEFAULT_DURATION).toEpochMilli()
+            else -> assumedSportsEndTime(startTime, sport, state, now)
         }
         val safeEndTime = endTime.coerceAtLeast(startTime + MIN_PROVIDER_EVENT_DURATION_MS)
-        val league = providerEvent.league?.name?.takeIf(String::isNotBlank)
         return SportsEvent(
             id = id,
             title = title,
             league = league,
             categoryLabel = null,
             description = "",
-            sport = SportsProgrammeClassifier.sportForProvider(
-                providerEvent.sport ?: providerEvent.league?.sport, league,
-            ).takeUnless { it == SportType.UNKNOWN } ?: SportType.OTHER,
+            sport = sport,
             startTime = startTime,
             endTime = safeEndTime,
             broadcasts = emptyList(),
@@ -1204,6 +1205,5 @@ internal class SportsHubRepository @Inject constructor(
         const val MAX_EVENT_INDEX_ENTRIES = 8
         const val PROVIDER_EVENT_LOOKBACK_MS = 18 * 60 * 60_000L
         const val MIN_PROVIDER_EVENT_DURATION_MS = 30 * 60_000L
-        val PROVIDER_EVENT_DEFAULT_DURATION: Duration = Duration.ofHours(6)
     }
 }

@@ -1435,5 +1435,7 @@ internal fun formatEventTime(event: SportsEvent, showDate: Boolean): String {
     } else {
         0
     }
-    return DateUtils.formatDateRange(LocalContext.current, event.startTime, event.endTime, flags)
+    // An equal start and end shows the start alone, never an end the provider did not give.
+    val end = if (event.hasKnownEnd) event.endTime else event.startTime
+    return DateUtils.formatDateRange(LocalContext.current, event.startTime, end, flags)
 }

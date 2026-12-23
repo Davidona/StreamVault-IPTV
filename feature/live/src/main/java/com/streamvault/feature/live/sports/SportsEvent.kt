@@ -198,6 +198,32 @@ internal fun sportsTimeInRange(
     SportsTimeRange.UPCOMING -> startTime >= windowStart && startTime < windowEnd
 }
 
+/** False when the provider gave no end and [SportsEvent.endTime] is only the app's assumption. */
+internal val SportsEvent.hasKnownEnd: Boolean
+    get() = rawProgrammeRefs.isNotEmpty() || provenance.timing.eventEnd != null ||
+        provenance.timing.broadcastEnd != null
+
+/**
+ * The end assumed for a provider's game that has none: the usual length of the sport. A game the
+ * provider still reports as going on (extra time, a delay) keeps running a little past [now].
+ */
+internal fun assumedSportsEndTime(start: Long, sport: SportType, state: ProviderGameState?, now: Long): Long {
+    val minutes = when (sport) {
+        SportType.FOOTBALL, SportType.RUGBY, SportType.HANDBALL -> 150L
+        SportType.BASKETBALL, SportType.HOCKEY, SportType.VOLLEYBALL, SportType.MOTORSPORT -> 180L
+        SportType.AMERICAN_FOOTBALL, SportType.BASEBALL, SportType.TENNIS -> 240L
+        SportType.MMA, SportType.BOXING, SportType.SNOOKER, SportType.DARTS -> 300L
+        SportType.CYCLING -> 360L
+        SportType.CRICKET, SportType.GOLF -> 480L
+        SportType.OTHER, SportType.UNKNOWN -> 240L
+    }
+    val usualEnd = start + minutes * 60_000L
+    val stillGoing = state == ProviderGameState.LIVE || state == ProviderGameState.SUSPENDED ||
+        state == ProviderGameState.DELAYED
+    // A state that was never closed must not keep a game on for days.
+    return if (stillGoing && now - start < 12 * 60 * 60_000L) maxOf(usualEnd, now + 30 * 60_000L) else usualEnd
+}
+
 internal fun SportsEvent.matches(filter: SportsSportFilter): Boolean = when (filter) {
     SportsSportFilter.ALL -> true
     SportsSportFilter.FOOTBALL -> sport == SportType.FOOTBALL

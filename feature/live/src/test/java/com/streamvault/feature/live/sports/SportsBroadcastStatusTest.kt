@@ -51,6 +51,19 @@ class SportsBroadcastStatusTest {
             .inRange(SportsTimeRange.TODAY, now = 5_000L)).isFalse()
     }
 
+    @Test
+    fun aMissingEndIsAssumedBySportAndNotPresentedAsKnown() {
+        val hour = 3_600_000L
+        assertThat(assumedSportsEndTime(0L, SportType.FOOTBALL, ProviderGameState.SCHEDULED, 0L))
+            .isEqualTo(5 * hour / 2)
+        // Extra time: still live past the usual end.
+        assertThat(assumedSportsEndTime(0L, SportType.FOOTBALL, ProviderGameState.LIVE, 3 * hour))
+            .isGreaterThan(3 * hour)
+        assertThat(assumedSportsEndTime(0L, SportType.FOOTBALL, ProviderGameState.LIVE, 24 * hour))
+            .isEqualTo(5 * hour / 2)
+        assertThat(providerOnly(1_000L, 1_100L, ProviderGameState.SCHEDULED).hasKnownEnd).isFalse()
+    }
+
     private fun SportsEvent.inRange(range: SportsTimeRange, now: Long, startOfToday: Long = 0L) =
         isInRange(range, now, startOfToday, windowStart = now, windowEnd = startOfToday + 100_000L)
 
