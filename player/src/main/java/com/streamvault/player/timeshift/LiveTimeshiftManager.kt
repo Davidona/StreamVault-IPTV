@@ -204,24 +204,35 @@ internal class DefaultLiveTimeshiftManager internal constructor(
     }
 
     override fun onTrimMemory(level: Int) {
-        if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL) {
-            scope.launch {
-                mutex.withLock {
-                    val session = activeSession ?: return@withLock
-                    if (session.backend == LiveTimeshiftBackend.MEMORY) {
-                        stopSessionLocked()
-                        _state.value = _state.value.copy(
-                            status = LiveTimeshiftStatus.FAILED,
-                            message = text(R.string.player_timeshift_low_memory)
-                        )
-                    }
-                }
-            }
+        // Not ">= RUNNING_CRITICAL": UI_HIDDEN and BACKGROUND are higher numbers, and only say that
+        // the app left the screen.
+        if (level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL ||
+            level >= ComponentCallbacks2.TRIM_MEMORY_COMPLETE
+        ) {
+            releaseMemoryBuffer()
         }
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) = Unit
-    override fun onLowMemory() = Unit
+
+    /** Android 14 and later send no RUNNING or COMPLETE trim levels; this is still delivered. */
+    override fun onLowMemory() = releaseMemoryBuffer()
+
+    private fun releaseMemoryBuffer() {
+        scope.launch {
+            mutex.withLock {
+                val session = activeSession ?: return@withLock
+                if (session.backend == LiveTimeshiftBackend.MEMORY) {
+                    stopSessionLocked()
+                    _state.value = _state.value.copy(
+                        status = LiveTimeshiftStatus.FAILED,
+                        message = text(R.string.player_timeshift_low_memory),
+                        bufferReleased = true
+                    )
+                }
+            }
+        }
+    }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val mutex = Mutex()

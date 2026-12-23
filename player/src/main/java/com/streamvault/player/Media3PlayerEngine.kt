@@ -1333,7 +1333,10 @@ class Media3PlayerEngine @Inject constructor(
     }
 
     @MainThread
-    override fun seekToLiveEdge() {
+    override fun seekToLiveEdge() = returnToLive(autoPlay = true)
+
+    @MainThread
+    private fun returnToLive(autoPlay: Boolean) {
         val liveInfo = activeLiveTimeshiftStreamInfo ?: return
         val wasSnapshot = isPlayingTimeshiftSnapshot
         val leftSnapshot = activeTimeshiftSnapshot
@@ -1342,7 +1345,7 @@ class Media3PlayerEngine @Inject constructor(
             exoPlayer?.stop()
             exoPlayer?.clearMediaItems()
         }
-        prepareInternal(liveInfo, preserveRetryState = false, seekPositionMs = null, autoPlay = true)
+        prepareInternal(liveInfo, preserveRetryState = false, seekPositionMs = null, autoPlay = autoPlay)
         syncTimeshiftState()
         if (wasSnapshot) {
             scope.launch {
@@ -2979,11 +2982,14 @@ class Media3PlayerEngine @Inject constructor(
             val snapshot = liveTimeshiftManager.createSnapshot()
             // A zap, stop, explicit prepare, or "go live" happened while the snapshot was cut.
             if (generation != timeshiftTransitionGeneration || activeLiveTimeshiftStreamInfo !== liveInfo) return@launch
-            if (snapshot == null) {
+            // A buffer released for memory meanwhile took the snapshot's files with it.
+            val released = liveTimeshiftManager.state.value.bufferReleased
+            if (snapshot == null || released) {
                 if (onSnapshotUnavailable != null) {
                     onSnapshotUnavailable()
                 } else {
-                    syncTimeshiftState(messageOverride = context.getLocalizedPlayerString(R.string.player_timeshift_still_buffering))
+                    val stillBuffering = context.getLocalizedPlayerString(R.string.player_timeshift_still_buffering)
+                    syncTimeshiftState(messageOverride = stillBuffering.takeUnless { released })
                 }
                 return@launch
             }
@@ -3017,6 +3023,11 @@ class Media3PlayerEngine @Inject constructor(
         playbackLoadControl?.setMemoryTimeshiftActive(managerState.isMemoryTimeshiftHoldingMedia())
         if (!managerState.enabled) {
             _timeshiftState.value = managerState
+            return
+        }
+        if (managerState.bufferReleased && isPlayingTimeshiftSnapshot) {
+            // The snapshot's files are gone. A paused or hidden player must not start playing.
+            returnToLive(autoPlay = exoPlayer?.playWhenReady == true)
             return
         }
         val player = exoPlayer

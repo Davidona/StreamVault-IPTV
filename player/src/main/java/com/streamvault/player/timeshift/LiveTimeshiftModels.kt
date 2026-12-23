@@ -65,7 +65,9 @@ data class LiveTimeshiftState(
     val liveEdgePositionMs: Long = 0L,
     val currentOffsetFromLiveMs: Long = 0L,
     val bufferedDurationMs: Long = 0L,
-    val message: String? = null
+    val message: String? = null,
+    /** The buffer was dropped to free memory; a snapshot still loaded has lost its files. */
+    val bufferReleased: Boolean = false
 ) {
     val canSeekToLive: Boolean = supported && currentOffsetFromLiveMs > 1_000L
     val isActive: Boolean = enabled && supported && status != LiveTimeshiftStatus.DISABLED && status != LiveTimeshiftStatus.UNSUPPORTED

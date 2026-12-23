@@ -179,6 +179,7 @@ All notable product changes are recorded in this document.
 - Fast-forwarding near the end of paused live TV no longer jumps to live and skips what you have not watched.
 - After a long pause on live TV the time behind live is shown correctly and Go to live stays available.
 - Pausing live TV on MPEG-TS channels now keeps recording, so pressing Play continues where you paused instead of jumping to live.
+- Pressing Home or turning the screen off no longer erases the live rewind buffer or reports low memory.
 
 ## [1.3.0]
 
