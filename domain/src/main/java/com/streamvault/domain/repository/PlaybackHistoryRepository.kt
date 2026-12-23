@@ -3,6 +3,7 @@ package com.streamvault.domain.repository
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.Result
+import com.streamvault.domain.model.SeriesWatchState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -31,6 +32,8 @@ interface PlaybackHistoryRepository {
             rows.filter { it.contentType != ContentType.LIVE }
         }
     fun getUnwatchedCount(providerId: Long, seriesId: Long): Flow<Int>
+    /** For lists filtered in memory; [seriesIds] may come from several providers. */
+    suspend fun getSeriesWatchState(seriesIds: List<Long>): SeriesWatchState = SeriesWatchState()
     /** Exact provider/series match, including progress waiting to be flushed. */
     suspend fun getLatestEpisodeHistoryForSeries(providerId: Long, seriesId: Long): PlaybackHistory? = null
     suspend fun getPlaybackHistory(

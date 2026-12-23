@@ -4319,6 +4319,39 @@ interface VirtualGroupDao {
 @Dao
 @RewriteQueriesToDropUnusedColumns
 interface PlaybackHistoryDao {
+    /** Series of [seriesIds] with a series or episode entry stopped part way, as the library's In progress filter. */
+    @Query(
+        """
+        SELECT h.content_id FROM playback_history h
+        WHERE h.content_type = 'SERIES' AND h.content_id IN (:seriesIds) AND h.resume_position_ms > 0
+          AND h.watched_status NOT IN ('COMPLETED_AUTO', 'COMPLETED_MANUAL')
+          AND (h.total_duration_ms <= 0 OR h.resume_position_ms < CAST(h.total_duration_ms * 0.95 AS INTEGER))
+        UNION
+        SELECT e.series_id FROM episodes e
+        JOIN playback_history h ON h.content_id = e.id AND h.content_type = 'SERIES_EPISODE' AND h.provider_id = e.provider_id
+        WHERE e.series_id IN (:seriesIds) AND h.resume_position_ms > 0
+          AND h.watched_status NOT IN ('COMPLETED_AUTO', 'COMPLETED_MANUAL')
+          AND (h.total_duration_ms <= 0 OR h.resume_position_ms < CAST(h.total_duration_ms * 0.95 AS INTEGER))
+        """
+    )
+    suspend fun getInProgressSeriesIds(seriesIds: List<Long>): List<Long>
+
+    /** Series of [seriesIds] that have episodes and no unfinished one. */
+    @Query(
+        """
+        SELECT e.series_id FROM episodes e
+        WHERE e.series_id IN (:seriesIds)
+        GROUP BY e.series_id
+        HAVING COUNT(*) = SUM(CASE WHEN EXISTS (
+            SELECT 1 FROM playback_history h
+            WHERE h.content_id = e.id AND h.content_type = 'SERIES_EPISODE' AND h.provider_id = e.provider_id
+              AND (h.watched_status IN ('COMPLETED_AUTO', 'COMPLETED_MANUAL')
+                OR (h.total_duration_ms > 0 AND h.resume_position_ms >= CAST(h.total_duration_ms * 0.95 AS INTEGER)))
+        ) THEN 1 ELSE 0 END)
+        """
+    )
+    suspend fun getFullyWatchedSeriesIds(seriesIds: List<Long>): List<Long>
+
     @Query("SELECT * FROM playback_history WHERE provider_id = :providerId AND series_id = :seriesId AND content_type = 'SERIES_EPISODE' ORDER BY last_watched_at DESC, content_id DESC LIMIT 1")
     suspend fun getLatestEpisodeHistoryForSeries(providerId: Long, seriesId: Long): PlaybackHistoryEntity?
 

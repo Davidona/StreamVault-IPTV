@@ -1,5 +1,6 @@
 ﻿package com.streamvault.feature.catalog.presentation.series
 
+import com.streamvault.domain.model.SeriesWatchState
 import com.streamvault.domain.usecase.isPlaybackFinished
 import com.streamvault.domain.util.SearchQueryRules
 import com.streamvault.domain.util.releaseOrder
@@ -1917,20 +1918,22 @@ class SeriesViewModel @Inject constructor(
     private fun Series.rawSeriesIdsForActions(): List<Long> =
         variants.map { it.rawSeriesId }.ifEmpty { listOf(selectedRawSeriesId()) }
 
-    private fun applyLocalBrowseToSeries(
+    private suspend fun applyLocalBrowseToSeries(
         items: List<Series>,
         history: List<PlaybackHistory>,
         filterType: LibraryFilterType,
         sortBy: LibrarySortBy,
         query: String
     ): List<Series> {
-        val historyKeys = history.mapTo(mutableSetOf()) { it.seriesId ?: it.contentId }
-        val completedSeriesIds = history
-            .filter { ph ->
-                ph.contentType == ContentType.SERIES_EPISODE && ph.isPlaybackFinished()
-            }
-            .mapNotNullTo(mutableSetOf()) { it.seriesId }
+        // The same rules as the database filters. Asked only when needed, in grouped queries.
+        val watchState = if (filterType == LibraryFilterType.IN_PROGRESS || filterType == LibraryFilterType.UNWATCHED) {
+            playbackHistoryRepository.getSeriesWatchState(items.flatMap { it.rawSeriesIdsForActions() })
+        } else {
+            SeriesWatchState()
+        }
+        // Movie ids are a separate set of numbers and must not count here.
         val lastWatchedAtById = history
+            .filter { it.contentType == ContentType.SERIES || it.contentType == ContentType.SERIES_EPISODE }
             .groupBy { it.seriesId ?: it.contentId }
             .mapValues { (_, entries) -> entries.maxOf { it.lastWatchedAt } }
         val normalizedQuery = SearchTextNormalizer.normalize(query.trim())
@@ -1946,8 +1949,12 @@ class SeriesViewModel @Inject constructor(
         val filtered = when (filterType) {
             LibraryFilterType.ALL -> searched
             LibraryFilterType.FAVORITES -> searched.filter { it.isFavorite }
-            LibraryFilterType.IN_PROGRESS -> searched.filter { it.id in historyKeys }
-            LibraryFilterType.UNWATCHED -> searched.filter { it.id !in completedSeriesIds }
+            LibraryFilterType.IN_PROGRESS -> searched.filter { series ->
+                series.rawSeriesIdsForActions().any { it in watchState.inProgressIds }
+            }
+            LibraryFilterType.UNWATCHED -> searched.filter { series ->
+                series.rawSeriesIdsForActions().any { it !in watchState.fullyWatchedIds }
+            }
             LibraryFilterType.RECENTLY_UPDATED -> searched.filter { seriesUpdatedScore(it) > 0L }
             LibraryFilterType.TOP_RATED -> searched.filter { it.rating > 0f }
         }

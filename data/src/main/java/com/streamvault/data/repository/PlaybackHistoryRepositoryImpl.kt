@@ -12,6 +12,7 @@ import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.PlaybackWatchedStatus
 import com.streamvault.domain.model.Result
+import com.streamvault.domain.model.SeriesWatchState
 import com.streamvault.domain.repository.PlaybackHistoryRepository
 import com.streamvault.domain.sync.progress.RemoteProgressChange
 import com.streamvault.domain.sync.progress.RemoteProgressApplyResult
@@ -147,6 +148,15 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
             providerId = providerId,
             seriesId = seriesId,
             completionThreshold = DEFAULT_PLAYBACK_COMPLETION_THRESHOLD
+        )
+    }
+
+    override suspend fun getSeriesWatchState(seriesIds: List<Long>): SeriesWatchState {
+        // Chunks of 400: one statement binds the list twice, and old SQLite allows 999 values.
+        val chunks = seriesIds.distinct().chunked(400)
+        return SeriesWatchState(
+            inProgressIds = chunks.flatMapTo(mutableSetOf()) { dao.getInProgressSeriesIds(it) },
+            fullyWatchedIds = chunks.flatMapTo(mutableSetOf()) { dao.getFullyWatchedSeriesIds(it) }
         )
     }
 

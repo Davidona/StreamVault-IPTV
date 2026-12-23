@@ -211,6 +211,7 @@ All notable product changes are recorded in this document.
 - Searching Movies or Series in a combined source no longer mixes two providers' categories in one row or opens empty rows.
 - Going back from a movie or series page no longer drops the lower category rows and throws you higher up the Movies or Series screen.
 - An open movie or series category now updates after you watch something or change the catalog, for example "Unwatched" drops a film you finished.
+- The "In progress" and "Unwatched" filters in Favorites, groups, Trakt lists and unified VOD now treat series correctly, for example a show with one watched episode stays under "Unwatched".
 
 ## [1.3.0]
 

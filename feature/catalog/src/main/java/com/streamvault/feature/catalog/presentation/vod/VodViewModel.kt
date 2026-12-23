@@ -3,6 +3,7 @@
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.streamvault.domain.model.SeriesWatchState
 import com.streamvault.domain.model.VodViewMode
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.model.CatalogLayout
@@ -846,7 +847,7 @@ class VodViewModel @Inject constructor(
     }
 
 
-    private fun applyBrowse(
+    private suspend fun applyBrowse(
         items: List<VodCatalogItem>,
         history: List<PlaybackHistory>,
         filterType: LibraryFilterType,
@@ -854,13 +855,35 @@ class VodViewModel @Inject constructor(
         query: String
     ): List<VodCatalogItem> {
         val normalizedQuery = SearchTextNormalizer.normalize(query.trim())
-        val historyIds = history.mapTo(mutableSetOf()) { it.seriesId ?: it.contentId }
-        val completedIds = history
-            .filter { it.isPlaybackFinished() }
-            .mapTo(mutableSetOf()) { it.seriesId ?: it.contentId }
-        val lastWatchedAtById = history
+        // Movies and series have separate ids, so history is kept apart by type.
+        val (seriesHistory, movieHistory) = history
+            .filter { it.contentType != ContentType.LIVE }
+            .partition { it.contentType == ContentType.SERIES || it.contentType == ContentType.SERIES_EPISODE }
+        val finishedMovieIds = movieHistory.filter { it.isPlaybackFinished() }.mapTo(mutableSetOf()) { it.contentId }
+        val startedMovieIds = movieHistory.filter { it.resumePositionMs > 0L }.mapTo(mutableSetOf()) { it.contentId }
+        val movieLastWatchedAt = movieHistory.associate { it.contentId to it.lastWatchedAt }
+        val seriesLastWatchedAt = seriesHistory
             .groupBy { it.seriesId ?: it.contentId }
             .mapValues { (_, entries) -> entries.maxOf { it.lastWatchedAt } }
+        val watchState = if (filterType == LibraryFilterType.IN_PROGRESS || filterType == LibraryFilterType.UNWATCHED) {
+            playbackHistoryRepository.getSeriesWatchState(
+                items.filterIsInstance<VodCatalogItem.SeriesItem>().map { it.series.id }
+            )
+        } else {
+            SeriesWatchState()
+        }
+        fun inProgress(item: VodCatalogItem): Boolean = when (item) {
+            is VodCatalogItem.MovieItem -> item.movie.id in startedMovieIds && item.movie.id !in finishedMovieIds
+            is VodCatalogItem.SeriesItem -> item.series.id in watchState.inProgressIds
+        }
+        fun unwatched(item: VodCatalogItem): Boolean = when (item) {
+            is VodCatalogItem.MovieItem -> item.movie.id !in startedMovieIds && item.movie.id !in finishedMovieIds
+            is VodCatalogItem.SeriesItem -> item.series.id !in watchState.fullyWatchedIds
+        }
+        fun lastWatchedAt(item: VodCatalogItem): Long = when (item) {
+            is VodCatalogItem.MovieItem -> movieLastWatchedAt[item.movie.id]
+            is VodCatalogItem.SeriesItem -> seriesLastWatchedAt[item.series.id]
+        } ?: 0L
         val searched = if (normalizedQuery.isBlank()) items else items.filter { item ->
             when (item) {
                 is VodCatalogItem.MovieItem -> SearchTextNormalizer.normalize(item.movie.name).contains(normalizedQuery) ||
@@ -874,8 +897,8 @@ class VodViewModel @Inject constructor(
         val filtered = when (filterType) {
             LibraryFilterType.ALL -> searched
             LibraryFilterType.FAVORITES -> searched.filter(::isFavorite)
-            LibraryFilterType.IN_PROGRESS -> searched.filter { item -> item.historyId in historyIds }
-            LibraryFilterType.UNWATCHED -> searched.filter { item -> item.historyId !in completedIds }
+            LibraryFilterType.IN_PROGRESS -> searched.filter(::inProgress)
+            LibraryFilterType.UNWATCHED -> searched.filter(::unwatched)
             LibraryFilterType.RECENTLY_UPDATED -> searched.filter { it.sortTimestamp > 0L }
             LibraryFilterType.TOP_RATED -> searched.filter { it.rating > 0f }
         }
@@ -888,7 +911,7 @@ class VodViewModel @Inject constructor(
             LibrarySortBy.UPDATED -> filtered.sortedByDescending(VodCatalogItem::sortTimestamp)
             LibrarySortBy.RATING -> filtered.sortedByDescending { it.rating }
             LibrarySortBy.WATCH_COUNT -> filtered.sortedWith(
-                compareByDescending<VodCatalogItem> { lastWatchedAtById[it.historyId] ?: 0L }
+                compareByDescending<VodCatalogItem> { lastWatchedAt(it) }
                     .thenBy { it.title }
                     .thenBy { it.historyId }
             )
