@@ -909,7 +909,8 @@ class M3uParser {
             if (separator <= 0) return emptyMap()
             val name = decodeSuffixComponent(part.substring(0, separator).trim())
             val value = decodeSuffixComponent(part.substring(separator + 1).trim())
-            if (name.isEmpty() || value.isEmpty()) return emptyMap()
+            // An empty option such as `Referer=` is skipped; the others still apply.
+            if (name.isEmpty() || value.isEmpty()) return@forEach
             result[name] = value
         }
         return result

@@ -141,6 +141,20 @@ class M3uParserTest {
     }
 
     @Test
+    fun `parse_pipeHeadersOnStreamUrl_skipsAnEmptyOption`() {
+        val m3u = """
+            #EXTM3U
+            #EXTINF:-1,News
+            https://stream.example.com/news.m3u8|User-Agent=VLC&Referer=
+        """.trimIndent()
+
+        val entry = parseEntries(m3u).single()
+
+        assertThat(entry.url).isEqualTo("https://stream.example.com/news.m3u8")
+        assertThat(entry.userAgent).isEqualTo("VLC")
+    }
+
+    @Test
     fun `parse_pipeHeadersOnStreamUrl_keepsAdditionalHeaders`() {
         val m3u = """
             #EXTM3U
