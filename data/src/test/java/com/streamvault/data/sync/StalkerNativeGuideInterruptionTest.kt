@@ -163,6 +163,23 @@ class StalkerNativeGuideInterruptionTest {
         assertThat(fixture.requestedChannelIds).hasSize(96)
     }
 
+    @Test
+    fun `guide refresh keeps finished programmes and replaces overlapping ones`() = runTest {
+        val fixture = Fixture(bulkFailsAfterPrefix = false, bulkFailsBeforePrefix = true)
+        fixture.savedPrograms += ProgramEntity(
+            providerId = 7L, channelId = "100", title = "Earlier show", startTime = -120_000L, endTime = -60_000L
+        )
+        fixture.savedPrograms += ProgramEntity(
+            providerId = 7L, channelId = "100", title = "Overlapping show", startTime = -30_000L, endTime = 30_000L
+        )
+        fixture.setUp()
+
+        fixture.run()
+
+        assertThat(fixture.savedPrograms.map { it.title }).contains("Earlier show")
+        assertThat(fixture.savedPrograms.map { it.title }).doesNotContain("Overlapping show")
+    }
+
     private class Fixture(
         private val bulkFailsAfterPrefix: Boolean,
         private val bulkFailsBeforePrefix: Boolean = false,
@@ -178,8 +195,8 @@ class StalkerNativeGuideInterruptionTest {
         val previousSuccess = 1_000L
         val metadataRepository: SyncMetadataRepository = mock()
         val savedPrograms = mutableListOf(
-            ProgramEntity(providerId = 7L, channelId = "100", title = "Old covered guide"),
-            ProgramEntity(providerId = 7L, channelId = "200", title = "Old uncovered guide")
+            ProgramEntity(providerId = 7L, channelId = "100", title = "Old covered guide", endTime = 60_000L),
+            ProgramEntity(providerId = 7L, channelId = "200", title = "Old uncovered guide", endTime = 60_000L)
         )
 
         private val preferences: PreferencesRepository = mock()
@@ -227,9 +244,11 @@ class StalkerNativeGuideInterruptionTest {
             whenever(epgSources.resolveForProvider(7L, emptySet())).thenReturn(EpgResolutionSummary())
             whenever(channelDao.getGuideSyncEntriesByProvider(7L)).thenReturn(channels)
             whenever(programDao.countByProvider(7L)).thenAnswer { savedPrograms.size }
-            whenever(programDao.deleteForChannel(eq(7L), any())).thenAnswer { invocation ->
+            whenever(programDao.deleteForChannelEndingWithin(eq(7L), any(), any(), any())).thenAnswer { invocation ->
                 val channelId = invocation.getArgument<String>(1)
-                savedPrograms.removeAll { it.channelId == channelId }
+                val after = invocation.getArgument<Long>(2)
+                val upTo = invocation.getArgument<Long>(3)
+                savedPrograms.removeAll { it.channelId == channelId && it.endTime > after && it.endTime <= upTo }
                 Unit
             }
             whenever(programDao.insertAll(any<List<ProgramEntity>>())).doSuspendableAnswer { invocation ->

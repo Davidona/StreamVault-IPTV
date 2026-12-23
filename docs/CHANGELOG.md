@@ -89,6 +89,7 @@ All notable product changes are recorded in this document.
 - Changing the Guide source setting no longer deletes the guide matches you picked by hand. They apply again when you switch back.
 - A guide match you picked or removed while the guide was updating could revert on its own. It now stays.
 - On some Stalker portals the guide update never counted as done and kept repeating. It now finishes.
+- On Stalker portals, updating the guide removed earlier programmes. They now stay available for catch-up.
 
 ## [1.3.0]
 

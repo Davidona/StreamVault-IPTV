@@ -240,7 +240,8 @@ internal class ProviderEpgSyncExecutor(
         }
         val failedChannels = mutableListOf<String>()
         val insertBuffer = ArrayList<com.streamvault.data.local.entity.ProgramEntity>(STALKER_GUIDE_PROGRAM_BATCH_SIZE)
-        val replacedChannelKeys = linkedSetOf<String>()
+        // Per replaced channel, the earliest start imported so far: everything ending after it is gone.
+        val replacedFrom = LinkedHashMap<String, Long>()
         val bulkCoveredChannelKeys = linkedSetOf<String>()
         // The portal may send the same guide once per channel sharing a key; keep one of them.
         val bulkSourceByChannelKey = HashMap<String, String>()
@@ -254,12 +255,17 @@ internal class ProviderEpgSyncExecutor(
             val chunk = insertBuffer.toList()
             insertBuffer.clear()
             transactionRunner.inTransaction {
+                // The portal sends only the coming hours, so programmes that ended before the new
+                // data starts are kept as history for catch-up.
                 chunk
-                    .map { it.channelId }
-                    .distinct()
-                    .forEach { channelId ->
-                        if (replacedChannelKeys.add(channelId)) {
-                            programDao.deleteForChannel(provider.id, channelId)
+                    .groupBy { it.channelId }
+                    .forEach { (channelId, rows) ->
+                        val from = rows.minOf { it.startTime }
+                        val previousFrom = replacedFrom[channelId] ?: Long.MAX_VALUE
+                        if (from < previousFrom) {
+                            // Bounded above so a later batch never deletes what an earlier one inserted.
+                            programDao.deleteForChannelEndingWithin(provider.id, channelId, from, previousFrom)
+                            replacedFrom[channelId] = from
                         }
                     }
                 programDao.insertAll(chunk)
@@ -399,7 +405,7 @@ internal class ProviderEpgSyncExecutor(
 
         flushPrograms()
 
-        if (replacedChannelKeys.isEmpty() && failedChannels.isNotEmpty()) {
+        if (replacedFrom.isEmpty() && failedChannels.isNotEmpty()) {
             return StalkerGuideOutcome(
                 listOf("Stalker portal guide sync failed for all ${failedChannels.size} channels; keeping existing guide data."),
                 retryable = true
@@ -407,7 +413,7 @@ internal class ProviderEpgSyncExecutor(
         }
 
         val epgCount = programDao.countByProvider(provider.id)
-        if (replacedChannelKeys.isNotEmpty() || bulkCoveredChannelKeys.isNotEmpty()) {
+        if (replacedFrom.isNotEmpty() || bulkCoveredChannelKeys.isNotEmpty()) {
             api.recordEpgCapability(supported = true)
         }
         val guideLooksHealthy = epgCount >= STALKER_MIN_HEALTHY_EPG_PROGRAMS || previousProgramCount == 0
@@ -445,7 +451,7 @@ internal class ProviderEpgSyncExecutor(
             (!guideLooksHealthy && previousProgramCount >= STALKER_MIN_HEALTHY_EPG_PROGRAMS)
         if (incompleteGuide) {
             warnings.add(
-                syncMessage(SyncMessageCode.WARN_STALKER_GUIDE_INCOMPLETE, importedProgramCount, replacedChannelKeys.size)
+                syncMessage(SyncMessageCode.WARN_STALKER_GUIDE_INCOMPLETE, importedProgramCount, replacedFrom.size)
             )
         }
         // Some warnings are only information (a large line-up is crawled in windows on purpose),

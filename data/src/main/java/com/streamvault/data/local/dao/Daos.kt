@@ -4066,6 +4066,13 @@ interface ProgramDao {
 
     @Query("DELETE FROM programs WHERE provider_id = :providerId AND channel_id = :channelId")
     suspend fun deleteForChannel(providerId: Long, channelId: String)
+
+    /** Deletes the channel's rows ending after [after] and no later than [upTo]; older history stays. */
+    @Query(
+        "DELETE FROM programs WHERE provider_id = :providerId AND channel_id = :channelId " +
+            "AND end_time > :after AND end_time <= :upTo"
+    )
+    suspend fun deleteForChannelEndingWithin(providerId: Long, channelId: String, after: Long, upTo: Long)
 }
 
 data class FavoriteGroupConstraint(

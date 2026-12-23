@@ -63,6 +63,21 @@ class ProgramGuideSwapDaoTest {
         assertThat(titles(7L)).containsExactly("live")
     }
 
+    @Test
+    fun `bounded delete removes only the channel's rows ending inside the window`() = runTest {
+        val dao = database.programDao()
+        dao.insertAll(listOf(
+            program(7, "c", "past", start = 10L),
+            program(7, "c", "replaced", start = 20L),
+            program(7, "c", "inserted", start = 30L),
+            program(7, "d", "other", start = 20L)
+        ))
+
+        dao.deleteForChannelEndingWithin(7L, "c", after = 11L, upTo = 30L)
+
+        assertThat(titles(7L)).containsExactly("inserted", "other", "past")
+    }
+
     private fun titles(providerId: Long): List<String> =
         database.openHelper.readableDatabase
             .stringColumn("SELECT title FROM programs WHERE provider_id = ? ORDER BY title", providerId)
