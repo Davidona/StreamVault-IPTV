@@ -2977,6 +2977,14 @@ class PreferencesRepository @Inject constructor(
         context.dataStore.edit { it[longPreferencesKey("trakt_upload_mark_$account")] = value }
     }
 
+    /** Titles that Trakt did not know when this account uploaded them. */
+    suspend fun getTraktUnknownUploads(account: String): Set<String>? =
+        context.dataStore.data.first()[stringSetPreferencesKey("trakt_unknown_uploads_$account")]
+
+    suspend fun setTraktUnknownUploads(account: String, value: Set<String>) {
+        context.dataStore.edit { it[stringSetPreferencesKey("trakt_unknown_uploads_$account")] = value }
+    }
+
     override val enabled: Flow<Boolean> = context.dataStore.data.map { preferences ->
         preferences[PreferencesKeys.WATCH_PROGRESS_SYNC_ENABLED] ?: true
     }.distinctUntilChanged()

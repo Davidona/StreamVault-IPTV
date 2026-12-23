@@ -34,7 +34,9 @@ data class TraktHistoryUpload(val media: TraktMediaIdentity, val watchedAtMs: Lo
     init { require(watchedAtMs > 0) }
 }
 sealed interface TraktHistoryUploadResult {
-    data class Success(val uploaded: Int, val unmatched: Int = 0) : TraktHistoryUploadResult
+    /** [unknown] are the titles of the upload that Trakt does not know. */
+    data class Success(val uploaded: Int, val unmatched: Int = 0,
+        val unknown: Set<TraktMediaIdentity> = emptySet()) : TraktHistoryUploadResult
     data object Disconnected : TraktHistoryUploadResult
     data object Failed : TraktHistoryUploadResult
 }

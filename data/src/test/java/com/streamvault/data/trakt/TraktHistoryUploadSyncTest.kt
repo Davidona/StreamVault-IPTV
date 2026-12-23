@@ -105,6 +105,25 @@ class TraktHistoryUploadSyncTest {
         assertEquals(TraktMediaIdentity.MovieId(1001), events.firstValue.first().media)
     }
 
+    @Test fun titles_trakt_did_not_know_do_not_hold_back_the_others() = runBlocking {
+        val preferences = mock<PreferencesRepository>()
+        whenever(preferences.getTraktUnknownUploads("viewer"))
+            .thenReturn((1L..100L).map { TraktMediaIdentity.MovieId(1_000 + it).toString() }.toSet())
+        val rows = (1L..101L).map { id -> completedMovie(id, 1_000 + id, 1_700_000_000_000L + id) }
+        whenever(history.getRecentlyWatched(5001)).thenReturn(flowOf(rows))
+        whenever(movies.getByIdsSync((1L..101L).toList())).thenReturn(rows.map { row ->
+            Movie(id = row.contentId, name = row.title, providerId = row.providerId,
+                tmdbId = 1_000 + row.contentId).toEntity()
+        })
+        whenever(source.upload(eq("viewer"), any())).thenReturn(TraktHistoryUploadResult.Success(100))
+
+        TraktHistorySyncService(account, source, movies, series, episodes, history, preferences).sync()
+
+        val events = argumentCaptor<List<TraktHistoryUpload>>()
+        verify(source).upload(eq("viewer"), events.capture())
+        assertEquals(TraktMediaIdentity.MovieId(1101), events.firstValue.first().media)
+    }
+
     @Test fun completion_already_synced_and_then_deleted_on_trakt_is_not_uploaded_again() = runBlocking {
         val preferences = mock<PreferencesRepository>()
         whenever(preferences.getTraktUploadMarkMs("viewer")).thenReturn(1_700_000_000_123L)

@@ -199,7 +199,10 @@ class TraktHistorySyncService @Inject constructor(
                     it.watchedAtMs <= uploadMark ||
                         index.contains(it.media, it.watchedAtMs, coverageToleranceByIdentity[it.media] ?: 0L)
                 }
-                val uploadBatch = missingEvents.take(MAX_UPLOADS_PER_SYNC)
+                // Titles Trakt did not know go last, so they cannot take every slot and hold the others back.
+                val unknownBefore = preferences?.getTraktUnknownUploads(owner).orEmpty()
+                val (retries, untried) = missingEvents.partition { it.media.toString() in unknownBefore }
+                val uploadBatch = (untried + retries).take(MAX_UPLOADS_PER_SYNC)
                 if (!sameAccount()) return@withLock TraktHistorySyncResult.Failure(
                     TraktSyncFailure.ACCOUNT_CHANGED, imported, uploaded)
                 if (history.isIncognitoModeEnabled()) return@withLock TraktHistorySyncResult.Failure(
@@ -208,6 +211,10 @@ class TraktHistorySyncService @Inject constructor(
                     when (val result = source.upload(owner, uploadBatch)) {
                         is TraktHistoryUploadResult.Success -> {
                             uploaded += result.uploaded
+                            val unknownNow = unknownBefore - uploadBatch.map { it.media.toString() }.toSet() +
+                                result.unknown.map { it.toString() }
+                            if (unknownNow != unknownBefore) preferences?.setTraktUnknownUploads(
+                                owner, unknownNow.toList().takeLast(MAX_REMEMBERED_UNKNOWN).toSet())
                             unmatched += result.unmatched + unresolvedLocal
                         }
                         TraktHistoryUploadResult.Disconnected -> return@withLock TraktHistorySyncResult.Failure(
@@ -219,14 +226,14 @@ class TraktHistorySyncService @Inject constructor(
                     unmatched += unresolvedLocal
                 }
                 // Only once nothing is left over: a backlog larger than one batch continues next time.
-                if (missingEvents.size <= MAX_UPLOADS_PER_SYNC) {
+                if (untried.size <= MAX_UPLOADS_PER_SYNC) {
                     // Never beyond now, so a row from a device with a wrong clock cannot hide later viewings.
                     val newest = newestByIdentity.values.maxOfOrNull { it.watchedAtMs }
                         ?.coerceAtMost(System.currentTimeMillis())
                     if (newest != null && newest > uploadMark) preferences?.setTraktUploadMarkMs(owner, newest)
                 }
                 TraktHistorySyncResult.Success(imported, unchanged, unmatched, skipped, uploaded,
-                    moreUploads = missingEvents.size > MAX_UPLOADS_PER_SYNC)
+                    moreUploads = untried.size > MAX_UPLOADS_PER_SYNC)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
@@ -241,5 +248,6 @@ class TraktHistorySyncService @Inject constructor(
         const val MAX_REMOTE_HISTORY_PAGES = 1_001
         const val LOCAL_HISTORY_PAGE_SIZE = 5_000
         const val MAX_UPLOADS_PER_SYNC = 100
+        const val MAX_REMEMBERED_UNKNOWN = 2_000
     }
 }

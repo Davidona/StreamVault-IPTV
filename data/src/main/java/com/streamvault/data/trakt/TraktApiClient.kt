@@ -425,6 +425,8 @@ class TraktApiClient(
         val movies = mutableListOf<Map<String, Any>>()
         val episodes = mutableListOf<Map<String, Any>>()
         var unmatched = 0
+        val unknown = mutableSetOf<TraktMediaIdentity>()
+        val episodesByTraktId = mutableMapOf<Long, TraktMediaIdentity>()
         for (event in events.distinctBy { it.media to (it.watchedAtMs / 60_000) }) {
             val watchedAt = Instant.ofEpochMilli(event.watchedAtMs).truncatedTo(ChronoUnit.MINUTES).toString()
             when (val media = event.media) {
@@ -434,14 +436,20 @@ class TraktApiClient(
                 )
                 is TraktMediaIdentity.EpisodeId -> {
                     val episodeId = resolveEpisodeTraktId(accessToken, media)
-                    if (episodeId == null) unmatched++ else episodes += mapOf(
-                        "watched_at" to watchedAt,
-                        "ids" to mapOf("trakt" to episodeId),
-                    )
+                    if (episodeId == null) {
+                        unmatched++
+                        unknown += media
+                    } else {
+                        episodesByTraktId[episodeId] = media
+                        episodes += mapOf(
+                            "watched_at" to watchedAt,
+                            "ids" to mapOf("trakt" to episodeId),
+                        )
+                    }
                 }
             }
         }
-        if (movies.isEmpty() && episodes.isEmpty()) return TraktHistoryUploadResult.Success(0, unmatched)
+        if (movies.isEmpty() && episodes.isEmpty()) return TraktHistoryUploadResult.Success(0, unmatched, unknown)
         val payload = buildMap<String, Any> {
             if (movies.isNotEmpty()) put("movies", movies)
             if (episodes.isNotEmpty()) put("episodes", episodes)
@@ -453,7 +461,11 @@ class TraktApiClient(
         val accepted = count(added, "movies") + count(added, "episodes") +
             count(updated, "movies") + count(updated, "episodes")
         val rejected = notFound?.let { countArray(it, "movies") + countArray(it, "episodes") } ?: 0
-        return TraktHistoryUploadResult.Success(accepted, unmatched + rejected)
+        notFound?.let { missing ->
+            ids(missing, "movies", "tmdb").forEach { unknown += TraktMediaIdentity.MovieId(it) }
+            ids(missing, "episodes", "trakt").mapNotNullTo(unknown, episodesByTraktId::get)
+        }
+        return TraktHistoryUploadResult.Success(accepted, unmatched + rejected, unknown)
     }
 
     private suspend fun resolveEpisodeTraktId(accessToken: String, identity: TraktMediaIdentity.EpisodeId): Long? {
@@ -491,6 +503,12 @@ class TraktApiClient(
 
     private fun count(parent: JsonObject?, key: String): Int =
         parent?.get(key)?.takeUnless { it.isJsonNull }?.asInt?.coerceAtLeast(0) ?: 0
+
+    private fun ids(parent: JsonObject, key: String, idType: String): List<Long> =
+        parent.getAsJsonArray(key)?.mapNotNull { element ->
+            element.asJsonObject.getAsJsonObject("ids")?.get(idType)?.takeUnless { it.isJsonNull }
+                ?.asLong?.takeIf { it > 0L }
+        }.orEmpty()
 
     private fun countArray(parent: JsonObject, key: String): Int =
         parent.getAsJsonArray(key)?.size() ?: 0

@@ -58,7 +58,8 @@ class TraktHistoryUploadApiTest {
             val result = api(server).upload("access-token", listOf(
                 TraktHistoryUpload(TraktMediaIdentity.EpisodeId(1396, 2, 3), 1_700_000_000_000L)))
 
-            assertEquals(TraktHistoryUploadResult.Success(uploaded = 0, unmatched = 1), result)
+            assertEquals(TraktHistoryUploadResult.Success(uploaded = 0, unmatched = 1,
+                unknown = setOf(TraktMediaIdentity.EpisodeId(1396, 2, 3))), result)
             assertEquals("/search/tmdb/1396?type=show", server.takeRequest().path)
             assertEquals(1, server.requestCount)
         }
@@ -80,7 +81,7 @@ class TraktHistoryUploadApiTest {
                 TraktHistoryUpload(TraktMediaIdentity.MovieId(603), 1_700_000_000_000L),
             ))
 
-            assertEquals(TraktHistoryUploadResult.Success(uploaded = 2, unmatched = 1), result)
+            assertEquals(TraktHistoryUploadResult.Success(uploaded = 2, unmatched = 1, unknown = setOf(missing)), result)
             assertEquals(5, server.requestCount)
 
             assertFalse(client.scrobble("access-token",
