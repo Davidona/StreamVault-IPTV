@@ -148,7 +148,8 @@ controlled protocol fixtures, not universal public add-on availability.
   video progress in both directions. Unknown cloud fields are retained;
   newer cloud edits win conflicts. On the first sync after linking, titles that
   exist on both sides keep the more recently watched progress (and upload it
-  when it is the local one) and stay saved if either side saved them. Existing
+  when it is the local one) and stay saved if either side saved them; an episode
+  watched on either side stays watched. Existing
   unrelated local data is baselined when linking and is not automatically
   uploaded into a new account. Incognito
   prevents account synchronization. Add-on collection changes are imported;

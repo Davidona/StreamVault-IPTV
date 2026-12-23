@@ -206,6 +206,43 @@ class StremioAccountServiceTest {
         assertEquals(previous.dismissedAtMs,history.value.single { it.exactVideoId==first }.dismissedAtMs)
         assertEquals(30_000L,history.value.single { it.exactVideoId==second }.resumePositionMs)
     }
+    private val episodeIds=listOf("tt123:1:1","tt123:1:2","tt123:1:3","tt123:1:4","tt123:1:5")
+    private fun stubSeries()=runBlocking<Unit> {
+        val metadata=StremioMetaDetail("tt123",StremioMediaType.SERIES,"Series",
+            videos=episodeIds.mapIndexed { index,id -> StremioVideo(id,season=1,episode=index+1) })
+        whenever(addons.resolveMeta(any(),any(),any())).thenReturn(StremioMetaResolution(
+            StremioAttributedResource(StremioAddonSource(1,"Fixture","fixture",addon.installFingerprint()),metadata)))
+    }
+    private fun episode(id:String,watched:Boolean,at:Long)=StremioPlaybackHistory(
+        stremioPlaybackContentKey("series",id,"tt123",addon.installFingerprint())!!,"series",id,"tt123","Series",
+        totalDurationMs=60_000,watched=watched,lastWatchedAt=at,catalogOriginKey=addon.installFingerprint())
+    private fun cloudSeries(current:String,at:Long,vararg watched:String)=jsonObject("_id" to "tt123","type" to "series","name" to "Series",
+        "removed" to false,"temp" to false,"_mtime" to Instant.ofEpochMilli(at).toString(),
+        "state" to jsonObject("video_id" to current,"timeOffset" to 0,"duration" to 60_000,"flaggedWatched" to 1,
+            "lastWatched" to Instant.ofEpochMilli(at).toString(),"watched" to StremioWatchedField.encode(episodeIds,watched.toSet())))
+    private fun assertBothEpisodesWatched() {
+        for (id in listOf(episodeIds[0],episodeIds[4])) {
+            assertTrue(history.value.single { it.exactVideoId==id }.watched)
+        }
+        val field=uploaded.single().getAsJsonObject("state").text("watched")
+        assertEquals(setOf(episodeIds[0],episodeIds[4]),StremioWatchedField.decode(field,episodeIds))
+    }
+    @Test fun firstSyncKeepsEpisodesWatchedHereWhenTheCloudShowIsNewer()=runBlocking {
+        stubSeries()
+        history.value=listOf(episode(episodeIds[4],true,now-50_000))
+        cloud.add(cloudSeries(episodeIds[0],now,episodeIds[0]))
+        session()
+        assertTrue(service.sync())
+        assertBothEpisodesWatched()
+    }
+    @Test fun firstSyncKeepsEpisodesWatchedInTheCloudWhenThisDeviceIsNewer()=runBlocking {
+        stubSeries()
+        history.value=listOf(episode(episodeIds[4],true,now),episode(episodeIds[0],false,now-90_000))
+        cloud.add(cloudSeries(episodeIds[0],now-50_000,episodeIds[0]))
+        session()
+        assertTrue(service.sync())
+        assertBothEpisodesWatched()
+    }
     @Test fun cloudTitlesFollowAnAddonToItsNewAddress()=runBlocking<Unit> {
         session();cloud.add(cloudMovie())
         assertTrue(service.sync())

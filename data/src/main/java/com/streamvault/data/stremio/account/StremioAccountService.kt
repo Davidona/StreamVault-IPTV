@@ -212,6 +212,8 @@ class StremioAccountService(
         val outgoing=mutableListOf<JsonObject>()
         val localWins=mutableSetOf<String>()
         val importing=session.getAsJsonObject("importing") ?: JsonObject().also { session.add("importing",it) }
+        // Shows seen on both sides for the first time: an episode watched on either side stays watched.
+        val merging=session.getAsJsonObject("merging") ?: JsonObject().also { session.add("merging",it) }
         for ((id,item) in local) {
             if (importing.has(id)) continue
             val cloud=remote[id]
@@ -220,22 +222,27 @@ class StremioAccountService(
             if (cloud!=null && !knownRemote.has(id)) {
                 val origins=session.getAsJsonObject("origins") ?: JsonObject().also { session.add("origins",it) }
                 origins.addProperty(id,item.addon.installFingerprint())
+                val series=item.type==StremioMediaType.SERIES
                 if (cloudIsNewer(item,cloud)) {
-                    if (item.saved && !cloud.inLibrary()) {
-                        val merged=cloud.deepCopy().apply {
-                            addProperty("removed",false)
-                            addProperty("temp",false)
-                            addProperty("_mtime",Instant.ofEpochMilli(now()).toString())
-                        }
+                    val merged=cloud.deepCopy()
+                    val marked=series && addLocalWatchedMarks(item,merged)
+                    val keepSave=item.saved && !cloud.inLibrary()
+                    if (keepSave) {
+                        merged.addProperty("removed",false)
+                        merged.addProperty("temp",false)
+                    }
+                    if (keepSave || marked) {
+                        merged.addProperty("_mtime",Instant.ofEpochMilli(now()).toString())
                         outgoing+=merged
                         remote[id]=merged
                     }
+                    if (series) merging.addProperty(id,true)
                 } else {
                     // Episodes only the cloud knows are still brought in.
-                    runSuspendCatching { import(cloud,keepLocal=true) }.onFailure {
+                    runSuspendCatching { import(cloud,keepLocal=true,mergeWatched=series) }.onFailure {
                         logger.warning("Stremio library merge failed: ${it.javaClass.simpleName}")
                     }
-                    outgoing+=export(item.copy(saved=item.saved || cloud.inLibrary()),cloud)
+                    outgoing+=export(item.copy(saved=item.saved || cloud.inLibrary()),cloud,mergeWatched=series)
                     localWins+=id
                 }
                 continue
@@ -266,7 +273,7 @@ class StremioAccountService(
             val completed=mutableListOf<Map.Entry<String, JsonObject>>()
             for (entry in batch) {
                 try {
-                    import(entry.value)
+                    import(entry.value,mergeWatched=merging.has(entry.key))
                     completed += entry
                 } catch(cancel:CancellationException) { throw cancel
                 } catch(error:Exception) {
@@ -282,6 +289,7 @@ class StremioAccountService(
                 imported[id]?.let { base.addProperty(id,it.signature()) }
                 knownRemote.add(id,item.deepCopy())
                 importing.remove(id)
+                merging.remove(id)
             }
             session.add("remote",knownRemote)
             store.write(session)
@@ -338,7 +346,7 @@ class StremioAccountService(
     private suspend fun metadata(addon: StremioAddon,type: StremioMediaType,id: String): StremioMetaDetail? =
         withTimeoutOrNull(6_000) { addons.resolveMeta(addon.id,type,id).result?.resource }
 
-    private suspend fun export(item: LocalItem,cloud: JsonObject?): JsonObject {
+    private suspend fun export(item: LocalItem,cloud: JsonObject?,mergeWatched: Boolean=false): JsonObject {
         val record=item.records.filter { it.lastWatchedAt>0 }.maxByOrNull { it.lastWatchedAt }
         val meta=if(item.type==StremioMediaType.SERIES) metadata(item.addon,item.type,item.id) else null
         val output=cloud?.deepCopy() ?: jsonObject("_id" to item.id,"name" to (meta?.name ?: record?.title ?: item.id),
@@ -360,13 +368,34 @@ class StremioAccountService(
         if(meta!=null && meta.videos.isNotEmpty()) {
             val videos=StremioWatchedField.orderedVideos(meta.videos).map { it.id }
             val old=StremioWatchedField.decode(progress.text("watched"),videos).orEmpty()
-            val watched=videos.filter { id -> item.records.firstOrNull { it.exactVideoId==id }?.watched
-                ?: item.addon.catalogSettings[stremioWatchedKey(item.type,id)] ?: (id in old) }.toSet()
+            val watched=videos.filter { id ->
+                val here=item.records.firstOrNull { it.exactVideoId==id }?.watched
+                val marked=item.addon.catalogSettings[stremioWatchedKey(item.type,id)]
+                if(mergeWatched) here==true || marked==true || id in old else here ?: marked ?: (id in old)
+            }.toSet()
             progress.addProperty("watched",StremioWatchedField.encode(videos,watched))
             progress.addProperty("timesWatched",watched.size)
         }
         output.add("state",progress)
         return output
+    }
+
+    /** Adds the episodes watched on this device to the cloud item's marks; true when it added any. */
+    private suspend fun addLocalWatchedMarks(item: LocalItem,cloud: JsonObject): Boolean {
+        val rows=item.records.filter { it.watched }.map { it.exactVideoId }.toSet()
+        if (rows.isEmpty() && item.addon.catalogSettings.none { it.value && it.key.startsWith("__watched:") }) return false
+        val videos=metadata(item.addon,item.type,item.id)?.let { meta -> StremioWatchedField.orderedVideos(meta.videos).map { it.id } }
+        if (videos.isNullOrEmpty()) return false
+        val state=cloud.getAsJsonObject("state") ?: JsonObject().also { cloud.add("state",it) }
+        val old=StremioWatchedField.decode(state.text("watched"),videos).orEmpty()
+        val added=videos.filter { it !in old &&
+            (it in rows || item.addon.catalogSettings[stremioWatchedKey(item.type,it)]==true) }
+        if (added.isEmpty()) return false
+        val watched=videos.filter { it in old || it in added }.toSet()
+        state.addProperty("watched",StremioWatchedField.encode(videos,watched))
+        state.addProperty("timesWatched",watched.size)
+        if (state.text("video_id") in added) state.addProperty("flaggedWatched",1)
+        return true
     }
 
     private fun cloudIsNewer(item: LocalItem,cloud: JsonObject): Boolean {
@@ -385,8 +414,11 @@ class StremioAccountService(
 
     private fun JsonObject.inLibrary(): Boolean = !flag("removed") && !flag("temp")
 
-    /** With [keepLocal], only adds what this device does not have yet and never removes a save. */
-    private suspend fun import(item: JsonObject,keepLocal: Boolean=false) {
+    /**
+     * With [keepLocal], only adds what this device does not have yet and never removes a save.
+     * With [mergeWatched], nothing watched here becomes unwatched.
+     */
+    private suspend fun import(item: JsonObject,keepLocal: Boolean=false,mergeWatched: Boolean=false) {
         val id=item.text("_id") ?: return
         val type=StremioMediaType.fromTypeName(item.text("type"))
         if(type==StremioMediaType.TV || type==StremioMediaType.UNKNOWN) return
@@ -416,7 +448,7 @@ class StremioAccountService(
         val records=ids.mapNotNull { exact ->
             val key=stremioPlaybackContentKey(type.typeName,exact,if(type==StremioMediaType.SERIES) id else null,addon.installFingerprint()) ?: return@mapNotNull null
             val previous=histories.get(key)
-            if(keepLocal && previous!=null) return@mapNotNull null
+            if(keepLocal && previous!=null && !mergeWatched) return@mapNotNull null
             val current=exact==video
             // Any change to the cloud item brings it here, also one that did not move the playback
             // position, so a position watched later on this device stays.
@@ -426,8 +458,12 @@ class StremioAccountService(
                 watched!=null && exact in videos -> exact in watched
                 current -> progress.number("flaggedWatched")>0
                 else -> previous?.watched ?: false
-            }
+            } || (mergeWatched &&
+                (previous?.watched==true || addon.catalogSettings[stremioWatchedKey(type,exact)]==true))
             val seen=cloudSeen || localIsNewer && previous?.watched==true
+            if(keepLocal && previous!=null) {
+                return@mapNotNull if(seen && !previous.watched) previous.copy(watched=true) else null
+            }
             val takeCloud=current && !localIsNewer
             StremioPlaybackHistory(key,type.typeName,exact,if(type==StremioMediaType.SERIES) id else null,
                 item.text("name") ?: id,item.text("poster"),
