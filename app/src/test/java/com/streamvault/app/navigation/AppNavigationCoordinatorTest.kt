@@ -359,6 +359,7 @@ class AppNavigationCoordinatorTest {
         whenever(preferencesRepository.getLastSplitCatalogType(7L)).thenReturn(flowOf(ContentType.MOVIE))
         val providerRepository = mock<ProviderRepository>()
         whenever(providerRepository.getActiveProvider()).thenReturn(activeProvider)
+        whenever(providerRepository.getProviders()).thenReturn(flowOf(emptyList()))
         val combinedM3uRepository = mock<CombinedM3uRepository>()
         whenever(combinedM3uRepository.getActiveLiveSource()).thenReturn(
             activeLiveSource

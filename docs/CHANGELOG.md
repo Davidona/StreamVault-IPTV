@@ -264,6 +264,7 @@ All notable product changes are recorded in this document.
 - Playlist items moved to Series keep their headers and DRM, so they still play and download; items moved earlier recover with the next playlist refresh.
 - Searching in Arabic, Greek, Cyrillic or Hebrew now finds titles spelled with or without accents and marks, also when an exact match exists.
 - A movie or series merged in the combined "All" view now lists its other copies under "Also on", even when they are named differently.
+- With a combined source, the Movies and Series tabs now appear whenever one of its providers has that section, and are hidden when none has.
 
 ## [1.3.0]
 
