@@ -15,6 +15,7 @@ import com.streamvault.data.provider.ProviderConfigurationCodec
 import com.streamvault.data.remote.xtream.XtreamStreamUrlResolver
 import com.streamvault.domain.manager.ParentalControlManager
 import com.streamvault.domain.model.ChannelLogoSourcePolicy
+import com.streamvault.domain.model.GuideSourcePolicy
 import com.streamvault.domain.model.LiveChannelObservedQuality
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ChannelNumberingMode
@@ -605,6 +606,27 @@ class ChannelRepositoryImplTest {
         val result = repository.getChannel(99L)
 
         assertThat(result?.logoUrl).isEqualTo("https://epg.example/icon.png")
+    }
+
+    @Test
+    fun `getChannel leaves out the guide icon when the guide setting ignores added sources`() = runTest {
+        whenever(channelDao.getBrowseById(99L)).thenReturn(
+            ChannelBrowseEntity(
+                id = 99L,
+                streamId = 199L,
+                name = "News One",
+                logoUrl = "https://supplier.example/logo.png",
+                streamUrl = "https://stream/news",
+                providerId = 7L,
+                guideSourcePolicy = GuideSourcePolicy.PROVIDER_ONLY,
+                channelLogoSourcePolicy = ChannelLogoSourcePolicy.EPG_PREFERRED,
+                epgIconUrl = "https://epg.example/icon.png"
+            )
+        )
+
+        val result = createRepository().getChannel(99L)
+
+        assertThat(result?.logoUrl).isEqualTo("https://supplier.example/logo.png")
     }
 
     @Test

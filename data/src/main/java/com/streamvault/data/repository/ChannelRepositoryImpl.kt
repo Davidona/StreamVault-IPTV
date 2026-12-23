@@ -23,6 +23,7 @@ import com.streamvault.data.util.toFtsPrefixQuery
 import com.streamvault.data.util.toSqlPrefixLikePattern
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.ChannelLogoSourcePolicy
+import com.streamvault.domain.model.GuideSourcePolicy
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ChannelNumberingMode
 import com.streamvault.domain.model.ChannelQualityOption
@@ -1111,7 +1112,10 @@ class ChannelRepositoryImpl @Inject constructor(
 
     private fun ChannelBrowseEntity.resolveLogoUrl(stalkerPortalUrl: String?): String? {
         val supplierLogo = logoUrl?.takeIf { it.isNotBlank() }
-        val epgLogo = epgIconUrl?.takeIf { it.isNotBlank() }
+        // The icon comes from an added guide source, so a setting that ignores those hides it too.
+        val usesAddedGuide = guideSourcePolicy == GuideSourcePolicy.AUTO ||
+            guideSourcePolicy == GuideSourcePolicy.EXTERNAL_ONLY
+        val epgLogo = epgIconUrl?.takeIf { usesAddedGuide && it.isNotBlank() }
         val selected = when (channelLogoSourcePolicy) {
             ChannelLogoSourcePolicy.SUPPLIER_PREFERRED -> supplierLogo ?: epgLogo
             ChannelLogoSourcePolicy.EPG_PREFERRED -> epgLogo ?: supplierLogo
