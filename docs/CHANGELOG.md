@@ -343,6 +343,7 @@ All notable product changes are recorded in this document.
 - A playlist link with an empty option after "|" now plays, keeping its other options.
 - Adding a stream link as an M3U playlist no longer creates channels out of video segments; the app now tells you to use Single stream.
 - Channels in a playlist behind a redirect or short link now play when the playlist uses relative addresses.
+- Single stream links with a username and password, an underscore in the server name or unusual characters now play with the headers you entered.
 
 ## [1.3.0]
 
