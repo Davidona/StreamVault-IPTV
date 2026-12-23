@@ -261,7 +261,7 @@ class SeriesViewModel @Inject constructor(
         featuredObserver?.cancel()
         featuredObserver = viewModelScope.launch {
             com.streamvault.feature.catalog.presentation.vod.observeVodFeatured(
-                series = true, preferences = preferencesRepository, providers = providerRepository,
+                series = true, preferences = preferencesRepository, sources = sectionSource,
                 movies = null, shows = seriesRepository, playback = playbackHistoryRepository, watchlist = traktWatchlist, account = traktAccount,
             ).collectLatest { featured -> _uiState.update { it.copy(featured = featured) } }
         }

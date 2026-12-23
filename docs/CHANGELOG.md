@@ -335,6 +335,7 @@ All notable product changes are recorded in this document.
 - A guide channel you picked by hand is kept when your provider briefly drops a channel and adds it back.
 - Home no longer fails on older Android when about a thousand or more movie or series categories are hidden.
 - Refreshing a large Jellyfin series library is much faster.
+- With a combined source, the featured title on Movies and Series now comes from that source and skips the categories hidden there.
 
 ## [1.3.0]
 
