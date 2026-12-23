@@ -307,6 +307,8 @@
     <string name="db_startup_failed_message">อัปเกรดฐานข้อมูลในเครื่องไม่ได้ ข้อมูลของคุณไม่ได้ถูกลบ</string>
     <string name="db_startup_retry">ลองอีกครั้ง</string>
     <string name="db_startup_share_report">แชร์รายงาน</string>
+    <string name="db_damaged_title">ไฟล์ข้อมูลของคุณเสียหาย</string>
+    <string name="db_damaged_message">StreamVault อ่านข้อมูลไม่ได้และเริ่มต้นแบบว่างเปล่า หากต้องการกู้คืนเพลย์ลิสต์ รายการโปรด และประวัติ ให้นำเข้าข้อมูลสำรอง</string>
     <string name="tv_input_setup_synced_format">ซิงค์ช่องของคุณแล้ว Android TV Live TV จะใช้ %1$s</string>
     <string name="tv_input_service_label">ช่องสดของ StreamVault</string>
     <string name="update_error_download_unavailable">ไม่สามารถดาวน์โหลดอัปเดตสำหรับรุ่นนี้ได้</string>

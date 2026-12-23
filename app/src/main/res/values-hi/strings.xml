@@ -307,6 +307,8 @@
     <string name="db_startup_failed_message">स्थानीय डेटाबेस को अपग्रेड नहीं किया जा सका। आपका डेटा हटाया नहीं गया है।</string>
     <string name="db_startup_retry">फिर कोशिश करें</string>
     <string name="db_startup_share_report">रिपोर्ट शेयर करें</string>
+    <string name="db_damaged_title">आपकी डेटा फ़ाइल खराब हो गई थी</string>
+    <string name="db_damaged_message">StreamVault अपना डेटा नहीं पढ़ सका और खाली शुरू हुआ। अपनी प्लेलिस्ट, पसंदीदा और इतिहास वापस पाने के लिए बैकअप आयात करें।</string>
     <string name="tv_input_setup_synced_format">आपके चैनल सिंक हो गए। Android TV Live TV %1$s का उपयोग करेगा।</string>
     <string name="tv_input_service_label">StreamVault लाइव चैनल</string>
     <string name="update_error_download_unavailable">इस रिलीज़ के लिए अपडेट डाउनलोड उपलब्ध नहीं है।</string>

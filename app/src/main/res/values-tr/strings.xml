@@ -307,6 +307,8 @@
     <string name="db_startup_failed_message">Yerel veritabanı yükseltilemedi. Verileriniz silinmedi.</string>
     <string name="db_startup_retry">Yeniden dene</string>
     <string name="db_startup_share_report">Raporu paylaş</string>
+    <string name="db_damaged_title">Veri dosyanız hasarlıydı</string>
+    <string name="db_damaged_message">StreamVault verilerini okuyamadı ve boş olarak başladı. Oynatma listelerinizi, favorilerinizi ve geçmişinizi geri almak için bir yedek içe aktarın.</string>
     <string name="tv_input_setup_synced_format">Kanallarınız senkronize edildi. Android TV Live TV %1$s kaynağını kullanacak.</string>
     <string name="tv_input_service_label">StreamVault Canlı Kanallar</string>
     <string name="update_error_download_unavailable">Bu sürüm için güncelleme indirme kullanılamıyor.</string>

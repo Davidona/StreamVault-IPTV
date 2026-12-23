@@ -254,6 +254,8 @@
     <string name="db_startup_failed_message">Den lokale database kunne ikke opgraderes. Dine data er ikke slettet.</string>
     <string name="db_startup_retry">Prøv igen</string>
     <string name="db_startup_share_report">Del rapport</string>
+    <string name="db_damaged_title">Din datafil var beskadiget</string>
+    <string name="db_damaged_message">StreamVault kunne ikke læse sine data og startede tom. Importér en sikkerhedskopi for at få dine playlister, favoritter og historik tilbage.</string>
     <string name="tv_input_setup_synced_format">Dine kanaler er synkroniseret. Android TV Live TV bruger %1$s.</string>
     <string name="tv_input_service_label">StreamVault Live-kanaler</string>
     <string name="update_error_download_unavailable">Download af opdateringen er ikke tilgængelig for denne udgave.</string>

@@ -307,6 +307,8 @@
     <string name="db_startup_failed_message">Hindi ma-upgrade ang lokal na database. Hindi nabura ang iyong data.</string>
     <string name="db_startup_retry">Subukan Muli</string>
     <string name="db_startup_share_report">I-share ang ulat</string>
+    <string name="db_damaged_title">Nasira ang iyong data file</string>
+    <string name="db_damaged_message">Hindi mabasa ng StreamVault ang data nito kaya nagsimula itong walang laman. Para maibalik ang iyong mga playlist, paborito at history, mag-import ng backup.</string>
     <string name="tv_input_setup_synced_format">Na-sync ang iyong mga channel. Gagamitin ng Android TV Live TV ang %1$s.</string>
     <string name="tv_input_service_label">Mga Live Channel ng StreamVault</string>
     <string name="update_error_download_unavailable">Hindi available ang pag-download ng update para sa release na ito.</string>

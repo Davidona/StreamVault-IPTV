@@ -383,6 +383,7 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
                                 showCloseButton = showCloseButton,
                                 onImmersiveRouteChanged = ::setTouchImmersive
                             )
+                            DamagedDatabaseNotice()
                             LaunchedEffect(Unit) {
                                 dispatchPendingExternalNavigationRequests()
                                 window.decorView.doOnPreDraw {

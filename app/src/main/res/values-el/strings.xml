@@ -254,6 +254,8 @@
     <string name="db_startup_failed_message">Η τοπική βάση δεδομένων δεν μπόρεσε να αναβαθμιστεί. Τα δεδομένα σας δεν διαγράφηκαν.</string>
     <string name="db_startup_retry">Επανάληψη</string>
     <string name="db_startup_share_report">Κοινή χρήση αναφοράς</string>
+    <string name="db_damaged_title">Το αρχείο δεδομένων ήταν κατεστραμμένο</string>
+    <string name="db_damaged_message">Το StreamVault δεν μπόρεσε να διαβάσει τα δεδομένα του και ξεκίνησε κενό. Για να ανακτήσετε τις λίστες, τα αγαπημένα και το ιστορικό, εισαγάγετε ένα αντίγραφο ασφαλείας.</string>
     <string name="tv_input_setup_synced_format">Τα κανάλια σας συγχρονίστηκαν. Το Android TV Live TV θα χρησιμοποιεί την πηγή %1$s.</string>
     <string name="tv_input_service_label">Ζωντανά κανάλια StreamVault</string>
     <string name="update_error_download_unavailable">Η λήψη της ενημέρωσης δεν είναι διαθέσιμη για αυτήν την έκδοση.</string>

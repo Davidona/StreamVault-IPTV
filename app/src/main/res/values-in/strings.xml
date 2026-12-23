@@ -254,6 +254,8 @@
     <string name="db_startup_failed_message">Database lokal tidak dapat ditingkatkan. Data Anda tidak dihapus.</string>
     <string name="db_startup_retry">Coba lagi</string>
     <string name="db_startup_share_report">Bagikan laporan</string>
+    <string name="db_damaged_title">File data Anda rusak</string>
+    <string name="db_damaged_message">StreamVault tidak dapat membaca datanya dan dimulai dalam keadaan kosong. Untuk mendapatkan kembali playlist, favorit, dan riwayat, impor cadangan.</string>
     <string name="tv_input_setup_synced_format">Saluran Anda telah disinkronkan. Android TV Live TV akan menggunakan %1$s.</string>
     <string name="tv_input_service_label">Saluran Langsung StreamVault</string>
     <string name="update_error_download_unavailable">Unduhan pembaruan tidak tersedia untuk rilis ini.</string>

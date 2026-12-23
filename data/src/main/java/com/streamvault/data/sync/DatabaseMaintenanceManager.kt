@@ -117,8 +117,8 @@ class DatabaseMaintenanceManager @Inject constructor(
      * admission, so it never competes with a refresh. A failure is logged and retried on the next run.
      *
      * Deliberately not an FTS `integrity-check`: a mismatch there raises SQLITE_CORRUPT, which Android
-     * treats as a corrupt database and hands to the open helper's corruption handler (which deletes
-     * the database file by default).
+     * treats as a corrupt database and hands to the open helper's corruption handler (which sets the
+     * database file aside, so the app starts empty).
      * Returns the names of the rebuilt indexes.
      */
     internal suspend fun rebuildSearchIndexesOnce(): List<String> {

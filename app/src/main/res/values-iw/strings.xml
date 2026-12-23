@@ -254,6 +254,8 @@
     <string name="db_startup_failed_message">לא ניתן היה לשדרג את מסד הנתונים המקומי. הנתונים שלך לא נמחקו.</string>
     <string name="db_startup_retry">ניסיון חוזר</string>
     <string name="db_startup_share_report">שיתוף הדוח</string>
+    <string name="db_damaged_title">קובץ הנתונים היה פגום</string>
+    <string name="db_damaged_message">StreamVault לא הצליח לקרוא את הנתונים שלו והופעל ריק. כדי לשחזר את הפלייליסטים, המועדפים וההיסטוריה, יש לייבא גיבוי.</string>
     <string name="tv_input_setup_synced_format">הערוצים שלך סונכרנו. Android TV Live TV ישתמש ב-%1$s.</string>
     <string name="tv_input_service_label">ערוצי השידור החי של StreamVault</string>
     <string name="update_error_download_unavailable">הורדת העדכון אינה זמינה בגרסה זו.</string>

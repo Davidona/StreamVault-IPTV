@@ -254,6 +254,8 @@
     <string name="db_startup_failed_message">De lokale database kon niet worden geüpgraded. Je gegevens zijn niet verwijderd.</string>
     <string name="db_startup_retry">Opnieuw proberen</string>
     <string name="db_startup_share_report">Rapport delen</string>
+    <string name="db_damaged_title">Je gegevensbestand was beschadigd</string>
+    <string name="db_damaged_message">StreamVault kon zijn gegevens niet lezen en is leeg gestart. Importeer een back-up om je afspeellijsten, favorieten en geschiedenis terug te krijgen.</string>
     <string name="tv_input_setup_synced_format">Je zenders zijn gesynchroniseerd. Android TV Live TV gebruikt %1$s.</string>
     <string name="tv_input_service_label">StreamVault live-zenders</string>
     <string name="update_error_download_unavailable">Het downloaden van de update is niet beschikbaar voor deze release.</string>

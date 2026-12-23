@@ -254,6 +254,8 @@
     <string name="db_startup_failed_message">Не вдалося оновити локальну базу даних. Ваші дані не видалено.</string>
     <string name="db_startup_retry">Повторити</string>
     <string name="db_startup_share_report">Поділитися звітом</string>
+    <string name="db_damaged_title">Файл даних був пошкоджений</string>
+    <string name="db_damaged_message">StreamVault не зміг прочитати свої дані й запустився порожнім. Щоб повернути плейлисти, обране та історію, імпортуйте резервну копію.</string>
     <string name="tv_input_setup_synced_format">Канали синхронізовано. Android TV Live TV використовуватиме джерело %1$s.</string>
     <string name="tv_input_service_label">Прямі ефіри StreamVault</string>
     <string name="update_error_download_unavailable">Завантаження оновлення недоступне для цього випуску.</string>

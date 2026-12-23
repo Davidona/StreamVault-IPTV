@@ -254,6 +254,8 @@
     <string name="db_startup_failed_message">No se pudo actualizar la base de datos local. Tus datos no se han eliminado.</string>
     <string name="db_startup_retry">Reintentar</string>
     <string name="db_startup_share_report">Compartir informe</string>
+    <string name="db_damaged_title">El archivo de datos estaba dañado</string>
+    <string name="db_damaged_message">StreamVault no pudo leer sus datos y se ha iniciado vacío. Para recuperar tus listas, favoritos e historial, importa una copia de seguridad.</string>
     <string name="tv_input_setup_synced_format">Se sincronizaron tus canales. Android TV Live TV usará %1$s.</string>
     <string name="tv_input_service_label">Canales en vivo de StreamVault</string>
     <string name="update_error_download_unavailable">La descarga de la actualización no está disponible para esta versión.</string>

@@ -307,6 +307,8 @@
     <string name="db_startup_failed_message">Baza lokale e të dhënave nuk u përditësua dot. Të dhënat tuaja nuk u fshinë.</string>
     <string name="db_startup_retry">Provo përsëri</string>
     <string name="db_startup_share_report">Ndaj raportin</string>
+    <string name="db_damaged_title">Skedari i të dhënave ishte i dëmtuar</string>
+    <string name="db_damaged_message">StreamVault nuk mundi t\'i lexojë të dhënat dhe u nis bosh. Për të rikthyer listat, të preferuarat dhe historikun, importoni një kopje rezervë.</string>
     <string name="tv_input_setup_synced_format">Kanalet tuaja u sinkronizuan. Android TV Live TV do të përdorë %1$s.</string>
     <string name="tv_input_service_label">Kanalet live të StreamVault</string>
     <string name="update_error_download_unavailable">Shkarkimi i përditësimit nuk është i disponueshëm për këtë version.</string>

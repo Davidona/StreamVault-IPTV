@@ -255,6 +255,8 @@
     <string name="db_startup_failed_message">ローカルデータベースをアップグレードできませんでした。データは削除されていません。</string>
     <string name="db_startup_retry">再試行</string>
     <string name="db_startup_share_report">レポートを共有</string>
+    <string name="db_damaged_title">データファイルが破損していました</string>
+    <string name="db_damaged_message">StreamVault はデータを読み込めなかったため、空の状態で起動しました。プレイリスト、お気に入り、履歴を元に戻すには、バックアップをインポートしてください。</string>
     <string name="tv_input_setup_synced_format">チャンネルを同期しました。Android TV Live TV は %1$s を使用します。</string>
     <string name="tv_input_service_label">StreamVault ライブチャンネル</string>
     <string name="update_error_download_unavailable">このリリースではアップデートをダウンロードできません。</string>

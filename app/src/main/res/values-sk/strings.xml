@@ -307,6 +307,8 @@
     <string name="db_startup_failed_message">Lokálnu databázu sa nepodarilo aktualizovať. Vaše údaje neboli odstránené.</string>
     <string name="db_startup_retry">Skúsiť znova</string>
     <string name="db_startup_share_report">Zdieľať správu</string>
+    <string name="db_damaged_title">Dátový súbor bol poškodený</string>
+    <string name="db_damaged_message">StreamVault nedokázal prečítať svoje údaje a spustil sa prázdny. Ak chcete obnoviť playlisty, obľúbené a históriu, importujte zálohu.</string>
     <string name="tv_input_setup_synced_format">Vaše kanály boli synchronizované. Android TV Live TV bude používať zdroj %1$s.</string>
     <string name="tv_input_service_label">Živé kanály StreamVault</string>
     <string name="update_error_download_unavailable">Stiahnutie aktualizácie nie je pre toto vydanie k dispozícii.</string>

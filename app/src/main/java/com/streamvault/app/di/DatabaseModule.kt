@@ -5,6 +5,7 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import com.streamvault.app.BuildConfig
+import com.streamvault.data.local.DamagedDatabaseStore
 import com.streamvault.data.local.StreamVaultDatabase
 import com.streamvault.data.local.StreamVaultDatabaseMigrationRegistry
 import com.streamvault.data.local.dao.*
@@ -31,10 +32,11 @@ object DatabaseModule {
         Room.databaseBuilder(
             context,
             StreamVaultDatabase::class.java,
-            "streamvault.db"
+            DamagedDatabaseStore.DATABASE_NAME
         )
             .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
-            .openHelperFactory(
+            // SQLite deletes a corrupt database; keep a copy and tell the user instead.
+            .openHelperFactory(DamagedDatabaseStore(context).keepingDamagedFiles(
                 if (BuildConfig.DEBUG) {
                     SlowQueryLoggingOpenHelperFactory(
                         delegate = FrameworkSQLiteOpenHelperFactory(),
@@ -43,7 +45,7 @@ object DatabaseModule {
                 } else {
                     FrameworkSQLiteOpenHelperFactory()
                 }
-            )
+            ))
             .addMigrations(*StreamVaultDatabaseMigrationRegistry.all.toTypedArray())
             // NOTE: fallbackToDestructiveMigration() intentionally removed.
             // All future schema changes MUST add a corresponding Migration in StreamVaultDatabase.

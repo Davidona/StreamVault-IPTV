@@ -307,6 +307,8 @@
     <string name="db_startup_failed_message">Lokalna baza podataka nije se mogla nadograditi. Vaši podaci nisu izbrisani.</string>
     <string name="db_startup_retry">Pokušaj ponovno</string>
     <string name="db_startup_share_report">Podijeli izvješće</string>
+    <string name="db_damaged_title">Podatkovna datoteka bila je oštećena</string>
+    <string name="db_damaged_message">StreamVault nije mogao pročitati svoje podatke i pokrenuo se prazan. Da biste vratili popise za reprodukciju, favorite i povijest, uvezite sigurnosnu kopiju.</string>
     <string name="tv_input_setup_synced_format">Vaši su kanali sinkronizirani. Android TV Live TV koristit će %1$s.</string>
     <string name="tv_input_service_label">StreamVault kanali uživo</string>
     <string name="update_error_download_unavailable">Preuzimanje ažuriranja nije dostupno za ovo izdanje.</string>

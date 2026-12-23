@@ -266,6 +266,7 @@ All notable product changes are recorded in this document.
 - A movie or series merged in the combined "All" view now lists its other copies under "Also on", even when they are named differently.
 - With a combined source, the Movies and Series tabs now appear whenever one of its providers has that section, and are hidden when none has.
 - Guide search now finds programmes and guide channels whatever the letter case, also in Cyrillic, Greek and accented text.
+- If the app's data file gets damaged, a copy is now kept and a message tells you to import a backup, instead of the app silently starting empty.
 
 ## [1.3.0]
 

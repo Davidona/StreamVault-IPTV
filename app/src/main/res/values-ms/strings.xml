@@ -308,6 +308,8 @@
     <string name="db_startup_failed_message">Pangkalan data tempatan tidak dapat dinaik taraf. Data anda tidak dipadam.</string>
     <string name="db_startup_retry">Cuba lagi</string>
     <string name="db_startup_share_report">Kongsi laporan</string>
+    <string name="db_damaged_title">Fail data anda telah rosak</string>
+    <string name="db_damaged_message">StreamVault tidak dapat membaca datanya dan bermula dalam keadaan kosong. Untuk mendapatkan semula senarai main, kegemaran dan sejarah anda, import sandaran.</string>
     <string name="tv_input_setup_synced_format">Saluran anda telah disegerakkan. Android TV Live TV akan menggunakan %1$s.</string>
     <string name="tv_input_service_label">Saluran Langsung StreamVault</string>
     <string name="update_error_download_unavailable">Muat turun kemas kini tidak tersedia untuk keluaran ini.</string>
