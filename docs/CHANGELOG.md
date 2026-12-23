@@ -156,6 +156,7 @@ All notable product changes are recorded in this document.
 - After you enter your own guide address for a playlist, the guide from the playlist header no longer takes priority over it.
 - With BallDontLie, opening "On now" no longer hides tonight's games under "Today", and a sport with only later games no longer makes the whole list fail.
 - Scores no longer disappear from every match on days with many games.
+- Finished and postponed matches now stay under "Today" with their result or state instead of vanishing after half an hour, and are no longer marked LIVE.
 
 ## [1.3.0]
 

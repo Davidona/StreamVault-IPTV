@@ -30,6 +30,12 @@ internal fun SportsEvent.matchesDiscovery(state: SportsHubUiState): Boolean {
     return query.all(text::contains)
 }
 
+/** The large card: a match still to be watched comes before one that is already over. */
+internal fun sportsFeaturedEvent(events: List<SportsEvent>): SportsEvent =
+    events.firstOrNull { it.competitors.size == 2 && !it.isGameOver }
+        ?: events.firstOrNull { !it.isGameOver }
+        ?: events.first()
+
 /** Keep recent enrichment when a refresh has only partial data, without keeping old fixtures. */
 internal fun retainSportsPresentation(event: SportsEvent, previous: SportsEvent?, now: Instant): SportsEvent {
     if (previous == null || previous.id != event.id || previous.sport != event.sport) return event

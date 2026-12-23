@@ -332,11 +332,7 @@ internal class SportsHubRepository @Inject constructor(
                 prunePresentation(now)
                 val today = localDate(now)
                 val range = selectedTimeRange.value
-                val hasLiveEvents = _uiState.value.events.any { event ->
-                    event.provenance.status?.value?.state ==
-                        com.streamvault.domain.sports.provider.ProviderGameState.LIVE ||
-                        event.broadcastStatusAt(now) == SportsBroadcastStatus.ON_AIR
-                }
+                val hasLiveEvents = _uiState.value.events.any { event -> event.isLiveAt(now) }
                 if (_uiState.subscriptionCount.value > 0 && !loadInProgress &&
                     shouldRefreshSportsOnClock(range, hasLiveEvents, lastRequestedLocalDate != today)
                 ) {
@@ -396,7 +392,7 @@ internal class SportsHubRepository @Inject constructor(
         _uiState.update { state ->
             state.copy(
                 events = state.events.filter { event ->
-                    programMatchesRange(event.startTime, event.endTime, state.selectedTimeRange, now, window)
+                    eventMatchesRange(event, state.selectedTimeRange, now, window)
                 },
                 nowMillis = now,
             )
@@ -555,7 +551,7 @@ internal class SportsHubRepository @Inject constructor(
                 val resolved = providerResolved.mapNotNull { resolved ->
                     currentCoroutineContext().ensureActive()
                     resolved.toSportsHubEvent()?.takeIf { event ->
-                        programMatchesRange(event.startTime, event.endTime, range, now, window)
+                        eventMatchesRange(event, range, now, window)
                     }?.let { event ->
                         val resolvedEvent = if (event.broadcasts.none { it.channel.streamUrl.isNotBlank() }) {
                             SportsEventFallbackResolver.addFallbacksWhenDirectChoicesAreUnavailable(event, channelIndex)
@@ -679,9 +675,7 @@ internal class SportsHubRepository @Inject constructor(
         if (!complete && !progressiveLoad) return
         if (isSuperseded()) return
         val previous = _uiState.value.events.associateBy(SportsEvent::id)
-        val currentEvents = events.filter { event ->
-            programMatchesRange(event.startTime, event.endTime, range, now, window)
-        }
+        val currentEvents = events.filter { event -> eventMatchesRange(event, range, now, window) }
         val rememberedPicks = preferencesRepository.getSportsEventChannelPicks(
             eventIds = currentEvents.mapTo(mutableSetOf(), SportsEvent::id),
             nowMillis = now,
@@ -1087,10 +1081,17 @@ internal class SportsHubRepository @Inject constructor(
         range: SportsTimeRange,
         now: Long,
         window: SportsTimeWindow,
-    ): Boolean = when (range) {
-        SportsTimeRange.ON_NOW -> startTime <= now && endTime > now
-        SportsTimeRange.TODAY -> endTime > now && startTime < window.endTime
-        SportsTimeRange.UPCOMING -> startTime >= window.startTime && startTime < window.endTime
+    ): Boolean = sportsTimeInRange(startTime, endTime, range, now, window.startTime, window.endTime)
+
+    private fun eventMatchesRange(
+        event: SportsEvent,
+        range: SportsTimeRange,
+        now: Long,
+        window: SportsTimeWindow,
+    ): Boolean {
+        val zone = ZoneId.systemDefault()
+        val startOfToday = localDate(now).atStartOfDay(zone).toInstant().toEpochMilli()
+        return event.isInRange(range, now, startOfToday, window.startTime, window.endTime)
     }
 
     private fun localDate(timestamp: Long): LocalDate =

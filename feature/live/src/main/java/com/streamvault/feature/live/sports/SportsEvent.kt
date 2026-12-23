@@ -2,6 +2,7 @@ package com.streamvault.feature.live.sports
 
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.Program
+import com.streamvault.domain.sports.provider.ProviderGameState
 import com.streamvault.domain.sports.provider.SportsEventProvenance
 import com.streamvault.domain.sports.provider.ProviderAttribution
 import java.time.Instant
@@ -145,6 +146,47 @@ internal fun SportsEvent.broadcastStatusAt(nowMillis: Long): SportsBroadcastStat
     nowMillis < startTime -> SportsBroadcastStatus.UPCOMING
     nowMillis < endTime -> SportsBroadcastStatus.ON_AIR
     else -> SportsBroadcastStatus.ENDED
+}
+
+/** The provider says the game is finished or will not be played, whatever its time window says. */
+internal val SportsEvent.isGameOver: Boolean
+    get() = when (provenance.status?.value?.state) {
+        ProviderGameState.FINAL, ProviderGameState.CANCELLED, ProviderGameState.POSTPONED -> true
+        else -> false
+    }
+
+internal fun SportsEvent.isLiveAt(nowMillis: Long): Boolean = !isGameOver &&
+    (provenance.status?.value?.state == ProviderGameState.LIVE ||
+        broadcastStatusAt(nowMillis) == SportsBroadcastStatus.ON_AIR)
+
+/**
+ * Whether the event belongs to the selected tab. A finished, cancelled or postponed game stays in
+ * "Today" all day with its state; in "On now" it stays only while a guide programme for it is on.
+ */
+internal fun SportsEvent.isInRange(
+    range: SportsTimeRange,
+    now: Long,
+    startOfToday: Long,
+    windowStart: Long,
+    windowEnd: Long,
+): Boolean = when {
+    isGameOver && range == SportsTimeRange.TODAY ->
+        startTime < windowEnd && (startTime >= startOfToday || endTime > now)
+    isGameOver && range == SportsTimeRange.ON_NOW && rawProgrammeRefs.isEmpty() -> false
+    else -> sportsTimeInRange(startTime, endTime, range, now, windowStart, windowEnd)
+}
+
+internal fun sportsTimeInRange(
+    startTime: Long,
+    endTime: Long,
+    range: SportsTimeRange,
+    now: Long,
+    windowStart: Long,
+    windowEnd: Long,
+): Boolean = when (range) {
+    SportsTimeRange.ON_NOW -> startTime <= now && endTime > now
+    SportsTimeRange.TODAY -> endTime > now && startTime < windowEnd
+    SportsTimeRange.UPCOMING -> startTime >= windowStart && startTime < windowEnd
 }
 
 internal fun SportsEvent.matches(filter: SportsSportFilter): Boolean = when (filter) {

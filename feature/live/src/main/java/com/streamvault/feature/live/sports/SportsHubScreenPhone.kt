@@ -371,7 +371,7 @@ internal fun SportsHubPhoneContent(
                     it.third.none { event -> event.leagueInfo != null || event.league != null }
                 }.thenByDescending { it.third.size })
                 val leadEvents = leagueGroups.first().third
-                val featured = leadEvents.firstOrNull { it.competitors.size == 2 } ?: leadEvents.first()
+                val featured = sportsFeaturedEvent(leadEvents)
                 item(key = "sports-featured") {
                     PhoneFeaturedEvent(
                         event = featured,

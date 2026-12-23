@@ -85,7 +85,6 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
-import com.streamvault.domain.sports.provider.ProviderGameState
 import com.streamvault.domain.sports.provider.ProviderAttributionFormat
 import androidx.tv.material3.Text
 import kotlinx.coroutines.delay
@@ -266,7 +265,7 @@ internal fun SportsHubContent(
                     it.third.none { event -> event.leagueInfo != null || event.league != null }
                 }.thenByDescending { it.third.size })
                 val leadEvents = leagueGroups.first().third
-                val featured = leadEvents.firstOrNull { it.competitors.size == 2 } ?: leadEvents.first()
+                val featured = sportsFeaturedEvent(leadEvents)
                 item(key = "sports-featured") {
                     FeaturedSportsEvent(
                         event = featured,
@@ -632,10 +631,6 @@ internal fun attributionText(attribution: SportsAttributionCredit): String = whe
         R.string.live_sports_football_data_attribution, attribution.sourceName,
     )
 }
-
-internal fun SportsEvent.isLiveAt(nowMillis: Long): Boolean =
-    provenance.status?.value?.state == ProviderGameState.LIVE ||
-        broadcastStatusAt(nowMillis) == SportsBroadcastStatus.ON_AIR
 
 @Composable
 internal fun sportsLeagueLabels(): Map<String, String> = mapOf(
