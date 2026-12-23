@@ -7,6 +7,7 @@ import com.streamvault.domain.model.PlaybackContentKind
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.model.StreamType
 import com.streamvault.domain.util.LivePlaybackByteTap
+import com.streamvault.domain.util.LivePlaybackSessionRegistry
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
@@ -32,11 +33,13 @@ class ProgressivePausedCaptureTest {
     private val context: Context = RuntimeEnvironment.getApplication()
     private val server = MockWebServer()
     private var recording = false
+    private val liveSessions = LivePlaybackSessionRegistry()
     private val manager = DefaultLiveTimeshiftManager(
         context,
         OkHttpClient(),
         LivePlaybackByteTap(),
         isChannelRecording = { recording },
+        liveSessions = liveSessions,
         monotonicClockMs = { System.nanoTime() / 1_000_000L }
     )
 
@@ -90,5 +93,29 @@ class ProgressivePausedCaptureTest {
         delay(1_500L)
 
         assertThat(server.requestCount).isEqualTo(0)
+    }
+
+    @Test
+    fun `the paused capture's connection is registered as playing until the player goes back`() = runBlocking {
+        start()
+        manager.setPlayerReadingLive(false)
+        withTimeout(20_000L) { while (liveSessions.current.value == null) delay(50L) }
+        assertThat(liveSessions.current.value?.identity).isEqualTo(LivePlaybackIdentity(1L, 2L))
+
+        manager.setPlayerReadingLive(true)
+        delay(500L)
+
+        assertThat(liveSessions.current.value).isNull()
+    }
+
+    @Test
+    fun `the registration ends when a recording of the channel takes over`() = runBlocking {
+        start()
+        manager.setPlayerReadingLive(false)
+        withTimeout(20_000L) { while (liveSessions.current.value == null) delay(50L) }
+
+        recording = true
+
+        withTimeout(20_000L) { while (liveSessions.current.value != null) delay(50L) }
     }
 }

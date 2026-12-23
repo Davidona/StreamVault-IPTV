@@ -90,6 +90,18 @@ class LivePlaybackSessionRegistry @Inject constructor() {
         toRelease.forEach { entry -> runCatching { entry.release(session) } }
     }
 
+    /**
+     * Publishes a provider connection to the live channel that is open besides a player's, only while
+     * nothing else is registered. It releases no recording's connection. End it with [clear].
+     */
+    fun registerIfIdle(owner: Any, session: LivePlaybackSession) {
+        synchronized(lock) {
+            if (state.value != null && this.owner !== owner) return
+            this.owner = owner
+            state.value = session
+        }
+    }
+
     /** Clears the session if [owner] registered it; a different owner's (newer) session is untouched. */
     fun clear(owner: Any) {
         synchronized(lock) {

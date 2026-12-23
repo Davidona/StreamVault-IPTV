@@ -16,6 +16,8 @@ import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.model.StreamType
 import com.streamvault.domain.util.LivePlaybackByteTap
 import com.streamvault.domain.util.LivePlaybackCaptureBackpressureException
+import com.streamvault.domain.util.LivePlaybackSession
+import com.streamvault.domain.util.LivePlaybackSessionRegistry
 import com.streamvault.domain.util.livePlaybackRequestFingerprint
 import com.streamvault.player.playback.applyUnsafeTlsBypass
 import com.streamvault.player.playback.applyPlaybackTransportPolicy
@@ -177,6 +179,8 @@ internal class DefaultLiveTimeshiftManager internal constructor(
      * leaves live, so rewind capture then opens no connection of its own.
      */
     private val isChannelRecording: (LivePlaybackIdentity) -> Boolean = { false },
+    /** Told about a connection rewind opens itself, so the connection limit counts it. */
+    private val liveSessions: LivePlaybackSessionRegistry? = null,
     /**
      * Monotonic clock for chunk duration, rotation, window trimming and throttling. Wall-clock changes (NTP sync,
      * DVB TDT) must never affect them. Injectable for tests.
@@ -358,6 +362,8 @@ internal class DefaultLiveTimeshiftManager internal constructor(
                             status = LiveTimeshiftStatus.FAILED,
                             message = text(R.string.player_timeshift_failed)
                         )
+                    } finally {
+                        session.releaseProviderConnection()
                     }
                 }
             }
@@ -416,6 +422,7 @@ internal class DefaultLiveTimeshiftManager internal constructor(
     override fun setPlayerReadingLive(reading: Boolean) {
         if (playerReadingLive == reading) return
         playerReadingLive = reading
+        if (reading) activeSession?.releaseProviderConnection()
         activeSession?.onPlayerReadingLiveChanged(reading)
     }
 
@@ -607,6 +614,21 @@ internal class DefaultLiveTimeshiftManager internal constructor(
             }
         }
 
+        /**
+         * Registers the channel as playing while rewind reads it on its own connection. The player's
+         * registration wins. It stays "shareable": a recording of this channel is not refused,
+         * because capture stops as soon as one runs.
+         */
+        protected fun holdProviderConnection(identity: LivePlaybackIdentity) {
+            liveSessions?.registerIfIdle(this, LivePlaybackSession(identity, (playbackSource ?: streamInfo).url))
+            // The player may be taking the provider back right now.
+            if (playerReadingLive) releaseProviderConnection()
+        }
+
+        fun releaseProviderConnection() {
+            liveSessions?.clear(this)
+        }
+
         /** See [LiveTimeshiftManager.setPlayerReadingLive]. */
         open fun onPlayerReadingLiveChanged(reading: Boolean) = Unit
 
@@ -619,6 +641,7 @@ internal class DefaultLiveTimeshiftManager internal constructor(
             stopOwnedTimeshiftCapture(activeCall, job) {
                 snapshotMutex.withLock { sessionDir.deleteRecursively() }
             }
+            releaseProviderConnection()
         }
 
         protected fun makeRequest(url: String, byteRange: HlsByteRange? = null) = Request.Builder().url(url).apply {
@@ -903,8 +926,11 @@ internal class DefaultLiveTimeshiftManager internal constructor(
                 awayRetryAtMs = 0L
                 return null
             }
-            if (!mayReadWhilePaused(identity)) return null
-            if (awayFailures > MAX_PROGRESSIVE_RETRIES || monotonicClockMs() < awayRetryAtMs) return null
+            if (!mayReadWhilePaused(identity) || awayFailures > MAX_PROGRESSIVE_RETRIES) {
+                releaseProviderConnection()
+                return null
+            }
+            if (monotonicClockMs() < awayRetryAtMs) return null
             return PausedConnection(identity, url, headers)
         }
 
@@ -926,6 +952,7 @@ internal class DefaultLiveTimeshiftManager internal constructor(
             override suspend fun readChunk(): ByteArray? {
                 currentCoroutineContext().ensureActive()
                 if (!mayReadWhilePaused(identity)) return null
+                holdProviderConnection(identity)
                 return try {
                     val input = (response ?: open()).body?.byteStream() ?: return null
                     val read = input.read(buffer)
@@ -1171,8 +1198,10 @@ internal class DefaultLiveTimeshiftManager internal constructor(
                             closeSharedCapture()
                             // A recording of this channel has its own connection: add no second one.
                             if (identity != null && isChannelRecording(identity)) {
+                                releaseProviderConnection()
                                 SHARED_HLS_POLL_MS
                             } else {
+                                if (identity != null) holdProviderConnection(identity)
                                 pollOwnConnection()
                             }
                         }

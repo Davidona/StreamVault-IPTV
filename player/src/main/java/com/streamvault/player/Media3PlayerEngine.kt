@@ -441,6 +441,7 @@ class Media3PlayerEngine @Inject constructor(
         okHttpClient,
         livePlaybackByteTap,
         isChannelRecording = { livePlaybackSessionRegistry?.isRecording(it) == true },
+        liveSessions = livePlaybackSessionRegistry,
         monotonicClockMs = { SystemClock.elapsedRealtime() }
     )
     private val timeshiftCleanupScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)

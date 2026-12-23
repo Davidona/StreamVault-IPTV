@@ -91,4 +91,24 @@ class LivePlaybackSessionRegistryTest {
         registry.register(Any(), session(x))
         assertThat(registry.currentFor(x)).isNotNull()
     }
+
+    @Test
+    fun aSideConnectionIsRegisteredOnlyWhileNoPlayerIs() {
+        val registry = LivePlaybackSessionRegistry()
+        val player = Any()
+        val capture = Any()
+        registry.register(player, session(x))
+
+        registry.registerIfIdle(capture, session(y))
+        assertThat(registry.current.value?.identity).isEqualTo(x)
+
+        registry.clear(player)
+        registry.registerIfIdle(capture, session(y))
+        assertThat(registry.current.value?.identity).isEqualTo(y)
+
+        // The player takes over, and the late end of the side connection leaves it alone.
+        registry.register(player, session(x))
+        registry.clear(capture)
+        assertThat(registry.current.value?.identity).isEqualTo(x)
+    }
 }
