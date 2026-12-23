@@ -3649,15 +3649,14 @@ class PreferencesRepository @Inject constructor(
         channelPreferenceDao.setAudioVideoOffset(channelId = channelId, offsetMs = null)
     }
 
+    /**
+     * The "last visited categories" part of clearing watch history. Channel settings, the default category and
+     * recent searches are choices the dialog does not name, so they stay.
+     */
     override suspend fun clearAllRecentData() {
-        channelPreferenceDao.deleteAll()
-        searchHistoryDao.deleteAll()
         context.dataStore.edit { preferences ->
             val keysToRemove = preferences.asMap().keys.filter { key ->
-                key.name.startsWith("last_live_category_id_") || 
-                key.name.startsWith("aspect_ratio_") ||
-                key.name == PreferencesKeys.DEFAULT_CATEGORY_ID.name ||
-                key.name == PreferencesKeys.RECENT_SEARCH_QUERIES.name
+                key.name.startsWith("last_live_category_id_")
             }
             keysToRemove.forEach { key ->
                 preferences.remove(key)
