@@ -391,6 +391,7 @@ All notable product changes are recorded in this document.
 - A Live TV preview you return to from full screen now shows buffering and errors correctly, and no longer stops after you zapped to a channel outside the loaded list.
 - An open category in a combined playlist now shows the channels of a newly added source without having to leave the category and come back.
 - "Single stream" is now available in the Live TV source list on phones, as it already was on TV.
+- The channel count above the Live TV list no longer includes hidden channels once the whole category has loaded.
 
 ## [1.3.0]
 
