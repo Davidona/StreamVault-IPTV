@@ -162,4 +162,5 @@
     <string name="stremio_parental_pin_locked_out">För många felaktiga PIN-koder. Försök igen om %1$d min.</string>
     <string name="stremio_more_actions">Fler åtgärder</string>
     <string name="stremio_open_link">Öppna i webbläsaren</string>
+    <string name="stremio_sync_addons_failed">Synkroniserat, men de här tilläggen från ditt konto kunde inte läggas till: %1$s</string>
 </resources>

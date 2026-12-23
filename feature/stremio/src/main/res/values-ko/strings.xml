@@ -162,4 +162,5 @@
     <string name="stremio_parental_pin_locked_out">잘못된 PIN을 너무 많이 입력했습니다. %1$d분 후에 다시 시도하세요.</string>
     <string name="stremio_more_actions">더보기</string>
     <string name="stremio_open_link">브라우저에서 열기</string>
+    <string name="stremio_sync_addons_failed">동기화했지만 계정의 다음 애드온을 추가하지 못했습니다: %1$s</string>
 </resources>

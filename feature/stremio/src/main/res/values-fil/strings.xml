@@ -162,4 +162,5 @@
     <string name="stremio_parental_pin_locked_out">Masyadong maraming maling PIN. Subukang muli pagkalipas ng %1$d min.</string>
     <string name="stremio_more_actions">Higit pang aksyon</string>
     <string name="stremio_open_link">Buksan sa browser</string>
+    <string name="stremio_sync_addons_failed">Na-sync, pero hindi naidagdag ang mga add-on na ito mula sa iyong account: %1$s</string>
 </resources>

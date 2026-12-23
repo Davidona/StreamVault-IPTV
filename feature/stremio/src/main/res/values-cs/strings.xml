@@ -162,4 +162,5 @@
     <string name="stremio_parental_pin_locked_out">Příliš mnoho chybných PINů. Zkuste to znovu za %1$d min.</string>
     <string name="stremio_more_actions">Další akce</string>
     <string name="stremio_open_link">Otevřít v prohlížeči</string>
+    <string name="stremio_sync_addons_failed">Synchronizováno, ale tyto doplňky z vašeho účtu se nepodařilo přidat: %1$s</string>
 </resources>

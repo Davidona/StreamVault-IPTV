@@ -162,4 +162,5 @@
     <string name="stremio_parental_pin_locked_out">Te veel onjuiste pincodes. Probeer het over %1$d min opnieuw.</string>
     <string name="stremio_more_actions">Meer acties</string>
     <string name="stremio_open_link">Openen in browser</string>
+    <string name="stremio_sync_addons_failed">Gesynchroniseerd, maar deze add-ons uit je account konden niet worden toegevoegd: %1$s</string>
 </resources>

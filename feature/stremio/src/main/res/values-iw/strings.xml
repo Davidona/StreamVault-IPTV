@@ -162,4 +162,5 @@
     <string name="stremio_parental_pin_locked_out">יותר מדי קודי PIN שגויים. נסו שוב בעוד %1$d דק׳.</string>
     <string name="stremio_more_actions">פעולות נוספות</string>
     <string name="stremio_open_link">פתיחה בדפדפן</string>
+    <string name="stremio_sync_addons_failed">הסנכרון בוצע, אך לא ניתן היה להוסיף את התוספים האלה מהחשבון שלך: %1$s</string>
 </resources>

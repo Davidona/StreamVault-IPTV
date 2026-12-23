@@ -163,4 +163,5 @@
     <string name="stremio_parental_pin_locked_out">Terlalu banyak PIN yang salah. Cuba lagi dalam %1$d min.</string>
     <string name="stremio_more_actions">Lagi tindakan</string>
     <string name="stremio_open_link">Buka dalam pelayar</string>
+    <string name="stremio_sync_addons_failed">Sudah disegerakkan, tetapi alat tambah berikut daripada akaun anda tidak dapat ditambah: %1$s</string>
 </resources>

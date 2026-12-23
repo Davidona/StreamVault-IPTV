@@ -162,4 +162,5 @@
     <string name="stremio_parental_pin_locked_out">PINの誤入力が多すぎます。%1$d分後にもう一度お試しください。</string>
     <string name="stremio_more_actions">その他の操作</string>
     <string name="stremio_open_link">ブラウザで開く</string>
+    <string name="stremio_sync_addons_failed">同期しましたが、アカウントの次のアドオンを追加できませんでした: %1$s</string>
 </resources>

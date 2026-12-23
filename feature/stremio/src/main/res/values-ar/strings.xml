@@ -162,4 +162,5 @@
     <string name="stremio_parental_pin_locked_out">محاولات PIN خاطئة كثيرة. حاول مرة أخرى بعد %1$d دقيقة.</string>
     <string name="stremio_more_actions">مزيد من الإجراءات</string>
     <string name="stremio_open_link">فتح في المتصفح</string>
+    <string name="stremio_sync_addons_failed">تمت المزامنة، لكن تعذرت إضافة هذه الإضافات من حسابك: %1$s</string>
 </resources>

@@ -161,4 +161,5 @@
     <string name="stremio_parental_pin_locked_out">Too many incorrect PINs. Try again in %1$d min.</string>
     <string name="stremio_more_actions">More actions</string>
     <string name="stremio_open_link">Open in browser</string>
+    <string name="stremio_sync_addons_failed">Synced, but these add-ons from your account could not be added: %1$s</string>
 </resources>

@@ -162,4 +162,5 @@
     <string name="stremio_parental_pin_locked_out">ป้อน PIN ผิดหลายครั้งเกินไป ลองอีกครั้งใน %1$d นาที</string>
     <string name="stremio_more_actions">การดำเนินการเพิ่มเติม</string>
     <string name="stremio_open_link">เปิดในเบราว์เซอร์</string>
+    <string name="stremio_sync_addons_failed">ซิงค์แล้ว แต่เพิ่มส่วนเสริมเหล่านี้จากบัญชีของคุณไม่ได้: %1$s</string>
 </resources>

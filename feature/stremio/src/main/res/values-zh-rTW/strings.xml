@@ -162,4 +162,5 @@
     <string name="stremio_parental_pin_locked_out">PIN 錯誤次數過多。請在 %1$d 分鐘後再試一次。</string>
     <string name="stremio_more_actions">更多動作</string>
     <string name="stremio_open_link">在瀏覽器中開啟</string>
+    <string name="stremio_sync_addons_failed">已同步，但無法新增帳戶中的下列外掛：%1$s</string>
 </resources>

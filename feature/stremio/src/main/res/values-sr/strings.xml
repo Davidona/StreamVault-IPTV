@@ -162,4 +162,5 @@
     <string name="stremio_parental_pin_locked_out">Превише нетачних PIN кодова. Покушајте поново за %1$d мин.</string>
     <string name="stremio_more_actions">Више радњи</string>
     <string name="stremio_open_link">Отвори у прегледачу</string>
+    <string name="stremio_sync_addons_failed">Синхронизовано, али ове додатке са налога није било могуће додати: %1$s</string>
 </resources>

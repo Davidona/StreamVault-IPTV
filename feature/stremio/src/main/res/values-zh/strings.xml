@@ -162,4 +162,5 @@
     <string name="stremio_parental_pin_locked_out">PIN 错误次数过多。请在 %1$d 分钟后重试。</string>
     <string name="stremio_more_actions">更多操作</string>
     <string name="stremio_open_link">在浏览器中打开</string>
+    <string name="stremio_sync_addons_failed">已同步，但无法添加账户中的以下插件：%1$s</string>
 </resources>

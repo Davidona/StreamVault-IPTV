@@ -162,4 +162,5 @@
     <string name="stremio_parental_pin_locked_out">Слишком много неверных PIN-кодов. Повторите попытку через %1$d мин.</string>
     <string name="stremio_more_actions">Другие действия</string>
     <string name="stremio_open_link">Открыть в браузере</string>
+    <string name="stremio_sync_addons_failed">Синхронизация выполнена, но эти дополнения из аккаунта не удалось добавить: %1$s</string>
 </resources>

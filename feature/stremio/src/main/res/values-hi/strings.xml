@@ -162,4 +162,5 @@
     <string name="stremio_parental_pin_locked_out">बहुत अधिक गलत PIN दर्ज किए गए। %1$d मिनट बाद फिर से कोशिश करें।</string>
     <string name="stremio_more_actions">और कार्रवाइयाँ</string>
     <string name="stremio_open_link">ब्राउज़र में खोलें</string>
+    <string name="stremio_sync_addons_failed">सिंक हो गया, लेकिन आपके खाते के ये ऐड-ऑन नहीं जोड़े जा सके: %1$s</string>
 </resources>

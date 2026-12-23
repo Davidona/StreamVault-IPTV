@@ -163,4 +163,5 @@
     <string name="stremio_parental_pin_locked_out">Забагато неправильних PIN-кодів. Спробуйте ще раз через %1$d хв.</string>
     <string name="stremio_more_actions">Інші дії</string>
     <string name="stremio_open_link">Відкрити в браузері</string>
+    <string name="stremio_sync_addons_failed">Синхронізовано, але ці додатки з облікового запису не вдалося додати: %1$s</string>
 </resources>

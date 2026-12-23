@@ -162,4 +162,5 @@
     <string name="stremio_parental_pin_locked_out">Terlalu banyak PIN yang salah. Coba lagi dalam %1$d mnt.</string>
     <string name="stremio_more_actions">Tindakan lainnya</string>
     <string name="stremio_open_link">Buka di browser</string>
+    <string name="stremio_sync_addons_failed">Sudah disinkronkan, tetapi add-on berikut dari akun Anda tidak dapat ditambahkan: %1$s</string>
 </resources>

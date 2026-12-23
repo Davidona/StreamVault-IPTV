@@ -162,4 +162,5 @@
     <string name="stremio_parental_pin_locked_out">Zbyt wiele błędnych kodów PIN. Spróbuj ponownie za %1$d min.</string>
     <string name="stremio_more_actions">Więcej działań</string>
     <string name="stremio_open_link">Otwórz w przeglądarce</string>
+    <string name="stremio_sync_addons_failed">Zsynchronizowano, ale nie udało się dodać tych dodatków z konta: %1$s</string>
 </resources>

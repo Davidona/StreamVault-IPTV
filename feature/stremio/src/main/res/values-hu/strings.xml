@@ -162,4 +162,5 @@
     <string name="stremio_parental_pin_locked_out">Túl sok hibás PIN-kód. Próbálja újra %1$d perc múlva.</string>
     <string name="stremio_more_actions">További műveletek</string>
     <string name="stremio_open_link">Megnyitás böngészőben</string>
+    <string name="stremio_sync_addons_failed">A szinkronizálás kész, de a fiók következő bővítményeit nem sikerült hozzáadni: %1$s</string>
 </resources>

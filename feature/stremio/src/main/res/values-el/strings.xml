@@ -162,4 +162,5 @@
     <string name="stremio_parental_pin_locked_out">Πάρα πολλά λανθασμένα PIN. Δοκιμάστε ξανά σε %1$d λεπ.</string>
     <string name="stremio_more_actions">Περισσότερες ενέργειες</string>
     <string name="stremio_open_link">Άνοιγμα στο πρόγραμμα περιήγησης</string>
+    <string name="stremio_sync_addons_failed">Ο συγχρονισμός έγινε, αλλά δεν ήταν δυνατή η προσθήκη αυτών των προσθέτων από τον λογαριασμό σας: %1$s</string>
 </resources>

@@ -162,4 +162,5 @@
     <string name="stremio_parental_pin_locked_out">Liian monta väärää PIN-koodia. Yritä uudelleen %1$d min kuluttua.</string>
     <string name="stremio_more_actions">Lisää toimintoja</string>
     <string name="stremio_open_link">Avaa selaimessa</string>
+    <string name="stremio_sync_addons_failed">Synkronoitu, mutta näitä tilisi lisäosia ei voitu lisätä: %1$s</string>
 </resources>

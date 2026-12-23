@@ -162,4 +162,5 @@
     <string name="stremio_parental_pin_locked_out">Твърде много грешни ПИН кодове. Опитайте отново след %1$d мин.</string>
     <string name="stremio_more_actions">Още действия</string>
     <string name="stremio_open_link">Отваряне в браузър</string>
+    <string name="stremio_sync_addons_failed">Синхронизирано, но тези добавки от профила ви не можаха да бъдат добавени: %1$s</string>
 </resources>

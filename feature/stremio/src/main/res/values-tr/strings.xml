@@ -162,4 +162,5 @@
     <string name="stremio_parental_pin_locked_out">Çok fazla hatalı PIN girildi. %1$d dk sonra tekrar deneyin.</string>
     <string name="stremio_more_actions">Diğer eylemler</string>
     <string name="stremio_open_link">Tarayıcıda aç</string>
+    <string name="stremio_sync_addons_failed">Eşitlendi, ancak hesabınızdaki şu eklentiler eklenemedi: %1$s</string>
 </resources>

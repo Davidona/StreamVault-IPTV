@@ -157,9 +157,27 @@ class StremioAccountServiceTest {
         session();cloud.add(cloudMovie())
         collection.add(jsonObject("transportName" to "http","transportUrl" to "https://unavailable.test/manifest.json"))
         whenever(addons.installAddonIfNew(any())).thenReturn(Result.error("Unavailable"))
-        assertFalse(service.sync())
+        assertTrue(service.sync())
         assertEquals(40_000L,history.value.single().resumePositionMs)
-        assertEquals(StremioAccountError.SYNC,service.state.value.error)
+        assertNull(service.state.value.error)
+        assertEquals(listOf("unavailable.test"),service.state.value.failedAddons)
+        assertEquals(now,store.value.number("lastSyncAt"))
+    }
+    @Test fun loopbackAccountAddonIsSkippedWithoutAWarning()=runBlocking<Unit> {
+        session();collection.add(cloudAddon("http://127.0.0.1:11470/local-addon/manifest.json"))
+        assertTrue(service.sync())
+        verify(addons,never()).installAddonIfNew(any())
+        assertTrue(service.state.value.failedAddons.isEmpty())
+        assertEquals(now,store.value.number("lastSyncAt"))
+    }
+    @Test fun itemsWaitingForAFailedAddonDoNotFailTheSync()=runBlocking<Unit> {
+        session();collection.add(cloudAddon(other).apply { add("manifest",jsonObject("name" to "Other add-on")) })
+        whenever(addons.installAddonIfNew(any())).thenReturn(Result.error("down"))
+        addonFlow.value=emptyList()
+        cloud.add(cloudMovie())
+        assertTrue(service.sync())
+        assertEquals(listOf("Other add-on"),service.state.value.failedAddons)
+        assertTrue(store.value.getAsJsonObject("importing").has("tt123"))
     }
     @Test fun seriesBitmapImportPreservesOtherEpisodeResumeAndDismissal()=runBlocking {
         val first="tt123:1:1";val second="tt123:1:2"
@@ -337,9 +355,9 @@ class StremioAccountServiceTest {
     @Test fun failedAddonInstallStaysOutOfTheBaselineSoItRetries()=runBlocking<Unit> {
         session();collection.add(cloudAddon(other))
         whenever(addons.installAddonIfNew(any())).thenReturn(Result.error("down"))
-        assertFalse(service.sync())
+        assertTrue(service.sync())
         assertEquals(0,store.value.getAsJsonArray("addonCloud").size())
-        assertFalse(service.sync())
+        assertTrue(service.sync())
         verify(addons,times(2)).installAddonIfNew(other)
     }
     @Test fun disconnectDuringSyncKeepsTheAutoSyncObserverRunningForTheNextAccount()=runBlocking<Unit> {

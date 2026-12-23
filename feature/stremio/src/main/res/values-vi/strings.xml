@@ -162,4 +162,5 @@
     <string name="stremio_parental_pin_locked_out">Nhập sai mã PIN quá nhiều lần. Hãy thử lại sau %1$d phút.</string>
     <string name="stremio_more_actions">Thêm thao tác</string>
     <string name="stremio_open_link">Mở trong trình duyệt</string>
+    <string name="stremio_sync_addons_failed">Đã đồng bộ, nhưng không thể thêm các tiện ích bổ sung này từ tài khoản của bạn: %1$s</string>
 </resources>

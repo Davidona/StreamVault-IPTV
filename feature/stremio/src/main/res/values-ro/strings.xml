@@ -162,4 +162,5 @@
     <string name="stremio_parental_pin_locked_out">Prea multe PIN-uri incorecte. Încearcă din nou peste %1$d min.</string>
     <string name="stremio_more_actions">Mai multe acțiuni</string>
     <string name="stremio_open_link">Deschide în browser</string>
+    <string name="stremio_sync_addons_failed">Sincronizare efectuată, dar aceste suplimente din cont nu au putut fi adăugate: %1$s</string>
 </resources>

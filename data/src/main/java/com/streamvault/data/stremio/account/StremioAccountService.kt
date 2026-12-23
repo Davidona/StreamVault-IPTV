@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
+private val LOOPBACK_HOSTS = setOf("127.0.0.1", "localhost", "[::1]")
 private class StremioSyncPrivacyException : Exception()
 private class MissingMetadataAddonException : Exception()
 private class StremioSyncTimeoutException : Exception()
@@ -162,7 +163,8 @@ class StremioAccountService(
         logger.info("Stremio sync: fetching add-on collection")
         val collection=api.call("addonCollectionGet",jsonObject("type" to "AddonCollectionGet","authKey" to token,"update" to false)).asJsonObject
         val installed=addons.observeAddons().first().map { normalizeAddonUrl(it.installUrl) }.toSet()
-        var unavailableAddon=false
+        var importFailed=false
+        val failedNames=linkedSetOf<String>()
         // Removal tombstones and the last-seen cloud set keep an add-on the user removed here from
         // coming back on the next sync. Only add-ons that are new in the cloud are auto-installed;
         // the first sync after connecting (no baseline yet) installs everything. Installed add-ons
@@ -182,13 +184,20 @@ class StremioAccountService(
             if (item.text("transportName") !in setOf(null,"http","ipfs","ipns")) return@forEach
             cloudUrls += url
             if (url in installed || url in removed || (hadAddonBaseline && url in knownCloud)) return@forEach
-            if (addons.installAddonIfNew(url).isError) { unavailableAddon=true; failedUrls += url }
+            // Stremio's own local add-on is in default accounts and only runs next to their app.
+            val host=runCatching { URI(url).host }.getOrNull().orEmpty()
+            if (host in LOOPBACK_HOSTS) return@forEach
+            if (addons.installAddonIfNew(url).isError) {
+                failedUrls += url
+                failedNames += (item.get("manifest") as? JsonObject)?.text("name")?.takeIf { it.isNotBlank() } ?: host
+            }
         }
         // A tombstone only matters while the cloud still lists the add-on; a later cloud re-add installs again.
         removed.retainAll(cloudUrls)
         session.add("addonCloud",urlArray(cloudUrls - failedUrls))
         session.add("addonLocal",urlArray(addons.observeAddons().first().map { normalizeAddonUrl(it.installUrl) }))
         session.add("addonRemoved",urlArray(removed))
+        session.add("addonFailed",JsonArray().apply { failedNames.forEach { add(it) } })
         store.write(session)
         logger.info("Stremio sync: fetching library")
         val remoteArray=api.call("datastoreGet",jsonObject("type" to "DatastoreGet","authKey" to token,"collection" to "libraryItem","ids" to JsonArray(),"all" to true)).asJsonArray
@@ -261,7 +270,8 @@ class StremioAccountService(
                 } catch(cancel:CancellationException) { throw cancel
                 } catch(error:Exception) {
                     logger.warning("Stremio library import failed: ${error.javaClass.simpleName}")
-                    unavailableAddon=true
+                    // An item that waits for an add-on we could not add stays pending; the warning covers it.
+                    if (!(error is MissingMetadataAddonException && failedNames.isNotEmpty())) importFailed=true
                 }
             }
             val imported=localItems()
@@ -280,9 +290,9 @@ class StremioAccountService(
         }
         session.add("remote",shadow)
         session.add("baseline",signatures(localItems().mapValues { it.value.signature() }))
-        if(unavailableAddon) {
+        if(importFailed) {
             store.write(session)
-            error("Account addon unavailable")
+            error("Account library import failed")
         }
         session.addProperty("lastSyncAt",now())
         store.write(session)
@@ -432,7 +442,8 @@ class StremioAccountService(
     private fun signatures(values: Map<String,String>)=JsonObject().apply { values.toSortedMap().forEach { (k,v) -> addProperty(k,v) } }
     private fun publish(error: StremioAccountError?=null) {
         mutableState.value=StremioAccountState(ready=true,connected=session.text("authKey")!=null,
-            displayName=session.text("displayName"),linkUrl=session.text("link"),linkCode=session.text("code"),lastSyncAt=session.number("lastSyncAt"),error=error)
+            displayName=session.text("displayName"),linkUrl=session.text("link"),linkCode=session.text("code"),lastSyncAt=session.number("lastSyncAt"),error=error,
+            failedAddons=session.getAsJsonArray("addonFailed")?.map { it.asString }.orEmpty())
     }
     private fun String?.instantMs(): Long? = this?.let { value -> runCatching { Instant.parse(value).toEpochMilli() }.getOrNull()
         ?: runCatching { java.time.OffsetDateTime.parse(value).toInstant().toEpochMilli() }.getOrNull() }

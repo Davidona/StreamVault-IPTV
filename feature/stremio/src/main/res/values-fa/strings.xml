@@ -162,4 +162,5 @@
     <string name="stremio_parental_pin_locked_out">تعداد پین‌های نادرست بیش از حد است. %1$d دقیقه دیگر دوباره امتحان کنید.</string>
     <string name="stremio_more_actions">اقدامات بیشتر</string>
     <string name="stremio_open_link">باز کردن در مرورگر</string>
+    <string name="stremio_sync_addons_failed">همگام‌سازی انجام شد، اما این افزونه‌های حساب شما اضافه نشدند: %1$s</string>
 </resources>
