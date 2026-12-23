@@ -632,11 +632,15 @@ class SearchViewModel @Inject constructor(
         contentType: ContentType,
         currentlyFavorite: Boolean,
         tmdbId: Long? = null,
+        versionIds: Collection<Long> = emptyList(),
     ) {
         viewModelScope.launch {
             val favorited = !currentlyFavorite
             if (!favorited) {
-                favoriteRepository.removeFavorite(providerId, contentId, contentType)
+                // The favorite may be on another version than the one shown.
+                (versionIds + contentId).distinct().forEach { id ->
+                    favoriteRepository.removeFavorite(providerId, id, contentType)
+                }
             } else {
                 val added = favoriteRepository.addFavorite(providerId, contentId, contentType)
                 if (added is com.streamvault.domain.model.Result.Error) {
@@ -1382,6 +1386,10 @@ fun SearchScreen(
                     actionsContentType,
                     actionsIsFavorite,
                     actionsMovie?.tmdbId ?: actionsSeries?.tmdbId,
+                    versionIds = actionsChannel?.allVariantRawIds()
+                        ?: actionsMovie?.variants?.map { it.rawMovieId }
+                        ?: actionsSeries?.variants?.map { it.rawSeriesId }
+                        ?: emptyList(),
                 )
                 actionsIsFavorite = !actionsIsFavorite
             },

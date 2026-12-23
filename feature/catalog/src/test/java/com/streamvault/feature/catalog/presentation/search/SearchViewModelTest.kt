@@ -1131,6 +1131,18 @@ class SearchViewModelTest {
     }
 
     @Test
+    fun `removing a favorite from a result removes it from every version`() = runTest {
+        givenCombinedSource()
+        viewModel = newViewModel()
+
+        viewModel.toggleFavorite(6L, 60L, ContentType.LIVE, currentlyFavorite = true, versionIds = listOf(60L, 61L))
+        advanceUntilIdle()
+
+        verify(favoriteRepository).removeFavorite(6L, 60L, ContentType.LIVE)
+        verify(favoriteRepository).removeFavorite(6L, 61L, ContentType.LIVE)
+    }
+
+    @Test
     fun `hiding a category and unlocking use the result's own provider`() = runTest {
         givenCombinedSource()
         viewModel = newViewModel()
