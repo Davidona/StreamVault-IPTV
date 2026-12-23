@@ -4,11 +4,11 @@
     <string name="navigation_more">Више</string>
     <string name="season_number_label">Сезона %1$d</string>
     <string name="episode_number_label">Епизода %1$d</string>
-    <string name="exact_alarm_prompt_title">Dozvoliti alarme i podsetnike?</string>
-    <string name="exact_alarm_prompt_body">Bez ove dozvole, zakazano snimanje počinje samo ako je aplikacija tada otvorena.</string>
-    <string name="exact_alarm_prompt_open_settings">Otvori podešavanja</string>
-    <string name="exact_alarm_prompt_schedule_anyway">Ipak zakaži</string>
-    <string name="exact_alarm_prompt_cancel">Otkaži</string>
+    <string name="exact_alarm_prompt_title">Дозволити аларме и подсетнике?</string>
+    <string name="exact_alarm_prompt_body">Без ове дозволе, заказано снимање почиње само ако је апликација тада отворена.</string>
+    <string name="exact_alarm_prompt_open_settings">Отвори подешавања</string>
+    <string name="exact_alarm_prompt_schedule_anyway">Ипак закажи</string>
+    <string name="exact_alarm_prompt_cancel">Откажи</string>
     <string name="recording_confirm_stop_title">Зауставити снимање?</string>
     <string name="recording_confirm_stop_body">„%1$s“: до сада снимљено се задржава.</string>
     <string name="recording_confirm_stop_action">Заустави снимање</string>

@@ -969,9 +969,9 @@
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">Nivo paketa: %1$s</string>
     <plurals name="settings_sports_provider_usage_remaining">
-        <item quantity="one">Preostali zahtevi: %1$d</item>
-        <item quantity="few">Preostali zahtevi: %1$d</item>
-        <item quantity="other">Preostali zahtevi: %1$d</item>
+        <item quantity="one">Преостали захтеви: %1$d</item>
+        <item quantity="few">Преостали захтеви: %1$d</item>
+        <item quantity="other">Преостали захтеви: %1$d</item>
     </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">Премијум API кључ</string>
     <string name="settings_sports_provider_secret">API кључ, токен или лозинка</string>

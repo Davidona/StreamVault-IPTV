@@ -413,7 +413,7 @@
     <string name="player_season_label">Сезона %1$d</string>
     <string name="player_episode_label">Епизода %1$d</string>
     <string name="player_vod_ends_at">Завршава се у %1$s</string>
-    <string name="player_recording_scheduled_inexact_notice">%1$s je zakazan, ali počeće samo ako je aplikacija tada otvorena. Dozvolite alarme i podsetnike da biste to promenili.</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s је заказан, али почеће само ако је апликација тада отворена. Дозволите аларме и подсетнике да бисте то променили.</string>
     <string name="player_allow_exact_alarms_action">Dozvoli tačno vreme</string>
     <string name="player_single_stream_invalid_headers">Заглавља захтева за овај стрим нису важећа.</string>
     <string name="player_quality_value_height">%1$d p</string>
