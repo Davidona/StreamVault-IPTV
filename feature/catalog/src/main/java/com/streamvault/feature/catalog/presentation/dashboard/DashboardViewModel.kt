@@ -511,7 +511,15 @@ class DashboardViewModel @Inject constructor(
             )
         }
 
-        return baseSnapshot.combine(
+        // The account row changes with a sync, which must not rebuild all of Home.
+        val accountProvider = providerRepository.getProviders()
+            .map { providers -> providers.firstOrNull { it.id == provider.id } ?: provider }
+            .onStart { emit(provider) }
+            .distinctUntilChanged { old, new ->
+                old.status == new.status && old.expirationDate == new.expirationDate
+            }
+
+        val snapshotWithFavoriteKeys = baseSnapshot.combine(
             loads.track(preferencesRepository.appHomeDashboardShelves, AppHomeDashboardShelf.defaultOrder)
         ) { snapshot, homeDashboardShelves ->
             snapshot.copy(homeDashboardShelves = homeDashboardShelves)
@@ -519,7 +527,13 @@ class DashboardViewModel @Inject constructor(
             snapshot.copy(updateNotice = updateNotice)
         }.combine(observeFavoriteChannelKeys(liveProviderIds).onStart { emit(emptySet()) }) { snapshot, favoriteKeys ->
             snapshot.copy(favoriteChannelKeys = favoriteKeys)
-        }.combine(syncManager.syncStateForProvider(provider.id).onStart { emit(SyncState.Idle) }) { snapshot, syncState ->
+        }
+
+        return combine(
+            snapshotWithFavoriteKeys,
+            syncManager.syncStateForProvider(provider.id).onStart { emit(SyncState.Idle) },
+            accountProvider
+        ) { snapshot, syncState, account ->
             DashboardUiState(
                 provider = provider,
                 homeDashboardShelves = snapshot.homeDashboardShelves,
@@ -563,14 +577,14 @@ class DashboardViewModel @Inject constructor(
                     recentSeries = snapshot.shelves.recentSeries
                 ),
                 providerHealth = DashboardProviderHealth(
-                    status = provider.status,
-                    type = provider.type,
-                    lastSyncedAt = provider.lastSyncedAt,
-                    expirationDate = provider.expirationDate,
-                    maxConnections = provider.maxConnections
+                    status = account.status,
+                    type = account.type,
+                    lastSyncedAt = account.lastSyncedAt,
+                    expirationDate = account.expirationDate,
+                    maxConnections = account.maxConnections
                 ),
                 providerWarnings = listOfNotNull(
-                    dashboardAccountNotice(provider.type, provider.status, provider.expirationDate, System.currentTimeMillis())
+                    dashboardAccountNotice(account.type, account.status, account.expirationDate, System.currentTimeMillis())
                         ?.message(appContext)
                 ) + SyncWarningFormatter.formatState(appContext, syncState),
                 updateNotice = snapshot.updateNotice,
