@@ -554,7 +554,13 @@ fun PlayerScreen(
     LaunchedEffect(prepareIdentity, startMode, externalLaunchId) {
         // Re-entering composition for the same route resumes what is on screen (a zapped channel,
         // an auto-advanced episode) instead of restarting the route's original item.
-        viewModel.prepareFromRoute(Triple(prepareIdentity, startMode, externalLaunchId)) {
+        viewModel.prepareFromRoute(
+            routeKey = Triple(prepareIdentity, startMode, externalLaunchId),
+            contentType = contentType,
+            channelId = internalChannelId,
+            providerId = providerId ?: -1,
+            categoryId = categoryId ?: -1
+        ) {
             viewModel.prepare(
                 streamUrl = streamUrl,
                 epgChannelId = epgChannelId,

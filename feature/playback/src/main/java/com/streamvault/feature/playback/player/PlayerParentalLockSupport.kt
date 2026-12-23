@@ -17,6 +17,8 @@ sealed interface PlayerParentalUnlockTarget {
     data class ChannelSelection(val channelId: Long, val closeOverlays: Boolean) : PlayerParentalUnlockTarget
     data class OverlayCategory(val category: Category) : PlayerParentalUnlockTarget
     data class LastVisitedCategory(val category: Category) : PlayerParentalUnlockTarget
+    /** The channel a player restored after Android killed the app was showing. */
+    data object RestoredChannel : PlayerParentalUnlockTarget
 }
 
 data class PlayerParentalPinPrompt(
@@ -143,6 +145,10 @@ internal fun PlayerViewModel.requestParentalUnlock(target: PlayerParentalUnlockT
 }
 
 fun PlayerViewModel.dismissParentalPinPrompt() {
+    // Without the PIN a restored player has nothing to show: leave it.
+    if (parentalPinPromptFlow.value?.target == PlayerParentalUnlockTarget.RestoredChannel) {
+        _sleepTimerExitEvent.value += 1
+    }
     parentalPinPromptFlow.value = null
 }
 
@@ -187,5 +193,6 @@ private fun PlayerViewModel.applyParentalUnlock(target: PlayerParentalUnlockTarg
             parentalSessionUnlockedCategoryIds += abs(target.category.id)
             openLastVisitedCategory()
         }
+        PlayerParentalUnlockTarget.RestoredChannel -> openUnlockedRestoredChannel()
     }
 }

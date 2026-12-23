@@ -363,6 +363,9 @@ class PlayerViewModel @Inject constructor(
     /** (content id, position) a process-death restore seeks to once that item is prepared. */
     internal var pendingProcessRestorePosition: Pair<Long, Long>? = null
     internal var retryPosition: RetryPosition? = null
+    private var restoredInEarlierProcess =
+        isSavedByEarlierProcess(savedStateHandle.get<android.os.Bundle>(PLAYER_PROCESS_RESTORE_KEY))
+    internal var restoredChannelGate: RestoredChannelGate? = null
     private var stremioSubtitleLoadJob: Job? = null
     private var loadedStremioSubtitleLookupKey: String? = null
     internal var lastRecordedVariantObservationSignature: String? = null
@@ -758,7 +761,11 @@ class PlayerViewModel @Inject constructor(
     init {
         // Captured lazily when the activity saves its state, so the position is the current one.
         savedStateHandle.setSavedStateProvider(PLAYER_PROCESS_RESTORE_KEY) {
-            buildProcessRestoreSnapshot()?.toBundle() ?: android.os.Bundle()
+            val gate = restoredChannelGate
+            processRestoreState(
+                snapshot = if (gate == null) buildProcessRestoreSnapshot()?.toBundle() else gate.snapshot?.toBundle(),
+                unlockPending = gate != null
+            )
         }
         viewModelScope.launch {
             activePlayerEngineFlow.flatMapLatest { engine ->
@@ -2335,7 +2342,21 @@ class PlayerViewModel @Inject constructor(
      * player may have moved on (zapped channel, auto-advanced episode), so the item on screen
      * is resumed instead of restarting the route's original item from the beginning.
      */
-    fun prepareFromRoute(routeKey: Any, prepareRoute: () -> Unit) {
+    internal fun prepareFromRoute(
+        routeKey: Any,
+        contentType: String,
+        channelId: Long,
+        providerId: Long,
+        categoryId: Long,
+        prepareRoute: () -> Unit
+    ) {
+        restoredChannelGate?.let { gate ->
+            if (routeKey == preparedRouteKey) {
+                openRestoredChannel(gate)
+                return
+            }
+            restoredChannelGate = null
+        }
         if (routeKey == preparedRouteKey && currentStreamUrl.isNotBlank()) {
             routeMetadataSuperseded = true
             resumeCurrentItemAfterReentry()
@@ -2347,13 +2368,19 @@ class PlayerViewModel @Inject constructor(
         pendingProcessRestore = null
         preparedRouteKey = routeKey
         preparedRouteDigest = playerRouteDigest(routeKey)
-        if (restore != null) {
-            routeMetadataSuperseded = true
-            restoreAfterProcessDeath(restore)
-            return
+        routeMetadataSuperseded = restore != null
+        val open = { if (restore != null) restoreAfterProcessDeath(restore) else prepareRoute() }
+        val lockable = if (restore != null) {
+            restoredChannel(restore.contentType, restore.internalChannelId, restore.providerId, restore.categoryId)
+        } else {
+            restoredChannel(contentType, channelId, providerId, categoryId)
+        }.takeIf { restoredInEarlierProcess }
+        restoredInEarlierProcess = false
+        if (lockable != null) {
+            openRestoredChannel(RestoredChannelGate(lockable, restore, open))
+        } else {
+            open()
         }
-        routeMetadataSuperseded = false
-        prepareRoute()
     }
 
     fun updatePreparedRouteMetadata(
