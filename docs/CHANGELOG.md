@@ -494,6 +494,7 @@ All notable product changes are recorded in this document.
 - When casting, pressing Play after the TV reached the end of a video now starts it again from the beginning instead of doing nothing.
 - When casting, the "stop playback" timer now pauses the TV too instead of letting it play on.
 - A sleep timer that ran out while a stream was still loading in the background no longer lets it start playing when you return to the app.
+- Pausing live TV on an HLS channel that is being recorded no longer opens a second connection to your provider.
 
 ## [1.3.0]
 

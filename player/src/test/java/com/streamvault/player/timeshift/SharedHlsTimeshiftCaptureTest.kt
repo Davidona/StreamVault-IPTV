@@ -1,6 +1,7 @@
 package com.streamvault.player.timeshift
 
 import android.content.Context
+import android.os.SystemClock
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.domain.model.LivePlaybackIdentity
 import com.streamvault.domain.model.PlaybackContentKind
@@ -39,7 +40,14 @@ class SharedHlsTimeshiftCaptureTest {
     private val server = MockWebServer()
     private val requests = CopyOnWriteArrayList<String>()
     private val tap = LivePlaybackByteTap()
-    private val manager = DefaultLiveTimeshiftManager(context, OkHttpClient(), tap)
+    @Volatile private var recording = false
+    private val manager = DefaultLiveTimeshiftManager(
+        context,
+        OkHttpClient(),
+        tap,
+        isChannelRecording = { recording },
+        monotonicClockMs = { SystemClock.elapsedRealtime() }
+    )
     private val identity = LivePlaybackIdentity(providerId = 1L, channelId = 2L)
 
     @Before
@@ -208,5 +216,35 @@ class SharedHlsTimeshiftCaptureTest {
         val countAfterReturn = requests.size
         delay(2_000L)
         assertThat(requests.size).isEqualTo(countAfterReturn)
+    }
+
+    @Test
+    fun `provider is not polled while the channel is being recorded`() = runBlocking {
+        playerLoads("/master.m3u8", masterPlaylist().toByteArray(), isPlaylist = true)
+        manager.startSession(
+            StreamInfo(
+                url = masterUrl,
+                streamType = StreamType.HLS,
+                playbackContentKind = PlaybackContentKind.LIVE,
+                livePlaybackIdentity = identity
+            ),
+            channelKey = "shared-hls-recording",
+            config = TimeshiftConfig(enabled = true, depthMinutes = 15)
+        )
+        withTimeout(20_000L) {
+            var sequence = 200L
+            while (manager.capturedTotalMs() < 2_000L) {
+                playerLoads("/hi.m3u8", variantPlaylist(sequence - 3, "hi").toByteArray(), isPlaylist = true)
+                playerLoads("/hi-$sequence.ts", segment(sequence), isPlaylist = false)
+                sequence++
+                delay(300L)
+            }
+        }
+
+        recording = true
+        manager.setPlayerReadingLive(false)
+        delay(2_000L)
+
+        assertThat(requests).isEmpty()
     }
 }

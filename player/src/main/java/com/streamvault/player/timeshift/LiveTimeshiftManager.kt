@@ -1166,7 +1166,12 @@ internal class DefaultLiveTimeshiftManager internal constructor(
                             pollShared(identity)
                         } else {
                             closeSharedCapture()
-                            pollOwnConnection()
+                            // A recording of this channel has its own connection: add no second one.
+                            if (identity != null && isChannelRecording(identity)) {
+                                SHARED_HLS_POLL_MS
+                            } else {
+                                pollOwnConnection()
+                            }
                         }
                         consecutiveErrors = 0
                         if (nextPollMs < 0L) break
