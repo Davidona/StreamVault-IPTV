@@ -76,7 +76,8 @@ internal fun StremioGuideContent(
         }
         if (state.loading) CircularProgressIndicator()
         if (state.failed) Text(stringResource(R.string.stremio_error_catalog_load))
-        if (!state.loading && state.channels.isEmpty()) Text(stringResource(R.string.stremio_empty_catalog))
+        if (state.failed) TvButton(onClick = viewModel::load) { Text(stringResource(R.string.stremio_retry)) }
+        if (!state.loading && !state.failed && state.channels.isEmpty()) Text(stringResource(R.string.stremio_empty_catalog))
         val addonId = state.catalogs.firstOrNull { it.key == state.selectedKey }?.addonId
         FocusSafeLazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             items(state.channels, key = { "${it.type.typeName}:${it.id}" }) { channel ->

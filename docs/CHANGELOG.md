@@ -404,6 +404,7 @@ All notable product changes are recorded in this document.
 - Pinning two categories with the same name now shows both rows on Home.
 - Turning off portal search now also applies to the main Search screen.
 - Searching inside the Live TV, Movies and Series lists now finds names such as C+, M+ or E!.
+- The Stremio add-on directory and guide now offer Retry when loading fails, instead of also saying nothing was found.
 
 ## [1.3.0]
 
