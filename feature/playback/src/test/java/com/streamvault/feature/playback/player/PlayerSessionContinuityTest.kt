@@ -46,6 +46,14 @@ class PlayerSessionContinuityTest {
     }
 
     @Test
+    fun `a stop after pip was left without a resume is a dismissal`() {
+        assertThat(isStopAfterPictureInPicture(pictureInPictureSinceResume = true, inPictureInPicture = false)).isTrue()
+        // Screen off with the small window open, and an ordinary Home press.
+        assertThat(isStopAfterPictureInPicture(pictureInPictureSinceResume = true, inPictureInPicture = true)).isFalse()
+        assertThat(isStopAfterPictureInPicture(pictureInPictureSinceResume = false, inPictureInPicture = false)).isFalse()
+    }
+
+    @Test
     fun `expanding pip back to full screen keeps playing`() {
         assertThat(
             shouldPauseAfterPictureInPictureExit(

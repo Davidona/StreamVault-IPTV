@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -32,6 +33,9 @@ internal fun PlayerLifecycleHost(
 ) {
     val currentPictureInPictureMode by rememberUpdatedState(isInPictureInPictureMode)
 
+    // Set while the small window was open and the activity has not been resumed since.
+    val pictureInPictureSinceResume = remember { booleanArrayOf(false) }
+
     LaunchedEffect(isInPictureInPictureMode) {
         if (isInPictureInPictureMode) {
             viewModel.closeOverlays()
@@ -46,6 +50,7 @@ internal fun PlayerLifecycleHost(
     }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        pictureInPictureSinceResume[0] = false
         viewModel.resumeAfterExternalPlayer()
     }
 
@@ -63,18 +68,21 @@ internal fun PlayerLifecycleHost(
         val inPictureInPicture = playbackPlatformHost?.pictureInPictureMode?.value ?: currentPictureInPictureMode
         if (inPictureInPicture) {
             viewModel.closeOverlays()
+        } else if (isStopAfterPictureInPicture(pictureInPictureSinceResume[0], inPictureInPicture)) {
+            viewModel.onPictureInPictureDismissed()
         } else {
             viewModel.onAppBackgrounded()
         }
     }
 
     // Some Android versions deliver ON_STOP while the window is still in PiP and only then leave
-    // PiP (dismissed window). Pause when PiP ends while the activity is already stopped.
+    // PiP (dismissed window); others leave first. Pause when PiP ends while the activity is already stopped.
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(playbackPlatformHost, lifecycleOwner) {
         val pipMode = playbackPlatformHost?.pictureInPictureMode ?: return@LaunchedEffect
         var wasInPictureInPicture = pipMode.value
         pipMode.collect { inPictureInPicture ->
+            if (inPictureInPicture) pictureInPictureSinceResume[0] = true
             if (
                 shouldPauseAfterPictureInPictureExit(
                     wasInPictureInPicture = wasInPictureInPicture,
@@ -82,7 +90,7 @@ internal fun PlayerLifecycleHost(
                     activityStarted = lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
                 )
             ) {
-                viewModel.onAppBackgrounded()
+                viewModel.onPictureInPictureDismissed()
             }
             wasInPictureInPicture = inPictureInPicture
         }
@@ -111,6 +119,12 @@ internal fun PlayerLifecycleHost(
         }
     }
 }
+
+/** The window left PiP without being resumed and is now stopping: it was dismissed, not expanded. */
+internal fun isStopAfterPictureInPicture(
+    pictureInPictureSinceResume: Boolean,
+    inPictureInPicture: Boolean
+): Boolean = pictureInPictureSinceResume && !inPictureInPicture
 
 /** PiP ended (window dismissed) after the activity stopped: nothing visible is playing any more. */
 internal fun shouldPauseAfterPictureInPictureExit(

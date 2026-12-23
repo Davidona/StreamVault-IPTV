@@ -351,12 +351,23 @@ internal fun PlayerViewModel.startTokenRenewalMonitoring(
     }
 }
 
-fun PlayerViewModel.onAppBackgrounded(): Job? {
-    if (!isAppInForeground) return null
+/** Closing the small window means "stop", so the background playback setting does not apply. */
+fun PlayerViewModel.onPictureInPictureDismissed(): Job? =
+    onAppBackgrounded(mayContinueInBackground = false)
+
+fun PlayerViewModel.onAppBackgrounded(mayContinueInBackground: Boolean = true): Job? {
+    if (!isAppInForeground) {
+        // Already playing in the background when the window is dismissed.
+        if (!mayContinueInBackground && backgroundPlaybackActive.value) {
+            playerEngine.pause()
+            endBackgroundPlayback()
+        }
+        return null
+    }
     reportLiveUsage(stop = true)
     isAppInForeground = false
     val continueInBackground = shouldContinuePlaybackInBackground(
-        settingEnabled = continuePlaybackInBackground,
+        settingEnabled = continuePlaybackInBackground && mayContinueInBackground,
         isPlaying = playerEngine.isPlaying.value,
         hasPendingRetry = playerEngine.retryStatus.value != null,
         playbackState = playerEngine.playbackState.value
