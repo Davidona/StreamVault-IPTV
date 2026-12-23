@@ -367,6 +367,7 @@ All notable product changes are recorded in this document.
 - Turning off name-based adult detection now also applies when opening a title, and tells you to refresh the provider.
 - If the settings file is damaged and everything goes back to defaults, the app now tells you instead of doing it silently.
 - Deleting a provider now also removes its saved settings.
+- Removed two hidden settings that had no effect; older backups still restore as before.
 
 ## [1.3.0]
 

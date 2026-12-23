@@ -482,7 +482,6 @@ class PreferencesRepository @Inject constructor(
         val LAST_ACTIVE_PROVIDER_ID = longPreferencesKey("last_active_provider_id")
         val ACTIVE_LIVE_SOURCE_TYPE = stringPreferencesKey("active_live_source_type")
         val ACTIVE_LIVE_SOURCE_ID = longPreferencesKey("active_live_source_id")
-        val DEFAULT_VIEW_MODE = stringPreferencesKey("default_view_mode")
         val HIDE_STREMIO_ADDONS = booleanPreferencesKey("hide_stremio_addons")
         val PARENTAL_CONTROL_LEVEL = intPreferencesKey("parental_control_level")
         val PARENTAL_V2_MIGRATED = booleanPreferencesKey("parental_v2_migrated")
@@ -650,7 +649,6 @@ class PreferencesRepository @Inject constructor(
         val CONTINUE_PLAYBACK_IN_BACKGROUND = booleanPreferencesKey("continue_playback_in_background")
         val PHONE_PLAYER_LEVEL_GESTURES = booleanPreferencesKey("phone_player_level_gestures")
         val PHONE_DOUBLE_TAP_SEEK_SECONDS = intPreferencesKey("phone_double_tap_seek_seconds")
-        val MAX_CONCURRENT_STREAMS = intPreferencesKey("max_concurrent_streams")
         val LAST_APP_UPDATE_CHECK_TIMESTAMP = longPreferencesKey("last_app_update_check_timestamp")
         val LAST_APP_UPDATE_ATTEMPT_TIMESTAMP = longPreferencesKey("last_app_update_attempt_timestamp")
         val LAST_APP_UPDATE_FAILURE_TIMESTAMP = longPreferencesKey("last_app_update_failure_timestamp")
@@ -797,10 +795,6 @@ class PreferencesRepository @Inject constructor(
             }
         }
     }
-
-    val defaultViewMode: Flow<String?> = context.dataStore.data.map { preferences ->
-        preferences[PreferencesKeys.DEFAULT_VIEW_MODE]
-    }.distinctUntilChanged()
 
     override val isIncognitoMode: Flow<Boolean> = context.dataStore.data.map { preferences ->
         preferences[PreferencesKeys.IS_INCOGNITO_MODE] ?: false
@@ -1206,12 +1200,6 @@ class PreferencesRepository @Inject constructor(
         }
     }
 
-    suspend fun setDefaultViewMode(viewMode: String) {
-        context.dataStore.edit { preferences ->
-            preferences[PreferencesKeys.DEFAULT_VIEW_MODE] = viewMode
-        }
-    }
-
     override suspend fun setParentalControlLevel(level: Int) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.PARENTAL_CONTROL_LEVEL] = level
@@ -1414,10 +1402,6 @@ class PreferencesRepository @Inject constructor(
             ?.takeIf { it.isNotBlank() }
     }.distinctUntilChanged()
 
-    val maxConcurrentStreams: Flow<Int> = context.dataStore.data.map { preferences ->
-        (preferences[PreferencesKeys.MAX_CONCURRENT_STREAMS] ?: 2).coerceIn(1, 4)
-    }.distinctUntilChanged()
-
     override suspend fun setZapAutoRevert(enabled: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.ZAP_AUTO_REVERT] = enabled
@@ -1532,12 +1516,6 @@ class PreferencesRepository @Inject constructor(
             } else {
                 preferences[PreferencesKeys.DOWNLOAD_TREE_URI] = normalized
             }
-        }
-    }
-
-    suspend fun setMaxConcurrentStreams(count: Int) {
-        context.dataStore.edit { preferences ->
-            preferences[PreferencesKeys.MAX_CONCURRENT_STREAMS] = count.coerceIn(1, 4)
         }
     }
 
@@ -2388,12 +2366,6 @@ class PreferencesRepository @Inject constructor(
             remove(ParentalSessionKeys.UNLOCK_TIMEOUT_MS)
             remove(ParentalSessionKeys.UNLOCK_ENTRIES)
         }.apply()
-    }
-
-    suspend fun clearDefaultViewMode() {
-        context.dataStore.edit { preferences ->
-            preferences.remove(PreferencesKeys.DEFAULT_VIEW_MODE)
-        }
     }
 
     val defaultCategoryId: Flow<Long?> = context.dataStore.data.map { preferences ->

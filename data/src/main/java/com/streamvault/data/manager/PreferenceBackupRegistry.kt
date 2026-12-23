@@ -11,7 +11,7 @@ enum class PreferenceBackupClassification {
 internal object PreferenceBackupRegistry {
     private val portableStorageKeys = setOf(
         "last_active_provider_id", "active_live_source_type", "active_live_source_id",
-        "default_view_mode", "parental_control_level", "parental_pin_hash", "parental_pin_salt",
+        "parental_control_level", "parental_pin_hash", "parental_pin_salt",
         "default_category_id", "app_language", "app_landing_destination", "dont_ask_provider_setup_again",
         "app_top_level_destinations",
         "sports_event_source_mode", "sports_event_source_instance_id",
@@ -62,7 +62,7 @@ internal object PreferenceBackupRegistry {
         "prevent_standby_during_playback",
         "auto_play_next_episode", "auto_check_app_updates", "auto_download_app_updates",
         "recording_wifi_only", "recording_padding_before_minutes", "recording_padding_after_minutes",
-        "max_concurrent_streams", "automatic_sync_defaults", "pause_downloads_during_playback",
+        "automatic_sync_defaults", "pause_downloads_during_playback",
         "phone_rotate_on_playback_start", "continue_playback_in_background", "phone_player_level_gestures",
         "phone_double_tap_seek_seconds"
     )
@@ -119,7 +119,7 @@ internal object PreferenceBackupRegistry {
     )
     private val globalKeys = setOf(
         "automaticSyncDefaults", "parentalControlLevel", "parentalPinHash", "parentalPinSalt", "appLanguage", "appTimeFormat", "appTheme",
-        "defaultViewMode", "appLandingDestination", "dontAskProviderSetupAgain", "appTopLevelDestinations",
+        "appLandingDestination", "dontAskProviderSetupAgain", "appTopLevelDestinations",
         "appHomeDashboardShelves",
         "sportsEventSourceMode", "sportsEventSourceInstanceId",
         "sportsScoreSourceMode", "sportsScoreSourceInstanceId",
@@ -158,7 +158,7 @@ internal object PreferenceBackupRegistry {
         "autoPlayNextEpisode", "autoCheckAppUpdates", "autoDownloadAppUpdates",
         "recordingWifiOnly", "pauseDownloadsDuringPlayback", "recordingPaddingBeforeMinutes", "recordingPaddingAfterMinutes",
         "phoneRotateOnPlaybackStart", "continuePlaybackInBackground", "phonePlayerLevelGestures", "phoneDoubleTapSeekSeconds",
-        "maxConcurrentStreams", "isIncognitoMode", "hideStremioAddons", "useXtreamTextClassification",
+        "isIncognitoMode", "hideStremioAddons", "useXtreamTextClassification",
         "xtreamBase64TextCompatibility", "guideDensity", "guideChannelMode", "guideFavoritesOnly",
         "guideScheduledOnly", "guideAnchorTime",
         // Secure DNS lives in its own DataStore (UniversalPrivateDnsResolver) but travels in the

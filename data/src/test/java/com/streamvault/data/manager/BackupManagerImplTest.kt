@@ -278,7 +278,6 @@ class BackupManagerImplTest {
         seriesOrder.verify(preferences).setVodFeaturedMode(series = true, mode = "POPULAR")
         seriesOrder.verify(preferences).setVodFeaturedMode(series = true, mode = "UP_NEXT")
         verify(preferences, never()).clearVodFeaturedMode(series = true)
-        verify(preferences, never()).clearDefaultViewMode()
     }
 
     @Test

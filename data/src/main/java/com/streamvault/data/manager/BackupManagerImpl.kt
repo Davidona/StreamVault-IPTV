@@ -300,7 +300,6 @@ class BackupManagerImpl @Inject constructor(
             put("appTimeFormat", preferencesRepository.appTimeFormat.first().storageValue)
             put("appTheme", preferencesRepository.appTheme.first().storageValue)
             put("appTextSize", preferencesRepository.appTextSize.first().toStorage())
-            put("defaultViewMode", preferencesRepository.defaultViewMode.first().orEmpty())
             put("appLandingDestination", preferencesRepository.appLandingDestination.first().storageValue)
             put("dontAskProviderSetupAgain", preferencesRepository.dontAskProviderSetupAgain.first().toString())
             put(
@@ -415,7 +414,6 @@ class BackupManagerImpl @Inject constructor(
             put("phoneDoubleTapSeekSeconds", preferencesRepository.phoneDoubleTapSeekSeconds.first().toString())
             put("recordingPaddingBeforeMinutes", preferencesRepository.recordingPaddingBeforeMinutes.first().toString())
             put("recordingPaddingAfterMinutes", preferencesRepository.recordingPaddingAfterMinutes.first().toString())
-            put("maxConcurrentStreams", preferencesRepository.maxConcurrentStreams.first().toString())
             put("isIncognitoMode", preferencesRepository.isIncognitoMode.first().toString())
             put("hideStremioAddons", preferencesRepository.hideStremioAddons.first().toString())
             put("useXtreamTextClassification", preferencesRepository.useXtreamTextClassification.first().toString())
@@ -4575,7 +4573,6 @@ class BackupManagerImpl @Inject constructor(
             put("appTimeFormat", preferencesRepository.appTimeFormat.first().storageValue)
             put("appTheme", preferencesRepository.appTheme.first().storageValue)
             put("appTextSize", preferencesRepository.appTextSize.first().toStorage())
-            put("defaultViewMode", preferencesRepository.defaultViewMode.first().orEmpty())
             put("appLandingDestination", preferencesRepository.appLandingDestination.first().storageValue)
             put("dontAskProviderSetupAgain", preferencesRepository.dontAskProviderSetupAgain.first().toString())
             put("appTopLevelDestinations", preferencesRepository.appTopLevelDestinations.first().joinToString(",") { it.storageValue })
@@ -4684,7 +4681,6 @@ class BackupManagerImpl @Inject constructor(
             put("phoneDoubleTapSeekSeconds", preferencesRepository.phoneDoubleTapSeekSeconds.first().toString())
             put("recordingPaddingBeforeMinutes", preferencesRepository.recordingPaddingBeforeMinutes.first().toString())
             put("recordingPaddingAfterMinutes", preferencesRepository.recordingPaddingAfterMinutes.first().toString())
-            put("maxConcurrentStreams", preferencesRepository.maxConcurrentStreams.first().toString())
             put("isIncognitoMode", preferencesRepository.isIncognitoMode.first().toString())
             put("hideStremioAddons", preferencesRepository.hideStremioAddons.first().toString())
             put("useXtreamTextClassification", preferencesRepository.useXtreamTextClassification.first().toString())
@@ -4803,7 +4799,6 @@ class BackupManagerImpl @Inject constructor(
      */
     private suspend fun clearCheckpointUnsetPreferences(snapshot: Map<String, String>) {
         fun wasUnset(key: String) = snapshot.containsKey(key) && snapshot[key].isNullOrBlank()
-        if (wasUnset("defaultViewMode")) preferencesRepository.clearDefaultViewMode()
         if (wasUnset("liveTvChannelMode")) preferencesRepository.clearLiveTvChannelMode()
         if (wasUnset("vodViewMode")) preferencesRepository.clearVodViewMode()
         if (wasUnset("movieFeaturedMode")) preferencesRepository.clearVodFeaturedMode(series = false)
@@ -5805,8 +5800,6 @@ class BackupManagerImpl @Inject constructor(
         prefs["appTextSize"]?.takeIf { it.isNotBlank() }?.let { savedSize ->
             preferencesRepository.setAppTextSize(com.streamvault.domain.model.AppTextSize.fromStorage(savedSize))
         }
-        prefs["defaultViewMode"]?.takeIf { it.isNotBlank() }
-            ?.let { preferencesRepository.setDefaultViewMode(it) }
         prefs["appLandingDestination"]?.takeIf { it.isNotBlank() }?.let { savedDestination ->
             preferencesRepository.setAppLandingDestination(
                 com.streamvault.domain.model.AppLandingDestination.fromStorage(savedDestination)
@@ -6128,8 +6121,6 @@ class BackupManagerImpl @Inject constructor(
             ?.let { preferencesRepository.setRecordingPaddingBeforeMinutes(it) }
         prefs["recordingPaddingAfterMinutes"]?.toIntOrNull()
             ?.let { preferencesRepository.setRecordingPaddingAfterMinutes(it) }
-        prefs["maxConcurrentStreams"]?.toIntOrNull()
-            ?.let { preferencesRepository.setMaxConcurrentStreams(it) }
         prefs["isIncognitoMode"]?.toBooleanStrictOrNull()
             ?.let { preferencesRepository.setIncognitoMode(it) }
         prefs["hideStremioAddons"]?.toBooleanStrictOrNull()
