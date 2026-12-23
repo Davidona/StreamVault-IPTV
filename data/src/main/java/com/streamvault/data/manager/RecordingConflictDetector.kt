@@ -32,6 +32,32 @@ internal fun Iterable<RecordingRunEntity>.findRecordingRunConflict(
     }
 }
 
+/** The programme or capture time of a run, padding included. */
+private val SCHEDULED_WINDOW: (RecordingRunEntity) -> Pair<Long, Long> =
+    { it.scheduledStartMs to it.scheduledEndMs }
+
+/**
+ * The runs that record together at the busiest moment between [startMs] and [endMs]. Runs that
+ * only follow each other never count together.
+ */
+internal fun busiestMoment(
+    runs: List<RecordingRunEntity>,
+    startMs: Long,
+    endMs: Long,
+    window: (RecordingRunEntity) -> Pair<Long, Long> = SCHEDULED_WINDOW
+): List<RecordingRunEntity> {
+    val windows = runs.map { it to window(it) }
+        .filter { (_, times) -> times.first < endMs && times.second > startMs }
+    // The count only rises where a run starts, so those moments are enough.
+    return windows.map { (_, times) -> maxOf(times.first, startMs) }
+        .map { moment ->
+            windows.filter { (_, times) -> times.first <= moment && moment < times.second }
+                .map { it.first }
+        }
+        .maxByOrNull { it.size }
+        .orEmpty()
+}
+
 /**
  * Applies the same capacity policy as scheduling: a candidate conflicts only when the overlapping
  * active runs already use every simultaneous-recording slot, or every connection of its provider.
@@ -53,8 +79,13 @@ internal fun Iterable<RecordingRunEntity>.findRecordingRunCapacityConflict(
             item.scheduledStartMs < candidateEndMs &&
             item.scheduledEndMs > candidateStartMs
     }
-    if (overlapping.size >= maxSimultaneousRecordings) return overlapping.firstOrNull()
-    val sameProvider = overlapping.filter { it.providerId == candidateProviderId }
+    val together = busiestMoment(overlapping, candidateStartMs, candidateEndMs)
+    if (together.size >= maxSimultaneousRecordings) return together.firstOrNull()
+    val sameProvider = busiestMoment(
+        overlapping.filter { it.providerId == candidateProviderId },
+        candidateStartMs,
+        candidateEndMs
+    )
     if (providerMaxConnections != null && sameProvider.size >= providerMaxConnections) return sameProvider.firstOrNull()
     return null
 }
@@ -67,20 +98,34 @@ internal fun recordingsToReplace(
     overlapping: List<RecordingRunEntity>,
     providerId: Long,
     maxSimultaneousRecordings: Int,
-    providerMaxConnections: Int?
+    providerMaxConnections: Int?,
+    startMs: Long = Long.MIN_VALUE,
+    endMs: Long = Long.MAX_VALUE,
+    window: (RecordingRunEntity) -> Pair<Long, Long> = SCHEDULED_WINDOW
 ): List<RecordingRunEntity> {
     val byExpendability = overlapping.sortedWith(
         compareBy<RecordingRunEntity> { it.status == RecordingStatus.RECORDING }
             .thenBy { it.priority }
             .thenByDescending { it.createdAt }
     )
+    val replaced = mutableListOf<RecordingRunEntity>()
+    // Gives up one run at a time, from the busiest moment, until [limit] leaves room for one more.
+    fun makeRoom(limit: Int, counts: (RecordingRunEntity) -> Boolean) {
+        while (true) {
+            val together = busiestMoment(
+                byExpendability.filter { it !in replaced && counts(it) },
+                startMs,
+                endMs,
+                window
+            )
+            if (together.isEmpty() || together.size < limit) return
+            replaced += byExpendability.first { it in together }
+        }
+    }
     // The provider's connections first: only its own runs free one.
-    val sameProvider = byExpendability.filter { it.providerId == providerId }
-    val replaced = sameProvider.take(
-        providerMaxConnections?.let { (sameProvider.size - it + 1).coerceAtLeast(0) } ?: 0
-    )
-    val overTotal = (overlapping.size - replaced.size - maxSimultaneousRecordings + 1).coerceAtLeast(0)
-    return replaced + byExpendability.filterNot { it in replaced }.take(overTotal)
+    providerMaxConnections?.let { limit -> makeRoom(limit) { it.providerId == providerId } }
+    makeRoom(maxSimultaneousRecordings) { true }
+    return replaced
 }
 
 internal fun RecordingRunEntity.toConflictFailure(

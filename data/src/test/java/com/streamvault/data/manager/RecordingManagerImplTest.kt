@@ -240,6 +240,33 @@ class RecordingManagerImplTest {
     }
 
     @Test
+    fun `two programmes that follow each other take only one of two slots`(): Unit = runBlocking {
+        val start = System.currentTimeMillis() + 3_600_000L
+        val hour = 3_600_000L
+        val first = scheduledRun(id = "first", startMs = start, endMs = start + hour)
+        val second = scheduledRun(id = "second", startMs = start + hour, endMs = start + 2 * hour)
+        whenever(recordingRunDao.getOverlapping(any(), any())).thenReturn(listOf(first, second))
+        whenever(recordingScheduleDao.insert(any())).thenReturn(17L)
+        val request = recordingRequest().copy(scheduledStartMs = start, scheduledEndMs = start + 2 * hour)
+
+        assertThat(createManager().scheduleRecording(request)).isInstanceOf(Result.Success::class.java)
+    }
+
+    @Test
+    fun `replacing frees the busiest moment and not every run in the window`() {
+        val hour = 3_600_000L
+        val long = scheduledRun(id = "long", startMs = 0L, endMs = 2 * hour).copy(priority = 1)
+        val early = scheduledRun(id = "early", startMs = 0L, endMs = hour)
+        val late = scheduledRun(id = "late", startMs = hour, endMs = 2 * hour)
+        val runs = listOf(long, early, late)
+
+        assertThat(recordingsToReplace(runs, 7L, 3, null)).isEmpty()
+        // Both busy moments are full, so one run is given up in each.
+        assertThat(recordingsToReplace(runs, 7L, 2, null).map { it.id }).containsExactly("early", "late")
+        assertThat(recordingsToReplace(listOf(early, late), 7L, 2, null)).isEmpty()
+    }
+
+    @Test
     fun `scheduleRecording arms the run when exact alarms are unavailable`(): Unit = runBlocking {
         whenever(alarmScheduler.canScheduleExactAlarms()).thenReturn(false)
         whenever(recordingScheduleDao.insert(any())).thenReturn(17L)

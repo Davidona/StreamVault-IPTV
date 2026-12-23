@@ -685,15 +685,21 @@ class RecordingManagerImpl @Inject constructor(
         return null
     }
 
-    private suspend fun runsToReplace(providerId: Long, startMs: Long, endMs: Long): List<RecordingRunEntity> =
-        recordingsToReplace(
-            overlapping = runsWithProgrammeOverlapping(startMs, endMs),
+    private suspend fun runsToReplace(providerId: Long, startMs: Long, endMs: Long): List<RecordingRunEntity> {
+        val overlapping = runsWithProgrammeOverlapping(startMs, endMs)
+        val windows = overlapping.associate { it.id to programmeWindow(it) }
+        return recordingsToReplace(
+            overlapping = overlapping,
             providerId = providerId,
             maxSimultaneousRecordings = ensureStorageStateSync().maxSimultaneousRecordings,
             providerMaxConnections = providerDao.getById(providerId)?.let { provider ->
                 connectionLimitFor(provider.reportsConnectionLimit(), providerId)
-            }
+            },
+            startMs = startMs,
+            endMs = endMs,
+            window = { windows.getValue(it.id) }
         )
+    }
 
     override suspend fun forceScheduleRecording(request: RecordingRequest): Result<RecordingItem> = withContext(Dispatchers.IO) {
         runSuspendCatching {
@@ -2214,8 +2220,19 @@ class RecordingManagerImpl @Inject constructor(
         } else {
             plannedRunsOverlapping(startMs, endMs)
         }
-        if (overlapping.size >= storage.maxSimultaneousRecordings) {
-            val title = overlapping.firstOrNull()?.programTitle ?: overlapping.firstOrNull()?.channelName.orEmpty()
+        // Padded times for a start that is due now, programme times otherwise, as filtered above.
+        val windows = overlapping.associate { run ->
+            run.id to if (startsNowChannelId == null) {
+                programmeWindow(run)
+            } else {
+                run.scheduledStartMs to run.scheduledEndMs
+            }
+        }
+        fun mostAtOnce(runs: List<RecordingRunEntity>) =
+            busiestMoment(runs, startMs, endMs) { windows.getValue(it.id) }
+        val together = mostAtOnce(overlapping)
+        if (together.size >= storage.maxSimultaneousRecordings) {
+            val title = together.firstOrNull()?.programTitle ?: together.firstOrNull()?.channelName.orEmpty()
             throw RecordingConflictException("Recording conflicts with an existing active recording for $title.")
         }
         val provider = providerDao.getById(providerId)
@@ -2224,7 +2241,7 @@ class RecordingManagerImpl @Inject constructor(
         // per-provider cap applies only to providers that do; maxSimultaneousRecordings bounds the total.
         val providerMaxConnections = connectionLimitFor(provider.reportsConnectionLimit(), providerId)
         if (providerMaxConnections != null &&
-            overlapping.count { it.providerId == providerId } >= providerMaxConnections
+            mostAtOnce(overlapping.filter { it.providerId == providerId }).size >= providerMaxConnections
         ) {
             return PROVIDER_CONNECTION_LIMIT_MESSAGE
         }
