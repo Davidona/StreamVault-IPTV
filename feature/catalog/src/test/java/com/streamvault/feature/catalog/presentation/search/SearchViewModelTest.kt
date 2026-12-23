@@ -648,6 +648,47 @@ class SearchViewModelTest {
     }
 
     @Test
+    fun `unlocking a category keeps the listed results on screen`() = runTest {
+        whenever(providerRepository.getActiveProvider()).thenReturn(
+            flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))
+        )
+        val unlocked = MutableStateFlow(emptySet<Long>())
+        whenever(parentalControlManager.unlockedCategoriesForProvider(any())).thenReturn(unlocked)
+        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(
+            flowOf(SearchContentResult(movies = listOf(Movie(id = 2L, name = "Movie"))))
+        )
+        viewModel = SearchViewModel(
+            providerRepository,
+            searchContent,
+            preferencesRepository,
+            parentalControlManager,
+            favoriteRepository,
+            categoryRepository,
+            recordingManager,
+            com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
+            epgRepository,
+            combinedM3uRepository,
+            guideSearchRepository,
+            streamChecker
+        )
+        val states = mutableListOf<SearchUiState>()
+        val collectorJob = backgroundScope.launch { viewModel.uiState.collect { states += it } }
+        advanceUntilIdle()
+        viewModel.onQueryChange("movie")
+        testScheduler.advanceTimeBy(400)
+        advanceUntilIdle()
+        states.clear()
+
+        unlocked.value = setOf(7L)
+        advanceUntilIdle()
+
+        assertThat(states).isNotEmpty()
+        assertThat(states.none { it.isLoading || it.movies.isEmpty() }).isTrue()
+        assertThat(states.last().unlockedCategoryIds).containsExactly(7L)
+        collectorJob.cancel()
+    }
+
+    @Test
     fun `switching tab reuses the one all-sections search and keeps every tab count`() = runTest {
         whenever(providerRepository.getActiveProvider()).thenReturn(
             flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))

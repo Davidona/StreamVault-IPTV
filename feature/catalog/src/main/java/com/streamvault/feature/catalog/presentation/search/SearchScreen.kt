@@ -334,8 +334,10 @@ class SearchViewModel @Inject constructor(
         // Same search with a deeper limit or other guide options, or run again because the user came back to the
         // screen: keep showing the current results instead of a loading flash, which would also lose their place.
         val previous = lastSearchParams
+        // Unlocking a category, to open a title in it, updates the results where they are.
         val sameQuery = previous != null &&
-            previous.copy(resultLimit = params.resultLimit, guide = params.guide) == params
+            previous.copy(resultLimit = params.resultLimit, guide = params.guide).withoutUnlocks() ==
+            params.withoutUnlocks()
         // The guide's channels are on screen already: do not take them away until its new answer is complete.
         val awaitGuide = sameQuery && previous?.guide?.enabled == true && params.guide.enabled
         lastSearchParams = params
@@ -695,7 +697,13 @@ private data class SearchFilterParams(
     val query: String,
     val level: Int,
     val guide: SearchGuideOptions
-)
+) {
+    fun withoutUnlocks(): SearchFilterParams = copy(
+        sources = sources.copy(
+            visibility = sources.visibility.mapValues { (_, provider) -> provider.copy(unlockedCategoryIds = emptySet()) }
+        )
+    )
+}
 
 /** How the search uses the TV guide: not at all, for what is on now, or for the next 24 hours as well. */
 data class SearchGuideOptions(val enabled: Boolean = false, val includeUpcoming: Boolean = false)
