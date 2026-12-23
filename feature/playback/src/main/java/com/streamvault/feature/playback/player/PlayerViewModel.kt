@@ -403,6 +403,7 @@ class PlayerViewModel @Inject constructor(
             finishWebhookPlayback(failed = true)
         },
         localizeMessage = { message -> message.resolve(appContext) },
+        playIfForeground = { playIfForeground() },
         tryFallbackToAvcEpisodeVariant = { requestVersion, playbackUrl -> tryFallbackToAvcEpisodeVariant(requestVersion, playbackUrl) },
         handleEpisodeReplacementError = { error ->
             if (episodeSourceState.attempted && episodeSourceState.recoveryPending) {

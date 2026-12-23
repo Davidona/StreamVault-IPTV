@@ -142,11 +142,12 @@ internal fun shouldContinuePlaybackInBackground(
 ): Boolean = settingEnabled && shouldResumeAfterBackground(isPlaying, hasPendingRetry, playbackState)
 
 /**
- * Starts playback only while the app is visible. Session coroutines (zap, recovery) outlive
- * ON_STOP, so a deferred start is remembered and run by [onAppForegrounded].
+ * Starts playback only while the app is visible or playing in the background on purpose. Session
+ * coroutines (zap, recovery) outlive ON_STOP, so a deferred start is remembered and run by
+ * [onAppForegrounded].
  */
 internal fun PlayerViewModel.playIfForeground() {
-    if (isAppInForeground) {
+    if (isAppInForeground || backgroundPlaybackActive.value) {
         playerEngine.play()
     } else {
         shouldResumeAfterForeground = true

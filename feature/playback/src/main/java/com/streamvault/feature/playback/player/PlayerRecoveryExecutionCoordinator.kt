@@ -45,6 +45,9 @@ internal interface PlayerRecoveryExecutionPort {
     val playerEngine: PlayerEngine
     val recoveryState: PlayerRecoveryCoordinator
 
+    /** Starts playback unless the app is hidden without background playback. */
+    fun playIfForeground() = playerEngine.play()
+
     fun isActivePlaybackSession(requestVersion: Long, playbackUrl: String): Boolean
     fun tryAlternateStream(
         channel: Channel,
@@ -164,7 +167,7 @@ class PlayerRecoveryExecutionCoordinator @Inject constructor() {
                 )
                 port.setLastFailureReason(error.message)
                 port.appendRecoveryAction("Switched to software decoder")
-                port.playerEngine.play()
+                port.playIfForeground()
                 port.showPlayerNotice(
                     message = port.localize(UiMessage.of(R.string.player_recovery_software_decoding)),
                     recoveryType = PlayerRecoveryType.DECODER,

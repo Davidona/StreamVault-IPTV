@@ -80,6 +80,21 @@ class PlayerRecoveryExecutionCoordinatorTest {
     }
 
     @Test
+    fun `decoder recovery leaves the start to the foreground guard`() = runTest {
+        val port = RecordingRecoveryPort().apply { hidden = true }
+
+        PlayerRecoveryExecutionCoordinator().handlePlaybackError(
+            request = request(PlayerError.DecoderError("decoder failed")),
+            sessionScope = this,
+            port = port
+        )
+        advanceUntilIdle()
+
+        verify(port.playerEngine).setDecoderModes(DecoderMode.SOFTWARE, DecoderMode.SOFTWARE)
+        verify(port.playerEngine, never()).play()
+    }
+
+    @Test
     fun `live HLS stall without an alternate keeps the current decoder mode`() = runTest {
         val port = RecordingRecoveryPort()
         val coordinator = PlayerRecoveryExecutionCoordinator()
@@ -404,6 +419,8 @@ class PlayerRecoveryExecutionCoordinatorTest {
         override val playerEngine: PlayerEngine = mock()
         override val recoveryState = PlayerRecoveryCoordinator()
         var active = true
+        var hidden = false
+        override fun playIfForeground() { if (!hidden) playerEngine.play() }
         var exhaustedCalls = 0
         override fun onRecoveryExhausted() { exhaustedCalls++ }
         var alternateStreamResult = false

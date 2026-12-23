@@ -131,7 +131,7 @@ internal suspend fun PlayerViewModel.startCatchUpPlayback(
                 "PlayerVM",
                 "catch-up candidate prepared index=${index + 1}/${candidates.size}"
             )
-            playerEngine.play()
+            playIfForeground()
             return
         }
         if (shouldShowFailureNotice) {
