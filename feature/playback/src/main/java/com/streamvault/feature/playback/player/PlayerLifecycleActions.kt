@@ -553,6 +553,33 @@ internal fun PlayerViewModel.handOffPlaybackToExternalPlayer() {
     awaitingReturnFromExternalPlayer = true
 }
 
+/**
+ * History entry for an item played in another app. It reports no position back, so what is already
+ * stored is kept and only the time of the start changes.
+ */
+internal suspend fun PlayerViewModel.recordExternalPlaybackStart() {
+    if (currentContentType == ContentType.LIVE) {
+        if (!isCatchUpPlayback()) recordActiveLivePlayback()
+        return
+    }
+    // Stremio entries need a duration, which is not known here.
+    if (currentStremioPlaybackReference != null) return
+    val started = buildPlaybackHistorySnapshot(positionMs = 0L, durationMs = 1L)
+        ?.copy(resumePositionMs = 0L, totalDurationMs = 0L)
+        ?: return
+    val stored = playbackHistoryCoordinator.getPlaybackHistory(
+        contentId = started.contentId,
+        contentType = started.contentType,
+        providerId = started.providerId,
+        seriesId = started.seriesId,
+        seasonNumber = started.seasonNumber,
+        episodeNumber = started.episodeNumber
+    )
+    val result = playbackHistoryCoordinator.updateResumePosition(externalStartHistory(stored, started))
+    logRepositoryFailure("Record external playback", result)
+    logRepositoryFailure("Save external playback", playbackHistoryCoordinator.flushPendingProgress())
+}
+
 /** Brings back the item that [handOffPlaybackToExternalPlayer] closed. */
 internal fun PlayerViewModel.resumeAfterExternalPlayer() {
     if (!awaitingReturnFromExternalPlayer) return

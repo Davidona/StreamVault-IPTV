@@ -69,11 +69,13 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
 import android.content.Context
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -1924,6 +1926,11 @@ class PlayerViewModel @Inject constructor(
         headers = externalPlayerHeaders(currentResolvedStreamInfo),
         title = playbackTitleFlow.value.ifBlank { currentResolvedStreamInfo?.title.orEmpty() }
     )
+
+    /** The screen is left right after the launch, so the write must not be cancelled with it. */
+    internal fun onAutomaticExternalHandoff() {
+        viewModelScope.launch { withContext(NonCancellable) { recordExternalPlaybackStart() } }
+    }
 
     internal fun consumeExternalLaunchRequest(request: ExternalPlayerLaunchRequest) {
         _externalLaunchRequest.compareAndSet(request, null)

@@ -322,6 +322,7 @@ fun PlayerScreen(
             when (outcome) {
                 ExternalPlayerLaunchOutcome.LAUNCHED ->
                     if (leavesPlayerAfterExternalLaunch(outcome, fallbackToInternal)) {
+                        viewModel.onAutomaticExternalHandoff()
                         leaveAfterExternalHandoff()
                     } else {
                         viewModel.handOffPlaybackToExternalPlayer()

@@ -5,6 +5,7 @@ import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.DrmInfo
 import com.streamvault.domain.model.DrmScheme
 import com.streamvault.domain.model.ExternalPlaybackMode
+import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.feature.playback.api.ExternalPlayerLaunchOutcome
 import org.junit.Test
@@ -39,6 +40,26 @@ class PlayerExternalPlayerSupportTest {
         assertThat(externalReturnPositionMs(ContentType.LIVE, true, 90_000L)).isNull()
         assertThat(externalReturnPositionMs(ContentType.MOVIE, false, 90_000L)).isNull()
         assertThat(externalReturnPositionMs(ContentType.SERIES_EPISODE, true, 0L)).isNull()
+    }
+
+    @Test
+    fun `an external start never replaces a stored position with nothing`() {
+        val started = PlaybackHistory(
+            contentId = 1L,
+            contentType = ContentType.MOVIE,
+            providerId = 2L,
+            title = "Movie",
+            streamUrl = "https://example.test/new.mp4"
+        )
+        val stored = started.copy(
+            streamUrl = "https://example.test/old.mp4",
+            resumePositionMs = 90_000L,
+            totalDurationMs = 600_000L
+        )
+
+        assertThat(externalStartHistory(stored, started))
+            .isEqualTo(stored.copy(streamUrl = started.streamUrl))
+        assertThat(externalStartHistory(null, started)).isEqualTo(started)
     }
 
     @Test
