@@ -1,5 +1,8 @@
 package com.streamvault.feature.catalog.presentation.movies
 
+import com.streamvault.domain.model.LibraryFilterType
+import com.streamvault.domain.model.PlaybackWatchedStatus
+import com.streamvault.domain.model.VodMovieVariant
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.anyOrNull
 import com.streamvault.domain.model.VirtualGroup
@@ -619,6 +622,51 @@ class MoviesViewModelTest {
             assertThat(lists.refreshedItems).containsExactly(11L)
             assertThat(viewModel.uiState.value.selectedCategoryItems.map { it.id }).containsExactly(504L, 501L).inOrder()
             assertThat(viewModel.uiState.value.selectedCategoryTotalCount).isEqualTo(2)
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
+    @Test
+    fun `a movie watched in another version is neither unwatched nor in progress`() = runTest(scheduler) {
+        stubCommon()
+        fun version(id: Long) = VodMovieVariant(
+            rawMovieId = id, name = "A", streamUrl = "u$id", streamId = id, containerExtension = null,
+            releaseDate = null, year = null, durationSeconds = 0, rating = 0f, addedAt = 0L,
+            qualityScore = 0, recencyScore = 0L, reliabilityScore = 0, label = "v$id"
+        )
+        whenever(repository.getMoviesByTmdbIds(any(), any())).thenReturn(
+            listOf(
+                Movie(id = 501L, name = "A", tmdbId = 1L, providerId = 1L, variants = listOf(version(501L), version(502L))),
+                Movie(id = 504L, name = "D", tmdbId = 4L, providerId = 1L),
+            )
+        )
+        whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(any(), any())).thenReturn(
+            flowOf(
+                listOf(
+                    PlaybackHistory(
+                        contentId = 502L, contentType = ContentType.MOVIE, providerId = 1L, title = "A",
+                        streamUrl = "u502", watchedStatus = PlaybackWatchedStatus.COMPLETED_MANUAL
+                    )
+                )
+            )
+        )
+        val lists = FakeTraktCustomLists(
+            username = "dana", served = traktLists,
+            servedItems = mapOf(11L to listOf(
+                customListItem(TraktCustomListItemType.MOVIE, 1L),
+                customListItem(TraktCustomListItemType.MOVIE, 4L),
+            )),
+        )
+
+        val viewModel = createViewModel(MutableStateFlow(dana), lists)
+        try {
+            runCurrent()
+            viewModel.selectCategory(VodBrowseDefaults.traktListCategory(11L))
+            viewModel.setSelectedLibraryFilterType(LibraryFilterType.UNWATCHED)
+            runCurrent()
+
+            assertThat(viewModel.uiState.value.selectedCategoryItems.map { it.id }).containsExactly(504L)
         } finally {
             viewModel.viewModelScope.cancel()
         }

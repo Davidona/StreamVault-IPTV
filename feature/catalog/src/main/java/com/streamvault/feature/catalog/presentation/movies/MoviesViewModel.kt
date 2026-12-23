@@ -1971,6 +1971,9 @@ class MoviesViewModel @Inject constructor(
     private fun Movie.rawMovieIdsForActions(): List<Long> =
         variants.map { it.rawMovieId }.ifEmpty { listOf(selectedRawMovieId()) }
 
+    /** History keeps the version that was played, which need not be the one that stands for the group. */
+    private fun Movie.isWatchedIn(watchedIds: Set<Long>): Boolean = rawMovieIdsForActions().any { it in watchedIds }
+
     private suspend fun watchedMovieIds(items: List<Movie>): Set<Long> =
         items.map { it.providerId }.distinct().flatMap { providerId ->
             playbackHistoryRepository.getRecentlyWatchedByProvider(providerId, limit = WATCHED_HISTORY_LIMIT).first()
@@ -2003,12 +2006,12 @@ class MoviesViewModel @Inject constructor(
             LibraryFilterType.ALL -> searched
             LibraryFilterType.FAVORITES -> searched.filter { it.isFavorite }
             LibraryFilterType.IN_PROGRESS -> searched.filter { movie ->
-                movie.id !in watchedIds && movie.watchProgress > 0L && !isPlaybackComplete(
+                !movie.isWatchedIn(watchedIds) && movie.watchProgress > 0L && !isPlaybackComplete(
                     movie.watchProgress,
                     movie.durationSeconds.takeIf { it > 0 }?.times(1000L) ?: 0L
                 )
             }
-            LibraryFilterType.UNWATCHED -> searched.filter { it.id !in watchedIds && it.watchProgress <= 0L }
+            LibraryFilterType.UNWATCHED -> searched.filter { !it.isWatchedIn(watchedIds) && it.watchProgress <= 0L }
             LibraryFilterType.RECENTLY_UPDATED -> searched.filter { movieAddedScore(it) > 0L }
             LibraryFilterType.TOP_RATED -> searched.filter { it.rating > 0f }
         }
