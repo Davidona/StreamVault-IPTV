@@ -42,9 +42,8 @@ internal suspend fun PlayerViewModel.castInsteadOfPlaying(
     startMode: PlaybackStartMode,
     requestVersion: Long
 ) {
-    // The TV still has the previous item: keep how far it got.
+    // How far the TV got, in case this is the same item again.
     val remote = playerCastCoordinator.peekRemoteProgress()
-    saveCastProgress(remote)
     playerEngine.stopLiveTimeshift()
     playerEngine.stop()
     // If the cast fails, this item starts here.

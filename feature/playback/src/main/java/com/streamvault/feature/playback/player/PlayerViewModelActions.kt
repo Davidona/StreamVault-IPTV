@@ -260,7 +260,6 @@ internal fun PlayerViewModel.observeCastConnectionForLocalPlayback() {
                 // Always consume so a stale position cannot leak into a later session.
                 val remoteProgress = playerCastCoordinator.consumeRemoteProgress()
                 val remotePositionMs = remoteProgress?.takeIf { isCurrentCastItem(it.item) }?.positionMs
-                saveCastProgress(remoteProgress)
                 castSessionWasActive = false
                 castingFromThisPlayer = false
                 lastCastConvertedAudio = false
@@ -354,7 +353,6 @@ private fun PlayerViewModel.handleCastPlaybackEvent(event: CastPlaybackEvent) {
 /** The TV cannot play what the phone made for it: play on the phone again and say so. */
 private fun PlayerViewModel.returnToPhoneAfterReceiverFailure(event: CastPlaybackEvent) {
     val remote = playerCastCoordinator.peekRemoteProgress()
-    saveCastProgress(remote)
     castingFromThisPlayer = false
     lastCastConvertedAudio = false
     castReleasedLocalPlayback = false

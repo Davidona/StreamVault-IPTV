@@ -60,7 +60,8 @@ class CastManager @Inject constructor(
     private val mediaServer: CastMediaServer,
     private val bridgeForeground: CastBridgeForegroundController,
     liveSessions: LivePlaybackSessionRegistry,
-    downloadManager: DownloadManager
+    downloadManager: DownloadManager,
+    private val progressSaver: CastProgressSaver
 ) {
 
     private val _connectionState = MutableStateFlow(CastConnectionState.UNAVAILABLE)
@@ -110,8 +111,16 @@ class CastManager @Inject constructor(
     private val mainHandler = Handler(Looper.getMainLooper())
     private val remoteProgress = CastRemoteProgressTracker()
     private var progressClient: RemoteMediaClient? = null
+    /** The media this app last loaded; positions of other media are not this item's. */
+    private var loadedUrl: String? = null
+    private var lastProgressSaveMs = 0L
     private val progressListener = RemoteMediaClient.ProgressListener { progress, duration ->
-        remoteProgress.onProgress(progress, duration)
+        if (progressClient?.mediaInfo?.contentId == loadedUrl) {
+            remoteProgress.onProgress(progress, duration)
+            if (System.nanoTime() / 1_000_000L - lastProgressSaveMs >= PROGRESS_SAVE_INTERVAL_MS) {
+                saveRemoteProgress()
+            }
+        }
         publishRemotePlayback()
     }
     private val _remotePlayback = MutableStateFlow<CastRemotePlayback?>(null)
@@ -257,10 +266,17 @@ class CastManager @Inject constructor(
 
     private fun captureFinalPosition(session: CastSession) {
         val client = session.remoteMediaClient ?: progressClient
-        if (client != null) {
+        if (client != null && client.mediaInfo?.contentId == loadedUrl) {
             remoteProgress.onProgress(client.approximateStreamPosition)
         }
+        saveRemoteProgress()
         detachProgressListener()
+    }
+
+    private fun saveRemoteProgress() {
+        lastProgressSaveMs = System.nanoTime() / 1_000_000L
+        val history = castProgressToSave(remoteProgress.peek(), System.currentTimeMillis()) ?: return
+        scope.launch { progressSaver.save(history) }
     }
 
     private val sessionManagerListener = object : SessionManagerListener<CastSession> {
@@ -292,6 +308,8 @@ class CastManager @Inject constructor(
         }
 
         override fun onSessionEnded(session: CastSession, error: Int) {
+            // A session can end without onSessionEnding, when the network is lost for example.
+            saveRemoteProgress()
             detachProgressListener()
             subtitlePreparer.stop()
             cancelLoad()
@@ -550,6 +568,7 @@ class CastManager @Inject constructor(
         if (active.receiver.hasMovedOn(contentId, status.playerState, status.idleReason)) {
             val failed = active.receiver.failedToPlay(contentId, status.playerState, status.idleReason)
             Log.i(TAG, "Receiver no longer plays the converted stream (failed=$failed); stopping the audio bridge")
+            saveRemoteProgress()
             stopBridge()
             if (failed) _playbackEvents.tryEmit(CastPlaybackEvent.ReceiverPlaybackFailed(active.title))
         }
@@ -565,6 +584,9 @@ class CastManager @Inject constructor(
             _playbackEvents.tryEmit(CastPlaybackEvent.ReceiverUnavailable(request.title))
             return false
         }
+        // The item being replaced, before its position is forgotten.
+        saveRemoteProgress()
+        loadedUrl = request.url
         remoteProgress.onMediaLoaded(request.isLive, progressItem)
         pendingSeekMs = null
         attachProgressListener(session)
@@ -681,6 +703,7 @@ class CastManager @Inject constructor(
         const val ROUTE_SELECTION_CANCEL_CHECK_DELAY_MS = 1_000L
 
         const val RECEIVER_CHECK_INTERVAL_MS = 15_000L
+        const val PROGRESS_SAVE_INTERVAL_MS = 30_000L
 
         /** Status updates to wait for embedded tracks before choosing among the side-loaded ones. */
         const val TRACK_SELECTION_STATUS_UPDATES = 10
