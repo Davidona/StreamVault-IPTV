@@ -183,6 +183,7 @@ All notable product changes are recorded in this document.
 - Stremio account sync no longer overwrites an add-on you configured on this device with the account's plain version of it.
 - Pasting a new configured link for a Stremio add-on no longer loses its Continue Watching and history.
 - Stremio account sync no longer shows "failed" every time because of one add-on; it finishes and names the add-ons it could not add.
+- Brazilian Portuguese and Chinese add-on subtitles now show their language instead of "und" and can be selected automatically.
 
 ## [1.3.0]
 
