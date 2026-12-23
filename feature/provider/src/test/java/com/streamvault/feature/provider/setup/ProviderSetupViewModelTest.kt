@@ -1054,6 +1054,20 @@ class ProviderSetupViewModelTest {
     }
 
     @Test
+    fun `a failed quick connect leaves no code behind`() = runTest {
+        whenever(validateAndAddProvider.loginJellyfinQuickConnect(any(), any(), any())).doSuspendableAnswer {
+            it.getArgument<(String) -> Unit>(1).invoke("123456")
+            ValidateAndAddProviderResult.Error("Quick Connect timed out")
+        }
+        val viewModel = newViewModel()
+
+        viewModel.loginJellyfinQuickConnect("https://example.com", "Jelly")
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.jellyfinQuickConnectCode).isEmpty()
+    }
+
+    @Test
     fun `known local m3u files stay unknown until saved providers load`() = runTest {
         val savedFile = Provider(
             id = 3L,

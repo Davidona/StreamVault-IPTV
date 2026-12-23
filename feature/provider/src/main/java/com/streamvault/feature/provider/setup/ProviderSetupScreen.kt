@@ -777,12 +777,13 @@ fun ProviderSetupScreen(
             serverUrl = serverUrl.takeIf { !isPhonePairingSubmitting },
             // Every provider type (Xtream, Stalker, M3U, Jellyfin) can be cancelled; the VM tracks
             // the running job, so this no longer depends on uiState.selectedTab.
-            onCancel = if (isPhonePairingSubmitting) null else when {
-                uiState.jellyfinQuickConnectCode.isNotBlank() ->
-                    ({ viewModel.cancelJellyfinQuickConnect() })
-                uiState.isLoading ->
-                    ({ viewModel.cancelProviderSetup() })
-                else -> null
+            // cancelProviderSetup also ends a waiting Quick Connect.
+            onCancel = if (!isPhonePairingSubmitting &&
+                (uiState.isLoading || uiState.jellyfinQuickConnectCode.isNotBlank())
+            ) {
+                { viewModel.cancelProviderSetup() }
+            } else {
+                null
             }
         )
     }

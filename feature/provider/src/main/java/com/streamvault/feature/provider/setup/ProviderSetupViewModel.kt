@@ -595,7 +595,15 @@ class ProviderSetupViewModel @Inject constructor(
         }
     }
 
+    /** Another setup is starting: an earlier Quick Connect attempt and its code are over. */
+    private fun dropQuickConnect() {
+        jellyfinQuickConnectJob?.cancel(ProviderSetupCancelledException())
+        jellyfinQuickConnectJob = null
+        _uiState.update { it.copy(jellyfinQuickConnectCode = "") }
+    }
+
     private fun submitStalker(command: StalkerProviderSetupCommand) {
+        dropQuickConnect()
         _uiState.update {
             it.copy(
                 validationError = null,
@@ -723,6 +731,7 @@ class ProviderSetupViewModel @Inject constructor(
             )
         }
 
+        dropQuickConnect()
         providerSetupJob?.cancel()
         providerSetupJob = viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, validationError = null, syncProgress = appContext.getString(R.string.setup_connecting)) }
@@ -832,6 +841,7 @@ class ProviderSetupViewModel @Inject constructor(
             return
         }
 
+        dropQuickConnect()
         providerSetupJob?.cancel()
         providerSetupJob = viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, validationError = null, syncProgress = appContext.getString(R.string.setup_validating)) }
@@ -966,6 +976,7 @@ class ProviderSetupViewModel @Inject constructor(
             )
         }
 
+        dropQuickConnect()
         providerSetupJob?.cancel()
         providerSetupJob = viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, validationError = null, syncProgress = appContext.getString(R.string.setup_connecting)) }
@@ -1066,7 +1077,7 @@ class ProviderSetupViewModel @Inject constructor(
             )
         }
 
-        jellyfinQuickConnectJob?.cancel()
+        dropQuickConnect()
         jellyfinQuickConnectJob = viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, validationError = null, syncProgress = appContext.getString(R.string.setup_connecting)) }
             val existingId = if (_uiState.value.isEditing) _uiState.value.existingProviderId else null
@@ -1094,6 +1105,8 @@ class ProviderSetupViewModel @Inject constructor(
             )
             // A user Cancel (or a replaced submit) must not surface as a setup error.
             ensureActive()
+            // Quick Connect is over however it ended: the code must not stay on screen.
+            _uiState.update { it.copy(jellyfinQuickConnectCode = "") }
             if (showSyncFailure(setupResult, existingId, idsBefore)) return@launch
             when (val result = setupResult) {
                 is ValidateAndAddProviderResult.Success -> {
