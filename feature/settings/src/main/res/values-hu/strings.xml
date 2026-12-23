@@ -370,6 +370,9 @@
     <string name="settings_change">Változás</string>
     <string name="settings_parental_pin">Szülői PIN</string>
     <string name="settings_change_pin">PIN módosítása</string>
+    <string name="settings_remove_pin">PIN törlése</string>
+    <string name="settings_remove_pin_title">Adja meg a PIN-kódot a szülői felügyelet kikapcsolásához</string>
+    <string name="settings_msg_pin_removed">A PIN törölve. A szülői felügyelet ki van kapcsolva.</string>
     <string name="settings_set_pin">PIN beállítása</string>
     <string name="settings_live_tv_channel_mode">Élő TV csatornamód</string>
     <string name="settings_live_tv_channel_mode_subtitle">Válassza ki, hogyan jelenítse meg az Élő TV böngésző a csatornákat, és hogy előnézetet mutasson-e lejátszás előtt.</string>

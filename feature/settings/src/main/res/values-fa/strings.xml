@@ -414,6 +414,9 @@
     <string name="settings_change">تغییر</string>
     <string name="settings_parental_pin">PIN والدین</string>
     <string name="settings_change_pin">تغییر PIN</string>
+    <string name="settings_remove_pin">حذف PIN</string>
+    <string name="settings_remove_pin_title">برای خاموش کردن کنترل والدین، PIN را وارد کنید</string>
+    <string name="settings_msg_pin_removed">PIN حذف شد. کنترل والدین خاموش است.</string>
     <string name="settings_set_pin">تنظیم PIN</string>
     <string name="settings_live_tv_channel_mode">حالت کانال پخش زنده</string>
     <string name="settings_live_tv_channel_mode_subtitle">انتخاب کنید مرورگر پخش زنده چگونه کانال‌ها را ارائه دهد و آیا پیش از پخش پیش‌نمایش بگیرد.</string>

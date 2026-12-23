@@ -445,6 +445,9 @@
     <string name="settings_change">Change</string>
     <string name="settings_parental_pin">Parental PIN</string>
     <string name="settings_change_pin">Change PIN</string>
+    <string name="settings_remove_pin">Remove PIN</string>
+    <string name="settings_remove_pin_title">Enter PIN to turn parental control off</string>
+    <string name="settings_msg_pin_removed">PIN removed. Parental control is off.</string>
     <string name="settings_set_pin">Set PIN</string>
     <string name="settings_live_tv_channel_mode">Live TV Channel Mode</string>
     <string name="settings_live_tv_channel_mode_subtitle">Choose how the Live TV browser should present channels and whether it should preview before playback.</string>

@@ -370,6 +370,9 @@
     <string name="settings_change">Perubahan</string>
     <string name="settings_parental_pin">PIN Orang Tua</string>
     <string name="settings_change_pin">Ganti PIN</string>
+    <string name="settings_remove_pin">Hapus PIN</string>
+    <string name="settings_remove_pin_title">Masukkan PIN untuk menonaktifkan kontrol orang tua</string>
+    <string name="settings_msg_pin_removed">PIN dihapus. Kontrol orang tua nonaktif.</string>
     <string name="settings_set_pin">Setel PIN</string>
     <string name="settings_live_tv_channel_mode">Mode Saluran TV Langsung</string>
     <string name="settings_live_tv_channel_mode_subtitle">Pilih bagaimana browser TV Langsung menyajikan saluran dan apakah saluran tersebut harus dipratinjau sebelum diputar.</string>

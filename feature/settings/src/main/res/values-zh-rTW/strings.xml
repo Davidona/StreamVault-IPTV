@@ -413,6 +413,9 @@
     <string name="settings_change">變更</string>
     <string name="settings_parental_pin">家長 PIN</string>
     <string name="settings_change_pin">變更 PIN</string>
+    <string name="settings_remove_pin">移除 PIN</string>
+    <string name="settings_remove_pin_title">輸入 PIN 以關閉家長控制</string>
+    <string name="settings_msg_pin_removed">PIN 已移除。家長控制已關閉。</string>
     <string name="settings_set_pin">設定 PIN</string>
     <string name="settings_live_tv_channel_mode">直播電視頻道模式</string>
     <string name="settings_live_tv_channel_mode_subtitle">選擇直播電視瀏覽器如何呈現頻道，以及是否在播放前預覽。</string>

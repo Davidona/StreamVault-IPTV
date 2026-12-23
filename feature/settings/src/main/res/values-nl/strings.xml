@@ -370,6 +370,9 @@
     <string name="settings_change">Verandering</string>
     <string name="settings_parental_pin">Ouderlijke pincode</string>
     <string name="settings_change_pin">Wijzig pincode</string>
+    <string name="settings_remove_pin">Pincode verwijderen</string>
+    <string name="settings_remove_pin_title">Voer de pincode in om ouderlijk toezicht uit te schakelen</string>
+    <string name="settings_msg_pin_removed">Pincode verwijderd. Ouderlijk toezicht is uit.</string>
     <string name="settings_set_pin">Pincode instellen</string>
     <string name="settings_live_tv_channel_mode">Live tv-kanaalmodus</string>
     <string name="settings_live_tv_channel_mode_subtitle">Kies hoe de Live TV-browser kanalen moet presenteren en of er een voorbeeld moet worden bekeken voordat ze worden afgespeeld.</string>

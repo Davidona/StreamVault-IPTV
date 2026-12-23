@@ -367,6 +367,9 @@
     <string name="settings_change">تغيير</string>
     <string name="settings_parental_pin">رقم PIN للرقابة الأبوية</string>
     <string name="settings_change_pin">تغيير رقم PIN</string>
+    <string name="settings_remove_pin">إزالة رقم PIN</string>
+    <string name="settings_remove_pin_title">أدخل رقم PIN لإيقاف الرقابة الأبوية</string>
+    <string name="settings_msg_pin_removed">تمت إزالة رقم PIN. الرقابة الأبوية متوقفة.</string>
     <string name="settings_set_pin">تعيين رقم PIN</string>
     <string name="settings_live_tv_channel_mode">وضع قنوات البث المباشر</string>
     <string name="settings_live_tv_channel_mode_subtitle">اختر كيف يعرض متصفح البث المباشر القنوات وما إذا كان يعرض معاينة قبل التشغيل.</string>

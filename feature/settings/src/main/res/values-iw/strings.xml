@@ -375,6 +375,9 @@
     <string name="settings_change">שנה</string>
     <string name="settings_parental_pin">PIN של הורה</string>
     <string name="settings_change_pin">שנה PIN</string>
+    <string name="settings_remove_pin">הסרת ה-PIN</string>
+    <string name="settings_remove_pin_title">הזינו PIN כדי לכבות את בקרת ההורים</string>
+    <string name="settings_msg_pin_removed">ה-PIN הוסר. בקרת ההורים כבויה.</string>
     <string name="settings_set_pin">הגדר PIN</string>
     <string name="settings_live_tv_channel_mode">מצב ערוץ טלוויזיה בשידור חי</string>
     <string name="settings_live_tv_channel_mode_subtitle">בחר כיצד דפדפן הטלוויזיה בשידור חי יציג ערוצים והאם עליו להציג תצוגה מקדימה לפני ההשמעה.</string>

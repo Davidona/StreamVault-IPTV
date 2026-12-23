@@ -414,6 +414,9 @@
     <string name="settings_change">Ndrysho</string>
     <string name="settings_parental_pin">PIN prindëror</string>
     <string name="settings_change_pin">Ndrysho PIN-in</string>
+    <string name="settings_remove_pin">Hiq PIN-in</string>
+    <string name="settings_remove_pin_title">Fut PIN-in për të çaktivizuar kontrollin prindëror</string>
+    <string name="settings_msg_pin_removed">PIN-i u hoq. Kontrolli prindëror është joaktiv.</string>
     <string name="settings_set_pin">Cakto PIN</string>
     <string name="settings_live_tv_channel_mode">Mënyra e kanaleve të TV-së së drejtpërdrejtë</string>
     <string name="settings_live_tv_channel_mode_subtitle">Zgjidh si duhet t\'i paraqesë kanalet shfletuesi i TV-së së drejtpërdrejtë dhe nëse duhet të bëjë pamje paraprake përpara riprodhimit.</string>

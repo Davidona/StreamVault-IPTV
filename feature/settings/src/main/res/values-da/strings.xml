@@ -374,6 +374,9 @@
     <string name="settings_change">Skift</string>
     <string name="settings_parental_pin">Forældrepin</string>
     <string name="settings_change_pin">Skift pinkode</string>
+    <string name="settings_remove_pin">Fjern PIN-kode</string>
+    <string name="settings_remove_pin_title">Indtast PIN-koden for at slå forældrekontrol fra</string>
+    <string name="settings_msg_pin_removed">PIN-koden er fjernet. Forældrekontrol er slået fra.</string>
     <string name="settings_set_pin">Indstil pinkode</string>
     <string name="settings_live_tv_channel_mode">Live tv-kanaltilstand</string>
     <string name="settings_live_tv_channel_mode_subtitle">Vælg, hvordan Live TV-browseren skal vise kanaler, og om den skal forhåndsvise før afspilning.</string>

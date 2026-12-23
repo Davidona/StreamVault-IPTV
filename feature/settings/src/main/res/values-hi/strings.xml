@@ -414,6 +414,9 @@
     <string name="settings_change">बदलें</string>
     <string name="settings_parental_pin">पैरेंटल PIN</string>
     <string name="settings_change_pin">PIN बदलें</string>
+    <string name="settings_remove_pin">PIN हटाएँ</string>
+    <string name="settings_remove_pin_title">अभिभावक नियंत्रण बंद करने के लिए PIN डालें</string>
+    <string name="settings_msg_pin_removed">PIN हटा दिया गया। अभिभावक नियंत्रण बंद है।</string>
     <string name="settings_set_pin">PIN सेट करें</string>
     <string name="settings_live_tv_channel_mode">लाइव टीवी चैनल मोड</string>
     <string name="settings_live_tv_channel_mode_subtitle">चुनें कि लाइव टीवी ब्राउज़र चैनल कैसे प्रस्तुत करे और प्लेबैक से पहले प्रीव्यू दिखाना है या नहीं।</string>

@@ -415,6 +415,9 @@
     <string name="settings_change">Promijeni</string>
     <string name="settings_parental_pin">Roditeljski PIN</string>
     <string name="settings_change_pin">Promijeni PIN</string>
+    <string name="settings_remove_pin">Ukloni PIN</string>
+    <string name="settings_remove_pin_title">Unesite PIN da biste isključili roditeljski nadzor</string>
+    <string name="settings_msg_pin_removed">PIN je uklonjen. Roditeljski nadzor je isključen.</string>
     <string name="settings_set_pin">Postavi PIN</string>
     <string name="settings_live_tv_channel_mode">Način prikaza kanala Live TV-a</string>
     <string name="settings_live_tv_channel_mode_subtitle">Odaberite kako preglednik Live TV-a prikazuje kanale i treba li prikazati pregled prije reprodukcije.</string>

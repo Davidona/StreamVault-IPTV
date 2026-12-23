@@ -79,6 +79,10 @@ public fun SettingsProtectionDialogs(
                             onPinErrorChange(null)
                             when (pendingAction) {
                                 ParentalAction.ChangeLevel -> onShowLevelDialogChange(true)
+                                ParentalAction.RemovePin -> {
+                                    viewModel.removePin()
+                                    onPendingActionChange(null)
+                                }
                                 ParentalAction.ChangePin -> {
                                     onPendingActionChange(ParentalAction.SetNewPin)
                                     onShowPinDialogChange(true)
@@ -97,6 +101,8 @@ public fun SettingsProtectionDialogs(
                 } else {
                     stringResource(R.string.settings_enter_new_pin)
                 }
+            } else if (pendingAction == ParentalAction.RemovePin) {
+                stringResource(R.string.settings_remove_pin_title)
             } else {
                 stringResource(R.string.settings_enter_pin)
             },

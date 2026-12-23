@@ -370,6 +370,9 @@
     <string name="settings_change">Đổi</string>
     <string name="settings_parental_pin">PIN phụ huynh</string>
     <string name="settings_change_pin">Đổi PIN</string>
+    <string name="settings_remove_pin">Xóa mã PIN</string>
+    <string name="settings_remove_pin_title">Nhập mã PIN để tắt kiểm soát của phụ huynh</string>
+    <string name="settings_msg_pin_removed">Đã xóa mã PIN. Kiểm soát của phụ huynh đang tắt.</string>
     <string name="settings_set_pin">Đặt PIN</string>
     <string name="settings_live_tv_channel_mode">Chế độ kênh Live TV</string>
     <string name="settings_live_tv_channel_mode_subtitle">Chọn cách trình duyệt Live TV hiển thị kênh và có xem trước trước khi phát hay không.</string>

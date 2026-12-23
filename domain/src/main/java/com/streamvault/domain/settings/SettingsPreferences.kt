@@ -425,6 +425,9 @@ interface SettingsPreferences {
 
     suspend fun setParentalPin(pin: String)
 
+    /** Removes the PIN and turns parental control off. The caller must verify the current PIN first. */
+    suspend fun removeParentalPin()
+
     /** Returns false when no PIN is stored; such calls never count toward the lockout. */
     suspend fun verifyParentalPin(pin: String): Boolean
 

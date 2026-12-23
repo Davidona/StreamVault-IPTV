@@ -370,6 +370,9 @@
     <string name="settings_change">Ändra</string>
     <string name="settings_parental_pin">Föräldrakod</string>
     <string name="settings_change_pin">Ändra PIN-kod</string>
+    <string name="settings_remove_pin">Ta bort PIN-kod</string>
+    <string name="settings_remove_pin_title">Ange PIN-koden för att stänga av föräldrakontrollen</string>
+    <string name="settings_msg_pin_removed">PIN-koden har tagits bort. Föräldrakontrollen är avstängd.</string>
     <string name="settings_set_pin">Ställ in PIN-kod</string>
     <string name="settings_live_tv_channel_mode">Live TV-kanalläge</string>
     <string name="settings_live_tv_channel_mode_subtitle">Välj hur Live TV-bläddraren ska visa kanaler och om den ska förhandsvisa före uppspelning.</string>

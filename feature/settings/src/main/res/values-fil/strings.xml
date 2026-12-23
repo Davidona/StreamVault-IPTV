@@ -414,6 +414,9 @@
     <string name="settings_change">Palitan</string>
     <string name="settings_parental_pin">Parental PIN</string>
     <string name="settings_change_pin">Palitan ang PIN</string>
+    <string name="settings_remove_pin">Alisin ang PIN</string>
+    <string name="settings_remove_pin_title">Ilagay ang PIN para i-off ang parental control</string>
+    <string name="settings_msg_pin_removed">Inalis ang PIN. Naka-off ang parental control.</string>
     <string name="settings_set_pin">Itakda ang PIN</string>
     <string name="settings_live_tv_channel_mode">Mode ng Channel sa Live TV</string>
     <string name="settings_live_tv_channel_mode_subtitle">Piliin kung paano ipapakita ng Live TV browser ang mga channel at kung magpi-preview ito bago ang playback.</string>

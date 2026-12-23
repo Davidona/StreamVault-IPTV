@@ -372,6 +372,7 @@ All notable product changes are recorded in this document.
 - In the TV guide, unlocking a category now opens its channels without asking for the PIN again.
 - Home no longer hides titles such as "Sex Education" or "Young Adult" just because of their name.
 - The parental PIN dialog in Settings now keeps working after the screen is rotated.
+- You can now remove the parental PIN after entering it; this turns parental control off.
 
 ## [1.3.0]
 

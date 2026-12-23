@@ -370,6 +370,9 @@
     <string name="settings_change">変更</string>
     <string name="settings_parental_pin">ペアレンタルPIN</string>
     <string name="settings_change_pin">PINを変更</string>
+    <string name="settings_remove_pin">PINを削除</string>
+    <string name="settings_remove_pin_title">ペアレンタルコントロールをオフにするにはPINを入力してください</string>
+    <string name="settings_msg_pin_removed">PINを削除しました。ペアレンタルコントロールはオフです。</string>
     <string name="settings_set_pin">PINを設定</string>
     <string name="settings_live_tv_channel_mode">ライブTVチャンネルモード</string>
     <string name="settings_live_tv_channel_mode_subtitle">ライブTVブラウザーでチャンネルをどう表示し、再生前にプレビューするかを選択します。</string>

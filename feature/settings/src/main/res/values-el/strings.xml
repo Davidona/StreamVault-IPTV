@@ -370,6 +370,9 @@
     <string name="settings_change">Αλλαγή</string>
     <string name="settings_parental_pin">Γονικό PIN</string>
     <string name="settings_change_pin">Αλλαγή PIN</string>
+    <string name="settings_remove_pin">Κατάργηση PIN</string>
+    <string name="settings_remove_pin_title">Εισαγάγετε το PIN για να απενεργοποιήσετε τον γονικό έλεγχο</string>
+    <string name="settings_msg_pin_removed">Το PIN καταργήθηκε. Ο γονικός έλεγχος είναι απενεργοποιημένος.</string>
     <string name="settings_set_pin">Ορισμός PIN</string>
     <string name="settings_live_tv_channel_mode">Λειτουργία Καναλιών Live TV</string>
     <string name="settings_live_tv_channel_mode_subtitle">Επιλέξτε πώς θα εμφανίζει τα κανάλια ο περιηγητής Live TV και αν θα γίνεται προεπισκόπηση πριν από την αναπαραγωγή.</string>

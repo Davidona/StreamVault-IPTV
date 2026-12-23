@@ -42,6 +42,7 @@ public fun ParentalControlCard(
     hasActiveProvider: Boolean,
     onChangeLevel: () -> Unit,
     onChangePin: () -> Unit,
+    onRemovePin: () -> Unit,
     firstActionModifier: Modifier = Modifier,
     secondActionModifier: Modifier = Modifier,
 ) {
@@ -113,6 +114,24 @@ public fun ParentalControlCard(
                     style = MaterialTheme.typography.labelMedium,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = actionVerticalPadding)
                 )
+            }
+        }
+
+        if (hasParentalPin) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                TvClickableSurface(
+                    onClick = onRemovePin,
+                    shape = ClickableSurfaceDefaults.shape(ParentalActionShape),
+                    colors = secondarySurfaceColors(),
+                    border = selectableFocusBorder(ParentalActionShape),
+                    scale = ClickableSurfaceDefaults.scale(focusedScale = FocusSpec.FocusedScale)
+                ) {
+                    Text(
+                        text = stringResource(R.string.settings_remove_pin),
+                        style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = actionVerticalPadding)
+                    )
+                }
             }
         }
     }

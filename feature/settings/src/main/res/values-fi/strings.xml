@@ -374,6 +374,9 @@
     <string name="settings_change">Muuta</string>
     <string name="settings_parental_pin">Vanhempien PIN-koodi</string>
     <string name="settings_change_pin">Vaihda PIN</string>
+    <string name="settings_remove_pin">Poista PIN-koodi</string>
+    <string name="settings_remove_pin_title">Anna PIN-koodi poistaaksesi lapsilukon käytöstä</string>
+    <string name="settings_msg_pin_removed">PIN-koodi poistettu. Lapsilukko on pois käytöstä.</string>
     <string name="settings_set_pin">Aseta PIN</string>
     <string name="settings_live_tv_channel_mode">Live-TV-kanavatila</string>
     <string name="settings_live_tv_channel_mode_subtitle">Valitse, miten Live TV -selaimen tulee esittää kanavia ja esikatsellako se ennen toistoa.</string>

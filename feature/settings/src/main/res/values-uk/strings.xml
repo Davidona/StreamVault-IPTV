@@ -376,6 +376,9 @@
     <string name="settings_change">Змінити</string>
     <string name="settings_parental_pin">Батьківський PIN</string>
     <string name="settings_change_pin">Змінити PIN</string>
+    <string name="settings_remove_pin">Видалити PIN</string>
+    <string name="settings_remove_pin_title">Введіть PIN, щоб вимкнути батьківський контроль</string>
+    <string name="settings_msg_pin_removed">PIN видалено. Батьківський контроль вимкнено.</string>
     <string name="settings_set_pin">Встановити PIN</string>
     <string name="settings_live_tv_channel_mode">Режим каналів Live TV</string>
     <string name="settings_live_tv_channel_mode_subtitle">Виберіть, як браузер Live TV має показувати канали та чи має він попередньо переглядати їх перед відтворенням.</string>

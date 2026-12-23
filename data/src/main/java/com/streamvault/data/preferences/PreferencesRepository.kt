@@ -2288,6 +2288,18 @@ class PreferencesRepository @Inject constructor(
         updatePinAttemptState(valid = true)
     }
 
+    override suspend fun removeParentalPin() {
+        context.dataStore.edit { preferences ->
+            preferences.remove(PreferencesKeys.PARENTAL_PIN_HASH)
+            preferences.remove(PreferencesKeys.PARENTAL_PIN_SALT)
+            preferences.remove(PreferencesKeys.LEGACY_PARENTAL_PIN)
+            // A protection level without a PIN would lock content with no way to open it.
+            preferences[PreferencesKeys.PARENTAL_CONTROL_LEVEL] = 0
+            preferences[PreferencesKeys.PARENTAL_V2_MIGRATED] = true
+        }
+        updatePinAttemptState(valid = true)
+    }
+
     override suspend fun verifyParentalPin(pin: String): Boolean {
         val preferences = context.dataStore.data.first()
 

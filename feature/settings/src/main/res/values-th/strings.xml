@@ -413,6 +413,9 @@
     <string name="settings_change">เปลี่ยน</string>
     <string name="settings_parental_pin">PIN ผู้ปกครอง</string>
     <string name="settings_change_pin">เปลี่ยน PIN</string>
+    <string name="settings_remove_pin">ลบ PIN</string>
+    <string name="settings_remove_pin_title">ป้อน PIN เพื่อปิดการควบคุมโดยผู้ปกครอง</string>
+    <string name="settings_msg_pin_removed">ลบ PIN แล้ว การควบคุมโดยผู้ปกครองปิดอยู่</string>
     <string name="settings_set_pin">ตั้ง PIN</string>
     <string name="settings_live_tv_channel_mode">โหมดช่องทีวีสด</string>
     <string name="settings_live_tv_channel_mode_subtitle">เลือกวิธีที่หน้าจอเรียกดูทีวีสดจะแสดงช่อง และว่าจะแสดงตัวอย่างก่อนเล่นหรือไม่</string>

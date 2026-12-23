@@ -4,4 +4,5 @@ enum class ParentalAction {
     ChangeLevel,
     ChangePin,
     SetNewPin,
+    RemovePin,
 }

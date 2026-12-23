@@ -370,6 +370,9 @@
     <string name="settings_change">Mudança</string>
     <string name="settings_parental_pin">PIN parental</string>
     <string name="settings_change_pin">Alterar PIN</string>
+    <string name="settings_remove_pin">Remover PIN</string>
+    <string name="settings_remove_pin_title">Introduza o PIN para desativar o controlo parental</string>
+    <string name="settings_msg_pin_removed">PIN removido. O controlo parental está desativado.</string>
     <string name="settings_set_pin">Definir PIN</string>
     <string name="settings_live_tv_channel_mode">Modo de canal de TV ao vivo</string>
     <string name="settings_live_tv_channel_mode_subtitle">Escolha como o navegador de TV ao vivo deve apresentar os canais e se deve pré-visualizar antes da reprodução.</string>

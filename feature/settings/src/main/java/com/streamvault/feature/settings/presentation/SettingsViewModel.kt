@@ -1532,6 +1532,14 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    fun removePin() {
+        viewModelScope.launch {
+            preferencesRepository.removeParentalPin()
+            parentalControlManager.clearUnlockedCategories()
+            _uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_pin_removed)) }
+        }
+    }
+
     fun clearUserMessage() {
         _uiState.update { it.copy(userMessage = null) }
     }

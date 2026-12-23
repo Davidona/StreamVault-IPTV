@@ -410,6 +410,9 @@
     <string name="settings_change">更改</string>
     <string name="settings_parental_pin">家长 PIN</string>
     <string name="settings_change_pin">更改 PIN</string>
+    <string name="settings_remove_pin">移除 PIN</string>
+    <string name="settings_remove_pin_title">输入 PIN 以关闭家长控制</string>
+    <string name="settings_msg_pin_removed">PIN 已移除。家长控制已关闭。</string>
     <string name="settings_set_pin">设置 PIN</string>
     <string name="settings_live_tv_channel_mode">直播电视频道模式</string>
     <string name="settings_live_tv_channel_mode_subtitle">选择直播电视浏览器如何显示频道，以及是否在播放前预览。</string>

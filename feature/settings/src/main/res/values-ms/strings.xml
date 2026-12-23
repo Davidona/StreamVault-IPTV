@@ -413,6 +413,9 @@
     <string name="settings_change">Tukar</string>
     <string name="settings_parental_pin">PIN Ibu Bapa</string>
     <string name="settings_change_pin">Tukar PIN</string>
+    <string name="settings_remove_pin">Alih keluar PIN</string>
+    <string name="settings_remove_pin_title">Masukkan PIN untuk mematikan kawalan ibu bapa</string>
+    <string name="settings_msg_pin_removed">PIN dialih keluar. Kawalan ibu bapa dimatikan.</string>
     <string name="settings_set_pin">Tetapkan PIN</string>
     <string name="settings_live_tv_channel_mode">Mod Saluran Live TV</string>
     <string name="settings_live_tv_channel_mode_subtitle">Pilih cara pelayar Live TV memaparkan saluran dan sama ada ia perlu mempratonton sebelum main balik.</string>

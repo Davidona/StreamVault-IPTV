@@ -357,7 +357,8 @@ class SettingsConnectedBehaviorTest {
                     onChangePin = {
                         changeActionCount++
                         hasPin = true
-                    }
+                    },
+                    onRemovePin = {}
                 )
             }
         }
