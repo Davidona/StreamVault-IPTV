@@ -136,6 +136,19 @@ class StremioAddonRepositoryImplTest {
     }
 
     @Test
+    fun `install if new keeps the configured url of the same add-on`() = runTest {
+        server.enqueue(manifestResponse("com.one", "One configured"))
+        server.enqueue(manifestResponse("com.one", "One"))
+        val configured = repository.installAddon("${baseUrl()}/one-configured").getOrNull()!!
+
+        val result = repository.installAddonIfNew("${baseUrl()}/one")
+
+        assertThat(result.getOrNull()!!.installUrl).isEqualTo(configured.installUrl)
+        assertThat(dao.getAll().map { it.installUrl }).containsExactly(configured.installUrl)
+        assertThat(dao.getAll().single().name).isEqualTo("One configured")
+    }
+
+    @Test
     fun `installs append in sort order`() = runTest {
         server.enqueue(manifestResponse("com.one", "One"))
         server.enqueue(manifestResponse("com.two", "Two"))

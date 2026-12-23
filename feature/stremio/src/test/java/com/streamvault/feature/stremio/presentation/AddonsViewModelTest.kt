@@ -320,6 +320,8 @@ private class FakeStremioAddonRepository : StremioAddonRepository {
         addonIds: Set<Long>?
     ): StremioResourceResolution<StremioSubtitle> = StremioResourceResolution()
 
+    override suspend fun installAddonIfNew(installUrl: String): Result<StremioAddon> = installAddon(installUrl)
+
     override suspend fun installAddon(installUrl: String): Result<StremioAddon> {
         installCalls += installUrl
         return installResult

@@ -156,7 +156,7 @@ class StremioAccountServiceTest {
     @Test fun unavailableAccountAddonDoesNotBlockOtherLibraryProgress()=runBlocking {
         session();cloud.add(cloudMovie())
         collection.add(jsonObject("transportName" to "http","transportUrl" to "https://unavailable.test/manifest.json"))
-        whenever(addons.installAddon(any())).thenReturn(Result.error("Unavailable"))
+        whenever(addons.installAddonIfNew(any())).thenReturn(Result.error("Unavailable"))
         assertFalse(service.sync())
         assertEquals(40_000L,history.value.single().resumePositionMs)
         assertEquals(StremioAccountError.SYNC,service.state.value.error)
@@ -271,7 +271,7 @@ class StremioAccountServiceTest {
 
     private fun cloudAddon(url:String)=jsonObject("transportName" to "http","transportUrl" to url)
     private fun stubInstall()=runBlocking<Unit> {
-        whenever(addons.installAddon(any())).thenAnswer { call ->
+        whenever(addons.installAddonIfNew(any())).thenAnswer { call ->
             val url=call.getArgument<String>(0)
             val installed=StremioAddon(addonFlow.value.size+10L,url,"installed","Installed","1")
             addonFlow.value=addonFlow.value+installed;Result.success(installed)
@@ -290,11 +290,11 @@ class StremioAccountServiceTest {
         collection.add(cloudAddon(addon.installUrl))
         addonFlow.value=emptyList() // user removed it locally
         assertTrue(service.sync())
-        verify(addons,never()).installAddon(any())
+        verify(addons,never()).installAddonIfNew(any())
         assertTrue(addonFlow.value.isEmpty())
         assertEquals(listOf(addon.installUrl),store.value.getAsJsonArray("addonRemoved").map { it.asString })
         assertTrue(service.sync())
-        verify(addons,never()).installAddon(any())
+        verify(addons,never()).installAddonIfNew(any())
     }
     @Test fun addonNewInTheCloudIsInstalledButRemovedOneIsNot()=runBlocking<Unit> {
         stubInstall()
@@ -302,7 +302,7 @@ class StremioAccountServiceTest {
         collection.add(cloudAddon(addon.installUrl));collection.add(cloudAddon(other))
         addonFlow.value=emptyList()
         assertTrue(service.sync())
-        verify(addons).installAddon(other);verify(addons,never()).installAddon(addon.installUrl)
+        verify(addons).installAddonIfNew(other);verify(addons,never()).installAddonIfNew(addon.installUrl)
         assertEquals(listOf(other),addonFlow.value.map { it.installUrl })
     }
     @Test fun manualReinstallClearsTheTombstoneAndKeepsLocalOrder()=runBlocking<Unit> {
@@ -314,32 +314,38 @@ class StremioAccountServiceTest {
         assertTrue(service.sync())
         assertEquals(listOf(second,first),addonFlow.value)
         assertTrue(store.value.getAsJsonArray("addonRemoved").size()==0)
-        verify(addons,never()).installAddon(any())
+        verify(addons,never()).installAddonIfNew(any())
     }
     @Test fun firstSyncAfterConnectInstallsEveryCloudAddonAndReconnectStartsFresh()=runBlocking<Unit> {
         stubInstall();session()
         collection.add(cloudAddon(other))
         assertTrue(service.sync())
-        verify(addons).installAddon(other)
+        verify(addons).installAddonIfNew(other)
         service.disconnect()
         assertEquals(0,store.value.size())
         addonFlow.value=emptyList()
         accountId="account-two";service.beginLink();service.pollLink()
         assertTrue(service.sync())
-        verify(addons,times(2)).installAddon(other) // new account ledger: no baseline, so cloud add-ons install again
+        verify(addons,times(2)).installAddonIfNew(other) // new account ledger: no baseline, so cloud add-ons install again
+    }
+    @Test fun syncNeverUsesTheReplacingInstall()=runBlocking<Unit> {
+        stubInstall();session()
+        collection.add(cloudAddon(other))
+        assertTrue(service.sync())
+        verify(addons).installAddonIfNew(other);verify(addons,never()).installAddon(any())
     }
     @Test fun failedAddonInstallStaysOutOfTheBaselineSoItRetries()=runBlocking<Unit> {
         session();collection.add(cloudAddon(other))
-        whenever(addons.installAddon(any())).thenReturn(Result.error("down"))
+        whenever(addons.installAddonIfNew(any())).thenReturn(Result.error("down"))
         assertFalse(service.sync())
         assertEquals(0,store.value.getAsJsonArray("addonCloud").size())
         assertFalse(service.sync())
-        verify(addons,times(2)).installAddon(other)
+        verify(addons,times(2)).installAddonIfNew(other)
     }
     @Test fun disconnectDuringSyncKeepsTheAutoSyncObserverRunningForTheNextAccount()=runBlocking<Unit> {
         session();collection.add(cloudAddon(other))
         val entered=CompletableDeferred<Unit>()
-        whenever(addons.installAddon(any())).doSuspendableAnswer { entered.complete(Unit);awaitCancellation() }
+        whenever(addons.installAddonIfNew(any())).doSuspendableAnswer { entered.complete(Unit);awaitCancellation() }
         service.start()
         withTimeout(10_000) { entered.await() }
         service.disconnect()

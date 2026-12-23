@@ -166,7 +166,8 @@ class StremioAccountService(
         // Removal tombstones and the last-seen cloud set keep an add-on the user removed here from
         // coming back on the next sync. Only add-ons that are new in the cloud are auto-installed;
         // the first sync after connecting (no baseline yet) installs everything. Installed add-ons
-        // are never touched, so their local order is preserved.
+        // are never touched, also not by another URL of the same add-on, so their local
+        // configuration and order are preserved.
         val hadAddonBaseline=session.has("addonCloud")
         val knownCloud=session.urlSet("addonCloud")
         val knownLocal=session.urlSet("addonLocal")
@@ -181,7 +182,7 @@ class StremioAccountService(
             if (item.text("transportName") !in setOf(null,"http","ipfs","ipns")) return@forEach
             cloudUrls += url
             if (url in installed || url in removed || (hadAddonBaseline && url in knownCloud)) return@forEach
-            if (addons.installAddon(url).isError) { unavailableAddon=true; failedUrls += url }
+            if (addons.installAddonIfNew(url).isError) { unavailableAddon=true; failedUrls += url }
         }
         // A tombstone only matters while the cloud still lists the add-on; a later cloud re-add installs again.
         removed.retainAll(cloudUrls)

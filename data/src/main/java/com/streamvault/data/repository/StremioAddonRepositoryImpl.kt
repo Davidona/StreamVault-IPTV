@@ -170,7 +170,13 @@ class StremioAddonRepositoryImpl @Inject constructor(
         })
     }
 
-    override suspend fun installAddon(installUrl: String): Result<StremioAddon> {
+    override suspend fun installAddon(installUrl: String): Result<StremioAddon> =
+        install(installUrl, replaceSameAddon = true)
+
+    override suspend fun installAddonIfNew(installUrl: String): Result<StremioAddon> =
+        install(installUrl, replaceSameAddon = false)
+
+    private suspend fun install(installUrl: String, replaceSameAddon: Boolean): Result<StremioAddon> {
         val snapshotResult = client.fetchManifestSnapshot(installUrl)
         val snapshot = snapshotResult.getOrNull() ?: return Result.error(
             snapshotResult.errorMessageOrNull() ?: "Addon could not be installed",
@@ -188,6 +194,7 @@ class StremioAddonRepositoryImpl @Inject constructor(
         // The same add-on (manifest id) reached through another URL, such as a reconfigured variant,
         // replaces the installed row instead of installing twice; order and switches are kept.
         dao.getByManifestId(snapshot.manifest.id)?.let { existing ->
+            if (!replaceSameAddon) return Result.success(existing.toDomain())
             dao.replaceInstall(
                 id = existing.id,
                 installUrl = snapshot.manifestUrl,

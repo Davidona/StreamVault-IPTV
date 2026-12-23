@@ -594,6 +594,7 @@ private class CatalogRepositoryFake(catalog: StremioCatalogRef) : StremioAddonRe
         addonIds: Set<Long>?
     ): StremioResourceResolution<StremioSubtitle> = StremioResourceResolution()
     override suspend fun installAddon(installUrl: String): Result<StremioAddon> = Result.error("unused")
+    override suspend fun installAddonIfNew(installUrl: String): Result<StremioAddon> = Result.error("unused")
     override suspend fun removeAddon(id: Long): Result<Unit> = Result.success(Unit)
     override suspend fun setAddonEnabled(id: Long, enabled: Boolean): Result<Unit> = Result.success(Unit)
     override suspend fun moveAddon(id: Long, offset: Int): Result<Unit> = Result.success(Unit)
