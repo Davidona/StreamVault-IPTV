@@ -418,7 +418,7 @@ class SeriesDetailViewModel @Inject constructor(
                     val cached = detailsByVersion[id]?.takeIf(::visible)
                     async {
                         cached ?: requests.withPermit {
-                            withTimeoutOrNull(8_000L) {
+                            withTimeoutOrNull(VERSION_DETAILS_TIMEOUT_MILLIS) {
                                 try {
                                     val raw = seriesRepository.getSeriesById(id)?.takeIf(::visible)
                                         ?: return@withTimeoutOrNull null
@@ -949,6 +949,8 @@ class SeriesDetailViewModel @Inject constructor(
 }
 
 private const val RESUME_HISTORY_LOOKUP_LIMIT = 8
+// As long as a series gets on its own: a long show on a slow panel is a large reply.
+private const val VERSION_DETAILS_TIMEOUT_MILLIS = 30_000L
 private const val HISTORY_WINDOW = 100
 
 /**

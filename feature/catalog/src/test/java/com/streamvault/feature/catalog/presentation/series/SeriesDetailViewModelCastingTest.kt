@@ -1,5 +1,12 @@
 package com.streamvault.feature.catalog.presentation.series
 
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.delay
+import org.mockito.kotlin.doSuspendableAnswer
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.PlaybackWatchedStatus
 import com.streamvault.domain.model.PlaybackHistory
@@ -64,10 +71,13 @@ import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class SeriesDetailViewModelCastingTest {
 
+    private val mainDispatcher = UnconfinedTestDispatcher()
+
     @get:Rule
-    val mainDispatcherRule = CatalogMainDispatcherRule()
+    val mainDispatcherRule = CatalogMainDispatcherRule(mainDispatcher)
 
     @Test
     fun `rateOnTrakt sends exact show identity and records successful rating`() = runBlocking {
@@ -411,6 +421,31 @@ class SeriesDetailViewModelCastingTest {
         }
     }
 
+    @Test
+    fun `another version of a grouped series may take longer than 8 seconds`() = runTest(mainDispatcher) {
+        val preferences = mock<PreferencesRepository>()
+        whenever(preferences.getHiddenCategoryIds(any(), any())).thenReturn(flowOf(emptySet()))
+        whenever(preferences.parentalControlLevel).thenReturn(flowOf(0))
+        val selected = series().copy(variants = listOf(variant(rawSeriesId = 30L), variant(rawSeriesId = 31L)))
+        val other = series(episodes = listOf(episode(id = 41L).copy(seriesId = 31L))).copy(id = 31L)
+        val viewModel = createViewModel(
+            series = selected,
+            variantSeriesId = 31L,
+            variantDetailsResult = Result.success(other),
+            variantDetailsDelayMillis = 20_000L,
+            preferencesRepository = preferences
+        )
+
+        try {
+            advanceTimeBy(21_000L)
+            runCurrent()
+
+            assertThat(viewModel.uiState.value.episodeVersions).isNotEmpty()
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
     private suspend fun createViewModel(
         series: Series = series(),
         streamInfo: StreamInfo = StreamInfo(url = "https://example.test/episode.m3u8"),
@@ -421,6 +456,7 @@ class SeriesDetailViewModelCastingTest {
         variantSeriesId: Long = series.id + 1L,
         variantDetailsResult: Result<Series>? = null,
         variants: List<VodSeriesVariant> = emptyList(),
+        variantDetailsDelayMillis: Long = 0L,
         preferencesRepository: PreferencesRepository = mock(),
         playbackHistoryRepository: PlaybackHistoryRepository = mock(),
     ): SeriesDetailViewModel {
@@ -444,7 +480,10 @@ class SeriesDetailViewModelCastingTest {
         }
         variantDetailsResult?.let { variantResult ->
             whenever(seriesRepository.getSeriesDetails(eq(provider.id), eq(variantSeriesId), anyOrNull()))
-                .thenReturn(variantResult)
+                .doSuspendableAnswer {
+                    delay(variantDetailsDelayMillis)
+                    variantResult
+                }
         }
         whenever(seriesRepository.getSeriesVariants(eq(series.id))).thenReturn(variants)
         whenever(preferencesRepository.setPreferredVodVariant(any(), any(), any())).thenReturn(Unit)
