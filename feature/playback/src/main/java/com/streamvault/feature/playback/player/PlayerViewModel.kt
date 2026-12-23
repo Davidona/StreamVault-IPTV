@@ -2340,7 +2340,7 @@ class PlayerViewModel @Inject constructor(
     }
 
     /** Puts up the error panel for a playback that failed for good. */
-    private fun showPlaybackFailure(message: String) {
+    internal fun showPlaybackFailure(message: String) {
         dismissPlayerNotice()
         // An engine that stayed in ERROR already has its own panel on screen.
         if (playerEngine.playbackState.value != PlaybackState.ERROR) {

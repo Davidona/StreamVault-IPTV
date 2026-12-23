@@ -3,6 +3,7 @@ package com.streamvault.feature.playback.player
 import androidx.lifecycle.viewModelScope
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.Episode
+import com.streamvault.feature.playback.R
 import com.streamvault.player.PlaybackState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -103,6 +104,16 @@ internal fun resolveCompletionDurationMs(durationMs: Long, positionMs: Long): Lo
     else -> null
 }
 
+/** An item that stops before this share of its known duration did not play to the end. */
+private const val PLAYED_TO_END_FRACTION = 0.9
+
+/**
+ * Whether the engine's end of stream came too early to be the end of the item, as when a server
+ * closes the connection partway. Without a known duration there is nothing to compare with.
+ */
+internal fun isEndedShortOfDuration(positionMs: Long, durationMs: Long): Boolean =
+    durationMs > 0L && positionMs < durationMs * PLAYED_TO_END_FRACTION
+
 internal suspend fun PlayerViewModel.persistPlaybackCompletion() {
     // Live channels never end and must not get watched state or a resume point.
     if (currentContentType == ContentType.LIVE) return
@@ -142,6 +153,17 @@ internal fun PlayerViewModel.handlePlaybackEnded() {
     if (currentContentType == ContentType.LIVE) return
     val requestVersion = prepareRequestVersion
     playbackSessionScope(requestVersion)?.launch {
+        // A running countdown means the viewer already reached the credits.
+        if (autoPlayCountdownJob?.isActive != true &&
+            isEndedShortOfDuration(playerEngine.currentPosition.value, playerEngine.duration.value)
+        ) {
+            // Keep the resume point, and offer Retry instead of counting the item as watched.
+            queueForcedProgressFlush()?.join()
+            if (requestVersion == prepareRequestVersion && playerEngine.playbackState.value == PlaybackState.ENDED) {
+                showPlaybackFailure(appContext.getString(R.string.player_error_network))
+            }
+            return@launch
+        }
         persistPlaybackCompletion()
         if (currentStremioPlaybackReference != null && autoPlayNextEpisodeEnabled) {
             try {
