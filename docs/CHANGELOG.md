@@ -500,6 +500,7 @@ All notable product changes are recorded in this document.
 - Live translation now works on channels whose audio is decoded in high-precision (float) form, instead of staying silent.
 - HLS and DASH movies and episodes no longer jump back to the start when the player has to reload the stream.
 - Streams that need a proxy or "allow invalid certificates" now play inside the app, with a message, instead of being sent to an external player that cannot use those settings.
+- The Stop key on a remote or keyboard now closes the player even when nothing on screen is selected, instead of only pausing.
 
 ## [1.3.0]
 

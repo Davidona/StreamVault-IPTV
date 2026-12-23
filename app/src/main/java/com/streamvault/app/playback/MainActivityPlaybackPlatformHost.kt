@@ -47,6 +47,10 @@ class MainActivityPlaybackPlatformHost internal constructor(
 
     override fun enterPictureInPicture(): Boolean = operations.enterPictureInPicture()
 
+    override fun setStopKeyHandler(handler: (() -> Unit)?) {
+        operations.setStopKeyHandler(handler)
+    }
+
     override fun openCastRouteChooser() {
         operations.openCastRouteChooser()
     }
@@ -81,6 +85,8 @@ internal interface MainActivityPlaybackPlatformOperations {
     fun setPictureInPictureActionHandler(handler: ((PlaybackPictureInPictureAction) -> Unit)?) {}
 
     fun enterPictureInPicture(): Boolean
+
+    fun setStopKeyHandler(handler: (() -> Unit)?) {}
 
     fun openCastRouteChooser()
 
@@ -125,6 +131,10 @@ private class MainActivityPlaybackPlatformActivity(
     }
 
     override fun enterPictureInPicture(): Boolean = activity.enterPlayerPictureInPictureModeFromPlayer()
+
+    override fun setStopKeyHandler(handler: (() -> Unit)?) {
+        activity.setPlayerStopKeyHandler(handler)
+    }
 
     override fun openCastRouteChooser() {
         activity.openCastRouteChooser()

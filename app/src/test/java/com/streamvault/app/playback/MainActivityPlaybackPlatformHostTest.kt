@@ -66,6 +66,21 @@ class MainActivityPlaybackPlatformHostTest {
         assertThat(operations.keepScreenOnValues).containsExactly(true, false).inOrder()
     }
 
+    @Test
+    fun `forwards the stop key handler and its removal`() {
+        val operations = FakeMainActivityPlaybackPlatformOperations(
+            pictureInPictureMode = MutableStateFlow(false),
+            enterPictureInPictureResult = false
+        )
+        val host = MainActivityPlaybackPlatformHost(operations)
+        val handler = {}
+
+        host.setStopKeyHandler(handler)
+        host.setStopKeyHandler(null)
+
+        assertThat(operations.stopKeyHandlers).containsExactly(handler, null).inOrder()
+    }
+
     private class FakeMainActivityPlaybackPlatformOperations(
         override val pictureInPictureMode: MutableStateFlow<Boolean>,
         private val enterPictureInPictureResult: Boolean
@@ -75,6 +90,11 @@ class MainActivityPlaybackPlatformHostTest {
         var enterPictureInPictureCalls = 0
         var openCastRouteChooserCalls = 0
         val keepScreenOnValues = mutableListOf<Boolean>()
+        val stopKeyHandlers = mutableListOf<(() -> Unit)?>()
+
+        override fun setStopKeyHandler(handler: (() -> Unit)?) {
+            stopKeyHandlers += handler
+        }
         val externalPlayerLaunches = mutableListOf<Pair<String, String?>>()
         var externalPlayerOutcome = ExternalPlayerLaunchOutcome.LAUNCHED
 

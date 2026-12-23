@@ -87,6 +87,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.unit.LayoutDirection
 import android.content.res.Configuration
 import android.text.TextUtils
+import android.view.KeyEvent
 import android.view.View
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -219,6 +220,7 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
     private var playerPictureInPictureState = PlayerPictureInPictureState()
 
     private var pictureInPictureActionHandler: ((PlaybackPictureInPictureAction) -> Unit)? = null
+    private var playerStopKeyHandler: (() -> Unit)? = null
     private var pictureInPictureReceiverRegistered = false
     private val pictureInPictureActionReceiver = object : android.content.BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -515,6 +517,19 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
 
     fun setPlayerPictureInPictureActionHandler(handler: ((PlaybackPictureInPictureAction) -> Unit)?) {
         pictureInPictureActionHandler = handler
+    }
+
+    fun setPlayerStopKeyHandler(handler: (() -> Unit)?) {
+        playerStopKeyHandler = handler
+    }
+
+    // Reached when no view took the key, for example after a touch. Android would hand it to the
+    // media session, which can only pause. Headsets and the notification talk to the session directly.
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        val handler = playerStopKeyHandler
+        if (keyCode != KeyEvent.KEYCODE_MEDIA_STOP || handler == null) return super.onKeyDown(keyCode, event)
+        if (event.repeatCount == 0) handler()
+        return true
     }
 
     override fun onDestroy() {

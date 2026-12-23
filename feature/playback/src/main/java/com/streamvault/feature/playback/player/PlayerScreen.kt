@@ -685,6 +685,12 @@ fun PlayerScreen(
         }
     }
 
+    // With nothing focused the Stop key never reaches the key handlers below.
+    androidx.compose.runtime.SideEffect { playbackPlatformHost?.setStopKeyHandler { handleStopKey() } }
+    androidx.compose.runtime.DisposableEffect(playbackPlatformHost) {
+        onDispose { playbackPlatformHost?.setStopKeyHandler(null) }
+    }
+
     // The BACK press that opens the confirmation can still deliver a tail event
     // (for example the matching ACTION_UP, or a back callback for the same
     // press) to the freshly shown dialog. Ignore cancels that arrive within the

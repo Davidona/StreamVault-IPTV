@@ -40,6 +40,12 @@ interface PlaybackPlatformHost {
 
     fun enterPictureInPicture(): Boolean
 
+    /**
+     * Receives a Stop key sent to the app's window that no focused view took. Without a handler
+     * Android passes it to the media session. Pass null to stop listening.
+     */
+    fun setStopKeyHandler(handler: (() -> Unit)?) {}
+
     fun openCastRouteChooser()
 
     fun setKeepScreenOn(enabled: Boolean)
