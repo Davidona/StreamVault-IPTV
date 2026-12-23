@@ -70,6 +70,23 @@ class ContinueWatchingCandidatesDaoTest {
     }
 
     @Test
+    fun inProgressMoviesLeaveOutTitlesMarkedWatched() = runBlocking {
+        database.providerDao().insert(
+            ProviderEntity(id = 1L, name = "p1", type = ProviderType.M3U, serverUrl = "https://example.org/1")
+        )
+        database.movieDao().insertAll((1L..2L).map { Movie(id = it, providerId = 1L, name = "m$it").toEntity() })
+        val dao = database.playbackHistoryDao()
+        dao.insertOrUpdate(row(1, ContentType.MOVIE, at = 900, resume = 40_000, total = 100_000))
+        dao.insertOrUpdate(
+            row(2, ContentType.MOVIE, at = 800, resume = 40_000, total = 100_000)
+                .copy(watchedStatus = "COMPLETED_MANUAL")
+        )
+
+        assertEquals(listOf(1L), database.movieDao().getInProgressByProviderPage(1L, 10, 0).first().map { it.id })
+        assertEquals(1, database.movieDao().getInProgressCountByProvider(1L).first())
+    }
+
+    @Test
     fun finishedEpisodesStayCandidatesSoTheirSeriesCardCanFollowThem() = runBlocking {
         database.providerDao().insert(
             ProviderEntity(id = 1L, name = "p1", type = ProviderType.M3U, serverUrl = "https://example.org/1")

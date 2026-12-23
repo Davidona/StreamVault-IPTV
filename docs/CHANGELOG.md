@@ -475,6 +475,7 @@ All notable product changes are recorded in this document.
 - Opening a watched title and backing out no longer adds it to the TV's Watch Next row.
 - Titles you removed from history no longer come back from Trakt after about three months.
 - A title you removed from history no longer comes back from Trakt through another provider.
+- The In progress filter no longer shows movies and series you already finished or marked watched.
 
 ## [1.3.0]
 

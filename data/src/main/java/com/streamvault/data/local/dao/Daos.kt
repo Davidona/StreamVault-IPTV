@@ -1560,6 +1560,7 @@ interface MovieDao : UserContentBindingQueries {
                 AND playback_history.content_type = 'MOVIE'
                 AND playback_history.content_id = movies.id
                 AND playback_history.resume_position_ms > 0
+                AND playback_history.watched_status NOT IN ('COMPLETED_AUTO', 'COMPLETED_MANUAL')
                 AND (
                     playback_history.total_duration_ms <= 0
                     OR playback_history.resume_position_ms < CAST(playback_history.total_duration_ms * 0.95 AS INTEGER)
@@ -1582,6 +1583,7 @@ interface MovieDao : UserContentBindingQueries {
                 AND playback_history.content_type = 'MOVIE'
                 AND playback_history.content_id = movies.id
                 AND playback_history.resume_position_ms > 0
+                AND playback_history.watched_status NOT IN ('COMPLETED_AUTO', 'COMPLETED_MANUAL')
                 AND (
                     playback_history.total_duration_ms <= 0
                     OR playback_history.resume_position_ms < CAST(playback_history.total_duration_ms * 0.95 AS INTEGER)
@@ -1738,6 +1740,7 @@ interface MovieDao : UserContentBindingQueries {
                 AND playback_history.content_type = 'MOVIE'
                 AND playback_history.content_id = movies.id
                 AND playback_history.resume_position_ms > 0
+                AND playback_history.watched_status NOT IN ('COMPLETED_AUTO', 'COMPLETED_MANUAL')
                 AND (
                     playback_history.total_duration_ms <= 0
                     OR playback_history.resume_position_ms < CAST(playback_history.total_duration_ms * 0.95 AS INTEGER)
@@ -1761,6 +1764,7 @@ interface MovieDao : UserContentBindingQueries {
                 AND playback_history.content_type = 'MOVIE'
                 AND playback_history.content_id = movies.id
                 AND playback_history.resume_position_ms > 0
+                AND playback_history.watched_status NOT IN ('COMPLETED_AUTO', 'COMPLETED_MANUAL')
                 AND (
                     playback_history.total_duration_ms <= 0
                     OR playback_history.resume_position_ms < CAST(playback_history.total_duration_ms * 0.95 AS INTEGER)
@@ -2664,6 +2668,7 @@ interface SeriesDao : UserContentBindingQueries {
               SELECT 1 FROM playback_history
               WHERE playback_history.provider_id = series.provider_id
                 AND playback_history.resume_position_ms > 0
+                AND playback_history.watched_status NOT IN ('COMPLETED_AUTO', 'COMPLETED_MANUAL')
                 AND (
                     playback_history.total_duration_ms <= 0
                     OR playback_history.resume_position_ms < CAST(playback_history.total_duration_ms * 0.95 AS INTEGER)
@@ -2695,6 +2700,7 @@ interface SeriesDao : UserContentBindingQueries {
               SELECT 1 FROM playback_history
               WHERE playback_history.provider_id = series.provider_id
                 AND playback_history.resume_position_ms > 0
+                AND playback_history.watched_status NOT IN ('COMPLETED_AUTO', 'COMPLETED_MANUAL')
                 AND (
                     playback_history.total_duration_ms <= 0
                     OR playback_history.resume_position_ms < CAST(playback_history.total_duration_ms * 0.95 AS INTEGER)
@@ -2939,6 +2945,7 @@ interface SeriesDao : UserContentBindingQueries {
               SELECT 1 FROM playback_history
               WHERE playback_history.provider_id = series.provider_id
                 AND playback_history.resume_position_ms > 0
+                AND playback_history.watched_status NOT IN ('COMPLETED_AUTO', 'COMPLETED_MANUAL')
                 AND (
                     playback_history.total_duration_ms <= 0
                     OR playback_history.resume_position_ms < CAST(playback_history.total_duration_ms * 0.95 AS INTEGER)
@@ -2971,6 +2978,7 @@ interface SeriesDao : UserContentBindingQueries {
               SELECT 1 FROM playback_history
               WHERE playback_history.provider_id = series.provider_id
                 AND playback_history.resume_position_ms > 0
+                AND playback_history.watched_status NOT IN ('COMPLETED_AUTO', 'COMPLETED_MANUAL')
                 AND (
                     playback_history.total_duration_ms <= 0
                     OR playback_history.resume_position_ms < CAST(playback_history.total_duration_ms * 0.95 AS INTEGER)
