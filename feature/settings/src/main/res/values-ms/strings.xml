@@ -566,6 +566,7 @@
     <string name="settings_sync_no_result">Tiada hasil penyegerakan diterima.</string>
     <string name="settings_sync_provider_missing">Pembekal tidak lagi tersedia.</string>
     <string name="settings_sync_incomplete">Penyegaran tidak lengkap; kandungan cache dikekalkan.</string>
+    <string name="settings_sync_server_retry_later">Pelayan meminta aplikasi menunggu sebelum memuatkan lagi. Minit yang tinggal: %1$s.</string>
     <string name="settings_sync_failed">Penyegerakan gagal: %1$s</string>
     <string name="settings_sync_stop_refresh">Hentikan penyegaran</string>
     <string name="settings_sync_background_note">Menghentikan penyegaran ini membiarkan kerja pustaka dan panduan yang sudah dalam baris gilir terus berjalan.</string>

@@ -424,7 +424,7 @@ internal class SettingsProviderActions(
                 syncSectionLabel = null,
                 syncCanCancel = false,
                 userMessage = when {
-                    finalResult is Result.Error -> appContext.getString(R.string.settings_sync_failed, appContext.getString(R.string.settings_sync_incomplete))
+                    finalResult is Result.Error -> appContext.getString(R.string.settings_sync_failed, SettingsSyncNotices.failureText(appContext, finalResult.message))
                     finalResult is Result.Success && finalResult.data.partial -> appContext.getString(R.string.settings_sync_incomplete)
                     finalResult is Result.Success && !finalResult.data.queued -> appContext.getString(R.string.settings_sync_sections_success, appContext.getString(R.string.settings_sync_option_rebuild_index))
                     finalResult is Result.Loading -> appContext.getString(R.string.settings_sync_no_result)

@@ -588,6 +588,7 @@
   <string name="sync_msg_live_degraded_keeping">Синхронізація прямого ефіру пройшла з відхиленнями; попередню бібліотеку каналів збережено.</string>
   <string name="sync_msg_section_categories_retry_later">Не вдалося завантажити категорії розділу «%1$s»; індексацію розділу «%2$s» буде повторено пізніше.</string>
   <string name="sync_msg_section_categories_rejected">Категорії розділу «%1$s» відхилено; перевірте облікові дані провайдера, перш ніж повторити спробу.</string>
+  <string name="sync_msg_server_retry_later">Сервер попросив застосунок зачекати, перш ніж завантажувати далі. Залишилося хвилин: %1$s.</string>
   <string name="library_saved_items_count">%1$d елементів</string>
   <string name="search_hint">Пошук...</string>
   <string name="search_ready_title">Пошук у бібліотеці</string>

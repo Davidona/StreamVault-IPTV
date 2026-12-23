@@ -567,6 +567,7 @@
     <string name="settings_sync_no_result">Не е примен резултат од синхронизацијата.</string>
     <string name="settings_sync_provider_missing">Провајдерот повеќе не е достапен.</string>
     <string name="settings_sync_incomplete">Освежувањето е нецелосно; кешираната содржина е зачувана.</string>
+    <string name="settings_sync_server_retry_later">Серверот побара апликацијата да почека пред да вчита повеќе. Преостанати минути: %1$s.</string>
     <string name="settings_sync_failed">Синхронизацијата не успеа: %1$s</string>
     <string name="settings_sync_stop_refresh">Запри освежување</string>
     <string name="settings_sync_background_note">Запирањето на ова освежување не ја прекинува веќе закажаната работа на библиотеката и водичот.</string>

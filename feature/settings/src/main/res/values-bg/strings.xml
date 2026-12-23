@@ -567,6 +567,7 @@
     <string name="settings_sync_no_result">Не е получен резултат от синхронизацията.</string>
     <string name="settings_sync_provider_missing">Доставчикът вече не е наличен.</string>
     <string name="settings_sync_incomplete">Обновяването е непълно; кешираното съдържание е запазено.</string>
+    <string name="settings_sync_server_retry_later">Сървърът поиска приложението да изчака, преди да зареди още. Оставащи минути: %1$s.</string>
     <string name="settings_sync_failed">Синхронизацията е неуспешна: %1$s</string>
     <string name="settings_sync_stop_refresh">Спри обновяването</string>
     <string name="settings_sync_background_note">Спирането на това обновяване оставя вече поставените на опашка задачи за библиотеката и програмата да работят.</string>

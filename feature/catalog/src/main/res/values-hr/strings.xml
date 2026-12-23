@@ -568,6 +568,7 @@
   <string name="sync_msg_live_degraded_keeping">Sinkronizacija TV-a uživo bila je degradirana; prethodna biblioteka kanala je zadržana.</string>
   <string name="sync_msg_section_categories_retry_later">Kategorije %1$s nisu se mogle učitati; indeksiranje %2$s ponovno će se pokušati kasnije.</string>
   <string name="sync_msg_section_categories_rejected">Kategorije %1$s su odbijene; provjerite vjerodajnice pružatelja usluge prije ponovnog pokušaja.</string>
+  <string name="sync_msg_server_retry_later">Poslužitelj traži da aplikacija pričeka prije daljnjeg učitavanja. Preostale minute: %1$s.</string>
   <string name="library_saved_items_count">%1$d stavki</string>
   <string name="search_hint">Pretraži...</string>
   <string name="search_ready_title">Pretražite biblioteku</string>

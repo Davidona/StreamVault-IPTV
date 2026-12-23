@@ -2093,6 +2093,7 @@ class ProviderRepositoryImpl @Inject constructor(
             stalkerPortalStateStore.invalidateCapabilities(providerId)
             providerSnapshotDao.invalidateCatalogLayoutDetection(providerId)
         }
+        syncManager.allowManualRequests(providerId)
         var syncResult: Result<Unit>? = null
         val disposition = providerWorkflowRunner.execute(
             providerId = providerId,

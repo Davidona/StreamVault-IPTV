@@ -576,6 +576,7 @@
   <string name="sync_msg_live_degraded_keeping">Synkroniseringen av direkte-TV var svekket. Det forrige kanalbiblioteket ble beholdt.</string>
   <string name="sync_msg_section_categories_retry_later">Kategoriene for %1$s kunne ikke lastes. Indekseringen av %2$s prøves på nytt senere.</string>
   <string name="sync_msg_section_categories_rejected">Kategoriene for %1$s ble avvist. Kontroller leverandørens legitimasjon før du prøver igjen.</string>
+  <string name="sync_msg_server_retry_later">Serveren har bedt appen om å vente før den laster mer. Minutter igjen: %1$s.</string>
   <string name="library_saved_items_count">%1$d varer</string>
   <string name="search_hint">Søk...</string>
   <string name="search_ready_title">Søk i biblioteket</string>

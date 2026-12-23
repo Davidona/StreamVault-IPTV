@@ -600,6 +600,7 @@
   <string name="sync_msg_live_degraded_keeping">كانت مزامنة البث المباشر ناقصة؛ وتم الاحتفاظ بمكتبة القنوات السابقة.</string>
   <string name="sync_msg_section_categories_retry_later">تعذر تحميل فئات %1$s؛ ستُعاد محاولة فهرسة %2$s لاحقًا.</string>
   <string name="sync_msg_section_categories_rejected">تم رفض فئات %1$s؛ تحقق من بيانات اعتماد المزوّد قبل إعادة المحاولة.</string>
+  <string name="sync_msg_server_retry_later">طلب الخادم من التطبيق الانتظار قبل تحميل المزيد. الدقائق المتبقية: %1$s.</string>
   <string name="library_saved_items_count">%1$d عناصر</string>
   <string name="search_hint">بحث...</string>
   <string name="search_ready_title">ابحث في المكتبة</string>

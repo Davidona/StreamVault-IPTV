@@ -26,6 +26,7 @@ internal object SyncWarningFormatter {
     )
 
     private val specs: Map<SyncMessageCode, Spec> = mapOf(
+        SyncMessageCode.WARN_SERVER_RETRY_LATER to Spec(R.string.sync_msg_server_retry_later),
         SyncMessageCode.WARN_M3U_EPG_URL_TOO_LONG to Spec(R.string.sync_msg_m3u_epg_url_too_long),
         SyncMessageCode.WARN_M3U_EPG_URL_UNSUPPORTED to Spec(R.string.sync_msg_m3u_epg_url_unsupported),
         SyncMessageCode.WARN_M3U_INSECURE_STREAMS to Spec(plural = R.plurals.sync_msg_m3u_insecure_streams, countArg = 0),

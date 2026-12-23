@@ -576,6 +576,7 @@
   <string name="sync_msg_live_degraded_keeping">Ο συγχρονισμός της ζωντανής τηλεόρασης ήταν ελλιπής· η προηγούμενη βιβλιοθήκη καναλιών διατηρήθηκε.</string>
   <string name="sync_msg_section_categories_retry_later">Οι κατηγορίες %1$s δεν ήταν δυνατό να φορτωθούν· η ευρετηρίαση %2$s θα επαναληφθεί αργότερα.</string>
   <string name="sync_msg_section_categories_rejected">Οι κατηγορίες %1$s απορρίφθηκαν· ελέγξτε τα διαπιστευτήρια του παρόχου πριν δοκιμάσετε ξανά.</string>
+  <string name="sync_msg_server_retry_later">Ο διακομιστής ζήτησε από την εφαρμογή να περιμένει πριν φορτώσει περισσότερα. Λεπτά που απομένουν: %1$s.</string>
   <string name="library_saved_items_count">%1$d στοιχεία</string>
   <string name="search_hint">Αναζήτηση...</string>
   <string name="search_ready_title">Αναζήτηση στη βιβλιοθήκη</string>

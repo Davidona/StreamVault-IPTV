@@ -3,6 +3,7 @@ package com.streamvault.data.sync
 import com.streamvault.data.local.entity.CategoryEntity
 import com.streamvault.data.local.entity.XtreamIndexJobEntity
 import com.streamvault.data.remote.xtream.XtreamProvider
+import com.streamvault.data.remote.xtream.XtreamRetryLaterException
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.Movie
@@ -350,6 +351,9 @@ internal class XtreamIncrementalIndexExecutor(
                         }
                     }
                     is CategoryFetchOutcome.Failure -> {
+                        // The server asked for a pause: no request was sent, so this says nothing
+                        // about the category. Stop and resume from the same cursor later.
+                        if (categoryOutcome.error is XtreamRetryLaterException) throw categoryOutcome.error
                         if (XtreamIndexRecoveryPolicy.failureState(categoryOutcome.error) == "FAILED_PERMANENT") {
                             throw categoryOutcome.error
                         }

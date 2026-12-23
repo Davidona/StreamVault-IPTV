@@ -570,6 +570,7 @@
   <string name="sync_msg_live_degraded_keeping">Sinkronisasi TV Langsung terganggu; pustaka saluran sebelumnya dipertahankan.</string>
   <string name="sync_msg_section_categories_retry_later">Kategori %1$s tidak dapat dimuat; pengindeksan %2$s akan dicoba lagi nanti.</string>
   <string name="sync_msg_section_categories_rejected">Kategori %1$s ditolak; periksa kredensial penyedia sebelum mencoba lagi.</string>
+  <string name="sync_msg_server_retry_later">Server meminta aplikasi menunggu sebelum memuat lagi. Sisa menit: %1$s.</string>
   <string name="library_saved_items_count">%1$d item</string>
   <string name="search_hint">Cari...</string>
   <string name="search_ready_title">Cari di perpustakaan</string>

@@ -570,6 +570,7 @@
   <string name="sync_msg_live_degraded_keeping">Đồng bộ TV trực tiếp bị suy giảm; thư viện kênh trước đó được giữ lại.</string>
   <string name="sync_msg_section_categories_retry_later">Không thể tải các danh mục %1$s; việc lập chỉ mục %2$s sẽ thử lại sau.</string>
   <string name="sync_msg_section_categories_rejected">Các danh mục %1$s bị từ chối; hãy kiểm tra thông tin xác thực của nhà cung cấp trước khi thử lại.</string>
+  <string name="sync_msg_server_retry_later">Máy chủ yêu cầu ứng dụng chờ trước khi tải thêm. Số phút còn lại: %1$s.</string>
   <string name="library_saved_items_count">%1$d mục</string>
   <string name="search_hint">Tìm kiếm...</string>
   <string name="search_ready_title">Tìm kiếm thư viện</string>

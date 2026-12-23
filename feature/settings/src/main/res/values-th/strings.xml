@@ -566,6 +566,7 @@
     <string name="settings_sync_no_result">ไม่ได้รับผลการซิงค์</string>
     <string name="settings_sync_provider_missing">ผู้ให้บริการไม่พร้อมใช้งานแล้ว</string>
     <string name="settings_sync_incomplete">การรีเฟรชไม่สมบูรณ์ เนื้อหาที่แคชไว้ยังคงอยู่</string>
+    <string name="settings_sync_server_retry_later">เซิร์ฟเวอร์ขอให้แอปรอก่อนโหลดเพิ่ม เวลาที่เหลือ (นาที): %1$s</string>
     <string name="settings_sync_failed">ซิงค์ล้มเหลว: %1$s</string>
     <string name="settings_sync_stop_refresh">หยุดการรีเฟรช</string>
     <string name="settings_sync_background_note">การหยุดรีเฟรชนี้จะทำให้งานไลบรารีและผังรายการที่จัดคิวไว้แล้วยังคงทำงานอยู่</string>

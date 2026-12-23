@@ -556,6 +556,7 @@
   <string name="sync_msg_live_degraded_keeping">การซิงค์ทีวีสดทำงานได้ไม่เต็มที่ เก็บคลังช่องก่อนหน้าไว้</string>
   <string name="sync_msg_section_categories_retry_later">ไม่สามารถโหลดหมวดหมู่%1$sได้ การจัดทำดัชนี%2$sจะลองใหม่ภายหลัง</string>
   <string name="sync_msg_section_categories_rejected">หมวดหมู่%1$sถูกปฏิเสธ ตรวจสอบข้อมูลรับรองของผู้ให้บริการก่อนลองอีกครั้ง</string>
+  <string name="sync_msg_server_retry_later">เซิร์ฟเวอร์ขอให้แอปรอก่อนโหลดเพิ่ม เวลาที่เหลือ (นาที): %1$s</string>
   <string name="library_saved_items_count">%1$d รายการ</string>
   <string name="search_hint">ค้นหา...</string>
   <string name="search_ready_title">ค้นหาในคลัง</string>

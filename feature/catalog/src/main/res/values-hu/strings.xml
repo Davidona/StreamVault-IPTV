@@ -576,6 +576,7 @@
   <string name="sync_msg_live_degraded_keeping">Az élő TV szinkronizálása leromlott; az előző csatornatár megmaradt.</string>
   <string name="sync_msg_section_categories_retry_later">A(z) %1$s kategóriák nem tölthetők be; a(z) %2$s indexelése később újrapróbálkozik.</string>
   <string name="sync_msg_section_categories_rejected">A(z) %1$s kategóriák elutasításra kerültek; újrapróbálkozás előtt ellenőrizze a szolgáltató hitelesítő adatait.</string>
+  <string name="sync_msg_server_retry_later">A szerver azt kérte, hogy az alkalmazás várjon a további betöltés előtt. Hátralévő percek: %1$s.</string>
   <string name="library_saved_items_count">%1$d elem</string>
   <string name="search_hint">Keresés...</string>
   <string name="search_ready_title">Keressen a könyvtárban</string>

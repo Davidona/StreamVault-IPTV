@@ -582,6 +582,7 @@
   <string name="sync_msg_live_degraded_keeping">סנכרון השידור החי נפגע; ספריית הערוצים הקודמת נשמרה.</string>
   <string name="sync_msg_section_categories_retry_later">לא ניתן היה לטעון את קטגוריות %1$s; יצירת האינדקס של %2$s תיבדק שוב מאוחר יותר.</string>
   <string name="sync_msg_section_categories_rejected">קטגוריות %1$s נדחו; בדוק את פרטי הגישה של הספק לפני ניסיון נוסף.</string>
+  <string name="sync_msg_server_retry_later">השרת ביקש מהאפליקציה להמתין לפני טעינה נוספת. דקות שנותרו: %1$s.</string>
   <string name="library_saved_items_count">%1$d פריטים</string>
   <string name="search_hint">חפש...</string>
   <string name="search_ready_title">חפש בספרייה</string>

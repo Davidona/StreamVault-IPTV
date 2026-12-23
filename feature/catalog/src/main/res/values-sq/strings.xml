@@ -562,6 +562,7 @@
   <string name="sync_msg_live_degraded_keeping">Sinkronizimi i TV live u përkeqësua; biblioteka e mëparshme e kanaleve u ruajt.</string>
   <string name="sync_msg_section_categories_retry_later">Kategoritë e %1$s nuk u ngarkuan dot; indeksimi i %2$s do të riprovohet më vonë.</string>
   <string name="sync_msg_section_categories_rejected">Kategoritë e %1$s u refuzuan; kontrollo kredencialet e ofruesit përpara se të riprovosh.</string>
+  <string name="sync_msg_server_retry_later">Serveri i kërkoi aplikacionit të presë para se të ngarkojë më shumë. Minuta të mbetura: %1$s.</string>
   <string name="library_saved_items_count">%1$d elemente</string>
   <string name="search_hint">Kërko...</string>
   <string name="search_ready_title">Kërko në bibliotekë</string>

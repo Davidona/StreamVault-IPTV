@@ -588,6 +588,7 @@
   <string name="sync_msg_live_degraded_keeping">Synchronizacja telewizji na żywo przebiegła z ograniczeniami; zachowano poprzednią bibliotekę kanałów.</string>
   <string name="sync_msg_section_categories_retry_later">Nie udało się załadować kategorii (%1$s); indeksowanie (%2$s) zostanie ponowione później.</string>
   <string name="sync_msg_section_categories_rejected">Kategorie (%1$s) zostały odrzucone; przed ponowną próbą sprawdź dane logowania dostawcy.</string>
+  <string name="sync_msg_server_retry_later">Serwer poprosił aplikację o odczekanie przed dalszym wczytywaniem. Pozostałe minuty: %1$s.</string>
   <string name="library_saved_items_count">%1$d elementów</string>
   <string name="search_hint">Szukaj...</string>
   <string name="search_ready_title">Przeszukaj bibliotekę</string>

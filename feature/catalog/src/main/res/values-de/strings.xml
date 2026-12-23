@@ -576,6 +576,7 @@
   <string name="sync_msg_live_degraded_keeping">Die Live-TV-Synchronisierung war eingeschränkt; die vorherige Kanalbibliothek wurde beibehalten.</string>
   <string name="sync_msg_section_categories_retry_later">Die Kategorien für %1$s konnten nicht geladen werden; die Indizierung von %2$s wird später erneut versucht.</string>
   <string name="sync_msg_section_categories_rejected">Die Kategorien für %1$s wurden abgelehnt; prüfen Sie die Anmeldedaten des Anbieters, bevor Sie es erneut versuchen.</string>
+  <string name="sync_msg_server_retry_later">Der Server verlangt eine Wartezeit, bevor mehr geladen wird. Verbleibende Minuten: %1$s.</string>
   <string name="library_saved_items_count">%1$d Artikel</string>
   <string name="search_hint">Suchen...</string>
   <string name="search_ready_title">Durchsuchen Sie die Bibliothek</string>

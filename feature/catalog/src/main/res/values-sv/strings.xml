@@ -576,6 +576,7 @@
   <string name="sync_msg_live_degraded_keeping">Synkroniseringen av live-TV var försämrad; det tidigare kanalbiblioteket behölls.</string>
   <string name="sync_msg_section_categories_retry_later">Kategorierna för %1$s kunde inte läsas in; indexeringen av %2$s försöker igen senare.</string>
   <string name="sync_msg_section_categories_rejected">Kategorierna för %1$s avvisades; kontrollera leverantörens inloggningsuppgifter innan du försöker igen.</string>
+  <string name="sync_msg_server_retry_later">Servern har bett appen att vänta innan mer läses in. Minuter kvar: %1$s.</string>
   <string name="library_saved_items_count">%1$d objekt</string>
   <string name="search_hint">Sök...</string>
   <string name="search_ready_title">Sök i biblioteket</string>

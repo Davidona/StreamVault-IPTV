@@ -567,6 +567,7 @@
     <string name="settings_sync_no_result">Nuk u mor asnjë rezultat sinkronizimi.</string>
     <string name="settings_sync_provider_missing">Ofruesi nuk është më i disponueshëm.</string>
     <string name="settings_sync_incomplete">Rifreskimi është i paplotë; përmbajtja në cache u ruajt.</string>
+    <string name="settings_sync_server_retry_later">Serveri i kërkoi aplikacionit të presë para se të ngarkojë më shumë. Minuta të mbetura: %1$s.</string>
     <string name="settings_sync_failed">Sinkronizimi dështoi: %1$s</string>
     <string name="settings_sync_stop_refresh">Ndalo rifreskimin</string>
     <string name="settings_sync_background_note">Ndalesa e këtij rifreskimi lë të vazhdojë punën e bibliotekës dhe udhëzuesit tashmë në radhë.</string>

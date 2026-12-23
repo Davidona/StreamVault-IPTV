@@ -598,6 +598,7 @@
     <string name="settings_sync_no_result">No sync result received.</string>
     <string name="settings_sync_provider_missing">Provider is no longer available.</string>
     <string name="settings_sync_incomplete">Refresh is incomplete; cached content was preserved.</string>
+    <string name="settings_sync_server_retry_later">The server asked the app to wait before loading more. Minutes left: %1$s.</string>
     <string name="settings_sync_failed">Sync failed: %1$s</string>
     <string name="settings_sync_stop_refresh">Stop refresh</string>
     <string name="settings_sync_background_note">Stopping this refresh leaves already queued library and guide work running.</string>

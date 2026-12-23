@@ -570,6 +570,7 @@
   <string name="sync_msg_live_degraded_keeping">直播电视同步状态不佳；已保留之前的频道库。</string>
   <string name="sync_msg_section_categories_retry_later">无法加载%1$s分类；%2$s索引稍后将重试。</string>
   <string name="sync_msg_section_categories_rejected">%1$s分类被拒绝；请在重试前检查服务商凭据。</string>
+  <string name="sync_msg_server_retry_later">服务器要求应用稍后再继续加载。剩余分钟数：%1$s</string>
   <string name="library_saved_items_count">%1$d 项</string>
   <string name="search_hint">搜索...</string>
   <string name="search_ready_title">搜索媒体库</string>

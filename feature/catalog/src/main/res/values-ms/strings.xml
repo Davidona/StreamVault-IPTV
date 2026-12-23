@@ -559,6 +559,7 @@
   <string name="sync_msg_live_degraded_keeping">Penyegerakan TV langsung terjejas; pustaka saluran sebelumnya dikekalkan.</string>
   <string name="sync_msg_section_categories_retry_later">Kategori %1$s tidak dapat dimuatkan; pengindeksan %2$s akan dicuba semula kemudian.</string>
   <string name="sync_msg_section_categories_rejected">Kategori %1$s ditolak; semak kelayakan pembekal sebelum mencuba semula.</string>
+  <string name="sync_msg_server_retry_later">Pelayan meminta aplikasi menunggu sebelum memuatkan lagi. Minit yang tinggal: %1$s.</string>
   <string name="library_saved_items_count">%1$d item</string>
   <string name="search_hint">Cari...</string>
   <string name="search_ready_title">Cari dalam pustaka</string>

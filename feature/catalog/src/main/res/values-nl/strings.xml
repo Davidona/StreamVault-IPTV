@@ -576,6 +576,7 @@
   <string name="sync_msg_live_degraded_keeping">De synchronisatie van live-tv was verminderd; de vorige kanaalbibliotheek is behouden.</string>
   <string name="sync_msg_section_categories_retry_later">Categorieën van %1$s konden niet worden geladen; het indexeren van %2$s wordt later opnieuw geprobeerd.</string>
   <string name="sync_msg_section_categories_rejected">Categorieën van %1$s zijn geweigerd; controleer de inloggegevens van de aanbieder voordat je het opnieuw probeert.</string>
+  <string name="sync_msg_server_retry_later">De server vraagt de app te wachten voordat er meer wordt geladen. Resterende minuten: %1$s.</string>
   <string name="library_saved_items_count">%1$d artikelen</string>
   <string name="search_hint">Zoeken...</string>
   <string name="search_ready_title">Zoek in de bibliotheek</string>

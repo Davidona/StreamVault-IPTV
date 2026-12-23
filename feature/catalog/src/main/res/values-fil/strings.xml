@@ -562,6 +562,7 @@
   <string name="sync_msg_live_degraded_keeping">Bumaba ang kalidad ng pag-sync ng live TV; pinanatili ang dating library ng channel.</string>
   <string name="sync_msg_section_categories_retry_later">Hindi ma-load ang mga kategorya ng %1$s; susubukan ulit ang pag-index ng %2$s mamaya.</string>
   <string name="sync_msg_section_categories_rejected">Tinanggihan ang mga kategorya ng %1$s; suriin ang mga kredensyal ng provider bago subukan ulit.</string>
+  <string name="sync_msg_server_retry_later">Hiniling ng server na maghintay ang app bago mag-load ng iba pa. Natitirang minuto: %1$s.</string>
   <string name="library_saved_items_count">%1$d item</string>
   <string name="search_hint">Maghanap...</string>
   <string name="search_ready_title">Maghanap sa library</string>

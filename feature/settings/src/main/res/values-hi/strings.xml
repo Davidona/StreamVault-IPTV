@@ -567,6 +567,7 @@
     <string name="settings_sync_no_result">कोई सिंक परिणाम प्राप्त नहीं हुआ।</string>
     <string name="settings_sync_provider_missing">प्रोवाइडर अब उपलब्ध नहीं है।</string>
     <string name="settings_sync_incomplete">रीफ़्रेश अधूरा है; कैश की गई सामग्री सुरक्षित रखी गई।</string>
+    <string name="settings_sync_server_retry_later">सर्वर ने ऐप से और लोड करने से पहले रुकने को कहा है। बचे हुए मिनट: %1$s.</string>
     <string name="settings_sync_failed">सिंक विफल: %1$s</string>
     <string name="settings_sync_stop_refresh">रीफ़्रेश रोकें</string>
     <string name="settings_sync_background_note">यह रीफ़्रेश रोकने पर पहले से कतार में मौजूद लाइब्रेरी और गाइड कार्य चलते रहेंगे।</string>

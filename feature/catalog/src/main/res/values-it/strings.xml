@@ -582,6 +582,7 @@
   <string name="sync_msg_live_degraded_keeping">La sincronizzazione della TV in diretta è stata degradata; è stata mantenuta la libreria di canali precedente.</string>
   <string name="sync_msg_section_categories_retry_later">Impossibile caricare le categorie %1$s; l\'indicizzazione %2$s verrà ritentata più tardi.</string>
   <string name="sync_msg_section_categories_rejected">Le categorie %1$s sono state rifiutate; controlla le credenziali del provider prima di riprovare.</string>
+  <string name="sync_msg_server_retry_later">Il server ha chiesto all\'app di attendere prima di caricare altro. Minuti rimanenti: %1$s.</string>
   <string name="library_saved_items_count">%1$d elementi</string>
   <string name="search_hint">Cerca...</string>
   <string name="search_ready_title">Cerca nella biblioteca</string>

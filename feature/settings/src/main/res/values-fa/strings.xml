@@ -567,6 +567,7 @@
     <string name="settings_sync_no_result">هیچ نتیجه همگام‌سازی دریافت نشد.</string>
     <string name="settings_sync_provider_missing">ارائه‌دهنده دیگر در دسترس نیست.</string>
     <string name="settings_sync_incomplete">تازه‌سازی ناقص است؛ محتوای ذخیره‌شده حفظ شد.</string>
+    <string name="settings_sync_server_retry_later">سرور از برنامه خواسته است پیش از بارگیری بیشتر صبر کند. دقیقه‌های باقی‌مانده: %1$s.</string>
     <string name="settings_sync_failed">همگام‌سازی ناموفق بود: %1$s</string>
     <string name="settings_sync_stop_refresh">توقف تازه‌سازی</string>
     <string name="settings_sync_background_note">توقف این تازه‌سازی، کارهای کتابخانه و راهنمای در صف را همچنان در حال اجرا رها می‌کند.</string>

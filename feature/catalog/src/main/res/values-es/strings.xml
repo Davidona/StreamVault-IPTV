@@ -582,6 +582,7 @@
   <string name="sync_msg_live_degraded_keeping">La sincronización de la TV en directo fue parcial; se conservó la biblioteca de canales anterior.</string>
   <string name="sync_msg_section_categories_retry_later">No se pudieron cargar las categorías de %1$s; la indexación de %2$s se reintentará más tarde.</string>
   <string name="sync_msg_section_categories_rejected">Se rechazaron las categorías de %1$s; comprueba las credenciales del proveedor antes de volver a intentarlo.</string>
+  <string name="sync_msg_server_retry_later">El servidor pidió a la aplicación que espere antes de cargar más. Minutos restantes: %1$s.</string>
   <string name="library_saved_items_count">%1$d elementos</string>
   <string name="search_hint">Buscar...</string>
   <string name="search_ready_title">buscar en la biblioteca</string>

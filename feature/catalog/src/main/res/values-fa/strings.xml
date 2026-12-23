@@ -562,6 +562,7 @@
   <string name="sync_msg_live_degraded_keeping">همگام‌سازی تلویزیون زنده دچار افت کیفیت شد؛ کتابخانه قبلی کانال‌ها حفظ شد.</string>
   <string name="sync_msg_section_categories_retry_later">دسته‌بندی‌های %1$s بارگیری نشدند؛ نمایه‌سازی %2$s بعداً دوباره تلاش می‌شود.</string>
   <string name="sync_msg_section_categories_rejected">دسته‌بندی‌های %1$s رد شدند؛ پیش از تلاش دوباره اعتبارنامه‌های ارائه‌دهنده را بررسی کنید.</string>
+  <string name="sync_msg_server_retry_later">سرور از برنامه خواسته است پیش از بارگیری بیشتر صبر کند. دقیقه‌های باقی‌مانده: %1$s.</string>
   <string name="library_saved_items_count">%1$d مورد</string>
   <string name="search_hint">جست‌وجو...</string>
   <string name="search_ready_title">جست‌وجو در کتابخانه</string>

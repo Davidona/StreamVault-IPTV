@@ -883,6 +883,7 @@
     <string name="settings_sync_no_result">Nebyl přijat žádný výsledek synchronizace.</string>
     <string name="settings_sync_provider_missing">Poskytovatel už není k dispozici.</string>
     <string name="settings_sync_incomplete">Aktualizace je neúplná; obsah z mezipaměti byl zachován.</string>
+    <string name="settings_sync_server_retry_later">Server požádal aplikaci, aby před dalším načítáním počkala. Zbývající minuty: %1$s.</string>
     <string name="settings_sync_failed">Synchronizace se nezdařila: %1$s</string>
     <string name="settings_sync_stop_refresh">Zastavit aktualizaci</string>
     <string name="settings_sync_background_note">Zastavením této aktualizace zůstane již zařazená práce na knihovně a průvodci běžet.</string>

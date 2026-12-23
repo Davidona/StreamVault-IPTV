@@ -63,6 +63,17 @@ internal object SettingsSyncNotices {
 
     fun isNotice(raw: String): Boolean = SyncMessages.isNotice(raw) && SyncMessages.decode(raw)?.code in formats
 
+    /** Text for a failed refresh: a server-requested pause is named, anything else is "incomplete". */
+    fun failureText(context: Context, raw: String?): String {
+        val message = SyncMessages.decode(raw)
+        val minutes = message?.args?.getOrNull(0)
+        return if (message?.code == SyncMessageCode.WARN_SERVER_RETRY_LATER && minutes != null) {
+            context.getString(R.string.settings_sync_server_retry_later, minutes)
+        } else {
+            context.getString(R.string.settings_sync_incomplete)
+        }
+    }
+
     /** Localized notice text, or null when [raw] is not a recognised notice. */
     fun format(context: Context, raw: String?): String? {
         val message = SyncMessages.decode(raw) ?: return null

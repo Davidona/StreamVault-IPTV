@@ -52,6 +52,7 @@ enum class SyncMessageCode(val english: String) {
     PROGRESS_INDEXING_SECTION("Indexing %1\$s..."),
 
     // Warnings.
+    WARN_SERVER_RETRY_LATER("The server asked the app to wait before loading more. Minutes left: %1\$s."),
     WARN_M3U_EPG_URL_TOO_LONG("Ignored over-long EPG URL from playlist header."),
     WARN_M3U_EPG_URL_UNSUPPORTED("Ignored unsupported EPG URL from playlist header."),
     WARN_M3U_INSECURE_STREAMS("Ignored %1\$s insecure playlist stream URL(s)."),

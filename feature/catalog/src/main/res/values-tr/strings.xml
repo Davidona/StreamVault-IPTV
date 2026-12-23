@@ -576,6 +576,7 @@
   <string name="sync_msg_live_degraded_keeping">Canlı TV senkronizasyonu bozuldu; önceki kanal kitaplığı korundu.</string>
   <string name="sync_msg_section_categories_retry_later">%1$s kategorileri yüklenemedi; %2$s dizinleme daha sonra yeniden denenecek.</string>
   <string name="sync_msg_section_categories_rejected">%1$s kategorileri reddedildi; yeniden denemeden önce sağlayıcı kimlik bilgilerini kontrol edin.</string>
+  <string name="sync_msg_server_retry_later">Sunucu, daha fazla yüklemeden önce uygulamanın beklemesini istedi. Kalan dakika: %1$s.</string>
   <string name="library_saved_items_count">%1$d öğe</string>
   <string name="search_hint">Ara...</string>
   <string name="search_ready_title">Kitaplığı ara</string>

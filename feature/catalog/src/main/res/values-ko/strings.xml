@@ -570,6 +570,7 @@
   <string name="sync_msg_live_degraded_keeping">실시간 TV 동기화가 불완전하여 이전 채널 라이브러리를 유지했습니다.</string>
   <string name="sync_msg_section_categories_retry_later">%1$s 카테고리를 불러오지 못했습니다. %2$s 색인 생성은 나중에 다시 시도합니다.</string>
   <string name="sync_msg_section_categories_rejected">%1$s 카테고리가 거부되었습니다. 다시 시도하기 전에 제공업체 자격 증명을 확인하세요.</string>
+  <string name="sync_msg_server_retry_later">서버가 더 불러오기 전에 기다리도록 요청했습니다. 남은 시간(분): %1$s</string>
   <string name="library_saved_items_count">%1$d개 항목</string>
   <string name="search_hint">검색...</string>
   <string name="search_ready_title">라이브러리 검색</string>

@@ -582,6 +582,7 @@
   <string name="sync_msg_live_degraded_keeping">A sincronização da TV ao vivo ficou degradada; a biblioteca de canais anterior foi mantida.</string>
   <string name="sync_msg_section_categories_retry_later">Não foi possível carregar as categorias de %1$s; a indexação de %2$s será repetida mais tarde.</string>
   <string name="sync_msg_section_categories_rejected">As categorias de %1$s foram rejeitadas; verifique as credenciais do fornecedor antes de tentar novamente.</string>
+  <string name="sync_msg_server_retry_later">O servidor pediu à aplicação que aguarde antes de carregar mais. Minutos restantes: %1$s.</string>
   <string name="library_saved_items_count">%1$d itens</string>
   <string name="search_hint">Pesquisar...</string>
   <string name="search_ready_title">Pesquise na biblioteca</string>

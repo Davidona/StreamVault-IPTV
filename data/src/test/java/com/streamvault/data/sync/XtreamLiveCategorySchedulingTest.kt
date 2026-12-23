@@ -81,14 +81,36 @@ class XtreamLiveCategorySchedulingTest {
             override fun clear(providerId: Long) { saved.remove(providerId) }
         }
         val policy = XtreamAdaptiveSyncPolicy(deadlines) { testScheduler.currentTime }
-        policy.recordFailure(7, XtreamNetworkException("HTTP 429", statusCode = 429, retryAfterMs = 600_000))
+        policy.recordFailure(7, XtreamNetworkException("HTTP 429", statusCode = 429, retryAfterMs = 240_000))
         val reconstructed = XtreamAdaptiveSyncPolicy(deadlines) { testScheduler.currentTime }
         reconstructed.awaitTurn(8, XtreamAdaptiveSyncPolicy.Stage.HEAVY)
         assertThat(testScheduler.currentTime).isEqualTo(0L)
         reconstructed.awaitTurn(7, XtreamAdaptiveSyncPolicy.Stage.HEAVY)
-        assertThat(testScheduler.currentTime).isEqualTo(600_000L)
+        assertThat(testScheduler.currentTime).isEqualTo(240_000L)
         reconstructed.forgetProvider(7)
         assertThat(saved).isEmpty()
+    }
+
+    @Test
+    fun `a far deadline fails at once, is shortened and yields to a manual sync`() = runTest {
+        val saved = mutableMapOf(7L to 86_400_000L)
+        val deadlines = object : XtreamRetryDeadlines {
+            override fun deadline(providerId: Long) = saved[providerId] ?: 0L
+            override fun extend(providerId: Long, deadline: Long) {
+                saved[providerId] = maxOf(saved[providerId] ?: 0L, deadline)
+            }
+            override fun clear(providerId: Long) { saved.remove(providerId) }
+        }
+        val policy = XtreamAdaptiveSyncPolicy(deadlines) { testScheduler.currentTime }
+
+        val failure = runCatching { policy.awaitTurn(7, XtreamAdaptiveSyncPolicy.Stage.HEAVY) }.exceptionOrNull()
+
+        assertThat(failure).isInstanceOf(com.streamvault.data.remote.xtream.XtreamRetryLaterException::class.java)
+        assertThat(testScheduler.currentTime).isEqualTo(0L)
+        assertThat(saved[7L]).isEqualTo(XTREAM_MAX_SERVER_PAUSE_MS)
+        policy.allowRequestsNow(7)
+        policy.awaitTurn(7, XtreamAdaptiveSyncPolicy.Stage.HEAVY)
+        assertThat(testScheduler.currentTime).isEqualTo(0L)
     }
 
     @Test

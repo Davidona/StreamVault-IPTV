@@ -556,6 +556,7 @@
   <string name="sync_msg_live_degraded_keeping">直播電視同步狀況不佳；已保留先前的頻道庫。</string>
   <string name="sync_msg_section_categories_retry_later">無法載入%1$s分類；%2$s建立索引稍後將重試。</string>
   <string name="sync_msg_section_categories_rejected">%1$s分類遭拒；請在重試前檢查供應商憑證。</string>
+  <string name="sync_msg_server_retry_later">伺服器要求應用程式稍候再繼續載入。剩餘分鐘數：%1$s</string>
   <string name="library_saved_items_count">%1$d 個項目</string>
   <string name="search_hint">搜尋...</string>
   <string name="search_ready_title">搜尋媒體庫</string>

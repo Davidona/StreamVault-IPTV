@@ -806,6 +806,7 @@
     <string name="settings_sync_no_result">동기화 결과를 받지 못했습니다.</string>
     <string name="settings_sync_provider_missing">공급자를 더 이상 사용할 수 없습니다.</string>
     <string name="settings_sync_incomplete">새로고침이 완료되지 않았습니다. 캐시된 콘텐츠는 유지되었습니다.</string>
+    <string name="settings_sync_server_retry_later">서버가 더 불러오기 전에 기다리도록 요청했습니다. 남은 시간(분): %1$s</string>
     <string name="settings_sync_failed">동기화 실패: %1$s</string>
     <string name="settings_sync_stop_refresh">새로고침 중지</string>
     <string name="settings_sync_background_note">이 새로고침을 중지해도 이미 대기 중인 라이브러리와 가이드 작업은 계속 실행됩니다.</string>

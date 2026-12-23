@@ -571,6 +571,7 @@
   <string name="sync_msg_live_degraded_keeping">Синхронизација ТВ-а уживо била је оштећена; претходна библиотека канала је задржана.</string>
   <string name="sync_msg_section_categories_retry_later">Категорије за %1$s није било могуће учитати; индексирање за %2$s биће поново покушано касније.</string>
   <string name="sync_msg_section_categories_rejected">Категорије за %1$s су одбијене; проверите акредитиве добављача пре новог покушаја.</string>
+  <string name="sync_msg_server_retry_later">Сервер је затражио да апликација сачека пре даљег учитавања. Преостало минута: %1$s.</string>
   <string name="library_saved_items_count">%1$d ставки</string>
   <string name="search_hint">Претрага...</string>
   <string name="search_ready_title">Претражите библиотеку</string>

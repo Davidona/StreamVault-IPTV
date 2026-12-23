@@ -576,6 +576,7 @@
   <string name="sync_msg_live_degraded_keeping">Synkroniseringen af live-tv var forringet; det tidligere kanalbibliotek blev beholdt.</string>
   <string name="sync_msg_section_categories_retry_later">Kategorierne for %1$s kunne ikke indlæses; indekseringen af %2$s prøves igen senere.</string>
   <string name="sync_msg_section_categories_rejected">Kategorierne for %1$s blev afvist; kontrollér udbyderens legitimationsoplysninger, før du prøver igen.</string>
+  <string name="sync_msg_server_retry_later">Serveren har bedt appen om at vente, før den henter mere. Minutter tilbage: %1$s.</string>
   <string name="library_saved_items_count">%1$d varer</string>
   <string name="search_hint">Søg...</string>
   <string name="search_ready_title">Søg i biblioteket</string>

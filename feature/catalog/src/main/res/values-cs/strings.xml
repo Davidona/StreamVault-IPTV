@@ -588,6 +588,7 @@
   <string name="sync_msg_live_degraded_keeping">Synchronizace živého vysílání byla neúplná; předchozí knihovna kanálů byla zachována.</string>
   <string name="sync_msg_section_categories_retry_later">Kategorie %1$s se nepodařilo načíst; indexování %2$s se zopakuje později.</string>
   <string name="sync_msg_section_categories_rejected">Kategorie %1$s byly odmítnuty; před dalším pokusem zkontrolujte přihlašovací údaje poskytovatele.</string>
+  <string name="sync_msg_server_retry_later">Server požádal aplikaci, aby před dalším načítáním počkala. Zbývající minuty: %1$s.</string>
   <string name="library_saved_items_count">%1$d položek</string>
   <string name="search_hint">Hledat...</string>
   <string name="search_ready_title">Prohledejte knihovnu</string>

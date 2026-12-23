@@ -567,6 +567,7 @@
     <string name="settings_sync_no_result">Walang natanggap na resulta ng sync.</string>
     <string name="settings_sync_provider_missing">Hindi na available ang provider.</string>
     <string name="settings_sync_incomplete">Hindi kumpleto ang refresh; napanatili ang naka-cache na content.</string>
+    <string name="settings_sync_server_retry_later">Hiniling ng server na maghintay ang app bago mag-load ng iba pa. Natitirang minuto: %1$s.</string>
     <string name="settings_sync_failed">Nabigo ang sync: %1$s</string>
     <string name="settings_sync_stop_refresh">Ihinto ang refresh</string>
     <string name="settings_sync_background_note">Kapag hininto ang refresh na ito, magpapatuloy ang naka-queue nang library at guide work.</string>

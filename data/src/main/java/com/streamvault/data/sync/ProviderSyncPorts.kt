@@ -13,6 +13,9 @@ import kotlinx.coroutines.flow.Flow
 interface ProviderSyncCommands {
     fun scheduleAutomaticSyncCheck() {}
 
+    /** Call before a sync the user started: it overrides a pause the server asked for earlier. */
+    fun allowManualRequests(providerId: Long) {}
+
     fun currentSyncState(providerId: Long): SyncState
 
     /** Resume queued primary work; implementations may coalesce an already completed catalog. */

@@ -770,6 +770,7 @@
     <string name="settings_sync_no_result">Kein Synchronisierungsergebnis empfangen.</string>
     <string name="settings_sync_provider_missing">Anbieter ist nicht mehr verfügbar.</string>
     <string name="settings_sync_incomplete">Die Aktualisierung ist unvollständig; zwischengespeicherte Inhalte wurden beibehalten.</string>
+    <string name="settings_sync_server_retry_later">Der Server verlangt eine Wartezeit, bevor mehr geladen wird. Verbleibende Minuten: %1$s.</string>
     <string name="settings_sync_failed">Synchronisierung fehlgeschlagen: %1$s</string>
     <string name="settings_sync_stop_refresh">Aktualisierung stoppen</string>
     <string name="settings_sync_background_note">Beim Stoppen dieser Aktualisierung laufen bereits eingeplante Bibliotheks- und Guide-Arbeiten weiter.</string>

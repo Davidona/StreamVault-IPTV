@@ -138,7 +138,7 @@ internal class SettingsSyncActions(
                         hasQueuedWork = preparation.data.queued
                         if (SettingsSyncNotices.warningsFor(SettingsSyncSection.EPG, preparation.data.partial, preparation.data.warnings).any { !it.isNotice }) failures += appContext.getString(R.string.settings_sync_incomplete)
                     }
-                    is Result.Error -> failures += appContext.getString(R.string.settings_sync_incomplete)
+                    is Result.Error -> failures += SettingsSyncNotices.failureText(appContext, preparation.message)
                     Result.Loading -> failures += appContext.getString(R.string.settings_sync_no_result)
                 }
             }
@@ -172,7 +172,7 @@ internal class SettingsSyncActions(
                     settingsOperations.syncPlaylistCatalog(providerId, onProgress)
                 } else settingsOperations.syncProviderSection(providerId, section, onProgress)
                 when (result) {
-                    is Result.Error -> failures += appContext.getString(R.string.settings_sync_incomplete)
+                    is Result.Error -> failures += SettingsSyncNotices.failureText(appContext, result.message)
                     Result.Loading -> failures += "$sectionLabel: ${appContext.getString(R.string.settings_sync_no_result)}"
                     is Result.Success -> {
                         val receipt = result.data

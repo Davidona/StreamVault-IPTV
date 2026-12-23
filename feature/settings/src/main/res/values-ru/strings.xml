@@ -876,6 +876,7 @@
     <string name="settings_sync_no_result">Результат синхронизации не получен.</string>
     <string name="settings_sync_provider_missing">Провайдер больше недоступен.</string>
     <string name="settings_sync_incomplete">Обновление неполное; кэшированный контент сохранён.</string>
+    <string name="settings_sync_server_retry_later">Сервер попросил приложение подождать перед дальнейшей загрузкой. Осталось минут: %1$s.</string>
     <string name="settings_sync_failed">Синхронизация не удалась: %1$s</string>
     <string name="settings_sync_stop_refresh">Остановить обновление</string>
     <string name="settings_sync_background_note">Остановка этого обновления не остановит уже поставленные в очередь задачи библиотеки и гида.</string>

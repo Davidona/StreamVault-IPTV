@@ -830,6 +830,7 @@
     <string name="settings_recording_use_smb_storage">SMB-megosztás használata</string>
     <string name="settings_auto_sync_status_charging">Várakozás a töltésre</string>
     <string name="settings_sync_incomplete">A frissítés hiányos; a gyorsítótárazott tartalom megmaradt.</string>
+    <string name="settings_sync_server_retry_later">A szerver azt kérte, hogy az alkalmazás várjon a további betöltés előtt. Hátralévő percek: %1$s.</string>
     <string name="settings_vod_portal_search_off">A helyben indexelt VOD-katalógus használata kereséshez.</string>
     <string name="settings_player_back_button_always">Mindig látható</string>
     <string name="settings_live_clock_font_classic_serif">Classic Serif</string>

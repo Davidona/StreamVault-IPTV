@@ -770,6 +770,7 @@
     <string name="settings_sync_no_result">Aucun résultat de synchronisation reçu.</string>
     <string name="settings_sync_provider_missing">Le fournisseur n’est plus disponible.</string>
     <string name="settings_sync_incomplete">L’actualisation est incomplète ; le contenu mis en cache a été conservé.</string>
+    <string name="settings_sync_server_retry_later">Le serveur a demandé à l\'application d\'attendre avant de charger davantage. Minutes restantes : %1$s.</string>
     <string name="settings_sync_failed">Échec de la synchronisation : %1$s</string>
     <string name="settings_sync_stop_refresh">Arrêter l’actualisation</string>
     <string name="settings_sync_background_note">L’arrêt de cette actualisation laisse le travail de bibliothèque et de guide déjà en file d’attente en cours d’exécution.</string>

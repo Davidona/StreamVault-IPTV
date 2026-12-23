@@ -615,6 +615,7 @@
   <string name="sync_msg_live_degraded_keeping">Live TV sync was degraded; the previous channel library was kept.</string>
   <string name="sync_msg_section_categories_retry_later">%1$s categories could not be loaded; %2$s indexing will retry later.</string>
   <string name="sync_msg_section_categories_rejected">%1$s categories were rejected; check the provider credentials before retrying.</string>
+  <string name="sync_msg_server_retry_later">The server asked the app to wait before loading more. Minutes left: %1$s.</string>
   <string name="library_saved_items_count">%1$d items</string>
   <string name="search_hint">Search...</string>
   <string name="search_ready_title">Search the library</string>

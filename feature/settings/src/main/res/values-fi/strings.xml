@@ -774,6 +774,7 @@
     <string name="settings_sync_no_result">Synkronointitulosta ei vastaanotettu.</string>
     <string name="settings_sync_provider_missing">Palveluntarjoaja ei ole enää saatavilla.</string>
     <string name="settings_sync_incomplete">Päivitys on kesken; välimuistiin tallennettu sisältö säilytettiin.</string>
+    <string name="settings_sync_server_retry_later">Palvelin pyysi sovellusta odottamaan ennen lisälataamista. Minuutteja jäljellä: %1$s.</string>
     <string name="settings_sync_failed">Synkronointi epäonnistui: %1$s</string>
     <string name="settings_sync_stop_refresh">Pysäytä päivitys</string>
     <string name="settings_sync_background_note">Tämän päivityksen pysäyttäminen jättää jo jonossa olevat kirjasto- ja opastyöt käyntiin.</string>

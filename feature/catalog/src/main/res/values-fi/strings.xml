@@ -576,6 +576,7 @@
   <string name="sync_msg_live_degraded_keeping">Suoran TV:n synkronointi oli heikentynyt; aiempi kanavakirjasto säilytettiin.</string>
   <string name="sync_msg_section_categories_retry_later">Kohteen %1$s kategorioita ei voitu ladata; kohteen %2$s indeksointi yritetään myöhemmin uudelleen.</string>
   <string name="sync_msg_section_categories_rejected">Kohteen %1$s kategoriat hylättiin; tarkista palveluntarjoajan tunnistetiedot ennen uutta yritystä.</string>
+  <string name="sync_msg_server_retry_later">Palvelin pyysi sovellusta odottamaan ennen lisälataamista. Minuutteja jäljellä: %1$s.</string>
   <string name="library_saved_items_count">%1$d kohdetta</string>
   <string name="search_hint">Hae...</string>
   <string name="search_ready_title">Hae kirjastosta</string>

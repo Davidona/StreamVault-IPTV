@@ -574,6 +574,7 @@
   <string name="sync_msg_live_degraded_keeping">Synchronizácia živého vysielania prebehla s obmedzeniami; predchádzajúca knižnica kanálov bola zachovaná.</string>
   <string name="sync_msg_section_categories_retry_later">Kategórie (%1$s) sa nepodarilo načítať; indexovanie (%2$s) sa zopakuje neskôr.</string>
   <string name="sync_msg_section_categories_rejected">Kategórie (%1$s) boli odmietnuté; pred opakovaním skontrolujte prihlasovacie údaje poskytovateľa.</string>
+  <string name="sync_msg_server_retry_later">Server požiadal aplikáciu, aby pred ďalším načítaním počkala. Zostávajúce minúty: %1$s.</string>
   <string name="library_saved_items_count">%1$d položiek</string>
   <string name="search_hint">Hľadať...</string>
   <string name="search_ready_title">Prehľadajte knižnicu</string>

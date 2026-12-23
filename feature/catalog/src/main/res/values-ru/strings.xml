@@ -588,6 +588,7 @@
   <string name="sync_msg_live_degraded_keeping">Синхронизация прямого эфира прошла с ухудшениями; предыдущая библиотека каналов сохранена.</string>
   <string name="sync_msg_section_categories_retry_later">Не удалось загрузить категории (%1$s); индексация (%2$s) будет повторена позже.</string>
   <string name="sync_msg_section_categories_rejected">Категории (%1$s) отклонены; перед повторной попыткой проверьте учётные данные провайдера.</string>
+  <string name="sync_msg_server_retry_later">Сервер попросил приложение подождать перед дальнейшей загрузкой. Осталось минут: %1$s.</string>
   <string name="library_saved_items_count">%1$d элементов</string>
   <string name="search_hint">Поиск...</string>
   <string name="search_ready_title">Поиск по библиотеке</string>

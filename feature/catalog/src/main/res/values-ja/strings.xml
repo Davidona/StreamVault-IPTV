@@ -570,6 +570,7 @@
   <string name="sync_msg_live_degraded_keeping">ライブTVの同期が不完全でした。以前のチャンネルライブラリを保持しました。</string>
   <string name="sync_msg_section_categories_retry_later">%1$sのカテゴリを読み込めませんでした。%2$sのインデックス作成は後で再試行されます。</string>
   <string name="sync_msg_section_categories_rejected">%1$sのカテゴリが拒否されました。再試行する前にプロバイダーの認証情報を確認してください。</string>
+  <string name="sync_msg_server_retry_later">サーバーから、続きを読み込む前に待つよう要求されました。残り時間（分）: %1$s</string>
   <string name="library_saved_items_count">%1$d アイテム</string>
   <string name="search_hint">検索...</string>
   <string name="search_ready_title">ライブラリを検索</string>

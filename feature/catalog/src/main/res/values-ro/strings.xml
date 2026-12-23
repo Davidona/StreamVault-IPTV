@@ -582,6 +582,7 @@
   <string name="sync_msg_live_degraded_keeping">Sincronizarea TV în direct a fost degradată; biblioteca anterioară de canale a fost păstrată.</string>
   <string name="sync_msg_section_categories_retry_later">Categoriile pentru %1$s nu au putut fi încărcate; indexarea pentru %2$s va fi reîncercată mai târziu.</string>
   <string name="sync_msg_section_categories_rejected">Categoriile pentru %1$s au fost respinse; verificați datele de autentificare ale furnizorului înainte de a reîncerca.</string>
+  <string name="sync_msg_server_retry_later">Serverul a cerut aplicației să aștepte înainte de a încărca mai mult. Minute rămase: %1$s.</string>
   <string name="library_saved_items_count">%1$d articole</string>
   <string name="search_hint">Cauta...</string>
   <string name="search_ready_title">Caută în bibliotecă</string>

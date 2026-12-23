@@ -1544,6 +1544,10 @@ class SyncManager @Inject constructor(
         syncStatusPublicationCoordinator.reset(providerId)
     }
 
+    override fun allowManualRequests(providerId: Long) {
+        xtreamAdaptiveSyncPolicy.allowRequestsNow(providerId)
+    }
+
     override suspend fun rebuildXtreamIndex(
         providerId: Long,
         onProgress: ((String) -> Unit)?

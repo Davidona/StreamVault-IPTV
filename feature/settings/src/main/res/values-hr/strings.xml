@@ -568,6 +568,7 @@
     <string name="settings_sync_no_result">Nije primljen rezultat sinkronizacije.</string>
     <string name="settings_sync_provider_missing">Pružatelj više nije dostupan.</string>
     <string name="settings_sync_incomplete">Osvježavanje nije dovršeno; predmemorirani sadržaj je sačuvan.</string>
+    <string name="settings_sync_server_retry_later">Poslužitelj traži da aplikacija pričeka prije daljnjeg učitavanja. Preostale minute: %1$s.</string>
     <string name="settings_sync_failed">Sinkronizacija nije uspjela: %1$s</string>
     <string name="settings_sync_stop_refresh">Zaustavi osvježavanje</string>
     <string name="settings_sync_background_note">Zaustavljanjem ovog osvježavanja već zakazani radovi na biblioteci i vodiču nastavljaju se izvršavati.</string>

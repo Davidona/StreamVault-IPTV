@@ -842,6 +842,7 @@
     <string name="settings_recording_use_smb_storage">Використовувати спільний ресурс SMB</string>
     <string name="settings_auto_sync_status_charging">Очікування заряджання</string>
     <string name="settings_sync_incomplete">Оновлення неповне; кешований контент збережено.</string>
+    <string name="settings_sync_server_retry_later">Сервер попросив застосунок зачекати, перш ніж завантажувати далі. Залишилося хвилин: %1$s.</string>
     <string name="settings_vod_portal_search_off">Використовувати локально індексований каталог VOD для пошуку.</string>
     <string name="settings_player_back_button_always">Завжди видима</string>
     <string name="settings_live_clock_font_classic_serif">Classic Serif</string>
