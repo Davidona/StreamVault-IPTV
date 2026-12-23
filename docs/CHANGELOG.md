@@ -431,6 +431,7 @@ All notable product changes are recorded in this document.
 - The unwatched episode count of a series with several versions no longer includes episodes you already watched.
 - A title you finish is now recorded on Trakt even if Trakt could not be reached when you started it.
 - Trakt now says when your watchlist or list is full, and a temporary block no longer signs you out.
+- The webhook guide now matches the stop reasons and retry limits the app actually uses.
 
 ## [1.3.0]
 
