@@ -779,7 +779,9 @@ fun PlayerScreen(
             }
     }
 
-    BackHandler(enabled = !resumePrompt.show || touchLockActive) {
+    // Always on: with predictive back (Android 16) no Back key reaches the key handlers, not even
+    // while the resume question is open.
+    BackHandler {
         handleBackPress()
     }
 
