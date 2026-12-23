@@ -101,6 +101,7 @@ class StreamVaultPluginManager @Inject constructor(
     private val preparedPlaybackOwners = ConcurrentHashMap<String, InstalledStreamVaultPlugin>()
     private val preparedTorrentOutputs = ConcurrentHashMap.newKeySet<String>()
     private val prefs = context.getSharedPreferences("streamvault_plugins", Context.MODE_PRIVATE)
+    private val manifestStore = PluginManifestStore(prefs, json)
     private val discoveryLock = Any()
     private val pluginMutationMutex = Mutex()
     private val _discoveryStates =
@@ -576,37 +577,48 @@ class StreamVaultPluginManager @Inject constructor(
                 }
             )
         }
-        val prepared = withPluginPlaybackDeadline(PLAYBACK_TOTAL_TIMEOUT_MILLIS) {
-            val plugins = playbackCandidates(
-                discoverPlugins(), url, StreamVaultPluginContract.CAPABILITY_PLAYBACK_PREPARE
-            )
+        val answer = askPlaybackPlugins(
+            totalTimeoutMillis = PLAYBACK_PREPARE_TOTAL_TIMEOUT_MILLIS,
+            findPlugins = {
+                playbackCandidates(discoverPlugins(), url, StreamVaultPluginContract.CAPABILITY_PLAYBACK_PREPARE)
+            },
             // One at a time: a plugin that is asked may open a session, and only the one whose
             // answer is used is ever told to stop it.
-            val (plugin, response) = firstHandlingPlugin(
-                plugins = plugins,
-                handles = { it.getBoolean(StreamVaultPluginContract.KEY_HANDLED, false) },
-                ask = { plugin ->
-                    runPluginCallOrNull {
-                        messengerClient.send(
-                            packageName = plugin.packageName,
-                            serviceClassName = plugin.serviceClassName,
-                            what = StreamVaultPluginContract.MSG_PREPARE_PLAYBACK,
-                            data = Bundle().apply { putString(StreamVaultPluginContract.KEY_INPUT_URL, url) },
-                            timeoutMillis = PLAYBACK_HANDLER_TIMEOUT_MILLIS
-                        )
-                    }
+            handles = { it.getBoolean(StreamVaultPluginContract.KEY_HANDLED, false) },
+            ask = { plugin ->
+                try {
+                    messengerClient.send(
+                        packageName = plugin.packageName,
+                        serviceClassName = plugin.serviceClassName,
+                        what = StreamVaultPluginContract.MSG_PREPARE_PLAYBACK,
+                        data = Bundle().apply { putString(StreamVaultPluginContract.KEY_INPUT_URL, url) },
+                        timeoutMillis = PLAYBACK_PREPARE_TIMEOUT_MILLIS
+                    )
+                } catch (timeout: PluginTimeoutException) {
+                    throw timeout
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    null
                 }
-            ) ?: return@withPluginPlaybackDeadline Result.success(streamInfo)
-            if (response.getBoolean(StreamVaultPluginContract.KEY_SUCCESS, false)) {
-                val preparedInfo = applyPlaybackPreparationResponse(streamInfo, response)
-                preparedPlaybackOwners[preparedInfo.url] = plugin
-                Result.success(preparedInfo)
-            } else {
-                Result.error(response.getString(StreamVaultPluginContract.KEY_MESSAGE).orEmpty()
-                    .ifBlank { "${plugin.displayName} could not prepare playback" })
+            }
+        )
+        when (answer) {
+            PlaybackAnswer.NotHandled -> Result.success(streamInfo)
+            is PlaybackAnswer.Unanswered ->
+                Result.error(context.getString(R.string.plugin_error_no_answer, answer.plugin.displayName))
+            is PlaybackAnswer.Handled -> {
+                val (plugin, response) = answer
+                if (response.getBoolean(StreamVaultPluginContract.KEY_SUCCESS, false)) {
+                    val preparedInfo = applyPlaybackPreparationResponse(streamInfo, response)
+                    preparedPlaybackOwners[preparedInfo.url] = plugin
+                    Result.success(preparedInfo)
+                } else {
+                    Result.error(response.getString(StreamVaultPluginContract.KEY_MESSAGE).orEmpty()
+                        .ifBlank { "${plugin.displayName} could not prepare playback" })
+                }
             }
         }
-        prepared ?: Result.success(streamInfo)
     }
 
     /**
@@ -983,7 +995,10 @@ class StreamVaultPluginManager @Inject constructor(
                 )
             }
         }
+        val component = StreamVaultPluginComponent(packageName, serviceName)
         val manifest = manifestResult.await()
+            ?.also { manifestStore.save(component, it) }
+            ?: manifestStore.load(component)
             ?: metadataManifest
             ?: StreamVaultPluginManifest(
                 id = packageName,
@@ -1016,7 +1031,8 @@ class StreamVaultPluginManager @Inject constructor(
         val packageName = serviceInfo.packageName ?: return null
         val serviceName = serviceInfo.name ?: return null
         val appLabel = serviceInfo.loadLabel(context.packageManager)?.toString().orEmpty()
-        val manifest = readManifestFromMetadata(serviceInfo.metaData)
+        val manifest = manifestStore.load(StreamVaultPluginComponent(packageName, serviceName))
+            ?: readManifestFromMetadata(serviceInfo.metaData)
             ?: StreamVaultPluginManifest(
                 id = packageName,
                 name = appLabel.ifBlank { packageName },
@@ -1322,6 +1338,9 @@ class StreamVaultPluginManager @Inject constructor(
         const val DISCOVERY_PLUGIN_TIMEOUT_MILLIS = 2_500L
         const val PLAYBACK_HANDLER_TIMEOUT_MILLIS = 5_000L
         const val PLAYBACK_TOTAL_TIMEOUT_MILLIS = 5_000L
+        // Preparing can mean starting an engine or finding peers, so it gets longer than the rest.
+        const val PLAYBACK_PREPARE_TIMEOUT_MILLIS = 15_000L
+        const val PLAYBACK_PREPARE_TOTAL_TIMEOUT_MILLIS = 20_000L
         const val PENDING_MUTATION_PREFIX = "pending."
     }
 }
@@ -1352,19 +1371,6 @@ private fun String.isSafeHttpHeaderName(): Boolean =
     isNotBlank() && all { char ->
         char.isLetterOrDigit() || char in setOf('!', '#', '$', '%', '&', '\'', '*', '+', '.', '^', '_', '`', '|', '~', '-')
     }
-
-/** Asks [plugins] in turn until one says it handles the request; the rest are not asked. */
-internal suspend fun <P, R : Any> firstHandlingPlugin(
-    plugins: List<P>,
-    handles: (R) -> Boolean,
-    ask: suspend (P) -> R?
-): Pair<P, R>? {
-    for (plugin in plugins) {
-        val response = ask(plugin) ?: continue
-        if (handles(response)) return plugin to response
-    }
-    return null
-}
 
 internal fun orphanedPluginOwnerships(
     ownerships: List<PluginProviderOwnershipEntity>,

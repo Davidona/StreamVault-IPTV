@@ -325,6 +325,7 @@
     <string name="update_check_failed">Provjera ažuriranja nije uspjela.</string>
     <string name="plugin_discovery_timeout">Isteklo je vrijeme otkrivanja dodatka</string>
     <string name="plugin_error_operation_failed">Radnja dodatka nije uspjela.</string>
+    <string name="plugin_error_no_answer">%1$s nije odgovorio na vrijeme. Pokušajte ponovno.</string>
     <string name="plugin_activated">Dodatak je aktiviran</string>
     <string name="plugin_deactivated">Dodatak je deaktiviran</string>
     <string name="plugin_error_apk_unavailable">APK dodatka nije se mogao dohvatiti.</string>

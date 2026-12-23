@@ -273,6 +273,7 @@
     <string name="update_check_failed">Uppdateringskontrollen misslyckades.</string>
     <string name="plugin_discovery_timeout">Sökningen efter tillägget fick timeout</string>
     <string name="plugin_error_operation_failed">Tilläggets åtgärd misslyckades.</string>
+    <string name="plugin_error_no_answer">%1$s svarade inte i tid. Försök igen.</string>
     <string name="plugin_activated">Tillägget aktiverat</string>
     <string name="plugin_deactivated">Tillägget inaktiverat</string>
     <string name="plugin_error_apk_unavailable">Det gick inte att hämta tilläggets APK.</string>

@@ -272,6 +272,7 @@
     <string name="update_check_failed">Error al buscar actualizaciones.</string>
     <string name="plugin_discovery_timeout">Se agotó el tiempo de detección del complemento</string>
     <string name="plugin_error_operation_failed">La operación del complemento falló.</string>
+    <string name="plugin_error_no_answer">%1$s no respondió a tiempo. Inténtalo de nuevo.</string>
     <string name="plugin_activated">Complemento activado</string>
     <string name="plugin_deactivated">Complemento desactivado</string>
     <string name="plugin_error_apk_unavailable">No se pudo obtener el APK del complemento.</string>

@@ -272,6 +272,7 @@
     <string name="update_check_failed">Päivitysten tarkistus epäonnistui.</string>
     <string name="plugin_discovery_timeout">Lisäosan etsintä aikakatkaistiin</string>
     <string name="plugin_error_operation_failed">Lisäosan toiminto epäonnistui.</string>
+    <string name="plugin_error_no_answer">%1$s ei vastannut ajoissa. Yritä uudelleen.</string>
     <string name="plugin_activated">Lisäosa otettu käyttöön</string>
     <string name="plugin_deactivated">Lisäosa poistettu käytöstä</string>
     <string name="plugin_error_apk_unavailable">Lisäosan APK-tiedostoa ei voitu hakea.</string>

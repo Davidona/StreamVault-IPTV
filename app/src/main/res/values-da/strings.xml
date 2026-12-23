@@ -272,6 +272,7 @@
     <string name="update_check_failed">Kontrol af opdateringer mislykkedes.</string>
     <string name="plugin_discovery_timeout">Registrering af plugin fik timeout</string>
     <string name="plugin_error_operation_failed">Plugin-handlingen mislykkedes.</string>
+    <string name="plugin_error_no_answer">%1$s svarede ikke i tide. Prøv igen.</string>
     <string name="plugin_activated">Plugin aktiveret</string>
     <string name="plugin_deactivated">Plugin deaktiveret</string>
     <string name="plugin_error_apk_unavailable">Kunne ikke hente plugin\'ets APK.</string>

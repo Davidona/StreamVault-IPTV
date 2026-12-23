@@ -326,6 +326,7 @@
     <string name="update_check_failed">Update check failed.</string>
     <string name="plugin_discovery_timeout">Plugin discovery timed out</string>
     <string name="plugin_error_operation_failed">The plugin operation failed.</string>
+    <string name="plugin_error_no_answer">%1$s did not answer in time. Try again.</string>
     <string name="plugin_activated">Plugin activated</string>
     <string name="plugin_deactivated">Plugin deactivated</string>
     <string name="plugin_error_apk_unavailable">Could not get the plugin APK.</string>

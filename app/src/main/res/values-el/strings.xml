@@ -272,6 +272,7 @@
     <string name="update_check_failed">Ο έλεγχος ενημερώσεων απέτυχε.</string>
     <string name="plugin_discovery_timeout">Λήξη χρόνου ανακάλυψης προσθέτου</string>
     <string name="plugin_error_operation_failed">Η λειτουργία του προσθέτου απέτυχε.</string>
+    <string name="plugin_error_no_answer">Το %1$s δεν απάντησε εγκαίρως. Δοκιμάστε ξανά.</string>
     <string name="plugin_activated">Το πρόσθετο ενεργοποιήθηκε</string>
     <string name="plugin_deactivated">Το πρόσθετο απενεργοποιήθηκε</string>
     <string name="plugin_error_apk_unavailable">Δεν ήταν δυνατή η λήψη του APK του προσθέτου.</string>

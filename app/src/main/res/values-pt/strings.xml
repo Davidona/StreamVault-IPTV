@@ -272,6 +272,7 @@
     <string name="update_check_failed">Falha na verificação de atualizações.</string>
     <string name="plugin_discovery_timeout">A deteção do plug-in excedeu o tempo limite</string>
     <string name="plugin_error_operation_failed">A operação do plug-in falhou.</string>
+    <string name="plugin_error_no_answer">%1$s não respondeu a tempo. Tente novamente.</string>
     <string name="plugin_activated">Plug-in ativado</string>
     <string name="plugin_deactivated">Plug-in desativado</string>
     <string name="plugin_error_apk_unavailable">Não foi possível obter o APK do plug-in.</string>

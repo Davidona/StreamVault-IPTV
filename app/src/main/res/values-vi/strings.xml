@@ -272,6 +272,7 @@
     <string name="update_check_failed">Kiểm tra cập nhật thất bại.</string>
     <string name="plugin_discovery_timeout">Quá thời gian phát hiện plugin</string>
     <string name="plugin_error_operation_failed">Thao tác của plugin thất bại.</string>
+    <string name="plugin_error_no_answer">%1$s không phản hồi kịp thời. Hãy thử lại.</string>
     <string name="plugin_activated">Đã kích hoạt plugin</string>
     <string name="plugin_deactivated">Đã hủy kích hoạt plugin</string>
     <string name="plugin_error_apk_unavailable">Không thể lấy APK của plugin.</string>

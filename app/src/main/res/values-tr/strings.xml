@@ -325,6 +325,7 @@
     <string name="update_check_failed">Güncelleme denetimi başarısız.</string>
     <string name="plugin_discovery_timeout">Eklenti keşfi zaman aşımına uğradı</string>
     <string name="plugin_error_operation_failed">Eklenti işlemi başarısız oldu.</string>
+    <string name="plugin_error_no_answer">%1$s zamanında yanıt vermedi. Tekrar deneyin.</string>
     <string name="plugin_activated">Eklenti etkinleştirildi</string>
     <string name="plugin_deactivated">Eklenti devre dışı bırakıldı</string>
     <string name="plugin_error_apk_unavailable">Eklentinin APK dosyası alınamadı.</string>

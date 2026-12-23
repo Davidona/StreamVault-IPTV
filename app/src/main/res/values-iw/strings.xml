@@ -272,6 +272,7 @@
     <string name="update_check_failed">בדיקת העדכונים נכשלה.</string>
     <string name="plugin_discovery_timeout">זמן הגילוי של התוסף הסתיים</string>
     <string name="plugin_error_operation_failed">פעולת התוסף נכשלה.</string>
+    <string name="plugin_error_no_answer">%1$s לא הגיב בזמן. נסו שוב.</string>
     <string name="plugin_activated">התוסף הופעל</string>
     <string name="plugin_deactivated">התוסף הושבת</string>
     <string name="plugin_error_apk_unavailable">לא ניתן היה להשיג את ה-APK של התוסף.</string>

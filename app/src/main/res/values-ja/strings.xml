@@ -273,6 +273,7 @@
     <string name="update_check_failed">アップデートの確認に失敗しました。</string>
     <string name="plugin_discovery_timeout">プラグインの検出がタイムアウトしました</string>
     <string name="plugin_error_operation_failed">プラグインの操作に失敗しました。</string>
+    <string name="plugin_error_no_answer">%1$sが時間内に応答しませんでした。もう一度お試しください。</string>
     <string name="plugin_activated">プラグインを有効にしました</string>
     <string name="plugin_deactivated">プラグインを無効にしました</string>
     <string name="plugin_error_apk_unavailable">プラグインの APK を取得できませんでした。</string>

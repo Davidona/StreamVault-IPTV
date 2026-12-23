@@ -328,6 +328,7 @@
     <string name="update_check_failed">Проверката за актуализации е неуспешна.</string>
     <string name="plugin_discovery_timeout">Времето за откриване на добавката изтече</string>
     <string name="plugin_error_operation_failed">Операцията на добавката е неуспешна.</string>
+    <string name="plugin_error_no_answer">%1$s не отговори навреме. Опитайте отново.</string>
     <string name="plugin_activated">Добавката е активирана</string>
     <string name="plugin_deactivated">Добавката е деактивирана</string>
     <string name="plugin_error_apk_unavailable">APK файлът на добавката не можа да бъде получен.</string>

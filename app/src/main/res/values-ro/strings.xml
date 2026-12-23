@@ -272,6 +272,7 @@
     <string name="update_check_failed">Verificarea actualizărilor a eșuat.</string>
     <string name="plugin_discovery_timeout">Descoperirea pluginului a expirat</string>
     <string name="plugin_error_operation_failed">Operația pluginului a eșuat.</string>
+    <string name="plugin_error_no_answer">%1$s nu a răspuns la timp. Încercați din nou.</string>
     <string name="plugin_activated">Plugin activat</string>
     <string name="plugin_deactivated">Plugin dezactivat</string>
     <string name="plugin_error_apk_unavailable">Nu s-a putut obține APK-ul pluginului.</string>

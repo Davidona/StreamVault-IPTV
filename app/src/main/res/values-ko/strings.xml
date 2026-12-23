@@ -272,6 +272,7 @@
     <string name="update_check_failed">업데이트 확인에 실패했습니다.</string>
     <string name="plugin_discovery_timeout">플러그인 검색 시간이 초과되었습니다</string>
     <string name="plugin_error_operation_failed">플러그인 작업에 실패했습니다.</string>
+    <string name="plugin_error_no_answer">%1$s이(가) 제시간에 응답하지 않았습니다. 다시 시도하세요.</string>
     <string name="plugin_activated">플러그인이 활성화되었습니다</string>
     <string name="plugin_deactivated">플러그인이 비활성화되었습니다</string>
     <string name="plugin_error_apk_unavailable">플러그인 APK를 가져올 수 없습니다.</string>

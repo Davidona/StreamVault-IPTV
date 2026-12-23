@@ -272,6 +272,7 @@
     <string name="update_check_failed">A frissítések keresése sikertelen.</string>
     <string name="plugin_discovery_timeout">A bővítmény felderítése időtúllépés miatt megszakadt</string>
     <string name="plugin_error_operation_failed">A bővítmény művelete sikertelen.</string>
+    <string name="plugin_error_no_answer">A(z) %1$s nem válaszolt időben. Próbálja újra.</string>
     <string name="plugin_activated">Bővítmény aktiválva</string>
     <string name="plugin_deactivated">Bővítmény deaktiválva</string>
     <string name="plugin_error_apk_unavailable">A bővítmény APK-ját nem sikerült beszerezni.</string>

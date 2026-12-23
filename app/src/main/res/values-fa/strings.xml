@@ -328,6 +328,7 @@
     <string name="update_check_failed">بررسی به‌روزرسانی ناموفق بود.</string>
     <string name="plugin_discovery_timeout">مهلت کشف افزونه به پایان رسید</string>
     <string name="plugin_error_operation_failed">عملیات افزونه ناموفق بود.</string>
+    <string name="plugin_error_no_answer">%1$s به‌موقع پاسخ نداد. دوباره تلاش کنید.</string>
     <string name="plugin_activated">افزونه فعال شد</string>
     <string name="plugin_deactivated">افزونه غیرفعال شد</string>
     <string name="plugin_error_apk_unavailable">دریافت APK افزونه ممکن نبود.</string>

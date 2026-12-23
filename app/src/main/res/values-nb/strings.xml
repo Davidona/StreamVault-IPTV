@@ -272,6 +272,7 @@
     <string name="update_check_failed">Oppdateringssjekken mislyktes.</string>
     <string name="plugin_discovery_timeout">Oppdagelsen av programtillegget ble tidsavbrutt</string>
     <string name="plugin_error_operation_failed">Operasjonen for programtillegget mislyktes.</string>
+    <string name="plugin_error_no_answer">%1$s svarte ikke i tide. Prøv igjen.</string>
     <string name="plugin_activated">Programtillegget er aktivert</string>
     <string name="plugin_deactivated">Programtillegget er deaktivert</string>
     <string name="plugin_error_apk_unavailable">Kunne ikke hente APK-en til programtillegget.</string>

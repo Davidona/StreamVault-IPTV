@@ -326,6 +326,7 @@
     <string name="update_check_failed">Semakan kemas kini gagal.</string>
     <string name="plugin_discovery_timeout">Penemuan pemalam tamat masa</string>
     <string name="plugin_error_operation_failed">Operasi pemalam gagal.</string>
+    <string name="plugin_error_no_answer">%1$s tidak menjawab tepat pada masanya. Cuba lagi.</string>
     <string name="plugin_activated">Pemalam diaktifkan</string>
     <string name="plugin_deactivated">Pemalam dinyahaktifkan</string>
     <string name="plugin_error_apk_unavailable">Tidak dapat mendapatkan APK pemalam.</string>

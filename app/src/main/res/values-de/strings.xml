@@ -272,6 +272,7 @@
     <string name="update_check_failed">Update-Prüfung fehlgeschlagen.</string>
     <string name="plugin_discovery_timeout">Zeitüberschreitung bei der Plugin-Erkennung</string>
     <string name="plugin_error_operation_failed">Der Plugin-Vorgang ist fehlgeschlagen.</string>
+    <string name="plugin_error_no_answer">%1$s hat nicht rechtzeitig geantwortet. Versuche es erneut.</string>
     <string name="plugin_activated">Plugin aktiviert</string>
     <string name="plugin_deactivated">Plugin deaktiviert</string>
     <string name="plugin_error_apk_unavailable">Die APK des Plugins konnte nicht abgerufen werden.</string>

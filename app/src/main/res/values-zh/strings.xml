@@ -272,6 +272,7 @@
     <string name="update_check_failed">检查更新失败。</string>
     <string name="plugin_discovery_timeout">插件发现超时</string>
     <string name="plugin_error_operation_failed">插件操作失败。</string>
+    <string name="plugin_error_no_answer">%1$s 未及时响应，请重试。</string>
     <string name="plugin_activated">插件已启用</string>
     <string name="plugin_deactivated">插件已停用</string>
     <string name="plugin_error_apk_unavailable">无法获取插件 APK。</string>

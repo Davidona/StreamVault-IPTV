@@ -33,21 +33,37 @@ class PluginPlaybackRoutingTest {
     fun `plugins are asked in turn and none after the one that handles the request`() = runTest {
         val asked = mutableListOf<String>()
 
-        val handled = firstHandlingPlugin(
-            plugins = listOf("silent", "other", "owner", "never"),
+        val answer = askPlaybackPlugins(
+            totalTimeoutMillis = 20_000L,
+            findPlugins = { listOf("slow", "other", "owner", "never") },
             handles = { it: Boolean -> it },
             ask = { name ->
                 asked += name
                 when (name) {
-                    "silent" -> null
+                    "slow" -> throw PluginTimeoutException()
                     "other" -> false
                     else -> true
                 }
             }
         )
 
-        assertThat(handled).isEqualTo("owner" to true)
-        assertThat(asked).containsExactly("silent", "other", "owner").inOrder()
+        assertThat(answer).isEqualTo(PlaybackAnswer.Handled("owner", true))
+        assertThat(asked).containsExactly("slow", "other", "owner").inOrder()
+    }
+
+    @Test
+    fun `a plugin that does not answer in time is named`() = runTest {
+        suspend fun answerWhen(ask: suspend (String) -> Boolean?) = askPlaybackPlugins(
+            totalTimeoutMillis = 20_000L,
+            findPlugins = { listOf("first", "second") },
+            handles = { it: Boolean -> it },
+            ask = ask
+        )
+
+        assertThat(answerWhen { if (it == "first") throw PluginTimeoutException() else false })
+            .isEqualTo(PlaybackAnswer.Unanswered("first"))
+        assertThat(answerWhen { delay(30_000L); true }).isEqualTo(PlaybackAnswer.Unanswered("first"))
+        assertThat(answerWhen { null }).isEqualTo(PlaybackAnswer.NotHandled)
     }
 
     @Test

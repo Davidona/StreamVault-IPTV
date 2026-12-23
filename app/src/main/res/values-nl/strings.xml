@@ -272,6 +272,7 @@
     <string name="update_check_failed">Controle op updates mislukt.</string>
     <string name="plugin_discovery_timeout">Time-out bij het zoeken naar de plug-in</string>
     <string name="plugin_error_operation_failed">De plug-inbewerking is mislukt.</string>
+    <string name="plugin_error_no_answer">%1$s heeft niet op tijd geantwoord. Probeer het opnieuw.</string>
     <string name="plugin_activated">Plug-in geactiveerd</string>
     <string name="plugin_deactivated">Plug-in gedeactiveerd</string>
     <string name="plugin_error_apk_unavailable">De APK van de plug-in kon niet worden opgehaald.</string>

@@ -272,6 +272,7 @@
     <string name="update_check_failed">Controllo aggiornamenti non riuscito.</string>
     <string name="plugin_discovery_timeout">Rilevamento del plugin scaduto</string>
     <string name="plugin_error_operation_failed">L\'operazione del plugin non è riuscita.</string>
+    <string name="plugin_error_no_answer">%1$s non ha risposto in tempo. Riprova.</string>
     <string name="plugin_activated">Plugin attivato</string>
     <string name="plugin_deactivated">Plugin disattivato</string>
     <string name="plugin_error_apk_unavailable">Impossibile ottenere l\'APK del plugin.</string>

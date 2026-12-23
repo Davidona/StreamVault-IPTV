@@ -272,6 +272,7 @@
     <string name="update_check_failed">Pemeriksaan pembaruan gagal.</string>
     <string name="plugin_discovery_timeout">Penemuan plugin kehabisan waktu</string>
     <string name="plugin_error_operation_failed">Operasi plugin gagal.</string>
+    <string name="plugin_error_no_answer">%1$s tidak merespons tepat waktu. Coba lagi.</string>
     <string name="plugin_activated">Plugin diaktifkan</string>
     <string name="plugin_deactivated">Plugin dinonaktifkan</string>
     <string name="plugin_error_apk_unavailable">Tidak dapat mengambil APK plugin.</string>

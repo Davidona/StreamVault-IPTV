@@ -324,6 +324,7 @@
     <string name="update_check_failed">Проверката за ажурирања не успеа.</string>
     <string name="plugin_discovery_timeout">Времето за откривање на додатокот истече</string>
     <string name="plugin_error_operation_failed">Операцијата на додатокот не успеа.</string>
+    <string name="plugin_error_no_answer">%1$s не одговори навреме. Обидете се повторно.</string>
     <string name="plugin_activated">Додатокот е активиран</string>
     <string name="plugin_deactivated">Додатокот е деактивиран</string>
     <string name="plugin_error_apk_unavailable">APK-датотеката на додатокот не можеше да се добие.</string>

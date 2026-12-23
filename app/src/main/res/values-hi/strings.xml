@@ -325,6 +325,7 @@
     <string name="update_check_failed">अपडेट जाँच विफल।</string>
     <string name="plugin_discovery_timeout">प्लगइन खोज का समय समाप्त हो गया</string>
     <string name="plugin_error_operation_failed">प्लगइन का संचालन विफल रहा।</string>
+    <string name="plugin_error_no_answer">%1$s ने समय पर जवाब नहीं दिया। फिर से कोशिश करें।</string>
     <string name="plugin_activated">प्लगइन सक्रिय किया गया</string>
     <string name="plugin_deactivated">प्लगइन निष्क्रिय किया गया</string>
     <string name="plugin_error_apk_unavailable">प्लगइन का APK प्राप्त नहीं किया जा सका।</string>

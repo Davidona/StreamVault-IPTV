@@ -272,6 +272,7 @@
     <string name="update_check_failed">Не удалось проверить обновления.</string>
     <string name="plugin_discovery_timeout">Истекло время обнаружения плагина</string>
     <string name="plugin_error_operation_failed">Не удалось выполнить операцию плагина.</string>
+    <string name="plugin_error_no_answer">%1$s не ответил вовремя. Повторите попытку.</string>
     <string name="plugin_activated">Плагин активирован</string>
     <string name="plugin_deactivated">Плагин деактивирован</string>
     <string name="plugin_error_apk_unavailable">Не удалось получить APK плагина.</string>

@@ -10,6 +10,46 @@ internal suspend fun <T> withPluginPlaybackDeadline(
     block: suspend () -> T
 ): T? = withTimeoutOrNull(timeoutMillis) { block() }
 
+internal sealed interface PlaybackAnswer<out P, out R> {
+    data class Handled<P, R>(val plugin: P, val response: R) : PlaybackAnswer<P, R>
+    /** Nobody handled the request, and [plugin] did not answer in time. */
+    data class Unanswered<P>(val plugin: P) : PlaybackAnswer<P, Nothing>
+    data object NotHandled : PlaybackAnswer<Nothing, Nothing>
+}
+
+/**
+ * Asks the plugins [findPlugins] returns, in turn, until one says it handles the request; the rest
+ * are not asked. All of it, finding included, is over after [totalTimeoutMillis].
+ */
+internal suspend fun <P, R : Any> askPlaybackPlugins(
+    totalTimeoutMillis: Long,
+    findPlugins: suspend () -> List<P>,
+    handles: (R) -> Boolean,
+    ask: suspend (P) -> R?
+): PlaybackAnswer<P, R> {
+    var asking: P? = null
+    var unanswered: P? = null
+    val answer = withPluginPlaybackDeadline<PlaybackAnswer<P, R>?>(totalTimeoutMillis) {
+        for (plugin in findPlugins()) {
+            asking = plugin
+            val response = try {
+                ask(plugin)
+            } catch (_: PluginTimeoutException) {
+                if (unanswered == null) unanswered = plugin
+                null
+            }
+            asking = null
+            if (response != null && handles(response)) {
+                return@withPluginPlaybackDeadline PlaybackAnswer.Handled(plugin, response)
+            }
+        }
+        null
+    }
+    return answer
+        ?: (unanswered ?: asking)?.let { PlaybackAnswer.Unanswered(it) }
+        ?: PlaybackAnswer.NotHandled
+}
+
 /**
  * Selects only plugins that explicitly own the URL.  Empty routing metadata is
  * deliberately not a wildcard: old generic handlers must not capture traffic.

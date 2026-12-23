@@ -272,6 +272,7 @@
     <string name="update_check_failed">Sprawdzanie aktualizacji nie powiodło się.</string>
     <string name="plugin_discovery_timeout">Przekroczono czas wykrywania wtyczki</string>
     <string name="plugin_error_operation_failed">Operacja wtyczki nie powiodła się.</string>
+    <string name="plugin_error_no_answer">%1$s nie odpowiedział na czas. Spróbuj ponownie.</string>
     <string name="plugin_activated">Wtyczka aktywowana</string>
     <string name="plugin_deactivated">Wtyczka dezaktywowana</string>
     <string name="plugin_error_apk_unavailable">Nie udało się pobrać pliku APK wtyczki.</string>

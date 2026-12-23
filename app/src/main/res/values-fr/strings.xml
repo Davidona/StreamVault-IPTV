@@ -284,6 +284,7 @@
     <string name="update_check_failed">Échec de la recherche de mises à jour.</string>
     <string name="plugin_discovery_timeout">Délai dépassé lors de la détection du plugin</string>
     <string name="plugin_error_operation_failed">L\'opération du plugin a échoué.</string>
+    <string name="plugin_error_no_answer">%1$s n\'a pas répondu à temps. Réessayez.</string>
     <string name="plugin_activated">Plugin activé</string>
     <string name="plugin_deactivated">Plugin désactivé</string>
     <string name="plugin_error_apk_unavailable">Impossible d\'obtenir l\'APK du plugin.</string>

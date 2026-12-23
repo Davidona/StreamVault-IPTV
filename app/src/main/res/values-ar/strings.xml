@@ -274,6 +274,7 @@
     <string name="update_check_failed">فشل التحقق من التحديثات.</string>
     <string name="plugin_discovery_timeout">انتهت مهلة اكتشاف الإضافة</string>
     <string name="plugin_error_operation_failed">فشلت عملية الإضافة.</string>
+    <string name="plugin_error_no_answer">لم يرد %1$s في الوقت المحدد. حاول مرة أخرى.</string>
     <string name="plugin_activated">تم تفعيل الإضافة</string>
     <string name="plugin_deactivated">تم إيقاف الإضافة</string>
     <string name="plugin_error_apk_unavailable">تعذّر الحصول على ملف APK الخاص بالإضافة.</string>

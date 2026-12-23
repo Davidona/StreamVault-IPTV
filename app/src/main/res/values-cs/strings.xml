@@ -272,6 +272,7 @@
     <string name="update_check_failed">Kontrola aktualizací selhala.</string>
     <string name="plugin_discovery_timeout">Vyhledání doplňku vypršelo</string>
     <string name="plugin_error_operation_failed">Operace doplňku selhala.</string>
+    <string name="plugin_error_no_answer">%1$s neodpověděl včas. Zkuste to znovu.</string>
     <string name="plugin_activated">Doplněk byl aktivován</string>
     <string name="plugin_deactivated">Doplněk byl deaktivován</string>
     <string name="plugin_error_apk_unavailable">Soubor APK doplňku se nepodařilo získat.</string>

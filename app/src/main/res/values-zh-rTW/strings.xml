@@ -294,6 +294,7 @@
     <string name="update_check_failed">檢查更新失敗。</string>
     <string name="plugin_discovery_timeout">外掛程式探索逾時</string>
     <string name="plugin_error_operation_failed">外掛程式操作失敗。</string>
+    <string name="plugin_error_no_answer">%1$s 未及時回應，請再試一次。</string>
     <string name="plugin_activated">外掛程式已啟用</string>
     <string name="plugin_deactivated">外掛程式已停用</string>
     <string name="plugin_error_apk_unavailable">無法取得外掛程式 APK。</string>

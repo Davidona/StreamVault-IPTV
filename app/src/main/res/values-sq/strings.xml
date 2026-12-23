@@ -325,6 +325,7 @@
     <string name="update_check_failed">Kontrolli i përditësimeve dështoi.</string>
     <string name="plugin_discovery_timeout">Zbulimi i shtesës skadoi</string>
     <string name="plugin_error_operation_failed">Veprimi i shtesës dështoi.</string>
+    <string name="plugin_error_no_answer">%1$s nuk u përgjigj me kohë. Provoni përsëri.</string>
     <string name="plugin_activated">Shtesa u aktivizua</string>
     <string name="plugin_deactivated">Shtesa u çaktivizua</string>
     <string name="plugin_error_apk_unavailable">APK-ja e shtesës nuk u mor dot.</string>

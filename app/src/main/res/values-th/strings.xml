@@ -325,6 +325,7 @@
     <string name="update_check_failed">ตรวจสอบอัปเดตไม่สำเร็จ</string>
     <string name="plugin_discovery_timeout">การค้นหาปลั๊กอินหมดเวลา</string>
     <string name="plugin_error_operation_failed">การดำเนินการของปลั๊กอินไม่สำเร็จ</string>
+    <string name="plugin_error_no_answer">%1$s ไม่ตอบสนองภายในเวลาที่กำหนด ลองอีกครั้ง</string>
     <string name="plugin_activated">เปิดใช้งานปลั๊กอินแล้ว</string>
     <string name="plugin_deactivated">ปิดใช้งานปลั๊กอินแล้ว</string>
     <string name="plugin_error_apk_unavailable">รับ APK ของปลั๊กอินไม่ได้</string>

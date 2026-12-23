@@ -325,6 +325,7 @@
     <string name="update_check_failed">Nabigo ang pagsuri ng update.</string>
     <string name="plugin_discovery_timeout">Nag-time out ang pagtuklas ng plugin</string>
     <string name="plugin_error_operation_failed">Nabigo ang operasyon ng plugin.</string>
+    <string name="plugin_error_no_answer">Hindi sumagot ang %1$s sa oras. Subukan muli.</string>
     <string name="plugin_activated">Na-activate ang plugin</string>
     <string name="plugin_deactivated">Na-deactivate ang plugin</string>
     <string name="plugin_error_apk_unavailable">Hindi makuha ang APK ng plugin.</string>
