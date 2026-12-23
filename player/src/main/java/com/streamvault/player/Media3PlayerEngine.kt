@@ -323,7 +323,12 @@ class Media3PlayerEngine @Inject constructor(
     @Volatile
     private var liveAudioTap: LiveAudioTap? = null
     private var lastStreamInfo: StreamInfo? = null
-    private var activeExternalSubtitle: ActiveExternalSubtitle? = null
+    @Volatile private var activeExternalSubtitle: ActiveExternalSubtitle? = null
+
+    /** The added subtitle already reported as unreadable, so a re-prepare does not repeat it. */
+    @Volatile private var reportedSubtitleFailure: android.net.Uri? = null
+    private val _externalSubtitleFailures = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    override val externalSubtitleFailures: Flow<Unit> = _externalSubtitleFailures.asSharedFlow()
     private var lastMediaId: String? = null
     private var currentResolvedStreamType: ResolvedStreamType = ResolvedStreamType.UNKNOWN
     private var currentTimeoutProfile: PlayerTimeoutProfile = PlayerTimeoutProfile.VOD
@@ -1596,6 +1601,7 @@ class Media3PlayerEngine @Inject constructor(
             return
         }
         activeExternalSubtitle = externalSubtitle
+        reportedSubtitleFailure = null
 
         player.trackSelectionParameters = player.trackSelectionParameters.withExternalSubtitleEnabled()
         trackController.requestExternalSubtitleAutoSelect(resolvedSubtitleSource)
@@ -1639,9 +1645,17 @@ class Media3PlayerEngine @Inject constructor(
         )
         val subtitleMediaSource = buildExternalSubtitleMediaSource(
             dataSourceFactory = androidx.media3.datasource.DefaultDataSource.Factory(context),
-            configuration = subtitleConfiguration
+            configuration = subtitleConfiguration,
+            onUnusable = { reportExternalSubtitleFailure(subtitle.uri) }
         )
         return androidx.media3.exoplayer.source.MergingMediaSource(mainMediaSource, subtitleMediaSource)
+    }
+
+    /** Called on the loading thread. A load cancelled by leaving the subtitle is not a failure. */
+    private fun reportExternalSubtitleFailure(uri: android.net.Uri) {
+        if (activeExternalSubtitle?.uri != uri || reportedSubtitleFailure == uri) return
+        reportedSubtitleFailure = uri
+        _externalSubtitleFailures.tryEmit(Unit)
     }
 
     override fun toggleMute() {

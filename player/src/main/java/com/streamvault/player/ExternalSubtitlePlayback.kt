@@ -92,7 +92,8 @@ private fun externalSubtitleMimeType(uri: Uri): String = when (
 @UnstableApi
 internal fun buildExternalSubtitleMediaSource(
     dataSourceFactory: DataSource.Factory,
-    configuration: MediaItem.SubtitleConfiguration
+    configuration: MediaItem.SubtitleConfiguration,
+    onUnusable: (() -> Unit)? = null
 ): MediaSource {
     val format = Format.Builder()
         .setSampleMimeType(configuration.mimeType)
@@ -107,7 +108,7 @@ internal fun buildExternalSubtitleMediaSource(
         "Unsupported external subtitle format: ${configuration.mimeType}"
     }
     val extractorsFactory = ExtractorsFactory {
-        arrayOf(SubtitleExtractor(subtitleParserFactory.create(format), format))
+        arrayOf(SubtitleExtractor(SniffingSubtitleParser(format, onUnusable), format))
     }
     return ProgressiveMediaSource.Factory(
         optionalExternalSubtitleDataSourceFactory(dataSourceFactory, configuration.language),

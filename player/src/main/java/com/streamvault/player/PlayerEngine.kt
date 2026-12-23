@@ -168,6 +168,9 @@ interface PlayerEngine {
 
     /** The added subtitle file now on the player (device, online or add-on), or null. Call on the main thread. */
     fun currentExternalSubtitle(): PlayerExternalSubtitle? = null
+
+    /** Emits when an added subtitle could not be downloaded or read. */
+    val externalSubtitleFailures: Flow<Unit> get() = kotlinx.coroutines.flow.emptyFlow()
     fun setLiveAudioTap(tap: LiveAudioTap?)
     fun clearLiveAudioTap() = setLiveAudioTap(null)
     fun release()

@@ -932,6 +932,11 @@ class PlayerViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
+            activePlayerEngineFlow.flatMapLatest { it.externalSubtitleFailures }.collect {
+                showPlayerNotice(appContext.getString(R.string.player_subtitle_load_failed))
+            }
+        }
+        viewModelScope.launch {
             playerRecordingCoordinator.connectionConflicts.collect { conflict ->
                 onScheduledRecordingConflict(conflict)
             }
