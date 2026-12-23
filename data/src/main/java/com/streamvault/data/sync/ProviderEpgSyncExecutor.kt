@@ -215,9 +215,14 @@ internal class ProviderEpgSyncExecutor(
         val channels = channelDao.getGuideSyncEntriesByProvider(provider.id)
         if (channels.isEmpty()) return emptyList()
 
+        // Channels sharing a guide id (SD and HD) are one request that keeps every channel's alias.
         val guideRequests = channels
             .mapNotNull(::toStalkerGuideRequest)
-            .distinctBy(StalkerGuideRequest::channelKey)
+            .groupBy(StalkerGuideRequest::channelKey)
+            .values
+            .map { sharing ->
+                sharing.first().copy(aliases = sharing.flatMapTo(linkedSetOf()) { it.aliases })
+            }
         if (guideRequests.isEmpty()) {
             return listOf(syncMessage(SyncMessageCode.WARN_STALKER_GUIDE_NO_CHANNEL_IDS))
         }
@@ -233,6 +238,8 @@ internal class ProviderEpgSyncExecutor(
         val insertBuffer = ArrayList<com.streamvault.data.local.entity.ProgramEntity>(STALKER_GUIDE_PROGRAM_BATCH_SIZE)
         val replacedChannelKeys = linkedSetOf<String>()
         val bulkCoveredChannelKeys = linkedSetOf<String>()
+        // The portal may send the same guide once per channel sharing a key; keep one of them.
+        val bulkSourceByChannelKey = HashMap<String, String>()
         var importedProgramCount = 0
         var providerRateLimited = false
         var bulkGuideFailed = false
@@ -268,6 +275,8 @@ internal class ProviderEpgSyncExecutor(
                 api.streamBulkEpg(periodHours = 6) { program ->
                     val resolvedChannelKey = aliasToChannelKey[program.channelId] ?: return@streamBulkEpg
                     if (program.endTime <= program.startTime) return@streamBulkEpg
+                    val source = bulkSourceByChannelKey.getOrPut(resolvedChannelKey) { program.channelId }
+                    if (source != program.channelId) return@streamBulkEpg
                     bulkCoveredChannelKeys += resolvedChannelKey
                     insertBuffer += program.copy(
                         providerId = provider.id,
@@ -328,12 +337,12 @@ internal class ProviderEpgSyncExecutor(
                     descriptor = StalkerRequestDescriptor(
                         contentType = "EPG",
                         action = "CHANNEL_GUIDE",
-                        itemKey = request.channelKey
+                        itemKey = request.portalChannelId
                     )
                 ) {
-                    api.streamEpg(request.channelKey) { program ->
+                    api.streamEpg(request.portalChannelId) { program ->
                         if (program.endTime <= program.startTime) return@streamEpg
-                        if (program.channelId != request.channelKey) foreignChannelIds += program.channelId
+                        if (program.channelId !in request.aliases) foreignChannelIds += program.channelId
                         channelRows += program.copy(
                             providerId = provider.id,
                             channelId = request.channelKey
@@ -436,7 +445,10 @@ internal class ProviderEpgSyncExecutor(
     }
 
     private data class StalkerGuideRequest(
+        /** Guide rows are stored under this key: the XMLTV id, else the portal channel id. */
         val channelKey: String,
+        /** The portal only knows its own numeric channel id, not the XMLTV id. */
+        val portalChannelId: String,
         val channelName: String,
         val aliases: Set<String>
     )
@@ -453,6 +465,7 @@ internal class ProviderEpgSyncExecutor(
         }
         return StalkerGuideRequest(
             channelKey = channelKey,
+            portalChannelId = streamKey ?: channelKey,
             channelName = channel.name.ifBlank { channelKey },
             aliases = aliases
         )

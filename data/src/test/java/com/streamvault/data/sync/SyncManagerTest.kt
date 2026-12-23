@@ -5108,7 +5108,7 @@ class SyncManagerTest {
         )
         stalkerApiService.stubStreamBulkEpg(programs = emptyList())
         (1..5).forEach { index ->
-            stalkerApiService.stubStreamEpg(channelId = "guide-$index", programs = emptyList())
+            stalkerApiService.stubStreamEpg(channelId = "${100 + index}", programs = emptyList())
         }
         org.mockito.kotlin.whenever(programDao.countByProvider(1L)).thenReturn(0)
 
@@ -5148,11 +5148,11 @@ class SyncManagerTest {
             )
         )
         stalkerApiService.stubStreamEpg(
-            channelId = "shared-guide-id",
+            channelId = "100",
             programs = listOf(
                 StalkerProgramRecord(
                     id = "p1",
-                    channelId = "shared-guide-id",
+                    channelId = "100",
                     title = "Morning News",
                     description = "Top stories",
                     startTimeMillis = 1_700_000_000_000L,
@@ -5161,11 +5161,11 @@ class SyncManagerTest {
             )
         )
         stalkerApiService.stubStreamEpg(
-            channelId = "sports-guide-id",
+            channelId = "102",
             programs = listOf(
                 StalkerProgramRecord(
                     id = "p2",
-                    channelId = "sports-guide-id",
+                    channelId = "102",
                     title = "Live Sports",
                     description = "Match coverage",
                     startTimeMillis = 1_700_000_000_000L,
@@ -5178,8 +5178,8 @@ class SyncManagerTest {
         val result = manager.retrySection(providerId = 1L, section = SyncRepairSection.EPG)
 
         assertThat(result).isInstanceOf(Result.Success::class.java)
-        verify(stalkerApiService, org.mockito.kotlin.times(1)).streamEpg(any(), any(), eq("shared-guide-id"), any(), any())
-        verify(stalkerApiService, org.mockito.kotlin.times(1)).streamEpg(any(), any(), eq("sports-guide-id"), any(), any())
+        verify(stalkerApiService, org.mockito.kotlin.times(1)).streamEpg(any(), any(), eq("100"), any(), any())
+        verify(stalkerApiService, org.mockito.kotlin.times(1)).streamEpg(any(), any(), eq("102"), any(), any())
     }
 
     @Test
