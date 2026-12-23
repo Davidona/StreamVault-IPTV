@@ -60,6 +60,29 @@ class DownloadsViewModel @Inject constructor(
         }
 
         refreshTorrentCacheStatus()
+        refreshMissingFiles()
+    }
+
+    fun refreshMissingFiles() {
+        viewModelScope.launch { findMissingFiles() }
+    }
+
+    private suspend fun findMissingFiles(): Set<String> {
+        val missing = runSuspendCatching { downloadManager.findMissingFiles() }.getOrDefault(emptySet())
+        _uiState.update { it.copy(missingFileIds = missing) }
+        return missing
+    }
+
+    /** Plays [item]'s file, after checking that it is still (or again) there. */
+    fun open(item: DownloadItem, onPlay: (PlayerNavigationRequest) -> Unit) {
+        viewModelScope.launch {
+            if (item.id in findMissingFiles()) {
+                val message = application.getString(R.string.downloads_file_missing)
+                _uiState.update { it.copy(userMessage = message) }
+            } else {
+                playbackRequest(item)?.let(onPlay)
+            }
+        }
     }
 
     /**
@@ -89,9 +112,12 @@ class DownloadsViewModel @Inject constructor(
      */
     fun deleteDownload(item: DownloadItem) {
         viewModelScope.launch {
+            val fileUnreachable = item.id in findMissingFiles()
             val result = downloadManager.deleteDownload(item.id)
             val message = if (result is Result.Error) {
                 application.getString(R.string.downloads_delete_failed)
+            } else if (fileUnreachable) {
+                application.getString(R.string.downloads_delete_file_unreachable)
             } else {
                 application.getString(R.string.downloads_deleted)
             }

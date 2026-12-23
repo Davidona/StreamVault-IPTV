@@ -98,4 +98,7 @@
   <string name="welcome_phone_title">Premium-IPTV, wo immer du bist</string>
   <string name="welcome_phone_subtitle">Sieh Live-Kanäle, Filme und Serien von deinem eigenen Anbieter. Füge einen Anbieter hinzu, um loszulegen.</string>
   <string name="welcome_loading_subtitle_slow">Deine Mediathek wird aktualisiert. Sie öffnet sich, sobald sie bereit ist.</string>
+    <string name="downloads_file_missing">Datei fehlt</string>
+    <string name="downloads_delete_file_unreachable">Aus der Liste entfernt. Die Datei war nicht erreichbar und ist möglicherweise noch auf dem Datenträger.</string>
+    <string name="downloads_free_space">Frei: %1$s</string>
 </resources>

@@ -98,4 +98,7 @@
   <string name="welcome_phone_title">Premium IPTV, gdziekolwiek jesteś</string>
   <string name="welcome_phone_subtitle">Oglądaj kanały na żywo, filmy i seriale od swojego dostawcy. Dodaj dostawcę, aby zacząć.</string>
   <string name="welcome_loading_subtitle_slow">Twoja biblioteka jest odświeżana. Otworzy się, gdy tylko będzie gotowa.</string>
+    <string name="downloads_file_missing">Brak pliku</string>
+    <string name="downloads_delete_file_unreachable">Usunięto z listy. Plik był niedostępny, więc może nadal być na dysku.</string>
+    <string name="downloads_free_space">Wolne: %1$s</string>
 </resources>

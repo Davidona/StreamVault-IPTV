@@ -98,4 +98,7 @@
   <string name="welcome_phone_title">تلفزيون IPTV مميز أينما كنت</string>
   <string name="welcome_phone_subtitle">شاهد القنوات المباشرة والأفلام والمسلسلات من مزوّدك الخاص. أضف مزوّدًا للبدء.</string>
   <string name="welcome_loading_subtitle_slow">يتم تحديث مكتبتك. ستُفتح فور أن تصبح جاهزة.</string>
+    <string name="downloads_file_missing">الملف مفقود</string>
+    <string name="downloads_delete_file_unreachable">أُزيل من القائمة. تعذّر الوصول إلى الملف، لذا قد يظل موجودًا على وحدة التخزين.</string>
+    <string name="downloads_free_space">المتاح: %1$s</string>
 </resources>

@@ -98,4 +98,7 @@
   <string name="welcome_phone_title">IPTV premium, di mana pun Anda berada</string>
   <string name="welcome_phone_subtitle">Tonton saluran langsung, film, dan serial dari penyedia Anda sendiri. Tambahkan penyedia untuk memulai.</string>
   <string name="welcome_loading_subtitle_slow">Pustaka Anda sedang disegarkan. Akan terbuka segera setelah siap.</string>
+    <string name="downloads_file_missing">File tidak ditemukan</string>
+    <string name="downloads_delete_file_unreachable">Dihapus dari daftar. File tidak dapat dijangkau, jadi mungkin masih ada di drive.</string>
+    <string name="downloads_free_space">Kosong: %1$s</string>
 </resources>

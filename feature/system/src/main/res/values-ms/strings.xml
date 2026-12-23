@@ -99,4 +99,7 @@
   <string name="welcome_phone_title">IPTV premium, di mana sahaja anda berada</string>
   <string name="welcome_phone_subtitle">Tonton saluran langsung, filem dan siri daripada penyedia anda sendiri. Tambah penyedia untuk bermula.</string>
   <string name="welcome_loading_subtitle_slow">Pustaka anda sedang disegarkan. Ia akan dibuka sebaik sahaja sedia.</string>
+    <string name="downloads_file_missing">Fail tiada</string>
+    <string name="downloads_delete_file_unreachable">Dialih keluar daripada senarai. Fail tidak dapat dicapai, jadi ia mungkin masih ada pada pemacu.</string>
+    <string name="downloads_free_space">Kosong: %1$s</string>
 </resources>

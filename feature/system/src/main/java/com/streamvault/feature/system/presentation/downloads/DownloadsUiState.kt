@@ -15,5 +15,7 @@ data class DownloadsUiState(
     val isClearingTorrentCache: Boolean = false,
     val showClearTorrentCacheConfirm: Boolean = false,
     val userMessage: String? = null,
-    val deleteConfirmItem: DownloadItem? = null
+    val deleteConfirmItem: DownloadItem? = null,
+    /** Finished downloads whose file cannot be found right now. */
+    val missingFileIds: Set<String> = emptySet()
 )

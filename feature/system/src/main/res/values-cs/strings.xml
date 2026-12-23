@@ -98,4 +98,7 @@
   <string name="welcome_phone_title">Prémiové IPTV, kdekoli jste</string>
   <string name="welcome_phone_subtitle">Sledujte živé kanály, filmy a seriály od svého poskytovatele. Pro začátek přidejte poskytovatele.</string>
   <string name="welcome_loading_subtitle_slow">Vaše knihovna se obnovuje. Otevře se, jakmile bude připravená.</string>
+    <string name="downloads_file_missing">Soubor chybí</string>
+    <string name="downloads_delete_file_unreachable">Odstraněno ze seznamu. K souboru se nepodařilo získat přístup, takže na úložišti možná stále je.</string>
+    <string name="downloads_free_space">Volné: %1$s</string>
 </resources>

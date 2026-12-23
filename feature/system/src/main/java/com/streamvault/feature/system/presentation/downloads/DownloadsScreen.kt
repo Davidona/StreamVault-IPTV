@@ -73,6 +73,7 @@ import com.streamvault.core.navigation.AppDestination
 import com.streamvault.core.navigation.PlayerNavigationRequest
 import com.streamvault.domain.model.DownloadItem
 import com.streamvault.domain.model.DownloadStatus
+import com.streamvault.domain.model.DownloadStorageConfig
 import com.streamvault.feature.system.api.SystemScaffoldContent
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
@@ -97,7 +98,10 @@ fun DownloadsScreen(
 
     DisposableEffect(lifecycleOwner, viewModel) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_START) viewModel.refreshTorrentCacheStatus()
+            if (event == Lifecycle.Event.ON_START) {
+                viewModel.refreshTorrentCacheStatus()
+                viewModel.refreshMissingFiles()
+            }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
@@ -114,7 +118,7 @@ fun DownloadsScreen(
             uiState = uiState,
             scaffold = scaffold,
             onChangeFolder = { folderPicker.launchPicker(pickerContext, null) },
-            onOpen = { download -> viewModel.playbackRequest(download)?.let(onPlay) },
+            onOpen = { download -> viewModel.open(download, onPlay) },
             onResume = viewModel::resumeDownload,
             onDelete = viewModel::showDeleteConfirm,
             onConfirmDelete = viewModel::confirmDelete,
@@ -179,9 +183,7 @@ internal fun DownloadsContent(
             onClearTorrentCache = onClearTorrentCache,
         )
       } else {
-        val downloadFolderLabel = uiState.storageConfig.displayName
-            ?: uiState.storageConfig.treeUri
-            ?: stringResource(R.string.download_folder_default)
+        val downloadFolderLabel = downloadFolderLabel(uiState.storageConfig)
         val header: @Composable () -> Unit = {
             // Focus on opening the screen is asked for here, where the button is composed. The header is a list
             // item, composed during layout, so an effect on the screen itself can run before the button exists.
@@ -232,6 +234,7 @@ internal fun DownloadsContent(
         // so its buttons would sit off screen where the remote can't reach them.
         DownloadsList(
             downloads = uiState.downloads,
+            missingFileIds = uiState.missingFileIds,
             placeholder = when {
                 uiState.isLoading -> DownloadsPlaceholder.Loading
                 uiState.downloads.isEmpty() -> DownloadsPlaceholder.Empty
@@ -413,6 +416,7 @@ private fun Modifier.coverListFocusRoom(): Modifier = layout { measurable, const
 @Composable
 private fun DownloadsList(
     downloads: List<DownloadItem>,
+    missingFileIds: Set<String>,
     placeholder: DownloadsPlaceholder?,
     state: LazyListState,
     header: @Composable () -> Unit,
@@ -471,6 +475,7 @@ private fun DownloadsList(
                         row.forEach { download ->
                             DownloadCard(
                                 download = download,
+                                fileMissing = download.id in missingFileIds,
                                 onOpenClick = { onOpenClick(download) },
                                 onResumeClick = { onResumeClick(download) },
                                 onDeleteClick = { onDeleteClick(download) },
@@ -512,6 +517,7 @@ private fun DownloadSectionHeading(section: DownloadSection) {
 @Composable
 private fun DownloadCard(
     download: DownloadItem,
+    fileMissing: Boolean,
     onOpenClick: () -> Unit,
     onResumeClick: () -> Unit,
     onDeleteClick: () -> Unit,
@@ -572,6 +578,7 @@ private fun DownloadCard(
 
                 StatusBadge(
                     status = download.status,
+                    fileMissing = fileMissing,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(8.dp)
@@ -599,7 +606,11 @@ private fun DownloadCard(
                 )
             }
 
-            DownloadProgress(status = download.status, progress = progress, reason = downloadReason(download))
+            DownloadProgress(
+                status = download.status,
+                progress = progress,
+                reason = downloadReason(download) ?: statusLabel(download.status, fileMissing)
+            )
 
             download.totalBytes?.let { size ->
                 Text(
@@ -639,9 +650,9 @@ private fun DownloadCard(
 }
 
 @Composable
-private fun StatusBadge(status: DownloadStatus, modifier: Modifier = Modifier) {
+private fun StatusBadge(status: DownloadStatus, fileMissing: Boolean, modifier: Modifier = Modifier) {
     val color = when (status) {
-        DownloadStatus.COMPLETED -> AppColors.Success
+        DownloadStatus.COMPLETED -> if (fileMissing) AppColors.Warning else AppColors.Success
         DownloadStatus.DOWNLOADING -> AppColors.Brand
         DownloadStatus.PAUSED -> AppColors.Warning
         DownloadStatus.FAILED -> AppColors.Live
@@ -655,7 +666,7 @@ private fun StatusBadge(status: DownloadStatus, modifier: Modifier = Modifier) {
         shape = RoundedCornerShape(8.dp)
     ) {
         Text(
-            text = statusLabel(status),
+            text = statusLabel(status, fileMissing),
             style = MaterialTheme.typography.labelSmall,
             color = contentOnColor(color),
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -664,7 +675,7 @@ private fun StatusBadge(status: DownloadStatus, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun DownloadProgress(status: DownloadStatus, progress: Float, reason: String?) {
+private fun DownloadProgress(status: DownloadStatus, progress: Float, reason: String) {
     when (status) {
         DownloadStatus.DOWNLOADING -> {
             Row(
@@ -697,7 +708,7 @@ private fun DownloadProgress(status: DownloadStatus, progress: Float, reason: St
         DownloadStatus.COMPLETED -> {
             // The badge on the poster already names the status, so a reason takes this line.
             Text(
-                text = reason ?: statusLabel(status),
+                text = reason,
                 style = MaterialTheme.typography.labelSmall,
                 color = AppColors.TextSecondary,
                 maxLines = 2,
@@ -708,8 +719,22 @@ private fun DownloadProgress(status: DownloadStatus, progress: Float, reason: St
     }
 }
 
+/** The download folder's name, with the free space there when it is known. */
 @Composable
-internal fun statusLabel(status: DownloadStatus): String {
+internal fun downloadFolderLabel(config: DownloadStorageConfig): String {
+    val context = LocalContext.current
+    val name = config.displayName
+        ?: config.treeUri
+        ?: stringResource(R.string.download_folder_default)
+    val free = config.availableBytes?.let {
+        stringResource(R.string.downloads_free_space, android.text.format.Formatter.formatShortFileSize(context, it))
+    }
+    return listOfNotNull(name, free).joinToString(" · ")
+}
+
+@Composable
+internal fun statusLabel(status: DownloadStatus, fileMissing: Boolean = false): String {
+    if (fileMissing && status == DownloadStatus.COMPLETED) return stringResource(R.string.downloads_file_missing)
     return when (status) {
         DownloadStatus.COMPLETED -> stringResource(R.string.downloads_status_completed)
         DownloadStatus.DOWNLOADING -> stringResource(R.string.downloads_status_downloading)

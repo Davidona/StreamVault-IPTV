@@ -98,4 +98,7 @@
   <string name="welcome_phone_title">Premium-IPTV, var du än är</string>
   <string name="welcome_phone_subtitle">Titta på livekanaler, filmer och serier från din egen leverantör. Lägg till en leverantör för att komma igång.</string>
   <string name="welcome_loading_subtitle_slow">Ditt bibliotek uppdateras. Det öppnas så snart det är klart.</string>
+    <string name="downloads_file_missing">Filen saknas</string>
+    <string name="downloads_delete_file_unreachable">Borttagen från listan. Filen kunde inte nås, så den kan finnas kvar på enheten.</string>
+    <string name="downloads_free_space">Ledigt: %1$s</string>
 </resources>

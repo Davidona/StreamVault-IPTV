@@ -98,4 +98,7 @@
   <string name="welcome_phone_title">Premium IPTV, gde god da ste</string>
   <string name="welcome_phone_subtitle">Gledajte kanale uživo, filmove i serije od svog provajdera. Dodajte provajdera da biste počeli.</string>
   <string name="welcome_loading_subtitle_slow">Ваша библиотека се освежава. Отвориће се чим буде спремна.</string>
+    <string name="downloads_file_missing">Датотека недостаје</string>
+    <string name="downloads_delete_file_unreachable">Уклоњено са листе. Датотеци није било могуће приступити, па је можда још на диску.</string>
+    <string name="downloads_free_space">Слободно: %1$s</string>
 </resources>

@@ -98,4 +98,7 @@
   <string name="welcome_phone_title">Премиум IPTV, где бы вы ни были</string>
   <string name="welcome_phone_subtitle">Смотрите ТВ-каналы в прямом эфире, фильмы и сериалы от вашего провайдера. Добавьте провайдера, чтобы начать.</string>
   <string name="welcome_loading_subtitle_slow">Ваша библиотека обновляется. Она откроется, как только будет готова.</string>
+    <string name="downloads_file_missing">Файл отсутствует</string>
+    <string name="downloads_delete_file_unreachable">Удалено из списка. Файл был недоступен, поэтому он может всё ещё находиться на накопителе.</string>
+    <string name="downloads_free_space">Свободно: %1$s</string>
 </resources>

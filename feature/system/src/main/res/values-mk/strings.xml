@@ -98,4 +98,7 @@
   <string name="welcome_phone_title">Премиум IPTV, каде и да сте</string>
   <string name="welcome_phone_subtitle">Гледајте канали во живо, филмови и серии од вашиот давател. Додајте давател за да започнете.</string>
   <string name="welcome_loading_subtitle_slow">Вашата библиотека се освежува. Ќе се отвори штом ќе биде подготвена.</string>
+    <string name="downloads_file_missing">Датотеката недостасува</string>
+    <string name="downloads_delete_file_unreachable">Отстрането од списокот. Датотеката не беше достапна, па можеби сè уште е на уредот.</string>
+    <string name="downloads_free_space">Слободно: %1$s</string>
 </resources>

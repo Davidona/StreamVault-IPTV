@@ -170,6 +170,31 @@ class DownloadsViewModelTest {
     }
 
     @Test
+    fun aMissingFileIsReportedInsteadOfPlayed() = runTest {
+        val manager = RecordingDownloadManager().apply { missingIds = setOf("gone") }
+        val viewModel = createViewModel(manager)
+        val played = mutableListOf<String>()
+
+        viewModel.open(downloadFixture("gone").copy(outputUri = "content://downloads/gone")) { played += it.streamUrl }
+        advanceUntilIdle()
+
+        assertThat(played).isEmpty()
+        assertThat(viewModel.uiState.value.missingFileIds).containsExactly("gone")
+        assertThat(viewModel.uiState.value.userMessage).isEqualTo("File missing")
+    }
+
+    @Test
+    fun deletingAMissingFileSaysItMayStillBeOnTheDrive() = runTest {
+        val manager = RecordingDownloadManager().apply { missingIds = setOf("gone") }
+        val viewModel = createViewModel(manager)
+
+        viewModel.deleteDownload(downloadFixture("gone"))
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.userMessage).isEqualTo("Could not reach the file")
+    }
+
+    @Test
     fun folderIsNotSavedWhenPermissionCannotBePersisted() = runTest {
         val manager = RecordingDownloadManager()
         val application = mock<Context>()
@@ -229,6 +254,9 @@ class DownloadsViewModelTest {
         whenever(application.getString(R.string.downloads_resume_failed)).thenReturn("Could not resume")
         whenever(application.getString(R.string.downloads_delete_failed)).thenReturn("Could not delete")
         whenever(application.getString(R.string.download_folder_permission_failed)).thenReturn("Folder access failed")
+        whenever(application.getString(R.string.downloads_file_missing)).thenReturn("File missing")
+        whenever(application.getString(R.string.downloads_delete_file_unreachable))
+            .thenReturn("Could not reach the file")
         return DownloadsViewModel(
             downloadManager = manager,
             torrentCacheManager = object : TorrentCacheManager {
@@ -273,6 +301,9 @@ class DownloadsViewModelTest {
         val storageUpdates = mutableListOf<Pair<String?, String?>>()
         var resumeResult: Result<Unit> = Result.Success(Unit)
         var deleteResult: Result<Unit> = Result.Success(Unit)
+        var missingIds: Set<String> = emptySet()
+
+        override suspend fun findMissingFiles(): Set<String> = missingIds
 
         override fun observeAllDownloads(): Flow<List<DownloadItem>> = downloads
 

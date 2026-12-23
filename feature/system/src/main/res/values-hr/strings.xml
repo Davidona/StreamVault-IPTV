@@ -98,4 +98,7 @@
   <string name="welcome_phone_title">Premium IPTV, gdje god bili</string>
   <string name="welcome_phone_subtitle">Gledajte kanale uživo, filmove i serije od svog davatelja usluge. Dodajte davatelja da biste započeli.</string>
   <string name="welcome_loading_subtitle_slow">Vaša biblioteka se osvježava. Otvorit će se čim bude spremna.</string>
+    <string name="downloads_file_missing">Datoteka nedostaje</string>
+    <string name="downloads_delete_file_unreachable">Uklonjeno s popisa. Datoteci se nije moglo pristupiti pa je možda još na pogonu.</string>
+    <string name="downloads_free_space">Slobodno: %1$s</string>
 </resources>

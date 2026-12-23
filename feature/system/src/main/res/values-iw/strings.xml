@@ -98,4 +98,7 @@
   <string name="welcome_phone_title">IPTV פרימיום, בכל מקום שבו אתם</string>
   <string name="welcome_phone_subtitle">צפו בערוצי שידור חי, בסרטים ובסדרות מהספק שלכם. הוסיפו ספק כדי להתחיל.</string>
   <string name="welcome_loading_subtitle_slow">הספרייה שלך מתרעננת. היא תיפתח ברגע שתהיה מוכנה.</string>
+    <string name="downloads_file_missing">הקובץ חסר</string>
+    <string name="downloads_delete_file_unreachable">הוסר מהרשימה. לא הייתה גישה לקובץ, ולכן ייתכן שהוא עדיין בכונן.</string>
+    <string name="downloads_free_space">פנוי: %1$s</string>
 </resources>

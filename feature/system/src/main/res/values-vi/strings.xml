@@ -98,4 +98,7 @@
   <string name="welcome_phone_title">IPTV cao cấp, dù bạn ở đâu</string>
   <string name="welcome_phone_subtitle">Xem kênh trực tiếp, phim và series từ nhà cung cấp của bạn. Thêm nhà cung cấp để bắt đầu.</string>
   <string name="welcome_loading_subtitle_slow">Thư viện của bạn đang được làm mới. Thư viện sẽ mở ngay khi sẵn sàng.</string>
+    <string name="downloads_file_missing">Thiếu tệp</string>
+    <string name="downloads_delete_file_unreachable">Đã xóa khỏi danh sách. Không truy cập được tệp nên tệp có thể vẫn còn trên ổ.</string>
+    <string name="downloads_free_space">Trống: %1$s</string>
 </resources>

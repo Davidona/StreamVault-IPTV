@@ -1,5 +1,6 @@
 package com.streamvault.data.manager
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
@@ -7,9 +8,11 @@ import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.net.Uri
 import android.os.Environment
+import android.provider.DocumentsContract
 import android.util.Log
 import android.webkit.MimeTypeMap
 import androidx.core.content.FileProvider
+import androidx.core.net.toUri
 import androidx.documentfile.provider.DocumentFile
 import com.streamvault.data.local.dao.DownloadDao
 import com.streamvault.data.local.dao.MovieDao
@@ -57,6 +60,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -147,15 +151,50 @@ class DownloadManagerImpl @Inject constructor(
     }
 
     override fun observeStorageState(): Flow<DownloadStorageConfig> {
+        // Recomputed as the queue changes, so the free space follows the downloads.
         return preferencesRepository.downloadTreeUri.combine(observeAllDownloads()) { treeUri, _ ->
             DownloadStorageConfig(
                 treeUri = treeUri,
                 displayName = treeUri?.let(::downloadTreeDisplayName),
                 outputDirectory = null,
-                availableBytes = null,
+                availableBytes = availableDownloadBytes(treeUri),
                 isWritable = !treeUri.isNullOrBlank()
             )
+        }.flowOn(Dispatchers.IO)
+    }
+
+    /** Free space where new downloads go; null when the folder's volume cannot be told. */
+    @SuppressLint("UsableSpace") // Only shown; clearable cache of other apps is not promised.
+    private fun availableDownloadBytes(treeUri: String?): Long? = runCatching {
+        val directory = if (treeUri.isNullOrBlank()) {
+            context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: context.filesDir
+        } else {
+            val uri = treeUri.toUri()
+            if (uri.authority != EXTERNAL_STORAGE_AUTHORITY) return null
+            val volume = DocumentsContract.getTreeDocumentId(uri).substringBefore(':')
+            if (volume == "primary") Environment.getExternalStorageDirectory() else File("/storage/$volume")
         }
+        // Zero is also what a volume that is not there reports.
+        directory.usableSpace.takeIf { it > 0L }
+    }.getOrNull()
+
+    override suspend fun findMissingFiles(): Set<String> = withContext(Dispatchers.IO) {
+        downloadDao.getAll().first()
+            .filter { it.status == DownloadStatus.COMPLETED && !outputExists(it) }
+            .mapTo(mutableSetOf()) { it.id }
+    }
+
+    /** Whether the download's file can be found now. */
+    private fun outputExists(entity: DownloadEntity): Boolean {
+        entity.outputDisplayPath
+            ?.takeIf { it.isNotBlank() }
+            ?.let(::File)
+            ?.takeIf { it.isAbsolute }
+            ?.let { return it.exists() }
+        val outputUri = entity.outputUri?.takeIf { it.isNotBlank() } ?: return false
+        return runCatching {
+            DocumentFile.fromSingleUri(context, outputUri.toUri())?.exists() == true
+        }.getOrDefault(false)
     }
 
     override suspend fun enqueueDownload(request: DownloadRequest): Result<DownloadItem> {
@@ -307,6 +346,11 @@ class DownloadManagerImpl @Inject constructor(
             activeJobs.remove(id)?.cancelAndJoin()
             val entity = downloadDao.getByIdOnce(id)
             entity?.let { deleteOutput(it) }
+            // A file that is still there keeps its row, so it can be deleted again.
+            if (entity != null && outputExists(entity)) {
+                startNextQueued()
+                throw IOException("Download file could not be deleted")
+            }
             downloadDao.deleteById(id)
             validators.put(id, null)
             entity?.let { deleteLeftoverOutputs(it) }
@@ -1209,6 +1253,7 @@ class DownloadManagerImpl @Inject constructor(
 
     private companion object {
         const val MAX_RETRIES = 5
+        const val EXTERNAL_STORAGE_AUTHORITY = "com.android.externalstorage.documents"
         const val INTERRUPTED_RESUME_REASON = DownloadFailureReasonCodes.INTERRUPTED_RESUME
         const val INTERRUPTED_RESTART_REASON = DownloadFailureReasonCodes.INTERRUPTED_RESTART
         const val HOST_LOST_REASON = DownloadFailureReasonCodes.HOST_LOST

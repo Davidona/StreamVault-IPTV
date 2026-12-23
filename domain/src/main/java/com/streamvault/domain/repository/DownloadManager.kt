@@ -27,6 +27,12 @@ interface DownloadManager {
     fun observeStorageState(): Flow<DownloadStorageConfig>
 
     /**
+     * Ids of finished downloads whose file cannot be found now, for example on an unplugged drive.
+     * Nothing is changed or deleted: the file may come back.
+     */
+    suspend fun findMissingFiles(): Set<String> = emptySet()
+
+    /**
      * Enqueue a new download with the given [request].
      */
     suspend fun enqueueDownload(request: DownloadRequest): Result<DownloadItem>

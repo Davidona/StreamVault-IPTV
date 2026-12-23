@@ -98,4 +98,7 @@
   <string name="welcome_phone_title">Premium IPTV, nerede olursanız olun</string>
   <string name="welcome_phone_subtitle">Canlı kanalları, filmleri ve dizileri kendi sağlayıcınızdan izleyin. Başlamak için bir sağlayıcı ekleyin.</string>
   <string name="welcome_loading_subtitle_slow">Kitaplığınız yenileniyor. Hazır olur olmaz açılacak.</string>
+    <string name="downloads_file_missing">Dosya eksik</string>
+    <string name="downloads_delete_file_unreachable">Listeden kaldırıldı. Dosyaya erişilemedi, bu yüzden hâlâ sürücüde olabilir.</string>
+    <string name="downloads_free_space">Boş: %1$s</string>
 </resources>

@@ -98,4 +98,7 @@
   <string name="welcome_phone_title">Prémium IPTV, bárhol is vagy</string>
   <string name="welcome_phone_subtitle">Nézz élő csatornákat, filmeket és sorozatokat a saját szolgáltatódtól. A kezdéshez adj hozzá egy szolgáltatót.</string>
   <string name="welcome_loading_subtitle_slow">A könyvtárad frissítése folyamatban van. Amint elkészül, megnyílik.</string>
+    <string name="downloads_file_missing">A fájl hiányzik</string>
+    <string name="downloads_delete_file_unreachable">Eltávolítva a listáról. A fájl nem volt elérhető, ezért lehet, hogy még a meghajtón van.</string>
+    <string name="downloads_free_space">Szabad: %1$s</string>
 </resources>

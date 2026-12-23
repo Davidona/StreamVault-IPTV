@@ -98,4 +98,7 @@
   <string name="welcome_phone_title">IPTV premium, ovunque tu sia</string>
   <string name="welcome_phone_subtitle">Guarda canali in diretta, film e serie dal tuo provider. Aggiungine uno per iniziare.</string>
   <string name="welcome_loading_subtitle_slow">La tua libreria è in aggiornamento. Si aprirà non appena sarà pronta.</string>
+    <string name="downloads_file_missing">File mancante</string>
+    <string name="downloads_delete_file_unreachable">Rimosso dall\'elenco. Il file non era raggiungibile, quindi potrebbe essere ancora sull\'unità.</string>
+    <string name="downloads_free_space">Libero: %1$s</string>
 </resources>

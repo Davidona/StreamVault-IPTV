@@ -98,4 +98,7 @@
   <string name="welcome_phone_title">Premium IPTV, όπου κι αν βρίσκεστε</string>
   <string name="welcome_phone_subtitle">Παρακολουθήστε ζωντανά κανάλια, ταινίες και σειρές από τον πάροχό σας. Προσθέστε έναν πάροχο για να ξεκινήσετε.</string>
   <string name="welcome_loading_subtitle_slow">Η βιβλιοθήκη σας ανανεώνεται. Θα ανοίξει μόλις είναι έτοιμη.</string>
+    <string name="downloads_file_missing">Το αρχείο λείπει</string>
+    <string name="downloads_delete_file_unreachable">Καταργήθηκε από τη λίστα. Δεν ήταν δυνατή η πρόσβαση στο αρχείο, επομένως ίσως βρίσκεται ακόμη στη μονάδα.</string>
+    <string name="downloads_free_space">Ελεύθερα: %1$s</string>
 </resources>

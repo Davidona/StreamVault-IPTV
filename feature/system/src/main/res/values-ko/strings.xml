@@ -98,4 +98,7 @@
   <string name="welcome_phone_title">어디서나 즐기는 프리미엄 IPTV</string>
   <string name="welcome_phone_subtitle">내 제공업체의 실시간 채널, 영화, 시리즈를 시청하세요. 시작하려면 제공업체를 추가하세요.</string>
   <string name="welcome_loading_subtitle_slow">라이브러리를 새로 고치는 중입니다. 준비되는 즉시 열립니다.</string>
+    <string name="downloads_file_missing">파일 없음</string>
+    <string name="downloads_delete_file_unreachable">목록에서 삭제했습니다. 파일에 접근할 수 없어 드라이브에 남아 있을 수 있습니다.</string>
+    <string name="downloads_free_space">여유 공간: %1$s</string>
 </resources>

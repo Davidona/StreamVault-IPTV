@@ -98,4 +98,7 @@
   <string name="welcome_phone_title">Premium IPTV, waar je ook bent</string>
   <string name="welcome_phone_subtitle">Bekijk live kanalen, films en series van je eigen aanbieder. Voeg een aanbieder toe om te beginnen.</string>
   <string name="welcome_loading_subtitle_slow">Je bibliotheek wordt vernieuwd. Hij opent zodra hij klaar is.</string>
+    <string name="downloads_file_missing">Bestand ontbreekt</string>
+    <string name="downloads_delete_file_unreachable">Uit de lijst verwijderd. Het bestand was niet bereikbaar en staat mogelijk nog op de schijf.</string>
+    <string name="downloads_free_space">Vrij: %1$s</string>
 </resources>

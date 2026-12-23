@@ -100,4 +100,7 @@
   <string name="welcome_phone_title">IPTV premium, où que vous soyez</string>
   <string name="welcome_phone_subtitle">Regardez des chaînes en direct, des films et des séries depuis votre fournisseur. Ajoutez-en un pour commencer.</string>
   <string name="welcome_loading_subtitle_slow">Votre bibliothèque est en cours d\'actualisation. Elle s\'ouvrira dès qu\'elle sera prête.</string>
+    <string name="downloads_file_missing">Fichier manquant</string>
+    <string name="downloads_delete_file_unreachable">Retiré de la liste. Le fichier était inaccessible, il est donc peut-être toujours sur le support.</string>
+    <string name="downloads_free_space">Libre : %1$s</string>
 </resources>

@@ -98,4 +98,7 @@
   <string name="welcome_phone_title">高端 IPTV，随时随地</string>
   <string name="welcome_phone_subtitle">观看您自己的服务提供商的直播频道、电影和剧集。添加服务提供商即可开始。</string>
   <string name="welcome_loading_subtitle_slow">正在刷新您的资料库，准备就绪后将立即打开。</string>
+    <string name="downloads_file_missing">文件缺失</string>
+    <string name="downloads_delete_file_unreachable">已从列表中移除。无法访问该文件，因此它可能仍在存储设备上。</string>
+    <string name="downloads_free_space">可用：%1$s</string>
 </resources>
