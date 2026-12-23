@@ -709,6 +709,33 @@ class RecordingManagerImplTest {
     }
 
     @Test
+    fun `turning a series back on moves it to its next airing without a failure`(): Unit = runBlocking {
+        val dayMs = 24L * 60L * 60_000L
+        val now = System.currentTimeMillis()
+        val old = scheduledRun(
+            id = "old",
+            recurrence = RecordingRecurrence.DAILY,
+            recurringRuleId = "rule-off",
+            startMs = now - 7 * dayMs,
+            endMs = now - 7 * dayMs + 3_600_000L
+        ).copy(scheduleEnabled = false)
+        whenever(recordingRunDao.getById("old")).thenReturn(old)
+        whenever(recordingRunDao.getByStatus(RecordingStatus.SCHEDULED)).thenReturn(emptyList())
+        whenever(recordingScheduleDao.getById(old.scheduleId)).thenReturn(
+            programmeSchedule(old.scheduleId, old.scheduledStartMs, old.scheduledEndMs)
+                .copy(recurrence = RecordingRecurrence.DAILY, enabled = false)
+        )
+
+        assertThat(createManager().setScheduleEnabled("old", true)).isInstanceOf(Result.Success::class.java)
+
+        verify(recordingRunDao).update(argThat { id == "old" && status == RecordingStatus.CANCELLED })
+        verify(recordingRunDao).insert(
+            argThat { status == RecordingStatus.SCHEDULED && scheduleEnabled && scheduledEndMs > now }
+        )
+        verify(recordingRunDao, never()).update(argThat { status == RecordingStatus.FAILED })
+    }
+
+    @Test
     fun `skipOccurrence schedules the next occurrence of a recurring series`() {
         runBlocking {
             val run = scheduledRun(

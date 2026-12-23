@@ -900,7 +900,9 @@ class RecordingManagerImpl @Inject constructor(
         val now = System.currentTimeMillis()
         recordingScheduleDao.update(schedule.copy(enabled = enabled, updatedAt = now))
         recordingRunDao.update(run.copy(scheduleEnabled = enabled, updatedAt = now))
-        if (enabled && run.status == RecordingStatus.SCHEDULED) {
+        if (enabled && run.status == RecordingStatus.SCHEDULED && run.scheduledEndMs <= now) {
+            closeAiringThatPassedWhileOff(run.copy(scheduleEnabled = true))
+        } else if (enabled && run.status == RecordingStatus.SCHEDULED) {
             scheduleStartAlarmOrFail(run.id, run.scheduledStartMs)
         } else {
             alarmScheduler.cancel(run.id)
@@ -918,6 +920,25 @@ class RecordingManagerImpl @Inject constructor(
             }
         }
         Result.success(Unit)
+    }
+
+    /**
+     * An airing that ended while its schedule was off was not missed: close it without a failure
+     * or a notification and let a repeating recording go on with its next future airing.
+     */
+    private suspend fun closeAiringThatPassedWhileOff(run: RecordingRunEntity) = recordingMutex.withLock {
+        val now = System.currentTimeMillis()
+        alarmScheduler.cancel(run.id)
+        recordingRunDao.update(
+            run.copy(
+                status = RecordingStatus.CANCELLED,
+                failureReason = WINDOW_ALREADY_ENDED_REASON,
+                terminalAtMs = now,
+                endedAtMs = now,
+                updatedAt = now
+            )
+        )
+        spawnNextOccurrenceSafely(run)
     }
 
     override suspend fun updateStorageConfig(config: RecordingStorageConfig): Result<RecordingStorageState> = withContext(Dispatchers.IO) {

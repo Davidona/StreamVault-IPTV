@@ -287,6 +287,7 @@ All notable product changes are recorded in this document.
 - Scheduling the same programme a second time no longer creates a duplicate recording.
 - "Record on Wi-Fi only" now also applies to Record now, which tells you why it did not start.
 - Reminder and recording problems are no longer shown in English in other languages, and a full connection limit now offers to replace a recording.
+- Turning a recurring recording back on after a break now schedules the next airing instead of reporting a failure.
 
 ## [1.3.0]
 
