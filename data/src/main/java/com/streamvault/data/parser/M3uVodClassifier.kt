@@ -14,6 +14,7 @@ internal enum class M3uVodEvidence {
     FILE_EXTENSION,
     PATH_SEGMENT,
     LIVE_STREAM_EXTENSION,
+    XTREAM_LIVE_PATH,
     LIVE_TEXT_HINT,
     GROUP_KEYWORD,
     NAME_KEYWORD,
@@ -60,6 +61,14 @@ internal class M3uXtreamAccounts(sourceUrl: String? = null) {
         val kindIndex = segments.size - 4
         if (segments[kindIndex] != "live" && segments[kindIndex] != "movie") return
         add(parsed, segments[kindIndex + 1], segments[kindIndex + 2])
+    }
+
+    /** An extensionless `/<user>/<pass>/<streamId>` link of an account seen in this playlist. */
+    fun isKnownBareLiveStream(url: String): Boolean {
+        val parsed = runCatching { URI(url) }.getOrNull() ?: return false
+        val segments = pathSegments(parsed)
+        if (segments.size != 3 || !segments[2].all(Char::isDigit)) return false
+        return key(parsed, segments[0], segments[1]) in accounts
     }
 
     fun isKnownSeriesAccount(url: String): Boolean {
@@ -162,6 +171,11 @@ internal class M3uVodClassifier(
         }
         if (extension in rules.liveExtensions) {
             return M3uVodClassification(M3uMediaKind.LIVE, M3uVodEvidence.LIVE_STREAM_EXTENSION, 0.95f)
+        }
+
+        // Xtream's plain live link says more than a "cinema" or "kino" in its group or name.
+        if (xtreamAccounts?.isKnownBareLiveStream(entry.url) == true) {
+            return M3uVodClassification(M3uMediaKind.LIVE, M3uVodEvidence.XTREAM_LIVE_PATH, 0.9f)
         }
 
         val group = normalize(entry.groupTitle)

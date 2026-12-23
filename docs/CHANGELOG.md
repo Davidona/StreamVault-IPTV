@@ -82,6 +82,7 @@ All notable product changes are recorded in this document.
 - Adding an expired or banned account now says so instead of saving an empty source, and the account stays marked as such.
 - A series the provider uploaded again with fewer episodes now shows the new episodes instead of old ones that no longer play.
 - Playlist entries whose links differ only in a number such as ?key=101 are now all imported instead of only the first one.
+- With movie detection on, live channels such as a cinema channel are no longer moved to Movies because of their name or group.
 
 ## [1.3.0]
 
