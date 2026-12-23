@@ -137,6 +137,23 @@ class BallDontLieProviderTest {
     }
 
     @Test
+    fun `a sport with only later games gives an empty list, and a wider request still sees them`() = runTest {
+        val provider = adapter(FakeStore(config("nba"), credentials()))
+        val from = Instant.parse("2026-10-17T00:00:00Z")
+
+        // "On now" ends before the 23:00 game, "Today" on the same dates includes it.
+        val onNow = provider.events(ProviderEventRequest(from, Instant.parse("2026-10-17T18:20:00Z")))
+        val today = provider.events(ProviderEventRequest(from, Instant.parse("2026-10-18T00:00:00Z")))
+
+        val early = (onNow as SportsProviderResult.Success).value
+        assertThat(early.items).isEmpty()
+        assertThat(early.rejectedItemCount).isEqualTo(0)
+        assertThat((today as SportsProviderResult.Success).value.items.map { it.providerEventId })
+            .containsExactly("nba:15907925")
+        assertThat(paths.count { "/v1/games?" in it }).isEqualTo(1)
+    }
+
+    @Test
     fun `standings maps league columns and gates NBA standings by its own subscription tier`() = runTest {
         val epl = adapter(FakeStore(config("epl"), credentials()))
         val result = epl.standings(ProviderStandingsRequest("epl", "2026"))

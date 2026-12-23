@@ -182,6 +182,8 @@ internal class BallDontLieProvider(
                 credentials,
             )
             val now = clock.instant()
+            // Whole dates are kept; each request is cut to its own time window below, so a narrower
+            // earlier request does not decide what a later one sees.
             val cached = cache.get<ProviderBatch<ProviderEvent>>(cacheKey, now)
             if (cached != null) {
                 all += cached.items
@@ -195,7 +197,7 @@ internal class BallDontLieProvider(
                 addQueryParameter("per_page", PAGE_SIZE.toString())
                 dates.forEach { addQueryParameter("dates[]", it.toString()) }
             }
-            when (val response = pagedEvents(sport, query, dates, request.from, request.until, credentials)) {
+            when (val response = pagedEvents(sport, query, dates, credentials)) {
                 is SportsProviderResult.Failure -> return response
                 is SportsProviderResult.Success -> {
                     val batch = response.value
@@ -205,7 +207,14 @@ internal class BallDontLieProvider(
                 }
             }
         }
-        return SportsProviderResult.Success(ProviderBatch(all.distinctBy(ProviderEvent::providerEventId), rejected))
+        // A game outside the window is left out, not rejected: it is not a broken row.
+        val inWindow = all.filter { event ->
+            val start = event.eventStart
+            start == null || (!start.isBefore(request.from) && start.isBefore(request.until))
+        }
+        return SportsProviderResult.Success(
+            ProviderBatch(inWindow.distinctBy(ProviderEvent::providerEventId), rejected),
+        )
     }
 
     override suspend fun liveScores(
@@ -308,8 +317,6 @@ internal class BallDontLieProvider(
         sport: SportApi,
         firstPageUrl: HttpUrl,
         dates: List<LocalDate>,
-        from: Instant,
-        until: Instant,
         credentials: SportsProviderCredentials,
     ): SportsProviderResult<ProviderBatch<ProviderEvent>> {
         var nextCursor: String? = null
@@ -324,7 +331,7 @@ internal class BallDontLieProvider(
                     val obj = result.value
                     val rows = obj.arrayOrEmpty("data") ?: return invalidResponse()
                     when (val batch = mapProviderItems(rows, maxItems = MAX_PAGE_ITEMS) { row ->
-                        mapGame(row, sport, dates, from, until)
+                        mapGame(row, sport, dates)
                     }) {
                         is SportsProviderResult.Failure -> return batch
                         is SportsProviderResult.Success -> {
@@ -348,14 +355,11 @@ internal class BallDontLieProvider(
         element: JsonElement,
         sport: SportApi,
         requestedDates: List<LocalDate>,
-        from: Instant,
-        until: Instant,
     ): GameSnapshot {
         val obj = element.asJsonObject
         val rawId = obj.text("id")?.takeIf(NUMERIC_ID::matches) ?: throw IllegalArgumentException()
         val start = (obj.text("datetime") ?: obj.text("date"))?.let(::parseInstant)
         val rawDate = obj.text("date")?.let(::parseDate)
-        if (start != null && (start.isBefore(from) || !start.isBefore(until))) throw IllegalArgumentException()
         if (start == null && rawDate != null && rawDate !in requestedDates) throw IllegalArgumentException()
         val home = competitor(obj, sport, listOf("home_team", "homeTeam"), listOf("home_team_id", "homeTeamId"), ProviderCompetitorRole.HOME)
         val away = competitor(
@@ -408,7 +412,7 @@ internal class BallDontLieProvider(
                     ?.let { if (it.isJsonArray) it.asJsonArray.firstOrNull() else it }
                     ?: return invalidResponse()
                 val mapped = runCatching {
-                    mapGame(element, sport, emptyList(), Instant.MIN, Instant.MAX)
+                    mapGame(element, sport, emptyList())
                 }.getOrNull() ?: return invalidResponse()
                 SportsProviderResult.Success(mapped)
             }

@@ -154,6 +154,7 @@ All notable product changes are recorded in this document.
 - Very large guide files now keep the listings for your own channels, wherever they are in the file.
 - When a guide address has listings but none match your channels, the app now says so, with the number of programmes skipped, instead of calling the guide empty.
 - After you enter your own guide address for a playlist, the guide from the playlist header no longer takes priority over it.
+- With BallDontLie, opening "On now" no longer hides tonight's games under "Today", and a sport with only later games no longer makes the whole list fail.
 
 ## [1.3.0]
 
