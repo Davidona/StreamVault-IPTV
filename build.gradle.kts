@@ -43,7 +43,6 @@ tasks.register("verifyLintBaseline") {
         "data/lint-baseline.xml",
         "player/lint-baseline.xml",
         "core/ui/lint-baseline.xml",
-        "feature/catalog/lint-baseline.xml",
         "feature/live/lint-baseline.xml",
         "feature/playback/lint-baseline.xml",
         "feature/provider/lint-baseline.xml",
