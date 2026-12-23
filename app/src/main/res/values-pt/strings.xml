@@ -256,6 +256,8 @@
     <string name="db_startup_share_report">Partilhar relatório</string>
     <string name="db_damaged_title">O arquivo de dados estava danificado</string>
     <string name="db_damaged_message">O StreamVault não conseguiu ler os dados e começou vazio. Para recuperar suas playlists, favoritos e histórico, importe um backup.</string>
+    <string name="settings_reset_title">As suas definições foram repostas</string>
+    <string name="settings_reset_message">O StreamVault não conseguiu ler o ficheiro de definições, por isso as definições, incluindo o controlo parental, voltaram aos valores predefinidos. Para as recuperar, importe uma cópia de segurança.</string>
     <string name="tv_input_setup_synced_format">Os seus canais foram sincronizados. O Android TV Live TV irá usar %1$s.</string>
     <string name="tv_input_service_label">Canais em direto StreamVault</string>
     <string name="update_error_download_unavailable">A transferência da atualização não está disponível para esta versão.</string>

@@ -43,6 +43,7 @@ import com.streamvault.domain.model.AppTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 import javax.inject.Inject
+import com.streamvault.data.preferences.PreferencesCorruptionRecovery
 import com.streamvault.data.preferences.PreferencesRepository
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -145,6 +146,9 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
 
     @Inject
     lateinit var providerRepository: ProviderRepository
+
+    @Inject
+    lateinit var preferencesRecovery: PreferencesCorruptionRecovery
 
     @Inject
     internal lateinit var appStartupCoordinator: AppStartupCoordinator
@@ -384,6 +388,7 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
                                 onImmersiveRouteChanged = ::setTouchImmersive
                             )
                             DamagedDatabaseNotice()
+                            SettingsResetNotice(preferencesRecovery)
                             LaunchedEffect(Unit) {
                                 dispatchPendingExternalNavigationRequests()
                                 window.decorView.doOnPreDraw {

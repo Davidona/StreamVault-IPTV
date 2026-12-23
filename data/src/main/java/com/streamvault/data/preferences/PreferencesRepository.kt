@@ -96,6 +96,8 @@ import java.security.SecureRandom
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -144,9 +146,20 @@ class PreferencesCorruptionRecovery @Inject constructor(
     private companion object {
         const val MAX_SNAPSHOT_BYTES = 4L * 1024L * 1024L
         const val MAX_SNAPSHOTS = 3
+        const val NOTICE_MARKER = "notice-pending"
     }
 
     private val lastRecoveryAt = AtomicLong(0L)
+    private val noticeMarker get() = File(File(context.filesDir, "preference-recovery"), NOTICE_MARKER)
+    private val pendingNotice by lazy { MutableStateFlow(noticeMarker.isFile) }
+
+    /** True until the user has been told that the settings were reset. */
+    val noticePending: StateFlow<Boolean> get() = pendingNotice
+
+    fun dismissNotice() {
+        noticeMarker.delete()
+        pendingNotice.value = false
+    }
 
     fun recover(
         cause: Throwable,
@@ -184,6 +197,8 @@ class PreferencesCorruptionRecovery @Inject constructor(
                     "message=${cause.message.orEmpty().take(512)}\n"
             )
         }
+        runCatching { noticeMarker.writeText("") }
+        pendingNotice.value = true
         Log.e("PreferencesRecovery", "Preferences DataStore was corrupt; defaults restored", cause)
         return emptyPreferences()
     }

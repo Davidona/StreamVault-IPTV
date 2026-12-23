@@ -256,6 +256,8 @@
     <string name="db_startup_share_report">Udostępnij raport</string>
     <string name="db_damaged_title">Plik danych był uszkodzony</string>
     <string name="db_damaged_message">StreamVault nie mógł odczytać swoich danych i uruchomił się pusty. Aby odzyskać listy odtwarzania, ulubione i historię, zaimportuj kopię zapasową.</string>
+    <string name="settings_reset_title">Twoje ustawienia zostały zresetowane</string>
+    <string name="settings_reset_message">StreamVault nie mógł odczytać pliku ustawień, więc wróciły ustawienia domyślne, także kontroli rodzicielskiej. Aby je odzyskać, zaimportuj kopię zapasową.</string>
     <string name="tv_input_setup_synced_format">Kanały zostały zsynchronizowane. Android TV Live TV użyje źródła %1$s.</string>
     <string name="tv_input_service_label">Kanały na żywo StreamVault</string>
     <string name="update_error_download_unavailable">Pobieranie aktualizacji jest niedostępne dla tego wydania.</string>

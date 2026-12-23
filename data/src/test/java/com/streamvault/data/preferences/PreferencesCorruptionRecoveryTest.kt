@@ -46,6 +46,20 @@ class PreferencesCorruptionRecoveryTest {
         }).hasLength(1)
     }
 
+    @Test
+    fun `the reset notice stays pending across starts until it is dismissed`() {
+        val recovery = PreferencesCorruptionRecovery(context)
+        assertThat(recovery.noticePending.value).isFalse()
+
+        recovery.recover(CorruptionException("checksum"), DATASTORE_NAME)
+
+        assertThat(recovery.noticePending.value).isTrue()
+        val nextStart = PreferencesCorruptionRecovery(context)
+        assertThat(nextStart.noticePending.value).isTrue()
+        nextStart.dismissNotice()
+        assertThat(PreferencesCorruptionRecovery(context).noticePending.value).isFalse()
+    }
+
     private fun recoveryDirectory(): File = File(context.filesDir, "preference-recovery")
 
     companion object {

@@ -310,6 +310,8 @@
     <string name="db_startup_share_report">Kongsi laporan</string>
     <string name="db_damaged_title">Fail data anda telah rosak</string>
     <string name="db_damaged_message">StreamVault tidak dapat membaca datanya dan bermula dalam keadaan kosong. Untuk mendapatkan semula senarai main, kegemaran dan sejarah anda, import sandaran.</string>
+    <string name="settings_reset_title">Tetapan anda telah ditetapkan semula</string>
+    <string name="settings_reset_message">StreamVault tidak dapat membaca fail tetapannya, jadi tetapan kembali kepada lalai, termasuk kawalan ibu bapa. Untuk mendapatkannya semula, import sandaran.</string>
     <string name="tv_input_setup_synced_format">Saluran anda telah disegerakkan. Android TV Live TV akan menggunakan %1$s.</string>
     <string name="tv_input_service_label">Saluran Langsung StreamVault</string>
     <string name="update_error_download_unavailable">Muat turun kemas kini tidak tersedia untuk keluaran ini.</string>

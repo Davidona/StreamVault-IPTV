@@ -256,6 +256,8 @@
     <string name="db_startup_share_report">Κοινή χρήση αναφοράς</string>
     <string name="db_damaged_title">Το αρχείο δεδομένων ήταν κατεστραμμένο</string>
     <string name="db_damaged_message">Το StreamVault δεν μπόρεσε να διαβάσει τα δεδομένα του και ξεκίνησε κενό. Για να ανακτήσετε τις λίστες, τα αγαπημένα και το ιστορικό, εισαγάγετε ένα αντίγραφο ασφαλείας.</string>
+    <string name="settings_reset_title">Οι ρυθμίσεις σας επαναφέρθηκαν</string>
+    <string name="settings_reset_message">Το StreamVault δεν μπόρεσε να διαβάσει το αρχείο ρυθμίσεων, γι’ αυτό οι ρυθμίσεις επανήλθαν στις προεπιλογές, μαζί με τον γονικό έλεγχο. Για να τις ανακτήσετε, εισαγάγετε ένα αντίγραφο ασφαλείας.</string>
     <string name="tv_input_setup_synced_format">Τα κανάλια σας συγχρονίστηκαν. Το Android TV Live TV θα χρησιμοποιεί την πηγή %1$s.</string>
     <string name="tv_input_service_label">Ζωντανά κανάλια StreamVault</string>
     <string name="update_error_download_unavailable">Η λήψη της ενημέρωσης δεν είναι διαθέσιμη για αυτήν την έκδοση.</string>

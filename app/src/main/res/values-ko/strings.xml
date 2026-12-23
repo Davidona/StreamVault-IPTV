@@ -256,6 +256,8 @@
     <string name="db_startup_share_report">보고서 공유</string>
     <string name="db_damaged_title">데이터 파일이 손상되었습니다</string>
     <string name="db_damaged_message">StreamVault가 데이터를 읽을 수 없어 빈 상태로 시작되었습니다. 재생목록, 즐겨찾기, 기록을 되찾으려면 백업을 가져오세요.</string>
+    <string name="settings_reset_title">설정이 초기화되었습니다</string>
+    <string name="settings_reset_message">StreamVault가 설정 파일을 읽을 수 없어 자녀 보호 기능을 포함한 설정이 기본값으로 돌아갔습니다. 되돌리려면 백업을 가져오세요.</string>
     <string name="tv_input_setup_synced_format">채널이 동기화되었습니다. Android TV Live TV에서 %1$s을(를) 사용합니다.</string>
     <string name="tv_input_service_label">StreamVault 라이브 채널</string>
     <string name="update_error_download_unavailable">이 릴리스에서는 업데이트를 다운로드할 수 없습니다.</string>

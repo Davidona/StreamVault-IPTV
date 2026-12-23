@@ -309,6 +309,8 @@
     <string name="db_startup_share_report">Podijeli izvješće</string>
     <string name="db_damaged_title">Podatkovna datoteka bila je oštećena</string>
     <string name="db_damaged_message">StreamVault nije mogao pročitati svoje podatke i pokrenuo se prazan. Da biste vratili popise za reprodukciju, favorite i povijest, uvezite sigurnosnu kopiju.</string>
+    <string name="settings_reset_title">Vaše su postavke vraćene na zadano</string>
+    <string name="settings_reset_message">StreamVault nije mogao pročitati datoteku postavki, pa su postavke, uključujući roditeljski nadzor, vraćene na zadane. Da biste ih vratili, uvezite sigurnosnu kopiju.</string>
     <string name="tv_input_setup_synced_format">Vaši su kanali sinkronizirani. Android TV Live TV koristit će %1$s.</string>
     <string name="tv_input_service_label">StreamVault kanali uživo</string>
     <string name="update_error_download_unavailable">Preuzimanje ažuriranja nije dostupno za ovo izdanje.</string>

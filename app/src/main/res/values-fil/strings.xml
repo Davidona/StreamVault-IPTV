@@ -309,6 +309,8 @@
     <string name="db_startup_share_report">I-share ang ulat</string>
     <string name="db_damaged_title">Nasira ang iyong data file</string>
     <string name="db_damaged_message">Hindi mabasa ng StreamVault ang data nito kaya nagsimula itong walang laman. Para maibalik ang iyong mga playlist, paborito at history, mag-import ng backup.</string>
+    <string name="settings_reset_title">Na-reset ang iyong mga setting</string>
+    <string name="settings_reset_message">Hindi nabasa ng StreamVault ang settings file, kaya bumalik sa default ang mga setting, pati ang parental controls. Para maibalik ang mga ito, mag-import ng backup.</string>
     <string name="tv_input_setup_synced_format">Na-sync ang iyong mga channel. Gagamitin ng Android TV Live TV ang %1$s.</string>
     <string name="tv_input_service_label">Mga Live Channel ng StreamVault</string>
     <string name="update_error_download_unavailable">Hindi available ang pag-download ng update para sa release na ito.</string>

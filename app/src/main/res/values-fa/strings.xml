@@ -312,6 +312,8 @@
     <string name="db_startup_share_report">اشتراک‌گذاری گزارش</string>
     <string name="db_damaged_title">فایل داده آسیب دیده بود</string>
     <string name="db_damaged_message">StreamVault نتوانست داده‌های خود را بخواند و خالی شروع شد. برای بازگرداندن فهرست‌های پخش، علاقه‌مندی‌ها و تاریخچه، یک نسخه پشتیبان وارد کنید.</string>
+    <string name="settings_reset_title">تنظیمات شما بازنشانی شد</string>
+    <string name="settings_reset_message">StreamVault نتوانست فایل تنظیمات را بخواند، بنابراین تنظیمات، از جمله کنترل والدین، به حالت پیش‌فرض برگشته‌اند. برای بازگرداندن آن‌ها یک نسخه پشتیبان وارد کنید.</string>
     <string name="tv_input_setup_synced_format">کانال‌های شما همگام‌سازی شد. Android TV Live TV از %1$s استفاده خواهد کرد.</string>
     <string name="tv_input_service_label">کانال‌های زندهٔ StreamVault</string>
     <string name="update_error_download_unavailable">دانلود به‌روزرسانی برای این نسخه در دسترس نیست.</string>

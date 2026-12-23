@@ -256,6 +256,8 @@
     <string name="db_startup_share_report">Del rapport</string>
     <string name="db_damaged_title">Datafilen var skadet</string>
     <string name="db_damaged_message">StreamVault kunne ikke lese dataene sine og startet tom. Importer en sikkerhetskopi for å få tilbake spillelister, favoritter og historikk.</string>
+    <string name="settings_reset_title">Innstillingene dine ble tilbakestilt</string>
+    <string name="settings_reset_message">StreamVault kunne ikke lese innstillingsfilen, så innstillingene er tilbake til standard, også foreldrekontrollen. Importer en sikkerhetskopi for å få dem tilbake.</string>
     <string name="tv_input_setup_synced_format">Kanalene dine er synkronisert. Android TV Live TV bruker %1$s.</string>
     <string name="tv_input_service_label">StreamVault direktekanaler</string>
     <string name="update_error_download_unavailable">Nedlasting av oppdateringen er ikke tilgjengelig for denne utgivelsen.</string>

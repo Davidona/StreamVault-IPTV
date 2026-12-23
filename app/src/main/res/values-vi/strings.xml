@@ -256,6 +256,8 @@
     <string name="db_startup_share_report">Chia sẻ báo cáo</string>
     <string name="db_damaged_title">Tệp dữ liệu đã bị hỏng</string>
     <string name="db_damaged_message">StreamVault không đọc được dữ liệu và đã khởi động trống. Để lấy lại danh sách phát, mục yêu thích và lịch sử, hãy nhập bản sao lưu.</string>
+    <string name="settings_reset_title">Cài đặt của bạn đã được đặt lại</string>
+    <string name="settings_reset_message">StreamVault không đọc được tệp cài đặt nên mọi cài đặt, kể cả kiểm soát của phụ huynh, đã trở về mặc định. Để khôi phục, hãy nhập bản sao lưu.</string>
     <string name="tv_input_setup_synced_format">Các kênh của bạn đã được đồng bộ. Android TV Live TV sẽ dùng %1$s.</string>
     <string name="tv_input_service_label">Kênh trực tiếp StreamVault</string>
     <string name="update_error_download_unavailable">Không thể tải bản cập nhật cho phiên bản này.</string>

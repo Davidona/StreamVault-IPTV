@@ -256,6 +256,8 @@
     <string name="db_startup_share_report">Jelentés megosztása</string>
     <string name="db_damaged_title">Az adatfájl sérült volt</string>
     <string name="db_damaged_message">A StreamVault nem tudta beolvasni az adatait, ezért üresen indult. A lejátszási listák, kedvencek és előzmények visszaállításához importálj egy biztonsági mentést.</string>
+    <string name="settings_reset_title">A beállítások alaphelyzetbe álltak</string>
+    <string name="settings_reset_message">A StreamVault nem tudta beolvasni a beállításfájlt, ezért a beállítások, a szülői felügyelettel együtt, visszaálltak az alapértékekre. A visszaállításukhoz importáljon egy biztonsági mentést.</string>
     <string name="tv_input_setup_synced_format">A csatornák szinkronizálva lettek. Az Android TV Live TV ezt használja: %1$s.</string>
     <string name="tv_input_service_label">StreamVault élő csatornák</string>
     <string name="update_error_download_unavailable">A frissítés letöltése nem érhető el ehhez a kiadáshoz.</string>

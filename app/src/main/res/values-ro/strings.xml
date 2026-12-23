@@ -256,6 +256,8 @@
     <string name="db_startup_share_report">Distribuie raportul</string>
     <string name="db_damaged_title">Fișierul de date era deteriorat</string>
     <string name="db_damaged_message">StreamVault nu și-a putut citi datele și a pornit gol. Pentru a recupera listele de redare, favoritele și istoricul, importați o copie de rezervă.</string>
+    <string name="settings_reset_title">Setările dvs. au fost resetate</string>
+    <string name="settings_reset_message">StreamVault nu a putut citi fișierul de setări, așa că setările, inclusiv controlul parental, au revenit la valorile implicite. Pentru a le recupera, importați o copie de rezervă.</string>
     <string name="tv_input_setup_synced_format">Canalele tale au fost sincronizate. Android TV Live TV va folosi %1$s.</string>
     <string name="tv_input_service_label">Canale live StreamVault</string>
     <string name="update_error_download_unavailable">Descărcarea actualizării nu este disponibilă pentru această versiune.</string>

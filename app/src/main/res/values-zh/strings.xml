@@ -256,6 +256,8 @@
     <string name="db_startup_share_report">分享报告</string>
     <string name="db_damaged_title">数据文件已损坏</string>
     <string name="db_damaged_message">StreamVault 无法读取数据，已以空白状态启动。如需找回播放列表、收藏和历史记录，请导入备份。</string>
+    <string name="settings_reset_title">设置已重置</string>
+    <string name="settings_reset_message">StreamVault 无法读取设置文件，因此包括家长控制在内的设置已恢复为默认值。要找回它们，请导入备份。</string>
     <string name="tv_input_setup_synced_format">频道已同步。Android TV Live TV 将使用 %1$s。</string>
     <string name="tv_input_service_label">StreamVault 直播频道</string>
     <string name="update_error_download_unavailable">此版本无法下载更新。</string>

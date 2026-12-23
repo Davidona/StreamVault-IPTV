@@ -365,6 +365,7 @@ All notable product changes are recorded in this document.
 - A backup no longer fails because one locked episode has lost its series.
 - The "auto-hide categories" switch, which did nothing on phones, is no longer shown there.
 - Turning off name-based adult detection now also applies when opening a title, and tells you to refresh the provider.
+- If the settings file is damaged and everything goes back to defaults, the app now tells you instead of doing it silently.
 
 ## [1.3.0]
 

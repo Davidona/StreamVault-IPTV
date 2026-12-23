@@ -256,6 +256,8 @@
     <string name="db_startup_share_report">Поділитися звітом</string>
     <string name="db_damaged_title">Файл даних був пошкоджений</string>
     <string name="db_damaged_message">StreamVault не зміг прочитати свої дані й запустився порожнім. Щоб повернути плейлисти, обране та історію, імпортуйте резервну копію.</string>
+    <string name="settings_reset_title">Ваші налаштування скинуто</string>
+    <string name="settings_reset_message">StreamVault не зміг прочитати файл налаштувань, тому налаштування, зокрема батьківський контроль, повернулися до типових. Щоб відновити їх, імпортуйте резервну копію.</string>
     <string name="tv_input_setup_synced_format">Канали синхронізовано. Android TV Live TV використовуватиме джерело %1$s.</string>
     <string name="tv_input_service_label">Прямі ефіри StreamVault</string>
     <string name="update_error_download_unavailable">Завантаження оновлення недоступне для цього випуску.</string>

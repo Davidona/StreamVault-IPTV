@@ -310,6 +310,8 @@
     <string name="db_startup_share_report">Share report</string>
     <string name="db_damaged_title">Your data file was damaged</string>
     <string name="db_damaged_message">StreamVault could not read its data and started empty. To get your playlists, favorites and history back, import a backup.</string>
+    <string name="settings_reset_title">Your settings were reset</string>
+    <string name="settings_reset_message">StreamVault could not read its settings file, so settings are back to their defaults, including parental controls. To get them back, import a backup.</string>
     <string name="tv_input_setup_synced_format">Your channels were synced. Android TV Live TV will use %1$s.</string>
     <string name="tv_input_service_label">StreamVault Live Channels</string>
     <string name="update_error_download_unavailable">Update download is unavailable for this release.</string>

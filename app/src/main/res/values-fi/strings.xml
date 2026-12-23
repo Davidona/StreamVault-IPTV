@@ -256,6 +256,8 @@
     <string name="db_startup_share_report">Jaa raportti</string>
     <string name="db_damaged_title">Tietotiedosto oli vaurioitunut</string>
     <string name="db_damaged_message">StreamVault ei voinut lukea tietojaan ja käynnistyi tyhjänä. Saat soittolistat, suosikit ja historian takaisin tuomalla varmuuskopion.</string>
+    <string name="settings_reset_title">Asetuksesi nollattiin</string>
+    <string name="settings_reset_message">StreamVault ei voinut lukea asetustiedostoa, joten asetukset, myös lapsilukko, palautettiin oletusarvoihin. Saat ne takaisin tuomalla varmuuskopion.</string>
     <string name="tv_input_setup_synced_format">Kanavasi synkronoitiin. Android TV Live TV käyttää lähdettä %1$s.</string>
     <string name="tv_input_service_label">StreamVaultin live-kanavat</string>
     <string name="update_error_download_unavailable">Päivityksen lataus ei ole käytettävissä tälle versiolle.</string>

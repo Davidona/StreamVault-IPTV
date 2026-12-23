@@ -309,6 +309,8 @@
     <string name="db_startup_share_report">Ndaj raportin</string>
     <string name="db_damaged_title">Skedari i të dhënave ishte i dëmtuar</string>
     <string name="db_damaged_message">StreamVault nuk mundi t\'i lexojë të dhënat dhe u nis bosh. Për të rikthyer listat, të preferuarat dhe historikun, importoni një kopje rezervë.</string>
+    <string name="settings_reset_title">Cilësimet tuaja u rivendosën</string>
+    <string name="settings_reset_message">StreamVault nuk mundi ta lexonte skedarin e cilësimeve, prandaj cilësimet, përfshirë kontrollin prindëror, u kthyen në ato të parazgjedhura. Për t\'i rikthyer, importoni një kopje rezervë.</string>
     <string name="tv_input_setup_synced_format">Kanalet tuaja u sinkronizuan. Android TV Live TV do të përdorë %1$s.</string>
     <string name="tv_input_service_label">Kanalet live të StreamVault</string>
     <string name="update_error_download_unavailable">Shkarkimi i përditësimit nuk është i disponueshëm për këtë version.</string>
