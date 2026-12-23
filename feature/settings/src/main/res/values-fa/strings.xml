@@ -1184,6 +1184,7 @@
     <string name="settings_speedtest_http_error">سرور با HTTP %1$d پاسخ داد</string>
     <string name="settings_speedtest_no_data">سرور آزمایش هیچ داده‌ای برنگرداند</string>
     <string name="settings_msg_xtream_text_decoding_changed">رمزگشایی متن Xtream تغییر کرد. هر ارائه‌دهنده Xtream را یک بار بازخوانی کنید تا عنوان‌ها دوباره درون‌ریزی شوند.</string>
+    <string name="settings_msg_adult_detection_changed">تشخیص محتوای بزرگسالان تغییر کرد. هر ارائه‌دهنده Xtream را یک بار تازه‌سازی کنید تا عنوان‌ها دوباره وارد شوند.</string>
     <string name="settings_recording_failure_time_limit">به دلیل محدودیت روزانه ۶ ساعته Android برای ضبط در پس‌زمینه زودتر متوقف شد.</string>
     <string name="settings_recording_failure_interrupted">ضبط قطع شد. فقط بخش پیش از قطع ذخیره شد.</string>
     <string name="settings_recording_failure_stopped_before_data">پیش از دریافت هر داده‌ای متوقف شد.</string>

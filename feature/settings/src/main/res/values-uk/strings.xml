@@ -1192,6 +1192,7 @@
     <string name="settings_speedtest_http_error">Сервер відповів кодом HTTP %1$d</string>
     <string name="settings_speedtest_no_data">Тестовий сервер не повернув даних</string>
     <string name="settings_msg_xtream_text_decoding_changed">Декодування тексту Xtream змінено. Один раз оновіть кожного постачальника Xtream, щоб повторно імпортувати назви.</string>
+    <string name="settings_msg_adult_detection_changed">Визначення вмісту для дорослих змінено. Оновіть один раз кожного постачальника Xtream, щоб повторно імпортувати назви.</string>
     <string name="settings_recording_failure_time_limit">Зупинено достроково через добовий ліміт Android у 6 годин на запис у фоновому режимі.</string>
     <string name="settings_recording_failure_interrupted">Запис було перервано. Збережено лише частину до переривання.</string>
     <string name="settings_recording_failure_stopped_before_data">Зупинено до отримання будь-яких даних.</string>

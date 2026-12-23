@@ -1190,6 +1190,7 @@
     <string name="settings_speedtest_http_error">Server odpovedal kódom HTTP %1$d</string>
     <string name="settings_speedtest_no_data">Testovací server nevrátil žiadne údaje</string>
     <string name="settings_msg_xtream_text_decoding_changed">Dekódovanie textu Xtream sa zmenilo. Raz obnovte každého poskytovateľa Xtream, aby sa názvy znova importovali.</string>
+    <string name="settings_msg_adult_detection_changed">Detekcia obsahu pre dospelých sa zmenila. Obnovte raz každého poskytovateľa Xtream, aby sa tituly znova importovali.</string>
     <string name="settings_recording_failure_time_limit">Predčasne zastavené denným limitom Androidu 6 hodín na nahrávanie na pozadí.</string>
     <string name="settings_recording_failure_interrupted">Nahrávanie bolo prerušené. Uložila sa iba časť pred prerušením.</string>
     <string name="settings_recording_failure_stopped_before_data">Zastavené skôr, než sa niečo prijalo.</string>

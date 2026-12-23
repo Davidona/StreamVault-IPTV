@@ -1186,6 +1186,7 @@
     <string name="settings_speedtest_http_error">A kiszolgáló HTTP %1$d kóddal válaszolt</string>
     <string name="settings_speedtest_no_data">A tesztkiszolgáló nem adott vissza adatot</string>
     <string name="settings_msg_xtream_text_decoding_changed">Az Xtream szövegdekódolása megváltozott. Frissítsd egyszer az összes Xtream-szolgáltatót a címek újraimportálásához.</string>
+    <string name="settings_msg_adult_detection_changed">A felnőtt tartalmak felismerése megváltozott. Frissítse egyszer mindegyik Xtream-szolgáltatót a címek újraimportálásához.</string>
     <string name="settings_recording_failure_time_limit">Idő előtt leállítva az Android napi 6 órás háttérfelvételi korlátja miatt.</string>
     <string name="settings_recording_failure_interrupted">A felvétel megszakadt. Csak a megszakítás előtti rész lett mentve.</string>
     <string name="settings_recording_failure_stopped_before_data">Leállítva, mielőtt bármi megérkezett volna.</string>

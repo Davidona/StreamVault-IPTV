@@ -1186,6 +1186,7 @@
     <string name="settings_speedtest_http_error">Servern svarade med HTTP %1$d</string>
     <string name="settings_speedtest_no_data">Testservern returnerade inga data</string>
     <string name="settings_msg_xtream_text_decoding_changed">Xtream-textavkodningen har ändrats. Uppdatera varje Xtream-leverantör en gång för att importera titlarna igen.</string>
+    <string name="settings_msg_adult_detection_changed">Identifieringen av vuxeninnehåll har ändrats. Uppdatera varje Xtream-leverantör en gång för att importera titlarna igen.</string>
     <string name="settings_recording_failure_time_limit">Stoppades i förtid av Androids dagliga gräns på 6 timmar för inspelning i bakgrunden.</string>
     <string name="settings_recording_failure_interrupted">Inspelningen avbröts. Endast delen före avbrottet sparades.</string>
     <string name="settings_recording_failure_stopped_before_data">Stoppades innan något hade tagits emot.</string>

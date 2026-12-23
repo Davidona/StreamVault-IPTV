@@ -1463,6 +1463,10 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             val current = _uiState.value.useXtreamTextClassification
             preferencesRepository.setUseXtreamTextClassification(!current)
+            preferencesRepository.bumpXtreamTextImportGeneration()
+            _uiState.update {
+                it.copy(userMessage = appContext.getString(R.string.settings_msg_adult_detection_changed))
+            }
         }
     }
 

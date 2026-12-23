@@ -1184,6 +1184,7 @@
     <string name="settings_speedtest_http_error">サーバーがHTTP %1$dで応答しました</string>
     <string name="settings_speedtest_no_data">テストサーバーからデータが返されませんでした</string>
     <string name="settings_msg_xtream_text_decoding_changed">Xtreamのテキストデコードが変更されました。タイトルを再インポートするには、各Xtreamプロバイダーを一度更新してください。</string>
+    <string name="settings_msg_adult_detection_changed">成人向けコンテンツの判定が変更されました。各Xtreamプロバイダーを一度更新してタイトルを再インポートしてください。</string>
     <string name="settings_recording_failure_time_limit">バックグラウンド録画に対する Android の 1 日 6 時間の上限により途中で停止しました。</string>
     <string name="settings_recording_failure_interrupted">録画が中断されました。中断前の部分のみ保存されました。</string>
     <string name="settings_recording_failure_stopped_before_data">何も受信しないうちに停止しました。</string>

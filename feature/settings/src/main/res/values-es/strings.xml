@@ -1182,6 +1182,7 @@
     <string name="settings_speedtest_http_error">El servidor respondió con HTTP %1$d</string>
     <string name="settings_speedtest_no_data">El servidor de prueba no devolvió datos</string>
     <string name="settings_msg_xtream_text_decoding_changed">Cambió la decodificación de texto de Xtream. Actualiza cada proveedor Xtream una vez para volver a importar los títulos.</string>
+    <string name="settings_msg_adult_detection_changed">Ha cambiado la detección de contenido para adultos. Actualiza cada proveedor Xtream una vez para volver a importar los títulos.</string>
     <string name="settings_recording_failure_time_limit">Detenida antes de tiempo por el límite diario de Android de 6 horas para grabar en segundo plano.</string>
     <string name="settings_recording_failure_interrupted">La grabación se interrumpió. Solo se guardó la parte anterior a la interrupción.</string>
     <string name="settings_recording_failure_stopped_before_data">Detenida antes de recibir ningún dato.</string>

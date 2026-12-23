@@ -1182,6 +1182,7 @@
     <string name="settings_speedtest_http_error">服务器返回 HTTP %1$d</string>
     <string name="settings_speedtest_no_data">测试服务器未返回数据</string>
     <string name="settings_msg_xtream_text_decoding_changed">Xtream 文本解码方式已更改。请将每个 Xtream 提供商刷新一次以重新导入标题。</string>
+    <string name="settings_msg_adult_detection_changed">成人内容识别方式已更改。请将每个 Xtream 提供商刷新一次以重新导入内容。</string>
     <string name="settings_recording_failure_time_limit">因 Android 后台录制每天 6 小时的上限而提前停止。</string>
     <string name="settings_recording_failure_interrupted">录制被中断，仅保存了中断前的部分。</string>
     <string name="settings_recording_failure_stopped_before_data">尚未接收到任何数据就已停止。</string>

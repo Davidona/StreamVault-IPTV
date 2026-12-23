@@ -1181,6 +1181,7 @@
     <string name="settings_speedtest_http_error">เซิร์ฟเวอร์ตอบกลับด้วย HTTP %1$d</string>
     <string name="settings_speedtest_no_data">เซิร์ฟเวอร์ทดสอบไม่ส่งข้อมูลกลับมา</string>
     <string name="settings_msg_xtream_text_decoding_changed">เปลี่ยนการถอดรหัสข้อความของ Xtream แล้ว รีเฟรชผู้ให้บริการ Xtream แต่ละรายหนึ่งครั้งเพื่อนำเข้าชื่อเรื่องอีกครั้ง</string>
+    <string name="settings_msg_adult_detection_changed">การตรวจจับเนื้อหาสำหรับผู้ใหญ่เปลี่ยนไป รีเฟรชผู้ให้บริการ Xtream แต่ละรายหนึ่งครั้งเพื่อนำเข้ารายการใหม่</string>
     <string name="settings_recording_failure_time_limit">หยุดก่อนกำหนดเนื่องจากขีดจำกัดรายวัน 6 ชั่วโมงของ Android สำหรับการบันทึกในเบื้องหลัง</string>
     <string name="settings_recording_failure_interrupted">การบันทึกถูกขัดจังหวะ บันทึกไว้เฉพาะส่วนก่อนการขัดจังหวะ</string>
     <string name="settings_recording_failure_stopped_before_data">หยุดก่อนได้รับข้อมูลใด ๆ</string>

@@ -1186,6 +1186,7 @@
     <string name="settings_speedtest_http_error">Sunucu HTTP %1$d ile yanıt verdi</string>
     <string name="settings_speedtest_no_data">Test sunucusu veri döndürmedi</string>
     <string name="settings_msg_xtream_text_decoding_changed">Xtream metin çözme yöntemi değişti. Başlıkları yeniden içe aktarmak için her Xtream sağlayıcısını bir kez yenileyin.</string>
+    <string name="settings_msg_adult_detection_changed">Yetişkin içerik algılama değişti. Başlıkları yeniden içe aktarmak için her Xtream sağlayıcısını bir kez yenileyin.</string>
     <string name="settings_recording_failure_time_limit">Arka planda kayıt için Android\'in günlük 6 saatlik sınırı nedeniyle erken durduruldu.</string>
     <string name="settings_recording_failure_interrupted">Kayıt kesintiye uğradı. Yalnızca kesintiden önceki bölüm kaydedildi.</string>
     <string name="settings_recording_failure_stopped_before_data">Hiçbir veri alınmadan durduruldu.</string>

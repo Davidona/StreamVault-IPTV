@@ -364,6 +364,7 @@ All notable product changes are recorded in this document.
 - History restored from a backup after "Clear history" now also comes back on your other synced devices.
 - A backup no longer fails because one locked episode has lost its series.
 - The "auto-hide categories" switch, which did nothing on phones, is no longer shown there.
+- Turning off name-based adult detection now also applies when opening a title, and tells you to refresh the provider.
 
 ## [1.3.0]
 

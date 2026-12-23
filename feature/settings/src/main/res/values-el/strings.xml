@@ -1186,6 +1186,7 @@
     <string name="settings_speedtest_http_error">Ο διακομιστής απάντησε με HTTP %1$d</string>
     <string name="settings_speedtest_no_data">Ο διακομιστής δοκιμής δεν επέστρεψε δεδομένα</string>
     <string name="settings_msg_xtream_text_decoding_changed">Η αποκωδικοποίηση κειμένου Xtream άλλαξε. Ανανεώστε κάθε πάροχο Xtream μία φορά για να εισαχθούν ξανά οι τίτλοι.</string>
+    <string name="settings_msg_adult_detection_changed">Η ανίχνευση περιεχομένου για ενηλίκους άλλαξε. Ανανεώστε μία φορά κάθε πάροχο Xtream για να εισαχθούν ξανά οι τίτλοι.</string>
     <string name="settings_recording_failure_time_limit">Σταμάτησε νωρίτερα λόγω του ημερήσιου ορίου 6 ωρών του Android για εγγραφή στο παρασκήνιο.</string>
     <string name="settings_recording_failure_interrupted">Η εγγραφή διακόπηκε. Αποθηκεύτηκε μόνο το τμήμα πριν από τη διακοπή.</string>
     <string name="settings_recording_failure_stopped_before_data">Σταμάτησε πριν ληφθεί οτιδήποτε.</string>

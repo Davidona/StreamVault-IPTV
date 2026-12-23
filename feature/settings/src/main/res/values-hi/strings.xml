@@ -1184,6 +1184,7 @@
     <string name="settings_speedtest_http_error">सर्वर ने HTTP %1$d के साथ उत्तर दिया</string>
     <string name="settings_speedtest_no_data">परीक्षण सर्वर ने कोई डेटा नहीं लौटाया</string>
     <string name="settings_msg_xtream_text_decoding_changed">Xtream टेक्स्ट डिकोडिंग बदल गई है। शीर्षक दोबारा आयात करने के लिए हर Xtream प्रदाता को एक बार रीफ़्रेश करें।</string>
+    <string name="settings_msg_adult_detection_changed">वयस्क सामग्री की पहचान बदल गई है। शीर्षक फिर से आयात करने के लिए हर Xtream प्रदाता को एक बार रीफ़्रेश करें।</string>
     <string name="settings_recording_failure_time_limit">बैकग्राउंड रिकॉर्डिंग के लिए Android की 6 घंटे की दैनिक सीमा के कारण समय से पहले रोकी गई।</string>
     <string name="settings_recording_failure_interrupted">रिकॉर्डिंग बाधित हो गई। रुकावट से पहले का हिस्सा ही सहेजा गया।</string>
     <string name="settings_recording_failure_stopped_before_data">कुछ भी प्राप्त होने से पहले रोकी गई।</string>

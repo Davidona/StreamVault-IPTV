@@ -1186,6 +1186,7 @@
     <string name="settings_speedtest_http_error">Palvelin vastasi koodilla HTTP %1$d</string>
     <string name="settings_speedtest_no_data">Testipalvelin ei palauttanut tietoja</string>
     <string name="settings_msg_xtream_text_decoding_changed">Xtream-tekstin dekoodaus muuttui. Virkistä jokainen Xtream-palveluntarjoaja kerran, jotta nimet tuodaan uudelleen.</string>
+    <string name="settings_msg_adult_detection_changed">Aikuissisällön tunnistus muuttui. Päivitä jokainen Xtream-palveluntarjoaja kerran, jotta nimikkeet tuodaan uudelleen.</string>
     <string name="settings_recording_failure_time_limit">Pysäytetty ennenaikaisesti Androidin päivittäisen 6 tunnin taustatallennusrajan vuoksi.</string>
     <string name="settings_recording_failure_interrupted">Tallennus keskeytyi. Vain keskeytystä edeltävä osa tallennettiin.</string>
     <string name="settings_recording_failure_stopped_before_data">Pysäytetty ennen kuin mitään vastaanotettiin.</string>

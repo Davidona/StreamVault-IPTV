@@ -1187,6 +1187,7 @@
     <string name="settings_speedtest_http_error">Poslužitelj je odgovorio s HTTP %1$d</string>
     <string name="settings_speedtest_no_data">Testni poslužitelj nije vratio podatke</string>
     <string name="settings_msg_xtream_text_decoding_changed">Dekodiranje teksta za Xtream promijenjeno je. Jednom osvježite svakog Xtream pružatelja kako bi se naslovi ponovno uvezli.</string>
+    <string name="settings_msg_adult_detection_changed">Prepoznavanje sadržaja za odrasle promijenjeno je. Osvježite svakog Xtream davatelja jednom kako biste ponovno uvezli naslove.</string>
     <string name="settings_recording_failure_time_limit">Prijevremeno zaustavljeno zbog Androidova dnevnog ograničenja od 6 sati za snimanje u pozadini.</string>
     <string name="settings_recording_failure_interrupted">Snimanje je prekinuto. Spremljen je samo dio prije prekida.</string>
     <string name="settings_recording_failure_stopped_before_data">Zaustavljeno prije nego što je išta primljeno.</string>

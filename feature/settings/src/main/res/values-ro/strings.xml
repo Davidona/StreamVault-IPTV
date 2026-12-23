@@ -1189,6 +1189,7 @@
     <string name="settings_speedtest_http_error">Serverul a răspuns cu HTTP %1$d</string>
     <string name="settings_speedtest_no_data">Serverul de testare nu a returnat date</string>
     <string name="settings_msg_xtream_text_decoding_changed">Decodarea textului Xtream s-a schimbat. Reîmprospătați fiecare furnizor Xtream o dată pentru a reimporta titlurile.</string>
+    <string name="settings_msg_adult_detection_changed">Detectarea conținutului pentru adulți s-a schimbat. Reîmprospătați o dată fiecare furnizor Xtream pentru a importa din nou titlurile.</string>
     <string name="settings_recording_failure_time_limit">Oprită prematur de limita zilnică Android de 6 ore pentru înregistrarea în fundal.</string>
     <string name="settings_recording_failure_interrupted">Înregistrarea a fost întreruptă. S-a salvat doar partea de dinaintea întreruperii.</string>
     <string name="settings_recording_failure_stopped_before_data">Oprită înainte de a se primi ceva.</string>

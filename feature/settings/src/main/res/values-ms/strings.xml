@@ -1181,6 +1181,7 @@
     <string name="settings_speedtest_http_error">Pelayan membalas dengan HTTP %1$d</string>
     <string name="settings_speedtest_no_data">Pelayan ujian tidak mengembalikan data</string>
     <string name="settings_msg_xtream_text_decoding_changed">Penyahkodan teks Xtream telah berubah. Segarkan setiap pembekal Xtream sekali untuk mengimport semula tajuk.</string>
+    <string name="settings_msg_adult_detection_changed">Pengesanan kandungan dewasa telah berubah. Muat semula setiap penyedia Xtream sekali untuk mengimport semula tajuk.</string>
     <string name="settings_recording_failure_time_limit">Dihentikan awal oleh had harian Android sebanyak 6 jam untuk rakaman di latar belakang.</string>
     <string name="settings_recording_failure_interrupted">Rakaman terganggu. Hanya bahagian sebelum gangguan disimpan.</string>
     <string name="settings_recording_failure_stopped_before_data">Dihentikan sebelum apa-apa diterima.</string>

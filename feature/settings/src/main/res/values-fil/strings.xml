@@ -1184,6 +1184,7 @@
     <string name="settings_speedtest_http_error">Tumugon ang server ng HTTP %1$d</string>
     <string name="settings_speedtest_no_data">Walang ibinalik na data ang test server</string>
     <string name="settings_msg_xtream_text_decoding_changed">Nagbago ang pag-decode ng text ng Xtream. I-refresh nang isang beses ang bawat Xtream provider para ma-import muli ang mga pamagat.</string>
+    <string name="settings_msg_adult_detection_changed">Nagbago ang pagtukoy sa pang-adult na content. I-refresh nang isang beses ang bawat Xtream provider para ma-import muli ang mga title.</string>
     <string name="settings_recording_failure_time_limit">Maagang itinigil dahil sa 6 na oras na pang-araw-araw na limitasyon ng Android para sa pag-record sa background.</string>
     <string name="settings_recording_failure_interrupted">Naantala ang recording. Ang bahagi lang bago ang pagkaantala ang na-save.</string>
     <string name="settings_recording_failure_stopped_before_data">Itinigil bago pa may natanggap.</string>
