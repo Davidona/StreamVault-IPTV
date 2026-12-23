@@ -137,6 +137,44 @@ class CastBridgeMuxPipelineTest {
     }
 
     @Test
+    fun `old-position samples after a seek request do not reach the new vod segments`() {
+        val vodStore = CastBridgeSegmentStore(CastBridgeSegmentStore.Mode.Vod(120_000_000L, 6_000_000L, waitMs = 0L))
+        val vod = CastBridgeMuxPipeline(vodStore, SegmentationPolicy.Vod(6_000_000L, 10), onFailure = { failures += it })
+        fun feedVod(fromUs: Long, untilUs: Long) {
+            var videoUs = fromUs
+            var audioUs = fromUs
+            var frame = 0
+            while (videoUs < untilUs || audioUs < untilUs) {
+                if (audioUs <= videoUs) {
+                    vod.onAudioFrame(audioUs, ByteArray(20) { 3 })
+                    audioUs += 21_333
+                } else {
+                    vod.onVideoSample(videoUs, frame % 25 == 0, annexBFrame(frame % 25 == 0))
+                    videoUs += 40_000
+                    frame++
+                }
+            }
+        }
+        vod.onVideoFormat(testVideoFormat())
+        vod.onAudioFormat(testAudioFormat())
+        feedVod(fromUs = 60_000_000L, untilUs = 62_000_000L)
+
+        vod.requestRestart(discontinuity = false, newPolicy = SegmentationPolicy.Vod(6_000_000L, 1))
+        // The player has not sought yet.
+        feedVod(fromUs = 62_000_000L, untilUs = 64_000_000L)
+        vod.onPositionReset()
+        feedVod(fromUs = 6_000_000L, untilUs = 13_000_000L)
+
+        assertThat(failures).isEmpty()
+        val tracks = parseFmp4InitTracks(vodStore.read(BRIDGE_VOD_INIT_NAME)!!.body)
+        val videoTrack = tracks.first { it.handler == Fmp4Handler.VIDEO }
+        val first = parseFragment(vodStore.read(vodSegmentName(1))!!.body)
+            .trafs.first { it.trackId == videoTrack.trackId }
+        assertThat(first.baseDecodeTime).isEqualTo(6L * videoTrack.timescale)
+        assertThat(first.trun.sampleCount).isEqualTo(150)
+    }
+
+    @Test
     fun `a restart continues the timeline after a discontinuity`() {
         pipeline.onVideoFormat(testVideoFormat())
         pipeline.onAudioFormat(testAudioFormat())

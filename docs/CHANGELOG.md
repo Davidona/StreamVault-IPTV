@@ -218,6 +218,7 @@ All notable product changes are recorded in this document.
 - When the TV cannot play a stream your phone converted for it, the app now tells you and continues on the phone instead of leaving both silent.
 - When the TV can no longer read a stream your phone converts for it, for example after you leave home, the phone now stops downloading it after a few minutes.
 - A converted live channel no longer freezes on the TV when the source restarts in the middle of the stream.
+- Seeking on the TV in a converted movie no longer sometimes stops the conversion or shows the wrong part.
 
 ## [1.3.0]
 

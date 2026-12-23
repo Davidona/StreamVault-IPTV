@@ -13,8 +13,8 @@ import java.nio.ByteBuffer
 /**
  * Turns passed-through video samples and AAC frames into fMP4 HLS segments in [store].
  *
- * Everything runs on the bridge player's playback thread: the video renderer and the AAC sink
- * both call in from there.
+ * The video renderer and the AAC sink call in from the bridge player's playback thread. Another
+ * thread only asks for a new timeline with [requestRestart], which the playback thread applies.
  */
 internal class CastBridgeMuxPipeline(
     private val store: CastBridgeSegmentStore,
@@ -41,11 +41,14 @@ internal class CastBridgeMuxPipeline(
     private var segmenter = CastBridgeSegmenter(policy, ::onSegment)
     private val dtsAssigner = VideoDtsAssigner(emit = ::onTimedVideo)
     private var failed = false
+    private var pendingRestart: PendingRestart? = null
 
     private class InitTracks(val video: Fmp4TrackInfo, val audio: Fmp4TrackInfo)
+    private class PendingRestart(val discontinuity: Boolean, val policy: SegmentationPolicy)
 
     val isHevc: Boolean get() = videoFormat?.sampleMimeType == MimeTypes.VIDEO_H265
 
+    @Synchronized
     fun onVideoFormat(format: Format) {
         val previous = videoFormat
         videoFormat = format
@@ -55,6 +58,7 @@ internal class CastBridgeMuxPipeline(
         }
     }
 
+    @Synchronized
     fun onAudioFormat(format: Format) {
         val previous = audioFormat
         audioFormat = format
@@ -64,8 +68,10 @@ internal class CastBridgeMuxPipeline(
         if (initTracks == null) maybeBuildInit()
     }
 
+    @Synchronized
     fun onVideoSample(ptsUs: Long, isKeyFrame: Boolean, data: ByteArray) {
-        if (failed) return
+        // While a restart waits, the player has not moved yet: these samples are the old position's.
+        if (failed || pendingRestart != null) return
         val converted = annexBToLengthPrefixed(data, isHevc)
         // A delimiter-only or parameter-set-only unit is not a frame; it would also give the next
         // frame a 1-tick decode slot.
@@ -80,8 +86,9 @@ internal class CastBridgeMuxPipeline(
         dtsAssigner.push(ptsUs, isKeyFrame, converted)
     }
 
+    @Synchronized
     fun onAudioFrame(ptsUs: Long, data: ByteArray) {
-        if (failed) return
+        if (failed || pendingRestart != null) return
         // Audio still in the encoder from before a jump back would block all audio that follows it.
         if (policy is SegmentationPolicy.Live && latestVideoPtsUs != Long.MIN_VALUE &&
             ptsUs - latestVideoPtsUs > MAX_AUDIO_LEAD_US
@@ -97,7 +104,9 @@ internal class CastBridgeMuxPipeline(
         segmenter.onAudio(sample)
     }
 
+    @Synchronized
     fun onEndOfStream() {
+        if (pendingRestart != null) return
         dtsAssigner.flush()
         segmenter.finish()
     }
@@ -106,7 +115,9 @@ internal class CastBridgeMuxPipeline(
      * Starts a new timeline: after a source restart (live) or a seek to another segment (VOD).
      * Pending samples are dropped; the next segment starts at the next keyframe.
      */
+    @Synchronized
     fun restartTimeline(discontinuity: Boolean, newPolicy: SegmentationPolicy = policy) {
+        pendingRestart = null
         policy = newPolicy
         latestVideoPtsUs = Long.MIN_VALUE
         dtsAssigner.reset()
@@ -120,6 +131,34 @@ internal class CastBridgeMuxPipeline(
         }
         if (initTracks != null && !initMatchesCurrentFormats()) {
             initTracks = null
+        }
+    }
+
+    /**
+     * Asks for a new timeline from any thread, before the player seeks or prepares again. Samples
+     * are dropped until the playback thread applies it with [applyPendingRestart].
+     */
+    @Synchronized
+    fun requestRestart(discontinuity: Boolean, newPolicy: SegmentationPolicy? = null) {
+        val earlier = pendingRestart
+        pendingRestart = PendingRestart(
+            discontinuity = discontinuity || earlier?.discontinuity == true,
+            policy = newPolicy ?: earlier?.policy ?: policy
+        )
+    }
+
+    @Synchronized
+    fun applyPendingRestart() {
+        pendingRestart?.let { restartTimeline(it.discontinuity, it.policy) }
+    }
+
+    /** The player jumped (playback thread): what was collected for a VOD segment no longer fits. */
+    @Synchronized
+    fun onPositionReset() {
+        if (pendingRestart != null) {
+            applyPendingRestart()
+        } else if (policy is SegmentationPolicy.Vod) {
+            restartTimeline(discontinuity = false)
         }
     }
 

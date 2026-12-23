@@ -98,7 +98,7 @@ private class Media3CastBridgeSession(
         override fun onVideoSample(mediaTimeUs: Long, isKeyFrame: Boolean, data: ByteArray) =
             pipeline.onVideoSample(mediaTimeUs, isKeyFrame, data)
         override fun onVideoEnded() = Unit
-        override fun onVideoPositionReset() = Unit
+        override fun onVideoPositionReset() = pipeline.onPositionReset()
     }
 
     private val audioOutput = object : AacFrameOutput {
@@ -293,7 +293,7 @@ private class Media3CastBridgeSession(
         val delayMs = RETRY_BASE_DELAY_MS shl (retries - 1)
         handler.postDelayed({
             if (released) return@postDelayed
-            pipeline.restartTimeline(discontinuity = true)
+            pipeline.requestRestart(discontinuity = true)
             // prepare() does nothing on an ended player until it is stopped.
             if (exoPlayer.playbackState == Player.STATE_ENDED) exoPlayer.stop()
             if (seekToDefault) exoPlayer.seekToDefaultPosition()
@@ -321,8 +321,13 @@ private class Media3CastBridgeSession(
         if (!needsVodProductionRestart(index, producing, VOD_WAIT_AHEAD_SEGMENTS)) return
         Log.i(TAG, "bridge vod-seek segment=$index producing=$producing")
         store.startVodProductionAt(index)
-        pipeline.restartTimeline(discontinuity = false, newPolicy = SegmentationPolicy.Vod(VOD_SEGMENT_DURATION_US, index))
+        pipeline.requestRestart(discontinuity = false, newPolicy = SegmentationPolicy.Vod(VOD_SEGMENT_DURATION_US, index))
         exoPlayer.seekTo(index * VOD_SEGMENT_DURATION_US / 1_000L)
+        // The seek's position reset applies the restart. This follows the seek on the playback thread,
+        // in case the player found nothing to reset.
+        exoPlayer.createMessage { _, _ -> pipeline.applyPendingRestart() }
+            .setLooper(exoPlayer.playbackLooper)
+            .send()
         if (exoPlayer.playbackState == Player.STATE_ENDED || exoPlayer.playbackState == Player.STATE_IDLE) exoPlayer.prepare()
     }
 
