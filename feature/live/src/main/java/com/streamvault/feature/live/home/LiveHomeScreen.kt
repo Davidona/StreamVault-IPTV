@@ -611,7 +611,7 @@ fun LiveHomeScreen(
                 val resources = LocalContext.current.resources
                 val visibleCategories = remember(uiState.categories, uiState.categorySearchQuery, resources) {
                     uiState.categories.filter {
-                        categoryMatchesSearch(uiState.categorySearchQuery, it.name, it.localizedName(resources))
+                        it.matchesSearch(uiState.categorySearchQuery, resources)
                     }
                 }
                 // Favourites and Recent are rows of the list again, as before the pill row.

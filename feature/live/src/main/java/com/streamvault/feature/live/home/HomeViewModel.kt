@@ -1140,7 +1140,7 @@ class HomeViewModel @Inject constructor(
         }
         val query = state.categorySearchQuery
         val isHidden = query.isNotBlank() && state.categories.none { category ->
-            category.id == selected.id && category.name.contains(query, ignoreCase = true)
+            category.id == selected.id && category.matchesSearch(query, appContext.resources)
         }
         if (isHidden) {
             if (!selectedCategoryHiddenByFilter) {

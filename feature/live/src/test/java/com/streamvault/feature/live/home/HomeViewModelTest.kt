@@ -103,6 +103,9 @@ class HomeViewModelTest {
             }
         }
         whenever(application.getString(any())).thenReturn("test-message")
+        val resources: android.content.res.Resources = mock()
+        whenever(resources.getString(any())).thenReturn("test-message")
+        whenever(application.resources).thenReturn(resources)
 
         // Mock default flows to prevent exceptions during init
         whenever(liveChannelOrderRepository.observe(any())).thenReturn(flowOf(com.streamvault.domain.model.LiveChannelOrder()))
@@ -716,6 +719,19 @@ class HomeViewModelTest {
         assertThat(viewModel.uiState.value.filteredChannels).isEmpty()
         viewModel.updateCategorySearchQuery("spo")
         advanceUntilIdle()
+        assertThat(viewModel.uiState.value.filteredChannels).isEqualTo(channels)
+    }
+
+    @Test fun `searching the shown name of the selected category keeps its channels`() = runTest {
+        val shown = Category(id = 12L, name = "Sports", displayName = "Deportes", count = 20)
+        val (category, channels) = prepareProviderReorder(20) {
+            whenever(channelRepository.getCategories(71L)).thenReturn(flowOf(listOf(shown)))
+        }
+        assertThat(viewModel.uiState.value.selectedCategory?.id).isEqualTo(category.id)
+
+        viewModel.updateCategorySearchQuery("depor")
+        advanceUntilIdle()
+
         assertThat(viewModel.uiState.value.filteredChannels).isEqualTo(channels)
     }
 

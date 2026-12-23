@@ -385,6 +385,7 @@ All notable product changes are recorded in this document.
 - Internal cleanup of untranslatable sync status text; nothing visible changes.
 - A remote colour button set to favourite or lock can now undo what it just did without moving focus away first.
 - "Lock category" is no longer offered for All Channels, Favorites, Recent or custom groups, where it said "locked" but locked nothing.
+- Searching categories by the name shown on screen, for example a translated "All Channels", no longer finds nothing or empties the Live TV channel list.
 
 ## [1.3.0]
 

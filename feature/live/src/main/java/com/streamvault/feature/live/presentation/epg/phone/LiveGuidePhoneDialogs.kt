@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -34,6 +35,7 @@ import com.streamvault.domain.model.ChannelEpgMapping
 import com.streamvault.domain.model.EpgOverrideCandidate
 import com.streamvault.feature.live.R
 import com.streamvault.feature.live.home.localizedName
+import com.streamvault.feature.live.home.matchesSearch
 import com.streamvault.feature.live.presentation.epg.GuideChannelMode
 import com.streamvault.feature.live.presentation.epg.GuideDensity
 import com.streamvault.feature.live.presentation.epg.LiveGuideCategoryPickerLabels
@@ -62,12 +64,13 @@ internal fun LiveGuideCategoryPickerSheetPhone(
 ) {
     val spacing = LocalAppSpacing.current
     var query by rememberSaveable { mutableStateOf("") }
-    val filteredCategories = remember(categories, query, selectedCategoryId) {
+    val resources = LocalContext.current.resources
+    val filteredCategories = remember(categories, query, selectedCategoryId, resources) {
         val trimmed = query.trim()
         val baseCategories = if (trimmed.isBlank()) {
             categories
         } else {
-            categories.filter { it.name.contains(trimmed, ignoreCase = true) }
+            categories.filter { it.matchesSearch(trimmed, resources) }
         }
         val selectedCategory = baseCategories.firstOrNull { it.id == selectedCategoryId }
         buildList {
