@@ -183,6 +183,8 @@ class SearchViewModel @Inject constructor(
 
     // Last search parameters, to tell a new search from the same search re-run with a different result limit.
     private var lastSearchParams: SearchFilterParams? = null
+    // The results of that search as listed, so that later answers to it do not move them.
+    private var listedResults: MergedSearchResults? = null
 
     private val _query = MutableStateFlow("")
     val query: StateFlow<String> = _query.asStateFlow()
@@ -337,6 +339,7 @@ class SearchViewModel @Inject constructor(
         // The guide's channels are on screen already: do not take them away until its new answer is complete.
         val awaitGuide = sameQuery && previous?.guide?.enabled == true && params.guide.enabled
         lastSearchParams = params
+        if (!sameQuery) listedResults = null
 
         val trimmedQueryLength = params.query.trim().length
         val hasSearchSource = plan.providerIds.isNotEmpty()
@@ -355,7 +358,12 @@ class SearchViewModel @Inject constructor(
         } else {
             combine(plan.providerIds.map { providerId -> searchProvider(providerId, params) }) { outcomes ->
                 mergeSearchOutcomes(plan, outcomes.toList(), params.resultLimit)
-            }.filterNot { merged -> awaitGuide && merged.guidePending }.map { merged ->
+            }.filterNot { merged ->
+                // Do not take away what a provider's server found while it is being asked again.
+                (awaitGuide && merged.guidePending) || (sameQuery && merged.stillSearching)
+            }.map { found ->
+                val merged = found.keepingOrderOf(listedResults)
+                listedResults = merged
                 SearchUiState(
                     channels = merged.channels,
                     movies = merged.movies,
@@ -367,7 +375,7 @@ class SearchViewModel @Inject constructor(
                     offersLaterProgrammes = params.guide.enabled && !params.guide.includeUpcoming &&
                         plan.liveProviderIds.isNotEmpty() && !merged.guidePending && merged.onNowPrograms.isEmpty(),
                     // "No matches" would be premature while the guide is still being searched.
-                    isLoading = merged.isEmpty && merged.guidePending,
+                    isLoading = merged.isEmpty && (merged.guidePending || merged.stillSearching),
                     hasSearched = true,
                     hasSearchError = merged.searchFailed,
                     catalogCompleteness = merged.catalogCompleteness,
@@ -454,6 +462,7 @@ class SearchViewModel @Inject constructor(
                 laterPrograms = later.associate { it.channel.id to it.program },
                 channelIdsByName = foundByName.mapTo(mutableSetOf()) { it.id },
                 guidePending = !guide.isComplete,
+                stillSearching = results.isSearching,
                 searchFailed = results.searchFailed,
                 catalogCompleteness = results.catalogCompleteness
             )
@@ -738,6 +747,7 @@ private data class ProviderSearchOutcome(
     val laterPrograms: Map<Long, Program>,
     val channelIdsByName: Set<Long>,
     val guidePending: Boolean,
+    val stillSearching: Boolean,
     val searchFailed: Boolean,
     val catalogCompleteness: CatalogCompleteness
 )
@@ -750,6 +760,7 @@ private data class MergedSearchResults(
     val laterPrograms: Map<Long, Program>,
     val channelIdsByName: Set<Long>,
     val guidePending: Boolean,
+    val stillSearching: Boolean,
     val searchFailed: Boolean,
     val catalogCompleteness: CatalogCompleteness
 ) {
@@ -844,10 +855,38 @@ private fun mergeSearchOutcomes(
         laterPrograms = programsOf(later) { it.laterPrograms },
         channelIdsByName = byName.mapTo(mutableSetOf()) { it.id },
         guidePending = outcomes.any { it.guidePending },
+        stillSearching = outcomes.any { it.stillSearching },
         searchFailed = outcomes.isNotEmpty() && outcomes.all { it.searchFailed },
         // The least complete catalog decides what the notice says.
         catalogCompleteness = outcomes.maxOfOrNull { it.catalogCompleteness } ?: CatalogCompleteness.COMPLETE
     )
+}
+
+/**
+ * Puts results that were already listed back in their order; new ones follow. A guide that was still answering had
+ * not ordered the channels yet, so those are then taken as they come.
+ */
+private fun MergedSearchResults.keepingOrderOf(listed: MergedSearchResults?): MergedSearchResults {
+    if (listed == null) return this
+    return copy(
+        channels = if (listed.guidePending) channels else {
+            keepListedOrder(listed.channels, channels) { it.allVariantRawIds() }
+        },
+        movies = keepListedOrder(listed.movies, movies) { movie ->
+            listOf(movie.id) + movie.variants.map { it.rawMovieId }
+        },
+        series = keepListedOrder(listed.series, series) { series ->
+            listOf(series.id) + series.variants.map { it.rawSeriesId }
+        }
+    )
+}
+
+/** An item is the same as a listed one when they share an id: grouped items can change which id stands for them. */
+private fun <T> keepListedOrder(listed: List<T>, items: List<T>, ids: (T) -> Iterable<Long>): List<T> {
+    if (listed.isEmpty()) return items
+    val positions = HashMap<Long, Int>()
+    listed.forEachIndexed { index, item -> ids(item).forEach { positions.getOrPut(it) { index } } }
+    return items.sortedBy { item -> ids(item).firstNotNullOfOrNull(positions::get) ?: Int.MAX_VALUE }
 }
 
 /**

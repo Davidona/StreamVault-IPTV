@@ -10,7 +10,9 @@ data class SearchRepositoryResult(
     val channels: List<Channel> = emptyList(),
     val movies: List<Movie> = emptyList(),
     val series: List<Series> = emptyList(),
-    val catalogCompleteness: CatalogCompleteness = CatalogCompleteness.COMPLETE
+    val catalogCompleteness: CatalogCompleteness = CatalogCompleteness.COMPLETE,
+    /** A provider's own server is still searching; a later value of the same flow carries its results. */
+    val isAwaitingRemote: Boolean = false
 )
 
 interface SearchRepository {

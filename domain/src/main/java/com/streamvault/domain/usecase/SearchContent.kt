@@ -19,11 +19,11 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.scan
+import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.launch
 
 enum class SearchContentScope {
@@ -39,7 +39,9 @@ data class SearchContentResult(
     val series: List<Series> = emptyList(),
     val isPartialResult: Boolean = false,
     val catalogCompleteness: CatalogCompleteness = CatalogCompleteness.COMPLETE,
-    val searchFailed: Boolean = false
+    val searchFailed: Boolean = false,
+    /** More results may still arrive for this query. */
+    val isSearching: Boolean = false
 )
 
 class SearchContent @Inject constructor(
@@ -103,7 +105,9 @@ class SearchContent @Inject constructor(
                 movies = result.movies,
                 series = result.series,
                 searchFailed = searchDegraded,
-                isPartialResult = searchDegraded || outcome.pending || indexingActive || indexWorkActive ||
+                isSearching = outcome.pending || result.isAwaitingRemote,
+                isPartialResult = searchDegraded || outcome.pending || result.isAwaitingRemote ||
+                    indexingActive || indexWorkActive ||
                     result.catalogCompleteness != CatalogCompleteness.COMPLETE,
                 catalogCompleteness = when {
                     searchDegraded || outcome.pending -> CatalogCompleteness.PARTIAL
@@ -127,6 +131,7 @@ class SearchContent @Inject constructor(
             else -> false
         }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     private fun contentSearchFlow(
         providerId: Long,
         query: String,
@@ -141,16 +146,24 @@ class SearchContent @Inject constructor(
                 logger.warning("Search is slow for provider $providerId; still waiting for query '$query'")
                 send(SearchOutcome(pending = true))
             }
-            val result = searchRepository.searchContent(
+            searchRepository.searchContent(
                 providerId = providerId,
                 query = query,
                 includeLive = scope == SearchContentScope.ALL || scope == SearchContentScope.LIVE,
                 includeMovies = scope == SearchContentScope.ALL || scope == SearchContentScope.MOVIES,
                 includeSeries = scope == SearchContentScope.ALL || scope == SearchContentScope.SERIES,
                 maxResultsPerSection = maxResultsPerSection
-            ).first()
+            )
+                // A portal search answers after the local one: keep listening until it has.
+                .transformWhile { result ->
+                    emit(result)
+                    result.isAwaitingRemote
+                }
+                .collect { result ->
+                    pendingNotice.cancel()
+                    send(SearchOutcome(result = result))
+                }
             pendingNotice.cancel()
-            send(SearchOutcome(result = result))
         }
             .catch { error ->
                 if (error.shouldRethrowDomainFlowFailure()) throw error

@@ -46,7 +46,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.withTimeoutOrNull
 
 @Singleton
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -307,7 +307,11 @@ class SearchRepositoryImpl @Inject constructor(
                         includeSeries = includeSeries,
                         maxResultsPerSection = vodCandidateLimit
                     )
-                        .onStart { emit(SearchRepositoryResult()) }
+                        // Read the stored rows: they carry the locks that the portal's answer does not.
+                        .flatMapLatest { portal ->
+                            hydrateIds(emptyList(), portal.movieIds, portal.seriesIds)
+                                .map { it.copy(isAwaitingRemote = portal.pending) }
+                        }
                 ) { local, remote -> mergeVodSearchResults(local, remote, vodCandidateLimit) }
             )
         }
@@ -347,49 +351,43 @@ class SearchRepositoryImpl @Inject constructor(
         includeMovies: Boolean,
         includeSeries: Boolean,
         maxResultsPerSection: Int
-    ): Flow<SearchRepositoryResult> = flow {
-        val movies = linkedMapOf<Long, Movie>()
-        val series = linkedMapOf<String, Series>()
+    ): Flow<PortalSearchHits> = flow {
+        val movieIds = linkedSetOf<Long>()
+        val seriesIds = linkedSetOf<Long>()
+        fun found(pending: Boolean) = PortalSearchHits(
+            movieIds = movieIds.take(maxResultsPerSection),
+            seriesIds = seriesIds.take(maxResultsPerSection),
+            pending = pending
+        )
+        // Emitted at once, so the local results never wait for the portal.
+        emit(found(pending = true))
         var page = 1
         var hasMore: Boolean
         do {
             val result = try {
-                vodRepository.searchVod(providerId, query, page)
+                withTimeoutOrNull(PORTAL_SEARCH_PAGE_TIMEOUT_MS) { vodRepository.searchVod(providerId, query, page) }
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (_: Throwable) {
                 break
             }
-            when (result) {
-                is Result.Success -> {
-                    result.data.items.forEach { item ->
-                        when (item) {
-                            is VodCatalogItem.MovieItem -> if (includeMovies) {
-                                movies.putIfAbsent(item.movie.id, item.movie)
-                            }
-                            is VodCatalogItem.SeriesItem -> if (includeSeries) {
-                                series.putIfAbsent(item.series.id.toString(), item.series)
-                            }
-                        }
-                    }
-                    hasMore = result.data.hasMore
-                    page = result.data.page + 1
+            if (result !is Result.Success) break
+            result.data.items.forEach { item ->
+                when (item) {
+                    is VodCatalogItem.MovieItem -> if (includeMovies) movieIds.add(item.movie.id)
+                    is VodCatalogItem.SeriesItem -> if (includeSeries) seriesIds.add(item.series.id)
                 }
-                is Result.Error,
-                is Result.Loading -> break
             }
+            hasMore = result.data.hasMore
+            page = result.data.page + 1
+            emit(found(pending = true))
         } while (
             hasMore && page <= MAX_PORTAL_SEARCH_PAGES &&
-                ((includeMovies && movies.size < maxResultsPerSection) ||
-                    (includeSeries && series.size < maxResultsPerSection))
+                ((includeMovies && movieIds.size < maxResultsPerSection) ||
+                    (includeSeries && seriesIds.size < maxResultsPerSection))
         )
 
-        emit(
-            SearchRepositoryResult(
-                movies = movies.values.take(maxResultsPerSection),
-                series = series.values.take(maxResultsPerSection)
-            )
-        )
+        emit(found(pending = false))
     }
 
     private fun mergeVodSearchResults(
@@ -400,7 +398,8 @@ class SearchRepositoryImpl @Inject constructor(
         movies = (local.movies + remote.movies).distinctBy(Movie::id).take(maxResultsPerSection),
         series = (local.series + remote.series).distinctBy {
             it.id
-        }.take(maxResultsPerSection)
+        }.take(maxResultsPerSection),
+        isAwaitingRemote = remote.isAwaitingRemote
     )
 
     override fun searchChannels(providerId: Long, query: String): Flow<List<Channel>> =
@@ -471,8 +470,15 @@ class SearchRepositoryImpl @Inject constructor(
         val channelIds = hits.orderedIds(LIVE_TYPE).takeIf { includeLive } ?: emptyList()
         val movieIds = hits.orderedIds(MOVIE_TYPE).takeIf { includeMovies } ?: emptyList()
         val seriesIds = hits.orderedIds(SERIES_TYPE).takeIf { includeSeries } ?: emptyList()
+        return hydrateIds(channelIds, movieIds, seriesIds)
+    }
 
-        return combine(
+    private fun hydrateIds(
+        channelIds: List<Long>,
+        movieIds: List<Long>,
+        seriesIds: List<Long>
+    ): Flow<SearchRepositoryResult> =
+        combine(
             if (channelIds.isEmpty()) flowOf(emptyList()) else channelRepository.getChannelsByIds(channelIds),
             if (movieIds.isEmpty()) flowOf(emptyList()) else movieRepository.getMoviesByIds(movieIds),
             if (seriesIds.isEmpty()) flowOf(emptyList()) else seriesRepository.getSeriesByIds(seriesIds)
@@ -483,7 +489,6 @@ class SearchRepositoryImpl @Inject constructor(
                 series = series.reorderByIds(seriesIds) { it.id }
             )
         }
-    }
 
     private fun legacySearchContent(
         providerId: Long,
@@ -598,7 +603,14 @@ class SearchRepositoryImpl @Inject constructor(
         const val SLOW_FTS_LOG_THRESHOLD_MS = 250L
         const val SLOW_TOTAL_LOG_THRESHOLD_MS = 500L
         const val MAX_PORTAL_SEARCH_PAGES = 12
+        const val PORTAL_SEARCH_PAGE_TIMEOUT_MS = 15_000L
     }
+
+    private data class PortalSearchHits(
+        val movieIds: List<Long>,
+        val seriesIds: List<Long>,
+        val pending: Boolean
+    )
 
     private sealed interface SearchLookupState {
         data class FtsResult(val hits: List<SearchHitEntity>) : SearchLookupState

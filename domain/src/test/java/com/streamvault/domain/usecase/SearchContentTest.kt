@@ -179,6 +179,26 @@ class SearchContentTest {
     }
 
     @Test
+    fun deliversPortalResultsThatArriveAfterTheLocalOnes() = runTest {
+        val useCase = SearchContent(
+            searchRepository = FakeSearchRepository(
+                searchContentFlow = flow {
+                    emit(SearchRepositoryResult(isAwaitingRemote = true))
+                    delay(100L)
+                    emit(SearchRepositoryResult(movies = listOf(Movie(id = 2L, name = "Portal Movie"))))
+                }
+            ),
+            providerSyncStateReader = FakeProviderSyncStateReader()
+        )
+
+        val emissions = useCase(providerId = 99L, query = "portal", scope = SearchContentScope.MOVIES).toList()
+
+        assertThat(emissions.first().isSearching).isTrue()
+        assertThat(emissions.last().movies.map { it.id }).containsExactly(2L)
+        assertThat(emissions.last().isSearching).isFalse()
+    }
+
+    @Test
     fun reRunsSearchWhenBackgroundIndexingFinishes() = runTest {
         val indexing = MutableStateFlow(true)
         val repository = FakeSearchRepository(

@@ -2,20 +2,28 @@ package com.streamvault.data.repository
 
 import android.database.sqlite.SQLiteException
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.data.local.dao.ProviderDao
 import com.streamvault.data.local.dao.SearchDao
 import com.streamvault.data.local.dao.SearchHitEntity
+import com.streamvault.data.local.entity.ProviderEntity
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.model.VodDuplicateHandlingMode
 import com.streamvault.domain.model.VodVariantPreferenceMode
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.Movie
+import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.model.Result
+import com.streamvault.domain.model.VodCatalogItem
+import com.streamvault.domain.model.VodSearchResult
 import com.streamvault.domain.model.Series
 import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.domain.repository.MovieRepository
 import com.streamvault.domain.repository.SeriesRepository
+import com.streamvault.domain.repository.VodRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.mockito.kotlin.any
@@ -31,6 +39,8 @@ class SearchRepositoryImplTest {
     private val channelRepository: ChannelRepository = mock()
     private val movieRepository: MovieRepository = mock()
     private val seriesRepository: SeriesRepository = mock()
+    private val providerDao: ProviderDao = mock()
+    private val vodRepository: VodRepository = mock()
 
     private val preferences: PreferencesRepository = mock {
         on { vodDuplicateHandlingMode } doReturn(flowOf(VodDuplicateHandlingMode.SHOW_ALL))
@@ -47,10 +57,10 @@ class SearchRepositoryImplTest {
         channelRepository = channelRepository,
         movieRepository = movieRepository,
         seriesRepository = seriesRepository,
-        providerDao = mock(),
+        providerDao = providerDao,
         stalkerIndexJobDao = mock(),
         providerSnapshotDao = mock(),
-        vodRepository = mock(),
+        vodRepository = vodRepository,
         preferencesRepository = preferences
     )
 
@@ -214,6 +224,34 @@ class SearchRepositoryImplTest {
         assertThat(result.movies).hasSize(2)
         assertThat(result.movies.first().variants.map { it.rawMovieId }).containsExactly(1L, 2L, 3L)
         assertThat(result.movies.last().id).isEqualTo(4L)
+    }
+
+    @Test
+    fun `stalker portal results follow the local ones and are read back from the database`() = runTest {
+        val stalker: ProviderEntity = mock { on { type } doReturn(ProviderType.STALKER_PORTAL) }
+        whenever(providerDao.getById(PROVIDER_ID)).thenReturn(stalker)
+        whenever(searchDao.searchMovies(eq(PROVIDER_ID), any(), any(), any(), eq(LIMIT), any()))
+            .thenReturn(flowOf(emptyList()))
+        whenever(movieRepository.searchMovies(PROVIDER_ID, "grandin")).thenReturn(flowOf(emptyList()))
+        whenever(vodRepository.searchVod(PROVIDER_ID, "grandin", 1)).thenReturn(
+            Result.success(
+                VodSearchResult(
+                    items = listOf(VodCatalogItem.MovieItem(Movie(id = 5L, name = "Temple Grandin"))),
+                    totalCount = 1,
+                    page = 1,
+                    pageSize = 14,
+                    hasMore = false
+                )
+            )
+        )
+        whenever(movieRepository.getMoviesByIds(listOf(5L)))
+            .thenReturn(flowOf(listOf(Movie(id = 5L, name = "Temple Grandin", isUserProtected = true))))
+
+        val results = repository.searchContent(PROVIDER_ID, "grandin", false, true, false, LIMIT).toList()
+
+        assertThat(results.last().isAwaitingRemote).isFalse()
+        assertThat(results.last().movies.map { it.id }).containsExactly(5L)
+        assertThat(results.last().movies.single().isUserProtected).isTrue()
     }
 
     private fun hit(

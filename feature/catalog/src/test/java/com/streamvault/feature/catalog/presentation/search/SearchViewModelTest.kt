@@ -466,6 +466,31 @@ class SearchViewModelTest {
         verify(streamChecker, times(2)).stop()
     }
 
+    @Test
+    fun `results that arrive later follow the ones already listed`() = runTest {
+        whenever(providerRepository.getActiveProvider()).thenReturn(
+            flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.STALKER_PORTAL, serverUrl = "http://test"))
+        )
+        val local = Movie(id = 2L, name = "Movie two")
+        val remote = Movie(id = 7L, name = "Movie seven")
+        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(
+            flow {
+                emit(SearchContentResult(movies = listOf(local), isSearching = true))
+                delay(1_000L)
+                emit(SearchContentResult(movies = listOf(remote, local)))
+            }
+        )
+        viewModel = newViewModel()
+        val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
+        viewModel.onQueryChange("movie")
+        testScheduler.advanceTimeBy(400)
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.movies.map { it.id }).containsExactly(2L, 7L).inOrder()
+        collectorJob.cancel()
+    }
+
     private fun newViewModel() = SearchViewModel(
         providerRepository,
         searchContent,
