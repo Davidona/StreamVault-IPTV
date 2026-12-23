@@ -362,6 +362,7 @@ class PlayerViewModel @Inject constructor(
         PlayerProcessRestoreSnapshot.fromBundle(savedStateHandle.get<android.os.Bundle>(PLAYER_PROCESS_RESTORE_KEY))
     /** (content id, position) a process-death restore seeks to once that item is prepared. */
     internal var pendingProcessRestorePosition: Pair<Long, Long>? = null
+    internal var retryPosition: RetryPosition? = null
     private var stremioSubtitleLoadJob: Job? = null
     private var loadedStremioSubtitleLookupKey: String? = null
     internal var lastRecordedVariantObservationSignature: String? = null
@@ -873,6 +874,7 @@ class PlayerViewModel @Inject constructor(
                 if (state == PlaybackState.READY && readySideEffectsRequestVersion == prepareRequestVersion) {
                     zapBufferWatchdogJob?.cancel()
                     dismissRecoveredNoticeIfPresent()
+                    retryPosition = null
                     if (currentContentType == ContentType.LIVE && !isCatchUpPlayback()) {
                         livePlaybackReadyForCurrentSession = true
                         livePlaybackReadySinceLastZap = true

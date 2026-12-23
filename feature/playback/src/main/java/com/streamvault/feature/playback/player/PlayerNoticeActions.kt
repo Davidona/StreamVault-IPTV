@@ -139,6 +139,9 @@ fun PlayerViewModel.retryStream(streamUrl: String, epgChannelId: String?) {
         retryPhysicalEpisode()
         return
     }
+    // A retry carries on where the viewer was. An item that never played has no position here,
+    // so it opens as usual and still offers its saved one.
+    val resumeAt = rememberRetryPosition()
     if (isCatchUpPlayback.value) {
         clearPlaybackResolutionFailure()
         val requestVersion = beginPlaybackSession()
@@ -146,12 +149,44 @@ fun PlayerViewModel.retryStream(streamUrl: String, epgChannelId: String?) {
             val streamInfo = resolveCurrentItemStreamInfo(streamUrl) ?: return@launch
             if (!isActivePlaybackSession(requestVersion, streamUrl)) return@launch
             if (!prepareOrCast(streamInfo.copy(title = streamInfo.title ?: currentTitle), requestVersion)) return@launch
+            resumeAt?.let(playerEngine::seekTo)
             playIfForeground()
         }
         return
     }
-    prepareCurrentItem(streamUrl = streamUrl, epgChannelId = epgChannelId)
+    if (resumeAt == null) {
+        prepareCurrentItem(streamUrl = streamUrl, epgChannelId = epgChannelId)
+        return
+    }
+    // Carried the same way as after a process restore, so it also works without watch history.
+    pendingProcessRestorePosition = currentContentId to resumeAt
+    prepareCurrentItem(
+        streamUrl = streamUrl,
+        epgChannelId = epgChannelId,
+        startMode = com.streamvault.core.navigation.PlaybackStartMode.RESUME
+    )
 }
+
+/**
+ * The position a retry of the item on screen continues at, or null for live TV and for an item
+ * that did not play yet. Kept until playback is ready, so a second failed try does not lose it.
+ */
+private fun PlayerViewModel.rememberRetryPosition(): Long? {
+    if (currentContentType == ContentType.LIVE && !isCatchUpPlayback.value) return null
+    val programStartMs = playerPlaybackContextCoordinator.selectedCatchUpProgram
+        ?.takeIf { isCatchUpPlayback.value }?.startTime
+    val playedPositionMs = playerEngine.currentPosition.value.takeIf {
+        it > 0L && !isResumeChoiceOpen &&
+            isEngineMediaForCurrentContent(readySideEffectsRequestVersion, prepareRequestVersion)
+    }
+    val position = playedPositionMs ?: retryPosition
+        ?.takeIf { it.contentId == currentContentId && it.programStartMs == programStartMs }
+        ?.positionMs
+    retryPosition = position?.let { RetryPosition(currentContentId, programStartMs, it) }
+    return position
+}
+
+internal data class RetryPosition(val contentId: Long, val programStartMs: Long?, val positionMs: Long)
 
 /**
  * Re-prepares the item on screen from the ViewModel's current state, which follows zaps,
