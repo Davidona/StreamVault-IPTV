@@ -522,14 +522,14 @@ class Media3PlayerEngine @Inject constructor(
     )
 
     private fun learnedHeavyLiveFor(streamInfo: StreamInfo): Boolean {
-        val id = mediaSourceFactory.compatibilityMediaIdFor(streamInfo)
+        val id = mediaSourceFactory.learnedMemoryIdFor(streamInfo)
         return if (id == sessionHeavyPinId) sessionHeavyPin else liveHeavyChannelStore.isHeavy(id)
     }
 
     /** Learns, per channel, whether live HLS is heavy (UHD / high bitrate). 1 s tick, main thread. */
     private fun learnLiveHeavyChannel(stats: PlayerStats) {
         val streamInfo = lastStreamInfo ?: return
-        val mediaId = lastMediaId ?: return
+        val mediaId = mediaSourceFactory.learnedMemoryIdFor(streamInfo)
         if (currentResolvedStreamType != ResolvedStreamType.HLS || !isCurrentStreamLive() ||
             _playbackState.value != PlaybackState.READY || !_isPlaying.value ||
             constrainResolutionForMultiView || isPlayingTimeshiftSnapshot ||
@@ -1892,8 +1892,9 @@ class Media3PlayerEngine @Inject constructor(
         val mediaChanged = lastMediaId != mediaId
         if (mediaChanged || !preserveRetryState) {
             // A fresh session re-reads the remembered state; retries of the same media keep it.
-            sessionHeavyPinId = mediaId
-            sessionHeavyPin = liveHeavyChannelStore.isHeavy(mediaId)
+            val memoryId = mediaSourceFactory.learnedMemoryIdFor(streamInfo)
+            sessionHeavyPinId = memoryId
+            sessionHeavyPin = liveHeavyChannelStore.isHeavy(memoryId)
             heavyLearnPlaybackSeconds = 0L
             heavyLearnMarkedThisSession = false
             heavyLearnClearedThisSession = false
@@ -1990,7 +1991,10 @@ class Media3PlayerEngine @Inject constructor(
             clearDecoderRecoveryOverrides()
         }
         val learnedAudioCompatibility = if (requestedAudioDecoderMode == DecoderMode.AUTO && compatibilityMemoryEnabled) {
-            audioCompatibilityMemoryStore.lookup(mediaId, currentResolvedStreamType.name)
+            audioCompatibilityMemoryStore.lookup(
+                mediaSourceFactory.learnedMemoryIdFor(streamInfo),
+                currentResolvedStreamType.name
+            )
         } else {
             null
         }
@@ -3097,7 +3101,7 @@ class Media3PlayerEngine @Inject constructor(
         pendingLearnedAudioFallback?.let { learned ->
             if (compatibilityMemoryEnabled && activeAudioDecoderMode == DecoderMode.SOFTWARE) {
                 audioCompatibilityMemoryStore.rememberSoftwareAudioFallback(
-                    mediaId = learned.mediaId,
+                    mediaId = lastStreamInfo?.let(mediaSourceFactory::learnedMemoryIdFor) ?: learned.mediaId,
                     streamType = learned.streamType,
                     audioMimeTypes = learned.audioMimeTypes,
                     detail = learned.detail

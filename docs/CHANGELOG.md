@@ -313,6 +313,7 @@ All notable product changes are recorded in this document.
 - Sound the device can play beyond its advertised limits, such as some multichannel audio, is no longer reported as unsupported or missing from the audio menu.
 - Forced subtitles for foreign dialogue now show even when the video has no track in your saved subtitle language.
 - Changing a playback setting while watching live TV no longer restarts the channel well behind live.
+- What the player learns about a live channel (buffering and audio decoding) is now remembered even when the provider gives it a new address on every start.
 
 ## [1.3.0]
 
