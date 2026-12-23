@@ -99,7 +99,6 @@ import com.streamvault.player.PlayerRenderSurfaceType
 import com.streamvault.player.PlayerSurfaceResizeMode
 import kotlinx.coroutines.launch
 import com.streamvault.core.ui.interaction.TvClickableSurface
-import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.core.ui.interaction.TvIconButton
 
 @Composable
@@ -680,112 +679,6 @@ private fun PlayerCell(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun MultiViewControlHud(
-    focused: MultiViewSlot?,
-    uiState: MultiViewUiState,
-    firstControlFocusRequester: FocusRequester,
-    onShowReplacementPicker: () -> Unit,
-    onRemoveFocusedSlot: () -> Unit,
-    onClearPinnedAudio: () -> Unit,
-    onPinAudioToFocusedSlot: () -> Unit,
-    onLoadPreset: (Int) -> Unit,
-    onSavePreset: (Int) -> Unit
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-        modifier = Modifier
-            .background(Color.Black.copy(alpha = 0.58f), BrowseShapes.Panel)
-            .border(1.dp, Color.White.copy(alpha = 0.08f), BrowseShapes.Panel)
-            .padding(horizontal = 18.dp, vertical = 14.dp)
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = stringResource(
-                    R.string.multiview_policy_summary,
-                    stringResource(uiState.performancePolicy.tier.labelRes()),
-                    uiState.performancePolicy.maxActiveSlots
-                ),
-                color = Color.White.copy(alpha = 0.86f),
-                style = MaterialTheme.typography.labelMedium
-            )
-            Text(text = "•", color = Color.White.copy(alpha = 0.42f))
-            Text(
-                text = stringResource(
-                    R.string.multiview_telemetry_snapshot,
-                    uiState.telemetry.activeSlots,
-                    uiState.telemetry.standbySlots,
-                    uiState.telemetry.bufferingSlots,
-                    uiState.telemetry.errorSlots
-                ),
-                color = Color.White.copy(alpha = 0.78f),
-                style = MaterialTheme.typography.bodySmall
-            )
-        }
-
-        if (focused != null && focused.title.isNotBlank()) {
-            Text(
-                text = stringResource(R.string.multiview_focused_prefix, focused.title),
-                color = Primary,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold
-            )
-        }
-
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TvButton(
-                onClick = onShowReplacementPicker,
-                enabled = uiState.replacementCandidates.isNotEmpty(),
-                modifier = Modifier.focusRequester(firstControlFocusRequester)
-            ) {
-                Text(stringResource(R.string.multiview_replace_slot))
-            }
-            TvButton(
-                onClick = onRemoveFocusedSlot,
-                enabled = focused != null && !focused.isEmpty
-            ) {
-                Text(stringResource(R.string.multiview_remove_slot))
-            }
-            if (uiState.pinnedAudioSlotIndex == uiState.focusedSlotIndex) {
-                TvButton(onClick = onClearPinnedAudio) {
-                    Text(stringResource(R.string.multiview_audio_follow_focus))
-                }
-            } else {
-                TvButton(
-                    onClick = onPinAudioToFocusedSlot,
-                    enabled = focused != null && !focused.isEmpty
-                ) {
-                    Text(stringResource(R.string.multiview_pin_audio))
-                }
-            }
-        }
-
-        if (uiState.presets.isNotEmpty()) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                uiState.presets.forEach { preset ->
-                    val presetLabel = stringResource(R.string.multiview_preset_label, preset.index + 1)
-                    TvButton(onClick = { onLoadPreset(preset.index) }) {
-                        Text(
-                            text = if (preset.isPopulated) {
-                                stringResource(R.string.multiview_preset_label_count, preset.index + 1, preset.channelCount)
-                            } else {
-                                presetLabel
-                            }
-                        )
-                    }
-                    TvButton(onClick = { onSavePreset(preset.index) }) {
-                        Text(text = stringResource(R.string.multiview_preset_save, preset.index + 1))
                     }
                 }
             }
