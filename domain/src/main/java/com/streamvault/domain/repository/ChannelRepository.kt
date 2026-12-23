@@ -66,7 +66,11 @@ interface ChannelRepository {
      */
     suspend fun withReplayMetadata(channelId: Long, streamInfo: StreamInfo): StreamInfo = streamInfo
     suspend fun refreshChannels(providerId: Long): Result<Unit>
-    fun getChannelsByIds(ids: List<Long>): Flow<List<Channel>>
+    /**
+     * Channels in the order of [ids]. Hidden channels are left out, unless [includeHidden] is set
+     * for the screens that manage them (un-hiding, ordering).
+     */
+    fun getChannelsByIds(ids: List<Long>, includeHidden: Boolean = false): Flow<List<Channel>>
     suspend fun incrementChannelErrorCount(channelId: Long): Result<Unit>
     suspend fun resetChannelErrorCount(channelId: Long): Result<Unit>
 

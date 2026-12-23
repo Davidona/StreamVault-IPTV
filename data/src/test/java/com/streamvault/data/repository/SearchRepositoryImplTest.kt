@@ -162,7 +162,7 @@ class SearchRepositoryImplTest {
         assertThat(result.channels).isEmpty()
         assertThat(result.movies.map { it.id }).containsExactly(10L, 20L).inOrder()
         assertThat(result.series).isEmpty()
-        verify(channelRepository, never()).getChannelsByIds(any())
+        verify(channelRepository, never()).getChannelsByIds(any(), any())
         verify(seriesRepository, never()).getSeriesByIds(any())
     }
 

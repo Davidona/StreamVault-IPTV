@@ -799,6 +799,34 @@ class ChannelRepositoryImplTest {
     }
 
     @Test
+    fun `getChannelsByIds leaves hidden channels out unless they are asked for`() = runTest {
+        whenever(preferencesRepository.liveChannelGroupingMode).thenReturn(
+            flowOf(LiveChannelGroupingMode.RAW_VARIANTS)
+        )
+        whenever(preferencesRepository.getHiddenChannelIds(7L)).thenReturn(flowOf(setOf(2L)))
+        whenever(channelDao.getByIds(listOf(1L, 2L))).thenReturn(
+            flowOf(
+                listOf(1L, 2L).map { id ->
+                    ChannelBrowseEntity(
+                        id = id,
+                        streamId = id,
+                        name = "Channel $id",
+                        streamUrl = "https://stream/$id",
+                        number = id.toInt(),
+                        providerId = 7L
+                    )
+                }
+            )
+        )
+
+        val listed = createRepository().getChannelsByIds(listOf(1L, 2L)).first()
+        val managed = createRepository().getChannelsByIds(listOf(1L, 2L), includeHidden = true).first()
+
+        assertThat(listed.map { it.id }).containsExactly(1L)
+        assertThat(managed.map { it.id }).containsExactly(1L, 2L).inOrder()
+    }
+
+    @Test
     fun `getChannelsByIds with empty ids does not query`() = runTest {
         val result = createRepository().getChannelsByIds(emptyList()).first()
 

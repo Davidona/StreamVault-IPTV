@@ -108,6 +108,7 @@ All notable product changes are recorded in this document.
 - Catch-up now works for playlist channels that need their own user agent, referrer, cookies or decryption keys.
 - Adult, locked and hidden movies and series no longer appear in the Android TV home screen recommendation rows.
 - After leaving the app or letting the TV sleep, the player asks for the PIN again before opening a locked channel; the channel already playing carries on.
+- Hidden channels no longer show in Favorites, Recent, custom groups or Home rows, and hiding or unhiding a channel with several qualities now works in one go.
 
 ## [1.3.0]
 

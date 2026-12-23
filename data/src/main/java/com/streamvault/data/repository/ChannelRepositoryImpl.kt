@@ -424,7 +424,7 @@ class ChannelRepositoryImpl @Inject constructor(
     override suspend fun refreshChannels(providerId: Long): Result<Unit> =
         Result.success(Unit)
 
-    override fun getChannelsByIds(ids: List<Long>): Flow<List<Channel>> {
+    override fun getChannelsByIds(ids: List<Long>, includeHidden: Boolean): Flow<List<Channel>> {
         if (ids.isEmpty()) return flowOf(emptyList())
         // SQLite on Android 7-10 caps bound variables at 999; chunk the IN (...) queries.
         return observeInChunks(ids.distinct()) { chunk -> channelDao.getByIds(chunk) }.flatMapLatest { requestedEntities ->
@@ -439,13 +439,22 @@ class ChannelRepositoryImpl @Inject constructor(
             } else {
                 observeInChunks(logicalGroupIds) { chunk -> channelDao.getByLogicalGroupIds(chunk) }
             }
+            val hiddenIdsFlow: Flow<Set<Long>> = if (includeHidden) {
+                flowOf(emptySet<Long>())
+            } else {
+                val providerIds = requestedEntities.map(ChannelBrowseEntity::providerId).distinct()
+                combine(providerIds.map(preferencesRepository::getHiddenChannelIds)) { sets ->
+                    sets.flatMapTo(mutableSetOf<Long>()) { it }
+                }
+            }
             combine(
-                flowOf(requestedEntities),
-                entityPoolFlow,
+                combine(flowOf(requestedEntities), entityPoolFlow, hiddenIdsFlow) { requested, pool, hiddenIds ->
+                    requested.filterNot { it.id in hiddenIds } to pool.filterNot { it.id in hiddenIds }
+                },
                 preferencesRepository.parentalControlLevel,
                 currentPresentationSettingsFlow(),
                 preferencesRepository.hideDecorativeLiveRows
-            ) { requested, entityPool, level, settings, hideDecorativeRows ->
+            ) { (requested, entityPool), level, settings, hideDecorativeRows ->
                 RequestedChannelInputs(requested, entityPool, level, settings, hideDecorativeRows)
             }.distinctUntilChanged { old, new ->
                 old == new.copy(settings = new.settings.copy(observedQualities = old.settings.observedQualities)) &&

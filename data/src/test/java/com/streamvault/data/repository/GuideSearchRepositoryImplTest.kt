@@ -53,7 +53,7 @@ class GuideSearchRepositoryImplTest {
         }
         sourceId = database.epgSourceDao().insert(EpgSourceEntity(name = "Guide", url = "http://guide/epg.xml"))
         whenever(preferences.getEpgTimeShiftMinutes(any())).thenReturn(0)
-        whenever(channelRepository.getChannelsByIds(any())).thenAnswer { call ->
+        whenever(channelRepository.getChannelsByIds(any(), any())).thenAnswer { call ->
             flowOf(call.getArgument<List<Long>>(0).map { Channel(id = it, name = "C$it", providerId = PROVIDER) })
         }
         repository = GuideSearchRepositoryImpl(

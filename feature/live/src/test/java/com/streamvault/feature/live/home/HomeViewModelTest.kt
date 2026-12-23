@@ -19,6 +19,7 @@ import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ChannelNumberingMode
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.Favorite
+import com.streamvault.domain.model.LiveChannelVariant
 import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderType
@@ -1497,6 +1498,45 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun `hiding and unhiding a grouped channel covers every quality variant`() = runTest {
+        val provider = Provider(id = 9L, name = "Acme", type = ProviderType.XTREAM_CODES, serverUrl = "url")
+        whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(provider))
+        whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(emptyList()))
+        whenever(getCustomCategories.invoke(eq(provider.id), eq(ContentType.LIVE))).thenReturn(flowOf(emptyList()))
+        whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(eq(provider.id), any())).thenReturn(flowOf(emptyList()))
+        whenever(favoriteRepository.getFavorites(provider.id, ContentType.LIVE)).thenReturn(flowOf(emptyList()))
+
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        val channel = Channel(
+            id = 77L,
+            name = "BBC",
+            streamUrl = "http://stream",
+            providerId = provider.id,
+            variants = listOf(77L, 78L).map { rawId ->
+                LiveChannelVariant(
+                    rawChannelId = rawId,
+                    logicalGroupId = "bbc",
+                    providerId = provider.id,
+                    originalName = "BBC",
+                    canonicalName = "BBC",
+                    streamUrl = "http://stream/$rawId"
+                )
+            }
+        )
+        viewModel.hideChannel(channel)
+        advanceUntilIdle()
+        viewModel.unhideChannel(channel)
+        advanceUntilIdle()
+
+        for (rawId in listOf(77L, 78L)) {
+            verify(preferencesRepository).setChannelHidden(provider.id, rawId, true)
+            verify(preferencesRepository).setChannelHidden(provider.id, rawId, false)
+        }
+    }
+
+    @Test
     fun `unhideCategory delegates to repository with hidden=false`() = runTest {
         val provider = Provider(id = 9L, name = "Acme", type = ProviderType.XTREAM_CODES, serverUrl = "url")
         whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(provider))
@@ -1629,7 +1669,7 @@ class HomeViewModelTest {
         whenever(favoriteRepository.getFavorites(provider.id, ContentType.LIVE)).thenReturn(flowOf(emptyList()))
         whenever(preferencesRepository.getHiddenChannelIds(provider.id))
             .thenReturn(flowOf(setOf(2L, 3L)))
-        whenever(channelRepository.getChannelsByIds(any<List<Long>>()))
+        whenever(channelRepository.getChannelsByIds(any<List<Long>>(), eq(true)))
             .thenReturn(flowOf(listOf(hiddenZ, hiddenA)))
 
         viewModel = createViewModel()

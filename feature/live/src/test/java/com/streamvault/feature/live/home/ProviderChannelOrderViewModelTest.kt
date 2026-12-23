@@ -99,7 +99,7 @@ class ProviderChannelOrderViewModelTest {
         )
         val scope = liveFavoritesOrderScope(liveProviderOrderIdentity(provider))
         whenever(favorites.getFavorites(7, ContentType.LIVE)).thenReturn(flowOf(snapshot))
-        whenever(channels.getChannelsByIds(listOf(101, 102))).thenReturn(flowOf(favoriteRows))
+        whenever(channels.getChannelsByIds(listOf(101, 102), includeHidden = true)).thenReturn(flowOf(favoriteRows))
         whenever(orders.hasSavedOrder(eq(scope))).thenReturn(false)
         whenever(orders.initializeIfAbsent(eq(scope), any())).thenAnswer { it.getArgument<LiveChannelOrder>(1) }
         whenever(orders.save(eq(scope), any(), any())).thenAnswer {

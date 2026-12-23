@@ -402,7 +402,7 @@ class MultiViewViewModelTest {
         whenever(preferences.getMultiViewPreset(0)).thenReturn(flowOf(listOf(1L, 2L)))
         whenever(parentalControl.unlockedCategoriesByProvider)
             .thenReturn(kotlinx.coroutines.flow.MutableStateFlow(emptyMap()))
-        whenever(channels.getChannelsByIds(any())).thenReturn(flowOf(listOf(channel(1), adultChannel)))
+        whenever(channels.getChannelsByIds(any(), any())).thenReturn(flowOf(listOf(channel(1), adultChannel)))
         val viewModel = createViewModel()
         dispatcher.scheduler.runCurrent()
 

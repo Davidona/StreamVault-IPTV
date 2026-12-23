@@ -2133,7 +2133,7 @@ class HomeViewModel @Inject constructor(
                 else preferencesRepository.getHiddenChannelIds(providerId)
                     .flatMapLatest { hiddenIds ->
                         if (hiddenIds.isEmpty()) flowOf(emptyList())
-                        else channelRepository.getChannelsByIds(hiddenIds.toList())
+                        else channelRepository.getChannelsByIds(hiddenIds.toList(), includeHidden = true)
                     }
                     .map { channels -> channels.sortedBy { it.name } }
             }
@@ -2142,7 +2142,10 @@ class HomeViewModel @Inject constructor(
     fun hideChannel(channel: Channel) {
         val providerId = _uiState.value.provider?.id ?: return
         viewModelScope.launch {
-            preferencesRepository.setChannelHidden(providerId, channel.id, true)
+            // Every variant of a grouped channel, or the group comes back as another one.
+            channel.allVariantRawIds().forEach { id ->
+                preferencesRepository.setChannelHidden(providerId, id, true)
+            }
             onDismissDialog()
         }
     }
@@ -2150,7 +2153,9 @@ class HomeViewModel @Inject constructor(
     fun unhideChannel(channel: Channel) {
         val providerId = _uiState.value.provider?.id ?: return
         viewModelScope.launch {
-            preferencesRepository.setChannelHidden(providerId, channel.id, false)
+            channel.allVariantRawIds().forEach { id ->
+                preferencesRepository.setChannelHidden(providerId, id, false)
+            }
         }
     }
 
