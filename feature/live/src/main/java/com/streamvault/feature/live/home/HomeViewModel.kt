@@ -76,6 +76,7 @@ import com.streamvault.domain.repository.M3uClassificationRepository
 import com.streamvault.domain.repository.M3uCategoryItem
 import com.streamvault.domain.repository.M3uClassificationTarget
 import com.streamvault.domain.repository.M3uSeriesAssignment
+import com.streamvault.domain.util.SearchQueryRules
 import com.streamvault.domain.util.AdultContentVisibilityPolicy
 import com.streamvault.domain.usecase.GetCustomCategories
 import com.streamvault.domain.usecase.UnlockParentalCategory
@@ -898,7 +899,7 @@ class HomeViewModel @Inject constructor(
                                 val trimmedQuery = query.trim()
                                 if (trimmedQuery.isBlank()) {
                                     combinedM3uRepository.getCombinedChannels(profileId, combinedCategory)
-                                } else if (trimmedQuery.length < MIN_CHANNEL_SEARCH_QUERY_LENGTH) {
+                                } else if (!SearchQueryRules.isSearchable(trimmedQuery, MIN_CHANNEL_SEARCH_QUERY_LENGTH)) {
                                     flowOf(emptyList())
                                 } else {
                                     combinedM3uRepository.searchCombinedChannels(profileId, combinedCategory, trimmedQuery)
@@ -949,7 +950,7 @@ class HomeViewModel @Inject constructor(
                                         pageQuery = "",
                                         pageLimit = browseLimit
                                     )
-                                    trimmed.length < MIN_CHANNEL_SEARCH_QUERY_LENGTH -> LoadedChannelList(emptyList())
+                                    !SearchQueryRules.isSearchable(trimmed, MIN_CHANNEL_SEARCH_QUERY_LENGTH) -> LoadedChannelList(emptyList())
                                     else -> {
                                         val matches = sorted.filter { it.name.contains(trimmed, ignoreCase = true) }
                                         LoadedChannelList(
@@ -978,7 +979,7 @@ class HomeViewModel @Inject constructor(
                                                 )
                                             }
                                     }
-                                } else if (trimmedQuery.length < MIN_CHANNEL_SEARCH_QUERY_LENGTH) {
+                                } else if (!SearchQueryRules.isSearchable(trimmedQuery, MIN_CHANNEL_SEARCH_QUERY_LENGTH)) {
                                     flowOf(LoadedChannelList(emptyList()))
                                 } else {
                                     _channelSearchLimit.flatMapLatest { limit ->
@@ -1027,7 +1028,7 @@ class HomeViewModel @Inject constructor(
                 }.collect { loaded ->
                     val displayedChannels = loaded.channels
                     val currentQuery = _uiState.value.channelSearchQuery.trim()
-                    val isSearch = currentQuery.length >= MIN_CHANNEL_SEARCH_QUERY_LENGTH
+                    val isSearch = SearchQueryRules.isSearchable(currentQuery, MIN_CHANNEL_SEARCH_QUERY_LENGTH)
                     val currentLimit = if (isSearch) _channelSearchLimit.value else _channelBrowseLimit.value
                     // Paged sources report "has more" from the unfiltered row count. Non-paged
                     // sources (combined, virtual) return every row and never have a next page.
@@ -1083,7 +1084,7 @@ class HomeViewModel @Inject constructor(
             val trimmedQuery = query.trim()
             if (trimmedQuery.isBlank()) {
                 channels
-            } else if (trimmedQuery.length < MIN_CHANNEL_SEARCH_QUERY_LENGTH) {
+            } else if (!SearchQueryRules.isSearchable(trimmedQuery, MIN_CHANNEL_SEARCH_QUERY_LENGTH)) {
                 emptyList()
             } else {
                 channels.filter { it.name.contains(trimmedQuery, ignoreCase = true) }
@@ -1214,7 +1215,7 @@ class HomeViewModel @Inject constructor(
     fun loadMoreChannels() {
         if (_uiState.value.isChannelReorderMode) return
         val currentQuery = _uiState.value.channelSearchQuery.trim()
-        if (currentQuery.length < MIN_CHANNEL_SEARCH_QUERY_LENGTH) {
+        if (!SearchQueryRules.isSearchable(currentQuery, MIN_CHANNEL_SEARCH_QUERY_LENGTH)) {
             _channelBrowseLimit.update { it + CHANNEL_PAGE_SIZE }
         } else {
             _channelSearchLimit.update { it + CHANNEL_SEARCH_PAGE_SIZE }

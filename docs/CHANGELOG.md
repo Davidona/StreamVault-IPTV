@@ -338,6 +338,7 @@ All notable product changes are recorded in this document.
 - With a combined source, the featured title on Movies and Series now comes from that source and skips the categories hidden there.
 - "Recent activity" sorting of Series in a combined source now shows recently watched series first instead of A to Z.
 - Search now finds names such as C+, M+ or E!.
+- The Live TV channel search now works with a single Chinese, Japanese or Korean character.
 
 ## [1.3.0]
 

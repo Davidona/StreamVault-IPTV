@@ -736,6 +736,17 @@ class HomeViewModelTest {
         assertThat(viewModel.uiState.value.filteredChannels).isEqualTo(channels)
     }
 
+    @Test fun `a one-character CJK channel search is run`() = runTest {
+        val (category, channels) = prepareProviderReorder(20)
+        whenever(channelRepository.searchChannelsByCategoryPaged(eq(71L), eq(category.id), eq("新"), any()))
+            .thenReturn(flowOf(ChannelPage(channels.take(1), 1)))
+
+        viewModel.updateChannelSearchQuery("新")
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.filteredChannels).isEqualTo(channels.take(1))
+    }
+
     @Test fun `browse advances past 200 and 400 to the last channel and resets on category change`() = runTest {
         val (category, channels) = prepareProviderReorder(525)
         assertThat(viewModel.uiState.value.filteredChannels).hasSize(200)
