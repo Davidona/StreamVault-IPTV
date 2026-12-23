@@ -1368,6 +1368,8 @@ class HomeViewModel @Inject constructor(
                     engine.setFastRetryOnTransientFailures(
                         preferencesRepository.playerFastRetryOnTransientFailures.first()
                     )
+                    // Another channel may have been picked while the settings were read.
+                    if (!isActivePreviewSession(previewVersion, channel.id)) return@launch
                     engineErrorsAreOwn = true
                     engine.prepare(preparedStreamInfo)
                     engine.setVolume(1f)

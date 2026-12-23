@@ -450,6 +450,34 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun `a preview left while its settings are read does not start playing`() = runTest {
+        configurePreviewDependencies()
+        val settings = kotlinx.coroutines.CompletableDeferred<Unit>()
+        whenever(preferencesRepository.playerFastRetryOnTransientFailures).thenReturn(
+            kotlinx.coroutines.flow.flow { settings.await(); emit(false) }
+        )
+        val first = Channel(id = 113L, name = "First", providerId = 7L)
+        val broken = Channel(id = 114L, name = "Broken", providerId = 7L)
+        whenever(channelRepository.getStreamInfo(eq(first), any()))
+            .thenReturn(Result.Success(StreamInfo(url = "https://example.com/live.m3u8")))
+        whenever(channelRepository.getStreamInfo(eq(broken), any())).thenReturn(Result.error("no stream"))
+        viewModel = createViewModel()
+        advanceUntilIdle()
+        viewModel.previewChannel(first)
+        advanceUntilIdle()
+
+        viewModel.previewChannel(broken)
+        advanceUntilIdle()
+        settings.complete(Unit)
+        advanceUntilIdle()
+
+        verify(playerEngine, never()).prepare(any())
+        verify(playerEngine, never()).play()
+        verify(livePreviewHandoffManager, never()).registerPreviewSession(any<Channel>(), any(), any(), any())
+        assertThat(viewModel.previewUiState.value.previewErrorMessage).isEqualTo("no stream")
+    }
+
+    @Test
     fun `the error of the previous channel does not stay on the next preview`() = runTest {
         configurePreviewDependencies()
         val streamInfo = StreamInfo(url = "https://example.com/live.m3u8")
