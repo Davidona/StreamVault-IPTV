@@ -306,6 +306,7 @@ All notable product changes are recorded in this document.
 - Internal: a test now catches a sync worker that stops passing on cancellation.
 - Hiding or locking a channel updates Live Channels again after the provider chosen for it has been deleted.
 - StreamVault no longer lists itself in the device's global search, where it could never show results.
+- Turning on background playback now asks for the notification permission, so the playback controls show.
 
 ## [1.3.0]
 

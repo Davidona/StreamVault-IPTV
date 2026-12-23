@@ -21,6 +21,7 @@ import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.layout.currentAppLayout
+import com.streamvault.core.ui.platform.rememberNotificationPermissionAsk
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.domain.model.LiveRemoteLayout
 import com.streamvault.domain.model.LiveStreamFormatMode
@@ -462,6 +463,8 @@ public fun LazyListScope.settingsPlaybackSection(
             if (page == null || page == SettingsPage.CONTROLS) {
                 // Touch settings of the phone player. A television has no touch player, so it never shows them.
                 if (isPhone) {
+                    // Background playback is controlled from its notification, so ask when it is turned on.
+                    val askNotifications = rememberNotificationPermissionAsk()
                     SwitchSettingsRow(
                         label = stringResource(R.string.settings_phone_rotate_on_start),
                         value = stringResource(R.string.settings_phone_rotate_on_start_subtitle),
@@ -473,7 +476,10 @@ public fun LazyListScope.settingsPlaybackSection(
                         label = stringResource(R.string.settings_phone_background_playback),
                         value = stringResource(R.string.settings_phone_background_playback_subtitle),
                         checked = uiState.continuePlaybackInBackground,
-                        onCheckedChange = viewModel::setContinuePlaybackInBackground,
+                        onCheckedChange = { enabled ->
+                            viewModel.setContinuePlaybackInBackground(enabled)
+                            if (enabled) askNotifications {}
+                        },
                         modifier = if (targetItemId == "playback.phone_background_playback") targetFocusModifier else Modifier,
                     )
                     SwitchSettingsRow(
