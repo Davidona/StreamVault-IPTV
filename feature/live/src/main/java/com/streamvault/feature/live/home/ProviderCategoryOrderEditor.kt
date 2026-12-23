@@ -3,6 +3,7 @@ package com.streamvault.feature.live.home
 import androidx.tv.material3.MaterialTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
+import com.streamvault.core.ui.components.dialogs.dialogPanel
 import com.streamvault.core.ui.layout.currentAppLayout
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -181,7 +182,8 @@ private fun CategoryOrderEditorBody(
         }
     }
     if (showProviderReset && !state.saving) AppDialog(onDismissRequest = { showProviderReset = false }) {
-        Surface(shape = BrowseShapes.Panel, colors = SurfaceDefaults.colors(containerColor = AppColors.SurfaceElevated)) {
+        Surface(shape = BrowseShapes.Panel, modifier = Modifier.dialogPanel(),
+            colors = SurfaceDefaults.colors(containerColor = AppColors.SurfaceElevated)) {
             Column(Modifier.widthIn(max = 520.dp).padding(spacing.lg), verticalArrangement = Arrangement.spacedBy(spacing.md)) {
                 Text(stringResource(R.string.live_order_reset_manual_prompt),
                     style = androidx.tv.material3.MaterialTheme.typography.bodyLarge, color = AppColors.TextPrimary)

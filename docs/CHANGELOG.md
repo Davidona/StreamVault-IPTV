@@ -239,6 +239,7 @@ All notable product changes are recorded in this document.
 - Leaving the M3U catch-up query format empty now really turns that fallback off.
 - Ordering channels from your phone now shows a reachable address while a VPN is on.
 - Pressing Back after adding a provider from an opened playlist file no longer shows the setup form again.
+- On phones and tablets, tapping a title or a blank spot inside a dialog no longer closes it and throws away what you typed.
 
 ## [1.3.0]
 

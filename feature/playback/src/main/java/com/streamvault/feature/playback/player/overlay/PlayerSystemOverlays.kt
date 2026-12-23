@@ -1,6 +1,7 @@
 package com.streamvault.feature.playback.player.overlay
 
 import android.view.KeyEvent
+import com.streamvault.core.ui.components.dialogs.dialogPanel
 import com.streamvault.core.ui.design.BrowseFocusSpec
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -390,6 +391,7 @@ fun PlayerTrackSelectionDialog(
             Column(
                 modifier = Modifier
                     .widthIn(min = 300.dp, max = 400.dp)
+                    .dialogPanel()
                     .background(SurfaceElevated, RoundedCornerShape(12.dp))
                     .padding(24.dp)
                     .onPreviewKeyEvent { event ->
@@ -624,6 +626,7 @@ fun ChannelVariantSelectionDialog(
             Column(
                 modifier = Modifier
                     .widthIn(min = 360.dp, max = 520.dp)
+                    .dialogPanel()
                     .background(SurfaceElevated, RoundedCornerShape(12.dp))
                     .padding(24.dp)
                     .onPreviewKeyEvent { event ->
@@ -721,6 +724,7 @@ fun StreamFormatSelectionDialog(
             Column(
                 modifier = Modifier
                     .widthIn(min = 360.dp, max = 520.dp)
+                    .dialogPanel()
                     .background(SurfaceElevated, RoundedCornerShape(12.dp))
                     .padding(24.dp)
                     .onPreviewKeyEvent { event ->
@@ -809,6 +813,7 @@ fun PlayerSpeedSelectionDialog(
             Column(
                 modifier = Modifier
                     .widthIn(min = 300.dp, max = 400.dp)
+                    .dialogPanel()
                     .background(SurfaceElevated, RoundedCornerShape(12.dp))
                     .padding(24.dp)
                     .onPreviewKeyEvent { event ->
@@ -893,6 +898,7 @@ fun PlayerSleepTimerDialog(
             Column(
                 modifier = Modifier
                     .widthIn(min = 300.dp, max = 420.dp)
+                    .dialogPanel()
                     .background(SurfaceElevated, RoundedCornerShape(12.dp))
                     .padding(24.dp)
                     .onPreviewKeyEvent { event ->
@@ -1031,6 +1037,7 @@ fun PlayerAudioVideoOffsetDialog(
             Column(
                 modifier = Modifier
                     .widthIn(min = 340.dp, max = 460.dp)
+                    .dialogPanel()
                     .background(SurfaceElevated, RoundedCornerShape(12.dp))
                     .padding(24.dp)
                     .onPreviewKeyEvent { event ->
@@ -1159,6 +1166,7 @@ fun PlayerSubtitleOffsetDialog(
             Column(
                 modifier = Modifier
                     .widthIn(min = 340.dp, max = 460.dp)
+                    .dialogPanel()
                     .background(SurfaceElevated, RoundedCornerShape(12.dp))
                     .padding(24.dp)
                     .onPreviewKeyEvent { event ->

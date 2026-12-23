@@ -20,6 +20,7 @@ import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.components.dialogs.AppDialog
 import com.streamvault.core.ui.components.dialogs.PinDialog
+import com.streamvault.core.ui.components.dialogs.dialogPanel
 import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.browse.OnSurface
 import com.streamvault.core.ui.design.browse.SurfaceElevated
@@ -52,7 +53,8 @@ private fun PhoneOrderingDialogContent(providerId: Long?, profileId: Long?, cate
             title = stringResource(R.string.pin_dialog_title), cancelLabel = stringResource(R.string.pin_dialog_cancel),
             error = if (state.incorrectPin) stringResource(R.string.home_incorrect_pin) else null)
     } else AppDialog(onDismissRequest = onDismiss) {
-        Surface(shape = BrowseShapes.Panel, colors = SurfaceDefaults.colors(containerColor = SurfaceElevated)) {
+        Surface(shape = BrowseShapes.Panel, modifier = Modifier.dialogPanel(),
+            colors = SurfaceDefaults.colors(containerColor = SurfaceElevated)) {
             Column(Modifier.padding(28.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(stringResource(R.string.live_phone_scan), color = OnSurface)
                 state.qr?.let { Image(it.asImageBitmap(), contentDescription = stringResource(R.string.live_phone_scan), modifier = Modifier.size(240.dp)) }

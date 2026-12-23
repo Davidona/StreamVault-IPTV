@@ -1,5 +1,6 @@
 package com.streamvault.feature.live.home
 
+import com.streamvault.core.ui.components.dialogs.dialogPanel
 import com.streamvault.core.ui.layout.currentAppLayout
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
@@ -160,7 +161,8 @@ fun ProviderChannelOrderEditor(
         }
     }
     if (showModes && !state.saving) AppDialog(onDismissRequest = { showModes = false }) {
-        Surface(shape = BrowseShapes.Panel, colors = SurfaceDefaults.colors(containerColor = SurfaceElevated)) {
+        Surface(shape = BrowseShapes.Panel, modifier = Modifier.dialogPanel(),
+            colors = SurfaceDefaults.colors(containerColor = SurfaceElevated)) {
             Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.live_order_mode), color = OnSurface)
                 Text(stringResource(R.string.live_order_usage_help), color = com.streamvault.core.ui.design.browse.OnSurfaceDim)
@@ -182,7 +184,8 @@ fun ProviderChannelOrderEditor(
         }
     }
     if (showResetConfirmation && !state.saving) AppDialog(onDismissRequest = { showResetConfirmation = false }) {
-        Surface(shape = BrowseShapes.Panel, colors = SurfaceDefaults.colors(containerColor = SurfaceElevated)) {
+        Surface(shape = BrowseShapes.Panel, modifier = Modifier.dialogPanel(),
+            colors = SurfaceDefaults.colors(containerColor = SurfaceElevated)) {
             Column(Modifier.widthIn(max = 520.dp).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.live_order_reset_manual_prompt), color = OnSurface)
                 TvButton(onClick = {

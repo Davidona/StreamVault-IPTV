@@ -2,6 +2,7 @@
 
 package com.streamvault.feature.catalog.presentation.search
 
+import com.streamvault.core.ui.components.dialogs.dialogPanel
 import com.streamvault.core.ui.design.FocusSafeLazyRow
 import com.streamvault.core.ui.design.ActiveRowTarget
 import com.streamvault.core.ui.design.enterOnActiveItem
@@ -2614,6 +2615,7 @@ private fun SearchItemActionsDialog(
                 .width(360.dp)
                 .padding(16.dp)
                 .onPreviewKeyEvent(blockOpenGesture)
+                .dialogPanel()
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
                 // Header

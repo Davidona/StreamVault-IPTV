@@ -1,5 +1,6 @@
 package com.streamvault.feature.live.home
 
+import com.streamvault.core.ui.components.dialogs.dialogPanel
 import com.streamvault.core.ui.design.BrowseFocusSpec
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.focusRingButtonBorder
@@ -114,7 +115,8 @@ fun LiveCategoryOptionsDialog(
             Surface(
                 modifier = Modifier
                     .fillMaxWidth(dialogWidth)
-                    .onPreviewKeyEvent(blockOpenGesture),
+                    .onPreviewKeyEvent(blockOpenGesture)
+                    .dialogPanel(),
                 shape = BrowseShapes.Panel,
                 colors = SurfaceDefaults.colors(containerColor = SurfaceElevated)
             ) {

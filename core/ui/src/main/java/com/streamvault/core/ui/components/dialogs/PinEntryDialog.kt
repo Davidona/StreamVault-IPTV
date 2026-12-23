@@ -150,6 +150,7 @@ fun PinEntryDialog(
         val dialogContent: @Composable (Modifier) -> Unit = { resolvedModifier ->
             Box(
                 modifier = resolvedModifier
+                    .dialogPanel()
                     .onPreviewKeyEvent(blockOpenGesture)
                     .onPreviewKeyEvent { event -> handleRemoteKey(event) }
                     .background(AppColors.SurfaceElevated, RoundedCornerShape(16.dp))

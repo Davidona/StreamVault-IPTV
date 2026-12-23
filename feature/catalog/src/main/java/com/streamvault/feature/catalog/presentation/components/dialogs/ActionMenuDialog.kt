@@ -20,6 +20,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.components.AppDialogButton
 import com.streamvault.core.ui.components.dialogs.AppDialog
+import com.streamvault.core.ui.components.dialogs.dialogPanel
 import com.streamvault.core.ui.components.sheets.AppActionSheet
 import com.streamvault.core.ui.components.sheets.AppSheetAction
 import com.streamvault.core.ui.design.BrowseColors
@@ -72,6 +73,7 @@ fun ActionMenuDialog(
         Column(
             modifier = Modifier
                 .fillMaxWidth(MenuWidthFraction)
+                .dialogPanel()
                 .background(BrowseColors.Surface, BrowseShapes.Panel)
                 .padding(spacing.lg),
             verticalArrangement = Arrangement.spacedBy(spacing.sm)
