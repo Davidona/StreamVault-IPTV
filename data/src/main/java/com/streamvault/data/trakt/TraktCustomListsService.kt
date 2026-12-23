@@ -16,6 +16,7 @@ import com.streamvault.domain.trakt.TraktCustomListsFailure
 import com.streamvault.domain.trakt.TraktCustomListsPageResult
 import com.streamvault.domain.trakt.TraktCustomListsSource
 import com.streamvault.domain.trakt.TraktCustomListsState
+import com.streamvault.domain.trakt.loadIfNeeded
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,7 +42,7 @@ class TraktCustomListsService @Inject constructor(
         mutex.withLock {
             try {
                 if (history.isIncognitoModeEnabled()) return@withLock listsFailure(TraktCustomListsFailure.INCOGNITO)
-                if (!account.state.value.connected) account.load()
+                account.loadIfNeeded()
                 val owner = account.state.value.username?.takeIf { account.state.value.connected }
                     ?: return@withLock listsFailure(TraktCustomListsFailure.DISCONNECTED)
                 fun sameAccount() = account.state.value.connected && account.state.value.username == owner
@@ -198,7 +199,7 @@ class TraktCustomListsService @Inject constructor(
             mutex.withLock {
                 try {
                     if (history.isIncognitoModeEnabled()) return@withLock actionFailure(TraktCustomListsFailure.INCOGNITO)
-                    if (!account.state.value.connected) account.load()
+                    account.loadIfNeeded()
                     val owner = account.state.value.username?.takeIf { account.state.value.connected }
                         ?: return@withLock actionFailure(TraktCustomListsFailure.DISCONNECTED)
                     when (source.createList(normalizedName, description?.trim()?.takeIf { it.isNotEmpty() })) {

@@ -8,6 +8,7 @@ import com.streamvault.domain.trakt.TraktRatingIdentity
 import com.streamvault.domain.trakt.TraktRatingType
 import com.streamvault.domain.trakt.TraktRatingPage
 import com.streamvault.domain.trakt.TraktRatingWriteResult
+import com.streamvault.domain.trakt.loadIfNeeded
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
@@ -44,6 +45,8 @@ class TraktAuthServiceTest {
         var refreshes = 0
         var refreshFailure: Exception? = null
         var unauthorized = false
+        var usernameFailure: Exception? = null
+        var onUsername: () -> Unit = {}
         val usedTokens = mutableListOf<String>()
         val favoriteWrites = mutableListOf<Triple<String, TraktFavoriteIdentity, Boolean>>()
         var favoriteFailure: Exception? = null
@@ -64,6 +67,8 @@ class TraktAuthServiceTest {
         }
         override suspend fun username(accessToken: String): String {
             usedTokens += accessToken
+            onUsername()
+            usernameFailure?.let { usernameFailure = null; throw it }
             if (unauthorized) throw TraktApiException(401)
             return "viewer"
         }
@@ -191,6 +196,23 @@ class TraktAuthServiceTest {
 
         assertTrue(service.ratings(TraktRatingType.MOVIE, 1) is com.streamvault.domain.trakt.TraktRatingPageResult.Success)
         assertEquals(listOf(Triple("access", TraktRatingType.MOVIE, 1)), api.ratingReads)
+    }
+
+    @Test fun `a failed profile read is retried and a reload keeps the username`() = runBlocking {
+        val store = Store().apply { session = TraktStoredSession(tokens()) }
+        val api = Api().apply { usernameFailure = java.io.IOException("offline") }
+        val service = service(store, api)
+        service.load()
+        assertTrue(service.state.value.connected)
+        assertNull(service.state.value.username)
+
+        service.loadIfNeeded()
+        assertEquals("viewer", service.state.value.username)
+
+        val duringReload = mutableListOf<String?>()
+        api.onUsername = { duringReload += service.state.value.username }
+        service.load()
+        assertEquals(listOf<String?>("viewer"), duringReload)
     }
 
     @Test fun `PKCE matches RFC 7636 S256 example`() {

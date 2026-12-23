@@ -8,6 +8,7 @@ import com.streamvault.domain.trakt.TraktFavoriteIdentity
 import com.streamvault.domain.trakt.TraktFavoriteWriteResult
 import com.streamvault.domain.trakt.TraktFavorites
 import com.streamvault.domain.trakt.TraktFavoritesSource
+import com.streamvault.domain.trakt.loadIfNeeded
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -32,7 +33,7 @@ class TraktFavoritesService @Inject constructor(
         mutex.withLock {
             try {
                 if (history.isIncognitoModeEnabled()) return@withLock failure(TraktFavoriteFailure.INCOGNITO)
-                if (!account.state.value.connected) account.load()
+                account.loadIfNeeded()
                 val owner = account.state.value.username?.takeIf { account.state.value.connected }
                     ?: return@withLock failure(TraktFavoriteFailure.DISCONNECTED)
 

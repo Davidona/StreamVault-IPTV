@@ -82,7 +82,10 @@ class TraktAuthService(
                 }
                 val device = deviceAttempt?.takeIf { now() < deviceExpiresAt }
                 if (device == null) deviceAttempt = null
+                // A reload of the same session keeps the known profile: other work compares the username.
+                val previous = mutableState.value.takeIf { session.tokens != null && it.connected }
                 mutableState.value = TraktAccountState(config.configured, session.tokens != null,
+                    username = previous?.username, profile = previous?.profile,
                     connecting = device != null || session.pending?.let { now() - it.createdAt in 0..600 } == true,
                     deviceAuthorization = device?.let { com.streamvault.domain.trakt.TraktDeviceAuthorization(
                         it.userCode, it.verificationUrl, devicePollInterval) })

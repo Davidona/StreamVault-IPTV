@@ -41,3 +41,11 @@ interface TraktAccount {
     suspend fun disconnect()
     suspend fun refreshProfile()
 }
+
+/**
+ * Reads the stored session when it is not loaded, or when the account is connected but its profile
+ * could not be fetched: watchlist, ratings, lists and sync all need the username.
+ */
+suspend fun TraktAccount.loadIfNeeded() {
+    if (!state.value.connected || state.value.username == null) load()
+}

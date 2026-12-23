@@ -167,6 +167,7 @@ All notable product changes are recorded in this document.
 - Custom sports sources that are queried by a single date no longer show only yesterday's matches.
 - After connecting Trakt, history you removed or cleared in the app, or plays you deleted on Trakt, no longer come back with the next sync.
 - Movies and episodes marked watched by Trakt are no longer listed as unwatched or offered to resume when the provider gives no duration.
+- Trakt watchlist, ratings, lists and sync no longer report "disconnected" or fail while the account is connected.
 
 ## [1.3.0]
 
