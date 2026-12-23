@@ -333,6 +333,7 @@ All notable product changes are recorded in this document.
 - Guide channels listed under several names are now matched to your channels by any of them, after the guide's next refresh.
 - Channels of a category you show again now have their external guide straight away.
 - A guide channel you picked by hand is kept when your provider briefly drops a channel and adds it back.
+- Home no longer fails on older Android when about a thousand or more movie or series categories are hidden.
 
 ## [1.3.0]
 

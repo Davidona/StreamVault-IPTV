@@ -316,6 +316,22 @@ class MovieRepositoryImplTest {
     }
 
     @Test
+    fun `getFreshPreviewExcludingHiddenCategories filters in memory past the bind limit`() = runTest {
+        val visible = movieEntity(id = 2L, name = "Visible", genre = "Drama", categoryId = 5_000L, rating = 8f)
+        val hidden = movieEntity(id = 3L, name = "Hidden", genre = "Drama", categoryId = 10L, rating = 8f)
+        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
+        whenever(preferencesRepository.xtreamBase64TextCompatibility).thenReturn(flowOf(false))
+        whenever(movieDao.getFreshPreview(7L, 80)).thenReturn(flowOf(listOf(hidden, visible)))
+
+        val result = createRepository()
+            .getFreshPreviewExcludingHiddenCategories(7L, (1L..1_000L).toSet(), 10)
+            .first()
+
+        assertThat(result.map { it.name }).containsExactly("Visible")
+        verify(movieDao, never()).getFreshPreviewExcludingHiddenCategories(any(), any(), any())
+    }
+
+    @Test
     fun `getRecommendations excludes movies from hidden categories`() = runTest {
         val visible = movieEntity(id = 2L, name = "Visible", genre = "Drama", categoryId = 11L, rating = 8f)
         whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))

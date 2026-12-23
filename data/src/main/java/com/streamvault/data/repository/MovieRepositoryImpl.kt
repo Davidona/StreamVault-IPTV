@@ -410,6 +410,12 @@ class MovieRepositoryImpl @Inject constructor(
         limit: Int
     ): Flow<List<Movie>> {
         if (hiddenCategoryIds.isEmpty()) return getFreshPreview(providerId, limit)
+        if (hiddenCategoryIds.size > MAX_SQL_HIDDEN_CATEGORY_IDS) {
+            return getFreshPreview(providerId, limit * 8).map { movies ->
+                movies.filterNot { movie -> movie.categoryId?.let(hiddenCategoryIds::contains) == true }
+                    .take(limit)
+            }
+        }
         return combine(
             movieDao.getFreshPreviewExcludingHiddenCategories(
                 providerId = providerId,

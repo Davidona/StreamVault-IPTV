@@ -387,6 +387,12 @@ class SeriesRepositoryImpl @Inject constructor(
         limit: Int
     ): Flow<List<Series>> {
         if (hiddenCategoryIds.isEmpty()) return getFreshPreview(providerId, limit)
+        if (hiddenCategoryIds.size > MAX_SQL_HIDDEN_CATEGORY_IDS) {
+            return getFreshPreview(providerId, limit * 8).map { series ->
+                series.filterNot { item -> item.categoryId?.let(hiddenCategoryIds::contains) == true }
+                    .take(limit)
+            }
+        }
         return combine(
             seriesDao.getFreshPreviewExcludingHiddenCategories(
                 providerId = providerId,
