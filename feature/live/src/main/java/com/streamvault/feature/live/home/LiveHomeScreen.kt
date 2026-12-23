@@ -154,8 +154,9 @@ internal fun resolveEntryChannelFocus(
 }
 
 private sealed interface FocusedRemoteShortcutTarget {
-    data class CategoryTarget(val category: Category) : FocusedRemoteShortcutTarget
-    data class ChannelTarget(val channel: Channel) : FocusedRemoteShortcutTarget
+    // Ids only: the object is looked up when a button is pressed, so a second press sees the change of the first.
+    data class CategoryTarget(val categoryId: Long) : FocusedRemoteShortcutTarget
+    data class ChannelTarget(val channelId: Long) : FocusedRemoteShortcutTarget
 }
 
 // ׳’ג€ג‚¬׳’ג€ג‚¬ Screen ׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬
@@ -960,17 +961,22 @@ fun LiveHomeScreen(
                             val button = remoteColorButtonForKeyCode(event.nativeKeyEvent.keyCode) ?: return@onPreviewKeyEvent false
                             val action = remoteShortcutPreferences.resolvedAction(RemoteShortcutProfile.BROWSE, button)
                             val handler = when (val target = focusedRemoteShortcutTarget) {
-                                is FocusedRemoteShortcutTarget.ChannelTarget -> LiveBrowseRemoteShortcutHandler.Channel(
-                                    onToggleFavorite = {
-                                        if (target.channel.isFavorite) viewModel.removeFavorite(target.channel)
-                                        else viewModel.addFavorite(target.channel)
-                                    },
-                                    onPlayChannel = { playChannel(target.channel) },
-                                    onAddToSplitScreen = { requestSplitScreen(target.channel) },
-                                    onOpenGuide = { onNavigate(LiveRoutePatterns.EPG) }
-                                )
+                                is FocusedRemoteShortcutTarget.ChannelTarget -> uiState.filteredChannels
+                                    .firstOrNull { it.id == target.channelId }
+                                    ?.let { channel ->
+                                        LiveBrowseRemoteShortcutHandler.Channel(
+                                            onToggleFavorite = {
+                                                if (channel.isFavorite) viewModel.removeFavorite(channel)
+                                                else viewModel.addFavorite(channel)
+                                            },
+                                            onPlayChannel = { playChannel(channel) },
+                                            onAddToSplitScreen = { requestSplitScreen(channel) },
+                                            onOpenGuide = { onNavigate(LiveRoutePatterns.EPG) }
+                                        )
+                                    }
                                 is FocusedRemoteShortcutTarget.CategoryTarget -> {
-                                    val category = target.category
+                                    val category = uiState.categories.firstOrNull { it.id == target.categoryId }
+                                        ?: return@onPreviewKeyEvent false
                                     val isLockedCategory = isCategoryLocked(category)
                                     if (isLockedCategory && action in setOf(
                                             com.streamvault.domain.model.RemoteShortcutAction.PIN_CATEGORY,
@@ -1109,9 +1115,9 @@ fun LiveHomeScreen(
                                 onFocused = { lastFocusedCategoryId = category.id },
                                 onFocusChanged = { isFocused ->
                                     focusedRemoteShortcutTarget = if (isFocused) {
-                                        FocusedRemoteShortcutTarget.CategoryTarget(category)
+                                        FocusedRemoteShortcutTarget.CategoryTarget(category.id)
                                     } else if (focusedRemoteShortcutTarget is FocusedRemoteShortcutTarget.CategoryTarget &&
-                                        (focusedRemoteShortcutTarget as FocusedRemoteShortcutTarget.CategoryTarget).category.id == category.id
+                                        (focusedRemoteShortcutTarget as FocusedRemoteShortcutTarget.CategoryTarget).categoryId == category.id
                                     ) {
                                         null
                                     } else {
@@ -1311,9 +1317,9 @@ fun LiveHomeScreen(
                                             .onFocusChanged { focusState ->
                                                 if (focusState.isFocused) {
                                                     lastFocusedChannelId = channel.id
-                                                    focusedRemoteShortcutTarget = FocusedRemoteShortcutTarget.ChannelTarget(channel)
+                                                    focusedRemoteShortcutTarget = FocusedRemoteShortcutTarget.ChannelTarget(channel.id)
                                                 } else if (focusedRemoteShortcutTarget is FocusedRemoteShortcutTarget.ChannelTarget &&
-                                                    (focusedRemoteShortcutTarget as FocusedRemoteShortcutTarget.ChannelTarget).channel.id == channel.id
+                                                    (focusedRemoteShortcutTarget as FocusedRemoteShortcutTarget.ChannelTarget).channelId == channel.id
                                                 ) {
                                                     focusedRemoteShortcutTarget = null
                                                 }
