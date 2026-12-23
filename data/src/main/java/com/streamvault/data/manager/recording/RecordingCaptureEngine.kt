@@ -6,6 +6,7 @@ import com.streamvault.data.remote.http.useCancellableResponse
 import com.streamvault.domain.settings.PlaybackQualityLimit
 import com.streamvault.domain.model.LivePlaybackIdentity
 import com.streamvault.domain.util.LivePlaybackCaptureBackpressureException
+import com.streamvault.domain.util.FailedPlaybackLinks
 import com.streamvault.domain.util.LivePlaybackByteTap
 import com.streamvault.domain.util.LivePlaybackSessionRegistry
 import com.streamvault.domain.util.LivePlaybackStreamKind
@@ -185,6 +186,7 @@ internal class RecordingLink(
         val now = clock()
         renewedAtMs?.let { if (now - it < LINK_RENEWAL_MIN_INTERVAL_MS) return false }
         renewedAtMs = now
+        FailedPlaybackLinks.report(source.url)
         val renewed = try {
             renewer()
         } catch (cancelled: CancellationException) {

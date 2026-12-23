@@ -5,6 +5,7 @@ import com.google.common.truth.Truth.assertThat
 import com.streamvault.domain.model.RecordingSourceType
 import com.streamvault.domain.model.LivePlaybackIdentity
 import com.streamvault.domain.model.RecordingFailureCategory
+import com.streamvault.domain.util.FailedPlaybackLinks
 import com.streamvault.domain.util.LivePlaybackByteTap
 import com.streamvault.domain.util.LivePlaybackCaptureBackpressureException
 import com.streamvault.domain.util.effectiveHttpRequestProperties
@@ -166,6 +167,8 @@ class RecordingCaptureEngineTest {
 
             assertThat(renewals).isEqualTo(1)
             assertThat(outputFile.readText()).startsWith("payload")
+            // The resolver must not hand the refused link out again from its cache.
+            assertThat(FailedPlaybackLinks.consume("https://example.com/stale.ts")).isTrue()
         }
     }
 

@@ -50,6 +50,7 @@ import com.streamvault.domain.model.PlaybackCompatibilityKey
 import com.streamvault.domain.model.PlaybackCompatibilityRecord
 import com.streamvault.domain.model.PlayerSurfaceMode
 import com.streamvault.domain.model.StreamInfo
+import com.streamvault.domain.util.FailedPlaybackLinks
 import com.streamvault.domain.util.LivePlaybackByteTap
 import com.streamvault.domain.util.LivePlaybackSession
 import com.streamvault.domain.util.LivePlaybackSessionRegistry
@@ -3279,6 +3280,7 @@ class Media3PlayerEngine @Inject constructor(
         com.streamvault.domain.sync.AutomaticSyncActivity.stopped(this)
         _isPlaying.value = false
         _playbackState.value = PlaybackState.ERROR
+        FailedPlaybackLinks.report(lastStreamInfo?.url)
         _error.tryEmit(PlayerError.SourceError(liveStartupTimeoutMessage(context)))
     }
 
@@ -3939,6 +3941,7 @@ class Media3PlayerEngine @Inject constructor(
     }
 
     private fun handlePlaybackError(error: PlaybackException) {
+        FailedPlaybackLinks.report(lastStreamInfo?.url)
         retryJob?.cancel()
         retryJob = null
         clearSourceRetryActions()

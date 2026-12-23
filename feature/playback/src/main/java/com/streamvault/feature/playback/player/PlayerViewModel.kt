@@ -39,6 +39,7 @@ import com.streamvault.domain.model.stremio.StremioMediaType
 import com.streamvault.domain.model.stremio.stremioPlaybackContentKey
 import com.streamvault.domain.repository.StremioAddonRepository
 import com.streamvault.domain.model.VirtualCategoryIds
+import com.streamvault.domain.util.FailedPlaybackLinks
 import com.streamvault.domain.model.VideoFormat
 import com.streamvault.domain.settings.VodTrackPreferences
 import com.streamvault.domain.settings.PlaybackQualityPreferenceScope
@@ -1842,6 +1843,7 @@ class PlayerViewModel @Inject constructor(
 
         if (preparationResult is PlayerPreparationCoordinator.Result.Failure) {
             if (!isCurrent()) return false
+            FailedPlaybackLinks.report(streamInfo.url)
             val failureText = preparationResult.message.resolve(appContext)
             setLastFailureReason(failureText)
             if (showFailureNotice) {

@@ -1,6 +1,7 @@
 package com.streamvault.data.remote.stalker
 
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.domain.util.FailedPlaybackLinks
 import com.streamvault.data.local.DatabaseTransactionRunner
 import com.streamvault.data.local.dao.StalkerPortalStateDao
 import com.streamvault.data.local.dao.StalkerRemoteIdentityDao
@@ -2742,6 +2743,36 @@ class StalkerProviderTest {
 
         assertThat(api.createLinkCalls).isEqualTo(0)
         assertThat((result as Result.Success).data.url).isEqualTo("http://stream.example.com:8080/unflagged")
+    }
+
+    @Test
+    fun resolvePlaybackInfo_gets_a_new_link_after_the_cached_one_failed() = runTest {
+        val api = FakeStalkerApiService(
+            profile = StalkerProviderProfile(accountName = "Room"),
+            createLinkResultQueue = ArrayDeque(
+                listOf(
+                    Result.success("http://edge.example.com/once.ts?play_token=1"),
+                    Result.success("http://edge.example.com/once.ts?play_token=2")
+                )
+            )
+        )
+        val provider = linkTestProvider(api)
+        suspend fun resolvedUrl() = (
+            provider.resolvePlaybackInfo(
+                kind = StalkerStreamKind.LIVE,
+                cmd = "ffmpeg http://localhost/ch/90909_"
+            ) as Result.Success
+            ).data.url
+
+        val first = resolvedUrl()
+        // Preview and then fullscreen share the link while it works.
+        assertThat(resolvedUrl()).isEqualTo(first)
+        assertThat(api.createLinkCalls).isEqualTo(1)
+
+        FailedPlaybackLinks.report(first)
+
+        assertThat(resolvedUrl()).isEqualTo("http://edge.example.com/once.ts?play_token=2")
+        assertThat(api.createLinkCalls).isEqualTo(2)
     }
 
     private fun linkTestProvider(api: StalkerApiService) = StalkerProvider(

@@ -13,6 +13,7 @@ import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.CatalogLayout
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.util.FailedPlaybackLinks
 import com.streamvault.domain.util.KeyedMutexRegistry
 import com.streamvault.domain.model.Episode
 import com.streamvault.domain.model.Movie
@@ -338,7 +339,8 @@ internal companion object {
     ): String? {
         val key = resolvedStreamUrlCacheKey(kind, cmd, seriesNumber, archiveStartSeconds, archiveEndSeconds)
         val entry = resolvedStreamUrlCache[key] ?: return null
-        if (System.currentTimeMillis() >= entry.expiresAt) {
+        // A link that already failed is usually a used or expired one-time token.
+        if (System.currentTimeMillis() >= entry.expiresAt || FailedPlaybackLinks.consume(entry.url)) {
             resolvedStreamUrlCache.remove(key, entry)
             return null
         }
