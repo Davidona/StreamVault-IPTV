@@ -10,6 +10,7 @@ import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -63,7 +64,7 @@ class PlayerTraktCoordinator @Inject constructor(
 
     init {
         preferenceJob = scope.launch {
-            featurePreferences.scrobblingEnabled.collect { enabled ->
+            featurePreferences.scrobblingAllowed.collect { enabled ->
                 val previous = scrobblingEnabled
                 scrobblingEnabled = enabled
                 if (previous && !enabled) synchronized(this@PlayerTraktCoordinator) {
@@ -89,7 +90,10 @@ class PlayerTraktCoordinator @Inject constructor(
                     if (event.action != TraktScrobbleAction.STOP && latest?.generation != observation.generation) continue
                     // A queued start may still be waiting behind another request when the user
                     // disables scrobbling. Do not begin a new remote session after that choice.
-                    if (!scrobblingEnabled && event.action == TraktScrobbleAction.START) continue
+                    // Read the choice itself for a start: the collected copy may not have arrived yet.
+                    if (event.action == TraktScrobbleAction.START &&
+                        (!scrobblingEnabled || !featurePreferences.scrobblingAllowed.first())
+                    ) continue
                     // A skipped/failed start must not later create watched history via stop.
                     if (event.action != TraktScrobbleAction.START && remoteMedia != event.media) continue
                     // Turning tracking off ends an active remote session without making a stop

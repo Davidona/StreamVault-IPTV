@@ -64,6 +64,33 @@ class PlayerTraktCoordinatorTest {
         runCurrent()
     }
 
+    @Test fun `nothing is sent to Trakt while incognito is on`() = runTest {
+        val preferences = object : TraktFeaturePreferences {
+            override val scrobblingEnabled = MutableStateFlow(true)
+            override suspend fun setScrobblingEnabled(enabled: Boolean) = Unit
+            override val scrobblingAllowed = MutableStateFlow(false)
+            override val historySyncEnabled = MutableStateFlow(true)
+            override suspend fun setHistorySyncEnabled(enabled: Boolean) = Unit
+        }
+        val events = mutableListOf<TraktScrobbleEvent>()
+        val sender = object : TraktScrobbler {
+            override suspend fun send(event: TraktScrobbleEvent): TraktScrobbleOutcome {
+                events += event
+                return TraktScrobbleOutcome.SENT
+            }
+        }
+        val coordinator = PlayerTraktCoordinator(account, sender, preferences, backgroundScope)
+        // Reported before the preference has been collected, then again afterwards.
+        coordinator.report(1, movie, TraktPlaybackPhase.PLAYING, 500, 1000)
+        runCurrent()
+        coordinator.report(1, movie, TraktPlaybackPhase.ENDED, 1000, 1000)
+        runCurrent()
+
+        assertTrue(events.isEmpty())
+        coordinator.close()
+        runCurrent()
+    }
+
     @Test fun `saved account loads without first opening Trakt settings`() = runTest {
         state.value = state.value.copy(connected = false)
         whenever(account.load()).thenAnswer {

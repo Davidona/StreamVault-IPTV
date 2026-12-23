@@ -92,6 +92,7 @@ All notable product changes are recorded in this document.
 - On Stalker portals, updating the guide removed earlier programmes. They now stay available for catch-up.
 - Opening a movie or episode you had already watched and going straight back no longer removes its watched mark.
 - After a Trakt sync, a movie or episode you stopped near the end keeps its resume point instead of being marked watched.
+- Incognito mode now also stops what you watch from being sent to Trakt.
 
 ## [1.3.0]
 

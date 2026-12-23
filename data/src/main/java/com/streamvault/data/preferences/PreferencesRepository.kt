@@ -97,6 +97,7 @@ import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -2939,6 +2940,10 @@ class PreferencesRepository @Inject constructor(
     override val scrobblingEnabled: Flow<Boolean> = context.dataStore.data.map { preferences ->
         preferences[PreferencesKeys.TRAKT_SCROBBLING_ENABLED] ?: true
     }.distinctUntilChanged()
+
+    override val scrobblingAllowed: Flow<Boolean>
+        get() = combine(scrobblingEnabled, isIncognitoMode) { enabled, incognito -> enabled && !incognito }
+            .distinctUntilChanged()
 
     override suspend fun setScrobblingEnabled(enabled: Boolean) {
         context.dataStore.edit { preferences ->
