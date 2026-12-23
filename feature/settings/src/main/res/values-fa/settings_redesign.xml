@@ -137,7 +137,6 @@
     <string name="settings_combined_add">افزودن</string>
     <string name="settings_combined_section_title">منابع ترکیبی</string>
     <string name="settings_combined_section_description">چند ارائه‌دهنده را به‌صورت یک منبع تماشا کنید.</string>
-    <string name="settings_combined_none">هنوز منبع ترکیبی وجود ندارد.</string>
     <string name="settings_combined_playlist_fallback">ارائه‌دهنده %1$d</string>
     <string name="settings_combined_options">گزینه‌ها</string>
     <string name="settings_combined_options_title">گزینه‌های %1$s</string>

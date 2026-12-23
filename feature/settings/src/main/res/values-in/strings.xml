@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">Menyinkronkan data...</string>
     <string name="settings_providers">Penyedia</string>
     <string name="settings_playback">Pemutaran</string>
-    <string name="settings_browsing">Penelusuran</string>
     <string name="settings_privacy">Privasi</string>
     <string name="settings_recording_title">Rekaman</string>
     <string name="settings_backup_restore">Cadangkan &amp; Pulihkan</string>
@@ -440,13 +439,11 @@
     <string name="settings_category_status_locked">Terkunci</string>
     <string name="settings_category_status_unlocked">Tidak Terkunci</string>
     <string name="settings_category_status_auto_locked">Terkunci Otomatis</string>
-    <string name="settings_category_status_hidden">Disembunyikan</string>
     <string name="settings_unhide_category">Tampilkan</string>
     <string name="settings_category_hidden_in">Disembunyikan di %1$s</string>
     <string name="settings_hide_category">Sembunyikan</string>
     <string name="settings_hide_all_categories">Sembunyikan Semua</string>
     <string name="settings_unhide_all_categories">Tampilkan Semua</string>
-    <string name="parental_group_auto_protected">Kategori Dewasa (Dilindungi Otomatis)</string>
     <string name="parental_group_back">Kembali</string>
     <string name="settings_category_controls_empty">Tidak ada kategori yang cocok dengan pencarian ini.</string>
     <string name="settings_update_auto_check">Periksa pembaruan otomatis</string>
@@ -539,12 +536,6 @@
     <string name="nav_downloads">Unduhan</string>
     <string name="nav_plugins">Plugin</string>
     <string name="nav_settings">Pengaturan</string>
-    <string name="settings_overview_title">Pusat Kendali</string>
-    <string name="settings_overview_subtitle">Tinjau sekilas penyedia, perlindungan, dan pengaturan pemutaran Anda.</string>
-    <string name="settings_overview_provider_label">Penyedia</string>
-    <string name="settings_overview_count_label">Sumber</string>
-    <string name="settings_overview_protection_label">Perlindungan</string>
-    <string name="settings_overview_language_label">Bahasa</string>
     <string name="settings_top_navigation_dialog_title">Sesuaikan navigasi atas</string>
     <string name="settings_top_navigation_dialog_subtitle">Pilih tab mana yang muncul dan susun sesuai keinginan Anda. Pengaturan selalu tetap tersedia.</string>
     <string name="settings_top_navigation_landing_note">Hanya tab yang terlihat yang dapat digunakan sebagai layar pendaratan awal.</string>
@@ -640,8 +631,6 @@
     <string name="settings_backup_usb_subtitle">Simpan cadangan ke drive USB yang terhubung.</string>
     <string name="settings_restore_usb_data">Impor dari USB</string>
     <string name="settings_restore_usb_subtitle">Pulihkan cadangan dari drive USB yang terhubung.</string>
-    <string name="settings_drive_section_title">Pencadangan Google Drive</string>
-    <string name="settings_drive_section_subtitle">Dorong dan tarik konfigurasi StreamVault Anda ke folder Drive pribadi.</string>
     <string name="settings_drive_signin">Masuk ke Google Drive</string>
     <string name="settings_drive_signin_description">Hubungkan akun Google untuk mengaktifkan pencadangan cloud.</string>
     <string name="settings_drive_push">Kirim ke Drive</string>
@@ -719,7 +708,6 @@
     <string name="settings_drive_choose_backup_title">Pilih cadangan Drive</string>
     <string name="settings_drive_manage_subtitle">Hapus hanya snapshot yang tidak lagi Anda perlukan.</string>
     <string name="settings_drive_manage_title">Cadangan Drive tersimpan</string>
-    <string name="settings_providers_subtitle">Beralih, sinkronkan, edit, dan pecahkan masalah sumber IPTV Anda.</string>
     <string name="settings_title">Pengaturan</string>
     <string name="settings_auto_sync_title">Sinkronisasi otomatis</string>
     <string name="settings_auto_sync_provider_title">Jadwal penyedia terpilih</string>
@@ -769,7 +757,6 @@
     <string name="settings_auto_sync_last_epg">Penyegaran panduan terakhir yang berhasil</string>
     <string name="settings_auto_sync_next_due">Penyegaran berikutnya (perkiraan)</string>
     <string name="settings_auto_sync_overdue">Jatuh tempo sekarang; akan berjalan saat kondisi memungkinkan</string>
-    <string name="settings_auto_sync_last_check">Pemeriksaan otomatis terakhir</string>
     <string name="settings_auto_sync_save_failed">Tidak dapat menyimpan pengaturan sinkronisasi otomatis. Coba lagi.</string>
     <string name="settings_auto_sync_configure">Konfigurasikan sinkronisasi otomatis</string>
     <string name="settings_auto_sync_frequency_heading">Frekuensi penyegaran</string>

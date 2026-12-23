@@ -17,7 +17,6 @@
     <string name="trakt_sync_more_uploads">Może być więcej historii lokalnej do przesłania. Wybierz ponownie opcję Synchronizuj teraz, aby kontynuować.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Połącz swoje konto Trakt i zsynchronizuj oglądaną historię.</string>
-    <string name="trakt_connect">Podłącz Trakt</string>
     <string name="trakt_disconnect">Odłącz</string>
     <string name="trakt_connected">Połączono</string>
     <string name="trakt_disconnected">Rozłączono</string>

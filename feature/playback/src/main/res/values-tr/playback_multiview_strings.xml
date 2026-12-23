@@ -39,13 +39,6 @@
     <string name="multiview_policy_maximum">Maksimum</string>
     <string name="multiview_policy_blocked">Beklemedeki Yuva</string>
     <string name="multiview_telemetry_snapshot">%1$d etkin • %2$d beklemede • %3$d arabelleğe alınıyor • %4$d hata</string>
-    <string name="multiview_telemetry_detail">%1$d toplam atlanan • +%2$d son • yük %3$d • %4$s sıcaklık</string>
-    <string name="multiview_thermal_unknown">Bilinmiyor</string>
-    <string name="multiview_thermal_normal">Normal</string>
-    <string name="multiview_thermal_light">Hafif</string>
-    <string name="multiview_thermal_moderate">Orta</string>
-    <string name="multiview_thermal_severe">Yüksek</string>
-    <string name="multiview_thermal_critical">Kritik</string>
     <string name="multiview_low_memory_warning">Bellek kullanımı yüksek. Oynatma dengelenene kadar ek yuvalar beklemede kalır.</string>
     <string name="multiview_controls_title">Bölünmüş Ekran Denetimleri</string>
     <string name="multiview_standby_active">Beklemede etkin</string>

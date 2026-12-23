@@ -99,7 +99,6 @@
     <string name="stremio_stream_kind_external">Harici bağlantı</string>
     <string name="stremio_stream_kind_unknown">Bilinmiyor</string>
     <string name="stremio_item_episode_id_fallback">Bölüm %1$s</string>
-    <string name="stremio_catalog_filter_unsupported">Desteklenmeyen “%1$s” filtresi gerekiyor.</string>
     <string name="stremio_catalog_type_unsupported">%1$s katalogları henüz desteklenmiyor.</string>
     <string name="stremio_catalog_repeated_page">Eklenti bir sayfayı tekrarladı; yükleme durduruldu.</string>
     <string name="stremio_catalog_page_limit">Katalog sayfa sınırına ulaşıldı.</string>

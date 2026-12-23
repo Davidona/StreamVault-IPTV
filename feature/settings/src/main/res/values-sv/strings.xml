@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">Synkroniserar data...</string>
     <string name="settings_providers">Leverantörer</string>
     <string name="settings_playback">Uppspelning</string>
-    <string name="settings_browsing">Bläddring</string>
     <string name="settings_privacy">Sekretess</string>
     <string name="settings_recording_title">Inspelning</string>
     <string name="settings_backup_restore">Säkerhetskopiera och återställa</string>
@@ -443,13 +442,11 @@
     <string name="settings_category_status_locked">Låst</string>
     <string name="settings_category_status_unlocked">Olåst</string>
     <string name="settings_category_status_auto_locked">Automatiskt låst</string>
-    <string name="settings_category_status_hidden">Dold</string>
     <string name="settings_unhide_category">Visa</string>
     <string name="settings_category_hidden_in">Dold i %1$s</string>
     <string name="settings_hide_category">Dölj</string>
     <string name="settings_hide_all_categories">Dölj alla</string>
     <string name="settings_unhide_all_categories">Visa alla</string>
-    <string name="parental_group_auto_protected">Vuxenkategori (automatiskt skyddad)</string>
     <string name="parental_group_back">Tillbaka</string>
     <string name="settings_category_controls_empty">Inga kategorier matchar den här sökningen.</string>
     <string name="settings_update_auto_check">Sök efter uppdateringar automatiskt</string>
@@ -542,12 +539,6 @@
     <string name="nav_downloads">Nedladdningar</string>
     <string name="nav_plugins">Tillägg</string>
     <string name="nav_settings">Inställningar</string>
-    <string name="settings_overview_title">Kontrollcenter</string>
-    <string name="settings_overview_subtitle">Granska din leverantör, skydd och uppspelningsinställningar i ett ögonkast.</string>
-    <string name="settings_overview_provider_label">Leverantör</string>
-    <string name="settings_overview_count_label">Källor</string>
-    <string name="settings_overview_protection_label">Skydd</string>
-    <string name="settings_overview_language_label">Språk</string>
     <string name="settings_top_navigation_dialog_title">Anpassa toppnavigering</string>
     <string name="settings_top_navigation_dialog_subtitle">Välj vilka flikar som visas och ordna dem i den ordning du vill. Inställningar finns alltid tillgängliga.</string>
     <string name="settings_top_navigation_landing_note">Endast synliga flikar kan användas som startsida.</string>
@@ -643,8 +634,6 @@
     <string name="settings_backup_usb_subtitle">Spara en säkerhetskopia till den anslutna USB-enheten.</string>
     <string name="settings_restore_usb_data">Importera från USB</string>
     <string name="settings_restore_usb_subtitle">Återställ en säkerhetskopia från den anslutna USB-enheten.</string>
-    <string name="settings_drive_section_title">Google Drive-säkerhetskopiering</string>
-    <string name="settings_drive_section_subtitle">Skicka och hämta din StreamVault-konfiguration till en privat Drive-mapp.</string>
     <string name="settings_drive_signin">Logga in på Google Drive</string>
     <string name="settings_drive_signin_description">Anslut ett Google-konto för att aktivera molnsäkerhetskopiering.</string>
     <string name="settings_drive_push">Skicka till Drive</string>
@@ -722,7 +711,6 @@
     <string name="settings_drive_choose_backup_title">Välj en Drive-säkerhetskopia</string>
     <string name="settings_drive_manage_subtitle">Ta bara bort ögonblicksbilder du inte längre behöver.</string>
     <string name="settings_drive_manage_title">Sparade Drive-säkerhetskopior</string>
-    <string name="settings_providers_subtitle">Växla, synka, redigera och felsök dina IPTV-källor.</string>
     <string name="settings_title">Inställningar</string>
     <string name="settings_vod_type_badge_icons">Använd ikoner för VOD-typmärken</string>
     <string name="settings_vod_type_badge_icons_off">Visa textmärkena MOVIE och SERIES på blandade VOD-kort.</string>
@@ -876,7 +864,6 @@
     <string name="settings_auto_sync_last_epg">Guide senast uppdaterad</string>
     <string name="settings_auto_sync_next_due">Nästa uppdatering beräknas (ungefärlig)</string>
     <string name="settings_auto_sync_overdue">Aktuell nu; körs när förhållandena tillåter</string>
-    <string name="settings_auto_sync_last_check">Senaste automatiska kontroll</string>
     <string name="settings_auto_sync_save_failed">Det gick inte att spara inställningarna för automatisk synkronisering. Försök igen.</string>
     <string name="settings_auto_sync_configure">Konfigurera automatisk synkronisering</string>
     <string name="settings_auto_sync_frequency_heading">Uppdateringsfrekvens</string>

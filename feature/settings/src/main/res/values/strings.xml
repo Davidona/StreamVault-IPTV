@@ -32,7 +32,6 @@
     <string name="settings_syncing_title">Syncing data...</string>
     <string name="settings_providers">Providers</string>
     <string name="settings_playback">Playback</string>
-    <string name="settings_browsing">Browsing</string>
     <string name="settings_privacy">Privacy</string>
     <string name="settings_recording_title">Recording</string>
     <string name="settings_backup_restore">Backup &amp; Restore</string>
@@ -521,13 +520,11 @@
     <string name="settings_category_status_locked">Locked</string>
     <string name="settings_category_status_unlocked">Unlocked</string>
     <string name="settings_category_status_auto_locked">Auto-Locked</string>
-    <string name="settings_category_status_hidden">Hidden</string>
     <string name="settings_unhide_category">Unhide</string>
     <string name="settings_category_hidden_in">Hidden in %1$s</string>
     <string name="settings_hide_category">Hide</string>
     <string name="settings_hide_all_categories">Hide All</string>
     <string name="settings_unhide_all_categories">Unhide All</string>
-    <string name="parental_group_auto_protected">Adult Category (Auto-Protected)</string>
     <string name="parental_group_back">Back</string>
     <string name="settings_category_controls_empty">No categories match this search.</string>
     <string name="settings_update_auto_check">Automatically check for updates</string>
@@ -641,12 +638,6 @@
     <string name="nav_addons">Stremio-compatible Add-ons</string>
     <string name="nav_extensions">Extensions</string>
     <string name="nav_settings">Settings</string>
-    <string name="settings_overview_title">Control Center</string>
-    <string name="settings_overview_subtitle">Review your provider, protection, and playback setup at a glance.</string>
-    <string name="settings_overview_provider_label">Provider</string>
-    <string name="settings_overview_count_label">Sources</string>
-    <string name="settings_overview_protection_label">Protection</string>
-    <string name="settings_overview_language_label">Language</string>
     <string name="settings_top_navigation_dialog_title">Customize top navigation</string>
     <string name="settings_top_navigation_dialog_subtitle">Choose which tabs appear and arrange them in the order you want. Settings always stays available.</string>
     <string name="settings_top_navigation_landing_note">Only visible tabs can be used as the startup landing screen.</string>
@@ -764,8 +755,6 @@
     <string name="settings_backup_usb_subtitle">Save a backup to the connected USB drive.</string>
     <string name="settings_restore_usb_data">Import from USB</string>
     <string name="settings_restore_usb_subtitle">Restore a backup from the connected USB drive.</string>
-    <string name="settings_drive_section_title">Google Drive backup</string>
-    <string name="settings_drive_section_subtitle">Push and pull your StreamVault configuration to a private Drive folder.</string>
     <string name="settings_drive_signin">Sign in to Google Drive</string>
     <string name="settings_drive_signin_description">Connect a Google account to enable cloud backup.</string>
     <string name="settings_drive_push">Send to Drive</string>
@@ -843,7 +832,6 @@
     <string name="settings_drive_choose_backup_title">Choose a Drive backup</string>
     <string name="settings_drive_manage_subtitle">Delete only snapshots you no longer need.</string>
     <string name="settings_drive_manage_title">Saved Drive backups</string>
-    <string name="settings_providers_subtitle">Switch, sync, edit, and troubleshoot your IPTV sources.</string>
     <string name="settings_opensubtitles_title">OpenSubtitles</string>
     <string name="settings_opensubtitles_description">Anonymous access depends on this app’s OpenSubtitles settings. Sign in optionally to use your account-specific download allowance.</string>
     <string name="settings_opensubtitles_connect">Connect account (optional)</string>
@@ -917,7 +905,6 @@
     <string name="settings_auto_sync_last_epg">Guide last successful refresh</string>
     <string name="settings_auto_sync_next_due">Next refresh due (approximate)</string>
     <string name="settings_auto_sync_overdue">Due now; will run when conditions allow</string>
-    <string name="settings_auto_sync_last_check">Last automatic check</string>
     <string name="settings_auto_sync_save_failed">Could not save automatic sync settings. Try again.</string>
     <string name="settings_auto_sync_configure">Configure automatic sync</string>
     <string name="settings_auto_sync_frequency_heading">Refresh frequency</string>
@@ -946,7 +933,6 @@
     <string name="trakt_sync_more_uploads">There may be more local history to upload. Select Sync Now again to continue.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Connect your Trakt account and sync watched history.</string>
-    <string name="trakt_connect">Connect Trakt</string>
     <string name="trakt_disconnect">Disconnect</string>
     <string name="trakt_connected">Connected</string>
     <string name="trakt_disconnected">Disconnected</string>

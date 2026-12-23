@@ -132,7 +132,6 @@
     <string name="settings_combined_add">Thêm</string>
     <string name="settings_combined_section_title">Nguồn kết hợp</string>
     <string name="settings_combined_section_description">Xem nhiều nhà cung cấp như một nguồn duy nhất.</string>
-    <string name="settings_combined_none">Chưa có nguồn kết hợp nào.</string>
     <string name="settings_combined_playlist_fallback">Nhà cung cấp %1$d</string>
     <string name="settings_combined_options">Tùy chọn</string>
     <string name="settings_combined_options_title">Tùy chọn cho %1$s</string>

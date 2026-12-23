@@ -42,7 +42,6 @@
     <string name="category_pinned">%1$s fixada.</string>
     <string name="category_unpinned">%1$s desafixado.</string>
     <string name="action_cancel">Cancelar</string>
-    <string name="action_move">MOVER</string>
     <string name="action_save">Salvar</string>
     <string name="action_split">DIVIDIR</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
@@ -107,9 +106,7 @@
     <string name="home_quick_filters_all">Todos</string>
     <string name="home_quick_filters_button">Filtros rápidos</string>
     <string name="home_quick_filters_empty">Ainda não há filtros rápidos salvos. Adicione um para manter as buscas por categoria à mão.</string>
-    <string name="home_quick_filters_hide">Ocultar</string>
     <string name="home_quick_filters_manual_search">Busca manual: %1$s</string>
-    <string name="home_quick_filters_show">Mostrar</string>
     <string name="home_quick_filters_showing_all">Mostrando todas as categorias</string>
     <string name="home_quick_filters_title">Filtros rápidos</string>
     <string name="home_recent_channels_hint">Assista a alguns canais ao vivo para criar uma lista recente aqui</string>
@@ -329,7 +326,6 @@
     <string name="live_category_order_personal">Categorias pessoais</string>
     <string name="live_category_order_pinned">Categorias fixadas</string>
     <string name="live_category_order_other">Categorias do fornecedor</string>
-    <string name="live_category_order_saved">Ordem das categorias guardada</string>
     <string name="live_category_order_save_failed">Não foi possível guardar a ordem das categorias. Tente novamente.</string>
     <string name="live_category_order_favorites">Favoritos</string>
     <string name="live_category_order_recent">Recentes</string>
@@ -360,7 +356,6 @@
     <string name="home_recent_ordering_hint">Os canais são ordenados pela última vez em que foram vistos, com o mais recente primeiro. Ao ver um canal, ele passa para o topo.</string>
     <string name="live_parental_pin_not_set">Nenhum PIN de controle dos pais foi definido. Crie um em Configurações &gt; Privacidade para abrir o conteúdo protegido.</string>
     <string name="live_parental_pin_locked_out">Muitos PINs incorretos. Tente novamente em %1$d min.</string>
-    <string name="epg_updated_minutes_ago">há %1$d min</string>
     <string name="epg_source_combined_m3u">Origem combinada</string>
     <string name="epg_source_m3u_playlist">Lista M3U</string>
     <string name="live_source_playlist">Playlist</string>
@@ -385,15 +380,9 @@
     <string name="home_msg_category_unlocked">«%1$s» desbloqueado</string>
     <string name="home_msg_lock_failed">Não foi possível atualizar o bloqueio da categoria</string>
     <string name="home_msg_category_hidden">Categoria «%1$s» ocultada</string>
-    <string name="home_reorder_hint_dragging">CIMA/BAIXO para mover.\nOK para largar.</string>
-    <string name="home_reorder_hint_idle">OK para agarrar o canal.</string>
     <string name="category_row_see_all">Ver tudo</string>
     <string name="badge_recording">Gravação</string>
     <string name="badge_scheduled">Agendada</string>
-    <string name="category_rename_title">Renomear categoria</string>
-    <string name="category_name_hint">Nome da categoria</string>
-    <string name="category_delete_title">Eliminar categoria</string>
-    <string name="category_delete_message">Esta ação não pode ser anulada.</string>
     <string name="epg_source_xtream">Xtream Codes</string>
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>

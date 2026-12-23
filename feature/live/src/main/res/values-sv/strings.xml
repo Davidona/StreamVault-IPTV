@@ -42,7 +42,6 @@
     <string name="category_pinned">Fäste %1$s.</string>
     <string name="category_unpinned">Lossade %1$s.</string>
     <string name="action_cancel">Avbryt</string>
-    <string name="action_move">FLYTTA</string>
     <string name="action_save">Spara</string>
     <string name="action_split">DELA</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
@@ -108,9 +107,7 @@
     <string name="home_quick_filters_all">Alla</string>
     <string name="home_quick_filters_button">Snabbfilter</string>
     <string name="home_quick_filters_empty">Inga sparade snabbfilter ännu. Lägg till ett för att ha kategorisökningar nära till hands.</string>
-    <string name="home_quick_filters_hide">Dölj</string>
     <string name="home_quick_filters_manual_search">Manuell sökning: %1$s</string>
-    <string name="home_quick_filters_show">Visa</string>
     <string name="home_quick_filters_showing_all">Visar alla kategorier</string>
     <string name="home_quick_filters_title">Snabbfilter</string>
     <string name="home_recent_channels_hint">Titta på några livekanaler för att bygga upp en lista över senaste här</string>
@@ -329,7 +326,6 @@
     <string name="live_category_order_personal">Personliga kategorier</string>
     <string name="live_category_order_pinned">Fästa kategorier</string>
     <string name="live_category_order_other">Leverantörens kategorier</string>
-    <string name="live_category_order_saved">Kategoriordningen har sparats</string>
     <string name="live_category_order_save_failed">Det gick inte att spara kategoriordningen. Försök igen.</string>
     <string name="live_category_order_favorites">Favoriter</string>
     <string name="live_category_order_recent">Senaste</string>
@@ -360,7 +356,6 @@
     <string name="home_recent_ordering_hint">Kanalerna sorteras efter när de senast visades, med den senaste först. När du tittar på en kanal flyttas den högst upp.</string>
     <string name="live_parental_pin_not_set">Ingen föräldra-PIN har angetts. Skapa en under Inställningar &gt; Sekretess för att öppna skyddat innehåll.</string>
     <string name="live_parental_pin_locked_out">För många felaktiga PIN-koder. Försök igen om %1$d min.</string>
-    <string name="epg_updated_minutes_ago">%1$d min sedan</string>
     <string name="epg_source_combined_m3u">Kombinerad källa</string>
     <string name="epg_source_m3u_playlist">M3U-spellista</string>
     <string name="live_source_playlist">Spellista</string>
@@ -385,15 +380,9 @@
     <string name="home_msg_category_unlocked">”%1$s” låstes upp</string>
     <string name="home_msg_lock_failed">Det gick inte att uppdatera kategorilåset</string>
     <string name="home_msg_category_hidden">Kategorin ”%1$s” har dolts</string>
-    <string name="home_reorder_hint_dragging">UPP/NER för att flytta.\nOK för att släppa.</string>
-    <string name="home_reorder_hint_idle">OK för att ta tag i kanalen.</string>
     <string name="category_row_see_all">Visa alla</string>
     <string name="badge_recording">Inspelning</string>
     <string name="badge_scheduled">Schemalagd</string>
-    <string name="category_rename_title">Byt namn på kategori</string>
-    <string name="category_name_hint">Kategorinamn</string>
-    <string name="category_delete_title">Radera kategori</string>
-    <string name="category_delete_message">Den här åtgärden kan inte ångras.</string>
     <string name="epg_source_xtream">Xtream Codes</string>
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>

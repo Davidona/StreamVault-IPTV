@@ -62,7 +62,6 @@
     <string name="player_cast">Vysílat</string>
     <string name="player_catchup_badge">Zpětné přehrávání</string>
     <string name="player_catchup_options">Zpětné přehrávání</string>
-    <string name="player_channel_list_hint">Vyberte kanál pro okamžité naladění. Zpět zavře seznam.</string>
     <string name="player_channel_list_title">Kanály (%1$d)</string>
     <string name="player_channel_not_found">Kanál nenalezen</string>
     <string name="player_channel_selected">Nyní</string>
@@ -125,7 +124,6 @@
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Poslední kanál</string>
     <string name="player_no_last_channel">Zatím žádný předchozí kanál</string>
-    <string name="player_last_group_hint">Vraťte se zpět do poslední živé skupiny, kterou jste procházeli.</string>
     <string name="player_last_group_label">Poslední: %1$s</string>
     <string name="player_live_buffer_depth">Vyrovnávací paměť %1$s</string>
     <string name="player_live_buffer_end">Živá hrana</string>
@@ -200,7 +198,6 @@
     <string name="player_up_next">Dále</string>
     <string name="player_variants_short">Varianty</string>
     <string name="player_video_quality">Kvalita videa</string>
-    <string name="series_seasons">Sezóny</string>
     <string name="settings_recording_status_recording">Nahrávání</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="player_subtitle_delay_hint">Záporné hodnoty zobrazují titulky dříve; kladné hodnoty je zobrazují později.</string>
@@ -223,14 +220,12 @@
     <string name="player_chapter_title">Kapitola %1$d · %2$s</string>
     <string name="cast_disconnected">Relace Cast byla odpojena.</string>
     <string name="player_subtitle_search_change_language">Změnit jazyk</string>
-    <string name="player_close_controls">Zavřít ovládací prvky</string>
     <string name="player_subtitle_search_download_count">%1$s stažení</string>
     <string name="player_skip_outro">Přeskočit závěr</string>
     <string name="player_skip_opening">Přeskočit úvodní titulky</string>
     <string name="player_subtitle_search_signed_in">Vyberte titulky, které chcete přidat k tomuto videu.</string>
     <string name="player_skip_recap">Přeskočit rekapitulaci</string>
     <string name="player_subtitle_delay_later">Zobrazit titulky o %1$d ms později</string>
-    <string name="player_subtitle_invalid_file">Vyberte platný soubor titulků .srt.</string>
     <string name="player_subtitle_unsupported_format">Vyberte soubor s titulky: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_search_all_languages">Všechny jazyky</string>
     <string name="player_subtitle_search_applied">%1$s přidáno. Přehrávač načítá titulky.</string>
@@ -243,32 +238,26 @@
     <string name="player_subtitle_search_no_results">Pro tento titul a jazyk nebyly nalezeny žádné titulky.</string>
     <string name="player_diagnostics_bandwidth_estimate">Šířka pásma sítě</string>
     <string name="player_search_online_subtitles">Hledat titulky online</string>
-    <string name="player_subtitle_search_languages_unavailable">Seznam jazyků se nepodařilo načíst.</string>
     <string name="player_subtitle_search_loading">Vyhledávání v OpenSubtitles…</string>
     <string name="player_subtitle_delay_current">Aktuální zpoždění: %1$+d ms</string>
     <string name="player_subtitle_load_from_device">Načíst SRT ze zařízení</string>
     <string name="player_subtitle_search_languages_hint">Vyberte jazyk a poté zvolte verzi.</string>
     <string name="player_rewind_10_seconds">Zpět o 10 s</string>
     <string name="player_vod_timeline">Časová osa VOD</string>
-    <string name="player_chapter_count">%1$d kapitol</string>
     <string name="player_playback_settings">Nastavení přehrávání</string>
     <string name="player_subtitle_search_all_languages_hint">Zobrazit všechny dostupné jazyky</string>
-    <string name="player_close_chapters">Zavřít kapitoly</string>
-    <string name="player_close_playback_settings">Zavřít nastavení přehrávání</string>
     <string name="player_diagnostics_frame_rate">Snímková frekvence</string>
     <string name="player_subtitle_search_signed_out">Pokud je povolen anonymní přístup, můžete hledat bez přihlášení. Přihlaste se a využijte limit stahování svého účtu.</string>
     <string name="player_forward_10_seconds">Vpřed o 10 s</string>
     <string name="player_subtitle_search_open_settings">Připojit účet (volitelné)</string>
     <string name="player_chapters">Kapitoly</string>
     <string name="epg_catchup_available_unknown">Zpětné přehrávání k dispozici</string>
-    <string name="player_subtitle_search_downloading">Stahování titulků…</string>
     <string name="player_aspect_ratio">Poměr stran</string>
     <string name="player_subtitle_search_loading_languages">Načítání jazyků…</string>
     <string name="player_previous_chapter">Předchozí kapitola</string>
     <string name="player_subtitle_delay_reset">Resetovat zpoždění</string>
     <string name="player_subtitle_search_back_to_languages">Jazyk: %1$s</string>
     <string name="player_subtitle_delay_action">Zpoždění titulků (%1$+d ms)</string>
-    <string name="player_subtitle_search_close">Zavřít</string>
     <string name="player_diagnostics_video_decoder_mode">Režim video dekodéru</string>
 
 
@@ -292,7 +281,6 @@
     <string name="player_recording_failure_output_too_slow">Cílové úložiště záznamu nestíhalo živé přehrávání.</string>
     <string name="player_recording_failure_separate_audio">Tento kanál vysílá zvuk odděleně od obrazu, proto jej nelze nahrát.</string>
 
-<string name="player_trakt_connect_required">Připojte Trakt v Nastavení</string>
 <string name="player_trakt_not_supported">Trakt sleduje pouze filmy a epizody.</string>
 <string name="player_trakt_no_match">Pro tento titul nebyla nalezena přesná shoda v Trakt.</string>
 <string name="player_trakt_starting">Spouští se sledování přes Trakt…</string>
@@ -394,12 +382,6 @@
     <string name="player_subtitle_source_stream">Stream</string>
     <string name="player_live_translation_unavailable">Živý překlad není dostupný: %1$s</string>
     <string name="player_live_translation_service_error">chyba služby</string>
-    <string name="player_seasons_count">Řady: %1$d</string>
-    <string name="player_episodes_count">Epizody: %1$d</string>
-    <string name="player_now_on_episode">Nyní: %1$s</string>
-    <string name="player_season_picker_hint">Vyberte řadu a pak se přesuňte doprava k epizodám.</string>
-    <string name="player_season_episodes_ready">Epizody připravené k přehrání: %1$d</string>
-    <string name="player_episode_number">Epizoda %1$d</string>
     <string name="player_diagnostics_ffmpeg_available">Dostupné</string>
     <string name="player_diagnostics_ffmpeg_available_version">Dostupné (%1$s)</string>
     <string name="player_diagnostics_ffmpeg_unavailable">Nedostupné</string>

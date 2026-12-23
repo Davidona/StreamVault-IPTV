@@ -137,7 +137,6 @@
     <string name="settings_combined_add">Tilføj</string>
     <string name="settings_combined_section_title">Kombinerede kilder</string>
     <string name="settings_combined_section_description">Se flere udbydere som én kilde.</string>
-    <string name="settings_combined_none">Ingen kombinerede kilder endnu.</string>
     <string name="settings_combined_playlist_fallback">Udbyder %1$d</string>
     <string name="settings_combined_options">Indstillinger</string>
     <string name="settings_combined_options_title">Indstillinger for %1$s</string>

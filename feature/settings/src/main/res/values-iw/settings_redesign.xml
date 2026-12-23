@@ -149,7 +149,6 @@
     <string name="settings_combined_add">הוסף</string>
     <string name="settings_combined_section_title">מקורות משולבים</string>
     <string name="settings_combined_section_description">צפה בכמה ספקים כמקור אחד.</string>
-    <string name="settings_combined_none">עדיין אין מקורות משולבים.</string>
     <string name="settings_combined_playlist_fallback">ספק %1$d</string>
     <string name="settings_combined_options">אפשרויות</string>
     <string name="settings_combined_options_title">אפשרויות עבור %1$s</string>

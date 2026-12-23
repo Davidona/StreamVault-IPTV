@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">Veriler senkronize ediliyor...</string>
     <string name="settings_providers">Sağlayıcılar</string>
     <string name="settings_playback">Oynatma</string>
-    <string name="settings_browsing">Göz atma</string>
     <string name="settings_privacy">Gizlilik</string>
     <string name="settings_recording_title">Kayıt</string>
     <string name="settings_backup_restore">Yedekle ve Geri Yükle</string>
@@ -443,13 +442,11 @@
     <string name="settings_category_status_locked">Kilitli</string>
     <string name="settings_category_status_unlocked">Kilitsiz</string>
     <string name="settings_category_status_auto_locked">Otomatik Kilitli</string>
-    <string name="settings_category_status_hidden">Gizli</string>
     <string name="settings_unhide_category">Gizlemeyi Kaldır</string>
     <string name="settings_category_hidden_in">%1$s içinde gizli</string>
     <string name="settings_hide_category">Gizle</string>
     <string name="settings_hide_all_categories">Tümünü Gizle</string>
     <string name="settings_unhide_all_categories">Tümünün Gizlemesini Kaldır</string>
-    <string name="parental_group_auto_protected">Yetişkin Kategorisi (Otomatik Korumalı)</string>
     <string name="parental_group_back">Geri</string>
     <string name="settings_category_controls_empty">Bu aramayla eşleşen kategori yok.</string>
     <string name="settings_update_auto_check">Güncellemeleri otomatik kontrol et</string>
@@ -542,12 +539,6 @@
     <string name="nav_downloads">İndirmeler</string>
     <string name="nav_plugins">Eklentiler</string>
     <string name="nav_settings">Ayarlar</string>
-    <string name="settings_overview_title">Kontrol Merkezi</string>
-    <string name="settings_overview_subtitle">Sağlayıcınızı, korumayı ve oynatma ayarlarınızı bir bakışta inceleyin.</string>
-    <string name="settings_overview_provider_label">Sağlayıcı</string>
-    <string name="settings_overview_count_label">Kaynaklar</string>
-    <string name="settings_overview_protection_label">Koruma</string>
-    <string name="settings_overview_language_label">Dil</string>
     <string name="settings_top_navigation_dialog_title">Üst navigasyonu özelleştir</string>
     <string name="settings_top_navigation_dialog_subtitle">Hangi sekmelerin görüneceğini seçin ve istediğiniz sıraya göre düzenleyin. Ayarlar her zaman kullanılabilir kalır.</string>
     <string name="settings_top_navigation_landing_note">Başlangıç ekranı olarak yalnızca görünür sekmeler kullanılabilir.</string>
@@ -643,8 +634,6 @@
     <string name="settings_backup_usb_subtitle">Bağlı USB sürücüsüne bir yedek kaydedin.</string>
     <string name="settings_restore_usb_data">USB\'den İçe Aktar</string>
     <string name="settings_restore_usb_subtitle">Bağlı USB sürücüsünden bir yedeği geri yükleyin.</string>
-    <string name="settings_drive_section_title">Google Drive yedeklemesi</string>
-    <string name="settings_drive_section_subtitle">StreamVault yapılandırmanızı özel bir Drive klasörüne gönderip çekin.</string>
     <string name="settings_drive_signin">Google Drive\'a giriş yap</string>
     <string name="settings_drive_signin_description">Bulut yedeklemeyi etkinleştirmek için bir Google hesabı bağlayın.</string>
     <string name="settings_drive_push">Drive\'a Gönder</string>
@@ -722,7 +711,6 @@
     <string name="settings_drive_choose_backup_title">Bir Drive yedeği seçin</string>
     <string name="settings_drive_manage_subtitle">Yalnızca artık ihtiyaç duymadığınız anlık görüntüleri silin.</string>
     <string name="settings_drive_manage_title">Kaydedilmiş Drive yedekleri</string>
-    <string name="settings_providers_subtitle">IPTV kaynaklarınızı değiştirin, senkronize edin, düzenleyin ve sorun giderin.</string>
     <string name="settings_title">Ayarlar</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_select_theme">Tema seç</string>
@@ -874,7 +862,6 @@
     <string name="settings_auto_sync_status_idle">Android cihaz boşta durumu bekleniyor</string>
     <string name="settings_auto_sync_status_playback">Oynatma veya kaydın durması bekleniyor</string>
     <string name="settings_auto_sync_status_failed">Yenileme başarısız oldu; mevcut içerik kullanılabilir kalır</string>
-    <string name="settings_auto_sync_last_check">Son otomatik kontrol</string>
     <string name="settings_auto_sync_last_live">Canlı TV\'nin son başarılı yenilemesi</string>
     <string name="settings_auto_sync_last_movies">Filmler / VOD son başarılı yenileme</string>
     <string name="settings_auto_sync_last_series">Dizilerin son başarılı yenilemesi</string>

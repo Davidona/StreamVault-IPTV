@@ -37,13 +37,6 @@
     <string name="multiview_policy_maximum">최대</string>
     <string name="multiview_policy_blocked">대기 슬롯</string>
     <string name="multiview_telemetry_snapshot">활성 %1$d • 대기 %2$d • 버퍼링 %3$d • 오류 %4$d</string>
-    <string name="multiview_telemetry_detail">총 중단 %1$d • 최근 +%2$d • 부하 %3$d • 열 상태 %4$s</string>
-    <string name="multiview_thermal_unknown">알 수 없음</string>
-    <string name="multiview_thermal_normal">정상</string>
-    <string name="multiview_thermal_light">낮음</string>
-    <string name="multiview_thermal_moderate">보통</string>
-    <string name="multiview_thermal_severe">심각</string>
-    <string name="multiview_thermal_critical">위험</string>
     <string name="multiview_low_memory_warning">메모리 압박이 높습니다. 재생이 안정될 때까지 추가 슬롯은 대기 상태로 유지됩니다.</string>
     <string name="multiview_controls_title">분할 화면 컨트롤</string>
     <string name="multiview_standby_active">대기 모드 활성</string>

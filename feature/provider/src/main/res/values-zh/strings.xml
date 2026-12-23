@@ -9,15 +9,10 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">添加提供商</string>
     <string name="setup_edit_provider">编辑提供商</string>
-    <string name="setup_update_desc">更新您的 IPTV 提供商详情</string>
-    <string name="setup_add_desc">添加您的 IPTV 提供商</string>
-    <string name="setup_shell_eyebrow">提供商入驻</string>
     <string name="setup_shell_subtitle">Xtream、Stalker、M3U 或 Jellyfin。之后可在设置中编辑或替换。</string>
     <string name="setup_form_subtitle">选择来源，输入详细信息，然后继续。之后可在设置中管理。</string>
     <string name="setup_source_type_label">来源类型</string>
-    <string name="setup_info_xtream_title">有凭据时使用 Xtream</string>
     <string name="setup_info_xtream_body">适合有服务器、用户名和密码时使用。</string>
-    <string name="setup_info_m3u_title">URL 或文件播放列表请使用 M3U</string>
     <string name="setup_info_m3u_body">使用播放列表链接或导入本地文件。</string>
     <string name="setup_xtream">Xtream Codes</string>
     <string name="setup_m3u">M3U 播放列表</string>
@@ -50,7 +45,6 @@
     <string name="setup_m3u_hint">M3U URL</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">文件</string>
-    <string name="setup_choose_file">选择 M3U 文件</string>
     <string name="setup_file_replace_hint">按下可替换文件</string>
     <string name="setup_file_select_title">选择 M3U 文件</string>
     <string name="setup_file_browse_hint">浏览本地存储或 USB</string>
@@ -58,7 +52,6 @@
     <string name="setup_file_import_storage_full">存储空间已满。请释放空间后再试。</string>
     <string name="setup_validating">正在验证...</string>
     <string name="setup_add">添加播放列表</string>
-    <string name="badge_beta">Beta</string>
     <string name="settings_restore_subtitle">选择备份文件，或从文件管理器用 StreamVault 打开备份。</string>
     <string name="setup_discard_draft_body">此提供商设置未完成。返回并放弃当前草稿？</string>
     <string name="setup_discard_draft_cancel">继续编辑</string>
@@ -69,7 +62,6 @@
     <string name="setup_stalker">Stalker</string>
     <string name="settings_drive_signin">登录 Google Drive</string>
     <string name="settings_drive_pull">从 Drive 恢复</string>
-    <string name="setup_import_from_drive">从 Drive 导入</string>
     <string name="setup_backup_none_found">此处未找到备份。重新安装前保存的备份可能不会列出。请浏览查找文件、从 Google 云端硬盘恢复，或在文件管理器中用 StreamVault 打开备份文件。</string>
     <string name="setup_backup_browse">浏览文件</string>
     <string name="setup_phone_pairing_title">从手机添加</string>
@@ -117,7 +109,6 @@
     <string name="stalker_verification_inconclusive_title">无法验证直播电视</string>
     <string name="stalker_verification_inconclusive_body">提供商已接受你的登录，但直播电视检查未完成。你可以在验证待处理时保存；在同步确认直播电视可以播放之前，它会保持停用状态。</string>
     <string name="stalker_transport_go_back">返回</string>
-    <string name="stalker_transport_connect_anyway">仍然连接</string>
     <string name="stalker_save_without_verification">未经验证保存</string>
 
     <string name="setup_stalker_catalog_title">电影和剧集目录</string>

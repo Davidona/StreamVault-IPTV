@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">Synkroniserer data ...</string>
     <string name="settings_providers">Leverandører</string>
     <string name="settings_playback">Avspilling</string>
-    <string name="settings_browsing">Bla gjennom</string>
     <string name="settings_privacy">Personvern</string>
     <string name="settings_recording_title">Opptak</string>
     <string name="settings_backup_restore">Sikkerhetskopiering og gjenoppretting</string>
@@ -447,13 +446,11 @@
     <string name="settings_category_status_locked">Låst</string>
     <string name="settings_category_status_unlocked">Ulåst</string>
     <string name="settings_category_status_auto_locked">Automatisk låst</string>
-    <string name="settings_category_status_hidden">Skjult</string>
     <string name="settings_unhide_category">Vis</string>
     <string name="settings_category_hidden_in">Skjult i %1$s</string>
     <string name="settings_hide_category">Skjul</string>
     <string name="settings_hide_all_categories">Skjul alle</string>
     <string name="settings_unhide_all_categories">Vis alle</string>
-    <string name="parental_group_auto_protected">Voksenkategori (autobeskyttet)</string>
     <string name="parental_group_back">Tilbake</string>
     <string name="settings_category_controls_empty">Ingen kategorier samsvarer med dette søket.</string>
     <string name="settings_update_auto_check">Se automatisk etter oppdateringer</string>
@@ -546,12 +543,6 @@
     <string name="nav_downloads">Nedlastinger</string>
     <string name="nav_plugins">Programtillegg</string>
     <string name="nav_settings">Innstillinger</string>
-    <string name="settings_overview_title">Kontrollsenter</string>
-    <string name="settings_overview_subtitle">Se leverandør-, beskyttelses- og avspillingsoppsettet ditt med et blikk.</string>
-    <string name="settings_overview_provider_label">Leverandør</string>
-    <string name="settings_overview_count_label">Kilder</string>
-    <string name="settings_overview_protection_label">Beskyttelse</string>
-    <string name="settings_overview_language_label">Språk</string>
     <string name="settings_top_navigation_dialog_title">Tilpass toppnavigasjon</string>
     <string name="settings_top_navigation_dialog_subtitle">Velg hvilke faner som skal vises, og ordne dem i den rekkefølgen du vil. Innstillinger er alltid tilgjengelig.</string>
     <string name="settings_top_navigation_landing_note">Bare synlige faner kan brukes som startskjerm.</string>
@@ -651,8 +642,6 @@
     <string name="settings_backup_usb_subtitle">Lagre en sikkerhetskopi til den tilkoblede USB-stasjonen.</string>
     <string name="settings_restore_usb_data">Importer fra USB</string>
     <string name="settings_restore_usb_subtitle">Gjenopprett en sikkerhetskopi fra den tilkoblede USB-stasjonen.</string>
-    <string name="settings_drive_section_title">Google Drive-sikkerhetskopi</string>
-    <string name="settings_drive_section_subtitle">Send og hent StreamVault-konfigurasjonen din til og fra en privat Drive-mappe.</string>
     <string name="settings_drive_signin">Logg inn på Google Drive</string>
     <string name="settings_drive_signin_description">Koble til en Google-konto for å aktivere skybasert sikkerhetskopiering.</string>
     <string name="settings_drive_push">Send til Drive</string>
@@ -730,7 +719,6 @@
     <string name="settings_drive_choose_backup_title">Velg en Drive-sikkerhetskopi</string>
     <string name="settings_drive_manage_subtitle">Slett bare øyeblikksbilder du ikke lenger trenger.</string>
     <string name="settings_drive_manage_title">Lagrede Drive-sikkerhetskopier</string>
-    <string name="settings_providers_subtitle">Bytt, synkroniser, rediger og feilsøk IPTV-kildene dine.</string>
     <string name="settings_title">Innstillinger</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_select_theme">Velg tema</string>
@@ -823,7 +811,6 @@
     <string name="settings_auto_sync_last_epg">Guidens siste vellykkede oppdatering</string>
     <string name="settings_auto_sync_next_due">Neste oppdatering forfaller (omtrentlig)</string>
     <string name="settings_auto_sync_overdue">Forfalt nå; kjører når forholdene tillater det</string>
-    <string name="settings_auto_sync_last_check">Siste automatiske sjekk</string>
     <string name="settings_auto_sync_start">Vinduet starter kl.</string>
     <string name="settings_auto_sync_end">Vinduet slutter kl.</string>
     <string name="settings_auto_sync_hour">%1$02d:00 (lokal tid)</string>

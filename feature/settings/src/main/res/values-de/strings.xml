@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">Daten werden synchronisiert...</string>
     <string name="settings_providers">Anbieter</string>
     <string name="settings_playback">Wiedergabe</string>
-    <string name="settings_browsing">Durchsuchen</string>
     <string name="settings_privacy">Privatsphäre</string>
     <string name="settings_recording_title">Aufnahme</string>
     <string name="settings_backup_restore">Sichern und Wiederherstellen</string>
@@ -443,13 +442,11 @@
     <string name="settings_category_status_locked">Gesperrt</string>
     <string name="settings_category_status_unlocked">Entsperrt</string>
     <string name="settings_category_status_auto_locked">Automatisch gesperrt</string>
-    <string name="settings_category_status_hidden">Ausgeblendet</string>
     <string name="settings_unhide_category">Einblenden</string>
     <string name="settings_category_hidden_in">Ausgeblendet in %1$s</string>
     <string name="settings_hide_category">Ausblenden</string>
     <string name="settings_hide_all_categories">Alle ausblenden</string>
     <string name="settings_unhide_all_categories">Alle einblenden</string>
-    <string name="parental_group_auto_protected">Erwachsenenkategorie (automatisch geschützt)</string>
     <string name="parental_group_back">Zurück</string>
     <string name="settings_category_controls_empty">Keine Kategorien entsprechen dieser Suche.</string>
     <string name="settings_update_auto_check">Automatisch nach Updates suchen</string>
@@ -542,12 +539,6 @@
     <string name="nav_downloads">Downloads</string>
     <string name="nav_plugins">Plugins</string>
     <string name="nav_settings">Einstellungen</string>
-    <string name="settings_overview_title">Kontrollzentrum</string>
-    <string name="settings_overview_subtitle">Überprüfen Sie Anbieter, Schutz und Wiedergabe auf einen Blick.</string>
-    <string name="settings_overview_provider_label">Anbieter</string>
-    <string name="settings_overview_count_label">Quellen</string>
-    <string name="settings_overview_protection_label">Schutz</string>
-    <string name="settings_overview_language_label">Sprache</string>
     <string name="settings_top_navigation_dialog_title">Obere Navigation anpassen</string>
     <string name="settings_top_navigation_dialog_subtitle">Wähle aus, welche Registerkarten erscheinen, und ordne sie in der gewünschten Reihenfolge an. Einstellungen bleibt immer verfügbar.</string>
     <string name="settings_top_navigation_landing_note">Nur sichtbare Registerkarten können als Startbildschirm verwendet werden.</string>
@@ -643,8 +634,6 @@
     <string name="settings_backup_usb_subtitle">Ein Backup auf dem verbundenen USB-Laufwerk speichern.</string>
     <string name="settings_restore_usb_data">Von USB importieren</string>
     <string name="settings_restore_usb_subtitle">Ein Backup vom verbundenen USB-Laufwerk wiederherstellen.</string>
-    <string name="settings_drive_section_title">Google Drive-Backup</string>
-    <string name="settings_drive_section_subtitle">Übertrage deine StreamVault-Konfiguration in einen privaten Drive-Ordner und von dort zurück.</string>
     <string name="settings_drive_signin">Bei Google Drive anmelden</string>
     <string name="settings_drive_signin_description">Verbinde ein Google-Konto, um Cloud-Backups zu aktivieren.</string>
     <string name="settings_drive_push">An Drive senden</string>
@@ -722,7 +711,6 @@
     <string name="settings_drive_choose_backup_title">Drive-Backup auswählen</string>
     <string name="settings_drive_manage_subtitle">Lösche nur Snapshots, die du nicht mehr benötigst.</string>
     <string name="settings_drive_manage_title">Gespeicherte Drive-Backups</string>
-    <string name="settings_providers_subtitle">Wechseln, synchronisieren, bearbeiten und beheben Sie Ihre IPTV-Quellen.</string>
     <string name="settings_title">Einstellungen</string>
     <string name="settings_vod_type_badge_icons">Symbole für VOD-Typ-Badges verwenden</string>
     <string name="settings_vod_type_badge_icons_off">MOVIE- und SERIES-Textbadges auf gemischten VOD-Karten anzeigen.</string>
@@ -876,7 +864,6 @@
     <string name="settings_auto_sync_last_epg">Guide: letzte erfolgreiche Aktualisierung</string>
     <string name="settings_auto_sync_next_due">Nächste Aktualisierung fällig (ungefähr)</string>
     <string name="settings_auto_sync_overdue">Jetzt fällig; wird ausgeführt, sobald die Bedingungen es erlauben</string>
-    <string name="settings_auto_sync_last_check">Letzte automatische Prüfung</string>
     <string name="settings_auto_sync_save_failed">Einstellungen für die automatische Synchronisierung konnten nicht gespeichert werden. Versuche es erneut.</string>
     <string name="settings_auto_sync_configure">Automatische Synchronisierung konfigurieren</string>
     <string name="settings_auto_sync_frequency_heading">Aktualisierungshäufigkeit</string>

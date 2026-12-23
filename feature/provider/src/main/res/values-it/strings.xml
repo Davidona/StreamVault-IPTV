@@ -9,15 +9,10 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">Aggiungi un fornitore</string>
     <string name="setup_edit_provider">Modifica fornitore</string>
-    <string name="setup_update_desc">Aggiorna i dettagli del tuo provider IPTV</string>
-    <string name="setup_add_desc">Aggiungi il tuo provider IPTV</string>
-    <string name="setup_shell_eyebrow">Onboarding del fornitore</string>
     <string name="setup_shell_subtitle">Xtream, Stalker, M3U o Jellyfin. Modificalo poi in Impostazioni.</string>
     <string name="setup_form_subtitle">Scegli una fonte, inserisci i dettagli e continua. Puoi gestirlo in seguito da Impostazioni.</string>
     <string name="setup_source_type_label">Tipo di origine</string>
-    <string name="setup_info_xtream_title">Utilizza Xtream quando sono disponibili le credenziali</string>
     <string name="setup_info_xtream_body">Ideale per server, utente e password.</string>
-    <string name="setup_info_m3u_title">Utilizza M3U per URL o playlist basate su file</string>
     <string name="setup_info_m3u_body">Utilizza un collegamento a una playlist o importa un file locale.</string>
     <string name="setup_xtream">Codici Xtream</string>
     <string name="setup_m3u">Elenco brani M3U</string>
@@ -50,7 +45,6 @@
     <string name="setup_m3u_hint">URL M3U</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">Archivio</string>
-    <string name="setup_choose_file">Scegli File M3U</string>
     <string name="setup_file_replace_hint">Premere per sostituire il file</string>
     <string name="setup_file_select_title">Seleziona File M3U</string>
     <string name="setup_file_browse_hint">Sfoglia l\'archivio locale o USB</string>
@@ -58,7 +52,6 @@
     <string name="setup_file_import_storage_full">Lo spazio di archiviazione è pieno. Libera spazio e prova a importare di nuovo.</string>
     <string name="setup_validating">Convalida...</string>
     <string name="setup_add">Aggiungi playlist</string>
-    <string name="badge_beta">Beta</string>
     <string name="settings_restore_subtitle">Scegli un file di backup o apri un backup con StreamVault da un gestore file.</string>
     <string name="setup_discard_draft_body">La configurazione del provider è incompleta. Torna indietro e perdi la bozza corrente?</string>
     <string name="setup_discard_draft_cancel">Continua a modificare</string>
@@ -69,7 +62,6 @@
     <string name="setup_stalker">Stalker</string>
     <string name="settings_drive_signin">Accedi a Google Drive</string>
     <string name="settings_drive_pull">Ripristina da Drive</string>
-    <string name="setup_import_from_drive">Importa da Drive</string>
     <string name="setup_backup_none_found">Nessun backup trovato qui. I backup salvati prima di una reinstallazione potrebbero non essere elencati. Sfoglia per trovare il file, ripristina da Google Drive oppure apri il file di backup con StreamVault da un gestore file.</string>
     <string name="setup_backup_browse">Sfoglia file</string>
     <string name="setup_phone_pairing_title">Aggiungi da telefono</string>
@@ -117,7 +109,6 @@
     <string name="stalker_verification_inconclusive_title">Impossibile verificare la TV in diretta</string>
     <string name="stalker_verification_inconclusive_body">Il provider ha accettato il tuo accesso, ma il controllo della TV in diretta non è terminato. Puoi salvarlo con la verifica in sospeso; resterà inattivo finché una sincronizzazione non confermerà che la TV in diretta è riproducibile.</string>
     <string name="stalker_transport_go_back">Torna indietro</string>
-    <string name="stalker_transport_connect_anyway">Connetti comunque</string>
     <string name="stalker_save_without_verification">Salva senza verifica</string>
 
     <string name="setup_stalker_catalog_title">Catalogo di film e serie</string>

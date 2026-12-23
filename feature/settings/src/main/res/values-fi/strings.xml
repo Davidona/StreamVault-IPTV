@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">Synkronoidaan tietoja...</string>
     <string name="settings_providers">Palveluntarjoajat</string>
     <string name="settings_playback">Toisto</string>
-    <string name="settings_browsing">Selaus</string>
     <string name="settings_privacy">Yksityisyys</string>
     <string name="settings_recording_title">Tallennus</string>
     <string name="settings_backup_restore">Varmuuskopiointi ja palautus</string>
@@ -447,13 +446,11 @@
     <string name="settings_category_status_locked">Lukittu</string>
     <string name="settings_category_status_unlocked">Avattu</string>
     <string name="settings_category_status_auto_locked">Automaattisesti lukittu</string>
-    <string name="settings_category_status_hidden">Piilotettu</string>
     <string name="settings_unhide_category">Näytä</string>
     <string name="settings_category_hidden_in">Piilotettu lähteessä %1$s</string>
     <string name="settings_hide_category">Piilota</string>
     <string name="settings_hide_all_categories">Piilota kaikki</string>
     <string name="settings_unhide_all_categories">Näytä kaikki</string>
-    <string name="parental_group_auto_protected">Aikuisten luokka (automaattisesti suojattu)</string>
     <string name="parental_group_back">Takaisin</string>
     <string name="settings_category_controls_empty">Yksikään kategoria ei vastaa tätä hakua.</string>
     <string name="settings_update_auto_check">Tarkista päivitykset automaattisesti</string>
@@ -546,12 +543,6 @@
     <string name="nav_downloads">Lataukset</string>
     <string name="nav_plugins">Liitännäiset</string>
     <string name="nav_settings">Asetukset</string>
-    <string name="settings_overview_title">Ohjauskeskus</string>
-    <string name="settings_overview_subtitle">Tarkista palveluntarjoajasi, suojaus- ja toistoasetukset yhdellä silmäyksellä.</string>
-    <string name="settings_overview_provider_label">Palveluntarjoaja</string>
-    <string name="settings_overview_count_label">Lähteet</string>
-    <string name="settings_overview_protection_label">Suojaus</string>
-    <string name="settings_overview_language_label">Kieli</string>
     <string name="settings_top_navigation_dialog_title">Mukauta ylänavigointia</string>
     <string name="settings_top_navigation_dialog_subtitle">Valitse, mitkä välilehdet näkyvät, ja järjestä ne haluamaasi järjestykseen. Asetukset pysyvät aina saatavilla.</string>
     <string name="settings_top_navigation_landing_note">Vain näkyviä välilehtiä voi käyttää aloitusnäyttönä.</string>
@@ -647,8 +638,6 @@
     <string name="settings_backup_usb_subtitle">Tallenna varmuuskopio yhdistettyyn USB-asemaan.</string>
     <string name="settings_restore_usb_data">Tuo USB:stä</string>
     <string name="settings_restore_usb_subtitle">Palauta varmuuskopio yhdistetystä USB-asemasta.</string>
-    <string name="settings_drive_section_title">Google Drive -varmuuskopio</string>
-    <string name="settings_drive_section_subtitle">Lähetä ja hae StreamVault-määrityksesi yksityiseen Drive-kansioon.</string>
     <string name="settings_drive_signin">Kirjaudu Google Driveen</string>
     <string name="settings_drive_signin_description">Yhdistä Google-tili ottaaksesi pilvivarmuuskopiot käyttöön.</string>
     <string name="settings_drive_push">Lähetä Driveen</string>
@@ -726,7 +715,6 @@
     <string name="settings_drive_choose_backup_title">Valitse Drive-varmuuskopio</string>
     <string name="settings_drive_manage_subtitle">Poista vain tilannekuvat, joita et enää tarvitse.</string>
     <string name="settings_drive_manage_title">Tallennetut Drive-varmuuskopiot</string>
-    <string name="settings_providers_subtitle">Vaihda, synkronoi, muokkaa IPTV-lähteitäsi ja tee vianetsintää.</string>
     <string name="settings_title">Asetukset</string>
     <string name="settings_vod_type_badge_icons">Käytä kuvakkeita VOD-tyyppimerkeissä</string>
     <string name="settings_vod_type_badge_icons_off">Näytä MOVIE- ja SERIES-tekstimerkit sekalaisissa VOD-korteissa.</string>
@@ -880,7 +868,6 @@
     <string name="settings_auto_sync_last_epg">Oppaan viimeisin onnistunut päivitys</string>
     <string name="settings_auto_sync_next_due">Seuraava päivitys erääntyy (arvio)</string>
     <string name="settings_auto_sync_overdue">Erääntynyt nyt; suoritetaan, kun ehdot sallivat</string>
-    <string name="settings_auto_sync_last_check">Viimeisin automaattinen tarkistus</string>
     <string name="settings_auto_sync_save_failed">Automaattisen synkronoinnin asetusten tallentaminen ei onnistunut. Yritä uudelleen.</string>
     <string name="settings_auto_sync_configure">Määritä automaattinen synkronointi</string>
     <string name="settings_auto_sync_frequency_heading">Päivitystiheys</string>

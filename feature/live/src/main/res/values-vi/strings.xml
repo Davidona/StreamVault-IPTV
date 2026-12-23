@@ -42,7 +42,6 @@
     <string name="category_pinned">Đã ghim %1$s.</string>
     <string name="category_unpinned">Đã bỏ ghim %1$s.</string>
     <string name="action_cancel">Hủy</string>
-    <string name="action_move">DI CHUYỂN</string>
     <string name="action_save">Lưu</string>
     <string name="action_split">TÁCH</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
@@ -108,9 +107,7 @@
     <string name="home_quick_filters_all">Tất cả</string>
     <string name="home_quick_filters_button">Bộ lọc nhanh</string>
     <string name="home_quick_filters_empty">Chưa có bộ lọc nhanh nào được lưu. Thêm một bộ lọc để tìm danh mục dễ hơn.</string>
-    <string name="home_quick_filters_hide">Ẩn</string>
     <string name="home_quick_filters_manual_search">Tìm kiếm thủ công: %1$s</string>
-    <string name="home_quick_filters_show">Hiện</string>
     <string name="home_quick_filters_showing_all">Đang hiển thị tất cả danh mục</string>
     <string name="home_quick_filters_title">Bộ lọc nhanh</string>
     <string name="home_recent_channels_hint">Xem vài kênh trực tiếp để tạo danh sách gần đây ở đây</string>
@@ -330,7 +327,6 @@
     <string name="live_category_order_personal">Danh mục cá nhân</string>
     <string name="live_category_order_pinned">Danh mục đã ghim</string>
     <string name="live_category_order_other">Danh mục của nhà cung cấp</string>
-    <string name="live_category_order_saved">Đã lưu thứ tự danh mục</string>
     <string name="live_category_order_save_failed">Không thể lưu thứ tự danh mục. Hãy thử lại.</string>
     <string name="live_category_order_favorites">Yêu thích</string>
     <string name="live_category_order_recent">Gần đây</string>
@@ -361,7 +357,6 @@
     <string name="home_recent_ordering_hint">Kênh được sắp xếp theo lần xem gần nhất, kênh mới xem nhất ở đầu. Khi xem một kênh, kênh đó sẽ chuyển lên đầu danh sách.</string>
     <string name="live_parental_pin_not_set">Chưa đặt mã PIN kiểm soát của phụ huynh. Hãy tạo mã trong Cài đặt &gt; Quyền riêng tư để mở nội dung được bảo vệ.</string>
     <string name="live_parental_pin_locked_out">Nhập sai mã PIN quá nhiều lần. Hãy thử lại sau %1$d phút.</string>
-    <string name="epg_updated_minutes_ago">%1$d phút trước</string>
     <string name="epg_source_combined_m3u">Nguồn kết hợp</string>
     <string name="epg_source_m3u_playlist">Danh sách phát M3U</string>
     <string name="live_source_playlist">Danh sách phát</string>
@@ -386,15 +381,9 @@
     <string name="home_msg_category_unlocked">Đã mở khóa “%1$s”</string>
     <string name="home_msg_lock_failed">Không thể cập nhật khóa danh mục</string>
     <string name="home_msg_category_hidden">Đã ẩn danh mục “%1$s”</string>
-    <string name="home_reorder_hint_dragging">LÊN/XUỐNG để di chuyển.\nOK để thả.</string>
-    <string name="home_reorder_hint_idle">OK để chọn kênh.</string>
     <string name="category_row_see_all">Xem tất cả</string>
     <string name="badge_recording">Ghi</string>
     <string name="badge_scheduled">Đã lên lịch</string>
-    <string name="category_rename_title">Đổi tên danh mục</string>
-    <string name="category_name_hint">Tên danh mục</string>
-    <string name="category_delete_title">Xóa danh mục</string>
-    <string name="category_delete_message">Không thể hoàn tác thao tác này.</string>
     <string name="epg_source_xtream">Xtream Codes</string>
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>

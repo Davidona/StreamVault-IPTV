@@ -137,7 +137,6 @@
     <string name="settings_combined_add">Hozzáadás</string>
     <string name="settings_combined_section_title">Összevont források</string>
     <string name="settings_combined_section_description">Nézzen több szolgáltatót egyetlen forrásként.</string>
-    <string name="settings_combined_none">Még nincsenek kombinált források.</string>
     <string name="settings_combined_playlist_fallback">Szolgáltató %1$d</string>
     <string name="settings_combined_options">Beállítások</string>
     <string name="settings_combined_options_title">%1$s beállításai</string>

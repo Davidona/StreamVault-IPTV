@@ -58,7 +58,6 @@
     <string name="player_cast">Μετάδοση</string>
     <string name="player_catchup_badge">Αναπλήρωση</string>
     <string name="player_catchup_options">Catch-up</string>
-    <string name="player_channel_list_hint">Επιλέξτε ένα κανάλι για άμεσο συντονισμό. Το Πίσω κλείνει τη λίστα.</string>
     <string name="player_channel_list_title">Κανάλια (%1$d)</string>
     <string name="player_channel_not_found">Δεν βρέθηκε κανάλι</string>
     <string name="player_channel_selected">Τώρα</string>
@@ -121,7 +120,6 @@
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Τελευταίο κανάλι</string>
     <string name="player_no_last_channel">Δεν υπάρχει ακόμη προηγούμενο κανάλι</string>
-    <string name="player_last_group_hint">Επιστρέψτε γρήγορα στην τελευταία ζωντανή ομάδα που περιηγηθήκατε.</string>
     <string name="player_last_group_label">Τελευταίο: %1$s</string>
     <string name="player_live_buffer_depth">Buffer %1$s</string>
     <string name="player_live_buffer_end">Άκρη LIVE</string>
@@ -196,7 +194,6 @@
     <string name="player_up_next">Επόμενο</string>
     <string name="player_variants_short">Παραλλαγές</string>
     <string name="player_video_quality">Ποιότητα βίντεο</string>
-    <string name="series_seasons">Σεζόν</string>
     <string name="settings_recording_status_recording">Εγγραφή</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="player_search_online_subtitles">Αναζήτηση διαδικτυακών υποτίτλων</string>
@@ -209,7 +206,6 @@
     <string name="player_subtitle_delay_later">Εμφάνιση υποτίτλων %1$d ms αργότερα</string>
     <string name="player_subtitle_delay_reset">Επαναφορά καθυστέρησης</string>
     <string name="player_subtitle_loaded">Το %1$s φορτώθηκε. Ο παίκτης φορτώνει τον υπότιτλο.</string>
-    <string name="player_subtitle_invalid_file">Επιλέξτε ένα έγκυρο αρχείο υποτίτλων .srt.</string>
     <string name="player_subtitle_unsupported_format">Επιλέξτε ένα αρχείο υποτίτλων: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large">Τα αρχεία υποτίτλων πρέπει να είναι 20 MB ή μικρότερα.</string>
     <string name="player_subtitle_load_failed">Δεν ήταν δυνατή η φόρτωση αυτού του αρχείου υποτίτλων.</string>
@@ -227,29 +223,22 @@
     <string name="player_subtitle_search_loading_languages">Φόρτωση γλωσσών…</string>
     <string name="player_subtitle_search_back_to_languages">Γλώσσα: %1$s</string>
     <string name="player_subtitle_search_change_language">Αλλαγή γλώσσας</string>
-    <string name="player_subtitle_search_languages_unavailable">Δεν ήταν δυνατή η φόρτωση της λίστας γλωσσών.</string>
     <string name="player_subtitle_search_download_count">%1$s λήψεις</string>
     <string name="player_subtitle_search_release_unknown">Γενική κυκλοφορία</string>
-    <string name="player_subtitle_search_downloading">Λήψη υπότιτλου…</string>
     <string name="player_subtitle_search_applied">Το %1$s προστέθηκε. Ο παίκτης φορτώνει τον υπότιτλο.</string>
-    <string name="player_subtitle_search_close">Κλείσιμο</string>
     <string name="cast_disconnected">Η συνεδρία μετάδοσης αποσυνδέθηκε.</string>
     <string name="epg_catchup_available_unknown">Διαθέσιμο catch-up</string>
     <string name="player_chapters">Κεφάλαια</string>
-    <string name="player_chapter_count">%1$d κεφάλαια</string>
     <string name="player_chapter_label">Κεφάλαιο %1$d</string>
     <string name="player_chapter_selected">Κεφάλαιο %1$d, επιλεγμένο</string>
     <string name="player_chapter_title">Κεφάλαιο %1$d · %2$s</string>
-    <string name="player_close_chapters">Κλείσιμο κεφαλαίων</string>
     <string name="player_previous_chapter">Προηγούμενο κεφάλαιο</string>
     <string name="player_next_chapter">Επόμενο κεφάλαιο</string>
     <string name="player_rewind_10_seconds">Πίσω 10 δλ</string>
     <string name="player_forward_10_seconds">Μπρος 10 δλ</string>
     <string name="player_vod_timeline">Χρονογραμμή VOD</string>
-    <string name="player_close_controls">Κλείσιμο χειριστηρίων</string>
     <string name="player_back_to_menu">Επιστροφή στο μενού</string>
     <string name="player_playback_settings">Ρυθμίσεις αναπαραγωγής</string>
-    <string name="player_close_playback_settings">Κλείσιμο ρυθμίσεων αναπαραγωγής</string>
     <string name="player_vod_controls">Χειριστήρια αναπαραγωγής VOD</string>
     <string name="player_aspect_ratio">Αναλογία διαστάσεων</string>
     <string name="player_close_playback_title">Κλείσιμο αναπαραγωγής;</string>
@@ -288,7 +277,6 @@
     <string name="player_recording_failure_output_too_slow">Ο προορισμός εγγραφής δεν μπόρεσε να συμβαδίσει με τη ζωντανή αναπαραγωγή.</string>
     <string name="player_recording_failure_separate_audio">Αυτό το κανάλι μεταδίδει τον ήχο ξεχωριστά από την εικόνα, επομένως δεν μπορεί να εγγραφεί.</string>
 
-<string name="player_trakt_connect_required">Συνδέστε το Trakt στις Ρυθμίσεις</string>
 <string name="player_trakt_not_supported">Το Trakt παρακολουθεί μόνο ταινίες και επεισόδια.</string>
 <string name="player_trakt_no_match">Δεν βρέθηκε ακριβής αντιστοιχία στο Trakt για αυτόν τον τίτλο.</string>
 <string name="player_trakt_starting">Έναρξη παρακολούθησης Trakt…</string>
@@ -371,12 +359,6 @@
     <string name="player_subtitle_source_stream">Ροή</string>
     <string name="player_live_translation_unavailable">Η ζωντανή μετάφραση δεν είναι διαθέσιμη: %1$s</string>
     <string name="player_live_translation_service_error">σφάλμα υπηρεσίας</string>
-    <string name="player_seasons_count">Σεζόν: %1$d</string>
-    <string name="player_episodes_count">Επεισόδια: %1$d</string>
-    <string name="player_now_on_episode">Τώρα: %1$s</string>
-    <string name="player_season_picker_hint">Επιλέξτε σεζόν και μετά μετακινηθείτε δεξιά για τα επεισόδια.</string>
-    <string name="player_season_episodes_ready">Επεισόδια έτοιμα για αναπαραγωγή: %1$d</string>
-    <string name="player_episode_number">Επεισόδιο %1$d</string>
     <string name="player_diagnostics_ffmpeg_available">Διαθέσιμο</string>
     <string name="player_diagnostics_ffmpeg_available_version">Διαθέσιμο (%1$s)</string>
     <string name="player_diagnostics_ffmpeg_unavailable">Μη διαθέσιμο</string>

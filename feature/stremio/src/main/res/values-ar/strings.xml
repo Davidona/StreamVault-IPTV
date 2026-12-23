@@ -107,7 +107,6 @@
     <string name="stremio_stream_kind_external">رابط خارجي</string>
     <string name="stremio_stream_kind_unknown">غير معروف</string>
     <string name="stremio_item_episode_id_fallback">الحلقة %1$s</string>
-    <string name="stremio_catalog_filter_unsupported">يتطلب عامل تصفية &quot;%1$s&quot; غير مدعوم.</string>
     <string name="stremio_catalog_type_unsupported">%1$s كتالوجات غير مدعومة بعد.</string>
     <string name="stremio_catalog_repeated_page">كررت الإضافة صفحة ؛ توقف التحميل.</string>
     <string name="stremio_catalog_page_limit">تم الوصول إلى الحد الأقصى لصفحة الكتالوج.</string>

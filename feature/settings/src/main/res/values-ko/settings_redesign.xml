@@ -132,7 +132,6 @@
     <string name="settings_combined_add">추가</string>
     <string name="settings_combined_section_title">통합 소스</string>
     <string name="settings_combined_section_description">여러 공급자를 하나의 소스로 시청하세요.</string>
-    <string name="settings_combined_none">아직 결합된 소스가 없습니다.</string>
     <string name="settings_combined_playlist_fallback">공급자 %1$d</string>
     <string name="settings_combined_options">옵션</string>
     <string name="settings_combined_options_title">%1$s 옵션</string>

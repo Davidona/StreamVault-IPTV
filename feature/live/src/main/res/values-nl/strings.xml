@@ -42,7 +42,6 @@
     <string name="category_pinned">%1$s vastgezet.</string>
     <string name="category_unpinned">%1$s losgemaakt.</string>
     <string name="action_cancel">Annuleer</string>
-    <string name="action_move">BEWEG</string>
     <string name="action_save">Opslaan</string>
     <string name="action_split">SPLITSEN</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
@@ -107,9 +106,7 @@
     <string name="home_quick_filters_all">Alles</string>
     <string name="home_quick_filters_button">Snelfilters</string>
     <string name="home_quick_filters_empty">Nog geen opgeslagen snelfilters. Voeg er een toe om categoriezoekopdrachten snel bij de hand te houden.</string>
-    <string name="home_quick_filters_hide">Verberg</string>
     <string name="home_quick_filters_manual_search">Handmatige zoekopdracht: %1$s</string>
-    <string name="home_quick_filters_show">Toon</string>
     <string name="home_quick_filters_showing_all">Alle categorieën worden getoond</string>
     <string name="home_quick_filters_title">Snelfilters</string>
     <string name="home_recent_channels_hint">Bekijk hier een paar livekanalen om een recente lijst samen te stellen</string>
@@ -329,7 +326,6 @@
     <string name="live_category_order_personal">Persoonlijke categorieën</string>
     <string name="live_category_order_pinned">Vastgezette categorieën</string>
     <string name="live_category_order_other">Categorieën van de aanbieder</string>
-    <string name="live_category_order_saved">Categorievolgorde opgeslagen</string>
     <string name="live_category_order_save_failed">Categorievolgorde kon niet worden opgeslagen. Probeer het opnieuw.</string>
     <string name="live_category_order_favorites">Favorieten</string>
     <string name="live_category_order_recent">Recent</string>
@@ -360,7 +356,6 @@
     <string name="home_recent_ordering_hint">Kanalen staan op volgorde van wanneer je ze voor het laatst hebt bekeken, met de nieuwste bovenaan. Als je een kanaal bekijkt, komt het bovenaan te staan.</string>
     <string name="live_parental_pin_not_set">Er is geen ouderlijke pincode ingesteld. Maak er een aan via Instellingen &gt; Privacy om beschermde inhoud te openen.</string>
     <string name="live_parental_pin_locked_out">Te veel onjuiste pincodes. Probeer het over %1$d min opnieuw.</string>
-    <string name="epg_updated_minutes_ago">%1$d min geleden</string>
     <string name="epg_source_combined_m3u">Gecombineerde bron</string>
     <string name="epg_source_m3u_playlist">M3U-afspeellijst</string>
     <string name="live_source_playlist">Afspeellijst</string>
@@ -385,15 +380,9 @@
     <string name="home_msg_category_unlocked">‘%1$s’ ontgrendeld</string>
     <string name="home_msg_lock_failed">Categorievergrendeling bijwerken mislukt</string>
     <string name="home_msg_category_hidden">Categorie ‘%1$s’ verborgen</string>
-    <string name="home_reorder_hint_dragging">OMHOOG/OMLAAG om te verplaatsen.\nOK om neer te zetten.</string>
-    <string name="home_reorder_hint_idle">OK om de zender te pakken.</string>
     <string name="category_row_see_all">Alles tonen</string>
     <string name="badge_recording">Opname</string>
     <string name="badge_scheduled">Gepland</string>
-    <string name="category_rename_title">Categorie hernoemen</string>
-    <string name="category_name_hint">Categorienaam</string>
-    <string name="category_delete_title">Categorie verwijderen</string>
-    <string name="category_delete_message">Deze actie kan niet ongedaan worden gemaakt.</string>
     <string name="epg_source_xtream">Xtream Codes</string>
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>

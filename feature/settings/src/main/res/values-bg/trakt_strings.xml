@@ -19,7 +19,6 @@
     <string name="trakt_sync_more_uploads">Може да има още местна история за качване. Изберете Синхронизиране сега отново, за да продължите.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Свържете вашия Trakt акаунт и синхронизирайте историята на гледане.</string>
-    <string name="trakt_connect">Свържете Trakt</string>
     <string name="trakt_disconnect">Прекъсване на връзката</string>
     <string name="trakt_connected">Свързан</string>
     <string name="trakt_disconnected">Прекъснато</string>

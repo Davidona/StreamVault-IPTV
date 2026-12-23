@@ -66,7 +66,6 @@
     <string name="torrent_cache_clear_failed">Привремениот кеш не може да се исчисти.</string>
     <string name="torrent_cache_cleared">Привремениот кеш е исчистен.</string>
     <string name="extensions_title">Проширувања</string>
-    <string name="plugins_section_description">Додај функции во StreamVault со придружни Android апликации.</string>
     <string name="plugins_install_url">Инсталирај приклучок од URL</string>
     <string name="plugins_install_file">Инсталирај APK на приклучок</string>
     <string name="plugins_install_hint">Користи APK датотека или директна врска за преземање на APK. За URL-а на манифести на додатоци за Stremio, користи го јазичето Додатоци за Stremio.</string>

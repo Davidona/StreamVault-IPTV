@@ -17,7 +17,6 @@
     <string name="trakt_sync_more_uploads">Có thể có thêm lịch sử địa phương để tải lên. Chọn Đồng bộ hóa ngay lần nữa để tiếp tục.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Kết nối tài khoản Trakt của bạn và đồng bộ hóa lịch sử đã xem.</string>
-    <string name="trakt_connect">Kết nối Trakt</string>
     <string name="trakt_disconnect">Ngắt kết nối</string>
     <string name="trakt_connected">Đã kết nối</string>
     <string name="trakt_disconnected">Đã ngắt kết nối</string>

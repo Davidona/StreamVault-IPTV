@@ -38,13 +38,6 @@
     <string name="multiview_policy_maximum">Максимално</string>
     <string name="multiview_policy_blocked">Слот в готовност</string>
     <string name="multiview_telemetry_snapshot">%1$d активни • %2$d в готовност • %3$d буфериране • %4$d грешки</string>
-    <string name="multiview_telemetry_detail">%1$d изпуснати общо • +%2$d наскоро • натоварване %3$d • термо състояние: %4$s</string>
-    <string name="multiview_thermal_unknown">Неизвестно</string>
-    <string name="multiview_thermal_normal">Нормално</string>
-    <string name="multiview_thermal_light">Леко</string>
-    <string name="multiview_thermal_moderate">Умерено</string>
-    <string name="multiview_thermal_severe">Сериозно</string>
-    <string name="multiview_thermal_critical">Критично</string>
     <string name="multiview_low_memory_warning">Натоварването на паметта е високо. Допълнителните слотове остават в готовност, докато възпроизвеждането се стабилизира.</string>
     <string name="multiview_controls_title">Управление на разделения екран</string>
     <string name="multiview_standby_active">Режим на готовност е активен</string>

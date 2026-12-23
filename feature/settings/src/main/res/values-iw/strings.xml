@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">מסנכרן נתונים...</string>
     <string name="settings_providers">ספקים</string>
     <string name="settings_playback">השמעה</string>
-    <string name="settings_browsing">עיון</string>
     <string name="settings_privacy">פרטיות</string>
     <string name="settings_recording_title">הקלטה</string>
     <string name="settings_backup_restore">גיבוי ושחזור</string>
@@ -455,13 +454,11 @@
     <string name="settings_category_status_locked">נעול</string>
     <string name="settings_category_status_unlocked">לא נעול</string>
     <string name="settings_category_status_auto_locked">נעול אוטומטית</string>
-    <string name="settings_category_status_hidden">מוסתר</string>
     <string name="settings_unhide_category">הצג</string>
     <string name="settings_category_hidden_in">מוסתרת ב-%1$s</string>
     <string name="settings_hide_category">הסתר</string>
     <string name="settings_hide_all_categories">הסתר הכול</string>
     <string name="settings_unhide_all_categories">הצג הכול</string>
-    <string name="parental_group_auto_protected">קטגוריית מבוגרים (מוגנת אוטומטית)</string>
     <string name="parental_group_back">חזרה</string>
     <string name="settings_category_controls_empty">אין קטגוריות שתואמות לחיפוש זה.</string>
     <string name="settings_update_auto_check">בדיקה אוטומטית לעדכונים</string>
@@ -554,12 +551,6 @@
     <string name="nav_downloads">הורדות</string>
     <string name="nav_plugins">תוספים</string>
     <string name="nav_settings">הגדרות</string>
-    <string name="settings_overview_title">מרכז בקרה</string>
-    <string name="settings_overview_subtitle">בדוק את הספק, ההגנה וההשמעה שלך במבט חטוף.</string>
-    <string name="settings_overview_provider_label">ספק</string>
-    <string name="settings_overview_count_label">מקורות</string>
-    <string name="settings_overview_protection_label">הגנה</string>
-    <string name="settings_overview_language_label">שפה</string>
     <string name="settings_top_navigation_dialog_title">התאם אישית את הניווט העליון</string>
     <string name="settings_top_navigation_dialog_subtitle">בחר אילו כרטיסיות יופיעו וסדר אותן לפי הסדר הרצוי. מסך ההגדרות נשאר תמיד זמין.</string>
     <string name="settings_top_navigation_landing_note">רק כרטיסיות גלויות יכולות לשמש כמסך הנחיתה בעת ההפעלה.</string>
@@ -663,8 +654,6 @@
     <string name="settings_backup_usb_subtitle">שמור גיבוי לכונן ה-USB המחובר.</string>
     <string name="settings_restore_usb_data">ייבוא מ-USB</string>
     <string name="settings_restore_usb_subtitle">שחזר גיבוי מכונן ה-USB המחובר.</string>
-    <string name="settings_drive_section_title">גיבוי Google Drive</string>
-    <string name="settings_drive_section_subtitle">דחוף ומשוך את תצורת StreamVault שלך לתיקיית Drive פרטית.</string>
     <string name="settings_drive_signin">התחבר ל-Google Drive</string>
     <string name="settings_drive_signin_description">חבר חשבון Google כדי לאפשר גיבוי בענן.</string>
     <string name="settings_drive_push">שלח ל-Drive</string>
@@ -742,7 +731,6 @@
     <string name="settings_drive_choose_backup_title">בחר גיבוי Drive</string>
     <string name="settings_drive_manage_subtitle">מחק רק תמונות מצב שאינך זקוק להן עוד.</string>
     <string name="settings_drive_manage_title">גיבויי Drive שמורים</string>
-    <string name="settings_providers_subtitle">החלף, סנכרן, ערוך ופתור בעיות במקורות ה-IPTV שלך.</string>
     <string name="settings_auto_sync_history">היסטוריית רענונים</string>
     <string name="settings_auto_sync_hours">כל %1$d שעות</string>
     <plurals name="settings_auto_sync_hours">
@@ -809,7 +797,6 @@
     <string name="settings_opensubtitles_sign_out">התנתק</string>
     <string name="settings_player_back_button_with_controls">הצג עם הפקדים</string>
     <string name="settings_live_tv_auto_hide_categories_on">פועל</string>
-    <string name="settings_auto_sync_last_check">הבדיקה האוטומטית האחרונה</string>
     <string name="settings_auto_sync_last_live">הרענון המוצלח האחרון של Live TV</string>
     <string name="settings_live_clock_position_top_left">למעלה משמאל</string>
     <string name="settings_provider_inventory_title">הספקים שלך</string>

@@ -17,7 +17,6 @@
     <string name="trakt_sync_more_uploads">Lehet, hogy több helytörténetet kell feltölteni. A folytatáshoz válassza újra a Szinkronizálás most lehetőséget.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Csatlakoztassa Trakt-fiókját, és szinkronizálja a megtekintési előzményeket.</string>
-    <string name="trakt_connect">Csatlakoztassa a Trakt</string>
     <string name="trakt_disconnect">Leválasztás</string>
     <string name="trakt_connected">Csatlakoztatva</string>
     <string name="trakt_disconnected">Lekapcsolva</string>

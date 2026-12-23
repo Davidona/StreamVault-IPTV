@@ -137,7 +137,6 @@
     <string name="settings_combined_add">Add</string>
     <string name="settings_combined_section_title">Combined sources</string>
     <string name="settings_combined_section_description">Watch several providers as one source.</string>
-    <string name="settings_combined_none">No combined sources yet.</string>
     <string name="settings_combined_playlist_fallback">Provider %1$d</string>
     <string name="settings_combined_options">Options</string>
     <string name="settings_combined_options_title">Options for %1$s</string>

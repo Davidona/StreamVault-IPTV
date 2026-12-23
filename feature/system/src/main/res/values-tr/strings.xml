@@ -66,7 +66,6 @@
     <string name="torrent_cache_clear_failed">Geçici önbellek temizlenemedi.</string>
     <string name="torrent_cache_cleared">Geçici önbellek temizlendi.</string>
     <string name="extensions_title">Eklentiler</string>
-    <string name="plugins_section_description">Android yardımcı uygulamalarıyla StreamVault\'a özellik ekleyin.</string>
     <string name="plugins_install_url">URL\'den eklenti yükle</string>
     <string name="plugins_install_file">Eklenti APK\'sı yükle</string>
     <string name="plugins_install_hint">Bir APK dosyası veya doğrudan APK indirme bağlantısı kullanın. Stremio eklenti manifest URL\'leri için Stremio eklentileri sekmesini kullanın.</string>

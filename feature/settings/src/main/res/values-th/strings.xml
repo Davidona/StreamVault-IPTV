@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">กำลังซิงค์ข้อมูล...</string>
     <string name="settings_providers">ผู้ให้บริการ</string>
     <string name="settings_playback">การเล่น</string>
-    <string name="settings_browsing">การเรียกดู</string>
     <string name="settings_privacy">ความเป็นส่วนตัว</string>
     <string name="settings_recording_title">การบันทึก</string>
     <string name="settings_backup_restore">สำรอง &amp; กู้คืน</string>
@@ -486,13 +485,11 @@
     <string name="settings_category_status_locked">ล็อกอยู่</string>
     <string name="settings_category_status_unlocked">ปลดล็อกแล้ว</string>
     <string name="settings_category_status_auto_locked">ล็อกอัตโนมัติ</string>
-    <string name="settings_category_status_hidden">ซ่อนอยู่</string>
     <string name="settings_unhide_category">แสดง</string>
     <string name="settings_category_hidden_in">ซ่อนอยู่ใน %1$s</string>
     <string name="settings_hide_category">ซ่อน</string>
     <string name="settings_hide_all_categories">ซ่อนทั้งหมด</string>
     <string name="settings_unhide_all_categories">แสดงทั้งหมด</string>
-    <string name="parental_group_auto_protected">หมวดหมู่ผู้ใหญ่ (ป้องกันอัตโนมัติ)</string>
     <string name="parental_group_back">กลับ</string>
     <string name="settings_category_controls_empty">ไม่มีหมวดหมู่ที่ตรงกับการค้นหานี้</string>
     <string name="settings_update_auto_check">ตรวจหาการอัปเดตอัตโนมัติ</string>
@@ -604,12 +601,6 @@
     <string name="nav_downloads">ดาวน์โหลด</string>
     <string name="nav_plugins">ปลั๊กอิน</string>
     <string name="nav_settings">ตั้งค่า</string>
-    <string name="settings_overview_title">ศูนย์ควบคุม</string>
-    <string name="settings_overview_subtitle">ดูภาพรวมผู้ให้บริการ การป้องกัน และการตั้งค่าการเล่นของคุณในที่เดียว</string>
-    <string name="settings_overview_provider_label">ผู้ให้บริการ</string>
-    <string name="settings_overview_count_label">แหล่งที่มา</string>
-    <string name="settings_overview_protection_label">การป้องกัน</string>
-    <string name="settings_overview_language_label">ภาษา</string>
     <string name="settings_top_navigation_dialog_title">ปรับแต่งแถบนำทางด้านบน</string>
     <string name="settings_top_navigation_dialog_subtitle">เลือกแท็บที่จะแสดงและจัดเรียงตามลำดับที่ต้องการ การตั้งค่าจะพร้อมใช้งานเสมอ</string>
     <string name="settings_top_navigation_landing_note">ใช้ได้เฉพาะแท็บที่แสดงเป็นหน้าจอเริ่มต้นเท่านั้น</string>
@@ -725,8 +716,6 @@
     <string name="settings_backup_usb_subtitle">บันทึกข้อมูลสำรองไปยังไดรฟ์ USB ที่เชื่อมต่ออยู่</string>
     <string name="settings_restore_usb_data">นำเข้าจาก USB</string>
     <string name="settings_restore_usb_subtitle">กู้คืนข้อมูลสำรองจากไดรฟ์ USB ที่เชื่อมต่ออยู่</string>
-    <string name="settings_drive_section_title">ข้อมูลสำรองบน Google Drive</string>
-    <string name="settings_drive_section_subtitle">ส่งและดึงการตั้งค่า StreamVault ของคุณไปยังโฟลเดอร์ Drive ส่วนตัว</string>
     <string name="settings_drive_signin">ลงชื่อเข้าใช้ Google Drive</string>
     <string name="settings_drive_signin_description">เชื่อมต่อบัญชี Google เพื่อเปิดใช้ข้อมูลสำรองบนคลาวด์</string>
     <string name="settings_drive_push">ส่งไปยัง Drive</string>
@@ -804,7 +793,6 @@
     <string name="settings_drive_choose_backup_title">เลือกข้อมูลสำรองบน Drive</string>
     <string name="settings_drive_manage_subtitle">ลบเฉพาะสแนปช็อตที่คุณไม่ต้องการแล้ว</string>
     <string name="settings_drive_manage_title">ข้อมูลสำรองบน Drive ที่บันทึกไว้</string>
-    <string name="settings_providers_subtitle">สลับ ซิงค์ แก้ไข และแก้ปัญหาแหล่ง IPTV ของคุณ</string>
     <string name="settings_opensubtitles_title">OpenSubtitles</string>
     <string name="settings_opensubtitles_description">การเข้าถึงแบบไม่ระบุตัวตนขึ้นอยู่กับการตั้งค่า OpenSubtitles ของแอปนี้ ลงชื่อเข้าใช้ (ไม่บังคับ) เพื่อใช้โควตาดาวน์โหลดของบัญชีคุณ</string>
     <string name="settings_opensubtitles_connect">เชื่อมต่อบัญชี (ไม่บังคับ)</string>
@@ -876,7 +864,6 @@
     <string name="settings_auto_sync_last_epg">รีเฟรชผังรายการสำเร็จล่าสุด</string>
     <string name="settings_auto_sync_next_due">กำหนดรีเฟรชครั้งถัดไป (โดยประมาณ)</string>
     <string name="settings_auto_sync_overdue">ครบกำหนดแล้ว จะทำงานเมื่อเงื่อนไขเอื้ออำนวย</string>
-    <string name="settings_auto_sync_last_check">การตรวจสอบอัตโนมัติล่าสุด</string>
     <string name="settings_auto_sync_save_failed">ไม่สามารถบันทึกการตั้งค่าซิงค์อัตโนมัติได้ ลองอีกครั้ง</string>
     <string name="settings_auto_sync_configure">ตั้งค่าการซิงค์อัตโนมัติ</string>
     <string name="settings_auto_sync_frequency_heading">ความถี่การรีเฟรช</string>

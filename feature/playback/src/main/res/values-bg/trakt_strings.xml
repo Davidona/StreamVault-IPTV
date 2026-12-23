@@ -1,6 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="player_trakt_connect_required">Свържете Trakt в Настройки</string>
     <string name="player_trakt_not_supported">Trakt проследява само филми и епизоди.</string>
     <string name="player_trakt_no_match">Няма точно съвпадение на Trakt за това заглавие.</string>
     <string name="player_trakt_starting">Стартиране на проследяването на Trakt…</string>

@@ -17,7 +17,6 @@
     <string name="trakt_sync_more_uploads">Mogelijk is er meer lokale geschiedenis om te uploaden. Selecteer Nu opnieuw synchroniseren om door te gaan.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Verbind uw Trakt-account en synchroniseer de bekeken geschiedenis.</string>
-    <string name="trakt_connect">Sluit Trakt</string>
     <string name="trakt_disconnect">Ontkoppelen</string>
     <string name="trakt_connected">Verbonden</string>
     <string name="trakt_disconnected">Verbinding verbroken</string>

@@ -17,7 +17,6 @@
     <string name="trakt_sync_more_uploads">Potrebbe esserci altra cronologia locale da caricare. Seleziona di nuovo Sincronizza ora per continuare.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Collega il tuo account Trakt e sincronizza la cronologia guardata.</string>
-    <string name="trakt_connect">Collegare Trakt</string>
     <string name="trakt_disconnect">Disconnetti</string>
     <string name="trakt_connected">Connesso</string>
     <string name="trakt_disconnected">Disconnesso</string>

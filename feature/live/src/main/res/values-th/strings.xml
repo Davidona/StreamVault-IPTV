@@ -20,7 +20,6 @@
     <string name="category_pinned">ปักหมุด %1$s แล้ว</string>
     <string name="category_unpinned">เลิกปักหมุด %1$s แล้ว</string>
     <string name="action_cancel">ยกเลิก</string>
-    <string name="action_move">ย้าย</string>
     <string name="action_save">บันทึก</string>
     <string name="action_split">แยก</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
@@ -106,9 +105,7 @@
     <string name="home_quick_filters_all">ทั้งหมด</string>
     <string name="home_quick_filters_button">ตัวกรองด่วน</string>
     <string name="home_quick_filters_empty">ยังไม่มีตัวกรองด่วนที่บันทึกไว้ เพิ่มรายการหนึ่งเพื่อให้ค้นหาหมวดหมู่ได้สะดวก</string>
-    <string name="home_quick_filters_hide">ซ่อน</string>
     <string name="home_quick_filters_manual_search">ค้นหาเอง: %1$s</string>
-    <string name="home_quick_filters_show">แสดง</string>
     <string name="home_quick_filters_showing_all">กำลังแสดงทุกหมวดหมู่</string>
     <string name="home_quick_filters_title">ตัวกรองด่วน</string>
     <string name="home_recent_channels_hint">ดูช่องสดสักสองสามช่องเพื่อสร้างรายการล่าสุดที่นี่</string>
@@ -330,7 +327,6 @@
     <string name="live_category_order_personal">หมวดหมู่ส่วนตัว</string>
     <string name="live_category_order_pinned">หมวดหมู่ที่ปักหมุด</string>
     <string name="live_category_order_other">หมวดหมู่ของผู้ให้บริการ</string>
-    <string name="live_category_order_saved">บันทึกลำดับหมวดหมู่แล้ว</string>
     <string name="live_category_order_save_failed">ไม่สามารถบันทึกลำดับหมวดหมู่ได้ โปรดลองอีกครั้ง</string>
     <string name="live_category_order_favorites">รายการโปรด</string>
     <string name="live_category_order_recent">ล่าสุด</string>
@@ -361,7 +357,6 @@
     <string name="home_recent_ordering_hint">ช่องจะเรียงตามเวลาที่ดูล่าสุด โดยรายการที่ดูล่าสุดจะแสดงก่อน เมื่อคุณดูช่อง ช่องนั้นจะย้ายไปอยู่บนสุด</string>
     <string name="live_parental_pin_not_set">ยังไม่ได้ตั้ง PIN ควบคุมโดยผู้ปกครอง สร้าง PIN ได้ที่ ตั้งค่า &gt; ความเป็นส่วนตัว เพื่อเปิดเนื้อหาที่ได้รับการป้องกัน</string>
     <string name="live_parental_pin_locked_out">ป้อน PIN ผิดหลายครั้งเกินไป ลองอีกครั้งใน %1$d นาที</string>
-    <string name="epg_updated_minutes_ago">%1$d นาทีที่แล้ว</string>
     <string name="epg_source_combined_m3u">แหล่งรวม</string>
     <string name="epg_source_m3u_playlist">เพลย์ลิสต์ M3U</string>
     <string name="live_source_playlist">เพลย์ลิสต์</string>
@@ -386,15 +381,9 @@
     <string name="home_msg_category_unlocked">ปลดล็อก “%1$s” แล้ว</string>
     <string name="home_msg_lock_failed">อัปเดตการล็อกหมวดหมู่ไม่สำเร็จ</string>
     <string name="home_msg_category_hidden">ซ่อนหมวดหมู่ “%1$s” แล้ว</string>
-    <string name="home_reorder_hint_dragging">ขึ้น/ลงเพื่อย้าย\nตกลงเพื่อวาง</string>
-    <string name="home_reorder_hint_idle">ตกลงเพื่อจับช่อง</string>
     <string name="category_row_see_all">ดูทั้งหมด</string>
     <string name="badge_recording">การบันทึก</string>
     <string name="badge_scheduled">ตั้งเวลาไว้</string>
-    <string name="category_rename_title">เปลี่ยนชื่อหมวดหมู่</string>
-    <string name="category_name_hint">ชื่อหมวดหมู่</string>
-    <string name="category_delete_title">ลบหมวดหมู่</string>
-    <string name="category_delete_message">ไม่สามารถเลิกทำการดำเนินการนี้ได้</string>
     <string name="epg_source_xtream">Xtream Codes</string>
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>

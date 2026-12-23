@@ -57,7 +57,6 @@
     <string name="player_cast">キャスト</string>
     <string name="player_catchup_badge">見逃し配信</string>
     <string name="player_catchup_options">キャッチアップ</string>
-    <string name="player_channel_list_hint">チャンネルを選ぶとすぐに視聴できます。Backで一覧を閉じます。</string>
     <string name="player_channel_list_title">チャンネル (%1$d)</string>
     <string name="player_channel_not_found">チャンネルが見つかりません</string>
     <string name="player_channel_selected">現在</string>
@@ -120,7 +119,6 @@
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">最後のチャンネル</string>
     <string name="player_no_last_channel">前のチャンネルはまだありません</string>
-    <string name="player_last_group_hint">最後に閲覧していたライブグループに戻ります。</string>
     <string name="player_last_group_label">最後: %1$s</string>
     <string name="player_live_buffer_depth">バッファー %1$s</string>
     <string name="player_live_buffer_end">ライブエッジ</string>
@@ -195,7 +193,6 @@
     <string name="player_up_next">次の再生</string>
     <string name="player_variants_short">バリアント</string>
     <string name="player_video_quality">画質</string>
-    <string name="series_seasons">シーズン</string>
     <string name="settings_recording_status_recording">録画中</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="player_search_online_subtitles">オンライン字幕を検索</string>
@@ -208,7 +205,6 @@
     <string name="player_subtitle_delay_later">字幕を %1$d ms 遅く表示</string>
     <string name="player_subtitle_delay_reset">遅延をリセット</string>
     <string name="player_subtitle_loaded">%1$s を読み込みました。プレーヤーが字幕を読み込んでいます。</string>
-    <string name="player_subtitle_invalid_file">有効な .srt 字幕ファイルを選択してください。</string>
     <string name="player_subtitle_unsupported_format">字幕ファイルを選択してください: .srt, .vtt, .ass, .ssa</string>
     <string name="player_subtitle_file_too_large">字幕ファイルは 20 MB 以下にしてください。</string>
     <string name="player_subtitle_load_failed">この字幕ファイルを読み込めませんでした。</string>
@@ -226,29 +222,22 @@
     <string name="player_subtitle_search_loading_languages">言語を読み込み中…</string>
     <string name="player_subtitle_search_back_to_languages">言語: %1$s</string>
     <string name="player_subtitle_search_change_language">言語を変更</string>
-    <string name="player_subtitle_search_languages_unavailable">言語リストを読み込めませんでした。</string>
     <string name="player_subtitle_search_download_count">ダウンロード数 %1$s</string>
     <string name="player_subtitle_search_release_unknown">一般リリース</string>
-    <string name="player_subtitle_search_downloading">字幕をダウンロード中…</string>
     <string name="player_subtitle_search_applied">%1$s を追加しました。プレーヤーが字幕を読み込んでいます。</string>
-    <string name="player_subtitle_search_close">閉じる</string>
     <string name="cast_disconnected">Cast セッションが切断されました。</string>
     <string name="epg_catchup_available_unknown">見逃し視聴あり</string>
     <string name="player_chapters">チャプター</string>
-    <string name="player_chapter_count">%1$d チャプター</string>
     <string name="player_chapter_label">チャプター %1$d</string>
     <string name="player_chapter_selected">チャプター %1$d、選択中</string>
     <string name="player_chapter_title">チャプター %1$d · %2$s</string>
-    <string name="player_close_chapters">チャプターを閉じる</string>
     <string name="player_previous_chapter">前のチャプター</string>
     <string name="player_next_chapter">次のチャプター</string>
     <string name="player_rewind_10_seconds">10 秒巻き戻す</string>
     <string name="player_forward_10_seconds">10 秒早送りする</string>
     <string name="player_vod_timeline">VOD タイムライン</string>
-    <string name="player_close_controls">コントロールを閉じる</string>
     <string name="player_back_to_menu">メニューに戻る</string>
     <string name="player_playback_settings">再生設定</string>
-    <string name="player_close_playback_settings">再生設定を閉じる</string>
     <string name="player_vod_controls">VOD 再生コントロール</string>
     <string name="player_aspect_ratio">アスペクト比</string>
     <string name="player_close_playback_title">再生を終了しますか？</string>
@@ -287,7 +276,6 @@
     <string name="player_recording_failure_output_too_slow">録画先がライブ再生の速度に追いつきませんでした。</string>
     <string name="player_recording_failure_separate_audio">このチャンネルは音声を映像と別々に配信しているため、録画できません。</string>
 
-<string name="player_trakt_connect_required">設定で Trakt に接続</string>
 <string name="player_trakt_not_supported">Trakt が追跡するのは映画とエピソードのみです。</string>
 <string name="player_trakt_no_match">この作品に一致する Trakt タイトルが見つかりません。</string>
 <string name="player_trakt_starting">Trakt の追跡を開始中…</string>
@@ -389,12 +377,6 @@
     <string name="player_subtitle_source_stream">ストリーム</string>
     <string name="player_live_translation_unavailable">リアルタイム翻訳を利用できません: %1$s</string>
     <string name="player_live_translation_service_error">サービスエラー</string>
-    <string name="player_seasons_count">シーズン: %1$d</string>
-    <string name="player_episodes_count">エピソード: %1$d</string>
-    <string name="player_now_on_episode">現在: %1$s</string>
-    <string name="player_season_picker_hint">シーズンを選び、右に移動してエピソードを選択してください。</string>
-    <string name="player_season_episodes_ready">再生可能なエピソード: %1$d</string>
-    <string name="player_episode_number">エピソード %1$d</string>
     <string name="player_diagnostics_ffmpeg_available">利用可能</string>
     <string name="player_diagnostics_ffmpeg_available_version">利用可能（%1$s）</string>
     <string name="player_diagnostics_ffmpeg_unavailable">利用不可</string>

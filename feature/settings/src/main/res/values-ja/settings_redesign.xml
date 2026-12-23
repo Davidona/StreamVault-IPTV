@@ -132,7 +132,6 @@
     <string name="settings_combined_add">追加</string>
     <string name="settings_combined_section_title">結合ソース</string>
     <string name="settings_combined_section_description">複数のプロバイダーを 1 つのソースとして視聴します。</string>
-    <string name="settings_combined_none">結合されたソースはまだありません。</string>
     <string name="settings_combined_playlist_fallback">プロバイダー %1$d</string>
     <string name="settings_combined_options">オプション</string>
     <string name="settings_combined_options_title">%1$sのオプション</string>

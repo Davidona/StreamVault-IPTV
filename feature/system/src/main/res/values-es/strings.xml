@@ -68,7 +68,6 @@
     <string name="torrent_cache_clear_failed">No se pudo borrar la caché temporal.</string>
     <string name="torrent_cache_cleared">Caché temporal borrada.</string>
     <string name="extensions_title">Extensiones</string>
-    <string name="plugins_section_description">Añade funciones a StreamVault con aplicaciones Android complementarias.</string>
     <string name="plugins_install_url">Instalar plugin desde URL</string>
     <string name="plugins_install_file">Instalar APK del plugin</string>
     <string name="plugins_install_hint">Usa un archivo APK o un enlace de descarga directa de APK. Para las URL de manifiesto de complementos compatibles con Stremio, usa la pestaña Complementos de Stremio.</string>

@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">Menyegerakkan data...</string>
     <string name="settings_providers">Pembekal</string>
     <string name="settings_playback">Main Balik</string>
-    <string name="settings_browsing">Pelayaran</string>
     <string name="settings_privacy">Privasi</string>
     <string name="settings_recording_title">Rakaman</string>
     <string name="settings_backup_restore">Sandaran &amp; Pemulihan</string>
@@ -486,13 +485,11 @@
     <string name="settings_category_status_locked">Dikunci</string>
     <string name="settings_category_status_unlocked">Dibuka kunci</string>
     <string name="settings_category_status_auto_locked">Dikunci Auto</string>
-    <string name="settings_category_status_hidden">Tersembunyi</string>
     <string name="settings_unhide_category">Tunjuk</string>
     <string name="settings_category_hidden_in">Disembunyikan dalam %1$s</string>
     <string name="settings_hide_category">Sembunyi</string>
     <string name="settings_hide_all_categories">Sembunyi Semua</string>
     <string name="settings_unhide_all_categories">Tunjuk Semua</string>
-    <string name="parental_group_auto_protected">Kategori Dewasa (Dilindungi Auto)</string>
     <string name="parental_group_back">Kembali</string>
     <string name="settings_category_controls_empty">Tiada kategori sepadan dengan carian ini.</string>
     <string name="settings_update_auto_check">Semak kemas kini secara automatik</string>
@@ -604,12 +601,6 @@
     <string name="nav_downloads">Muat Turun</string>
     <string name="nav_plugins">Pemalam</string>
     <string name="nav_settings">Tetapan</string>
-    <string name="settings_overview_title">Pusat Kawalan</string>
-    <string name="settings_overview_subtitle">Semak pembekal, perlindungan dan persediaan main balik anda sekali pandang.</string>
-    <string name="settings_overview_provider_label">Pembekal</string>
-    <string name="settings_overview_count_label">Sumber</string>
-    <string name="settings_overview_protection_label">Perlindungan</string>
-    <string name="settings_overview_language_label">Bahasa</string>
     <string name="settings_top_navigation_dialog_title">Sesuaikan navigasi atas</string>
     <string name="settings_top_navigation_dialog_subtitle">Pilih tab yang hendak dipaparkan dan susun mengikut urutan yang anda mahu. Tetapan sentiasa tersedia.</string>
     <string name="settings_top_navigation_landing_note">Hanya tab yang kelihatan boleh digunakan sebagai skrin pendaratan permulaan.</string>
@@ -725,8 +716,6 @@
     <string name="settings_backup_usb_subtitle">Simpan sandaran ke pemacu USB yang disambungkan.</string>
     <string name="settings_restore_usb_data">Import dari USB</string>
     <string name="settings_restore_usb_subtitle">Pulihkan sandaran daripada pemacu USB yang disambungkan.</string>
-    <string name="settings_drive_section_title">Sandaran Google Drive</string>
-    <string name="settings_drive_section_subtitle">Hantar dan ambil konfigurasi StreamVault anda ke folder Drive peribadi.</string>
     <string name="settings_drive_signin">Log masuk ke Google Drive</string>
     <string name="settings_drive_signin_description">Sambungkan akaun Google untuk mendayakan sandaran awan.</string>
     <string name="settings_drive_push">Hantar ke Drive</string>
@@ -804,7 +793,6 @@
     <string name="settings_drive_choose_backup_title">Pilih sandaran Drive</string>
     <string name="settings_drive_manage_subtitle">Padam hanya syot kilat yang tidak lagi diperlukan.</string>
     <string name="settings_drive_manage_title">Sandaran Drive yang Disimpan</string>
-    <string name="settings_providers_subtitle">Tukar, segerak, edit dan atasi masalah sumber IPTV anda.</string>
     <string name="settings_opensubtitles_title">OpenSubtitles</string>
     <string name="settings_opensubtitles_description">Akses tanpa nama bergantung pada tetapan OpenSubtitles aplikasi ini. Log masuk secara pilihan untuk menggunakan kuota muat turun khusus akaun anda.</string>
     <string name="settings_opensubtitles_connect">Sambungkan akaun (pilihan)</string>
@@ -876,7 +864,6 @@
     <string name="settings_auto_sync_last_epg">Penyegaran berjaya terakhir panduan</string>
     <string name="settings_auto_sync_next_due">Penyegaran seterusnya dijangka (anggaran)</string>
     <string name="settings_auto_sync_overdue">Sudah tiba masanya; akan berjalan apabila keadaan membenarkan</string>
-    <string name="settings_auto_sync_last_check">Pemeriksaan automatik terakhir</string>
     <string name="settings_auto_sync_save_failed">Tetapan penyegerakan automatik tidak dapat disimpan. Cuba lagi.</string>
     <string name="settings_auto_sync_configure">Konfigurasikan penyegerakan automatik</string>
     <string name="settings_auto_sync_frequency_heading">Kekerapan penyegaran</string>

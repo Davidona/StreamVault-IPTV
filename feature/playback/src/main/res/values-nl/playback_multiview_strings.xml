@@ -38,13 +38,6 @@
     <string name="multiview_policy_maximum">Maximaal</string>
     <string name="multiview_policy_blocked">Stand-by-sleuf</string>
     <string name="multiview_telemetry_snapshot">%1$d actief • %2$d stand-by • %3$d buffering • %4$d fouten</string>
-    <string name="multiview_telemetry_detail">%1$d gedaald totaal • +%2$d recent • belasting %3$d • %4$s thermisch</string>
-    <string name="multiview_thermal_unknown">Onbekend</string>
-    <string name="multiview_thermal_normal">Normaal</string>
-    <string name="multiview_thermal_light">Licht</string>
-    <string name="multiview_thermal_moderate">Matig</string>
-    <string name="multiview_thermal_severe">Ernstig</string>
-    <string name="multiview_thermal_critical">Kritisch</string>
     <string name="multiview_low_memory_warning">De geheugendruk is hoog. Extra slots blijven in stand-by totdat het afspelen stabiliseert.</string>
     <string name="multiview_controls_title">Bediening gesplitst scherm</string>
     <string name="multiview_standby_active">Stand-by actief</string>

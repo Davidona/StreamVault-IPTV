@@ -17,7 +17,6 @@
     <string name="trakt_sync_more_uploads">Möglicherweise muss noch mehr lokale Geschichte hochgeladen werden. Wählen Sie erneut „Jetzt synchronisieren“, um fortzufahren.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Verbinden Sie Ihr Trakt-Konto und synchronisieren Sie den Wiedergabeverlauf.</string>
-    <string name="trakt_connect">Verbinden Sie Trakt</string>
     <string name="trakt_disconnect">Trennen</string>
     <string name="trakt_connected">Verbunden</string>
     <string name="trakt_disconnected">Getrennt</string>

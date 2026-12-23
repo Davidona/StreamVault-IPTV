@@ -161,7 +161,6 @@
     <string name="settings_combined_add">أضف</string>
     <string name="settings_combined_section_title">المصادر المدمجة</string>
     <string name="settings_combined_section_description">شاهد عدة مزوّدين كمصدر واحد.</string>
-    <string name="settings_combined_none">لا توجد مصادر مشتركة حتى الآن.</string>
     <string name="settings_combined_playlist_fallback">المزوّد %1$d</string>
     <string name="settings_combined_options">الخيارات</string>
     <string name="settings_combined_options_title">خيارات %1$s</string>

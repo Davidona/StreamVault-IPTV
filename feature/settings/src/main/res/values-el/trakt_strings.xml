@@ -17,7 +17,6 @@
     <string name="trakt_sync_more_uploads">Μπορεί να υπάρχει περισσότερο τοπικό ιστορικό για μεταφόρτωση. Επιλέξτε Συγχρονισμός τώρα ξανά για να συνεχίσετε.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Συνδέστε τον λογαριασμό σας Trakt και συγχρονίστε το ιστορικό παρακολούθησης.</string>
-    <string name="trakt_connect">Σύνδεση Trakt</string>
     <string name="trakt_disconnect">Αποσύνδεση</string>
     <string name="trakt_connected">Συνδεδεμένος</string>
     <string name="trakt_disconnected">Αποσυνδέθηκε</string>

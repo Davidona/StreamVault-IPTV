@@ -64,7 +64,6 @@
     <string name="torrent_cache_clear_failed">无法清除临时缓存。</string>
     <string name="torrent_cache_cleared">已清除临时缓存。</string>
     <string name="extensions_title">扩展功能</string>
-    <string name="plugins_section_description">通过兼容的 Android 应用为 StreamVault 添加功能。</string>
     <string name="plugins_install_url">从 URL 安装插件</string>
     <string name="plugins_install_file">安装插件 APK</string>
     <string name="plugins_install_hint">使用 APK 文件或 APK 直接下载链接。对于 Stremio 扩展的清单 URL，请使用“Stremio 扩展”标签页。</string>

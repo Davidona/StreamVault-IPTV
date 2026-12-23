@@ -64,7 +64,6 @@
     <string name="torrent_cache_clear_failed">ล้างแคชชั่วคราวไม่สำเร็จ</string>
     <string name="torrent_cache_cleared">ล้างแคชชั่วคราวแล้ว</string>
     <string name="extensions_title">ส่วนขยาย</string>
-    <string name="plugins_section_description">เพิ่มคุณสมบัติให้ StreamVault ด้วยแอป Android เสริม</string>
     <string name="plugins_install_url">ติดตั้งปลั๊กอินจาก URL</string>
     <string name="plugins_install_file">ติดตั้งปลั๊กอินจาก APK</string>
     <string name="plugins_install_hint">ใช้ไฟล์ APK หรือลิงก์ดาวน์โหลด APK โดยตรง สำหรับ URL ของ manifest ส่วนเสริม Stremio ให้ใช้แท็บส่วนเสริม Stremio</string>

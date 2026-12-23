@@ -39,13 +39,6 @@
     <string name="multiview_policy_maximum">Máximo</string>
     <string name="multiview_policy_blocked">Ranura de espera</string>
     <string name="multiview_telemetry_snapshot">%1$d activo • %2$d en espera • %3$d almacenamiento en búfer • %4$d errores</string>
-    <string name="multiview_telemetry_detail">%1$d caída total • +%2$d reciente • carga %3$d • %4$s térmica</string>
-    <string name="multiview_thermal_unknown">Desconocido</string>
-    <string name="multiview_thermal_normal">normales</string>
-    <string name="multiview_thermal_light">Luz</string>
-    <string name="multiview_thermal_moderate">moderado</string>
-    <string name="multiview_thermal_severe">severo</string>
-    <string name="multiview_thermal_critical">Crítico</string>
     <string name="multiview_low_memory_warning">La memoria está muy cargada. Las ranuras extra permanecen en espera hasta que la reproducción se estabilice.</string>
     <string name="multiview_controls_title">Controles de pantalla dividida</string>
     <string name="multiview_standby_active">Modo en espera activo</string>

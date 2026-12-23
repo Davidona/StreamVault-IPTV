@@ -39,13 +39,6 @@
     <string name="multiview_policy_maximum">Máximo</string>
     <string name="multiview_policy_blocked">Slot de espera</string>
     <string name="multiview_telemetry_snapshot">%1$d ativo • %2$d em espera • %3$d buffer • %4$d erros</string>
-    <string name="multiview_telemetry_detail">%1$d caiu total • +%2$d recente • carga %3$d • %4$s térmica</string>
-    <string name="multiview_thermal_unknown">Desconhecido</string>
-    <string name="multiview_thermal_normal">Normais</string>
-    <string name="multiview_thermal_light">Luz</string>
-    <string name="multiview_thermal_moderate">Moderado</string>
-    <string name="multiview_thermal_severe">Grave</string>
-    <string name="multiview_thermal_critical">Crítico</string>
     <string name="multiview_low_memory_warning">A pressão de memória está alta. Os slots extras ficam em espera até a reprodução estabilizar.</string>
     <string name="multiview_controls_title">Controlos de ecrã dividido</string>
     <string name="multiview_standby_active">Modo de espera ativo</string>

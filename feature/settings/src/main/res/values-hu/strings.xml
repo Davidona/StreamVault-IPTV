@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">Adatok szinkronizálása...</string>
     <string name="settings_providers">Szolgáltatók</string>
     <string name="settings_playback">Lejátszás</string>
-    <string name="settings_browsing">Böngészés</string>
     <string name="settings_privacy">Adatvédelem</string>
     <string name="settings_recording_title">Felvétel</string>
     <string name="settings_backup_restore">Biztonsági mentés és visszaállítás</string>
@@ -443,13 +442,11 @@
     <string name="settings_category_status_locked">Zárolva</string>
     <string name="settings_category_status_unlocked">Feloldva</string>
     <string name="settings_category_status_auto_locked">Automatikusan zárolva</string>
-    <string name="settings_category_status_hidden">Elrejtve</string>
     <string name="settings_unhide_category">Visszaállítás</string>
     <string name="settings_category_hidden_in">Elrejtve itt: %1$s</string>
     <string name="settings_hide_category">Elrejtés</string>
     <string name="settings_hide_all_categories">Összes elrejtése</string>
     <string name="settings_unhide_all_categories">Összes visszaállítása</string>
-    <string name="parental_group_auto_protected">Felnőtt kategória (automatikusan védett)</string>
     <string name="parental_group_back">Vissza</string>
     <string name="settings_category_controls_empty">Nincs a keresésnek megfelelő kategória.</string>
     <string name="settings_update_auto_check">Frissítések automatikus keresése</string>
@@ -542,12 +539,6 @@
     <string name="nav_downloads">Letöltések</string>
     <string name="nav_plugins">Bővítmények</string>
     <string name="nav_settings">Beállítások elemre</string>
-    <string name="settings_overview_title">Vezérlőközpont</string>
-    <string name="settings_overview_subtitle">Ellenőrizze áttekintve a szolgáltatót, a védelmet és a lejátszási beállításokat.</string>
-    <string name="settings_overview_provider_label">Szolgáltató</string>
-    <string name="settings_overview_count_label">Források</string>
-    <string name="settings_overview_protection_label">Védelem</string>
-    <string name="settings_overview_language_label">Nyelv</string>
     <string name="settings_top_navigation_dialog_title">Felső navigáció testreszabása</string>
     <string name="settings_top_navigation_dialog_subtitle">Válassza ki, mely lapok jelenjenek meg, és rendezze őket a kívánt sorrendbe. A Beállítások mindig elérhető marad.</string>
     <string name="settings_top_navigation_landing_note">Kezdőképernyőként csak látható lapok használhatók.</string>
@@ -643,8 +634,6 @@
     <string name="settings_backup_usb_subtitle">Biztonsági mentés készítése a csatlakoztatott USB-meghajtóra.</string>
     <string name="settings_restore_usb_data">Importálás USB-ről</string>
     <string name="settings_restore_usb_subtitle">Biztonsági mentés visszaállítása a csatlakoztatott USB-meghajtóról.</string>
-    <string name="settings_drive_section_title">Google Drive biztonsági mentés</string>
-    <string name="settings_drive_section_subtitle">A StreamVault-konfiguráció feltöltése és letöltése egy privát Drive-mappába.</string>
     <string name="settings_drive_signin">Bejelentkezés a Google Drive-ba</string>
     <string name="settings_drive_signin_description">Google-fiók csatlakoztatása a felhőbeli biztonsági mentés engedélyezéséhez.</string>
     <string name="settings_drive_push">Küldés a Drive-ra</string>
@@ -722,7 +711,6 @@
     <string name="settings_drive_choose_backup_title">Válasszon Drive biztonsági mentést</string>
     <string name="settings_drive_manage_subtitle">Csak azokat a pillanatképeket törölje, amelyekre már nincs szüksége.</string>
     <string name="settings_drive_manage_title">Mentett Drive biztonsági mentések</string>
-    <string name="settings_providers_subtitle">Váltsa, szinkronizálja, szerkessze és hárítsa el az IPTV-forrásokat.</string>
     <string name="settings_title">Beállítások elemre</string>
     <string name="settings_auto_sync_history">Frissítési előzmények</string>
     <string name="settings_auto_sync_hours">Minden %1$d órában</string>
@@ -782,7 +770,6 @@
     <string name="settings_opensubtitles_sign_out">Kijelentkezés</string>
     <string name="settings_player_back_button_with_controls">Megjelenítés vezérlőkkel</string>
     <string name="settings_live_tv_auto_hide_categories_on">Be</string>
-    <string name="settings_auto_sync_last_check">Utolsó automatikus ellenőrzés</string>
     <string name="settings_auto_sync_last_live">Élő TV utolsó sikeres frissítése</string>
     <string name="settings_live_clock_position_top_left">Balra fent</string>
     <string name="settings_provider_inventory_title">Az Ön szolgáltatói</string>

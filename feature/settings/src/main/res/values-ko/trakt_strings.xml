@@ -17,7 +17,6 @@
     <string name="trakt_sync_more_uploads">업로드할 지역 기록이 더 있을 수 있습니다. 계속하려면 지금 동기화를 다시 선택하세요.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Trakt 계정을 연결하고 시청 기록을 동기화하세요.</string>
-    <string name="trakt_connect">Trakt 연결</string>
     <string name="trakt_disconnect">연결 해제</string>
     <string name="trakt_connected">연결됨</string>
     <string name="trakt_disconnected">연결이 끊어졌습니다</string>

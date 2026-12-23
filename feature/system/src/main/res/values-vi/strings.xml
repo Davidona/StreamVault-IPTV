@@ -64,7 +64,6 @@
     <string name="torrent_cache_clear_failed">Không thể xóa bộ nhớ đệm tạm thời.</string>
     <string name="torrent_cache_cleared">Đã xóa bộ nhớ đệm tạm thời.</string>
     <string name="extensions_title">Tiện ích mở rộng</string>
-    <string name="plugins_section_description">Thêm tính năng cho StreamVault bằng các ứng dụng Android đồng hành.</string>
     <string name="plugins_install_url">Cài trình cắm từ URL</string>
     <string name="plugins_install_file">Cài trình cắm từ tệp APK</string>
     <string name="plugins_install_hint">Dùng tệp APK hoặc liên kết tải APK trực tiếp. Với URL manifest của tiện ích Stremio, hãy dùng tab Tiện ích Stremio.</string>

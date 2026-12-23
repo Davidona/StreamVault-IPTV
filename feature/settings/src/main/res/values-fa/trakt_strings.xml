@@ -19,7 +19,6 @@
     <string name="trakt_sync_more_uploads">ممکن است تاریخچه محلی بیشتری برای آپلود وجود داشته باشد. برای ادامه، دوباره همگام سازی اکنون را انتخاب کنید.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">حساب Trakt خود را متصل کنید و سابقه تماشا را همگام کنید.</string>
-    <string name="trakt_connect">اتصال Trakt</string>
     <string name="trakt_disconnect">قطع کن</string>
     <string name="trakt_connected">متصل</string>
     <string name="trakt_disconnected">قطع شده</string>

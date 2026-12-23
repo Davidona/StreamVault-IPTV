@@ -70,7 +70,6 @@
     <string name="torrent_cache_clear_failed">Не удалось очистить временный кэш.</string>
     <string name="torrent_cache_cleared">Временный кэш очищен.</string>
     <string name="extensions_title">Расширения</string>
-    <string name="plugins_section_description">Добавляйте функции в StreamVault с помощью приложений-компаньонов для Android.</string>
     <string name="plugins_install_url">Установить плагин по URL</string>
     <string name="plugins_install_file">Установить APK плагина</string>
     <string name="plugins_install_hint">Используйте файл APK или прямую ссылку на скачивание APK. Для URL манифестов дополнений Stremio используйте вкладку «Дополнения Stremio».</string>

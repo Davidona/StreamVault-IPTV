@@ -19,7 +19,6 @@
     <string name="trakt_sync_more_uploads">Maaaring may higit pang lokal na kasaysayan na ia-upload. Piliin muli ang I-sync Ngayon upang magpatuloy.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Ikonekta ang iyong Trakt account at i-sync ang napanood na history.</string>
-    <string name="trakt_connect">Ikonekta ang Trakt</string>
     <string name="trakt_disconnect">Idiskonekta</string>
     <string name="trakt_connected">Nakakonekta</string>
     <string name="trakt_disconnected">Nadiskonekta</string>

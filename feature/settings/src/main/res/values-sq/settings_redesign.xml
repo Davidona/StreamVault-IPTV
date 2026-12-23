@@ -137,7 +137,6 @@
     <string name="settings_combined_add">Shto</string>
     <string name="settings_combined_section_title">Burime të kombinuara</string>
     <string name="settings_combined_section_description">Shikoni disa ofrues si një burim të vetëm.</string>
-    <string name="settings_combined_none">Nuk ka ende burime të kombinuara.</string>
     <string name="settings_combined_playlist_fallback">Ofruesi %1$d</string>
     <string name="settings_combined_options">Opsionet</string>
     <string name="settings_combined_options_title">Opsionet për %1$s</string>

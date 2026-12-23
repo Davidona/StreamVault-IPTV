@@ -17,7 +17,6 @@
     <string name="trakt_sync_more_uploads">Det kan være mer lokal historie å laste opp. Velg Synkroniser nå igjen for å fortsette.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Koble til Trakt-kontoen din og synkroniser visningsloggen.</string>
-    <string name="trakt_connect">Koble til Trakt</string>
     <string name="trakt_disconnect">Koble fra</string>
     <string name="trakt_connected">Tilkoblet</string>
     <string name="trakt_disconnected">Frakoblet</string>

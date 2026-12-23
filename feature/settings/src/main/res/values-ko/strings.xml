@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">데이터 동기화 중...</string>
     <string name="settings_providers">공급자</string>
     <string name="settings_playback">재생</string>
-    <string name="settings_browsing">탐색</string>
     <string name="settings_privacy">개인정보</string>
     <string name="settings_recording_title">녹화</string>
     <string name="settings_backup_restore">백업 및 복원</string>
@@ -440,13 +439,11 @@
     <string name="settings_category_status_locked">잠김</string>
     <string name="settings_category_status_unlocked">잠금 해제</string>
     <string name="settings_category_status_auto_locked">자동 잠김</string>
-    <string name="settings_category_status_hidden">숨김</string>
     <string name="settings_unhide_category">숨기기 해제</string>
     <string name="settings_category_hidden_in">%1$s에서 숨김</string>
     <string name="settings_hide_category">숨기기</string>
     <string name="settings_hide_all_categories">모두 숨기기</string>
     <string name="settings_unhide_all_categories">모두 숨기기 해제</string>
-    <string name="parental_group_auto_protected">성인 카테고리(자동 보호)</string>
     <string name="parental_group_back">뒤로</string>
     <string name="settings_category_controls_empty">이 검색과 일치하는 카테고리가 없습니다.</string>
     <string name="settings_update_auto_check">업데이트 자동 확인</string>
@@ -539,12 +536,6 @@
     <string name="nav_downloads">다운로드</string>
     <string name="nav_plugins">플러그인</string>
     <string name="nav_settings">설정</string>
-    <string name="settings_overview_title">제어 센터</string>
-    <string name="settings_overview_subtitle">제공자, 보호, 재생 설정을 한눈에 확인하세요.</string>
-    <string name="settings_overview_provider_label">제공자</string>
-    <string name="settings_overview_count_label">소스</string>
-    <string name="settings_overview_protection_label">보호</string>
-    <string name="settings_overview_language_label">언어</string>
     <string name="settings_top_navigation_dialog_title">상단 내비게이션 사용자 지정</string>
     <string name="settings_top_navigation_dialog_subtitle">표시할 탭을 선택하고 원하는 순서로 정렬하세요. 설정은 항상 사용할 수 있습니다.</string>
     <string name="settings_top_navigation_landing_note">표시되는 탭만 시작 화면으로 사용할 수 있습니다.</string>
@@ -639,8 +630,6 @@
     <string name="settings_backup_usb_subtitle">연결된 USB 드라이브에 백업을 저장합니다.</string>
     <string name="settings_restore_usb_data">USB에서 가져오기</string>
     <string name="settings_restore_usb_subtitle">연결된 USB 드라이브에서 백업을 복원합니다.</string>
-    <string name="settings_drive_section_title">Google Drive 백업</string>
-    <string name="settings_drive_section_subtitle">StreamVault 구성을 비공개 Drive 폴더에 푸시하고 가져옵니다.</string>
     <string name="settings_drive_signin">Google Drive에 로그인</string>
     <string name="settings_drive_signin_description">클라우드 백업을 사용하려면 Google 계정을 연결하세요.</string>
     <string name="settings_drive_push">Drive로 보내기</string>
@@ -718,7 +707,6 @@
     <string name="settings_drive_choose_backup_title">Drive 백업 선택</string>
     <string name="settings_drive_manage_subtitle">더 이상 필요 없는 스냅샷만 삭제하세요.</string>
     <string name="settings_drive_manage_title">저장된 Drive 백업</string>
-    <string name="settings_providers_subtitle">IPTV 소스를 전환, 동기화, 편집, 문제 해결하세요.</string>
     <string name="settings_title">설정</string>
     <string name="settings_theme">테마</string>
     <string name="settings_select_theme">테마 선택</string>
@@ -870,7 +858,6 @@
     <string name="settings_auto_sync_last_epg">가이드 마지막 성공 새로고침</string>
     <string name="settings_auto_sync_next_due">다음 새로고침 예정 (대략)</string>
     <string name="settings_auto_sync_overdue">지금 예정됨, 조건이 허용되면 실행됩니다</string>
-    <string name="settings_auto_sync_last_check">마지막 자동 확인</string>
     <string name="settings_auto_sync_save_failed">자동 동기화 설정을 저장할 수 없습니다. 다시 시도하세요.</string>
     <string name="settings_auto_sync_configure">자동 동기화 구성</string>
     <string name="settings_auto_sync_frequency_heading">새로고침 빈도</string>

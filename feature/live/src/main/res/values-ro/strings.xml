@@ -42,7 +42,6 @@
     <string name="category_pinned">Fixat %1$s.</string>
     <string name="category_unpinned">Nefixat %1$s.</string>
     <string name="action_cancel">Anulează</string>
-    <string name="action_move">MUTĂ</string>
     <string name="action_save">Salvați</string>
     <string name="action_split">ÎMPARTE</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
@@ -107,9 +106,7 @@
     <string name="home_quick_filters_all">Toate</string>
     <string name="home_quick_filters_button">Filtre rapide</string>
     <string name="home_quick_filters_empty">Nu există încă filtre rapide salvate. Adaugă unul pentru a avea căutările de categorii la îndemână.</string>
-    <string name="home_quick_filters_hide">Ascunde</string>
     <string name="home_quick_filters_manual_search">Căutare manuală: %1$s</string>
-    <string name="home_quick_filters_show">Afișează</string>
     <string name="home_quick_filters_showing_all">Se afișează toate categoriile</string>
     <string name="home_quick_filters_title">Filtre rapide</string>
     <string name="home_recent_channels_hint">Urmărește câteva canale live pentru a construi o listă recentă aici</string>
@@ -329,7 +326,6 @@
     <string name="live_category_order_personal">Categorii personale</string>
     <string name="live_category_order_pinned">Categorii fixate</string>
     <string name="live_category_order_other">Categorii ale furnizorului</string>
-    <string name="live_category_order_saved">Ordinea categoriilor a fost salvată</string>
     <string name="live_category_order_save_failed">Ordinea categoriilor nu a putut fi salvată. Încercați din nou.</string>
     <string name="live_category_order_favorites">Favorite</string>
     <string name="live_category_order_recent">Recente</string>
@@ -360,7 +356,6 @@
     <string name="home_recent_ordering_hint">Canalele sunt ordonate după ultima vizionare, cu cea mai recentă prima. Când urmărești un canal, acesta ajunge în partea de sus.</string>
     <string name="live_parental_pin_not_set">Nu este setat niciun PIN parental. Creează unul în Setări &gt; Confidențialitate pentru a deschide conținutul protejat.</string>
     <string name="live_parental_pin_locked_out">Prea multe PIN-uri incorecte. Încearcă din nou peste %1$d min.</string>
-    <string name="epg_updated_minutes_ago">acum %1$d min</string>
     <string name="epg_source_combined_m3u">Sursă combinată</string>
     <string name="epg_source_m3u_playlist">Playlist M3U</string>
     <string name="live_source_playlist">Playlist</string>
@@ -385,15 +380,9 @@
     <string name="home_msg_category_unlocked">„%1$s” a fost deblocată</string>
     <string name="home_msg_lock_failed">Blocarea categoriei nu a putut fi actualizată</string>
     <string name="home_msg_category_hidden">Categoria „%1$s” a fost ascunsă</string>
-    <string name="home_reorder_hint_dragging">SUS/JOS pentru a muta.\nOK pentru a plasa.</string>
-    <string name="home_reorder_hint_idle">OK pentru a prinde canalul.</string>
     <string name="category_row_see_all">Vezi tot</string>
     <string name="badge_recording">Înregistrare</string>
     <string name="badge_scheduled">Programat</string>
-    <string name="category_rename_title">Redenumește categoria</string>
-    <string name="category_name_hint">Numele categoriei</string>
-    <string name="category_delete_title">Șterge categoria</string>
-    <string name="category_delete_message">Această acțiune nu poate fi anulată.</string>
     <string name="epg_source_xtream">Xtream Codes</string>
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>

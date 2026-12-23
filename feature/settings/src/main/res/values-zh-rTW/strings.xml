@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">正在同步資料...</string>
     <string name="settings_providers">供應商</string>
     <string name="settings_playback">播放</string>
-    <string name="settings_browsing">瀏覽</string>
     <string name="settings_privacy">隱私</string>
     <string name="settings_recording_title">錄製</string>
     <string name="settings_backup_restore">備份與還原</string>
@@ -486,13 +485,11 @@
     <string name="settings_category_status_locked">已鎖定</string>
     <string name="settings_category_status_unlocked">已解鎖</string>
     <string name="settings_category_status_auto_locked">自動鎖定</string>
-    <string name="settings_category_status_hidden">已隱藏</string>
     <string name="settings_unhide_category">取消隱藏</string>
     <string name="settings_category_hidden_in">已在%1$s中隱藏</string>
     <string name="settings_hide_category">隱藏</string>
     <string name="settings_hide_all_categories">全部隱藏</string>
     <string name="settings_unhide_all_categories">全部取消隱藏</string>
-    <string name="parental_group_auto_protected">成人分類（自動保護）</string>
     <string name="parental_group_back">返回</string>
     <string name="settings_category_controls_empty">沒有符合此搜尋的分類。</string>
     <string name="settings_update_auto_check">自動檢查更新</string>
@@ -604,12 +601,6 @@
     <string name="nav_downloads">下載</string>
     <string name="nav_plugins">外掛</string>
     <string name="nav_settings">設定</string>
-    <string name="settings_overview_title">控制中心</string>
-    <string name="settings_overview_subtitle">一目了然檢視您的供應商、保護與播放設定。</string>
-    <string name="settings_overview_provider_label">供應商</string>
-    <string name="settings_overview_count_label">來源</string>
-    <string name="settings_overview_protection_label">保護</string>
-    <string name="settings_overview_language_label">語言</string>
     <string name="settings_top_navigation_dialog_title">自訂頂部導覽</string>
     <string name="settings_top_navigation_dialog_subtitle">選擇要顯示的分頁，並依您想要的順序排列。設定一律保持可用。</string>
     <string name="settings_top_navigation_landing_note">只有可見的分頁可以做為啟動起始畫面。</string>
@@ -725,8 +716,6 @@
     <string name="settings_backup_usb_subtitle">將備份儲存到已連接的 USB 磁碟機。</string>
     <string name="settings_restore_usb_data">從 USB 匯入</string>
     <string name="settings_restore_usb_subtitle">從已連接的 USB 磁碟機還原備份。</string>
-    <string name="settings_drive_section_title">Google Drive 備份</string>
-    <string name="settings_drive_section_subtitle">將您的 StreamVault 設定推送到私人 Drive 資料夾並從中拉取。</string>
     <string name="settings_drive_signin">登入 Google Drive</string>
     <string name="settings_drive_signin_description">連接 Google 帳號以啟用雲端備份。</string>
     <string name="settings_drive_push">傳送到 Drive</string>
@@ -804,7 +793,6 @@
     <string name="settings_drive_choose_backup_title">選擇 Drive 備份</string>
     <string name="settings_drive_manage_subtitle">只刪除您不再需要的快照。</string>
     <string name="settings_drive_manage_title">已儲存的 Drive 備份</string>
-    <string name="settings_providers_subtitle">切換、同步、編輯及疑難排解您的 IPTV 來源。</string>
     <string name="settings_opensubtitles_title">OpenSubtitles</string>
     <string name="settings_opensubtitles_description">匿名存取取決於此應用程式的 OpenSubtitles 設定。您可以選擇登入，以使用帳號專屬的下載額度。</string>
     <string name="settings_opensubtitles_connect">連接帳號（選用）</string>
@@ -876,7 +864,6 @@
     <string name="settings_auto_sync_last_epg">指南上次成功重新整理</string>
     <string name="settings_auto_sync_next_due">下次重新整理到期時間（大約）</string>
     <string name="settings_auto_sync_overdue">現已到期；將在條件允許時執行</string>
-    <string name="settings_auto_sync_last_check">上次自動檢查</string>
     <string name="settings_auto_sync_save_failed">無法儲存自動同步設定。請再試一次。</string>
     <string name="settings_auto_sync_configure">設定自動同步</string>
     <string name="settings_auto_sync_frequency_heading">重新整理頻率</string>

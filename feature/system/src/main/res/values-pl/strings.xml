@@ -70,7 +70,6 @@
     <string name="torrent_cache_clear_failed">Nie udało się wyczyścić pamięci tymczasowej.</string>
     <string name="torrent_cache_cleared">Pamięć tymczasowa została wyczyszczona.</string>
     <string name="extensions_title">Rozszerzenia</string>
-    <string name="plugins_section_description">Dodaj funkcje do StreamVault dzięki towarzyszącym aplikacjom na Androida.</string>
     <string name="plugins_install_url">Zainstaluj wtyczkę z adresu URL</string>
     <string name="plugins_install_file">Zainstaluj wtyczkę APK</string>
     <string name="plugins_install_hint">Użyj pliku APK lub bezpośredniego linku do pobrania APK. W przypadku adresów URL manifestów dodatków Stremio użyj karty Dodatki Stremio.</string>

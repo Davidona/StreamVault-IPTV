@@ -9,7 +9,6 @@
     <string name="player_subtitle_delay_later" tools:ignore="MissingTranslation">نمایش زیرنویس %1$d میلیثانیه دیرتر</string>
     <string name="player_subtitle_delay_reset" tools:ignore="MissingTranslation">بازنشانی تأخیر</string>
     <string name="player_subtitle_loaded" tools:ignore="MissingTranslation">%1$s بارگذاری شد. پخشکننده در حال بارگذاری زیرنویس است.</string>
-    <string name="player_subtitle_invalid_file" tools:ignore="MissingTranslation">یک فایل زیرنویس معتبر .srt انتخاب کنید.</string>
     <string name="player_subtitle_unsupported_format">یک فایل زیرنویس انتخاب کنید: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large" tools:ignore="MissingTranslation">حجم فایل زیرنویس باید ۲۰ مگابایت یا کمتر باشد.</string>
     <string name="player_subtitle_load_failed" tools:ignore="MissingTranslation">بارگذاری این فایل زیرنویس ممکن نشد.</string>
@@ -27,12 +26,9 @@
     <string name="player_subtitle_search_loading_languages" tools:ignore="MissingTranslation">در حال بارگذاری زبانها…</string>
     <string name="player_subtitle_search_back_to_languages" tools:ignore="MissingTranslation">زبان: %1$s</string>
     <string name="player_subtitle_search_change_language" tools:ignore="MissingTranslation">تغییر زبان</string>
-    <string name="player_subtitle_search_languages_unavailable" tools:ignore="MissingTranslation">بارگذاری فهرست زبانها ممکن نشد.</string>
     <string name="player_subtitle_search_download_count" tools:ignore="MissingTranslation">%1$s دانلود</string>
     <string name="player_subtitle_search_release_unknown" tools:ignore="MissingTranslation">انتشار عمومی</string>
-    <string name="player_subtitle_search_downloading" tools:ignore="MissingTranslation">در حال دانلود زیرنویس…</string>
     <string name="player_subtitle_search_applied" tools:ignore="MissingTranslation">%1$s افزوده شد. پخشکننده در حال بارگذاری زیرنویس است.</string>
-    <string name="player_subtitle_search_close" tools:ignore="MissingTranslation">بستن</string>
     <plurals name="settings_timer_minutes">
             <item quantity="one">%1$d دقیقه</item>
             <item quantity="other">%1$d دقیقه</item>
@@ -73,20 +69,16 @@
     <string name="player_aspect_ratio_label">نسبت تصویر %1$s</string>
     <string name="player_audio">صدا</string>
     <string name="player_chapters">فصلها</string>
-    <string name="player_chapter_count">%1$d فصل</string>
     <string name="player_chapter_label">فصل %1$d</string>
     <string name="player_chapter_selected">فصل %1$d، انتخابشده</string>
     <string name="player_chapter_title">فصل %1$d · %2$s</string>
-    <string name="player_close_chapters">بستن فصلها</string>
     <string name="player_previous_chapter">فصل قبلی</string>
     <string name="player_next_chapter">فصل بعدی</string>
     <string name="player_rewind_10_seconds">۱۰ ثانیه به عقب</string>
     <string name="player_forward_10_seconds">۱۰ ثانیه به جلو</string>
     <string name="player_vod_timeline">خط زمانی VOD</string>
-    <string name="player_close_controls">بستن کنترلها</string>
     <string name="player_back_to_menu">بازگشت به منو</string>
     <string name="player_playback_settings">تنظیمات پخش</string>
-    <string name="player_close_playback_settings">بستن تنظیمات پخش</string>
     <string name="player_vod_controls">کنترلهای پخش VOD</string>
     <string name="player_aspect_ratio">نسبت تصویر</string>
     <string name="player_auto_play_cancel">لغو</string>
@@ -111,7 +103,6 @@
     <string name="player_cast">ارسال</string>
     <string name="player_catchup_badge">تماشای تأخیری</string>
     <string name="player_catchup_options">تماشای تأخیری</string>
-    <string name="player_channel_list_hint">برای پخش فوری، یک کانال انتخاب کنید. دکمه بازگشت فهرست را میبندد.</string>
     <string name="player_channel_list_title">کانالها (%1$d)</string>
     <string name="player_channel_not_found">کانال یافت نشد</string>
     <string name="player_channel_selected">اکنون</string>
@@ -179,7 +170,6 @@
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">آخرین کانال</string>
     <string name="player_no_last_channel">هنوز کانال قبلی وجود ندارد</string>
-    <string name="player_last_group_hint">به آخرین گروه زندهای که مرور میکردید بازگردید.</string>
     <string name="player_last_group_label">آخرین: %1$s</string>
     <string name="player_live_buffer_depth">بافر %1$s</string>
     <string name="player_live_buffer_end">لبه زنده</string>
@@ -263,7 +253,6 @@
     <string name="player_up_next">برنامه بعدی</string>
     <string name="player_variants_short">نسخهها</string>
     <string name="player_video_quality">کیفیت ویدیو</string>
-    <string name="series_seasons">فصلها</string>
     <string name="settings_recording_status_recording">در حال ضبط</string>
     <string name="time_range_format">%1$s – %2$s</string>
 
@@ -380,12 +369,6 @@
     <string name="player_subtitle_source_stream">جریان</string>
     <string name="player_live_translation_unavailable">ترجمه زنده در دسترس نیست: %1$s</string>
     <string name="player_live_translation_service_error">خطای سرویس</string>
-    <string name="player_seasons_count">فصل‌ها: %1$d</string>
-    <string name="player_episodes_count">قسمت‌ها: %1$d</string>
-    <string name="player_now_on_episode">اکنون: %1$s</string>
-    <string name="player_season_picker_hint">یک فصل انتخاب کنید و سپس برای قسمت‌ها به راست بروید.</string>
-    <string name="player_season_episodes_ready">قسمت‌های آماده پخش: %1$d</string>
-    <string name="player_episode_number">قسمت %1$d</string>
     <string name="player_diagnostics_ffmpeg_available">در دسترس</string>
     <string name="player_diagnostics_ffmpeg_available_version">در دسترس (%1$s)</string>
     <string name="player_diagnostics_ffmpeg_unavailable">در دسترس نیست</string>

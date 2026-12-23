@@ -9,15 +9,10 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">Szolgáltató hozzáadása</string>
     <string name="setup_edit_provider">Szolgáltató szerkesztése</string>
-    <string name="setup_update_desc">Frissítse IPTV-szolgáltatója adatait</string>
-    <string name="setup_add_desc">Adja hozzá IPTV-szolgáltatóját</string>
-    <string name="setup_shell_eyebrow">Szolgáltató beállítása</string>
     <string name="setup_shell_subtitle">Xtream, Stalker, M3U vagy Jellyfin. Szerkessze később a Beállításokban.</string>
     <string name="setup_form_subtitle">Válasszon forrást, adja meg a részleteket, és folytassa. Később a Beállításokban kezelheti.</string>
     <string name="setup_source_type_label">Forrás típusa</string>
-    <string name="setup_info_xtream_title">Használja az Xtreamet, ha rendelkezésre állnak hitelesítő adatok</string>
     <string name="setup_info_xtream_body">Szerver, felhasználónév és jelszó esetén.</string>
-    <string name="setup_info_m3u_title">Használja az M3U-t URL- vagy fájlalapú lejátszási listákhoz</string>
     <string name="setup_info_m3u_body">Lejátszási lista hivatkozásának használata vagy helyi fájl importálása.</string>
     <string name="setup_xtream">Xtream Codes</string>
     <string name="setup_m3u">M3U lejátszási lista</string>
@@ -50,7 +45,6 @@
     <string name="setup_m3u_hint">M3U URL</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">Fájl</string>
-    <string name="setup_choose_file">Válassza az M3U fájlt</string>
     <string name="setup_file_replace_hint">Nyomja meg a fájl cseréjéhez</string>
     <string name="setup_file_select_title">Válassza az M3U fájlt</string>
     <string name="setup_file_browse_hint">Helyi tárhely vagy USB tallózása</string>
@@ -58,7 +52,6 @@
     <string name="setup_file_import_storage_full">A tárhely megtelt. Szabadítson fel helyet, majd próbálja újra az importálást.</string>
     <string name="setup_validating">Érvényesítés...</string>
     <string name="setup_add">Lejátszási lista hozzáadása</string>
-    <string name="badge_beta">Beta</string>
     <string name="settings_restore_subtitle">Válasszon biztonsági mentési fájlt, vagy nyisson meg egy mentést a StreamVault-tal fájlkezelőből.</string>
     <string name="setup_discard_draft_body">Ez a szolgáltatói beállítás hiányos. Visszalép és elveszíti a jelenlegi vázlatot?</string>
     <string name="setup_discard_draft_cancel">Szerkesztés folytatása</string>
@@ -69,7 +62,6 @@
     <string name="setup_stalker">Stalker</string>
     <string name="settings_drive_signin">Bejelentkezés a Google Drive-ba</string>
     <string name="settings_drive_pull">Visszaállítás a Drive-ról</string>
-    <string name="setup_import_from_drive">Importálás a Drive-ról</string>
     <string name="setup_backup_none_found">Itt nem található biztonsági mentés. Az újratelepítés előtt készült mentések esetleg nem jelennek meg. Tallózza be a fájlt, állítsa vissza a Google Drive-ról, vagy nyissa meg a mentésfájlt a StreamVaulttal egy fájlkezelőből.</string>
     <string name="setup_backup_browse">Fájlok tallózása</string>
     <string name="setup_phone_pairing_title">Hozzáadás telefonról</string>
@@ -117,7 +109,6 @@
     <string name="stalker_verification_inconclusive_title">Az élő TV-adás ellenőrzése nem sikerült</string>
     <string name="stalker_verification_inconclusive_body">A szolgáltató elfogadta a bejelentkezést, de az élő TV-adás ellenőrzése nem fejeződött be. Függőben lévő ellenőrzéssel is mentheti; inaktív marad, amíg a szinkronizálás meg nem erősíti, hogy az élő TV-adás lejátszható.</string>
     <string name="stalker_transport_go_back">Vissza</string>
-    <string name="stalker_transport_connect_anyway">Kapcsolódás mindenképpen</string>
     <string name="stalker_save_without_verification">Mentés ellenőrzés nélkül</string>
 
     <string name="setup_stalker_catalog_title">Film- és sorozatkatalógus</string>

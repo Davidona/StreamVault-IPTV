@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">Po sinkronizohen të dhënat...</string>
     <string name="settings_providers">Ofruesit</string>
     <string name="settings_playback">Riprodhimi</string>
-    <string name="settings_browsing">Shfletimi</string>
     <string name="settings_privacy">Privatësia</string>
     <string name="settings_recording_title">Regjistrimi</string>
     <string name="settings_backup_restore">Kopje rezervë &amp; rikthim</string>
@@ -490,13 +489,11 @@
     <string name="settings_category_status_locked">Kyçur</string>
     <string name="settings_category_status_unlocked">Shkyçur</string>
     <string name="settings_category_status_auto_locked">Autokyçur</string>
-    <string name="settings_category_status_hidden">Fshehur</string>
     <string name="settings_unhide_category">Shfaq</string>
     <string name="settings_category_hidden_in">E fshehur në %1$s</string>
     <string name="settings_hide_category">Fshih</string>
     <string name="settings_hide_all_categories">Fshih të gjitha</string>
     <string name="settings_unhide_all_categories">Shfaq të gjitha</string>
-    <string name="parental_group_auto_protected">Kategori për të rritur (e mbrojtur automatikisht)</string>
     <string name="parental_group_back">Kthehu</string>
     <string name="settings_category_controls_empty">Asnjë kategori nuk përputhet me këtë kërkim.</string>
     <string name="settings_update_auto_check">Kontrollo automatikisht për përditësime</string>
@@ -608,12 +605,6 @@
     <string name="nav_downloads">Shkarkimet</string>
     <string name="nav_plugins">Shtojcat</string>
     <string name="nav_settings">Cilësimet</string>
-    <string name="settings_overview_title">Qendra e kontrollit</string>
-    <string name="settings_overview_subtitle">Rishiko me një vështrim ofruesin, mbrojtjen dhe konfigurimin e riprodhimit.</string>
-    <string name="settings_overview_provider_label">Ofruesi</string>
-    <string name="settings_overview_count_label">Burimet</string>
-    <string name="settings_overview_protection_label">Mbrojtja</string>
-    <string name="settings_overview_language_label">Gjuha</string>
     <string name="settings_top_navigation_dialog_title">Personalizo navigimin e sipërm</string>
     <string name="settings_top_navigation_dialog_subtitle">Zgjidh cilat skeda shfaqen dhe rendit ato sipas dëshirës. Cilësimet mbeten gjithmonë të disponueshme.</string>
     <string name="settings_top_navigation_landing_note">Vetëm skedat e dukshme mund të përdoren si ekrani fillestar.</string>
@@ -731,8 +722,6 @@
     <string name="settings_backup_usb_subtitle">Ruaj një kopje rezervë në diskun USB të lidhur.</string>
     <string name="settings_restore_usb_data">Importo nga USB</string>
     <string name="settings_restore_usb_subtitle">Rikthe një kopje rezervë nga disku USB i lidhur.</string>
-    <string name="settings_drive_section_title">Kopje rezervë në Google Drive</string>
-    <string name="settings_drive_section_subtitle">Dërgo dhe merr konfigurimin e StreamVault në një dosje private të Drive.</string>
     <string name="settings_drive_signin">Hyr në Google Drive</string>
     <string name="settings_drive_signin_description">Lidh një llogari Google për të aktivizuar kopjen rezervë në cloud.</string>
     <string name="settings_drive_push">Dërgo në Drive</string>
@@ -810,7 +799,6 @@
     <string name="settings_drive_choose_backup_title">Zgjidh një kopje rezervë të Drive</string>
     <string name="settings_drive_manage_subtitle">Fshi vetëm pamjet që nuk të duhen më.</string>
     <string name="settings_drive_manage_title">Kopjet rezervë të ruajtura të Drive</string>
-    <string name="settings_providers_subtitle">Ndërro, sinkronizo, modifiko dhe zgjidh problemet e burimeve të tua IPTV.</string>
     <string name="settings_opensubtitles_title">OpenSubtitles</string>
     <string name="settings_opensubtitles_description">Qasja anonime varet nga cilësimet e OpenSubtitles të këtij aplikacioni. Hyr opsionalisht për të përdorur kuotën e shkarkimit të llogarisë tënde.</string>
     <string name="settings_opensubtitles_connect">Lidh llogarinë (opsionale)</string>
@@ -884,7 +872,6 @@
     <string name="settings_auto_sync_last_epg">Përditësimi i fundit i suksesshëm i guidës</string>
     <string name="settings_auto_sync_next_due">Përditësimi i radhës (i përafërt)</string>
     <string name="settings_auto_sync_overdue">Skadon tani; do të ekzekutohet kur kushtet të lejojnë</string>
-    <string name="settings_auto_sync_last_check">Kontrolli i fundit automatik</string>
     <string name="settings_auto_sync_save_failed">Cilësimet e sinkronizimit automatik nuk mund të ruheshin. Provo përsëri.</string>
     <string name="settings_auto_sync_configure">Konfiguro sinkronizimin automatik</string>
     <string name="settings_auto_sync_frequency_heading">Frekuenca e përditësimit</string>

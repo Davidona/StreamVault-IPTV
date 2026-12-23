@@ -9,15 +9,10 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">Thêm nhà cung cấp</string>
     <string name="setup_edit_provider">Chỉnh sửa nhà cung cấp</string>
-    <string name="setup_update_desc">Cập nhật thông tin nhà cung cấp IPTV của bạn</string>
-    <string name="setup_add_desc">Thêm nhà cung cấp IPTV của bạn</string>
-    <string name="setup_shell_eyebrow">Thiết lập nhà cung cấp</string>
     <string name="setup_shell_subtitle">Xtream, Stalker, M3U hoặc Jellyfin. Bạn có thể sửa sau trong Cài đặt.</string>
     <string name="setup_form_subtitle">Chọn nguồn, nhập thông tin và tiếp tục. Bạn có thể quản lý sau trong Cài đặt.</string>
     <string name="setup_source_type_label">Loại nguồn</string>
-    <string name="setup_info_xtream_title">Dùng Xtream khi có thông tin đăng nhập</string>
     <string name="setup_info_xtream_body">Hợp với máy chủ, tên người dùng, mật khẩu.</string>
-    <string name="setup_info_m3u_title">Dùng M3U cho danh sách phát từ URL hoặc tệp</string>
     <string name="setup_info_m3u_body">Dùng liên kết danh sách phát hoặc nhập tệp cục bộ.</string>
     <string name="setup_xtream">Mã Xtream</string>
     <string name="setup_m3u">Danh sách phát M3U</string>
@@ -50,7 +45,6 @@
     <string name="setup_m3u_hint">URL M3U</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">tập tin</string>
-    <string name="setup_choose_file">Chọn tệp M3U</string>
     <string name="setup_file_replace_hint">Nhấn để thay tệp</string>
     <string name="setup_file_select_title">Chọn tệp M3U</string>
     <string name="setup_file_browse_hint">Duyệt bộ nhớ trong hoặc USB</string>
@@ -58,7 +52,6 @@
     <string name="setup_file_import_storage_full">Bộ nhớ đã đầy. Hãy giải phóng dung lượng rồi thử nhập lại.</string>
     <string name="setup_validating">Đang xác thực...</string>
     <string name="setup_add">Thêm danh sách phát</string>
-    <string name="badge_beta">Beta</string>
     <string name="settings_restore_subtitle">Chọn tệp sao lưu, hoặc mở sao lưu bằng StreamVault từ trình quản lý tệp.</string>
     <string name="setup_discard_draft_body">Thiết lập nhà cung cấp này chưa hoàn chỉnh. Quay lại và mất bản nháp hiện tại?</string>
     <string name="setup_discard_draft_cancel">Tiếp tục chỉnh sửa</string>
@@ -69,7 +62,6 @@
     <string name="setup_stalker">Stalker</string>
     <string name="settings_drive_signin">Đăng nhập vào Google Drive</string>
     <string name="settings_drive_pull">Khôi phục từ Drive</string>
-    <string name="setup_import_from_drive">Nhập từ Drive</string>
     <string name="setup_backup_none_found">Không tìm thấy bản sao lưu nào ở đây. Bản sao lưu được lưu trước khi cài lại có thể không hiện. Hãy duyệt tìm tệp, khôi phục từ Google Drive hoặc mở tệp sao lưu bằng StreamVault từ trình quản lý tệp.</string>
     <string name="setup_backup_browse">Duyệt tệp</string>
     <string name="setup_phone_pairing_title">Thêm từ điện thoại</string>
@@ -117,7 +109,6 @@
     <string name="stalker_verification_inconclusive_title">Không thể xác minh TV trực tiếp</string>
     <string name="stalker_verification_inconclusive_body">Nhà cung cấp đã chấp nhận thông tin đăng nhập nhưng chưa hoàn tất kiểm tra TV trực tiếp. Bạn có thể lưu khi đang chờ xác minh; nguồn sẽ không hoạt động cho đến khi quá trình đồng bộ xác nhận có thể phát TV trực tiếp.</string>
     <string name="stalker_transport_go_back">Quay lại</string>
-    <string name="stalker_transport_connect_anyway">Vẫn kết nối</string>
     <string name="stalker_save_without_verification">Lưu mà không xác minh</string>
 
     <string name="setup_stalker_catalog_title">Danh mục phim và bộ phim</string>

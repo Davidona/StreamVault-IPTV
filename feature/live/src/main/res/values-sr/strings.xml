@@ -20,7 +20,6 @@
     <string name="category_pinned">Закачено: %1$s.</string>
     <string name="category_unpinned">Откачено: %1$s.</string>
     <string name="action_cancel">Откажи</string>
-    <string name="action_move">ПРЕМЕСТИ</string>
     <string name="action_save">Сачувај</string>
     <string name="action_split">ПОДЕЛИ</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
@@ -106,9 +105,7 @@
     <string name="home_quick_filters_all">Све</string>
     <string name="home_quick_filters_button">Брзи филтери</string>
     <string name="home_quick_filters_empty">Још нема сачуваних брзих филтера. Додајте један да претраге категорија буду при руци.</string>
-    <string name="home_quick_filters_hide">Сакриј</string>
     <string name="home_quick_filters_manual_search">Ручна претрага: %1$s</string>
-    <string name="home_quick_filters_show">Прикажи</string>
     <string name="home_quick_filters_showing_all">Приказане су све категорије</string>
     <string name="home_quick_filters_title">Брзи филтери</string>
     <string name="home_recent_channels_hint">Гледајте неколико канала уживо да би се овде направила листа недавних</string>
@@ -329,7 +326,6 @@
     <string name="live_category_order_personal">Личне категорије</string>
     <string name="live_category_order_pinned">Закачене категорије</string>
     <string name="live_category_order_other">Категорије провајдера</string>
-    <string name="live_category_order_saved">Редослед категорија је сачуван</string>
     <string name="live_category_order_save_failed">Није могуће сачувати редослед категорија. Покушајте поново.</string>
     <string name="live_category_order_favorites">Омиљени</string>
     <string name="live_category_order_recent">Недавни</string>
@@ -360,7 +356,6 @@
     <string name="home_recent_ordering_hint">Канали су поређани према последњем гледању, од најскоријег. Када гледате канал, он се премешта на врх листе.</string>
     <string name="live_parental_pin_not_set">Родитељски PIN није подешен. Направите га у Подешавања &gt; Приватност да бисте отворили заштићени садржај.</string>
     <string name="live_parental_pin_locked_out">Превише нетачних PIN кодова. Покушајте поново за %1$d мин.</string>
-    <string name="epg_updated_minutes_ago">пре %1$d мин</string>
     <string name="epg_source_combined_m3u">Комбиновани извор</string>
     <string name="epg_source_m3u_playlist">M3U плејлиста</string>
     <string name="live_source_playlist">Плејлиста</string>
@@ -385,15 +380,9 @@
     <string name="home_msg_category_unlocked">„%1$s“ је откључана</string>
     <string name="home_msg_lock_failed">Ажурирање закључавања категорије није успело</string>
     <string name="home_msg_category_hidden">Категорија „%1$s“ је сакривена</string>
-    <string name="home_reorder_hint_dragging">ГОРЕ/ДОЛЕ за премештање.\nOK за пуштање.</string>
-    <string name="home_reorder_hint_idle">OK за хватање канала.</string>
     <string name="category_row_see_all">Прикажи све</string>
     <string name="badge_recording">Снимање</string>
     <string name="badge_scheduled">Заказано</string>
-    <string name="category_rename_title">Преименуј категорију</string>
-    <string name="category_name_hint">Назив категорије</string>
-    <string name="category_delete_title">Обриши категорију</string>
-    <string name="category_delete_message">Ова радња се не може опозвати.</string>
     <string name="epg_source_xtream">Xtream Codes</string>
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>

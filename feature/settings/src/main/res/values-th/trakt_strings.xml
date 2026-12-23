@@ -19,7 +19,6 @@
     <string name="trakt_sync_more_uploads">อาจมีประวัติท้องถิ่นให้อัปโหลดเพิ่มเติม เลือก ซิงค์ทันที อีกครั้งเพื่อดำเนินการต่อ</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">เชื่อมต่อบัญชี Trakt ของคุณและซิงค์ประวัติการดู</string>
-    <string name="trakt_connect">เชื่อมต่อ Trakt</string>
     <string name="trakt_disconnect">ตัดการเชื่อมต่อ</string>
     <string name="trakt_connected">เชื่อมต่อ</string>
     <string name="trakt_disconnected">ตัดการเชื่อมต่อ</string>

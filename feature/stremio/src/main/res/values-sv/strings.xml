@@ -99,7 +99,6 @@
     <string name="stremio_stream_kind_external">Extern länk</string>
     <string name="stremio_stream_kind_unknown">Okänd</string>
     <string name="stremio_item_episode_id_fallback">Avsnitt %1$s</string>
-    <string name="stremio_catalog_filter_unsupported">Kräver ett filter ”%1$s” som inte stöds.</string>
     <string name="stremio_catalog_type_unsupported">Kataloger av typen %1$s stöds inte ännu.</string>
     <string name="stremio_catalog_repeated_page">Tillägget upprepade en sida; inläsningen stoppades.</string>
     <string name="stremio_catalog_page_limit">Gränsen för katalogsidor har nåtts.</string>

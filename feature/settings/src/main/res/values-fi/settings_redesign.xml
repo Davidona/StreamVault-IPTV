@@ -137,7 +137,6 @@
     <string name="settings_combined_add">Lisää</string>
     <string name="settings_combined_section_title">Yhdistetyt lähteet</string>
     <string name="settings_combined_section_description">Katso useita palveluntarjoajia yhtenä lähteenä.</string>
-    <string name="settings_combined_none">Ei vielä yhdistettyjä lähteitä.</string>
     <string name="settings_combined_playlist_fallback">Palveluntarjoaja %1$d</string>
     <string name="settings_combined_options">Asetukset</string>
     <string name="settings_combined_options_title">Asetukset: %1$s</string>

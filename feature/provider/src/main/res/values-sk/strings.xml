@@ -10,19 +10,13 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">Pridať poskytovateľa</string>
     <string name="setup_edit_provider">Upraviť poskytovateľa</string>
-    <string name="setup_update_desc">Aktualizujte údaje svojho IPTV poskytovateľa</string>
-    <string name="setup_add_desc">Pridajte svojho IPTV poskytovateľa</string>
-    <string name="setup_shell_eyebrow">Registrácia poskytovateľa</string>
     <string name="setup_shell_subtitle">Xtream, Stalker, M3U alebo Jellyfin. Neskôr upravte v Nastaveniach.</string>
     <string name="setup_form_subtitle">Vyberte zdroj, zadajte údaje a pokračujte. Neskôr to môžete spravovať v Nastaveniach.</string>
     <string name="setup_source_type_label">Typ zdroja</string>
-    <string name="setup_info_xtream_title">Použite Xtream, keď máte prihlasovacie údaje</string>
     <string name="setup_info_xtream_body">Najlepšie pre server, používateľa a heslo.</string>
     <string name="setup_info_stalker_body">URL portálu a poskytovateľom schválená MAC adresa.</string>
-    <string name="setup_info_m3u_title">Použite M3U pre playlisty z URL alebo zo súboru</string>
     <string name="setup_info_m3u_body">Použite odkaz na playlist alebo importujte lokálny súbor.</string>
     <string name="setup_import_backup">Importovať zálohu</string>
-    <string name="badge_beta">Beta</string>
     <string name="setup_xtream">Xtream Codes</string>
     <string name="setup_stalker">Stalker</string>
     <string name="setup_m3u">M3U playlist</string>
@@ -75,7 +69,6 @@
     <string name="setup_m3u_hint">URL M3U</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">Súbor</string>
-    <string name="setup_choose_file">Vybrať súbor M3U</string>
     <string name="setup_file_replace_hint">Stlačením nahradíte súbor</string>
     <string name="setup_file_select_title">Vybrať súbor M3U</string>
     <string name="setup_file_browse_hint">Prehliadať lokálne úložisko alebo USB</string>
@@ -97,7 +90,6 @@
     <string name="setup_name">Názov</string>
     <string name="settings_drive_signin">Prihlásiť sa do Google Drive</string>
     <string name="settings_drive_pull">Obnoviť z Drive</string>
-    <string name="setup_import_from_drive">Importovať z Disku</string>
     <string name="setup_backup_none_found">Nenašli sa žiadne zálohy. Zálohy uložené pred preinštalovaním sa nemusia zobraziť. Vyhľadajte súbor, obnovte z Disku Google alebo otvorte súbor zálohy v StreamVault zo správcu súborov.</string>
     <string name="setup_backup_browse">Prehľadávať súbory</string>
     <string name="stalker_transport_invalid_tls_title">Bezpečnostný certifikát tohto poskytovateľa sa nedá overiť</string>
@@ -107,7 +99,6 @@
     <string name="stalker_transport_origin_changed_title">Tento poskytovateľ chce použiť inú adresu</string>
     <string name="stalker_transport_origin_changed_body">Poskytovateľ presmeroval pripojenie na %1$s. Pokračujte len vtedy, ak túto adresu poznáte.</string>
     <string name="stalker_transport_go_back">Späť</string>
-    <string name="stalker_transport_connect_anyway">Napriek tomu pripojiť</string>
     <string name="stalker_verification_inconclusive_title">Živú televíziu sa nepodarilo overiť</string>
     <string name="stalker_verification_inconclusive_body">Poskytovateľ prijal vaše prihlásenie, ale kontrola živej televízie sa nedokončila. Môžete ju uložiť s čakajúcim overením; zostane neaktívna, kým synchronizácia nepotvrdí, že sa živá televízia dá prehrávať.</string>
     <string name="stalker_save_without_verification">Uložiť bez overenia</string>

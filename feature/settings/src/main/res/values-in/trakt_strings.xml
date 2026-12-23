@@ -17,7 +17,6 @@
     <string name="trakt_sync_more_uploads">Mungkin ada lebih banyak sejarah lokal untuk diunggah. Pilih Sinkronkan Sekarang lagi untuk melanjutkan.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Hubungkan akun Trakt Anda dan sinkronkan riwayat tontonan.</string>
-    <string name="trakt_connect">Hubungkan Trakt</string>
     <string name="trakt_disconnect">Putuskan sambungan</string>
     <string name="trakt_connected">Terhubung</string>
     <string name="trakt_disconnected">Terputus</string>

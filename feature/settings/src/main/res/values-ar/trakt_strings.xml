@@ -17,7 +17,6 @@
     <string name="trakt_sync_more_uploads">قد يكون هناك المزيد من التاريخ المحلي للتحميل. حدد المزامنة الآن مرة أخرى للمتابعة.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">قم بتوصيل حساب Trakt الخاص بك وقم بمزامنة سجل المشاهدة.</string>
-    <string name="trakt_connect">قم بتوصيل Trakt</string>
     <string name="trakt_disconnect">قطع الاتصال</string>
     <string name="trakt_connected">متصل</string>
     <string name="trakt_disconnected">غير متصل</string>

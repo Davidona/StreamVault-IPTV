@@ -40,13 +40,6 @@
     <string name="multiview_policy_maximum">מקסימום</string>
     <string name="multiview_policy_blocked">חריץ המתנה</string>
     <string name="multiview_telemetry_snapshot">%1$d פעיל • %2$d המתנה • %3$d חציצה • %4$d שגיאות</string>
-    <string name="multiview_telemetry_detail">%1$d ירד סך הכל • +%2$d לאחרונה • עומס %3$d • %4$s תרמי</string>
-    <string name="multiview_thermal_unknown">לא ידוע</string>
-    <string name="multiview_thermal_normal">רגיל</string>
-    <string name="multiview_thermal_light">אור</string>
-    <string name="multiview_thermal_moderate">מתון</string>
-    <string name="multiview_thermal_severe">חמור</string>
-    <string name="multiview_thermal_critical">קריטי</string>
     <string name="multiview_low_memory_warning">לחץ הזיכרון גבוה. חריצים נוספים נשארים במצב המתנה עד שההשמעה מתייצבת.</string>
     <string name="multiview_controls_title">פקדי מסך מפוצל</string>
     <string name="multiview_standby_active">מצב המתנה פעיל</string>

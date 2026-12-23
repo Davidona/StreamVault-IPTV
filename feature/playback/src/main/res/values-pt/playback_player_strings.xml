@@ -59,7 +59,6 @@
     <string name="player_cast">Transmitir</string>
     <string name="player_catchup_badge">Catch-up</string>
     <string name="player_catchup_options">Catch-up</string>
-    <string name="player_channel_list_hint">Selecione um canal para sintonizar instantaneamente. Voltar fecha a lista.</string>
     <string name="player_channel_list_title">Canais (%1$d)</string>
     <string name="player_channel_not_found">Canal não encontrado</string>
     <string name="player_channel_selected">Agora</string>
@@ -122,7 +121,6 @@
     <string name="player_jump_to_live_short">AO VIVO</string>
     <string name="player_last_channel_action">Último canal</string>
     <string name="player_no_last_channel">Ainda não há canal anterior</string>
-    <string name="player_last_group_hint">Volte para o último grupo ao vivo que você estava navegando.</string>
     <string name="player_last_group_label">Último: %1$s</string>
     <string name="player_live_buffer_depth">Buffer %1$s</string>
     <string name="player_live_buffer_end">Borda ao vivo</string>
@@ -197,7 +195,6 @@
     <string name="player_up_next">A seguir</string>
     <string name="player_variants_short">Variantes</string>
     <string name="player_video_quality">Qualidade de vídeo</string>
-    <string name="series_seasons">Temporadas</string>
     <string name="settings_recording_status_recording">Gravação</string>
     <string name="player_search_online_subtitles">Pesquisar legendas online</string>
     <string name="player_subtitle_load_from_device">Carregar SRT do dispositivo</string>
@@ -209,7 +206,6 @@
     <string name="player_subtitle_delay_later">Mostrar legendas %1$d ms mais tarde</string>
     <string name="player_subtitle_delay_reset">Redefinir atraso</string>
     <string name="player_subtitle_loaded">%1$s carregado. O player está carregando a legenda.</string>
-    <string name="player_subtitle_invalid_file">Escolha um arquivo de legenda .srt válido.</string>
     <string name="player_subtitle_unsupported_format">Escolha um arquivo de legendas: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large">Os arquivos de legenda devem ter 20 MB ou menos.</string>
     <string name="player_subtitle_load_failed">Não foi possível carregar este arquivo de legenda.</string>
@@ -227,29 +223,22 @@
     <string name="player_subtitle_search_loading_languages">Carregando idiomas…</string>
     <string name="player_subtitle_search_back_to_languages">Idioma: %1$s</string>
     <string name="player_subtitle_search_change_language">Alterar idioma</string>
-    <string name="player_subtitle_search_languages_unavailable">Não foi possível carregar a lista de idiomas.</string>
     <string name="player_subtitle_search_download_count">%1$s downloads</string>
     <string name="player_subtitle_search_release_unknown">Lançamento geral</string>
-    <string name="player_subtitle_search_downloading">Baixando legenda…</string>
     <string name="player_subtitle_search_applied">%1$s adicionado. O player está carregando a legenda.</string>
-    <string name="player_subtitle_search_close">Fechar</string>
     <string name="cast_disconnected">Sessão do Cast desconectada.</string>
     <string name="epg_catchup_available_unknown">Catch-up disponível</string>
     <string name="player_chapters">Capítulos</string>
-    <string name="player_chapter_count">%1$d capítulos</string>
     <string name="player_chapter_label">Capítulo %1$d</string>
     <string name="player_chapter_selected">Capítulo %1$d, selecionado</string>
     <string name="player_chapter_title">Capítulo %1$d · %2$s</string>
-    <string name="player_close_chapters">Fechar capítulos</string>
     <string name="player_previous_chapter">Capítulo anterior</string>
     <string name="player_next_chapter">Próximo capítulo</string>
     <string name="player_rewind_10_seconds">Voltar 10 s</string>
     <string name="player_forward_10_seconds">Avançar 10 s</string>
     <string name="player_vod_timeline">Linha do tempo do VOD</string>
-    <string name="player_close_controls">Fechar controles</string>
     <string name="player_back_to_menu">Voltar ao menu</string>
     <string name="player_playback_settings">Configurações de reprodução</string>
-    <string name="player_close_playback_settings">Fechar configurações de reprodução</string>
     <string name="player_vod_controls">Controles de reprodução de VOD</string>
     <string name="player_aspect_ratio">Proporção da tela</string>
     <string name="player_diagnostics_audio_decoder_mode">Modo do decodificador de áudio</string>
@@ -289,7 +278,6 @@
     <string name="player_recording_failure_output_too_slow">O destino da gravação não conseguiu acompanhar a reprodução ao vivo.</string>
     <string name="player_recording_failure_separate_audio">Este canal envia o som separado da imagem, por isso não pode ser gravado.</string>
 
-<string name="player_trakt_connect_required">Conecte o Trakt nas Configurações</string>
 <string name="player_trakt_not_supported">O Trakt acompanha apenas filmes e episódios.</string>
 <string name="player_trakt_no_match">Não há correspondência exata no Trakt para este título.</string>
 <string name="player_trakt_starting">Iniciando o acompanhamento do Trakt…</string>
@@ -372,12 +360,6 @@
     <string name="player_subtitle_source_stream">Transmissão</string>
     <string name="player_live_translation_unavailable">Tradução em direto indisponível: %1$s</string>
     <string name="player_live_translation_service_error">erro do serviço</string>
-    <string name="player_seasons_count">Temporadas: %1$d</string>
-    <string name="player_episodes_count">Episódios: %1$d</string>
-    <string name="player_now_on_episode">Agora: %1$s</string>
-    <string name="player_season_picker_hint">Escolha uma temporada e depois vá para a direita para ver os episódios.</string>
-    <string name="player_season_episodes_ready">Episódios prontos a reproduzir: %1$d</string>
-    <string name="player_episode_number">Episódio %1$d</string>
     <string name="player_diagnostics_ffmpeg_available">Disponível</string>
     <string name="player_diagnostics_ffmpeg_available_version">Disponível (%1$s)</string>
     <string name="player_diagnostics_ffmpeg_unavailable">Indisponível</string>

@@ -19,7 +19,6 @@
     <string name="trakt_sync_more_uploads">Може да има повеќе локална историја за прикачување. Изберете Синхронизирај сега повторно за да продолжите.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Поврзете ја вашата Trakt сметка и синхронизирајте ја гледаната историја.</string>
-    <string name="trakt_connect">Поврзете Trakt</string>
     <string name="trakt_disconnect">Исклучете го</string>
     <string name="trakt_connected">Поврзано</string>
     <string name="trakt_disconnected">Исклучено</string>

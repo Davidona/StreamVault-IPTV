@@ -10,19 +10,13 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">प्रदाता जोड़ें</string>
     <string name="setup_edit_provider">प्रदाता संपादित करें</string>
-    <string name="setup_update_desc">अपने IPTV प्रदाता विवरण अपडेट करें</string>
-    <string name="setup_add_desc">अपना IPTV प्रदाता जोड़ें</string>
-    <string name="setup_shell_eyebrow">प्रदाता ऑनबोर्डिंग</string>
     <string name="setup_shell_subtitle">Xtream, Stalker, M3U या Jellyfin। बाद में सेटिंग्स में बदलें।</string>
     <string name="setup_form_subtitle">स्रोत चुनें, विवरण दर्ज करें और आगे बढ़ें। इसे बाद में सेटिंग्स से प्रबंधित कर सकते हैं।</string>
     <string name="setup_source_type_label">स्रोत प्रकार</string>
-    <string name="setup_info_xtream_title">क्रेडेंशियल उपलब्ध हों तो Xtream उपयोग करें</string>
     <string name="setup_info_xtream_body">सर्वर, उपयोगकर्ता, पासवर्ड के लिए बेहतर।</string>
     <string name="setup_info_stalker_body">पोर्टल URL के साथ प्रदाता-स्वीकृत MAC पता।</string>
-    <string name="setup_info_m3u_title">URL या फ़ाइल-आधारित प्लेलिस्ट के लिए M3U उपयोग करें</string>
     <string name="setup_info_m3u_body">प्लेलिस्ट लिंक उपयोग करें या स्थानीय फ़ाइल आयात करें।</string>
     <string name="setup_import_backup">बैकअप आयात करें</string>
-    <string name="badge_beta">बीटा</string>
     <string name="setup_xtream">Xtream Codes</string>
     <string name="setup_stalker">Stalker</string>
     <string name="setup_m3u">M3U प्लेलिस्ट</string>
@@ -75,7 +69,6 @@
     <string name="setup_m3u_hint">M3U URL</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">फ़ाइल</string>
-    <string name="setup_choose_file">M3U फ़ाइल चुनें</string>
     <string name="setup_file_replace_hint">फ़ाइल बदलने के लिए दबाएँ</string>
     <string name="setup_file_select_title">M3U फ़ाइल चुनें</string>
     <string name="setup_file_browse_hint">स्थानीय स्टोरेज या USB ब्राउज़ करें</string>
@@ -97,7 +90,6 @@
     <string name="setup_name">नाम</string>
     <string name="settings_drive_signin">Google Drive में साइन इन करें</string>
     <string name="settings_drive_pull">Drive से पुनर्स्थापित करें</string>
-    <string name="setup_import_from_drive">Drive से आयात करें</string>
     <string name="setup_backup_none_found">यहाँ कोई बैकअप नहीं मिला। दोबारा इंस्टॉल करने से पहले सहेजे गए बैकअप शायद सूची में न दिखें। फ़ाइल ब्राउज़ करें, Google Drive से रीस्टोर करें, या किसी फ़ाइल मैनेजर से बैकअप फ़ाइल को StreamVault से खोलें।</string>
     <string name="setup_backup_browse">फ़ाइलें ब्राउज़ करें</string>
     <string name="stalker_transport_invalid_tls_title">इस प्रदाता के सुरक्षा प्रमाणपत्र की पुष्टि नहीं हो सकी</string>
@@ -107,7 +99,6 @@
     <string name="stalker_transport_origin_changed_title">यह प्रदाता किसी दूसरे पते का उपयोग करना चाहता है</string>
     <string name="stalker_transport_origin_changed_body">प्रदाता ने कनेक्शन को %1$s पर भेज दिया। आगे तभी बढ़ें जब आप इस पते को पहचानते हों।</string>
     <string name="stalker_transport_go_back">वापस जाएँ</string>
-    <string name="stalker_transport_connect_anyway">फिर भी कनेक्ट करें</string>
     <string name="stalker_verification_inconclusive_title">लाइव टीवी की पुष्टि नहीं हो सकी</string>
     <string name="stalker_verification_inconclusive_body">प्रदाता ने आपका लॉगिन स्वीकार किया, लेकिन लाइव टीवी की जाँच पूरी नहीं हुई। आप इसे लंबित पुष्टि के साथ सहेज सकते हैं; सिंक के लाइव टीवी चलने की पुष्टि करने तक यह निष्क्रिय रहेगा।</string>
     <string name="stalker_save_without_verification">बिना पुष्टि के सहेजें</string>

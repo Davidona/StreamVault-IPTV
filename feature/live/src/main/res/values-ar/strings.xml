@@ -42,7 +42,6 @@
     <string name="category_pinned">تم تثبيت %1$s.</string>
     <string name="category_unpinned">تم إلغاء تثبيت %1$s.</string>
     <string name="action_cancel">إلغاء</string>
-    <string name="action_move">نقل</string>
     <string name="action_save">حفظ</string>
     <string name="action_split">تقسيم</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
@@ -107,9 +106,7 @@
     <string name="home_quick_filters_all">الكل</string>
     <string name="home_quick_filters_button">فلاتر سريعة</string>
     <string name="home_quick_filters_empty">لا توجد فلاتر سريعة محفوظة بعد. أضِف فلترًا لإبقاء عمليات البحث عن الفئات في متناول يدك.</string>
-    <string name="home_quick_filters_hide">إخفاء</string>
     <string name="home_quick_filters_manual_search">بحث يدوي: %1$s</string>
-    <string name="home_quick_filters_show">إظهار</string>
     <string name="home_quick_filters_showing_all">عرض جميع الفئات</string>
     <string name="home_quick_filters_title">فلاتر سريعة</string>
     <string name="home_recent_channels_hint">شاهد بعض القنوات المباشرة لتظهر هنا قائمة القنوات الأخيرة</string>
@@ -329,7 +326,6 @@
     <string name="live_category_order_personal">الفئات الشخصية</string>
     <string name="live_category_order_pinned">الفئات المثبتة</string>
     <string name="live_category_order_other">فئات المزوّد</string>
-    <string name="live_category_order_saved">تم حفظ ترتيب الفئات</string>
     <string name="live_category_order_save_failed">تعذر حفظ ترتيب الفئات. حاول مجددًا.</string>
     <string name="live_category_order_favorites">المفضلة</string>
     <string name="live_category_order_recent">الأخيرة</string>
@@ -360,7 +356,6 @@
     <string name="home_recent_ordering_hint">تُرتَّب القنوات حسب وقت آخر مشاهدة، من الأحدث إلى الأقدم. تؤدي مشاهدة قناة إلى نقلها إلى الأعلى.</string>
     <string name="live_parental_pin_not_set">لم يتم تعيين رمز PIN للرقابة الأبوية. أنشئ رمزًا من الإعدادات &gt; الخصوصية لفتح المحتوى المحمي.</string>
     <string name="live_parental_pin_locked_out">محاولات PIN خاطئة كثيرة. حاول مرة أخرى بعد %1$d دقيقة.</string>
-    <string name="epg_updated_minutes_ago">قبل %1$d د</string>
     <string name="epg_source_combined_m3u">مصدر مدمج</string>
     <string name="epg_source_m3u_playlist">قائمة تشغيل M3U</string>
     <string name="live_source_playlist">قائمة تشغيل</string>
@@ -385,15 +380,9 @@
     <string name="home_msg_category_unlocked">تم فتح قفل «%1$s»</string>
     <string name="home_msg_lock_failed">تعذّر تحديث قفل الفئة</string>
     <string name="home_msg_category_hidden">تم إخفاء الفئة «%1$s»</string>
-    <string name="home_reorder_hint_dragging">أعلى/أسفل للنقل.\nموافق للإفلات.</string>
-    <string name="home_reorder_hint_idle">موافق لالتقاط القناة.</string>
     <string name="category_row_see_all">عرض الكل</string>
     <string name="badge_recording">تسجيل</string>
     <string name="badge_scheduled">مجدولة</string>
-    <string name="category_rename_title">إعادة تسمية الفئة</string>
-    <string name="category_name_hint">اسم الفئة</string>
-    <string name="category_delete_title">حذف الفئة</string>
-    <string name="category_delete_message">لا يمكن التراجع عن هذا الإجراء.</string>
     <string name="epg_source_xtream">Xtream Codes</string>
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>

@@ -39,13 +39,6 @@
     <string name="multiview_policy_maximum">Maximale</string>
     <string name="multiview_policy_blocked">Emplacement de veille</string>
     <string name="multiview_telemetry_snapshot">%1$d actif • %2$d veille • %3$d mise en mémoire tampon • %4$d erreurs</string>
-    <string name="multiview_telemetry_detail">%1$d chute totale • +%2$d récente • charge %3$d • %4$s thermique</string>
-    <string name="multiview_thermal_unknown">Inconnu</string>
-    <string name="multiview_thermal_normal">Normale</string>
-    <string name="multiview_thermal_light">Léger</string>
-    <string name="multiview_thermal_moderate">Modéré</string>
-    <string name="multiview_thermal_severe">Sévère</string>
-    <string name="multiview_thermal_critical">Critique</string>
     <string name="multiview_low_memory_warning">La pression mémoire est élevée. Les emplacements supplémentaires restent en veille jusqu’à ce que la lecture se stabilise.</string>
     <string name="multiview_controls_title">Commandes de l’écran partagé</string>
     <string name="multiview_standby_active">Veille active</string>

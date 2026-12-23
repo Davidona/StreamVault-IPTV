@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">Đang đồng bộ dữ liệu...</string>
     <string name="settings_providers">Nhà cung cấp</string>
     <string name="settings_playback">Phát lại</string>
-    <string name="settings_browsing">Duyệt</string>
     <string name="settings_privacy">Quyền riêng tư</string>
     <string name="settings_recording_title">Ghi hình</string>
     <string name="settings_backup_restore">Sao lưu &amp; Khôi phục</string>
@@ -440,13 +439,11 @@
     <string name="settings_category_status_locked">Đã khóa</string>
     <string name="settings_category_status_unlocked">Đã mở khóa</string>
     <string name="settings_category_status_auto_locked">Tự động khóa</string>
-    <string name="settings_category_status_hidden">Đã ẩn</string>
     <string name="settings_unhide_category">Hiện lại</string>
     <string name="settings_category_hidden_in">Đã ẩn trong %1$s</string>
     <string name="settings_hide_category">Ẩn</string>
     <string name="settings_hide_all_categories">Ẩn tất cả</string>
     <string name="settings_unhide_all_categories">Hiện lại tất cả</string>
-    <string name="parental_group_auto_protected">Danh mục người lớn (Tự động bảo vệ)</string>
     <string name="parental_group_back">Quay lại</string>
     <string name="settings_category_controls_empty">Không có danh mục nào khớp với tìm kiếm này.</string>
     <string name="settings_update_auto_check">Tự động kiểm tra cập nhật</string>
@@ -539,12 +536,6 @@
     <string name="nav_downloads">Tải xuống</string>
     <string name="nav_plugins">Tiện ích</string>
     <string name="nav_settings">Cài đặt</string>
-    <string name="settings_overview_title">Trung tâm điều khiển</string>
-    <string name="settings_overview_subtitle">Xem nhanh nhà cung cấp, bảo vệ và thiết lập phát lại của bạn.</string>
-    <string name="settings_overview_provider_label">nhà cung cấp</string>
-    <string name="settings_overview_count_label">Nguồn</string>
-    <string name="settings_overview_protection_label">Bảo vệ</string>
-    <string name="settings_overview_language_label">Ngôn ngữ</string>
     <string name="settings_top_navigation_dialog_title">Tùy chỉnh điều hướng trên cùng</string>
     <string name="settings_top_navigation_dialog_subtitle">Chọn các tab hiển thị và sắp xếp theo thứ tự bạn muốn. Cài đặt luôn khả dụng.</string>
     <string name="settings_top_navigation_landing_note">Chỉ các tab hiển thị mới có thể dùng làm màn hình bắt đầu.</string>
@@ -639,8 +630,6 @@
     <string name="settings_backup_usb_subtitle">Lưu bản sao lưu vào ổ USB đã kết nối.</string>
     <string name="settings_restore_usb_data">Nhập từ USB</string>
     <string name="settings_restore_usb_subtitle">Khôi phục bản sao lưu từ ổ USB đã kết nối.</string>
-    <string name="settings_drive_section_title">Sao lưu Google Drive</string>
-    <string name="settings_drive_section_subtitle">Đẩy và kéo cấu hình StreamVault của bạn đến thư mục Drive riêng tư.</string>
     <string name="settings_drive_signin">Đăng nhập vào Google Drive</string>
     <string name="settings_drive_signin_description">Kết nối tài khoản Google để bật sao lưu đám mây.</string>
     <string name="settings_drive_push">Gửi đến Drive</string>
@@ -718,7 +707,6 @@
     <string name="settings_drive_choose_backup_title">Chọn bản sao lưu Drive</string>
     <string name="settings_drive_manage_subtitle">Chỉ xóa những ảnh chụp bạn không còn cần.</string>
     <string name="settings_drive_manage_title">Bản sao lưu Drive đã lưu</string>
-    <string name="settings_providers_subtitle">Chuyển đổi, đồng bộ, chỉnh sửa và khắc phục nguồn IPTV của bạn.</string>
     <string name="settings_title">Cài đặt</string>
     <string name="settings_auto_sync_title">Đồng bộ tự động</string>
     <string name="settings_auto_sync_provider_title">Lịch nhà cung cấp đã chọn</string>
@@ -768,7 +756,6 @@
     <string name="settings_auto_sync_last_epg">Lần làm mới hướng dẫn thành công cuối</string>
     <string name="settings_auto_sync_next_due">Lần làm mới tiếp theo (ước tính)</string>
     <string name="settings_auto_sync_overdue">Đến hạn; sẽ chạy khi điều kiện cho phép</string>
-    <string name="settings_auto_sync_last_check">Lần kiểm tra tự động cuối</string>
     <string name="settings_auto_sync_save_failed">Không thể lưu cài đặt đồng bộ tự động. Thử lại.</string>
     <string name="settings_auto_sync_configure">Cấu hình đồng bộ tự động</string>
     <string name="settings_auto_sync_frequency_heading">Tần suất làm mới</string>

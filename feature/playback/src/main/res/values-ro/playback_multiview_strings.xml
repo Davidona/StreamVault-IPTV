@@ -39,13 +39,6 @@
     <string name="multiview_policy_maximum">Maxim</string>
     <string name="multiview_policy_blocked">Slot de așteptare</string>
     <string name="multiview_telemetry_snapshot">%1$d activ • %2$d standby • %3$d tamponare • %4$d erori</string>
-    <string name="multiview_telemetry_detail">%1$d total scăzut • +%2$d recent • încărcare %3$d • %4$s termic</string>
-    <string name="multiview_thermal_unknown">Necunoscut</string>
-    <string name="multiview_thermal_normal">Normal</string>
-    <string name="multiview_thermal_light">Lumină</string>
-    <string name="multiview_thermal_moderate">Moderat</string>
-    <string name="multiview_thermal_severe">Severă</string>
-    <string name="multiview_thermal_critical">Critic</string>
     <string name="multiview_low_memory_warning">Presiunea memoriei este mare. Sloturile suplimentare rămân în standby până când redarea se stabilizează.</string>
     <string name="multiview_controls_title">Comenzi pentru ecran divizat</string>
     <string name="multiview_standby_active">Standby activ</string>

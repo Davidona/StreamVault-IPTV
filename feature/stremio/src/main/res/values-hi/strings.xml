@@ -99,7 +99,6 @@
     <string name="stremio_stream_kind_external">बाहरी लिंक</string>
     <string name="stremio_stream_kind_unknown">अज्ञात</string>
     <string name="stremio_item_episode_id_fallback">एपिसोड %1$s</string>
-    <string name="stremio_catalog_filter_unsupported">असमर्थित “%1$s” फ़िल्टर आवश्यक है।</string>
     <string name="stremio_catalog_type_unsupported">%1$s कैटलॉग अभी समर्थित नहीं हैं।</string>
     <string name="stremio_catalog_repeated_page">ऐड-ऑन ने एक ही पेज दोहराया; लोडिंग रोक दी गई।</string>
     <string name="stremio_catalog_page_limit">कैटलॉग पेज सीमा तक पहुँच गई।</string>

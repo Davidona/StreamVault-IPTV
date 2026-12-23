@@ -68,7 +68,6 @@
     <string name="torrent_cache_clear_failed">Privremenu predmemoriju nije moguće očistiti.</string>
     <string name="torrent_cache_cleared">Privremena predmemorija je očišćena.</string>
     <string name="extensions_title">Proširenja</string>
-    <string name="plugins_section_description">Dodajte značajke u StreamVault uz popratne Android aplikacije.</string>
     <string name="plugins_install_url">Instaliraj priključak s URL-a</string>
     <string name="plugins_install_file">Instaliraj APK priključka</string>
     <string name="plugins_install_hint">Upotrijebite APK datoteku ili izravnu poveznicu za preuzimanje APK-a. Za URL-ove manifesta Stremio dodatka upotrijebite karticu Stremio dodaci.</string>

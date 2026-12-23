@@ -10,19 +10,13 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">เพิ่มผู้ให้บริการ</string>
     <string name="setup_edit_provider">แก้ไขผู้ให้บริการ</string>
-    <string name="setup_update_desc">อัปเดตรายละเอียดผู้ให้บริการ IPTV ของคุณ</string>
-    <string name="setup_add_desc">เพิ่มผู้ให้บริการ IPTV ของคุณ</string>
-    <string name="setup_shell_eyebrow">เริ่มต้นตั้งค่าผู้ให้บริการ</string>
     <string name="setup_shell_subtitle">Xtream, Stalker, M3U หรือ Jellyfin แก้ไขหรือแทนที่ได้ภายหลังในตั้งค่า</string>
     <string name="setup_form_subtitle">เลือกแหล่งที่มา กรอกรายละเอียด แล้วดำเนินการต่อ จัดการได้ภายหลังจากตั้งค่า</string>
     <string name="setup_source_type_label">ประเภทแหล่งที่มา</string>
-    <string name="setup_info_xtream_title">ใช้ Xtream เมื่อมีข้อมูลรับรอง</string>
     <string name="setup_info_xtream_body">เหมาะกับเซิร์ฟเวอร์ ชื่อผู้ใช้ รหัสผ่าน</string>
     <string name="setup_info_stalker_body">URL พอร์ทัลพร้อมที่อยู่ MAC ที่ผู้ให้บริการอนุมัติ</string>
-    <string name="setup_info_m3u_title">ใช้ M3U สำหรับเพลย์ลิสต์แบบ URL หรือไฟล์</string>
     <string name="setup_info_m3u_body">ใช้ลิงก์เพลย์ลิสต์หรือนำเข้าไฟล์ในเครื่อง</string>
     <string name="setup_import_backup">นำเข้าไฟล์สำรอง</string>
-    <string name="badge_beta">เบต้า</string>
     <string name="setup_xtream">Xtream Codes</string>
     <string name="setup_stalker">Stalker</string>
     <string name="setup_m3u">เพลย์ลิสต์ M3U</string>
@@ -75,7 +69,6 @@
     <string name="setup_m3u_hint">URL M3U</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">ไฟล์</string>
-    <string name="setup_choose_file">เลือกไฟล์ M3U</string>
     <string name="setup_file_replace_hint">กดเพื่อเปลี่ยนไฟล์</string>
     <string name="setup_file_select_title">เลือกไฟล์ M3U</string>
     <string name="setup_file_browse_hint">เรียกดูพื้นที่จัดเก็บในเครื่องหรือ USB</string>
@@ -97,7 +90,6 @@
     <string name="setup_name">ชื่อ</string>
     <string name="settings_drive_signin">ลงชื่อเข้าใช้ Google Drive</string>
     <string name="settings_drive_pull">กู้คืนจาก Drive</string>
-    <string name="setup_import_from_drive">นำเข้าจาก Drive</string>
     <string name="setup_backup_none_found">ไม่พบข้อมูลสำรองที่นี่ ข้อมูลสำรองที่บันทึกก่อนติดตั้งใหม่อาจไม่แสดงในรายการ เรียกดูไฟล์ กู้คืนจาก Google ไดรฟ์ หรือเปิดไฟล์สำรองด้วย StreamVault จากแอปจัดการไฟล์</string>
     <string name="setup_backup_browse">เรียกดูไฟล์</string>
     <string name="stalker_transport_invalid_tls_title">ยืนยันใบรับรองความปลอดภัยของผู้ให้บริการนี้ไม่ได้</string>
@@ -107,7 +99,6 @@
     <string name="stalker_transport_origin_changed_title">ผู้ให้บริการนี้ต้องการใช้ที่อยู่อื่น</string>
     <string name="stalker_transport_origin_changed_body">ผู้ให้บริการเปลี่ยนเส้นทางการเชื่อมต่อไปยัง %1$s ดำเนินการต่อเฉพาะเมื่อคุณรู้จักที่อยู่นี้</string>
     <string name="stalker_transport_go_back">กลับ</string>
-    <string name="stalker_transport_connect_anyway">เชื่อมต่อต่อไป</string>
     <string name="stalker_verification_inconclusive_title">ยืนยัน Live TV ไม่ได้</string>
     <string name="stalker_verification_inconclusive_body">ผู้ให้บริการยอมรับการเข้าสู่ระบบของคุณ แต่ตรวจสอบ Live TV ไม่เสร็จ คุณบันทึกไว้โดยรอการยืนยันได้ โดยจะยังไม่ทำงานจนกว่าการซิงค์จะยืนยันว่าเล่น Live TV ได้</string>
     <string name="stalker_save_without_verification">บันทึกโดยไม่ยืนยัน</string>

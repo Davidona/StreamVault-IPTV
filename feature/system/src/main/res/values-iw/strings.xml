@@ -70,7 +70,6 @@
     <string name="torrent_cache_clear_failed">לא ניתן לנקות את המטמון הזמני.</string>
     <string name="torrent_cache_cleared">המטמון הזמני נוקה.</string>
     <string name="extensions_title">הרחבות</string>
-    <string name="plugins_section_description">הוספת תכונות ל-StreamVault עם אפליקציות Android נלוות.</string>
     <string name="plugins_install_url">התקנת תוסף מכתובת URL</string>
     <string name="plugins_install_file">התקנת קובץ APK של תוסף</string>
     <string name="plugins_install_hint">יש להשתמש בקובץ APK או בקישור הורדה ישיר של APK. לכתובות מניפסט של תוספים תואמי Stremio, יש להשתמש בלשונית תוספי Stremio.</string>

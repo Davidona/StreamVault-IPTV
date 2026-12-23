@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">データを同期中...</string>
     <string name="settings_providers">プロバイダー</string>
     <string name="settings_playback">再生</string>
-    <string name="settings_browsing">ブラウズ</string>
     <string name="settings_privacy">プライバシー</string>
     <string name="settings_recording_title">録画</string>
     <string name="settings_backup_restore">バックアップと復元</string>
@@ -440,13 +439,11 @@
     <string name="settings_category_status_locked">ロック済み</string>
     <string name="settings_category_status_unlocked">ロック解除</string>
     <string name="settings_category_status_auto_locked">自動ロック</string>
-    <string name="settings_category_status_hidden">非表示</string>
     <string name="settings_unhide_category">表示</string>
     <string name="settings_category_hidden_in">%1$s で非表示</string>
     <string name="settings_hide_category">非表示</string>
     <string name="settings_hide_all_categories">すべて非表示</string>
     <string name="settings_unhide_all_categories">すべて表示</string>
-    <string name="parental_group_auto_protected">成人向けカテゴリ（自動保護）</string>
     <string name="parental_group_back">戻る</string>
     <string name="settings_category_controls_empty">この検索に一致するカテゴリはありません。</string>
     <string name="settings_update_auto_check">アップデートを自動確認</string>
@@ -539,12 +536,6 @@
     <string name="nav_downloads">ダウンロード</string>
     <string name="nav_plugins">プラグイン</string>
     <string name="nav_settings">設定</string>
-    <string name="settings_overview_title">コントロールセンター</string>
-    <string name="settings_overview_subtitle">プロバイダー、保護、再生設定をひと目で確認できます。</string>
-    <string name="settings_overview_provider_label">プロバイダー</string>
-    <string name="settings_overview_count_label">ソース</string>
-    <string name="settings_overview_protection_label">保護</string>
-    <string name="settings_overview_language_label">言語</string>
     <string name="settings_top_navigation_dialog_title">トップナビゲーションをカスタマイズ</string>
     <string name="settings_top_navigation_dialog_subtitle">表示するタブを選び、思い通りの順序に並べ替えられます。設定は常に利用できます。</string>
     <string name="settings_top_navigation_landing_note">起動時のランディング画面には表示中のタブのみ使用できます。</string>
@@ -639,8 +630,6 @@
     <string name="settings_backup_usb_subtitle">接続された USB ドライブにバックアップを保存します。</string>
     <string name="settings_restore_usb_data">USB からインポート</string>
     <string name="settings_restore_usb_subtitle">接続された USB ドライブからバックアップを復元します。</string>
-    <string name="settings_drive_section_title">Google Drive バックアップ</string>
-    <string name="settings_drive_section_subtitle">StreamVault の設定を非公開の Drive フォルダーにプッシュおよびプルします。</string>
     <string name="settings_drive_signin">Google Drive にサインイン</string>
     <string name="settings_drive_signin_description">Google アカウントを接続してクラウドバックアップを有効にします。</string>
     <string name="settings_drive_push">Drive に送信</string>
@@ -718,7 +707,6 @@
     <string name="settings_drive_choose_backup_title">Drive バックアップを選択</string>
     <string name="settings_drive_manage_subtitle">不要になったスナップショットのみを削除してください。</string>
     <string name="settings_drive_manage_title">保存された Drive バックアップ</string>
-    <string name="settings_providers_subtitle">IPTVソースの切り替え、同期、編集、トラブルシュートを行います。</string>
     <string name="settings_title">設定</string>
     <string name="settings_vod_type_badge_icons">VOD タイプバッジにアイコンを使用</string>
     <string name="settings_vod_type_badge_icons_off">混在する VOD カードに MOVIE と SERIES のテキストバッジを表示します。</string>
@@ -869,7 +857,6 @@
     <string name="settings_auto_sync_last_epg">ガイドの最終成功更新</string>
     <string name="settings_auto_sync_next_due">次回更新予定（概算）</string>
     <string name="settings_auto_sync_overdue">実行予定時刻です。条件が許せば実行されます</string>
-    <string name="settings_auto_sync_last_check">最終自動チェック</string>
     <string name="settings_auto_sync_save_failed">自動同期設定を保存できませんでした。もう一度お試しください。</string>
     <string name="settings_auto_sync_configure">自動同期を構成</string>
     <string name="settings_auto_sync_frequency_heading">更新頻度</string>

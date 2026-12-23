@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">Se sincronizează datele...</string>
     <string name="settings_providers">Furnizorii</string>
     <string name="settings_playback">Redare</string>
-    <string name="settings_browsing">Navigare</string>
     <string name="settings_privacy">Confidențialitate</string>
     <string name="settings_recording_title">Înregistrare</string>
     <string name="settings_backup_restore">Backup și restaurare</string>
@@ -451,13 +450,11 @@
     <string name="settings_category_status_locked">Blocat</string>
     <string name="settings_category_status_unlocked">Deblocat</string>
     <string name="settings_category_status_auto_locked">Blocat automat</string>
-    <string name="settings_category_status_hidden">Ascuns</string>
     <string name="settings_unhide_category">Afișează</string>
     <string name="settings_category_hidden_in">Ascunsă în %1$s</string>
     <string name="settings_hide_category">Ascunde</string>
     <string name="settings_hide_all_categories">Ascunde tot</string>
     <string name="settings_unhide_all_categories">Afișează tot</string>
-    <string name="parental_group_auto_protected">Categoria adulți (protejat automat)</string>
     <string name="parental_group_back">Înapoi</string>
     <string name="settings_category_controls_empty">Nicio categorie nu corespunde acestei căutări.</string>
     <string name="settings_update_auto_check">Verifică automat actualizările</string>
@@ -550,12 +547,6 @@
     <string name="nav_downloads">Descărcări</string>
     <string name="nav_plugins">Module</string>
     <string name="nav_settings">Setări</string>
-    <string name="settings_overview_title">Centru de control</string>
-    <string name="settings_overview_subtitle">Examinați-vă furnizorul, protecția și configurația de redare dintr-o privire.</string>
-    <string name="settings_overview_provider_label">Furnizor</string>
-    <string name="settings_overview_count_label">Surse</string>
-    <string name="settings_overview_protection_label">Protecție</string>
-    <string name="settings_overview_language_label">Limba</string>
     <string name="settings_top_navigation_dialog_title">Personalizați navigarea de sus</string>
     <string name="settings_top_navigation_dialog_subtitle">Alegeți ce file apar și aranjați-le în ordinea dorită. Setările rămân mereu disponibile.</string>
     <string name="settings_top_navigation_landing_note">Doar filele vizibile pot fi folosite ca ecran de pornire.</string>
@@ -657,8 +648,6 @@
     <string name="settings_backup_usb_subtitle">Salvați un backup pe unitatea USB conectată.</string>
     <string name="settings_restore_usb_data">Importați de pe USB</string>
     <string name="settings_restore_usb_subtitle">Restaurați un backup de pe unitatea USB conectată.</string>
-    <string name="settings_drive_section_title">Backup Google Drive</string>
-    <string name="settings_drive_section_subtitle">Trimiteți și aduceți configurația StreamVault într-un folder privat din Drive.</string>
     <string name="settings_drive_signin">Conectați-vă la Google Drive</string>
     <string name="settings_drive_signin_description">Conectați un cont Google pentru a activa backupul în cloud.</string>
     <string name="settings_drive_push">Trimiteți în Drive</string>
@@ -736,7 +725,6 @@
     <string name="settings_drive_choose_backup_title">Alegeți un backup din Drive</string>
     <string name="settings_drive_manage_subtitle">Ștergeți doar instantaneele de care nu mai aveți nevoie.</string>
     <string name="settings_drive_manage_title">Backupuri salvate în Drive</string>
-    <string name="settings_providers_subtitle">Comutați, sincronizați, editați și depanați-vă sursele IPTV.</string>
     <string name="settings_title">Setări</string>
     <string name="settings_auto_sync_title">Sincronizare automată</string>
     <string name="settings_auto_sync_provider_title">Programul furnizorului selectat</string>
@@ -786,7 +774,6 @@
     <string name="settings_auto_sync_last_epg">Ultima reîmprospătare reușită a ghidului</string>
     <string name="settings_auto_sync_next_due">Următoarea reîmprospătare programată (aproximativ)</string>
     <string name="settings_auto_sync_overdue">Scadentă acum; va rula când condițiile permit</string>
-    <string name="settings_auto_sync_last_check">Ultima verificare automată</string>
     <string name="settings_auto_sync_save_failed">Setările de sincronizare automată nu au putut fi salvate. Încercați din nou.</string>
     <string name="settings_auto_sync_configure">Configurați sincronizarea automată</string>
     <string name="settings_auto_sync_frequency_heading">Frecvența de reîmprospătare</string>

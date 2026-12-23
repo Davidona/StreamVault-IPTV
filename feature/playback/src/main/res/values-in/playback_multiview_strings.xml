@@ -37,13 +37,6 @@
     <string name="multiview_policy_maximum">Maksimal</string>
     <string name="multiview_policy_blocked">Slot Siaga</string>
     <string name="multiview_telemetry_snapshot">%1$d aktif • %2$d siaga • %3$d buffering • %4$d kesalahan</string>
-    <string name="multiview_telemetry_detail">%1$d turun total • +%2$d terkini • beban %3$d • %4$s termal</string>
-    <string name="multiview_thermal_unknown">Tidak diketahui</string>
-    <string name="multiview_thermal_normal">Biasa</string>
-    <string name="multiview_thermal_light">Ringan</string>
-    <string name="multiview_thermal_moderate">Sedang</string>
-    <string name="multiview_thermal_severe">Parah</string>
-    <string name="multiview_thermal_critical">Kritis</string>
     <string name="multiview_low_memory_warning">Tekanan memori tinggi. Slot ekstra tetap dalam keadaan siaga hingga pemutaran stabil.</string>
     <string name="multiview_controls_title">Kontrol Layar Terpisah</string>
     <string name="multiview_standby_active">Siaga aktif</string>

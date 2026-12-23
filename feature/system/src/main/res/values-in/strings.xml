@@ -64,7 +64,6 @@
     <string name="torrent_cache_clear_failed">Cache sementara tidak dapat dihapus.</string>
     <string name="torrent_cache_cleared">Cache sementara dihapus.</string>
     <string name="extensions_title">Ekstensi</string>
-    <string name="plugins_section_description">Tambahkan fitur ke StreamVault dengan aplikasi pendamping Android.</string>
     <string name="plugins_install_url">Pasang plugin dari URL</string>
     <string name="plugins_install_file">Pasang plugin APK</string>
     <string name="plugins_install_hint">Gunakan file APK atau tautan unduhan APK langsung. Untuk URL manifes add-on Stremio, gunakan tab Add-on Stremio.</string>

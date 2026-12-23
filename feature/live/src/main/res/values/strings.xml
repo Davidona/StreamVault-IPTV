@@ -20,7 +20,6 @@
     <string name="category_pinned">Pinned %1$s.</string>
     <string name="category_unpinned">Unpinned %1$s.</string>
     <string name="action_cancel">Cancel</string>
-    <string name="action_move">MOVE</string>
     <string name="action_save">Save</string>
     <string name="action_split">SPLIT</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
@@ -106,9 +105,7 @@
     <string name="home_quick_filters_all">All</string>
     <string name="home_quick_filters_button">Quick filters</string>
     <string name="home_quick_filters_empty">No saved quick filters yet. Add one to keep category searches close at hand.</string>
-    <string name="home_quick_filters_hide">Hide</string>
     <string name="home_quick_filters_manual_search">Manual search: %1$s</string>
-    <string name="home_quick_filters_show">Show</string>
     <string name="home_quick_filters_showing_all">Showing all categories</string>
     <string name="home_quick_filters_title">Quick filters</string>
     <string name="home_recent_channels_hint">Watch a few live channels to build a recent list here</string>
@@ -329,7 +326,6 @@
     <string name="live_category_order_personal">Personal categories</string>
     <string name="live_category_order_pinned">Pinned categories</string>
     <string name="live_category_order_other">Provider categories</string>
-    <string name="live_category_order_saved">Category order saved</string>
     <string name="live_category_order_save_failed">Could not save category order. Try again.</string>
     <string name="live_category_order_favorites">Favorites</string>
     <string name="live_category_order_recent">Recent</string>
@@ -360,7 +356,6 @@
     <string name="home_recent_ordering_hint">Channels are ordered by when you last watched them, newest first. Watching a channel moves it to the top.</string>
     <string name="live_parental_pin_not_set">No parental PIN is set. Create one in Settings &gt; Privacy to open protected content.</string>
     <string name="live_parental_pin_locked_out">Too many incorrect PINs. Try again in %1$d min.</string>
-    <string name="epg_updated_minutes_ago">%1$d min ago</string>
     <string name="epg_source_combined_m3u">Combined source</string>
     <string name="epg_source_m3u_playlist">M3U Playlist</string>
     <string name="live_source_playlist">Playlist</string>
@@ -385,15 +380,9 @@
     <string name="home_msg_category_unlocked">Unlocked \'%1$s\'</string>
     <string name="home_msg_lock_failed">Failed to update category lock</string>
     <string name="home_msg_category_hidden">Hidden category \'%1$s\'</string>
-    <string name="home_reorder_hint_dragging">UP/DOWN to move.\nOK to drop.</string>
-    <string name="home_reorder_hint_idle">OK to grab channel.</string>
     <string name="category_row_see_all">See all</string>
     <string name="badge_recording">Recording</string>
     <string name="badge_scheduled">Scheduled</string>
-    <string name="category_rename_title">Rename category</string>
-    <string name="category_name_hint">Category name</string>
-    <string name="category_delete_title">Delete category</string>
-    <string name="category_delete_message">This action cannot be undone.</string>
     <string name="epg_source_xtream">Xtream Codes</string>
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>

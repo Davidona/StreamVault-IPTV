@@ -38,13 +38,6 @@
     <string name="multiview_policy_maximum">Maximum</string>
     <string name="multiview_policy_blocked">Standby Slot</string>
     <string name="multiview_telemetry_snapshot">%1$d active • %2$d standby • %3$d buffering • %4$d errors</string>
-    <string name="multiview_telemetry_detail">%1$d dropped total • +%2$d recent • load %3$d • %4$s thermal</string>
-    <string name="multiview_thermal_unknown">Unknown</string>
-    <string name="multiview_thermal_normal">Normal</string>
-    <string name="multiview_thermal_light">Light</string>
-    <string name="multiview_thermal_moderate">Moderate</string>
-    <string name="multiview_thermal_severe">Severe</string>
-    <string name="multiview_thermal_critical">Critical</string>
     <string name="multiview_low_memory_warning">Memory pressure is high. Extra slots stay in standby until playback stabilizes.</string>
     <string name="multiview_controls_title">Split Screen Controls</string>
     <string name="multiview_standby_active">Standby active</string>

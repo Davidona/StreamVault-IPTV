@@ -137,7 +137,6 @@
     <string name="settings_combined_add">Προσθήκη</string>
     <string name="settings_combined_section_title">Συνδυασμένες πηγές</string>
     <string name="settings_combined_section_description">Παρακολουθήστε πολλούς παρόχους ως μία πηγή.</string>
-    <string name="settings_combined_none">Δεν υπάρχουν ακόμη συνδυασμένες πηγές.</string>
     <string name="settings_combined_playlist_fallback">Πάροχος %1$d</string>
     <string name="settings_combined_options">Επιλογές</string>
     <string name="settings_combined_options_title">Επιλογές για το %1$s</string>

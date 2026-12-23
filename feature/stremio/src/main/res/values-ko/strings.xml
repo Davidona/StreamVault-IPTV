@@ -97,7 +97,6 @@
     <string name="stremio_stream_kind_external">외부 링크</string>
     <string name="stremio_stream_kind_unknown">알 수 없음</string>
     <string name="stremio_item_episode_id_fallback">에피소드 %1$s</string>
-    <string name="stremio_catalog_filter_unsupported">지원되지 않는 “%1$s” 필터가 필요합니다.</string>
     <string name="stremio_catalog_type_unsupported">%1$s 카탈로그는 아직 지원되지 않습니다.</string>
     <string name="stremio_catalog_repeated_page">애드온이 페이지를 반복해서 불러오기를 중지했습니다.</string>
     <string name="stremio_catalog_page_limit">카탈로그 페이지 한도에 도달했습니다.</string>

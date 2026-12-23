@@ -142,7 +142,6 @@
     <string name="settings_combined_add">Añadir</string>
     <string name="settings_combined_section_title">Fuentes combinadas</string>
     <string name="settings_combined_section_description">Vea varios proveedores como una sola fuente.</string>
-    <string name="settings_combined_none">Aún no hay fuentes combinadas.</string>
     <string name="settings_combined_playlist_fallback">Proveedor %1$d</string>
     <string name="settings_combined_options">Opciones</string>
     <string name="settings_combined_options_title">Opciones de %1$s</string>

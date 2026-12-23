@@ -19,7 +19,6 @@
     <string name="trakt_sync_more_uploads">Možda ima još lokalne povijesti za učitavanje. Ponovno odaberite Sinkroniziraj sada za nastavak.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Povežite svoj Trakt račun i sinkronizirajte povijest gledanja.</string>
-    <string name="trakt_connect">Povežite Trakt</string>
     <string name="trakt_disconnect">Prekini vezu</string>
     <string name="trakt_connected">Povezan</string>
     <string name="trakt_disconnected">Isključeno</string>

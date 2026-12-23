@@ -66,7 +66,6 @@
     <string name="torrent_cache_clear_failed">Hindi na-clear ang pansamantalang cache.</string>
     <string name="torrent_cache_cleared">Na-clear ang pansamantalang cache.</string>
     <string name="extensions_title">Mga extension</string>
-    <string name="plugins_section_description">Magdagdag ng feature sa StreamVault gamit ang mga kasamang Android app.</string>
     <string name="plugins_install_url">I-install ang plugin mula sa URL</string>
     <string name="plugins_install_file">I-install ang plugin APK</string>
     <string name="plugins_install_hint">Gumamit ng APK file o direktang download link ng APK. Para sa manifest URL ng add-on na compatible sa Stremio, gamitin ang tab na Mga add-on ng Stremio.</string>

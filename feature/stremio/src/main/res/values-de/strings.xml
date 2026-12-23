@@ -99,7 +99,6 @@
     <string name="stremio_stream_kind_external">Externer Link</string>
     <string name="stremio_stream_kind_unknown">Unbekannt</string>
     <string name="stremio_item_episode_id_fallback">Episode %1$s</string>
-    <string name="stremio_catalog_filter_unsupported">Erfordert einen nicht unterstützten Filter „%1$s“.</string>
     <string name="stremio_catalog_type_unsupported">Kataloge vom Typ %1$s werden noch nicht unterstützt.</string>
     <string name="stremio_catalog_repeated_page">Das Add-on hat eine Seite wiederholt; das Laden wurde beendet.</string>
     <string name="stremio_catalog_page_limit">Seitenlimit des Katalogs erreicht.</string>

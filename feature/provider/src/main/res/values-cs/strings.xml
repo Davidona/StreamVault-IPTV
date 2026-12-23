@@ -9,15 +9,10 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">Přidejte poskytovatele</string>
     <string name="setup_edit_provider">Upravit poskytovatele</string>
-    <string name="setup_update_desc">Aktualizujte podrobnosti svého poskytovatele IPTV</string>
-    <string name="setup_add_desc">Přidejte svého poskytovatele IPTV</string>
-    <string name="setup_shell_eyebrow">Registrace poskytovatele</string>
     <string name="setup_shell_subtitle">Xtream, Stalker, M3U nebo Jellyfin. Upravte později v Nastavení.</string>
     <string name="setup_form_subtitle">Vyberte zdroj, zadejte údaje a pokračujte. Později to můžete spravovat v Nastavení.</string>
     <string name="setup_source_type_label">Typ zdroje</string>
-    <string name="setup_info_xtream_title">Použijte Xtream, když máte přihlašovací údaje</string>
     <string name="setup_info_xtream_body">Nejlepší pro server, uživatele a heslo.</string>
-    <string name="setup_info_m3u_title">Použijte M3U pro playlisty z URL nebo souboru</string>
     <string name="setup_info_m3u_body">Použijte odkaz na playlist nebo importujte místní soubor.</string>
     <string name="setup_xtream">Xtream Codes</string>
     <string name="setup_m3u">Seznam skladeb M3U</string>
@@ -50,7 +45,6 @@
     <string name="setup_m3u_hint">URL M3U</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">Soubor</string>
-    <string name="setup_choose_file">Vyberte Soubor M3U</string>
     <string name="setup_file_replace_hint">Stisknutím nahradíte soubor</string>
     <string name="setup_file_select_title">Vyberte Soubor M3U</string>
     <string name="setup_file_browse_hint">Procházet místní úložiště nebo USB</string>
@@ -58,7 +52,6 @@
     <string name="setup_file_import_storage_full">Úložiště je plné. Uvolněte místo a zkuste import znovu.</string>
     <string name="setup_validating">Ověřování...</string>
     <string name="setup_add">Přidat seznam skladeb</string>
-    <string name="badge_beta">Beta</string>
     <string name="settings_restore_subtitle">Vyberte záložní soubor nebo otevřete zálohu pomocí StreamVault ze správce souborů.</string>
     <string name="setup_discard_draft_body">Nastavení tohoto poskytovatele není dokončeno. Vrátit se zpět a ztratit aktuální koncept?</string>
     <string name="setup_discard_draft_cancel">Pokračovat v úpravách</string>
@@ -69,7 +62,6 @@
     <string name="setup_stalker">Stalker</string>
     <string name="settings_drive_signin">Přihlásit se k Disku Google</string>
     <string name="settings_drive_pull">Obnovit z Disku</string>
-    <string name="setup_import_from_drive">Importovat z Disku</string>
     <string name="setup_backup_none_found">Nebyly nalezeny žádné zálohy. Zálohy uložené před přeinstalací se nemusí zobrazit. Vyhledejte soubor, obnovte z Disku Google nebo otevřete soubor zálohy ve StreamVault ze správce souborů.</string>
     <string name="setup_backup_browse">Procházet soubory</string>
     <string name="setup_phone_pairing_title">Přidat z telefonu</string>
@@ -117,7 +109,6 @@
     <string name="stalker_verification_inconclusive_title">Živé vysílání se nepodařilo ověřit</string>
     <string name="stalker_verification_inconclusive_body">Poskytovatel přijal vaše přihlášení, ale kontrola živého vysílání nebyla dokončena. Můžete zdroj uložit s čekajícím ověřením; zůstane neaktivní, dokud synchronizace nepotvrdí, že lze živé vysílání přehrát.</string>
     <string name="stalker_transport_go_back">Zpět</string>
-    <string name="stalker_transport_connect_anyway">Přesto se připojit</string>
     <string name="stalker_save_without_verification">Uložit bez ověření</string>
 
     <string name="setup_stalker_catalog_title">Katalog filmů a seriálů</string>

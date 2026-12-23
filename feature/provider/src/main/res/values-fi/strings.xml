@@ -9,15 +9,10 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">Lisää palveluntarjoaja</string>
     <string name="setup_edit_provider">Muokkaa toimittajaa</string>
-    <string name="setup_update_desc">Päivitä IPTV-palveluntarjoajan tiedot</string>
-    <string name="setup_add_desc">Lisää IPTV-palveluntarjoajasi</string>
-    <string name="setup_shell_eyebrow">Palveluntarjoajan perehdytys</string>
     <string name="setup_shell_subtitle">Xtream, Stalker, M3U tai Jellyfin. Muokkaa myöhemmin Asetuksissa.</string>
     <string name="setup_form_subtitle">Valitse lähde, syötä tiedot ja jatka. Voit hallita sitä myöhemmin Asetuksista.</string>
     <string name="setup_source_type_label">Lähteen tyyppi</string>
-    <string name="setup_info_xtream_title">Käytä Xtreamia, kun tunnistetiedot ovat saatavilla</string>
     <string name="setup_info_xtream_body">Parasta: palvelin, käyttäjä ja salasana.</string>
-    <string name="setup_info_m3u_title">Käytä M3U:ta URL- tai tiedostopohjaisiin soittolistoihin</string>
     <string name="setup_info_m3u_body">Käytä soittolistalinkkiä tai tuo paikallinen tiedosto.</string>
     <string name="setup_xtream">Xtream koodit</string>
     <string name="setup_m3u">M3U soittolista</string>
@@ -50,7 +45,6 @@
     <string name="setup_m3u_hint">M3U-URL</string>
     <string name="setup_tab_url">URL-osoite</string>
     <string name="setup_tab_file">Tiedosto</string>
-    <string name="setup_choose_file">Valitse M3U-tiedosto</string>
     <string name="setup_file_replace_hint">Paina vaihtaaksesi tiedoston</string>
     <string name="setup_file_select_title">Valitse M3U-tiedosto</string>
     <string name="setup_file_browse_hint">Selaa paikallista tallennustilaa tai USB:tä</string>
@@ -58,7 +52,6 @@
     <string name="setup_file_import_storage_full">Tallennustila on täynnä. Vapauta tilaa ja yritä tuontia uudelleen.</string>
     <string name="setup_validating">Vahvistetaan...</string>
     <string name="setup_add">Lisää soittolista</string>
-    <string name="badge_beta">Beta</string>
     <string name="settings_restore_subtitle">Valitse varmuuskopiotiedosto tai avaa varmuuskopio StreamVaultilla tiedostohallinnasta.</string>
     <string name="setup_discard_draft_body">Tämän palveluntarjoajan asennus on kesken. Palaa takaisin ja hylkää nykyinen luonnos?</string>
     <string name="setup_discard_draft_cancel">Jatka muokkaamista</string>
@@ -69,7 +62,6 @@
     <string name="setup_stalker">Stalker</string>
     <string name="settings_drive_signin">Kirjaudu Google Driveen</string>
     <string name="settings_drive_pull">Palauta Drivesta</string>
-    <string name="setup_import_from_drive">Tuo Drivesta</string>
     <string name="setup_backup_none_found">Varmuuskopioita ei löytynyt. Ennen uudelleenasennusta tallennetut kopiot eivät välttämättä näy. Selaa tiedostoon, palauta Google Drivesta tai avaa varmuuskopiotiedosto StreamVaultilla tiedostonhallinnasta.</string>
     <string name="setup_backup_browse">Selaa tiedostoja</string>
     <string name="setup_phone_pairing_title">Lisää puhelimesta</string>
@@ -117,7 +109,6 @@
     <string name="stalker_verification_inconclusive_title">Suoraa TV-lähetystä ei voitu vahvistaa</string>
     <string name="stalker_verification_inconclusive_body">Palveluntarjoaja hyväksyi kirjautumisesi, mutta suoran TV-lähetyksen tarkistus ei valmistunut. Voit tallentaa sen odottavalla vahvistuksella; se pysyy passiivisena, kunnes synkronointi vahvistaa suoran TV-lähetyksen toistettavaksi.</string>
     <string name="stalker_transport_go_back">Takaisin</string>
-    <string name="stalker_transport_connect_anyway">Yhdistä silti</string>
     <string name="stalker_save_without_verification">Tallenna vahvistamatta</string>
 
     <string name="setup_stalker_catalog_title">Elokuva- ja sarjaluettelo</string>

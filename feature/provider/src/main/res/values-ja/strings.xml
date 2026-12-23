@@ -9,15 +9,10 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">プロバイダーを追加</string>
     <string name="setup_edit_provider">プロバイダーを編集</string>
-    <string name="setup_update_desc">IPTVプロバイダーの詳細を更新します</string>
-    <string name="setup_add_desc">IPTVプロバイダーを追加します</string>
-    <string name="setup_shell_eyebrow">プロバイダーのセットアップ</string>
     <string name="setup_shell_subtitle">Xtream、Stalker、M3U、またはJellyfin。後で設定から編集または置き換えできます。</string>
     <string name="setup_form_subtitle">ソースを選び、詳細を入力して続行してください。後で設定から管理できます。</string>
     <string name="setup_source_type_label">ソースタイプ</string>
-    <string name="setup_info_xtream_title">認証情報がある場合はXtreamを使用</string>
     <string name="setup_info_xtream_body">サーバー、ユーザー名、パスワード向け。</string>
-    <string name="setup_info_m3u_title">URLまたはファイルベースのプレイリストにはM3Uを使用</string>
     <string name="setup_info_m3u_body">プレイリストのリンクを使用するか、ローカルファイルをインポートします。</string>
     <string name="setup_xtream">Xtream Codes</string>
     <string name="setup_m3u">M3Uプレイリスト</string>
@@ -50,7 +45,6 @@
     <string name="setup_m3u_hint">M3U URL</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">ファイル</string>
-    <string name="setup_choose_file">M3Uファイルを選択</string>
     <string name="setup_file_replace_hint">押してファイルを置き換え</string>
     <string name="setup_file_select_title">M3Uファイルを選択</string>
     <string name="setup_file_browse_hint">ローカルストレージまたはUSBを参照</string>
@@ -58,7 +52,6 @@
     <string name="setup_file_import_storage_full">ストレージがいっぱいです。空き容量を確保してから再度インポートしてください。</string>
     <string name="setup_validating">検証中...</string>
     <string name="setup_add">プレイリストを追加</string>
-    <string name="badge_beta">ベータ</string>
     <string name="settings_restore_subtitle">バックアップファイルを選択するか、ファイルマネージャーからStreamVaultでバックアップを開いてください。</string>
     <string name="setup_discard_draft_body">このプロバイダー設定は未完了です。戻って現在の下書きを破棄しますか？</string>
     <string name="setup_discard_draft_cancel">編集を続ける</string>
@@ -69,7 +62,6 @@
     <string name="setup_stalker">Stalker</string>
     <string name="settings_drive_signin">Google Drive にサインイン</string>
     <string name="settings_drive_pull">Drive から復元</string>
-    <string name="setup_import_from_drive">Drive からインポート</string>
     <string name="setup_backup_none_found">バックアップが見つかりません。再インストール前に保存したバックアップは表示されない場合があります。ファイルを参照するか、Google ドライブから復元するか、ファイルマネージャーからバックアップファイルを StreamVault で開いてください。</string>
     <string name="setup_backup_browse">ファイルを参照</string>
     <string name="setup_phone_pairing_title">スマートフォンから追加</string>
@@ -117,7 +109,6 @@
     <string name="stalker_verification_inconclusive_title">ライブ TV を確認できませんでした</string>
     <string name="stalker_verification_inconclusive_body">プロバイダーはログインを受け付けましたが、ライブ TV の確認が完了しませんでした。確認保留の状態で保存できますが、同期でライブ TV の再生が確認されるまで無効のままです。</string>
     <string name="stalker_transport_go_back">戻る</string>
-    <string name="stalker_transport_connect_anyway">接続する</string>
     <string name="stalker_save_without_verification">確認せずに保存</string>
 
     <string name="setup_stalker_catalog_title">映画・シリーズのカタログ</string>

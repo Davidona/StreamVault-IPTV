@@ -10,19 +10,13 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">Добави доставчик</string>
     <string name="setup_edit_provider">Редактирай доставчик</string>
-    <string name="setup_update_desc">Обновете данните на вашия IPTV доставчик</string>
-    <string name="setup_add_desc">Добавете вашия IPTV доставчик</string>
-    <string name="setup_shell_eyebrow">Добавяне на доставчик</string>
     <string name="setup_shell_subtitle">Xtream, Stalker, M3U или Jellyfin. Редактирайте по-късно в Настройки.</string>
     <string name="setup_form_subtitle">Изберете източник, въведете данните и продължете. По-късно можете да го управлявате от Настройки.</string>
     <string name="setup_source_type_label">Тип източник</string>
-    <string name="setup_info_xtream_title">Използвайте Xtream, когато има налични данни за достъп</string>
     <string name="setup_info_xtream_body">Най-добре за сървър, потребител и парола.</string>
     <string name="setup_info_stalker_body">URL на портала плюс одобрен от доставчика MAC адрес.</string>
-    <string name="setup_info_m3u_title">Използвайте M3U за плейлисти чрез URL или файл</string>
     <string name="setup_info_m3u_body">Използвайте връзка към плейлист или импортирайте локален файл.</string>
     <string name="setup_import_backup">Импортирай резервно копие</string>
-    <string name="badge_beta">Бета</string>
     <string name="setup_xtream">Xtream Codes</string>
     <string name="setup_stalker">Stalker</string>
     <string name="setup_m3u">M3U плейлист</string>
@@ -75,7 +69,6 @@
     <string name="setup_m3u_hint">M3U URL</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">Файл</string>
-    <string name="setup_choose_file">Избери M3U файл</string>
     <string name="setup_file_replace_hint">Натиснете, за да замените файла</string>
     <string name="setup_file_select_title">Изберете M3U файл</string>
     <string name="setup_file_browse_hint">Разгледайте локалното хранилище или USB</string>
@@ -97,7 +90,6 @@
     <string name="setup_name">Име</string>
     <string name="settings_drive_signin">Вход в Google Drive</string>
     <string name="settings_drive_pull">Възстановяване от Drive</string>
-    <string name="setup_import_from_drive">Импортирай от Drive</string>
     <string name="setup_backup_none_found">Тук не са намерени резервни копия. Копията, запазени преди преинсталиране, може да не се показват. Потърсете файла, възстановете от Google Drive или отворете файла с резервно копие със StreamVault от файлов мениджър.</string>
     <string name="setup_backup_browse">Преглед на файлове</string>
     <string name="stalker_transport_invalid_tls_title">Сертификатът за сигурност на този доставчик не може да бъде потвърден</string>
@@ -107,7 +99,6 @@
     <string name="stalker_transport_origin_changed_title">Този доставчик иска да използва друг адрес</string>
     <string name="stalker_transport_origin_changed_body">Доставчикът пренасочи връзката към %1$s. Продължете само ако разпознавате този адрес.</string>
     <string name="stalker_transport_go_back">Назад</string>
-    <string name="stalker_transport_connect_anyway">Свързване въпреки това</string>
     <string name="stalker_verification_inconclusive_title">Неуспешна проверка на телевизията на живо</string>
     <string name="stalker_verification_inconclusive_body">Доставчикът прие данните ви за вход, но проверката на телевизията на живо не завърши. Можете да запазите настройката с изчакваща проверка; тя ще остане неактивна, докато синхронизация не потвърди, че телевизията на живо може да се възпроизвежда.</string>
     <string name="stalker_save_without_verification">Запазване без проверка</string>

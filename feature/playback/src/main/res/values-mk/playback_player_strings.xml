@@ -9,7 +9,6 @@
     <string name="player_subtitle_delay_later" tools:ignore="MissingTranslation">Прикажи преводи %1$d ms подоцна</string>
     <string name="player_subtitle_delay_reset" tools:ignore="MissingTranslation">Ресетирај доцнење</string>
     <string name="player_subtitle_loaded" tools:ignore="MissingTranslation">%1$s е вчитан. Плеерот го вчитува преводот.</string>
-    <string name="player_subtitle_invalid_file" tools:ignore="MissingTranslation">Изберете валидна .srt датотека со превод.</string>
     <string name="player_subtitle_unsupported_format">Изберете датотека со преводи: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large" tools:ignore="MissingTranslation">Датотеките со преводи мора да бидат 20 MB или помали.</string>
     <string name="player_subtitle_load_failed" tools:ignore="MissingTranslation">Не можеше да се вчита оваа датотека со превод.</string>
@@ -27,12 +26,9 @@
     <string name="player_subtitle_search_loading_languages" tools:ignore="MissingTranslation">Се вчитуваат јазиците…</string>
     <string name="player_subtitle_search_back_to_languages" tools:ignore="MissingTranslation">Јазик: %1$s</string>
     <string name="player_subtitle_search_change_language" tools:ignore="MissingTranslation">Промени јазик</string>
-    <string name="player_subtitle_search_languages_unavailable" tools:ignore="MissingTranslation">Не можеше да се вчита списокот со јазици.</string>
     <string name="player_subtitle_search_download_count" tools:ignore="MissingTranslation">%1$s преземања</string>
     <string name="player_subtitle_search_release_unknown" tools:ignore="MissingTranslation">Општо издание</string>
-    <string name="player_subtitle_search_downloading" tools:ignore="MissingTranslation">Се презема преводот…</string>
     <string name="player_subtitle_search_applied" tools:ignore="MissingTranslation">%1$s е додаден. Плеерот го вчитува преводот.</string>
-    <string name="player_subtitle_search_close" tools:ignore="MissingTranslation">Затвори</string>
     <plurals name="settings_timer_minutes">
             <item quantity="one">%1$d минута</item>
             <item quantity="other">%1$d минути</item>
@@ -73,20 +69,16 @@
     <string name="player_aspect_ratio_label">Сооднос %1$s</string>
     <string name="player_audio">Звук</string>
     <string name="player_chapters">Поглавја</string>
-    <string name="player_chapter_count">%1$d поглавја</string>
     <string name="player_chapter_label">Поглавје %1$d</string>
     <string name="player_chapter_selected">Поглавје %1$d, избрано</string>
     <string name="player_chapter_title">Поглавје %1$d · %2$s</string>
-    <string name="player_close_chapters">Затвори поглавја</string>
     <string name="player_previous_chapter">Претходно поглавје</string>
     <string name="player_next_chapter">Следно поглавје</string>
     <string name="player_rewind_10_seconds">Назад 10 сек</string>
     <string name="player_forward_10_seconds">Напред 10 сек</string>
     <string name="player_vod_timeline">VOD временска линија</string>
-    <string name="player_close_controls">Затвори контроли</string>
     <string name="player_back_to_menu">Назад кон менито</string>
     <string name="player_playback_settings">Поставки за репродукција</string>
-    <string name="player_close_playback_settings">Затвори поставки за репродукција</string>
     <string name="player_vod_controls">Контроли за VOD репродукција</string>
     <string name="player_aspect_ratio">Сооднос на страни</string>
     <string name="player_auto_play_cancel">Откажи</string>
@@ -111,7 +103,6 @@
     <string name="player_cast">Емитувај</string>
     <string name="player_catchup_badge">Catch-up</string>
     <string name="player_catchup_options">Catch-up</string>
-    <string name="player_channel_list_hint">Изберете канал за моментално префрлање. Назад ја затвора листата.</string>
     <string name="player_channel_list_title">Канали (%1$d)</string>
     <string name="player_channel_not_found">Каналот не е најден</string>
     <string name="player_channel_selected">Сега</string>
@@ -179,7 +170,6 @@
     <string name="player_jump_to_live_short">ВО ЖИВО</string>
     <string name="player_last_channel_action">Последен канал</string>
     <string name="player_no_last_channel">Сè уште нема претходен канал</string>
-    <string name="player_last_group_hint">Вратете се на последната група во живо што ја разгледувавте.</string>
     <string name="player_last_group_label">Последно: %1$s</string>
     <string name="player_live_buffer_depth">Бафер %1$s</string>
     <string name="player_live_buffer_end">Крај на живото</string>
@@ -263,7 +253,6 @@
     <string name="player_up_next">Следува</string>
     <string name="player_variants_short">Варијанти</string>
     <string name="player_video_quality">Квалитет на видео</string>
-    <string name="series_seasons">Сезони</string>
     <string name="settings_recording_status_recording">Снимање</string>
     <string name="time_range_format">%1$s – %2$s</string>
 
@@ -380,12 +369,6 @@
     <string name="player_subtitle_source_stream">Пренос</string>
     <string name="player_live_translation_unavailable">Преводот во живо не е достапен: %1$s</string>
     <string name="player_live_translation_service_error">грешка на услугата</string>
-    <string name="player_seasons_count">Сезони: %1$d</string>
-    <string name="player_episodes_count">Епизоди: %1$d</string>
-    <string name="player_now_on_episode">Сега: %1$s</string>
-    <string name="player_season_picker_hint">Изберете сезона, па одете надесно за епизодите.</string>
-    <string name="player_season_episodes_ready">Епизоди подготвени за репродукција: %1$d</string>
-    <string name="player_episode_number">Епизода %1$d</string>
     <string name="player_diagnostics_ffmpeg_available">Достапно</string>
     <string name="player_diagnostics_ffmpeg_available_version">Достапно (%1$s)</string>
     <string name="player_diagnostics_ffmpeg_unavailable">Недостапно</string>

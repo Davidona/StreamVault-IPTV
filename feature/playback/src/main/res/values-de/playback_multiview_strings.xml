@@ -38,13 +38,6 @@
     <string name="multiview_policy_maximum">Maximal</string>
     <string name="multiview_policy_blocked">Standby-Steckplatz</string>
     <string name="multiview_telemetry_snapshot">%1$d aktiv • %2$d Standby • %3$d Pufferung • %4$d Fehler</string>
-    <string name="multiview_telemetry_detail">%1$d insgesamt verworfen • +%2$d zuletzt • Last %3$d • %4$s thermisch</string>
-    <string name="multiview_thermal_unknown">Unbekannt</string>
-    <string name="multiview_thermal_normal">Normal</string>
-    <string name="multiview_thermal_light">Licht</string>
-    <string name="multiview_thermal_moderate">Mittel</string>
-    <string name="multiview_thermal_severe">Schwerwiegend</string>
-    <string name="multiview_thermal_critical">Kritisch</string>
     <string name="multiview_low_memory_warning">Der Speicherdruck ist hoch. Zusätzliche Steckplätze bleiben im Standby-Modus, bis sich die Wiedergabe stabilisiert.</string>
     <string name="multiview_controls_title">Steuerung für geteilten Bildschirm</string>
     <string name="multiview_standby_active">Standby aktiv</string>

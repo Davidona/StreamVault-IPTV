@@ -20,7 +20,6 @@
     <string name="category_pinned">%1$s سنجاق شد.</string>
     <string name="category_unpinned">%1$s از سنجاق خارج شد.</string>
     <string name="action_cancel">لغو</string>
-    <string name="action_move">انتقال</string>
     <string name="action_save">ذخیره</string>
     <string name="action_split">تقسیم</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
@@ -106,9 +105,7 @@
     <string name="home_quick_filters_all">همه</string>
     <string name="home_quick_filters_button">فیلترهای سریع</string>
     <string name="home_quick_filters_empty">هنوز فیلتر سریعی ذخیره نشده است. یکی اضافه کنید تا جستجوهای دسته همیشه در دسترس باشند.</string>
-    <string name="home_quick_filters_hide">پنهان کردن</string>
     <string name="home_quick_filters_manual_search">جستجوی دستی: %1$s</string>
-    <string name="home_quick_filters_show">نمایش</string>
     <string name="home_quick_filters_showing_all">نمایش همه دسته‌ها</string>
     <string name="home_quick_filters_title">فیلترهای سریع</string>
     <string name="home_recent_channels_hint">برای ساخت فهرست موارد اخیر در اینجا، چند کانال زنده تماشا کنید</string>
@@ -329,7 +326,6 @@
     <string name="live_category_order_personal">دسته‌های شخصی</string>
     <string name="live_category_order_pinned">دسته‌های سنجاق‌شده</string>
     <string name="live_category_order_other">دسته‌های ارائه‌دهنده</string>
-    <string name="live_category_order_saved">ترتیب دسته‌ها ذخیره شد</string>
     <string name="live_category_order_save_failed">ذخیره ترتیب دسته‌ها ممکن نشد. دوباره تلاش کنید.</string>
     <string name="live_category_order_favorites">علاقه‌مندی‌ها</string>
     <string name="live_category_order_recent">اخیر</string>
@@ -360,7 +356,6 @@
     <string name="home_recent_ordering_hint">کانال‌ها بر اساس آخرین زمان تماشا مرتب می‌شوند و تازه‌ترین مورد اول است. با تماشای یک کانال، به بالای فهرست می‌آید.</string>
     <string name="live_parental_pin_not_set">پین کنترل والدین تنظیم نشده است. برای باز کردن محتوای محافظت‌شده، از تنظیمات &gt; حریم خصوصی یک پین بسازید.</string>
     <string name="live_parental_pin_locked_out">تعداد پین‌های نادرست بیش از حد است. %1$d دقیقه دیگر دوباره امتحان کنید.</string>
-    <string name="epg_updated_minutes_ago">%1$d دقیقه پیش</string>
     <string name="epg_source_combined_m3u">منبع ترکیبی</string>
     <string name="epg_source_m3u_playlist">فهرست پخش M3U</string>
     <string name="live_source_playlist">لیست پخش</string>
@@ -385,15 +380,9 @@
     <string name="home_msg_category_unlocked">قفل «%1$s» باز شد</string>
     <string name="home_msg_lock_failed">به‌روزرسانی قفل دسته ممکن نبود</string>
     <string name="home_msg_category_hidden">دسته «%1$s» پنهان شد</string>
-    <string name="home_reorder_hint_dragging">بالا/پایین برای جابه‌جایی.\nتأیید برای رها کردن.</string>
-    <string name="home_reorder_hint_idle">تأیید برای برداشتن کانال.</string>
     <string name="category_row_see_all">نمایش همه</string>
     <string name="badge_recording">ضبط</string>
     <string name="badge_scheduled">زمان‌بندی‌شده</string>
-    <string name="category_rename_title">تغییر نام دسته</string>
-    <string name="category_name_hint">نام دسته</string>
-    <string name="category_delete_title">حذف دسته</string>
-    <string name="category_delete_message">این عمل قابل بازگشت نیست.</string>
     <string name="epg_source_xtream">Xtream Codes</string>
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>

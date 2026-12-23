@@ -42,7 +42,6 @@
     <string name="category_pinned">Připnuto %1$s.</string>
     <string name="category_unpinned">Odepnuto %1$s.</string>
     <string name="action_cancel">Zrušit</string>
-    <string name="action_move">POHYBOVAT</string>
     <string name="action_save">Uložit</string>
     <string name="action_split">ROZDĚLIT</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
@@ -107,9 +106,7 @@
     <string name="home_quick_filters_all">Vše</string>
     <string name="home_quick_filters_button">Rychlé filtry</string>
     <string name="home_quick_filters_empty">Zatím nemáte žádné uložené rychlé filtry. Přidejte jeden, abyste měli vyhledávání kategorií po ruce.</string>
-    <string name="home_quick_filters_hide">Skrýt</string>
     <string name="home_quick_filters_manual_search">Ruční hledání: %1$s</string>
-    <string name="home_quick_filters_show">Zobrazit</string>
     <string name="home_quick_filters_showing_all">Zobrazeny všechny kategorie</string>
     <string name="home_quick_filters_title">Rychlé filtry</string>
     <string name="home_recent_channels_hint">Sledujte několik živých kanálů, aby se zde vytvořil seznam nedávných</string>
@@ -329,7 +326,6 @@
     <string name="live_category_order_personal">Osobní kategorie</string>
     <string name="live_category_order_pinned">Připnuté kategorie</string>
     <string name="live_category_order_other">Kategorie poskytovatele</string>
-    <string name="live_category_order_saved">Pořadí kategorií uloženo</string>
     <string name="live_category_order_save_failed">Pořadí kategorií se nepodařilo uložit. Zkuste to znovu.</string>
     <string name="live_category_order_favorites">Oblíbené</string>
     <string name="live_category_order_recent">Nedávné</string>
@@ -360,7 +356,6 @@
     <string name="home_recent_ordering_hint">Kanály jsou seřazeny podle posledního sledování, nejnovější jsou nahoře. Sledováním kanálu se přesune na začátek.</string>
     <string name="live_parental_pin_not_set">Rodičovský PIN není nastaven. Vytvořte ho v Nastavení &gt; Soukromí, abyste mohli otevřít chráněný obsah.</string>
     <string name="live_parental_pin_locked_out">Příliš mnoho chybných PINů. Zkuste to znovu za %1$d min.</string>
-    <string name="epg_updated_minutes_ago">před %1$d min</string>
     <string name="epg_source_combined_m3u">Kombinovaný zdroj</string>
     <string name="epg_source_m3u_playlist">Playlist M3U</string>
     <string name="live_source_playlist">Playlist</string>
@@ -385,15 +380,9 @@
     <string name="home_msg_category_unlocked">„%1$s“ odemčeno</string>
     <string name="home_msg_lock_failed">Zámek kategorie se nepodařilo aktualizovat</string>
     <string name="home_msg_category_hidden">Kategorie „%1$s“ byla skryta</string>
-    <string name="home_reorder_hint_dragging">NAHORU/DOLŮ pro přesun.\nOK pro položení.</string>
-    <string name="home_reorder_hint_idle">OK pro uchopení kanálu.</string>
     <string name="category_row_see_all">Zobrazit vše</string>
     <string name="badge_recording">Nahrávání</string>
     <string name="badge_scheduled">Naplánováno</string>
-    <string name="category_rename_title">Přejmenovat kategorii</string>
-    <string name="category_name_hint">Název kategorie</string>
-    <string name="category_delete_title">Smazat kategorii</string>
-    <string name="category_delete_message">Tuto akci nelze vrátit zpět.</string>
     <string name="epg_source_xtream">Xtream Codes</string>
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>

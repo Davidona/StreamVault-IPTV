@@ -37,13 +37,6 @@
     <string name="multiview_policy_maximum">Maksimum</string>
     <string name="multiview_policy_blocked">Slot Sedia</string>
     <string name="multiview_telemetry_snapshot">%1$d aktif • %2$d sedia • %3$d penimbalan • %4$d ralat</string>
-    <string name="multiview_telemetry_detail">%1$d jumlah digugurkan • +%2$d terkini • beban %3$d • %4$s terma</string>
-    <string name="multiview_thermal_unknown">Tidak diketahui</string>
-    <string name="multiview_thermal_normal">Normal</string>
-    <string name="multiview_thermal_light">Ringan</string>
-    <string name="multiview_thermal_moderate">Sederhana</string>
-    <string name="multiview_thermal_severe">Teruk</string>
-    <string name="multiview_thermal_critical">Kritikal</string>
     <string name="multiview_low_memory_warning">Tekanan memori tinggi. Slot tambahan kekal dalam mod sedia sehingga main balik stabil.</string>
     <string name="multiview_controls_title">Kawalan Skrin Terbahagi</string>
     <string name="multiview_standby_active">Siap sedia aktif</string>

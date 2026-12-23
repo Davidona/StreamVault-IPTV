@@ -20,7 +20,6 @@
     <string name="category_pinned">Na-pin ang %1$s.</string>
     <string name="category_unpinned">Na-unpin ang %1$s.</string>
     <string name="action_cancel">Kanselahin</string>
-    <string name="action_move">ILIPAT</string>
     <string name="action_save">I-save</string>
     <string name="action_split">HATIIN</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
@@ -106,9 +105,7 @@
     <string name="home_quick_filters_all">Lahat</string>
     <string name="home_quick_filters_button">Mga quick filter</string>
     <string name="home_quick_filters_empty">Wala pang naka-save na quick filter. Magdagdag ng isa para laging madaling ma-access ang mga paghahanap sa kategorya.</string>
-    <string name="home_quick_filters_hide">Itago</string>
     <string name="home_quick_filters_manual_search">Manu-manong paghahanap: %1$s</string>
-    <string name="home_quick_filters_show">Ipakita</string>
     <string name="home_quick_filters_showing_all">Ipinapakita ang lahat ng kategorya</string>
     <string name="home_quick_filters_title">Mga quick filter</string>
     <string name="home_recent_channels_hint">Manood ng ilang live channel para bumuo ng listahan ng mga kamakailan dito</string>
@@ -329,7 +326,6 @@
     <string name="live_category_order_personal">Mga personal na kategorya</string>
     <string name="live_category_order_pinned">Mga naka-pin na kategorya</string>
     <string name="live_category_order_other">Mga kategorya ng provider</string>
-    <string name="live_category_order_saved">Na-save ang ayos ng mga kategorya</string>
     <string name="live_category_order_save_failed">Hindi ma-save ang ayos ng mga kategorya. Subukan muli.</string>
     <string name="live_category_order_favorites">Mga paborito</string>
     <string name="live_category_order_recent">Kamakailan</string>
@@ -360,7 +356,6 @@
     <string name="home_recent_ordering_hint">Inayos ang mga channel ayon sa pinakahuling panonood, at nauuna ang pinakabago. Kapag nanood ka ng channel, mapupunta ito sa itaas.</string>
     <string name="live_parental_pin_not_set">Walang nakatakdang parental PIN. Gumawa nito sa Mga Setting &gt; Privacy para mabuksan ang protektadong content.</string>
     <string name="live_parental_pin_locked_out">Masyadong maraming maling PIN. Subukang muli pagkalipas ng %1$d min.</string>
-    <string name="epg_updated_minutes_ago">%1$d min ang nakalipas</string>
     <string name="epg_source_combined_m3u">Combined source</string>
     <string name="epg_source_m3u_playlist">M3U Playlist</string>
     <string name="live_source_playlist">Playlist</string>
@@ -385,15 +380,9 @@
     <string name="home_msg_category_unlocked">Na-unlock ang “%1$s”</string>
     <string name="home_msg_lock_failed">Hindi ma-update ang lock ng kategorya</string>
     <string name="home_msg_category_hidden">Itinago ang kategoryang “%1$s”</string>
-    <string name="home_reorder_hint_dragging">PATAAS/PABABA para ilipat.\nOK para ibaba.</string>
-    <string name="home_reorder_hint_idle">OK para hawakan ang channel.</string>
     <string name="category_row_see_all">Tingnan lahat</string>
     <string name="badge_recording">Recording</string>
     <string name="badge_scheduled">Naka-iskedyul</string>
-    <string name="category_rename_title">Palitan ang pangalan ng kategorya</string>
-    <string name="category_name_hint">Pangalan ng kategorya</string>
-    <string name="category_delete_title">I-delete ang kategorya</string>
-    <string name="category_delete_message">Hindi na maibabalik ang pagkilos na ito.</string>
     <string name="epg_source_xtream">Xtream Codes</string>
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>

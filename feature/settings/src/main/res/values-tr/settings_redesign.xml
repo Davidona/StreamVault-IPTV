@@ -137,7 +137,6 @@
     <string name="settings_combined_add">Ekle</string>
     <string name="settings_combined_section_title">Birleşik kaynaklar</string>
     <string name="settings_combined_section_description">Birden fazla sağlayıcıyı tek kaynak olarak izleyin.</string>
-    <string name="settings_combined_none">Henüz birleşik kaynak yok.</string>
     <string name="settings_combined_playlist_fallback">Sağlayıcı %1$d</string>
     <string name="settings_combined_options">Seçenekler</string>
     <string name="settings_combined_options_title">%1$s için seçenekler</string>

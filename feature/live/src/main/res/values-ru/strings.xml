@@ -42,7 +42,6 @@
     <string name="category_pinned">Закреплено: %1$s.</string>
     <string name="category_unpinned">Откреплено: %1$s.</string>
     <string name="action_cancel">Отмена</string>
-    <string name="action_move">ПЕРЕМЕСТИТЬ</string>
     <string name="action_save">Сохранить</string>
     <string name="action_split">РАЗДЕЛИТЬ</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
@@ -107,9 +106,7 @@
     <string name="home_quick_filters_all">Все</string>
     <string name="home_quick_filters_button">Быстрые фильтры</string>
     <string name="home_quick_filters_empty">Пока нет сохранённых быстрых фильтров. Добавьте один, чтобы держать поиск по категориям под рукой.</string>
-    <string name="home_quick_filters_hide">Скрыть</string>
     <string name="home_quick_filters_manual_search">Ручной поиск: %1$s</string>
-    <string name="home_quick_filters_show">Показать</string>
     <string name="home_quick_filters_showing_all">Показаны все категории</string>
     <string name="home_quick_filters_title">Быстрые фильтры</string>
     <string name="home_recent_channels_hint">Посмотрите несколько прямых каналов, чтобы сформировать здесь список недавних</string>
@@ -330,7 +327,6 @@
     <string name="live_category_order_personal">Личные категории</string>
     <string name="live_category_order_pinned">Закреплённые категории</string>
     <string name="live_category_order_other">Категории провайдера</string>
-    <string name="live_category_order_saved">Порядок категорий сохранён</string>
     <string name="live_category_order_save_failed">Не удалось сохранить порядок категорий. Повторите попытку.</string>
     <string name="live_category_order_favorites">Избранное</string>
     <string name="live_category_order_recent">Недавние</string>
@@ -361,7 +357,6 @@
     <string name="home_recent_ordering_hint">Каналы расположены по времени последнего просмотра: недавно просмотренные — сверху. При просмотре канал перемещается в начало списка.</string>
     <string name="live_parental_pin_not_set">Родительский PIN-код не задан. Создайте его в разделе Настройки &gt; Конфиденциальность, чтобы открыть защищённый контент.</string>
     <string name="live_parental_pin_locked_out">Слишком много неверных PIN-кодов. Повторите попытку через %1$d мин.</string>
-    <string name="epg_updated_minutes_ago">%1$d мин назад</string>
     <string name="epg_source_combined_m3u">Объединённый источник</string>
     <string name="epg_source_m3u_playlist">Плейлист M3U</string>
     <string name="live_source_playlist">Плейлист</string>
@@ -386,15 +381,9 @@
     <string name="home_msg_category_unlocked">«%1$s» разблокирована</string>
     <string name="home_msg_lock_failed">Не удалось обновить блокировку категории</string>
     <string name="home_msg_category_hidden">Категория «%1$s» скрыта</string>
-    <string name="home_reorder_hint_dragging">ВВЕРХ/ВНИЗ — переместить.\nOK — поставить.</string>
-    <string name="home_reorder_hint_idle">OK — взять канал.</string>
     <string name="category_row_see_all">Показать все</string>
     <string name="badge_recording">Запись</string>
     <string name="badge_scheduled">Запланировано</string>
-    <string name="category_rename_title">Переименовать категорию</string>
-    <string name="category_name_hint">Название категории</string>
-    <string name="category_delete_title">Удалить категорию</string>
-    <string name="category_delete_message">Это действие нельзя отменить.</string>
     <string name="epg_source_xtream">Xtream Codes</string>
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>

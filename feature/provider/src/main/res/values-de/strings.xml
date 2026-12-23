@@ -9,15 +9,10 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">Anbieter hinzufügen</string>
     <string name="setup_edit_provider">Anbieter bearbeiten</string>
-    <string name="setup_update_desc">Aktualisieren Sie die Angaben Ihres IPTV-Anbieters</string>
-    <string name="setup_add_desc">Füge deinen IPTV-Anbieter hinzu</string>
-    <string name="setup_shell_eyebrow">Anbieter-Onboarding</string>
     <string name="setup_shell_subtitle">Xtream, Stalker, M3U oder Jellyfin. Später in den Einstellungen ändern.</string>
     <string name="setup_form_subtitle">Wähle eine Quelle, gib die Details ein und fahre fort. Du kannst sie später in den Einstellungen verwalten.</string>
     <string name="setup_source_type_label">Quelltyp</string>
-    <string name="setup_info_xtream_title">Xtream verwenden, wenn Zugangsdaten vorhanden sind</string>
     <string name="setup_info_xtream_body">Ideal für Server, Benutzer und Passwort.</string>
-    <string name="setup_info_m3u_title">M3U für URL- oder dateibasierte Playlists verwenden</string>
     <string name="setup_info_m3u_body">Verwenden Sie einen Playlist-Link oder importieren Sie eine lokale Datei.</string>
     <string name="setup_xtream">Xtream-Codes</string>
     <string name="setup_m3u">M3U-Playlist</string>
@@ -50,7 +45,6 @@
     <string name="setup_m3u_hint">M3U-URL</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">Datei</string>
-    <string name="setup_choose_file">Wählen Sie M3U-Datei</string>
     <string name="setup_file_replace_hint">Drücken, um Datei zu ersetzen</string>
     <string name="setup_file_select_title">Wählen Sie M3U-Datei</string>
     <string name="setup_file_browse_hint">Durchsuchen Sie den lokalen Speicher oder USB</string>
@@ -58,7 +52,6 @@
     <string name="setup_file_import_storage_full">Der Speicher ist voll. Geben Sie Speicherplatz frei und versuchen Sie es erneut.</string>
     <string name="setup_validating">Validierung...</string>
     <string name="setup_add">Playlist hinzufügen</string>
-    <string name="badge_beta">Beta</string>
     <string name="settings_restore_subtitle">Backup-Datei auswählen oder ein Backup mit StreamVault aus einem Dateimanager öffnen.</string>
     <string name="setup_discard_draft_body">Diese Anbietereinrichtung ist unvollständig. Zurückgehen und den aktuellen Entwurf verwerfen?</string>
     <string name="setup_discard_draft_cancel">Weiter bearbeiten</string>
@@ -69,7 +62,6 @@
     <string name="setup_stalker">Stalker</string>
     <string name="settings_drive_signin">Bei Google Drive anmelden</string>
     <string name="settings_drive_pull">Von Drive wiederherstellen</string>
-    <string name="setup_import_from_drive">Aus Drive importieren</string>
     <string name="setup_backup_none_found">Hier wurden keine Sicherungen gefunden. Vor einer Neuinstallation gespeicherte Sicherungen werden eventuell nicht angezeigt. Suche die Datei, stelle sie aus Google Drive wieder her oder öffne die Sicherungsdatei über einen Dateimanager mit StreamVault.</string>
     <string name="setup_backup_browse">Dateien durchsuchen</string>
     <string name="setup_phone_pairing_title">Vom Telefon hinzufügen</string>
@@ -117,7 +109,6 @@
     <string name="stalker_verification_inconclusive_title">Live-TV konnte nicht überprüft werden</string>
     <string name="stalker_verification_inconclusive_body">Der Anbieter hat deine Anmeldung akzeptiert, aber die Prüfung von Live-TV wurde nicht abgeschlossen. Du kannst den Anbieter mit ausstehender Prüfung speichern; er bleibt inaktiv, bis eine Synchronisierung bestätigt, dass Live-TV wiedergegeben werden kann.</string>
     <string name="stalker_transport_go_back">Zurück</string>
-    <string name="stalker_transport_connect_anyway">Trotzdem verbinden</string>
     <string name="stalker_save_without_verification">Ohne Überprüfung speichern</string>
 
     <string name="setup_stalker_catalog_title">Film- und Serienkatalog</string>

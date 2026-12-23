@@ -42,13 +42,6 @@
     <string name="multiview_policy_maximum">أقصى</string>
     <string name="multiview_policy_blocked">فتحة في وضع الاستعداد</string>
     <string name="multiview_telemetry_snapshot">%1$d نشطة • %2$d في وضع الاستعداد • %3$d في التخزين المؤقت • %4$d أخطاء</string>
-    <string name="multiview_telemetry_detail">%1$d متوقف إجمالًا • +%2$d حديثًا • الحمل %3$d • الحرارة %4$s</string>
-    <string name="multiview_thermal_unknown">غير معروف</string>
-    <string name="multiview_thermal_normal">عادي</string>
-    <string name="multiview_thermal_light">خفيف</string>
-    <string name="multiview_thermal_moderate">متوسط</string>
-    <string name="multiview_thermal_severe">شديد</string>
-    <string name="multiview_thermal_critical">حرج</string>
     <string name="multiview_low_memory_warning">الضغط على الذاكرة مرتفع. تبقى الفتحات الإضافية في وضع الاستعداد حتى يستقر التشغيل.</string>
     <string name="multiview_controls_title">عناصر تحكم الشاشة المقسّمة</string>
     <string name="multiview_standby_active">وضع الاستعداد نشط</string>

@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">डेटा सिंक हो रहा है...</string>
     <string name="settings_providers">प्रोवाइडर</string>
     <string name="settings_playback">प्लेबैक</string>
-    <string name="settings_browsing">ब्राउज़िंग</string>
     <string name="settings_privacy">गोपनीयता</string>
     <string name="settings_recording_title">रिकॉर्डिंग</string>
     <string name="settings_backup_restore">बैकअप और पुनर्स्थापना</string>
@@ -490,13 +489,11 @@
     <string name="settings_category_status_locked">लॉक</string>
     <string name="settings_category_status_unlocked">अनलॉक</string>
     <string name="settings_category_status_auto_locked">स्वतः लॉक</string>
-    <string name="settings_category_status_hidden">छिपी</string>
     <string name="settings_unhide_category">दिखाएँ</string>
     <string name="settings_category_hidden_in">%1$s में छिपी हुई</string>
     <string name="settings_hide_category">छिपाएँ</string>
     <string name="settings_hide_all_categories">सभी छिपाएँ</string>
     <string name="settings_unhide_all_categories">सभी दिखाएँ</string>
-    <string name="parental_group_auto_protected">वयस्क श्रेणी (स्वतः सुरक्षित)</string>
     <string name="parental_group_back">वापस</string>
     <string name="settings_category_controls_empty">इस खोज से कोई श्रेणी मेल नहीं खाती।</string>
     <string name="settings_update_auto_check">स्वचालित रूप से अपडेट जाँचें</string>
@@ -608,12 +605,6 @@
     <string name="nav_downloads">डाउनलोड</string>
     <string name="nav_plugins">प्लगइन</string>
     <string name="nav_settings">सेटिंग्स</string>
-    <string name="settings_overview_title">नियंत्रण केंद्र</string>
-    <string name="settings_overview_subtitle">एक नज़र में अपने प्रोवाइडर, सुरक्षा और प्लेबैक सेटअप की समीक्षा करें।</string>
-    <string name="settings_overview_provider_label">प्रोवाइडर</string>
-    <string name="settings_overview_count_label">स्रोत</string>
-    <string name="settings_overview_protection_label">सुरक्षा</string>
-    <string name="settings_overview_language_label">भाषा</string>
     <string name="settings_top_navigation_dialog_title">शीर्ष नेविगेशन अनुकूलित करें</string>
     <string name="settings_top_navigation_dialog_subtitle">चुनें कि कौन-से टैब दिखें और उन्हें अपनी इच्छानुसार क्रम में लगाएँ। सेटिंग्स हमेशा उपलब्ध रहती हैं।</string>
     <string name="settings_top_navigation_landing_note">केवल दिखने वाले टैब ही शुरुआती लैंडिंग स्क्रीन के रूप में उपयोग किए जा सकते हैं।</string>
@@ -731,8 +722,6 @@
     <string name="settings_backup_usb_subtitle">कनेक्टेड USB ड्राइव पर बैकअप सहेजें।</string>
     <string name="settings_restore_usb_data">USB से इंपोर्ट करें</string>
     <string name="settings_restore_usb_subtitle">कनेक्टेड USB ड्राइव से बैकअप पुनर्स्थापित करें।</string>
-    <string name="settings_drive_section_title">Google Drive बैकअप</string>
-    <string name="settings_drive_section_subtitle">अपना StreamVault कॉन्फ़िगरेशन निजी Drive फ़ोल्डर में भेजें और वहाँ से लाएँ।</string>
     <string name="settings_drive_signin">Google Drive में साइन इन करें</string>
     <string name="settings_drive_signin_description">क्लाउड बैकअप चालू करने के लिए Google खाता कनेक्ट करें।</string>
     <string name="settings_drive_push">Drive पर भेजें</string>
@@ -810,7 +799,6 @@
     <string name="settings_drive_choose_backup_title">Drive बैकअप चुनें</string>
     <string name="settings_drive_manage_subtitle">केवल वे स्नैपशॉट हटाएँ जिनकी अब ज़रूरत नहीं है।</string>
     <string name="settings_drive_manage_title">सहेजे गए Drive बैकअप</string>
-    <string name="settings_providers_subtitle">अपने IPTV स्रोत बदलें, सिंक करें, संपादित करें और उनकी समस्याएँ हल करें।</string>
     <string name="settings_opensubtitles_title">OpenSubtitles</string>
     <string name="settings_opensubtitles_description">एनोनिमस एक्सेस इस ऐप की OpenSubtitles सेटिंग्स पर निर्भर करता है। अपने खाते की डाउनलोड सीमा उपयोग करने के लिए वैकल्पिक रूप से साइन इन करें।</string>
     <string name="settings_opensubtitles_connect">खाता कनेक्ट करें (वैकल्पिक)</string>
@@ -884,7 +872,6 @@
     <string name="settings_auto_sync_last_epg">गाइड का अंतिम सफल रीफ़्रेश</string>
     <string name="settings_auto_sync_next_due">अगला रीफ़्रेश कब होगा (अनुमानित)</string>
     <string name="settings_auto_sync_overdue">अभी देय है; स्थितियाँ अनुकूल होने पर चलेगा</string>
-    <string name="settings_auto_sync_last_check">अंतिम स्वचालित जाँच</string>
     <string name="settings_auto_sync_save_failed">स्वचालित सिंक सेटिंग्स सहेजी नहीं जा सकीं। फिर कोशिश करें।</string>
     <string name="settings_auto_sync_configure">स्वचालित सिंक कॉन्फ़िगर करें</string>
     <string name="settings_auto_sync_frequency_heading">रीफ़्रेश आवृत्ति</string>

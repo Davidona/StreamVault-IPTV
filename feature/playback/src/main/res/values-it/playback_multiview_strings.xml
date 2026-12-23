@@ -39,13 +39,6 @@
     <string name="multiview_policy_maximum">Massimo</string>
     <string name="multiview_policy_blocked">Slot di attesa</string>
     <string name="multiview_telemetry_snapshot">%1$d attivo • %2$d standby • %3$d buffering • %4$d errori</string>
-    <string name="multiview_telemetry_detail">%1$d cadute totali • +%2$d recenti • carico %3$d • %4$s termico</string>
-    <string name="multiview_thermal_unknown">Sconosciuto</string>
-    <string name="multiview_thermal_normal">Normale</string>
-    <string name="multiview_thermal_light">Luce</string>
-    <string name="multiview_thermal_moderate">Moderato</string>
-    <string name="multiview_thermal_severe">Grave</string>
-    <string name="multiview_thermal_critical">Critico</string>
     <string name="multiview_low_memory_warning">La memoria è quasi esaurita. Gli slot extra restano in standby finché la riproduzione non si stabilizza.</string>
     <string name="multiview_controls_title">Controlli schermo diviso</string>
     <string name="multiview_standby_active">Standby attivo</string>

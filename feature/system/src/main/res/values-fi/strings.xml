@@ -66,7 +66,6 @@
     <string name="torrent_cache_clear_failed">Väliaikaisen välimuistin tyhjentäminen epäonnistui.</string>
     <string name="torrent_cache_cleared">Väliaikainen välimuisti tyhjennetty.</string>
     <string name="extensions_title">Laajennukset</string>
-    <string name="plugins_section_description">Lisää ominaisuuksia StreamVaultiin kumppani-Android-sovelluksilla.</string>
     <string name="plugins_install_url">Asenna liitännäinen URL-osoitteesta</string>
     <string name="plugins_install_file">Asenna liitännäisen APK</string>
     <string name="plugins_install_hint">Käytä APK-tiedostoa tai suoraa APK-latauslinkkiä. Stremio-yhteensopivien lisäosien manifestin URL-osoitteissa käytä Stremio-lisäosat-välilehteä.</string>

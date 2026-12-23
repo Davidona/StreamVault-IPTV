@@ -9,15 +9,10 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">제공업체 추가</string>
     <string name="setup_edit_provider">제공업체 수정</string>
-    <string name="setup_update_desc">IPTV 제공업체 정보를 업데이트하세요</string>
-    <string name="setup_add_desc">IPTV 제공업체를 추가하세요</string>
-    <string name="setup_shell_eyebrow">제공업체 설정</string>
     <string name="setup_shell_subtitle">Xtream, Stalker, M3U 또는 Jellyfin. 나중에 설정에서 수정하거나 교체할 수 있습니다.</string>
     <string name="setup_form_subtitle">소스를 선택하고 정보를 입력한 뒤 계속하세요. 나중에 설정에서 관리할 수 있습니다.</string>
     <string name="setup_source_type_label">소스 유형</string>
-    <string name="setup_info_xtream_title">자격 증명이 있으면 Xtream을 사용하세요</string>
     <string name="setup_info_xtream_body">서버, 사용자명, 비밀번호가 있을 때 최적.</string>
-    <string name="setup_info_m3u_title">URL 또는 파일 기반 재생목록에는 M3U 사용</string>
     <string name="setup_info_m3u_body">재생목록 링크를 사용하거나 로컬 파일을 가져오세요.</string>
     <string name="setup_xtream">Xtream Codes</string>
     <string name="setup_m3u">M3U 재생목록</string>
@@ -50,7 +45,6 @@
     <string name="setup_m3u_hint">M3U URL</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">파일</string>
-    <string name="setup_choose_file">M3U 파일 선택</string>
     <string name="setup_file_replace_hint">눌러서 파일 교체</string>
     <string name="setup_file_select_title">M3U 파일 선택</string>
     <string name="setup_file_browse_hint">로컬 저장소 또는 USB 탐색</string>
@@ -58,7 +52,6 @@
     <string name="setup_file_import_storage_full">저장 공간이 부족합니다. 공간을 확보한 뒤 다시 가져오세요.</string>
     <string name="setup_validating">검증 중...</string>
     <string name="setup_add">재생목록 추가</string>
-    <string name="badge_beta">베타</string>
     <string name="settings_restore_subtitle">백업 파일을 선택하거나 파일 관리자에서 StreamVault로 백업을 여세요.</string>
     <string name="setup_discard_draft_body">이 공급자 설정이 불완전합니다. 돌아가서 현재 초안을 잃으시겠습니까?</string>
     <string name="setup_discard_draft_cancel">계속 편집</string>
@@ -69,7 +62,6 @@
     <string name="setup_stalker">Stalker</string>
     <string name="settings_drive_signin">Google Drive에 로그인</string>
     <string name="settings_drive_pull">Drive에서 복원</string>
-    <string name="setup_import_from_drive">Drive에서 가져오기</string>
     <string name="setup_backup_none_found">백업을 찾지 못했습니다. 재설치 전에 저장한 백업은 목록에 나타나지 않을 수 있습니다. 파일을 찾아보거나 Google Drive에서 복원하거나 파일 관리자에서 StreamVault로 백업 파일을 여세요.</string>
     <string name="setup_backup_browse">파일 찾아보기</string>
     <string name="setup_phone_pairing_title">휴대폰에서 추가</string>
@@ -117,7 +109,6 @@
     <string name="stalker_verification_inconclusive_title">실시간 TV를 확인할 수 없습니다</string>
     <string name="stalker_verification_inconclusive_body">제공업체가 로그인을 승인했지만 실시간 TV 확인이 완료되지 않았습니다. 확인 대기 상태로 저장할 수 있으며, 동기화에서 재생 가능한 실시간 TV가 확인될 때까지 비활성 상태로 유지됩니다.</string>
     <string name="stalker_transport_go_back">뒤로</string>
-    <string name="stalker_transport_connect_anyway">그래도 연결</string>
     <string name="stalker_save_without_verification">확인 없이 저장</string>
 
     <string name="setup_stalker_catalog_title">영화 및 시리즈 카탈로그</string>

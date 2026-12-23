@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="extensions_title">Extensions</string>
-    <string name="plugins_section_description">Add features to StreamVault with companion Android apps.</string>
     <string name="plugins_install_url">Install plugin from URL</string>
     <string name="plugins_install_file">Install plugin APK</string>
     <string name="plugins_refresh">Check installed plugins</string>

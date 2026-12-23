@@ -39,13 +39,6 @@
     <string name="multiview_policy_maximum">Максимално</string>
     <string name="multiview_policy_blocked">Слот у приправности</string>
     <string name="multiview_telemetry_snapshot">%1$d активних • %2$d у приправности • %3$d баферује • %4$d грешака</string>
-    <string name="multiview_telemetry_detail">%1$d укупно одбачених • +%2$d недавних • оптерећење %3$d • термички статус %4$s</string>
-    <string name="multiview_thermal_unknown">Непознато</string>
-    <string name="multiview_thermal_normal">Нормално</string>
-    <string name="multiview_thermal_light">Благо</string>
-    <string name="multiview_thermal_moderate">Умерено</string>
-    <string name="multiview_thermal_severe">Озбиљно</string>
-    <string name="multiview_thermal_critical">Критично</string>
     <string name="multiview_low_memory_warning">Притисак на меморију је висок. Додатни слотови остају у приправности док се репродукција не стабилизује.</string>
     <string name="multiview_controls_title">Контроле подељеног екрана</string>
     <string name="multiview_standby_active">Режим приправности је активан</string>

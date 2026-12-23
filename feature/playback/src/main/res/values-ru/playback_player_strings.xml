@@ -62,7 +62,6 @@
     <string name="player_cast">Трансляция</string>
     <string name="player_catchup_badge">Пересмотр</string>
     <string name="player_catchup_options">Просмотр назад</string>
-    <string name="player_channel_list_hint">Выберите канал, чтобы сразу переключиться. «Назад» закрывает список.</string>
     <string name="player_channel_list_title">Каналы (%1$d)</string>
     <string name="player_channel_not_found">Канал не найден</string>
     <string name="player_channel_selected">Сейчас</string>
@@ -125,7 +124,6 @@
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Последний канал</string>
     <string name="player_no_last_channel">Предыдущего канала пока нет</string>
-    <string name="player_last_group_hint">Вернуться к последней группе прямого эфира, которую вы просматривали.</string>
     <string name="player_last_group_label">Последняя: %1$s</string>
     <string name="player_live_buffer_depth">Буфер %1$s</string>
     <string name="player_live_buffer_end">Край прямого эфира</string>
@@ -200,7 +198,6 @@
     <string name="player_up_next">Далее</string>
     <string name="player_variants_short">Варианты</string>
     <string name="player_video_quality">Качество видео</string>
-    <string name="series_seasons">Сезоны</string>
     <string name="settings_recording_status_recording">Запись</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="player_subtitle_delay_hint">Отрицательные значения показывают субтитры раньше, положительные — позже.</string>
@@ -223,14 +220,12 @@
     <string name="player_chapter_title">Глава %1$d · %2$s</string>
     <string name="cast_disconnected">Сеанс трансляции отключён.</string>
     <string name="player_subtitle_search_change_language">Изменить язык</string>
-    <string name="player_close_controls">Закрыть управление</string>
     <string name="player_subtitle_search_download_count">%1$s загрузок</string>
     <string name="player_skip_outro">Пропустить финал</string>
     <string name="player_skip_opening">Пропустить заставку</string>
     <string name="player_subtitle_search_signed_in">Выберите субтитры, чтобы добавить их к этому видео.</string>
     <string name="player_skip_recap">Пропустить пересказ</string>
     <string name="player_subtitle_delay_later">Показывать субтитры на %1$d мс позже</string>
-    <string name="player_subtitle_invalid_file">Выберите допустимый файл субтитров .srt.</string>
     <string name="player_subtitle_unsupported_format">Выберите файл субтитров: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_search_all_languages">Все языки</string>
     <string name="player_subtitle_search_applied">Файл %1$s добавлен. Плеер загружает субтитры.</string>
@@ -243,32 +238,26 @@
     <string name="player_subtitle_search_no_results">Субтитры для этого названия и языка не найдены.</string>
     <string name="player_diagnostics_bandwidth_estimate">Пропускная способность сети</string>
     <string name="player_search_online_subtitles">Искать субтитры онлайн</string>
-    <string name="player_subtitle_search_languages_unavailable">Не удалось загрузить список языков.</string>
     <string name="player_subtitle_search_loading">Поиск в OpenSubtitles…</string>
     <string name="player_subtitle_delay_current">Текущая задержка: %1$+d мс</string>
     <string name="player_subtitle_load_from_device">Загрузить SRT с устройства</string>
     <string name="player_subtitle_search_languages_hint">Выберите язык, затем выберите версию.</string>
     <string name="player_rewind_10_seconds">Назад 10 с</string>
     <string name="player_vod_timeline">Шкала VOD</string>
-    <string name="player_chapter_count">Глав: %1$d</string>
     <string name="player_playback_settings">Настройки воспроизведения</string>
     <string name="player_subtitle_search_all_languages_hint">Показать все доступные языки</string>
-    <string name="player_close_chapters">Закрыть главы</string>
-    <string name="player_close_playback_settings">Закрыть настройки воспроизведения</string>
     <string name="player_diagnostics_frame_rate">Частота кадров</string>
     <string name="player_subtitle_search_signed_out">Можно искать без входа, если включён анонимный доступ. Войдите, чтобы использовать дневной лимит загрузок вашего аккаунта.</string>
     <string name="player_forward_10_seconds">Вперёд 10 с</string>
     <string name="player_subtitle_search_open_settings">Подключить аккаунт (необязательно)</string>
     <string name="player_chapters">Главы</string>
     <string name="epg_catchup_available_unknown">Доступен просмотр назад</string>
-    <string name="player_subtitle_search_downloading">Загрузка субтитров…</string>
     <string name="player_aspect_ratio">Соотношение сторон</string>
     <string name="player_subtitle_search_loading_languages">Загрузка языков…</string>
     <string name="player_previous_chapter">Предыдущая глава</string>
     <string name="player_subtitle_delay_reset">Сбросить задержку</string>
     <string name="player_subtitle_search_back_to_languages">Язык: %1$s</string>
     <string name="player_subtitle_delay_action">Задержка субтитров (%1$+d мс)</string>
-    <string name="player_subtitle_search_close">Закрыть</string>
     <string name="player_diagnostics_video_decoder_mode">Режим видеодекодера</string>
 
 
@@ -292,7 +281,6 @@
     <string name="player_recording_failure_output_too_slow">Место сохранения записи не успевало за прямой трансляцией.</string>
     <string name="player_recording_failure_separate_audio">Этот канал передаёт звук отдельно от изображения, поэтому его нельзя записать.</string>
 
-<string name="player_trakt_connect_required">Подключите Trakt в настройках</string>
 <string name="player_trakt_not_supported">Trakt отслеживает только фильмы и эпизоды.</string>
 <string name="player_trakt_no_match">Для этого названия не найдено точное совпадение в Trakt.</string>
 <string name="player_trakt_starting">Запуск отслеживания Trakt…</string>
@@ -394,12 +382,6 @@
     <string name="player_subtitle_source_stream">Поток</string>
     <string name="player_live_translation_unavailable">Перевод в реальном времени недоступен: %1$s</string>
     <string name="player_live_translation_service_error">ошибка службы</string>
-    <string name="player_seasons_count">Сезоны: %1$d</string>
-    <string name="player_episodes_count">Серии: %1$d</string>
-    <string name="player_now_on_episode">Сейчас: %1$s</string>
-    <string name="player_season_picker_hint">Выберите сезон, затем перейдите вправо к сериям.</string>
-    <string name="player_season_episodes_ready">Серий готово к воспроизведению: %1$d</string>
-    <string name="player_episode_number">Серия %1$d</string>
     <string name="player_diagnostics_ffmpeg_available">Доступно</string>
     <string name="player_diagnostics_ffmpeg_available_version">Доступно (%1$s)</string>
     <string name="player_diagnostics_ffmpeg_unavailable">Недоступно</string>

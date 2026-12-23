@@ -9,7 +9,6 @@
     <string name="player_subtitle_delay_later" tools:ignore="MissingTranslation">सबटाइटल %1$d ms बाद में दिखाएँ</string>
     <string name="player_subtitle_delay_reset" tools:ignore="MissingTranslation">देरी रीसेट करें</string>
     <string name="player_subtitle_loaded" tools:ignore="MissingTranslation">%1$s लोड हो गया। प्लेयर सबटाइटल लोड कर रहा है।</string>
-    <string name="player_subtitle_invalid_file" tools:ignore="MissingTranslation">मान्य .srt सबटाइटल फ़ाइल चुनें।</string>
     <string name="player_subtitle_unsupported_format">कोई सबटाइटल फ़ाइल चुनें: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large" tools:ignore="MissingTranslation">सबटाइटल फ़ाइलें 20 MB या उससे छोटी होनी चाहिए।</string>
     <string name="player_subtitle_load_failed" tools:ignore="MissingTranslation">यह सबटाइटल फ़ाइल लोड नहीं हो सकी।</string>
@@ -27,12 +26,9 @@
     <string name="player_subtitle_search_loading_languages" tools:ignore="MissingTranslation">भाषाएँ लोड हो रही हैं…</string>
     <string name="player_subtitle_search_back_to_languages" tools:ignore="MissingTranslation">भाषा: %1$s</string>
     <string name="player_subtitle_search_change_language" tools:ignore="MissingTranslation">भाषा बदलें</string>
-    <string name="player_subtitle_search_languages_unavailable" tools:ignore="MissingTranslation">भाषा सूची लोड नहीं हो सकी।</string>
     <string name="player_subtitle_search_download_count" tools:ignore="MissingTranslation">%1$s डाउनलोड</string>
     <string name="player_subtitle_search_release_unknown" tools:ignore="MissingTranslation">सामान्य रिलीज़</string>
-    <string name="player_subtitle_search_downloading" tools:ignore="MissingTranslation">सबटाइटल डाउनलोड हो रहा है…</string>
     <string name="player_subtitle_search_applied" tools:ignore="MissingTranslation">%1$s जोड़ा गया। प्लेयर सबटाइटल लोड कर रहा है।</string>
-    <string name="player_subtitle_search_close" tools:ignore="MissingTranslation">बंद करें</string>
     <plurals name="settings_timer_minutes">
             <item quantity="one">%1$d मिनट</item>
             <item quantity="other">%1$d मिनट</item>
@@ -73,20 +69,16 @@
     <string name="player_aspect_ratio_label">आस्पेक्ट %1$s</string>
     <string name="player_audio">ऑडियो</string>
     <string name="player_chapters">अध्याय</string>
-    <string name="player_chapter_count">%1$d अध्याय</string>
     <string name="player_chapter_label">अध्याय %1$d</string>
     <string name="player_chapter_selected">अध्याय %1$d, चयनित</string>
     <string name="player_chapter_title">अध्याय %1$d · %2$s</string>
-    <string name="player_close_chapters">अध्याय बंद करें</string>
     <string name="player_previous_chapter">पिछला अध्याय</string>
     <string name="player_next_chapter">अगला अध्याय</string>
     <string name="player_rewind_10_seconds">10 सेकंड पीछे</string>
     <string name="player_forward_10_seconds">10 सेकंड आगे</string>
     <string name="player_vod_timeline">VOD टाइमलाइन</string>
-    <string name="player_close_controls">कंट्रोल बंद करें</string>
     <string name="player_back_to_menu">मेन्यू पर वापस</string>
     <string name="player_playback_settings">प्लेबैक सेटिंग्स</string>
-    <string name="player_close_playback_settings">प्लेबैक सेटिंग्स बंद करें</string>
     <string name="player_vod_controls">VOD प्लेबैक कंट्रोल</string>
     <string name="player_aspect_ratio">आस्पेक्ट अनुपात</string>
     <string name="player_auto_play_cancel">रद्द करें</string>
@@ -111,7 +103,6 @@
     <string name="player_cast">कास्ट</string>
     <string name="player_catchup_badge">कैच-अप</string>
     <string name="player_catchup_options">कैच-अप</string>
-    <string name="player_channel_list_hint">तुरंत ट्यून करने के लिए चैनल चुनें। बैक दबाने पर सूची बंद हो जाती है।</string>
     <string name="player_channel_list_title">चैनल (%1$d)</string>
     <string name="player_channel_not_found">चैनल नहीं मिला</string>
     <string name="player_channel_selected">अभी</string>
@@ -179,7 +170,6 @@
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">अंतिम चैनल</string>
     <string name="player_no_last_channel">अभी तक कोई पिछला चैनल नहीं</string>
-    <string name="player_last_group_hint">आप जिस अंतिम लाइव समूह को ब्राउज़ कर रहे थे, उस पर वापस जाएँ।</string>
     <string name="player_last_group_label">अंतिम: %1$s</string>
     <string name="player_live_buffer_depth">बफ़र %1$s</string>
     <string name="player_live_buffer_end">लाइव एज</string>
@@ -263,7 +253,6 @@
     <string name="player_up_next">आगे</string>
     <string name="player_variants_short">वेरिएंट</string>
     <string name="player_video_quality">वीडियो क्वालिटी</string>
-    <string name="series_seasons">सीज़न</string>
     <string name="settings_recording_status_recording">रिकॉर्डिंग</string>
     <string name="time_range_format">%1$s – %2$s</string>
 
@@ -380,12 +369,6 @@
     <string name="player_subtitle_source_stream">स्ट्रीम</string>
     <string name="player_live_translation_unavailable">लाइव अनुवाद उपलब्ध नहीं है: %1$s</string>
     <string name="player_live_translation_service_error">सेवा त्रुटि</string>
-    <string name="player_seasons_count">सीज़न: %1$d</string>
-    <string name="player_episodes_count">एपिसोड: %1$d</string>
-    <string name="player_now_on_episode">अभी: %1$s</string>
-    <string name="player_season_picker_hint">कोई सीज़न चुनें, फिर एपिसोड के लिए दाईं ओर जाएँ।</string>
-    <string name="player_season_episodes_ready">चलाने के लिए तैयार एपिसोड: %1$d</string>
-    <string name="player_episode_number">एपिसोड %1$d</string>
     <string name="player_diagnostics_ffmpeg_available">उपलब्ध</string>
     <string name="player_diagnostics_ffmpeg_available_version">उपलब्ध (%1$s)</string>
     <string name="player_diagnostics_ffmpeg_unavailable">उपलब्ध नहीं</string>

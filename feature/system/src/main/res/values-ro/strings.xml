@@ -68,7 +68,6 @@
     <string name="torrent_cache_clear_failed">Cache-ul temporar nu a putut fi șters.</string>
     <string name="torrent_cache_cleared">Cache-ul temporar a fost șters.</string>
     <string name="extensions_title">Extensii</string>
-    <string name="plugins_section_description">Adaugă funcționalități la StreamVault cu aplicații companion Android.</string>
     <string name="plugins_install_url">Instalează plugin de la URL</string>
     <string name="plugins_install_file">Instalează plugin din APK</string>
     <string name="plugins_install_hint">Folosește un fișier APK sau un link direct de descărcare APK. Pentru URL-urile de manifest ale extensiilor Stremio, folosește fila Extensii Stremio.</string>

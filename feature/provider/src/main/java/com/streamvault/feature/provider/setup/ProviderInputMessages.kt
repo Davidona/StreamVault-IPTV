@@ -54,7 +54,6 @@ internal object ProviderInputMessages {
             ProviderInputIssue.USERNAME_REQUIRED,
             ProviderInputIssue.JELLYFIN_USERNAME_REQUIRED -> context.getString(R.string.setup_input_username_required)
             ProviderInputIssue.PASSWORD_REQUIRED,
-            ProviderInputIssue.JELLYFIN_PASSWORD_REQUIRED,
             ProviderInputIssue.JELLYFIN_PASSWORD_ENTRY_REQUIRED -> context.getString(R.string.setup_input_password_required)
             ProviderInputIssue.JELLYFIN_ACCOUNT_CHANGED ->
                 context.getString(R.string.setup_input_jellyfin_password_again)

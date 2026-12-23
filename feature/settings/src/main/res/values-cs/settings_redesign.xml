@@ -149,7 +149,6 @@
     <string name="settings_combined_add">Přidat</string>
     <string name="settings_combined_section_title">Kombinované zdroje</string>
     <string name="settings_combined_section_description">Sledujte několik poskytovatelů jako jeden zdroj.</string>
-    <string name="settings_combined_none">Zatím žádné kombinované zdroje.</string>
     <string name="settings_combined_playlist_fallback">Poskytovatel %1$d</string>
     <string name="settings_combined_options">Možnosti</string>
     <string name="settings_combined_options_title">Možnosti pro %1$s</string>

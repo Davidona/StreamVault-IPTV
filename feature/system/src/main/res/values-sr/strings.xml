@@ -68,7 +68,6 @@
     <string name="torrent_cache_clear_failed">Привремени кеш није могуће обрисати.</string>
     <string name="torrent_cache_cleared">Привремени кеш је обрисан.</string>
     <string name="extensions_title">Проширења</string>
-    <string name="plugins_section_description">Додајте функције у StreamVault уз пратеће Android апликације.</string>
     <string name="plugins_install_url">Инсталирај прикључак са URL-а</string>
     <string name="plugins_install_file">Инсталирај прикључак из APK датотеке</string>
     <string name="plugins_install_hint">Користите APK датотеку или директну везу за преузимање APK-а. За URL-ове манифеста Stremio додатака користите картицу Stremio додаци.</string>

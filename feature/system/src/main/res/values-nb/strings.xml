@@ -66,7 +66,6 @@
     <string name="torrent_cache_clear_failed">Den midlertidige bufferen kunne ikke tømmes.</string>
     <string name="torrent_cache_cleared">Den midlertidige bufferen er tømt.</string>
     <string name="extensions_title">Utvidelser</string>
-    <string name="plugins_section_description">Legg til funksjoner i StreamVault med ledsagerapper for Android.</string>
     <string name="plugins_install_url">Installer programtillegg fra URL</string>
     <string name="plugins_install_file">Installer programtillegg fra APK</string>
     <string name="plugins_install_hint">Bruk en APK-fil eller en direkte nedlastingslenke til APK. For manifest-URL-er for Stremio-tillegg bruker du fanen Stremio-tillegg.</string>

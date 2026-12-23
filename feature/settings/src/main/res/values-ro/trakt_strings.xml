@@ -17,7 +17,6 @@
     <string name="trakt_sync_more_uploads">Este posibil să existe mai mult istoric local de încărcat. Selectați din nou Sincronizare acum pentru a continua.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Conectați-vă contul Trakt și sincronizați istoricul vizionărilor.</string>
-    <string name="trakt_connect">Conectați Trakt</string>
     <string name="trakt_disconnect">Deconectați</string>
     <string name="trakt_connected">Conectat</string>
     <string name="trakt_disconnected">Deconectat</string>

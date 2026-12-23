@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">جارٍ مزامنة البيانات...</string>
     <string name="settings_providers">المزوّدون</string>
     <string name="settings_playback">التشغيل</string>
-    <string name="settings_browsing">التصفح</string>
     <string name="settings_privacy">الخصوصية</string>
     <string name="settings_recording_title">التسجيل</string>
     <string name="settings_backup_restore">النسخ الاحتياطي والاستعادة</string>
@@ -452,13 +451,11 @@
     <string name="settings_category_status_locked">مقفل</string>
     <string name="settings_category_status_unlocked">غير مقفل</string>
     <string name="settings_category_status_auto_locked">مقفل تلقائيًا</string>
-    <string name="settings_category_status_hidden">مخفي</string>
     <string name="settings_unhide_category">إظهار</string>
     <string name="settings_category_hidden_in">مخفية في %1$s</string>
     <string name="settings_hide_category">إخفاء</string>
     <string name="settings_hide_all_categories">إخفاء الكل</string>
     <string name="settings_unhide_all_categories">إظهار الكل</string>
-    <string name="parental_group_auto_protected">فئة البالغين (محمي تلقائيًا)</string>
     <string name="parental_group_back">رجوع</string>
     <string name="settings_category_controls_empty">لا توجد فئات تطابق هذا البحث.</string>
     <string name="settings_update_auto_check">التحقق من التحديثات تلقائيًا</string>
@@ -546,12 +543,6 @@
     <string name="nav_downloads">التنزيلات</string>
     <string name="nav_plugins">الإضافات</string>
     <string name="nav_settings">الإعدادات</string>
-    <string name="settings_overview_title">مركز التحكم</string>
-    <string name="settings_overview_subtitle">راجع المزود والحماية والإعدادات التشغيلية بسرعة.</string>
-    <string name="settings_overview_provider_label">المزود</string>
-    <string name="settings_overview_count_label">المصادر</string>
-    <string name="settings_overview_protection_label">الحماية</string>
-    <string name="settings_overview_language_label">اللغة</string>
     <string name="settings_top_navigation_dialog_title">تخصيص شريط التنقل العلوي</string>
     <string name="settings_top_navigation_dialog_subtitle">اختر التبويبات التي تظهر ورتّبها بالترتيب الذي يناسبك. يبقى تبويب «الإعدادات» متاحًا دائمًا.</string>
     <string name="settings_top_navigation_landing_note">يمكن استخدام التبويبات الظاهرة فقط كشاشة بدء التشغيل.</string>
@@ -646,8 +637,6 @@
     <string name="settings_backup_share_subtitle">إرسال ملف نسخ احتياطي إلى مدير ملفات التلفزيون أو تطبيق آخر.</string>
     <string name="settings_restore_data">استيراد البيانات</string>
     <string name="settings_restore_subtitle">اختر ملف نسخ احتياطي، أو افتح نسخة احتياطية مع StreamVault من مدير الملفات.</string>
-    <string name="settings_drive_section_title">النسخ الاحتياطي على Google Drive</string>
-    <string name="settings_drive_section_subtitle">ارفع إعدادات StreamVault واستعدها من مجلد خاص في Drive.</string>
     <string name="settings_drive_signin">تسجيل الدخول إلى Google Drive</string>
     <string name="settings_drive_signin_description">اربط حساب Google لتفعيل النسخ الاحتياطي السحابي.</string>
     <string name="settings_drive_push">الإرسال إلى Drive</string>
@@ -704,7 +693,6 @@
     <string name="settings_close_app">إغلاق التطبيق</string>
     <string name="settings_crash_report_missing">لا يتوفر تقرير عطل.</string>
     <string name="settings_crash_report_share_failed">لا يوجد تطبيق يمكنه استلام تقرير العطل.</string>
-    <string name="settings_providers_subtitle">بدّل مصادر IPTV الخاصة بك، وزامنها، وعدّلها، واستكشف أخطاءها.</string>
     <string name="settings_title">الإعدادات</string>
     <string name="settings_auto_sync_title">المزامنة التلقائية</string>
     <string name="settings_auto_sync_provider_title">جدول المزوّد المحدد</string>
@@ -754,7 +742,6 @@
     <string name="settings_auto_sync_last_epg">آخر تحديث ناجح للدليل</string>
     <string name="settings_auto_sync_next_due">التحديث التالي المستحق (تقريبي)</string>
     <string name="settings_auto_sync_overdue">مستحقة الآن؛ ستعمل عندما تسمح الظروف</string>
-    <string name="settings_auto_sync_last_check">آخر فحص تلقائي</string>
     <string name="settings_auto_sync_save_failed">تعذّر حفظ إعدادات المزامنة التلقائية. حاول مرة أخرى.</string>
     <string name="settings_auto_sync_configure">إعداد المزامنة التلقائية</string>
     <string name="settings_auto_sync_frequency_heading">تكرار التحديث</string>

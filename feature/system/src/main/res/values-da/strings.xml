@@ -66,7 +66,6 @@
     <string name="torrent_cache_clear_failed">Den midlertidige cache kunne ikke ryddes.</string>
     <string name="torrent_cache_cleared">Den midlertidige cache er ryddet.</string>
     <string name="extensions_title">Udvidelser</string>
-    <string name="plugins_section_description">Føj funktioner til StreamVault med ledsagende Android-apps.</string>
     <string name="plugins_install_url">Installér plugin fra URL</string>
     <string name="plugins_install_file">Installér plugin-APK</string>
     <string name="plugins_install_hint">Brug en APK-fil eller et direkte downloadlink til APK. Brug fanen Stremio-tilføjelser til manifest-URL\'er for Stremio-kompatible tilføjelser.</string>

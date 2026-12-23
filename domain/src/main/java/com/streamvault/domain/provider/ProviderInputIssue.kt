@@ -35,7 +35,6 @@ enum class ProviderInputIssue(val englishMessage: String) {
 
     USERNAME_REQUIRED("Please enter username"),
     PASSWORD_REQUIRED("Please enter password"),
-    JELLYFIN_PASSWORD_REQUIRED("Password is required"),
     PASSWORD_TOO_LONG("Password is too long"),
     PASSWORD_CONTROL_CHARACTERS("Password cannot contain control characters."),
 

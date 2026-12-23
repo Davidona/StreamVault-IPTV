@@ -70,7 +70,6 @@
     <string name="torrent_cache_clear_failed">Dočasnú vyrovnávaciu pamäť sa nepodarilo vymazať.</string>
     <string name="torrent_cache_cleared">Dočasná vyrovnávacia pamäť bola vymazaná.</string>
     <string name="extensions_title">Rozšírenia</string>
-    <string name="plugins_section_description">Pridajte do StreamVault nové funkcie pomocou sprievodných aplikácií pre Android.</string>
     <string name="plugins_install_url">Nainštalovať plugin z URL</string>
     <string name="plugins_install_file">Nainštalovať plugin z APK</string>
     <string name="plugins_install_hint">Použite súbor APK alebo priamy odkaz na stiahnutie APK. Pre adresy URL manifestov doplnkov Stremio použite kartu Doplnky Stremio.</string>

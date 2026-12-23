@@ -99,7 +99,6 @@
     <string name="stremio_stream_kind_external">Lidhje e jashtme</string>
     <string name="stremio_stream_kind_unknown">I panjohur</string>
     <string name="stremio_item_episode_id_fallback">Episodi %1$s</string>
-    <string name="stremio_catalog_filter_unsupported">Kërkon një filtër “%1$s” të pambështetur.</string>
     <string name="stremio_catalog_type_unsupported">Katalogët %1$s nuk mbështeten ende.</string>
     <string name="stremio_catalog_repeated_page">Shtesa përsëriti një faqe; ngarkimi u ndal.</string>
     <string name="stremio_catalog_page_limit">U arrit kufiri i faqeve të katalogut.</string>

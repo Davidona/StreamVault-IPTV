@@ -9,15 +9,10 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">Legg til en leverandør</string>
     <string name="setup_edit_provider">Rediger leverandør</string>
-    <string name="setup_update_desc">Oppdater IPTV-leverandørdetaljene dine</string>
-    <string name="setup_add_desc">Legg til IPTV-leverandøren din</string>
-    <string name="setup_shell_eyebrow">Leverandøroppsett</string>
     <string name="setup_shell_subtitle">Xtream, Stalker, M3U eller Jellyfin. Rediger senere i Innstillinger.</string>
     <string name="setup_form_subtitle">Velg en kilde, skriv inn detaljene og fortsett. Du kan administrere det senere fra Innstillinger.</string>
     <string name="setup_source_type_label">Kildetype</string>
-    <string name="setup_info_xtream_title">Bruk Xtream når legitimasjon er tilgjengelig</string>
     <string name="setup_info_xtream_body">Best for server, bruker og passord.</string>
-    <string name="setup_info_m3u_title">Bruk M3U for URL- eller filbaserte spillelister</string>
     <string name="setup_info_m3u_body">Bruk en spillelistekobling eller importer en lokal fil.</string>
     <string name="setup_xtream">Xtream-koder</string>
     <string name="setup_m3u">M3U spilleliste</string>
@@ -50,7 +45,6 @@
     <string name="setup_m3u_hint">M3U-URL</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">Fil</string>
-    <string name="setup_choose_file">Velg M3U-fil</string>
     <string name="setup_file_replace_hint">Trykk for å erstatte fil</string>
     <string name="setup_file_select_title">Velg M3U-fil</string>
     <string name="setup_file_browse_hint">Bla gjennom lokal lagring eller USB</string>
@@ -58,7 +52,6 @@
     <string name="setup_file_import_storage_full">Lagringsplassen er full. Frigjør plass og prøv å importere igjen.</string>
     <string name="setup_validating">Validerer...</string>
     <string name="setup_add">Legg til spilleliste</string>
-    <string name="badge_beta">Beta</string>
     <string name="settings_restore_subtitle">Velg en sikkerhetskopifil, eller åpne en sikkerhetskopi med StreamVault fra en filbehandler.</string>
     <string name="setup_discard_draft_body">Dette leverandøroppsettet er ufullstendig. Gå tilbake og forkast gjeldende utkast?</string>
     <string name="setup_discard_draft_cancel">Fortsett redigering</string>
@@ -69,7 +62,6 @@
     <string name="setup_stalker">Stalker</string>
     <string name="settings_drive_signin">Logg inn på Google Drive</string>
     <string name="settings_drive_pull">Gjenopprett fra Drive</string>
-    <string name="setup_import_from_drive">Importer fra Drive</string>
     <string name="setup_backup_none_found">Fant ingen sikkerhetskopier her. Kopier lagret før en ny installasjon vises kanskje ikke. Bla etter filen, gjenopprett fra Google Disk, eller åpne sikkerhetskopien med StreamVault fra en filbehandler.</string>
     <string name="setup_backup_browse">Bla i filer</string>
     <string name="setup_phone_pairing_title">Legg til fra telefon</string>
@@ -117,7 +109,6 @@
     <string name="stalker_verification_inconclusive_title">Direkte-TV kunne ikke bekreftes</string>
     <string name="stalker_verification_inconclusive_body">Leverandøren godtok innloggingen din, men kontrollen av direkte-TV ble ikke fullført. Du kan lagre den mens bekreftelsen venter; den forblir inaktiv til en synkronisering bekrefter at direkte-TV kan spilles av.</string>
     <string name="stalker_transport_go_back">Gå tilbake</string>
-    <string name="stalker_transport_connect_anyway">Koble til likevel</string>
     <string name="stalker_save_without_verification">Lagre uten bekreftelse</string>
 
     <string name="setup_stalker_catalog_title">Film- og seriekatalog</string>

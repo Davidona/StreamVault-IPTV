@@ -38,13 +38,6 @@
     <string name="multiview_policy_maximum">Maksimi</string>
     <string name="multiview_policy_blocked">Valmiustilan paikka</string>
     <string name="multiview_telemetry_snapshot">%1$d aktiivinen • %2$d valmiustila • %3$d puskurointi • %4$d virheet</string>
-    <string name="multiview_telemetry_detail">%1$d pudotusta yhteensä • +%2$d viimeaikaista • kuorma %3$d • %4$s lämpö</string>
-    <string name="multiview_thermal_unknown">Tuntematon</string>
-    <string name="multiview_thermal_normal">Normaali</string>
-    <string name="multiview_thermal_light">Kevyt</string>
-    <string name="multiview_thermal_moderate">Kohtalainen</string>
-    <string name="multiview_thermal_severe">Vakava</string>
-    <string name="multiview_thermal_critical">Kriittinen</string>
     <string name="multiview_low_memory_warning">Muistin paine on korkea. Ylimääräiset paikat pysyvät valmiustilassa, kunnes toisto vakiintuu.</string>
     <string name="multiview_controls_title">Jaetun näytön ohjaimet</string>
     <string name="multiview_standby_active">Valmiustila käytössä</string>

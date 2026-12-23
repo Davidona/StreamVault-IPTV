@@ -37,13 +37,6 @@
     <string name="multiview_policy_maximum">最大</string>
     <string name="multiview_policy_blocked">待機插槽</string>
     <string name="multiview_telemetry_snapshot">%1$d 個作用中 • %2$d 個待機 • %3$d 個緩衝中 • %4$d 個錯誤</string>
-    <string name="multiview_telemetry_detail">總計丟棄 %1$d • 最近 +%2$d • 負載 %3$d • %4$s 溫度</string>
-    <string name="multiview_thermal_unknown">未知</string>
-    <string name="multiview_thermal_normal">正常</string>
-    <string name="multiview_thermal_light">輕微</string>
-    <string name="multiview_thermal_moderate">中等</string>
-    <string name="multiview_thermal_severe">嚴重</string>
-    <string name="multiview_thermal_critical">危急</string>
     <string name="multiview_low_memory_warning">記憶體壓力過高。額外插槽會保持待機，直到播放穩定為止。</string>
     <string name="multiview_controls_title">分割畫面控制</string>
     <string name="multiview_standby_active">待命已啟用</string>

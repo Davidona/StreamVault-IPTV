@@ -20,7 +20,6 @@
     <string name="category_pinned">U fiksua %1$s.</string>
     <string name="category_unpinned">U hoq fiksimi i %1$s.</string>
     <string name="action_cancel">Anulo</string>
-    <string name="action_move">LËVIZ</string>
     <string name="action_save">Ruaj</string>
     <string name="action_split">NDAJ</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
@@ -106,9 +105,7 @@
     <string name="home_quick_filters_all">Të gjitha</string>
     <string name="home_quick_filters_button">Filtra të shpejtë</string>
     <string name="home_quick_filters_empty">Nuk ka ende filtra të shpejtë të ruajtur. Shto një që kërkimet e kategorive të jenë gjithmonë pranë.</string>
-    <string name="home_quick_filters_hide">Fshih</string>
     <string name="home_quick_filters_manual_search">Kërkim manual: %1$s</string>
-    <string name="home_quick_filters_show">Shfaq</string>
     <string name="home_quick_filters_showing_all">Po shfaqen të gjitha kategoritë</string>
     <string name="home_quick_filters_title">Filtra të shpejtë</string>
     <string name="home_recent_channels_hint">Shiko disa kanale live për të krijuar një listë të kanaleve të fundit këtu</string>
@@ -329,7 +326,6 @@
     <string name="live_category_order_personal">Kategori personale</string>
     <string name="live_category_order_pinned">Kategori të fiksuara</string>
     <string name="live_category_order_other">Kategoritë e ofruesit</string>
-    <string name="live_category_order_saved">Renditja e kategorive u ruajt</string>
     <string name="live_category_order_save_failed">Renditja e kategorive nuk mund të ruhej. Provoni përsëri.</string>
     <string name="live_category_order_favorites">Të preferuarat</string>
     <string name="live_category_order_recent">Të fundit</string>
@@ -360,7 +356,6 @@
     <string name="home_recent_ordering_hint">Kanalet renditen sipas kohës së shikimit të fundit, me më të fundit në krye. Kur shikoni një kanal, ai kalon në krye të listës.</string>
     <string name="live_parental_pin_not_set">Nuk është caktuar asnjë PIN prindëror. Krijoni një te Cilësimet &gt; Privatësia për të hapur përmbajtjen e mbrojtur.</string>
     <string name="live_parental_pin_locked_out">Shumë PIN të pasaktë. Provoni përsëri pas %1$d min.</string>
-    <string name="epg_updated_minutes_ago">%1$d min më parë</string>
     <string name="epg_source_combined_m3u">Burim i kombinuar</string>
     <string name="epg_source_m3u_playlist">Listë luajtjeje M3U</string>
     <string name="live_source_playlist">Listë luajtjeje</string>
@@ -385,15 +380,9 @@
     <string name="home_msg_category_unlocked">“%1$s” u çkyç</string>
     <string name="home_msg_lock_failed">Kyçja e kategorisë nuk mund të përditësohej</string>
     <string name="home_msg_category_hidden">Kategoria “%1$s” u fsheh</string>
-    <string name="home_reorder_hint_dragging">SIPËR/POSHTË për të lëvizur.\nOK për ta lëshuar.</string>
-    <string name="home_reorder_hint_idle">OK për ta kapur kanalin.</string>
     <string name="category_row_see_all">Shiko të gjitha</string>
     <string name="badge_recording">Regjistrim</string>
     <string name="badge_scheduled">Të planifikuara</string>
-    <string name="category_rename_title">Riemërto kategorinë</string>
-    <string name="category_name_hint">Emri i kategorisë</string>
-    <string name="category_delete_title">Fshi kategorinë</string>
-    <string name="category_delete_message">Ky veprim nuk mund të zhbëhet.</string>
     <string name="epg_source_xtream">Xtream Codes</string>
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>

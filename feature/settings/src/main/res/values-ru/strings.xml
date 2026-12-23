@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">Синхронизация данных...</string>
     <string name="settings_providers">Провайдеры</string>
     <string name="settings_playback">Воспроизведение</string>
-    <string name="settings_browsing">Просмотр</string>
     <string name="settings_privacy">Конфиденциальность</string>
     <string name="settings_recording_title">Запись</string>
     <string name="settings_backup_restore">Резервное копирование и восстановление</string>
@@ -455,13 +454,11 @@
     <string name="settings_category_status_locked">Заблокировано</string>
     <string name="settings_category_status_unlocked">Разблокировано</string>
     <string name="settings_category_status_auto_locked">Автоблокировка</string>
-    <string name="settings_category_status_hidden">Скрыто</string>
     <string name="settings_unhide_category">Показать</string>
     <string name="settings_category_hidden_in">Скрыта в %1$s</string>
     <string name="settings_hide_category">Скрыть</string>
     <string name="settings_hide_all_categories">Скрыть все</string>
     <string name="settings_unhide_all_categories">Показать все</string>
-    <string name="parental_group_auto_protected">Категория для взрослых (автозащита)</string>
     <string name="parental_group_back">Назад</string>
     <string name="settings_category_controls_empty">По этому запросу категории не найдены.</string>
     <string name="settings_update_auto_check">Автоматически проверять обновления</string>
@@ -554,12 +551,6 @@
     <string name="nav_downloads">Загрузки</string>
     <string name="nav_plugins">Плагины</string>
     <string name="nav_settings">Настройки</string>
-    <string name="settings_overview_title">Центр управления</string>
-    <string name="settings_overview_subtitle">Проверьте провайдера, защиту и настройки воспроизведения с одного взгляда.</string>
-    <string name="settings_overview_provider_label">Провайдер</string>
-    <string name="settings_overview_count_label">Источники</string>
-    <string name="settings_overview_protection_label">Защита</string>
-    <string name="settings_overview_language_label">Язык</string>
     <string name="settings_top_navigation_dialog_title">Настроить верхнюю навигацию</string>
     <string name="settings_top_navigation_dialog_subtitle">Выберите, какие вкладки отображаются, и расположите их в нужном порядке. Настройки всегда остаются доступными.</string>
     <string name="settings_top_navigation_landing_note">Только видимые вкладки можно использовать как стартовый экран.</string>
@@ -663,8 +654,6 @@
     <string name="settings_backup_usb_subtitle">Сохранить резервную копию на подключённый USB-накопитель.</string>
     <string name="settings_restore_usb_data">Импорт с USB</string>
     <string name="settings_restore_usb_subtitle">Восстановить резервную копию с подключённого USB-накопителя.</string>
-    <string name="settings_drive_section_title">Резервное копирование в Google Drive</string>
-    <string name="settings_drive_section_subtitle">Отправляйте и загружайте конфигурацию StreamVault в приватную папку Drive.</string>
     <string name="settings_drive_signin">Войти в Google Drive</string>
     <string name="settings_drive_signin_description">Подключите аккаунт Google, чтобы включить облачное резервное копирование.</string>
     <string name="settings_drive_push">Отправить в Drive</string>
@@ -742,7 +731,6 @@
     <string name="settings_drive_choose_backup_title">Выберите резервную копию Drive</string>
     <string name="settings_drive_manage_subtitle">Удаляйте только снимки, которые больше не нужны.</string>
     <string name="settings_drive_manage_title">Сохранённые резервные копии Drive</string>
-    <string name="settings_providers_subtitle">Переключайте, синхронизируйте, редактируйте и устраняйте неполадки в источниках IPTV.</string>
     <string name="settings_title">Настройки</string>
     <string name="settings_auto_sync_title">Автоматическая синхронизация</string>
     <string name="settings_auto_sync_provider_title">Расписание выбранного провайдера</string>
@@ -792,7 +780,6 @@
     <string name="settings_auto_sync_last_epg">Последнее успешное обновление гида</string>
     <string name="settings_auto_sync_next_due">Следующее обновление (примерно)</string>
     <string name="settings_auto_sync_overdue">Уже пора; запустится, когда позволят условия</string>
-    <string name="settings_auto_sync_last_check">Последняя автоматическая проверка</string>
     <string name="settings_auto_sync_save_failed">Не удалось сохранить настройки автоматической синхронизации. Попробуйте снова.</string>
     <string name="settings_auto_sync_configure">Настроить автоматическую синхронизацию</string>
     <string name="settings_auto_sync_frequency_heading">Частота обновления</string>

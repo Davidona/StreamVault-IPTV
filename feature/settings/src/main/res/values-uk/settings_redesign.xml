@@ -149,7 +149,6 @@
     <string name="settings_combined_add">додати</string>
     <string name="settings_combined_section_title">Комбіновані джерела</string>
     <string name="settings_combined_section_description">Дивіться кількох провайдерів як одне джерело.</string>
-    <string name="settings_combined_none">Комбінованих джерел ще немає.</string>
     <string name="settings_combined_playlist_fallback">Провайдер %1$d</string>
     <string name="settings_combined_options">Параметри</string>
     <string name="settings_combined_options_title">Параметри для %1$s</string>

@@ -65,7 +65,6 @@
     <string name="torrent_cache_cleared">Cache sementara dikosongkan.</string>
 
     <string name="extensions_title">Sambungan</string>
-    <string name="plugins_section_description">Tambah ciri pada StreamVault dengan aplikasi pendamping Android.</string>
     <string name="plugins_install_url">Pasang pemalam daripada URL</string>
     <string name="plugins_install_file">Pasang APK pemalam</string>
     <string name="plugins_install_hint">Gunakan fail APK atau pautan muat turun APK terus. Untuk URL manifes alat tambah Stremio, gunakan tab Alat tambah Stremio.</string>

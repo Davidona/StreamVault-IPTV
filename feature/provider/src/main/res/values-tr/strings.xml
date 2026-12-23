@@ -9,15 +9,10 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">Sağlayıcı ekle</string>
     <string name="setup_edit_provider">Sağlayıcıyı düzenle</string>
-    <string name="setup_update_desc">IPTV sağlayıcı bilgilerinizi güncelleyin</string>
-    <string name="setup_add_desc">IPTV sağlayıcınızı ekleyin</string>
-    <string name="setup_shell_eyebrow">Sağlayıcı Kurulumu</string>
     <string name="setup_shell_subtitle">Xtream, Stalker, M3U veya Jellyfin. Sonra Ayarlar\'dan düzenleyin.</string>
     <string name="setup_form_subtitle">Bir kaynak seçin, bilgileri girin ve devam edin. Daha sonra Ayarlar\'dan yönetebilirsiniz.</string>
     <string name="setup_source_type_label">Kaynak Türü</string>
-    <string name="setup_info_xtream_title">Bilgiler varsa Xtream kullanın</string>
     <string name="setup_info_xtream_body">Sunucu, kullanıcı adı, şifre için en iyisi.</string>
-    <string name="setup_info_m3u_title">URL veya dosya tabanlı çalma listeleri için M3U\'yu kullanın</string>
     <string name="setup_info_m3u_body">Bir oynatma listesi bağlantısı kullanın veya yerel bir dosya içe aktarın.</string>
     <string name="setup_xtream">Xtream Kodları</string>
     <string name="setup_m3u">M3U Çalma Listesi</string>
@@ -50,7 +45,6 @@
     <string name="setup_m3u_hint">M3U URL\'si</string>
     <string name="setup_tab_url">URL\'si</string>
     <string name="setup_tab_file">Dosya</string>
-    <string name="setup_choose_file">M3U Dosyasını Seçin</string>
     <string name="setup_file_replace_hint">Dosyayı değiştirmek için basın</string>
     <string name="setup_file_select_title">M3U Dosyasını Seçin</string>
     <string name="setup_file_browse_hint">Yerel depolamaya veya USB’ye göz atın</string>
@@ -58,7 +52,6 @@
     <string name="setup_file_import_storage_full">Depolama alanı dolu. Yer açın ve içe aktarmayı tekrar deneyin.</string>
     <string name="setup_validating">Doğrulanıyor...</string>
     <string name="setup_add">Oynatma Listesi Ekle</string>
-    <string name="badge_beta">Beta</string>
     <string name="settings_restore_subtitle">Bir yedek dosyası seçin veya bir dosya yöneticisinden StreamVault ile bir yedek açın.</string>
     <string name="setup_discard_draft_body">Bu sağlayıcı kurulumu tamamlanmamış. Geri gidip mevcut taslağı kaybedelim mi?</string>
     <string name="setup_discard_draft_cancel">Düzenlemeye devam et</string>
@@ -69,7 +62,6 @@
     <string name="setup_stalker">Stalker</string>
     <string name="settings_drive_signin">Google Drive\'a giriş yap</string>
     <string name="settings_drive_pull">Drive\'dan Geri Yükle</string>
-    <string name="setup_import_from_drive">Drive\'dan İçe Aktar</string>
     <string name="setup_backup_none_found">Burada yedek bulunamadı. Yeniden yüklemeden önce kaydedilen yedekler listelenmeyebilir. Dosyaya göz atın, Google Drive\'dan geri yükleyin veya yedek dosyasını bir dosya yöneticisinden StreamVault ile açın.</string>
     <string name="setup_backup_browse">Dosyalara göz at</string>
     <string name="setup_phone_pairing_title">Telefondan ekle</string>
@@ -117,7 +109,6 @@
     <string name="stalker_verification_inconclusive_title">Canlı TV doğrulanamadı</string>
     <string name="stalker_verification_inconclusive_body">Sağlayıcı oturum açmanızı kabul etti ancak Canlı TV denetimi tamamlanmadı. Doğrulama beklemedeyken kaydedebilirsiniz; eşitleme Canlı TV\'nin oynatılabildiğini doğrulayana kadar etkin olmayacaktır.</string>
     <string name="stalker_transport_go_back">Geri dön</string>
-    <string name="stalker_transport_connect_anyway">Yine de bağlan</string>
     <string name="stalker_save_without_verification">Doğrulamadan kaydet</string>
 
     <string name="setup_stalker_catalog_title">Film ve dizi kataloğu</string>

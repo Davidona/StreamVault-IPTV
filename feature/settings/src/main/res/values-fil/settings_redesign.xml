@@ -137,7 +137,6 @@
     <string name="settings_combined_add">Idagdag</string>
     <string name="settings_combined_section_title">Mga combined source</string>
     <string name="settings_combined_section_description">Panoorin ang ilang provider bilang isang source.</string>
-    <string name="settings_combined_none">Wala pang combined source.</string>
     <string name="settings_combined_playlist_fallback">Provider %1$d</string>
     <string name="settings_combined_options">Mga opsyon</string>
     <string name="settings_combined_options_title">Mga opsyon para sa %1$s</string>

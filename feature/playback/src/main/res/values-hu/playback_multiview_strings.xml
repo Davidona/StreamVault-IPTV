@@ -38,13 +38,6 @@
     <string name="multiview_policy_maximum">Maximum</string>
     <string name="multiview_policy_blocked">Készenléti Slot</string>
     <string name="multiview_telemetry_snapshot">%1$d aktív • %2$d készenléti állapot • %3$d pufferelés • %4$d hibák</string>
-    <string name="multiview_telemetry_detail">%1$d kiesett összesen • +%2$d legutóbbi • terhelés %3$d • %4$s hőmérséklet</string>
-    <string name="multiview_thermal_unknown">Ismeretlen</string>
-    <string name="multiview_thermal_normal">Normális</string>
-    <string name="multiview_thermal_light">Fény</string>
-    <string name="multiview_thermal_moderate">Mérsékelt</string>
-    <string name="multiview_thermal_severe">Súlyos</string>
-    <string name="multiview_thermal_critical">Kritikus</string>
     <string name="multiview_low_memory_warning">A memóriahasználat magas. A további helyek készenlétben maradnak, amíg a lejátszás stabilizálódik.</string>
     <string name="multiview_controls_title">Osztott képernyő vezérlői</string>
     <string name="multiview_standby_active">Készenlét aktív</string>

@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">Synchronizowanie danych...</string>
     <string name="settings_providers">Dostawcy</string>
     <string name="settings_playback">Odtwarzanie</string>
-    <string name="settings_browsing">Przeglądanie</string>
     <string name="settings_privacy">Prywatność</string>
     <string name="settings_recording_title">Nagrywanie</string>
     <string name="settings_backup_restore">Kopia zapasowa i przywracanie</string>
@@ -449,13 +448,11 @@
     <string name="settings_category_status_locked">Zablokowane</string>
     <string name="settings_category_status_unlocked">Odblokowane</string>
     <string name="settings_category_status_auto_locked">Automatycznie zablokowane</string>
-    <string name="settings_category_status_hidden">Ukryte</string>
     <string name="settings_unhide_category">Pokaż</string>
     <string name="settings_category_hidden_in">Ukryta w %1$s</string>
     <string name="settings_hide_category">Ukryj</string>
     <string name="settings_hide_all_categories">Ukryj wszystkie</string>
     <string name="settings_unhide_all_categories">Pokaż wszystkie</string>
-    <string name="parental_group_auto_protected">Kategoria dla dorosłych (automatycznie chroniona)</string>
     <string name="parental_group_back">Wstecz</string>
     <string name="settings_category_controls_empty">Brak kategorii pasujących do tego wyszukiwania.</string>
     <string name="settings_update_auto_check">Automatycznie sprawdzaj aktualizacje</string>
@@ -548,12 +545,6 @@
     <string name="nav_downloads">Pobrane</string>
     <string name="nav_plugins">Wtyczki</string>
     <string name="nav_settings">Ustawienia</string>
-    <string name="settings_overview_title">Centrum sterowania</string>
-    <string name="settings_overview_subtitle">Szybko przejrzyj konfigurację dostawcy, ochrony i odtwarzania.</string>
-    <string name="settings_overview_provider_label">Dostawca</string>
-    <string name="settings_overview_count_label">Źródła</string>
-    <string name="settings_overview_protection_label">Ochrona</string>
-    <string name="settings_overview_language_label">Język</string>
     <string name="settings_top_navigation_dialog_title">Dostosuj górną nawigację</string>
     <string name="settings_top_navigation_dialog_subtitle">Wybierz, które karty mają się pojawiać, i ustaw ich kolejność. Ustawienia pozostają zawsze dostępne.</string>
     <string name="settings_top_navigation_landing_note">Tylko widoczne karty mogą być używane jako ekran startowy.</string>
@@ -652,8 +643,6 @@
     <string name="settings_backup_usb_subtitle">Zapisz kopię zapasową na podłączonym dysku USB.</string>
     <string name="settings_restore_usb_data">Importuj z USB</string>
     <string name="settings_restore_usb_subtitle">Przywróć kopię zapasową z podłączonego dysku USB.</string>
-    <string name="settings_drive_section_title">Kopia zapasowa na Dysku Google</string>
-    <string name="settings_drive_section_subtitle">Wysyłaj i pobieraj konfigurację StreamVault do prywatnego folderu na Dysku.</string>
     <string name="settings_drive_signin">Zaloguj się do Dysku Google</string>
     <string name="settings_drive_signin_description">Połącz konto Google, aby włączyć kopię zapasową w chmurze.</string>
     <string name="settings_drive_push">Wyślij na Dysk</string>
@@ -731,7 +720,6 @@
     <string name="settings_drive_choose_backup_title">Wybierz kopię zapasową z Dysku</string>
     <string name="settings_drive_manage_subtitle">Usuwaj tylko migawki, których już nie potrzebujesz.</string>
     <string name="settings_drive_manage_title">Zapisane kopie zapasowe na Dysku</string>
-    <string name="settings_providers_subtitle">Przełączaj, synchronizuj, edytuj i rozwiązuj problemy ze źródłami IPTV.</string>
     <string name="settings_title">Ustawienia</string>
     <string name="settings_theme">Motyw</string>
     <string name="settings_select_theme">Wybierz motyw</string>
@@ -854,7 +842,6 @@
     <string name="settings_auto_sync_last_epg">Ostatnie udane odświeżenie przewodnika</string>
     <string name="settings_auto_sync_next_due">Następne odświeżenie (w przybliżeniu)</string>
     <string name="settings_auto_sync_overdue">Termin minął; uruchomi się, gdy warunki na to pozwolą</string>
-    <string name="settings_auto_sync_last_check">Ostatnie automatyczne sprawdzenie</string>
     <string name="settings_auto_sync_save_failed">Nie udało się zapisać ustawień automatycznej synchronizacji. Spróbuj ponownie.</string>
     <string name="settings_auto_sync_configure">Skonfiguruj automatyczną synchronizację</string>
     <string name="settings_auto_sync_frequency_heading">Częstotliwość odświeżania</string>

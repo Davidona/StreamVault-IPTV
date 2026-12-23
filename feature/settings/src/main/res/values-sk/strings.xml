@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">Synchronizácia údajov...</string>
     <string name="settings_providers">Poskytovatelia</string>
     <string name="settings_playback">Prehrávanie</string>
-    <string name="settings_browsing">Prehliadanie</string>
     <string name="settings_privacy">Súkromie</string>
     <string name="settings_recording_title">Nahrávanie</string>
     <string name="settings_backup_restore">Zálohovanie &amp; obnovenie</string>
@@ -498,13 +497,11 @@
     <string name="settings_category_status_locked">Uzamknuté</string>
     <string name="settings_category_status_unlocked">Odomknuté</string>
     <string name="settings_category_status_auto_locked">Automaticky uzamknuté</string>
-    <string name="settings_category_status_hidden">Skryté</string>
     <string name="settings_unhide_category">Zobraziť</string>
     <string name="settings_category_hidden_in">Skryté v %1$s</string>
     <string name="settings_hide_category">Skryť</string>
     <string name="settings_hide_all_categories">Skryť všetky</string>
     <string name="settings_unhide_all_categories">Zobraziť všetky</string>
-    <string name="parental_group_auto_protected">Kategória pre dospelých (automaticky chránená)</string>
     <string name="parental_group_back">Späť</string>
     <string name="settings_category_controls_empty">Tomuto vyhľadávaniu nezodpovedajú žiadne kategórie.</string>
     <string name="settings_update_auto_check">Automaticky kontrolovať aktualizácie</string>
@@ -616,12 +613,6 @@
     <string name="nav_downloads">Stiahnuté</string>
     <string name="nav_plugins">Doplnky</string>
     <string name="nav_settings">Nastavenia</string>
-    <string name="settings_overview_title">Centrum ovládania</string>
-    <string name="settings_overview_subtitle">Prehľadne skontrolujte nastavenie poskytovateľa, ochrany a prehrávania.</string>
-    <string name="settings_overview_provider_label">Poskytovateľ</string>
-    <string name="settings_overview_count_label">Zdroje</string>
-    <string name="settings_overview_protection_label">Ochrana</string>
-    <string name="settings_overview_language_label">Jazyk</string>
     <string name="settings_top_navigation_dialog_title">Prispôsobiť hornú navigáciu</string>
     <string name="settings_top_navigation_dialog_subtitle">Vyberte, ktoré karty sa zobrazujú, a usporiadajte ich podľa vlastného poradia. Nastavenia zostanú vždy dostupné.</string>
     <string name="settings_top_navigation_landing_note">Ako úvodná obrazovka pri spustení sa dajú použiť len viditeľné karty.</string>
@@ -743,8 +734,6 @@
     <string name="settings_backup_usb_subtitle">Uložiť zálohu na pripojený USB disk.</string>
     <string name="settings_restore_usb_data">Importovať z USB</string>
     <string name="settings_restore_usb_subtitle">Obnoviť zálohu z pripojeného USB disku.</string>
-    <string name="settings_drive_section_title">Záloha Google Drive</string>
-    <string name="settings_drive_section_subtitle">Odosielajte a sťahujte konfiguráciu StreamVault do súkromného priečinka na Drive.</string>
     <string name="settings_drive_signin">Prihlásiť sa do Google Drive</string>
     <string name="settings_drive_signin_description">Pripojte účet Google a povoľte zálohovanie do cloudu.</string>
     <string name="settings_drive_push">Odoslať na Drive</string>
@@ -822,7 +811,6 @@
     <string name="settings_drive_choose_backup_title">Vyberte zálohu na Drive</string>
     <string name="settings_drive_manage_subtitle">Vymažte iba snímky, ktoré už nepotrebujete.</string>
     <string name="settings_drive_manage_title">Uložené zálohy na Drive</string>
-    <string name="settings_providers_subtitle">Prepínajte, synchronizujte, upravujte a riešte problémy svojich zdrojov IPTV.</string>
     <string name="settings_opensubtitles_title">OpenSubtitles</string>
     <string name="settings_opensubtitles_description">Anonymný prístup závisí od nastavení OpenSubtitles tejto aplikácie. Voliteľne sa prihláste a využite limit sťahovania svojho účtu.</string>
     <string name="settings_opensubtitles_connect">Pripojiť účet (voliteľné)</string>
@@ -900,7 +888,6 @@
     <string name="settings_auto_sync_last_epg">Posledná úspešná obnova sprievodcu</string>
     <string name="settings_auto_sync_next_due">Najbližšia plánovaná obnova (približne)</string>
     <string name="settings_auto_sync_overdue">Termín je teraz; spustí sa, keď to podmienky dovolia</string>
-    <string name="settings_auto_sync_last_check">Posledná automatická kontrola</string>
     <string name="settings_auto_sync_save_failed">Nastavenia automatickej synchronizácie sa nepodarilo uložiť. Skúste to znova.</string>
     <string name="settings_auto_sync_configure">Nastaviť automatickú synchronizáciu</string>
     <string name="settings_auto_sync_frequency_heading">Frekvencia obnovy</string>

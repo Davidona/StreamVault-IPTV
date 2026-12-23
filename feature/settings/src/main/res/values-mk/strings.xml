@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">Синхронизирање на податоци...</string>
     <string name="settings_providers">Провајдери</string>
     <string name="settings_playback">Репродукција</string>
-    <string name="settings_browsing">Прелистување</string>
     <string name="settings_privacy">Приватност</string>
     <string name="settings_recording_title">Снимање</string>
     <string name="settings_backup_restore">Резервна копија &amp; враќање</string>
@@ -490,13 +489,11 @@
     <string name="settings_category_status_locked">Заклучено</string>
     <string name="settings_category_status_unlocked">Отклучено</string>
     <string name="settings_category_status_auto_locked">Автоматски заклучено</string>
-    <string name="settings_category_status_hidden">Скриено</string>
     <string name="settings_unhide_category">Прикажи</string>
     <string name="settings_category_hidden_in">Скриена во %1$s</string>
     <string name="settings_hide_category">Скриј</string>
     <string name="settings_hide_all_categories">Скриј ги сите</string>
     <string name="settings_unhide_all_categories">Прикажи ги сите</string>
-    <string name="parental_group_auto_protected">Категорија за возрасни (автоматски заштитена)</string>
     <string name="parental_group_back">Назад</string>
     <string name="settings_category_controls_empty">Ниту една категорија не одговара на ова пребарување.</string>
     <string name="settings_update_auto_check">Автоматски проверувај за ажурирања</string>
@@ -608,12 +605,6 @@
     <string name="nav_downloads">Преземања</string>
     <string name="nav_plugins">Приклучоци</string>
     <string name="nav_settings">Поставки</string>
-    <string name="settings_overview_title">Контролен центар</string>
-    <string name="settings_overview_subtitle">Прегледајте го вашиот провајдер, заштитата и поставките за репродукција на едно место.</string>
-    <string name="settings_overview_provider_label">Провајдер</string>
-    <string name="settings_overview_count_label">Извори</string>
-    <string name="settings_overview_protection_label">Заштита</string>
-    <string name="settings_overview_language_label">Јазик</string>
     <string name="settings_top_navigation_dialog_title">Прилагодете ја горната навигација</string>
     <string name="settings_top_navigation_dialog_subtitle">Изберете кои јазичиња се прикажуваат и подредете ги по саканиот редослед. Поставките секогаш остануваат достапни.</string>
     <string name="settings_top_navigation_landing_note">Само видливите јазичиња можат да се користат како почетен екран при стартување.</string>
@@ -731,8 +722,6 @@
     <string name="settings_backup_usb_subtitle">Зачувајте резервна копија на поврзаниот USB уред.</string>
     <string name="settings_restore_usb_data">Увези од USB</string>
     <string name="settings_restore_usb_subtitle">Обновете резервна копија од поврзаниот USB уред.</string>
-    <string name="settings_drive_section_title">Резервна копија на Google Drive</string>
-    <string name="settings_drive_section_subtitle">Испраќајте и враќајте ја конфигурацијата на StreamVault во приватна папка на Drive.</string>
     <string name="settings_drive_signin">Најави се на Google Drive</string>
     <string name="settings_drive_signin_description">Поврзете Google сметка за да овозможите резервни копии во облак.</string>
     <string name="settings_drive_push">Испрати на Drive</string>
@@ -810,7 +799,6 @@
     <string name="settings_drive_choose_backup_title">Изберете резервна копија од Drive</string>
     <string name="settings_drive_manage_subtitle">Бришете само моментни слики што повеќе не ви се потребни.</string>
     <string name="settings_drive_manage_title">Зачувани резервни копии на Drive</string>
-    <string name="settings_providers_subtitle">Префрлајте, синхронизирајте, уредувајте и решавајте проблеми со вашите IPTV извори.</string>
     <string name="settings_opensubtitles_title">OpenSubtitles</string>
     <string name="settings_opensubtitles_description">Анонимниот пристап зависи од поставките за OpenSubtitles на оваа апликација. Најавете се по избор за да ја користите дневната дозвола за преземања на вашата сметка.</string>
     <string name="settings_opensubtitles_connect">Поврзи сметка (по избор)</string>
@@ -884,7 +872,6 @@
     <string name="settings_auto_sync_last_epg">Последно успешно освежување на водичот</string>
     <string name="settings_auto_sync_next_due">Следно освежување (приближно)</string>
     <string name="settings_auto_sync_overdue">Дојде време; ќе се изврши кога условите ќе дозволат</string>
-    <string name="settings_auto_sync_last_check">Последна автоматска проверка</string>
     <string name="settings_auto_sync_save_failed">Не можеа да се зачуваат поставките за автоматска синхронизација. Обидете се повторно.</string>
     <string name="settings_auto_sync_configure">Конфигурирај автоматска синхронизација</string>
     <string name="settings_auto_sync_frequency_heading">Фреквенција на освежување</string>

@@ -9,7 +9,6 @@
     <string name="player_subtitle_delay_later" tools:ignore="MissingTranslation">แสดงคำบรรยายช้าลง %1$d ms</string>
     <string name="player_subtitle_delay_reset" tools:ignore="MissingTranslation">รีเซ็ตการหน่วง</string>
     <string name="player_subtitle_loaded" tools:ignore="MissingTranslation">โหลด %1$s แล้ว เครื่องเล่นกำลังโหลดคำบรรยาย</string>
-    <string name="player_subtitle_invalid_file" tools:ignore="MissingTranslation">เลือกไฟล์คำบรรยาย .srt ที่ถูกต้อง</string>
     <string name="player_subtitle_unsupported_format">เลือกไฟล์คำบรรยาย: .srt, .vtt, .ass, .ssa</string>
     <string name="player_subtitle_file_too_large" tools:ignore="MissingTranslation">ไฟล์คำบรรยายต้องมีขนาดไม่เกิน 20 MB</string>
     <string name="player_subtitle_load_failed" tools:ignore="MissingTranslation">ไม่สามารถโหลดไฟล์คำบรรยายนี้ได้</string>
@@ -27,12 +26,9 @@
     <string name="player_subtitle_search_loading_languages" tools:ignore="MissingTranslation">กำลังโหลดภาษา…</string>
     <string name="player_subtitle_search_back_to_languages" tools:ignore="MissingTranslation">ภาษา: %1$s</string>
     <string name="player_subtitle_search_change_language" tools:ignore="MissingTranslation">เปลี่ยนภาษา</string>
-    <string name="player_subtitle_search_languages_unavailable" tools:ignore="MissingTranslation">ไม่สามารถโหลดรายการภาษาได้</string>
     <string name="player_subtitle_search_download_count" tools:ignore="MissingTranslation">ดาวน์โหลด %1$s ครั้ง</string>
     <string name="player_subtitle_search_release_unknown" tools:ignore="MissingTranslation">ฉบับเผยแพร่ทั่วไป</string>
-    <string name="player_subtitle_search_downloading" tools:ignore="MissingTranslation">กำลังดาวน์โหลดคำบรรยาย…</string>
     <string name="player_subtitle_search_applied" tools:ignore="MissingTranslation">เพิ่ม %1$s แล้ว เครื่องเล่นกำลังโหลดคำบรรยาย</string>
-    <string name="player_subtitle_search_close" tools:ignore="MissingTranslation">ปิด</string>
     <plurals name="settings_timer_minutes">
             <item quantity="other">%1$d นาที</item>
         </plurals>
@@ -71,20 +67,16 @@
     <string name="player_aspect_ratio_label">อัตราส่วน %1$s</string>
     <string name="player_audio">เสียง</string>
     <string name="player_chapters">บท</string>
-    <string name="player_chapter_count">%1$d บท</string>
     <string name="player_chapter_label">บท %1$d</string>
     <string name="player_chapter_selected">บท %1$d เลือกอยู่</string>
     <string name="player_chapter_title">บท %1$d · %2$s</string>
-    <string name="player_close_chapters">ปิดบท</string>
     <string name="player_previous_chapter">บทก่อนหน้า</string>
     <string name="player_next_chapter">บทถัดไป</string>
     <string name="player_rewind_10_seconds">ย้อนกลับ 10 วินาที</string>
     <string name="player_forward_10_seconds">ไปข้างหน้า 10 วินาที</string>
     <string name="player_vod_timeline">ไทม์ไลน์ VOD</string>
-    <string name="player_close_controls">ปิดตัวควบคุม</string>
     <string name="player_back_to_menu">กลับไปที่เมนู</string>
     <string name="player_playback_settings">การตั้งค่าการเล่น</string>
-    <string name="player_close_playback_settings">ปิดการตั้งค่าการเล่น</string>
     <string name="player_vod_controls">ตัวควบคุมการเล่น VOD</string>
     <string name="player_aspect_ratio">อัตราส่วนภาพ</string>
     <string name="player_auto_play_cancel">ยกเลิก</string>
@@ -109,7 +101,6 @@
     <string name="player_cast">แคสต์</string>
     <string name="player_catchup_badge">ย้อนหลัง</string>
     <string name="player_catchup_options">ย้อนหลัง</string>
-    <string name="player_channel_list_hint">เลือกช่องเพื่อเปิดทันที ปุ่มย้อนกลับจะปิดรายการ</string>
     <string name="player_channel_list_title">ช่อง (%1$d)</string>
     <string name="player_channel_not_found">ไม่พบช่อง</string>
     <string name="player_channel_selected">ตอนนี้</string>
@@ -177,7 +168,6 @@
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">ช่องล่าสุด</string>
     <string name="player_no_last_channel">ยังไม่มีช่องก่อนหน้า</string>
-    <string name="player_last_group_hint">กลับไปยังกลุ่มช่องสดล่าสุดที่คุณกำลังเรียกดู</string>
     <string name="player_last_group_label">ล่าสุด: %1$s</string>
     <string name="player_live_buffer_depth">บัฟเฟอร์ %1$s</string>
     <string name="player_live_buffer_end">ตำแหน่งสด</string>
@@ -261,7 +251,6 @@
     <string name="player_up_next">ถัดไป</string>
     <string name="player_variants_short">รูปแบบอื่น</string>
     <string name="player_video_quality">คุณภาพวิดีโอ</string>
-    <string name="series_seasons">ซีซัน</string>
     <string name="settings_recording_status_recording">กำลังบันทึก</string>
     <string name="time_range_format">%1$s – %2$s</string>
 
@@ -378,12 +367,6 @@
     <string name="player_subtitle_source_stream">สตรีม</string>
     <string name="player_live_translation_unavailable">ไม่สามารถใช้การแปลแบบเรียลไทม์: %1$s</string>
     <string name="player_live_translation_service_error">ข้อผิดพลาดของบริการ</string>
-    <string name="player_seasons_count">ซีซัน: %1$d</string>
-    <string name="player_episodes_count">ตอน: %1$d</string>
-    <string name="player_now_on_episode">ตอนนี้: %1$s</string>
-    <string name="player_season_picker_hint">เลือกซีซัน แล้วเลื่อนไปทางขวาเพื่อดูตอน</string>
-    <string name="player_season_episodes_ready">ตอนที่พร้อมเล่น: %1$d</string>
-    <string name="player_episode_number">ตอนที่ %1$d</string>
     <string name="player_diagnostics_ffmpeg_available">พร้อมใช้งาน</string>
     <string name="player_diagnostics_ffmpeg_available_version">พร้อมใช้งาน (%1$s)</string>
     <string name="player_diagnostics_ffmpeg_unavailable">ไม่พร้อมใช้งาน</string>

@@ -137,7 +137,6 @@
     <string name="settings_combined_add">Добавяне</string>
     <string name="settings_combined_section_title">Комбинирани източници</string>
     <string name="settings_combined_section_description">Гледайте няколко доставчика като един източник.</string>
-    <string name="settings_combined_none">Още няма комбинирани източници.</string>
     <string name="settings_combined_playlist_fallback">Доставчик %1$d</string>
     <string name="settings_combined_options">Опции</string>
     <string name="settings_combined_options_title">Опции за %1$s</string>

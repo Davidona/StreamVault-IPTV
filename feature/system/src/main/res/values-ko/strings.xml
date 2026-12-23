@@ -64,7 +64,6 @@
     <string name="torrent_cache_clear_failed">임시 캐시를 지우지 못했습니다.</string>
     <string name="torrent_cache_cleared">임시 캐시를 지웠습니다.</string>
     <string name="extensions_title">확장 기능</string>
-    <string name="plugins_section_description">동반 Android 앱으로 StreamVault에 기능을 추가하세요.</string>
     <string name="plugins_install_url">URL에서 플러그인 설치</string>
     <string name="plugins_install_file">플러그인 APK 설치</string>
     <string name="plugins_install_hint">APK 파일 또는 직접 APK 다운로드 링크를 사용하세요. Stremio 애드온 매니페스트 URL은 Stremio 애드온 탭을 사용하세요.</string>

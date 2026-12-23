@@ -9,15 +9,10 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">أضف مزودًا</string>
     <string name="setup_edit_provider">تعديل المزود</string>
-    <string name="setup_update_desc">حدّث تفاصيل مزود IPTV الخاص بك</string>
-    <string name="setup_add_desc">أضف مزود IPTV الخاص بك</string>
-    <string name="setup_shell_eyebrow">إعداد المزود</string>
     <string name="setup_shell_subtitle">Xtream أو Stalker أو M3U أو Jellyfin. عدّله لاحقًا في الإعدادات.</string>
     <string name="setup_form_subtitle">اختر مصدرًا، أدخل التفاصيل، ثم تابع. يمكنك إدارته لاحقًا من الإعدادات.</string>
     <string name="setup_source_type_label">نوع المصدر</string>
-    <string name="setup_info_xtream_title">استخدم Xtream عندما تتوفر بيانات الاعتماد</string>
     <string name="setup_info_xtream_body">الأفضل للخادم واسم المستخدم وكلمة المرور.</string>
-    <string name="setup_info_m3u_title">استخدم M3U لقوائم التشغيل عبر الرابط أو الملف</string>
     <string name="setup_info_m3u_body">استخدم رابط قائمة تشغيل أو استورد ملفًا محليًا.</string>
     <string name="setup_xtream">Xtream Codes</string>
     <string name="setup_m3u">قائمة تشغيل M3U</string>
@@ -50,7 +45,6 @@
     <string name="setup_m3u_hint">رابط M3U</string>
     <string name="setup_tab_url">الرابط</string>
     <string name="setup_tab_file">ملف</string>
-    <string name="setup_choose_file">اختر ملف M3U</string>
     <string name="setup_file_replace_hint">اضغط لاستبدال الملف</string>
     <string name="setup_file_select_title">اختر ملف M3U</string>
     <string name="setup_file_browse_hint">تصفح التخزين المحلي أو USB</string>
@@ -58,7 +52,6 @@
     <string name="setup_file_import_storage_full">التخزين ممتلئ. أفرغ مساحة وحاول الاستيراد مرة أخرى.</string>
     <string name="setup_validating">جارٍ التحقق...</string>
     <string name="setup_add">إضافة قائمة التشغيل</string>
-    <string name="badge_beta">بيتا</string>
     <string name="settings_restore_subtitle">اختر ملف نسخ احتياطي، أو افتح نسخة احتياطية مع StreamVault من مدير الملفات.</string>
     <string name="setup_discard_draft_body">إعداد هذا المزود غير مكتمل. العودة وفقدان المسودة الحالية؟</string>
     <string name="setup_discard_draft_cancel">متابعة التحرير</string>
@@ -69,7 +62,6 @@
     <string name="setup_stalker">Stalker</string>
     <string name="settings_drive_signin">تسجيل الدخول إلى Google Drive</string>
     <string name="settings_drive_pull">الاستعادة من Drive</string>
-    <string name="setup_import_from_drive">الاستيراد من Drive</string>
     <string name="setup_backup_none_found">لم يُعثر على نسخ احتياطية هنا. قد لا تظهر النسخ المحفوظة قبل إعادة التثبيت. تصفّح للوصول إلى الملف، أو استعد من Google Drive، أو افتح ملف النسخة الاحتياطية باستخدام StreamVault من مدير الملفات.</string>
     <string name="setup_backup_browse">تصفّح الملفات</string>
     <string name="setup_phone_pairing_title">الإضافة من الهاتف</string>
@@ -117,7 +109,6 @@
     <string name="stalker_verification_inconclusive_title">تعذّر التحقق من البث التلفزيوني المباشر</string>
     <string name="stalker_verification_inconclusive_body">قبل المزوّد تسجيل دخولك، لكن لم يكتمل التحقق من البث التلفزيوني المباشر. يمكنك حفظه مع بقاء التحقق معلّقًا؛ وسيظل غير نشط حتى يؤكد التحديث إمكانية تشغيل البث المباشر.</string>
     <string name="stalker_transport_go_back">الرجوع</string>
-    <string name="stalker_transport_connect_anyway">الاتصال على أي حال</string>
     <string name="stalker_save_without_verification">الحفظ بدون تحقق</string>
 
     <string name="setup_stalker_catalog_title">كتالوج الأفلام والمسلسلات</string>

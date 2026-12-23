@@ -19,7 +19,6 @@
     <string name="trakt_sync_more_uploads">Mund të ketë më shumë histori lokale për të ngarkuar. Zgjidhni përsëri \"Sinkronizoni tani\" për të vazhduar.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Lidhni llogarinë tuaj Trakt dhe sinkronizoni historinë e shikimit.</string>
-    <string name="trakt_connect">Lidhe Trakt</string>
     <string name="trakt_disconnect">Shkëputni</string>
     <string name="trakt_connected">Lidhur</string>
     <string name="trakt_disconnected">Shkëputur</string>

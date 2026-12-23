@@ -9,15 +9,10 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">Adăugați un furnizor</string>
     <string name="setup_edit_provider">Editați furnizorul</string>
-    <string name="setup_update_desc">Actualizați detaliile furnizorului dvs. IPTV</string>
-    <string name="setup_add_desc">Adăugați furnizorul dvs. IPTV</string>
-    <string name="setup_shell_eyebrow">Integrarea furnizorului</string>
     <string name="setup_shell_subtitle">Xtream, Stalker, M3U sau Jellyfin. Îl poți edita mai târziu în Setări.</string>
     <string name="setup_form_subtitle">Alegeți o sursă, introduceți detaliile și continuați. Le puteți gestiona mai târziu din Setări.</string>
     <string name="setup_source_type_label">Tip sursă</string>
-    <string name="setup_info_xtream_title">Utilizați Xtream atunci când acreditările sunt disponibile</string>
     <string name="setup_info_xtream_body">Ideal pentru server, utilizator și parolă.</string>
-    <string name="setup_info_m3u_title">Folosiți M3U pentru liste de redare bazate pe URL sau fișiere</string>
     <string name="setup_info_m3u_body">Utilizați un link pentru lista de redare sau importați un fișier local.</string>
     <string name="setup_xtream">Codurile Xtream</string>
     <string name="setup_m3u">Lista de redare M3U</string>
@@ -50,7 +45,6 @@
     <string name="setup_m3u_hint">URL M3U</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">Fișier</string>
-    <string name="setup_choose_file">Alegeți fișierul M3U</string>
     <string name="setup_file_replace_hint">Apăsați pentru a înlocui fișierul</string>
     <string name="setup_file_select_title">Selectați fișierul M3U</string>
     <string name="setup_file_browse_hint">Răsfoiți stocarea locală sau USB</string>
@@ -58,7 +52,6 @@
     <string name="setup_file_import_storage_full">Spațiul de stocare este plin. Eliberați spațiu și încercați din nou să importați.</string>
     <string name="setup_validating">Se validează...</string>
     <string name="setup_add">Adăugați o listă de redare</string>
-    <string name="badge_beta">Beta</string>
     <string name="settings_restore_subtitle">Alege un fișier backup sau deschide un backup cu StreamVault dintr-un manager de fișiere.</string>
     <string name="setup_discard_draft_body">Configurarea furnizorului este incompletă. Înapoi și pierzi draft-ul curent?</string>
     <string name="setup_discard_draft_cancel">Continuă editarea</string>
@@ -69,7 +62,6 @@
     <string name="setup_stalker">Stalker</string>
     <string name="settings_drive_signin">Conectați-vă la Google Drive</string>
     <string name="settings_drive_pull">Restaurați din Drive</string>
-    <string name="setup_import_from_drive">Importați din Drive</string>
     <string name="setup_backup_none_found">Nu s-au găsit copii de rezervă aici. Copiile salvate înainte de reinstalare pot să nu apară. Căutați fișierul, restaurați din Google Drive sau deschideți fișierul cu StreamVault dintr-un manager de fișiere.</string>
     <string name="setup_backup_browse">Răsfoiți fișierele</string>
     <string name="setup_phone_pairing_title">Adăugați de pe telefon</string>
@@ -117,7 +109,6 @@
     <string name="stalker_verification_inconclusive_title">Televiziunea în direct nu a putut fi verificată</string>
     <string name="stalker_verification_inconclusive_body">Furnizorul a acceptat autentificarea, dar verificarea televiziunii în direct nu s-a încheiat. O poți salva cu verificarea în așteptare; va rămâne inactivă până când o sincronizare confirmă că televiziunea în direct poate fi redată.</string>
     <string name="stalker_transport_go_back">Înapoi</string>
-    <string name="stalker_transport_connect_anyway">Conectează oricum</string>
     <string name="stalker_save_without_verification">Salvează fără verificare</string>
 
     <string name="setup_stalker_catalog_title">Catalog de filme și seriale</string>

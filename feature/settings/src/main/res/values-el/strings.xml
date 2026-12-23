@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">Γίνεται συγχρονισμός δεδομένων...</string>
     <string name="settings_providers">Πάροχοι</string>
     <string name="settings_playback">Αναπαραγωγή</string>
-    <string name="settings_browsing">Περιήγηση</string>
     <string name="settings_privacy">Απόρρητο</string>
     <string name="settings_recording_title">Εγγραφή</string>
     <string name="settings_backup_restore">Αντίγραφο ασφαλείας &amp; Επαναφορά</string>
@@ -443,13 +442,11 @@
     <string name="settings_category_status_locked">Κλειδωμένο</string>
     <string name="settings_category_status_unlocked">Ξεκλείδωτο</string>
     <string name="settings_category_status_auto_locked">Αυτόματο κλείδωμα</string>
-    <string name="settings_category_status_hidden">Κρυφό</string>
     <string name="settings_unhide_category">Εμφάνιση</string>
     <string name="settings_category_hidden_in">Κρυφή σε %1$s</string>
     <string name="settings_hide_category">Απόκρυψη</string>
     <string name="settings_hide_all_categories">Απόκρυψη Όλων</string>
     <string name="settings_unhide_all_categories">Εμφάνιση Όλων</string>
-    <string name="parental_group_auto_protected">Κατηγορία ενηλίκων (Αυτόματα προστατευμένη)</string>
     <string name="parental_group_back">Πίσω</string>
     <string name="settings_category_controls_empty">Δεν ταιριάζουν κατηγορίες σε αυτή την αναζήτηση.</string>
     <string name="settings_update_auto_check">Αυτόματος έλεγχος για ενημερώσεις</string>
@@ -542,12 +539,6 @@
     <string name="nav_downloads">Λήψεις</string>
     <string name="nav_plugins">Πρόσθετα</string>
     <string name="nav_settings">Ρυθμίσεις</string>
-    <string name="settings_overview_title">Κέντρο ελέγχου</string>
-    <string name="settings_overview_subtitle">Ελέγξτε με μια ματιά τον πάροχο, την προστασία και τις ρυθμίσεις αναπαραγωγής.</string>
-    <string name="settings_overview_provider_label">Πάροχος</string>
-    <string name="settings_overview_count_label">Πηγές</string>
-    <string name="settings_overview_protection_label">Προστασία</string>
-    <string name="settings_overview_language_label">Γλώσσα</string>
     <string name="settings_top_navigation_dialog_title">Προσαρμογή επάνω πλοήγησης</string>
     <string name="settings_top_navigation_dialog_subtitle">Επιλέξτε ποιες καρτέλες εμφανίζονται και τακτοποιήστε τις με τη σειρά που θέλετε. Οι Ρυθμίσεις παραμένουν πάντα διαθέσιμες.</string>
     <string name="settings_top_navigation_landing_note">Μόνο οι ορατές καρτέλες μπορούν να χρησιμοποιηθούν ως οθόνη εκκίνησης.</string>
@@ -643,8 +634,6 @@
     <string name="settings_backup_usb_subtitle">Αποθηκεύστε ένα αντίγραφο ασφαλείας στη συνδεδεμένη μονάδα USB.</string>
     <string name="settings_restore_usb_data">Εισαγωγή από USB</string>
     <string name="settings_restore_usb_subtitle">Επαναφέρετε ένα αντίγραφο ασφαλείας από τη συνδεδεμένη μονάδα USB.</string>
-    <string name="settings_drive_section_title">Αντίγραφο ασφαλείας Google Drive</string>
-    <string name="settings_drive_section_subtitle">Ανεβάστε και κατεβάστε τη διαμόρφωση του StreamVault σε ιδιωτικό φάκελο του Drive.</string>
     <string name="settings_drive_signin">Σύνδεση στο Google Drive</string>
     <string name="settings_drive_signin_description">Συνδέστε λογαριασμό Google για να ενεργοποιήσετε το αντίγραφο ασφαλείας στο cloud.</string>
     <string name="settings_drive_push">Αποστολή στο Drive</string>
@@ -722,7 +711,6 @@
     <string name="settings_drive_choose_backup_title">Επιλέξτε αντίγραφο ασφαλείας του Drive</string>
     <string name="settings_drive_manage_subtitle">Διαγράψτε μόνο τα στιγμιότυπα που δεν χρειάζεστε πλέον.</string>
     <string name="settings_drive_manage_title">Αποθηκευμένα αντίγραφα ασφαλείας Drive</string>
-    <string name="settings_providers_subtitle">Εναλλαγή, συγχρονισμός, επεξεργασία και αντιμετώπιση προβλημάτων των πηγών IPTV σας.</string>
     <string name="settings_title">Ρυθμίσεις</string>
     <string name="settings_auto_sync_title">Αυτόματος συγχρονισμός</string>
     <string name="settings_auto_sync_enabled">Ενεργοποίηση αυτόματου συγχρονισμού</string>
@@ -774,7 +762,6 @@
     <string name="settings_auto_sync_status_queued">Η ευρετηρίαση καταλόγου μπήκε σε ουρά· η ανανέωση περιεχομένου δεν έχει ολοκληρωθεί</string>
     <string name="settings_auto_sync_overdue">Ληξιπρόθεσμο· θα εκτελεστεί όταν το επιτρέψουν οι συνθήκες</string>
     <string name="settings_auto_sync_never">Δεν έχει γίνει ακόμη επιτυχημένη ανανέωση</string>
-    <string name="settings_auto_sync_last_check">Τελευταίος αυτόματος έλεγχος</string>
     <string name="settings_auto_sync_last_live">Τελευταία επιτυχημένη ανανέωση ζωντανής TV</string>
     <string name="settings_auto_sync_last_movies">Τελευταία επιτυχημένη ανανέωση ταινιών / VOD</string>
     <string name="settings_auto_sync_last_series">Τελευταία επιτυχημένη ανανέωση σειρών</string>

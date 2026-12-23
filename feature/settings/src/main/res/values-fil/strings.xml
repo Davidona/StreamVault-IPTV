@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">Sini-sync ang data...</string>
     <string name="settings_providers">Mga Provider</string>
     <string name="settings_playback">Pag-playback</string>
-    <string name="settings_browsing">Pag-browse</string>
     <string name="settings_privacy">Privacy</string>
     <string name="settings_recording_title">Pag-record</string>
     <string name="settings_backup_restore">Backup at Restore</string>
@@ -490,13 +489,11 @@
     <string name="settings_category_status_locked">Naka-lock</string>
     <string name="settings_category_status_unlocked">Naka-unlock</string>
     <string name="settings_category_status_auto_locked">Auto-Locked</string>
-    <string name="settings_category_status_hidden">Nakatago</string>
     <string name="settings_unhide_category">Ipakita</string>
     <string name="settings_category_hidden_in">Nakatago sa %1$s</string>
     <string name="settings_hide_category">Itago</string>
     <string name="settings_hide_all_categories">Itago Lahat</string>
     <string name="settings_unhide_all_categories">Ipakita Lahat</string>
-    <string name="parental_group_auto_protected">Adult Category (Auto-Protektado)</string>
     <string name="parental_group_back">Bumalik</string>
     <string name="settings_category_controls_empty">Walang kategoryang tumutugma sa paghahanap na ito.</string>
     <string name="settings_update_auto_check">Awtomatikong maghanap ng update</string>
@@ -608,12 +605,6 @@
     <string name="nav_downloads">Mga Download</string>
     <string name="nav_plugins">Mga Plugin</string>
     <string name="nav_settings">Mga Setting</string>
-    <string name="settings_overview_title">Control Center</string>
-    <string name="settings_overview_subtitle">Suriin ang provider, proteksyon, at playback setup nang isang tingin.</string>
-    <string name="settings_overview_provider_label">Provider</string>
-    <string name="settings_overview_count_label">Mga Source</string>
-    <string name="settings_overview_protection_label">Proteksyon</string>
-    <string name="settings_overview_language_label">Wika</string>
     <string name="settings_top_navigation_dialog_title">I-customize ang top navigation</string>
     <string name="settings_top_navigation_dialog_subtitle">Piliin kung aling mga tab ang lalabas at ayusin ang mga ito sa gusto mong pagkakasunod-sunod. Laging available ang Settings.</string>
     <string name="settings_top_navigation_landing_note">Mga nakikitang tab lang ang puwedeng gamiting startup landing screen.</string>
@@ -731,8 +722,6 @@
     <string name="settings_backup_usb_subtitle">I-save ang backup sa nakakonektang USB drive.</string>
     <string name="settings_restore_usb_data">I-import mula sa USB</string>
     <string name="settings_restore_usb_subtitle">I-restore ang backup mula sa nakakonektang USB drive.</string>
-    <string name="settings_drive_section_title">Backup sa Google Drive</string>
-    <string name="settings_drive_section_subtitle">I-push at i-pull ang configuration ng StreamVault sa isang private na Drive folder.</string>
     <string name="settings_drive_signin">Mag-sign in sa Google Drive</string>
     <string name="settings_drive_signin_description">Kumonekta ng Google account para ma-enable ang cloud backup.</string>
     <string name="settings_drive_push">Ipadala sa Drive</string>
@@ -810,7 +799,6 @@
     <string name="settings_drive_choose_backup_title">Pumili ng backup sa Drive</string>
     <string name="settings_drive_manage_subtitle">Tanggalin lamang ang mga snapshot na hindi mo na kailangan.</string>
     <string name="settings_drive_manage_title">Mga naka-save na backup sa Drive</string>
-    <string name="settings_providers_subtitle">Lumipat, mag-sync, mag-edit, at mag-troubleshoot ng mga IPTV source mo.</string>
     <string name="settings_opensubtitles_title">OpenSubtitles</string>
     <string name="settings_opensubtitles_description">Depende ang anonymous access sa OpenSubtitles settings ng app na ito. Mag-sign in nang opsyonal para magamit ang download allowance na partikular sa account mo.</string>
     <string name="settings_opensubtitles_connect">Ikonekta ang account (opsyonal)</string>
@@ -884,7 +872,6 @@
     <string name="settings_auto_sync_last_epg">Huling matagumpay na refresh ng Guide</string>
     <string name="settings_auto_sync_next_due">Susunod na refresh (tinatayang)</string>
     <string name="settings_auto_sync_overdue">Dapat na ngayon; tatakbo kapag pinayagan ng mga kondisyon</string>
-    <string name="settings_auto_sync_last_check">Huling awtomatikong pagsusuri</string>
     <string name="settings_auto_sync_save_failed">Hindi mai-save ang mga setting ng awtomatikong sync. Subukan muli.</string>
     <string name="settings_auto_sync_configure">I-configure ang awtomatikong sync</string>
     <string name="settings_auto_sync_frequency_heading">Dalas ng pag-refresh</string>

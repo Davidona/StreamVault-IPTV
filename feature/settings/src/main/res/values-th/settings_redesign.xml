@@ -131,7 +131,6 @@
     <string name="settings_combined_add">เพิ่ม</string>
     <string name="settings_combined_section_title">แหล่งรวม</string>
     <string name="settings_combined_section_description">รับชมผู้ให้บริการหลายรายเป็นแหล่งเดียว</string>
-    <string name="settings_combined_none">ยังไม่มีแหล่งรวม</string>
     <string name="settings_combined_playlist_fallback">ผู้ให้บริการ %1$d</string>
     <string name="settings_combined_options">ตัวเลือก</string>
     <string name="settings_combined_options_title">ตัวเลือกสำหรับ %1$s</string>

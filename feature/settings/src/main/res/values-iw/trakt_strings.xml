@@ -17,7 +17,6 @@
     <string name="trakt_sync_more_uploads">ייתכן שיש עוד היסטוריה מקומית להעלות. בחר סנכרן עכשיו שוב כדי להמשיך.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">חבר את חשבון Trakt שלך וסנכרן את היסטוריית הצפייה.</string>
-    <string name="trakt_connect">חבר Trakt</string>
     <string name="trakt_disconnect">נתק</string>
     <string name="trakt_connected">מחובר</string>
     <string name="trakt_disconnected">מנותק</string>

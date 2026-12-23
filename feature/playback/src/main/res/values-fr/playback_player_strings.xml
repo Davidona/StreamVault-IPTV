@@ -59,7 +59,6 @@
     <string name="player_cast">Diffuser</string>
     <string name="player_catchup_badge">Rattrapage</string>
     <string name="player_catchup_options">Rattrapage</string>
-    <string name="player_channel_list_hint">Sélectionnez une chaîne à syntoniser instantanément. Retour ferme la liste.</string>
     <string name="player_channel_list_title">Canaux (%1$d)</string>
     <string name="player_channel_not_found">Chaîne introuvable</string>
     <string name="player_channel_selected">Maintenant</string>
@@ -122,7 +121,6 @@
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Dernière chaîne</string>
     <string name="player_no_last_channel">Pas encore de chaîne précédente</string>
-    <string name="player_last_group_hint">Revenez au dernier groupe en direct que vous parcouriez.</string>
     <string name="player_last_group_label">Dernier : %1$s</string>
     <string name="player_live_buffer_depth">Tampon %1$s</string>
     <string name="player_live_buffer_end">Bord en direct</string>
@@ -197,7 +195,6 @@
     <string name="player_up_next">Suivant</string>
     <string name="player_variants_short">Variantes</string>
     <string name="player_video_quality">Qualité vidéo</string>
-    <string name="series_seasons">Saisons</string>
     <string name="settings_recording_status_recording">Enregistrement</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="player_search_online_subtitles" tools:ignore="MissingTranslation">Rechercher des sous-titres en ligne</string>
@@ -210,7 +207,6 @@
     <string name="player_subtitle_delay_later" tools:ignore="MissingTranslation">Afficher les sous-titres %1$d ms plus tard</string>
     <string name="player_subtitle_delay_reset" tools:ignore="MissingTranslation">Réinitialiser le décalage</string>
     <string name="player_subtitle_loaded" tools:ignore="MissingTranslation">%1$s chargé. Le lecteur charge le sous-titre.</string>
-    <string name="player_subtitle_invalid_file" tools:ignore="MissingTranslation">Choisissez un fichier de sous-titres .srt valide.</string>
     <string name="player_subtitle_unsupported_format">Choisissez un fichier de sous-titres : .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large" tools:ignore="MissingTranslation">Les fichiers de sous-titres doivent faire 20 Mo ou moins.</string>
     <string name="player_subtitle_load_failed" tools:ignore="MissingTranslation">Impossible de charger ce fichier de sous-titres.</string>
@@ -228,29 +224,22 @@
     <string name="player_subtitle_search_loading_languages" tools:ignore="MissingTranslation">Chargement des langues…</string>
     <string name="player_subtitle_search_back_to_languages" tools:ignore="MissingTranslation">Langue : %1$s</string>
     <string name="player_subtitle_search_change_language" tools:ignore="MissingTranslation">Changer de langue</string>
-    <string name="player_subtitle_search_languages_unavailable" tools:ignore="MissingTranslation">Impossible de charger la liste des langues.</string>
     <string name="player_subtitle_search_download_count" tools:ignore="MissingTranslation">%1$s téléchargements</string>
     <string name="player_subtitle_search_release_unknown" tools:ignore="MissingTranslation">Édition générale</string>
-    <string name="player_subtitle_search_downloading" tools:ignore="MissingTranslation">Téléchargement du sous-titre…</string>
     <string name="player_subtitle_search_applied" tools:ignore="MissingTranslation">%1$s ajouté. Le lecteur charge le sous-titre.</string>
-    <string name="player_subtitle_search_close" tools:ignore="MissingTranslation">Fermer</string>
     <string name="cast_disconnected" tools:ignore="MissingTranslation">Session Cast déconnectée.</string>
     <string name="epg_catchup_available_unknown" tools:ignore="MissingTranslation">Rattrapage disponible</string>
     <string name="player_chapters">Chapitres</string>
-    <string name="player_chapter_count">%1$d chapitres</string>
     <string name="player_chapter_label">Chapitre %1$d</string>
     <string name="player_chapter_selected">Chapitre %1$d, sélectionné</string>
     <string name="player_chapter_title">Chapitre %1$d · %2$s</string>
-    <string name="player_close_chapters">Fermer les chapitres</string>
     <string name="player_previous_chapter">Chapitre précédent</string>
     <string name="player_next_chapter">Chapitre suivant</string>
     <string name="player_rewind_10_seconds">Reculer de 10 s</string>
     <string name="player_forward_10_seconds">Avancer de 10 s</string>
     <string name="player_vod_timeline">Chronologie VOD</string>
-    <string name="player_close_controls">Fermer les commandes</string>
     <string name="player_back_to_menu">Retour au menu</string>
     <string name="player_playback_settings">Paramètres de lecture</string>
-    <string name="player_close_playback_settings">Fermer les paramètres de lecture</string>
     <string name="player_vod_controls">Commandes de lecture VOD</string>
     <string name="player_aspect_ratio">Format d’image</string>
     <string name="player_diagnostics_audio_decoder_mode" tools:ignore="MissingTranslation">Mode du décodeur audio</string>
@@ -289,7 +278,6 @@
     <string name="player_recording_failure_output_too_slow">La destination d’enregistrement n’a pas suivi la lecture en direct.</string>
     <string name="player_recording_failure_separate_audio">Cette chaîne diffuse le son séparément de l\'image, elle ne peut donc pas être enregistrée.</string>
 
-<string name="player_trakt_connect_required">Connectez Trakt dans les paramètres</string>
 <string name="player_trakt_not_supported">Trakt suit uniquement les films et les épisodes.</string>
 <string name="player_trakt_no_match">Aucune correspondance exacte dans Trakt pour ce titre.</string>
 <string name="player_trakt_starting">Démarrage du suivi Trakt…</string>
@@ -372,12 +360,6 @@
     <string name="player_subtitle_source_stream">Flux</string>
     <string name="player_live_translation_unavailable">Traduction en direct indisponible : %1$s</string>
     <string name="player_live_translation_service_error">erreur du service</string>
-    <string name="player_seasons_count">Saisons : %1$d</string>
-    <string name="player_episodes_count">Épisodes : %1$d</string>
-    <string name="player_now_on_episode">En cours : %1$s</string>
-    <string name="player_season_picker_hint">Choisissez une saison, puis allez à droite pour les épisodes.</string>
-    <string name="player_season_episodes_ready">Épisodes prêts à lire : %1$d</string>
-    <string name="player_episode_number">Épisode %1$d</string>
     <string name="player_diagnostics_ffmpeg_available">Disponible</string>
     <string name="player_diagnostics_ffmpeg_available_version">Disponible (%1$s)</string>
     <string name="player_diagnostics_ffmpeg_unavailable">Indisponible</string>

@@ -40,13 +40,6 @@
     <string name="multiview_policy_maximum">Maximálna</string>
     <string name="multiview_policy_blocked">Pozícia v pohotovosti</string>
     <string name="multiview_telemetry_snapshot">%1$d aktívnych • %2$d v pohotovosti • %3$d načítavanie • %4$d chýb</string>
-    <string name="multiview_telemetry_detail">Celkom %1$d vynechaných • +%2$d nedávno • zaťaženie %3$d • tepelný stav %4$s</string>
-    <string name="multiview_thermal_unknown">Neznámy</string>
-    <string name="multiview_thermal_normal">Normálny</string>
-    <string name="multiview_thermal_light">Ľahký</string>
-    <string name="multiview_thermal_moderate">Mierny</string>
-    <string name="multiview_thermal_severe">Vážny</string>
-    <string name="multiview_thermal_critical">Kritický</string>
     <string name="multiview_low_memory_warning">Pamäť je silne zaťažená. Ďalšie pozície zostanú v pohotovosti, kým sa prehrávanie nestabilizuje.</string>
     <string name="multiview_controls_title">Ovládanie rozdelenej obrazovky</string>
     <string name="multiview_standby_active">Pohotovostný režim je aktívny</string>

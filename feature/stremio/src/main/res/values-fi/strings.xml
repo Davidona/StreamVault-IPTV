@@ -99,7 +99,6 @@
     <string name="stremio_stream_kind_external">Ulkoinen linkki</string>
     <string name="stremio_stream_kind_unknown">Tuntematon</string>
     <string name="stremio_item_episode_id_fallback">Jakso %1$s</string>
-    <string name="stremio_catalog_filter_unsupported">Vaatii tukemattoman ”%1$s”-suodattimen.</string>
     <string name="stremio_catalog_type_unsupported">%1$s-luetteloita ei tueta vielä.</string>
     <string name="stremio_catalog_repeated_page">Lisäosa toisti sivun; lataus pysäytettiin.</string>
     <string name="stremio_catalog_page_limit">Luettelon sivuraja saavutettu.</string>

@@ -62,7 +62,6 @@
     <string name="player_cast">העברה</string>
     <string name="player_catchup_badge">צפייה חוזרת</string>
     <string name="player_catchup_options">צפייה חוזרת</string>
-    <string name="player_channel_list_hint">בחר ערוץ לכיוון מיידי. חזרה סוגרת את הרשימה.</string>
     <string name="player_channel_list_title">ערוצים (%1$d)</string>
     <string name="player_channel_not_found">הערוץ לא נמצא</string>
     <string name="player_channel_selected">עכשיו</string>
@@ -125,7 +124,6 @@
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">הערוץ האחרון</string>
     <string name="player_no_last_channel">עדיין אין ערוץ קודם</string>
-    <string name="player_last_group_hint">קפוץ חזרה לקבוצה החיה האחרונה שגלשתם.</string>
     <string name="player_last_group_label">אחרון: %1$s</string>
     <string name="player_live_buffer_depth">באפר %1$s</string>
     <string name="player_live_buffer_end">קצה LIVE</string>
@@ -200,7 +198,6 @@
     <string name="player_up_next">הבא בתור</string>
     <string name="player_variants_short">גרסאות</string>
     <string name="player_video_quality">איכות וידאו</string>
-    <string name="series_seasons">עונות</string>
     <string name="settings_recording_status_recording">הקלטה</string>
     <string name="time_range_format">%1$s עד %2$s</string>
     <string name="player_search_online_subtitles">חפש כתוביות מקוונות</string>
@@ -213,7 +210,6 @@
     <string name="player_subtitle_delay_later">הצג כתוביות %1$d ms מאוחר יותר</string>
     <string name="player_subtitle_delay_reset">אפס השהיה</string>
     <string name="player_subtitle_loaded">%1$s נטען. הנגן טוען את הכתוביות.</string>
-    <string name="player_subtitle_invalid_file">בחר קובץ כתוביות .srt חוקי.</string>
     <string name="player_subtitle_unsupported_format">יש לבחור קובץ כתוביות: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large">קובצי כתוביות חייבים להיות בגודל 20 MB או פחות.</string>
     <string name="player_subtitle_load_failed">לא ניתן לטעון את קובץ הכתוביות הזה.</string>
@@ -231,29 +227,22 @@
     <string name="player_subtitle_search_loading_languages">טוען שפות…</string>
     <string name="player_subtitle_search_back_to_languages">שפה: %1$s</string>
     <string name="player_subtitle_search_change_language">שנה שפה</string>
-    <string name="player_subtitle_search_languages_unavailable">לא ניתן לטעון את רשימת השפות.</string>
     <string name="player_subtitle_search_download_count">%1$s הורדות</string>
     <string name="player_subtitle_search_release_unknown">מהדורה כללית</string>
-    <string name="player_subtitle_search_downloading">מוריד כתובית…</string>
     <string name="player_subtitle_search_applied">%1$s נוסף. הנגן טוען את הכתוביות.</string>
-    <string name="player_subtitle_search_close">סגור</string>
     <string name="cast_disconnected">הפעלת Cast התנתקה.</string>
     <string name="epg_catchup_available_unknown">צפייה חוזרת זמינה</string>
     <string name="player_chapters">פרקים</string>
-    <string name="player_chapter_count">%1$d פרקים</string>
     <string name="player_chapter_label">פרק %1$d</string>
     <string name="player_chapter_selected">פרק %1$d, נבחר</string>
     <string name="player_chapter_title">פרק %1$d · %2$s</string>
-    <string name="player_close_chapters">סגור פרקים</string>
     <string name="player_previous_chapter">הפרק הקודם</string>
     <string name="player_next_chapter">הפרק הבא</string>
     <string name="player_rewind_10_seconds">אחורה 10 שנ׳</string>
     <string name="player_forward_10_seconds">קדימה 10 שנ׳</string>
     <string name="player_vod_timeline">ציר זמן VOD</string>
-    <string name="player_close_controls">סגור בקרות</string>
     <string name="player_back_to_menu">חזרה לתפריט</string>
     <string name="player_playback_settings">הגדרות הפעלה</string>
-    <string name="player_close_playback_settings">סגור הגדרות הפעלה</string>
     <string name="player_vod_controls">בקרות הפעלה של VOD</string>
     <string name="player_aspect_ratio">יחס גובה-רוחב</string>
     <string name="player_diagnostics_audio_decoder_mode">מצב מפענח אודיו</string>
@@ -292,7 +281,6 @@
     <string name="player_recording_failure_output_too_slow">יעד ההקלטה לא הצליח לעמוד בקצב השידור החי.</string>
     <string name="player_recording_failure_separate_audio">הערוץ הזה משדר את הקול בנפרד מהתמונה, ולכן אי אפשר להקליט אותו.</string>
 
-<string name="player_trakt_connect_required">התחברו ל‑Trakt דרך ההגדרות</string>
 <string name="player_trakt_not_supported">Trakt עוקב רק אחר סרטים ופרקים.</string>
 <string name="player_trakt_no_match">לא נמצאה התאמה מדויקת של הכותר ב‑Trakt.</string>
 <string name="player_trakt_starting">מתחיל מעקב דרך Trakt…</string>
@@ -375,12 +363,6 @@
     <string name="player_subtitle_source_stream">שידור</string>
     <string name="player_live_translation_unavailable">תרגום חי אינו זמין: %1$s</string>
     <string name="player_live_translation_service_error">שגיאת שירות</string>
-    <string name="player_seasons_count">עונות: %1$d</string>
-    <string name="player_episodes_count">פרקים: %1$d</string>
-    <string name="player_now_on_episode">כעת: %1$s</string>
-    <string name="player_season_picker_hint">בחרו עונה ואז עברו ימינה לפרקים.</string>
-    <string name="player_season_episodes_ready">פרקים מוכנים לניגון: %1$d</string>
-    <string name="player_episode_number">פרק %1$d</string>
     <string name="player_diagnostics_ffmpeg_available">זמין</string>
     <string name="player_diagnostics_ffmpeg_available_version">זמין (%1$s)</string>
     <string name="player_diagnostics_ffmpeg_unavailable">לא זמין</string>

@@ -66,7 +66,6 @@
     <string name="torrent_cache_clear_failed">अस्थायी कैश साफ़ नहीं किया जा सका।</string>
     <string name="torrent_cache_cleared">अस्थायी कैश साफ़ किया गया।</string>
     <string name="extensions_title">एक्सटेंशन</string>
-    <string name="plugins_section_description">कंपैनियन Android ऐप्स के साथ StreamVault में सुविधाएँ जोड़ें।</string>
     <string name="plugins_install_url">URL से प्लगइन इंस्टॉल करें</string>
     <string name="plugins_install_file">प्लगइन APK इंस्टॉल करें</string>
     <string name="plugins_install_hint">APK फ़ाइल या सीधा APK डाउनलोड लिंक इस्तेमाल करें। Stremio ऐड-ऑन मैनिफ़ेस्ट URL के लिए Stremio ऐड-ऑन टैब का उपयोग करें।</string>

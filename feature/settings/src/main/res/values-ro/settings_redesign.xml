@@ -143,7 +143,6 @@
     <string name="settings_combined_add">Adăugați</string>
     <string name="settings_combined_section_title">Surse combinate</string>
     <string name="settings_combined_section_description">Urmăriți mai mulți furnizori ca o singură sursă.</string>
-    <string name="settings_combined_none">Nu există încă surse combinate.</string>
     <string name="settings_combined_playlist_fallback">Furnizor %1$d</string>
     <string name="settings_combined_options">Opțiuni</string>
     <string name="settings_combined_options_title">Opțiuni pentru %1$s</string>

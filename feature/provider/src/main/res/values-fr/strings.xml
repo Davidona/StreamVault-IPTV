@@ -9,15 +9,10 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">Ajouter un fournisseur</string>
     <string name="setup_edit_provider">Modifier le fournisseur</string>
-    <string name="setup_update_desc">Mettez à jour les détails de votre fournisseur IPTV</string>
-    <string name="setup_add_desc">Ajoutez votre fournisseur IPTV</string>
-    <string name="setup_shell_eyebrow">Intégration des fournisseurs</string>
     <string name="setup_shell_subtitle">Xtream, Stalker, M3U ou Jellyfin. Modifiez-le plus tard dans Paramètres.</string>
     <string name="setup_form_subtitle">Choisissez une source, saisissez les détails, puis continuez. Vous pourrez la gérer plus tard dans les Paramètres.</string>
     <string name="setup_source_type_label">Type de source</string>
-    <string name="setup_info_xtream_title">Utilisez Xtream lorsque les informations d’identification sont disponibles</string>
     <string name="setup_info_xtream_body">Pour serveur, utilisateur et mot de passe.</string>
-    <string name="setup_info_m3u_title">Utiliser M3U pour les listes de lecture basées sur des URL ou des fichiers</string>
     <string name="setup_info_m3u_body">Utilisez un lien de playlist ou importez un fichier local.</string>
     <string name="setup_xtream">Codes Xtream</string>
     <string name="setup_m3u">Liste de lecture M3U</string>
@@ -50,7 +45,6 @@
     <string name="setup_m3u_hint">URL M3U</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">Fichier</string>
-    <string name="setup_choose_file">Choisissez le fichier M3U</string>
     <string name="setup_file_replace_hint">Appuyez pour remplacer le fichier</string>
     <string name="setup_file_select_title">Sélectionnez le fichier M3U</string>
     <string name="setup_file_browse_hint">Parcourir le stockage local ou USB</string>
@@ -58,7 +52,6 @@
     <string name="setup_file_import_storage_full">Le stockage est plein. Libérez de l’espace et réessayez d’importer.</string>
     <string name="setup_validating">Validation...</string>
     <string name="setup_add">Ajouter une liste de lecture</string>
-    <string name="badge_beta">Bêta</string>
     <string name="settings_restore_subtitle">Choisissez un fichier de sauvegarde ou ouvrez une sauvegarde avec StreamVault depuis un gestionnaire de fichiers.</string>
     <string name="setup_discard_draft_body">Cette configuration de fournisseur est incomplète. Revenir en arrière et perdre le brouillon actuel ?</string>
     <string name="setup_discard_draft_cancel">Continuer l’édition</string>
@@ -77,7 +70,6 @@
     <string name="setup_xtream_live_sync_mode_stream_all_description">Essaie le point de terminaison Live global du fournisseur via l’analyseur en flux continu. Retourne à la synchronisation par catégorie si non sûr ou en cas d’échec.</string>
     <string name="settings_drive_signin">Se connecter à Google Drive</string>
     <string name="settings_drive_pull">Récupérer depuis Drive</string>
-    <string name="setup_import_from_drive">Importer depuis Drive</string>
     <string name="setup_backup_none_found">Aucune sauvegarde trouvée ici. Les sauvegardes créées avant une réinstallation peuvent ne pas apparaître. Parcourez les fichiers, restaurez depuis Google Drive ou ouvrez le fichier de sauvegarde avec StreamVault depuis un gestionnaire de fichiers.</string>
     <string name="setup_backup_browse">Parcourir les fichiers</string>
     <string name="setup_phone_pairing_title">Ajouter depuis un téléphone</string>
@@ -117,7 +109,6 @@
     <string name="stalker_verification_inconclusive_title">La télévision en direct n’a pas pu être vérifiée</string>
     <string name="stalker_verification_inconclusive_body">Le fournisseur a accepté votre connexion, mais la vérification de la télévision en direct n’a pas abouti. Vous pouvez l’enregistrer avec une vérification en attente ; elle restera inactive jusqu’à ce qu’une synchronisation confirme que la télévision en direct peut être lue.</string>
     <string name="stalker_transport_go_back">Retour</string>
-    <string name="stalker_transport_connect_anyway">Se connecter quand même</string>
     <string name="stalker_save_without_verification">Enregistrer sans vérification</string>
 
     <string name="setup_stalker_catalog_title">Catalogue de films et de séries</string>

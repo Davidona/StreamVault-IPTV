@@ -66,7 +66,6 @@
     <string name="torrent_cache_clear_failed">Memoria e përkohshme nuk mund të pastrohej.</string>
     <string name="torrent_cache_cleared">Memoria e përkohshme u pastrua.</string>
     <string name="extensions_title">Zgjerimet</string>
-    <string name="plugins_section_description">Shto funksione në StreamVault me aplikacione shoqëruese Android.</string>
     <string name="plugins_install_url">Instalo shtojcë nga URL</string>
     <string name="plugins_install_file">Instalo APK-në e shtojcës</string>
     <string name="plugins_install_hint">Përdor një skedar APK ose një lidhje të drejtpërdrejtë shkarkimi të APK-së. Për URL-të e manifesteve të shtesave Stremio, përdor skedën Shtesa Stremio.</string>

@@ -42,7 +42,6 @@
     <string name="category_pinned">%1$s angeheftet.</string>
     <string name="category_unpinned">%1$s gelöst.</string>
     <string name="action_cancel">Abbrechen</string>
-    <string name="action_move">BEWEGEN</string>
     <string name="action_save">Speichern</string>
     <string name="action_split">GETEILT</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
@@ -107,9 +106,7 @@
     <string name="home_quick_filters_all">Alle</string>
     <string name="home_quick_filters_button">Schnellfilter</string>
     <string name="home_quick_filters_empty">Noch keine gespeicherten Schnellfilter. Fügen Sie einen hinzu, um Kategorie-Suchen schnell zur Hand zu haben.</string>
-    <string name="home_quick_filters_hide">Ausblenden</string>
     <string name="home_quick_filters_manual_search">Manuelle Suche: %1$s</string>
-    <string name="home_quick_filters_show">Anzeigen</string>
     <string name="home_quick_filters_showing_all">Alle Kategorien werden angezeigt</string>
     <string name="home_quick_filters_title">Schnellfilter</string>
     <string name="home_recent_channels_hint">Sehen Sie sich hier ein paar Live-Kanäle an, um eine aktuelle Liste zu erstellen</string>
@@ -329,7 +326,6 @@
     <string name="live_category_order_personal">Persönliche Kategorien</string>
     <string name="live_category_order_pinned">Angeheftete Kategorien</string>
     <string name="live_category_order_other">Anbieterkategorien</string>
-    <string name="live_category_order_saved">Kategoriereihenfolge gespeichert</string>
     <string name="live_category_order_save_failed">Kategoriereihenfolge konnte nicht gespeichert werden. Bitte erneut versuchen.</string>
     <string name="live_category_order_favorites">Favoriten</string>
     <string name="live_category_order_recent">Zuletzt angesehen</string>
@@ -360,7 +356,6 @@
     <string name="home_recent_ordering_hint">Die Sender werden nach dem letzten Ansehen sortiert, der zuletzt gesehene steht zuerst. Wenn du einen Sender ansiehst, rückt er nach oben.</string>
     <string name="live_parental_pin_not_set">Es ist keine Jugendschutz-PIN festgelegt. Erstellen Sie eine unter Einstellungen &gt; Privatsphäre, um geschützte Inhalte zu öffnen.</string>
     <string name="live_parental_pin_locked_out">Zu viele falsche PIN-Eingaben. Versuchen Sie es in %1$d Min. erneut.</string>
-    <string name="epg_updated_minutes_ago">vor %1$d Min.</string>
     <string name="epg_source_combined_m3u">Kombinierte Quelle</string>
     <string name="epg_source_m3u_playlist">M3U-Playlist</string>
     <string name="live_source_playlist">Playlist</string>
@@ -385,15 +380,9 @@
     <string name="home_msg_category_unlocked">„%1$s“ entsperrt</string>
     <string name="home_msg_lock_failed">Kategoriesperre konnte nicht aktualisiert werden</string>
     <string name="home_msg_category_hidden">Kategorie „%1$s“ ausgeblendet</string>
-    <string name="home_reorder_hint_dragging">AUF/AB zum Verschieben.\nOK zum Ablegen.</string>
-    <string name="home_reorder_hint_idle">OK, um den Kanal aufzunehmen.</string>
     <string name="category_row_see_all">Alle anzeigen</string>
     <string name="badge_recording">Aufnahme</string>
     <string name="badge_scheduled">Geplant</string>
-    <string name="category_rename_title">Kategorie umbenennen</string>
-    <string name="category_name_hint">Kategoriename</string>
-    <string name="category_delete_title">Kategorie löschen</string>
-    <string name="category_delete_message">Diese Aktion kann nicht rückgängig gemacht werden.</string>
     <string name="epg_source_xtream">Xtream Codes</string>
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>

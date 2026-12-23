@@ -42,7 +42,6 @@
     <string name="category_pinned">%1$s rögzítve.</string>
     <string name="category_unpinned">%1$s rögzítése feloldva.</string>
     <string name="action_cancel">Mégse</string>
-    <string name="action_move">ÁTHELYEZÉS</string>
     <string name="action_save">Mentés</string>
     <string name="action_split">SZÉTVÁLASZTÁS</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
@@ -107,9 +106,7 @@
     <string name="home_quick_filters_all">Összes</string>
     <string name="home_quick_filters_button">Gyors szűrők</string>
     <string name="home_quick_filters_empty">Még nincs mentett gyors szűrő. Adj hozzá egyet, hogy a kategóriakeresések kéznél legyenek.</string>
-    <string name="home_quick_filters_hide">Elrejtés</string>
     <string name="home_quick_filters_manual_search">Kézi keresés: %1$s</string>
-    <string name="home_quick_filters_show">Mutatás</string>
     <string name="home_quick_filters_showing_all">Az összes kategória megjelenítése</string>
     <string name="home_quick_filters_title">Gyors szűrők</string>
     <string name="home_recent_channels_hint">Nézz meg néhány élő csatornát, és itt megjelenik a legutóbbi lista</string>
@@ -329,7 +326,6 @@
     <string name="live_category_order_personal">Személyes kategóriák</string>
     <string name="live_category_order_pinned">Rögzített kategóriák</string>
     <string name="live_category_order_other">Szolgáltatói kategóriák</string>
-    <string name="live_category_order_saved">Kategóriasorrend mentve</string>
     <string name="live_category_order_save_failed">Nem sikerült menteni a kategóriasorrendet. Próbálja újra.</string>
     <string name="live_category_order_favorites">Kedvencek</string>
     <string name="live_category_order_recent">Legutóbbiak</string>
@@ -360,7 +356,6 @@
     <string name="home_recent_ordering_hint">A csatornák az utolsó megtekintés ideje szerint vannak sorba rendezve, a legutóbb nézettel kezdve. Megtekintéskor a csatorna a lista elejére kerül.</string>
     <string name="live_parental_pin_not_set">Nincs beállítva szülői PIN-kód. Hozzon létre egyet a Beállítások &gt; Adatvédelem menüben a védett tartalom megnyitásához.</string>
     <string name="live_parental_pin_locked_out">Túl sok hibás PIN-kód. Próbálja újra %1$d perc múlva.</string>
-    <string name="epg_updated_minutes_ago">%1$d perce</string>
     <string name="epg_source_combined_m3u">Összevont forrás</string>
     <string name="epg_source_m3u_playlist">M3U-lejátszási lista</string>
     <string name="live_source_playlist">Lejátszási lista</string>
@@ -385,15 +380,9 @@
     <string name="home_msg_category_unlocked">„%1$s” feloldva</string>
     <string name="home_msg_lock_failed">A kategóriazár frissítése sikertelen</string>
     <string name="home_msg_category_hidden">A(z) „%1$s” kategória elrejtve</string>
-    <string name="home_reorder_hint_dragging">FEL/LE az áthelyezéshez.\nOK a lerakáshoz.</string>
-    <string name="home_reorder_hint_idle">OK a csatorna megfogásához.</string>
     <string name="category_row_see_all">Összes megtekintése</string>
     <string name="badge_recording">Felvétel</string>
     <string name="badge_scheduled">Ütemezve</string>
-    <string name="category_rename_title">Kategória átnevezése</string>
-    <string name="category_name_hint">Kategória neve</string>
-    <string name="category_delete_title">Kategória törlése</string>
-    <string name="category_delete_message">Ez a művelet nem vonható vissza.</string>
     <string name="epg_source_xtream">Xtream Codes</string>
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>

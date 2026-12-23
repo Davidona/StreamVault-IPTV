@@ -143,7 +143,6 @@
     <string name="settings_combined_add">Dodaj</string>
     <string name="settings_combined_section_title">Kombinirani izvori</string>
     <string name="settings_combined_section_description">Gledajte više pružatelja kao jedan izvor.</string>
-    <string name="settings_combined_none">Još nema kombiniranih izvora.</string>
     <string name="settings_combined_playlist_fallback">Pružatelj %1$d</string>
     <string name="settings_combined_options">Opcije</string>
     <string name="settings_combined_options_title">Opcije za %1$s</string>

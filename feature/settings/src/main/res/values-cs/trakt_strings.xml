@@ -17,7 +17,6 @@
     <string name="trakt_sync_more_uploads">Může být k nahrání více místní historie. Chcete-li pokračovat, znovu vyberte možnost Synchronizovat.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Připojte svůj účet Trakt a synchronizujte historii sledování.</string>
-    <string name="trakt_connect">Připojte Trakt</string>
     <string name="trakt_disconnect">Odpojit</string>
     <string name="trakt_connected">Připojeno</string>
     <string name="trakt_disconnected">Odpojeno</string>

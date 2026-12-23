@@ -64,7 +64,6 @@
     <string name="torrent_cache_clear_failed">無法清除暫存快取。</string>
     <string name="torrent_cache_cleared">已清除暫存快取。</string>
     <string name="extensions_title">擴充功能</string>
-    <string name="plugins_section_description">透過相容的 Android 應用程式為 StreamVault 新增功能。</string>
     <string name="plugins_install_url">從 URL 安裝外掛程式</string>
     <string name="plugins_install_file">安裝外掛程式 APK</string>
     <string name="plugins_install_hint">使用 APK 檔案或直接的 APK 下載連結。若為 Stremio 擴充套件的資訊清單 URL，請使用「Stremio 擴充套件」分頁。</string>

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="extensions_title">افزونه‌ها</string>
-    <string name="plugins_section_description">با برنامه‌های همراه اندرویدی به StreamVault قابلیت اضافه کنید.</string>
     <string name="plugins_install_url">نصب افزونه از نشانی وب</string>
     <string name="plugins_install_file">نصب فایل APK افزونه</string>
     <string name="plugins_install_hint">از یک فایل APK یا پیوند مستقیم دانلود APK استفاده کنید. برای نشانی‌های مانیفست افزونهٔ سازگار با Stremio، از زبانه افزونه‌های Stremio استفاده کنید.</string>

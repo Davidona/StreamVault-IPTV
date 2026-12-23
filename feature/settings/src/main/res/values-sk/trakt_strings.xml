@@ -19,7 +19,6 @@
     <string name="trakt_sync_more_uploads">Možno je potrebné odovzdať viac miestnej histórie. Ak chcete pokračovať, znova vyberte možnosť Synchronizovať.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Pripojte svoj účet Trakt a synchronizujte históriu pozerania.</string>
-    <string name="trakt_connect">Pripojte Trakt</string>
     <string name="trakt_disconnect">Odpojiť</string>
     <string name="trakt_connected">Pripojené</string>
     <string name="trakt_disconnected">Odpojené</string>

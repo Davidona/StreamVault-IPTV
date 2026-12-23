@@ -13,142 +13,47 @@
     <string name="nav_extensions">Extensions</string>
 
     
-    <string name="welcome_enter_app">Enter App</string>
-    <string name="welcome_manage_providers">Manage Providers</string>
-    <string name="welcome_version">v1.0.3</string>
-    <string name="welcome_feature_live">Fast live browsing with remote-first focus</string>
-    <string name="welcome_feature_library">Large-library movies and series without the clutter</string>
-    <string name="welcome_feature_player">Unified player overlays, guide access, and saved content</string>
-    <string name="welcome_manage_hint">Swap providers, refresh metadata, or add a new source.</string>
 
     
-    <string name="home_recent_channels">Recent</string>
-    <string name="home_last_channel">Last Channel</string>
-    <string name="home_last_channel_label">Last: %1$s</string>
-    <string name="home_last_group_label">Last: %1$s</string>
     <string name="home_loading">Loading…</string>
     <string name="home_locked_short">LOCKED</string>
-    <string name="live_shell_subtitle">Scan live categories quickly, keep navigation deterministic, and surface only the schedule data that matters on screen.</string>
-    <string name="live_shell_context">%1$d categories • %2$d channels</string>
-    <string name="live_shell_provider">Provider</string>
-    <string name="live_shell_split">Multiview</string>
-    <string name="live_manage_groups">Manage multiview slots</string>
-    <string name="live_reorder_title">Reordering %1$s</string>
-    <string name="live_empty_hint_favorites">Add channels to Favorites or a saved group to populate this rail.</string>
-    <string name="live_empty_hint_recent">Start playback on a few channels and they will appear here.</string>
-    <string name="home_saved_subtitle">Favorites and custom live groups</string>
-    <string name="home_saved_empty_hint">Favorite a channel or add it to a custom live group to pin it here.</string>
-
-    
-    <string name="dashboard_customize_home">Customize Home</string>
-    <string name="dashboard_customize_home_subtitle">Choose which shelves appear here, add more rows, and reorder them any time.</string>
-    <string name="dashboard_customize_home_action">Customize</string>
 
     
 
-    <string name="m3u_classification_saved">M3U classification saved</string>
+    
 
-    <string name="add_group_reorder_title">Reorder</string>
-    <string name="add_group_move_up">Move Up</string>
-    <string name="add_group_move_down">Move Down</string>
+
 
     <!-- M4 hide individual channels -->
 
     <string name="card_live_badge">LIVE</string>
-    <string name="card_locked">Locked</string>
 
 
-    <string name="live_source_label">SOURCE</string>
-    <string name="live_source_filter_label">Playlist Filter</string>
-    <string name="live_source_filter_all">All Sources</string>
-    <string name="live_source_empty_short">Empty</string>
 
     
-    <string name="movies_shell_subtitle">Curated shelves, saved groups, and full-library browsing without leaving the current provider context.</string>
-    <string name="movies_all_categories">All Categories</string>
-    <string name="movies_search_launch_title">Search the movie library</string>
-    <string name="movies_search_launch_subtitle">Jump into the dedicated search surface without losing your current browse state.</string>
     <string name="movies_group_created">Created group %1$s</string>
-    <string name="movies_group_renamed">Renamed group to %1$s</string>
-    <string name="movies_group_deleted">Deleted group %1$s</string>
     <string name="movies_group_name_invalid">Enter a group name</string>
     <string name="movies_group_name_reserved">Favorites is reserved</string>
     <string name="movies_group_name_duplicate">A movie group with that name already exists</string>
-    <string name="movies_saved_empty_hint">Favorite a movie or add it to a custom group to see it here.</string>
-    <string name="movies_filter_subtitle">Refine the selected movie category without rebuilding the whole library.</string>
-    <string name="movies_reorder_title">Reordering %1$s</string>
 
     
-    <string name="series_shell_subtitle">Editorial shelves, saved groups, and paged series browsing tuned for large provider libraries.</string>
-    <string name="series_all_categories">All Categories</string>
-    <string name="series_search_launch_title">Search the series library</string>
-    <string name="series_search_launch_subtitle">Open the command search view to find titles, episodes, or saved groups faster.</string>
     <string name="series_group_created">Created group %1$s</string>
-    <string name="series_group_renamed">Renamed group to %1$s</string>
-    <string name="series_group_deleted">Deleted group %1$s</string>
     <string name="series_group_name_invalid">Enter a group name</string>
     <string name="series_group_name_reserved">Favorites is reserved</string>
     <string name="series_group_name_duplicate">A series group with that name already exists</string>
-    <string name="series_saved_empty_hint">Favorite a series or add it to a custom group to see it here.</string>
-    <string name="series_filter_subtitle">Pivot between saved, in-progress, updated, and highly rated series.</string>
-    <string name="series_reorder_title">Reordering %1$s</string>
 
-    <string name="library_saved_title">Saved</string>
-    <string name="library_saved_subtitle">Favorites and custom groups</string>
-    <string name="library_lens_title">Library Lens</string>
-    <string name="library_filter_results">Showing %1$d of %2$d items</string>
-    <string name="library_loaded_results">Loaded %1$d of %2$d items</string>
-    <string name="library_sort_library">Library Order</string>
-    <string name="library_sort_az">A-Z</string>
-    <string name="library_sort_release">Newest</string>
-    <string name="library_sort_updated">Recently Updated</string>
-    <string name="library_sort_rating">Rating</string>
 
     
-    <string name="settings_parental_subtitle">Protect adult or sensitive content with TV-friendly controls.</string>
-    <string name="settings_parental_groups_title">Protected Groups</string>
-    <string name="settings_parental_groups_hint">Lock or unlock categories for the active provider.</string>
-    <string name="settings_parental_groups_action">Manage</string>
-    <string name="settings_categories_title">Category Preferences</string>
-    <string name="settings_categories_subtitle">Hide provider categories and keep their sort order exactly how you want it.</string>
-    <string name="settings_category_sorting_title">Category Sorting</string>
-    <string name="settings_category_sorting_subtitle">Sort categories for the active playlist. Locking and hiding now live in Category Controls.</string>
-    <string name="settings_hidden_categories_title">Hidden Categories</string>
-    <string name="settings_hidden_categories_subtitle">Restore any provider categories you previously hid from browsing surfaces.</string>
-    <string name="settings_hidden_categories_none">None hidden</string>
-    <string name="settings_hidden_categories_count">%1$d hidden</string>
-    <string name="settings_hidden_categories_empty">No hidden categories right now.</string>
-    <string name="settings_playback_subtitle">Tune decoder and buffering behavior for smoother playback.</string>
-    <string name="settings_live_timeshift_backend_value">Automatic</string>
-    <string name="vod_classic_categories_title">Categories</string>
-    <string name="settings_decoder_mode">Decoder Mode</string>
-    <string name="settings_select_decoder_mode">Select Decoder Mode</string>
-    <string name="settings_buffer_duration">Buffer Duration</string>
-    <string name="settings_buffer_5s">5 seconds</string>
-    <string name="settings_about_subtitle">Version, build, and support details for this installation.</string>
-    <string name="settings_syncing">Syncing data, please wait…</string>
     <string name="settings_cancel">Cancel</string>
-    <string name="settings_sync_option_all">Sync All</string>
-    <string name="settings_sync_option_fast">Quick Sync</string>
-    <string name="settings_pc_btn">Parental Control</string>
-    <string name="settings_language">Language</string>
-    <string name="settings_language_subtitle">Choose the app language without leaving the TV interface.</string>
 
     <string name="settings_backup_share_failed">No app could receive the backup file.</string>
     <string name="settings_crash_report_share_failed">No app could receive the crash report.</string>
     <string name="settings_crash_report_missing">No crash report is available.</string>
-    <string name="settings_catalog_count_pending">Pending</string>
-    <string name="settings_diagnostic_never">Never</string>
-    <string name="settings_diagnostic_items">%1$d items</string>
-    <string name="settings_recording_subtitle">Manage local live DVR jobs, storage, and scheduled captures.</string>
-    <string name="settings_recording_pattern_summary">%1$s</string>
 
     
     <string name="saved_preset_watch_next">Watch Next</string>
     <string name="tv_channel_continue_watching_title">Continue Watching</string>
     <string name="tv_channel_continue_watching_description">Resume titles you started recently</string>
-    <string name="tv_channel_top_movies_title">Top Movies</string>
-    <string name="tv_channel_top_movies_description">Popular picks from %1$s</string>
     <string name="tv_channel_recommended_movies_title">Recommended Movies</string>
     <string name="tv_channel_recommended_movies_description">Tailored from your recent picks on %1$s</string>
     <string name="tv_channel_fresh_series_title">Fresh Series</string>
@@ -156,11 +61,7 @@
 
     
     <string name="search_title">Search</string>
-    <string name="parental_group_shell_subtitle">Review protected live, movie, and series groups without leaving the premium settings shell.</string>
-    <string name="search_command_title">Command Search</string>
     <string name="search_hint">Search…</string>
-    <string name="search_actions_title">%1$s</string>
-    <string name="search_actions_pin_subtitle">Enter your parental PIN to confirm</string>
     <string name="a11y_locked">Locked</string>
     <string name="a11y_favorite">Favorite</string>
     <string name="a11y_catch_up_available">Catch-up available</string>
@@ -170,59 +71,12 @@
     
 
     
-    <string name="player_no_external_player">No external player installed</string>
-    <string name="player_unsafe_stream_url">This stream cannot be opened in an external player</string>
-    <string name="player_external_launch_failed">External player failed to start</string>
-    <string name="player_next">NEXT</string>
-    <string name="player_recording_started">Recording started for %1$s.</string>
-    <string name="player_recording_stopped">Recording stopped.</string>
-    <string name="player_recording_scheduled">Recording scheduled for %1$s.</string>
-    <string name="player_recording_missing_context">Recording needs a valid live channel context.</string>
-    <string name="player_categories_label">Categories</string>
-    <string name="player_full_epg">Full EPG</string>
-    <string name="player_action_controls">Controls</string>
-    <string name="player_action_restart_short">Restart</string>
-    <string name="player_action_recent_short">Recent</string>
-    <string name="player_diagnostics_decoder">Decoder</string>
-    <string name="player_diagnostics_policy_guard">Policy Guard</string>
-    <string name="player_diagnostics_policy_profile">Policy Profile</string>
-    <string name="player_diagnostics_policy_buffer">Buffer Profile</string>
-    <string name="player_diagnostics_policy_render_path">Render Path</string>
-    <string name="player_diagnostics_policy_known_bad">Known-Bad Policy</string>
-    <string name="player_diagnostics_policy_recovery">Auto Recovery</string>
-    <string name="player_diagnostics_policy_last_action">Last Policy Action</string>
-    <string name="epg_search_short">Program Search</string>
-    <string name="epg_show_options">Show guide options</string>
-    <string name="epg_hide_options">Hide guide options</string>
-    <string name="epg_showing_channels">Showing %1$d of %2$d channels</string>
-    <string name="epg_schedule_summary">Guide data available on %1$d of %2$d channels</string>
-    <string name="epg_window_label">%1$s - %2$s</string>
-    <string name="epg_timeline_label">Timeline</string>
-    <string name="epg_timeline_range_label">%1$s window</string>
-    <string name="epg_updated_now">Updated just now</string>
-    <string name="epg_updated_minutes_ago">Updated %1$d min ago</string>
-    <string name="epg_minutes_remaining">%1$d min left</string>
-    <string name="epg_program_channel_label">Channel</string>
-    <string name="epg_program_provider_label">Provider</string>
-    <string name="epg_program_provider_type_label">Source</string>
-    <string name="epg_program_language_label">Language</string>
-    <string name="epg_program_replay_label">Replay</string>
-    <string name="epg_program_progress_label">Progress</string>
-    <string name="epg_program_replay_unavailable">Unavailable</string>
-    <string name="epg_program_progress_value">%1$d%% complete • %2$s</string>
-    <string name="epg_provider_troubleshooting_missing_template">Replay may fail because the provider exposed catch-up support without a usable replay template.</string>
-    <string name="epg_provider_troubleshooting_missing_stream_id">Replay may fail because the provider did not expose a replay stream identifier.</string>
-
-    
-    <string name="parental_group_title">Protected Groups</string>
-    <string name="parental_group_search">Search categories…</string>
-    <string name="player_live_timeshift_ready">Timeshift ready.</string>
-    <string name="player_live_timeshift_failed">Local live rewind is unavailable for this stream.</string>
 
     
 
     
-    <string name="settings_privacy_subtitle">Manage watch history and incognito mode.</string>
+
+    
 
     
     <string name="action_done">Done</string>
@@ -231,16 +85,12 @@
     <string name="action_space">Space</string>
 
     
-    <string name="label_provider">PROVIDER</string>
     <string name="label_no_schedule">No schedule information</string>
-    <string name="label_slots_count">%1$d/4 slots</string>
-    <string name="label_rating">★ %1$s/10</string>
     <string name="label_episode">E%1$d</string>
     <string name="label_episode_full">Episode %1$d</string>
     <string name="badge_saved">SAVED</string>
     <string name="badge_catch_up">CATCH UP</string>
     <string name="badge_moving">MOVING</string>
-    <string name="badge_fav">FAV</string>
 
     
 
@@ -250,7 +100,6 @@
     
 
     
-    <string name="split_count_format">%1$s %2$d/4</string>
     <string name="tv_input_setup_scanning_title">Scanning StreamVault channels</string>
     <string name="tv_input_setup_success_title">Live TV is ready</string>
     <string name="tv_input_setup_no_provider_title">No IPTV provider configured</string>
@@ -268,7 +117,6 @@
     <string name="tv_input_setup_success_hint">Android TV Live TV can now open your StreamVault channels.</string>
 
     <!-- M2: Google Drive backup sync -->
-    <string name="settings_drive_cancel_backup_choice_subtitle">Return to the Drive backup actions.</string>
 
     <!-- Download feature -->
     <string name="download_failed">Download failed: %1$s</string>
@@ -277,11 +125,7 @@
     <string name="download_notification_channel">Downloads</string>
     <string name="download_notification_channel_description">Shows download progress and completion</string>
     <string name="download_in_progress">Downloading %s</string>
-    <string name="download_progress">%1$s / %2$s</string>
     <string name="nav_downloads">Downloads</string>
-    <string name="downloads_empty">No downloads yet</string>
-    <string name="downloads_delete_confirm">Delete this download?</string>
-    <string name="download_play_local">Play</string>
     <string name="nav_vod">VOD</string>
     <string name="torrent_playback_start_failed">Torrent playback could not be started. Please try again.</string>
     <string name="torrent_cache_capacity_reached">Torrent playback reached its temporary storage limit. Clear the cache or free device storage, then try again.</string>

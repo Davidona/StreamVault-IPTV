@@ -10,7 +10,6 @@
     <string name="player_subtitle_delay_later">Altyazıları %1$d ms daha geç göster</string>
     <string name="player_subtitle_delay_reset">Gecikmeyi sıfırla</string>
     <string name="player_subtitle_loaded">%1$s yüklendi. Oynatıcı altyazıyı yüklüyor.</string>
-    <string name="player_subtitle_invalid_file">Geçerli bir .srt altyazı dosyası seçin.</string>
     <string name="player_subtitle_unsupported_format">Bir altyazı dosyası seçin: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large">Altyazı dosyaları 20 MB veya daha küçük olmalıdır.</string>
     <string name="player_subtitle_load_failed">Bu altyazı dosyası yüklenemedi.</string>
@@ -28,12 +27,9 @@
     <string name="player_subtitle_search_loading_languages">Diller yükleniyor…</string>
     <string name="player_subtitle_search_back_to_languages">Dil: %1$s</string>
     <string name="player_subtitle_search_change_language">Dili değiştir</string>
-    <string name="player_subtitle_search_languages_unavailable">Dil listesi yüklenemedi.</string>
     <string name="player_subtitle_search_download_count">%1$s indirme</string>
     <string name="player_subtitle_search_release_unknown">Genel sürüm</string>
-    <string name="player_subtitle_search_downloading">Altyazı indiriliyor…</string>
     <string name="player_subtitle_search_applied">%1$s eklendi. Oynatıcı altyazıyı yüklüyor.</string>
-    <string name="player_subtitle_search_close">Kapat</string>
     <plurals name="settings_timer_minutes">
         <item quantity="one">%1$d dakika</item>
         <item quantity="other">%1$d dakika</item>
@@ -74,20 +70,16 @@
     <string name="player_aspect_ratio_label">En-boy oranı %1$s</string>
     <string name="player_audio">Ses</string>
     <string name="player_chapters">Bölümler</string>
-    <string name="player_chapter_count">%1$d bölüm</string>
     <string name="player_chapter_label">Bölüm %1$d</string>
     <string name="player_chapter_selected">Bölüm %1$d, seçildi</string>
     <string name="player_chapter_title">Bölüm %1$d · %2$s</string>
-    <string name="player_close_chapters">Bölümleri kapat</string>
     <string name="player_previous_chapter">Önceki bölüm</string>
     <string name="player_next_chapter">Sonraki bölüm</string>
     <string name="player_rewind_10_seconds">10 sn geri</string>
     <string name="player_forward_10_seconds">10 sn ileri</string>
     <string name="player_vod_timeline">VOD zaman çizelgesi</string>
-    <string name="player_close_controls">Kontrolleri kapat</string>
     <string name="player_back_to_menu">Menüye dön</string>
     <string name="player_playback_settings">Oynatma ayarları</string>
-    <string name="player_close_playback_settings">Oynatma ayarlarını kapat</string>
     <string name="player_vod_controls">VOD oynatma kontrolleri</string>
     <string name="player_aspect_ratio">En-boy oranı</string>
     <string name="player_auto_play_cancel">İptal</string>
@@ -112,7 +104,6 @@
     <string name="player_cast">Yansıt</string>
     <string name="player_catchup_badge">Geri Sarma</string>
     <string name="player_catchup_options">Geri Sarma</string>
-    <string name="player_channel_list_hint">Anında geçiş yapmak için bir kanal seçin. Geri tuşu listeyi kapatır.</string>
     <string name="player_channel_list_title">Kanallar (%1$d)</string>
     <string name="player_channel_not_found">Kanal bulunamadı</string>
     <string name="player_channel_selected">Şimdi</string>
@@ -180,7 +171,6 @@
     <string name="player_jump_to_live_short">CANLI</string>
     <string name="player_last_channel_action">Son Kanal</string>
     <string name="player_no_last_channel">Henüz önceki kanal yok</string>
-    <string name="player_last_group_hint">Göz attığınız son canlı gruba geri dönün.</string>
     <string name="player_last_group_label">Son: %1$s</string>
     <string name="player_live_buffer_depth">Arabellek %1$s</string>
     <string name="player_live_buffer_end">Canlı uç</string>
@@ -267,7 +257,6 @@
     <string name="player_up_next">Sıradaki</string>
     <string name="player_variants_short">Varyantlar</string>
     <string name="player_video_quality">Video Kalitesi</string>
-    <string name="series_seasons">Sezonlar</string>
     <string name="settings_recording_status_recording">Kaydediliyor</string>
     <string name="time_range_format">%1$s – %2$s</string>
 
@@ -382,12 +371,6 @@
     <string name="player_subtitle_source_stream">Yayın</string>
     <string name="player_live_translation_unavailable">Canlı çeviri kullanılamıyor: %1$s</string>
     <string name="player_live_translation_service_error">hizmet hatası</string>
-    <string name="player_seasons_count">Sezonlar: %1$d</string>
-    <string name="player_episodes_count">Bölümler: %1$d</string>
-    <string name="player_now_on_episode">Şu an: %1$s</string>
-    <string name="player_season_picker_hint">Bir sezon seçin, ardından bölümler için sağa gidin.</string>
-    <string name="player_season_episodes_ready">Oynatmaya hazır bölümler: %1$d</string>
-    <string name="player_episode_number">Bölüm %1$d</string>
     <string name="player_diagnostics_ffmpeg_available">Kullanılabilir</string>
     <string name="player_diagnostics_ffmpeg_available_version">Kullanılabilir (%1$s)</string>
     <string name="player_diagnostics_ffmpeg_unavailable">Kullanılamıyor</string>

@@ -42,7 +42,6 @@
     <string name="category_pinned">%1$s sabitlendi.</string>
     <string name="category_unpinned">%1$s sabitlemesi kaldırıldı.</string>
     <string name="action_cancel">İptal</string>
-    <string name="action_move">TAŞI</string>
     <string name="action_save">Kaydet</string>
     <string name="action_split">BÖL</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
@@ -107,9 +106,7 @@
     <string name="home_quick_filters_all">Tümü</string>
     <string name="home_quick_filters_button">Hızlı filtreler</string>
     <string name="home_quick_filters_empty">Henüz kayıtlı hızlı filtre yok. Kategori aramalarını elinizin altında tutmak için bir tane ekleyin.</string>
-    <string name="home_quick_filters_hide">Gizle</string>
     <string name="home_quick_filters_manual_search">Manuel arama: %1$s</string>
-    <string name="home_quick_filters_show">Göster</string>
     <string name="home_quick_filters_showing_all">Tüm kategoriler gösteriliyor</string>
     <string name="home_quick_filters_title">Hızlı filtreler</string>
     <string name="home_recent_channels_hint">Burada bir son izlenenler listesi oluşturmak için birkaç canlı kanal izleyin</string>
@@ -331,7 +328,6 @@
     <string name="live_category_order_personal">Kişisel kategoriler</string>
     <string name="live_category_order_pinned">Sabitlenmiş kategoriler</string>
     <string name="live_category_order_other">Sağlayıcı kategorileri</string>
-    <string name="live_category_order_saved">Kategori sırası kaydedildi</string>
     <string name="live_category_order_save_failed">Kategori sırası kaydedilemedi. Tekrar deneyin.</string>
     <string name="live_category_order_favorites">Favoriler</string>
     <string name="live_category_order_recent">Son kullanılanlar</string>
@@ -362,7 +358,6 @@
     <string name="home_recent_ordering_hint">Kanallar en son izlenme zamanına göre, en yeni izlenen en üstte olacak şekilde sıralanır. Bir kanalı izlediğinizde en üste taşınır.</string>
     <string name="live_parental_pin_not_set">Ebeveyn PIN\'i ayarlanmamış. Korumalı içeriği açmak için Ayarlar &gt; Gizlilik bölümünden bir PIN oluşturun.</string>
     <string name="live_parental_pin_locked_out">Çok fazla hatalı PIN girildi. %1$d dk sonra tekrar deneyin.</string>
-    <string name="epg_updated_minutes_ago">%1$d dk önce</string>
     <string name="epg_source_combined_m3u">Birleşik kaynak</string>
     <string name="epg_source_m3u_playlist">M3U Oynatma Listesi</string>
     <string name="live_source_playlist">Oynatma listesi</string>
@@ -387,15 +382,9 @@
     <string name="home_msg_category_unlocked">“%1$s” kilidi açıldı</string>
     <string name="home_msg_lock_failed">Kategori kilidi güncellenemedi</string>
     <string name="home_msg_category_hidden">“%1$s” kategorisi gizlendi</string>
-    <string name="home_reorder_hint_dragging">Taşımak için YUKARI/AŞAĞI.\nBırakmak için TAMAM.</string>
-    <string name="home_reorder_hint_idle">Kanalı tutmak için TAMAM.</string>
     <string name="category_row_see_all">Tümünü gör</string>
     <string name="badge_recording">Kayıt</string>
     <string name="badge_scheduled">Zamanlandı</string>
-    <string name="category_rename_title">Kategoriyi yeniden adlandır</string>
-    <string name="category_name_hint">Kategori adı</string>
-    <string name="category_delete_title">Kategoriyi sil</string>
-    <string name="category_delete_message">Bu işlem geri alınamaz.</string>
     <string name="epg_source_xtream">Xtream Codes</string>
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>

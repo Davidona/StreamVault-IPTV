@@ -101,7 +101,6 @@
     <string name="stremio_stream_kind_external">Vanjska poveznica</string>
     <string name="stremio_stream_kind_unknown">Nepoznato</string>
     <string name="stremio_item_episode_id_fallback">Epizoda %1$s</string>
-    <string name="stremio_catalog_filter_unsupported">Zahtijeva nepodržani filtar „%1$s“.</string>
     <string name="stremio_catalog_type_unsupported">Katalozi vrste %1$s još nisu podržani.</string>
     <string name="stremio_catalog_repeated_page">Dodatak je ponovio stranicu; učitavanje je zaustavljeno.</string>
     <string name="stremio_catalog_page_limit">Dosegnuto je ograničenje stranica kataloga.</string>

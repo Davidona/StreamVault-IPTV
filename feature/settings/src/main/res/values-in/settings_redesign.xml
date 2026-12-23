@@ -132,7 +132,6 @@
     <string name="settings_combined_add">Tambahkan</string>
     <string name="settings_combined_section_title">Sumber gabungan</string>
     <string name="settings_combined_section_description">Tonton beberapa penyedia sebagai satu sumber.</string>
-    <string name="settings_combined_none">Belum ada sumber gabungan.</string>
     <string name="settings_combined_playlist_fallback">Penyedia %1$d</string>
     <string name="settings_combined_options">Opsi</string>
     <string name="settings_combined_options_title">Opsi untuk %1$s</string>

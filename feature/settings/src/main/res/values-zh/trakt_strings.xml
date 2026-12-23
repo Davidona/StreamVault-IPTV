@@ -17,7 +17,6 @@
     <string name="trakt_sync_more_uploads">可能还有更多本地历史记录需要上传。再次选择“立即同步”以继续。</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">连接您的 Trakt 帐户并同步观看历史记录。</string>
-    <string name="trakt_connect">连接Trakt</string>
     <string name="trakt_disconnect">断开连接</string>
     <string name="trakt_connected">已连接</string>
     <string name="trakt_disconnected">已断开连接</string>

@@ -38,13 +38,6 @@
     <string name="multiview_policy_maximum">Maksimum</string>
     <string name="multiview_policy_blocked">Standby slot</string>
     <string name="multiview_telemetry_snapshot">%1$d aktiv • %2$d standby • %3$d buffering • %4$d fejl</string>
-    <string name="multiview_telemetry_detail">%1$d faldt i alt • +%2$d seneste • belastning %3$d • %4$s termisk</string>
-    <string name="multiview_thermal_unknown">Ukendt</string>
-    <string name="multiview_thermal_normal">Normal</string>
-    <string name="multiview_thermal_light">Lys</string>
-    <string name="multiview_thermal_moderate">Moderat</string>
-    <string name="multiview_thermal_severe">Alvorlig</string>
-    <string name="multiview_thermal_critical">Kritisk</string>
     <string name="multiview_low_memory_warning">Hukommelsespresset er højt. Ekstra pladser forbliver i standby, indtil afspilningen stabiliseres.</string>
     <string name="multiview_controls_title">Styring af delt skærm</string>
     <string name="multiview_standby_active">Standby er aktiv</string>

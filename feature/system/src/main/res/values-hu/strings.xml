@@ -66,7 +66,6 @@
     <string name="torrent_cache_clear_failed">Az ideiglenes gyorsítótár nem törölhető.</string>
     <string name="torrent_cache_cleared">Az ideiglenes gyorsítótár törölve.</string>
     <string name="extensions_title">Kiterjesztések</string>
-    <string name="plugins_section_description">Adjon új funkciókat a StreamVaulthoz társ Android-alkalmazásokkal.</string>
     <string name="plugins_install_url">Bővítmény telepítése URL-ről</string>
     <string name="plugins_install_file">Bővítmény telepítése APK-fájlból</string>
     <string name="plugins_install_hint">Használjon APK-fájlt vagy közvetlen APK-letöltési hivatkozást. A Stremio-kompatibilis kiegészítők manifeszt URL-címeihez használja a Stremio-kiegészítők lapot.</string>

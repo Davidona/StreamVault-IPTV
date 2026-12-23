@@ -38,13 +38,6 @@
     <string name="multiview_policy_maximum">حداکثر</string>
     <string name="multiview_policy_blocked">جایگاه آماده‌به‌کار</string>
     <string name="multiview_telemetry_snapshot">%1$d فعال • %2$d آماده‌به‌کار • %3$d در حال بافر • %4$d خطا</string>
-    <string name="multiview_telemetry_detail">%1$d افت کل • +%2$d افت اخیر • بار %3$d • حرارت %4$s</string>
-    <string name="multiview_thermal_unknown">نامشخص</string>
-    <string name="multiview_thermal_normal">عادی</string>
-    <string name="multiview_thermal_light">سبک</string>
-    <string name="multiview_thermal_moderate">متوسط</string>
-    <string name="multiview_thermal_severe">شدید</string>
-    <string name="multiview_thermal_critical">بحرانی</string>
     <string name="multiview_low_memory_warning">فشار حافظه بالاست. جایگاه‌های اضافی تا پایدار شدن پخش در حالت آماده‌به‌کار می‌مانند.</string>
     <string name="multiview_controls_title">کنترل‌های صفحه تقسیم‌شده</string>
     <string name="multiview_standby_active">حالت آماده‌باش فعال است</string>

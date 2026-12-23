@@ -37,13 +37,6 @@
     <string name="multiview_policy_maximum">สูงสุด</string>
     <string name="multiview_policy_blocked">สล็อตสแตนด์บาย</string>
     <string name="multiview_telemetry_snapshot">ใช้งาน %1$d • สแตนด์บาย %2$d • กำลังบัฟเฟอร์ %3$d • ข้อผิดพลาด %4$d</string>
-    <string name="multiview_telemetry_detail">หลุดรวม %1$d • ล่าสุด +%2$d • โหลด %3$d • ความร้อน %4$s</string>
-    <string name="multiview_thermal_unknown">ไม่ทราบ</string>
-    <string name="multiview_thermal_normal">ปกติ</string>
-    <string name="multiview_thermal_light">เบา</string>
-    <string name="multiview_thermal_moderate">ปานกลาง</string>
-    <string name="multiview_thermal_severe">รุนแรง</string>
-    <string name="multiview_thermal_critical">วิกฤต</string>
     <string name="multiview_low_memory_warning">ความจำตึงตัวสูง สล็อตเพิ่มเติมจะอยู่ในสแตนด์บายจนกว่าการเล่นจะเสถียร</string>
     <string name="multiview_controls_title">ตัวควบคุมหน้าจอแยก</string>
     <string name="multiview_standby_active">โหมดสแตนด์บายทำงานอยู่</string>

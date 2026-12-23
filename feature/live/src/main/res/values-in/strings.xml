@@ -42,7 +42,6 @@
     <string name="category_pinned">Kategori %1$s disematkan.</string>
     <string name="category_unpinned">Sematan %1$s dilepas.</string>
     <string name="action_cancel">Batalkan</string>
-    <string name="action_move">PINDAHKAN</string>
     <string name="action_save">Simpan</string>
     <string name="action_split">BERPISAH</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
@@ -107,9 +106,7 @@
     <string name="home_quick_filters_all">Semua</string>
     <string name="home_quick_filters_button">Filter cepat</string>
     <string name="home_quick_filters_empty">Belum ada filter cepat tersimpan. Tambahkan satu agar pencarian kategori mudah diakses.</string>
-    <string name="home_quick_filters_hide">Sembunyikan</string>
     <string name="home_quick_filters_manual_search">Pencarian manual: %1$s</string>
-    <string name="home_quick_filters_show">Tampilkan</string>
     <string name="home_quick_filters_showing_all">Menampilkan semua kategori</string>
     <string name="home_quick_filters_title">Filter cepat</string>
     <string name="home_recent_channels_hint">Tonton beberapa saluran langsung untuk membuat daftar terbaru di sini</string>
@@ -329,7 +326,6 @@
     <string name="live_category_order_personal">Kategori pribadi</string>
     <string name="live_category_order_pinned">Kategori disematkan</string>
     <string name="live_category_order_other">Kategori penyedia</string>
-    <string name="live_category_order_saved">Urutan kategori disimpan</string>
     <string name="live_category_order_save_failed">Tidak dapat menyimpan urutan kategori. Coba lagi.</string>
     <string name="live_category_order_favorites">Favorit</string>
     <string name="live_category_order_recent">Terbaru</string>
@@ -360,7 +356,6 @@
     <string name="home_recent_ordering_hint">Saluran diurutkan berdasarkan waktu terakhir ditonton, dengan yang terbaru di atas. Saat Anda menonton saluran, saluran itu pindah ke urutan teratas.</string>
     <string name="live_parental_pin_not_set">PIN orang tua belum diatur. Buat PIN di Pengaturan &gt; Privasi untuk membuka konten yang dilindungi.</string>
     <string name="live_parental_pin_locked_out">Terlalu banyak PIN yang salah. Coba lagi dalam %1$d mnt.</string>
-    <string name="epg_updated_minutes_ago">%1$d mnt lalu</string>
     <string name="epg_source_combined_m3u">Sumber gabungan</string>
     <string name="epg_source_m3u_playlist">Playlist M3U</string>
     <string name="live_source_playlist">Playlist</string>
@@ -385,15 +380,9 @@
     <string name="home_msg_category_unlocked">“%1$s” dibuka kuncinya</string>
     <string name="home_msg_lock_failed">Gagal memperbarui kunci kategori</string>
     <string name="home_msg_category_hidden">Kategori “%1$s” disembunyikan</string>
-    <string name="home_reorder_hint_dragging">ATAS/BAWAH untuk memindahkan.\nOK untuk meletakkan.</string>
-    <string name="home_reorder_hint_idle">OK untuk meraih saluran.</string>
     <string name="category_row_see_all">Lihat semua</string>
     <string name="badge_recording">Rekaman</string>
     <string name="badge_scheduled">Terjadwal</string>
-    <string name="category_rename_title">Ubah nama kategori</string>
-    <string name="category_name_hint">Nama kategori</string>
-    <string name="category_delete_title">Hapus kategori</string>
-    <string name="category_delete_message">Tindakan ini tidak dapat dibatalkan.</string>
     <string name="epg_source_xtream">Xtream Codes</string>
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>

@@ -42,7 +42,6 @@
     <string name="category_pinned">Καρφιτσωμένο %1$s.</string>
     <string name="category_unpinned">Ξεκαρφιτσωμένο %1$s.</string>
     <string name="action_cancel">Ακύρωση</string>
-    <string name="action_move">ΜΕΤΑΚΙΝΗΣΗ</string>
     <string name="action_save">Αποθήκευση</string>
     <string name="action_split">ΣΠΙΤ</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
@@ -107,9 +106,7 @@
     <string name="home_quick_filters_all">Όλα</string>
     <string name="home_quick_filters_button">Γρήγορα φίλτρα</string>
     <string name="home_quick_filters_empty">Δεν υπάρχουν ακόμη αποθηκευμένα γρήγορα φίλτρα. Προσθέστε ένα για να έχετε τις αναζητήσεις κατηγοριών εύκολα διαθέσιμες.</string>
-    <string name="home_quick_filters_hide">Απόκρυψη</string>
     <string name="home_quick_filters_manual_search">Χειροκίνητη αναζήτηση: %1$s</string>
-    <string name="home_quick_filters_show">Εμφάνιση</string>
     <string name="home_quick_filters_showing_all">Εμφάνιση όλων των κατηγοριών</string>
     <string name="home_quick_filters_title">Γρήγορα φίλτρα</string>
     <string name="home_recent_channels_hint">Παρακολουθήστε μερικά ζωντανά κανάλια για να δημιουργηθεί εδώ μια λίστα πρόσφατων</string>
@@ -329,7 +326,6 @@
     <string name="live_category_order_personal">Προσωπικές κατηγορίες</string>
     <string name="live_category_order_pinned">Καρφιτσωμένες κατηγορίες</string>
     <string name="live_category_order_other">Κατηγορίες παρόχου</string>
-    <string name="live_category_order_saved">Η σειρά κατηγοριών αποθηκεύτηκε</string>
     <string name="live_category_order_save_failed">Δεν ήταν δυνατή η αποθήκευση της σειράς κατηγοριών. Δοκιμάστε ξανά.</string>
     <string name="live_category_order_favorites">Αγαπημένα</string>
     <string name="live_category_order_recent">Πρόσφατα</string>
@@ -360,7 +356,6 @@
     <string name="home_recent_ordering_hint">Τα κανάλια ταξινομούνται με βάση την τελευταία προβολή, με το πιο πρόσφατο πρώτο. Όταν παρακολουθείτε ένα κανάλι, μετακινείται στην κορυφή.</string>
     <string name="live_parental_pin_not_set">Δεν έχει οριστεί γονικό PIN. Δημιουργήστε ένα στις Ρυθμίσεις &gt; Απόρρητο για να ανοίξετε το προστατευμένο περιεχόμενο.</string>
     <string name="live_parental_pin_locked_out">Πάρα πολλά λανθασμένα PIN. Δοκιμάστε ξανά σε %1$d λεπ.</string>
-    <string name="epg_updated_minutes_ago">πριν από %1$d λεπτά</string>
     <string name="epg_source_combined_m3u">Συνδυασμένη πηγή</string>
     <string name="epg_source_m3u_playlist">Λίστα αναπαραγωγής M3U</string>
     <string name="live_source_playlist">Λίστα αναπαραγωγής</string>
@@ -385,15 +380,9 @@
     <string name="home_msg_category_unlocked">Το «%1$s» ξεκλειδώθηκε</string>
     <string name="home_msg_lock_failed">Αποτυχία ενημέρωσης κλειδώματος κατηγορίας</string>
     <string name="home_msg_category_hidden">Η κατηγορία «%1$s» αποκρύφθηκε</string>
-    <string name="home_reorder_hint_dragging">ΠΑΝΩ/ΚΑΤΩ για μετακίνηση.\nOK για απόθεση.</string>
-    <string name="home_reorder_hint_idle">OK για να πιάσετε το κανάλι.</string>
     <string name="category_row_see_all">Προβολή όλων</string>
     <string name="badge_recording">Εγγραφή</string>
     <string name="badge_scheduled">Προγραμματισμένο</string>
-    <string name="category_rename_title">Μετονομασία κατηγορίας</string>
-    <string name="category_name_hint">Όνομα κατηγορίας</string>
-    <string name="category_delete_title">Διαγραφή κατηγορίας</string>
-    <string name="category_delete_message">Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.</string>
     <string name="epg_source_xtream">Xtream Codes</string>
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>

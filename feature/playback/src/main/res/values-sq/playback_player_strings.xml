@@ -9,7 +9,6 @@
     <string name="player_subtitle_delay_later" tools:ignore="MissingTranslation">Shfaqi titrat %1$d ms më vonë</string>
     <string name="player_subtitle_delay_reset" tools:ignore="MissingTranslation">Rivendos vonesën</string>
     <string name="player_subtitle_loaded" tools:ignore="MissingTranslation">%1$s u ngarkua. Luajtësi po ngarkon titrat.</string>
-    <string name="player_subtitle_invalid_file" tools:ignore="MissingTranslation">Zgjidh një skedar titrash .srt të vlefshëm.</string>
     <string name="player_subtitle_unsupported_format">Zgjidhni një skedar titrash: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large" tools:ignore="MissingTranslation">Skedarët e titrave duhet të jenë 20 MB ose më të vegjël.</string>
     <string name="player_subtitle_load_failed" tools:ignore="MissingTranslation">Ky skedar titrash nuk mund të ngarkohej.</string>
@@ -27,12 +26,9 @@
     <string name="player_subtitle_search_loading_languages" tools:ignore="MissingTranslation">Duke ngarkuar gjuhët…</string>
     <string name="player_subtitle_search_back_to_languages" tools:ignore="MissingTranslation">Gjuha: %1$s</string>
     <string name="player_subtitle_search_change_language" tools:ignore="MissingTranslation">Ndrysho gjuhën</string>
-    <string name="player_subtitle_search_languages_unavailable" tools:ignore="MissingTranslation">Lista e gjuhëve nuk mund të ngarkohej.</string>
     <string name="player_subtitle_search_download_count" tools:ignore="MissingTranslation">%1$s shkarkime</string>
     <string name="player_subtitle_search_release_unknown" tools:ignore="MissingTranslation">Version i përgjithshëm</string>
-    <string name="player_subtitle_search_downloading" tools:ignore="MissingTranslation">Duke shkarkuar titrat…</string>
     <string name="player_subtitle_search_applied" tools:ignore="MissingTranslation">%1$s u shtua. Luajtësi po ngarkon titrat.</string>
-    <string name="player_subtitle_search_close" tools:ignore="MissingTranslation">Mbyll</string>
     <plurals name="settings_timer_minutes">
             <item quantity="one">%1$d minutë</item>
             <item quantity="other">%1$d minuta</item>
@@ -73,20 +69,16 @@
     <string name="player_aspect_ratio_label">Raporti %1$s</string>
     <string name="player_audio">Audio</string>
     <string name="player_chapters">Kapitujt</string>
-    <string name="player_chapter_count">%1$d kapituj</string>
     <string name="player_chapter_label">Kapitulli %1$d</string>
     <string name="player_chapter_selected">Kapitulli %1$d, i zgjedhur</string>
     <string name="player_chapter_title">Kapitulli %1$d · %2$s</string>
-    <string name="player_close_chapters">Mbyll kapitujt</string>
     <string name="player_previous_chapter">Kapitulli i mëparshëm</string>
     <string name="player_next_chapter">Kapitulli tjetër</string>
     <string name="player_rewind_10_seconds">Prapa 10 s</string>
     <string name="player_forward_10_seconds">Përpara 10 s</string>
     <string name="player_vod_timeline">Vija kohore VOD</string>
-    <string name="player_close_controls">Mbyll kontrollet</string>
     <string name="player_back_to_menu">Kthehu në menu</string>
     <string name="player_playback_settings">Cilësimet e luajtjes</string>
-    <string name="player_close_playback_settings">Mbyll cilësimet e luajtjes</string>
     <string name="player_vod_controls">Kontrollet e luajtjes VOD</string>
     <string name="player_aspect_ratio">Raporti i pamjes</string>
     <string name="player_auto_play_cancel">Anulo</string>
@@ -111,7 +103,6 @@
     <string name="player_cast">Transmeto</string>
     <string name="player_catchup_badge">Catch-up</string>
     <string name="player_catchup_options">Catch-up</string>
-    <string name="player_channel_list_hint">Zgjidh një kanal për ta hapur menjëherë. Kthehu për ta mbyllur listën.</string>
     <string name="player_channel_list_title">Kanalet (%1$d)</string>
     <string name="player_channel_not_found">Kanali nuk u gjet</string>
     <string name="player_channel_selected">Tani</string>
@@ -179,7 +170,6 @@
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Kanali i fundit</string>
     <string name="player_no_last_channel">Ende nuk ka kanal të mëparshëm</string>
-    <string name="player_last_group_hint">Kthehu te grupi i fundit i transmetimeve drejtpërdrejt që po shfletoje.</string>
     <string name="player_last_group_label">I fundit: %1$s</string>
     <string name="player_live_buffer_depth">Buferi %1$s</string>
     <string name="player_live_buffer_end">Kufiri i transmetimit drejtpërdrejt</string>
@@ -263,7 +253,6 @@
     <string name="player_up_next">Në vijim</string>
     <string name="player_variants_short">Variantet</string>
     <string name="player_video_quality">Cilësia e videos</string>
-    <string name="series_seasons">Sezonet</string>
     <string name="settings_recording_status_recording">Duke regjistruar</string>
     <string name="time_range_format">%1$s – %2$s</string>
 
@@ -361,12 +350,6 @@
     <string name="player_subtitle_source_stream">Transmetim</string>
     <string name="player_live_translation_unavailable">Përkthimi në kohë reale nuk është i disponueshëm: %1$s</string>
     <string name="player_live_translation_service_error">gabim i shërbimit</string>
-    <string name="player_seasons_count">Sezone: %1$d</string>
-    <string name="player_episodes_count">Episode: %1$d</string>
-    <string name="player_now_on_episode">Tani: %1$s</string>
-    <string name="player_season_picker_hint">Zgjidhni një sezon, pastaj shkoni djathtas për episodet.</string>
-    <string name="player_season_episodes_ready">Episode gati për riprodhim: %1$d</string>
-    <string name="player_episode_number">Episodi %1$d</string>
     <string name="player_diagnostics_ffmpeg_available">E disponueshme</string>
     <string name="player_diagnostics_ffmpeg_available_version">E disponueshme (%1$s)</string>
     <string name="player_diagnostics_ffmpeg_unavailable">Nuk disponohet</string>

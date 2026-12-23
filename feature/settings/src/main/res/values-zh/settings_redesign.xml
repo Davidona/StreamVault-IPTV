@@ -132,7 +132,6 @@
     <string name="settings_combined_add">添加</string>
     <string name="settings_combined_section_title">组合源</string>
     <string name="settings_combined_section_description">将多个提供商作为一个源观看。</string>
-    <string name="settings_combined_none">尚无合并来源。</string>
     <string name="settings_combined_playlist_fallback">提供商 %1$d</string>
     <string name="settings_combined_options">选项</string>
     <string name="settings_combined_options_title">%1$s 的选项</string>

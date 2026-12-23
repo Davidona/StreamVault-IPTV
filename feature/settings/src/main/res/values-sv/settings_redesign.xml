@@ -137,7 +137,6 @@
     <string name="settings_combined_add">Lägg till</string>
     <string name="settings_combined_section_title">Kombinerade källor</string>
     <string name="settings_combined_section_description">Titta på flera leverantörer som en enda källa.</string>
-    <string name="settings_combined_none">Inga kombinerade källor ännu.</string>
     <string name="settings_combined_playlist_fallback">Leverantör %1$d</string>
     <string name="settings_combined_options">Alternativ</string>
     <string name="settings_combined_options_title">Alternativ för %1$s</string>

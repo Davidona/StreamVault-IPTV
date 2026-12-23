@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">Синхронізація даних...</string>
     <string name="settings_providers">Провайдери</string>
     <string name="settings_playback">Відтворення</string>
-    <string name="settings_browsing">Перегляд</string>
     <string name="settings_privacy">Конфіденційність</string>
     <string name="settings_recording_title">Запис</string>
     <string name="settings_backup_restore">Резервне копіювання та відновлення</string>
@@ -455,13 +454,11 @@
     <string name="settings_category_status_locked">Заблоковано</string>
     <string name="settings_category_status_unlocked">Розблоковано</string>
     <string name="settings_category_status_auto_locked">Автоблоковано</string>
-    <string name="settings_category_status_hidden">Приховано</string>
     <string name="settings_unhide_category">Показати</string>
     <string name="settings_category_hidden_in">Прихована в %1$s</string>
     <string name="settings_hide_category">Приховати</string>
     <string name="settings_hide_all_categories">Приховати всі</string>
     <string name="settings_unhide_all_categories">Показати всі</string>
-    <string name="parental_group_auto_protected">Категорія для дорослих (автозахист)</string>
     <string name="parental_group_back">Назад</string>
     <string name="settings_category_controls_empty">Немає категорій, що відповідають цьому пошуку.</string>
     <string name="settings_update_auto_check">Автоматично перевіряти оновлення</string>
@@ -554,12 +551,6 @@
     <string name="nav_downloads">Завантаження</string>
     <string name="nav_plugins">Плагіни</string>
     <string name="nav_settings">Налаштування</string>
-    <string name="settings_overview_title">Центр керування</string>
-    <string name="settings_overview_subtitle">Перегляньте провайдера, захист і налаштування відтворення з першого погляду.</string>
-    <string name="settings_overview_provider_label">Провайдер</string>
-    <string name="settings_overview_count_label">Джерела</string>
-    <string name="settings_overview_protection_label">Захист</string>
-    <string name="settings_overview_language_label">Мова</string>
     <string name="settings_top_navigation_dialog_title">Налаштувати верхню навігацію</string>
     <string name="settings_top_navigation_dialog_subtitle">Виберіть, які вкладки відображаються, і впорядкуйте їх на свій розсуд. Налаштування завжди залишаються доступними.</string>
     <string name="settings_top_navigation_landing_note">Лише видимі вкладки можна використовувати як стартовий екран.</string>
@@ -663,8 +654,6 @@
     <string name="settings_backup_usb_subtitle">Зберегти резервну копію на підключений USB-накопичувач.</string>
     <string name="settings_restore_usb_data">Імпортувати з USB</string>
     <string name="settings_restore_usb_subtitle">Відновити резервну копію з підключеного USB-накопичувача.</string>
-    <string name="settings_drive_section_title">Резервне копіювання Google Drive</string>
-    <string name="settings_drive_section_subtitle">Надсилайте та відновлюйте конфігурацію StreamVault у приватній папці Drive.</string>
     <string name="settings_drive_signin">Увійти в Google Drive</string>
     <string name="settings_drive_signin_description">Підключіть обліковий запис Google, щоб увімкнути хмарне резервне копіювання.</string>
     <string name="settings_drive_push">Надіслати на Drive</string>
@@ -742,7 +731,6 @@
     <string name="settings_drive_choose_backup_title">Виберіть резервну копію Drive</string>
     <string name="settings_drive_manage_subtitle">Видаляйте лише знімки, які вам більше не потрібні.</string>
     <string name="settings_drive_manage_title">Збережені резервні копії Drive</string>
-    <string name="settings_providers_subtitle">Перемикайте, синхронізуйте, редагуйте та усувайте проблеми з вашими IPTV-джерелами.</string>
     <string name="settings_title">Налаштування</string>
     <string name="settings_auto_sync_history">Історія оновлень</string>
     <string name="settings_auto_sync_hours">Кожні %1$d годин</string>
@@ -804,7 +792,6 @@
     <string name="settings_opensubtitles_sign_out">Вийти</string>
     <string name="settings_player_back_button_with_controls">Показувати з елементами керування</string>
     <string name="settings_live_tv_auto_hide_categories_on">Увімк.</string>
-    <string name="settings_auto_sync_last_check">Остання автоматична перевірка</string>
     <string name="settings_auto_sync_last_live">Останнє успішне оновлення Прямого ефіру</string>
     <string name="settings_live_clock_position_top_left">Зверху ліворуч</string>
     <string name="settings_provider_inventory_title">Ваші провайдери</string>

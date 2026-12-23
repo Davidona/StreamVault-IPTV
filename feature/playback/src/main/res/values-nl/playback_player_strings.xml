@@ -58,7 +58,6 @@
     <string name="player_cast">Casten</string>
     <string name="player_catchup_badge">Inhalen</string>
     <string name="player_catchup_options">Inhalen</string>
-    <string name="player_channel_list_hint">Selecteer een kanaal waarop u direct wilt afstemmen. Terug sluit de lijst.</string>
     <string name="player_channel_list_title">Kanalen (%1$d)</string>
     <string name="player_channel_not_found">Kanaal niet gevonden</string>
     <string name="player_channel_selected">Nu</string>
@@ -121,7 +120,6 @@
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Laatste kanaal</string>
     <string name="player_no_last_channel">Nog geen vorig kanaal</string>
-    <string name="player_last_group_hint">Ga terug naar de laatste livegroep waar je doorheen bladerde.</string>
     <string name="player_last_group_label">Laatste: %1$s</string>
     <string name="player_live_buffer_depth">Buffer %1$s</string>
     <string name="player_live_buffer_end">Live-rand</string>
@@ -196,7 +194,6 @@
     <string name="player_up_next">Volgende</string>
     <string name="player_variants_short">Varianten</string>
     <string name="player_video_quality">Videokwaliteit</string>
-    <string name="series_seasons">Seizoenen</string>
     <string name="settings_recording_status_recording">Opname</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="player_subtitle_delay_hint">Negatieve waarden tonen ondertitels eerder; positieve waarden tonen ze later.</string>
@@ -219,14 +216,12 @@
     <string name="player_chapter_title">Hoofdstuk %1$d · %2$s</string>
     <string name="cast_disconnected">Cast-sessie verbroken.</string>
     <string name="player_subtitle_search_change_language">Taal wijzigen</string>
-    <string name="player_close_controls">Bediening sluiten</string>
     <string name="player_subtitle_search_download_count">%1$s downloads</string>
     <string name="player_skip_outro">Outro overslaan</string>
     <string name="player_skip_opening">Opening overslaan</string>
     <string name="player_subtitle_search_signed_in">Kies een ondertitel om aan deze video toe te voegen.</string>
     <string name="player_skip_recap">Samenvatting overslaan</string>
     <string name="player_subtitle_delay_later">Ondertitels %1$d ms later tonen</string>
-    <string name="player_subtitle_invalid_file">Kies een geldig .srt-ondertitelbestand.</string>
     <string name="player_subtitle_unsupported_format">Kies een ondertitelbestand: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_search_all_languages">Alle talen</string>
     <string name="player_subtitle_search_applied">%1$s toegevoegd. De speler laadt de ondertitel.</string>
@@ -239,32 +234,26 @@
     <string name="player_subtitle_search_no_results">Geen ondertitels gevonden voor deze titel en taal.</string>
     <string name="player_diagnostics_bandwidth_estimate">Netwerkbandbreedte</string>
     <string name="player_search_online_subtitles">Online ondertitels zoeken</string>
-    <string name="player_subtitle_search_languages_unavailable">De talenlijst kon niet worden geladen.</string>
     <string name="player_subtitle_search_loading">OpenSubtitles doorzoeken…</string>
     <string name="player_subtitle_delay_current">Huidige vertraging: %1$+d ms</string>
     <string name="player_subtitle_load_from_device">SRT van apparaat laden</string>
     <string name="player_subtitle_search_languages_hint">Kies een taal en selecteer vervolgens een versie.</string>
     <string name="player_rewind_10_seconds">10 s terug</string>
     <string name="player_vod_timeline">VOD-tijdlijn</string>
-    <string name="player_chapter_count">%1$d hoofdstukken</string>
     <string name="player_playback_settings">Afspeelinstellingen</string>
     <string name="player_subtitle_search_all_languages_hint">Toon elke beschikbare taal</string>
-    <string name="player_close_chapters">Hoofdstukken sluiten</string>
-    <string name="player_close_playback_settings">Afspeelinstellingen sluiten</string>
     <string name="player_diagnostics_frame_rate">Framerate</string>
     <string name="player_subtitle_search_signed_out">U kunt zoeken zonder in te loggen als anonieme toegang is ingeschakeld. Log in om de downloadlimiet van uw account te gebruiken.</string>
     <string name="player_forward_10_seconds">10 s vooruit</string>
     <string name="player_subtitle_search_open_settings">Account verbinden (optioneel)</string>
     <string name="player_chapters">Hoofdstukken</string>
     <string name="epg_catchup_available_unknown">Inhalen beschikbaar</string>
-    <string name="player_subtitle_search_downloading">Ondertitel downloaden…</string>
     <string name="player_aspect_ratio">Beeldverhouding</string>
     <string name="player_subtitle_search_loading_languages">Talen laden…</string>
     <string name="player_previous_chapter">Vorig hoofdstuk</string>
     <string name="player_subtitle_delay_reset">Vertraging resetten</string>
     <string name="player_subtitle_search_back_to_languages">Taal: %1$s</string>
     <string name="player_subtitle_delay_action">Ondertitelvertraging (%1$+d ms)</string>
-    <string name="player_subtitle_search_close">Sluiten</string>
     <string name="player_diagnostics_video_decoder_mode">Videodecodermodus</string>
 
 
@@ -288,7 +277,6 @@
     <string name="player_recording_failure_output_too_slow">De opnamelocatie kon het live afspelen niet bijhouden.</string>
     <string name="player_recording_failure_separate_audio">Deze zender verstuurt het geluid los van het beeld en kan daarom niet worden opgenomen.</string>
 
-<string name="player_trakt_connect_required">Verbind Trakt via Instellingen</string>
 <string name="player_trakt_not_supported">Trakt volgt alleen films en afleveringen.</string>
 <string name="player_trakt_no_match">Geen exacte overeenkomst in Trakt voor deze titel.</string>
 <string name="player_trakt_starting">Trakt-tracking wordt gestart…</string>
@@ -371,12 +359,6 @@
     <string name="player_subtitle_source_stream">Stream</string>
     <string name="player_live_translation_unavailable">Livevertaling niet beschikbaar: %1$s</string>
     <string name="player_live_translation_service_error">servicefout</string>
-    <string name="player_seasons_count">Seizoenen: %1$d</string>
-    <string name="player_episodes_count">Afleveringen: %1$d</string>
-    <string name="player_now_on_episode">Nu: %1$s</string>
-    <string name="player_season_picker_hint">Kies een seizoen en ga dan naar rechts voor de afleveringen.</string>
-    <string name="player_season_episodes_ready">Afleveringen klaar om af te spelen: %1$d</string>
-    <string name="player_episode_number">Aflevering %1$d</string>
     <string name="player_diagnostics_ffmpeg_available">Beschikbaar</string>
     <string name="player_diagnostics_ffmpeg_available_version">Beschikbaar (%1$s)</string>
     <string name="player_diagnostics_ffmpeg_unavailable">Niet beschikbaar</string>

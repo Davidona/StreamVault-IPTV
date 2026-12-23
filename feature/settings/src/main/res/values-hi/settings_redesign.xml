@@ -137,7 +137,6 @@
     <string name="settings_combined_add">जोड़ें</string>
     <string name="settings_combined_section_title">संयुक्त स्रोत</string>
     <string name="settings_combined_section_description">कई प्रोवाइडर को एक स्रोत के रूप में देखें।</string>
-    <string name="settings_combined_none">अभी कोई संयुक्त स्रोत नहीं है।</string>
     <string name="settings_combined_playlist_fallback">प्रोवाइडर %1$d</string>
     <string name="settings_combined_options">विकल्प</string>
     <string name="settings_combined_options_title">%1$s के विकल्प</string>

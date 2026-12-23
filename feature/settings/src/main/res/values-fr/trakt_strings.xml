@@ -17,7 +17,6 @@
     <string name="trakt_sync_more_uploads">Il se peut qu\'il y ait davantage d\'historique local à télécharger. Sélectionnez à nouveau Synchroniser maintenant pour continuer.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Connectez votre compte Trakt et synchronisez l\'historique regardé.</string>
-    <string name="trakt_connect">Connectez Trakt</string>
     <string name="trakt_disconnect">Déconnecter</string>
     <string name="trakt_connected">Connecté</string>
     <string name="trakt_disconnected">Déconnecté</string>

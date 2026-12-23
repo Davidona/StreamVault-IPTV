@@ -70,7 +70,6 @@
     <string name="torrent_cache_clear_failed">Impossible de vider le cache temporaire.</string>
     <string name="torrent_cache_cleared">Cache temporaire vidé.</string>
     <string name="extensions_title">Extensions</string>
-    <string name="plugins_section_description">Ajoutez des fonctionnalités à StreamVault avec des applications Android compagnon.</string>
     <string name="plugins_install_url">Installer un plugin depuis une URL</string>
     <string name="plugins_install_file">Installer l’APK du plugin</string>
     <string name="plugins_install_hint">Utilisez un fichier APK ou un lien de téléchargement direct d’APK. Pour les URL de manifeste des extensions compatibles avec Stremio, utilisez l’onglet Extensions Stremio.</string>

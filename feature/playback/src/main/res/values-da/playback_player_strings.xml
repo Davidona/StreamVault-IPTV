@@ -58,7 +58,6 @@
     <string name="player_cast">Cast</string>
     <string name="player_catchup_badge">Catch-up</string>
     <string name="player_catchup_options">Catch-up</string>
-    <string name="player_channel_list_hint">Vælg en kanal for at skifte med det samme. Tilbage lukker listen.</string>
     <string name="player_channel_list_title">Kanaler (%1$d)</string>
     <string name="player_channel_not_found">Kanal ikke fundet</string>
     <string name="player_channel_selected">Nu</string>
@@ -121,7 +120,6 @@
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Sidste kanal</string>
     <string name="player_no_last_channel">Ingen tidligere kanal endnu</string>
-    <string name="player_last_group_hint">Gå tilbage til den sidste livegruppe, du gennemså.</string>
     <string name="player_last_group_label">Sidste: %1$s</string>
     <string name="player_live_buffer_depth">Buffer %1$s</string>
     <string name="player_live_buffer_end">Live-kant</string>
@@ -196,7 +194,6 @@
     <string name="player_up_next">Næste</string>
     <string name="player_variants_short">Varianter</string>
     <string name="player_video_quality">Videokvalitet</string>
-    <string name="series_seasons">Sæsoner</string>
     <string name="settings_recording_status_recording">Optagelse</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="player_subtitle_delay_hint">Negative værdier viser undertekster tidligere; positive værdier viser dem senere.</string>
@@ -207,7 +204,6 @@
     <string name="player_subtitle_delay_later">Vis undertekster %1$d ms senere</string>
     <string name="player_subtitle_delay_reset">Nulstil forskydning</string>
     <string name="player_subtitle_load_from_device">Indlæs SRT fra enhed</string>
-    <string name="player_subtitle_invalid_file">Vælg en gyldig .srt-undertekstfil.</string>
     <string name="player_subtitle_unsupported_format">Vælg en undertekstfil: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large">Undertekstfiler må højst være 20 MB.</string>
     <string name="player_subtitle_load_failed">Kunne ikke indlæse denne undertekstfil.</string>
@@ -225,32 +221,25 @@
     <string name="player_subtitle_search_change_language">Skift sprog</string>
     <string name="player_subtitle_search_languages_hint">Vælg et sprog, og vælg derefter en version.</string>
     <string name="player_subtitle_search_loading_languages">Indlæser sprog…</string>
-    <string name="player_subtitle_search_languages_unavailable">Kunne ikke indlæse sproglisten.</string>
     <string name="player_subtitle_search_back_to_languages">Sprog: %1$s</string>
     <string name="player_subtitle_search_results_for">Resultater for %1$s</string>
     <string name="player_subtitle_search_download_count">%1$s downloads</string>
-    <string name="player_subtitle_search_downloading">Downloader undertekst…</string>
     <string name="player_subtitle_search_applied">%1$s tilføjet. Afspilleren indlæser underteksten.</string>
     <string name="player_subtitle_search_release_unknown">Generel udgivelse</string>
-    <string name="player_subtitle_search_close">Luk</string>
     <string name="player_skip_intro">Spring intro over</string>
     <string name="player_skip_recap">Spring recap over</string>
     <string name="player_skip_opening">Spring åbning over</string>
     <string name="player_skip_outro">Spring outro over</string>
     <string name="player_chapters">Kapitler</string>
-    <string name="player_chapter_count">%1$d kapitler</string>
     <string name="player_chapter_label">Kapitel %1$d</string>
     <string name="player_chapter_selected">Kapitel %1$d, valgt</string>
     <string name="player_chapter_title">Kapitel %1$d · %2$s</string>
     <string name="player_previous_chapter">Forrige kapitel</string>
     <string name="player_next_chapter">Næste kapitel</string>
-    <string name="player_close_chapters">Luk kapitler</string>
-    <string name="player_close_controls">Luk betjening</string>
     <string name="player_close_playback_title">Luk afspilning?</string>
     <string name="player_close_playback_desc">Dette stopper afspilningen og vender tilbage til den forrige skærm.</string>
     <string name="player_close_playback_confirm">Ja</string>
     <string name="player_close_playback_cancel">Nej</string>
-    <string name="player_close_playback_settings">Luk afspilningsindstillinger</string>
     <string name="player_playback_settings">Afspilningsindstillinger</string>
     <string name="player_back_to_menu">Tilbage til menuen</string>
     <string name="player_vod_controls">VOD-afspilningskontroller</string>
@@ -288,7 +277,6 @@
     <string name="player_recording_failure_output_too_slow">Optagelsesdestinationen kunne ikke følge med liveafspilningen.</string>
     <string name="player_recording_failure_separate_audio">Denne kanal sender lyden adskilt fra billedet, så den kan ikke optages.</string>
 
-<string name="player_trakt_connect_required">Tilslut Trakt i Indstillinger</string>
 <string name="player_trakt_not_supported">Trakt sporer kun film og afsnit.</string>
 <string name="player_trakt_no_match">Ingen præcis Trakt-match for denne titel.</string>
 <string name="player_trakt_starting">Starter Trakt-sporing…</string>
@@ -371,12 +359,6 @@
     <string name="player_subtitle_source_stream">Stream</string>
     <string name="player_live_translation_unavailable">Liveoversættelse er ikke tilgængelig: %1$s</string>
     <string name="player_live_translation_service_error">servicefejl</string>
-    <string name="player_seasons_count">Sæsoner: %1$d</string>
-    <string name="player_episodes_count">Afsnit: %1$d</string>
-    <string name="player_now_on_episode">Nu: %1$s</string>
-    <string name="player_season_picker_hint">Vælg en sæson, og gå derefter til højre for afsnit.</string>
-    <string name="player_season_episodes_ready">Afsnit klar til afspilning: %1$d</string>
-    <string name="player_episode_number">Afsnit %1$d</string>
     <string name="player_diagnostics_ffmpeg_available">Tilgængelig</string>
     <string name="player_diagnostics_ffmpeg_available_version">Tilgængelig (%1$s)</string>
     <string name="player_diagnostics_ffmpeg_unavailable">Ikke tilgængelig</string>

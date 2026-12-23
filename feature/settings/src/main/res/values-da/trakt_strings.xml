@@ -17,7 +17,6 @@
     <string name="trakt_sync_more_uploads">Der kan være mere lokal historie at uploade. Vælg Synkroniser nu igen for at fortsætte.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Tilslut din Trakt-konto, og synkroniser visningshistorikken.</string>
-    <string name="trakt_connect">Tilslut Trakt</string>
     <string name="trakt_disconnect">Afbryd forbindelsen</string>
     <string name="trakt_connected">Forbundet</string>
     <string name="trakt_disconnected">Afbrudt</string>

@@ -149,7 +149,6 @@
     <string name="settings_combined_add">Добавить</string>
     <string name="settings_combined_section_title">Объединённые источники</string>
     <string name="settings_combined_section_description">Смотрите нескольких провайдеров как один источник.</string>
-    <string name="settings_combined_none">Объединенных источников пока нет.</string>
     <string name="settings_combined_playlist_fallback">Провайдер %1$d</string>
     <string name="settings_combined_options">Параметры</string>
     <string name="settings_combined_options_title">Параметры: %1$s</string>

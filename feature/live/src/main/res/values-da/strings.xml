@@ -42,7 +42,6 @@
     <string name="category_pinned">%1$s fastgjort.</string>
     <string name="category_unpinned">%1$s frigjort.</string>
     <string name="action_cancel">Annuller</string>
-    <string name="action_move">FLYT</string>
     <string name="action_save">Gem</string>
     <string name="action_split">DEL</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
@@ -107,9 +106,7 @@
     <string name="home_quick_filters_all">Alle</string>
     <string name="home_quick_filters_button">Hurtige filtre</string>
     <string name="home_quick_filters_empty">Ingen gemte hurtige filtre endnu. Tilføj et for at have kategorisøgninger lige ved hånden.</string>
-    <string name="home_quick_filters_hide">Skjul</string>
     <string name="home_quick_filters_manual_search">Manuel søgning: %1$s</string>
-    <string name="home_quick_filters_show">Vis</string>
     <string name="home_quick_filters_showing_all">Viser alle kategorier</string>
     <string name="home_quick_filters_title">Hurtige filtre</string>
     <string name="home_recent_channels_hint">Se et par live-kanaler for at opbygge en nylig liste her</string>
@@ -329,7 +326,6 @@
     <string name="live_category_order_personal">Personlige kategorier</string>
     <string name="live_category_order_pinned">Fastgjorte kategorier</string>
     <string name="live_category_order_other">Udbyderens kategorier</string>
-    <string name="live_category_order_saved">Kategorirækkefølgen er gemt</string>
     <string name="live_category_order_save_failed">Kategorirækkefølgen kunne ikke gemmes. Prøv igen.</string>
     <string name="live_category_order_favorites">Favoritter</string>
     <string name="live_category_order_recent">Seneste</string>
@@ -360,7 +356,6 @@
     <string name="home_recent_ordering_hint">Kanalerne sorteres efter seneste visning med den nyeste øverst. Når du ser en kanal, flyttes den øverst.</string>
     <string name="live_parental_pin_not_set">Der er ikke angivet en forældre-PIN. Opret en under Indstillinger &gt; Privatliv for at åbne beskyttet indhold.</string>
     <string name="live_parental_pin_locked_out">For mange forkerte PIN-koder. Prøv igen om %1$d min.</string>
-    <string name="epg_updated_minutes_ago">%1$d min. siden</string>
     <string name="epg_source_combined_m3u">Kombineret kilde</string>
     <string name="epg_source_m3u_playlist">M3U-playliste</string>
     <string name="live_source_playlist">Playliste</string>
@@ -385,15 +380,9 @@
     <string name="home_msg_category_unlocked">„%1$s“ er låst op</string>
     <string name="home_msg_lock_failed">Kategorilåsen kunne ikke opdateres</string>
     <string name="home_msg_category_hidden">Kategorien „%1$s“ er skjult</string>
-    <string name="home_reorder_hint_dragging">OP/NED for at flytte.\nOK for at slippe.</string>
-    <string name="home_reorder_hint_idle">OK for at gribe kanalen.</string>
     <string name="category_row_see_all">Se alle</string>
     <string name="badge_recording">Optagelse</string>
     <string name="badge_scheduled">Planlagt</string>
-    <string name="category_rename_title">Omdøb kategori</string>
-    <string name="category_name_hint">Kategorinavn</string>
-    <string name="category_delete_title">Slet kategori</string>
-    <string name="category_delete_message">Denne handling kan ikke fortrydes.</string>
     <string name="epg_source_xtream">Xtream Codes</string>
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>

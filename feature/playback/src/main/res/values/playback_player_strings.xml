@@ -9,7 +9,6 @@
     <string name="player_subtitle_delay_later" tools:ignore="MissingTranslation">Show subtitles %1$d ms later</string>
     <string name="player_subtitle_delay_reset" tools:ignore="MissingTranslation">Reset delay</string>
     <string name="player_subtitle_loaded" tools:ignore="MissingTranslation">%1$s loaded. The player is loading the subtitle.</string>
-    <string name="player_subtitle_invalid_file" tools:ignore="MissingTranslation">Choose a valid .srt subtitle file.</string>
     <string name="player_subtitle_unsupported_format">Choose a subtitle file: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large" tools:ignore="MissingTranslation">Subtitle files must be 20 MB or smaller.</string>
     <string name="player_subtitle_load_failed" tools:ignore="MissingTranslation">Could not load this subtitle file.</string>
@@ -27,12 +26,9 @@
     <string name="player_subtitle_search_loading_languages" tools:ignore="MissingTranslation">Loading languages…</string>
     <string name="player_subtitle_search_back_to_languages" tools:ignore="MissingTranslation">Language: %1$s</string>
     <string name="player_subtitle_search_change_language" tools:ignore="MissingTranslation">Change language</string>
-    <string name="player_subtitle_search_languages_unavailable" tools:ignore="MissingTranslation">Could not load the language list.</string>
     <string name="player_subtitle_search_download_count" tools:ignore="MissingTranslation">%1$s downloads</string>
     <string name="player_subtitle_search_release_unknown" tools:ignore="MissingTranslation">General release</string>
-    <string name="player_subtitle_search_downloading" tools:ignore="MissingTranslation">Downloading subtitle…</string>
     <string name="player_subtitle_search_applied" tools:ignore="MissingTranslation">%1$s added. The player is loading the subtitle.</string>
-    <string name="player_subtitle_search_close" tools:ignore="MissingTranslation">Close</string>
     <plurals name="settings_timer_minutes">
             <item quantity="one">%1$d minute</item>
             <item quantity="other">%1$d minutes</item>
@@ -73,20 +69,16 @@
     <string name="player_aspect_ratio_label">Aspect %1$s</string>
     <string name="player_audio">Audio</string>
     <string name="player_chapters">Chapters</string>
-    <string name="player_chapter_count">%1$d chapters</string>
     <string name="player_chapter_label">Chapter %1$d</string>
     <string name="player_chapter_selected">Chapter %1$d, selected</string>
     <string name="player_chapter_title">Chapter %1$d · %2$s</string>
-    <string name="player_close_chapters">Close chapters</string>
     <string name="player_previous_chapter">Previous chapter</string>
     <string name="player_next_chapter">Next chapter</string>
     <string name="player_rewind_10_seconds">Rewind 10s</string>
     <string name="player_forward_10_seconds">Forward 10s</string>
     <string name="player_vod_timeline">VOD timeline</string>
-    <string name="player_close_controls">Close controls</string>
     <string name="player_back_to_menu">Back to menu</string>
     <string name="player_playback_settings">Playback settings</string>
-    <string name="player_close_playback_settings">Close playback settings</string>
     <string name="player_vod_controls">VOD playback controls</string>
     <string name="player_aspect_ratio">Aspect ratio</string>
     <string name="player_auto_play_cancel">Cancel</string>
@@ -111,7 +103,6 @@
     <string name="player_cast">Cast</string>
     <string name="player_catchup_badge">Catch-up</string>
     <string name="player_catchup_options">Catch-up</string>
-    <string name="player_channel_list_hint">Select a channel to tune instantly. Back closes the list.</string>
     <string name="player_channel_list_title">Channels (%1$d)</string>
     <string name="player_channel_not_found">Channel not found</string>
     <string name="player_channel_selected">Now</string>
@@ -179,7 +170,6 @@
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Last Channel</string>
     <string name="player_no_last_channel">No previous channel yet</string>
-    <string name="player_last_group_hint">Jump back to the last live group you were browsing.</string>
     <string name="player_last_group_label">Last: %1$s</string>
     <string name="player_live_buffer_depth">Buffer %1$s</string>
     <string name="player_live_buffer_end">Live edge</string>
@@ -275,7 +265,6 @@
     <string name="player_up_next">Up Next</string>
     <string name="player_variants_short">Variants</string>
     <string name="player_video_quality">Video Quality</string>
-    <string name="series_seasons">Seasons</string>
     <string name="settings_recording_status_recording">Recording</string>
     <string name="time_range_format">%1$s – %2$s</string>
 
@@ -370,12 +359,6 @@
     <string name="player_subtitle_source_stream">Stream</string>
     <string name="player_live_translation_unavailable">Live translation unavailable: %1$s</string>
     <string name="player_live_translation_service_error">service error</string>
-    <string name="player_seasons_count">Seasons: %1$d</string>
-    <string name="player_episodes_count">Episodes: %1$d</string>
-    <string name="player_now_on_episode">Now on %1$s</string>
-    <string name="player_season_picker_hint">Choose a season, then move right for episodes.</string>
-    <string name="player_season_episodes_ready">Episodes ready to play: %1$d</string>
-    <string name="player_episode_number">Episode %1$d</string>
     <string name="player_diagnostics_ffmpeg_available">Available</string>
     <string name="player_diagnostics_ffmpeg_available_version">Available (%1$s)</string>
     <string name="player_diagnostics_ffmpeg_unavailable">Unavailable</string>

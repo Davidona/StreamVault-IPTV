@@ -131,7 +131,6 @@
     <string name="settings_combined_add">新增</string>
     <string name="settings_combined_section_title">組合來源</string>
     <string name="settings_combined_section_description">將多個供應商作為單一來源觀看。</string>
-    <string name="settings_combined_none">尚無組合來源。</string>
     <string name="settings_combined_playlist_fallback">供應商 %1$d</string>
     <string name="settings_combined_options">選項</string>
     <string name="settings_combined_options_title">%1$s 的選項</string>

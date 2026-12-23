@@ -19,7 +19,6 @@
     <string name="trakt_sync_more_uploads">Mungkin terdapat lebih banyak sejarah tempatan untuk dimuat naik. Pilih Segerakkan Sekarang sekali lagi untuk meneruskan.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Sambungkan akaun Trakt anda dan segerakkan sejarah tontonan.</string>
-    <string name="trakt_connect">Sambungkan Trakt</string>
     <string name="trakt_disconnect">Putuskan sambungan</string>
     <string name="trakt_connected">Bersambung</string>
     <string name="trakt_disconnected">Diputuskan sambungan</string>

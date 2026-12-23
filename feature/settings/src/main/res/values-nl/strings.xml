@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">Gegevens synchroniseren...</string>
     <string name="settings_providers">Aanbieders</string>
     <string name="settings_playback">Afspelen</string>
-    <string name="settings_browsing">Bladeren</string>
     <string name="settings_privacy">Privacy</string>
     <string name="settings_recording_title">Opname</string>
     <string name="settings_backup_restore">Back-up en herstel</string>
@@ -443,13 +442,11 @@
     <string name="settings_category_status_locked">Vergrendeld</string>
     <string name="settings_category_status_unlocked">Ontgrendeld</string>
     <string name="settings_category_status_auto_locked">Automatisch vergrendeld</string>
-    <string name="settings_category_status_hidden">Verborgen</string>
     <string name="settings_unhide_category">Zichtbaar maken</string>
     <string name="settings_category_hidden_in">Verborgen in %1$s</string>
     <string name="settings_hide_category">Verbergen</string>
     <string name="settings_hide_all_categories">Alles verbergen</string>
     <string name="settings_unhide_all_categories">Alles weergeven</string>
-    <string name="parental_group_auto_protected">Categorie volwassenen (automatisch beveiligd)</string>
     <string name="parental_group_back">Terug</string>
     <string name="settings_category_controls_empty">Geen categorieën komen overeen met deze zoekopdracht.</string>
     <string name="settings_update_auto_check">Automatisch op updates controleren</string>
@@ -542,12 +539,6 @@
     <string name="nav_downloads">Downloads</string>
     <string name="nav_plugins">Plugins</string>
     <string name="nav_settings">Instellingen</string>
-    <string name="settings_overview_title">Controlecentrum</string>
-    <string name="settings_overview_subtitle">Bekijk in één oogopslag uw provider, bescherming en afspeelinstellingen.</string>
-    <string name="settings_overview_provider_label">Aanbieder</string>
-    <string name="settings_overview_count_label">Bronnen</string>
-    <string name="settings_overview_protection_label">Bescherming</string>
-    <string name="settings_overview_language_label">Taal</string>
     <string name="settings_top_navigation_dialog_title">Bovenste navigatie aanpassen</string>
     <string name="settings_top_navigation_dialog_subtitle">Kies welke tabbladen verschijnen en rangschik ze in de gewenste volgorde. Instellingen blijft altijd beschikbaar.</string>
     <string name="settings_top_navigation_landing_note">Alleen zichtbare tabbladen kunnen als startscherm worden gebruikt.</string>
@@ -643,8 +634,6 @@
     <string name="settings_backup_usb_subtitle">Sla een back-up op het aangesloten USB-station op.</string>
     <string name="settings_restore_usb_data">Importeren van USB</string>
     <string name="settings_restore_usb_subtitle">Herstel een back-up vanaf het aangesloten USB-station.</string>
-    <string name="settings_drive_section_title">Google Drive-back-up</string>
-    <string name="settings_drive_section_subtitle">Push en pull uw StreamVault-configuratie naar een privémap op Drive.</string>
     <string name="settings_drive_signin">Aanmelden bij Google Drive</string>
     <string name="settings_drive_signin_description">Verbind een Google-account om cloudback-up in te schakelen.</string>
     <string name="settings_drive_push">Naar Drive verzenden</string>
@@ -722,7 +711,6 @@
     <string name="settings_drive_choose_backup_title">Kies een Drive-back-up</string>
     <string name="settings_drive_manage_subtitle">Verwijder alleen momentopnamen die u niet meer nodig hebt.</string>
     <string name="settings_drive_manage_title">Opgeslagen Drive-back-ups</string>
-    <string name="settings_providers_subtitle">Schakel, synchroniseer, bewerk en los problemen op met uw IPTV-bronnen.</string>
     <string name="settings_title">Instellingen</string>
     <string name="settings_auto_sync_history">Vernieuwingsgeschiedenis</string>
     <string name="settings_auto_sync_hours">Elke %1$d uur</string>
@@ -782,7 +770,6 @@
     <string name="settings_opensubtitles_sign_out">Afmelden</string>
     <string name="settings_player_back_button_with_controls">Tonen met bediening</string>
     <string name="settings_live_tv_auto_hide_categories_on">Aan</string>
-    <string name="settings_auto_sync_last_check">Laatste automatische controle</string>
     <string name="settings_auto_sync_last_live">Live TV laatst succesvol vernieuwd</string>
     <string name="settings_live_clock_position_top_left">Linksboven</string>
     <string name="settings_provider_inventory_title">Uw aanbieders</string>

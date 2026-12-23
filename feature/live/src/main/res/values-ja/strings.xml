@@ -42,7 +42,6 @@
     <string name="category_pinned">%1$s を固定しました。</string>
     <string name="category_unpinned">%1$s の固定を解除しました。</string>
     <string name="action_cancel">キャンセル</string>
-    <string name="action_move">移動</string>
     <string name="action_save">保存</string>
     <string name="action_split">分割</string>
     <string name="channel_number_name_format">%1$d。 %2$s</string>
@@ -107,9 +106,7 @@
     <string name="home_quick_filters_all">すべて</string>
     <string name="home_quick_filters_button">クイックフィルター</string>
     <string name="home_quick_filters_empty">保存済みのクイックフィルターはまだありません。追加するとカテゴリ検索をすぐ使えます。</string>
-    <string name="home_quick_filters_hide">非表示</string>
     <string name="home_quick_filters_manual_search">手動検索: %1$s</string>
-    <string name="home_quick_filters_show">表示</string>
     <string name="home_quick_filters_showing_all">すべてのカテゴリを表示中</string>
     <string name="home_quick_filters_title">クイックフィルター</string>
     <string name="home_recent_channels_hint">いくつかのライブチャンネルを視聴すると、ここに最近の一覧が表示されます</string>
@@ -330,7 +327,6 @@
     <string name="live_category_order_personal">個人用カテゴリ</string>
     <string name="live_category_order_pinned">固定したカテゴリ</string>
     <string name="live_category_order_other">プロバイダーのカテゴリ</string>
-    <string name="live_category_order_saved">カテゴリの順序を保存しました</string>
     <string name="live_category_order_save_failed">カテゴリの順序を保存できませんでした。もう一度お試しください。</string>
     <string name="live_category_order_favorites">お気に入り</string>
     <string name="live_category_order_recent">最近</string>
@@ -361,7 +357,6 @@
     <string name="home_recent_ordering_hint">チャンネルは最後に視聴した順に並び、最も最近見たものが先頭に表示されます。視聴すると、そのチャンネルが先頭に移動します。</string>
     <string name="live_parental_pin_not_set">ペアレンタルPINが設定されていません。保護されたコンテンツを開くには、設定 &gt; プライバシーでPINを作成してください。</string>
     <string name="live_parental_pin_locked_out">PINの誤入力が多すぎます。%1$d分後にもう一度お試しください。</string>
-    <string name="epg_updated_minutes_ago">%1$d 分前</string>
     <string name="epg_source_combined_m3u">結合ソース</string>
     <string name="epg_source_m3u_playlist">M3U プレイリスト</string>
     <string name="live_source_playlist">プレイリスト</string>
@@ -386,15 +381,9 @@
     <string name="home_msg_category_unlocked">「%1$s」のロックを解除しました</string>
     <string name="home_msg_lock_failed">カテゴリのロックを更新できませんでした</string>
     <string name="home_msg_category_hidden">カテゴリ「%1$s」を非表示にしました</string>
-    <string name="home_reorder_hint_dragging">上下キーで移動。\nOK で配置。</string>
-    <string name="home_reorder_hint_idle">OK でチャンネルをつかみます。</string>
     <string name="category_row_see_all">すべて表示</string>
     <string name="badge_recording">録画</string>
     <string name="badge_scheduled">予約済み</string>
-    <string name="category_rename_title">カテゴリ名を変更</string>
-    <string name="category_name_hint">カテゴリ名</string>
-    <string name="category_delete_title">カテゴリを削除</string>
-    <string name="category_delete_message">この操作は元に戻せません。</string>
     <string name="epg_source_xtream">Xtream Codes</string>
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>

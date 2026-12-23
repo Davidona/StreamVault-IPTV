@@ -38,13 +38,6 @@
     <string name="multiview_policy_maximum">Maksimal</string>
     <string name="multiview_policy_blocked">Vend në pritje</string>
     <string name="multiview_telemetry_snapshot">%1$d aktive • %2$d në pritje • %3$d në buferim • %4$d gabime</string>
-    <string name="multiview_telemetry_detail">%1$d të humbura gjithsej • +%2$d së fundmi • ngarkesa %3$d • termik %4$s</string>
-    <string name="multiview_thermal_unknown">E panjohur</string>
-    <string name="multiview_thermal_normal">Normale</string>
-    <string name="multiview_thermal_light">E lehtë</string>
-    <string name="multiview_thermal_moderate">E moderuar</string>
-    <string name="multiview_thermal_severe">E rëndë</string>
-    <string name="multiview_thermal_critical">Kritike</string>
     <string name="multiview_low_memory_warning">Presioni i kujtesës është i lartë. Vendet shtesë qëndrojnë në pritje derisa riprodhimi të stabilizohet.</string>
     <string name="multiview_controls_title">Kontrollet e ekranit të ndarë</string>
     <string name="multiview_standby_active">Gatishmëria është aktive</string>

@@ -42,7 +42,6 @@
     <string name="category_pinned">%1$s 고정됨.</string>
     <string name="category_unpinned">%1$s 고정 해제됨.</string>
     <string name="action_cancel">취소</string>
-    <string name="action_move">이동</string>
     <string name="action_save">저장</string>
     <string name="action_split">분할</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
@@ -108,9 +107,7 @@
     <string name="home_quick_filters_all">전체</string>
     <string name="home_quick_filters_button">빠른 필터</string>
     <string name="home_quick_filters_empty">저장된 빠른 필터가 아직 없습니다. 카테고리 검색을 바로 쓰려면 하나 추가하세요.</string>
-    <string name="home_quick_filters_hide">숨기기</string>
     <string name="home_quick_filters_manual_search">수동 검색: %1$s</string>
-    <string name="home_quick_filters_show">표시</string>
     <string name="home_quick_filters_showing_all">모든 카테고리 표시 중</string>
     <string name="home_quick_filters_title">빠른 필터</string>
     <string name="home_recent_channels_hint">라이브 채널을 몇 개 시청하면 여기에 최근 목록이 만들어집니다</string>
@@ -329,7 +326,6 @@
     <string name="live_category_order_personal">개인 카테고리</string>
     <string name="live_category_order_pinned">고정된 카테고리</string>
     <string name="live_category_order_other">제공업체 카테고리</string>
-    <string name="live_category_order_saved">카테고리 순서를 저장했습니다</string>
     <string name="live_category_order_save_failed">카테고리 순서를 저장할 수 없습니다. 다시 시도하세요.</string>
     <string name="live_category_order_favorites">즐겨찾기</string>
     <string name="live_category_order_recent">최근</string>
@@ -360,7 +356,6 @@
     <string name="home_recent_ordering_hint">채널은 마지막으로 시청한 시간 순으로 정렬되며, 가장 최근 채널이 먼저 표시됩니다. 채널을 시청하면 목록 맨 위로 이동합니다.</string>
     <string name="live_parental_pin_not_set">자녀 보호 PIN이 설정되지 않았습니다. 보호된 콘텐츠를 열려면 설정 &gt; 개인정보에서 PIN을 만드세요.</string>
     <string name="live_parental_pin_locked_out">잘못된 PIN을 너무 많이 입력했습니다. %1$d분 후에 다시 시도하세요.</string>
-    <string name="epg_updated_minutes_ago">%1$d분 전</string>
     <string name="epg_source_combined_m3u">통합 소스</string>
     <string name="epg_source_m3u_playlist">M3U 재생목록</string>
     <string name="live_source_playlist">재생목록</string>
@@ -385,15 +380,9 @@
     <string name="home_msg_category_unlocked">‘%1$s’ 잠금을 해제했습니다</string>
     <string name="home_msg_lock_failed">카테고리 잠금을 업데이트하지 못했습니다</string>
     <string name="home_msg_category_hidden">‘%1$s’ 카테고리를 숨겼습니다</string>
-    <string name="home_reorder_hint_dragging">위/아래로 이동합니다.\n확인을 눌러 놓습니다.</string>
-    <string name="home_reorder_hint_idle">확인을 눌러 채널을 잡습니다.</string>
     <string name="category_row_see_all">모두 보기</string>
     <string name="badge_recording">녹화</string>
     <string name="badge_scheduled">예약됨</string>
-    <string name="category_rename_title">카테고리 이름 바꾸기</string>
-    <string name="category_name_hint">카테고리 이름</string>
-    <string name="category_delete_title">카테고리 삭제</string>
-    <string name="category_delete_message">이 작업은 되돌릴 수 없습니다.</string>
     <string name="epg_source_xtream">Xtream Codes</string>
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>

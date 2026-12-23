@@ -42,7 +42,6 @@
     <string name="category_pinned">Kiinnitetty: %1$s.</string>
     <string name="category_unpinned">Poistettu kiinnitys: %1$s.</string>
     <string name="action_cancel">Peruuta</string>
-    <string name="action_move">SIIRRÄ</string>
     <string name="action_save">Tallenna</string>
     <string name="action_split">JAA</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
@@ -108,9 +107,7 @@
     <string name="home_quick_filters_all">Kaikki</string>
     <string name="home_quick_filters_button">Pikasuodattimet</string>
     <string name="home_quick_filters_empty">Tallennettuja pikasuodattimia ei vielä ole. Lisää yksi, niin kategorihaut ovat helposti käsillä.</string>
-    <string name="home_quick_filters_hide">Piilota</string>
     <string name="home_quick_filters_manual_search">Manuaalinen haku: %1$s</string>
-    <string name="home_quick_filters_show">Näytä</string>
     <string name="home_quick_filters_showing_all">Näytetään kaikki kategoriat</string>
     <string name="home_quick_filters_title">Pikasuodattimet</string>
     <string name="home_recent_channels_hint">Katso muutama live-kanava luodaksesi tuoreen luettelon tästä</string>
@@ -329,7 +326,6 @@
     <string name="live_category_order_personal">Omat kategoriat</string>
     <string name="live_category_order_pinned">Kiinnitetyt kategoriat</string>
     <string name="live_category_order_other">Palveluntarjoajan kategoriat</string>
-    <string name="live_category_order_saved">Kategorioiden järjestys tallennettu</string>
     <string name="live_category_order_save_failed">Kategorioiden järjestystä ei voitu tallentaa. Yritä uudelleen.</string>
     <string name="live_category_order_favorites">Suosikit</string>
     <string name="live_category_order_recent">Viimeisimmät</string>
@@ -360,7 +356,6 @@
     <string name="home_recent_ordering_hint">Kanavat järjestetään viimeisimmän katselun mukaan uusimmasta alkaen. Kun katsot kanavaa, se siirtyy listan kärkeen.</string>
     <string name="live_parental_pin_not_set">Lapsilukon PIN-koodia ei ole asetettu. Luo se kohdassa Asetukset &gt; Yksityisyys avataksesi suojatun sisällön.</string>
     <string name="live_parental_pin_locked_out">Liian monta väärää PIN-koodia. Yritä uudelleen %1$d min kuluttua.</string>
-    <string name="epg_updated_minutes_ago">%1$d min sitten</string>
     <string name="epg_source_combined_m3u">Yhdistetty lähde</string>
     <string name="epg_source_m3u_playlist">M3U-soittolista</string>
     <string name="live_source_playlist">Soittolista</string>
@@ -385,15 +380,9 @@
     <string name="home_msg_category_unlocked">”%1$s” avattu</string>
     <string name="home_msg_lock_failed">Luokan lukituksen päivitys epäonnistui</string>
     <string name="home_msg_category_hidden">Luokka ”%1$s” piilotettu</string>
-    <string name="home_reorder_hint_dragging">YLÖS/ALAS siirtääksesi.\nOK pudottaaksesi.</string>
-    <string name="home_reorder_hint_idle">OK tarttuaksesi kanavaan.</string>
     <string name="category_row_see_all">Näytä kaikki</string>
     <string name="badge_recording">Tallenne</string>
     <string name="badge_scheduled">Ajastettu</string>
-    <string name="category_rename_title">Nimeä luokka uudelleen</string>
-    <string name="category_name_hint">Luokan nimi</string>
-    <string name="category_delete_title">Poista luokka</string>
-    <string name="category_delete_message">Tätä toimintoa ei voi kumota.</string>
     <string name="epg_source_xtream">Xtream Codes</string>
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>

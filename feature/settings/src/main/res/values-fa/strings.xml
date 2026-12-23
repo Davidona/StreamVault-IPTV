@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">در حال همگام‌سازی داده‌ها...</string>
     <string name="settings_providers">ارائه‌دهندگان</string>
     <string name="settings_playback">پخش</string>
-    <string name="settings_browsing">مرور</string>
     <string name="settings_privacy">حریم خصوصی</string>
     <string name="settings_recording_title">ضبط</string>
     <string name="settings_backup_restore">پشتیبان‌گیری و بازیابی</string>
@@ -490,13 +489,11 @@
     <string name="settings_category_status_locked">قفل‌شده</string>
     <string name="settings_category_status_unlocked">باز</string>
     <string name="settings_category_status_auto_locked">قفل خودکار</string>
-    <string name="settings_category_status_hidden">پنهان</string>
     <string name="settings_unhide_category">نمایش</string>
     <string name="settings_category_hidden_in">پنهان در %1$s</string>
     <string name="settings_hide_category">پنهان کردن</string>
     <string name="settings_hide_all_categories">پنهان کردن همه</string>
     <string name="settings_unhide_all_categories">نمایش همه</string>
-    <string name="parental_group_auto_protected">دسته بزرگسال (محافظت‌شده خودکار)</string>
     <string name="parental_group_back">بازگشت</string>
     <string name="settings_category_controls_empty">هیچ دسته‌ای با این جستجو مطابقت ندارد.</string>
     <string name="settings_update_auto_check">بررسی خودکار به‌روزرسانی‌ها</string>
@@ -608,12 +605,6 @@
     <string name="nav_downloads">دانلودها</string>
     <string name="nav_plugins">افزونه‌ها</string>
     <string name="nav_settings">تنظیمات</string>
-    <string name="settings_overview_title">مرکز کنترل</string>
-    <string name="settings_overview_subtitle">ارائه‌دهنده، محافظت و پیکربندی پخش خود را در یک نگاه مرور کنید.</string>
-    <string name="settings_overview_provider_label">ارائه‌دهنده</string>
-    <string name="settings_overview_count_label">منابع</string>
-    <string name="settings_overview_protection_label">محافظت</string>
-    <string name="settings_overview_language_label">زبان</string>
     <string name="settings_top_navigation_dialog_title">سفارشی‌سازی ناوبری بالا</string>
     <string name="settings_top_navigation_dialog_subtitle">انتخاب کنید کدام زبانه‌ها ظاهر شوند و آن‌ها را به ترتیب دلخواه بچینید. تنظیمات همیشه در دسترس است.</string>
     <string name="settings_top_navigation_landing_note">فقط زبانه‌های نمایان می‌توانند به عنوان صفحه فرود شروع استفاده شوند.</string>
@@ -731,8 +722,6 @@
     <string name="settings_backup_usb_subtitle">ذخیره پشتیبان روی درایو USB متصل.</string>
     <string name="settings_restore_usb_data">وارد کردن از USB</string>
     <string name="settings_restore_usb_subtitle">بازیابی پشتیبان از درایو USB متصل.</string>
-    <string name="settings_drive_section_title">پشتیبان‌گیری Google Drive</string>
-    <string name="settings_drive_section_subtitle">ارسال و دریافت پیکربندی StreamVault شما به یک پوشه خصوصی Drive.</string>
     <string name="settings_drive_signin">ورود به Google Drive</string>
     <string name="settings_drive_signin_description">اتصال یک حساب Google برای فعال کردن پشتیبان‌گیری ابری.</string>
     <string name="settings_drive_push">ارسال به Drive</string>
@@ -810,7 +799,6 @@
     <string name="settings_drive_choose_backup_title">انتخاب پشتیبان Drive</string>
     <string name="settings_drive_manage_subtitle">فقط عکس‌های فوری‌ای را حذف کنید که دیگر نیازی ندارید.</string>
     <string name="settings_drive_manage_title">پشتیبان‌های ذخیره‌شده Drive</string>
-    <string name="settings_providers_subtitle">جابه‌جایی، همگام‌سازی، ویرایش و عیب‌یابی منابع IPTV شما.</string>
     <string name="settings_opensubtitles_title">OpenSubtitles</string>
     <string name="settings_opensubtitles_description">دسترسی ناشناس به تنظیمات OpenSubtitles این برنامه بستگی دارد. برای استفاده از سهمیه دانلود حساب خود، به صورت اختیاری وارد شوید.</string>
     <string name="settings_opensubtitles_connect">اتصال حساب (اختیاری)</string>
@@ -884,7 +872,6 @@
     <string name="settings_auto_sync_last_epg">آخرین تازه‌سازی موفق راهنما</string>
     <string name="settings_auto_sync_next_due">تازه‌سازی بعدی (تقریبی)</string>
     <string name="settings_auto_sync_overdue">اکنون موعد آن است؛ در صورت فراهم بودن شرایط اجرا می‌شود</string>
-    <string name="settings_auto_sync_last_check">آخرین بررسی خودکار</string>
     <string name="settings_auto_sync_save_failed">ذخیره تنظیمات همگام‌سازی خودکار ممکن نشد. دوباره تلاش کنید.</string>
     <string name="settings_auto_sync_configure">پیکربندی همگام‌سازی خودکار</string>
     <string name="settings_auto_sync_frequency_heading">فرکانس تازه‌سازی</string>

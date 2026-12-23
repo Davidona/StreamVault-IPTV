@@ -17,7 +17,6 @@
     <string name="trakt_sync_more_uploads">Возможно, можно загрузить больше местной истории. Еще раз выберите «Синхронизировать сейчас», чтобы продолжить.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Подключите свою учетную запись Trakt и синхронизируйте историю просмотра.</string>
-    <string name="trakt_connect">Подключите Trakt</string>
     <string name="trakt_disconnect">Отключить</string>
     <string name="trakt_connected">Подключено</string>
     <string name="trakt_disconnected">Отключено</string>

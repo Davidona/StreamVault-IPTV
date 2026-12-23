@@ -17,7 +17,6 @@
     <string name="trakt_sync_more_uploads">Paikallishistoriaa voi olla enemmän ladattavissa. Jatka valitsemalla Synkronoi nyt uudelleen.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Yhdistä Trakt-tilisi ja synkronoi katseluhistoria.</string>
-    <string name="trakt_connect">Yhdistä Trakt</string>
     <string name="trakt_disconnect">Katkaise yhteys</string>
     <string name="trakt_connected">Yhdistetty</string>
     <string name="trakt_disconnected">Yhteys katkaistu</string>

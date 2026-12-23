@@ -9,7 +9,6 @@
     <string name="player_subtitle_delay_later" tools:ignore="MissingTranslation">字幕延後 %1$d ms 顯示</string>
     <string name="player_subtitle_delay_reset" tools:ignore="MissingTranslation">重設延遲</string>
     <string name="player_subtitle_loaded" tools:ignore="MissingTranslation">已載入 %1$s。播放器正在載入字幕。</string>
-    <string name="player_subtitle_invalid_file" tools:ignore="MissingTranslation">請選擇有效的 .srt 字幕檔案。</string>
     <string name="player_subtitle_unsupported_format">請選擇字幕檔案：.srt, .vtt, .ass, .ssa</string>
     <string name="player_subtitle_file_too_large" tools:ignore="MissingTranslation">字幕檔案必須為 20 MB 或更小。</string>
     <string name="player_subtitle_load_failed" tools:ignore="MissingTranslation">無法載入此字幕檔案。</string>
@@ -27,12 +26,9 @@
     <string name="player_subtitle_search_loading_languages" tools:ignore="MissingTranslation">正在載入語言…</string>
     <string name="player_subtitle_search_back_to_languages" tools:ignore="MissingTranslation">語言：%1$s</string>
     <string name="player_subtitle_search_change_language" tools:ignore="MissingTranslation">變更語言</string>
-    <string name="player_subtitle_search_languages_unavailable" tools:ignore="MissingTranslation">無法載入語言清單。</string>
     <string name="player_subtitle_search_download_count" tools:ignore="MissingTranslation">%1$s 次下載</string>
     <string name="player_subtitle_search_release_unknown" tools:ignore="MissingTranslation">一般發行</string>
-    <string name="player_subtitle_search_downloading" tools:ignore="MissingTranslation">正在下載字幕…</string>
     <string name="player_subtitle_search_applied" tools:ignore="MissingTranslation">已新增 %1$s。播放器正在載入字幕。</string>
-    <string name="player_subtitle_search_close" tools:ignore="MissingTranslation">關閉</string>
     <plurals name="settings_timer_minutes">
             <item quantity="other">%1$d 分鐘</item>
         </plurals>
@@ -71,20 +67,16 @@
     <string name="player_aspect_ratio_label">比例 %1$s</string>
     <string name="player_audio">音訊</string>
     <string name="player_chapters">章節</string>
-    <string name="player_chapter_count">%1$d 個章節</string>
     <string name="player_chapter_label">第 %1$d 章</string>
     <string name="player_chapter_selected">第 %1$d 章，已選取</string>
     <string name="player_chapter_title">第 %1$d 章 · %2$s</string>
-    <string name="player_close_chapters">關閉章節</string>
     <string name="player_previous_chapter">上一章</string>
     <string name="player_next_chapter">下一章</string>
     <string name="player_rewind_10_seconds">倒轉 10 秒</string>
     <string name="player_forward_10_seconds">快轉 10 秒</string>
     <string name="player_vod_timeline">VOD 時間軸</string>
-    <string name="player_close_controls">關閉控制項</string>
     <string name="player_back_to_menu">返回選單</string>
     <string name="player_playback_settings">播放設定</string>
-    <string name="player_close_playback_settings">關閉播放設定</string>
     <string name="player_vod_controls">VOD 播放控制</string>
     <string name="player_aspect_ratio">畫面比例</string>
     <string name="player_auto_play_cancel">取消</string>
@@ -109,7 +101,6 @@
     <string name="player_cast">投放</string>
     <string name="player_catchup_badge">回看</string>
     <string name="player_catchup_options">回看</string>
-    <string name="player_channel_list_hint">選擇頻道即可立即轉台。按返回鍵可關閉清單。</string>
     <string name="player_channel_list_title">頻道 (%1$d)</string>
     <string name="player_channel_not_found">找不到頻道</string>
     <string name="player_channel_selected">目前</string>
@@ -177,7 +168,6 @@
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">上一個頻道</string>
     <string name="player_no_last_channel">還沒有上一個頻道</string>
-    <string name="player_last_group_hint">跳回你上次瀏覽的直播群組。</string>
     <string name="player_last_group_label">上次：%1$s</string>
     <string name="player_live_buffer_depth">緩衝 %1$s</string>
     <string name="player_live_buffer_end">直播末端</string>
@@ -261,7 +251,6 @@
     <string name="player_up_next">即將播放</string>
     <string name="player_variants_short">變體</string>
     <string name="player_video_quality">視訊畫質</string>
-    <string name="series_seasons">季</string>
     <string name="settings_recording_status_recording">錄影中</string>
     <string name="time_range_format">%1$s – %2$s</string>
 
@@ -359,12 +348,6 @@
     <string name="player_subtitle_source_stream">串流</string>
     <string name="player_live_translation_unavailable">即時翻譯無法使用：%1$s</string>
     <string name="player_live_translation_service_error">服務錯誤</string>
-    <string name="player_seasons_count">季數：%1$d</string>
-    <string name="player_episodes_count">集數：%1$d</string>
-    <string name="player_now_on_episode">目前：%1$s</string>
-    <string name="player_season_picker_hint">請先選擇季，再向右移動查看影集。</string>
-    <string name="player_season_episodes_ready">可播放的集數：%1$d</string>
-    <string name="player_episode_number">第 %1$d 集</string>
     <string name="player_diagnostics_ffmpeg_available">可用</string>
     <string name="player_diagnostics_ffmpeg_available_version">可用（%1$s）</string>
     <string name="player_diagnostics_ffmpeg_unavailable">無法使用</string>

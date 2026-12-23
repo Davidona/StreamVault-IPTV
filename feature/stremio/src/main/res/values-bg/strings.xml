@@ -99,7 +99,6 @@
     <string name="stremio_stream_kind_external">Външна връзка</string>
     <string name="stremio_stream_kind_unknown">Неизвестно</string>
     <string name="stremio_item_episode_id_fallback">Епизод %1$s</string>
-    <string name="stremio_catalog_filter_unsupported">Изисква неподдържан „%1$s“ филтър.</string>
     <string name="stremio_catalog_type_unsupported">%1$s каталози все още не се поддържат.</string>
     <string name="stremio_catalog_repeated_page">Добавката повтори страница; зареждането спря.</string>
     <string name="stremio_catalog_page_limit">Достигнат е лимитът на страницата на каталога.</string>

@@ -99,7 +99,6 @@
     <string name="stremio_stream_kind_external">External na link</string>
     <string name="stremio_stream_kind_unknown">Hindi alam</string>
     <string name="stremio_item_episode_id_fallback">Episode %1$s</string>
-    <string name="stremio_catalog_filter_unsupported">Nangangailangan ng hindi sinusuportahang “%1$s” filter.</string>
     <string name="stremio_catalog_type_unsupported">Hindi pa sinusuportahan ang %1$s na katalogo.</string>
     <string name="stremio_catalog_repeated_page">Inulit ng add-on ang isang page; huminto ang pag-load.</string>
     <string name="stremio_catalog_page_limit">Naabot na ang limitasyon ng page ng katalogo.</string>

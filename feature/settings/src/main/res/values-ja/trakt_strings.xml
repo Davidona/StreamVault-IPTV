@@ -17,7 +17,6 @@
     <string name="trakt_sync_more_uploads">アップロードできる地元の歴史がさらにあるかもしれません。続行するには、もう一度 [今すぐ同期] を選択します。</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Trakt アカウントに接続し、視聴履歴を同期します。</string>
-    <string name="trakt_connect">Trakt を接続します</string>
     <string name="trakt_disconnect">切断</string>
     <string name="trakt_connected">接続されました</string>
     <string name="trakt_disconnected">切断されました</string>

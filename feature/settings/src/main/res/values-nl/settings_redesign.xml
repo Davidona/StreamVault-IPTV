@@ -137,7 +137,6 @@
     <string name="settings_combined_add">Toevoegen</string>
     <string name="settings_combined_section_title">Gecombineerde bronnen</string>
     <string name="settings_combined_section_description">Bekijk meerdere aanbieders als één bron.</string>
-    <string name="settings_combined_none">Nog geen gecombineerde bronnen.</string>
     <string name="settings_combined_playlist_fallback">Aanbieder %1$d</string>
     <string name="settings_combined_options">Opties</string>
     <string name="settings_combined_options_title">Opties voor %1$s</string>

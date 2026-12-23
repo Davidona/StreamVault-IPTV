@@ -64,7 +64,6 @@
     <string name="torrent_cache_clear_failed">一時キャッシュを消去できませんでした。</string>
     <string name="torrent_cache_cleared">一時キャッシュを消去しました。</string>
     <string name="extensions_title">拡張機能</string>
-    <string name="plugins_section_description">AndroidコンパニオンアプリでStreamVaultに機能を追加できます。</string>
     <string name="plugins_install_url">URLからプラグインをインストール</string>
     <string name="plugins_install_file">プラグインAPKをインストール</string>
     <string name="plugins_install_hint">APKファイルまたは直接のAPKダウンロードリンクを使用してください。StremioアドオンのマニフェストURLには、Stremioアドオンタブを使用してください。</string>

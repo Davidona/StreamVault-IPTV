@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">Sincronizzazione dei dati...</string>
     <string name="settings_providers">Fornitori</string>
     <string name="settings_playback">Riproduzione</string>
-    <string name="settings_browsing">Navigazione</string>
     <string name="settings_privacy">Privacy</string>
     <string name="settings_recording_title">Registrazione</string>
     <string name="settings_backup_restore">Backup e ripristino</string>
@@ -446,13 +445,11 @@
     <string name="settings_category_status_locked">Bloccato</string>
     <string name="settings_category_status_unlocked">Sbloccato</string>
     <string name="settings_category_status_auto_locked">Bloccato automaticamente</string>
-    <string name="settings_category_status_hidden">Nascosto</string>
     <string name="settings_unhide_category">Mostra</string>
     <string name="settings_category_hidden_in">Nascosta in %1$s</string>
     <string name="settings_hide_category">Nascondi</string>
     <string name="settings_hide_all_categories">Nascondi tutto</string>
     <string name="settings_unhide_all_categories">Mostra tutto</string>
-    <string name="parental_group_auto_protected">Categoria adulti (protezione automatica)</string>
     <string name="parental_group_back">Indietro</string>
     <string name="settings_category_controls_empty">Nessuna categoria corrisponde a questa ricerca.</string>
     <string name="settings_update_auto_check">Controlla automaticamente gli aggiornamenti</string>
@@ -545,12 +542,6 @@
     <string name="nav_downloads">Download</string>
     <string name="nav_plugins">Plugin</string>
     <string name="nav_settings">Impostazioni</string>
-    <string name="settings_overview_title">Centro di controllo</string>
-    <string name="settings_overview_subtitle">Controlla a colpo d\'occhio il tuo provider, la protezione e la configurazione di riproduzione.</string>
-    <string name="settings_overview_provider_label">Fornitore</string>
-    <string name="settings_overview_count_label">Fonti</string>
-    <string name="settings_overview_protection_label">Protezione</string>
-    <string name="settings_overview_language_label">Lingua</string>
     <string name="settings_top_navigation_dialog_title">Personalizza navigazione superiore</string>
     <string name="settings_top_navigation_dialog_subtitle">Scegli quali schede visualizzare e disponile nell\'ordine desiderato. Le impostazioni rimangono sempre disponibili.</string>
     <string name="settings_top_navigation_landing_note">Solo le schede visibili possono essere utilizzate come schermata iniziale di avvio.</string>
@@ -647,8 +638,6 @@
     <string name="settings_backup_usb_subtitle">Salva un backup sul drive USB collegato.</string>
     <string name="settings_restore_usb_data">Importa da USB</string>
     <string name="settings_restore_usb_subtitle">Ripristina un backup dal drive USB collegato.</string>
-    <string name="settings_drive_section_title">Backup su Google Drive</string>
-    <string name="settings_drive_section_subtitle">Carica e scarica la configurazione di StreamVault in una cartella privata di Drive.</string>
     <string name="settings_drive_signin">Accedi a Google Drive</string>
     <string name="settings_drive_signin_description">Collega un account Google per abilitare il backup sul cloud.</string>
     <string name="settings_drive_push">Invia a Drive</string>
@@ -726,7 +715,6 @@
     <string name="settings_drive_choose_backup_title">Scegli un backup su Drive</string>
     <string name="settings_drive_manage_subtitle">Elimina solo gli snapshot di cui non hai più bisogno.</string>
     <string name="settings_drive_manage_title">Backup salvati su Drive</string>
-    <string name="settings_providers_subtitle">Cambia, sincronizza, modifica e risolvi i problemi delle tue sorgenti IPTV.</string>
     <string name="settings_title">Impostazioni</string>
     <string name="settings_vod_type_badge_icons">Usa icone per i badge dei tipi VOD</string>
     <string name="settings_vod_type_badge_icons_off">Mostra i badge testuali FILM e SERIE sulle schede VOD miste.</string>
@@ -882,7 +870,6 @@
     <string name="settings_auto_sync_last_epg">Ultimo aggiornamento riuscito della guida</string>
     <string name="settings_auto_sync_next_due">Prossimo aggiornamento previsto (approssimativo)</string>
     <string name="settings_auto_sync_overdue">Scaduto ora; verrà eseguito quando le condizioni lo consentiranno</string>
-    <string name="settings_auto_sync_last_check">Ultimo controllo automatico</string>
     <string name="settings_auto_sync_save_failed">Impossibile salvare le impostazioni di sincronizzazione automatica. Riprova.</string>
     <string name="settings_auto_sync_configure">Configura sincronizzazione automatica</string>
     <string name="settings_auto_sync_frequency_heading">Frequenza di aggiornamento</string>

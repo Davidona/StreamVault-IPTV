@@ -38,13 +38,6 @@
     <string name="multiview_policy_maximum">Μέγιστο</string>
     <string name="multiview_policy_blocked">Θέση αναμονής</string>
     <string name="multiview_telemetry_snapshot">%1$d ενεργά • %2$d σε αναμονή • %3$d σε buffering • %4$d σφάλματα</string>
-    <string name="multiview_telemetry_detail">%1$d συνολικά απορριφθέντα • +%2$d πρόσφατα • φόρτος %3$d • θερμικό %4$s</string>
-    <string name="multiview_thermal_unknown">Άγνωστο</string>
-    <string name="multiview_thermal_normal">Κανονικό</string>
-    <string name="multiview_thermal_light">Χαμηλό</string>
-    <string name="multiview_thermal_moderate">Μέτριο</string>
-    <string name="multiview_thermal_severe">Σοβαρό</string>
-    <string name="multiview_thermal_critical">Κρίσιμο</string>
     <string name="multiview_low_memory_warning">Η πίεση μνήμης είναι υψηλή. Οι επιπλέον θέσεις παραμένουν σε αναμονή μέχρι να σταθεροποιηθεί η αναπαραγωγή.</string>
     <string name="multiview_controls_title">Χειριστήρια διαιρεμένης οθόνης</string>
     <string name="multiview_standby_active">Η αναμονή είναι ενεργή</string>

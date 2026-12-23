@@ -101,7 +101,6 @@
     <string name="stremio_stream_kind_external">Link externo</string>
     <string name="stremio_stream_kind_unknown">Desconhecido</string>
     <string name="stremio_item_episode_id_fallback">Episódio %1$s</string>
-    <string name="stremio_catalog_filter_unsupported">Requer um filtro “%1$s” não suportado.</string>
     <string name="stremio_catalog_type_unsupported">Catálogos %1$s ainda não são suportados.</string>
     <string name="stremio_catalog_repeated_page">O complemento repetiu uma página; o carregamento parou.</string>
     <string name="stremio_catalog_page_limit">Limite de páginas do catálogo atingido.</string>

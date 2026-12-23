@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">Синхронизиране на данни...</string>
     <string name="settings_providers">Доставчици</string>
     <string name="settings_playback">Възпроизвеждане</string>
-    <string name="settings_browsing">Разглеждане</string>
     <string name="settings_privacy">Поверителност</string>
     <string name="settings_recording_title">Запис</string>
     <string name="settings_backup_restore">Резервно копие и възстановяване</string>
@@ -490,13 +489,11 @@
     <string name="settings_category_status_locked">Заключено</string>
     <string name="settings_category_status_unlocked">Отключено</string>
     <string name="settings_category_status_auto_locked">Автоматично заключено</string>
-    <string name="settings_category_status_hidden">Скрито</string>
     <string name="settings_unhide_category">Покажи</string>
     <string name="settings_category_hidden_in">Скрита в %1$s</string>
     <string name="settings_hide_category">Скрий</string>
     <string name="settings_hide_all_categories">Скрий всички</string>
     <string name="settings_unhide_all_categories">Покажи всички</string>
-    <string name="parental_group_auto_protected">Категория за възрастни (автоматично защитена)</string>
     <string name="parental_group_back">Назад</string>
     <string name="settings_category_controls_empty">Няма категории, отговарящи на това търсене.</string>
     <string name="settings_update_auto_check">Автоматична проверка за актуализации</string>
@@ -608,12 +605,6 @@
     <string name="nav_downloads">Изтегляния</string>
     <string name="nav_plugins">Плъгини</string>
     <string name="nav_settings">Настройки</string>
-    <string name="settings_overview_title">Център за управление</string>
-    <string name="settings_overview_subtitle">Прегледайте доставчика, защитата и настройките за възпроизвеждане с един поглед.</string>
-    <string name="settings_overview_provider_label">Доставчик</string>
-    <string name="settings_overview_count_label">Източници</string>
-    <string name="settings_overview_protection_label">Защита</string>
-    <string name="settings_overview_language_label">Език</string>
     <string name="settings_top_navigation_dialog_title">Персонализиране на горната навигация</string>
     <string name="settings_top_navigation_dialog_subtitle">Изберете кои раздели да се показват и ги подредете в желания ред. Настройки винаги остават достъпни.</string>
     <string name="settings_top_navigation_landing_note">Само видимите раздели могат да се използват като начален екран при стартиране.</string>
@@ -731,8 +722,6 @@
     <string name="settings_backup_usb_subtitle">Запазете архив на свързаното USB устройство.</string>
     <string name="settings_restore_usb_data">Импортиране от USB</string>
     <string name="settings_restore_usb_subtitle">Възстановете архив от свързаното USB устройство.</string>
-    <string name="settings_drive_section_title">Архив в Google Drive</string>
-    <string name="settings_drive_section_subtitle">Качвайте и възстановявайте конфигурацията на StreamVault в частна папка в Drive.</string>
     <string name="settings_drive_signin">Вход в Google Drive</string>
     <string name="settings_drive_signin_description">Свържете Google профил, за да включите архивиране в облак.</string>
     <string name="settings_drive_push">Изпращане към Drive</string>
@@ -810,7 +799,6 @@
     <string name="settings_drive_choose_backup_title">Избор на архив в Drive</string>
     <string name="settings_drive_manage_subtitle">Изтривайте само снимките, които вече не са ви нужни.</string>
     <string name="settings_drive_manage_title">Запазени архиви в Drive</string>
-    <string name="settings_providers_subtitle">Превключвайте, синхронизирайте, редактирайте и диагностицирайте IPTV източниците си.</string>
     <string name="settings_opensubtitles_title">OpenSubtitles</string>
     <string name="settings_opensubtitles_description">Анонимният достъп зависи от настройките на OpenSubtitles на това приложение. Влезте по избор, за да използвате лимита за изтегляния на профила си.</string>
     <string name="settings_opensubtitles_connect">Свързване на профил (по избор)</string>
@@ -884,7 +872,6 @@
     <string name="settings_auto_sync_last_epg">Последно успешно обновяване на програмата</string>
     <string name="settings_auto_sync_next_due">Следващо обновяване (приблизително)</string>
     <string name="settings_auto_sync_overdue">Настъпи срок; ще се изпълни, когато условията позволят</string>
-    <string name="settings_auto_sync_last_check">Последна автоматична проверка</string>
     <string name="settings_auto_sync_save_failed">Настройките за автоматична синхронизация не можаха да се запазят. Опитайте отново.</string>
     <string name="settings_auto_sync_configure">Конфигуриране на автоматичната синхронизация</string>
     <string name="settings_auto_sync_frequency_heading">Честота на обновяване</string>

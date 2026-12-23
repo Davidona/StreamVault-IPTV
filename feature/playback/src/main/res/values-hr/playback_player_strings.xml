@@ -9,7 +9,6 @@
     <string name="player_subtitle_delay_later" tools:ignore="MissingTranslation">Prikaži titlove %1$d ms kasnije</string>
     <string name="player_subtitle_delay_reset" tools:ignore="MissingTranslation">Poništi kašnjenje</string>
     <string name="player_subtitle_loaded" tools:ignore="MissingTranslation">%1$s je učitano. Player učitava titl.</string>
-    <string name="player_subtitle_invalid_file" tools:ignore="MissingTranslation">Odaberite valjanu .srt datoteku titlova.</string>
     <string name="player_subtitle_unsupported_format">Odaberite datoteku titlova: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large" tools:ignore="MissingTranslation">Datoteke titlova moraju imati 20 MB ili manje.</string>
     <string name="player_subtitle_load_failed" tools:ignore="MissingTranslation">Nije moguće učitati ovu datoteku titlova.</string>
@@ -27,12 +26,9 @@
     <string name="player_subtitle_search_loading_languages" tools:ignore="MissingTranslation">Učitavanje jezika…</string>
     <string name="player_subtitle_search_back_to_languages" tools:ignore="MissingTranslation">Jezik: %1$s</string>
     <string name="player_subtitle_search_change_language" tools:ignore="MissingTranslation">Promijeni jezik</string>
-    <string name="player_subtitle_search_languages_unavailable" tools:ignore="MissingTranslation">Nije moguće učitati popis jezika.</string>
     <string name="player_subtitle_search_download_count" tools:ignore="MissingTranslation">%1$s preuzimanja</string>
     <string name="player_subtitle_search_release_unknown" tools:ignore="MissingTranslation">Opće izdanje</string>
-    <string name="player_subtitle_search_downloading" tools:ignore="MissingTranslation">Preuzimanje titla…</string>
     <string name="player_subtitle_search_applied" tools:ignore="MissingTranslation">%1$s dodano. Player učitava titl.</string>
-    <string name="player_subtitle_search_close" tools:ignore="MissingTranslation">Zatvori</string>
     <plurals name="settings_timer_minutes">
             <item quantity="one">%1$d minuta</item>
             <item quantity="few">%1$d minute</item>
@@ -75,20 +71,16 @@
     <string name="player_aspect_ratio_label">Omjer %1$s</string>
     <string name="player_audio">Zvuk</string>
     <string name="player_chapters">Poglavlja</string>
-    <string name="player_chapter_count">%1$d poglavlja</string>
     <string name="player_chapter_label">Poglavlje %1$d</string>
     <string name="player_chapter_selected">Poglavlje %1$d, odabrano</string>
     <string name="player_chapter_title">Poglavlje %1$d · %2$s</string>
-    <string name="player_close_chapters">Zatvori poglavlja</string>
     <string name="player_previous_chapter">Prethodno poglavlje</string>
     <string name="player_next_chapter">Sljedeće poglavlje</string>
     <string name="player_rewind_10_seconds">Natrag 10 s</string>
     <string name="player_forward_10_seconds">Naprijed 10 s</string>
     <string name="player_vod_timeline">VOD vremenska crta</string>
-    <string name="player_close_controls">Zatvori kontrole</string>
     <string name="player_back_to_menu">Natrag na izbornik</string>
     <string name="player_playback_settings">Postavke reprodukcije</string>
-    <string name="player_close_playback_settings">Zatvori postavke reprodukcije</string>
     <string name="player_vod_controls">VOD kontrole reprodukcije</string>
     <string name="player_aspect_ratio">Omjer slike</string>
     <string name="player_auto_play_cancel">Odustani</string>
@@ -113,7 +105,6 @@
     <string name="player_cast">Emitiraj</string>
     <string name="player_catchup_badge">Catch-up</string>
     <string name="player_catchup_options">Catch-up</string>
-    <string name="player_channel_list_hint">Odaberite kanal za trenutačno prebacivanje. Tipka Natrag zatvara popis.</string>
     <string name="player_channel_list_title">Kanali (%1$d)</string>
     <string name="player_channel_not_found">Kanal nije pronađen</string>
     <string name="player_channel_selected">Sada</string>
@@ -181,7 +172,6 @@
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Posljednji kanal</string>
     <string name="player_no_last_channel">Još nema prethodnog kanala</string>
-    <string name="player_last_group_hint">Vratite se na posljednju skupinu uživo koju ste pregledavali.</string>
     <string name="player_last_group_label">Posljednje: %1$s</string>
     <string name="player_live_buffer_depth">Međuspremnik %1$s</string>
     <string name="player_live_buffer_end">Rub uživo</string>
@@ -265,7 +255,6 @@
     <string name="player_up_next">Slijedi</string>
     <string name="player_variants_short">Varijante</string>
     <string name="player_video_quality">Kvaliteta videa</string>
-    <string name="series_seasons">Sezone</string>
     <string name="settings_recording_status_recording">Snimanje</string>
     <string name="time_range_format">%1$s – %2$s</string>
 
@@ -363,12 +352,6 @@
     <string name="player_subtitle_source_stream">Prijenos</string>
     <string name="player_live_translation_unavailable">Prijevod uživo nije dostupan: %1$s</string>
     <string name="player_live_translation_service_error">pogreška usluge</string>
-    <string name="player_seasons_count">Sezone: %1$d</string>
-    <string name="player_episodes_count">Epizode: %1$d</string>
-    <string name="player_now_on_episode">Trenutno: %1$s</string>
-    <string name="player_season_picker_hint">Odaberite sezonu, zatim idite desno za epizode.</string>
-    <string name="player_season_episodes_ready">Epizode spremne za reprodukciju: %1$d</string>
-    <string name="player_episode_number">Epizoda %1$d</string>
     <string name="player_diagnostics_ffmpeg_available">Dostupno</string>
     <string name="player_diagnostics_ffmpeg_available_version">Dostupno (%1$s)</string>
     <string name="player_diagnostics_ffmpeg_unavailable">Nedostupno</string>

@@ -17,7 +17,6 @@
     <string name="trakt_sync_more_uploads">Pode haver mais história local para carregar. Selecione Sincronizar agora novamente para continuar.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Conecte sua conta Trakt e sincronize o histórico assistido.</string>
-    <string name="trakt_connect">Conecte Trakt</string>
     <string name="trakt_disconnect">Desconectar</string>
     <string name="trakt_connected">Conectado</string>
     <string name="trakt_disconnected">Desconectado</string>

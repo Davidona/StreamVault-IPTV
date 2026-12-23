@@ -74,7 +74,6 @@
     <string name="torrent_cache_clear_failed">تعذر مسح الذاكرة المؤقتة.</string>
     <string name="torrent_cache_cleared">تم مسح الذاكرة المؤقتة.</string>
     <string name="extensions_title">التمديدات</string>
-    <string name="plugins_section_description">أضف ميزات إلى StreamVault باستخدام تطبيقات Android المرافقة.</string>
     <string name="plugins_install_url">تثبيت ملحق من رابط</string>
     <string name="plugins_install_file">تثبيت ملحق APK</string>
     <string name="plugins_install_hint">استخدم ملف APK أو رابط تنزيل APK مباشرًا. بالنسبة لروابط بيان الإضافات المتوافقة مع Stremio، استخدم تبويب إضافات Stremio.</string>
