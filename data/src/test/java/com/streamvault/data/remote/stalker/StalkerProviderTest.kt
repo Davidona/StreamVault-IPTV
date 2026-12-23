@@ -2202,6 +2202,26 @@ class StalkerProviderTest {
         StalkerApiError.Authorization("Authorization failed.")
     )
 
+    @Test
+    fun a_session_is_not_shared_between_different_device_serials() = runTest {
+        val api = FakeStalkerApiService(profile = StalkerProviderProfile(accountName = "Room"))
+        fun provider(serialNumber: String) = StalkerProvider(
+            providerId = 7,
+            api = api,
+            portalUrl = "https://portal.example.com/c/",
+            macAddress = "00:1A:79:12:34:56",
+            deviceProfile = "MAG322",
+            timezone = "UTC",
+            locale = "en",
+            serialNumber = serialNumber
+        )
+
+        provider("SERIAL-A").getAccountProfile()
+        provider("SERIAL-B").getAccountProfile()
+
+        assertThat(api.authenticateCalls).isEqualTo(2)
+    }
+
     private fun plainChannelProvider(api: StalkerApiService) = StalkerProvider(
         providerId = 7,
         api = api,

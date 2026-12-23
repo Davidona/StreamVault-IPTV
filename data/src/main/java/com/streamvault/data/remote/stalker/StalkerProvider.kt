@@ -3194,7 +3194,11 @@ private fun playbackTransportChallengeFor(url: String): StalkerTransportChalleng
             normalizedMacAddress(),
             authMode.name,
             normalizedUsername(),
-            normalizedPassword()
+            normalizedPassword(),
+            normalizedSerialNumber(),
+            normalizedDeviceId(),
+            normalizedDeviceId2(),
+            normalizedSignature()
         ).joinToString(separator = "\u001f")
         val digest = MessageDigest.getInstance("SHA-256")
             .digest(normalized.toByteArray(Charsets.UTF_8))

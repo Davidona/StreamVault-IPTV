@@ -439,6 +439,7 @@ All notable product changes are recorded in this document.
 - A refresh that fails because the playlist is empty now says so, instead of only reporting that the refresh failed.
 - You can now add a Stalker portal that offers only series.
 - Removed unused internal code.
+- A Stalker portal now signs in again after its serial number or device IDs change, instead of reusing the old session.
 
 ## [1.3.0]
 
