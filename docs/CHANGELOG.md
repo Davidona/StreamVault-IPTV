@@ -351,6 +351,7 @@ All notable product changes are recorded in this document.
 - Series with many episodes now load on slow servers instead of failing after a few seconds.
 - Channels without a category no longer disappear when a large playlist is synced category by category.
 - A very busy match day no longer makes the whole sports list fail to load.
+- A channel you picked for a match is no longer forgotten when the guide shifts the start time.
 
 ## [1.3.0]
 

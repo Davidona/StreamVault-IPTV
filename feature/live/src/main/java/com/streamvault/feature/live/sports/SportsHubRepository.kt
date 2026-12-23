@@ -696,7 +696,8 @@ internal class SportsHubRepository @Inject constructor(
         val previous = _uiState.value.events.associateBy(SportsEvent::id)
         val currentEvents = events.filter { event -> eventMatchesRange(event, range, now, window) }
         val rememberedPicks = preferencesRepository.getSportsEventChannelPicks(
-            eventIds = currentEvents.mapTo(mutableSetOf(), SportsEvent::id),
+            // The plain event id finds picks saved by earlier versions.
+            eventIds = currentEvents.flatMapTo(mutableSetOf()) { listOf(it.channelPickKey(), it.id) },
             nowMillis = now,
         )
         val availableChannels = availableChannelEntries
@@ -704,7 +705,7 @@ internal class SportsHubRepository @Inject constructor(
             val retained = retainSportsPresentation(event, previous[event.id], Instant.ofEpochMilli(now))
             SportsEventChannelPreferencePolicy.apply(
                 event = retained,
-                pick = rememberedPicks[event.id],
+                pick = rememberedPicks[event.channelPickKey()] ?: rememberedPicks[event.id],
                 availableChannels = availableChannels,
                 nowMillis = now,
             ).copy(providerAttributions = sportsProviderEventSourceRouter.attributions(retained.provenance))
@@ -930,7 +931,7 @@ internal class SportsHubRepository @Inject constructor(
         val channel = entry.channel
         if (channel.streamUrl.isBlank() || channel.isAdult || channel.isUserProtected) return false
         preferencesRepository.saveSportsEventChannelPick(
-            eventId = event.id,
+            eventId = event.channelPickKey(),
             providerId = channel.providerId,
             channelId = channel.id,
             expiresAtMillis = System.currentTimeMillis() + SPORTS_EVENT_CHANNEL_PICK_TTL_MILLIS,
@@ -940,6 +941,7 @@ internal class SportsHubRepository @Inject constructor(
     }
 
     suspend fun forgetChannelForEvent(event: SportsEvent) {
+        preferencesRepository.forgetSportsEventChannelPick(event.channelPickKey())
         preferencesRepository.forgetSportsEventChannelPick(event.id)
         refreshRequest.update { it + 1 }
     }
