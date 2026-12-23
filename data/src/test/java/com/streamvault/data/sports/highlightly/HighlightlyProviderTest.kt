@@ -163,6 +163,15 @@ class HighlightlyProviderTest {
     }
 
     @Test
+    fun `a baseball table opened in May asks for this year`() = runTest {
+        val baseball = provider(config("baseball:MLB"), Instant.parse("2027-05-10T10:00:00Z")) as StandingsProvider
+
+        baseball.standings(ProviderStandingsRequest("baseball:MLB", null))
+
+        assertThat(paths.single()).contains("year=2027")
+    }
+
+    @Test
     fun `team and league metadata use namespaced IDs and omit visual assets`() = runTest {
         val provider = provider(config("football:39"))
         val team = (provider as TeamMetadataProvider).teamMetadata(ProviderTeamMetadataRequest("football:10"))
@@ -283,7 +292,7 @@ class HighlightlyProviderTest {
         quotaTracker = quotaTracker,
     )
 
-    private fun provider(config: SportsProviderConfig): SportsProvider = HighlightlyProvider(
+    private fun provider(config: SportsProviderConfig, at: Instant = now): SportsProvider = HighlightlyProvider(
         config = config,
         descriptor = factory(config).descriptor,
         store = FakeStore(config, credentials()),
@@ -292,7 +301,7 @@ class HighlightlyProviderTest {
         quotaTracker = quotaTracker,
         endpointBaseUrl = server.url("/").toString().trimEnd('/'),
         allowInsecureHttp = true,
-        clock = Clock.fixed(now, ZoneOffset.UTC),
+        clock = Clock.fixed(at, ZoneOffset.UTC),
     )
 
     private fun config(vararg scopes: String) = SportsProviderConfig(

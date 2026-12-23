@@ -489,7 +489,7 @@ internal class HighlightlyProvider(
         val scope = parseLeagueScope(request.leagueId) ?: return invalidConfiguration()
         if (!scope.route.supportsStandings) return invalidConfiguration()
         val season = request.season?.takeIf { YEAR.matches(it) }
-            ?: currentSeasonYear(clock.instant()).toString()
+            ?: currentSeasonYear(scope.route.prefix, clock.instant()).toString()
         val credentials = storedCredentials() ?: return invalidConfiguration()
         val accountFingerprint = fingerprint(credentials.secret)
         val key = cacheKey("standings", "${scope.route.prefix}|${scope.leagueId}|$season", credentials)
@@ -1059,9 +1059,15 @@ internal class HighlightlyProvider(
     private fun entityUrl(route: HighlightlyRoute, endpoint: String, id: String): HttpUrl =
         routeUrl(route, endpoint, id)
 
-    private fun currentSeasonYear(now: Instant): Int {
+    private fun currentSeasonYear(routePrefix: String, now: Instant): Int {
         val date = now.atOffset(ZoneOffset.UTC).toLocalDate()
-        return if (date.monthValue >= 8) date.year else date.year - 1
+        // Summer sports play within one calendar year; the others start in the autumn.
+        val firstMonth = when (routePrefix) {
+            "baseball" -> 3
+            "cricket" -> 1
+            else -> 8
+        }
+        return if (date.monthValue >= firstMonth) date.year else date.year - 1
     }
 
     private fun fingerprint(secret: String): String = MessageDigest.getInstance("SHA-256")

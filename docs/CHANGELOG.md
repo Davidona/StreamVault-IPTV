@@ -352,6 +352,7 @@ All notable product changes are recorded in this document.
 - Channels without a category no longer disappear when a large playlist is synced category by category.
 - A very busy match day no longer makes the whole sports list fail to load.
 - A channel you picked for a match is no longer forgotten when the guide shifts the start time.
+- Baseball and cricket standings no longer show last year's table in spring and summer.
 
 ## [1.3.0]
 
