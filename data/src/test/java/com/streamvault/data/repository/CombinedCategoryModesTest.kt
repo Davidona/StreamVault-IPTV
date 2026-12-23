@@ -2,8 +2,10 @@ package com.streamvault.data.repository
 
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.data.local.DatabaseTransactionRunner
+import com.streamvault.data.local.dao.CategoryDao
 import com.streamvault.data.local.dao.CombinedM3uProfileDao
 import com.streamvault.data.local.dao.CombinedM3uProfileMemberDao
+import com.streamvault.data.local.entity.CategoryEntity
 import com.streamvault.data.local.entity.CombinedM3uProfileEntity
 import com.streamvault.data.local.entity.CombinedM3uProfileMemberWithProvider
 import com.streamvault.data.preferences.PreferencesRepository
@@ -13,8 +15,10 @@ import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.repository.ChannelRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
+import org.mockito.kotlin.any
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 
@@ -24,6 +28,7 @@ class CombinedCategoryModesTest {
     private val memberDao: CombinedM3uProfileMemberDao = mock()
     private val channelRepository: ChannelRepository = mock()
     private val preferencesRepository: PreferencesRepository = mock()
+    private val categoryDao: CategoryDao = mock()
 
     private val repository = CombinedM3uRepositoryImpl(
         profileDao = profileDao,
@@ -36,10 +41,12 @@ class CombinedCategoryModesTest {
         liveUsage = mock(),
         transactionRunner = object : DatabaseTransactionRunner {
             override suspend fun <T> inTransaction(block: suspend () -> T): T = block()
-        }
+        },
+        categoryDao = categoryDao
     )
 
     private fun arrange(mergeLiveCategories: Boolean) {
+        runBlocking { whenever(categoryDao.getByProviderAndTypeSync(any(), any())).thenReturn(emptyList()) }
         whenever(profileDao.getAll()).thenReturn(
             flowOf(listOf(CombinedM3uProfileEntity(id = 7L, name = "Mix", mergeLiveCategories = mergeLiveCategories)))
         )
@@ -113,6 +120,24 @@ class CombinedCategoryModesTest {
         // Hiding it must not hand its id to the other one.
         whenever(preferencesRepository.getHiddenCategoryIds(1L, ContentType.LIVE)).thenReturn(flowOf(setOf(10L)))
         assertThat(idsByCategory()).containsExactly(13L, first.getValue(13L))
+    }
+
+    @Test
+    fun notMerged_aCategoryHiddenByTheParentalLevelKeepsItsId() = runTest {
+        arrange(mergeLiveCategories = false)
+        // The strictest level leaves the first of the two "Sports" categories out of the repository's list.
+        whenever(categoryDao.getByProviderAndTypeSync(1L, ContentType.LIVE.name)).thenReturn(
+            listOf(
+                CategoryEntity(categoryId = 10L, name = "Sports", providerId = 1L),
+                CategoryEntity(categoryId = 13L, name = "SPORTS", providerId = 1L)
+            )
+        )
+        whenever(channelRepository.getCategories(1L)).thenReturn(flowOf(listOf(Category(id = 13L, name = "SPORTS"))))
+        whenever(channelRepository.getCategories(2L)).thenReturn(flowOf(emptyList()))
+
+        val id = repository.getCombinedCategories(7L).first().single().category.id
+
+        assertThat(id).isNotEqualTo(CombinedCategoryIdentity.idForName("A \u203A Sports"))
     }
 
     @Test

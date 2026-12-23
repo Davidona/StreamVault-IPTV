@@ -2,6 +2,7 @@ package com.streamvault.data.repository
 
 import com.streamvault.data.util.rethrowIfCancellation
 import com.streamvault.data.local.DatabaseTransactionRunner
+import com.streamvault.data.local.dao.CategoryDao
 import com.streamvault.data.local.dao.CombinedM3uProfileDao
 import com.streamvault.data.local.dao.CombinedM3uProfileMemberDao
 import com.streamvault.data.local.entity.CombinedM3uProfileEntity
@@ -66,7 +67,8 @@ class CombinedM3uRepositoryImpl @Inject constructor(
     private val settings: SettingsPreferences,
     private val liveUsage: LiveWatchUsageRepository,
     private val transactionRunner: DatabaseTransactionRunner,
-    private val legacyIdentityMigrator: LegacyCombinedIdentityMigrator? = null
+    private val legacyIdentityMigrator: LegacyCombinedIdentityMigrator? = null,
+    private val categoryDao: CategoryDao? = null
 ) : CombinedM3uRepository {
 
     override fun getProfiles(): Flow<List<CombinedM3uProfile>> = flow {
@@ -361,8 +363,21 @@ class CombinedM3uRepositoryImpl @Inject constructor(
                 }
                 combine(categoryFlows) { memberCategories ->
                     if (profile?.options?.mergeLiveCategories == false) {
+                        // The channel repository leaves out what the parental level hides. Those rows count too,
+                        // or a category would take over the id of a hidden one with the same name.
+                        val storedNames = categoryDao?.let { dao ->
+                            memberCategories.flatMap { (member, _, _) ->
+                                dao.getByProviderAndTypeSync(member.providerId, ContentType.LIVE.name).map { stored ->
+                                    (member.providerId to stored.categoryId) to CombinedCategoryIdentity.effectiveName(
+                                        mergeLiveCategories = false,
+                                        providerName = member.providerName,
+                                        categoryName = stored.name
+                                    )
+                                }
+                            }.toMap()
+                        }.orEmpty()
                         val ids = CombinedCategoryIdentity.splitIds(
-                            memberCategories.flatMap { (member, categories, _) ->
+                            storedNames + memberCategories.flatMap { (member, categories, _) ->
                                 categories
                                     .filter {
                                         !it.isVirtual &&

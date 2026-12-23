@@ -514,6 +514,7 @@ All notable product changes are recorded in this document.
 - A series page could play episodes taken from a locked or adult version of the series without the parental PIN. It now asks for it.
 - Starting on your last watched channel, and the recent channels offered in split screen, now still work after you have watched several movies or episodes.
 - Locking a category from Live TV or Search now takes effect at once, also if you had entered the PIN for it earlier.
+- In a combined source with the strictest parental setting, a category no longer takes over the saved order and settings of a hidden category with the same name.
 
 ## [1.3.0]
 
