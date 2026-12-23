@@ -211,6 +211,26 @@ class MoviesViewModelTest {
     }
 
     @Test
+    fun `a group that cannot be created is reported in plain words`() = runTest(scheduler) {
+        stubCommon()
+        whenever(favoriteRepository.createGroup(eq(1L), eq("Kids"), anyOrNull(), eq(ContentType.MOVIE)))
+            .thenReturn(Result.error("UNIQUE constraint failed"))
+        whenever(context.getString(eq(R.string.vod_msg_group_create_failed), any())).thenReturn("create failed")
+
+        val viewModel = createViewModel()
+        try {
+            runCurrent()
+
+            viewModel.createCustomGroup("Kids")
+            runCurrent()
+
+            assertThat(viewModel.uiState.value.userMessage).isEqualTo("create failed")
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
+    @Test
     fun `a failed add to favorites is reported as failed`() = runTest(scheduler) {
         stubCommon()
         whenever(favoriteRepository.addFavorite(1L, 700L, ContentType.MOVIE)).thenReturn(Result.error("disk full"))

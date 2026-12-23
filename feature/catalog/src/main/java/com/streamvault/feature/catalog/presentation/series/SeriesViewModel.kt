@@ -1369,7 +1369,9 @@ class SeriesViewModel @Inject constructor(
                     }
                 }
                 is Result.Error -> {
-                    _uiState.update { it.copy(userMessage = result.message) }
+                    _uiState.update {
+                        it.copy(userMessage = appContext.getString(R.string.vod_msg_group_create_failed, normalizedName))
+                    }
                 }
                 Result.Loading -> Unit
             }

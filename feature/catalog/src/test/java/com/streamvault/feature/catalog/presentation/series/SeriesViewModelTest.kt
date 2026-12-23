@@ -205,6 +205,26 @@ class SeriesViewModelTest {
     }
 
     @Test
+    fun `a group that cannot be created is reported in plain words`() = runTest(scheduler) {
+        stubCommon()
+        whenever(favoriteRepository.createGroup(eq(1L), eq("Kids"), anyOrNull(), eq(ContentType.SERIES)))
+            .thenReturn(Result.error("UNIQUE constraint failed"))
+        whenever(context.getString(eq(R.string.vod_msg_group_create_failed), any())).thenReturn("create failed")
+
+        val viewModel = createViewModel()
+        try {
+            runCurrent()
+
+            viewModel.createCustomGroup("Kids")
+            runCurrent()
+
+            assertThat(viewModel.uiState.value.userMessage).isEqualTo("create failed")
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
+    @Test
     fun `a category of a combined source is fetched on open and on load more`() = runTest(scheduler) {
         stubCommon()
         val profile = CombinedM3uProfile(
