@@ -86,6 +86,8 @@ data class VodUiState(
     val selectedRawPageSize: Int = 0,
     val canLoadMoreSelectedCategory: Boolean = false,
     val isLoadingSelectedCategory: Boolean = false,
+    /** A sort or filter is shown over a category that is not fully loaded yet. */
+    val isSelectedCategoryIncomplete: Boolean = false,
     val isLoadingMoreSelectedCategory: Boolean = false,
     val vodInfiniteScroll: Boolean = true,
     val vodPortalSearch: Boolean = true,
@@ -131,6 +133,13 @@ private data class PortalVodSearchSnapshot(
     val isLoading: Boolean = false,
     val error: String? = null
 )
+
+/** Whether more of a category is still expected. A failed or cut off load will not finish by itself. */
+internal fun isStillCompleting(hydration: VodCategoryHydration?): Boolean = when {
+    hydration == null -> true
+    hydration.isComplete || hydration.isTruncated -> false
+    else -> hydration.isLoading || hydration.error == null
+}
 
 @HiltViewModel
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -356,7 +365,7 @@ class VodViewModel @Inject constructor(
         val requiresCompleteCatalog = query.isNotBlank() ||
             filterType != LibraryFilterType.ALL || sortBy != LibrarySortBy.LIBRARY
         val isCompletingBrowse = !portalSearchActive && selectedContent.category != null && requiresCompleteCatalog &&
-            selectedContent.hydration?.isComplete != true
+            isStillCompleting(selectedContent.hydration)
         VodUiState(
             provider = provider,
             rows = snapshot.rows.map { row ->
@@ -370,7 +379,8 @@ class VodViewModel @Inject constructor(
             selectedRawPageSize = selectedContent.hydration?.pageSize ?: 0,
             canLoadMoreSelectedCategory = selectedContent.items.size < selectedContent.localTotal ||
                 selectedContent.hydration?.hasMoreRemote == true,
-            isLoadingSelectedCategory = selectedContent.hydration?.isInitialLoading == true || isCompletingBrowse,
+            isLoadingSelectedCategory = selectedContent.hydration?.isInitialLoading == true,
+            isSelectedCategoryIncomplete = isCompletingBrowse,
             isLoadingMoreSelectedCategory = selectedContent.hydration?.isAppending == true,
             vodInfiniteScroll = infiniteScroll,
             vodPortalSearch = portalSearchEnabled,

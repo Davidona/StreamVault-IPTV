@@ -594,4 +594,5 @@
   <string name="vod_phone_item_menu">Altre opzioni: %1$s</string>
   <string name="vod_phone_category_menu">Opzioni: %1$s</string>
   <string name="vod_phone_reorder_subtitle">Usa le frecce per spostare i titoli più avanti o più indietro, poi salva questo ordine per il gruppo.</string>
+  <string name="vod_category_still_loading">Questa categoria è ancora in caricamento. Alcuni titoli potrebbero mancare.</string>
 </resources>

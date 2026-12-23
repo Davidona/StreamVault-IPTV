@@ -588,4 +588,5 @@
   <string name="vod_phone_item_menu">Lisää vaihtoehtoja: %1$s</string>
   <string name="vod_phone_category_menu">Vaihtoehdot: %1$s</string>
   <string name="vod_phone_reorder_subtitle">Siirrä nimikkeitä nuolilla aiemmaksi tai myöhemmäksi ja tallenna sitten tämän ryhmän järjestys.</string>
+  <string name="vod_category_still_loading">Luokkaa ladataan vielä. Joitakin nimikkeitä saattaa puuttua.</string>
 </resources>

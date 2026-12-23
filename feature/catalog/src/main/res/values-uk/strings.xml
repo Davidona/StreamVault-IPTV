@@ -600,4 +600,5 @@
   <string name="vod_phone_item_menu">Інші параметри: %1$s</string>
   <string name="vod_phone_category_menu">Параметри: %1$s</string>
   <string name="vod_phone_reorder_subtitle">Переміщуйте назви стрілками раніше або пізніше, а потім збережіть порядок цієї групи.</string>
+  <string name="vod_category_still_loading">Категорія ще завантажується. Деякі назви можуть бути відсутні.</string>
 </resources>

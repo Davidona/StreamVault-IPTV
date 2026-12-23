@@ -627,4 +627,5 @@
   <string name="vod_phone_item_menu">More options for %1$s</string>
   <string name="vod_phone_category_menu">Options for %1$s</string>
   <string name="vod_phone_reorder_subtitle">Use the arrows to move titles earlier or later, then save the order for this group.</string>
+  <string name="vod_category_still_loading">Still loading this category. Some titles may be missing.</string>
 </resources>

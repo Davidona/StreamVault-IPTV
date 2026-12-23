@@ -571,4 +571,5 @@
   <string name="vod_phone_item_menu">Pilihan lain: %1$s</string>
   <string name="vod_phone_category_menu">Pilihan: %1$s</string>
   <string name="vod_phone_reorder_subtitle">Gunakan anak panah untuk mengalihkan tajuk lebih awal atau lebih lewat, kemudian simpan susunan kumpulan ini.</string>
+  <string name="vod_category_still_loading">Kategori ini masih dimuatkan. Sesetengah tajuk mungkin tiada.</string>
 </resources>

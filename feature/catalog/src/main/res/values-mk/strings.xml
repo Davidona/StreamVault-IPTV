@@ -574,4 +574,5 @@
   <string name="vod_phone_item_menu">Повеќе опции: %1$s</string>
   <string name="vod_phone_category_menu">Опции: %1$s</string>
   <string name="vod_phone_reorder_subtitle">Со стрелките поместете ги насловите понапред или поназад, а потоа зачувајте го редоследот за оваа група.</string>
+  <string name="vod_category_still_loading">Категоријата сè уште се вчитува. Некои наслови може да недостасуваат.</string>
 </resources>

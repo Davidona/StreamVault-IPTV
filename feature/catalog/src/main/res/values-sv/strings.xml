@@ -588,4 +588,5 @@
   <string name="vod_phone_item_menu">Fler alternativ: %1$s</string>
   <string name="vod_phone_category_menu">Alternativ: %1$s</string>
   <string name="vod_phone_reorder_subtitle">Använd pilarna för att flytta titlar tidigare eller senare och spara sedan ordningen för den här gruppen.</string>
+  <string name="vod_category_still_loading">Kategorin läses fortfarande in. Vissa titlar kan saknas.</string>
 </resources>

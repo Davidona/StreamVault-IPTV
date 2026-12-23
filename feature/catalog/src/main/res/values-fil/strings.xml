@@ -574,4 +574,5 @@
   <string name="vod_phone_item_menu">Higit pang opsyon: %1$s</string>
   <string name="vod_phone_category_menu">Mga opsyon: %1$s</string>
   <string name="vod_phone_reorder_subtitle">Gamitin ang mga arrow para ilipat ang mga pamagat nang mas maaga o mas huli, pagkatapos ay i-save ang ayos ng grupong ito.</string>
+  <string name="vod_category_still_loading">Nilo-load pa ang kategoryang ito. Maaaring may ilang pamagat na wala pa.</string>
 </resources>

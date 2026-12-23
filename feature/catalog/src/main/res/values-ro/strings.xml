@@ -594,4 +594,5 @@
   <string name="vod_phone_item_menu">Mai multe opțiuni: %1$s</string>
   <string name="vod_phone_category_menu">Opțiuni: %1$s</string>
   <string name="vod_phone_reorder_subtitle">Folosește săgețile pentru a muta titlurile mai devreme sau mai târziu, apoi salvează ordinea acestui grup.</string>
+  <string name="vod_category_still_loading">Categoria încă se încarcă. Unele titluri pot lipsi.</string>
 </resources>

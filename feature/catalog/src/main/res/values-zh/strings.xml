@@ -582,4 +582,5 @@
   <string name="vod_phone_item_menu">更多选项：%1$s</string>
   <string name="vod_phone_category_menu">选项：%1$s</string>
   <string name="vod_phone_reorder_subtitle">使用箭头将标题前移或后移，然后保存此分组的顺序。</string>
+  <string name="vod_category_still_loading">此分类仍在加载中，部分内容可能尚未显示。</string>
 </resources>

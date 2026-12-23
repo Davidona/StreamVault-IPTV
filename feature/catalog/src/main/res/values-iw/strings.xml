@@ -594,4 +594,5 @@
   <string name="vod_phone_item_menu">אפשרויות נוספות: %1$s</string>
   <string name="vod_phone_category_menu">אפשרויות: %1$s</string>
   <string name="vod_phone_reorder_subtitle">השתמש בחצים כדי להזיז כותרים קדימה או אחורה, ואז שמור את הסדר של הקבוצה.</string>
+  <string name="vod_category_still_loading">הקטגוריה עדיין בטעינה. ייתכן שחלק מהכותרים חסרים.</string>
 </resources>

@@ -574,4 +574,5 @@
   <string name="vod_phone_item_menu">और विकल्प: %1$s</string>
   <string name="vod_phone_category_menu">विकल्प: %1$s</string>
   <string name="vod_phone_reorder_subtitle">शीर्षकों को आगे या पीछे ले जाने के लिए तीरों का उपयोग करें, फिर इस समूह का क्रम सहेजें।</string>
+  <string name="vod_category_still_loading">यह श्रेणी अभी लोड हो रही है। कुछ शीर्षक छूट सकते हैं।</string>
 </resources>

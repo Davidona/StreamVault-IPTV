@@ -582,4 +582,5 @@
   <string name="vod_phone_item_menu">Tùy chọn khác: %1$s</string>
   <string name="vod_phone_category_menu">Tùy chọn: %1$s</string>
   <string name="vod_phone_reorder_subtitle">Dùng các mũi tên để chuyển tiêu đề lên trước hoặc ra sau, rồi lưu thứ tự của nhóm này.</string>
+  <string name="vod_category_still_loading">Danh mục này vẫn đang tải. Một số nội dung có thể còn thiếu.</string>
 </resources>

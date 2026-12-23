@@ -588,4 +588,5 @@
   <string name="vod_phone_item_menu">Flere muligheder: %1$s</string>
   <string name="vod_phone_category_menu">Muligheder: %1$s</string>
   <string name="vod_phone_reorder_subtitle">Brug pilene til at flytte titler frem eller tilbage, og gem derefter rækkefølgen for denne gruppe.</string>
+  <string name="vod_category_still_loading">Kategorien indlæses stadig. Nogle titler mangler muligvis.</string>
 </resources>

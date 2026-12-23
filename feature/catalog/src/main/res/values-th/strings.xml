@@ -568,4 +568,5 @@
   <string name="vod_phone_item_menu">ตัวเลือกเพิ่มเติม: %1$s</string>
   <string name="vod_phone_category_menu">ตัวเลือก: %1$s</string>
   <string name="vod_phone_reorder_subtitle">ใช้ลูกศรเพื่อย้ายรายการไปก่อนหน้าหรือหลัง แล้วบันทึกลำดับของกลุ่มนี้</string>
+  <string name="vod_category_still_loading">ยังโหลดหมวดหมู่นี้อยู่ บางเรื่องอาจยังไม่แสดง</string>
 </resources>

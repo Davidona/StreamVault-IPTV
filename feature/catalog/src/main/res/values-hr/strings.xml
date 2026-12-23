@@ -580,4 +580,5 @@
   <string name="vod_phone_item_menu">Više opcija: %1$s</string>
   <string name="vod_phone_category_menu">Opcije: %1$s</string>
   <string name="vod_phone_reorder_subtitle">Strelicama pomaknite naslove ranije ili kasnije, a zatim spremite redoslijed ove grupe.</string>
+  <string name="vod_category_still_loading">Kategorija se još učitava. Neki naslovi možda nedostaju.</string>
 </resources>

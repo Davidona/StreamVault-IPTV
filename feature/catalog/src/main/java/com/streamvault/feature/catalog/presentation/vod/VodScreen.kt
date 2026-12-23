@@ -149,6 +149,7 @@ fun VodScreen(
                     onItemLongClick = viewModel::showItemActions,
                     canLoadMore = state.canLoadMoreSelectedCategory,
                     isInitialLoading = state.isLoadingSelectedCategory,
+                    isIncomplete = state.isSelectedCategoryIncomplete,
                     isAppending = state.isLoadingMoreSelectedCategory,
                     infiniteScroll = state.vodInfiniteScroll,
                     useTypeBadgeIcon = state.vodTypeBadgeAsIcon,
@@ -420,6 +421,7 @@ private fun SelectedVodCategory(
     canLoadMore: Boolean,
     isInitialLoading: Boolean,
     isAppending: Boolean,
+    isIncomplete: Boolean = false,
     infiniteScroll: Boolean,
     useTypeBadgeIcon: Boolean,
     loadedCount: Int,
@@ -515,6 +517,15 @@ private fun SelectedVodCategory(
                     }
                 }
             } else {
+                if (isIncomplete) {
+                    item(key = "vod_category_incomplete", span = { GridItemSpan(maxLineSpan) }) {
+                        Text(
+                            text = stringResource(R.string.vod_category_still_loading),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = AppColors.TextSecondary
+                        )
+                    }
+                }
                 if (error != null) {
                     item(key = "vod_search_error", span = { GridItemSpan(maxLineSpan) }) {
                         AppMessageState(
