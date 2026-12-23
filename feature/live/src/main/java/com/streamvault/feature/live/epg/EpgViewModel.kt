@@ -1509,8 +1509,16 @@ class EpgViewModel @Inject constructor(
                     )
                 }
 
-                combine(loadGuideChannelsForProvider(provider.id, request), favoriteRepository.getFavorites(provider.id, ContentType.LIVE)) { preferredChannels, favorites ->
+                combine(loadGuideChannelsForProvider(provider.id, request), favoriteRepository.getFavorites(provider.id, ContentType.LIVE)) { loadedChannels, favorites ->
                     val favoriteIds = favorites.map { it.contentId }.toSet()
+                    // A custom group is loaded whole; every other list is already limited to favorites.
+                    val isGroup = request.resolvedCategoryId < 0L &&
+                        request.resolvedCategoryId != ChannelRepository.ALL_CHANNELS_ID
+                    val preferredChannels = if (request.favoritesOnly && isGroup) {
+                        loadedChannels.filter { it.hasAnyRawId(favoriteIds) }
+                    } else {
+                        loadedChannels
+                    }
                     GuideChannelSelection(
                         // Inside a real category the list is that category's members, including channels
                         // whose primary category (the first M3U group) is hidden.

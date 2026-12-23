@@ -465,12 +465,52 @@ class EpgViewModelTest {
     }
 
     @Test
+    fun `favorites only narrows a custom group`() = runTest {
+        val provider = Provider(id = 73L, name = "Provider", type = ProviderType.M3U,
+            serverUrl = "https://example.test", createdAt = 123)
+        val rows = listOf(
+            Channel(id = 101L, providerId = provider.id, streamId = 101L, name = "One"),
+            Channel(id = 102L, providerId = provider.id, streamId = 102L, name = "Two")
+        )
+        val group = com.streamvault.domain.model.VirtualGroup(id = 5L, providerId = provider.id, name = "Mine", identityKey = "mine")
+        val members = rows.mapIndexed { index, row ->
+            Favorite(id = index + 1L, providerId = provider.id, contentId = row.id, contentType = ContentType.LIVE,
+                position = index, groupId = group.id, addedAt = 1)
+        }
+        val favorite = Favorite(id = 9L, providerId = provider.id, contentId = 102L, contentType = ContentType.LIVE, addedAt = 1)
+        configureGuide(provider, rows)
+        whenever(providerRepository.getProvider(provider.id)).thenReturn(provider)
+        whenever(preferencesRepository.guideDefaultCategoryId).thenReturn(flowOf(-group.id))
+        whenever(preferencesRepository.guideFavoritesOnly).thenReturn(flowOf(true))
+        whenever(favoriteRepository.getGroups(any<Long>(), eq(ContentType.LIVE))).thenReturn(flowOf(listOf(group)))
+        whenever(favoriteRepository.getGroups(any<List<Long>>(), eq(ContentType.LIVE))).thenReturn(flowOf(listOf(group)))
+        whenever(favoriteRepository.getFavorites(provider.id, ContentType.LIVE)).thenReturn(flowOf(listOf(favorite)))
+        whenever(favoriteRepository.getAllFavorites(any<List<Long>>(), eq(ContentType.LIVE))).thenReturn(flowOf(members + favorite))
+        whenever(favoriteRepository.getFavoritesByGroup(group.id)).thenReturn(flowOf(members))
+        whenever(channelRepository.getChannelsByIds(any(), any())).thenReturn(flowOf(rows))
+        whenever(liveChannelOrderRepository.hasSavedOrder(any())).thenReturn(false)
+        whenever(liveChannelOrderRepository.initializeIfAbsent(any(), any())).thenAnswer {
+            it.getArgument<com.streamvault.domain.model.LiveChannelOrder>(1)
+        }
+        whenever(liveChannelOrderRepository.save(any(), any(), any())).thenAnswer {
+            com.streamvault.domain.repository.LiveChannelOrderSaveResult.Saved(it.getArgument(2))
+        }
+
+        val viewModel = createViewModel()
+
+        waitForUiState {
+            viewModel.uiState.value.selectedCategoryId == -group.id &&
+                viewModel.uiState.value.channels.map { it.id } == listOf(102L)
+        }
+    }
+
+    @Test
     fun `EPG match cannot be adjusted when the guide policy ignores external sources`() = runTest {
         val provider = Provider(id = 1L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://provider.example.com")
+        configureGuide(provider, emptyList())
         val viewModel = createViewModel()
 
         fun stubPolicy(policy: com.streamvault.domain.model.GuideSourcePolicy) = runBlocking {
-        configureGuide(provider, emptyList())
             whenever(providerRepository.getProvider(provider.id)).thenReturn(provider.copy(guideSourcePolicy = policy))
         }
         stubPolicy(com.streamvault.domain.model.GuideSourcePolicy.PROVIDER_ONLY)
