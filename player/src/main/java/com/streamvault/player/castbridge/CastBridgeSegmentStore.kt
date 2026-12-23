@@ -1,5 +1,7 @@
 package com.streamvault.player.castbridge
 
+import com.streamvault.player.playback.MediaMemoryBudget
+
 /**
  * VOD: whether production must restart to make [index], which the store does not hold. Production
  * only moves forwards from [producingIndex], so an earlier segment (never made, or evicted) will not
@@ -22,14 +24,14 @@ internal class CastBridgeSegmentStore(
         data class Live(
             // Long enough to pause on the TV for a while; [maxBytes] shortens it for heavy streams.
             val windowSegments: Int = 90,
-            val maxBytes: Long = 96L * 1024 * 1024,
+            val maxBytes: Long = MediaMemoryBudget.castBridgeBytes(Runtime.getRuntime().maxMemory()),
             val waitMs: Long = 6_000L
         ) : Mode
 
         data class Vod(
             val totalDurationUs: Long,
             val segmentDurationUs: Long = 6_000_000L,
-            val maxBytes: Long = 96L * 1024 * 1024,
+            val maxBytes: Long = MediaMemoryBudget.castBridgeBytes(Runtime.getRuntime().maxMemory()),
             val waitMs: Long = 12_000L
         ) : Mode
     }

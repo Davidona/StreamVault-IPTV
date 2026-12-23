@@ -21,4 +21,7 @@ internal object MediaMemoryBudget {
     fun loadControlBytes(heapBytes: Long, memoryTimeshiftActive: Boolean): Long =
         if (memoryTimeshiftActive) sharedPoolBytes(heapBytes) - memoryTimeshiftBytes(heapBytes)
         else heapBytes / 2
+
+    /** Segments the Cast converter keeps for the TV; the app does not ask for a large heap. */
+    fun castBridgeBytes(heapBytes: Long): Long = minOf(96L * 1024 * 1024, heapBytes / 4)
 }
