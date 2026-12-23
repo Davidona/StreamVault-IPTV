@@ -2149,7 +2149,11 @@ is Result.Success -> {
         }
 
     suspend fun validatedPortalState(): com.streamvault.data.local.entity.StalkerPortalStateEntity? =
-        portalStateStore?.getValidated(providerId)
+        portalStateStore?.getValidated(providerId)?.takeIf { state ->
+            // What was learned before an edit does not describe the edited portal.
+            state.configurationGeneration <= 0L || configurationGeneration <= 0L ||
+                state.configurationGeneration == configurationGeneration
+        }
 
     suspend fun recordBulkLiveCapability(supported: Boolean, categoryFidelity: Boolean? = null) {
         portalStateStore?.recordBulkLive(

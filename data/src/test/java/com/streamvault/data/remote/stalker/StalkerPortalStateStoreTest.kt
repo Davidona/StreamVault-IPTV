@@ -27,6 +27,19 @@ class StalkerPortalStateStoreTest {
         assertThat(capabilities.keys).doesNotContain("series")
     }
     @Test
+    fun `the bulk loading answer of an earlier configuration is forgotten`() = runTest {
+        val store = StalkerPortalStateStore(FakePortalStateDao(), TestCredentialCrypto())
+        store.recordBulkLive(1L, supported = false, categoryFidelity = false, configurationGeneration = 2L)
+
+        store.recordWildcard(1L, ContentType.SERIES, true, configurationGeneration = 2L)
+        assertThat(store.get(1L)?.bulkLiveSupported).isFalse()
+
+        store.recordWildcard(1L, ContentType.SERIES, true, configurationGeneration = 3L)
+        assertThat(store.get(1L)?.bulkLiveSupported).isNull()
+        assertThat(store.get(1L)?.bulkLiveCategoryFidelity).isNull()
+    }
+
+    @Test
     fun `first run adopts learning generation created after handshake`() = runTest {
         val dao = FakePortalStateDao()
         val store = StalkerPortalStateStore(dao, TestCredentialCrypto())

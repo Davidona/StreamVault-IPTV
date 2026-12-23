@@ -440,6 +440,7 @@ All notable product changes are recorded in this document.
 - You can now add a Stalker portal that offers only series.
 - Removed unused internal code.
 - A Stalker portal now signs in again after its serial number or device IDs change, instead of reusing the old session.
+- After you edit a Stalker portal, the next update tries fast channel loading again instead of relying on what the old settings could do.
 
 ## [1.3.0]
 
