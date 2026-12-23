@@ -339,6 +339,7 @@ All notable product changes are recorded in this document.
 - "Recent activity" sorting of Series in a combined source now shows recently watched series first instead of A to Z.
 - Search now finds names such as C+, M+ or E!.
 - The Live TV channel search now works with a single Chinese, Japanese or Korean character.
+- A new playlist that failed to load no longer leaves a broken provider in your list.
 
 ## [1.3.0]
 

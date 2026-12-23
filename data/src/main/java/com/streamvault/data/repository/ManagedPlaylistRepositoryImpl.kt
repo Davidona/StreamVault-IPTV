@@ -11,6 +11,7 @@ import com.streamvault.domain.model.ManagedPlaylistEntry
 import com.streamvault.domain.model.ManagedPlaylistException
 import com.streamvault.domain.model.ManagedPlaylistIssue
 import com.streamvault.domain.model.ManagedPlaylists
+import com.streamvault.domain.model.ProviderSavedWithSyncErrorException
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.repository.ManagedPlaylistRepository
 import com.streamvault.domain.repository.ProviderRepository
@@ -78,7 +79,12 @@ class ManagedPlaylistRepositoryImpl internal constructor(
             when (result) {
                 is Result.Success -> result.data.id
                 is Result.Error -> {
-                    withContext(Dispatchers.IO) { fileStore.delete(file) }
+                    // A failed first sync leaves the provider saved. It must not stay behind
+                    // without its file, and it keeps the file if it cannot be removed.
+                    val saved = (result.exception as? ProviderSavedWithSyncErrorException)?.provider
+                    if (saved == null || providerRepository.deleteProvider(saved.id) is Result.Success) {
+                        withContext(Dispatchers.IO) { fileStore.delete(file) }
+                    }
                     throw ManagedPlaylistException(ManagedPlaylistIssue.STORAGE_FAILED, result.message, result.exception)
                 }
                 Result.Loading -> {

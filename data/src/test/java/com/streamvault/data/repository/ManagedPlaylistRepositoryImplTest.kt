@@ -8,6 +8,7 @@ import com.streamvault.domain.model.ManagedPlaylist
 import com.streamvault.domain.model.ManagedPlaylistEntry
 import com.streamvault.domain.model.ManagedPlaylistException
 import com.streamvault.domain.model.ManagedPlaylistIssue
+import com.streamvault.domain.model.ProviderSavedWithSyncErrorException
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.repository.ProviderRepository
@@ -92,6 +93,25 @@ class ManagedPlaylistRepositoryImplTest {
         val result = repository.createPlaylist("Mine", entry("https://a.example/live.m3u8"))
 
         assertThat(issueOf(result)).isEqualTo(ManagedPlaylistIssue.STORAGE_FAILED)
+        assertThat(directory.listFiles().orEmpty().toList()).isEmpty()
+    }
+
+    @Test
+    fun `createPlaylist removes the saved provider when its first sync fails`() = runTest {
+        setupResult = { request ->
+            val configured = request as ProviderSetupRequest.Configured
+            val url = (configured.configuration as M3uConfig).playlistUrl
+            val provider = managedProvider(id = 7L, name = configured.name, url = url)
+            Result.Error("sync failed", ProviderSavedWithSyncErrorException(provider, "sync failed"))
+        }
+        org.mockito.kotlin.whenever(providerRepository.deleteProvider(eq(7L), anyOrNull())).thenReturn(
+            Result.Success(com.streamvault.domain.repository.ProviderDeleteOutcome(7L, 0, false))
+        )
+
+        val result = repository.createPlaylist("Mine", entry("https://a.example/live.m3u8"))
+
+        assertThat(issueOf(result)).isEqualTo(ManagedPlaylistIssue.STORAGE_FAILED)
+        verify(providerRepository).deleteProvider(eq(7L), anyOrNull())
         assertThat(directory.listFiles().orEmpty().toList()).isEmpty()
     }
 
