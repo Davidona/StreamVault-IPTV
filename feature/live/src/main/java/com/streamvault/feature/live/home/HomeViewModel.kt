@@ -2260,6 +2260,10 @@ class HomeViewModel @Inject constructor(
             val results = targets.map { (providerId, categoryId) ->
                 categoryRepository.setCategoryProtection(providerId, categoryId, category.type, newStatus)
             }
+            // A new lock applies at once, so PIN unlocks given earlier are dropped.
+            if (newStatus) {
+                targets.forEach { (providerId, _) -> parentalControlManager.clearUnlockedCategories(providerId) }
+            }
             val msg = if (results.any { it is Result.Error }) {
                 appContext.getString(R.string.home_msg_lock_failed)
             } else {

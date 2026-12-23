@@ -1142,6 +1142,17 @@ class HomeViewModelTest {
         assertThat(viewModel.canToggleCategoryLock(Category(id = 4L, name = "News", type = ContentType.LIVE))).isTrue()
     }
 
+    @Test fun `locking a category ends the unlocks given earlier`() = runTest {
+        prepareProviderReorder(20)
+        whenever(categoryRepository.setCategoryProtection(any(), any(), any(), any())).thenReturn(Result.success(Unit))
+        clearInvocations(parentalControlManager)
+
+        viewModel.toggleCategoryLock(Category(id = 4L, name = "News", type = ContentType.LIVE))
+        advanceUntilIdle()
+
+        verify(parentalControlManager).clearUnlockedCategories(71L)
+    }
+
     @Test fun `an open combined category picks up a newly added member`() = runTest {
         fun sports(vararg members: Pair<Long, Long>) = com.streamvault.domain.model.CombinedCategory(
             category = Category(id = -900L, name = "Sports", type = ContentType.LIVE, count = members.size),

@@ -513,6 +513,7 @@ All notable product changes are recorded in this document.
 - Switching to another version of a movie or series that is locked or adult now asks for the parental PIN.
 - A series page could play episodes taken from a locked or adult version of the series without the parental PIN. It now asks for it.
 - Starting on your last watched channel, and the recent channels offered in split screen, now still work after you have watched several movies or episodes.
+- Locking a category from Live TV or Search now takes effect at once, also if you had entered the PIN for it earlier.
 
 ## [1.3.0]
 

@@ -683,6 +683,8 @@ class SearchViewModel @Inject constructor(
                 type = contentType,
                 isProtected = !currentlyProtected
             )
+            // A new lock applies at once, so PIN unlocks given earlier are dropped.
+            if (!currentlyProtected) parentalControlManager.clearUnlockedCategories(providerId)
         }
     }
 }
