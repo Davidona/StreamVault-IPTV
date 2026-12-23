@@ -250,6 +250,7 @@ internal class SyncCatalogStore(
                         catalogSyncDao.updateChangedChannelsFromStage(providerId, sessionId)
                         updateChannelPositions(providerId, sessionId)
                         catalogSyncDao.insertMissingChannelsFromStage(providerId, sessionId)
+                        channelDao.protectItemsInProtectedCategories(providerId)
                         completeCategoryIds.chunked(CATEGORY_SCOPE_QUERY_CHUNK_SIZE).forEach { ids ->
                             if (ids.isNotEmpty()) {
                                 catalogSyncDao.deleteStaleChannelsForStageInCategories(providerId, sessionId, ids)
@@ -939,6 +940,7 @@ internal class SyncCatalogStore(
         catalogSyncDao.updateChangedChannelsFromStage(providerId, sessionId)
         updateChannelPositions(providerId, sessionId)
         catalogSyncDao.insertMissingChannelsFromStage(providerId, sessionId)
+        channelDao.protectItemsInProtectedCategories(providerId)
         catalogSyncDao.deleteStaleChannelsForStage(providerId, sessionId)
         userContentBinder.bindLive(providerId, bindingFloor)
     }
@@ -954,6 +956,7 @@ internal class SyncCatalogStore(
         catalogSyncDao.updateChangedChannelsFromStage(providerId, sessionId)
         updateChannelPositions(providerId, sessionId)
         catalogSyncDao.insertMissingChannelsFromStage(providerId, sessionId)
+        channelDao.protectItemsInProtectedCategories(providerId)
         // Intentionally no stale deletion — partial or overflow commits must not remove
         // channels that were not part of the successfully fetched subset.
         userContentBinder.bindLive(providerId, bindingFloor)
@@ -964,6 +967,7 @@ internal class SyncCatalogStore(
         val bindingFloor = userContentBinder.captureMoviesFloor(providerId)
         catalogSyncDao.updateChangedMoviesFromStage(providerId, sessionId)
         catalogSyncDao.insertMissingMoviesFromStage(providerId, sessionId)
+        movieDao.protectItemsInProtectedCategories(providerId)
         catalogSyncDao.deleteStaleMoviesForStage(providerId, sessionId)
         refreshMovieTmdbIdentities(providerId)
         userContentBinder.bindMovies(providerId, bindingFloor)
@@ -978,6 +982,7 @@ internal class SyncCatalogStore(
         val bindingFloor = userContentBinder.captureMoviesFloor(providerId)
         catalogSyncDao.updateChangedMoviesFromStage(providerId, sessionId)
         catalogSyncDao.insertMissingMoviesFromStage(providerId, sessionId)
+        movieDao.protectItemsInProtectedCategories(providerId)
         // Intentionally no stale deletion.
         refreshMovieTmdbIdentities(providerId)
         userContentBinder.bindMovies(providerId, bindingFloor)
@@ -988,6 +993,7 @@ internal class SyncCatalogStore(
         val bindingFloor = userContentBinder.captureSeriesFloor(providerId)
         catalogSyncDao.updateChangedSeriesFromStage(providerId, sessionId)
         catalogSyncDao.insertMissingSeriesFromStage(providerId, sessionId)
+        seriesDao.protectItemsInProtectedCategories(providerId)
         catalogSyncDao.deleteStaleSeriesForStage(providerId, sessionId)
         refreshSeriesTmdbIdentities(providerId)
         userContentBinder.bindSeries(providerId, bindingFloor)
@@ -1002,6 +1008,7 @@ internal class SyncCatalogStore(
         val bindingFloor = userContentBinder.captureSeriesFloor(providerId)
         catalogSyncDao.updateChangedSeriesFromStage(providerId, sessionId)
         catalogSyncDao.insertMissingSeriesFromStage(providerId, sessionId)
+        seriesDao.protectItemsInProtectedCategories(providerId)
         // Intentionally no stale deletion.
         refreshSeriesTmdbIdentities(providerId)
         userContentBinder.bindSeries(providerId, bindingFloor)
@@ -1123,7 +1130,10 @@ internal class SyncCatalogStore(
                 catalogSyncDao.updateChangedChannelsFromStageInRange(providerId, sessionId, from, to)
                 updateChannelPositions(providerId, sessionId, from, to)
             }
-        } + ranges.map { (from, to) ->
+        } + listOf<suspend () -> Unit>(
+            // An updated row can have moved into a locked category.
+            { channelDao.protectItemsInProtectedCategories(providerId) }
+        ) + ranges.map { (from, to) ->
             suspend { catalogSyncDao.insertMissingChannelsFromStageInRange(providerId, sessionId, from, to) }
         } + if (includeDeletes) {
             ranges.map { (from, to) ->
@@ -1140,7 +1150,9 @@ internal class SyncCatalogStore(
                 val ranges = batchRanges(batchKeys { catalogSyncDao.getMovieBatchKeys(providerId, sessionId) })
                 val ops = ranges.map { (from, to) ->
                     suspend { catalogSyncDao.updateChangedMoviesFromStageInRange(providerId, sessionId, from, to) }
-                } + ranges.map { (from, to) ->
+                } + listOf<suspend () -> Unit>(
+                    { movieDao.protectItemsInProtectedCategories(providerId) }
+                ) + ranges.map { (from, to) ->
                     suspend { catalogSyncDao.insertMissingMoviesFromStageInRange(providerId, sessionId, from, to) }
                 } + if (deleteStale) {
                     ranges.map { (from, to) ->
@@ -1174,7 +1186,9 @@ internal class SyncCatalogStore(
                 val stageRanges = batchRanges(batchKeys { catalogSyncDao.getSeriesStageBatchKeys(providerId, sessionId) })
                 val ops = liveRanges.map { (from, to) ->
                     suspend { catalogSyncDao.updateChangedSeriesFromStageInRange(providerId, sessionId, from, to) }
-                } + stageRanges.map { (from, to) ->
+                } + listOf<suspend () -> Unit>(
+                    { seriesDao.protectItemsInProtectedCategories(providerId) }
+                ) + stageRanges.map { (from, to) ->
                     suspend { catalogSyncDao.insertMissingSeriesFromStageInRange(providerId, sessionId, from, to) }
                 } + if (deleteStale) {
                     liveRanges.map { (from, to) ->

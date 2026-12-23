@@ -432,6 +432,7 @@ All notable product changes are recorded in this document.
 - A title you finish is now recorded on Trakt even if Trakt could not be reached when you started it.
 - Trakt now says when your watchlist or list is full, and a temporary block no longer signs you out.
 - The webhook guide now matches the stop reasons and retry limits the app actually uses.
+- A channel, movie or series that your provider moves into a locked category is now locked at the next refresh.
 
 ## [1.3.0]
 

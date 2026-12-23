@@ -958,6 +958,10 @@ abstract class ChannelDao {
     @Query("UPDATE channels SET is_user_protected = 0 WHERE provider_id = :providerId")
     abstract suspend fun clearItemProtectionByProvider(providerId: Long)
 
+    /** Locks the channels that sit in a locked category. Never removes a lock. */
+    @Query("UPDATE channels SET is_user_protected = 1 WHERE provider_id = :providerId AND is_user_protected = 0 AND category_id IN (SELECT category_id FROM categories WHERE provider_id = :providerId AND type = 'LIVE' AND is_user_protected = 1)")
+    abstract suspend fun protectItemsInProtectedCategories(providerId: Long)
+
     @Query(
         """
         UPDATE channels
