@@ -412,6 +412,7 @@ All notable product changes are recorded in this document.
 - In Arabic, Hebrew and other right-to-left languages, swiping or double tapping the video now seeks in the same direction as the seek bar.
 - Swiping up to raise the volume on a phone now also turns off the player's mute.
 - The Stop button on a remote now stops playback even when the controls or a panel are open.
+- With TalkBack on, player controls no longer disappear while you are still using them, and the system's time-to-take-action setting is respected.
 
 ## [1.3.0]
 
