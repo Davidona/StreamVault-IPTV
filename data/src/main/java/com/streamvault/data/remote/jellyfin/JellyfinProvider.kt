@@ -44,6 +44,7 @@ class JellyfinProvider @Inject constructor(
         private const val SUBTITLE_LOOKUP_TIMEOUT_SECONDS = 4L
         private const val QUICK_CONNECT_TIMEOUT_MILLIS = 120_000L
         private const val QUICK_CONNECT_POLL_INTERVAL_MILLIS = 2_000L
+        private const val QUICK_CONNECT_MAX_FAILED_POLLS = 10
         /** Kept deliberately small: catalog endpoints are explicitly paged. */
         const val PAGE_SIZE = 100
         const val MAX_PAGE_BYTES = 4L * 1024L * 1024L
@@ -118,11 +119,18 @@ class JellyfinProvider @Inject constructor(
             onCode?.invoke(code)
             onProgress?.invoke(ProviderSetupProgress.Step(ProviderSetupStep.WAITING_FOR_QUICK_CONNECT_APPROVAL))
             val deadline = System.currentTimeMillis() + QUICK_CONNECT_TIMEOUT_MILLIS
+            var failedPolls = 0
             while (System.currentTimeMillis() < deadline) {
-                val state = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                    pollQuickConnectState(serverUrl, secret)
+                // A short network drop must not throw away the code the user is typing.
+                val state = try {
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        pollQuickConnectState(serverUrl, secret)
+                    }.also { failedPolls = 0 }
+                } catch (e: IOException) {
+                    if (++failedPolls > QUICK_CONNECT_MAX_FAILED_POLLS) throw e
+                    null
                 }
-                if (state.authenticated) {
+                if (state?.authenticated == true) {
                     return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                         authenticateWithQuickConnect(serverUrl, secret)
                     }
