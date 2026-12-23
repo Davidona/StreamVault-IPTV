@@ -1615,11 +1615,16 @@ class HomeViewModel @Inject constructor(
             while (true) {
                 val fetchedAt = clock()
                 val window = loadEpgWindow(channels, fetchedAt)
-                val refetchAt = fetchedAt + if (lookupKeys.isNotEmpty() && window.values.all { it.isEmpty() }) {
-                    emptyRetryMs.also { emptyRetryMs = minOf(it * 2, EPG_EMPTY_RETRY_MAX_MS) }
-                } else {
-                    emptyRetryMs = EPG_EMPTY_RETRY_MS
-                    EPG_WINDOW_REFETCH_MS
+                val emptyRows = lookupKeys.count { window[it].isNullOrEmpty() }
+                val refetchAt = fetchedAt + when (emptyRows) {
+                    0 -> {
+                        emptyRetryMs = EPG_EMPTY_RETRY_MS
+                        EPG_WINDOW_REFETCH_MS
+                    }
+                    lookupKeys.size -> emptyRetryMs.also { emptyRetryMs = minOf(it * 2, EPG_EMPTY_RETRY_MAX_MS) }
+                    // Part of the guide is here: the rest may still be on its way, or these channels have none.
+                    else -> maxOf(emptyRetryMs, EPG_EMPTY_RETRY_MAX_MS)
+                        .also { emptyRetryMs = minOf(it * 2, EPG_WINDOW_REFETCH_MS) }
                 }
                 // Re-select "now" from the fetched window as programmes end, without a new fetch.
                 while (true) {

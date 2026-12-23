@@ -2287,9 +2287,24 @@ class HomeViewModelTest {
         assertThat(requests).isAtMost(10)
     }
 
+    @Test fun `a guide that has only half arrived is asked for again`() = virtualEpgTest {
+        val first = "1" to listOf(program("1", EPG_T0 - 30 * minute, EPG_T0 + 40 * minute, "A"))
+        val second = "2" to listOf(program("2", EPG_T0 - 30 * minute, EPG_T0 + 40 * minute, "C"))
+        whenever(epgRepository.getResolvedProgramsForChannels(any(), any(), any(), any()))
+            .thenReturn(mapOf(first), mapOf(first, second))
+        prepareProviderReorder(2)
+        assertThat(programOf(2L)).isNull()
+
+        testDispatcher.scheduler.advanceTimeBy(5 * minute)
+        testDispatcher.scheduler.runCurrent()
+
+        assertThat(programOf(2L)).isEqualTo("C")
+    }
+
     @Test fun `current programme rolls over when it ends without a refetch`() = virtualEpgTest {
         stubEpg()
-        prepareProviderReorder(20)
+        // Every channel has a guide, so nothing is asked for again.
+        prepareProviderReorder(2)
         assertThat(programOf(1L)).isEqualTo("A")
         testDispatcher.scheduler.advanceTimeBy(11 * minute)
         testDispatcher.scheduler.runCurrent()
