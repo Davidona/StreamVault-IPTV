@@ -35,6 +35,8 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
+import com.streamvault.feature.playback.player.phone.LocalPlayerPhoneState
+import com.streamvault.feature.playback.player.phone.restartAutoHideOnTouch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -842,9 +844,24 @@ fun PlayerScreen(
             }
         }
     ) {
+    // The phone controls let touches on their empty areas through to the gesture layer, so the auto-hide countdown
+    // is restarted here, on the parent of both.
+    val phoneState = LocalPlayerPhoneState.current
     Box(
         modifier = Modifier
             .fillMaxSize()
+            .then(
+                if (phoneState != null) {
+                    Modifier.restartAutoHideOnTouch {
+                        if (!phoneState.sheetOpen && !phoneState.gestureActive && !modalState.hasVisibleModal) {
+                            viewModel.notifyUserActivity()
+                            viewModel.refreshControlsAutoHide()
+                        }
+                    }
+                } else {
+                    Modifier
+                }
+            )
             .background(Color.Black)
             .focusRequester(focusRequester)
             .focusProperties {

@@ -243,6 +243,7 @@ All notable product changes are recorded in this document.
 - Coming back to Settings, Search or Live TV no longer reopens the backup import, restores the old voice search or jumps back to the category you first opened.
 - If there was no favourite or last watched channel to open at start, the player no longer opens by itself later, for example while you are changing Settings.
 - On Android 16, Back works again in the category and channel order editors, in reorder mode and in TV text fields, instead of doing nothing or dropping the unsaved order.
+- On phones, double-tap to skip, swipes for seeking, channels, brightness and volume, pinch and hold for 2x now also work while the player controls are showing.
 
 ## [1.3.0]
 

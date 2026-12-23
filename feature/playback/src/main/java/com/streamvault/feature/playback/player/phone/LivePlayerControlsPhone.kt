@@ -208,7 +208,6 @@ internal fun LivePlayerControlsPhone(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .restartAutoHideOnTouch(onUserInteraction)
         ) {
             PlayerPhoneEdgeScrims()
             Box(

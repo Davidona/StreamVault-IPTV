@@ -135,7 +135,6 @@ internal fun VodPlayerControlsPhone(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .restartAutoHideOnTouch(onUserInteraction)
                 .semantics { contentDescription = vodControlsLabel }
         ) {
             PlayerPhoneEdgeScrims()
