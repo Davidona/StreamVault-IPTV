@@ -253,6 +253,41 @@ class MovieRepositoryImplTest {
     }
 
     @Test
+    fun `getRecommendations ranks a similar movie ahead of one added later`() = runTest {
+        val watched = movieEntity(id = 1L, name = "Space Run", genre = "Sci-Fi", categoryId = 10L, rating = 7f)
+        val similar = movieEntity(id = 2L, name = "Galaxy Pursuit", genre = "Sci-Fi", categoryId = 10L, rating = 7f)
+        val newlyAdded = movieEntity(id = 3L, name = "Quiet Tea", genre = "Drama", categoryId = 11L, rating = 7f)
+            .copy(addedAt = 1_700_000_000_000L)
+        val movies = listOf(newlyAdded, similar, watched)
+        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
+        whenever(preferencesRepository.xtreamBase64TextCompatibility).thenReturn(flowOf(false))
+        whenever(preferencesRepository.getHiddenCategoryIds(7L, ContentType.MOVIE)).thenReturn(flowOf(emptySet()))
+        whenever(movieDao.getTopRatedPreview(7L, 48)).thenReturn(flowOf(movies))
+        whenever(movieDao.getFreshPreview(7L, 48)).thenReturn(flowOf(movies))
+        whenever(favoriteDao.getAllByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
+        whenever(playbackHistoryDao.getRecentlyWatchedByProvider(eq(7L), eq(24))).thenReturn(
+            flowOf(
+                listOf(
+                    PlaybackHistoryLiteEntity(
+                        contentId = watched.id,
+                        contentType = ContentType.MOVIE,
+                        providerId = 7L,
+                        title = watched.name,
+                        lastWatchedAt = 1_000L,
+                        resumePositionMs = 1_000L,
+                        totalDurationMs = 10_000L
+                    )
+                )
+            )
+        )
+
+        val result = createRepository().getRecommendations(7L, limit = 5).first()
+
+        assertThat(result.map { it.name }).containsExactly("Galaxy Pursuit", "Quiet Tea").inOrder()
+    }
+
+    @Test
     fun `getRelatedContent ranks shared genre ahead of category only matches`() = runTest {
         val targetMovie = movieEntity(
             id = 1L,

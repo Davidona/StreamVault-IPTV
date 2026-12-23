@@ -926,11 +926,11 @@ class MovieRepositoryImpl @Inject constructor(
                 .take(limit)
         }
 
+        // Newer releases only break ties: as points, a date would outweigh genre, cast and rating.
         return movies
             .asSequence()
             .filterNot { movie -> movie.id in excludedIds }
             .map { movie -> movie to recommendationScore(movie, seedMovies, favoriteIds) }
-            .filter { (_, score) -> score > 0f }
             .sortedWith(
                 compareByDescending<Pair<Movie, Float>> { it.second }
                     .thenByDescending { it.first.rating }
@@ -940,12 +940,6 @@ class MovieRepositoryImpl @Inject constructor(
             .map { it.first }
             .take(limit)
             .toList()
-            .ifEmpty {
-                movies
-                    .filterNot { movie -> movie.id in excludedIds }
-                    .sortedWith(compareByDescending<Movie> { it.rating }.thenByDescending(::movieReleaseScore).thenBy { it.name.lowercase() })
-                    .take(limit)
-            }
     }
 
     private fun buildRelatedContent(
@@ -984,7 +978,6 @@ class MovieRepositoryImpl @Inject constructor(
         }
 
         score += candidate.rating * 0.35f
-        score += movieReleaseScore(candidate) * 0.0001f
         return score
     }
 
