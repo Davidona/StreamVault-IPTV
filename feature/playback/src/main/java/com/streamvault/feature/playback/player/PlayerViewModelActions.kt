@@ -180,7 +180,7 @@ private fun PlayerViewModel.isCastRequestSuperseded(
 }
 
 private suspend fun PlayerViewModel.switchedCastRequestResult(switched: CastSwitchedContent): PlayerCastRequestResult {
-    val isLive = currentContentType == ContentType.LIVE
+    val isLive = isCastSwitchLive(currentContentType, switched.streamInfo.playbackContentKind)
     val channel = currentChannelFlow.value?.takeIf { isLive && it.id == currentContentId }
     // As for a first cast: the stable portal URL does not expire on the receiver.
     val streamInfo = channel?.let { playerChannelCoordinator.getStreamInfo(it, preferStableUrl = true).getOrNull() }

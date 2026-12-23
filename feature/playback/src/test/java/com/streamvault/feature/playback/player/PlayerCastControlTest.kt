@@ -1,6 +1,8 @@
 package com.streamvault.feature.playback.player
 
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.PlaybackContentKind
 import com.streamvault.feature.playback.cast.CastConnectionState
 import com.streamvault.feature.playback.cast.CastRemoteProgressTracker
 import com.streamvault.feature.playback.cast.castSkipTargetMs
@@ -36,6 +38,13 @@ class PlayerCastControlTest {
         // Still choosing a receiver, or nothing asked for: the phone plays.
         assertThat(receiverOwnsPlayback(false, castLoadPending = true, connectionState = disconnected)).isFalse()
         assertThat(receiverOwnsPlayback(false, castLoadPending = false, connectionState = connected)).isFalse()
+    }
+
+    @Test
+    fun `an archive programme chosen on a live channel is not cast as live`() {
+        assertThat(isCastSwitchLive(ContentType.LIVE, PlaybackContentKind.CATCH_UP)).isFalse()
+        assertThat(isCastSwitchLive(ContentType.LIVE, PlaybackContentKind.LIVE)).isTrue()
+        assertThat(isCastSwitchLive(ContentType.MOVIE, PlaybackContentKind.ON_DEMAND)).isFalse()
     }
 
     @Test

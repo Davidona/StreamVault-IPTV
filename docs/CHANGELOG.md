@@ -222,6 +222,7 @@ All notable product changes are recorded in this document.
 - Locking the phone right after choosing the TV no longer stops a cast that needs the phone to convert the audio.
 - While your phone converts a cast, recordings now respect your account's connection limit, downloads pause if you chose to pause them during playback, and opening another title sends it to the TV.
 - Changing channel while a cast is still starting no longer plays on the phone and the TV at once, and stopping or a failed cast brings playback back to the phone.
+- Starting a catch-up programme or another stream while casting now plays it on the TV instead of starting it on the phone as well.
 
 ## [1.3.0]
 

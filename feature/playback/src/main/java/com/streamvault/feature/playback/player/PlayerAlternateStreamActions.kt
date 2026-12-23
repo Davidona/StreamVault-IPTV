@@ -106,7 +106,7 @@ internal fun PlayerViewModel.tryAlternateStreamInternal(
                 streamId = updatedChannel.streamId,
                 internalChannelId = updatedChannel.id
             )
-            if (!preparePlayer(streamInfo.copy(title = streamInfo.title ?: currentTitle), requestVersion)) return@launch
+            if (!prepareOrCast(streamInfo.copy(title = streamInfo.title ?: currentTitle), requestVersion)) return@launch
             playIfForeground()
         }
         return true
@@ -127,7 +127,7 @@ internal fun PlayerViewModel.tryAlternateStreamInternal(
         val streamInfo = resolvePlaybackStreamInfo(nextStream, channel.id, channel.providerId, ContentType.LIVE)
             ?: return@launch
         if (!isActivePlaybackSession(requestVersion, nextStream)) return@launch
-        if (!preparePlayer(streamInfo.copy(title = streamInfo.title ?: currentTitle), requestVersion)) return@launch
+        if (!prepareOrCast(streamInfo.copy(title = streamInfo.title ?: currentTitle), requestVersion)) return@launch
         playIfForeground()
     }
     return true
@@ -160,7 +160,7 @@ internal fun PlayerViewModel.tryNextCatchUpVariantInternal(): Boolean {
         )
             ?: return@launch
         if (!isActivePlaybackSession(requestVersion, nextStream)) return@launch
-        if (!preparePlayer(streamInfo, requestVersion)) return@launch
+        if (!prepareOrCast(streamInfo, requestVersion)) return@launch
         playIfForeground()
     }
     return true

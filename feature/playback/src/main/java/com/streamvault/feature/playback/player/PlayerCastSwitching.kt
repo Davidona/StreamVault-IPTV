@@ -2,6 +2,7 @@ package com.streamvault.feature.playback.player
 
 import com.streamvault.core.navigation.PlaybackStartMode
 import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.PlaybackContentKind
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.model.stremio.stremioPlaybackContentKey
 import com.streamvault.domain.usecase.isPlaybackFinished
@@ -20,6 +21,17 @@ internal class CastSwitchedContent(
     /** VOD duration when history or the catalog knows it; converting audio needs it. */
     val durationMs: Long?
 )
+
+/** Sends a stream the user chose to the receiver when it has playback, else prepares it here. */
+internal suspend fun PlayerViewModel.prepareOrCast(streamInfo: StreamInfo, requestVersion: Long): Boolean {
+    if (!receiverHasPlayback) return preparePlayer(streamInfo, requestVersion)
+    castInsteadOfPlaying(streamInfo, PlaybackStartMode.START_OVER, requestVersion)
+    return false
+}
+
+/** A programme from the archive is a recording, although its channel's content type is live. */
+internal fun isCastSwitchLive(contentType: ContentType, kind: PlaybackContentKind?): Boolean =
+    contentType == ContentType.LIVE && kind != PlaybackContentKind.CATCH_UP
 
 /**
  * [PlayerViewModel.prepare] resolved another item (or the same one again) while the receiver plays

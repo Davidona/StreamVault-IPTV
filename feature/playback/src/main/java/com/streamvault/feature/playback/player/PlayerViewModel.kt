@@ -1793,6 +1793,9 @@ class PlayerViewModel @Inject constructor(
         requireAutoVideoSelection: Boolean = false,
         videoSelectionRevision: Long = episodeSourceState.manualVideoRevision
     ): Boolean {
+        // Every path that would start the phone's own stream ends here, recovery and fallbacks too.
+        // What the user chooses while casting is sent to the receiver by the caller.
+        if (receiverHasPlayback) return false
         if (currentContentType == ContentType.MOVIE && currentRemoteContentId.isNullOrBlank() &&
             currentProviderId > 0L && currentContentId > 0L
         ) {

@@ -2,6 +2,7 @@ package com.streamvault.feature.playback.player
 
 import androidx.lifecycle.viewModelScope
 import com.streamvault.domain.playback.isArchivePlayable
+import com.streamvault.core.navigation.PlaybackStartMode
 import com.streamvault.domain.model.ContentType
 import com.streamvault.feature.playback.R
 import com.streamvault.domain.model.PlaybackContentKind
@@ -110,6 +111,11 @@ internal suspend fun PlayerViewModel.startCatchUpPlayback(
                 "catch-up candidate unresolved index=${index + 1}/${candidates.size}"
             )
             return@forEachIndexed
+        }
+
+        if (receiverHasPlayback) {
+            castInsteadOfPlaying(catchupStream, PlaybackStartMode.START_OVER, requestVersion)
+            return
         }
 
         attemptedPreparation = true
