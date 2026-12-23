@@ -417,7 +417,7 @@
     <string name="nav_live_tv">TV en vivo</string>
     <string name="nav_movies">Películas</string>
     <string name="nav_vod">VOD</string>
-    <string name="nav_series">Serie</string>
+    <string name="nav_series">Series</string>
     <string name="settings_category_mode_protection">Bloquear / Desbloquear</string>
     <string name="settings_category_mode_visibility">Ocultar / Mostrar</string>
     <string name="settings_category_protection_summary_title">Los cambios de bloqueo se revisan antes de aplicarse</string>
@@ -472,7 +472,7 @@
     <string name="settings_sync_option_rebuild_index">Reconstruir índice</string>
     <string name="settings_sync_option_tv">Sincronizar televisión</string>
     <string name="settings_sync_option_movies">Sincronizar películas</string>
-    <string name="settings_sync_option_series">Serie de sincronización</string>
+    <string name="settings_sync_option_series">Series</string>
     <string name="settings_sync_option_epg">Sincronizar EPG</string>
     <string name="settings_capability_xtream_with_epg">Origen Xtream con soporte de guía XMLTV y respaldo de guía bajo demanda. Catch-up está disponible cuando el proveedor expone streams de replay.</string>
     <string name="settings_capability_xtream_without_epg">Origen Xtream con respaldo de guía bajo demanda. Catch-up depende del soporte de replay del proveedor.</string>
@@ -548,7 +548,7 @@
     <string name="settings_provider_diagnostics_title">Diagnóstico del proveedor</string>
     <string name="settings_diagnostic_live">en vivo</string>
     <string name="settings_diagnostic_movies">Películas</string>
-    <string name="settings_diagnostic_series">Serie</string>
+    <string name="settings_diagnostic_series">Series</string>
     <string name="settings_diagnostic_epg">EPG</string>
     <string name="settings_catalog_count_indexing">Indexando</string>
     <string name="settings_diagnostic_status">Estado de la última sincronización: %1$s</string>

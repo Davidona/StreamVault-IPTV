@@ -142,7 +142,7 @@
     <string name="settings_recording_items_count">%2$d 録画中の %1$d</string>
     <string name="settings_recording_filter_all">すべて</string>
     <string name="settings_recording_search_hint">録音の検索</string>
-    <string name="settings_recording_play">遊ぶ</string>
+    <string name="settings_recording_play">再生</string>
     <string name="settings_provider_delete_title">プロバイダーの削除</string>
     <string name="settings_provider_delete_description">%1$sを削除しますか?これにより、チャンネル、プログラム、同期データが完全に削除されます。完了した録画は保持され、予約した録画は削除されます。</string>
     <string name="settings_restore_job_status">%1$s・%2$sをレストア</string>

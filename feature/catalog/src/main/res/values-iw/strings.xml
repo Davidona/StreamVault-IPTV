@@ -191,7 +191,7 @@
   <string name="favorites_content_type_episode">פרק</string>
   <string name="favorites_content_type_episode_format">פרק S%1$d E%2$d</string>
   <string name="favorites_content_type_live">חי</string>
-  <string name="favorites_content_type_series">סדרה</string>
+  <string name="favorites_content_type_series">סדרות</string>
   <string name="favorites_continue_short">המשך</string>
   <string name="favorites_continue_subtitle">אסוף סרטים וסדרות לא גמורים מהמרכז השמור.</string>
   <string name="favorites_continue_title">המשך לצפות</string>
@@ -298,7 +298,7 @@
   <string name="nav_home">בית</string>
   <string name="nav_live_tv">טלוויזיה בשידור חי</string>
   <string name="nav_movies">סרטים</string>
-  <string name="nav_series">סדרה</string>
+  <string name="nav_series">סדרות</string>
   <string name="nav_settings">הגדרות</string>
   <string name="nav_vod">VOD</string>
   <string name="pin_dialog_cancel">בטל</string>
@@ -346,7 +346,7 @@
   <string name="search_catalog_downloaded_only">פריטים שהורדו בלבד. בנה את אינדקס החיפוש המלא כדי לחפש בכל קטלוג הפורטל.</string>
   <string name="search_catalog_indexing">אינדקס החיפוש המלא נבנה. התוצאות עדיין חלקיות.</string>
   <string name="search_catalog_truncated">קטלוג הפורטל נחתך. ייתכן שהתוצאות אינן מלאות.</string>
-  <string name="search_clear_history">ברור</string>
+  <string name="search_clear_history">נקה</string>
   <string name="search_command_subtitle">התחל עם כותרת, מילת מפתח, שם ערוץ או סדרה. התוצאות נשארות מקובצות לניווט מרחוק מהיר.</string>
   <string name="search_error_subtitle">חלק מהתוצאות לא ניתן לטעון. נסה שוב.</string>
   <string name="search_error_title">חיפוש אינו זמין</string>
@@ -364,7 +364,7 @@
   <string name="search_results_count">%1$s %2$d</string>
   <string name="search_results_count_capped">%1$s &#x2066;%2$d+&#x2069;</string>
   <string name="search_screen_subtitle">מצא ערוצים, סרטים וסדרות מבלי לעזוב את זרימת הטלוויזיה.</string>
-  <string name="search_series">סדרה</string>
+  <string name="search_series">סדרות</string>
   <string name="search_title">חפש</string>
   <string name="search_type_to_search">הקלד לפחות 2 תווים לחיפוש</string>
   <string name="series_categories_title">קטגוריות</string>

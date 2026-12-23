@@ -70,8 +70,8 @@
     <string name="trakt_custom_lists_delete">Padam</string>
     <string name="trakt_custom_lists_delete_title">Padamkan senarai Trakt ini?</string>
     <string name="trakt_custom_lists_delete_message">“%1$s” dan semua itemnya akan dipadamkan daripada akaun Trakt anda.</string>
-    <string name="trakt_custom_lists_move_up">Naik</string>
-    <string name="trakt_custom_lists_move_down">Bergerak ke bawah</string>
+    <string name="trakt_custom_lists_move_up">Alih ke atas</string>
+    <string name="trakt_custom_lists_move_down">Alih ke bawah</string>
     <string name="trakt_custom_list_items_truncated">Menunjukkan 200 item pertama.</string>
     <plurals name="trakt_sync_imported_count">
         <item quantity="one">%1$d item tempatan diimport.</item>

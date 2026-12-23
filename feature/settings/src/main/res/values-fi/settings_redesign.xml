@@ -66,7 +66,7 @@
     <string name="settings_epg_logo_epg_only">Vain opaslogot</string>
     <string name="settings_epg_reset_shift">Nollaa</string>
     <string name="settings_epg_move_up">Siirrä ylös</string>
-    <string name="settings_epg_move_down">Siirry alas</string>
+    <string name="settings_epg_move_down">Siirrä alas</string>
     <string name="settings_epg_timezone_hint">IANA-aikavyöhyke, UTC tai tyhjä, jos haluat käyttää XMLTV-siirtymiä</string>
     <string name="settings_epg_source_name_hint">Lähteen nimi</string>
     <string name="settings_epg_source_url_hint">XMLTV URL tai paikallinen tiedosto</string>
@@ -110,7 +110,7 @@
     <string name="settings_combined_empty">Tällä yhdistetyllä lähteellä ei ole palveluntarjoajia. Lisää vähintään yksi palveluntarjoaja ennen sen käyttöä.</string>
     <string name="settings_combined_all_disabled">Kaikki tämän yhdistetyn lähteen palveluntarjoajat on poistettu käytöstä. Ota vähintään yksi käyttöön, jotta voit käyttää lähdettä Live TV:ssä.</string>
     <string name="settings_combined_move_up">Siirrä ylös</string>
-    <string name="settings_combined_move_down">Siirry alas</string>
+    <string name="settings_combined_move_down">Siirrä alas</string>
     <string name="settings_combined_remove">Poista</string>
     <string name="settings_combined_rename_title">Nimeä yhdistetty lähde uudelleen</string>
     <string name="settings_combined_rename_description">Päivitä Live TV:n ja palveluntarjoajan asetuksissa näkyvä nimi.</string>
@@ -142,7 +142,7 @@
     <string name="settings_recording_items_count">%1$d/%2$d-tallenteet</string>
     <string name="settings_recording_filter_all">Kaikki</string>
     <string name="settings_recording_search_hint">Hae tallenteita</string>
-    <string name="settings_recording_play">Pelaa</string>
+    <string name="settings_recording_play">Toista</string>
     <string name="settings_provider_delete_title">Poista palveluntarjoaja</string>
     <string name="settings_provider_delete_description">Poistetaanko %1$s? Tämä poistaa pysyvästi sen kanavat, ohjelmat ja synkronointitiedot. Valmiit tallennukset säilytetään; ajastetut tallennukset poistetaan.</string>
     <string name="settings_restore_job_status">Palauta %1$s · %2$s</string>

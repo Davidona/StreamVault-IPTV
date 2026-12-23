@@ -417,7 +417,7 @@
     <string name="nav_live_tv">Live-tv</string>
     <string name="nav_movies">Films</string>
     <string name="nav_vod">VOD</string>
-    <string name="nav_series">Serie</string>
+    <string name="nav_series">Series</string>
     <string name="settings_category_mode_protection">Vergrendelen / Ontgrendelen</string>
     <string name="settings_category_mode_visibility">Verbergen / Zichtbaar maken</string>
     <string name="settings_category_protection_summary_title">Wijzigingen in vergrendeling worden beoordeeld voordat ze live gaan</string>
@@ -472,7 +472,7 @@
     <string name="settings_sync_option_rebuild_index">Index herbouwen</string>
     <string name="settings_sync_option_tv">Synchroniseer televisie</string>
     <string name="settings_sync_option_movies">Synchroniseer films</string>
-    <string name="settings_sync_option_series">Sync-serie</string>
+    <string name="settings_sync_option_series">Series</string>
     <string name="settings_sync_option_epg">EPG synchroniseren</string>
     <string name="settings_capability_xtream_with_epg">Xtream-bron met ondersteuning voor XMLTV-gidsen en on-demand terugval in gidsen. Inhalen is beschikbaar wanneer de aanbieder herhalingsstreams openbaar maakt.</string>
     <string name="settings_capability_xtream_without_epg">Xtream-bron met on-demand terugval in de gids. Inhalen is afhankelijk van de herhalingsondersteuning van de provider.</string>
@@ -523,7 +523,7 @@
     <string name="settings_speed_test_ethernet_applied">Pas de aanbevolen Ethernet-kwaliteitslimiet toe.</string>
     <string name="settings_history_cleared">Kijkgeschiedenis en recente beelden gewist</string>
     <string name="settings_pin_changed">Pincode succesvol opgeslagen</string>
-    <string name="nav_home">Thuis</string>
+    <string name="nav_home">Start</string>
     <string name="settings_startup_first_favorite_live">Eerste favoriete kanaal afspelen</string>
     <string name="settings_startup_last_watched_live">Laatst bekeken livekanaal afspelen</string>
     <string name="nav_epg">Gids</string>
@@ -546,9 +546,9 @@
     <string name="settings_timeout_validation">Voer een waarde in tussen 2 en 60 seconden.</string>
     <string name="search_title">Zoeken</string>
     <string name="settings_provider_diagnostics_title">Diagnostische gegevens van leveranciers</string>
-    <string name="settings_diagnostic_live">Leef</string>
+    <string name="settings_diagnostic_live">Live</string>
     <string name="settings_diagnostic_movies">Films</string>
-    <string name="settings_diagnostic_series">Serie</string>
+    <string name="settings_diagnostic_series">Series</string>
     <string name="settings_diagnostic_epg">EPG</string>
     <string name="settings_catalog_count_indexing">Indexeren</string>
     <string name="settings_diagnostic_status">Laatste synchronisatiestatus: %1$s</string>

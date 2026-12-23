@@ -467,7 +467,7 @@
     <string name="settings_sync_option_rebuild_index">إعادة بناء الفهرس</string>
     <string name="settings_sync_option_tv">مزامنة القنوات</string>
     <string name="settings_sync_option_movies">مزامنة الأفلام</string>
-    <string name="settings_sync_option_series">مزامنة المسلسلات</string>
+    <string name="settings_sync_option_series">المسلسلات</string>
     <string name="settings_sync_option_epg">مزامنة EPG</string>
     <string name="settings_capability_xtream_with_epg">مصدر Xtream مع دعم دليل XMLTV وبديل دليل عند الطلب. يتوفر Catch-up عندما يوفّر المزود بثوث الإعادة.</string>
     <string name="settings_capability_xtream_without_epg">مصدر Xtream مع بديل دليل عند الطلب. يعتمد Catch-up على دعم المزود للإعادة.</string>

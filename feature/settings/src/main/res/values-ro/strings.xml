@@ -422,7 +422,7 @@
     <string name="nav_live_tv">TV în direct</string>
     <string name="nav_movies">Filme</string>
     <string name="nav_vod">VOD</string>
-    <string name="nav_series">Seria</string>
+    <string name="nav_series">Seriale</string>
     <string name="settings_category_mode_protection">Blochează / Deblochează</string>
     <string name="settings_category_mode_visibility">Ascunde / Afișează</string>
     <string name="settings_category_protection_summary_title">Modificările de blocare sunt revizuite înainte de aplicare</string>
@@ -477,7 +477,7 @@
     <string name="settings_sync_option_rebuild_index">Reconstruiește Index</string>
     <string name="settings_sync_option_tv">Sincronizați televizorul</string>
     <string name="settings_sync_option_movies">Sincronizare filme</string>
-    <string name="settings_sync_option_series">Seria de sincronizare</string>
+    <string name="settings_sync_option_series">Seriale</string>
     <string name="settings_sync_option_epg">Sincronizare EPG</string>
     <string name="settings_capability_xtream_with_epg">Sursă Xtream cu suport pentru ghidul XMLTV și ghid de rezervă la cerere. Catch-up este disponibil atunci când furnizorul expune fluxurile de reluare.</string>
     <string name="settings_capability_xtream_without_epg">Sursă Xtream cu ghid de rezervă la cerere. Catch-up depinde de asistența pentru reluare a furnizorului.</string>
@@ -553,7 +553,7 @@
     <string name="settings_provider_diagnostics_title">Diagnosticarea furnizorului</string>
     <string name="settings_diagnostic_live">Live</string>
     <string name="settings_diagnostic_movies">Filme</string>
-    <string name="settings_diagnostic_series">Seria</string>
+    <string name="settings_diagnostic_series">Seriale</string>
     <string name="settings_diagnostic_epg">EPG</string>
     <string name="settings_catalog_count_indexing">Se indexează</string>
     <string name="settings_diagnostic_status">Ultima stare de sincronizare: %1$s</string>

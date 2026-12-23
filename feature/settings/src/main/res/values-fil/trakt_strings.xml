@@ -70,8 +70,8 @@
     <string name="trakt_custom_lists_delete">Tanggalin</string>
     <string name="trakt_custom_lists_delete_title">Tanggalin itong Trakt na listahan?</string>
     <string name="trakt_custom_lists_delete_message">Ang “%1$s” at lahat ng item nito ay tatanggalin mula sa iyong Trakt account.</string>
-    <string name="trakt_custom_lists_move_up">Umakyat</string>
-    <string name="trakt_custom_lists_move_down">Bumaba</string>
+    <string name="trakt_custom_lists_move_up">Ilipat pataas</string>
+    <string name="trakt_custom_lists_move_down">Ilipat pababa</string>
     <string name="trakt_custom_list_items_truncated">Ipinapakita ang unang 200 aytem.</string>
     <plurals name="trakt_sync_imported_count">
         <item quantity="one">%1$d lokal na item na na-import.</item>

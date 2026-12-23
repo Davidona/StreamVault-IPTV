@@ -19,7 +19,7 @@
     <string name="nav_live_tv">Živé TV</string>
     <string name="notification_permission_recording_alert_required">Povolte oznámení pro StreamVault, abyste dostávali upozornění na selhání nahrávání.</string>
     <string name="notification_permission_reminder_required">Povolte oznámení pro StreamVault, abyste dostávali připomínky pořadů.</string>
-    <string name="player_action_cast">Obsazení</string>
+    <string name="player_action_cast">Vysílat</string>
     <string name="player_action_diagnostics">Diagnostika</string>
     <string name="player_action_format">Formát</string>
     <string name="player_action_group">Skupina</string>
@@ -54,7 +54,7 @@
     <string name="player_browse_guide_catchup">Procházet průvodce</string>
     <string name="player_buffering">Ukládání do vyrovnávací paměti...</string>
     <string name="player_cancel_scheduled_recording">Zrušit naplánované</string>
-    <string name="player_cast">Obsazení</string>
+    <string name="player_cast">Vysílat</string>
     <string name="player_catchup_badge">Dohánění</string>
     <string name="player_catchup_options">Zpětné přehrávání</string>
     <string name="player_channel_list_hint">Vyberte kanál pro okamžité naladění. Zpět zavře seznam.</string>
@@ -146,7 +146,7 @@
     <string name="player_pause">Pauza</string>
     <string name="player_picture_in_picture">Obraz v obraze</string>
     <string name="player_pip_short">PiP</string>
-    <string name="player_play">hrát</string>
+    <string name="player_play">Přehrát</string>
     <string name="player_playback_label">Přehrávání</string>
     <string name="player_playback_speed_title">Rychlost přehrávání</string>
     <string name="player_playback_speed_value">Rychlost %1$s</string>
@@ -190,7 +190,7 @@
     <string name="player_try_alternate_stream">Alternativní stream</string>
     <string name="player_type_channel_number">Zadejte číslo kanálu</string>
     <string name="player_type_movie">Film</string>
-    <string name="player_type_series">série</string>
+    <string name="player_type_series">Seriál</string>
     <string name="player_unmute">Zapnout zvuk</string>
     <string name="player_up_next">Dále</string>
     <string name="player_variants_short">Varianty</string>

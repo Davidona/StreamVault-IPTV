@@ -421,7 +421,7 @@
     <string name="nav_live_tv">Live tv</string>
     <string name="nav_movies">Film</string>
     <string name="nav_vod">VOD</string>
-    <string name="nav_series">Serie</string>
+    <string name="nav_series">Serier</string>
     <string name="settings_category_mode_protection">Lås / Lås op</string>
     <string name="settings_category_mode_visibility">Skjul / Vis</string>
     <string name="settings_category_protection_summary_title">Låseændringer gennemgås, før de træder i kraft</string>
@@ -476,7 +476,7 @@
     <string name="settings_sync_option_rebuild_index">Genopbyg indeks</string>
     <string name="settings_sync_option_tv">Synkroniser tv</string>
     <string name="settings_sync_option_movies">Synkroniser film</string>
-    <string name="settings_sync_option_series">Sync-serien</string>
+    <string name="settings_sync_option_series">Serier</string>
     <string name="settings_sync_option_epg">Synkroniser EPG</string>
     <string name="settings_capability_xtream_with_epg">Xtream-kilde med XMLTV-guide og fallback til on-demand-guide. Catch-up er tilgængelig, når udbyderen tilbyder replay-streams.</string>
     <string name="settings_capability_xtream_without_epg">Xtream-kilde med fallback til on-demand-guide. Catch-up afhænger af udbyderens replay-understøttelse.</string>
@@ -530,7 +530,7 @@
     <string name="nav_home">Hjem</string>
     <string name="settings_startup_first_favorite_live">Afspil første favoritkanal</string>
     <string name="settings_startup_last_watched_live">Afspil senest sete livekanal</string>
-    <string name="nav_epg">Vejledning</string>
+    <string name="nav_epg">Guide</string>
     <string name="nav_downloads">Downloads</string>
     <string name="nav_plugins">Plugins</string>
     <string name="nav_settings">Indstillinger</string>
@@ -552,7 +552,7 @@
     <string name="settings_provider_diagnostics_title">Udbyderdiagnostik</string>
     <string name="settings_diagnostic_live">Live</string>
     <string name="settings_diagnostic_movies">Film</string>
-    <string name="settings_diagnostic_series">Serie</string>
+    <string name="settings_diagnostic_series">Serier</string>
     <string name="settings_diagnostic_epg">EPG</string>
     <string name="settings_catalog_count_indexing">Indekserer</string>
     <string name="settings_diagnostic_status">Sidste synkroniseringsstatus: %1$s</string>

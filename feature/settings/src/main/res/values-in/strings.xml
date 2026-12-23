@@ -417,7 +417,7 @@
     <string name="nav_live_tv">siaran langsung</string>
     <string name="nav_movies">Film</string>
     <string name="nav_vod">VOD</string>
-    <string name="nav_series">Seri</string>
+    <string name="nav_series">Serial</string>
     <string name="settings_category_mode_protection">Kunci / Buka Kunci</string>
     <string name="settings_category_mode_visibility">Sembunyikan / Tampilkan</string>
     <string name="settings_category_protection_summary_title">Perubahan kunci ditinjau sebelum diterapkan</string>
@@ -472,7 +472,7 @@
     <string name="settings_sync_option_rebuild_index">Bangun Ulang Indeks</string>
     <string name="settings_sync_option_tv">Sinkronkan TV</string>
     <string name="settings_sync_option_movies">Sinkronkan Film</string>
-    <string name="settings_sync_option_series">Seri Sinkronisasi</string>
+    <string name="settings_sync_option_series">Serial</string>
     <string name="settings_sync_option_epg">Sinkronkan EPG</string>
     <string name="settings_capability_xtream_with_epg">Sumber Xtream dengan dukungan panduan XMLTV dan fallback panduan sesuai permintaan. Catch-up tersedia ketika penyedia memaparkan aliran replay.</string>
     <string name="settings_capability_xtream_without_epg">Sumber Xtream dengan panduan fallback sesuai permintaan. Pengejaran tergantung pada dukungan pemutaran ulang penyedia.</string>
@@ -523,7 +523,7 @@
     <string name="settings_speed_test_ethernet_applied">Menerapkan batas kualitas Ethernet yang direkomendasikan.</string>
     <string name="settings_history_cleared">Riwayat tontonan dan terkini dihapus</string>
     <string name="settings_pin_changed">PIN berhasil disimpan</string>
-    <string name="nav_home">Rumah</string>
+    <string name="nav_home">Beranda</string>
     <string name="settings_startup_first_favorite_live">Putar saluran favorit pertama</string>
     <string name="settings_startup_last_watched_live">Putar saluran langsung terakhir yang ditonton</string>
     <string name="nav_epg">Panduan</string>
@@ -546,9 +546,9 @@
     <string name="settings_timeout_validation">Masukkan nilai antara 2 dan 60 detik.</string>
     <string name="search_title">Cari</string>
     <string name="settings_provider_diagnostics_title">Diagnostik Penyedia</string>
-    <string name="settings_diagnostic_live">Hidup</string>
+    <string name="settings_diagnostic_live">Langsung</string>
     <string name="settings_diagnostic_movies">Film</string>
-    <string name="settings_diagnostic_series">Seri</string>
+    <string name="settings_diagnostic_series">Serial</string>
     <string name="settings_diagnostic_epg">EPG</string>
     <string name="settings_catalog_count_indexing">Pengindeksan</string>
     <string name="settings_diagnostic_status">Status sinkronisasi terakhir: %1$s</string>

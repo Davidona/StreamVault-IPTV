@@ -68,8 +68,8 @@
     <string name="trakt_custom_lists_delete">Видалити</string>
     <string name="trakt_custom_lists_delete_title">Видалити цей список Trakt?</string>
     <string name="trakt_custom_lists_delete_message">“%1$s” і всі його елементи буде видалено з вашого облікового запису Trakt.</string>
-    <string name="trakt_custom_lists_move_up">Перейти вгору</string>
-    <string name="trakt_custom_lists_move_down">Переміститися вниз</string>
+    <string name="trakt_custom_lists_move_up">Перемістити вгору</string>
+    <string name="trakt_custom_lists_move_down">Перемістити вниз</string>
     <string name="trakt_custom_list_items_truncated">Показано перші 200 елементів.</string>
     <plurals name="trakt_sync_imported_count">
         <item quantity="one">Імпортовано %1$d локальний елемент.</item>

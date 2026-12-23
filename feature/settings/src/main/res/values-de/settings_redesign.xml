@@ -65,8 +65,8 @@
     <string name="settings_epg_logo_supplier_only">Nur Anbieterlogos</string>
     <string name="settings_epg_logo_epg_only">Nur Guide-Logos</string>
     <string name="settings_epg_reset_shift">Zurücksetzen</string>
-    <string name="settings_epg_move_up">Bewegen Sie sich nach oben</string>
-    <string name="settings_epg_move_down">Bewegen Sie sich nach unten</string>
+    <string name="settings_epg_move_up">Nach oben</string>
+    <string name="settings_epg_move_down">Nach unten</string>
     <string name="settings_epg_timezone_hint">IANA-Zeitzone, UTC oder leer, um XMLTV-Offsets zu verwenden</string>
     <string name="settings_epg_source_name_hint">Quellenname</string>
     <string name="settings_epg_source_url_hint">XMLTV-URL oder lokale Datei</string>
@@ -109,8 +109,8 @@
     <string name="settings_combined_delete">Löschen</string>
     <string name="settings_combined_empty">Diese kombinierte Quelle enthält keine Anbieter. Fügen Sie mindestens einen Anbieter hinzu, bevor Sie sie verwenden.</string>
     <string name="settings_combined_all_disabled">Alle Anbieter in dieser kombinierten Quelle sind deaktiviert. Aktivieren Sie mindestens einen, um sie im Live-TV zu verwenden.</string>
-    <string name="settings_combined_move_up">Bewegen Sie sich nach oben</string>
-    <string name="settings_combined_move_down">Bewegen Sie sich nach unten</string>
+    <string name="settings_combined_move_up">Nach oben</string>
+    <string name="settings_combined_move_down">Nach unten</string>
     <string name="settings_combined_remove">Entfernen</string>
     <string name="settings_combined_rename_title">Benennen Sie die kombinierte Quelle um</string>
     <string name="settings_combined_rename_description">Aktualisieren Sie den in den Live-TV- und Anbietereinstellungen angezeigten Namen.</string>
@@ -142,7 +142,7 @@
     <string name="settings_recording_items_count">%1$d von %2$d-Aufnahmen</string>
     <string name="settings_recording_filter_all">Alle</string>
     <string name="settings_recording_search_hint">Aufnahmen suchen</string>
-    <string name="settings_recording_play">Spielen</string>
+    <string name="settings_recording_play">Abspielen</string>
     <string name="settings_provider_delete_title">Anbieter löschen</string>
     <string name="settings_provider_delete_description">%1$s löschen? Dadurch werden die Kanäle, Programme und Synchronisierungsdaten dauerhaft entfernt. Fertige Aufnahmen bleiben erhalten, geplante Aufnahmen werden entfernt.</string>
     <string name="settings_restore_job_status">Stellen Sie %1$s · %2$s wieder her</string>

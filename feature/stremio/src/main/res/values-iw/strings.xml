@@ -8,7 +8,7 @@
     <string name="stremio_browse_title">עיון בקטלוגים של Stremio</string>
     <string name="stremio_browse_hint">סרטים, סדרות וטלוויזיה בשידור חי מהתוספים שלך</string>
     <string name="stremio_media_movies">סרטים</string>
-    <string name="stremio_media_series">סדרה</string>
+    <string name="stremio_media_series">סדרות</string>
     <string name="stremio_media_tv">טלוויזיה בשידור חי</string>
     <string name="stremio_continue_watching">המשך לצפות</string>
     <string name="stremio_cancel">בטל</string>

@@ -29,7 +29,7 @@
   <string name="badge_recording">REC</string>
   <string name="badge_saved">ZAPISANE</string>
   <string name="badge_scheduled">SCHED</string>
-  <string name="badge_series">SERIA</string>
+  <string name="badge_series">SERIAL</string>
   <string name="card_live_badge">NA ŻYWO</string>
   <string name="card_locked_channel">Zablokowany kanał</string>
   <string name="cast_button_label">Przesyłaj</string>
@@ -191,7 +191,7 @@
   <string name="favorites_content_type_episode">Odcinek</string>
   <string name="favorites_content_type_episode_format">Odcinek S%1$dE%2$d</string>
   <string name="favorites_content_type_live">Na żywo</string>
-  <string name="favorites_content_type_series">Seria</string>
+  <string name="favorites_content_type_series">Seriale</string>
   <string name="favorites_continue_short">Wznów</string>
   <string name="favorites_continue_subtitle">Zbieraj niedokończone filmy i seriale z zapisanego centrum.</string>
   <string name="favorites_continue_title">Kontynuuj oglądanie</string>
@@ -295,10 +295,10 @@
   <string name="multiview_add_to_split">Dodaj do podzielonego ekranu</string>
   <string name="multiview_queued">Na podzielonym ekranie</string>
   <string name="nav_epg">Przewodnik</string>
-  <string name="nav_home">Dom</string>
+  <string name="nav_home">Start</string>
   <string name="nav_live_tv">Telewizja na żywo</string>
   <string name="nav_movies">Filmy</string>
-  <string name="nav_series">Seria</string>
+  <string name="nav_series">Seriale</string>
   <string name="nav_settings">Ustawienia</string>
   <string name="nav_vod">VOD</string>
   <string name="pin_dialog_cancel">Anuluj</string>
@@ -346,7 +346,7 @@
   <string name="search_catalog_downloaded_only">Tylko pobrane elementy. Zbuduj pełny indeks wyszukiwania, aby przeszukać cały katalog portalu.</string>
   <string name="search_catalog_indexing">Trwa budowanie pełnego indeksu wyszukiwania. Wyniki są nadal częściowe.</string>
   <string name="search_catalog_truncated">Katalog portalu został obcięty. Wyniki mogą być niepełne.</string>
-  <string name="search_clear_history">Jasne</string>
+  <string name="search_clear_history">Wyczyść</string>
   <string name="search_command_subtitle">Zacznij od tytułu, słowa kluczowego, nazwy kanału lub serialu. Wyniki pozostają pogrupowane, aby szybko nawigować pilotem.</string>
   <string name="search_error_subtitle">Niektóre wyniki nie mogły zostać załadowane. Spróbuj ponownie.</string>
   <string name="search_error_title">Wyszukiwanie niedostępne</string>
@@ -364,7 +364,7 @@
   <string name="search_results_count">%1$s %2$d</string>
   <string name="search_results_count_capped">%1$s &#x2066;%2$d+&#x2069;</string>
   <string name="search_screen_subtitle">Znajdź kanały, filmy i seriale bez opuszczania telewizora.</string>
-  <string name="search_series">Seria</string>
+  <string name="search_series">Seriale</string>
   <string name="search_title">Szukaj</string>
   <string name="search_type_to_search">Wpisz co najmniej 2 znaki, aby wyszukać</string>
   <string name="series_categories_title">Kategorie</string>

@@ -191,7 +191,7 @@
   <string name="favorites_content_type_episode">Avsnitt</string>
   <string name="favorites_content_type_episode_format">Avsnitt S%1$d E%2$d</string>
   <string name="favorites_content_type_live">Live</string>
-  <string name="favorites_content_type_series">Serie</string>
+  <string name="favorites_content_type_series">Serier</string>
   <string name="favorites_continue_short">Återuppta</string>
   <string name="favorites_continue_subtitle">Plocka upp oavslutade filmer och serier från det sparade navet.</string>
   <string name="favorites_continue_title">Fortsätt titta</string>
@@ -298,7 +298,7 @@
   <string name="nav_home">Hem</string>
   <string name="nav_live_tv">Live-TV</string>
   <string name="nav_movies">Filmer</string>
-  <string name="nav_series">Serie</string>
+  <string name="nav_series">Serier</string>
   <string name="nav_settings">Inställningar</string>
   <string name="nav_vod">VOD</string>
   <string name="pin_dialog_cancel">Avbryt</string>
@@ -364,7 +364,7 @@
   <string name="search_results_count">%1$s %2$d</string>
   <string name="search_results_count_capped">%1$s &#x2066;%2$d+&#x2069;</string>
   <string name="search_screen_subtitle">Hitta kanaler, filmer och serier utan att lämna TV-flödet.</string>
-  <string name="search_series">Serie</string>
+  <string name="search_series">Serier</string>
   <string name="search_title">Sök</string>
   <string name="search_type_to_search">Skriv minst 2 tecken för att söka</string>
   <string name="series_categories_title">Kategorier</string>

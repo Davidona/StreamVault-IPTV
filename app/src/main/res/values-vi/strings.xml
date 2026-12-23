@@ -4,8 +4,8 @@
     <string name="nav_home">Trang chủ</string>
     <string name="nav_live_tv">TV trực tiếp</string>
     <string name="nav_movies">Phim</string>
-    <string name="nav_series">loạt</string>
-    <string name="nav_epg">Hướng dẫn</string>
+    <string name="nav_series">Phim bộ</string>
+    <string name="nav_epg">Lịch phát sóng</string>
     <string name="nav_settings">Cài đặt</string>
     <string name="welcome_enter_app">Vào ứng dụng</string>
     <string name="welcome_manage_providers">Quản lý nhà cung cấp</string>

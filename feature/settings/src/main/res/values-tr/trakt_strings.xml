@@ -68,8 +68,8 @@
     <string name="trakt_custom_lists_delete">Kaldır Sil</string>
     <string name="trakt_custom_lists_delete_title">Bu Trakt listesi silinsin mi?</string>
     <string name="trakt_custom_lists_delete_message">“%1$s” ve tüm öğeleri Trakt hesabınızdan silinecektir.</string>
-    <string name="trakt_custom_lists_move_up">Yukarı git</string>
-    <string name="trakt_custom_lists_move_down">Aşağı git</string>
+    <string name="trakt_custom_lists_move_up">Yukarı taşı</string>
+    <string name="trakt_custom_lists_move_down">Aşağı taşı</string>
     <string name="trakt_custom_list_items_truncated">İlk 200 öğe gösteriliyor.</string>
     <plurals name="trakt_sync_imported_count">
         <item quantity="one">%1$d yerel öğe içe aktarıldı.</item>

@@ -142,7 +142,7 @@
     <string name="settings_recording_items_count">%2$d 录音的 %1$d</string>
     <string name="settings_recording_filter_all">全部</string>
     <string name="settings_recording_search_hint">搜索录音</string>
-    <string name="settings_recording_play">玩</string>
+    <string name="settings_recording_play">播放</string>
     <string name="settings_provider_delete_title">删除提供商</string>
     <string name="settings_provider_delete_description">删除%1$s？这将永久删除其频道、节目和同步数据。已完成的录制会保留，已预约的录制会被移除。</string>
     <string name="settings_restore_job_status">恢复%1$s·%2$s</string>

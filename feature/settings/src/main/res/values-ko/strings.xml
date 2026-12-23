@@ -472,7 +472,7 @@
     <string name="settings_sync_option_rebuild_index">인덱스 재구축</string>
     <string name="settings_sync_option_tv">TV 동기화</string>
     <string name="settings_sync_option_movies">영화 동기화</string>
-    <string name="settings_sync_option_series">동기화 시리즈</string>
+    <string name="settings_sync_option_series">시리즈</string>
     <string name="settings_sync_option_epg">EPG 동기화</string>
     <string name="settings_capability_xtream_with_epg">XMLTV 가이드 지원 및 주문형 가이드 대체 기능을 갖춘 Xtream 소스. 공급자가 재생 스트림을 공개하면 따라잡기가 가능합니다.</string>
     <string name="settings_capability_xtream_without_epg">주문형 가이드 폴백이 포함된 Xtream 소스. 따라잡기는 공급자 재생 지원에 따라 다릅니다.</string>

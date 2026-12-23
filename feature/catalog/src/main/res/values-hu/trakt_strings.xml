@@ -32,7 +32,7 @@
     <string name="trakt_custom_lists_back">Vissza a listákhoz</string>
     <string name="trakt_custom_lists_choose_item">Válassza ki, mit szeretne hozzáadni vagy eltávolítani</string>
     <string name="trakt_custom_lists_movies">Film</string>
-    <string name="trakt_custom_lists_series">Sorozat</string>
+    <string name="trakt_custom_lists_series">Sorozatok</string>
     <string name="trakt_custom_lists_seasons_count">Évszakok (%1$d)</string>
     <string name="trakt_custom_lists_episodes_count">Epizódok (%1$d)</string>
     <string name="trakt_custom_lists_change_item">Cím módosítása</string>

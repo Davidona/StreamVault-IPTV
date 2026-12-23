@@ -66,8 +66,8 @@
     <string name="settings_epg_logo_supplier_only">לוגו ספק בלבד</string>
     <string name="settings_epg_logo_epg_only">לוגו מדריך בלבד</string>
     <string name="settings_epg_reset_shift">אפס</string>
-    <string name="settings_epg_move_up">לזוז למעלה</string>
-    <string name="settings_epg_move_down">לזוז למטה</string>
+    <string name="settings_epg_move_up">העברה למעלה</string>
+    <string name="settings_epg_move_down">העברה למטה</string>
     <string name="settings_epg_timezone_hint">אזור זמן של IANA, UTC או ריק כדי להשתמש בקיזוז XMLTV</string>
     <string name="settings_epg_source_name_hint">שם המקור</string>
     <string name="settings_epg_source_url_hint">כתובת URL של XMLTV או קובץ מקומי</string>
@@ -110,8 +110,8 @@
     <string name="settings_combined_delete">מחק</string>
     <string name="settings_combined_empty">למקור משולב זה אין ספקים. הוסף לפחות ספק אחד לפני השימוש בו.</string>
     <string name="settings_combined_all_disabled">כל הספקים במקור משולב זה מושבתים. הפעל לפחות אחד כדי להשתמש בו ב-Live TV.</string>
-    <string name="settings_combined_move_up">לזוז למעלה</string>
-    <string name="settings_combined_move_down">לזוז למטה</string>
+    <string name="settings_combined_move_up">העברה למעלה</string>
+    <string name="settings_combined_move_down">העברה למטה</string>
     <string name="settings_combined_remove">הסר</string>
     <string name="settings_combined_rename_title">שנה את שם המקור המשולב</string>
     <string name="settings_combined_rename_description">עדכן את השם המוצג בהגדרות הטלוויזיה בשידור חי וספק.</string>
@@ -143,7 +143,7 @@
     <string name="settings_recording_items_count">%1$d של הקלטות %2$d</string>
     <string name="settings_recording_filter_all">הכל</string>
     <string name="settings_recording_search_hint">חפש הקלטות</string>
-    <string name="settings_recording_play">שחק</string>
+    <string name="settings_recording_play">נגן</string>
     <string name="settings_provider_delete_title">מחק ספק</string>
     <string name="settings_provider_delete_description">למחוק את %1$s? פעולה זו מסירה לצמיתות את הערוצים, התוכניות ונתוני הסנכרון שלו. הקלטות שהסתיימו נשמרות; הקלטות מתוזמנות מוסרות.</string>
     <string name="settings_restore_job_status">שחזר את %1$s · %2$s</string>

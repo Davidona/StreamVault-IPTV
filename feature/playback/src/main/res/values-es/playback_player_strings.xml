@@ -17,7 +17,7 @@
     <string name="nav_live_tv">TV en vivo</string>
     <string name="notification_permission_recording_alert_required">Habilita las notificaciones de StreamVault para recibir alertas de errores de grabación.</string>
     <string name="notification_permission_reminder_required">Habilita las notificaciones de StreamVault para recibir recordatorios de programas.</string>
-    <string name="player_action_cast">Elenco</string>
+    <string name="player_action_cast">Transmitir</string>
     <string name="player_action_diagnostics">Diagnóstico</string>
     <string name="player_action_format">Formato</string>
     <string name="player_action_group">grupo</string>
@@ -52,7 +52,7 @@
     <string name="player_browse_guide_catchup">Ver guía</string>
     <string name="player_buffering">Almacenamiento en búfer...</string>
     <string name="player_cancel_scheduled_recording">Cancelar programado</string>
-    <string name="player_cast">Elenco</string>
+    <string name="player_cast">Transmitir</string>
     <string name="player_catchup_badge">ponerse al día</string>
     <string name="player_catchup_options">Ponerse al día</string>
     <string name="player_channel_list_hint">Seleccione un canal para sintonizarlo al instante. Atrás cierra la lista.</string>
@@ -144,13 +144,13 @@
     <string name="player_pause">Pausa</string>
     <string name="player_picture_in_picture">Imagen en imagen</string>
     <string name="player_pip_short">imagen</string>
-    <string name="player_play">Jugar</string>
+    <string name="player_play">Reproducir</string>
     <string name="player_playback_label">Reproducción</string>
     <string name="player_playback_speed_title">Velocidad de reproducción</string>
     <string name="player_playback_speed_value">Velocidad %1$s</string>
     <string name="player_quality_short">Calidad</string>
     <string name="player_recent_channels">Reciente</string>
-    <string name="player_record">Registro</string>
+    <string name="player_record">Grabar</string>
     <string name="player_record_now">Grabar ahora</string>
     <string name="player_record_options">Grabación</string>
     <string name="player_recording_badge">Grabando</string>

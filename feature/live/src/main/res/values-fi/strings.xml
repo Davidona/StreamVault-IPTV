@@ -93,7 +93,7 @@
     <string name="badge_catch_up">OTA KIINNI</string>
     <string name="badge_moving">LIIKKUVA</string>
     <string name="badge_saved">TALLENNETTU</string>
-    <string name="card_live_badge">LÄHES</string>
+    <string name="card_live_badge">SUORA</string>
     <string name="home_add_favorites_hint">Lisää kanavia suosikkeihin nähdäksesi ne täällä</string>
     <string name="home_add_first_provider">Lisää ensimmäinen palveluntarjoajasi</string>
     <string name="home_add_first_provider_subtitle">Määritä palveluntarjoaja ladataksesi live-kanavia, elokuvia, sarjoja ja ohjelmaopasta.</string>

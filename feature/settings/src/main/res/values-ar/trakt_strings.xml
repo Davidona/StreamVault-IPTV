@@ -68,8 +68,8 @@
     <string name="trakt_custom_lists_delete">حذف</string>
     <string name="trakt_custom_lists_delete_title">هل تريد حذف قائمة Trakt هذه؟</string>
     <string name="trakt_custom_lists_delete_message">سيتم حذف "%1$s" وجميع عناصره من حساب Trakt الخاص بك.</string>
-    <string name="trakt_custom_lists_move_up">تحرك للأعلى</string>
-    <string name="trakt_custom_lists_move_down">تحرك للأسفل</string>
+    <string name="trakt_custom_lists_move_up">نقل لأعلى</string>
+    <string name="trakt_custom_lists_move_down">نقل لأسفل</string>
     <string name="trakt_custom_list_items_truncated">عرض أول 200 عنصر.</string>
     <plurals name="trakt_sync_imported_count">
         <item quantity="one">تم استيراد العنصر المحلي %1$d.</item>

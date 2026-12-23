@@ -142,7 +142,7 @@
     <string name="settings_recording_items_count">%1$d de gravações %2$d</string>
     <string name="settings_recording_filter_all">Todos</string>
     <string name="settings_recording_search_hint">Pesquisar gravações</string>
-    <string name="settings_recording_play">Jogar</string>
+    <string name="settings_recording_play">Reproduzir</string>
     <string name="settings_provider_delete_title">Excluir provedor</string>
     <string name="settings_provider_delete_description">Excluir %1$s? Isso remove permanentemente seus canais, programas e dados de sincronização. As gravações concluídas são mantidas; as gravações agendadas são removidas.</string>
     <string name="settings_restore_job_status">Restaurar %1$s · %2$s</string>

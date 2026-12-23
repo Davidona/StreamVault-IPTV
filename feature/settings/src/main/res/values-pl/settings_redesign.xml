@@ -67,7 +67,7 @@
     <string name="settings_epg_logo_supplier_only">Tylko logo dostawcy</string>
     <string name="settings_epg_logo_epg_only">Tylko logo przewodnika</string>
     <string name="settings_epg_reset_shift">Zresetuj</string>
-    <string name="settings_epg_move_up">Przesuń się w górę</string>
+    <string name="settings_epg_move_up">Przesuń w górę</string>
     <string name="settings_epg_move_down">Przesuń w dół</string>
     <string name="settings_epg_timezone_hint">Strefa czasowa IANA, UTC lub puste, aby użyć przesunięć XMLTV</string>
     <string name="settings_epg_source_name_hint">Nazwa źródła</string>
@@ -111,7 +111,7 @@
     <string name="settings_combined_delete">Usuń</string>
     <string name="settings_combined_empty">To połączone źródło nie ma żadnych dostawców. Dodaj co najmniej jednego dostawcę, zanim go użyjesz.</string>
     <string name="settings_combined_all_disabled">Wszyscy dostawcy w tym połączonym źródle są wyłączeni. Włącz co najmniej jednego, aby używać go w Telewizji na żywo.</string>
-    <string name="settings_combined_move_up">Przesuń się w górę</string>
+    <string name="settings_combined_move_up">Przesuń w górę</string>
     <string name="settings_combined_move_down">Przesuń w dół</string>
     <string name="settings_combined_remove">Usuń</string>
     <string name="settings_combined_rename_title">Zmień nazwę połączonego źródła</string>
@@ -144,7 +144,7 @@
     <string name="settings_recording_items_count">Nagrania %1$d z %2$d</string>
     <string name="settings_recording_filter_all">Wszystko</string>
     <string name="settings_recording_search_hint">Wyszukaj nagrania</string>
-    <string name="settings_recording_play">Zagraj</string>
+    <string name="settings_recording_play">Odtwórz</string>
     <string name="settings_provider_delete_title">Usuń dostawcę</string>
     <string name="settings_provider_delete_description">Usunąć %1$s? Spowoduje to trwałe usunięcie kanałów, programów i danych synchronizacji. Ukończone nagrania zostaną zachowane, a zaplanowane usunięte.</string>
     <string name="settings_restore_job_status">Przywróć %1$s · %2$s</string>

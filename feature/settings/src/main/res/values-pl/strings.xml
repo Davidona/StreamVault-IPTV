@@ -417,7 +417,7 @@
     <string name="nav_live_tv">Telewizja na żywo</string>
     <string name="nav_movies">Filmy</string>
     <string name="nav_vod">VOD</string>
-    <string name="nav_series">Seria</string>
+    <string name="nav_series">Seriale</string>
     <string name="settings_category_mode_protection">Zablokuj / Odblokuj</string>
     <string name="settings_category_mode_visibility">Ukryj / Pokaż</string>
     <string name="settings_category_protection_summary_title">Zmiany blokad są sprawdzane przed zastosowaniem</string>
@@ -472,7 +472,7 @@
     <string name="settings_sync_option_rebuild_index">Odbuduj indeks</string>
     <string name="settings_sync_option_tv">Synchronizuj telewizor</string>
     <string name="settings_sync_option_movies">Synchronizuj filmy</string>
-    <string name="settings_sync_option_series">Seria synchronizacji</string>
+    <string name="settings_sync_option_series">Seriale</string>
     <string name="settings_sync_option_epg">Synchronizuj EPG</string>
     <string name="settings_capability_xtream_with_epg">Źródło Xtream z obsługą przewodnika XMLTV i rezerwowym przewodnikiem na żądanie. Nadrabianie zaległości jest dostępne, gdy dostawca udostępnia strumienie powtórek.</string>
     <string name="settings_capability_xtream_without_epg">Źródło Xtream z rezerwowym przewodnikiem na żądanie. Nadrobienie zaległości zależy od obsługi odtwarzania przez dostawcę.</string>
@@ -523,7 +523,7 @@
     <string name="settings_speed_test_ethernet_applied">Zastosowano zalecane ograniczenie jakości Ethernet.</string>
     <string name="settings_history_cleared">Historia oglądania i najnowsze filmy zostały usunięte</string>
     <string name="settings_pin_changed">Kod PIN został pomyślnie zapisany</string>
-    <string name="nav_home">Dom</string>
+    <string name="nav_home">Start</string>
     <string name="settings_startup_first_favorite_live">Odtwórz pierwszy ulubiony kanał</string>
     <string name="settings_startup_last_watched_live">Odtwórz ostatnio oglądany kanał na żywo</string>
     <string name="nav_epg">Przewodnik</string>
@@ -548,7 +548,7 @@
     <string name="settings_provider_diagnostics_title">Diagnostyka dostawcy</string>
     <string name="settings_diagnostic_live">Na żywo</string>
     <string name="settings_diagnostic_movies">Filmy</string>
-    <string name="settings_diagnostic_series">Seria</string>
+    <string name="settings_diagnostic_series">Seriale</string>
     <string name="settings_diagnostic_epg">EPG</string>
     <string name="settings_catalog_count_indexing">Indeksowanie</string>
     <string name="settings_diagnostic_status">Stan ostatniej synchronizacji: %1$s</string>

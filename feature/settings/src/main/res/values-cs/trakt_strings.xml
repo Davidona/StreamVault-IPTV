@@ -68,7 +68,7 @@
     <string name="trakt_custom_lists_delete">Smazat</string>
     <string name="trakt_custom_lists_delete_title">Smazat tento seznam Trakt?</string>
     <string name="trakt_custom_lists_delete_message">„%1$s“ a všechny jeho položky budou odstraněny z vašeho účtu Trakt.</string>
-    <string name="trakt_custom_lists_move_up">Přejít nahoru</string>
+    <string name="trakt_custom_lists_move_up">Posunout nahoru</string>
     <string name="trakt_custom_lists_move_down">Posunout dolů</string>
     <string name="trakt_custom_list_items_truncated">Zobrazuje se prvních 200 položek.</string>
     <plurals name="trakt_sync_imported_count">

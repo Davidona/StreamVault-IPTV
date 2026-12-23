@@ -417,7 +417,7 @@
     <string name="nav_live_tv">Live-TV</string>
     <string name="nav_movies">Filme</string>
     <string name="nav_vod">VOD</string>
-    <string name="nav_series">Serie</string>
+    <string name="nav_series">Serien</string>
     <string name="settings_category_mode_protection">Sperren / Entsperren</string>
     <string name="settings_category_mode_visibility">Ausblenden / Einblenden</string>
     <string name="settings_category_protection_summary_title">Sperränderungen werden vor der Veröffentlichung geprüft</string>
@@ -472,7 +472,7 @@
     <string name="settings_sync_option_rebuild_index">Index neu erstellen</string>
     <string name="settings_sync_option_tv">TV synchronisieren</string>
     <string name="settings_sync_option_movies">Filme synchronisieren</string>
-    <string name="settings_sync_option_series">Synchronisierungsserie</string>
+    <string name="settings_sync_option_series">Serien</string>
     <string name="settings_sync_option_epg">EPG synchronisieren</string>
     <string name="settings_capability_xtream_with_epg">Xtream-Quelle mit XMLTV-Programmführer und Fallback auf den On-Demand-Guide. Catch-up ist verfügbar, wenn der Anbieter Replay-Streams bereitstellt.</string>
     <string name="settings_capability_xtream_without_epg">Xtream-Quelle mit Fallback auf den On-Demand-Guide. Catch-up hängt von der Replay-Unterstützung des Anbieters ab.</string>
@@ -523,10 +523,10 @@
     <string name="settings_speed_test_ethernet_applied">Empfohlene Ethernet-Qualitätsgrenze angewendet.</string>
     <string name="settings_history_cleared">Wiedergabeverlauf und zuletzt verwendete Inhalte gelöscht</string>
     <string name="settings_pin_changed">PIN erfolgreich gespeichert</string>
-    <string name="nav_home">Zuhause</string>
+    <string name="nav_home">Start</string>
     <string name="settings_startup_first_favorite_live">Ersten Favoritenkanal abspielen</string>
     <string name="settings_startup_last_watched_live">Zuletzt gesehenen Live-Kanal abspielen</string>
-    <string name="nav_epg">Leitfaden</string>
+    <string name="nav_epg">Programm</string>
     <string name="nav_downloads">Downloads</string>
     <string name="nav_plugins">Plugins</string>
     <string name="nav_settings">Einstellungen</string>
@@ -546,9 +546,9 @@
     <string name="settings_timeout_validation">Geben Sie einen Wert zwischen 2 und 60 Sekunden ein.</string>
     <string name="search_title">Suchen</string>
     <string name="settings_provider_diagnostics_title">Anbieterdiagnose</string>
-    <string name="settings_diagnostic_live">Lebe</string>
+    <string name="settings_diagnostic_live">Live</string>
     <string name="settings_diagnostic_movies">Filme</string>
-    <string name="settings_diagnostic_series">Serie</string>
+    <string name="settings_diagnostic_series">Serien</string>
     <string name="settings_diagnostic_epg">EPG</string>
     <string name="settings_catalog_count_indexing">Indizierung</string>
     <string name="settings_diagnostic_status">Letzter Synchronisierungsstatus: %1$s</string>

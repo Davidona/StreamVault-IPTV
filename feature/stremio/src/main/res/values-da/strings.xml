@@ -8,7 +8,7 @@
     <string name="stremio_browse_title">Gennemse Stremio-kataloger</string>
     <string name="stremio_browse_hint">Film, serier og live-tv fra dine tilføjelser</string>
     <string name="stremio_media_movies">Film</string>
-    <string name="stremio_media_series">Serie</string>
+    <string name="stremio_media_series">Serier</string>
     <string name="stremio_media_tv">Live-tv</string>
     <string name="stremio_continue_watching">Fortsæt med at se</string>
     <string name="stremio_cancel">Annuller</string>
@@ -84,7 +84,7 @@
     <string name="stremio_item_no_stream_addons">Ingen aktiveret tilføjelse understøtter streams for dette element-id.</string>
     <string name="stremio_item_no_streams">Ingen streams blev fundet.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>
-    <string name="stremio_item_play">Spil</string>
+    <string name="stremio_item_play">Afspil</string>
     <string name="stremio_stream_kind_direct">Direkte</string>
     <string name="stremio_stream_kind_torrent">Torrent</string>
     <string name="stremio_stream_kind_youtube">YouTube</string>

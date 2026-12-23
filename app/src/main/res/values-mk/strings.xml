@@ -3,7 +3,7 @@
     <string name="app_name">StreamVault</string>
 
 
-    <string name="nav_home">Дома</string>
+    <string name="nav_home">Почетна</string>
     <string name="nav_live_tv">ТВ во живо</string>
     <string name="nav_movies">Филмови</string>
     <string name="nav_series">Серии</string>
@@ -346,7 +346,7 @@
     <string name="exit_press_back_again">Притиснете назад повторно за да излезете</string>
     <string name="nav_close_app">Затвори ја апликацијата</string>
     <string name="nav_live_tv_short">ТВ во живо</string>
-    <string name="nav_home_short">Дома</string>
+    <string name="nav_home_short">Почетна</string>
     <string name="nav_movies_short">Филмови</string>
     <string name="refresh_status_channels">Се освежуваат каналите</string>
     <string name="refresh_status_movies">Се освежуваат филмовите</string>

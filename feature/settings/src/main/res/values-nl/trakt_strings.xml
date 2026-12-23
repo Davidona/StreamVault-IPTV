@@ -18,7 +18,7 @@
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Verbind uw Trakt-account en synchroniseer de bekeken geschiedenis.</string>
     <string name="trakt_connect">Sluit Trakt</string>
-    <string name="trakt_disconnect">aan Ontkoppel</string>
+    <string name="trakt_disconnect">Ontkoppelen</string>
     <string name="trakt_connected">Verbonden</string>
     <string name="trakt_disconnected">Verbinding verbroken</string>
     <string name="trakt_refresh_profile">Profiel vernieuwen</string>

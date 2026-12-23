@@ -527,7 +527,7 @@
     <string name="settings_speed_test_ethernet_applied">Käytettiin suositeltua Ethernet-laaturajoitusta.</string>
     <string name="settings_history_cleared">Katseluhistoria ja viimeaikaiset tapahtumat tyhjennetty</string>
     <string name="settings_pin_changed">PIN-koodi tallennettu onnistuneesti</string>
-    <string name="nav_home">Kotiin</string>
+    <string name="nav_home">Etusivu</string>
     <string name="settings_startup_first_favorite_live">Toista ensimmäinen suosikkikanava</string>
     <string name="settings_startup_last_watched_live">Toista viimeksi katsottu live-kanava</string>
     <string name="nav_epg">Opas</string>

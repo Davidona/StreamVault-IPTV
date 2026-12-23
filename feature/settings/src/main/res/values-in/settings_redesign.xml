@@ -65,7 +65,7 @@
     <string name="settings_epg_logo_supplier_only">Hanya logo penyedia</string>
     <string name="settings_epg_logo_epg_only">Logo panduan saja</string>
     <string name="settings_epg_reset_shift">Setel ulang</string>
-    <string name="settings_epg_move_up">Naik</string>
+    <string name="settings_epg_move_up">Pindah ke atas</string>
     <string name="settings_epg_move_down">Pindah ke bawah</string>
     <string name="settings_epg_timezone_hint">Zona waktu IANA, UTC, atau kosong untuk menggunakan offset XMLTV</string>
     <string name="settings_epg_source_name_hint">Nama sumber</string>
@@ -109,7 +109,7 @@
     <string name="settings_combined_delete">Hapus</string>
     <string name="settings_combined_empty">Sumber gabungan ini tidak memiliki penyedia. Tambahkan setidaknya satu penyedia sebelum menggunakannya.</string>
     <string name="settings_combined_all_disabled">Semua penyedia di sumber gabungan ini dinonaktifkan. Aktifkan setidaknya satu untuk menggunakannya di TV Langsung.</string>
-    <string name="settings_combined_move_up">Naik</string>
+    <string name="settings_combined_move_up">Pindah ke atas</string>
     <string name="settings_combined_move_down">Pindah ke bawah</string>
     <string name="settings_combined_remove">Hapus</string>
     <string name="settings_combined_rename_title">Ganti nama sumber gabungan</string>
@@ -142,7 +142,7 @@
     <string name="settings_recording_items_count">%1$d dari rekaman %2$d</string>
     <string name="settings_recording_filter_all">Semua</string>
     <string name="settings_recording_search_hint">Cari rekaman</string>
-    <string name="settings_recording_play">Mainkan</string>
+    <string name="settings_recording_play">Putar</string>
     <string name="settings_provider_delete_title">Hapus penyedia</string>
     <string name="settings_provider_delete_description">Hapus %1$s? Tindakan ini akan menghapus saluran, program, dan data sinkronisasi secara permanen. Rekaman yang sudah selesai tetap disimpan; rekaman terjadwal dihapus.</string>
     <string name="settings_restore_job_status">Pulihkan %1$s · %2$s</string>

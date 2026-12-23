@@ -34,7 +34,7 @@
     <string name="add_group_reorder_title">Изменить порядок</string>
     <string name="add_group_move_up">Вверх</string>
     <string name="add_group_move_down">Вниз</string>
-    <string name="card_live_badge">ЖИТЬ</string>
+    <string name="card_live_badge">ЭФИР</string>
     <string name="card_locked">Заблокировано</string>
     <string name="live_source_label">ИСТОЧНИК</string>
     <string name="live_source_filter_label">Фильтр плейлиста</string>

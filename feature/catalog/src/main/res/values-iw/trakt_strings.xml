@@ -32,7 +32,7 @@
     <string name="trakt_custom_lists_back">חזרה לרשימות</string>
     <string name="trakt_custom_lists_choose_item">בחר מה להוסיף או להסיר</string>
     <string name="trakt_custom_lists_movies">סרט</string>
-    <string name="trakt_custom_lists_series">סדרה</string>
+    <string name="trakt_custom_lists_series">סדרות</string>
     <string name="trakt_custom_lists_seasons_count">עונות (%1$d)</string>
     <string name="trakt_custom_lists_episodes_count">פרקים (%1$d)</string>
     <string name="trakt_custom_lists_change_item">שנה כותרת</string>

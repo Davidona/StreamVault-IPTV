@@ -5,7 +5,7 @@
   <string name="welcome_loading_title">Đang chuẩn bị thư viện của bạn</string>
   <string name="sync_section_live">Trực tiếp</string>
   <string name="sync_section_vod">VOD</string>
-  <string name="sync_section_series">Series</string>
+  <string name="sync_section_series">Phim bộ</string>
   <string name="sync_items_indexed_format">Đã chuẩn bị %1$d mục</string>
   <string name="welcome_tagline">IPTV cao cấp cho phòng khách</string>
   <string name="welcome_subtitle">Thư giãn với kênh trực tiếp, xem lại, phim và series với trải nghiệm Android TV chính chủ.</string>

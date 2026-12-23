@@ -66,8 +66,8 @@
     <string name="settings_epg_logo_supplier_only">Doar siglele furnizorului</string>
     <string name="settings_epg_logo_epg_only">Doar logo-uri ghid</string>
     <string name="settings_epg_reset_shift">Resetați</string>
-    <string name="settings_epg_move_up">Mișcă-te în sus</string>
-    <string name="settings_epg_move_down">Deplasați-vă în jos</string>
+    <string name="settings_epg_move_up">Mută în sus</string>
+    <string name="settings_epg_move_down">Mută în jos</string>
     <string name="settings_epg_timezone_hint">Fus orar IANA, UTC sau gol pentru a utiliza compensații XMLTV</string>
     <string name="settings_epg_source_name_hint">Numele sursei</string>
     <string name="settings_epg_source_url_hint">URL XMLTV sau fișier local</string>
@@ -110,8 +110,8 @@
     <string name="settings_combined_delete">Ștergeți</string>
     <string name="settings_combined_empty">Această sursă combinată nu are furnizori. Adăugați cel puțin un furnizor înainte de a o folosi.</string>
     <string name="settings_combined_all_disabled">Toți furnizorii din această sursă combinată sunt dezactivați. Activați cel puțin unul pentru a o folosi în TV în direct.</string>
-    <string name="settings_combined_move_up">Mișcă-te în sus</string>
-    <string name="settings_combined_move_down">Deplasați-vă în jos</string>
+    <string name="settings_combined_move_up">Mută în sus</string>
+    <string name="settings_combined_move_down">Mută în jos</string>
     <string name="settings_combined_remove">Eliminați</string>
     <string name="settings_combined_rename_title">Redenumiți sursa combinată</string>
     <string name="settings_combined_rename_description">Actualizați numele afișat în Live TV și setările furnizorului.</string>
@@ -143,7 +143,7 @@
     <string name="settings_recording_items_count">%1$d a înregistrărilor %2$d</string>
     <string name="settings_recording_filter_all">Toate</string>
     <string name="settings_recording_search_hint">Căutați înregistrări</string>
-    <string name="settings_recording_play">Joacă</string>
+    <string name="settings_recording_play">Redă</string>
     <string name="settings_provider_delete_title">Ștergeți furnizorul</string>
     <string name="settings_provider_delete_description">Ștergeți %1$s? Aceasta elimină definitiv canalele, programele și datele de sincronizare. Înregistrările finalizate sunt păstrate; cele programate sunt eliminate.</string>
     <string name="settings_restore_job_status">Restaurați %1$s · %2$s</string>

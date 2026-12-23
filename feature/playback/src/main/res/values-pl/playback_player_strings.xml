@@ -19,7 +19,7 @@
     <string name="nav_live_tv">Telewizja na żywo</string>
     <string name="notification_permission_recording_alert_required">Włącz powiadomienia dla StreamVault, aby otrzymywać alerty o błędach nagrywania.</string>
     <string name="notification_permission_reminder_required">Włącz powiadomienia dla StreamVault, aby otrzymywać przypomnienia programów.</string>
-    <string name="player_action_cast">Obsada</string>
+    <string name="player_action_cast">Przesyłaj</string>
     <string name="player_action_diagnostics">Diagnostyka</string>
     <string name="player_action_format">Format</string>
     <string name="player_action_group">Grupa</string>
@@ -54,7 +54,7 @@
     <string name="player_browse_guide_catchup">Przeglądaj przewodnik</string>
     <string name="player_buffering">Buforowanie...</string>
     <string name="player_cancel_scheduled_recording">Anuluj zaplanowane</string>
-    <string name="player_cast">Obsada</string>
+    <string name="player_cast">Przesyłaj</string>
     <string name="player_catchup_badge">Nadrabianie zaległości</string>
     <string name="player_channel_list_hint">Wybierz kanał, aby od razu przełączyć. Wstecz zamyka listę.</string>
     <string name="player_channel_list_title">Kanały (%1$d)</string>
@@ -138,7 +138,7 @@
     <string name="player_pause">Pauza</string>
     <string name="player_picture_in_picture">Obraz w obrazie</string>
     <string name="player_pip_short">PiP</string>
-    <string name="player_play">Zagraj</string>
+    <string name="player_play">Odtwórz</string>
     <string name="player_playback_label">Odtwarzanie</string>
     <string name="player_playback_speed_title">Szybkość odtwarzania</string>
     <string name="player_playback_speed_value">Prędkość %1$s</string>
@@ -181,7 +181,7 @@
     <string name="player_try_alternate_stream">Alternatywny strumień</string>
     <string name="player_type_channel_number">Wpisz numer kanału</string>
     <string name="player_type_movie">Film</string>
-    <string name="player_type_series">Seria</string>
+    <string name="player_type_series">Serial</string>
     <string name="player_unmute">Wyłącz wyciszenie</string>
     <string name="player_up_next">Następny</string>
     <string name="player_variants_short">Warianty</string>

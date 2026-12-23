@@ -67,8 +67,8 @@
     <string name="settings_epg_logo_supplier_only">Лише логотипи постачальників</string>
     <string name="settings_epg_logo_epg_only">Лише логотипи керівництва</string>
     <string name="settings_epg_reset_shift">Скинути</string>
-    <string name="settings_epg_move_up">Рухатися вгору</string>
-    <string name="settings_epg_move_down">Рухатися вниз</string>
+    <string name="settings_epg_move_up">Перемістити вгору</string>
+    <string name="settings_epg_move_down">Перемістити вниз</string>
     <string name="settings_epg_timezone_hint">Часовий пояс IANA, UTC або пусте поле для використання зсувів XMLTV</string>
     <string name="settings_epg_source_name_hint">Назва джерела</string>
     <string name="settings_epg_source_url_hint">URL-адреса XMLTV або локальний файл</string>
@@ -111,8 +111,8 @@
     <string name="settings_combined_delete">Видалити</string>
     <string name="settings_combined_empty">У цьому комбінованому джерелі немає провайдерів. Перед використанням додайте принаймні одного провайдера.</string>
     <string name="settings_combined_all_disabled">Усіх провайдерів у цьому комбінованому джерелі вимкнено. Увімкніть принаймні одного, щоб використовувати його в Live TV.</string>
-    <string name="settings_combined_move_up">Рухатися вгору</string>
-    <string name="settings_combined_move_down">Рухатися вниз</string>
+    <string name="settings_combined_move_up">Перемістити вгору</string>
+    <string name="settings_combined_move_down">Перемістити вниз</string>
     <string name="settings_combined_remove">видалити</string>
     <string name="settings_combined_rename_title">Перейменувати комбіноване джерело</string>
     <string name="settings_combined_rename_description">Оновіть назву, яка відображається в Live TV і налаштуваннях постачальника.</string>
@@ -144,7 +144,7 @@
     <string name="settings_recording_items_count">%1$d із записів %2$d</string>
     <string name="settings_recording_filter_all">все</string>
     <string name="settings_recording_search_hint">Пошук записів</string>
-    <string name="settings_recording_play">грати</string>
+    <string name="settings_recording_play">Відтворити</string>
     <string name="settings_provider_delete_title">Видалити провайдера</string>
     <string name="settings_provider_delete_description">Видалити %1$s? Це назавжди видаляє його канали, програми та дані синхронізації. Завершені записи зберігаються, заплановані видаляються.</string>
     <string name="settings_restore_job_status">Відновити %1$s · %2$s</string>

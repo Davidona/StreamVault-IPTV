@@ -248,6 +248,7 @@ All notable product changes are recorded in this document.
 - In right-to-left languages, Left and Right now move posters, the live rewind bar and the text size slider in the direction you press.
 - Beta builds no longer offer (or download again) the version that is already installed.
 - Several texts that stayed English in every language (adding an Xtream provider, recording errors, torrent notification, Drive restore, fast retry setting) are now translated.
+- Corrected many short button and menu labels that had the wrong meaning in various languages, such as Play, Clear, Live, Guide, Cast, Home, Series and Move up/down.
 
 ## [1.3.0]
 

@@ -1032,7 +1032,7 @@
     <string name="webhook_preview">Pratonton contoh muatan</string>
     <string name="webhook_save">Simpan destinasi</string>
     <string name="webhook_cancel">Batal</string>
-    <string name="webhook_back">belakang</string>
+    <string name="webhook_back">Kembali</string>
     <string name="webhook_test">Hantar acara ujian</string>
     <string name="webhook_delete">Padamkan destinasi dan acara yang belum selesai</string>
     <string name="webhook_add">Tambah destinasi</string>

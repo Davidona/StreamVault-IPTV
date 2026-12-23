@@ -93,7 +93,7 @@
     <string name="badge_catch_up">VANG OP</string>
     <string name="badge_moving">BEWEGEN</string>
     <string name="badge_saved">OPGESLAGEN</string>
-    <string name="card_live_badge">LEEF</string>
+    <string name="card_live_badge">LIVE</string>
     <string name="home_add_favorites_hint">Voeg kanalen toe aan favorieten om ze hier te bekijken</string>
     <string name="home_add_first_provider">Voeg uw eerste provider toe</string>
     <string name="home_add_first_provider_subtitle">Stel een provider in om live zenders, films, series en gidsgegevens te laden.</string>

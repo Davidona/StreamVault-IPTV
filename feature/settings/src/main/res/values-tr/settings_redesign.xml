@@ -142,7 +142,7 @@
     <string name="settings_recording_items_count">%2$d kayıtlarının %1$d\'i</string>
     <string name="settings_recording_filter_all">Hepsi</string>
     <string name="settings_recording_search_hint">Kayıtları ara</string>
-    <string name="settings_recording_play">Oyna</string>
+    <string name="settings_recording_play">Oynat</string>
     <string name="settings_provider_delete_title">Sağlayıcıyı sil</string>
     <string name="settings_provider_delete_description">%1$s silinsin mi? Bu, kanallarını, programlarını ve senkronizasyon verilerini kalıcı olarak kaldırır. Tamamlanan kayıtlar saklanır; zamanlanan kayıtlar kaldırılır.</string>
     <string name="settings_restore_job_status">%1$s · %2$s\'i geri yükle</string>

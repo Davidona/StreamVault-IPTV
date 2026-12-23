@@ -144,7 +144,7 @@
     <string name="player_pause">Tauko</string>
     <string name="player_picture_in_picture">Kuva kuvassa</string>
     <string name="player_pip_short">PiP</string>
-    <string name="player_play">Pelaa</string>
+    <string name="player_play">Toista</string>
     <string name="player_playback_label">Toisto</string>
     <string name="player_playback_speed_title">Toistonopeus</string>
     <string name="player_playback_speed_value">Nopeus %1$s</string>

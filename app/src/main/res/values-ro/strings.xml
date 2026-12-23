@@ -4,7 +4,7 @@
     <string name="nav_home">Acasă</string>
     <string name="nav_live_tv">TV în direct</string>
     <string name="nav_movies">Filme</string>
-    <string name="nav_series">Seria</string>
+    <string name="nav_series">Seriale</string>
     <string name="nav_epg">Ghid</string>
     <string name="nav_settings">Setări</string>
     <string name="welcome_enter_app">Intrați în aplicație</string>
@@ -32,7 +32,7 @@
     <string name="home_saved_subtitle">Favorite și grupuri live personalizate</string>
     <string name="home_saved_empty_hint">Preferați un canal sau adăugați-l la un grup live personalizat pentru a-l fixa aici.</string>
     <string name="add_group_reorder_title">Reordonați</string>
-    <string name="add_group_move_up">Deplasați-vă în sus</string>
+    <string name="add_group_move_up">Mută în sus</string>
     <string name="add_group_move_down">Mutați în jos</string>
     <string name="card_live_badge">LIVE</string>
     <string name="card_locked">Blocat</string>
@@ -162,7 +162,7 @@
     <string name="settings_privacy_subtitle">Gestionați istoricul vizionărilor și modul incognito.</string>
     <string name="action_done">Gata</string>
     <string name="action_delete">Ștergeți</string>
-    <string name="action_clear">Clar</string>
+    <string name="action_clear">Șterge</string>
     <string name="action_space">Spațiu</string>
     <string name="label_provider">FURNIZOR</string>
     <string name="label_no_schedule">Fără informații despre program</string>

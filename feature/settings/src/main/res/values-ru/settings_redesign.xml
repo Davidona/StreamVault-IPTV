@@ -68,7 +68,7 @@
     <string name="settings_epg_logo_epg_only">Только логотипы руководства</string>
     <string name="settings_epg_reset_shift">Сброс</string>
     <string name="settings_epg_move_up">Вверх</string>
-    <string name="settings_epg_move_down">Двигаться вниз</string>
+    <string name="settings_epg_move_down">Вниз</string>
     <string name="settings_epg_timezone_hint">Часовой пояс IANA, UTC или пустое поле для использования смещений XMLTV.</string>
     <string name="settings_epg_source_name_hint">Название источника</string>
     <string name="settings_epg_source_url_hint">URL-адрес XMLTV или локальный файл</string>
@@ -112,7 +112,7 @@
     <string name="settings_combined_empty">В этом объединённом источнике нет провайдеров. Добавьте хотя бы одного провайдера, прежде чем использовать его.</string>
     <string name="settings_combined_all_disabled">Все провайдеры в этом объединённом источнике отключены. Включите хотя бы одного, чтобы использовать источник в разделе «Прямой эфир».</string>
     <string name="settings_combined_move_up">Вверх</string>
-    <string name="settings_combined_move_down">Двигаться вниз</string>
+    <string name="settings_combined_move_down">Вниз</string>
     <string name="settings_combined_remove">Удалить</string>
     <string name="settings_combined_rename_title">Переименовать объединенный источник</string>
     <string name="settings_combined_rename_description">Обновите имя, отображаемое в Live TV и настройках провайдера.</string>
@@ -144,7 +144,7 @@
     <string name="settings_recording_items_count">%1$d из записей %2$d</string>
     <string name="settings_recording_filter_all">Все</string>
     <string name="settings_recording_search_hint">Поиск записей</string>
-    <string name="settings_recording_play">Играть</string>
+    <string name="settings_recording_play">Воспроизвести</string>
     <string name="settings_provider_delete_title">Удалить провайдера</string>
     <string name="settings_provider_delete_description">Удалить %1$s? При этом каналы, программы и данные синхронизации будут удалены без возможности восстановления. Готовые записи сохраняются, запланированные удаляются.</string>
     <string name="settings_restore_job_status">Восстановить %1$s · %2$s</string>

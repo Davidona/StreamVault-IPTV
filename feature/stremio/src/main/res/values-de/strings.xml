@@ -8,7 +8,7 @@
     <string name="stremio_browse_title">Stremio-Kataloge entdecken</string>
     <string name="stremio_browse_hint">Filme, Serien und Live-TV aus deinen Add-ons</string>
     <string name="stremio_media_movies">Filme</string>
-    <string name="stremio_media_series">Serie</string>
+    <string name="stremio_media_series">Serien</string>
     <string name="stremio_media_tv">Live-TV</string>
     <string name="stremio_continue_watching">Schauen Sie weiter</string>
     <string name="stremio_cancel">Abbrechen</string>

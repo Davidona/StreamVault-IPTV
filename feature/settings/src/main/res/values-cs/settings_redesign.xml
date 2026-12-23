@@ -67,8 +67,8 @@
     <string name="settings_epg_logo_supplier_only">Pouze loga poskytovatelů</string>
     <string name="settings_epg_logo_epg_only">Pouze loga průvodce</string>
     <string name="settings_epg_reset_shift">Resetovat</string>
-    <string name="settings_epg_move_up">Posuňte se nahoru</string>
-    <string name="settings_epg_move_down">Posuňte se dolů</string>
+    <string name="settings_epg_move_up">Posunout nahoru</string>
+    <string name="settings_epg_move_down">Posunout dolů</string>
     <string name="settings_epg_timezone_hint">Časové pásmo IANA, UTC nebo prázdné, chcete-li použít posuny XMLTV</string>
     <string name="settings_epg_source_name_hint">Název zdroje</string>
     <string name="settings_epg_source_url_hint">XMLTV URL nebo místní soubor</string>
@@ -111,8 +111,8 @@
     <string name="settings_combined_delete">Smazat</string>
     <string name="settings_combined_empty">Tento kombinovaný zdroj nemá žádné poskytovatele. Před použitím přidejte alespoň jednoho poskytovatele.</string>
     <string name="settings_combined_all_disabled">Všichni poskytovatelé v tomto kombinovaném zdroji jsou zakázáni. Chcete-li jej používat v živém televizním vysílání, povolte alespoň jednoho.</string>
-    <string name="settings_combined_move_up">Posuňte se nahoru</string>
-    <string name="settings_combined_move_down">Posuňte se dolů</string>
+    <string name="settings_combined_move_up">Posunout nahoru</string>
+    <string name="settings_combined_move_down">Posunout dolů</string>
     <string name="settings_combined_remove">Odebrat</string>
     <string name="settings_combined_rename_title">Přejmenujte kombinovaný zdroj</string>
     <string name="settings_combined_rename_description">Aktualizujte název zobrazený v Live TV a nastavení poskytovatele.</string>
@@ -144,7 +144,7 @@
     <string name="settings_recording_items_count">%1$d nahrávek %2$d</string>
     <string name="settings_recording_filter_all">všechny</string>
     <string name="settings_recording_search_hint">Hledat nahrávky</string>
-    <string name="settings_recording_play">hrát</string>
+    <string name="settings_recording_play">Přehrát</string>
     <string name="settings_provider_delete_title">Smazat poskytovatele</string>
     <string name="settings_provider_delete_description">Smazat %1$s? Tím se trvale odstraní její kanály, programy a synchronizovaná data. Dokončené nahrávky zůstanou zachovány, naplánované se odstraní.</string>
     <string name="settings_restore_job_status">Obnovit %1$s · %2$s</string>

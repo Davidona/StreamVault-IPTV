@@ -8,7 +8,7 @@
     <string name="stremio_browse_title">Bla gjennom Stremio-kataloger</string>
     <string name="stremio_browse_hint">Filmer, serier og direktesendt TV fra tilleggene dine</string>
     <string name="stremio_media_movies">Filmer</string>
-    <string name="stremio_media_series">Serie</string>
+    <string name="stremio_media_series">Serier</string>
     <string name="stremio_media_tv">Direktesendt TV</string>
     <string name="stremio_continue_watching">Fortsett å se</string>
     <string name="stremio_cancel">Avbryt</string>

@@ -191,7 +191,7 @@
   <string name="favorites_content_type_episode">Episodio</string>
   <string name="favorites_content_type_episode_format">Episodio S%1$d E%2$d</string>
   <string name="favorites_content_type_live">en vivo</string>
-  <string name="favorites_content_type_series">Serie</string>
+  <string name="favorites_content_type_series">Series</string>
   <string name="favorites_continue_short">Reanudar</string>
   <string name="favorites_continue_subtitle">Elija películas y series sin terminar desde el centro guardado.</string>
   <string name="favorites_continue_title">Continuar viendo</string>
@@ -298,7 +298,7 @@
   <string name="nav_home">Inicio</string>
   <string name="nav_live_tv">TV en vivo</string>
   <string name="nav_movies">Películas</string>
-  <string name="nav_series">Serie</string>
+  <string name="nav_series">Series</string>
   <string name="nav_settings">Ajustes</string>
   <string name="nav_vod">Vídeo bajo demanda</string>
   <string name="pin_dialog_cancel">Cancelar</string>
@@ -364,7 +364,7 @@
   <string name="search_results_count">%1$s %2$d</string>
   <string name="search_results_count_capped">%1$s &#x2066;%2$d+&#x2069;</string>
   <string name="search_screen_subtitle">Encuentra canales, películas y series sin salir del flujo de TV.</string>
-  <string name="search_series">Serie</string>
+  <string name="search_series">Series</string>
   <string name="search_title">Buscar</string>
   <string name="search_type_to_search">Escribe al menos 2 caracteres para buscar</string>
   <string name="series_categories_title">Categorías</string>

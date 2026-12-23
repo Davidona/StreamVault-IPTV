@@ -142,7 +142,7 @@
     <string name="settings_recording_items_count">%1$d của bản ghi %2$d</string>
     <string name="settings_recording_filter_all">Tất cả</string>
     <string name="settings_recording_search_hint">Tìm kiếm bản ghi</string>
-    <string name="settings_recording_play">Chơi</string>
+    <string name="settings_recording_play">Phát</string>
     <string name="settings_provider_delete_title">Xóa nhà cung cấp</string>
     <string name="settings_provider_delete_description">Xóa %1$s? Thao tác này sẽ xóa vĩnh viễn các kênh, chương trình và dữ liệu đồng bộ hóa của nó. Bản ghi đã hoàn tất được giữ lại; bản ghi đã lên lịch sẽ bị xóa.</string>
     <string name="settings_restore_job_status">Khôi phục %1$s · %2$s</string>

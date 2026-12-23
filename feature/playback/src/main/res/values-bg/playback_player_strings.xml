@@ -56,7 +56,7 @@
     <string name="player_action_diagnostics">Диагностика</string>
     <string name="player_action_format">Формат</string>
     <string name="player_action_group">Група</string>
-    <string name="player_action_guide">Справочник</string>
+    <string name="player_action_guide">Програма</string>
     <string name="player_action_add_to_playlist">Добавяне към плейлиста</string>
     <string name="player_action_mute">Заглушаване</string>
     <string name="player_action_pip">PiP</string>

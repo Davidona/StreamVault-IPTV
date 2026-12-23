@@ -68,7 +68,7 @@
     <string name="trakt_custom_lists_delete">Hapus</string>
     <string name="trakt_custom_lists_delete_title">Hapus daftar Trakt ini?</string>
     <string name="trakt_custom_lists_delete_message">“%1$s” dan semua itemnya akan dihapus dari akun Trakt Anda.</string>
-    <string name="trakt_custom_lists_move_up">Naik</string>
+    <string name="trakt_custom_lists_move_up">Pindah ke atas</string>
     <string name="trakt_custom_lists_move_down">Pindah ke bawah</string>
     <string name="trakt_custom_list_items_truncated">Menampilkan 200 item pertama.</string>
     <plurals name="trakt_sync_imported_count">

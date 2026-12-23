@@ -478,7 +478,7 @@
     <string name="settings_sync_option_rebuild_index">Перестроить индекс</string>
     <string name="settings_sync_option_tv">Синхронизировать ТВ</string>
     <string name="settings_sync_option_movies">Синхронизировать фильмы</string>
-    <string name="settings_sync_option_series">Синхронизация серии</string>
+    <string name="settings_sync_option_series">Сериалы</string>
     <string name="settings_sync_option_epg">Синхронизировать EPG</string>
     <string name="settings_capability_xtream_with_epg">Исходный код Xtream с поддержкой руководства XMLTV и резервным руководством по требованию. Догоняющее соединение доступно, когда провайдер предоставляет потоки повторов.</string>
     <string name="settings_capability_xtream_without_epg">Исходный код Xtream с резервным руководством по требованию. Догоняющее развитие зависит от поддержки воспроизведения со стороны провайдера.</string>

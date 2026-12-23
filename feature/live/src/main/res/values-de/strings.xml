@@ -93,7 +93,7 @@
     <string name="badge_catch_up">NACHHOLEN</string>
     <string name="badge_moving">BEWEGEN</string>
     <string name="badge_saved">GESPEICHERT</string>
-    <string name="card_live_badge">LEBEN</string>
+    <string name="card_live_badge">LIVE</string>
     <string name="home_add_favorites_hint">Fügen Sie Kanäle zu Favoriten hinzu, um sie hier zu sehen</string>
     <string name="home_add_first_provider">Ersten Anbieter hinzufügen</string>
     <string name="home_add_first_provider_subtitle">Richten Sie einen Anbieter ein, um Live-Sender, Filme, Serien und Programmdaten zu laden.</string>
@@ -240,7 +240,7 @@
     <string name="epg_archive_rejected">Für diese Sendung ist keine Wiedergabe zum Nachschauen mehr verfügbar.</string>
     <string name="epg_watch_live">Live ansehen</string>
     <string name="guide_shell_subtitle">Guide-Filter, Programmdichte und fokussierte Programmdetails in einer fernbedienungsfreundlichen Ansicht.</string>
-    <string name="nav_epg">Leitfaden</string>
+    <string name="nav_epg">Programm</string>
     <string name="notification_permission_recording_alert_required">Benachrichtigungen für StreamVault aktivieren, um Aufnahmefehlerwarnungen zu erhalten.</string>
     <string name="notification_permission_reminder_required">Benachrichtigungen für StreamVault aktivieren, um Programmerinnerungen zu erhalten.</string>
     <string name="player_archive_badge">Archiv</string>

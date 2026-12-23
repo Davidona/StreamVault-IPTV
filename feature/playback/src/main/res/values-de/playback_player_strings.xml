@@ -17,11 +17,11 @@
     <string name="nav_live_tv">Live-TV</string>
     <string name="notification_permission_recording_alert_required">Benachrichtigungen für StreamVault aktivieren, um Aufnahmefehlerwarnungen zu erhalten.</string>
     <string name="notification_permission_reminder_required">Benachrichtigungen für StreamVault aktivieren, um Programmerinnerungen zu erhalten.</string>
-    <string name="player_action_cast">Besetzung</string>
+    <string name="player_action_cast">Cast</string>
     <string name="player_action_diagnostics">Diagnose</string>
     <string name="player_action_format">Format</string>
     <string name="player_action_group">Gruppe</string>
-    <string name="player_action_guide">Leitfaden</string>
+    <string name="player_action_guide">Programm</string>
     <string name="player_action_add_to_playlist">Zu Playlist hinzufügen</string>
     <string name="player_action_mute">Stumm</string>
     <string name="player_action_pip">PiP</string>
@@ -52,7 +52,7 @@
     <string name="player_browse_guide_catchup">Guide durchsuchen</string>
     <string name="player_buffering">Pufferung...</string>
     <string name="player_cancel_scheduled_recording">Geplante Aufnahme abbrechen</string>
-    <string name="player_cast">Besetzung</string>
+    <string name="player_cast">Cast</string>
     <string name="player_catchup_badge">Aufholjagd</string>
     <string name="player_catchup_options">Catch-up</string>
     <string name="player_channel_list_hint">Wählen Sie einen Kanal, um sofort umzuschalten. Zurück schließt die Liste.</string>
@@ -144,7 +144,7 @@
     <string name="player_pause">Pause</string>
     <string name="player_picture_in_picture">Bild im Bild</string>
     <string name="player_pip_short">PiP</string>
-    <string name="player_play">Spielen</string>
+    <string name="player_play">Abspielen</string>
     <string name="player_playback_label">Wiedergabe</string>
     <string name="player_playback_speed_title">Wiedergabegeschwindigkeit</string>
     <string name="player_playback_speed_value">Geschwindigkeit %1$s</string>

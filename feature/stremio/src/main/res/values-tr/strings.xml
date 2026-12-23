@@ -8,7 +8,7 @@
     <string name="stremio_browse_title">Stremio kataloglarına göz at</string>
     <string name="stremio_browse_hint">Eklentilerinizden filmler, diziler ve canlı TV</string>
     <string name="stremio_media_movies">Filmler</string>
-    <string name="stremio_media_series">Serisi</string>
+    <string name="stremio_media_series">Diziler</string>
     <string name="stremio_media_tv">Canlı TV</string>
     <string name="stremio_continue_watching">İzlemeye Devam Et</string>
     <string name="stremio_cancel">İptal</string>

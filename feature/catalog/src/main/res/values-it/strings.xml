@@ -346,7 +346,7 @@
   <string name="search_catalog_downloaded_only">Solo elementi scaricati. Crea l\'indice di ricerca completo per cercare nell\'intero catalogo del portale.</string>
   <string name="search_catalog_indexing">L\'indice di ricerca completo è in fase di creazione. I risultati sono ancora parziali.</string>
   <string name="search_catalog_truncated">Il catalogo del portale è stato troncato. I risultati potrebbero essere incompleti.</string>
-  <string name="search_clear_history">Chiaro</string>
+  <string name="search_clear_history">Cancella</string>
   <string name="search_command_subtitle">Inizia con un titolo, una parola chiave, il nome del canale o una serie. I risultati rimangono raggruppati per una navigazione remota rapida.</string>
   <string name="search_error_subtitle">Alcuni risultati non sono stati caricati. Riprova.</string>
   <string name="search_error_title">Ricerca non disponibile</string>

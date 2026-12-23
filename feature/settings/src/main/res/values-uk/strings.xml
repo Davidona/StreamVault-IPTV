@@ -478,7 +478,7 @@
     <string name="settings_sync_option_rebuild_index">Перебудувати індекс</string>
     <string name="settings_sync_option_tv">Синхронізувати телевізор</string>
     <string name="settings_sync_option_movies">Синхронізація фільмів</string>
-    <string name="settings_sync_option_series">Синхронізувати серіали</string>
+    <string name="settings_sync_option_series">Серіали</string>
     <string name="settings_sync_option_epg">Синхронізація EPG</string>
     <string name="settings_capability_xtream_with_epg">Джерело Xtream із підтримкою посібника XMLTV і резервним посібником на вимогу. Наздоганяння доступне, коли провайдер надає відтворення потоків.</string>
     <string name="settings_capability_xtream_without_epg">Джерело Xtream із резервним посібником на вимогу. Наздоганяння залежить від підтримки відтворення постачальником.</string>

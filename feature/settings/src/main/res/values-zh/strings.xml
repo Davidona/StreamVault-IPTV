@@ -515,7 +515,7 @@
     <string name="settings_sync_option_rebuild_index">重建索引</string>
     <string name="settings_sync_option_tv">同步电视</string>
     <string name="settings_sync_option_movies">同步电影</string>
-    <string name="settings_sync_option_series">同步系列</string>
+    <string name="settings_sync_option_series">剧集</string>
     <string name="settings_sync_option_epg">同步EPG</string>
     <string name="settings_capability_xtream_with_epg">Xtream 源具有 XMLTV 指南支持和点播指南后备功能。当提供者公开重播流时，可以进行追赶。</string>
     <string name="settings_capability_xtream_without_epg">具有按需指南回退功能的 Xtream 源。追赶取决于提供商重播支持。</string>

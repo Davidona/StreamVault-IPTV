@@ -191,7 +191,7 @@
   <string name="favorites_content_type_episode">Epizód</string>
   <string name="favorites_content_type_episode_format">Epizód S%1$d E%2$d</string>
   <string name="favorites_content_type_live">Élőben</string>
-  <string name="favorites_content_type_series">sorozat</string>
+  <string name="favorites_content_type_series">Sorozatok</string>
   <string name="favorites_continue_short">Folytatás</string>
   <string name="favorites_continue_subtitle">Folytasd a befejezetlen filmeket és sorozatokat a mentett központból.</string>
   <string name="favorites_continue_title">Folytassa a nézést</string>
@@ -295,10 +295,10 @@
   <string name="multiview_add_to_split">Hozzáadás osztott képernyőhöz</string>
   <string name="multiview_queued">Osztott képernyőn</string>
   <string name="nav_epg">Műsorújság</string>
-  <string name="nav_home">Otthon</string>
+  <string name="nav_home">Kezdőlap</string>
   <string name="nav_live_tv">Élő TV</string>
   <string name="nav_movies">Filmek</string>
-  <string name="nav_series">sorozat</string>
+  <string name="nav_series">Sorozatok</string>
   <string name="nav_settings">Beállítások elemre</string>
   <string name="nav_vod">VOD</string>
   <string name="pin_dialog_cancel">Mégse</string>
@@ -346,7 +346,7 @@
   <string name="search_catalog_downloaded_only">Csak letöltött elemek. A teljes portálkatalógus kereséséhez építse fel a teljes keresési indexet.</string>
   <string name="search_catalog_indexing">A teljes keresési index építése folyamatban van. Az eredmények még részlegesek.</string>
   <string name="search_catalog_truncated">A portálkatalógus csonkolt. Az eredmények hiányosak lehetnek.</string>
-  <string name="search_clear_history">Világos</string>
+  <string name="search_clear_history">Törlés</string>
   <string name="search_command_subtitle">Kezdje címmel, kulcsszóval, csatornanévvel vagy sorozattal. Az eredmények csoportokban maradnak a gyors távirányítós navigációhoz.</string>
   <string name="search_error_subtitle">Egyes eredmények nem tölthetők be. Próbálja újra.</string>
   <string name="search_error_title">Keresés nem elérhető</string>
@@ -364,7 +364,7 @@
   <string name="search_results_count">%1$s %2$d</string>
   <string name="search_results_count_capped">%1$s &#x2066;%2$d+&#x2069;</string>
   <string name="search_screen_subtitle">Találjon csatornákat, filmeket és sorozatokat anélkül, hogy elhagyná a TV-folyamatot.</string>
-  <string name="search_series">sorozat</string>
+  <string name="search_series">Sorozatok</string>
   <string name="search_title">Keresés</string>
   <string name="search_type_to_search">A kereséshez írjon be legalább 2 karaktert</string>
   <string name="series_categories_title">Kategóriák</string>

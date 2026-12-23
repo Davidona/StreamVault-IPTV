@@ -955,7 +955,7 @@
     <string name="settings_sports_provider_remove_title">Уклонити спортског добављача?</string>
     <string name="settings_sports_provider_remove_message">Уклонити %1$s и сачуване податке за пријаву?</string>
     <string name="settings_sports_score_source">Izvor rezultata uživo</string>
-    <string name="settings_sports_score_source_off">Isključeno</string>
+    <string name="settings_sports_score_source_off">Искључено</string>
     <string name="settings_sports_standings_source">Извор поретка</string>
     <string name="settings_sports_metadata_source">Извор података о тимовима и лигама</string>
     <string name="settings_sports_provider_custom_json">Прилагођени JSON добављач</string>

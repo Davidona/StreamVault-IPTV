@@ -1,10 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">StreamVault</string>
-    <string name="nav_home">Thuis</string>
+    <string name="nav_home">Start</string>
     <string name="nav_live_tv">Live-tv</string>
     <string name="nav_movies">Films</string>
-    <string name="nav_series">Serie</string>
+    <string name="nav_series">Series</string>
     <string name="nav_epg">Gids</string>
     <string name="nav_settings">Instellingen</string>
     <string name="welcome_enter_app">Voer app in</string>
@@ -32,9 +32,9 @@
     <string name="home_saved_subtitle">Favorieten en aangepaste livegroepen</string>
     <string name="home_saved_empty_hint">Maak een favoriet van een kanaal of voeg het toe aan een aangepaste livegroep om het hier vast te pinnen.</string>
     <string name="add_group_reorder_title">Opnieuw ordenen</string>
-    <string name="add_group_move_up">Ga omhoog</string>
-    <string name="add_group_move_down">Ga naar beneden</string>
-    <string name="card_live_badge">LEEF</string>
+    <string name="add_group_move_up">Omhoog</string>
+    <string name="add_group_move_down">Omlaag</string>
+    <string name="card_live_badge">LIVE</string>
     <string name="card_locked">Vergrendeld</string>
     <string name="live_source_label">BRON</string>
     <string name="live_source_filter_label">Playlistfilter</string>
@@ -162,7 +162,7 @@
     <string name="settings_privacy_subtitle">Beheer de kijkgeschiedenis en de incognitomodus.</string>
     <string name="action_done">Klaar</string>
     <string name="action_delete">Verwijderen</string>
-    <string name="action_clear">Duidelijk</string>
+    <string name="action_clear">Wissen</string>
     <string name="action_space">Ruimte</string>
     <string name="label_provider">AANBIEDER</string>
     <string name="label_no_schedule">Geen schema-informatie</string>
@@ -294,7 +294,7 @@
     <string name="exit_press_back_again">Druk nogmaals op terug om af te sluiten</string>
     <string name="nav_close_app">App sluiten</string>
     <string name="nav_live_tv_short">Live-tv</string>
-    <string name="nav_home_short">Thuis</string>
+    <string name="nav_home_short">Start</string>
     <string name="nav_movies_short">Films</string>
     <string name="refresh_status_channels">Zenders vernieuwen</string>
     <string name="refresh_status_movies">Films vernieuwen</string>

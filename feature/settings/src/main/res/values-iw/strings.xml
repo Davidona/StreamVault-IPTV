@@ -422,7 +422,7 @@
     <string name="nav_live_tv">טלוויזיה בשידור חי</string>
     <string name="nav_movies">סרטים</string>
     <string name="nav_vod">VOD</string>
-    <string name="nav_series">סדרה</string>
+    <string name="nav_series">סדרות</string>
     <string name="settings_category_mode_protection">נעילה / ביטול נעילה</string>
     <string name="settings_category_mode_visibility">הסתרה / הצגה</string>
     <string name="settings_category_protection_summary_title">שינויי נעילה נבדקים לפני שהם נכנסים לתוקף</string>
@@ -477,7 +477,7 @@
     <string name="settings_sync_option_rebuild_index">בנה מחדש את האינדקס</string>
     <string name="settings_sync_option_tv">סנכרן טלוויזיה</string>
     <string name="settings_sync_option_movies">סנכרן סרטים</string>
-    <string name="settings_sync_option_series">סנכרן סדרות</string>
+    <string name="settings_sync_option_series">סדרות</string>
     <string name="settings_sync_option_epg">סנכרן מדריך</string>
     <string name="settings_capability_xtream_with_epg">מקור Xtream עם תמיכה במדריך XMLTV וגיבוי מדריך לפי דרישה. Catch-up זמין כאשר הספק חושף זרמי Replay.</string>
     <string name="settings_capability_xtream_without_epg">מקור Xtream עם גיבוי מדריך לפי דרישה. התמיכה ב-Catch-up תלויה ב-Replay של הספק.</string>
@@ -553,7 +553,7 @@
     <string name="settings_provider_diagnostics_title">אבחון ספק</string>
     <string name="settings_diagnostic_live">חי</string>
     <string name="settings_diagnostic_movies">סרטים</string>
-    <string name="settings_diagnostic_series">סדרה</string>
+    <string name="settings_diagnostic_series">סדרות</string>
     <string name="settings_diagnostic_epg">EPG</string>
     <string name="settings_catalog_count_indexing">בונה אינדקס</string>
     <string name="settings_diagnostic_status">סטטוס סנכרון אחרון: %1$s</string>

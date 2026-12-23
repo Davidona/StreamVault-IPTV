@@ -32,7 +32,7 @@
     <string name="trakt_custom_lists_back">Tillbaka till listor</string>
     <string name="trakt_custom_lists_choose_item">Välj vad du vill lägga till eller ta bort</string>
     <string name="trakt_custom_lists_movies">Film</string>
-    <string name="trakt_custom_lists_series">Serie</string>
+    <string name="trakt_custom_lists_series">Serier</string>
     <string name="trakt_custom_lists_seasons_count">Årstider (%1$d)</string>
     <string name="trakt_custom_lists_episodes_count">Avsnitt (%1$d)</string>
     <string name="trakt_custom_lists_change_item">Ändra titel</string>

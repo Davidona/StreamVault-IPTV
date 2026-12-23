@@ -144,7 +144,7 @@
     <string name="player_pause">Pausa</string>
     <string name="player_picture_in_picture">Immagine nell\'immagine</string>
     <string name="player_pip_short">PiP</string>
-    <string name="player_play">Gioca</string>
+    <string name="player_play">Riproduci</string>
     <string name="player_playback_label">Riproduzione</string>
     <string name="player_playback_speed_title">Velocità di riproduzione</string>
     <string name="player_playback_speed_value">Velocità %1$s</string>

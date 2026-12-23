@@ -30,7 +30,7 @@
   <string name="badge_saved">GESPEICHERT</string>
   <string name="badge_scheduled">SCHED</string>
   <string name="badge_series">SERIE</string>
-  <string name="card_live_badge">LEBEN</string>
+  <string name="card_live_badge">LIVE</string>
   <string name="card_locked_channel">Gesperrter Kanal</string>
   <string name="cast_button_label">Cast</string>
   <string name="cast_item_unavailable">Dieses Element kann nicht an einen Cast-Empfänger gesendet werden.</string>
@@ -190,8 +190,8 @@
   <string name="favorites_confirm">Mitte: Bestellung speichern</string>
   <string name="favorites_content_type_episode">Folge</string>
   <string name="favorites_content_type_episode_format">Folge S%1$d E%2$d</string>
-  <string name="favorites_content_type_live">Lebe</string>
-  <string name="favorites_content_type_series">Serie</string>
+  <string name="favorites_content_type_live">Live</string>
+  <string name="favorites_content_type_series">Serien</string>
   <string name="favorites_continue_short">Fortsetzen</string>
   <string name="favorites_continue_subtitle">Holen Sie sich unvollendete Filme und Serien vom gespeicherten Hub ab.</string>
   <string name="favorites_continue_title">Schauen Sie weiter</string>
@@ -294,11 +294,11 @@
   <string name="movies_search_placeholder">Filme suchen...</string>
   <string name="multiview_add_to_split">Zu Split-Screen hinzufügen</string>
   <string name="multiview_queued">Im geteilten Bildschirm</string>
-  <string name="nav_epg">Leitfaden</string>
-  <string name="nav_home">Zuhause</string>
+  <string name="nav_epg">Programm</string>
+  <string name="nav_home">Start</string>
   <string name="nav_live_tv">Live-TV</string>
   <string name="nav_movies">Filme</string>
-  <string name="nav_series">Serie</string>
+  <string name="nav_series">Serien</string>
   <string name="nav_settings">Einstellungen</string>
   <string name="nav_vod">VOD</string>
   <string name="pin_dialog_cancel">Abbrechen</string>
@@ -346,7 +346,7 @@
   <string name="search_catalog_downloaded_only">Nur heruntergeladene Elemente. Erstelle den vollständigen Suchindex, um den gesamten Portal-Katalog zu durchsuchen.</string>
   <string name="search_catalog_indexing">Der vollständige Suchindex wird erstellt. Die Ergebnisse sind noch unvollständig.</string>
   <string name="search_catalog_truncated">Der Portal-Katalog wurde gekürzt. Die Ergebnisse sind möglicherweise unvollständig.</string>
-  <string name="search_clear_history">Klar</string>
+  <string name="search_clear_history">Löschen</string>
   <string name="search_command_subtitle">Beginne mit einem Titel, Stichwort, Kanalnamen oder einer Serie. Ergebnisse bleiben für die schnelle Navigation mit der Fernbedienung gruppiert.</string>
   <string name="search_error_subtitle">Einige Ergebnisse konnten nicht geladen werden. Erneut versuchen.</string>
   <string name="search_error_title">Suche nicht verfügbar</string>
@@ -364,7 +364,7 @@
   <string name="search_results_count">%1$s %2$d</string>
   <string name="search_results_count_capped">%1$s &#x2066;%2$d+&#x2069;</string>
   <string name="search_screen_subtitle">Finden Sie Kanäle, Filme und Serien, ohne den Fernsehfluss zu verlassen.</string>
-  <string name="search_series">Serie</string>
+  <string name="search_series">Serien</string>
   <string name="search_title">Suchen</string>
   <string name="search_type_to_search">Zum Suchen mindestens 2 Zeichen eingeben</string>
   <string name="series_categories_title">Kategorien</string>

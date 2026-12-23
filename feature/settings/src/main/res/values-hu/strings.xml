@@ -417,7 +417,7 @@
     <string name="nav_live_tv">Élő TV</string>
     <string name="nav_movies">Filmek</string>
     <string name="nav_vod">VOD</string>
-    <string name="nav_series">sorozat</string>
+    <string name="nav_series">Sorozatok</string>
     <string name="settings_category_mode_protection">Zárolás / Feloldás</string>
     <string name="settings_category_mode_visibility">Elrejtés / Megjelenítés</string>
     <string name="settings_category_protection_summary_title">A zárolási módosításokat jóváhagyás előtt ellenőrizzük</string>
@@ -472,7 +472,7 @@
     <string name="settings_sync_option_rebuild_index">Index újraépítése</string>
     <string name="settings_sync_option_tv">TV szinkronizálása</string>
     <string name="settings_sync_option_movies">Filmek szinkronizálása</string>
-    <string name="settings_sync_option_series">Sync sorozat</string>
+    <string name="settings_sync_option_series">Sorozatok</string>
     <string name="settings_sync_option_epg">EPG szinkronizálása</string>
     <string name="settings_capability_xtream_with_epg">Xtream forrás XMLTV műsorújság-támogatással és on-demand műsorújság tartalékkal. A catch-up akkor érhető el, ha a szolgáltató visszajátszási streameket biztosít.</string>
     <string name="settings_capability_xtream_without_epg">Xtream forrás on-demand műsorújság tartalékkal. A catch-up a szolgáltató visszajátszási támogatásától függ.</string>
@@ -523,7 +523,7 @@
     <string name="settings_speed_test_ethernet_applied">Alkalmazta az ajánlott Ethernet-minőségkorlátot.</string>
     <string name="settings_history_cleared">A nézési előzmények és a legutóbbi elemek törölve</string>
     <string name="settings_pin_changed">A PIN sikeresen mentve</string>
-    <string name="nav_home">Otthon</string>
+    <string name="nav_home">Kezdőlap</string>
     <string name="settings_startup_first_favorite_live">Az első kedvenc csatorna lejátszása</string>
     <string name="settings_startup_last_watched_live">A legutóbb nézett élő csatorna lejátszása</string>
     <string name="nav_epg">Műsorújság</string>
@@ -548,7 +548,7 @@
     <string name="settings_provider_diagnostics_title">Szolgáltató diagnosztika</string>
     <string name="settings_diagnostic_live">Élőben</string>
     <string name="settings_diagnostic_movies">Filmek</string>
-    <string name="settings_diagnostic_series">sorozat</string>
+    <string name="settings_diagnostic_series">Sorozatok</string>
     <string name="settings_diagnostic_epg">EPG</string>
     <string name="settings_catalog_count_indexing">Indexelés</string>
     <string name="settings_diagnostic_status">Utolsó szinkronizálás állapota: %1$s</string>

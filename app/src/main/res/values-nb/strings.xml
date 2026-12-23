@@ -4,8 +4,8 @@
     <string name="nav_home">Hjem</string>
     <string name="nav_live_tv">Direktesendt TV</string>
     <string name="nav_movies">Filmer</string>
-    <string name="nav_series">Serie</string>
-    <string name="nav_epg">Veiledning</string>
+    <string name="nav_series">Serier</string>
+    <string name="nav_epg">Guide</string>
     <string name="nav_settings">Innstillinger</string>
     <string name="welcome_enter_app">Gå inn i appen</string>
     <string name="welcome_manage_providers">Administrer leverandører</string>
@@ -162,7 +162,7 @@
     <string name="settings_privacy_subtitle">Administrer seerlogg og inkognitomodus.</string>
     <string name="action_done">Ferdig</string>
     <string name="action_delete">Slett</string>
-    <string name="action_clear">Klart</string>
+    <string name="action_clear">Tøm</string>
     <string name="action_space">Plass</string>
     <string name="label_provider">TILBYDER</string>
     <string name="label_no_schedule">Ingen tidsplaninformasjon</string>

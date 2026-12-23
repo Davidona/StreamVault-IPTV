@@ -65,8 +65,8 @@
     <string name="settings_epg_logo_supplier_only">Alleen logo\'s van leveranciers</string>
     <string name="settings_epg_logo_epg_only">Alleen gidslogo\'s</string>
     <string name="settings_epg_reset_shift">Opnieuw instellen</string>
-    <string name="settings_epg_move_up">Ga omhoog</string>
-    <string name="settings_epg_move_down">Ga naar beneden</string>
+    <string name="settings_epg_move_up">Omhoog</string>
+    <string name="settings_epg_move_down">Omlaag</string>
     <string name="settings_epg_timezone_hint">IANA-tijdzone, UTC of blanco om XMLTV-offsets te gebruiken</string>
     <string name="settings_epg_source_name_hint">Bronnaam</string>
     <string name="settings_epg_source_url_hint">XMLTV-URL of lokaal bestand</string>
@@ -109,8 +109,8 @@
     <string name="settings_combined_delete">Verwijderen</string>
     <string name="settings_combined_empty">Deze gecombineerde bron heeft geen aanbieders. Voeg ten minste één aanbieder toe voordat je de bron gebruikt.</string>
     <string name="settings_combined_all_disabled">Alle aanbieders in deze gecombineerde bron zijn uitgeschakeld. Schakel er ten minste één in om de bron in Live-tv te gebruiken.</string>
-    <string name="settings_combined_move_up">Ga omhoog</string>
-    <string name="settings_combined_move_down">Ga naar beneden</string>
+    <string name="settings_combined_move_up">Omhoog</string>
+    <string name="settings_combined_move_down">Omlaag</string>
     <string name="settings_combined_remove">Verwijderen</string>
     <string name="settings_combined_rename_title">Hernoem de gecombineerde bron</string>
     <string name="settings_combined_rename_description">Update de naam die wordt weergegeven in Live TV en providerinstellingen.</string>
@@ -142,7 +142,7 @@
     <string name="settings_recording_items_count">%1$d van %2$d-opnamen</string>
     <string name="settings_recording_filter_all">Allemaal</string>
     <string name="settings_recording_search_hint">Zoek opnames</string>
-    <string name="settings_recording_play">Spelen</string>
+    <string name="settings_recording_play">Afspelen</string>
     <string name="settings_provider_delete_title">Aanbieder verwijderen</string>
     <string name="settings_provider_delete_description">%1$s verwijderen? Hierdoor worden de kanalen, programma\'s en synchronisatiegegevens permanent verwijderd. Voltooide opnamen blijven bewaard; geplande opnamen worden verwijderd.</string>
     <string name="settings_restore_job_status">Herstel %1$s · %2$s</string>

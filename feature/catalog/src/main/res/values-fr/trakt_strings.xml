@@ -32,7 +32,7 @@
     <string name="trakt_custom_lists_back">Retour aux listes</string>
     <string name="trakt_custom_lists_choose_item">Choisissez ce qu\'il faut ajouter ou supprimer</string>
     <string name="trakt_custom_lists_movies">Film</string>
-    <string name="trakt_custom_lists_series">Série</string>
+    <string name="trakt_custom_lists_series">Séries</string>
     <string name="trakt_custom_lists_seasons_count">Saisons (%1$d)</string>
     <string name="trakt_custom_lists_episodes_count">Épisodes (%1$d)</string>
     <string name="trakt_custom_lists_change_item">Changer le titre</string>

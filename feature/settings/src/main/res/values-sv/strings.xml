@@ -417,7 +417,7 @@
     <string name="nav_live_tv">Live-TV</string>
     <string name="nav_movies">Filmer</string>
     <string name="nav_vod">VOD</string>
-    <string name="nav_series">Serie</string>
+    <string name="nav_series">Serier</string>
     <string name="settings_category_mode_protection">Lås / Lås upp</string>
     <string name="settings_category_mode_visibility">Dölj / Visa</string>
     <string name="settings_category_protection_summary_title">Låsändringar granskas innan de aktiveras</string>
@@ -472,7 +472,7 @@
     <string name="settings_sync_option_rebuild_index">Bygg om index</string>
     <string name="settings_sync_option_tv">Synkronisera TV</string>
     <string name="settings_sync_option_movies">Synkronisera filmer</string>
-    <string name="settings_sync_option_series">Sync-serien</string>
+    <string name="settings_sync_option_series">Serier</string>
     <string name="settings_sync_option_epg">Synkronisera EPG</string>
     <string name="settings_capability_xtream_with_epg">Xtream-källa med stöd för XMLTV-guide och reservguide på begäran. Catch-up finns när leverantören erbjuder reprisströmmar.</string>
     <string name="settings_capability_xtream_without_epg">Xtream-källa med reservguide på begäran. Catch-up beror på leverantörens stöd för repris.</string>
@@ -548,7 +548,7 @@
     <string name="settings_provider_diagnostics_title">Providerdiagnostik</string>
     <string name="settings_diagnostic_live">Live</string>
     <string name="settings_diagnostic_movies">Filmer</string>
-    <string name="settings_diagnostic_series">Serie</string>
+    <string name="settings_diagnostic_series">Serier</string>
     <string name="settings_diagnostic_epg">EPG</string>
     <string name="settings_catalog_count_indexing">Indexerar</string>
     <string name="settings_diagnostic_status">Senaste synkroniseringsstatus: %1$s</string>

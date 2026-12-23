@@ -433,7 +433,7 @@
     <string name="nav_live_tv">Živé TV</string>
     <string name="nav_movies">Filmy</string>
     <string name="nav_vod">VOD</string>
-    <string name="nav_series">série</string>
+    <string name="nav_series">Seriály</string>
     <string name="settings_category_mode_protection">Zamknout / Odemknout</string>
     <string name="settings_category_mode_visibility">Skrýt / Zobrazit</string>
     <string name="settings_category_protection_summary_title">Změny zámků se před zveřejněním kontrolují</string>
@@ -488,7 +488,7 @@
     <string name="settings_sync_option_rebuild_index">Přebudovat index</string>
     <string name="settings_sync_option_tv">Synchronizovat TV</string>
     <string name="settings_sync_option_movies">Synchronizovat filmy</string>
-    <string name="settings_sync_option_series">Synchronizovat seriály</string>
+    <string name="settings_sync_option_series">Seriály</string>
     <string name="settings_sync_option_epg">Synchronizace EPG</string>
     <string name="settings_capability_xtream_with_epg">Zdroj Xtream s podporou průvodce XMLTV a záložním průvodcem na vyžádání. Catch-up je k dispozici, pokud poskytovatel nabízí replay streamy.</string>
     <string name="settings_capability_xtream_without_epg">Zdroj Xtream se záložním průvodcem na vyžádání. Catch-up závisí na podpoře replay od poskytovatele.</string>
@@ -564,7 +564,7 @@
     <string name="settings_provider_diagnostics_title">Diagnostika poskytovatele</string>
     <string name="settings_diagnostic_live">Živě</string>
     <string name="settings_diagnostic_movies">Filmy</string>
-    <string name="settings_diagnostic_series">série</string>
+    <string name="settings_diagnostic_series">Seriály</string>
     <string name="settings_diagnostic_epg">EPG</string>
     <string name="settings_catalog_count_indexing">Indexování</string>
     <string name="settings_diagnostic_status">Stav poslední synchronizace: %1$s</string>

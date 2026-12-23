@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">StreamVault</string>
-    <string name="nav_home">Kotiin</string>
+    <string name="nav_home">Etusivu</string>
     <string name="nav_live_tv">Live-TV</string>
     <string name="nav_movies">Elokuvat</string>
     <string name="nav_series">sarja</string>
@@ -34,7 +34,7 @@
     <string name="add_group_reorder_title">Järjestä uudelleen</string>
     <string name="add_group_move_up">Siirrä ylös</string>
     <string name="add_group_move_down">Siirrä alas</string>
-    <string name="card_live_badge">LÄHES</string>
+    <string name="card_live_badge">SUORA</string>
     <string name="card_locked">Lukittu</string>
     <string name="live_source_label">LÄHDE</string>
     <string name="live_source_filter_label">Soittolistan suodatin</string>
@@ -162,7 +162,7 @@
     <string name="settings_privacy_subtitle">Hallinnoi katseluhistoriaa ja incognito-tilaa.</string>
     <string name="action_done">Valmis</string>
     <string name="action_delete">Poista</string>
-    <string name="action_clear">Selkeä</string>
+    <string name="action_clear">Tyhjennä</string>
     <string name="action_space">Avaruus</string>
     <string name="label_provider">TARJOAJA</string>
     <string name="label_no_schedule">Ei aikataulutietoja</string>
@@ -294,7 +294,7 @@
     <string name="exit_press_back_again">Poistu painamalla takaisin uudelleen</string>
     <string name="nav_close_app">Sulje sovellus</string>
     <string name="nav_live_tv_short">Live-TV</string>
-    <string name="nav_home_short">Kotiin</string>
+    <string name="nav_home_short">Etusivu</string>
     <string name="nav_movies_short">Elokuvat</string>
     <string name="refresh_status_channels">Päivitetään kanavia</string>
     <string name="refresh_status_movies">Päivitetään elokuvia</string>

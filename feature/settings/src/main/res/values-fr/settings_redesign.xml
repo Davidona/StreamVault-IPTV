@@ -142,7 +142,7 @@
     <string name="settings_recording_items_count">Enregistrements %1$d sur %2$d</string>
     <string name="settings_recording_filter_all">Tout</string>
     <string name="settings_recording_search_hint">Rechercher des enregistrements</string>
-    <string name="settings_recording_play">Jouer</string>
+    <string name="settings_recording_play">Lire</string>
     <string name="settings_provider_delete_title">Supprimer le fournisseur</string>
     <string name="settings_provider_delete_description">Supprimer %1$s ? Cela supprime définitivement ses chaînes, programmes et données de synchronisation. Les enregistrements terminés sont conservés ; les enregistrements programmés sont supprimés.</string>
     <string name="settings_restore_job_status">Restaurer %1$s · %2$s</string>

@@ -69,8 +69,8 @@
     <string name="settings_epg_logo_supplier_only">شعارات الموفر فقط</string>
     <string name="settings_epg_logo_epg_only">الشعارات الإرشادية فقط</string>
     <string name="settings_epg_reset_shift">إعادة تعيين</string>
-    <string name="settings_epg_move_up">تحرك للأعلى</string>
-    <string name="settings_epg_move_down">تحرك للأسفل</string>
+    <string name="settings_epg_move_up">نقل لأعلى</string>
+    <string name="settings_epg_move_down">نقل لأسفل</string>
     <string name="settings_epg_timezone_hint">المنطقة الزمنية لـ IANA، أو UTC، أو فارغة لاستخدام إزاحات XMLTV</string>
     <string name="settings_epg_source_name_hint">اسم المصدر</string>
     <string name="settings_epg_source_url_hint">عنوان URL لـ XMLTV أو ملف محلي</string>
@@ -113,8 +113,8 @@
     <string name="settings_combined_delete">حذف</string>
     <string name="settings_combined_empty">لا يحتوي هذا المصدر المدمج على أي مزوّدين. أضف مزوّدًا واحدًا على الأقل قبل استخدامه.</string>
     <string name="settings_combined_all_disabled">جميع المزوّدين في هذا المصدر المدمج معطّلون. فعّل مزوّدًا واحدًا على الأقل لاستخدامه في البث التلفزيوني المباشر.</string>
-    <string name="settings_combined_move_up">تحرك للأعلى</string>
-    <string name="settings_combined_move_down">تحرك للأسفل</string>
+    <string name="settings_combined_move_up">نقل لأعلى</string>
+    <string name="settings_combined_move_down">نقل لأسفل</string>
     <string name="settings_combined_remove">إزالة</string>
     <string name="settings_combined_rename_title">إعادة تسمية المصدر المدمج</string>
     <string name="settings_combined_rename_description">قم بتحديث الاسم الموضح في البث التلفزيوني المباشر وإعدادات الموفر.</string>
@@ -146,7 +146,7 @@
     <string name="settings_recording_items_count">%1$d من تسجيلات %2$d</string>
     <string name="settings_recording_filter_all">الكل</string>
     <string name="settings_recording_search_hint">تسجيلات البحث</string>
-    <string name="settings_recording_play">العب</string>
+    <string name="settings_recording_play">تشغيل</string>
     <string name="settings_provider_delete_title">حذف الموفر</string>
     <string name="settings_provider_delete_description">هل تريد حذف %1$s؟ يؤدي هذا إلى إزالة القنوات والبرامج وبيانات المزامنة نهائيًا. يتم الاحتفاظ بالتسجيلات المكتملة، وتُزال التسجيلات المجدولة.</string>
     <string name="settings_restore_job_status">استعادة %1$s · %2$s</string>

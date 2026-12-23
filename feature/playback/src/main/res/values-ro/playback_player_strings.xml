@@ -18,7 +18,7 @@
     <string name="nav_live_tv">TV în direct</string>
     <string name="notification_permission_recording_alert_required">Activează notificările pentru StreamVault pentru a primi alerte de eșec înregistrare.</string>
     <string name="notification_permission_reminder_required">Activează notificările pentru StreamVault pentru a primi remindere de programe.</string>
-    <string name="player_action_cast">Distribuție</string>
+    <string name="player_action_cast">Transmite</string>
     <string name="player_action_diagnostics">Diagnosticare</string>
     <string name="player_action_format">Format</string>
     <string name="player_action_group">grup</string>
@@ -53,7 +53,7 @@
     <string name="player_browse_guide_catchup">Răsfoiește Ghid</string>
     <string name="player_buffering">Se tamponează...</string>
     <string name="player_cancel_scheduled_recording">Anulează Programat</string>
-    <string name="player_cast">Distribuție</string>
+    <string name="player_cast">Transmite</string>
     <string name="player_catchup_badge">Prinderea din urmă</string>
     <string name="player_catchup_options">Catch-up</string>
     <string name="player_channel_list_hint">Selectați un canal pentru a comuta instant. Înapoi închide lista.</string>
@@ -145,7 +145,7 @@
     <string name="player_pause">Pauză</string>
     <string name="player_picture_in_picture">Poza din poza</string>
     <string name="player_pip_short">PiP</string>
-    <string name="player_play">Joacă</string>
+    <string name="player_play">Redă</string>
     <string name="player_playback_label">Redare</string>
     <string name="player_playback_speed_title">Viteza de redare</string>
     <string name="player_playback_speed_value">Viteza %1$s</string>
@@ -189,7 +189,7 @@
     <string name="player_try_alternate_stream">Flux alternativ</string>
     <string name="player_type_channel_number">Introduceți numărul canalului</string>
     <string name="player_type_movie">Film</string>
-    <string name="player_type_series">Seria</string>
+    <string name="player_type_series">Serial</string>
     <string name="player_unmute">Activați sunetul</string>
     <string name="player_up_next">Urmează</string>
     <string name="player_variants_short">Variante</string>

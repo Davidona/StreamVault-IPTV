@@ -21,7 +21,7 @@
     <string name="player_action_diagnostics">Chẩn đoán</string>
     <string name="player_action_format">Định dạng</string>
     <string name="player_action_group">Nhóm</string>
-    <string name="player_action_guide">Hướng dẫn</string>
+    <string name="player_action_guide">Lịch phát sóng</string>
     <string name="player_action_add_to_playlist">Thêm vào danh sách phát</string>
     <string name="player_action_mute">Tắt tiếng</string>
     <string name="player_action_pip">PiP</string>
@@ -144,7 +144,7 @@
     <string name="player_pause">Tạm dừng</string>
     <string name="player_picture_in_picture">Hình trong hình</string>
     <string name="player_pip_short">PiP</string>
-    <string name="player_play">Chơi</string>
+    <string name="player_play">Phát</string>
     <string name="player_playback_label">Phát lại</string>
     <string name="player_playback_speed_title">Tốc độ phát</string>
     <string name="player_playback_speed_value">Tốc độ %1$s</string>
@@ -188,7 +188,7 @@
     <string name="player_try_alternate_stream">Thử đường dẫn khác</string>
     <string name="player_type_channel_number">Nhập số kênh</string>
     <string name="player_type_movie">Phim</string>
-    <string name="player_type_series">loạt</string>
+    <string name="player_type_series">Phim bộ</string>
     <string name="player_unmute">Bật tiếng</string>
     <string name="player_up_next">Tiếp Theo</string>
     <string name="player_variants_short">Biến thể</string>

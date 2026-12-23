@@ -8,7 +8,7 @@
     <string name="stremio_browse_title">Stremio-katalógusok böngészése</string>
     <string name="stremio_browse_hint">Filmek, sorozatok és élő TV a kiegészítőidből</string>
     <string name="stremio_media_movies">Filmek</string>
-    <string name="stremio_media_series">sorozat</string>
+    <string name="stremio_media_series">Sorozatok</string>
     <string name="stremio_media_tv">Élő TV</string>
     <string name="stremio_continue_watching">Folytassa a nézést</string>
     <string name="stremio_cancel">Mégse</string>

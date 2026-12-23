@@ -17,11 +17,11 @@
     <string name="nav_live_tv">Élő TV</string>
     <string name="notification_permission_recording_alert_required">Engedélyezze az értesítéseket a StreamVault számára a felvételi hibák fogadásához.</string>
     <string name="notification_permission_reminder_required">Engedélyezze az értesítéseket a StreamVault számára a műsoremlékeztetők fogadásához.</string>
-    <string name="player_action_cast">Szereplők</string>
+    <string name="player_action_cast">Közvetítés</string>
     <string name="player_action_diagnostics">Diagnosztika</string>
     <string name="player_action_format">Formátum</string>
     <string name="player_action_group">Csoport</string>
-    <string name="player_action_guide">Útmutató</string>
+    <string name="player_action_guide">Műsorújság</string>
     <string name="player_action_add_to_playlist">Hozzáadás lejátszási listához</string>
     <string name="player_action_mute">Némítás</string>
     <string name="player_action_pip">PiP</string>
@@ -52,7 +52,7 @@
     <string name="player_browse_guide_catchup">Műsorújság böngészése</string>
     <string name="player_buffering">Pufferelés...</string>
     <string name="player_cancel_scheduled_recording">Ütemezett felvétel törlése</string>
-    <string name="player_cast">Szereplők</string>
+    <string name="player_cast">Közvetítés</string>
     <string name="player_catchup_badge">Visszanézés</string>
     <string name="player_catchup_options">Visszanézés</string>
     <string name="player_channel_list_hint">Válasszon ki egy csatornát az azonnali hangoláshoz. Vissza zárja a listát.</string>
@@ -144,7 +144,7 @@
     <string name="player_pause">Szünet</string>
     <string name="player_picture_in_picture">Kép a képben</string>
     <string name="player_pip_short">PiP</string>
-    <string name="player_play">Játssz</string>
+    <string name="player_play">Lejátszás</string>
     <string name="player_playback_label">Lejátszás</string>
     <string name="player_playback_speed_title">Lejátszási sebesség</string>
     <string name="player_playback_speed_value">Sebesség %1$s</string>
@@ -188,7 +188,7 @@
     <string name="player_try_alternate_stream">Alternatív adatfolyam</string>
     <string name="player_type_channel_number">Adja meg a csatornaszámot</string>
     <string name="player_type_movie">Film</string>
-    <string name="player_type_series">sorozat</string>
+    <string name="player_type_series">Sorozat</string>
     <string name="player_unmute">Némítás feloldása</string>
     <string name="player_up_next">Következő</string>
     <string name="player_variants_short">Változatok</string>

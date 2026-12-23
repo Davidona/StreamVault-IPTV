@@ -17,7 +17,7 @@
     <string name="nav_live_tv">Live-tv</string>
     <string name="notification_permission_recording_alert_required">Schakel meldingen voor StreamVault in om opnamefoutmeldingen te ontvangen.</string>
     <string name="notification_permission_reminder_required">Schakel meldingen voor StreamVault in om programmaherinneringen te ontvangen.</string>
-    <string name="player_action_cast">Gegoten</string>
+    <string name="player_action_cast">Casten</string>
     <string name="player_action_diagnostics">Diagnostiek</string>
     <string name="player_action_format">Formaat</string>
     <string name="player_action_group">Groep</string>
@@ -52,7 +52,7 @@
     <string name="player_browse_guide_catchup">Gids bekijken</string>
     <string name="player_buffering">Bufferen...</string>
     <string name="player_cancel_scheduled_recording">Gepland annuleren</string>
-    <string name="player_cast">Gegoten</string>
+    <string name="player_cast">Casten</string>
     <string name="player_catchup_badge">Inhalen</string>
     <string name="player_catchup_options">Inhalen</string>
     <string name="player_channel_list_hint">Selecteer een kanaal waarop u direct wilt afstemmen. Terug sluit de lijst.</string>
@@ -144,7 +144,7 @@
     <string name="player_pause">Pauze</string>
     <string name="player_picture_in_picture">Beeld in beeld</string>
     <string name="player_pip_short">PiP</string>
-    <string name="player_play">Spelen</string>
+    <string name="player_play">Afspelen</string>
     <string name="player_playback_label">Afspelen</string>
     <string name="player_playback_speed_title">Afspeelsnelheid</string>
     <string name="player_playback_speed_value">Snelheid %1$s</string>

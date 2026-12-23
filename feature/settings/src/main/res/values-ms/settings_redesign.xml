@@ -64,8 +64,8 @@
     <string name="settings_epg_logo_supplier_only">Logo penyedia sahaja</string>
     <string name="settings_epg_logo_epg_only">Logo panduan sahaja</string>
     <string name="settings_epg_reset_shift">Set semula</string>
-    <string name="settings_epg_move_up">Naik</string>
-    <string name="settings_epg_move_down">Turun</string>
+    <string name="settings_epg_move_up">Alih ke atas</string>
+    <string name="settings_epg_move_down">Alih ke bawah</string>
     <string name="settings_epg_timezone_hint">Zon waktu IANA, UTC atau kosong untuk guna offset XMLTV</string>
     <string name="settings_epg_source_name_hint">Nama sumber</string>
     <string name="settings_epg_source_url_hint">URL XMLTV atau fail tempatan</string>
@@ -108,8 +108,8 @@
     <string name="settings_combined_delete">Padam</string>
     <string name="settings_combined_empty">Sumber gabungan ini tiada penyedia. Tambah sekurang-kurangnya satu penyedia sebelum menggunakannya.</string>
     <string name="settings_combined_all_disabled">Semua penyedia dalam sumber gabungan ini dinyahdayakan. Dayakan sekurang-kurangnya satu untuk menggunakannya dalam TV Langsung.</string>
-    <string name="settings_combined_move_up">Naik</string>
-    <string name="settings_combined_move_down">Turun</string>
+    <string name="settings_combined_move_up">Alih ke atas</string>
+    <string name="settings_combined_move_down">Alih ke bawah</string>
     <string name="settings_combined_remove">Buang</string>
     <string name="settings_combined_rename_title">Namakan semula sumber gabungan</string>
     <string name="settings_combined_rename_description">Kemas kini nama yang dipaparkan dalam TV langsung dan tetapan penyedia.</string>

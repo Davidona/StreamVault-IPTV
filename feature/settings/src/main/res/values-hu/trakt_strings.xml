@@ -68,8 +68,8 @@
     <string name="trakt_custom_lists_delete">Törlés</string>
     <string name="trakt_custom_lists_delete_title">Törli ezt a Trakt listát?</string>
     <string name="trakt_custom_lists_delete_message">A „%1$s” és annak összes eleme törlődik Trakt fiókjából.</string>
-    <string name="trakt_custom_lists_move_up">Mozgás felfelé</string>
-    <string name="trakt_custom_lists_move_down">Mozgás lefelé</string>
+    <string name="trakt_custom_lists_move_up">Mozgatás felfelé</string>
+    <string name="trakt_custom_lists_move_down">Mozgatás lefelé</string>
     <string name="trakt_custom_list_items_truncated">Az első 200 elem megjelenítése.</string>
     <plurals name="trakt_sync_imported_count">
         <item quantity="one">%1$d helyi elem importálva.</item>

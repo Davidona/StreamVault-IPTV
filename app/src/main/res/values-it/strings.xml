@@ -32,7 +32,7 @@
     <string name="home_saved_subtitle">Preferiti e gruppi live personalizzati</string>
     <string name="home_saved_empty_hint">Aggiungi un canale ai preferiti o aggiungilo a un gruppo live personalizzato per fissarlo qui.</string>
     <string name="add_group_reorder_title">Riordina</string>
-    <string name="add_group_move_up">Spostati in alto</string>
+    <string name="add_group_move_up">Sposta su</string>
     <string name="add_group_move_down">Sposta giù</string>
     <string name="card_live_badge">Live</string>
     <string name="card_locked">Bloccato</string>
@@ -162,7 +162,7 @@
     <string name="settings_privacy_subtitle">Gestisci la cronologia visualizzazioni e la modalità di navigazione in incognito.</string>
     <string name="action_done">Fatto</string>
     <string name="action_delete">Elimina</string>
-    <string name="action_clear">Chiaro</string>
+    <string name="action_clear">Cancella</string>
     <string name="action_space">Spazio</string>
     <string name="label_provider">FORNITORE</string>
     <string name="label_no_schedule">Nessuna informazione sul programma</string>

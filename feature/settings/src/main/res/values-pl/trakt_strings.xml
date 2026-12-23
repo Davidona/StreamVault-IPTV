@@ -68,7 +68,7 @@
     <string name="trakt_custom_lists_delete">Usuń</string>
     <string name="trakt_custom_lists_delete_title">Usunąć tę listę Trakt?</string>
     <string name="trakt_custom_lists_delete_message">„%1$s” i wszystkie jego pozycje zostaną usunięte z Twojego konta Trakt.</string>
-    <string name="trakt_custom_lists_move_up">Przejdź w górę</string>
+    <string name="trakt_custom_lists_move_up">Przesuń w górę</string>
     <string name="trakt_custom_lists_move_down">Przesuń w dół</string>
     <string name="trakt_custom_list_items_truncated">Wyświetlanie pierwszych 200 elementów.</string>
     <plurals name="trakt_sync_imported_count">

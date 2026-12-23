@@ -70,8 +70,8 @@
     <string name="trakt_custom_lists_delete">Избриши</string>
     <string name="trakt_custom_lists_delete_title">Да се ​​избрише оваа листа Trakt?</string>
     <string name="trakt_custom_lists_delete_message">„%1$s“ и сите негови ставки ќе бидат избришани од вашата сметка на Trakt.</string>
-    <string name="trakt_custom_lists_move_up">Движете се нагоре</string>
-    <string name="trakt_custom_lists_move_down">Движете се надолу</string>
+    <string name="trakt_custom_lists_move_up">Помести нагоре</string>
+    <string name="trakt_custom_lists_move_down">Помести надолу</string>
     <string name="trakt_custom_list_items_truncated">Прикажани се првите 200 ставки.</string>
     <plurals name="trakt_sync_imported_count">
         <item quantity="one">Увезена локална ставка %1$d.</item>

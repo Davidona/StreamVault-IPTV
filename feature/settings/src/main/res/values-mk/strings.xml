@@ -589,7 +589,7 @@
     <string name="settings_speed_test_ethernet_applied">Применет е препорачаниот лимит на квалитет за Ethernet.</string>
     <string name="settings_history_cleared">Историјата на гледање и неодамнешните се избришани</string>
     <string name="settings_pin_changed">PIN е успешно зачуван</string>
-    <string name="nav_home">Дома</string>
+    <string name="nav_home">Почетна</string>
     <string name="settings_startup_first_favorite_live">Репродуцирај го првиот омилен канал</string>
     <string name="settings_startup_last_watched_live">Репродуцирај го последниот гледан канал во живо</string>
     <string name="nav_epg">Водич</string>

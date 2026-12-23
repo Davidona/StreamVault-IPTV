@@ -191,7 +191,7 @@
   <string name="favorites_content_type_episode">Tập</string>
   <string name="favorites_content_type_episode_format">Tập S%1$d E%2$d</string>
   <string name="favorites_content_type_live">Trực tiếp</string>
-  <string name="favorites_content_type_series">loạt</string>
+  <string name="favorites_content_type_series">Phim bộ</string>
   <string name="favorites_continue_short">Tiếp tục</string>
   <string name="favorites_continue_subtitle">Tiếp tục các phim và series chưa xem xong từ trung tâm đã lưu.</string>
   <string name="favorites_continue_title">Tiếp tục xem</string>
@@ -294,11 +294,11 @@
   <string name="movies_search_placeholder">Tìm phim...</string>
   <string name="multiview_add_to_split">Thêm vào màn hình chia đôi</string>
   <string name="multiview_queued">Trong màn hình chia đôi</string>
-  <string name="nav_epg">Hướng dẫn</string>
+  <string name="nav_epg">Lịch phát sóng</string>
   <string name="nav_home">Trang chủ</string>
   <string name="nav_live_tv">TV trực tiếp</string>
   <string name="nav_movies">Phim</string>
-  <string name="nav_series">loạt</string>
+  <string name="nav_series">Phim bộ</string>
   <string name="nav_settings">Cài đặt</string>
   <string name="nav_vod">VOD</string>
   <string name="pin_dialog_cancel">Hủy</string>
@@ -364,7 +364,7 @@
   <string name="search_results_count">%1$s %2$d</string>
   <string name="search_results_count_capped">%1$s &#x2066;%2$d+&#x2069;</string>
   <string name="search_screen_subtitle">Tìm kênh, phim và series mà không rời khỏi luồng TV.</string>
-  <string name="search_series">loạt</string>
+  <string name="search_series">Phim bộ</string>
   <string name="search_title">Tìm kiếm</string>
   <string name="search_type_to_search">Nhập ít nhất 2 ký tự để tìm kiếm</string>
   <string name="series_categories_title">Danh mục</string>

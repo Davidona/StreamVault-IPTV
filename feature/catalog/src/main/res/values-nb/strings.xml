@@ -191,7 +191,7 @@
   <string name="favorites_content_type_episode">Episode</string>
   <string name="favorites_content_type_episode_format">Episode S%1$d E%2$d</string>
   <string name="favorites_content_type_live">Direkte</string>
-  <string name="favorites_content_type_series">Serie</string>
+  <string name="favorites_content_type_series">Serier</string>
   <string name="favorites_continue_short">Fortsett</string>
   <string name="favorites_continue_subtitle">Plukk opp uferdige filmer og serier fra det lagrede navet.</string>
   <string name="favorites_continue_title">Fortsett å se</string>
@@ -294,11 +294,11 @@
   <string name="movies_search_placeholder">Søk etter filmer...</string>
   <string name="multiview_add_to_split">Legg til delt skjerm</string>
   <string name="multiview_queued">I delt skjerm</string>
-  <string name="nav_epg">Veiledning</string>
+  <string name="nav_epg">Guide</string>
   <string name="nav_home">Hjem</string>
   <string name="nav_live_tv">Direktesendt TV</string>
   <string name="nav_movies">Filmer</string>
-  <string name="nav_series">Serie</string>
+  <string name="nav_series">Serier</string>
   <string name="nav_settings">Innstillinger</string>
   <string name="nav_vod">VOD</string>
   <string name="pin_dialog_cancel">Avbryt</string>
@@ -346,7 +346,7 @@
   <string name="search_catalog_downloaded_only">Bare nedlastede elementer. Bygg den komplette søkeindeksen for å søke i hele portalkatalogen.</string>
   <string name="search_catalog_indexing">Den komplette søkeindeksen bygges. Resultatene er fortsatt ufullstendige.</string>
   <string name="search_catalog_truncated">Portalkatalogen ble avkortet. Resultatene kan være ufullstendige.</string>
-  <string name="search_clear_history">Klart</string>
+  <string name="search_clear_history">Tøm</string>
   <string name="search_command_subtitle">Start med en tittel, et nøkkelord, kanalnavn eller en serie. Resultatene holdes gruppert for rask navigering med fjernkontrollen.</string>
   <string name="search_error_subtitle">Noen resultater kunne ikke lastes. Prøv igjen.</string>
   <string name="search_error_title">Søk utilgjengelig</string>
@@ -364,7 +364,7 @@
   <string name="search_results_count">%1$s %2$d</string>
   <string name="search_results_count_capped">%1$s &#x2066;%2$d+&#x2069;</string>
   <string name="search_screen_subtitle">Finn kanaler, filmer og serier uten å forlate TV-flyten.</string>
-  <string name="search_series">Serie</string>
+  <string name="search_series">Serier</string>
   <string name="search_title">Søk</string>
   <string name="search_type_to_search">Skriv inn minst 2 tegn for å søke</string>
   <string name="series_categories_title">Kategorier</string>

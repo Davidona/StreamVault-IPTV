@@ -417,7 +417,7 @@
     <string name="nav_live_tv">Télévision en direct</string>
     <string name="nav_movies">Films</string>
     <string name="nav_vod">VOD</string>
-    <string name="nav_series">Série</string>
+    <string name="nav_series">Séries</string>
     <string name="settings_category_mode_protection">Verrouiller / Déverrouiller</string>
     <string name="settings_category_mode_visibility">Masquer / Afficher</string>
     <string name="settings_category_protection_summary_title">Les changements de verrouillage sont vérifiés avant leur mise en ligne</string>
@@ -472,7 +472,7 @@
     <string name="settings_sync_option_rebuild_index">Reconstruire l’index</string>
     <string name="settings_sync_option_tv">Synchroniser la TV</string>
     <string name="settings_sync_option_movies">Synchroniser les films</string>
-    <string name="settings_sync_option_series">Synchroniser les séries</string>
+    <string name="settings_sync_option_series">Séries</string>
     <string name="settings_sync_option_epg">Synchroniser l’EPG</string>
     <string name="settings_capability_xtream_with_epg">Source Xtream avec prise en charge du guide XMLTV et secours du guide à la demande. Le rattrapage est disponible lorsque le fournisseur expose les flux de replay.</string>
     <string name="settings_capability_xtream_without_epg">Source Xtream avec guide de secours à la demande. Le rattrapage dépend de la prise en charge du replay par le fournisseur.</string>
@@ -526,7 +526,7 @@
     <string name="nav_home">Accueil</string>
     <string name="settings_startup_first_favorite_live">Lire la première chaîne favorite</string>
     <string name="settings_startup_last_watched_live">Lire la dernière chaîne regardée en direct</string>
-    <string name="nav_epg">Guider</string>
+    <string name="nav_epg">Guide</string>
     <string name="nav_downloads">Téléchargements</string>
     <string name="nav_plugins">Plugins</string>
     <string name="nav_settings">Paramètres</string>
@@ -548,7 +548,7 @@
     <string name="settings_provider_diagnostics_title">Diagnostic du fournisseur</string>
     <string name="settings_diagnostic_live">En direct</string>
     <string name="settings_diagnostic_movies">Films</string>
-    <string name="settings_diagnostic_series">Série</string>
+    <string name="settings_diagnostic_series">Séries</string>
     <string name="settings_diagnostic_epg">EPG</string>
     <string name="settings_catalog_count_indexing">Indexation</string>
     <string name="settings_diagnostic_status">Dernier état de synchronisation : %1$s</string>

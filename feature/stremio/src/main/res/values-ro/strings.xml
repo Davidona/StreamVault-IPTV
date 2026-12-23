@@ -8,7 +8,7 @@
     <string name="stremio_browse_title">Explorează cataloagele Stremio</string>
     <string name="stremio_browse_hint">Filme, seriale și TV în direct din extensiile tale</string>
     <string name="stremio_media_movies">Filme</string>
-    <string name="stremio_media_series">Seria</string>
+    <string name="stremio_media_series">Seriale</string>
     <string name="stremio_media_tv">TV în direct</string>
     <string name="stremio_continue_watching">Continuați vizionarea</string>
     <string name="stremio_cancel">Anulează</string>

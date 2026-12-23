@@ -65,8 +65,8 @@
     <string name="settings_epg_logo_supplier_only">Csak a szolgáltató logói</string>
     <string name="settings_epg_logo_epg_only">Csak útmutató logók</string>
     <string name="settings_epg_reset_shift">Visszaállítás</string>
-    <string name="settings_epg_move_up">Lépj felfelé</string>
-    <string name="settings_epg_move_down">Mozgás lefelé</string>
+    <string name="settings_epg_move_up">Mozgatás felfelé</string>
+    <string name="settings_epg_move_down">Mozgatás lefelé</string>
     <string name="settings_epg_timezone_hint">IANA időzóna, UTC vagy üres az XMLTV eltolások használatához</string>
     <string name="settings_epg_source_name_hint">Forrás neve</string>
     <string name="settings_epg_source_url_hint">XMLTV URL vagy helyi fájl</string>
@@ -109,8 +109,8 @@
     <string name="settings_combined_delete">Törölje</string>
     <string name="settings_combined_empty">Ennek az összevont forrásnak nincs szolgáltatója. Használat előtt adjon hozzá legalább egy szolgáltatót.</string>
     <string name="settings_combined_all_disabled">Ebben az összevont forrásban minden szolgáltató le van tiltva. Engedélyezzen legalább egyet, hogy használhassa az Élő TV-ben.</string>
-    <string name="settings_combined_move_up">Lépj felfelé</string>
-    <string name="settings_combined_move_down">Mozgás lefelé</string>
+    <string name="settings_combined_move_up">Mozgatás felfelé</string>
+    <string name="settings_combined_move_down">Mozgatás lefelé</string>
     <string name="settings_combined_remove">Távolítsa el</string>
     <string name="settings_combined_rename_title">Kombinált forrás átnevezése</string>
     <string name="settings_combined_rename_description">Frissítse az Élő TV és a szolgáltató beállításaiban megjelenő nevet.</string>
@@ -142,7 +142,7 @@
     <string name="settings_recording_items_count">%2$d felvételek %1$d</string>
     <string name="settings_recording_filter_all">Mind</string>
     <string name="settings_recording_search_hint">Felvételek keresése</string>
-    <string name="settings_recording_play">Játssz</string>
+    <string name="settings_recording_play">Lejátszás</string>
     <string name="settings_provider_delete_title">Szolgáltató törlése</string>
     <string name="settings_provider_delete_description">Törli a %1$s-et? Ezzel véglegesen eltávolítja a csatornáit, programjait és szinkronizálási adatait. A kész felvételek megmaradnak, az ütemezett felvételek törlődnek.</string>
     <string name="settings_restore_job_status">%1$s · %2$s visszaállítása</string>

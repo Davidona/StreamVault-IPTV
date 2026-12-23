@@ -417,7 +417,7 @@
     <string name="nav_live_tv">TV trực tiếp</string>
     <string name="nav_movies">Phim</string>
     <string name="nav_vod">VOD</string>
-    <string name="nav_series">loạt</string>
+    <string name="nav_series">Phim bộ</string>
     <string name="settings_category_mode_protection">Khóa / Mở khóa</string>
     <string name="settings_category_mode_visibility">Ẩn / Hiện</string>
     <string name="settings_category_protection_summary_title">Các thay đổi khóa sẽ được xem xét trước khi áp dụng</string>
@@ -472,7 +472,7 @@
     <string name="settings_sync_option_rebuild_index">Xây Dựng Lại Chỉ Mục</string>
     <string name="settings_sync_option_tv">Đồng bộ hóa TV</string>
     <string name="settings_sync_option_movies">Đồng bộ phim</string>
-    <string name="settings_sync_option_series">Dòng đồng bộ</string>
+    <string name="settings_sync_option_series">Phim bộ</string>
     <string name="settings_sync_option_epg">Đồng bộ hóa EPG</string>
     <string name="settings_capability_xtream_with_epg">Nguồn Xtream với hỗ trợ hướng dẫn XMLTV và dự phòng hướng dẫn theo yêu cầu. Catch-up khả dụng khi nhà cung cấp có luồng phát lại.</string>
     <string name="settings_capability_xtream_without_epg">Nguồn Xtream với dự phòng hướng dẫn theo yêu cầu. Catch-up phụ thuộc vào hỗ trợ phát lại của nhà cung cấp.</string>
@@ -526,7 +526,7 @@
     <string name="nav_home">Trang chủ</string>
     <string name="settings_startup_first_favorite_live">Phát kênh yêu thích đầu tiên</string>
     <string name="settings_startup_last_watched_live">Phát kênh trực tiếp xem gần nhất</string>
-    <string name="nav_epg">Hướng dẫn</string>
+    <string name="nav_epg">Lịch phát sóng</string>
     <string name="nav_downloads">Tải xuống</string>
     <string name="nav_plugins">Tiện ích</string>
     <string name="nav_settings">Cài đặt</string>
@@ -548,7 +548,7 @@
     <string name="settings_provider_diagnostics_title">Chẩn đoán nhà cung cấp</string>
     <string name="settings_diagnostic_live">Trực tiếp</string>
     <string name="settings_diagnostic_movies">Phim</string>
-    <string name="settings_diagnostic_series">loạt</string>
+    <string name="settings_diagnostic_series">Phim bộ</string>
     <string name="settings_diagnostic_epg">EPG</string>
     <string name="settings_catalog_count_indexing">Đang lập chỉ mục</string>
     <string name="settings_diagnostic_status">Trạng thái đồng bộ lần cuối: %1$s</string>

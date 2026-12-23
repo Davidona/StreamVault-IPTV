@@ -8,7 +8,7 @@
     <string name="stremio_browse_title">Procházet katalogy Stremio</string>
     <string name="stremio_browse_hint">Filmy, seriály a živé vysílání z vašich doplňků</string>
     <string name="stremio_media_movies">Filmy</string>
-    <string name="stremio_media_series">série</string>
+    <string name="stremio_media_series">Seriály</string>
     <string name="stremio_media_tv">Živá televize</string>
     <string name="stremio_continue_watching">Pokračovat ve sledování</string>
     <string name="stremio_cancel">Zrušit</string>
@@ -84,7 +84,7 @@
     <string name="stremio_item_no_stream_addons">Žádný povolený doplněk nepodporuje streamy pro toto ID položky.</string>
     <string name="stremio_item_no_streams">Nebyly nalezeny žádné streamy.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>
-    <string name="stremio_item_play">Hrát</string>
+    <string name="stremio_item_play">Přehrát</string>
     <string name="stremio_stream_kind_direct">Přímý</string>
     <string name="stremio_stream_kind_torrent">Torrent</string>
     <string name="stremio_stream_kind_youtube">YouTube</string>

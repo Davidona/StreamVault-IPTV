@@ -472,7 +472,7 @@
     <string name="settings_sync_option_rebuild_index">Ανακατασκευή Ευρετηρίου</string>
     <string name="settings_sync_option_tv">Συγχρονισμός τηλεόρασης</string>
     <string name="settings_sync_option_movies">Συγχρονισμός ταινιών</string>
-    <string name="settings_sync_option_series">Συγχρονισμός σειράς</string>
+    <string name="settings_sync_option_series">Σειρές</string>
     <string name="settings_sync_option_epg">Συγχρονισμός EPG</string>
     <string name="settings_capability_xtream_with_epg">Πηγή Xtream με υποστήριξη οδηγού XMLTV και εναλλακτικό οδηγό κατ\' απαίτηση. Το catch-up είναι διαθέσιμο όταν ο πάροχος εκθέτει ροές επανάληψης.</string>
     <string name="settings_capability_xtream_without_epg">Πηγή Xtream με εναλλακτικό οδηγό κατ\' απαίτηση. Το catch-up εξαρτάται από την υποστήριξη επανάληψης του παρόχου.</string>

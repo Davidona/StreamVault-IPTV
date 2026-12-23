@@ -8,7 +8,7 @@
     <string name="stremio_browse_title">Jelajahi katalog Stremio</string>
     <string name="stremio_browse_hint">Film, serial, dan TV langsung dari add-on Anda</string>
     <string name="stremio_media_movies">Film</string>
-    <string name="stremio_media_series">Seri</string>
+    <string name="stremio_media_series">Serial</string>
     <string name="stremio_media_tv">TV langsung</string>
     <string name="stremio_continue_watching">Lanjutkan Menonton</string>
     <string name="stremio_cancel">Batalkan</string>

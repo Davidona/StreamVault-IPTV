@@ -32,7 +32,7 @@
     <string name="trakt_custom_lists_back">Înapoi la liste</string>
     <string name="trakt_custom_lists_choose_item">Alegeți ce să adăugați sau să eliminați</string>
     <string name="trakt_custom_lists_movies">Film</string>
-    <string name="trakt_custom_lists_series">Seria</string>
+    <string name="trakt_custom_lists_series">Seriale</string>
     <string name="trakt_custom_lists_seasons_count">Anotimpuri (%1$d)</string>
     <string name="trakt_custom_lists_episodes_count">Episoade (%1$d)</string>
     <string name="trakt_custom_lists_change_item">Schimbați titlul</string>

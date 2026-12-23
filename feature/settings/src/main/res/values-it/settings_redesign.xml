@@ -65,8 +65,8 @@
     <string name="settings_epg_logo_supplier_only">Solo loghi del fornitore</string>
     <string name="settings_epg_logo_epg_only">Solo loghi guida</string>
     <string name="settings_epg_reset_shift">Ripristina</string>
-    <string name="settings_epg_move_up">Vai su</string>
-    <string name="settings_epg_move_down">Spostati giù</string>
+    <string name="settings_epg_move_up">Sposta su</string>
+    <string name="settings_epg_move_down">Sposta giù</string>
     <string name="settings_epg_timezone_hint">Fuso orario IANA, UTC o vuoto per utilizzare gli offset XMLTV</string>
     <string name="settings_epg_source_name_hint">Nome della fonte</string>
     <string name="settings_epg_source_url_hint">URL XMLTV o file locale</string>
@@ -109,8 +109,8 @@
     <string name="settings_combined_delete">Elimina</string>
     <string name="settings_combined_empty">Questa sorgente combinata non ha provider. Aggiungi almeno un provider prima di utilizzarla.</string>
     <string name="settings_combined_all_disabled">Tutti i provider di questa sorgente combinata sono disabilitati. Abilitane almeno uno per utilizzarla in Live TV.</string>
-    <string name="settings_combined_move_up">Vai su</string>
-    <string name="settings_combined_move_down">Spostati giù</string>
+    <string name="settings_combined_move_up">Sposta su</string>
+    <string name="settings_combined_move_down">Sposta giù</string>
     <string name="settings_combined_remove">Rimuovi</string>
     <string name="settings_combined_rename_title">Rinomina la sorgente combinata</string>
     <string name="settings_combined_rename_description">Aggiorna il nome mostrato nelle impostazioni della TV in diretta e del provider.</string>
@@ -142,7 +142,7 @@
     <string name="settings_recording_items_count">%1$d delle registrazioni %2$d</string>
     <string name="settings_recording_filter_all">Tutto</string>
     <string name="settings_recording_search_hint">Cerca registrazioni</string>
-    <string name="settings_recording_play">Gioca</string>
+    <string name="settings_recording_play">Riproduci</string>
     <string name="settings_provider_delete_title">Elimina fornitore</string>
     <string name="settings_provider_delete_description">Eliminare %1$s? Ciò rimuoverà permanentemente i suoi canali, programmi e dati di sincronizzazione. Le registrazioni completate vengono conservate; quelle programmate vengono rimosse.</string>
     <string name="settings_restore_job_status">Ripristina %1$s · %2$s</string>

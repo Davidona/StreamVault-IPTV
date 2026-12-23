@@ -142,7 +142,7 @@
     <string name="settings_recording_items_count">%1$d af %2$d optagelser</string>
     <string name="settings_recording_filter_all">Alle</string>
     <string name="settings_recording_search_hint">Søg optagelser</string>
-    <string name="settings_recording_play">Spil</string>
+    <string name="settings_recording_play">Afspil</string>
     <string name="settings_provider_delete_title">Slet udbyder</string>
     <string name="settings_provider_delete_description">Vil du slette %1$s? Dette fjerner permanent dets kanaler, programmer og synkroniseringsdata. Færdige optagelser beholdes; planlagte optagelser fjernes.</string>
     <string name="settings_restore_job_status">Gendan %1$s · %2$s</string>

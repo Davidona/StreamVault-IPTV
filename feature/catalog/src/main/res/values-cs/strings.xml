@@ -29,7 +29,7 @@
   <string name="badge_recording">REC</string>
   <string name="badge_saved">ULOŽENO</string>
   <string name="badge_scheduled">SCHED</string>
-  <string name="badge_series">SÉRIE</string>
+  <string name="badge_series">SERIÁL</string>
   <string name="card_live_badge">ŽIVĚ</string>
   <string name="card_locked_channel">Uzamčený kanál</string>
   <string name="cast_button_label">Vysílat</string>
@@ -191,7 +191,7 @@
   <string name="favorites_content_type_episode">epizoda</string>
   <string name="favorites_content_type_episode_format">Epizoda S%1$d E%2$d</string>
   <string name="favorites_content_type_live">Živě</string>
-  <string name="favorites_content_type_series">série</string>
+  <string name="favorites_content_type_series">Seriály</string>
   <string name="favorites_continue_short">Pokračovat</string>
   <string name="favorites_continue_subtitle">Pokračujte v nedokončených filmech a seriálech z uloženého centra.</string>
   <string name="favorites_continue_title">Pokračovat ve sledování</string>
@@ -298,7 +298,7 @@
   <string name="nav_home">Domů</string>
   <string name="nav_live_tv">Živé TV</string>
   <string name="nav_movies">Filmy</string>
-  <string name="nav_series">série</string>
+  <string name="nav_series">Seriály</string>
   <string name="nav_settings">Nastavení</string>
   <string name="nav_vod">VOD</string>
   <string name="pin_dialog_cancel">Zrušit</string>
@@ -364,7 +364,7 @@
   <string name="search_results_count">%1$s %2$d</string>
   <string name="search_results_count_capped">%1$s &#x2066;%2$d+&#x2069;</string>
   <string name="search_screen_subtitle">Najděte kanály, filmy a seriály, aniž byste opustili TV rozhraní.</string>
-  <string name="search_series">série</string>
+  <string name="search_series">Seriály</string>
   <string name="search_title">Hledat</string>
   <string name="search_type_to_search">Zadejte alespoň 2 znaky pro vyhledávání</string>
   <string name="series_categories_title">Kategorie</string>

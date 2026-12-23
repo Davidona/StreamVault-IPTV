@@ -8,7 +8,7 @@
     <string name="stremio_browse_title">Duyệt danh mục Stremio</string>
     <string name="stremio_browse_hint">Phim, loạt phim và truyền hình trực tiếp từ tiện ích bổ sung của bạn</string>
     <string name="stremio_media_movies">Phim</string>
-    <string name="stremio_media_series">loạt</string>
+    <string name="stremio_media_series">Phim bộ</string>
     <string name="stremio_media_tv">Truyền hình trực tiếp</string>
     <string name="stremio_continue_watching">Tiếp tục xem</string>
     <string name="stremio_cancel">Hủy</string>

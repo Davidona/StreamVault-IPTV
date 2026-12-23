@@ -70,7 +70,7 @@
     <string name="trakt_custom_lists_delete">Izbriši</string>
     <string name="trakt_custom_lists_delete_title">Izbrisati ovaj Trakt popis?</string>
     <string name="trakt_custom_lists_delete_message">“%1$s” i sve njegove stavke bit će izbrisane s vašeg Trakt računa.</string>
-    <string name="trakt_custom_lists_move_up">Pomakni se gore</string>
+    <string name="trakt_custom_lists_move_up">Pomakni gore</string>
     <string name="trakt_custom_lists_move_down">Pomakni dolje</string>
     <string name="trakt_custom_list_items_truncated">Prikazuje se prvih 200 artikala.</string>
     <plurals name="trakt_sync_imported_count">

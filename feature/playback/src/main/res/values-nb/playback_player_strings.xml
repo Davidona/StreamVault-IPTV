@@ -21,7 +21,7 @@
     <string name="player_action_diagnostics">Diagnostikk</string>
     <string name="player_action_format">Format</string>
     <string name="player_action_group">Gruppe</string>
-    <string name="player_action_guide">Veiledning</string>
+    <string name="player_action_guide">Guide</string>
     <string name="player_action_add_to_playlist">Legg til i spilleliste</string>
     <string name="player_action_mute">Demp</string>
     <string name="player_action_pip">PiP</string>
@@ -144,7 +144,7 @@
     <string name="player_pause">Pause</string>
     <string name="player_picture_in_picture">Bilde i bilde</string>
     <string name="player_pip_short">PiP</string>
-    <string name="player_play">Spill</string>
+    <string name="player_play">Spill av</string>
     <string name="player_playback_label">Avspilling</string>
     <string name="player_playback_speed_title">Avspillingshastighet</string>
     <string name="player_playback_speed_value">Hastighet %1$s</string>

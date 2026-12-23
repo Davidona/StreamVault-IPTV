@@ -8,7 +8,7 @@
     <string name="stremio_browse_title">Explorar catálogos do Stremio</string>
     <string name="stremio_browse_hint">Filmes, séries e TV ao vivo dos seus complementos</string>
     <string name="stremio_media_movies">Filmes</string>
-    <string name="stremio_media_series">Série</string>
+    <string name="stremio_media_series">Séries</string>
     <string name="stremio_media_tv">TV ao vivo</string>
     <string name="stremio_continue_watching">Continuar assistindo</string>
     <string name="stremio_cancel">Cancelar</string>

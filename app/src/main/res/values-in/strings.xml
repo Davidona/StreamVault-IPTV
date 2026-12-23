@@ -1,10 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">StreamVault</string>
-    <string name="nav_home">Rumah</string>
+    <string name="nav_home">Beranda</string>
     <string name="nav_live_tv">siaran langsung</string>
     <string name="nav_movies">Film</string>
-    <string name="nav_series">Seri</string>
+    <string name="nav_series">Serial</string>
     <string name="nav_epg">Panduan</string>
     <string name="nav_settings">Pengaturan</string>
     <string name="welcome_enter_app">Masuk ke Aplikasi</string>
@@ -162,7 +162,7 @@
     <string name="settings_privacy_subtitle">Kelola riwayat tontonan dan mode penyamaran.</string>
     <string name="action_done">Selesai</string>
     <string name="action_delete">Hapus</string>
-    <string name="action_clear">Jelas</string>
+    <string name="action_clear">Hapus</string>
     <string name="action_space">Luar angkasa</string>
     <string name="label_provider">PENYEDIA</string>
     <string name="label_no_schedule">Tidak ada informasi jadwal</string>
@@ -294,7 +294,7 @@
     <string name="exit_press_back_again">Tekan kembali lagi untuk keluar</string>
     <string name="nav_close_app">Tutup aplikasi</string>
     <string name="nav_live_tv_short">Langsung</string>
-    <string name="nav_home_short">Rumah</string>
+    <string name="nav_home_short">Beranda</string>
     <string name="nav_movies_short">Film</string>
     <string name="refresh_status_channels">Menyegarkan saluran</string>
     <string name="refresh_status_movies">Menyegarkan film</string>

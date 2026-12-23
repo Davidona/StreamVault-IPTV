@@ -1,10 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">StreamVault</string>
-    <string name="nav_home">Otthon</string>
+    <string name="nav_home">Kezdőlap</string>
     <string name="nav_live_tv">Élő TV</string>
     <string name="nav_movies">Filmek</string>
-    <string name="nav_series">sorozat</string>
+    <string name="nav_series">Sorozatok</string>
     <string name="nav_epg">Műsorújság</string>
     <string name="nav_settings">Beállítások elemre</string>
     <string name="welcome_enter_app">Belépés az appba</string>
@@ -32,8 +32,8 @@
     <string name="home_saved_subtitle">Kedvencek és egyéni élő csoportok</string>
     <string name="home_saved_empty_hint">Jelölj meg egy csatornát kedvencként, vagy add hozzá egy egyéni élő csoporthoz, hogy itt rögzítsd.</string>
     <string name="add_group_reorder_title">Átrendezés</string>
-    <string name="add_group_move_up">Mozgás felfelé</string>
-    <string name="add_group_move_down">Mozgás Le</string>
+    <string name="add_group_move_up">Mozgatás felfelé</string>
+    <string name="add_group_move_down">Mozgatás lefelé</string>
     <string name="card_live_badge">ÉLŐ</string>
     <string name="card_locked">Lezárva</string>
     <string name="live_source_label">FORRÁS</string>
@@ -162,7 +162,7 @@
     <string name="settings_privacy_subtitle">Nézési előzmények és inkognitó mód kezelése.</string>
     <string name="action_done">Kész</string>
     <string name="action_delete">Törlés</string>
-    <string name="action_clear">Világos</string>
+    <string name="action_clear">Törlés</string>
     <string name="action_space">Tér</string>
     <string name="label_provider">SZOLGÁLTATÓ</string>
     <string name="label_no_schedule">Nincs műsorinformáció</string>
@@ -294,7 +294,7 @@
     <string name="exit_press_back_again">A kilépéshez nyomja meg még egyszer a Vissza gombot</string>
     <string name="nav_close_app">Alkalmazás bezárása</string>
     <string name="nav_live_tv_short">Élő TV</string>
-    <string name="nav_home_short">Otthon</string>
+    <string name="nav_home_short">Kezdőlap</string>
     <string name="nav_movies_short">Filmek</string>
     <string name="refresh_status_channels">Csatornák frissítése</string>
     <string name="refresh_status_movies">Filmek frissítése</string>

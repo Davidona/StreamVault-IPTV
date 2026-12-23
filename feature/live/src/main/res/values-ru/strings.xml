@@ -93,7 +93,7 @@
     <string name="badge_catch_up">ДОГНАТЬ</string>
     <string name="badge_moving">ПЕРЕМЕЩЕНИЕ</string>
     <string name="badge_saved">СОХРАНЕНО</string>
-    <string name="card_live_badge">ЖИТЬ</string>
+    <string name="card_live_badge">ЭФИР</string>
     <string name="home_add_favorites_hint">Добавьте каналы в избранное, чтобы видеть их здесь</string>
     <string name="home_add_first_provider">Добавьте первого провайдера</string>
     <string name="home_add_first_provider_subtitle">Настройте провайдера для загрузки прямых каналов, фильмов, сериалов и данных гида.</string>

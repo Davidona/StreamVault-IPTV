@@ -18,7 +18,7 @@
     <string name="nav_live_tv">טלוויזיה בשידור חי</string>
     <string name="notification_permission_recording_alert_required">הפעל התראות עבור StreamVault לקבלת התראות כישלון הקלטה.</string>
     <string name="notification_permission_reminder_required">הפעל התראות עבור StreamVault לקבלת תזכורות תוכנית.</string>
-    <string name="player_action_cast">שחקנים</string>
+    <string name="player_action_cast">העברה</string>
     <string name="player_action_diagnostics">אבחון</string>
     <string name="player_action_format">פורמט</string>
     <string name="player_action_group">קבוצה</string>
@@ -53,7 +53,7 @@
     <string name="player_browse_guide_catchup">עיין במדריך</string>
     <string name="player_buffering">חציצה...</string>
     <string name="player_cancel_scheduled_recording">בטל מתוזמן</string>
-    <string name="player_cast">שחקנים</string>
+    <string name="player_cast">העברה</string>
     <string name="player_catchup_badge">להדביק</string>
     <string name="player_catchup_options">צפייה חוזרת</string>
     <string name="player_channel_list_hint">בחר ערוץ לכיוון מיידי. חזרה סוגרת את הרשימה.</string>
@@ -145,7 +145,7 @@
     <string name="player_pause">השהה</string>
     <string name="player_picture_in_picture">תמונה בתמונה</string>
     <string name="player_pip_short">PiP</string>
-    <string name="player_play">שחק</string>
+    <string name="player_play">נגן</string>
     <string name="player_playback_label">השמעה</string>
     <string name="player_playback_speed_title">מהירות השמעה</string>
     <string name="player_playback_speed_value">מהירות %1$s</string>

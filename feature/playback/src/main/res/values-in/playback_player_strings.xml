@@ -17,7 +17,7 @@
     <string name="nav_live_tv">siaran langsung</string>
     <string name="notification_permission_recording_alert_required">Aktifkan notifikasi untuk StreamVault agar menerima peringatan kegagalan rekaman.</string>
     <string name="notification_permission_reminder_required">Aktifkan notifikasi untuk StreamVault agar menerima pengingat program.</string>
-    <string name="player_action_cast">Pemeran</string>
+    <string name="player_action_cast">Transmisikan</string>
     <string name="player_action_diagnostics">Diagnostik</string>
     <string name="player_action_format">Format</string>
     <string name="player_action_group">Kelompok</string>
@@ -52,7 +52,7 @@
     <string name="player_browse_guide_catchup">Telusuri Panduan</string>
     <string name="player_buffering">Penyangga...</string>
     <string name="player_cancel_scheduled_recording">Batalkan Terjadwal</string>
-    <string name="player_cast">Pemeran</string>
+    <string name="player_cast">Transmisikan</string>
     <string name="player_catchup_badge">Pengejaran</string>
     <string name="player_catchup_options">Pengejaran</string>
     <string name="player_channel_list_hint">Pilih saluran untuk disetel secara instan. Kembali menutup daftar.</string>
@@ -144,7 +144,7 @@
     <string name="player_pause">Jeda</string>
     <string name="player_picture_in_picture">Gambar dalam gambar</string>
     <string name="player_pip_short">PiP</string>
-    <string name="player_play">Mainkan</string>
+    <string name="player_play">Putar</string>
     <string name="player_playback_label">Pemutaran</string>
     <string name="player_playback_speed_title">Kecepatan Pemutaran</string>
     <string name="player_playback_speed_value">Kecepatan %1$s</string>
@@ -188,7 +188,7 @@
     <string name="player_try_alternate_stream">Aliran Alternatif</string>
     <string name="player_type_channel_number">Ketik nomor saluran</string>
     <string name="player_type_movie">Film</string>
-    <string name="player_type_series">Seri</string>
+    <string name="player_type_series">Serial</string>
     <string name="player_unmute">Suarakan</string>
     <string name="player_up_next">Berikutnya</string>
     <string name="player_variants_short">Varian</string>

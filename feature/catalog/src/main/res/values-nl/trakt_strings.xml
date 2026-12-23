@@ -32,7 +32,7 @@
     <string name="trakt_custom_lists_back">Terug naar lijsten</string>
     <string name="trakt_custom_lists_choose_item">Kies wat u wilt toevoegen of verwijderen</string>
     <string name="trakt_custom_lists_movies">Film</string>
-    <string name="trakt_custom_lists_series">Serie</string>
+    <string name="trakt_custom_lists_series">Series</string>
     <string name="trakt_custom_lists_seasons_count">Seizoenen (%1$d)</string>
     <string name="trakt_custom_lists_episodes_count">Afleveringen (%1$d)</string>
     <string name="trakt_custom_lists_change_item">Titel wijzigen</string>

@@ -30,7 +30,7 @@
   <string name="badge_saved">OPGESLAGEN</string>
   <string name="badge_scheduled">SCHED</string>
   <string name="badge_series">SERIE</string>
-  <string name="card_live_badge">LEEF</string>
+  <string name="card_live_badge">LIVE</string>
   <string name="card_locked_channel">Vergrendeld kanaal</string>
   <string name="cast_button_label">Casten</string>
   <string name="cast_item_unavailable">Dit item kan niet naar een Cast-ontvanger worden verzonden.</string>
@@ -190,8 +190,8 @@
   <string name="favorites_confirm">Midden: bestelling opslaan</string>
   <string name="favorites_content_type_episode">Aflevering</string>
   <string name="favorites_content_type_episode_format">Aflevering S%1$d E%2$d</string>
-  <string name="favorites_content_type_live">Leef</string>
-  <string name="favorites_content_type_series">Serie</string>
+  <string name="favorites_content_type_live">Live</string>
+  <string name="favorites_content_type_series">Series</string>
   <string name="favorites_continue_short">Hervatten</string>
   <string name="favorites_continue_subtitle">Haal onvoltooide films en series op uit de opgeslagen hub.</string>
   <string name="favorites_continue_title">Ga door met kijken</string>
@@ -295,10 +295,10 @@
   <string name="multiview_add_to_split">Toevoegen aan gesplitst scherm</string>
   <string name="multiview_queued">In gesplitst scherm</string>
   <string name="nav_epg">Gids</string>
-  <string name="nav_home">Thuis</string>
+  <string name="nav_home">Start</string>
   <string name="nav_live_tv">Live-tv</string>
   <string name="nav_movies">Films</string>
-  <string name="nav_series">Serie</string>
+  <string name="nav_series">Series</string>
   <string name="nav_settings">Instellingen</string>
   <string name="nav_vod">VOD</string>
   <string name="pin_dialog_cancel">Annuleer</string>
@@ -346,7 +346,7 @@
   <string name="search_catalog_downloaded_only">Alleen gedownloade items. Bouw de volledige zoekindex om de volledige portaalcatalogus te doorzoeken.</string>
   <string name="search_catalog_indexing">De volledige zoekindex wordt opgebouwd. Resultaten zijn nog gedeeltelijk.</string>
   <string name="search_catalog_truncated">De portaalcatalogus was afgekapt. Resultaten kunnen onvolledig zijn.</string>
-  <string name="search_clear_history">Duidelijk</string>
+  <string name="search_clear_history">Wissen</string>
   <string name="search_command_subtitle">Begin met een titel, trefwoord, kanaalnaam of serie. Resultaten blijven gegroepeerd voor snelle navigatie op afstand.</string>
   <string name="search_error_subtitle">Sommige resultaten konden niet worden geladen. Probeer opnieuw.</string>
   <string name="search_error_title">Zoeken niet beschikbaar</string>
@@ -364,7 +364,7 @@
   <string name="search_results_count">%1$s %2$d</string>
   <string name="search_results_count_capped">%1$s &#x2066;%2$d+&#x2069;</string>
   <string name="search_screen_subtitle">Vind kanalen, films en series zonder de tv-stroom te verlaten.</string>
-  <string name="search_series">Serie</string>
+  <string name="search_series">Series</string>
   <string name="search_title">Zoeken</string>
   <string name="search_type_to_search">Typ minimaal 2 tekens om te zoeken</string>
   <string name="series_categories_title">Categorieën</string>

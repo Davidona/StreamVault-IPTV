@@ -952,7 +952,7 @@
     <string name="settings_sports_provider_remove_title">Alisin ang provider ng palakasan?</string>
     <string name="settings_sports_provider_remove_message">Alisin ang %1$s at ang naka-save nitong kredensyal?</string>
     <string name="settings_sports_score_source">Pinagmulan ng live na iskor</string>
-    <string name="settings_sports_score_source_off">Patay</string>
+    <string name="settings_sports_score_source_off">Naka-off</string>
     <string name="settings_sports_standings_source">Pinagmulan ng talaan</string>
     <string name="settings_sports_metadata_source">Pinagmulan ng datos ng koponan at liga</string>
     <string name="settings_sports_provider_custom_json">Pasadyang JSON provider</string>

@@ -1,10 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">StreamVault</string>
-    <string name="nav_home">Dom</string>
+    <string name="nav_home">Start</string>
     <string name="nav_live_tv">Telewizja na żywo</string>
     <string name="nav_movies">Filmy</string>
-    <string name="nav_series">Seria</string>
+    <string name="nav_series">Seriale</string>
     <string name="nav_epg">Przewodnik</string>
     <string name="nav_settings">Ustawienia</string>
     <string name="welcome_enter_app">Wejdź do aplikacji</string>
@@ -162,7 +162,7 @@
     <string name="settings_privacy_subtitle">Zarządzaj historią oglądania i trybem incognito.</string>
     <string name="action_done">Gotowe</string>
     <string name="action_delete">Usuń</string>
-    <string name="action_clear">Jasne</string>
+    <string name="action_clear">Wyczyść</string>
     <string name="action_space">Przestrzeń</string>
     <string name="label_provider">DOSTAWCA</string>
     <string name="label_no_schedule">Brak informacji o harmonogramie</string>
@@ -294,7 +294,7 @@
     <string name="exit_press_back_again">Naciśnij ponownie Wstecz, aby wyjść</string>
     <string name="nav_close_app">Zamknij aplikację</string>
     <string name="nav_live_tv_short">Na żywo</string>
-    <string name="nav_home_short">Dom</string>
+    <string name="nav_home_short">Start</string>
     <string name="nav_movies_short">Filmy</string>
     <string name="refresh_status_channels">Odświeżanie kanałów</string>
     <string name="refresh_status_movies">Odświeżanie filmów</string>

@@ -65,7 +65,7 @@
     <string name="settings_epg_logo_supplier_only">Μόνο λογότυπα παρόχων</string>
     <string name="settings_epg_logo_epg_only">Μόνο λογότυπα οδηγών</string>
     <string name="settings_epg_reset_shift">Επαναφορά</string>
-    <string name="settings_epg_move_up">Μετακινηθείτε προς τα πάνω</string>
+    <string name="settings_epg_move_up">Μετακίνηση πάνω</string>
     <string name="settings_epg_move_down">Μετακίνηση προς τα κάτω</string>
     <string name="settings_epg_timezone_hint">Ζώνη ώρας IANA, UTC ή κενό για χρήση μετατοπίσεων XMLTV</string>
     <string name="settings_epg_source_name_hint">Όνομα πηγής</string>
@@ -109,7 +109,7 @@
     <string name="settings_combined_delete">Διαγραφή</string>
     <string name="settings_combined_empty">Αυτή η συνδυασμένη πηγή δεν έχει παρόχους. Προσθέστε τουλάχιστον έναν πάροχο πριν τη χρησιμοποιήσετε.</string>
     <string name="settings_combined_all_disabled">Όλοι οι πάροχοι σε αυτήν τη συνδυασμένη πηγή είναι απενεργοποιημένοι. Ενεργοποιήστε τουλάχιστον έναν για να τη χρησιμοποιήσετε στο Live TV.</string>
-    <string name="settings_combined_move_up">Μετακινηθείτε προς τα πάνω</string>
+    <string name="settings_combined_move_up">Μετακίνηση πάνω</string>
     <string name="settings_combined_move_down">Μετακίνηση προς τα κάτω</string>
     <string name="settings_combined_remove">Αφαίρεση</string>
     <string name="settings_combined_rename_title">Μετονομασία συνδυασμένης πηγής</string>
@@ -142,7 +142,7 @@
     <string name="settings_recording_items_count">%1$d των εγγραφών %2$d</string>
     <string name="settings_recording_filter_all">Όλα</string>
     <string name="settings_recording_search_hint">Αναζήτηση εγγραφών</string>
-    <string name="settings_recording_play">Παίξτε</string>
+    <string name="settings_recording_play">Αναπαραγωγή</string>
     <string name="settings_provider_delete_title">Διαγραφή παρόχου</string>
     <string name="settings_provider_delete_description">Διαγραφή %1$s; Αυτό καταργεί οριστικά τα κανάλια, τα προγράμματα και τα δεδομένα συγχρονισμού του. Οι ολοκληρωμένες εγγραφές διατηρούνται, ενώ οι προγραμματισμένες καταργούνται.</string>
     <string name="settings_restore_job_status">Επαναφορά %1$s · %2$s</string>

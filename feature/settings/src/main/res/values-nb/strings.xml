@@ -421,7 +421,7 @@
     <string name="nav_live_tv">Direktesendt TV</string>
     <string name="nav_movies">Filmer</string>
     <string name="nav_vod">VOD</string>
-    <string name="nav_series">Serie</string>
+    <string name="nav_series">Serier</string>
     <string name="settings_category_mode_protection">Lås / Lås opp</string>
     <string name="settings_category_mode_visibility">Skjul / Vis</string>
     <string name="settings_category_protection_summary_title">Lås- endringer gjennomgås før de tas i bruk</string>
@@ -476,7 +476,7 @@
     <string name="settings_sync_option_rebuild_index">Gjenoppbygg indeks</string>
     <string name="settings_sync_option_tv">Synkroniser TV</string>
     <string name="settings_sync_option_movies">Synkroniser filmer</string>
-    <string name="settings_sync_option_series">Sync-serien</string>
+    <string name="settings_sync_option_series">Serier</string>
     <string name="settings_sync_option_epg">Synkroniser EPG</string>
     <string name="settings_capability_xtream_with_epg">Xtream-kilde med støtte for XMLTV-guide og reserveguide ved behov. Catch-up er tilgjengelig når leverandøren tilbyr opptaksstrømmer.</string>
     <string name="settings_capability_xtream_without_epg">Xtream-kilde med reserveguide ved behov. Catch-up avhenger av leverandørens støtte for opptak.</string>
@@ -530,7 +530,7 @@
     <string name="nav_home">Hjem</string>
     <string name="settings_startup_first_favorite_live">Spill av første favorittkanal</string>
     <string name="settings_startup_last_watched_live">Spill av sist sette direktesendte kanal</string>
-    <string name="nav_epg">Veiledning</string>
+    <string name="nav_epg">Guide</string>
     <string name="nav_downloads">Nedlastinger</string>
     <string name="nav_plugins">Programtillegg</string>
     <string name="nav_settings">Innstillinger</string>
@@ -552,7 +552,7 @@
     <string name="settings_provider_diagnostics_title">Leverandørdiagnostikk</string>
     <string name="settings_diagnostic_live">Direkte</string>
     <string name="settings_diagnostic_movies">Filmer</string>
-    <string name="settings_diagnostic_series">Serie</string>
+    <string name="settings_diagnostic_series">Serier</string>
     <string name="settings_diagnostic_epg">EPG</string>
     <string name="settings_catalog_count_indexing">Indekserer</string>
     <string name="settings_diagnostic_status">Siste synkroniseringsstatus: %1$s</string>

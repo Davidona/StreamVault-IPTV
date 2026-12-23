@@ -32,7 +32,7 @@
     <string name="trakt_custom_lists_back">Zpět na seznamy</string>
     <string name="trakt_custom_lists_choose_item">Vyberte, co chcete přidat nebo odebrat</string>
     <string name="trakt_custom_lists_movies">Film</string>
-    <string name="trakt_custom_lists_series">Řada</string>
+    <string name="trakt_custom_lists_series">Seriály</string>
     <string name="trakt_custom_lists_seasons_count">Roční období (%1$d)</string>
     <string name="trakt_custom_lists_episodes_count">Epizody (%1$d)</string>
     <string name="trakt_custom_lists_change_item">Změnit název</string>

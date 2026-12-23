@@ -4,7 +4,7 @@
     <string name="nav_home">בית</string>
     <string name="nav_live_tv">טלוויזיה בשידור חי</string>
     <string name="nav_movies">סרטים</string>
-    <string name="nav_series">סדרה</string>
+    <string name="nav_series">סדרות</string>
     <string name="nav_epg">מדריך</string>
     <string name="nav_settings">הגדרות</string>
     <string name="welcome_enter_app">היכנס לאפליקציה</string>
@@ -32,8 +32,8 @@
     <string name="home_saved_subtitle">מועדפים וקבוצות חיות מותאמות אישית</string>
     <string name="home_saved_empty_hint">הוסף ערוץ מועדף או הוסף אותו לקבוצה חיה מותאמת אישית כדי להצמיד אותו לכאן.</string>
     <string name="add_group_reorder_title">סדר מחדש</string>
-    <string name="add_group_move_up">לזוז למעלה</string>
-    <string name="add_group_move_down">לזוז למטה</string>
+    <string name="add_group_move_up">העברה למעלה</string>
+    <string name="add_group_move_down">העברה למטה</string>
     <string name="card_live_badge">בשידור חי</string>
     <string name="card_locked">נעול</string>
     <string name="live_source_label">מקור</string>
@@ -162,7 +162,7 @@
     <string name="settings_privacy_subtitle">נהל היסטוריית צפייה ומצב גלישה בסתר.</string>
     <string name="action_done">בוצע</string>
     <string name="action_delete">מחק</string>
-    <string name="action_clear">ברור</string>
+    <string name="action_clear">נקה</string>
     <string name="action_space">חלל</string>
     <string name="label_provider">ספק</string>
     <string name="label_no_schedule">אין מידע על לוח זמנים</string>

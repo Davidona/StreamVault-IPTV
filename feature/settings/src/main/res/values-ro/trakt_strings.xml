@@ -68,8 +68,8 @@
     <string name="trakt_custom_lists_delete">Șterge</string>
     <string name="trakt_custom_lists_delete_title">Ștergeți această listă Trakt?</string>
     <string name="trakt_custom_lists_delete_message">„%1$s” și toate articolele sale vor fi șterse din contul dvs. Trakt.</string>
-    <string name="trakt_custom_lists_move_up">Deplasați-vă în sus</string>
-    <string name="trakt_custom_lists_move_down">Deplasați-vă în jos</string>
+    <string name="trakt_custom_lists_move_up">Mută în sus</string>
+    <string name="trakt_custom_lists_move_down">Mută în jos</string>
     <string name="trakt_custom_list_items_truncated">Se afișează primele 200 de articole.</string>
     <plurals name="trakt_sync_imported_count">
         <item quantity="one">Element local %1$d importat.</item>

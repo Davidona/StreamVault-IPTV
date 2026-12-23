@@ -30,7 +30,7 @@
   <string name="badge_saved">СОХРАНЕНО</string>
   <string name="badge_scheduled">SCHED</string>
   <string name="badge_series">СЕРИАЛ</string>
-  <string name="card_live_badge">ЖИТЬ</string>
+  <string name="card_live_badge">ЭФИР</string>
   <string name="card_locked_channel">Канал заблокирован</string>
   <string name="cast_button_label">Трансляция</string>
   <string name="cast_item_unavailable">Этот элемент нельзя отправить на приёмник Cast.</string>

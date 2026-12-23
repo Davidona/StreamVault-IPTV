@@ -1035,7 +1035,7 @@
     <string name="webhook_preview">Shiko paraprakisht ngarkesën e shembullit</string>
     <string name="webhook_save">Ruaj destinacionin</string>
     <string name="webhook_cancel">Anulo</string>
-    <string name="webhook_back">Mbrapa</string>
+    <string name="webhook_back">Prapa</string>
     <string name="webhook_test">Dërgo ngjarje testuese</string>
     <string name="webhook_delete">Fshi destinacionin dhe ngjarjet në pritje</string>
     <string name="webhook_add">Shto destinacion</string>
