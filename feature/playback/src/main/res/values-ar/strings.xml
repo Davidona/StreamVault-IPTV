@@ -51,4 +51,5 @@
     <string name="player_phone_rotate">تدوير الشاشة</string>
     <string name="player_phone_fullscreen">ملء الشاشة</string>
     <string name="player_phone_channels">القنوات</string>
+    <string name="player_live_translation_passthrough">تمرير الصوت المباشر مفعّل. اختر «تعطيل التمرير المباشر» في الإعدادات > التشغيل.</string>
 </resources>

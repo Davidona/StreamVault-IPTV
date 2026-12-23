@@ -36,4 +36,5 @@
     <string name="player_phone_rotate">Xoay màn hình</string>
     <string name="player_phone_fullscreen">Toàn màn hình</string>
     <string name="player_phone_channels">Kênh</string>
+    <string name="player_live_translation_passthrough">Truyền thẳng âm thanh đang bật. Chọn “Tắt passthrough” trong Cài đặt > Phát lại.</string>
 </resources>

@@ -39,4 +39,5 @@
     <string name="player_phone_rotate">Putar skrin</string>
     <string name="player_phone_fullscreen">Skrin penuh</string>
     <string name="player_phone_channels">Saluran</string>
+    <string name="player_live_translation_passthrough">Passthrough audio dihidupkan. Pilih “Nyahdayakan passthrough” dalam Tetapan > Main Balik.</string>
 </resources>

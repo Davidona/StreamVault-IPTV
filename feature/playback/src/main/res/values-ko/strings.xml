@@ -36,4 +36,5 @@
     <string name="player_phone_rotate">화면 회전</string>
     <string name="player_phone_fullscreen">전체 화면</string>
     <string name="player_phone_channels">채널</string>
+    <string name="player_live_translation_passthrough">오디오 패스스루가 켜져 있습니다. 설정 > 재생에서 “패스스루 사용 안 함”을(를) 선택하세요.</string>
 </resources>

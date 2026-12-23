@@ -39,4 +39,5 @@
     <string name="player_phone_rotate">Roter skærmen</string>
     <string name="player_phone_fullscreen">Fuld skærm</string>
     <string name="player_phone_channels">Kanaler</string>
+    <string name="player_live_translation_passthrough">Lyd-passthrough er slået til. Vælg “Deaktivér passthrough” under Indstillinger > Afspilning.</string>
 </resources>

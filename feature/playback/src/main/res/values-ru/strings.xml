@@ -45,4 +45,5 @@
     <string name="player_phone_rotate">Повернуть экран</string>
     <string name="player_phone_fullscreen">Во весь экран</string>
     <string name="player_phone_channels">Каналы</string>
+    <string name="player_live_translation_passthrough">Включён аудио passthrough. Выберите «Отключить passthrough» в разделе Настройки > Воспроизведение.</string>
 </resources>

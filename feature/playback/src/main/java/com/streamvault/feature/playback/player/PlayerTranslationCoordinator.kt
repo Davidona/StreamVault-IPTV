@@ -24,7 +24,8 @@ class PlayerTranslationCoordinator @Inject constructor(
         providerId: Long,
         contentId: Long,
         onSourceLanguageDetected: (String) -> Unit,
-        onError: (String) -> Unit
+        onError: (String) -> Unit,
+        onPassthroughAudio: () -> Unit
     ) {
         stop()
         LiveTranslationSession(
@@ -35,7 +36,8 @@ class PlayerTranslationCoordinator @Inject constructor(
             providerId = providerId,
             contentId = contentId,
             onSourceLanguageDetected = onSourceLanguageDetected,
-            onError = onError
+            onError = onError,
+            onPassthroughAudio = onPassthroughAudio
         ).also { nextSession ->
             session = nextSession
             nextSession.start()

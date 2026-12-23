@@ -189,6 +189,7 @@ All notable product changes are recorded in this document.
 - The Stremio Library now opens without waiting for every add-on and keeps titles and posters when an add-on is offline.
 - Stremio stream lists now show the file name, size and seeders the add-on sends, so you can tell the sources apart.
 - Live translation now survives a brief service error, and switches itself off with a message if the service stays unreachable.
+- Live translation on a channel with audio passthrough now tells you why there are no captions and which setting to change.
 
 ## [1.3.0]
 

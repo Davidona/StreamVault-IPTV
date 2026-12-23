@@ -34,6 +34,9 @@ private const val MIN_PARTIAL_DISPLAY_MS = 1_500L
 // Clear the caption after this much idle time with no new text (TV-caption feel).
 private const val SUBTITLE_LINGER_MS = 20_000L
 
+/** The audio is passed through to the output device, so there is nothing to translate. */
+private class PassthroughAudioException : Exception()
+
 internal data class CaptionTick(
     val text: String,
     val isFinal: Boolean,
@@ -48,7 +51,8 @@ class LiveTranslationSession(
     private val providerId: Long,
     private val contentId: Long,
     private val onSourceLanguageDetected: (String) -> Unit,
-    private val onError: (String) -> Unit
+    private val onError: (String) -> Unit,
+    private val onPassthroughAudio: () -> Unit
 ) {
     private var sessionId: String? = null
     private var pollingJob: Job? = null
@@ -80,7 +84,7 @@ class LiveTranslationSession(
                     clearCues()
                     return@onFailure
                 }
-                onError(it.message.orEmpty())
+                if (it is PassthroughAudioException) onPassthroughAudio() else onError(it.message.orEmpty())
                 clearCues()
             }
         }
@@ -111,6 +115,7 @@ class LiveTranslationSession(
         for (buffer in audioBuffers) {
             if (!scope.isActive) return
             val activeSessionId = sessionId ?: return
+            if (buffer.encoding == PlayerPcmEncoding.PASSTHROUGH) throw PassthroughAudioException()
             val converted = convertToPcm16Mono16k(buffer, fallbackPositionMs) ?: continue
             fallbackPositionMs = converted.endMs
             if (converted.data.isEmpty()) continue

@@ -45,4 +45,5 @@
     <string name="player_phone_rotate">Повернути екран</string>
     <string name="player_phone_fullscreen">На весь екран</string>
     <string name="player_phone_channels">Канали</string>
+    <string name="player_live_translation_passthrough">Увімкнено наскрізну передачу звуку. Виберіть «Вимкнути наскрізну передачу» у розділі Налаштування > Відтворення.</string>
 </resources>

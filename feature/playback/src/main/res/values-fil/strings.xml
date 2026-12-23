@@ -39,4 +39,5 @@
     <string name="player_phone_rotate">I-rotate ang screen</string>
     <string name="player_phone_fullscreen">Full screen</string>
     <string name="player_phone_channels">Mga channel</string>
+    <string name="player_live_translation_passthrough">Naka-on ang audio passthrough. Piliin ang “I-disable ang passthrough” sa Mga Setting > Pag-playback.</string>
 </resources>
