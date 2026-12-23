@@ -99,6 +99,24 @@ class VodLibraryBrowseTest {
     ).first()
 
     @Test
+    fun `an Arabic search finds both spellings in the first result`() = runBlocking<Unit> {
+        val names = listOf("\u0623\u062d\u0645\u062f", "\u0627\u062d\u0645\u062f")
+        database.movieDao().insertAll(
+            names.mapIndexed { index, name ->
+                MovieEntity(id = index + 1L, streamId = index + 1L, name = name, providerId = PROVIDER)
+            }
+        )
+
+        val searched = movieRepository().searchMovies(PROVIDER, names[1]).first()
+        val browsed = movieRepository().browseMovies(
+            LibraryBrowseQuery(providerId = PROVIDER, searchQuery = names[1], limit = 10)
+        ).first()
+
+        assertThat(searched.map { it.id }).containsExactly(1L, 2L)
+        assertThat(browsed.items.map { it.id }).containsExactly(1L, 2L)
+    }
+
+    @Test
     fun `unwatched reaches past 200 titles and pages to the end`() = runBlocking {
         insertMovies()
         (1L..10L).forEach { watch(it, ContentType.MOVIE, resumeMs = 1_000L) }

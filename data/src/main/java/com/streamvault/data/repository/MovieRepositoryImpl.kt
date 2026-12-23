@@ -1557,8 +1557,10 @@ class MovieRepositoryImpl @Inject constructor(
         }
     }
 
+    // The SQL page reads exact spellings only, so scripts with spelling variants take the merged search.
     private fun supportsFastMovieSearchBrowse(query: LibraryBrowseQuery): Boolean =
-        query.filterBy.type == LibraryFilterType.ALL &&
+        !query.searchQuery.requiresNormalizedSearch() &&
+            query.filterBy.type == LibraryFilterType.ALL &&
             query.sortBy in setOf(LibrarySortBy.LIBRARY, LibrarySortBy.TITLE)
 
     private fun movieMatchesFilter(movie: Movie, filterType: LibraryFilterType, inProgressIds: Set<Long>, watchedIds: Set<Long>): Boolean = when (filterType) {
