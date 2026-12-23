@@ -249,6 +249,7 @@
     <string name="nav_sports">Desporto</string>
     <string name="live_sports_on_now">Agora</string>
     <string name="live_sports_live_badge">EM DIRETO</string>
+    <string name="live_sports_status_unconfirmed">Iniciado, não confirmado</string>
     <string name="live_sports_empty_title">Não há eventos desportivos neste guia</string>
     <string name="live_sports_empty_message">Os eventos desportivos que correspondam a esta vista aparecerão aqui.</string>
     <string name="live_sports_loading">A procurar eventos desportivos…</string>

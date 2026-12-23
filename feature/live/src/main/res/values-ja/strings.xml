@@ -249,6 +249,7 @@
     <string name="nav_sports">スポーツ</string>
     <string name="live_sports_on_now">放送中</string>
     <string name="live_sports_live_badge">ライブ</string>
+    <string name="live_sports_status_unconfirmed">開始時刻経過・未確認</string>
     <string name="live_sports_empty_title">この番組表にスポーツイベントはありません</string>
     <string name="live_sports_empty_message">この表示条件に一致するスポーツイベントがここに表示されます。</string>
     <string name="live_sports_loading">スポーツイベントを検索しています…</string>

@@ -754,13 +754,7 @@ private fun PhoneEventEyebrow(event: SportsEvent, isLive: Boolean) {
     val spacing = LocalAppSpacing.current
     val leagueLabel = event.localizedLeagueName(sportsLeagueLabels())
         ?: event.categoryLabel ?: stringResource(R.string.nav_sports)
-    val liveDetail = event.provenance.status?.value?.let { status ->
-        listOfNotNull(status.period, status.clock, status.detail)
-            .map(String::trim)
-            .filter(String::isNotEmpty)
-            .distinct()
-            .joinToString(" · ")
-    }.orEmpty()
+    val liveDetail = event.provenance.status?.value?.let { sportsStatusText(it) }.orEmpty()
     Column(verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
         Row(
             modifier = Modifier.fillMaxWidth(),

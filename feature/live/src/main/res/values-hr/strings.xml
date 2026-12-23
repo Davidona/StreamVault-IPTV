@@ -249,6 +249,7 @@
     <string name="nav_sports">Sport</string>
     <string name="live_sports_on_now">Sada</string>
     <string name="live_sports_live_badge">UŽIVO</string>
+    <string name="live_sports_status_unconfirmed">Počelo, nepotvrđeno</string>
     <string name="live_sports_empty_title">U ovom vodiču nema sportskih događaja</string>
     <string name="live_sports_empty_message">Ovdje će se prikazati sportski događaji koji odgovaraju ovom prikazu.</string>
     <string name="live_sports_loading">Traženje sportskih događaja…</string>

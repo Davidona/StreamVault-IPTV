@@ -249,6 +249,7 @@
     <string name="nav_sports">体育</string>
     <string name="live_sports_on_now">正在播放</string>
     <string name="live_sports_live_badge">直播</string>
+    <string name="live_sports_status_unconfirmed">已开赛，未确认</string>
     <string name="live_sports_empty_title">节目指南中没有体育赛事</string>
     <string name="live_sports_empty_message">符合此视图的体育赛事会显示在这里。</string>
     <string name="live_sports_loading">正在查找体育赛事…</string>

@@ -249,6 +249,7 @@
     <string name="nav_sports">ورزش</string>
     <string name="live_sports_on_now">اکنون</string>
     <string name="live_sports_live_badge">زنده</string>
+    <string name="live_sports_status_unconfirmed">آغاز شده، تأییدنشده</string>
     <string name="live_sports_empty_title">هیچ رویداد ورزشی در این راهنما نیست</string>
     <string name="live_sports_empty_message">رویدادهای ورزشی مطابق این نما در اینجا نمایش داده می‌شوند.</string>
     <string name="live_sports_loading">در حال یافتن رویدادهای ورزشی…</string>

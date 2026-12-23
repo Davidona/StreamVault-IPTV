@@ -155,9 +155,18 @@ internal val SportsEvent.isGameOver: Boolean
         else -> false
     }
 
-internal fun SportsEvent.isLiveAt(nowMillis: Long): Boolean = !isGameOver &&
-    (provenance.status?.value?.state == ProviderGameState.LIVE ||
-        broadcastStatusAt(nowMillis) == SportsBroadcastStatus.ON_AIR)
+internal fun SportsEvent.isLiveAt(nowMillis: Long): Boolean = when {
+    isGameOver -> false
+    provenance.status?.value?.state == ProviderGameState.LIVE -> true
+    // Without a guide programme, nothing says that an unconfirmed game is on.
+    provenance.status?.value?.state == ProviderGameState.STARTED_UNCONFIRMED && rawProgrammeRefs.isEmpty() -> false
+    else -> broadcastStatusAt(nowMillis) == SportsBroadcastStatus.ON_AIR
+}
+
+/** Live, or inside its window and waiting for the provider to confirm it: worth asking again. */
+internal fun SportsEvent.needsRefreshAt(nowMillis: Long): Boolean = isLiveAt(nowMillis) ||
+    provenance.status?.value?.state == ProviderGameState.STARTED_UNCONFIRMED &&
+    broadcastStatusAt(nowMillis) == SportsBroadcastStatus.ON_AIR
 
 /**
  * Whether the event belongs to the selected tab. A finished, cancelled or postponed game stays in

@@ -249,6 +249,7 @@
     <string name="nav_sports">ספורט</string>
     <string name="live_sports_on_now">עכשיו</string>
     <string name="live_sports_live_badge">בשידור חי</string>
+    <string name="live_sports_status_unconfirmed">התחיל, לא אושר</string>
     <string name="live_sports_empty_title">אין אירועי ספורט במדריך הזה</string>
     <string name="live_sports_empty_message">אירועי ספורט שתואמים לתצוגה הזו יופיעו כאן.</string>
     <string name="live_sports_loading">מחפש אירועי ספורט…</string>

@@ -249,6 +249,7 @@
     <string name="nav_sports">Sport</string>
     <string name="live_sports_on_now">Nu</string>
     <string name="live_sports_live_badge">LIVE</string>
+    <string name="live_sports_status_unconfirmed">Begonnen, niet bevestigd</string>
     <string name="live_sports_empty_title">Geen sportevenementen in deze gids</string>
     <string name="live_sports_empty_message">Sportevenementen die bij deze weergave passen, verschijnen hier.</string>
     <string name="live_sports_loading">Sportevenementen zoeken…</string>

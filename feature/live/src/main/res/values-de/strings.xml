@@ -249,6 +249,7 @@
     <string name="nav_sports">Sport</string>
     <string name="live_sports_on_now">Jetzt</string>
     <string name="live_sports_live_badge">LIVE</string>
+    <string name="live_sports_status_unconfirmed">Begonnen, unbestätigt</string>
     <string name="live_sports_empty_title">Keine Sportereignisse in diesem TV-Programm</string>
     <string name="live_sports_empty_message">Sportereignisse, die zu dieser Ansicht passen, werden hier angezeigt.</string>
     <string name="live_sports_loading">Sportereignisse werden gesucht…</string>

@@ -249,6 +249,7 @@
     <string name="nav_sports">Sport</string>
     <string name="live_sports_on_now">Most</string>
     <string name="live_sports_live_badge">ÉLŐ</string>
+    <string name="live_sports_status_unconfirmed">Elkezdődött, nem megerősített</string>
     <string name="live_sports_empty_title">Nincsenek sportesemények ebben a műsorújságban</string>
     <string name="live_sports_empty_message">Az ehhez a nézethez illő sportesemények itt jelennek meg.</string>
     <string name="live_sports_loading">Sportesemények keresése…</string>

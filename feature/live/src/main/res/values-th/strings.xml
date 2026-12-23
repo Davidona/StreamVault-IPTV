@@ -249,6 +249,7 @@
     <string name="nav_sports">กีฬา</string>
     <string name="live_sports_on_now">กำลังถ่ายทอด</string>
     <string name="live_sports_live_badge">ถ่ายทอดสด</string>
+    <string name="live_sports_status_unconfirmed">เริ่มแล้ว ยังไม่ยืนยัน</string>
     <string name="live_sports_empty_title">ไม่มีรายการกีฬาในคู่มือนี้</string>
     <string name="live_sports_empty_message">รายการกีฬาที่ตรงกับมุมมองนี้จะแสดงที่นี่</string>
     <string name="live_sports_loading">กำลังค้นหารายการกีฬา…</string>

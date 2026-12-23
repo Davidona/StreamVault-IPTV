@@ -26,7 +26,11 @@ data class ProviderCompetitor(
     }
 }
 
-enum class ProviderGameState { SCHEDULED, LIVE, SUSPENDED, DELAYED, POSTPONED, CANCELLED, FINAL, UNKNOWN }
+enum class ProviderGameState {
+    SCHEDULED, LIVE, SUSPENDED, DELAYED, POSTPONED, CANCELLED, FINAL, UNKNOWN,
+    /** Past its start time, with nothing from the provider to say that it is being played. */
+    STARTED_UNCONFIRMED,
+}
 
 /** Unknown status is distinct from a provider that returned no status at all (null). */
 data class ProviderGameStatus(

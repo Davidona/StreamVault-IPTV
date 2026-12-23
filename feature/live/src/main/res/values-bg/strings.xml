@@ -249,6 +249,7 @@
     <string name="nav_sports">Спорт</string>
     <string name="live_sports_on_now">В момента</string>
     <string name="live_sports_live_badge">НА ЖИВО</string>
+    <string name="live_sports_status_unconfirmed">Започнал, непотвърден</string>
     <string name="live_sports_empty_title">Няма спортни събития в този справочник</string>
     <string name="live_sports_empty_message">Тук ще се показват спортните събития, които отговарят на този изглед.</string>
     <string name="live_sports_loading">Търсене на спортни събития…</string>

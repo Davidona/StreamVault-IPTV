@@ -249,6 +249,7 @@
     <string name="nav_sports">Sport</string>
     <string name="live_sports_on_now">Právě vysílá</string>
     <string name="live_sports_live_badge">ŽIVĚ</string>
+    <string name="live_sports_status_unconfirmed">Začalo, nepotvrzeno</string>
     <string name="live_sports_empty_title">V tomto průvodci nejsou žádné sportovní události</string>
     <string name="live_sports_empty_message">Zde se zobrazí sportovní události odpovídající tomuto zobrazení.</string>
     <string name="live_sports_loading">Vyhledávání sportovních událostí…</string>

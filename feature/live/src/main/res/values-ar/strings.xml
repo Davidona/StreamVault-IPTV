@@ -249,6 +249,7 @@
     <string name="nav_sports">الرياضة</string>
     <string name="live_sports_on_now">يعرض الآن</string>
     <string name="live_sports_live_badge">مباشر</string>
+    <string name="live_sports_status_unconfirmed">بدأت، غير مؤكدة</string>
     <string name="live_sports_empty_title">لا توجد أحداث رياضية في هذا الدليل</string>
     <string name="live_sports_empty_message">ستظهر هنا الأحداث الرياضية التي تطابق هذا العرض.</string>
     <string name="live_sports_loading">جارٍ البحث عن الأحداث الرياضية…</string>

@@ -332,7 +332,7 @@ internal class SportsHubRepository @Inject constructor(
                 prunePresentation(now)
                 val today = localDate(now)
                 val range = selectedTimeRange.value
-                val hasLiveEvents = _uiState.value.events.any { event -> event.isLiveAt(now) }
+                val hasLiveEvents = _uiState.value.events.any { event -> event.needsRefreshAt(now) }
                 if (_uiState.subscriptionCount.value > 0 && !loadInProgress &&
                     shouldRefreshSportsOnClock(range, hasLiveEvents, lastRequestedLocalDate != today)
                 ) {
@@ -820,6 +820,7 @@ internal class SportsHubRepository @Inject constructor(
         com.streamvault.domain.sports.provider.ProviderGameState.LIVE -> SportsEventType.LIVE_EVENT
         com.streamvault.domain.sports.provider.ProviderGameState.SCHEDULED,
         com.streamvault.domain.sports.provider.ProviderGameState.DELAYED,
+        com.streamvault.domain.sports.provider.ProviderGameState.STARTED_UNCONFIRMED,
         com.streamvault.domain.sports.provider.ProviderGameState.SUSPENDED -> SportsEventType.SCHEDULED_EVENT
         com.streamvault.domain.sports.provider.ProviderGameState.FINAL,
         com.streamvault.domain.sports.provider.ProviderGameState.CANCELLED,

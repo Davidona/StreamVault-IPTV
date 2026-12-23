@@ -249,6 +249,7 @@
     <string name="nav_sports">Palakasan</string>
     <string name="live_sports_on_now">Ngayon</string>
     <string name="live_sports_live_badge">NASA ERE</string>
+    <string name="live_sports_status_unconfirmed">Nagsimula, hindi kumpirmado</string>
     <string name="live_sports_empty_title">Walang mga sports event sa gabay na ito</string>
     <string name="live_sports_empty_message">Lalabas dito ang mga sports event na tugma sa view na ito.</string>
     <string name="live_sports_loading">Hinahanap ang mga sports event…</string>

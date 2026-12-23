@@ -249,6 +249,7 @@
     <string name="nav_sports">Sport</string>
     <string name="live_sports_on_now">Acum</string>
     <string name="live_sports_live_badge">ÎN DIRECT</string>
+    <string name="live_sports_status_unconfirmed">Început, neconfirmat</string>
     <string name="live_sports_empty_title">Nu există evenimente sportive în acest ghid</string>
     <string name="live_sports_empty_message">Evenimentele sportive care se potrivesc acestei vizualizări vor apărea aici.</string>
     <string name="live_sports_loading">Se caută evenimente sportive…</string>

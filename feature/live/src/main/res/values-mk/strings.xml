@@ -249,6 +249,7 @@
     <string name="nav_sports">Спорт</string>
     <string name="live_sports_on_now">Сега</string>
     <string name="live_sports_live_badge">ВО ЖИВО</string>
+    <string name="live_sports_status_unconfirmed">Започнат, непотврден</string>
     <string name="live_sports_empty_title">Нема спортски настани во овој водич</string>
     <string name="live_sports_empty_message">Тука ќе се прикажат спортските настани што одговараат на овој приказ.</string>
     <string name="live_sports_loading">Се бараат спортски настани…</string>

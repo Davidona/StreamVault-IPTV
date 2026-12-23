@@ -249,6 +249,7 @@
     <string name="nav_sports">Sport</string>
     <string name="live_sports_on_now">På nå</string>
     <string name="live_sports_live_badge">DIREKTE</string>
+    <string name="live_sports_status_unconfirmed">Startet, ikke bekreftet</string>
     <string name="live_sports_empty_title">Ingen sportsbegivenheter i denne guiden</string>
     <string name="live_sports_empty_message">Sportsbegivenheter som passer til denne visningen, vises her.</string>
     <string name="live_sports_loading">Søker etter sportsbegivenheter…</string>
