@@ -108,7 +108,7 @@ object TraktHistoryMergePolicy {
                 local.seasonNumber == identity.season && local.episodeNumber == identity.number
         }
         if (!correctKind || match?.media != identity || local.watchedStatus == PlaybackWatchedStatus.COMPLETED_MANUAL ||
-            local.lastWatchedAt > match.watchedAtMs) return null
+            local.lastWatchedAt > match.watchedAtMs || isOwnEarlyStop(local, match.watchedAtMs)) return null
         val candidate = local.copy(
             // Existing catalog projections use playback position to display completion.
             resumePositionMs = maxOf(local.resumePositionMs, local.totalDurationMs),
@@ -118,4 +118,16 @@ object TraktHistoryMergePolicy {
         )
         return candidate.takeIf { it != local }
     }
+
+    /**
+     * Trakt counts a scrobble STOP at 80 % as watched, the app only at 95 %. A play Trakt recorded shortly after
+     * this device saved such a position is that STOP, so the local resume point must stay.
+     */
+    private fun isOwnEarlyStop(local: PlaybackHistory, watchedAtMs: Long): Boolean =
+        local.watchedStatus == PlaybackWatchedStatus.IN_PROGRESS && local.totalDurationMs > 0 &&
+            local.resumePositionMs >= local.totalDurationMs * TRAKT_WATCHED_FRACTION &&
+            watchedAtMs - local.lastWatchedAt <= OWN_STOP_WINDOW_MS
+
+    private const val TRAKT_WATCHED_FRACTION = 0.8
+    private const val OWN_STOP_WINDOW_MS = 12L * 60L * 60_000L
 }
