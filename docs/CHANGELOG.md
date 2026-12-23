@@ -451,6 +451,7 @@ All notable product changes are recorded in this document.
 - A channel no longer shows the logo of a hand-picked guide match while the guide source setting ignores that match.
 - The last guide error in Settings is now shown in your language instead of an internal code and English text.
 - Refreshing only Live TV of a playlist now also picks up changes to the guide addresses in the playlist header.
+- A server can no longer put guide downloads on hold for more than an hour.
 
 ## [1.3.0]
 
