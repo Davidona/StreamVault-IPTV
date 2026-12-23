@@ -21,7 +21,7 @@
     <string name="trakt_custom_lists_title">Listat tuaja Trakt</string>
     <string name="trakt_custom_lists_for_item">Menaxho %1$s në një listë</string>
     <string name="trakt_custom_lists_loading">Po ngarkohet informacioni i listës…</string>
-    <string name="trakt_custom_lists_connect_first">Lidhni Trakt te "Cilësimet" për të përdorur listat tuaja.</string>
+    <string name="trakt_custom_lists_connect_first">Lidhni Trakt te \"Cilësimet\" për të përdorur listat tuaja.</string>
     <string name="trakt_custom_lists_empty">Nuk keni ende ndonjë listë të personalizuar Trakt.</string>
     <string name="trakt_custom_lists_failed">Kjo listë Trakt nuk mund të ngarkohej ose përditësohej. Provo sërish.</string>
     <string name="trakt_custom_lists_incognito">Listat Trakt nuk ofrohen ndërsa modaliteti i fshehtë është aktiv.</string>

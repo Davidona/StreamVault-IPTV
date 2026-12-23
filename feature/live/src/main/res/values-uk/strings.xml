@@ -211,7 +211,7 @@
     <string name="epg_provider_troubleshooting_ready">Метадані повтору є, але провайдер усе ще може відхилити цей конкретний часовий проміжок програми.</string>
     <string name="epg_provider_troubleshooting_stale">Актуальність гіда низька, тому зіставлення повтору може бути неповним, доки гід не оновиться.</string>
     <string name="epg_provider_troubleshooting_title">Усунення проблем провайдера</string>
-    <string name="epg_recording_conflict_body">"%1$s" конфліктує з: %2$s. Замінити конфліктуючі записи?</string>
+    <string name="epg_recording_conflict_body">\"%1$s\" конфліктує з: %2$s. Замінити конфліктуючі записи?</string>
     <string name="epg_recording_conflict_cancel">Скасувати</string>
     <string name="epg_recording_conflict_replace">Замінити</string>
     <string name="epg_recording_conflict_title">Конфлікт запису</string>

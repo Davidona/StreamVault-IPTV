@@ -221,7 +221,7 @@
     <string name="settings_time_format">تنسيق الوقت</string>
     <string name="settings_top_navigation">شريط التنقل العلوي</string>
     <string name="settings_vod_infinite_scroll">التمرير اللانهائي</string>
-    <string name="settings_vod_infinite_scroll_off">عرض زر "تحميل المزيد" لجلب الدفعة التالية من صفوف الفئات.</string>
+    <string name="settings_vod_infinite_scroll_off">عرض زر \"تحميل المزيد\" لجلب الدفعة التالية من صفوف الفئات.</string>
     <string name="settings_vod_infinite_scroll_on">تحميل المزيد من صفوف الفئات تلقائياً عند الاقتراب من النهاية.</string>
     <string name="settings_retry_epg">إعادة محاولة EPG</string>
     <string name="settings_retry_movies">إعادة محاولة الأفلام</string>

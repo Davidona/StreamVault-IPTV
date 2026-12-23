@@ -211,7 +211,7 @@
     <string name="epg_provider_troubleshooting_ready">Τα μεταδεδομένα επανάληψης υπάρχουν, αλλά ο πάροχος μπορεί να απορρίψει αυτό το συγκεκριμένο χρονικό παράθυρο προγράμματος.</string>
     <string name="epg_provider_troubleshooting_stale">Η ενημέρωση του οδηγού είναι χαμηλή, οπότε η αντιστοίχιση επανάληψης μπορεί να παραμένει ελλιπής μέχρι να ανανεωθεί ο οδηγός.</string>
     <string name="epg_provider_troubleshooting_title">Αντιμετώπιση προβλημάτων παρόχου</string>
-    <string name="epg_recording_conflict_body">"%1$s" συγκρούεται με: %2$s. Αντικατάσταση συγκρουόμενων εγγραφών;</string>
+    <string name="epg_recording_conflict_body">\"%1$s\" συγκρούεται με: %2$s. Αντικατάσταση συγκρουόμενων εγγραφών;</string>
     <string name="epg_recording_conflict_cancel">Ακύρωση</string>
     <string name="epg_recording_conflict_replace">Αντικατάσταση</string>
     <string name="epg_recording_conflict_title">Σύγκρουση Εγγραφής</string>

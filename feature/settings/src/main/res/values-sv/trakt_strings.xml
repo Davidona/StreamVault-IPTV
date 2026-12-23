@@ -67,7 +67,7 @@
     <string name="trakt_custom_list_remove_item">Ta bort</string>
     <string name="trakt_custom_lists_delete">Ta bort</string>
     <string name="trakt_custom_lists_delete_title">Ta bort den här Trakt-listan?</string>
-    <string name="trakt_custom_lists_delete_message">"%1$s" och alla dess objekt kommer att raderas från ditt Trakt-konto.</string>
+    <string name="trakt_custom_lists_delete_message">\"%1$s\" och alla dess objekt kommer att raderas från ditt Trakt-konto.</string>
     <string name="trakt_custom_lists_move_up">Flytta upp</string>
     <string name="trakt_custom_lists_move_down">Flytta ner</string>
     <string name="trakt_custom_list_items_truncated">Visar de första 200 objekten.</string>

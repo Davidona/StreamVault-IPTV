@@ -212,7 +212,7 @@
     <string name="epg_provider_troubleshooting_ready">קיימים מטא נתונים של הפעלה חוזרת, אך הספק עדיין עשוי לדחות את חלון התוכנית הספציפי הזה.</string>
     <string name="epg_provider_troubleshooting_stale">טריות המדריך נמוכה, כך שמיפוי חוזר של המדריך עדיין לא הושלם עד שהמדריך יתרענן.</string>
     <string name="epg_provider_troubleshooting_title">פתרון תקלות ספק</string>
-    <string name="epg_recording_conflict_body">"%1$s" מתנגש עם: %2$s. להחליף את ההקלטות המתנגשות?</string>
+    <string name="epg_recording_conflict_body">\"%1$s\" מתנגש עם: %2$s. להחליף את ההקלטות המתנגשות?</string>
     <string name="epg_recording_conflict_cancel">בטל</string>
     <string name="epg_recording_conflict_replace">החלף</string>
     <string name="epg_recording_conflict_title">התנגשות הקלטות</string>

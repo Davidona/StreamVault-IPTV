@@ -34,12 +34,12 @@
     <string name="home_added_to_favorites">Aggiunto %1$s ai Preferiti</string>
     <string name="home_removed_from_favorites">Rimosso %1$s dai Preferiti</string>
     <string name="home_group_name_invalid">Inserisci il nome del gruppo</string>
-    <string name="home_group_name_reserved">Impossibile creare il gruppo denominato "Preferiti"</string>
-    <string name="home_group_name_duplicate">Il gruppo "%1$s" esiste già</string>
+    <string name="home_group_name_reserved">Impossibile creare il gruppo denominato \"Preferiti\"</string>
+    <string name="home_group_name_duplicate">Il gruppo \"%1$s\" esiste già</string>
     <string name="home_group_requires_provider_scope">Seleziona una singola sorgente provider per creare gruppi</string>
-    <string name="home_group_created">Gruppo "%1$s" creato</string>
+    <string name="home_group_created">Gruppo \"%1$s\" creato</string>
     <string name="home_group_renamed">Gruppo rinominato in %1$s</string>
-    <string name="home_group_deleted">Gruppo "%1$s" eliminato</string>
+    <string name="home_group_deleted">Gruppo \"%1$s\" eliminato</string>
     <string name="category_pinned">%1$s fissata.</string>
     <string name="category_unpinned">%1$s sbloccata.</string>
     <string name="action_cancel">Annulla</string>
@@ -211,7 +211,7 @@
     <string name="epg_provider_troubleshooting_ready">I metadati della riproduzione sono presenti, ma il provider potrebbe comunque rifiutare questa specifica finestra del programma.</string>
     <string name="epg_provider_troubleshooting_stale">L\'aggiornamento della guida è basso, quindi la mappatura della riproduzione potrebbe essere ancora incompleta finché la guida non si aggiorna.</string>
     <string name="epg_provider_troubleshooting_title">Risoluzione dei problemi del fornitore</string>
-    <string name="epg_recording_conflict_body">"%1$s" è in conflitto con: %2$s. Sostituire le registrazioni in conflitto?</string>
+    <string name="epg_recording_conflict_body">\"%1$s\" è in conflitto con: %2$s. Sostituire le registrazioni in conflitto?</string>
     <string name="epg_recording_conflict_cancel">Annulla</string>
     <string name="epg_recording_conflict_replace">Sostituisci</string>
     <string name="epg_recording_conflict_title">Conflitto registrazione</string>

@@ -211,7 +211,7 @@
     <string name="epg_provider_troubleshooting_ready">Os metadados de reprodução estão presentes, mas o provedor ainda pode rejeitar esta janela específica do programa.</string>
     <string name="epg_provider_troubleshooting_stale">A atualização do guia é baixa, então o mapeamento de reprodução ainda pode estar incompleto até que o guia seja atualizado.</string>
     <string name="epg_provider_troubleshooting_title">Solução de problemas do provedor</string>
-    <string name="epg_recording_conflict_body">"%1$s" conflita com: %2$s. Substituir a(s) gravação(ões) em conflito?</string>
+    <string name="epg_recording_conflict_body">\"%1$s\" conflita com: %2$s. Substituir a(s) gravação(ões) em conflito?</string>
     <string name="epg_recording_conflict_cancel">Cancelar</string>
     <string name="epg_recording_conflict_replace">Substituir</string>
     <string name="epg_recording_conflict_title">Conflito de gravação</string>

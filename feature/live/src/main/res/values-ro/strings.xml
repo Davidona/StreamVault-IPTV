@@ -211,7 +211,7 @@
     <string name="epg_provider_troubleshooting_ready">Metadatele de redare sunt prezente, dar furnizorul poate respinge totuși această fereastră specifică a programului.</string>
     <string name="epg_provider_troubleshooting_stale">Prospețimea ghidului este scăzută, așa că maparea reluării poate fi încă incompletă până când ghidul se reîmprospătează.</string>
     <string name="epg_provider_troubleshooting_title">Depanarea furnizorului</string>
-    <string name="epg_recording_conflict_body">"%1$s" intră în conflict cu: %2$s. Înlocuiești înregistrarea/înregistrările conflictuale?</string>
+    <string name="epg_recording_conflict_body">\"%1$s\" intră în conflict cu: %2$s. Înlocuiești înregistrarea/înregistrările conflictuale?</string>
     <string name="epg_recording_conflict_cancel">Anulează</string>
     <string name="epg_recording_conflict_replace">Înlocuiește</string>
     <string name="epg_recording_conflict_title">Conflict Înregistrare</string>

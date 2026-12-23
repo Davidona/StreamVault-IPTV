@@ -24,7 +24,7 @@
     <string name="home_added_to_favorites">Ajout de %1$s aux favoris</string>
     <string name="home_removed_from_favorites">Supprimé %1$s des Favoris</string>
     <string name="home_group_name_invalid">Entrez un nom de groupe</string>
-    <string name="home_group_name_reserved">Impossible de créer un groupe nommé "Favoris"</string>
+    <string name="home_group_name_reserved">Impossible de créer un groupe nommé \"Favoris\"</string>
     <string name="home_group_name_duplicate">Le groupe ’%1$s’ existe déjà</string>
     <string name="home_group_requires_provider_scope">Sélectionnez une seule source de fournisseur pour créer des groupes</string>
     <string name="home_group_created">Groupe ’%1$s’ créé</string>
@@ -211,7 +211,7 @@
     <string name="epg_provider_troubleshooting_ready">Les métadonnées de replay sont présentes, mais le fournisseur peut toujours rejeter cette fenêtre de programme spécifique.</string>
     <string name="epg_provider_troubleshooting_stale">La fraîcheur du guide est faible, le mappage de replay peut donc encore être incomplet jusqu’à ce que le guide soit actualisé.</string>
     <string name="epg_provider_troubleshooting_title">Dépannage du fournisseur</string>
-    <string name="epg_recording_conflict_body">"%1$s" est en conflit avec : %2$s. Remplacer l’enregistrement en conflit ?</string>
+    <string name="epg_recording_conflict_body">\"%1$s\" est en conflit avec : %2$s. Remplacer l’enregistrement en conflit ?</string>
     <string name="epg_recording_conflict_cancel">Annuler</string>
     <string name="epg_recording_conflict_replace">Remplacer</string>
     <string name="epg_recording_conflict_title">Conflit d’enregistrement</string>

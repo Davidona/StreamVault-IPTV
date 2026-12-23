@@ -221,7 +221,7 @@
     <string name="settings_time_format">Zeitformat</string>
     <string name="settings_top_navigation">Obere Navigation</string>
     <string name="settings_vod_infinite_scroll">Endloses Scrollen</string>
-    <string name="settings_vod_infinite_scroll_off">Schaltfläche "Mehr laden" anzeigen, um weitere Kategoriezeilen abzurufen.</string>
+    <string name="settings_vod_infinite_scroll_off">Schaltfläche \"Mehr laden\" anzeigen, um weitere Kategoriezeilen abzurufen.</string>
     <string name="settings_vod_infinite_scroll_on">Weitere Kategoriezeilen automatisch laden, wenn Sie das Ende erreichen.</string>
     <string name="settings_retry_epg">EPG erneut versuchen</string>
     <string name="settings_retry_movies">Filme erneut versuchen</string>

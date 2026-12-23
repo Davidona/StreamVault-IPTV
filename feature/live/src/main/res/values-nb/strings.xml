@@ -34,7 +34,7 @@
     <string name="home_added_to_favorites">Lagt til %1$s i Favoritter</string>
     <string name="home_removed_from_favorites">Fjernet %1$s fra Favoritter</string>
     <string name="home_group_name_invalid">Skriv inn et gruppenavn</string>
-    <string name="home_group_name_reserved">Kan ikke opprette en gruppe kalt "Favoritter"</string>
+    <string name="home_group_name_reserved">Kan ikke opprette en gruppe kalt \"Favoritter\"</string>
     <string name="home_group_name_duplicate">Gruppen \'%1$s\' finnes allerede</string>
     <string name="home_group_requires_provider_scope">Velg én leverandørkilde for å opprette grupper</string>
     <string name="home_group_created">Gruppen \'%1$s\' opprettet</string>
@@ -211,7 +211,7 @@
     <string name="epg_provider_troubleshooting_ready">Metadata for avspilling finnes, men leverandøren kan fortsatt avvise dette spesifikke programvinduet.</string>
     <string name="epg_provider_troubleshooting_stale">Guideoppdateringen er lav, så kartleggingen for avspilling kan fortsatt være ufullstendig til guiden oppdateres.</string>
     <string name="epg_provider_troubleshooting_title">Feilsøking for leverandør</string>
-    <string name="epg_recording_conflict_body">"%1$s" er i konflikt med: %2$s. Erstatt konflikterende opptak?</string>
+    <string name="epg_recording_conflict_body">\"%1$s\" er i konflikt med: %2$s. Erstatt konflikterende opptak?</string>
     <string name="epg_recording_conflict_cancel">Avbryt</string>
     <string name="epg_recording_conflict_replace">Erstatt</string>
     <string name="epg_recording_conflict_title">Opptakskonflikt</string>

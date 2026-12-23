@@ -211,7 +211,7 @@
     <string name="epg_provider_troubleshooting_ready">Replay-metagegevens zijn aanwezig, maar de provider kan dit specifieke programmavenster nog steeds weigeren.</string>
     <string name="epg_provider_troubleshooting_stale">De versheid van de gids is laag, dus de toewijzing van herhalingen kan nog steeds onvolledig zijn totdat de gids wordt vernieuwd.</string>
     <string name="epg_provider_troubleshooting_title">Problemen met leveranciers oplossen</string>
-    <string name="epg_recording_conflict_body">"%1$s" conflicteert met: %2$s. De conflicterende opname(s) vervangen?</string>
+    <string name="epg_recording_conflict_body">\"%1$s\" conflicteert met: %2$s. De conflicterende opname(s) vervangen?</string>
     <string name="epg_recording_conflict_cancel">Annuleren</string>
     <string name="epg_recording_conflict_replace">Vervangen</string>
     <string name="epg_recording_conflict_title">Opnameconflict</string>

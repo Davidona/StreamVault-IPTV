@@ -211,7 +211,7 @@
     <string name="epg_provider_troubleshooting_ready">Metadata pemutaran ulang ada, namun penyedia masih dapat menolak jendela program khusus ini.</string>
     <string name="epg_provider_troubleshooting_stale">Kesegaran panduan rendah, jadi pemetaan ulang mungkin masih belum lengkap hingga panduan disegarkan.</string>
     <string name="epg_provider_troubleshooting_title">Pemecahan Masalah Penyedia</string>
-    <string name="epg_recording_conflict_body">"%1$s" konflik dengan: %2$s. Ganti rekaman yang konflik?</string>
+    <string name="epg_recording_conflict_body">\"%1$s\" konflik dengan: %2$s. Ganti rekaman yang konflik?</string>
     <string name="epg_recording_conflict_cancel">Batal</string>
     <string name="epg_recording_conflict_replace">Ganti</string>
     <string name="epg_recording_conflict_title">Konflik Rekaman</string>

@@ -69,7 +69,7 @@
     <string name="trakt_custom_list_remove_item">हटाएँ</string>
     <string name="trakt_custom_lists_delete">हटाएँ</string>
     <string name="trakt_custom_lists_delete_title">यह Trakt सूची हटाएं?</string>
-    <string name="trakt_custom_lists_delete_message">"%1$s" और इसके सभी आइटम आपके Trakt खाते से हटा दिए जाएंगे।</string>
+    <string name="trakt_custom_lists_delete_message">\"%1$s\" और इसके सभी आइटम आपके Trakt खाते से हटा दिए जाएंगे।</string>
     <string name="trakt_custom_lists_move_up">ऊपर ले जाएँ</string>
     <string name="trakt_custom_lists_move_down">नीचे ले जाएँ</string>
     <string name="trakt_custom_list_items_truncated">पहले 200 आइटम दिखा रहा हूँ.</string>

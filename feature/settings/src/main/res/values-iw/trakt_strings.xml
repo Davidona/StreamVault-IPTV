@@ -67,7 +67,7 @@
     <string name="trakt_custom_list_remove_item">הסר</string>
     <string name="trakt_custom_lists_delete">מחק</string>
     <string name="trakt_custom_lists_delete_title">למחוק את רשימת ה-Trakt הזו?</string>
-    <string name="trakt_custom_lists_delete_message">"%1$s" וכל הפריטים שלו יימחקו מחשבון Trakt שלך.</string>
+    <string name="trakt_custom_lists_delete_message">\"%1$s\" וכל הפריטים שלו יימחקו מחשבון Trakt שלך.</string>
     <string name="trakt_custom_lists_move_up">העברה למעלה</string>
     <string name="trakt_custom_lists_move_down">העברה למטה</string>
     <string name="trakt_custom_list_items_truncated">מציג את 200 הפריטים הראשונים.</string>

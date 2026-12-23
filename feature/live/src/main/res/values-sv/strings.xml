@@ -34,8 +34,8 @@
     <string name="home_added_to_favorites">Lade till %1$s till Favoriter</string>
     <string name="home_removed_from_favorites">Borttagen %1$s från Favoriter</string>
     <string name="home_group_name_invalid">Ange ett gruppnamn</string>
-    <string name="home_group_name_reserved">Det går inte att skapa en grupp med namnet "Favoriter"</string>
-    <string name="home_group_name_duplicate">Gruppen "%1$s" finns redan</string>
+    <string name="home_group_name_reserved">Det går inte att skapa en grupp med namnet \"Favoriter\"</string>
+    <string name="home_group_name_duplicate">Gruppen \"%1$s\" finns redan</string>
     <string name="home_group_requires_provider_scope">Välj en enskild leverantörskälla för att skapa grupper</string>
     <string name="home_group_created">Gruppen \'%1$s\' skapad</string>
     <string name="home_group_renamed">Bytte namn på gruppen till %1$s</string>
@@ -212,7 +212,7 @@
     <string name="epg_provider_troubleshooting_ready">Metadata för återspelning finns, men leverantören kan ändå neka just detta programfönster.</string>
     <string name="epg_provider_troubleshooting_stale">Guidens färskhet är låg, så replay-mappningen kan fortfarande vara ofullständig tills guiden uppdateras.</string>
     <string name="epg_provider_troubleshooting_title">Felsökning av leverantör</string>
-    <string name="epg_recording_conflict_body">"%1$s" krockar med: %2$s. Ersätt konfliktande inspelning(ar)?</string>
+    <string name="epg_recording_conflict_body">\"%1$s\" krockar med: %2$s. Ersätt konfliktande inspelning(ar)?</string>
     <string name="epg_recording_conflict_cancel">Avbryt</string>
     <string name="epg_recording_conflict_replace">Ersätt</string>
     <string name="epg_recording_conflict_title">Inspelningskonflikt</string>

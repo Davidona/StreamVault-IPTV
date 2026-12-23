@@ -376,6 +376,7 @@ All notable product changes are recorded in this document.
 - Dates, times and numbers now follow your country again (for example day before month in British English) instead of the default country of the language.
 - Devices set to Serbian in Latin script now show the app in Croatian, in Latin letters, instead of Serbian Cyrillic.
 - On Android 13 and newer, the language picked in Android's app settings and the one picked inside the app now stay the same.
+- Quotation marks around titles and names in messages are shown again.
 
 ## [1.3.0]
 

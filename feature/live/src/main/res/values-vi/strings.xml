@@ -212,7 +212,7 @@
     <string name="epg_provider_troubleshooting_ready">Siêu dữ liệu phát lại đã có, nhưng nhà cung cấp vẫn có thể từ chối khung chương trình cụ thể này.</string>
     <string name="epg_provider_troubleshooting_stale">Độ mới của hướng dẫn thấp, nên ánh xạ phát lại có thể chưa đầy đủ cho đến khi hướng dẫn được làm mới.</string>
     <string name="epg_provider_troubleshooting_title">Khắc phục sự cố nhà cung cấp</string>
-    <string name="epg_recording_conflict_body">"%1$s" xung đột với: %2$s. Thay thế các bản ghi xung đột?</string>
+    <string name="epg_recording_conflict_body">\"%1$s\" xung đột với: %2$s. Thay thế các bản ghi xung đột?</string>
     <string name="epg_recording_conflict_cancel">Hủy</string>
     <string name="epg_recording_conflict_replace">Thay thế</string>
     <string name="epg_recording_conflict_title">Xung Đột Ghi</string>

@@ -212,7 +212,7 @@
     <string name="epg_provider_troubleshooting_ready">다시보기 메타데이터는 있지만, 제공업체가 이 특정 프로그램 구간을 거부할 수 있습니다.</string>
     <string name="epg_provider_troubleshooting_stale">가이드 최신도가 낮아, 가이드가 새로고침될 때까지 다시보기 매핑이 불완전할 수 있습니다.</string>
     <string name="epg_provider_troubleshooting_title">제공업체 문제 해결</string>
-    <string name="epg_recording_conflict_body">"%1$s"이(가) %2$s과(와) 충돌합니다. 충돌하는 녹화를 교체하시겠습니까?</string>
+    <string name="epg_recording_conflict_body">\"%1$s\"이(가) %2$s과(와) 충돌합니다. 충돌하는 녹화를 교체하시겠습니까?</string>
     <string name="epg_recording_conflict_cancel">취소</string>
     <string name="epg_recording_conflict_replace">교체</string>
     <string name="epg_recording_conflict_title">녹화 충돌</string>

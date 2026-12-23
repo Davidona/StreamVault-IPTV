@@ -211,7 +211,7 @@
     <string name="epg_provider_troubleshooting_ready">Wiedergabe-Metadaten sind vorhanden, aber der Anbieter kann dieses konkrete Programmfenster dennoch ablehnen.</string>
     <string name="epg_provider_troubleshooting_stale">Die Aktualität des Guides ist gering, daher kann die Zuordnung für die Wiedergabe bis zur Guide-Aktualisierung noch unvollständig sein.</string>
     <string name="epg_provider_troubleshooting_title">Fehlerbehebung beim Anbieter</string>
-    <string name="epg_recording_conflict_body">"%1$s" steht im Konflikt mit: %2$s. Konfliktierende Aufnahme(n) ersetzen?</string>
+    <string name="epg_recording_conflict_body">\"%1$s\" steht im Konflikt mit: %2$s. Konfliktierende Aufnahme(n) ersetzen?</string>
     <string name="epg_recording_conflict_cancel">Abbrechen</string>
     <string name="epg_recording_conflict_replace">Ersetzen</string>
     <string name="epg_recording_conflict_title">Aufnahmekonflikt</string>

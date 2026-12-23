@@ -211,7 +211,7 @@
     <string name="epg_provider_troubleshooting_ready">Metadane odtwarzania są dostępne, ale dostawca może nadal odrzucić to konkretne okno programu.</string>
     <string name="epg_provider_troubleshooting_stale">Świeżość przewodnika jest niska, więc mapowanie odtwarzania może być nadal niepełne do czasu odświeżenia przewodnika.</string>
     <string name="epg_provider_troubleshooting_title">Rozwiązywanie problemów z dostawcą</string>
-    <string name="epg_recording_conflict_body">"%1$s" koliduje z: %2$s. Zastąpić kolidujące nagrania?</string>
+    <string name="epg_recording_conflict_body">\"%1$s\" koliduje z: %2$s. Zastąpić kolidujące nagrania?</string>
     <string name="epg_recording_conflict_cancel">Anuluj</string>
     <string name="epg_recording_conflict_replace">Zastąp</string>
     <string name="epg_recording_conflict_title">Konflikt nagrywania</string>

@@ -67,7 +67,7 @@
     <string name="trakt_custom_list_remove_item">Αφαίρεση</string>
     <string name="trakt_custom_lists_delete">Διαγραφή</string>
     <string name="trakt_custom_lists_delete_title">Διαγραφή αυτής της λίστας Trakt;</string>
-    <string name="trakt_custom_lists_delete_message">Το "%1$s" και όλα τα στοιχεία του θα διαγραφούν από τον λογαριασμό σας Trakt.</string>
+    <string name="trakt_custom_lists_delete_message">Το \"%1$s\" και όλα τα στοιχεία του θα διαγραφούν από τον λογαριασμό σας Trakt.</string>
     <string name="trakt_custom_lists_move_up">Μετακίνηση προς τα πάνω</string>
     <string name="trakt_custom_lists_move_down">Μετακίνηση προς τα κάτω</string>
     <string name="trakt_custom_list_items_truncated">Εμφάνιση των πρώτων 200 στοιχείων.</string>

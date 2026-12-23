@@ -34,7 +34,7 @@
     <string name="home_added_to_favorites">Tilføjede %1$s til Favoritter</string>
     <string name="home_removed_from_favorites">Fjernet %1$s fra favoritter</string>
     <string name="home_group_name_invalid">Indtast et gruppenavn</string>
-    <string name="home_group_name_reserved">Kan ikke oprette en gruppe med navnet "Favoritter"</string>
+    <string name="home_group_name_reserved">Kan ikke oprette en gruppe med navnet \"Favoritter\"</string>
     <string name="home_group_name_duplicate">Gruppen \'%1$s\' eksisterer allerede</string>
     <string name="home_group_requires_provider_scope">Vælg én udbyderkilde for at oprette grupper</string>
     <string name="home_group_created">Gruppen \'%1$s\' oprettet</string>
@@ -211,7 +211,7 @@
     <string name="epg_provider_troubleshooting_ready">Genafspilningsmetadata er til stede, men udbyderen kan stadig afvise dette specifikke programvindue.</string>
     <string name="epg_provider_troubleshooting_stale">Guideopdateringen er lav, så mapping til afspilning kan stadig være ufuldstændig, indtil guiden opdateres.</string>
     <string name="epg_provider_troubleshooting_title">Udbyder fejlfinding</string>
-    <string name="epg_recording_conflict_body">"%1$s" konflikter med: %2$s. Erstat den/de konfliktende optagelse(r)?</string>
+    <string name="epg_recording_conflict_body">\"%1$s\" konflikter med: %2$s. Erstat den/de konfliktende optagelse(r)?</string>
     <string name="epg_recording_conflict_cancel">Annullér</string>
     <string name="epg_recording_conflict_replace">Erstat</string>
     <string name="epg_recording_conflict_title">Optagelseskonflikt</string>

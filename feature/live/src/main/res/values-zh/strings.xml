@@ -212,7 +212,7 @@
     <string name="epg_provider_troubleshooting_ready">已存在回看元数据，但提供商仍可能拒绝此特定节目时段。</string>
     <string name="epg_provider_troubleshooting_stale">节目指南更新不够及时，回看映射可能在指南刷新前仍不完整。</string>
     <string name="epg_provider_troubleshooting_title">提供商故障排查</string>
-    <string name="epg_recording_conflict_body">"%1$s" 与以下冲突：%2$s。替换冲突的录制？</string>
+    <string name="epg_recording_conflict_body">\"%1$s\" 与以下冲突：%2$s。替换冲突的录制？</string>
     <string name="epg_recording_conflict_cancel">取消</string>
     <string name="epg_recording_conflict_replace">替换</string>
     <string name="epg_recording_conflict_title">录制冲突</string>

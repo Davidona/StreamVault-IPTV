@@ -211,7 +211,7 @@
     <string name="epg_provider_troubleshooting_ready">Metadata pro přehrání jsou k dispozici, ale poskytovatel může stále odmítnout toto konkrétní časové okno programu.</string>
     <string name="epg_provider_troubleshooting_stale">Aktuálnost průvodce je nízká, takže mapování přehrání může být neúplné, dokud se průvodce neobnoví.</string>
     <string name="epg_provider_troubleshooting_title">Řešení problémů poskytovatele</string>
-    <string name="epg_recording_conflict_body">"%1$s" koliduje s: %2$s. Nahradit kolidující nahrávky?</string>
+    <string name="epg_recording_conflict_body">\"%1$s\" koliduje s: %2$s. Nahradit kolidující nahrávky?</string>
     <string name="epg_recording_conflict_cancel">Zrušit</string>
     <string name="epg_recording_conflict_replace">Nahradit</string>
     <string name="epg_recording_conflict_title">Konflikt nahrávání</string>

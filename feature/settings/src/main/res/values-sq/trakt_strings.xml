@@ -15,8 +15,8 @@
     <string name="trakt_sync_complete">%1$d i importuar · %2$d i ngarkuar · %3$d i pandryshuar · %4$d i pashoq · %5$d i anashkaluar</string>
     <string name="trakt_sync_failed">Sinkronizimi nuk mund të përfundonte. Historia Trakt kontrollohet përpara një ngarkimi tjetër.</string>
     <string name="trakt_sync_limit">Historia juaj e kalon kufirin e këtij sinkronizimi. Nuk u importua asnjë artikull.</string>
-    <string name="trakt_sync_incognito">Çaktivizo modalitetin "i fshehtë" për të sinkronizuar historikun e shikimeve.</string>
-    <string name="trakt_sync_more_uploads">Mund të ketë më shumë histori lokale për të ngarkuar. Zgjidhni përsëri "Sinkronizoni tani" për të vazhduar.</string>
+    <string name="trakt_sync_incognito">Çaktivizo modalitetin \"i fshehtë\" për të sinkronizuar historikun e shikimeve.</string>
+    <string name="trakt_sync_more_uploads">Mund të ketë më shumë histori lokale për të ngarkuar. Zgjidhni përsëri \"Sinkronizoni tani\" për të vazhduar.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Lidhni llogarinë tuaj Trakt dhe sinkronizoni historinë e shikimit.</string>
     <string name="trakt_connect">Lidhe Trakt</string>
@@ -62,7 +62,7 @@
     <string name="trakt_custom_list_open_with_privacy">%1$s · artikuj %2$d · %3$s</string>
     <string name="trakt_custom_lists_loading">Po ngarkohet informacioni i listës…</string>
     <string name="trakt_custom_lists_empty">Nuk keni ende lista të personalizuara. Krijo një më lart.</string>
-    <string name="trakt_custom_lists_connect_first">Lidhni Trakt te "Cilësimet" për të përdorur listat tuaja.</string>
+    <string name="trakt_custom_lists_connect_first">Lidhni Trakt te \"Cilësimet\" për të përdorur listat tuaja.</string>
     <string name="trakt_custom_lists_failed">Kjo listë Trakt nuk mund të ngarkohej ose përditësohej. Provo sërish.</string>
     <string name="trakt_custom_lists_incognito">Listat Trakt nuk ofrohen ndërsa modaliteti i fshehtë është aktiv.</string>
     <string name="trakt_custom_lists_too_large">Kjo listë është shumë e madhe për t\'u ngarkuar plotësisht në StreamVault.</string>

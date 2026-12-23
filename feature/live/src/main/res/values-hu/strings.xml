@@ -34,7 +34,7 @@
     <string name="home_added_to_favorites">%1$s hozzáadva a Kedvencekhez</string>
     <string name="home_removed_from_favorites">Eltávolítva a(z) %1$s a Kedvencekből</string>
     <string name="home_group_name_invalid">Adja meg a csoport nevét</string>
-    <string name="home_group_name_reserved">Nem lehet "Kedvencek" nevű csoportot létrehozni</string>
+    <string name="home_group_name_reserved">Nem lehet \"Kedvencek\" nevű csoportot létrehozni</string>
     <string name="home_group_name_duplicate">A(z) \'%1$s\' csoport már létezik</string>
     <string name="home_group_requires_provider_scope">Csoportok létrehozásához válasszon egyetlen szolgáltatót</string>
     <string name="home_group_created">A(z) \'%1$s\' csoport létrehozva</string>
@@ -211,7 +211,7 @@
     <string name="epg_provider_troubleshooting_ready">A visszajátszás metaadatai elérhetők, de a szolgáltató mégis elutasíthatja ezt a konkrét műsoridősávot.</string>
     <string name="epg_provider_troubleshooting_stale">Az útmutató frissessége alacsony, ezért a visszajátszás hozzárendelése még hiányos lehet, amíg az útmutató frissül.</string>
     <string name="epg_provider_troubleshooting_title">Szolgáltatói hibaelhárítás</string>
-    <string name="epg_recording_conflict_body">"%1$s" ütközik ezzel: %2$s. Lecseréljük az ütköző felvétel(eke)t?</string>
+    <string name="epg_recording_conflict_body">\"%1$s\" ütközik ezzel: %2$s. Lecseréljük az ütköző felvétel(eke)t?</string>
     <string name="epg_recording_conflict_cancel">Mégse</string>
     <string name="epg_recording_conflict_replace">Csere</string>
     <string name="epg_recording_conflict_title">Felvételi ütközés</string>
