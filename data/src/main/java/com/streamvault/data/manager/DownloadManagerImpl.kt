@@ -1391,15 +1391,17 @@ internal fun resolveResumeResponse(
                 supportsResume = true
             )
         }
-        if (responseCode == HttpURLConnection.HTTP_OK) {
+        // 203 is a 200 that a proxy rewrote: it carries the whole file too.
+        if (responseCode == HttpURLConnection.HTTP_OK || responseCode == HttpURLConnection.HTTP_NOT_AUTHORITATIVE) {
             return DownloadResumeResponse.TRANSFER(
                 append = false,
                 totalBytes = contentLength?.takeIf { it >= 0L },
                 supportsResume = acceptRanges.hasByteRangeSupport()
             )
         }
+        // Any other success answer is not the file, so the partial one is kept for the next try.
         return if (responseCode in 200..299) {
-            DownloadResumeResponse.RESTART
+            DownloadResumeResponse.FAIL
         } else {
             DownloadResumeResponse.TRANSFER(
                 append = false,
