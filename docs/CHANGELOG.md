@@ -81,6 +81,7 @@ All notable product changes are recorded in this document.
 - A renewed or expired subscription now shows up after a sync without editing the provider, and Home warns when the account is expired, disabled or about to end.
 - Adding an expired or banned account now says so instead of saving an empty source, and the account stays marked as such.
 - A series the provider uploaded again with fewer episodes now shows the new episodes instead of old ones that no longer play.
+- Playlist entries whose links differ only in a number such as ?key=101 are now all imported instead of only the first one.
 
 ## [1.3.0]
 
