@@ -74,7 +74,9 @@
     <string name="trakt_custom_lists_move_down">Posunúť nadol</string>
     <string name="trakt_custom_list_items_truncated">Zobrazuje sa prvých 200 položiek.</string>
     <plurals name="trakt_sync_imported_count">
-        <item quantity="one">Dovezená miestna položka %1$d.</item>
-        <item quantity="other">Dovezené miestne položky %1$d.</item>
+        <item quantity="one">Importovaná %1$d lokálna položka.</item>
+        <item quantity="few">Importované %1$d lokálne položky.</item>
+        <item quantity="many">Importovaných %1$d lokálnych položiek.</item>
+        <item quantity="other">Importovaných %1$d lokálnych položiek.</item>
     </plurals>
 </resources>

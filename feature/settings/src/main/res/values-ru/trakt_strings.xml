@@ -73,6 +73,8 @@
     <string name="trakt_custom_list_items_truncated">Показаны первые 200 позиций.</string>
     <plurals name="trakt_sync_imported_count">
         <item quantity="one">Импортирована %1$d локальная запись.</item>
+        <item quantity="few">Импортированы %1$d локальные записи.</item>
+        <item quantity="many">Импортировано %1$d локальных записей.</item>
         <item quantity="other">Импортировано %1$d локальных записей.</item>
     </plurals>
 </resources>

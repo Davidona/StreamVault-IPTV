@@ -74,7 +74,8 @@
     <string name="trakt_custom_lists_move_down">Помери доле</string>
     <string name="trakt_custom_list_items_truncated">Приказује првих 200 ставки.</string>
     <plurals name="trakt_sync_imported_count">
-        <item quantity="one">Увезена локална ставка %1$d.</item>
-        <item quantity="other">Увезени локални артикли %1$d.</item>
+        <item quantity="one">Увезена %1$d локална ставка.</item>
+        <item quantity="few">Увезене %1$d локалне ставке.</item>
+        <item quantity="other">Увезено %1$d локалних ставки.</item>
     </plurals>
 </resources>

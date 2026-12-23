@@ -72,7 +72,8 @@
     <string name="trakt_custom_lists_move_down">Mută în jos</string>
     <string name="trakt_custom_list_items_truncated">Se afișează primele 200 de articole.</string>
     <plurals name="trakt_sync_imported_count">
-        <item quantity="one">Element local %1$d importat.</item>
-        <item quantity="other">%1$d articole locale importate.</item>
+        <item quantity="one">%1$d element local importat.</item>
+        <item quantity="few">%1$d elemente locale importate.</item>
+        <item quantity="other">%1$d de elemente locale importate.</item>
     </plurals>
 </resources>

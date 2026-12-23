@@ -72,7 +72,11 @@
     <string name="trakt_custom_lists_move_down">نقل لأسفل</string>
     <string name="trakt_custom_list_items_truncated">عرض أول 200 عنصر.</string>
     <plurals name="trakt_sync_imported_count">
-        <item quantity="one">تم استيراد العنصر المحلي %1$d.</item>
-        <item quantity="other">%1$d العناصر المحلية المستوردة.</item>
+        <item quantity="zero">تم استيراد %1$d عنصرًا محليًا.</item>
+        <item quantity="one">تم استيراد عنصر محلي %1$d.</item>
+        <item quantity="two">تم استيراد عنصرين محليين %1$d.</item>
+        <item quantity="few">تم استيراد %1$d عناصر محلية.</item>
+        <item quantity="many">تم استيراد %1$d عنصرًا محليًا.</item>
+        <item quantity="other">تم استيراد %1$d عنصرًا محليًا.</item>
     </plurals>
 </resources>

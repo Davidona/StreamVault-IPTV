@@ -73,6 +73,7 @@
     <string name="trakt_custom_list_items_truncated">מציג את 200 הפריטים הראשונים.</string>
     <plurals name="trakt_sync_imported_count">
         <item quantity="one">פריט מקומי %1$d מיובא.</item>
+        <item quantity="two">פריטים מקומיים %1$d מיובאים.</item>
         <item quantity="other">פריטים מקומיים %1$d מיובאים.</item>
     </plurals>
 </resources>

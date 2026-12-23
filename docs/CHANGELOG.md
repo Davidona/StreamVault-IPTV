@@ -380,6 +380,7 @@ All notable product changes are recorded in this document.
 - Backup, sync, update-check and provider check times and the Stremio guide now follow your 12-hour or 24-hour clock setting.
 - The Live TV sync option and the recording storage status now say the right thing in all languages.
 - Favorites no longer keeps headings in the old language after you change the app language.
+- The message after a Trakt import now words the number of items correctly in Arabic, Czech, Polish, Russian, Ukrainian and other languages.
 
 ## [1.3.0]
 

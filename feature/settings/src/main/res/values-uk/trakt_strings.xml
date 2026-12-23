@@ -73,6 +73,8 @@
     <string name="trakt_custom_list_items_truncated">Показано перші 200 елементів.</string>
     <plurals name="trakt_sync_imported_count">
         <item quantity="one">Імпортовано %1$d локальний елемент.</item>
+        <item quantity="few">Імпортовано %1$d локальні елементи.</item>
+        <item quantity="many">Імпортовано %1$d локальних елементів.</item>
         <item quantity="other">Імпортовано %1$d локальних елементів.</item>
     </plurals>
 </resources>
