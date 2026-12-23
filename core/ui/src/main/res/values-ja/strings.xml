@@ -46,4 +46,5 @@
     <string name="stream_check_level_best">%1$s、非常に良い</string>
     <string name="stream_check_level_good">%1$s、良好</string>
     <string name="stream_check_level_weak">%1$s、低い</string>
+    <string name="file_picker_unavailable">このデバイスにはファイル選択アプリがありません。</string>
 </resources>

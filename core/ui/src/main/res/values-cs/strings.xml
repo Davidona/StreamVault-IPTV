@@ -46,4 +46,5 @@
     <string name="stream_check_level_best">%1$s, výborné</string>
     <string name="stream_check_level_good">%1$s, dobré</string>
     <string name="stream_check_level_weak">%1$s, slabé</string>
+    <string name="file_picker_unavailable">V tomto zařízení není k dispozici žádný výběr souborů.</string>
 </resources>

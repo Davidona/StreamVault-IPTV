@@ -37,6 +37,7 @@ import androidx.compose.material3.RadioButton
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
 import com.streamvault.core.ui.design.AppColors
+import com.streamvault.core.ui.platform.launchPicker
 import com.streamvault.domain.sports.provider.SportsCapability
 import com.streamvault.domain.sports.provider.SportsEventSourceMode
 import com.streamvault.domain.sports.provider.SportsEventSourcePreference
@@ -709,7 +710,8 @@ private fun SportsProviderConfigDialog(
                             enabled = !isSaving,
                             onClick = {
                                 customJsonImportError = null
-                                customJsonFilePicker.launch(
+                                customJsonFilePicker.launchPicker(
+                                    context,
                                     arrayOf("application/json", "text/*", "application/octet-stream"),
                                 )
                             },

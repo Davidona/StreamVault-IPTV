@@ -46,4 +46,5 @@
     <string name="stream_check_level_best">%1$s, מצוין</string>
     <string name="stream_check_level_good">%1$s, טוב</string>
     <string name="stream_check_level_weak">%1$s, חלש</string>
+    <string name="file_picker_unavailable">אין בורר קבצים במכשיר הזה.</string>
 </resources>

@@ -46,4 +46,5 @@
     <string name="stream_check_level_best">%1$s, sangat baik</string>
     <string name="stream_check_level_good">%1$s, baik</string>
     <string name="stream_check_level_weak">%1$s, lemah</string>
+    <string name="file_picker_unavailable">Tidak ada pemilih file di perangkat ini.</string>
 </resources>

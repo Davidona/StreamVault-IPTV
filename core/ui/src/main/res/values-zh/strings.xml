@@ -46,4 +46,5 @@
     <string name="stream_check_level_best">%1$s，极佳</string>
     <string name="stream_check_level_good">%1$s，良好</string>
     <string name="stream_check_level_weak">%1$s，偏低</string>
+    <string name="file_picker_unavailable">此设备上没有可用的文件选择器。</string>
 </resources>

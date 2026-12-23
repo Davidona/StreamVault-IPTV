@@ -46,4 +46,5 @@
     <string name="stream_check_level_best">%1$s, izvrsno</string>
     <string name="stream_check_level_good">%1$s, dobro</string>
     <string name="stream_check_level_weak">%1$s, slabo</string>
+    <string name="file_picker_unavailable">Na ovom uređaju nema alata za odabir datoteka.</string>
 </resources>

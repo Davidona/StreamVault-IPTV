@@ -46,4 +46,5 @@
     <string name="stream_check_level_best">%1$s, ยอดเยี่ยม</string>
     <string name="stream_check_level_good">%1$s, ดี</string>
     <string name="stream_check_level_weak">%1$s, ต่ำ</string>
+    <string name="file_picker_unavailable">อุปกรณ์นี้ไม่มีตัวเลือกไฟล์</string>
 </resources>

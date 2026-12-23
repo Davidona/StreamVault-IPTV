@@ -46,4 +46,5 @@
     <string name="stream_check_level_best">%1$s, 매우 좋음</string>
     <string name="stream_check_level_good">%1$s, 좋음</string>
     <string name="stream_check_level_weak">%1$s, 낮음</string>
+    <string name="file_picker_unavailable">이 기기에는 파일 선택기가 없습니다.</string>
 </resources>

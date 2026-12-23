@@ -90,6 +90,7 @@ import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.components.shell.StatusPill
 import com.streamvault.core.ui.design.browse.*
+import com.streamvault.core.ui.platform.launchPicker
 import com.streamvault.domain.model.StalkerCompatibilityRegistry
 import com.streamvault.domain.model.StalkerCatalogMode
 import com.streamvault.domain.model.StalkerCompatibilityProfileIds
@@ -569,7 +570,7 @@ fun ProviderSetupScreen(
                     onUpdateStalkerRequestRule = { index, rule -> if (index in stalkerRequestRules.indices) stalkerRequestRules[index] = rule },
                     onRemoveStalkerRequestRule = { index -> if (index in stalkerRequestRules.indices) stalkerRequestRules.removeAt(index) },
                     fileImportError = fileImportError,
-                    onFilePick = { filePickerLauncher.launch(arrayOf("*/*")) },
+                    onFilePick = { filePickerLauncher.launchPicker(context, arrayOf("*/*")) },
                     onLoginXtream = onLoginXtream,
                     onLoginStalker = onLoginStalker,
                     onRepairStalker = onRepairStalker,
@@ -656,7 +657,7 @@ fun ProviderSetupScreen(
                         onUpdateStalkerRequestRule = { index, rule -> if (index in stalkerRequestRules.indices) stalkerRequestRules[index] = rule },
                         onRemoveStalkerRequestRule = { index -> if (index in stalkerRequestRules.indices) stalkerRequestRules.removeAt(index) },
                         fileImportError = fileImportError,
-                        onFilePick = { filePickerLauncher.launch(arrayOf("*/*")) },
+                        onFilePick = { filePickerLauncher.launchPicker(context, arrayOf("*/*")) },
                         onLoginXtream = onLoginXtream,
                         onLoginStalker = onLoginStalker,
                         onRepairStalker = onRepairStalker,
@@ -724,7 +725,7 @@ fun ProviderSetupScreen(
                         onUpdateStalkerRequestRule = { index, rule -> if (index in stalkerRequestRules.indices) stalkerRequestRules[index] = rule },
                         onRemoveStalkerRequestRule = { index -> if (index in stalkerRequestRules.indices) stalkerRequestRules.removeAt(index) },
                         fileImportError = fileImportError,
-                        onFilePick = { filePickerLauncher.launch(arrayOf("*/*")) },
+                        onFilePick = { filePickerLauncher.launchPicker(context, arrayOf("*/*")) },
                         onLoginXtream = onLoginXtream,
                         onLoginStalker = onLoginStalker,
                         onRepairStalker = onRepairStalker,

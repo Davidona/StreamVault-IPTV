@@ -30,6 +30,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.design.FocusSpec
 import com.streamvault.core.ui.interaction.TvClickableSurface
+import com.streamvault.core.ui.platform.launchPicker
 import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.OnSurface
 import com.streamvault.core.ui.theme.Primary
@@ -308,7 +309,7 @@ internal fun AddEpgSourceCard(
                 }
                 val addActionShape = RoundedCornerShape(8.dp)
                 TvClickableSurface(
-                    onClick = { filePickerLauncher.launch(arrayOf("*/*")) },
+                    onClick = { filePickerLauncher.launchPicker(context, arrayOf("*/*")) },
                     shape = ClickableSurfaceDefaults.shape(addActionShape),
                     colors = ClickableSurfaceDefaults.colors(
                         containerColor = Primary.copy(alpha = 0.15f),

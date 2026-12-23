@@ -46,4 +46,5 @@
     <string name="stream_check_level_best">%1$s, excellent</string>
     <string name="stream_check_level_good">%1$s, bon</string>
     <string name="stream_check_level_weak">%1$s, faible</string>
+    <string name="file_picker_unavailable">Aucun sélecteur de fichiers n\'est disponible sur cet appareil.</string>
 </resources>

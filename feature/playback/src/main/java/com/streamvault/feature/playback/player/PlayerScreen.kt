@@ -120,6 +120,7 @@ import com.streamvault.feature.playback.player.phone.runPictureInPictureAction
 import com.streamvault.core.navigation.AppDestination
 import com.streamvault.core.navigation.StremioPlaybackReference
 import com.streamvault.core.navigation.StremioSubtitlePlaybackSource
+import com.streamvault.core.ui.platform.launchPicker
 
 
 
@@ -253,13 +254,14 @@ fun PlayerScreen(
     val sleepTimerExitEvent by viewModel.sleepTimerExitEvent.collectAsStateWithLifecycle()
     val playbackCompleted by viewModel.playbackCompleted.collectAsStateWithLifecycle()
     val playerPreferences by viewModel.playerPreferencesUiState.collectAsStateWithLifecycle()
+    val pickerContext = androidx.compose.ui.platform.LocalContext.current
     val localSubtitlePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
         uri?.let(viewModel::loadLocalSrtSubtitle)
     }
     val pickLocalSubtitle: () -> Unit = {
-        localSubtitlePicker.launch(arrayOf("application/x-subrip", "text/plain", "application/octet-stream"))
+        localSubtitlePicker.launchPicker(pickerContext, arrayOf("application/x-subrip", "text/plain", "application/octet-stream"))
     }
 
     DisposableEffect(viewModel) {

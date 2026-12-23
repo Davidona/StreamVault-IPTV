@@ -108,6 +108,7 @@ import com.streamvault.core.ui.design.secondaryButtonColors
 import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.core.ui.components.TvOutlinedTextField
 import com.streamvault.core.ui.components.tvOutlinedFieldColors
+import com.streamvault.core.ui.platform.launchPicker
 
 @Composable
 fun PluginsScreen(
@@ -144,6 +145,7 @@ fun PluginsScreen(
         onRunConfigurationAction = viewModel::runConfigurationAction,
         onClearMessage = viewModel::clearMessage,
     )
+    val pickerContext = androidx.compose.ui.platform.LocalContext.current
     val apkPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) actions.onInstallFromLocalUri(uri)
     }
@@ -171,7 +173,8 @@ fun PluginsScreen(
         onDismissInstallUrlDialog = { showInstallUrlDialog = false },
         onInstallFromFile = {
             showInstallOptionsDialog = false
-            apkPicker.launch(
+            apkPicker.launchPicker(
+                pickerContext,
                 arrayOf(
                     "application/vnd.android.package-archive",
                     "application/octet-stream",

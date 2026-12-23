@@ -79,6 +79,7 @@ import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
 import com.streamvault.core.ui.interaction.TvPrimaryButton
 import com.streamvault.core.ui.interaction.TvSecondaryButton
 import com.streamvault.core.ui.interaction.TvTertiaryButton
+import com.streamvault.core.ui.platform.launchPicker
 
 @Composable
 fun DownloadsScreen(
@@ -89,6 +90,7 @@ fun DownloadsScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val lifecycleOwner = LocalLifecycleOwner.current
+    val pickerContext = LocalContext.current
     val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         uri?.let(viewModel::onFolderSelected)
     }
@@ -111,7 +113,7 @@ fun DownloadsScreen(
         DownloadsContent(
             uiState = uiState,
             scaffold = scaffold,
-            onChangeFolder = { folderPicker.launch(null) },
+            onChangeFolder = { folderPicker.launchPicker(pickerContext, null) },
             onOpen = { download -> viewModel.playbackRequest(download)?.let(onPlay) },
             onResume = viewModel::resumeDownload,
             onDelete = viewModel::showDeleteConfirm,

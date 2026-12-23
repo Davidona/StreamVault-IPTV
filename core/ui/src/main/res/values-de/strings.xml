@@ -46,4 +46,5 @@
     <string name="stream_check_level_best">%1$s, ausgezeichnet</string>
     <string name="stream_check_level_good">%1$s, gut</string>
     <string name="stream_check_level_weak">%1$s, schwach</string>
+    <string name="file_picker_unavailable">Auf diesem Gerät ist keine Dateiauswahl verfügbar.</string>
 </resources>

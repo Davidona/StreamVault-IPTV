@@ -46,4 +46,5 @@
     <string name="stream_check_level_best">%1$s, xuất sắc</string>
     <string name="stream_check_level_good">%1$s, tốt</string>
     <string name="stream_check_level_weak">%1$s, yếu</string>
+    <string name="file_picker_unavailable">Thiết bị này không có trình chọn tệp.</string>
 </resources>
