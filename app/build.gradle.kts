@@ -103,6 +103,7 @@ android {
         buildConfigField("String", "OPENSUBTITLES_API_KEY", buildStringLiteral(opensubtitlesApiKey.orEmpty()))
         buildConfigField("String", "APP_UPDATE_CHANNEL", "\"stable\"")
         buildConfigField("long", "BUILD_TIMESTAMP_UTC", "0L")
+        buildConfigField("String", "BETA_SEQUENCE", "\"\"")
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")
             providers.gradleProperty("compatAbi").orNull
@@ -154,6 +155,12 @@ android {
             versionNameSuffix = "-beta"
             buildConfigField("String", "APP_UPDATE_CHANNEL", "\"beta\"")
             buildConfigField("long", "BUILD_TIMESTAMP_UTC", "${System.currentTimeMillis()}L")
+            // The same sequence as in the release tag, set by beta.yml. Empty for local builds.
+            buildConfigField(
+                "String",
+                "BETA_SEQUENCE",
+                buildStringLiteral(providers.environmentVariable("STREAMVAULT_BETA_SEQUENCE").orNull.orEmpty())
+            )
             isDebuggable = false
             // Keep beta close to release behavior but faster for CI/test distribution.
             isMinifyEnabled = false

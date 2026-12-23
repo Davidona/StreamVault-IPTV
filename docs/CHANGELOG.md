@@ -246,6 +246,7 @@ All notable product changes are recorded in this document.
 - On phones, double-tap to skip, swipes for seeking, channels, brightness and volume, pinch and hold for 2x now also work while the player controls are showing.
 - With the screen locked on a phone, Back and on-screen prompts no longer do anything by accident and turning the phone no longer unlocks it.
 - In right-to-left languages, Left and Right now move posters, the live rewind bar and the text size slider in the direction you press.
+- Beta builds no longer offer (or download again) the version that is already installed.
 
 ## [1.3.0]
 

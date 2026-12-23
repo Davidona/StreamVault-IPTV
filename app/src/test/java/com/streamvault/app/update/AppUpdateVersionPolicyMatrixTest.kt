@@ -68,6 +68,50 @@ class AppUpdateVersionPolicyMatrixTest {
     }
 
     @Test
+    fun `beta does not offer its own release published after it was built`() {
+        assertThat(newerBeta("1.2.7-beta.000123.01", current = "000123.01")).isFalse()
+    }
+
+    @Test
+    fun `beta sees a later run or attempt of the same version`() {
+        assertThat(newerBeta("1.2.7-beta.000124.01", current = "000123.01")).isTrue()
+        assertThat(newerBeta("1.2.7-beta.000123.02", current = "000123.01")).isTrue()
+        assertThat(newerBeta("1.2.7-beta.1000000.01", current = "999999.01")).isTrue()
+    }
+
+    @Test
+    fun `beta ignores an earlier beta even if published later`() {
+        assertThat(newerBeta("1.2.7-beta.000122.03", current = "000123.01")).isFalse()
+    }
+
+    @Test
+    fun `beta with a sequence still follows the base version first`() {
+        assertThat(newerBeta("1.2.8-beta.000001.01", current = "000123.01")).isTrue()
+        assertThat(newerBeta("1.2.6-beta.000999.01", current = "000123.01")).isFalse()
+    }
+
+    @Test
+    fun `beta without a sequence in the build falls back to publish time`() {
+        assertThat(newerBeta("1.2.7-beta.000123.01", current = "")).isTrue()
+        assertThat(newerBeta("1.2.7-beta.000123.01", current = "", publishedAt = "2023-11-14T22:13:00Z")).isFalse()
+    }
+
+    private fun newerBeta(
+        remoteName: String,
+        current: String,
+        publishedAt: String = "2023-11-14T22:23:00Z"
+    ) = isRemoteVersionNewerForBuild(
+        remoteVersionCode = null,
+        remoteVersionName = remoteName,
+        remotePublishedAt = publishedAt,
+        currentVersionCode = 29,
+        currentVersionName = "1.2.7-beta",
+        currentBuildTimestampUtc = 1_700_000_000_000L,
+        currentChannel = AppUpdateChannel.Beta,
+        currentBetaSequence = current
+    )
+
+    @Test
     fun `beta with missing or unparseable publish time is not newer`() {
         assertThat(
             newer(null, "1.2.7-beta.2", null, currentName = "1.2.7-beta.1", channel = AppUpdateChannel.Beta)

@@ -13,6 +13,10 @@ jobs:
   build-beta:
     if: github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
+    outputs:
+      version_name: ${{ steps.app_version.outputs.version_name }}
+      beta_sequence: ${{ steps.app_version.outputs.beta_sequence }}
+      beta_tag: ${{ steps.app_version.outputs.beta_tag }}
     env:
       TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
       TRAKT_REDIRECT_URI: ${{ vars.TRAKT_REDIRECT_URI }}
@@ -81,6 +85,7 @@ jobs:
       - name: Build beta APK
         env:
           OPENSUBTITLES_API_KEY: ${{ secrets.OPENSUBTITLES_API_KEY }}
+          STREAMVAULT_BETA_SEQUENCE: ${{ steps.app_version.outputs.beta_sequence }}
         run: ./gradlew --console=plain :app:assembleBeta
 
       - name: Verify native 16 KiB page alignment
@@ -118,24 +123,6 @@ jobs:
         with:
           ref: ${{ github.sha }}
 
-      - name: Read app version
-        id: app_version
-        shell: bash
-        run: |
-          VERSION_NAME=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts | head -n 1)
-          SHORT_SHA="${GITHUB_SHA::7}"
-          BETA_SEQUENCE=$(printf "%06d.%02d" "$GITHUB_RUN_NUMBER" "$GITHUB_RUN_ATTEMPT")
-
-          if [ -z "$VERSION_NAME" ]; then
-            echo "Failed to read app version from app/build.gradle.kts"
-            exit 1
-          fi
-
-          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
-          echo "short_sha=$SHORT_SHA" >> "$GITHUB_OUTPUT"
-          echo "beta_sequence=$BETA_SEQUENCE" >> "$GITHUB_OUTPUT"
-          echo "beta_tag=v$VERSION_NAME-beta.$BETA_SEQUENCE" >> "$GITHUB_OUTPUT"
-
       - name: Download beta APK artifact
         uses: actions/download-artifact@v4
         with:
@@ -145,13 +132,13 @@ jobs:
       - name: Publish GitHub Pre-release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.app_version.outputs.beta_tag }}
+          tag_name: ${{ needs.build-beta.outputs.beta_tag }}
           target_commitish: ${{ github.sha }}
-          name: StreamVault Beta ${{ steps.app_version.outputs.version_name }} build ${{ steps.app_version.outputs.beta_sequence }}
+          name: StreamVault Beta ${{ needs.build-beta.outputs.version_name }} build ${{ needs.build-beta.outputs.beta_sequence }}
           body: |
             Automated beta build from `develop`.
 
-            Beta sequence: `${{ steps.app_version.outputs.beta_sequence }}`
+            Beta sequence: `${{ needs.build-beta.outputs.beta_sequence }}`
             Commit: `${{ github.sha }}`
           files: |
             dist/*.apk

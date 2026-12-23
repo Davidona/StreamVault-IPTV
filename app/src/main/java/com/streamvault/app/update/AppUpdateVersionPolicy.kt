@@ -24,7 +24,8 @@ fun isRemoteVersionNewer(
         currentVersionCode = BuildConfig.VERSION_CODE,
         currentVersionName = BuildConfig.VERSION_NAME,
         currentBuildTimestampUtc = BuildConfig.BUILD_TIMESTAMP_UTC,
-        currentChannel = AppUpdateChannel.fromCurrentBuild()
+        currentChannel = AppUpdateChannel.fromCurrentBuild(),
+        currentBetaSequence = BuildConfig.BETA_SEQUENCE
     )
 }
 
@@ -35,7 +36,8 @@ fun isRemoteVersionNewerForBuild(
     currentVersionCode: Int,
     currentVersionName: String,
     currentBuildTimestampUtc: Long,
-    currentChannel: AppUpdateChannel
+    currentChannel: AppUpdateChannel,
+    currentBetaSequence: String = ""
 ): Boolean {
     val remoteDescriptor = parseAppVersionDescriptor(remoteVersionName)
     if (remoteDescriptor.channel != currentChannel) {
@@ -46,10 +48,9 @@ fun isRemoteVersionNewerForBuild(
     // downgrade, so a lower code with a higher-sorting name must not be offered.
     if (remoteVersionCode != null) {
         if (remoteVersionCode != currentVersionCode) return remoteVersionCode > currentVersionCode
-        // Equal codes: only a beta rebuild of the same version can still be newer, by publish time.
+        // Equal codes: only a later beta of the same version can still be newer.
         if (currentChannel != AppUpdateChannel.Beta) return false
-        val remotePublishedAtMillis = remotePublishedAt.toEpochMillisOrNull() ?: return false
-        return remotePublishedAtMillis > currentBuildTimestampUtc
+        return isLaterBeta(remoteVersionName, currentBetaSequence, remotePublishedAt, currentBuildTimestampUtc)
     }
 
     val versionComparison = compareVersionNamesStatic(
@@ -61,11 +62,38 @@ fun isRemoteVersionNewerForBuild(
     }
 
     if (currentChannel == AppUpdateChannel.Beta) {
-        val remotePublishedAtMillis = remotePublishedAt.toEpochMillisOrNull() ?: return false
-        return remotePublishedAtMillis > currentBuildTimestampUtc
+        return isLaterBeta(remoteVersionName, currentBetaSequence, remotePublishedAt, currentBuildTimestampUtc)
     }
 
     return false
+}
+
+/**
+ * Compares two betas of the same version by their build sequence. A release is published after its
+ * own APK was built, so publish time is only the fallback for a build or tag without a sequence.
+ */
+private fun isLaterBeta(
+    remoteVersionName: String,
+    currentBetaSequence: String,
+    remotePublishedAt: String?,
+    currentBuildTimestampUtc: Long
+): Boolean {
+    val remoteSequence = parseBetaSequence(remoteVersionName.substringAfter("-beta.", ""))
+    val currentSequence = parseBetaSequence(currentBetaSequence)
+    if (remoteSequence != null && currentSequence != null) {
+        return compareValuesBy(remoteSequence, currentSequence, { it.first }, { it.second }) > 0
+    }
+    val remotePublishedAtMillis = remotePublishedAt.toEpochMillisOrNull() ?: return false
+    return remotePublishedAtMillis > currentBuildTimestampUtc
+}
+
+/** "000123.01" (workflow run number and attempt) as (123, 1), or null when it is not in that form. */
+private fun parseBetaSequence(sequence: String): Pair<Long, Long>? {
+    val parts = sequence.trim().split('.')
+    if (parts.size != 2) return null
+    val run = parts[0].toLongOrNull() ?: return null
+    val attempt = parts[1].toLongOrNull() ?: return null
+    return run to attempt
 }
 
 fun compareVersionNamesStatic(left: String, right: String): Int {
