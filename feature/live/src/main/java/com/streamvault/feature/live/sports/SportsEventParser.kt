@@ -167,6 +167,7 @@ internal object SportsEventParser {
         return when {
             signals.any(replayPattern::containsMatchIn) ||
                 signals.any { hasNormalizedPhrase(it, "reprise", "reapresentacao") } ||
+                signals.any(SportsReplayTerms::matches) ||
                 replayTitlePrefixPattern.containsMatchIn(title) || hasAiringNote(title, "vt") -> SportsEventType.REPLAY
             signals.any(highlightsPattern::containsMatchIn) ||
                 signals.any { hasNormalizedPhrase(it, "melhores momentos", "compacto") } -> SportsEventType.HIGHLIGHTS
