@@ -4,6 +4,7 @@ import android.content.ContentProvider
 import android.content.ContentValues
 import android.database.Cursor
 import android.net.Uri
+import android.os.Build
 import android.os.ParcelFileDescriptor
 import com.streamvault.data.local.StreamVaultDatabase
 import com.streamvault.data.security.CredentialCrypto
@@ -63,6 +64,19 @@ internal class RecordingSmbPlaybackProvider : ContentProvider() {
             decodeSmbCredentials(run.outputCredentialsEncrypted, entryPoint.credentialCrypto())
         }.getOrNull() ?: throw FileNotFoundException("SMB credentials are unavailable.")
 
+        // Seeking and the duration need a descriptor that can be read from any position.
+        // Android 7.1 has none, so it gets a one-way pipe, as does a device that refuses one.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val reader = SeekableRecordingReader {
+                SmbRecordingStorage.openRandomAccess(smbUrl, credentials)
+            }
+            runCatching { openSeekableRecordingDescriptor(appContext, reader) }
+                .onSuccess { return it }
+        }
+        return openPipe(smbUrl, credentials)
+    }
+
+    private fun openPipe(smbUrl: String, credentials: SmbRecordingCredentials): ParcelFileDescriptor {
         val pipe = ParcelFileDescriptor.createPipe()
         try {
             streamExecutor.execute {

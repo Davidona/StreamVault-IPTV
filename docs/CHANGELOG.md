@@ -251,6 +251,7 @@ All notable product changes are recorded in this document.
 - Corrected many short button and menu labels that had the wrong meaning in various languages, such as Play, Clear, Live, Guide, Cast, Home, Series and Move up/down.
 - Channels that send sound separately from the picture could be recorded without any sound and still show as completed; the recording now fails right away and says why.
 - On FAT32 USB drives, a recording that reached 4 GB was marked as failed for an unknown reason; it is now kept, and the app tells you the drive's file size limit was reached.
+- Recordings saved to a network share could not be skipped through, showed no length and did not resume; on Android 8 and later they now play like local recordings.
 
 ## [1.3.0]
 
