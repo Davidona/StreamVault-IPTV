@@ -113,6 +113,9 @@
     <string name="stalker_save_without_verification">Uložiť bez overenia</string>
     <string name="setup_phone_pairing_security_warning">Zabezpečenie: Pri párovaní sa prihlasovacie údaje odosielajú cez miestnu sieť bez šifrovania. Používajte iba dôveryhodnú súkromnú Wi-Fi sieť.</string>
     <string name="setup_phone_pairing_error_help">Párovanie sa nepodarilo dokončiť. Skontrolujte údaje poskytovateľa a skúste to znova. Ak platnosť QR relácie vypršala, spustite na televízore novú.</string>
+    <string name="setup_phone_pairing_no_network">Nie je k dispozícii pripojenie k miestnej sieti. Pripojte sa cez Wi-Fi alebo Ethernet a skúste to znova.</string>
+    <string name="setup_phone_pairing_expired">Platnosť QR kódu vypršala. Zobrazte na televízore nový.</string>
+    <string name="setup_phone_pairing_time_left">Zostávajúci čas: %1$s</string>
     <string name="setup_phone_pairing_mac_label">MAC adresa</string>
     <string name="setup_phone_pairing_continue_on_tv">Pokračujte na televízore a skontrolujte a dokončite tento krok.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">Certifikát sa nepodarilo bezpečne skontrolovať. Skontrolujte toto pripojenie na televízore.</string>

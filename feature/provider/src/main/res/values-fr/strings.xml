@@ -102,6 +102,9 @@
     <string name="setup_name">Nom</string>
     <string name="setup_phone_pairing_security_warning">Sécurité : l’association envoie les identifiants sans chiffrement sur votre réseau local. Utilisez uniquement un réseau Wi-Fi privé de confiance.</string>
     <string name="setup_phone_pairing_error_help">Impossible de terminer l’association. Vérifiez les informations du fournisseur et réessayez. Si la session QR a expiré, démarrez-en une nouvelle sur le téléviseur.</string>
+    <string name="setup_phone_pairing_no_network">Aucune connexion au réseau local. Connectez-vous en Wi-Fi ou Ethernet, puis réessayez.</string>
+    <string name="setup_phone_pairing_expired">Le code QR a expiré. Affichez-en un nouveau sur le téléviseur.</string>
+    <string name="setup_phone_pairing_time_left">Temps restant : %1$s</string>
     <string name="setup_phone_pairing_mac_label">Adresse MAC</string>
     <string name="setup_phone_pairing_continue_on_tv">Continuez sur le téléviseur pour vérifier et terminer cette étape.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">Le certificat n’a pas pu être vérifié en toute sécurité. Examinez cette connexion sur le téléviseur.</string>

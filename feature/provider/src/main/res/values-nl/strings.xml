@@ -102,6 +102,9 @@
     <string name="setup_name">Naam</string>
     <string name="setup_phone_pairing_security_warning">Beveiliging: Koppelen verstuurt inloggegevens onversleuteld via je lokale netwerk. Gebruik alleen een vertrouwd privé-Wi-Fi-netwerk.</string>
     <string name="setup_phone_pairing_error_help">Koppelen is niet voltooid. Controleer de providergegevens en probeer het opnieuw. Als de QR-sessie is verlopen, start je een nieuwe op de tv.</string>
+    <string name="setup_phone_pairing_no_network">Geen verbinding met het lokale netwerk. Maak verbinding via wifi of ethernet en probeer het opnieuw.</string>
+    <string name="setup_phone_pairing_expired">De QR-code is verlopen. Toon een nieuwe op de tv.</string>
+    <string name="setup_phone_pairing_time_left">Resterende tijd: %1$s</string>
     <string name="setup_phone_pairing_mac_label">MAC-adres</string>
     <string name="setup_phone_pairing_continue_on_tv">Ga verder op de tv om deze stap te controleren en af te ronden.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">Het certificaat kon niet veilig worden gecontroleerd. Controleer deze verbinding op de tv.</string>

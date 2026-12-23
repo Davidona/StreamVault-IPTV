@@ -7,6 +7,17 @@ class ProviderPairingSessionLeaseExpiryTest {
     private fun lease() = ProviderPairingSessionLease(token = "tok", expiresAtMs = 1_000L)
 
     @Test
+    fun `the countdown rounds up and stops at zero`() {
+        val lease = ProviderPairingSessionLease(token = "tok", expiresAtMs = 300_000L)
+
+        assertThat(lease.secondsLeft(0L)).isEqualTo(300L)
+        assertThat(lease.secondsLeft(299_001L)).isEqualTo(1L)
+        assertThat(lease.secondsLeft(400_000L)).isEqualTo(0L)
+        assertThat(lease.isExpired(299_999L)).isFalse()
+        assertThat(lease.isExpired(300_000L)).isTrue()
+    }
+
+    @Test
     fun `can expire exactly at the expiry instant when idle`() {
         val lease = lease()
 

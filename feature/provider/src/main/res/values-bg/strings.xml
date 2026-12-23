@@ -113,6 +113,9 @@
     <string name="stalker_save_without_verification">Запазване без проверка</string>
     <string name="setup_phone_pairing_security_warning">Сигурност: При сдвояването данните за вход се изпращат през локалната ви мрежа без криптиране. Използвайте само доверена частна Wi-Fi мрежа.</string>
     <string name="setup_phone_pairing_error_help">Сдвояването не бе завършено. Проверете данните на доставчика и опитайте отново. Ако QR сесията е изтекла, започнете нова от телевизора.</string>
+    <string name="setup_phone_pairing_no_network">Няма връзка с локалната мрежа. Свържете се чрез Wi-Fi или Ethernet и опитайте отново.</string>
+    <string name="setup_phone_pairing_expired">QR кодът е изтекъл. Покажете нов на телевизора.</string>
+    <string name="setup_phone_pairing_time_left">Оставащо време: %1$s</string>
     <string name="setup_phone_pairing_mac_label">MAC адрес</string>
     <string name="setup_phone_pairing_continue_on_tv">Продължете на телевизора, за да прегледате и завършите тази стъпка.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">Сертификатът не можа да бъде проверен безопасно. Прегледайте тази връзка на телевизора.</string>

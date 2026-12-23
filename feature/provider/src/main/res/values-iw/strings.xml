@@ -102,6 +102,9 @@
     <string name="setup_name">שם</string>
     <string name="setup_phone_pairing_security_warning">אבטחה: הצימוד שולח פרטי התחברות ללא הצפנה דרך הרשת המקומית. יש להשתמש רק ברשת Wi-Fi פרטית ומהימנה.</string>
     <string name="setup_phone_pairing_error_help">לא ניתן להשלים את הצימוד. יש לבדוק את פרטי הספק ולנסות שוב. אם פג תוקף הפעלת ה-QR, יש להתחיל הפעלה חדשה בטלוויזיה.</string>
+    <string name="setup_phone_pairing_no_network">אין חיבור לרשת המקומית. התחברו ב-Wi-Fi או ב-Ethernet ונסו שוב.</string>
+    <string name="setup_phone_pairing_expired">תוקף קוד ה-QR פג. הציגו קוד חדש בטלוויזיה.</string>
+    <string name="setup_phone_pairing_time_left">הזמן שנותר: %1$s</string>
     <string name="setup_phone_pairing_mac_label">כתובת MAC</string>
     <string name="setup_phone_pairing_continue_on_tv">יש להמשיך בטלוויזיה כדי לבדוק ולהשלים את השלב הזה.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">לא ניתן לבדוק את האישור בבטחה. יש לבדוק את החיבור הזה בטלוויזיה.</string>

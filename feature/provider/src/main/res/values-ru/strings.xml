@@ -102,6 +102,9 @@
     <string name="setup_name">Название</string>
     <string name="setup_phone_pairing_security_warning">Безопасность: При сопряжении данные для входа передаются по локальной сети без шифрования. Используйте только доверенную частную сеть Wi-Fi.</string>
     <string name="setup_phone_pairing_error_help">Не удалось завершить сопряжение. Проверьте данные провайдера и попробуйте снова. Если срок действия QR-сеанса истёк, запустите новый на телевизоре.</string>
+    <string name="setup_phone_pairing_no_network">Нет подключения к локальной сети. Подключитесь по Wi-Fi или Ethernet и повторите попытку.</string>
+    <string name="setup_phone_pairing_expired">Срок действия QR-кода истёк. Покажите новый на телевизоре.</string>
+    <string name="setup_phone_pairing_time_left">Осталось времени: %1$s</string>
     <string name="setup_phone_pairing_mac_label">MAC-адрес</string>
     <string name="setup_phone_pairing_continue_on_tv">Продолжите на телевизоре, чтобы проверить и завершить этот шаг.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">Не удалось безопасно проверить сертификат. Проверьте это подключение на телевизоре.</string>

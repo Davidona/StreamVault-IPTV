@@ -102,6 +102,9 @@
     <string name="setup_name">Név</string>
     <string name="setup_phone_pairing_security_warning">Biztonság: A párosítás titkosítás nélkül küldi a bejelentkezési adatokat a helyi hálózaton. Csak megbízható, privát Wi-Fi-hálózatot használj.</string>
     <string name="setup_phone_pairing_error_help">A párosítást nem sikerült befejezni. Ellenőrizd a szolgáltató adatait, majd próbáld újra. Ha lejárt a QR-munkamenet, indíts újat a tévén.</string>
+    <string name="setup_phone_pairing_no_network">Nincs kapcsolat a helyi hálózattal. Csatlakozzon Wi-Fi-n vagy Etherneten, majd próbálja újra.</string>
+    <string name="setup_phone_pairing_expired">A QR-kód lejárt. Jelenítsen meg újat a tévén.</string>
+    <string name="setup_phone_pairing_time_left">Hátralévő idő: %1$s</string>
     <string name="setup_phone_pairing_mac_label">MAC-cím</string>
     <string name="setup_phone_pairing_continue_on_tv">A lépés ellenőrzéséhez és befejezéséhez folytassa a tévén.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">A tanúsítványt nem lehetett biztonságosan ellenőrizni. Ellenőrizze ezt a kapcsolatot a tévén.</string>

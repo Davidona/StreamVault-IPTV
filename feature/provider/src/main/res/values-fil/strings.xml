@@ -113,6 +113,9 @@
     <string name="stalker_save_without_verification">I-save nang walang pag-verify</string>
     <string name="setup_phone_pairing_security_warning">Seguridad: Ipinapadala ng pagpapares ang mga kredensyal nang walang encryption sa lokal mong network. Gumamit lamang ng pribado at pinagkakatiwalaang Wi-Fi.</string>
     <string name="setup_phone_pairing_error_help">Hindi nakumpleto ang pagpapares. Suriin ang mga detalye ng provider at subukan muli. Kung nag-expire ang QR session, magsimula ng bago sa TV.</string>
+    <string name="setup_phone_pairing_no_network">Walang koneksyon sa lokal na network. Kumonekta sa Wi-Fi o Ethernet at subukan ulit.</string>
+    <string name="setup_phone_pairing_expired">Nag-expire na ang QR code. Magpakita ng bago sa TV.</string>
+    <string name="setup_phone_pairing_time_left">Natitirang oras: %1$s</string>
     <string name="setup_phone_pairing_mac_label">Address ng MAC</string>
     <string name="setup_phone_pairing_continue_on_tv">Magpatuloy sa TV para suriin at kumpletuhin ang hakbang na ito.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">Hindi ligtas na nasuri ang certificate. Suriin ang koneksyong ito sa TV.</string>

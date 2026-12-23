@@ -102,6 +102,9 @@
     <string name="setup_name">Název</string>
     <string name="setup_phone_pairing_security_warning">Zabezpečení: Při párování se přihlašovací údaje odesílají přes místní síť bez šifrování. Používejte pouze důvěryhodnou soukromou Wi-Fi síť.</string>
     <string name="setup_phone_pairing_error_help">Párování se nepodařilo dokončit. Zkontrolujte údaje poskytovatele a zkuste to znovu. Pokud platnost QR relace vypršela, spusťte na televizoru novou.</string>
+    <string name="setup_phone_pairing_no_network">Není k dispozici připojení k místní síti. Připojte se přes Wi-Fi nebo Ethernet a zkuste to znovu.</string>
+    <string name="setup_phone_pairing_expired">Platnost QR kódu vypršela. Zobrazte na televizoru nový.</string>
+    <string name="setup_phone_pairing_time_left">Zbývající čas: %1$s</string>
     <string name="setup_phone_pairing_mac_label">MAC adresa</string>
     <string name="setup_phone_pairing_continue_on_tv">Pokračujte na televizoru a zkontrolujte a dokončete tento krok.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">Certifikát nebylo možné bezpečně zkontrolovat. Toto připojení zkontrolujte na televizoru.</string>

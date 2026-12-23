@@ -113,6 +113,9 @@
     <string name="stalker_save_without_verification">Ruaje pa verifikim</string>
     <string name="setup_phone_pairing_security_warning">Siguria: Çiftimi dërgon të dhënat e hyrjes pa enkriptim përmes rrjetit lokal. Përdor vetëm një rrjet privat Wi-Fi të besuar.</string>
     <string name="setup_phone_pairing_error_help">Çiftimi nuk u përfundua. Kontrollo të dhënat e ofruesit dhe provo përsëri. Nëse sesioni QR ka skaduar, nis një të ri në televizor.</string>
+    <string name="setup_phone_pairing_no_network">Nuk ka lidhje me rrjetin lokal. Lidhuni me Wi-Fi ose Ethernet dhe provoni përsëri.</string>
+    <string name="setup_phone_pairing_expired">Kodi QR ka skaduar. Shfaqni një të ri në televizor.</string>
+    <string name="setup_phone_pairing_time_left">Koha e mbetur: %1$s</string>
     <string name="setup_phone_pairing_mac_label">Adresa MAC</string>
     <string name="setup_phone_pairing_continue_on_tv">Vazhdo në televizor për ta shqyrtuar dhe përfunduar këtë hap.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">Certifikata nuk mund të kontrollohej në mënyrë të sigurt. Shqyrtoje këtë lidhje në televizor.</string>

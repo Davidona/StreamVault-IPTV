@@ -102,6 +102,9 @@
     <string name="setup_name">Όνομα</string>
     <string name="setup_phone_pairing_security_warning">Ασφάλεια: Η σύζευξη στέλνει στοιχεία σύνδεσης χωρίς κρυπτογράφηση μέσω του τοπικού δικτύου σας. Χρησιμοποιήστε μόνο ιδιωτικό δίκτυο Wi-Fi που εμπιστεύεστε.</string>
     <string name="setup_phone_pairing_error_help">Δεν ήταν δυνατή η ολοκλήρωση της σύζευξης. Ελέγξτε τα στοιχεία του παρόχου και δοκιμάστε ξανά. Αν έληξε η συνεδρία QR, ξεκινήστε νέα από την τηλεόραση.</string>
+    <string name="setup_phone_pairing_no_network">Δεν υπάρχει σύνδεση στο τοπικό δίκτυο. Συνδεθείτε μέσω Wi-Fi ή Ethernet και δοκιμάστε ξανά.</string>
+    <string name="setup_phone_pairing_expired">Ο κωδικός QR έληξε. Εμφανίστε νέο στην τηλεόραση.</string>
+    <string name="setup_phone_pairing_time_left">Χρόνος που απομένει: %1$s</string>
     <string name="setup_phone_pairing_mac_label">Διεύθυνση MAC</string>
     <string name="setup_phone_pairing_continue_on_tv">Συνεχίστε στην τηλεόραση για να ελέγξετε και να ολοκληρώσετε αυτό το βήμα.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">Δεν ήταν δυνατός ο ασφαλής έλεγχος του πιστοποιητικού. Ελέγξτε αυτήν τη σύνδεση στην τηλεόραση.</string>

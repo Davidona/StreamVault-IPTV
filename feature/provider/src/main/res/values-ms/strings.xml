@@ -113,6 +113,9 @@
     <string name="stalker_save_without_verification">Simpan tanpa pengesahan</string>
     <string name="setup_phone_pairing_security_warning">Keselamatan: Proses gandingan menghantar kelayakan tanpa penyulitan melalui rangkaian setempat anda. Gunakan rangkaian Wi-Fi peribadi yang dipercayai sahaja.</string>
     <string name="setup_phone_pairing_error_help">Gandingan tidak dapat diselesaikan. Semak butiran penyedia dan cuba lagi. Jika sesi QR telah tamat tempoh, mulakan sesi baharu pada TV.</string>
+    <string name="setup_phone_pairing_no_network">Tiada sambungan rangkaian setempat. Sambung melalui Wi-Fi atau Ethernet dan cuba lagi.</string>
+    <string name="setup_phone_pairing_expired">Kod QR telah tamat tempoh. Paparkan yang baharu pada TV.</string>
+    <string name="setup_phone_pairing_time_left">Masa berbaki: %1$s</string>
     <string name="setup_phone_pairing_mac_label">Alamat MAC</string>
     <string name="setup_phone_pairing_continue_on_tv">Teruskan pada TV untuk menyemak dan melengkapkan langkah ini.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">Sijil tidak dapat diperiksa dengan selamat. Semak sambungan ini pada TV.</string>

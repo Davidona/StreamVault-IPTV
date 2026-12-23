@@ -102,6 +102,9 @@
     <string name="setup_name">名称</string>
     <string name="setup_phone_pairing_security_warning">安全提示：配对会通过本地网络以未加密的方式发送登录凭据。请仅使用可信的私人 Wi-Fi 网络。</string>
     <string name="setup_phone_pairing_error_help">无法完成配对。请检查服务提供商信息并重试。如果二维码会话已过期，请在电视上重新开始。</string>
+    <string name="setup_phone_pairing_no_network">未连接到本地网络。请连接 Wi-Fi 或以太网后重试。</string>
+    <string name="setup_phone_pairing_expired">二维码已过期。请在电视上显示新的二维码。</string>
+    <string name="setup_phone_pairing_time_left">剩余时间：%1$s</string>
     <string name="setup_phone_pairing_mac_label">MAC 地址</string>
     <string name="setup_phone_pairing_continue_on_tv">请在电视上继续，以检查并完成此步骤。</string>
     <string name="setup_phone_pairing_stalker_certificate_error">无法安全地检查证书。请在电视上检查此连接。</string>

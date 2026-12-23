@@ -102,6 +102,9 @@
     <string name="setup_name">名前</string>
     <string name="setup_phone_pairing_security_warning">セキュリティ: ペアリングではログイン情報が暗号化されずにローカルネットワーク経由で送信されます。信頼できるプライベート Wi-Fi のみ使用してください。</string>
     <string name="setup_phone_pairing_error_help">ペアリングを完了できませんでした。プロバイダー情報を確認して再試行してください。QR セッションの有効期限が切れた場合は、テレビで新しいセッションを開始してください。</string>
+    <string name="setup_phone_pairing_no_network">ローカルネットワークに接続されていません。Wi-FiまたはEthernetに接続して、もう一度お試しください。</string>
+    <string name="setup_phone_pairing_expired">QRコードの有効期限が切れました。テレビで新しいコードを表示してください。</string>
+    <string name="setup_phone_pairing_time_left">残り時間: %1$s</string>
     <string name="setup_phone_pairing_mac_label">MAC アドレス</string>
     <string name="setup_phone_pairing_continue_on_tv">この手順を確認して完了するには、テレビで続行してください。</string>
     <string name="setup_phone_pairing_stalker_certificate_error">証明書を安全に確認できませんでした。この接続はテレビで確認してください。</string>

@@ -102,6 +102,9 @@
     <string name="setup_name">الاسم</string>
     <string name="setup_phone_pairing_security_warning">تنبيه أمني: يرسل الاقتران بيانات تسجيل الدخول عبر شبكتك المحلية دون تشفير. استخدم شبكة Wi-Fi خاصة وموثوقة فقط.</string>
     <string name="setup_phone_pairing_error_help">تعذر إكمال الاقتران. تحقق من بيانات المزوّد وحاول مجددًا. إذا انتهت صلاحية جلسة QR، فابدأ جلسة جديدة على التلفاز.</string>
+    <string name="setup_phone_pairing_no_network">لا يوجد اتصال بالشبكة المحلية. اتصل عبر Wi-Fi أو Ethernet ثم أعد المحاولة.</string>
+    <string name="setup_phone_pairing_expired">انتهت صلاحية رمز QR. اعرض رمزًا جديدًا على التلفزيون.</string>
+    <string name="setup_phone_pairing_time_left">الوقت المتبقي: %1$s</string>
     <string name="setup_phone_pairing_mac_label">عنوان MAC</string>
     <string name="setup_phone_pairing_continue_on_tv">تابع على التلفاز لمراجعة هذه الخطوة وإكمالها.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">تعذّر التحقق من الشهادة بأمان. راجع هذا الاتصال على التلفاز.</string>

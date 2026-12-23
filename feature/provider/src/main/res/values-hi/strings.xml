@@ -113,6 +113,9 @@
     <string name="stalker_save_without_verification">बिना पुष्टि के सहेजें</string>
     <string name="setup_phone_pairing_security_warning">सुरक्षा: पेयरिंग के दौरान लॉगिन जानकारी आपके स्थानीय नेटवर्क पर बिना एन्क्रिप्शन भेजी जाती है। केवल भरोसेमंद निजी Wi-Fi नेटवर्क का उपयोग करें।</string>
     <string name="setup_phone_pairing_error_help">पेयरिंग पूरी नहीं हो सकी। प्रदाता की जानकारी जाँचकर फिर कोशिश करें। QR सत्र समाप्त हो गया हो, तो टीवी पर नया सत्र शुरू करें।</string>
+    <string name="setup_phone_pairing_no_network">लोकल नेटवर्क से कोई कनेक्शन नहीं है। Wi-Fi या Ethernet से कनेक्ट करके फिर कोशिश करें।</string>
+    <string name="setup_phone_pairing_expired">QR कोड की समय-सीमा खत्म हो गई है। टीवी पर नया कोड दिखाएँ।</string>
+    <string name="setup_phone_pairing_time_left">बचा हुआ समय: %1$s</string>
     <string name="setup_phone_pairing_mac_label">MAC पता</string>
     <string name="setup_phone_pairing_continue_on_tv">इस चरण की समीक्षा और पूर्ति के लिए टीवी पर आगे बढ़ें।</string>
     <string name="setup_phone_pairing_stalker_certificate_error">प्रमाणपत्र की सुरक्षित रूप से जाँच नहीं हो सकी। इस कनेक्शन की समीक्षा टीवी पर करें।</string>

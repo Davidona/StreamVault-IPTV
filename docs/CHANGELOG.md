@@ -405,6 +405,7 @@ All notable product changes are recorded in this document.
 - Turning off portal search now also applies to the main Search screen.
 - Searching inside the Live TV, Movies and Series lists now finds names such as C+, M+ or E!.
 - The Stremio add-on directory and guide now offer Retry when loading fails, instead of also saying nothing was found.
+- Adding a provider from a phone now shows the time left, and says clearly when there is no local network or the QR code has expired.
 
 ## [1.3.0]
 

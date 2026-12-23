@@ -102,6 +102,9 @@
     <string name="setup_name">Nume</string>
     <string name="setup_phone_pairing_security_warning">Securitate: Asocierea trimite datele de conectare necriptate prin rețeaua locală. Folosiți numai o rețea Wi-Fi privată și de încredere.</string>
     <string name="setup_phone_pairing_error_help">Asocierea nu a putut fi finalizată. Verificați datele furnizorului și încercați din nou. Dacă sesiunea QR a expirat, porniți una nouă pe televizor.</string>
+    <string name="setup_phone_pairing_no_network">Nu există conexiune la rețeaua locală. Conectați-vă prin Wi-Fi sau Ethernet și încercați din nou.</string>
+    <string name="setup_phone_pairing_expired">Codul QR a expirat. Afișați unul nou pe televizor.</string>
+    <string name="setup_phone_pairing_time_left">Timp rămas: %1$s</string>
     <string name="setup_phone_pairing_mac_label">Adresă MAC</string>
     <string name="setup_phone_pairing_continue_on_tv">Continuă pe televizor pentru a verifica și a finaliza acest pas.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">Certificatul nu a putut fi verificat în siguranță. Verifică această conexiune pe televizor.</string>

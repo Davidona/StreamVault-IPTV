@@ -6,6 +6,7 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.util.Log
+import androidx.annotation.StringRes
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
@@ -108,7 +109,7 @@ class ProviderQrPairingManager @Inject constructor(
                 try {
                     val host = withContext(Dispatchers.IO) { resolveLanIpv4Address() }
                     if (host.isNullOrBlank()) {
-                        setErrorState()
+                        setErrorState(R.string.setup_phone_pairing_no_network)
                         return@withLock
                     }
 
@@ -147,7 +148,7 @@ class ProviderQrPairingManager @Inject constructor(
                         while (!session.lease.canExpire(System.currentTimeMillis())) {
                             delay(PAIRING_EXPIRY_POLL_MS)
                         }
-                        stopSession(session, errorState())
+                        stopSession(session, errorState(R.string.setup_phone_pairing_expired))
                     }
                 } catch (error: CancellationException) {
                     throw error
@@ -294,7 +295,8 @@ class ProviderQrPairingManager @Inject constructor(
                     if (!isTokenValid(session, token)) {
                         writeHtml(client.getOutputStream(), 403, errorPage(phoneContext))
                     } else {
-                        writeHtml(client.getOutputStream(), 200, formPage(session.token, phoneContext))
+                        val secondsLeft = session.lease.secondsLeft(System.currentTimeMillis())
+                        writeHtml(client.getOutputStream(), 200, formPage(session.token, secondsLeft, phoneContext))
                     }
                 }
 
@@ -315,7 +317,9 @@ class ProviderQrPairingManager @Inject constructor(
                     }
                     when (beginSubmission(session, form["token"], System.currentTimeMillis())) {
                         null -> {
-                            writeHtml(client.getOutputStream(), 403, errorPage(phoneContext))
+                            val reason = phoneContext.getString(R.string.setup_phone_pairing_expired)
+                                .takeIf { session.lease.isExpired(System.currentTimeMillis()) }
+                            writeHtml(client.getOutputStream(), 403, errorPage(phoneContext, reason))
                             return
                         }
                         false -> {
@@ -717,13 +721,15 @@ class ProviderQrPairingManager @Inject constructor(
             }
         }
 
-    private fun setErrorState() {
-        synchronized(stateLock) { _state.value = errorState() }
+    private fun setErrorState(@StringRes reason: Int = R.string.setup_phone_pairing_error_help) {
+        synchronized(stateLock) { _state.value = errorState(reason) }
     }
 
-    private fun errorState(): ProviderQrPairingState = ProviderQrPairingState(
+    private fun errorState(
+        @StringRes reason: Int = R.string.setup_phone_pairing_error_help,
+    ): ProviderQrPairingState = ProviderQrPairingState(
         status = ProviderQrPairingStatus.ERROR,
-        message = context.getString(R.string.setup_phone_pairing_error_help),
+        message = context.getString(reason),
     )
 
     private fun generateToken(): String {
@@ -829,7 +835,7 @@ class ProviderQrPairingManager @Inject constructor(
         }
     }
 
-    private fun formPage(token: String, strings: Context): String {
+    private fun formPage(token: String, secondsLeft: Long, strings: Context): String {
         fun text(resourceId: Int): String = strings.getString(resourceId).escapeHtml()
         val language = strings.resources.configuration.locales[0].toLanguageTag().escapeHtml()
         return """
@@ -841,7 +847,7 @@ class ProviderQrPairingManager @Inject constructor(
               <title>${text(R.string.setup_phone_pairing_title)}</title>
               <meta name="color-scheme" content="dark">
               <meta name="theme-color" content="#0b0e14">
-              <style>${pageStyles()}</style>
+              <style>${pageStyles()} button:disabled{opacity:.5}</style>
             </head>
             <body>
             <main>
@@ -850,6 +856,7 @@ class ProviderQrPairingManager @Inject constructor(
                 <span class="eyebrow"><span class="status-dot" aria-hidden="true"></span>${text(R.string.setup_phone_pairing_idle)}</span>
                 <h1>${text(R.string.setup_provider_title)}</h1>
                 <p>${text(R.string.setup_form_subtitle)}</p>
+                <p id="expiry" data-seconds="$secondsLeft" data-running="${text(R.string.setup_phone_pairing_time_left)}" data-expired="${text(R.string.setup_phone_pairing_expired)}"></p>
               </header>
               <div class="form-card">
               <form method="post" action="/submit" accept-charset="utf-8">
@@ -908,6 +915,22 @@ class ProviderQrPairingManager @Inject constructor(
                 setGroup('stalkerFields', type === 'stalker');
               }
               updateType();
+              // The TV closes the page's server when the time is up; say so and keep what was typed.
+              const expiry=document.getElementById('expiry');
+              const end=Date.now()+Number(expiry.dataset.seconds)*1000;
+              function tick(){
+                const left=Math.max(0, Math.ceil((end-Date.now())/1000));
+                if(left===0){
+                  expiry.setAttribute('role', 'alert');
+                  expiry.textContent=expiry.dataset.expired;
+                  document.querySelector('button[type=submit]').disabled=true;
+                  return;
+                }
+                const time=Math.floor(left/60)+':'+String(left%60).padStart(2, '0');
+                expiry.textContent=expiry.dataset.running.replace('%1${'$'}s', time);
+                setTimeout(tick, 1000);
+              }
+              tick();
             </script>
             </body>
             </html>

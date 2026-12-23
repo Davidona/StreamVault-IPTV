@@ -102,6 +102,9 @@
     <string name="setup_name">Nama</string>
     <string name="setup_phone_pairing_security_warning">Keamanan: Proses pemasangan mengirim kredensial tanpa enkripsi melalui jaringan lokal Anda. Gunakan hanya Wi-Fi pribadi yang tepercaya.</string>
     <string name="setup_phone_pairing_error_help">Pemasangan tidak dapat diselesaikan. Periksa detail penyedia lalu coba lagi. Jika sesi QR telah kedaluwarsa, mulai sesi baru di TV.</string>
+    <string name="setup_phone_pairing_no_network">Tidak ada koneksi jaringan lokal. Sambungkan ke Wi-Fi atau Ethernet, lalu coba lagi.</string>
+    <string name="setup_phone_pairing_expired">Kode QR sudah kedaluwarsa. Tampilkan yang baru di TV.</string>
+    <string name="setup_phone_pairing_time_left">Sisa waktu: %1$s</string>
     <string name="setup_phone_pairing_mac_label">Alamat MAC</string>
     <string name="setup_phone_pairing_continue_on_tv">Lanjutkan di TV untuk meninjau dan menyelesaikan langkah ini.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">Sertifikat tidak dapat diperiksa dengan aman. Tinjau koneksi ini di TV.</string>

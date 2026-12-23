@@ -102,6 +102,9 @@
     <string name="setup_name">Nome</string>
     <string name="setup_phone_pairing_security_warning">Sicurezza: L’associazione invia le credenziali senza crittografia sulla rete locale. Usa solo una rete Wi-Fi privata e affidabile.</string>
     <string name="setup_phone_pairing_error_help">Impossibile completare l’associazione. Controlla i dati del provider e riprova. Se la sessione QR è scaduta, avviane una nuova sulla TV.</string>
+    <string name="setup_phone_pairing_no_network">Nessuna connessione alla rete locale. Collegati tramite Wi-Fi o Ethernet e riprova.</string>
+    <string name="setup_phone_pairing_expired">Il codice QR è scaduto. Mostrane uno nuovo sul televisore.</string>
+    <string name="setup_phone_pairing_time_left">Tempo rimanente: %1$s</string>
     <string name="setup_phone_pairing_mac_label">Indirizzo MAC</string>
     <string name="setup_phone_pairing_continue_on_tv">Continua sulla TV per controllare e completare questo passaggio.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">Non è stato possibile controllare il certificato in sicurezza. Verifica questa connessione sulla TV.</string>

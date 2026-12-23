@@ -113,6 +113,9 @@
     <string name="stalker_save_without_verification">Spremi bez provjere</string>
     <string name="setup_phone_pairing_security_warning">Sigurnost: Uparivanje šalje podatke za prijavu nešifrirane putem vaše lokalne mreže. Koristite samo pouzdanu privatnu Wi-Fi mrežu.</string>
     <string name="setup_phone_pairing_error_help">Uparivanje nije dovršeno. Provjerite podatke pružatelja usluge i pokušajte ponovno. Ako je QR sesija istekla, pokrenite novu na TV-u.</string>
+    <string name="setup_phone_pairing_no_network">Nema veze s lokalnom mrežom. Povežite se putem Wi-Fi-ja ili Etherneta i pokušajte ponovno.</string>
+    <string name="setup_phone_pairing_expired">QR kod je istekao. Prikažite novi na televizoru.</string>
+    <string name="setup_phone_pairing_time_left">Preostalo vrijeme: %1$s</string>
     <string name="setup_phone_pairing_mac_label">MAC adresa</string>
     <string name="setup_phone_pairing_continue_on_tv">Nastavite na televizoru da biste pregledali i dovršili ovaj korak.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">Certifikat nije bilo moguće sigurno provjeriti. Pregledajte ovu vezu na televizoru.</string>

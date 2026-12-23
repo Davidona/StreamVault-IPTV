@@ -102,6 +102,9 @@
     <string name="setup_name">Namn</string>
     <string name="setup_phone_pairing_security_warning">Säkerhet: Parkopplingen skickar inloggningsuppgifter okrypterade via ditt lokala nätverk. Använd endast ett privat Wi-Fi-nätverk som du litar på.</string>
     <string name="setup_phone_pairing_error_help">Det gick inte att slutföra parkopplingen. Kontrollera leverantörsuppgifterna och försök igen. Om QR-sessionen har gått ut startar du en ny på tv:n.</string>
+    <string name="setup_phone_pairing_no_network">Ingen anslutning till det lokala nätverket. Anslut via Wi-Fi eller Ethernet och försök igen.</string>
+    <string name="setup_phone_pairing_expired">QR-koden har gått ut. Visa en ny på tv:n.</string>
+    <string name="setup_phone_pairing_time_left">Tid kvar: %1$s</string>
     <string name="setup_phone_pairing_mac_label">MAC-adress</string>
     <string name="setup_phone_pairing_continue_on_tv">Fortsätt på tv:n för att granska och slutföra det här steget.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">Certifikatet kunde inte kontrolleras på ett säkert sätt. Granska anslutningen på tv:n.</string>

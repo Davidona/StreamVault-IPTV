@@ -102,6 +102,9 @@
     <string name="setup_name">Ad</string>
     <string name="setup_phone_pairing_security_warning">Güvenlik: Eşleştirme, oturum açma bilgilerini yerel ağınız üzerinden şifrelemeden gönderir. Yalnızca güvendiğiniz özel bir Wi-Fi ağı kullanın.</string>
     <string name="setup_phone_pairing_error_help">Eşleştirme tamamlanamadı. Sağlayıcı bilgilerini kontrol edip yeniden deneyin. QR oturumunun süresi dolduysa TV’de yeni bir oturum başlatın.</string>
+    <string name="setup_phone_pairing_no_network">Yerel ağ bağlantısı yok. Wi-Fi veya Ethernet ile bağlanıp tekrar deneyin.</string>
+    <string name="setup_phone_pairing_expired">QR kodunun süresi doldu. TV\'de yeni bir kod gösterin.</string>
+    <string name="setup_phone_pairing_time_left">Kalan süre: %1$s</string>
     <string name="setup_phone_pairing_mac_label">MAC adresi</string>
     <string name="setup_phone_pairing_continue_on_tv">Bu adımı inceleyip tamamlamak için TV\'de devam edin.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">Sertifika güvenli şekilde denetlenemedi. Bu bağlantıyı TV\'de inceleyin.</string>

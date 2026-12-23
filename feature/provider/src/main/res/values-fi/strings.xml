@@ -102,6 +102,9 @@
     <string name="setup_name">Nimi</string>
     <string name="setup_phone_pairing_security_warning">Tietoturva: Pariliitos lähettää kirjautumistiedot salaamattomina lähiverkkosi kautta. Käytä vain luotettua yksityistä Wi-Fi-verkkoa.</string>
     <string name="setup_phone_pairing_error_help">Pariliitosta ei voitu viimeistellä. Tarkista palveluntarjoajan tiedot ja yritä uudelleen. Jos QR-istunto on vanhentunut, aloita televisiossa uusi.</string>
+    <string name="setup_phone_pairing_no_network">Ei yhteyttä lähiverkkoon. Yhdistä Wi-Fi- tai Ethernet-verkkoon ja yritä uudelleen.</string>
+    <string name="setup_phone_pairing_expired">QR-koodi on vanhentunut. Näytä uusi koodi televisiossa.</string>
+    <string name="setup_phone_pairing_time_left">Aikaa jäljellä: %1$s</string>
     <string name="setup_phone_pairing_mac_label">MAC-osoite</string>
     <string name="setup_phone_pairing_continue_on_tv">Jatka televisiossa tarkistaaksesi ja suorittaaksesi tämän vaiheen loppuun.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">Varmennetta ei voitu tarkistaa turvallisesti. Tarkista tämä yhteys televisiossa.</string>

@@ -102,6 +102,9 @@
     <string name="setup_name">Назва</string>
     <string name="setup_phone_pairing_security_warning">Безпека: Під час сполучення дані для входу передаються локальною мережею без шифрування. Використовуйте лише довірену приватну мережу Wi-Fi.</string>
     <string name="setup_phone_pairing_error_help">Не вдалося завершити сполучення. Перевірте дані постачальника й повторіть спробу. Якщо термін дії QR-сеансу минув, запустіть новий на телевізорі.</string>
+    <string name="setup_phone_pairing_no_network">Немає підключення до локальної мережі. Під\'єднайтеся через Wi-Fi або Ethernet і повторіть спробу.</string>
+    <string name="setup_phone_pairing_expired">Термін дії QR-коду минув. Покажіть новий на телевізорі.</string>
+    <string name="setup_phone_pairing_time_left">Залишилося часу: %1$s</string>
     <string name="setup_phone_pairing_mac_label">MAC-адреса</string>
     <string name="setup_phone_pairing_continue_on_tv">Продовжте на телевізорі, щоб перевірити й завершити цей крок.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">Не вдалося безпечно перевірити сертифікат. Перевірте це з’єднання на телевізорі.</string>

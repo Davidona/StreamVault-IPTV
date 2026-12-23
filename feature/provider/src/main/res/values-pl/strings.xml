@@ -102,6 +102,9 @@
     <string name="setup_name">Nazwa</string>
     <string name="setup_phone_pairing_security_warning">Bezpieczeństwo: Parowanie wysyła dane logowania bez szyfrowania przez sieć lokalną. Korzystaj tylko z zaufanej, prywatnej sieci Wi-Fi.</string>
     <string name="setup_phone_pairing_error_help">Nie udało się ukończyć parowania. Sprawdź dane dostawcy i spróbuj ponownie. Jeśli sesja QR wygasła, rozpocznij nową na telewizorze.</string>
+    <string name="setup_phone_pairing_no_network">Brak połączenia z siecią lokalną. Połącz się przez Wi-Fi lub Ethernet i spróbuj ponownie.</string>
+    <string name="setup_phone_pairing_expired">Kod QR wygasł. Wyświetl nowy na telewizorze.</string>
+    <string name="setup_phone_pairing_time_left">Pozostały czas: %1$s</string>
     <string name="setup_phone_pairing_mac_label">Adres MAC</string>
     <string name="setup_phone_pairing_continue_on_tv">Kontynuuj na telewizorze, aby sprawdzić i ukończyć ten krok.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">Nie można było bezpiecznie sprawdzić certyfikatu. Sprawdź to połączenie na telewizorze.</string>

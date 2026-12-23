@@ -113,6 +113,9 @@
     <string name="stalker_save_without_verification">未經驗證儲存</string>
     <string name="setup_phone_pairing_security_warning">安全性：配對會透過本機網路以未加密方式傳送登入憑證。請只使用可信任的私人 Wi-Fi 網路。</string>
     <string name="setup_phone_pairing_error_help">無法完成配對。請檢查服務提供者資料並重試。如果 QR 工作階段已逾期，請在電視上重新開始。</string>
+    <string name="setup_phone_pairing_no_network">未連線到區域網路。請連接 Wi-Fi 或乙太網路後再試一次。</string>
+    <string name="setup_phone_pairing_expired">QR code 已過期。請在電視上顯示新的 QR code。</string>
+    <string name="setup_phone_pairing_time_left">剩餘時間：%1$s</string>
     <string name="setup_phone_pairing_mac_label">MAC 位址</string>
     <string name="setup_phone_pairing_continue_on_tv">請在電視上繼續，以檢查並完成此步驟。</string>
     <string name="setup_phone_pairing_stalker_certificate_error">無法安全地檢查憑證。請在電視上檢查此連線。</string>

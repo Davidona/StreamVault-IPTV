@@ -113,6 +113,9 @@
     <string name="stalker_save_without_verification">บันทึกโดยไม่ยืนยัน</string>
     <string name="setup_phone_pairing_security_warning">ความปลอดภัย: การจับคู่จะส่งข้อมูลเข้าสู่ระบบผ่านเครือข่ายท้องถิ่นโดยไม่มีการเข้ารหัส ใช้เฉพาะเครือข่าย Wi-Fi ส่วนตัวที่เชื่อถือได้เท่านั้น</string>
     <string name="setup_phone_pairing_error_help">จับคู่ไม่สำเร็จ ตรวจสอบรายละเอียดผู้ให้บริการแล้วลองอีกครั้ง หากเซสชัน QR หมดอายุ ให้เริ่มเซสชันใหม่บนทีวี</string>
+    <string name="setup_phone_pairing_no_network">ไม่มีการเชื่อมต่อเครือข่ายภายใน เชื่อมต่อ Wi-Fi หรืออีเทอร์เน็ตแล้วลองอีกครั้ง</string>
+    <string name="setup_phone_pairing_expired">คิวอาร์โค้ดหมดอายุแล้ว แสดงคิวอาร์โค้ดใหม่บนทีวี</string>
+    <string name="setup_phone_pairing_time_left">เวลาที่เหลือ: %1$s</string>
     <string name="setup_phone_pairing_mac_label">ที่อยู่ MAC</string>
     <string name="setup_phone_pairing_continue_on_tv">ดำเนินการต่อบนทีวีเพื่อตรวจสอบและทำขั้นตอนนี้ให้เสร็จ</string>
     <string name="setup_phone_pairing_stalker_certificate_error">ตรวจสอบใบรับรองอย่างปลอดภัยไม่ได้ โปรดตรวจสอบการเชื่อมต่อนี้บนทีวี</string>

@@ -102,6 +102,9 @@
     <string name="setup_name">Navn</string>
     <string name="setup_phone_pairing_security_warning">Sikkerhed: Parring sender loginoplysninger uden kryptering via dit lokale netværk. Brug kun et privat Wi-Fi-netværk, du har tillid til.</string>
     <string name="setup_phone_pairing_error_help">Parringen kunne ikke gennemføres. Kontrollér udbyderoplysningerne, og prøv igen. Hvis QR-sessionen er udløbet, skal du starte en ny på tv’et.</string>
+    <string name="setup_phone_pairing_no_network">Ingen forbindelse til det lokale netværk. Opret forbindelse via Wi-Fi eller Ethernet, og prøv igen.</string>
+    <string name="setup_phone_pairing_expired">QR-koden er udløbet. Vis en ny på tv\'et.</string>
+    <string name="setup_phone_pairing_time_left">Tid tilbage: %1$s</string>
     <string name="setup_phone_pairing_mac_label">MAC-adresse</string>
     <string name="setup_phone_pairing_continue_on_tv">Fortsæt på tv\'et for at gennemgå og fuldføre dette trin.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">Certifikatet kunne ikke kontrolleres sikkert. Gennemgå denne forbindelse på tv\'et.</string>

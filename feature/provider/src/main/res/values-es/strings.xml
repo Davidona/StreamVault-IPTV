@@ -102,6 +102,9 @@
     <string name="setup_name">Nombre</string>
     <string name="setup_phone_pairing_security_warning">Seguridad: El emparejamiento envía las credenciales sin cifrar por tu red local. Usa solo una red Wi-Fi privada y de confianza.</string>
     <string name="setup_phone_pairing_error_help">No se pudo completar el emparejamiento. Comprueba los datos del proveedor e inténtalo de nuevo. Si la sesión QR ha caducado, inicia otra en el televisor.</string>
+    <string name="setup_phone_pairing_no_network">No hay conexión a la red local. Conéctate por Wi-Fi o Ethernet e inténtalo de nuevo.</string>
+    <string name="setup_phone_pairing_expired">El código QR ha caducado. Muestra uno nuevo en el televisor.</string>
+    <string name="setup_phone_pairing_time_left">Tiempo restante: %1$s</string>
     <string name="setup_phone_pairing_mac_label">Dirección MAC</string>
     <string name="setup_phone_pairing_continue_on_tv">Continúa en el televisor para revisar y completar este paso.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">No se pudo comprobar el certificado de forma segura. Revisa esta conexión en el televisor.</string>

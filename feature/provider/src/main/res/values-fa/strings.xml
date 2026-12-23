@@ -113,6 +113,9 @@
     <string name="stalker_save_without_verification">ذخیره بدون تأیید</string>
     <string name="setup_phone_pairing_security_warning">امنیت: اطلاعات ورود هنگام جفت‌سازی بدون رمزگذاری از شبکه محلی شما فرستاده می‌شود. فقط از شبکه خصوصی Wi-Fi مطمئن استفاده کنید.</string>
     <string name="setup_phone_pairing_error_help">جفت‌سازی کامل نشد. اطلاعات ارائه‌دهنده را بررسی و دوباره امتحان کنید. اگر نشست QR منقضی شده است، نشست تازه‌ای در تلویزیون شروع کنید.</string>
+    <string name="setup_phone_pairing_no_network">اتصال به شبکه محلی برقرار نیست. از طریق Wi-Fi یا Ethernet متصل شوید و دوباره تلاش کنید.</string>
+    <string name="setup_phone_pairing_expired">کد QR منقضی شده است. کد تازه‌ای روی تلویزیون نمایش دهید.</string>
+    <string name="setup_phone_pairing_time_left">زمان باقی‌مانده: %1$s</string>
     <string name="setup_phone_pairing_mac_label">نشانی MAC</string>
     <string name="setup_phone_pairing_continue_on_tv">برای بررسی و تکمیل این مرحله، روی تلویزیون ادامه دهید.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">گواهی را نمی‌توان با اطمینان بررسی کرد. این اتصال را روی تلویزیون بررسی کنید.</string>
