@@ -349,7 +349,16 @@ class MovieDetailViewModel @Inject constructor(
                     title = movie.name,
                     subtitle = movie.genre,
                     artworkUrl = movie.posterUrl ?: movie.backdropUrl,
-                    startPositionMs = state.resumePositionMs
+                    startPositionMs = state.resumePositionMs,
+                    progressItem = PlaybackHistory(
+                        contentId = movie.id,
+                        contentType = ContentType.MOVIE,
+                        providerId = movie.providerId,
+                        title = movie.name,
+                        posterUrl = movie.posterUrl,
+                        streamUrl = movie.streamUrl,
+                        totalDurationMs = movie.durationSeconds * 1_000L
+                    )
                 )
                 keepCastingPending = emitCastResult(castPort.startCasting(request))
             } finally {

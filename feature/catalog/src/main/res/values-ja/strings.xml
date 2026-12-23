@@ -583,4 +583,7 @@
   <string name="vod_phone_category_menu">オプション: %1$s</string>
   <string name="vod_phone_reorder_subtitle">矢印でタイトルを前後に移動し、このグループの並び順を保存します。</string>
   <string name="vod_category_still_loading">このカテゴリはまだ読み込み中です。一部のタイトルが表示されていない可能性があります。</string>
+  <string name="cast_started_audio_converted">接続中のデバイスにキャストしています。テレビで再生できるよう、スマートフォンで音声を変換しています。</string>
+  <string name="cast_audio_conversion_failed">接続中のデバイスにキャストしていますが、スマートフォンで音声を変換できませんでした。テレビで音声が出ない場合があります。</string>
+  <string name="cast_audio_conversion_stopped">テレビ用の音声変換をスマートフォンが停止しました。音声を戻すには、もう一度キャストしてください。</string>
 </resources>

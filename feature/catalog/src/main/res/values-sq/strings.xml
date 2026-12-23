@@ -575,4 +575,7 @@
   <string name="vod_phone_category_menu">Opsione: %1$s</string>
   <string name="vod_phone_reorder_subtitle">Përdor shigjetat për të lëvizur titujt më përpara ose më pas, pastaj ruaj renditjen e këtij grupi.</string>
   <string name="vod_category_still_loading">Kjo kategori po ngarkohet ende. Disa tituj mund të mungojnë.</string>
+  <string name="cast_started_audio_converted">Po transmetohet në pajisjen e lidhur. Telefoni yt po e konverton zërin që televizori ta luajë.</string>
+  <string name="cast_audio_conversion_failed">Po transmetohet në pajisjen e lidhur, por telefoni yt nuk e konvertoi dot zërin. Televizori mund ta luajë pa zë.</string>
+  <string name="cast_audio_conversion_stopped">Telefoni yt e ndali konvertimin e zërit për televizorin. Transmetoje sërish për ta rikthyer zërin.</string>
 </resources>

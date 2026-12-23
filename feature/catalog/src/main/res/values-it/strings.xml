@@ -595,4 +595,7 @@
   <string name="vod_phone_category_menu">Opzioni: %1$s</string>
   <string name="vod_phone_reorder_subtitle">Usa le frecce per spostare i titoli più avanti o più indietro, poi salva questo ordine per il gruppo.</string>
   <string name="vod_category_still_loading">Questa categoria è ancora in caricamento. Alcuni titoli potrebbero mancare.</string>
+  <string name="cast_started_audio_converted">Trasmissione al dispositivo connesso. Il telefono converte l’audio in modo che la TV possa riprodurlo.</string>
+  <string name="cast_audio_conversion_failed">Trasmissione al dispositivo connesso, ma il telefono non è riuscito a convertire l’audio. La TV potrebbe riprodurlo senza audio.</string>
+  <string name="cast_audio_conversion_stopped">Il telefono ha smesso di convertire l’audio per la TV. Trasmetti di nuovo per ripristinare l’audio.</string>
 </resources>

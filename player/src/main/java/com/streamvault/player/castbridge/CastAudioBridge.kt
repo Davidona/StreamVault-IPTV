@@ -17,7 +17,12 @@ data class CastBridgeRequest(
     /** VOD only: total duration; required for a VOD bridge. */
     val durationMs: Long? = null,
     /** Language of the audio track to convert, or null for the stream's default. */
-    val audioLanguage: String? = null
+    val audioLanguage: String? = null,
+    /**
+     * Asked with the stream's audio and video MIME types once they are known. False ends the
+     * bridge with [CastBridgeFailure.NOT_NEEDED], for a caller that never played the stream.
+     */
+    val needsConversion: (audioMimeType: String?, videoMimeType: String?) -> Boolean = { _, _ -> true }
 )
 
 /** A file the receiver asked for. */
@@ -33,7 +38,9 @@ enum class CastBridgeFailure {
     /** The source could not be played. */
     SOURCE_ERROR,
     /** Nothing playable arrived in time. */
-    TIMEOUT
+    TIMEOUT,
+    /** The receiver can play the stream as it is, see [CastBridgeRequest.needsConversion]. */
+    NOT_NEEDED
 }
 
 sealed interface CastBridgeState {

@@ -241,10 +241,22 @@ private class Media3CastBridgeSession(
             if (tracks.groups.isEmpty()) return
             val videoGroups = tracks.groups.filter { it.type == C.TRACK_TYPE_VIDEO }
             val audioGroups = tracks.groups.filter { it.type == C.TRACK_TYPE_AUDIO }
+            // First: a stream the receiver plays itself need not be one the phone can convert.
+            if (!request.needsConversion(playingMimeType(audioGroups), playingMimeType(videoGroups))) {
+                fail(CastBridgeFailure.NOT_NEEDED)
+                return
+            }
             when {
                 videoGroups.isEmpty() || videoGroups.none { it.isSupported } -> fail(CastBridgeFailure.UNSUPPORTED_VIDEO)
                 audioGroups.isEmpty() || audioGroups.none { it.isSupported } -> fail(CastBridgeFailure.NO_AUDIO)
             }
+        }
+
+        /** The selected track's type, or the first track's when the phone selected none. */
+        private fun playingMimeType(groups: List<Tracks.Group>): String? {
+            val group = groups.firstOrNull { it.isSelected } ?: groups.firstOrNull() ?: return null
+            val index = (0 until group.length).firstOrNull { group.isTrackSelected(it) } ?: 0
+            return group.getTrackFormat(index).sampleMimeType
         }
 
         override fun onPlaybackStateChanged(playbackState: Int) {

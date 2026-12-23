@@ -583,4 +583,7 @@
   <string name="vod_phone_category_menu">Tùy chọn: %1$s</string>
   <string name="vod_phone_reorder_subtitle">Dùng các mũi tên để chuyển tiêu đề lên trước hoặc ra sau, rồi lưu thứ tự của nhóm này.</string>
   <string name="vod_category_still_loading">Danh mục này vẫn đang tải. Một số nội dung có thể còn thiếu.</string>
+  <string name="cast_started_audio_converted">Đang truyền tới thiết bị đã kết nối. Điện thoại của bạn đang chuyển đổi âm thanh để TV có thể phát.</string>
+  <string name="cast_audio_conversion_failed">Đang truyền tới thiết bị đã kết nối, nhưng điện thoại của bạn không chuyển đổi được âm thanh. TV có thể phát mà không có tiếng.</string>
+  <string name="cast_audio_conversion_stopped">Điện thoại của bạn đã dừng chuyển đổi âm thanh cho TV. Hãy truyền lại để khôi phục âm thanh.</string>
 </resources>

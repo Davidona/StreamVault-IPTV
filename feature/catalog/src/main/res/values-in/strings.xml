@@ -583,4 +583,7 @@
   <string name="vod_phone_category_menu">Opsi: %1$s</string>
   <string name="vod_phone_reorder_subtitle">Gunakan panah untuk memindahkan judul lebih awal atau lebih akhir, lalu simpan urutan grup ini.</string>
   <string name="vod_category_still_loading">Kategori ini masih dimuat. Beberapa judul mungkin belum muncul.</string>
+  <string name="cast_started_audio_converted">Mentransmisikan ke perangkat yang terhubung. Ponsel Anda mengonversi audio agar TV dapat memutarnya.</string>
+  <string name="cast_audio_conversion_failed">Mentransmisikan ke perangkat yang terhubung, tetapi ponsel Anda tidak dapat mengonversi audio. TV mungkin memutarnya tanpa suara.</string>
+  <string name="cast_audio_conversion_stopped">Ponsel Anda berhenti mengonversi audio untuk TV. Transmisikan lagi untuk memulihkan suara.</string>
 </resources>

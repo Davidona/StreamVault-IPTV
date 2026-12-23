@@ -589,4 +589,7 @@
   <string name="vod_phone_category_menu">Opties: %1$s</string>
   <string name="vod_phone_reorder_subtitle">Gebruik de pijlen om titels naar voren of naar achteren te verplaatsen en sla daarna de volgorde van deze groep op.</string>
   <string name="vod_category_still_loading">Deze categorie wordt nog geladen. Sommige titels ontbreken mogelijk.</string>
+  <string name="cast_started_audio_converted">Casten naar het verbonden apparaat. Je telefoon zet het geluid om zodat de tv het kan afspelen.</string>
+  <string name="cast_audio_conversion_failed">Casten naar het verbonden apparaat, maar je telefoon kon het geluid niet omzetten. De tv speelt het mogelijk zonder geluid af.</string>
+  <string name="cast_audio_conversion_stopped">Je telefoon is gestopt met het omzetten van het geluid voor de tv. Cast opnieuw om het geluid te herstellen.</string>
 </resources>

@@ -575,4 +575,7 @@
   <string name="vod_phone_category_menu">विकल्प: %1$s</string>
   <string name="vod_phone_reorder_subtitle">शीर्षकों को आगे या पीछे ले जाने के लिए तीरों का उपयोग करें, फिर इस समूह का क्रम सहेजें।</string>
   <string name="vod_category_still_loading">यह श्रेणी अभी लोड हो रही है। कुछ शीर्षक छूट सकते हैं।</string>
+  <string name="cast_started_audio_converted">कनेक्ट किए गए डिवाइस पर कास्ट हो रहा है। आपका फ़ोन ऑडियो बदल रहा है, ताकि टीवी उसे चला सके।</string>
+  <string name="cast_audio_conversion_failed">कनेक्ट किए गए डिवाइस पर कास्ट हो रहा है, लेकिन आपका फ़ोन ऑडियो नहीं बदल सका। टीवी पर आवाज़ नहीं आ सकती।</string>
+  <string name="cast_audio_conversion_stopped">आपके फ़ोन ने टीवी के लिए ऑडियो बदलना बंद कर दिया। आवाज़ वापस पाने के लिए फिर से कास्ट करें।</string>
 </resources>

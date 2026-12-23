@@ -6,6 +6,7 @@ import com.streamvault.domain.repository.DownloadManager
 import com.streamvault.domain.util.LivePlaybackSession
 import com.streamvault.domain.util.LivePlaybackSessionRegistry
 import com.streamvault.player.castbridge.CastAudioBridge
+import com.streamvault.player.castbridge.CastBridgeFailure
 import com.streamvault.player.castbridge.CastBridgeRequest
 import com.streamvault.player.castbridge.CastBridgeSession
 import com.streamvault.player.castbridge.CastBridgeState
@@ -39,7 +40,8 @@ internal class CastBridgeStarter(
     suspend fun start(
         request: CastBridgeRequest,
         receiverName: String?,
-        liveIdentity: LivePlaybackIdentity? = null
+        liveIdentity: LivePlaybackIdentity? = null,
+        onNotNeeded: () -> Unit = {}
     ): Started? {
         val owner = Any()
         currentOwner = owner
@@ -62,6 +64,7 @@ internal class CastBridgeStarter(
             val outcome = withTimeoutOrNull(BRIDGE_READY_TIMEOUT_MS) {
                 opened.state.first { it !is CastBridgeState.Starting }
             }
+            if ((outcome as? CastBridgeState.Failed)?.reason == CastBridgeFailure.NOT_NEEDED) onNotNeeded()
             if (outcome != CastBridgeState.Ready) {
                 Log.w(TAG, "Cast audio bridge did not start: $outcome")
                 return null

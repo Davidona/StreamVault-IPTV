@@ -738,7 +738,19 @@ class SeriesDetailViewModel @Inject constructor(
                     title = "${series.name} - S${episode.seasonNumber}E${episode.episodeNumber}",
                     subtitle = episode.title.takeIf { it.isNotBlank() },
                     artworkUrl = episode.coverUrl ?: series.posterUrl ?: series.backdropUrl,
-                    startPositionMs = episode.watchProgress
+                    startPositionMs = episode.watchProgress,
+                    progressItem = PlaybackHistory(
+                        contentId = episode.id,
+                        contentType = ContentType.SERIES_EPISODE,
+                        providerId = series.providerId,
+                        title = "${series.name} - S${episode.seasonNumber}E${episode.episodeNumber}",
+                        posterUrl = episode.coverUrl ?: series.posterUrl,
+                        streamUrl = episode.streamUrl,
+                        totalDurationMs = episode.durationSeconds * 1_000L,
+                        seriesId = series.id,
+                        seasonNumber = episode.seasonNumber,
+                        episodeNumber = episode.episodeNumber
+                    )
                 )
                 keepCastingPending = emitCastResult(castPort.startCasting(request))
             } finally {

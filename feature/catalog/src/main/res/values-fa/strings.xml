@@ -575,4 +575,7 @@
   <string name="vod_phone_category_menu">گزینه‌ها: %1$s</string>
   <string name="vod_phone_reorder_subtitle">با فلش‌ها عنوان‌ها را جلوتر یا عقب‌تر ببرید، سپس ترتیب این گروه را ذخیره کنید.</string>
   <string name="vod_category_still_loading">این دسته هنوز در حال بارگیری است. ممکن است برخی عنوان‌ها دیده نشوند.</string>
+  <string name="cast_started_audio_converted">در حال ارسال به دستگاه متصل. گوشی شما صدا را تبدیل می‌کند تا تلویزیون بتواند آن را پخش کند.</string>
+  <string name="cast_audio_conversion_failed">در حال ارسال به دستگاه متصل، اما گوشی شما نتوانست صدا را تبدیل کند. ممکن است تلویزیون آن را بدون صدا پخش کند.</string>
+  <string name="cast_audio_conversion_stopped">گوشی شما تبدیل صدا برای تلویزیون را متوقف کرد. برای بازگرداندن صدا دوباره ارسال کنید.</string>
 </resources>

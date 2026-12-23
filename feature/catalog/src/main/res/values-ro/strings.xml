@@ -595,4 +595,7 @@
   <string name="vod_phone_category_menu">Opțiuni: %1$s</string>
   <string name="vod_phone_reorder_subtitle">Folosește săgețile pentru a muta titlurile mai devreme sau mai târziu, apoi salvează ordinea acestui grup.</string>
   <string name="vod_category_still_loading">Categoria încă se încarcă. Unele titluri pot lipsi.</string>
+  <string name="cast_started_audio_converted">Se proiectează pe dispozitivul conectat. Telefonul convertește sunetul pentru ca televizorul să îl poată reda.</string>
+  <string name="cast_audio_conversion_failed">Se proiectează pe dispozitivul conectat, dar telefonul nu a putut converti sunetul. Televizorul poate reda fără sunet.</string>
+  <string name="cast_audio_conversion_stopped">Telefonul a oprit conversia sunetului pentru televizor. Proiectați din nou pentru a restabili sunetul.</string>
 </resources>

@@ -583,4 +583,7 @@
   <string name="vod_phone_category_menu">选项：%1$s</string>
   <string name="vod_phone_reorder_subtitle">使用箭头将标题前移或后移，然后保存此分组的顺序。</string>
   <string name="vod_category_still_loading">此分类仍在加载中，部分内容可能尚未显示。</string>
+  <string name="cast_started_audio_converted">正在投放到已连接的设备。手机正在转换音频，以便电视播放。</string>
+  <string name="cast_audio_conversion_failed">正在投放到已连接的设备，但手机无法转换音频。电视可能没有声音。</string>
+  <string name="cast_audio_conversion_stopped">手机已停止为电视转换音频。请重新投放以恢复声音。</string>
 </resources>

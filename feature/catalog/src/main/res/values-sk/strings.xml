@@ -587,4 +587,7 @@
   <string name="vod_phone_category_menu">Možnosti: %1$s</string>
   <string name="vod_phone_reorder_subtitle">Pomocou šípok presuňte tituly dopredu alebo dozadu a potom uložte poradie tejto skupiny.</string>
   <string name="vod_category_still_loading">Kategória sa ešte načítava. Niektoré tituly môžu chýbať.</string>
+  <string name="cast_started_audio_converted">Prenos do pripojeného zariadenia. Telefón prevádza zvuk, aby ho televízor mohol prehrať.</string>
+  <string name="cast_audio_conversion_failed">Prenos do pripojeného zariadenia, ale telefón nedokázal zvuk previesť. Televízor môže prehrávať bez zvuku.</string>
+  <string name="cast_audio_conversion_stopped">Telefón prestal prevádzať zvuk pre televízor. Zvuk obnovíte opätovným prenosom.</string>
 </resources>

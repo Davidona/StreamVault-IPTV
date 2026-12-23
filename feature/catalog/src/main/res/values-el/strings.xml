@@ -589,4 +589,7 @@
   <string name="vod_phone_category_menu">Επιλογές: %1$s</string>
   <string name="vod_phone_reorder_subtitle">Χρησιμοποιήστε τα βέλη για να μετακινήσετε τίτλους πιο μπροστά ή πιο πίσω και μετά αποθηκεύστε τη σειρά αυτής της ομάδας.</string>
   <string name="vod_category_still_loading">Η κατηγορία φορτώνεται ακόμη. Ορισμένοι τίτλοι ενδέχεται να λείπουν.</string>
+  <string name="cast_started_audio_converted">Μετάδοση στη συνδεδεμένη συσκευή. Το τηλέφωνό σας μετατρέπει τον ήχο ώστε να μπορεί να τον αναπαράγει η τηλεόραση.</string>
+  <string name="cast_audio_conversion_failed">Μετάδοση στη συνδεδεμένη συσκευή, αλλά το τηλέφωνό σας δεν μπόρεσε να μετατρέψει τον ήχο. Η τηλεόραση μπορεί να το αναπαράγει χωρίς ήχο.</string>
+  <string name="cast_audio_conversion_stopped">Το τηλέφωνό σας σταμάτησε να μετατρέπει τον ήχο για την τηλεόραση. Ξεκινήστε ξανά τη μετάδοση για να επαναφέρετε τον ήχο.</string>
 </resources>

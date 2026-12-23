@@ -575,4 +575,7 @@
   <string name="vod_phone_category_menu">Mga opsyon: %1$s</string>
   <string name="vod_phone_reorder_subtitle">Gamitin ang mga arrow para ilipat ang mga pamagat nang mas maaga o mas huli, pagkatapos ay i-save ang ayos ng grupong ito.</string>
   <string name="vod_category_still_loading">Nilo-load pa ang kategoryang ito. Maaaring may ilang pamagat na wala pa.</string>
+  <string name="cast_started_audio_converted">Nagka-cast sa nakakonektang device. Kino-convert ng phone mo ang audio para ma-play ito ng TV.</string>
+  <string name="cast_audio_conversion_failed">Nagka-cast sa nakakonektang device, pero hindi nakonvert ng phone mo ang audio. Maaaring walang tunog sa TV.</string>
+  <string name="cast_audio_conversion_stopped">Huminto ang phone mo sa pag-convert ng audio para sa TV. Mag-cast ulit para maibalik ang tunog.</string>
 </resources>

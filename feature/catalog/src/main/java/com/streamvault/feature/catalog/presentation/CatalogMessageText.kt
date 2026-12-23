@@ -6,6 +6,9 @@ import com.streamvault.feature.catalog.api.CatalogMessage
 
 internal fun Context.catalogMessageText(message: CatalogMessage): String = when (message) {
     CatalogMessage.CastStarted -> getString(R.string.cast_started)
+    CatalogMessage.CastStartedAudioConverted -> getString(R.string.cast_started_audio_converted)
+    CatalogMessage.CastAudioConversionFailed -> getString(R.string.cast_audio_conversion_failed)
+    CatalogMessage.CastAudioConversionStopped -> getString(R.string.cast_audio_conversion_stopped)
     CatalogMessage.CastUnavailable -> getString(R.string.cast_unavailable)
     CatalogMessage.CastUnsupported,
     CatalogMessage.CastItemUnavailable -> getString(R.string.cast_item_unavailable)

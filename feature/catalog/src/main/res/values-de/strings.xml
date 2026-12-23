@@ -589,4 +589,7 @@
   <string name="vod_phone_category_menu">Optionen: %1$s</string>
   <string name="vod_phone_reorder_subtitle">Verschiebe Titel mit den Pfeilen nach vorn oder hinten und speichere dann die Reihenfolge dieser Gruppe.</string>
   <string name="vod_category_still_loading">Diese Kategorie wird noch geladen. Möglicherweise fehlen einige Titel.</string>
+  <string name="cast_started_audio_converted">Casting auf das verbundene Gerät. Dein Smartphone wandelt den Ton um, damit der Fernseher ihn wiedergeben kann.</string>
+  <string name="cast_audio_conversion_failed">Casting auf das verbundene Gerät, aber dein Smartphone konnte den Ton nicht umwandeln. Der Fernseher spielt es möglicherweise ohne Ton ab.</string>
+  <string name="cast_audio_conversion_stopped">Dein Smartphone hat die Tonumwandlung für den Fernseher beendet. Starte das Casting erneut, um den Ton wiederherzustellen.</string>
 </resources>

@@ -589,4 +589,7 @@
   <string name="vod_phone_category_menu">Lehetőségek: %1$s</string>
   <string name="vod_phone_reorder_subtitle">A nyilakkal mozgasd a címeket előrébb vagy hátrébb, majd mentsd a csoport sorrendjét.</string>
   <string name="vod_category_still_loading">A kategória betöltése még tart. Néhány cím hiányozhat.</string>
+  <string name="cast_started_audio_converted">Átküldés a csatlakoztatott eszközre. A telefon átalakítja a hangot, hogy a tévé le tudja játszani.</string>
+  <string name="cast_audio_conversion_failed">Átküldés a csatlakoztatott eszközre, de a telefon nem tudta átalakítani a hangot. Előfordulhat, hogy a tévé hang nélkül játssza le.</string>
+  <string name="cast_audio_conversion_stopped">A telefon leállította a hang átalakítását a tévé számára. A hang visszaállításához küldje át újra.</string>
 </resources>

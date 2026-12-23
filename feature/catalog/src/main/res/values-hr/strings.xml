@@ -581,4 +581,7 @@
   <string name="vod_phone_category_menu">Opcije: %1$s</string>
   <string name="vod_phone_reorder_subtitle">Strelicama pomaknite naslove ranije ili kasnije, a zatim spremite redoslijed ove grupe.</string>
   <string name="vod_category_still_loading">Kategorija se još učitava. Neki naslovi možda nedostaju.</string>
+  <string name="cast_started_audio_converted">Prijenos na povezani uređaj. Telefon pretvara zvuk kako bi ga televizor mogao reproducirati.</string>
+  <string name="cast_audio_conversion_failed">Prijenos na povezani uređaj, ali telefon nije uspio pretvoriti zvuk. Televizor ga možda reproducira bez zvuka.</string>
+  <string name="cast_audio_conversion_stopped">Telefon je prestao pretvarati zvuk za televizor. Ponovno pokrenite prijenos da biste vratili zvuk.</string>
 </resources>

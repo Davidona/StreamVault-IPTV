@@ -2,6 +2,8 @@ package com.streamvault.app.catalog
 
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.app.update.AppUpdateActionState
+import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.feature.catalog.api.CatalogCastPlaybackEvent
@@ -10,6 +12,7 @@ import com.streamvault.feature.catalog.api.CatalogCastStartResult
 import com.streamvault.feature.catalog.api.CatalogMessage
 import com.streamvault.feature.catalog.api.CatalogUpdateAction
 import com.streamvault.feature.playback.api.CastMediaRequest
+import com.streamvault.feature.playback.cast.CastAudioBridgeSource
 import com.streamvault.feature.playback.cast.CastMediaRequestBuildResult
 import com.streamvault.feature.playback.cast.CastPlaybackEvent
 import com.streamvault.feature.playback.cast.CastStartResult
@@ -70,6 +73,26 @@ class AppCatalogAdaptersTest {
                 startPositionMs = input.startPositionMs,
             )
         )
+    }
+
+    @Test
+    fun `cast adapter offers conversion for the item's duration and keeps its progress entry`() = runTest {
+        val item = PlaybackHistory(
+            contentId = 7L,
+            contentType = ContentType.MOVIE,
+            providerId = 1L,
+            title = "Movie",
+            streamUrl = "",
+            totalDurationMs = 90_000L,
+        )
+        val operations = FakeCastOperations(CastStartResult.STARTED)
+
+        AppCatalogCastPort(operations).startCasting(
+            CatalogCastRequest(StreamInfo("https://example.test/movie.m3u8"), "Movie", null, null, 0L, item)
+        )
+
+        assertThat(operations.bridgeDurationMs).isEqualTo(90_000L)
+        assertThat(operations.progressItem).isEqualTo(item)
     }
 
     @Test
@@ -150,6 +173,13 @@ class AppCatalogAdaptersTest {
         override val playbackEvents: Flow<CastPlaybackEvent> = MutableSharedFlow(extraBufferCapacity = 8),
     ) : AppCatalogCastOperations {
         var request: CastMediaRequest? = null
+        var bridgeDurationMs: Long? = null
+        var progressItem: PlaybackHistory? = null
+
+        override suspend fun conversionSource(streamInfo: StreamInfo, durationMs: Long): CastAudioBridgeSource? {
+            bridgeDurationMs = durationMs
+            return null
+        }
 
         override fun buildRequest(
             streamInfo: StreamInfo,
@@ -168,6 +198,13 @@ class AppCatalogAdaptersTest {
             return CastMediaRequestBuildResult.Success(request!!)
         }
 
-        override suspend fun startCasting(request: CastMediaRequest): CastStartResult = result
+        override suspend fun startCasting(
+            request: CastMediaRequest,
+            bridge: CastAudioBridgeSource?,
+            progressItem: PlaybackHistory?,
+        ): CastStartResult {
+            this.progressItem = progressItem
+            return result
+        }
     }
 }

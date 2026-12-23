@@ -57,6 +57,8 @@ class CastAudioBridgeSource(
     val audioLanguage: String?,
     /** The live channel, so recordings count the connection the conversion holds; null for VOD. */
     val liveIdentity: LivePlaybackIdentity? = null,
+    /** See [com.streamvault.player.castbridge.CastBridgeRequest.needsConversion]. */
+    val needsConversion: (audioMimeType: String?, videoMimeType: String?) -> Boolean = { _, _ -> true },
     /** Stops the phone's own playback first, so the provider sees a single connection. */
     val releaseLocalPlayback: () -> Unit
 )

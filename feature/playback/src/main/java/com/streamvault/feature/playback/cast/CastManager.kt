@@ -470,7 +470,10 @@ class CastManager @Inject constructor(
         val bridge = pending.bridge
         val bridged = pending.bridged
         if (bridge != null && bridged != null) {
-            val playlistUrl = startBridge(session, bridged, bridge)
+            var notNeeded = false
+            val playlistUrl = startBridge(session, bridged, bridge, canSendDirect = pending.direct != null) {
+                notNeeded = true
+            }
             if (playlistUrl != null) {
                 val converted = bridged.copy(
                     url = playlistUrl,
@@ -487,7 +490,8 @@ class CastManager @Inject constructor(
                 _playbackEvents.tryEmit(CastPlaybackEvent.MediaLoadFailed(pending.title))
                 return false
             }
-            return loadMedia(session, direct, pending.progressItem, CastAudioConversion.FAILED)
+            val conversion = if (notNeeded) CastAudioConversion.NONE else CastAudioConversion.FAILED
+            return loadMedia(session, direct, pending.progressItem, conversion)
         }
         val direct = pending.direct ?: return false
         stopBridge()
@@ -501,7 +505,9 @@ class CastManager @Inject constructor(
     private suspend fun startBridge(
         castSession: CastSession,
         request: CastMediaRequest,
-        source: CastAudioBridgeSource
+        source: CastAudioBridgeSource,
+        canSendDirect: Boolean,
+        onNotNeeded: () -> Unit
     ): String? {
         stopBridge()
         source.releaseLocalPlayback()
@@ -511,10 +517,13 @@ class CastManager @Inject constructor(
                 isLive = request.isLive,
                 startPositionMs = request.startPositionMs,
                 durationMs = source.durationMs,
-                audioLanguage = source.audioLanguage
+                audioLanguage = source.audioLanguage,
+                // Without a URL the receiver can play, the conversion is also what repackages it.
+                needsConversion = source.needsConversion.takeIf { canSendDirect } ?: { _, _ -> true }
             ),
             receiverName = castSession.castDevice?.friendlyName,
-            liveIdentity = source.liveIdentity
+            liveIdentity = source.liveIdentity,
+            onNotNeeded = onNotNeeded
         ) ?: return null
         val active = ActiveBridge(started, request.title)
         activeBridge = active

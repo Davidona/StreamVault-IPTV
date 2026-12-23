@@ -589,4 +589,7 @@
   <string name="vod_phone_category_menu">Vaihtoehdot: %1$s</string>
   <string name="vod_phone_reorder_subtitle">Siirrä nimikkeitä nuolilla aiemmaksi tai myöhemmäksi ja tallenna sitten tämän ryhmän järjestys.</string>
   <string name="vod_category_still_loading">Luokkaa ladataan vielä. Joitakin nimikkeitä saattaa puuttua.</string>
+  <string name="cast_started_audio_converted">Lähetetään yhdistettyyn laitteeseen. Puhelin muuntaa äänen, jotta televisio voi toistaa sen.</string>
+  <string name="cast_audio_conversion_failed">Lähetetään yhdistettyyn laitteeseen, mutta puhelin ei pystynyt muuntamaan ääntä. Televisio voi toistaa sen ilman ääntä.</string>
+  <string name="cast_audio_conversion_stopped">Puhelin lopetti äänen muuntamisen televisiolle. Palauta ääni lähettämällä uudelleen.</string>
 </resources>

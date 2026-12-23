@@ -601,4 +601,7 @@
   <string name="vod_phone_category_menu">Možnosti: %1$s</string>
   <string name="vod_phone_reorder_subtitle">Pomocí šipek přesuňte tituly dopředu nebo dozadu a pak uložte pořadí této skupiny.</string>
   <string name="vod_category_still_loading">Kategorie se stále načítá. Některé tituly mohou chybět.</string>
+  <string name="cast_started_audio_converted">Odesílání do připojeného zařízení. Telefon převádí zvuk, aby ho televize mohla přehrát.</string>
+  <string name="cast_audio_conversion_failed">Odesílání do připojeného zařízení, ale telefon zvuk nedokázal převést. Televize může hrát bez zvuku.</string>
+  <string name="cast_audio_conversion_stopped">Telefon přestal převádět zvuk pro televizi. Zvuk obnovíte novým odesláním.</string>
 </resources>

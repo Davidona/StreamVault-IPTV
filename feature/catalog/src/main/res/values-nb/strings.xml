@@ -589,4 +589,7 @@
   <string name="vod_phone_category_menu">Alternativer: %1$s</string>
   <string name="vod_phone_reorder_subtitle">Bruk pilene til å flytte titler tidligere eller senere, og lagre deretter rekkefølgen for denne gruppen.</string>
   <string name="vod_category_still_loading">Kategorien lastes fortsatt inn. Noen titler kan mangle.</string>
+  <string name="cast_started_audio_converted">Caster til den tilkoblede enheten. Telefonen konverterer lyden slik at TV-en kan spille den av.</string>
+  <string name="cast_audio_conversion_failed">Caster til den tilkoblede enheten, men telefonen kunne ikke konvertere lyden. TV-en spiller det kanskje uten lyd.</string>
+  <string name="cast_audio_conversion_stopped">Telefonen sluttet å konvertere lyden til TV-en. Cast på nytt for å få lyden tilbake.</string>
 </resources>

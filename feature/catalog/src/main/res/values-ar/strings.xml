@@ -613,4 +613,7 @@
   <string name="vod_phone_category_menu">خيارات: %1$s</string>
   <string name="vod_phone_reorder_subtitle">استخدم الأسهم لنقل العناوين إلى الأمام أو الخلف، ثم احفظ ترتيب هذه المجموعة.</string>
   <string name="vod_category_still_loading">لا يزال تحميل هذه الفئة جاريًا. قد تكون بعض العناوين غير ظاهرة.</string>
+  <string name="cast_started_audio_converted">جارٍ الإرسال إلى الجهاز المتصل. يحوّل هاتفك الصوت ليتمكن التلفزيون من تشغيله.</string>
+  <string name="cast_audio_conversion_failed">جارٍ الإرسال إلى الجهاز المتصل، لكن هاتفك لم يتمكن من تحويل الصوت. قد يعمل التلفزيون دون صوت.</string>
+  <string name="cast_audio_conversion_stopped">أوقف هاتفك تحويل الصوت للتلفزيون. أعد الإرسال لاستعادة الصوت.</string>
 </resources>

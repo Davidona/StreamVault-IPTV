@@ -2,6 +2,7 @@ package com.streamvault.feature.catalog.api
 
 import com.streamvault.core.navigation.AppDestination
 import com.streamvault.domain.model.Result
+import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.StreamInfo
 import kotlinx.coroutines.flow.Flow
 
@@ -31,10 +32,15 @@ data class CatalogCastRequest(
     val subtitle: String?,
     val artworkUrl: String?,
     val startPositionMs: Long,
+    /** Where the receiver's progress is saved; its duration also allows converting the audio. */
+    val progressItem: PlaybackHistory? = null,
 )
 
 enum class CatalogMessage {
     CastStarted,
+    CastStartedAudioConverted,
+    CastAudioConversionFailed,
+    CastAudioConversionStopped,
     CastUnavailable,
     CastUnsupported,
     CastItemUnavailable,

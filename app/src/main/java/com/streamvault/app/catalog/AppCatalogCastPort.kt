@@ -1,5 +1,6 @@
 package com.streamvault.app.catalog
 
+import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.feature.catalog.api.CatalogCastPlaybackEvent
 import com.streamvault.feature.catalog.api.CatalogCastPort
@@ -7,7 +8,10 @@ import com.streamvault.feature.catalog.api.CatalogCastRequest
 import com.streamvault.feature.catalog.api.CatalogCastStartResult
 import com.streamvault.feature.catalog.api.CatalogMessage
 import com.streamvault.feature.playback.api.CastMediaRequest
+import com.streamvault.feature.playback.cast.CastAudioBridgeSource
+import com.streamvault.feature.playback.cast.CastAudioConversion
 import com.streamvault.feature.playback.cast.CastMediaRequestBuildResult
+import com.streamvault.feature.playback.cast.CastVodBridgeSourceFactory
 import com.streamvault.feature.playback.cast.CastMediaRequestFactory
 import com.streamvault.feature.playback.cast.CastPlaybackCoordinator
 import com.streamvault.feature.playback.cast.CastPlaybackEvent
@@ -28,7 +32,14 @@ internal interface AppCatalogCastOperations {
         startPositionMs: Long,
     ): CastMediaRequestBuildResult
 
-    suspend fun startCasting(request: CastMediaRequest): CastStartResult
+    /** Null when audio conversion is off or the duration is unknown. */
+    suspend fun conversionSource(streamInfo: StreamInfo, durationMs: Long): CastAudioBridgeSource?
+
+    suspend fun startCasting(
+        request: CastMediaRequest,
+        bridge: CastAudioBridgeSource?,
+        progressItem: PlaybackHistory?,
+    ): CastStartResult
 }
 
 @Singleton
@@ -39,6 +50,7 @@ class AppCatalogCastPort internal constructor(
     constructor(
         requestFactory: CastMediaRequestFactory,
         playbackCoordinator: CastPlaybackCoordinator,
+        bridgeSourceFactory: CastVodBridgeSourceFactory,
     ) : this(
         object : AppCatalogCastOperations {
             override val playbackEvents: Flow<CastPlaybackEvent> = playbackCoordinator.playbackEvents
@@ -58,8 +70,14 @@ class AppCatalogCastPort internal constructor(
                 startPositionMs = startPositionMs,
             )
 
-            override suspend fun startCasting(request: CastMediaRequest): CastStartResult =
-                playbackCoordinator.startCasting(request)
+            override suspend fun conversionSource(streamInfo: StreamInfo, durationMs: Long) =
+                bridgeSourceFactory.create(streamInfo, durationMs)
+
+            override suspend fun startCasting(
+                request: CastMediaRequest,
+                bridge: CastAudioBridgeSource?,
+                progressItem: PlaybackHistory?,
+            ): CastStartResult = playbackCoordinator.startCasting(request, bridge, progressItem)
         }
     )
 
@@ -78,7 +96,16 @@ class AppCatalogCastPort internal constructor(
                 CatalogCastStartResult.Unsupported(CatalogMessage.CastUnsupported)
 
             is CastMediaRequestBuildResult.Success ->
-                mapStartResult(operations.startCasting(buildResult.request))
+                mapStartResult(
+                    operations.startCasting(
+                        request = buildResult.request,
+                        bridge = operations.conversionSource(
+                            request.streamInfo,
+                            request.progressItem?.totalDurationMs ?: 0L,
+                        ),
+                        progressItem = request.progressItem,
+                    )
+                )
         }
     }
 
@@ -94,15 +121,22 @@ class AppCatalogCastPort internal constructor(
         CastPlaybackEvent.RouteSelectionCancelled ->
             CatalogCastPlaybackEvent.RouteSelectionCancelled
         is CastPlaybackEvent.MediaLoadSucceeded ->
-            CatalogCastPlaybackEvent.Finished(true, CatalogMessage.CastStarted)
+            CatalogCastPlaybackEvent.Finished(
+                true,
+                when (event.audioConversion) {
+                    CastAudioConversion.NONE -> CatalogMessage.CastStarted
+                    CastAudioConversion.CONVERTED -> CatalogMessage.CastStartedAudioConverted
+                    CastAudioConversion.FAILED -> CatalogMessage.CastAudioConversionFailed
+                }
+            )
         is CastPlaybackEvent.MediaLoadFailed ->
             CatalogCastPlaybackEvent.Finished(false, CatalogMessage.CastLoadFailed)
         is CastPlaybackEvent.SessionStartFailed ->
             CatalogCastPlaybackEvent.Finished(false, CatalogMessage.CastSessionFailed)
         is CastPlaybackEvent.ReceiverUnavailable ->
             CatalogCastPlaybackEvent.Finished(false, CatalogMessage.CastUnavailable)
-        // Only the player converts audio; its notice is shown there.
-        is CastPlaybackEvent.AudioConversionStopped -> null
+        is CastPlaybackEvent.AudioConversionStopped ->
+            CatalogCastPlaybackEvent.Finished(false, CatalogMessage.CastAudioConversionStopped)
         is CastPlaybackEvent.ReceiverPlaybackFailed ->
             CatalogCastPlaybackEvent.Finished(false, CatalogMessage.CastLoadFailed)
     }

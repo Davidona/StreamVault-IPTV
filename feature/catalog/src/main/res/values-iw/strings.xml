@@ -595,4 +595,7 @@
   <string name="vod_phone_category_menu">אפשרויות: %1$s</string>
   <string name="vod_phone_reorder_subtitle">השתמש בחצים כדי להזיז כותרים קדימה או אחורה, ואז שמור את הסדר של הקבוצה.</string>
   <string name="vod_category_still_loading">הקטגוריה עדיין בטעינה. ייתכן שחלק מהכותרים חסרים.</string>
+  <string name="cast_started_audio_converted">מעביר למכשיר המחובר. הטלפון ממיר את השמע כדי שהטלוויזיה תוכל לנגן אותו.</string>
+  <string name="cast_audio_conversion_failed">מעביר למכשיר המחובר, אבל הטלפון לא הצליח להמיר את השמע. ייתכן שהטלוויזיה תנגן ללא קול.</string>
+  <string name="cast_audio_conversion_stopped">הטלפון הפסיק להמיר את השמע עבור הטלוויזיה. כדי להחזיר את הקול, יש להעביר שוב.</string>
 </resources>

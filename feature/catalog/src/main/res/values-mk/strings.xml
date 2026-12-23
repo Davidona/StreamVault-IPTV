@@ -575,4 +575,7 @@
   <string name="vod_phone_category_menu">Опции: %1$s</string>
   <string name="vod_phone_reorder_subtitle">Со стрелките поместете ги насловите понапред или поназад, а потоа зачувајте го редоследот за оваа група.</string>
   <string name="vod_category_still_loading">Категоријата сè уште се вчитува. Некои наслови може да недостасуваат.</string>
+  <string name="cast_started_audio_converted">Пренесување на поврзаниот уред. Телефонот го конвертира звукот за телевизорот да може да го пушти.</string>
+  <string name="cast_audio_conversion_failed">Пренесување на поврзаниот уред, но телефонот не можеше да го конвертира звукот. Телевизорот можеби ќе го пушти без звук.</string>
+  <string name="cast_audio_conversion_stopped">Телефонот престана да го конвертира звукот за телевизорот. Пренесете повторно за да се врати звукот.</string>
 </resources>

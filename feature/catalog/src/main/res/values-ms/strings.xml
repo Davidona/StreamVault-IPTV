@@ -572,4 +572,7 @@
   <string name="vod_phone_category_menu">Pilihan: %1$s</string>
   <string name="vod_phone_reorder_subtitle">Gunakan anak panah untuk mengalihkan tajuk lebih awal atau lebih lewat, kemudian simpan susunan kumpulan ini.</string>
   <string name="vod_category_still_loading">Kategori ini masih dimuatkan. Sesetengah tajuk mungkin tiada.</string>
+  <string name="cast_started_audio_converted">Menghantar ke peranti yang disambungkan. Telefon anda menukar audio supaya TV dapat memainkannya.</string>
+  <string name="cast_audio_conversion_failed">Menghantar ke peranti yang disambungkan, tetapi telefon anda tidak dapat menukar audio. TV mungkin memainkannya tanpa bunyi.</string>
+  <string name="cast_audio_conversion_stopped">Telefon anda berhenti menukar audio untuk TV. Hantar sekali lagi untuk memulihkan bunyi.</string>
 </resources>
