@@ -305,10 +305,12 @@ fun PlayerScreen(
     val externalLaunchContext = androidx.compose.ui.platform.LocalContext.current
     val externalPlayerChooserTitle = stringResource(R.string.player_open_in_external_player)
     val launchExternalPlayer = remember(playbackPlatformHost, viewModel, externalLaunchContext) {
-        { url: String, showChooser: Boolean, fallbackToInternal: Boolean ->
+        { request: ExternalPlayerLaunchRequest, fallbackToInternal: Boolean ->
             val outcome = playbackPlatformHost?.launchExternalPlayer(
-                url = url,
-                chooserTitle = externalPlayerChooserTitle.takeIf { showChooser }
+                url = request.url,
+                chooserTitle = externalPlayerChooserTitle.takeIf { request.showChooser },
+                headers = request.headers,
+                title = request.title
             ) ?: ExternalPlayerLaunchOutcome.NO_HANDLER
             when (outcome) {
                 ExternalPlayerLaunchOutcome.LAUNCHED -> if (!fallbackToInternal) viewModel.pause()
@@ -339,18 +341,16 @@ fun PlayerScreen(
     LaunchedEffect(externalLaunchRequest) {
         val request = externalLaunchRequest ?: return@LaunchedEffect
         viewModel.consumeExternalLaunchRequest(request)
-        launchExternalPlayer(request.url, request.showChooser, true)
+        launchExternalPlayer(request, true)
     }
     val openExternalPlayerFromOverlay: (() -> Unit)? = playbackPlatformHost?.let {
         {
-            val url = viewModel.externalPlaybackUrl.value
-            if (isExternalPlayerLaunchableUrl(url)) {
-                // An explicit request from the overlay always lets the user pick the app unless
-                // the setting says to use the default one.
-                val showChooser = playerPreferences.externalPlaybackMode !=
-                    com.streamvault.domain.model.ExternalPlaybackMode.EXTERNAL_PLAYER
-                launchExternalPlayer(url, showChooser, false)
-            }
+            // An explicit request from the overlay always lets the user pick the app unless
+            // the setting says to use the default one.
+            val showChooser = playerPreferences.externalPlaybackMode !=
+                com.streamvault.domain.model.ExternalPlaybackMode.EXTERNAL_PLAYER
+            viewModel.externalLaunchRequestFromOverlay(showChooser)?.let { launchExternalPlayer(it, false) }
+            Unit
         }
     }
 

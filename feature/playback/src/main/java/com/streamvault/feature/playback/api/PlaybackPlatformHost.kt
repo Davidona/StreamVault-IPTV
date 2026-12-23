@@ -57,6 +57,13 @@ interface PlaybackPlatformHost {
     /**
      * Opens [url] in an external player app. When [chooserTitle] is non-null the Android app
      * chooser is shown with that title instead of launching the default handler directly.
+     * [headers] and [title] are passed on for players that read them. Headers can hold
+     * credentials, so they must not be logged.
      */
-    fun launchExternalPlayer(url: String, chooserTitle: String?): ExternalPlayerLaunchOutcome
+    fun launchExternalPlayer(
+        url: String,
+        chooserTitle: String?,
+        headers: Map<String, String> = emptyMap(),
+        title: String? = null
+    ): ExternalPlayerLaunchOutcome
 }

@@ -80,6 +80,20 @@ class ExternalPlayerLauncherTest {
         }
     }
 
+    @Test
+    fun `headers and title travel as extras`() {
+        val intent = checkNotNull(ExternalPlayerLauncher.buildExternalPlayerIntent(
+            "http://example.com/stream.ts",
+            headers = mapOf("User-Agent" to "Box/1", "Referer" to "http://example.com/"),
+            title = "News",
+        ))
+
+        assertThat(intent.getStringArrayExtra("headers"))
+            .asList().containsExactly("User-Agent", "Box/1", "Referer", "http://example.com/").inOrder()
+        assertThat(intent.getStringExtra("User-Agent")).isEqualTo("Box/1")
+        assertThat(intent.getStringExtra("title")).isEqualTo("News")
+    }
+
     private val own = ComponentName("com.streamvault.app", "com.streamvault.app.MainActivity")
     private val vlc = ComponentName("org.videolan.vlc", "org.videolan.vlc.Player")
     private val mx = ComponentName("com.mxtech.videoplayer.ad", "com.mxtech.videoplayer.ad.Player")

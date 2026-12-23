@@ -287,6 +287,7 @@ class PlayerViewModel @Inject constructor(
     internal val externalLaunchRequest: StateFlow<ExternalPlayerLaunchRequest?> = _externalLaunchRequest.asStateFlow()
     /** Set once an external launch could not happen so later re-preparations stay internal. */
     private var internalPlaybackForced = false
+    private var drmKeptInternalVersion = -1L
     private val _externalPlaybackUrl = MutableStateFlow("")
     val externalPlaybackUrl: StateFlow<String> = _externalPlaybackUrl.asStateFlow()
     private val _playbackResolutionUiState = MutableStateFlow<PlaybackResolutionUiState>(
@@ -1869,14 +1870,36 @@ class PlayerViewModel @Inject constructor(
             }
             maybeStartLiveTimeshift(success.streamInfo)
         } else {
-            _externalLaunchRequest.value = ExternalPlayerLaunchRequest(
-                url = success.streamInfo.url.trim(),
-                showChooser = externalMode.showsExternalPlayerChooser(),
-                requestVersion = requestVersion
+            _externalLaunchRequest.value = buildExternalLaunchRequest(
+                url = success.streamInfo.url,
+                showChooser = externalMode.showsExternalPlayerChooser()
             )
+        }
+        if (deferToExternal && success.streamInfo.drmInfo != null && drmKeptInternalVersion != requestVersion) {
+            drmKeptInternalVersion = requestVersion
+            showPlayerNotice(message = appContext.getString(R.string.player_external_player_drm_internal))
         }
         return true
     }
+
+    /** For the overlay's button: null, with a notice, when the stream on screen has to stay here. */
+    internal fun externalLaunchRequestFromOverlay(showChooser: Boolean): ExternalPlayerLaunchRequest? {
+        val url = externalPlaybackUrl.value
+        if (!isExternalPlayerLaunchableUrl(url)) return null
+        if (currentResolvedStreamInfo?.drmInfo != null) {
+            showPlayerNotice(message = appContext.getString(R.string.player_external_player_drm_internal))
+            return null
+        }
+        return buildExternalLaunchRequest(url, showChooser)
+    }
+
+    private fun buildExternalLaunchRequest(url: String, showChooser: Boolean) = ExternalPlayerLaunchRequest(
+        url = url.trim(),
+        showChooser = showChooser,
+        requestVersion = prepareRequestVersion,
+        headers = externalPlayerHeaders(currentResolvedStreamInfo),
+        title = playbackTitleFlow.value.ifBlank { currentResolvedStreamInfo?.title.orEmpty() }
+    )
 
     internal fun consumeExternalLaunchRequest(request: ExternalPlayerLaunchRequest) {
         _externalLaunchRequest.compareAndSet(request, null)

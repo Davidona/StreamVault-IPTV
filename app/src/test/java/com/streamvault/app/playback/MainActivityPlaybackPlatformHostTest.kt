@@ -99,7 +99,12 @@ class MainActivityPlaybackPlatformHostTest {
             keepScreenOnValues += enabled
         }
 
-        override fun launchExternalPlayer(url: String, chooserTitle: String?): ExternalPlayerLaunchOutcome {
+        override fun launchExternalPlayer(
+            url: String,
+            chooserTitle: String?,
+            headers: Map<String, String>,
+            title: String?
+        ): ExternalPlayerLaunchOutcome {
             externalPlayerLaunches += url to chooserTitle
             return externalPlayerOutcome
         }

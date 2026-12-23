@@ -51,9 +51,16 @@ object ExternalPlayerLauncher {
      * invalid, blank, or uses a non-whitelisted scheme.
      *
      * @param url the stream URL to play in an external player
+     * @param headers request headers, passed in the "headers" name/value array that MX Player and
+     *   players following it read, plus a "User-Agent" extra
+     * @param title   shown by players that read the "title" extra (VLC, MX Player, Just Player)
      * @return a configured [Intent] or `null` if the URL is not acceptable
      */
-    fun buildExternalPlayerIntent(url: String): Intent? {
+    fun buildExternalPlayerIntent(
+        url: String,
+        headers: Map<String, String> = emptyMap(),
+        title: String? = null,
+    ): Intent? {
         val trimmed = url.trim()
 
         // Reject blank / empty URLs
@@ -72,6 +79,12 @@ object ExternalPlayerLauncher {
             // Downloads and recordings are content URIs the other app can't open without this.
             if (parsed.scheme.equals("content", ignoreCase = true)) {
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            if (!title.isNullOrBlank()) putExtra("title", title)
+            if (headers.isNotEmpty()) {
+                putExtra("headers", headers.flatMap { listOf(it.key, it.value) }.toTypedArray())
+                headers.entries.firstOrNull { it.key.equals("User-Agent", ignoreCase = true) }
+                    ?.let { putExtra("User-Agent", it.value) }
             }
         }
     }
@@ -95,11 +108,17 @@ object ExternalPlayerLauncher {
      * @param url     the stream URL to play in an external player
      * @return the launch result indicating success or the specific failure mode
      */
-    fun launch(context: Context, url: String, chooserTitle: String? = null): ExternalPlayerLaunchResult {
+    fun launch(
+        context: Context,
+        url: String,
+        chooserTitle: String? = null,
+        headers: Map<String, String> = emptyMap(),
+        title: String? = null,
+    ): ExternalPlayerLaunchResult {
         val trimmed = url.trim()
 
         // 1. Build the intent; reject invalid URLs
-        val intent = buildExternalPlayerIntent(trimmed)
+        val intent = buildExternalPlayerIntent(trimmed, headers, title)
         if (intent == null) {
             return ExternalPlayerLaunchResult.InvalidUrl(
                 rawUrl = url,
@@ -143,15 +162,13 @@ object ExternalPlayerLauncher {
         } catch (e: ActivityNotFoundException) {
             Log.w(
                 "ExternalPlayerLauncher",
-                "No activity found to handle external player for: $url",
-                e,
+                "No activity found to handle the external player intent",
             )
             ExternalPlayerLaunchResult.NoHandler(url = url)
         } catch (e: RuntimeException) {
             Log.e(
                 "ExternalPlayerLauncher",
-                "Failed to launch external player for: $url",
-                e,
+                "Failed to launch external player: ${e.javaClass.simpleName}",
             )
             ExternalPlayerLaunchResult.Failed(url = url, errorMessage = e.message ?: "Unknown runtime error")
         }

@@ -2,6 +2,7 @@
 <resources>
     <string name="player_external_player_not_found_internal">No external player found. Playing internally.</string>
     <string name="player_external_player_failed_internal">The external player couldn\'t be opened. Playing internally.</string>
+    <string name="player_external_player_drm_internal">This protected stream can only play inside the app.</string>
     <string name="player_external_player_not_found">No external player found.</string>
     <string name="player_external_player_failed">The external player couldn\'t be opened.</string>
 </resources>

@@ -62,8 +62,13 @@ class MainActivityPlaybackPlatformHost internal constructor(
     override val backgroundPlaybackStopRequests: Flow<Unit>
         get() = operations.backgroundPlaybackStopRequests
 
-    override fun launchExternalPlayer(url: String, chooserTitle: String?): ExternalPlayerLaunchOutcome =
-        operations.launchExternalPlayer(url, chooserTitle)
+    override fun launchExternalPlayer(
+        url: String,
+        chooserTitle: String?,
+        headers: Map<String, String>,
+        title: String?
+    ): ExternalPlayerLaunchOutcome =
+        operations.launchExternalPlayer(url, chooserTitle, headers, title)
 }
 
 internal interface MainActivityPlaybackPlatformOperations {
@@ -86,7 +91,12 @@ internal interface MainActivityPlaybackPlatformOperations {
     val backgroundPlaybackStopRequests: Flow<Unit>
         get() = emptyFlow()
 
-    fun launchExternalPlayer(url: String, chooserTitle: String?): ExternalPlayerLaunchOutcome
+    fun launchExternalPlayer(
+        url: String,
+        chooserTitle: String?,
+        headers: Map<String, String>,
+        title: String?
+    ): ExternalPlayerLaunchOutcome
 }
 
 private class MainActivityPlaybackPlatformActivity(
@@ -135,8 +145,13 @@ private class MainActivityPlaybackPlatformActivity(
     override val backgroundPlaybackStopRequests: Flow<Unit>
         get() = BackgroundPlaybackService.stopRequests
 
-    override fun launchExternalPlayer(url: String, chooserTitle: String?): ExternalPlayerLaunchOutcome =
-        when (ExternalPlayerLauncher.launch(activity, url, chooserTitle)) {
+    override fun launchExternalPlayer(
+        url: String,
+        chooserTitle: String?,
+        headers: Map<String, String>,
+        title: String?
+    ): ExternalPlayerLaunchOutcome =
+        when (ExternalPlayerLauncher.launch(activity, url, chooserTitle, headers, title)) {
             is ExternalPlayerLaunchResult.Success -> ExternalPlayerLaunchOutcome.LAUNCHED
             is ExternalPlayerLaunchResult.InvalidUrl -> ExternalPlayerLaunchOutcome.INVALID_URL
             is ExternalPlayerLaunchResult.NoHandler -> ExternalPlayerLaunchOutcome.NO_HANDLER

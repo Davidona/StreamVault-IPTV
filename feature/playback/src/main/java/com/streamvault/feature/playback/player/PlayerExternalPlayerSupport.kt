@@ -1,13 +1,28 @@
 package com.streamvault.feature.playback.player
 
 import com.streamvault.domain.model.ExternalPlaybackMode
+import com.streamvault.domain.model.StreamInfo
 
 /** A resolved stream the screen should hand to an external player app. */
 internal data class ExternalPlayerLaunchRequest(
     val url: String,
     val showChooser: Boolean,
-    val requestVersion: Long
+    val requestVersion: Long,
+    /** May hold credentials: handed to the chosen player, never logged. */
+    val headers: Map<String, String> = emptyMap(),
+    val title: String? = null
 )
+
+/** Another app gets no licence or keys, so DRM streams stay in the internal player. */
+internal fun canHandToExternalPlayer(streamInfo: StreamInfo): Boolean =
+    streamInfo.drmInfo == null && isExternalPlayerLaunchableUrl(streamInfo.url)
+
+/** The request headers the internal player would send for [streamInfo]. */
+internal fun externalPlayerHeaders(streamInfo: StreamInfo?): Map<String, String> {
+    val headers = streamInfo?.headers.orEmpty()
+    val userAgent = streamInfo?.userAgent?.takeIf(String::isNotBlank) ?: return headers
+    return headers.filterKeys { !it.equals("User-Agent", ignoreCase = true) } + ("User-Agent" to userAgent)
+}
 
 /** Only plain http(s) streams are handed to other apps from the player. */
 internal fun isExternalPlayerLaunchableUrl(url: String?): Boolean {

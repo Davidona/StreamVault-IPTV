@@ -2,6 +2,7 @@
 <resources>
     <string name="player_external_player_not_found_internal">لم يتم العثور على مشغّل خارجي. جارٍ التشغيل داخل التطبيق.</string>
     <string name="player_external_player_failed_internal">تعذّر فتح المشغّل الخارجي. جارٍ التشغيل داخل التطبيق.</string>
+    <string name="player_external_player_drm_internal">لا يمكن تشغيل هذا البث المحمي إلا داخل التطبيق.</string>
     <string name="player_external_player_not_found">لم يتم العثور على مشغّل خارجي.</string>
     <string name="player_external_player_failed">تعذّر فتح المشغّل الخارجي.</string>
 </resources>

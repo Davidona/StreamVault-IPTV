@@ -179,7 +179,7 @@ class PlayerPreparationCoordinator @Inject constructor(
         if (!isCurrent()) return null
 
         val engine = playerEngineCoordinator.currentEngine
-        if (request.deferEngineToExternalPlayer && isExternalPlayerLaunchableUrl(preparedStreamInfo.url)) {
+        if (request.deferEngineToExternalPlayer && canHandToExternalPlayer(preparedStreamInfo)) {
             engine.stopLiveTimeshift()
             engine.stop()
             return Result.Success(

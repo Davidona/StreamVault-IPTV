@@ -1,7 +1,10 @@
 package com.streamvault.feature.playback.player
 
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.domain.model.DrmInfo
+import com.streamvault.domain.model.DrmScheme
 import com.streamvault.domain.model.ExternalPlaybackMode
+import com.streamvault.domain.model.StreamInfo
 import org.junit.Test
 
 class PlayerExternalPlayerSupportTest {
@@ -18,6 +21,26 @@ class PlayerExternalPlayerSupportTest {
         assertThat(isExternalPlayerLaunchableUrl("  ")).isFalse()
         assertThat(isExternalPlayerLaunchableUrl("xtream://provider/live/1")).isFalse()
         assertThat(isExternalPlayerLaunchableUrl("file:///sdcard/a.mp4")).isFalse()
+    }
+
+    @Test
+    fun `drm streams stay in the app`() {
+        val url = "https://example.com/a.mpd"
+        assertThat(canHandToExternalPlayer(StreamInfo(url = url))).isTrue()
+        assertThat(canHandToExternalPlayer(StreamInfo(url = url, drmInfo = DrmInfo(DrmScheme.WIDEVINE, useManifestLicenseUrl = true)))).isFalse()
+        assertThat(canHandToExternalPlayer(StreamInfo(url = "rtsp://example.com/live"))).isFalse()
+    }
+
+    @Test
+    fun `the stream's user agent replaces a header of the same name`() {
+        val streamInfo = StreamInfo(
+            url = "https://example.com/a.ts",
+            headers = mapOf("user-agent" to "old", "Referer" to "r"),
+            userAgent = "Box/1"
+        )
+
+        assertThat(externalPlayerHeaders(streamInfo)).containsExactly("Referer", "r", "User-Agent", "Box/1")
+        assertThat(externalPlayerHeaders(null)).isEmpty()
     }
 
     @Test

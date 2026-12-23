@@ -2,6 +2,7 @@
 <resources>
     <string name="player_external_player_not_found_internal">Nenašiel sa žiadny externý prehrávač. Prehrávanie vo vstavanom prehrávači.</string>
     <string name="player_external_player_failed_internal">Externý prehrávač sa nepodarilo otvoriť. Prehrávanie vo vstavanom prehrávači.</string>
+    <string name="player_external_player_drm_internal">Tento chránený stream možno prehrať iba v aplikácii.</string>
     <string name="player_external_player_not_found">Nenašiel sa žiadny externý prehrávač.</string>
     <string name="player_external_player_failed">Externý prehrávač sa nepodarilo otvoriť.</string>
 </resources>
