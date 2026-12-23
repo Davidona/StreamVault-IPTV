@@ -269,6 +269,7 @@ All notable product changes are recorded in this document.
 - If the app's data file gets damaged, a copy is now kept and a message tells you to import a backup, instead of the app silently starting empty.
 - Adding a provider you already have no longer resets its advanced settings or turns switched-off sections back on; only what you fill in changes.
 - The featured card on Movies and Series no longer stalls or crashes on very large libraries when set to Recently added, Latest release, Random or For you.
+- Typing in the Multiview channel picker no longer lags with very large channel lists.
 
 ## [1.3.0]
 

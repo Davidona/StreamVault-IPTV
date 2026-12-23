@@ -34,6 +34,8 @@ import com.streamvault.player.PlayerError
 import com.streamvault.player.audio.PlayerAudioFocusController
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -69,6 +71,7 @@ class MultiViewViewModel @Inject constructor(
     
     private var borderHideJob: kotlinx.coroutines.Job? = null
     private var telemetryJob: kotlinx.coroutines.Job? = null
+    private var pickerSearchJob: kotlinx.coroutines.Job? = null
     private var pinnedAudioSlotIndex: Int? = null
     private val detectedTier: DevicePerformanceTier by lazy { detectDeviceTier() }
     /** Concurrent hardware decoders the device supports; computed once. */
@@ -868,12 +871,27 @@ class MultiViewViewModel @Inject constructor(
     }
 
     fun updatePickerSearch(query: String) {
+        pickerSearchJob?.cancel()
         val state = _uiState.value.pickerState
-        val filtered = if (query.isBlank()) state.channels
-            else state.channels.filter { it.name.contains(query, ignoreCase = true) }
+        val channels = state.channels
         _uiState.value = _uiState.value.copy(
-            pickerState = state.copy(searchQuery = query, filteredChannels = filtered)
+            pickerState = state.copy(
+                searchQuery = query,
+                filteredChannels = if (query.isBlank()) channels else state.filteredChannels
+            )
         )
+        if (query.isBlank()) return
+        // A big list takes long enough to filter that typing would stutter on the main thread.
+        pickerSearchJob = viewModelScope.launch {
+            val filtered = withContext(Dispatchers.Default) {
+                channels.filter { it.name.contains(query, ignoreCase = true) }
+            }
+            val current = _uiState.value.pickerState
+            // The picker may have moved to another category meanwhile.
+            if (current.searchQuery == query && current.channels === channels) {
+                _uiState.value = _uiState.value.copy(pickerState = current.copy(filteredChannels = filtered))
+            }
+        }
     }
 
     fun backToPickerCategories() {
