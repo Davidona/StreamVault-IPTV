@@ -418,6 +418,7 @@ All notable product changes are recorded in this document.
 - When switching to another version of a movie fails, you now get a message and the app no longer preselects the broken version next time.
 - The Trailer button now shows a message if nothing on your device can open it, and no longer appears for broken trailer values.
 - If your start screen is Stremio add-ons, pressing Back no longer closes the app without warning.
+- Going back no longer lands on Live TV or the Guide after your provider's section has been turned off.
 
 ## [1.3.0]
 
