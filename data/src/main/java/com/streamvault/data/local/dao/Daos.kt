@@ -3889,6 +3889,9 @@ interface CategoryDao {
     @Query("DELETE FROM categories WHERE provider_id = :providerId AND type = :type")
     suspend fun deleteByProviderAndType(providerId: Long, type: String)
 
+    @Query("DELETE FROM categories WHERE provider_id = :providerId AND type = :type AND is_user_protected = 0")
+    suspend fun deleteUnlockedByProviderAndType(providerId: Long, type: String)
+
     @Query("DELETE FROM categories WHERE id IN (:ids)")
     suspend fun deleteByIds(ids: List<Long>)
 

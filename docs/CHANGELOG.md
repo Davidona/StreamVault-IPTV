@@ -505,6 +505,7 @@ All notable product changes are recorded in this document.
 - In Movies and Series, a search with most categories hidden now keeps loading the visible matches instead of stopping early.
 - A paused live channel with rewind on no longer keeps downloading for long after you leave the app; it stops after about five minutes and keeps what it had buffered.
 - On some live channels with rewind on, pressing Go to live no longer ends in a playback error.
+- A Stalker portal that changes how it lists films and series no longer removes the parental locks on those categories.
 
 ## [1.3.0]
 
