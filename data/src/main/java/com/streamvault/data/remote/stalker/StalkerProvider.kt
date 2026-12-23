@@ -1212,6 +1212,11 @@ internal companion object {
                 var candidateIndex = 0
                 var vodFileFallbackAttempted = false
                 var vodFileFallbackCandidatesAdded = false
+                // A temporary-link or load-balanced channel needs a fresh link even when its command
+                // already names a real host, so create_link is asked first for those.
+                val linkRequired = descriptor.capabilities.usesTemporaryLinks ||
+                    descriptor.capabilities.useLoadBalancing
+                var directFallback: StalkerPlaybackInfo? = null
                 fun adapterFor(variant: StalkerCommandVariant) =
                     resolveStalkerPlaybackAdapter(
                         descriptor = descriptor,
@@ -1276,31 +1281,31 @@ internal companion object {
                         )
                         else -> listOfNotNull(directUrl)
                     }
-                    directCandidates
-                        .firstOrNull { candidate ->
-                            adapter.allowsDirectBypass(variant) &&
-                                shouldBypassCreateLink(kind, candidate)
-                        }
-?.let { candidate ->
+                    val bypassUrl = directCandidates.firstOrNull { candidate ->
+                        adapter.allowsDirectBypass(variant) && shouldBypassCreateLink(kind, candidate)
+                    }
+                    fun directPlaybackInfo(url: String) = buildResolvedPlaybackInfo(
+                        session = session,
+                        profile = profile,
+                        adapter = adapter,
+                        resolvedUrl = url,
+                        kind = kind,
+                        descriptor = descriptor,
+                        userAgent = resolveDirectPlaybackUserAgent(profile)
+                    )
+                    if (bypassUrl != null) {
+                        if (!linkRequired) {
                             Log.d(
                                 TAG,
                                 "Resolved direct Stalker playback provider=$providerId kind=${kind.name} mode=${adapter.adapterMode.name} " +
                                     "candidateMode=${variant.playbackMode.name} endpoint=${effectiveArchiveEndpointPreference(kind, session).name}"
                             )
-                            return Result.success(
-                                buildResolvedPlaybackInfo(
-                                    session = session,
-                                    profile = profile,
-                                    adapter = adapter,
-                                    resolvedUrl = candidate,
-                                    kind = kind,
-                                    descriptor = descriptor,
-                                    userAgent = resolveDirectPlaybackUserAgent(profile)
-                                )
-                            )
+                            return Result.success(directPlaybackInfo(bypassUrl))
                         }
+                        if (directFallback == null) directFallback = directPlaybackInfo(bypassUrl)
+                    }
 
-                    if (!adapter.requiresCreateLink(variant)) {
+                    if (!linkRequired && !adapter.requiresCreateLink(variant)) {
                         lastError = Result.error("This portal requires a different playback path than the default command.")
                         continue
                     }
@@ -1401,7 +1406,9 @@ is Result.Success -> {
                                         is Result.Loading -> Unit
                                     }
                                 }
-                                if (variant.sourceKey == VOD_FILE_SOURCE_KEY || vodFileFallbackCandidatesAdded) {
+                                if (variant.sourceKey == VOD_FILE_SOURCE_KEY || vodFileFallbackCandidatesAdded ||
+                                    directFallback != null
+                                ) {
                                     continue
                                 }
                                 val message = linkResult.message.takeIf(String::isNotBlank)
@@ -1437,7 +1444,7 @@ is Result.Success -> {
                     isAuthorizationFailure(lastError?.message.orEmpty(), lastError?.exception)
                 ) {
                     invalidateIfCurrent(session.token)
-                    return resolvePlaybackInfoInternal(
+                    val renewed = resolvePlaybackInfoInternal(
                         kind = kind,
                         descriptor = descriptor,
                         seriesNumber = seriesNumber,
@@ -1446,6 +1453,13 @@ is Result.Success -> {
                         allowRebootstrap = false,
                         portalArchiveItemId = portalArchiveItemId
                     )
+                    val fallback = directFallback
+                    return if (renewed is Result.Error && fallback != null) Result.success(fallback) else renewed
+                }
+
+                directFallback?.let { fallback ->
+                    Log.d(TAG, "Stalker create_link failed, using the direct address provider=$providerId kind=${kind.name}")
+                    return Result.success(fallback)
                 }
 
                 var setupDetail: ProviderSetupDetail? = null

@@ -2684,6 +2684,76 @@ class StalkerProviderTest {
         assertThat(success.data.url).isEqualTo("http://cdn.example.com/live/stream.ts")
     }
 
+    @Test
+    fun resolvePlaybackInfo_asks_create_link_first_for_a_flagged_channel_with_a_real_host() = runTest {
+        listOf(
+            StalkerPortalCapabilities(useHttpTemporaryLink = true),
+            StalkerPortalCapabilities(useLoadBalancing = true)
+        ).forEachIndexed { index, capabilities ->
+            val api = FakeStalkerApiService(
+                profile = StalkerProviderProfile(accountName = "Room"),
+                createLinkUrl = "http://edge.example.com/token/$index.ts"
+            )
+
+            val result = linkTestProvider(api).resolvePlaybackInfo(
+                kind = StalkerStreamKind.LIVE,
+                descriptor = checkNotNull(
+                    buildStalkerPlaybackDescriptor(
+                        primaryCmd = "ffmpeg http://stream.example.com:8080/flagged$index",
+                        capabilities = capabilities
+                    )
+                )
+            )
+
+            assertThat(api.createLinkCalls).isEqualTo(1)
+            assertThat((result as Result.Success).data.url).isEqualTo("http://edge.example.com/token/$index.ts")
+        }
+    }
+
+    @Test
+    fun resolvePlaybackInfo_plays_the_direct_address_when_create_link_fails_for_a_flagged_channel() = runTest {
+        val api = FakeStalkerApiService(
+            profile = StalkerProviderProfile(accountName = "Room"),
+            createLinkResultQueue = ArrayDeque(listOf(Result.error("link_fault")))
+        )
+
+        val result = linkTestProvider(api).resolvePlaybackInfo(
+            kind = StalkerStreamKind.LIVE,
+            descriptor = checkNotNull(
+                buildStalkerPlaybackDescriptor(
+                    primaryCmd = "ffmpeg http://stream.example.com:8080/fallback",
+                    capabilities = StalkerPortalCapabilities(useLoadBalancing = true)
+                )
+            )
+        )
+
+        assertThat(api.createLinkCalls).isEqualTo(1)
+        assertThat((result as Result.Success).data.url).isEqualTo("http://stream.example.com:8080/fallback")
+    }
+
+    @Test
+    fun resolvePlaybackInfo_keeps_an_unflagged_channel_with_a_real_host_direct() = runTest {
+        val api = FakeStalkerApiService(profile = StalkerProviderProfile(accountName = "Room"))
+
+        val result = linkTestProvider(api).resolvePlaybackInfo(
+            kind = StalkerStreamKind.LIVE,
+            cmd = "ffmpeg http://stream.example.com:8080/unflagged"
+        )
+
+        assertThat(api.createLinkCalls).isEqualTo(0)
+        assertThat((result as Result.Success).data.url).isEqualTo("http://stream.example.com:8080/unflagged")
+    }
+
+    private fun linkTestProvider(api: StalkerApiService) = StalkerProvider(
+        providerId = 7,
+        api = api,
+        portalUrl = "https://portal.example.com/c/",
+        macAddress = "00:1A:79:12:34:56",
+        deviceProfile = "MAG322",
+        timezone = "UTC",
+        locale = "en"
+    )
+
     private object DirectTransactionRunner : DatabaseTransactionRunner {
         override suspend fun <T> inTransaction(block: suspend () -> T): T = block()
     }
