@@ -305,4 +305,5 @@
     <string name="background_playback_channel_name">Avspilling i bakgrunnen</string>
     <string name="background_playback_notification_text">Spiller av i bakgrunnen</string>
     <string name="background_playback_notification_stop">Stopp</string>
+    <string name="external_file_unsupported">StreamVault kan ikke åpne denne filen. Appen åpner spillelister og StreamVault-sikkerhetskopier.</string>
 </resources>

@@ -305,4 +305,5 @@
     <string name="background_playback_channel_name">Фоновое воспроизведение</string>
     <string name="background_playback_notification_text">Воспроизведение в фоновом режиме</string>
     <string name="background_playback_notification_stop">Стоп</string>
+    <string name="external_file_unsupported">StreamVault не может открыть этот файл. Приложение открывает плейлисты и резервные копии StreamVault.</string>
 </resources>

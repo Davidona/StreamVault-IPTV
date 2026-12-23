@@ -400,6 +400,7 @@ internal fun ExternalNavigationRequest.toNavigationCommand(): NavigationCommand?
         destination = AppDestination.ProviderSetup(importUri = uri),
         options = NavigationOptions(launchSingleTop = true)
     )
+    is ExternalNavigationRequest.UnsupportedFile -> null // Only a notice; MainActivity shows it.
     is ExternalNavigationRequest.ImportBackup -> NavigationCommand.Navigate(
         destination = AppDestination.Settings(backupUri = uri),
         options = NavigationOptions(launchSingleTop = true)

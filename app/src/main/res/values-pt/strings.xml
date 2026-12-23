@@ -305,4 +305,5 @@
     <string name="background_playback_channel_name">Reprodução em segundo plano</string>
     <string name="background_playback_notification_text">A reproduzir em segundo plano</string>
     <string name="background_playback_notification_stop">Parar</string>
+    <string name="external_file_unsupported">O StreamVault não consegue abrir este arquivo. Ele abre playlists e backups do StreamVault.</string>
 </resources>

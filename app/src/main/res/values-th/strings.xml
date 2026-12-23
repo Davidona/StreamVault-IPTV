@@ -358,4 +358,5 @@
     <string name="background_playback_channel_name">การเล่นในเบื้องหลัง</string>
     <string name="background_playback_notification_text">กำลังเล่นในเบื้องหลัง</string>
     <string name="background_playback_notification_stop">หยุด</string>
+    <string name="external_file_unsupported">StreamVault เปิดไฟล์นี้ไม่ได้ เปิดได้เฉพาะเพลย์ลิสต์และไฟล์สำรองของ StreamVault</string>
 </resources>

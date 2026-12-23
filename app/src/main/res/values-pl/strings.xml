@@ -305,4 +305,5 @@
     <string name="background_playback_channel_name">Odtwarzanie w tle</string>
     <string name="background_playback_notification_text">Odtwarzanie w tle</string>
     <string name="background_playback_notification_stop">Zatrzymaj</string>
+    <string name="external_file_unsupported">StreamVault nie może otworzyć tego pliku. Otwiera listy odtwarzania i kopie zapasowe StreamVault.</string>
 </resources>

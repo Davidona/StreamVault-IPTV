@@ -358,4 +358,5 @@
     <string name="background_playback_channel_name">Reprodukcija u pozadini</string>
     <string name="background_playback_notification_text">Reprodukcija u pozadini</string>
     <string name="background_playback_notification_stop">Zaustavi</string>
+    <string name="external_file_unsupported">StreamVault ne može otvoriti ovu datoteku. Otvara popise za reprodukciju i sigurnosne kopije StreamVaulta.</string>
 </resources>

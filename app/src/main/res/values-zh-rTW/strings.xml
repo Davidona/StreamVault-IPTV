@@ -327,4 +327,5 @@
     <string name="background_playback_channel_name">背景播放</string>
     <string name="background_playback_notification_text">正在背景播放</string>
     <string name="background_playback_notification_stop">停止</string>
+    <string name="external_file_unsupported">StreamVault 無法開啟這個檔案。它可以開啟播放清單和 StreamVault 備份。</string>
 </resources>

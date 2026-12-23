@@ -305,4 +305,5 @@
     <string name="background_playback_channel_name">백그라운드 재생</string>
     <string name="background_playback_notification_text">백그라운드에서 재생 중</string>
     <string name="background_playback_notification_stop">중지</string>
+    <string name="external_file_unsupported">StreamVault에서 이 파일을 열 수 없습니다. 재생목록과 StreamVault 백업을 열 수 있습니다.</string>
 </resources>

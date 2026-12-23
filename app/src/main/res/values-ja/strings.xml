@@ -306,4 +306,5 @@
     <string name="background_playback_channel_name">バックグラウンド再生</string>
     <string name="background_playback_notification_text">バックグラウンドで再生中</string>
     <string name="background_playback_notification_stop">停止</string>
+    <string name="external_file_unsupported">StreamVault はこのファイルを開けません。開けるのはプレイリストと StreamVault のバックアップです。</string>
 </resources>

@@ -317,4 +317,5 @@
     <string name="background_playback_channel_name">Lecture en arrière-plan</string>
     <string name="background_playback_notification_text">Lecture en arrière-plan</string>
     <string name="background_playback_notification_stop">Arrêter</string>
+    <string name="external_file_unsupported">StreamVault ne peut pas ouvrir ce fichier. Il ouvre les listes de lecture et les sauvegardes StreamVault.</string>
 </resources>

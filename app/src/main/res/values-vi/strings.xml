@@ -305,4 +305,5 @@
     <string name="background_playback_channel_name">Phát ở chế độ nền</string>
     <string name="background_playback_notification_text">Đang phát ở chế độ nền</string>
     <string name="background_playback_notification_stop">Dừng</string>
+    <string name="external_file_unsupported">StreamVault không mở được tệp này. Ứng dụng mở danh sách phát và bản sao lưu StreamVault.</string>
 </resources>

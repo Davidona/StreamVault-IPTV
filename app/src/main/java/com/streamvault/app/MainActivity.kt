@@ -716,6 +716,14 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
         externalIntentParseJob = lifecycleScope.launch {
             previous?.join()
             val request = externalNavigationRequestParser.parseOffMainThread(intent) ?: return@launch
+            if (request == ExternalNavigationRequest.UnsupportedFile) {
+                android.widget.Toast.makeText(
+                    this@MainActivity,
+                    R.string.external_file_unsupported,
+                    android.widget.Toast.LENGTH_LONG
+                ).show()
+                return@launch
+            }
             pendingExternalNavigationRequests += request
             dispatchPendingExternalNavigationRequests()
         }

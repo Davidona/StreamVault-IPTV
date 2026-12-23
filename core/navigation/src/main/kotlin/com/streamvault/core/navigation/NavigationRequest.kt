@@ -10,6 +10,8 @@ sealed interface ExternalNavigationRequest : Serializable {
     data class Destination(val destination: AppDestination) : ExternalNavigationRequest
     data class ImportM3u(val uri: String) : ExternalNavigationRequest
     data class ImportBackup(val uri: String) : ExternalNavigationRequest
+    /** An opened or shared file that is neither a playlist nor a backup. */
+    data object UnsupportedFile : ExternalNavigationRequest
 }
 
 data class NavigationOptions(
