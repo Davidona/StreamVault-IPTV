@@ -49,6 +49,11 @@ class PlayerTimeshiftCoordinator @Inject constructor(
             return
         }
 
+        // The saved setting arrives before a stream is ready. A capture started then runs on the main
+        // engine with its own provider connection, and nothing stops it when a preview engine takes over.
+        // Preparing or adopting a stream starts rewind itself.
+        if (request.streamInfoOverride == null && request.currentResolvedStreamInfo == null) return
+
         val streamInfo = resolveTimeshiftStreamInfo(
             streamInfoOverride = request.streamInfoOverride,
             currentResolvedStreamInfo = request.currentResolvedStreamInfo,

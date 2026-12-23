@@ -122,6 +122,29 @@ class PlayerTimeshiftCoordinatorTest {
     }
 
     @Test
+    fun `rewind does not start before a stream is ready`() {
+        val engine = engine()
+        val coordinator = PlayerTimeshiftCoordinator(PlayerEngineCoordinator(engine))
+
+        coordinator.startOrStop(
+            request = disabledLiveRequest().copy(
+                enabled = true,
+                config = TimeshiftConfig(enabled = true),
+                streamInfoOverride = null,
+                currentStreamUrl = "https://provider.example/live.ts"
+            ),
+            onUnavailable = {},
+            onPreparing = {}
+        )
+
+        verify(engine, never()).startLiveTimeshift(
+            org.mockito.kotlin.any(),
+            org.mockito.kotlin.any(),
+            org.mockito.kotlin.any()
+        )
+    }
+
+    @Test
     fun `switching rewind off while behind live returns to live before detaching`() {
         val engine = engine(LiveTimeshiftState(supported = true, currentOffsetFromLiveMs = 30_000L))
         val coordinator = PlayerTimeshiftCoordinator(PlayerEngineCoordinator(engine))
