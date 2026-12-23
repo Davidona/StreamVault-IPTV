@@ -191,6 +191,8 @@ internal class CombinedVodFanOut<T>(
         base: (LibraryBrowseQuery) -> Flow<PagedResult<T>>,
         /** Combined category ids hidden in this source; each member's page and count leave its own out. */
         hiddenCombinedIds: Set<Long> = emptySet(),
+        /** For items that do not carry their own watch time. */
+        lastWatchedAt: (T) -> Long = fields.lastWatchedAt,
     ): PagedResult<T> {
         val scopeId = query.providerId
         val categoryId = query.categoryId
@@ -215,7 +217,7 @@ internal class CombinedVodFanOut<T>(
                 async { base(memberQuery).first() }
             }.awaitAll()
         }
-        val merged = merge(query, pages.flatMap { it.items })
+        val merged = merge(query, pages.flatMap { it.items }, lastWatchedAt)
         return PagedResult(
             items = merged.drop(query.offset).take(query.limit),
             totalCount = pages.sumOf { it.totalCount },
@@ -226,14 +228,18 @@ internal class CombinedVodFanOut<T>(
     }
 
     /** Merges member results in the order each member's query used. */
-    fun merge(query: LibraryBrowseQuery, items: List<T>): List<T> {
+    private fun merge(query: LibraryBrowseQuery, items: List<T>, lastWatchedAt: (T) -> Long): List<T> {
         if (query.searchQuery.isNotBlank() && query.sortBy == LibrarySortBy.LIBRARY) {
             return items.rankSearchResults(query.searchQuery, fields.name)
         }
-        return items.sortedWith(comparatorFor(query.sortBy, query.filterBy.type))
+        return items.sortedWith(comparatorFor(query.sortBy, query.filterBy.type, lastWatchedAt))
     }
 
-    fun comparatorFor(sortBy: LibrarySortBy, filter: LibraryFilterType = LibraryFilterType.ALL): Comparator<T> {
+    fun comparatorFor(
+        sortBy: LibrarySortBy,
+        filter: LibraryFilterType = LibraryFilterType.ALL,
+        lastWatchedAt: (T) -> Long = fields.lastWatchedAt,
+    ): Comparator<T> {
         val tieBreak = compareBy(fields.name).thenBy(fields.id)
         return when {
             sortBy == LibrarySortBy.TITLE ->
@@ -243,7 +249,7 @@ internal class CombinedVodFanOut<T>(
             sortBy == LibrarySortBy.RELEASE ->
                 fields.releaseOrder.then(tieBreak)
             sortBy == LibrarySortBy.WATCH_COUNT ->
-                compareByDescending(fields.lastWatchedAt).then(tieBreak)
+                compareByDescending(lastWatchedAt).then(tieBreak)
             else -> compareByDescending(fields.freshness).then(tieBreak)
         }
     }

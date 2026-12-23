@@ -336,6 +336,7 @@ All notable product changes are recorded in this document.
 - Home no longer fails on older Android when about a thousand or more movie or series categories are hidden.
 - Refreshing a large Jellyfin series library is much faster.
 - With a combined source, the featured title on Movies and Series now comes from that source and skips the categories hidden there.
+- "Recent activity" sorting of Series in a combined source now shows recently watched series first instead of A to Z.
 
 ## [1.3.0]
 

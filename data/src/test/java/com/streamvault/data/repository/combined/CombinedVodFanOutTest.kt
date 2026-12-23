@@ -122,6 +122,17 @@ class CombinedVodFanOutTest {
     }
 
     @Test
+    fun browsingAllByRecentActivity_usesTheSuppliedWatchTimes() = runTest {
+        val watched = mapOf(101L to 20L, 202L to 10L)
+        val page = fanOut.browse(
+            LibraryBrowseQuery(providerId = scope, sortBy = LibrarySortBy.WATCH_COUNT, limit = 3),
+            categories, browse, lastWatchedAt = { watched[it.id] ?: 0L }
+        )
+
+        assertThat(page.items.map { it.name }).containsExactly("Zebra", "Banana", "Apple").inOrder()
+    }
+
+    @Test
     fun browsingAll_tellsEachMemberWhichOfItsCategoriesAreHiddenInTheSource() = runTest {
         fanOut.browse(
             LibraryBrowseQuery(providerId = scope, sortBy = LibrarySortBy.TITLE),
