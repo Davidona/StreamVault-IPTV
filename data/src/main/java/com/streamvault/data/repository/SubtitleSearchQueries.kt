@@ -1,6 +1,7 @@
 package com.streamvault.data.repository
 
 import com.streamvault.data.remote.subtitle.OpenSubtitlesApi
+import com.streamvault.data.util.withoutProviderPrefix
 import com.streamvault.domain.model.ContentType
 import java.util.Locale
 
@@ -42,8 +43,7 @@ internal fun subtitleSearchQueries(
 }
 
 private fun cleanSubtitleSearchTitle(title: String): String {
-    val cleaned = title.trim()
-        .replace(Regex("^\\d+\\s+-\\s+"), "")
+    val cleaned = withoutProviderPrefix(title.trim().replace(Regex("^\\d+\\s+-\\s+"), ""))
         .replace(Regex("(?i)\\s*\\[(?:multi[ ._-]*sub(?:titles?)?|dual[ ._-]*audio|subbed|dubbed|4k|uhd|fhd|hd|sd)\\]"), "")
         .replace(Regex("\\s*(?:-\\s*(?:19|20)\\d{2}|\\((?:19|20)\\d{2}\\))\\s*$"), "")
         .trim(' ', '-', '_', '.')

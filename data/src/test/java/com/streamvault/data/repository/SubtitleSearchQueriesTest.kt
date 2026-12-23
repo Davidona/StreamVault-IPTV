@@ -36,4 +36,26 @@ class SubtitleSearchQueriesTest {
         val numbered = subtitleSearchQueries(ContentType.MOVIE, "Blade Runner 2049", null, null, null, null, null, "en")
         assertThat(numbered.single().query).isEqualTo("Blade Runner 2049")
     }
+
+    @Test
+    fun `specials keep season zero`() {
+        val queries = subtitleSearchQueries(ContentType.SERIES_EPISODE, "Show", null, null, 42, 0, 3, null)
+        assertThat(queries.map { it.toQueryParams()["season_number"] }).containsExactly("0", "0")
+    }
+
+    @Test
+    fun `provider prefixes are removed from the title`() {
+        val cleaned = listOf("EN - Dune", "|FR| Dune", "[DE] Dune", "4K-EN: Dune", "|EN| 4K - Dune").map {
+            subtitleSearchQueries(ContentType.MOVIE, it, null, null, null, null, null, null).single().query
+        }
+        assertThat(cleaned).containsExactly("Dune", "Dune", "Dune", "Dune", "Dune")
+    }
+
+    @Test
+    fun `titles that only look prefixed are kept`() {
+        listOf("Mission: Impossible", "[REC] 2", "WALL-E").forEach { title ->
+            assertThat(subtitleSearchQueries(ContentType.MOVIE, title, null, null, null, null, null, null).single().query)
+                .isEqualTo(title)
+        }
+    }
 }

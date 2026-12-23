@@ -32,6 +32,23 @@ internal fun vodProviderTags(name: String): List<String> {
     return tags.takeIf { it.all { tag -> tag in providerTags || tag in languages } }.orEmpty()
 }
 
+private val enclosedTag = Regex("""^(?:\|\s*([A-Z0-9+-]{1,18})\s*\||\[\s*([A-Z0-9+-]{1,18})\s*])\s*""")
+
+/** [name] without the provider's leading tags, such as "EN - " or "|FR| ". */
+internal fun withoutProviderPrefix(name: String): String {
+    var rest = name.trim()
+    while (true) {
+        val enclosed = enclosedTag.find(rest)
+        rest = when {
+            enclosed != null &&
+                vodProviderTags("${enclosed.groupValues[1]}${enclosed.groupValues[2]}: ").isNotEmpty() ->
+                rest.substring(enclosed.range.last + 1)
+            vodProviderTags(rest).isNotEmpty() -> providerPrefix.replaceFirst(rest, "")
+            else -> return rest
+        }
+    }
+}
+
 private fun removeVodCountrySuffix(value: String): String {
     val suffix = countrySuffix.find(value) ?: return value
     return if (suffix.groupValues[1] in countries) value.substring(0, suffix.range.first) else value

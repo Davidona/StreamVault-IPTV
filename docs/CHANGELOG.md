@@ -425,6 +425,7 @@ All notable product changes are recorded in this document.
 - Stremio shows now open on Season 1 instead of Specials, and extra videos without a season appear under "Other".
 - You can now load .vtt, .ass and .ssa subtitle files from your device, not only .srt.
 - Add-on subtitles in WebVTT or ASS format now show even when their address has no file ending, and you get a message when a subtitle cannot be loaded.
+- Online subtitle search now finds specials and titles that carry a provider tag such as "EN - " or "|FR|".
 
 ## [1.3.0]
 
