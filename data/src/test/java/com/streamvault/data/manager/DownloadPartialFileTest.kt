@@ -1,6 +1,9 @@
 package com.streamvault.data.manager
 
+import android.content.Context
+import android.net.Uri
 import android.os.Environment
+import androidx.core.content.FileProvider
 import androidx.room.Room
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.data.local.StreamVaultDatabase
@@ -26,6 +29,7 @@ import kotlinx.coroutines.withTimeout
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.SocketPolicy
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -34,9 +38,24 @@ import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
+
+/** This module's tests have no FileProvider in the manifest. */
+@Implements(FileProvider::class)
+class FileUriProvider {
+    companion object {
+        @JvmStatic
+        @Implementation
+        fun getUriForFile(@Suppress("UNUSED_PARAMETER") context: Context, @Suppress("UNUSED_PARAMETER") authority: String, file: File): Uri =
+            Uri.fromFile(file)
+    }
+}
 
 /** A refusal that can pass must not cost the bytes already downloaded. */
 @RunWith(RobolectricTestRunner::class)
+@Config(shadows = [FileUriProvider::class], instrumentedPackages = ["androidx.core.content"])
 class DownloadPartialFileTest {
 
     private val context = RuntimeEnvironment.getApplication()
@@ -141,6 +160,72 @@ class DownloadPartialFileTest {
         assertThat(row.failureReason).isEqualTo(DownloadFailureReasonCodes.NOT_A_VIDEO)
         assertThat(row.bytesWritten).isEqualTo(64L)
         assertThat(partial.length()).isEqualTo(64L)
+    }
+
+    @Test
+    fun `a replaced file is downloaded again from the start`() = runBlocking {
+        // With If-Range the server answers a changed file with all of it.
+        server.enqueue(MockResponse().setHeader("ETag", "\"new\"").setBody("short new"))
+        val partial = File(downloadDir, "Movie.mp4").apply { writeBytes(ByteArray(64)) }
+        DownloadValidatorStore(context.filesDir).put("movie", "\"old\"")
+        insertPartialMovie(partial)
+
+        manager.recoverInterruptedDownloads()
+
+        assertThat(server.takeRequest(5, TimeUnit.SECONDS)?.getHeader("If-Range")).isEqualTo("\"old\"")
+        val row = withTimeout(5_000) {
+            database.downloadDao().getById("movie").filterNotNull().first { it.status == DownloadStatus.COMPLETED }
+        }
+        assertThat(File(row.outputDisplayPath!!).readText()).isEqualTo("short new")
+        assertThat(row.bytesWritten).isEqualTo(9L)
+    }
+
+    @Test
+    fun `the etag of a broken transfer is kept for the resume`() = runBlocking {
+        server.enqueue(
+            MockResponse()
+                .setHeader("ETag", "\"v1\"")
+                .setHeader("Accept-Ranges", "bytes")
+                .setBody("x".repeat(100_000))
+                .setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY)
+        )
+        database.downloadDao().insert(
+            DownloadEntity(
+                id = "movie",
+                providerId = 1L,
+                contentType = DownloadContentType.MOVIE,
+                contentId = 1L,
+                contentName = "Movie",
+                streamUrl = server.url("/movie.mp4").toString(),
+                sourceType = DownloadSourceType.DIRECT_URL.name
+            )
+        )
+
+        manager.recoverInterruptedDownloads()
+
+        withTimeout(5_000) {
+            database.downloadDao().getById("movie").filterNotNull().first { it.retryCount == 1 }
+        }
+        assertThat(DownloadValidatorStore(context.filesDir).get("movie")).isEqualTo("\"v1\"")
+    }
+
+    private suspend fun insertPartialMovie(partial: File) {
+        database.downloadDao().insert(
+            DownloadEntity(
+                id = "movie",
+                providerId = 1L,
+                contentType = DownloadContentType.MOVIE,
+                contentId = 1L,
+                contentName = "Movie",
+                streamUrl = server.url("/movie.mp4").toString(),
+                sourceType = DownloadSourceType.DIRECT_URL.name,
+                outputUri = "file://${partial.absolutePath}",
+                outputDisplayPath = partial.absolutePath,
+                bytesWritten = 64L,
+                totalBytes = 128L,
+                supportsResume = true
+            )
+        )
     }
 
     @Test

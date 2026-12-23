@@ -84,6 +84,8 @@ class DownloadManagerImpl @Inject constructor(
      */
     private val episodeMetadata by lazy { M3uEpisodeMetadataStore(context.filesDir) }
 
+    private val validators by lazy { DownloadValidatorStore(context.filesDir) }
+
     private val downloadHttpClient: OkHttpClient by lazy { okHttpClient.uncachedForDownloads() }
 
     private val activeJobs = ConcurrentHashMap<String, Job>()
@@ -295,6 +297,7 @@ class DownloadManagerImpl @Inject constructor(
             val entity = downloadDao.getByIdOnce(id)
             entity?.let { deleteOutput(it) }
             downloadDao.deleteById(id)
+            validators.put(id, null)
             entity?.let { deleteLeftoverOutputs(it) }
             startNextQueued()
         }.fold(
@@ -564,7 +567,8 @@ class DownloadManagerImpl @Inject constructor(
                 url = requestUrl,
                 headers = resolvedStream?.headers.orEmpty(),
                 userAgent = resolvedStream?.userAgent,
-                resumeFrom = resumeFrom
+                resumeFrom = resumeFrom,
+                ifRange = validators.get(current.id)
             )
             val call = downloadHttpClient.newCall(request)
             activeCalls[initial.id] = call
@@ -592,6 +596,9 @@ class DownloadManagerImpl @Inject constructor(
                     throw RestartFromZeroException()
                 }
                 if (resumeDecision == DownloadResumeResponse.COMPLETE) {
+                    // A file that now ends exactly where the partial one does has been replaced.
+                    if (isChangedDownloadSize(current.totalBytes, resumeFrom)) throw RestartFromZeroException()
+                    validators.put(current.id, null)
                     downloadDao.update(
                         current.copy(
                             status = DownloadStatus.COMPLETED,
@@ -616,6 +623,7 @@ class DownloadManagerImpl @Inject constructor(
                     current = current.copy(bytesWritten = 0L, outputUri = null, outputDisplayPath = null, supportsResume = false)
                 }
                 val append = transfer.append
+                if (!append) validators.put(current.id, response.header("ETag"))
                 if (append && isChangedDownloadSize(current.totalBytes, transfer.totalBytes)) {
                     throw RestartFromZeroException()
                 }
@@ -686,6 +694,7 @@ class DownloadManagerImpl @Inject constructor(
                     }
                 }
 
+                validators.put(current.id, null)
                 downloadDao.update(
                     current.copy(
                         outputUri = target.uri.toString(),
@@ -1350,7 +1359,8 @@ internal fun buildDownloadHttpRequest(
     url: String,
     headers: Map<String, String>,
     userAgent: String?,
-    resumeFrom: Long
+    resumeFrom: Long,
+    ifRange: String? = null
 ): Request = Request.Builder()
     .url(url)
     .get()
@@ -1358,7 +1368,11 @@ internal fun buildDownloadHttpRequest(
     .apply {
         headers.forEach { (name, value) -> header(name, value) }
         userAgent?.takeIf { it.isNotBlank() }?.let { header("User-Agent", it) }
-        if (resumeFrom > 0L) header("Range", "bytes=$resumeFrom-")
+        if (resumeFrom > 0L) {
+            header("Range", "bytes=$resumeFrom-")
+            // A server holding a different file then answers 200 with the whole new one.
+            if (ifRange != null) header("If-Range", ifRange)
+        }
     }
     .build()
 

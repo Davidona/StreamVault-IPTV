@@ -294,6 +294,7 @@ All notable product changes are recorded in this document.
 - Casting a file with 88.2 to 192 kHz audio now sends the sound instead of playing without it.
 - The live rewind settings now say that on DASH channels rewind uses a second provider connection and extra data.
 - Downloads you or Android stopped no longer start again by themselves; press Resume to continue them.
+- A resumed download no longer joins the old start to a different file the provider has since put in its place.
 
 ## [1.3.0]
 
