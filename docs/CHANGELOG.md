@@ -181,6 +181,7 @@ All notable product changes are recorded in this document.
 - Pausing live TV on MPEG-TS channels now keeps recording, so pressing Play continues where you paused instead of jumping to live.
 - Pressing Home or turning the screen off no longer erases the live rewind buffer or reports low memory.
 - Stremio account sync no longer overwrites an add-on you configured on this device with the account's plain version of it.
+- Pasting a new configured link for a Stremio add-on no longer loses its Continue Watching and history.
 
 ## [1.3.0]
 
