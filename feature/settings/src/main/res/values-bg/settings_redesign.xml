@@ -67,11 +67,8 @@
     <string name="settings_epg_reset_shift">Нулиране</string>
     <string name="settings_epg_move_up">Преместване нагоре</string>
     <string name="settings_epg_move_down">Преместване надолу</string>
-    <string name="settings_epg_timezone_hint">IANA часова зона, UTC или празно за отместванията от XMLTV</string>
     <string name="settings_epg_source_name_hint">Име на източника</string>
     <string name="settings_epg_source_url_hint">XMLTV URL или локален файл</string>
-    <string name="settings_epg_source_timezone_hint">Часова зона за дати без отмествания; празно използва отместванията от XMLTV</string>
-    <string name="settings_epg_timezone_xmltv">Часова зона: необходимо е отместване от XMLTV</string>
     <string name="settings_epg_timezone_value">Часова зона: %1$s</string>
     <string name="settings_epg_timezone_saving">Запазване…</string>
     <string name="settings_epg_timezone_save">Запазване на часовата зона</string>

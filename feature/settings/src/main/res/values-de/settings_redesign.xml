@@ -67,11 +67,8 @@
     <string name="settings_epg_reset_shift">Zurücksetzen</string>
     <string name="settings_epg_move_up">Nach oben</string>
     <string name="settings_epg_move_down">Nach unten</string>
-    <string name="settings_epg_timezone_hint">IANA-Zeitzone, UTC oder leer, um XMLTV-Offsets zu verwenden</string>
     <string name="settings_epg_source_name_hint">Quellenname</string>
     <string name="settings_epg_source_url_hint">XMLTV-URL oder lokale Datei</string>
-    <string name="settings_epg_source_timezone_hint">Zeitzone für Daten ohne Zeitversatz; blank verwendet XMLTV-Offsets</string>
-    <string name="settings_epg_timezone_xmltv">Zeitzone: XMLTV-Offset erforderlich</string>
     <string name="settings_epg_timezone_value">Zeitzone: %1$s</string>
     <string name="settings_epg_timezone_saving">Sparen…</string>
     <string name="settings_epg_timezone_save">Zeitzone speichern</string>

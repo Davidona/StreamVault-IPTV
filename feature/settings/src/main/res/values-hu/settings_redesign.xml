@@ -67,11 +67,8 @@
     <string name="settings_epg_reset_shift">Visszaállítás</string>
     <string name="settings_epg_move_up">Mozgatás felfelé</string>
     <string name="settings_epg_move_down">Mozgatás lefelé</string>
-    <string name="settings_epg_timezone_hint">IANA időzóna, UTC vagy üres az XMLTV eltolások használatához</string>
     <string name="settings_epg_source_name_hint">Forrás neve</string>
     <string name="settings_epg_source_url_hint">XMLTV URL vagy helyi fájl</string>
-    <string name="settings_epg_source_timezone_hint">Időzóna a dátumokhoz eltolások nélkül; blank XMLTV eltolásokat használ</string>
-    <string name="settings_epg_timezone_xmltv">Időzóna: XMLTV eltolás szükséges</string>
     <string name="settings_epg_timezone_value">Időzóna: %1$s</string>
     <string name="settings_epg_timezone_saving">Mentés…</string>
     <string name="settings_epg_timezone_save">Időzóna mentése</string>

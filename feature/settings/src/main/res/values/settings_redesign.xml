@@ -67,11 +67,8 @@
     <string name="settings_epg_reset_shift">Reset</string>
     <string name="settings_epg_move_up">Move up</string>
     <string name="settings_epg_move_down">Move down</string>
-    <string name="settings_epg_timezone_hint">IANA timezone, UTC, or blank to use XMLTV offsets</string>
     <string name="settings_epg_source_name_hint">Source name</string>
     <string name="settings_epg_source_url_hint">XMLTV URL or local file</string>
-    <string name="settings_epg_source_timezone_hint">Timezone for dates without offsets; blank uses XMLTV offsets</string>
-    <string name="settings_epg_timezone_xmltv">Timezone: XMLTV offset required</string>
     <string name="settings_epg_timezone_value">Timezone: %1$s</string>
     <string name="settings_epg_timezone_saving">Saving…</string>
     <string name="settings_epg_timezone_save">Save timezone</string>

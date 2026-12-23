@@ -67,11 +67,8 @@
     <string name="settings_epg_reset_shift">재설정</string>
     <string name="settings_epg_move_up">위로 이동</string>
     <string name="settings_epg_move_down">아래로 이동</string>
-    <string name="settings_epg_timezone_hint">XMLTV 오프셋을 사용하려면 IANA 시간대, UTC 또는 공백</string>
     <string name="settings_epg_source_name_hint">소스 이름</string>
     <string name="settings_epg_source_url_hint">XMLTV URL 또는 로컬 파일</string>
-    <string name="settings_epg_source_timezone_hint">오프셋이 없는 날짜의 시간대. 공백은 XMLTV 오프셋을 사용합니다.</string>
-    <string name="settings_epg_timezone_xmltv">시간대: XMLTV 오프셋 필요</string>
     <string name="settings_epg_timezone_value">시간대: %1$s</string>
     <string name="settings_epg_timezone_saving">저장 중…</string>
     <string name="settings_epg_timezone_save">시간대 저장</string>

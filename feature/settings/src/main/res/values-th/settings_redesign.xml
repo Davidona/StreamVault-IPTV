@@ -66,11 +66,8 @@
     <string name="settings_epg_reset_shift">รีเซ็ต</string>
     <string name="settings_epg_move_up">เลื่อนขึ้น</string>
     <string name="settings_epg_move_down">เลื่อนลง</string>
-    <string name="settings_epg_timezone_hint">เขตเวลา IANA, UTC หรือเว้นว่างเพื่อใช้ค่าชดเชย XMLTV</string>
     <string name="settings_epg_source_name_hint">ชื่อแหล่งที่มา</string>
     <string name="settings_epg_source_url_hint">URL XMLTV หรือไฟล์ในเครื่อง</string>
-    <string name="settings_epg_source_timezone_hint">เขตเวลาสำหรับวันที่ไม่มีค่าชดเชย เว้นว่างเพื่อใช้ค่าชดเชย XMLTV</string>
-    <string name="settings_epg_timezone_xmltv">เขตเวลา: ต้องมีค่าชดเชย XMLTV</string>
     <string name="settings_epg_timezone_value">เขตเวลา: %1$s</string>
     <string name="settings_epg_timezone_saving">กำลังบันทึก…</string>
     <string name="settings_epg_timezone_save">บันทึกเขตเวลา</string>

@@ -67,11 +67,8 @@
     <string name="settings_epg_reset_shift">Återställ</string>
     <string name="settings_epg_move_up">Flytta uppåt</string>
     <string name="settings_epg_move_down">Flytta ner</string>
-    <string name="settings_epg_timezone_hint">IANA-tidszon, UTC eller tom för att använda XMLTV-offset</string>
     <string name="settings_epg_source_name_hint">Källnamn</string>
     <string name="settings_epg_source_url_hint">XMLTV URL eller lokal fil</string>
-    <string name="settings_epg_source_timezone_hint">Tidszon för datum utan förskjutningar; blank använder XMLTV-offset</string>
-    <string name="settings_epg_timezone_xmltv">Tidszon: XMLTV-offset krävs</string>
     <string name="settings_epg_timezone_value">Tidszon: %1$s</string>
     <string name="settings_epg_timezone_saving">Sparar...</string>
     <string name="settings_epg_timezone_save">Spara tidszon</string>

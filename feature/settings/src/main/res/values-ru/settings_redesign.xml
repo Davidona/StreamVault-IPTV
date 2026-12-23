@@ -69,11 +69,8 @@
     <string name="settings_epg_reset_shift">Сброс</string>
     <string name="settings_epg_move_up">Вверх</string>
     <string name="settings_epg_move_down">Вниз</string>
-    <string name="settings_epg_timezone_hint">Часовой пояс IANA, UTC или пустое поле для использования смещений XMLTV.</string>
     <string name="settings_epg_source_name_hint">Название источника</string>
     <string name="settings_epg_source_url_hint">URL-адрес XMLTV или локальный файл</string>
-    <string name="settings_epg_source_timezone_hint">Часовой пояс для дат без смещений; пустое значение использует смещения XMLTV</string>
-    <string name="settings_epg_timezone_xmltv">Часовой пояс: требуется смещение XMLTV.</string>
     <string name="settings_epg_timezone_value">Часовой пояс: %1$s</string>
     <string name="settings_epg_timezone_saving">Сохранение…</string>
     <string name="settings_epg_timezone_save">Сохранить часовой пояс</string>

@@ -66,11 +66,8 @@
     <string name="settings_epg_reset_shift">Set semula</string>
     <string name="settings_epg_move_up">Alih ke atas</string>
     <string name="settings_epg_move_down">Alih ke bawah</string>
-    <string name="settings_epg_timezone_hint">Zon waktu IANA, UTC atau kosong untuk guna offset XMLTV</string>
     <string name="settings_epg_source_name_hint">Nama sumber</string>
     <string name="settings_epg_source_url_hint">URL XMLTV atau fail tempatan</string>
-    <string name="settings_epg_source_timezone_hint">Zon waktu untuk tarikh tanpa offset; kosong menggunakan offset XMLTV</string>
-    <string name="settings_epg_timezone_xmltv">Zon waktu: offset XMLTV diperlukan</string>
     <string name="settings_epg_timezone_value">Zon waktu: %1$s</string>
     <string name="settings_epg_timezone_saving">Menyimpan…</string>
     <string name="settings_epg_timezone_save">Simpan zon waktu</string>

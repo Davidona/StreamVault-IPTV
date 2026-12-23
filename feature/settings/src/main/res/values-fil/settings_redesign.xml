@@ -67,11 +67,8 @@
     <string name="settings_epg_reset_shift">I-reset</string>
     <string name="settings_epg_move_up">Pataas</string>
     <string name="settings_epg_move_down">Pababa</string>
-    <string name="settings_epg_timezone_hint">IANA timezone, UTC, o blangko para gamitin ang XMLTV offsets</string>
     <string name="settings_epg_source_name_hint">Pangalan ng source</string>
     <string name="settings_epg_source_url_hint">XMLTV URL o lokal na file</string>
-    <string name="settings_epg_source_timezone_hint">Timezone para sa mga petsang walang offset; XMLTV offsets ang gagamitin kapag blangko</string>
-    <string name="settings_epg_timezone_xmltv">Timezone: kailangan ang XMLTV offset</string>
     <string name="settings_epg_timezone_value">Timezone: %1$s</string>
     <string name="settings_epg_timezone_saving">Sini-save…</string>
     <string name="settings_epg_timezone_save">I-save ang timezone</string>

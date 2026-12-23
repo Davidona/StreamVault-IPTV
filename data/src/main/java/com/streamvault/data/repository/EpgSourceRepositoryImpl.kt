@@ -995,7 +995,9 @@ class EpgSourceRepositoryImpl @Inject constructor(
     }
 
     private fun EpgSourceEntity.parserTimezoneId(): String? = when (timezonePolicy) {
-        XmltvTimezonePolicy.REQUIRE_OFFSET -> null
+        // No zone chosen: times without an offset are read as UTC, as for provider and playlist
+        // guides. Dropping them left common feeds with no guide at all.
+        XmltvTimezonePolicy.REQUIRE_OFFSET,
         XmltvTimezonePolicy.UTC -> "UTC"
         XmltvTimezonePolicy.EXPLICIT_ZONE -> timezoneId
     }

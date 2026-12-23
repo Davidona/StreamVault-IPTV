@@ -67,11 +67,8 @@
     <string name="settings_epg_reset_shift">Rivendos</string>
     <string name="settings_epg_move_up">Lëviz lart</string>
     <string name="settings_epg_move_down">Lëviz poshtë</string>
-    <string name="settings_epg_timezone_hint">Zona kohore IANA, UTC ose bosh për të përdorur zhvendosjet XMLTV</string>
     <string name="settings_epg_source_name_hint">Emri i burimit</string>
     <string name="settings_epg_source_url_hint">URL XMLTV ose skedar lokal</string>
-    <string name="settings_epg_source_timezone_hint">Zona kohore për datat pa zhvendosje; bosh përdor zhvendosjet XMLTV</string>
-    <string name="settings_epg_timezone_xmltv">Zona kohore: kërkohet zhvendosja XMLTV</string>
     <string name="settings_epg_timezone_value">Zona kohore: %1$s</string>
     <string name="settings_epg_timezone_saving">Po ruhet…</string>
     <string name="settings_epg_timezone_save">Ruaj zonën kohore</string>

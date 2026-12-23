@@ -67,11 +67,8 @@
     <string name="settings_epg_reset_shift">بازنشانی</string>
     <string name="settings_epg_move_up">انتقال به بالا</string>
     <string name="settings_epg_move_down">انتقال به پایین</string>
-    <string name="settings_epg_timezone_hint">منطقه زمانی IANA، UTC یا خالی برای استفاده از آفست‌های XMLTV</string>
     <string name="settings_epg_source_name_hint">نام منبع</string>
     <string name="settings_epg_source_url_hint">URL XMLTV یا فایل محلی</string>
-    <string name="settings_epg_source_timezone_hint">منطقه زمانی برای تاریخ‌های بدون آفست؛ خالی یعنی استفاده از آفست‌های XMLTV</string>
-    <string name="settings_epg_timezone_xmltv">منطقه زمانی: آفست XMLTV لازم است</string>
     <string name="settings_epg_timezone_value">منطقه زمانی: %1$s</string>
     <string name="settings_epg_timezone_saving">در حال ذخیره…</string>
     <string name="settings_epg_timezone_save">ذخیره منطقه زمانی</string>

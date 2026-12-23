@@ -67,11 +67,8 @@
     <string name="settings_epg_reset_shift">रीसेट</string>
     <string name="settings_epg_move_up">ऊपर ले जाएँ</string>
     <string name="settings_epg_move_down">नीचे ले जाएँ</string>
-    <string name="settings_epg_timezone_hint">IANA टाइमज़ोन, UTC, या XMLTV ऑफ़सेट उपयोग करने के लिए खाली छोड़ें</string>
     <string name="settings_epg_source_name_hint">स्रोत का नाम</string>
     <string name="settings_epg_source_url_hint">XMLTV URL या स्थानीय फ़ाइल</string>
-    <string name="settings_epg_source_timezone_hint">बिना ऑफ़सेट वाली तिथियों के लिए टाइमज़ोन; खाली छोड़ने पर XMLTV ऑफ़सेट उपयोग होंगे</string>
-    <string name="settings_epg_timezone_xmltv">टाइमज़ोन: XMLTV ऑफ़सेट आवश्यक</string>
     <string name="settings_epg_timezone_value">टाइमज़ोन: %1$s</string>
     <string name="settings_epg_timezone_saving">सहेजा जा रहा है…</string>
     <string name="settings_epg_timezone_save">टाइमज़ोन सहेजें</string>

@@ -67,11 +67,8 @@
     <string name="settings_epg_reset_shift">Đặt lại</string>
     <string name="settings_epg_move_up">Di chuyển lên</string>
     <string name="settings_epg_move_down">Di chuyển xuống</string>
-    <string name="settings_epg_timezone_hint">Múi giờ IANA, UTC hoặc trống để sử dụng chênh lệch XMLTV</string>
     <string name="settings_epg_source_name_hint">Tên nguồn</string>
     <string name="settings_epg_source_url_hint">URL XMLTV hoặc tệp cục bộ</string>
-    <string name="settings_epg_source_timezone_hint">Múi giờ cho những ngày không có chênh lệch; trống sử dụng phần bù XMLTV</string>
-    <string name="settings_epg_timezone_xmltv">Múi giờ: Yêu cầu bù XMLTV</string>
     <string name="settings_epg_timezone_value">Múi giờ: %1$s</string>
     <string name="settings_epg_timezone_saving">Đang lưu…</string>
     <string name="settings_epg_timezone_save">Lưu múi giờ</string>

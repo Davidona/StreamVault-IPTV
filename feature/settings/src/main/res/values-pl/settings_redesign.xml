@@ -69,11 +69,8 @@
     <string name="settings_epg_reset_shift">Zresetuj</string>
     <string name="settings_epg_move_up">Przesuń w górę</string>
     <string name="settings_epg_move_down">Przesuń w dół</string>
-    <string name="settings_epg_timezone_hint">Strefa czasowa IANA, UTC lub puste, aby użyć przesunięć XMLTV</string>
     <string name="settings_epg_source_name_hint">Nazwa źródła</string>
     <string name="settings_epg_source_url_hint">Adres URL XMLTV lub plik lokalny</string>
-    <string name="settings_epg_source_timezone_hint">Strefa czasowa dla dat bez przesunięć; puste używa przesunięć XMLTV</string>
-    <string name="settings_epg_timezone_xmltv">Strefa czasowa: wymagane przesunięcie XMLTV</string>
     <string name="settings_epg_timezone_value">Strefa czasowa: %1$s</string>
     <string name="settings_epg_timezone_saving">Zapisuję…</string>
     <string name="settings_epg_timezone_save">Zapisz strefę czasową</string>

@@ -68,11 +68,8 @@
     <string name="settings_epg_reset_shift">Resetați</string>
     <string name="settings_epg_move_up">Mută în sus</string>
     <string name="settings_epg_move_down">Mută în jos</string>
-    <string name="settings_epg_timezone_hint">Fus orar IANA, UTC sau gol pentru a utiliza compensații XMLTV</string>
     <string name="settings_epg_source_name_hint">Numele sursei</string>
     <string name="settings_epg_source_url_hint">URL XMLTV sau fișier local</string>
-    <string name="settings_epg_source_timezone_hint">Fus orar pentru date fără decalaje; blank folosește compensații XMLTV</string>
-    <string name="settings_epg_timezone_xmltv">Fus orar: este necesară compensarea XMLTV</string>
     <string name="settings_epg_timezone_value">Fus orar: %1$s</string>
     <string name="settings_epg_timezone_saving">Se salvează…</string>
     <string name="settings_epg_timezone_save">Salvați fusul orar</string>

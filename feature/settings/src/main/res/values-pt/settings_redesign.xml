@@ -67,11 +67,8 @@
     <string name="settings_epg_reset_shift">Redefinir</string>
     <string name="settings_epg_move_up">Subir</string>
     <string name="settings_epg_move_down">Mover para baixo</string>
-    <string name="settings_epg_timezone_hint">Fuso horário IANA, UTC ou em branco para usar compensações XMLTV</string>
     <string name="settings_epg_source_name_hint">Nome da fonte</string>
     <string name="settings_epg_source_url_hint">URL XMLTV ou arquivo local</string>
-    <string name="settings_epg_source_timezone_hint">Fuso horário para datas sem deslocamentos; em branco usa deslocamentos XMLTV</string>
-    <string name="settings_epg_timezone_xmltv">Fuso horário: deslocamento XMLTV necessário</string>
     <string name="settings_epg_timezone_value">Fuso horário: %1$s</string>
     <string name="settings_epg_timezone_saving">Salvando…</string>
     <string name="settings_epg_timezone_save">Salvar fuso horário</string>

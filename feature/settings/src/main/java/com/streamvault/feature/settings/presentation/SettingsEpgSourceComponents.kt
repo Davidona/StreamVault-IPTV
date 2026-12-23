@@ -76,7 +76,7 @@ internal fun EpgSourceCard(
                     Text(displayableEpgUrl(source.url), style = MaterialTheme.typography.bodySmall, color = TextSecondary, maxLines = 1)
                     Text(
                         text = when (source.timezonePolicy) {
-                            XmltvTimezonePolicy.REQUIRE_OFFSET -> stringResource(R.string.settings_epg_timezone_xmltv)
+                            XmltvTimezonePolicy.REQUIRE_OFFSET,
                             XmltvTimezonePolicy.UTC -> stringResource(R.string.settings_epg_timezone_value, "UTC")
                             XmltvTimezonePolicy.EXPLICIT_ZONE -> stringResource(
                                 R.string.settings_epg_timezone_value,
@@ -90,7 +90,7 @@ internal fun EpgSourceCard(
                         EpgSourceTextField(
                             value = timezoneInput,
                             onValueChange = { timezoneInput = it },
-                                    placeholder = stringResource(R.string.settings_epg_timezone_hint)
+                                    placeholder = stringResource(R.string.settings_epg_provider_timezone_hint)
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             TvClickableSurface(
@@ -324,7 +324,7 @@ internal fun AddEpgSourceCard(
             EpgSourceTextField(
                 value = newTimezoneId,
                 onValueChange = { newTimezoneId = it },
-                placeholder = stringResource(R.string.settings_epg_source_timezone_hint)
+                placeholder = stringResource(R.string.settings_epg_provider_timezone_hint)
             )
             val addSourceShape = RoundedCornerShape(8.dp)
             TvClickableSurface(

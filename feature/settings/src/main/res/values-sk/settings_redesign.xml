@@ -69,11 +69,8 @@
     <string name="settings_epg_reset_shift">Vynulovať</string>
     <string name="settings_epg_move_up">Posunúť nahor</string>
     <string name="settings_epg_move_down">Posunúť nadol</string>
-    <string name="settings_epg_timezone_hint">Časové pásmo IANA, UTC alebo prázdne na použitie posunov XMLTV</string>
     <string name="settings_epg_source_name_hint">Názov zdroja</string>
     <string name="settings_epg_source_url_hint">URL adresa XMLTV alebo lokálny súbor</string>
-    <string name="settings_epg_source_timezone_hint">Časové pásmo pre dátumy bez posunov; prázdne použije posuny XMLTV</string>
-    <string name="settings_epg_timezone_xmltv">Časové pásmo: vyžaduje sa posun XMLTV</string>
     <string name="settings_epg_timezone_value">Časové pásmo: %1$s</string>
     <string name="settings_epg_timezone_saving">Ukladá sa…</string>
     <string name="settings_epg_timezone_save">Uložiť časové pásmo</string>

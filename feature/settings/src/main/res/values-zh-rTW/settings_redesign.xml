@@ -66,11 +66,8 @@
     <string name="settings_epg_reset_shift">重設</string>
     <string name="settings_epg_move_up">上移</string>
     <string name="settings_epg_move_down">下移</string>
-    <string name="settings_epg_timezone_hint">IANA 時區、UTC，或留空以使用 XMLTV 偏移</string>
     <string name="settings_epg_source_name_hint">來源名稱</string>
     <string name="settings_epg_source_url_hint">XMLTV URL 或本機檔案</string>
-    <string name="settings_epg_source_timezone_hint">沒有偏移之日期的時區；留空則使用 XMLTV 偏移</string>
-    <string name="settings_epg_timezone_xmltv">時區：需要 XMLTV 偏移</string>
     <string name="settings_epg_timezone_value">時區：%1$s</string>
     <string name="settings_epg_timezone_saving">儲存中…</string>
     <string name="settings_epg_timezone_save">儲存時區</string>

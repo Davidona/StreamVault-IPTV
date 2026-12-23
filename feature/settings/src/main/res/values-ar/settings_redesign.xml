@@ -71,11 +71,8 @@
     <string name="settings_epg_reset_shift">إعادة تعيين</string>
     <string name="settings_epg_move_up">نقل لأعلى</string>
     <string name="settings_epg_move_down">نقل لأسفل</string>
-    <string name="settings_epg_timezone_hint">المنطقة الزمنية لـ IANA، أو UTC، أو فارغة لاستخدام إزاحات XMLTV</string>
     <string name="settings_epg_source_name_hint">اسم المصدر</string>
     <string name="settings_epg_source_url_hint">عنوان URL لـ XMLTV أو ملف محلي</string>
-    <string name="settings_epg_source_timezone_hint">المنطقة الزمنية للتواريخ بدون إزاحات؛ يستخدم الفراغ إزاحات XMLTV</string>
-    <string name="settings_epg_timezone_xmltv">المنطقة الزمنية: مطلوب إزاحة XMLTV</string>
     <string name="settings_epg_timezone_value">المنطقة الزمنية: %1$s</string>
     <string name="settings_epg_timezone_saving">جارٍ الحفظ…</string>
     <string name="settings_epg_timezone_save">حفظ المنطقة الزمنية</string>

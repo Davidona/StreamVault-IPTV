@@ -67,11 +67,8 @@
     <string name="settings_epg_reset_shift">Sıfırla</string>
     <string name="settings_epg_move_up">Yukarı taşı</string>
     <string name="settings_epg_move_down">Aşağı taşı</string>
-    <string name="settings_epg_timezone_hint">XMLTV farklarını kullanmak için IANA saat dilimi, UTC veya boş</string>
     <string name="settings_epg_source_name_hint">Kaynak adı</string>
     <string name="settings_epg_source_url_hint">XMLTV URL\'si veya yerel dosya</string>
-    <string name="settings_epg_source_timezone_hint">Farkların olmadığı tarihler için saat dilimi; boş, XMLTV ofsetlerini kullanır</string>
-    <string name="settings_epg_timezone_xmltv">Saat dilimi: XMLTV farkı gerekli</string>
     <string name="settings_epg_timezone_value">Saat dilimi: %1$s</string>
     <string name="settings_epg_timezone_saving">Kaydediliyor…</string>
     <string name="settings_epg_timezone_save">Saat dilimini kaydet</string>

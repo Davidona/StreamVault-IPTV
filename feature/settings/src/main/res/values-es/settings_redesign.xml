@@ -67,11 +67,8 @@
     <string name="settings_epg_reset_shift">Reiniciar</string>
     <string name="settings_epg_move_up">Subir</string>
     <string name="settings_epg_move_down">Bajar</string>
-    <string name="settings_epg_timezone_hint">Zona horaria de IANA, UTC o en blanco para usar compensaciones XMLTV</string>
     <string name="settings_epg_source_name_hint">Nombre de la fuente</string>
     <string name="settings_epg_source_url_hint">URL XMLTV o archivo local</string>
-    <string name="settings_epg_source_timezone_hint">Zona horaria para fechas sin compensaciones; el espacio en blanco utiliza compensaciones XMLTV</string>
-    <string name="settings_epg_timezone_xmltv">Zona horaria: se requiere compensación XMLTV</string>
     <string name="settings_epg_timezone_value">Zona horaria: %1$s</string>
     <string name="settings_epg_timezone_saving">Guardando…</string>
     <string name="settings_epg_timezone_save">Guardar zona horaria</string>

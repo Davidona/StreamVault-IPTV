@@ -68,11 +68,8 @@
     <string name="settings_epg_reset_shift">Poništi</string>
     <string name="settings_epg_move_up">Pomakni gore</string>
     <string name="settings_epg_move_down">Pomakni dolje</string>
-    <string name="settings_epg_timezone_hint">IANA vremenska zona, UTC ili prazno za XMLTV pomake</string>
     <string name="settings_epg_source_name_hint">Naziv izvora</string>
     <string name="settings_epg_source_url_hint">XMLTV URL ili lokalna datoteka</string>
-    <string name="settings_epg_source_timezone_hint">Vremenska zona za datume bez pomaka; prazno koristi XMLTV pomake</string>
-    <string name="settings_epg_timezone_xmltv">Vremenska zona: potreban XMLTV pomak</string>
     <string name="settings_epg_timezone_value">Vremenska zona: %1$s</string>
     <string name="settings_epg_timezone_saving">Spremanje…</string>
     <string name="settings_epg_timezone_save">Spremi vremensku zonu</string>

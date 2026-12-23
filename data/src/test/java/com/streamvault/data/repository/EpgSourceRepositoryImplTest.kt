@@ -59,7 +59,6 @@ import org.mockito.kotlin.doSuspendableAnswer
 import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.inOrder
-import org.mockito.kotlin.isNull
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.times
@@ -174,6 +173,7 @@ class EpgSourceRepositoryImplTest {
         whenever(epgHttpClientBuilder.build()).thenReturn(okHttpClient)
         runBlocking {
             whenever(epgProgrammeDao.getChannelIdsForSource(any())).thenReturn(emptyList())
+            whenever(epgProgrammeDao.hasProgrammesEndingAfter(any(), any())).thenReturn(false)
             whenever(epgChannelDao.getChannelIdsForSource(any())).thenReturn(emptyList())
             whenever(epgProgrammeDao.deleteBySourceChunk(any(), any())).thenReturn(0)
             whenever(epgChannelDao.deleteBySourceChunk(any(), any())).thenReturn(0)
@@ -729,36 +729,6 @@ class EpgSourceRepositoryImplTest {
     }
 
     @Test
-    fun `refreshSource requires offsets when source has no timezone override`() = runTest {
-        val source = EpgSourceEntity(
-            id = 10L,
-            name = "Primary",
-            url = "https://example.com/epg.xml"
-        )
-        val request = Request.Builder().url(source.url).build()
-        val response = Response.Builder()
-            .request(request)
-            .protocol(Protocol.HTTP_1_1)
-            .code(200)
-            .message("OK")
-            .body("<tv></tv>".toResponseBody())
-            .build()
-        val call: Call = mock()
-
-        whenever(epgSourceDao.getById(10L)).thenReturn(source)
-        whenever(okHttpClient.newCall(any())).thenReturn(call)
-        enqueueResponse(call, response)
-        whenever(xmltvParser.maybeDecompressXmltv(eq(source.url), any())).thenAnswer { it.arguments[1] }
-        whenever(providerEpgSourceDao.getProviderIdsForSourceSync(10L)).thenReturn(listOf(7L, 8L))
-        stubParserEmitsOneProgramme()
-
-        val result = repository.refreshSource(10L)
-
-        assertThat(result is Result.Success).isTrue()
-        verify(xmltvParser).parseStreamingWithChannels(any(), isNull(), any(), any(), any(), anyOrNull())
-    }
-
-    @Test
     fun `timezone policy validation accepts only valid explicit IANA zones`() {
         val valid = validateXmltvTimezonePolicy(
             XmltvTimezonePolicy.EXPLICIT_ZONE,
@@ -881,6 +851,28 @@ class EpgSourceRepositoryImplTest {
         verify(epgSourceDao, never()).updateConditionalHeaders(any(), anyOrNull(), anyOrNull())
         verify(epgSourceDao).updateRefreshError(eq(10L), eq(EpgSourceRepositoryImpl.PAST_SOURCE_ERROR), any())
         verify(resolutionEngine, never()).resolveForProvider(any(), any())
+    }
+
+    @Test
+    fun `refreshSource reads times without an offset as UTC when no timezone was chosen`() = runTest {
+        val source = EpgSourceEntity(id = 10L, name = "Primary", url = "https://example.com/epg.xml")
+        val response = Response.Builder()
+            .request(Request.Builder().url(source.url).build())
+            .protocol(Protocol.HTTP_1_1)
+            .code(200)
+            .message("OK")
+            .body("<tv/>".toResponseBody("application/xml".toMediaType()))
+            .build()
+        val call: Call = mock()
+        whenever(epgSourceDao.getById(10L)).thenReturn(source)
+        whenever(okHttpClient.newCall(any())).thenReturn(call)
+        enqueueResponse(call, response)
+        whenever(xmltvParser.maybeDecompressXmltv(any(), any())).thenAnswer { it.arguments[1] }
+        stubParserEmitsOneProgramme()
+
+        repository.refreshSource(10L)
+
+        verify(xmltvParser).parseStreamingWithChannels(any(), eq("UTC"), any(), any(), any(), anyOrNull())
     }
 
     private suspend fun stubParserEmitsOneProgramme() {

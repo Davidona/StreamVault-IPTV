@@ -67,11 +67,8 @@
     <string name="settings_epg_reset_shift">Ripristina</string>
     <string name="settings_epg_move_up">Sposta su</string>
     <string name="settings_epg_move_down">Sposta giù</string>
-    <string name="settings_epg_timezone_hint">Fuso orario IANA, UTC o vuoto per utilizzare gli offset XMLTV</string>
     <string name="settings_epg_source_name_hint">Nome della fonte</string>
     <string name="settings_epg_source_url_hint">URL XMLTV o file locale</string>
-    <string name="settings_epg_source_timezone_hint">Fuso orario per date senza offset; vuoto utilizza gli offset XMLTV</string>
-    <string name="settings_epg_timezone_xmltv">Fuso orario: offset XMLTV richiesto</string>
     <string name="settings_epg_timezone_value">Fuso orario: %1$s</string>
     <string name="settings_epg_timezone_saving">Salvataggio…</string>
     <string name="settings_epg_timezone_save">Salva fuso orario</string>

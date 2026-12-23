@@ -67,11 +67,8 @@
     <string name="settings_epg_reset_shift">Opnieuw instellen</string>
     <string name="settings_epg_move_up">Omhoog</string>
     <string name="settings_epg_move_down">Omlaag</string>
-    <string name="settings_epg_timezone_hint">IANA-tijdzone, UTC of blanco om XMLTV-offsets te gebruiken</string>
     <string name="settings_epg_source_name_hint">Bronnaam</string>
     <string name="settings_epg_source_url_hint">XMLTV-URL of lokaal bestand</string>
-    <string name="settings_epg_source_timezone_hint">Tijdzone voor datums zonder verschuivingen; blanco maakt gebruik van XMLTV-offsets</string>
-    <string name="settings_epg_timezone_xmltv">Tijdzone: XMLTV-offset vereist</string>
     <string name="settings_epg_timezone_value">Tijdzone: %1$s</string>
     <string name="settings_epg_timezone_saving">Opslaan…</string>
     <string name="settings_epg_timezone_save">Tijdzone opslaan</string>

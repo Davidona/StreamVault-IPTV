@@ -67,11 +67,8 @@
     <string name="settings_epg_reset_shift">Ресетирај</string>
     <string name="settings_epg_move_up">Помести нагоре</string>
     <string name="settings_epg_move_down">Помести надолу</string>
-    <string name="settings_epg_timezone_hint">IANA временска зона, UTC или празно за користење на XMLTV отстапувања</string>
     <string name="settings_epg_source_name_hint">Име на извор</string>
     <string name="settings_epg_source_url_hint">XMLTV URL или локална датотека</string>
-    <string name="settings_epg_source_timezone_hint">Временска зона за датуми без отстапувања; празно ги користи XMLTV отстапувањата</string>
-    <string name="settings_epg_timezone_xmltv">Временска зона: потребно е XMLTV отстапување</string>
     <string name="settings_epg_timezone_value">Временска зона: %1$s</string>
     <string name="settings_epg_timezone_saving">Се зачувува…</string>
     <string name="settings_epg_timezone_save">Зачувај временска зона</string>

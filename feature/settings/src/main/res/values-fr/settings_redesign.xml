@@ -67,11 +67,8 @@
     <string name="settings_epg_reset_shift">Réinitialiser</string>
     <string name="settings_epg_move_up">Monter</string>
     <string name="settings_epg_move_down">Descendre</string>
-    <string name="settings_epg_timezone_hint">Fuseau horaire IANA, UTC ou vide pour utiliser les décalages XMLTV</string>
     <string name="settings_epg_source_name_hint">Nom de la source</string>
     <string name="settings_epg_source_url_hint">URL XMLTV ou fichier local</string>
-    <string name="settings_epg_source_timezone_hint">Fuseau horaire pour les dates sans décalage ; le blanc utilise les décalages XMLTV</string>
-    <string name="settings_epg_timezone_xmltv">Fuseau horaire : décalage XMLTV requis</string>
     <string name="settings_epg_timezone_value">Fuseau horaire : %1$s</string>
     <string name="settings_epg_timezone_saving">Sauvegarde…</string>
     <string name="settings_epg_timezone_save">Enregistrer le fuseau horaire</string>

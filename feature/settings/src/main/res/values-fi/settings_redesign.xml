@@ -67,11 +67,8 @@
     <string name="settings_epg_reset_shift">Nollaa</string>
     <string name="settings_epg_move_up">Siirrä ylös</string>
     <string name="settings_epg_move_down">Siirrä alas</string>
-    <string name="settings_epg_timezone_hint">IANA-aikavyöhyke, UTC tai tyhjä, jos haluat käyttää XMLTV-siirtymiä</string>
     <string name="settings_epg_source_name_hint">Lähteen nimi</string>
     <string name="settings_epg_source_url_hint">XMLTV URL tai paikallinen tiedosto</string>
-    <string name="settings_epg_source_timezone_hint">Aikavyöhyke päivämäärille ilman siirtymiä; blank käyttää XMLTV-siirtymiä</string>
-    <string name="settings_epg_timezone_xmltv">Aikavyöhyke: XMLTV-offset vaaditaan</string>
     <string name="settings_epg_timezone_value">Aikavyöhyke: %1$s</string>
     <string name="settings_epg_timezone_saving">Tallennetaan…</string>
     <string name="settings_epg_timezone_save">Tallenna aikavyöhyke</string>

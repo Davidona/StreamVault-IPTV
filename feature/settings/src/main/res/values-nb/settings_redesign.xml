@@ -67,11 +67,8 @@
     <string name="settings_epg_reset_shift">Tilbakestill</string>
     <string name="settings_epg_move_up">Flytt opp</string>
     <string name="settings_epg_move_down">Flytt ned</string>
-    <string name="settings_epg_timezone_hint">IANA-tidssone, UTC eller tom for å bruke XMLTV-forskyvninger</string>
     <string name="settings_epg_source_name_hint">Kildenavn</string>
     <string name="settings_epg_source_url_hint">XMLTV URL eller lokal fil</string>
-    <string name="settings_epg_source_timezone_hint">Tidssone for datoer uten forskyvninger; blank bruker XMLTV-forskyvninger</string>
-    <string name="settings_epg_timezone_xmltv">Tidssone: XMLTV-forskyvning kreves</string>
     <string name="settings_epg_timezone_value">Tidssone: %1$s</string>
     <string name="settings_epg_timezone_saving">Lagrer …</string>
     <string name="settings_epg_timezone_save">Lagre tidssone</string>

@@ -67,11 +67,8 @@
     <string name="settings_epg_reset_shift">リセット</string>
     <string name="settings_epg_move_up">上に移動</string>
     <string name="settings_epg_move_down">下に移動</string>
-    <string name="settings_epg_timezone_hint">XMLTV オフセットを使用する場合は、IANA タイムゾーン、UTC、または空白</string>
     <string name="settings_epg_source_name_hint">ソース名</string>
     <string name="settings_epg_source_url_hint">XMLTV URLまたはローカルファイル</string>
-    <string name="settings_epg_source_timezone_hint">オフセットのない日付のタイムゾーン。空白は XMLTV オフセットを使用します</string>
-    <string name="settings_epg_timezone_xmltv">タイムゾーン: XMLTV オフセットが必要です</string>
     <string name="settings_epg_timezone_value">タイムゾーン: %1$s</string>
     <string name="settings_epg_timezone_saving">保存中…</string>
     <string name="settings_epg_timezone_save">タイムゾーンを保存する</string>

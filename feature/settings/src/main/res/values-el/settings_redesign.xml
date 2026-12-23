@@ -67,11 +67,8 @@
     <string name="settings_epg_reset_shift">Επαναφορά</string>
     <string name="settings_epg_move_up">Μετακίνηση πάνω</string>
     <string name="settings_epg_move_down">Μετακίνηση προς τα κάτω</string>
-    <string name="settings_epg_timezone_hint">Ζώνη ώρας IANA, UTC ή κενό για χρήση μετατοπίσεων XMLTV</string>
     <string name="settings_epg_source_name_hint">Όνομα πηγής</string>
     <string name="settings_epg_source_url_hint">URL XMLTV ή τοπικό αρχείο</string>
-    <string name="settings_epg_source_timezone_hint">Ζώνη ώρας για ημερομηνίες χωρίς μετατοπίσεις. Το κενό χρησιμοποιεί μετατοπίσεις XMLTV</string>
-    <string name="settings_epg_timezone_xmltv">Ζώνη ώρας: Απαιτείται μετατόπιση XMLTV</string>
     <string name="settings_epg_timezone_value">Ζώνη ώρας: %1$s</string>
     <string name="settings_epg_timezone_saving">Αποθήκευση…</string>
     <string name="settings_epg_timezone_save">Αποθήκευση ζώνης ώρας</string>

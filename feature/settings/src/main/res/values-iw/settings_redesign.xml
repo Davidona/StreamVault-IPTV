@@ -68,11 +68,8 @@
     <string name="settings_epg_reset_shift">אפס</string>
     <string name="settings_epg_move_up">העברה למעלה</string>
     <string name="settings_epg_move_down">העברה למטה</string>
-    <string name="settings_epg_timezone_hint">אזור זמן של IANA, UTC או ריק כדי להשתמש בקיזוז XMLTV</string>
     <string name="settings_epg_source_name_hint">שם המקור</string>
     <string name="settings_epg_source_url_hint">כתובת URL של XMLTV או קובץ מקומי</string>
-    <string name="settings_epg_source_timezone_hint">אזור זמן לתאריכים ללא קיזוזים; ריק משתמש בקיזוז XMLTV</string>
-    <string name="settings_epg_timezone_xmltv">אזור זמן: נדרש היסט של XMLTV</string>
     <string name="settings_epg_timezone_value">אזור זמן: %1$s</string>
     <string name="settings_epg_timezone_saving">שומר...</string>
     <string name="settings_epg_timezone_save">שמור אזור זמן</string>
