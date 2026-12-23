@@ -407,6 +407,7 @@ All notable product changes are recorded in this document.
 - The Stremio add-on directory and guide now offer Retry when loading fails, instead of also saying nothing was found.
 - Adding a provider from a phone now shows the time left, and says clearly when there is no local network or the QR code has expired.
 - Multi-view, Plugins, Home sync warnings and portal search now show errors in your language instead of technical English text.
+- Sliding your finger while holding for 2x speed no longer seeks, changes channel or changes volume or brightness.
 
 ## [1.3.0]
 

@@ -344,6 +344,9 @@ private class PlayerGestureController(
                     finished = true
                     break@loop
                 }
+                // The hold for 2x took this touch: a finger that drifts afterwards must not also scrub, swipe or
+                // change a level. Left unconsumed, or the hold would end.
+                if (holdActive) mode = GestureMode.Ignored
                 if (pressed.size >= 2) {
                     if (mode != GestureMode.Pinch && mode != GestureMode.Ignored) {
                         abort(mode)
@@ -351,6 +354,8 @@ private class PlayerGestureController(
                             mode = GestureMode.Ignored
                         } else {
                             mode = GestureMode.Pinch
+                            // Two fingers resting on the picture are not a hold either.
+                            dragMoved = true
                             state.gestureActive = true
                             pinchStart = (pressed[0].position - pressed[1].position).getDistance()
                             pinchDone = false
