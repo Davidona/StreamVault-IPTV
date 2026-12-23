@@ -153,6 +153,7 @@ All notable product changes are recorded in this document.
 - With a guide time shift set, programmes loaded on the spot now show the shifted times right away instead of jumping a little later.
 - Very large guide files now keep the listings for your own channels, wherever they are in the file.
 - When a guide address has listings but none match your channels, the app now says so, with the number of programmes skipped, instead of calling the guide empty.
+- On a phone, the names of guide sources in the TV Guide settings are readable again; the buttons now sit below them.
 - For a playlist that still has its own guide address from an older version or a backup, that guide now comes before the one named in the playlist. The playlist's guide still fills in the channels it does not cover.
 - With BallDontLie, opening "On now" no longer hides tonight's games under "Today", and a sport with only later games no longer makes the whole list fail.
 - Scores no longer disappear from every match on days with many games.
