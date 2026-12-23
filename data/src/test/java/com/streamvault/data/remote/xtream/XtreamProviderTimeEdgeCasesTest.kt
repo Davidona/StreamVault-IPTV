@@ -233,6 +233,20 @@ class XtreamProviderTimeEdgeCasesTest {
     )
 
     @Test
+    fun `an active account with a null expiry never expires but a missing field stays unknown`() = runBlocking {
+        val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true; explicitNulls = false; coerceInputValues = true }
+        val nullDate = json.decodeFromString(XtreamUserInfo.serializer(), """{"auth":1,"exp_date":null}""")
+        val noField = json.decodeFromString(XtreamUserInfo.serializer(), """{"auth":1}""")
+
+        assertThat(nullDate.expDate).isNull()
+        assertThat(noField.expDate).isEmpty()
+        assertThat(authProvider("Active", expDate = null).authenticate().getOrNull()?.expirationDate)
+            .isEqualTo(Long.MAX_VALUE)
+        assertThat(authProvider("Active", expDate = "").authenticate().getOrNull()?.expirationDate).isNull()
+        assertThat(authProvider("Banned", expDate = null).authenticate().getOrNull()?.expirationDate).isNull()
+    }
+
+    @Test
     fun `account status is matched case-insensitively`() = runBlocking {
         mapOf(
             "active" to com.streamvault.domain.model.ProviderStatus.ACTIVE,

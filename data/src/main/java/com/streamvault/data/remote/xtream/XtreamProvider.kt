@@ -116,10 +116,16 @@ class XtreamProvider(
             // Parse expiration date
             val expDateStr = response.userInfo.expDate
             val normalizedTimezone = normalizeXtreamServerTimezone(response.serverInfo.timezone)
-            val expDate = parseXtreamExpirationDate(
-                expDateStr,
-                normalizedTimezone?.let(java.time.ZoneId::of) ?: ZoneOffset.UTC
-            )
+            val expDate = if (expDateStr == null &&
+                response.userInfo.status.trim().equals("active", ignoreCase = true)
+            ) {
+                Long.MAX_VALUE
+            } else {
+                parseXtreamExpirationDate(
+                    expDateStr,
+                    normalizedTimezone?.let(java.time.ZoneId::of) ?: ZoneOffset.UTC
+                )
+            }
 
             Result.success(
                 Provider(
