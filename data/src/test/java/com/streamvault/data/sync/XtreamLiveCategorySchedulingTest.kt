@@ -108,7 +108,9 @@ class XtreamLiveCategorySchedulingTest {
         assertThat(failure).isInstanceOf(com.streamvault.data.remote.xtream.XtreamRetryLaterException::class.java)
         assertThat(testScheduler.currentTime).isEqualTo(0L)
         assertThat(saved[7L]).isEqualTo(XTREAM_MAX_SERVER_PAUSE_MS)
+        assertThat(policy.isPausedByServer(7)).isTrue()
         policy.allowRequestsNow(7)
+        assertThat(policy.isPausedByServer(7)).isFalse()
         policy.awaitTurn(7, XtreamAdaptiveSyncPolicy.Stage.HEAVY)
         assertThat(testScheduler.currentTime).isEqualTo(0L)
     }

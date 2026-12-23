@@ -41,8 +41,11 @@ class SettingsOperationsImpl @Inject constructor(
 
     override fun requestAutomaticSyncCheck() { syncCommands.scheduleAutomaticSyncCheck() }
 
+    override fun requestAccountCheck(providerId: Long) { syncCommands.requestAccountCheck(providerId) }
+
     override suspend fun syncProvider(providerId: Long, force: Boolean): Result<Unit> {
         syncCommands.allowManualRequests(providerId)
+        syncCommands.requestAccountCheck(providerId)
         return syncCommands.sync(providerId = providerId, force = force)
     }
 

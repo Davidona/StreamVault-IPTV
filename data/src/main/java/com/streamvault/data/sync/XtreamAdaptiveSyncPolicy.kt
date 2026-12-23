@@ -100,6 +100,10 @@ internal class XtreamAdaptiveSyncPolicy(
         return latest
     }
 
+    /** True while a pause the server asked for has not passed yet. */
+    fun isPausedByServer(providerId: Long): Boolean =
+        maxOf(providerHealth[providerId]?.retryAfterUntilMs ?: 0L, savedDeadline(providerId)) > nowMillis()
+
     /** The user asked for this sync: try now, whatever pause the server asked for earlier. */
     fun allowRequestsNow(providerId: Long) {
         providerHealth.computeIfPresent(providerId) { _, state ->

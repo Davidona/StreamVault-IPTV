@@ -126,6 +126,7 @@ internal class SettingsSyncActions(
         }
         var hasQueuedWork = false
         try {
+            settingsOperations.requestAccountCheck(providerId)
             val failures = mutableListOf<String>()
             val completed = mutableListOf<String>()
             val combinedPlaylist = uiState.value.providers.firstOrNull { it.id == providerId }?.type == ProviderType.M3U &&

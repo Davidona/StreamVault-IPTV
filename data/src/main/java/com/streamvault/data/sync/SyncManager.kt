@@ -145,6 +145,7 @@ private const val TAG = "SyncManager"
 private const val XTREAM_FALLBACK_STAGE_BATCH_SIZE = 500
 private const val STALKER_INDEX_CATEGORY_SLICE_SIZE = 32
 private const val ACCOUNT_REFRESH_TIMEOUT_MILLIS = 10_000L
+private const val ACCOUNT_REFRESH_MIN_INTERVAL_MILLIS = 5 * 60 * 1000L
 private val LIVE_CATEGORY_SEQUENTIAL_MODE_WARNING = syncMessage(SyncMessageCode.WARN_LIVE_SEQUENTIAL_MODE)
 private const val XTREAM_AVOID_FULL_CATALOG_COOLDOWN_MILLIS = 6 * 60 * 60 * 1000L
 private const val XTREAM_MOVIE_REQUEST_TIMEOUT_MILLIS = 60_000L
@@ -247,6 +248,7 @@ class SyncManager @Inject constructor(
     )
     private val syncErrorSanitizer = SyncErrorSanitizer()
     private val xtreamAdaptiveSyncPolicy = XtreamAdaptiveSyncPolicy(xtreamRetryDeadlineStore)
+    private val accountCheckedAt = java.util.concurrent.ConcurrentHashMap<Long, Long>()
     private val syncCatalogStore = SyncCatalogStore(
         channelDao = channelDao,
         movieDao = movieDao,
@@ -982,6 +984,7 @@ class SyncManager @Inject constructor(
                 resetState(providerId)
                 stalkerReadinessTracker.clear(providerId)
                 xtreamAdaptiveSyncPolicy.forgetProvider(providerId)
+                accountCheckedAt.remove(providerId)
                 syncCatalogStore.clearProviderStaging(providerId)
                 epgRepository.onProviderDeleted(providerId)
             }
@@ -1546,6 +1549,10 @@ class SyncManager @Inject constructor(
 
     override fun allowManualRequests(providerId: Long) {
         xtreamAdaptiveSyncPolicy.allowRequestsNow(providerId)
+    }
+
+    override fun requestAccountCheck(providerId: Long) {
+        accountCheckedAt.remove(providerId)
     }
 
     override suspend fun rebuildXtreamIndex(
@@ -2909,12 +2916,18 @@ class SyncManager @Inject constructor(
 
 
     /**
-     * Xtream only reports expiry, connection limit and status at login, so ask once per catalog
-     * sync. Best effort: the sync itself reports what is wrong with the server.
+     * Xtream only reports expiry, connection limit and status at login, so ask at a catalog
+     * sync, unless it was asked a few minutes ago or the server asked the app to wait. Best
+     * effort: the sync itself reports what is wrong with the server.
      */
     private suspend fun refreshXtreamAccount(provider: Provider) {
         if (provider.type != ProviderType.XTREAM_CODES) return
         val snapshots = providerSnapshotRepository ?: return
+        if (xtreamAdaptiveSyncPolicy.isPausedByServer(provider.id)) return
+        val now = System.currentTimeMillis()
+        val checkedAt = accountCheckedAt[provider.id]
+        if (checkedAt != null && now - checkedAt in 0L until ACCOUNT_REFRESH_MIN_INTERVAL_MILLIS) return
+        accountCheckedAt[provider.id] = now
         try {
             // On IO so the limit is wall-clock time.
             val result = withContext(Dispatchers.IO) {

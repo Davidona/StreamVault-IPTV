@@ -16,6 +16,9 @@ interface ProviderSyncCommands {
     /** Call before a sync the user started: it overrides a pause the server asked for earlier. */
     fun allowManualRequests(providerId: Long) {}
 
+    /** Call once per refresh the user started: its first section asks for the account again. */
+    fun requestAccountCheck(providerId: Long) {}
+
     fun currentSyncState(providerId: Long): SyncState
 
     /** Resume queued primary work; implementations may coalesce an already completed catalog. */

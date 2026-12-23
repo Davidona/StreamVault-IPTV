@@ -1308,6 +1308,22 @@ class SyncManagerTest {
     }
 
     @Test
+    fun `account is asked once for the sections of one refresh`() = runTest {
+        val manager = buildManager()
+        stubXtreamLiveCatalog()
+        xtreamBackend.respond(action = "", body =
+            """{"user_info":{"auth":1,"status":"Active"},"server_info":{}}""")
+
+        manager.syncSection(1L, SyncRepairSection.LIVE)
+        manager.syncSection(1L, SyncRepairSection.LIVE)
+        assertThat(recordedAccounts).hasSize(1)
+
+        manager.requestAccountCheck(1L)
+        manager.syncSection(1L, SyncRepairSection.LIVE)
+        assertThat(recordedAccounts).hasSize(2)
+    }
+
+    @Test
     fun `manual catalog refresh restarts pending indexes for both provider types`() = runTest {
         for (type in listOf(ProviderType.XTREAM_CODES, ProviderType.STALKER_PORTAL)) {
             val manager = buildManager(providerType = type, providerEntity =

@@ -2199,6 +2199,7 @@ class ProviderRepositoryImpl @Inject constructor(
             providerSnapshotDao.invalidateCatalogLayoutDetection(providerId)
         }
         syncManager.allowManualRequests(providerId)
+        syncManager.requestAccountCheck(providerId)
         var syncResult: Result<Unit>? = null
         val disposition = providerWorkflowRunner.execute(
             providerId = providerId,
