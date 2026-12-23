@@ -200,6 +200,24 @@ class FavoriteRepositoryImpl @Inject constructor(
         Result.error("Failed to reorder favorites: ${e.message}", e)
     }
 
+    override suspend fun reorderFavoritesAcrossProviders(favorites: List<Favorite>): Result<Unit> = try {
+        require(favorites.all { it.groupId == null }) { "Only global favorites are listed across providers" }
+        require(favorites.map(Favorite::id).distinct().size == favorites.size) {
+            "Favorite reorder request contains duplicate items"
+        }
+        // Positions increase over the whole list, so each provider's own order follows from it too.
+        val updates = favorites.mapIndexedNotNull { index, favorite ->
+            favorite.copy(position = index * POSITION_STEP).takeIf { it.position != favorite.position }
+        }
+        if (updates.isNotEmpty()) {
+            favoriteDao.updateAll(updates.map(Favorite::toEntity))
+        }
+        Result.success(Unit)
+    } catch (e: Exception) {
+        e.rethrowIfCancellation()
+        Result.error("Failed to reorder favorites: ${e.message}", e)
+    }
+
     override suspend fun reorderFavoritesIfUnchanged(providerId: Long, contentType: ContentType, groupId: Long?,
         expected: List<Favorite>, orderedIds: List<Long>): FavoriteOrderSaveResult {
         if (providerId <= 0 || groupId != null && groupId <= 0 ||

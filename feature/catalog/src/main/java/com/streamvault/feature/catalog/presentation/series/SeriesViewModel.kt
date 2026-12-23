@@ -1561,7 +1561,7 @@ class SeriesViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 saveVodReorder(
-                    providerId = activeProviderId?.let { membersOf(it).first() } ?: return@launch,
+                    providerIds = activeProviderId?.let(::membersOf) ?: return@launch,
                     category = category,
                     currentItems = currentList,
                     contentType = ContentType.SERIES,
@@ -1577,11 +1577,18 @@ class SeriesViewModel @Inject constructor(
 
     private suspend fun loadReorderSeries(category: Category): List<Series> {
         return loadVodReorderItems(
-            providerId = activeProviderId?.let { membersOf(it).first() } ?: return emptyList(),
+            providerIds = activeProviderId?.let(::membersOf) ?: return emptyList(),
             category = category,
             contentType = ContentType.SERIES,
             favoriteRepository = favoriteRepository,
-            loadByIds = { ids -> seriesRepository.getSeriesByIds(ids).first() },
+            loadByIds = { ids ->
+                // As in the Favorites row, titles of hidden categories stay out.
+                val scopeId = activeProviderId ?: return@loadVodReorderItems emptyList()
+                val hidden = preferencesRepository
+                    .observeHiddenVodCategoryIds(scopeId, membersOf(scopeId), ContentType.SERIES).first()
+                seriesRepository.getSeriesByIds(ids).first()
+                    .filterNot { isInHiddenCategory(it.providerId, it.categoryId, hidden) }
+            },
             itemId = Series::id
         )
     }

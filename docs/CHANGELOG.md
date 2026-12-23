@@ -213,6 +213,7 @@ All notable product changes are recorded in this document.
 - An open movie or series category now updates after you watch something or change the catalog, for example "Unwatched" drops a film you finished.
 - The "In progress" and "Unwatched" filters in Favorites, groups, Trakt lists and unified VOD now treat series correctly, for example a show with one watched episode stays under "Unwatched".
 - In unified VOD, sorting or filtering a large category now shows the titles loaded so far instead of a spinner that may never end.
+- Reordering Favorites in a combined source now shows and saves the favorites of all its providers, not only the first one.
 
 ## [1.3.0]
 

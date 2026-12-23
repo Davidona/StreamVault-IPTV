@@ -1565,7 +1565,7 @@ class MoviesViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 saveVodReorder(
-                    providerId = activeProviderId?.let { membersOf(it).first() } ?: return@launch,
+                    providerIds = activeProviderId?.let(::membersOf) ?: return@launch,
                     category = category,
                     currentItems = currentList,
                     contentType = ContentType.MOVIE,
@@ -1581,11 +1581,18 @@ class MoviesViewModel @Inject constructor(
 
     private suspend fun loadReorderMovies(category: Category): List<Movie> {
         return loadVodReorderItems(
-            providerId = activeProviderId?.let { membersOf(it).first() } ?: return emptyList(),
+            providerIds = activeProviderId?.let(::membersOf) ?: return emptyList(),
             category = category,
             contentType = ContentType.MOVIE,
             favoriteRepository = favoriteRepository,
-            loadByIds = { ids -> movieRepository.getMoviesByIds(ids).first() },
+            loadByIds = { ids ->
+                // As in the Favorites row, titles of hidden categories stay out.
+                val scopeId = activeProviderId ?: return@loadVodReorderItems emptyList()
+                val hidden = preferencesRepository
+                    .observeHiddenVodCategoryIds(scopeId, membersOf(scopeId), ContentType.MOVIE).first()
+                movieRepository.getMoviesByIds(ids).first()
+                    .filterNot { isInHiddenCategory(it.providerId, it.categoryId, hidden) }
+            },
             itemId = Movie::id
         )
     }

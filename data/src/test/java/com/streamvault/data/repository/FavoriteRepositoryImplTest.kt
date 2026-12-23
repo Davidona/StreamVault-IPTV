@@ -9,6 +9,7 @@ import com.streamvault.data.local.entity.FavoriteEntity
 import com.streamvault.data.local.entity.VirtualGroupEntity
 import com.streamvault.domain.model.Favorite
 import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.Result
 import com.streamvault.domain.repository.FavoriteOrderSaveResult
 import com.streamvault.data.mapper.toDomain
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -41,6 +42,21 @@ class FavoriteRepositoryImplTest {
         virtualGroupDao = virtualGroupDao,
         transactionRunner = transactionRunner
     )
+
+    @Test fun `reorder across providers stores one order over both`() = runTest {
+        val written = mutableListOf<FavoriteEntity>()
+        whenever(favoriteDao.updateAll(any())).thenAnswer { written += it.getArgument<List<FavoriteEntity>>(0); Unit }
+        fun favorite(id: Long, provider: Long, position: Int) = Favorite(
+            id = id, providerId = provider, contentId = 100 + id, contentType = ContentType.MOVIE, position = position
+        )
+
+        val result = repository.reorderFavoritesAcrossProviders(
+            listOf(favorite(3, 8, 1024), favorite(1, 7, 0), favorite(2, 7, 1024))
+        )
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat(written.associate { it.id to it.position }).containsExactly(3L, 0, 1L, 1024, 2L, 2048)
+    }
 
     @Test fun `conditional reorder checks full membership and positions inside transaction`() = runTest {
         var inside = false
