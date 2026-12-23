@@ -42,6 +42,16 @@
   <string name="downloads_status_pending">Pending</string>
   <string name="downloads_status_paused">Paused</string>
   <string name="downloads_status_cancelled">Cancelled</string>
+  <string name="downloads_reason_storage_full">Not enough storage space</string>
+  <string name="downloads_reason_storage">Could not write the file</string>
+  <string name="downloads_reason_access_refused">The server refused access</string>
+  <string name="downloads_reason_not_found">File not found on the server</string>
+  <string name="downloads_reason_server">The server returned an error</string>
+  <string name="downloads_reason_network">Network connection problem</string>
+  <string name="downloads_reason_not_video">The server did not send a video</string>
+  <string name="downloads_reason_stream_only">This title can only be streamed</string>
+  <string name="downloads_reason_waiting_playback">Waiting for playback to stop</string>
+  <string name="downloads_reason_interrupted">The download was interrupted</string>
   <string name="downloads_item_title">Untitled download</string>
   <string name="downloads_delete_confirm_title">Delete download</string>
   <string name="downloads_delete_confirm_msg">Delete %1$s from downloads?</string>

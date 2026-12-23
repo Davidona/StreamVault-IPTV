@@ -23,6 +23,16 @@
   <string name="downloads_status_pending">Ausstehend</string>
   <string name="downloads_status_paused">Pausiert</string>
   <string name="downloads_status_cancelled">Abgebrochen</string>
+  <string name="downloads_reason_storage_full">Nicht genügend Speicherplatz</string>
+  <string name="downloads_reason_storage">Datei konnte nicht geschrieben werden</string>
+  <string name="downloads_reason_access_refused">Der Server hat den Zugriff verweigert</string>
+  <string name="downloads_reason_not_found">Datei auf dem Server nicht gefunden</string>
+  <string name="downloads_reason_server">Der Server hat einen Fehler gemeldet</string>
+  <string name="downloads_reason_network">Problem mit der Netzwerkverbindung</string>
+  <string name="downloads_reason_not_video">Der Server hat kein Video gesendet</string>
+  <string name="downloads_reason_stream_only">Dieser Titel kann nur gestreamt werden</string>
+  <string name="downloads_reason_waiting_playback">Wartet auf das Ende der Wiedergabe</string>
+  <string name="downloads_reason_interrupted">Der Download wurde unterbrochen</string>
   <string name="downloads_item_title">Unbenannter Download</string>
   <string name="downloads_delete_confirm_title">Download löschen</string>
   <string name="downloads_delete_confirm_msg">%1$s aus den Downloads löschen?</string>

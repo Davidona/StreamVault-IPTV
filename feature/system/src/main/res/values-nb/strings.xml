@@ -23,6 +23,16 @@
   <string name="downloads_status_pending">Venter</string>
   <string name="downloads_status_paused">Satt på pause</string>
   <string name="downloads_status_cancelled">Avbrutt</string>
+  <string name="downloads_reason_storage_full">Ikke nok lagringsplass</string>
+  <string name="downloads_reason_storage">Kunne ikke skrive filen</string>
+  <string name="downloads_reason_access_refused">Serveren nektet tilgang</string>
+  <string name="downloads_reason_not_found">Fant ikke filen på serveren</string>
+  <string name="downloads_reason_server">Serveren returnerte en feil</string>
+  <string name="downloads_reason_network">Problem med nettverkstilkoblingen</string>
+  <string name="downloads_reason_not_video">Serveren sendte ingen video</string>
+  <string name="downloads_reason_stream_only">Denne tittelen kan bare strømmes</string>
+  <string name="downloads_reason_waiting_playback">Venter på at avspillingen stopper</string>
+  <string name="downloads_reason_interrupted">Nedlastingen ble avbrutt</string>
   <string name="downloads_item_title">Nedlasting uten tittel</string>
   <string name="downloads_delete_confirm_title">Slett nedlasting</string>
   <string name="downloads_delete_confirm_msg">Slette %1$s fra nedlastinger?</string>

@@ -31,6 +31,56 @@ enum class DownloadSourceType {
 object DownloadFailureReasonCodes {
     const val NOT_A_VIDEO = "streamvault:download_reply_not_a_video"
     const val STREAM_ONLY = "streamvault:download_stream_only"
+    const val STORAGE_FULL = "streamvault:download_storage_full"
+    const val STORAGE = "streamvault:download_storage_error"
+    const val NETWORK = "streamvault:download_network_error"
+    // Stored as plain English since before the codes above; kept so old rows are still understood.
+    const val WAITING_FOR_PLAYBACK = "Waiting for playback to stop"
+    const val HOST_LOST = "Download paused because the download service was stopped."
+    const val SERVICE_TIMEOUT =
+        "Download paused because Android exhausted the foreground-service time allowance."
+    const val INTERRUPTED_RESUME =
+        "Interrupted after app process stopped; validated output queued to resume."
+    const val INTERRUPTED_RESTART =
+        "Interrupted output could not be validated; queued to restart safely."
+}
+
+/** What stopped a download, as far as the user can act on it. */
+enum class DownloadProblem {
+    STORAGE_FULL,
+    STORAGE,
+    ACCESS_REFUSED,
+    NOT_FOUND,
+    SERVER,
+    NETWORK,
+    NOT_A_VIDEO,
+    STREAM_ONLY,
+    WAITING_FOR_PLAYBACK,
+    INTERRUPTED
+}
+
+private val HTTP_REASON = Regex("HTTP (\\d{3})")
+
+/** Reads [DownloadItem.failureReason]; null when it is not something that can be worded. */
+fun downloadProblemOf(storedReason: String?): DownloadProblem? = when (storedReason) {
+    null -> null
+    DownloadFailureReasonCodes.STORAGE_FULL -> DownloadProblem.STORAGE_FULL
+    DownloadFailureReasonCodes.STORAGE, "Download storage operation failed" -> DownloadProblem.STORAGE
+    DownloadFailureReasonCodes.NETWORK -> DownloadProblem.NETWORK
+    DownloadFailureReasonCodes.NOT_A_VIDEO -> DownloadProblem.NOT_A_VIDEO
+    DownloadFailureReasonCodes.STREAM_ONLY -> DownloadProblem.STREAM_ONLY
+    DownloadFailureReasonCodes.WAITING_FOR_PLAYBACK -> DownloadProblem.WAITING_FOR_PLAYBACK
+    DownloadFailureReasonCodes.HOST_LOST,
+    DownloadFailureReasonCodes.SERVICE_TIMEOUT,
+    DownloadFailureReasonCodes.INTERRUPTED_RESUME,
+    DownloadFailureReasonCodes.INTERRUPTED_RESTART -> DownloadProblem.INTERRUPTED
+    else -> when (HTTP_REASON.matchEntire(storedReason)?.groupValues?.get(1)?.toInt()) {
+        null -> null
+        // 456 and 458 are how providers refuse a second connection.
+        401, 403, 456, 458 -> DownloadProblem.ACCESS_REFUSED
+        404, 410 -> DownloadProblem.NOT_FOUND
+        else -> DownloadProblem.SERVER
+    }
 }
 
 /**

@@ -23,6 +23,16 @@
   <string name="downloads_status_pending">In behandeling</string>
   <string name="downloads_status_paused">Gepauzeerd</string>
   <string name="downloads_status_cancelled">Geannuleerd</string>
+  <string name="downloads_reason_storage_full">Niet genoeg opslagruimte</string>
+  <string name="downloads_reason_storage">Kan het bestand niet schrijven</string>
+  <string name="downloads_reason_access_refused">De server heeft de toegang geweigerd</string>
+  <string name="downloads_reason_not_found">Bestand niet gevonden op de server</string>
+  <string name="downloads_reason_server">De server gaf een fout terug</string>
+  <string name="downloads_reason_network">Probleem met de netwerkverbinding</string>
+  <string name="downloads_reason_not_video">De server heeft geen video gestuurd</string>
+  <string name="downloads_reason_stream_only">Deze titel kan alleen worden gestreamd</string>
+  <string name="downloads_reason_waiting_playback">Wacht tot het afspelen stopt</string>
+  <string name="downloads_reason_interrupted">De download is onderbroken</string>
   <string name="downloads_item_title">Naamloze download</string>
   <string name="downloads_delete_confirm_title">Download verwijderen</string>
   <string name="downloads_delete_confirm_msg">%1$s uit downloads verwijderen?</string>

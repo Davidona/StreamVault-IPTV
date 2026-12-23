@@ -23,6 +23,16 @@
   <string name="downloads_status_pending">Ожидание</string>
   <string name="downloads_status_paused">Пауза</string>
   <string name="downloads_status_cancelled">Отменено</string>
+  <string name="downloads_reason_storage_full">Недостаточно места в хранилище</string>
+  <string name="downloads_reason_storage">Не удалось записать файл</string>
+  <string name="downloads_reason_access_refused">Сервер отказал в доступе</string>
+  <string name="downloads_reason_not_found">Файл не найден на сервере</string>
+  <string name="downloads_reason_server">Сервер вернул ошибку</string>
+  <string name="downloads_reason_network">Проблема с подключением к сети</string>
+  <string name="downloads_reason_not_video">Сервер не прислал видео</string>
+  <string name="downloads_reason_stream_only">Это можно только смотреть онлайн</string>
+  <string name="downloads_reason_waiting_playback">Ожидание остановки воспроизведения</string>
+  <string name="downloads_reason_interrupted">Загрузка была прервана</string>
   <string name="downloads_item_title">Загрузка без названия</string>
   <string name="downloads_delete_confirm_title">Удалить загрузку</string>
   <string name="downloads_delete_confirm_msg">Удалить %1$s из загрузок?</string>

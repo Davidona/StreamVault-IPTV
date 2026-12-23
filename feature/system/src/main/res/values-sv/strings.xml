@@ -23,6 +23,16 @@
   <string name="downloads_status_pending">Väntar</string>
   <string name="downloads_status_paused">Pausad</string>
   <string name="downloads_status_cancelled">Avbruten</string>
+  <string name="downloads_reason_storage_full">Inte tillräckligt med lagringsutrymme</string>
+  <string name="downloads_reason_storage">Filen kunde inte skrivas</string>
+  <string name="downloads_reason_access_refused">Servern nekade åtkomst</string>
+  <string name="downloads_reason_not_found">Filen hittades inte på servern</string>
+  <string name="downloads_reason_server">Servern returnerade ett fel</string>
+  <string name="downloads_reason_network">Problem med nätverksanslutningen</string>
+  <string name="downloads_reason_not_video">Servern skickade ingen video</string>
+  <string name="downloads_reason_stream_only">Den här titeln kan bara strömmas</string>
+  <string name="downloads_reason_waiting_playback">Väntar på att uppspelningen ska stoppas</string>
+  <string name="downloads_reason_interrupted">Nedladdningen avbröts</string>
   <string name="downloads_item_title">Namnlös nedladdning</string>
   <string name="downloads_delete_confirm_title">Ta bort nedladdning</string>
   <string name="downloads_delete_confirm_msg">Ta bort %1$s från nedladdningar?</string>

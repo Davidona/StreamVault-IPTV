@@ -23,6 +23,16 @@
   <string name="downloads_status_pending">Čeká</string>
   <string name="downloads_status_paused">Pozastaveno</string>
   <string name="downloads_status_cancelled">Zrušeno</string>
+  <string name="downloads_reason_storage_full">Nedostatek místa v úložišti</string>
+  <string name="downloads_reason_storage">Soubor se nepodařilo zapsat</string>
+  <string name="downloads_reason_access_refused">Server odmítl přístup</string>
+  <string name="downloads_reason_not_found">Soubor na serveru nebyl nalezen</string>
+  <string name="downloads_reason_server">Server vrátil chybu</string>
+  <string name="downloads_reason_network">Problém se síťovým připojením</string>
+  <string name="downloads_reason_not_video">Server neposlal video</string>
+  <string name="downloads_reason_stream_only">Tento titul lze pouze streamovat</string>
+  <string name="downloads_reason_waiting_playback">Čeká se na ukončení přehrávání</string>
+  <string name="downloads_reason_interrupted">Stahování bylo přerušeno</string>
   <string name="downloads_item_title">Stahování bez názvu</string>
   <string name="downloads_delete_confirm_title">Smazat stahování</string>
   <string name="downloads_delete_confirm_msg">Smazat %1$s ze stahování?</string>

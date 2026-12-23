@@ -23,6 +23,16 @@
   <string name="downloads_status_pending">ממתין</string>
   <string name="downloads_status_paused">מושהה</string>
   <string name="downloads_status_cancelled">בוטל</string>
+  <string name="downloads_reason_storage_full">אין מספיק שטח אחסון</string>
+  <string name="downloads_reason_storage">לא ניתן היה לכתוב את הקובץ</string>
+  <string name="downloads_reason_access_refused">השרת דחה את הגישה</string>
+  <string name="downloads_reason_not_found">הקובץ לא נמצא בשרת</string>
+  <string name="downloads_reason_server">השרת החזיר שגיאה</string>
+  <string name="downloads_reason_network">בעיה בחיבור לרשת</string>
+  <string name="downloads_reason_not_video">השרת לא שלח סרטון</string>
+  <string name="downloads_reason_stream_only">אפשר רק להזרים את הכותר הזה</string>
+  <string name="downloads_reason_waiting_playback">ממתין להפסקת ההפעלה</string>
+  <string name="downloads_reason_interrupted">ההורדה נקטעה</string>
   <string name="downloads_item_title">הורדה ללא שם</string>
   <string name="downloads_delete_confirm_title">מחיקת הורדה</string>
   <string name="downloads_delete_confirm_msg">למחוק את %1$s מההורדות?</string>

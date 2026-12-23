@@ -23,6 +23,16 @@
   <string name="downloads_status_pending">Σε αναμονή</string>
   <string name="downloads_status_paused">Σε παύση</string>
   <string name="downloads_status_cancelled">Ακυρώθηκε</string>
+  <string name="downloads_reason_storage_full">Δεν υπάρχει αρκετός χώρος</string>
+  <string name="downloads_reason_storage">Δεν ήταν δυνατή η εγγραφή του αρχείου</string>
+  <string name="downloads_reason_access_refused">Ο διακομιστής αρνήθηκε την πρόσβαση</string>
+  <string name="downloads_reason_not_found">Το αρχείο δεν βρέθηκε στον διακομιστή</string>
+  <string name="downloads_reason_server">Ο διακομιστής επέστρεψε σφάλμα</string>
+  <string name="downloads_reason_network">Πρόβλημα σύνδεσης δικτύου</string>
+  <string name="downloads_reason_not_video">Ο διακομιστής δεν έστειλε βίντεο</string>
+  <string name="downloads_reason_stream_only">Αυτός ο τίτλος μπορεί μόνο να μεταδοθεί ζωντανά</string>
+  <string name="downloads_reason_waiting_playback">Αναμονή για διακοπή της αναπαραγωγής</string>
+  <string name="downloads_reason_interrupted">Η λήψη διακόπηκε</string>
   <string name="downloads_item_title">Λήψη χωρίς τίτλο</string>
   <string name="downloads_delete_confirm_title">Διαγραφή λήψης</string>
   <string name="downloads_delete_confirm_msg">Διαγραφή του %1$s από τις λήψεις;</string>

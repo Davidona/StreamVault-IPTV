@@ -23,6 +23,16 @@
   <string name="downloads_status_pending">Függőben</string>
   <string name="downloads_status_paused">Szüneteltetve</string>
   <string name="downloads_status_cancelled">Megszakítva</string>
+  <string name="downloads_reason_storage_full">Nincs elég tárhely</string>
+  <string name="downloads_reason_storage">A fájlt nem sikerült írni</string>
+  <string name="downloads_reason_access_refused">A kiszolgáló megtagadta a hozzáférést</string>
+  <string name="downloads_reason_not_found">A fájl nem található a kiszolgálón</string>
+  <string name="downloads_reason_server">A kiszolgáló hibát adott vissza</string>
+  <string name="downloads_reason_network">Hálózati kapcsolati probléma</string>
+  <string name="downloads_reason_not_video">A kiszolgáló nem küldött videót</string>
+  <string name="downloads_reason_stream_only">Ez a cím csak streamelhető</string>
+  <string name="downloads_reason_waiting_playback">Várakozás a lejátszás leállítására</string>
+  <string name="downloads_reason_interrupted">A letöltés megszakadt</string>
   <string name="downloads_item_title">Cím nélküli letöltés</string>
   <string name="downloads_delete_confirm_title">Letöltés törlése</string>
   <string name="downloads_delete_confirm_msg">Törli a(z) %1$s elemet a letöltések közül?</string>

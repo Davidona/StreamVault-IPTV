@@ -23,6 +23,16 @@
   <string name="downloads_status_pending">Oczekuje</string>
   <string name="downloads_status_paused">Wstrzymano</string>
   <string name="downloads_status_cancelled">Anulowano</string>
+  <string name="downloads_reason_storage_full">Za mało miejsca w pamięci</string>
+  <string name="downloads_reason_storage">Nie udało się zapisać pliku</string>
+  <string name="downloads_reason_access_refused">Serwer odmówił dostępu</string>
+  <string name="downloads_reason_not_found">Nie znaleziono pliku na serwerze</string>
+  <string name="downloads_reason_server">Serwer zwrócił błąd</string>
+  <string name="downloads_reason_network">Problem z połączeniem sieciowym</string>
+  <string name="downloads_reason_not_video">Serwer nie wysłał filmu</string>
+  <string name="downloads_reason_stream_only">Ten tytuł można tylko odtwarzać strumieniowo</string>
+  <string name="downloads_reason_waiting_playback">Czeka na zakończenie odtwarzania</string>
+  <string name="downloads_reason_interrupted">Pobieranie zostało przerwane</string>
   <string name="downloads_item_title">Pobieranie bez tytułu</string>
   <string name="downloads_delete_confirm_title">Usuń pobieranie</string>
   <string name="downloads_delete_confirm_msg">Usunąć %1$s z pobranych?</string>

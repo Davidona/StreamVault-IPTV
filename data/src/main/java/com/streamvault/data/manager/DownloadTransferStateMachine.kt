@@ -1,11 +1,18 @@
 package com.streamvault.data.manager
 
+import com.streamvault.domain.manager.TorrentStorageFullException
 import com.streamvault.domain.model.DownloadFailureReasonCodes
 import com.streamvault.domain.model.DownloadStatus
+import java.io.EOFException
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.io.InputStream
+import java.io.InterruptedIOException
 import java.io.OutputStream
+import java.net.ProtocolException
+import java.net.SocketException
+import java.net.UnknownHostException
+import javax.net.ssl.SSLException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -87,17 +94,17 @@ internal class DownloadTransferStateMachine(
             status = DownloadStatus.PAUSED,
             // A playback pause is not a failure: keep the bytes so the download resumes with Range.
             resetOutput = false,
-            reason = "Waiting for playback to stop"
+            reason = DownloadFailureReasonCodes.WAITING_FOR_PLAYBACK
         )
         DownloadCancellationKind.FOREGROUND_SERVICE_TIMEOUT -> DownloadCancellationTransition(
             status = DownloadStatus.PAUSED,
             resetOutput = false,
-            reason = "Download paused because Android exhausted the foreground-service time allowance."
+            reason = DownloadFailureReasonCodes.SERVICE_TIMEOUT
         )
         DownloadCancellationKind.HOST_LOST -> DownloadCancellationTransition(
             status = DownloadStatus.PAUSED,
             resetOutput = false,
-            reason = "Download paused because the download service was stopped."
+            reason = DownloadFailureReasonCodes.HOST_LOST
         )
     }
 }
@@ -172,6 +179,25 @@ internal fun classifyDownloadFailure(error: Throwable, networkAvailable: Boolean
         DownloadFailureKind.TRANSIENT
     } else {
         DownloadFailureKind.PERMANENT
+    }
+}
+
+/** What is kept in the row: a code where the message alone would not say what happened. */
+internal fun storedDownloadFailureReason(error: Throwable, networkAvailable: Boolean): String {
+    val causes = generateSequence(error) { it.cause }.take(8).toList()
+    val full = causes.any { cause ->
+        cause is TorrentStorageFullException ||
+            listOf("ENOSPC", "No space left").any { it in cause.message.orEmpty() }
+    }
+    return when {
+        full -> DownloadFailureReasonCodes.STORAGE_FULL
+        isPermanentDownloadStorageFailure(error) -> DownloadFailureReasonCodes.STORAGE
+        error is HttpDownloadException || error is DownloadStreamOnlyException ||
+            error is DownloadRejectedReplyException -> error.message.orEmpty()
+        !networkAvailable || error is SocketException || error is InterruptedIOException ||
+            error is UnknownHostException || error is SSLException || error is EOFException ||
+            error is ProtocolException -> DownloadFailureReasonCodes.NETWORK
+        else -> error.message ?: error::class.java.simpleName
     }
 }
 

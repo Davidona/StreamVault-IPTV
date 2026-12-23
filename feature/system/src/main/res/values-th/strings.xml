@@ -23,6 +23,16 @@
   <string name="downloads_status_pending">รอดำเนินการ</string>
   <string name="downloads_status_paused">หยุดชั่วคราว</string>
   <string name="downloads_status_cancelled">ยกเลิกแล้ว</string>
+  <string name="downloads_reason_storage_full">พื้นที่จัดเก็บไม่พอ</string>
+  <string name="downloads_reason_storage">เขียนไฟล์ไม่ได้</string>
+  <string name="downloads_reason_access_refused">เซิร์ฟเวอร์ปฏิเสธการเข้าถึง</string>
+  <string name="downloads_reason_not_found">ไม่พบไฟล์บนเซิร์ฟเวอร์</string>
+  <string name="downloads_reason_server">เซิร์ฟเวอร์ส่งข้อผิดพลาดกลับมา</string>
+  <string name="downloads_reason_network">การเชื่อมต่อเครือข่ายมีปัญหา</string>
+  <string name="downloads_reason_not_video">เซิร์ฟเวอร์ไม่ได้ส่งวิดีโอ</string>
+  <string name="downloads_reason_stream_only">เรื่องนี้รับชมแบบสตรีมได้เท่านั้น</string>
+  <string name="downloads_reason_waiting_playback">กำลังรอให้การเล่นหยุด</string>
+  <string name="downloads_reason_interrupted">การดาวน์โหลดถูกขัดจังหวะ</string>
   <string name="downloads_item_title">การดาวน์โหลดที่ไม่มีชื่อ</string>
   <string name="downloads_delete_confirm_title">ลบการดาวน์โหลด</string>
   <string name="downloads_delete_confirm_msg">ลบ %1$s ออกจากการดาวน์โหลดหรือไม่?</string>

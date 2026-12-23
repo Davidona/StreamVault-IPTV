@@ -23,6 +23,16 @@
   <string name="downloads_status_pending">Изчаква</string>
   <string name="downloads_status_paused">Пауза</string>
   <string name="downloads_status_cancelled">Отменено</string>
+  <string name="downloads_reason_storage_full">Няма достатъчно място</string>
+  <string name="downloads_reason_storage">Файлът не можа да бъде записан</string>
+  <string name="downloads_reason_access_refused">Сървърът отказа достъп</string>
+  <string name="downloads_reason_not_found">Файлът не е намерен на сървъра</string>
+  <string name="downloads_reason_server">Сървърът върна грешка</string>
+  <string name="downloads_reason_network">Проблем с мрежовата връзка</string>
+  <string name="downloads_reason_not_video">Сървърът не изпрати видео</string>
+  <string name="downloads_reason_stream_only">Това заглавие може само да се гледа онлайн</string>
+  <string name="downloads_reason_waiting_playback">Изчаква спиране на възпроизвеждането</string>
+  <string name="downloads_reason_interrupted">Изтеглянето беше прекъснато</string>
   <string name="downloads_item_title">Изтегляне без заглавие</string>
   <string name="downloads_delete_confirm_title">Изтриване на изтегляне</string>
   <string name="downloads_delete_confirm_msg">Да се изтрие ли %1$s от изтеглянията?</string>

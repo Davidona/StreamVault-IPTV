@@ -23,6 +23,16 @@
   <string name="downloads_status_pending">Menunggu</string>
   <string name="downloads_status_paused">Dijeda</string>
   <string name="downloads_status_cancelled">Dibatalkan</string>
+  <string name="downloads_reason_storage_full">Ruang penyimpanan tidak cukup</string>
+  <string name="downloads_reason_storage">File tidak dapat ditulis</string>
+  <string name="downloads_reason_access_refused">Server menolak akses</string>
+  <string name="downloads_reason_not_found">File tidak ditemukan di server</string>
+  <string name="downloads_reason_server">Server mengembalikan error</string>
+  <string name="downloads_reason_network">Masalah koneksi jaringan</string>
+  <string name="downloads_reason_not_video">Server tidak mengirim video</string>
+  <string name="downloads_reason_stream_only">Judul ini hanya bisa di-streaming</string>
+  <string name="downloads_reason_waiting_playback">Menunggu pemutaran berhenti</string>
+  <string name="downloads_reason_interrupted">Unduhan terputus</string>
   <string name="downloads_item_title">Unduhan tanpa judul</string>
   <string name="downloads_delete_confirm_title">Hapus unduhan</string>
   <string name="downloads_delete_confirm_msg">Hapus %1$s dari unduhan?</string>

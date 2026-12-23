@@ -23,6 +23,16 @@
   <string name="downloads_status_pending">Nakabinbin</string>
   <string name="downloads_status_paused">Naka-pause</string>
   <string name="downloads_status_cancelled">Kinansela</string>
+  <string name="downloads_reason_storage_full">Hindi sapat ang storage</string>
+  <string name="downloads_reason_storage">Hindi naisulat ang file</string>
+  <string name="downloads_reason_access_refused">Tinanggihan ng server ang access</string>
+  <string name="downloads_reason_not_found">Hindi nakita ang file sa server</string>
+  <string name="downloads_reason_server">Nagbalik ng error ang server</string>
+  <string name="downloads_reason_network">May problema sa koneksyon sa network</string>
+  <string name="downloads_reason_not_video">Hindi nagpadala ng video ang server</string>
+  <string name="downloads_reason_stream_only">Mai-stream lang ang pamagat na ito</string>
+  <string name="downloads_reason_waiting_playback">Hinihintay na huminto ang playback</string>
+  <string name="downloads_reason_interrupted">Naantala ang pag-download</string>
   <string name="downloads_item_title">Walang pamagat na download</string>
   <string name="downloads_delete_confirm_title">Burahin ang download</string>
   <string name="downloads_delete_confirm_msg">Burahin ang %1$s sa mga download?</string>

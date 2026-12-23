@@ -23,6 +23,16 @@
   <string name="downloads_status_pending">Na čekanju</string>
   <string name="downloads_status_paused">Pauzirano</string>
   <string name="downloads_status_cancelled">Otkazano</string>
+  <string name="downloads_reason_storage_full">Nema dovoljno prostora za pohranu</string>
+  <string name="downloads_reason_storage">Datoteku nije moguće zapisati</string>
+  <string name="downloads_reason_access_refused">Poslužitelj je odbio pristup</string>
+  <string name="downloads_reason_not_found">Datoteka nije pronađena na poslužitelju</string>
+  <string name="downloads_reason_server">Poslužitelj je vratio pogrešku</string>
+  <string name="downloads_reason_network">Problem s mrežnom vezom</string>
+  <string name="downloads_reason_not_video">Poslužitelj nije poslao videozapis</string>
+  <string name="downloads_reason_stream_only">Ovaj se naslov može samo strujati</string>
+  <string name="downloads_reason_waiting_playback">Čeka se zaustavljanje reprodukcije</string>
+  <string name="downloads_reason_interrupted">Preuzimanje je prekinuto</string>
   <string name="downloads_item_title">Preuzimanje bez naslova</string>
   <string name="downloads_delete_confirm_title">Izbriši preuzimanje</string>
   <string name="downloads_delete_confirm_msg">Izbrisati %1$s iz preuzimanja?</string>

@@ -23,6 +23,16 @@
   <string name="downloads_status_pending">قيد الانتظار</string>
   <string name="downloads_status_paused">متوقّف مؤقتًا</string>
   <string name="downloads_status_cancelled">أُلغي</string>
+  <string name="downloads_reason_storage_full">مساحة التخزين غير كافية</string>
+  <string name="downloads_reason_storage">تعذرت كتابة الملف</string>
+  <string name="downloads_reason_access_refused">رفض الخادم الوصول</string>
+  <string name="downloads_reason_not_found">الملف غير موجود على الخادم</string>
+  <string name="downloads_reason_server">أرجع الخادم خطأ</string>
+  <string name="downloads_reason_network">مشكلة في الاتصال بالشبكة</string>
+  <string name="downloads_reason_not_video">لم يرسل الخادم فيديو</string>
+  <string name="downloads_reason_stream_only">هذا العنوان متاح للبث فقط</string>
+  <string name="downloads_reason_waiting_playback">في انتظار توقف التشغيل</string>
+  <string name="downloads_reason_interrupted">تمت مقاطعة التنزيل</string>
   <string name="downloads_item_title">تنزيل بدون عنوان</string>
   <string name="downloads_delete_confirm_title">حذف التنزيل</string>
   <string name="downloads_delete_confirm_msg">هل تريد حذف %1$s من التنزيلات؟</string>

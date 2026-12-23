@@ -23,6 +23,16 @@
   <string name="downloads_status_pending">Belum selesai</string>
   <string name="downloads_status_paused">Dijeda</string>
   <string name="downloads_status_cancelled">Dibatalkan</string>
+  <string name="downloads_reason_storage_full">Ruang storan tidak mencukupi</string>
+  <string name="downloads_reason_storage">Fail tidak dapat ditulis</string>
+  <string name="downloads_reason_access_refused">Pelayan menolak akses</string>
+  <string name="downloads_reason_not_found">Fail tidak ditemui pada pelayan</string>
+  <string name="downloads_reason_server">Pelayan mengembalikan ralat</string>
+  <string name="downloads_reason_network">Masalah sambungan rangkaian</string>
+  <string name="downloads_reason_not_video">Pelayan tidak menghantar video</string>
+  <string name="downloads_reason_stream_only">Tajuk ini hanya boleh distrim</string>
+  <string name="downloads_reason_waiting_playback">Menunggu main balik berhenti</string>
+  <string name="downloads_reason_interrupted">Muat turun terganggu</string>
   <string name="downloads_item_title">Muat turun tanpa tajuk</string>
   <string name="downloads_delete_confirm_title">Padam muat turun</string>
   <string name="downloads_delete_confirm_msg">Padam %1$s daripada muat turun?</string>

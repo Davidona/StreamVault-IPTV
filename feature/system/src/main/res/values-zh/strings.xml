@@ -23,6 +23,16 @@
   <string name="downloads_status_pending">等待中</string>
   <string name="downloads_status_paused">已暂停</string>
   <string name="downloads_status_cancelled">已取消</string>
+  <string name="downloads_reason_storage_full">存储空间不足</string>
+  <string name="downloads_reason_storage">无法写入文件</string>
+  <string name="downloads_reason_access_refused">服务器拒绝访问</string>
+  <string name="downloads_reason_not_found">服务器上找不到文件</string>
+  <string name="downloads_reason_server">服务器返回错误</string>
+  <string name="downloads_reason_network">网络连接有问题</string>
+  <string name="downloads_reason_not_video">服务器没有发送视频</string>
+  <string name="downloads_reason_stream_only">此内容只能在线播放</string>
+  <string name="downloads_reason_waiting_playback">正在等待播放停止</string>
+  <string name="downloads_reason_interrupted">下载已中断</string>
   <string name="downloads_item_title">未命名下载</string>
   <string name="downloads_delete_confirm_title">删除下载</string>
   <string name="downloads_delete_confirm_msg">要从下载中删除 %1$s 吗？</string>

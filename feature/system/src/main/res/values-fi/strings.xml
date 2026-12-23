@@ -23,6 +23,16 @@
   <string name="downloads_status_pending">Odottaa</string>
   <string name="downloads_status_paused">Keskeytetty</string>
   <string name="downloads_status_cancelled">Peruutettu</string>
+  <string name="downloads_reason_storage_full">Tallennustila ei riitä</string>
+  <string name="downloads_reason_storage">Tiedostoa ei voitu kirjoittaa</string>
+  <string name="downloads_reason_access_refused">Palvelin esti käytön</string>
+  <string name="downloads_reason_not_found">Tiedostoa ei löytynyt palvelimelta</string>
+  <string name="downloads_reason_server">Palvelin palautti virheen</string>
+  <string name="downloads_reason_network">Verkkoyhteydessä on ongelma</string>
+  <string name="downloads_reason_not_video">Palvelin ei lähettänyt videota</string>
+  <string name="downloads_reason_stream_only">Tätä nimikettä voi vain suoratoistaa</string>
+  <string name="downloads_reason_waiting_playback">Odotetaan toiston päättymistä</string>
+  <string name="downloads_reason_interrupted">Lataus keskeytyi</string>
   <string name="downloads_item_title">Nimetön lataus</string>
   <string name="downloads_delete_confirm_title">Poista lataus</string>
   <string name="downloads_delete_confirm_msg">Poistetaanko %1$s latauksista?</string>

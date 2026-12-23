@@ -23,6 +23,16 @@
   <string name="downloads_status_pending">Në pritje</string>
   <string name="downloads_status_paused">Në pauzë</string>
   <string name="downloads_status_cancelled">Anuluar</string>
+  <string name="downloads_reason_storage_full">Nuk ka hapësirë të mjaftueshme</string>
+  <string name="downloads_reason_storage">Skedari nuk mund të shkruhej</string>
+  <string name="downloads_reason_access_refused">Serveri e refuzoi qasjen</string>
+  <string name="downloads_reason_not_found">Skedari nuk u gjet në server</string>
+  <string name="downloads_reason_server">Serveri ktheu një gabim</string>
+  <string name="downloads_reason_network">Problem me lidhjen e rrjetit</string>
+  <string name="downloads_reason_not_video">Serveri nuk dërgoi video</string>
+  <string name="downloads_reason_stream_only">Ky titull mund të transmetohet vetëm drejtpërdrejt</string>
+  <string name="downloads_reason_waiting_playback">Po pritet të ndalojë luajtja</string>
+  <string name="downloads_reason_interrupted">Shkarkimi u ndërpre</string>
   <string name="downloads_item_title">Shkarkim pa titull</string>
   <string name="downloads_delete_confirm_title">Fshi shkarkimin</string>
   <string name="downloads_delete_confirm_msg">Të fshihet %1$s nga shkarkimet?</string>

@@ -23,6 +23,16 @@
   <string name="downloads_status_pending">Pendiente</string>
   <string name="downloads_status_paused">En pausa</string>
   <string name="downloads_status_cancelled">Cancelado</string>
+  <string name="downloads_reason_storage_full">No hay suficiente espacio</string>
+  <string name="downloads_reason_storage">No se pudo escribir el archivo</string>
+  <string name="downloads_reason_access_refused">El servidor denegó el acceso</string>
+  <string name="downloads_reason_not_found">Archivo no encontrado en el servidor</string>
+  <string name="downloads_reason_server">El servidor devolvió un error</string>
+  <string name="downloads_reason_network">Problema de conexión de red</string>
+  <string name="downloads_reason_not_video">El servidor no envió un vídeo</string>
+  <string name="downloads_reason_stream_only">Este título solo se puede ver en streaming</string>
+  <string name="downloads_reason_waiting_playback">Esperando a que termine la reproducción</string>
+  <string name="downloads_reason_interrupted">La descarga se interrumpió</string>
   <string name="downloads_item_title">Descarga sin título</string>
   <string name="downloads_delete_confirm_title">Eliminar descarga</string>
   <string name="downloads_delete_confirm_msg">¿Eliminar %1$s de las descargas?</string>

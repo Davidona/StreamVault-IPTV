@@ -9,8 +9,10 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import com.streamvault.app.R
 import com.streamvault.domain.model.DownloadItem
-import com.streamvault.domain.model.DownloadFailureReasonCodes
+import com.streamvault.domain.model.DownloadProblem
 import com.streamvault.domain.model.DownloadStatus
+import com.streamvault.domain.model.downloadProblemOf
+import com.streamvault.feature.system.presentation.downloads.downloadProblemTextRes
 
 internal const val DOWNLOAD_NOTIFICATION_CHANNEL_ID = "streamvault_downloads"
 
@@ -36,20 +38,7 @@ internal fun buildDownloadNotification(
         downloadItem != null -> {
             when (downloadItem.status) {
                 DownloadStatus.COMPLETED -> context.getString(R.string.download_completed)
-                DownloadStatus.FAILED -> {
-                    val reason = when (val stored = downloadItem.failureReason) {
-                        DownloadFailureReasonCodes.NOT_A_VIDEO ->
-                            context.getString(R.string.download_failure_not_video)
-                        DownloadFailureReasonCodes.STREAM_ONLY ->
-                            context.getString(R.string.download_failure_stream_only)
-                        else -> stored
-                    }
-                    if (reason.isNullOrBlank()) {
-                        context.getString(R.string.download_failed_generic)
-                    } else {
-                        context.getString(R.string.download_failed, reason)
-                    }
-                }
+                DownloadStatus.FAILED -> downloadFailedText(context, downloadItem)
                 DownloadStatus.CANCELLED -> context.getString(R.string.download_cancelled)
                 DownloadStatus.DOWNLOADING -> {
                     val totalBytesLocal = downloadItem.totalBytes
@@ -82,6 +71,35 @@ internal fun buildDownloadNotification(
         .setContentIntent(downloadContentIntent(context))
         .build()
 }
+
+/** Never shows the stored text itself: it can be a raw exception message. */
+private fun downloadFailedText(context: Context, item: DownloadItem): String {
+    val reason = when (val problem = downloadProblemOf(item.failureReason)) {
+        null -> return context.getString(R.string.download_failed_generic)
+        DownloadProblem.NOT_A_VIDEO -> context.getString(R.string.download_failure_not_video)
+        DownloadProblem.STREAM_ONLY -> context.getString(R.string.download_failure_stream_only)
+        else -> context.getString(downloadProblemTextRes(problem))
+    }
+    return context.getString(R.string.download_failed, reason)
+}
+
+/** The notice left behind once a download has finished or failed; it stays when the host stops. */
+internal fun buildDownloadResultNotification(context: Context, item: DownloadItem): Notification =
+    NotificationCompat.Builder(context, DOWNLOAD_NOTIFICATION_CHANNEL_ID)
+        .setSmallIcon(android.R.drawable.stat_sys_download_done)
+        .setContentTitle(item.contentName)
+        .setContentText(
+            if (item.status == DownloadStatus.COMPLETED) {
+                context.getString(R.string.download_completed)
+            } else {
+                downloadFailedText(context, item)
+            }
+        )
+        .setAutoCancel(true)
+        .setCategory(NotificationCompat.CATEGORY_STATUS)
+        .setPriority(NotificationCompat.PRIORITY_LOW)
+        .setContentIntent(downloadContentIntent(context))
+        .build()
 
 internal fun createDownloadNotificationChannel(context: Context) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return

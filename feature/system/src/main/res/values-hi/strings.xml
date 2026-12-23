@@ -23,6 +23,16 @@
   <string name="downloads_status_pending">लंबित</string>
   <string name="downloads_status_paused">रुका हुआ</string>
   <string name="downloads_status_cancelled">रद्द</string>
+  <string name="downloads_reason_storage_full">पर्याप्त स्टोरेज नहीं है</string>
+  <string name="downloads_reason_storage">फ़ाइल लिखी नहीं जा सकी</string>
+  <string name="downloads_reason_access_refused">सर्वर ने एक्सेस अस्वीकार किया</string>
+  <string name="downloads_reason_not_found">सर्वर पर फ़ाइल नहीं मिली</string>
+  <string name="downloads_reason_server">सर्वर ने त्रुटि लौटाई</string>
+  <string name="downloads_reason_network">नेटवर्क कनेक्शन में समस्या</string>
+  <string name="downloads_reason_not_video">सर्वर ने वीडियो नहीं भेजा</string>
+  <string name="downloads_reason_stream_only">यह शीर्षक सिर्फ़ स्ट्रीम किया जा सकता है</string>
+  <string name="downloads_reason_waiting_playback">प्लेबैक रुकने का इंतज़ार है</string>
+  <string name="downloads_reason_interrupted">डाउनलोड बाधित हुआ</string>
   <string name="downloads_item_title">बिना शीर्षक डाउनलोड</string>
   <string name="downloads_delete_confirm_title">डाउनलोड हटाएँ</string>
   <string name="downloads_delete_confirm_msg">%1$s को डाउनलोड से हटाएँ?</string>

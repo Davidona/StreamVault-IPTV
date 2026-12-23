@@ -64,6 +64,9 @@ class StreamVaultApp : Application(), SingletonImageLoader.Factory {
     lateinit var watchProgressSync: dagger.Lazy<com.streamvault.domain.sync.progress.WatchProgressSync>
 
     @Inject
+    lateinit var downloadManager: dagger.Lazy<com.streamvault.domain.repository.DownloadManager>
+
+    @Inject
     lateinit var universalPrivateDnsResolver: UniversalPrivateDnsResolver
 
     private val imageOkHttpClient: OkHttpClient by lazy {
@@ -114,6 +117,10 @@ class StreamVaultApp : Application(), SingletonImageLoader.Factory {
             databaseStartupCoordinator.state
                 .filterIsInstance<DatabaseStartupState.Ready>()
                 .first()
+            // Watched for the life of the process, whichever host is running the transfers.
+            applicationScope.launch {
+                com.streamvault.app.service.announceDownloadResults(this@StreamVaultApp, downloadManager.get())
+            }
             appStartupCoordinator.startProcessMaintenance()
         }
     }

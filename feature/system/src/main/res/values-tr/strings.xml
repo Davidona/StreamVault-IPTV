@@ -23,6 +23,16 @@
   <string name="downloads_status_pending">Bekliyor</string>
   <string name="downloads_status_paused">Duraklatıldı</string>
   <string name="downloads_status_cancelled">İptal edildi</string>
+  <string name="downloads_reason_storage_full">Yeterli depolama alanı yok</string>
+  <string name="downloads_reason_storage">Dosya yazılamadı</string>
+  <string name="downloads_reason_access_refused">Sunucu erişimi reddetti</string>
+  <string name="downloads_reason_not_found">Dosya sunucuda bulunamadı</string>
+  <string name="downloads_reason_server">Sunucu bir hata döndürdü</string>
+  <string name="downloads_reason_network">Ağ bağlantısı sorunu</string>
+  <string name="downloads_reason_not_video">Sunucu bir video göndermedi</string>
+  <string name="downloads_reason_stream_only">Bu içerik yalnızca akışla izlenebilir</string>
+  <string name="downloads_reason_waiting_playback">Oynatmanın durması bekleniyor</string>
+  <string name="downloads_reason_interrupted">İndirme kesintiye uğradı</string>
   <string name="downloads_item_title">Adsız indirme</string>
   <string name="downloads_delete_confirm_title">İndirmeyi sil</string>
   <string name="downloads_delete_confirm_msg">%1$s indirmelerden silinsin mi?</string>

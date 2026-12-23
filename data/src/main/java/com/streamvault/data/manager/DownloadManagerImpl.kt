@@ -811,7 +811,7 @@ class DownloadManagerImpl @Inject constructor(
     }
 
     private suspend fun handleDownloadFailure(entity: DownloadEntity, error: Throwable, savedBytes: Long) {
-        val reason = error.message ?: error::class.java.simpleName
+        val reason = storedDownloadFailureReason(error, isNetworkAvailable())
         // `entity` carries the in-memory byte count, which matches the closed output exactly.
         val outputResumable = entity.supportsResume && entity.bytesWritten > 0L && !entity.outputUri.isNullOrBlank()
         val transition = transferStateMachine.failure(
@@ -1177,13 +1177,10 @@ class DownloadManagerImpl @Inject constructor(
 
     private companion object {
         const val MAX_RETRIES = 5
-        const val INTERRUPTED_RESUME_REASON =
-            "Interrupted after app process stopped; validated output queued to resume."
-        const val INTERRUPTED_RESTART_REASON =
-            "Interrupted output could not be validated; queued to restart safely."
-        const val HOST_LOST_REASON = "Download paused because the download service was stopped."
-        const val FOREGROUND_SERVICE_TIMEOUT_REASON =
-            "Download paused because Android exhausted the foreground-service time allowance."
+        const val INTERRUPTED_RESUME_REASON = DownloadFailureReasonCodes.INTERRUPTED_RESUME
+        const val INTERRUPTED_RESTART_REASON = DownloadFailureReasonCodes.INTERRUPTED_RESTART
+        const val HOST_LOST_REASON = DownloadFailureReasonCodes.HOST_LOST
+        const val FOREGROUND_SERVICE_TIMEOUT_REASON = DownloadFailureReasonCodes.SERVICE_TIMEOUT
     }
 
     private class RestartFromZeroException(cause: Throwable? = null) : Exception(cause)

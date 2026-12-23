@@ -23,6 +23,16 @@
   <string name="downloads_status_pending">În așteptare</string>
   <string name="downloads_status_paused">În pauză</string>
   <string name="downloads_status_cancelled">Anulat</string>
+  <string name="downloads_reason_storage_full">Spațiu de stocare insuficient</string>
+  <string name="downloads_reason_storage">Fișierul nu a putut fi scris</string>
+  <string name="downloads_reason_access_refused">Serverul a refuzat accesul</string>
+  <string name="downloads_reason_not_found">Fișierul nu a fost găsit pe server</string>
+  <string name="downloads_reason_server">Serverul a returnat o eroare</string>
+  <string name="downloads_reason_network">Problemă de conexiune la rețea</string>
+  <string name="downloads_reason_not_video">Serverul nu a trimis un videoclip</string>
+  <string name="downloads_reason_stream_only">Acest titlu poate fi doar redat online</string>
+  <string name="downloads_reason_waiting_playback">Se așteaptă oprirea redării</string>
+  <string name="downloads_reason_interrupted">Descărcarea a fost întreruptă</string>
   <string name="downloads_item_title">Descărcare fără titlu</string>
   <string name="downloads_delete_confirm_title">Ștergeți descărcarea</string>
   <string name="downloads_delete_confirm_msg">Ștergeți %1$s din descărcări?</string>

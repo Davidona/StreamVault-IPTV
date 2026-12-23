@@ -36,6 +36,16 @@
   <string name="downloads_status_pending">در انتظار</string>
   <string name="downloads_status_paused">متوقف‌شده</string>
   <string name="downloads_status_cancelled">لغو‌شده</string>
+  <string name="downloads_reason_storage_full">فضای ذخیره‌سازی کافی نیست</string>
+  <string name="downloads_reason_storage">نوشتن فایل ممکن نشد</string>
+  <string name="downloads_reason_access_refused">سرور دسترسی را رد کرد</string>
+  <string name="downloads_reason_not_found">فایل در سرور پیدا نشد</string>
+  <string name="downloads_reason_server">سرور خطا برگرداند</string>
+  <string name="downloads_reason_network">مشکل در اتصال شبکه</string>
+  <string name="downloads_reason_not_video">سرور ویدیویی نفرستاد</string>
+  <string name="downloads_reason_stream_only">این عنوان فقط قابل پخش آنلاین است</string>
+  <string name="downloads_reason_waiting_playback">در انتظار توقف پخش</string>
+  <string name="downloads_reason_interrupted">دانلود قطع شد</string>
   <string name="downloads_item_title">دانلود بدون عنوان</string>
   <string name="downloads_delete_confirm_title">حذف دانلود</string>
   <string name="downloads_delete_confirm_msg">%1$s از دانلودها حذف شود؟</string>

@@ -445,6 +445,7 @@ private fun DownloadSummaryPhone(download: DownloadItem) {
     } ?: 0f
     val statusLine = listOfNotNull(
         statusLabel(download.status),
+        downloadReason(download),
         download.totalBytes?.let { formatDownloadFileSize(it) }
     ).joinToString(" · ")
 

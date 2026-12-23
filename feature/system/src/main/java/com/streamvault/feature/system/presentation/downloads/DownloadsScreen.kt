@@ -599,7 +599,7 @@ private fun DownloadCard(
                 )
             }
 
-            DownloadProgress(status = download.status, progress = progress)
+            DownloadProgress(status = download.status, progress = progress, reason = downloadReason(download))
 
             download.totalBytes?.let { size ->
                 Text(
@@ -664,7 +664,7 @@ private fun StatusBadge(status: DownloadStatus, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun DownloadProgress(status: DownloadStatus, progress: Float) {
+private fun DownloadProgress(status: DownloadStatus, progress: Float, reason: String?) {
     when (status) {
         DownloadStatus.DOWNLOADING -> {
             Row(
@@ -695,10 +695,13 @@ private fun DownloadProgress(status: DownloadStatus, progress: Float) {
         DownloadStatus.CANCELLED,
         DownloadStatus.PENDING,
         DownloadStatus.COMPLETED -> {
+            // The badge on the poster already names the status, so a reason takes this line.
             Text(
-                text = statusLabel(status),
+                text = reason ?: statusLabel(status),
                 style = MaterialTheme.typography.labelSmall,
                 color = AppColors.TextSecondary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = 8.dp)
             )
         }

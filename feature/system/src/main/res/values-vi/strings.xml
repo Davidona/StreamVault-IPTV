@@ -23,6 +23,16 @@
   <string name="downloads_status_pending">Đang chờ</string>
   <string name="downloads_status_paused">Tạm dừng</string>
   <string name="downloads_status_cancelled">Đã hủy</string>
+  <string name="downloads_reason_storage_full">Không đủ dung lượng lưu trữ</string>
+  <string name="downloads_reason_storage">Không thể ghi tệp</string>
+  <string name="downloads_reason_access_refused">Máy chủ từ chối truy cập</string>
+  <string name="downloads_reason_not_found">Không tìm thấy tệp trên máy chủ</string>
+  <string name="downloads_reason_server">Máy chủ trả về lỗi</string>
+  <string name="downloads_reason_network">Sự cố kết nối mạng</string>
+  <string name="downloads_reason_not_video">Máy chủ không gửi video</string>
+  <string name="downloads_reason_stream_only">Nội dung này chỉ có thể xem trực tuyến</string>
+  <string name="downloads_reason_waiting_playback">Đang chờ dừng phát</string>
+  <string name="downloads_reason_interrupted">Quá trình tải xuống bị gián đoạn</string>
   <string name="downloads_item_title">Bản tải xuống không tên</string>
   <string name="downloads_delete_confirm_title">Xóa bản tải xuống</string>
   <string name="downloads_delete_confirm_msg">Xóa %1$s khỏi bản tải xuống?</string>
