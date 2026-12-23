@@ -139,12 +139,10 @@ import com.streamvault.domain.usecase.SearchContentScope
 import com.streamvault.domain.manager.RecordingManager
 import com.streamvault.domain.model.RecordingStatus
 import com.streamvault.domain.trakt.TraktFavorites
-import com.streamvault.domain.trakt.TraktFavoriteActionResult
-import com.streamvault.domain.trakt.TraktFavoriteFailure
-import com.streamvault.domain.trakt.TraktFavoriteIdentity
 import com.streamvault.domain.trakt.TraktFavoriteType
 import com.streamvault.domain.util.AdultContentVisibilityPolicy
 import com.streamvault.core.navigation.AppDestination
+import com.streamvault.feature.catalog.presentation.vod.pushTraktFavorite
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -637,18 +635,8 @@ class SearchViewModel @Inject constructor(
                 ContentType.SERIES -> TraktFavoriteType.SHOW
                 else -> null
             }
-            tmdbId?.takeIf { it > 0L }?.let { id ->
-                traktType?.let { type ->
-                    when (val result = traktFavorites.setFavorited(TraktFavoriteIdentity(type, id), favorited)) {
-                        TraktFavoriteActionResult.Success -> Unit
-                        is TraktFavoriteActionResult.Failure -> if (
-                            result.reason != TraktFavoriteFailure.DISCONNECTED &&
-                            result.reason != TraktFavoriteFailure.INCOGNITO
-                        ) {
-                            _uiEvents.emit(CatalogUiEvent.ShowMessage(CatalogMessage.TraktFavoriteSyncFailed))
-                        }
-                    }
-                }
+            if (traktType != null && !pushTraktFavorite(traktFavorites, traktType, tmdbId, favorited)) {
+                _uiEvents.emit(CatalogUiEvent.ShowMessage(CatalogMessage.TraktFavoriteSyncFailed))
             }
         }
     }

@@ -32,9 +32,6 @@ import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.domain.repository.SeriesRepository
 import com.streamvault.domain.repository.M3uClassificationRepository
 import com.streamvault.domain.trakt.TraktFavorites
-import com.streamvault.domain.trakt.TraktFavoriteActionResult
-import com.streamvault.domain.trakt.TraktFavoriteFailure
-import com.streamvault.domain.trakt.TraktFavoriteIdentity
 import com.streamvault.domain.trakt.TraktFavoriteType
 import com.streamvault.domain.trakt.TraktAccount
 import com.streamvault.domain.trakt.TraktAccountState
@@ -120,6 +117,7 @@ import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
 import com.streamvault.feature.catalog.presentation.vod.VodCountsSnapshot
 import com.streamvault.feature.catalog.presentation.vod.toVodCountsSnapshots
+import com.streamvault.feature.catalog.presentation.vod.pushTraktFavorite
 
 enum class SeriesLibraryLens {
     FAVORITES,
@@ -1225,14 +1223,9 @@ class SeriesViewModel @Inject constructor(
     }
 
     private suspend fun syncTraktFavorite(tmdbId: Long?, favorited: Boolean) {
-        val id = tmdbId?.takeIf { it > 0L } ?: return
-        when (val result = traktFavorites.setFavorited(TraktFavoriteIdentity(TraktFavoriteType.SHOW, id), favorited)) {
-            TraktFavoriteActionResult.Success -> Unit
-            is TraktFavoriteActionResult.Failure -> if (result.reason != TraktFavoriteFailure.DISCONNECTED &&
-                result.reason != TraktFavoriteFailure.INCOGNITO) {
-                _uiState.update {
-                    it.copy(userMessage = appContext.getString(R.string.trakt_favorite_sync_failed))
-                }
+        if (!pushTraktFavorite(traktFavorites, TraktFavoriteType.SHOW, tmdbId, favorited)) {
+            _uiState.update {
+                it.copy(userMessage = appContext.getString(R.string.trakt_favorite_sync_failed))
             }
         }
     }

@@ -30,6 +30,8 @@ import com.streamvault.domain.usecase.ContinueWatchingScope
 import com.streamvault.domain.usecase.GetContinueWatching
 import com.streamvault.domain.usecase.RemoveContinueWatchingItem
 import com.streamvault.feature.catalog.R
+import com.streamvault.domain.trakt.TraktFavoriteType
+import com.streamvault.domain.trakt.TraktFavorites
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -138,7 +140,8 @@ class VodViewModel @Inject constructor(
     private val playbackHistoryRepository: PlaybackHistoryRepository,
     private val getContinueWatching: GetContinueWatching,
     private val removeContinueWatchingItem: RemoveContinueWatchingItem,
-    preferencesRepository: PreferencesRepository
+    preferencesRepository: PreferencesRepository,
+    private val traktFavorites: TraktFavorites
 ) : ViewModel() {
     private companion object {
         const val INITIAL_CATEGORY_COUNT = 12
@@ -406,6 +409,7 @@ class VodViewModel @Inject constructor(
         val dialog = _actionDialog.value ?: return
         val generation = actionDialogGeneration
         viewModelScope.launch {
+            val favorited = !dialog.isFavorite
             if (dialog.isFavorite) {
                 dialog.item.actionIds().forEach { itemId ->
                     setActionFavorite(dialog.item.providerId, itemId, dialog.item.contentType(), false)
@@ -419,6 +423,14 @@ class VodViewModel @Inject constructor(
                 )
             }
             refreshActionDialog(dialog.item, generation)
+            val item = dialog.item
+            val pushed = when (item) {
+                is VodCatalogItem.MovieItem ->
+                    pushTraktFavorite(traktFavorites, TraktFavoriteType.MOVIE, item.movie.tmdbId, favorited)
+                is VodCatalogItem.SeriesItem ->
+                    pushTraktFavorite(traktFavorites, TraktFavoriteType.SHOW, item.series.tmdbId, favorited)
+            }
+            if (!pushed) _userMessage.value = appContext.getString(R.string.trakt_favorite_sync_failed)
         }
     }
 

@@ -169,6 +169,7 @@ All notable product changes are recorded in this document.
 - Movies and episodes marked watched by Trakt are no longer listed as unwatched or offered to resume when the provider gives no duration.
 - Trakt watchlist, ratings, lists and sync no longer report "disconnected" or fail while the account is connected.
 - Signing in to Trakt with a code no longer fails because of a brief network problem while you approve it.
+- Adding or removing a favorite on the combined Movies and Series screen now updates Trakt too.
 
 ## [1.3.0]
 
