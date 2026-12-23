@@ -298,6 +298,7 @@
   <string name="movie_detail_release_date">Julkaisupäivä:</string>
   <string name="movie_detail_resume_from">Jatka kohdasta %1$s</string>
   <string name="movie_detail_trailer">Traileri</string>
+  <string name="movie_detail_trailer_unavailable">Traileria ei voitu avata. Mikään tämän laitteen sovellus ei voi toistaa sitä.</string>
   <string name="movie_detail_unknown">Tuntematon</string>
   <string name="movie_detail_versions">Versiot</string>
   <string name="movie_loading_details">Ladataan tietoja...</string>

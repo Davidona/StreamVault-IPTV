@@ -303,6 +303,7 @@
   <string name="movie_detail_release_date">Датум изласка:</string>
   <string name="movie_detail_resume_from">Настави од %1$s</string>
   <string name="movie_detail_trailer">Трејлер</string>
+  <string name="movie_detail_trailer_unavailable">Трејлер није могао да се отвори. Ниједна апликација на овом уређају не може да га пусти.</string>
   <string name="movie_detail_unknown">Непознато</string>
   <string name="movie_detail_versions">Верзије</string>
   <string name="movie_loading_details">Учитавање детаља...</string>

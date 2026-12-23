@@ -293,6 +293,7 @@
   <string name="movie_detail_release_date">Tarikh Tayangan:</string>
   <string name="movie_detail_resume_from">Sambung dari %1$s</string>
   <string name="movie_detail_trailer">Treler</string>
+  <string name="movie_detail_trailer_unavailable">Treler tidak dapat dibuka. Tiada apl pada peranti ini yang boleh memainkannya.</string>
   <string name="movie_detail_unknown">Tidak diketahui</string>
   <string name="movie_detail_versions">Versi</string>
   <string name="movie_loading_details">Memuatkan butiran...</string>

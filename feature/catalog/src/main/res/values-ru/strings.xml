@@ -308,6 +308,7 @@
   <string name="movie_detail_release_date">Дата выхода:</string>
   <string name="movie_detail_resume_from">Продолжить с %1$s</string>
   <string name="movie_detail_trailer">Трейлер</string>
+  <string name="movie_detail_trailer_unavailable">Не удалось открыть трейлер. На этом устройстве нет приложения, которое может его воспроизвести.</string>
   <string name="movie_detail_unknown">Неизвестно</string>
   <string name="movie_detail_versions">Версии</string>
   <string name="movie_loading_details">Загрузка сведений...</string>

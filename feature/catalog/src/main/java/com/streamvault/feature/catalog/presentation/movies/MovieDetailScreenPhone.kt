@@ -30,6 +30,7 @@ import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.presentation.components.DetailActionButton
 import com.streamvault.feature.catalog.presentation.components.DetailAlsoOnRow
 import com.streamvault.feature.catalog.presentation.components.openTrailer
+import com.streamvault.feature.catalog.presentation.components.resolveTrailerUrl
 import com.streamvault.feature.catalog.presentation.components.ExternalRatingsStrip
 import com.streamvault.feature.catalog.presentation.components.MovieCard
 import com.streamvault.feature.catalog.presentation.components.TraktCustomListActionButton
@@ -117,7 +118,7 @@ internal fun MovieDetailPhone(
     val askNotifications = rememberNotificationPermissionAsk()
     var moreOpen by remember { mutableStateOf(false) }
 
-    val hasTrailer = !movie.youtubeTrailer.isNullOrBlank()
+    val hasTrailer = resolveTrailerUrl(movie.youtubeTrailer) != null
     val copyUrl: () -> Unit = {
         scope.launch { copyStreamUrlToClipboard(context, onCopyUrl()) }
     }

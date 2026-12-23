@@ -71,6 +71,7 @@ import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.presentation.components.DetailActionButton
 import com.streamvault.feature.catalog.presentation.components.DetailAlsoOnRow
 import com.streamvault.feature.catalog.presentation.components.openTrailer
+import com.streamvault.feature.catalog.presentation.components.resolveTrailerUrl
 import com.streamvault.feature.catalog.presentation.components.DetailVariantButton
 import com.streamvault.feature.catalog.presentation.components.ExternalRatingsStrip
 import com.streamvault.feature.catalog.presentation.components.TraktCustomListActionButton
@@ -188,7 +189,7 @@ internal fun SeriesDetailPhone(
     val copyEpisodeUrl: (Episode) -> Unit = { episode ->
         scope.launch { copyStreamUrlToClipboard(context, onCopyEpisodeUrl(episode)) }
     }
-    val hasTrailer = !series.youtubeTrailer.isNullOrBlank()
+    val hasTrailer = resolveTrailerUrl(series.youtubeTrailer) != null
     val playTrailer: () -> Unit = { openTrailer(context, series.youtubeTrailer) }
 
     // A provider without a TMDB id still gets Trakt actions once the show is matched on Trakt.

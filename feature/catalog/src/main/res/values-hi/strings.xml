@@ -298,6 +298,7 @@
   <string name="movie_detail_release_date">रिलीज़ दिनांक:</string>
   <string name="movie_detail_resume_from">%1$s से फिर शुरू करें</string>
   <string name="movie_detail_trailer">ट्रेलर</string>
+  <string name="movie_detail_trailer_unavailable">ट्रेलर नहीं खुल सका। इस डिवाइस का कोई भी ऐप इसे नहीं चला सकता।</string>
   <string name="movie_detail_unknown">अज्ञात</string>
   <string name="movie_detail_versions">संस्करण</string>
   <string name="movie_loading_details">विवरण लोड हो रहे हैं...</string>

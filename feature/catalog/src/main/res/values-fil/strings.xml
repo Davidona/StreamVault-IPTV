@@ -298,6 +298,7 @@
   <string name="movie_detail_release_date">Petsa ng Paglabas:</string>
   <string name="movie_detail_resume_from">Ipagpatuloy mula sa %1$s</string>
   <string name="movie_detail_trailer">Trailer</string>
+  <string name="movie_detail_trailer_unavailable">Hindi mabuksan ang trailer. Walang app sa device na ito ang makakapag-play nito.</string>
   <string name="movie_detail_unknown">Hindi Alam</string>
   <string name="movie_detail_versions">Mga Bersyon</string>
   <string name="movie_loading_details">Naglo-load ng detalye...</string>

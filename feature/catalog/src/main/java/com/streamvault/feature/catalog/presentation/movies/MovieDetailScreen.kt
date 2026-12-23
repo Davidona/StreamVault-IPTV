@@ -58,6 +58,7 @@ import com.streamvault.feature.catalog.presentation.catalogMessageText
 import com.streamvault.feature.catalog.presentation.components.ExternalRatingsStrip
 import com.streamvault.feature.catalog.presentation.components.DetailActionButton
 import com.streamvault.feature.catalog.presentation.components.openTrailer
+import com.streamvault.feature.catalog.presentation.components.resolveTrailerUrl
 import com.streamvault.feature.catalog.presentation.components.DetailBackButton
 import com.streamvault.feature.catalog.presentation.components.DetailFavoriteButton
 import com.streamvault.feature.catalog.presentation.components.DetailVariantButton
@@ -582,7 +583,7 @@ private fun MovieDetailHeroText(
     edgeGutterStart: Dp = 0.dp,
     edgeGutterEnd: Dp = 0.dp
 ) {
-    val hasTrailer = !movie.youtubeTrailer.isNullOrBlank()
+    val hasTrailer = resolveTrailerUrl(movie.youtubeTrailer) != null
     val castAvailable = LocalCastAvailable.current
     Column(
         modifier = modifier,

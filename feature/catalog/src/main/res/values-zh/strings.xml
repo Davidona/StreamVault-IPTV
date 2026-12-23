@@ -293,6 +293,7 @@
   <string name="movie_detail_release_date">上映日期：</string>
   <string name="movie_detail_resume_from">从 %1$s 继续</string>
   <string name="movie_detail_trailer">预告片</string>
+  <string name="movie_detail_trailer_unavailable">无法打开预告片。此设备上没有可以播放它的应用。</string>
   <string name="movie_detail_unknown">未知</string>
   <string name="movie_detail_versions">版本</string>
   <string name="movie_loading_details">正在加载详情...</string>

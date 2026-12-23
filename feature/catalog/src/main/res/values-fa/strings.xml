@@ -298,6 +298,7 @@
   <string name="movie_detail_release_date">تاریخ انتشار:</string>
   <string name="movie_detail_resume_from">ادامه از %1$s</string>
   <string name="movie_detail_trailer">تریلر</string>
+  <string name="movie_detail_trailer_unavailable">پیش‌نمایش باز نشد. هیچ برنامه‌ای در این دستگاه نمی‌تواند آن را پخش کند.</string>
   <string name="movie_detail_unknown">نامشخص</string>
   <string name="movie_detail_versions">نسخه‌ها</string>
   <string name="movie_loading_details">در حال بارگذاری جزئیات...</string>

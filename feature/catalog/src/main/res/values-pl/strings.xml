@@ -308,6 +308,7 @@
   <string name="movie_detail_release_date">Data premiery:</string>
   <string name="movie_detail_resume_from">Wznów od %1$s</string>
   <string name="movie_detail_trailer">Zwiastun</string>
+  <string name="movie_detail_trailer_unavailable">Nie udało się otworzyć zwiastuna. Żadna aplikacja na tym urządzeniu nie może go odtworzyć.</string>
   <string name="movie_detail_unknown">Nieznane</string>
   <string name="movie_detail_versions">Wersje</string>
   <string name="movie_loading_details">Ładowanie szczegółów...</string>

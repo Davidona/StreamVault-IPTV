@@ -343,6 +343,7 @@
   <string name="movie_detail_release_date">Release Date:</string>
   <string name="movie_detail_resume_from">Resume from %1$s</string>
   <string name="movie_detail_trailer">Trailer</string>
+  <string name="movie_detail_trailer_unavailable">Could not open the trailer. No app on this device can play it.</string>
   <string name="movie_detail_unknown">Unknown</string>
   <string name="movie_detail_versions">Versions</string>
   <string name="movie_loading_details">Loading details...</string>

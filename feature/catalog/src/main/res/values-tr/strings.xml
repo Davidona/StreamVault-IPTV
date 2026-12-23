@@ -298,6 +298,7 @@
   <string name="movie_detail_release_date">Yayın Tarihi:</string>
   <string name="movie_detail_resume_from">%1$s konumundan devam et</string>
   <string name="movie_detail_trailer">Fragman</string>
+  <string name="movie_detail_trailer_unavailable">Fragman açılamadı. Bu cihazdaki hiçbir uygulama onu oynatamıyor.</string>
   <string name="movie_detail_unknown">Bilinmiyor</string>
   <string name="movie_detail_versions">Sürümler</string>
   <string name="movie_loading_details">Ayrıntılar yükleniyor...</string>

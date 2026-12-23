@@ -298,6 +298,7 @@
   <string name="movie_detail_release_date">Ημερομηνία κυκλοφορίας:</string>
   <string name="movie_detail_resume_from">Συνέχεια από %1$s</string>
   <string name="movie_detail_trailer">Τρέιλερ</string>
+  <string name="movie_detail_trailer_unavailable">Δεν ήταν δυνατό το άνοιγμα του τρέιλερ. Καμία εφαρμογή σε αυτήν τη συσκευή δεν μπορεί να το αναπαραγάγει.</string>
   <string name="movie_detail_unknown">Άγνωστο</string>
   <string name="movie_detail_versions">Εκδόσεις</string>
   <string name="movie_loading_details">Φόρτωση λεπτομερειών...</string>

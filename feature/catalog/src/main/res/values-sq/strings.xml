@@ -298,6 +298,7 @@
   <string name="movie_detail_release_date">Data e publikimit:</string>
   <string name="movie_detail_resume_from">Vazhdo nga %1$s</string>
   <string name="movie_detail_trailer">Trailer</string>
+  <string name="movie_detail_trailer_unavailable">Traileri nuk u hap dot. Asnjë aplikacion në këtë pajisje nuk mund ta luajë.</string>
   <string name="movie_detail_unknown">I panjohur</string>
   <string name="movie_detail_versions">Versionet</string>
   <string name="movie_loading_details">Po ngarkohen detajet...</string>

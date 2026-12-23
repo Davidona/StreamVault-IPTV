@@ -303,6 +303,7 @@
   <string name="movie_detail_release_date">Data de lançamento:</string>
   <string name="movie_detail_resume_from">Retomar de %1$s</string>
   <string name="movie_detail_trailer">Trailer</string>
+  <string name="movie_detail_trailer_unavailable">Não foi possível abrir o trailer. Nenhuma aplicação neste dispositivo o consegue reproduzir.</string>
   <string name="movie_detail_unknown">Desconhecido</string>
   <string name="movie_detail_versions">Versões</string>
   <string name="movie_loading_details">Carregando detalhes...</string>

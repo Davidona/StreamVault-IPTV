@@ -11,6 +11,20 @@ class DetailTrailerTest {
     }
 
     @Test
+    fun `other youtube hosts get https`() {
+        assertThat(resolveTrailerUrl("m.youtube.com/watch?v=abc")).isEqualTo("https://m.youtube.com/watch?v=abc")
+        assertThat(resolveTrailerUrl("www.youtube-nocookie.com/embed/abc"))
+            .isEqualTo("https://www.youtube-nocookie.com/embed/abc")
+    }
+
+    @Test
+    fun `values that cannot be an id give no link`() {
+        assertThat(resolveTrailerUrl("0")).isNull()
+        assertThat(resolveTrailerUrl("not available")).isNull()
+        assertThat(resolveTrailerUrl("example.com/trailer")).isNull()
+    }
+
+    @Test
     fun `links without a scheme get https`() {
         assertThat(resolveTrailerUrl("youtu.be/abc")).isEqualTo("https://youtu.be/abc")
         assertThat(resolveTrailerUrl("www.youtube.com/watch?v=abc")).isEqualTo("https://www.youtube.com/watch?v=abc")

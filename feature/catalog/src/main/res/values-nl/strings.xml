@@ -298,6 +298,7 @@
   <string name="movie_detail_release_date">Releasedatum:</string>
   <string name="movie_detail_resume_from">Hervatten vanaf %1$s</string>
   <string name="movie_detail_trailer">Trailer</string>
+  <string name="movie_detail_trailer_unavailable">De trailer kan niet worden geopend. Geen enkele app op dit apparaat kan hem afspelen.</string>
   <string name="movie_detail_unknown">Onbekend</string>
   <string name="movie_detail_versions">Versies</string>
   <string name="movie_loading_details">Details laden...</string>

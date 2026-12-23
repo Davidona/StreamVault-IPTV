@@ -293,6 +293,7 @@
   <string name="movie_detail_release_date">Ngày phát hành:</string>
   <string name="movie_detail_resume_from">Tiếp tục từ %1$s</string>
   <string name="movie_detail_trailer">Đoạn giới thiệu</string>
+  <string name="movie_detail_trailer_unavailable">Không thể mở đoạn giới thiệu. Không có ứng dụng nào trên thiết bị này phát được.</string>
   <string name="movie_detail_unknown">Không rõ</string>
   <string name="movie_detail_versions">Phiên bản</string>
   <string name="movie_loading_details">Đang tải chi tiết...</string>

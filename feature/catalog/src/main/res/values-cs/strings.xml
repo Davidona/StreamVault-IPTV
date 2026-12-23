@@ -308,6 +308,7 @@
   <string name="movie_detail_release_date">Datum vydání:</string>
   <string name="movie_detail_resume_from">Pokračovat od %1$s</string>
   <string name="movie_detail_trailer">Trailer</string>
+  <string name="movie_detail_trailer_unavailable">Upoutávku se nepodařilo otevřít. Žádná aplikace v tomto zařízení ji neumí přehrát.</string>
   <string name="movie_detail_unknown">Neznámé</string>
   <string name="movie_detail_versions">Verze</string>
   <string name="movie_loading_details">Načítání podrobností...</string>

@@ -298,6 +298,7 @@
   <string name="movie_detail_release_date">Udgivelsesdato:</string>
   <string name="movie_detail_resume_from">Fortsæt fra %1$s</string>
   <string name="movie_detail_trailer">Trailer</string>
+  <string name="movie_detail_trailer_unavailable">Traileren kunne ikke åbnes. Ingen app på denne enhed kan afspille den.</string>
   <string name="movie_detail_unknown">Ukendt</string>
   <string name="movie_detail_versions">Versioner</string>
   <string name="movie_loading_details">Indlæser detaljer...</string>

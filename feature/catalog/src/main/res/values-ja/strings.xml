@@ -293,6 +293,7 @@
   <string name="movie_detail_release_date">公開日:</string>
   <string name="movie_detail_resume_from">%1$s から再開</string>
   <string name="movie_detail_trailer">予告編</string>
+  <string name="movie_detail_trailer_unavailable">予告編を開けませんでした。このデバイスには再生できるアプリがありません。</string>
   <string name="movie_detail_unknown">不明</string>
   <string name="movie_detail_versions">バージョン</string>
   <string name="movie_loading_details">詳細を読み込み中...</string>

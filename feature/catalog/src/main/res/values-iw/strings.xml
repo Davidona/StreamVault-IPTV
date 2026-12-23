@@ -308,6 +308,7 @@
   <string name="movie_detail_release_date">תאריך יציאה:</string>
   <string name="movie_detail_resume_from">המשך מ-%1$s</string>
   <string name="movie_detail_trailer">טריילר</string>
+  <string name="movie_detail_trailer_unavailable">לא ניתן לפתוח את הטריילר. אין במכשיר הזה אפליקציה שיכולה להפעיל אותו.</string>
   <string name="movie_detail_unknown">לא ידוע</string>
   <string name="movie_detail_versions">גרסאות</string>
   <string name="movie_loading_details">טוען פרטים...</string>

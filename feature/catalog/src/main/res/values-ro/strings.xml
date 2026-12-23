@@ -303,6 +303,7 @@
   <string name="movie_detail_release_date">Data lansării:</string>
   <string name="movie_detail_resume_from">Continuă din %1$s</string>
   <string name="movie_detail_trailer">Trailer</string>
+  <string name="movie_detail_trailer_unavailable">Trailerul nu a putut fi deschis. Nicio aplicație de pe acest dispozitiv nu îl poate reda.</string>
   <string name="movie_detail_unknown">Necunoscut</string>
   <string name="movie_detail_versions">Versiuni</string>
   <string name="movie_loading_details">Se încarcă detaliile...</string>

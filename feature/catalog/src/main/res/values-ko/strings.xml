@@ -293,6 +293,7 @@
   <string name="movie_detail_release_date">개봉일:</string>
   <string name="movie_detail_resume_from">%1$s부터 이어보기</string>
   <string name="movie_detail_trailer">예고편</string>
+  <string name="movie_detail_trailer_unavailable">예고편을 열 수 없습니다. 이 기기에는 재생할 수 있는 앱이 없습니다.</string>
   <string name="movie_detail_unknown">알 수 없음</string>
   <string name="movie_detail_versions">버전</string>
   <string name="movie_loading_details">세부 정보 불러오는 중...</string>

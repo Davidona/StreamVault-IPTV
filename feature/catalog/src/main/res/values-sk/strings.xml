@@ -308,6 +308,7 @@
   <string name="movie_detail_release_date">Dátum vydania:</string>
   <string name="movie_detail_resume_from">Pokračovať od %1$s</string>
   <string name="movie_detail_trailer">Ukážka</string>
+  <string name="movie_detail_trailer_unavailable">Upútavku sa nepodarilo otvoriť. Žiadna aplikácia v tomto zariadení ju nedokáže prehrať.</string>
   <string name="movie_detail_unknown">Neznáme</string>
   <string name="movie_detail_versions">Verzie</string>
   <string name="movie_loading_details">Načítavajú sa podrobnosti...</string>

@@ -298,6 +298,7 @@
   <string name="movie_detail_release_date">Bemutató dátuma:</string>
   <string name="movie_detail_resume_from">Folytatás innen: %1$s</string>
   <string name="movie_detail_trailer">Előzetes</string>
+  <string name="movie_detail_trailer_unavailable">Az előzetes nem nyitható meg. Az eszközön nincs olyan alkalmazás, amely le tudná játszani.</string>
   <string name="movie_detail_unknown">Ismeretlen</string>
   <string name="movie_detail_versions">Verziók</string>
   <string name="movie_loading_details">Részletek betöltése...</string>

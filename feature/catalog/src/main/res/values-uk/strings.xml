@@ -308,6 +308,7 @@
   <string name="movie_detail_release_date">Дата виходу:</string>
   <string name="movie_detail_resume_from">Продовжити з %1$s</string>
   <string name="movie_detail_trailer">Трейлер</string>
+  <string name="movie_detail_trailer_unavailable">Не вдалося відкрити трейлер. На цьому пристрої немає застосунку, який може його відтворити.</string>
   <string name="movie_detail_unknown">Невідомо</string>
   <string name="movie_detail_versions">Версії</string>
   <string name="movie_loading_details">Завантаження деталей...</string>

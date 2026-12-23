@@ -318,6 +318,7 @@
   <string name="movie_detail_release_date">تاريخ الإصدار:</string>
   <string name="movie_detail_resume_from">استئناف من %1$s</string>
   <string name="movie_detail_trailer">الإعلان التشويقي</string>
+  <string name="movie_detail_trailer_unavailable">تعذّر فتح المقطع الدعائي. لا يوجد تطبيق على هذا الجهاز يمكنه تشغيله.</string>
   <string name="movie_detail_unknown">غير معروف</string>
   <string name="movie_detail_versions">النسخ</string>
   <string name="movie_loading_details">جارٍ تحميل التفاصيل...</string>

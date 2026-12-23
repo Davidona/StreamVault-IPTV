@@ -303,6 +303,7 @@
   <string name="movie_detail_release_date">Date de sortie :</string>
   <string name="movie_detail_resume_from">Reprendre à %1$s</string>
   <string name="movie_detail_trailer">Bande-annonce</string>
+  <string name="movie_detail_trailer_unavailable">Impossible d\'ouvrir la bande-annonce. Aucune application de cet appareil ne peut la lire.</string>
   <string name="movie_detail_unknown">Inconnu</string>
   <string name="movie_detail_versions">Versions</string>
   <string name="movie_loading_details">Chargement des détails...</string>

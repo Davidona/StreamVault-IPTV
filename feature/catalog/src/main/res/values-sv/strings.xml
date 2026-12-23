@@ -298,6 +298,7 @@
   <string name="movie_detail_release_date">Premiärdatum:</string>
   <string name="movie_detail_resume_from">Fortsätt från %1$s</string>
   <string name="movie_detail_trailer">Trailer</string>
+  <string name="movie_detail_trailer_unavailable">Det gick inte att öppna trailern. Ingen app på den här enheten kan spela upp den.</string>
   <string name="movie_detail_unknown">Okänd</string>
   <string name="movie_detail_versions">Versioner</string>
   <string name="movie_loading_details">Laddar detaljer...</string>

@@ -416,6 +416,7 @@ All notable product changes are recorded in this document.
 - Multi-view now leaves room for a running recording within your provider's connection limit, and the held tile says a recording is using the connection.
 - A movie or series with several versions now shows the same favorite heart on its page as in the list, and removing it there removes it everywhere.
 - When switching to another version of a movie fails, you now get a message and the app no longer preselects the broken version next time.
+- The Trailer button now shows a message if nothing on your device can open it, and no longer appears for broken trailer values.
 
 ## [1.3.0]
 

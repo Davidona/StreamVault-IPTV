@@ -293,6 +293,7 @@
   <string name="movie_detail_release_date">Tanggal rilis:</string>
   <string name="movie_detail_resume_from">Lanjutkan dari %1$s</string>
   <string name="movie_detail_trailer">Trailer</string>
+  <string name="movie_detail_trailer_unavailable">Cuplikan tidak dapat dibuka. Tidak ada aplikasi di perangkat ini yang dapat memutarnya.</string>
   <string name="movie_detail_unknown">Tidak diketahui</string>
   <string name="movie_detail_versions">Versi</string>
   <string name="movie_loading_details">Memuat detail...</string>

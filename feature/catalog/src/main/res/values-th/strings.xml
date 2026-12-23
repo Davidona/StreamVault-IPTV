@@ -293,6 +293,7 @@
   <string name="movie_detail_release_date">วันที่ฉาย:</string>
   <string name="movie_detail_resume_from">เล่นต่อจาก %1$s</string>
   <string name="movie_detail_trailer">ตัวอย่าง</string>
+  <string name="movie_detail_trailer_unavailable">เปิดตัวอย่างหนังไม่ได้ ไม่มีแอปในอุปกรณ์นี้ที่เล่นได้</string>
   <string name="movie_detail_unknown">ไม่ทราบ</string>
   <string name="movie_detail_versions">เวอร์ชัน</string>
   <string name="movie_loading_details">กำลังโหลดรายละเอียด...</string>

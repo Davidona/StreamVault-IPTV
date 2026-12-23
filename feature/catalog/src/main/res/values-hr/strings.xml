@@ -303,6 +303,7 @@
   <string name="movie_detail_release_date">Datum izlaska:</string>
   <string name="movie_detail_resume_from">Nastavi od %1$s</string>
   <string name="movie_detail_trailer">Najava</string>
+  <string name="movie_detail_trailer_unavailable">Najava se nije mogla otvoriti. Nijedna aplikacija na ovom uređaju ne može je reproducirati.</string>
   <string name="movie_detail_unknown">Nepoznato</string>
   <string name="movie_detail_versions">Verzije</string>
   <string name="movie_loading_details">Učitavanje detalja...</string>

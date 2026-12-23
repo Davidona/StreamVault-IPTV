@@ -90,6 +90,7 @@ import com.streamvault.feature.catalog.presentation.components.DetailActionButto
 import com.streamvault.feature.catalog.presentation.components.DetailBackButton
 import com.streamvault.feature.catalog.presentation.components.DetailFavoriteButton
 import com.streamvault.feature.catalog.presentation.components.openTrailer
+import com.streamvault.feature.catalog.presentation.components.resolveTrailerUrl
 import com.streamvault.feature.catalog.presentation.components.DetailVariantButton
 import com.streamvault.feature.catalog.presentation.components.vodVersionLabels
 import com.streamvault.feature.catalog.presentation.components.DetailSectionHeading
@@ -1010,7 +1011,7 @@ private fun SeriesDetailActions(
 ) {
     val castAvailable = LocalCastAvailable.current
     val context = LocalContext.current
-    val hasTrailer = !series.youtubeTrailer.isNullOrBlank()
+    val hasTrailer = resolveTrailerUrl(series.youtubeTrailer) != null
     FocusSafeLazyRow(
         modifier = modifier.focusRestorer(),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
