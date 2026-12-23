@@ -36,7 +36,6 @@ import com.streamvault.domain.manager.DriveBackupSyncManager
 import com.streamvault.domain.manager.ParentalControlManager
 import com.streamvault.domain.manager.OpenSubtitlesAccountManager
 import com.streamvault.domain.manager.RecordingManager
-import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.AppHomeDashboardShelf
 import com.streamvault.domain.model.AppLandingDestination
 import com.streamvault.domain.model.AppTimeFormat
@@ -87,7 +86,6 @@ import com.streamvault.domain.usecase.InspectBackupResult
 import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.domain.repository.ProviderAvailabilityRepository
 import com.streamvault.domain.repository.CombinedM3uRepository
-import com.streamvault.domain.repository.CategoryRepository
 import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.domain.repository.MovieRepository
 import com.streamvault.domain.repository.SeriesRepository
@@ -114,7 +112,6 @@ class SettingsViewModel @Inject constructor(
     private val providerRepository: ProviderRepository,
     private val providerAvailabilityRepository: ProviderAvailabilityRepository,
     private val combinedM3uRepository: CombinedM3uRepository,
-    private val categoryRepository: CategoryRepository,
     private val channelRepository: ChannelRepository,
     private val movieRepository: MovieRepository,
     private val seriesRepository: SeriesRepository,
@@ -286,7 +283,6 @@ class SettingsViewModel @Inject constructor(
             application = appContext,
             preferencesRepository = preferencesRepository,
             activeProviderIdFlow = activeProviderIdFlow,
-            categoryRepository = categoryRepository,
             combinedM3uRepository = combinedM3uRepository,
             channelRepository = channelRepository,
             getCustomCategories = getCustomCategories,
@@ -951,19 +947,6 @@ class SettingsViewModel @Inject constructor(
         val providerId = _uiState.value.activeProviderId ?: return
         viewModelScope.launch {
             preferencesRepository.setCategorySortMode(providerId, type, mode)
-        }
-    }
-
-    fun unhideCategory(category: Category) {
-        val providerId = _uiState.value.activeProviderId ?: return
-        viewModelScope.launch {
-            preferencesRepository.setCategoryHidden(
-                providerId = providerId,
-                type = category.type,
-                categoryId = category.id,
-                hidden = false
-            )
-            _uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_category_restored, category.name)) }
         }
     }
 

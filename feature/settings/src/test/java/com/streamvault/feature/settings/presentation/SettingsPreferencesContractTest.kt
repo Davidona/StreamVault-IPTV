@@ -1,11 +1,9 @@
 package com.streamvault.feature.settings.presentation
 
 import com.google.common.truth.Truth.assertThat
-import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.CategorySortMode
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.Result
-import com.streamvault.domain.repository.CategoryRepository
 import com.streamvault.domain.settings.SettingsPreferences
 import com.streamvault.feature.settings.api.SettingsAppUpdatePort
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -44,17 +42,11 @@ class SettingsPreferencesContractTest {
     }
 
     @Test
-    fun `category observer accepts preferences contract and filters hidden categories`() = runTest {
+    fun `category observer accepts preferences contract and reads the sort modes`() = runTest {
         val preferences: SettingsPreferences = FakeSettingsPreferences()
-        val categories = mock<CategoryRepository>()
-        val hidden = Category(id = 11L, name = "Hidden", type = ContentType.LIVE)
-        whenever(categories.getCategories(7L)).thenReturn(
-            flowOf(listOf(hidden, Category(id = 12L, name = "Visible")))
-        )
 
-        val snapshot = observeCategoryManagement(flowOf(7L), preferences, categories).first()
+        val snapshot = observeCategoryManagement(flowOf(7L), preferences).first()
 
-        assertThat(snapshot.hiddenCategories).containsExactly(hidden)
         assertThat(snapshot.categorySortModes).containsExactly(
             ContentType.LIVE, CategorySortMode.DEFAULT,
             ContentType.MOVIE, CategorySortMode.DEFAULT,
