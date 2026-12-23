@@ -315,7 +315,7 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
             val configuration = remember(appLanguage, deviceConfiguration, appTextSize, systemDensity) {
                 val locale = resolveAppLocale(
                     preferredLanguageTag = appLanguage,
-                    baseConfiguration = deviceConfiguration
+                    baseConfiguration = AppLanguage.baseConfiguration(appLanguage, deviceConfiguration)
                 )
                 val conf = Configuration(deviceConfiguration)
                 conf.fontScale = appTextSize.resolvedScale(systemDensity.fontScale)

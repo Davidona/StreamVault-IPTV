@@ -28,6 +28,13 @@ internal object AppLanguage {
         systemConfiguration = Configuration(configuration)
     }
 
+    /**
+     * The configuration to resolve [languageTag] against. A picked language takes its region from the
+     * device's own locales, which [current] may no longer list.
+     */
+    fun baseConfiguration(languageTag: String, current: Configuration): Configuration =
+        if (languageTag == SYSTEM) current else systemConfiguration ?: current
+
     /** Re-applies the last requested language after the system configuration changed. */
     fun onSystemConfigurationChanged(resources: Resources, newSystemConfiguration: Configuration) {
         captureSystemConfiguration(newSystemConfiguration)

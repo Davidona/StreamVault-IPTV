@@ -50,15 +50,33 @@ fun supportedAppLanguageTags(): List<String> = supportedLanguageTags
 fun localeForLanguageTag(languageTag: String): Locale = Locale.forLanguageTag(canonicalLanguageTag(languageTag))
 
 fun resolveAppLocale(preferredLanguageTag: String, baseConfiguration: Configuration): Locale {
+    val systemLocales = systemLocaleCandidates(baseConfiguration)
     val requestedLocales = if (preferredLanguageTag == "system") {
-        systemLocaleCandidates(baseConfiguration)
+        systemLocales
     } else {
         listOf(localeForLanguageTag(preferredLanguageTag))
     }
 
-    return requestedLocales
-        .firstNotNullOfOrNull(::matchSupportedLocale)
-        ?: Locale.ENGLISH
+    return resolveSupportedLocale(requestedLocales, systemLocales)
+}
+
+/**
+ * The first supported language of [requested], with the region and regional preferences the device
+ * uses for that language, so that dates and numbers follow the user's country.
+ */
+internal fun resolveSupportedLocale(requested: List<Locale>, system: List<Locale>): Locale {
+    val matched = requested.firstNotNullOfOrNull(::matchSupportedLocale) ?: return Locale.ENGLISH
+    val regional = system.firstOrNull { it.country.isNotEmpty() && matchSupportedLocale(it) == matched }
+        ?: return matched
+    return Locale.Builder()
+        .setLocale(matched)
+        .setRegion(regional.country)
+        .apply {
+            // Only Chinese: for other languages a foreign script would select no resources at all.
+            if (matched.language == "zh") setScript(regional.script)
+            regional.extensionKeys.forEach { setExtension(it, regional.getExtension(it)) }
+        }
+        .build()
 }
 
 private fun systemLocaleCandidates(configuration: Configuration): List<Locale> {

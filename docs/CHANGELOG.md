@@ -373,6 +373,7 @@ All notable product changes are recorded in this document.
 - Home no longer hides titles such as "Sex Education" or "Young Adult" just because of their name.
 - The parental PIN dialog in Settings now keeps working after the screen is rotated.
 - You can now remove the parental PIN after entering it; this turns parental control off.
+- Dates, times and numbers now follow your country again (for example day before month in British English) instead of the default country of the language.
 
 ## [1.3.0]
 
