@@ -290,7 +290,9 @@ private class FakeSearchRepository(
         includeLive: Boolean,
         includeMovies: Boolean,
         includeSeries: Boolean,
-        maxResultsPerSection: Int
+        maxResultsPerSection: Int,
+        hiddenCombinedMovieCategoryIds: Set<Long>,
+        hiddenCombinedSeriesCategoryIds: Set<Long>
     ): Flow<SearchRepositoryResult> {
         searchCalls++
         searchContentProvider?.let { provider -> return flowOf(provider(searchCalls)) }

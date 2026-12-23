@@ -184,8 +184,11 @@ class CombinedAwareSeriesRepository @Inject constructor(
     }
 
     override fun searchSeries(providerId: Long, query: String): Flow<List<Series>> =
-        if (isScope(providerId)) fanOut.concat(providerId) { base.searchSeries(it, query) }
-        else base.searchSeries(providerId, query)
+        if (isScope(providerId)) {
+            preferences.getHiddenCategoryIds(providerId, ContentType.SERIES).flatMapLatest { hidden ->
+                fanOut.concat(providerId) { base.searchSeriesExcludingCombined(it, query, hidden) }
+            }
+        } else base.searchSeries(providerId, query)
 
     override suspend fun refreshSeries(providerId: Long): Result<Unit> {
         if (!isScope(providerId)) return base.refreshSeries(providerId)

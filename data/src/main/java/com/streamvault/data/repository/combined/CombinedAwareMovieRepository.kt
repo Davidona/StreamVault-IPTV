@@ -190,8 +190,11 @@ class CombinedAwareMovieRepository @Inject constructor(
     }
 
     override fun searchMovies(providerId: Long, query: String): Flow<List<Movie>> =
-        if (isScope(providerId)) fanOut.concat(providerId) { base.searchMovies(it, query) }
-        else base.searchMovies(providerId, query)
+        if (isScope(providerId)) {
+            preferences.getHiddenCategoryIds(providerId, ContentType.MOVIE).flatMapLatest { hidden ->
+                fanOut.concat(providerId) { base.searchMoviesExcludingCombined(it, query, hidden) }
+            }
+        } else base.searchMovies(providerId, query)
 
     override suspend fun refreshMovies(providerId: Long): Result<Unit> {
         if (!isScope(providerId)) return base.refreshMovies(providerId)

@@ -21,6 +21,7 @@ import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.CatalogLayout
 import com.streamvault.domain.model.CatalogCompleteness
 import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.isHiddenInCombined
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.Series
 import com.streamvault.domain.model.ProviderType
@@ -71,7 +72,9 @@ class SearchRepositoryImpl @Inject constructor(
         includeLive: Boolean,
         includeMovies: Boolean,
         includeSeries: Boolean,
-        maxResultsPerSection: Int
+        maxResultsPerSection: Int,
+        hiddenCombinedMovieCategoryIds: Set<Long>,
+        hiddenCombinedSeriesCategoryIds: Set<Long>
     ): Flow<SearchRepositoryResult> {
         val normalizedQuery = query.trim()
         val ftsQuery = normalizedQuery.toFtsPrefixQuery()
@@ -94,7 +97,10 @@ class SearchRepositoryImpl @Inject constructor(
             }
 
         return flow {
-            val hidden = hiddenContent(providerId, includeLive, includeMovies, includeSeries)
+            val hidden = hiddenContent(
+                providerId, includeLive, includeMovies, includeSeries,
+                hiddenCombinedMovieCategoryIds, hiddenCombinedSeriesCategoryIds
+            )
             if (!includeMovies && !includeSeries) {
                 emitAll(matches(maxResultsPerSection, hidden))
                 return@flow
@@ -407,7 +413,9 @@ class SearchRepositoryImpl @Inject constructor(
         providerId: Long,
         includeLive: Boolean,
         includeMovies: Boolean,
-        includeSeries: Boolean
+        includeSeries: Boolean,
+        hiddenCombinedMovieCategoryIds: Set<Long>,
+        hiddenCombinedSeriesCategoryIds: Set<Long>
     ): HiddenContent {
         suspend fun hiddenCategories(included: Boolean, type: ContentType): Set<Long> =
             if (included) preferencesRepository.getHiddenCategoryIds(providerId, type).first() else emptySet()
@@ -418,7 +426,10 @@ class SearchRepositoryImpl @Inject constructor(
             channelIds = if (includeLive) preferencesRepository.getHiddenChannelIds(providerId).first() else emptySet(),
             liveCategoryIds = hiddenCategories(includeLive, ContentType.LIVE),
             movieCategoryIds = hiddenCategories(includeMovies, ContentType.MOVIE),
-            seriesCategoryIds = hiddenCategories(includeSeries, ContentType.SERIES)
+            seriesCategoryIds = hiddenCategories(includeSeries, ContentType.SERIES),
+            providerId = providerId,
+            combinedMovieCategoryIds = hiddenCombinedMovieCategoryIds,
+            combinedSeriesCategoryIds = hiddenCombinedSeriesCategoryIds
         )
     }
 
@@ -609,8 +620,20 @@ class SearchRepositoryImpl @Inject constructor(
     ): Flow<SearchRepositoryResult> =
         combine(
             if (includeLive) searchChannels(providerId, query) else flowOf(emptyList()),
-            if (includeMovies) searchMovies(providerId, query) else flowOf(emptyList()),
-            if (includeSeries) searchSeries(providerId, query) else flowOf(emptyList())
+            when {
+                !includeMovies -> flowOf(emptyList())
+                hidden.combinedMovieCategoryIds.isEmpty() -> searchMovies(providerId, query)
+                else -> movieRepository.searchMoviesExcludingCombined(
+                    providerId, query, hidden.combinedMovieCategoryIds
+                )
+            },
+            when {
+                !includeSeries -> flowOf(emptyList())
+                hidden.combinedSeriesCategoryIds.isEmpty() -> searchSeries(providerId, query)
+                else -> seriesRepository.searchSeriesExcludingCombined(
+                    providerId, query, hidden.combinedSeriesCategoryIds
+                )
+            }
         ) { channels, movies, series ->
             SearchRepositoryResult(
                 channels = channels.filterNot(hidden::hides).take(maxResultsPerSection),
@@ -720,28 +743,34 @@ class SearchRepositoryImpl @Inject constructor(
         private val channelIds: Set<Long>,
         private val liveCategoryIds: Set<Long>,
         private val movieCategoryIds: Set<Long>,
-        private val seriesCategoryIds: Set<Long>
+        private val seriesCategoryIds: Set<Long>,
+        private val providerId: Long,
+        val combinedMovieCategoryIds: Set<Long>,
+        val combinedSeriesCategoryIds: Set<Long>
     ) {
         val hidesLive = !showProtected || channelIds.isNotEmpty() || liveCategoryIds.isNotEmpty()
-        val hidesVod = !showProtected || movieCategoryIds.isNotEmpty() || seriesCategoryIds.isNotEmpty()
+        val hidesVod = !showProtected || movieCategoryIds.isNotEmpty() || seriesCategoryIds.isNotEmpty() ||
+            combinedMovieCategoryIds.isNotEmpty() || combinedSeriesCategoryIds.isNotEmpty()
 
         fun hidesSection(contentType: String): Boolean = if (contentType == LIVE_TYPE) hidesLive else hidesVod
 
         fun hides(hit: SearchHitEntity): Boolean = when (hit.contentType) {
             LIVE_TYPE -> hit.contentId in channelIds ||
                 hides(hit.categoryId, liveCategoryIds, hit.isAdult, hit.isUserProtected)
-            MOVIE_TYPE -> hides(hit.categoryId, movieCategoryIds, hit.isAdult, hit.isUserProtected)
-            else -> hides(hit.categoryId, seriesCategoryIds, hit.isAdult, hit.isUserProtected)
+            MOVIE_TYPE -> isHiddenInCombined(providerId, hit.categoryId, combinedMovieCategoryIds) ||
+                hides(hit.categoryId, movieCategoryIds, hit.isAdult, hit.isUserProtected)
+            else -> isHiddenInCombined(providerId, hit.categoryId, combinedSeriesCategoryIds) ||
+                hides(hit.categoryId, seriesCategoryIds, hit.isAdult, hit.isUserProtected)
         }
 
         fun hides(channel: Channel): Boolean = channel.id in channelIds ||
             hides(channel.categoryId, liveCategoryIds, channel.isAdult, channel.isUserProtected)
 
         fun hides(movie: Movie): Boolean =
-            hides(movie.categoryId, movieCategoryIds, movie.isAdult, movie.isUserProtected)
+            isHiddenInCombined(providerId, movie.categoryId, combinedMovieCategoryIds) || hides(movie.categoryId, movieCategoryIds, movie.isAdult, movie.isUserProtected)
 
         fun hides(series: Series): Boolean =
-            hides(series.categoryId, seriesCategoryIds, series.isAdult, series.isUserProtected)
+            isHiddenInCombined(providerId, series.categoryId, combinedSeriesCategoryIds) || hides(series.categoryId, seriesCategoryIds, series.isAdult, series.isUserProtected)
 
         private fun hides(categoryId: Long?, hiddenIds: Set<Long>, isAdult: Boolean, isProtected: Boolean): Boolean =
             categoryId != null && categoryId in hiddenIds || !showProtected && (isAdult || isProtected)

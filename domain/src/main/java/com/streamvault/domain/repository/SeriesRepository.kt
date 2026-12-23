@@ -53,6 +53,15 @@ interface SeriesRepository {
         request: VodCategoryHydrationRequest
     ): Result<Unit> = Result.success(Unit)
     fun searchSeries(providerId: Long, query: String): Flow<List<Series>>
+    /**
+     * [searchSeries] that also leaves out, before the row limit, what a combined source hides of this provider.
+     * The ids are those of [com.streamvault.domain.model.CombinedVodScope.categoryId].
+     */
+    fun searchSeriesExcludingCombined(
+        providerId: Long,
+        query: String,
+        hiddenCombinedIds: Set<Long>
+    ): Flow<List<Series>> = searchSeries(providerId, query)
     suspend fun getSeriesById(seriesId: Long): Series?
     suspend fun getSeriesVariants(seriesId: Long): List<VodSeriesVariant> = emptyList()
     suspend fun hasExplicitSeriesVariantSelection(seriesId: Long): Boolean = true

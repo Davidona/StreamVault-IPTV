@@ -1097,6 +1097,25 @@ class MovieRepositoryImplTest {
     }
 
     @Test
+    fun `search leaves out the categories a combined source hides for this provider`() = runTest {
+        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
+        whenever(movieDao.search(eq(7L), any(), any())).thenReturn(
+            flowOf(listOf(
+                movieEntity(id = 103L, name = "Matrix", genre = "Action", categoryId = 42L, rating = 9.0f),
+                movieEntity(id = 104L, name = "Matrix Reloaded", genre = "Action", categoryId = 43L, rating = 8.0f)
+            ))
+        )
+        whenever(favoriteDao.getAllByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
+
+        val result = createRepository().searchMoviesExcludingCombined(
+            7L, "matrix", setOf(com.streamvault.domain.model.CombinedVodScope.categoryId(7L, 42L))
+        ).first()
+
+        assertThat(result.map { it.id }).containsExactly(104L)
+    }
+
+    @Test
     fun `movie searches match a name FTS cannot express as written`() = runTest {
         whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
         whenever(movieDao.searchByName(eq(7L), anyOrNull(), eq("C+"), eq("C+%"), eq("%C+%"), any())).thenReturn(

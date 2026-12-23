@@ -12,6 +12,7 @@ import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.model.VodDuplicateHandlingMode
 import com.streamvault.domain.model.VodVariantPreferenceMode
 import com.streamvault.domain.model.Channel
+import com.streamvault.domain.model.CombinedVodScope
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.LiveChannelVariant
 import com.streamvault.domain.model.Movie
@@ -260,6 +261,29 @@ class SearchRepositoryImplTest {
         assertThat(result.movies).hasSize(2)
         assertThat(result.movies.first().variants.map { it.rawMovieId }).containsExactly(1L, 2L, 3L)
         assertThat(result.movies.last().id).isEqualTo(4L)
+    }
+
+    @Test
+    fun `a category hidden by the combined source is left out before the section limit`() = runTest {
+        whenever(searchDao.searchMovies(eq(PROVIDER_ID), any(), any(), any(), any(), any())).thenReturn(flowOf(listOf(
+            hit("MOVIE", 1L, "Grandin 1", 0).copy(categoryId = 50L),
+            hit("MOVIE", 2L, "Grandin 2", 1).copy(categoryId = 60L)
+        )))
+        whenever(movieRepository.getMoviesByIds(listOf(2L))).thenReturn(
+            flowOf(listOf(Movie(id = 2L, name = "Grandin 2", categoryId = 60L, providerId = PROVIDER_ID)))
+        )
+
+        val result = repository.searchContent(
+            providerId = PROVIDER_ID,
+            query = "grandin",
+            includeLive = false,
+            includeMovies = true,
+            includeSeries = false,
+            maxResultsPerSection = 1,
+            hiddenCombinedMovieCategoryIds = setOf(CombinedVodScope.categoryId(PROVIDER_ID, 50L))
+        ).first()
+
+        assertThat(result.movies.map { it.id }).containsExactly(2L)
     }
 
     @Test

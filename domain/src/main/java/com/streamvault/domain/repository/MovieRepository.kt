@@ -54,6 +54,15 @@ interface MovieRepository {
         request: VodCategoryHydrationRequest
     ): Result<Unit> = Result.success(Unit)
     fun searchMovies(providerId: Long, query: String): Flow<List<Movie>>
+    /**
+     * [searchMovies] that also leaves out, before the row limit, what a combined source hides of this provider.
+     * The ids are those of [com.streamvault.domain.model.CombinedVodScope.categoryId].
+     */
+    fun searchMoviesExcludingCombined(
+        providerId: Long,
+        query: String,
+        hiddenCombinedIds: Set<Long>
+    ): Flow<List<Movie>> = searchMovies(providerId, query)
     suspend fun getMovie(movieId: Long): Movie?
     suspend fun getMovieVariants(movieId: Long): List<VodMovieVariant> = emptyList()
     /** True when the viewer explicitly pinned a provider variant for this movie group. */

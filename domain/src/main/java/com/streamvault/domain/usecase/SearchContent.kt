@@ -67,7 +67,10 @@ class SearchContent @Inject constructor(
         providerId: Long,
         query: String,
         scope: SearchContentScope = SearchContentScope.ALL,
-        maxResultsPerSection: Int = 120
+        maxResultsPerSection: Int = 120,
+        /** What a combined source hides in Movies and Series of this provider, see [SearchRepository.searchContent]. */
+        hiddenCombinedMovieCategoryIds: Set<Long> = emptySet(),
+        hiddenCombinedSeriesCategoryIds: Set<Long> = emptySet()
     ): Flow<SearchContentResult> {
         val normalizedQuery = query.trim()
         if (normalizedQuery.length < minimumQueryLength(normalizedQuery)) {
@@ -88,7 +91,10 @@ class SearchContent @Inject constructor(
             .map { it.generation }
             .distinctUntilChanged()
             .flatMapLatest {
-                contentSearchFlow(providerId, normalizedQuery, scope, maxResultsPerSection)
+                contentSearchFlow(
+                    providerId, normalizedQuery, scope, maxResultsPerSection,
+                    hiddenCombinedMovieCategoryIds, hiddenCombinedSeriesCategoryIds
+                )
             }
 
         return combine(searchFlow, indexingFlow) { outcome, indexWorkActive ->
@@ -132,7 +138,9 @@ class SearchContent @Inject constructor(
         providerId: Long,
         query: String,
         scope: SearchContentScope,
-        maxResultsPerSection: Int
+        maxResultsPerSection: Int,
+        hiddenCombinedMovieCategoryIds: Set<Long>,
+        hiddenCombinedSeriesCategoryIds: Set<Long>
     ): Flow<SearchOutcome> =
         channelFlow {
             // A slow query is not a failed one: after the budget, show the partial/loading state and keep
@@ -149,7 +157,9 @@ class SearchContent @Inject constructor(
                 includeLive = scope == SearchContentScope.ALL || scope == SearchContentScope.LIVE,
                 includeMovies = scope == SearchContentScope.ALL || scope == SearchContentScope.MOVIES,
                 includeSeries = scope == SearchContentScope.ALL || scope == SearchContentScope.SERIES,
-                maxResultsPerSection = maxResultsPerSection
+                maxResultsPerSection = maxResultsPerSection,
+                hiddenCombinedMovieCategoryIds = hiddenCombinedMovieCategoryIds,
+                hiddenCombinedSeriesCategoryIds = hiddenCombinedSeriesCategoryIds
             ).collect { result ->
                 pendingNotice.cancel()
                 send(SearchOutcome(result = result))

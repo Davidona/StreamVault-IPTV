@@ -51,6 +51,7 @@ import com.streamvault.domain.model.FeaturedPoolRequest
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.CatalogLayout
 import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.isHiddenInCombined
 import com.streamvault.domain.model.LibraryFilterType
 import com.streamvault.domain.model.LibraryBrowseQuery
 import com.streamvault.domain.model.LibrarySortBy
@@ -613,6 +614,13 @@ class MovieRepositoryImpl @Inject constructor(
     }
 
     override fun searchMovies(providerId: Long, query: String): Flow<List<Movie>> =
+        searchMoviesExcludingCombined(providerId, query, emptySet())
+
+    override fun searchMoviesExcludingCombined(
+        providerId: Long,
+        query: String,
+        hiddenCombinedIds: Set<Long>
+    ): Flow<List<Movie>> =
         query.trim().takeIf { it.length >= MIN_SEARCH_QUERY_LENGTH || it.containsCjk() }.let { searchable ->
             if (searchable == null) {
             flowOf(emptyList())
@@ -623,8 +631,11 @@ class MovieRepositoryImpl @Inject constructor(
                 val showsProtected = AdultContentVisibilityPolicy.showInAggregatedSurfaces(
                     preferencesRepository.parentalControlLevel.first()
                 )
-                val limit = if (hiddenCategoryIds.isEmpty() && showsProtected) SEARCH_RESULT_LIMIT
-                    else FILTERED_SEARCH_LIMIT
+                val limit = if (hiddenCategoryIds.isEmpty() && hiddenCombinedIds.isEmpty() && showsProtected) {
+                    SEARCH_RESULT_LIMIT
+                } else {
+                    FILTERED_SEARCH_LIMIT
+                }
                 val results = combine(
                     safeMovieSearchFlow(
                         source = movieSearchSource(providerId, searchable, categoryId = null, limit = limit),
@@ -634,7 +645,9 @@ class MovieRepositoryImpl @Inject constructor(
                     preferencesRepository.parentalControlLevel
                 ) { entities, level: Int ->
                     entities.filterNot {
-                        it.categoryId in hiddenCategoryIds || level >= 3 && (it.isAdult || it.isUserProtected)
+                        it.categoryId in hiddenCategoryIds ||
+                            isHiddenInCombined(providerId, it.categoryId, hiddenCombinedIds) ||
+                            level >= 3 && (it.isAdult || it.isUserProtected)
                     }
                 }.map { list ->
                     list.map { it.toDomain() }

@@ -147,6 +147,7 @@ import com.streamvault.feature.catalog.presentation.vod.pushTraktFavorite
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
+import com.streamvault.domain.model.isHiddenInCombined
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -439,7 +440,9 @@ class SearchViewModel @Inject constructor(
             providerId = providerId,
             query = params.query,
             scope = plan.scopeFor(providerId),
-            maxResultsPerSection = params.resultLimit
+            maxResultsPerSection = params.resultLimit,
+            hiddenCombinedMovieCategoryIds = params.sources.scopeHiddenMovieCategoryIds,
+            hiddenCombinedSeriesCategoryIds = params.sources.scopeHiddenSeriesCategoryIds
         ).combine(guideMatches) { results, guide -> results to guide }.map { (results, guide) ->
             val onNow = guide.onNow.filter { isVisible(it.channel) }
             val later = guide.later.filter { isVisible(it.channel) }
@@ -451,12 +454,12 @@ class SearchViewModel @Inject constructor(
                 channels = visibleChannels,
                 movies = if (!contributesMovies) emptyList() else results.movies.filter { movie ->
                     movie.categoryId?.let(visibility.hiddenMovieCategoryIds::contains) != true &&
-                        !hiddenInCombined(providerId, movie.categoryId, params.sources.scopeHiddenMovieCategoryIds) &&
+                        !isHiddenInCombined(providerId, movie.categoryId, params.sources.scopeHiddenMovieCategoryIds) &&
                         (!filterAdult || (!movie.isAdult && !movie.isUserProtected))
                 },
                 series = if (!contributesSeries) emptyList() else results.series.filter { series ->
                     series.categoryId?.let(visibility.hiddenSeriesCategoryIds::contains) != true &&
-                        !hiddenInCombined(providerId, series.categoryId, params.sources.scopeHiddenSeriesCategoryIds) &&
+                        !isHiddenInCombined(providerId, series.categoryId, params.sources.scopeHiddenSeriesCategoryIds) &&
                         (!filterAdult || (!series.isAdult && !series.isUserProtected))
                 },
                 programs = currentProgramsFor(providerId, visibleChannels),
@@ -833,11 +836,6 @@ private fun planAllSearchSources(provider: LegacyProvider?, profile: CombinedM3u
         seriesScopeId = CombinedVodScope.scopeId(profile.id).takeIf { profile.options.includeSeries }
     )
 }
-
-/** Whether a member's category is hidden in the combined source's own Movies or Series list. */
-private fun hiddenInCombined(providerId: Long, categoryId: Long?, hiddenCombinedIds: Set<Long>): Boolean =
-    categoryId != null && hiddenCombinedIds.isNotEmpty() &&
-        CombinedVodScope.categoryId(providerId, categoryId) in hiddenCombinedIds
 
 /**
  * Concatenates each section in the plan's provider order, then caps it. The channels showing a match now, those showing

@@ -91,7 +91,7 @@ class SearchViewModelTest {
         whenever(preferencesRepository.getRecentSearchQueries(any(), anyOrNull(), any())).thenReturn(flowOf(emptyList()))
         whenever(preferencesRepository.getRecentSearchQueriesInScopes(any(), anyOrNull(), any())).thenReturn(flowOf(emptyList()))
         whenever(parentalControlManager.unlockedCategoriesForProvider(any())).thenReturn(flowOf(emptySet()))
-        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(flowOf(SearchContentResult()))
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any())).thenReturn(flowOf(SearchContentResult()))
         whenever(recordingManager.observeRecordingItems()).thenReturn(flowOf(emptyList()))
         whenever(categoryRepository.getCategories(any())).thenReturn(flowOf(emptyList()))
 
@@ -201,7 +201,7 @@ class SearchViewModelTest {
         val now = System.currentTimeMillis()
         val onAir = Program(channelId = "bbc", title = "Evening News", startTime = now - 60_000L, endTime = now + 600_000L)
         val over = Program(channelId = "itv", title = "Old Show", startTime = now - 900_000L, endTime = now - 60_000L)
-        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any())).thenReturn(
             flowOf(
                 SearchContentResult(
                     channels = listOf(
@@ -236,7 +236,7 @@ class SearchViewModelTest {
             flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))
         )
         val movies = (1L..300L).map { Movie(id = it, name = "Movie $it", releaseDate = "${1900 + it}-01-01") }
-        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any())).thenReturn(
             flowOf(SearchContentResult(movies = movies))
         )
         viewModel = newViewModel()
@@ -245,13 +245,13 @@ class SearchViewModelTest {
         viewModel.onQueryChange("movie")
         testScheduler.advanceTimeBy(400)
         advanceUntilIdle()
-        verify(searchContent).invoke(eq(5L), eq("movie"), eq(SearchContentScope.ALL), eq(MAX_SEARCH_RESULTS_PER_SECTION))
+        verify(searchContent).invoke(eq(5L), eq("movie"), eq(SearchContentScope.ALL), eq(MAX_SEARCH_RESULTS_PER_SECTION), any(), any())
 
         viewModel.onTabSelected(SearchTab.MOVIES)
         viewModel.setSort(SearchSort.NEWEST)
         advanceUntilIdle()
 
-        verify(searchContent).invoke(eq(5L), eq("movie"), eq(SearchContentScope.ALL), eq(REFINED_SEARCH_RESULT_LIMIT))
+        verify(searchContent).invoke(eq(5L), eq("movie"), eq(SearchContentScope.ALL), eq(REFINED_SEARCH_RESULT_LIMIT), any(), any())
         val shown = viewModel.uiState.value.movies
         assertThat(shown).hasSize(MAX_SEARCH_RESULTS_PER_SECTION)
         assertThat(shown.first().id).isEqualTo(300L)
@@ -267,7 +267,7 @@ class SearchViewModelTest {
         whenever(preferencesRepository.searchIncludeGuide).thenReturn(includeGuide)
         whenever(preferencesRepository.getHiddenChannelIds(eq(5L))).thenReturn(flowOf(setOf(3L)))
         fun channel(id: Long) = Channel(id = id, name = "C$id", streamUrl = "u", providerId = 5L)
-        whenever(searchContent.invoke(any(), any(), any(), any()))
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any()))
             .thenReturn(flowOf(SearchContentResult(channels = listOf(channel(1L)))))
         val game = Program(channelId = "x", title = "Arsenal v Chelsea", startTime = 1L, endTime = 2L)
         whenever(guideSearchRepository.searchChannels(any(), any(), any(), any())).thenReturn(
@@ -364,7 +364,7 @@ class SearchViewModelTest {
         whenever(preferencesRepository.searchIncludeGuide).thenReturn(flowOf(true))
         whenever(preferencesRepository.searchGuideUpcoming).thenReturn(flowOf(true))
         fun channel(id: Long) = Channel(id = id, name = "C$id", streamUrl = "u", providerId = 5L)
-        whenever(searchContent.invoke(any(), any(), any(), any()))
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any()))
             .thenReturn(flowOf(SearchContentResult(channels = listOf(channel(1L)))))
         val onAir = Program(channelId = "x", title = "Arsenal", startTime = 1L, endTime = 10L)
         val tonight = onAir.copy(startTime = 20L, endTime = 30L)
@@ -426,7 +426,7 @@ class SearchViewModelTest {
         val upcoming = MutableStateFlow(false)
         whenever(preferencesRepository.searchIncludeGuide).thenReturn(flowOf(true))
         whenever(preferencesRepository.searchGuideUpcoming).thenReturn(upcoming)
-        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any())).thenReturn(
             flowOf(SearchContentResult(channels = listOf(Channel(id = 1L, name = "Chelsea TV", streamUrl = "u", providerId = 5L))))
         )
         whenever(guideSearchRepository.searchChannels(any(), any(), any(), any()))
@@ -473,7 +473,7 @@ class SearchViewModelTest {
         )
         val local = Movie(id = 2L, name = "Movie two")
         val remote = Movie(id = 7L, name = "Movie seven")
-        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any())).thenReturn(
             flow {
                 emit(SearchContentResult(movies = listOf(local), isSearching = true))
                 delay(1_000L)
@@ -558,7 +558,7 @@ class SearchViewModelTest {
                 )
             )
         )
-        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any())).thenReturn(
             flow {
                 delay(1_000)
                 emit(SearchContentResult(channels = listOf(Channel(id = 1L, name = "News", streamUrl = "http://stream", providerId = 5L))))
@@ -609,7 +609,7 @@ class SearchViewModelTest {
                 )
             )
         )
-        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any())).thenReturn(
             flowOf(
                 SearchContentResult(
                     channels = listOf(Channel(id = 1L, name = "News", streamUrl = "http://stream", providerId = 5L)),
@@ -654,7 +654,7 @@ class SearchViewModelTest {
         )
         val unlocked = MutableStateFlow(emptySet<Long>())
         whenever(parentalControlManager.unlockedCategoriesForProvider(any())).thenReturn(unlocked)
-        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any())).thenReturn(
             flowOf(SearchContentResult(movies = listOf(Movie(id = 2L, name = "Movie"))))
         )
         viewModel = SearchViewModel(
@@ -695,7 +695,7 @@ class SearchViewModelTest {
         whenever(providerRepository.getActiveProvider()).thenReturn(
             flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))
         )
-        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any())).thenReturn(
             flowOf(
                 SearchContentResult(
                     channels = listOf(Channel(id = 1L, name = "News", streamUrl = "http://stream", providerId = 5L)),
@@ -754,7 +754,7 @@ class SearchViewModelTest {
                 )
             )
         )
-        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any())).thenReturn(
             flowOf(
                 SearchContentResult(
                     channels = listOf(
@@ -801,7 +801,7 @@ class SearchViewModelTest {
         whenever(providerRepository.getActiveProvider()).thenReturn(
             flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))
         )
-        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any())).thenReturn(
             flowOf(
                 SearchContentResult(
                     channels = listOf(Channel(id = 1L, name = "News", streamUrl = "http://stream", providerId = 5L))
@@ -857,7 +857,7 @@ class SearchViewModelTest {
         )
         whenever(preferencesRepository.getHiddenCategoryIds(eq(5L), eq(ContentType.LIVE))).thenReturn(flowOf(setOf(30L)))
         whenever(preferencesRepository.getHiddenChannelIds(eq(5L))).thenReturn(flowOf(setOf(2L)))
-        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any())).thenReturn(
             flowOf(
                 SearchContentResult(
                     channels = listOf(
@@ -899,7 +899,7 @@ class SearchViewModelTest {
         whenever(providerRepository.getActiveProvider()).thenReturn(
             flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))
         )
-        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any())).thenReturn(
             flowOf(
                 SearchContentResult(
                     channels = listOf(
@@ -1148,7 +1148,7 @@ class SearchViewModelTest {
         whenever(providerRepository.getActiveProvider()).thenReturn(
             flowOf(Provider(id = 5L, name = "Alpha", type = ProviderType.M3U, serverUrl = "http://test"))
         )
-        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any())).thenReturn(
             flowOf(SearchContentResult(channels = listOf(Channel(id = 1L, name = "News", streamUrl = "u", providerId = 5L))))
         )
 

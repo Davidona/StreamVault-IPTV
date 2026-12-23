@@ -22,7 +22,10 @@ interface SearchRepository {
         includeLive: Boolean,
         includeMovies: Boolean,
         includeSeries: Boolean,
-        maxResultsPerSection: Int
+        maxResultsPerSection: Int,
+        /** Movie and series categories of this provider that a combined source hides (combined category ids). */
+        hiddenCombinedMovieCategoryIds: Set<Long> = emptySet(),
+        hiddenCombinedSeriesCategoryIds: Set<Long> = emptySet()
     ): Flow<SearchRepositoryResult>
 
     fun searchChannels(providerId: Long, query: String): Flow<List<Channel>>
