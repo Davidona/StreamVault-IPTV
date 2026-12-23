@@ -1443,6 +1443,39 @@ class RecordingManagerImplTest {
     }
 
     @Test
+    fun `an interrupted recording that has video is kept when storage is full`(): Unit = runBlocking {
+        val now = System.currentTimeMillis()
+        val interrupted = scheduledRun(
+            id = "interrupted-disk-full",
+            status = RecordingStatus.RECORDING,
+            startMs = now - 60L * 60_000L,
+            endMs = now + 60L * 60_000L
+        ).copy(bytesWritten = 4_096L)
+        // The disk fills up once the rows are being looked at; the app then counts no free space.
+        var full = false
+        whenever(recordingStorageDao.upsert(any())).thenAnswer {
+            if (full) throw mock<android.database.sqlite.SQLiteFullException>()
+            Unit
+        }
+        whenever(recordingRunDao.getRecordingRuns()).thenAnswer {
+            full = true
+            listOf(interrupted)
+        }
+        whenever(recordingRunDao.getById(interrupted.id)).thenReturn(interrupted)
+
+        createManager().reconcileRecordingState()
+
+        // With a timeout: the manager's own first pass may be the one that gets there.
+        verify(recordingRunDao, timeout(5_000).atLeastOnce()).update(
+            argThat {
+                id == interrupted.id && status == RecordingStatus.COMPLETED &&
+                    failureReason == RecordingFailureReasonCodes.INTERRUPTED
+            }
+        )
+        verify(recordingRunDao, never()).insert(any())
+    }
+
+    @Test
     fun `a recording gets the limit saved for its channel over the provider and general ones`(): Unit = runBlocking {
         val output = File(tempRoot, "limited.ts").apply { createNewFile() }
         val run = scheduledRun(id = "limited").copy(

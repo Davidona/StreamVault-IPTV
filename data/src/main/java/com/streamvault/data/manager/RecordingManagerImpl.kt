@@ -1903,6 +1903,11 @@ class RecordingManagerImpl @Inject constructor(
             null
         }
         if (isStorageTooLowToResume(availableBytes)) {
+            // Not resumed, but what was recorded plays.
+            if (run.bytesWritten > 0L) {
+                markInterruptedRun(run)
+                return
+            }
             markRunFailed(
                 run.id,
                 "Insufficient disk space (${(availableBytes ?: 0L) / 1_048_576} MB free, ${MIN_FREE_SPACE_BYTES / 1_048_576} MB required).",
