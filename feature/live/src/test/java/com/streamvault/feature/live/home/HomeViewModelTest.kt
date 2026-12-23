@@ -1078,6 +1078,34 @@ class HomeViewModelTest {
         assertThat(viewModel.canToggleCategoryLock(Category(id = 4L, name = "News", type = ContentType.LIVE))).isTrue()
     }
 
+    @Test fun `an open combined category picks up a newly added member`() = runTest {
+        fun sports(vararg members: Pair<Long, Long>) = com.streamvault.domain.model.CombinedCategory(
+            category = Category(id = -900L, name = "Sports", type = ContentType.LIVE, count = members.size),
+            bindings = members.map { (providerId, categoryId) ->
+                com.streamvault.domain.model.CombinedCategoryBinding(providerId, "P$providerId", categoryId)
+            }
+        )
+        val one = sports(7L to 11L)
+        val two = sports(7L to 11L, 8L to 22L)
+        val first = Channel(id = 1L, name = "One", providerId = 7L)
+        val second = Channel(id = 2L, name = "Two", providerId = 8L)
+        val categories = MutableStateFlow(listOf(one))
+        val profile = prepareCombinedSource(emptyList())
+        whenever(combinedM3uRepository.getCombinedCategories(profile.id)).thenReturn(categories)
+        whenever(combinedM3uRepository.getCombinedChannels(profile.id, one)).thenReturn(flowOf(listOf(first)))
+        whenever(combinedM3uRepository.getCombinedChannels(profile.id, two)).thenReturn(flowOf(listOf(first, second)))
+        whenever(preferencesRepository.defaultCategoryId).thenReturn(flowOf(-900L))
+        viewModel = createViewModel()
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.filteredChannels.map { it.id }).containsExactly(1L)
+
+        categories.value = listOf(two)
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.filteredChannels.map { it.id }).containsExactly(1L, 2L).inOrder()
+        assertThat(viewModel.uiState.value.selectedCategory?.count).isEqualTo(2)
+    }
+
     @Test fun `combined source opens on the default category`() = runTest {
         prepareCombinedSource(emptyList())
         whenever(preferencesRepository.defaultCategoryId).thenReturn(flowOf(ChannelRepository.ALL_CHANNELS_ID))

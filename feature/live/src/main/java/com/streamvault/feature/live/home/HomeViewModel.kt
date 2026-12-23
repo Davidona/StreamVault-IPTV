@@ -216,6 +216,8 @@ class HomeViewModel @Inject constructor(
     // A preview handed back from the player for a channel the list does not hold (yet).
     private var offListPreviewChannelId: Long? = null
     private var combinedCategoriesById: Map<Long, CombinedCategory> = emptyMap()
+    // The member categories the shown combined category was loaded with.
+    private var loadedCombinedMembers: Set<Pair<Long, Long>> = emptySet()
     private val sessionEmptyGuideKeys = mutableSetOf<GuideCacheKey>()
     private val persistedEmptyGuideKeys = mutableMapOf<Long, Map<String, Long>>()
 
@@ -776,7 +778,18 @@ class HomeViewModel @Inject constructor(
                     }
 
                     val currentSelected = _uiState.value.selectedCategory
-                    if (categories.isNotEmpty() && categories.none { it.id == currentSelected?.id }) {
+                    val reselected = categories.find { it.id == currentSelected?.id }
+                    if (reselected != null) {
+                        if (reselected != currentSelected) {
+                            _uiState.update { it.copy(selectedCategory = reselected) }
+                        }
+                        // A member added or removed: the running channel query still asks for the old ones.
+                        if (combinedMembersOf(reselected.id) != loadedCombinedMembers &&
+                            !selectedCategoryHiddenByFilter && !_uiState.value.isChannelReorderMode
+                        ) {
+                            loadChannelsForCategory(reselected)
+                        }
+                    } else if (categories.isNotEmpty()) {
                         val defaultCat = categories.find { it.id == selectionContext.defaultCategoryId }
                         if (defaultCat != null) {
                             _uiState.update { it.copy(shouldAutoFocusFirstChannelOnEntry = true) }
@@ -865,8 +878,12 @@ class HomeViewModel @Inject constructor(
         loadChannelsForCategory(category)
     }
 
+    private fun combinedMembersOf(categoryId: Long): Set<Pair<Long, Long>> =
+        combinedCategoriesById[categoryId]?.bindings.orEmpty().map { it.providerId to it.categoryId }.toSet()
+
     private fun loadChannelsForCategory(category: Category) {
         loadChannelsJob?.cancel()
+        loadedCombinedMembers = combinedMembersOf(category.id)
         channelLoadPending = true
         selectedCategoryHiddenByFilter = false
         _channelBrowseLimit.value = CHANNEL_PAGE_SIZE
