@@ -112,9 +112,17 @@ internal fun headersFromJson(raw: String?): Map<String, String> {
     }.getOrDefault(emptyMap())
 }
 
+/** A write refused because the drive cannot hold a larger file: FAT32 stops at 4 GB. */
+internal fun isFileSizeLimitFailure(error: Throwable): Boolean =
+    generateSequence(error) { it.cause }.take(5).any { cause ->
+        val message = cause.message.orEmpty()
+        "EFBIG" in message || "File too large" in message
+    }
+
 internal fun inferFailureCategory(error: Throwable?, fallback: RecordingFailureCategory = RecordingFailureCategory.UNKNOWN): RecordingFailureCategory {
     if (error is UnsupportedRecordingException) return error.category
     if (error is LivePlaybackCaptureBackpressureException) return RecordingFailureCategory.STORAGE
+    if (error != null && isFileSizeLimitFailure(error)) return RecordingFailureCategory.STORAGE
     val rootCause = error?.cause ?: error
     when (rootCause) {
         is java.net.SocketTimeoutException,

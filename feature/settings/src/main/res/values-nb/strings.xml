@@ -892,6 +892,7 @@
     <string name="settings_wifi_quality_bitrate_cap">Maksimal videobithastighet på Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Maksimal videobithastighet på Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">Opptaksmålet klarte ikke å holde tritt med direkteavspillingen.</string>
+    <string name="settings_recording_failure_file_size_limit">Filen nådde den største størrelsen denne stasjonen tillater (4 GB på FAT32). Delen som er tatt opp så langt, er beholdt. Bruk en exFAT-stasjon til lengre opptak.</string>
     <string name="settings_recording_failure_separate_audio">Denne kanalen sender lyden atskilt fra bildet, så den kan ikke tas opp.</string>
     <string name="settings_hide_stremio_addons">Skjul Stremio-tillegg</string>
     <string name="settings_hide_stremio_addons_subtitle">Skjul blaing i tillegg, installasjon og historikk. Installerte tillegg beholdes.</string>

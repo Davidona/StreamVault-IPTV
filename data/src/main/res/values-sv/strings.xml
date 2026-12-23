@@ -39,6 +39,7 @@
     <string name="recording_time_limit_title">Inspelningen stoppades i förtid: %1$s</string>
     <string name="recording_time_limit_body_kept">Androids dagliga gräns på 6 timmar för inspelning i bakgrunden har nåtts. Den del som spelats in hittills har sparats.</string>
     <string name="recording_time_limit_body_empty">Androids dagliga gräns på 6 timmar för inspelning i bakgrunden nåddes innan något spelades in.</string>
+    <string name="recording_file_size_limit_body">Filen nådde den största storlek som enheten tillåter (4 GB med FAT32). Det som hittills spelats in har sparats. Använd en exFAT-enhet för längre inspelningar.</string>
     <string name="sync_notification_channel_name">Synkronisering i bakgrunden</string>
     <string name="sync_notification_catalog_title">Uppdaterar kanaler och spellistor</string>
     <string name="sync_notification_guide_title">Uppdaterar tv-guiden</string>

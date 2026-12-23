@@ -892,6 +892,7 @@
     <string name="settings_wifi_quality_bitrate_cap">Videon enimmäisbittinopeus Wi-Fi-yhteydellä</string>
     <string name="settings_ethernet_quality_bitrate_cap">Videon enimmäisbittinopeus Ethernet-yhteydellä</string>
     <string name="settings_recording_failure_output_too_slow">Tallennuskohde ei pysynyt suoran lähetyksen tahdissa.</string>
+    <string name="settings_recording_failure_file_size_limit">Tiedosto saavutti suurimman koon, jonka tämä asema sallii (FAT32: 4 Gt). Tähän mennessä tallennettu osa säilytettiin. Käytä pidempiin tallennuksiin exFAT-asemaa.</string>
     <string name="settings_recording_failure_separate_audio">Tämä kanava lähettää äänen erillään kuvasta, joten sitä ei voi tallentaa.</string>
     <string name="settings_theme_forest">Metsä</string>
     <string name="settings_theme_sunset">Auringonlasku</string>

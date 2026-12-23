@@ -895,6 +895,7 @@
     <string name="settings_wifi_quality_bitrate_cap">Максимални битрејт видеа преко Wi-Fi мреже</string>
     <string name="settings_ethernet_quality_bitrate_cap">Максимални битрејт видеа преко Ethernet мреже</string>
     <string name="settings_recording_failure_output_too_slow">Одредиште снимања није могло да прати репродукцију уживо.</string>
+    <string name="settings_recording_failure_file_size_limit">Датотека је достигла највећу величину коју овај диск дозвољава (4 GB на FAT32). До сада снимљени део је сачуван. За дужа снимања користите exFAT диск.</string>
     <string name="settings_recording_failure_separate_audio">Овај канал шаље звук одвојено од слике, па се не може снимити.</string>
     <string name="settings_hide_stremio_addons">Сакриј Stremio додатке</string>
     <string name="settings_hide_stremio_addons_subtitle">Сакрива прегледање, инсталирање и историју додатака. Инсталирани додаци се задржавају.</string>

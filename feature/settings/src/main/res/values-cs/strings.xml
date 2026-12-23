@@ -898,6 +898,7 @@
     <string name="settings_wifi_quality_bitrate_cap">Maximální datový tok videa přes Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Maximální datový tok videa přes Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">Cílové úložiště záznamu nestíhalo živé přehrávání.</string>
+    <string name="settings_recording_failure_file_size_limit">Soubor dosáhl největší velikosti, kterou tato jednotka umožňuje (4 GB u FAT32). Dosud nahraná část byla zachována. Pro delší nahrávky použijte jednotku s exFAT.</string>
     <string name="settings_recording_failure_separate_audio">Tento kanál vysílá zvuk odděleně od obrazu, proto jej nelze nahrát.</string>
     <string name="settings_hide_stremio_addons">Skrýt doplňky kompatibilní se Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">Skrýt procházení, instalaci a historii doplňků. Nainstalované doplňky zůstanou zachovány.</string>

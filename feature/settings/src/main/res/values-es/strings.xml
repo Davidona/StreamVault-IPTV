@@ -888,6 +888,7 @@
     <string name="settings_wifi_quality_bitrate_cap">Tasa de bits máxima del vídeo por Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Tasa de bits máxima del vídeo por Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">El destino de grabación no pudo seguir el ritmo de la reproducción en directo.</string>
+    <string name="settings_recording_failure_file_size_limit">El archivo alcanzó el tamaño máximo que permite esta unidad (4 GB en FAT32). Se ha conservado la parte grabada hasta ahora. Usa una unidad exFAT para grabaciones más largas.</string>
     <string name="settings_recording_failure_separate_audio">Este canal envía el sonido separado de la imagen, por lo que no se puede grabar.</string>
     <string name="settings_hide_stremio_addons">Ocultar complementos compatibles con Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">Oculta la navegación, la instalación y el historial de complementos. Los complementos instalados se conservan.</string>

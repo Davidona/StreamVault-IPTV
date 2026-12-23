@@ -892,6 +892,7 @@
     <string name="settings_wifi_quality_bitrate_cap">Maximale videobitsnelheid via wifi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Maximale videobitsnelheid via ethernet</string>
     <string name="settings_recording_failure_output_too_slow">De opnamelocatie kon het live afspelen niet bijhouden.</string>
+    <string name="settings_recording_failure_file_size_limit">Het bestand heeft de maximale grootte bereikt die deze schijf toestaat (4 GB op FAT32). Het tot nu toe opgenomen deel is bewaard. Gebruik een exFAT-schijf voor langere opnamen.</string>
     <string name="settings_recording_failure_separate_audio">Deze zender verstuurt het geluid los van het beeld en kan daarom niet worden opgenomen.</string>
     <string name="settings_hide_stremio_addons">Stremio-add-ons verbergen</string>
     <string name="settings_hide_stremio_addons_subtitle">Verberg het browsen, installeren en de geschiedenis van add-ons. Geïnstalleerde add-ons blijven behouden.</string>

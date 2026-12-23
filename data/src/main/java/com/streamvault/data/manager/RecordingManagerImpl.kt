@@ -66,6 +66,7 @@ import com.streamvault.data.manager.recording.headersFromJson
 import com.streamvault.data.manager.recording.headersToJson
 import com.streamvault.data.manager.recording.BACKGROUND_START_REFUSED_REASON
 import com.streamvault.data.manager.recording.STREAM_ENDED_EARLY_REASON
+import com.streamvault.data.manager.recording.isFileSizeLimitFailure
 import com.streamvault.data.manager.recording.inferFailureCategory
 import com.streamvault.data.manager.recording.recordingFailureNotificationTextRes
 import com.streamvault.data.manager.recording.resolveStorageDetails
@@ -1375,6 +1376,7 @@ class RecordingManagerImpl @Inject constructor(
                 Log.w(TAG, "Live recording stream ended before the scheduled stop time")
                 markRunFailedGuarded(run.id, STREAM_ENDED_EARLY_REASON, RecordingFailureCategory.NETWORK)
             } catch (error: Throwable) {
+                if (isFileSizeLimitFailure(error) && keepRunAtFileSizeLimit(run.id)) return@launch
                 val failureReason = if (error is LivePlaybackCaptureBackpressureException) {
                     Log.w(TAG, "Live recording output could not keep up with playback.", error)
                     RecordingFailureReasonCodes.LIVE_CAPTURE_OUTPUT_TOO_SLOW
@@ -1589,6 +1591,33 @@ class RecordingManagerImpl @Inject constructor(
         alarmScheduler.cancel(recordingId)
     }
 
+    /**
+     * The file reached the drive's size limit. What is in it plays, so the run is kept as completed
+     * with a note. False when there is nothing to keep, or the note could not be saved.
+     */
+    private suspend fun keepRunAtFileSizeLimit(recordingId: String): Boolean = runSuspendCatching {
+        val run = recordingRunDao.getById(recordingId)?.takeIf { it.bytesWritten > 0L }
+            ?: return@runSuspendCatching false
+        val now = System.currentTimeMillis()
+        recordingRunDao.update(
+            run.copy(
+                status = RecordingStatus.COMPLETED,
+                failureReason = RecordingFailureReasonCodes.FILE_SIZE_LIMIT,
+                terminalAtMs = now,
+                endedAtMs = now,
+                updatedAt = now
+            )
+        )
+        alarmScheduler.cancel(recordingId)
+        postStoppedEarlyNotification(
+            run.id,
+            run.channelName,
+            run.programTitle,
+            com.streamvault.data.R.string.recording_file_size_limit_body
+        )
+        true
+    }.getOrDefault(false)
+
     private suspend fun startCaptureOrFail(run: RecordingRunEntity): Result<Unit> =
         when (val startResult = startCapture(run)) {
             is Result.Success -> Result.success(Unit)
@@ -1715,6 +1744,22 @@ class RecordingManagerImpl @Inject constructor(
         channelName: String,
         programTitle: String?,
         keptPart: Boolean
+    ) = postStoppedEarlyNotification(
+        recordingId,
+        channelName,
+        programTitle,
+        if (keptPart) {
+            com.streamvault.data.R.string.recording_time_limit_body_kept
+        } else {
+            com.streamvault.data.R.string.recording_time_limit_body_empty
+        }
+    )
+
+    private fun postStoppedEarlyNotification(
+        recordingId: String,
+        channelName: String,
+        programTitle: String?,
+        @androidx.annotation.StringRes bodyRes: Int
     ) {
         val notificationManager = context.getSystemService(android.app.NotificationManager::class.java) ?: return
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&
@@ -1737,13 +1782,7 @@ class RecordingManagerImpl @Inject constructor(
                 com.streamvault.data.R.string.recording_time_limit_title,
                 programTitle?.takeIf { it.isNotBlank() } ?: channelName
             )
-            val body = context.getString(
-                if (keptPart) {
-                    com.streamvault.data.R.string.recording_time_limit_body_kept
-                } else {
-                    com.streamvault.data.R.string.recording_time_limit_body_empty
-                }
-            )
+            val body = context.getString(bodyRes)
             val notification = androidx.core.app.NotificationCompat.Builder(context, FAILURE_NOTIFICATION_CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.stat_notify_error)
                 .setContentTitle(title)

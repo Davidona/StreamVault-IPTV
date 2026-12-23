@@ -895,6 +895,7 @@
     <string name="settings_wifi_quality_bitrate_cap">Maksimalna brzina prijenosa videozapisa putem Wi-Fi mreže</string>
     <string name="settings_ethernet_quality_bitrate_cap">Maksimalna brzina prijenosa videozapisa putem Ethernet mreže</string>
     <string name="settings_recording_failure_output_too_slow">Odredište snimanja nije moglo pratiti reprodukciju uživo.</string>
+    <string name="settings_recording_failure_file_size_limit">Datoteka je dosegla najveću veličinu koju ovaj pogon dopušta (4 GB na FAT32). Dosad snimljeni dio je sačuvan. Za dulja snimanja upotrijebite exFAT pogon.</string>
     <string name="settings_recording_failure_separate_audio">Ovaj kanal šalje zvuk odvojeno od slike pa se ne može snimiti.</string>
     <string name="settings_hide_stremio_addons">Sakrij Stremio dodatke</string>
     <string name="settings_hide_stremio_addons_subtitle">Sakriva pregledavanje, instalaciju i povijest dodataka. Instalirani dodaci ostaju sačuvani.</string>

@@ -39,6 +39,7 @@
     <string name="recording_time_limit_title">Rakaman berhenti awal: %1$s</string>
     <string name="recording_time_limit_body_kept">Had harian Android sebanyak 6 jam untuk rakaman di latar belakang telah dicapai. Bahagian yang dirakam setakat ini telah disimpan.</string>
     <string name="recording_time_limit_body_empty">Had harian Android sebanyak 6 jam untuk rakaman di latar belakang dicapai sebelum apa-apa dirakam.</string>
+    <string name="recording_file_size_limit_body">Fail mencapai saiz terbesar yang dibenarkan oleh pemacu ini (4 GB pada FAT32). Bahagian yang dirakam setakat ini disimpan. Gunakan pemacu exFAT untuk rakaman yang lebih panjang.</string>
     <string name="sync_notification_channel_name">Penyegerakan latar belakang</string>
     <string name="sync_notification_catalog_title">Mengemas kini saluran dan senarai main</string>
     <string name="sync_notification_guide_title">Mengemas kini panduan TV</string>

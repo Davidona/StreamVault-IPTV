@@ -898,6 +898,7 @@
     <string name="settings_wifi_quality_bitrate_cap">Максимальный битрейт видео по Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Максимальный битрейт видео по Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">Место сохранения записи не успевало за прямой трансляцией.</string>
+    <string name="settings_recording_failure_file_size_limit">Файл достиг максимального размера, допустимого для этого накопителя (4 ГБ в FAT32). Записанная часть сохранена. Для более длинных записей используйте накопитель exFAT.</string>
     <string name="settings_recording_failure_separate_audio">Этот канал передаёт звук отдельно от изображения, поэтому его нельзя записать.</string>
     <string name="settings_hide_stremio_addons">Скрыть дополнения Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">Скрыть просмотр, установку и историю дополнений. Установленные дополнения сохранятся.</string>

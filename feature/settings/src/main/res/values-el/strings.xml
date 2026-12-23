@@ -892,6 +892,7 @@
     <string name="settings_wifi_quality_bitrate_cap">Μέγιστος ρυθμός μετάδοσης βίντεο μέσω Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Μέγιστος ρυθμός μετάδοσης βίντεο μέσω Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">Ο προορισμός εγγραφής δεν μπόρεσε να συμβαδίσει με τη ζωντανή αναπαραγωγή.</string>
+    <string name="settings_recording_failure_file_size_limit">Το αρχείο έφτασε στο μεγαλύτερο μέγεθος που επιτρέπει αυτή η μονάδα (4 GB σε FAT32). Το τμήμα που εγγράφηκε ως τώρα διατηρήθηκε. Για μεγαλύτερες εγγραφές χρησιμοποιήστε μονάδα exFAT.</string>
     <string name="settings_recording_failure_separate_audio">Αυτό το κανάλι μεταδίδει τον ήχο ξεχωριστά από την εικόνα, επομένως δεν μπορεί να εγγραφεί.</string>
     <string name="settings_hide_stremio_addons">Απόκρυψη πρόσθετων Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">Απόκρυψη περιήγησης, εγκατάστασης και ιστορικού πρόσθετων. Τα εγκατεστημένα πρόσθετα διατηρούνται.</string>

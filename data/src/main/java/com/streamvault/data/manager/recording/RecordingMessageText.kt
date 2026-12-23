@@ -16,7 +16,9 @@ internal const val REPLACED_BY_REASON_PREFIX = "Replaced by "
 /** Codes that every screen words itself. */
 private val UI_REASON_CODES = setOf(
     RecordingFailureReasonCodes.LIVE_CAPTURE_OUTPUT_TOO_SLOW,
-    RecordingFailureReasonCodes.FOREGROUND_SERVICE_TIME_LIMIT
+    RecordingFailureReasonCodes.FOREGROUND_SERVICE_TIME_LIMIT,
+    RecordingFailureReasonCodes.SEPARATE_AUDIO,
+    RecordingFailureReasonCodes.FILE_SIZE_LIMIT
 )
 
 /** The string for an English recording message or stored reason, or null when it has none of its own. */

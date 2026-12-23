@@ -39,6 +39,7 @@
     <string name="recording_time_limit_title">Η εγγραφή σταμάτησε νωρίτερα: %1$s</string>
     <string name="recording_time_limit_body_kept">Συμπληρώθηκε το ημερήσιο όριο 6 ωρών του Android για εγγραφή στο παρασκήνιο. Το τμήμα που έχει εγγραφεί μέχρι τώρα διατηρήθηκε.</string>
     <string name="recording_time_limit_body_empty">Το ημερήσιο όριο 6 ωρών του Android για εγγραφή στο παρασκήνιο συμπληρώθηκε πριν εγγραφεί οτιδήποτε.</string>
+    <string name="recording_file_size_limit_body">Το αρχείο έφτασε στο μεγαλύτερο μέγεθος που επιτρέπει αυτή η μονάδα (4 GB σε FAT32). Το τμήμα που εγγράφηκε ως τώρα διατηρήθηκε. Για μεγαλύτερες εγγραφές χρησιμοποιήστε μονάδα exFAT.</string>
     <string name="sync_notification_channel_name">Συγχρονισμός στο παρασκήνιο</string>
     <string name="sync_notification_catalog_title">Ενημέρωση καναλιών και λιστών αναπαραγωγής</string>
     <string name="sync_notification_guide_title">Ενημέρωση του τηλεοπτικού οδηγού</string>

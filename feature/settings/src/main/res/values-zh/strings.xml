@@ -888,6 +888,7 @@
     <string name="settings_wifi_quality_bitrate_cap">Wi-Fi 最大视频比特率</string>
     <string name="settings_ethernet_quality_bitrate_cap">以太网最大视频比特率</string>
     <string name="settings_recording_failure_output_too_slow">录制目标无法跟上直播播放。</string>
+    <string name="settings_recording_failure_file_size_limit">文件已达到此驱动器允许的最大大小（FAT32 为 4 GB）。目前录制的部分已保留。要录制更长时间，请使用 exFAT 驱动器。</string>
     <string name="settings_recording_failure_separate_audio">此频道的声音与画面分开传输，因此无法录制。</string>
     <string name="settings_hide_stremio_addons">隐藏 Stremio 扩展</string>
     <string name="settings_hide_stremio_addons_subtitle">隐藏扩展浏览、安装和历史记录。已安装的扩展会保留。</string>

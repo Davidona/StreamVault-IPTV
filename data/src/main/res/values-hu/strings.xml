@@ -39,6 +39,7 @@
     <string name="recording_time_limit_title">A felvétel idő előtt leállt: %1$s</string>
     <string name="recording_time_limit_body_kept">Elfogyott az Android napi 6 órás háttérfelvételi korlátja. Az eddig rögzített rész megmaradt.</string>
     <string name="recording_time_limit_body_empty">Az Android napi 6 órás háttérfelvételi korlátja még azelőtt elfogyott, hogy bármi rögzítésre került volna.</string>
+    <string name="recording_file_size_limit_body">A fájl elérte a meghajtó által engedélyezett legnagyobb méretet (FAT32 esetén 4 GB). Az eddig felvett rész megmaradt. Hosszabb felvételekhez használjon exFAT meghajtót.</string>
     <string name="sync_notification_channel_name">Háttérszinkronizálás</string>
     <string name="sync_notification_catalog_title">Csatornák és lejátszási listák frissítése</string>
     <string name="sync_notification_guide_title">A TV-műsorfüzet frissítése</string>

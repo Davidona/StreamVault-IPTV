@@ -892,6 +892,7 @@
     <string name="settings_wifi_quality_bitrate_cap">بیشترین نرخ بیت ویدیو در Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">بیشترین نرخ بیت ویدیو در Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">مقصد ضبط نتوانست با پخش زنده همگام بماند.</string>
+    <string name="settings_recording_failure_file_size_limit">فایل به بیشترین اندازه‌ای رسید که این درایو اجازه می‌دهد (۴ گیگابایت در FAT32). بخش ضبط‌شده تا اینجا نگه داشته شد. برای ضبط‌های طولانی‌تر از درایو exFAT استفاده کنید.</string>
     <string name="settings_recording_failure_separate_audio">این کانال صدا را جدا از تصویر می‌فرستد، بنابراین قابل ضبط نیست.</string>
     <string name="settings_hide_stremio_addons">پنهان کردن افزونه‌های سازگار با Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">مرور، نصب و تاریخچهٔ افزونه‌ها را پنهان می‌کند. افزونه‌های نصب‌شده حفظ می‌شوند.</string>

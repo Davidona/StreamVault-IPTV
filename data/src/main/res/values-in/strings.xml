@@ -39,6 +39,7 @@
     <string name="recording_time_limit_title">Perekaman berhenti lebih awal: %1$s</string>
     <string name="recording_time_limit_body_kept">Batas harian Android 6 jam untuk perekaman di latar belakang telah tercapai. Bagian yang sudah direkam tetap disimpan.</string>
     <string name="recording_time_limit_body_empty">Batas harian Android 6 jam untuk perekaman di latar belakang tercapai sebelum ada yang direkam.</string>
+    <string name="recording_file_size_limit_body">File mencapai ukuran terbesar yang diizinkan drive ini (4 GB pada FAT32). Bagian yang sudah direkam disimpan. Gunakan drive exFAT untuk rekaman yang lebih panjang.</string>
     <string name="sync_notification_channel_name">Sinkronisasi latar belakang</string>
     <string name="sync_notification_catalog_title">Memperbarui saluran dan daftar putar</string>
     <string name="sync_notification_guide_title">Memperbarui panduan TV</string>

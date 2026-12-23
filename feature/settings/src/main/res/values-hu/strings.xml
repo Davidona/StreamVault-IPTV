@@ -892,6 +892,7 @@
     <string name="settings_wifi_quality_bitrate_cap">Maximális videó bitráta Wi-Fi-hálózaton</string>
     <string name="settings_ethernet_quality_bitrate_cap">Maximális videó bitráta Ethernet-hálózaton</string>
     <string name="settings_recording_failure_output_too_slow">A felvétel célhelye nem tudta követni az élő lejátszás tempóját.</string>
+    <string name="settings_recording_failure_file_size_limit">A fájl elérte a meghajtó által engedélyezett legnagyobb méretet (FAT32 esetén 4 GB). Az eddig felvett rész megmaradt. Hosszabb felvételekhez használjon exFAT meghajtót.</string>
     <string name="settings_recording_failure_separate_audio">Ez a csatorna a hangot a képtől külön küldi, ezért nem vehető fel.</string>
     <string name="settings_hide_stremio_addons">Stremio-kiegészítők elrejtése</string>
     <string name="settings_hide_stremio_addons_subtitle">A kiegészítők böngészésének, telepítésének és előzményeinek elrejtése. A telepített kiegészítők megmaradnak.</string>

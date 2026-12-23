@@ -273,4 +273,13 @@ class RecordingSupportEdgeCasesTest {
         assertThat(isStorageVolumeMissing("/storage/emulated/0/Movies/a.ts") { it in mounted }).isFalse()
         assertThat(isStorageVolumeMissing("/data/user/0/app/files/a.ts") { false }).isFalse()
     }
+
+    @Test
+    fun `a write past the file size limit is a storage failure`() {
+        val error = java.io.IOException("write failed", java.io.IOException("write failed: EFBIG (File too large)"))
+
+        assertThat(isFileSizeLimitFailure(error)).isTrue()
+        assertThat(isFileSizeLimitFailure(java.io.IOException("Connection reset"))).isFalse()
+        assertThat(inferFailureCategory(error)).isEqualTo(com.streamvault.domain.model.RecordingFailureCategory.STORAGE)
+    }
 }

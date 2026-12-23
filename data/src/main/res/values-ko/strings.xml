@@ -39,6 +39,7 @@
     <string name="recording_time_limit_title">녹화가 일찍 중지됨: %1$s</string>
     <string name="recording_time_limit_body_kept">백그라운드 녹화에 대한 Android의 하루 6시간 한도에 도달했습니다. 지금까지 녹화된 부분은 보존되었습니다.</string>
     <string name="recording_time_limit_body_empty">아무것도 녹화되기 전에 백그라운드 녹화에 대한 Android의 하루 6시간 한도에 도달했습니다.</string>
+    <string name="recording_file_size_limit_body">파일이 이 드라이브에서 허용하는 최대 크기(FAT32는 4GB)에 도달했습니다. 지금까지 녹화한 부분은 보관되었습니다. 더 긴 녹화에는 exFAT 드라이브를 사용하세요.</string>
     <string name="sync_notification_channel_name">백그라운드 동기화</string>
     <string name="sync_notification_catalog_title">채널 및 재생목록을 업데이트하는 중</string>
     <string name="sync_notification_guide_title">TV 편성표를 업데이트하는 중</string>

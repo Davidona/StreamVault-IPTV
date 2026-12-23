@@ -71,6 +71,7 @@ import org.mockito.kotlin.argThat
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
+import org.mockito.kotlin.timeout
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
@@ -557,6 +558,26 @@ class RecordingManagerImplTest {
                 }
             )
         }
+    }
+
+    @Test
+    fun `a recording that reaches the drive's file size limit is kept as completed`(): Unit = runBlocking {
+        val run = scheduledRun(id = "fat32").copy(bytesWritten = 4_096L)
+        whenever(recordingRunDao.getById(run.id)).thenReturn(run)
+        whenever(recordingSourceResolver.resolveLiveSource(any(), any(), any())).thenReturn(resolvedSource())
+        whenever(tsEngine.capture(any(), any(), any(), any(), any(), anyOrNull())).doSuspendableAnswer {
+            throw IOException("write failed: EFBIG (File too large)")
+        }
+
+        createManager().promoteScheduledRecording(run.id)
+
+        verify(recordingRunDao, timeout(2_000L)).update(
+            argThat {
+                id == run.id && status == RecordingStatus.COMPLETED &&
+                    failureReason == RecordingFailureReasonCodes.FILE_SIZE_LIMIT
+            }
+        )
+        verify(recordingRunDao, never()).update(argThat { status == RecordingStatus.FAILED })
     }
 
     @Test

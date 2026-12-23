@@ -889,6 +889,7 @@
     <string name="settings_wifi_quality_bitrate_cap">Kadar bit video maksimum melalui Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Kadar bit video maksimum melalui Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">Destinasi rakaman tidak dapat mengikuti main balik langsung.</string>
+    <string name="settings_recording_failure_file_size_limit">Fail mencapai saiz terbesar yang dibenarkan oleh pemacu ini (4 GB pada FAT32). Bahagian yang dirakam setakat ini disimpan. Gunakan pemacu exFAT untuk rakaman yang lebih panjang.</string>
     <string name="settings_recording_failure_separate_audio">Saluran ini menghantar bunyi berasingan daripada gambar, jadi ia tidak boleh dirakam.</string>
     <string name="settings_hide_stremio_addons">Sembunyikan alat tambah Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">Sembunyikan pelayaran, pemasangan dan sejarah alat tambah. Alat tambah yang dipasang dikekalkan.</string>

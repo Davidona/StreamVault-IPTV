@@ -32,6 +32,9 @@ enum class RecordingFailureCategory {
 object RecordingFailureReasonCodes {
     const val LIVE_CAPTURE_OUTPUT_TOO_SLOW = "streamvault:live_capture_output_too_slow"
 
+    /** The file reached the drive's size limit; the run keeps what was recorded. */
+    const val FILE_SIZE_LIMIT = "streamvault:file_size_limit"
+
     /** The stream sends its sound apart from the picture, which a recording cannot join. */
     const val SEPARATE_AUDIO = "streamvault:separate_audio"
 

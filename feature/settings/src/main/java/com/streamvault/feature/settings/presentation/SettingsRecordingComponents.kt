@@ -52,6 +52,8 @@ internal fun localizedRecordingFailureReason(reason: String?): String? {
             stringResource(R.string.settings_recording_failure_output_too_slow)
         RecordingFailureReasonCodes.SEPARATE_AUDIO ->
             stringResource(R.string.settings_recording_failure_separate_audio)
+        RecordingFailureReasonCodes.FILE_SIZE_LIMIT ->
+            stringResource(R.string.settings_recording_failure_file_size_limit)
         RecordingFailureReasonCodes.FOREGROUND_SERVICE_TIME_LIMIT ->
             stringResource(R.string.settings_recording_failure_time_limit)
         RecordingFailureReasonCodes.INTERRUPTED ->

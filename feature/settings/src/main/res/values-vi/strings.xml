@@ -889,6 +889,7 @@
     <string name="settings_wifi_quality_bitrate_cap">Tốc độ bit video tối đa qua Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Tốc độ bit video tối đa qua Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">Nơi lưu bản ghi không theo kịp phát trực tiếp.</string>
+    <string name="settings_recording_failure_file_size_limit">Tệp đã đạt kích thước tối đa mà ổ đĩa này cho phép (4 GB trên FAT32). Phần đã ghi được giữ lại. Hãy dùng ổ exFAT để ghi lâu hơn.</string>
     <string name="settings_recording_failure_separate_audio">Kênh này truyền âm thanh tách riêng khỏi hình ảnh nên không thể ghi lại.</string>
     <string name="settings_hide_stremio_addons">Ẩn tiện ích Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">Ẩn việc duyệt, cài đặt và lịch sử tiện ích. Các tiện ích đã cài vẫn được giữ lại.</string>

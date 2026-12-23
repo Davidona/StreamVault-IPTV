@@ -888,6 +888,7 @@
     <string name="settings_wifi_quality_bitrate_cap">Maximale Videobitrate über WLAN</string>
     <string name="settings_ethernet_quality_bitrate_cap">Maximale Videobitrate über Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">Das Aufnahmeziel konnte nicht mit der Live-Wiedergabe Schritt halten.</string>
+    <string name="settings_recording_failure_file_size_limit">Die Datei hat die größte Größe erreicht, die dieses Laufwerk zulässt (4 GB bei FAT32). Der bisher aufgenommene Teil wurde behalten. Verwende für längere Aufnahmen ein exFAT-Laufwerk.</string>
     <string name="settings_recording_failure_separate_audio">Dieser Sender überträgt den Ton getrennt vom Bild und kann deshalb nicht aufgenommen werden.</string>
     <string name="settings_hide_stremio_addons">Stremio-kompatible Add-ons ausblenden</string>
     <string name="settings_hide_stremio_addons_subtitle">Blende das Durchsuchen, die Installation und den Verlauf von Add-ons aus. Installierte Add-ons bleiben erhalten.</string>

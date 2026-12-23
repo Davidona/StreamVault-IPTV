@@ -39,6 +39,7 @@
     <string name="recording_time_limit_title">Запись остановлена досрочно: %1$s</string>
     <string name="recording_time_limit_body_kept">Достигнут суточный лимит Android в 6 часов на запись в фоновом режиме. Уже записанная часть сохранена.</string>
     <string name="recording_time_limit_body_empty">Суточный лимит Android в 6 часов на запись в фоновом режиме был достигнут до того, как что-либо было записано.</string>
+    <string name="recording_file_size_limit_body">Файл достиг максимального размера, допустимого для этого накопителя (4 ГБ в FAT32). Записанная часть сохранена. Для более длинных записей используйте накопитель exFAT.</string>
     <string name="sync_notification_channel_name">Фоновая синхронизация</string>
     <string name="sync_notification_catalog_title">Обновление каналов и плейлистов</string>
     <string name="sync_notification_guide_title">Обновление телепрограммы</string>

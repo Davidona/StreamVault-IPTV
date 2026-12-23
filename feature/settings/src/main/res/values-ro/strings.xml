@@ -895,6 +895,7 @@
     <string name="settings_wifi_quality_bitrate_cap">Rată maximă de biți video prin Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Rată maximă de biți video prin Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">Destinația înregistrării nu a putut ține pasul cu redarea în direct.</string>
+    <string name="settings_recording_failure_file_size_limit">Fișierul a atins dimensiunea maximă permisă de această unitate (4 GB pe FAT32). Partea înregistrată până acum a fost păstrată. Folosiți o unitate exFAT pentru înregistrări mai lungi.</string>
     <string name="settings_recording_failure_separate_audio">Acest canal trimite sunetul separat de imagine, așa că nu poate fi înregistrat.</string>
     <string name="settings_hide_stremio_addons">Ascundeți extensiile Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">Ascundeți navigarea, instalarea și istoricul extensiilor. Extensiile instalate sunt păstrate.</string>

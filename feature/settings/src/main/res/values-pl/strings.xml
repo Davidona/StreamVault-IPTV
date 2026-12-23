@@ -898,6 +898,7 @@
     <string name="settings_wifi_quality_bitrate_cap">Maksymalna przepływność wideo przez Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Maksymalna przepływność wideo przez Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">Miejsce zapisu nie nadążało za odtwarzaniem na żywo.</string>
+    <string name="settings_recording_failure_file_size_limit">Plik osiągnął największy rozmiar dozwolony na tym dysku (4 GB w FAT32). Nagrana dotąd część została zachowana. Do dłuższych nagrań użyj dysku exFAT.</string>
     <string name="settings_recording_failure_separate_audio">Ten kanał przesyła dźwięk oddzielnie od obrazu, więc nie można go nagrać.</string>
     <string name="settings_hide_stremio_addons">Ukryj dodatki Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">Ukryj przeglądanie, instalowanie i historię dodatków. Zainstalowane dodatki zostaną zachowane.</string>

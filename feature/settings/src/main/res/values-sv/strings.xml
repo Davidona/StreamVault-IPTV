@@ -892,6 +892,7 @@
     <string name="settings_wifi_quality_bitrate_cap">Maximal videobithastighet via Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Maximal videobithastighet via Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">Inspelningsmålet kunde inte hålla jämna steg med direktsändningen.</string>
+    <string name="settings_recording_failure_file_size_limit">Filen nådde den största storlek som enheten tillåter (4 GB med FAT32). Det som hittills spelats in har sparats. Använd en exFAT-enhet för längre inspelningar.</string>
     <string name="settings_recording_failure_separate_audio">Den här kanalen skickar ljudet separat från bilden, så den kan inte spelas in.</string>
     <string name="settings_hide_stremio_addons">Dölj Stremio-tillägg</string>
     <string name="settings_hide_stremio_addons_subtitle">Dölj bläddring, installation och historik för tillägg. Installerade tillägg finns kvar.</string>
