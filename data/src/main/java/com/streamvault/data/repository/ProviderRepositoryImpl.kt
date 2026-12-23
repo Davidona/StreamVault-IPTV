@@ -541,6 +541,13 @@ class ProviderRepositoryImpl @Inject constructor(
         // Headers kept for playlist items moved to Series; they can hold cookies and keys.
         runCatching { M3uEpisodeMetadataStore.deleteProvider(appContext.filesDir, id) }
         try {
+            preferencesRepository.clearProviderPreferences(id)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (e: Exception) {
+            logger.warning("Settings cleanup after provider delete failed: ${e::class.java.simpleName}")
+        }
+        try {
             transactionRunner.checkpointWal()
         } catch (cancelled: CancellationException) {
             throw cancelled

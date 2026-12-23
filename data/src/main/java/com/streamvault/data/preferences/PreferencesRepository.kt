@@ -3690,6 +3690,44 @@ class PreferencesRepository @Inject constructor(
         }
     }
 
+    /** Removes every setting of one provider, for when it is deleted. A new key per provider belongs here. */
+    suspend fun clearProviderPreferences(providerId: Long) {
+        if (providerId <= 0L) return
+        val names = setOf(
+            "automatic_sync_provider_$providerId",
+            "automatic_sync_status_$providerId",
+            "catalog_sync_engine_$providerId",
+            "catalog_sync_upgrade_started_$providerId",
+            "guide_empty_keys_v1_$providerId",
+            "last_live_category_id_$providerId",
+            "last_split_catalog_type_$providerId",
+            hiddenChannelsKey(providerId),
+            xtreamTextImportAppliedGenerationKey(providerId)
+        )
+        val prefixes = listOf(
+            "hidden_categories_${providerId}_",
+            "pinned_categories_${providerId}_",
+            "category_sort_${providerId}_",
+            "liveCategoryOrder_${providerId}_"
+        )
+        context.dataStore.edit { preferences ->
+            preferences.asMap().entries
+                .filter { (key, value) ->
+                    key.name in names || prefixes.any(key.name::startsWith) ||
+                        // A sports channel pick is stored per event, with the provider in the value.
+                        (key.name.startsWith(SPORTS_EVENT_CHANNEL_PICK_PREFIX) &&
+                            (value as? String)?.startsWith("$providerId|") == true)
+                }
+                .map { it.key }
+                .forEach { preferences.remove(it) }
+        }
+        clearVodTrackPreferencesForProvider(providerId)
+        clearPreferredLiveVariants(providerId)
+        clearPreferredVodVariants(providerId)
+        setEpgTimeShiftMinutes(providerId, 0)
+        setEpgTimezoneId(providerId, null)
+    }
+
     private fun hashPin(pin: String, salt: ByteArray): String {
         val spec = PBEKeySpec(pin.toCharArray(), salt, PIN_HASH_ITERATIONS, PIN_HASH_KEY_BITS)
         val secret = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec)
