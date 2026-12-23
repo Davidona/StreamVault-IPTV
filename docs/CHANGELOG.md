@@ -139,6 +139,7 @@ All notable product changes are recorded in this document.
 - On Stalker portals a PIN lock on a Series category could disappear after new titles were indexed. The lock and the category's position now stay.
 - A Stalker portal that briefly returned no categories no longer removes your movie and series categories and their locks.
 - A single broken title on an Xtream panel no longer makes movie and series updates slow or stop them.
+- Catch-up now works when a live stream format is forced to HLS or MPEG-TS.
 
 ## [1.3.0]
 

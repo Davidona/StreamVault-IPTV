@@ -263,10 +263,11 @@ private class XtreamCapabilityAdapter(
             containerExtension = resolvedExtension
         )
         val sourceIsInternal = token != null
+        val isCatchUp = kind == XtreamStreamKind.LIVE && XtreamUrlFactory.isGeneratedCatchUpUrl(
+            request.sourceUrl, config.serverUrl, config.username, config.password, streamId
+        )
         val resolvedUrl = when {
-            kind == XtreamStreamKind.LIVE && XtreamUrlFactory.isGeneratedCatchUpUrl(
-                request.sourceUrl, config.serverUrl, config.username, config.password, streamId
-            ) -> request.sourceUrl
+            isCatchUp -> request.sourceUrl
             request.preferStableUrl -> stableUrl
             directSource != null -> directSource
             sourceIsInternal -> stableUrl
@@ -283,7 +284,12 @@ private class XtreamCapabilityAdapter(
             ResolvedPlayback(
                 url = resolvedUrl,
                 expirationTime = extractStreamExpirationTime(resolvedUrl),
-                containerExtension = resolvedExtension,
+                // Archive URLs come in both formats, whatever the live format setting says.
+                containerExtension = if (isCatchUp) {
+                    XtreamUrlFactory.catchUpUrlExtension(resolvedUrl)
+                } else {
+                    resolvedExtension
+                },
                 headers = profile.headers,
                 userAgent = profile.userAgent
             )
