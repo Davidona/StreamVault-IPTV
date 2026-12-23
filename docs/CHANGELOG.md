@@ -377,6 +377,7 @@ All notable product changes are recorded in this document.
 - Devices set to Serbian in Latin script now show the app in Croatian, in Latin letters, instead of Serbian Cyrillic.
 - On Android 13 and newer, the language picked in Android's app settings and the one picked inside the app now stay the same.
 - Quotation marks around titles and names in messages are shown again.
+- Backup, sync, update-check and provider check times and the Stremio guide now follow your 12-hour or 24-hour clock setting.
 
 ## [1.3.0]
 

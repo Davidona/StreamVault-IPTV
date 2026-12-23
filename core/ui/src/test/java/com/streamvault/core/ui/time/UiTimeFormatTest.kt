@@ -72,6 +72,20 @@ class UiTimeFormatTest {
     }
 
     @Test
+    fun `full date time keeps the year and follows the chosen clock`() {
+        val dt = LocalDateTime.of(2026, 1, 2, 20, 30)
+
+        val twentyFour = UiTimeFormat.TWENTY_FOUR_HOUR.createFullDateTimeFormatter(Locale.US, is24Hour = false)
+        val twelve = UiTimeFormat.TWELVE_HOUR.createFullDateTimeFormatter(Locale.US, is24Hour = true)
+        val device = UiTimeFormat.SYSTEM.createFullDateTimeFormatter(Locale.US, is24Hour = true)
+
+        assertThat(twentyFour.format(dt)).contains("20:30")
+        assertThat(twentyFour.format(dt)).contains("2026")
+        assertThat(twelve.format(dt)).containsMatch("8:30.PM")
+        assertThat(device.format(dt)).isEqualTo(twentyFour.format(dt))
+    }
+
+    @Test
     fun `formatter uses the locale digits for Persian`() {
         val formatted = UiTimeFormat.TWENTY_FOUR_HOUR
             .createTimeFormatter(Locale.forLanguageTag("fa"))

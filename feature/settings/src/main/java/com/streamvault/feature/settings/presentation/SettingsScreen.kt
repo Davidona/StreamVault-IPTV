@@ -1,5 +1,6 @@
 package com.streamvault.feature.settings.presentation
 
+import com.streamvault.core.ui.time.currentFullDateTimeFormat
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.net.Uri
@@ -215,6 +216,8 @@ public fun SettingsScreen(
 
     var pendingImportCandidates by remember { mutableStateOf<List<BackupDialogItem>>(emptyList()) }
 
+    val backupDateFormat = currentFullDateTimeFormat()
+
     // The app's own list only holds what this install can read, so it always offers the file picker too.
     var showLocalRestore by remember { mutableStateOf(false) }
 
@@ -227,6 +230,7 @@ public fun SettingsScreen(
                     subtitle = formatBackupTimestamp(
                         it.lastModifiedMs,
                         unknownBackupDate,
+                        backupDateFormat,
                     ),
                 )
             }
@@ -290,6 +294,7 @@ public fun SettingsScreen(
                     subtitle = formatBackupTimestamp(
                         it.lastModified(),
                         unknownBackupDate,
+                        backupDateFormat,
                     ),
                 )
             }
@@ -438,6 +443,7 @@ public fun SettingsScreen(
                     subtitle = formatBackupTimestamp(
                         it.lastModifiedMs,
                         unknownBackupDate,
+                        backupDateFormat,
                     ),
                 )
             }
@@ -869,6 +875,7 @@ internal fun formatLocalBackupDetails(candidate: SettingsBackupFileCandidate): S
     return formatBackupTimestamp(
         candidate.lastModifiedMs,
         stringResource(R.string.settings_drive_unknown_backup_date),
+        currentFullDateTimeFormat(),
     )
 }
 

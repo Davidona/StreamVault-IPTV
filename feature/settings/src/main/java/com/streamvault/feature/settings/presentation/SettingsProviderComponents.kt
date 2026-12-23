@@ -1,5 +1,7 @@
 package com.streamvault.feature.settings.presentation
 
+import com.streamvault.core.ui.time.createTimeFormat
+import com.streamvault.core.ui.time.LocalUiTimeFormat
 import com.streamvault.core.ui.layout.currentAppLayout
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.background
@@ -125,10 +127,8 @@ public fun ProviderSettingsCard(
                     text = formatProviderSummary(
                         listOf(
                             stringResource(R.string.settings_provider_connection_last_checked),
-                            java.text.DateFormat.getTimeInstance(
-                                java.text.DateFormat.SHORT,
-                                appLocale
-                            ).format(java.util.Date(availability.checkedAt))
+                            LocalUiTimeFormat.current.createTimeFormat(appLocale)
+                                .format(java.util.Date(availability.checkedAt))
                         )
                     ),
                     style = MaterialTheme.typography.bodySmall,

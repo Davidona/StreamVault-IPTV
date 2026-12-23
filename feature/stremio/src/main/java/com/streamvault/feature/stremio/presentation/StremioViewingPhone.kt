@@ -1,5 +1,6 @@
 package com.streamvault.feature.stremio.presentation
 
+import com.streamvault.core.ui.time.currentFullDateTimeFormatter
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -49,8 +50,6 @@ import com.streamvault.domain.model.stremio.releaseInstant
 import com.streamvault.feature.stremio.R
 import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 /** Thumbnail of a viewing row: 120dp x 68dp (16:9). */
 private val ThumbWidth = 120.dp
@@ -180,8 +179,9 @@ private fun rowColors() = ClickableSurfaceDefaults.colors(
 private fun ViewingRowPhone(row: ViewingCard, onClick: () -> Unit) {
     val spacing = LocalAppSpacing.current
     val history = row.history
-    val dateText = remember(history.lastWatchedAt) {
-        DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
+    val dateTimeFormatter = currentFullDateTimeFormatter()
+    val dateText = remember(history.lastWatchedAt, dateTimeFormatter) {
+        dateTimeFormatter
             .format(Instant.ofEpochMilli(history.lastWatchedAt).atZone(ZoneId.systemDefault()))
     }
     TvClickableSurface(
@@ -281,7 +281,7 @@ private fun ReleaseRowPhone(row: ReleaseCard, onClick: () -> Unit) {
             )
             row.video.releaseInstant()?.atZone(ZoneId.systemDefault())?.let {
                 Text(
-                    DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).format(it),
+                    currentFullDateTimeFormatter().format(it),
                     style = MaterialTheme.typography.bodyMedium,
                     color = BrowseColors.TextTertiary,
                     maxLines = 1,
