@@ -161,6 +161,10 @@ class TraktAuthService(
                     saveDeviceAttempt(attempt)
                     return@withLock false
                 }
+                // A dropped connection or a server error says nothing about the code: ask again until it expires.
+                if (now() < deviceExpiresAt && (failure is java.io.IOException ||
+                        failure is TraktApiException && (failure.status == 408 || failure.status >= 500))
+                ) return@withLock false
                 deviceAttempt = null
                 store.write(TraktStoredSession())
                 mutableState.value = TraktAccountState(config.configured,

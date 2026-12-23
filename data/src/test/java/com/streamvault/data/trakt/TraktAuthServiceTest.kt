@@ -32,7 +32,7 @@ class TraktAuthServiceTest {
     private inner class Api : TraktApi, TraktFavoritesApi, TraktRatingsApi {
         var devicePolls = 0
         var devicePending = true
-        var deviceFailure: TraktApiException? = null
+        var deviceFailure: Exception? = null
         override suspend fun deviceCode() = TraktDeviceCode("private-device-code", "USER1234", "https://trakt.tv/activate", 60, 5)
         override suspend fun deviceToken(code: String): TraktTokens {
             assertEquals("private-device-code", code)
@@ -153,6 +153,23 @@ class TraktAuthServiceTest {
         assertTrue(service.pollDeviceSignIn())
         assertFalse(service.state.value.connecting)
         assertNull(store.session.tokens)
+    }
+
+    @Test fun `device polling carries on after a network or server error`() = runBlocking {
+        val store = Store(); val api = Api(); var clock = now
+        val service = TraktAuthService(config, store, api) { clock }
+        service.beginDeviceSignIn()
+        for (failure in listOf(java.io.IOException("offline"), TraktApiException(503))) {
+            clock += 5
+            api.deviceFailure = failure
+            assertFalse(service.pollDeviceSignIn())
+        }
+        assertTrue(service.state.value.connecting)
+        api.deviceFailure = null
+        api.devicePending = false
+        clock += 5
+        assertTrue(service.pollDeviceSignIn())
+        assertTrue(service.state.value.connected)
     }
 
     @Test fun `expired device approval stops without polling`() = runBlocking {

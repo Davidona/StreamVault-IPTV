@@ -168,6 +168,7 @@ All notable product changes are recorded in this document.
 - After connecting Trakt, history you removed or cleared in the app, or plays you deleted on Trakt, no longer come back with the next sync.
 - Movies and episodes marked watched by Trakt are no longer listed as unwatched or offered to resume when the provider gives no duration.
 - Trakt watchlist, ratings, lists and sync no longer report "disconnected" or fail while the account is connected.
+- Signing in to Trakt with a code no longer fails because of a brief network problem while you approve it.
 
 ## [1.3.0]
 
