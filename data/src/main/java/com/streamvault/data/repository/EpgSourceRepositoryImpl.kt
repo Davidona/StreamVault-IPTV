@@ -66,6 +66,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.FilterInputStream
 import java.io.InputStream
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import com.streamvault.data.remote.NetworkTimeoutConfig
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -162,6 +163,14 @@ class EpgSourceRepositoryImpl @Inject constructor(
     }
 
     private val sourceRefreshMutexes = KeyedMutexRegistry<Long>()
+
+    /**
+     * Sources whose last import left programmes out, with the providers whose channels it kept.
+     * In memory only: it matters just while the refresh rate limit lasts.
+     */
+    private val cutImports = ConcurrentHashMap<Long, Set<Long>>()
+
+    internal var importUnwantedBudget = GuideImportFilter.UNWANTED_PROGRAMME_BUDGET
 
     /** Outlives the guide picker: fetching the programmes of a pinned channel takes a while. */
     internal var pinFetchScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -475,7 +484,9 @@ class EpgSourceRepositoryImpl @Inject constructor(
                 if (epgProgrammeDao.countUpcomingForChannel(sourceId, missingChannelId, now) > 0) {
                     return@withLock Result.success(Unit)
                 }
-            } else if (shouldRateLimitEpgRefresh(source.lastRefreshAt, now, MIN_REFRESH_INTERVAL_MS)) {
+            } else if (shouldRateLimitEpgRefresh(source.lastRefreshAt, now, MIN_REFRESH_INTERVAL_MS) &&
+                !lacksProviderOfCutImport(sourceId)
+            ) {
                 Log.d(TAG, "Skipping refresh for source $sourceId: last refresh was ${(now - source.lastRefreshAt) / 1000}s ago")
                 return@withLock Result.success(Unit)
             }
@@ -579,7 +590,8 @@ class EpgSourceRepositoryImpl @Inject constructor(
                 val sourceTimezoneId = source.parserTimezoneId()
                 prepareStagingSource(source, stagingId)
 
-                val importFilter = buildImportFilter(sourceId)
+                val filteredProviderIds = HashSet<Long>()
+                val importFilter = buildImportFilter(sourceId, filteredProviderIds)
                 val parserLimits = XmltvIngestionLimits().let { limits ->
                     // The programme limit stays what it was for the channels in use.
                     if (importFilter == null) limits
@@ -736,6 +748,11 @@ class EpgSourceRepositoryImpl @Inject constructor(
                 // Without validators the next refresh reads the file again: a cut-off download is
                 // completed, and channels added or picked since then get their programmes.
                 val partial = importFilter?.dropped == true || !rootClosed
+                if (importFilter?.dropped == true) {
+                    cutImports[sourceId] = filteredProviderIds
+                } else {
+                    cutImports.remove(sourceId)
+                }
                 epgSourceDao.updateConditionalHeaders(
                     sourceId,
                     responseEtag.takeUnless { partial },
@@ -778,14 +795,24 @@ class EpgSourceRepositoryImpl @Inject constructor(
     private fun xmltvLimitMessage(error: XmltvLimitExceeded): String =
         "EPG ${error.kind.label} $LIMIT_ERROR_SUFFIX"
 
-    /** Null (keep everything) while no provider with channels uses the source. */
-    private suspend fun buildImportFilter(sourceId: Long): GuideImportFilter? {
+    /** True when a provider now uses [sourceId] whose channels its cut-down import did not look for. */
+    private suspend fun lacksProviderOfCutImport(sourceId: Long): Boolean {
+        val covered = cutImports[sourceId] ?: return false
+        return providerEpgSourceDao.getProviderIdsForSourceSync(sourceId).any { it !in covered }
+    }
+
+    /**
+     * Null (keep everything) while no provider with channels uses the source. The providers whose
+     * channels the filter looks for are added to [filteredProviderIds].
+     */
+    private suspend fun buildImportFilter(sourceId: Long, filteredProviderIds: MutableSet<Long>): GuideImportFilter? {
         val channels = channelDao ?: return null
         val epgIds = HashSet<String>()
         val names = HashSet<String>()
         val pinnedIds = HashSet<String>()
         providerEpgSourceDao.getProviderIdsForSourceSync(sourceId).forEach { providerId ->
             channels.getGuideSyncEntriesByProvider(providerId).forEach { channel ->
+                filteredProviderIds += providerId
                 names += channel.name
                 channel.epgChannelId?.let(epgIds::add)
             }
@@ -794,7 +821,7 @@ class EpgSourceRepositoryImpl @Inject constructor(
             }
         }
         if (names.isEmpty()) return null
-        return GuideImportFilter(epgIds, names, pinnedIds)
+        return GuideImportFilter(epgIds, names, pinnedIds, importUnwantedBudget)
     }
 
     override suspend fun refreshAllForProvider(providerId: Long): Result<Unit> {

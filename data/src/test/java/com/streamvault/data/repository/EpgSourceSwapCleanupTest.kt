@@ -78,7 +78,8 @@ class EpgSourceSwapCleanupTest {
             okHttpClient = okHttpClient,
             resolutionEngine = mock<EpgResolutionEngine>(),
             preferencesRepository = preferences,
-            transactionRunner = RoomDatabaseTransactionRunner(db)
+            transactionRunner = RoomDatabaseTransactionRunner(db),
+            channelDao = db.channelDao()
         )
     }
 
@@ -202,6 +203,26 @@ class EpgSourceSwapCleanupTest {
     }
 
     @Test
+    fun `a provider assigned to a cut-down source is not held back by the rate limit`() = runTest {
+        db.providerDao().insert(ProviderEntity(id = 1, name = "A", type = ProviderType.M3U))
+        db.providerDao().insert(ProviderEntity(id = 2, name = "B", type = ProviderType.M3U))
+        db.channelDao().insert(ChannelEntity(name = "a", streamId = 1, providerId = 1, epgChannelId = "a"))
+        db.channelDao().insert(ChannelEntity(name = "b", streamId = 2, providerId = 2, epgChannelId = "b"))
+        val source = insertSource(url = "content://epg/cut.xml")
+        db.providerEpgSourceDao().insert(ProviderEpgSourceEntity(providerId = 1, epgSourceId = source.id))
+        repository.importUnwantedBudget = 0
+        stubFeed(source.url, listOf("a", "b"))
+        repository.refreshSource(source.id)
+        assertThat(db.epgProgrammeDao().getChannelIdsForSource(source.id)).containsExactly("a")
+
+        db.providerEpgSourceDao().insert(ProviderEpgSourceEntity(providerId = 2, epgSourceId = source.id))
+        stubFeed(source.url, listOf("a", "b"))
+        repository.refreshSource(source.id)
+
+        assertThat(db.epgProgrammeDao().getChannelIdsForSource(source.id)).containsExactly("a", "b")
+    }
+
+    @Test
     fun `cleanup removes unreferenced playlist sources and crashed staging rows only`() = runTest {
         db.providerDao().insert(ProviderEntity(id = 1, name = "P", type = ProviderType.M3U))
         val oldTime = 1L
@@ -292,9 +313,10 @@ class EpgSourceSwapCleanupTest {
             doAnswer { invocation ->
                 val onChannel = invocation.getArgument<suspend (XmltvChannel) -> Unit>(2)
                 val onProgramme = invocation.getArgument<suspend (XmltvProgramme) -> Unit>(3)
+                val keep = invocation.getArgument<((String) -> Boolean)?>(5)
                 runBlocking {
                     channelIds.forEach { onChannel(XmltvChannel(id = it, displayName = it)) }
-                    channelIds.forEach {
+                    channelIds.filter { keep?.invoke(it) != false }.forEach {
                         onProgramme(XmltvProgramme(channelId = it, title = "NEW", startTime = 5_000L, endTime = 6_000L))
                     }
                 }
