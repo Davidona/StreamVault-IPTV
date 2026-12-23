@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.streamvault.feature.system.R
 import com.streamvault.feature.system.api.InstalledStreamVaultPlugin
+import com.streamvault.feature.system.api.PluginActionResult
 import com.streamvault.feature.system.api.PluginConfigurationAction
 import com.streamvault.feature.system.api.PluginConfigurationField
 import com.streamvault.feature.system.api.PluginConfigurationSchema
@@ -224,36 +225,45 @@ class PluginsViewModel @Inject constructor(
 
     fun savePluginConfiguration() {
         val configuration = _uiState.value.configuration ?: return
-        val validationErrors = configuration.schema.validate(configuration.draftValues)
-        if (validationErrors.isNotEmpty()) {
-            _uiState.update {
-                it.copy(
-                    configuration = configuration.copy(validationErrors = validationErrors),
-                    userMessage = appContext.getString(R.string.plugins_review_settings)
-                )
-            }
-            return
-        }
+        if (!checkDraft(configuration)) return
 
         viewModelScope.launch {
-            _uiState.updateConfiguration { it.copy(isSaving = true, validationErrors = emptyMap()) }
-            val valuesJson = configuration.schema.toValuesJson(configuration.draftValues).toString()
-            val result = pluginManagement.savePluginConfiguration(configuration.plugin, valuesJson)
-            val refreshedValues = if (result.success) {
-                pluginManagement.loadPluginConfigurationValues(configuration.plugin).getOrNull()
-            } else {
-                null
-            }
-            _uiState.updateConfiguration { current ->
-                val values = refreshedValues ?: current.values
-                current.copy(
-                    values = values,
-                    draftValues = if (refreshedValues != null) current.schema.toDraftValues(values) else current.draftValues,
-                    isSaving = false
-                )
-            }
+            val result = saveDraft(configuration)
             _uiState.update { it.copy(userMessage = result.message) }
         }
+    }
+
+    /** False, with the fields marked, when the draft cannot be saved. */
+    private fun checkDraft(configuration: ActivePluginConfiguration): Boolean {
+        val validationErrors = configuration.schema.validate(configuration.draftValues)
+        if (validationErrors.isEmpty()) return true
+        _uiState.update {
+            it.copy(
+                configuration = configuration.copy(validationErrors = validationErrors),
+                userMessage = appContext.getString(R.string.plugins_review_settings)
+            )
+        }
+        return false
+    }
+
+    private suspend fun saveDraft(configuration: ActivePluginConfiguration): PluginActionResult {
+        _uiState.updateConfiguration { it.copy(isSaving = true, validationErrors = emptyMap()) }
+        val valuesJson = configuration.schema.toValuesJson(configuration.draftValues).toString()
+        val result = pluginManagement.savePluginConfiguration(configuration.plugin, valuesJson)
+        val refreshedValues = if (result.success) {
+            pluginManagement.loadPluginConfigurationValues(configuration.plugin).getOrNull()
+        } else {
+            null
+        }
+        _uiState.updateConfiguration { current ->
+            val values = refreshedValues ?: current.values
+            current.copy(
+                values = values,
+                draftValues = if (refreshedValues != null) current.schema.toDraftValues(values) else current.draftValues,
+                isSaving = false
+            )
+        }
+        return result
     }
 
     fun refreshPluginConfiguration() {
@@ -284,19 +294,31 @@ class PluginsViewModel @Inject constructor(
 
     fun runConfigurationAction(action: PluginConfigurationAction) {
         val configuration = _uiState.value.configuration ?: return
+        val saveFirst = configuration.isDirty
+        if (saveFirst && !checkDraft(configuration)) return
         viewModelScope.launch {
             _uiState.updateConfiguration { it.copy(runningActionId = action.id) }
+            // The plugin runs the action with its saved values, so what was typed is saved first.
+            if (saveFirst) {
+                val saved = saveDraft(configuration)
+                if (!saved.success) {
+                    _uiState.updateConfiguration { it.copy(runningActionId = null) }
+                    _uiState.update { it.copy(userMessage = saved.message) }
+                    return@launch
+                }
+            }
             val result = pluginManagement.runPluginConfigurationAction(configuration.plugin, action.id)
             if (result.success && action.refreshAfterRun) {
                 pluginManagement.loadPluginConfiguration(configuration.plugin).getOrNull()?.let { snapshot ->
-                    _uiState.update {
-                        it.copy(
-                            configuration = ActivePluginConfiguration(
-                                plugin = snapshot.plugin,
-                                schema = snapshot.schema,
-                                values = snapshot.values,
-                                draftValues = snapshot.schema.toDraftValues(snapshot.values)
-                            )
+                    _uiState.updateConfiguration { current ->
+                        // Keep what was typed while the action ran.
+                        val stored = current.schema.toDraftValues(current.values)
+                        val typed = current.draftValues.filter { (key, value) -> stored[key] != value }
+                        ActivePluginConfiguration(
+                            plugin = snapshot.plugin,
+                            schema = snapshot.schema,
+                            values = snapshot.values,
+                            draftValues = snapshot.schema.toDraftValues(snapshot.values) + typed
                         )
                     }
                 }

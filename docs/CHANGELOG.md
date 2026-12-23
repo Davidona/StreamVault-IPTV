@@ -256,6 +256,7 @@ All notable product changes are recorded in this document.
 - Pressing Download again on a movie or episode queued and stored a second full copy; the app now tells you it is already in your downloads.
 - With a proxy or torrent plugin, changing channels in the preview or after opening one from the preview left sessions running in the plugin; they are now stopped.
 - A plugin that was slow to start was silently skipped and playback failed with an unrelated error; the app now waits longer, remembers what the plugin plays, and says when it did not answer.
+- "Test connection" and other plugin actions used the old settings and threw away what you had typed; your changes are now saved first and kept.
 
 ## [1.3.0]
 

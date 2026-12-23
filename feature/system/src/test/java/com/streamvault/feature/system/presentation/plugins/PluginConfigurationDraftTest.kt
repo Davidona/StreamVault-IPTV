@@ -4,6 +4,7 @@ import com.google.common.truth.Truth.assertThat
 import com.streamvault.feature.system.R
 import com.streamvault.feature.system.api.InstalledStreamVaultPlugin
 import com.streamvault.feature.system.api.PluginActionResult
+import com.streamvault.feature.system.api.PluginConfigurationAction
 import com.streamvault.feature.system.api.PluginConfigurationField
 import com.streamvault.feature.system.api.PluginConfigurationSchema
 import com.streamvault.feature.system.api.PluginConfigurationSection
@@ -27,6 +28,7 @@ import org.junit.Before
 import org.junit.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.eq
+import org.mockito.kotlin.inOrder
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.wheneverBlocking
 
@@ -101,6 +103,45 @@ class PluginConfigurationDraftTest {
                 "enabled", "true"
             )
         assertThat(viewModel.uiState.value.userMessage).isEqualTo("Plugin settings saved")
+    }
+
+    @Test
+    fun actionSavesTheTypedValuesFirstAndKeepsThemOnReload() = runTest {
+        val plugin = pluginFixture()
+        val port = mock<SystemPluginManagementPort>()
+        val snapshot = configurationSnapshot(plugin)
+        val savedValues = buildJsonObject {
+            put("server", "https://typed.example")
+            put("port", 8080)
+            put("enabled", false)
+        }
+        wheneverBlocking { port.discoverPlugins() }.thenReturn(listOf(plugin))
+        wheneverBlocking { port.providerSources() }.thenReturn(emptyList())
+        wheneverBlocking { port.loadPluginConfiguration(plugin) }.thenReturn(
+            Result.Success(snapshot),
+            Result.Success(snapshot.copy(values = savedValues))
+        )
+        wheneverBlocking { port.savePluginConfiguration(eq(plugin), any()) }
+            .thenReturn(PluginActionResult(true, "Plugin settings saved"))
+        wheneverBlocking { port.loadPluginConfigurationValues(plugin) }
+            .thenReturn(Result.Success(savedValues))
+        wheneverBlocking { port.runPluginConfigurationAction(plugin, "test") }
+            .thenReturn(PluginActionResult(true, "Connected"))
+
+        val viewModel = PluginsViewModel(port, fakeSystemContext())
+        advanceUntilIdle()
+        viewModel.openPluginConfiguration(plugin)
+        advanceUntilIdle()
+        viewModel.updateConfigurationValue("server", "https://typed.example")
+        viewModel.runConfigurationAction(PluginConfigurationAction(id = "test", label = "Test connection"))
+        advanceUntilIdle()
+
+        val order = inOrder(port)
+        order.verify(port).savePluginConfiguration(eq(plugin), any())
+        order.verify(port).runPluginConfigurationAction(plugin, "test")
+        assertThat(viewModel.uiState.value.configuration?.draftValues)
+            .containsEntry("server", "https://typed.example")
+        assertThat(viewModel.uiState.value.userMessage).isEqualTo("Connected")
     }
 
     private fun configurationSnapshot(plugin: InstalledStreamVaultPlugin) =
