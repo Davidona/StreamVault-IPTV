@@ -648,6 +648,58 @@ class M3uParserTest {
     }
 
     @Test
+    fun `header catch-up defaults apply unless the entry has its own or turns it off`() {
+        val entries = parser.parse(
+            """
+                #EXTM3U catchup="shift" catchup-days="7"
+                #EXTINF:-1,Default
+                https://stream.example.com/default.ts
+                #EXTINF:-1 catchup="xc" catchup-days="2",Own
+                https://stream.example.com/own.ts
+                #EXTINF:-1 catchup="disabled",Off
+                https://stream.example.com/off.ts
+                #EXTINF:-1 tvg-rec="0",Not Recorded
+                https://stream.example.com/none.ts
+                #EXTINF:-1 tvg-rec="3",Recorded
+                https://stream.example.com/rec.ts
+            """.trimIndent().byteInputStream()
+        ).entries
+
+        assertThat(entries.map { it.catchUpType }).containsExactly("shift", "xc", null, null, "shift").inOrder()
+        assertThat(entries.map { it.catchUpDays }).containsExactly(7, 2, null, null, 3).inOrder()
+    }
+
+    @Test
+    fun `a channel's own catch-up wins over tvg-rec zero`() {
+        val entry = parser.parse(
+            """
+                #EXTM3U
+                #EXTINF:-1 catchup="shift" catchup-days="5" tvg-rec="0",Own
+                http://example.com/own.ts
+            """.trimIndent().byteInputStream()
+        ).entries.single()
+
+        assertThat(entry.catchUpType).isEqualTo("shift")
+        assertThat(entry.catchUpDays).isEqualTo(5)
+    }
+
+    @Test
+    fun `tvg-rec alone marks a channel as having an archive`() {
+        val channel = parser.parseToChannels(
+            """
+                #EXTM3U
+                #EXTINF:-1 tvg-rec="4",Recorded
+                https://stream.example.com/rec.ts
+            """.trimIndent().byteInputStream(),
+            providerId = 9L
+        ).single()
+
+        assertThat(channel.catchUpSupported).isTrue()
+        assertThat(channel.catchUpDays).isEqualTo(4)
+        assertThat(channel.catchUpType).isEqualTo("default")
+    }
+
+    @Test
     fun `zero legacy timeshift is not advertised as catch-up`() {
         val channels = parser.parseToChannels(
             """

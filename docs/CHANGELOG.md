@@ -141,6 +141,7 @@ All notable product changes are recorded in this document.
 - A single broken title on an Xtream panel no longer makes movie and series updates slow or stop them.
 - Catch-up now works when a live stream format is forced to HLS or MPEG-TS.
 - A server asking for a long pause no longer leaves syncing spinning for hours; you see how long is left, and Sync now tries again at once.
+- Catch-up now works for playlists that set it once for the whole list or use tvg-rec.
 
 ## [1.3.0]
 
