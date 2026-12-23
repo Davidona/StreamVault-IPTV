@@ -388,6 +388,7 @@ All notable product changes are recorded in this document.
 - Searching categories by the name shown on screen, for example a translated "All Channels", no longer finds nothing or empties the Live TV channel list.
 - Channel numbers shown while searching in Live TV now match the numbers the player uses, so typing a number tunes the channel you saw.
 - "Now playing" in Live TV fills in within a few minutes when the guide finishes downloading, instead of staying empty for up to an hour.
+- A Live TV preview you return to from full screen now shows buffering and errors correctly, and no longer stops after you zapped to a channel outside the loaded list.
 
 ## [1.3.0]
 

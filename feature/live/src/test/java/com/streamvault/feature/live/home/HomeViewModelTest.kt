@@ -562,6 +562,41 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun `a handed back preview outside the loaded list keeps playing and reports its state`() = runTest {
+        configurePreviewDependencies()
+        val playbackState = MutableStateFlow(PlaybackState.READY)
+        whenever(playerEngine.playbackState).thenReturn(playbackState)
+        whenever(livePreviewHandoffManager.consumeReverseHandoff(LivePreviewOrigin.HOME)).thenReturn(
+            LivePreviewSession(
+                engine = playerEngine,
+                channelId = 999L,
+                providerId = 71L,
+                streamInfo = StreamInfo(url = "https://example.com/live.m3u8")
+            )
+        )
+        clearViewModel(viewModel)
+        createdViewModels.clear()
+        prepareProviderReorder(20)
+        reverseHandoffOrigin.value = LivePreviewOrigin.HOME
+        advanceUntilIdle()
+
+        // A new list arrives that does not hold the previewed channel.
+        viewModel.updateChannelSearchQuery("x")
+        advanceUntilIdle()
+        playbackState.value = PlaybackState.BUFFERING
+        advanceUntilIdle()
+
+        assertThat(viewModel.previewUiState.value.previewChannelId).isEqualTo(999L)
+        assertThat(viewModel.previewUiState.value.isPreviewLoading).isTrue()
+        playbackState.value = PlaybackState.ERROR
+        advanceUntilIdle()
+        assertThat(viewModel.previewUiState.value.previewErrorMessage).isNotNull()
+        playbackState.value = PlaybackState.READY
+        advanceUntilIdle()
+        assertThat(viewModel.previewUiState.value.previewErrorMessage).isNull()
+    }
+
+    @Test
     fun `clearing preview delegates release and clears local ownership`() = runTest {
         configurePreviewDependencies()
         val streamInfo = StreamInfo(url = "https://example.com/live.m3u8")

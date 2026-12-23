@@ -213,6 +213,8 @@ class HomeViewModel @Inject constructor(
     private var previewPlayerEngine: PlayerEngine? = null
     private val previewStreams = PreviewStreamHolder(pluginManager::stop)
     private var previewSessionVersion: Long = 0L
+    // A preview handed back from the player for a channel the list does not hold (yet).
+    private var offListPreviewChannelId: Long? = null
     private var combinedCategoriesById: Map<Long, CombinedCategory> = emptyMap()
     private val sessionEmptyGuideKeys = mutableSetOf<GuideCacheKey>()
     private val persistedEmptyGuideKeys = mutableMapOf<Long, Map<String, Long>>()
@@ -386,8 +388,12 @@ class HomeViewModel @Inject constructor(
                     }
                 }
                 val previewChannelId = _previewUiState.value.previewChannelId
-                if (previewChannelId != null && markedChannels.none { it.id == previewChannelId }) {
-                    clearPreview()
+                if (previewChannelId != null) {
+                    if (markedChannels.any { it.id == previewChannelId }) {
+                        offListPreviewChannelId = null
+                    } else if (previewChannelId != offListPreviewChannelId) {
+                        clearPreview()
+                    }
                 }
             }
         }
@@ -1260,6 +1266,7 @@ class HomeViewModel @Inject constructor(
         if (_uiState.value.liveTvChannelMode != LiveTvChannelMode.PRO) return
         if (_previewUiState.value.previewChannelId == channel.id && _previewUiState.value.previewPlayerEngine != null) return
 
+        offListPreviewChannelId = null
         val previewVersion = ++previewSessionVersion
         val engine = previewPlayerEngine ?: playerEngineProvider.get().also { previewPlayerEngine = it }
         previewPlaybackJob?.cancel()
@@ -1277,47 +1284,10 @@ class HomeViewModel @Inject constructor(
             )
         }
 
-        previewPlaybackJob = viewModelScope.launch {
-            var hasEnginePlaybackError = false
-            engine.playbackState.collectLatest { playbackState ->
-                if (!isActivePreviewSession(previewVersion, channel.id)) return@collectLatest
-                _previewUiState.update { state ->
-                    state.copy(
-                        isPreviewLoading = playbackState == PlaybackState.IDLE || playbackState == PlaybackState.BUFFERING,
-                        previewErrorMessage = when {
-                            playbackState == PlaybackState.ERROR -> {
-                                hasEnginePlaybackError = true
-                                state.previewErrorMessage
-                                    ?.takeIf(String::isNotBlank)
-                                    ?: appContext.getString(R.string.live_preview_failed)
-                            }
-                            hasEnginePlaybackError -> {
-                                hasEnginePlaybackError = false
-                                null
-                            }
-                            else -> state.previewErrorMessage
-                        }
-                    )
-                }
-            }
-        }
-
         // The engine replays its last error to a new listener; until this channel is prepared, that
         // error belongs to the previous one.
         var engineErrorsAreOwn = false
-        previewErrorJob = viewModelScope.launch {
-            engine.error.collect { error ->
-                if (!engineErrorsAreOwn || !isActivePreviewSession(previewVersion, channel.id)) return@collect
-                if (error != null) {
-                    _previewUiState.update {
-                        it.copy(
-                            isPreviewLoading = false,
-                            previewErrorMessage = error.message.ifBlank { appContext.getString(R.string.live_preview_failed) }
-                        )
-                    }
-                }
-            }
-        }
+        observePreviewEngine(engine, previewVersion, channel.id) { engineErrorsAreOwn }
 
         viewModelScope.launch {
             when (val result = channelRepository.getStreamInfo(channel)) {
@@ -1379,6 +1349,53 @@ class HomeViewModel @Inject constructor(
                     }
                 }
                 Result.Loading -> Unit
+            }
+        }
+    }
+
+    /** Keeps the preview's buffering and error state in step with [engine]. */
+    private fun observePreviewEngine(
+        engine: PlayerEngine,
+        version: Long,
+        channelId: Long,
+        errorsAreOwn: () -> Boolean
+    ) {
+        previewPlaybackJob = viewModelScope.launch {
+            var hasEnginePlaybackError = false
+            engine.playbackState.collectLatest { playbackState ->
+                if (!isActivePreviewSession(version, channelId)) return@collectLatest
+                _previewUiState.update { state ->
+                    state.copy(
+                        isPreviewLoading = playbackState == PlaybackState.IDLE || playbackState == PlaybackState.BUFFERING,
+                        previewErrorMessage = when {
+                            playbackState == PlaybackState.ERROR -> {
+                                hasEnginePlaybackError = true
+                                state.previewErrorMessage
+                                    ?.takeIf(String::isNotBlank)
+                                    ?: appContext.getString(R.string.live_preview_failed)
+                            }
+                            hasEnginePlaybackError -> {
+                                hasEnginePlaybackError = false
+                                null
+                            }
+                            else -> state.previewErrorMessage
+                        }
+                    )
+                }
+            }
+        }
+
+        previewErrorJob = viewModelScope.launch {
+            engine.error.collect { error ->
+                if (!errorsAreOwn() || !isActivePreviewSession(version, channelId)) return@collect
+                if (error != null) {
+                    _previewUiState.update {
+                        it.copy(
+                            isPreviewLoading = false,
+                            previewErrorMessage = error.message.ifBlank { appContext.getString(R.string.live_preview_failed) }
+                        )
+                    }
+                }
             }
         }
     }
@@ -1465,14 +1482,10 @@ class HomeViewModel @Inject constructor(
                 previewErrorMessage = null
             )
         }
-        previewPlaybackJob = viewModelScope.launch {
-            engine.playbackState.collectLatest { state ->
-                if (!isActivePreviewSession(version, session.channelId)) return@collectLatest
-                if (state == PlaybackState.ERROR && _previewUiState.value.previewErrorMessage == null) {
-                    _previewUiState.update { it.copy(previewErrorMessage = appContext.getString(R.string.live_preview_failed)) }
-                }
-            }
-        }
+        // The player may have zapped past the loaded list; that alone must not stop the preview.
+        offListPreviewChannelId = session.channelId
+            .takeIf { id -> _uiState.value.filteredChannels.none { it.id == id } }
+        observePreviewEngine(engine, version, session.channelId) { true }
     }
 
     fun clearPreview() {
