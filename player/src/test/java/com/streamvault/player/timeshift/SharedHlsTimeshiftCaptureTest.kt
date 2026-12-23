@@ -139,6 +139,41 @@ class SharedHlsTimeshiftCaptureTest {
     }
 
     @Test
+    fun `capture follows the new variant urls of a reloaded master playlist`() = runBlocking {
+        playerLoads("/master.m3u8", masterPlaylist().toByteArray(), isPlaylist = true)
+        manager.startSession(
+            StreamInfo(
+                url = masterUrl,
+                streamType = StreamType.HLS,
+                playbackContentKind = PlaybackContentKind.LIVE,
+                livePlaybackIdentity = identity
+            ),
+            channelKey = "shared-hls-new-master",
+            config = TimeshiftConfig(enabled = true, depthMinutes = 15)
+        )
+        var sequence = 300L
+        suspend fun playUntilCaptured(variant: String, capturedMs: Long) = withTimeout(20_000L) {
+            while (manager.capturedTotalMs() < capturedMs) {
+                playerLoads("/$variant.m3u8", variantPlaylist(sequence - 3, variant).toByteArray(), isPlaylist = true)
+                playerLoads("/$variant-$sequence.ts", segment(sequence), isPlaylist = false)
+                sequence++
+                delay(300L)
+            }
+        }
+        playUntilCaptured("lo", 2_000L)
+
+        // "Go live": the player loads the master again, and it now names a new variant URL.
+        playerLoads(
+            "/master.m3u8",
+            "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=500000\nlo-token2.m3u8\n".toByteArray(),
+            isPlaylist = true
+        )
+        playUntilCaptured("lo-token2", manager.capturedTotalMs() + 6_000L)
+
+        assertThat(requests).isEmpty()
+    }
+
+    @Test
     fun `provider is polled only while the player shows a snapshot`() = runBlocking {
         playerLoads("/master.m3u8", masterPlaylist().toByteArray(), isPlaylist = true)
         manager.startSession(

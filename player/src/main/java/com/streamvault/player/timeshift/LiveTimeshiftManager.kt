@@ -1029,6 +1029,8 @@ internal class DefaultLiveTimeshiftManager internal constructor(
         @Volatile private var video = HlsTrack("video", streamInfo.url, effectiveDepthMs, windowByteBudget, references)
         @Volatile private var audio: HlsTrack? = null
         @Volatile private var master: ParsedHlsPlaylist.Master? = null
+        /** The player's copy of the master playlist that [master] was last read from. */
+        private var sharedMasterBytes: ByteArray? = null
         /** Attributes and audio rendition of the variant the snapshot master playlist describes. */
         @Volatile private var activeVariantAttributes: Map<String, String> = emptyMap()
         @Volatile private var activeAudio: HlsAudioRendition? = null
@@ -1152,17 +1154,26 @@ internal class DefaultLiveTimeshiftManager internal constructor(
                 closeSharedCapture()
                 return SHARED_HLS_POLL_MS
             }
+            val source = playbackSource ?: streamInfo
+            val top = capture.resource(source.url)?.takeIf { it.isPlaylist }
             if (master == null) {
-                val source = playbackSource ?: streamInfo
-                val top = capture.resource(source.url)?.takeIf { it.isPlaylist } ?: return SHARED_HLS_POLL_MS
+                if (top == null) return SHARED_HLS_POLL_MS
                 when (val parsed = parseHlsTimeshiftPlaylist(top.url, top.bytes.toString(Charsets.UTF_8))) {
-                    is ParsedHlsPlaylist.Master -> adoptMaster(parsed)
+                    is ParsedHlsPlaylist.Master -> {
+                        adoptMaster(parsed)
+                        sharedMasterBytes = top.bytes
+                    }
                     is ParsedHlsPlaylist.Media -> {
                         // A media playlist without a master: capture it directly.
                         video.playlistUrl = source.url
                         return captureSharedMedia(video, capture, parsed, isVideo = true)
                     }
                 }
+            } else if (top != null && top.bytes !== sharedMasterBytes) {
+                // The player loaded the master again (back to live, retry): its variant URLs may be new.
+                sharedMasterBytes = top.bytes
+                val parsed = parseHlsTimeshiftPlaylist(top.url, top.bytes.toString(Charsets.UTF_8))
+                if (parsed is ParsedHlsPlaylist.Master) master = parsed
             }
             val masterInfo = master ?: return SHARED_HLS_POLL_MS
             val variant = newestSharedVariant(capture, masterInfo) ?: return SHARED_HLS_POLL_MS
