@@ -481,9 +481,9 @@ class EpgRepositoryImpl @Inject constructor(
 
                     val rootClosed = parseResult?.rootClosed == true
                     if (!rootClosed) {
-                        Log.w("EpgRepository", "EPG for provider $providerId ended before the closing </tv>; keeping existing guide for channels missing from this partial import")
+                        Log.w("EpgRepository", "EPG for provider $providerId ended before the closing </tv>; merging this partial import into the existing guide")
                     }
-                    swapStagedGuide(stagingProviderId, providerId, stagedChannelIds, removeMissing = rootClosed)
+                    swapStagedGuide(stagingProviderId, providerId, stagedChannelIds, complete = rootClosed)
 
                     Result.success(Unit)
                 } catch (e: Exception) {
@@ -515,12 +515,15 @@ class EpgRepositoryImpl @Inject constructor(
      * staged ones, so a reader sees every channel either fully old or fully new, never empty. If
      * the swap stops part way, unswapped channels keep their old guide and the leftover staging
      * rows are cleared by the next refresh. Channels the new feed no longer lists are removed last.
+     *
+     * A feed that is not [complete] may stop part way through a channel's schedule, so it only
+     * replaces the live rows inside the time range it covers and removes no channel.
      */
     private suspend fun swapStagedGuide(
         stagingProviderId: Long,
         providerId: Long,
         stagedChannelIds: Collection<String>,
-        removeMissing: Boolean = true
+        complete: Boolean = true
     ) {
         val previousChannelIds = programDao.getChannelIdsForProvider(providerId)
         // Statements stay at 100 channels (bind-arg bound); several statements share one transaction
@@ -530,13 +533,19 @@ class EpgRepositoryImpl @Inject constructor(
             .forEach { group ->
                 transactionRunner.inTransaction {
                     group.forEach { channels ->
-                        programDao.deleteForChannels(providerId, channels)
+                        if (complete) {
+                            programDao.deleteForChannels(providerId, channels)
+                        } else {
+                            programDao.getChannelSpans(stagingProviderId, channels).orEmpty().forEach { span ->
+                                programDao.deleteForChannelOverlapping(providerId, span.channelId, span.startTime, span.endTime)
+                            }
+                        }
                         programDao.moveChannelsToProvider(stagingProviderId, providerId, channels)
                     }
                 }
                 yield()
             }
-        if (!removeMissing) return
+        if (!complete) return
         val staged = stagedChannelIds.toHashSet()
         previousChannelIds.filterNot(staged::contains).chunked(PROGRAM_SWAP_CHANNEL_CHUNK).forEach { channels ->
             programDao.deleteForChannels(providerId, channels)

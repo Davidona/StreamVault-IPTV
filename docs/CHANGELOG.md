@@ -325,6 +325,7 @@ All notable product changes are recorded in this document.
 - Changing the speed while watching one video no longer changes your "Default Playback Speed" for all videos.
 - Installed video players that were reported as "not found" or missing from the chooser are now offered.
 - An outdated guide file from the server no longer replaces a guide that still shows current and upcoming programmes.
+- A guide download that stops part way no longer removes the later days of the programme guide, and is downloaded again on the next refresh.
 
 ## [1.3.0]
 

@@ -336,8 +336,11 @@ class EpgSourceRepositoryImpl @Inject constructor(
      * the unswapped channels keep their old guide, the swapped ones have the new one, and whatever
      * is left under [stagingId] is removed by [cleanupOrphanedSources]. Channels the new feed no
      * longer lists are removed last.
+     *
+     * A feed that is not [complete] may stop part way through a channel's schedule, so it only
+     * replaces the live programmes inside the time range it covers and removes no channel.
      */
-    private suspend fun swapStagedSource(stagingId: Long, sourceId: Long, removeMissing: Boolean = true) {
+    private suspend fun swapStagedSource(stagingId: Long, sourceId: Long, complete: Boolean = true) {
         val stagedIds = LinkedHashSet<String>().apply {
             addAll(epgProgrammeDao.getChannelIdsForSource(stagingId))
             addAll(epgChannelDao.getChannelIdsForSource(stagingId))
@@ -349,7 +352,13 @@ class EpgSourceRepositoryImpl @Inject constructor(
         stagedIds.chunked(SWAP_CHANNEL_CHUNK).chunked(SWAP_CHUNKS_PER_TRANSACTION).forEach { group ->
             transactionRunner.inTransaction {
                 group.forEach { ids ->
-                    epgProgrammeDao.deleteForChannels(sourceId, ids)
+                    if (complete) {
+                        epgProgrammeDao.deleteForChannels(sourceId, ids)
+                    } else {
+                        epgProgrammeDao.getChannelSpans(stagingId, ids).orEmpty().forEach { span ->
+                            epgProgrammeDao.deleteForChannelOverlapping(sourceId, span.channelId, span.startTime, span.endTime)
+                        }
+                    }
                     epgChannelDao.deleteForChannels(sourceId, ids)
                     epgProgrammeDao.moveChannelsToSource(stagingId, sourceId, ids)
                     epgChannelDao.moveChannelsToSource(stagingId, sourceId, ids)
@@ -358,7 +367,7 @@ class EpgSourceRepositoryImpl @Inject constructor(
             yield()
         }
         // A truncated download must not delete the guide of channels it never reached.
-        if (removeMissing) previousIds.filterNot(stagedIds::contains).chunked(SWAP_CHANNEL_CHUNK).forEach { ids ->
+        if (complete) previousIds.filterNot(stagedIds::contains).chunked(SWAP_CHANNEL_CHUNK).forEach { ids ->
             transactionRunner.inTransaction {
                 epgProgrammeDao.deleteForChannels(sourceId, ids)
                 epgChannelDao.deleteForChannels(sourceId, ids)
@@ -710,9 +719,9 @@ class EpgSourceRepositoryImpl @Inject constructor(
                 // Publish the staged guide in short per-channel-chunk transactions (DB-07).
                 val rootClosed = !partialByLimit && parseResult?.rootClosed == true
                 if (!rootClosed) {
-                    Log.w(TAG, "Source $sourceId ended before the closing </tv>; keeping guide for channels missing from this partial import")
+                    Log.w(TAG, "Source $sourceId ended before the closing </tv>; merging this partial import into the existing guide")
                 }
-                swapStagedSource(stagingId, sourceId, removeMissing = rootClosed)
+                swapStagedSource(stagingId, sourceId, complete = rootClosed)
 
                 epgSourceDao.updateRefreshSuccess(sourceId, System.currentTimeMillis())
                 programmeLimitHit?.let { limit ->
@@ -720,9 +729,9 @@ class EpgSourceRepositoryImpl @Inject constructor(
                     // truncation through the same status field used for refresh errors.
                     epgSourceDao.updateRefreshError(sourceId, xmltvLimitMessage(limit))
                 }
-                // Without validators the next refresh reads the file again, so channels added or
-                // picked since then get their programmes.
-                val partial = importFilter?.dropped == true || programmeLimitHit != null
+                // Without validators the next refresh reads the file again: a cut-off download is
+                // completed, and channels added or picked since then get their programmes.
+                val partial = importFilter?.dropped == true || !rootClosed
                 epgSourceDao.updateConditionalHeaders(
                     sourceId,
                     responseEtag.takeUnless { partial },

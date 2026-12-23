@@ -3,6 +3,7 @@ package com.streamvault.data.repository
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.data.local.DatabaseTransactionRunner
 import com.streamvault.data.local.dao.ChannelDao
+import com.streamvault.data.local.dao.GuideChannelSpan
 import com.streamvault.data.local.dao.ProgramDao
 import com.streamvault.data.local.dao.ProviderDao
 import com.streamvault.data.local.entity.ChannelGuideSyncEntity
@@ -939,14 +940,13 @@ class EpgRepositoryImplTest {
         whenever(programDao.getChannelIdsForProvider(7L)).thenReturn(listOf("a", "b", "gone"))
         // Cut mid-programme: the relaxed pull parser may report END_DOCUMENT instead of failing.
         val truncated = twoChannelFeed.substringBefore("<title>B</title>") + "<title>B"
+        whenever(programDao.getChannelSpans(eq(-7L), any())).thenReturn(listOf(GuideChannelSpan("a", 10L, 20L)))
 
         val result = repositoryForBody(truncated).refreshEpg(7L, "https://example.com/epg.xml")
 
-        // Whatever the relaxed parser salvaged is swapped, but "gone" (never reached) keeps its guide.
-        val deleted = argumentCaptor<List<String>>()
-        verify(programDao, atLeastOnce()).deleteForChannels(eq(7L), deleted.capture())
-        assertThat(deleted.allValues.flatten()).doesNotContain("gone")
-        assertThat(deleted.allValues.flatten()).contains("a")
+        // Only the range the salvaged programmes cover is replaced; no channel is cleared as a whole.
+        verify(programDao).deleteForChannelOverlapping(7L, "a", 10L, 20L)
+        verify(programDao, never()).deleteForChannels(eq(7L), any())
         assertThat(result.isSuccess).isTrue()
     }
 

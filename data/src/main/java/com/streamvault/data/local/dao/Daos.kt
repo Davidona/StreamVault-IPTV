@@ -4103,6 +4103,20 @@ interface ProgramDao {
     @Query("DELETE FROM programs WHERE provider_id = :providerId AND channel_id IN (:channelIds)")
     suspend fun deleteForChannels(providerId: Long, channelIds: List<String>): Int
 
+    /** The time range each of [channelIds] has programmes for. */
+    @Query(
+        "SELECT channel_id, MIN(start_time) AS start_time, MAX(end_time) AS end_time FROM programs " +
+            "WHERE provider_id = :providerId AND channel_id IN (:channelIds) GROUP BY channel_id"
+    )
+    suspend fun getChannelSpans(providerId: Long, channelIds: List<String>): List<GuideChannelSpan>
+
+    /** Deletes the channel's rows overlapping the range; rows entirely before or after it stay. */
+    @Query(
+        "DELETE FROM programs WHERE provider_id = :providerId AND channel_id = :channelId " +
+            "AND end_time > :startTime AND start_time < :endTime"
+    )
+    suspend fun deleteForChannelOverlapping(providerId: Long, channelId: String, startTime: Long, endTime: Long): Int
+
     /** Moves the staged rows of [channelIds] from [sourceProviderId] to [targetProviderId]. */
     @Query(
         "UPDATE programs SET provider_id = :targetProviderId " +
@@ -4983,6 +4997,12 @@ interface EpgChannelDao {
     suspend fun deleteBySourceChunk(sourceId: Long, limit: Int): Int
 }
 
+data class GuideChannelSpan(
+    @ColumnInfo(name = "channel_id") val channelId: String,
+    @ColumnInfo(name = "start_time") val startTime: Long,
+    @ColumnInfo(name = "end_time") val endTime: Long
+)
+
 @Dao
 interface EpgProgrammeDao {
     @Query("""
@@ -5091,6 +5111,21 @@ interface EpgProgrammeDao {
 
     @Query("DELETE FROM epg_programmes WHERE epg_source_id = :sourceId AND xmltv_channel_id IN (:channelIds)")
     suspend fun deleteForChannels(sourceId: Long, channelIds: List<String>): Int
+
+    /** The time range each of [channelIds] has programmes for. */
+    @Query(
+        "SELECT xmltv_channel_id AS channel_id, MIN(start_time) AS start_time, MAX(end_time) AS end_time " +
+            "FROM epg_programmes WHERE epg_source_id = :sourceId AND xmltv_channel_id IN (:channelIds) " +
+            "GROUP BY xmltv_channel_id"
+    )
+    suspend fun getChannelSpans(sourceId: Long, channelIds: List<String>): List<GuideChannelSpan>
+
+    /** Deletes the channel's rows overlapping the range; rows entirely before or after it stay. */
+    @Query(
+        "DELETE FROM epg_programmes WHERE epg_source_id = :sourceId AND xmltv_channel_id = :channelId " +
+            "AND end_time > :startTime AND start_time < :endTime"
+    )
+    suspend fun deleteForChannelOverlapping(sourceId: Long, channelId: String, startTime: Long, endTime: Long): Int
 
     /** Moves the staged rows of [channelIds] from [oldSourceId] to [newSourceId]. */
     @Query(

@@ -121,10 +121,26 @@ class EpgSourceSwapCleanupTest {
 
         assertThat(result is Result.Success).isTrue()
         val channels = db.epgChannelDao().getBySource(id).map { it.xmltvChannelId }
-        // Everything staged is published, and the channels the cut-off feed never reached survive.
+        // Everything staged is published, and programmes the cut-off feed did not cover survive.
         assertThat(channels).containsAtLeastElementsIn((0 until 150).map { "old$it" } + (0 until 20).map { "new$it" })
-        assertThat(db.epgProgrammeDao().countBySource(id)).isEqualTo(170)
+        assertThat(db.epgProgrammeDao().countBySource(id)).isEqualTo(220)
         assertThat(db.epgProgrammeDao().countBySource(-id)).isEqualTo(0)
+    }
+
+    @Test
+    fun `truncated feed replaces only the time range it covers`() = runTest {
+        val source = insertSource(url = "content://epg/half.xml")
+        val id = source.id
+        seedGuide(id, listOf("a"), startTime = 5_500L, title = "OVERLAPPED")
+        db.epgProgrammeDao().insertAll(
+            listOf(EpgProgrammeEntity(epgSourceId = id, xmltvChannelId = "a", startTime = 8_000L, endTime = 9_000L, title = "LATER"))
+        )
+        stubFeed(source.url, listOf("a"), rootClosed = false)
+
+        repository.refreshSource(id)
+
+        val titles = db.epgProgrammeDao().getForChannel(id, "a", 0, Long.MAX_VALUE).map { it.title }
+        assertThat(titles).containsExactly("NEW", "LATER").inOrder()
     }
 
     @Test

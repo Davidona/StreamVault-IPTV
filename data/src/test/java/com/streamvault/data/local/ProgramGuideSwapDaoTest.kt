@@ -64,6 +64,18 @@ class ProgramGuideSwapDaoTest {
     }
 
     @Test
+    fun `spans and overlap delete keep the rows outside the staged range`() = runTest {
+        val dao = database.programDao()
+        dao.insertAll(listOf(program(7, "c", "before", 10L), program(7, "c", "inside", 20L), program(7, "c", "after", 30L)))
+        dao.insertAll(listOf(program(-7, "c", "new", 20L), program(-7, "c", "new2", 21L)))
+
+        val span = dao.getChannelSpans(-7L, listOf("c")).single()
+        dao.deleteForChannelOverlapping(7L, span.channelId, span.startTime, span.endTime)
+
+        assertThat(titles(7L)).containsExactly("after", "before")
+    }
+
+    @Test
     fun `bounded delete removes only the channel's rows ending inside the window`() = runTest {
         val dao = database.programDao()
         dao.insertAll(listOf(
