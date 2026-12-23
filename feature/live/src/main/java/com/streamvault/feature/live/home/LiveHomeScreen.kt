@@ -539,7 +539,8 @@ fun LiveHomeScreen(
                     onOpenSplit = { showSplitManagerDialog = true },
                     onOpenGuide = { onNavigate(LiveRoutePatterns.EPG) },
                     onRequestExitReorder = requestExitReorder,
-                    onOpenMoveTools = { showChannelMoveDialog = true }
+                    onOpenMoveTools = { showChannelMoveDialog = true },
+                    onSingleStream = singleStreamContent?.let { { showSingleStreamDialog = true } }
                 )
                 return@scaffold
             }

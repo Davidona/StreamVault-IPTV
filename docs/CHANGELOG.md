@@ -390,6 +390,7 @@ All notable product changes are recorded in this document.
 - "Now playing" in Live TV fills in within a few minutes when the guide finishes downloading, instead of staying empty for up to an hour.
 - A Live TV preview you return to from full screen now shows buffering and errors correctly, and no longer stops after you zapped to a channel outside the loaded list.
 - An open category in a combined playlist now shows the channels of a newly added source without having to leave the category and come back.
+- "Single stream" is now available in the Live TV source list on phones, as it already was on TV.
 
 ## [1.3.0]
 

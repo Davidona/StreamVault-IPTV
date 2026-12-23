@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
@@ -197,6 +198,7 @@ internal fun ColumnScope.LiveHomePhoneContent(
     onOpenGuide: () -> Unit,
     onRequestExitReorder: () -> Unit,
     onOpenMoveTools: () -> Unit,
+    onSingleStream: (() -> Unit)? = null,
 ) {
     val spacing = LocalAppSpacing.current
     val resources = LocalContext.current.resources
@@ -428,6 +430,14 @@ internal fun ColumnScope.LiveHomePhoneContent(
             if (showSourceSheet && showSourcePill) {
                 val selectedLabel = stringResource(R.string.label_selected)
                 val unavailableLabel = stringResource(R.string.live_source_unavailable_short)
+                // Same last row as the TV source switcher.
+                val singleStreamAction = onSingleStream?.let {
+                    AppSheetAction(
+                        label = stringResource(R.string.live_source_single_stream),
+                        icon = Icons.Default.Add,
+                        onClick = it,
+                    )
+                }
                 AppActionSheet(
                     title = stringResource(R.string.live_phone_sources_title),
                     actions = uiState.liveSourceOptions.map { option ->
@@ -455,7 +465,7 @@ internal fun ColumnScope.LiveHomePhoneContent(
                             ).joinToString(" · ").ifBlank { null },
                             onClick = { viewModel.switchLiveSource(option.source) },
                         )
-                    },
+                    } + listOfNotNull(singleStreamAction),
                     onDismissRequest = { showSourceSheet = false },
                 )
             }
