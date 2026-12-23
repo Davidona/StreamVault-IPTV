@@ -93,7 +93,11 @@ private fun systemLocaleCandidates(configuration: Configuration): List<Locale> {
     return if (locales.isNotEmpty()) locales else listOf(Locale.getDefault())
 }
 
+/** Serbian is shipped in Cyrillic only; Croatian is the closest translation in Latin script. */
+fun isSerbianLatin(locale: Locale): Boolean = locale.language == "sr" && locale.script == "Latn"
+
 internal fun matchSupportedLocale(locale: Locale): Locale? {
+    if (isSerbianLatin(locale)) return Locale.forLanguageTag("hr")
     val candidates = buildList {
         locale.toLanguageTag().takeIf { it.isNotBlank() }?.let(::add)
         locale.language.takeIf { it.isNotBlank() }?.let(::add)

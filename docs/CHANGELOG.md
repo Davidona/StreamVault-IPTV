@@ -374,6 +374,7 @@ All notable product changes are recorded in this document.
 - The parental PIN dialog in Settings now keeps working after the screen is rotated.
 - You can now remove the parental PIN after entering it; this turns parental control off.
 - Dates, times and numbers now follow your country again (for example day before month in British English) instead of the default country of the language.
+- Devices set to Serbian in Latin script now show the app in Croatian, in Latin letters, instead of Serbian Cyrillic.
 
 ## [1.3.0]
 

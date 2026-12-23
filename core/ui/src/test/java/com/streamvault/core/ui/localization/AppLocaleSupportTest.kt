@@ -51,6 +51,14 @@ class AppLocaleSupportTest {
     }
 
     @Test
+    fun `serbian latin falls back to croatian and cyrillic stays serbian`() {
+        assertThat(resolveSystem("sr-Latn-RS")).isEqualTo("hr")
+        assertThat(resolveSystem("sr-Cyrl-RS")).isEqualTo("sr")
+        assertThat(resolveSystem("sr-RS")).isEqualTo("sr")
+        assertThat(resolve("sr", "sr-Latn-RS")).isEqualTo("sr")
+    }
+
+    @Test
     fun `existing aliases and unsupported locales are unchanged`() {
         assertThat(resolveSystem("iw")).isEqualTo("he")
         assertThat(resolveSystem("zh-HK")).isEqualTo("zh-TW")

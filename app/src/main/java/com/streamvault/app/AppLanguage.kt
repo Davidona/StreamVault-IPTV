@@ -3,6 +3,8 @@ package com.streamvault.app
 import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
+import android.os.LocaleList
+import com.streamvault.core.ui.localization.isSerbianLatin
 import com.streamvault.core.ui.localization.resolveAppLocale
 import java.util.Locale
 
@@ -47,7 +49,7 @@ internal object AppLanguage {
         val locale = resolveLocale(languageTag, system)
         val updated = Configuration(resources.configuration)
         if (languageTag == SYSTEM) {
-            updated.setLocales(system.locales)
+            updated.setLocales(systemResourceLocales(system))
         } else {
             updated.setLocale(locale)
         }
@@ -70,6 +72,16 @@ internal object AppLanguage {
         configuration.setLocale(locale)
         configuration.setLayoutDirection(locale)
         return base.createConfigurationContext(configuration)
+    }
+
+    /** The device list, led by the fallback for a language whose script the app does not ship. */
+    private fun systemResourceLocales(system: Configuration): LocaleList {
+        val first = system.locales[0] ?: return system.locales
+        if (!isSerbianLatin(first)) return system.locales
+        val fallback = resolveAppLocale(preferredLanguageTag = SYSTEM, baseConfiguration = system)
+        // Android 7 rejects a repeated locale.
+        val others = List(system.locales.size()) { system.locales[it] }.filterNot { it == fallback }
+        return LocaleList(fallback, *others.toTypedArray())
     }
 
     private fun resolveLocale(languageTag: String, system: Configuration): Locale =
