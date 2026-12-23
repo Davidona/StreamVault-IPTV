@@ -196,6 +196,7 @@ All notable product changes are recorded in this document.
 - With quality grouping on, a favorite, group member or recent channel is still recognised and can be removed after you switch to another quality.
 - Leaving reorder mode no longer drops the favorite stars and the current programme from the channel list.
 - Hidden channels can now be brought back from a category's options, even when the Quick filters button is turned off.
+- Coming back to Live TV from the Guide or Multi-view no longer jumps back to an older category.
 
 ## [1.3.0]
 

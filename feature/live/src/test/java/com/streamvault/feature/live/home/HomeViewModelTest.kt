@@ -655,7 +655,24 @@ class HomeViewModelTest {
         return category to channels
     }
 
+    @Test fun `a navigation category is applied only once`() = runTest {
+        val (category, _) = prepareProviderReorder(20)
+
+        viewModel.setPreferredInitialCategory(category.id)
+        advanceUntilIdle()
+        viewModel.selectCategory(
+            viewModel.uiState.value.categories.first { it.id == VirtualCategoryIds.RECENT }
+        )
+        advanceUntilIdle()
+        // The screen is composed again with the same route argument.
+        viewModel.setPreferredInitialCategory(category.id)
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.selectedCategory?.id).isEqualTo(VirtualCategoryIds.RECENT)
+    }
+
     @Test fun `leaving reorder mode keeps the favorite stars`() = runTest {
+
         whenever(favoriteRepository.getFavorites(71L, ContentType.LIVE)).thenReturn(flowOf(listOf(
             Favorite(id = 1L, providerId = 71L, contentId = 1L, contentType = ContentType.LIVE)
         )))

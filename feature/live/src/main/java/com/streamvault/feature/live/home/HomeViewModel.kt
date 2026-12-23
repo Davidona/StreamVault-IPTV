@@ -167,6 +167,7 @@ class HomeViewModel @Inject constructor(
     val remoteShortcutPreferences = preferencesRepository.remoteShortcutPreferences
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), com.streamvault.domain.model.RemoteShortcutPreferences())
 
+    private var appliedNavigationCategoryId: Long? = null
     private val _localChannels = MutableStateFlow<List<Channel>>(emptyList())
     // Asks for the stars and programmes to be applied again when the channel rows themselves did not change.
     private val _decorationRequests = MutableStateFlow(0)
@@ -830,7 +831,10 @@ class HomeViewModel @Inject constructor(
     }
 
     fun setPreferredInitialCategory(categoryId: Long?) {
-        if (categoryId == null) return
+        // The screen passes its route argument again each time it is composed; apply each value once,
+        // or coming back from another screen undoes the category the viewer picked since.
+        if (categoryId == null || categoryId == appliedNavigationCategoryId) return
+        appliedNavigationCategoryId = categoryId
 
         val matchingCategory = _uiState.value.categories.firstOrNull { it.id == categoryId }
         if (matchingCategory != null) {
