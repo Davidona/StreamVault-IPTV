@@ -80,9 +80,14 @@ class SharedHlsTimeshiftCaptureTest {
         get() = livePlaybackRequestFingerprint(masterUrl, effectivePlaybackRequestProperties(emptyMap(), null))
 
     /** What the player's data source does for each completed HLS load. */
-    private fun playerLoads(path: String, body: ByteArray, isPlaylist: Boolean) {
+    private fun playerLoads(
+        path: String,
+        body: ByteArray,
+        isPlaylist: Boolean,
+        sourceFingerprint: String = fingerprint
+    ) {
         val resource = url(path)
-        tap.beginHlsResource(identity, fingerprint, resource, resource, isPlaylist).apply {
+        tap.beginHlsResource(identity, sourceFingerprint, resource, resource, isPlaylist).apply {
             publish(body, 0, body.size)
             complete()
         }
@@ -177,6 +182,45 @@ class SharedHlsTimeshiftCaptureTest {
             isPlaylist = true
         )
         playUntilCaptured("lo-token2", manager.capturedTotalMs() + 6_000L)
+
+        assertThat(requests).isEmpty()
+    }
+
+    @Test
+    fun `capture moves to the stream entry of a renewed address`() = runBlocking {
+        fun source(address: String) = StreamInfo(
+            url = address,
+            streamType = StreamType.HLS,
+            playbackContentKind = PlaybackContentKind.LIVE,
+            livePlaybackIdentity = identity
+        )
+        playerLoads("/master.m3u8", masterPlaylist().toByteArray(), isPlaylist = true)
+        manager.startSession(
+            source(masterUrl),
+            channelKey = "shared-hls-renewed",
+            config = TimeshiftConfig(enabled = true, depthMinutes = 15)
+        )
+        var sequence = 400L
+        suspend fun playUntilCaptured(variant: String, capturedMs: Long, entry: String) = withTimeout(20_000L) {
+            while (manager.capturedTotalMs() < capturedMs) {
+                playerLoads("/$variant.m3u8", variantPlaylist(sequence - 3, variant).toByteArray(), true, entry)
+                playerLoads("/$variant-$sequence.ts", segment(sequence), false, entry)
+                sequence++
+                delay(300L)
+            }
+        }
+        playUntilCaptured("lo", 2_000L, fingerprint)
+
+        val renewed = url("/master.m3u8?token=2")
+        val renewedEntry = livePlaybackRequestFingerprint(renewed, effectivePlaybackRequestProperties(emptyMap(), null))
+        manager.updatePlaybackSource(source(renewed))
+        playerLoads(
+            "/master.m3u8?token=2",
+            "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=500000\nlo-token2.m3u8\n".toByteArray(),
+            true,
+            renewedEntry
+        )
+        playUntilCaptured("lo-token2", manager.capturedTotalMs() + 6_000L, renewedEntry)
 
         assertThat(requests).isEmpty()
     }

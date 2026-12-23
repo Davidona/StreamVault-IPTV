@@ -1145,6 +1145,9 @@ internal class DefaultLiveTimeshiftManager internal constructor(
         private val identity = streamInfo.livePlaybackIdentity
             ?.takeIf { streamInfo.playbackContentKind == PlaybackContentKind.LIVE }
         private var sharedCapture: LivePlaybackByteTap.HlsCapture? = null
+        /** The source [sharedCapture] was attached with; a renewed address has another stream entry. */
+        private var sharedSource: StreamInfo? = null
+        private var sharedFingerprint: String? = null
         @Volatile private var ownRequestCancelledForLive = false
 
         override fun onPlayerReadingLiveChanged(reading: Boolean) {
@@ -1196,6 +1199,23 @@ internal class DefaultLiveTimeshiftManager internal constructor(
         private fun closeSharedCapture() {
             sharedCapture?.close()
             sharedCapture = null
+            sharedSource = null
+            sharedFingerprint = null
+        }
+
+        /** Attaches to what the player loads for the current source, keeping the old entry until it does. */
+        private fun attachSharedCapture(identity: LivePlaybackIdentity) {
+            val current = playbackSource ?: streamInfo
+            if (current === sharedSource) return
+            val headers = effectivePlaybackRequestProperties(current.headers, current.userAgent)
+            val fingerprint = livePlaybackRequestFingerprint(current.url, headers)
+            if (fingerprint != sharedFingerprint) {
+                val attached = livePlaybackByteTap.attachHls(identity, fingerprint) ?: return
+                closeSharedCapture()
+                sharedCapture = attached
+                sharedFingerprint = fingerprint
+            }
+            sharedSource = current
         }
 
         /** First master playlist seen: set up the video track and, for demuxed audio, the audio track. */
@@ -1249,15 +1269,10 @@ internal class DefaultLiveTimeshiftManager internal constructor(
          * or -1 when the stream ended.
          */
         private suspend fun pollShared(identity: LivePlaybackIdentity): Long {
-            val capture = sharedCapture ?: run {
-                val source = playbackSource ?: streamInfo
-                val headers = effectivePlaybackRequestProperties(source.headers, source.userAgent)
-                livePlaybackByteTap.attachHls(identity, livePlaybackRequestFingerprint(source.url, headers))
-            }?.also { attached ->
-                // Media loaded before this attach is not readable; a skipped media sequence becomes a
-                // discontinuity in the snapshot playlist.
-                sharedCapture = attached
-            } ?: return SHARED_HLS_POLL_MS
+            // Media loaded before an attach is not readable; a skipped media sequence becomes a
+            // discontinuity in the snapshot playlist.
+            attachSharedCapture(identity)
+            val capture = sharedCapture ?: return SHARED_HLS_POLL_MS
             try {
                 capture.throwIfFailed()
             } catch (backpressure: LivePlaybackCaptureBackpressureException) {
@@ -1265,7 +1280,7 @@ internal class DefaultLiveTimeshiftManager internal constructor(
                 closeSharedCapture()
                 return SHARED_HLS_POLL_MS
             }
-            val source = playbackSource ?: streamInfo
+            val source = sharedSource ?: return SHARED_HLS_POLL_MS
             val top = capture.resource(source.url)?.takeIf { it.isPlaylist }
             if (master == null) {
                 if (top == null) return SHARED_HLS_POLL_MS
