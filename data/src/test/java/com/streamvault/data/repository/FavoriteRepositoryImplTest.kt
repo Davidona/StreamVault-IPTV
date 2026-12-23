@@ -2,6 +2,7 @@ package com.streamvault.data.repository
 
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.data.local.DatabaseTransactionRunner
+import com.streamvault.data.mapper.toEntity
 import com.streamvault.data.local.dao.FavoriteDao
 import com.streamvault.data.local.dao.VirtualGroupDao
 import com.streamvault.data.local.entity.CategoryCount
@@ -322,6 +323,8 @@ class FavoriteRepositoryImplTest {
             favorite(id = 4, contentId = 104, position = 3_072)
         )
 
+        stubStored(favorites)
+
         val result = repository.reorderFavorites(
             listOf(favorites[0], favorites[2], favorites[1], favorites[3])
         )
@@ -341,6 +344,8 @@ class FavoriteRepositoryImplTest {
             favorite(id = 3, contentId = 103, position = 2),
             favorite(id = 4, contentId = 104, position = 3)
         )
+
+        stubStored(favorites)
 
         val result = repository.reorderFavorites(
             listOf(favorites[1], favorites[0], favorites[2], favorites[3])
@@ -367,6 +372,31 @@ class FavoriteRepositoryImplTest {
 
         assertThat(result.isSuccess).isTrue()
         verify(favoriteDao, never()).updateAll(any())
+    }
+
+    @Test
+    fun `reorderFavorites leaves favorites that were not listed in their place`() = runTest {
+        val favorites = listOf(
+            favorite(id = 1, contentId = 101, position = 0),
+            favorite(id = 2, contentId = 102, position = 1),
+            favorite(id = 3, contentId = 103, position = 2)
+        )
+        stubStored(favorites)
+
+        // The second favorite is hidden, so the screen only lists the other two and swaps them.
+        val result = repository.reorderFavorites(listOf(favorites[2], favorites[0]))
+
+        assertThat(result.isSuccess).isTrue()
+        val favoritesCaptor = argumentCaptor<List<FavoriteEntity>>()
+        verify(favoriteDao).updateAll(favoritesCaptor.capture())
+        val positions = favorites.associate { it.id to it.position } +
+            favoritesCaptor.firstValue.associate { it.id to it.position }
+        assertThat(positions.entries.sortedBy { it.value }.map { it.key }).containsExactly(3L, 2L, 1L).inOrder()
+    }
+
+    private suspend fun stubStored(favorites: List<Favorite>) {
+        whenever(favoriteDao.getPartitionSnapshot(favorites.first().providerId, "LIVE", null))
+            .thenReturn(favorites.map { it.toEntity() })
     }
 
     @Test

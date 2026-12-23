@@ -190,9 +190,13 @@ class FavoriteRepositoryImpl @Inject constructor(
 
     override suspend fun reorderFavorites(favorites: List<Favorite>): Result<Unit> = try {
         validateReorderPartition(favorites)
-        val updates = buildReorderUpdates(favorites)
-        if (updates.isNotEmpty()) {
-            favoriteDao.updateAll(updates.map(Favorite::toEntity))
+        transactionRunner.inTransaction {
+            favorites.groupBy(Favorite::contentType).forEach { (contentType, listed) ->
+                val updates = buildReorderUpdates(withUnlisted(listed, contentType))
+                if (updates.isNotEmpty()) {
+                    favoriteDao.updateAll(updates.map(Favorite::toEntity))
+                }
+            }
         }
         Result.success(Unit)
     } catch (e: Exception) {
@@ -305,6 +309,20 @@ class FavoriteRepositoryImpl @Inject constructor(
     } catch (e: Exception) {
         e.rethrowIfCancellation()
         Result.error("Failed to rename group: ${e.message}", e)
+    }
+
+    /**
+     * [listed] is what a screen showed, which can leave out hidden or protected favorites. Those keep
+     * their place, and the listed ones take the remaining places in their new order.
+     */
+    private suspend fun withUnlisted(listed: List<Favorite>, contentType: ContentType): List<Favorite> {
+        val stored = favoriteDao.getPartitionSnapshot(listed.first().providerId, contentType.name, listed.first().groupId)
+            .map { it.toDomain() }
+        val storedById = stored.associateBy(Favorite::id)
+        val reordered = listed.mapNotNull { storedById[it.id] }
+        val listedIds = reordered.mapTo(mutableSetOf(), Favorite::id)
+        val next = reordered.iterator()
+        return stored.map { if (it.id in listedIds) next.next() else it }
     }
 
     private fun buildReorderUpdates(favorites: List<Favorite>): List<Favorite> {

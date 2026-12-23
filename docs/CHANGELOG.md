@@ -469,6 +469,7 @@ All notable product changes are recorded in this document.
 - Finishing a restore on a large catalog now needs much less memory, so it is less likely to run out on TV boxes.
 - If adding a favorite fails, you now get a message instead of it silently not being saved.
 - Removing a favorite from Search now also works when it was saved on another version of the channel or title.
+- Reordering favorites no longer disturbs the position of hidden ones.
 
 ## [1.3.0]
 
