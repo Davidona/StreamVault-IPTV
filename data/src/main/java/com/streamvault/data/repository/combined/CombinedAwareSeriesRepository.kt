@@ -155,7 +155,10 @@ class CombinedAwareSeriesRepository @Inject constructor(
     override fun browseSeries(query: LibraryBrowseQuery): Flow<PagedResult<Series>> =
         if (isScope(query.providerId)) flow {
             val memberIds = fanOut.members(query.providerId).first().map { it.providerId }
-            emit(grouped.page(query, memberIds) ?: fanOut.browse(query, base::getCategories, base::browseSeries))
+            emit(grouped.page(query, memberIds) ?: fanOut.browse(
+                query, base::getCategories, base::browseSeries,
+                preferences.getHiddenCategoryIds(query.providerId, ContentType.SERIES).first()
+            ))
         }
         else base.browseSeries(query)
 

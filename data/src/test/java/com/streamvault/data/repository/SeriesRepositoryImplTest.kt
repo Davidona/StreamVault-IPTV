@@ -117,6 +117,7 @@ class SeriesRepositoryImplTest {
 
     @Before
     fun clearStalkerCaches() {
+        whenever(preferencesRepository.getHiddenCategoryIds(any(), any())).thenReturn(flowOf(emptySet()))
         kotlinx.coroutines.runBlocking { stalkerApiService.delegateSortedPagingToBasicStubs() }
         StalkerProvider.clearSharedAuthCacheForTests()
         StalkerProvider.clearResolvedStreamUrlCacheForTests()

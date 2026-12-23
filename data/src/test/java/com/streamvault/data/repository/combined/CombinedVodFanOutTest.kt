@@ -121,6 +121,17 @@ class CombinedVodFanOutTest {
     }
 
     @Test
+    fun browsingAll_tellsEachMemberWhichOfItsCategoriesAreHiddenInTheSource() = runTest {
+        fanOut.browse(
+            LibraryBrowseQuery(providerId = scope, sortBy = LibrarySortBy.TITLE),
+            categories, browse, hiddenCombinedIds = setOf(CombinedVodScope.categoryId(2, 11))
+        )
+
+        assertThat(browsed.associate { it.providerId to it.excludedCategoryIds })
+            .containsExactly(1L, emptySet<Long>(), 2L, setOf(11L))
+    }
+
+    @Test
     fun previewRows_comeBackUnderCombinedCategoryIds() = runTest {
         val alphaAction = CombinedVodScope.categoryId(1, 10)
         val betaDrama = CombinedVodScope.categoryId(2, 11)

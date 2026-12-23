@@ -59,6 +59,8 @@ import com.streamvault.feature.catalog.presentation.vod.foreignVodGroupIds
 import com.streamvault.feature.catalog.presentation.vod.incrementVodSelectedCategoryLoadLimit
 import com.streamvault.feature.catalog.presentation.vod.buildVodPreviewCatalog
 import com.streamvault.feature.catalog.presentation.vod.buildVodSearchCatalog
+import com.streamvault.feature.catalog.presentation.vod.isInHiddenCategory
+import com.streamvault.feature.catalog.presentation.vod.observeHiddenVodCategoryIds
 import com.streamvault.feature.catalog.presentation.vod.loadVodReorderItems
 import com.streamvault.feature.catalog.presentation.vod.matchesVodGroupMembership
 import com.streamvault.feature.catalog.presentation.vod.keepNonProviderWideCategoriesOrAll
@@ -406,7 +408,7 @@ class MoviesViewModel @Inject constructor(
                         favoritesOf(provider.id),
                         customCategoriesOf(provider.id),
                         catalogSnapshots.filter { it.providerId == provider.id },
-                        preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.MOVIE),
+                        preferencesRepository.observeHiddenVodCategoryIds(provider.id, membersOf(provider.id), ContentType.MOVIE),
                         preferencesRepository.getCategorySortMode(provider.id, ContentType.MOVIE),
                         preferencesRepository.getPinnedCategoryIds(provider.id, ContentType.MOVIE)
                     ) { values ->
@@ -623,7 +625,7 @@ class MoviesViewModel @Inject constructor(
                         favoritesOf(provider.id),
                         customCategoriesOf(provider.id),
                         catalogSnapshots.filter { it.providerId == provider.id },
-                        preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.MOVIE),
+                        preferencesRepository.observeHiddenVodCategoryIds(provider.id, membersOf(provider.id), ContentType.MOVIE),
                         preferencesRepository.getCategorySortMode(provider.id, ContentType.MOVIE)
                     ) { values ->
                         val allFavorites = values[0] as List<com.streamvault.domain.model.Favorite>
@@ -764,7 +766,7 @@ class MoviesViewModel @Inject constructor(
             sectionProvider
                 .filterNotNull()
                 .flatMapLatest { provider ->
-                    preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.MOVIE)
+                    preferencesRepository.observeHiddenVodCategoryIds(provider.id, membersOf(provider.id), ContentType.MOVIE)
                         .flatMapLatest { hiddenCategoryIds ->
                             combine(
                                 favoritesOf(provider.id),
@@ -785,7 +787,8 @@ class MoviesViewModel @Inject constructor(
                                     allFavorites = allFavorites,
                                     history = history,
                                     topRated = topRated,
-                                    fresh = fresh
+                                    fresh = fresh,
+                                    hiddenCategoryIds = hiddenCategoryIds
                                 )
                             }
                         }
@@ -815,12 +818,16 @@ class MoviesViewModel @Inject constructor(
                     val favoritePreview = if (favoriteIds.isEmpty()) {
                         emptyList()
                     } else {
-                        movieRepository.getMoviesByIds(favoriteIds).first().orderByIds(favoriteIds)
+                        movieRepository.getMoviesByIds(favoriteIds).first()
+                            .filterNot { isInHiddenCategory(it.providerId, it.categoryId, dependencies.hiddenCategoryIds) }
+                            .orderByIds(favoriteIds)
                     }.markMovieFavorites(globalFavoriteIds)
                     val continuePreview = if (continueIds.isEmpty()) {
                         emptyList()
                     } else {
-                        movieRepository.getMoviesByIds(continueIds).first().orderByIds(continueIds)
+                        movieRepository.getMoviesByIds(continueIds).first()
+                            .filterNot { isInHiddenCategory(it.providerId, it.categoryId, dependencies.hiddenCategoryIds) }
+                            .orderByIds(continueIds)
                     }.markMovieFavorites(globalFavoriteIds)
 
                     _uiState.update {
@@ -1564,6 +1571,7 @@ class MoviesViewModel @Inject constructor(
             providerPreviews = providerPreviews,
             itemIds = { movie -> movie.rawMovieIdsForActions() },
             itemCategoryId = Movie::categoryId,
+            itemProviderId = Movie::providerId,
             copyWithFavorite = { movie, isFavorite -> movie.copy(isFavorite = isFavorite) }
         )
         return MovieCatalogSnapshot(
@@ -1593,6 +1601,7 @@ class MoviesViewModel @Inject constructor(
             hiddenProviderCategoryIds = hiddenCategoryIds,
             itemIds = { movie -> movie.rawMovieIdsForActions() },
             itemCategoryId = Movie::categoryId,
+            itemProviderId = Movie::providerId,
             itemCategoryName = Movie::categoryName,
             copyWithFavorite = { movie, isFavorite -> movie.copy(isFavorite = isFavorite) }
         )
@@ -1648,7 +1657,7 @@ class MoviesViewModel @Inject constructor(
                         .map { it.tmdbId }
                         .toList()
                     val catalogItems = movieRepository.getMoviesByTmdbIds(request.providerId, watchlistTmdbIds)
-                        .filterNot { movie -> movie.categoryId in request.hiddenCategoryIds }
+                        .filterNot { movie -> isInHiddenCategory(movie.providerId, movie.categoryId, request.hiddenCategoryIds) }
                     val watchlistMovies = orderedWatchlistItems(
                         watchlistItems = watchlist.items,
                         type = TraktWatchlistType.MOVIE,
@@ -1676,7 +1685,7 @@ class MoviesViewModel @Inject constructor(
                     idOf = Movie::id,
                 )
                 val filteredCatalogItems = discoveryItems
-                    .filterNot { movie -> movie.categoryId in request.hiddenCategoryIds }
+                    .filterNot { movie -> isInHiddenCategory(movie.providerId, movie.categoryId, request.hiddenCategoryIds) }
                 val filteredItems = applyLocalBrowseToMovies(
                     filteredCatalogItems,
                     request.filterType,
@@ -1699,7 +1708,7 @@ class MoviesViewModel @Inject constructor(
                     )
                     .first()
                 Triple(
-                    result.items.filterNot { movie -> movie.categoryId in request.hiddenCategoryIds },
+                    result.items.filterNot { movie -> isInHiddenCategory(movie.providerId, movie.categoryId, request.hiddenCategoryIds) },
                     result.totalCount,
                     result.hasMoreRemote
                 )
@@ -1720,7 +1729,7 @@ class MoviesViewModel @Inject constructor(
                     emptyList()
                 } else {
                     movieRepository.getMoviesByIds(fetchIds).first()
-                        .filterNot { movie -> movie.categoryId in request.hiddenCategoryIds }
+                        .filterNot { movie -> isInHiddenCategory(movie.providerId, movie.categoryId, request.hiddenCategoryIds) }
                         .orderByIds(fetchIds)
                 }
                 val filteredItems = applyLocalBrowseToMovies(
@@ -1756,7 +1765,7 @@ class MoviesViewModel @Inject constructor(
                         emptyList()
                     } else {
                         movieRepository.getMoviesByIds(fetchIds).first()
-                            .filterNot { movie -> movie.categoryId in request.hiddenCategoryIds }
+                            .filterNot { movie -> isInHiddenCategory(movie.providerId, movie.categoryId, request.hiddenCategoryIds) }
                             .orderByIds(fetchIds)
                     }
                     val filteredItems = applyLocalBrowseToMovies(
@@ -1825,7 +1834,7 @@ class MoviesViewModel @Inject constructor(
         val tmdbIds = traktListTmdbIds(lists.itemsByList[listId].orEmpty(), TraktListMedia.MOVIE)
         if (tmdbIds.isEmpty()) return Triple(emptyList(), 0, false)
         val catalogItems = movieRepository.getMoviesByTmdbIds(request.providerId, tmdbIds)
-            .filterNot { movie -> movie.categoryId in request.hiddenCategoryIds }
+            .filterNot { movie -> isInHiddenCategory(movie.providerId, movie.categoryId, request.hiddenCategoryIds) }
         val listMovies = orderedDiscoveryItems(
             tmdbIds = tmdbIds,
             catalogItems = catalogItems,
@@ -1975,7 +1984,8 @@ private data class MovieLibraryLensDependencies(
     val allFavorites: List<com.streamvault.domain.model.Favorite>,
     val history: List<PlaybackHistory>,
     val topRated: List<Movie>,
-    val fresh: List<Movie>
+    val fresh: List<Movie>,
+    val hiddenCategoryIds: Set<Long>
 )
 
 private data class MovieCategorySelectionDependencies(

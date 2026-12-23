@@ -247,6 +247,42 @@ class MoviesViewModelTest {
     }
 
     @Test
+    fun `a combined source hides its own and its members' hidden categories`() = runTest(scheduler) {
+        stubCommon()
+        val profile = CombinedM3uProfile(
+            id = 3L,
+            name = "Both",
+            options = CombinedSourceOptions(includeMovies = true),
+            members = listOf(CombinedM3uProfileMember(profileId = 3L, providerId = 1L, priority = 0))
+        )
+        val scope = CombinedVodScope.scopeId(profile.id)
+        val ids = listOf(5L, 6L, 7L).map { CombinedVodScope.categoryId(1L, it) }
+        whenever(preferencesRepository.getHiddenCategoryIds(scope, ContentType.MOVIE))
+            .thenReturn(flowOf(setOf(ids[0])))
+        whenever(preferencesRepository.getHiddenCategoryIds(1L, ContentType.MOVIE)).thenReturn(flowOf(setOf(6L)))
+        whenever(repository.getCategories(scope)).thenReturn(flowOf(ids.map { category.copy(id = it) }))
+        whenever(repository.getCategoryItemCounts(scope)).thenReturn(flowOf(ids.associateWith { 1 }))
+        whenever(repository.getLibraryCount(scope)).thenReturn(flowOf(3))
+        whenever(repository.getCategoryPreviewRows(any(), any(), any())).thenReturn(flowOf(emptyMap()))
+        // Titles keep their provider's own category id.
+        val movies = listOf(5L, 6L, 7L).map { Movie(id = it, name = "M$it", providerId = 1L, categoryId = it) }
+        whenever(repository.browseMovies(any()))
+            .thenReturn(flowOf(PagedResult(movies, totalCount = 3, offset = 0, limit = 40)))
+
+        val viewModel = createViewModel(combinedProfile = profile)
+        try {
+            runCurrent()
+            viewModel.selectFullLibraryBrowse()
+            runCurrent()
+            advanceTimeBy(1_000)
+            runCurrent()
+            assertThat(viewModel.uiState.value.selectedCategoryItems.map { it.id }).containsExactly(7L)
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
+    @Test
     fun `categories and counts are subscribed once even though three pipelines consume them`() = runTest(scheduler) {
         stubCommon()
         var categorySubscriptions = 0

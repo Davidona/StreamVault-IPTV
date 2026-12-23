@@ -167,7 +167,10 @@ class CombinedAwareMovieRepository @Inject constructor(
     override fun browseMovies(query: LibraryBrowseQuery): Flow<PagedResult<Movie>> =
         if (isScope(query.providerId)) flow {
             val memberIds = fanOut.members(query.providerId).first().map { it.providerId }
-            emit(grouped.page(query, memberIds) ?: fanOut.browse(query, base::getCategories, base::browseMovies))
+            emit(grouped.page(query, memberIds) ?: fanOut.browse(
+                query, base::getCategories, base::browseMovies,
+                preferences.getHiddenCategoryIds(query.providerId, ContentType.MOVIE).first()
+            ))
         }
         else base.browseMovies(query)
 

@@ -59,6 +59,8 @@ import com.streamvault.feature.catalog.presentation.vod.foreignVodGroupIds
 import com.streamvault.feature.catalog.presentation.vod.incrementVodSelectedCategoryLoadLimit
 import com.streamvault.feature.catalog.presentation.vod.buildVodPreviewCatalog
 import com.streamvault.feature.catalog.presentation.vod.buildVodSearchCatalog
+import com.streamvault.feature.catalog.presentation.vod.isInHiddenCategory
+import com.streamvault.feature.catalog.presentation.vod.observeHiddenVodCategoryIds
 import com.streamvault.feature.catalog.presentation.vod.loadVodReorderItems
 import com.streamvault.feature.catalog.presentation.vod.markVodFavorites
 import com.streamvault.feature.catalog.presentation.vod.matchesVodGroupMembership
@@ -406,7 +408,7 @@ class SeriesViewModel @Inject constructor(
                         favoritesOf(provider.id),
                         customCategoriesOf(provider.id),
                         catalogSnapshots.filter { it.providerId == provider.id },
-                        preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.SERIES),
+                        preferencesRepository.observeHiddenVodCategoryIds(provider.id, membersOf(provider.id), ContentType.SERIES),
                         preferencesRepository.getCategorySortMode(provider.id, ContentType.SERIES),
                         preferencesRepository.getPinnedCategoryIds(provider.id, ContentType.SERIES)
                     ) { values ->
@@ -620,7 +622,7 @@ class SeriesViewModel @Inject constructor(
                         customCategoriesOf(provider.id),
                         catalogSnapshots.filter { it.providerId == provider.id },
                         recentlyWatchedOf(provider.id, limit = 100),
-                        preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.SERIES),
+                        preferencesRepository.observeHiddenVodCategoryIds(provider.id, membersOf(provider.id), ContentType.SERIES),
                         preferencesRepository.getCategorySortMode(provider.id, ContentType.SERIES)
                     ) { values ->
                         val allFavorites = values[0] as List<com.streamvault.domain.model.Favorite>
@@ -763,7 +765,7 @@ class SeriesViewModel @Inject constructor(
             sectionProvider
                 .filterNotNull()
                 .flatMapLatest { provider ->
-                    preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.SERIES)
+                    preferencesRepository.observeHiddenVodCategoryIds(provider.id, membersOf(provider.id), ContentType.SERIES)
                         .flatMapLatest { hiddenCategoryIds ->
                             combine(
                                 favoritesOf(provider.id),
@@ -784,7 +786,8 @@ class SeriesViewModel @Inject constructor(
                                     allFavorites = allFavorites,
                                     history = history,
                                     topRated = topRated,
-                                    fresh = fresh
+                                    fresh = fresh,
+                                    hiddenCategoryIds = hiddenCategoryIds
                                 )
                             }
                         }
@@ -816,12 +819,16 @@ class SeriesViewModel @Inject constructor(
                     val favoritePreview = if (favoriteIds.isEmpty()) {
                         emptyList()
                     } else {
-                        seriesRepository.getSeriesByIds(favoriteIds).first().orderByIds(favoriteIds)
+                        seriesRepository.getSeriesByIds(favoriteIds).first()
+                            .filterNot { isInHiddenCategory(it.providerId, it.categoryId, dependencies.hiddenCategoryIds) }
+                            .orderByIds(favoriteIds)
                     }.markSeriesFavorites(globalFavoriteIds)
                     val continuePreview = if (continueIds.isEmpty()) {
                         emptyList()
                     } else {
-                        seriesRepository.getSeriesByIds(continueIds).first().orderByIds(continueIds)
+                        seriesRepository.getSeriesByIds(continueIds).first()
+                            .filterNot { isInHiddenCategory(it.providerId, it.categoryId, dependencies.hiddenCategoryIds) }
+                            .orderByIds(continueIds)
                     }.markSeriesFavorites(globalFavoriteIds)
 
                     _uiState.update {
@@ -1582,6 +1589,7 @@ class SeriesViewModel @Inject constructor(
             providerPreviews = providerPreviews,
             itemIds = { series -> series.rawSeriesIdsForActions() },
             itemCategoryId = Series::categoryId,
+            itemProviderId = Series::providerId,
             copyWithFavorite = { series, isFavorite -> series.copy(isFavorite = isFavorite) }
         )
         return SeriesCatalogSnapshot(
@@ -1611,6 +1619,7 @@ class SeriesViewModel @Inject constructor(
             hiddenProviderCategoryIds = hiddenCategoryIds,
             itemIds = { series -> series.rawSeriesIdsForActions() },
             itemCategoryId = Series::categoryId,
+            itemProviderId = Series::providerId,
             itemCategoryName = Series::categoryName,
             copyWithFavorite = { series, isFavorite -> series.copy(isFavorite = isFavorite) }
         )
@@ -1666,7 +1675,7 @@ class SeriesViewModel @Inject constructor(
                         .map { it.tmdbId }
                         .toList()
                     val catalogItems = seriesRepository.getSeriesByTmdbIds(request.providerId, watchlistTmdbIds)
-                        .filterNot { series -> series.categoryId in request.hiddenCategoryIds }
+                        .filterNot { series -> isInHiddenCategory(series.providerId, series.categoryId, request.hiddenCategoryIds) }
                     val watchlistSeries = orderedWatchlistItems(
                         watchlistItems = watchlist.items,
                         type = TraktWatchlistType.SHOW,
@@ -1695,7 +1704,7 @@ class SeriesViewModel @Inject constructor(
                     idOf = Series::id,
                 )
                 val filteredCatalogItems = discoveryItems
-                    .filterNot { series -> series.categoryId in request.hiddenCategoryIds }
+                    .filterNot { series -> isInHiddenCategory(series.providerId, series.categoryId, request.hiddenCategoryIds) }
                 val filteredItems = applyLocalBrowseToSeries(
                     filteredCatalogItems,
                     request.history,
@@ -1719,7 +1728,7 @@ class SeriesViewModel @Inject constructor(
                     )
                     .first()
                 Triple(
-                    result.items.filterNot { item -> item.categoryId in request.hiddenCategoryIds },
+                    result.items.filterNot { item -> isInHiddenCategory(item.providerId, item.categoryId, request.hiddenCategoryIds) },
                     result.totalCount,
                     result.hasMoreRemote
                 )
@@ -1740,7 +1749,7 @@ class SeriesViewModel @Inject constructor(
                     emptyList()
                 } else {
                     seriesRepository.getSeriesByIds(fetchIds).first()
-                        .filterNot { item -> item.categoryId in request.hiddenCategoryIds }
+                        .filterNot { item -> isInHiddenCategory(item.providerId, item.categoryId, request.hiddenCategoryIds) }
                         .orderByIds(fetchIds)
                 }
                 val filteredItems = applyLocalBrowseToSeries(
@@ -1777,7 +1786,7 @@ class SeriesViewModel @Inject constructor(
                         emptyList()
                     } else {
                         seriesRepository.getSeriesByIds(fetchIds).first()
-                            .filterNot { item -> item.categoryId in request.hiddenCategoryIds }
+                            .filterNot { item -> isInHiddenCategory(item.providerId, item.categoryId, request.hiddenCategoryIds) }
                             .orderByIds(fetchIds)
                     }
                     val filteredItems = applyLocalBrowseToSeries(
@@ -1847,7 +1856,7 @@ class SeriesViewModel @Inject constructor(
         val tmdbIds = traktListTmdbIds(lists.itemsByList[listId].orEmpty(), TraktListMedia.SERIES)
         if (tmdbIds.isEmpty()) return Triple(emptyList(), 0, false)
         val catalogItems = seriesRepository.getSeriesByTmdbIds(request.providerId, tmdbIds)
-            .filterNot { series -> series.categoryId in request.hiddenCategoryIds }
+            .filterNot { series -> isInHiddenCategory(series.providerId, series.categoryId, request.hiddenCategoryIds) }
         val listSeries = orderedDiscoveryItems(
             tmdbIds = tmdbIds,
             catalogItems = catalogItems,
@@ -2007,7 +2016,8 @@ private data class SeriesLibraryLensDependencies(
     val allFavorites: List<com.streamvault.domain.model.Favorite>,
     val history: List<PlaybackHistory>,
     val topRated: List<Series>,
-    val fresh: List<Series>
+    val fresh: List<Series>,
+    val hiddenCategoryIds: Set<Long>
 )
 
 private data class SeriesCategorySelectionDependencies(

@@ -152,6 +152,25 @@ class VodLibraryBrowseTest {
     }
 
     @Test
+    fun `all movies and its count leave out hidden and excluded categories`() = runBlocking {
+        insertMovies { movie ->
+            when {
+                movie.id > 250 -> movie.copy(categoryId = EXCLUDED_CATEGORY)
+                movie.id > 200 -> movie.copy(categoryId = HIDDEN_CATEGORY)
+                else -> movie
+            }
+        }
+        whenever(preferences.getHiddenCategoryIds(PROVIDER, ContentType.MOVIE)).thenReturn(flowOf(setOf(HIDDEN_CATEGORY)))
+
+        val page = movieRepository().browseMovies(
+            LibraryBrowseQuery(providerId = PROVIDER, limit = 60, excludedCategoryIds = setOf(EXCLUDED_CATEGORY))
+        ).first()
+
+        assertThat(page.items.map { it.id }).containsExactlyElementsIn((141L..200L).reversed()).inOrder()
+        assertThat(page.totalCount).isEqualTo(200)
+    }
+
+    @Test
     fun `grouped duplicates are filtered and paged over the whole category`() = runBlocking {
         insertMovies { movie ->
             // Ids 1 and 2 are two copies of one film.
@@ -315,5 +334,6 @@ class VodLibraryBrowseTest {
         const val PROVIDER = 1L
         const val CATEGORY = 5L
         const val HIDDEN_CATEGORY = 6L
+        const val EXCLUDED_CATEGORY = 777L
     }
 }

@@ -188,6 +188,8 @@ internal class CombinedVodFanOut<T>(
         query: LibraryBrowseQuery,
         categories: (Long) -> Flow<List<Category>>,
         base: (LibraryBrowseQuery) -> Flow<PagedResult<T>>,
+        /** Combined category ids hidden in this source; each member's page and count leave its own out. */
+        hiddenCombinedIds: Set<Long> = emptySet(),
     ): PagedResult<T> {
         val scopeId = query.providerId
         val categoryId = query.categoryId
@@ -199,9 +201,17 @@ internal class CombinedVodFanOut<T>(
         val members = members(scopeId).first()
         if (members.isEmpty()) return PagedResult(emptyList(), 0, query.offset, query.limit)
         val window = query.offset + query.limit
+        // A hidden id is only known once its category was listed.
+        if (hiddenCombinedIds.any { memberCategoryOf(it) == null }) categories(scopeId, categories).first()
         val pages = coroutineScope {
             members.map { member ->
-                async { base(query.copy(providerId = member.providerId, offset = 0, limit = window)).first() }
+                val memberQuery = query.copy(
+                    providerId = member.providerId,
+                    offset = 0,
+                    limit = window,
+                    excludedCategoryIds = hiddenFor(scopeId, hiddenCombinedIds, member.providerId)
+                )
+                async { base(memberQuery).first() }
             }.awaitAll()
         }
         val merged = merge(query, pages.flatMap { it.items })

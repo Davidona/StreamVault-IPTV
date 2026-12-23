@@ -109,6 +109,7 @@ All notable product changes are recorded in this document.
 - Adult, locked and hidden movies and series no longer appear in the Android TV home screen recommendation rows.
 - After leaving the app or letting the TV sleep, the player asks for the PIN again before opening a locked channel; the channel already playing carries on.
 - Hidden channels no longer show in Favorites, Recent, custom groups or Home rows, and hiding or unhiding a channel with several qualities now works in one go.
+- Categories hidden in a combined source, or on one of its providers, no longer come back in Movies and Series, and the All count matches the titles shown.
 
 ## [1.3.0]
 
