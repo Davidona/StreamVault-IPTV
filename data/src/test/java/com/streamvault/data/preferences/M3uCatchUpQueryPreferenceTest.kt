@@ -39,12 +39,12 @@ class M3uCatchUpQueryPreferenceTest {
     }
 
     @Test
-    fun blankFormatResetsToDefault() = runBlocking {
+    fun blankFormatTurnsTheFallbackOff() = runBlocking {
         val preferences = repository()
         preferences.setM3uCatchUpQueryFormat("&from={utc}")
         preferences.setM3uCatchUpQueryFormat(" ")
 
-        assertThat(preferences.m3uCatchUpQueryFormat.first()).isEqualTo(DEFAULT_M3U_CATCH_UP_QUERY_FORMAT)
+        assertThat(preferences.m3uCatchUpQueryFormat.first()).isEmpty()
     }
 
     private fun repository() = PreferencesRepository(

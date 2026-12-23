@@ -2153,12 +2153,9 @@ class PreferencesRepository @Inject constructor(
     override suspend fun setM3uCatchUpQueryFormat(format: String) {
         val normalized = format.trim().filterNot { it == '\r' || it == '\n' || it == '\t' }
             .take(8_192)
+        // A stored empty value means "off"; a missing key means the default format.
         context.dataStore.edit { preferences ->
-            if (normalized.isBlank()) {
-                preferences.remove(PreferencesKeys.M3U_CATCH_UP_QUERY_FORMAT)
-            } else {
-                preferences[PreferencesKeys.M3U_CATCH_UP_QUERY_FORMAT] = normalized
-            }
+            preferences[PreferencesKeys.M3U_CATCH_UP_QUERY_FORMAT] = normalized
         }
     }
 

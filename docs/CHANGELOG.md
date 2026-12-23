@@ -236,6 +236,7 @@ All notable product changes are recorded in this document.
 - Adult categories named in Russian, Arabic, Hebrew, Greek, Chinese, Korean and other languages are now recognised and locked by parental control after the next refresh.
 - Restoring a backup with Replace now asks for the parental PIN, so locks can no longer be removed without it.
 - Removed the "Load entire VOD category on open" setting, which had no effect.
+- Leaving the M3U catch-up query format empty now really turns that fallback off.
 
 ## [1.3.0]
 
