@@ -472,6 +472,7 @@ All notable product changes are recorded in this document.
 - Reordering favorites no longer disturbs the position of hidden ones.
 - Trakt history upload no longer gets stuck on titles that Trakt does not know.
 - A change in your Stremio account no longer rolls a title back to an older playback position.
+- Opening a watched title and backing out no longer adds it to the TV's Watch Next row.
 
 ## [1.3.0]
 

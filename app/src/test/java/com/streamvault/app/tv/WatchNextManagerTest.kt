@@ -28,6 +28,7 @@ import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
+import org.mockito.kotlin.verifyNoInteractions
 import org.mockito.kotlin.whenever
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -114,6 +115,34 @@ class WatchNextManagerTest {
         assertThat(link?.providerId).isEqualTo(5L)
         assertThat(link?.action).isEqualTo(ExternalItemAction.RESUME)
         assertThat(publishedUri).doesNotContain(history.streamUrl)
+    }
+
+    @Test
+    fun `a stop at the start of a watched title leaves the launcher alone`() = runTest {
+        val context = mock<Context>()
+        val resolver = mock<ContentResolver>()
+        val packageManager = mock<PackageManager>()
+        whenever(context.contentResolver).thenReturn(resolver)
+        whenever(context.packageManager).thenReturn(packageManager)
+        whenever(packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)).thenReturn(true)
+        val stored = history(contentId = 10L, providerId = 5L, lastWatchedAt = 1_000L)
+            .copy(watchedStatus = com.streamvault.domain.model.PlaybackWatchedStatus.COMPLETED_AUTO)
+        val repository = mock<PlaybackHistoryRepository>()
+        whenever(repository.getPlaybackHistory(10L, ContentType.SERIES_EPISODE, 5L)).thenReturn(stored)
+        val manager = WatchNextManager(
+            context = context,
+            playbackHistoryRepository = repository,
+            providerRepository = activeProvider(5L),
+            stremioHistory = mock { whenever(it.observeHistory()).thenReturn(kotlinx.coroutines.flow.flowOf(emptyList())) },
+            stremioAddons = mock { whenever(it.observeAddons()).thenReturn(kotlinx.coroutines.flow.flowOf(emptyList())) },
+            preferences = mock { whenever(it.hideStremioAddons).thenReturn(kotlinx.coroutines.flow.flowOf(false)) },
+            parental = com.streamvault.feature.stremio.presentation.NoopStremioCatalogParentalAccess,
+            parentalGate = allowAllGate()
+        )
+
+        manager.updateWatchNextProgress(history(contentId = 10L, providerId = 5L, lastWatchedAt = 2_000L))
+
+        verifyNoInteractions(resolver)
     }
 
     @Test

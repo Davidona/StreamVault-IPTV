@@ -129,6 +129,7 @@ class WatchNextManager @Inject constructor(
             val activeProviderId = providerRepository.getActiveProvider().first()?.id
             if (activeProviderId == null || history.providerId != activeProviderId) return@withLock
             runSuspendCatching {
+                if (isStartOfWatchedTitle(history)) return@runSuspendCatching
                 val key = watchNextKey(history)
                 val allEntries = removeDismissedEntries(loadExistingEntries())
                 // Like Continue watching, a series is its latest episode: its other episodes leave.
@@ -345,6 +346,16 @@ class WatchNextManager @Inject constructor(
         return !history.isPlaybackFinished()
     }
 
+    /**
+     * A watched title starts again from zero, and history ignores a stop in its first minute. The
+     * stored row then still says watched, so the launcher must not get a card for it either.
+     */
+    private suspend fun isStartOfWatchedTitle(history: PlaybackHistory): Boolean =
+        history.resumePositionMs < MIN_REWATCH_POSITION_MS &&
+            playbackHistoryRepository.getPlaybackHistory(
+                history.contentId, history.contentType, history.providerId
+            )?.isPlaybackFinished() == true
+
     private fun watchNextKey(history: PlaybackHistory): String =
         "${history.providerId}:${history.contentType.name}:${history.contentId}"
 
@@ -360,6 +371,8 @@ class WatchNextManager @Inject constructor(
         const val WATCH_NEXT_PROGRAMS_URI = "content://android.media.tv/watch_next_program"
         const val MAX_WATCH_NEXT_ITEMS = 12
         const val SHELF_CANDIDATES = 100
+        // The same minute the history uses to tell a rewatch from opening a title and backing out.
+        const val MIN_REWATCH_POSITION_MS = 60_000L
         const val COLUMN_INTERNAL_PROVIDER_ID = "internal_provider_id"
         const val COLUMN_TYPE = "type"
         const val COLUMN_TITLE = "title"
