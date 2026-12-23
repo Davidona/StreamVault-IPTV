@@ -8,6 +8,7 @@ import com.streamvault.feature.live.api.LiveMultiViewStatusPort
 import com.streamvault.feature.live.api.LivePreviewHandoffPort
 import com.streamvault.feature.live.api.LivePreviewOrigin
 import com.streamvault.feature.live.api.LivePreviewStreamPreparer
+import com.streamvault.feature.live.preview.PreviewStreamHolder
 import com.streamvault.feature.live.api.LiveSurfaceRefreshPort
 import com.streamvault.domain.model.LiveCategoryOrder
 import com.streamvault.domain.model.SaveLiveCategoryOrderResult
@@ -206,6 +207,7 @@ class HomeViewModel @Inject constructor(
     private var previewPlaybackJob: Job? = null
     private var previewErrorJob: Job? = null
     private var previewPlayerEngine: PlayerEngine? = null
+    private val previewStreams = PreviewStreamHolder(pluginManager::stop)
     private var previewSessionVersion: Long = 0L
     private var combinedCategoriesById: Map<Long, CombinedCategory> = emptyMap()
     private val sessionEmptyGuideKeys = mutableSetOf<GuideCacheKey>()
@@ -1304,7 +1306,11 @@ class HomeViewModel @Inject constructor(
                         }
                         Result.Loading -> result.data
                     }
-                    if (!isActivePreviewSession(previewVersion, channel.id)) return@launch
+                    if (!isActivePreviewSession(previewVersion, channel.id)) {
+                        previewStreams.discard(preparedStreamInfo)
+                        return@launch
+                    }
+                    previewStreams.accept(preparedStreamInfo)
                     engine.setDecoderModes(
                         audioMode = preferencesRepository.playerAudioDecoderMode.first(),
                         videoMode = preferencesRepository.playerVideoDecoderMode.first()
@@ -1376,6 +1382,7 @@ class HomeViewModel @Inject constructor(
         val engine = previewPlayerEngine ?: return false
         if (_previewUiState.value.previewChannelId != channel.id) return false
         if (!livePreviewHandoffManager.beginFullscreenHandoff(channel.id, engine)) return false
+        previewStreams.handOff()
 
         previewSessionVersion++
         previewPlaybackJob?.cancel()
@@ -1405,6 +1412,7 @@ class HomeViewModel @Inject constructor(
         previewErrorJob = null
         previewPlayerEngine?.stop()
         previewPlayerEngine?.release()
+        previewStreams.accept(session.streamInfo)
         previewPlayerEngine = engine
         // Restore auxiliary-engine defaults that the fullscreen handoff flipped.
         engine.setMediaSessionEnabled(false)
@@ -1444,6 +1452,7 @@ class HomeViewModel @Inject constructor(
         previewPlaybackJob = null
         previewErrorJob = null
         livePreviewHandoffManager.clear(previewPlayerEngine)
+        previewStreams.release()
         previewPlayerEngine?.stop()
         previewPlayerEngine?.release()
         previewPlayerEngine = null

@@ -580,8 +580,12 @@ class StreamVaultPluginManager @Inject constructor(
             val plugins = playbackCandidates(
                 discoverPlugins(), url, StreamVaultPluginContract.CAPABILITY_PLAYBACK_PREPARE
             )
-            coroutineScope {
-                val requests = plugins.associateWith { plugin -> async {
+            // One at a time: a plugin that is asked may open a session, and only the one whose
+            // answer is used is ever told to stop it.
+            val (plugin, response) = firstHandlingPlugin(
+                plugins = plugins,
+                handles = { it.getBoolean(StreamVaultPluginContract.KEY_HANDLED, false) },
+                ask = { plugin ->
                     runPluginCallOrNull {
                         messengerClient.send(
                             packageName = plugin.packageName,
@@ -591,24 +595,25 @@ class StreamVaultPluginManager @Inject constructor(
                             timeoutMillis = PLAYBACK_HANDLER_TIMEOUT_MILLIS
                         )
                     }
-                } }
-                for (plugin in plugins) {
-                    val response = requests.getValue(plugin).await() ?: continue
-                    if (!response.getBoolean(StreamVaultPluginContract.KEY_HANDLED, false)) continue
-                    requests.values.forEach { it.cancel() }
-                    return@coroutineScope if (response.getBoolean(StreamVaultPluginContract.KEY_SUCCESS, false)) {
-                        val preparedInfo = applyPlaybackPreparationResponse(streamInfo, response)
-                        preparedPlaybackOwners[preparedInfo.url] = plugin
-                        Result.success(preparedInfo)
-                    } else {
-                        Result.error(response.getString(StreamVaultPluginContract.KEY_MESSAGE).orEmpty()
-                            .ifBlank { "${plugin.displayName} could not prepare playback" })
-                    }
                 }
-                Result.success(streamInfo)
+            ) ?: return@withPluginPlaybackDeadline Result.success(streamInfo)
+            if (response.getBoolean(StreamVaultPluginContract.KEY_SUCCESS, false)) {
+                val preparedInfo = applyPlaybackPreparationResponse(streamInfo, response)
+                preparedPlaybackOwners[preparedInfo.url] = plugin
+                Result.success(preparedInfo)
+            } else {
+                Result.error(response.getString(StreamVaultPluginContract.KEY_MESSAGE).orEmpty()
+                    .ifBlank { "${plugin.displayName} could not prepare playback" })
             }
         }
         prepared ?: Result.success(streamInfo)
+    }
+
+    /**
+     * For previews, which hold no torrent: ends only the plugin session behind [streamInfo].
+     */
+    fun stopPreviewPlayback(streamInfo: StreamInfo) {
+        if (streamInfo.url !in preparedTorrentOutputs) stopPreparedPlayback(streamInfo)
     }
 
     /** Stops a plugin session previously associated with the prepared output URL. */
@@ -1347,6 +1352,19 @@ private fun String.isSafeHttpHeaderName(): Boolean =
     isNotBlank() && all { char ->
         char.isLetterOrDigit() || char in setOf('!', '#', '$', '%', '&', '\'', '*', '+', '.', '^', '_', '`', '|', '~', '-')
     }
+
+/** Asks [plugins] in turn until one says it handles the request; the rest are not asked. */
+internal suspend fun <P, R : Any> firstHandlingPlugin(
+    plugins: List<P>,
+    handles: (R) -> Boolean,
+    ask: suspend (P) -> R?
+): Pair<P, R>? {
+    for (plugin in plugins) {
+        val response = ask(plugin) ?: continue
+        if (handles(response)) return plugin to response
+    }
+    return null
+}
 
 internal fun orphanedPluginOwnerships(
     ownerships: List<PluginProviderOwnershipEntity>,

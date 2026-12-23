@@ -2045,6 +2045,7 @@ class PlayerViewModel @Inject constructor(
                         audioVideoOffsetMs = _audioVideoOffsetUiState.value.effectiveOffsetMs,
                         isCurrent = { isActivePlaybackSession(requestVersion) },
                         onAdopted = { streamInfo ->
+                            playerPreparationCoordinator.adoptStream(streamInfo)
                             currentResolvedPlaybackUrl = streamInfo.url
                             currentResolvedStreamInfo = streamInfo
                             readySideEffectsRequestVersion = requestVersion
@@ -2535,8 +2536,13 @@ class PlayerViewModel @Inject constructor(
         stremioEventDispatcher.close()
         playerTraktCoordinator.close()
         playbackSessionCoordinator.invalidate()
-        playerPreparationCoordinator.stopPlayback(currentResolvedStreamInfo)
+        val lastStream = currentResolvedStreamInfo
         super.onCleared()
-        cleanupAfterCleared(playerEngineCoordinator.mainEngine)
+        val handedBackToPreview = cleanupAfterCleared(playerEngineCoordinator.mainEngine)
+        if (handedBackToPreview) {
+            playerPreparationCoordinator.handBack(lastStream)
+        } else {
+            playerPreparationCoordinator.stopPlayback(lastStream)
+        }
     }
 }

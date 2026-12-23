@@ -49,6 +49,33 @@ class PlayerPreparationCoordinatorReleaseTest {
         verify(preparer, times(1)).stop(secondLocal)
     }
 
+    @Test
+    fun `a stream taken over from a preview is released on the next channel`() = runTest {
+        val preparer = mock<PlaybackStreamPreparer>()
+        val previewStream = StreamInfo(url = "http://127.0.0.1:4000/preview")
+        val next = StreamInfo(url = "http://provider.example/next.ts")
+        whenever(preparer.prepare(next)).thenReturn(Result.success(next))
+        val coordinator = coordinator(preparer)
+
+        coordinator.adoptStream(previewStream)
+        coordinator.prepare(request(next)) { true }
+
+        verify(preparer).stop(previewStream)
+    }
+
+    @Test
+    fun `a stream the preview takes back is not stopped`() = runTest {
+        val preparer = mock<PlaybackStreamPreparer>()
+        val previewStream = StreamInfo(url = "http://127.0.0.1:4000/preview")
+        val coordinator = coordinator(preparer)
+
+        coordinator.adoptStream(previewStream)
+        coordinator.handBack(previewStream)
+        coordinator.stopPlayback(null)
+
+        verify(preparer, never()).stop(any())
+    }
+
     private fun request(streamInfo: StreamInfo) = PlayerPreparationCoordinator.Request(
         streamInfo = streamInfo,
         contentType = ContentType.MOVIE,

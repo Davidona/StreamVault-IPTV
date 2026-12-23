@@ -25,12 +25,16 @@ import kotlinx.coroutines.flow.map
 
 @Singleton
 class AppLivePreviewStreamPreparer internal constructor(
+    private val release: (StreamInfo) -> Unit = {},
     private val delegate: LivePreviewStreamPreparationDelegate,
 ) : LivePreviewStreamPreparer {
     @Inject
     constructor(pluginManager: StreamVaultPluginManager) : this(
-        LivePreviewStreamPreparationDelegate(pluginManager::preparePlaybackStreamInfo),
+        release = pluginManager::stopPreviewPlayback,
+        delegate = LivePreviewStreamPreparationDelegate(pluginManager::preparePlaybackStreamInfo),
     )
+
+    override fun stop(streamInfo: StreamInfo) = release(streamInfo)
 
     override suspend fun prepare(streamInfo: StreamInfo): Result<StreamInfo> =
         delegate.prepare(streamInfo)

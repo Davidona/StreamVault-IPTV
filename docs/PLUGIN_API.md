@@ -117,7 +117,8 @@ either list to explicitly opt into matching every scheme or every host.
 
 This is a separate, earlier filter than the `handled` field described below:
 StreamVault first narrows to plugins whose declared scheme/host own the URL,
-then sends `MSG_PREPARE_PLAYBACK` only to that narrowed set. A plugin that
+then sends `MSG_PREPARE_PLAYBACK` only to that narrowed set, one plugin at a
+time in priority order, until one answers `handled=true`. A plugin that
 advertises `playback.prepare` but never declares `playbackUrlSchemes` /
 `playbackUrlHosts` will never receive `MSG_PREPARE_PLAYBACK` for host-bearing
 URLs, even when it generated the URL itself (for example, its own `provider.m3u`

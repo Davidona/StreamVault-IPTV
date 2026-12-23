@@ -95,6 +95,7 @@ import com.streamvault.player.di.AuxiliaryPlayerEngine
 import com.streamvault.feature.live.api.LivePreviewHandoffPort
 import com.streamvault.feature.live.api.LivePreviewOrigin
 import com.streamvault.feature.live.api.LivePreviewStreamPreparer
+import com.streamvault.feature.live.preview.PreviewStreamHolder
 import com.streamvault.player.PlaybackState
 import com.streamvault.player.PlayerEngine
 import com.streamvault.feature.live.presentation.epg.guidePrimeTimeAnchor
@@ -406,6 +407,7 @@ class EpgViewModel @Inject constructor(
     private val inFlightGapPages = mutableSetOf<Int>()
     private var combinedCategoriesById: Map<Long, CombinedCategory> = emptyMap()
     private var previewPlayerEngine: PlayerEngine? = null
+    private val previewStreams = PreviewStreamHolder(pluginManager::stop)
     private var previewSessionVersion: Long = 0L
     private var previewPlaybackJob: Job? = null
     private var previewErrorJob: Job? = null
@@ -549,7 +551,11 @@ class EpgViewModel @Inject constructor(
                         }
                         Result.Loading -> result.data
                     }
-                    if (!isActivePreviewSession(version, channel.id)) return@launch
+                    if (!isActivePreviewSession(version, channel.id)) {
+                        previewStreams.discard(preparedStreamInfo)
+                        return@launch
+                    }
+                    previewStreams.accept(preparedStreamInfo)
                     engine.stop()
                     engine.setDecoderModes(
                         audioMode = preferencesRepository.playerAudioDecoderMode.first(),
@@ -581,6 +587,7 @@ class EpgViewModel @Inject constructor(
         val engine = previewPlayerEngine ?: return false
         if (_uiState.value.previewChannelId != channel.id) return false
         if (!livePreviewHandoffManager.beginFullscreenHandoff(channel.id, engine)) return false
+        previewStreams.handOff()
 
         previewSessionVersion++
         previewPlaybackJob?.cancel()
@@ -612,6 +619,7 @@ class EpgViewModel @Inject constructor(
         previewErrorJob = null
         previewPlayerEngine?.stop()
         previewPlayerEngine?.release()
+        previewStreams.accept(session.streamInfo)
         previewPlayerEngine = engine
         engine.setMediaSessionEnabled(false)
         engine.setAudioFocusBypassed(true)
@@ -651,6 +659,7 @@ class EpgViewModel @Inject constructor(
         previewPlaybackJob = null
         previewErrorJob = null
         livePreviewHandoffManager.clear(engine)
+        previewStreams.release()
         engine.stop()
         engine.release()
         previewPlayerEngine = null
@@ -679,6 +688,7 @@ class EpgViewModel @Inject constructor(
         super.onCleared()
         previewPlaybackJob?.cancel()
         previewErrorJob?.cancel()
+        previewStreams.release()
         previewPlayerEngine?.stop()
         previewPlayerEngine?.release()
         previewPlayerEngine = null

@@ -529,7 +529,8 @@ private fun PlayerViewModel.rememberCatchUpPositionForReentry() {
     }
 }
 
-internal fun PlayerViewModel.cleanupAfterCleared(mainPlayerEngine: PlayerEngine) {
+/** True when the live preview took the running stream back. */
+internal fun PlayerViewModel.cleanupAfterCleared(mainPlayerEngine: PlayerEngine): Boolean {
     terminalPlaybackCleanupStarted = true
     onPlayerScreenDisposed()
     channelInfoHideJob?.cancel()
@@ -580,4 +581,5 @@ internal fun PlayerViewModel.cleanupAfterCleared(mainPlayerEngine: PlayerEngine)
             mainPlayerEngine.resetForReuse()
         }
     }
+    return canReverseHandoff
 }

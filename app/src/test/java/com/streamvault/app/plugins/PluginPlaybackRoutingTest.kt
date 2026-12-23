@@ -30,6 +30,27 @@ class PluginPlaybackRoutingTest {
     }
 
     @Test
+    fun `plugins are asked in turn and none after the one that handles the request`() = runTest {
+        val asked = mutableListOf<String>()
+
+        val handled = firstHandlingPlugin(
+            plugins = listOf("silent", "other", "owner", "never"),
+            handles = { it: Boolean -> it },
+            ask = { name ->
+                asked += name
+                when (name) {
+                    "silent" -> null
+                    "other" -> false
+                    else -> true
+                }
+            }
+        )
+
+        assertThat(handled).isEqualTo("owner" to true)
+        assertThat(asked).containsExactly("silent", "other", "owner").inOrder()
+    }
+
+    @Test
     fun `invalid or unowned URLs have no playback handler`() {
         val plugin = plugin("scoped", schemes = listOf("https"), hosts = listOf("video.example"))
 

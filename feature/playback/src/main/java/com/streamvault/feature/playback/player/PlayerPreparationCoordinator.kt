@@ -45,6 +45,19 @@ class PlayerPreparationCoordinator @Inject constructor(
         current?.takeIf { it.url != held?.url }?.let(streamPreparer::stop)
     }
 
+    /** Takes over a stream prepared elsewhere, so that leaving it releases it like any other. */
+    internal fun adoptStream(streamInfo: StreamInfo) = holdPreparedStream(streamInfo.url, streamInfo)
+
+    /** The live preview goes on playing [streamInfo] and stops it itself. */
+    internal fun handBack(streamInfo: StreamInfo?) {
+        if (heldStream?.url == streamInfo?.url) {
+            heldStream = null
+            heldSourceUrl = null
+        } else {
+            releaseHeldStream()
+        }
+    }
+
     private fun releaseHeldStream() {
         val held = heldStream ?: return
         heldStream = null
