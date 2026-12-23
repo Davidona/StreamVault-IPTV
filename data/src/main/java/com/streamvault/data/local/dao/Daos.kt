@@ -4059,6 +4059,9 @@ interface ProgramDao {
     )
     suspend fun getChannelIdsWithProgramsEndingAfter(providerId: Long, channelIds: List<String>, now: Long): List<String>
 
+    @Query("SELECT EXISTS(SELECT 1 FROM programs WHERE provider_id = :providerId AND end_time > :now)")
+    suspend fun hasProgramsEndingAfter(providerId: Long, now: Long): Boolean
+
     @Query("SELECT COUNT(*) FROM programs WHERE provider_id = :providerId")
     suspend fun countByProvider(providerId: Long): Int
 
@@ -5095,6 +5098,9 @@ interface EpgProgrammeDao {
             "WHERE epg_source_id = :oldSourceId AND xmltv_channel_id IN (:channelIds)"
     )
     suspend fun moveChannelsToSource(oldSourceId: Long, newSourceId: Long, channelIds: List<String>): Int
+
+    @Query("SELECT EXISTS(SELECT 1 FROM epg_programmes WHERE epg_source_id = :sourceId AND end_time > :now)")
+    suspend fun hasProgrammesEndingAfter(sourceId: Long, now: Long): Boolean
 
     @Query("SELECT COUNT(*) FROM epg_programmes WHERE epg_source_id = :sourceId")
     suspend fun countBySource(sourceId: Long): Int

@@ -58,6 +58,7 @@ class EpgRepositoryEdgeCasesTest {
             whenever(programDao.deleteForChannels(any(), any())).thenReturn(0)
             whenever(programDao.moveChannelsToProvider(any(), any(), any())).thenReturn(0)
             whenever(programDao.getChannelIdsForProvider(any())).thenReturn(emptyList())
+            whenever(programDao.hasProgramsEndingAfter(any(), any())).thenReturn(false)
         }
         whenever(xmltvParser.maybeDecompressXmltv(any(), any())).thenAnswer { it.getArgument(1) }
         runBlocking {

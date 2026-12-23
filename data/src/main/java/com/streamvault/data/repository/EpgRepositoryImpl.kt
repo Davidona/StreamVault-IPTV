@@ -134,6 +134,7 @@ class EpgRepositoryImpl @Inject constructor(
         private const val NOW_AND_NEXT_REFRESH_INTERVAL_MS = 60L * 1000L
         private const val PROVIDER_XMLTV_DEFAULT_TIMEZONE = "UTC"
         internal const val EMPTY_GUIDE_MESSAGE = "EPG contained no programmes; kept the existing guide"
+        internal const val PAST_GUIDE_MESSAGE = "EPG contained only past programmes; kept the existing guide"
     }
 
     override fun getProgramsForChannel(
@@ -353,6 +354,7 @@ class EpgRepositoryImpl @Inject constructor(
                 // carries. Keep only programmes the guide can actually show for this provider.
                 val knownGuideKeys = loadKnownGuideKeys(providerId)
                 var stagedProgramCount = 0
+                var newestStagedEnd = 0L
                 var parseResult: XmltvParseResult? = null
                 var skippedProgramCount = 0
                 val stagedChannelIds = LinkedHashSet<String>()
@@ -436,6 +438,7 @@ class EpgRepositoryImpl @Inject constructor(
                                         )
                                         stagedChannelIds += storedId
                                         stagedProgramCount++
+                                        newestStagedEnd = maxOf(newestStagedEnd, program.endTime)
                                         if (batch.size >= EPG_PROGRAM_BATCH_SIZE) {
                                             flushBatch()
                                         }
@@ -466,6 +469,14 @@ class EpgRepositoryImpl @Inject constructor(
                         Log.w("EpgRepository", "EPG for provider $providerId contained no programmes; keeping the existing guide")
                         clearProgrammes(stagingProviderId)
                         return@withLock Result.error(EMPTY_GUIDE_MESSAGE)
+                    }
+
+                    // A stale cached file must not replace a guide that still reaches into the future.
+                    val now = System.currentTimeMillis()
+                    if (newestStagedEnd <= now && programDao.hasProgramsEndingAfter(providerId, now)) {
+                        Log.w("EpgRepository", "EPG for provider $providerId has only past programmes; keeping the existing guide")
+                        clearProgrammes(stagingProviderId)
+                        return@withLock Result.error(PAST_GUIDE_MESSAGE)
                     }
 
                     val rootClosed = parseResult?.rootClosed == true

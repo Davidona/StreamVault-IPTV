@@ -77,6 +77,7 @@ class EpgRepositoryImplTest {
             whenever(programDao.deleteForChannels(any(), any())).thenReturn(0)
             whenever(programDao.moveChannelsToProvider(any(), any(), any())).thenReturn(0)
             whenever(programDao.getChannelIdsForProvider(any())).thenReturn(emptyList())
+            whenever(programDao.hasProgramsEndingAfter(any(), any())).thenReturn(false)
         }
         whenever(xmltvParser.maybeDecompressXmltv(any(), any())).thenAnswer { invocation ->
             invocation.getArgument(1)
@@ -845,6 +846,27 @@ class EpgRepositoryImplTest {
         verify(programDao, never()).deleteForChannels(eq(7L), any())
         verify(programDao, never()).moveChannelsToProvider(any(), any(), any())
         verify(programDao, times(2)).deleteByProviderChunk(eq(-7L), any())
+    }
+
+    @Test
+    fun `refreshEpg keeps a guide with future programmes when the feed only covers the past`() = runTest {
+        stubParserEmitsOneProgram()
+        whenever(programDao.hasProgramsEndingAfter(eq(7L), any())).thenReturn(true)
+        val repository = EpgRepositoryImpl(
+            programDao = programDao,
+            providerDao = providerDao,
+            xmltvParser = xmltvParser,
+            okHttpClient = okHttpClientReturningXml(),
+            transactionRunner = transactionRunner,
+            epgSourceRepository = epgSourceRepository,
+            preferencesRepository = preferencesRepository
+        )
+
+        val result = repository.refreshEpg(7L, "https://example.com/epg.xml")
+
+        assertThat(result.errorMessageOrNull()).isEqualTo(EpgRepositoryImpl.PAST_GUIDE_MESSAGE)
+        verify(programDao, never()).deleteForChannels(eq(7L), any())
+        verify(programDao, never()).moveChannelsToProvider(any(), any(), any())
     }
 
     @Test

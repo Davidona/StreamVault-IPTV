@@ -150,6 +150,7 @@ class EpgSourceRepositoryImpl @Inject constructor(
         private const val MIN_REFRESH_INTERVAL_MS = 5L * 60L * 1000L // 5 minutes
         private const val LIMIT_ERROR_SUFFIX = "exceeded safety limit"
         internal const val EMPTY_SOURCE_ERROR = "No programmes in guide; kept previous data"
+        internal const val PAST_SOURCE_ERROR = "Guide has only past programmes; kept previous data"
         internal const val INTERRUPTED_DOWNLOAD_ERROR = "Guide download was interrupted by the server"
 
         /** True when [error] or any cause is an HTTP/2 stream reset (e.g. "stream was reset: CANCEL"). */
@@ -556,6 +557,7 @@ class EpgSourceRepositoryImpl @Inject constructor(
                 val programmeBatch = ArrayList<EpgProgrammeEntity>(PROGRAMME_BATCH_SIZE)
                 var channelCount = 0
                 var programmeCount = 0
+                var newestProgrammeEnd = 0L
                 // Programmes may reference ids without a <channel> element. Record them so the
                 // exact-ID matcher (which indexes epg_channels) can still map those channels.
                 val declaredChannelIds = HashSet<String>()
@@ -638,6 +640,7 @@ class EpgSourceRepositoryImpl @Inject constructor(
                                     )
                                 )
                                 programmeCount++
+                                newestProgrammeEnd = maxOf(newestProgrammeEnd, programme.endTime)
                                 if (programmeBatch.size >= PROGRAMME_BATCH_SIZE) {
                                     val rows = programmeBatch.toList()
                                     programmeBatch.clear()
@@ -683,17 +686,25 @@ class EpgSourceRepositoryImpl @Inject constructor(
                     }
                 }
 
-                if (programmeCount == 0) {
+                // A stale cached file must not replace a guide that still reaches into the future.
+                val finishedAt = System.currentTimeMillis()
+                val rejection = when {
+                    programmeCount == 0 -> EMPTY_SOURCE_ERROR
+                    newestProgrammeEnd <= finishedAt &&
+                        epgProgrammeDao.hasProgrammesEndingAfter(sourceId, finishedAt) -> PAST_SOURCE_ERROR
+                    else -> null
+                }
+                if (rejection != null) {
                     // Keep the existing guide and do not store this response's ETag/Last-Modified:
                     // otherwise the next refresh would get a 304 and the empty state would stick.
-                    Log.w(TAG, "Source $sourceId contained no programmes ($channelCount channels); keeping the existing guide")
+                    Log.w(TAG, "Source $sourceId rejected ($programmeCount programmes, $channelCount channels): $rejection")
                     transactionRunner.inTransaction {
                         epgProgrammeDao.deleteBySource(stagingId)
                         epgChannelDao.deleteBySource(stagingId)
                         epgSourceDao.delete(stagingId)
                     }
-                    epgSourceDao.updateRefreshError(sourceId, EMPTY_SOURCE_ERROR)
-                    return@withLock Result.error("Failed to refresh EPG source: $EMPTY_SOURCE_ERROR")
+                    epgSourceDao.updateRefreshError(sourceId, rejection)
+                    return@withLock Result.error("Failed to refresh EPG source: $rejection")
                 }
 
                 // Publish the staged guide in short per-channel-chunk transactions (DB-07).

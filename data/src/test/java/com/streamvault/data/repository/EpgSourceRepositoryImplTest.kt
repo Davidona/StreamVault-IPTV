@@ -830,6 +830,59 @@ class EpgSourceRepositoryImplTest {
         verify(resolutionEngine, never()).resolveForProvider(any(), any())
     }
 
+    @Test
+    fun `refreshSource keeps existing guide and validators when feed only covers the past`() = runTest {
+        val source = EpgSourceEntity(
+            id = 10L,
+            name = "Primary",
+            url = "https://example.com/epg.xml",
+            etag = "etag-old",
+            lastModifiedHeader = "Mon, 01 Jan 2024 00:00:00 GMT"
+        )
+        val response = Response.Builder()
+            .request(Request.Builder().url(source.url).build())
+            .protocol(Protocol.HTTP_1_1)
+            .code(200)
+            .message("OK")
+            .header("ETag", "etag-empty")
+            .header("Last-Modified", "Tue, 02 Jan 2024 00:00:00 GMT")
+            .body("""<tv><programme channel="a" start="20200101100000 +0000" stop="20200101110000 +0000"><title>Old</title></programme></tv>""".toResponseBody("application/xml".toMediaType()))
+            .build()
+        val call: Call = mock()
+        val repositoryWithRealParser = EpgSourceRepositoryImpl(
+            context = context,
+            epgSourceDao = epgSourceDao,
+            providerEpgSourceDao = providerEpgSourceDao,
+            channelEpgMappingDao = channelEpgMappingDao,
+            epgChannelDao = epgChannelDao,
+            epgProgrammeDao = epgProgrammeDao,
+            xmltvParser = XmltvParser(),
+            okHttpClient = okHttpClient,
+            resolutionEngine = resolutionEngine,
+            preferencesRepository = preferencesRepository,
+            transactionRunner = transactionRunner
+        )
+
+        whenever(epgSourceDao.getById(10L)).thenReturn(source)
+        whenever(epgProgrammeDao.hasProgrammesEndingAfter(eq(10L), any())).thenReturn(true)
+        whenever(okHttpClient.newCall(any())).thenReturn(call)
+        enqueueResponse(call, response)
+        whenever(providerEpgSourceDao.getProviderIdsForSourceSync(10L)).thenReturn(listOf(7L))
+
+        val result = repositoryWithRealParser.refreshSource(10L)
+
+        assertThat(result is Result.Error).isTrue()
+        verify(epgProgrammeDao, never()).deleteBySource(10L)
+        verify(epgChannelDao, never()).deleteBySource(10L)
+        verify(epgProgrammeDao, never()).moveChannelsToSource(any(), any(), any())
+        verify(epgChannelDao, never()).moveChannelsToSource(any(), any(), any())
+        verify(epgProgrammeDao, times(2)).deleteBySource(-10L)
+        verify(epgSourceDao, never()).updateRefreshSuccess(any(), any())
+        verify(epgSourceDao, never()).updateConditionalHeaders(any(), anyOrNull(), anyOrNull())
+        verify(epgSourceDao).updateRefreshError(eq(10L), eq(EpgSourceRepositoryImpl.PAST_SOURCE_ERROR), any())
+        verify(resolutionEngine, never()).resolveForProvider(any(), any())
+    }
+
     private suspend fun stubParserEmitsOneProgramme() {
         doAnswer { invocation ->
             val onProgramme = invocation.getArgument<suspend (XmltvProgramme) -> Unit>(3)
